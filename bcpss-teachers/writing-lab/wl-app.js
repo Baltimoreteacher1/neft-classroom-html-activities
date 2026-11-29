@@ -9,9 +9,10 @@ import { STEP_ES } from "./wl-guide-content.js";
 import { clearFresh, criteria, howItWorks, learnCard, levelGuide, teacherPlan } from "./wl-guide.js";
 import { hubView } from "./wl-hub.js";
 import { bi, toolbar } from "./wl-lang.js";
+import { openSaveDialog, printFab, stepSave } from "./wl-save.js";
 import { stepBBS, stepExpand, stepNotes } from "./wl-steps-a.js";
 import { stepAppositives, stepFragments, stepSubordinate } from "./wl-steps-b.js";
-import { workDownloads } from "./wl-export.js";
+import { exportHref, workDownloads } from "./wl-export.js";
 import { reviseDone, stepDraft, stepMPO, stepPlan, stepRevise } from "./wl-steps-c.js";
 
 const STEPS = [
@@ -143,8 +144,6 @@ function renderLevels() {
   );
 }
 
-const exportHref = (part, format) =>
-  `/api/bcpss/export/${encodeURIComponent(wl.unitId)}?format=${format}&part=${part}&wida=${wl.level.slice(1)}${customParam() ? `&c=${customParam()}` : ""}`;
 function printables() {
   const row = (label, sub, part) =>
     h(
@@ -195,7 +194,7 @@ function printables() {
     h(
       "p",
       { class: "wl-field__hint" },
-      "Your paragraph, plan and practice so far, as a Word or PDF file.",
+      "Print your paragraph, plan and practice so far, or save them as a Word or PDF file.",
     ),
     workDownloads(reviseDone),
   );
@@ -440,6 +439,12 @@ function stepView(step) {
         ),
       ),
       body,
+      stepSave({
+        stepKey: step.key,
+        stepTitle: step.title,
+        doneChecks: reviseDone,
+        onMore: () => openSaveDialog(saveContext()),
+      }),
       h(
         "footer",
         { class: "wl-step__nav" },
@@ -464,6 +469,13 @@ function stepView(step) {
       ),
     ),
   );
+}
+
+/** What the Print / Save dialog needs to know about the page on screen. */
+function saveContext() {
+  const key = params().get("step") || "";
+  const step = steps().find((s) => s.key === key);
+  return { stepKey: step ? key : "", stepTitle: step?.title || "", doneChecks: reviseDone };
 }
 
 function render() {
@@ -534,6 +546,7 @@ async function boot() {
     back.href = `/bcpss-teachers/language-studio/?unit=${encodeURIComponent(id)}&level=${wl.level}`;
   renderLevels();
   render();
+  document.body.append(printFab(saveContext));
 }
 window.addEventListener("popstate", () => wl.w && render());
 boot();

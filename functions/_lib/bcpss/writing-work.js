@@ -16,6 +16,20 @@ export const WORK_SECTIONS = [
   "mpo",
 ];
 
+/** One Writing Lab step's work, for "print / download this step only" (work.only). */
+export const WORK_SCOPES = [
+  "notes",
+  "bbs",
+  "expand",
+  "frag",
+  "appos",
+  "sub",
+  "spo",
+  "draft",
+  "revise",
+  "mpo",
+];
+
 const FIELD_KEY = /^[A-Za-z0-9]{1,16}$/;
 const MAX_TEXT = 6000;
 const MAX_FIELDS = 120;
@@ -55,6 +69,7 @@ export function sanitizeWork(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw))
     return { ok: false, error: "work must be an object." };
   const work = {};
+  if (typeof raw.only === "string" && WORK_SCOPES.includes(raw.only)) work.only = raw.only;
   let fields = 0;
   for (const section of WORK_SECTIONS) {
     const src = raw[section];

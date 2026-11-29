@@ -303,9 +303,75 @@ h2 .wl-es {
   align-items: center;
 }
 
+/* ---------- print and save (wl-save.js) ---------- */
+.wl-fab {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 40;
+  min-height: 2.75rem;
+  box-shadow: var(--st-shadow);
+}
+@media (max-width: 520px) {
+  .wl-fab {
+    left: 0.6rem;
+    bottom: 0.6rem;
+    padding-inline: 0.8rem;
+  }
+}
+.wl-stepsave {
+  margin: 1.25rem 0 0;
+}
+.wl-stepsave h2 {
+  margin-bottom: 0.3rem;
+}
+.wl-stepsave .wl-work-dl {
+  margin: 0.4rem 0 0.6rem;
+}
+.wl-save {
+  display: grid;
+  gap: 1rem;
+}
+.wl-save__group h3 {
+  margin: 0 0 0.2rem;
+  font-size: 1rem;
+}
+.wl-save__group .wl-field__hint {
+  margin: 0 0 0.4rem;
+}
+.wl-savedlg {
+  width: min(40rem, calc(100vw - 1.5rem));
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: 1.1rem 1.25rem 1.4rem;
+  border: 1px solid var(--st-line);
+  border-radius: var(--st-radius);
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-shadow);
+}
+.wl-savedlg::backdrop {
+  background: rgba(23, 50, 77, 0.45);
+}
+.wl-savedlg__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 0.8rem;
+}
+.wl-savedlg__head h2 {
+  margin: 0;
+  font-family: var(--st-display);
+  font-size: 1.2rem;
+}
+
 @media print {
   .wl-tools,
-  .wl-learn {
+  .wl-learn,
+  .wl-fab,
+  .wl-savedlg,
+  .wl-stepsave {
     display: none !important;
   }
 }

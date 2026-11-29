@@ -435,6 +435,26 @@ header p {
   border-color: var(--neon-yellow);
 }
 
+/* Print stays one tap away on every part of the page, not only at the bottom */
+.print-fab {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 50;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid #17324d;
+  border-radius: 999px;
+  background: #f2c15b;
+  color: #17324d;
+  font: 700 15px/1 'Outfit', 'Calibri', sans-serif;
+  cursor: pointer;
+}
+.print-fab:focus-visible {
+  outline: 3px solid #17324d;
+  outline-offset: 2px;
+}
+
 /* Printable PDF portfolio styles */
 @media print {
   body {
@@ -442,7 +462,7 @@ header p {
     color: #000 !important;
     font-family: 'Outfit', 'Calibri', sans-serif;
   }
-  header, .lesson-selector-bar, .action-bar, .esol-word-bank, .diagnostics-console, .diagnostics-btn, .connector-bar {
+  header, .lesson-selector-bar, .action-bar, .esol-word-bank, .diagnostics-console, .diagnostics-btn, .connector-bar, .print-fab {
     display: none !important;
   }
   .container {
@@ -1207,5 +1227,6 @@ window.addEventListener("load", () => {
   <!-- nt-chrome-injected:begin (shared page chrome — tools/inject-nt-chrome.js) -->
   <script src="/assets/nt-chrome.js" defer></script>
   <!-- nt-chrome-injected:end -->
+<button type="button" class="print-fab" onclick="window.print()" aria-label="Print or save this page as PDF">Print / Save PDF</button>
 </body>
 </html>

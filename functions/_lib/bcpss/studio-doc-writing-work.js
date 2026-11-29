@@ -113,18 +113,18 @@ function subRows(w, work, level) {
   });
 }
 
-function practiceBlocks(w, work, level) {
+function practiceBlocks(w, work, level, only = "") {
   const groups = [
-    ["Read & take notes", ["Sentence", "My note"], notesRows(w, work)],
-    ["Because · But · So", ["Start", "My sentences"], bbsRows(w, work, level)],
-    ["Stretch a sentence", ["Kernel", "My longer sentence"], expandRows(w, work)],
-    ["Sentence or fragment?", ["Item", "My answer"], fragRows(w, work)],
-    ["Add an appositive", ["Sentence", "My sentence"], apposRows(w, work, level)],
-    ["Start with a clue word", ["Starter", "My sentence"], subRows(w, work, level)],
+    ["notes", "Read & take notes", ["Sentence", "My note"], notesRows(w, work)],
+    ["bbs", "Because · But · So", ["Start", "My sentences"], bbsRows(w, work, level)],
+    ["expand", "Stretch a sentence", ["Kernel", "My longer sentence"], expandRows(w, work)],
+    ["frag", "Sentence or fragment?", ["Item", "My answer"], fragRows(w, work)],
+    ["appos", "Add an appositive", ["Sentence", "My sentence"], apposRows(w, work, level)],
+    ["sub", "Start with a clue word", ["Starter", "My sentence"], subRows(w, work, level)],
   ];
   return groups
-    .filter(([, , rows]) => rows.length)
-    .flatMap(([title, headers, rows]) => [
+    .filter(([key, , , rows]) => rows.length && (!only || key === only))
+    .flatMap(([, title, headers, rows]) => [
       B.heading(title, 2, { icon: "pencil", tone: "Writing" }),
       B.table(rows, { headers, widths: [42, 58], compact: true, tone: "Writing" }),
     ]);
@@ -210,6 +210,69 @@ function checkBlocks(work) {
   ];
 }
 
+const SCOPE_TITLE = {
+  notes: "Read & take notes",
+  bbs: "Because · But · So",
+  expand: "Stretch a sentence",
+  frag: "Sentence or fragment?",
+  appos: "Add an appositive",
+  sub: "Start with a clue word",
+  spo: "My plan",
+  draft: "My paragraph",
+  revise: "Revise & publish",
+  mpo: "My essay plan",
+};
+
+function scopedBlocks(w, work, level, only, draft) {
+  switch (only) {
+    case "spo":
+      return planBlocks(w, work, level);
+    case "mpo":
+      return essayBlocks(w, work);
+    case "draft":
+      return draft.length
+        ? [B.heading("My paragraph", 1, { icon: "pencil", tone: "Writing" }), ...draft]
+        : [];
+    case "revise":
+      return [
+        ...(draft.length
+          ? [B.heading("My paragraph", 1, { icon: "pencil", tone: "Writing" }), ...draft]
+          : []),
+        ...checkBlocks(work),
+      ];
+    default:
+      return practiceBlocks(w, work, level, only);
+  }
+}
+
+function buildScopedWork(detail, opts, { name, draft }) {
+  const w = detail.writing;
+  const u = detail.unit;
+  const only = opts.work.only;
+  const level = opts.level;
+  const body = scopedBlocks(w, opts.work, level, only, draft);
+  const blocks = [
+    B.hero({
+      tone: subjectTone(u.subject),
+      kicker: `Writing Lab · ${u.unit_title}`,
+      title: w.title,
+      subtitle: SCOPE_TITLE[only],
+      chips: [gradeLabel(u), u.subject, `${LEVEL_NAME[level]} · ${LEVEL_LABEL[level]}`],
+      nameDate: !name,
+    }),
+    ...(name ? [B.para([b("Name: "), t(name)])] : []),
+    ...(body.length
+      ? body
+      : [
+          B.heading(SCOPE_TITLE[only], 1, { icon: "pencil", tone: "Writing" }),
+          B.lines(10, { label: "Write here" }),
+        ]),
+  ];
+  return newDoc(detail, opts, [section(blocks, { tone: "Writing" })], {
+    titleSuffix: ` · ${SCOPE_TITLE[only]}`,
+  });
+}
+
 export function buildWritingWork(detail, opts) {
   const w = detail?.writing;
   if (!w) throw new Error("writing lab not authored for this unit");
@@ -239,6 +302,9 @@ export function buildWritingWork(detail, opts) {
       titleSuffix: " · Published",
     });
   }
+  // work.only: print or download ONE step's work (notes, bbs, ... mpo) with the unit header, so a student or teacher
+  // can hand in a single step. A step with nothing written yet prints ruled lines to write on by hand.
+  if (work.only) return buildScopedWork(detail, opts, { name, draft });
   const blocks = [
     B.hero({
       tone: subjectTone(u.subject),

@@ -35,8 +35,10 @@ const PARTS_HELP =
   "packet, book, activity-<n>, key, cards, bingo, wall, poster, strips, talk, family, writing, writing-key, rt-<routine block>";
 const WORK_PARTS = new Set(["writing-work", "writing-published"]);
 const WRITING_PARTS = new Set(["writing", "writing-key", ...WORK_PARTS]);
-// Student files are rendered on demand (PDF uses Browser Rendering), so POST is rate-limited per client.
-const workRateLimited = createRateLimiter({ max: 12, windowMs: 60_000 });
+// Student files are rendered on demand, so POST is rate-limited per client. A PDF uses Browser Rendering (costly, so
+// tight); a print page or a Word file is plain text work, and a whole class can share one school address, so it is looser.
+const pdfRateLimited = createRateLimiter({ max: 12, windowMs: 60_000 });
+const workRateLimited = createRateLimiter({ max: 240, windowMs: 60_000 });
 const MAX_WORK_BODY_BYTES = 200_000;
 
 const AUTO_PRINT_SCRIPT = `<script>window.addEventListener("load",function(){setTimeout(function(){window.print();},150);});</script>`;
@@ -53,7 +55,6 @@ export const onRequest = handler({
   maxBodyBytes: MAX_WORK_BODY_BYTES,
   async handle({ request, params, env, body }) {
     const isWork = request.method === "POST";
-    if (isWork && workRateLimited(clientIp(request))) return tooManyRequests();
     const unitId = String(params?.unitId || "").trim();
     if (!unitId || !/^[a-zA-Z0-9_-]{2,80}$/.test(unitId)) {
       return badRequest("Invalid unitId parameter.");
@@ -65,6 +66,12 @@ export const onRequest = handler({
       .toLowerCase();
     if (!VALID_FORMATS.has(format)) {
       return badRequest('Invalid format parameter. Expected "html", "pdf", or "docx".');
+    }
+
+    if (isWork) {
+      const ip = clientIp(request);
+      if ((format === "pdf" ? pdfRateLimited(ip) : false) || workRateLimited(ip))
+        return tooManyRequests();
     }
 
     const wida = String(url.searchParams.get("wida") || "3_4").trim();

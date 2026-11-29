@@ -258,22 +258,38 @@ describe("POST /api/bcpss/export/<unit>", () => {
     );
   });
 
-  test("429 after a burst from one client", async () => {
-    const mk = () =>
-      onRequest({
-        request: new Request(
-          `https://thelanguagepage.com/api/bcpss/export/${UNITS[0]}?format=html`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "CF-Connecting-IP": "10.9.9.9" },
-            body: JSON.stringify({ work: {} }),
-          },
-        ),
-        params: { unitId: UNITS[0] },
-        env: {},
-      });
+  // Print and Word are plain text work and a whole class can share one school address, so they get a high ceiling;
+  // a PDF uses Browser Rendering and keeps the tight one. (Print buttons now sit on every Writing Lab step.)
+  const burst = async (format, ip, count) => {
     let last = 200;
-    for (let k = 0; k < 14; k++) last = (await mk()).status;
-    assert.equal(last, 429);
+    for (let k = 0; k < count; k++) {
+      last = (
+        await onRequest({
+          request: new Request(
+            `https://thelanguagepage.com/api/bcpss/export/${UNITS[0]}?format=${format}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "CF-Connecting-IP": ip },
+              body: JSON.stringify({ work: {} }),
+            },
+          ),
+          params: { unitId: UNITS[0] },
+          env: {},
+        })
+      ).status;
+    }
+    return last;
+  };
+
+  test("a class sharing one address can still print: 14 print pages in a minute are fine", async () => {
+    assert.equal(await burst("html", "10.9.9.7", 14), 200);
+  });
+
+  test("429 after a large burst of print pages from one client", async () => {
+    assert.equal(await burst("html", "10.9.9.9", 250), 429);
+  });
+
+  test("429 after 14 PDFs from one client (Browser Rendering stays tight)", async () => {
+    assert.equal(await burst("pdf", "10.9.9.8", 14), 429);
   });
 });
