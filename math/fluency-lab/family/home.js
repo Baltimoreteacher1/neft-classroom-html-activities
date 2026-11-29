@@ -48,6 +48,7 @@ import { dailyMission, encodePlan, MINUTE_CHOICES, missionTopics, planSession, t
 import { createGuidedStore } from "./fm2/guided/guided-core.js";
 import { createStore, dayKey, minutesThisWeek, streak } from "./fm2/store.js";
 import { buildFamilyCompanion, renderFamilyCompanionHtml } from "./companion.js";
+import { investigateCopy, investigateHtml } from "./home-investigate.js"; // optional investigation
 
 const params = new URLSearchParams(location.search);
 const $ = (selector) => document.querySelector(selector);
@@ -462,6 +463,9 @@ function draw() {
   paint($("#setup"), setupHtml(info));
   paintFamily4(lang); // fl4:family
   paint($("#resume-region"), resumeHtml());
+  $("#invest-title").textContent = investigateCopy(lang).title;
+  $("#invest-sub").textContent = investigateCopy(lang).lead;
+  paint($("#invest-body"), investigateHtml({ grade: S.grade, lang }));
   paint($("#mission-body"), missionHtml(info));
   paint($("#progress-body"), progressHtml());
   paint($("#games-body"), shelfHtml());

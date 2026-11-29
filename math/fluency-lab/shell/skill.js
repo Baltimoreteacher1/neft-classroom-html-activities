@@ -17,6 +17,10 @@ import { meterHtml } from "./meter.js";
 import { afterAnswer, loadAwards } from "./practice-cheer.js";
 import { esc, gradeName, lang, named, pickL, tr } from "./words.js";
 import { skillPath } from "./routes.js";
+import { u as invText } from "../investigations/copy.js";
+import { investigationFor } from "../investigations/registry.js";
+import { classRunStore } from "../investigations/run-store.js";
+import { activeProfile } from "./store.js";
 
 const STAGES = [
   { id: "see", label: "See it" },
@@ -28,6 +32,11 @@ const linkStage = { see: "learn", try: "try", practice: "practice" };
 
 export function mountSkill(root, skill, { stage = "see", go, live }) {
   const content = teach(skill);
+  // A link may open the optional investigation directly (`&investigate=1`, `&scene=<setting id>`); read it before the
+  // first screen rewrites the address.
+  const linked = new URLSearchParams(location.search);
+  let investigateLinked = linked.get("investigate") === "1";
+  const linkedScene = linked.get("scene");
   let current = stage;
   let initialShow = true;
   const say = (text) => live(text);
@@ -112,6 +121,31 @@ export function mountSkill(root, skill, { stage = "see", go, live }) {
       );
     } else guided(host);
     body.querySelector("[data-stage-next]").addEventListener("click", () => show("practice"));
+    const inv = investigationFor(skill.grade, skill.id);
+    if (inv) offerInvestigation(inv);
+  }
+
+  // The optional investigation sits beside the original Try model and never replaces it or the practice set.
+  function offerInvestigation(def) {
+    const resumable = Boolean(classRunStore(activeProfile().active, def.id).get());
+    body.querySelector(".panel").insertAdjacentHTML(
+      "afterend",
+      `<div class="inv-open" data-inv-entry><button type="button" class="btn btn-secondary" data-investigate>${esc(invText(resumable ? "resumeOpen" : "open", lang()))}</button> <span class="note">${esc(invText("openHint", lang()))}</span></div><div data-investigation></div>`,
+    );
+    const open = async () => {
+      const host = body.querySelector("[data-investigation]");
+      body.querySelector("[data-inv-entry]").hidden = true;
+      const url = new URL(location.href);
+      url.searchParams.set("investigate", "1");
+      history.replaceState(null, "", url);
+      const { mountClassInvestigation } = await import("../investigations/class-adapter.js");
+      mountClassInvestigation(host, def, { skill, show, go, setting: linkedScene });
+    };
+    body.querySelector("[data-investigate]").addEventListener("click", open);
+    if (investigateLinked) {
+      investigateLinked = false;
+      open();
+    }
   }
 
   // A guided attempt: one question at a time with a hint on request; the explanation follows each answer.

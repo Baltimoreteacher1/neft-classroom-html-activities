@@ -1,0 +1,332 @@
+/* Optional investigations: one stylesheet for the student Try stage and the Family Practice page. Tokens fall back to the
+   Fluency Lab palette so it reads the same wherever it is mounted. No animation, no timers; controls are 44px or larger
+   (56px for Kindergarten to Grade 2); focus and pressed states never rely on colour alone. */
+.inv {
+  --inv-ink: var(--ink, #17233a);
+  --inv-soft: var(--ink-2, #4a5873);
+  --inv-blue: var(--blue, #1f5fbf);
+  --inv-line: var(--line-2, #c4ccd8);
+  --inv-paper: var(--surface, #fff);
+  --inv-right: var(--right, #146c43);
+  --inv-right-bg: var(--right-bg, #e8f5ee);
+  --inv-warm-bg: var(--wrong-bg, #fdf0ea);
+  --inv-r: var(--r, 14px);
+  /* The model pictures read these (shell/authored/lm-kit.js C); the Family Math pages do not define them. */
+  --q1: #c2410c;
+  --q2: #1d4ed8;
+  --q3: #0f766e;
+  --ink: #17233a;
+  --ink-2: #4a5873;
+  --line-2: #c4ccd8;
+  margin: 1.25rem 0;
+  padding: 1.1rem;
+  border: 2px solid var(--inv-line);
+  border-radius: var(--inv-r);
+  background: var(--inv-paper);
+  color: var(--inv-ink);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.inv *,
+.inv *::before,
+.inv *::after {
+  box-sizing: border-box;
+}
+.inv-kicker {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--inv-soft);
+}
+.inv-title {
+  margin: 0.1rem 0 0.4rem;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+.inv-title:focus-visible,
+.inv-btn:focus-visible,
+.inv-input:focus-visible,
+.inv-recap-text:focus-visible {
+  outline: 3px solid var(--inv-blue);
+  outline-offset: 2px;
+}
+.inv-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+.inv-steps li {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--inv-line);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--inv-soft);
+}
+.inv-steps li.is-done::before {
+  content: "✓ ";
+}
+.inv-steps li[aria-current="step"] {
+  border: 2px solid var(--inv-blue);
+  color: var(--inv-ink);
+  font-weight: 700;
+}
+.inv-lead,
+.inv-hook {
+  margin: 0.4rem 0 0.8rem;
+  font-size: 1.05rem;
+}
+.inv-note,
+.inv-talk,
+.inv-adult {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 4px solid var(--inv-blue);
+  background: #eef3fc;
+  border-radius: 0 8px 8px 0;
+}
+.inv-h {
+  margin: 0.8rem 0 0.5rem;
+  font-size: 1.1rem;
+}
+.inv-model {
+  margin: 0.6rem 0;
+}
+.inv-fig {
+  margin: 0;
+  text-align: center;
+}
+.inv-fig--small {
+  max-width: 260px;
+  margin: 0.4rem 0;
+}
+.inv-svg {
+  width: 100%;
+  max-height: 230px;
+}
+.inv-text {
+  margin: 0.4rem 0 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--inv-line);
+  border-radius: 10px;
+  background: #f7f9fc;
+  font-weight: 600;
+}
+.inv-actions,
+.inv-row,
+.inv-choices,
+.inv-options,
+.inv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.5rem 0;
+}
+.inv-options {
+  flex-direction: column;
+  align-items: stretch;
+}
+.inv-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.55rem 0.9rem;
+  border: 2px solid var(--inv-blue);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--inv-blue);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+.inv-btn:hover {
+  background: #eef3fc;
+}
+.inv-primary {
+  background: var(--inv-blue);
+  color: #fff;
+}
+.inv-primary:hover {
+  background: #174a96;
+}
+.inv-quiet,
+.inv-chip {
+  border-color: var(--inv-line);
+  color: var(--inv-ink);
+}
+.inv-choice[aria-pressed="true"] {
+  border-width: 3px;
+  background: #e1ebfb;
+  color: var(--inv-ink);
+}
+.inv-choice[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+.inv-btn[aria-disabled="true"],
+.inv-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.inv-form {
+  margin: 0.6rem 0;
+}
+.inv-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+}
+.inv-input {
+  min-height: 48px;
+  width: min(14rem, 100%);
+  padding: 0.4rem 0.7rem;
+  border: 2px solid var(--inv-line);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 1.2rem;
+}
+.inv-unit {
+  font-weight: 600;
+  color: var(--inv-soft);
+}
+.inv-feedback {
+  min-height: 1.5em;
+  margin: 0.4rem 0;
+  font-weight: 600;
+}
+.inv-hintbox,
+.inv-next,
+.inv-reflect {
+  margin: 0.6rem 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--inv-line);
+  border-radius: 10px;
+  background: #fffdf7;
+}
+.inv-status {
+  min-height: 1.5em;
+  margin: 0.4rem 0;
+  color: var(--inv-soft);
+}
+.inv-foot {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.6rem;
+  border-top: 1px solid var(--inv-line);
+  padding-top: 0.6rem;
+}
+.inv-say {
+  margin: 0.5rem 0;
+}
+.inv-sum {
+  margin: 0.4rem 0;
+  padding-left: 1.2rem;
+}
+.inv-check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 44px;
+}
+.inv-check input {
+  width: 24px;
+  height: 24px;
+}
+.inv-or {
+  font-weight: 700;
+  color: var(--inv-soft);
+}
+.inv-recap-text {
+  width: 100%;
+  margin: 0.5rem 0;
+  padding: 0.6rem;
+  border: 2px solid var(--inv-line);
+  border-radius: 10px;
+  font: inherit;
+  resize: vertical;
+}
+.inv-recap-print {
+  display: none;
+}
+.inv-open {
+  margin: 0.8rem 0;
+}
+/* Kindergarten to Grade 2: large controls, one thing at a time. */
+.inv--k2 {
+  font-size: 1.15rem;
+}
+.inv--k2 .inv-btn {
+  min-height: 56px;
+  padding: 0.7rem 1.1rem;
+  font-size: 1.15rem;
+}
+.inv--k2 .inv-input {
+  min-height: 56px;
+}
+.inv--k2 .inv-options {
+  flex-direction: row;
+}
+.inv--k2 .inv-options .inv-btn {
+  min-width: 4.5rem;
+  text-align: center;
+}
+@media (max-width: 480px) {
+  .inv {
+    padding: 0.8rem;
+  }
+  .inv-actions .inv-btn,
+  .inv-row .inv-btn {
+    flex: 1 1 100%;
+  }
+}
+@media (forced-colors: active) {
+  .inv-choice[aria-pressed="true"] {
+    outline: 3px solid Highlight;
+  }
+}
+@media print {
+  body.inv-printing * {
+    visibility: hidden;
+  }
+  body.inv-printing .inv-recap-print,
+  body.inv-printing .inv-recap-print * {
+    visibility: visible;
+  }
+  body.inv-printing .inv-recap-print {
+    display: block;
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    padding: 1rem;
+    color: #000;
+    background: #fff;
+    font-size: 14pt;
+  }
+}
+
+/* The family home card and the family chooser list. */
+.inv-card {
+  margin: 0.8rem 0;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--line-2, #c4ccd8);
+  border-radius: 14px;
+  background: #fff;
+  min-width: 0;
+}
+.inv-card p,
+.inv-card h3 {
+  margin: 0.2rem 0;
+  overflow-wrap: anywhere;
+}
+.inv-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.8rem 0;
+  padding: 0;
+  list-style: none;
+}

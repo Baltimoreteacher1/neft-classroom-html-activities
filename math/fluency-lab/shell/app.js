@@ -207,6 +207,17 @@ function home() {
     grade = null;
     route("home");
   });
+  // What an optional investigation showed, as an honest next step. Loaded after the first screen so it never delays it.
+  const shownGrade = grade;
+  import("../investigations/suggest.js")
+    .then((m) => {
+      const next = app.querySelector(".home-next");
+      if (!next || grade !== shownGrade) return;
+      next.querySelector("[data-inv-strip]")?.remove();
+      const html = m.investigationStripHtml(shownGrade, lang());
+      if (html) next.insertAdjacentHTML("beforeend", html.replace("<section ", "<section data-inv-strip "));
+    })
+    .catch(() => {});
   // The buddy is decoration with a word of encouragement: it loads after the screen is drawn, into a box of fixed
   // size, so it never delays or shifts the first action.
   const spot = app.querySelector("[data-buddy]");
