@@ -151,6 +151,7 @@ const VIEW_LOADERS = {
   "language-labs": () => import("./views/language-labs.js"),
   communication: () => import("./views/communication.js"),
   adventures: () => import("./views/adventures.js"),
+  curiosity: () => import("./views/curiosity.js"),
   "language-games": () => import("./views/language-games.js"),
   // Part 2 (docs/part2-integration-map.md): simulations, the experience compiler, the time machine, pathways.
   simulations: () => import("./views/simulations.js"),
@@ -298,6 +299,7 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "warmup") return { ...r, view: "warmup", id: b || "", date: q.get("date") || "" };
   if (a === "search") return { ...r, view: "search", id: b || "", q: q.get("q") || "", kind: q.get("kind") || "", all: q.get("all") || "" };
   if (a === "adventures") return { ...r, view: "adventures", id: b || "", worldId: b || "", missionId: c || "", scene: q.get("scene") || "" };
+  if (a === "curiosity") return { ...r, view: "curiosity", id: b || "", sub: c || "", q: Object.fromEntries(q) };
   if (a === "book-studio") return { ...r, view: "book-studio", id: b || "", sub: c || "" };
   if (a === "portfolio") return { ...r, view: "portfolio", id: b || "", mode: q.get("view") || "" };
   if (a === "collection") return { ...r, view: "collection", id: b || "" };

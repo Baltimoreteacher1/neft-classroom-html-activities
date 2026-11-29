@@ -13,7 +13,8 @@ import { familyHubCardHTML } from "../pathways/family-card.js";
 import { html } from "../util.js";
 import * as help from "../family/help.js";
 import * as hub from "../family/hub.js";
-import { companionPageFor, continueSectionHTML } from "../family/journey-companion.js";
+import { continueSectionHTML, companionPageFor } from "../family/journey-companion.js";
+import { curiosityRecapHTML, onCuriosityRecapClick } from "../family/curiosity-recap.js";
 import * as planner from "../family/planner.js";
 import * as progress from "../family/progress.js";
 import * as save from "../family/save.js";
@@ -58,15 +59,18 @@ export async function render(ctx) {
   const talk = familyHubCardHTML(I);
   const note = storyCardHTML(I);
   const { familyCoPilotHTML } = await import("./family-copilot.js");
-  return { ...page, html: html`${cont}${familyCoPilotHTML(ctx)}${note}${talk}${page.html}` };
+  const curiosityRecap = curiosityRecapHTML(I, { band: ctx.band });
+  return { ...page, html: html`${cont}${curiosityRecap}${familyCoPilotHTML(ctx)}${note}${talk}${page.html}` };
 }
 
 export const mount = (root, ctx) => current.mount?.(root, ctx);
 export const unmount = () => current.unmount?.();
 export const onClick = async (e, ctx) => {
+  const I = i18nFor(ctx);
+  if (await onCuriosityRecapClick(e, I)) return true;
   const { onFamilyCoPilotClick } = await import("./family-copilot.js");
   if (onFamilyCoPilotClick(e, ctx)) return true;
-  return current.onClick?.(e, ctx, i18nFor(ctx)) ?? false;
+  return current.onClick?.(e, ctx, I) ?? false;
 };
 export const onChange = (e, ctx) => current.onChange?.(e, ctx, i18nFor(ctx));
 export const onInput = (e, ctx) => current.onInput?.(e, ctx, i18nFor(ctx));

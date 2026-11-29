@@ -118,6 +118,18 @@ export const HOME_CARDS = [
     ],
   },
   {
+    id: "curiosity-loop",
+    group: "explore",
+    featured: true,
+    href: "curiosity",
+    icon: "sparkle",
+    title: ["Curiosity Practice Loop", "Práctica por curiosidad"],
+    text: [
+      "Follow a question you pick: explore clues, build evidence, explain and try a new context (K–8).",
+      "Sigue una pregunta que elijas: explora pistas, arma evidencia, explica y prueba un nuevo contexto (K–8).",
+    ],
+  },
+  {
     id: "twr",
     group: "explore",
     featured: true,

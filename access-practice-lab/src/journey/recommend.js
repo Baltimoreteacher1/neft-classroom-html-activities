@@ -6,6 +6,8 @@
 import { FEATURES, MISSION_IDS, MISSIONS, STEP_IDS, stepInfo, unitOf } from "./curriculum.js";
 import { practiceTarget } from "./resources.js";
 import { bandState, getStep, missionStatus, stepStatus } from "./state.js";
+import { dueForReview, supportOverride } from "../lang/adapt.js";
+import { buildSkillGraph, SKILLS } from "../lang/skill-graph.js";
 
 const DAY = 864e5;
 export const REVIEW_QUIET_DAYS = 7; // after a review, the same mission is not suggested again for a week
@@ -265,4 +267,281 @@ export function recommendNext(state, band, { ledger, assigned, now } = {}) {
     });
 
   return fwd;
+}
+
+// ── Curiosity practice loop recommendations (shared reason semantics) ─────────
+const SKILL_NAME = (id) => SKILLS.find((s) => s.id === id)?.name || id;
+
+/**
+ * Finite review pool of up to 3 already-authored, valid review items using the existing spaced review scheduler.
+ * Returns [] when no due items exist.
+ */
+export function curiosityReviewPool(entries = [], now = Date.now(), { records = {}, max = 3, missions = [] } = {}) {
+  const cap = Math.max(0, Math.min(3, Number(max) || 3));
+  if (!cap) return [];
+  const due = dueForReview(Array.isArray(entries) ? entries : [], now, { records, n: cap });
+  return due
+    .filter((item) => item && item.id && item.name)
+    .slice(0, cap)
+    .map((item) => {
+      const matchedMission =
+        missions.find((m) => m.skillId === item.id || m.priorSkillId === item.id || m.nextSkillId === item.id) ||
+        missions[0] || { id: "river-garden" };
+      return {
+        key: item.key,
+        kind: item.kind,
+        id: item.id,
+        name: item.name,
+        domain: item.domain || "",
+        missionId: matchedMission.id,
+        reason: [item.reason, `Repaso sugerido para «${item.name}» según tu práctica reciente.`],
+      };
+    });
+}
+
+export function recommendCuriosityMove({
+  band = "6-8",
+  grade = "",
+  gradeFocus = "",
+  assignedMissionId = "",
+  supportChoice = "",
+  prefs = null,
+  curiosityState = null,
+  ledger = null,
+  records = {},
+  missions = [],
+  now = Date.now(),
+} = {}) {
+  const effectiveGrade = String(grade || gradeFocus || "").trim();
+  const list = Array.isArray(missions) ? missions : [];
+  const candidates = list.filter((m) => {
+    if (effectiveGrade && effectiveGrade !== "all") {
+      if (effectiveGrade === "6-8") return m.band === "6-8";
+      return Array.isArray(m.grades) && m.grades.includes(effectiveGrade);
+    }
+    if (band === "2-3") return m.band === "2-3" || (m.band === "3-5" && m.grades?.includes("3"));
+    return m.band === band;
+  });
+
+  if (!candidates.length) {
+    return {
+      available: false,
+      kind: "band-unavailable",
+      missionId: null,
+      mission: null,
+      reason: [
+        "No curiosity missions match this grade filter yet. Try switching grades or opening Adventure Worlds.",
+        "No hay misiones de curiosidad para este filtro todavía. Prueba cambiar de grado o abrir Mundos de aventura.",
+      ],
+      alternative: null,
+      recommendedSupport: supportOverride(prefs) || supportChoice || "own",
+      reviewPool: [],
+    };
+  }
+
+  const entries = Array.isArray(ledger?.entries) ? ledger.entries : [];
+  const bandEntries = entries.filter((e) => !e.band || e.band === band);
+  const graph = buildSkillGraph(bandEntries, records, { now });
+  const graphById = new Map(graph.map((s) => [s.id, s]));
+  const dismissed = new Set(curiosityState?.preferences?.dismissed || []);
+  const interestTopic = curiosityState?.preferences?.interestTopic || "";
+  const curiosityChip = curiosityState?.preferences?.curiosityChip || "";
+  const completed = Array.isArray(curiosityState?.completed) ? curiosityState.completed : [];
+  const clicks = curiosityState?.engagement?.clicks || {};
+  const explicitSupport = supportOverride(prefs) || supportChoice || "";
+
+  const pickAlt = (primaryId, pool = candidates) => {
+    const alt = pool.find((m) => m.id !== primaryId && !dismissed.has(m.id)) || pool.find((m) => m.id !== primaryId) || null;
+    if (!alt) return null;
+    return {
+      missionId: alt.id,
+      title: alt.topicTitle,
+      reason: [
+        `Or switch to ${alt.topicTitle[0]} (${alt.domains.join(" + ")}).`,
+        `O cambia a ${alt.topicTitle[1]} (${alt.domains.join(" + ")}).`,
+      ],
+    };
+  };
+
+  // 1. Teacher assignment takes strict precedence
+  if (assignedMissionId) {
+    const assigned = candidates.find((m) => m.id === assignedMissionId);
+    if (assigned) {
+      return {
+        available: true,
+        kind: "assigned",
+        missionId: assigned.id,
+        mission: assigned,
+        reason: [
+          `Your teacher assigned ${assigned.topicTitle[0]} for this session.`,
+          `Tu maestro o maestra asignó ${assigned.topicTitle[1]} para esta sesión.`,
+        ],
+        alternative: null,
+        recommendedSupport: explicitSupport || "supported",
+        reviewPool: curiosityReviewPool(bandEntries, now, { records }),
+      };
+    }
+  }
+
+  // Filter out dismissed candidates unless all were dismissed
+  const activePool = candidates.filter((m) => !dismissed.has(m.id));
+  const pool = activePool.length ? activePool : candidates;
+
+  // Compute evidence signals (mastery evidence comes ONLY from ledger/skill-graph, never clicks/dwell)
+  const completedIds = new Set(completed.map((c) => c.missionId));
+  const recentSupportedOrFailed = completed.filter((c) => c.supported || !c.transferOk);
+  const independentWins = completed.filter((c) => !c.supported && c.transferOk);
+  const distinctIndependentMissions = new Set(independentWins.map((c) => c.missionId));
+  const demonstratedSkills = graph.filter((s) => s.status === "demonstrated");
+
+  // 2. Failed or repeated supported attempts -> prerequisite or different representation
+  if (recentSupportedOrFailed.length >= 2) {
+    const last = recentSupportedOrFailed.at(-1);
+    const lastMission = candidates.find((m) => m.id === last.missionId);
+    const prereqCandidate =
+      pool.find((m) => m.id !== last.missionId && (m.skillId === lastMission?.priorSkillId || m.domains.some((d) => d === "Reading"))) ||
+      pool.find((m) => m.id !== last.missionId) ||
+      pool[0];
+    const priorName = lastMission?.priorSkillId ? SKILL_NAME(lastMission.priorSkillId) : "building evidence";
+    return {
+      available: true,
+      kind: "prerequisite",
+      missionId: prereqCandidate.id,
+      mission: prereqCandidate,
+      reason: [
+        `Your recent supported attempts point to practicing ${priorName.toLowerCase()} in a fresh representation: ${prereqCandidate.topicTitle[0]}.`,
+        `Tus intentos recientes con apoyo sugieren practicar ${priorName.toLowerCase()} en otra representación: ${prereqCandidate.topicTitle[1]}.`,
+      ],
+      alternative: pickAlt(prereqCandidate.id, pool),
+      recommendedSupport: explicitSupport || "supported",
+      reviewPool: curiosityReviewPool(bandEntries, now, { records }),
+    };
+  }
+
+  // 3. Verified recent independent success across distinct opportunities -> fresh transfer or lighter scaffolding
+  if (distinctIndependentMissions.size >= 2 || demonstratedSkills.length >= 1) {
+    const transferTarget =
+      pool.find((m) => !completedIds.has(m.id)) ||
+      pool.find((m) => demonstratedSkills.some((s) => s.transfersTo.includes(m.skillId))) ||
+      pool[0];
+    return {
+      available: true,
+      kind: "transfer",
+      missionId: transferTarget.id,
+      mission: transferTarget,
+      reason: [
+        `You showed independent success across distinct practice opportunities — try ${transferTarget.topicTitle[0]} on your own as a fresh transfer.`,
+        `Mostraste éxito independiente en distintas oportunidades — prueba ${transferTarget.topicTitle[1]} por tu cuenta como transferencia nueva.`,
+      ],
+      alternative: pickAlt(transferTarget.id, pool),
+      recommendedSupport: explicitSupport || "own",
+      reviewPool: curiosityReviewPool(bandEntries, now, { records }),
+    };
+  }
+
+  // 4. Explicit change of interest -> same-skill or topic context switch
+  if (interestTopic) {
+    const chosen = pool.find((m) => m.id === interestTopic);
+    if (chosen) {
+      return {
+        available: true,
+        kind: "interest",
+        missionId: chosen.id,
+        mission: chosen,
+        reason: [
+          `You chose the ${chosen.topicTitle[0]} topic — practice ${chosen.keyUse.toLowerCase()} in a context you picked.`,
+          `Elegiste el tema ${chosen.topicTitle[1]} — practica ${chosen.keyUse.toLowerCase()} en un contexto que escogiste.`,
+        ],
+        alternative: pickAlt(chosen.id, pool),
+        recommendedSupport: explicitSupport || "own",
+        reviewPool: curiosityReviewPool(bandEntries, now, { records }),
+      };
+    }
+  }
+
+  // 5. Curiosity chip selection -> related mission (matches mission id, chip text, or topic tags)
+  if (curiosityChip) {
+    const qChip = curiosityChip.toLowerCase();
+    const byChip =
+      pool.find(
+        (m) =>
+          m.id === curiosityChip ||
+          m.curiosityChip[0].toLowerCase() === qChip ||
+          (m.topicTags || []).some((t) => qChip.includes(t.toLowerCase()) || t.toLowerCase().includes(qChip)),
+      ) ||
+      pool.find((m) => {
+        if (qChip === "animals") return /animal|habitat|pollinator|survival/i.test(`${m.id} ${(m.topicTags || []).join(" ")}`);
+        if (qChip === "plants") return /plant|garden|ecosystem|pollinator/i.test(`${m.id} ${(m.topicTags || []).join(" ")}`);
+        if (qChip === "weather") return /weather|rainy|water/i.test(`${m.id} ${(m.topicTags || []).join(" ")}`);
+        if (qChip === "build") return /bridge|playground|design|engineer|energy|planning/i.test(`${m.id} ${(m.topicTags || []).join(" ")}`);
+        if (qChip === "stories") return /story|character|newsroom|tradition/i.test(`${m.id} ${(m.topicTags || []).join(" ")}`);
+        if (qChip === "places") return /classroom|neighborhood|map|market|museum|community/i.test(`${m.id} ${(m.topicTags || []).join(" ")}`);
+        if (qChip === "how-works") return m.keyUse === "Explain";
+        if (qChip === "what-next") return m.keyUse === "Narrate";
+        if (qChip === "why-happened") return m.keyUse === "Explain";
+        if (qChip === "can-help") return m.keyUse === "Argue" || /helper|rescue/i.test(m.id);
+        if (qChip === "where-belongs") return /where|map|habitat|sort|food/i.test(`${m.id} ${(m.topicTags || []).join(" ")}`);
+        if (qChip === "what-evidence") return /evidence|data|detective|scientific/i.test(`${m.id} ${(m.topicTags || []).join(" ")}`);
+        if (qChip === "why-different") return /compare|perspective|tradition|debate/i.test(`${m.id} ${(m.topicTags || []).join(" ")}`);
+        if (qChip === "another-explanation") return m.keyUse === "Explain";
+        if (qChip === "solve-problem") return /solution|rescue|planning|design|engineering|conservation/i.test(`${m.id} ${(m.topicTags || []).join(" ")}`);
+        if (qChip === "what-if-changed") return /force|weather|energy|space|math/i.test(`${m.id} ${(m.topicTags || []).join(" ")}`);
+        return false;
+      });
+    if (byChip) {
+      return {
+        available: true,
+        kind: "curiosity-chip",
+        missionId: byChip.id,
+        mission: byChip,
+        reason: [
+          `You clicked “${byChip.curiosityChip[0]}” — investigate it in ${byChip.topicTitle[0]}.`,
+          `Hiciste clic en «${byChip.curiosityChip[1]}» — investígalo en ${byChip.topicTitle[1]}.`,
+        ],
+        alternative: pickAlt(byChip.id, pool),
+        recommendedSupport: explicitSupport || "own",
+        reviewPool: curiosityReviewPool(bandEntries, now, { records }),
+      };
+    }
+  }
+
+  // 6. Repeated engagement -> deeper scenario (prefer an uncompleted mission or next in stable order)
+  const totalClicks = Object.values(clicks).reduce((a, b) => a + (Number(b) || 0), 0);
+  if (completed.length >= 1 || totalClicks >= 2) {
+    const deeper = pool.find((m) => !completedIds.has(m.id)) || pool[0];
+    return {
+      available: true,
+      kind: "deeper",
+      missionId: deeper.id,
+      mission: deeper,
+      reason: [
+        `Since you kept exploring, try a deeper scenario next: ${deeper.topicTitle[0]}.`,
+        `Como seguiste explorando, prueba ahora un escenario más profundo: ${deeper.topicTitle[1]}.`,
+      ],
+      alternative: pickAlt(deeper.id, pool),
+      recommendedSupport: explicitSupport || "own",
+      reviewPool: curiosityReviewPool(bandEntries, now, { records }),
+    };
+  }
+
+  // 7. Sparse evidence -> clear starting-point suggestion (stable tie-break: first in CURIOSITY_MISSIONS)
+  const starter = pool[0];
+  const skillStatus = graphById.get(starter.skillId)?.status || "insufficient";
+  return {
+    available: true,
+    kind: "starting-point",
+    missionId: starter.id,
+    mission: starter,
+    reason: [
+      skillStatus === "insufficient"
+        ? `Good starting point: there is little saved evidence yet, so ${starter.topicTitle[0]} lets you try listening and explaining right away.`
+        : `Start with ${starter.topicTitle[0]} to build fresh evidence in ${starter.domains.join(" and ")}.`,
+      skillStatus === "insufficient"
+        ? `Buen punto de partida: todavía hay poca evidencia guardada, así que ${starter.topicTitle[1]} te permite practicar escuchar y explicar ahora mismo.`
+        : `Empieza con ${starter.topicTitle[1]} para reunir evidencia nueva en ${starter.domains.join(" y ")}.`,
+    ],
+    alternative: pickAlt(starter.id, pool),
+    recommendedSupport: explicitSupport || "own",
+    reviewPool: curiosityReviewPool(bandEntries, now, { records }),
+  };
 }

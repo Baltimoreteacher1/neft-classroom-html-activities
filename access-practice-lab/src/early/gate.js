@@ -56,6 +56,8 @@ export const EARLY_VIEWS = new Set([
   "pricing",
   // Vocabulary Academy covers Kindergarten to Grade 8 with its own band-aware type, targets and read-aloud (src/vocab-academy).
   "vocab-academy",
+  // Curiosity Practice Loop covers Kindergarten (Picture Discovery), Grades 1-2 (Discovery Adventures), Grades 3-5 (Investigation Studio), and Grades 6-8.
+  "curiosity",
 ]);
 
 /**

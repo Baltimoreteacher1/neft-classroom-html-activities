@@ -39,11 +39,12 @@ const groups = {
 // records a useful prerequisite relationship within a modality; `transfersTo` makes explicit
 // where the same language move can be practiced in another modality. Neither edge implies a
 // placement, proficiency level, or that a learner must finish one node before exploring another.
-const BUILDS_ON = Object.freeze({
+export const BUILDS_ON = Object.freeze({
   "listening.supporting-details": ["listening.main-idea"],
   "listening.sequence": ["listening.supporting-details"],
   "listening.cause-effect": ["listening.supporting-details"],
   "reading.evidence": ["reading.literal-retrieval"],
+  "reading.inference-strategy": ["reading.evidence"],
   "reading.explain-evidence": ["reading.evidence"],
   "reading.synthesis": ["reading.compare-sources", "reading.main-detail"],
   "speaking.details": ["speaking.clear-idea"],
@@ -56,11 +57,12 @@ const BUILDS_ON = Object.freeze({
   "writing.transitions": ["writing.organization"],
 });
 
-const TRANSFERS_TO = Object.freeze({
+export const TRANSFERS_TO = Object.freeze({
   "listening.main-idea": ["speaking.clear-idea", "writing.central-idea"],
   "listening.sequence": ["speaking.organization", "writing.organization"],
   "listening.cause-effect": ["speaking.reasoning", "writing.explain-evidence"],
   "reading.evidence": ["speaking.evidence", "writing.evidence"],
+  "reading.inference-strategy": ["speaking.reasoning", "writing.explain-evidence"],
   "reading.explain-evidence": ["speaking.reasoning", "writing.explain-evidence"],
   "reading.compare-sources": ["speaking.organization", "writing.organization"],
   "reading.vocabulary-context": ["speaking.vocabulary", "writing.vocabulary"],
@@ -237,4 +239,65 @@ export function makeMiniLesson(group, { now = new Date().toISOString() } = {}) {
 
 export function validateSkillEvidence(evidence) {
   return Boolean(evidence && typeof evidence.skillId === "string" && SKILLS.some((s) => s.id === evidence.skillId) && Number.isFinite(evidence.normalizedPerformance) && evidence.normalizedPerformance >= 0 && evidence.normalizedPerformance <= 1 && Number.isFinite(evidence.confidence) && evidence.confidence >= 0 && evidence.confidence <= 1 && typeof evidence.createdAt === "string");
+}
+
+/**
+ * Validate skill graph integrity: bad references, duplicate edges, self-loops, and prerequisite cycles.
+ * Reciprocal transfer edges in `transfersTo` are explicitly allowed.
+ */
+export function validateSkillGraph(skills = SKILLS, buildsOn = BUILDS_ON, transfersTo = TRANSFERS_TO) {
+  const errors = [];
+  const ids = new Set(skills.map((s) => s.id));
+  const checkMap = (map, label) => {
+    for (const [src, targets] of Object.entries(map || {})) {
+      if (!ids.has(src)) errors.push(`${label}: unknown source skill "${src}"`);
+      if (!Array.isArray(targets)) {
+        errors.push(`${label}: targets for "${src}" must be an array`);
+        continue;
+      }
+      const seen = new Set();
+      for (const target of targets) {
+        if (!ids.has(target)) errors.push(`${label}: unknown target skill "${target}" from "${src}"`);
+        if (target === src) errors.push(`${label}: self-loop on "${src}"`);
+        if (seen.has(target)) errors.push(`${label}: duplicate edge "${src}" -> "${target}"`);
+        seen.add(target);
+      }
+    }
+  };
+  checkMap(buildsOn, "BUILDS_ON");
+  checkMap(transfersTo, "TRANSFERS_TO");
+  const visiting = new Set();
+  const visited = new Set();
+  const walk = (id, trail) => {
+    if (visiting.has(id)) {
+      errors.push(`BUILDS_ON: prerequisite cycle detected (${[...trail, id].join(" -> ")})`);
+      return;
+    }
+    if (visited.has(id)) return;
+    visiting.add(id);
+    for (const prereq of buildsOn?.[id] || []) {
+      if (ids.has(prereq)) walk(prereq, [...trail, id]);
+    }
+    visiting.delete(id);
+    visited.add(id);
+  };
+  for (const id of ids) walk(id, []);
+  return { ok: errors.length === 0, errors };
+}
+
+/** Return the current skill node, one relevant prior skill, and one next use (unlocks or transfersTo). */
+export function skillProgressionFor(skillId) {
+  const byId = new Map(SKILLS.map((s) => [s.id, s]));
+  const current = byId.get(skillId) || null;
+  if (!current) return null;
+  const priorId = current.buildsOn[0] || null;
+  const nextId = current.transfersTo[0] || current.unlocks[0] || null;
+  return {
+    current,
+    prior: priorId ? byId.get(priorId) || null : null,
+    next: nextId ? byId.get(nextId) || null : null,
+    buildsOn: current.buildsOn.map((id) => byId.get(id)).filter(Boolean),
+    transfersTo: current.transfersTo.map((id) => byId.get(id)).filter(Boolean),
+    unlocks: current.unlocks.map((id) => byId.get(id)).filter(Boolean),
+  };
 }

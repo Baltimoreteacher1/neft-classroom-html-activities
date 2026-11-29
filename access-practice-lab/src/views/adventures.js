@@ -288,6 +288,19 @@ function doneHTML(I, w, m, band, entry, progress) {
         ${icon("replay")} ${I.T("Play this mission again", "Jugar esta misión otra vez")}
       </button>
     </div>
+    <section class="panel" style="margin-top:1rem;" aria-labelledby="advCuriosityNextH">
+      <p class="eyebrow">${icon("sparkle")} ${I.T("Keep exploring by curiosity", "Sigue explorando por curiosidad")}</p>
+      <h3 id="advCuriosityNextH">${I.T("Continue in the Curiosity Practice Loop", "Continúa en la Práctica por curiosidad")}</h3>
+      <p class="fine">
+        ${I.T(
+          "Pick a new real-world question to investigate, build evidence, revise your explanation, and try a fresh context.",
+          "Elige una nueva pregunta del mundo real para investigar, armar evidencia, revisar tu explicación y probar un nuevo contexto.",
+        )}
+      </p>
+      <a class="btn btn-primary" data-adv-curiosity-next href="${BASE}/curiosity?grades=${band}">
+        ${I.T("Choose a curiosity mission", "Elegir una misión de curiosidad")} ${icon("arrow-right")}
+      </a>
+    </section>
   </section>`;
 }
 const MISSION_PHASES = [

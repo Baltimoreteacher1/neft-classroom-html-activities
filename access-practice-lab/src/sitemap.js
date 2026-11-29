@@ -265,6 +265,22 @@ export const DESTINATIONS = Object.freeze([
     title: P("Partner Talk", "Conversación en pareja"),
     text: P("Offline same-device role cards, turn prompts and a printable listening checklist.", "Tarjetas de roles sin conexión, consignas por turno y lista de escucha imprimible."),
   },
+  {
+    id: "curiosity",
+    section: "play",
+    skill: "Mixed",
+    kind: "world",
+    for: STF,
+    top: true,
+    href: "curiosity",
+    icon: "sparkle",
+    match: [["curiosity"]],
+    title: P("Curiosity Practice Loop", "Práctica por curiosidad"),
+    text: P(
+      "Choose a curiosity question, explore clues, build evidence, revise and try a fresh context across K–8.",
+      "Elige una pregunta de curiosidad, explora pistas, arma evidencia, revisa y prueba un nuevo contexto en K–8.",
+    ),
+  },
   // ── Practice · Listening ──────────────────────────────────────────────────────────────────
   {
     id: "listening",

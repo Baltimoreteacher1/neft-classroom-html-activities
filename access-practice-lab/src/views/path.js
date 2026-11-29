@@ -5,6 +5,8 @@
 // carry percentages for teachers, so this page shows evidence counts and plain state words instead.
 import { crumbsHTML } from "../components.js";
 import { STATE_WORDS, constellationOutline } from "../lang/constellation.js";
+import { skillProgressionFor } from "../lang/skill-graph.js";
+import { CURIOSITY_MISSIONS } from "../curiosity/missions.js";
 import { OFFICIAL_DOMAINS } from "../lang/official-scores.js";
 import { TOOLS } from "../content/scaffold-items.js";
 import { i18nFor } from "../i18n.js";
@@ -330,6 +332,40 @@ function toolsHTML(I, band) {
   </section>`;
 }
 
+function curiosityProgressionHTML(I, band) {
+  const bandMissions = CURIOSITY_MISSIONS.filter((m) => m.band === band).slice(0, 3);
+  const shown = bandMissions.length ? bandMissions : CURIOSITY_MISSIONS.slice(0, 3);
+  return html`<section class="panel" aria-labelledby="paCurProgH" data-pa-curiosity-map>
+    <p class="eyebrow">${icon("sparkle")} ${I.T("What my skills build on (Discovery Map)", "En qué se apoyan mis destrezas (Mapa de descubrimiento)")}</p>
+    <h2 id="paCurProgH">${I.T("Curiosity Missions & Skill Connections", "Misiones por curiosidad y conexiones de destrezas")}</h2>
+    <p class="fine">
+      ${I.T(
+        "Each mission connects a prior skill, a current language move, and a next transfer — available as an accessible list with no graph view required.",
+        "Cada misión conecta una destreza previa, un movimiento de lenguaje actual y una transferencia siguiente, en lista accesible sin necesidad de gráfico.",
+      )}
+    </p>
+    <ul class="cur-topic-grid" style="margin-top:.75rem;">
+      ${shown.map((m) => {
+        const prog = skillProgressionFor(m.skillId);
+        return html`<li class="cur-topic-card">
+          <div>
+            <h3>${I.T(...m.topicTitle)}</h3>
+            <p class="fine">${I.T(...m.skillRationale)}</p>
+            <dl class="cur-recap-list" style="font-size:.92rem;">
+              ${prog?.prior ? html`<div><dt>${I.T("Builds on", "Se apoya en")}</dt><dd lang="en">${prog.prior.name}</dd></div>` : ""}
+              ${prog?.current ? html`<div><dt>${I.T("Current skill", "Destreza actual")}</dt><dd lang="en">${prog.current.name}</dd></div>` : ""}
+              ${prog?.next ? html`<div><dt>${I.T("Next use", "Siguiente uso")}</dt><dd lang="en">${prog.next.name}</dd></div>` : ""}
+            </dl>
+          </div>
+          <div class="cur-actions">
+            <a class="btn btn-primary" href="${BASE}/curiosity/${m.id}?grades=${encodeURIComponent(m.band)}">${I.T("Open mission", "Abrir misión")} ${icon("arrow-right")}</a>
+          </div>
+        </li>`;
+      })}
+    </ul>
+  </section>`;
+}
+
 export async function render(ctx) {
   const I = i18nFor(ctx);
   const band = ctx.band;
@@ -354,6 +390,7 @@ export async function render(ctx) {
         </p>
       </header>
       <div class="pa-top">${missionHTML(I, d, band)}${continueHTML(I, d, band)}</div>
+      ${curiosityProgressionHTML(I, band)}
       ${dnaHTML(I, d, band)} ${constellationHTML(I, d, band)} ${goalHTML(I, d, band)}
       ${toolsHTML(I, band)}
       <p class="fine pa-disclaimer">

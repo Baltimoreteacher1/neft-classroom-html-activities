@@ -94,6 +94,7 @@ export const ROUTES = Object.freeze({
       SLUG.test(r.id || "") && !/^\d+$/.test(r.id) ? { family: "lab-activity", ref: r.id } : null,
     "A practice activity: its reading or listening, vocabulary and task.",
   ),
+  curiosity: excluded(ENGINE_GAP("Curiosity Practice Loop")),
   adventures: source((r) => {
     const band = bandIn(r, ACADEMIC);
     return SLUG.test(r.worldId || "") && SLUG.test(r.missionId || "") && band
