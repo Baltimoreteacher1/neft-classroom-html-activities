@@ -212,6 +212,8 @@ const EXCLUSIVE = new Set([
   "validate:studio-enhancements-browser",
   "validate:studio-linked-models-browser",
   "validate:studio-pathways-browser",
+  "validate:studio-curiosity-browser",
+  "validate:curiosity-scorm-browser",
   "validate:studio-lab-browser",
   "validate:motion-exponents-browser",
   "validate:studio-guess-browser",
@@ -864,6 +866,19 @@ const COVERAGE = [
     ],
   ],
 
+  // The optional curiosity loop spans practice, Family Studio, and the live SCORM wrapper.
+  [
+    /^(assets\/studio\/curiosity[^/]*|data\/practice-studio\/curiosity\.json|scripts\/lib\/curiosity-content\.mjs|curriculum\/family-connections\/math-studio\/[^/]+|tools\/(?:verify-studio-curiosity-browser|studio-curiosity\.test|scorm\/verify-curiosity-passback-browser)\.mjs)$/,
+    [
+      "test",
+      "validate:studio-curiosity-browser",
+      "validate:curiosity-scorm-browser",
+      "validate:practice-studio-data",
+      "validate:family-experience-browser",
+      "validate:family-no-leakage",
+      "validate:family-print",
+    ],
+  ],
   // Generated per-lesson practice studios for Units 2-9 (/math/practice-studio/). The pages and the
   // hub links are written by scripts/generate-practice-studios.mjs from the lesson configs; the test
   // proves they are current and that every answer is the lesson's own.

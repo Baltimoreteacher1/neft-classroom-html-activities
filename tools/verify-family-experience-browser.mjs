@@ -491,6 +491,249 @@ async function sweepDesktop(browser, lesson) {
   await context.close();
 }
 
+const investigationFixtures = [
+  {
+    lesson: "3-8",
+    lang: "en",
+    world: "example",
+    amount: "8",
+    observation: /Pack B \$1.125/,
+    inputs: ["3/2", "2"],
+    choices: [0, 2],
+  },
+  {
+    lesson: "4-4-part2",
+    lang: "es",
+    world: "household",
+    amount: "45",
+    observation: /ahorras \$9 y pagas \$36/,
+    inputs: ["34", "15", "6", "5"],
+    choices: [],
+  },
+  {
+    lesson: "6-6",
+    lang: "es",
+    world: "example",
+    amount: "4",
+    observation: /dan 14/,
+    inputs: [],
+    choices: [1],
+  },
+];
+
+async function sweepFamilyInvestigation(browser, fixture) {
+  const { lesson, lang, world, amount, observation, inputs, choices } = fixture;
+  const touch = world === "household";
+  const context = await browser.newContext({
+    viewport: touch ? { width: 390, height: 844 } : { width: 1280, height: 800 },
+    isMobile: touch,
+    hasTouch: touch,
+    permissions: ["clipboard-read", "clipboard-write"],
+  });
+  try {
+    const { page: homework } = await openPage(context, lesson, `?lang=${lang}`);
+    await homework.evaluate(() => window.switchHomeworkTab("done"));
+    const before = await homework.evaluate(() => window.hwGoalSnapshot());
+    await homework.locator(".fp-more > summary").click();
+    const link = homework.locator(
+      `[data-family-investigation] [data-family-world="${world}"].lang-${lang}`,
+    );
+    assert.equal(await link.getAttribute("target"), "_blank");
+    const [studio] = await Promise.all([
+      context.waitForEvent("page"),
+      touch ? link.tap() : link.press("Enter"),
+    ]);
+    await studio.locator("#family-return").waitFor();
+    assert.deepEqual(
+      [...new URL(studio.url()).searchParams],
+      [
+        ["lesson", lesson],
+        ["world", world],
+        ["lang", lang],
+      ],
+    );
+    assert.equal(await studio.locator("html").getAttribute("lang"), lang);
+    assert.equal(
+      await studio.locator(`[data-world="${world}"]`).getAttribute("aria-pressed"),
+      "true",
+    );
+    assert.equal(
+      await studio.locator("#family-return").getAttribute("href"),
+      `/lessons/${lesson}/homework.html?lang=${lang}`,
+    );
+    assert.equal(await studio.evaluate(() => window.opener), null);
+    assert.ok(await studio.locator("#result").isHidden());
+    assert.ok(await studio.locator("#family-transfer").isHidden());
+    await studio.evaluate(() => {
+      window.investigationEvents = [];
+      for (const name of ["family-math-complete", "lesson-complete", "activity-complete"]) {
+        document.addEventListener(name, () => window.investigationEvents.push(name));
+      }
+    });
+    const assignmentStorage = () =>
+      studio.evaluate(() =>
+        Object.entries(localStorage).filter(([k]) => !k.startsWith("ewl-family-investigation-v1:")),
+      );
+    const beforeStorage = await assignmentStorage();
+    if (!liveBase) await context.setOffline(true);
+
+    const prediction = studio.locator("#prediction-options input").nth(touch ? 0 : 1);
+    if (touch) await prediction.locator("..").tap();
+    else await prediction.press("Space");
+    const amountField = studio.locator("#family-amount");
+    await amountField.fill("");
+    await studio.locator("#test").press("Enter");
+    assert.equal(await amountField.getAttribute("aria-invalid"), "true");
+    assert.ok(await studio.locator("#result").isHidden());
+    assert.ok(await amountField.evaluate((el) => document.activeElement === el));
+    await studio.locator("#family-reset-amount").press("Enter");
+    assert.equal(await amountField.getAttribute("aria-invalid"), null);
+    await studio.locator("#test").press("Enter");
+    assert.ok(await studio.locator("#family-model-current table").isVisible());
+    if (touch)
+      assert.match(await studio.locator("#test-status").innerText(), /mismo precio original/);
+    if (lesson === "6-6") {
+      assert.equal(
+        await studio.locator("#family-model-current .curiosity-tile-groups > li").count(),
+        2,
+      );
+      assert.match(
+        await studio.locator("#family-reasoning").innerText(),
+        /demuestra la equivalencia/,
+      );
+    }
+    await amountField.fill(amount);
+    assert.match(await studio.locator("#family-observation").textContent(), observation);
+    assert.ok(await studio.locator("#family-model-before table").isVisible());
+    assert.ok(await studio.locator("#family-model-current table").isVisible());
+    assert.ok(await studio.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+
+    const transfer = studio.locator("#family-transfer-task");
+    for (const [i, value] of inputs.entries())
+      await transfer.locator("input:not([type=radio])").nth(i).fill(value);
+    for (const i of choices) await transfer.locator("input[type=radio]").nth(i).press("Space");
+    await transfer.locator("button[type=submit]").press("Enter");
+    if (touch) {
+      assert.match(await transfer.innerText(), /Mira otra vez/);
+      assert.match(await transfer.innerText(), /precio original/i);
+      assert.equal(await transfer.getByRole("button", { name: /otros números/ }).count(), 0);
+    } else {
+      assert.match(
+        await transfer.innerText(),
+        lang === "es" ? /comprobación coincide/ : /check matches/,
+      );
+    }
+
+    await studio.locator("#say").fill("PRIVATE SYNTHETIC MARKER");
+    await studio.locator("#make-replay").press("Enter");
+    assert.match(await studio.locator("#replay-card").innerText(), /PRIVATE SYNTHETIC MARKER/);
+    await studio.locator("#make-family-recap").press("Enter");
+    assert.ok(
+      await studio.locator("#family-recap-title").evaluate((el) => document.activeElement === el),
+    );
+    const recap = studio.locator("#family-recap");
+    assert.match(await recap.innerText(), lang === "es" ? /sin pantalla/ : /away from the screen/);
+    assert.ok((await recap.innerText()).includes(`→ ${amount}`));
+    assert.doesNotMatch(await recap.innerText(), /PRIVATE|score\s*:\s*|calificación\s*:\s*/i);
+    await studio.locator("#family-recap-copy").press("Enter");
+    const copied = await studio.evaluate(() => navigator.clipboard.readText());
+    assert.match(
+      copied,
+      lang === "es" ? /Resumen para conversar en familia/ : /Family conversation recap/,
+    );
+    assert.doesNotMatch(copied, /PRIVATE|score\s*:\s*|calificación\s*:\s*/i);
+
+    // Capture the explicit family-only print surface in Chromium.
+    await studio.evaluate(() => {
+      window.print = () => {};
+    });
+    await studio.locator("#family-recap-print").press("Enter");
+    await studio.emulateMedia({ media: "print" });
+    assert.ok(await recap.isVisible());
+    assert.ok(await studio.locator("#replay-card").isHidden());
+    assert.ok(await studio.locator("#family-recap-print").isHidden());
+    const pdf = await studio.pdf();
+    assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+    assert.equal(await studio.evaluate(() => window.investigationEvents.length), 0);
+    assert.deepEqual(await homework.evaluate(() => window.hwGoalSnapshot()), before);
+    assert.deepEqual(await assignmentStorage(), beforeStorage);
+    assert.doesNotMatch(
+      await studio.evaluate(() => JSON.stringify(localStorage)),
+      /PRIVATE SYNTHETIC MARKER/,
+    );
+
+    if (!liveBase) await context.setOffline(false);
+    await studio.emulateMedia({ media: "screen" });
+    await studio.reload();
+    await studio.locator("#family-return").waitFor();
+    assert.equal(await studio.locator("#family-amount").inputValue(), amount);
+    assert.match(await studio.locator("#family-observation").textContent(), observation);
+    assert.equal(await studio.locator("#say").inputValue(), "");
+    await studio.locator("#reset").press("Enter");
+    await studio.locator("#reset").press("Enter");
+    assert.ok(await studio.locator("#result").isHidden());
+    await studio.locator("#make-family-recap").press("Enter");
+    assert.match(
+      await studio.locator("#family-recap").innerText(),
+      lang === "es" ? /estrategia para probar/ : /strategy to try/,
+    );
+    await studio.close();
+
+    // A malformed local snapshot does not stop a valid direct launch.
+    const broken = await context.newPage();
+    await broken.addInitScript(
+      ({ lesson, world }) => {
+        const canonical = lesson.replace(/-part2$/, "");
+        window.localStorage.setItem(`ewl-family-investigation-v1:${canonical}:${world}`, "{]");
+      },
+      { lesson, world },
+    );
+    await broken.goto(await link.evaluate((a) => a.href));
+    await broken.locator("#family-return").waitFor();
+    assert.ok(await broken.locator("#result").isHidden());
+    await broken.close();
+
+    if (touch) {
+      const blocked = await context.newPage();
+      await blocked.addInitScript(() => {
+        for (const method of ["getItem", "setItem", "removeItem"]) {
+          const original = Storage.prototype[method];
+          Storage.prototype[method] = function (key, ...args) {
+            if (String(key).startsWith("ewl-family-investigation-v1:")) {
+              throw new DOMException("Storage blocked", "SecurityError");
+            }
+            return original.call(this, key, ...args);
+          };
+        }
+      });
+      await blocked.goto(await link.evaluate((a) => a.href));
+      await blocked.locator("#family-return").waitFor();
+      await blocked.locator("#prediction-options input").nth(1).press("Space");
+      await blocked.locator("#test").press("Enter");
+      assert.ok(await blocked.locator("#family-model-current table").isVisible());
+      await blocked.close();
+    }
+  } finally {
+    await context.close();
+  }
+}
+
+async function sweepFamilyInvestigationFallback(browser) {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    await page.goto(`${origin}/curriculum/family-connections/math-studio/?lesson=5-4&lang=es`);
+    await page.locator('[data-world="garden"][aria-pressed="true"]').waitFor();
+    assert.ok(await page.locator("#family-return").isHidden());
+    await page.locator('#prediction-options input[value="more"]').press("Space");
+    await page.locator("#amount").press("ArrowRight");
+    await page.locator("#test").press("Enter");
+    assert.match(await page.locator("#equation").innerText(), /4 m × 4 m = 16 m²/);
+  } finally {
+    await context.close();
+  }
+}
+
 try {
   for (const lesson of lessons) {
     await sweepPhone(browser, lesson);
@@ -499,6 +742,12 @@ try {
     await sweepDesktop(browser, lesson);
     process.stdout.write(`  ${lesson} ✓\n`);
   }
+  for (const fixture of investigationFixtures) {
+    if (only && !lessons.includes(fixture.lesson)) continue;
+    await sweepFamilyInvestigation(browser, fixture);
+    process.stdout.write(`  ${fixture.lesson} family investigation ✓\n`);
+  }
+  await sweepFamilyInvestigationFallback(browser);
 } finally {
   await browser.close();
   server.close();

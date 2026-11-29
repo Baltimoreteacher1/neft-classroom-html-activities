@@ -3,6 +3,7 @@
 
 import { livingTrapsFor } from "@eduwonderlab/engine/components/living/trap-map.js";
 import { interactiveVisualHost } from "@eduwonderlab/engine/core/interactive-visual.js";
+import { curiosityPracticeBlock, curiosityPracticeHead } from "./practice-studio-curiosity.mjs";
 import { FAVICON } from "./practice-studio-worlds.mjs";
 import {
   WP_STEP_PANELS,
@@ -232,6 +233,7 @@ export function pageFor({
   pedagogy = undefined,
   lang = undefined,
   concept = undefined,
+  curiosity = undefined,
 }) {
   const unit = id.split("-")[0];
   const standard = cfg.standard || "";
@@ -277,6 +279,7 @@ export function pageFor({
         }
       : {}),
     traps: trapNames(sections, traps),
+    ...(curiosity?.entryChecks ? { curiosityEntry: curiosity.entryChecks } : {}),
     ...(!challenge && !isPart2 && cfg?.launch?.conceptIntro?.livingScene?.play
       ? {
           livingTraps: livingTrapsFor(cfg.launch.conceptIntro.livingScene.play, sections),
@@ -337,7 +340,7 @@ ${partsModel || algExprModel ? '  <link rel="stylesheet" href="/assets/studio/ex
 ${algExprModel ? '  <link rel="stylesheet" href="/assets/studio/algebraic-expressions.css">' : ""}
 ${NSR_HEAD}
 ${assets.scripts.map((u) => `  <script src="${u}" defer></script>`).join("\n")}
-${wordProblemsInlineHead()}
+${wordProblemsInlineHead()}${curiosity ? `\n${curiosityPracticeHead()}` : ""}
 ${partsModel ? '  <script src="/assets/studio/expression-parts.js" defer></script>' : ""}
 ${algExprModel ? '  <script src="/assets/studio/algebraic-expressions.js" defer></script>' : ""}${livingCard ? `\n  ${LIVING_SCENE_SCRIPT}` : ""}
 </head>
@@ -379,7 +382,7 @@ ${tabs}
 ${ld.glossary?.length ? `      ${glossaryBlock(ld.glossary)}\n` : ""}    </div>
 
 ${partsModel ? `    ${expressionPartsModel()}` : ""}${algExprModel ? `    ${algebraicExpressionsModel()}` : ""}
-${livingCard}
+${curiosity ? `${curiosityPracticeBlock(curiosity, mode, otherUrl)}\n` : ""}${livingCard}
 ${panels}
   </main>
 

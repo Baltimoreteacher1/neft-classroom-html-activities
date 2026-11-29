@@ -9,7 +9,6 @@ import {
   loadLessonConfig,
   REPO_ROOT,
 } from "../tools/lib/curriculum-source.mjs";
-import { typographizeItems } from "./lib/math-typography.mjs";
 /**
  * Generate Practice Studio v2 for every core lesson in Units 2-9 (Unit 4 has its own hand-built set):
  *
@@ -26,6 +25,8 @@ import { typographizeItems } from "./lib/math-typography.mjs";
  * misconceptions behind wrong choices, shown in "My thinking"), and data/practice-studio/generator-traps.json (which trap
  * each generator's own wrong-answer tag means). `--check` fails if any generated file is stale.
  */
+import { curiosityForLesson, validateCuriosityManifest } from "./lib/curiosity-content.mjs";
+import { typographizeItems } from "./lib/math-typography.mjs";
 import { motionSpecFor } from "./lib/motion-spec.mjs";
 import { benchProblems } from "./lib/practice-studio-bench.mjs";
 import { buildSections } from "./lib/practice-studio-config.mjs";
@@ -198,8 +199,9 @@ const SEE_IT_MOVE_LINK = (/** @type {string} */ id) =>
     : "";
 
 /** Every file this generator owns, as path → content. */
-/** @param {{only?: string[]}} [opts] `only` builds a subset of lessons (smoke tests); the real build never passes it. */
+/** @param {{only?: string[], curiosityManifest?: any}} [opts] `only` builds a subset of lessons (smoke tests); the real build never passes it. */
 export function outputs(opts = {}) {
+  const curiosityManifest = validateCuriosityManifest(opts.curiosityManifest);
   const worlds = JSON.parse(read("data/practice-studio/worlds.json"));
   const { traps } = JSON.parse(read("data/practice-studio/misconceptions.json"));
   const labs = JSON.parse(read("data/learning-labs.json"));
@@ -240,6 +242,7 @@ export function outputs(opts = {}) {
     if (!existsSync(join(REPO_ROOT, dataFile))) throw new Error(`${id}: missing ${dataFile}`);
     const ld = JSON.parse(read(dataFile));
     const concept = skillGraph.get(id);
+    const curiosity = curiosityForLesson(id, curiosityManifest) || undefined;
     if (!concept) throw new Error(`${id}: missing skill graph entry`);
     const problems = [
       ...validateLessonData(id, ld, worlds),
@@ -286,6 +289,7 @@ export function outputs(opts = {}) {
           pedagogy: pedagogyData(pedagogy.lessons[id]),
           lang,
           concept,
+          curiosity,
         }),
       );
     }

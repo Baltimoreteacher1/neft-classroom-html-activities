@@ -571,6 +571,12 @@
    * ------------------------------------------------------------------------ */
   var FIELD_SELECTOR = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
 
+  // A page can opt a subtree (or a single control) out of capture and autosave with
+  // data-nsr-ignore, e.g. optional exploration that must never touch the assignment record.
+  function isIgnored(node) {
+    return !!(node && node.closest && node.closest("[data-nsr-ignore]"));
+  }
+
   function captureFields() {
     var out = {};
     var nodes = safe(
@@ -585,7 +591,7 @@
         // Skip our own UI and password fields (never store secrets).
         if (node.closest && node.closest("#nsr-root")) return;
         if (node.type === "password") return;
-        if (node.getAttribute && node.getAttribute("data-nsr-ignore") != null) return;
+        if (isIgnored(node)) return;
         var key = elementKey(node);
         var tag = node.tagName.toLowerCase();
         if (tag === "input") {
@@ -1327,6 +1333,7 @@
         "input",
         function (e) {
           if (e.target && e.target.closest && e.target.closest("#nsr-root")) return;
+          if (isIgnored(e.target)) return;
           self._dirty = true;
           doSave();
         },
@@ -1336,6 +1343,7 @@
         "change",
         function (e) {
           if (e.target && e.target.closest && e.target.closest("#nsr-root")) return;
+          if (isIgnored(e.target)) return;
           self._dirty = true;
           doSave();
         },

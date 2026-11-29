@@ -1,4 +1,5 @@
-import { worlds, worldForLesson, outcome, showAmount, showResult } from './worlds.js';
+import { worlds as legacyWorlds, worldForLesson, outcome, showAmount, showResult } from './worlds.js';
+import { loadInvestigation } from './lesson-investigation.js';
 import { recordStudioSave } from '../shared/family-state.js';
 const STORE = 'ewl-family-math-studio-v1';
 const copy = {
@@ -6,38 +7,116 @@ const copy = {
  es:{edition:'Práctica familiar · Opcional · Sin calificaciones',title:'Crea matemáticas de tu mundo.',intro:'Elige algo conocido. Predice qué pasará si cambia. Pon a prueba tu idea y cuenta cómo pensaste.',privacy:'Tu trabajo queda en este dispositivo. No se envía a la escuela.',step1:'Elegir',step2:'Predecir y probar',step3:'Explicar',step4:'Recordar',chooseTitle:'Elige tu mundo',chooseLead:'Cada mundo usa matemáticas reales de sexto grado. Elige uno conocido.',photoLabel:'Opcional: agrega una foto de tu mundo',photoNote:'La foto queda en esta pestaña. Tú eliges los números; el sitio no lee la foto.',predictTitle:'Predice y luego prueba',predictLead:'Cambia un número. ¿Qué pasará con el resultado?',prediction:'Mi predicción',more:'Aumentará',less:'Disminuirá',same:'Seguirá igual',test:'Probar mi predicción',alternate:'Cambiar algo otra vez',explainTitle:'Muéstralo de tres maneras',explainLead:'Un familiar puede escuchar, preguntar o dibujar contigo. Escribe lo que te ayude a recordar.',sayLabel:'Dilo con palabras cotidianas',numbersLabel:'Muestra los números o una ecuación',drawLabel:'Describe o dibuja un modelo',talkTitle:'Pregúntame de tres maneras',newPrompt:'Danos una pregunta',mistakeTitle:'La respuesta casi correcta',fixLabel:'¿Qué le dirías a esta persona?',compare:'Compara con las matemáticas',replayTitle:'Tu historia matemática',replayLead:'Crea un resumen de lo que predijiste, probaste y explicaste.',momentLabel:'¿Cuál fue tu momento matemático?',momentTried:'Probé una idea nueva',momentRevised:'Cambié mi forma de pensar',momentExplained:'Lo expliqué con claridad',makeReplay:'Crear mi historia',replayHeading:'Nuestra historia matemática',print:'Imprimir o guardar PDF',copy:'Copiar historia',play:'Reproducir mi historia',reset:'Comenzar una historia nueva',footer:'Unos minutos juntos son suficientes. Práctica familiar opcional y sin calificaciones.',chooseWorld:'Elegir este mundo',predictFirst:'Elige una predicción antes de probar.',correct:'Tu predicción coincide con el modelo.',baseline:'Antes',after:'Ahora',tested:'Probamos',predicted:'Predijimos',explained:'Explicamos',fixed:'Investigamos un error',copied:'Historia copiada.',copyFail:'No se puede copiar aquí. Imprime o guarda un PDF.',promptList:['¿Qué siguió igual?','¿Cómo podrías dibujarlo?','¿Qué pasaría si duplicáramos el número?','¿Cómo muestran los números tu idea?'],noAnswer:'Dilo en voz alta o escribe unas palabras arriba para completar la historia.',resetConfirm:'¿Comenzar otra historia? Se borrará el trabajo guardado en este dispositivo.',resetAsk:'Toca otra vez para empezar de nuevo',cancel:'Cancelar',resetKept:'Cancelado. Tu historia sigue guardada.',resetDone:'Empezaste una historia nueva.',predWord:{more:'aumentaría',less:'disminuiría',same:'seguiría igual'},outWord:{more:'aumentó',less:'disminuyó',same:'siguió igual'},miss:'Predijiste que {p}. El modelo muestra que {o}.',changedMore:'Cambiaste de {a} a {b} {unit}, así que el resultado subió de {ra} a {rb} {ru}.',changedLess:'Cambiaste de {a} a {b} {unit}, así que el resultado bajó de {ra} a {rb} {ru}.',changedSame:'Dejaste {a} {unit}, así que el resultado sigue en {ra} {ru}.',before:'Antes',now:'Ahora'}
 };
 const $=id=>document.getElementById(id);
-const defaultWorld = worldForLesson(new URLSearchParams(location.search).get('lesson'));
-let state={lang:'en',world:defaultWorld,amount:worlds[defaultWorld].initial,baseline:worlds[defaultWorld].initial,prediction:'',tested:false,say:'',numbers:'',draw:'',fix:'',moment:'tried',prompt:0};
-try { const saved=JSON.parse(localStorage.getItem(STORE)||'null'); if(saved&&worlds[saved.world]) state={...state,...saved,lang:saved.lang==='es'?'es':'en'}; } catch {}
-try { const requested=new URLSearchParams(location.search).get('lang');const stored=localStorage.getItem('hw_lang_mode');if(requested==='es'||requested==='en')state.lang=requested;else if(stored==='es'||stored==='en')state.lang=stored; } catch {}
+const params = new URLSearchParams(location.search);
+const pilot = await loadInvestigation(params, window.StudioCuriosity);
+const worlds = pilot?.worlds ?? legacyWorlds;
+const defaultWorld = pilot?.world ?? worldForLesson(params.get('lesson'));
+function stateFor(world, lang) {
+  return {
+    lang, world, amount: worlds[world].initial, baseline: worlds[world].initial,
+    prediction: '', tested: false, say: '', numbers: '', draw: '', fix: '',
+    moment: 'tried', prompt: 0, ...pilot?.stateFor(world),
+  };
+}
+let state = stateFor(defaultWorld, 'en');
+if (!pilot) {
+  try { const saved=JSON.parse(localStorage.getItem(STORE)||'null'); if(saved&&Object.hasOwn(worlds,saved.world)) state={...state,...saved,lang:saved.lang==='es'?'es':'en'}; } catch {}
+}
+const requested = params.get('lang');
+if (requested === 'es' || requested === 'en') state.lang = requested;
+else {
+  try { const stored = localStorage.getItem('hw_lang_mode'); if (stored === 'es' || stored === 'en') state.lang = stored; } catch {}
+}
 const t=(key)=>copy[state.lang][key]; const w=()=>worlds[state.world]; const tr=(en,es)=>state.lang==='es'?es:en;
 const fill=(str,vars)=>str.replace(/\{(\w+)\}/g,(_,k)=>vars[k]);
 let lastStatus=null;
-function save(){try{localStorage.setItem(STORE,JSON.stringify(state));recordStudioSave(localStorage);}catch{}}
-function render(){document.documentElement.lang=state.lang;document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=t(el.dataset.i)});$('lang-en').setAttribute('aria-pressed',state.lang==='en');$('lang-es').setAttribute('aria-pressed',state.lang==='es');$('worlds').innerHTML=Object.entries(worlds).map(([id,item])=>`<button type="button" class="world ${state.world===id?'chosen':''}" data-world="${id}" aria-pressed="${state.world===id}"><span class="world-icon" aria-hidden="true">${item.icon}</span><strong>${tr(item.en,item.es)}</strong><small>${t('chooseWorld')}</small></button>`).join('');$('amount').min=w().min;$('amount').max=w().max;$('amount').step=w().step||1;$('amount').value=state.amount;$('amount-output').value=showAmount(w(),state.amount);$('amount-label').textContent=tr(w().story[0],w().story[1]);$('story').textContent=`${tr(w().story[0],w().story[1])} ${showAmount(w(),state.amount)} ${tr(...w().unit)}?`;$('mistake').textContent=tr(...w().mistake);$('say').value=state.say;$('numbers').value=state.numbers;$('draw').value=state.draw;$('fix').value=state.fix;$('moment').value=state.moment;document.querySelectorAll('input[name=prediction]').forEach(el=>el.checked=el.value===state.prediction);$('prompt-text').textContent=t('promptList')[state.prompt%4];$('fix-feedback').textContent=tr(...w().fix);renderReset();renderResult();if(state.tested&&lastStatus)$('test-status').textContent=lastStatus();}
+function save(){if(pilot){pilot.save(state);return}try{localStorage.setItem(STORE,JSON.stringify(state));recordStudioSave(localStorage);}catch{}}
+function render(){document.documentElement.lang=state.lang;document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=t(el.dataset.i)});$('lang-en').setAttribute('aria-pressed',state.lang==='en');$('lang-es').setAttribute('aria-pressed',state.lang==='es');$('worlds').innerHTML=Object.entries(worlds).map(([id,item])=>`<button type="button" class="world ${state.world===id?'chosen':''}" data-world="${id}" aria-pressed="${state.world===id}"><span class="world-icon" aria-hidden="true">${item.icon}</span><strong>${tr(item.en,item.es)}</strong>${pilot?'':`<small>${t('chooseWorld')}</small>`}</button>`).join('');$('amount').min=w().min;$('amount').max=w().max;$('amount').step=w().step||1;$('amount').value=state.amount;$('amount-output').value=showAmount(w(),state.amount);$('amount-label').textContent=tr(w().story[0],w().story[1]);$('story').textContent=`${tr(w().story[0],w().story[1])} ${showAmount(w(),state.amount)} ${tr(...w().unit)}?`;$('mistake').textContent=tr(...w().mistake);$('say').value=state.say;$('numbers').value=state.numbers;$('draw').value=state.draw;$('fix').value=state.fix;$('moment').value=state.moment;document.querySelectorAll('input[name=prediction]').forEach(el=>el.checked=el.value===state.prediction);$('prompt-text').textContent=t('promptList')[state.prompt%4];$('fix-feedback').textContent=tr(...w().fix);pilot?.render(state);renderReset();renderResult();if(!pilot&&state.tested&&lastStatus)$('test-status').textContent=lastStatus();}
 function changedSentence(){const world=w(),a=state.baseline,b=state.amount;const key={more:'changedMore',less:'changedLess',same:'changedSame'}[outcome(world,a,b)];return fill(t(key),{a:showAmount(world,a),b:showAmount(world,b),unit:tr(...world.unit),ra:showResult(world,world.result(a)),rb:showResult(world,world.result(b)),ru:tr(...world.resultUnit)})}
 function numberLine(world,old,now,ru){const lo=Math.min(old,now,0),span=(Math.max(old,now,0)-lo)||1,pos=v=>Math.round(100*(v-lo)/span);return `<div class="numline"><span><em class="key before"></em>${t('baseline')}: ${showResult(world,old)} ${ru}</span><span><em class="key now"></em>${t('after')}: ${showResult(world,now)} ${ru}</span><div class="track"><em class="zero" style="left:${pos(0)}%"></em><em class="dot before" style="left:${pos(old)}%"></em><em class="dot now" style="left:${pos(now)}%"></em></div></div>`}
-function renderResult(){const r=$('result');r.hidden=!state.tested;if(!state.tested)return;const world=w(),old=world.result(state.baseline),now=world.result(state.amount),ru=tr(...world.resultUnit);$('equation').textContent=world.formula(state.amount);$('reason').textContent=`${changedSentence()} ${tr(...world.reason)}`;if(world.signed){$('graphic').innerHTML=numberLine(world,old,now,ru);return}const max=Math.max(old,now,1);$('graphic').innerHTML=`<div><span>${t('baseline')}: ${showResult(world,old)} ${ru}</span><i style="width:${Math.round(100*old/max)}%"></i></div><div><span>${t('after')}: ${showResult(world,now)} ${ru}</span><i style="width:${Math.round(100*now/max)}%"></i></div>`;}
-function selectWorld(id){state.world=id;state.amount=worlds[id].initial;state.baseline=state.amount;state.prediction='';state.tested=false;save();render();$('test-status').textContent='';$('fix-feedback').hidden=true;}
+function renderResult(){const r=$('result');r.hidden=!state.tested;if(!state.tested)return;if(pilot){pilot.renderTest(state);return}const world=w(),old=world.result(state.baseline),now=world.result(state.amount),ru=tr(...world.resultUnit);$('equation').textContent=world.formula(state.amount);$('reason').textContent=`${changedSentence()} ${tr(...world.reason)}`;if(world.signed){$('graphic').innerHTML=numberLine(world,old,now,ru);return}const max=Math.max(old,now,1);$('graphic').innerHTML=`<div><span>${t('baseline')}: ${showResult(world,old)} ${ru}</span><i style="width:${Math.round(100*old/max)}%"></i></div><div><span>${t('after')}: ${showResult(world,now)} ${ru}</span><i style="width:${Math.round(100*now/max)}%"></i></div>`;}
+function selectWorld(id) {
+  if (pilot) {
+    state = stateFor(id, state.lang);
+    pilot.resetTransfer();
+    $('replay-card').hidden = true;
+    $('test-status').textContent = '';
+    $('fix-feedback').hidden = true;
+    render();
+    $('worlds').querySelector(`[data-world="${id}"]`)?.focus();
+    return;
+  }
+  state.world=id;state.amount=worlds[id].initial;state.baseline=state.amount;state.prediction='';state.tested=false;save();render();$('test-status').textContent='';$('fix-feedback').hidden=true;
+}
 $('worlds').addEventListener('click',e=>{const b=e.target.closest('[data-world]');if(b)selectWorld(b.dataset.world)});
 $('lang-en').onclick=()=>{state.lang='en';try{localStorage.setItem('hw_lang_mode','en')}catch{}save();render();if(!$('replay-card').hidden)renderReplayCard()};$('lang-es').onclick=()=>{state.lang='es';try{localStorage.setItem('hw_lang_mode','es')}catch{}save();render();if(!$('replay-card').hidden)renderReplayCard()};
-$('amount').oninput=e=>{state.amount=Number(e.target.value);state.tested=false;save();render();};
-document.querySelectorAll('input[name=prediction]').forEach(el=>el.onchange=()=>{state.prediction=el.value;save()});
-$('test').onclick=()=>{if(!state.prediction){$('test-status').textContent=t('predictFirst');return}state.tested=true;save();renderResult();const real=outcome(w(),state.baseline,state.amount);const pred=state.prediction;lastStatus=()=>pred===real?t('correct'):fill(t('miss'),{p:t('predWord')[pred],o:t('outWord')[real]});$('test-status').textContent=lastStatus();};
-$('alternate').onclick=()=>{state.baseline=state.amount;state.prediction='';state.tested=false;save();render();$('test-status').textContent='';$('amount').focus()};
+function setPilotAmount(amount) {
+  state.amount = amount;
+  $('amount').value = amount;
+  $('amount-output').value = amount;
+  $('family-amount').value = amount;
+  $('family-amount').removeAttribute('aria-invalid');
+  $('family-amount-error').textContent = '';
+  save();
+  renderResult();
+  if (!$('replay-card').hidden && state.tested) renderReplayCard();
+}
+$('amount').oninput=e=>{
+  if (pilot) { setPilotAmount(Number(e.target.value)); return; }
+  state.amount=Number(e.target.value);state.tested=false;save();render();
+};
+$('family-amount').oninput=e=>{
+  if (!pilot) return;
+  const amount = e.target.valueAsNumber;
+  if (pilot.valid(amount)) { setPilotAmount(amount); return; }
+  e.target.setAttribute('aria-invalid', 'true');
+  $('family-amount-error').textContent = $('family-amount-help').textContent;
+};
+$('family-reset-amount').onclick=()=>{ if (pilot) setPilotAmount(w().initial); };
+$('prediction-fieldset').onchange=e=>{
+  if (!e.target.matches('input[name=prediction]')) return;
+  if (pilot) {
+    $('test-status').textContent = '';
+    state.tested = false;
+    $('family-transfer').hidden = true;
+    $('replay-card').hidden = true;
+    $('family-recap').hidden = true;
+    $('family-recap-status').textContent = '';
+    renderResult();
+  }
+  state.prediction=e.target.value;save();
+};
+$('test').onclick=()=>{
+  if(!state.prediction){$('test-status').textContent=t('predictFirst');return}
+  if(pilot&&$('family-amount').hasAttribute('aria-invalid')){$('family-amount').focus();return}
+  state.tested=true;save();renderResult();
+  if(pilot)return;
+  const real=outcome(w(),state.baseline,state.amount);const pred=state.prediction;lastStatus=()=>pred===real?t('correct'):fill(t('miss'),{p:t('predWord')[pred],o:t('outWord')[real]});$('test-status').textContent=lastStatus();
+};
+$('alternate').onclick=()=>{
+  if(pilot){$('amount').focus();return}
+  state.baseline=state.amount;state.prediction='';state.tested=false;save();render();$('test-status').textContent='';$('amount').focus();
+};
 for(const id of ['say','numbers','draw','fix'])$(id).oninput=e=>{state[id]=e.target.value.slice(0,400);save()};
 $('moment').onchange=e=>{state.moment=e.target.value;save()};$('prompt').onclick=()=>{state.prompt++;save();$('prompt-text').textContent=t('promptList')[state.prompt%4]};
 $('reveal-fix').onclick=()=>{$('fix-feedback').hidden=false};
-function lines(){const p=state.prediction?t(state.prediction):'—';return [`${t('predicted')}: ${p}.`,`${t('tested')}: ${w().formula(state.amount)}. ${tr(...w().reason)}`,`${t('explained')}: ${state.say||state.numbers||state.draw||t('noAnswer')}`,`${t('fixed')}: ${state.fix||tr(...w().fix)}`]}
-let replayTimer;function renderReplayCard(){clearInterval(replayTimer);$('replay-world').textContent=tr(w().en,w().es);$('replay-list').replaceChildren(...lines().map(s=>{const li=document.createElement('li');li.textContent=s;return li}));$('replay-moment').textContent=t('moment'+state.moment[0].toUpperCase()+state.moment.slice(1));$('replay-current').textContent='';}
+function lines(){
+  if (pilot) return [
+    `${t('predicted')}: ${pilot.replayPrediction(state)}`,
+    `${t('tested')}: ${pilot.describe(state.amount, state.lang).text}`,
+    `${t('explained')}: ${state.say||state.numbers||state.draw||t('noAnswer')}`,
+    `${t('fixed')}: ${state.fix||tr(...w().fix)}`,
+  ];
+  const p=state.prediction?t(state.prediction):'—';return [`${t('predicted')}: ${p}.`,`${t('tested')}: ${w().formula(state.amount)}. ${tr(...w().reason)}`,`${t('explained')}: ${state.say||state.numbers||state.draw||t('noAnswer')}`,`${t('fixed')}: ${state.fix||tr(...w().fix)}`]}
+let replayTimer;function renderReplayCard(){clearInterval(replayTimer);$('replay-world').textContent=pilot ? pilot.replayTitle(state) : tr(w().en,w().es);$('replay-list').replaceChildren(...lines().map(s=>{const li=document.createElement('li');li.textContent=s;return li}));$('replay-moment').textContent=t('moment'+state.moment[0].toUpperCase()+state.moment.slice(1));$('replay-current').textContent='';}
 $('make-replay').onclick=()=>{if(!state.tested){$('test-status').textContent=t('predictFirst');$('predict').scrollIntoView();return}$('replay-card').hidden=false;renderReplayCard();$('replay-card').scrollIntoView({behavior:'smooth'});};
 $('play').onclick=()=>{clearInterval(replayTimer);const items=[...$('replay-list').children];let i=0;const show=()=>{items.forEach((item,n)=>item.classList.toggle('is-playing',n===i));$('replay-current').textContent=items[i]?.textContent||'';i++;if(i>=items.length)clearInterval(replayTimer)};show();if(i<items.length)replayTimer=setInterval(show,2400)};
-$('print').onclick=()=>window.print();$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(`${t('replayHeading')} — ${tr(w().en,w().es)}\n${lines().join('\n')}`);$('copy-status').textContent=t('copied')}catch{$('copy-status').textContent=t('copyFail')}};
+$('print').onclick=()=>{delete document.body.dataset.printFamilyRecap;window.print()};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(`${t('replayHeading')} — ${pilot ? pilot.replayTitle(state) : tr(w().en,w().es)}\n${lines().join('\n')}`);$('copy-status').textContent=t('copied')}catch{$('copy-status').textContent=t('copyFail')}};
 let resetAsking=false,resetMsg='';
 function renderReset(){$('reset').textContent=t(resetAsking?'resetAsk':'reset');$('reset').classList.toggle('confirming',resetAsking);$('reset-cancel').hidden=!resetAsking;$('reset-status').textContent=resetMsg?t(resetMsg):''}
 function setReset(asking,msg){resetAsking=asking;resetMsg=msg;renderReset()}
 function cancelReset(){const inside=$('reset-group').contains(document.activeElement);setReset(false,'resetKept');if(inside)$('reset').focus()}
-function doReset(){try{localStorage.removeItem(STORE)}catch{};state={lang:state.lang,world:defaultWorld,amount:worlds[defaultWorld].initial,baseline:worlds[defaultWorld].initial,prediction:'',tested:false,say:'',numbers:'',draw:'',fix:'',moment:'tried',prompt:0};$('replay-card').hidden=true;$('fix-feedback').hidden=true;$('test-status').textContent='';resetAsking=false;resetMsg='resetDone';render();$('top').focus({preventScroll:true});window.scrollTo({top:0,behavior:'smooth'})}
+function doReset(){if(pilot){pilot.reset();pilot.resetTransfer()}else{try{localStorage.removeItem(STORE)}catch{}}state=stateFor(defaultWorld,state.lang);$('replay-card').hidden=true;$('fix-feedback').hidden=true;$('test-status').textContent='';resetAsking=false;resetMsg='resetDone';render();$('top').focus({preventScroll:true});window.scrollTo({top:0,behavior:'smooth'})}
 $('reset').onclick=()=>{if(resetAsking)doReset();else setReset(true,'resetConfirm')};
 $('reset-cancel').onclick=cancelReset;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&resetAsking)cancelReset()});

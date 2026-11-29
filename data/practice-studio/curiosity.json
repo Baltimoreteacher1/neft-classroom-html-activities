@@ -1,0 +1,795 @@
+{
+  "schemaVersion": 1,
+  "lessons": {
+    "3-8": {
+      "title": {
+        "en": "Which pack is a better buy?",
+        "es": "¿Qué paquete conviene más?"
+      },
+      "standard": "6.AT.2",
+      "representation": "ratiomix",
+      "world": "pack-prices",
+      "model": "unit-rate",
+      "context": {
+        "en": "Compare two packs",
+        "es": "Comparen dos paquetes"
+      },
+      "household": {
+        "en": "Use two packages or draw them. Predict which is cheaper per item, then change how many are in Pack B.",
+        "es": "Usen dos paquetes o dibújenlos. Predigan cuál cuesta menos por artículo y luego cambien cuántos hay en el paquete B."
+      },
+      "intro": {
+        "en": "Pack A has 4 items for $8. Pack B has 6 for $9. Which costs less per item?",
+        "es": "El paquete A tiene 4 artículos por $8. El B tiene 6 por $9. ¿Cuál cuesta menos por artículo?"
+      },
+      "prediction": {
+        "en": "Which pack costs less per item at these prices?",
+        "es": "¿Qué paquete cuesta menos por artículo a estos precios?"
+      },
+      "predict": {
+        "kind": "choice",
+        "label": {
+          "en": "Which pack costs less per item at these prices?",
+          "es": "¿Qué paquete cuesta menos por artículo a estos precios?"
+        },
+        "choices": [
+          {
+            "label": {
+              "en": "Pack A, because $8 is less than $9",
+              "es": "El paquete A, porque $8 es menos que $9"
+            },
+            "misconception": "compare-totals"
+          },
+          {
+            "label": {
+              "en": "Pack B, after finding each price for one item",
+              "es": "El paquete B, al hallar cada precio por un artículo"
+            },
+            "misconception": null
+          }
+        ],
+        "expected": 1
+      },
+      "explain": {
+        "en": "What happens to Pack B's price per item when you add an item and keep its total price fixed? Point to the row for one item.",
+        "es": "¿Qué pasa con el precio por artículo del paquete B al añadir un artículo con el mismo precio total? Señalen la fila de un artículo."
+      },
+      "caregiver": {
+        "en": "How can you use the one-item rows to compare packs of different sizes?",
+        "es": "¿Cómo pueden usar las filas de un artículo para comparar paquetes de distintos tamaños?"
+      },
+      "offscreen": {
+        "en": "Pick two packs on a shelf. Make a row for one item for each and compare the costs.",
+        "es": "Elijan dos paquetes de un estante. Hagan una fila para un artículo de cada paquete y comparen los costos."
+      },
+      "param": {
+        "initial": 6,
+        "min": 1,
+        "max": 12,
+        "label": {
+          "en": "Items in Pack B",
+          "es": "Artículos en el paquete B"
+        }
+      },
+      "operands": [
+        [
+          8,
+          4
+        ],
+        [
+          9,
+          6
+        ]
+      ],
+      "misconceptions": {
+        "compare-totals": {
+          "notice": {
+            "en": "Do the packs contain the same number of items?",
+            "es": "¿Los paquetes tienen la misma cantidad de artículos?"
+          },
+          "hint": {
+            "en": "Divide each total price by its own item count. Compare the two prices for one item.",
+            "es": "Dividan cada precio total entre su cantidad de artículos. Comparen los precios por un artículo."
+          }
+        },
+        "reverse-rate": {
+          "notice": {
+            "en": "Which unit belongs in the numerator?",
+            "es": "¿Qué unidad va en el numerador?"
+          },
+          "hint": {
+            "en": "For dollars per item, divide dollars by items. Reversing that division answers a different question.",
+            "es": "Para hallar dólares por artículo, dividan dólares entre artículos. La división al revés responde a otra pregunta."
+          }
+        }
+      },
+      "entryChecks": [
+        {
+          "k": "mc",
+          "q": "Three juice boxes cost $6. Eight juice boxes cost $8. Which comparison tells you where one box costs less?",
+          "qEs": "Tres cajas de jugo cuestan $6. Ocho cajas cuestan $8. ¿Qué comparación te dice dónde cuesta menos una caja?",
+          "c": [
+            "Compare $6 and $8 directly.",
+            "Compare $6 ÷ 3 and $8 ÷ 8.",
+            "Compare 3 and 8 directly."
+          ],
+          "cEs": [
+            "Compara $6 y $8 directamente.",
+            "Compara $6 ÷ 3 y $8 ÷ 8.",
+            "Compara 3 y 8 directamente."
+          ],
+          "a": 1,
+          "tag": [
+            "ratio-compared-without-common-basis",
+            null,
+            null
+          ],
+          "x": "Divide each price by its number of boxes. This compares dollars for one box from each pack.",
+          "xEs": "Divide cada precio entre su número de cajas. Así comparas los dólares por una caja de cada paquete."
+        },
+        {
+          "k": "mc",
+          "q": "Five bars cost $10. What does 5 ÷ 10 measure?",
+          "qEs": "Cinco barras cuestan $10. ¿Qué mide 5 ÷ 10?",
+          "c": [
+            "Dollars per bar",
+            "Dollars",
+            "Bars per dollar"
+          ],
+          "cEs": [
+            "Dólares por barra",
+            "Dólares",
+            "Barras por dólar"
+          ],
+          "a": 2,
+          "tag": [
+            "op-reversed-division",
+            null,
+            null
+          ],
+          "x": "Bars ÷ dollars gives bars per dollar. Dollars ÷ bars gives dollars per bar.",
+          "xEs": "Barras ÷ dólares da barras por dólar. Dólares ÷ barras da dólares por barra."
+        }
+      ],
+      "practiceWrongChoices": {
+        "ratio-compared-without-common-basis": [
+          "Store B is cheaper: $3.25 is less than the $12.00 Store A charges for the deal.",
+          "Neither. Sander B finished more boards in total, so B wins.",
+          "Compare $4.50 with $7.00 and buy A, since it costs less.",
+          "Store A, since $7.20 is the lower total",
+          "The 16-oz jar, because $4.00 is lower"
+        ]
+      },
+      "practiceTags": {
+        "ratio-compared-without-common-basis": "compare-totals",
+        "op-reversed-division": "reverse-rate"
+      },
+      "transfer": {
+        "prompt": {
+          "en": "Two art-supply packs cost $12 for 8 and $10 for 5. Which pack is the better buy?",
+          "es": "Dos paquetes de materiales de arte cuestan $12 por 8 y $10 por 5. ¿Cuál conviene más?"
+        },
+        "operands": [
+          [
+            12,
+            8
+          ],
+          [
+            10,
+            5
+          ]
+        ],
+        "questions": [
+          {
+            "kind": "number",
+            "label": {
+              "en": "Pack A, dollars per item",
+              "es": "Paquete A, dólares por artículo"
+            },
+            "value": "rateA",
+            "mistakeFrom": "reverseA",
+            "misconception": "reverse-rate"
+          },
+          {
+            "kind": "number",
+            "label": {
+              "en": "Pack B, dollars per item",
+              "es": "Paquete B, dólares por artículo"
+            },
+            "value": "rateB",
+            "mistakeFrom": "reverseB",
+            "misconception": "reverse-rate"
+          },
+          {
+            "kind": "choice",
+            "label": {
+              "en": "Which pack costs less per item?",
+              "es": "¿Qué paquete cuesta menos por artículo?"
+            },
+            "choices": [
+              {
+                "label": {
+                  "en": "Pack A",
+                  "es": "Paquete A"
+                },
+                "misconception": null
+              },
+              {
+                "label": {
+                  "en": "Pack B because the total is lower",
+                  "es": "Paquete B porque el total es menor"
+                },
+                "misconception": "compare-totals"
+              }
+            ],
+            "expected": 0
+          },
+          {
+            "kind": "choice",
+            "label": {
+              "en": "What does reversing the division tell you?",
+              "es": "¿Qué indica la división al revés?"
+            },
+            "choices": [
+              {
+                "label": {
+                  "en": "Items per dollar",
+                  "es": "Artículos por dólar"
+                },
+                "misconception": null
+              },
+              {
+                "label": {
+                  "en": "Dollars per item",
+                  "es": "Dólares por artículo"
+                },
+                "misconception": "reverse-rate"
+              }
+            ],
+            "expected": 0
+          }
+        ]
+      },
+      "recovery": {
+        "prompt": {
+          "en": "At another store, Pack A costs $15 for 6 and Pack B costs $12 for 4.",
+          "es": "En otra tienda, el paquete A cuesta $15 por 6 y el B cuesta $12 por 4."
+        },
+        "operands": [
+          [
+            15,
+            6
+          ],
+          [
+            12,
+            4
+          ]
+        ],
+        "questions": [
+          {
+            "kind": "number",
+            "label": {
+              "en": "Pack A, dollars per item",
+              "es": "Paquete A, dólares por artículo"
+            },
+            "value": "rateA"
+          },
+          {
+            "kind": "number",
+            "label": {
+              "en": "Pack B, dollars per item",
+              "es": "Paquete B, dólares por artículo"
+            },
+            "value": "rateB"
+          },
+          {
+            "kind": "choice",
+            "label": {
+              "en": "What does reversing the division tell you?",
+              "es": "¿Qué indica la división al revés?"
+            },
+            "choices": [
+              {
+                "label": {
+                  "en": "Items per dollar",
+                  "es": "Artículos por dólar"
+                },
+                "misconception": null
+              },
+              {
+                "label": {
+                  "en": "Dollars per item",
+                  "es": "Dólares por artículo"
+                },
+                "misconception": "reverse-rate"
+              }
+            ],
+            "expected": 0
+          }
+        ]
+      },
+      "id": "3-8"
+    },
+    "4-4": {
+      "title": {
+        "en": "Which deal saves more?",
+        "es": "¿Qué oferta ahorra más?"
+      },
+      "standard": "6.AT.4",
+      "representation": "percent",
+      "world": "sale",
+      "model": "discount",
+      "context": {
+        "en": "Compare two price tags",
+        "es": "Comparen dos etiquetas de precio"
+      },
+      "household": {
+        "en": "Use a receipt or make two price tags. Predict which deal saves more dollars, then change one original price.",
+        "es": "Usen un recibo o hagan dos etiquetas de precio. Predigan qué oferta ahorra más dólares y luego cambien un precio original."
+      },
+      "intro": {
+        "en": "Deal A is 20% off $30. Deal B is 25% off $20. Which saves more dollars?",
+        "es": "La oferta A descuenta el 20% de $30. La B descuenta el 25% de $20. ¿Cuál ahorra más dólares?"
+      },
+      "prediction": {
+        "en": "Which offer saves more dollars?",
+        "es": "¿Qué oferta ahorra más dólares?"
+      },
+      "predict": {
+        "kind": "choice",
+        "label": {
+          "en": "Which offer saves more dollars?",
+          "es": "¿Qué oferta ahorra más dólares?"
+        },
+        "choices": [
+          {
+            "label": {
+              "en": "Deal B, because 25% is greater",
+              "es": "La oferta B, porque el 25% es mayor"
+            },
+            "misconception": "percent-only"
+          },
+          {
+            "label": {
+              "en": "Deal A, after finding the dollar amount saved",
+              "es": "La oferta A, al hallar el ahorro en dólares"
+            },
+            "misconception": null
+          }
+        ],
+        "expected": 1
+      },
+      "explain": {
+        "en": "Keep the discount rates fixed and change Deal A's original price. What happens to the dollars saved and the price you pay?",
+        "es": "Mantengan los porcentajes y cambien el precio original de la oferta A. ¿Qué pasa con el ahorro en dólares y con el precio que pagan?"
+      },
+      "caregiver": {
+        "en": "How can one deal save more dollars while the other has a lower final price?",
+        "es": "¿Cómo puede una oferta ahorrar más dólares mientras la otra tiene un precio final menor?"
+      },
+      "offscreen": {
+        "en": "Draw two sale tags. Show each original price split into dollars saved and dollars paid.",
+        "es": "Dibujen dos etiquetas de oferta. Dividan cada precio original en dólares ahorrados y dólares pagados."
+      },
+      "param": {
+        "initial": 30,
+        "min": 5,
+        "max": 60,
+        "label": {
+          "en": "Deal A original price in dollars",
+          "es": "Precio original de la oferta A en dólares"
+        }
+      },
+      "operands": [
+        [
+          30,
+          20
+        ],
+        [
+          20,
+          25
+        ]
+      ],
+      "misconceptions": {
+        "percent-only": {
+          "notice": {
+            "en": "Does each percent apply to the same original price?",
+            "es": "¿Cada porcentaje se aplica al mismo precio original?"
+          },
+          "hint": {
+            "en": "Find each part from its own whole. Compare the dollar amounts.",
+            "es": "Hallen cada parte a partir de su propio total. Comparen las cantidades en dólares."
+          }
+        },
+        "final-vs-savings": {
+          "notice": {
+            "en": "Which part goes to the cashier?",
+            "es": "¿Qué parte se paga en la caja?"
+          },
+          "hint": {
+            "en": "Find the discount in dollars first. Subtract that amount from the original price to find what you pay.",
+            "es": "Hallen primero el descuento en dólares. Réstenlo del precio original para saber cuánto pagan."
+          }
+        },
+        "percent-as-dollars": {
+          "notice": {
+            "en": "What does the percent say about each $100?",
+            "es": "¿Qué indica el porcentaje por cada $100?"
+          },
+          "hint": {
+            "en": "Multiply the original price by the discount rate written as a fraction of 100.",
+            "es": "Multipliquen el precio original por el porcentaje escrito como una fracción de 100."
+          }
+        }
+      },
+      "practiceTags": {
+        "percent-used-as-whole-number": "percent-as-dollars",
+        "pof-compared-percents-only": "percent-only"
+      },
+      "transfer": {
+        "prompt": {
+          "en": "A jacket has 15% off $40. A backpack has 25% off $20. Compare both deals.",
+          "es": "Una chaqueta tiene un 15% de descuento de $40. Una mochila tiene un 25% de descuento de $20. Comparen las dos ofertas."
+        },
+        "operands": [
+          [
+            40,
+            15
+          ],
+          [
+            20,
+            25
+          ]
+        ],
+        "questions": [
+          {
+            "kind": "number",
+            "label": {
+              "en": "Jacket, dollars saved",
+              "es": "Chaqueta, dólares ahorrados"
+            },
+            "value": "saveA",
+            "mistakeFrom": "finalA",
+            "misconception": "final-vs-savings"
+          },
+          {
+            "kind": "number",
+            "label": {
+              "en": "Backpack, dollars saved",
+              "es": "Mochila, dólares ahorrados"
+            },
+            "value": "saveB",
+            "mistakeFrom": "finalB",
+            "misconception": "final-vs-savings"
+          },
+          {
+            "kind": "number",
+            "label": {
+              "en": "Jacket, final price in dollars",
+              "es": "Chaqueta, precio final en dólares"
+            },
+            "value": "finalA",
+            "mistakeFrom": "saveA",
+            "misconception": "final-vs-savings"
+          },
+          {
+            "kind": "number",
+            "label": {
+              "en": "Backpack, final price in dollars",
+              "es": "Mochila, precio final en dólares"
+            },
+            "value": "finalB",
+            "mistakeFrom": "saveB",
+            "misconception": "final-vs-savings"
+          }
+        ]
+      },
+      "recovery": {
+        "prompt": {
+          "en": "A hat has 10% off $35. A scarf has 25% off $24.",
+          "es": "Un sombrero tiene un 10% de descuento de $35. Una bufanda tiene un 25% de descuento de $24."
+        },
+        "operands": [
+          [
+            35,
+            10
+          ],
+          [
+            24,
+            25
+          ]
+        ],
+        "questions": [
+          {
+            "kind": "number",
+            "label": {
+              "en": "Hat, dollars saved",
+              "es": "Sombrero, dólares ahorrados"
+            },
+            "value": "saveA"
+          },
+          {
+            "kind": "number",
+            "label": {
+              "en": "Hat, final price in dollars",
+              "es": "Sombrero, precio final en dólares"
+            },
+            "value": "finalA"
+          },
+          {
+            "kind": "number",
+            "label": {
+              "en": "Scarf, dollars saved",
+              "es": "Bufanda, dólares ahorrados"
+            },
+            "value": "saveB"
+          },
+          {
+            "kind": "number",
+            "label": {
+              "en": "Scarf, final price in dollars",
+              "es": "Bufanda, precio final en dólares"
+            },
+            "value": "finalB"
+          }
+        ]
+      },
+      "id": "4-4"
+    },
+    "6-6": {
+      "title": {
+        "en": "What is in all the groups?",
+        "es": "¿Qué hay en todos los grupos?"
+      },
+      "standard": "6.AT.7",
+      "representation": "tiles",
+      "world": "tile-groups",
+      "model": "tile-groups",
+      "context": {
+        "en": "Build matching tile groups",
+        "es": "Armen grupos iguales de fichas"
+      },
+      "household": {
+        "en": "Use two cups and six counters, or sketch them. Predict the total, then test a value for each cup.",
+        "es": "Usen dos vasos y seis fichas, o dibújenlos. Predigan el total y luego prueben un valor para cada vaso."
+      },
+      "intro": {
+        "en": "Each of two bags holds x mystery pieces and 3 loose tiles. Which expression counts everything?",
+        "es": "Cada una de dos bolsas tiene x piezas ocultas y 3 fichas sueltas. ¿Qué expresión cuenta todo?"
+      },
+      "prediction": {
+        "en": "Which expression counts everything in two groups of x + 3?",
+        "es": "¿Qué expresión cuenta todo en dos grupos de x + 3?"
+      },
+      "predict": {
+        "kind": "choice",
+        "label": {
+          "en": "Which expression counts everything in two groups of x + 3?",
+          "es": "¿Qué expresión cuenta todo en dos grupos de x + 3?"
+        },
+        "choices": [
+          {
+            "label": {
+              "en": "2x + 3",
+              "es": "2x + 3"
+            },
+            "misconception": "only-first-term"
+          },
+          {
+            "label": {
+              "en": "2x + 6",
+              "es": "2x + 6"
+            },
+            "misconception": null
+          },
+          {
+            "label": {
+              "en": "x + 6",
+              "es": "x + 6"
+            },
+            "misconception": "one-variable"
+          }
+        ],
+        "expected": 1
+      },
+      "explain": {
+        "en": "Try more than one value for x. Where do the two x tiles and six unit tiles come from? A matching substitution is a check. Counting both parts of every group proves the expressions are equivalent.",
+        "es": "Prueben más de un valor de x. ¿De dónde salen las dos fichas de x y las seis fichas de unidad? Una sustitución que coincide sirve para comprobar. Contar ambas partes de cada grupo demuestra la equivalencia."
+      },
+      "caregiver": {
+        "en": "Where would you point to show why 2x + 3 leaves out three tiles?",
+        "es": "¿Qué señalarían para mostrar por qué a 2x + 3 le faltan tres fichas?"
+      },
+      "offscreen": {
+        "en": "Put the same number of counters under each cup. Put three more next to each cup. Count cups and loose counters separately.",
+        "es": "Pongan la misma cantidad de fichas debajo de cada vaso. Pongan tres más junto a cada vaso. Cuenten por separado los vasos y las fichas sueltas."
+      },
+      "param": {
+        "initial": 2,
+        "min": 0,
+        "max": 10,
+        "label": {
+          "en": "Value of x",
+          "es": "Valor de x"
+        }
+      },
+      "operands": [
+        2,
+        3,
+        "x"
+      ],
+      "misconceptions": {
+        "only-first-term": {
+          "notice": {
+            "en": "Where are the extra units in the second group?",
+            "es": "¿Dónde están las unidades adicionales del segundo grupo?"
+          },
+          "hint": {
+            "en": "Count the loose units in every group, then count the variable tiles.",
+            "es": "Cuenten las unidades sueltas de cada grupo y luego las fichas de variable."
+          }
+        },
+        "one-variable": {
+          "notice": {
+            "en": "How many groups contain a variable tile?",
+            "es": "¿Cuántos grupos contienen una ficha de variable?"
+          },
+          "hint": {
+            "en": "Count one variable tile for each group and keep the variable in your expression.",
+            "es": "Cuenten una ficha de variable por grupo y mantengan la variable en su expresión."
+          }
+        }
+      },
+      "practiceTags": {
+        "algebra-distributive-partial": "only-first-term"
+      },
+      "transfer": {
+        "prompt": {
+          "en": "Build three groups of y + 2. Choose the equivalent expression by counting y tiles and loose tiles.",
+          "es": "Armen tres grupos de y + 2. Elijan la expresión equivalente contando las fichas y y las fichas sueltas."
+        },
+        "operands": [
+          3,
+          2,
+          "y"
+        ],
+        "questions": [
+          {
+            "kind": "choice",
+            "label": {
+              "en": "Which expression counts the tiles in all three groups?",
+              "es": "¿Qué expresión cuenta las fichas de los tres grupos?"
+            },
+            "choices": [
+              {
+                "label": {
+                  "en": "3y + 2",
+                  "es": "3y + 2"
+                },
+                "misconception": "only-first-term"
+              },
+              {
+                "label": {
+                  "en": "3y + 6",
+                  "es": "3y + 6"
+                },
+                "misconception": null
+              },
+              {
+                "label": {
+                  "en": "y + 6",
+                  "es": "y + 6"
+                },
+                "misconception": "one-variable"
+              }
+            ],
+            "expected": 1
+          }
+        ]
+      },
+      "recovery": {
+        "prompt": {
+          "en": "Build four groups of z + 2. Count each kind of tile.",
+          "es": "Armen cuatro grupos de z + 2. Cuenten las fichas de cada tipo."
+        },
+        "operands": [
+          4,
+          2,
+          "z"
+        ],
+        "questions": [
+          {
+            "kind": "choice",
+            "label": {
+              "en": "Which expression counts the tiles in all four groups?",
+              "es": "¿Qué expresión cuenta las fichas de los cuatro grupos?"
+            },
+            "choices": [
+              {
+                "label": {
+                  "en": "4z + 8",
+                  "es": "4z + 8"
+                },
+                "misconception": null
+              },
+              {
+                "label": {
+                  "en": "4z + 2",
+                  "es": "4z + 2"
+                },
+                "misconception": "only-first-term"
+              },
+              {
+                "label": {
+                  "en": "z + 8",
+                  "es": "z + 8"
+                },
+                "misconception": "one-variable"
+              }
+            ],
+            "expected": 0
+          }
+        ]
+      },
+      "id": "6-6"
+    }
+  },
+  "relationships": [
+    {
+      "to": "3-2",
+      "type": "prerequisite",
+      "url": "/math/practice-studio/3-2/",
+      "label": {
+        "en": "Review unit rates in 3.2",
+        "es": "Repasen las tasas unitarias en 3.2"
+      },
+      "rationale": {
+        "en": "Practice finding the amount for one unit before comparing two rates.",
+        "es": "Practiquen hallar la cantidad para una unidad antes de comparar dos tasas."
+      },
+      "from": "3-8"
+    },
+    {
+      "to": "3-3",
+      "type": "related",
+      "url": "/math/practice-studio/3-3/",
+      "label": {
+        "en": "What if the packs had the same size?",
+        "es": "¿Y si los paquetes fueran del mismo tamaño?"
+      },
+      "rationale": {
+        "en": "Use an equivalent-ratio table to scale both packs to the same number of items.",
+        "es": "Usen una tabla de razones equivalentes para obtener la misma cantidad de artículos en ambos paquetes."
+      },
+      "from": "3-8"
+    },
+    {
+      "to": "4-3",
+      "type": "prerequisite",
+      "url": "/math/unit-4/4-3-practice-studio/",
+      "label": {
+        "en": "Review estimating a percent in 4.3",
+        "es": "Repasen la estimación de un porcentaje en 4.3"
+      },
+      "rationale": {
+        "en": "Use benchmark percents to estimate a discount before calculating the exact dollars saved.",
+        "es": "Usen porcentajes de referencia para estimar un descuento antes de calcular el ahorro exacto."
+      },
+      "from": "4-4"
+    },
+    {
+      "to": "6-5",
+      "type": "prerequisite",
+      "url": "/math/practice-studio/6-5/",
+      "label": {
+        "en": "Review evaluating expressions in 6.5",
+        "es": "Repasen cómo evaluar expresiones en 6.5"
+      },
+      "rationale": {
+        "en": "Practice substituting a value for a variable so you can check what each expression produces.",
+        "es": "Practiquen sustituir un valor para comprobar qué resultado da cada expresión."
+      },
+      "from": "6-6"
+    }
+  ]
+}

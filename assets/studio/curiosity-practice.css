@@ -1,0 +1,60 @@
+.studio-curiosity-host,
+.studio-curiosity-next {
+  margin-block: .75rem;
+}
+
+.studio-curiosity-host > details > summary {
+  width: fit-content;
+  min-height: 44px;
+  margin-block-end: .5rem;
+  cursor: pointer;
+}
+
+.studio-curiosity-next {
+  padding: .85rem 1rem;
+  border: 1px solid var(--brand-line, #7a8ca0);
+  border-radius: var(--radius-md, .65rem);
+  background: var(--surface, Canvas);
+  color: var(--ink, CanvasText);
+}
+
+.studio-curiosity-next h2 {
+  margin-block: 0 .35rem;
+  font-size: 1.05rem;
+}
+
+.studio-curiosity-next p {
+  margin-block: 0 .5rem;
+}
+
+.studio-curiosity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .9rem;
+}
+
+.studio-curiosity-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--brand, LinkText);
+}
+
+.studio-curiosity-actions .btn {
+  min-height: 44px;
+  white-space: normal;
+}
+
+.studio-curiosity-host :is(summary, button, input, select, a):focus-visible,
+.studio-curiosity-next :is(button, a):focus-visible {
+  outline: 3px solid var(--brand, Highlight);
+  outline-offset: 2px;
+}
+
+@media print {
+  .studio-curiosity-host,
+  .studio-curiosity-next {
+    display: none !important;
+  }
+}

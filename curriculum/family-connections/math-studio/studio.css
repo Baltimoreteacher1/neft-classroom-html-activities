@@ -6,3 +6,50 @@
 #reset.confirming{background:#8a2c0d;border-color:#8a2c0d;color:#fff}
 .numline{display:grid;gap:.3rem}.numline .track{position:relative;height:2.4rem;border-bottom:3px solid #17324d;margin-top:.4rem}.numline .zero{position:absolute;bottom:-3px;width:3px;height:2.4rem;background:#17324d;transform:translateX(-50%)}.numline .dot{position:absolute;bottom:.35rem;transform:translateX(-50%);border:2px solid #17324d}.numline .dot.before{width:1.5rem;height:1.5rem;background:#f2c15b;border-radius:.25rem}.numline .dot.now{width:1.1rem;height:1.1rem;background:#1fa6a2;border-radius:50%;z-index:1;bottom:.55rem}
 .numline .key{display:inline-block;vertical-align:middle;margin-right:.45rem;border:2px solid #17324d}.numline .key.before{width:.9rem;height:.9rem;background:#f2c15b;border-radius:.15rem}.numline .key.now{width:.9rem;height:.9rem;background:#1fa6a2;border-radius:50%}
+
+/* Optional lesson investigations use the Studio's existing layout and focus colors. */
+.family-secondary {
+  min-height: 44px;
+  border: 2px solid #075b62;
+  border-radius: .55rem;
+  padding: .45rem .85rem;
+  background: #fff;
+  color: #075b62;
+  font-weight: 700;
+}
+.family-amount-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .7rem;
+  margin-block: 1rem .6rem;
+}
+.family-amount-value label { font-weight: 700; }
+.family-amount-value input {
+  min-height: 44px;
+  width: 6rem;
+  max-width: 100%;
+  border: 1px solid #799a98;
+  border-radius: .55rem;
+  padding: .25rem .5rem;
+}
+.family-amount-value p { flex-basis: 100%; margin: 0; }
+#family-amount-error { color: #8a2c0d; }
+#family-amount-error:empty,
+#family-recap-status:empty { display: none; }
+#family-model-before, #family-model-current { min-width: 0; }
+#family-model-before h3, #family-model-current h3 { color: #17324d; }
+#family-return { display: inline-block; min-height: 44px; padding-block: .5rem; }
+#family-recap-list dt { font-weight: 800; color: #17324d; }
+#family-recap-list dd { margin: 0 0 .75rem; }
+#family-recap-title { color: #17324d; }
+@media print {
+  body:not([data-print-family-recap]) #family-recap,
+  #make-family-recap, #family-return,
+  body[data-print-family-recap] .family-shell,
+  body[data-print-family-recap] .skip,
+  body[data-print-family-recap] main > :not(#replay),
+  body[data-print-family-recap] #replay > :not(#family-recap),
+  #family-recap-status { display: none !important; }
+  body[data-print-family-recap] #family-recap { margin-top: 0; }
+}

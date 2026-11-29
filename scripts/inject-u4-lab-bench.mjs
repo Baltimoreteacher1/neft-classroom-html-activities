@@ -21,8 +21,10 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { REPO_ROOT } from "../tools/lib/curriculum-source.mjs";
 import { UNIT4 } from "./generate-practice-studios.mjs";
+import { curiosityForLesson, validateCuriosityManifest } from "./lib/curiosity-content.mjs";
 import { withPlainDefinitions } from "./lib/family-plain-definitions.mjs";
 import { benchItems, benchProblems } from "./lib/practice-studio-bench.mjs";
+import { curiosityPracticeBlock, curiosityPracticeHead } from "./lib/practice-studio-curiosity.mjs";
 import { targetEsProblems } from "./lib/practice-studio-data.mjs";
 import {
   glossaryBlock,
@@ -69,6 +71,8 @@ function targetBlock(
   /** @type {string} */ id,
   /** @type {any} */ ld,
   /** @type {"practice"|"challenge"} */ mode,
+  /** @type {any} */ curiosity,
+  /** @type {string} */ otherUrl,
 ) {
   const problems = targetEsProblems(id, ld.targetEs);
   if (problems.length) throw new Error(problems.join("; "));
@@ -83,7 +87,7 @@ function targetBlock(
   // The lesson's living scene, on Practice pages only (same card as the generated studios).
   const living = mode === "practice" ? livingCardFor(id, cfg) : "";
   const livingHtml = living ? `${living}    ${LIVING_SCENE_SCRIPT}\n` : "";
-  return `\n    <!-- u4-target:begin (scripts/inject-u4-lab-bench.mjs) -->\n    <div class="studio-context">${targetChip(cfg.contentObjective, ld.targetEs)}${glossaryBlock(terms)}</div>\n${livingHtml}    <!-- u4-target:end -->`;
+  return `\n    <!-- u4-target:begin (scripts/inject-u4-lab-bench.mjs) -->\n    <div class="studio-context">${targetChip(cfg.contentObjective, ld.targetEs)}${glossaryBlock(terms)}</div>\n${curiosity ? `${curiosityPracticeBlock(curiosity, mode, otherUrl)}\n` : ""}${livingHtml}    <!-- u4-target:end -->`;
 }
 
 /**
@@ -94,12 +98,12 @@ const THEME_BOOT =
   '<script>(function(){try{var t=localStorage.getItem("neft_u4_theme_v1"),d=t==="dark"?"dark":"light";new MutationObserver(function(_,o){if(document.body){document.body.dataset.theme=d;o.disconnect()}}).observe(document.documentElement,{childList:true})}catch(e){}})()</script>';
 
 /** The shared clarity layer and the "My thinking" panel for <head>, stamped with a hash of their own files. */
-function headBlock(/** @type {string} */ slug) {
+function headBlock(/** @type {string} */ slug, /** @type {boolean} */ curiosity) {
   const h = createHash("sha1");
   for (const f of [...CLARITY, THINKING, TYPE, INVESTIGATION_STYLE, ...DIMENSION])
     h.update(read(f));
   const v = h.digest("hex").slice(0, 10);
-  return `\n  ${HEAD_BEGIN}\n  ${THEME_BOOT}\n${FONTS.map((f) => `  <link rel="stylesheet" href="${f}">\n`).join("")}  <link rel="stylesheet" href="/${CLARITY[0]}?v=${v}">\n  <link rel="stylesheet" href="/${INVESTIGATION_STYLE}?v=${v}">\n${DIMENSION.map((f) => `  <link rel="stylesheet" href="/${f}?v=${v}">\n`).join("")}  <script src="/${CLARITY[1]}?v=${v}" defer></script>\n  <script type="application/json" id="u4-traps">${json(usedTraps(slug))}</script>\n  <script src="/${THINKING}?v=${v}" defer></script>\n  <script src="/${TYPE}?v=${v}" defer></script>\n  <!-- u4-clarity:end -->`;
+  return `\n  ${HEAD_BEGIN}\n  ${THEME_BOOT}\n${FONTS.map((f) => `  <link rel="stylesheet" href="${f}">\n`).join("")}  <link rel="stylesheet" href="/${CLARITY[0]}?v=${v}">\n  <link rel="stylesheet" href="/${INVESTIGATION_STYLE}?v=${v}">\n${DIMENSION.map((f) => `  <link rel="stylesheet" href="/${f}?v=${v}">\n`).join("")}  <script src="/${CLARITY[1]}?v=${v}" defer></script>\n  <script type="application/json" id="u4-traps">${json(usedTraps(slug))}</script>\n  <script src="/${THINKING}?v=${v}" defer></script>\n  <script src="/${TYPE}?v=${v}" defer></script>${curiosity ? `\n${curiosityPracticeHead()}` : ""}\n  <!-- u4-clarity:end -->`;
 }
 
 function stamps() {
@@ -157,6 +161,7 @@ ${END}
 
 /** Every page this injector owns, as path -> content. */
 export function outputs() {
+  const curiosityManifest = validateCuriosityManifest();
   const labs = JSON.parse(read("data/learning-labs.json"));
   const st = stamps();
   const files = new Map();
@@ -164,6 +169,7 @@ export function outputs() {
     const file = `data/practice-studio-u4/${id}.json`;
     if (!existsSync(join(REPO_ROOT, file))) continue;
     const ld = JSON.parse(read(file));
+    const curiosity = curiosityForLesson(id, curiosityManifest);
     const problems = benchProblems(id, ld.bench, labs);
     if (problems.length)
       throw new Error(`${file} is invalid:\n  ${problems.slice(0, 8).join("\n  ")}`);
@@ -186,10 +192,11 @@ export function outputs() {
         );
       const main = page.indexOf(MAIN);
       if (main < 0) throw new Error(`${rel} has no ${MAIN}`);
-      page = `${page.slice(0, main + MAIN.length)}${targetBlock(id, ld, mode)}${page.slice(main + MAIN.length)}`;
+      const otherUrl = `/math/unit-4/${mode === "practice" ? challenge : practice}/`;
+      page = `${page.slice(0, main + MAIN.length)}${targetBlock(id, ld, mode, curiosity, otherUrl)}${page.slice(main + MAIN.length)}`;
       const head = page.indexOf("</head>");
       if (head < 0) throw new Error(`${rel} has no </head>`);
-      page = `${page.slice(0, head).trimEnd()}${headBlock(slug)}\n${page.slice(head)}`;
+      page = `${page.slice(0, head).trimEnd()}${headBlock(slug, !!curiosity)}\n${page.slice(head)}`;
       const at = page.lastIndexOf("</body>");
       if (at < 0) throw new Error(`${rel} has no </body>`);
       files.set(rel, `${page.slice(0, at)}${blockFor(id, mode, ld.bench, st)}${page.slice(at)}`);

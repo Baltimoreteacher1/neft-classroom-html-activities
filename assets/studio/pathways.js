@@ -40,7 +40,7 @@
     evidence: { independent: 0, assisted: 0, misses: {}, transfer: 0, byItem: {} },
   });
   state.pathway ||= fresh();
-  const path = state.pathway;
+  let path = state.pathway;
   path.evidence ||= fresh().evidence;
   path.evidence.misses ||= {};
   path.evidence.byItem ||= {};
@@ -131,15 +131,19 @@
       .querySelector(".pathway-summary")
       ?.insertAdjacentHTML("afterbegin", `<p class="pathway-reason">${esc(message)}</p>`);
     selectTab(path.recommendation);
+    if (data.curiosityEntry)
+      W.StudioBus.emit("pathway-entry-closed", { lesson: data.lesson, mode: data.mode });
   }
 
   function showCheck(slots) {
-    const box = panel.querySelector(".pathway-check");
+    const box = /** @type {HTMLElement} */ (panel.querySelector(".pathway-check"));
     const index = path.entry.length;
     if (index >= slots.length) return finishEntry();
     const { tab, index: slot } = slots[index];
+    const authored = data.curiosityEntry?.[index];
     const item = {
-      ...expand(tab, slot, 96321 + index * 271 + Number.parseInt(data.lesson.replace("-", ""), 10)),
+      ...(authored ??
+        expand(tab, slot, 96321 + index * 271 + Number.parseInt(data.lesson.replace("-", ""), 10))),
       id: `entry_${data.lesson}_${data.mode}_${index}`,
     };
     box.hidden = false;
@@ -149,19 +153,31 @@
       save();
       paint();
     });
-    const host = box.querySelector(".pathway-item");
+    const host = /** @type {HTMLElement} */ (box.querySelector(".pathway-item"));
     const onAnswer = (e) => {
       if (e.itemId !== item.id || path.entry.length !== index) return;
       if (!e.ok && host.dataset.entryMiss !== "1") {
         host.dataset.entryMiss = "1";
-        path.entry.push({ ok: false, clean: false, skill: item.skill || "", tag: e.tag || "" });
+        path.entry.push({
+          ok: false,
+          clean: false,
+          skill: item.skill || "",
+          tag: e.tag || "",
+          ...(authored ? { source: "curiosity" } : {}),
+        });
       } else if (e.ok) {
         path.entry.push({
           ok: true,
           clean: e.tier === "clean" && host.dataset.entryMiss !== "1",
           skill: item.skill || "",
+          ...(authored ? { source: "curiosity" } : {}),
         });
       } else return;
+      if (authored) {
+        for (const button of host.querySelectorAll("[data-mc]"))
+          button.setAttribute("disabled", "");
+        W.removeEventListener("studio:diagnostic-answer", onAuthoredAnswer);
+      }
       save();
       const next = document.createElement("button");
       next.type = "button";
@@ -171,7 +187,9 @@
       next.addEventListener("click", () => showCheck(slots), { once: true });
       box.append(next);
     };
-    W.StudioBus.on("diagnostic-answer", onAnswer);
+    const onAuthoredAnswer = (/** @type {CustomEvent} */ e) => onAnswer(e.detail);
+    if (authored) W.addEventListener("studio:diagnostic-answer", onAuthoredAnswer);
+    else W.StudioBus.on("diagnostic-answer", onAnswer);
     mountItem({ tab, it: item, host, redeem: true });
   }
 
@@ -213,6 +231,13 @@
       paint();
     }
   });
+  // The shared Reset replaces the save object in place after confirmation.
+  if (data.curiosityEntry)
+    document.querySelector("#reset-all-btn")?.addEventListener("click", () => {
+      if (path === state.pathway) return;
+      path = state.pathway || fresh();
+      paint();
+    });
   paint();
   W.StudioPathways = { recommend, entrySpecs };
 })();

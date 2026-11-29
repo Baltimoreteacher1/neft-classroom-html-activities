@@ -12,6 +12,12 @@
  * QR codes already in the wild); their labels are "Today's mission" and "Extended practice".
  */
 
+import { readFileSync } from "node:fs";
+import {
+  familyLesson,
+  familyStudioHref,
+  familyWorlds,
+} from "../../curriculum/family-connections/math-studio/lesson-context.js";
 import { icon } from "./family-icons.mjs";
 import { act } from "./homework-actions.mjs";
 import { stepHead } from "./homework-flow.mjs";
@@ -90,6 +96,10 @@ export const OPTIONAL_STOPS = [
   },
 ];
 
+const curiosityManifest = JSON.parse(
+  readFileSync(new URL("../../data/practice-studio/curiosity.json", import.meta.url), "utf8"),
+);
+
 const esc = (s) =>
   String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -100,6 +110,29 @@ const esc = (s) =>
 
 const bi = (en, es) =>
   `<span class="lang-en">${esc(en)}</span><span class="lang-es" lang="es">${esc(es)}</span>`;
+
+export function renderFamilyInvestigation(lessonId, manifest = curiosityManifest) {
+  const lesson = familyLesson(manifest, lessonId);
+  if (!lesson) return "";
+  const { record } = lesson;
+  const contextLinks = Object.entries(familyWorlds)
+    .map(([world, label]) =>
+      ["en", "es"]
+        .map((lang) => {
+          const href = familyStudioHref(lesson.id, world, lang);
+          return `<a class="lang-${lang} fm-btn fm-btn--block hw-next-link" lang="${lang}" href="${esc(href)}" target="_blank" rel="noopener noreferrer" data-family-world="${world}">${esc(label[lang])}</a>`;
+        })
+        .join(""),
+    )
+    .join("");
+  return `<div class="fp-card" data-family-investigation>
+          <h3 class="fp-label">${bi(record.context.en, record.context.es)}</h3>
+          <p>${bi(record.household.en, record.household.es)}</p>
+          <p>${bi(record.caregiver.en, record.caregiver.es)}</p>
+          <p>${bi("Try it together or on your own. The Studio opens in a new tab.", "Pruébenlo juntos o hazlo por tu cuenta. El Estudio se abre en otra pestaña.")}</p>
+          <div class="hw-next-actions fp-actions">${contextLinks}</div>
+        </div>`;
+}
 
 /**
  * The hero's one action: what tonight is, how long it takes, one primary button and one quiet
@@ -205,6 +238,7 @@ export function renderReflect({ lessonId, next, prereq, question, studio = "" })
   const link = (href, en, es, cls = "", extra = "") =>
     `<a class="fm-btn fm-btn--block hw-next-link${cls}" href="${esc(href)}"${extra}><span class="lang-en">${esc(en)}</span><span class="lang-es" lang="es">${esc(es)}</span></a>`;
   const pairText = (p) => bi(p?.en, p?.es);
+  const investigation = renderFamilyInvestigation(lessonId);
   return `
     <section class="mission-block hw-reflect fp-finish" id="hw_reflect" aria-labelledby="hw_reflect_title">
       ${stepHead(5, "Finish", "Terminar", "Celebrate what you did, see what it showed, then take one next step or stop here.", "Celebren lo que hicieron, vean lo que mostró y den un siguiente paso o paren aquí.")}
@@ -230,11 +264,10 @@ export function renderReflect({ lessonId, next, prereq, question, studio = "" })
       </div>
       <details class="fp-optional fp-more">
         <summary>${bi("More to do (optional)", "Más para hacer (opcional)")}</summary>
-        <div class="hw-next-actions fp-actions">
+        ${investigation ? `${investigation}\n        ` : ""}<div class="hw-next-actions fp-actions">
           <button type="button" class="fm-btn fm-btn--block hw-next-link" ${act("switchHomeworkTab", "check")}>${bi("Practice again", "Practicar otra vez")}</button>
           <button type="button" class="fm-btn fm-btn--block hw-next-link" data-open-sheet="hw_explore_sheet" aria-haspopup="dialog">${bi("Explore more", "Explorar más")}</button>
-          ${link(`/curriculum/family-connections/math-studio/?lesson=${encodeURIComponent(lessonId)}`, "Family Math Studio: build and test an idea", "Estudio familiar: crear y probar una idea")}
-          <button type="button" class="fm-btn fm-btn--block hw-next-link" ${act("resetWorksheet")}>${bi("Start this practice over", "Empezar esta práctica de nuevo")}</button>
+          ${investigation ? "" : `${link(`/curriculum/family-connections/math-studio/?lesson=${encodeURIComponent(lessonId)}`, "Family Math Studio: build and test an idea", "Estudio familiar: crear y probar una idea")}\n          `}<button type="button" class="fm-btn fm-btn--block hw-next-link" ${act("resetWorksheet")}>${bi("Start this practice over", "Empezar esta práctica de nuevo")}</button>
         </div>
       </details>
     </section>`;
