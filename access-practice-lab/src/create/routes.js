@@ -402,6 +402,21 @@ export const ROUTES = Object.freeze({
   ),
   ...Object.fromEntries(
     [
+      "review-spanish",
+      "independence",
+      "puente",
+      "say-it-right",
+      "talk-worlds",
+      "labs-sim",
+      "language-galaxy",
+      "lesson-scanner",
+      "partner-talk",
+      "story-bridge",
+      "test-rehearsal",
+      "sentence-lab",
+      "word-hunt",
+      "growth-story",
+      "efficacy",
     ].map((v) => [v, excluded(ADAPTER_GAP)]),
   ),
 });

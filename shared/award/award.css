@@ -1,0 +1,192 @@
+/* Award Lab Design System — Tokens, Light/Dark Themes, K–5 Friendly & 6–8 Focused Skins.
+   WCAG 2.2 AA contrast, reduced-motion compliant, Chromebook-friendly, ZERO purple hues. */
+
+:root,
+[data-award-theme="light"] {
+  --aw-bg: #fafaf7;
+  --aw-surface: #ffffff;
+  --aw-surface-alt: #f1f5f2;
+  --aw-ink: #13211e;
+  --aw-ink-muted: #3c4f4b;
+  --aw-border: #cbd8d4;
+  --aw-brand: #0f766e;
+  --aw-brand-strong: #115e59;
+  --aw-brand-soft: #e6f4f1;
+  --aw-accent: #b45309;
+  --aw-accent-soft: #fef3c7;
+  --aw-info: #1d4ed8;
+  --aw-info-soft: #dbeafe;
+  --aw-good: #047857;
+  --aw-good-soft: #d1fae5;
+  --aw-rose: #be123c;
+  --aw-rose-soft: #ffe4e6;
+  --aw-focus: #0f766e;
+  --aw-shadow: 0 2px 10px rgba(19, 33, 30, 0.08);
+}
+
+[data-award-theme="dark"] {
+  --aw-bg: #0e1716;
+  --aw-surface: #162422;
+  --aw-surface-alt: #1d2f2c;
+  --aw-ink: #f1f7f5;
+  --aw-ink-muted: #b7ccc7;
+  --aw-border: #2e4a45;
+  --aw-brand: #2dd4bf;
+  --aw-brand-strong: #5eead4;
+  --aw-brand-soft: #133834;
+  --aw-accent: #fbbf24;
+  --aw-accent-soft: #3b2a08;
+  --aw-info: #60a5fa;
+  --aw-info-soft: #172a4a;
+  --aw-good: #34d399;
+  --aw-good-soft: #0f3629;
+  --aw-rose: #fb7185;
+  --aw-rose-soft: #3f1420;
+  --aw-focus: #5eead4;
+  --aw-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* K–5 Friendly Skin: warmer corners, larger touch targets, generous spacing */
+[data-award-skin="friendly"] {
+  --aw-radius: 18px;
+  --aw-radius-sm: 12px;
+  --aw-touch: 52px;
+  --aw-font-size: 17px;
+  --aw-gap: 16px;
+}
+
+/* 6–8 Focused Skin: crisp editorial geometry */
+[data-award-skin="focused"] {
+  --aw-radius: 10px;
+  --aw-radius-sm: 6px;
+  --aw-touch: 44px;
+  --aw-font-size: 16px;
+  --aw-gap: 12px;
+}
+
+/* K–2 Pre-reader mode: extra-large icon targets */
+[data-award-prereader="1"] .aw-btn {
+  min-height: 60px;
+  font-size: 1.1rem;
+  padding: 0.85rem 1.25rem;
+}
+
+.aw-wrap {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+  color: var(--aw-ink);
+  font-size: var(--aw-font-size, 16px);
+}
+
+.aw-card {
+  background: var(--aw-surface);
+  border: 1px solid var(--aw-border);
+  border-radius: var(--aw-radius, 12px);
+  padding: 1.25rem;
+  box-shadow: var(--aw-shadow);
+  margin-bottom: var(--aw-gap, 14px);
+}
+
+.aw-notice {
+  background: var(--aw-surface-alt);
+  border-left: 4px solid var(--aw-brand);
+  border-radius: var(--aw-radius-sm, 8px);
+  padding: 0.75rem 1rem;
+  font-size: 0.92rem;
+  color: var(--aw-ink-muted);
+  margin-bottom: 1rem;
+}
+
+.aw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: var(--aw-touch, 44px);
+  padding: 0.55rem 1rem;
+  border-radius: var(--aw-radius-sm, 8px);
+  border: 1px solid var(--aw-border);
+  background: var(--aw-surface);
+  color: var(--aw-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.aw-btn-primary {
+  background: var(--aw-brand);
+  border-color: var(--aw-brand);
+  color: #ffffff;
+}
+
+[data-award-theme="dark"] .aw-btn-primary {
+  color: #0e1716;
+}
+
+.aw-btn:focus-visible,
+.aw-input:focus-visible,
+.aw-select:focus-visible {
+  outline: 3px solid var(--aw-focus);
+  outline-offset: 2px;
+}
+
+.aw-grid {
+  display: grid;
+  gap: var(--aw-gap, 14px);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.aw-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--aw-brand-soft);
+  color: var(--aw-brand-strong);
+}
+
+.aw-bridge-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.85rem;
+  margin: 0.75rem 0;
+}
+
+.aw-bridge-es {
+  background: var(--aw-accent-soft);
+  border: 1px solid var(--aw-accent);
+  border-radius: var(--aw-radius-sm, 8px);
+  padding: 0.75rem;
+}
+
+.aw-bridge-en {
+  background: var(--aw-good-soft);
+  border: 1px solid var(--aw-good);
+  border-radius: var(--aw-radius-sm, 8px);
+  padding: 0.75rem;
+}
+
+.aw-input,
+.aw-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--aw-border);
+  border-radius: var(--aw-radius-sm, 8px);
+  background: var(--aw-surface);
+  color: var(--aw-ink);
+  font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aw-wrap *,
+  .aw-wrap *::before,
+  .aw-wrap *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -174,6 +174,21 @@ const VIEW_LOADERS = {
   "family-bridge": () => import("./platform/views/familyBridge.js"),
   "skill-arcade": () => import("./platform/views/skillArcade.js"),
   "dialogue-studio": () => import("./platform/views/dialogueStudio.js"),
+  "review-spanish": () => import("../../shared/award/views/review-spanish.js"),
+  independence: () => import("../../shared/award/views/independence.js"),
+  puente: () => import("../../shared/award/views/puente.js"),
+  "say-it-right": () => import("../../shared/award/views/say-it-right.js"),
+  "talk-worlds": () => import("../../shared/award/views/talk-worlds.js"),
+  "labs-sim": () => import("../../shared/award/views/language-labs-sim.js"),
+  "language-galaxy": () => import("../../shared/award/views/language-galaxy.js"),
+  "lesson-scanner": () => import("../../shared/award/views/lesson-scanner.js"),
+  "partner-talk": () => import("../../shared/award/views/partner-talk-live.js"),
+  "story-bridge": () => import("../../shared/award/views/supporting-suite.js"),
+  "test-rehearsal": () => import("../../shared/award/views/supporting-suite.js"),
+  "sentence-lab": () => import("../../shared/award/views/supporting-suite.js"),
+  "word-hunt": () => import("../../shared/award/views/supporting-suite.js"),
+  "growth-story": () => import("../../shared/award/views/supporting-suite.js"),
+  efficacy: () => import("../../shared/award/views/efficacy.js"),
 };
 const VIEW_ALIASES = {
   sor: "science-of-reading",
@@ -259,7 +274,7 @@ export function parseRoute(pathname = location.pathname, search = location.searc
     return { ...r, view: "vocab-academy", path: parts.slice(1), q: Object.fromEntries(q) };
   if (a === "vocabulary" && b === "mastery")
     return { ...r, view: "vocab-curriculum", id: c || "", lessonId: d || "" };
-  if (["learn", "reality", "exhibition", "tests", "family", "passport", "tools", "library", "missions", "mission", "conversation", "construction", "evidence", "growth", "speak", "task-packs", "write", "detective", "launch", "launch-studio", "teacher-launch", "lesson-builder", "classroom", "vocabulary", "lingua", "flashcards", "stories", "ladder", "puzzles", "publisher-demo", "games", "assess", "path", "scaffold", "move", "science-of-reading", "language-studios", "sor", "early", "grammar", "reader", "access-prep", "ready-plan", "explore", "language-labs", "communication", "choice-boards", "talk-table", "bridge", "architect", "simulator", "radar", "family-bridge", "skill-arcade", "dialogue-studio"].includes(a)) {
+  if (["learn", "reality", "exhibition", "tests", "family", "passport", "tools", "library", "missions", "mission", "conversation", "construction", "evidence", "growth", "speak", "task-packs", "write", "detective", "launch", "launch-studio", "teacher-launch", "lesson-builder", "classroom", "vocabulary", "lingua", "flashcards", "stories", "ladder", "puzzles", "publisher-demo", "games", "assess", "path", "scaffold", "move", "science-of-reading", "language-studios", "sor", "early", "grammar", "reader", "access-prep", "ready-plan", "explore", "language-labs", "communication", "choice-boards", "talk-table", "bridge", "architect", "simulator", "radar", "family-bridge", "skill-arcade", "dialogue-studio", "review-spanish", "independence", "puente", "say-it-right", "talk-worlds", "labs-sim", "language-galaxy", "lesson-scanner", "partner-talk", "story-bridge", "test-rehearsal", "sentence-lab", "word-hunt", "growth-story", "efficacy"].includes(a)) {
     return { ...r, view: a, id: b || "", missionId: b || "", scenarioId: b || "", tab: q.get("tab") || "" };
   }
   if (a === "class")

@@ -12,7 +12,7 @@ test("buildBlocksDocx creates a valid OOXML .docx archive with escaped XML and t
     subtitle: "WIDA L3–4 · Student Activity Book",
     blocks: [
       { type: "heading", level: 2, text: "Key Vocabulary" },
-      { type: "paragraph", text: "Compare kinetic & potential energy in \"real\" systems." },
+      { type: "paragraph", text: 'Compare kinetic & potential energy in "real" systems.' },
       { type: "bullet", text: "Thermal energy moves from warmer to cooler objects." },
       {
         type: "table",
@@ -25,7 +25,10 @@ test("buildBlocksDocx creates a valid OOXML .docx archive with escaped XML and t
     ],
   });
 
-  assert.equal(DOCX_MIME, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+  assert.equal(
+    DOCX_MIME,
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  );
   assert.ok(bytes instanceof Uint8Array, "returns Uint8Array");
   assert.ok(bytes.length > 500, "non-trivial docx byte length");
   // ZIP local file header signature PK\x03\x04
@@ -90,12 +93,24 @@ test("all BCPSS subpages wire top Print & Download controls", () => {
 
   // Main unit workspace has top #resourceExportBar
   const mainHtml = fs.readFileSync(path.join(ROOT, "bcpss-teachers/index.html"), "utf8");
-  assert.ok(mainHtml.includes('id="resourceExportBar"'), "bcpss-teachers/index.html has #resourceExportBar");
+  assert.ok(
+    mainHtml.includes('id="resourceExportBar"'),
+    "bcpss-teachers/index.html has #resourceExportBar",
+  );
 
   // Language Studio wires top card on Home, Activity view, and Lesson view
-  const lsHome = fs.readFileSync(path.join(ROOT, "bcpss-teachers/language-studio/studio-home.js"), "utf8");
-  const lsApp = fs.readFileSync(path.join(ROOT, "bcpss-teachers/language-studio/studio-app.js"), "utf8");
-  const lsLessons = fs.readFileSync(path.join(ROOT, "bcpss-teachers/language-studio/studio-lessons.js"), "utf8");
+  const lsHome = fs.readFileSync(
+    path.join(ROOT, "bcpss-teachers/language-studio/studio-home.js"),
+    "utf8",
+  );
+  const lsApp = fs.readFileSync(
+    path.join(ROOT, "bcpss-teachers/language-studio/studio-app.js"),
+    "utf8",
+  );
+  const lsLessons = fs.readFileSync(
+    path.join(ROOT, "bcpss-teachers/language-studio/studio-lessons.js"),
+    "utf8",
+  );
   assert.ok(lsHome.includes("createExportCard"), "studio-home.js mounts createExportCard");
   assert.ok(lsApp.includes("createExportCard"), "studio-app.js mounts createExportCard");
   assert.ok(lsLessons.includes("createExportCard"), "studio-lessons.js mounts createExportCard");

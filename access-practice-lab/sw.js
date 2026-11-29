@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "ec328a365f56";
+const BUILD_HASH = "b1b7da97389d";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=45d1c12f",
   "/access-practice-lab/home.css?v=9edfb6eb",
@@ -21,7 +21,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/journey.css?v=806a13ec",
   "/access-practice-lab/acc.css?v=e5cd389c",
   "/access-practice-lab/studios.css?v=3f3a7021",
-  "/access-practice-lab/src/main.js?v=0be7d603",
+  "/access-practice-lab/src/main.js?v=b2e6987c",
   "/access-practice-lab/src/brand.js?v=af5de68e",
   "/access-practice-lab/src/keep-in-view.js?v=88f12041",
   "/access-practice-lab/src/components.js?v=d7e0108d",
@@ -537,7 +537,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/create/page.js?v=f747045b",
   "/access-practice-lab/src/create/panel.js?v=053b0c6d",
   "/access-practice-lab/src/create/print-games.js?v=98511d23",
-  "/access-practice-lab/src/create/routes.js?v=f2dfd630",
+  "/access-practice-lab/src/create/routes.js?v=15dccd5b",
   "/access-practice-lab/src/create/scorm.js?v=61a352e8",
   "/access-practice-lab/src/create/session.js?v=1ec3bd7f",
   "/access-practice-lab/src/create/supports-ui.js?v=4c6c98fa",
