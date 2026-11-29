@@ -1927,12 +1927,12 @@ body.lang-quiet .world-glyph {
   body .app-header .header-wrap {
     padding-top: 6px;
     padding-bottom: 6px;
-    gap: 8px;
-    flex-wrap: nowrap;
+    gap: 6px 8px;
+    flex-wrap: wrap;
     align-items: center;
   }
   body .app-header .brand {
-    flex: 1 1 auto;
+    flex: 1 1 180px;
     min-width: 0;
   }
   body .app-header .brand-icon {
@@ -1949,11 +1949,20 @@ body.lang-quiet .world-glyph {
     overflow: hidden;
     font-size: 0.75rem;
   }
-  /* Menu sits beside the title instead of on a row of its own */
+  /* Keep the 3 level buttons visible in the top bar without overflowing 375px phones */
   body .app-header .header-actions {
-    flex: 0 0 auto;
-    flex-wrap: nowrap;
-    gap: 4px;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+  body .app-header .header-actions .ewl-hud {
+    max-width: 100%;
+    font-size: 0.82rem;
+  }
+  body .app-header .header-actions .ewl-hud-opt {
+    padding: 4px 8px;
   }
 }
 

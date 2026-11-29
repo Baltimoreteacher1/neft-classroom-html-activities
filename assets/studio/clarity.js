@@ -18,7 +18,6 @@
   /* ---- Menu ----------------------------------------------------------------------------------------------------- */
   /** Menu order; anything else that asks to be in the menu goes last. */
   const ORDER = [
-    "ewl-hud",
     "ewl-stats",
     "quest-btn",
     "u4-bonus-btn",
@@ -34,6 +33,7 @@
   /** Header children that stay in the header. */
   const STAY = (/** @type {Element} */ n) =>
     n.id === "studio-menu-wrap" ||
+    n.id === "ewl-hud" ||
     n.id === "u4-stars-btn" ||
     n.id === "hud-pill" ||
     n.classList.contains("score-pill") ||
