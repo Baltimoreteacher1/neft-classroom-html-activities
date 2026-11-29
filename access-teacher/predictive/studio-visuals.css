@@ -1,0 +1,631 @@
+/* WIDA Data Studio — Editorial Visual & Style Upgrade (access-teacher/predictive/studio-visuals.css)
+   Loaded after predictive.css and lab.css. Strictly light theme, no purple/violet, 44px touch targets,
+   zero horizontal overflow at 390px, WCAG AA contrast throughout. */
+
+.pi-body {
+  --pi-listening: #075568;
+  --pi-listening-soft: #e3f2f6;
+  --pi-reading: #1d4e89;
+  --pi-reading-soft: #e6effa;
+  --pi-speaking: #b45309;
+  --pi-speaking-soft: #fef3e2;
+  --pi-writing: #9a4a26;
+  --pi-writing-soft: #faece5;
+  --pi-elev: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.05);
+  --pi-elev-hover: 0 2px 6px rgba(15, 23, 42, 0.07), 0 12px 28px rgba(15, 23, 42, 0.08);
+  background: linear-gradient(180deg, #f6f3ec 0%, var(--bg) 280px);
+}
+
+/* ── Sticky Header ─────────────────────────────────────────────────────── */
+.pi-body .lab-top {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.pi-body .lab-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.pi-body .lab-logo {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+}
+.pi-body .lab-logo svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pi-nav .btn.small {
+  border-radius: 999px;
+  padding-inline: 0.95rem;
+  font-weight: 700;
+}
+
+/* ── Editorial Studio Hero ─────────────────────────────────────────────── */
+.pi-body .pi-hero {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin: 1.25rem 0 1.25rem;
+  padding: clamp(1.25rem, 2.6vw, 1.85rem) clamp(1.25rem, 2.8vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 16px);
+  background:
+    radial-gradient(circle at 92% 15%, rgba(7, 85, 104, 0.09), transparent 46%),
+    radial-gradient(circle at 75% 95%, rgba(29, 78, 137, 0.07), transparent 42%),
+    var(--surface);
+  box-shadow: var(--pi-elev);
+  overflow: hidden;
+}
+.pi-body .pi-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--pi-listening) 0%,
+    var(--pi-listening) 25%,
+    var(--pi-reading) 25%,
+    var(--pi-reading) 50%,
+    var(--pi-speaking) 50%,
+    var(--pi-speaking) 75%,
+    var(--pi-writing) 75%,
+    var(--pi-writing) 100%
+  );
+}
+.pi-hero-kicker {
+  margin: 0 0 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pi-listening);
+}
+.pi-body .pi-hero h1 {
+  margin: 0;
+  font: 600 clamp(1.85rem, 1.35rem + 1.8vw, 2.55rem)/1.08 var(--font-display);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.pi-hero-lead {
+  margin: 0.45rem 0 0;
+  max-width: 52ch;
+  font-size: 1.02rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.pi-hero-meta-badges {
+  display: grid;
+  justify-items: end;
+  gap: 0.55rem;
+}
+@media (max-width: 820px) {
+  .pi-hero-meta-badges {
+    justify-items: start;
+  }
+}
+.pi-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--pi-listening) 28%, var(--line));
+  border-radius: 999px;
+  background: var(--pi-listening-soft);
+  color: var(--pi-listening);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.pi-hero-pill .pi-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--pi-listening);
+  flex: none;
+}
+.pi-domain-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.pi-domain-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.pi-domain-legend .is-listening { background: var(--pi-listening-soft); color: var(--pi-listening); }
+.pi-domain-legend .is-reading { background: var(--pi-reading-soft); color: var(--pi-reading); }
+.pi-domain-legend .is-speaking { background: var(--pi-speaking-soft); color: var(--pi-speaking); }
+.pi-domain-legend .is-writing { background: var(--pi-writing-soft); color: var(--pi-writing); }
+
+/* ── Studio Top Toolbar ────────────────────────────────────────────────── */
+.pi-body .pi-topbar {
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  margin-bottom: 1.15rem;
+}
+.pi-body .pi-modes {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 0.22rem;
+  border-radius: 10px;
+}
+.pi-body .pi-mode {
+  border-radius: 8px;
+  font-weight: 700;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.pi-body .pi-mode.is-on {
+  background: var(--brand);
+  color: var(--on-brand);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
+}
+.pi-body .pi-import {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+  border-radius: 10px;
+  font-weight: 700;
+  padding-inline: 1rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+}
+.pi-body .pi-import:hover {
+  background: var(--brand-deep);
+  border-color: var(--brand-deep);
+}
+
+/* ── Sidebar Navigation Rail ───────────────────────────────────────────── */
+@media (min-width: 960px) {
+  .pi-body .pi-side {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 0.65rem;
+    box-shadow: var(--pi-elev);
+    align-self: start;
+    position: sticky;
+    top: 4.75rem;
+  }
+  .pi-body .pi-side .pi-tabs {
+    border-bottom: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
+    gap: 0.2rem;
+  }
+  .pi-body .pi-side .pi-tabs [role="tab"] {
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-2);
+    font-weight: 600;
+    padding: 0.5rem 0.75rem;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+  .pi-body .pi-side .pi-tabs [role="tab"]:hover {
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .pi-body .pi-side .pi-tabs [role="tab"][aria-selected="true"] {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: var(--on-brand);
+    font-weight: 700;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--brand) 24%, transparent);
+  }
+}
+
+/* ── Banners & Callouts ────────────────────────────────────────────────── */
+.pi-body .pi-banner {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.pi-body .pi-banner.is-demo {
+  border-color: #e6c675;
+  border-inline-start: 4px solid #b45309;
+  background: linear-gradient(90deg, #fff9ea 0%, #fffdf7 100%);
+}
+.pi-body .pi-note {
+  padding: 0.85rem 1.05rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--pi-reading);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+/* ── Class at a Glance: KPI Visual Snapshot Strip ──────────────────────── */
+.pi-kpi-strip {
+  display: grid;
+  grid-template-columns: 1.15fr repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0.25rem 0 0.25rem;
+}
+@media (max-width: 1080px) {
+  .pi-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pi-kpi-card.is-summary {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 520px) {
+  .pi-kpi-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pi-kpi-card {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--pi-elev);
+}
+.pi-kpi-card.is-summary {
+  background: linear-gradient(135deg, #102a43 0%, #1d4063 100%);
+  border-color: #102a43;
+  color: #ffffff;
+}
+.pi-kpi-card.is-summary .pi-kpi-label {
+  color: rgba(255, 255, 255, 0.78);
+}
+.pi-kpi-card.is-summary .pi-kpi-big strong,
+.pi-kpi-card.is-summary .pi-kpi-big span {
+  color: #ffffff;
+}
+.pi-kpi-card.is-summary .pi-kpi-sub {
+  color: rgba(255, 255, 255, 0.85);
+}
+.pi-kpi-card.is-domain {
+  border-top: 4px solid var(--brand);
+}
+.pi-kpi-card.is-listening { border-top-color: var(--pi-listening); }
+.pi-kpi-card.is-reading { border-top-color: var(--pi-reading); }
+.pi-kpi-card.is-speaking { border-top-color: var(--pi-speaking); }
+.pi-kpi-card.is-writing { border-top-color: var(--pi-writing); }
+.pi-kpi-card.is-focus {
+  background: linear-gradient(180deg, #fffaf4 0%, var(--surface) 100%);
+  border-color: color-mix(in srgb, var(--pi-writing) 45%, var(--line));
+}
+.pi-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.pi-kpi-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.pi-kpi-focus-pill {
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: var(--pi-writing-soft);
+  color: var(--pi-writing);
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.pi-kpi-big {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+.pi-kpi-big strong {
+  font: 700 1.85rem/1.05 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.pi-kpi-big span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.pi-kpi-meter {
+  height: 0.48rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+  margin-top: 0.15rem;
+}
+.pi-kpi-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand);
+}
+.pi-kpi-card.is-listening .pi-kpi-fill { background: var(--pi-listening); }
+.pi-kpi-card.is-reading .pi-kpi-fill { background: var(--pi-reading); }
+.pi-kpi-card.is-speaking .pi-kpi-fill { background: var(--pi-speaking); }
+.pi-kpi-card.is-writing .pi-kpi-fill { background: var(--pi-writing); }
+.pi-kpi-sub {
+  margin: 0.1rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-3);
+}
+.pi-kpi-tag {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 0.15rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.pi-kpi-tag.is-warn {
+  background: rgba(254, 243, 199, 0.2);
+  color: #fde68a;
+  border: 1px solid rgba(253, 230, 138, 0.45);
+}
+.pi-kpi-tag.is-ok {
+  background: rgba(209, 250, 229, 0.18);
+  color: #a7f3d0;
+  border: 1px solid rgba(167, 243, 208, 0.4);
+}
+
+/* ── Cards, Headings & Look-at-First / Next-Steps Upgrade ─────────────── */
+.pi-body .pi-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--pi-elev);
+}
+.pi-body .pi-glance h2,
+.pi-body .pi-panel h2 {
+  font: 600 clamp(1.4rem, 1.2rem + 0.8vw, 1.8rem)/1.18 var(--font-display);
+  letter-spacing: -0.015em;
+}
+.pi-body .pi-card h3 {
+  font: 600 1.2rem/1.25 var(--font-display);
+  margin-top: 0;
+}
+
+.pi-body .pi-gl-attn {
+  border-inline-start: 4px solid var(--pi-writing);
+}
+.pi-body .pi-gl-steps {
+  border-inline-start: 4px solid var(--pi-listening);
+}
+.pi-body .pi-gl-attn-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.pi-body .pi-gl-attn-list > li {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.pi-body .pi-gl-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  min-height: 36px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--brand-ink);
+  font-weight: 800;
+  font-size: 0.94rem;
+  text-decoration: none;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.pi-body .pi-gl-name:hover {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+}
+.pi-body .pi-gl-attn-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0 0;
+  display: grid;
+  gap: 0.25rem;
+}
+.pi-body .pi-gl-attn-list ul li {
+  position: relative;
+  padding-inline-start: 0.9rem;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.pi-body .pi-gl-attn-list ul li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.1rem;
+  top: 0.52em;
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 50%;
+  background: var(--pi-writing);
+}
+
+.pi-body .pi-gl-steps-list {
+  list-style: none;
+  counter-reset: pi-step;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: grid;
+  gap: 0.7rem;
+}
+.pi-body .pi-gl-steps-list > li {
+  counter-increment: pi-step;
+  position: relative;
+  padding: 0.8rem 0.9rem 0.8rem 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.pi-body .pi-gl-steps-list > li::before {
+  content: counter(pi-step);
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  top: 0.8rem;
+  display: inline-grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+  background: var(--pi-listening);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.pi-body .pi-gl-steps-list p {
+  margin: 0 0 0.55rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.pi-body .pi-gl-steps-list .btn.small {
+  background: var(--surface);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+  font-weight: 700;
+  border-radius: 8px;
+}
+.pi-body .pi-gl-steps-list .btn.small:hover {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+/* ── Class Heat Map Polish (No Desktop Clipping!) ──────────────────────── */
+.pi-body .pi-gl-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 0.65rem 0.85rem;
+  margin: 0.5rem 0 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.pi-body .pi-gl-filters .pi-field {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+.pi-body .pi-gl-wrap {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.pi-body .pi-gl-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.pi-body .pi-gl-table caption {
+  padding: 0.6rem 0.85rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.86rem;
+  color: var(--ink-2);
+}
+.pi-body .pi-gl-table thead th {
+  background: var(--surface);
+  border-bottom: 2px solid var(--line);
+  padding: 0.3rem 0.22rem;
+  font-size: 0.78rem;
+}
+.pi-body .pi-gl-table thead th[data-col="Listening"] { border-top: 3px solid var(--pi-listening); }
+.pi-body .pi-gl-table thead th[data-col="Reading"] { border-top: 3px solid var(--pi-reading); }
+.pi-body .pi-gl-table thead th[data-col="Speaking"] { border-top: 3px solid var(--pi-speaking); }
+.pi-body .pi-gl-table thead th[data-col="Writing"] { border-top: 3px solid var(--pi-writing); }
+.pi-body .pi-gl-table thead th[data-col="Overall"] { border-top: 3px solid var(--brand); }
+.pi-body .pi-gl-table tbody tr:hover td,
+.pi-body .pi-gl-table tbody tr:hover th {
+  filter: brightness(0.97);
+}
+.pi-body .pi-gl-table tbody th {
+  padding: 0.28rem 0.35rem;
+}
+.pi-body .pi-gl-table tbody th .pi-gl-name {
+  padding: 0.12rem 0.5rem;
+  min-height: 32px;
+  font-size: 0.84rem;
+}
+.pi-body .pi-gl-table td {
+  padding: 0.28rem 0.25rem;
+  font-size: 0.82rem;
+}
+.pi-body .pi-gl-table td.pi-gl-lv {
+  min-width: 3.3rem;
+  font-variant-numeric: tabular-nums;
+  border-radius: 4px;
+  border: 2px solid var(--surface);
+}
+.pi-body .pi-gl-res {
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+.pi-body .pi-gl-flag {
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+/* ── Selection Bar & Explain Card ──────────────────────────────────────── */
+.pi-body .pi-gl-selbar {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px dashed var(--line-strong);
+  background: var(--bg);
+}
+.pi-body .pi-explain {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, var(--surface) 0%, #faf8f3 100%);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+/* ── Ask the Data, Deeper Tools & Cards Lift ───────────────────────────── */
+.pi-body .pi-ask-input {
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.pi-body .pi-ask-chip {
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.pi-body .pi-lab-card:hover {
+  box-shadow: var(--pi-elev-hover);
+  border-color: var(--brand);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pi-body * {
+    transition: none !important;
+  }
+}

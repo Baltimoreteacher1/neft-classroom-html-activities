@@ -567,6 +567,91 @@ function selectionBar(ws, o, rows) {
   };
 }
 
+function medianOf(nums) {
+  if (!nums.length) return null;
+  const s = [...nums].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
+
+function kpiStrip(rows) {
+  const withRec = rows.filter((r) => r.rec);
+  const lookCount = rows.filter((r) => needsLook(r)).length;
+  const domains = [
+    { key: "Listening", slug: "listening" },
+    { key: "Reading", slug: "reading" },
+    { key: "Speaking", slug: "speaking" },
+    { key: "Writing", slug: "writing" },
+  ].map((d) => {
+    const vals = withRec.map((r) => r.levels[d.key]).filter((v) => typeof v === "number");
+    return { ...d, median: medianOf(vals), count: vals.length };
+  });
+  const validMedians = domains.filter((d) => d.median != null);
+  const lowest = validMedians.length
+    ? validMedians.reduce((a, b) => (b.median < a.median ? b : a))
+    : null;
+  const overallVals = withRec.map((r) => r.levels.Overall).filter((v) => typeof v === "number");
+  const overallMed = medianOf(overallVals);
+
+  return h(
+    "section",
+    { class: "pi-kpi-strip", "aria-label": "Class score snapshot" },
+    h(
+      "div",
+      { class: "pi-kpi-card is-summary" },
+      h("span", { class: "pi-kpi-label" }, "Class snapshot"),
+      h(
+        "div",
+        { class: "pi-kpi-big" },
+        h("strong", {}, String(withRec.length)),
+        h("span", {}, `student${withRec.length === 1 ? "" : "s"}`),
+      ),
+      h(
+        "p",
+        { class: "pi-kpi-sub" },
+        overallMed != null ? `Overall median ${overallMed.toFixed(1)}` : "Official results on file",
+      ),
+      lookCount
+        ? h(
+            "span",
+            { class: "pi-kpi-tag is-warn" },
+            `${lookCount} to look at first`,
+          )
+        : h("span", { class: "pi-kpi-tag is-ok" }, "No urgent flags"),
+    ),
+    domains.map((d) => {
+      const pct = d.median != null ? Math.max(4, Math.min(100, (d.median / 6) * 100)) : 0;
+      const isLowest = lowest && lowest.key === d.key && validMedians.length > 1;
+      return h(
+        "div",
+        { class: `pi-kpi-card is-domain is-${d.slug}${isLowest ? " is-focus" : ""}` },
+        h(
+          "div",
+          { class: "pi-kpi-head" },
+          h("span", { class: "pi-kpi-label" }, d.key),
+          isLowest ? h("span", { class: "pi-kpi-focus-pill" }, "Focus area") : null,
+        ),
+        h(
+          "div",
+          { class: "pi-kpi-big" },
+          h("strong", {}, d.median != null ? d.median.toFixed(1) : "—"),
+          h("span", {}, "/ 6.0"),
+        ),
+        h(
+          "div",
+          { class: "pi-kpi-meter", "aria-hidden": "true" },
+          h("span", { class: "pi-kpi-fill", style: `width:${pct.toFixed(1)}%` }),
+        ),
+        h(
+          "p",
+          { class: "pi-kpi-sub" },
+          d.count ? `Median across ${d.count} students` : "No scores yet",
+        ),
+      );
+    }),
+  );
+}
+
 export function renderGlance(ws) {
   if (!ws.students.length)
     return h(
@@ -610,6 +695,7 @@ export function renderGlance(ws) {
     "div",
     { class: "pi-stack pi-glance" },
     heading(2, "Class at a glance"),
+    kpiStrip(all),
     h(
       "p",
       { class: "pi-note" },
