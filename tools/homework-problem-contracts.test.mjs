@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   answerKeyLines,
+  englishChoiceFeedback,
   matchingPairs,
   normalizeDragSort,
   questionGuide,
@@ -47,6 +48,53 @@ test("question help and Spanish retry use authored hints", () => {
   assert.equal(questionGuide(it).en, it.hints[0]);
   assert.match(spanishChoiceFeedback(it)[0], /Multiplica/);
   assert.equal(spanishChoiceFeedback(it).length, 2);
+});
+
+test("English and Spanish choice feedback stay aligned when English notes are missing", () => {
+  const item = {
+    choices: ["$12", "$18", "$24"],
+    correctIndex: 2,
+    explanation: "Three groups of 8 make 24.",
+    explanationEs: "Tres grupos de 8 hacen 24.",
+    hints: ["Count 8 in each group."],
+    hintsEs: ["Cuenta 8 en cada grupo."],
+    choiceFeedback: ["", "", "Correct. Three groups of 8 make 24."],
+    choiceFeedbackEs: [
+      "Revisa los grupos de 8.",
+      "Cuenta 8 en cada grupo.",
+      "Correcto. Tres grupos de 8 hacen 24.",
+    ],
+  };
+  const en = englishChoiceFeedback(item);
+  const es = spanishChoiceFeedback(item);
+
+  assert.equal(en.length, item.choices.length);
+  assert.equal(es.length, item.choices.length);
+  assert.equal(en[item.correctIndex], item.choiceFeedback[item.correctIndex]);
+  assert.equal(es[item.correctIndex], item.choiceFeedbackEs[item.correctIndex]);
+  assert.match(en[0], /Check your choice\. Count 8 in each group\./);
+  assert.match(en[1], /Check your choice\. Count 8 in each group\./);
+  assert.equal(es[0], item.choiceFeedbackEs[0]);
+  assert.equal(es[1], item.choiceFeedbackEs[1]);
+});
+
+test("English choice feedback falls back to the authored explanation when no hint is available", () => {
+  const item = {
+    choices: ["1.5", "0.15"],
+    correctIndex: 0,
+    explanation: "One and a half is greater than one tenth.",
+    explanationEs: "Uno y medio es mayor que una décima.",
+    hintsEs: ["Compara las cantidades."],
+  };
+  const en = englishChoiceFeedback(item);
+  const es = spanishChoiceFeedback(item);
+
+  assert.deepEqual(en, [
+    "Correct. One and a half is greater than one tenth.",
+    "Check your choice. One and a half is greater than one tenth.",
+  ]);
+  assert.equal(es.length, item.choices.length);
+  assert.equal(es[1], "Revisa tu elección. Compara las cantidades.");
 });
 
 // ── Family answer key: every problem shape yields lines a parent can check ──

@@ -83,6 +83,10 @@ export const worlds = {
 // Curriculum unit (1-10) -> world. Unit 3 ratios: recipe; 4 percent: sale; 5 area: garden; 10 math is everywhere: market.
 const UNIT_WORLD = { 1: 'game', 2: 'receipt', 3: 'recipe', 4: 'sale', 5: 'garden', 6: 'trail', 7: 'cold', 8: 'savings', 9: 'bike', 10: 'market' };
 
+export function unitForWorld(worldId) {
+  return Number(Object.entries(UNIT_WORLD).find(([, id]) => id === worldId)?.[0]) || 3;
+}
+
 // Lesson ids look like '8-4', '6-9-part2', '3-2-part3'. Unknown or absent ids fall back to 'recipe'.
 export function worldForLesson(lessonId) {
   const unit = /^(10|[1-9])(?:-|$)/.exec(String(lessonId ?? '').trim());

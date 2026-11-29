@@ -3,7 +3,12 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { JSDOM } from "jsdom";
-import { FAMILY_GAME_BANKS, HOMEWORK_TABS_JS } from "../scripts/homework-guided-notes.mjs";
+import { detectVisualTopic } from "../scripts/homework-alignment.mjs";
+import {
+  FAMILY_GAME_BANKS,
+  HOMEWORK_TABS_JS,
+  renderRefrigeratorSheet,
+} from "../scripts/homework-guided-notes.mjs";
 import {
   MISSION_PRACTICE_COUNT,
   pickMystery,
@@ -454,10 +459,44 @@ test("My Math Voice chips work in EN and ES and the old depth selector is gone",
   w.hwInsertVoiceChip(chip);
   assert.equal(box.value, "El modelo visual me ayudó a ver que ");
 
-  for (const topic of ["ratios", "percent", "fractions", "equations", "number-line", "general"]) {
+  for (const topic of [
+    "ratios",
+    "percent",
+    "patterns",
+    "fractions",
+    "equations",
+    "number-line",
+    "general",
+  ]) {
     const model = renderMiniConceptSvg(topic);
     assert.match(model.svg, /class="hw-mini-model-svg[^"]*"/);
     assert.doesNotMatch(model.svg, /style="background/);
     assert.ok(model.en.length > 15 && model.es.length > 15);
   }
+
+  const percentSheet = renderRefrigeratorSheet(
+    { standard: "6.AT.4", title: "Find Percents" },
+    "4-1",
+  );
+  assert.match(percentSheet, /aria-label="100 percent bar split into four 25 percent parts"/);
+  assert.match(percentSheet, /Percent means "out of 100"/);
+  assert.doesNotMatch(percentSheet, /Ratio table scaling batches equally/);
+
+  const patternSheet = renderRefrigeratorSheet(
+    { standard: "5.OA.B.3", title: "Math is Finding Patterns" },
+    "1-5",
+  );
+  assert.match(patternSheet, /Pattern sequence adds 3 each time: 2, 5, 8, 11/);
+  assert.doesNotMatch(patternSheet, /Part-part-whole visual bar model/);
+  const patternModel = renderMiniConceptSvg("patterns");
+  assert.match(patternModel.en, /Compare neighboring terms to find the rule/);
+  assert.match(patternModel.es, /Compara los términos vecinos/);
+});
+
+test("family models match pattern and percent lesson topics", () => {
+  assert.equal(
+    detectVisualTopic({ standard: "5.OA.B.3", title: "Math is Finding Patterns" }),
+    "patterns",
+  );
+  assert.equal(detectVisualTopic({ standard: "6.AT.4", title: "Find Percents" }), "percent");
 });

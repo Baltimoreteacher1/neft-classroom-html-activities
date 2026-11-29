@@ -8007,7 +8007,7 @@ export function getTopicPowerUp(topic, config) {
   return (
     powerUps[topic] || {
       qEn: `What is the key mathematical focus of ${title}?`,
-      qEs: `¿Cuál es el enfoque matemático clave de ${title}?`,
+      qEs: `¿Cuál es el enfoque matemático clave de ${familyTitlesEs[config.lessonId] || config.titleEs || title}?`,
       choices: [
         {
           en: "Understand the visual model and reason step by step",
@@ -9211,8 +9211,17 @@ export function renderRefrigeratorSheet(config = {}, lessonId = "") {
   const keyEn = keyIdea(config);
   const keyEs = keyIdeaEs(config);
   const topic = detectVisualTopic(config);
-  /* A percent lesson is mapped to the ratio strand; its printed picture must be a percent one, not a recipe. */
-  const miniVisual = renderMiniConceptSvg(ratioFocus(config) === "percent" ? "percent" : topic);
+  /* Keep the compact print model specific to the lesson even when nearby family
+     activities use a broader strand: percent bars and pattern sequences each
+     get their own labeled visual. */
+  const titleText = String(config.familyNotes?.sessionTitle || config.title || "");
+  const miniTopic =
+    ratioFocus(config) === "percent"
+      ? "percent"
+      : config.standard === "5.OA.B.3" || /pattern|sequence/i.test(titleText)
+        ? "patterns"
+        : topic;
+  const miniVisual = renderMiniConceptSvg(miniTopic);
   const dinnerQ = familyGuidance(config).question;
   const dinnerEn = dinnerQ?.en || "How does the visual model show why your answer makes sense?";
   const dinnerEs =

@@ -64,6 +64,7 @@ const LAB_TOPICS = new Set([
   "coordinate-plane",
   "number-line",
   "fractions",
+  "patterns",
   "division",
   "decimals",
   "factors",
@@ -124,11 +125,10 @@ export function detectVisualTopic(config) {
 
   if (standard === "6.AT.5" || /exponent|power/i.test(title)) return "exponents";
   if (/inequal/i.test(title) || standard === "6.AT.9") return "inequalities";
-  /* Percent stays percent. 4-5's second session is titled "Solving for the
-     Whole with an EQUATION", and the equation rule below handed it a balance
-     scale and NASA-fuel spotlight in a percent lesson whose model is a percent
-     bar; 6.AT.4 is the percent standard and belongs with the ratio strand. */
-  if (standard === "6.AT.4") return "ratios";
+  if (standard === "5.OA.B.3" || /pattern|sequence/i.test(title)) return "patterns";
+  /* Percent is its own visual topic. It shares the rate strand with ratios,
+     but families need a percent bar and out-of-100 language for 6.AT.4. */
+  if (standard === "6.AT.4" || /percent/i.test(title)) return "percent";
   /* Unit 9 (6.AT.11, two-variable relationships) is equations — y = 2x + 4 in
      a table, on a graph, in words. The 6.AT catch-all further down read it as
      ratios, so 9-1's "Tables of Values" and 9-4's Part 2 drew a ratio table

@@ -1,4 +1,4 @@
-import { worlds as legacyWorlds, worldForLesson, outcome, showAmount, showResult } from './worlds.js';
+import { worlds as legacyWorlds, worldForLesson, unitForWorld, outcome, showAmount, showResult } from './worlds.js';
 import { loadInvestigation } from './lesson-investigation.js';
 import { compareExpressions } from './counterexample-engine.js';
 import { recordStudioSave } from '../shared/family-state.js';
@@ -12,6 +12,9 @@ const params = new URLSearchParams(location.search);
 const pilot = await loadInvestigation(params, window.StudioCuriosity);
 const worlds = pilot?.worlds ?? legacyWorlds;
 const defaultWorld = pilot?.world ?? worldForLesson(params.get('lesson'));
+const lessonUnit = Number(/^(10|[1-9])(?:-|$)/.exec(params.get('lesson') ?? '')?.[1]) || null;
+const unitFor = (id) => lessonUnit || unitForWorld(id);
+const scenePath = (unit) => `/assets/design/family/art/scenes/unit-${String(unit).padStart(2, '0')}.svg`;
 function stateFor(world, lang) {
   return {
     lang, world, amount: worlds[world].initial, baseline: worlds[world].initial,
@@ -33,7 +36,21 @@ const fill=(str,vars)=>str.replace(/\{(\w+)\}/g,(_,k)=>vars[k]);
 let lastStatus=null;let counterOutcome=null;
 function renderCounter(){const out=$('counter-result');if(!out||!counterOutcome)return;if(counterOutcome.error){out.textContent=state.lang==='es'?'No pude leer una expresión. Revisa los símbolos y usa una sola variable.':'I could not read one expression. Check the symbols and use one variable.';return}const result=counterOutcome;if(result.equivalent){out.textContent=state.lang==='es'?'Estas expresiones son equivalentes: su forma simbólica es la misma.':'These expressions are equivalent: their symbolic forms are the same.';return}const fmt=new Intl.NumberFormat(state.lang==='es'?'es':'en',{maximumFractionDigits:6});const a=fmt.format(result.studentValue),b=fmt.format(result.targetValue);out.textContent=state.lang==='es'?'En '+result.variable+' = '+result.value+', tu expresión da '+a+' y la otra da '+b+'. No son equivalentes.':'At '+result.variable+' = '+result.value+', yours is '+a+' and the other is '+b+'. They are not equivalent.'}
 function save(){if(pilot){pilot.save(state);return}try{localStorage.setItem(STORE,JSON.stringify(state));recordStudioSave(localStorage);}catch{}}
-function render(){document.documentElement.lang=state.lang;document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=t(el.dataset.i)});$('lang-en').setAttribute('aria-pressed',state.lang==='en');$('lang-es').setAttribute('aria-pressed',state.lang==='es');$('worlds').innerHTML=Object.entries(worlds).map(([id,item])=>`<button type="button" class="world ${state.world===id?'chosen':''}" data-world="${id}" aria-pressed="${state.world===id}"><span class="world-icon" aria-hidden="true">${item.icon}</span><strong>${tr(item.en,item.es)}</strong>${pilot?'':`<small>${t('chooseWorld')}</small>`}</button>`).join('');$('amount').min=w().min;$('amount').max=w().max;$('amount').step=w().step||1;$('amount').value=state.amount;$('amount-output').value=showAmount(w(),state.amount);$('amount-label').textContent=tr(w().story[0],w().story[1]);$('story').textContent=`${tr(w().story[0],w().story[1])} ${showAmount(w(),state.amount)} ${tr(...w().unit)}?`;$('mistake').textContent=tr(...w().mistake);$('say').value=state.say;$('numbers').value=state.numbers;$('draw').value=state.draw;$('fix').value=state.fix;$('moment').value=state.moment;document.querySelectorAll('input[name=prediction]').forEach(el=>el.checked=el.value===state.prediction);$('prompt-text').textContent=t('promptList')[state.prompt%4];$('fix-feedback').textContent=tr(...w().fix);pilot?.render(state);renderCounter();renderReset();renderResult();if(!pilot&&state.tested&&lastStatus)$('test-status').textContent=lastStatus();}
+function render(){
+  document.documentElement.lang=state.lang;
+  document.body.dataset.unit=String(unitFor(state.world));
+  const scene=scenePath(unitFor(state.world));
+  $('hero-scene').src=scene;
+  document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=t(el.dataset.i)});
+  $('lang-en').setAttribute('aria-pressed',state.lang==='en');
+  $('lang-es').setAttribute('aria-pressed',state.lang==='es');
+  $('worlds').innerHTML=Object.entries(worlds).map(([id,item])=>{
+    const unit=unitFor(id);
+    const art=scenePath(unit);
+    return `<button type="button" class="world ${state.world===id?'chosen':''}" data-world="${id}" data-unit="${unit}" aria-pressed="${state.world===id}"><span class="world-visual" aria-hidden="true"><img src="${art}" alt="" loading="lazy" decoding="async"></span><strong>${tr(item.en,item.es)}</strong>${pilot?'':`<small>${t('chooseWorld')}</small>`}</button>`;
+  }).join('');
+  $('amount').min=w().min;$('amount').max=w().max;$('amount').step=w().step||1;$('amount').value=state.amount;$('amount-output').value=showAmount(w(),state.amount);$('amount-label').textContent=tr(w().story[0],w().story[1]);$('story').textContent=`${tr(w().story[0],w().story[1])} ${showAmount(w(),state.amount)} ${tr(...w().unit)}?`;$('mistake').textContent=tr(...w().mistake);$('say').value=state.say;$('numbers').value=state.numbers;$('draw').value=state.draw;$('fix').value=state.fix;$('moment').value=state.moment;document.querySelectorAll('input[name=prediction]').forEach(el=>el.checked=el.value===state.prediction);$('prompt-text').textContent=t('promptList')[state.prompt%4];$('fix-feedback').textContent=tr(...w().fix);pilot?.render(state);renderCounter();renderReset();renderResult();if(!pilot&&state.tested&&lastStatus)$('test-status').textContent=lastStatus();
+}
 function changedSentence(){const world=w(),a=state.baseline,b=state.amount;const key={more:'changedMore',less:'changedLess',same:'changedSame'}[outcome(world,a,b)];return fill(t(key),{a:showAmount(world,a),b:showAmount(world,b),unit:tr(...world.unit),ra:showResult(world,world.result(a)),rb:showResult(world,world.result(b)),ru:tr(...world.resultUnit)})}
 function numberLine(world,old,now,ru){const lo=Math.min(old,now,0),span=(Math.max(old,now,0)-lo)||1,pos=v=>Math.round(100*(v-lo)/span);return `<div class="numline"><span><em class="key before"></em>${t('baseline')}: ${showResult(world,old)} ${ru}</span><span><em class="key now"></em>${t('after')}: ${showResult(world,now)} ${ru}</span><div class="track"><em class="zero" style="left:${pos(0)}%"></em><em class="dot before" style="left:${pos(old)}%"></em><em class="dot now" style="left:${pos(now)}%"></em></div></div>`}
 function renderResult(){const r=$('result');r.hidden=!state.tested;if(!state.tested)return;if(pilot){pilot.renderTest(state);return}const world=w(),old=world.result(state.baseline),now=world.result(state.amount),ru=tr(...world.resultUnit);$('equation').textContent=world.formula(state.amount);$('reason').textContent=`${changedSentence()} ${tr(...world.reason)}`;if(world.signed){$('graphic').innerHTML=numberLine(world,old,now,ru);return}const max=Math.max(old,now,1);$('graphic').innerHTML=`<div><span>${t('baseline')}: ${showResult(world,old)} ${ru}</span><i style="width:${Math.round(100*old/max)}%"></i></div><div><span>${t('after')}: ${showResult(world,now)} ${ru}</span><i style="width:${Math.round(100*now/max)}%"></i></div>`;}

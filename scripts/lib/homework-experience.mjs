@@ -215,6 +215,19 @@ export function renderExperienceDialogs() {
  */
 export function renderMiniConceptSvg(topic = "general") {
   const t = String(topic || "general").toLowerCase();
+  if (t.includes("pattern") || t.includes("sequence")) {
+    return {
+      svg: `<svg class="hw-mini-model-svg u-bg-raised" viewBox="0 0 420 120" width="420" height="120" role="img" aria-label="Pattern sequence adds 3 each time: 2, 5, 8, 11" data-aria-en="Pattern sequence adds 3 each time: 2, 5, 8, 11" data-aria-es="La secuencia aumenta 3 cada vez: 2, 5, 8, 11">
+        <rect x="8" y="8" width="404" height="104" rx="10" fill="var(--fm-raised)" stroke="var(--fm-m-whole)" stroke-width="1.5"/>
+        <text x="24" y="32" font-size="14" font-weight="800" fill="var(--fm-primary)">Find the rule: add 3 each time</text>
+        <rect x="24" y="44" width="72" height="30" rx="5" fill="var(--fm-m-part)"/><rect x="108" y="44" width="72" height="30" rx="5" fill="var(--fm-m-part)"/><rect x="192" y="44" width="72" height="30" rx="5" fill="var(--fm-m-part)"/><rect x="276" y="44" width="72" height="30" rx="5" fill="var(--fm-m-whole)"/>
+        <text x="49" y="64" font-size="14" font-weight="800" fill="var(--fm-text-inverse)">2</text><text x="133" y="64" font-size="14" font-weight="800" fill="var(--fm-text-inverse)">5</text><text x="217" y="64" font-size="14" font-weight="800" fill="var(--fm-text-inverse)">8</text><text x="301" y="64" font-size="14" font-weight="800" fill="var(--fm-text-inverse)">11</text>
+        <text x="24" y="98" font-size="14" font-weight="700" fill="var(--fm-m-part)">Look for what changes from one term to the next.</text>
+      </svg>`,
+      en: "Compare neighboring terms to find the rule, then use that rule to predict the next term.",
+      es: "Compara los términos vecinos para encontrar la regla y úsala para predecir el siguiente término.",
+    };
+  }
   if (t.includes("ratio") || t.includes("rate")) {
     return {
       svg: `<svg class="hw-mini-model-svg u-bg-raised" viewBox="0 0 420 120" width="420" height="120" role="img" aria-label="Ratio table scaling batches equally" data-aria-en="Ratio table scaling batches equally" data-aria-es="Tabla de razones escalando partes por igual">
