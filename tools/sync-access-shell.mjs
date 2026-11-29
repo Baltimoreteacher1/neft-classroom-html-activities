@@ -58,18 +58,6 @@ const imports = Object.fromEntries(
     return [url, `${url}?v=${version(readFileSync(join(dir, "src", relative)))}`];
   }),
 );
-// One entry per line keeps changes readable while removing redundant indentation and spaces.
-const importEntries = Object.entries(imports)
-  .map(([url, versioned]) => `${JSON.stringify(url)}:${JSON.stringify(versioned)}`)
-  .join(",\n");
-const importMap = `<!-- lab-modules:begin -->
-    <script type="importmap">
-{"imports":{
-${importEntries}
-}}
-    </script>
-    <!-- lab-modules:end -->`;
-
 // ── static import chain of the entry module ───────────────────────────────────
 const STATIC_IMPORT = /(?:^|\n)\s*(?:import|export)\s+(?:[^'"()]*?\s+from\s+)?["']([^"']+)["']/g;
 // This shared contract is first used from lazy class/pathway routes, but the shell can request it during an offline
@@ -107,7 +95,25 @@ function staticChain(entry) {
   return [...seen].filter((url) => url in imports);
 }
 const entryUrl = `${BASE}/src/main.js`;
-const srcPreload = staticChain(entryUrl)
+const staticUrls = staticChain(entryUrl);
+// Keep preloaded module URLs near their matching tags so gzip can reuse the URLs and hashes.
+const staticUrlSet = new Set(staticUrls);
+const importOrder = [
+  ...Object.keys(imports).filter((url) => !staticUrlSet.has(url)),
+  ...Object.keys(imports).filter((url) => staticUrlSet.has(url)),
+];
+const importEntries = importOrder
+  .map((url) => `${JSON.stringify(url)}:${JSON.stringify(imports[url])}`)
+  .join(",\n");
+const importMap = `<!-- lab-modules:begin -->
+    <script type="importmap">
+{"imports":{
+${importEntries}
+}}
+    </script>
+    <!-- lab-modules:end -->`;
+
+const srcPreload = staticUrls
   .filter((url) => url !== entryUrl)
   .map((url) => `    <link rel="modulepreload" href="${imports[url]}" />`);
 const preload = [
@@ -192,7 +198,6 @@ const routeSheets = [
     ),
   ),
 ].sort();
-const staticUrls = staticChain(entryUrl);
 const staticModules = new Set(staticUrls.map((url) => imports[url]));
 const criticalStyles = new Set(criticalSheets);
 const core = [...criticalSheets, ...staticModules, ...externalModules];

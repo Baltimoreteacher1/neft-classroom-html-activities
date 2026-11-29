@@ -1,5 +1,6 @@
 // Student links contain only activity configuration. Return destinations are constructed from
 // validated route data so embedded assignments cannot supply an arbitrary URL.
+import { investigationFor } from "../../../math/fluency-lab/investigations/registry.js";
 import { getFluencyMapping, studioSkillsForFluency } from "./fluency-map.js";
 
 export const FLUENCY_ROOT = "/access-practice-lab/math-literacy";
@@ -19,11 +20,14 @@ export function fluencyLaunch(grade, sourceId, opts = {}) {
   const skill = getFluencyMapping(Number(gradeText), sourceId);
   if (!skill) return null;
   const studio = studioSkillsForFluency(skill.grade, skill.id).includes(opts.studio) ? opts.studio : "";
+  const stages = ["model", "practice"];
+  if (skill.capabilities?.race) stages.push("game");
+  if (investigationFor(skill.grade, skill.id)) stages.push("investigate");
   return {
     grade: skill.grade,
     sourceId: skill.id,
     studio,
-    stage: oneOf(opts.stage, skill.capabilities?.race ? ["model", "practice", "game"] : ["model", "practice"], "practice"),
+    stage: oneOf(opts.stage, stages, "practice"),
     support: oneOf(opts.support, ["more", "standard", "extension"], "standard"),
     level: Number(oneOf(String(opts.level), ["1", "2", "3"], "2")),
     lang: oneOf(opts.lang, ["en", "es", "bi"], "en"),

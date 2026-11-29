@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "1fd5f896f1f1";
+const BUILD_HASH = "ec328a365f56";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=45d1c12f",
   "/access-practice-lab/home.css?v=9edfb6eb",
@@ -267,6 +267,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/language-labs-premium-sections.css",
   "/access-practice-lab/language-labs-premium.css",
   "/access-practice-lab/lens.css",
+  "/access-practice-lab/mls-investigate.css",
   "/access-practice-lab/mls-play-engines-a.css",
   "/access-practice-lab/mls-play-engines-b.css",
   "/access-practice-lab/mls-play-games.css",
@@ -972,10 +973,11 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/mls/families/g56.js?v=86644c78",
   "/access-practice-lab/src/mls/families/g78.js?v=4e30044e",
   "/access-practice-lab/src/mls/families.js?v=53f3a95b",
-  "/access-practice-lab/src/mls/fluency-launch.js?v=a7ca6031",
+  "/access-practice-lab/src/mls/fluency-investigate.js?v=9896e117",
+  "/access-practice-lab/src/mls/fluency-launch.js?v=339cfa6d",
   "/access-practice-lab/src/mls/fluency-map.js?v=af21512e",
   "/access-practice-lab/src/mls/fluency-model.js?v=9c6018ef",
-  "/access-practice-lab/src/mls/fluency-player.js?v=1a2f96bc",
+  "/access-practice-lab/src/mls/fluency-player.js?v=dcfb5965",
   "/access-practice-lab/src/mls/fluency-problems.js?v=13a0805b",
   "/access-practice-lab/src/mls/fluency-progress.js?v=acf65256",
   "/access-practice-lab/src/mls/fluency-resource.js?v=d69ef133",
@@ -1453,7 +1455,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/lingua.js?v=bc7c2023",
   "/access-practice-lab/src/views/listen-for-clue.js?v=5cb6c610",
   "/access-practice-lab/src/views/math-literacy-builder.js?v=9a7aeea8",
-  "/access-practice-lab/src/views/math-literacy-fluency.js?v=c009039d",
+  "/access-practice-lab/src/views/math-literacy-fluency.js?v=1ec6d546",
   "/access-practice-lab/src/views/math-literacy-play.js?v=3ed2a0ee",
   "/access-practice-lab/src/views/math-literacy-present.js?v=295ee503",
   "/access-practice-lab/src/views/math-literacy-today.js?v=786f3367",

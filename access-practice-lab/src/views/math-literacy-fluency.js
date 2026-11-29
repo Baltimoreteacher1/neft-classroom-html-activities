@@ -1,4 +1,5 @@
 import { fluencyForGrade, fluencyForSkill, getFluencyMapping } from "../mls/fluency-map.js";
+import { investigationFor } from "../../../math/fluency-lab/investigations/registry.js";
 import { fluencyHref, fluencyLaunch, fluencyReturn } from "../mls/fluency-launch.js";
 import { announce, ensureStylesheet, html, icon, raw } from "../util.js";
 
@@ -21,6 +22,7 @@ export function skillPractice(ctx, skill, h) {
   const href = source ? fluencyHref(source.grade, source.id, opts) : "";
   const guided = source ? fluencyHref(source.grade, source.id, { ...opts, stage: "model" }) : "";
   const race = source?.capabilities?.race ? fluencyHref(source.grade, source.id, { ...opts, stage: "game" }) : "";
+  const investigate = source && investigationFor(source.grade, source.id) ? fluencyHref(source.grade, source.id, { ...opts, stage: "investigate" }) : "";
   return html`<section class="panel ml-interactive" aria-labelledby="mlInteractiveTitle">
     <h2 id="mlInteractiveTitle">Interactive practice</h2>
     ${source ? html`<p class="fine">${source.title} · Untimed, with hints and a chance to try again.</p>` : ""}
@@ -32,6 +34,7 @@ export function skillPractice(ctx, skill, h) {
       <a class="btn" href="${h.mh("tool/auto", { skill: skill.id, ...settings })}">${icon("tools")} Explore a model</a>
       ${source ? html`<a class="btn" href="${guided}">See a guided example</a>
         <a class="btn primary" href="${href}">${icon("writing")} Practice this skill</a>` : ""}
+      ${investigate ? html`<a class="btn" href="${investigate}">${icon("tools")} Investigate the idea</a>` : ""}
       ${race
         ? html`<a class="btn" href="${race}">${icon("play")} Play a math race</a>`
         : html`<a class="btn" href="${h.mh(`play/${skill.id}/auto`, settings)}">${icon("play")} Play a skill game</a>`}
@@ -83,6 +86,7 @@ export async function render(ctx, I, grade, sourceId, h) {
   const config = fluencyLaunch(grade, sourceId, { ...Object.fromEntries(new URLSearchParams(location.search)), lang: ctx.prefs?.lang });
   if (!config) return h.wrap("Activity not found", html`<section class="panel"><h1 tabindex="-1">That practice activity is unavailable</h1>${h.backLink("Choose a skill", h.mh("teach"))}</section>`);
   await ensureStylesheet("mls-play.css");
+  if (config.stage === "investigate") await ensureStylesheet("mls-investigate.css");
   const back = fluencyReturn(config);
   const returnLabel = config.from === "family" ? I.T("Back to the family page", "Volver a la página familiar") : config.studio ? I.T("Back to the skill", "Volver a la habilidad") : I.T("Back to the grade", "Volver al grado");
   const heading = config.grade === 0 ? "Kindergarten" : I.S(`Grade ${config.grade}`, `Grado ${config.grade}`);
@@ -112,7 +116,7 @@ export function mount(root, ctx) {
     if (controller.signal.aborted || !stage.isConnected) return;
     const practiceHref = fluencyHref(config.grade, config.sourceId, { ...config, stage: "practice" });
     const modelHref = fluencyHref(config.grade, config.sourceId, { ...config, stage: "model" });
-    const dispose = await mountFluency(stage, { ...config, practiceHref, modelHref });
+    const dispose = await mountFluency(stage, { ...config, practiceHref, modelHref, navigate: ctx.navigate });
     if (controller.signal.aborted || !stage.isConnected) dispose?.();
     else controller.signal.addEventListener("abort", () => dispose?.(), { once: true });
   }).catch((error) => {

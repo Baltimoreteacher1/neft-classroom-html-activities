@@ -259,6 +259,18 @@ export function mountFluency(root, options) {
   }
   root.lang = lang;
   const body = h("div");
+  // The optional investigation (math/fluency-lab/investigations): the same prediction, model, explanation and fresh item as
+  // the Fluency Lab, mounted in the Studio. It reads and writes no learner records; only this tab remembers its place.
+  if (options.stage === "investigate") {
+    root.replaceChildren(body);
+    body.append(h("p", { role: "status" }, tr("Loading the investigation…", "Cargando la investigación…")));
+    import("./fluency-investigate.js").then(({ mountInvestigationStage }) => {
+      if (signal.aborted) return;
+      destroyModel = mountInvestigationStage(body, options, lang);
+      if (!destroyModel) fail();
+    }).catch(() => { if (!signal.aborted) fail(); });
+    return cleanup;
+  }
   const saveStatus = h("p", { class: "fine", role: "status" });
   const settings = h("details", {}, h("summary", {}, tr("Shared device", "Dispositivo compartido")));
   const slot = h("select", {}, ...SLOTS.map((n) => h("option", { value: n }, tr(`Learner ${n}`, `Estudiante ${n}`))));

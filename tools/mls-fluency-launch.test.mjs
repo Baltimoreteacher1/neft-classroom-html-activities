@@ -106,3 +106,29 @@ test("the race stage needs the generated race capability and returns to the same
   assert.match(fluencyReturn(config), /\/skill\/g6-ratios\?.*focus=ratios(&|$)/);
   assert.doesNotMatch(fluencyReturn(fluencyLaunch(6, "ratios", {})), /focus=/);
 });
+
+test("the investigate stage is reserved for the ten registered pilots", () => {
+  const pilots = [
+    "0:hidden-parts",
+    "1:make-10",
+    "2:place-1000",
+    "3:mul-0-5",
+    "4:fraction-equiv",
+    "5:fraction-add",
+    "7:unit-rate",
+    "7:probability",
+    "8:slope",
+    "8:pythagorean",
+  ];
+  const registered = [];
+  for (let grade = 0; grade <= 8; grade++) {
+    for (const skill of fluencyForGrade(grade)) {
+      const id = `${grade}:${skill.id}`;
+      const stage = fluencyLaunch(grade, skill.id, { stage: "investigate" }).stage;
+      assert.equal(stage, pilots.includes(id) ? "investigate" : "practice", id);
+      if (stage === "investigate") registered.push(id);
+    }
+  }
+  assert.deepEqual(registered.sort(), [...pilots].sort());
+  assert.equal(fluencyLaunch(3, "mul-0-5", { stage: "investigate;x" }).stage, "practice");
+});

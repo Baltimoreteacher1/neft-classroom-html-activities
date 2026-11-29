@@ -125,6 +125,7 @@ export const SKIP_FILE_RE =
 //   - math/student-board/index.html → the live Class Board (teacher-authored,
 //     student-visible display; its own state lives in D1 via /api/board, not in
 //     the generic student save/resume widget)
+//   - math/fluency-lab/family/investigate.html → the Family investigation resumes in sessionStorage for this tab.
 //   - math/fluency-lab/family-adventure/ → a links-only family guide that saves its
 //     own place (language, grade, stars); the practice it opens carries its own save
 //   - math/fluency-lab/reality/lab/ → the Reality Lab keeps its own versioned save (ewl-reality-lab-v1: session,
@@ -168,4 +169,4 @@ export const SKIP_FILE_RE =
 // their own anonymous, device-local state (classes, favourites, per-activity resume and evidence codes in
 // core/store.js and core/evidence.js). The generic widget would offer a second, conflicting save.
 export const SKIP_PATH_RE =
-  /(^|\/)(?:teacher(\/|$)|(?:access-practice-lab\/)?videos\/index\.html$|living-school\/neft-city-|focus-school\/|shai-school\/|games-live\/|games\/3d\/|math\/games\/engines\/|math\/games\/universe\/|access-practice-lab\/family-tour\/|access-practice-lab\/audio-practice\/|math\/(?:intervention|student-board)\/index\.html$|math\/fluency-lab\/(?:(?:adults|privacy)\.html|family-adventure\/index\.html|reality\/(?:lab\/)?index\.html|ratio-studio\/index\.html|mathsense\/index\.html|art\/contact-sheet\.html|graphics\/(?:gallery(?:-b)?\.html|animations\/gallery\.html))$|math\/studio\/|bcpss-teachers\/studio\/|today\/index\.html$)/i;
+  /(^|\/)(?:teacher(\/|$)|(?:access-practice-lab\/)?videos\/index\.html$|living-school\/neft-city-|focus-school\/|shai-school\/|games-live\/|games\/3d\/|math\/games\/engines\/|math\/games\/universe\/|access-practice-lab\/family-tour\/|access-practice-lab\/audio-practice\/|math\/(?:intervention|student-board)\/index\.html$|math\/fluency-lab\/(?:(?:adults|privacy)\.html|family\/investigate\.html|family-adventure\/index\.html|reality\/(?:lab\/)?index\.html|ratio-studio\/index\.html|mathsense\/index\.html|art\/contact-sheet\.html|graphics\/(?:gallery(?:-b)?\.html|animations\/gallery\.html))$|math\/studio\/|bcpss-teachers\/studio\/|today\/index\.html$)/i;

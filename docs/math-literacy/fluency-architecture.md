@@ -19,12 +19,12 @@ read or write the source's storage. Counts below come from `docs/math-literacy/f
 | View                  | `src/views/math-literacy-fluency.js`                                                                       | Route render/mount, skill-page panel, Kindergarten and "More skills" lists, copy/save link, family link. Wired from `src/views/math-literacy.js`.                                          |
 | Resource              | `src/mls/fluency-resource.js`, `src/views/math-literacy-builder.js`                                        | `buildFluencyResource` projects the same seeded items onto Studio print blocks (type `fluency-practice`, 1-20 items, separate teacher key, strategy-explanation page).                     |
 | Progress              | `src/mls/fluency-progress.js`                                                                              | Local-only state, see section 4.                                                                                                                                                           |
-| Offline               | `access-practice-lab/sw.js`                                                                                | Precaches the 7 `fluency-*.js` modules and the view. `OUTSIDE` regex `^/math/fluency-lab/(?:[\w-]+/)*[\w-]+\.js$` caches source modules on demand.                                         |
+| Offline               | `access-practice-lab/sw.js`                                                                                | Precaches the Studio `fluency-*.js` modules and the view. `OUTSIDE` regex `^/math/fluency-lab/(?:[\w-]+/)*[\w-]+\.js$` caches source modules on demand.                                         |
 
 **Launch/URL contract.** `fluencyLaunch(grade, sourceId, opts)` returns `null` unless grade is `0-8` and the
 `(grade, id)` pair exists in the map. Unknown values fall back to defaults:
 
-- `stage`: `model | practice | game` (default `practice`); `game` is allowed only when the skill's
+- `stage`: `model | practice | game | investigate` (default `practice`); `game` is allowed only when the skill's
   `capabilities.race` is true, otherwise it becomes `practice`.
 - `support`: `more | standard | extension`. `level`: 1, 2, 3 (default 2). `lang`: `en | es | bi`.
 - `seed`: 1 to 4,294,967,295, digits only, otherwise 1.
@@ -37,6 +37,13 @@ read or write the source's storage. Counts below come from `docs/math-literacy/f
 clock, rival position from `rivalAt`, result from `winner` (all from the source `race-core.js`), and
 `resume = false`, so a race writes no progress. The skill page shows "Play a math race" only when
 `source.capabilities.race`; otherwise it offers the existing Studio game for that desk.
+
+**Investigation (`stage=investigate`).** The launch accepts this stage only when the Fluency Lab registry
+has an investigation for the grade and skill. Other skills fall back to `practice`. The skill page offers
+“Investigate the idea” when its selected fluency skill is registered. The Studio uses the source flow and
+links back to Studio practice, a guided example, or prerequisite review. The run can resume in the same
+tab through `sessionStorage` under `ewl-investigation-run-v1:mls:<id>`. The stage does not read or write
+learner records or submit responses over the network.
 
 **Resource and saved recipes.** `saveLink` stores a `fluency-activity` recipe (grade, sourceId, level, support,
 lang, stage, seed) in the Studio store. `savedHref` turns it back into a `/fluency/` link, and such items are

@@ -43,5 +43,7 @@ function storeOn(area, name) {
 
 /** Classroom: one resumable run per learner and investigation. */
 export const classRunStore = (profile, defId) => storeOn(() => localStorage, `${profileKey(RUN, profile)}:${defId}`);
+/** Only this tab, under a scope ("family", "mls"): a shared device is never left holding a half-finished activity. */
+export const sessionRunStore = (scope, defId) => storeOn(() => sessionStorage, `${RUN}:${scope}:${defId}`);
 /** Family: only this tab. */
-export const familyRunStore = (defId) => storeOn(() => sessionStorage, `${RUN}:family:${defId}`);
+export const familyRunStore = (defId) => sessionRunStore("family", defId);
