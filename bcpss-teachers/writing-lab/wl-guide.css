@@ -1,0 +1,311 @@
+/* BCPSS Writing Lab — teaching layer, Spanish support and reading comfort (wl-guide.js, wl-lang.js).
+   Colours come from the Language Studio tokens (--st-*) so every grade-band theme applies. */
+
+/* ---------- reading comfort ---------- */
+html[data-wl-size="1"] {
+  font-size: 112.5%;
+}
+html[data-wl-size="2"] {
+  font-size: 125%;
+}
+html[data-wl-easy="on"] .wl-main {
+  --st-font: Verdana, "Trebuchet MS", Tahoma, "Segoe UI", system-ui, sans-serif;
+  --st-display: Verdana, "Trebuchet MS", Tahoma, "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  word-spacing: 0.1em;
+  line-height: 1.8;
+  font-family: var(--st-font);
+}
+html[data-wl-easy="on"] .wl-main :is(p, li, dd, label, textarea, button, summary) {
+  line-height: 1.8;
+}
+
+/* ---------- toolbar ---------- */
+.wl-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+}
+.wl-tool {
+  min-height: 2.75rem;
+}
+.wl-tool[aria-pressed="true"] {
+  background: var(--st-accent-soft);
+  border-color: var(--st-accent);
+  color: var(--st-accent);
+}
+
+/* ---------- Spanish beneath English ---------- */
+.wl-es {
+  display: block;
+  margin-top: 0.15rem;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--st-reading-ink);
+}
+h1 .wl-es,
+h2 .wl-es {
+  font-size: 0.72em;
+  font-family: var(--st-font);
+}
+.wl-tag .wl-es,
+.wl-learn__k .wl-es {
+  display: inline;
+  margin-left: 0.4em;
+  font-size: 0.9em;
+}
+
+/* ---------- "Learn it" mini-lesson ---------- */
+.wl-learn {
+  margin: 0 0 1rem;
+  border: 1px solid var(--st-line);
+  border-left: 5px solid var(--st-writing);
+  border-radius: var(--st-radius-sm);
+  background: var(--st-surface);
+}
+.wl-learn > summary {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 1rem;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--st-writing-ink);
+}
+.wl-learn__t {
+  font-weight: 500;
+  color: var(--st-muted);
+  white-space: pre;
+}
+.wl-learn__body {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0 1rem 1.1rem;
+}
+.wl-learn__goal {
+  margin: 0;
+  font-size: 1.05em;
+  font-weight: 600;
+}
+.wl-learn__how {
+  margin: 0;
+  padding-left: 1.3rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.wl-learn__tips p {
+  margin: 0 0 0.5rem;
+}
+.wl-learn__watch {
+  color: var(--st-warn-ink, var(--st-ink));
+}
+.wl-eg {
+  background: var(--st-writing-soft);
+  border-radius: var(--st-radius-sm);
+  padding: 0.75rem 0.9rem;
+}
+.wl-eg__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.wl-eg__head h4 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.wl-eg__rows {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0.5rem 0 0;
+}
+.wl-eg__rows dt {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--st-writing-ink);
+}
+.wl-eg__rows dd {
+  margin: 0;
+}
+.wl-anatomy {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.wl-anatomy li {
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--st-radius-sm);
+  background: var(--st-surface);
+  border-left: 4px solid var(--st-line);
+}
+.wl-anatomy__ts {
+  border-left-color: var(--st-writing) !important;
+}
+.wl-anatomy__cs {
+  border-left-color: var(--st-accent) !important;
+}
+.wl-frames h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+}
+.wl-frames ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+@media (max-width: 560px) {
+  .wl-eg__rows {
+    grid-template-columns: 1fr;
+  }
+  .wl-eg__rows dd {
+    margin-bottom: 0.35rem;
+  }
+}
+
+/* ---------- overview guides ---------- */
+.wl-how__list {
+  list-style: none;
+  margin: 0 0 0.8rem;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+.wl-how__list li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+.wl-how__list div {
+  display: grid;
+  gap: 0.1rem;
+}
+.wl-how__n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--st-writing);
+  color: var(--st-on-accent, #fff);
+  font-weight: 700;
+}
+.wl-how__note {
+  margin: 0;
+  color: var(--st-muted);
+}
+.wl-levels__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.wl-levels__list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--st-line);
+  border-radius: var(--st-radius-sm);
+}
+.wl-levels__list li.is-on {
+  border-color: var(--st-writing);
+  background: var(--st-writing-soft);
+}
+.wl-levels__list li > div {
+  display: grid;
+  gap: 0.15rem;
+  flex: 1 1 16rem;
+}
+.wl-criteria ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+.wl-criteria li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+.wl-tplan ul {
+  margin: 0 0 0.5rem;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+/* ---------- front door (wl-hub.js) ---------- */
+.wl-hub {
+  display: grid;
+  gap: 1.1rem;
+}
+.wl-hub__pick {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 0.9rem;
+}
+.wl-hub__label {
+  font-weight: 700;
+}
+.wl-hub__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.wl-hub__chip {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+.wl-hub__units,
+.wl-hub__mine {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.wl-hub__units {
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+}
+.wl-hub__unit {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  padding: 1rem;
+  border: 1px solid var(--st-line);
+  border-radius: var(--st-radius-sm);
+  background: var(--st-surface);
+}
+.wl-hub__unit h3 {
+  margin: 0;
+  font-family: var(--st-display);
+  font-size: 1.05rem;
+}
+.wl-hub__unit p {
+  margin: 0 0 0.4rem;
+  color: var(--st-muted);
+}
+.wl-hub__mine li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+@media print {
+  .wl-tools,
+  .wl-learn {
+    display: none !important;
+  }
+}

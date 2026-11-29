@@ -11,6 +11,7 @@ import {
   xrayToggle,
 } from "./wl-coach-ui.js";
 import { workDownloads } from "./wl-export.js";
+import { glossTransitions } from "./wl-guide.js";
 import {
   byLevel,
   feedback,
@@ -273,7 +274,7 @@ export function stepDraft(root) {
           h("summary", null, `Sentence starters (${starterChips().length}) · tap one to add it`),
           wordBank(starterChips(), "Sentence starters"),
         ),
-        wordBank(wl.w.transitions, "Transitions"),
+        wordBank(glossTransitions(wl.w.transitions), "Transitions"),
         vocab.length
           ? wordBank(
               [

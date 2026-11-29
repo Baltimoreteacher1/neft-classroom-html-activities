@@ -5,6 +5,10 @@ import { MOVES } from "./wl-coach.js";
 import { analyze } from "./wl-coach-ui.js";
 import { LEVEL_INFO, announce, byLevel, flush, get, h, isDone, loadState, wl, wordHelp } from "./wl-core.js";
 import { customParam, customizeView, initCustom } from "./wl-custom.js";
+import { STEP_ES } from "./wl-guide-content.js";
+import { clearFresh, criteria, howItWorks, learnCard, levelGuide, teacherPlan } from "./wl-guide.js";
+import { hubView } from "./wl-hub.js";
+import { bi, toolbar } from "./wl-lang.js";
 import { stepBBS, stepExpand, stepNotes } from "./wl-steps-a.js";
 import { stepAppositives, stepFragments, stepSubordinate } from "./wl-steps-b.js";
 import { workDownloads } from "./wl-export.js";
@@ -101,6 +105,7 @@ function url(step) {
 }
 function go(step) {
   flush();
+  clearFresh();
   document.body.classList.remove("wl-focus");
   stopSpeaking();
   history.pushState(null, "", url(step));
@@ -108,6 +113,17 @@ function go(step) {
   window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
 }
 wl.rerender = () => render();
+
+function setLevel(l) {
+  if (l === wl.level) return;
+  wl.level = l;
+  wl.state.level = l;
+  flush();
+  history.replaceState(null, "", url(params().get("step")));
+  renderLevels();
+  announce(`${LEVEL_INFO[l].name} level selected.`);
+  render();
+}
 
 function renderLevels() {
   levelHost.replaceChildren(
@@ -119,16 +135,7 @@ function renderLevels() {
           "aria-pressed": String(l === wl.level),
           title: `${LEVEL_INFO[l].name}: ${LEVEL_INFO[l].wida}`,
           "aria-label": `${LEVEL_INFO[l].name} (${LEVEL_INFO[l].wida})`,
-          onclick: () => {
-            if (l === wl.level) return;
-            wl.level = l;
-            wl.state.level = l;
-            flush();
-            history.replaceState(null, "", url(params().get("step")));
-            renderLevels();
-            announce(`${LEVEL_INFO[l].name} level selected.`);
-            render();
-          },
+          onclick: () => setLevel(l),
         },
         LEVEL_INFO[l].name,
       ),
@@ -299,6 +306,9 @@ function overview() {
       ),
     ),
     journey(),
+    howItWorks(),
+    levelGuide(setLevel),
+    criteria(),
     h(
       "section",
       { class: "wl-card", "aria-labelledby": "wlLessons" },
@@ -333,7 +343,7 @@ function overview() {
               h(
                 "span",
                 { class: "wl-path__t" },
-                h("b", null, s.title),
+                h("b", null, ...bi(s.title, STEP_ES[s.key]?.[0])),
                 h("span", null, s.optional ? `${s.strategy} · optional` : s.strategy),
               ),
               h("span", { class: "st-sr" }, isDone(s.key) ? " (visited)" : ""),
@@ -346,8 +356,9 @@ function overview() {
     h(
       "details",
       { class: "wl-card wl-teacher" },
-      h("summary", null, "For teachers: tip and customizing"),
+      h("summary", null, "For teachers: tip, pacing and customizing"),
       h("p", null, w.tip),
+      teacherPlan(),
       h(
         "p",
         { class: "wl-teacher__row" },
@@ -371,6 +382,8 @@ function stepView(step) {
   step.run(body);
   const help = wordHelp();
   if (help) body.prepend(help);
+  const learn = learnCard(step.key, body);
+  if (learn) body.prepend(learn);
   return h(
     "div",
     { class: "wl-stepwrap" },
@@ -411,8 +424,8 @@ function stepView(step) {
         "header",
         { class: "wl-step__head" },
         h("p", { class: "wl-eyebrow" }, `Step ${i + 1} of ${list.length} · ${step.strategy}`),
-        h("h1", { tabindex: "-1", id: "wlStepTitle" }, step.title),
-        h("p", { class: "wl-step__why" }, step.why),
+        h("h1", { tabindex: "-1", id: "wlStepTitle" }, ...bi(step.title, STEP_ES[step.key]?.[0])),
+        h("p", { class: "wl-step__why" }, ...bi(step.why, STEP_ES[step.key]?.[2])),
         h(
           "div",
           {
@@ -462,7 +475,10 @@ function render() {
     return;
   }
   const step = steps().find((s) => s.key === key);
-  main.replaceChildren(step ? stepView(step) : overview());
+  main.replaceChildren(
+    toolbar(() => (flush(), render())),
+    step ? stepView(step) : overview(),
+  );
   document.title = `${step ? `${step.title} · ` : ""}${wl.w.title} · Writing Lab`;
   if (step) document.getElementById("wlStepTitle")?.focus({ preventScroll: true });
 }
@@ -476,8 +492,8 @@ function fail(msg) {
       h("p", null, msg),
       h(
         "a",
-        { class: "st-btn st-btn--primary", href: "/bcpss-teachers/" },
-        "Back to BCPSS Teachers",
+        { class: "st-btn st-btn--primary", href: location.pathname },
+        "Choose a unit",
       ),
     ),
   );
@@ -485,8 +501,14 @@ function fail(msg) {
 
 async function boot() {
   const id = String(params().get("unit") || "").trim();
-  if (!/^[a-z0-9-]{3,40}$/.test(id))
-    return fail("Choose a unit from BCPSS Teachers to open its Writing Lab.");
+  if (!id) {
+    document.title = "Writing Lab · The Language Page";
+    return main.replaceChildren(
+      toolbar(() => boot()),
+      hubView(),
+    );
+  }
+  if (!/^[a-z0-9-]{3,40}$/.test(id)) return fail("That unit link is not valid. Choose a unit to open its Writing Lab.");
   wl.unitId = id;
   let detail = null;
   try {
