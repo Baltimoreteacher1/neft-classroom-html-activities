@@ -1,11 +1,16 @@
 /* Vocabulary Academy — units and lessons: the grade page's unit groups, the lesson's Word List, the unit page and the
-   unit activities (crossword, unit test). Uses vocab-academy-tokens.css only. No purple. 44px+ targets. */
+   unit activities (crossword, unit test). Editorial Publishing palette: Oxford navy (#152E4A), ocean teal (#0B6E6B / #199A96),
+   sunlit amber (#8C5300 / #F2B94B), terracotta coral (#B33E24), forest sage (#1B6B46). No purple. 44px+ targets. */
 
 /* ── grade page: units ─────────────────────────────────────────────────────────────────────────────────────── */
 .va-ugroup {
   margin-block: var(--va-gap) calc(var(--va-gap) * 2);
-  padding-block-start: var(--va-gap);
-  border-block-start: 3px solid var(--va-brand);
+  padding: clamp(1rem, 2.2vw, 1.5rem);
+  border: 1px solid #ded7c9;
+  border-block-start: 5px solid #152e4a;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(21, 46, 74, 0.06), 0 1px 2px rgba(21, 46, 74, 0.04);
 }
 .va-ugroup-head {
   display: flex;
@@ -14,16 +19,24 @@
   align-items: flex-end;
   justify-content: space-between;
   margin-block-end: var(--va-gap);
+  padding-block-end: 0.75rem;
+  border-block-end: 1px solid #f0ebe0;
 }
 .va-ugroup-head h3 {
   margin: 0.1rem 0;
-  font-family: var(--va-head-font);
-  font-size: 1.6em;
+  font-family: var(--va-head-font, "Plus Jakarta Sans", system-ui, sans-serif);
+  font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.65rem);
+  font-weight: 800;
+  color: #152e4a;
+  letter-spacing: -0.015em;
 }
 .va-ugroup-head h3 a {
-  color: var(--va-ink);
+  color: #152e4a;
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
+}
+.va-ugroup-head h3 a:hover {
+  color: #0b6e6b;
 }
 .va-ugroup-head .va-actions {
   margin: 0;
@@ -31,7 +44,9 @@
 
 /* ── lesson page: the Word List, laid out like a dictionary page ─────────────────────────────────────────────── */
 .va-wordlist > h2 {
-  font-family: var(--va-head-font);
+  font-family: var(--va-head-font, "Plus Jakarta Sans", system-ui, sans-serif);
+  color: #152e4a;
+  font-weight: 800;
 }
 .va-wl {
   list-style: none;
@@ -39,77 +54,95 @@
   padding: 0;
   columns: 2 26rem;
   column-gap: calc(var(--va-gap) * 2);
-  column-rule: 1px solid var(--va-line);
+  column-rule: 1px solid #ded7c9;
 }
 .va-wl-entry {
   break-inside: avoid;
-  padding-block: 0.85rem;
-  border-block-end: 1px solid var(--va-line);
+  padding: 0.95rem 0.25rem;
+  border-block-end: 1px solid #ded7c9;
 }
 .va-wl-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 0.6rem;
+  gap: 0.4rem 0.65rem;
 }
 .va-wl-n {
   display: inline-grid;
   place-items: center;
-  inline-size: 1.9rem;
-  block-size: 1.9rem;
+  inline-size: 2rem;
+  block-size: 2rem;
   border-radius: 50%;
-  background: var(--va-brand);
-  color: var(--on-brand);
-  font-weight: 700;
+  background: #152e4a;
+  color: #ffffff;
+  font-weight: 800;
   font-size: 0.9em;
 }
 .va-wl-hw {
   margin: 0;
-  font-family: var(--va-head-font);
+  font-family: var(--va-head-font, "Plus Jakarta Sans", system-ui, sans-serif);
   font-size: 1.35em;
+  font-weight: 800;
+  color: #152e4a;
 }
 .va-wl-hw a {
-  color: var(--va-ink);
+  color: #152e4a;
 }
 .va-wl-pron {
-  color: var(--va-ink-2);
+  color: #425466;
 }
 .va-wl-pos {
-  color: var(--va-accent);
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #e4f5f4;
+  border: 1px solid #9bd6d3;
+  color: #0b6e6b;
+  font-size: 0.85em;
+  font-weight: 700;
 }
 .va-btn.va-wl-say {
-  min-inline-size: var(--va-target);
-  min-block-size: var(--va-target);
+  min-inline-size: max(2.75rem, var(--va-target, 2.75rem));
+  min-block-size: max(2.75rem, var(--va-target, 2.75rem));
   padding: 0;
   border-radius: 50%;
 }
 .va-wl-def {
-  margin: 0.45rem 0 0.25rem;
+  margin: 0.5rem 0 0.3rem;
   font-weight: 600;
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: #162636;
 }
 .va-wl-ex {
-  margin: 0.2rem 0;
-  padding-inline-start: 0.8rem;
-  border-inline-start: 3px solid var(--va-brand-soft);
-  color: var(--va-ink-2);
+  margin: 0.3rem 0;
+  padding: 0.35rem 0.85rem;
+  border-inline-start: 3.5px solid #199a96;
+  background: #faf7f0;
+  border-radius: 0 8px 8px 0;
+  color: #425466;
+  line-height: 1.5;
 }
 .va-wl-more {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin: 0.35rem 0 0;
+  gap: 0.3rem 1rem;
+  margin: 0.4rem 0 0;
 }
 .va-wl-cog {
-  padding: 0.05rem 0.45rem;
-  border-radius: var(--radius-sm);
-  background: var(--va-ok-soft);
-  color: var(--va-ok);
-  font-size: 0.85em;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  background: #e8f6ee;
+  border: 1px solid #9fd4b8;
+  color: #1b6b46;
+  font-size: 0.88em;
+  font-weight: 700;
 }
 
 /* the lettered section badges: W (word list), A–F (exercises), R (review) */
 .va-lessons .va-lesson-letter {
-  font-family: var(--va-head-font);
+  font-family: var(--va-head-font, "Plus Jakarta Sans", system-ui, sans-serif);
 }
 
 /* ── unit page ─────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -118,90 +151,107 @@
   margin: var(--va-gap) 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: var(--va-gap);
+  grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
+  gap: 1.1rem;
 }
 .va-act-card a {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.45rem;
+  align-content: start;
   block-size: 100%;
-  min-block-size: 8.5rem;
-  padding: 1.1rem;
-  border: 1px solid var(--va-line);
-  border-radius: var(--va-radius);
-  background: var(--va-card);
-  color: var(--va-ink);
+  min-block-size: 9rem;
+  padding: 1.2rem;
+  border: 1px solid #ded7c9;
+  border-block-start: 5px solid #199a96;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #162636;
   text-decoration: none;
+  box-shadow: 0 1px 3px rgba(21, 46, 74, 0.06), 0 1px 2px rgba(21, 46, 74, 0.04);
 }
-.va-act-card a:hover,
-.va-act-card a:focus-visible {
-  border-color: var(--va-brand);
-  background: var(--va-brand-soft);
+.va-act-card a:hover {
+  border-color: #9bd6d3;
+  border-block-start-color: #152e4a;
+  background: #faf7f0;
+  box-shadow: 0 8px 20px rgba(21, 46, 74, 0.1), 0 2px 6px rgba(21, 46, 74, 0.05);
+  transform: translateY(-2px);
 }
 .va-act-card strong {
+  font-family: var(--va-head-font, "Plus Jakarta Sans", system-ui, sans-serif);
   font-size: 1.15em;
+  font-weight: 800;
+  color: #152e4a;
 }
 .va-act-icon {
   font-size: 1.8em;
   line-height: 1;
-  color: var(--va-brand);
+  color: #0b6e6b;
 }
 .va-act-status {
   justify-self: start;
-  padding: 0.1rem 0.6rem;
-  border-radius: var(--radius-sm);
-  background: var(--va-ok-soft);
-  color: var(--va-ok);
-  font-weight: 600;
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  background: #e8f6ee;
+  border: 1px solid #9fd4b8;
+  color: #1b6b46;
+  font-weight: 700;
   font-size: 0.9em;
 }
 .va-wall-h {
   margin: var(--va-gap) 0 0.4rem;
-  font-size: 1em;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #152e4a;
 }
 
 /* ── crossword ─────────────────────────────────────────────────────────────────────────────────────────────── */
 .va-cw {
   display: grid;
-  gap: var(--va-gap);
+  gap: 1.25rem;
 }
 .va-cw-board-wrap {
   max-inline-size: 100%;
   overflow-x: auto;
-  padding-block-end: 0.25rem;
+  padding: 0.75rem;
+  border-radius: 16px;
+  background: #faf7f0;
+  border: 1px solid #ded7c9;
 }
 .va-cw-board {
-  --cw-size: clamp(1.9rem, 6.2vw, 2.75rem);
+  --cw-size: clamp(2rem, 6.2vw, 2.75rem);
   display: grid;
   grid-template-columns: repeat(var(--cw-cols), var(--cw-size));
   grid-auto-rows: var(--cw-size);
   inline-size: max-content;
   margin-inline: auto;
-  border: 1px solid var(--border-strong);
-  background: var(--va-ink);
+  border: 2px solid #152e4a;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #152e4a;
   gap: 1px;
+  box-shadow: 0 6px 18px rgba(21, 46, 74, 0.1);
 }
 .va-cw-block {
-  background: var(--va-ink);
+  background: #152e4a;
 }
 .va-cw-cell {
   position: relative;
-  background: var(--surface);
+  background: #ffffff;
 }
 .va-cw-cell.is-word {
-  background: var(--va-brand-soft);
+  background: #e4f5f4;
 }
 .va-cw-cell.is-active {
-  background: var(--status-warning-bg);
+  background: #fff7e0;
 }
 .va-cw-num {
   position: absolute;
-  inset-block-start: 1px;
-  inset-inline-start: 2px;
-  font-size: 0.6rem;
-  font-weight: 700;
+  inset-block-start: 2px;
+  inset-inline-start: 3px;
+  font-size: 0.65rem;
+  font-weight: 800;
   line-height: 1;
-  color: var(--va-ink);
+  color: #152e4a;
   pointer-events: none;
 }
 .va-cw-cell input {
@@ -210,25 +260,30 @@
   padding: 0.35rem 0 0;
   border: 0;
   background: transparent;
-  color: var(--va-ink);
+  color: #162636;
   font: 700 1.05rem/1 var(--font, system-ui);
   text-align: center;
   text-transform: uppercase;
-  caret-color: var(--va-brand);
+  caret-color: #0b6e6b;
 }
 .va-cw-cell input:focus {
-  outline: 2px solid var(--va-focus);
+  outline: 3px solid #152e4a;
   outline-offset: -3px;
 }
 .va-cw-cell input.is-wrong {
-  background: var(--va-miss-soft);
-  color: var(--va-miss);
+  background: #fdf0ec;
+  color: #b33e24;
   text-decoration: line-through;
 }
 .va-cw-current {
   min-block-size: 1.5em;
   margin: 0;
-  font-weight: 600;
+  padding: 0.65rem 1rem;
+  border-radius: 12px;
+  background: #eaf0f6;
+  border: 1px solid #b4c8dc;
+  color: #152e4a;
+  font-weight: 700;
   text-align: center;
 }
 .va-cw-tools {
@@ -238,57 +293,106 @@
   min-block-size: 1.4em;
   margin: 0;
   text-align: center;
+  font-weight: 600;
 }
 .va-cw-clues {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: var(--va-gap);
+  gap: 1.25rem;
 }
 .va-cw-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.35rem;
+  gap: 0.45rem;
 }
 .va-cw-clue {
   display: block;
   inline-size: 100%;
-  min-block-size: var(--va-target);
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--va-line);
-  border-radius: var(--va-radius-sm);
-  background: var(--va-card);
-  color: var(--va-ink);
+  min-block-size: max(2.75rem, var(--va-target, 2.75rem));
+  padding: 0.55rem 0.85rem;
+  border: 1.5px solid #ded7c9;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #162636;
   font: inherit;
+  font-size: 1rem;
   text-align: start;
   cursor: pointer;
 }
 .va-cw-clue:hover,
 .va-cw-clue.is-active {
-  border-color: var(--va-brand);
-  background: var(--va-brand-soft);
+  border-color: #0b6e6b;
+  background: #e4f5f4;
+  color: #152e4a;
+  font-weight: 700;
 }
 .va-cw-bank {
-  padding: 0.75rem 1rem;
-  border: 1px dashed var(--va-line);
-  border-radius: var(--va-radius);
+  padding: 0.9rem 1.15rem;
+  border: 1.5px dashed #bfb6a4;
+  border-radius: 14px;
+  background: #faf7f0;
 }
 .va-cw-bank h3 {
   margin-block-start: 0;
+  color: #152e4a;
 }
 .va-cw-solved h2 {
-  color: var(--va-ok);
+  color: #1b6b46;
+}
+
+/* ── focus rings & accessibility ────────────────────────────────────────────────────────────────────────────── */
+.va-ugroup :is(a, button):focus-visible,
+.va-act-card a:focus-visible,
+.va-cw-clue:focus-visible {
+  outline: 3px solid #152e4a;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #f2b94b;
 }
 
 /* ── unit test ─────────────────────────────────────────────────────────────────────────────────────────────── */
 .va-utest .val-assess-list {
-  max-inline-size: var(--va-measure);
+  max-inline-size: var(--va-measure, 66ch);
 }
 .va-ut-missed {
   display: grid;
   gap: 0.5rem;
   padding-inline-start: 1.2rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .va-act-card a,
+  .va-cw-clue {
+    transition:
+      transform 140ms ease,
+      box-shadow 140ms ease,
+      border-color 140ms ease,
+      background-color 140ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .va-act-card a,
+  .va-cw-clue {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .va-ugroup,
+  .va-act-card a,
+  .va-cw-clue,
+  .va-cw-board {
+    background: Canvas;
+    color: CanvasText;
+    border: 2px solid ButtonBorder;
+    box-shadow: none;
+  }
+  .va-cw-clue.is-active {
+    border: 3px solid Highlight;
+  }
 }
 
 @media print {

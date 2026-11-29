@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "0f91441c69d7";
+const BUILD_HASH = "1fd5f896f1f1";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=45d1c12f",
   "/access-practice-lab/home.css?v=9edfb6eb",
@@ -239,7 +239,6 @@ const PRECACHE_MORE = [
   "/access-practice-lab/scaffold-studio.css?v=322f0999",
   "/access-practice-lab/craft-studios.css?v=a99c3f17",
   "/access-practice-lab/experience.css?v=5333f854",
-  "/access-practice-lab/units.css?v=d3239f5b",
   "/access-practice-lab/language-studios.css?v=cba3d7ae",
   "/access-practice-lab/comfort.css?v=5563af9f",
   "/access-practice-lab/reader.css?v=b6c55e5c",
@@ -278,6 +277,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/mls-words.css",
   "/access-practice-lab/mls.css",
   "/access-practice-lab/my-week.css",
+  "/access-practice-lab/units.css",
   "/access-practice-lab/src/acc/adapt/assign.js?v=f2685971",
   "/access-practice-lab/src/acc/adapt/mastery.js?v=6f68f26c",
   "/access-practice-lab/src/acc/analytics/evidence.js?v=f7255a9c",
@@ -1436,7 +1436,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/goals.js?v=3dbce9bf",
   "/access-practice-lab/src/views/grammar.js?v=9f367fef",
   "/access-practice-lab/src/views/growth.js?v=0c46e6a4",
-  "/access-practice-lab/src/views/guided-units.js?v=47c092b2",
+  "/access-practice-lab/src/views/guided-units.js?v=926b1aa2",
   "/access-practice-lab/src/views/interactive-sheet.js?v=ce96d3a5",
   "/access-practice-lab/src/views/journey.js?v=55390df3",
   "/access-practice-lab/src/views/key-warmup.js?v=1020b41d",
@@ -1555,7 +1555,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/units-passport.js?v=e81b428e",
   "/access-practice-lab/src/views/units-plan.js?v=4edadc09",
   "/access-practice-lab/src/views/units-task.js?v=917d7ab9",
-  "/access-practice-lab/src/views/units.js?v=b85580d3",
+  "/access-practice-lab/src/views/units.js?v=0d5d38f6",
   "/access-practice-lab/src/views/visual-anchor-labs.js?v=acb7e729",
   "/access-practice-lab/src/views/vocab-sets.js?v=59809717",
   "/access-practice-lab/src/views/vocabulary.js?v=6f55425a",

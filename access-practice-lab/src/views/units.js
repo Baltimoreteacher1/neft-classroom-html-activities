@@ -7,7 +7,7 @@ import { i18nFor } from "../i18n.js";
 import { LESSON_IDS, bandProgress, unitMinutes } from "../lang/units.js";
 import { stop as stopSpeech } from "../speech.js";
 import { trackDisclosures } from "../studio-ui.js";
-import { ART, html, icon } from "../util.js";
+import { ART, ensureStylesheet, html, icon } from "../util.js";
 import {
   DISCLAIMER,
   DOMAIN_ICON,
@@ -263,6 +263,7 @@ function familyHTML(I, unit) {
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("units.css");
   const I = i18nFor(ctx);
   setComponentsI18n(I);
   const { id, sub, tab } = ctx.route;

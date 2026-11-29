@@ -1,86 +1,263 @@
-/* Math Literacy Studio: shared base for interactive activities (engines, games, manipulatives). Each group adds its own sheet.
-   44px targets, 16px text, visible focus, feedback with a word and a mark (never colour alone), calm motion only. */
-.ml-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.ml-stage .btn, .ml-stage button, .ml-stage select, .ml-stage input[type="text"], .ml-stage input[type="number"], .ml-stage textarea { min-block-size: 2.75rem; font: inherit; }
-.ml-stage textarea, .ml-stage input[type="text"] { inline-size: 100%; box-sizing: border-box; }
-.ml-stage :is(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid #17324d; outline-offset: 2px; box-shadow: 0 0 0 5px #f2c15b; }
-.ml-fb { margin-block: 0.5rem; padding: 0.6rem 0.8rem; border-radius: 8px; border: 2px solid #17324d; background: #fff; }
-.ml-fb-ok { border-style: solid; border-inline-start-width: 8px; }
-.ml-fb-try { border-style: dashed; }
-.ml-fb:empty { display: none; }
-/* manipulatives */
-.ml-man-purpose { font-weight: 600; }
-.ml-man-body { display: grid; gap: 1rem; grid-template-columns: 1fr; }
-@media (min-width: 52rem) { .ml-man-body { grid-template-columns: 18rem 1fr; } }
-.ml-man-controls { display: flex; flex-direction: column; gap: 0.5rem; }
-.ml-man-row { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
-.ml-man-row label { flex: 1 1 100%; font-weight: 600; }
-.ml-man-row input[type="number"] { inline-size: 5.5rem; text-align: center; }
-.ml-man-row .btn.small { min-inline-size: 2.75rem; }
-.ml-man-svg svg { inline-size: 100%; max-inline-size: 40rem; block-size: auto; }
-.ml-man-sum { margin-block: 0.5rem; padding: 0.5rem 0.75rem; border-inline-start: 4px solid #0f7e7b; background: #f7f4ec; }
-.ml-man-err { padding: 0.6rem; border: 2px dashed #17324d; }
-.ml-man-notice { padding-inline-start: 1.2rem; }
-@media (prefers-reduced-motion: reduce) { .ml-stage * { animation: none !important; transition: none !important; } }
+/* Math Literacy Studio: shared base for interactive activities (engines, games, manipulatives, fluency).
+   Publisher-grade Editorial Math Studio palette: navy #152E4A, teal #0B6E6B / #199A96, coral #B33E24 / #E06547,
+   amber #8C5300 / #F2B94B, sage #1B6B46 / #2E9666, ink #162636, paper #FAF7F0. Zero purple/violet/magenta.
+   44px targets, 16px+ text, visible focus, feedback with a word and a mark (never colour alone), calm motion only. */
 
+.ml-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ml-stage .btn,
+.ml-stage button,
+.ml-stage select,
+.ml-stage input[type="text"],
+.ml-stage input[type="number"],
+.ml-stage textarea {
+  min-block-size: 2.75rem;
+  font: inherit;
+}
+
+.ml-stage textarea,
+.ml-stage input[type="text"] {
+  inline-size: 100%;
+  box-sizing: border-box;
+}
+
+.ml-stage :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid #152e4a;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #f2b94b;
+}
+
+/* Feedback callouts: unmistakable shape + color + word */
+.ml-fb {
+  margin-block: 0.75rem;
+  padding: 0.85rem 1.05rem;
+  border-radius: 12px;
+  border: 1.5px solid #ded7c9;
+  border-inline-start: 6px solid #152e4a;
+  background: #faf7f0;
+  color: #162636;
+  box-shadow: 0 2px 8px rgba(21, 46, 74, 0.06);
+}
+
+.ml-fb-ok {
+  border-style: solid;
+  border-color: #9bd6d3;
+  border-inline-start: 8px solid #0b6e6b;
+  background: #e4f5f4;
+  color: #162636;
+}
+
+.ml-fb-try {
+  border-style: dashed;
+  border-width: 2px;
+  border-color: #b33e24;
+  background: #fdf0ec;
+  color: #162636;
+}
+
+.ml-fb:empty {
+  display: none;
+}
+
+/* Manipulatives */
+.ml-man-purpose {
+  font-weight: 700;
+  color: #152e4a;
+  font-size: 1.08rem;
+  margin-block: 0 0.75rem;
+}
+
+.ml-man-body {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+@media (min-width: 52rem) {
+  .ml-man-body {
+    grid-template-columns: 18.5rem 1fr;
+  }
+}
+
+.ml-man-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 14px;
+  background: #faf7f0;
+  border: 1px solid #ded7c9;
+}
+
+.ml-man-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.ml-man-row label {
+  flex: 1 1 100%;
+  font-weight: 700;
+  color: #152e4a;
+}
+
+.ml-man-row input[type="number"] {
+  inline-size: 5.5rem;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ml-man-row .btn.small {
+  min-inline-size: 2.75rem;
+}
+
+.ml-man-svg {
+  padding: 1rem;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1.5px solid #ded7c9;
+  box-shadow: inset 0 1px 3px rgba(21, 46, 74, 0.04);
+}
+
+.ml-man-svg svg {
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  block-size: auto;
+  display: block;
+  margin-inline: auto;
+}
+
+.ml-man-sum {
+  margin-block: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-inline-start: 5px solid #0b6e6b;
+  border-radius: 0 12px 12px 0;
+  background: #e4f5f4;
+  color: #162636;
+  font-weight: 500;
+}
+
+.ml-man-err {
+  padding: 0.75rem 1rem;
+  border: 2px dashed #b33e24;
+  border-radius: 10px;
+  background: #fdf0ec;
+}
+
+.ml-man-notice {
+  padding-inline-start: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ml-stage * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Fluency player question & choices */
 .ml-fluency-question {
-  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  font-family: var(--font-display, "Plus Jakarta Sans", system-ui, sans-serif);
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  font-weight: 800;
+  color: #152e4a;
+  line-height: 1.3;
+  padding: 1rem 1.2rem;
+  border-radius: 14px;
+  background: #faf7f0;
+  border: 1.5px solid #ded7c9;
+  border-inline-start: 5px solid #199a96;
+  margin-block: 0.5rem 0.9rem;
   overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
 
 .ml-fluency-counters {
   inline-size: max-content;
   margin-block: 0.75rem;
-  color: var(--ink);
+  padding: 0.5rem 0.9rem;
+  border-radius: 12px;
+  background: #fff7e0;
+  border: 1px solid #e8c97e;
+  color: #152e4a;
   font-size: clamp(1.4rem, 6vw, 2rem);
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
 }
 
 .ml-fluency-choice {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  min-block-size: 44px;
+  gap: 0.75rem;
+  min-block-size: 48px;
+  padding: 0.65rem 1rem;
+  border-radius: 12px;
+  border: 1.5px solid #bfb6a4;
+  background: #ffffff;
+  color: #162636;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(21, 46, 74, 0.05);
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.ml-fluency-choice:hover {
+  border-color: #152e4a;
+  background: #faf7f0;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(21, 46, 74, 0.08);
 }
 
 [data-ml-fluency] summary {
   align-content: center;
   min-block-size: 44px;
   cursor: pointer;
+  font-weight: 700;
+  color: #152e4a;
 }
-
 
 /* Untimed race: two plain progress meters with a word and a number, never colour alone. */
 .ml-fluency-track {
   display: grid;
-  gap: 0.6rem;
-  margin-block: 0.75rem;
-  padding: 0.75rem 1rem;
-  border: 2px solid var(--ink);
-  border-radius: 12px;
-  background: #fff;
+  gap: 0.75rem;
+  margin-block: 0.9rem;
+  padding: 1rem 1.15rem;
+  border: 1.5px solid #9bd6d3;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #f3faf9 0%, #ffffff 100%);
+  box-shadow: 0 3px 10px rgba(21, 46, 74, 0.06);
 }
 
 .ml-fluency-track label {
   display: grid;
   gap: 0.25rem;
   font-weight: 700;
+  color: #152e4a;
 }
 
 .ml-fluency-track progress {
   inline-size: 100%;
-  block-size: 1.25rem;
-  accent-color: #0f7e7b;
+  block-size: 1.15rem;
+  accent-color: #0b6e6b;
 }
 
 .ml-fluency-track label:last-child progress {
-  accent-color: #8a3a5c;
+  accent-color: #b33e24;
 }
 
 /* ===== Fluency engagement (practice and race) =====
    Calm celebration, stars for effort, finish screen, optional nudges and the race track.
    Motion is transform and opacity only, never required to read the result, and off under prefers-reduced-motion.
-   Every mark sits beside a word; colour never carries meaning alone. Palette: navy #17324D, teal #1FA6A2, off-white #F7F4EC, amber #F2C15B. */
+   Every mark sits beside a word; colour never carries meaning alone. */
 .ml-fb-ok {
   display: flex;
   flex-wrap: wrap;
@@ -89,7 +266,8 @@
 }
 
 .ml-fb-ok .ml-fb-word {
-  font-weight: 700;
+  font-weight: 800;
+  color: #0b6e6b;
 }
 
 .ml-fb-ok .ml-fb-praise {
@@ -98,15 +276,15 @@
 
 .ml-star {
   flex: none;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  stroke: #17324d;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  stroke: #152e4a;
   stroke-width: 1.6;
   stroke-linejoin: round;
 }
 
 .ml-star-on {
-  fill: #f2c15b;
+  fill: #f2b94b;
 }
 
 .ml-star-off {
@@ -139,23 +317,25 @@
 
 .ml-stars {
   display: grid;
-  gap: 0.35rem;
-  margin-block: 0.75rem;
-  padding: 0.75rem 1rem;
-  border: 2px solid #17324d;
-  border-radius: 12px;
-  background: #f7f4ec;
-  color: #24323f;
+  gap: 0.45rem;
+  margin-block: 0.9rem;
+  padding: 1rem 1.2rem;
+  border: 1.5px solid #e8c97e;
+  border-inline-start: 6px solid #f2b94b;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #fff7e0 0%, #ffffff 70%);
+  color: #162636;
+  box-shadow: 0 3px 10px rgba(21, 46, 74, 0.06);
 }
 
 .ml-stars-row {
   display: flex;
-  gap: 0.35rem;
+  gap: 0.45rem;
 }
 
 .ml-stars-row .ml-star {
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
+  inline-size: 2.35rem;
+  block-size: 2.35rem;
 }
 
 .ml-stars-best:empty {
@@ -165,8 +345,8 @@
 .ml-finish-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-block: 1rem;
+  gap: 0.65rem;
+  margin-block: 1.1rem;
 }
 
 .ml-finish-actions .btn {
@@ -180,17 +360,19 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  margin-block: 0.75rem;
-  padding: 0.6rem 0.8rem;
-  border: 2px dashed #17324d;
-  border-radius: 8px;
-  background: #f7f4ec;
+  gap: 0.55rem;
+  margin-block: 0.85rem;
+  padding: 0.8rem 1rem;
+  border: 2px dashed #0b6e6b;
+  border-radius: 12px;
+  background: #e4f5f4;
 }
 
 .ml-nudge p {
   flex: 1 1 100%;
   margin: 0;
+  color: #152e4a;
+  font-weight: 600;
 }
 
 .ml-nudge p:empty,
@@ -198,15 +380,14 @@
   display: none !important;
 }
 
-/* Race track: two lanes. Each lane has a labelled progress bar and a token that slides by transform.
-   The token's left edge sits at step/track of the travel length; the checkered strip is the finish line. */
+/* Race track: two lanes. Each lane has a labelled progress bar and a token that slides by transform. */
 .ml-fluency-track > .fine {
   margin: 0;
 }
 
 .ml-race-lane {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.4rem;
 }
 
 .ml-race-lane progress {
@@ -214,18 +395,19 @@
 }
 
 .ml-race-rival progress {
-  accent-color: #8a5a00;
+  accent-color: #b33e24;
 }
 
 .ml-race-road {
   position: relative;
-  block-size: 2.75rem;
+  block-size: 2.9rem;
   overflow: hidden;
-  border: 2px solid #17324d;
-  border-radius: 22px;
-  background-color: #f7f4ec;
-  background-image: linear-gradient(to right, rgba(23, 50, 77, 0.3) 2px, transparent 2px);
+  border: 2px solid #152e4a;
+  border-radius: 999px;
+  background-color: #faf7f0;
+  background-image: linear-gradient(to right, rgba(21, 46, 74, 0.22) 2px, transparent 2px);
   background-size: calc((100% - 3rem) / var(--track, 6)) 100%;
+  box-shadow: inset 0 2px 4px rgba(21, 46, 74, 0.08);
 }
 
 .ml-race-rail {
@@ -249,25 +431,20 @@
   inset-inline-start: 100%;
   display: grid;
   place-items: center;
-  box-sizing: border-box;
   inline-size: 2.25rem;
   block-size: 2.25rem;
-  margin-block-start: -1.125rem;
-  border: 2px solid #17324d;
+  border: 2px solid #152e4a;
   border-radius: 50%;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.ml-race-you .ml-race-token {
-  background: #17324d;
-  color: #fff;
+  background: #199a96;
+  color: #ffffff;
+  font-weight: 800;
+  transform: translate(-100%, -50%);
+  box-shadow: 0 2px 6px rgba(21, 46, 74, 0.22);
 }
 
 .ml-race-rival .ml-race-token {
-  border-radius: 8px;
-  background: #f2c15b;
-  color: #17324d;
+  background: #f2b94b;
+  color: #152e4a;
 }
 
 .ml-race-finish {
@@ -275,21 +452,32 @@
   inset-block: 0;
   inset-inline-end: 0;
   inline-size: 0.75rem;
-  border-inline-start: 2px solid #17324d;
-  background: repeating-conic-gradient(#17324d 0 25%, #fff 0 50%) 0 0 / 0.75rem 0.75rem;
-}
-
-.ml-race-line {
-  margin: 0;
-  font-weight: 600;
+  background: repeating-conic-gradient(#152e4a 0 25%, #ffffff 0 50%) 0 0 / 0.5rem 0.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ml-race-runner {
+    transition: none;
+  }
   .ml-star-pop {
     animation: none;
   }
+}
 
-  .ml-race-runner {
-    transition: none;
+html[data-comfort-motion="calm"] .ml-race-runner {
+  transition: none;
+}
+
+html[data-comfort-motion="calm"] .ml-star-pop {
+  animation: none;
+}
+
+@media (forced-colors: active) {
+  .ml-race-road,
+  .ml-race-token,
+  .ml-stars,
+  .ml-nudge,
+  .ml-fb {
+    border: 2px solid CanvasText;
   }
 }
