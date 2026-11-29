@@ -1,13 +1,42 @@
 // ESOL Teacher Hub Organizer (access-teacher/esol-hub.js):
-// Puts the two things ESOL teachers reach for most right at the top of the Teacher Hub:
-//   1. WIDA Materials — organized clearly by the 4 WIDA domains (Listening, Reading, Speaking, Writing)
-//      plus ACCESS Prep, Practice Tests, WIDA Data Studio, Weekly Links, and Printable Packets.
-//   2. Just Activities — standalone classroom activities, unit activities by grade/subject, search,
+// Gives ESOL teachers one clean, calm workspace at the top of the Teacher Hub with three clear choices:
+//   1. ACCESS Prep — button/tab that opens the 4 WIDA domains (Listening, Reading, Speaking, Writing)
+//      plus ACCESS Prep Hub, Practice Tests, Road to ACCESS Weekly, and Printable Packets.
+//   2. Classroom Activities — standalone classroom activities, unit finder by grade/subject, search,
 //      vocabulary, reading room, games, printables, and newcomer packs without test-prep clutter.
+//   3. WIDA Data & Class Tools — WIDA Data Studio, Live Class, Review Queue, Assignment Builder,
+//      Sheet & Card Maker, and Today's Lesson Kit.
 // Stays in sync with the hub's grade band (`th:band`) and can jump straight to `#activities` filtered by domain.
 import { BAND_INFO, CONTENT_BANDS, isEarlyBand } from "/access-practice-lab/src/bands.js";
 import { BASE, bandLabel, html, icon, toHtml } from "/access-practice-lab/src/util.js";
 import { hubBand } from "/access-teacher/command-center.js";
+
+export const ESOL_PILLARS = Object.freeze([
+  {
+    id: "access-prep",
+    panelId: "thWidaDomains",
+    icon: "tests",
+    label: "ACCESS Prep",
+    badge: "4 Domains",
+    blurb: "Listening, Reading, Speaking, Writing & practice tests.",
+  },
+  {
+    id: "activities",
+    panelId: "thJustActivities",
+    icon: "grid",
+    label: "Classroom Activities",
+    badge: "Ready to use",
+    blurb: "Unit finder, vocab, reading room, games & newcomers.",
+  },
+  {
+    id: "data-tools",
+    panelId: "thDataTools",
+    icon: "growth",
+    label: "Data & Class Tools",
+    badge: "WIDA & Class",
+    blurb: "WIDA Data Studio, live class, review & sheet maker.",
+  },
+]);
 
 export const WIDA_DOMAINS = Object.freeze([
   {
@@ -58,13 +87,6 @@ export function widaEssentials(band = "6-8") {
   const b = CONTENT_BANDS.includes(band) ? band : "6-8";
   const early = isEarlyBand(b);
   return [
-    {
-      id: "access-prep",
-      label: "ACCESS Prep Hub",
-      note: "All test-style practice in one place",
-      href: `${BASE}/access-prep?grades=${encodeURIComponent(b)}`,
-      icon: "tests",
-    },
     ...(!early
       ? [
           {
@@ -74,17 +96,6 @@ export function widaEssentials(band = "6-8") {
             href: "#tests",
             icon: "tests",
           },
-        ]
-      : []),
-    {
-      id: "data-studio",
-      label: "WIDA Data Studio",
-      note: "Import ACCESS scores & class patterns",
-      href: "/access-teacher/predictive/",
-      icon: "growth",
-    },
-    ...(!early
-      ? [
           {
             id: "weekly",
             label: "Road to ACCESS Weekly",
@@ -101,6 +112,13 @@ export function widaEssentials(band = "6-8") {
       href: "#printables",
       icon: "print",
     },
+    {
+      id: "data-studio",
+      label: "WIDA Data Studio",
+      note: "Import ACCESS scores & class patterns",
+      href: "/access-teacher/predictive/",
+      icon: "growth",
+    },
   ];
 }
 
@@ -110,6 +128,7 @@ export function justActivityLinks(band = "6-8") {
   return [
     {
       id: "all-activities",
+      group: "find",
       label: "All Activities & Answer Keys",
       note: "Browse every activity for this band and build a playlist.",
       href: "#activities",
@@ -118,6 +137,7 @@ export function justActivityLinks(band = "6-8") {
     },
     {
       id: "unit-activities",
+      group: "find",
       label: "Activities by Grade, Subject & Unit",
       note: "Pick K–8 grade, subject (ELA, Math, Science, SS), and unit.",
       href: "/access-teacher/classroom/",
@@ -125,13 +145,23 @@ export function justActivityLinks(band = "6-8") {
     },
     {
       id: "resource-finder",
+      group: "find",
       label: "Search All Activities",
       note: "Filter every activity, studio, and game by skill and time.",
       href: `${BASE}/search?for=teacher&grades=${encodeURIComponent(b)}`,
       icon: "search",
     },
     {
+      id: "printables-act",
+      group: "find",
+      label: "Printable Activities",
+      note: "Ready-to-print worksheets and answer keys.",
+      href: "#printables",
+      icon: "print",
+    },
+    {
       id: "vocab",
+      group: "stations",
       label: "Vocabulary & Word Study",
       note: "Custom word lists, flashcards, and academic root builders.",
       href: `${BASE}/vocab-sets${q}`,
@@ -139,6 +169,7 @@ export function justActivityLinks(band = "6-8") {
     },
     {
       id: "reading-room",
+      group: "stations",
       label: "Reading Room",
       note: "Leveled stories and content passages with audio support.",
       href: `${BASE}/reading-room${q}`,
@@ -146,20 +177,15 @@ export function justActivityLinks(band = "6-8") {
     },
     {
       id: "games",
+      group: "stations",
       label: "Games & Interactive Worlds",
       note: "Skill-building language games with no timers.",
       href: `${BASE}/explore/play${q}`,
       icon: "worlds",
     },
     {
-      id: "printables-act",
-      label: "Printable Activities",
-      note: "Ready-to-print worksheets and answer keys.",
-      href: "#printables",
-      icon: "print",
-    },
-    {
       id: "newcomer",
+      group: "stations",
       label: "Newcomer Resource Packs",
       note: "Bilingual survival vocabulary, routines, and speaking cards.",
       href: `${BASE}/packs${q}`,
@@ -168,9 +194,86 @@ export function justActivityLinks(band = "6-8") {
   ];
 }
 
+export function dataAndClassToolLinks() {
+  return [
+    {
+      id: "data-studio",
+      label: "WIDA Data Studio",
+      note: "Import ACCESS scores, see class patterns, and plan next steps.",
+      href: "/access-teacher/predictive/",
+      icon: "growth",
+      accent: "is-primary",
+    },
+    {
+      id: "live-class",
+      label: "Live Class & Join Code",
+      note: "Start a class session, share a join code, and collect voice notes.",
+      href: "#liveClass",
+      icon: "classroom",
+    },
+    {
+      id: "review-queue",
+      label: "Speaking & Writing Review",
+      note: "Listen to student recordings, score writing, and give feedback.",
+      href: "#accReview",
+      icon: "speaking",
+    },
+    {
+      id: "assign-builder",
+      label: "Assignment Builder",
+      note: "Combine activities into one link for students or families.",
+      href: "#accAssign",
+      icon: "road",
+    },
+    {
+      id: "sheet-maker",
+      label: "Sheet & Card Maker",
+      note: "Build custom printable vocabulary sheets and sentence cards.",
+      href: "/access-teacher/maker/",
+      icon: "print",
+    },
+    {
+      id: "lesson-kit",
+      label: "Today's Lesson Kit",
+      note: "Sentence frames, word cards, and student links for any lesson.",
+      href: "/access-teacher/classroom/",
+      icon: "writing",
+    },
+  ];
+}
+
+function renderActivityCard(item) {
+  return html`<li>
+    <a
+      class="eh-act-card"
+      href="${item.href}"
+      ${item.filterDomain !== undefined ? `data-eh-domain-filter="${item.filterDomain}"` : ""}
+    >
+      <span class="eh-act-ico" aria-hidden="true">${icon(item.icon)}</span>
+      <span class="eh-act-text">
+        <strong>${item.label}</strong>
+        <span>${item.note}</span>
+      </span>
+    </a>
+  </li>`;
+}
+
 export function mountEsolHub(host) {
   if (!host) return;
   let band = hubBand();
+  let activePillar = "access-prep";
+
+  // On the ESOL Teacher view (?role=esol), collapse the secondary planner fold unless a ?task= deep-link is active.
+  try {
+    const params = new URLSearchParams(location.search);
+    const plannerFold = document.getElementById("thPlannerFold");
+    if (plannerFold) {
+      if (params.get("task")) plannerFold.open = true;
+      else if (params.get("role") === "esol") plannerFold.open = false;
+    }
+    const pillarParam = params.get("section");
+    if (ESOL_PILLARS.some((p) => p.id === pillarParam)) activePillar = pillarParam;
+  } catch {}
 
   function setBand(next) {
     if (!CONTENT_BANDS.includes(next) || next === band) return;
@@ -185,16 +288,26 @@ export function mountEsolHub(host) {
     render();
   }
 
+  function setPillar(next) {
+    if (!ESOL_PILLARS.some((p) => p.id === next) || next === activePillar) return;
+    activePillar = next;
+    render();
+  }
+
   function render() {
     const domains = widaDomainLinks(band);
     const essentials = widaEssentials(band);
     const activities = justActivityLinks(band);
+    const findActivities = activities.filter((a) => a.group === "find");
+    const stationActivities = activities.filter((a) => a.group === "stations");
+    const dataTools = dataAndClassToolLinks();
     const bandText = bandLabel(band);
+    const accessPrepHubHref = `${BASE}/access-prep?grades=${encodeURIComponent(band)}`;
 
     host.innerHTML = toHtml(html`
       <div class="eh-band-bar">
-        <div>
-          <p class="eh-band-kicker">Showing ESOL materials for</p>
+        <div class="eh-band-meta">
+          <span class="eh-band-kicker">Grade band</span>
           <strong class="eh-band-current">${bandText}</strong>
         </div>
         <div class="band-switch" role="group" aria-label="Grade band for WIDA materials and activities">
@@ -212,12 +325,44 @@ export function mountEsolHub(host) {
         </div>
       </div>
 
-      <section class="eh-section" id="thWidaDomains" aria-labelledby="ehWidaTitle">
-        <div class="th-block-head">
-          <h2 id="ehWidaTitle">WIDA Materials by Domain</h2>
-          <p>
-            Jump straight into Listening, Reading, Speaking, or Writing materials, plus ACCESS prep and WIDA data.
-          </p>
+      <div class="eh-pillars" role="tablist" aria-label="ESOL teacher workspace areas">
+        ${ESOL_PILLARS.map((p) => {
+          const on = p.id === activePillar;
+          return html`<button
+            type="button"
+            role="tab"
+            id="eh-tab-${p.id}"
+            class="eh-pillar-btn${on ? " is-active" : ""}"
+            aria-selected="${String(on)}"
+            aria-controls="${p.panelId}"
+            tabindex="${on ? "0" : "-1"}"
+            data-eh-pillar="${p.id}"
+          >
+            <span class="eh-pillar-top">
+              <span class="eh-pillar-ico" aria-hidden="true">${icon(p.icon)}</span>
+              <span class="eh-pillar-badge">${p.badge}</span>
+            </span>
+            <strong class="eh-pillar-title">${p.label}</strong>
+            <span class="eh-pillar-blurb">${p.blurb}</span>
+          </button>`;
+        })}
+      </div>
+
+      <section
+        class="eh-section eh-panel"
+        id="thWidaDomains"
+        role="tabpanel"
+        aria-labelledby="eh-tab-access-prep"
+        ${activePillar === "access-prep" ? "" : "hidden"}
+      >
+        <div class="eh-panel-head">
+          <div>
+            <h2 id="ehWidaTitle">ACCESS Prep — 4 WIDA Domains</h2>
+            <p>Choose a domain for ${bandText}, or open the full ACCESS Prep hub.</p>
+          </div>
+          <a class="btn btn-primary" href="${accessPrepHubHref}" id="thAccessPrepBtn">
+            ${icon("tests")} Open ACCESS Prep Hub →
+          </a>
         </div>
 
         <div class="eh-domain-grid">
@@ -229,22 +374,24 @@ export function mountEsolHub(host) {
               </div>
               <p class="eh-domain-blurb">${d.blurb}</p>
               <div class="eh-domain-actions">
-                <a class="btn btn-primary small" href="${d.practiceHref}">Open ${d.id} practice →</a>
-                ${
-                  d.studioHref
-                    ? html`<a class="btn small" href="${d.studioHref}">${d.studioLabel}</a>`
-                    : ""
-                }
-                <a class="eh-domain-link" href="#activities" data-eh-domain-filter="${d.id}">
-                  ${d.id} activities &amp; answer keys
-                </a>
+                <a class="btn btn-primary small" href="${d.practiceHref}">Practice ${d.id} →</a>
+                <div class="eh-domain-links">
+                  ${
+                    d.studioHref
+                      ? html`<a class="eh-domain-link" href="${d.studioHref}">${d.studioLabel}</a>`
+                      : ""
+                  }
+                  <a class="eh-domain-link" href="#activities" data-eh-domain-filter="${d.id}">
+                    Activities &amp; keys
+                  </a>
+                </div>
               </div>
             </article>`,
           )}
         </div>
 
-        <div class="eh-essentials" aria-label="WIDA and ACCESS essentials">
-          <p class="eh-sub-label">WIDA &amp; ACCESS Essentials</p>
+        <div class="eh-essentials" aria-label="More ACCESS prep tools">
+          <p class="eh-sub-label">More ACCESS Prep Tools</p>
           <ul class="eh-ess-grid" role="list">
             ${essentials.map(
               (item) => html`<li>
@@ -261,22 +408,59 @@ export function mountEsolHub(host) {
         </div>
       </section>
 
-      <section class="eh-section" id="thJustActivities" aria-labelledby="ehActTitle">
-        <div class="th-block-head">
-          <h2 id="ehActTitle">Just Activities</h2>
-          <p>
-            Ready-to-use classroom activities, unit practice, games, reading, and printables — no test-prep setup needed.
-          </p>
+      <section
+        class="eh-section eh-panel"
+        id="thJustActivities"
+        role="tabpanel"
+        aria-labelledby="eh-tab-activities"
+        ${activePillar === "activities" ? "" : "hidden"}
+      >
+        <div class="eh-panel-head">
+          <div>
+            <h2 id="ehActTitle">Classroom Activities</h2>
+            <p>Ready-to-use practice, unit lessons, reading, and games for ${bandText} — no test-prep setup needed.</p>
+          </div>
+          <a class="btn btn-primary" href="${BASE}/search?for=teacher&grades=${encodeURIComponent(band)}">
+            ${icon("search")} Search All Activities
+          </a>
+        </div>
+
+        <div class="eh-act-group">
+          <p class="eh-sub-label">Find &amp; Assign</p>
+          <ul class="eh-act-grid" role="list">
+            ${findActivities.map(renderActivityCard)}
+          </ul>
+        </div>
+
+        <div class="eh-act-group">
+          <p class="eh-sub-label">Student Stations &amp; Packs</p>
+          <ul class="eh-act-grid" role="list">
+            ${stationActivities.map(renderActivityCard)}
+          </ul>
+        </div>
+      </section>
+
+      <section
+        class="eh-section eh-panel"
+        id="thDataTools"
+        role="tabpanel"
+        aria-labelledby="eh-tab-data-tools"
+        ${activePillar === "data-tools" ? "" : "hidden"}
+      >
+        <div class="eh-panel-head">
+          <div>
+            <h2 id="ehDataTitle">WIDA Data &amp; Class Tools</h2>
+            <p>Analyze ACCESS scores, run live classes, review student work, and build custom printables.</p>
+          </div>
+          <a class="btn btn-primary" href="/access-teacher/predictive/">
+            ${icon("growth")} Open WIDA Data Studio →
+          </a>
         </div>
 
         <ul class="eh-act-grid" role="list">
-          ${activities.map(
+          ${dataTools.map(
             (item) => html`<li>
-              <a
-                class="eh-act-card"
-                href="${item.href}"
-                ${item.filterDomain !== undefined ? `data-eh-domain-filter="${item.filterDomain}"` : ""}
-              >
+              <a class="eh-act-card${item.accent ? ` ${item.accent}` : ""}" href="${item.href}">
                 <span class="eh-act-ico" aria-hidden="true">${icon(item.icon)}</span>
                 <span class="eh-act-text">
                   <strong>${item.label}</strong>
@@ -297,12 +481,39 @@ export function mountEsolHub(host) {
       host.querySelector(`[data-eh-band="${bandBtn.dataset.ehBand}"]`)?.focus({ preventScroll: true });
       return;
     }
+    const pillarBtn = e.target.closest("[data-eh-pillar]");
+    if (pillarBtn) {
+      setPillar(pillarBtn.dataset.ehPillar);
+      host.querySelector(`[data-eh-pillar="${pillarBtn.dataset.ehPillar}"]`)?.focus({ preventScroll: true });
+      return;
+    }
     const domLink = e.target.closest("[data-eh-domain-filter]");
     if (domLink) {
       const domain = domLink.dataset.ehDomainFilter || "";
       const { CustomEvent: Ev } = document.defaultView || globalThis;
       document.dispatchEvent(new Ev("th:filter-domain", { detail: { domain } }));
     }
+  });
+
+  host.addEventListener("keydown", (e) => {
+    const pillarBtn = e.target.closest("[data-eh-pillar]");
+    if (!pillarBtn) return;
+    const idx = ESOL_PILLARS.findIndex((p) => p.id === pillarBtn.dataset.ehPillar);
+    if (idx < 0) return;
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    const nextIdx =
+      e.key === "Home"
+        ? 0
+        : e.key === "End"
+          ? ESOL_PILLARS.length - 1
+          : step
+            ? (idx + step + ESOL_PILLARS.length) % ESOL_PILLARS.length
+            : -1;
+    if (nextIdx < 0) return;
+    e.preventDefault();
+    const nextId = ESOL_PILLARS[nextIdx].id;
+    setPillar(nextId);
+    host.querySelector(`[data-eh-pillar="${nextId}"]`)?.focus({ preventScroll: true });
   });
 
   document.addEventListener("th:band", (e) => {

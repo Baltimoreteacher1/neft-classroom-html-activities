@@ -81,4 +81,18 @@ test("Teacher Hub prominently links BCPSS Teachers at the top and mounts the ESO
     "ESOL hub has WIDA Materials by Domain section",
   );
   assert.ok(ESOL_JS.includes('id="thJustActivities"'), "ESOL hub has Just Activities section");
+  assert.ok(ESOL_JS.includes('id="thDataTools"'), "ESOL hub has Data & Class Tools section");
+  for (const pillar of ["access-prep", "activities", "data-tools"]) {
+    assert.ok(ESOL_JS.includes(`id: "${pillar}"`), `ESOL hub defines pillar ${pillar}`);
+  }
+  assert.match(
+    HUB_HTML,
+    /<details id="thPlannerFold" class="th-more-fold/,
+    "Command center is tucked in a collapsed disclosure below the focused ESOL hub",
+  );
+  assert.match(
+    HUB_HTML,
+    /<details id="thLibraryFold" class="th-more-fold/,
+    "All-shortcuts directory is tucked in a collapsed disclosure below the focused ESOL hub",
+  );
 });

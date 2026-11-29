@@ -23,7 +23,7 @@
     <!-- mobile-access-injected:end -->
   <link rel="stylesheet" href="/access-practice-lab/acc.css">
 <link rel="stylesheet" href="/access-practice-lab/acc-engine.css">
-<link rel="stylesheet" href="/access-teacher/hub.css?v=2026.11.28" />
+<link rel="stylesheet" href="/access-teacher/hub.css?v=2026.11.29" />
 <script type="module" src="/access-practice-lab/src/acc/shell.js"></script>
 </head>
   <body class="th-body" data-acc-section="teacher">
@@ -64,33 +64,28 @@
 
     <div class="th-wrap">
       <section class="th-hero" aria-labelledby="thTitle">
-        <p class="th-kicker">The Language Page · Teacher Hub</p>
+        <p class="th-kicker">The Language Page · ESOL &amp; Teacher Hub</p>
         <h1 id="thTitle" tabindex="-1">Teacher Hub</h1>
-        <p class="lead">Find WIDA materials by domain, jump straight to activities, or pick activities by grade, subject, and unit.</p>
-        <nav class="th-role-switch th-teacher-paths no-print" aria-label="Teacher programs">
-          <a class="th-role-pill is-bcpss" href="/bcpss-teachers/">
-            <strong>I'm a BCPSS Teacher</strong>
-            <span>Find language activities for your district curriculum by grade, subject and unit.</span>
-          </a>
-          <a class="th-role-pill is-literacy" href="/access-practice-lab/math-literacy">
-            <strong>Math Literacy Studio</strong>
-            <span>Teach a math skill, share interactive practice, and create materials for Grades 1–8.</span>
-          </a>
-        </nav>
-        <form class="th-search no-print" role="search" action="/access-practice-lab/search" method="get">
-          <input type="hidden" name="for" value="teacher" />
-          <label class="visually-hidden" for="thSearch">Search all teacher resources</label>
-          <svg class="ico" aria-hidden="true" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#search"></use></svg>
-          <input id="thSearch" name="q" type="search" placeholder="Search activities, printables, games and guides" autocomplete="off" />
-          <button type="submit" class="btn btn-primary">Search</button>
-        </form>
-        <p class="th-hero-links no-print">
-          <a href="/access-teacher/predictive/">WIDA Data Studio</a>
-          <a href="/access-teacher/classroom/">Classroom unit finder</a>
-          <a href="#thEsolHub">ESOL resources</a>
-          <a href="/access-practice-lab/access-prep" id="thAccessPrepBtn">ACCESS Prep</a>
-          <a href="/access-teacher/maker/">Sheet &amp; Card Maker</a>
-        </p>
+        <p class="lead">Choose ACCESS Prep by domain, classroom activities, or WIDA data tools.</p>
+        <div class="th-hero-bar no-print">
+          <form class="th-search" role="search" action="/access-practice-lab/search" method="get">
+            <input type="hidden" name="for" value="teacher" />
+            <label class="visually-hidden" for="thSearch">Search all teacher resources</label>
+            <svg class="ico" aria-hidden="true" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#search"></use></svg>
+            <input id="thSearch" name="q" type="search" placeholder="Search activities, printables, games and guides" autocomplete="off" />
+            <button type="submit" class="btn btn-primary">Search</button>
+          </form>
+          <nav class="th-role-switch th-teacher-paths" aria-label="Teacher programs">
+            <a class="th-role-pill is-bcpss" href="/bcpss-teachers/">
+              <strong>I'm a BCPSS Teacher</strong>
+              <span>Curriculum bridges by grade &amp; unit</span>
+            </a>
+            <a class="th-role-pill is-literacy" href="/access-practice-lab/math-literacy">
+              <strong>Math Literacy Studio</strong>
+              <span>Grades 1–8 math language practice</span>
+            </a>
+          </nav>
+        </div>
       </section>
 
       <nav class="th-views no-print" id="thViews" aria-label="Teacher Hub sections">
@@ -106,46 +101,62 @@
 
       <main id="teacher-main" class="th-page-content" tabindex="-1">
         <div id="view-start" class="th-panel" role="tabpanel" aria-labelledby="tab-start" tabindex="-1">
-          <section id="thEsolHub" class="th-esol-hub no-print" aria-label="WIDA materials by domain and activities"></section>
-          <section id="tcCommandCenter" class="tc-center no-print" aria-labelledby="tcTitle"></section>
-          <section id="thLibrary" class="th-library no-print" aria-labelledby="thLibraryTitle">
-            <div class="th-block-head">
-              <h2 id="thLibraryTitle" tabindex="-1">Go straight to</h2>
-              <p id="thLibraryLead">The resources teachers open most.</p>
+          <section id="thEsolHub" class="th-esol-hub no-print" aria-label="ESOL teacher workspace"></section>
+          <details id="thPlannerFold" class="th-more-fold no-print" open>
+            <summary>
+              <strong>Guided Task Planner &amp; Lesson Builder</strong>
+              <span>Build a 5-stage lesson pathway, differentiate for a student, or take the 3-step hub tour.</span>
+            </summary>
+            <div class="th-more-fold-body">
+              <section id="tcCommandCenter" class="tc-center" aria-labelledby="tcTitle"></section>
             </div>
-            <ul class="th-lib-grid" role="list">
-              <li data-lib-id="activities"><a class="th-lib-card" href="#activities" data-lib-target="activities">
-                <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#grid"></use></svg></span>
-                <span class="th-lib-text"><strong>Activities &amp; answer keys</strong><span>Filter by skill and level, build a playlist.</span></span></a></li>
-              <li data-lib-id="printables"><a class="th-lib-card" href="#printables" data-lib-target="printables">
-                <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#print"></use></svg></span>
-                <span class="th-lib-text"><strong>Printable packets</strong><span>Student and teacher packets, Word or PDF.</span></span></a></li>
-              <li data-lib-id="tests"><a class="th-lib-card" href="#tests" data-lib-target="tests">
-                <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#tests"></use></svg></span>
-                <span class="th-lib-text"><strong>Practice tests</strong><span>ACCESS-style tests for each domain.</span></span></a></li>
-              <li data-lib-id="weekly"><a class="th-lib-card" href="#weekly" data-lib-target="weekly">
-                <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#calendar"></use></svg></span>
-                <span class="th-lib-text"><strong>Road to ACCESS weekly links</strong><span>One link a week, with a family prompt.</span></span></a></li>
-              <li data-lib-id="content"><a class="th-lib-card" href="#accContent" data-lib-target="accContent">
-                <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#library"></use></svg></span>
-                <span class="th-lib-text"><strong>Content library</strong><span>Aligned content and coverage by domain.</span></span></a></li>
-              <li data-lib-id="forms"><a class="th-lib-card" href="#forms" data-lib-target="forms">
-                <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#list"></use></svg></span>
-                <span class="th-lib-text"><strong>Google Forms</strong><span>Self-grading forms for grades 6–8.</span></span></a></li>
-              <li data-lib-id="class"><a class="th-lib-card" href="#liveClass">
-                <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#classroom"></use></svg></span>
-                <span class="th-lib-text"><strong>Class code &amp; live class</strong><span>Join code, assignments and voice notes.</span></span></a></li>
-              <li data-lib-id="data"><a class="th-lib-card is-data" href="/access-teacher/predictive/">
-                <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#growth"></use></svg></span>
-                <span class="th-lib-text"><strong>WIDA Data Studio</strong><span>Import ACCESS scores and see class patterns.</span></span></a></li>
-              <li data-lib-id="card"><a class="th-lib-card" href="/access-teacher/classroom/">
-                <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#writing"></use></svg></span>
-                <span class="th-lib-text"><strong>Today's lesson kit</strong><span>Frames, word cards and a student link for any lesson.</span></span></a></li>
-              <li data-lib-id="bcpss"><a class="th-lib-card is-bcpss" href="/bcpss-teachers/">
-                <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#worlds"></use></svg></span>
-                <span class="th-lib-text"><strong>BCPSS Teacher Studio</strong><span>K–8 Wit &amp; Wisdom, Reveal Math, SABES &amp; IQWST language bridges.</span></span></a></li>
-            </ul>
-          </section>
+          </details>
+          <details id="thLibraryFold" class="th-more-fold no-print">
+            <summary>
+              <strong>All Teacher Hub Shortcuts</strong>
+              <span>Full quick-jump directory ordered for your role.</span>
+            </summary>
+            <div class="th-more-fold-body">
+              <section id="thLibrary" class="th-library" aria-labelledby="thLibraryTitle">
+                <div class="th-block-head">
+                  <h2 id="thLibraryTitle" tabindex="-1">Go straight to</h2>
+                  <p id="thLibraryLead">The resources teachers open most.</p>
+                </div>
+                <ul class="th-lib-grid" role="list">
+                  <li data-lib-id="activities"><a class="th-lib-card" href="#activities" data-lib-target="activities">
+                    <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#grid"></use></svg></span>
+                    <span class="th-lib-text"><strong>Activities &amp; answer keys</strong><span>Filter by skill and level, build a playlist.</span></span></a></li>
+                  <li data-lib-id="printables"><a class="th-lib-card" href="#printables" data-lib-target="printables">
+                    <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#print"></use></svg></span>
+                    <span class="th-lib-text"><strong>Printable packets</strong><span>Student and teacher packets, Word or PDF.</span></span></a></li>
+                  <li data-lib-id="tests"><a class="th-lib-card" href="#tests" data-lib-target="tests">
+                    <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#tests"></use></svg></span>
+                    <span class="th-lib-text"><strong>Practice tests</strong><span>ACCESS-style tests for each domain.</span></span></a></li>
+                  <li data-lib-id="weekly"><a class="th-lib-card" href="#weekly" data-lib-target="weekly">
+                    <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#calendar"></use></svg></span>
+                    <span class="th-lib-text"><strong>Road to ACCESS weekly links</strong><span>One link a week, with a family prompt.</span></span></a></li>
+                  <li data-lib-id="content"><a class="th-lib-card" href="#accContent" data-lib-target="accContent">
+                    <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#library"></use></svg></span>
+                    <span class="th-lib-text"><strong>Content library</strong><span>Aligned content and coverage by domain.</span></span></a></li>
+                  <li data-lib-id="forms"><a class="th-lib-card" href="#forms" data-lib-target="forms">
+                    <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#list"></use></svg></span>
+                    <span class="th-lib-text"><strong>Google Forms</strong><span>Self-grading forms for grades 6–8.</span></span></a></li>
+                  <li data-lib-id="class"><a class="th-lib-card" href="#liveClass">
+                    <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#classroom"></use></svg></span>
+                    <span class="th-lib-text"><strong>Class code &amp; live class</strong><span>Join code, assignments and voice notes.</span></span></a></li>
+                  <li data-lib-id="data"><a class="th-lib-card is-data" href="/access-teacher/predictive/">
+                    <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#growth"></use></svg></span>
+                    <span class="th-lib-text"><strong>WIDA Data Studio</strong><span>Import ACCESS scores and see class patterns.</span></span></a></li>
+                  <li data-lib-id="card"><a class="th-lib-card" href="/access-teacher/classroom/">
+                    <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#writing"></use></svg></span>
+                    <span class="th-lib-text"><strong>Today's lesson kit</strong><span>Frames, word cards and a student link for any lesson.</span></span></a></li>
+                  <li data-lib-id="bcpss"><a class="th-lib-card is-bcpss" href="/bcpss-teachers/">
+                    <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#worlds"></use></svg></span>
+                    <span class="th-lib-text"><strong>BCPSS Teacher Studio</strong><span>K–8 Wit &amp; Wisdom, Reveal Math, SABES &amp; IQWST language bridges.</span></span></a></li>
+                </ul>
+              </section>
+            </div>
+          </details>
         </div>
 
         <div id="view-teach" class="th-panel" role="tabpanel" aria-labelledby="tab-teach" tabindex="-1" hidden>
