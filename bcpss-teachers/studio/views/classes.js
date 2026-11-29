@@ -183,6 +183,8 @@ async function pageView(root, shell, cls) {
   dl("Subject", SUBJECT_PROFILE[cls.subject].label);
   dl("Curriculum", cls.curriculum);
   dl("Current unit", cls.unit);
+  dl("Unit start date", cls.startDate);
+  dl("Service model", cls.serviceModel?.replaceAll("-", " "));
   dl("Priority domains", cls.domainPriorities.join(", "));
   dl("Key language uses", cls.klus.join(", "));
   const tiered = Object.entries(cls.domainTiers).filter(([, t]) => t !== "mixed").map(([d, t]) => `${d}: ${TIERS.find((x) => x.id === t).short}`);
@@ -202,9 +204,47 @@ async function pageView(root, shell, cls) {
   root.append(
     h("p", {}, h("a", { href: "#/classes" }, "All classes")),
     h("h1", {}, cls.nickname),
-    h("p", { class: "st-row" }, h("a", { class: "st-btn st-btn-primary", href: `#/prepare?class=${encodeURIComponent(cls.id)}` }, "Prepare a lesson"), h("a", { class: "st-btn", href: `#/class/${encodeURIComponent(cls.id)}?edit=1` }, "Edit"), dup, del),
+    h("p", { class: "st-row" }, h("a", { class: "st-btn st-btn-primary", href: `#/prepare?class=${encodeURIComponent(cls.id)}` }, "Prepare a lesson"), h("a", { class: "st-btn", href: `#/class/${encodeURIComponent(cls.id)}?substitute=1` }, "Substitute view"), h("a", { class: "st-btn", href: `#/class/${encodeURIComponent(cls.id)}?edit=1` }, "Edit"), dup, del),
     h("div", { class: "st-two" }, h("section", { "aria-labelledby": "st-prof" }, h("h2", { id: "st-prof" }, "Profile"), distribution(cls), h("dl", { class: "st-dl" }, bits)), h("section", { "aria-labelledby": "st-path" }, h("h2", { id: "st-path" }, "Recommended pathway"), await pathwayBlock(cls, shell))),
     evidenceBlock(cls, shell),
+  );
+}
+
+function substituteView(root, shell, cls) {
+  const service = {
+    "co-teaching": "Co-teaching",
+    "push-in": "Push-in",
+    "pull-out": "Pull-out",
+    "sheltered-content": "Sheltered content",
+    "esol-class": "ESOL class",
+    "dual-language": "Dual language",
+  }[cls.serviceModel] || "Not set";
+  const back = h("a", { class: "st-btn st-no-print", href: `#/class/${encodeURIComponent(cls.id)}` }, "Back to class");
+  const print = h("button", { class: "st-btn st-btn-primary st-no-print", type: "button" }, "Print substitute plan");
+  print.addEventListener("click", () => window.print());
+  root.replaceChildren(
+    h("article", { class: "st-substitute" },
+      h("p", { class: "st-no-print st-row" }, back, print),
+      h("p", { class: "st-kicker" }, "BCPSS Teacher Studio · Independent resource"),
+      h("h1", {}, "Class plan for a guest teacher"),
+      h("h2", {}, cls.nickname),
+      h("dl", { class: "st-dl" },
+        h("dt", {}, "Grade and subject"), h("dd", {}, `${gradeLabel(cls.grade)} · ${SUBJECT_PROFILE[cls.subject].label}`),
+        cls.unit ? h("dt", {}, "Current unit") : null, cls.unit ? h("dd", {}, cls.unit) : null,
+        h("dt", {}, "Service model"), h("dd", {}, service),
+        cls.goals ? h("dt", {}, "Class goal" ) : null, cls.goals ? h("dd", {}, cls.goals) : null,
+      ),
+      h("h2", {}, "A simple lesson path"),
+      h("ol", {},
+        h("li", {}, "Open the lesson plan the classroom teacher left, or use the lesson link below."),
+        h("li", {}, "State the learning goal and let students think before inviting partner talk."),
+        h("li", {}, "Keep the grade-level task the same. Students may explain, draw, point, or write to show their thinking."),
+        h("li", {}, "Use the vocabulary and sentence frames in the lesson materials as optional supports."),
+        h("li", {}, "Close by asking students to share one idea they learned and one question they still have."),
+      ),
+      h("p", { class: "st-no-print" }, h("a", { class: "st-btn", href: `#/prepare?class=${encodeURIComponent(cls.id)}` }, "Open lesson preparation")),
+      h("p", { class: "st-hint" }, "This page contains class-level planning details only. It has no student names or roster."),
+    ),
   );
 }
 
@@ -215,6 +255,7 @@ export async function render({ root, params, shell }) {
       root.append(h("h1", {}, "That class is not on this device"), h("p", {}, "Classes are stored per browser. It may have been deleted, or created on another computer."), h("p", { class: "st-row" }, h("a", { class: "st-btn", href: "#/classes" }, "See my classes")));
       return;
     }
+    if (params.substitute === "1") return substituteView(root, shell, cls);
     return params.edit === "1" ? formView(root, shell, cls) : pageView(root, shell, cls);
   }
   if (params.new === "1") return formView(root, shell, null);

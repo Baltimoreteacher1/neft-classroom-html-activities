@@ -5,8 +5,14 @@ import { read, remove, write } from "./store.js";
 const KEY = "classes";
 const MAX_COUNT = 1000;
 export const DOMAIN_TIER_CHOICES = ["mixed", ...TIER_IDS];
+export const SERVICE_MODELS = Object.freeze(["co-teaching", "push-in", "pull-out", "sheltered-content", "esol-class", "dual-language"]);
 
 const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const isoDate = (v) => {
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return "";
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.valueOf()) && d.toISOString().slice(0, 10) === v ? v : "";
+};
 const num = (v) => {
   const n = Math.round(Number(v));
   return Number.isFinite(n) && n > 0 ? Math.min(n, MAX_COUNT) : 0;
@@ -26,6 +32,8 @@ export const blankProfile = () => ({
   subject: "",
   curriculum: "",
   unit: "",
+  startDate: "",
+  serviceModel: "",
   proficiencyMode: "count",
   proficiency: { ee: 0, dev: 0, exp: 0, br: 0 },
   domainPriorities: [],
@@ -48,6 +56,8 @@ export function normalize(raw = {}) {
     subject: SUBJECT_IDS.includes(raw.subject) ? raw.subject : "",
     curriculum: text(raw.curriculum, 120),
     unit: text(raw.unit, 120),
+    startDate: isoDate(raw.startDate),
+    serviceModel: SERVICE_MODELS.includes(raw.serviceModel) ? raw.serviceModel : "",
     proficiencyMode: raw.proficiencyMode === "percent" ? "percent" : "count",
     proficiency: Object.fromEntries(TIER_IDS.map((t) => [t, num(raw.proficiency?.[t])])),
     domainPriorities: DOMAINS.filter((d) => (raw.domainPriorities || []).includes(d)),

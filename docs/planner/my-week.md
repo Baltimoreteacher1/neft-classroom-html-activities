@@ -1,5 +1,16 @@
 # My Week planner (G-30)
 
+## Teacher Studio class spine
+
+The BCPSS Teacher Studio home now includes a local-only **My Week** section backed by the existing class profiles in
+`bcpss-teachers/studio/core/classes.js`. Profiles can optionally include the unit start date and service model. Class cards
+show the unit/week and link directly to lesson preparation, Language Lens, WIDA practice, and a student-free substitute view.
+The substitute view is printable from the browser. “Erase my classes” asks for a second click, then removes each profile and its
+associated locally stored class evidence. These details are not copied into planner URLs and are never sent to a server.
+
+The original `#/week` planning view below remains the minute-budgeted, stateless weekly lesson planner. The new home section
+is the teacher's class launcher; it does not replace that planner.
+
 Studio view `#/week`, API `GET /api/bcpss/week-plan`, pure logic in `shared/planner/`. Stateless: the query string is the plan
 (`unit, b12, b34, b56, block, days, seed, start, cal`), so a copied link regenerates the identical plan. Nothing is stored; only
 group counts are used, never a student.

@@ -1,9 +1,10 @@
 // Class profile form. Broad proficiency counts only: no names, no rosters, no student data of any kind.
 import { h } from "../core/dom.js";
-import { DOMAIN_TIER_CHOICES, blankProfile } from "../core/classes.js";
+import { DOMAIN_TIER_CHOICES, SERVICE_MODELS, blankProfile } from "../core/classes.js";
 import { DOMAINS, GRADES, GRADE_LABEL, KLUS, SUBJECTS, TIERS } from "../data/taxonomy.js";
 
 const tierName = (t) => (t === "mixed" ? "Mixed" : TIERS.find((x) => x.id === t).label);
+const SERVICE_LABELS = { "co-teaching": "Co-teaching", "push-in": "Push-in", "pull-out": "Pull-out", "sheltered-content": "Sheltered content", "esol-class": "ESOL class", "dual-language": "Dual language" };
 
 function field(id, label, control, { hint, error } = {}) {
   const described = [hint && `${id}-h`, error && `${id}-e`].filter(Boolean).join(" ");
@@ -28,6 +29,8 @@ export function readForm(form, base) {
     subject: f.get("subject"),
     curriculum: f.get("curriculum"),
     unit: f.get("unit"),
+    startDate: f.get("startDate"),
+    serviceModel: f.get("serviceModel"),
     proficiencyMode: f.get("mode"),
     proficiency: Object.fromEntries(TIERS.map((t) => [t.id, f.get(`prof-${t.id}`)])),
     domainPriorities: f.getAll("domainPriorities"),
@@ -50,6 +53,7 @@ export function classForm({ cls = blankProfile(), errors = {}, onSubmit, onCance
     field("cf-nick", "Class nickname", h("input", { id: "cf-nick", name: "nickname", type: "text", maxlength: "40", value: cls.nickname, autocomplete: "off", required: true }), { hint: 'For example "Period 3" or "Room 214".', error: errors.nickname }),
     h("div", { class: "st-grid-2" }, field("cf-grade", "Grade", select("cf-grade", "grade", GRADES.map((g) => [g, GRADE_LABEL[g]]), cls.grade, "Choose a grade"), { error: errors.grade }), field("cf-subject", "Subject", select("cf-subject", "subject", SUBJECTS.map((s) => [s.id, s.label]), cls.subject, "Choose a subject"), { error: errors.subject })),
     h("div", { class: "st-grid-2" }, field("cf-curr", "Curriculum (optional)", h("input", { id: "cf-curr", name: "curriculum", type: "text", maxlength: "120", value: cls.curriculum, autocomplete: "off" }), { hint: "The program or materials you teach from, in your own words." }), field("cf-unit", "Current unit (optional)", h("input", { id: "cf-unit", name: "unit", type: "text", maxlength: "120", value: cls.unit, autocomplete: "off" }))),
+    h("div", { class: "st-grid-2" }, field("cf-start-date", "Unit start date (optional)", h("input", { id: "cf-start-date", name: "startDate", type: "date", value: cls.startDate }), { hint: "Used to show the current teaching week on your home page." }), field("cf-service-model", "Service model (optional)", select("cf-service-model", "serviceModel", SERVICE_MODELS.map((v) => [v, SERVICE_LABELS[v]]), cls.serviceModel, "Choose a service model"))),
     h(
       "fieldset",
       {},

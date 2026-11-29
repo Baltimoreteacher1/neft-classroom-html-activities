@@ -716,7 +716,7 @@ describe("home and find views", () => {
       "Prepare my class",
       "Launch an activity",
     ]);
-    assert.equal(root().querySelector(".st-strip"), null);
+    assert.equal(root().querySelector('.st-strip[aria-labelledby="st-pickup"]'), null);
     assert.equal(root().querySelector('[aria-current="true"]'), null);
     assert.deepEqual(text(".st-band h3"), ["Grades K–2", "Grades 3–5", "Grades 6–8"]);
     const grades = text(".st-band .st-pick");
@@ -741,6 +741,30 @@ describe("home and find views", () => {
       root().querySelector('a.st-pick[href="#/find?grade=6"]').getAttribute("aria-current"),
       "true",
     );
+  });
+  it("My Week shows local class setup and one-tap teaching links, with an explicit erase", async () => {
+    const { render } = await S("views/home.js");
+    const { cls } = classes.saveClass({
+      nickname: "Period 2",
+      grade: "5",
+      subject: "ela",
+      unit: "Argument writing",
+      startDate: "2026-11-16",
+      serviceModel: "push-in",
+    });
+    await render({ root: root(), params: {}, shell });
+    const card = root().querySelector(".st-my-week-card");
+    assert.match(card.textContent, /Period 2 · Grade 5 · ELA/);
+    assert.match(card.textContent, /Week 2/);
+    assert.ok(card.querySelector(`a[href="#/prepare?class=${cls.id}"]`));
+    assert.ok(card.querySelector('a[href="#/lens?grade=5&subject=ela"]'));
+    assert.ok(card.querySelector(`a[href="#/wida/path?class=${cls.id}"]`));
+    assert.ok(card.querySelector(`a[href="#/class/${cls.id}?substitute=1"]`));
+    const erase = root().querySelector(".st-my-week .st-btn-danger");
+    erase.click();
+    assert.match(erase.textContent, /Confirm/);
+    erase.click();
+    assert.equal(classes.listClasses().length, 0);
   });
   it("find: seed units plus studio lessons for a district-referenced combination", async () => {
     const { render } = await S("views/find.js");
@@ -857,12 +881,20 @@ describe("classes views", () => {
     f.querySelector('[name="grade"]').value = "7";
     f.querySelector('[name="subject"]').value = "science";
     f.querySelector('[name="prof-dev"]').value = "6";
+    f.querySelector('[name="startDate"]').value = "2026-11-16";
+    f.querySelector('[name="serviceModel"]').value = "push-in";
     f.dispatchEvent(new window.Event("submit", { cancelable: true }));
     const saved = classes.listClasses();
     assert.equal(saved.length, 1);
     assert.deepEqual(
-      [saved[0].nickname, saved[0].grade, saved[0].proficiency.dev],
-      ["Period 5", "7", 6],
+      [
+        saved[0].nickname,
+        saved[0].grade,
+        saved[0].proficiency.dev,
+        saved[0].startDate,
+        saved[0].serviceModel,
+      ],
+      ["Period 5", "7", 6, "2026-11-16", "push-in"],
     );
   });
   it("class page renders the profile and degrades when dash.js and evidence.js are absent", async () => {
@@ -885,5 +917,20 @@ describe("classes views", () => {
     const { render } = await S("views/classes.js");
     await render({ root: root(), params: { route: "class", id: "c-nope" }, shell });
     assert.match(root().querySelector("h1").textContent, /not on this device/);
+  });
+  it("substitute view prints a student-free one-page teaching path", async () => {
+    const { render } = await S("views/classes.js");
+    const { cls } = classes.saveClass({
+      nickname: "Room 204",
+      grade: "4",
+      subject: "science",
+      unit: "Plants",
+      serviceModel: "co-teaching",
+    });
+    await render({ root: root(), params: { route: "class", id: cls.id, substitute: "1" }, shell });
+    assert.match(root().textContent, /Class plan for a guest teacher/);
+    assert.match(root().textContent, /Keep the grade-level task the same/);
+    assert.match(root().textContent, /no student names or roster/);
+    assert.ok(root().querySelector("button")?.textContent.includes("Print substitute plan"));
   });
 });

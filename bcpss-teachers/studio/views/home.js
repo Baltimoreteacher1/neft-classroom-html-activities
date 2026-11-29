@@ -110,6 +110,59 @@ function contextLine(shell, prefs) {
   );
 }
 
+function teachingWeek(startDate) {
+  if (!startDate) return "Add a unit start date in the class profile";
+  const start = new Date(`${startDate}T00:00:00Z`);
+  const today = new Date();
+  const utcToday = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
+  const monday = (date) => {
+    const d = new Date(date);
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    return d;
+  };
+  const weeks = Math.floor((monday(utcToday) - monday(start)) / 604800000) + 1;
+  return weeks < 1 ? `Starts ${new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }).format(start)}` : `Week ${weeks}`;
+}
+
+function myWeek(shell) {
+  const classes = shell.classes?.listClasses?.() || [];
+  const add = h("a", { class: "st-btn st-btn-primary", href: "#/classes?new=1" }, "Add a class");
+  const head = h("div", { class: "st-row st-week-head" }, h("div", {}, h("h2", { id: "st-my-week-title" }, "My Week"), h("p", { class: "st-hint" }, "Your class plans stay on this device.")), add);
+  if (!classes.length) return h("section", { class: "st-strip st-my-week", "aria-labelledby": "st-my-week-title" }, head, h("p", {}, "Set up a class once to put today’s teaching links here."));
+  const cards = classes.map((c) => {
+    const q = `grade=${encodeURIComponent(c.grade)}&subject=${encodeURIComponent(c.subject)}`;
+    const title = [c.nickname, c.grade === "K" ? "Kindergarten" : `Grade ${c.grade}`, c.subject.toUpperCase()].join(" · ");
+    const unit = c.unit || "Choose a unit";
+    return h("li", {}, h("article", { class: "st-card st-my-week-card" },
+      h("h3", {}, h("a", { href: `#/class/${encodeURIComponent(c.id)}` }, title)),
+      h("p", { class: "st-meta" }, unit, " · ", teachingWeek(c.startDate), c.serviceModel ? ` · ${c.serviceModel.replaceAll("-", " ")}` : ""),
+      h("div", { class: "st-row" },
+        h("a", { class: "st-btn st-btn-primary", href: `#/prepare?class=${encodeURIComponent(c.id)}` }, "Today's lesson"),
+        h("a", { class: "st-btn", href: `#/lens?${q}` }, "Language Lens"),
+        h("a", { class: "st-btn", href: `#/wida/path?class=${encodeURIComponent(c.id)}` }, "WIDA practice"),
+      ),
+      h("p", { class: "st-hint" }, h("a", { href: `#/class/${encodeURIComponent(c.id)}?substitute=1` }, "Substitute view · print")),
+    ));
+  });
+  const erase = h("button", { class: "st-btn st-btn-danger", type: "button" }, "Erase my classes");
+  let armed = false;
+  erase.addEventListener("click", () => {
+    if (!armed) {
+      armed = true;
+      erase.textContent = "Confirm: erase classes and class evidence";
+      return;
+    }
+    for (const c of classes) shell.classes.deleteClass(c.id);
+    shell.announce?.("Saved classes and related class evidence were erased from this device.");
+    shell.nav?.("#/");
+  });
+  return h("section", { class: "st-strip st-my-week", "aria-labelledby": "st-my-week-title" },
+    head,
+    h("ul", { class: "st-class-grid", "aria-label": "My classes this week" }, cards),
+    h("p", { class: "st-hint" }, erase, " Removing classes also removes their locally saved class evidence."),
+  );
+}
+
 export async function render({ root, shell }) {
   const prefs = shell.prefs.getPrefs();
   shell.setTitle("Home");
@@ -122,6 +175,7 @@ export async function render({ root, shell }) {
       h("p", { class: "st-lede" }, "Lessons, vocabulary, activities and class supports for Baltimore City teachers, kindergarten through grade 8, in every subject."),
       contextLine(shell, prefs),
     ),
+    myWeek(shell),
     h("section", { class: "st-primary", "aria-label": "Start here" }, PRIMARY.map(primaryCard)),
     ...(strip ? [strip] : []),
     gradeBrowser(prefs),
