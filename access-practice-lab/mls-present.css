@@ -1,0 +1,496 @@
+/* Math Literacy Studio, Class mode: a projector view for teachers. Navy #17324D, teal #1FA6A2 (text-safe #0B6B68),
+   warm off-white #F7F4EC, amber #F2C15B, text #24323F. 44px targets, visible focus, no motion, no timers. */
+
+/* Stage chrome: the brand and the language switch stay; every other control that competes with the board goes. */
+body[data-lab-chrome="stage"]
+  :is(
+    .top-aud,
+    .grade-select,
+    .lab-search-btn,
+    .lab-read-btn,
+    .lab-voice-btn,
+    .lab-comfort-btn,
+    .lab-utilities,
+    #tlpControlBar,
+    #labSectionBar
+  ) {
+  display: none !important;
+}
+
+body[data-lab-chrome="stage"] .lab-main {
+  width: min(112rem, 100%);
+}
+
+.ml-page.ml-pr-page {
+  max-inline-size: none;
+}
+
+.ml-present {
+  --pr-navy: #17324d;
+  --pr-teal: #0b6b68; /* the text-safe teal: 5:1 or better on white and on the off-white */
+  --pr-teal-fill: #1fa6a2;
+  --pr-paper: #f7f4ec;
+  --pr-amber: #f2c15b;
+  --pr-ink: #24323f;
+  --pr-line: #c9c3b4;
+  --pr-scale: 1;
+  box-sizing: border-box;
+  color: var(--pr-ink);
+  background: var(--pr-paper);
+  overflow-wrap: anywhere;
+}
+
+.ml-present:fullscreen {
+  overflow: auto;
+  padding: 1rem clamp(1rem, 3vw, 3rem);
+}
+
+.ml-pr-body {
+  display: grid;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  min-block-size: 70vh;
+  align-content: start;
+}
+
+.ml-pr-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- toolbar */
+.ml-pr-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ml-pr-title {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+
+.ml-pr-eyebrow {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--pr-teal);
+}
+
+/* In English + Spanish the two languages read on one line, joined by a slash. */
+.ml-pr-eyebrow :is(.bi-pair, .bi-es) {
+  display: inline;
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+.ml-pr-eyebrow .bi-es::before {
+  content: " / ";
+}
+
+.ml-present .ml-pr-title h1 {
+  margin: 0;
+  color: var(--pr-navy);
+  font-size: clamp(1.15rem, 0.9rem + 1vw, 1.75rem);
+  line-height: 1.2;
+}
+
+.ml-pr-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.ml-pr-group {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+/* ---- buttons */
+.ml-pr-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  box-sizing: border-box;
+  min-block-size: 3.25rem;
+  min-inline-size: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--pr-navy);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--pr-navy);
+  font-family: inherit;
+  font-size: clamp(1.05rem, 0.9rem + 0.6vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ml-pr-btn.ml-pr-sm {
+  min-block-size: 2.75rem;
+  padding: 0.25rem 0.9rem;
+  font-size: 1rem;
+}
+
+.ml-pr-btn:hover {
+  background: #fff7dc;
+}
+
+.ml-pr-btn.is-primary {
+  background: var(--pr-navy);
+  color: #fff;
+}
+
+.ml-pr-btn.is-primary:hover {
+  background: #0f2438;
+}
+
+.ml-pr-btn[aria-pressed="true"] {
+  background: var(--pr-navy);
+  color: #fff;
+}
+
+.ml-pr-btn[aria-expanded="true"]:not(.is-primary) {
+  background: var(--pr-amber);
+}
+
+.ml-pr-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ml-pr-back {
+  flex-direction: row;
+  gap: 0.5rem;
+}
+
+.ml-pr-btn .bi-es {
+  margin: 0;
+  color: inherit;
+  font-size: 0.78em;
+  font-weight: 600;
+}
+
+.ml-present :is(a, button, summary):focus-visible,
+.ml-present h2:focus-visible {
+  outline: 4px solid var(--pr-navy);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px var(--pr-amber);
+}
+
+/* ---- the problem */
+.ml-pr-card {
+  display: grid;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  padding: clamp(1rem, 3vw, 2.5rem);
+  border: 3px solid var(--pr-navy);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 6px 0 var(--pr-line);
+}
+
+.ml-pr-count {
+  margin: 0;
+  color: var(--pr-teal);
+  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.5rem);
+  font-weight: 800;
+}
+
+.ml-present .ml-pr-question {
+  margin: 0;
+  color: var(--pr-navy);
+  font-size: calc(clamp(1.75rem, 1rem + 4vw, 4rem) * var(--pr-scale));
+  font-weight: 800;
+  line-height: 1.2;
+  hyphens: auto;
+}
+
+.ml-present .ml-pr-question:focus {
+  outline: none;
+}
+
+.ml-present .ml-pr-question:focus-visible {
+  outline: 4px solid var(--pr-navy);
+}
+
+.ml-present .ml-pr-second {
+  margin: 0;
+  color: var(--pr-ink);
+  font-size: calc(clamp(1.25rem, 0.9rem + 2.4vw, 2.5rem) * var(--pr-scale));
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.ml-pr-note {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.ml-pr-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ml-pr-choices li {
+  min-inline-size: 4rem;
+  padding: 0.5rem 1.25rem;
+  border: 3px solid var(--pr-navy);
+  border-radius: 14px;
+  background: var(--pr-paper);
+  color: var(--pr-navy);
+  font-size: calc(clamp(1.5rem, 1rem + 2.5vw, 2.75rem) * var(--pr-scale));
+  font-weight: 800;
+  text-align: center;
+}
+
+.ml-pr-choices li.is-answer {
+  background: var(--pr-amber);
+}
+
+.ml-pr-choices li.is-answer::before {
+  content: "✓ ";
+}
+
+.ml-pr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* ---- answer, partner talk, math words */
+.ml-pr-answer,
+.ml-pr-panel {
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  border-radius: 14px;
+  background: var(--pr-paper);
+  border-inline-start: 10px solid var(--pr-teal);
+}
+
+.ml-pr-answer {
+  border-inline-start-color: var(--pr-amber);
+}
+
+.ml-pr-label {
+  margin: 0;
+  color: var(--pr-teal);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.ml-pr-value {
+  margin: 0.25rem 0 0;
+  color: var(--pr-navy);
+  font-size: calc(clamp(1.75rem, 1rem + 3.2vw, 3.5rem) * var(--pr-scale));
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.ml-pr-why,
+.ml-pr-prompt,
+.ml-pr-words {
+  font-size: calc(clamp(1.1rem, 0.95rem + 0.8vw, 1.6rem) * var(--pr-scale));
+  line-height: 1.4;
+}
+
+.ml-pr-why {
+  margin: 0.75rem 0 0;
+}
+
+.ml-pr-frame {
+  margin: 0.5rem 0 0;
+  color: var(--pr-navy);
+  font-size: calc(clamp(1.4rem, 1rem + 1.8vw, 2.4rem) * var(--pr-scale));
+  font-weight: 700;
+}
+
+.ml-pr-prompt {
+  margin: 0;
+}
+
+.ml-pr-steps {
+  margin-block-start: 0.75rem;
+  font-size: 1.15rem;
+}
+
+.ml-pr-steps summary {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.ml-pr-words {
+  display: grid;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+}
+
+.ml-pr-words dt {
+  color: var(--pr-navy);
+  font-weight: 800;
+}
+
+.ml-pr-words dd {
+  margin: 0 0 0.75rem;
+}
+
+.ml-pr-words .bi-es {
+  color: inherit;
+}
+
+@media (min-width: 52rem) {
+  .ml-pr-words {
+    grid-template-columns: minmax(10rem, max-content) 1fr;
+  }
+}
+
+/* ---- pictures for the early grades */
+.ml-pr-dots {
+  inline-size: min(22rem, 80%);
+  block-size: auto;
+  color: var(--pr-navy);
+}
+
+.ml-pr-counters {
+  color: var(--pr-navy);
+  font-size: calc(clamp(1.8rem, 1rem + 3vw, 3rem) * var(--pr-scale));
+  letter-spacing: 0.15em;
+  line-height: 1.3;
+}
+
+.ml-pr-coins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: calc(clamp(1.4rem, 1rem + 2vw, 2.4rem) * var(--pr-scale));
+  font-weight: 700;
+}
+
+.ml-pr-table {
+  border-collapse: collapse;
+  font-size: calc(clamp(1.2rem, 1rem + 1.5vw, 2rem) * var(--pr-scale));
+}
+
+.ml-pr-table :is(th, td) {
+  padding: 0.4rem 1rem;
+  border: 2px solid var(--pr-navy);
+  text-align: start;
+}
+
+.ml-pr-table th {
+  background: var(--pr-paper);
+}
+
+.ml-present .ml-pr-end h2 {
+  margin: 0;
+  color: var(--pr-navy);
+  font-size: calc(clamp(1.75rem, 1rem + 4vw, 4rem) * var(--pr-scale));
+}
+
+.ml-present .ml-pr-end h2:focus {
+  outline: none;
+}
+
+/* ---- navigation: untimed, so progress is only where you are */
+.ml-pr-nav {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ml-pr-nav .ml-pr-btn {
+  min-inline-size: clamp(7rem, 22vw, 14rem);
+  min-block-size: 3.75rem;
+  flex-direction: row;
+  gap: 0.6rem;
+}
+
+.ml-pr-steps-dots {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ml-pr-steps-dots li {
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  border: 2px solid var(--pr-navy);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.ml-pr-steps-dots li.is-done {
+  background: var(--pr-teal-fill);
+}
+
+.ml-pr-steps-dots li.is-current {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  border-radius: 4px;
+  background: var(--pr-navy);
+}
+
+.ml-pr-keys {
+  margin: 0;
+  font-size: 1rem;
+  text-align: center;
+}
+
+@media (max-width: 30rem) {
+  .ml-pr-nav {
+    flex-wrap: wrap;
+  }
+
+  .ml-pr-steps-dots {
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  .ml-pr-nav .ml-pr-btn {
+    flex: 1 1 8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ml-present *,
+  .ml-present *::before,
+  .ml-present *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .ml-pr-tools,
+  .ml-pr-nav,
+  .ml-pr-keys,
+  .ml-pr-actions {
+    display: none;
+  }
+}

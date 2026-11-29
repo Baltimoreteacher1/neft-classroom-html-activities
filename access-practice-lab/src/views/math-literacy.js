@@ -29,6 +29,8 @@ import { optsFromParsed, parseQuery, searchResources } from "../mls/search.js";
 import * as Store from "../mls/store.js";
 import * as Builder from "./math-literacy-builder.js";
 import * as Play from "./math-literacy-play.js";
+import * as Today from "./math-literacy-today.js";
+import * as Present from "./math-literacy-present.js";
 import * as Fluency from "./math-literacy-fluency.js";
 import { fluencyForSkill } from "../mls/fluency-map.js";
 import { generate } from "../mls/families.js";
@@ -43,6 +45,7 @@ export const mh = (p = "", q = null) => {
   const path = p ? p.split("/").map(pathId).join("/") : "";
   return `${ROOT}${path ? `/${path}` : ""}${qs ? `?${qs}` : ""}`;
 };
+let words;
 const param = (k) => new URLSearchParams(location.search).get(k) || "";
 const SUPPORTS = [
   ["more", "More support", "Simpler wording, pictures, a word bank and a first step. The mathematics stays at grade level."],
@@ -179,6 +182,7 @@ async function landing(ctx, I) {
       <a class="card ml-door" href="${mh("create")}">${icon("writing")}<strong>Create a resource</strong><span>Choose a skill and a material, adjust a little, preview, then print or download.</span></a>
       <a class="card ml-door" href="${mh("support")}">${icon("help")}<strong>Support a learner</strong><span>Say what you notice. Get a quick check, resources and a short plan.</span></a>
     </section>
+    ${Today.quickStart(Today.quickSkills(idx, (id) => mh(`skill/${id}`)))}
     ${last ? html`<section class="panel ml-resume"><h2>Continue where you left off</h2><p><a class="btn primary" href="${recipeHref(last)}">${icon("arrow-right")} ${await recipeTitle(last)}</a></p></section>` : ""}
     ${recents.length ? html`<section class="panel"><h2>Recent</h2><ul class="ml-list">${recents.map((x) => html`<li><a href="${recipeHref(x.r)}">${x.title}</a></li>`)}</ul></section>` : ""}
     ${st.saved.length ? html`<section class="panel"><h2>Saved</h2><ul class="ml-list">${st.saved.slice(0, 4).map((x) => html`<li><a href="${savedHref(x)}">${x.name}</a></li>`)}</ul><p><a href="${mh("collections")}">All saved resources and collections</a></p></section>` : ""}
@@ -229,6 +233,7 @@ async function skillPage(ctx, I, id) {
         <p><button type="button" class="btn small" data-ml-fav="${id}" aria-pressed="${fav}">${icon("star")} ${fav ? "Favorite skill" : "Add to favorites"}</button></p>
         ${supportControl()}
       </header>
+      ${Today.teachToday(ctx, skill, fluencyHelpers)}
       <section class="panel"><h2>How much time do you have?</h2>
         <ul class="ml-seqs">${seqIds.map((s) => html`<li><a class="ml-res-link" href="${mh(`resource/${id}/lesson-sequence`, { variant: s, support: supportOf() === "standard" ? "" : supportOf() })}"><strong>${SEQ[s]}</strong><span class="fine">${sequenceSteps(skill, s).reduce((a, x) => a + x.minutes, 0)} minutes · ${sequenceSteps(skill, s).length} step${sequenceSteps(skill, s).length > 1 ? "s" : ""}</span></a></li>`)}</ul>
         <p class="fine">Take any step on its own. You do not have to follow the whole sequence.</p></section>
@@ -406,6 +411,12 @@ export async function render(ctx) {
       return { title: out.title, html: html`<div class="ml-page">${out.html}</div>` };
     }
     if (id === "fluency") return await Fluency.render(ctx, I, sub, sub2, { ...fluencyHelpers, wrap, backLink });
+    if (id === "words") {
+      // The Word Lab carries its own problem data; load it only on its own page.
+      words = await import("./math-literacy-words.js");
+      return { ...(await words.render(ctx, I, sub, { ...fluencyHelpers, wrap, backLink, mh })), chrome: "activity" };
+    }
+    if (id === "present") return await Present.render(ctx, I, sub, sub2, { ...fluencyHelpers, wrap, backLink });
     if (id === "family") return await Family.render(ctx, I, sub, { crumbs, backLink, mh, param, wrap });
     if (["resource", "packet"].includes(id)) return await Builder.render(ctx, I, id, sub, sub2, { crumbs, backLink, mh, param, supportOf, PREBUILT, TYPE_BLURB });
     if (["learn", "play", "tool"].includes(id)) return await Play.render(ctx, I, id, sub, sub2, { crumbs, backLink, mh, param, supportOf, ENGINES });
@@ -453,6 +464,7 @@ function familyProblem(c) {
 // ---------------------------------------------------------------------------------------------------------------- events
 let formT = 0;
 export function onClick(e, ctx) {
+  if (Today.onClick(e)) return true;
   const pl = Play.onClick?.(e, ctx);
   if (pl) return true;
   const b = Builder.onClick?.(e, ctx);
@@ -498,6 +510,7 @@ export function onClick(e, ctx) {
 }
 import { toHtml as toHtmlText } from "../util.js";
 export function onChange(e, ctx) {
+  if (Today.onChange(e) || Today.onChangeSkill(e)) return true;
   if (Builder.onChange?.(e, ctx)) return true;
   const sup = e.target.closest("[data-ml-support]");
   if (sup) {
@@ -550,6 +563,8 @@ export function onSubmit(e, ctx) {
 export function mount(root, ctx) {
   Play.mount?.(root, ctx);
   Fluency.mount(root, ctx);
+  Present.mount(root, ctx);
+  if (ctx.route.id === "words") words?.mount(root, ctx);
   const form = root.querySelector("[data-ml-search]");
   if (form && !form.dataset.wired) {
     form.dataset.wired = "1";
@@ -566,6 +581,8 @@ export function mount(root, ctx) {
 export function unmount() {
   Play.unmount?.();
   Fluency.unmount();
+  Present.unmount();
+  words?.unmount();
   Builder.unmount?.();
 }
 export { loadAll, loadGrade, loadInventory, ROLE_MAP, BANDS, buildResource };

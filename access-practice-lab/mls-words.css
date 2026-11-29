@@ -1,0 +1,557 @@
+/* ACCESS Practice Lab: Math Literacy Studio, Word Problem Lab (/math-literacy/words/<skill>).
+   Palette: navy #17324D, teal #1FA6A2 (fill) / #0F7E7B (text and lines), warm off-white #F7F4EC, amber #F2C15B, text #24323F.
+   No violet, purple or indigo. Targets are at least 44px, feedback is a word AND a mark, marks differ by SHAPE as well as colour,
+   focus is always visible, nothing animates and nothing is timed. */
+
+.mlw,
+.mlw-sheet {
+  --mlw-navy: #17324d;
+  --mlw-teal: #0f7e7b;
+  --mlw-teal-fill: #1fa6a2;
+  --mlw-teal-soft: #e0f3f2;
+  --mlw-paper: #f7f4ec;
+  --mlw-amber: #f2c15b;
+  --mlw-amber-soft: #fbeab9;
+  --mlw-ink: #24323f;
+  --mlw-line: #b9b3a3;
+  --mlw-muted: #3f4d59;
+  color: var(--mlw-ink);
+}
+.mlw {
+  display: grid;
+  gap: 0.9rem;
+  max-inline-size: 62rem;
+}
+.mlw h1,
+.mlw h2 {
+  color: var(--mlw-navy);
+}
+.mlw h3,
+.mlw h4 {
+  color: var(--mlw-navy);
+  margin-block: 0.7rem 0.3rem;
+}
+.mlw .panel {
+  background: #fff;
+  border: 1px solid var(--mlw-line);
+  border-radius: 10px;
+  padding: 1rem;
+  margin: 0;
+}
+.mlw .lead {
+  font-size: 1.1rem;
+  margin-block: 0.3rem 0;
+}
+.mlw .fine {
+  font-size: 1rem;
+  color: var(--mlw-muted);
+}
+.mlw :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--mlw-navy);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--mlw-amber);
+}
+.mlw :is(.btn, select, input[type="text"], textarea) {
+  min-block-size: 2.75rem;
+  font: inherit;
+}
+.mlw :is(input[type="text"], textarea, select) {
+  box-sizing: border-box;
+  border: 2px solid var(--mlw-navy);
+  border-radius: 6px;
+  padding: 0.35rem 0.6rem;
+  background: #fff;
+  color: var(--mlw-ink);
+}
+.mlw textarea {
+  inline-size: 100%;
+  resize: vertical;
+}
+.mlw .btn.primary {
+  background: var(--mlw-navy);
+  color: #fff;
+  border-color: var(--mlw-navy);
+}
+.mlw .ml-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.mlw-w {
+  text-align: center;
+}
+.mlw-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-block: 0.6rem;
+}
+.mlw-tip {
+  border-inline-start: 4px solid var(--mlw-teal);
+  padding: 0.4rem 0.8rem;
+  background: var(--mlw-paper);
+  margin-block: 0.6rem;
+}
+.mlw .ml-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: end;
+}
+.mlw .ml-inline label {
+  display: grid;
+  gap: 0.2rem;
+  font-weight: 600;
+}
+.mlw-lang .lang-switch {
+  display: inline-flex;
+}
+
+/* problems */
+.mlw-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+}
+.mlw-count {
+  margin: 0;
+  font-weight: 700;
+  color: var(--mlw-navy);
+}
+.mlw-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mlw-dots .btn {
+  min-inline-size: 2.75rem;
+}
+.mlw-dots .btn[aria-current="true"] {
+  background: var(--mlw-navy);
+  color: #fff;
+  border-color: var(--mlw-navy);
+}
+
+/* the five tools: each has a colour AND a shape */
+.mlw-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.4rem;
+}
+.mlw-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  padding: 0.25rem 0.7rem;
+  border: 2px solid var(--mlw-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--mlw-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.mlw-tool[aria-pressed="true"] {
+  border-color: var(--mlw-navy);
+  background: var(--mlw-paper);
+  box-shadow: inset 0 -4px 0 var(--mlw-navy);
+  font-weight: 700;
+}
+.mlw-key {
+  color: var(--mlw-muted);
+  font-weight: 400;
+}
+.mlw-sample {
+  display: inline-block;
+  padding: 0.1rem 0.35rem;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  line-height: 1.3;
+  font-size: 1rem;
+}
+.mlw-s-box,
+.mlw-w[data-mark="numbers"] {
+  border-color: var(--mlw-teal);
+  background: var(--mlw-teal-soft);
+}
+.mlw-s-wavy,
+.mlw-w[data-mark="units"] {
+  text-decoration: underline wavy var(--mlw-navy) 2px;
+  text-underline-offset: 0.3em;
+}
+.mlw-s-highlight,
+.mlw-w[data-mark="question"] {
+  background: var(--mlw-amber-soft);
+  box-shadow: inset 0 -5px 0 var(--mlw-amber);
+}
+.mlw-s-double,
+.mlw-w[data-mark="clues"] {
+  text-decoration: underline double var(--mlw-teal) 3px;
+  text-underline-offset: 0.25em;
+  font-weight: 700;
+}
+.mlw-s-strike,
+.mlw-w[data-mark="extra"] {
+  text-decoration: line-through 2px var(--mlw-ink);
+  color: var(--mlw-muted);
+  background: #ecebe4;
+}
+
+/* the problem text: every word is a 44px target */
+.mlw-text {
+  font-size: 1.3rem;
+  line-height: 1.5;
+  margin-block: 0.5rem;
+  max-inline-size: 46rem;
+}
+.mlw-w {
+  display: inline-block;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  padding: 0.3rem 0.25rem;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.mlw-w:hover {
+  background: #efece2;
+}
+.mlw-es-box {
+  border-top: 1px solid var(--mlw-line);
+  margin-block-start: 0.6rem;
+  padding-block-start: 0.4rem;
+}
+.mlw-es {
+  font-size: 1.1rem;
+  max-inline-size: 46rem;
+}
+.mlw-marks-fb:empty {
+  display: none;
+}
+.mlw-marks-fb {
+  border: 2px solid var(--mlw-navy);
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+  background: var(--mlw-paper);
+}
+.mlw-fb-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.mlw-fb-list li {
+  border-inline-start: 5px solid var(--mlw-teal);
+  padding-inline-start: 0.6rem;
+}
+.mlw-fb-list li.look {
+  border-inline-start: 5px dashed var(--mlw-navy);
+}
+
+/* the stepper */
+.mlw-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mlw-step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: 100%;
+  box-sizing: border-box;
+  min-block-size: 2.75rem;
+  padding: 0.3rem 0.6rem;
+  border: 2px solid var(--mlw-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--mlw-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.mlw-step[aria-current="step"] {
+  background: var(--mlw-navy);
+  border-color: var(--mlw-navy);
+  color: #fff;
+}
+.mlw-step-n {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1.7rem;
+  block-size: 1.7rem;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  font-weight: 700;
+}
+.mlw-step-sub {
+  font-size: 0.95rem;
+}
+.mlw-strategy {
+  margin-block-end: 0.5rem;
+}
+.mlw-ask {
+  font-weight: 700;
+  margin-block: 0.2rem;
+}
+.mlw-frames {
+  margin-block: 0.3rem;
+  padding-inline-start: 1.2rem;
+}
+.mlw-reveal {
+  border: 1px solid var(--mlw-line);
+  border-radius: 8px;
+  padding: 0.3rem 0.8rem;
+  margin-block: 0.6rem;
+  background: var(--mlw-paper);
+}
+.mlw-reveal summary {
+  min-block-size: 2.75rem;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--mlw-navy);
+}
+.mlw-check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  min-block-size: 2.75rem;
+  padding-block: 0.2rem;
+}
+.mlw-check input {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  flex: none;
+  margin-block-start: 0.5rem;
+  accent-color: var(--mlw-teal);
+}
+.mlw-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0.3rem 0;
+}
+
+/* solve */
+.mlw-answer-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.mlw-answer-row input {
+  inline-size: min(100%, 14rem);
+  font-size: 1.2rem;
+}
+.mlw-unit {
+  font-weight: 700;
+}
+.mlw-label {
+  display: block;
+  font-weight: 700;
+  margin-block: 0.5rem 0.2rem;
+}
+.mlw-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.5rem;
+}
+.mlw-choice[aria-pressed="true"] {
+  background: var(--mlw-navy);
+  color: #fff;
+  border-color: var(--mlw-navy);
+}
+.mlw-fb:empty {
+  display: none;
+}
+.mlw-fb {
+  border: 2px solid var(--mlw-navy);
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+  margin-block: 0.5rem;
+}
+.mlw-fb-ok {
+  border-color: var(--mlw-teal);
+  background: var(--mlw-teal-soft);
+}
+.mlw-fb-try {
+  border-style: dashed;
+  background: var(--mlw-paper);
+}
+.mlw-hint-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.mlw-hint-list > li {
+  border-inline-start: 5px solid var(--mlw-amber);
+  padding-inline-start: 0.7rem;
+}
+.mlw-think {
+  padding-inline-start: 1.4rem;
+}
+.mlw-answer-line {
+  font-size: 1.15rem;
+}
+
+/* write */
+.mlw-chipset h4 {
+  margin-block: 0.7rem 0.3rem;
+}
+.mlw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block: 0.3rem;
+}
+.mlw-chip {
+  min-block-size: 2.75rem;
+  padding: 0.2rem 0.8rem;
+  border: 2px solid var(--mlw-navy);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--mlw-navy);
+  font: inherit;
+  cursor: pointer;
+}
+.mlw-chip:hover {
+  background: var(--mlw-paper);
+}
+.mlw-paragraph {
+  padding-inline-start: 1.3rem;
+}
+.mlw-teacher-note {
+  margin-block-start: 1rem;
+}
+.mlw-teacher summary {
+  min-block-size: 2.75rem;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--mlw-navy);
+}
+
+@media (max-width: 560px) {
+  .mlw .panel {
+    padding: 0.75rem;
+  }
+  .mlw-text {
+    font-size: 1.2rem;
+  }
+  .mlw-steps {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mlw * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  .mlw-w[data-mark],
+  .mlw-tool,
+  .mlw-step {
+    border: 2px solid CanvasText;
+  }
+  .mlw-step[aria-current="step"] {
+    border-color: Highlight;
+  }
+}
+
+/* printing the page itself: hide the controls, keep the problem and the writing */
+@media print {
+  .mlw-teacher,
+  .mlw-nav,
+  .mlw-stepper,
+  .mlw-tools,
+  .mlw-row,
+  .ml-back {
+    display: none !important;
+  }
+  .mlw .panel {
+    border: 0;
+  }
+}
+
+/* the print sheet (printed through the shared sheet host) */
+.mlw-sheet {
+  font-size: 13pt;
+  color: #000;
+}
+.mlw-sheet h1 {
+  font-size: 20pt;
+  margin-block: 0 0.4cm;
+}
+.mlw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3cm 0.6cm;
+  list-style: none;
+  padding: 0;
+  margin-block: 0.3cm;
+}
+.mlw-sheet .mlw-sample {
+  font-size: 12pt;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.mlw-sheet .mlw-s-highlight {
+  border-bottom: 4px dotted #000;
+  box-shadow: none;
+}
+.mlw-sheet-list {
+  padding-inline-start: 1.1cm;
+  display: grid;
+  gap: 0.8cm;
+}
+.mlw-sheet-list > li {
+  break-inside: avoid;
+}
+.mlw-sheet-text {
+  font-size: 14pt;
+  line-height: 2.1;
+  margin-block: 0.2cm;
+}
+.mlw-sheet .mlw-es {
+  font-size: 12pt;
+}
+.mlw-pre {
+  white-space: pre-wrap;
+}
+.mlw-line {
+  margin-block: 0.35cm 0.1cm;
+}
+.mlw-box {
+  block-size: 2.8cm;
+  border: 1.5px solid #000;
+  border-radius: 4px;
+  margin-block: 0.2cm;
+}

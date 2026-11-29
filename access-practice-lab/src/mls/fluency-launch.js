@@ -5,6 +5,7 @@ import { getFluencyMapping, studioSkillsForFluency } from "./fluency-map.js";
 export const FLUENCY_ROOT = "/access-practice-lab/math-literacy";
 export const studioSkillPath = (id) => id.replace(".", "-");
 
+const COUNTS = [3, 5, 8];
 const oneOf = (value, choices, fallback) => choices.includes(value) ? value : fallback;
 const seedOf = (input) => {
   if (!/^\d{1,10}$/.test(String(input))) return 1;
@@ -29,7 +30,7 @@ export function fluencyLaunch(grade, sourceId, opts = {}) {
     seed: seedOf(opts.seed),
     from: opts.from === "family" && studio ? "family" : "",
     resume: opts.from === "family" && studio ? false : true,
-    count: opts.from === "family" && studio ? 3 : undefined,
+    count: opts.from === "family" && studio ? 3 : COUNTS.includes(Number(opts.count)) ? Number(opts.count) : undefined,
     title: skill.title,
   };
 }
@@ -37,8 +38,9 @@ export function fluencyLaunch(grade, sourceId, opts = {}) {
 export function fluencyHref(grade, sourceId, opts = {}) {
   const launch = fluencyLaunch(grade, sourceId, opts);
   if (!launch) return "";
-  const { studio, stage, support, level, lang, seed, from } = launch;
+  const { studio, stage, support, level, lang, seed, from, count } = launch;
   const q = new URLSearchParams({ stage, support, level, lang, seed });
+  if (count && !from) q.set("count", count);
   if (studio) q.set("studio", studio);
   if (from) q.set("from", from);
   return `${FLUENCY_ROOT}/fluency/${launch.grade}/${launch.sourceId}?${q}`;

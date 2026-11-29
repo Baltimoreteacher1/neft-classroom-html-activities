@@ -553,7 +553,7 @@ async function render({ keepFocus = false, scroll = false, restoreY = null } = {
   document.title = brandTitle(out.title);
   document.body.dataset.labView = route.view;
   // A view may ask for activity chrome: brand, one language control and the page's own return link.
-  if (out.chrome === "activity") document.body.dataset.labChrome = "activity";
+  if (out.chrome === "activity" || out.chrome === "stage") document.body.dataset.labChrome = out.chrome;
   else delete document.body.dataset.labChrome;
   document.body.dataset.labBand = app.band;
   document.body.dataset.labRegister = registerFor(route.view);

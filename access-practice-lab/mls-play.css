@@ -49,11 +49,6 @@
   cursor: pointer;
 }
 
-/* Student activity chrome: the brand, one language control and the page's own return link. The audience tabs,
-   grade picker, tools, workspace controls and teacher shortcuts return on every other page. */
-body[data-lab-chrome="activity"] :is(.top-aud, .grade-select, .lab-search-btn, .lab-read-btn, .lab-comfort-btn, .lab-utilities, #tlpControlBar, #labSectionBar) {
-  display: none !important;
-}
 
 /* Untimed race: two plain progress meters with a word and a number, never colour alone. */
 .ml-fluency-track {
@@ -80,4 +75,221 @@ body[data-lab-chrome="activity"] :is(.top-aud, .grade-select, .lab-search-btn, .
 
 .ml-fluency-track label:last-child progress {
   accent-color: #8a3a5c;
+}
+
+/* ===== Fluency engagement (practice and race) =====
+   Calm celebration, stars for effort, finish screen, optional nudges and the race track.
+   Motion is transform and opacity only, never required to read the result, and off under prefers-reduced-motion.
+   Every mark sits beside a word; colour never carries meaning alone. Palette: navy #17324D, teal #1FA6A2, off-white #F7F4EC, amber #F2C15B. */
+.ml-fb-ok {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+}
+
+.ml-fb-ok .ml-fb-word {
+  font-weight: 700;
+}
+
+.ml-fb-ok .ml-fb-praise {
+  flex: 1 1 100%;
+}
+
+.ml-star {
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  stroke: #17324d;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.ml-star-on {
+  fill: #f2c15b;
+}
+
+.ml-star-off {
+  fill: none;
+}
+
+.ml-star-pop {
+  animation: ml-star-pop 450ms ease-out both;
+}
+
+.ml-stars-row .ml-star-pop:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.ml-stars-row .ml-star-pop:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+@keyframes ml-star-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.ml-stars {
+  display: grid;
+  gap: 0.35rem;
+  margin-block: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid #17324d;
+  border-radius: 12px;
+  background: #f7f4ec;
+  color: #24323f;
+}
+
+.ml-stars-row {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.ml-stars-row .ml-star {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+}
+
+.ml-stars-best:empty {
+  display: none;
+}
+
+.ml-finish-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block: 1rem;
+}
+
+.ml-finish-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  text-decoration: none;
+}
+
+.ml-nudge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 2px dashed #17324d;
+  border-radius: 8px;
+  background: #f7f4ec;
+}
+
+.ml-nudge p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.ml-nudge p:empty,
+.ml-nudge [hidden] {
+  display: none !important;
+}
+
+/* Race track: two lanes. Each lane has a labelled progress bar and a token that slides by transform.
+   The token's left edge sits at step/track of the travel length; the checkered strip is the finish line. */
+.ml-fluency-track > .fine {
+  margin: 0;
+}
+
+.ml-race-lane {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.ml-race-lane progress {
+  block-size: 1rem;
+}
+
+.ml-race-rival progress {
+  accent-color: #8a5a00;
+}
+
+.ml-race-road {
+  position: relative;
+  block-size: 2.75rem;
+  overflow: hidden;
+  border: 2px solid #17324d;
+  border-radius: 22px;
+  background-color: #f7f4ec;
+  background-image: linear-gradient(to right, rgba(23, 50, 77, 0.3) 2px, transparent 2px);
+  background-size: calc((100% - 3rem) / var(--track, 6)) 100%;
+}
+
+.ml-race-rail {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0 0.75rem;
+}
+
+.ml-race-runner {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(100% - 2.25rem);
+  transform: translateX(calc((var(--step, 0) / var(--track, 6) - 1) * 100%));
+  transition: transform 300ms ease;
+}
+
+.ml-race-token {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 100%;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  margin-block-start: -1.125rem;
+  border: 2px solid #17324d;
+  border-radius: 50%;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ml-race-you .ml-race-token {
+  background: #17324d;
+  color: #fff;
+}
+
+.ml-race-rival .ml-race-token {
+  border-radius: 8px;
+  background: #f2c15b;
+  color: #17324d;
+}
+
+.ml-race-finish {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 0.75rem;
+  border-inline-start: 2px solid #17324d;
+  background: repeating-conic-gradient(#17324d 0 25%, #fff 0 50%) 0 0 / 0.75rem 0.75rem;
+}
+
+.ml-race-line {
+  margin: 0;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ml-star-pop {
+    animation: none;
+  }
+
+  .ml-race-runner {
+    transition: none;
+  }
 }

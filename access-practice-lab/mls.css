@@ -115,3 +115,102 @@ html[data-comfort-motion="calm"] .ml-page *, html[data-comfort-motion="calm"] .m
 .ml-interactive summary {
   align-content: center;
 }
+
+/* Teach this today: four moments in a row, one tap each. */
+.ml-today-steps {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ml-today-step {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  block-size: 100%;
+  box-sizing: border-box;
+  min-block-size: 44px;
+  padding: 0.9rem 1rem;
+  border: 2px solid #17324d;
+  border-radius: 12px;
+  background: #fff;
+  color: #24323f;
+  text-decoration: none;
+}
+
+.ml-today-step:hover,
+.ml-today-step:focus-visible {
+  border-color: #1fa6a2;
+  box-shadow: 0 0 0 3px #f2c15b;
+}
+
+.ml-today-step strong {
+  color: #17324d;
+  font-size: 1.2rem;
+}
+
+.ml-today-time {
+  inline-size: max-content;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #f2c15b;
+  color: #17324d;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.ml-qr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: flex-start;
+  margin-block: 0.75rem;
+  padding: 1rem;
+  border: 2px solid #17324d;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.ml-qr[hidden] {
+  display: none;
+}
+
+.ml-qr svg {
+  display: block;
+  inline-size: 10.5rem;
+  block-size: auto;
+}
+
+.ml-qr .ml-qr-big svg {
+  inline-size: min(80vw, 28rem);
+}
+
+.ml-qr-url {
+  inline-size: min(100%, 32rem);
+  min-block-size: 44px;
+  font: inherit;
+}
+
+.ml-quick label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.ml-quick label[hidden] {
+  display: none;
+}
+
+.ml-quick select {
+  min-block-size: 44px;
+  font: inherit;
+}
+
+/* Student activity chrome: the brand, one language control and the page's own return link. The audience tabs,
+   grade picker, tools, workspace controls and teacher shortcuts return on every other page. */
+body[data-lab-chrome="activity"] :is(.top-aud, .grade-select, .lab-search-btn, .lab-read-btn, .lab-comfort-btn, .lab-utilities, #tlpControlBar, #labSectionBar) {
+  display: none !important;
+}
