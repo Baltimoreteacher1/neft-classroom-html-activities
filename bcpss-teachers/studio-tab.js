@@ -85,6 +85,8 @@ function writingLabCard(detail, wida) {
         <div class="stt-hero-actions">
           <a class="stt-launch" href="${href}">Open Writing Lab</a>
           ${assignBtn("Assign Writing Lab", { kind: "wl" })}
+          <a class="stt-print" href="${exportUrl(detail.unit.id, "writing", "pdf", wida)}" target="_blank" rel="noopener">PDF</a>
+          <a class="stt-print" href="${exportUrl(detail.unit.id, "writing", "docx", wida)}" download>Word (.docx)</a>
         </div>
       </section>`;
 }
@@ -112,8 +114,9 @@ function activityRow(a, i, unitId, wida) {
       <div class="stt-actions">
         <a class="stt-play" href="${studioUrl(unitId, wida, i + 1)}">Play</a>
         ${assignBtn("Assign", pick)}
-        <a class="stt-print" href="${exportUrl(unitId, `activity-${i + 1}`, "html", wida)}" aria-label="Open ${esc(a.title)} as a web page">Page</a>
-        <a class="stt-print" href="${exportUrl(unitId, `activity-${i + 1}`, "pdf", wida)}" aria-label="Print ${esc(a.title)}">Print</a>
+        <a class="stt-print" href="${exportUrl(unitId, `activity-${i + 1}`, "html", wida)}" target="_blank" rel="noopener" aria-label="Print ${esc(a.title)}">Print</a>
+        <a class="stt-print" href="${exportUrl(unitId, `activity-${i + 1}`, "pdf", wida)}" target="_blank" rel="noopener" aria-label="Download ${esc(a.title)} as PDF">PDF</a>
+        <a class="stt-print" href="${exportUrl(unitId, `activity-${i + 1}`, "docx", wida)}" download aria-label="Download ${esc(a.title)} as Word (.docx)">Word</a>
       </div>
     </li>`;
 }
@@ -143,6 +146,8 @@ const toolbar = (headingId, heading, scope) => `
 function lessonRow(l, unitId, wida) {
   const pick = { kind: "ls", lesson: l.id, title: l.title };
   const href = `/bcpss-teachers/language-studio/?unit=${encodeURIComponent(unitId)}&lesson=${encodeURIComponent(l.id)}&view=student&level=l${wida}`;
+  const lessonExport = (format) =>
+    `/api/bcpss/lessons/${encodeURIComponent(l.id)}/export?format=${format}&level=l${wida}&part=lesson${format === "html" ? "" : "&download=1"}`;
   return `
     <li class="stt-row stt-row--pick">
       <input type="checkbox" class="stt-check" data-pick ${assignAttrs(pick)} aria-label="Select ${esc(l.title)}" />
@@ -155,6 +160,9 @@ function lessonRow(l, unitId, wida) {
       <div class="stt-actions">
         <a class="stt-play" href="${href}">Open</a>
         ${assignBtn("Assign", pick)}
+        <a class="stt-print" href="${lessonExport("html")}" target="_blank" rel="noopener" aria-label="Print ${esc(l.title)}">Print</a>
+        <a class="stt-print" href="${lessonExport("pdf")}" target="_blank" rel="noopener" aria-label="Download ${esc(l.title)} as PDF">PDF</a>
+        <a class="stt-print" href="${lessonExport("docx")}" download aria-label="Download ${esc(l.title)} as Word (.docx)">Word</a>
       </div>
     </li>`;
 }

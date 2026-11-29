@@ -93,6 +93,44 @@ export function savePanel({ stepKey = "", stepTitle = "", doneChecks }) {
   );
 }
 
+/** Compact Print & Download card at the top of the Writing Lab overview and every step. */
+export function topSaveCard({ stepKey = "", stepTitle = "", doneChecks, onMore }) {
+  const only = scopeOf(stepKey);
+  const title = only ? `Print & Download: ${stepTitle}` : "Print & Download Writing Lab";
+  const sub = only
+    ? "Print or save this step as Word (.docx) or PDF — or open all packet options."
+    : "Print or download your writing so far, your finished piece, or the blank paper packet.";
+  return h(
+    "section",
+    {
+      class: "bcpss-export-card no-print",
+      role: "region",
+      "aria-label": "Print and download Writing Lab",
+    },
+    h(
+      "div",
+      { class: "bcpss-export-card__copy" },
+      h("p", { class: "bcpss-export-card__title" }, ...bi(title, "Imprimir o guardar")),
+      h("p", { class: "bcpss-export-card__sub" }, sub),
+    ),
+    h(
+      "div",
+      { class: "bcpss-export-card__actions" },
+      workDownloads(doneChecks, { only }),
+      h(
+        "button",
+        {
+          type: "button",
+          class: "bcpss-export-btn bcpss-export-btn--ghost",
+          "aria-haspopup": "dialog",
+          onclick: onMore,
+        },
+        "All print & save options",
+      ),
+    ),
+  );
+}
+
 /** Compact "keep a copy" row at the foot of a step. */
 export function stepSave({ stepKey, stepTitle, doneChecks, onMore }) {
   const only = scopeOf(stepKey);

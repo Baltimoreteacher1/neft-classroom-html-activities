@@ -2,6 +2,7 @@
 // (`?unit=<id>&lesson=<lessonId>`, add `&view=student` for the student view, `&track=newcomer` for the newcomer path).
 import { lessonProvenance } from "../../shared/bcpss-provenance.js";
 import { revealText } from "../../shared/bcpss-reveal.js";
+import { createExportCard, openExportDialog } from "../export-bar.js";
 import { chipEl, primeLive, refreshChips } from "../provenance-live.js";
 import { LEVEL_INFO, h } from "./studio-core.js";
 import { icon } from "./studio-icons.js";
@@ -330,10 +331,45 @@ export function renderLessonPage(root, app) {
         "Check the link, or pick a lesson from the unit page.",
         null,
       );
+    const lessonExportHref = (format, part) =>
+      `/api/bcpss/lessons/${encodeURIComponent(lesson.id)}/export?format=${format}&level=${encodeURIComponent(app.level)}&part=${encodeURIComponent(part)}${format === "html" ? "" : "&download=1"}`;
+    const defaultPart = student ? (route.track === "newcomer" ? "newcomer" : "student") : "lesson";
+    const lessonParts = [
+      ["Full lesson companion", "Teacher card, student pages, exit check and key", "lesson"],
+      ["Teacher card", "Pacing, model, look-fors and moves", "teacher"],
+      ["Student pages", "Directions, frames and practice at this level", "student"],
+      ["Newcomer page", "Visual and bilingual entry path", "newcomer"],
+      ["Exit check", "Short check at the end of the lesson", "exit"],
+      ["Answer key", "Expected responses and rubric notes", "key"],
+    ];
+    const topExport = createExportCard({
+      title: student ? "Print & Download this lesson" : "Print & Download Lesson Companion",
+      subtitle: `Lesson ${lesson.sequence}: ${lesson.title} · ${LEVEL_INFO[app.level].name} (${LEVEL_INFO[app.level].wida})`,
+      printUrl: lessonExportHref("html", defaultPart),
+      pdfUrl: lessonExportHref("pdf", defaultPart),
+      docxUrl: lessonExportHref("docx", defaultPart),
+      moreLabel: student ? "" : "All lesson parts",
+      onMore: student
+        ? null
+        : () =>
+            openExportDialog({
+              title: `Lesson ${lesson.sequence}: ${lesson.title}`,
+              items: lessonParts.map(([title, desc, part]) => ({
+                title,
+                desc,
+                printUrl: lessonExportHref("html", part),
+                pdfUrl: lessonExportHref("pdf", part),
+                docxUrl: lessonExportHref("docx", part),
+              })),
+            }),
+      getFallbackTitle: () => `Lesson ${lesson.sequence}: ${lesson.title}`,
+      getFallbackRoot: () => root,
+    });
     const page = h("div", { class: "sl st-view", "data-view": route.view });
     stepper = createStepper(app, lesson, route, page);
     page.append(
       ...[
+        topExport,
         pageHead(app, route, lesson),
         practiceSection(app, lesson),
         student ? null : revealSection(lesson),

@@ -1,4 +1,5 @@
 // Teacher Studio shell: header, context chips, projector mode, router and the `shell` object every view receives.
+import { createExportCard } from "../export-bar.js";
 import { announce } from "./core/dom.js";
 import { createCatalog } from "./core/catalog.js";
 import * as classes from "./core/classes.js";
@@ -92,4 +93,18 @@ html.style.setProperty("--lab-scale", String(p.scale));
 projector.set(p.projector || new URLSearchParams(location.search).get("projector") === "1");
 paintContext();
 paintNav();
+const exportSlot = document.createElement("div");
+exportSlot.className = "st-main no-print";
+exportSlot.style.paddingBottom = "0";
+exportSlot.style.minHeight = "0";
+exportSlot.append(
+  createExportCard({
+    title: "Print & Download",
+    subtitle: "Print this view, save as PDF, or download an editable Word (.docx) file.",
+    getFallbackTitle: () =>
+      root.querySelector("h1, h2")?.textContent?.trim() || "BCPSS Teacher Studio",
+    getFallbackRoot: () => root,
+  }),
+);
+root.before(exportSlot);
 router.start();

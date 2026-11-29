@@ -1,5 +1,6 @@
 // Language Studio Player — shell: routing, state, level switch, activity runner, celebration, ctx construction.
-import { renderHome } from "./studio-home.js";
+import { createExportCard, openExportDialog } from "../export-bar.js";
+import { exportUrl, renderHome, unitExportItems, widaOf } from "./studio-home.js";
 import { lessonKeep, lessonRoute, renderLessonPage } from "./studio-lessons.js";
 import { objectiveFor, recapFor } from "./studio-objective.js";
 import { howToBlock, readAloud, winExtras } from "./studio-enhance.js";
@@ -376,8 +377,25 @@ async function showActivity(index) {
         )
       : null,
   );
+  const wida = widaOf(app.level);
+  const actPart = `activity-${index}`;
+  const topExport = createExportCard({
+    title: "Print & Download this activity",
+    subtitle: `${activity.title} · ${LEVEL_INFO[app.level].name} (${LEVEL_INFO[app.level].wida})`,
+    printUrl: exportUrl(app.unitId, "html", actPart, wida),
+    pdfUrl: exportUrl(app.unitId, "pdf", actPart, wida),
+    docxUrl: exportUrl(app.unitId, "docx", actPart, wida),
+    moreLabel: "All unit printables",
+    onMore: () =>
+      openExportDialog({
+        title: `Print & Download — ${app.unit.unit_title}`,
+        items: unitExportItems(app),
+      }),
+    getFallbackTitle: () => `${activity.title} — ${app.unit.unit_title}`,
+    getFallbackRoot: () => main,
+  });
   main.replaceChildren(
-    h("div", { class: "st-run st-view", "data-domain": domain }, head, winHost, stage),
+    h("div", { class: "st-run st-view", "data-domain": domain }, topExport, head, winHost, stage),
   );
 
   const root = h("div", { class: "st-kind", "data-kind": activity.kind });

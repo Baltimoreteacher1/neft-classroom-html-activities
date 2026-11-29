@@ -1,5 +1,6 @@
 // Student-safe activity player. URL: play/#a=<activityId>&t=<tier>&l=<lessonId>&mode=student|projector[&tp=1][&next=<activityId>]
 // No network except the module imports. No answers or teacher notes are rendered by this page.
+import { createExportCard } from "../../export-bar.js";
 import { encodeCode } from "../core/evidence.js";
 import { h } from "../core/dom.js";
 import { isMuted, setMuted, stop } from "../core/speech.js";
@@ -7,8 +8,19 @@ import { ENGINE_LOADERS, mountActivity } from "../engines/engine-core.js";
 import { TIERS, TIER_IDS } from "../data/taxonomy.js";
 
 const ID = /^[a-z0-9-]+$/;
+const mainEl = document.getElementById("stp-main");
 const root = document.getElementById("stp-root");
 const titleEl = document.getElementById("stp-title");
+if (mainEl && !mainEl.querySelector(":scope > .bcpss-export-card")) {
+  mainEl.prepend(
+    createExportCard({
+      title: "Print & Download this activity",
+      subtitle: "Print this activity, save as PDF, or download an editable Word (.docx) file.",
+      getFallbackTitle: () => titleEl?.textContent?.trim() || "BCPSS Activity",
+      getFallbackRoot: () => root,
+    }),
+  );
+}
 const tierHost = document.getElementById("stp-tier");
 const muteBtn = document.getElementById("stp-mute");
 const projBtn = document.getElementById("stp-projector");

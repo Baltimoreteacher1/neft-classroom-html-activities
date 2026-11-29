@@ -9,7 +9,7 @@ import { STEP_ES } from "./wl-guide-content.js";
 import { clearFresh, criteria, howItWorks, learnCard, levelGuide, teacherPlan } from "./wl-guide.js";
 import { hubView } from "./wl-hub.js";
 import { bi, toolbar } from "./wl-lang.js";
-import { openSaveDialog, printFab, stepSave } from "./wl-save.js";
+import { openSaveDialog, printFab, stepSave, topSaveCard } from "./wl-save.js";
 import { stepBBS, stepExpand, stepNotes } from "./wl-steps-a.js";
 import { stepAppositives, stepFragments, stepSubordinate } from "./wl-steps-b.js";
 import { exportHref, workDownloads } from "./wl-export.js";
@@ -279,6 +279,10 @@ function overview() {
   return h(
     "div",
     { class: "wl-home" },
+    topSaveCard({
+      doneChecks: reviseDone,
+      onMore: () => openSaveDialog(saveContext()),
+    }),
     h(
       "section",
       { class: "wl-hero" },
@@ -419,6 +423,12 @@ function stepView(step) {
     h(
       "article",
       { class: "wl-step" },
+      topSaveCard({
+        stepKey: step.key,
+        stepTitle: step.title,
+        doneChecks: reviseDone,
+        onMore: () => openSaveDialog(saveContext()),
+      }),
       h(
         "header",
         { class: "wl-step__head" },

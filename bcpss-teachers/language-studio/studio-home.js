@@ -8,6 +8,7 @@ import {
   starSvg,
   wordCount,
 } from "./studio-core.js";
+import { createExportCard, openExportDialog } from "../export-bar.js";
 import { icon } from "./studio-icons.js";
 import { lessonsSection } from "./studio-lessons.js";
 import { mentorSection, wordWall } from "./studio-words.js";
@@ -26,11 +27,34 @@ const RESOURCES = [
   ["Writing", "Sentence strips", "Frames to build your own sentences", "strips"],
   ["Speaking", "Talk cards", "Conversation cards for partners", "talk"],
   ["Game", "Vocabulary bingo", "A bingo set for the unit words", "bingo"],
-  ["check", "Answer key", "Check your work after you finish", "key"],
+  ["check", "Answer key", "Check your work after you finish", "key", true],
+  ["book", "Unit overview", "Teacher planning summary for this unit", "packet", true],
 ];
 
-const exportUrl = (unitId, format, part) =>
-  `/api/bcpss/export/${encodeURIComponent(unitId)}?format=${format}&part=${part}`;
+export const widaOf = (level) => String(level || "l3_4").replace(/^l/i, "") || "3_4";
+
+export const exportUrl = (unitId, format, part, wida = "3_4") =>
+  `/api/bcpss/export/${encodeURIComponent(unitId)}?format=${format}&part=${part}&wida=${encodeURIComponent(wida)}${format === "html" ? "" : "&download=1"}`;
+
+export function unitExportItems(app) {
+  const wida = widaOf(app.level);
+  const base = app.family ? RESOURCES.filter((r) => !r[4]) : RESOURCES;
+  const list =
+    app.detail?.writing && !app.family
+      ? [
+          ...base,
+          ["Writing", "Writing Lab packet", "The whole writing path on paper, at your level", "writing"],
+          ["check", "Writing Lab teacher guide", "Models for every level, answers, rubric", "writing-key", true],
+        ]
+      : base;
+  return list.map(([, title, desc, part]) => ({
+    title,
+    desc,
+    printUrl: exportUrl(app.unitId, "html", part, wida),
+    pdfUrl: exportUrl(app.unitId, "pdf", part, wida),
+    docxUrl: exportUrl(app.unitId, "docx", part, wida),
+  }));
+}
 
 function ring(done, total) {
   const r = 26;
@@ -199,12 +223,23 @@ function activityCard(app, act, i, isNext, shownNo) {
         "a",
         {
           class: "sh-act__print",
-          href: exportUrl(app.unitId, "pdf", `activity-${index}`),
+          href: exportUrl(app.unitId, "pdf", `activity-${index}`, widaOf(app.level)),
           target: "_blank",
           rel: "noopener",
+          "aria-label": `Print or PDF: ${act.title}`,
         },
         icon("print", 16),
-        "Print",
+        "PDF",
+      ),
+      h(
+        "a",
+        {
+          class: "sh-act__print",
+          href: exportUrl(app.unitId, "docx", `activity-${index}`, widaOf(app.level)),
+          download: "",
+          "aria-label": `Download Word (.docx): ${act.title}`,
+        },
+        "Word",
       ),
     ),
   );
@@ -379,9 +414,10 @@ function resources(app) {
             "a",
             {
               class: "st-btn st-btn--sm",
-              href: `${exportUrl(app.unitId, f, part)}${part.startsWith("writing") ? `&wida=${app.level.slice(1)}` : ""}`,
-              target: "_blank",
-              rel: "noopener",
+              href: exportUrl(app.unitId, f, part, widaOf(app.level)),
+              target: f === "docx" ? null : "_blank",
+              rel: f === "docx" ? null : "noopener",
+              download: f === "docx" ? "" : null,
               "aria-label": `${name}, ${label}`,
             },
             label,
@@ -406,11 +442,29 @@ function resources(app) {
 export function renderHome(root, app) {
   const acts = app.studio.activities;
   const nextIdx = acts.findIndex((_, i) => app.allowed(i + 1) && !app.progress.stars[i + 1]) + 1;
-  const levelName = LEVEL_INFO[app.level].name;
+  const levelInfo = LEVEL_INFO[app.level];
+  const levelName = levelInfo.name;
+  const wida = widaOf(app.level);
+  const topExport = createExportCard({
+    title: "Print & Download Unit Materials",
+    subtitle: `${app.unit.unit_title} · Student Activity Book (${levelName} · ${levelInfo.wida})`,
+    printUrl: exportUrl(app.unitId, "html", "book", wida),
+    pdfUrl: exportUrl(app.unitId, "pdf", "book", wida),
+    docxUrl: exportUrl(app.unitId, "docx", "book", wida),
+    moreLabel: "All unit printables",
+    onMore: () =>
+      openExportDialog({
+        title: `Print & Download — ${app.unit.unit_title}`,
+        items: unitExportItems(app),
+      }),
+    getFallbackTitle: () => `${app.unit.unit_title} — Language Studio`,
+    getFallbackRoot: () => root,
+  });
   root.replaceChildren(
     h(
       "div",
       { class: "sh st-view" },
+      topExport,
       hero(app, nextIdx),
       app.family ? null : lessonsSection(app),
       wordWall(app.studio, app.band),
