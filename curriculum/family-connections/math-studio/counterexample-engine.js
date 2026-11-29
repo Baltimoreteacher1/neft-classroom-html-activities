@@ -160,3 +160,29 @@ export function compareExpressions(student, target) {
   // Distinct polynomials of degree at most three cannot agree at eight distinct inputs.
   throw new Error('The expressions could not be compared. Check the variable and try again.');
 }
+
+/** Check a sequence of equivalent-expression steps, stopping at the first break. */
+export function checkExpressionSteps(input) {
+  if (typeof input !== 'string' || input.length > 1200) throw new Error('Enter up to 1,200 characters of work.');
+  const lines = input.split(/\r?\n/).map((line) => line.trim());
+  if (lines.length < 2) throw new Error('Enter at least two lines of work.');
+  if (lines.length > 12) throw new Error('Use up to 12 lines at a time.');
+  if (lines.some((line) => !line)) throw new Error('Remove blank lines so each step can be checked.');
+  normalizePolynomial(lines[0]);
+  for (let i = 1; i < lines.length; i++) {
+    const result = compareExpressions(lines[i - 1], lines[i]);
+    if (!result.equivalent) {
+      return {
+        equivalent: false,
+        line: i + 1,
+        previousLine: lines[i - 1],
+        currentLine: lines[i],
+        variable: result.variable,
+        value: result.value,
+        previousValue: result.studentValue,
+        currentValue: result.targetValue,
+      };
+    }
+  }
+  return { equivalent: true, checkedLines: lines.length };
+}

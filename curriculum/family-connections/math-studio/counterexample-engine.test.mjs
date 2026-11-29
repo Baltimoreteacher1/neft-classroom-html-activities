@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { compareExpressions, normalizePolynomial } from './counterexample-engine.js';
+import { checkExpressionSteps, compareExpressions, normalizePolynomial } from './counterexample-engine.js';
 
 test('normalizes implicit multiplication and equivalent polynomial forms', () => {
   for (const expression of ['3x', '3*x', 'x*3']) {
@@ -34,9 +34,35 @@ test('rejects unsupported, ambiguous, and unsafe expression forms', () => {
   assert.throws(() => compareExpressions('x + y', 'x + y'), /one variable/);
 });
 
+test('checks a line-by-line chain and reports the first broken line with a counterexample', () => {
+  assert.deepEqual(checkExpressionSteps('3x + 2x + 10\n5x + 10\n10 + 5x'), {
+    equivalent: true,
+    checkedLines: 3,
+  });
+  assert.deepEqual(checkExpressionSteps('3x + 2x + 10\n5x + 10\n10 + 6x\n10 + 6x'), {
+    equivalent: false,
+    line: 3,
+    previousLine: '5x + 10',
+    currentLine: '10 + 6x',
+    variable: 'x',
+    value: -3,
+    previousValue: -5,
+    currentValue: -8,
+  });
+});
+
+test('requires a short, complete sequence and validates every line', () => {
+  for (const input of ['', '3x + 2', '3x + 2\n', '3x + 2\nnope', 'x\nx\n'.repeat(7)]) {
+    assert.throws(() => checkExpressionSteps(input));
+  }
+});
+
 test('Math Studio exposes labeled bilingual controls and a no-JavaScript learning fallback', async () => {
   const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
   for (const id of ['counter-student', 'counter-target', 'counter-check', 'counter-result']) assert.match(html, new RegExp(`id="${id}"`));
   for (const key of ['counterTitle', 'counterLead', 'yourExpression', 'targetExpression', 'counterCheck', 'counterNote']) assert.match(html, new RegExp(`data-i="${key}"`));
   assert.match(html, /<noscript>[\s\S]*?3x \+ 2x and 5x are equivalent[\s\S]*?3x \+ 2x y 5x son equivalentes/);
+  for (const id of ['step-lines', 'step-check', 'step-result']) assert.match(html, new RegExp(`id="${id}"`));
+  for (const key of ['stepTitle', 'stepLead', 'stepLabel', 'stepCheck', 'stepNote']) assert.match(html, new RegExp(`data-i="${key}"`));
+  assert.match(html, /<noscript>[\s\S]*?line 3 breaks the chain[\s\S]*?la línea 3 rompe la cadena/);
 });
