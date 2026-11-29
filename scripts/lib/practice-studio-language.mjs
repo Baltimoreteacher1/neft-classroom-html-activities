@@ -78,30 +78,108 @@ function spanishNames() {
   return new Map([...counts].map(([k, m]) => [k, [...m].sort((a, b) => b[1] - a[1])[0][0]]));
 }
 
-/** @type {{plain: Record<string, any>, es: Map<string, string>}|null} */
+/** Normalize a curriculum vocab image path and verify the file exists under assets/vocab-images/. */
+function normalizeVocabImage(/** @type {any} */ raw) {
+  if (typeof raw !== "string" || !raw.trim()) return "";
+  const m = raw.trim().match(/(?:^|\/)(assets\/vocab-images\/[a-z0-9._-]+\.(?:svg|png|webp))$/i);
+  if (!m) return "";
+  const rel = m[1];
+  return existsSync(join(REPO_ROOT, rel)) ? `/${rel}` : "";
+}
+
+/** Lower-cased English term -> /assets/vocab-images/<slug>.svg from all lessons' curriculum configs. */
+function vocabImages() {
+  const counts = new Map();
+  const bump = (t, img) => {
+    const k = String(t || "")
+      .trim()
+      .toLowerCase();
+    const norm = normalizeVocabImage(img);
+    if (!k || !norm) return;
+    const m = counts.get(k) || new Map();
+    m.set(norm, (m.get(norm) || 0) + 1);
+    counts.set(k, m);
+  };
+  for (const id of listLessonDirs({ filter: /^\d+-\d+$/ })) {
+    try {
+      for (const v of loadLessonConfig(id).vocabulary || []) bump(v.term, v.image);
+    } catch {
+      /* a lesson without a readable config adds no images */
+    }
+  }
+  return new Map([...counts].map(([k, m]) => [k, [...m].sort((a, b) => b[1] - a[1])[0][0]]));
+}
+
+/** @type {{plain: Record<string, any>, es: Map<string, string>, img: Map<string, string>}|null} */
 let cache = null;
 function sources() {
-  if (!cache) cache = { plain: readJson("data/family-glossary.json").terms, es: spanishNames() };
+  if (!cache)
+    cache = {
+      plain: readJson("data/family-glossary.json").terms,
+      es: spanishNames(),
+      img: vocabImages(),
+    };
   return cache;
 }
 
-/** Every term definition we can offer: lowercase English term -> { t, tEs, d, dEs }. The lesson glossary overrides the plain list. */
-export function termTable(/** @type {any[]} */ glossary, /** @type {any} */ layer) {
+/** Resolve the curriculum vocabulary SVG visual for a term, preferring the lesson's own config image. */
+export function vocabImageFor(/** @type {any} */ term, /** @type {any[]} */ lessonVocab = []) {
+  const k = String(term || "")
+    .trim()
+    .toLowerCase();
+  if (!k) return "";
+  for (const v of lessonVocab || []) {
+    if (
+      String(v?.term || "")
+        .trim()
+        .toLowerCase() === k
+    ) {
+      const hit = normalizeVocabImage(v.image);
+      if (hit) return hit;
+    }
+  }
+  const { img } = sources();
+  if (img.has(k)) return img.get(k);
+  const singular = k.replace(/(?:es|s)$/, "");
+  if (singular !== k && img.has(singular)) return img.get(singular);
+  for (const candidate of [k, singular]) {
+    const slug = candidate.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (!slug) continue;
+    const rel = `assets/vocab-images/${slug}.svg`;
+    if (existsSync(join(REPO_ROOT, rel))) return `/${rel}`;
+  }
+  return "";
+}
+
+/** Every term definition we can offer: lowercase English term -> { t, tEs, d, dEs, img? }. The lesson glossary overrides the plain list. */
+export function termTable(
+  /** @type {any[]} */ glossary,
+  /** @type {any} */ layer,
+  /** @type {any[]} */ lessonVocab = [],
+) {
   const { plain, es } = sources();
   /** @type {Map<string, any>} */
   const table = new Map();
+  const withImg = (/** @type {any} */ entry) => {
+    const img = normalizeVocabImage(entry.img) || vocabImageFor(entry.t, lessonVocab);
+    return img ? { ...entry, img } : entry;
+  };
   for (const [key, def] of Object.entries(plain)) {
     const k = key.toLowerCase();
     if (NOT_TERMS.has(k) || k.split(/\s+/).length > 3 || /[/(]/.test(k)) continue;
     const tEs = layer.extraTerms?.[k]?.tEs || es.get(k);
     if (!tEs || !def.en || !def.es) continue;
     if (BANNED_IDIOMS.some((re) => re.test(def.en) || re.test(def.es))) continue;
-    table.set(k, { t: key, tEs, d: def.en, dEs: def.es });
+    table.set(k, withImg({ t: key, tEs, d: def.en, dEs: def.es }));
   }
   for (const [k, x] of Object.entries(layer.extraTerms || {}))
-    if (x.d && x.dEs && x.tEs) table.set(k.toLowerCase(), { t: k, tEs: x.tEs, d: x.d, dEs: x.dEs });
+    if (x.d && x.dEs && x.tEs)
+      table.set(k.toLowerCase(), withImg({ t: k, tEs: x.tEs, d: x.d, dEs: x.dEs }));
   for (const g of glossary || [])
-    table.set(String(g.t).toLowerCase(), { t: g.t, tEs: g.tEs, d: g.d, dEs: g.dEs });
+    table.set(
+      String(g.t).toLowerCase(),
+      withImg({ t: g.t, tEs: g.tEs, d: g.d, dEs: g.dEs, img: g.img }),
+    );
   return table;
 }
 
@@ -183,7 +261,13 @@ export function languageFor(
   /** @type {any} */ built,
   /** @type {any} */ layer = loadLayer(),
 ) {
-  const table = termTable(ld.glossary, layer);
+  let lessonVocab = [];
+  try {
+    lessonVocab = loadLessonConfig(id).vocabulary || [];
+  } catch {
+    /* a lesson without a readable config falls back to global vocab images */
+  }
+  const table = termTable(ld.glossary, layer, lessonVocab);
   const stems = stemsOf(built);
   const counts = termCounts(stems, table);
   const own = (ld.glossary || []).map((/** @type {any} */ g) => String(g.t).toLowerCase());
@@ -198,7 +282,9 @@ export function languageFor(
   );
   const wb = [...own, ...keep].slice(0, MAX_BANK).map((k) => {
     const x = table.get(k);
-    return { t: x.t, tEs: x.tEs, d: x.d, dEs: x.dEs };
+    return x.img
+      ? { t: x.t, tEs: x.tEs, d: x.d, dEs: x.dEs, img: x.img }
+      : { t: x.t, tEs: x.tEs, d: x.d, dEs: x.dEs };
   });
   const row = layer.lessons?.[id] || {};
   const stem = (/** @type {string} */ w) => w.toLowerCase().replace(/(es|s)$/, "");

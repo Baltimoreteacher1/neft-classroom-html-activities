@@ -56,8 +56,16 @@
       return `<span class="lang-cogmark lang-cogmark-trap"><span aria-hidden="true">⚠</span> ${bi("Careful", "Ojo")}: ${esc(c.note)}<span class="lang-es-inline" lang="es">${esc(c.noteEs)}</span></span>`;
     return "";
   }
-  const entryHtml = (/** @type {any} */ g) =>
-    `<dt data-wb>${esc(g.t)}<span class="es-text" lang="es">${esc(g.tEs)}</span></dt><dd>${esc(g.d)}<span class="es-text" lang="es">${esc(g.dEs)}</span>${picOf(g.t)}${markHtml(g.t) ? `<span class="lang-cogline">${markHtml(g.t)}</span>` : ""}</dd>`;
+  const figOf = (/** @type {any} */ g) => {
+    if (g?.img)
+      return `<div class="vocab-figure" aria-hidden="true"><img src="${esc(g.img)}" alt="" loading="lazy" decoding="async"></div>`;
+    return picOf(g?.t || "");
+  };
+  const entryHtml = (/** @type {any} */ g) => {
+    const say = `${g.t}. ${g.d}`;
+    const mark = markHtml(g.t);
+    return `<div class="vocab-card">${figOf(g)}<dt class="vocab-termline" data-wb><span class="vocab-term">${esc(g.t)}</span><button type="button" class="vocab-say" data-vocab-say="${esc(say)}" aria-label="Hear ${esc(g.t)} read aloud">🔊</button></dt><dd class="vocab-body"><p class="vocab-langs"><span class="vocab-lang" lang="es"><b>ES</b> ${esc(g.tEs)}</span></p><p class="vocab-def">${esc(g.d)}</p><p class="vocab-def-es" lang="es">${esc(g.dEs)}</p>${mark ? `<span class="lang-cogline">${mark}</span>` : ""}</dd></div>`;
+  };
 
   /* ---- the word bank ---------------------------------------------------------------------------------------------------- */
   const scopeBtn = `<button type="button" class="tool-btn lang-tool lang-tool-es" data-lang-all aria-pressed="false">🌐 ${bi("Show Español", "Mostrar español")}</button>`;
@@ -65,23 +73,30 @@
     const gl = /** @type {HTMLElement|null} */ (document.querySelector(".glossary"));
     const dl = gl?.querySelector("dl");
     if (!gl || !dl) return;
-    const have = new Set([...dl.querySelectorAll("dt")].map((d) => key(d.firstChild?.textContent)));
+    dl.classList.add("vocab-wall");
+    const termOf = (/** @type {Element} */ d) =>
+      d.querySelector(".vocab-term")?.textContent || d.firstChild?.textContent || "";
+    const have = new Set([...dl.querySelectorAll("dt")].map((d) => key(termOf(d))));
     for (const g of bank()) {
       if (!g?.t || have.has(key(g.t))) continue;
       dl.insertAdjacentHTML("beforeend", entryHtml(g));
       have.add(key(g.t));
     }
-    // the first four entries are static markup: give them their picture and cognate line too
+    // the static entries are rendered at build time: add fallback StudioViz (if no SVG image) and cognate line
     for (const dt of dl.querySelectorAll("dt:not([data-wb])")) {
+      const card = dt.closest(".vocab-card");
       const dd = dt.nextElementSibling;
-      const term = dt.firstChild?.textContent || "";
+      const term = termOf(dt);
       if (!dd || dd.querySelector(".lang-pic, .lang-cogline")) continue;
-      const g = bank().find((x) => key(x.t) === key(term));
-      dd.insertAdjacentHTML(
-        "beforeend",
-        `${picOf(term)}${markHtml(term) ? `<span class="lang-cogline">${markHtml(term)}</span>` : ""}`,
-      );
-      void g;
+      const hasFig = Boolean(card?.querySelector(".vocab-figure"));
+      const fallbackPic = hasFig ? "" : picOf(term);
+      const mark = markHtml(term);
+      if (fallbackPic || mark) {
+        dd.insertAdjacentHTML(
+          "beforeend",
+          `${fallbackPic}${mark ? `<span class="lang-cogline">${mark}</span>` : ""}`,
+        );
+      }
     }
     const n = dl.querySelectorAll("dt").length;
     const count = gl.querySelector(".wb-count");
@@ -199,7 +214,7 @@
       chip.setAttribute("aria-expanded", "true");
       gloss.hidden = false;
       gloss.innerHTML = g
-        ? `<p><strong>${esc(g.t)}</strong> <span class="lang-es-inline" lang="es">${esc(g.tEs)}</span></p><p>${esc(g.d)}</p><p lang="es" class="lang-es-inline">${esc(g.dEs)}</p>${picOf(g.t)}${markHtml(g.t) ? `<p class="lang-cogline">${markHtml(g.t)}</p>` : ""}`
+        ? `<div class="vocab-card vocab-card-inline">${figOf(g)}<div class="vocab-termline"><strong class="vocab-term">${esc(g.t)}</strong><button type="button" class="vocab-say" data-vocab-say="${esc(`${g.t}. ${g.d}`)}" aria-label="Hear ${esc(g.t)} read aloud">🔊</button></div><p class="vocab-langs"><span class="vocab-lang" lang="es"><b>ES</b> ${esc(g.tEs)}</span></p><p class="vocab-def">${esc(g.d)}</p><p lang="es" class="vocab-def-es">${esc(g.dEs)}</p>${markHtml(g.t) ? `<p class="lang-cogline">${markHtml(g.t)}</p>` : ""}</div>`
         : "";
       L().note("chip");
       return;

@@ -256,10 +256,31 @@
     main.insertBefore(btn, main.firstElementChild);
   }
 
+  /* ---- Vocabulary read-aloud (matches curriculum Vocab Explorer 🔊 buttons) ------------------------------------- */
+  function initVocabSay() {
+    document.addEventListener("click", (e) => {
+      const t = e.target instanceof Element ? e.target : null;
+      const btn = /** @type {HTMLElement|null} */ (t?.closest("[data-vocab-say]"));
+      if (!btn || !("speechSynthesis" in window)) return;
+      const text = btn.dataset.vocabSay || "";
+      if (!text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      } catch (_e) {
+        /* speech synthesis is optional */
+      }
+    });
+  }
+
   function init() {
     initMenu();
     initMission();
     initFocusLayout();
+    initVocabSay();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

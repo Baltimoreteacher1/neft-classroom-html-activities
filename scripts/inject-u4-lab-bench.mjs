@@ -26,6 +26,7 @@ import { withPlainDefinitions } from "./lib/family-plain-definitions.mjs";
 import { benchItems, benchProblems } from "./lib/practice-studio-bench.mjs";
 import { curiosityPracticeBlock, curiosityPracticeHead } from "./lib/practice-studio-curiosity.mjs";
 import { targetEsProblems } from "./lib/practice-studio-data.mjs";
+import { vocabImageFor } from "./lib/practice-studio-language.mjs";
 import {
   glossaryBlock,
   LIVING_SCENE_SCRIPT,
@@ -83,7 +84,13 @@ function targetBlock(
   // the title, not a word.
   const terms = withPlainDefinitions(cfg.vocabulary || [], id)
     .filter((v) => String(v.term).toLowerCase() !== String(cfg.title).toLowerCase())
-    .map((v) => ({ t: v.term, tEs: v.termEs, d: v.definition, dEs: v.definitionEs }));
+    .map((v) => ({
+      t: v.term,
+      tEs: v.termEs,
+      d: v.definition,
+      dEs: v.definitionEs,
+      img: v.image || vocabImageFor(v.term, cfg.vocabulary),
+    }));
   // The lesson's living scene, on Practice pages only (same card as the generated studios).
   const living = mode === "practice" ? livingCardFor(id, cfg) : "";
   const livingHtml = living ? `${living}    ${LIVING_SCENE_SCRIPT}\n` : "";

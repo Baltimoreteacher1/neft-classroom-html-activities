@@ -708,7 +708,7 @@ body.show-es .studio-context > .mission-card .mission-body .es-text {
   }
 }
 
-/* ---- the Word bank (moved here from studio-v2.css so the hand-built Unit 4 pages, which do not load it, share it) ---- */
+/* ---- the Word bank: curriculum Vocab Explorer visual card format (shared by generated + Unit 4 studios) ---- */
 .glossary {
   margin: 0 0 22px;
   background: var(--surface-soft);
@@ -724,11 +724,128 @@ body.show-es .studio-context > .mission-card .mission-body .es-text {
   display: flex;
   align-items: center;
 }
-.glossary dl {
+.glossary dl,
+.glossary dl.vocab-wall {
   margin: 0;
-  padding: 4px 18px 14px;
+  padding: 8px 16px 16px;
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
+}
+.vocab-card {
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  padding: 14px;
+  min-width: 0;
+  page-break-inside: avoid;
+}
+.vocab-figure {
+  background: var(--brand-tint);
+  border-radius: 10px;
+  text-align: center;
+  padding: 10px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 92px;
+}
+body[data-theme="dark"] .vocab-figure {
+  background: #eef6f7;
+}
+.vocab-figure img {
+  max-width: 100%;
+  max-height: 112px;
+  height: auto;
+  display: block;
+}
+.vocab-termline,
+.glossary dt.vocab-termline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
+  margin: 0 0 6px;
+  font-weight: 800;
+  color: var(--brand);
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+.vocab-term {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.vocab-say {
+  border: 1.5px solid var(--brand);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 999px;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  line-height: 1;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.vocab-say:hover {
+  background: var(--brand-tint);
+}
+.vocab-body,
+.glossary dd.vocab-body {
+  margin: 0;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.vocab-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+.vocab-lang b {
+  color: var(--brand);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  margin-right: 4px;
+}
+.vocab-def {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.vocab-def-es {
+  margin: 2px 0 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--brand-line, var(--border));
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+.vocab-card-inline {
+  border: 0;
+  padding: 2px 0;
+  background: transparent;
+}
+.vocab-card-inline .vocab-figure {
+  min-height: 76px;
+  padding: 8px;
+}
+.vocab-card-inline .vocab-figure img {
+  max-height: 96px;
 }
 .glossary dt {
   font-weight: 800;

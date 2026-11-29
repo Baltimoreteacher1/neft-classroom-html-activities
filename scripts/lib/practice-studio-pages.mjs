@@ -4,6 +4,7 @@
 import { livingTrapsFor } from "@eduwonderlab/engine/components/living/trap-map.js";
 import { interactiveVisualHost } from "@eduwonderlab/engine/core/interactive-visual.js";
 import { curiosityPracticeBlock, curiosityPracticeHead } from "./practice-studio-curiosity.mjs";
+import { vocabImageFor } from "./practice-studio-language.mjs";
 import { FAVICON } from "./practice-studio-worlds.mjs";
 import {
   WP_STEP_PANELS,
@@ -85,18 +86,23 @@ function wordBankSummary(/** @type {any[]} */ terms) {
 }
 
 /**
- * The Word bank: a closed <details> chip (size and first terms in the summary) that opens to every term with its plain
- * definition, in both languages. `terms` are { t, tEs, d, dEs }. Shared with scripts/inject-u4-lab-bench.mjs.
+ * The Word bank: a closed <details> chip (size and first terms in the summary) that opens to curriculum-style
+ * visual vocabulary cards (illustration, term + read-aloud button, ES badge, EN/ES definitions). `terms` are
+ * { t, tEs, d, dEs, img? }. Shared with scripts/inject-u4-lab-bench.mjs.
  */
 export function glossaryBlock(/** @type {any[]} */ terms) {
   if (!terms.length) return "";
-  const dl = terms
-    .map(
-      (g) =>
-        `<dt>${esc(g.t)}<span class="es-text" lang="es">${esc(g.tEs)}</span></dt><dd>${esc(g.d)}<span class="es-text" lang="es">${esc(g.dEs)}</span></dd>`,
-    )
+  const cards = terms
+    .map((g) => {
+      const img = g.img || vocabImageFor(g.t);
+      const fig = img
+        ? `<div class="vocab-figure" aria-hidden="true"><img src="${esc(img)}" alt="" loading="lazy" decoding="async"></div>`
+        : "";
+      const say = `${g.t}. ${g.d}`;
+      return `<div class="vocab-card">${fig}<dt class="vocab-termline"><span class="vocab-term">${esc(g.t)}</span><button type="button" class="vocab-say" data-vocab-say="${esc(say)}" aria-label="Hear ${esc(g.t)} read aloud">🔊</button></dt><dd class="vocab-body"><p class="vocab-langs"><span class="vocab-lang" lang="es"><b>ES</b> ${esc(g.tEs)}</span></p><p class="vocab-def">${esc(g.d)}</p><p class="vocab-def-es" lang="es">${esc(g.dEs)}</p></dd></div>`;
+    })
     .join("");
-  return `<details class="glossary"><summary>${wordBankSummary(terms)}</summary><dl>${dl}</dl></details>`;
+  return `<details class="glossary"><summary>${wordBankSummary(terms)}</summary><dl class="vocab-wall">${cards}</dl></details>`;
 }
 
 /** The misconception names (EN + ES) and quick fixes for every trap a page's multiple-choice items name, in id order. */
@@ -379,7 +385,7 @@ ${tabs}
     <div class="studio-context">
       ${targetChip(isPart2 ? ld.focusPracticePart2.target : partsModel ? ld.focusPractice.target : /^I can\b/.test(cfg.contentObjective || "") ? cfg.contentObjective : "", isPart2 ? ld.focusPracticePart2.targetEs : partsModel ? ld.focusPractice.targetEs : ld.targetEs)}
       ${missionCard}
-${ld.glossary?.length ? `      ${glossaryBlock(ld.glossary)}\n` : ""}    </div>
+${ld.glossary?.length ? `      ${glossaryBlock(ld.glossary.map((/** @type {any} */ g) => ({ ...g, img: g.img || vocabImageFor(g.t, cfg.vocabulary) })))}\n` : ""}    </div>
 
 ${partsModel ? `    ${expressionPartsModel()}` : ""}${algExprModel ? `    ${algebraicExpressionsModel()}` : ""}
 ${curiosity ? `${curiosityPracticeBlock(curiosity, mode, otherUrl)}\n` : ""}${livingCard}
