@@ -534,4 +534,208 @@ export default [
       "Notice signal words for cause and effect",
     ],
   },
+
+  // ── Social Studies (civics, geography, economics, history, local Maryland and Baltimore) ──────────────────────
+  {
+    id: "l4-a-needs-wants",
+    level: "A",
+    strand: "Social Studies talks",
+    title: "Needs and Wants",
+    skill: "Telling needs from wants in a short talk",
+    dir: "Listen to the talk about needs and wants. Then choose the best answer.",
+    q: "Which one is a need?",
+    script:
+      "Today we are learning about needs and wants. A need is something people must have to live, like food, water, and a safe place to sleep. A want is something people would like to have, but they can live without it, like a new video game or a toy. Last week my family bought groceries. Groceries are a need. Then I asked for a video game. A video game is a want.",
+    opts: [
+      "Water to drink|💧",
+      "A new video game|🎮",
+      "A toy robot|🤖",
+      "A game on a tablet|📱",
+    ],
+    why: [
+      "The speaker says a video game is a want. People can live without one.",
+      "A toy is something people would like to have. It is not something they must have to live.",
+      "A game on a tablet is something people would like to have. Listen for what people must have to live.",
+    ],
+    vocab: [
+      [
+        "need",
+        "something people must have to live",
+        "necesidad: algo que las personas deben tener para vivir",
+      ],
+      [
+        "want",
+        "something people would like to have but can live without",
+        "deseo: algo que a las personas les gustaría tener, pero pueden vivir sin ello",
+      ],
+      [
+        "groceries",
+        "food that people buy at a store",
+        "comestibles: comida que las personas compran en una tienda",
+      ],
+    ],
+    frames: [
+      "A need is something people ___.",
+      "A want is something people ___.",
+      "___ is a need because ___.",
+    ],
+    focus: [
+      "the words need and want",
+      "the examples the speaker gives for each",
+      "what people must have to live",
+    ],
+    correct: "Yes! Water is something people must have to live, so it is a need.",
+    hint: "Listen for the words must have to live. Those words tell what a need is.",
+    wida: ["Inform: tell the meaning of a term and give examples", "Language for Social Studies"],
+  },
+  {
+    id: "l4-b-harbor-walk",
+    level: "B",
+    strand: "Social Studies talks",
+    type: "order",
+    title: "A Field Trip to the Harbor",
+    skill: "Putting the parts of a trip in order",
+    dir: "Listen to a student tell about a class trip. Then put the parts of the trip in order.",
+    q: "In what order did the class do these things?",
+    script:
+      "Last Saturday my class visited the Inner Harbor in Baltimore. First, we rode the bus downtown and walked to the edge of the water. Then we watched the boats while our teacher read a sign about the old ships. After that, we ate lunch on the grass and shared our snacks. Finally, we walked back to the bus. I was tired, but I was happy. This story is made up for practice.",
+    items: [
+      "Ride the bus downtown",
+      "Watch the boats",
+      "Eat lunch on the grass",
+      "Walk back to the bus",
+    ],
+    itemFeedback: {
+      s1: "Listen for the word first. This is how the trip began.",
+      s2: "Listen for the word then. It comes right after the bus ride and the walk.",
+      s3: "Listen for the words after that. The class ate after they watched the boats.",
+      s4: "Listen for the word finally. This is how the trip ended.",
+    },
+    vocab: [
+      [
+        "field trip",
+        "a school visit to a place away from school",
+        "excursión escolar: visita de la escuela a un lugar fuera de ella",
+      ],
+      [
+        "harbor",
+        "a place by the water where boats stop",
+        "puerto: lugar junto al agua donde paran los barcos",
+      ],
+      [
+        "downtown",
+        "the busy center of a city",
+        "el centro: la parte más activa de una ciudad",
+      ],
+    ],
+    frames: ["First, the class ___.", "Then ___.", "After that, ___.", "Finally, ___."],
+    focus: [
+      "the order words first, then, after that, and finally",
+      "what the class did at each place",
+      "how the trip ended",
+    ],
+    correct: "Right! The order words first, then, after that, and finally gave you the order of the trip.",
+    hint: "Listen for the order words. Each one starts a new part of the trip.",
+    wida: ["Narrate: retell events in order", "Language for Social Studies"],
+  },
+  {
+    id: "l4-b-hallway-rule",
+    level: "B",
+    strand: "Social Studies talks",
+    title: "A Rule for the Hallway",
+    skill: "Finding the reason a speaker gives for a rule",
+    dir: "Listen to a student speak to the student council. Then choose the best answer.",
+    q: "Which reason does the speaker give for the rule?",
+    script:
+      "Good morning, student council. I think our school should have a walk-on-the-right rule in the hallways. My first reason is safety. Last week two students bumped into each other near the stairs, and one of them dropped her books. My second reason is fairness. When everyone follows the same rule, no one has to push through a crowd. Some students say the rule is too strict. But it only asks us to walk on one side, and it keeps the hall safe for everyone. This speech is made up for practice.",
+    opts: [
+      "The rule keeps students safe in the hall.|🚸",
+      "The rule makes lunch start sooner.|🍽️",
+      "The rule is the same in every school.|🏫",
+      "The rule makes the hall quiet.|🔇",
+    ],
+    why: [
+      "The speaker does not talk about lunch. Listen for the words my first reason.",
+      "The speaker talks only about this school. Listen for the reasons after first and second.",
+      "The speaker talks about people bumping, not about noise. Listen for the story about the stairs.",
+    ],
+    vocab: [
+      [
+        "rule",
+        "a sentence that tells people what they must or must not do",
+        "regla: oración que dice a las personas lo que deben o no deben hacer",
+      ],
+      [
+        "fairness",
+        "treating everyone in the same way",
+        "justicia: tratar a todos de la misma manera",
+      ],
+      [
+        "student council",
+        "a group of students who share ideas to help the school",
+        "consejo estudiantil: grupo de estudiantes que comparten ideas para ayudar a la escuela",
+      ],
+    ],
+    frames: [
+      "The speaker wants a rule about ___.",
+      "My first reason is ___.",
+      "The rule is fair because ___.",
+    ],
+    focus: [
+      "the rule the speaker wants",
+      "the words first reason and second reason",
+      "the story that shows why the rule is needed",
+    ],
+    correct: "Yes! The speaker's first reason is safety, and the story about the stairs shows why.",
+    hint: "Listen for first and second. The speaker gives each reason after one of those words.",
+    wida: ["Argue: find the reason that supports a rule", "Language for Social Studies"],
+  },
+  {
+    id: "l4-c-why-trade",
+    level: "C",
+    strand: "Social Studies talks",
+    title: "Why Two Towns Traded",
+    skill: "Explaining why people trade goods",
+    dir: "Listen to the story about two towns. Then choose the answer that explains why they traded.",
+    q: "Why did the two towns decide to trade?",
+    script:
+      "Long ago, two towns sat on opposite sides of a river. The people in Orchard Town grew apples, but they had no fish. The people in Harbor Town caught fish, but they had very few apples. Apples and fish are goods, things that people grow, make, or catch. Each town had plenty of one good and none of the other. So the people began to trade. Orchard Town sent baskets of apples across the river on a small boat, and Harbor Town sent fish back. Both towns ended up with a better dinner. Trade helps because people can get things they cannot grow or make where they live. These towns are made up for practice.",
+    opts: [
+      "Each town had a good that the other town needed.|⛵",
+      "Both towns wanted to build a bigger boat.|🚣",
+      "Harbor Town grew more apples than it could eat.|🍎",
+      "Orchard Town wanted to move across the river.|🏘️",
+    ],
+    why: [
+      "The boat was only how the goods crossed the river. The reason for trading comes before the boat.",
+      "Harbor Town had very few apples. Listen for what each town had and what it lacked.",
+      "The towns stayed where they were. Listen for the words plenty of one good and none of the other.",
+    ],
+    vocab: [
+      [
+        "trade",
+        "to give something and get something else in return",
+        "intercambiar: dar algo y recibir otra cosa a cambio",
+      ],
+      [
+        "goods",
+        "things that people grow, make, or catch",
+        "bienes: cosas que las personas cultivan, hacen o pescan",
+      ],
+      ["opposite", "across from each other", "opuesto: uno enfrente del otro"],
+    ],
+    frames: [
+      "The towns traded because ___.",
+      "Orchard Town had ___, but ___.",
+      "Trade helps people because ___.",
+    ],
+    focus: [
+      "what each town had and what it did not have",
+      "the words so the people began to trade",
+      "the sentence that tells why trade helps",
+    ],
+    correct: "Right! Each town had plenty of one good and none of the other, so trading helped both.",
+    hint: "Listen for what Orchard Town had and what Harbor Town had. Then listen for the word so.",
+    wida: ["Explain: tell why people trade", "Language for Social Studies"],
+  },
 ];

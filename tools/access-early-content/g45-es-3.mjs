@@ -70,4 +70,70 @@ export default {
     "Recomendar un plan con datos de una tabla",
     "Lee las actas de la reunión y estudia la tabla. Luego escribe tres o cuatro oraciones para la directora que recomienden un plan. Usa al menos dos datos de la tabla.",
   ],
+
+  // Social Studies expansion (Grades 3-5)
+  "l4-a-needs-wants": [
+    "Distinguir necesidades de deseos en una charla corta",
+    "Escucha la charla sobre necesidades y deseos. Luego elige la mejor respuesta.",
+  ],
+  "l4-b-harbor-walk": [
+    "Poner en orden las partes de una excursión",
+    "Escucha a un estudiante contar una excursión de su clase. Luego pon en orden las partes de la excursión.",
+  ],
+  "l4-b-hallway-rule": [
+    "Encontrar la razón que da una persona a favor de una regla",
+    "Escucha a un estudiante hablar ante el consejo estudiantil. Luego elige la mejor respuesta.",
+  ],
+  "l4-c-why-trade": [
+    "Explicar por qué las personas intercambian bienes",
+    "Escucha la historia de dos pueblos. Luego elige la respuesta que explica por qué intercambiaron.",
+  ],
+  "r4-a-chesapeake-bay": [
+    "Encontrar la idea principal de un texto corto de geografía",
+    "Lee el texto sobre una masa de agua. Luego elige la mejor respuesta.",
+  ],
+  "r4-b-old-photo": [
+    "Poner en orden los sucesos de una historia del pasado",
+    "Lee la historia sobre una foto antigua. Pon los sucesos en el orden en que los cuenta la abuela.",
+  ],
+  "r4-c-peach-prices": [
+    "Encontrar la oración que dice por qué cambió un precio",
+    "Lee el texto sobre un puesto de la granja. Haz clic en la oración que dice por qué subió el precio de los duraznos.",
+  ],
+  "r4-c-bike-lane-letter": [
+    "Elegir razones que apoyan la afirmación de quien escribe",
+    "Lee la carta al editor. Elige LAS DOS razones que apoyan la afirmación de quien escribe. Hay más de una respuesta.",
+  ],
+  "s4-a-long-ago-story": [
+    "Contar en orden una historia del pasado",
+    "Piensa en algo que una persona mayor de tu familia recuerda de cuando era joven. Planea qué pasó primero, después y al final. Luego graba tu respuesta.",
+  ],
+  "s4-b-places-near-school": [
+    "Describir dónde están los lugares de una comunidad",
+    "Piensa en tres lugares cerca de tu escuela, como un parque, una biblioteca o una tienda. Planea dónde está cada uno. Luego graba tu respuesta.",
+  ],
+  "s4-c-follow-the-money": [
+    "Explicar cómo las personas de una comunidad dependen unas de otras",
+    "Un panadero compra harina a un molino. Una familia compra pan al panadero. Planea cómo se mueve el dinero en el pueblo. Luego graba tu respuesta.",
+  ],
+  "s4-c-class-vote": [
+    "Argumentar a favor de una manera justa de tomar una decisión en grupo",
+    "Tu clase debe elegir un lugar para una excursión. Algunos estudiantes dicen que la maestra debe escoger. Otros dicen que la clase debe votar. Planea tu opinión. Luego graba tu respuesta.",
+  ],
+  "w4-a-harbor-day": [
+    "Escribir en orden un cuento corto sobre un paseo",
+    "Imagina un paseo al puerto de Baltimore. Escribe tres o cuatro oraciones sobre lo que viste e hiciste. Usa first, next y last.",
+  ],
+  "w4-b-maryland-place": [
+    "Escribir un párrafo informativo sobre un lugar",
+    "Elige un lugar de Maryland, como la bahía de Chesapeake, una ciudad o un parque. Escribe un párrafo con una oración temática y tres datos sobre ese lugar.",
+  ],
+  "w4-b-library-hours": [
+    "Escribir una opinión con razones sobre una decisión de la comunidad",
+    "La biblioteca de tu pueblo cierra a las cinco los días de escuela. Escribe un párrafo de opinión que diga si debe quedar abierta hasta las siete. Da dos razones.",
+  ],
+  "w4-c-business-helps": [
+    "Escribir un párrafo que explique cómo un negocio ayuda a las personas",
+    "Una panadería del barrio vende pan y da empleo a personas que viven cerca. Escribe un párrafo que explique cómo un negocio así ayuda a una comunidad.",
+  ],
 };
