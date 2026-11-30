@@ -713,8 +713,14 @@ export function buildSections(
         ],
       };
       const sectionLabels = STAGES[mode];
+      const ov = mode === "practice" ? ld.stageOverrides?.[String(i)] : null;
       const nm = sectionLabels[i] || world.sections[mode][i];
-      const items = stamp(sec.items, i + 1);
+      const baseItems = [
+        ...(Array.isArray(ov?.prependItems) ? ov.prependItems : []),
+        ...sec.items,
+        ...(Array.isArray(ov?.appendItems) ? ov.appendItems : []),
+      ];
+      const items = stamp(baseItems, i + 1);
       // The lab bench joins one section per page (Practice 4, Challenge 3). Its items carry explicit ids and are added
       // AFTER the rest are stamped, so a student's saved progress on the existing items keeps its keys.
       const bench = ld.bench ? benchItems(ld.bench)[mode] : null;
@@ -730,16 +736,17 @@ export function buildSections(
           ? [{ ...ld.moves[mode], k: "mc", id: `mv-${mode[0]}` }]
           : [];
       return {
-        name: nm.n,
-        nameEs: nm.nEs,
+        name: ov?.name || nm.n,
+        nameEs: ov?.nameEs || nm.nEs,
         // Practice More is extra repetition on fresh numbers: offered, never required to finish the studio.
         ...(mode === "practice" && i === 3 ? { optional: true } : {}),
-        desc: g.d,
-        descEs: g.dEs,
-        h: g.h,
-        hEs: g.hEs,
-        p: g.p,
-        pEs: g.pEs,
+        desc: ov?.desc || g.d,
+        descEs: ov?.descEs || g.dEs,
+        h: ov?.h || g.h,
+        hEs: ov?.hEs || g.hEs,
+        p: ov?.p || g.p,
+        pEs: ov?.pEs || g.pEs,
+        ...(Array.isArray(ov?.notes) && ov.notes.length ? { notes: ov.notes } : {}),
         items: benched
           ? mode === "practice"
             ? [...items, ...modelPractice, ...bench.after]

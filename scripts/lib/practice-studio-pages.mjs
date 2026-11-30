@@ -316,6 +316,16 @@ export function pageFor({
       </button>`;
     })
     .join("\n");
+  const notesBlock = (/** @type {any[]} */ notes) => {
+    if (!Array.isArray(notes) || !notes.length) return "";
+    const items = notes
+      .map(
+        (n) =>
+          `<div class="stage-note-card"><strong>${bi(n.h, n.hEs)}</strong><p>${bi(n.b, n.bEs)}</p></div>`,
+      )
+      .join("");
+    return `<aside class="stage-notes" aria-label="Quick notes"><p class="stage-notes-title">${bi("Quick notes", "Notas rápidas")}</p><div class="stage-notes-grid">${items}</div></aside>`;
+  };
   const panels = sections
     .map(
       (
@@ -324,6 +334,7 @@ export function pageFor({
       ) => `    <section id="panel-${i + 1}" class="tab-panel${i === 0 ? " active" : ""}" role="tabpanel" aria-labelledby="tab-${i + 1}">
       <div class="topic-strip"><div><p class="stage-eyebrow">${bi(`Stage ${i + 1} of ${sections.length}`, `Etapa ${i + 1} de ${sections.length}`)}${s.optional ? ` · ${bi("Optional", "Opcional")}` : ""}</p><h2>${bi(s.name, s.nameEs)}</h2><p class="stage-purpose">${esc(s.p)}</p><p class="es-text" lang="es">${esc(s.pEs)}</p></div>
         <div class="stepper-bar"><div class="dots-row" id="dots-${i + 1}" role="group" aria-label="${esc(s.name)} problems"></div></div></div>
+      ${notesBlock(s.notes)}
       <div class="stage-card" id="stage-${i + 1}"></div>
       ${WP_STEP_PANELS.includes(i) ? wordProblemsInline(id, WP_STEP_PANELS.indexOf(i)) : ""}
       ${i === sections.length - 1 ? wordProblemsCta(id, challenge ? `/math/practice-studio/${id}/challenge/` : `/math/practice-studio/${id}/`) : ""}

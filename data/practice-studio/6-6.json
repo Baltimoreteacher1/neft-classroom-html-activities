@@ -6,196 +6,453 @@
   "storyEs": "En el Pixel Arcade, dos diseñadores de juegos escribieron fórmulas de puntaje diferentes para el mismo nivel. Tu trabajo es descubrir qué fórmulas siempre dan el mismo puntaje, para que ningún jugador salga perjudicado. Prueba, simplifica y atrapa las falsas.",
   "challengeStory": "After closing, the arcade unlocks a secret Bonus Round full of formulas that look alike but score differently. Find the counterexample that exposes each fake, and prove the real matches by simplifying.",
   "challengeStoryEs": "Después del cierre, el arcade abre una Ronda Bonus secreta llena de fórmulas que se parecen pero puntúan distinto. Encuentra el contraejemplo que delata cada falsa y demuestra con una simplificación las que sí son equivalentes.",
-  "getReadyWhy": "Lesson 6-6 warm-up reviewed general evaluation, so Get Ready instead reviews the commutative, associative, and distributive properties by matching expressions to properties and practicing the distributive property.",
+  "stageOverrides": {
+    "0": {
+      "name": "Like Terms",
+      "nameEs": "Términos semejantes",
+      "desc": "Simple notes + combine like terms",
+      "descEs": "Notas simples + combinar términos",
+      "p": "Read the quick notes, then practice sorting and combining like terms.",
+      "pEs": "Lee las notas rápidas y luego practica cómo clasificar y combinar términos semejantes.",
+      "notes": [
+        {
+          "h": "1. Same variable, same power",
+          "hEs": "1. Misma variable, misma potencia",
+          "b": "Like terms have the exact same letter part (4x and 3x), or are both plain numbers (5 and 2). 4x and 4 are NOT like terms.",
+          "bEs": "Los términos semejantes tienen la misma parte literal (4x y 3x), o ambos son números solos (5 y 2). 4x y 4 NO son semejantes."
+        },
+        {
+          "h": "2. Add or subtract coefficients only",
+          "hEs": "2. Suma o resta solo los coeficientes",
+          "b": "Keep the variable the same: 4x + 3x = 7x (never 7x²). Plain numbers stay separate: 5n + 2 + 3n = 8n + 2.",
+          "bEs": "Conserva la variable igual: 4x + 3x = 7x (nunca 7x²). Los números solos quedan aparte: 5n + 2 + 3n = 8n + 2."
+        },
+        {
+          "h": "3. Keep the sign in front",
+          "hEs": "3. Conserva el signo de adelante",
+          "b": "Each term carries the + or − right before it, and a lone letter means 1: 8y − 3y + 2 = 5y + 2, and 5n + n = 6n.",
+          "bEs": "Cada término lleva el + o − justo antes, y una letra sola vale 1: 8y − 3y + 2 = 5y + 2, y 5n + n = 6n."
+        }
+      ],
+      "appendItems": [
+        {
+          "k": "gen",
+          "g": "combineLikeTerms",
+          "level": 1
+        },
+        {
+          "k": "gen",
+          "g": "combineLikeTerms",
+          "level": 2
+        }
+      ]
+    },
+    "1": {
+      "name": "Properties & Distribute",
+      "nameEs": "Propiedades y distributiva",
+      "desc": "Match properties + use distributive",
+      "descEs": "Emparejar propiedades y distributiva",
+      "p": "Match algebraic expressions to the commutative, associative, or distributive property, then practice using the distributive property.",
+      "pEs": "Empareja expresiones algebraicas con la propiedad conmutativa, asociativa o distributiva y luego practica usar la propiedad distributiva.",
+      "notes": [
+        {
+          "h": "Commutative (Order)",
+          "hEs": "Conmutativa (Orden)",
+          "b": "Swap the order in addition or multiplication: 4 + 3x = 3x + 4 and 5 · n = n · 5.",
+          "bEs": "Cambia el orden en suma o multiplicación: 4 + 3x = 3x + 4 y 5 · n = n · 5."
+        },
+        {
+          "h": "Associative (Grouping)",
+          "hEs": "Asociativa (Agrupación)",
+          "b": "Move the parentheses without changing order: (2 + 4n) + 7 = 2 + (4n + 7).",
+          "bEs": "Mueve los paréntesis sin cambiar el orden: (2 + 4n) + 7 = 2 + (4n + 7)."
+        },
+        {
+          "h": "Distributive (Multiply each term)",
+          "hEs": "Distributiva (Multiplicar cada término)",
+          "b": "Multiply the outside factor by every term inside: 3(x + 5) = 3x + 15.",
+          "bEs": "Multiplica el factor de afuera por cada término adentro: 3(x + 5) = 3x + 15."
+        }
+      ],
+      "prependItems": [
+        {
+          "k": "sort",
+          "q": "Match each algebraic expression rewrite to the property it uses.",
+          "qEs": "Clasifica cada reescritura de expresión algebraica según la propiedad que usa.",
+          "bins": [
+            {
+              "l": "Commutative Property",
+              "lEs": "Propiedad conmutativa"
+            },
+            {
+              "l": "Associative Property",
+              "lEs": "Propiedad asociativa"
+            },
+            {
+              "l": "Distributive Property",
+              "lEs": "Propiedad distributiva"
+            }
+          ],
+          "cards": [
+            {
+              "t": "4 + 3x = 3x + 4",
+              "tEs": "4 + 3x = 3x + 4",
+              "b": 0
+            },
+            {
+              "t": "5 · n = n · 5",
+              "tEs": "5 · n = n · 5",
+              "b": 0
+            },
+            {
+              "t": "(2 + 4n) + 7 = 2 + (4n + 7)",
+              "tEs": "(2 + 4n) + 7 = 2 + (4n + 7)",
+              "b": 1
+            },
+            {
+              "t": "(3 · 2) · x = 3 · (2 · x)",
+              "tEs": "(3 · 2) · x = 3 · (2 · x)",
+              "b": 1
+            },
+            {
+              "t": "3(x + 5) = 3x + 15",
+              "tEs": "3(x + 5) = 3x + 15",
+              "b": 2
+            },
+            {
+              "t": "4(2n + 1) = 8n + 4",
+              "tEs": "4(2n + 1) = 8n + 4",
+              "b": 2
+            }
+          ],
+          "x": "Commutative changes the order of terms (4 + 3x = 3x + 4 and 5 · n = n · 5). Associative keeps the order the same and moves the parentheses ((2 + 4n) + 7 = 2 + (4n + 7) and (3 · 2) · x = 3 · (2 · x)). Distributive multiplies the outside factor by every term inside the parentheses (3(x + 5) = 3x + 15 and 4(2n + 1) = 8n + 4).",
+          "xEs": "La conmutativa cambia el orden de los términos (4 + 3x = 3x + 4 y 5 · n = n · 5). La asociativa mantiene el orden y mueve los paréntesis ((2 + 4n) + 7 = 2 + (4n + 7) y (3 · 2) · x = 3 · (2 · x)). La distributiva multiplica el factor de afuera por cada término dentro del paréntesis (3(x + 5) = 3x + 15 y 4(2n + 1) = 8n + 4).",
+          "h": [
+            "Ask what changed from left to right: did the order change, did the parentheses move, or did an outside number multiply into parentheses?",
+            "Order changing is commutative. Grouping changing while order stays the same is associative.",
+            "A number right outside parentheses multiplying both terms inside is the distributive property."
+          ],
+          "hEs": [
+            "Pregunta qué cambió de izquierda a derecha: ¿cambió el orden, se movieron los paréntesis o un número de afuera multiplicó lo de adentro?",
+            "Cambiar el orden es conmutativa. Cambiar la agrupación sin cambiar el orden es asociativa.",
+            "Un número justo afuera del paréntesis que multiplica ambos términos de adentro es la propiedad distributiva."
+          ]
+        },
+        {
+          "k": "match",
+          "q": "Match each algebraic expression rewrite to the property move it shows.",
+          "qEs": "Empareja cada reescritura algebraica con el movimiento de propiedad que muestra.",
+          "pairs": [
+            {
+              "l": "7n + 2 = 2 + 7n",
+              "lEs": "7n + 2 = 2 + 7n",
+              "r": "Commutative: swap the order",
+              "rEs": "Conmutativa: cambia el orden"
+            },
+            {
+              "l": "(5 + 3x) + 4 = 5 + (3x + 4)",
+              "lEs": "(5 + 3x) + 4 = 5 + (3x + 4)",
+              "r": "Associative: shift the grouping",
+              "rEs": "Asociativa: cambia la agrupación"
+            },
+            {
+              "l": "5(x + 6) = 5x + 30",
+              "lEs": "5(x + 6) = 5x + 30",
+              "r": "Distributive: multiply 5 by x and 6",
+              "rEs": "Distributiva: multiplica 5 por x y por 6"
+            },
+            {
+              "l": "2(3n + 4) = 6n + 8",
+              "lEs": "2(3n + 4) = 6n + 8",
+              "r": "Distributive: multiply 2 by 3n and 4",
+              "rEs": "Distributiva: multiplica 2 por 3n y por 4"
+            }
+          ],
+          "x": "7n + 2 = 2 + 7n swaps order (commutative). (5 + 3x) + 4 = 5 + (3x + 4) shifts parentheses without changing order (associative). Both 5(x + 6) = 5x + 30 and 2(3n + 4) = 6n + 8 multiply the outside factor by each term inside (distributive).",
+          "xEs": "7n + 2 = 2 + 7n cambia el orden (conmutativa). (5 + 3x) + 4 = 5 + (3x + 4) mueve los paréntesis sin cambiar el orden (asociativa). Tanto 5(x + 6) = 5x + 30 como 2(3n + 4) = 6n + 8 multiplican el factor de afuera por cada término de adentro (distributiva).",
+          "h": [
+            "Look at the two equations with parentheses multiplying a sum first — those use the distributive property.",
+            "For the remaining two, check whether the terms switched places or only the parentheses moved.",
+            "Match each outside factor (5 or 2) with the two products it creates."
+          ],
+          "hEs": [
+            "Mira primero las dos ecuaciones con paréntesis que multiplican una suma: esas usan la propiedad distributiva.",
+            "En las otras dos, revisa si los términos cambiaron de lugar o solo se movieron los paréntesis.",
+            "Empareja cada factor de afuera (5 o 2) con los dos productos que forma."
+          ]
+        },
+        {
+          "k": "mc",
+          "q": "Use the distributive property to write an expression equivalent to 4(x + 6).",
+          "qEs": "Usa la propiedad distributiva para escribir una expresión equivalente a 4(x + 6).",
+          "c": [
+            "4x + 6",
+            "4x + 24",
+            "10x",
+            "4x + 10"
+          ],
+          "a": 1,
+          "f": [
+            "The 4 multiplied x, but it also needs to multiply the 6 inside the parentheses.",
+            "",
+            "4x and 24 are not like terms, so you cannot combine a plain number into the x term.",
+            "The number outside parentheses multiplies the 6 inside instead of adding 4 + 6."
+          ],
+          "fEs": [
+            "El 4 multiplicó a x, pero también debe multiplicar al 6 dentro del paréntesis.",
+            "",
+            "4x y 24 no son términos semejantes, así que no puedes combinar un número solo con el término con x.",
+            "El número afuera del paréntesis multiplica al 6 de adentro en lugar de sumar 4 + 6."
+          ],
+          "tag": [
+            "algebra-distributive-partial",
+            null,
+            "combined-unlike-terms",
+            "parentheses-misused"
+          ],
+          "x": "By the distributive property, multiply 4 by each term inside the parentheses: 4 × x = 4x and 4 × 6 = 24. Together that gives 4x + 24.",
+          "xEs": "Por la propiedad distributiva, multiplica 4 por cada término dentro del paréntesis: 4 × x = 4x y 4 × 6 = 24. Juntos forman 4x + 24.",
+          "h": [
+            "The 4 outside the parentheses multiplies BOTH terms inside.",
+            "Find 4 × x first, then find 4 × 6.",
+            "Keep the variable term and the plain number separate with a plus sign."
+          ],
+          "hEs": [
+            "El 4 afuera del paréntesis multiplica AMBOS términos de adentro.",
+            "Halla primero 4 × x y luego halla 4 × 6.",
+            "Mantén separados el término con variable y el número solo con un signo más."
+          ]
+        },
+        {
+          "k": "mc",
+          "q": "Use the distributive property to write an expression equivalent to 3(2n + 5).",
+          "qEs": "Usa la propiedad distributiva para escribir una expresión equivalente a 3(2n + 5).",
+          "c": [
+            "6n + 5",
+            "5n + 8",
+            "6n + 15",
+            "21n"
+          ],
+          "a": 2,
+          "f": [
+            "The 3 multiplied 2n to make 6n, but it also needs to multiply the 5 inside the parentheses.",
+            "The 3 outside parentheses multiplies each term inside rather than adding 3 + 2 and 3 + 5.",
+            "",
+            "6n and 15 are not like terms, so they stay as two separate terms."
+          ],
+          "fEs": [
+            "El 3 multiplicó a 2n para formar 6n, pero también debe multiplicar al 5 dentro del paréntesis.",
+            "El 3 afuera del paréntesis multiplica cada término de adentro en lugar de sumar 3 + 2 y 3 + 5.",
+            "",
+            "6n y 15 no son términos semejantes, así que quedan como dos términos separados."
+          ],
+          "tag": [
+            "algebra-distributive-partial",
+            "parentheses-misused",
+            null,
+            "combined-unlike-terms"
+          ],
+          "x": "By the distributive property, multiply 3 by both terms inside: 3 × 2n = 6n and 3 × 5 = 15. So 3(2n + 5) = 6n + 15.",
+          "xEs": "Por la propiedad distributiva, multiplica 3 por ambos términos de adentro: 3 × 2n = 6n y 3 × 5 = 15. Así que 3(2n + 5) = 6n + 15.",
+          "h": [
+            "Multiply the outside 3 by the first term 2n, and also by the second term 5.",
+            "What is 3 × 2n? What is 3 × 5?",
+            "Write the n term plus the plain number without combining them."
+          ],
+          "hEs": [
+            "Multiplica el 3 de afuera por el primer término 2n y también por el segundo término 5.",
+            "¿Cuánto es 3 × 2n? ¿Cuánto es 3 × 5?",
+            "Escribe el término con n más el número solo sin combinarlos."
+          ]
+        }
+      ]
+    }
+  },
+  "getReadyWhy": "Lesson 6-6 opens with Like Terms notes and combining-like-terms practice before moving into matching properties and using the distributive property.",
   "getReady": [
     {
       "k": "sort",
-      "q": "Match each algebraic expression rewrite to the property it uses.",
-      "qEs": "Clasifica cada reescritura de expresión algebraica según la propiedad que usa.",
+      "q": "Sort each pair of terms: are they like terms (can combine) or not like terms?",
+      "qEs": "Clasifica cada par de términos: ¿son términos semejantes (se pueden combinar) o no?",
       "bins": [
         {
-          "l": "Commutative Property",
-          "lEs": "Propiedad conmutativa"
+          "l": "Like terms (can combine)",
+          "lEs": "Términos semejantes (se combinan)"
         },
         {
-          "l": "Associative Property",
-          "lEs": "Propiedad asociativa"
-        },
-        {
-          "l": "Distributive Property",
-          "lEs": "Propiedad distributiva"
+          "l": "Not like terms (keep separate)",
+          "lEs": "No semejantes (quedan aparte)"
         }
       ],
       "cards": [
         {
-          "t": "4 + 3x = 3x + 4",
-          "tEs": "4 + 3x = 3x + 4",
+          "t": "5x and 2x",
+          "tEs": "5x y 2x",
           "b": 0
         },
         {
-          "t": "5 · n = n · 5",
-          "tEs": "5 · n = n · 5",
+          "t": "7 and 9",
+          "tEs": "7 y 9",
           "b": 0
         },
         {
-          "t": "(2 + 4n) + 7 = 2 + (4n + 7)",
-          "tEs": "(2 + 4n) + 7 = 2 + (4n + 7)",
+          "t": "3n and n",
+          "tEs": "3n y n",
+          "b": 0
+        },
+        {
+          "t": "4x and 4",
+          "tEs": "4x y 4",
           "b": 1
         },
         {
-          "t": "(3 · 2) · x = 3 · (2 · x)",
-          "tEs": "(3 · 2) · x = 3 · (2 · x)",
+          "t": "2y and 2y²",
+          "tEs": "2y y 2y²",
           "b": 1
         },
         {
-          "t": "3(x + 5) = 3x + 15",
-          "tEs": "3(x + 5) = 3x + 15",
-          "b": 2
-        },
-        {
-          "t": "4(2n + 1) = 8n + 4",
-          "tEs": "4(2n + 1) = 8n + 4",
-          "b": 2
+          "t": "6a and 3b",
+          "tEs": "6a y 3b",
+          "b": 1
         }
       ],
-      "x": "Commutative changes the order of terms (4 + 3x = 3x + 4 and 5 · n = n · 5). Associative keeps the order the same and moves the parentheses ((2 + 4n) + 7 = 2 + (4n + 7) and (3 · 2) · x = 3 · (2 · x)). Distributive multiplies the outside factor by every term inside the parentheses (3(x + 5) = 3x + 15 and 4(2n + 1) = 8n + 4).",
-      "xEs": "La conmutativa cambia el orden de los términos (4 + 3x = 3x + 4 y 5 · n = n · 5). La asociativa mantiene el orden y mueve los paréntesis ((2 + 4n) + 7 = 2 + (4n + 7) y (3 · 2) · x = 3 · (2 · x)). La distributiva multiplica el factor de afuera por cada término dentro del paréntesis (3(x + 5) = 3x + 15 y 4(2n + 1) = 8n + 4).",
+      "x": "Like terms share the exact same variable and power (5x and 2x, 3n and n), or are both plain numbers (7 and 9). Pairs with a missing variable (4x and 4), a different power (2y and 2y²), or different letters (6a and 3b) are not like terms.",
+      "xEs": "Los términos semejantes comparten exactamente la misma variable y potencia (5x y 2x, 3n y n), o ambos son números solos (7 y 9). Los pares con una variable faltante (4x y 4), distinta potencia (2y y 2y²) o letras distintas (6a y 3b) no son semejantes.",
       "h": [
-        "Ask what changed from left to right: did the order change, did the parentheses move, or did an outside number multiply into parentheses?",
-        "Order changing is commutative. Grouping changing while order stays the same is associative.",
-        "A number right outside parentheses multiplying both terms inside is the distributive property."
+        "Check the letter part of each term: same letter and same exponent means like terms.",
+        "Two plain numbers with no letters are also like terms.",
+        "A lone letter like n has the same variable part as 3n (it means 1n)."
       ],
       "hEs": [
-        "Pregunta qué cambió de izquierda a derecha: ¿cambió el orden, se movieron los paréntesis o un número de afuera multiplicó lo de adentro?",
-        "Cambiar el orden es conmutativa. Cambiar la agrupación sin cambiar el orden es asociativa.",
-        "Un número justo afuera del paréntesis que multiplica ambos términos de adentro es la propiedad distributiva."
-      ]
-    },
-    {
-      "k": "match",
-      "q": "Match each algebraic expression rewrite to the property move it shows.",
-      "qEs": "Empareja cada reescritura algebraica con el movimiento de propiedad que muestra.",
-      "pairs": [
-        {
-          "l": "7n + 2 = 2 + 7n",
-          "lEs": "7n + 2 = 2 + 7n",
-          "r": "Commutative: swap the order",
-          "rEs": "Conmutativa: cambia el orden"
-        },
-        {
-          "l": "(5 + 3x) + 4 = 5 + (3x + 4)",
-          "lEs": "(5 + 3x) + 4 = 5 + (3x + 4)",
-          "r": "Associative: shift the grouping",
-          "rEs": "Asociativa: cambia la agrupación"
-        },
-        {
-          "l": "5(x + 6) = 5x + 30",
-          "lEs": "5(x + 6) = 5x + 30",
-          "r": "Distributive: multiply 5 by x and 6",
-          "rEs": "Distributiva: multiplica 5 por x y por 6"
-        },
-        {
-          "l": "2(3n + 4) = 6n + 8",
-          "lEs": "2(3n + 4) = 6n + 8",
-          "r": "Distributive: multiply 2 by 3n and 4",
-          "rEs": "Distributiva: multiplica 2 por 3n y por 4"
-        }
-      ],
-      "x": "7n + 2 = 2 + 7n swaps order (commutative). (5 + 3x) + 4 = 5 + (3x + 4) shifts parentheses without changing order (associative). Both 5(x + 6) = 5x + 30 and 2(3n + 4) = 6n + 8 multiply the outside factor by each term inside (distributive).",
-      "xEs": "7n + 2 = 2 + 7n cambia el orden (conmutativa). (5 + 3x) + 4 = 5 + (3x + 4) mueve los paréntesis sin cambiar el orden (asociativa). Tanto 5(x + 6) = 5x + 30 como 2(3n + 4) = 6n + 8 multiplican el factor de afuera por cada término de adentro (distributiva).",
-      "h": [
-        "Look at the two equations with parentheses multiplying a sum first — those use the distributive property.",
-        "For the remaining two, check whether the terms switched places or only the parentheses moved.",
-        "Match each outside factor (5 or 2) with the two products it creates."
-      ],
-      "hEs": [
-        "Mira primero las dos ecuaciones con paréntesis que multiplican una suma: esas usan la propiedad distributiva.",
-        "En las otras dos, revisa si los términos cambiaron de lugar o solo se movieron los paréntesis.",
-        "Empareja cada factor de afuera (5 o 2) con los dos productos que forma."
+        "Revisa la parte literal de cada término: misma letra y mismo exponente significa términos semejantes.",
+        "Dos números solos sin letras también son términos semejantes.",
+        "Una letra sola como n tiene la misma parte variable que 3n (significa 1n)."
       ]
     },
     {
       "k": "mc",
-      "q": "Use the distributive property to write an expression equivalent to 4(x + 6).",
-      "qEs": "Usa la propiedad distributiva para escribir una expresión equivalente a 4(x + 6).",
+      "q": "Combine like terms to simplify 6x + 2x + 5.",
+      "qEs": "Combina términos semejantes para simplificar 6x + 2x + 5.",
       "c": [
-        "4x + 6",
-        "4x + 24",
-        "10x",
-        "4x + 10"
+        "13x",
+        "8x + 5",
+        "8x² + 5",
+        "8x"
       ],
       "a": 1,
       "f": [
-        "The 4 multiplied x, but it also needs to multiply the 6 inside the parentheses.",
+        "The 5 has no x, so it cannot be added into the x terms.",
         "",
-        "4x and 24 are not like terms, so you cannot combine a plain number into the x term.",
-        "The number outside parentheses multiplies the 6 inside instead of adding 4 + 6."
+        "Keep the variable x the same when adding like terms; the exponent does not change.",
+        "6x + 2x makes 8x, but do not drop the + 5."
       ],
       "fEs": [
-        "El 4 multiplicó a x, pero también debe multiplicar al 6 dentro del paréntesis.",
+        "El 5 no tiene x, así que no se puede sumar a los términos con x.",
         "",
-        "4x y 24 no son términos semejantes, así que no puedes combinar un número solo con el término con x.",
-        "El número afuera del paréntesis multiplica al 6 de adentro en lugar de sumar 4 + 6."
+        "Conserva la variable x igual al sumar términos semejantes; el exponente no cambia.",
+        "6x + 2x da 8x, pero no quites el + 5."
       ],
       "tag": [
-        "algebra-distributive-partial",
-        null,
         "combined-unlike-terms",
-        "parentheses-misused"
+        null,
+        "like-terms-power-added",
+        "term-dropped"
       ],
-      "x": "By the distributive property, multiply 4 by each term inside the parentheses: 4 × x = 4x and 4 × 6 = 24. Together that gives 4x + 24.",
-      "xEs": "Por la propiedad distributiva, multiplica 4 por cada término dentro del paréntesis: 4 × x = 4x y 4 × 6 = 24. Juntos forman 4x + 24.",
+      "x": "6x and 2x are like terms, so 6x + 2x = 8x. The plain number 5 has no x and stays separate, giving 8x + 5.",
+      "xEs": "6x y 2x son términos semejantes, así que 6x + 2x = 8x. El número solo 5 no tiene x y queda aparte, dando 8x + 5.",
       "h": [
-        "The 4 outside the parentheses multiplies BOTH terms inside.",
-        "Find 4 × x first, then find 4 × 6.",
-        "Keep the variable term and the plain number separate with a plus sign."
+        "Find the terms that have the same variable x.",
+        "Add the coefficients of the x terms and keep x the same.",
+        "Write the plain number + 5 at the end."
       ],
       "hEs": [
-        "El 4 afuera del paréntesis multiplica AMBOS términos de adentro.",
-        "Halla primero 4 × x y luego halla 4 × 6.",
-        "Mantén separados el término con variable y el número solo con un signo más."
+        "Encuentra los términos que tienen la misma variable x.",
+        "Suma los coeficientes de los términos con x y deja la x igual.",
+        "Escribe el número solo + 5 al final."
       ]
     },
     {
       "k": "mc",
-      "q": "Use the distributive property to write an expression equivalent to 3(2n + 5).",
-      "qEs": "Usa la propiedad distributiva para escribir una expresión equivalente a 3(2n + 5).",
+      "q": "Combine like terms to simplify 9n − 4n + 3 + 2.",
+      "qEs": "Combina términos semejantes para simplificar 9n − 4n + 3 + 2.",
       "c": [
-        "6n + 5",
-        "5n + 8",
-        "6n + 15",
-        "21n"
+        "13n + 5",
+        "5n + 1",
+        "5n + 5",
+        "10n"
       ],
       "a": 2,
       "f": [
-        "The 3 multiplied 2n to make 6n, but it also needs to multiply the 5 inside the parentheses.",
-        "The 3 outside parentheses multiplies each term inside rather than adding 3 + 2 and 3 + 5.",
+        "Keep the minus sign in front of 4n: subtract 4n from 9n instead of adding.",
+        "Both plain numbers are added (+ 3 and + 2), not subtracted.",
         "",
-        "6n and 15 are not like terms, so they stay as two separate terms."
+        "5n and 5 are not like terms, so they cannot combine into one n term."
       ],
       "fEs": [
-        "El 3 multiplicó a 2n para formar 6n, pero también debe multiplicar al 5 dentro del paréntesis.",
-        "El 3 afuera del paréntesis multiplica cada término de adentro en lugar de sumar 3 + 2 y 3 + 5.",
+        "Conserva el signo menos delante de 4n: resta 4n de 9n en lugar de sumar.",
+        "Los dos números solos se suman (+ 3 y + 2), no se restan.",
         "",
-        "6n y 15 no son términos semejantes, así que quedan como dos términos separados."
+        "5n y 5 no son términos semejantes, así que no se pueden combinar en un solo término con n."
       ],
       "tag": [
-        "algebra-distributive-partial",
-        "parentheses-misused",
+        "subtraction-sign-ignored",
+        "subtraction-sign-ignored",
         null,
         "combined-unlike-terms"
       ],
-      "x": "By the distributive property, multiply 3 by both terms inside: 3 × 2n = 6n and 3 × 5 = 15. So 3(2n + 5) = 6n + 15.",
-      "xEs": "Por la propiedad distributiva, multiplica 3 por ambos términos de adentro: 3 × 2n = 6n y 3 × 5 = 15. Así que 3(2n + 5) = 6n + 15.",
+      "x": "Combine the n terms: 9n − 4n = 5n. Combine the plain numbers: 3 + 2 = 5. Together that gives 5n + 5.",
+      "xEs": "Combina los términos con n: 9n − 4n = 5n. Combina los números solos: 3 + 2 = 5. Juntos forman 5n + 5.",
       "h": [
-        "Multiply the outside 3 by the first term 2n, and also by the second term 5.",
-        "What is 3 × 2n? What is 3 × 5?",
-        "Write the n term plus the plain number without combining them."
+        "Group the n terms (9n and −4n) and group the plain numbers (3 and 2).",
+        "Subtract the coefficients of the n terms, then add the plain numbers.",
+        "Keep the n term and the plain number separate."
       ],
       "hEs": [
-        "Multiplica el 3 de afuera por el primer término 2n y también por el segundo término 5.",
-        "¿Cuánto es 3 × 2n? ¿Cuánto es 3 × 5?",
-        "Escribe el término con n más el número solo sin combinarlos."
+        "Agrupa los términos con n (9n y −4n) y agrupa los números solos (3 y 2).",
+        "Resta los coeficientes de los términos con n y luego suma los números solos.",
+        "Mantén separados el término con n y el número solo."
+      ]
+    },
+    {
+      "k": "mc",
+      "q": "Combine like terms to simplify 7y + y + 4.",
+      "qEs": "Combina términos semejantes para simplificar 7y + y + 4.",
+      "c": [
+        "7y + 4",
+        "12y",
+        "8y + 4",
+        "8y² + 4"
+      ],
+      "a": 2,
+      "f": [
+        "A lone y means 1y, so it counts when you combine the y terms.",
+        "The 4 is a plain number with no y, so it cannot join the y terms.",
+        "",
+        "Adding like terms keeps the variable y the same; the power does not increase."
+      ],
+      "fEs": [
+        "Una y sola significa 1y, así que también cuenta al combinar los términos con y.",
+        "El 4 es un número solo sin y, así que no puede unirse a los términos con y.",
+        "",
+        "Sumar términos semejantes deja igual la variable y; la potencia no aumenta."
+      ],
+      "tag": [
+        "term-dropped",
+        "combined-unlike-terms",
+        null,
+        "like-terms-power-added"
+      ],
+      "x": "A lone y means 1y, so 7y + 1y = 8y. The constant 4 stays separate, giving 8y + 4.",
+      "xEs": "Una y sola significa 1y, así que 7y + 1y = 8y. La constante 4 queda aparte, dando 8y + 4.",
+      "h": [
+        "Remember that a lone variable y has a coefficient of 1.",
+        "Add 7y and 1y, then keep + 4 at the end.",
+        "Do not combine the constant 4 with the y term."
+      ],
+      "hEs": [
+        "Recuerda que una variable y sola tiene coeficiente 1.",
+        "Suma 7y y 1y, y luego conserva + 4 al final.",
+        "No combines la constante 4 con el término con y."
       ]
     }
   ],
