@@ -54,11 +54,13 @@ Source: audit run 2026-11-30; counts by script, discipline by tag or keyword (ab
 ### Authoring targets, ranked (impact / effort)
 
 1. ~~K, 1, 2-3 Social Studies~~ **Done 2026-11-30**: 12 activities, one per domain per band (K 35 to 39, Grade 1 59 to 63, Grades 2-3 90 to 94 activities). Still thin: K-3 has about 18 Social Studies activities in 196.
-2. Grades 7-8 Social Studies and Science, Speaking/Writing/Listening.
-3. Grades 3-5 Social Studies.
-4. TWR `3-5/thesis`. 5. TWR `1/conjunctions`.
+2. Grades 7-8 Social Studies and Science, Speaking/Writing/Listening. **Done, live on `f751e03100`** (2026-11-30): `tools/access-g68-content/{listening,speaking,writing,reading}-*.mjs`, `tools/build-access-g68-content.mjs`.
+3. Grades 3-5 Social Studies. **Done, live on `f751e03100`** (2026-11-30): `tools/access-early-content/g45-*.mjs` (es/listening/reading/speaking/writing + `-2`/`-3` strand variants), `tools/build-access-g45-content.mjs`.
+4. TWR `3-5/thesis`. 5. TWR `1/conjunctions`. **Both done, live on `f751e03100`** (2026-11-30): `access-practice-lab/content/twr/{3-5/thesis,1/conjunctions}.json`; TWR now 12/12 on every band.
 5. Grade 6 Reading (Science, SS). 7. Reading Room grades 4-5 and K-3. 8. BCPSS hand-authored lessons (effort 5 per unit).
-   Ratchet to remember: every new 3-5 activity needs both a KLU tag and a content-area tag or the tag-coverage test fails.
+
+Cherry-picking the 7-8 and 3-5 Social Studies commits onto the same `origin/main` base conflicted in the shared compiled artifacts both regenerate (alignment index, audio manifest, tag-coverage matrix, curriculum map) plus the `activityBank` ratchet in `tools/access-alignment.test.mjs`. Resolved by rebuilding every compiled file from the merged source (`build-access-g45-content.mjs`, `build-access-g68-content.mjs`, `access-lab-index.mjs`, `generate-language-page-audio-manifest.mjs`, `generate-language-page-curriculum-map.mjs`, `generate-language-page-tag-coverage.mjs`) rather than hand-merging JSON, then setting the ratchet to the freshly computed `980`. `smoke:live` 41/41 after deploy.
+Ratchet to remember: every new 3-5 activity needs both a KLU tag and a content-area tag or the tag-coverage test fails.
 
 ## Defects found by the work itself
 
