@@ -87,6 +87,7 @@ function footer() {
       ])}
       ${col("footer.site", "This site", [
         ["/about/", "About", "nav.about"],
+        ["/about/how-we-make-this/", "How we make this"],
         ["/about/privacy/", "Privacy", "footer.privacy"],
         ["/about/accessibility/", "Accessibility", "footer.accessibility"],
         ["/about/#contact", "Contact", "footer.contact"],
@@ -170,9 +171,25 @@ export function page(p) {
         ).join("\n"),
       )
     : "";
-  const ld = p.jsonld
-    ? raw(`<script type="application/ld+json">${jsonBlock(p.jsonld)}</script>`)
-    : "";
+  // BreadcrumbList from the same crumbs the page renders, so the trail a crawler reads is the trail a visitor sees.
+  const trail = p.crumbs?.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [{ label: "Home", href: "/" }, ...p.crumbs].map((c, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: c.label,
+          item: `${SITE.origin}${c.href}`,
+        })),
+      }
+    : null;
+  const ld = raw(
+    [p.jsonld, trail]
+      .filter(Boolean)
+      .map((o) => `<script type="application/ld+json">${jsonBlock(o)}</script>`)
+      .join("\n"),
+  );
   return `<!doctype html>
 ${html`<html lang="en" dir="ltr">
 <head>

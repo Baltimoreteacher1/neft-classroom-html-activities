@@ -2,6 +2,7 @@
 
 import { areaPage, contentHome, gradePage, unitPage, unitPath, unitToolData } from "./content.mjs";
 import { AREAS } from "./data.mjs";
+import { editorial } from "./editorial.mjs";
 import { icon } from "./icons.mjs";
 import { page, t } from "./layout.mjs";
 import {
@@ -232,7 +233,7 @@ function about() {
 <h2>What it is not</h2><p>The Language Page is not an official WIDA product and does not use WIDA test items. Practice here is modeled on the general style of the test, so students know what to expect, and aligned to the WIDA ELD Standards Framework, 2020 Edition.</p>
 <h2 id="sources">Sources</h2><p>Facts about WIDA ACCESS on this site were checked against WIDA's public pages and state documents on 2026-11-27. Anything not confirmed word for word is marked <span class="approx">approximate</span>, and standard codes not yet checked against the official source are marked <span class="approx">[VERIFY]</span>.</p>
 <h2 id="contact">Contact</h2><p>This site has no public email address or feedback form, because it collects nothing from visitors. Teachers in Baltimore City can reach the team through their ESOL office.</p>
-<h2>Also on this site</h2><ul><li><a href="/access-practice-lab/">The ACCESS Practice Lab</a>: hundreds more activities and practice tests.</li><li><a href="/access-teacher/">Teacher Hub</a>: class codes, WIDA data and practice tests.</li><li><a href="/access-practice-lab/method">How the Practice Lab works</a>.</li></ul>
+<h2>Also on this site</h2><ul><li><a href="/access-practice-lab/">The ACCESS Practice Lab</a>: hundreds more activities and practice tests.</li><li><a href="/access-teacher/">Teacher Hub</a>: class codes, WIDA data and practice tests.</li><li><a href="/about/how-we-make-this/">How we make this</a>: methodology, review status and AI use.</li><li><a href="/access-practice-lab/method">How the Practice Lab works</a>.</li></ul>
 ${onPageDisclaimer()}
 </div>`;
 }
@@ -616,6 +617,15 @@ export function renderAll(data, assets) {
     body: about(),
   });
   add({
+    path: "/about/how-we-make-this/",
+    title: "How we make this",
+    description:
+      "How The Language Page practice is made, what has and has not been reviewed, where AI is used, and what practice here cannot tell you.",
+    navKey: "about",
+    crumbs: [crumb("About", "/about/"), crumb("How we make this", "/about/how-we-make-this/")],
+    body: editorial(),
+  });
+  add({
     path: "/about/privacy/",
     title: "Privacy",
     description:
@@ -633,6 +643,12 @@ export function renderAll(data, assets) {
     body: accessibility(),
   });
   searchIndex.push(
+    {
+      k: "guide",
+      t: "How we make this",
+      u: "/about/how-we-make-this/",
+      d: "Methodology, what has been reviewed, where AI is used, and what practice here cannot tell you.",
+    },
     {
       k: "guide",
       t: "Privacy",
