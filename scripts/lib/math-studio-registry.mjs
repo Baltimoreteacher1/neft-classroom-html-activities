@@ -218,6 +218,15 @@ export function lessonRecord(lesson, lab, labContent, traps, stats, override = n
     ],
     8,
   );
+  if (regular.length < 4)
+    regular.push(
+      ...firstUnique(
+        tier("optional")
+          .map(({ it, id: k }) => mcItem(it, k))
+          .filter((it) => it && !regular.some((r) => r.prompt === it.prompt)),
+        4 - regular.length,
+      ),
+    );
   const challenge = firstUnique(
     [
       ...tier("extending").map(({ it, id: k }) => mcItem(it, k)),

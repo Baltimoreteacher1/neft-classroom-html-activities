@@ -1,6 +1,6 @@
 // Original, self-contained tasks supplement the source lesson banks.
 // Hints are specific to the task; each mistake is a likely wrong answer with feedback that names the error.
-const q = (prompt, answer, explanation, hints, mistakes) => ({
+const q = (prompt, answer, explanation, hints, mistakes, lesson) => ({
   prompt,
   answer,
   explanation,
@@ -9,6 +9,7 @@ const q = (prompt, answer, explanation, hints, mistakes) => ({
   mistakes: mistakes
     .filter(([value]) => Math.abs(value - answer) > 1e-9)
     .map(([value, feedback]) => ({ answer: Number(value.toFixed(6)), feedback })),
+  ...(lesson ? { lesson } : {}),
 });
 export function originalPractice(model) {
   switch (model.kind) {
@@ -120,6 +121,7 @@ export function originalPractice(model) {
               [4, "That is Q1, the median of the lower half. Q3 comes from the upper half."],
               [7, "That is the median of the whole set. Q3 is the median of the upper half."],
             ],
+            "2-4",
           ),
         ];
       if (model.mode === "spread")
@@ -216,6 +218,7 @@ export function originalPractice(model) {
                 "Write 12.30 and 4.05 so tenths line up with tenths and hundredths with hundredths.",
               ],
               [[5.28, "Line up the decimal points, not the last digits."]],
+              "2-11",
             ),
             q(
               "A design uses 2.5 meters of ribbon costing $1.20 per meter. What is the ribbon cost in dollars?",
@@ -308,6 +311,7 @@ export function originalPractice(model) {
                 "Divide the total cost by the number of cups.",
               ],
               [[1.25, "You divided cups by dollars. Put the cost first: dollars ÷ cups."]],
+              "3-2",
             ),
           ];
     case "rate":
@@ -382,6 +386,24 @@ export function originalPractice(model) {
                 "Multiply by 12 inches per foot.",
               ],
               [[0.25, "Inches are smaller units, so there are more of them. Multiply by 12."]],
+              "3-6",
+            ),
+            q(
+              "A jug holds 2.5 liters of water. Using 1 liter = 1,000 milliliters, how many milliliters is that?",
+              2500,
+              "2.5 × 1,000 = 2,500 milliliters. This conversion stays within the metric system.",
+              [
+                "Milliliters are smaller than liters, so multiply by 1,000.",
+                "2 liters is 2,000 milliliters, and 0.5 liter is 500 milliliters.",
+              ],
+              [
+                [250, "1 liter is 1,000 milliliters, not 100. Multiply 2.5 by 1,000."],
+                [
+                  0.0025,
+                  "Milliliters are smaller than liters, so multiply by 1,000 instead of dividing.",
+                ],
+              ],
+              "3-6",
             ),
           ];
     case "growth": {
@@ -504,6 +526,7 @@ export function originalPractice(model) {
                 "Find each area (triangle = base × height ÷ 2), then add.",
               ],
               [[42, "Halve the triangle: base × height ÷ 2."]],
+              "5-4",
             ),
           ]
         : model.mode === "polygon"
@@ -530,6 +553,7 @@ export function originalPractice(model) {
                   [11, "You added the dimensions. Volume multiplies them."],
                   [18, "That is one layer. Multiply by the height too."],
                 ],
+                "5-10",
               ),
             ]
           : [
@@ -545,6 +569,7 @@ export function originalPractice(model) {
                   [20, "That is a triangle's area. A parallelogram is not halved."],
                   [13, "You added. Area multiplies base × height."],
                 ],
+                "5-1",
               ),
               q(
                 "A triangle has the same base 8 cm and height 5 cm. Find its area in square centimeters.",
@@ -585,6 +610,7 @@ export function originalPractice(model) {
                 [60, "Add the square base too."],
                 [156, "Each triangle is half of 6 × 5. Divide by 2."],
               ],
+              "5-8",
             ),
           ]
         : [
@@ -607,6 +633,7 @@ export function originalPractice(model) {
               "Each part of the net becomes one face. Four side faces plus two bases gives six faces.",
               ["Every part of the net becomes one face.", "Add the side faces and the bases."],
               [[4, "Include the two bases."]],
+              "5-6",
             ),
           ];
     case "fraction": {
@@ -673,6 +700,7 @@ export function originalPractice(model) {
           "9/2 ÷ 3/4 = 9/2 × 4/3 = 6 servings. Check: 6 × 3/4 = 4 1/2 cups.",
           ["Write 4 1/2 as an improper fraction.", "Multiply by the reciprocal of 3/4."],
           [[3.375, "You multiplied by 3/4. Dividing by 3/4 means multiplying by 4/3."]],
+          "6-2",
         ),
       ];
     }
@@ -724,6 +752,7 @@ export function originalPractice(model) {
                 [12, "The 7 is a constant, not an x-term. Add only the x coefficients."],
                 [6, "Combine like terms by adding coefficients, not multiplying them."],
               ],
+              "6-15",
             ),
           ]
         : [
@@ -773,6 +802,7 @@ export function originalPractice(model) {
                 [6, "Add the exponents. Do not multiply them."],
                 [72, "The question asks for the exponents, not the number itself."],
               ],
+              "6-13",
             ),
           ]
         : [
