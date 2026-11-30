@@ -176,6 +176,28 @@ assert(
   ),
   "register fixture fails",
 );
+const complexEnglish = good();
+complexEnglish.conceptSteps[0].en =
+  "The aforementioned representation necessitates the consolidation of algebraically homologous quantities through coefficient aggregation while maintaining the indeterminate's multiplicative dimensionality.";
+assert(
+  checkLessonGates({
+    notes: complexEnglish,
+    html: "<main></main>",
+    registerFindings: quietFindings,
+  }).some((x) => x.includes("English Flesch–Kincaid")),
+  "over-complex English student copy fails the reading-level screen",
+);
+const complexSpanish = good();
+complexSpanish.conceptSteps[0].es =
+  "La conceptualización algebraica requiere necesariamente la reorganización sistemática de coeficientes correspondientes mientras se conserva la dimensionalidad multiplicativa de la variable indeterminada.";
+assert(
+  checkLessonGates({
+    notes: complexSpanish,
+    html: "<main></main>",
+    registerFindings: quietFindings,
+  }).some((x) => x.includes("Spanish Fernández–Huerta")),
+  "over-complex Spanish student copy fails the reading-level screen",
+);
 assert(
   checkLessonGates({
     notes: good(),

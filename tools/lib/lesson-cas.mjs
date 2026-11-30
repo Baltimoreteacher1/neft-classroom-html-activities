@@ -93,6 +93,82 @@ function textValues(value, out = []) {
   return out;
 }
 
+function wordList(text) {
+  return String(text || "").match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu) || [];
+}
+
+function englishSyllables(word) {
+  const clean = word.toLowerCase().replace(/[^a-z]/g, "");
+  if (!clean) return 1;
+  if (clean.length <= 3) return 1;
+  let count = (clean.match(/[aeiouy]+/g) || []).length;
+  if (/[^aeiouy]e$/.test(clean)) count--;
+  if (/le$/.test(clean) && clean.length > 2 && !/[aeiouy]le$/.test(clean)) count++;
+  return Math.max(1, count);
+}
+
+function spanishSyllables(word) {
+  const clean = word.toLowerCase().replace(/[^a-záéíóúüñ]/g, "");
+  if (!clean) return 1;
+  const groups = clean.match(/[aeoáéó]+|[iuü]+|[aeoáéó][iuü]|[iuü][aeoáéó]/g) || [];
+  return Math.max(1, groups.length);
+}
+
+/** A screening estimate for authored student copy; keep bilingual educator review in the loop. */
+function readingIssue(text, lang) {
+  const words = wordList(text);
+  if (words.length < 12) return null;
+  const sentences = Math.max(1, (String(text).match(/[.!?]+/g) || []).length);
+  const syllables = words.reduce(
+    (sum, word) => sum + (lang === "en" ? englishSyllables(word) : spanishSyllables(word)),
+    0,
+  );
+  const perSentence = words.length / sentences;
+  const perWord = syllables / words.length;
+  if (lang === "en") {
+    const grade = 0.39 * perSentence + 11.8 * perWord - 15.59;
+    return grade <= 9.5
+      ? null
+      : `English Flesch–Kincaid estimate ${grade.toFixed(1)} exceeds Grade 6 guidance`;
+  }
+  // Fernández-Huerta is an ease score; higher values indicate easier Spanish.
+  const ease = 206.84 - 0.6 * perWord * 100 - 1.02 * perSentence;
+  return ease >= 50
+    ? null
+    : `Spanish Fernández–Huerta estimate ${ease.toFixed(1)} is below Grade 6 guidance`;
+}
+
+function studentTextPairs(notes, config) {
+  const pairs = [];
+  const add = (where, en, es) => {
+    if (typeof en === "string" || typeof es === "string") pairs.push({ where, en, es });
+  };
+  add("bigIdea", notes?.bigIdea?.en, notes?.bigIdea?.es);
+  (notes?.conceptSteps || []).forEach((item, i) => add(`conceptSteps[${i}]`, item.en, item.es));
+  (notes?.basicPractice || []).forEach((item, i) => {
+    add(`basicPractice[${i}].stem`, item.stem, item.stemEs);
+    add(`basicPractice[${i}].explanation`, item.explanation, item.explanationEs);
+  });
+  add("powerUp", notes?.corner?.powerUp?.qEn, notes?.corner?.powerUp?.qEs);
+  add("transfer", notes?.v3?.transfer?.stem?.en, notes?.v3?.transfer?.stem?.es);
+  (notes?.v3?.spiral || []).forEach((item, i) => add(`spiral[${i}]`, item.q?.en, item.q?.es));
+  (config?.practice?.optional || []).forEach((item, i) => {
+    add(`practice.optional[${i}].stem`, item.stem, item.stemEs);
+    add(`practice.optional[${i}].instructions`, item.instructions, item.instructionsEs);
+  });
+  (config?.warmup?.questions || []).forEach((item, i) => {
+    add(`warmup.questions[${i}].stem`, item.stem, item.stemEs);
+    add(`warmup.questions[${i}].explanation`, item.explanation, item.explanationEs);
+  });
+  add("familyCheck.stem", config?.familyCheck?.stem, config?.familyCheck?.stemEs);
+  add(
+    "familyCheck.explanation",
+    config?.familyCheck?.explanation,
+    config?.familyCheck?.explanationEs,
+  );
+  return pairs;
+}
+
 export function checkLessonGates({
   notes,
   html = "",
@@ -319,6 +395,15 @@ export function checkLessonGates({
     config?.familyCheck?.stemEs || "",
   ))
     errors.push(`Spanish register: ${result}`);
+
+  for (const pair of studentTextPairs(notes, config)) {
+    for (const lang of ["en", "es"]) {
+      const text = pair[lang];
+      if (typeof text !== "string") continue;
+      const issue = readingIssue(text, lang);
+      if (issue) errors.push(`${pair.where}.${lang}: reading level: ${issue}`);
+    }
+  }
 
   const links = [...html.matchAll(/\bhref=["']([^"']+)["']/gi)].map((m) => m[1]);
   if (!html) errors.push("generated homework HTML is missing");

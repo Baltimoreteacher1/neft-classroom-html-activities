@@ -25,5 +25,5 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `PASS validate-lesson-cas ${id}: CAS, world, duplicate, bilingual, register, link, and alt-text gates`,
+  `PASS validate-lesson-cas ${id}: CAS, world, duplicate, bilingual, register, reading-level, link, and alt-text gates`,
 );
