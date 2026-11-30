@@ -283,6 +283,8 @@ export function publishedPiece({ print = false } = {}) {
   const text = String(get("draft").text || "").trim();
   const a = analyze(text);
   const name = String(get("pub").name || "").trim();
+  const audience = String(get("pub").readerLabel || "").trim();
+  const purpose = String(get("pub").purpose || "").trim();
   const paras = text ? text.split(/\n+/).filter((p) => p.trim()) : [];
   const used = MOVES.filter((m) => a.moves[m.k]).map((m) => m.label);
   const date = new Date().toLocaleDateString("en-US", {
@@ -305,6 +307,9 @@ export function publishedPiece({ print = false } = {}) {
       name ? `by ${name}` : print ? "by ________________" : "Add your name to sign your work",
       h("span", null, ` · ${date}`),
     ),
+    audience || purpose
+      ? h("p", { class: "wl-pub__audience" }, audience ? `For: ${audience}` : null, purpose ? ` · I want my reader to understand: ${purpose}` : null)
+      : null,
     h("hr", { class: "wl-pub__rule" }),
     paras.length
       ? h("div", { class: "wl-pub__body" }, ...paras.map((p) => h("p", null, p)))

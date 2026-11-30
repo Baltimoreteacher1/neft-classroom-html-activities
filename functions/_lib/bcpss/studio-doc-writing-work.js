@@ -79,6 +79,8 @@ export function buildWritingWork(detail, opts) {
   if (opts.published) {
     const draft = paras(work.draft?.text, { size: "lg" });
     const words = text(work.draft?.text).split(/\s+/).filter(Boolean).length;
+    const audience = text(work.pub?.readerLabel);
+    const purpose = text(work.pub?.purpose);
     const piece = [
       B.hero({
         tone: subjectTone(u.subject),
@@ -88,11 +90,17 @@ export function buildWritingWork(detail, opts) {
         chips: [],
         nameDate: !name,
       }),
+      audience || purpose
+        ? B.para([
+            ...(audience ? [b("For: "), t(audience)] : []),
+            ...(purpose ? [b(" · I want my reader to understand: "), t(purpose)] : []),
+          ], { size: "sm" })
+        : null,
       ...(draft.length ? draft : [B.lines(10, { label: "Write your paragraph" })]),
       B.para([i(`${u.unit_title} · ${words} words · ${LEVEL_NAME[level]} level`)], { size: "sm" }),
       B.para([b("Task: "), t(w.prompt[level])], { size: "sm" }),
     ];
-    return newDoc(detail, opts, [section(piece, { tone: "Writing" })], {
+    return newDoc(detail, opts, [section(piece.filter(Boolean), { tone: "Writing" })], {
       titleSuffix: " · Published",
     });
   }

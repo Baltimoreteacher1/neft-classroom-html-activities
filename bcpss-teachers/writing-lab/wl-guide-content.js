@@ -5,6 +5,11 @@
 
 /** Spanish step headers (title, strategy name, why). English lives in wl-app.js. */
 export const STEP_ES = {
+  audience: [
+    "Elige a quién le escribes",
+    "Escritura con propósito",
+    "Los escritores adaptan sus explicaciones a la persona que las leerá.",
+  ],
   notes: [
     "Leer y tomar notas",
     "Tomar notas",

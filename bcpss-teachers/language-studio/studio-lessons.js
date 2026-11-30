@@ -369,7 +369,7 @@ export function renderLessonPage(root, app) {
     stepper = createStepper(app, lesson, route, page);
     page.append(
       ...[
-        topExport,
+        student ? null : topExport,
         pageHead(app, route, lesson),
         practiceSection(app, lesson),
         student ? null : revealSection(lesson),

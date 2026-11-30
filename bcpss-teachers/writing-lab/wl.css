@@ -46,10 +46,12 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--st-radius);
-  padding: 2rem 1.5rem 1.75rem;
+  padding: clamp(1.5rem, 4vw, 2.75rem);
   background:
-    linear-gradient(135deg, var(--st-writing-soft), var(--st-surface) 70%), var(--st-surface);
-  border: 1px solid var(--st-line);
+    radial-gradient(circle at 92% 12%, color-mix(in srgb, var(--st-writing) 13%, transparent) 0 8rem, transparent 8.1rem),
+    linear-gradient(135deg, var(--st-writing-soft), var(--st-surface) 72%), var(--st-surface);
+  border: 1px solid var(--st-line-strong);
+  box-shadow: var(--st-shadow);
 }
 .wl-hero::after {
   content: "";
@@ -98,6 +100,18 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--st-writing-ink);
+}
+.wl-reader-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--st-accent);
+  border-radius: 999px;
+  background: var(--st-accent-soft);
+  color: var(--st-accent);
+  font-weight: 700;
 }
 .wl-lessons {
   list-style: none;
@@ -1351,6 +1365,11 @@
   font-style: italic;
   color: var(--st-muted);
 }
+.wl-pub__audience {
+  margin: 0.5rem 0 0;
+  color: var(--st-reading-ink);
+  font-size: 0.92rem;
+}
 .wl-pub__rule {
   border: 0;
   height: 2px;
@@ -1499,6 +1518,87 @@ body.wl-focus .wl-input--draft {
 .wl-help__list dd {
   margin: 0;
   color: var(--st-muted);
+}
+
+/* ---------- reader and purpose choice ---------- */
+.wl-audience__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.wl-audience__choice {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 1.5rem;
+  gap: 0.75rem;
+  align-items: start;
+  min-height: 6.5rem;
+  padding: 1rem;
+  border: 1px solid var(--st-line-strong);
+  border-radius: var(--st-radius-sm);
+  background: var(--st-surface);
+  color: var(--st-ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+.wl-audience__choice:hover {
+  transform: translateY(-2px);
+  border-color: var(--st-accent);
+  box-shadow: var(--st-shadow);
+}
+.wl-audience__choice[aria-pressed="true"] {
+  border: 2px solid var(--st-accent);
+  background: var(--st-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--st-accent);
+}
+.wl-audience__choice:focus-visible {
+  outline: 3px solid var(--st-focus);
+  outline-offset: 3px;
+}
+.wl-audience__icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--st-writing-soft);
+  color: var(--st-writing-ink);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.wl-audience__copy {
+  display: grid;
+  gap: 0.35rem;
+}
+.wl-audience__copy > span {
+  color: var(--st-muted);
+  font-size: 0.9rem;
+}
+.wl-audience__check {
+  color: var(--st-accent);
+  font-size: 1.25rem;
+  font-weight: 800;
+  opacity: 0;
+}
+.wl-audience__choice[aria-pressed="true"] .wl-audience__check {
+  opacity: 1;
+}
+.wl-audience__note {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-left: 4px solid var(--st-accent);
+  border-radius: var(--st-radius-sm);
+  background: var(--st-accent-soft);
+}
+.wl-audience__status {
+  min-height: 1.5em;
+  color: var(--st-ok-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl-audience__choice { transition: none; }
+  .wl-audience__choice:hover { transform: none; }
 }
 .wl-help__es,
 .wl-bank__es {

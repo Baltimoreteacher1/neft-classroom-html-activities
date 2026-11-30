@@ -29,29 +29,29 @@ const SESSIONS = {
   },
   notice: {
     title: () => "Notice how the sentence works",
-    fn: "name the job of each part of a sentence",
-    forms: ["sentence chunks", "joining words"],
+    fn: "explain how a mentor sentence is built and use its pattern to explain a unit idea",
+    forms: ["sentence chunks", "joining words", "unit vocabulary"],
     interact: "sentence_combine",
     mode: "Interpretive",
   },
   connect: {
     title: (a) => `Join ideas around ${q(a)}`,
-    fn: "join two ideas with a connector",
-    forms: ["connectors: because, so, and", "compound sentences"],
+    fn: "connect two unit ideas with a word that shows their relationship",
+    forms: ["unit-specific connectors", "compound or complex sentences"],
     interact: "sentence_combine",
     mode: "Expressive",
   },
   fix: {
     title: () => "Find and fix the mistake",
-    fn: "find and correct language errors in a sentence",
+    fn: "revise an unclear or inaccurate sentence so its meaning is precise",
     forms: ["word choice", "sentence structure"],
     interact: "error_analysis",
     mode: "Interpretive",
   },
   sort: {
     title: (a) => `Sort and explain with ${q(a)}`,
-    fn: "group words and explain why they belong together",
-    forms: ["comparing and contrasting", "category words"],
+    fn: "sort unit ideas into meaningful groups and explain the evidence for each choice",
+    forms: ["category words", "evidence and explanation"],
     interact: "word_sort",
     mode: "Expressive",
   },
@@ -71,22 +71,22 @@ const SESSIONS = {
   },
   retell: {
     title: () => "Listen and retell",
-    fn: "retell key ideas in order",
-    forms: ["signal words", "past or present tense"],
+    fn: "sequence and retell key ideas accurately in your own words",
+    forms: ["sequence signal words", "precise unit nouns"],
     interact: "dictogloss",
     mode: "Interpretive",
   },
   order: {
     title: (a) => `Put the ideas in order with ${q(a)}`,
-    fn: "sequence ideas with signal words",
-    forms: ["first, next, then, finally"],
+    fn: "sequence steps, events, or ideas with signal words",
+    forms: ["first, next, then, finally", "time or process language"],
     interact: "unscramble",
     mode: "Expressive",
   },
   proof: {
     title: (a) => `Give a reason for ${q(a)}`,
-    fn: "support an idea with a reason or evidence",
-    forms: ["claim + because + evidence"],
+    fn: "support a claim with relevant evidence and explain how the evidence fits",
+    forms: ["claim + evidence + reasoning", "because / therefore"],
     interact: "talk_cards",
     mode: "Expressive",
   },
@@ -137,8 +137,8 @@ const PROMPTS = {
   sort: (a) => `Explain why ${q(a)} belongs in one group and not the other.`,
   info: (a) => `Ask your partner a question about ${q(a)}, then answer theirs.`,
   read: (a) => `Tell a partner which sentence in the text shows ${q(a)}.`,
-  retell: (a) => `Retell the story in order and use ${q(a)} at least once.`,
-  order: (a) => `Say what happens first, next, and last. Use ${q(a)} in one step.`,
+  retell: (a) => `Retell the key ideas in order, in your own words, and use ${q(a)} accurately.`,
+  order: (a) => `Put the steps, events, or ideas in order. Use ${q(a)} and a signal word to show the sequence.`,
   proof: (a) => `Say your idea about ${q(a)} and give a reason that proves it.`,
   show: (a) => `Explain this unit's big question in your own words, using ${q(a)}.`,
 };
@@ -147,7 +147,8 @@ const FIXED_MIN = { warm_up: 4, input: 5, notice: 5, interact: 6, produce: 5, ch
 const word = (v) => v.term;
 const capSentence = (s, max = 215) => {
   if (s.length <= max) return s;
-  const cut = s.slice(0, max - 2).replace(/[\s,;:(]+$/, "");
+  const clipped = s.slice(0, max - 1);
+  const cut = clipped.replace(/\s+\S*$/, "").replace(/[\s,;:(]+$/, "") || clipped.trim();
   const openQ = (cut.match(/“/g) || []).length > (cut.match(/”/g) || []).length;
   return `${cut}${openQ ? "”" : ""}….`;
 };
@@ -297,7 +298,7 @@ function buildLesson({ unit, studio, klu, seq, kind, focus, review }) {
   const canDo = `I can ${sess.fn} using ${q(t1)} and ${q(t2)}.`;
   const check = B.exitCheck(B.exitItems(focus, studio, seq), canDo, "Show What You Know");
   check.mission = capSentence(
-    `Answer the questions that start ${q(`${snip(check.payload.items[0].q, 8)}…`)}, then rate how well you can ${sess.fn} (goal: ${goal}).`,
+    `Use ${q(t1)} and ${q(t2)} to answer each question. Connect your answer to ${q(goal)}, then rate your confidence.`,
   );
 
   const arc = [
@@ -395,15 +396,15 @@ function buildLesson({ unit, studio, klu, seq, kind, focus, review }) {
     source: "draft_standards_based",
     title: sess.title(t1, t2),
     core_lesson_ref: { label: `Language session ${seq}`, source: "language_pathway" },
-    content_objective: `Students will explain what ${q(t1)} and ${q(t2)} mean and use them to talk about this question: ${eq}`,
+    content_objective: `Students will define ${q(t1)} and ${q(t2)} in this unit's context, then use accurate details to answer: ${eq}`,
     language_objective: {
       klu,
       function: sess.fn,
       forms: sess.forms,
       by_level: {
-        l1_2: `I can say ${q(t1)} and finish a sentence frame with a word bank.`,
-        l3_4: `I can use ${q(t1)} and ${q(t2)} in two connected sentences with a joining word.`,
-        l5_6: `I can ${sess.fn} using ${q(t1)} and ${q(t2)} with a reason or evidence.`,
+        l1_2: `I can use a word bank and a sentence frame to say one unit fact with ${q(t1)}.`,
+        l3_4: `I can use ${q(t1)} and ${q(t2)} in two connected sentences that answer the unit question.`,
+        l5_6: `I can ${sess.fn} with precise unit words and relevant evidence.`,
       },
     },
     standards: unit.core_standards || [],

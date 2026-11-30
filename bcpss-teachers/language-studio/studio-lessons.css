@@ -75,7 +75,18 @@
   gap: 14px;
   position: relative;
 }
+.sl-tl::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 1.35rem auto 1.35rem 1.35rem;
+  width: 2px;
+  background: linear-gradient(var(--st-accent), var(--st-teal));
+  opacity: 0.28;
+}
 .sl-tl__item {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 2.75rem minmax(0, 1fr);
   gap: 14px;
@@ -85,6 +96,13 @@
   border-radius: var(--st-radius);
   background: var(--st-surface);
   box-shadow: var(--st-shadow);
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.sl-tl__item:hover,
+.sl-tl__item:focus-within {
+  transform: translateY(-2px);
+  border-color: var(--st-accent);
+  box-shadow: var(--st-shadow-lift);
 }
 .sl-tl__num {
   display: grid;
@@ -135,9 +153,30 @@
   min-width: 0;
 }
 .sl-head {
+  position: relative;
+  isolation: isolate;
   display: grid;
   gap: 10px;
   min-width: 0;
+  overflow: hidden;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border: 1px solid var(--st-line);
+  border-top: 5px solid var(--st-accent);
+  border-radius: var(--st-radius);
+  background: linear-gradient(135deg, var(--st-accent-soft), var(--st-surface) 72%);
+  box-shadow: var(--st-shadow);
+}
+.sl-head::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto -3.5rem -5rem auto;
+  width: 12rem;
+  height: 12rem;
+  border: 1px solid color-mix(in srgb, var(--st-accent) 18%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1rem color-mix(in srgb, var(--st-accent) 4%, transparent), 0 0 0 2rem color-mix(in srgb, var(--st-accent) 3%, transparent);
+  pointer-events: none;
 }
 .sl-head h1 {
   font-size: clamp(1.6rem, 1.2rem + 2vw, 2.4rem);
@@ -474,6 +513,9 @@ html:has(.sl-projector) {
   }
   .sl-tl__item {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .sl-tl::before {
+    display: none;
   }
   .sl-pager .st-btn {
     flex: 1 1 100%;

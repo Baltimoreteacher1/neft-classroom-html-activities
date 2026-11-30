@@ -16,10 +16,18 @@ import { exportHref, workDownloads } from "./wl-export.js";
 import { reviseDone, stepDraft, stepMPO, stepPlan, stepRevise } from "./wl-steps-c.js";
 import { mpoCounter, stepCounter, stepOral } from "./wl-steps-d.js";
 import { stepPicture } from "./wl-steps-pic.js";
+import { stepAudience } from "./wl-steps-e.js";
 import { stopVoice } from "./wl-voice.js";
 import { TALK_STEPS, talkApplies } from "../../shared/bcpss/writing-talk.js";
 
 const STEPS = [
+  {
+    key: "audience",
+    title: "Choose Your Reader",
+    strategy: "Purposeful writing",
+    why: "Writers shape an explanation for the person who will read it.",
+    run: stepAudience,
+  },
   {
     key: "notes",
     title: "Read & Take Notes",
@@ -316,10 +324,13 @@ function overview() {
         h("span", { class: "wl-prompt__k" }, `Your task · ${LEVEL_INFO[wl.level].name}`),
         h("p", null, byLevel(w.prompt)),
       ),
+      get("pub").readerLabel
+        ? h("p", { class: "wl-reader-chip" }, h("span", { "aria-hidden": "true" }, "↗"), `Writing for: ${get("pub").readerLabel}`)
+        : null,
       h(
         "button",
         { type: "button", class: "st-btn st-btn--primary st-btn--lg", onclick: () => go(next.key) },
-        isDone("notes") ? `Continue: ${next.title} →` : "Start writing →",
+        isDone("audience") || isDone("notes") ? `Continue: ${next.title} →` : "Start writing →",
       ),
     ),
     journey(),
