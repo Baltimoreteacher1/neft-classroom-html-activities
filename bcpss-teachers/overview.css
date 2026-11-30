@@ -462,6 +462,100 @@
   border-radius: var(--radius);
   background: var(--surface);
 }
+.bh-lesson-search-slot { grid-column: 1 / -1; min-width: 0; }
+.bh-lesson-search {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 0.65rem;
+}
+.bh-lesson-search__summary {
+  width: fit-content;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--brand-primary);
+  font-weight: 750;
+  cursor: pointer;
+}
+.bh-lesson-search__summary:focus-visible,
+.bh-lesson-search__input:focus-visible,
+.bh-lesson-search__result:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.bh-lesson-search__body {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 48rem;
+  padding: 0.25rem 0 0.5rem;
+}
+.bh-lesson-search__label { font-size: 0.88rem; font-weight: 700; }
+.bh-lesson-search__input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: var(--surface);
+  font: inherit;
+}
+.bh-lesson-search__status {
+  min-height: 1.25rem;
+  margin: 0;
+  color: var(--ink-muted, #536273);
+  font-size: 0.84rem;
+}
+.bh-lesson-search__list {
+  display: grid;
+  gap: 0.35rem;
+  max-height: 18rem;
+  overflow: auto;
+  margin: 0;
+  padding: 0.1rem 0.2rem 0.1rem 0;
+  list-style: none;
+}
+.bh-lesson-search__result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.15rem 0.65rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: var(--surface);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.bh-lesson-search__result:hover { background: var(--surface-2); }
+.bh-lesson-search__result[aria-pressed="true"] {
+  border-color: var(--brand-primary);
+  box-shadow: inset 3px 0 0 var(--brand-primary);
+}
+.bh-lesson-search__number {
+  grid-row: span 2;
+  min-width: 2.25rem;
+  color: var(--brand-primary);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.bh-lesson-search__title { font-weight: 750; }
+.bh-lesson-search__meta {
+  color: var(--ink-muted, #536273);
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+.bh-lesson-search__empty {
+  margin: 0;
+  padding: 0.7rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink-muted, #536273);
+}
 .stt-related {
   display: grid;
   gap: 0.9rem;

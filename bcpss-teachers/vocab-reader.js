@@ -32,14 +32,22 @@ function makeStore(unitId) {
 
 const bank = (vocab) => [...vocab.map((v) => v.term)].sort((a, b) => a.localeCompare(b));
 
+export function lessonReadingVocabulary(lesson, vocab) {
+  const requested = Array.isArray(lesson?.vocab) ? lesson.vocab : [];
+  const lookup = new Map((Array.isArray(vocab) ? vocab : []).map((item) => [String(item.term || "").trim().toLocaleLowerCase(), item]));
+  return requested.map((word) => lookup.get(String(word).trim().toLocaleLowerCase())).filter(Boolean);
+}
+
 function shell(ctx) {
-  const { reading, unit } = ctx;
+  const { reading, unit, lesson } = ctx;
+  const focusTitle = lesson?.title || `Lesson ${lesson?.sequence || ""}`;
   return `
   <div class="vr-root">
     <header class="vr-head">
       <p class="ep-kicker">Vocabulary Reading · ${esc(reading.genre)}</p>
       <h2>${esc(reading.title)}</h2>
-      <p class="vr-lead">Read about <strong>${esc(unit.unit_title)}</strong> and meet every unit word in context. Tap a highlighted word for its card.</p>
+      <p class="vr-lead">Read about <strong>${esc(unit.unit_title)}</strong>. This is the unit-level supplemental passage; tap a highlighted word for its card.</p>
+      ${lesson ? `<p class="vr-hint">Selected lesson: <strong>${esc(focusTitle)}</strong>. ${ctx.lessonVocab.length ? `Lesson vocabulary focus: ${ctx.lessonVocab.map((v) => esc(v.term)).join(", ")}.` : "No lesson words match the unit vocabulary list, so all unit words remain available."} Passage and comprehension questions are unit-level.</p><label class="vr-check"><input type="checkbox" data-vr="lesson-focus" ${ctx.lessonFocus ? "checked" : ""} ${ctx.lessonVocab.length ? "" : "disabled"}/> Focus highlights, cloze bank, and retell check on lesson words</label>` : ""}
       ${reading.revision?.status === "draft" ? `<p class="vr-hint" data-reading-revision="draft">Revised draft: the three levels were rewritten so difficulty does not drop from one level to the next. Not yet reviewed by a teacher or language specialist.</p>` : ""}
       <div class="vr-bar" role="group" aria-label="Reading level">
         ${TIERS.map((t) => `<button type="button" class="vr-pill" data-vr="level" data-tier="${t}" aria-pressed="${t === ctx.tier}">${TIER_LABEL[t]}</button>`).join("")}
@@ -68,7 +76,7 @@ function shell(ctx) {
       <div class="vr-bar vr-noprint"><button type="button" class="bh-btn bh-btn-secondary bh-btn-sm" data-vr="timer" data-running="false">⏱ Start timed read</button></div>
       <div data-vr-fluency></div></section>
     <section class="vr-section"><h3>Prove it</h3><div data-vr-questions></div></section>
-    <section class="vr-section"><h3>Retell with the unit words</h3>
+    <section class="vr-section"><h3 data-vr-retell-heading>Retell with the ${ctx.lessonFocus && ctx.lessonVocab.length ? "lesson" : "unit"} words</h3>
       <p class="vr-hint">Retell the reading in your own words. Frame: <em>${esc(ctx.frame)}</em></p>
       <textarea class="ep-textarea" rows="4" data-vr-retell aria-label="Retell"></textarea>
       <div class="vr-bar vr-noprint"><button type="button" class="bh-btn bh-btn-secondary bh-btn-sm" data-vr="retell-check">Check my vocabulary</button></div>
@@ -78,13 +86,14 @@ function shell(ctx) {
 
 function paint(ctx) {
   const text = ctx.reading.texts[ctx.tier];
+  const terms = ctx.lessonFocus && ctx.lessonVocab.length ? ctx.lessonVocab : ctx.vocab;
   const box = ctx.root.querySelector("[data-vr-text]");
-  box.innerHTML = renderPassage(text, ctx.vocab, {
+  box.innerHTML = renderPassage(text, terms, {
     mode: ctx.mode,
     gloss: ctx.gloss,
     highlightVocab: ctx.hl,
     evidence: ctx.evidence,
-    bank: bank(ctx.vocab),
+    bank: bank(terms),
     answers: ctx.answers,
     checked: ctx.checked,
   });
@@ -185,9 +194,11 @@ function checkRetell(ctx) {
     out.innerHTML = `<p class="ep-warn">Write at least a sentence first.</p>`;
     return;
   }
-  const used = ctx.vocab.filter((v) => termRegex(v.term, "i").test(text));
-  const missing = ctx.vocab.filter((v) => !used.includes(v));
-  out.innerHTML = `<p><strong>${used.length} of ${ctx.vocab.length}</strong> unit words used${used.length ? `: ${used.map((v) => esc(v.term)).join(", ")}` : ""}.</p>${missing.length ? `<p class="ep-note">Try to add: ${missing.map((v) => esc(v.term)).join(", ")}.</p>` : `<p class="ep-ok">You used every unit word!</p>`}`;
+  const terms = ctx.lessonFocus && ctx.lessonVocab.length ? ctx.lessonVocab : ctx.vocab;
+  const used = terms.filter((v) => termRegex(v.term, "i").test(text));
+  const missing = terms.filter((v) => !used.includes(v));
+  const scope = ctx.lessonFocus && ctx.lessonVocab.length ? "lesson focus" : "unit";
+  out.innerHTML = `<p><strong>${used.length} of ${terms.length}</strong> ${scope} words used${used.length ? `: ${used.map((v) => esc(v.term)).join(", ")}` : ""}.</p>${missing.length ? `<p class="ep-note">Try to add: ${missing.map((v) => esc(v.term)).join(", ")}.</p>` : `<p class="ep-ok">You used every ${scope} word!</p>`}`;
 }
 
 function toggleTimer(ctx, btn) {
@@ -223,14 +234,14 @@ function printReading(ctx) {
         `<li>${esc(q.q)}<ul>${q.options.map((o) => `<li>☐ ${esc(o)}</li>`).join("")}</ul></li>`,
     )
     .join("");
-  const words = ctx.vocab
+  const words = (ctx.lessonFocus && ctx.lessonVocab.length ? ctx.lessonVocab : ctx.vocab)
     .map(
       (v) =>
         `<li><strong>${esc(v.term)}</strong>${v.cognate ? ` (${esc(v.cognate)})` : ""}: ${esc(v.def)}</li>`,
     )
     .join("");
   w.document.write(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(ctx.reading.title)}</title><style>body{font:16pt/1.6 Georgia,serif;max-width:7.2in;margin:.5in auto;color:#161614}h1{font-size:22pt}h2{font-size:14pt;margin-top:1.2em}ul,ol{font-size:12pt}.meta{font:10pt sans-serif;color:#575650}</style></head><body><p class="meta">${esc(ctx.unit.unit_title)} · ${TIER_LABEL[ctx.tier]} · Name: ____________________</p><h1>${esc(ctx.reading.title)}</h1>${paras}<h2>Unit words</h2><ul>${words}</ul><h2>Questions</h2><ol>${qs}</ol></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(ctx.reading.title)}</title><style>body{font:16pt/1.6 Georgia,serif;max-width:7.2in;margin:.5in auto;color:#161614}h1{font-size:22pt}h2{font-size:14pt;margin-top:1.2em}ul,ol{font-size:12pt}.meta{font:10pt sans-serif;color:#575650}</style></head><body><p class="meta">${esc(ctx.unit.unit_title)} · ${TIER_LABEL[ctx.tier]} · Name: ____________________</p><h1>${esc(ctx.reading.title)}</h1>${ctx.lesson ? `<p class="meta">Selected lesson focus: ${esc(ctx.lesson.title || `Lesson ${ctx.lesson.sequence || ""}`)}. Supplemental unit reading.</p>` : ""}${paras}<h2>${ctx.lessonFocus && ctx.lessonVocab.length ? "Lesson focus words" : "Unit words"}</h2><ul>${words}</ul><h2>Questions</h2><ol>${qs}</ol></body></html>`,
   );
   w.document.close();
   w.addEventListener("load", () => w.print());
@@ -284,13 +295,16 @@ function handleChange(ctx, e) {
   const el = e.target;
   if (el.dataset?.vr === "gloss") ctx.gloss = el.checked;
   else if (el.dataset?.vr === "vocab") ctx.hl = el.checked;
+  else if (el.dataset?.vr === "lesson-focus") ctx.lessonFocus = el.checked;
   else return;
   paint(ctx);
+  const heading = ctx.root.querySelector("[data-vr-retell-heading]");
+  if (heading) heading.textContent = `Retell with the ${ctx.lessonFocus && ctx.lessonVocab.length ? "lesson" : "unit"} words`;
 }
 
 export function renderVocabReader(
   container,
-  { unit, reading, vocab, frame, wida = "3_4", onTelemetry } = {},
+  { unit, reading, vocab, frame, wida = "3_4", onTelemetry, lesson } = {},
 ) {
   if (!container) return;
   const prev = instances.get(container);
@@ -307,11 +321,15 @@ export function renderVocabReader(
     container.innerHTML = `<div class="bh-empty">The vocabulary reading for this unit is coming soon. Try the ESOL Power Pack tab for a full week of vocabulary routines.</div>`;
     return;
   }
+  const lessonVocab = lessonReadingVocabulary(lesson, vocab);
   const ctx = {
     root: container,
     unit,
     reading,
     vocab,
+    lesson,
+    lessonVocab,
+    lessonFocus: Boolean(lesson && lessonVocab.length),
     frame: frame || "In this reading, ___ shows that ___ because ___.",
     tier: reading.texts[wida] ? wida : "3_4",
     mode: "read",

@@ -134,7 +134,22 @@ function transferSection(transfers) {
     </section>`;
 }
 
-export function renderOverview(panel, { detail, wida }) {
+function lessonSection(lesson, studio) {
+  if (!lesson) return "";
+  const lessonWords = Array.isArray(lesson.vocab) ? lesson.vocab : [];
+  const unitWords = new Map((studio.vocab || []).map((v) => [v.term.toLowerCase(), v]));
+  const matched = lessonWords.map((v) => unitWords.get(String(v).toLowerCase())).filter(Boolean);
+  const title = lesson.title || `Lesson ${lesson.sequence || ""}`;
+  return `<section class="ov-lesson" aria-labelledby="ovLessonH" data-lesson-id="${esc(lesson.id)}">
+    <h3 id="ovLessonH">Selected lesson: ${esc(title)}</h3>
+    ${lesson.function ? `<p><strong>Language function:</strong> ${esc(lesson.function)}</p>` : ""}
+    ${lesson.klu ? `<p><strong>WIDA Key Language Use:</strong> ${esc(lesson.klu)}</p>` : ""}
+    ${matched.length ? `<p><strong>Lesson vocabulary focus:</strong> ${matched.map((v) => esc(v.term)).join(", ")}</p>` : `<p>This lesson summary does not identify words from the unit vocabulary list. Use the lesson workspace for its source materials.</p>`}
+    <p class="ov-provenance" role="note">This lesson focus is supplemental. The goals, mentor sentence, frames, vocabulary library, and exit ticket below are authored for the full unit.</p>
+  </section>`;
+}
+
+export function renderOverview(panel, { detail, wida, lesson }) {
   const studio = detail?.studio;
   if (!studio) {
     panel.innerHTML = `<div class="bh-empty">This unit's Language Studio is being finished. Check back soon.</div>`;
@@ -142,6 +157,7 @@ export function renderOverview(panel, { detail, wida }) {
   }
   panel.innerHTML = `<div class="ov">
     ${provenanceBadge(detail.provenance)}
+    ${lessonSection(lesson, studio)}
     ${canDoSection(studio)}
     ${mentorSection(studio)}
     ${framesSection(studio, wida)}

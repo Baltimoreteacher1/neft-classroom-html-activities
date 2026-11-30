@@ -8,6 +8,7 @@ import { keepView } from "./keep-view.js";
 import { mountFamilyTips } from "./family-tips.js";
 import { renderCompanionTab } from "./companion/companion-tab.js";
 import { renderOverview } from "./overview-tab.js";
+import { renderLessonNavigator } from "./lesson-navigator.js";
 import { chipHtml, primeLive, refreshChips } from "./provenance-live.js";
 import {
   formatBytes,
@@ -571,6 +572,11 @@ function renderLessonContext() {
       ? `Companion ${lesson.sequence} of this set · Language focus: ${lesson.function || lesson.klu || "supplemental practice"} · ${lesson.minutes || "—"} min · WIDA ${WIDA_TIERS.find((t) => t.key === state.wida)?.label || state.wida}`
       : `${state.lessons.length} lesson companions · select the lesson you are teaching.`;
   }
+  renderLessonNavigator($("#lessonNavigatorSearch"), {
+    lessons: state.lessons,
+    selectedId: state.lessonId,
+    onSelect: chooseLesson,
+  });
   const index = lesson ? state.lessons.indexOf(lesson) : -1;
   const prev = $("#previousLessonBtn");
   const next = $("#nextLessonBtn");
@@ -1257,25 +1263,35 @@ function renderWorkspace() {
 
 function renderTabPanels() {
   const { detail, wida, lessonId } = state;
-  const lesson = state.lessons.find((item) => item.id === lessonId) || null;
+  const selectedLesson = state.lessons.find((item) => item.id === lessonId) || null;
+  const lesson = selectedLesson
+    ? {
+        ...selectedLesson,
+        function: selectedLesson.language_objective?.function || selectedLesson.function || "",
+        klu: selectedLesson.language_objective?.klu || selectedLesson.klu || "",
+        vocab: (selectedLesson.vocab || []).map((item) => item.term).filter(Boolean),
+      }
+    : null;
+  const lessonContext = { lesson, lessonSetSource: state.lessonSetSource };
   renderStudioTab($("#panel-studio"), { detail, wida, lesson, lessonSetSource: state.lessonSetSource });
-  renderOverview($("#panel-overview"), { detail, wida });
+  renderOverview($("#panel-overview"), { detail, wida, ...lessonContext });
   renderCompanionTab($("#panel-plan"), {
     detail,
     wida,
+    ...lessonContext,
     onOpenTab: (tab) => setActiveTab(tab),
     onOpenUnit: (id) => openUnitById(id),
   });
-  renderVocabTab();
-  renderReadingTab();
-  renderCreateTab();
-  renderFamilyTab();
-  renderPrintKit();
+  renderVocabTab(lessonContext);
+  renderReadingTab(lessonContext);
+  renderCreateTab(lessonContext);
+  renderFamilyTab(lessonContext);
+  renderPrintKit(lesson);
   const unitId = detail?.unit?.id;
   primeLive(unitId).then(() => refreshChips(document, unitId));
 }
 
-function renderVocabTab() {
+function renderVocabTab({ lesson, lessonSetSource } = {}) {
   const panel = $("#panel-vocab");
   if (!panel) return;
   const detail = state.detail;
@@ -1286,12 +1302,14 @@ function renderVocabTab() {
     connection: conn,
     blueprint: conn?.blueprint || {},
     wida: state.wida,
+    lesson,
+    lessonSetSource,
     provenance: detail?.provenance || null,
     onTelemetry: (eventType) => trackTelemetry(state.unitId, state.wida, eventType),
   });
 }
 
-function renderCreateTab() {
+function renderCreateTab({ lesson, lessonSetSource } = {}) {
   const panel = $("#panel-create");
   if (!panel) return;
   const detail = state.detail;
@@ -1302,12 +1320,14 @@ function renderCreateTab() {
     connection: conn,
     blueprint: conn?.blueprint || {},
     wida: state.wida,
+    lesson,
+    lessonSetSource,
     onSharePlan: () => $("#sharePlanBtn")?.click(),
     onTelemetry: (eventType) => trackTelemetry(state.unitId, state.wida, eventType),
   });
 }
 
-function renderReadingTab() {
+function renderReadingTab({ lesson, lessonSetSource } = {}) {
   const conn = state.detail?.connections?.[0];
   const rawVocab = safeParseJson(conn?.tier2_tier3_vocab, []);
   const vocab = (Array.isArray(rawVocab) ? rawVocab : [])
@@ -1323,6 +1343,8 @@ function renderReadingTab() {
     vocab,
     frame: conn?.unit_example_frame || "",
     wida: state.wida,
+    lesson,
+    lessonSetSource,
     onTelemetry: (eventType) => trackTelemetry(state.unitId, state.wida, eventType),
   });
 }
@@ -1342,7 +1364,7 @@ function setFamilySubview(subview) {
   syncUrl();
 }
 
-function renderEvidenceSubview() {
+function renderEvidenceSubview(lesson = null) {
   const box = $("#familyEvidenceSubview");
   if (!box) return;
   const u = state.detail?.unit;
@@ -1359,6 +1381,7 @@ function renderEvidenceSubview() {
       Demonstration Classroom Snapshot — No live student telemetry is connected. Use these formative look-fors during live classroom observation; never substitute them for official WIDA ACCESS scores.
     </div>
     <div class="bh-evidence-grid">
+      ${lesson ? `<article class="bh-evidence-card" role="note"><span class="bh-flow-tag">Selected lesson companion · ${esc(lesson.sequence)}</span><h4 style="margin:0">${esc(lesson.title)}</h4><p style="margin:0;color:var(--text-secondary)">Practice focus: ${esc(lesson.function || lesson.klu || "language practice")} · WIDA ${esc(widaLabel(state.wida))}. Use the classroom evidence to decide the next teaching move.</p></article>` : ""}
       <article class="bh-evidence-card">
         <span class="bh-flow-tag">Formative Focus · ${esc(klu)}</span>
         <h4 style="margin:0">What to Listen &amp; Look For</h4>
@@ -1384,17 +1407,19 @@ function renderEvidenceSubview() {
   `;
 }
 
-function renderFamilyTab() {
+function renderFamilyTab({ lesson, lessonSetSource } = {}) {
   const panel = $("#familyBridgeSubview");
   const unit = state.detail?.unit;
   setFamilySubview(state.familySubview);
-  renderEvidenceSubview();
+  renderEvidenceSubview(lesson);
   if (!panel) return;
   if (!unit) {
     panel.innerHTML = `<div class="bh-empty">Choose a unit above to open the family guide.</div>`;
     return;
   }
-  const guidePath = `/family/bcpss/?unit=${encodeURIComponent(unit.id)}`;
+  const guideParams = new URLSearchParams({ unit: unit.id });
+  if (lesson?.id) guideParams.set("lesson", lesson.id);
+  const guidePath = `/family/bcpss/?${guideParams.toString()}`;
   const familyUrl = `${PUBLIC_SITE_ORIGIN}${guidePath}`;
   const pdfPacketUrl = buildExportUrl(unit.id, "pdf", state.wida, "part=packet");
   const qrSvg = renderQrSvg(familyUrl, { sizePx: 168, label: `QR code for ${familyUrl}` });
@@ -1429,10 +1454,10 @@ function renderFamilyTab() {
   tipsBox.className = "bh-family-tips";
   tipsBox.setAttribute("aria-label", "Text-message tips for families");
   panel.append(tipsBox);
-  mountFamilyTips(tipsBox, unit.id);
+  mountFamilyTips(tipsBox, unit.id, undefined, lesson);
 }
 
-function renderPrintKit() {
+function renderPrintKit(lesson = state.lessons.find((item) => item.id === state.lessonId) || null) {
   const kit = $("#printKit");
   const detail = state.detail;
   if (!kit || !detail?.unit) return;
@@ -1449,6 +1474,7 @@ function renderPrintKit() {
         <span>Unit ${esc(u.unit_number)}: ${esc(u.unit_title)} (${esc(u.curriculum_name || curriculumFor(u.grade, u.subject))})</span>
         <span>WIDA ${esc(widaLabel(state.wida))}</span>
       </div>
+      ${lesson ? `<p class="pk-strip-lesson"><strong>Selected lesson companion ${esc(lesson.sequence)}:</strong> ${esc(lesson.title)}. Companion language practice and unit word bank are supplemental resources.</p>` : ""}
       <ul class="pk-strip-frames">
         ${
           scaffold.frames.length
@@ -2059,7 +2085,9 @@ function bindEvents() {
   const openShare = () => {
     if (!state.detail?.unit) return;
     const u = state.detail.unit;
-    $("#shareContextSummary").textContent = `${gradeLabel(u.grade)} · ${u.curriculum_name || curriculumFor(u.grade, u.subject)} · Unit ${u.unit_number}: ${u.unit_title} · ${widaLabel(state.wida)}`;
+    const lesson = state.lessons.find((item) => item.id === state.lessonId) || null;
+    const lessonSummary = lesson ? ` · Lesson companion ${lesson.sequence}: ${lesson.title}` : "";
+    $("#shareContextSummary").textContent = `${gradeLabel(u.grade)} · ${u.curriculum_name || curriculumFor(u.grade, u.subject)} · Unit ${u.unit_number}: ${u.unit_title}${lessonSummary} · ${widaLabel(state.wida)}`;
     $("#shareResultBox").hidden = true;
     $("#shareStatusMsg").textContent = "";
     $("#teacherNoteInput").value = "";

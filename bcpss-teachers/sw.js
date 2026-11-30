@@ -13,6 +13,7 @@ const SHELL_URLS = [
   "/bcpss-teachers/provenance.css",
   "/bcpss-teachers/studio-tab.js",
   "/bcpss-teachers/overview-tab.js",
+  "/bcpss-teachers/lesson-navigator.js",
   "/bcpss-teachers/overview.css",
   "/bcpss-teachers/vocab-studio.js",
   "/bcpss-teachers/vocab-reader.js",

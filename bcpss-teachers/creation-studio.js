@@ -88,7 +88,7 @@ function persistSavedResources(list) {
   }
 }
 
-function generateSingleItem({ unit, connection, blueprint, format, complexity, wida, index, seedOffset = 0 }) {
+function generateSingleItem({ unit, connection, blueprint, format, complexity, wida, index, lesson = null, focus = "", seedOffset = 0 }) {
   const vocab = safeParseJson(connection?.tier2_tier3_vocab, []);
   const vocabList = Array.isArray(vocab) ? vocab : [];
   const v = vocabList[(index + seedOffset) % Math.max(1, vocabList.length)] || {};
@@ -97,6 +97,8 @@ function generateSingleItem({ unit, connection, blueprint, format, complexity, w
   const klu = blueprint?.wida_klu || unit.primary_klu || "Explain";
   const misc = safeParseJson(connection?.common_language_misconception, {});
   const miscPattern = String(misc?.misconception_pattern || `leaving out the academic reason for ${term}`).trim();
+  const lessonFocus = String(focus || lesson?.title || lesson?.lesson_title || "").trim();
+  const focusSuffix = lessonFocus ? ` For ${lessonFocus}, ` : " ";
 
   const supportNote =
     wida === "1_2"
@@ -114,7 +116,7 @@ function generateSingleItem({ unit, connection, blueprint, format, complexity, w
 
   if (format === "Matching") {
     return {
-      prompt: `Match the unit term "${term}" to its accurate ${unit.subject} meaning and explain one connection.${rigorSuffix}`,
+      prompt: `Match the unit term "${term}" to its accurate ${unit.subject} meaning and explain one connection.${focusSuffix}${rigorSuffix}`,
       support: supportNote,
       answer: `${term} → ${def}`,
       lookFor: `Student accurately connects "${term}" to its ${unit.subject} meaning without relying on everyday slang.`,
@@ -122,7 +124,7 @@ function generateSingleItem({ unit, connection, blueprint, format, complexity, w
   }
   if (format === "Sorting") {
     return {
-      prompt: `Sort whether this statement is a Strong Example or Non-Example of "${term}" in ${unit.unit_title}: "${def}". Explain why.${rigorSuffix}`,
+      prompt: `Sort whether this statement is a Strong Example or Non-Example of "${term}" in ${unit.unit_title}: "${def}". Explain why.${focusSuffix}${rigorSuffix}`,
       support: supportNote,
       answer: `Strong Example — accurately reflects "${term}" (${def}).`,
       lookFor: `Student uses WIDA ${klu} language to justify the category choice.`,
@@ -130,7 +132,7 @@ function generateSingleItem({ unit, connection, blueprint, format, complexity, w
   }
   if (format === "Cloze") {
     return {
-      prompt: `Complete the academic sentence: "In ${unit.unit_title}, _____ helps us ${klu.toLowerCase()} ${def.toLowerCase()}."${rigorSuffix}`,
+      prompt: `Complete the academic sentence: "In ${unit.unit_title}, _____ helps us ${klu.toLowerCase()} ${def.toLowerCase()}."${focusSuffix}${rigorSuffix}`,
       support: supportNote,
       answer: term,
       lookFor: `Student inserts "${term}" and reads the complete sentence for academic accuracy.`,
@@ -138,7 +140,7 @@ function generateSingleItem({ unit, connection, blueprint, format, complexity, w
   }
   if (format === "Evidence Selection") {
     return {
-      prompt: `Select the strongest piece of evidence from ${unit.unit_title} that supports a claim about "${term}", then write one sentence linking evidence to claim.${rigorSuffix}`,
+      prompt: `Select the strongest piece of evidence from ${unit.unit_title} that supports a claim about "${term}", then write one sentence linking evidence to claim.${focusSuffix}${rigorSuffix}`,
       support: supportNote,
       answer: `Model link: The evidence about ${term} proves the claim because ${def}.`,
       lookFor: `Student cites specific unit evidence rather than a general opinion.`,
@@ -146,7 +148,7 @@ function generateSingleItem({ unit, connection, blueprint, format, complexity, w
   }
   if (format === "Misconception Check") {
     return {
-      prompt: `A classmate made this common error: "${miscPattern}". Explain what is missing and rewrite the response using "${term}".${rigorSuffix}`,
+      prompt: `A classmate made this common error: "${miscPattern}". Explain what is missing and rewrite the response using "${term}".${focusSuffix}${rigorSuffix}`,
       support: supportNote,
       answer: `Revised response explicitly connects "${term}" (${def}) with a clear causal or logical connector.`,
       lookFor: `Student identifies the thinking gap and supplies a complete academic revision.`,
@@ -154,14 +156,14 @@ function generateSingleItem({ unit, connection, blueprint, format, complexity, w
   }
   // Sentence Construction (default)
   return {
-    prompt: `Construct a complete ${unit.subject} explanation for "${term}" using a WIDA ${klu} connector.${rigorSuffix}`,
+    prompt: `Construct a complete ${unit.subject} explanation for "${term}" using a WIDA ${klu} connector.${focusSuffix}${rigorSuffix}`,
     support: supportNote,
     answer: `Model sentence: Because ${term} means ${def}, we can use it to ${klu.toLowerCase()} the main idea of ${unit.unit_title}.`,
     lookFor: `Complete sentence with "${term}", a WIDA ${klu} connector, and grade-level ${unit.subject} precision.`,
   };
 }
 
-function buildResourceDraft({ unit, connection, blueprint, type, focus, complexity, wida, itemCount, format, includeVisuals }) {
+function buildResourceDraft({ unit, connection, blueprint, type, focus, complexity, wida, itemCount, format, includeVisuals, lesson }) {
   const standards = Array.isArray(unit.core_standards)
     ? unit.core_standards
     : String(unit.core_standards || "")
@@ -181,6 +183,8 @@ function buildResourceDraft({ unit, connection, blueprint, type, focus, complexi
         complexity,
         wida,
         index: i,
+        lesson,
+        focus,
       }),
     );
   }
@@ -190,6 +194,13 @@ function buildResourceDraft({ unit, connection, blueprint, type, focus, complexi
     grade: unit.grade,
     subject: unit.subject,
     unitTitle: `Unit ${unit.unit_number}: ${unit.unit_title}`,
+    lesson: lesson ? {
+      title: lesson.title || lesson.lesson_title || "Selected lesson",
+      sequence: lesson.sequence || lesson.lesson_number || "",
+      languageUse: lesson.keyLanguageUse || lesson.key_language_use || lesson.languageFunction || lesson.function || "",
+      source: lesson.source || "verified",
+    } : null,
+    provenance: lesson ? "Supplemental resource generated for a selected lesson; check it against the curriculum materials." : "Custom unit-level resource; review and adapt it for the lesson you are teaching.",
     standards,
     klu: blueprint?.wida_klu || unit.primary_klu || "Explain",
     type,
@@ -220,6 +231,7 @@ export function buildStandaloneHtml(res) {
   const safeDirections = escHtml(res.directions);
   const safeUnit = escHtml(`${res.grade === "K" ? "Kindergarten" : `Grade ${res.grade}`} · ${res.subject} · ${res.unitTitle}`);
   const safeStandards = (res.standards || []).map((s) => `<span class="chip">${escHtml(s)}</span>`).join(" ");
+  const safeProvenance = escHtml(res.provenance || "Custom unit-level resource; review and adapt it for the lesson you are teaching.");
   const visualSvg = res.includeVisuals ? unitConceptVisual(res.vocabTerms, res.subject) : "";
 
   const studentItemsHtml = (res.items || [])
@@ -280,6 +292,7 @@ export function buildStandaloneHtml(res) {
   <h1>${safeTitle}</h1>
   <div>${safeStandards}</div>
   <div class="directions">${safeDirections}</div>
+  <p class="meta">${safeProvenance}</p>
   ${visualSvg ? `<div class="visual">${visualSvg}</div>` : ""}
   <section aria-label="Student Tasks">
     ${studentItemsHtml}
@@ -295,7 +308,7 @@ export function buildStandaloneHtml(res) {
 
 export function renderCreationStudio(
   container,
-  { unit, connection, blueprint, wida, onSharePlan, onTelemetry } = {},
+  { unit, connection, blueprint, wida, lesson = null, onSharePlan, onTelemetry } = {},
 ) {
   if (!container) return;
   if (!unit) {
@@ -304,12 +317,14 @@ export function renderCreationStudio(
   }
 
   const prev = stateMap.get(container);
+  const lessonId = lesson?.id || lesson?.lesson_id || lesson?.title || lesson?.lesson_title || "";
   const st =
     prev && prev.unitId === unit.id
       ? prev
       : {
           unitId: unit.id,
-          focus: "",
+          lessonId,
+          focus: lesson?.title || lesson?.lesson_title || "",
           type: "interactive",
           complexity: "Core",
           wida: wida || "3_4",
@@ -321,6 +336,13 @@ export function renderCreationStudio(
           statusMsg: "",
           saved: loadSavedResources(),
         };
+
+  if (st.lessonId !== lessonId) {
+    st.lessonId = lessonId;
+    st.focus = lesson?.title || lesson?.lesson_title || "";
+    st.draft = null;
+  }
+  st.lesson = lesson || null;
 
   if (!st.draft) {
     st.draft = buildResourceDraft({
@@ -334,6 +356,7 @@ export function renderCreationStudio(
       itemCount: st.itemCount,
       format: st.format,
       includeVisuals: st.includeVisuals,
+      lesson: st.lesson,
     });
   }
   stateMap.set(container, st);
@@ -354,6 +377,7 @@ export function renderCreationStudio(
       itemCount: st.itemCount,
       format: st.format,
       includeVisuals: st.includeVisuals,
+      lesson: st.lesson,
     });
   }
 
@@ -375,8 +399,9 @@ export function renderCreationStudio(
               <input id="csUnitReadonly" type="text" readonly value="${escHtml(`${unit.grade === "K" ? "Kindergarten" : `Grade ${unit.grade}`} · ${unit.subject} · Unit ${unit.unit_number}: ${unit.unit_title}`)}" />
             </div>
             <div class="cs-field">
-              <label for="csLessonFocus">Optional Lesson Focus</label>
+              <label for="csLessonFocus">${lesson ? "Selected Lesson Focus (editable)" : "Optional Lesson Focus"}</label>
               <input id="csLessonFocus" type="text" value="${escHtml(st.focus)}" placeholder="e.g., Day 2 Guided Practice or Exit Ticket" />
+              <small class="bh-muted">${lesson ? "Generated materials are supplemental; verify details against the selected lesson." : "Custom unit-level creation. Add a lesson focus or adapt the resource for your lesson."}</small>
             </div>
           </div>
         </section>
@@ -609,6 +634,8 @@ export function renderCreationStudio(
           unit: ctx.unit,
           connection: ctx.connection,
           blueprint: ctx.blueprint,
+          lesson: s.lesson,
+          focus: s.focus,
           format: s.format,
           complexity: s.complexity,
           wida: s.wida,
@@ -654,6 +681,7 @@ export function renderCreationStudio(
           kit.innerHTML = `
             <div style="padding:1rem">
               <h1>${escHtml(s.draft.title)}</h1>
+              <p style="color:#475467">${escHtml(s.draft.provenance)}</p>
               <p>${escHtml(s.draft.directions)}</p>
               ${s.draft.items
                 .map(
@@ -743,6 +771,7 @@ export function renderCreationStudio(
     unit,
     connection,
     blueprint,
+    lesson: st.lesson,
     onSharePlan,
     onTelemetry,
     rebuildDraft,

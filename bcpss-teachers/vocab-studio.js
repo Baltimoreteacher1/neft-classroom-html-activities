@@ -102,6 +102,12 @@ export function normalizeVocab(raw) {
     .filter((v) => v?.word);
 }
 
+export function lessonVocabularyFocus(lesson, vocab) {
+  const requested = Array.isArray(lesson?.vocab) ? lesson.vocab : [];
+  const lookup = new Map((Array.isArray(vocab) ? vocab : []).map((item) => [String(item.word || item.term || "").trim().toLocaleLowerCase(), item]));
+  return requested.map((word) => lookup.get(String(word).trim().toLocaleLowerCase())).filter(Boolean);
+}
+
 function falseCognateNote(word, l1Watchouts) {
   const lower = String(word || "").toLowerCase();
   for (const [k, note] of Object.entries(FALSE_COGNATE_WATCH)) {
@@ -137,7 +143,7 @@ function speakWord(text, statusEl) {
   if (statusEl) statusEl.textContent = `Pronunciation support: read "${clean}" aloud together in syllables.`;
 }
 
-export function renderVisualVocabStudio(container, { unit, connection, blueprint, wida, provenance, onTelemetry } = {}) {
+export function renderVisualVocabStudio(container, { unit, connection, blueprint, wida, provenance, onTelemetry, lesson } = {}) {
   if (!container) return;
   if (!unit) {
     container.innerHTML = `<div class="bh-empty">Choose a grade, subject, and unit above to open the Visual Vocabulary Studio.</div>`;
@@ -145,6 +151,7 @@ export function renderVisualVocabStudio(container, { unit, connection, blueprint
   }
 
   const vocab = normalizeVocab(connection?.tier2_tier3_vocab);
+  const lessonVocab = lessonVocabularyFocus(lesson, vocab);
   const l1Raw = safeParseJson(connection?.l1_watchouts, []);
   const l1List = Array.isArray(l1Raw) ? l1Raw : l1Raw && typeof l1Raw === "object" ? Object.values(l1Raw) : [];
   const klu = blueprint?.wida_klu || unit.primary_klu || "Explain";
@@ -154,10 +161,12 @@ export function renderVisualVocabStudio(container, { unit, connection, blueprint
 
   const prev = containerState.get(container);
   const st =
-    prev && prev.unitId === unit.id
+    prev && prev.unitId === unit.id && prev.lessonId === (lesson?.id || null)
       ? prev
       : {
           unitId: unit.id,
+          lessonId: lesson?.id || null,
+          lessonFocus: Boolean(lesson),
           mode: "cards", // cards | practice | print
           band: defaultBand,
           tierFilter: "All",
@@ -176,7 +185,8 @@ export function renderVisualVocabStudio(container, { unit, connection, blueprint
   }
 
   function draw() {
-    const filteredVocab = vocab.filter((v) => {
+    const activeVocab = lesson && st.lessonFocus && lessonVocab.length ? lessonVocab : vocab;
+    const filteredVocab = activeVocab.filter((v) => {
       if (st.tierFilter === "All") return true;
       return v.tier.toLowerCase().includes(st.tierFilter.toLowerCase());
     });
@@ -186,7 +196,7 @@ export function renderVisualVocabStudio(container, { unit, connection, blueprint
         <div class="vs-toolbar">
           <div>
             <span class="studio-kicker">Visual Vocabulary Studio · Unit ${esc(unit.unit_number)}</span>
-            <h3 style="margin:0.15rem 0 0">${esc(unit.unit_title)} (${vocab.length} Terms) ${provChip()}</h3>
+            <h3 style="margin:0.15rem 0 0">${esc(unit.unit_title)} (${activeVocab.length} Terms) ${provChip()}</h3>
           </div>
           <div class="vs-mode-tabs" role="group" aria-label="Vocabulary classroom mode">
             <button type="button" class="vs-pill" data-vs-mode="cards" aria-pressed="${st.mode === "cards"}">Visual Word Cards</button>
@@ -200,11 +210,17 @@ export function renderVisualVocabStudio(container, { unit, connection, blueprint
           </div>
         </div>
 
+        ${lesson ? `<div class="vs-lesson-focus" role="group" aria-label="Vocabulary scope">
+          <p>${lessonVocab.length ? `Selected lesson: ${esc(lesson.title || `Lesson ${lesson.sequence || ""}`)} · ${lessonVocab.length} of ${vocab.length} unit words are listed in its lesson summary.` : `Selected lesson: ${esc(lesson.title || `Lesson ${lesson.sequence || ""}`)} · No lesson words match this unit vocabulary list, so the unit library is shown.`}</p>
+          ${lessonVocab.length ? `<button type="button" class="vs-pill" data-vs-lesson-focus aria-pressed="${st.lessonFocus}">${st.lessonFocus ? "Show full unit vocabulary" : "Focus selected lesson words"}</button>` : ""}
+          <p class="bh-muted">This is the unit's supplemental vocabulary library. See lesson source materials in the lesson workspace.</p>
+        </div>` : ""}
+
         <p id="vsSpeechStatus" class="bh-muted" role="status" aria-live="polite" style="margin:0">
           Layout: <strong>${esc(bandLabel(st.band))}</strong> · WIDA Function: <strong>${esc(klu)}</strong> · Support Tier: <strong>${esc(wida || "3_4").replace("_", "–")}</strong>
         </p>
 
-        ${st.mode === "cards" ? renderCardsMode(filteredVocab) : ""}
+        ${st.mode === "cards" ? renderCardsMode(filteredVocab, activeVocab) : ""}
         ${st.mode === "practice" ? renderPracticeMode() : ""}
         ${st.mode === "print" ? renderPrintMode() : ""}
       </div>
@@ -215,23 +231,24 @@ export function renderVisualVocabStudio(container, { unit, connection, blueprint
       if (mount) {
         renderVocabPracticePanel(mount, {
           unit,
-          terms: vocab,
+          terms: activeVocab,
           l1Watchouts: l1List,
           wida,
           provenance,
+          lesson: lesson && st.lessonFocus ? lesson : null,
           onTelemetry,
         });
       }
     }
   }
 
-  function renderCardsMode(items) {
+  function renderCardsMode(items, activeVocab = vocab) {
     if (!items.length) {
       return `<div class="bh-empty">No vocabulary items match this filter.</div>`;
     }
     return `
       <div class="vs-band-group" role="group" aria-label="Filter vocabulary tier">
-        <button type="button" class="vs-pill" data-vs-tier="All" aria-pressed="${st.tierFilter === "All"}">All Tiers (${vocab.length})</button>
+        <button type="button" class="vs-pill" data-vs-tier="All" aria-pressed="${st.tierFilter === "All"}">All Tiers (${activeVocab.length})</button>
         <button type="button" class="vs-pill" data-vs-tier="Tier 2" aria-pressed="${st.tierFilter === "Tier 2"}">Tier 2 Academic</button>
         <button type="button" class="vs-pill" data-vs-tier="Tier 3" aria-pressed="${st.tierFilter === "Tier 3"}">Tier 3 Domain</button>
       </div>
@@ -299,7 +316,7 @@ export function renderVisualVocabStudio(container, { unit, connection, blueprint
           <button type="button" class="bh-btn bh-btn-primary bh-btn-sm" data-vs-print-set>Print Vocabulary Set</button>
         </div>
         <div class="vs-cards-grid">
-          ${vocab
+          ${(lesson && st.lessonFocus && lessonVocab.length ? lessonVocab : vocab)
             .map(
               (v) => {
                 const visual = renderConceptVisual(v.word, unit.subject);
@@ -353,6 +370,13 @@ export function renderVisualVocabStudio(container, { unit, connection, blueprint
         return;
       }
 
+      if (e.target.closest("[data-vs-lesson-focus]")) {
+        s.lessonFocus = !s.lessonFocus;
+        s.tierFilter = "All";
+        render();
+        return;
+      }
+
       const speakBtn = e.target.closest("[data-vs-speak]");
       if (speakBtn) {
         speakWord(speakBtn.dataset.vsSpeak, container.querySelector("#vsSpeechStatus"));
@@ -361,10 +385,11 @@ export function renderVisualVocabStudio(container, { unit, connection, blueprint
       }
 
       if (e.target.closest("[data-vs-print-set]")) {
-        openPrintableVocabSheet(unit, vocab, {
+        openPrintableVocabSheet(unit, lesson && s.lessonFocus && lessonVocab.length ? lessonVocab : vocab, {
           wida,
           draftNotice: DRAFT_NOTICE,
           provenanceState: provenance?.state || "draft",
+          lessonTitle: lesson && s.lessonFocus ? lesson.title : "",
         });
         onTelemetry?.("vocab_print");
       }

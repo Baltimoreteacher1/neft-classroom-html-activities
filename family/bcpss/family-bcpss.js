@@ -13,11 +13,15 @@ import { VIEWS, bi, canSpeak, speak, store } from "./family-util.js";
 
 const LANG_KEY = "ewl:family:bcpss:lang";
 const doneKey = (id) => `ewl:family:bcpss:done:${id}`;
-const state = { unitId: "", view: "en", guide: null, done: [], dir: { grade: "", subject: "" }, planOn: false, week: 0, planDone: [] };
+const state = { unitId: "", lessonId: "", view: "en", guide: null, done: [], dir: { grade: "", subject: "" }, planOn: false, week: 0, planDone: [] };
 const db = store();
 
 const root = () => document.getElementById("familyCardRoot");
-const unitUrl = (id) => `${window.location.origin}/family/bcpss/${encodeURIComponent(id)}`;
+const unitUrl = (id) => {
+  const url = new URL(`/family/bcpss/${encodeURIComponent(id)}`, window.location.origin);
+  if (state.lessonId) url.searchParams.set("lesson", state.lessonId);
+  return url.toString();
+};
 
 function initialView(q) {
   const asked = q.get("lang");
@@ -31,6 +35,7 @@ function readUrl() {
   const q = new URLSearchParams(window.location.search);
   const m = window.location.pathname.match(/^\/family\/bcpss\/([^/]+)\/?$/);
   state.unitId = m ? decodeURIComponent(m[1]) : q.get("unit") || q.get("unitId") || "";
+  state.lessonId = q.get("lesson") || "";
   state.view = initialView(q);
   state.dir = { grade: q.get("grade") || "", subject: q.get("subject") || "" };
   const asked = Number.parseInt(q.get("week") || "", 10);
@@ -44,6 +49,8 @@ function writeUrl() {
     if (!state.unitId && state.dir[key]) url.searchParams.set(key, state.dir[key]);
     else url.searchParams.delete(key);
   }
+  if (state.unitId && state.lessonId) url.searchParams.set("lesson", state.lessonId);
+  else url.searchParams.delete("lesson");
   history.replaceState(null, "", url.pathname + url.search);
 }
 
@@ -160,9 +167,12 @@ async function init() {
   applyView();
   if (!state.unitId) return showDirectory();
   try {
-    const res = await fetch(`/api/bcpss/family-guide/${encodeURIComponent(state.unitId)}`, { headers: { Accept: "application/json" } });
+    const apiUrl = new URL(`/api/bcpss/family-guide/${encodeURIComponent(state.unitId)}`, window.location.origin);
+    if (state.lessonId) apiUrl.searchParams.set("lesson", state.lessonId);
+    const res = await fetch(apiUrl, { headers: { Accept: "application/json" } });
     if (!res.ok) throw new Error(String(res.status));
     state.guide = await res.json();
+    state.lessonId = state.guide.lesson?.id || "";
     state.planOn = await pageFlag("family_weekly_plan");
     showGuide();
     applyView();

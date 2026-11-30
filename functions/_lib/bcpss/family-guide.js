@@ -104,10 +104,16 @@ function vocabList(studio, family, connVocab) {
   });
 }
 
-export async function buildFamilyGuide(unitId) {
+export async function buildFamilyGuide(unitId, lessonId = "") {
   const unit = UNIT_BY_ID.get(String(unitId));
   if (!unit) return null;
-  const [studio, authoredFamily] = await Promise.all([loadStudio(unit.id), loadFamily(unit.id)]);
+  const [studio, authoredFamily, lessonSet] = await Promise.all([
+    loadStudio(unit.id),
+    loadFamily(unit.id),
+    loadLessons(unit.id),
+  ]);
+  const selectedLesson =
+    lessonSet?.lessons?.find((lesson) => lesson.id === String(lessonId)) || null;
   const conn = CONN_BY_UNIT.get(unit.id);
   const vocab = vocabList(studio, authoredFamily, conn?.tier2_tier3_vocab || []);
   const base = authoredFamily
@@ -131,8 +137,17 @@ export async function buildFamilyGuide(unitId) {
       curriculum: unit.curriculum_name,
     },
     authored: Boolean(authoredFamily),
+    lesson: selectedLesson
+      ? {
+          id: selectedLesson.id,
+          sequence: selectedLesson.sequence,
+          title: selectedLesson.title,
+          languageFunction: selectedLesson.language_objective?.function || null,
+          keyLanguageUse: selectedLesson.language_objective?.klu || null,
+        }
+      : null,
     // Same derivation as the unit detail: the family plan carries the draft notice until a person reviews the lessons.
-    provenance: provenanceOf(await loadLessons(unit.id)),
+    provenance: provenanceOf(lessonSet),
     summary,
     can_do: studio?.can_do || null,
     goals: authoredFamily?.goals || null,

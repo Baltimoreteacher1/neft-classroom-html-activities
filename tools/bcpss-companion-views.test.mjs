@@ -324,6 +324,26 @@ test("today's lesson: steps add up to the class length and open real views", () 
     }
 });
 
+test("today's lesson carries optional selected lesson context into print", () => {
+  const detail = all[0];
+  const lesson = {
+    id: "L2",
+    sequence: "Lesson 2",
+    title: "Compare explanations",
+    keyLanguageUse: "Argue",
+  };
+  const plan = buildDayPlan(detail, "3_4", 45, lesson);
+  assert.deepEqual(plan.lesson, {
+    title: lesson.title,
+    sequence: lesson.sequence,
+    languageUse: lesson.keyLanguageUse,
+    source: "verified",
+  });
+  assert.match(dayPlanDoc(plan), /Compare explanations/);
+  assert.match(dayPlanDoc(plan), /Supplemental unit-built plan/);
+  assert.equal(buildDayPlan(detail, "3_4", 45).lesson, null);
+});
+
 test("word match: six pairs, each word with its own meaning, shuffled by round", () => {
   for (const detail of all) {
     const deck = matchDeck(detail, 0);

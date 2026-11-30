@@ -187,6 +187,13 @@ await t("the family-guide API validates ids and returns 404 for unknown units", 
   assert.equal((await get(familyGuideApi, "/x", { unitId: "" })).status, 400);
 });
 
+await t("the family guide carries a selected lesson companion through a shared link", async () => {
+  const response = await get(familyGuideApi, "/x?lesson=g6-math-u2-l01", { unitId: "g6-math-u2" });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).lesson.id, "g6-math-u2-l01");
+  assert.equal((await get(familyGuideApi, "/x?lesson=bad%20lesson", { unitId: "g6-math-u2" })).status, 400);
+});
+
 await t("the family route serves the shell for the folder and unit ids, and lets its own CSS and JS fall through", async () => {
   const { onRequestGet } = await import("./family/bcpss/[[unitId]].js");
   const env = { ASSETS: { fetch: async () => new Response("shell", { status: 200 }) } };

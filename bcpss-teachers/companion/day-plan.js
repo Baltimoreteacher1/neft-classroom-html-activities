@@ -10,7 +10,7 @@ import { blanks, esc, vstate } from "./util.js";
 const ID = "day";
 
 /** A plan whose step minutes add up to exactly `minutes` (45 or 60). Pure. */
-export function buildDayPlan(detail, level, minutes = 45) {
+export function buildDayPlan(detail, level, minutes = 45, lesson = null) {
   const s = detail.studio;
   const lk = `l${level}`;
   const lab = labsFor(detail)[0];
@@ -79,6 +79,12 @@ export function buildDayPlan(detail, level, minutes = 45) {
   else if (minutes >= 60) steps[3].minutes += 15;
   return {
     unit: detail.unit,
+    lesson: lesson ? {
+      title: lesson.title || lesson.lesson_title || "Selected lesson",
+      sequence: lesson.sequence || lesson.lesson_number || "",
+      languageUse: lesson.keyLanguageUse || lesson.key_language_use || lesson.languageFunction || lesson.function || "",
+      source: lesson.source || "verified",
+    } : null,
     minutes: steps.reduce((n, x) => n + x.minutes, 0),
     goals: { content: s.can_do.content, language: s.can_do.language },
     question: s.essential_question,
@@ -88,12 +94,13 @@ export function buildDayPlan(detail, level, minutes = 45) {
 
 export function render(st, detail) {
   const vs = vstate(st, ID, { minutes: 45 });
-  const plan = buildDayPlan(detail, st.level, vs.minutes);
+  const plan = buildDayPlan(detail, st.level, vs.minutes, st.ctx?.lesson || null);
   let clock = 0;
   return `
     <div class="cp-day">
       <div class="cp-card cp-card--lead">
         <p class="cp-eyebrow">Today's lesson</p><p class="cp-question">${esc(plan.question)}</p>
+        ${plan.lesson ? `<p class="cp-muted">Selected lesson: <b>${esc([plan.lesson.sequence, plan.lesson.title].filter(Boolean).join(" · ") )}</b>${plan.lesson.languageUse ? ` · Language use: ${esc(plan.lesson.languageUse)}` : ""}. This unit-built plan is supplemental; adapt it to the selected lesson.</p>` : `<p class="cp-muted">Custom unit-level plan. Adapt these unit resources to the lesson you are teaching.</p>`}
         <div class="cp-goals"><div><h4>Content goal</h4><p>${esc(plan.goals.content)}</p></div><div><h4>Language goal</h4><p>${esc(plan.goals.language)}</p></div></div>
       </div>
       <fieldset class="cp-field"><legend>Class length</legend><div class="cp-chiprow cp-chiprow--tight">${[45, 60].map((m) => `<button type="button" class="cp-chip" data-cp-act="${ID}:min" data-cp-arg="${m}" aria-pressed="${vs.minutes === m}">${m} minutes</button>`).join("")}</div></fieldset>
@@ -117,7 +124,7 @@ export function act(st, action, arg, ctx) {
   }
   if (action === "print")
     openPrint(
-      dayPlanDoc(buildDayPlan(ctx.detail, st.level, vs.minutes)),
+      dayPlanDoc(buildDayPlan(ctx.detail, st.level, vs.minutes, ctx.lesson || null)),
       `lesson-${ctx.detail.unit.id}.html`,
     );
   return false;
@@ -133,6 +140,7 @@ export function dayPlanDoc(plan) {
     })
     .join("");
   const body = `<div class="head"><div><h1>Today's lesson</h1><div class="meta">${unitLine(plan.unit)} · ${plan.minutes} minutes</div></div><div class="name">Teacher copy</div></div>
+    <p class="small">${plan.lesson ? `Selected lesson: <b>${esc([plan.lesson.sequence, plan.lesson.title].filter(Boolean).join(" · "))}</b>${plan.lesson.languageUse ? ` · Language use: ${esc(plan.lesson.languageUse)}` : ""}. Supplemental unit-built plan; adapt to the selected lesson.` : "Custom unit-level plan; adapt these unit resources to the lesson you are teaching."}</p>
     <p class="q">${esc(plan.question)}</p><p class="small"><b>Content goal:</b> ${esc(plan.goals.content)}<br><b>Language goal:</b> ${esc(plan.goals.language)}</p>${steps}`;
   return doc(`Today's lesson - ${plan.unit.unit_title}`, body, FOOT);
 }

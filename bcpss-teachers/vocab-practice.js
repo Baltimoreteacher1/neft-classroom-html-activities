@@ -206,7 +206,7 @@ export function buildWordFamilyItems(terms) {
 export function renderPrintableVocabSheet(
   unit,
   terms,
-  { wida = "3_4", draftNotice = DRAFT_NOTICE, provenanceState = "draft" } = {},
+  { wida = "3_4", draftNotice = DRAFT_NOTICE, provenanceState = "draft", lessonTitle = "" } = {},
 ) {
   const safeTerms = Array.isArray(terms) ? terms.filter((v) => v?.word) : [];
   const title = `Vocabulary Card Sheet — Unit ${unit?.unit_number ?? ""}: ${unit?.unit_title || ""}`.trim();
@@ -345,6 +345,7 @@ export function renderPrintableVocabSheet(
     <span class="vp-print-meta">Grade ${esc(unit?.grade ?? "")} · ${esc(unit?.subject ?? "")} · WIDA ${esc(widaLabel)} · ${safeTerms.length} Terms</span>
   </header>
   ${showNotice ? `<p class="vp-print-notice" data-print-provenance="draft">${esc(draftNotice)}</p>` : ""}
+  ${lessonTitle ? `<p class="vp-print-meta">Selected lesson focus: ${esc(lessonTitle)}. Supplemental unit vocabulary terms.</p>` : ""}
   <main class="vp-print-grid">
     ${cardsHtml}
   </main>
@@ -516,12 +517,13 @@ export function openPrintableVocabSheet(unit, terms, options = {}) {
 
 export function renderVocabPracticePanel(
   container,
-  { unit, terms = [], l1Watchouts = [], wida = "3_4", provenance, onTelemetry } = {},
+  { unit, terms = [], l1Watchouts = [], wida = "3_4", provenance, onTelemetry, lesson } = {},
 ) {
   if (!container) return;
   ensurePracticeStyles();
 
   const unitId = unit?.id || "unit";
+  const lessonId = lesson?.id || null;
   const flashcards = buildFlashcards(terms);
   const matchData = buildMatchItems(terms, { seed: unitId });
   const clozeItems = buildClozeItems(terms, { seed: unitId });
@@ -531,10 +533,11 @@ export function renderVocabPracticePanel(
 
   const prev = practiceState.get(container);
   const st =
-    prev && prev.unitId === unitId
+    prev && prev.unitId === unitId && prev.lessonId === lessonId
       ? prev
       : {
           unitId,
+          lessonId,
           tab: "flashcard", // flashcard | match | cloze | cognate | family
           cardIdx: 0,
           flipped: false,
@@ -743,6 +746,7 @@ export function renderVocabPracticePanel(
   function draw() {
     container.innerHTML = `
       <div class="vp-root" data-vp-root>
+        ${lesson ? `<p class="vp-notice">Selected lesson: ${esc(lesson.title || `Lesson ${lesson.sequence || ""}`)}. These are supplemental unit vocabulary practice terms.</p>` : ""}
         <div class="vp-strip" role="region" aria-label="Practice and Print">
           <div class="vp-tabs" role="group" aria-label="Vocabulary practice modes">
             <button type="button" class="vp-tab" data-vp-tab="flashcard" aria-pressed="${st.tab === "flashcard"}">Flashcards (${flashcards.length})</button>
@@ -843,6 +847,7 @@ export function renderVocabPracticePanel(
           wida,
           draftNotice: DRAFT_NOTICE,
           provenanceState: provState,
+          lessonTitle: lesson?.title || "",
         });
         onTelemetry?.("vocab_print");
       }

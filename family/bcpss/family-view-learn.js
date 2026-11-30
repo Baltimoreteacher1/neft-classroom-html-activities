@@ -10,10 +10,18 @@ export function heroHtml(guide, startId) {
   const u = guide.unit;
   const eyebrow = join([gradeName(u.grade), SUBJECT_NAMES[u.subject] || { en: u.subject, es: u.subject }, { en: `Unit ${u.unit_number}`, es: `Unidad ${u.unit_number}` }], " · ");
   const lead = { en: firstSentence(guide.summary.en), es: firstSentence(guide.summary.es) };
+  const lessonFocus = guide.lesson
+    ? `<aside class="fb-lesson-focus" aria-label="Selected classroom lesson">
+        <p class="fb-lesson-focus-label">${bi({ en: `Lesson companion ${guide.lesson.sequence}`, es: `Recurso complementario para la lección ${guide.lesson.sequence}` })}</p>
+        <strong lang="en">${esc(guide.lesson.title)}</strong>
+        <p>${bi({ en: "This companion supports language practice for the lesson your child is studying at school.", es: "Este recurso apoya la práctica del lenguaje relacionada con la lección que su hijo o hija estudia en la escuela." })}</p>
+      </aside>`
+    : "";
   return `<section class="fb-hero" aria-labelledby="fbTitle">
     <p class="fb-eyebrow">${bi(eyebrow)}</p>
     <h1 id="fbTitle" lang="en">${esc(u.title)}</h1>
     <p class="fb-lead">${bi(lead)}</p>
+    ${lessonFocus}
     <a class="fb-btn is-primary is-large" href="#${startId}">${bi(C.startHere)} <span aria-hidden="true">↓</span></a>
     <p class="fb-hero-help">${bi(C.heroHelp)}</p>
     <div class="fb-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
