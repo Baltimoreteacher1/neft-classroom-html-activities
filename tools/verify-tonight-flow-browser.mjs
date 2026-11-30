@@ -95,7 +95,12 @@ async function open(context, lesson, query = "?tonight=on", { wait = true } = {}
   page.on("request", (r) => {
     const u = r.url();
     if (u.startsWith("data:") || u.startsWith("blob:")) return;
-    if (!u.startsWith(origin)) foreign.push(u);
+    // The Cloudflare Web Analytics beacon is injected by the production zone, not by the page.
+    if (
+      !u.startsWith(origin) &&
+      !(liveBase && /^https:\/\/static\.cloudflareinsights\.com\//.test(u))
+    )
+      foreign.push(u);
     if (/homework-tonight-/.test(u)) bundles.push(u);
   });
   await page.goto(url(lesson, query), { waitUntil: "load" });
