@@ -143,8 +143,12 @@ function studentTextPairs(notes, config) {
   const add = (where, en, es) => {
     if (typeof en === "string" || typeof es === "string") pairs.push({ where, en, es });
   };
+  add("learningTonight", notes?.learningTonight?.en, notes?.learningTonight?.es);
   add("bigIdea", notes?.bigIdea?.en, notes?.bigIdea?.es);
   (notes?.conceptSteps || []).forEach((item, i) => add(`conceptSteps[${i}]`, item.en, item.es));
+  (notes?.tryTogether?.steps || []).forEach((item, i) =>
+    add(`tryTogether.steps[${i}]`, item.en, item.es),
+  );
   (notes?.basicPractice || []).forEach((item, i) => {
     add(`basicPractice[${i}].stem`, item.stem, item.stemEs);
     add(`basicPractice[${i}].explanation`, item.explanation, item.explanationEs);
@@ -333,6 +337,9 @@ export function checkLessonGates({
       errors.push(`${where}: missing EN/ES parity`);
     else if (plain(en) === plain(es)) errors.push(`${where}: English and Spanish are identical`);
   };
+  if (notes?.spanishReviewStatus !== "needs_review" && notes?.spanishReviewStatus !== "reviewed")
+    errors.push("spanishReviewStatus must be needs_review or reviewed");
+  for (const pair of studentTextPairs(notes, config)) bilingual(pair.en, pair.es, pair.where);
   (notes?.basicPractice || []).forEach((item, i) => {
     bilingual(item.stem, item.stemEs, `basicPractice[${i}].stem`);
     bilingual(item.explanation, item.explanationEs, `basicPractice[${i}].explanation`);

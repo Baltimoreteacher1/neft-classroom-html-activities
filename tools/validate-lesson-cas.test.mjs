@@ -14,6 +14,7 @@ const item = (stem, stemEs, check) => ({
   check,
 });
 const good = () => ({
+  spanishReviewStatus: "needs_review",
   storyWorld: "family-party",
   basicPractice: [
     item("Simplify 2x + 3x.", "Simplifica 2x + 3x.", [
@@ -167,6 +168,26 @@ assert(
     registerFindings: quietFindings,
   }).some((x) => x.includes("missing EN/ES parity")),
   "language parity fixture fails",
+);
+const missingReviewStatus = good();
+delete missingReviewStatus.spanishReviewStatus;
+assert(
+  checkLessonGates({
+    notes: missingReviewStatus,
+    html: "<main></main>",
+    registerFindings: quietFindings,
+  }).some((x) => x.includes("spanishReviewStatus")),
+  "missing Spanish review status fails",
+);
+const missingTonightTranslation = good();
+missingTonightTranslation.learningTonight = { en: "We learn together." };
+assert(
+  checkLessonGates({
+    notes: missingTonightTranslation,
+    html: "<main></main>",
+    registerFindings: quietFindings,
+  }).some((x) => x.includes("learningTonight: missing EN/ES parity")),
+  "missing family-note translation fails",
 );
 const badRegister = good();
 badRegister.basicPractice[0].stemEs = "Escriban la expresión equivalente.";
