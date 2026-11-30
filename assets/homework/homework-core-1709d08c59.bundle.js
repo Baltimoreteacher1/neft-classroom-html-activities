@@ -1098,7 +1098,54 @@ function restoreFamilyPath() {
 }
 
 function activeHomeworkRoute() {
-  return HOMEWORK_ROUTES[normalizeHomeworkRoute(document.body.dataset.homeworkRoute)];
+  var mode = normalizeHomeworkRoute(document.body.dataset.homeworkRoute);
+  var route = HOMEWORK_ROUTES[mode];
+  if (mode === 'quick') {
+    return {
+      tabs: route.tabs,
+      problemLimit: FAMILY_PRACTICE_TIME_LIMITS[document.body.dataset.familyPracticeMinutes || '5'] || 5
+    };
+  }
+  return route;
+}
+
+var FAMILY_PRACTICE_TIME_LIMITS = { '3': 1, '5': 5, '10': 10 };
+function familyPracticeTimeStorageKey() {
+  return 'hw_practice_minutes_' + (window.LESSON_ID || location.pathname);
+}
+function mountFamilyPracticeTime() {
+  var picker = document.querySelector('[data-family-time-picker]');
+  if (picker) picker.hidden = false;
+}
+function paintFamilyPracticeTime() {
+  var minutes = document.body.dataset.familyPracticeMinutes || '5';
+  document.querySelectorAll('[data-family-time]').forEach(function (button) {
+    var selected = button.dataset.familyTime === minutes;
+    button.classList.toggle('is-selected', selected);
+    button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+  });
+  var summary = document.getElementById('hw_time_summary');
+  var limit = FAMILY_PRACTICE_TIME_LIMITS[minutes] || 5;
+  setBiText(summary,
+    minutes + ' minutes · up to ' + limit + ' practice ' + (limit === 1 ? 'problem' : 'problems'),
+    minutes + ' minutos · hasta ' + limit + ' ' + (limit === 1 ? 'problema' : 'problemas') + ' de práctica');
+}
+function selectFamilyPracticeTime(minutes) {
+  minutes = String(minutes);
+  if (!Object.prototype.hasOwnProperty.call(FAMILY_PRACTICE_TIME_LIMITS, minutes)) minutes = '5';
+  document.body.dataset.familyPracticeMinutes = minutes;
+  try { localStorage.setItem(familyPracticeTimeStorageKey(), minutes); } catch (e) {}
+  paintFamilyPracticeTime();
+  setHomeworkRoute('quick');
+}
+function restoreFamilyPracticeTime() {
+  var minutes = '5';
+  try {
+    var saved = localStorage.getItem(familyPracticeTimeStorageKey());
+    if (Object.prototype.hasOwnProperty.call(FAMILY_PRACTICE_TIME_LIMITS, saved)) minutes = saved;
+  } catch (e) {}
+  document.body.dataset.familyPracticeMinutes = minutes;
+  paintFamilyPracticeTime();
 }
 
 function setHomeworkRoute(mode, options) {
@@ -1138,9 +1185,8 @@ function setHomeworkRoute(mode, options) {
   var shell = document.querySelector('.homework-tabs-shell');
   if (shell) shell.dataset.tabCount = String(route.tabs.length);
 
-  /* Every core problem, in page order (basic practice, then warm-up, then level up). Quick practice is the first two;
-     the other paths show them all. problemLimit 0 means "all of them", so the count follows the page instead of a number
-     written into this script. */
+  /* Every core problem, in page order (basic practice, then warm-up, then level up). The time chooser
+     selects the first 1, 5, or up to 10; Extended practice still shows all problems. */
   var coreProblems = Array.prototype.filter.call(
     document.querySelectorAll(
       '.practice-tier .problem-section, .practice-tier-basic .problem-section, .practice-tier-warmup .problem-section, .practice-tier-challenge .problem-section'
@@ -1150,6 +1196,10 @@ function setHomeworkRoute(mode, options) {
   if (mode !== 'quick') delete document.body.dataset.quickMore;
   var quickMore = mode === 'quick' && document.body.dataset.quickMore === '1';
   var routeLimit = route.problemLimit > 0 ? Math.min(route.problemLimit, coreProblems.length) : coreProblems.length;
+  if (mode === 'quick') {
+    var timedLimit = FAMILY_PRACTICE_TIME_LIMITS[document.body.dataset.familyPracticeMinutes || '5'] || 5;
+    routeLimit = Math.min(timedLimit, coreProblems.length);
+  }
   var limit = quickMore ? coreProblems.length : routeLimit;
   coreProblems.forEach(function (problem, index) { problem.hidden = index >= limit; });
   document.querySelectorAll('.practice-tier, .practice-tier-basic, .practice-tier-warmup, .practice-tier-challenge').forEach(function (tier) {
@@ -1176,7 +1226,7 @@ function setHomeworkRoute(mode, options) {
   var note = document.getElementById('hw_route_note');
   if (note) {
     var copy = {
-      quick: ["Today's mission: " + 5 + ' practice problems. Stop whenever you need.', 'Misión de hoy: ' + 5 + ' problemas de práctica. Pueden parar cuando lo necesiten.'],
+      quick: ["Tonight's " + (document.body.dataset.familyPracticeMinutes || '5') + '-minute plan: up to ' + routeLimit + ' practice ' + (routeLimit === 1 ? 'problem' : 'problems') + '. Stop whenever you need.', 'Plan de hoy, ' + (document.body.dataset.familyPracticeMinutes || '5') + ' minutos: hasta ' + routeLimit + ' ' + (routeLimit === 1 ? 'problema' : 'problemas') + ' de práctica. Pueden parar cuando lo necesiten.'],
       full: ['Extended practice: every practice problem. Everything is optional.', 'Práctica extendida: todos los problemas. Todo es opcional.']
     }[mode];
     setBiText(note, copy[0], copy[1]);
@@ -1210,6 +1260,8 @@ function restoreHomeworkRoute() {
   if (requested && (Object.prototype.hasOwnProperty.call(HOMEWORK_ROUTES, requested) || Object.prototype.hasOwnProperty.call(HOMEWORK_ROUTE_ALIASES, requested))) {
     mode = normalizeHomeworkRoute(requested);
   }
+  mountFamilyPracticeTime();
+  restoreFamilyPracticeTime();
   setHomeworkRoute(mode, { silent: true, keepTab: true });
 }
 
@@ -6671,6 +6723,17 @@ window.printDominoSheet = printDominoSheet;
   function init(lab){var initial={};lab.querySelectorAll('[data-lab-input]').forEach(function(input){initial[input.getAttribute('data-lab-input')]=input.value;input.addEventListener('input',function(){lab.querySelectorAll('[data-preset]').forEach(function(b){b.classList.remove('is-active');});update(lab);});});lab.querySelectorAll('[data-preset]').forEach(function(btn){btn.addEventListener('click',function(){try{var vals=JSON.parse(btn.getAttribute('data-preset'));lab.querySelectorAll('[data-preset]').forEach(function(b){b.classList.remove('is-active');});btn.classList.add('is-active');Object.keys(vals).forEach(function(k){var inp=lab.querySelector('[data-lab-input="'+k+'"]');if(inp)inp.value=vals[k];});update(lab);}catch(e){}});});lab.querySelector('[data-lab-reset]').addEventListener('click',function(){lab.querySelectorAll('[data-preset]').forEach(function(b){b.classList.remove('is-active');});lab.querySelectorAll('[data-lab-input]').forEach(function(input){input.value=initial[input.getAttribute('data-lab-input')];});update(lab);});lab.querySelector('[data-lab-random]').addEventListener('click',function(){lab.querySelectorAll('[data-preset]').forEach(function(b){b.classList.remove('is-active');});lab.querySelectorAll('[data-lab-input]').forEach(function(input){var min=Number(input.min),max=Number(input.max);input.value=Math.floor(Math.random()*(max-min+1))+min;});update(lab);});update(lab);}
   function initAll(){document.querySelectorAll('[data-visual-lab]').forEach(function(lab){if(lab.getAttribute('data-visual-ready')||lab.querySelector('[data-lesson-model-host]'))return;lab.setAttribute('data-visual-ready','1');init(lab);});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initAll);else initAll();
+})();
+
+
+(function(){
+  function init(){document.querySelectorAll('[data-same-value]').forEach(function(lab){if(lab.dataset.ready)return;lab.dataset.ready='1';var key='hw_same_value_6-6';try{var saved=JSON.parse(localStorage.getItem(key)||'{}');if(saved.x)lab.querySelector('[data-sv-x]').value=saved.x;if(saved.frame)lab.querySelector('[data-sv-frame]').value=saved.frame;}catch(e){}
+    var tiles=Array.from(lab.querySelectorAll('[data-sv-tile]'));function mark(tile,on){tile.setAttribute('aria-pressed',String(on));tile.style.backgroundColor=on?'var(--fm-success-tint)':'';tile.style.outline=on?'3px solid var(--fm-primary)':'';}tiles.forEach(function(tile,i){if(saved.selected&&saved.selected.indexOf(i)>=0)mark(tile,true);});
+    function persist(){try{localStorage.setItem(key,JSON.stringify({x:lab.querySelector('[data-sv-x]').value,frame:lab.querySelector('[data-sv-frame]').value,selected:tiles.map(function(t,i){return t.getAttribute('aria-pressed')==='true'?i:-1;}).filter(function(i){return i>=0;})}));}catch(e){}}
+    function values(){var x=Math.max(0,Math.min(20,Number(lab.querySelector('[data-sv-x]').value)||0));lab.querySelector('[data-sv-values]').textContent='x = '+x+': 2x + 3 = '+(2*x+3)+'; 3x + 2 = '+(3*x+2);persist();}
+    lab.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-sv-tile')){mark(b,b.getAttribute('aria-pressed')!=='true');persist();return;}if(b.dataset.svAnswer){if(tiles.filter(function(t){return t.getAttribute('aria-pressed')==='true';}).length!==9){lab.querySelector('[data-sv-feedback]').textContent='Select all nine tiles in the three groups before matching an expression.';return;}lab.querySelector('[data-sv-feedback]').textContent=b.dataset.svAnswer==='3x+6'?'Correct: three x-tiles and six unit tiles make 3x + 6.':'Count all three x-tiles and all six unit tiles, then try again.';}if(b.dataset.svClaim){var x=Number(lab.querySelector('[data-sv-x]').value),valid=x!==1&&(2*x+3)!==(3*x+2);lab.querySelector('[data-sv-claim-feedback]').textContent=b.dataset.svClaim==='sometimes'&&valid?'Good revision. At x = '+x+', 2x + 3 = '+(2*x+3)+' while 3x + 2 = '+(3*x+2)+'.':'Try a value other than 1 and compare both results before revising your claim.';}if(b.dataset.svFresh){lab.querySelector('[data-sv-fresh-feedback]').textContent=b.dataset.svFresh==='different'?'Correct: at x = 2, 4x + 1 = 9 and 4(x + 1) = 12.':'At x = 2, compare 9 with 12, then revise.';}});
+    lab.querySelector('[data-sv-x]').addEventListener('input',values);lab.querySelector('[data-sv-frame]').addEventListener('input',persist);values();});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 
 

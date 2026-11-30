@@ -21,8 +21,78 @@
     margin: 0;
     max-inline-size: var(--fm-measure);
   }
+  .hw-tonight-time {
+    display: grid;
+    gap: var(--fm-space-2);
+    padding: var(--fm-space-3);
+    border: 1px solid var(--fm-border);
+    border-radius: var(--fm-radius-lg);
+    background: var(--fm-sunken);
+  }
+  .hw-tonight-time[hidden] {
+    display: none !important;
+  }
+  .hw-time-question,
+  .hw-time-summary {
+    margin: 0;
+  }
+  .hw-time-question {
+    font-weight: var(--fm-fw-semibold);
+  }
+  .hw-time-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--fm-space-2);
+  }
+  .hw-time-choice {
+    min-block-size: var(--fm-target-min);
+    border: 1px solid var(--fm-border-strong);
+    border-radius: var(--fm-radius-md);
+    background: var(--fm-raised);
+    color: var(--fm-text);
+    font: inherit;
+    font-weight: var(--fm-fw-semibold);
+    cursor: pointer;
+  }
+  .hw-time-choice.is-selected {
+    border: 2px solid var(--fm-accent-ink);
+    background: var(--fm-accent-tint);
+  }
+  .hw-time-choice:focus-visible {
+    outline: 3px solid var(--fm-highlight);
+    outline-offset: 2px;
+  }
+  .hw-time-summary,
+  .hw-time-nojs {
+    color: var(--fm-text-muted);
+    font-size: var(--fm-fs-sm);
+  }
+  @media (min-width: 48rem) {
+    .hw-tonight-time {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      padding: var(--fm-space-2) var(--fm-space-3);
+      gap: var(--fm-space-1) var(--fm-space-3);
+    }
+    .hw-time-options {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      inline-size: 13rem;
+    }
+  }
   .hw-explore-more-btn {
     min-block-size: var(--fm-target-min);
+  }
+  .hw-path-more > summary {
+    min-block-size: var(--fm-target-min);
+    align-content: center;
+    color: var(--fm-accent-ink);
+    font-weight: var(--fm-fw-semibold);
+    cursor: pointer;
+  }
+  .hw-path-more > summary:focus-visible {
+    outline: 3px solid var(--fm-highlight);
+    outline-offset: 2px;
   }
 
   /* Stage blocks: spacing and a calm card, one idea each. */
@@ -433,6 +503,13 @@
   .hw-path-card {
     border: var(--fm-line-strong) solid var(--fm-key-edge);
     box-shadow: var(--fm-shadow-raised);
+  }
+  @media print {
+    .hw-tonight-time,
+    .hw-path-more,
+    .hw-time-nojs {
+      display: none !important;
+    }
   }
   .hw-path-card.is-selected {
     background: var(--fm-accent);

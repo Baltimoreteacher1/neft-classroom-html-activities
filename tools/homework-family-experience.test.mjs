@@ -232,6 +232,9 @@ test("the three family paths are bilingual, persist locally, and start at their 
   const dom = runtime();
   const w = dom.window;
   w.mountFamilyPaths();
+  const morePaths = w.document.querySelector(".hw-path-more");
+  assert.ok(morePaths, "alternative paths remain available under More");
+  assert.equal(morePaths.open, false, "Tonight Mode keeps the first screen focused");
   const cards = [...w.document.querySelectorAll("[data-family-path]")];
   assert.deepEqual(
     cards.map((card) => card.dataset.familyPath),
@@ -265,6 +268,49 @@ test("the three family paths are bilingual, persist locally, and start at their 
     null,
     "path choice does not reset the practice route",
   );
+  dom.window.close();
+});
+
+test("Tonight Mode offers 3, 5, and 10-minute problem sets and remembers the local choice", () => {
+  const dom = runtime();
+  const w = dom.window;
+  w.LESSON_ID = "3-2";
+  w.restoreHomeworkRoute();
+  const picker = w.document.querySelector("[data-family-time-picker]");
+  const options = [...w.document.querySelectorAll("[data-family-time]")];
+  assert.equal(picker.hidden, false);
+  assert.deepEqual(options.map((option) => option.dataset.familyTime), ["3", "5", "10"]);
+  assert.deepEqual(options.map((option) => option.getAttribute("aria-pressed")), ["false", "true", "false"]);
+  assert.equal(w.localStorage.getItem("hw_practice_minutes_3-2"), null, "the default is not saved as an explicit choice");
+
+  const visibleCount = () => w.document.querySelectorAll(".practice-tier-warmup .problem-section:not([hidden])").length;
+  w.selectFamilyPracticeTime(3);
+  assert.equal(visibleCount(), 1);
+  assert.equal(w.localStorage.getItem("hw_practice_minutes_3-2"), "3");
+  assert.match(w.document.getElementById("hw_time_summary").textContent, /3 minutes.*1 practice problem/);
+
+  w.selectFamilyPracticeTime(5);
+  assert.equal(visibleCount(), 4, "the 5-minute set is capped by authored problems available on the page");
+  w.selectFamilyPracticeTime(10);
+  assert.equal(visibleCount(), 4, "the 10-minute set uses all four available test problems");
+  assert.equal(w.document.body.dataset.homeworkRoute, "quick");
+  dom.window.close();
+});
+
+test("Tonight Mode restores only valid local preferences and leaves print practice unblocked", () => {
+  const dom = runtime();
+  const w = dom.window;
+  w.LESSON_ID = "3-2";
+  w.localStorage.setItem("hw_practice_minutes_3-2", "10");
+  w.restoreHomeworkRoute();
+  assert.equal(w.document.body.dataset.familyPracticeMinutes, "10");
+  assert.equal(w.document.querySelector('[data-family-time="10"]').getAttribute("aria-pressed"), "true");
+  w.localStorage.setItem("hw_practice_minutes_3-2", "999");
+  w.restoreFamilyPracticeTime();
+  assert.equal(w.document.body.dataset.familyPracticeMinutes, "5");
+  const mission = w.document.querySelector(".hw-mission-start");
+  assert.ok(mission.querySelector("noscript .hw-time-nojs"));
+  assert.ok(w.document.querySelectorAll(".practice-tier-warmup .problem-section").length > 0);
   dom.window.close();
 });
 

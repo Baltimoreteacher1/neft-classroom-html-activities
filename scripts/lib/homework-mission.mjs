@@ -135,15 +135,15 @@ export function renderFamilyInvestigation(lessonId, manifest = curiosityManifest
 }
 
 /**
- * The hero's one action: what tonight is, how long it takes, one primary button and one quiet
- * secondary. The time chooser and the second route card this replaces made a family decide before
- * they had seen any mathematics.
+ * The hero's one action: a brief time choice, one primary button, and a quiet optional path menu.
  */
 export function renderMissionStart() {
   return `
       <section class="hw-mission-start fm-hero__action" aria-labelledby="hw_mission_title">
         <h2 id="hw_mission_title" class="fm-hero__q">${bi("Today's Family Practice", "La práctica familiar de hoy")}</h2>
-        <div class="hw-path-picker" data-family-path-picker data-quick-claim="One example and ${MISSION_PRACTICE_COUNT} problems" role="group" aria-label="Choose a learning path" data-aria-en="Choose a learning path" data-aria-es="Elige una ruta de aprendizaje"></div>
+        <div class="hw-tonight-time" data-family-time-picker hidden role="group" aria-label="How much time tonight?" data-aria-en="How much time tonight?" data-aria-es="¿Cuánto tiempo hoy?"><p class="hw-time-question"><span class="lang-en">How much time tonight?</span><span class="lang-es" lang="es">¿Cuánto tiempo hoy?</span></p><div class="hw-time-options"><button type="button" class="hw-time-choice" data-family-time="3" aria-pressed="false" data-act="selectFamilyPracticeTime" data-args='[3]'>3 <span class="lang-en">min</span><span class="lang-es" lang="es">min</span></button><button type="button" class="hw-time-choice is-selected" data-family-time="5" aria-pressed="true" data-act="selectFamilyPracticeTime" data-args='[5]'>5 <span class="lang-en">min</span><span class="lang-es" lang="es">min</span></button><button type="button" class="hw-time-choice" data-family-time="10" aria-pressed="false" data-act="selectFamilyPracticeTime" data-args='[10]'>10 <span class="lang-en">min</span><span class="lang-es" lang="es">min</span></button></div><p id="hw_time_summary" class="hw-time-summary" role="status" aria-live="polite"><span class="lang-en">5 minutes · up to 5 practice problems</span><span class="lang-es" lang="es">5 minutos · hasta 5 problemas de práctica</span></p></div>
+        <noscript><p class="hw-time-nojs"><span class="lang-en">The time choices need JavaScript. The printable practice below is ready to use without it.</span><span class="lang-es" lang="es">Las opciones de tiempo requieren JavaScript. La práctica imprimible de abajo está lista para usar sin él.</span></p></noscript>
+        <details class="hw-path-more"><summary><span class="lang-en">More ways to practice</span><span class="lang-es" lang="es">Más opciones de práctica</span></summary><div class="hw-path-picker" data-family-path-picker data-quick-claim="One example and ${MISSION_PRACTICE_COUNT} problems" role="group" aria-label="Choose a learning path" data-aria-en="Choose a learning path" data-aria-es="Elige una ruta de aprendizaje"></div></details>
         <button type="button" id="hw_start_button" class="fm-btn fm-btn--primary fm-btn--lg fm-btn--block" ${act("startFamilyPath")}><span class="lang-en">Start Quick Practice</span><span class="lang-es" lang="es">Empezar práctica rápida</span></button>
         <div class="hw-session-routes" id="hw_session_routes"></div>
         <p class="hw-route-promise fm-hero__promise"><span class="lang-en">Optional. No grades, no account. Saved on this device.</span><span class="lang-es" lang="es">Opcional. Sin calificaciones ni cuenta. Se guarda aquí.</span></p>

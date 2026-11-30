@@ -10006,7 +10006,54 @@ function restoreFamilyPath() {
 }
 
 function activeHomeworkRoute() {
-  return HOMEWORK_ROUTES[normalizeHomeworkRoute(document.body.dataset.homeworkRoute)];
+  var mode = normalizeHomeworkRoute(document.body.dataset.homeworkRoute);
+  var route = HOMEWORK_ROUTES[mode];
+  if (mode === 'quick') {
+    return {
+      tabs: route.tabs,
+      problemLimit: FAMILY_PRACTICE_TIME_LIMITS[document.body.dataset.familyPracticeMinutes || '5'] || ${MISSION_PRACTICE_COUNT}
+    };
+  }
+  return route;
+}
+
+var FAMILY_PRACTICE_TIME_LIMITS = { '3': 1, '5': ${MISSION_PRACTICE_COUNT}, '10': 10 };
+function familyPracticeTimeStorageKey() {
+  return 'hw_practice_minutes_' + (window.LESSON_ID || location.pathname);
+}
+function mountFamilyPracticeTime() {
+  var picker = document.querySelector('[data-family-time-picker]');
+  if (picker) picker.hidden = false;
+}
+function paintFamilyPracticeTime() {
+  var minutes = document.body.dataset.familyPracticeMinutes || '5';
+  document.querySelectorAll('[data-family-time]').forEach(function (button) {
+    var selected = button.dataset.familyTime === minutes;
+    button.classList.toggle('is-selected', selected);
+    button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+  });
+  var summary = document.getElementById('hw_time_summary');
+  var limit = FAMILY_PRACTICE_TIME_LIMITS[minutes] || ${MISSION_PRACTICE_COUNT};
+  setBiText(summary,
+    minutes + ' minutes · up to ' + limit + ' practice ' + (limit === 1 ? 'problem' : 'problems'),
+    minutes + ' minutos · hasta ' + limit + ' ' + (limit === 1 ? 'problema' : 'problemas') + ' de práctica');
+}
+function selectFamilyPracticeTime(minutes) {
+  minutes = String(minutes);
+  if (!Object.prototype.hasOwnProperty.call(FAMILY_PRACTICE_TIME_LIMITS, minutes)) minutes = '5';
+  document.body.dataset.familyPracticeMinutes = minutes;
+  try { localStorage.setItem(familyPracticeTimeStorageKey(), minutes); } catch (e) {}
+  paintFamilyPracticeTime();
+  setHomeworkRoute('quick');
+}
+function restoreFamilyPracticeTime() {
+  var minutes = '5';
+  try {
+    var saved = localStorage.getItem(familyPracticeTimeStorageKey());
+    if (Object.prototype.hasOwnProperty.call(FAMILY_PRACTICE_TIME_LIMITS, saved)) minutes = saved;
+  } catch (e) {}
+  document.body.dataset.familyPracticeMinutes = minutes;
+  paintFamilyPracticeTime();
 }
 
 function setHomeworkRoute(mode, options) {
@@ -10046,9 +10093,8 @@ function setHomeworkRoute(mode, options) {
   var shell = document.querySelector('.homework-tabs-shell');
   if (shell) shell.dataset.tabCount = String(route.tabs.length);
 
-  /* Every core problem, in page order (basic practice, then warm-up, then level up). Quick practice is the first two;
-     the other paths show them all. problemLimit 0 means "all of them", so the count follows the page instead of a number
-     written into this script. */
+  /* Every core problem, in page order (basic practice, then warm-up, then level up). The time chooser
+     selects the first 1, 5, or up to 10; Extended practice still shows all problems. */
   var coreProblems = Array.prototype.filter.call(
     document.querySelectorAll(
       '.practice-tier .problem-section, .practice-tier-basic .problem-section, .practice-tier-warmup .problem-section, .practice-tier-challenge .problem-section'
@@ -10058,6 +10104,10 @@ function setHomeworkRoute(mode, options) {
   if (mode !== 'quick') delete document.body.dataset.quickMore;
   var quickMore = mode === 'quick' && document.body.dataset.quickMore === '1';
   var routeLimit = route.problemLimit > 0 ? Math.min(route.problemLimit, coreProblems.length) : coreProblems.length;
+  if (mode === 'quick') {
+    var timedLimit = FAMILY_PRACTICE_TIME_LIMITS[document.body.dataset.familyPracticeMinutes || '5'] || ${MISSION_PRACTICE_COUNT};
+    routeLimit = Math.min(timedLimit, coreProblems.length);
+  }
   var limit = quickMore ? coreProblems.length : routeLimit;
   coreProblems.forEach(function (problem, index) { problem.hidden = index >= limit; });
   document.querySelectorAll('.practice-tier, .practice-tier-basic, .practice-tier-warmup, .practice-tier-challenge').forEach(function (tier) {
@@ -10084,7 +10134,7 @@ function setHomeworkRoute(mode, options) {
   var note = document.getElementById('hw_route_note');
   if (note) {
     var copy = {
-      quick: ["Today's mission: " + ${MISSION_PRACTICE_COUNT} + ' practice problems. Stop whenever you need.', 'Misión de hoy: ' + ${MISSION_PRACTICE_COUNT} + ' problemas de práctica. Pueden parar cuando lo necesiten.'],
+      quick: ["Tonight's " + (document.body.dataset.familyPracticeMinutes || '5') + '-minute plan: up to ' + routeLimit + ' practice ' + (routeLimit === 1 ? 'problem' : 'problems') + '. Stop whenever you need.', 'Plan de hoy, ' + (document.body.dataset.familyPracticeMinutes || '5') + ' minutos: hasta ' + routeLimit + ' ' + (routeLimit === 1 ? 'problema' : 'problemas') + ' de práctica. Pueden parar cuando lo necesiten.'],
       full: ['Extended practice: every practice problem. Everything is optional.', 'Práctica extendida: todos los problemas. Todo es opcional.']
     }[mode];
     setBiText(note, copy[0], copy[1]);
@@ -10118,6 +10168,8 @@ function restoreHomeworkRoute() {
   if (requested && (Object.prototype.hasOwnProperty.call(HOMEWORK_ROUTES, requested) || Object.prototype.hasOwnProperty.call(HOMEWORK_ROUTE_ALIASES, requested))) {
     mode = normalizeHomeworkRoute(requested);
   }
+  mountFamilyPracticeTime();
+  restoreFamilyPracticeTime();
   setHomeworkRoute(mode, { silent: true, keepTab: true });
 }
 
