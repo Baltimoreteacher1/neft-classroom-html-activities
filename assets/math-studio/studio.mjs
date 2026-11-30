@@ -96,6 +96,7 @@ const EXPLORERS = {
   'decimal-align': './decimal-align.mjs',
   'prime-tree': './prime-tree.mjs',
   'properties': './properties.mjs',
+  'equiv-properties': './equiv-properties.mjs',
   'like-terms': './like-terms.mjs',
   'fair-share': './fair-share.mjs',
   'stat-question': './stat-question.mjs',

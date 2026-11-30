@@ -505,7 +505,7 @@ function propertiesStage(total) {
           <h3>${bi("Distributive Property", "Propiedad distributiva")}</h3>
           <span class="ms-prop-badge">${bi("Multiply every term inside", "Multiplica cada término adentro")}</span>
         </div>
-        <p class="ms-prop-def">${bi("Multiply the outside factor by every term inside the parentheses.", "Multiplica el factor de afuera por cada término adentro del paréntesis.")}</p>
+        <p class="ms-prop-def">${bi("Multiply the outside number by every term inside the parentheses.", "Multiplica el número de afuera por cada término adentro del paréntesis.")}</p>
         <div class="ms-prop-visual">
           ${distSvg}
           <div class="ms-prop-row"><span class="ms-prop-row-label">${bi("Another example", "Otro ejemplo")}</span><span class="ms-prop-chip ms-prop-chip--c">4</span><span>(2n + 1)</span><span>=</span><span>4·2n + 4·1</span><span>=</span><strong>8n + 4</strong></div>

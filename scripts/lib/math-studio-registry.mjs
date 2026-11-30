@@ -216,15 +216,23 @@ export function lessonRecord(lesson, lab, labContent, traps, stats, override = n
     );
   const model = lab.model;
 
+  const extraReg = Array.isArray(override?.extraPractice?.regular)
+    ? override.extraPractice.regular
+    : [];
+  const extraChal = Array.isArray(override?.extraPractice?.challenge)
+    ? override.extraPractice.challenge
+    : [];
+
   const regular = firstUnique(
     [
+      ...extraReg,
       ...tier("approaching")
         .map(({ it, id: k }) => mcItem(it, k))
         .slice(0, 4),
       ...labItems("core").map((it) => numItem(it, model, stats)),
       ...tier("onLevel").map(({ it, id: k }) => mcItem(it, k)),
     ],
-    8,
+    extraReg.length ? 8 + extraReg.length : 8,
   );
   if (regular.length < 4)
     regular.push(
@@ -237,12 +245,13 @@ export function lessonRecord(lesson, lab, labContent, traps, stats, override = n
     );
   const challenge = firstUnique(
     [
+      ...extraChal,
       ...tier("extending").map(({ it, id: k }) => mcItem(it, k)),
       ...labItems("stretch").map((it) => numItem(it, model, stats)),
       ...tier("extending").map(({ it, id: k }) => eaItem(it, k)),
       ...tier("onLevel").map(({ it, id: k }) => eaItem(it, k)),
     ],
-    6,
+    extraChal.length ? 6 + extraChal.length : 6,
   );
   // A short Challenge set is topped up with this lesson's other "find the mistake" items (lab, then config tiers).
   if (challenge.length < 3)

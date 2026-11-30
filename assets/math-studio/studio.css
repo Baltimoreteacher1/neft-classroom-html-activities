@@ -1518,3 +1518,54 @@ body.ms .ms-flip:hover, body.ms .ms-flip:focus-visible { background: var(--ms-te
   gap: 10px;
   margin-top: 8px;
 }
+
+/* 6-6 Equivalent Expressions & Properties Explorer */
+.ms-ep { display: grid; gap: 14px; }
+.ms-ep__tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.ms-ep__tab {
+  min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--ms-line, #cbd5e1);
+  border-radius: 10px; background: #fff; color: var(--ms-navy, #0f2744);
+  font: inherit; font-weight: 800; cursor: pointer;
+}
+.ms-ep__tab.is-active { background: #0f766e; border-color: #0f766e; color: #fff; }
+.ms-ep__presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.ms-ep__stage {
+  display: grid; gap: 12px; padding: 16px; border-radius: 12px;
+  background: #f8fafc; border: 1px solid #e2e8f0;
+}
+.ms-ep__eq-big { font-size: 1.15rem; font-weight: 700; text-align: center; color: #0f2744; }
+.ms-ep__hl-a { padding: 2px 7px; border-radius: 6px; background: #fef3c7; color: #92400e; font-weight: 800; }
+.ms-ep__hl-b { padding: 2px 7px; border-radius: 6px; background: #dbeafe; color: #1e3a8a; font-weight: 800; }
+.ms-ep__hl-c { padding: 2px 7px; border-radius: 6px; background: #ccfbf1; color: #115e59; font-weight: 800; }
+.ms-ep__tiles { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.ms-ep__tile {
+  display: grid; gap: 2px; min-width: 110px; padding: 10px 12px; border-radius: 10px;
+  text-align: center; border: 1.5px solid #cbd5e1; background: #fff;
+}
+.ms-ep__tile--b { background: #eff6ff; border-color: #93c5fd; }
+.ms-ep__tile--c { background: #f0fdfa; border-color: #5eead4; }
+.ms-ep__tile--sum { background: #fef3c7; border-color: #f59e0b; }
+.ms-ep__tile strong { font-size: 1.2rem; color: #0f2744; }
+.ms-ep__tile span, .ms-ep__tile small { font-size: 0.82rem; color: #475569; }
+.ms-ep__plus { font-size: 1.25rem; font-weight: 900; color: #475569; }
+.ms-ep__controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
+.ms-ep__controls label { display: grid; gap: 4px; font-size: 0.9rem; color: #1e293b; }
+.ms-ep__tag { margin: 0; font-weight: 800; color: #0f766e; text-align: center; }
+.ms-ep__compare { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+.ms-ep__box {
+  display: grid; gap: 4px; min-width: 150px; padding: 12px 16px; border-radius: 12px;
+  border: 1.5px solid #cbd5e1; background: #fff; text-align: center;
+}
+.ms-ep__box.is-match { background: #ecfdf5; border-color: #10b981; }
+.ms-ep__box strong { font-size: 1.25rem; color: #0f2744; }
+.ms-ep__box em { font-style: normal; font-size: 0.9rem; font-weight: 700; color: #0f766e; }
+.ms-ep__note { margin: 0; text-align: center; font-size: 0.92rem; color: #334155; }
+.ms-ep__testbtns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ms-ep__tbl { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
+.ms-ep__tbl th, .ms-ep__tbl td { padding: 8px 10px; border: 1px solid #e2e8f0; text-align: center; }
+.ms-ep__tbl tr.is-ok td:last-child { color: #047857; font-weight: 800; }
+.ms-ep__tbl tr.is-diff { background: #fffbeb; }
+.ms-ep__tbl tr.is-diff td:last-child { color: #b45309; font-weight: 800; }
+.ms-ep__verdict { margin: 0; padding: 10px 12px; border-radius: 10px; font-weight: 700; }
+.ms-ep__verdict.is-equiv { background: #ecfdf5; color: #065f46; border: 1px solid #6ee7b7; }
+.ms-ep__verdict.is-fake { background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; }
