@@ -1,5 +1,6 @@
 {
  "schema": "pfa-practice/1",
+ "authored": true,
  "lessonId": "6-6",
  "unit": 6,
  "lesson": 6,
@@ -10,8 +11,8 @@
  "standard": "6.AT.7",
  "ccss": "6.EE.3",
  "objective": {
-  "en": "I can show that two expressions are equivalent by simplifying and combining like terms.",
-  "es": "Puedo mostrar que dos expresiones son equivalentes simplificando y combinando términos semejantes."
+  "en": "I can show that two expressions are equivalent using the commutative, associative, and distributive properties and combining like terms.",
+  "es": "Puedo mostrar que dos expresiones son equivalentes usando las propiedades conmutativa, asociativa y distributiva y combinando términos semejantes."
  },
  "minutes": 20,
  "similar": "expr:combine",
@@ -134,6 +135,39 @@
    "def": {
     "en": "Add or subtract terms with the same letter into one.",
     "es": "Sumar o restar términos con la misma letra en uno solo."
+   },
+   "source": "data/family-glossary.json"
+  },
+  {
+   "term": {
+    "en": "Commutative Property",
+    "es": "Propiedad conmutativa"
+   },
+   "def": {
+    "en": "Changing the order does not change the answer.",
+    "es": "Cambiar el orden no cambia el resultado."
+   },
+   "source": "data/family-glossary.json"
+  },
+  {
+   "term": {
+    "en": "Associative Property",
+    "es": "Propiedad asociativa"
+   },
+   "def": {
+    "en": "Changing the grouping does not change the answer.",
+    "es": "Cambiar la agrupación no cambia el resultado."
+   },
+   "source": "data/family-glossary.json"
+  },
+  {
+   "term": {
+    "en": "Distributive Property",
+    "es": "Propiedad distributiva"
+   },
+   "def": {
+    "en": "Multiply by each part inside the ( ).",
+    "es": "Multiplicar por cada parte dentro del paréntesis."
    },
    "source": "data/family-glossary.json"
   }
@@ -310,13 +344,88 @@
    "misconceptionSource": "item"
   },
   {
-   "type": "gen",
-   "gen": "expr:combine",
-   "seed": 96717,
    "tier": 1,
    "dok": 1,
-   "misconception": "op-added-instead-of-multiplied",
-   "origin": "gen:expr:combine@seed96717",
+   "ccss": "6.EE.3",
+   "mccrs": "6.AT.7",
+   "hints": {
+    "conceptual": {
+     "en": "The commutative property lets you change the order of terms in a sum without changing the value.",
+     "es": "La propiedad conmutativa te permite cambiar el orden de los términos en una suma sin cambiar el valor."
+    },
+    "procedural": {
+     "en": "Keep 3x together and keep 8 as a plain number. Switch which one comes first.",
+     "es": "Mantén 3x junto y deja el 8 como número solo. Cambia cuál va primero."
+    }
+   },
+   "source": "data/practice/6-6.json",
+   "type": "mc",
+   "prompt": {
+    "en": "Which expression uses the commutative property to rewrite 8 + 3x?",
+    "es": "¿Qué expresión usa la propiedad conmutativa para reescribir 8 + 3x?"
+   },
+   "choices": [
+    {
+     "text": {
+      "en": "3x + 8",
+      "es": "3x + 8"
+     },
+     "correct": true,
+     "tag": null,
+     "why": null
+    },
+    {
+     "text": {
+      "en": "8x + 3",
+      "es": "8x + 3"
+     },
+     "correct": false,
+     "tag": "property-order-vs-grouping",
+     "why": {
+      "en": "That moved the x onto the 8 instead of swapping the two terms. Keep 3x together as one term.",
+      "es": "Eso movió la x al 8 en lugar de intercambiar los dos términos. Mantén 3x junto como un solo término."
+     },
+     "whyEsSource": "authored"
+    },
+    {
+     "text": {
+      "en": "11x",
+      "es": "11x"
+     },
+     "correct": false,
+     "tag": null,
+     "why": {
+      "en": "8 and 3x are not like terms, so they cannot combine into 11x.",
+      "es": "8 y 3x no son términos semejantes, así que no se pueden combinar en 11x."
+     },
+     "whyEsSource": "authored"
+    },
+    {
+     "text": {
+      "en": "3x − 8",
+      "es": "3x − 8"
+     },
+     "correct": false,
+     "tag": "sign-dropped",
+     "why": {
+      "en": "The commutative property keeps addition as addition. Changing + to − changes the value.",
+      "es": "La propiedad conmutativa mantiene la suma como suma. Cambiar + por − cambia el valor."
+     },
+     "whyEsSource": "authored"
+    }
+   ],
+   "solution": {
+    "en": [
+     "By the commutative property of addition, changing the order of the terms keeps the value the same.",
+     "8 + 3x = 3x + 8."
+    ],
+    "es": [
+     "Por la propiedad conmutativa de la suma, cambiar el orden de los términos mantiene el mismo valor.",
+     "8 + 3x = 3x + 8."
+    ]
+   },
+   "misconception": "property-order-vs-grouping",
+   "origin": "authored:commutative",
    "id": "6-6-p3",
    "misconceptionSource": "item"
   },
@@ -589,13 +698,88 @@
    "misconceptionSource": "item"
   },
   {
-   "type": "gen",
-   "gen": "expr:combine",
-   "seed": 63860,
    "tier": 2,
    "dok": 2,
-   "misconception": "op-added-instead-of-multiplied",
-   "origin": "gen:expr:combine@seed63860",
+   "ccss": "6.EE.3",
+   "mccrs": "6.AT.7",
+   "hints": {
+    "conceptual": {
+     "en": "The associative property changes only the grouping (the parentheses), not the order of the terms.",
+     "es": "La propiedad asociativa cambia solo la agrupación (los paréntesis), no el orden de los términos."
+    },
+    "procedural": {
+     "en": "Keep the order 5, 2x, 7 from left to right and move the parentheses to group the first two terms.",
+     "es": "Mantén el orden 5, 2x, 7 de izquierda a derecha y mueve los paréntesis para agrupar los dos primeros términos."
+    }
+   },
+   "source": "data/practice/6-6.json",
+   "type": "mc",
+   "prompt": {
+    "en": "Which expression uses the associative property to rewrite 5 + (2x + 7)?",
+    "es": "¿Qué expresión usa la propiedad asociativa para reescribir 5 + (2x + 7)?"
+   },
+   "choices": [
+    {
+     "text": {
+      "en": "(5 + 2x) + 7",
+      "es": "(5 + 2x) + 7"
+     },
+     "correct": true,
+     "tag": null,
+     "why": null
+    },
+    {
+     "text": {
+      "en": "5 + (7 + 2x)",
+      "es": "5 + (7 + 2x)"
+     },
+     "correct": false,
+     "tag": "property-order-vs-grouping",
+     "why": {
+      "en": "That swapped the order of 2x and 7 (commutative property) instead of moving the parentheses (associative property).",
+      "es": "Eso intercambió el orden de 2x y 7 (propiedad conmutativa) en lugar de mover los paréntesis (propiedad asociativa)."
+     },
+     "whyEsSource": "authored"
+    },
+    {
+     "text": {
+      "en": "10x + 35",
+      "es": "10x + 35"
+     },
+     "correct": false,
+     "tag": "op-multiplied-instead-of-added",
+     "why": {
+      "en": "That multiplied 5 across the parentheses, but there is a plus sign between 5 and (2x + 7).",
+      "es": "Eso multiplicó el 5 por el paréntesis, pero hay un signo de suma entre 5 y (2x + 7)."
+     },
+     "whyEsSource": "authored"
+    },
+    {
+     "text": {
+      "en": "14x",
+      "es": "14x"
+     },
+     "correct": false,
+     "tag": null,
+     "why": {
+      "en": "5 and 7 are plain numbers and cannot combine with 2x.",
+      "es": "5 y 7 son números solos y no se pueden combinar con 2x."
+     },
+     "whyEsSource": "authored"
+    }
+   ],
+   "solution": {
+    "en": [
+     "The associative property of addition regroups terms without changing their order.",
+     "5 + (2x + 7) = (5 + 2x) + 7."
+    ],
+    "es": [
+     "La propiedad asociativa de la suma reagrupa los términos sin cambiar su orden.",
+     "5 + (2x + 7) = (5 + 2x) + 7."
+    ]
+   },
+   "misconception": "property-order-vs-grouping",
+   "origin": "authored:associative",
    "id": "6-6-p7",
    "misconceptionSource": "item"
   },
@@ -892,13 +1076,86 @@
    "misconceptionSource": "item"
   },
   {
-   "type": "gen",
-   "gen": "expr:combine",
-   "seed": 11286,
    "tier": 1,
    "dok": 1,
-   "misconception": "op-added-instead-of-multiplied",
-   "origin": "gen:expr:combine@seed11286",
+   "ccss": "6.EE.3",
+   "mccrs": "6.AT.7",
+   "hints": {
+    "conceptual": {
+     "en": "Compare the two sides: did the order change, did the grouping change, or did a factor multiply across parentheses?",
+     "es": "Compara los dos lados: ¿cambió el orden, cambió la agrupación o un factor multiplicó a través del paréntesis?"
+    },
+    "procedural": {
+     "en": "Notice that 9 and 4x swapped places without changing the value.",
+     "es": "Fíjate en que 9 y 4x intercambiaron lugares sin cambiar el valor."
+    }
+   },
+   "source": "data/practice/6-6.json",
+   "type": "mc",
+   "prompt": {
+    "en": "Which property is shown: 9 + 4x = 4x + 9?",
+    "es": "¿Qué propiedad se muestra: 9 + 4x = 4x + 9?"
+   },
+   "choices": [
+    {
+     "text": {
+      "en": "Commutative",
+      "es": "Conmutativa"
+     },
+     "correct": true,
+     "tag": null,
+     "why": null
+    },
+    {
+     "text": {
+      "en": "Associative",
+      "es": "Asociativa"
+     },
+     "correct": false,
+     "tag": "property-order-vs-grouping",
+     "why": {
+      "en": "The associative property changes grouping with parentheses. Here the order of the two terms changed.",
+      "es": "La propiedad asociativa cambia la agrupación con paréntesis. Aquí cambió el orden de los dos términos."
+     },
+     "whyEsSource": "authored"
+    },
+    {
+     "text": {
+      "en": "Distributive",
+      "es": "Distributiva"
+     },
+     "correct": false,
+     "tag": "algebra-distributive-partial",
+     "why": {
+      "en": "The distributive property multiplies an outside factor across parentheses. There are no parentheses here.",
+      "es": "La propiedad distributiva multiplica un factor de afuera por un paréntesis. Aquí no hay paréntesis."
+     },
+     "whyEsSource": "authored"
+    },
+    {
+     "text": {
+      "en": "Identity",
+      "es": "De identidad"
+     },
+     "correct": false,
+     "tag": "property-order-vs-grouping",
+     "why": {
+      "en": "The identity property adds 0 or multiplies by 1. Neither 0 nor 1 appears here.",
+      "es": "La propiedad de identidad suma 0 o multiplica por 1. Aquí no aparece ni 0 ni 1."
+     },
+     "whyEsSource": "authored"
+    }
+   ],
+   "solution": {
+    "en": [
+     "Switching the order of 9 and 4x in addition shows the commutative property."
+    ],
+    "es": [
+     "Cambiar el orden de 9 y 4x en la suma muestra la propiedad conmutativa."
+    ]
+   },
+   "misconception": "property-order-vs-grouping",
+   "origin": "authored:commutative-a",
    "id": "6-6-a3",
    "misconceptionSource": "item"
   },
@@ -1068,13 +1325,86 @@
    "misconceptionSource": "lesson-default"
   },
   {
-   "type": "gen",
-   "gen": "expr:combine",
-   "seed": 33667,
    "tier": 2,
    "dok": 2,
-   "misconception": "op-added-instead-of-multiplied",
-   "origin": "gen:expr:combine@seed33667",
+   "ccss": "6.EE.3",
+   "mccrs": "6.AT.7",
+   "hints": {
+    "conceptual": {
+     "en": "Check whether the order of 6, 2m, and 3 changed or only the parentheses moved.",
+     "es": "Revisa si cambió el orden de 6, 2m y 3 o si solo se movieron los paréntesis."
+    },
+    "procedural": {
+     "en": "Both sides read 6, 2m, 3 from left to right. Which property changes grouping?",
+     "es": "Ambos lados se leen 6, 2m, 3 de izquierda a derecha. ¿Qué propiedad cambia la agrupación?"
+    }
+   },
+   "source": "data/practice/6-6.json",
+   "type": "mc",
+   "prompt": {
+    "en": "Which property is shown: (6 + 2m) + 3 = 6 + (2m + 3)?",
+    "es": "¿Qué propiedad se muestra: (6 + 2m) + 3 = 6 + (2m + 3)?"
+   },
+   "choices": [
+    {
+     "text": {
+      "en": "Commutative",
+      "es": "Conmutativa"
+     },
+     "correct": false,
+     "tag": "property-order-vs-grouping",
+     "why": {
+      "en": "The order 6, 2m, 3 stayed the same on both sides. Only the grouping changed.",
+      "es": "El orden 6, 2m, 3 se mantuvo igual en ambos lados. Solo cambió la agrupación."
+     },
+     "whyEsSource": "authored"
+    },
+    {
+     "text": {
+      "en": "Associative",
+      "es": "Asociativa"
+     },
+     "correct": true,
+     "tag": null,
+     "why": null
+    },
+    {
+     "text": {
+      "en": "Distributive",
+      "es": "Distributiva"
+     },
+     "correct": false,
+     "tag": "algebra-distributive-partial",
+     "why": {
+      "en": "There is no number multiplying across the parentheses here; all operations are addition.",
+      "es": "Aquí no hay ningún número multiplicando el paréntesis; todas las operaciones son sumas."
+     },
+     "whyEsSource": "authored"
+    },
+    {
+     "text": {
+      "en": "Identity",
+      "es": "De identidad"
+     },
+     "correct": false,
+     "tag": "property-order-vs-grouping",
+     "why": {
+      "en": "The identity property uses 0 or 1 to keep a value unchanged.",
+      "es": "La propiedad de identidad usa 0 o 1 para mantener un valor igual."
+     },
+     "whyEsSource": "authored"
+    }
+   ],
+   "solution": {
+    "en": [
+     "Moving the parentheses without changing the order of the terms shows the associative property."
+    ],
+    "es": [
+     "Mover los paréntesis sin cambiar el orden de los términos muestra la propiedad asociativa."
+    ]
+   },
+   "misconception": "property-order-vs-grouping",
+   "origin": "authored:associative-a",
    "id": "6-6-a6",
    "misconceptionSource": "item"
   },
