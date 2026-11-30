@@ -81,17 +81,31 @@ export function fontCss() {
   const ds = readFileSync(DS_FILE, "utf8");
   const blocks = [...ds.matchAll(/@font-face\s*\{[^}]*\}/g)]
     .map((m) => m[0])
-    .filter((b) => /Atkinson Hyperlegible|Fraunces/.test(b) && !/Mono/i.test(b));
+    .filter((b) => /font-family:\s*"(Inter|Plus Jakarta Sans)"/.test(b));
   fontCache = blocks
     .map((b) =>
       b.replace(
         /url\(\/assets\/fonts\/([^)]+)\)/g,
-        (_m, f) => `url(${pathToFileURL(join(FONT_DIR, f)).href})`,
+        (_m, f) =>
+          // data: URI, not file:// -- Chromium refuses a file:// font from a setContent (about:blank) page.
+          `url(data:font/woff2;base64,${readFileSync(join(FONT_DIR, f)).toString("base64")})`,
       ),
     )
     .join("\n");
   return fontCache;
 }
+
+let tokenCache;
+/** ds.css's :root token block. The print stylesheet reads --ink, --font, --border-control ...; the on-site route
+ *  inherits them from ds.css, but this generator's standalone document has to carry them itself. */
+export function tokenCss() {
+  if (tokenCache) return tokenCache;
+  const m = /^:root\s*\{[^}]*\}/m.exec(readFileSync(DS_FILE, "utf8"));
+  if (!m) throw new Error("ds.css has no :root token block");
+  tokenCache = m[0];
+  return tokenCache;
+}
+
 export const printCss = () => readFileSync(CSS_FILE, "utf8");
 
 let numberLinesSrc;
@@ -144,7 +158,7 @@ export async function renderUnitPdf(browser, unit, kind, { supports = [] } = {})
     title,
     lang: langOf(),
     css: printCss(),
-    fontCss: fontCss(),
+    fontCss: `${fontCss()}\n${tokenCss()}`,
     body: body.html,
     band: bandOf(unit),
     extraCss: pageCss(unit, kind),
@@ -185,7 +199,7 @@ ${parts.map((p) => p.css).join("\n")}`;
     title,
     lang: "en",
     css: printCss(),
-    fontCss: fontCss(),
+    fontCss: `${fontCss()}\n${tokenCss()}`,
     body,
     band: bandOf(first),
     extraCss,
