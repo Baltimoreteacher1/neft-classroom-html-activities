@@ -477,14 +477,14 @@ function propertiesStage(total) {
       <article class="ms-prop-card">
         <div class="ms-prop-head">
           <h3>${bi("Commutative Property", "Propiedad conmutativa")}</h3>
-          <span class="ms-prop-badge">${bi("Swap the order", "Cambia el orden")}</span>
+          <span class="ms-prop-badge">${bi("Flip the order", "Cambia el orden")}</span>
         </div>
-        <p class="ms-prop-def">${bi("Changing the order of terms in addition or multiplication does not change the value.", "Cambiar el orden de los términos en suma o multiplicación no cambia el valor.")}</p>
+        <p class="ms-prop-def">${bi("You can flip the order when you add or multiply — the value stays the same.", "Puedes cambiar el orden al sumar o multiplicar — el valor queda igual.")}</p>
         <div class="ms-prop-visual">
-          <div class="ms-prop-row"><span class="ms-prop-row-label">${bi("Addition", "Suma")}</span><span class="ms-prop-chip ms-prop-chip--a">4</span><span>+</span><span class="ms-prop-chip ms-prop-chip--b">3x</span><span class="ms-prop-arrow" aria-hidden="true">⇄</span><span class="ms-prop-chip ms-prop-chip--b">3x</span><span>+</span><span class="ms-prop-chip ms-prop-chip--a">4</span></div>
-          <div class="ms-prop-row"><span class="ms-prop-row-label">${bi("Multiplication", "Multiplicación")}</span><span class="ms-prop-chip ms-prop-chip--a">5</span><span>·</span><span class="ms-prop-chip ms-prop-chip--b">n</span><span class="ms-prop-arrow" aria-hidden="true">⇄</span><span class="ms-prop-chip ms-prop-chip--b">n</span><span>·</span><span class="ms-prop-chip ms-prop-chip--a">5</span></div>
+          <div class="ms-prop-row"><span class="ms-prop-row-label">${bi("Add", "Suma")}</span><span class="ms-prop-chip ms-prop-chip--a">x</span><span>+</span><span class="ms-prop-chip ms-prop-chip--b">4</span><span class="ms-prop-arrow" aria-hidden="true">=</span><span class="ms-prop-chip ms-prop-chip--b">4</span><span>+</span><span class="ms-prop-chip ms-prop-chip--a">x</span></div>
+          <div class="ms-prop-row"><span class="ms-prop-row-label">${bi("Multiply", "Multiplica")}</span><span class="ms-prop-chip ms-prop-chip--a">2</span><span>·</span><span class="ms-prop-chip ms-prop-chip--b">x</span><span class="ms-prop-arrow" aria-hidden="true">=</span><span class="ms-prop-chip ms-prop-chip--b">x</span><span>·</span><span class="ms-prop-chip ms-prop-chip--a">2</span></div>
         </div>
-        <p class="ms-prop-watch"><strong>${bi("Watch out:", "Cuidado:")}</strong> ${bi("Subtraction and division do NOT swap (7x − 3 ≠ 3 − 7x).", "La resta y la división NO se intercambian (7x − 3 ≠ 3 − 7x).")}</p>
+        <p class="ms-prop-watch"><strong>${bi("Remember:", "Recuerda:")}</strong> ${bi("Works for + and × only (not − or ÷).", "Funciona solo para + y × (no − ni ÷).")}</p>
       </article>
 
       <article class="ms-prop-card ms-prop-card--assoc">
