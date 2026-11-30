@@ -15,8 +15,8 @@ names a content area in the vocabulary. Other tags are free-text can-do statemen
 | g1 | 63 | 6 (9.5%) | 4 (6.3%) | 4 |
 | g2-3 | 94 | 11 (11.7%) | 4 (4.3%) | 4 |
 | g3-5 | 302 | 268 (88.7%) | 170 (56.3%) | 170 |
-| g6-8 | 463 | 133 (28.7%) | 0 (0%) | 0 |
-| **All** | **961** | **422 (43.9%)** | **182 (18.9%)** | **182** |
+| g6-8 | 482 | 152 (31.5%) | 19 (3.9%) | 19 |
+| **All** | **980** | **441 (45%)** | **201 (20.5%)** | **201** |
 
 ## Key Language Use balance (activities tagged, by band)
 | Band | Narrate | Inform | Explain | Argue |
@@ -25,7 +25,7 @@ names a content area in the vocabulary. Other tags are free-text can-do statemen
 | g1 | 0 | 3 | 3 | 0 |
 | g2-3 | 1 | 1 | 9 | 0 |
 | g3-5 | 44 | 84 | 94 | 47 |
-| g6-8 | 10 | 36 | 68 | 20 |
+| g6-8 | 13 | 40 | 76 | 25 |
 
 ## Activities by domain
 | Band | Listening | Speaking | Reading | Writing | Model-Test |
@@ -34,7 +34,7 @@ names a content area in the vocabulary. Other tags are free-text can-do statemen
 | g1 | 17 | 15 | 16 | 15 | 0 |
 | g2-3 | 24 | 23 | 24 | 23 | 0 |
 | g3-5 | 79 | 70 | 82 | 71 | 0 |
-| g6-8 | 115 | 108 | 78 | 111 | 51 |
+| g6-8 | 122 | 114 | 78 | 117 | 51 |
 
 ## Spellings that differ from the vocabulary's label
 These name a content area correctly but not in the canonical spelling.
