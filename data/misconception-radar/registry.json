@@ -1,0 +1,246 @@
+{
+  "_comment": "Radar-only grade-6 patterns (expressions and equations). Every other radar id is a key of data/misconception-taxonomy.json and takes its label and student text from there (tools/lib/radar.mjs). Taxonomy keys are NOT added here: the Class Insight code stores a tag in 6 bits (functions/_lib/pfa/insight-code.js), so the taxonomy cannot grow past 64. `insightTag` maps a pattern to the nearest taxonomy key a Class Insight code can carry. Spanish is neutral Latin American, tu for the student line, and every new Spanish string is needs_review.",
+  "esStatus": "needs_review",
+  "patterns": {
+    "expr-combine-unlike-terms": {
+      "family": "expressions",
+      "insightTag": null,
+      "label": "Combined unlike terms",
+      "labelEs": "Juntó términos distintos",
+      "kind": "You may have added a term with x and a plain number. They are different kinds of quantity, so they stay as two terms.",
+      "kindEs": "Quizás sumaste un término con x y un número solo. Son cantidades de tipos distintos, así que quedan como dos términos.",
+      "ask": "What is 5x made of, and what is 3 made of? Can they share one name?",
+      "askEs": "¿De qué está hecho 5x y de qué está hecho 3? ¿Pueden compartir un mismo nombre?"
+    },
+    "expr-multiply-coefficients": {
+      "family": "expressions",
+      "insightTag": "op-multiplied-instead-of-added",
+      "label": "Multiplied the coefficients",
+      "labelEs": "Multiplicó los coeficientes",
+      "kind": "You may have multiplied 5 × 2. Look at what 5a means: 5 groups of a. Putting 2 more groups of a with them is adding.",
+      "kindEs": "Quizás multiplicaste 5 × 2. Mira qué significa 5a: 5 grupos de a. Juntar 2 grupos más de a es sumar.",
+      "ask": "What does 5a mean? If you have 5 of something and get 2 more of it, how many do you have?",
+      "askEs": "¿Qué significa 5a? Si tienes 5 de algo y consigues 2 más de lo mismo, ¿cuántos tienes?"
+    },
+    "expr-join-coefficients": {
+      "family": "expressions",
+      "insightTag": null,
+      "label": "Wrote the coefficients side by side",
+      "labelEs": "Escribió los coeficientes uno al lado del otro",
+      "kind": "You may have written the 5 and the 2 next to each other, like the number 52. Coefficients count how many, so they add.",
+      "kindEs": "Quizás escribiste el 5 y el 2 juntos, como el número 52. Los coeficientes cuentan cuántos hay, así que se suman.",
+      "ask": "If one number says how many and another says how many more, what do you do with them?",
+      "askEs": "Si un número dice cuántos hay y otro dice cuántos más, ¿qué haces con ellos?"
+    },
+    "expr-drop-constant": {
+      "family": "expressions",
+      "insightTag": null,
+      "label": "Left out the plain number",
+      "labelEs": "Dejó fuera el número solo",
+      "kind": "You may have worked out one part and let a plain number disappear. Every term in the expression is part of the answer, including the plain number.",
+      "kindEs": "Quizás resolviste una parte y dejaste que un número solo desapareciera. Cada término de la expresión es parte de la respuesta, incluido el número solo.",
+      "ask": "Where did the plain number go? Is it still part of the story?",
+      "askEs": "¿Adónde se fue el número solo? ¿Sigue siendo parte de la historia?"
+    },
+    "expr-constant-sign-flip": {
+      "family": "expressions",
+      "insightTag": "sign-dropped",
+      "label": "Changed the sign of a plain number",
+      "labelEs": "Cambió el signo de un número solo",
+      "kind": "You may have added a plain number that was being subtracted. A minus sign belongs to the number that follows it.",
+      "kindEs": "Quizás sumaste un número solo que se estaba restando. El signo menos pertenece al número que viene después.",
+      "ask": "Which plain numbers are being added, and which are being taken away?",
+      "askEs": "¿Qué números solos se suman y cuáles se quitan?"
+    },
+    "expr-like-terms-by-position": {
+      "family": "expressions",
+      "insightTag": null,
+      "label": "Chose terms that sit next to each other",
+      "labelEs": "Eligió términos que están uno junto al otro",
+      "kind": "You may have picked terms because they sit side by side. Like terms are matched by their letter part, wherever they are in the expression.",
+      "kindEs": "Quizás elegiste términos porque están uno junto al otro. Los términos semejantes se emparejan por su parte con letra, estén donde estén.",
+      "ask": "Which terms have the same letter? Do they have to be neighbors?",
+      "askEs": "¿Qué términos tienen la misma letra? ¿Tienen que ser vecinos?"
+    },
+    "expr-group-terms-as-like": {
+      "family": "expressions",
+      "insightTag": null,
+      "label": "Grouped terms instead of single terms",
+      "labelEs": "Agrupó términos en lugar de usar términos individuales",
+      "kind": "You may have grouped two terms together as one. Like terms are single terms that share the same letter part.",
+      "kindEs": "Quizás agrupaste dos términos como si fueran uno. Los términos semejantes son términos individuales que comparten la misma parte con letra.",
+      "ask": "Is that one term or two? What does the plus sign tell you?",
+      "askEs": "¿Eso es un término o son dos? ¿Qué te dice el signo más?"
+    },
+    "expr-variable-coefficient-one": {
+      "family": "expressions",
+      "insightTag": null,
+      "label": "Skipped the 1 in front of a lone letter",
+      "labelEs": "Pasó por alto el 1 delante de una letra sola",
+      "kind": "You may have not counted the lone x. A letter with no number in front is 1 of that thing, so it counts too.",
+      "kindEs": "Quizás no contaste la x sola. Una letra sin número delante es 1 de esa cosa, así que también cuenta.",
+      "ask": "How many x is a lone x? Say it as a number.",
+      "askEs": "¿Cuántas x es una x sola? Dilo con un número."
+    },
+    "expr-variable-squared-when-added": {
+      "family": "expressions",
+      "insightTag": "exponent-as-multiplication",
+      "label": "Added the letters as if they were multiplied",
+      "labelEs": "Sumó las letras como si se multiplicaran",
+      "kind": "You may have turned the letter into x². Adding 4 of x and 3 of x changes how many x there are, not what kind of thing x is.",
+      "kindEs": "Quizás convertiste la letra en x². Sumar 4 de x y 3 de x cambia cuántas x hay, no qué clase de cosa es x.",
+      "ask": "If you have 4 apples and 3 apples, do you have apples-squared?",
+      "askEs": "Si tienes 4 manzanas y 3 manzanas, ¿tienes manzanas al cuadrado?"
+    },
+    "expr-coefficients-without-letter": {
+      "family": "expressions",
+      "insightTag": null,
+      "label": "Added the numbers and dropped the letter",
+      "labelEs": "Sumó los números y soltó la letra",
+      "kind": "You may have added 5 + 2 and left off the x. The x tells what is being counted, so it stays with the total.",
+      "kindEs": "Quizás sumaste 5 + 2 y dejaste fuera la x. La x dice qué se está contando, así que se queda con el total.",
+      "ask": "7 of what? What goes after the 7?",
+      "askEs": "¿7 de qué? ¿Qué va después del 7?"
+    },
+    "expr-substitute-concatenate": {
+      "family": "expressions",
+      "insightTag": null,
+      "label": "Put the number next to the coefficient",
+      "labelEs": "Pegó el número junto al coeficiente",
+      "kind": "You may have written the 3 and the 5 side by side, like 35. In 3n, the 3 and the n are multiplied, so n = 5 means 3 × 5.",
+      "kindEs": "Quizás escribiste el 3 y el 5 juntos, como 35. En 3n, el 3 y la n se multiplican, así que n = 5 significa 3 × 5.",
+      "ask": "What operation is hiding between the 3 and the n?",
+      "askEs": "¿Qué operación está escondida entre el 3 y la n?"
+    },
+    "expr-term-read-as-sum": {
+      "family": "expressions",
+      "insightTag": null,
+      "label": "Read a term as two separate numbers",
+      "labelEs": "Leyó un término como dos números separados",
+      "kind": "You may have treated a term like 4n as 4 and n, two separate numbers. A number touching a letter means multiply, so 4n is 4 times n.",
+      "kindEs": "Quizás trataste un término como 4n como 4 y n, dos números separados. Un número pegado a una letra significa multiplicar, así que 4n es 4 veces n.",
+      "ask": "What does it mean when a number touches a letter? Where did the multiplying go?",
+      "askEs": "¿Qué significa que un número esté pegado a una letra? ¿Dónde quedó la multiplicación?"
+    },
+    "expr-add-before-multiply": {
+      "family": "expressions",
+      "insightTag": "order-of-operations-left-to-right",
+      "label": "Added before multiplying",
+      "labelEs": "Sumó antes de multiplicar",
+      "kind": "You may have added first and multiplied after. Multiplication goes before addition, so the n is multiplied by its own number first.",
+      "kindEs": "Quizás sumaste primero y multiplicaste después. La multiplicación va antes que la suma, así que la n se multiplica primero por su propio número.",
+      "ask": "Which operation comes first, multiplying or adding? Which numbers does it touch?",
+      "askEs": "¿Qué operación va primero, multiplicar o sumar? ¿Qué números toca?"
+    },
+    "expr-equivalent-by-one-value": {
+      "family": "expressions",
+      "insightTag": null,
+      "label": "Tested only one value",
+      "labelEs": "Probó un solo valor",
+      "kind": "You may have found a value where both expressions match. Equivalent means they match for every value, so try a second number.",
+      "kindEs": "Quizás encontraste un valor donde las dos expresiones coinciden. Equivalente significa que coinciden con todos los valores, así que prueba con un segundo número.",
+      "ask": "They matched for that number. What happens with a different number?",
+      "askEs": "Coincidieron con ese número. ¿Qué pasa con otro número distinto?"
+    },
+    "expr-distribute-sign": {
+      "family": "expressions",
+      "insightTag": "algebra-distributive-partial",
+      "label": "Lost a minus sign when distributing",
+      "labelEs": "Perdió un signo menos al distribuir",
+      "kind": "You may have multiplied the minus sign only once. The number outside multiplies each term, and each term brings its own sign.",
+      "kindEs": "Quizás multiplicaste el signo menos una sola vez. El número de afuera multiplica cada término, y cada término trae su propio signo.",
+      "ask": "Which terms did the outside number touch? What sign did each one carry?",
+      "askEs": "¿Qué términos tocó el número de afuera? ¿Qué signo traía cada uno?"
+    },
+    "eq-move-without-sign": {
+      "family": "equations",
+      "insightTag": "equation-not-inverse-operation",
+      "label": "Moved a number without changing its operation",
+      "labelEs": "Movió un número sin cambiar su operación",
+      "kind": "You may have moved the number across the equal sign and kept the same operation. To undo it, use the opposite operation.",
+      "kindEs": "Quizás pasaste el número al otro lado del signo igual y conservaste la misma operación. Para deshacerlo, usa la operación contraria.",
+      "ask": "What operation would undo adding 3?",
+      "askEs": "¿Qué operación deshace sumar 3?"
+    },
+    "expr-letter-as-label": {
+      "family": "expressions",
+      "insightTag": null,
+      "label": "Treated the letter as a label, not a number",
+      "labelEs": "Trató la letra como una etiqueta y no como un número",
+      "kind": "You may have read the letter as a name, like a for apples. In algebra the letter stands for a number, and that number can change.",
+      "kindEs": "Quizás leíste la letra como un nombre, como a de manzanas. En álgebra la letra representa un número, y ese número puede cambiar.",
+      "ask": "What number could x be? What if x were a different number?",
+      "askEs": "¿Qué número podría ser x? ¿Y si x fuera otro número?"
+    },
+    "expr-variable-different-letters": {
+      "family": "expressions",
+      "insightTag": null,
+      "label": "Combined terms with different letters",
+      "labelEs": "Juntó términos con letras distintas",
+      "kind": "You may have combined a term with x and a term with y. Different letters count different things, so they stay separate.",
+      "kindEs": "Quizás juntaste un término con x y un término con y. Letras distintas cuentan cosas distintas, así que quedan separados.",
+      "ask": "Can you add 3 shirts and 2 hats and call them 5 shirts?",
+      "askEs": "¿Puedes sumar 3 camisas y 2 gorras y decir que son 5 camisas?"
+    },
+    "eq-one-side-only": {
+      "family": "equations",
+      "insightTag": "equation-not-inverse-operation",
+      "label": "Changed only one side of the equation",
+      "labelEs": "Cambió solo un lado de la ecuación",
+      "kind": "You may have done the step to one side only. An equation is a balance, so whatever you do to one side you do to the other.",
+      "kindEs": "Quizás hiciste el paso en un solo lado. Una ecuación es una balanza, así que lo que haces a un lado lo haces al otro.",
+      "ask": "If you take weight off one side of a balance, what happens?",
+      "askEs": "Si quitas peso de un lado de una balanza, ¿qué pasa?"
+    },
+    "expr-test-value-ignored": {
+      "family": "expressions",
+      "insightTag": null,
+      "label": "Did not compare the two values from the test",
+      "labelEs": "No comparó los dos valores de la prueba",
+      "kind": "You may have not lined up the two values the test gave. If the same number gives different values, the expressions are not the same.",
+      "kindEs": "Quizás no pusiste lado a lado los dos valores que dio la prueba. Si el mismo número da valores distintos, las expresiones no son iguales.",
+      "ask": "What did each expression give for the same number? Are those two values the same?",
+      "askEs": "¿Qué dio cada expresión con el mismo número? ¿Esos dos valores son iguales?"
+    },
+    "expr-swap-coefficient-constant": {
+      "family": "expressions",
+      "insightTag": null,
+      "label": "Swapped the number and the letter part",
+      "labelEs": "Cambió de lugar el número y la parte con letra",
+      "kind": "You may have moved the 5 and the 2 into each other's places. Each number keeps its job: one is with the x, one stands alone.",
+      "kindEs": "Quizás cambiaste de lugar el 5 y el 2. Cada número conserva su trabajo: uno va con la x y el otro va solo.",
+      "ask": "Which number is touching the x? Does it keep doing that after you rewrite it?",
+      "askEs": "¿Qué número está pegado a la x? ¿Sigue haciendo lo mismo cuando lo reescribes?"
+    },
+    "expr-translate-subtract-for-more": {
+      "family": "expressions",
+      "insightTag": "op-reversed-subtraction",
+      "label": "Subtracted for 'more than'",
+      "labelEs": "Restó con 'más que'",
+      "kind": "You may have subtracted. The words 'more than' say the amount goes up, so the 7 is added to the number.",
+      "kindEs": "Quizás restaste. Las palabras 'más que' dicen que la cantidad aumenta, así que el 7 se suma al número.",
+      "ask": "If you have 7 more than a number, do you have more or less than the number?",
+      "askEs": "Si tienes 7 más que un número, ¿tienes más o menos que ese número?"
+    },
+    "expr-counterexample-not-evidence": {
+      "family": "expressions",
+      "insightTag": null,
+      "label": "Thought one different value shows nothing",
+      "labelEs": "Pensó que un valor distinto no muestra nada",
+      "kind": "You may have thought a test that gives two different values tells us nothing. It tells us a lot: one number where they differ is enough to show the expressions are not equivalent.",
+      "kindEs": "Quizás pensaste que una prueba que da dos valores distintos no dice nada. Dice mucho: un solo número donde se diferencian basta para mostrar que las expresiones no son equivalentes.",
+      "ask": "If the two expressions give different values for the same number, can they still be the same expression?",
+      "askEs": "Si las dos expresiones dan valores distintos con el mismo número, ¿pueden seguir siendo la misma expresión?"
+    },
+    "expr-property-by-surface": {
+      "family": "expressions",
+      "insightTag": "property-order-vs-grouping",
+      "label": "Matched the property by how it looks",
+      "labelEs": "Eligió la propiedad por cómo se ve",
+      "kind": "You may have matched the property to something you noticed, like the parentheses or the order of the terms. Look at what actually changes between the two sides.",
+      "kindEs": "Quizás elegiste la propiedad por algo que notaste, como los paréntesis o el orden de los términos. Mira qué cambia en realidad entre los dos lados.",
+      "ask": "What is different between the left side and the right side? Which number reaches which terms?",
+      "askEs": "¿Qué es diferente entre el lado izquierdo y el lado derecho? ¿Qué número llega a qué términos?"
+    }
+  }
+}

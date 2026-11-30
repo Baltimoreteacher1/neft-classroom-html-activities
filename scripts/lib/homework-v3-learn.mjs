@@ -6,6 +6,8 @@
  * content came from a topic bank that defaulted to "ratios", so 89 of 166 pages printed another
  * lesson's smoothie recipe. Pure functions: data in, markup out.
  */
+
+import { radarButtonAttrs } from "./homework-radar.mjs";
 import { renderModelFigure } from "./homework-v3-model.mjs";
 
 const esc = (s) =>
@@ -205,7 +207,7 @@ function renderTransfer(t) {
           ${t.choices
             .map(
               (c, i) => `
-          <button type="button" class="hw-transfer-choice-btn" data-correct="${c.correct ? "1" : "0"}">
+          <button type="button" class="hw-transfer-choice-btn" data-correct="${c.correct ? "1" : "0"}"${radarButtonAttrs(c.radar)}>
             <span class="hw-choice-letter" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
             <span class="hw-choice-copy">${pair(c)}</span>
           </button>`,
@@ -257,7 +259,7 @@ function renderSpiral(items) {
               ${sp.options
                 .map(
                   (opt, o) =>
-                    `<button type="button" class="hw-spiral-opt-btn" data-correct="${o === sp.correctIdx ? "1" : "0"}">${esc(opt)}</button>`,
+                    `<button type="button" class="hw-spiral-opt-btn" data-correct="${o === sp.correctIdx ? "1" : "0"}"${radarButtonAttrs(sp.radar?.[o])}>${esc(opt)}</button>`,
                 )
                 .join("")}
             </div>

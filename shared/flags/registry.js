@@ -410,6 +410,19 @@ const registry = {
       sendsStudentContent: true,
       requires: ["student_content_egress"],
     },
+    {
+      key: "family_misconception_radar",
+      description:
+        "Family Practice Misconception Radar: name the thinking behind a repeated wrong choice on this device, offer a three-problem mini-practice, and hand the Parent Coach a question to ask. Nothing leaves the device.",
+      owner: "family-practice",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
   ],
 };
 

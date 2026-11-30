@@ -822,6 +822,7 @@ const COVERAGE = [
     [
       "test:algebra",
       "validate:lesson-cas",
+      "validate:radar",
       "validate:engine-imports",
       "validate:family-homework-content",
       "validate:family-v3",
@@ -831,6 +832,22 @@ const COVERAGE = [
       "validate:family-spanish",
       "validate:family-print",
       "validate:student-pdfs",
+      "validate:js-syntax",
+      "check",
+    ],
+  ],
+
+  // Family Practice Misconception Radar: the pattern registry, the per-lesson distractor tags, the pure engine, the
+  // CAS-verified mini-practice templates, and the page runtime that ships as hashed files beside the 6-6 page.
+  [
+    /^(engine\/core\/radar\/.*|data\/misconception-radar\/.*|tools\/(lib\/radar(?:-data)?\.mjs|validate-radar(?:\.test)?\.mjs)|scripts\/lib\/homework-radar(?:-ui)?\.mjs|assets\/homework\/homework-radar-[^/]+\.(?:js|json)|shared\/flags\/registry\.js)$/,
+    [
+      "test:algebra",
+      "validate:lesson-cas",
+      "validate:radar",
+      "validate:engine-imports",
+      "validate:family-performance",
+      "validate:family-no-leakage",
       "validate:js-syntax",
       "check",
     ],

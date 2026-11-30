@@ -2,6 +2,7 @@ import { familyGuidance, householdMission } from "./homework-family-guidance.mjs
 import { renderExplainStudio } from "./lib/homework-explain-studio.mjs";
 import { renderLearningReplayShell } from "./lib/homework-learning-replay.mjs";
 import { renderLivingPrintBlock, renderLivingScene } from "./lib/homework-living.mjs";
+import { radarButtonAttrs } from "./lib/homework-radar.mjs";
 /**
  * Guided family notes content + HTML sections for interactive homework.
  * Derives bilingual EN/ES content from lesson config.json fields.
@@ -8048,7 +8049,7 @@ export function renderSkillPowerUp(config, topic = "expressions") {
         ${powerUp.choices
           .map(
             (c, i) => `
-          <button type="button" class="powerup-choice-btn" data-choice-idx="${i}" data-is-correct="${i === correctIdx ? "true" : "false"}"
+          <button type="button" class="powerup-choice-btn" data-choice-idx="${i}" data-is-correct="${i === correctIdx ? "true" : "false"}"${radarButtonAttrs(c.radar)}
             data-hint-en="${escAttr(powerUp.hintEn)}" data-hint-es="${escAttr(powerUp.hintEs)}"
             ${act("checkSkillPowerUp", EL, i, correctIdx)}>
             <span class="powerup-letter">${String.fromCharCode(65 + i)}</span>

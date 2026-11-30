@@ -96,6 +96,13 @@ import {
   spanishChoiceFeedback,
   tableModel,
 } from "./lib/homework-problems.mjs";
+import {
+  radarAssets,
+  radarNotes,
+  radarOptionsAttrs,
+  radarPageScript,
+  withRadar,
+} from "./lib/homework-radar.mjs";
 import { SCRATCHPAD_JS } from "./lib/homework-scratchpad.mjs";
 import { SESSION_FLOW_JS } from "./lib/homework-session-flow.mjs";
 import {
@@ -837,7 +844,7 @@ function renderProblem(it, pIdx, topic = "fallback", opts = {}) {
       <div class="problem-body">
         <p class="problem-stem"${esMissing(stem, stemEs) ? ' data-es-missing="stem"' : ""}>${bi(stem, stemEs)}</p>
         ${visualWrap}
-        <div class="mc-options" data-correct="${correctIdx}" data-explanation="${esc(explanation)}"${explanationEs ? ` data-explanation-es="${esc(explanationEs)}"` : ""} data-hints='${esc(JSON.stringify(it.hints || []))}' data-hints-es='${esc(JSON.stringify(it.hintsEs || []))}' data-choice-feedback='${esc(JSON.stringify(englishChoiceFeedback(it)))}' data-choice-feedback-es='${esc(JSON.stringify(spanishChoiceFeedback(it)))}' data-choice-evidence='${esc(JSON.stringify(it.choiceEvidence || []))}' data-topic="${esc(topic)}">
+        <div class="mc-options" data-correct="${correctIdx}" data-explanation="${esc(explanation)}"${explanationEs ? ` data-explanation-es="${esc(explanationEs)}"` : ""} data-hints='${esc(JSON.stringify(it.hints || []))}' data-hints-es='${esc(JSON.stringify(it.hintsEs || []))}' data-choice-feedback='${esc(JSON.stringify(englishChoiceFeedback(it)))}' data-choice-feedback-es='${esc(JSON.stringify(spanishChoiceFeedback(it)))}' data-choice-evidence='${esc(JSON.stringify(it.choiceEvidence || []))}' data-topic="${esc(topic)}"${radarOptionsAttrs(it)}>
           ${shuffleSteps(
             choices.map((_, index) => index),
             [],
@@ -1289,6 +1296,9 @@ function sceneOf(lessonId, config) {
 function generateHtml(lessonId, config, vocabDataUrl = "", vocabPanelUrl = "") {
   config.lessonId = config.lessonId || lessonId;
   config.id = config.id || lessonId;
+  // Misconception Radar: a lesson with data/misconception-radar/<id>.json gets named-pattern tags and per-choice
+  // feedback; every other lesson comes back unchanged (same object), so its page cannot change.
+  config.familyNotes = radarNotes(lessonId, config.familyNotes);
   /* A `-part2` config titles itself "2.1 · Part II" — the label the lesson page
      needs, and a redundancy on a family page whose own header already reads
      "Lesson 2-1 · Part 2". The two sessions teach DIFFERENT mathematics (2-1
@@ -1306,7 +1316,10 @@ function generateHtml(lessonId, config, vocabDataUrl = "", vocabPanelUrl = "") {
   // Two-tier Quick Check: easy "warm-up" problems first to practice the concept,
   // then a harder "level up" set — clearly sectioned. Indices stay contiguous so
   // per-problem checking/scoring keeps working across all sections.
-  const { warmup, challenge } = selectTieredQuickCheckProblems(config.practice || {}, config);
+  const radarOf = (p) => withRadar(lessonId, p);
+  const tiered = selectTieredQuickCheckProblems(config.practice || {}, config);
+  const warmup = tiered.warmup.map(radarOf);
+  const challenge = tiered.challenge.map(radarOf);
   /* Basic practice: a short run of plain skill reps authored for THIS lesson (sidecar "basicPractice"), shown before the
      warm-up. The warm-ups ask students to reason about the idea; a student who cannot yet do the basic move needs reps
      first. Kept in the same problem shape as config.practice, so scoring, coaching and the answer sheet are unchanged. */
@@ -1315,13 +1328,18 @@ function generateHtml(lessonId, config, vocabDataUrl = "", vocabPanelUrl = "") {
   ).filter(isPrintableProblem);
   /* Your Turn: A understand it, B solve it, C use it (the lesson's own transfer problem), then the rest. */
   const {
-    ordered: basic,
+    ordered: basicOrdered,
     roles: yourTurnRoles,
     transferUsed,
   } = selectYourTurn(authoredBasic, config.familyNotes, config);
+  const basic = basicOrdered.map(radarOf);
   config.yourTurnUsesTransfer = transferUsed;
   const coreSelected = [...basic, ...warmup, ...challenge];
-  const moreSelected = selectMorePracticeProblems(config.practice || {}, config, coreSelected);
+  // Selection excludes by identity, so it is given the original objects, never the radar copies.
+  const coreOriginal = [...basicOrdered, ...tiered.warmup, ...tiered.challenge];
+  const moreSelected = selectMorePracticeProblems(config.practice || {}, config, coreOriginal).map(
+    radarOf,
+  );
   const topic = detectVisualTopic(config);
   const lessonModel = selectLessonInteractiveModel(config);
 
@@ -1625,6 +1643,7 @@ window.__HW_VOCAB_SKIP__ = ${vocabGlossary ? jsonForScript(vocabGlossary.skip) :
 window.__HW_VOCAB_PATCH__ = ${vocabGlossary ? jsonForScript(vocabGlossary.patch) : "{}"};
 window.__HW_VOCAB_MATCH__ = ${vocabGlossary ? jsonForScript(vocabGlossary.match) : "null"};
 window.__HW_WORKED__ = ${jsonForScript(workedExampleFor(config, coreSelected))};
+${radarPageScript(lessonId)}
 /*hw-shared-js:begin*/
 ${HOMEWORK_ACTIONS_JS}
 ${HOMEWORK_FRACTIONS_JS}
@@ -4656,6 +4675,7 @@ function main() {
       sharedVocabEntries(),
     );
     Object.assign(sharedFiles, split.files);
+    Object.assign(sharedFiles, radarAssets(id)?.files);
     const normalizedHtml = split.html;
     // --check: report drift, write nothing. This page does NOT run in
     // `npm run build`, so it rots whenever a config field it renders is added
