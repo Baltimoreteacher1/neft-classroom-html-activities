@@ -16,8 +16,10 @@ const storage = (() => {
   }
 })();
 const state = loadState(storage, L.id);
+const PAGE_STAGES = $$('.ms-stage').map((s) => s.dataset.stage);
+const DEFAULT_STAGE = PAGE_STAGES[0] || 'understand';
 // Welcome back only when there is real work to return to, not after a page that was only opened.
-const resumed = state.updatedAt > 0 && (state.explore.started || state.visited.some((st) => st !== 'explore') || Object.keys(state.practice.items).length > 0);
+const resumed = state.updatedAt > 0 && (state.visited.some((st) => st !== DEFAULT_STAGE && st !== 'explore') || Object.keys(state.practice.items).length > 0);
 let saveTimer = 0;
 const save = () => {
   clearTimeout(saveTimer);
@@ -57,7 +59,7 @@ if (new URLSearchParams(location.search).get('background') === '1') $('#ms-bg-op
 
 // ---- Stages ----
 function setStage(stage, { focus = true } = {}) {
-  if (!STAGES.includes(stage)) stage = 'explore';
+  if (!PAGE_STAGES.includes(stage)) stage = DEFAULT_STAGE;
   state.stage = stage;
   if (!state.visited.includes(stage)) state.visited.push(stage);
   $$('.ms-stage').forEach((s) => { s.hidden = s.dataset.stage !== stage; });
@@ -138,7 +140,7 @@ async function loadModel() {
 /** Explore opens on the Start card; the model loads the first time the student starts exploring. */
 let begun = false;
 function beginExplore() {
-  if (begun) return;
+  if (begun || !$('#ms-explore-body')) return;
   begun = true;
   state.explore.started = true;
   $$('#explore [data-gate-only]').forEach((el) => { el.hidden = true; });
@@ -147,9 +149,10 @@ function beginExplore() {
   loadModel();
   save();
 }
-$('#ms-begin').addEventListener('click', () => { beginExplore(); $('#ms-model').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+$('#ms-begin')?.addEventListener('click', () => { beginExplore(); $('#ms-model')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
 function showHandoff() {
   const h = state.handoff, box = $('#ms-handoff');
+  if (!box) return;
   if (!h) { box.hidden = true; return; }
   box.hidden = false;
   box.innerHTML = `<p><strong>${bi('The model is set to your practice question’s numbers.', 'El modelo tiene los números de tu pregunta de práctica.')}</strong> ${bi('Change one quantity at a time and watch the readout. When you are ready, go back and revise your answer.', 'Cambia una cantidad a la vez y observa el resultado. Cuando estés listo, regresa y revisa tu respuesta.')}</p><button type="button" class="ms-btn" id="ms-return">${bi('Back to my question', 'Volver a mi pregunta')}</button>`;
@@ -159,8 +162,15 @@ function showHandoff() {
     requestAnimationFrame(() => $(`[data-item="${CSS.escape(h.problemId)}"]`)?.scrollIntoView({ block: 'center' }));
   });
 }
-/** Practice -> model, through the validated hand-off contract. */
+/** Practice -> model, through the inline practice workbench (or Explore if present). */
 function openModel(item, rec) {
+  const bench = /** @type {HTMLDetailsElement | null} */ ($('#ms-practice-bench'));
+  if (bench && !$('#ms-explore-body')) {
+    bench.open = true;
+    mountBench('practice').then((api) => api?.setValues?.(item.model.values));
+    bench.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    return;
+  }
   const level = levelOf(item.id);
   state.handoff = validate('handoff', {
     lessonId: L.id, conceptId: L.concept, modelId: labModel.kind, problemId: item.id, params: item.model.values,
@@ -284,10 +294,12 @@ async function makeCustomQuestions() {
     if (state.explore.checks[item.id]?.result) { const next = $(`[data-q="${i + 1}"]`, out); if (next) next.hidden = false; }
   });
 }
-$('#ms-make-question').addEventListener('click', makeQuestion);
+$('#ms-make-question')?.addEventListener('click', makeQuestion);
 const notes = $('#ms-notes');
-notes.value = state.explore.notes || '';
-notes.addEventListener('input', () => { state.explore.notes = notes.value; save(); });
+if (notes) {
+  notes.value = state.explore.notes || '';
+  notes.addEventListener('input', () => { state.explore.notes = notes.value; save(); });
+}
 // Try this: one investigation question at a time.
 {
   const qs = $$('#ms-try .ms-investigate li');
@@ -725,7 +737,7 @@ function renderEvidence() {
     const b = ev.currentTarget;
     if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.innerHTML = bi('Press again to erase this lesson’s saved work', 'Presiona otra vez para borrar el trabajo guardado de esta lección'); return; }
     try { storage.removeItem(`ewl:math-studio:v1:${L.id}`); } catch { /* nothing saved */ }
-    location.replace(location.pathname + '#explore'); location.reload();
+    location.replace(location.pathname + '#' + DEFAULT_STAGE); location.reload();
   });
 }
 
@@ -760,8 +772,9 @@ function setupStudioEmbed() {
 // ---- Boot ----
 if (resumed) {
   const box = $('#ms-resume');
+  const targetStage = PAGE_STAGES.includes(state.stage) ? state.stage : DEFAULT_STAGE;
   box.hidden = false;
-  box.innerHTML = `<p>${bi('Welcome back. Your work in this lesson is saved.', 'Qué bueno verte de nuevo. Tu trabajo en esta lección está guardado.')}</p><button type="button" class="ms-btn" data-goto="${esc(state.stage)}">${bi(`Continue in ${STAGE_NAMES[state.stage][0]}`, `Continuar en ${STAGE_NAMES[state.stage][1]}`)}</button>`;
+  box.innerHTML = `<p>${bi('Welcome back. Your work in this lesson is saved.', 'Qué bueno verte de nuevo. Tu trabajo en esta lección está guardado.')}</p><button type="button" class="ms-btn" data-goto="${esc(targetStage)}">${bi(`Continue in ${STAGE_NAMES[targetStage][0]}`, `Continuar en ${STAGE_NAMES[targetStage][1]}`)}</button>`;
 }
 setupApply();
 setupUnderstand();
@@ -769,6 +782,6 @@ setupStudioEmbed();
 setLevel(state.practice.level);
 renderReflect();
 showHandoff();
-setStage(STAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'explore', { focus: false });
-if (state.explore.started || state.handoff) beginExplore();
+setStage(PAGE_STAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : DEFAULT_STAGE, { focus: false });
+if ($('#ms-explore-body') && (state.explore.started || state.handoff)) beginExplore();
 mountVocab($('#ms-main'), L.vocabLinks);

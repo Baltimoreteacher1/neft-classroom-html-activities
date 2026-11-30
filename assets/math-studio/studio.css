@@ -1393,3 +1393,128 @@ body.ms .ms-flip:hover, body.ms .ms-flip:focus-visible { background: var(--ms-te
   .ms-stagebar, .ms-pager, .ms-apply-hud button, [data-compare], [data-apply-hint], [data-guide-check], [data-word-check], [data-check-blanks], .ms-scratchpad, .ms-vbench { display: none !important; }
   #apply .ms-task[hidden] { display: block !important; page-break-inside: avoid; margin-bottom: 16px; }
 }
+
+/* Visual Algebraic Properties guide (Lesson 6-6 Stage 1) */
+.ms-prop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 18px;
+  margin: 18px 0 22px;
+}
+.ms-prop-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: var(--ms-paper, #fff);
+  border: 1.5px solid var(--ms-line, #cbd5e1);
+  border-top: 6px solid var(--ms-teal, #0f766e);
+  border-radius: var(--ms-radius, 14px);
+  box-shadow: var(--ms-shadow, 0 2px 10px rgba(15, 23, 42, 0.06));
+}
+.ms-prop-card--assoc { border-top-color: #1d4ed8; }
+.ms-prop-card--dist { border-top-color: #b45309; }
+.ms-prop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ms-prop-head h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--ms-navy, #0f2744);
+}
+.ms-prop-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  background: #e6f4f1;
+  color: #0f524c;
+}
+.ms-prop-card--assoc .ms-prop-badge { background: #e8f0fe; color: #1e40af; }
+.ms-prop-card--dist .ms-prop-badge { background: #fef3c7; color: #92400e; }
+.ms-prop-def {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ms-ink, #1e293b);
+}
+.ms-prop-visual {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+.ms-prop-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #0f2744;
+}
+.ms-prop-row-label {
+  width: 100%;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+  text-align: center;
+}
+.ms-prop-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: 800;
+}
+.ms-prop-chip--a { background: #dbeafe; color: #1e3a8a; border: 1.5px solid #93c5fd; }
+.ms-prop-chip--b { background: #ccfbf1; color: #115e59; border: 1.5px solid #5eead4; }
+.ms-prop-chip--c { background: #fef3c7; color: #92400e; border: 1.5px solid #fcd34d; }
+.ms-prop-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: #e8f0fe;
+  border: 2px solid #2563eb;
+  color: #1e3a8a;
+}
+.ms-prop-arrow {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #0f766e;
+}
+.ms-prop-svg {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin: 0 auto;
+}
+.ms-prop-watch {
+  margin: auto 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #78350f;
+}
+.ms-prop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}

@@ -2,8 +2,9 @@
 // adapters and the saved state. No DOM here, so tools/math-studio.test.mjs runs every rule in Node.
 import { controls, evaluate, numericAnswer, puzzle } from '../../curriculum/learning-labs/shared/math.mjs';
 
-export const STAGES = ['explore', 'understand', 'practice', 'apply', 'reflect'];
+export const STAGES = ['properties', 'explore', 'understand', 'practice', 'apply', 'reflect'];
 export const STAGE_NAMES = {
+  properties: ['Properties', 'Propiedades'],
   explore: ['Explore', 'Explora'],
   understand: ['Understand', 'Comprende'],
   practice: ['Practice', 'Practica'],

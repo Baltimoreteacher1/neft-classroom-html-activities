@@ -16,14 +16,24 @@ const bi = (en, es) =>
 const json = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
 
 export const STAGE_INFO = [
-  ["explore", "Explore", "Explora", "Change the model and test an idea"],
-  ["understand", "Understand", "Comprende", "See why the mathematics works"],
+  ["understand", "Understand", "Comprende", "Terms, key idea, and worked examples"],
   ["practice", "Practice", "Practica", "Regular and Challenge practice"],
   ["apply", "Apply", "Aplica", "Use the idea in a new situation"],
   ["reflect", "Reflect", "Reflexiona", "Show what you know on your own"],
 ];
 
-/** The compact five-stage bar. `current` is a stage key; on the studio page the runtime keeps aria-current in step. */
+export const PROPERTIES_STAGE = [
+  "properties",
+  "Properties",
+  "Propiedades",
+  "Commutative, associative, and distributive properties for algebraic expressions",
+];
+
+export function stagesFor(id) {
+  return id === "6-6" ? [PROPERTIES_STAGE, ...STAGE_INFO] : STAGE_INFO;
+}
+
+/** The compact stage bar. `current` is a stage key; on the studio page the runtime keeps aria-current in step. */
 export function stageBar(id, current, { inPage = false, label = "", from = "practice" } = {}) {
   return `${stageNav(id, current, { inPage, label })}${!inPage && current === "practice" ? backgroundStrip(id, from) : ""}`;
 }
@@ -33,13 +43,14 @@ export function stageBar(id, current, { inPage = false, label = "", from = "prac
 function backgroundStrip(id, from) {
   const skills = backgroundData()[id]?.skills;
   if (!skills) return "";
-  return `<aside class="ms-bgcard" aria-label="Background knowledge"><span class="ms-bgcard__icon" aria-hidden="true">🔑</span><p class="ms-bgcard__text"><strong>${bi("Need a refresher first?", "¿Necesitas un repaso primero?")}</strong> <span>${bi(skills.map((x) => x.name.en).join(" · "), skills.map((x) => x.name.es).join(" · "))}</span></p><a class="ms-bgcard__go" href="${base(id)}?background=1&amp;from=${from}#explore">${bi("Background knowledge", "Conocimientos previos")}</a></aside>`;
+  return `<aside class="ms-bgcard" aria-label="Background knowledge"><span class="ms-bgcard__icon" aria-hidden="true">🔑</span><p class="ms-bgcard__text"><strong>${bi("Need a refresher first?", "¿Necesitas un repaso primero?")}</strong> <span>${bi(skills.map((x) => x.name.en).join(" · "), skills.map((x) => x.name.es).join(" · "))}</span></p><a class="ms-bgcard__go" href="${base(id)}?background=1&amp;from=${from}#understand">${bi("Background knowledge", "Conocimientos previos")}</a></aside>`;
 }
 const base = (id) => `/math/studio/${id}/`;
 
 function stageNav(id, current, { inPage, label }) {
   const base = `/math/studio/${id}/`;
-  return `<nav class="ms-stagebar" aria-label="Learning Lab stages for lesson ${esc(id)}" data-ms-lesson="${esc(id)}"><a class="ms-stagebar__home" href="${base}">Learning Lab <span>${esc(label || `Lesson ${id}`)}</span></a><ol>${STAGE_INFO.map(
+  const list = stagesFor(id);
+  return `<nav class="ms-stagebar" aria-label="Learning Lab stages for lesson ${esc(id)}" data-ms-lesson="${esc(id)}"><a class="ms-stagebar__home" href="${base}">Learning Lab <span>${esc(label || `Lesson ${id}`)}</span></a><ol>${list.map(
     ([key, en, es], i) =>
       `<li><a href="${inPage ? `#${key}` : `${base}#${key}`}" data-stage-link="${key}"${key === current ? ' aria-current="step"' : ""}><span class="ms-step" aria-hidden="true">${i + 1}</span>${bi(en, es)}</a></li>`,
   ).join("")}</ol></nav>`;
@@ -47,9 +58,9 @@ function stageNav(id, current, { inPage, label }) {
 
 /** The bar for a Learning Lab, which serves several lessons: one Math Studio link per lesson. */
 export function labBar(lab) {
-  return `<nav class="ms-stagebar ms-stagebar--lab" aria-label="Use this lab in Learning Lab (Practice HTML)"><a class="ms-stagebar__home" href="/math/studio/">Learning Lab (Practice HTML)</a><p>This model is the Explore stage for ${lab.lessons
-    .map((l) => `<a href="/math/studio/${esc(l)}/#explore">Lesson ${esc(l)}</a>`)
-    .join(" and ")}. Open a lesson to explore, practice, apply and reflect in one place.</p></nav>`;
+  return `<nav class="ms-stagebar ms-stagebar--lab" aria-label="Use this lab in Learning Lab (Practice HTML)"><a class="ms-stagebar__home" href="/math/studio/">Learning Lab (Practice HTML)</a><p>This model supports ${lab.lessons
+    .map((l) => `<a href="/math/studio/${esc(l)}/#understand">Lesson ${esc(l)}</a>`)
+    .join(" and ")}. Open a lesson to understand, practice, apply and reflect in one place.</p></nav>`;
 }
 
 /** A worked example the runtime reveals one step at a time; "Your turn" ends with the student's own answer. */
@@ -437,11 +448,84 @@ function apply(L) {
   return `${hud}${visualBench("apply", "Open interactive visual model", "Abrir modelo visual interactivo", { fig: L.understand.workedFigure })}<div class="ms-apply">${parts.join("")}</div>${optional}`;
 }
 
-const stageHead = (i, key, en, es, lead, leadEs) =>
-  `<header class="ms-stagehead"><p class="ms-eyebrow">${bi(`Stage ${i} of 5`, `Etapa ${i} de 5`)}</p><h2 id="h-${key}" tabindex="-1">${bi(en, es)}</h2><p>${bi(lead, leadEs)}</p></header>`;
+const stageHead = (i, total, key, en, es, lead, leadEs) =>
+  `<header class="ms-stagehead"><p class="ms-eyebrow">${bi(`Stage ${i} of ${total}`, `Etapa ${i} de ${total}`)}</p><h2 id="h-${key}" tabindex="-1">${bi(en, es)}</h2><p>${bi(lead, leadEs)}</p></header>`;
+
+/** Simple, visual, clear reference stage for Algebraic Expression Properties (Lesson 6-6 Stage 1). */
+function propertiesStage(total) {
+  const distSvg = `<svg class="ms-prop-svg" viewBox="0 0 320 96" width="320" height="96" role="img" aria-label="3 multiplies x and 3 multiplies 5 to make 3x + 15" style="background:#f8fafc">
+    <defs><marker id="ms-dist-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#b45309"/></marker></defs>
+    <path d="M 38 36 Q 58 8 82 34" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#ms-dist-arr)"/>
+    <path d="M 42 36 Q 92 2 140 34" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#ms-dist-arr)"/>
+    <rect x="20" y="40" width="32" height="32" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+    <text x="36" y="62" text-anchor="middle" font-size="18" font-weight="800" fill="#92400e">3</text>
+    <text x="62" y="62" text-anchor="middle" font-size="22" font-weight="700" fill="#334155">(</text>
+    <rect x="70" y="40" width="32" height="32" rx="8" fill="#dbeafe" stroke="#60a5fa" stroke-width="2"/>
+    <text x="86" y="62" text-anchor="middle" font-size="18" font-weight="800" fill="#1e3a8a">x</text>
+    <text x="114" y="62" text-anchor="middle" font-size="18" font-weight="800" fill="#334155">+</text>
+    <rect x="126" y="40" width="32" height="32" rx="8" fill="#ccfbf1" stroke="#2dd4bf" stroke-width="2"/>
+    <text x="142" y="62" text-anchor="middle" font-size="18" font-weight="800" fill="#115e59">5</text>
+    <text x="168" y="62" text-anchor="middle" font-size="22" font-weight="700" fill="#334155">)</text>
+    <text x="188" y="62" text-anchor="middle" font-size="20" font-weight="800" fill="#0f2744">=</text>
+    <text x="255" y="62" text-anchor="middle" font-size="19" font-weight="800" fill="#0f2744">3x + 15</text>
+    <text x="255" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">3·x + 3·5</text>
+  </svg>`;
+
+  return `<section class="ms-stage" id="properties" data-stage="properties" aria-labelledby="h-properties">
+    ${stageHead(1, total, "properties", "Properties of Algebraic Expressions", "Propiedades de las expresiones algebraicas", "Three core properties let you rewrite an algebraic expression without changing its value.", "Tres propiedades clave te permiten reescribir una expresión algebraica sin cambiar su valor.")}
+    <div class="ms-prop-grid">
+      <article class="ms-prop-card">
+        <div class="ms-prop-head">
+          <h3>${bi("Commutative Property", "Propiedad conmutativa")}</h3>
+          <span class="ms-prop-badge">${bi("Swap the order", "Cambia el orden")}</span>
+        </div>
+        <p class="ms-prop-def">${bi("Changing the order of terms in addition or multiplication does not change the value.", "Cambiar el orden de los términos en suma o multiplicación no cambia el valor.")}</p>
+        <div class="ms-prop-visual">
+          <div class="ms-prop-row"><span class="ms-prop-row-label">${bi("Addition", "Suma")}</span><span class="ms-prop-chip ms-prop-chip--a">4</span><span>+</span><span class="ms-prop-chip ms-prop-chip--b">3x</span><span class="ms-prop-arrow" aria-hidden="true">⇄</span><span class="ms-prop-chip ms-prop-chip--b">3x</span><span>+</span><span class="ms-prop-chip ms-prop-chip--a">4</span></div>
+          <div class="ms-prop-row"><span class="ms-prop-row-label">${bi("Multiplication", "Multiplicación")}</span><span class="ms-prop-chip ms-prop-chip--a">5</span><span>·</span><span class="ms-prop-chip ms-prop-chip--b">n</span><span class="ms-prop-arrow" aria-hidden="true">⇄</span><span class="ms-prop-chip ms-prop-chip--b">n</span><span>·</span><span class="ms-prop-chip ms-prop-chip--a">5</span></div>
+        </div>
+        <p class="ms-prop-watch"><strong>${bi("Watch out:", "Cuidado:")}</strong> ${bi("Subtraction and division do NOT swap (7x − 3 ≠ 3 − 7x).", "La resta y la división NO se intercambian (7x − 3 ≠ 3 − 7x).")}</p>
+      </article>
+
+      <article class="ms-prop-card ms-prop-card--assoc">
+        <div class="ms-prop-head">
+          <h3>${bi("Associative Property", "Propiedad asociativa")}</h3>
+          <span class="ms-prop-badge">${bi("Shift the grouping", "Cambia la agrupación")}</span>
+        </div>
+        <p class="ms-prop-def">${bi("Changing which terms are grouped in parentheses (while keeping the same order) does not change the value.", "Cambiar qué términos se agrupan entre paréntesis (manteniendo el mismo orden) no cambia el valor.")}</p>
+        <div class="ms-prop-visual">
+          <div class="ms-prop-row"><span class="ms-prop-row-label">${bi("Addition", "Suma")}</span><span class="ms-prop-group">(2 + 4n)</span><span>+ 7</span><span>=</span><span>2 +</span><span class="ms-prop-group">(4n + 7)</span></div>
+          <div class="ms-prop-row"><span class="ms-prop-row-label">${bi("Multiplication", "Multiplicación")}</span><span class="ms-prop-group">(3 · 2)</span><span>· x</span><span>=</span><span>3 ·</span><span class="ms-prop-group">(2 · x)</span></div>
+        </div>
+        <p class="ms-prop-watch"><strong>${bi("Key clue:", "Pista clave:")}</strong> ${bi("The terms stay in the exact same left-to-right order — only the parentheses move.", "Los términos quedan en el mismo orden de izquierda a derecha; solo se mueven los paréntesis.")}</p>
+      </article>
+
+      <article class="ms-prop-card ms-prop-card--dist">
+        <div class="ms-prop-head">
+          <h3>${bi("Distributive Property", "Propiedad distributiva")}</h3>
+          <span class="ms-prop-badge">${bi("Multiply every term inside", "Multiplica cada término adentro")}</span>
+        </div>
+        <p class="ms-prop-def">${bi("Multiply the outside factor by every term inside the parentheses.", "Multiplica el factor de afuera por cada término adentro del paréntesis.")}</p>
+        <div class="ms-prop-visual">
+          ${distSvg}
+          <div class="ms-prop-row"><span class="ms-prop-row-label">${bi("Another example", "Otro ejemplo")}</span><span class="ms-prop-chip ms-prop-chip--c">4</span><span>(2n + 1)</span><span>=</span><span>4·2n + 4·1</span><span>=</span><strong>8n + 4</strong></div>
+        </div>
+        <p class="ms-prop-watch"><strong>${bi("Watch out:", "Cuidado:")}</strong> ${bi("Multiply BOTH terms inside — 3(x + 5) is 3x + 15, NOT 3x + 5.", "Multiplica AMBOS términos adentro: 3(x + 5) es 3x + 15, NO 3x + 5.")}</p>
+      </article>
+    </div>
+    <div class="ms-prop-actions">
+      <button type="button" class="ms-btn" data-goto="understand">${bi("Continue to Terms & Understand →", "Seguir a Términos y Comprende →")}</button>
+      <button type="button" class="ms-btn ms-btn--quiet" data-goto="practice">${bi("Jump to Practice →", "Ir directo a Práctica →")}</button>
+    </div>
+  </section>`;
+}
 
 export function lessonPage(L, stamp) {
   const css = `/assets/math-studio/studio.css?v=${stamp}`;
+  const list = stagesFor(L.id);
+  const firstStage = list[0][0];
+  const total = list.length;
+  const stageNum = (key) => list.findIndex(([k]) => k === key) + 1;
 
   const html = `<!doctype html>
 <html lang="en">
@@ -449,7 +533,7 @@ export function lessonPage(L, stamp) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learning Lab (Practice HTML) · ${esc(L.id)} ${esc(L.title)} | EduWonderLab</title>
-<meta name="description" content="${esc(`Learning Lab (Practice HTML) for Grade 6 lesson ${L.id}: explore, understand, practice, apply and reflect. ${L.objective || ""}`)}">
+<meta name="description" content="${esc(`Learning Lab (Practice HTML) for Grade 6 lesson ${L.id}: understand, practice, apply and reflect. ${L.objective || ""}`)}">
 <link rel="icon" href="/assets/favicon.svg">
 <link rel="canonical" href="https://eduwonderlab.com/math/studio/${esc(L.id)}/">
 <link rel="stylesheet" href="/curriculum/learning-labs/shared/lab.css?v=${stamp}">
@@ -471,43 +555,24 @@ export function lessonPage(L, stamp) {
       </div>
     </div>
     <div class="ms-entry">
-      <a class="ms-btn" href="#explore" data-goto="explore" id="ms-start">${bi("Start the Learning Lab", "Empezar el Learning Lab")}</a>
+      <a class="ms-btn" href="#${firstStage}" data-goto="${firstStage}" id="ms-start">${bi("Start the Learning Lab", "Empezar el Learning Lab")}</a>
       <span class="ms-entry__or">${bi("or go straight to practice:", "o ve directo a practicar:")}</span>
       <a class="ms-btn ms-btn--quiet" href="#practice" data-goto="practice" data-level="regular">${bi("Regular", "")}</a>
       <a class="ms-btn ms-btn--quiet" href="#practice" data-goto="practice" data-level="challenge">${bi("Challenge", "Reto")}</a>
     </div>
   </div>
 </header>
-${stageBar(L.id, "explore", { inPage: true, label: `Lesson ${L.id}` })}
+${stageBar(L.id, firstStage, { inPage: true, label: `Lesson ${L.id}` })}
 <main id="ms-main" class="ms-wrap">
   <div class="ms-resume" id="ms-resume" hidden></div>
-  <section class="ms-stage" id="explore" data-stage="explore" aria-labelledby="h-explore">
-    ${L.explore ? stageHead(1, "explore", "Explore", "Explora", L.explore.title, L.explore.titleEs || "") : stageHead(1, "explore", "Explore", "Explora", L.lab.title, "")}
-    <div class="ms-handoff" id="ms-handoff" hidden></div>
-    ${exploreStart(L)}
-    <div class="ms-explore" id="ms-explore-body" hidden>
-      <div class="ms-explore__model"><div id="ms-model" class="ms-model"><p class="ms-muted">Loading the model…</p></div><p class="ms-guide" id="ms-guide"></p></div>
-      <div class="ms-explore__side">
-        <h3 class="ms-label">${bi("1. Try this", "1. Prueba esto")}</h3>
-        <div class="ms-try" id="ms-try">
-          <ol class="ms-investigate">${investigate(L)
-            .map((q, i) => `<li${i ? " hidden" : ""}>${esc(q)}</li>`)
-            .join("")}</ol>
-          ${investigate(L).length > 1 ? `<div class="ms-try__nav"><button type="button" class="ms-btn ms-btn--quiet" data-try="-1">${bi("Back", "Atrás")}</button><span class="ms-try__count" aria-live="polite"></span><button type="button" class="ms-btn" data-try="1">${bi("Next question", "Siguiente pregunta")}</button></div>` : ""}
-        </div>
-        <label class="ms-label" for="ms-notes">${bi("2. What I noticed", "2. Lo que noté")}</label>
-        <textarea id="ms-notes" rows="3"></textarea>
-        <div class="ms-test" id="ms-test"><h3>${bi("3. Check yourself", "3. Compruébalo")}</h3><p class="ms-muted">${bi("Answer a question about your model, then one new problem without it.", "Responde una pregunta sobre tu modelo y luego un problema nuevo sin él.")}</p><button type="button" class="ms-btn" id="ms-make-question">${bi("Make a question from my model", "Crear una pregunta con mi modelo")}</button><div id="ms-test-out"></div></div>
-      </div>
-    </div>
-    ${L.explore ? "" : `<p class="ms-more" data-after-gate hidden><a href="${esc(L.lab.href)}">${bi(`Open the full ${L.lab.title} lab`, `Abrir el laboratorio completo: ${L.lab.title}`)}</a>${L.lab.lessons.length > 1 ? ` <span class="ms-muted">(shared by lessons ${L.lab.lessons.map(esc).join(" and ")})</span>` : ""}</p>`}
-  </section>
+  ${L.id === "6-6" ? propertiesStage(total) : ""}
   <section class="ms-stage" id="understand" data-stage="understand" aria-labelledby="h-understand">
-    ${stageHead(2, "understand", "Understand", "Comprende", "Read the idea, follow the worked examples, and connect the picture to the numbers.", "Lee la idea, sigue los ejemplos resueltos y conecta el dibujo con los números.")}
+    ${stageHead(stageNum("understand"), total, "understand", "Understand", "Comprende", "Read the terms and key idea, follow the worked examples, and connect the picture to the numbers.", "Lee los términos y la idea clave, sigue los ejemplos resueltos y conecta el dibujo con los números.")}
+    ${backgroundCard(L)}
     ${understand(L)}
   </section>
   <section class="ms-stage" id="practice" data-stage="practice" aria-labelledby="h-practice">
-    ${stageHead(3, "practice", "Practice", "Practica", "Choose Regular or Challenge. Hints come one step at a time; you get a new question after a worked example.", "Elige Regular o Reto. Las pistas llegan paso a paso; después de un ejemplo resuelto recibes una pregunta nueva.")}
+    ${stageHead(stageNum("practice"), total, "practice", "Practice", "Practica", "Choose Regular or Challenge. Hints come one step at a time; you get a new question after a worked example.", "Elige Regular o Reto. Las pistas llegan paso a paso; después de un ejemplo resuelto recibes una pregunta nueva.")}
     <div class="ms-levels" role="tablist" aria-label="Practice level">
       <button type="button" role="tab" id="tab-regular" aria-controls="ms-runner" aria-selected="true" data-level="regular"><strong>${bi("Regular", "Regular")}</strong><span>${bi("Core lesson questions", "Preguntas centrales")}</span></button>
       <button type="button" role="tab" id="tab-challenge" aria-controls="ms-runner" aria-selected="false" data-level="challenge"><strong>${bi("Challenge", "Reto")}</strong><span>${bi("Reasoning, transfer and error analysis", "Razonamiento, transferencia y análisis de errores")}</span></button>
@@ -535,11 +600,11 @@ ${stageBar(L.id, "explore", { inPage: true, label: `Lesson ${L.id}` })}
     </aside>
   </section>
   <section class="ms-stage" id="apply" data-stage="apply" aria-labelledby="h-apply">
-    ${stageHead(4, "apply", "Apply", "Aplica", "Use the idea in a real situation. Write your reasoning, then compare it with a sample.", "Usa la idea en una situación real. Escribe tu razonamiento y compáralo con un ejemplo.")}
+    ${stageHead(stageNum("apply"), total, "apply", "Apply", "Aplica", "Use the idea in a real situation. Write your reasoning, then compare it with a sample.", "Usa la idea en una situación real. Escribe tu razonamiento y compáralo con un ejemplo.")}
     ${apply(L)}
   </section>
   <section class="ms-stage" id="reflect" data-stage="reflect" aria-labelledby="h-reflect">
-    ${stageHead(5, "reflect", "Reflect", "Reflexiona", "Answer on your own. Your first try counts as independent evidence; you can still revise.", "Responde por tu cuenta. Tu primer intento cuenta como evidencia independiente; todavía puedes revisar.")}
+    ${stageHead(stageNum("reflect"), total, "reflect", "Reflect", "Reflexiona", "Answer on your own. Your first try counts as independent evidence; you can still revise.", "Responde por tu cuenta. Tu primer intento cuenta como evidencia independiente; todavía puedes revisar.")}
     <div id="ms-reflect"><p class="ms-muted">Loading…</p></div>
     <div id="ms-evidence" class="ms-evidence"></div>
   </section>
