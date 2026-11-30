@@ -91,10 +91,13 @@ export function buildWritingWork(detail, opts) {
         nameDate: !name,
       }),
       audience || purpose
-        ? B.para([
-            ...(audience ? [b("For: "), t(audience)] : []),
-            ...(purpose ? [b(" · I want my reader to understand: "), t(purpose)] : []),
-          ], { size: "sm" })
+        ? B.para(
+            [
+              ...(audience ? [b("For: "), t(audience)] : []),
+              ...(purpose ? [b(" · I want my reader to understand: "), t(purpose)] : []),
+            ],
+            { size: "sm" },
+          )
         : null,
       ...(draft.length ? draft : [B.lines(10, { label: "Write your paragraph" })]),
       B.para([i(`${u.unit_title} · ${words} words · ${LEVEL_NAME[level]} level`)], { size: "sm" }),

@@ -138,7 +138,8 @@ const PROMPTS = {
   info: (a) => `Ask your partner a question about ${q(a)}, then answer theirs.`,
   read: (a) => `Tell a partner which sentence in the text shows ${q(a)}.`,
   retell: (a) => `Retell the key ideas in order, in your own words, and use ${q(a)} accurately.`,
-  order: (a) => `Put the steps, events, or ideas in order. Use ${q(a)} and a signal word to show the sequence.`,
+  order: (a) =>
+    `Put the steps, events, or ideas in order. Use ${q(a)} and a signal word to show the sequence.`,
   proof: (a) => `Say your idea about ${q(a)} and give a reason that proves it.`,
   show: (a) => `Explain this unit's big question in your own words, using ${q(a)}.`,
 };

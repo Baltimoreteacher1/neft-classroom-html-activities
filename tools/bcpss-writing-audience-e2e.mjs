@@ -37,25 +37,38 @@ try {
   const audience = page.getByRole("button", { name: /A younger student/ });
   await audience.click();
   assert.equal(await audience.getAttribute("aria-pressed"), "true");
-  await page.getByLabel("What is one important idea you want your reader to understand?").fill("How two groups saw the valley differently.");
-  await page.waitForFunction(() => Boolean(JSON.parse(localStorage.getItem("bcpss-writing:g5-ela-u1") || "{}").pub));
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("bcpss-writing:g5-ela-u1")));
+  await page
+    .getByLabel("What is one important idea you want your reader to understand?")
+    .fill("How two groups saw the valley differently.");
+  await page.waitForFunction(() =>
+    Boolean(JSON.parse(localStorage.getItem("bcpss-writing:g5-ela-u1") || "{}").pub),
+  );
+  const saved = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("bcpss-writing:g5-ela-u1")),
+  );
   assert.equal(saved.pub.reader, "younger");
   assert.equal(saved.pub.purpose, "How two groups saw the valley differently.");
 
   await page.getByRole("button", { name: /Next: Read & Take Notes/ }).click();
   await page.waitForFunction(() => new URL(location.href).searchParams.get("step") === "notes");
   await page.goto(`${server.origin}/bcpss-teachers/writing-lab/?unit=g5-ela-u1&level=l3_4`);
-  assert.equal((await page.locator(".wl-reader-chip").innerText()).replace(/\s+/g, " ").trim(), "↗ Writing for: A younger student");
+  assert.equal(
+    (await page.locator(".wl-reader-chip").innerText()).replace(/\s+/g, " ").trim(),
+    "↗ Writing for: A younger student",
+  );
 
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(
-    await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth),
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    ),
     false,
     "mobile writing experience has no horizontal overflow",
   );
   assert.deepEqual(errors, [], "no unhandled browser errors");
-  console.log("PASS Writing Lab audience: choice, purpose, local save/resume, overview context, mobile layout, browser errors");
+  console.log(
+    "PASS Writing Lab audience: choice, purpose, local save/resume, overview context, mobile layout, browser errors",
+  );
   await context.close();
 } finally {
   await browser.close();

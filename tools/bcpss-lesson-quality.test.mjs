@@ -21,7 +21,10 @@ test("generated lesson objectives and progression fit each subject and stay meas
       assert.match(lesson.language_objective.by_level.l1_2, /word bank and a sentence frame/i);
       assert.match(lesson.language_objective.by_level.l3_4, /two connected sentences/i);
       assert.match(lesson.language_objective.by_level.l5_6, /relevant evidence/i);
-      assert.ok(lesson.arc.length >= 6, `${id} lesson ${lesson.sequence} has a full instructional arc`);
+      assert.ok(
+        lesson.arc.length >= 6,
+        `${id} lesson ${lesson.sequence} has a full instructional arc`,
+      );
     }
   }
 
@@ -29,7 +32,11 @@ test("generated lesson objectives and progression fit each subject and stay meas
     const set = await loadLessons(id);
     for (const lesson of set.lessons) {
       const missionText = lesson.arc.map((row) => row.activity.mission).join(" ");
-      assert.doesNotMatch(missionText, /retell the story/i, `${id} lesson ${lesson.sequence} uses domain-neutral retell language`);
+      assert.doesNotMatch(
+        missionText,
+        /retell the story/i,
+        `${id} lesson ${lesson.sequence} uses domain-neutral retell language`,
+      );
     }
   }
 });
