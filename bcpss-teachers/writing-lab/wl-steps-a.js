@@ -16,17 +16,17 @@ import {
   wl,
   wordCount,
 } from "./wl-core.js";
-
-const SYMBOLS = [
-  ["→", "leads to / causes"],
-  ["=", "means / is"],
-  ["+", "more / and"],
-  ["−", "less"],
-  ["b/c", "because"],
-  ["w/", "with"],
-  ["ex.", "example"],
-  ["@", "at"],
-];
+import {
+  ASK,
+  bbsLabel,
+  bbsLead,
+  CONJ,
+  expandJoin,
+  NOTES_HINT,
+  noteChoices,
+  notesTitle,
+  SYMBOLS,
+} from "../../shared/bcpss/writing-step-copy.js";
 
 // ---------- 1. Read & take notes ----------
 export function stepNotes(root) {
@@ -65,18 +65,13 @@ export function stepNotes(root) {
     const li = h("li", { class: "wl-item" }, h("p", { class: "wl-item__q" }, n.sentence));
     if (isStarter()) {
       // Choose the best note: the real note, the whole sentence copied, and a note that changes the meaning.
-      const wrong = notes[(i + 1) % notes.length].note;
+      const [good, copied, wrong] = noteChoices(notes, i);
       const opts = shuffleSeeded(
         [
-          { t: n.note, ok: true, why: "Yes! Key words only, with symbols." },
+          { ...good, why: "Yes! Key words only, with symbols." },
+          { ...copied, why: "That copies the whole sentence. Notes keep only the key words." },
           {
-            t: n.sentence.replace(/[.!?]$/, ""),
-            ok: false,
-            why: "That copies the whole sentence. Notes keep only the key words.",
-          },
-          {
-            t: wrong,
-            ok: false,
+            ...wrong,
             why: "That note is about a different sentence. Look for the key words in this one.",
           },
         ],
@@ -110,7 +105,7 @@ export function stepNotes(root) {
           section: "notes",
           field: `t${i}`,
           label: `My note for sentence ${i + 1}`,
-          hint: "Key words, symbols and abbreviations. No full sentence.",
+          hint: NOTES_HINT,
           rows: 1,
           onInput: (v) => {
             const full = wordCount(v) >= wordCount(n.sentence) - 1 || /[.!?]\s*$/.test(v);
@@ -134,7 +129,7 @@ export function stepNotes(root) {
     h(
       "h3",
       { class: "wl-sub" },
-      isStarter() ? "Pick the best note" : "Turn each sentence into a note",
+      notesTitle(wl.level),
     ),
     list,
     fb,
@@ -143,11 +138,6 @@ export function stepNotes(root) {
 }
 
 // ---------- 2. Because · But · So ----------
-const CONJ = [
-  { c: "because", meaning: "gives a reason" },
-  { c: "but", meaning: "shows a change or a problem" },
-  { c: "so", meaning: "tells what happens as a result" },
-];
 export function stepBBS(root) {
   root.append(
     h(
@@ -176,8 +166,8 @@ export function stepBBS(root) {
           textBox({
             section: "bbs",
             field: `${i}${x.c}`,
-            label: `${x.c[0].toUpperCase()}${x.c.slice(1)}: ${x.meaning}`,
-            prefix: isStretch() ? "" : `${b.kernel} ${x.c}`,
+            label: bbsLabel(x),
+            prefix: bbsLead(wl.level, b.kernel, x.c),
             rows: 1,
             placeholder: isStretch()
               ? `Write the whole sentence with "${x.c}".`
@@ -281,14 +271,6 @@ function matchEndings(b, i) {
 }
 
 // ---------- 3. Stretch a sentence (expansion) ----------
-const ASK = {
-  who: "Who?",
-  what: "What?",
-  when: "When?",
-  where: "Where?",
-  why: "Why?",
-  how: "How?",
-};
 export function stepExpand(root) {
   wl.w.expand.forEach((e, i) => {
     const keys = Object.keys(e.parts);
@@ -337,7 +319,7 @@ export function stepExpand(root) {
         textBox({
           section: "expand",
           field: `s${i}`,
-          label: "Now write your longer sentence",
+          label: expandJoin(wl.level).label,
           rows: 2,
         }),
         modelReveal(e.model, () => wordCount(get("expand")[`s${i}`]) >= wordCount(e.kernel) + 2),
@@ -359,10 +341,8 @@ export function stepExpand(root) {
         textBox({
           section: "expand",
           field: `s${i}`,
-          label: "Put it together: your expanded sentence",
-          hint: isStretch()
-            ? "Move the parts around. Try starting with when or where."
-            : "Start with the kernel, then add your answers.",
+          label: expandJoin(wl.level).label,
+          hint: expandJoin(wl.level).hint,
           rows: 2,
         }),
         modelReveal(e.model, () => wordCount(get("expand")[`s${i}`]) >= wordCount(e.kernel) + 3),

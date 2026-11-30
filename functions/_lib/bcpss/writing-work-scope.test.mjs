@@ -62,10 +62,16 @@ test("each scope prints its own step and none of the others", () => {
   }
 });
 
-test("a step with nothing written yet prints ruled lines, not an empty page", () => {
-  for (const only of ["expand", "appos", "sub"]) {
-    const out = text(html(only));
-    assert.ok(out.includes("Write here"), `${only}: no writing lines for an empty step`);
+test("a step with nothing written yet prints the step itself: its prompts and ruled lines", () => {
+  const prompts = {
+    expand: writing.expand[0].kernel,
+    appos: writing.appositives[0].options[0],
+    sub: writing.subordinate[0].stem,
+  };
+  for (const [only, prompt] of Object.entries(prompts)) {
+    const out = text(html(only)).replace(/&amp;/g, "&");
+    assert.ok(out.includes(prompt), `${only}: the step's own prompt is missing`);
+    assert.ok(out.includes('class="ln"'), `${only}: no writing lines for an empty step`);
     assert.ok(!/undefined|\[object Object\]|NaN/.test(out.replace(/<style[\s\S]*?<\/style>/g, "")), `${only}: bad token`);
   }
 });

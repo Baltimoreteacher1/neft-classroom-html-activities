@@ -31,6 +31,14 @@ import {
   wordBank,
   wordCount,
 } from "./wl-core.js";
+import {
+  MPO_CONCLUSION_LABEL,
+  MPO_THESIS_LABEL,
+  mpoBodyLabel,
+  RATING,
+  reviseChecks as sharedReviseChecks,
+  RUBRIC,
+} from "../../shared/bcpss/writing-step-copy.js";
 
 const STARTER_LABEL = {
   question: "Ask a question",
@@ -330,44 +338,7 @@ function starterChips() {
 }
 
 // ---------- 9. Revise & publish ----------
-const TWR_CHECKS = [
-  "My topic sentence tells what the paragraph is about.",
-  "Each detail supports the topic sentence.",
-  "I used transition words to connect ideas.",
-  "I used at least one because, but, or so sentence.",
-  "My concluding sentence sums up my idea in new words.",
-  "Every sentence starts with a capital letter and ends with an end mark.",
-];
-const RUBRIC = [
-  {
-    k: "ideas",
-    label: "Ideas",
-    rows: [
-      "I wrote my main idea.",
-      "I explained my idea with details from the unit.",
-      "I explained my idea with strong, exact details and unit words.",
-    ],
-  },
-  {
-    k: "sentences",
-    label: "Sentences",
-    rows: [
-      "I wrote complete sentences.",
-      "I used because, but, or so and transitions.",
-      "I used an appositive or a clue-word start, and my sentences flow.",
-    ],
-  },
-  {
-    k: "words",
-    label: "Words",
-    rows: [
-      "I used some unit words.",
-      "I used unit words correctly.",
-      "I used precise unit words to make my meaning clear.",
-    ],
-  },
-];
-const reviseChecks = () => [...wl.w.revise, ...TWR_CHECKS.slice(0, isStarter() ? 3 : 6)];
+const reviseChecks = () => sharedReviseChecks(wl.w.revise, wl.level);
 /** Text of the revise checks the student has ticked (for the downloaded file). */
 export const reviseDone = () => reviseChecks().filter((_, i) => get("revise")[`c${i}`]);
 export function stepRevise(root) {
@@ -405,7 +376,7 @@ export function stepRevise(root) {
             "label",
             { for: id, class: "wl-rubric__cell" },
             input,
-            h("span", { class: "wl-rubric__lvl" }, ["Starting", "Getting there", "Got it"][n]),
+            h("span", { class: "wl-rubric__lvl" }, RATING[n]),
             h("span", null, txt),
           );
         }),
@@ -525,16 +496,16 @@ export function stepMPO(root) {
       ),
       h("p", null, h("b", null, "Conclusion: "), m.conclusion),
     ),
-    textBox({ section: "mpo", field: "thesis", label: "My thesis statement", rows: 2 }),
+    textBox({ section: "mpo", field: "thesis", label: MPO_THESIS_LABEL, rows: 2 }),
     ...m.paragraphs.map((_, i) =>
       textBox({
         section: "mpo",
         field: `p${i}`,
-        label: `Body paragraph ${i + 1}: topic + key-word notes`,
+        label: mpoBodyLabel(i + 1),
         rows: 3,
       }),
     ),
-    textBox({ section: "mpo", field: "conclusion", label: "My conclusion idea", rows: 2 }),
+    textBox({ section: "mpo", field: "conclusion", label: MPO_CONCLUSION_LABEL, rows: 2 }),
   );
   markDone("mpo");
 }

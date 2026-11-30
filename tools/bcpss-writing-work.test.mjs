@@ -111,16 +111,18 @@ describe("My finished work document", () => {
         assert.ok(html.includes("Alex Q"), `${id} ${wida} name`);
         assert.ok(html.includes("My first sentence."), `${id} ${wida} draft`);
         assert.ok(html.includes("TS mine"), `${id} ${wida} plan`);
-        assert.ok(html.includes("My self-check"), `${id} ${wida} self-check`);
+        assert.ok(html.includes("Rate my writing"), `${id} ${wida} self-check`);
       }
     }
   });
 
-  test("an untouched Lab prints a blank paragraph page, not an error", async () => {
+  test("an untouched Lab prints every step as the screen shows it, with ruled lines to write on", async () => {
     const { detail } = await getUnitDetail({}, UNITS[0]);
     const html = renderStudioPart(detail, { part: "writing-work", level: "3_4", work: {} });
-    assert.ok(html.includes("My paragraph"));
-    assert.ok(!html.includes("My plan"));
+    assert.ok(html.includes("Write Your Draft"));
+    assert.ok(html.includes("Plan Your Paragraph"));
+    assert.ok(html.includes(detail.writing.bbs[0].kernel.replace(/&/g, "&amp;")));
+    assert.ok(html.includes('class="ln"'));
   });
 
   test("student text is escaped in HTML and in Word", async () => {
@@ -170,7 +172,7 @@ describe("Published piece document (writing-published)", () => {
           `${id} ${wida} plan must not be in the published piece`,
         );
         assert.ok(
-          !html.includes("My self-check"),
+          !html.includes("Rate my writing"),
           `${id} ${wida} self-check must not be in the published piece`,
         );
         const bytes = renderStudioDocx(detail, { part: "writing-published", wida, work });

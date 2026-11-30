@@ -175,7 +175,7 @@ const RENDER = {
     for (let k = 0; k < n; k++) {
       const l = x.left[k];
       const r = x.right[k];
-      const ans = x.answers ? String.fromCharCode(65 + x.answers[k]) : "";
+      const ans = x.answers?.[k] >= 0 ? String.fromCharCode(65 + x.answers[k]) : "";
       rows.push(`<tr>
       <td>${l ? `<div class="it"><span class="nb">${k + 1}</span><span>${esc(l)}</span></div>` : ""}</td>
       <td class="dot">${l ? (ans ? `<span class="ans">${ans}</span>` : "<i></i>") : ""}</td><td></td>

@@ -393,7 +393,7 @@ function matchColumns(x, ctx) {
   for (let k = 0; k < n; k++) {
     const l = x.left[k];
     const r = x.right[k];
-    const ans = x.answers && l ? letter(x.answers[k]) : "";
+    const ans = x.answers?.[k] >= 0 && l ? letter(x.answers[k]) : "";
     const cellDot = (show, text, w) => {
       const c = dot(show, text);
       return c.replace('<w:tcW w:w="0" w:type="dxa"/>', `<w:tcW w:w="${w}" w:type="dxa"/>`);

@@ -17,19 +17,20 @@ import {
   wl,
   wordCount,
 } from "./wl-core.js";
+import {
+  appositiveOwn,
+  FRAG_FIX_LABEL,
+  RULES,
+  subOwn,
+} from "../../shared/bcpss/writing-step-copy.js";
+
+/** Rule text kept as [text, style] parts in the shared copy: bold, italic or plain. */
+const ruleNodes = (parts) =>
+  parts.map(([text, style]) => (style ? h(style, null, text) : text));
 
 // ---------- 4. Sentence or fragment? ----------
 export function stepFragments(root) {
-  root.append(
-    h(
-      "p",
-      { class: "wl-rule" },
-      h("b", null, "A sentence "),
-      "has a who or what (subject) and an action (verb), and it makes sense alone. ",
-      h("b", null, "A fragment "),
-      "is missing a part.",
-    ),
-  );
+  root.append(h("p", { class: "wl-rule" }, ...ruleNodes(RULES.frag)));
   const list = h("ol", { class: "wl-items" });
   wl.w.fragments.forEach((f, i) => {
     const fb = feedback();
@@ -86,7 +87,7 @@ export function stepFragments(root) {
             textBox({
               section: "frag",
               field: `f${i}`,
-              label: "Fix it: write a complete sentence",
+              label: FRAG_FIX_LABEL,
               rows: 1,
             }),
             modelReveal(f.fix, () => wordCount(get("frag")[`f${i}`]) > wordCount(f.text), {
@@ -118,15 +119,7 @@ export function stepFragments(root) {
 
 // ---------- 5. Appositives ----------
 export function stepAppositives(root) {
-  root.append(
-    h(
-      "p",
-      { class: "wl-rule" },
-      h("b", null, "An appositive "),
-      "is a phrase that renames a noun. It sits right after the noun, between commas: ",
-      h("i", null, "Max, my little brother, loves crabs."),
-    ),
-  );
+  root.append(h("p", { class: "wl-rule" }, ...ruleNodes(RULES.appos)));
   wl.w.appositives.forEach((a, i) => {
     const fb = feedback();
     const [before, after] = a.sentence.split("___");
@@ -180,10 +173,8 @@ export function stepAppositives(root) {
         textBox({
           section: "appos",
           field: `o${i}`,
-          label: isStretch()
-            ? `Write your own sentence with an appositive for a different noun from the unit`
-            : `Write your own appositive for ${a.noun}`,
-          prefix: isStretch() ? "" : `${a.noun},`,
+          label: appositiveOwn(wl.level, a.noun).label,
+          prefix: appositiveOwn(wl.level, a.noun).lead,
           rows: 1,
           onInput: (v) => {
             if (isStretch())
@@ -203,15 +194,7 @@ export function stepAppositives(root) {
 
 // ---------- 6. Subordinating conjunctions ----------
 export function stepSubordinate(root) {
-  root.append(
-    h(
-      "p",
-      { class: "wl-rule" },
-      "Start with a clue word like ",
-      h("b", null, "when, although, before, since, if"),
-      ". The clue part cannot stand alone, so add a comma and finish with the main idea.",
-    ),
-  );
+  root.append(h("p", { class: "wl-rule" }, ...ruleNodes(RULES.sub)));
   wl.w.subordinate.forEach((s, i) => {
     const fb = feedback();
     const cap = `${s.conjunction[0].toUpperCase()}${s.conjunction.slice(1)}`;
@@ -255,7 +238,7 @@ export function stepSubordinate(root) {
         textBox({
           section: "sub",
           field: `t${i}`,
-          label: `Write the whole sentence. Start with "${cap}" and end with: ${s.stem}.`,
+          label: subOwn(wl.level, s.conjunction, s.stem).label,
           rows: 2,
           onInput: check,
         }),
@@ -265,13 +248,13 @@ export function stepSubordinate(root) {
         textBox({
           section: "sub",
           field: `t${i}`,
-          label: `Finish the clue part after "${cap}"`,
-          prefix: cap,
+          label: subOwn(wl.level, s.conjunction, s.stem).label,
+          prefix: subOwn(wl.level, s.conjunction, s.stem).lead,
           rows: 1,
           onInput: check,
         }),
       );
-      card.append(h("p", { class: "wl-tail" }, `…, ${s.stem}.`));
+      card.append(h("p", { class: "wl-tail" }, subOwn(wl.level, s.conjunction, s.stem).tail));
     }
     if (isStarter())
       card.append(modelReveal(s.model, () => true, { label: "Need an idea? See an example" }));

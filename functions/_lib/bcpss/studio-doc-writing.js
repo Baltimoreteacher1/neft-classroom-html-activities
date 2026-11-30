@@ -5,11 +5,19 @@
 // so HTML/PDF (studio-print-html.js) and Word (studio-docx.js) render it with no layout logic of their own.
 
 import {
+  CONJ,
+  MPO_CONCLUSION_LABEL,
+  MPO_THESIS_LABEL,
+  mpoBodyLabel,
+  RATING,
+  RUBRIC,
+  reviseChecks,
+} from "../../../shared/bcpss/writing-step-copy.js";
+import {
   B,
   b,
   frameRuns,
   gradeLabel,
-  i,
   LEVEL_LABEL,
   newDoc,
   section,
@@ -17,58 +25,24 @@ import {
   subjectTone,
   t,
 } from "./studio-doc.js";
+import {
+  apposBlocks,
+  bbsBlocks,
+  expandBlocks,
+  fragBlocks,
+  notesBlocks,
+  own,
+  paras,
+  spot,
+  subBlocks,
+  text,
+  typedOf,
+} from "./studio-doc-writing-steps.js";
 
 // Topic-sentence starter labels on paper (a teacher's custom starters come from shared/bcpss/writing-custom.js).
 const STARTER_PRINT = { teacher: "From your teacher" };
 export const LEVEL_NAME = { l1_2: "Starter", l3_4: "Core", l5_6: "Stretch" };
 export const GENRE = { explain: "Explain", argue: "Argue", inform: "Inform", narrate: "Narrate" };
-const SYMBOLS = [
-  "→ leads to",
-  "= means",
-  "+ more / and",
-  "− less",
-  "b/c because",
-  "w/ with",
-  "ex. example",
-  "@ at",
-];
-export const CONJ = [
-  ["because", "gives a reason", "Vocabulary"],
-  ["but", "shows a change", "Game"],
-  ["so", "tells a result", "Reading"],
-];
-export const RUBRIC = [
-  [
-    "Ideas",
-    "I wrote my main idea.",
-    "I explained my idea with details from the unit.",
-    "I explained with strong, exact details and unit words.",
-  ],
-  [
-    "Sentences",
-    "I wrote complete sentences.",
-    "I used because, but, or so and transitions.",
-    "I used an appositive or a clue-word start, and my sentences flow.",
-  ],
-  [
-    "Words",
-    "I used some unit words.",
-    "I used unit words correctly.",
-    "I used precise unit words to make my meaning clear.",
-  ],
-];
-const TWR_CHECKS = [
-  "My topic sentence tells what the paragraph is about.",
-  "Each detail supports the topic sentence.",
-  "I used transition words to connect ideas.",
-  "I used at least one because, but, or so sentence.",
-  "My concluding sentence sums up my idea in new words.",
-];
-
-const lessonOf = (w, id) => w.lessons.find((l) => l.id === id)?.title || "";
-const fromLesson = (w, id) =>
-  id ? { t: `  From lesson: ${lessonOf(w, id)}`, i: true, small: true } : t("");
-const fill = (ctx, v) => (ctx.answerKey ? { fill: [v] } : {});
 const draftLines = { l1_2: 7, l3_4: 13, l5_6: 17 };
 // K-2 pages print larger type, so the same page holds fewer lines.
 const draftLinesEarly = { l1_2: 6, l3_4: 9, l5_6: 11 };
@@ -97,221 +71,15 @@ function cover(detail, ctx) {
   };
 }
 
-function notesPage(w, ctx) {
-  const rows = w.notes.map((n, k) => [
-    { runs: [b(`${k + 1}. `), t(n.sentence)] },
-    { blocks: [B.lines(1, fill(ctx, n.note))] },
-  ]);
-  return section(
-    [
-      B.band({
-        number: 1,
-        domain: "Reading",
-        title: "Read & Take Notes",
-        minutes: 12,
-        grouping: "Solo",
-      }),
-      B.para(
-        [
-          t(
-            "Read the text. Then turn each sentence into a note: key words, symbols and abbreviations, never a full sentence.",
-          ),
-        ],
-        { mission: true },
-      ),
-      B.callout(
-        "Reading",
-        [B.para([b(w.source.title)], { size: "lg" }), B.para([t(w.source.text)])],
-        { label: `From lesson: ${lessonOf(w, w.source.lesson)}`, icon: "book" },
-      ),
-      B.chips(SYMBOLS, { label: "Note symbols", tone: "Writing" }),
-      B.table(rows, { headers: ["Sentence", "My note"], widths: [58, 42], tone: "Reading" }),
-    ],
-    { tone: "Reading" },
-  );
-}
-
-function bbsAndExpandPage(w, ctx) {
-  const blocks = [
-    B.band({
-      number: 2,
-      domain: "Writing",
-      title: "Because · But · So",
-      minutes: 10,
-      grouping: "Solo",
-    }),
-    B.para(
-      [
-        t(
-          ctx.level === "l1_2"
-            ? "Draw a line from each word to the ending that fits. Because gives a reason. But shows a change. So tells a result."
-            : "Finish each sentence three ways. Because gives a reason. But shows a change. So tells a result.",
-        ),
-      ],
-      { mission: true },
-    ),
-  ];
-  const exp = [];
-  // K-2 paper practice: two items per session (the interactive Lab and the teacher guide keep all of them).
-  (ctx.early ? w.bbs.slice(0, 2) : w.bbs).forEach((x, k) => {
-    const head = B.para([b(`${k + 1}. ${x.kernel} …`), fromLesson(w, x.lesson)]);
-    if (ctx.level === "l1_2") {
-      // Starter: draw a line from each word to its ending, then copy one whole sentence.
-      const order = shuffled(
-        CONJ.map(([c]) => c),
-        x.kernel,
-      ).map((o) => o.v);
-      (k < 2 ? blocks : exp).push(
-        head,
-        B.matchColumns({
-          leftLabel: "Word",
-          rightLabel: "Ending",
-          left: CONJ.map(([c]) => c),
-          right: order.map((c) => x[c]),
-          ...(ctx.answerKey ? { answers: CONJ.map(([c]) => order.indexOf(c)) } : {}),
-        }),
-        ...(ctx.early
-          ? []
-          : [
-              B.lines(1, {
-                label: "Write one whole sentence",
-                ...fill(ctx, `${x.kernel} because ${x.because}`),
-              }),
-            ]),
-      );
-      return;
-    }
-    const rows = CONJ.map(([c, , tone]) => [
-      { runs: [b(c)], tone },
-      { blocks: [B.lines(1, fill(ctx, `${x.kernel} ${c} ${x[c]}`))] },
-    ]);
-    (ctx.early && k >= 2 ? exp : blocks).push(
-      head,
-      B.table(rows, { widths: [16, 84], compact: true }),
-    );
-  });
-  if (ctx.early && ctx.level === "l1_2")
-    blocks.push(
-      B.lines(1, {
-        label: "Pick one. Write the whole sentence.",
-        ...fill(ctx, `${w.bbs[0].kernel} because ${w.bbs[0].because}`),
-      }),
-    );
-  exp.push(
-    B.band({
-      number: 3,
-      domain: "Writing",
-      title: "Stretch a Sentence",
-      minutes: 10,
-      grouping: "Solo",
-    }),
-  );
-  w.expand.forEach((e, k) => {
-    // K-2 print uses large type: two question words per kernel (the usual K-2 expansion) keep the page whole.
-    const keys = Object.keys(e.parts).slice(0, ctx.early ? 2 : 6);
-    exp.push(
-      B.para([b(`${k + 1}. Kernel: ${e.kernel}`), fromLesson(w, e.lesson)]),
-      B.table(
-        keys.map((q) => [
-          { runs: [b(`${q[0].toUpperCase()}${q.slice(1)}?`)], tone: "Writing" },
-          ctx.level === "l1_2" || ctx.answerKey
-            ? { runs: [i(e.parts[q])] }
-            : { blocks: [B.lines(1)] },
-        ]),
-        { widths: [20, 80], compact: true },
-      ),
-      B.lines(2, { label: "My expanded sentence", ...fill(ctx, e.model) }),
-    );
-  });
-  return [section(blocks, { tone: "Writing" }), section(exp, { tone: "Writing" })];
-}
-
-function sentencePage(w, ctx) {
-  const blocks = [
-    B.band({
-      number: 4,
-      domain: "Game",
-      title: "Sentence or Fragment?",
-      minutes: 8,
-      grouping: "Partners",
-    }),
-    B.para(
-      [
-        t(
-          "A sentence has a who or what and an action, and makes sense alone. Circle S or F. Fix every fragment.",
-        ),
-      ],
-      { mission: true },
-    ),
-  ];
-  w.fragments.forEach((f, k) => {
-    blocks.push(
-      B.checklist([[b(`${k + 1}. `), t(f.text)]], { style: "dot", tone: "Game" }),
-      B.checklist(["S  Sentence", "F  Fragment"], {
-        style: "bubble",
-        ...(ctx.answerKey ? { mark: f.is_sentence ? 0 : 1 } : {}),
-      }),
-      ...(f.is_sentence ? [] : [B.lines(1, { label: "Fix it", ...fill(ctx, f.fix) })]),
-    );
-  });
-  const page2 = [];
-  page2.push(
-    B.band({
-      number: 5,
-      domain: "Vocabulary",
-      title: "Add an Appositive",
-      minutes: 8,
-      grouping: "Solo",
-    }),
-    B.para(
-      [
-        t(
-          "An appositive renames a noun. It sits right after the noun, between commas. Choose the best one, then write the sentence.",
-        ),
-      ],
-      { mission: true },
-    ),
-  );
-  w.appositives.forEach((a, k) => {
-    page2.push(
-      B.para([
-        b(`${k + 1}. `),
-        ...frameRuns(a.sentence.replace("___", "[appositive]")),
-        fromLesson(w, a.lesson),
-      ]),
-      B.checklist(a.options, {
-        style: "bubble",
-        letters: true,
-        ...(ctx.answerKey ? { mark: a.answer } : {}),
-      }),
-      B.lines(1, fill(ctx, a.model)),
-    );
-  });
-  blocks.push(
-    B.band({
-      number: 6,
-      domain: "Speaking",
-      title: "Start With a Clue Word",
-      minutes: 8,
-      grouping: "Solo",
-    }),
-    B.para([t("Start with the clue word, add a comma, then finish with the main idea.")], {
-      mission: true,
-    }),
-  );
-  w.subordinate.forEach((s, k) => {
-    const cap = `${s.conjunction[0].toUpperCase()}${s.conjunction.slice(1)}`;
-    blocks.push(
-      B.para([
-        b(`${k + 1}. ${cap} `),
-        { gap: "clue part" },
-        t(`, ${s.stem}.`),
-        fromLesson(w, s.lesson),
-      ]),
-      B.lines(ctx.level === "l5_6" ? 2 : 1, fill(ctx, s.model)),
-    );
-  });
-  return [section(blocks, { tone: "Game" }), section(page2, { tone: "Vocabulary" })];
+/** The details a student chose and wrote on the plan: picked notes first, then their own lines. */
+function plannedDetails(ctx) {
+  const s = ctx.work?.spo || {};
+  return [
+    ...(Array.isArray(s.picked) ? s.picked : []),
+    ...text(s.own)
+      .split("\n")
+      .map((x) => x.trim()),
+  ].filter(Boolean);
 }
 
 function planPage(w, ctx) {
@@ -319,10 +87,17 @@ function planPage(w, ctx) {
   const notes = shuffled([...p.details.map((d) => d.note), ...p.distractors], `${w.title}-spo`).map(
     (e) => e.v,
   );
-  const detailRows = (ctx.level === "l1_2" || ctx.early ? [0, 1, 2] : [0, 1, 2, 3]).map((k) => [
+  const chosen = plannedDetails(ctx);
+  const rowCount = Math.max(ctx.level === "l1_2" || ctx.early ? 3 : 4, chosen.length);
+  const detailRows = Array.from({ length: rowCount }, (_, k) => [
     { runs: [b("–")], align: "center" },
-    { blocks: [B.lines(1, ctx.answerKey && p.details[k] ? { fill: [p.details[k].note] } : {})] },
+    {
+      blocks: chosen[k]
+        ? [B.para([t(chosen[k])])]
+        : [B.lines(1, ctx.answerKey && p.details[k] ? { fill: [p.details[k].note] } : {})],
+    },
   ]);
+  const sentenceLines = ctx.level === "l5_6" && !ctx.early ? 2 : 1;
   return section(
     [
       B.band({
@@ -372,7 +147,7 @@ function planPage(w, ctx) {
             {
               blocks: [
                 B.para(frameRuns(p.topic[ctx.level]), { size: "sm" }),
-                B.lines(ctx.level === "l5_6" && !ctx.early ? 2 : 1),
+                ...own(ctx, "spo", "ts", sentenceLines),
               ],
             },
           ],
@@ -382,7 +157,7 @@ function planPage(w, ctx) {
             {
               blocks: [
                 B.para(frameRuns(p.conclusion[ctx.level]), { size: "sm" }),
-                B.lines(ctx.level === "l5_6" && !ctx.early ? 2 : 1),
+                ...own(ctx, "spo", "cs", sentenceLines),
               ],
             },
           ],
@@ -401,6 +176,7 @@ function planPage(w, ctx) {
 function draftPage(detail, ctx) {
   const w = detail.writing;
   const words = [...(detail.studio?.vocab || []).map((v) => v.term), ...(w.extra_words || [])];
+  const rows = (ctx.early ? draftLinesEarly : draftLines)[ctx.level];
   return section(
     [
       B.band({
@@ -416,17 +192,23 @@ function draftPage(detail, ctx) {
       ),
       B.chips(w.transitions, { label: "Transitions", tone: "Game" }),
       ...(words.length ? [B.chips(words, { label: "Unit words", tone: "Vocabulary" })] : []),
-      B.lines(
-        (ctx.early ? draftLinesEarly : draftLines)[ctx.level],
-        ctx.answerKey ? { fill: [w.model[ctx.level]] } : {},
-      ),
+      ...(ctx.answerKey
+        ? [B.lines(rows, { fill: [w.model[ctx.level]] })]
+        : own(ctx, "draft", "text", rows, { size: "lg" })),
     ],
     { tone: "Writing" },
   );
 }
 
+const TICK = (on) => (on ? "☑" : "☐");
+
 function revisePage(w, ctx) {
-  const checks = [...w.revise, ...TWR_CHECKS.slice(0, ctx.level === "l1_2" ? 3 : 5)];
+  const checks = reviseChecks(w.revise, ctx.level);
+  const rev = ctx.work?.revise || {};
+  const done = new Set(Array.isArray(rev.done) ? rev.done : []);
+  // A tick the file carries that is not on this list (an older device's wording) still prints.
+  const listed = ctx.work ? [...checks, ...[...done].filter((d) => !checks.includes(d))] : checks;
+  const draft = ctx.work ? paras(ctx.work.draft?.text, { size: "lg" }) : [];
   return section(
     [
       B.band({
@@ -444,15 +226,20 @@ function revisePage(w, ctx) {
         ],
         { mission: true },
       ),
-      B.checklist(checks, { style: "box", tone: "Listening" }),
+      ...(ctx.work
+        ? listed.map((c) => B.para([t(`${TICK(done.has(c))} ${c}`)]))
+        : [B.checklist(checks, { style: "box", tone: "Listening" })]),
+      ...(draft.length
+        ? [B.heading("My paragraph", 2, { icon: "pencil", tone: "Writing" }), ...draft]
+        : []),
       B.heading("Rate my writing", 2, { icon: "star", tone: "Reading" }),
       B.table(
-        RUBRIC.map(([k, ...cells]) => [
-          { runs: [b(k)], tone: "Reading" },
-          ...cells.map((c) => ({ runs: [t(`☐ ${c}`)] })),
+        RUBRIC.map(({ k, label, rows }) => [
+          { runs: [b(label)], tone: "Reading" },
+          ...rows.map((c, n) => ({ runs: [t(`${TICK(Number(rev[k]) === n + 1)} ${c}`)] })),
         ]),
         {
-          headers: ["", "Starting", "Getting there", "Got it"],
+          headers: ["", ...RATING],
           widths: [16, 28, 28, 28],
           compact: true,
           tone: "Reading",
@@ -483,37 +270,80 @@ function mpoPage(w, ctx) {
         ],
         { mission: true },
       ),
-      B.lines(2, { label: "Thesis", ...fill(ctx, m.thesis) }),
+      ...spot(ctx, { sec: "mpo", field: "thesis", label: MPO_THESIS_LABEL, model: m.thesis, n: 2 }),
       ...m.paragraphs.map((p, k) =>
         B.callout(
           "neutral",
-          [
-            B.lines(1, { label: "Topic", ...fill(ctx, p.topic) }),
-            B.lines(3, ctx.answerKey ? { fill: p.notes } : {}),
-          ],
-          { label: `Body paragraph ${k + 1}`, plain: true },
+          typedOf(ctx, "mpo", `p${k}`)
+            ? paras(typedOf(ctx, "mpo", `p${k}`))
+            : [
+                B.lines(1, { label: "Topic", ...(ctx.answerKey ? { fill: [p.topic] } : {}) }),
+                B.lines(3, ctx.answerKey ? { fill: p.notes } : {}),
+              ],
+          { label: mpoBodyLabel(k + 1), plain: true },
         ),
       ),
-      B.lines(2, { label: "Conclusion", ...fill(ctx, m.conclusion) }),
+      ...spot(ctx, {
+        sec: "mpo",
+        field: "conclusion",
+        label: MPO_CONCLUSION_LABEL,
+        model: m.conclusion,
+        n: 2,
+      }),
     ],
     { tone: "Reading" },
   );
+}
+
+/**
+ * Every step's pages, built once for the blank packet, the answer key and a student's own file.
+ *   pages  → the packet's pagination (some steps share a page);
+ *   byStep → the pages of one step, keyed by the Lab's scope names (what "Print this step" prints).
+ */
+export function writingSteps(detail, ctx) {
+  const w = detail.writing;
+  const notes = section(notesBlocks(w, ctx), { tone: "Reading" });
+  const bbs = bbsBlocks(w, ctx);
+  const expand = expandBlocks(w, ctx);
+  const frag = fragBlocks(w, ctx);
+  const appos = apposBlocks(w, ctx);
+  const sub = subBlocks(w, ctx);
+  const plan = planPage(w, ctx);
+  const draft = draftPage(detail, ctx);
+  const revise = revisePage(w, ctx);
+  const mpo = mpoPage(w, ctx);
+  return {
+    pages: [
+      notes,
+      section(bbs.head, { tone: "Writing" }),
+      section([...bbs.tail, ...expand], { tone: "Writing" }),
+      section([...frag, ...sub], { tone: "Game" }),
+      section(appos, { tone: "Vocabulary" }),
+      plan,
+      draft,
+      revise,
+      mpo,
+    ].filter(Boolean),
+    byStep: {
+      notes: [notes],
+      bbs: [section([...bbs.head, ...bbs.tail], { tone: "Writing" })],
+      expand: [section(expand, { tone: "Writing" })],
+      frag: [section(frag, { tone: "Game" })],
+      appos: [section(appos, { tone: "Vocabulary" })],
+      sub: [section(sub, { tone: "Speaking" })],
+      spo: [plan],
+      draft: [draft],
+      revise: [revise],
+      mpo: mpo ? [mpo] : [],
+    },
+  };
 }
 
 export function buildWriting(detail, opts) {
   const w = detail?.writing;
   if (!w) throw new Error("writing lab not authored for this unit");
   const ctx = { ...opts, early: ["K", "1", "2"].includes(String(detail.unit.grade)) };
-  const sections = [
-    cover(detail, ctx),
-    notesPage(w, ctx),
-    ...bbsAndExpandPage(w, ctx),
-    ...sentencePage(w, ctx),
-    planPage(w, ctx),
-    draftPage(detail, ctx),
-    revisePage(w, ctx),
-    mpoPage(w, ctx),
-  ].filter(Boolean);
+  const sections = [cover(detail, ctx), ...writingSteps(detail, ctx).pages];
   return newDoc(detail, ctx, sections, {
     titleSuffix: ` · Writing Lab${ctx.answerKey ? " (answer key)" : ""}`,
   });
@@ -643,7 +473,7 @@ export function buildWritingKey(detail, opts) {
     ),
     B.table(
       w.bbs.flatMap((x) =>
-        CONJ.map(([c]) => [{ runs: [b(c)] }, { runs: [t(`${x.kernel} ${c} ${x[c]}`)] }]),
+        CONJ.map(({ c }) => [{ runs: [b(c)] }, { runs: [t(`${x.kernel} ${c} ${x[c]}`)] }]),
       ),
       { headers: ["", "Because · But · So"], widths: [12, 88], compact: true, tone: "Writing" },
     ),
@@ -678,9 +508,9 @@ export function buildWritingKey(detail, opts) {
   const rubric = section([
     B.heading("Rubric", 1, { icon: "star", tone: "Reading" }),
     B.table(
-      RUBRIC.map(([k, ...cells]) => [
-        { runs: [b(k)], tone: "Reading" },
-        ...cells.map((c) => ({ runs: [t(c)] })),
+      RUBRIC.map(({ label, rows }) => [
+        { runs: [b(label)], tone: "Reading" },
+        ...rows.map((c) => ({ runs: [t(c)] })),
       ]),
       {
         headers: ["", "1 · Starting", "2 · Getting there", "3 · Got it"],
