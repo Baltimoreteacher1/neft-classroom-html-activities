@@ -258,18 +258,9 @@
   let lastInput = 0;
   for (const ev of ["pointerdown", "keydown", "click"])
     document.addEventListener(ev, () => (lastInput = Date.now()), true);
-  function showFeedback(/** @type {Element} */ box) {
-    if (!box.classList.contains("show") || Date.now() - lastInput > 1500) return;
-    const r = box.getBoundingClientRect();
-    if (!r.height) return;
-    // the bottom reserve is the sticky check bar (if any) plus the floating buttons' margin
-    const bar = document.querySelector(".lab-goalbar");
-    const reserve =
-      (bar && getComputedStyle(bar).position === "sticky"
-        ? bar.getBoundingClientRect().height
-        : 0) + 12;
-    if (r.top >= 8 && r.bottom <= innerHeight - reserve) return;
-    box.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
+  function showFeedback(/** @type {Element} */ _box) {
+    // Do not auto-scroll on solve: keep the problem stem, choices, and feedback
+    // visible in place instead of jumping toward the bottom of the page.
   }
 
   /* ---- 4. Full screen -------------------------------------------------------------------------------------------------------- */
