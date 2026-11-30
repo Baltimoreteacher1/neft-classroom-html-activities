@@ -1618,6 +1618,11 @@ const COVERAGE = [
     /^(tools\/(validate-family-mission-content(\.test)?\.mjs|lib\/(family-mission-[\w-]+|mini-dom)\.mjs)|scripts\/build-family-mission-inventory\.mjs|docs\/family-mission\/|data\/family-mission-content-baseline\.json$)/,
     ["validate:family-mission-content", "test", "check"],
   ],
+  // Original Family Practice lesson source compiler and its deliberate failure fixtures
+  [
+    /^(data\/family-practice-source\/|scripts\/lib\/family-content-validation\.mjs$|tools\/(validate-family-content-compiler|family-content-validation\.test)\.mjs$|tools\/fixtures\/family-content-compiler\/)/,
+    ["validate:family-content-compiler", "test", "check"],
+  ],
   // Family Math Studio design system, hero and visual gate (assets/design/family, hero modules, baselines)
   [
     /^(assets\/design\/family\/|design\/family-system\/|docs\/design\/family-|docs\/family-homework-v3\/(visual-baseline|design-system)\/|tools\/(validate-family-design-tokens|verify-family-visual|verify-family-design-system-browser)\.mjs$|tools\/lib\/family-(design|visual|tokens)[\w-]*\.mjs$|scripts\/lib\/(homework-hero|family-icons)\.mjs$|tools\/homework-hero\.test\.mjs$)/,
