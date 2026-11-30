@@ -10022,10 +10022,6 @@ var FAMILY_PRACTICE_TIME_LIMITS = { '3': 1, '5': ${MISSION_PRACTICE_COUNT}, '10'
 function familyPracticeTimeStorageKey() {
   return 'hw_practice_minutes_' + (window.LESSON_ID || location.pathname);
 }
-function mountFamilyPracticeTime() {
-  var picker = document.querySelector('[data-family-time-picker]');
-  if (picker) picker.hidden = false;
-}
 function paintFamilyPracticeTime() {
   var minutes = document.body.dataset.familyPracticeMinutes || '5';
   document.querySelectorAll('[data-family-time]').forEach(function (button) {
@@ -10169,7 +10165,6 @@ function restoreHomeworkRoute() {
   if (requested && (Object.prototype.hasOwnProperty.call(HOMEWORK_ROUTES, requested) || Object.prototype.hasOwnProperty.call(HOMEWORK_ROUTE_ALIASES, requested))) {
     mode = normalizeHomeworkRoute(requested);
   }
-  mountFamilyPracticeTime();
   restoreFamilyPracticeTime();
   setHomeworkRoute(mode, { silent: true, keepTab: true });
 }
