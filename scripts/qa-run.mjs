@@ -362,6 +362,12 @@ const COVERAGE = [
     /^(tools\/(validate-language-page-network|access-lab-claims\.test|language-page-docs-truth\.test|generate-language-page-privacy-doc|language-page-privacy-doc\.test)\.mjs|data\/(language-page-third-parties|language-page-claims-review)\.json|docs\/language-page\/(claims-ledger|award-entry-kit|decisions-2026-11-24|privacy|acr|logic-model|efficacy-plan|usability-protocol|pilot-kit|program-state|human-required)\.md|docs\/(language-page-migration|wida-data-studio-architecture|wida-data-privacy|class-platform)\.md)$/,
     ["validate:language-page-network", "test", "check"],
   ],
+  // THE LANGUAGE PAGE PUBLISHING GATES: nothing visible is a placeholder, and every public lab route carries its own
+  // title, description and readable summary. The placeholder gate sweeps the lab in a browser (SKIP locally without one).
+  [
+    /^(tools\/(validate-language-page-placeholders|generate-language-page-lab-seo|language-page-lab-seo\.test)\.mjs|tools\/lib\/language-page-lab-seo-rules\.mjs|functions\/_lib\/language-page-lab-seo\.js|data\/language-page-placeholder-allow\.json)$/,
+    ["validate:language-page-placeholders", "test", "check"],
+  ],
   // ACCESS PRACTICE LAB 2.0 ENGINE (Prompt 3 Wave 3) — pure logic under shared/access-lab2 (items, practice test builder,
   // diagnostic, Road plan, readiness, bank health) and its tests/docs. Listed BEFORE the broad `shared/` rule below
   // (first match wins) and keeps that rule's checks.

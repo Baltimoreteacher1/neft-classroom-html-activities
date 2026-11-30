@@ -120,3 +120,14 @@ Learners see "Support level N" only. The teacher sees the six names, six copy-li
 six-level comparison (`sheet=level&level=N`, `sheet=levels`). The level is the teacher's choice. It is not an official WIDA
 level or score, and it is never inferred from a student's work. Checks: `tools/access-write-levels.test.mjs`,
 `tools/access-write-levels-e2e.mjs`.
+
+## Tranche 6 — publishing gates (2026-11-30, branch `feat/lp-platform-program-20261130`, not yet shipped)
+Master ledger: `master-ledger-2026-11-30.md`. Path note: the trust pages live at `/access-practice-lab/method`, `/access-practice-lab/privacy` and
+`/access-practice-lab/accessibility`. Written bare (`/method`), those paths 308 to eduwonderlab.com and 404; earlier entries above use the shorthand.
+
+| Item | Finding | Proof |
+| --- | --- | --- |
+| Zero-placeholder gate: 350 pages x 5 grade bands (rendered text and accessible names) plus the 106 generated `lp/` pages | brief 15.5 | `tools/validate-language-page-placeholders.mjs`: seeded-defect self-tests, browser self-test; `qa-run` rule; `--live` after a ship |
+| `/about/` Contact line no longer says an address "has not been published yet"; it states why there is none (H-26 is the decision) | the gate's first finding | `lp/about/index.html`, `G-14` fresh |
+| Per-route title, description, canonical and a readable `<noscript>` summary for 48 lab routes (61 shared one head before) | SEO audit | `tools/language-page-lab-seo.test.mjs`; generated from what each route renders; 7 routes dropped with reasons |
+| Six personal-state routes (path, passport, growth, portfolio, collection, journey) marked `noindex` and removed from the sitemap; `/vocabulary/mastery` removed as a duplicate of `/vocab-curriculum`. All still answer as before | thin empty shells for a crawler | `functions/language-page-host.test.mjs` |

@@ -15,6 +15,7 @@
 
 import { STUDIO_APP_PAGES } from "../../access-practice-lab/src/studio-app.js";
 import { STUDIOS, studioFor, studioPath } from "../../access-practice-lab/src/studios.js";
+import { LAB_SEO } from "./language-page-lab-seo.js";
 import { studioLabHtml } from "./language-page-studios.js";
 import { isFrontPath } from "./lp-front.js";
 import { LP_SITEMAP } from "./lp-routes.js";
@@ -84,6 +85,20 @@ const LAB_EXACT = new Set([
 export const HUB_BASE = "/access-teacher";
 const isHubPath = (p) => p === HUB_BASE || p.startsWith(`${HUB_BASE}/`);
 
+/**
+ * Lab routes that render only what the visitor has saved on their own device (portfolio, passport, growth map, path,
+ * collection book, journey). The server holds nothing about anyone, so each is an empty shell to a crawler: not worth
+ * indexing, and not listed in the sitemap. The pages still answer exactly as before; only a robots meta is added.
+ */
+export const NOINDEX_LAB_PATHS = [
+  `${LAB_BASE}/path`,
+  `${LAB_BASE}/passport`,
+  `${LAB_BASE}/growth`,
+  `${LAB_BASE}/portfolio`,
+  `${LAB_BASE}/collection`,
+  `${LAB_BASE}/journey`,
+];
+
 /** Public lab pages listed in the sitemap: clean URLs the SPA serves through the one rewrite rule. */
 export const SITEMAP_PATHS = [
   // The front layer (lp/, tools/lp/build-site.mjs): home, Practice, Teacher Tools, Content + Language, ACCESS Guide, About.
@@ -94,11 +109,8 @@ export const SITEMAP_PATHS = [
   `${LAB_BASE}/access-prep/extempore-speak`,
   `${LAB_BASE}/twr`,
   `${LAB_BASE}/goals`,
-  `${LAB_BASE}/path`,
   `${LAB_BASE}/scaffold`,
   `${LAB_BASE}/learn`,
-  `${LAB_BASE}/passport`,
-  `${LAB_BASE}/growth`,
   `${LAB_BASE}/speak`,
   `${LAB_BASE}/voice`,
   `${LAB_BASE}/units`,
@@ -110,10 +122,7 @@ export const SITEMAP_PATHS = [
   `${LAB_BASE}/newsroom`,
   `${LAB_BASE}/warmup`,
   `${LAB_BASE}/search`,
-  `${LAB_BASE}/portfolio`,
-  `${LAB_BASE}/collection`,
   `${LAB_BASE}/write`,
-  `${LAB_BASE}/journey`,
   `${LAB_BASE}/vocabulary`,
   `${LAB_BASE}/grammar`,
   `${LAB_BASE}/reading-room`,
@@ -125,7 +134,6 @@ export const SITEMAP_PATHS = [
   `${LAB_BASE}/science-of-reading`,
   `${LAB_BASE}/science-of-reading/path`,
   `${LAB_BASE}/science-of-reading/subject-reading`,
-  `${LAB_BASE}/vocabulary/mastery`,
   `${LAB_BASE}/vocab-curriculum`,
   `${LAB_BASE}/language-studios`,
   // The video hub: a generated static page (scripts/generate-studio-videos.mjs), not an app route.
@@ -351,6 +359,37 @@ export function hubTitle(html) {
   );
 }
 
+const escHtml = (v) =>
+  String(v)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+const NOSCRIPT_RE = /<noscript><p class="panel">[^<]*needs JavaScript turned on\.<\/p><\/noscript>/;
+
+/**
+ * Per-route title, description and a readable summary for the lab shell, so a crawler, a link preview and a reader
+ * without JavaScript get this route's own words and not the shared shell's. The words are what the route itself renders
+ * (tools/generate-language-page-lab-seo.mjs). A personal-state route gets `noindex` instead. The page the browser
+ * runs is unchanged: the app sets its own title and heading once it starts.
+ */
+export function labSeoHtml(html, pathname) {
+  const key = pathname.replace(LAB_BASE, "").replace(/\/$/, "") || "/";
+  const seo = LAB_SEO[key];
+  if (NOINDEX_LAB_PATHS.includes(`${LAB_BASE}${key}`))
+    return html.replace("</head>", `<meta name="robots" content="noindex, follow" />\n</head>`);
+  if (!seo || key === "/") return html;
+  const title = `${seo.title} · ${LAB_BRAND.name}`;
+  const summary = `<noscript><main class="panel"><h1>${escHtml(seo.h1)}</h1><p>${escHtml(seo.description)}</p><p>The activities on this page need JavaScript. Without it, <a href="/practice/">practice sets</a>, <a href="/content/">content units</a>, <a href="/tools/">teacher tools</a> and <a href="/about/">about this site</a> still open as plain pages.</p></main></noscript>`;
+  return html
+    .replace(/<title>[^<]*<\/title>/, `<title>${escHtml(title)}</title>`)
+    .replace(
+      "</head>",
+      `<meta name="description" content="${escHtml(seo.description)}" />\n</head>`,
+    )
+    .replace(NOSCRIPT_RE, summary);
+}
+
 export function brandLabHtml(html, pathname) {
   // Front-layer pages carry their own title, canonical and share tags (tools/lp/site/layout.mjs).
   if (html.includes('<meta name="lp-front"')) return html;
@@ -380,9 +419,10 @@ export function brandLabHtml(html, pathname) {
       /(<a href="\/access-practice-lab\/" class="bh-home-link">[\s\S]*?<\/span>\s*)<span>ACCESS Practice Lab<\/span>/,
       `$1<span>${LAB_BRAND.name}</span>`,
     );
-  return titled.replace(
+  const described = labSeoHtml(titled, pathname);
+  return described.replace(
     "</head>",
-    `<link rel="canonical" href="${canonical}" />\n<meta property="og:site_name" content="${LAB_BRAND.name}" />\n<meta property="og:url" content="${canonical}" />\n${shareMeta(titled)}\n</head>`,
+    `<link rel="canonical" href="${canonical}" />\n<meta property="og:site_name" content="${LAB_BRAND.name}" />\n<meta property="og:url" content="${canonical}" />\n${shareMeta(described)}\n</head>`,
   );
 }
 

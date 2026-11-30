@@ -20,6 +20,7 @@ import {
   brandLabResponse,
   hubTitle,
   languagePageRoute,
+  NOINDEX_LAB_PATHS,
   OG_IMAGE_PATH,
   shareMeta,
   SITEMAP_PATHS,
@@ -294,7 +295,10 @@ await t("robots.txt and sitemap.xml are generated for the lab host and name only
     ),
   );
   assert.ok(!locs.some((l) => l === "https://thelanguagepage.com/wida-access/"));
-  assert.ok(locs.includes("https://thelanguagepage.com/access-practice-lab/portfolio"));
+  // The six personal-state routes render only what a visitor saved on their own device, so a crawler sees an empty shell:
+  // they answer as before, carry noindex (tools/language-page-lab-seo.test.mjs) and are not listed (2026-11-30).
+  for (const p of NOINDEX_LAB_PATHS)
+    assert.ok(!locs.includes(`https://thelanguagepage.com${p}`), `${p} should not be in the sitemap`);
   assert.ok(!locs.some((l) => l.includes("portfolio?")), "stateful family view is not a separate sitemap URL");
 });
 

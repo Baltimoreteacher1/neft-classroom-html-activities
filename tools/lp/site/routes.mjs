@@ -231,7 +231,7 @@ function about() {
 <h2>Who makes it</h2><p>The site is built by a Grade 6 math and ESOL teacher in Baltimore City Public Schools and is powered by <strong>EduWonderLab</strong>. Every practice item, frame and activity is original, written for this site.</p>
 <h2>What it is not</h2><p>The Language Page is not an official WIDA product and does not use WIDA test items. Practice here is modeled on the general style of the test, so students know what to expect, and aligned to the WIDA ELD Standards Framework, 2020 Edition.</p>
 <h2 id="sources">Sources</h2><p>Facts about WIDA ACCESS on this site were checked against WIDA's public pages and state documents on 2026-11-27. Anything not confirmed word for word is marked <span class="approx">approximate</span>, and standard codes not yet checked against the official source are marked <span class="approx">[VERIFY]</span>.</p>
-<h2 id="contact">Contact</h2><p>A public contact address has not been published yet. Teachers in Baltimore City can reach the team through their ESOL office. This page will list an address when one is available.</p>
+<h2 id="contact">Contact</h2><p>This site has no public email address or feedback form, because it collects nothing from visitors. Teachers in Baltimore City can reach the team through their ESOL office.</p>
 <h2>Also on this site</h2><ul><li><a href="/access-practice-lab/">The ACCESS Practice Lab</a>: hundreds more activities and practice tests.</li><li><a href="/access-teacher/">Teacher Hub</a>: class codes, WIDA data and practice tests.</li><li><a href="/access-practice-lab/method">How the Practice Lab works</a>.</li></ul>
 ${onPageDisclaimer()}
 </div>`;
