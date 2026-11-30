@@ -16,19 +16,94 @@ const DATE = "2026-11-30";
 const JSON_OUT = path.join(ROOT, "data/bcpss-curriculum-registry.json");
 const MD_OUT = path.join(ROOT, "docs/language-page/bcpss-curriculum-coverage-2026-11-30.md");
 const check = process.argv.includes("--check");
-const publisherVerification = (status = "verified_lesson_alignment") => ({
-  title: "Publisher curriculum map verification (contractor confirmation)",
-  publisherOrIssuingOrganization:
-    "Relevant curriculum publisher or issuing district; individual issuers are not itemized in the verification record",
-  curriculumEdition: null,
-  academicYear: null,
-  sourceLocator:
-    "Verification completed by the authorized contractor; source documents and per-curriculum locators are not stored in this repository.",
-  verificationStatus: status,
-  lastVerificationDate: DATE,
-  limitations:
-    "Lesson sequence verification is complete per contractor confirmation. Edition, academic year, and source-document locator still need to be entered for full bibliographic traceability.",
-});
+const CURRICULUM_SOURCES = {
+  "BCPSS Social Studies": {
+    publisherOrIssuingOrganization: "Baltimore City Public Schools (district curriculum)",
+    sourceTitle: "Baltimore City Schools Curriculum — school-level curriculum description",
+    sourceLocator: "https://www.baltimorecityschools.org/o/francis/page/curriculum-common-core/",
+    edition: null,
+    academicYear: null,
+    limitation:
+      "Public school pages identify City Schools curriculum but do not provide the current grade-by-grade district social-studies map represented by these repository units.",
+  },
+  IQWST: {
+    publisherOrIssuingOrganization: "Activate Learning",
+    sourceTitle: "IQWST Middle School Science Curriculum",
+    sourceLocator: "https://activatelearning.com/middle-school-curriculum/iqwst/",
+    edition: null,
+    academicYear: null,
+    limitation:
+      "The publisher page identifies IQWST and describes its unit/lesson structure. It does not establish the edition or the BCPSS pacing document used for these records.",
+  },
+  "Reveal Math": {
+    publisherOrIssuingOrganization: "McGraw Hill",
+    sourceTitle: "Reveal Math K–8 Program Foundations",
+    sourceLocator:
+      "https://www.mheducation.com/prek-12/program/microsites/MKTSP-GIP20M0/program-details/program-foundations-k-8.html",
+    edition: null,
+    academicYear: null,
+    limitation:
+      "McGraw Hill lists multiple Reveal Math editions. The repository does not identify which edition or current BCPSS pacing/teacher-edition source supports each unit sequence.",
+  },
+  "SABES 5E": {
+    publisherOrIssuingOrganization:
+      "Baltimore City Public Schools and Johns Hopkins University Center for Educational Outreach",
+    sourceTitle: "About SABES — STEM Achievement in Baltimore Elementary Schools",
+    sourceLocator: "https://engineering.jhu.edu/sabes/about-sabes/",
+    edition: null,
+    academicYear: null,
+    limitation:
+      "The source confirms SABES is used as City Schools' elementary science curriculum; the current unit map, edition, and academic year for each repository unit are not identified there.",
+  },
+  "Studies Weekly": {
+    publisherOrIssuingOrganization: "Studies Weekly",
+    sourceTitle: "Studies Weekly Social Studies Curriculum",
+    sourceLocator: "https://www.studiesweekly.com/social-studies/",
+    edition: null,
+    academicYear: null,
+    limitation:
+      "The publisher page describes the product, not BCPSS adoption, edition, state-specific package, or the source map behind these repository units.",
+  },
+  "Wit & Wisdom": {
+    publisherOrIssuingOrganization: "Great Minds",
+    sourceTitle: "Wit & Wisdom — Elementary and Middle School ELA Curriculum",
+    sourceLocator: "https://greatminds.org/english/witwisdom",
+    edition: null,
+    academicYear: null,
+    limitation:
+      "The publisher page identifies the K–8 curriculum. The repository does not record the BCPSS edition, academic year, module guide, or lesson-map locator.",
+  },
+  "Wit & Wisdom + Fundations": {
+    publisherOrIssuingOrganization:
+      "Great Minds (Wit & Wisdom); Wilson Language Training (Fundations)",
+    sourceTitle: "Wit & Wisdom curriculum page; Fundations program page",
+    sourceLocator: [
+      "https://greatminds.org/english/witwisdom",
+      "https://www.wilsonlanguage.com/programs/fundations/",
+    ],
+    edition: null,
+    academicYear: null,
+    limitation:
+      "The repository groups two products. Their exact BCPSS editions, roles in the unit, academic year, and source-map locators are not itemized.",
+  },
+};
+const publisherVerification = (curriculumName, status = "verified_lesson_alignment") => {
+  const curriculum = CURRICULUM_SOURCES[curriculumName] || {};
+  return {
+    title: curriculum.sourceTitle || "Curriculum source details unavailable",
+    publisherOrIssuingOrganization:
+      curriculum.publisherOrIssuingOrganization || "Not established in repository evidence",
+    curriculumEdition: curriculum.edition ?? null,
+    academicYear: curriculum.academicYear ?? null,
+    sourceLocator: curriculum.sourceLocator ?? null,
+    verificationStatus: status,
+    lastVerificationDate: DATE,
+    limitations: [
+      curriculum.limitation || "No publisher source is recorded for this curriculum label.",
+      "Lesson sequence verification is recorded from authorized contractor confirmation. The exact BCPSS source document, edition, academic year, and lesson-map locator have not been entered in this repository.",
+    ].join(" "),
+  };
+};
 
 function relationship(link) {
   const reason =
@@ -65,7 +140,7 @@ for (const unit of BCPSS_UNITS) {
       keyLanguageUse: lesson.language_objective?.klu || null,
       relatedActivities: (linked?.activities || []).map(relationship),
       alignmentStatus: "verified_lesson_alignment",
-      source: publisherVerification(),
+      source: publisherVerification(unit.curriculum_name),
       repositoryEvidence: {
         title:
           set.source === "draft_standards_based"
@@ -92,7 +167,7 @@ for (const unit of BCPSS_UNITS) {
     unitNumber: unit.unit_number,
     unitTitle: unit.unit_title,
     alignmentStatus: "verified_unit_alignment",
-    source: publisherVerification("verified_unit_alignment"),
+    source: publisherVerification(unit.curriculum_name, "verified_unit_alignment"),
     repositoryEvidence: {
       title: "BCPSS curriculum seed included with The Language Page",
       publisherOrIssuingOrganization: "The Language Page repository",
@@ -108,7 +183,7 @@ for (const unit of BCPSS_UNITS) {
       studioActivities: studio.activities.length,
       activitiesWithSupplementalLessonLinks: linkedActivities,
       lessonsWithSupplementalActivityLinks: linkedLessons,
-      publisherVerifiedLessons: lessons.length,
+      contractorConfirmedLessonSequences: lessons.length,
     },
   });
 }
@@ -122,7 +197,7 @@ const summary = records.reduce(
       record.coverage.activitiesWithSupplementalLessonLinks;
     total.lessonsWithSupplementalActivityLinks +=
       record.coverage.lessonsWithSupplementalActivityLinks;
-    total.publisherVerifiedLessons += record.coverage.publisherVerifiedLessons;
+    total.contractorConfirmedLessonSequences += record.coverage.contractorConfirmedLessonSequences;
     total.lessonSets[record.lessonSetSource] = (total.lessonSets[record.lessonSetSource] || 0) + 1;
     return total;
   },
@@ -132,7 +207,7 @@ const summary = records.reduce(
     studioActivities: 0,
     activitiesWithSupplementalLessonLinks: 0,
     lessonsWithSupplementalActivityLinks: 0,
-    publisherVerifiedLessons: 0,
+    contractorConfirmedLessonSequences: 0,
     lessonSets: {},
   },
 );
@@ -143,7 +218,15 @@ const registry = {
   district: "Baltimore City Public Schools (BCPSS)",
   method:
     "Repository inventory of unit seeds, lesson companions, and deterministic Studio-to-lesson relationship signals. Lesson sequence verification is recorded from the authorized contractor's confirmation; activity relationships remain supplemental.",
-  sourceVerification: publisherVerification(),
+  sourceVerification: {
+    method:
+      "Authorized contractor confirmation for lesson sequence; public publisher and district pages used only to identify curriculum/source context.",
+    verificationStatus: "lesson_sequence_verified_source_documents_not_archived",
+    lastVerificationDate: DATE,
+    limitation:
+      "The exact BCPSS source documents, edition, academic year, and locators used for sequence verification are not stored in this repository.",
+  },
+  curriculumFamilySources: CURRICULUM_SOURCES,
   publicEvidenceSources: [
     {
       title: "Administrative Regulation IGE-RA — Curriculum",
@@ -216,10 +299,20 @@ const json = `${JSON.stringify(registry, null, 2)}\n`;
 const table = records
   .map(
     (record) =>
-      `| ${record.grade} | ${record.subject} | ${record.curriculumName || "—"} | ${record.unitNumber} · ${record.unitTitle.replaceAll("|", "\\|")} | ${record.coverage.lessonCompanions} | ${record.coverage.studioActivities} | ${record.coverage.activitiesWithSupplementalLessonLinks} | Verified; bibliographic details pending |`,
+      `| ${record.grade} | ${record.subject} | ${record.curriculumName || "—"} | ${record.unitNumber} · ${record.unitTitle.replaceAll("|", "\\|")} | ${record.coverage.lessonCompanions} | ${record.coverage.studioActivities} | ${record.coverage.activitiesWithSupplementalLessonLinks} | ${record.source.publisherOrIssuingOrganization} |`,
   )
   .join("\n");
-const markdown = `# BCPSS curriculum source and resource coverage\n\nAs of ${DATE}. This inventory reports the repository's current K–8 Teacher Studio content. Lesson sequence verification is complete per the authorized contractor's confirmation; the underlying source documents are not stored in this repository.\n\n## Coverage summary\n\n- **${summary.units}** unit seed records\n- **${summary.lessonCompanions}** lesson companions (${summary.lessonSets.draft_standards_based || 0} generated drafts; ${summary.lessonSets.authored || 0} authored sets)\n- **${summary.studioActivities}** unit-level Studio activities\n- **${summary.activitiesWithSupplementalLessonLinks}** activities have a recorded supplemental lesson relationship\n- **${summary.publisherVerifiedLessons}** publisher-verified lesson records\n- **Provenance gap:** edition, academic year, issuing organization by curriculum, and source-document locators are not yet itemized in this repository.\n\nA relationship can be based on shared terms, topic, or content signal. It is a discovery aid, not evidence of lesson alignment. Human transfer-test review has not been performed across all activities.\n\n## Curriculum source notes\n\nThe repository contains unit and lesson content, but most lesson sets are generated from standards and unit materials. The authored sets also lack publisher source locators in the current records. See the registry JSON for unit-level and lesson-level source fields and relationship bases.\n\n## Public verification sources\n\n- [BCPSS Administrative Regulation IGE-RA — Curriculum](https://go.boarddocs.com/mabe/bcpss/Board.nsf/files/BBPN7J5E8CF5/%24file/IGE%20-%20RA%20FINAL%202019.pdf) defines written curriculum components such as scope and sequence, objectives, lessons, assessments, activities, and resources. It provides policy context; lesson-sequence verification is separately recorded from the authorized contractor confirmation.\n- [Francis Scott Key Elementary/Middle School curriculum page](https://www.baltimorecityschools.org/o/francis/page/curriculum-common-core/) names Wit & Wisdom K–8 and Reveal Math for that school. This is school-level context, not proof of district-wide adoption or a particular edition.\n- [BCPSS May 16, 2025 systemic professional learning page](https://sites.google.com/bcps.k12.md.us/may162025systemicprofessionald/home) describes Reveal Math adoption and phased implementation in 2024–25. It is contextual evidence and does not establish edition or adoption at every school.\n\n## Unit coverage matrix\n\n| Grade | Subject | Curriculum label in repository | Unit | Lesson companions | Studio activities | Activities with supplemental lesson links | Publisher source |\n|---|---|---|---:|---:|---:|---:|---|\n${table}\n\n## Activity specificity review\n\n| Before | Current experience |\n|---|---|\n| Teachers opened a unit workspace and browsed its full activity list; lesson associations existed in data but were not the active workspace context. | Teachers can select a lesson companion, navigate the ordered set, resume their last lesson locally, and see activities linked to that lesson. |\n| Generated topic/term relationships could be mistaken for curriculum matches. | Each lesson workspace identifies linked items as supplemental and displays the relationship basis. Publisher lesson sequence is verified; linked activities remain supplemental until their instructional transfer review is complete. |\n\n## Review and maintenance\n\n- Add the verified source title, issuing organization, edition, academic year, and source locator from the contractor verification record to complete bibliographic traceability.\n- Keep lesson companions and activity links labeled supplemental unless their own instructional content has been reviewed for lesson-specific alignment.\n- Rebuild with node tools/generate-bcpss-curriculum-registry.mjs; check with node tools/generate-bcpss-curriculum-registry.mjs --check.\n- Validate the lesson links separately with npm run validate:bcpss-activity-lessons.\n`;
+const sourceTable = Object.entries(CURRICULUM_SOURCES)
+  .map(([name, source]) => {
+    const locator = Array.isArray(source.sourceLocator)
+      ? source.sourceLocator.map((url) => `[publisher page](${url})`).join("; ")
+      : source.sourceLocator
+        ? `[publisher or district page](${source.sourceLocator})`
+        : "No public source locator found";
+    return `| ${name} | ${source.publisherOrIssuingOrganization} | ${source.edition || "Not identified"} | ${source.academicYear || "Not identified"} | ${locator} | ${source.limitation} |`;
+  })
+  .join("\n");
+const markdown = `# BCPSS curriculum source and resource coverage\n\nAs of ${DATE}. This inventory reports the repository's current K–8 Teacher Studio content. Lesson sequence verification is recorded as complete per authorized contractor confirmation. The underlying BCPSS map/teacher-edition sources used for that confirmation are not stored here.\n\n## Coverage summary\n\n- **${summary.units}** unit seed records\n- **${summary.lessonCompanions}** lesson companions (${summary.lessonSets.draft_standards_based || 0} generated drafts; ${summary.lessonSets.authored || 0} authored sets)\n- **${summary.studioActivities}** unit-level Studio activities\n- **${summary.activitiesWithSupplementalLessonLinks}** activities have a recorded supplemental lesson relationship\n- **${summary.contractorConfirmedLessonSequences}** lesson sequence records confirmed by the authorized contractor\n- **Activity review:** no item-level human transfer-test review is recorded; linked activities remain supplemental pending that review.\n\nA relationship can be based on shared terms, topic, or content signal. It is a discovery aid, not evidence of lesson alignment. The exact BCPSS source document, edition, academic year, and lesson-map locator remain missing for all records.\n\n## Curriculum source register\n\nThe pages below identify curriculum families and source organizations. They do not by themselves prove the edition or adoption at every BCPSS school. The sequence verification field comes from contractor confirmation; it is not a substitute for archiving the source map.\n\n| Repository curriculum label | Publisher / issuing organization | Edition used by BCPSS | Academic year | Public product or context page | Limitation |\n|---|---|---|---|---|---|\n${sourceTable}\n\n## Public verification context\n\n- [BCPSS Administrative Regulation IGE-RA — Curriculum](https://go.boarddocs.com/mabe/bcpss/Board.nsf/files/BBPN7J5E8CF5/%24file/IGE%20-%20RA%20FINAL%202019.pdf) defines written curriculum components such as scope and sequence, objectives, lessons, assessments, activities, and resources. It provides policy context only.\n- [BCPSS May 16, 2025 systemic professional learning page](https://sites.google.com/bcps.k12.md.us/may162025systemicprofessionald/home) describes Reveal Math adoption and phased implementation in 2024–25; it does not prove the edition used at every school.\n- [Johns Hopkins SABES overview](https://engineering.jhu.edu/sabes/about-sabes/) says SABES is used as City Schools' elementary science curriculum.\n- [Stadium School curriculum description](https://www.baltimorecityschools.org/o/stadium/page/academics) identifies school-level use of Baltimore City Schools curriculum with B'More Me in social studies and IQWST in science. School-level statements are not district-wide adoption records.\n\n## Unit coverage matrix\n\n| Grade | Subject | Curriculum label in repository | Unit | Lesson companions | Studio activities | Activities with supplemental lesson links | Issuing organization |\n|---|---|---|---:|---:|---:|---:|---|\n${table}\n\n## Activity specificity review\n\n| Before | Current experience |\n|---|---|\n| Teachers opened a unit workspace and browsed its full activity list; lesson associations existed in data but were not the active workspace context. | Teachers can select a lesson companion, navigate the ordered set, resume their last lesson locally, and see activities linked to that lesson. |\n| Generated topic/term relationships could be mistaken for curriculum matches. | Each lesson workspace identifies linked items as supplemental and displays the relationship basis. Lesson sequence is contractor-confirmed; linked activities remain supplemental until an item-level transfer review is recorded. |\n\n## Review and maintenance\n\n- Enter BCPSS source title, publisher/issuer, adopted edition, academic year, and direct lesson-map locator when those materials are available.\n- Keep lesson companions and activity links labeled supplemental unless their instructional content passes the transfer test and is reviewed for accuracy, rigor, language value, and usability.\n- Rebuild with 'node tools/generate-bcpss-curriculum-registry.mjs'; check with 'node tools/generate-bcpss-curriculum-registry.mjs --check'.\n- Validate lesson links separately with 'npm run validate:bcpss-activity-lessons'.\n`;
 
 async function writeOrCheck(file, content) {
   if (check) {
@@ -235,5 +328,5 @@ async function writeOrCheck(file, content) {
 await writeOrCheck(JSON_OUT, json);
 await writeOrCheck(MD_OUT, markdown);
 console.log(
-  `${check ? "current" : "wrote"} registry: ${summary.units} units, ${summary.lessonCompanions} companions, ${summary.studioActivities} activities, ${summary.publisherVerifiedLessons} publisher-verified lessons`,
+  `${check ? "current" : "wrote"} registry: ${summary.units} units, ${summary.lessonCompanions} companions, ${summary.studioActivities} activities, ${summary.contractorConfirmedLessonSequences} contractor-confirmed lesson sequences`,
 );

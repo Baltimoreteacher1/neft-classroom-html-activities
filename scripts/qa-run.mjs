@@ -310,6 +310,17 @@ const COVERAGE = [
     /^(scripts\/audit-curriculum|tools\/audit-internal-links)\.mjs$/,
     ["audit:links", "audit", "validate:js-syntax", "check"],
   ],
+  // BCPSS lesson-source registry and item-level supplemental activity audit generators.
+  [
+    /^tools\/generate-bcpss-(curriculum-registry|activity-specificity-audit)\.mjs$/,
+    [
+      "validate:bcpss-curriculum-registry",
+      "validate:bcpss-activity-audit",
+      "validate:bcpss-activity-lessons",
+      "validate:js-syntax",
+      "check",
+    ],
+  ],
   [/^docs\/bcpss-premium-audit-\d{4}-\d{2}-\d{2}\.md$/, ["check"]],
   // The Language Page award-panel audit and its companion build prompt: prose read by people and agents, never
   // served (copyStandaloneHtml strips .md) and read by no gate.
