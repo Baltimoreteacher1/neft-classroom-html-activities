@@ -457,7 +457,7 @@ ok(
   "the Language story groups results into comparable eras",
 );
 await sub("family");
-const familyText = page.locator('[data-family-message]');
+const familyText = page.locator("[data-family-message]");
 await familyText.fill("We will celebrate the ideas your child shares in class.");
 ok(
   (await page.locator("[data-family-preview]").innerText()) ===
@@ -476,7 +476,7 @@ ok(
 );
 await page.click('[data-subnav="en"]');
 ok(
-  (await page.locator('[data-family-message]').inputValue()) ===
+  (await page.locator("[data-family-message]").inputValue()) ===
     "We will celebrate the ideas your child shares in class.",
   "family messages persist separately by language on this device",
 );

@@ -34,7 +34,11 @@ import {
   undoImport,
   validateDrafts,
 } from "../access-teacher/predictive/import.js";
-import { classSummary, comparableSteps, domainProfile } from "../access-teacher/predictive/interpret.js";
+import {
+  classSummary,
+  comparableSteps,
+  domainProfile,
+} from "../access-teacher/predictive/interpret.js";
 import { findingsFor } from "../access-teacher/predictive/planner.js";
 import { qualityReport } from "../access-teacher/predictive/quality.js";
 import { fromStored, recordsOf, validateDraft } from "../access-teacher/predictive/records.js";
@@ -264,7 +268,11 @@ test("grade-specific proficiency levels are not compared across grades or withou
   const differentGrades = comparableSteps(student([6, 7]))[0];
   assert.equal(differentGrades.levelsComparable, false);
   assert.equal(differentGrades.rows.find((r) => r.key === "Reading").levelChange, null);
-  assert.equal(differentGrades.scalesComparable, true, "same-regime scale scores remain comparable across grades");
+  assert.equal(
+    differentGrades.scalesComparable,
+    true,
+    "same-regime scale scores remain comparable across grades",
+  );
   assert.equal(differentGrades.rows.find((r) => r.key === "Reading").scaleChange, 20);
   assert.match(differentGrades.why, /grade-specific/);
 
@@ -276,7 +284,11 @@ test("grade-specific proficiency levels are not compared across grades or withou
     { id: "G1", name: "One", official: [{ year: "2024-25", grade: 6, levels: { Reading: 3 } }] },
     { id: "G2", name: "Two", official: [{ year: "2024-25", grade: 7, levels: { Reading: 3 } }] },
   ]);
-  assert.equal(grouped.groups.length, 2, "class summaries keep different grades in separate groups");
+  assert.equal(
+    grouped.groups.length,
+    2,
+    "class summaries keep different grades in separate groups",
+  );
 });
 
 test("descriptive level trends require the same known tested grade", () => {
