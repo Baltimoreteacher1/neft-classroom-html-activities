@@ -10,4 +10,4 @@ Problems retain their lesson-authored order. The quick optional disclosure can r
 
 Focused coverage: `tools/homework-family-experience.test.mjs` checks selection, problem counts, preference restoration, and fallback markup. `tools/verify-family-experience-browser.mjs --lesson=6-6` checks the phone flow, all three problem sets, local restoration after reload, Spanish, the single-stop layout, and desktop rendering.
 
-The step navigation remains a linear progress track; this change does not add the circular progress ring described in the larger roadmap.
+The step navigation remains a linear progress track here. The single-card flow with a circular progress ring, bottom Back / Next, one More entry and the English / Español / side-by-side toggle with tap-to-peek is the flagged layer `family_tonight_flow` that builds on these time choices: see `docs/specs/tonight-flow.md`.

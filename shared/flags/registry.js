@@ -423,6 +423,19 @@ const registry = {
       sendsStudentContent: false,
       requires: [],
     },
+    {
+      key: "family_tonight_flow",
+      description:
+        "Family Practice Tonight flow: the homework page shows one problem at a time with a progress ring, large Back/Next buttons, a single More entry and a true English / Spanish / side-by-side toggle with tap-to-peek. Every other part of the page is unchanged when off; the same problems, nothing leaves the device.",
+      owner: "family-practice",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
   ],
 };
 

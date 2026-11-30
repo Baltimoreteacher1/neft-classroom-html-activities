@@ -113,6 +113,7 @@ import {
 } from "./lib/homework-shared-assets.mjs";
 import { renderStudioButtons, STUDIO_JS } from "./lib/homework-studio.mjs";
 import { STUDIO_PLUS_JS } from "./lib/homework-studio-plus-js.mjs";
+import { TONIGHT_BOOT_JS, tonightFiles } from "./lib/homework-tonight.mjs";
 import { renderPrintFooter, renderProblemAsk } from "./lib/homework-v3-learn.mjs";
 import { V3_LEARN_JS } from "./lib/homework-v3-learn-assets.mjs";
 import { VOICE_JS } from "./lib/homework-voice.mjs";
@@ -1670,6 +1671,7 @@ ${HERO_JS}
 ${DOMINO_DUO_JS}
 ${VISUAL_LABS_JS}${lessonId === "6-6" ? `\n${SAME_VALUE_LAB_JS}` : ""}
 ${MATH_INPUT_JS}
+${TONIGHT_BOOT_JS}
 // Sound engine
 let soundEnabled = true;
 let audioCtx = null;
@@ -4675,7 +4677,7 @@ function main() {
       sharedVocabEntries(),
     );
     Object.assign(sharedFiles, split.files);
-    Object.assign(sharedFiles, radarAssets(id)?.files);
+    Object.assign(sharedFiles, radarAssets(id)?.files, tonightFiles());
     const normalizedHtml = split.html;
     // --check: report drift, write nothing. This page does NOT run in
     // `npm run build`, so it rots whenever a config field it renders is added

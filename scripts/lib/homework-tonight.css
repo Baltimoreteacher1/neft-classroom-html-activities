@@ -1,0 +1,312 @@
+/* Tonight flow: one card at a time on the family homework page. Injected by the hashed runtime only when the flow is
+   on for this device, so a page with the flag off carries none of it. Tokens only (assets/design/family/tokens.css):
+   light, dark and high contrast follow the reader's choice. */
+
+/* !important (documented i18n/a11y): these rules sit in the FIRST cascade layer, because among !important
+   declarations the earliest layer wins, and body.css (layer patterns) removes the language a family did not
+   pick with its own !important. What is hidden here must stay hidden, and a peeked phrase must show. */
+@layer reset {
+  [data-tn-off] {
+    display: none !important;
+  }
+  .hw-tn-ui[hidden],
+  .hw-tn-return[hidden] {
+    display: none !important;
+  }
+  body.hw-tn-flow.lang-mode-en [data-tn-peek] > .lang-es,
+  body.hw-tn-flow.lang-mode-en [data-tn-peek-all] .lang-es,
+  body.hw-tn-flow.lang-mode-es [data-tn-peek] > .lang-en,
+  body.hw-tn-flow.lang-mode-es [data-tn-peek-all] .lang-en {
+    display: block !important;
+  }
+  body.hw-tn-flow.lang-mode-en [data-tn-peek-all] button .lang-es,
+  body.hw-tn-flow.lang-mode-es [data-tn-peek-all] button .lang-en {
+    display: inline !important;
+  }
+  @media print {
+    .hw-tn-ui,
+    .hw-tn-return {
+      display: none !important;
+    }
+  }
+}
+body.hw-tn-flow {
+  padding-block-start: 5.25rem;
+  padding-block-end: 6.25rem;
+}
+/* The page lays its tab nav and panels in two columns; with the nav off the path the panel would fall into the narrow
+   one. The flow is one centred column on every screen. */
+body.hw-tn-flow .container,
+body.hw-tn-flow .homework-tabs-shell {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 44rem;
+  margin-inline: auto;
+}
+body.hw-tn-home .hw-tn-homerow {
+  display: block;
+}
+
+/* ---- top bar: progress ring, language, More ---- */
+.hw-tn-top {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: var(--fm-z-bar);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fm-space-1) var(--fm-space-3);
+  padding: var(--fm-space-2) max(var(--fm-space-3), calc((100% - 44rem) / 2));
+  background: var(--fm-raised);
+  border-block-end: 1px solid var(--fm-border);
+  box-shadow: var(--fm-shadow-raised);
+}
+.hw-tn-ring {
+  flex: none;
+  inline-size: 3rem;
+  block-size: 3rem;
+}
+.hw-tn-ring__track {
+  stroke: var(--fm-border-strong);
+}
+.hw-tn-ring__arc {
+  stroke: var(--fm-accent-ink);
+}
+.hw-tn-ring__n {
+  fill: var(--fm-text);
+  font-family: var(--fm-font-text);
+  font-size: var(--fm-fs-sm);
+  font-weight: var(--fm-fw-bold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hw-tn-ring__arc {
+    transition: stroke-dashoffset var(--fm-dur-3) var(--fm-ease);
+  }
+}
+.hw-tn-lang {
+  display: inline-flex;
+  flex: 1 1 auto;
+  max-inline-size: 22rem;
+  justify-content: center;
+  border: 1px solid var(--fm-border-strong);
+  border-radius: var(--fm-radius-pill);
+  overflow: hidden;
+  background: var(--fm-surface);
+}
+.hw-tn-lang button {
+  flex: 1 1 0;
+  min-block-size: var(--fm-target-min);
+  min-inline-size: var(--fm-target-min);
+  padding-inline: var(--fm-space-2);
+  border: 0;
+  background: transparent;
+  color: var(--fm-text);
+  font: inherit;
+  font-size: var(--fm-fs-sm);
+  font-weight: var(--fm-fw-semibold);
+  cursor: pointer;
+}
+.hw-tn-lang button {
+  white-space: nowrap;
+}
+.hw-tn-lang button[data-tn-mode="bilingual"] {
+  flex-grow: 1.6;
+}
+.hw-tn-lang button[aria-pressed="true"] {
+  background: var(--fm-accent-ink);
+  color: var(--fm-on-primary);
+}
+.hw-tn-morebtn {
+  flex: none;
+  min-block-size: var(--fm-target-min);
+}
+.hw-tn-hint {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--fm-text-muted);
+  font-size: var(--fm-fs-sm);
+  line-height: var(--fm-lh-ui);
+}
+body.lang-mode-bilingual .hw-tn-hint {
+  display: none;
+}
+
+/* ---- bottom bar: Back, peek, Next, where a thumb rests ---- */
+.hw-tn-bar {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: var(--fm-z-bar);
+  display: flex;
+  gap: var(--fm-space-2);
+  padding: var(--fm-space-2) max(var(--fm-space-3), calc((100% - 44rem) / 2))
+    calc(var(--fm-space-2) + env(safe-area-inset-bottom, 0px));
+  background: var(--fm-raised);
+  border-block-start: 1px solid var(--fm-border);
+  box-shadow: var(--fm-shadow-sheet);
+}
+.hw-tn-bar .fm-btn {
+  min-block-size: 3.5rem;
+  font-size: var(--fm-fs-lg);
+}
+.hw-tn-back {
+  flex: 0 0 auto;
+  min-inline-size: 5.5rem;
+}
+.hw-tn-peekbtn {
+  flex: 0 0 auto;
+  min-inline-size: 3.5rem;
+  font-size: var(--fm-fs-md);
+}
+.hw-tn-peekbtn[aria-pressed="true"] {
+  background: var(--fm-accent-tint);
+  border-color: var(--fm-accent-ink);
+}
+.hw-tn-next {
+  flex: 1 1 0;
+}
+body.lang-mode-bilingual .hw-tn-peekbtn {
+  display: none;
+}
+
+/* The math keypad button and the toast sit above the bar, not under it. */
+body.hw-tn-flow .mathpad-fab {
+  inset-block-end: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---- tap any phrase to peek at the other language, in place ---- */
+[data-tn-phrase] {
+  cursor: help;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+[data-tn-phrase]:focus-visible {
+  outline: var(--fm-focus-width) solid var(--fm-focus);
+  outline-offset: var(--fm-focus-offset);
+}
+body.hw-tn-flow.lang-mode-en [data-tn-peek] > .lang-es,
+body.hw-tn-flow.lang-mode-en [data-tn-peek-all] .lang-es,
+body.hw-tn-flow.lang-mode-es [data-tn-peek] > .lang-en,
+body.hw-tn-flow.lang-mode-es [data-tn-peek-all] .lang-en {
+  margin-block: var(--fm-space-2);
+  padding: var(--fm-space-2) var(--fm-space-3);
+  border-inline-start: 4px solid var(--fm-accent-ink);
+  border-radius: var(--fm-radius-sm);
+  background: var(--fm-info-tint);
+  color: var(--fm-info-ink);
+  font-size: var(--fm-fs-md);
+  font-weight: var(--fm-fw-regular);
+}
+body.hw-tn-flow.lang-mode-en [data-tn-peek-all] button .lang-es,
+body.hw-tn-flow.lang-mode-es [data-tn-peek-all] button .lang-en {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* ---- side by side, only when a family chooses it ---- */
+body.hw-tn-flow.lang-mode-bilingual
+  :is(.problem-stem, .coach-step-help):has(> .lang-en):has(> .lang-es) {
+  display: grid;
+  gap: var(--fm-space-2);
+}
+body.hw-tn-flow.lang-mode-bilingual :is(.problem-stem, .coach-step-help) > .lang-es {
+  padding-block-start: var(--fm-space-2);
+  border-block-start: 1px solid var(--fm-border);
+}
+@media (min-width: 40rem) {
+  body.hw-tn-flow.lang-mode-bilingual
+    :is(.problem-stem, .coach-step-help):has(> .lang-en):has(> .lang-es) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--fm-space-4);
+  }
+  body.hw-tn-flow.lang-mode-bilingual :is(.problem-stem, .coach-step-help) > .lang-es {
+    padding-block-start: 0;
+    padding-inline-start: var(--fm-space-4);
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--fm-border);
+  }
+}
+
+/* ---- Home: the hero, plus one More entry ---- */
+.hw-tn-homerow {
+  display: none;
+  margin-block: var(--fm-space-4);
+  padding-inline: var(--fm-space-3);
+}
+
+/* ---- finished card ---- */
+.hw-tn-done {
+  margin: var(--fm-space-4) var(--fm-space-3);
+  padding: var(--fm-space-5) var(--fm-space-4);
+  border: 1px solid var(--fm-border);
+  border-radius: var(--fm-radius-lg);
+  background: var(--fm-raised);
+  box-shadow: var(--fm-shadow-raised);
+  color: var(--fm-text);
+}
+.hw-tn-done h2 {
+  margin-block: 0 var(--fm-space-2);
+  font-family: var(--fm-font-display);
+  font-size: var(--fm-fs-xl);
+  line-height: var(--fm-lh-heading);
+}
+.hw-tn-done p {
+  margin-block: 0 var(--fm-space-4);
+  line-height: var(--fm-lh-body);
+}
+.hw-tn-done__actions {
+  display: grid;
+  gap: var(--fm-space-2);
+}
+.hw-tn-done .fm-btn {
+  min-block-size: 3.5rem;
+}
+
+/* ---- More sheet ---- */
+.hw-tn-more-list {
+  display: grid;
+  gap: var(--fm-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hw-tn-more .fm-btn {
+  min-block-size: var(--fm-target-min);
+  justify-content: flex-start;
+}
+.hw-tn-time {
+  display: grid;
+  gap: var(--fm-space-2);
+  margin-block-end: var(--fm-space-4);
+}
+.hw-tn-time p {
+  margin: 0;
+  font-weight: var(--fm-fw-semibold);
+}
+.hw-tn-time-opts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--fm-space-2);
+}
+.hw-tn-time-opts .fm-btn {
+  justify-content: center;
+}
+.hw-tn-time-opts [aria-pressed="true"] {
+  border: 2px solid var(--fm-accent-ink);
+  background: var(--fm-accent-tint);
+}
+
+/* ---- a way back from the whole page ---- */
+.hw-tn-return {
+  position: fixed;
+  inset-block-end: calc(var(--fm-space-3) + env(safe-area-inset-bottom, 0px));
+  inset-inline-end: var(--fm-space-3);
+  z-index: var(--fm-z-bar);
+  min-block-size: var(--fm-target-min);
+  box-shadow: var(--fm-shadow-float);
+}
