@@ -1,4 +1,4 @@
-import { check } from "../../engine/core/algebra/index.js";
+import { check } from "@eduwonderlab/engine/core/algebra/index.js";
 
 /** Exact equivalence with the canonical algebra engine; an unreadable or undecidable pair throws so it is never guessed. */
 function compareExpressions(left, right) {
