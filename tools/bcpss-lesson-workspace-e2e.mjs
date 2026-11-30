@@ -53,6 +53,43 @@ try {
     (await page.locator(".stt-related-row").count()) > 0,
     "lesson-specific supplemental connections render",
   );
+  const mappedActivity = page.locator(".stt-row").filter({ hasText: "Mural Paint Mix" }).first();
+  const activityMap = mappedActivity.locator(".stt-activity-map");
+  assert.match(
+    await activityMap.innerText(),
+    /Lesson 2 · Explain why two ratios are equivalent[\s\S]*Lesson skill: explain why two ratios are equivalent with a because sentence[\s\S]*Matched concept terms: equivalent ratio, both, because, ratio[\s\S]*Standard: 6\.RP\.A\.3, 6\.RP\.A\.3a[\s\S]*Supplemental link · Shared lesson vocabulary/,
+    "the activity library shows the linked lesson, its skill, concepts, standard, and relationship signal",
+  );
+  assert.match(
+    await activityMap.locator("a").first().getAttribute("href"),
+    /lesson=g6-math-u2-l02/,
+    "activity relationship opens its linked lesson context",
+  );
+  const activityAccessibility = await new AxeBuilder({ page })
+    .include(".stt-activity-map")
+    .analyze();
+  assert.deepEqual(
+    activityAccessibility.violations,
+    [],
+    "activity lesson, skill, and concept links have no axe violations",
+  );
+  await activityMap.locator("a").first().click();
+  await page.waitForFunction(
+    (lesson) =>
+      new URL(location.href).searchParams.get("lesson") === lesson &&
+      document.querySelector("#lessonContextSelect")?.value === lesson,
+    SECOND,
+  );
+  assert.equal(
+    await page.locator("#lessonContextSelect").inputValue(),
+    SECOND,
+    "opening an activity's lesson link selects that lesson",
+  );
+  await page.locator("#previousLessonBtn").click();
+  await page.waitForFunction(
+    (lesson) => new URL(location.href).searchParams.get("lesson") === lesson,
+    FIRST,
+  );
   const accessibility = await new AxeBuilder({ page }).include("#lessonContextBar").analyze();
   assert.deepEqual(
     accessibility.violations,

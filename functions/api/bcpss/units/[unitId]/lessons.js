@@ -22,6 +22,8 @@ export const onRequest = handler({
         module: moduleOf(facts),
         lessons: set.lessons.map((l) => ({
           ...summarize(l),
+          content_objective: l.content_objective || "",
+          standards: l.standards || [],
           ...lessonLinkFields(links, l.id),
           module_week: lessonWeek(facts, l.id),
         })),

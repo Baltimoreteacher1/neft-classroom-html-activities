@@ -1273,7 +1273,13 @@ function renderTabPanels() {
       }
     : null;
   const lessonContext = { lesson, lessonSetSource: state.lessonSetSource };
-  renderStudioTab($("#panel-studio"), { detail, wida, lesson, lessonSetSource: state.lessonSetSource });
+  renderStudioTab($("#panel-studio"), {
+    detail,
+    wida,
+    lesson,
+    lessons: state.lessons,
+    lessonSetSource: state.lessonSetSource,
+  });
   renderOverview($("#panel-overview"), { detail, wida, ...lessonContext });
   renderCompanionTab($("#panel-plan"), {
     detail,

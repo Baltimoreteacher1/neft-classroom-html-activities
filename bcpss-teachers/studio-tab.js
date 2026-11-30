@@ -97,10 +97,43 @@ const studioUrl = (unitId, wida, index) => {
   return `/bcpss-teachers/language-studio/?${params}`;
 };
 
+const lessonContextUrl = (unitId, lessonId, wida) => {
+  const params = new URLSearchParams({ unit: unitId, lesson: lessonId, tab: "studio", wida });
+  return `/bcpss-teachers/?${params}`;
+};
+
 const exportUrl = (unitId, part, format, wida) =>
   `/api/bcpss/export/${encodeURIComponent(unitId)}?format=${format}&part=${part}&wida=${wida}${format === "html" ? "" : "&download=1"}`;
 
-function activityRow(a, i, unitId, wida) {
+function activityLessonLinks(activity, unitId, wida, lessonById) {
+  const links = (activity.lessons || []).map((link) => {
+    const lesson = lessonById.get(link.id);
+    if (!lesson) return "";
+    const objective = lesson.language_objective || {};
+    const skill = objective.function || lesson.function || objective.klu || lesson.klu || "";
+    const concept = lesson.content_objective || lesson.concept || "";
+    const terms = link.terms || [];
+    const signal =
+      link.how === "uses"
+        ? "Exact activity named in lesson companion"
+        : link.how === "terms"
+          ? "Shared lesson vocabulary"
+          : "Topic similarity · review fit before assigning";
+    const standards = Array.isArray(lesson.standards) ? lesson.standards : [];
+    return `
+      <li class="stt-activity-map__item">
+        <a href="${lessonContextUrl(unitId, lesson.id, wida)}">Lesson ${esc(lesson.sequence)} · ${esc(lesson.title)}</a>
+        ${skill ? `<small><b>Lesson skill:</b> ${esc(skill)}</small>` : ""}
+        ${terms.length ? `<small><b>Matched concept terms:</b> ${terms.map(esc).join(", ")}</small>` : concept ? `<small><b>Lesson concept:</b> ${esc(concept)}</small>` : ""}
+        ${standards.length ? `<small><b>Standard:</b> ${standards.map(esc).join(", ")}</small>` : ""}
+        <small class="stt-activity-map__signal">Supplemental link · ${signal}</small>
+      </li>`;
+  }).filter(Boolean);
+  if (!links.length) return `<small class="stt-activity-map__empty">No lesson link recorded yet.</small>`;
+  return `<ul class="stt-activity-map" aria-label="Lessons, skills, and concepts for ${esc(activity.title)}">${links.join("")}</ul>`;
+}
+
+function activityRow(a, i, unitId, wida, lessonById) {
   const pick = { kind: "sa", index: i + 1, title: a.title };
   return `
     <li class="stt-row stt-row--pick stt-row--${esc(a.domain.toLowerCase())}">
@@ -110,6 +143,7 @@ function activityRow(a, i, unitId, wida) {
         <b>${esc(a.title)}</b>
         <span>${esc(a.mission)}</span>
         <small>${esc(a.domain)} · ${esc(a.minutes)} min · ${esc(a.grouping)}</small>
+        ${activityLessonLinks(a, unitId, wida, lessonById)}
       </div>
       <div class="stt-actions">
         <a class="stt-play" href="${studioUrl(unitId, wida, i + 1)}">Play</a>
@@ -214,7 +248,7 @@ function bindSection(section, unitId, wida) {
   });
 }
 
-export function renderStudioTab(panel, { detail, wida, lesson = null, lessonSetSource = "" }) {
+export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = [], lessonSetSource = "" }) {
   const studio = detail?.studio;
   const unit = detail?.unit;
   if (!studio || !unit) {
@@ -225,7 +259,8 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessonSetS
     d,
     n: studio.activities.filter((a) => a.domain === d).length,
   })).filter((x) => x.n);
-  const rows = studio.activities.map((a, i) => activityRow(a, i, unit.id, wida)).join("");
+  const lessonById = new Map(lessons.map((item) => [item.id, item]));
+  const rows = studio.activities.map((a, i) => activityRow(a, i, unit.id, wida, lessonById)).join("");
   const lessonActivities = lesson?.studio_activities || lesson?.activities || [];
   const relatedRows = lesson
     ? lessonActivities.map((link) => {
