@@ -135,7 +135,7 @@ export const EXPECTED_C = {
 
 export const LISTED_C = {
   "studio-task": 56,
-  twr: 132,
+  twr: 138,
   "talk-table": 20,
   warmup: 24,
   "subject-reading": 5,

@@ -105,8 +105,8 @@ export const STRATEGIES = {
     icon: "road",
     title: ["Joining Words", "Palabras que unen"],
     blurb: [
-      "Use when, after, although, since and unless to say how ideas connect.",
-      "Usa when, after, although, since y unless para decir cómo se conectan las ideas.",
+      "Use joining words such as when, because and after (later also although, since and unless) to say how ideas connect.",
+      "Usa palabras de unión como when, because y after (más adelante también although, since y unless) para decir cómo se conectan las ideas.",
     ],
     how: [
       [
@@ -116,7 +116,7 @@ export const STRATEGIES = {
       ["Choose the word that fits the meaning.", "Elige la palabra que encaja con el significado."],
       ["Write a sentence with one.", "Escribe una oración con una."],
     ],
-    bands: ["2-3", "3-5", "6-8"],
+    bands: ["1", "2-3", "3-5", "6-8"],
   },
   combine: {
     slug: "combine",
@@ -252,7 +252,7 @@ export const STRATEGIES = {
       ],
       ["Write a thesis and a closing sentence.", "Escribe una tesis y una oración final."],
     ],
-    bands: ["6-8"],
+    bands: ["3-5", "6-8"],
   },
 };
 

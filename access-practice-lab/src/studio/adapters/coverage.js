@@ -166,8 +166,8 @@ export const ROWS = Object.freeze([
     status: "adapter",
     source: ["access-practice-lab/content/twr"],
     reason: t(
-      "All 132 sets copy: the rule and model, every practice item with its key (choice, select-all, joining-word blanks, order) and the writing task with its checklist and model. Not carried: the step player and automatic word checks.",
-      "Se copian los 132 conjuntos: la regla y el modelo, cada ejercicio con su clave (opción, seleccionar todas, espacios con palabra de unión, orden) y la tarea de escritura con su lista de control y modelo. No se conserva: el reproductor por pasos ni la revisión automática de palabras.",
+      "All 138 sets copy: the rule and model, every practice item with its key (choice, select-all, joining-word blanks, order) and the writing task with its checklist and model. Not carried: the step player and automatic word checks.",
+      "Se copian los 138 conjuntos: la regla y el modelo, cada ejercicio con su clave (opción, seleccionar todas, espacios con palabra de unión, orden) y la tarea de escritura con su lista de control y modelo. No se conserva: el reproductor por pasos ni la revisión automática de palabras.",
     ),
     evidence: TESTED,
   },
