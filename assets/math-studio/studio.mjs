@@ -171,6 +171,67 @@ function openModel(item, rec) {
   showHandoff();
   goto('explore');
 }
+
+// ---- Inline interactive visual workbenches (Understand, Practice, Apply) ----
+const benches = new Map();
+async function mountBench(key) {
+  if (benches.has(key)) return benches.get(key);
+  const host = $(`[data-vbench-host="${key}"]`);
+  if (!host) return null;
+  const guideEl = $(`[data-vbench-guide="${key}"]`);
+  const resetBtn = $(`[data-vbench-reset="${key}"]`);
+  const api = { kind: null, instance: null, setValues: null, reset: null };
+  benches.set(key, api);
+  try {
+    if (EXPLORERS[L.explore?.kind]) {
+      const mod = customMod || await import(EXPLORERS[L.explore.kind]);
+      customMod = mod;
+      const inst = mod.mount(host, L.explore, { onChange: () => {}, onPhase: () => {} });
+      api.kind = 'explorer';
+      api.instance = inst;
+      api.reset = () => {
+        if (typeof mod.initialState === 'function' && typeof inst.set === 'function') inst.set(mod.initialState(L.explore));
+      };
+      if (guideEl && L.explore.guide?.length) guideEl.textContent = L.explore.guide[0];
+    } else {
+      if (!mountModel) ({ mountModel, guidance } = await import('../../curriculum/learning-labs/shared/model.mjs'));
+      const inst = mountModel(host, labModel, {
+        initial: labModel.values,
+        prefix: `ms-vb-${key}`,
+        think: false,
+        lang: () => lang,
+        onChange: () => {},
+      });
+      api.kind = 'lab-model';
+      api.instance = inst;
+      api.setValues = (vals) => { if (Array.isArray(vals) && vals.length === labModel.values.length) inst.set(vals); };
+      api.reset = () => inst.set(labModel.values);
+      const g = L.explore?.guide ? { show: L.explore.guide[0] } : guidance(labModel);
+      if (guideEl && g?.show) guideEl.textContent = g.show;
+    }
+    resetBtn?.addEventListener('click', () => api.reset?.());
+  } catch (err) {
+    host.innerHTML = `<p class="ms-warn">${bi('The interactive visual could not load.', 'El modelo visual interactivo no se pudo cargar.')}</p>`;
+    console.warn('Inline visual bench', key, err);
+  }
+  return api;
+}
+$$('details[data-vbench]').forEach((det) => {
+  const key = det.dataset.vbench;
+  det.addEventListener('toggle', () => {
+    if (key === 'practice') $('#ms-practice-layout')?.classList.toggle('is-visual-open', det.open);
+    if (det.open) mountBench(key);
+  });
+});
+async function openPracticeVisual(item) {
+  const det = $('#ms-practice-bench');
+  if (!det) return;
+  det.open = true;
+  $('#ms-practice-layout')?.classList.add('is-visual-open');
+  const api = await mountBench('practice');
+  if (item?.model?.values) api?.setValues?.(item.model.values);
+  det.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
 /** Model -> practice: a question from the current settings, then a transfer question with no model. */
 function makeQuestion() {
   if (custom) return makeCustomQuestions();
@@ -372,6 +433,7 @@ function renderRunner() {
     rec: recs[current.id],
     misconceptions: L.misconceptions,
     onChange: (rec) => { recs[current.id] = rec; save(); updateDots(); },
+    onVisual: openPracticeVisual,
     onModel: openModel,
     onNext: () => {
       const next = pickNext(items, recs, current);

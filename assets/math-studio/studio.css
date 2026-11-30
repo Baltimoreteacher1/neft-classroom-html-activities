@@ -1297,7 +1297,99 @@ body.ms .ms-flip:hover, body.ms .ms-flip:focus-visible { background: var(--ms-te
 }
 .ms-coach-pill.is-ok { background: #e3f5ec; color: #0b5a3b; }
 .ms-coach-pill.is-miss { background: #f3f4f6; color: #475569; }
+
+/* Worked-example SVGs, item diagrams, and inline interactive visual workbenches */
+.ms-worked-fig,
+.ms-item__visual {
+  margin: 12px 0 14px;
+  padding: 12px;
+  background: #ffffff;
+  border: 1px solid var(--ms-line);
+  border-radius: 12px;
+  display: grid;
+  justify-items: center;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.ms-worked-fig svg,
+.ms-item__visual svg,
+.ms-item__visual img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.ms-vbench {
+  margin: 14px 0;
+  background: #ffffff;
+  border: 2px solid var(--ms-teal);
+  border-radius: 14px;
+  overflow: hidden;
+  max-width: 100%;
+}
+.ms-vbench__sum {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  background: var(--ms-teal-soft);
+  color: var(--ms-navy);
+  font-size: 1rem;
+  list-style: none;
+}
+.ms-vbench__sum::-webkit-details-marker { display: none; }
+.ms-vbench__icon { font-size: 1.15rem; flex: none; }
+.ms-vbench__tag {
+  margin-inline-start: auto;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ms-navy);
+  color: #ffffff;
+  white-space: nowrap;
+}
+.ms-vbench__body {
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.ms-vbench__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ms-vbench__guide { margin: 0; font-size: 0.92rem; }
+.ms-vbench__host { min-width: 0; max-width: 100%; }
+.ms-vbench__ref {
+  border-top: 1px solid var(--ms-line);
+  padding-top: 10px;
+}
+.ms-vbench__ref summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ms-navy);
+  font-size: 0.92rem;
+}
+.ms-practice-layout {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+@media (min-width: 980px) {
+  .ms-practice-layout.is-visual-open {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+  .ms-practice-layout.is-visual-open .ms-vbench {
+    margin-top: 0;
+    position: sticky;
+    top: 76px;
+  }
+}
 @media print {
-  .ms-stagebar, .ms-pager, .ms-apply-hud button, [data-compare], [data-apply-hint], [data-guide-check], [data-word-check], [data-check-blanks], .ms-scratchpad { display: none !important; }
+  .ms-stagebar, .ms-pager, .ms-apply-hud button, [data-compare], [data-apply-hint], [data-guide-check], [data-word-check], [data-check-blanks], .ms-scratchpad, .ms-vbench { display: none !important; }
   #apply .ms-task[hidden] { display: block !important; page-break-inside: avoid; margin-bottom: 16px; }
 }

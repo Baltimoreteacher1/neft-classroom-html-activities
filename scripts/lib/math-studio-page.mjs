@@ -53,10 +53,28 @@ export function labBar(lab) {
 }
 
 /** A worked example the runtime reveals one step at a time; "Your turn" ends with the student's own answer. */
-const steps = (s, turn = false) =>
+const steps = (s, turn = false, fig = null) =>
   s
-    ? `<article class="ms-worked" data-walk><h4>${esc(s.title)}</h4><ol>${s.lines.map((l, i) => `<li>${bi(l, s.linesEs?.[i])}</li>`).join("")}</ol><div class="ms-row ms-walk"><button type="button" class="ms-btn" data-walk-next>${bi("Show the next step", "Mostrar el siguiente paso")}</button><button type="button" class="ms-btn ms-btn--link" data-walk-all>${bi("Show all steps", "Mostrar todos los pasos")}</button></div>${turn ? `<label class="ms-label" for="ms-yourturn">${bi("My answer and what it means", "Mi respuesta y lo que significa")}</label><textarea id="ms-yourturn" rows="3"></textarea>` : ""}</article>`
+    ? `<article class="ms-worked" data-walk><h4>${esc(s.title)}</h4>${fig?.svg ? `<figure class="ms-worked-fig" aria-label="${esc(fig.alt || s.title || "Worked example visual")}">${fig.svg}</figure>` : ""}<ol>${s.lines.map((l, i) => `<li>${bi(l, s.linesEs?.[i])}</li>`).join("")}</ol><div class="ms-row ms-walk"><button type="button" class="ms-btn" data-walk-next>${bi("Show the next step", "Mostrar el siguiente paso")}</button><button type="button" class="ms-btn ms-btn--link" data-walk-all>${bi("Show all steps", "Mostrar todos los pasos")}</button></div>${turn ? `<label class="ms-label" for="ms-yourturn">${bi("My answer and what it means", "Mi respuesta y lo que significa")}</label><textarea id="ms-yourturn" rows="3"></textarea>` : ""}</article>`
     : "";
+
+/** Collapsible interactive visual workbench mounted lazily by studio.mjs (Understand, Practice, Apply). */
+function visualBench(key, en, es, { fig = null } = {}) {
+  const refFig = fig?.svg
+    ? `<details class="ms-vbench__ref"><summary>${bi("Lesson worked-example visual", "Visual del ejemplo de la lección")}</summary><figure class="ms-worked-fig" aria-label="${esc(fig.alt || "Lesson worked-example visual")}">${fig.svg}</figure></details>`
+    : "";
+  return `<details class="ms-vbench" id="ms-${key}-bench" data-vbench="${key}">
+    <summary class="ms-vbench__sum"><span class="ms-vbench__icon" aria-hidden="true">🎛️</span><strong>${bi(en, es)}</strong><span class="ms-vbench__tag">${bi("Interactive", "Interactivo")}</span></summary>
+    <div class="ms-vbench__body">
+      <div class="ms-vbench__head">
+        <p class="ms-vbench__guide ms-muted" data-vbench-guide="${key}"></p>
+        <button type="button" class="ms-btn ms-btn--quiet ms-btn--sm" data-vbench-reset="${key}">${bi("Reset", "Reiniciar")}</button>
+      </div>
+      <div class="ms-model ms-vbench__host" data-vbench-host="${key}"><p class="ms-muted">${bi("Loading interactive model…", "Cargando el modelo interactivo…")}</p></div>
+      ${refFig}
+    </div>
+  </details>`;
+}
 
 /** Key ideas are written as "Title. Formula: ... 1. ... 2. ..." — show the numbered points as a list when they are there. */
 function keyIdea(text, textEs) {
@@ -249,7 +267,13 @@ function understand(L) {
       u.headingEs || "La idea principal",
       `${u.intro ? `<p class="ms-lead">${bi(u.intro, u.introEs)}</p>` : ""}${u.picture ? `<figure class="ms-picture"><img src="${esc(u.picture.src)}" alt="${esc(u.picture.alt || "")}" loading="lazy"><figcaption>${bi(u.picture.context || "", u.picture.contextEs)}</figcaption></figure>` : ""}`,
     ),
-    u.iDo && step("ido", "Watch me", "Mírame", steps(u.iDo)),
+    u.iDo &&
+      step(
+        "ido",
+        "Watch me",
+        "Mírame",
+        `${steps(u.iDo, false, u.workedFigure)}${visualBench("understand", "Try this idea in the interactive model", "Prueba esta idea en el modelo interactivo")}`,
+      ),
     u.weDo &&
       step(
         "wedo",
@@ -410,7 +434,7 @@ function apply(L) {
   const optional = a.optional?.length
     ? `<aside class="ms-optional"><h3>${bi("Optional: projects and stories", "Opcional: proyectos e historias")}</h3><p class="ms-muted">${bi("For extra exploration. These do not count as evidence of mastery.", "Para explorar más. No cuentan como evidencia de dominio.")}</p><ul>${a.optional.map((o) => `<li><a href="${esc(o.href)}">${esc(o.label)}</a></li>`).join("")}</ul></aside>`
     : "";
-  return `${hud}<div class="ms-apply">${parts.join("")}</div>${optional}`;
+  return `${hud}${visualBench("apply", "Open interactive visual model", "Abrir modelo visual interactivo", { fig: L.understand.workedFigure })}<div class="ms-apply">${parts.join("")}</div>${optional}`;
 }
 
 const stageHead = (i, key, en, es, lead, leadEs) =>
@@ -488,7 +512,10 @@ ${stageBar(L.id, "explore", { inPage: true, label: `Lesson ${L.id}` })}
       <button type="button" role="tab" id="tab-regular" aria-controls="ms-runner" aria-selected="true" data-level="regular"><strong>${bi("Regular", "Regular")}</strong><span>${bi("Core lesson questions", "Preguntas centrales")}</span></button>
       <button type="button" role="tab" id="tab-challenge" aria-controls="ms-runner" aria-selected="false" data-level="challenge"><strong>${bi("Challenge", "Reto")}</strong><span>${bi("Reasoning, transfer and error analysis", "Razonamiento, transferencia y análisis de errores")}</span></button>
     </div>
-    <div id="ms-runner" class="ms-runner" role="tabpanel" aria-labelledby="tab-regular"><p class="ms-muted">Loading practice…</p></div>
+    <div class="ms-practice-layout" id="ms-practice-layout">
+      <div id="ms-runner" class="ms-runner" role="tabpanel" aria-labelledby="tab-regular"><p class="ms-muted">Loading practice…</p></div>
+      ${visualBench("practice", "Interactive visual model & lesson diagram", "Modelo visual interactivo y diagrama de la lección", { fig: L.understand.workedFigure })}
+    </div>
     <aside class="ms-full">
       <h3>${bi("Full practice studios", "Estudios de práctica completos")}</h3>
       <p class="ms-muted">${bi("Five sections of practice with hands-on activities, fresh problems and your saved progress — open them right here or in a new view.", "Cinco secciones de práctica con actividades, problemas nuevos y tu progreso guardado: ábrelas aquí mismo o en otra vista.")}</p>

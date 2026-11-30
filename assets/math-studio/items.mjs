@@ -20,6 +20,12 @@ export function renderItem(host, item, opts = {}) {
   const n = ++uid;
   const hints = item.hints || [];
   const hasModel = Boolean(item.model && opts.onModel);
+  const hasVisual = Boolean(opts.onVisual);
+  const visualHtml = item.diagramHtml
+    ? `<div class="ms-item__visual">${item.diagramHtml}</div>`
+    : item.image
+      ? `<figure class="ms-item__visual"><img src="${esc(item.image)}" alt="${esc(item.imageAlt || '')}" loading="lazy"></figure>`
+      : '';
   const body =
     item.kind === 'mc'
       ? `<fieldset class="ms-choices"><legend class="sr-only">Choose one answer</legend>${item.choices
@@ -33,10 +39,12 @@ export function renderItem(host, item, opts = {}) {
   host.innerHTML = `<article class="ms-item" data-item="${esc(item.id)}">
     ${opts.label ? `<p class="ms-eyebrow">${Array.isArray(opts.label) ? bi(...opts.label) : esc(opts.label)}</p>` : ''}
     <p class="ms-prompt">${bi(item.prompt, item.promptEs)}</p>
+    ${visualHtml}
     ${body}
     <div class="ms-row ms-item__actions">
       <button type="button" class="ms-btn" data-act="check">${bi('Check', 'Revisar')}</button>
       <button type="button" class="ms-btn ms-btn--quiet" data-act="hint">${bi('Hint', 'Pista')}</button>
+      ${hasVisual ? `<button type="button" class="ms-btn ms-btn--quiet" data-act="visual">${bi('Visual model', 'Modelo visual')}</button>` : ''}
       ${hasModel ? `<button type="button" class="ms-btn ms-btn--quiet" data-act="model">${bi('See it in the model', 'Míralo en el modelo')}</button>` : ''}
       <button type="button" class="ms-btn ms-btn--link" data-act="worked" hidden>${bi('Show me a worked example', 'Muéstrame un ejemplo resuelto')}</button>
     </div>
@@ -135,6 +143,7 @@ export function renderItem(host, item, opts = {}) {
   });
   hintBtn.addEventListener('click', () => { rec = { ...rec, hints: Math.min(hints.length, rec.hints + 1) }; showHints(); change(); });
   workedBtn.addEventListener('click', () => { rec = revealWorked(rec); showWorked(); lockIfDone(); change(); });
+  $('[data-act="visual"]')?.addEventListener('click', () => { rec = { ...rec, model: true }; change(); opts.onVisual(item, rec); });
   $('[data-act="model"]')?.addEventListener('click', () => { rec = { ...rec, model: true }; change(); opts.onModel(item, rec); });
   restore();
   return { get rec() { return rec; } };

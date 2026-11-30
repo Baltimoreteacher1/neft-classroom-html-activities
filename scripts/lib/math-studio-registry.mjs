@@ -10,6 +10,8 @@ import { controls, evaluate } from "../../curriculum/learning-labs/shared/math.m
 import { blueprints } from "../../tools/learning-labs/blueprints.mjs";
 import { loadLessonConfig, REPO_ROOT } from "../../tools/lib/curriculum-source.mjs";
 import { studioUrls } from "../generate-lesson-paths.mjs";
+import { workedFigure } from "./learn-figures.mjs";
+import { renderDiagram } from "./math-studio-figures.mjs";
 
 /**
  * A word's picture, found the way every other page finds it (engine/core/vocab-images.js): the lesson's own pinned
@@ -66,6 +68,9 @@ function mcItem(it, id) {
     hintsEs: it.hintsEs,
     explanation: it.explanation,
     explanationEs: it.explanationEs,
+    diagramHtml: it.diagram ? renderDiagram(it.diagram) : undefined,
+    image: it.image && has(it.image) ? it.image : undefined,
+    imageAlt: it.imageAlt,
   });
 }
 /** connect.check stores its answer at `answer`, not `correctIndex`. */
@@ -98,6 +103,9 @@ function eaItem(it, id) {
     hintsEs: it.hintsEs,
     explanation: it.explanation,
     explanationEs: it.explanationEs,
+    diagramHtml: it.diagram ? renderDiagram(it.diagram) : undefined,
+    image: it.image && has(it.image) ? it.image : undefined,
+    imageAlt: it.imageAlt,
   });
 }
 
@@ -277,6 +285,7 @@ export function lessonRecord(lesson, lab, labContent, traps, stats, override = n
         })
       : undefined;
   const [practiceUrl, challengeUrl] = studioUrls(id);
+  const wFig = workedFigure(cfg);
 
   return clean({
     id,
@@ -313,6 +322,9 @@ export function lessonRecord(lesson, lab, labContent, traps, stats, override = n
       iDo: steps("iDo"),
       weDo: steps("weDo"),
       youDo: steps("youDo"),
+      workedFigure: wFig?.svg
+        ? clean({ svg: wFig.svg, alt: wFig.alt, kind: wFig.kind })
+        : undefined,
       picture:
         cfg.noticeAndWonder?.image && has(cfg.noticeAndWonder.image)
           ? clean({
