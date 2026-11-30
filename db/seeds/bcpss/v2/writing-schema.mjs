@@ -25,6 +25,14 @@
 //   mpo                (required grades 5-8) { thesis, paragraphs[2-3]{ topic, notes[2-4] }, conclusion }
 //   revise[3-5]        unit-specific revision checks ("Did I name the amplitude in centimeters?")
 //   tip                ONE short teacher sentence
+//   counter            (optional; argue units only — every argue unit carries one, see tools/bcpss-writing-counter.test.mjs)
+//     lesson           lessons[].id the debate draws on
+//     claim            the claim students defend (one sentence, the unit's own task)
+//     opposing         the strongest opposing view as someone would say it (one sentence; the "Some people say" frame is added by the Lab)
+//     rebuttal         why the claim still holds, naming the evidence (one sentence)
+//     evidence[1-3]    key-word notes behind the rebuttal (max 9 words, no end punctuation)
+//     model            { l1_2, l3_4, l5_6 } concession + rebuttal written out (teacher key and "compare" only)
+//                      l1_2 "Some people say … But …" · l3_4 "Some people say … However, …" · l5_6 "Although …, …"
 import { BANNED_PHRASES } from "./schema.mjs";
 
 export const WRITING_GENRES = ["explain", "argue", "inform", "narrate"];
@@ -57,6 +65,37 @@ export function writingBand(grade) {
   const g = String(grade).toUpperCase();
   if (g === "K" || g === "1" || g === "2") return "k2";
   return Number(g) >= 6 ? "g68" : "g35";
+}
+
+// Counterargument (argue units): claim → strongest opposing view → rebuttal with evidence, plus a model per level.
+const COUNTER_SENTENCES = { l1_2: [1, 3], l3_4: [2, 3], l5_6: [2, 4] };
+const CONCEDE = /\b(some people|others|although|even though|while|it is true)\b/i;
+const TURN = /\b(but|however|still|yet)\b/i;
+function validateCounter(w, grade, add, lessonRef) {
+  const c = w.counter;
+  if (w.genre !== "argue") return add("counter: only argue units carry a counterargument");
+  if (!c || typeof c !== "object") return add("counter {lesson, claim, opposing, rebuttal, evidence, model}");
+  lessonRef(c, "counter");
+  for (const k of ["claim", "opposing", "rebuttal"]) {
+    if (!isStr(c[k], 15) || !/[.!?]$/.test(String(c[k]).trim())) add(`counter.${k}: one full sentence with end punctuation`);
+  }
+  if (/^\s*(some people|others) (say|think)/i.test(String(c.opposing || ""))) add('counter.opposing: write the view itself; the Lab adds "Some people say"');
+  if (!isArr(c.evidence, 1, 3)) add("counter.evidence: 1-3 key-word notes");
+  for (const e of c.evidence || []) {
+    if (!isStr(e, 3) || words(e).length > 9 || /[.!?]$/.test(String(e).trim())) add(`counter evidence "${e}" must be key-word notes (max 9 words, no end punctuation)`);
+  }
+  if (!leveled(c.model, 20)) return add("counter.model {l1_2,l3_4,l5_6}");
+  const limit = (AVG_WORDS[grade] ?? 19) + 4;
+  for (const l of WRITING_LEVELS) {
+    const m = c.model[l];
+    const ss = sentencesOf(m);
+    const [lo, hi] = COUNTER_SENTENCES[l];
+    if (ss.length < lo || ss.length > hi) add(`counter.model.${l} has ${ss.length} sentences; wants ${lo}-${hi}`);
+    if (!CONCEDE.test(m)) add(`counter.model.${l} must name the other side (Some people say / Although …)`);
+    if (l !== "l5_6" && !TURN.test(m)) add(`counter.model.${l} must turn back with but / however`);
+    const avg = ss.reduce((n, x) => n + words(x).length, 0) / Math.max(1, ss.length);
+    if (avg > limit) add(`counter.model.${l} averages ${avg.toFixed(1)} words/sentence; grade ${grade} max is ${limit}`);
+  }
 }
 
 export function validateWriting(unit, w) {
@@ -176,6 +215,7 @@ export function validateWriting(unit, w) {
     const m = w.mpo;
     if (!(m && isStr(m.thesis, 20) && isStr(m.conclusion, 20) && isArr(m.paragraphs, 2, 3) && m.paragraphs.every((x) => isStr(x.topic, 10) && isArr(x.notes, 2, 4)))) add("mpo {thesis, paragraphs[2-3]{topic, notes[2-4]}, conclusion} required for grades 5-8");
   }
+  if (w.counter !== undefined) validateCounter(w, grade, add, lessonRef);
   if (!isArr(w.revise, 3, 5) || !w.revise.every((r) => isStr(r, 10))) add("revise: 3-5 unit-specific checks");
   for (const id of lessonIds) if (!used.has(id)) add(`lesson ${id} is never practiced`);
 

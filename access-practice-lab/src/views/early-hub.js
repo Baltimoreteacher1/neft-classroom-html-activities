@@ -185,6 +185,16 @@ export function extrasFor(band) {
       blurb: "Tap picture tiles to build a sentence, hear Pepita read it, and print a writing sheet.",
       blurbEs: "Toca fichas con dibujos para formar una oración, escúchala e imprime tu hoja.",
     },
+    {
+      id: "picture-writing",
+      icon: "writing",
+      tag: "Say · Build · Write",
+      tagEs: "Di · Construye · Escribe",
+      title: "Picture to Sentence",
+      es: "Del dibujo a la oración",
+      blurb: "Say your idea, build it with picture words, then write it. Finished pieces go in your writing book.",
+      blurbEs: "Di tu idea, constrúyela con palabras con dibujos y escríbela. Lo terminado va a tu libro de escritura.",
+    },
   );
   if (band !== "K")
     list.push({

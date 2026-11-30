@@ -133,6 +133,18 @@ export default {
     l3_4: "The aquarium is the winner because it has 9 votes and the zoo has only 6. The park has the fewest votes with 4. So the aquarium has the most votes. It has 3 more votes than the zoo.",
     l5_6: "Although the zoo got many votes, the aquarium is the winner. The aquarium, a place with fish and sharks, got 9 votes. That is 3 more votes than the zoo, which got 6. Because the park got only 4 votes, it has the least. Room 8 should visit the aquarium.",
   },
+  counter: {
+    lesson: "D",
+    claim: "The National Aquarium wins the vote because it has the most votes.",
+    opposing: "The Maryland Zoo should win because kids love animals and it got many votes too.",
+    rebuttal: "Every vote counts the same, and the aquarium has 9 votes, which is 3 more than the zoo's 6 votes.",
+    evidence: ["aquarium 9 votes, zoo 6 votes","9 − 6 = 3 more","most votes wins"],
+    model: {
+      l1_2: "Some people say the zoo should win. But the zoo has 6 votes. The aquarium has 9 votes.",
+      l3_4: "Some people say the zoo should win because kids love animals. However, the zoo got only 6 votes. The aquarium got 9 votes, which is 3 more.",
+      l5_6: "Although the zoo got many votes, the aquarium got more. The aquarium has 9 votes, and the zoo has 6. Since 9 − 6 = 3, the aquarium has 3 more votes, so it wins.",
+    },
+  },
   revise: [
     "Did I say which trip wins in my first sentence?",
     "Did I prove it with a number from the graph?",

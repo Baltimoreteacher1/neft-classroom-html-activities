@@ -133,6 +133,18 @@ export default {
     l3_4: "I claim that Fort McHenry protected Baltimore because it did not surrender. British ships bombed the fort for about twenty-five hours. According to Francis Scott Key, the flag was still flying at dawn. Mary Pickersgill had sewn that giant flag, and Commander Armistead had asked for it. This shows that Fort McHenry mattered because the fort held and Baltimore stayed free.",
     l5_6: "Although British ships bombed Fort McHenry for about twenty-five hours, I claim that the fort protected Baltimore. Fort McHenry, a star-shaped fort near the harbor, did not surrender. Maryland soldiers also fought at North Point and slowed the British army on land. According to Francis Scott Key, the flag was still flying at dawn. Mary Pickersgill, a Baltimore flag maker, had sewn that flag, and Commander Armistead had asked for it. As shown by these events, Marylanders defended Baltimore with courage. Since the city stayed free, their courage mattered in the fight for American freedom.",
   },
+  counter: {
+    lesson: "C",
+    claim: "Marylanders mattered in the fight for American freedom because they defended Baltimore in 1814.",
+    opposing: "The War of 1812 was decided by leaders and nations, so ordinary Marylanders mattered less.",
+    rebuttal: "Maryland soldiers slowed the British army at North Point and the fort did not surrender during about twenty-five hours of bombing, so Baltimore stayed free.",
+    evidence: ["MD soldiers @ North Point slowed army", "fort bombarded ~25 hours; did not surrender", "Key: flag still flying @ dawn"],
+    model: {
+      l1_2: "Some people say leaders mattered more than Marylanders. But Maryland soldiers slowed the British army. The fort also held.",
+      l3_4: "Some people say leaders made the big choices, so ordinary Marylanders mattered less. However, Maryland soldiers fought at North Point and slowed the British army. The fort also did not surrender during about twenty-five hours of bombing, so Baltimore stayed free.",
+      l5_6: "Although leaders made the big decisions, ordinary Marylanders did the defending. Soldiers at North Point slowed the British army on land, and the fort did not surrender during about twenty-five hours of bombing. As shown by Key's view of the flag still flying at dawn, Baltimore stayed free because Marylanders held on.",
+    },
+  },
   revise: [
     "Did I state my claim in my first sentence?",
     "Did I prove it with real evidence, such as the long bombing or the flag?",

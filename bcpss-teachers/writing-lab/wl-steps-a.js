@@ -210,7 +210,7 @@ function matchEndings(b, i) {
       {
         type: "button",
         class: `wl-slot wl-conj--${x.c}${state[x.c] ? " is-filled" : ""}`,
-        "aria-label": `${b.kernel} ${x.c} …`,
+        "aria-label": state[x.c] ? `${b.kernel} ${x.c} ${b[x.c]}` : `${b.kernel} ${x.c} …`,
       },
       h("b", null, x.c),
       out,
@@ -223,6 +223,7 @@ function matchEndings(b, i) {
       if (held.c === x.c) {
         btn.classList.add("is-filled");
         out.textContent = held.t;
+        btn.setAttribute("aria-label", `${b.kernel} ${x.c} ${held.t}`);
         held.el.disabled = true;
         held.el.classList.add("st-chip--ok");
         save("bbs", { [`m${i}`]: { ...(get("bbs")[`m${i}`] || {}), [x.c]: true } });
@@ -257,6 +258,7 @@ function matchEndings(b, i) {
       chip.classList.remove("st-chip--no");
       chip.setAttribute("aria-pressed", "true");
       held = { ...e, el: chip };
+      fb.set(`Picked: "${e.t}" Now choose because, but or so.`, "hint");
     });
     pool.append(chip);
   }

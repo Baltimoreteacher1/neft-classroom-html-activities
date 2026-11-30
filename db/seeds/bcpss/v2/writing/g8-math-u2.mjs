@@ -142,6 +142,18 @@ export default {
     ],
     conclusion: "A solution is only valid when it makes both equations true, so a clear method and a careful check prove that the answer to the kayak problem really works.",
   },
+  counter: {
+    lesson: "C",
+    claim: "The two kayak shops cost the same at exactly 4 hours, and Dock Street is cheaper for a 2-hour trip.",
+    opposing: "Harbor Paddle is always cheaper because it charges only 5 dollars an hour, compared with 8 dollars at Dock Street.",
+    rebuttal: "Harbor Paddle also charges a 12 dollar starting fee, so 2 hours cost 5(2) + 12 = 22 dollars at Harbor Paddle but only 8(2) = 16 dollars at Dock Street.",
+    evidence: ["Harbor: 5x + 12; Dock: 8x", "2 hours: $22 vs $16", "4 hours: both $32"],
+    model: {
+      l1_2: "Some people say Harbor Paddle is cheaper. But it adds 12 dollars first. For 2 hours, it costs 22 dollars.",
+      l3_4: "Some people say Harbor Paddle is always cheaper because it charges only 5 dollars an hour. However, it also charges a 12 dollar fee, so 2 hours cost 22 dollars. Dock Street costs only 16 dollars for 2 hours.",
+      l5_6: "Although Harbor Paddle charges less per hour, its 12 dollar starting fee changes the total. For 2 hours, Harbor Paddle costs 5(2) + 12 = 22 dollars, but Dock Street costs 8(2) = 16 dollars. The costs match at 4 hours, where both shops cost 32 dollars, and only after that is Harbor Paddle cheaper.",
+    },
+  },
   revise: [
     "Did I name my method and say why it fits these equations?",
     "Did I show each step, such as subtracting 5x from both sides?",

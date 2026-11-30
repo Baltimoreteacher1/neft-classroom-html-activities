@@ -32,7 +32,7 @@
 //  ratiotable   { headers, rows, hide:[[row,col]..] }  zero-based indexes into rows / columns
 //  doublenl     { top:{label,values}, bottom:{label,values} }   null or "?" = unknown; ticks are equally spaced
 //  table        { headers, rows, caption }
-//  shape        { name, labels=false }
+//  shape        { name, labels=false, + rot=0 (degrees, -180..180: the same shape turned) }
 //  prism        { l, w, h, units=true, unit="cubes" }  units=true needs whole numbers <= 12; the volume is never printed
 //  rect         { w, h, unit, showArea=false, showPerimeter=false, labels:["w","h"]|null }   labels replace the numbers on the sides
 //  angle        { deg, label, protractor=false }      a label without digits (x, ?) is a hidden measure; protractor only up to 180
@@ -43,7 +43,10 @@
 //  scatter      { xmin, xmax, ymin, ymax, points:[{x,y}], line?:{m,b}, xLabel, yLabel }
 //  spinner      { sections:[{label, weight}] }        2..12 sections
 //  ruler        { unit:"cm"|"in", length, objectFrom=0, objectTo }   object ends must sit on a tick (mm or 1/16 in)
+//  pictures, position, attribute, solid: the Kindergarten kinds, documented and drawn in visuals-k.js
 //  machine      { rule:"x + 3", input, output }       "?" allowed for each; a parseable rule is checked against input and output
+
+import { installKindergartenKinds } from "./visuals-k.js";
 
 const FONT = "Atkinson Hyperlegible, Arial, Helvetica, sans-serif";
 const MINUS = "−";
@@ -1616,8 +1619,10 @@ KINDS.shape = (a) => {
     default:
       body = PATH(`M ${cx - 62} ${cy + 66} L ${cx - 62} ${cy - 66} A 132 132 0 0 1 ${cx + 70} ${cy + 66} Z`, sty) + PATH(`M ${cx - 62} ${cy + 44} H ${cx - 40} V ${cy + 66}`, { fill: "none", stroke: P.navy, "stroke-width": 2.5 });
   }
+  const rot = a.rot == null ? 0 : int(a.rot, "rot", -180, 180);
+  if (rot) body = G(body, { transform: `rotate(${rot} ${cx} ${cy})` });
   if (labels) body += T(W / 2, 216, name, { size: 19, bold: true, fill: P.navy });
-  return { W, H, body, alt: `A ${name}`, summary: `${cap(SHAPE_FACTS[name])}.` };
+  return { W, H, body, alt: `A ${name}`, summary: `${cap(SHAPE_FACTS[name])}${rot ? ", turned" : ""}.` };
 };
 
 /* prism */
@@ -2379,6 +2384,7 @@ KINDS.machine = (a) => {
 /* ---------------------------------------------------------------- entry point */
 
 /** All supported kinds. */
+installKindergartenKinds(KINDS, { P, R, L, C, PATH, POLY, T, fail, show, list, plural, cap, shapeStyle });
 export const VISUAL_KINDS = Object.keys(KINDS);
 
 /**

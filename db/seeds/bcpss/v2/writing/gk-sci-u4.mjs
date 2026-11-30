@@ -133,6 +133,18 @@ export default {
     l3_4: "We should pick up litter because it hurts birds. Bottles can float in the water. We put bottles in the bin. Then the harbor is clean.",
     l5_6: "Dre, a boy at the harbor, says we should pick up litter. Because a bottle can hurt a bird, we must act. When we pick up litter, the harbor stays clean. Mr. Trash Wheel helps too.",
   },
+  counter: {
+    lesson: "D",
+    claim: "We should pick up litter to keep our harbor clean.",
+    opposing: "Mr. Trash Wheel cleans the harbor, so kids do not need to pick up litter.",
+    rebuttal: "Mr. Trash Wheel helps, but one bottle in the water can still hurt a bird, so we should pick up litter too.",
+    evidence: ["Mr. Trash Wheel helps","bottle floats → bird could get hurt","we pick up litter too"],
+    model: {
+      l1_2: "Some people say the Trash Wheel does it all. But a bottle can hurt a bird. We should pick up litter too.",
+      l3_4: "Some people say the Trash Wheel cleans the harbor for us. However, a bottle in the water can still hurt a bird. We should pick up litter too.",
+      l5_6: "Although the Trash Wheel helps clean the harbor, we still need to act. A bottle in the water can hurt a bird. When we pick up litter, the harbor stays clean.",
+    },
+  },
   revise: [
     "Did I say what we should do?",
     "Did I give a reason with because?",

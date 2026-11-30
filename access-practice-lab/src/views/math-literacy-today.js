@@ -1,6 +1,7 @@
 // "Teach this today": a teacher's way into a skill in the middle of a lesson. One row of moments (warm up,
 // teach, practice, check), each a single tap, plus a student link with a QR code to project. Nothing here
 // stores or sends student data; the links carry only activity settings.
+import { gradeLabel } from "../mls/grades.js";
 import { fluencyForSkill } from "../mls/fluency-map.js";
 import { FLUENCY_ROOT, fluencyHref, fluencyLaunch } from "../mls/fluency-launch.js";
 import { announce, html, icon, raw } from "../util.js";
@@ -157,7 +158,7 @@ export function quickStart(skillsByGrade) {
       <label
         >Grade
         <select name="grade" data-ml-quick-grade>
-          ${grades.map((g) => html`<option value="${g}">Grade ${g}</option>`)}
+          ${grades.map((g) => html`<option value="${g}">${gradeLabel(Number(g))}</option>`)}
         </select></label
       >
       ${grades.map(

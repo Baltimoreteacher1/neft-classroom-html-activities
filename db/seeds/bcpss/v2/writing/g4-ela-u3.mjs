@@ -133,6 +133,18 @@ export default {
     l3_4: "I claim that Patriots wanted independence because, according to the newspaper, Britain taxed them without a vote. Loyalists wanted to stay under British rule because they trusted the king. Some enslaved people joined the British because the governor of Virginia promised them freedom. This shows that each group chose a side because it wanted to protect its freedom.",
     l5_6: "Although colonists lived through the same war, I claim that each group chose its side to protect its freedom. The Patriots, colonists who wanted independence, were angry because Britain taxed them without a vote. Loyalists wanted to stay under British rule because they trusted the king. The governor of Virginia promised freedom to enslaved people who joined the British, so hundreds escaped to his ships. According to historians, the Oneida helped the Patriots, but many Mohawk leaders sided with the British. As shown by these choices, each group hoped to protect its freedom, its land, or its way of life. Therefore, the same war looked different to each group.",
   },
+  counter: {
+    lesson: "C",
+    claim: "People living through the same war chose different sides because each group hoped to protect its own freedom, land, or way of life.",
+    opposing: "Taxes without a vote hurt every colonist, so everyone should have wanted independence from Britain.",
+    rebuttal: "Loyalists trusted the king to keep order, and the governor of Virginia promised freedom to enslaved people who joined the British, so each group weighed what it could gain or lose.",
+    evidence: ["Loyalists trusted king to keep order", "VA governor: freedom if join British", "Oneida = Patriots; Mohawk leaders = British"],
+    model: {
+      l1_2: "Some people say all colonists wanted independence. But Loyalists trusted the king. Others hoped the British would give them freedom.",
+      l3_4: "Some people say Britain's taxes hurt everyone, so all colonists wanted independence. However, Loyalists trusted the king to keep order. According to the text, the governor of Virginia also promised freedom to enslaved people who joined the British.",
+      l5_6: "Although taxes without a vote upset many colonists, not everyone chose independence. Loyalists trusted the king to keep order. Hundreds of enslaved people escaped to British ships after the governor of Virginia promised them freedom. The Oneida helped the Patriots, but many Mohawk leaders sided with the British, so each group chose the side that would protect its freedom, land, or way of life.",
+    },
+  },
   revise: [
     "Did I state a clear claim about what a group wanted?",
     "Did I prove it with evidence, using because, according to, or as shown by?",

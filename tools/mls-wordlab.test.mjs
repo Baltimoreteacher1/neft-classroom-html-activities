@@ -28,7 +28,7 @@ import { inventoryIds, verifyProblem } from "./mls-wordlab-verify.mjs";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ids = inventoryIds();
 const skills = new Map();
-for (let g = 1; g <= 8; g++) {
+for (let g = 0; g <= 8; g++) {
   const file = JSON.parse(
     readFileSync(join(ROOT, `access-practice-lab/content/mls/skills/g${g}.json`), "utf8"),
   );
@@ -36,7 +36,7 @@ for (let g = 1; g <= 8; g++) {
 }
 
 test("every Studio skill has word problems and nothing else does", () => {
-  assert.equal(ids.length, 85);
+  assert.equal(ids.length, 95);
   assert.deepEqual([...WORD_SKILL_IDS].sort(), [...ids].sort());
   for (const id of ids) assert.ok(hasWordProblems(id), id);
 });

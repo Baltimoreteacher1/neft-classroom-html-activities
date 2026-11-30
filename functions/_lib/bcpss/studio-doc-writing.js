@@ -38,6 +38,7 @@ import {
   text,
   typedOf,
 } from "./studio-doc-writing-steps.js";
+import { mpoCounterBlocks, talkKeySection, talkPages } from "./studio-doc-writing-talk.js";
 
 // Topic-sentence starter labels on paper (a teacher's custom starters come from shared/bcpss/writing-custom.js).
 const STARTER_PRINT = { teacher: "From your teacher" };
@@ -283,6 +284,7 @@ function mpoPage(w, ctx) {
           { label: mpoBodyLabel(k + 1), plain: true },
         ),
       ),
+      ...mpoCounterBlocks(w, ctx),
       ...spot(ctx, {
         sec: "mpo",
         field: "conclusion",
@@ -309,6 +311,7 @@ export function writingSteps(detail, ctx) {
   const appos = apposBlocks(w, ctx);
   const sub = subBlocks(w, ctx);
   const plan = planPage(w, ctx);
+  const talk = talkPages(detail, ctx);
   const draft = draftPage(detail, ctx);
   const revise = revisePage(w, ctx);
   const mpo = mpoPage(w, ctx);
@@ -320,6 +323,7 @@ export function writingSteps(detail, ctx) {
       section([...frag, ...sub], { tone: "Game" }),
       section(appos, { tone: "Vocabulary" }),
       plan,
+      ...talk.pages,
       draft,
       revise,
       mpo,
@@ -332,6 +336,7 @@ export function writingSteps(detail, ctx) {
       appos: [section(appos, { tone: "Vocabulary" })],
       sub: [section(sub, { tone: "Speaking" })],
       spo: [plan],
+      ...talk.byStep,
       draft: [draft],
       revise: [revise],
       mpo: mpo ? [mpo] : [],
@@ -524,8 +529,13 @@ export function buildWritingKey(detail, opts) {
       tone: "Listening",
     }),
   ]);
-  return newDoc(detail, { ...opts, answerKey: true }, [overview, models, answers, rubric], {
-    titleSuffix: " · Writing Lab Teacher Guide",
-    dense: true,
-  });
+  return newDoc(
+    detail,
+    { ...opts, answerKey: true },
+    [overview, models, answers, talkKeySection(detail), rubric],
+    {
+      titleSuffix: " · Writing Lab Teacher Guide",
+      dense: true,
+    },
+  );
 }

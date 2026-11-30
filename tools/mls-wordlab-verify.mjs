@@ -81,6 +81,18 @@ export function verifySolution(p) {
     if (vals.filter((v) => v.eq(vals[best])).length > 1) return "pick has a tie";
     return best === a.index ? null : `pick recomputes to option ${best}, answer is ${a.index}`;
   }
+  if (s.pattern) {
+    // repeating pattern: the next item is unit[shown mod unit length]; the option with that English label must be the answer
+    if (a.kind !== "choice") return "pattern solution needs a choice answer";
+    const { unit, shown } = s.pattern;
+    if (!Array.isArray(unit) || unit.length < 2 || !Number.isInteger(shown) || shown < unit.length)
+      return "pattern needs a unit of 2 or more and at least one full repeat shown";
+    const want = unit[shown % unit.length];
+    const idx = a.options.findIndex((o) => o.en === want);
+    return idx === a.index
+      ? null
+      : `pattern continues with ${want} (option ${idx}), answer is ${a.index}`;
+  }
   if (s.truth) {
     if (a.kind !== "choice") return "truth solution needs a choice answer";
     const m = /^(.+?)(<=|>=|!=|==|<|>)(.+)$/.exec(s.truth);

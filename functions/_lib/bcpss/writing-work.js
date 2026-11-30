@@ -14,6 +14,10 @@ export const WORK_SECTIONS = [
   "revise",
   "pub",
   "mpo",
+  // Talk-and-plan steps (shared/bcpss/writing-talk.js).
+  "counter",
+  "pic",
+  "oral",
 ];
 
 /** One Writing Lab step's work, for "print / download this step only" (work.only). */
@@ -28,6 +32,9 @@ export const WORK_SCOPES = [
   "draft",
   "revise",
   "mpo",
+  "counter",
+  "pic",
+  "oral",
 ];
 
 const FIELD_KEY = /^[A-Za-z0-9]{1,16}$/;

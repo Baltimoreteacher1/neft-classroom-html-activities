@@ -25,3 +25,13 @@ See `deployment-readiness.md`.
 ## 2026-11-28: teacher alias
 
 - `thelanguagepage.com/teachers/math-literacy[/...]` redirects to `/access-practice-lab/math-literacy[/...]` (`functions/_lib/language-page.js`, tested in `functions/language-page-host.test.mjs`). Other `/teachers/` paths are unchanged.
+
+## 2026-11-30: Kindergarten is a full grade
+
+- **Content:** 10 Kindergarten skills (`g0.*`, inventory 85 -> 95): count to 20, compare groups and numbers to 10, teen numbers, add and take away within 10, partners of 10, shapes, position words, sort and count, compare length, height and weight, and repeating patterns (Mathematical Practice 7 only; patterns are not a K content standard). Full authored records in `skills/g0.json`, family text in English and Spanish (Spanish unreviewed by a native speaker).
+- **Mathematics:** `count` (steps "ones") and `maketen` (partners) reused by params; eight new families in `families/gk.js` with independent solvers in `tools/mls-verify/gk.mjs`. Plain stems are read-aloud short; no cue-word stems.
+- **Pictures and tools:** four new picture kinds (`pictures`, `position`, `attribute`, `solid`; 30 -> 34) in `visuals-k.js`, `shape` takes `rot`; two select-only K manipulatives (position board, pattern builder; 30 -> 32).
+- **Word Lab:** `wordlab-skills-gk.js`, a `pattern` solution recomputed by `tools/mls-wordlab-verify.mjs`, Spanish for the K terms.
+- **Everywhere a grade is chosen:** `src/mls/grades.js` (0 = Kindergarten, "no grade" = null); teacher grade menu, home, create, support, search ("kindergarten shapes"), collections, progressions (a K statement in each strand), builder, play, Word Lab links, present quick start and exports say "Kindergarten".
+- **Fluency Lab:** all 9 Kindergarten sources now link to K Studio skills (`docs/math-literacy/fluency-inventory.json` regenerated).
+- **Fix:** sentence frames "A {term} is ___" now use only naming (content) terms, so position and comparison words no longer produce "A above is ___" (all grades).

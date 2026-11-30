@@ -133,6 +133,18 @@ export default {
     l3_4: "I believe 301 stickers is the correct total because the area model and the estimate agree. Priya split 43 into 40 and 3, so the partial products were 280 and 21. She added them to get 301. Marcus estimated 7 × 40 and got 280, so he knew the total should be a little more. Therefore, 301 is correct because the estimate and the partial products agree.",
     l5_6: "Although an estimate is not exact, Priya's area model proves that 301 is the correct total for 7 × 43. The area model, a rectangle drawing that breaks a problem into parts, split 43 into 40 and 3. The partial products were 280 and 21, and their sum was 301. Since 7 × 40 is 280, Marcus knew the total had to be a little more than 280. Then they packed the stickers into boxes of 8, and 301 ÷ 8 gave a quotient of 37 with a remainder of 5. They needed 38 boxes because the 5 extra stickers still needed a box. Since the model and the estimate both support the answer, 301 stickers is a total I can defend.",
   },
+  counter: {
+    lesson: "C",
+    claim: "Priya and Marcus need 38 boxes, not 37, because the 5 leftover stickers still need a box.",
+    opposing: "The quotient of 301 ÷ 8 is 37, so 37 boxes is enough because 5 stickers is too few to matter.",
+    rebuttal: "Since 37 × 8 = 296, 37 boxes hold only 296 stickers, so the last 5 of the 301 stickers would have no box.",
+    evidence: ["301 ÷ 8 = 37 R 5", "37 × 8 = 296 stickers", "5 left over need a box"],
+    model: {
+      l1_2: "Some people say 37 boxes is enough. But 37 boxes hold only 296 stickers. Five stickers still need a box.",
+      l3_4: "Some people say the answer is 37 boxes because 301 ÷ 8 has a quotient of 37. However, 37 boxes hold only 296 stickers, since 37 × 8 = 296. The 5 extra stickers still need a box, so they need 38 boxes.",
+      l5_6: "Although the quotient of 301 ÷ 8 is 37, the remainder of 5 matters in this problem. Since 37 × 8 = 296, 37 boxes would leave 5 stickers with no box. Because every sticker must be packed, Priya and Marcus need 38 boxes.",
+    },
+  },
   revise: [
     "Did I state my claim first and say whether the answer is correct?",
     "Did I use real numbers, like the partial products 280 and 21?",

@@ -143,6 +143,18 @@ export default {
     ],
     conclusion: "Because the Constitution divides power and protects rights, it protects citizens, but Banneker's letter shows the nation still had to live up to its ideals.",
   },
+  counter: {
+    lesson: "B",
+    claim: "Checks and balances protect citizens because no single branch of government can rule alone.",
+    opposing: "The veto gives the President too much power over the laws that Congress makes.",
+    rebuttal: "Congress can override a veto with a two-thirds vote and the courts can rule that a law goes against the Constitution, so every power has a check.",
+    evidence: ["President can veto a bill", "Congress overrides veto: 2/3 vote", "courts check laws"],
+    model: {
+      l1_2: "Some people say the veto gives the President too much power. But Congress can override a veto. Every power has a check.",
+      l3_4: "Some people say the President's veto gives one person too much power. However, Congress can override a veto with a two-thirds vote. The courts can also decide that a law goes against the Constitution.",
+      l5_6: "Although the President can veto a bill that Congress passes, the veto is not the last word. Congress can override it with a two-thirds vote, and the courts can rule that a law goes against the Constitution. Because every branch has a check on the others, no single branch can rule alone.",
+    },
+  },
   revise: [
     "Did I state a clear claim about how the Constitution protects citizens?",
     "Did I cite the Constitution or the Bill of Rights with according to?",

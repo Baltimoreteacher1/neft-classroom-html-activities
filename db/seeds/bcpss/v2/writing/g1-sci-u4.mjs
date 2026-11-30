@@ -133,6 +133,18 @@ export default {
     l3_4: "I think the bell works best because our test showed almost everyone heard it. The sun was too bright for the flashlight. Few children saw the blinks. So the bell is the best signal for the day.",
     l5_6: "Although the flashlight is a good signal at night, I claim the bell works best on a sunny day. Our test, a signal check across the playground, gave us evidence. Almost every child heard the bell, but few saw the flashlight blink. Because the sun was too bright, the blinks were hard to see. So the bell is the best signal for the day.",
   },
+  counter: {
+    lesson: "C",
+    claim: "The bell works best as a signal on a sunny day.",
+    opposing: "The flashlight works best because light is bright and easy to see.",
+    rebuttal: "On a sunny day the sun is too bright for the flashlight, so few children saw the blinks, but almost every child heard the bell.",
+    evidence: ["sunny day: sun too bright","few children saw the blinks","almost every child heard bell"],
+    model: {
+      l1_2: "Some people say the flashlight is best. But the sun is too bright. Almost everyone heard the bell.",
+      l3_4: "Some people say the flashlight works best because light is bright. However, the sun was too bright that day. Few children saw the blinks, but almost every child heard the bell.",
+      l5_6: "Although a flashlight is bright at night, the bell worked best on a sunny day. Our test showed that few children saw the blinks. Almost every child heard the bell, so it is the best signal for the day.",
+    },
+  },
   revise: [
     "Did I say which signal works best?",
     "Did I use proof from the test, like how many heard it?",

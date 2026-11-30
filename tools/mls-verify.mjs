@@ -20,7 +20,7 @@ const inv = JSON.parse(
   fs.readFileSync(path.join(ROOT, "access-practice-lab/content/mls/inventory.json"), "utf8"),
 );
 let SOLVERS = {};
-for (const b of ["g12", "g34", "g56", "g78"])
+for (const b of ["gk", "g12", "g34", "g56", "g78"])
   Object.assign(
     SOLVERS,
     (await import(pathToFileURL(path.join(ROOT, `tools/mls-verify/${b}.mjs`)).href)).SOLVERS,

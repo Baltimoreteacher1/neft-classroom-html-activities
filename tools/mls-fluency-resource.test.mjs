@@ -12,7 +12,7 @@ const read = (path) =>
   JSON.parse(readFileSync(new URL(`../access-practice-lab/content/mls/${path}`, import.meta.url)));
 const inventory = read("inventory.json").skills;
 const content = new Map(
-  Array.from({ length: 8 }, (_, i) => read(`skills/g${i + 1}.json`).skills)
+  Array.from({ length: 9 }, (_, i) => read(`skills/g${i}.json`).skills)
     .flat()
     .map((skill) => [skill.id, skill]),
 );
@@ -45,7 +45,7 @@ test("mapped worksheets reproduce the shared bank and preserve difficulty across
       grades.add(skill.grade);
     }
   }
-  assert.equal(grades.size, 8);
+  assert.equal(grades.size, 9); // Kindergarten to grade 8
 });
 
 test("a question seed override reproduces the replacement and removing keeps the other questions", () => {

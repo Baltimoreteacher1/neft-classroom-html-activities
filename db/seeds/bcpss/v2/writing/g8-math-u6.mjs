@@ -142,6 +142,18 @@ export default {
     ],
     conclusion: "Because two kinds of evidence point the same way, the claim that studying goes with higher scores is strong, even though association does not prove that studying is the only cause.",
   },
+  counter: {
+    lesson: "B",
+    claim: "Students who study more tend to score higher on the quiz.",
+    opposing: "Studying does not matter, because one student studied 0 hours and still scored 95.",
+    rebuttal: "That single point is an outlier far from the rest, while most points stay close to the line of best fit and 10 of the 12 students who studied passed.",
+    evidence: ["outlier: 0 hours, score 95", "most points near line of best fit", "10 of 12 studied passed ≈ 83%"],
+    model: {
+      l1_2: "Some people say studying does not matter. But one point is an outlier. Most points rise.",
+      l3_4: "Some people say studying does not matter because one student studied 0 hours and scored 95. However, that point is an outlier, far from the rest. Most points stay close to the line of best fit, and 10 of the 12 students who studied passed.",
+      l5_6: "Although one student studied 0 hours and scored 95, a single outlier cannot cancel the pattern in the other points. Most points rise from left to right and stay close to the line of best fit, and 10 of the 12 students who studied passed, which is about 83 percent. Because the evidence points the same way, studying goes with higher scores, even though one student is the exception.",
+    },
+  },
   revise: [
     "Did I state a claim about the association before I gave evidence?",
     "Did I cite the scatter plot or the table with according to or as shown by?",

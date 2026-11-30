@@ -134,6 +134,18 @@ export default {
     l3_4: "I claim that 1/3 is greater than 1/6 because thirds are bigger pieces than sixths. Sam cut his pizza into 3 equal parts, so each part is big. Tia cut hers into 6 equal parts, so each part is small. As shown by the number line, 1/3 is farther to the right than 1/6. Therefore, Sam ate more pizza than Tia.",
     l5_6: "Although 6 is a greater number than 3, Tia is not right. The denominator, the bottom number in a fraction, tells how many equal parts make the whole. When a whole is cut into more parts, each piece is smaller. Because both fractions have 1 on top, the bigger pieces win. As shown by the number line, 1/3 is farther to the right than 1/6. Therefore, 1/3 is greater than 1/6, so Sam ate more pizza.",
   },
+  counter: {
+    lesson: "D",
+    claim: "Sam ate more pizza than Tia because 1/3 is greater than 1/6.",
+    opposing: "Tia ate more because her pizza has more pieces and 6 is a greater number than 3.",
+    rebuttal: "The denominator tells how many equal parts make the whole, so sixths are smaller than thirds and 1/3 is farther right than 1/6 on the number line.",
+    evidence: ["more equal parts → smaller pieces", "number line: 1/3 right of 1/6", "same-size pizzas, 1 piece each"],
+    model: {
+      l1_2: "Some people say Tia ate more because 6 is more than 3. But more parts means smaller parts. So 1/3 is more than 1/6.",
+      l3_4: "Some people say Tia ate more because her pizza has 6 pieces and 6 is greater than 3. However, the denominator tells how many equal parts make the whole, so more parts means smaller pieces. On the number line, 1/3 is farther right than 1/6, so Sam ate more.",
+      l5_6: "Although Tia's pizza has more pieces and 6 is a greater number than 3, her sixths are smaller than Sam's thirds. Both pizzas are the same size, and each person ate 1 piece. The bigger piece is the bigger fraction. The number line shows 1/3 farther right than 1/6, so Sam ate more.",
+    },
+  },
   revise: [
     "Did I say which fraction is greater in my first sentence?",
     "Did I give a reason with because?",

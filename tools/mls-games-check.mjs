@@ -56,7 +56,7 @@ const group = (name, fn) => {
 const { mergeSkill } = await import(pathToFileURL(join(LAB, "src/mls/merge.js")).href);
 const inventory = JSON.parse(readFileSync(join(LAB, "content/mls/inventory.json"), "utf8"));
 const authored = {};
-for (let g = 1; g <= 8; g++) {
+for (let g = 0; g <= 8; g++) {
   const f = join(LAB, `content/mls/skills/g${g}.json`);
   if (existsSync(f))
     authored[g] = new Map(JSON.parse(readFileSync(f, "utf8")).skills.map((s) => [s.id, s]));
@@ -417,7 +417,7 @@ import { GAMES } from "/access-practice-lab/src/mls/games.js";
 window.__ready = (async () => {
   const inv = await (await fetch("/access-practice-lab/content/mls/inventory.json")).json();
   const by = {};
-  for (let g = 1; g <= 8; g++) { const r = await fetch("/access-practice-lab/content/mls/skills/g" + g + ".json"); if (r.ok) by[g] = new Map((await r.json()).skills.map((s) => [s.id, s])); }
+  for (let g = 0; g <= 8; g++) { const r = await fetch("/access-practice-lab/content/mls/skills/g" + g + ".json"); if (r.ok) by[g] = new Map((await r.json()).skills.map((s) => [s.id, s])); }
   window.__skills = Object.fromEntries(inv.skills.map((s) => [s.id, by[s.grade]?.get(s.id) ? mergeSkill(s, by[s.grade].get(s.id)) : { ...s, familyId: s.family, family: undefined }]));
   window.__mount = (game, id, o) => {
     window.__h?.destroy();

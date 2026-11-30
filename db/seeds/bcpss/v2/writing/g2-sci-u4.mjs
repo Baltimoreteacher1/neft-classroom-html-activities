@@ -134,6 +134,18 @@ export default {
     l3_4: "I think grass worked best because only 3 spoons of soil washed away. According to our data, rocks let 6 spoons wash away. With no barrier, 9 spoons washed away. That is why grass is the best barrier.",
     l5_6: "Although rocks slowed the water, grass worked best. Grass, a plant with strong roots, held the soil in place. According to the data, only 3 spoons washed away with grass. With no barrier, 9 spoons washed away. So grass is the best barrier for a hillside.",
   },
+  counter: {
+    lesson: "C",
+    claim: "Grass is the best barrier for a hillside.",
+    opposing: "Rocks are the better barrier because rocks are hard and strong.",
+    rebuttal: "Rocks still let 6 spoons of soil wash away, but grass let only 3 spoons wash away, so grass held the soil best.",
+    evidence: ["rocks = 6 spoons washed away","grass = 3 spoons washed away","no barrier = 9 spoons"],
+    model: {
+      l1_2: "Some people say rocks work best. But rocks let 6 spoons wash away. Grass let only 3 wash away.",
+      l3_4: "Some people say rocks are the best barrier because rocks are hard. However, 6 spoons of soil washed away with rocks. According to our data, only 3 spoons washed away with grass.",
+      l5_6: "Although rocks are hard and slow the water, grass worked better. According to the data, rocks let 6 spoons of soil wash away. Grass let only 3 spoons wash away, so its roots held the soil best.",
+    },
+  },
   revise: [
     "Did I state my claim, which barrier worked best?",
     "Did I use real numbers from the data as evidence?",

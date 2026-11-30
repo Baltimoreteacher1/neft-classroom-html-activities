@@ -1,15 +1,17 @@
 // Math Literacy Studio: the student-activity host. /learn/<skill>/<engine>, /play/<skill>/<game|auto> and /tool/<manipulative|auto>?skill=<id>
 // mount a self-contained activity (src/mls/engines.js, games.js, manips.js) on a page with the same dials a teacher uses: language support and
 // mathematics level, set separately. Nothing here is timed, no answer is shown after a wrong try, and nothing leaves the device.
+import { gradeLabel } from "../mls/grades.js";
 import { html, icon, ensureStylesheet } from "../util.js";
 import { loadSkill } from "../mls/content.js";
 import { BANDS, bandOf } from "../mls/lang.js";
+import { writeCardHTML } from "../bridge/math-write-card.js";
 
 let pending = null;
 let live = null;
 const q = (k) => {
   const v = new URLSearchParams(location.search).get(k) || "";
-  return k === "skill" ? v.replace(/^(g[1-8])-/, "$1.") : v;
+  return k === "skill" ? v.replace(/^(g[0-8])-/, "$1.") : v;
 };
 const BAND_OF_SUPPORT = { more: "1-2", standard: "3-4", extension: "5-6" };
 const LEVEL_OF_SUPPORT = { more: 2, standard: 2, extension: 3 };
@@ -64,18 +66,19 @@ export async function render(ctx, I, kind, skillId, sub, h) {
   const level = Number(q("level")) || LEVEL_OF_SUPPORT[support];
   const seed = Number(q("seed")) || 1;
   pending.opts = { skill: pending.skill, band, level, seed, support, ctx: q("ctx") || pending.skill?.contexts?.[0] || "store", manip: extra.manip };
-  const g = skill?.grade || 3;
+  const g = skill?.grade ?? 3;
   const theme = g <= 2 ? "ml-g12" : g <= 5 ? "ml-g35" : "ml-g68";
   return {
     title: `${title} · Math Literacy Studio`,
     html: html`<div class="ml-page ml-play ${theme}">
       ${h.crumbs(I, ...(skill ? [["Teach a skill", h.mh("teach")], [skill.title, h.mh(`skill/${skill.id}`)], [title, null]] : [[title, null]]))}
-      <header class="panel"><p class="eyebrow">${skill ? `Grade ${skill.grade} · ${skill.title}` : "Manipulative"}</p><h1 tabindex="-1">${title}</h1><p class="lead">${blurb}</p>
+      <header class="panel"><p class="eyebrow">${skill ? `${gradeLabel(skill.grade)} · ${skill.title}` : "Manipulative"}</p><h1 tabindex="-1">${title}</h1><p class="lead">${blurb}</p>
         <form class="ml-dials" data-ml-dials><label>Language support <select name="band">${Object.values(BANDS).map((b) => html`<option value="${b.id}" ${b.id === band ? "selected" : ""}>${b.short}</option>`)}</select></label>
           <label>Mathematics <select name="level">${[[1, "Friendlier numbers"], [2, "On grade level"], [3, "Extension"]].map(([v, l]) => html`<option value="${v}" ${v === level ? "selected" : ""}>${l}</option>`)}</select></label>
           ${extra.games ? html`<label>Game <select name="game">${extra.games.map(([k, t]) => html`<option value="${k}" ${k === extra.game ? "selected" : ""}>${t}</option>`)}</select></label>` : ""}
           <button class="btn small" type="submit">Apply</button> <button class="btn small" type="button" data-ml-restart>${icon("retry")} Start over</button></form></header>
       <section class="panel ml-stage" data-ml-stage aria-label="${title}"><p>Loading...</p></section>
+      ${skill && kind !== "tool" ? writeCardHTML(skill, { from: `${kind}:${pending.id}`, support, seed: q("seed"), level: q("level"), ctx: q("ctx"), lang: I.mode }) : ""}
       <p class="fine ml-note">Nothing is timed. Wrong answers get a hint, not the answer. Device speech is the browser's own voice, not a recording of a person. This activity saves nothing about the student.</p>
       <p class="ml-back"><a class="btn small" href="${backTo}">${icon("arrow-left")} ${skill ? "Back to the skill" : "Back"}</a></p></div>`,
   };

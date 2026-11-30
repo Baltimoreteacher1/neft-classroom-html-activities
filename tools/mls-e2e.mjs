@@ -681,7 +681,10 @@ const scenarios = {
     await go(page, `${LAB}/progressions`);
     ok((await page.locator(".ml-concern").count()) === 10, "ten progression strands");
     await page.locator(".ml-concern", { hasText: "Explaining" }).click();
-    ok((await page.locator(".ml-prog li").count()) === 8, "eight grades in a strand");
+    ok(
+      (await page.locator(".ml-prog li").count()) === 9,
+      "nine grades (Kindergarten to grade 8) in a strand",
+    );
     await page.locator(".ml-prog li a").nth(5).click();
     await page.locator(".ml-skillhead").waitFor();
     ok(true, "a progression statement links to a real skill page");

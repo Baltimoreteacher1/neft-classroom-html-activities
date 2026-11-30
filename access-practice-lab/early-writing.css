@@ -1,0 +1,279 @@
+/* ACCESS Practice Lab: Picture to Sentence (/early/picture-writing), the K-2 writing track. Loaded by
+   src/early/picture-writing.js on that page only. Token colours only; no violet, purple or magenta. Large targets,
+   no animation, a visible border on every control under forced colours. */
+.early-pw {
+  display: grid;
+  gap: var(--s-3, 1rem);
+}
+.pw-tasks {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pw-task-link {
+  display: grid;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.75rem;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.pw-task-link:hover {
+  border-color: var(--border-control);
+}
+.pw-task-link:focus-visible,
+.early-pw .btn:focus-visible,
+.pw-box:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.pw-task-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.pw-task-status {
+  color: var(--ink-2);
+}
+.pw-picture {
+  margin: 0;
+}
+.pw-picture svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+}
+.pw-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+.pw-step {
+  min-height: 44px;
+}
+.pw-step.is-current {
+  border-width: 3px;
+  border-color: var(--ink);
+  font-weight: 700;
+}
+.pw-step-n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--surface-2);
+}
+.pw-support {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.pw-support .btn[aria-pressed="true"],
+.early-pw .btn[aria-pressed="true"] {
+  border-width: 3px;
+  border-color: var(--ink);
+}
+.pw-stage {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 60rem) {
+  .pw-stage {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .pw-stage .pw-bank {
+    grid-column: 1 / -1;
+  }
+}
+.pw-prompt {
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+.pw-work {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+.pw-asks,
+.pw-bank-list,
+.pw-links,
+.pw-book,
+.pw-working {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pw-asks {
+  display: grid;
+  gap: 0.5rem;
+}
+.pw-ask {
+  min-height: 44px;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: start;
+}
+.pw-bank-list {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+}
+.pw-word {
+  display: flex;
+  gap: 0.35rem;
+  align-items: stretch;
+}
+.pw-word-hear {
+  flex: 1;
+}
+.pw-word-add {
+  min-height: 44px;
+  min-width: 44px;
+}
+.pw-field-label {
+  font-weight: 700;
+}
+.pw-box {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem;
+  border: 2px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.35rem;
+  line-height: 1.6;
+}
+.pw-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  list-style: none;
+  font-size: 1.35rem;
+}
+.pw-strip-item {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+.pw-strip-item .btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+.pw-mark {
+  font-size: 2rem;
+  font-weight: 700;
+}
+.pw-frame,
+.pw-prev,
+.pw-feedback,
+.pw-model,
+.pw-note {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.pw-prev-text,
+.pw-piece-text,
+.pw-model p {
+  font-size: 1.25rem;
+}
+.pw-next {
+  font-size: 1.15rem;
+}
+.pw-working li {
+  margin-block: 0.25rem;
+}
+.pw-hints {
+  font-size: 1.1rem;
+}
+.pw-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.pw-links li {
+  display: grid;
+  gap: 0.35rem;
+  margin-block: 0.5rem;
+}
+.pw-links input {
+  min-height: 44px;
+  padding-inline: 0.5rem;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+}
+.pw-teacher summary,
+.pw-limits summary {
+  min-height: 44px;
+  padding-block: 0.6rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+.pw-piece {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(6rem, 12rem) minmax(0, 1fr);
+  padding: 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  margin-block-end: 0.75rem;
+}
+@media (max-width: 36rem) {
+  .pw-piece {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pw-picture.is-small svg {
+  max-height: 9rem;
+}
+.pw-paper-text {
+  font-size: 22pt;
+  line-height: 1.6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .early-pw * {
+    animation: none;
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .early-pw .btn,
+  .pw-box,
+  .pw-task-link,
+  .pw-strip {
+    border: 2px solid ButtonText;
+  }
+  .early-pw .btn[aria-pressed="true"],
+  .pw-step.is-current {
+    outline: 3px solid Highlight;
+  }
+}
+/* Printing the writing page: everything that is not the page or on the way to it leaves the layout, so the hidden
+   screen content does not push the page onto extra sheets. */
+@media print {
+  html.early-printing body *:not(:has(.pw-paper)):not(.pw-paper):not(.pw-paper *) {
+    display: none;
+  }
+  html.early-printing .pw-paper {
+    position: static;
+  }
+}

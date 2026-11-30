@@ -14,6 +14,10 @@ import { stepBBS, stepExpand, stepNotes } from "./wl-steps-a.js";
 import { stepAppositives, stepFragments, stepSubordinate } from "./wl-steps-b.js";
 import { exportHref, workDownloads } from "./wl-export.js";
 import { reviseDone, stepDraft, stepMPO, stepPlan, stepRevise } from "./wl-steps-c.js";
+import { mpoCounter, stepCounter, stepOral } from "./wl-steps-d.js";
+import { stepPicture } from "./wl-steps-pic.js";
+import { stopVoice } from "./wl-voice.js";
+import { TALK_STEPS, talkApplies } from "../../shared/bcpss/writing-talk.js";
 
 const STEPS = [
   {
@@ -65,6 +69,9 @@ const STEPS = [
     why: "A plan in key words keeps your paragraph on topic.",
     run: stepPlan,
   },
+  { key: "counter", ...TALK_STEPS.counter, run: stepCounter },
+  { key: "pic", ...TALK_STEPS.pic, run: stepPicture },
+  { key: "oral", ...TALK_STEPS.oral, run: stepOral },
   {
     key: "draft",
     title: "Write Your Draft",
@@ -84,10 +91,14 @@ const STEPS = [
     title: "Go Further: Essay Plan",
     strategy: "Multi-paragraph outline",
     why: "Grow your paragraph into a short essay with a thesis and body paragraphs.",
-    run: stepMPO,
+    run: (root) => {
+      stepMPO(root);
+      if (talkApplies("counter", wl.w, wl.unit.grade)) mpoCounter(root);
+    },
     optional: true,
   },
 ];
+const stepEs = (k) => STEP_ES[k] || TALK_STEPS[k]?.es;
 const GENRE = { explain: "Explain", argue: "Argue", inform: "Inform", narrate: "Narrate" };
 
 const main = document.getElementById("wlMain");
@@ -95,7 +106,9 @@ const levelHost = document.getElementById("wlLevel");
 const params = () => new URLSearchParams(location.search);
 
 function steps() {
-  return STEPS.filter((s) => s.key !== "mpo" || wl.w.mpo);
+  return STEPS.filter((s) =>
+    s.key === "mpo" ? wl.w.mpo : !TALK_STEPS[s.key] || talkApplies(s.key, wl.w, wl.unit.grade),
+  );
 }
 function url(step) {
   const p = new URLSearchParams();
@@ -109,6 +122,7 @@ function go(step) {
   clearFresh();
   document.body.classList.remove("wl-focus");
   stopSpeaking();
+  stopVoice();
   history.pushState(null, "", url(step));
   render();
   window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
@@ -232,7 +246,7 @@ function journey() {
           ? "You walked the whole path. Revise any time and print your published piece."
           : visited
             ? "Pick up where you left off. Your work is saved on this device."
-            : "Nine short steps take you from notes to a finished paragraph.",
+            : `${core.length} short steps take you from notes to a finished paragraph.`,
       ),
     ),
   );
@@ -346,7 +360,7 @@ function overview() {
               h(
                 "span",
                 { class: "wl-path__t" },
-                h("b", null, ...bi(s.title, STEP_ES[s.key]?.[0])),
+                h("b", null, ...bi(s.title, stepEs(s.key)?.[0])),
                 h("span", null, s.optional ? `${s.strategy} · optional` : s.strategy),
               ),
               h("span", { class: "st-sr" }, isDone(s.key) ? " (visited)" : ""),
@@ -433,8 +447,8 @@ function stepView(step) {
         "header",
         { class: "wl-step__head" },
         h("p", { class: "wl-eyebrow" }, `Step ${i + 1} of ${list.length} · ${step.strategy}`),
-        h("h1", { tabindex: "-1", id: "wlStepTitle" }, ...bi(step.title, STEP_ES[step.key]?.[0])),
-        h("p", { class: "wl-step__why" }, ...bi(step.why, STEP_ES[step.key]?.[2])),
+        h("h1", { tabindex: "-1", id: "wlStepTitle" }, ...bi(step.title, stepEs(step.key)?.[0])),
+        h("p", { class: "wl-step__why" }, ...bi(step.why, stepEs(step.key)?.[2])),
         h(
           "div",
           {

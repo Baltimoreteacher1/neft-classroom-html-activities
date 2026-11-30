@@ -142,6 +142,18 @@ export default {
     ],
     conclusion: "The evidence shows both real progress and real resistance, so the best answer is that Reconstruction began a promise that the nation was still working to keep.",
   },
+  counter: {
+    lesson: "B",
+    claim: "Reconstruction expanded equality in law and in Black political and economic life, even though its promise was left unfinished.",
+    opposing: "Reconstruction failed completely, because Black Codes and Jim Crow took away the rights it promised.",
+    rebuttal: "Black Codes and Jim Crow limited that promise, but the 13th, 14th, and 15th Amendments changed the law, Hiram Revels joined the Senate in 1870, and Isaac Myers organized Black workers to buy a Baltimore shipyard in 1866.",
+    evidence: ["13th, 14th, 15th Amendments changed law", "Revels: first Black senator, 1870", "Myers + Black workers buy shipyard 1866"],
+    model: {
+      l1_2: "Some people say Reconstruction failed. But the 14th Amendment made people citizens. Black leaders gained real power.",
+      l3_4: "Some people say Reconstruction failed because Black Codes and Jim Crow took away its promise. However, the 13th, 14th, and 15th Amendments still changed the law. Hiram Revels also became the first Black senator in 1870.",
+      l5_6: "Although Black Codes and Jim Crow limited the rights of freedpeople, Reconstruction was more than a failure. The 13th, 14th, and 15th Amendments ended slavery, defined citizenship, and protected the vote, and Black leaders gained real power. For example, Hiram Revels joined the Senate in 1870, and in 1866 Isaac Myers organized Black workers to buy a shipyard in Baltimore.",
+    },
+  },
   revise: [
     "Did I state a clear claim about the promise of equality before my evidence?",
     "Did I cite a source with according to or as shown by?",

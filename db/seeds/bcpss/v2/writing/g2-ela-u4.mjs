@@ -134,6 +134,18 @@ export default {
     l3_4: "I think oranges are a good snack because they have vitamin C. According to the sign, vitamin C helps the body fight germs. That is why an orange helps me stay healthy at school.",
     l5_6: "Although candy tastes sweet, oranges are a smarter snack. Oranges, juicy fruits sold at Lexington Market, have vitamin C. According to the sign, vitamin C helps the body fight germs. That is why an orange helps me stay healthy at school.",
   },
+  counter: {
+    lesson: "D",
+    claim: "An orange is a smart snack for school.",
+    opposing: "Candy is a better snack because it tastes sweet and everyone likes it.",
+    rebuttal: "According to the sign at Lexington Market, oranges have vitamin C, which helps the body fight germs and keeps Nia healthy at school.",
+    evidence: ["sign: oranges have vitamin C","vitamin C → fights germs","stay healthy at school"],
+    model: {
+      l1_2: "Some people say candy is a good snack. But oranges have vitamin C. Vitamin C helps us stay healthy.",
+      l3_4: "Some people say candy is the best snack because it tastes sweet. However, according to the sign, oranges have vitamin C. Vitamin C helps the body fight germs.",
+      l5_6: "Although candy tastes sweet, an orange is the smarter snack. According to the sign at Lexington Market, oranges have vitamin C. Since vitamin C helps the body fight germs, an orange helps Nia stay healthy at school.",
+    },
+  },
   revise: [
     "Did I state my claim, what I think?",
     "Did I give a reason with because?",

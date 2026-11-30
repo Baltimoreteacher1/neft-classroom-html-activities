@@ -143,6 +143,18 @@ export default {
     ],
     conclusion: "Soldiers' letters, family stories, and Maryland's 1864 decision all prove that the Civil War changed ordinary people's lives in lasting ways.",
   },
+  counter: {
+    lesson: "B",
+    claim: "A soldier's letter is strong evidence that the Civil War changed daily life for families.",
+    opposing: "One soldier's letter shows only one person's feelings, so it cannot prove anything about families in general.",
+    rebuttal: "A letter is a primary source written at the time of the war, and it fits other evidence, such as Maryland families split between the Union and the Confederacy.",
+    evidence: ["letter = primary source from 1862", "letter: cold camp, misses farm", "MD families split: Union vs Confederacy"],
+    model: {
+      l1_2: "Some people say one letter is not enough proof. But a letter was written at the time. It matches other evidence.",
+      l3_4: "Some people say one soldier's letter shows only one person's feelings. However, a letter is a primary source written at the time of the war. It also matches other evidence, like Maryland families split between the Union and the Confederacy.",
+      l5_6: "Although one soldier's letter shows only one person's story, it is still strong evidence. A primary source written in 1862 gives us the facts and feelings of someone who lived through the war. Because Maryland families were split between the Union and the Confederacy, the worry in the letter matches what many families faced.",
+    },
+  },
   revise: [
     "Did I state a clear claim about one group before I gave any evidence?",
     "Did I cite a source with according to and name what it says?",

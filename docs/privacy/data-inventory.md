@@ -8,7 +8,7 @@ when this file is stale, when a migration column has no annotation, or when a br
 found in source has none. The rows say what each store holds today, including the places that hold a
 typed name; the never-collect list is checked separately by `tools/privacy-forbidden-scan.mjs`.
 
-D1 tables: 57. Annotated D1 columns: 449. Device storage keys: 40. Log fields: 1.
+D1 tables: 57. Annotated D1 columns: 449. Device storage keys: 41. Log fields: 1.
 
 ## D1 (server)
 
@@ -487,6 +487,7 @@ Source: `migrations/0005_web_vitals.sql`
 
 | Field | Purpose | Retention | Delete |
 | --- | --- | --- | --- |
+| `accessPracticeLab:v1:math-write` | Same-tab memory (sessionStorage) of up to 12 math-to-writing handoff tokens: skill id, problem seed and level, writing move, support band, language and the learner's short typed answer. No name or free text. | until the tab closes | close the tab or clear site data |
 | `edupulse_student_name` | Student name copy kept by the EduPulse bridge. | until site data is cleared | clear site data |
 | `ewl_anon_token` | Random per-browser token (16 random bytes as hex, made with crypto.getRandomValues). Sent as the X-Anon-Token header on BCPSS write requests (telemetry, plans, deconstruct, export) so the server can rate limit per browser instead of per school IP. Never derived from a name, alias, class code or any student data; identifies no person. | until site data is cleared | clear site data; a new token is made on the next visit |
 | `ewl_arcade_*` | Best score and star count for one arcade game (also posted to the parent frame as a message on the same device). | until site data is cleared | clear site data |

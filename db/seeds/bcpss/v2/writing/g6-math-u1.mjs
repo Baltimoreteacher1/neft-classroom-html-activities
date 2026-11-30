@@ -143,6 +143,18 @@ export default {
     ],
     conclusion: "Because the net lets Jaylen see and add every face, his strategy proves a surface area of 108 square centimeters and tells him how much paint to buy.",
   },
+  counter: {
+    lesson: "D",
+    claim: "Jaylen should use surface area, not volume, to decide how much paint to buy.",
+    opposing: "Volume is the better measure because it describes the whole box.",
+    rebuttal: "Paint only covers the outside faces, so the 108 square centimeters of surface area is what the paint must cover.",
+    evidence: ["paint covers outside faces only", "SA = 108 sq cm", "volume 72 cubic cm = space inside"],
+    model: {
+      l1_2: "Some people say volume tells how much paint to buy. But paint goes on the outside. Surface area tells about the outside.",
+      l3_4: "Some people say volume is the better measure because it describes the whole box. However, paint only covers the outside faces. The surface area of 108 square centimeters tells Jaylen how much paint he needs.",
+      l5_6: "Although volume describes the whole box, it measures the 72 cubic centimeters of space inside. Paint covers only the six outside faces, so the surface area of 108 square centimeters is the measure that answers the paint question.",
+    },
+  },
   revise: [
     "Did I name each face of the net and give its area with the correct numbers?",
     "Did I write square units for surface area and cubic units for volume?",

@@ -19,7 +19,7 @@ const { generate } = await import(lab("families.js"));
 const nav = await import(lab("navigator.js"));
 
 const content = new Map();
-for (let g = 1; g <= 8; g++)
+for (let g = 0; g <= 8; g++)
   for (const s of JSON.parse(fs.readFileSync(path.join(C, `skills/g${g}.json`), "utf8")).skills)
     content.set(s.id, s);
 const skills = inv.skills
@@ -126,7 +126,7 @@ for (const s of skills)
 
 // ---- 4. navigator and sequences point at real resources
 for (const id of nav.CONCERN_IDS)
-  for (const s of skills.slice(0, 85)) {
+  for (const s of skills) {
     const plan = nav.navFor(id, s);
     for (const r of plan.resources)
       gate("navigator", TYPES.includes(r.type), `${id}: ${r.type} is not a resource type`);
@@ -191,7 +191,7 @@ for (const st of prog.strands)
 
 // ---- report
 const perGrade = {};
-for (const g of [1, 2, 3, 4, 5, 6, 7, 8]) {
+for (const g of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
   const sk = skills.filter((s) => s.grade === g);
   perGrade[g] = {
     skillsInInventory: inv.skills.filter((s) => s.grade === g).length,

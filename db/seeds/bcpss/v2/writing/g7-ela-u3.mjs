@@ -143,6 +143,18 @@ export default {
     ],
     conclusion: "A slogan may sound harmless, but Orwell's allegory teaches careful readers to ask who benefits from the words they hear.",
   },
+  counter: {
+    lesson: "B",
+    claim: "Animal Farm shows that repeated slogans and smooth words let leaders control what people believe.",
+    opposing: "A slogan is only a short, catchy phrase, so it cannot really control anyone.",
+    rebuttal: "In Animal Farm, the sheep chant their slogan whenever an animal asks a hard question, which drowns out the debate before anyone can speak.",
+    evidence: ["sheep chant → no one can speak", "Squealer explains every unpopular decision", "pigs change barn-wall rules"],
+    model: {
+      l1_2: "Some people say a slogan is only a catchy phrase. But the sheep chant it so nobody can ask questions.",
+      l3_4: "Some people say a slogan is only a catchy phrase, so it cannot control anyone. However, in Animal Farm the sheep chant their slogan whenever an animal asks a hard question. The chant drowns out the debate, so the pigs never have to answer.",
+      l5_6: "Although a slogan is short and easy to remember, Animal Farm shows that repetition can silence a crowd. The sheep chant their slogan whenever an animal asks a hard question, and nobody can speak over the noise. Meanwhile, Squealer, a pig with a smooth voice, explains each unpopular decision, which proves that simple words can protect the pigs' power.",
+    },
+  },
   revise: [
     "Did I state the other side's point fairly before I answered it?",
     "Did I pivot with however, yet, or although and then give a reason?",

@@ -26,7 +26,7 @@ const paramsOf = (ctx) => {
   if (ctx.prefs?.lang) q.lang = ctx.prefs.lang;
   return q;
 };
-const skillIdOf = (ctx) => String(ctx.route?.sub || "").replace(/^(g[1-8])-/, "$1.");
+const skillIdOf = (ctx) => String(ctx.route?.sub || "").replace(/^(g[0-8])-/, "$1.");
 
 export async function render(ctx, I, skillId, h) {
   const cfg = wordsLaunch(skillId, paramsOf(ctx));

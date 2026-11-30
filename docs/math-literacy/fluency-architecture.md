@@ -54,9 +54,9 @@ left out of the printable packet download.
 | Measure                                | Count                                                                                                                                                                      |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Source skills (K-8)                    | 128 (K 9, G1 13, G2 15, G3 13, G4 15, G5 13, G6 20, G7 15, G8 15)                                                                                                          |
-| Mapped to a Studio desk                | 96 skills, linked to 60 of the 85 Studio skills (98 source-to-desk links; some skills sit on several desks)                                                                |
-| Supplemental, no matching Studio skill | 32 (9 Kindergarten + 23 in Grades 1-8)                                                                                                                                     |
-| Kindergarten                           | 9 source skills, all supplemental. Studio's teacher grade menu covers Grades 1-8, so K is reached from `teach?grade=0`. 1 has race (`add-sub-5`), 4 have Spanish questions |
+| Mapped to a Studio desk                | 105 skills, linked to 65 of the 95 Studio skills (107 source-to-desk links; some skills sit on several desks) |
+| Supplemental, no matching Studio skill | 23 (all in Grades 1-8) |
+| Kindergarten                           | 9 source skills, all mapped to 5 of the 10 Kindergarten Studio skills (g0.count 3, g0.addsub 3, g0.compare, g0.partners, g0.patterns). K is a full grade in the teacher menu (`teach?grade=0`). 1 has race (`add-sub-5`), 4 have Spanish questions |
 | Guided example (worked steps)          | 128 of 128 (96 mapped)                                                                                                                                                     |
 | Race stop (`capabilities.race`)        | 43 skills (34 mapped, 9 unmatched, 1 of them K). On the Studio side 17 desks have a race                                                                                   |
 | Spanish question translations          | 80 skills (61 mapped, 4 in K). The other 48 are English-only for items; source vocabulary is still shown                                                                   |
@@ -64,7 +64,7 @@ left out of the printable packet download.
 | Source "Build" interactive model       | 104 skills                                                                                                                                                                 |
 | Generated sample                       | 4,608 cases (128 x 36 seeds), all keyed and checked                                                                                                                        |
 
-Each of the 32 unmatched skills carries a stated `catalogOnlyReason` (for example, no Studio objective for
+Each of the 23 unmatched skills carries a stated `catalogOnlyReason` (for example, no Studio objective for
 whole-number long division in Grade 5). They are not hidden: `extraPractice` lists them under
 "More skills to practice".
 

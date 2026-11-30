@@ -133,6 +133,18 @@ export default {
     l3_4: "I solved 9 + 4 by making a ten because 9 + 1 is 10. Then I added the 3 that was left. 10 + 3 is 13. So the sum is 13.",
     l5_6: "Although counting on works, making a ten is the smartest plan for 9 + 4. The ten frame, a box with ten spaces, shows me that 9 and 1 make 10. I move 1 from the 4 to the 9, so I have 10 and 3. Then 10 + 3 is 13. Counting on gives the same sum, so I know 13 is right.",
   },
+  counter: {
+    lesson: "C",
+    claim: "Making a ten is the smartest plan for solving 9 + 4.",
+    opposing: "Counting on is the best plan because you just say the next numbers.",
+    rebuttal: "Counting on gives 13, but it can get hard with bigger numbers, while making a ten only needs 9 + 1 = 10 and 10 + 3 = 13.",
+    evidence: ["count on: 10, 11, 12, 13","9 + 1 = 10","10 + 3 = 13"],
+    model: {
+      l1_2: "Some people say counting on is best. But making a ten is quick. 9 + 1 is 10, and 10 + 3 is 13.",
+      l3_4: "Some people say counting on is the smartest plan because you just say the next numbers. However, counting gets hard with bigger numbers. Making a ten uses easy facts: 9 + 1 = 10 and 10 + 3 = 13.",
+      l5_6: "Although counting on gives 13 too, making a ten is the smarter plan. I move 1 from the 4 to the 9, so I have 10 and 3. Since 10 + 3 is 13, I use facts I already know.",
+    },
+  },
   revise: [
     "Did I name my strategy?",
     "Did I use because to tell why it works?",

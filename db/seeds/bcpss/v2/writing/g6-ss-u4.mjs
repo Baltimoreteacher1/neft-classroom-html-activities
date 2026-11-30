@@ -143,6 +143,18 @@ export default {
     ],
     conclusion: "Because Athenian citizens could vote directly, their voice was stronger, but the many people who were left out show that no ancient government gave everyone a voice.",
   },
+  counter: {
+    lesson: "C",
+    claim: "Athens gave its citizens a more direct voice than Rome did.",
+    opposing: "Rome gave ordinary people a stronger voice because tribunes protected them and the plebeians won a say by going on strike.",
+    rebuttal: "Tribunes did protect ordinary Romans, but in Athens any citizen could speak and vote in the assembly, while in Rome citizens mostly elected leaders to decide for them.",
+    evidence: ["Athens: any citizen speaks, votes by hands", "Rome: citizens elect consuls", "plebeians won tribunes after 494 BCE strike"],
+    model: {
+      l1_2: "Some people say Rome gave people more voice. But in Athens, any citizen could speak and vote. Romans mostly chose leaders.",
+      l3_4: "Some people say Rome gave ordinary people a stronger voice because of the tribunes. However, tribunes protected citizens, while in Athens any citizen could speak and vote in the assembly. Romans mostly elected leaders, such as two consuls, to decide for them.",
+      l5_6: "Although the tribunes protected ordinary Romans after the strike of 494 BCE, they spoke for the people instead of letting every citizen speak. In Athens, any citizen could speak on the Pnyx, and the crowd voted by raising hands. Because Athenian citizens decided for themselves, their voice was more direct.",
+    },
+  },
   revise: [
     "Did I state a clear claim about which government gave citizens more voice?",
     "Did I support my claim with a fact from the sources, such as the assembly or the consuls?",

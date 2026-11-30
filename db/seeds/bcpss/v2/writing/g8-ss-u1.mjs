@@ -142,6 +142,18 @@ export default {
     ],
     conclusion: "The critics were right to worry about power, and the answers built into the Constitution show how a government can be strong and still limited.",
   },
+  counter: {
+    lesson: "C",
+    claim: "The Constitution answered the Anti-Federalists' fear of a national government that was too strong.",
+    opposing: "The new national government has too much power, and without a written list of freedoms it could take liberty away.",
+    rebuttal: "The Constitution splits power among three branches and between the nation and the states, the states approved the Bill of Rights in 1791, and Marbury v. Madison in 1803 let courts strike down laws that break the Constitution.",
+    evidence: ["power split: 3 branches + states", "Bill of Rights 1791", "Marbury 1803: judicial review"],
+    model: {
+      l1_2: "Some people say the government is too strong. But power is split among three branches. The Bill of Rights protects freedoms.",
+      l3_4: "Some people say the new national government has too much power. However, the Constitution splits power among three branches and between the nation and the states. The Bill of Rights in 1791 also protects freedoms.",
+      l5_6: "Although the new government had more power than the Articles of Confederation, the Constitution limits that power in several ways. It splits power among three branches and between the nation and the states, and the Bill of Rights of 1791 protects freedoms such as speech and religion. In 1803, Marbury v. Madison added judicial review, so courts can strike down laws that break the Constitution.",
+    },
+  },
   revise: [
     "Did I name the Anti-Federalist fear fairly before I answered it?",
     "Did I concede one real point and then pivot with however or yet?",

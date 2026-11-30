@@ -142,6 +142,18 @@ export default {
     ],
     conclusion: "Love in the play may begin with magic or chemistry, yet the characters' decisions and commitments show that people still have the power to choose.",
   },
+  counter: {
+    lesson: "A",
+    claim: "Love in the play is not only magic, because the characters make real choices.",
+    opposing: "Love in the play is only magic, because the flower juice makes Lysander love Helena in a flash.",
+    rebuttal: "Hermia chooses Lysander before any spell exists, and Helena follows Demetrius even though he has rejected her, so choice matters beyond the flower juice.",
+    evidence: ["juice → Lysander loves Helena", "Hermia defies father before any spell", "Helena follows Demetrius despite rejection"],
+    model: {
+      l1_2: "Some people say love is only magic. But Hermia chose Lysander before any spell. Helena chose too.",
+      l3_4: "Some people say love in the play is only magic because the flower juice makes Lysander love Helena. However, Hermia chose Lysander before any spell touched him. Helena also follows Demetrius even though he has rejected her.",
+      l5_6: "Although the flower juice changes Lysander's feelings in a flash, it cannot explain every choice in the play. Hermia defies her father and decides to run away with Lysander before any spell exists, and Helena follows Demetrius into the woods even though he has rejected her. Because these choices come first, magic is only part of the story.",
+    },
+  },
   revise: [
     "Did I name the counterclaim fairly before I answered it?",
     "Did I use however, yet, or even so to turn toward my rebuttal?",

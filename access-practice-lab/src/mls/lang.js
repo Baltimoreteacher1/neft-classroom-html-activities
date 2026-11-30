@@ -84,10 +84,11 @@ export const FRAMES = {
 /** Frames for a skill: its Key Language Uses first, filled with its vocabulary. */
 export function framesFor(skill, band, n = 4) {
   const b = bandOf(band);
-  const terms = (skill.vocab || []).map((v) => v.term);
+  // "A {term} is ___" needs a naming word, so only content terms fill it: "A above is" or "A longer is" would be wrong English
+  const terms = (skill.vocab || []).filter((v) => v.kind === "content").map((v) => v.term);
   const uses = skill.keyLanguageUses?.length ? skill.keyLanguageUses : ["Explain"];
   const out = [];
-  for (const u of uses) for (const f of FRAMES[u]?.[b] || []) out.push(f.replace("{term}", terms[out.length % Math.max(1, terms.length)] || "term"));
+  for (const u of uses) for (const f of FRAMES[u]?.[b] || []) out.push(f.replace("{term}", terms[out.length % Math.max(1, terms.length)] || "___"));
   return out.slice(0, n);
 }
 

@@ -1,4 +1,4 @@
-// Math Literacy Studio (/math-literacy): a program for teachers, grades 1 to 8, where vocabulary, reading, writing, speaking and listening are
+// Math Literacy Studio (/math-literacy): a program for teachers, Kindergarten to grade 8, where vocabulary, reading, writing, speaking and listening are
 // taught inside the mathematics. Three doors on the landing page (Teach a Skill, Create a Resource, Support a Learner); everything else lives
 // inside those workflows.
 //
@@ -9,7 +9,7 @@
 //   /math-literacy/resource/<id>/<type>  builder: adjust, edit, preview, print or download (math-literacy-builder.js)
 //   /math-literacy/support[?concern=]    learner-support navigator
 //   /math-literacy/search?q=             search in teacher language
-//   /math-literacy/progressions[/<id>]   how mathematical communication grows from grade 1 to 8
+//   /math-literacy/progressions[/<id>]   how mathematical communication grows from Kindergarten to grade 8
 //   /math-literacy/collections           saved resources, collections, packets
 //   /math-literacy/packet/<kind>/<id>    a collection or weekly packet for one skill
 //   /math-literacy/learn|play|tool/...   student activities (math-literacy-play.js)
@@ -21,6 +21,7 @@ import { crumbsHTML, setComponentsI18n } from "../components.js";
 import { i18nFor } from "../i18n.js";
 import { BASE, announce, ensureStylesheet, html, icon, raw } from "../util.js";
 import { loadAll, loadGrade, loadInventory, loadSkill } from "../mls/content.js";
+import { GRADES, gradeLabel, gradeShort, parseGrade } from "../mls/grades.js";
 import { navFor, CONCERNS, CONCERN_IDS } from "../mls/navigator.js";
 import { SPANISH_NOTE, BANDS } from "../mls/lang.js";
 import { buildResource, sequenceSteps } from "../mls/model.js";
@@ -29,6 +30,7 @@ import { optsFromParsed, parseQuery, searchResources } from "../mls/search.js";
 import * as Store from "../mls/store.js";
 import * as Builder from "./math-literacy-builder.js";
 import * as Play from "./math-literacy-play.js";
+import { mountWriteCards, writeCardHTML } from "../bridge/math-write-card.js";
 import * as Today from "./math-literacy-today.js";
 import * as Present from "./math-literacy-present.js";
 import * as Fluency from "./math-literacy-fluency.js";
@@ -38,8 +40,8 @@ import { generate } from "../mls/families.js";
 export const ROOT = `${BASE}/math-literacy`;
 // Skill ids contain a dot (g6.ratios). In a URL path the dot is written as a dash (g6-ratios) because many static servers read ".ratios" as a
 // file extension; query parameters keep the dotted id.
-const pathId = (seg) => (/^g[1-8]\.[a-z]+$/.test(seg) ? seg.replace(".", "-") : seg);
-export const idFromPath = (seg) => (/^g[1-8]-[a-z]+$/.test(seg) ? seg.replace("-", ".") : seg);
+const pathId = (seg) => (/^g[0-8]\.[a-z]+$/.test(seg) ? seg.replace(".", "-") : seg);
+export const idFromPath = (seg) => (/^g[0-8]-[a-z]+$/.test(seg) ? seg.replace("-", ".") : seg);
 export const mh = (p = "", q = null) => {
   const qs = q ? new URLSearchParams(Object.entries(q).filter(([, v]) => v !== "" && v != null && v !== false)).toString() : "";
   const path = p ? p.split("/").map(pathId).join("/") : "";
@@ -56,6 +58,7 @@ export const supportOf = () => (["more", "standard", "extension"].includes(param
 const ui = { support: "standard", index: null, inv: null, q: "" };
 
 const GRADE_NOTE = {
+  0: "Counting to 20, comparing groups, adding and taking away, shapes, position words, sorting and patterns. Picture-first and oral.",
   1: "Counting, place value, adding and subtracting, time, shapes and stories.",
   2: "Place value, strategies, money and time, graphs, equal shares and multistep stories.",
   3: "Multiplication and division, fractions, number lines, area and perimeter.",
@@ -171,7 +174,7 @@ async function landing(ctx, I) {
   const q = ui.q;
   return html`${crumbs(I)}
     <header class="ml-hero panel">
-      <p class="eyebrow">For teachers · Grades 1 to 8</p>
+      <p class="eyebrow">For teachers · Kindergarten to grade 8</p>
       <h1 tabindex="-1">Math Literacy Studio</h1>
       <p class="lead">Ready-to-use mathematics lessons and materials where vocabulary, reading, writing, speaking and listening are part of the math. Pick a skill, adjust the support, then print it, edit it or launch it. No account needed.</p>
       <form class="ml-search" role="search" data-ml-search><label for="ml-q">Search in your own words</label>
@@ -187,26 +190,23 @@ async function landing(ctx, I) {
     ${recents.length ? html`<section class="panel"><h2>Recent</h2><ul class="ml-list">${recents.map((x) => html`<li><a href="${recipeHref(x.r)}">${x.title}</a></li>`)}</ul></section>` : ""}
     ${st.saved.length ? html`<section class="panel"><h2>Saved</h2><ul class="ml-list">${st.saved.slice(0, 4).map((x) => html`<li><a href="${savedHref(x)}">${x.name}</a></li>`)}</ul><p><a href="${mh("collections")}">All saved resources and collections</a></p></section>` : ""}
     ${st.favorites.length ? html`<section class="panel"><h2>Favorite skills</h2><ul class="ml-skills">${st.favorites.slice(0, 6).map((id) => skillFromIndex(idx, id)).filter(Boolean).map((s) => skillCard(s))}</ul></section>` : ""}
-    <section class="panel"><h2>Browse by grade</h2><ul class="ml-grades">${[1, 2, 3, 4, 5, 6, 7, 8].map((g) => html`<li><a class="btn ml-grade" href="${mh("teach", { grade: g })}"><strong>Grade ${g}</strong><span class="fine">${idx.filter((s) => s.grade === g).length} skills</span></a></li>`)}</ul></section>
-    <p class="ml-foot"><a href="${mh("guide")}">New here? A two-minute guide</a> · <a href="${mh("progressions")}">How math communication grows, grades 1 to 8</a> · <a href="${mh("collections")}">Saved resources and collections</a></p>`;
+    <section class="panel"><h2>Browse by grade</h2><ul class="ml-grades">${GRADES.map((g) => html`<li><a class="btn ml-grade" href="${mh("teach", { grade: g })}"><strong>${gradeLabel(g)}</strong><span class="fine">${idx.filter((s) => s.grade === g).length} skills</span></a></li>`)}</ul></section>
+    <p class="ml-foot"><a href="${mh("guide")}">New here? A two-minute guide</a> · <a href="${mh("progressions")}">How math communication grows, Kindergarten to grade 8</a> · <a href="${mh("collections")}">Saved resources and collections</a></p>`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------- teach
 async function teachPage(ctx, I) {
   const idx = await loadIndex();
-  const exactGrade = param("grade");
-  const g = Number(exactGrade);
-  if (exactGrade === "0") return html`${crumbs(I, ["Teach a skill", mh("teach")], ["Kindergarten", null])}<header class="panel"><h1 tabindex="-1">Kindergarten practice</h1></header>${Fluency.extraPractice(ctx, 0, fluencyHelpers)}${backLink("Choose another grade", mh("teach"))}`;
-  if (!Number.isInteger(g) || !(g >= 1 && g <= 8)) {
+  const g = parseGrade(param("grade"));
+  if (g === null) {
     return html`${crumbs(I, ["Teach a skill", null])}
       <header class="panel"><h1 tabindex="-1">Teach a skill</h1><p class="lead">Step 1 of 2: choose a grade.</p></header>
-      <ul class="ml-grade-list">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => html`<li><a class="card ml-gradecard" href="${mh("teach", { grade: n })}"><strong>Grade ${n}</strong><span>${GRADE_NOTE[n]}</span><span class="fine">${idx.filter((s) => s.grade === n).length} skills</span></a></li>`)}</ul>
-      <p class="fine"><a href="${mh("teach", { grade: 0 })}">Supplemental Kindergarten practice</a></p>`;
+      <ul class="ml-grade-list">${GRADES.map((n) => html`<li><a class="card ml-gradecard" href="${mh("teach", { grade: n })}"><strong>${gradeLabel(n)}</strong><span>${GRADE_NOTE[n]}</span><span class="fine">${idx.filter((s) => s.grade === n).length} skills</span></a></li>`)}</ul>`;
   }
   const skills = idx.filter((s) => s.grade === g);
   const domains = [...new Set(skills.map((s) => s.domain))];
-  return html`${crumbs(I, ["Teach a skill", mh("teach")], [`Grade ${g}`, null])}
-    <header class="panel"><h1 tabindex="-1">Grade ${g}: choose a skill</h1><p class="lead">${GRADE_NOTE[g]}</p>${supportControl()}</header>
+  return html`${crumbs(I, ["Teach a skill", mh("teach")], [gradeLabel(g), null])}
+    <header class="panel"><h1 tabindex="-1">${gradeLabel(g)}: choose a skill</h1><p class="lead">${GRADE_NOTE[g]}</p>${supportControl()}</header>
     ${domains.map((d) => html`<section class="panel"><h2>${d}</h2><ul class="ml-skills">${skills.filter((s) => s.domain === d).map((s) => skillCard(s))}</ul></section>`)}
     ${Fluency.extraPractice(ctx, g, fluencyHelpers)}
     ${backLink("Choose another grade", mh("teach"))}`;
@@ -222,9 +222,9 @@ async function skillPage(ctx, I, id) {
   const pre = (skill.prereq || []).map((p) => p);
   return {
     title: `${skill.title} · Math Literacy Studio`,
-    html: html`${crumbs(I, ["Teach a skill", mh("teach")], [`Grade ${skill.grade}`, mh("teach", { grade: skill.grade })], [skill.title, null])}
+    html: html`${crumbs(I, ["Teach a skill", mh("teach")], [gradeLabel(skill.grade), mh("teach", { grade: skill.grade })], [skill.title, null])}
       <header class="panel ml-skillhead">
-        <p class="eyebrow">Grade ${skill.grade} · ${skill.domain}</p>
+        <p class="eyebrow">${gradeLabel(skill.grade)} · ${skill.domain}</p>
         <h1 tabindex="-1">${skill.title}</h1>
         <p class="lead">${skill.objective}</p>
         <ul class="ml-criteria">${skill.successCriteria.map((c) => html`<li>${c}</li>`)}</ul>
@@ -242,6 +242,7 @@ async function skillPage(ctx, I, id) {
         <p class="fine">Work on a device. Nothing is timed, answers are never shown after a wrong try, and no student data leaves the device.</p>
         <ul class="ml-ress">${ENGINES.map(([e, t, d]) => html`<li class="ml-res"><a class="ml-res-link" href="${mh(`learn/${id}/${e}`, { support: supportOf() === "standard" ? "" : supportOf() })}"><strong>${t}</strong><span class="fine">${d}</span></a></li>`)}</ul>
       </section>
+      ${writeCardHTML(skill, { from: "skill", support: supportOf(), seed: param("seed"), level: param("level"), lang: I.mode })}
       <section class="panel"><h2>Around this skill</h2>
         <ul class="ml-list"><li><a href="${mh("support", { skill: id })}">Support a learner with this skill</a></li>
           ${pre.length ? html`<li>Skills to check first: ${pre.map((p, i) => html`${i ? ", " : ""}<a href="${mh(`skill/${p}`)}">${p}</a>`)}</li>` : ""}
@@ -254,15 +255,15 @@ async function skillPage(ctx, I, id) {
 // ---------------------------------------------------------------------------------------------------------------- create
 async function createPage(ctx, I) {
   const idx = await loadIndex();
-  const g = Number(param("grade")) || 0;
+  const g = parseGrade(param("grade"));
   const sk = param("skill");
-  const gSkills = g ? idx.filter((s) => s.grade === g) : [];
+  const gSkills = g !== null ? idx.filter((s) => s.grade === g) : [];
   const chosen = sk ? skillFromIndex(idx, sk) : null;
   const types = Object.keys(TYPE_META);
   return html`${crumbs(I, ["Create a resource", null])}
     <header class="panel"><h1 tabindex="-1">Create a resource</h1><p class="lead">Three quick choices: a grade, a skill and a material. Then adjust and preview.</p></header>
-    <section class="panel"><h2>1. Grade</h2><ul class="ml-grades">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => html`<li><a class="btn ml-grade" aria-current="${g === n ? "true" : "false"}" href="${mh("create", { grade: n, skill: chosen?.grade === n ? sk : "" })}"><strong>${n}</strong></a></li>`)}</ul></section>
-    ${g ? html`<section class="panel"><h2>2. Skill</h2><ul class="ml-skills">${gSkills.map((s) => html`<li class="ml-skill"><a class="ml-skill-link" aria-current="${sk === s.id ? "true" : "false"}" href="${mh("create", { grade: g, skill: s.id })}"><strong>${s.title}</strong><span class="fine">${s.domain}</span></a></li>`)}</ul></section>` : ""}
+    <section class="panel"><h2>1. Grade</h2><ul class="ml-grades">${GRADES.map((n) => html`<li><a class="btn ml-grade" aria-current="${g === n ? "true" : "false"}" aria-label="${gradeLabel(n)}" href="${mh("create", { grade: n, skill: chosen?.grade === n ? sk : "" })}"><strong>${gradeShort(n)}</strong></a></li>`)}</ul></section>
+    ${g !== null ? html`<section class="panel"><h2>2. Skill</h2><ul class="ml-skills">${gSkills.map((s) => html`<li class="ml-skill"><a class="ml-skill-link" aria-current="${sk === s.id ? "true" : "false"}" href="${mh("create", { grade: g, skill: s.id })}"><strong>${s.title}</strong><span class="fine">${s.domain}</span></a></li>`)}</ul></section>` : ""}
     ${chosen ? html`<section class="panel"><h2>3. Material</h2>${supportControl()}<ul class="ml-ress">${types.map((t) => html`<li class="ml-res"><a class="ml-res-link" href="${resourceHref(sk, t)}"><strong>${TYPE_LABEL[t]}</strong><span class="fine">${TYPE_BLURB[t]}</span><span class="ml-meta">${TYPE_META[t].minutes} min</span></a></li>`)}
       ${fluencyForSkill(chosen.id).length ? html`<li class="ml-res"><a class="ml-res-link" href="${resourceHref(chosen.id, "fluency-practice")}"><strong>Fluency practice set</strong><span class="fine">Create a printable set with a strategy prompt and a separate teacher key.</span></a></li>` : ""}</ul></section>` : ""}
     ${backLink()}`;
@@ -272,7 +273,7 @@ async function createPage(ctx, I) {
 async function supportPage(ctx, I) {
   const idx = await loadIndex();
   const cid = param("concern");
-  const g = Number(param("grade")) || 0;
+  const g = parseGrade(param("grade"));
   const sid = param("skill");
   const c = CONCERNS[cid];
   const skillSummary = sid ? skillFromIndex(idx, sid) : null;
@@ -280,20 +281,20 @@ async function supportPage(ctx, I) {
     return html`${crumbs(I, ["Support a learner", null])}
       <header class="panel"><h1 tabindex="-1">Support a learner</h1><p class="lead">What are you noticing? Choose the closest one. You will get a quick check, resources and a short plan.</p>
         <p class="fine">These are teaching observations. They are not a medical, disability, psychological or language-proficiency diagnosis, and the studio does not label students.</p></header>
-      <ul class="ml-concerns">${CONCERN_IDS.map((id) => html`<li><a class="card ml-concern" href="${mh("support", { concern: id, grade: g || "", skill: sid })}"><strong>${CONCERNS[id].title}</strong></a></li>`)}</ul>${backLink()}`;
+      <ul class="ml-concerns">${CONCERN_IDS.map((id) => html`<li><a class="card ml-concern" href="${mh("support", { concern: id, grade: g ?? "", skill: sid })}"><strong>${CONCERNS[id].title}</strong></a></li>`)}</ul>${backLink()}`;
   }
   if (!skillSummary) {
-    const gg = g || 3;
+    const gg = g ?? 3;
     return html`${crumbs(I, ["Support a learner", mh("support")], [c.title, null])}
       <header class="panel"><h1 tabindex="-1">${c.title}</h1><p class="lead">${c.notice}</p></header>
-      <section class="panel"><h2>Which skill is it about?</h2><ul class="ml-grades">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => html`<li><a class="btn ml-grade" aria-current="${gg === n ? "true" : "false"}" href="${mh("support", { concern: cid, grade: n })}"><strong>${n}</strong></a></li>`)}</ul>
+      <section class="panel"><h2>Which skill is it about?</h2><ul class="ml-grades">${GRADES.map((n) => html`<li><a class="btn ml-grade" aria-current="${gg === n ? "true" : "false"}" aria-label="${gradeLabel(n)}" href="${mh("support", { concern: cid, grade: n })}"><strong>${gradeShort(n)}</strong></a></li>`)}</ul>
         <ul class="ml-skills">${idx.filter((s) => s.grade === gg).map((s) => html`<li class="ml-skill"><a class="ml-skill-link" href="${mh("support", { concern: cid, grade: gg, skill: s.id })}"><strong>${s.title}</strong><span class="fine">${s.domain}</span></a></li>`)}</ul></section>${backLink("Choose a different concern", mh("support"))}`;
   }
   const skill = await loadSkill(sid);
   const plan = navFor(cid, skill);
   const seq = sequenceSteps(skill, plan.sequence);
   return html`${crumbs(I, ["Support a learner", mh("support")], [c.title, mh("support", { concern: cid, grade: skill.grade })], [skill.title, null])}
-    <header class="panel"><p class="eyebrow">Grade ${skill.grade} · ${skill.title}</p><h1 tabindex="-1">${plan.title}</h1><p class="fine">${plan.note}</p></header>
+    <header class="panel"><p class="eyebrow">${gradeLabel(skill.grade)} · ${skill.title}</p><h1 tabindex="-1">${plan.title}</h1><p class="fine">${plan.note}</p></header>
     <section class="panel"><h2>1. What to look for</h2><p>${plan.notice}</p><h3>Barriers to investigate</h3><ul>${plan.barriers.map((b) => html`<li>${b}</li>`)}</ul></section>
     <section class="panel"><h2>2. A short check</h2><p>${plan.diagnostic}</p><p class="fine">Task from this skill: ${plan.diagnosticTask.prompt}</p><p class="fine">Look for: ${plan.diagnosticTask.lookFor.join("; ")}.</p><p class="fine">${plan.diagnosticTask.language}</p>${cid === "prereq" ? Fluency.prerequisitePractice(ctx, skill, fluencyHelpers) : ""}</section>
     <section class="panel"><h2>3. Resources</h2><ul class="ml-ress">${plan.resources.map((r) => html`<li class="ml-res"><a class="ml-res-link" href="${mh(`resource/${skill.id}/${r.type}`, { variant: r.variant, support: "more" })}"><strong>${r.label}</strong><span class="fine">${r.why}</span></a></li>`)}${plan.engine ? html`<li class="ml-res"><a class="ml-res-link" href="${mh(`learn/${skill.id}/${plan.engine}`)}"><strong>${ENGINES.find((e) => e[0] === plan.engine)?.[1]}</strong><span class="fine">Interactive activity for the student.</span></a></li>` : ""}</ul>
@@ -308,20 +309,20 @@ async function searchPage(ctx, I) {
   const idx = await loadIndex();
   const q = param("q");
   ui.q = q;
-  const f = { grade: Number(param("grade")) || 0, type: param("type"), purpose: param("purpose") };
-  const r = q || f.grade || f.type ? searchResources(idx, q, f, 30) : { results: [], parsed: parseQuery(""), note: "" };
-  const chips = [r.parsed.grade ? `Grade ${r.parsed.grade}` : "", ...r.parsed.types.map((t) => TYPE_LABEL[t]), r.parsed.support ? "More language support" : "", r.parsed.minutes ? `${r.parsed.minutes} minutes` : "", r.parsed.purpose === "intervene" ? "Intervention" : r.parsed.purpose === "extend" ? "Extension" : ""].filter(Boolean);
+  const f = { grade: parseGrade(param("grade")), type: param("type"), purpose: param("purpose") };
+  const r = q || f.grade !== null || f.type ? searchResources(idx, q, f, 30) : { results: [], parsed: parseQuery(""), note: "" };
+  const chips = [r.parsed.grade != null ? gradeLabel(r.parsed.grade) : "", ...r.parsed.types.map((t) => TYPE_LABEL[t]), r.parsed.support ? "More language support" : "", r.parsed.minutes ? `${r.parsed.minutes} minutes` : "", r.parsed.purpose === "intervene" ? "Intervention" : r.parsed.purpose === "extend" ? "Extension" : ""].filter(Boolean);
   const o = optsFromParsed(r.parsed);
   return html`${crumbs(I, ["Search", null])}
     <header class="panel"><h1 tabindex="-1">Search</h1>
       <form class="ml-search" role="search" data-ml-search><label for="ml-q">Search in your own words</label><div class="ml-search-row"><input id="ml-q" type="search" name="q" value="${q}" placeholder="for example: third-grade multiplication intervention"><button class="btn primary" type="submit">${icon("search")} Search</button></div></form>
       ${chips.length ? html`<p class="ml-chips" aria-label="What I understood">I understood: ${chips.map((c) => html`<span class="ml-chip">${c}</span>`)}</p>` : ""}
-      <details class="ml-adv"><summary>Filters</summary><form data-ml-filter class="ml-filter"><label>Grade <select name="grade"><option value="">Any</option>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => html`<option value="${n}" ${f.grade === n ? raw("selected") : ""}>${n}</option>`)}</select></label>
+      <details class="ml-adv"><summary>Filters</summary><form data-ml-filter class="ml-filter"><label>Grade <select name="grade"><option value="">Any</option>${GRADES.map((n) => html`<option value="${n}" ${f.grade === n ? raw("selected") : ""}>${gradeShort(n)}</option>`)}</select></label>
         <label>Material <select name="type"><option value="">Any</option>${Object.keys(TYPE_META).map((t) => html`<option value="${t}" ${f.type === t ? raw("selected") : ""}>${TYPE_LABEL[t]}</option>`)}</select></label>
         <label>Purpose <select name="purpose"><option value="">Any</option>${[["teach", "Teach"], ["practice", "Practice"], ["discuss", "Discuss"], ["assess", "Assess"], ["intervene", "Intervene"], ["extend", "Extend"], ["family", "Family"]].map(([v, l]) => html`<option value="${v}" ${f.purpose === v ? raw("selected") : ""}>${l}</option>`)}</select></label>
         <button class="btn" type="submit">Apply</button></form></details></header>
     ${r.note ? html`<p class="panel ml-note" role="status">${r.note}</p>` : ""}
-    ${q || f.grade || f.type ? (r.results.length ? html`<section class="panel"><h2>${r.results.length} resources</h2><ul class="ml-ress">${r.results.map((x) => html`<li class="ml-res"><a class="ml-res-link" href="${mh(`resource/${x.skill.id}/${x.type}`, { variant: x.variant, ...o })}"><strong>${TYPE_LABEL[x.type]}${x.variant === "extension" ? " (extension)" : ""}</strong><span class="fine">Grade ${x.skill.grade}: ${x.skill.title}</span><span class="ml-meta">${TYPE_META[x.type].minutes} min</span></a></li>`)}</ul></section>` : html`<section class="panel"><h2>No match</h2><p>Try a grade and a topic, like "fourth-grade fractions" or "second-grade vocabulary".</p></section>`) : html`<section class="panel"><h2>Try one of these</h2><ul class="ml-list">${["Sixth-grade ratio word problems for English learners", "Fourth-grade fractions with visual support", "Mathematical vocabulary for second grade", "Seventh-grade proportional reasoning speaking activity", "Eighth-grade slope writing task", "Third-grade multiplication intervention", "Five-minute math literacy warm-up"].map((e) => html`<li><a href="${mh("search", { q: e })}">${e}</a></li>`)}</ul></section>`}
+    ${q || f.grade !== null || f.type ? (r.results.length ? html`<section class="panel"><h2>${r.results.length} resources</h2><ul class="ml-ress">${r.results.map((x) => html`<li class="ml-res"><a class="ml-res-link" href="${mh(`resource/${x.skill.id}/${x.type}`, { variant: x.variant, ...o })}"><strong>${TYPE_LABEL[x.type]}${x.variant === "extension" ? " (extension)" : ""}</strong><span class="fine">${gradeLabel(x.skill.grade)}: ${x.skill.title}</span><span class="ml-meta">${TYPE_META[x.type].minutes} min</span></a></li>`)}</ul></section>` : html`<section class="panel"><h2>No match</h2><p>Try a grade and a topic, like "fourth-grade fractions" or "second-grade vocabulary".</p></section>`) : html`<section class="panel"><h2>Try one of these</h2><ul class="ml-list">${["Sixth-grade ratio word problems for English learners", "Fourth-grade fractions with visual support", "Mathematical vocabulary for second grade", "Seventh-grade proportional reasoning speaking activity", "Eighth-grade slope writing task", "Third-grade multiplication intervention", "Five-minute math literacy warm-up"].map((e) => html`<li><a href="${mh("search", { q: e })}">${e}</a></li>`)}</ul></section>`}
     ${backLink()}`;
 }
 
@@ -335,11 +336,11 @@ async function progressionsPage(ctx, I, sub) {
       <header class="panel"><h1 tabindex="-1">How math communication grows</h1><p class="lead">Choose a strand to see what students can do at each grade, and where to find it in the studio. ${progData.note}</p></header>
       <ul class="ml-concerns">${progData.strands.map((s) => html`<li><a class="card ml-concern" href="${mh(`progressions/${s.id}`)}"><strong>${s.title}</strong><span class="fine">${s.about}</span></a></li>`)}</ul>${backLink()}`;
   }
-  const g = Number(param("grade")) || 0;
+  const g = parseGrade(param("grade"));
   return html`${crumbs(I, ["Progressions", mh("progressions")], [st.title, null])}
     <header class="panel"><h1 tabindex="-1">${st.title}</h1><p class="lead">${st.about}</p>
       <p class="fine">Pick a grade to read the earlier steps: they are the literacy demands a student may need, without repeating a lower grade's whole unit.</p></header>
-    <section class="panel"><ol class="ml-prog">${st.grades.map((x) => html`<li ${g === x.grade ? raw('class="is-here"') : ""}><strong>Grade ${x.grade}</strong><span>${x.statement}</span><a href="${mh(`skill/${x.skill}`)}">See it in a skill</a></li>`)}</ol></section>
+    <section class="panel"><ol class="ml-prog">${st.grades.map((x) => html`<li ${g === x.grade ? raw('class="is-here"') : ""}><strong>${gradeLabel(x.grade)}</strong><span>${x.statement}</span><a href="${mh(`skill/${x.skill}`)}">See it in a skill</a></li>`)}</ol></section>
     <nav class="panel" aria-label="Other strands"><h2>Other strands</h2><ul class="ml-list">${progData.strands.filter((s) => s.id !== st.id).map((s) => html`<li><a href="${mh(`progressions/${s.id}`)}">${s.title}</a></li>`)}</ul></nav>${backLink("All progressions", mh("progressions"))}`;
 }
 
@@ -360,7 +361,7 @@ export const PREBUILT = {
 async function collectionsPage(ctx, I) {
   const st = Store.load();
   const idx = await loadIndex();
-  const g = Number(param("grade")) || 0;
+  const g = parseGrade(param("grade"));
   const sid = param("skill");
   return html`${crumbs(I, ["Saved and collections", null])}
     <header class="panel"><h1 tabindex="-1">Saved resources and collections</h1><p class="lead">Everything here is saved on this device. It holds your choices, not student information.</p></header>
@@ -368,8 +369,8 @@ async function collectionsPage(ctx, I) {
     <section class="panel"><h2>My collections</h2><form data-ml-newcol class="ml-inline"><label>New collection <input name="name" required placeholder="for example, Week of Oct 6"></label> <button class="btn" type="submit">Create</button></form>
       ${st.collections.map((c) => html`<div class="ml-collection"><h3>${c.name}</h3><ul class="ml-list">${c.items.map((id) => st.saved.find((x) => x.id === id)).filter(Boolean).map((x) => html`<li><a href="${savedHref(x)}">${x.name}</a> <button class="btn small" type="button" data-ml-rmcol="${c.id}:${x.id}">Remove</button></li>`)}</ul>${c.items.some((id) => st.saved.some((x) => x.id === id && x.recipe.type !== "fluency-activity")) ? html`<p><a class="btn" href="${mh(`packet/saved-${c.id}/mine`)}">Download printable resources as one packet</a></p>` : c.items.length ? "" : html`<p class="fine">Empty. Use "Add to" on a saved resource.</p>`} <button class="btn small" type="button" data-ml-delcol="${c.id}">Delete collection</button></div>`)}</section>
     <section class="panel"><h2>Ready-made collections</h2><p class="fine">Choose a skill, then open a collection as one packet.</p>
-      <div class="ml-collections-pick"><ul class="ml-grades">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => html`<li><a class="btn ml-grade" aria-current="${g === n ? "true" : "false"}" href="${mh("collections", { grade: n })}"><strong>${n}</strong></a></li>`)}</ul>
-      ${g ? html`<ul class="ml-skills">${idx.filter((s) => s.grade === g).map((s) => html`<li class="ml-skill"><a class="ml-skill-link" aria-current="${sid === s.id ? "true" : "false"}" href="${mh("collections", { grade: g, skill: s.id })}"><strong>${s.title}</strong></a></li>`)}</ul>` : ""}</div>
+      <div class="ml-collections-pick"><ul class="ml-grades">${GRADES.map((n) => html`<li><a class="btn ml-grade" aria-current="${g === n ? "true" : "false"}" aria-label="${gradeLabel(n)}" href="${mh("collections", { grade: n })}"><strong>${gradeShort(n)}</strong></a></li>`)}</ul>
+      ${g !== null ? html`<ul class="ml-skills">${idx.filter((s) => s.grade === g).map((s) => html`<li class="ml-skill"><a class="ml-skill-link" aria-current="${sid === s.id ? "true" : "false"}" href="${mh("collections", { grade: g, skill: s.id })}"><strong>${s.title}</strong></a></li>`)}</ul>` : ""}</div>
       ${sid ? html`<ul class="ml-ress">${Object.entries(PREBUILT).map(([id, c]) => html`<li class="ml-res"><a class="ml-res-link" href="${mh(`packet/${id}/${sid}`)}"><strong>${c.title}</strong><span class="fine">${c.recipes.map(([t, v]) => (v === "guided" ? "Guided practice" : v === "anatomy" ? "Word problem anatomy" : v === "prereqs" ? "Skills to check first" : TYPE_LABEL[t])).join(" · ")}</span></a></li>`)}</ul>` : html`<p class="fine">Pick a grade and a skill above.</p>`}</section>${backLink()}`;
 }
 
@@ -562,6 +563,7 @@ export function onSubmit(e, ctx) {
 }
 export function mount(root, ctx) {
   Play.mount?.(root, ctx);
+  mountWriteCards(root);
   Fluency.mount(root, ctx);
   Present.mount(root, ctx);
   if (ctx.route.id === "words") words?.mount(root, ctx);

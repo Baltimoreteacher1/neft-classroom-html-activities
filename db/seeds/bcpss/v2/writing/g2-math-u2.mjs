@@ -134,6 +134,18 @@ export default {
     l3_4: "First, Dre adds the tens: 30 + 20 = 50. Then he adds the ones: 8 + 7 = 15. The sum is 65 because 50 + 15 = 65. His answer is reasonable because 40 + 30 = 70 is close.",
     l5_6: "Dre adds 38 + 27 with partial sums. The tens make 50, and the ones make 15. When he regroups 15 as 1 ten and 5 ones, he gets 65. Dre, a careful collector, checks with an estimate. Although 40 + 30 = 70 is not exact, it is close, so 65 is reasonable.",
   },
+  counter: {
+    lesson: "D",
+    claim: "The sum 38 + 27 = 65 is a reasonable answer.",
+    opposing: "The answer should be 70 because 40 + 30 equals 70.",
+    rebuttal: "The estimate of 70 is only close, but the exact sum is 50 + 15 = 65, and 65 is near 70, so it makes sense.",
+    evidence: ["estimate 40 + 30 = 70, close","tens 50 + ones 15 = 65","65 near 70 = reasonable"],
+    model: {
+      l1_2: "Some people say the sum is 70. But 70 is only an estimate. The sum is 65.",
+      l3_4: "Some people say the answer is 70 because 40 + 30 = 70. However, 70 is only an estimate. Dre adds 50 + 15 to get 65, and 65 is close to 70.",
+      l5_6: "Although 40 + 30 = 70, that number is only an estimate. Dre adds the tens, 50, and the ones, 15, to get exactly 65. Since 65 is close to 70, the answer is reasonable.",
+    },
+  },
   revise: [
     "Did I show my steps in order with first and then?",
     "Did I use the real numbers 38, 27, and 65?",

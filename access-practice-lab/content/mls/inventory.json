@@ -3,10 +3,10 @@
  "lockedAt": "2026-11-28",
  "note": "The denominator. Coverage is measured against these counts; the validator fails if any count shrinks.",
  "counts": {
-  "skills": 85,
+  "skills": 95,
   "roles": 30,
   "engines": 12,
-  "manipulatives": 30,
+  "manipulatives": 32,
   "games": 12,
   "formats": 4,
   "materials": 22,
@@ -14,9 +14,208 @@
   "collections": 10,
   "concerns": 10,
   "progressions": 10,
-  "visualKinds": 30
+  "visualKinds": 34
  },
  "skills": [
+  {
+   "id": "g0.count",
+   "grade": 0,
+   "title": "Count to 20 and tell how many",
+   "domain": "Counting and cardinality",
+   "standards": {
+    "framework": "Common Core State Standards for Mathematics",
+    "version": "2010 (corestandards.org)",
+    "codes": [
+     "K.CC.A.1",
+     "K.CC.A.2",
+     "K.CC.B.4",
+     "K.CC.B.5"
+    ],
+    "note": "Informational alignment, checked against the published CCSS-M code list. Not endorsed by CCSSO or NGA. State standards differ; check yours."
+   },
+   "family": "count",
+   "params": {
+    "max": 20,
+    "steps": "ones"
+   },
+   "prereq": []
+  },
+  {
+   "id": "g0.compare",
+   "grade": 0,
+   "title": "Compare groups and numbers to 10",
+   "domain": "Counting and cardinality",
+   "standards": {
+    "framework": "Common Core State Standards for Mathematics",
+    "version": "2010 (corestandards.org)",
+    "codes": [
+     "K.CC.C.6",
+     "K.CC.C.7"
+    ],
+    "note": "Informational alignment, checked against the published CCSS-M code list. Not endorsed by CCSSO or NGA. State standards differ; check yours."
+   },
+   "family": "kcompare",
+   "params": {
+    "max": 10
+   },
+   "prereq": [
+    "g0.count"
+   ]
+  },
+  {
+   "id": "g0.teens",
+   "grade": 0,
+   "title": "Teen numbers: ten ones and some more",
+   "domain": "Number and operations in base ten",
+   "standards": {
+    "framework": "Common Core State Standards for Mathematics",
+    "version": "2010 (corestandards.org)",
+    "codes": [
+     "K.NBT.A.1"
+    ],
+    "note": "Informational alignment, checked against the published CCSS-M code list. Not endorsed by CCSSO or NGA. State standards differ; check yours."
+   },
+   "family": "kteens",
+   "params": {},
+   "prereq": [
+    "g0.count"
+   ]
+  },
+  {
+   "id": "g0.addsub",
+   "grade": 0,
+   "title": "Add and take away within 10",
+   "domain": "Operations and algebraic thinking",
+   "standards": {
+    "framework": "Common Core State Standards for Mathematics",
+    "version": "2010 (corestandards.org)",
+    "codes": [
+     "K.OA.A.1",
+     "K.OA.A.2",
+     "K.OA.A.3",
+     "K.OA.A.5"
+    ],
+    "note": "Informational alignment, checked against the published CCSS-M code list. Not endorsed by CCSSO or NGA. State standards differ; check yours."
+   },
+   "family": "kaddsub",
+   "params": {
+    "max": 10
+   },
+   "prereq": [
+    "g0.count"
+   ]
+  },
+  {
+   "id": "g0.partners",
+   "grade": 0,
+   "title": "Partners of 10",
+   "domain": "Operations and algebraic thinking",
+   "standards": {
+    "framework": "Common Core State Standards for Mathematics",
+    "version": "2010 (corestandards.org)",
+    "codes": [
+     "K.OA.A.4"
+    ],
+    "note": "Informational alignment, checked against the published CCSS-M code list. Not endorsed by CCSSO or NGA. State standards differ; check yours."
+   },
+   "family": "maketen",
+   "params": {
+    "partners": true
+   },
+   "prereq": [
+    "g0.addsub"
+   ]
+  },
+  {
+   "id": "g0.shapes",
+   "grade": 0,
+   "title": "Name and describe shapes",
+   "domain": "Geometry",
+   "standards": {
+    "framework": "Common Core State Standards for Mathematics",
+    "version": "2010 (corestandards.org)",
+    "codes": [
+     "K.G.A.2",
+     "K.G.A.3",
+     "K.G.B.4"
+    ],
+    "note": "Informational alignment, checked against the published CCSS-M code list. Not endorsed by CCSSO or NGA. State standards differ; check yours."
+   },
+   "family": "kshapes",
+   "params": {},
+   "prereq": []
+  },
+  {
+   "id": "g0.position",
+   "grade": 0,
+   "title": "Position words",
+   "domain": "Geometry",
+   "standards": {
+    "framework": "Common Core State Standards for Mathematics",
+    "version": "2010 (corestandards.org)",
+    "codes": [
+     "K.G.A.1"
+    ],
+    "note": "Informational alignment, checked against the published CCSS-M code list. Not endorsed by CCSSO or NGA. State standards differ; check yours."
+   },
+   "family": "kposition",
+   "params": {},
+   "prereq": []
+  },
+  {
+   "id": "g0.sort",
+   "grade": 0,
+   "title": "Sort and count",
+   "domain": "Measurement and data",
+   "standards": {
+    "framework": "Common Core State Standards for Mathematics",
+    "version": "2010 (corestandards.org)",
+    "codes": [
+     "K.MD.B.3"
+    ],
+    "note": "Informational alignment, checked against the published CCSS-M code list. Not endorsed by CCSSO or NGA. State standards differ; check yours."
+   },
+   "family": "ksort",
+   "params": {},
+   "prereq": [
+    "g0.count"
+   ]
+  },
+  {
+   "id": "g0.measure",
+   "grade": 0,
+   "title": "Compare length, height and weight",
+   "domain": "Measurement and data",
+   "standards": {
+    "framework": "Common Core State Standards for Mathematics",
+    "version": "2010 (corestandards.org)",
+    "codes": [
+     "K.MD.A.1",
+     "K.MD.A.2"
+    ],
+    "note": "Informational alignment, checked against the published CCSS-M code list. Not endorsed by CCSSO or NGA. State standards differ; check yours."
+   },
+   "family": "kmeasure",
+   "params": {},
+   "prereq": []
+  },
+  {
+   "id": "g0.patterns",
+   "grade": 0,
+   "title": "Repeating patterns",
+   "domain": "Patterns and structure",
+   "standards": {
+    "framework": "Common Core State Standards for Mathematics",
+    "version": "2010 (corestandards.org)",
+    "codes": [
+     "MP.7"
+    ],
+    "note": "Repeating patterns are not a Kindergarten content standard in CCSS-M 2010. This skill practices Standard for Mathematical Practice 7 (look for and make use of structure). Informational only; not endorsed by CCSSO or NGA. State standards differ; check yours."
+   },
+   "family": "kpattern",
+   "params": {},
+   "prereq": []
+  },
   {
    "id": "g1.count",
    "grade": 1,
@@ -2186,6 +2385,16 @@
    "id": "construction",
    "band": "6-8",
    "title": "Geometric construction tools"
+  },
+  {
+   "id": "positionboard",
+   "band": "K",
+   "title": "Position board"
+  },
+  {
+   "id": "patternbuilder",
+   "band": "K",
+   "title": "Pattern builder"
   }
  ],
  "games": [
@@ -2543,6 +2752,10 @@
   "scatter",
   "spinner",
   "ruler",
-  "machine"
+  "machine",
+  "pictures",
+  "position",
+  "attribute",
+  "solid"
  ]
 }

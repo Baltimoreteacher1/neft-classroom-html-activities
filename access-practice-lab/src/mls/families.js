@@ -1,13 +1,14 @@
-// Math Literacy Studio: the problem-family registry. Four modules own the generators (one per grade band);
+// Math Literacy Studio: the problem-family registry. Five modules own the generators (Kindergarten and one per grade band);
 // this file merges them and is the only entry point: generate(familyId, params, { seed, level, ctx }).
 // Each family is { title, grades, defaults, gen(rng, params, opts), check?(problem, params) } (docs/math-literacy/architecture.md).
 import { makeRng } from "./kit.js";
+import { FAMILIES as gk } from "./families/gk.js";
 import { FAMILIES as g12 } from "./families/g12.js";
 import { FAMILIES as g34 } from "./families/g34.js";
 import { FAMILIES as g56 } from "./families/g56.js";
 import { FAMILIES as g78 } from "./families/g78.js";
 
-export const FAMILIES = { ...g12, ...g34, ...g56, ...g78 };
+export const FAMILIES = { ...gk, ...g12, ...g34, ...g56, ...g78 };
 
 /** One Problem. The same arguments always return the same Problem. */
 export function generate(familyId, params = {}, { seed = 1, level = 1, ctx = "store" } = {}) {

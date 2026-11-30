@@ -143,6 +143,18 @@ export default {
     ],
     conclusion: "A claim is only as strong as its sample, so I trust the random sample and its numbers instead of the biased club.",
   },
+  counter: {
+    lesson: "B",
+    claim: "About 420 of the 600 students prefer the dance.",
+    opposing: "A sample of only 30 students is too small to tell what all 600 students think.",
+    rebuttal: "A small sample can still be fair when it is chosen at random, and 21 of 30 students is 70 percent, which gives about 420 of the 600 students.",
+    evidence: ["random generator → equal chance", "21 of 30 = 70%", "70% × 600 = 420"],
+    model: {
+      l1_2: "Some people say 30 students are too few. But the sample is random. So 70 percent is a fair guess for the school.",
+      l3_4: "Some people say 30 students are too few to speak for 600 students. However, Zion chose them with a random number generator, so every student had an equal chance. Since 21 of 30 is 70 percent, about 420 of the 600 students prefer the dance.",
+      l5_6: "Although a larger sample would give a more exact estimate, 30 students chosen at random can still describe the whole school fairly. Because every student had an equal chance of being chosen, the 70 percent in the sample is a reasonable estimate for the school. Since 70 percent of 600 is 420, about 420 students prefer the dance.",
+    },
+  },
   revise: [
     "Did I state a clear claim about the whole population, such as about 420 of 600 students?",
     "Did I back it up with numbers from the sample, such as 21 of 30 students?",

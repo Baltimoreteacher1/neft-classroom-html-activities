@@ -39,6 +39,33 @@ const SOURCE_GRADES = [...new Set(ALL_SKILLS.map((skill) => skill.grade))];
 // bound the unmodified source activity places on the choice. A skill can appear on several
 // desks when it practises an objective independently on each desk.
 const links = {
+  "g0.count": [
+    ["count-forward", "Say the next number when counting forward by ones."],
+    ["count-cardinality", "Count a set and tell how many."],
+    [
+      "subitize",
+      "Tell how many in a small group.",
+      "Recognises small groups at a glance; the Studio desk also counts larger groups one by one.",
+    ],
+  ],
+  "g0.compare": [
+    [
+      "compare-20",
+      "Compare two quantities and say which is more.",
+      "The source compares quantities up to 20; the Studio desk stays within 10 (K.CC.C.7).",
+    ],
+  ],
+  "g0.addsub": [
+    ["add-sub-5", "Join and separate small groups within 5."],
+    ["story-add-sub-10", "Solve a joining or separating story within 10."],
+    [
+      "hidden-parts",
+      "Find how many are hiding when the whole and one part are known.",
+      "Finds one missing part; the Studio desk also asks for a pair of parts that makes a number.",
+    ],
+  ],
+  "g0.partners": [["compose-10", "Find the number that makes 10 with a given number."]],
+  "g0.patterns": [["patterns", "Say what comes next in a repeating pattern."]],
   "g1.relationships": [
     [
       "count-patterns",
@@ -493,7 +520,7 @@ const sourceRows = ALL_SKILLS.map((skill) => {
   const reason = studioIds.length
     ? null
     : skill.grade === 0
-      ? "Kindergarten remains supplemental. The Studio teacher grade menu covers Grades 1–8."
+      ? "No Kindergarten Studio skill practises this objective."
       : catalogOnly[key];
   assert.ok(studioIds.length || reason, `Explain why ${key} is supplemental`);
   const topic = topicOf(skill);

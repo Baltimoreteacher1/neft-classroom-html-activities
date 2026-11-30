@@ -134,6 +134,18 @@ export default {
     l3_4: "I think Maryland should keep its crab rules because crabs are scarce. According to scientists, the rules help young crabs grow. That is why there will still be crabs next year.",
     l5_6: "When crabs are scarce, Maryland should keep its rules. Blue crabs, a favorite food in Maryland, need our protection. Although many people want to catch crabs, too many caught leaves fewer for next year. According to scientists, the rules help young crabs grow. That is why a smart choice protects the bay.",
   },
+  counter: {
+    lesson: "D",
+    claim: "Maryland should keep its crab rules when crabs are scarce.",
+    opposing: "Watermen should catch all the crabs they can because people need food and work.",
+    rebuttal: "If watermen catch too many, fewer crabs are left, and according to scientists the rules help young crabs grow, so the bay keeps its crabs for next year.",
+    evidence: ["too many caught → fewer crabs","scientists: rules help young crabs","rules save crabs for next year"],
+    model: {
+      l1_2: "Some people say watermen should catch more. But then crabs become scarce. The rules help young crabs grow.",
+      l3_4: "Some people say watermen should catch all the crabs they can because people need food. However, too many caught leaves fewer crabs. According to scientists, the rules help young crabs grow.",
+      l5_6: "Although people need food and watermen need work, Maryland should keep its rules. When too many crabs are caught, fewer crabs are left for next year. According to scientists, the rules help young crabs grow, so the bay keeps its crabs.",
+    },
+  },
   revise: [
     "Did I state my claim, what Maryland should do?",
     "Did I give a reason with because?",

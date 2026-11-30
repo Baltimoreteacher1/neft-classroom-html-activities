@@ -1,9 +1,11 @@
-// Math Literacy Studio: the thirty accessible manipulatives (inventory.json). manips-a.js (grades 1-5) and manips-b.js (grades 6-8) define
+// Math Literacy Studio: the accessible manipulatives (inventory.json). manips-k.js (Kindergarten), manips-a.js (grades 1-5) and manips-b.js (grades 6-8) define
 // them with defineManip (manip-kit.js); this file merges them and maps every problem family to the manipulative that suits it.
 import { MANIPS as A } from "./manips-a.js";
 import { MANIPS as B } from "./manips-b.js";
-export const MANIPS = { ...A, ...B };
+import { MANIPS as K } from "./manips-k.js";
+export const MANIPS = { ...K, ...A, ...B };
 export const MANIP_FOR_FAMILY = {
+  kcompare: "counters", kteens: "tenframe", kaddsub: "counters", kshapes: "shapebuilder", kposition: "positionboard", ksort: "picturegraph", kmeasure: "measure", kpattern: "patternbuilder",
   count: "counters", numrel: "numberline", addsub: "tenframe", tensones: "placevalue", compare: "numberline", equality: "balance", length: "measure", clock: "clock",
   shapes: "shapebuilder", maketen: "bonds", expanded: "placevalue", groups: "array", money: "counters", bargraph: "picturegraph", partition: "fracstrips", muldiv: "array",
   properties: "areamodel", fracid: "fracstrips", fracline: "fracline", areaperim: "areamodel", elapsed: "clock", multidigit: "areamodel", multcompare: "tape", factors: "array",

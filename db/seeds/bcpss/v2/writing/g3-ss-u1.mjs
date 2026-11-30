@@ -134,6 +134,18 @@ export default {
     l3_4: "I think a petition helps the common good because it asks leaders to fix a problem for everyone. According to the story, the streetlight on Jamal's block stopped working. Eighty neighbors signed a petition, and a worker fixed the light. This shows that a petition can work. Now the whole block is safer.",
     l5_6: "Although only eighty neighbors signed, a petition, a paper that many people sign, helps the common good. When the streetlight stopped working, the sidewalk was dark and unsafe. Jamal's class wrote a petition and gave it to a city leader. After the leader read it, a worker fixed the light. As shown by the safer block, everyone who walks there now benefits. In conclusion, speaking up as a group can protect the whole community.",
   },
+  counter: {
+    lesson: "D",
+    claim: "A petition helps the common good because the fix helps everyone on the block, not only the people who signed.",
+    opposing: "A petition is only a paper, so it cannot fix a light, and only eighty people signed it.",
+    rebuttal: "The class gave the petition to a city leader, a worker fixed the light, and then everyone on the block was safer.",
+    evidence: ["80 neighbors signed", "petition → city leader → light fixed", "whole block safer"],
+    model: {
+      l1_2: "Some people say a paper cannot fix a light. But the petition went to a city leader. Then a worker fixed it.",
+      l3_4: "Some people say a petition is only a paper that cannot fix a light by itself. However, the class gave it to a city leader, and eighty neighbors had signed it. Soon a worker fixed the light, and the whole block was safer.",
+      l5_6: "Although a petition is only a paper and only eighty neighbors signed it, it still helped the common good. The class gave it to a city leader, and soon a worker fixed the light. Because the light now shines for the whole block, everyone who walks there benefits, not just the people who signed.",
+    },
+  },
   revise: [
     "Did I state my claim in my first sentence?",
     "Did I use evidence from the story, like the number of signatures?",

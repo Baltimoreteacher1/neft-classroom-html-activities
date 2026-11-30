@@ -134,6 +134,18 @@ export default {
     l3_4: "I claim that the beavers will struggle in the dry pond because their lodge needs deep water. According to the notes, the water dropped by half. The lodge entrance is under the water, and the deep water keeps predators away. This shows that a shallow pond is not safe. For these reasons, the beavers will have a hard time.",
     l5_6: "I claim that the beavers, animals that build dams and lodges, will struggle when their pond shrinks. Beavers have strong front teeth and wide, flat tails, but those adaptations cannot replace deep water. According to the scientists' notes, the water dropped by half. The lodge entrance sits under the water, and the deep water keeps coyotes away. Because the pond is shallow now, predators can reach the lodge more easily. This evidence shows that even well-adapted animals can struggle when a habitat changes.",
   },
+  counter: {
+    lesson: "D",
+    claim: "The beaver family will struggle when a dry spell shrinks their pond.",
+    opposing: "Beavers have strong teeth and wide, flat tails, so they are well adapted and will do fine in a smaller pond.",
+    rebuttal: "Strong teeth and flat tails cannot replace deep water, and according to the notes the pond's water dropped by half.",
+    evidence: ["lodge entrance under water", "deep water keeps coyotes away", "notes: pond water drops 1/2"],
+    model: {
+      l1_2: "Some people say beavers will be fine because they have strong teeth. But they still need deep water. The pond is shrinking.",
+      l3_4: "Some people say beavers will be fine because they have strong teeth and wide, flat tails. However, those adaptations cannot make a pond deeper. According to the notes, the water dropped by half, so predators can reach the lodge more easily.",
+      l5_6: "Although beavers have strong front teeth and wide, flat tails, those adaptations do not protect them from a shrinking pond. The lodge entrance sits under the water, and the deep water keeps coyotes away. Because the scientists' notes say the water dropped by half, the beavers will struggle even though they are well adapted.",
+    },
+  },
   revise: [
     "Did I state my claim before I gave evidence?",
     "Did I use evidence from the notes, like the lodge entrance or the water dropping?",

@@ -34,10 +34,12 @@ import {
 import { ART, BASE, announce, esc, formatDate, html, icon, raw, storage, toHtml, todayISO, wordCount } from "../util.js";
 import { readAudience } from "../audience.js";
 import { isEarlyBand } from "../bands.js";
+import { pictureWritingLinkHTML } from "../early/gate.js";
 import { revealFoldsFor } from "../fold.js";
 import { cancelDictation, dictationControlsHTML, toggleDictation } from "../dictation-ui.js";
 import { levelPlan, parseLevel } from "../lang/write-level.js";
 import { levelBannerHTML, levelSheetHTML, levelsGlanceHTML, levelSupportsHTML, teacherLevelsHTML } from "./write-level-ui.js";
+import { earlyMathPage, mathEvidenceHTML, mathTask } from "./write-from-math.js";
 
 /**
  * write-studio.css loads here, on /write only, so the lab shell does not carry it on every other page. The version is
@@ -118,6 +120,8 @@ export function nextWritingTransfer(tasks, current, studio, band) {
 }
 
 async function findTask(id, from) {
+  // Writing about a math problem (src/views/write-from-math.js): a template plus the problem the learner carried here.
+  if (id.startsWith("wrt-math-")) return mathTask(id, location.search);
   if (from?.startsWith("mission:")) {
     const mission = await loadMission(from.slice(8)).catch(() => null);
     const t = mission?.phases.flatMap((p) => p.tasks || []).find((x) => x.task?.id === id)?.task;
@@ -406,6 +410,11 @@ export async function render(ctx) {
       title: I.S("Writing portfolio", "Portafolio de escritura"),
       html: portfolioHTML(ctx, (await loadWritingTasks()).tasks),
     };
+  if (!id && q.get("tab") === "quick" && q.get("math")) {
+    S.task = null;
+    const page = await earlyMathPage(I, ctx, S.studio, q.get("math"));
+    if (page) return page;
+  }
   if (!id && q.get("tab") === "quick") {
     S.task = null;
     const prompt = QUICK.find((x) => x.id === q.get("p"));
@@ -418,7 +427,7 @@ export async function render(ctx) {
     ]);
     return {
       title: I.S("Quick write", "Escritura rápida"),
-      html: html`${crumbs}${prompt ? quickWriteHTML(I, ctx, S.studio, prompt) : quickChooserHTML(I, ctx, S.studio)}`,
+      html: html`${crumbs}${!prompt && isEarlyBand(ctx.band) ? html`<p class="early-actions">${pictureWritingLinkHTML(ctx, I)}</p>` : ""}${prompt ? quickWriteHTML(I, ctx, S.studio, prompt) : quickChooserHTML(I, ctx, S.studio)}`,
     };
   }
   if (!id) {
@@ -541,6 +550,7 @@ export async function render(ctx) {
         </header>
         ${teacherTaskHTML(I, ctx, task, teacherAssignHTML(I, ctx, task))}
         ${focusBannerHTML(I, task, focusFrom(location.search))}
+        ${await mathEvidenceHTML(I, task, S.stage)}
         ${plan ? levelBannerHTML(I, plan, { changedStage: S.stage !== plan.stage }) : ""}
         ${nextStepHTML(I, ctx, task, S.state, text, analyzed)}
         ${stepperHTML(stepsFor(S.state, text, analyzed), { label: I.S("Writing steps", "Pasos de escritura") })}

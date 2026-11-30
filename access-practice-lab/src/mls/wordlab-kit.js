@@ -164,6 +164,14 @@ export const MODELS = {
     en: "Draw a dot plot or write the numbers in order from least to greatest.",
     es: "Dibuja un diagrama de puntos o escribe los números en orden, de menor a mayor.",
   },
+  tenframe: {
+    en: "Draw a ten frame: 2 rows of 5 boxes. Put one dot in a box for each thing. Count the dots and the empty boxes.",
+    es: "Dibuja un marco de diez: 2 filas de 5 casillas. Pon un punto en una casilla por cada cosa. Cuenta los puntos y las casillas vacías.",
+  },
+  objects: {
+    en: "Show it with counters or your fingers, or draw one circle for each thing. Move them as the story says.",
+    es: "Muéstralo con fichas o con los dedos, o dibuja un círculo por cada cosa. Muévelos como dice la historia.",
+  },
   sketch: {
     en: "Draw a labeled sketch of the situation. Label each quantity with its number and unit.",
     es: "Dibuja un bosquejo rotulado de la situación. Rotula cada cantidad con su número y su unidad.",

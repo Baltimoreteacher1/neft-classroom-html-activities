@@ -68,7 +68,7 @@ function normSkill(s) {
   return {
     ...sk,
     id: sk.id || "g3.skill",
-    grade: sk.grade || 3,
+    grade: sk.grade ?? 3,
     title: sk.title || "this skill",
     bigIdea: sk.bigIdea || "",
     vocab: (sk.vocab || []).filter((v) => v?.term && v.def),
@@ -1979,5 +1979,5 @@ export function defaultGameFor(skill) {
     if (FAMILY_SETS[set].includes(f) && GAMES[id].eligible(skill)) return id;
   }
   if (!f || !skill) return "vocab-quest";
-  return (skill.grade || 3) <= 2 ? "vocab-quest" : "strategy-showdown";
+  return (skill.grade ?? 3) <= 2 ? "vocab-quest" : "strategy-showdown";
 }

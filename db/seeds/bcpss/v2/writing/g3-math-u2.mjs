@@ -134,6 +134,18 @@ export default {
     l3_4: "I think breaking apart a factor is the best way to find 7 × 8 because it uses easy facts. First, I break 7 into 5 and 2. Then 5 × 8 = 40 and 2 × 8 = 16, so I add 40 + 16 = 56. My strategy works because 5 + 2 = 7. So 7 × 8 = 56.",
     l5_6: "Although counting by eights works, I believe breaking apart 7 is the better strategy for 7 × 8. The distributive property, the rule that lets you break one factor into parts, turns one hard fact into two easy facts. Since 5 × 8 = 40 and 2 × 8 = 16, I add 40 + 16 = 56. My strategy works because 5 + 2 = 7, which means the two parts make the same product as 7 × 8. Dante's answer of 56 matches mine, so both strategies are correct, but mine is faster.",
   },
+  counter: {
+    lesson: "C",
+    claim: "Breaking apart 7 into 5 and 2 is a smart strategy for finding 7 × 8.",
+    opposing: "Counting by eights is better because you never have to break a number apart or add two products.",
+    rebuttal: "Both strategies give 56, but breaking apart uses two easy facts, 5 × 8 = 40 and 2 × 8 = 16, so it saves time over counting by eights seven times.",
+    evidence: ["two easy facts: 40 and 16","40 + 16 = 56","counting by eights seven times = slower"],
+    model: {
+      l1_2: "Some people say count by eights. But breaking apart is faster. 40 + 16 = 56.",
+      l3_4: "Some people say counting by eights is better because there is nothing to break apart. However, Rosa's strategy uses two easy facts, 5 × 8 = 40 and 2 × 8 = 16. Both give 56, but breaking apart saves time.",
+      l5_6: "Although counting by eights seven times also gets 56, breaking apart 7 is the faster strategy. The distributive property turns one hard fact into two easy ones, since 5 × 8 = 40 and 2 × 8 = 16. When I add 40 + 16, I get 56, the same product Dante finds.",
+    },
+  },
   revise: [
     "Did I say which strategy I choose in my first sentence?",
     "Did I show the math, like 40 + 16 = 56?",

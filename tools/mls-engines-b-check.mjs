@@ -34,7 +34,7 @@ const inventory = readJson(path.join(LAB, "content/mls/inventory.json"));
 const { mergeSkill } = await import(pathToFileURL(path.join(LAB, "src/mls/merge.js")));
 const skills = [];
 let skippedNoContent = 0;
-for (let g = 1; g <= 8; g++) {
+for (let g = 0; g <= 8; g++) {
   const file = path.join(LAB, `content/mls/skills/g${g}.json`);
   const inv = inventory.skills.filter((s) => s.grade === g);
   if (!fs.existsSync(file)) {

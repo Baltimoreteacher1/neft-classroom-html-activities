@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes access-practice-lab/content/mls/index.json: one small summary per skill (title, domain, vocabulary terms, keywords) that the landing
-// page, search and the skill browser load instead of all eight grade files. Generated: never edit by hand. `--check` fails when stale.
+// page, search and the skill browser load instead of all nine grade files (Kindergarten is grade 0). Generated: never edit by hand. `--check` fails when stale.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,7 +9,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const C = path.join(ROOT, "access-practice-lab/content/mls");
 const inv = JSON.parse(fs.readFileSync(path.join(C, "inventory.json"), "utf8"));
 const content = new Map();
-for (let g = 1; g <= 8; g++) {
+for (let g = 0; g <= 8; g++) {
   const f = path.join(C, `skills/g${g}.json`);
   if (fs.existsSync(f))
     for (const s of JSON.parse(fs.readFileSync(f, "utf8")).skills) content.set(s.id, s);

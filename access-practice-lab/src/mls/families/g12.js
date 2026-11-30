@@ -3,7 +3,8 @@
 // tools/mls-verify/g12.mjs from `spec` alone. `opts.level` (1-3) is mathematical complexity inside the grade; `opts.ctx` a kit context id.
 //
 // Params honoured (everything else is ignored):
-//   count     max (largest number shown, default 20)
+//   count     max (largest number shown, default 20), steps ("ones" = count forward by ones only: no counting back or skip counting;
+//             used by Kindergarten, where K.CC.A.2 asks for counting forward from a given number)
 //   numrel    max (largest number reached, default 100)
 //   addsub    max (largest number in any problem), op "mix"|"add"|"sub", regroup (every problem needs a carry or a borrow),
 //             story (word problems over all 13 structures), steps (2 = two-step stories only)
@@ -13,7 +14,7 @@
 //   length    mode "units" (grade 1: compare lengths, count units on a ruler) | "estimate" (grade 2: read a ruler, estimate, differences)
 //   clock     step (30 = hour and half hour, 5 = to five minutes)
 //   shapes    none
-//   maketen   none
+//   maketen   partners (true = only "what number makes 10 with this one", K.OA.A.4; the picture varies by level: ten frame, bond, none)
 //   expanded  max (largest number, default 999)
 //   groups    max (largest factor), array (true = arrays with the array visual and division facts)
 //   money     none
@@ -116,7 +117,9 @@ FAMILIES.count = {
     // seq: counting on, back, or by 2s / 5s / 10s
     let step = 1;
     let dir = 1;
-    if (level === 2) {
+    if (params.steps === "ones") {
+      /* Kindergarten: forward by ones from a given number */
+    } else if (level === 2) {
       const r = rng.pick(["on", "back", "two"]);
       if (r === "back") dir = -1;
       if (r === "two") step = 2;
@@ -156,6 +159,7 @@ FAMILIES.count = {
   check(p, params) {
     const max = params.max ?? 20;
     const s = p.spec;
+    if (params.steps === "ones" && s.mode === "seq" && (s.step !== 1 || s.dir !== 1)) return "steps:ones but the sequence is not forward by ones";
     if (s.mode === "show" && s.n > max) return `n ${s.n} above max ${max}`;
     if (s.mode === "frames" && s.full * 10 + s.extra > max) return `frames total above max ${max}`;
     if (s.mode === "seq") {
@@ -1566,12 +1570,39 @@ FAMILIES.shapes = {
 };
 
 // ----------------------------------------------------------------------------------------------------------- maketen
+/** Kindergarten partners of 10 (K.OA.A.4): the picture is the support. L1 a ten frame, L2 a number bond, L3 the number sentence only. */
+function partnerOfTen(rng, N, level) {
+  const a = rng.int(1, 9);
+  const k = 10 - a;
+  const show = level === 1 ? "frame" : level === 2 ? rng.pick(["bond", "frame"]) : rng.pick(["bond", "none"]);
+  const visual =
+    show === "frame"
+      ? { kind: "tenframe", alt: `A ten frame with ${a} dots. Some boxes are empty.`, n: a, frames: 1 }
+      : show === "bond"
+        ? { kind: "bond", alt: `Number bond. The whole is 10 and one part is ${a}. The other part is missing.`, whole: 10, a, b: k, hide: "b" }
+        : null;
+  return finalize({
+    family: "maketen",
+    spec: { mode: "partner", a, show },
+    stem: show === "frame" ? T(`${N} has ${a} dots.`, `${N} put ${a} dots in a ten frame.`, `${N} placed ${a} dots in a ten frame.`) : T(`${N} has ${a}. ${N} wants 10.`, `${N} has ${a} and wants to make 10.`, `${N} starts with ${a} and wants to make 10.`),
+    ask: show === "frame" ? T("How many more make 10?", "How many more dots fill the frame and make 10?", "How many more dots are needed to fill the frame and make 10?") : T(`What number goes with ${a} to make 10?`, `What number goes with ${a} to make 10?`, `Which number together with ${a} makes 10?`),
+    expr: show === "none" ? `${a} + __ = 10` : null,
+    answer: { value: String(k), text: String(k), kind: "int" },
+    work: show === "frame" ? [`Count the empty boxes: there are ${k}.`, `${a} + ${k} = 10`] : [`Count on from ${a} to 10 on your fingers.`, `${a} + ${k} = 10`],
+    visual,
+    distractors: numDists(k, [{ v: a, m: "gave-the-same-number" }, { v: 10, m: "gave-the-total" }, { v: k + 1, m: "counted-from-the-wrong-number" }, { v: k - 1, m: "counted-one-too-few" }], { lo: 0, hi: 10 }),
+    hints: { conceptual: "Two parts make 10 when they fill a ten frame together.", procedural: show === "frame" ? "Point to each empty box and count." : `Hold up ${a} fingers. Count the fingers that are still down.` },
+    level,
+  });
+}
+
 FAMILIES.maketen = {
   title: "Strategies: make ten and doubles",
   grades: [1],
   defaults: {},
   gen(rng, params, { level = 1 } = {}) {
     const [N] = twoNames(rng);
+    if (params.partners) return partnerOfTen(rng, N, level);
     const modes = level === 1 ? ["partner", "double", "partner", "sum"] : level === 2 ? ["sum", "near", "rest", "sum", "double"] : ["three", "near", "sum", "rest", "three"];
     const mode = rng.pick(modes);
     if (mode === "partner") {

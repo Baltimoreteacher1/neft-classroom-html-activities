@@ -134,6 +134,18 @@ export default {
     l3_4: "I think 5 inches is the most common leaf length because it has 4 Xs. According to the line plot, 4 inches has 3 Xs and 6 inches has 2 Xs. That is why 5 inches wins.",
     l5_6: "Although the leaves are not all the same, 5 inches is the most common length. The line plot, a number line with Xs above it, shows 10 leaves. According to the plot, 5 inches has 4 Xs. No other length has 4 Xs. So the evidence proves my claim.",
   },
+  counter: {
+    lesson: "D",
+    claim: "The most common leaf length is 5 inches.",
+    opposing: "The longest length, 6 inches, is the most common because it is the biggest number.",
+    rebuttal: "The most common length has the most Xs, and 5 inches has 4 Xs while 6 inches has only 2 Xs.",
+    evidence: ["5 inches = 4 Xs","6 inches = 2 Xs","most Xs = most common"],
+    model: {
+      l1_2: "Some people say 6 inches is most common. But 6 inches has 2 Xs. 5 inches has 4 Xs.",
+      l3_4: "Some people say 6 inches is the most common length because it is the biggest number. However, common means the most Xs. 5 inches has 4 Xs, and 6 inches has only 2.",
+      l5_6: "Although 6 inches is the longest length, it is not the most common. According to the plot, 6 inches has 2 Xs, but 5 inches has 4 Xs. The most Xs shows the most common length, so 5 inches is the answer.",
+    },
+  },
   revise: [
     "Did I state my claim, the most common length?",
     "Did I use real numbers from the line plot as evidence?",

@@ -2,6 +2,7 @@
 // authored content) into a Resource made of blocks. Every export format renders from the same Resource, which is why a teacher can
 // change format without starting over and why answers, objectives, terms and scaffolds never drift between formats.
 // Deterministic: the same skill, type and options always build the same Resource (seeded generators, no clock, no random).
+import { gradeLabel } from "./grades.js";
 import { choicesOf, makeRng } from "./kit.js";
 import { generate } from "./families.js";
 import { BANDS, INDEPENDENCE, PRESETS, SPANISH_NOTE, bandOf, fadingPath, framesFor, sentenceSteps, textLevelOf, wordBank } from "./lang.js";
@@ -357,7 +358,7 @@ B.organizer = (skill, op) => {
   }
   if (v === "prereqs") {
     const pre = (skill.prereq || []).map((id) => getSkill(id)).filter(Boolean);
-    return { title: `${skill.title}: skills to check first`, subtitle: "Prerequisite skills", minutes: 10, roles: ["prerequisites"], sections: [sec("Before this skill", dir("Check each skill. If a skill is not sure yet, practice it first."), check(pre.map((s) => `Grade ${s.grade}: ${s.title}`)))], key: pre.map((s) => ({ ref: `Grade ${s.grade}`, answer: s.title, work: [] })), notes: ["Prerequisite literacy demands can be reviewed without repeating the earlier grade's whole unit."] };
+    return { title: `${skill.title}: skills to check first`, subtitle: "Prerequisite skills", minutes: 10, roles: ["prerequisites"], sections: [sec("Before this skill", dir("Check each skill. If a skill is not sure yet, practice it first."), check(pre.map((s) => `${gradeLabel(s.grade)}: ${s.title}`)))], key: pre.map((s) => ({ ref: gradeLabel(s.grade), answer: s.title, work: [] })), notes: ["Prerequisite literacy demands can be reviewed without repeating the earlier grade's whole unit."] };
   }
   const t = skill.vocab[0];
   return { title: `${skill.title}: Frayer model`, subtitle: "Graphic organizer", minutes: 10, roles: ["vocab-practice"], sections: [header(skill, op), sec(`Word: ${t.term}`, table(["Meaning", "Important facts"], [["", ""]]), table(["Examples", "Not examples"], [["", ""]]), P("My picture or sentence:"), lines("", 2))], key: [{ ref: t.term, answer: t.def, work: [`Example: ${t.example}`, `Not an example: ${t.nonExample}`] }], notes: [] };
@@ -433,7 +434,7 @@ B["intervention-packet"] = (skill, op) => {
   const pre = (skill.prereq || []).map((id) => getSkill(id)).filter(Boolean)[0];
   const model = practice(skill, { ...op, independence: "model", math: 1 }, 3, { heading: "Part 3: learn it step by step", tag: 8, level: 1 });
   const follow = practice(skill, { ...op, independence: "partial" }, 3, { heading: "Part 4: try it with less help", tag: 9 });
-  const preProbs = pre ? practice(pre, normalizeOpts({ ...op, independence: "guided", math: 1 }, pre), 3, { heading: `Part 2: a skill to check first (Grade ${pre.grade}: ${pre.title})`, tag: 10, level: 1 }) : null;
+  const preProbs = pre ? practice(pre, normalizeOpts({ ...op, independence: "guided", math: 1 }, pre), 3, { heading: `Part 2: a skill to check first (${gradeLabel(pre.grade)}: ${pre.title})`, tag: 10, level: 1 }) : null;
   const d = skill.diagnostic;
   return {
     title: `${skill.title}: intervention packet`,
@@ -655,13 +656,13 @@ B["lesson-guide"] = (skill, op) => {
   const seq = sequenceSteps(skill, "lesson");
   return {
     title: `${skill.title}: teacher guide`,
-    subtitle: `Grade ${skill.grade} teacher instructional guide`,
+    subtitle: `${gradeLabel(skill.grade)} teacher instructional guide`,
     minutes: 50,
     roles: ["teacher-guide", "prerequisites"],
     sections: [
       sec("Overview", table(["Item", "Detail"], [["Objective", skill.objective], ["Student-friendly target", skill.studentObjective], ["Language objective", skill.languageObjective], ["Big idea", skill.bigIdea], ["Standards (informational)", `${std.codes.join(", ")} (${std.framework}, ${std.version})`]]), note(std.note)),
       sec("Success criteria", list(skill.successCriteria)),
-      sec("Skills to check first", pre.length ? list(pre.map((s) => `Grade ${s.grade}: ${s.title}`)) : P("No prerequisite skills are listed in this program; this skill builds on prior everyday experience.")),
+      sec("Skills to check first", pre.length ? list(pre.map((s) => `${gradeLabel(s.grade)}: ${s.title}`)) : P("No prerequisite skills are listed in this program; this skill builds on prior everyday experience.")),
       sec("Vocabulary to teach", table(["Term", "Meaning", "Watch for", "Spanish cognate"], skill.vocab.map((v) => [v.term, v.def, v.everyday ? `Everyday: ${v.everyday}` : v.nonExample, v.cognateEs || ""]))),
       sec("Language demands", table(["Area", "What students need"], [["Vocabulary", skill.languageDemands.vocabulary.join("; ")], ["Sentences", skill.languageDemands.syntax.join("; ")], ["Discourse", skill.languageDemands.discourse.join("; ")], ["Listening", skill.domains.listening], ["Speaking", skill.domains.speaking], ["Reading", skill.domains.reading], ["Writing", skill.domains.writing]])),
       sec("Common misconceptions and what to do", table(["What a student may think", "Type", "Why", "Teaching move"], skill.misconceptions.map((m) => [m.belief, m.root, m.why, m.fix]))),

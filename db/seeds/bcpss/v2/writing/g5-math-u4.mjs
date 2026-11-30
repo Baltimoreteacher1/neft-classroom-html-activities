@@ -143,6 +143,18 @@ export default {
     ],
     conclusion: "Because only equal-sized parts can be added, renaming with a common denominator is a method that works, and benchmarks prove the answer is reasonable.",
   },
+  counter: {
+    lesson: "B",
+    claim: "Marcus has 5/6 of a pound of fruit because he must rename 1/2 and 1/3 with equal-sized parts before adding.",
+    opposing: "Add the tops and add the bottoms, so 1/2 + 1/3 = 2/5 of a pound.",
+    rebuttal: "A total of 2/5 is less than the 1/2 pound of peaches alone, but renaming as 3/6 + 2/6 gives 5/6 pound, which makes sense.",
+    evidence: ["2/5 is less than 1/2", "1/2 = 3/6; 1/3 = 2/6", "3/6 + 2/6 = 5/6 pound"],
+    model: {
+      l1_2: "Some people say add the tops and the bottoms to get 2/5. But 2/5 is less than 1/2. Marcus already has 1/2 pound of peaches.",
+      l3_4: "Some people say 1/2 + 1/3 = 2/5 because you add the tops and add the bottoms. However, 2/5 is less than 1/2, and Marcus already has 1/2 pound of peaches. When he renames the fractions, 3/6 + 2/6 = 5/6 pound.",
+      l5_6: "Although adding the tops and the bottoms looks easy, it gives 2/5, which is less than the 1/2 pound of peaches alone. Adding plums cannot make the total smaller. When Marcus renames the fractions as 3/6 and 2/6, the parts are the same size, so 3/6 + 2/6 = 5/6 pound makes sense.",
+    },
+  },
   revise: [
     "Did I say why the fractions had to be renamed, not only that I renamed them?",
     "Did I show the equivalent fractions, 3/6 and 2/6, in my explanation?",

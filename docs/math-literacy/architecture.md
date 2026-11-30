@@ -9,10 +9,11 @@ and creating it would add a route to the public route contract, which needs Joel
 
 | Layer | Files | Rule |
 |---|---|---|
-| Inventory (the denominator) | `content/mls/inventory.json` | 85 skills, 30 roles, 12 engines, 30 manipulatives, 12 games, ... Counts may not shrink (validator). |
-| Skill content (authored) | `content/mls/skills/g1.json` .. `g8.json` | Original text only. Schema below. |
+| Inventory (the denominator) | `content/mls/inventory.json` | 95 skills (Kindergarten to grade 8), 30 roles, 12 engines, 32 manipulatives, 12 games, 34 picture kinds, ... Counts may not shrink (validator). |
+| Skill content (authored) | `content/mls/skills/g0.json` (Kindergarten) .. `g8.json` | Original text only. Schema below. |
+| Grades | `src/mls/grades.js` | `GRADES = [0..8]`, `gradeLabel`, `parseGrade`. Grade 0 is Kindergarten, so "no grade" is `null`, never 0. |
 | Mathematics (generated) | `src/mls/kit.js`, `src/mls/families/*.js` | Seeded, deterministic. Every Problem is verified independently by `tools/mls-verify/`. |
-| Visuals | `src/mls/visuals.js` | `renderVisual({kind,...args}) -> {svg, alt, summary}`; static SVG, no DOM needed. |
+| Visuals | `src/mls/visuals.js`, `visuals-k.js` | `renderVisual({kind,...args}) -> {svg, alt, summary}`; static SVG, no DOM needed. `visuals-k.js` adds the Kindergarten picture kinds to the same registry. |
 | Language support | `src/mls/lang.js` | WIDA-informed support bands, frame banks, sentence-studio operations. Independent of the math. |
 | Content model | `src/mls/model.js`, `roles.js` | `buildResource(skill, type, opts) -> Resource` (blocks). The single source for every format. |
 | Exports | `src/mls/export/{html,docx,pptx,print}.js` | Consume a Resource only. No format has its own content. |
@@ -51,12 +52,12 @@ Rules:
 
 ## Family modules
 
-`access-practice-lab/src/mls/families/g12.js`, `g34.js`, `g56.js`, `g78.js`, each `export const FAMILIES = { id: { title, grades, defaults, gen } }`.
+`access-practice-lab/src/mls/families/gk.js`, `g12.js`, `g34.js`, `g56.js`, `g78.js`, each `export const FAMILIES = { id: { title, grades, defaults, gen } }`.
 `src/mls/families.js` (owned by the integrator) merges them and exports `generate(familyId, params, { seed, level, ctx })`.
 
 ## Verifier (independent)
 
-`tools/mls-verify/g12.mjs`, `g34.mjs`, `g56.mjs`, `g78.mjs`, each `export const SOLVERS = { family: (spec) => "canonical answer string" }`.
+`tools/mls-verify/gk.mjs`, `g12.mjs`, `g34.mjs`, `g56.mjs`, `g78.mjs`, each `export const SOLVERS = { family: (spec) => "canonical answer string" }`.
 A solver reads `spec` only, computes the answer by exact rational arithmetic (`scripts/lib/rational.mjs`), and never imports the generator or
 trusts `answer`. `tools/mls-verify.mjs` runs every skill x levels 1-3 x 40 seeds x every context and fails on: solver != answer.value;
 a distractor numerically equal to the answer; a stem whose numerals differ between language levels; a `work` line that states an
@@ -88,7 +89,7 @@ arithmetic fact that is false (`a op b = c` patterns are recomputed); a problem 
 | ratiotable | `{ headers:[a,b], rows:[[x,y]..], hide:[[r,c]..] }` hidden cells show a box |
 | doublenl | `{ top:{label,values:[..]}, bottom:{label,values:[..]} }` null = "?" |
 | table | `{ headers:[..], rows:[[..]..], caption }` |
-| shape | `{ name:"triangle"\|"square"\|"rectangle"\|"circle"\|"pentagon"\|"hexagon"\|"rhombus"\|"trapezoid"\|"half-circle"\|"quarter-circle", labels=false }` |
+| shape | `{ name:"triangle"\|"square"\|"rectangle"\|"circle"\|"pentagon"\|"hexagon"\|"rhombus"\|"trapezoid"\|"half-circle"\|"quarter-circle", labels=false, rot=0 }` rot in degrees turns the same shape (K.G.A.2) |
 | prism | `{ l, w, h, units=true, unit="cubes" }` |
 | rect | `{ w, h, unit, showArea=false, showPerimeter=false, labels:["w","h"]\|null }` |
 | angle | `{ deg, label, protractor=false }` |
@@ -100,6 +101,26 @@ arithmetic fact that is false (`a op b = c` patterns are recomputed); a problem 
 | spinner | `{ sections:[{label,weight}] }` |
 | ruler | `{ unit:"cm"\|"in", length, objectFrom=0, objectTo }` |
 | machine | `{ rule:"x + 3", input, output }` function machine, `"?"` allowed |
+| pictures | `{ rows:[{ label?, items:[token..] }], summary:"count"\|"order" }` token `[small-\|big-]circle\|square\|triangle\|star\|heart[-out]` or `"?"`; 1-4 rows of 1-12 (Kindergarten) |
+| position | `{ ref:"box"\|"table"\|"chair"\|"tree"\|"house", items:[{ obj, where:"above"\|"below"\|"next to"\|"beside"\|"in front of"\|"behind", side? }] }` front/behind only with box, tree, house |
+| attribute | `{ attr:"length"\|"height"\|"weight", items:[{label,size},{label,size}] }` lengths share a start line, heights a floor, weights a pan balance; no numbers drawn |
+| solid | `{ name:"cube"\|"cone"\|"cylinder"\|"sphere", labels=false }` |
+
+## Kindergarten (grade 0)
+
+Ten skills (`g0.*`) on the same contract as every other grade: inventory entry, authored record in `skills/g0.json`, generated and independently
+verified problems, Word Lab kinds (`src/mls/wordlab-skills-gk.js`), progressions, coverage and exports. What is different is the reader:
+
+- Read-aloud first. Plain stems are one or two sentences of at most 12 words each (`tools/mls-kindergarten.test.mjs`); the picture carries the
+  mathematics and the answer is a number, a picture word or a position word a child can say or point to. Nothing is timed.
+- Reuse only where it is honest: `count` with `steps:"ones"` (forward by ones, no skip counting) and `maketen` with `partners:true` (K.OA.A.4 only).
+  New families in `families/gk.js` (`kcompare`, `kteens`, `kaddsub`, `kshapes`, `kposition`, `ksort`, `kmeasure`, `kpattern`) ask the questions
+  grades 1-8 never ask: comparing groups, teen numbers as ten ones and some more, joining and separating with objects, shapes in any orientation,
+  position words, sorting, direct comparison of an attribute, and repeating patterns.
+- No cue words: joining and separating stories share the question "How many ... now?"; "beside" and "next to" are never offered together.
+- `g0.patterns` cites only Mathematical Practice 7: repeating patterns are not a Kindergarten content standard in CCSS-M 2010, and the skill says so.
+- Two Kindergarten manipulatives (`src/mls/manips-k.js`, band "K"): a position board and a pattern builder, both select-only (no drag).
+- Every Kindergarten Math Fluency Lab source is linked to a K skill through `links` in `tools/mls-fluency-inventory.mjs` (which writes `FOR_STUDIO`).
 
 ## Skill content (authored): `content/mls/skills/gN.json`
 

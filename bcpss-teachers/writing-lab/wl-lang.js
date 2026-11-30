@@ -75,6 +75,9 @@ export function toolbar(onChange) {
       ui.bi = !ui.bi;
       announce(ui.bi ? "Directions now also in Spanish." : "Directions in English only.");
     }),
+    ui.bi
+      ? h("span", { class: "wl-field__hint wl-tool__note", lang: "en" }, "Spanish not yet reviewed by a native speaker.")
+      : null,
     h(
       "button",
       {

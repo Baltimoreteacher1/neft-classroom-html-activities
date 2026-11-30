@@ -143,6 +143,18 @@ export default {
     ],
     conclusion: "Because two methods agree and an estimate is close, I can justify that the sneakers cost $50.88 with tax.",
   },
+  counter: {
+    lesson: "B",
+    claim: "The total price of the sneakers with 20% off and 6% sales tax is $50.88.",
+    opposing: "The 20% discount and the 6% tax cancel into a 14% discount, so the total is $60 × 0.86 = $51.60.",
+    rebuttal: "The tax is figured on the $48 sale price, not on $60, so the two percents apply to different amounts and the total is $48 × 1.06 = $50.88.",
+    evidence: ["tax is on $48, not $60", "$48 × 1.06 = $50.88", "0.8 × 1.06 = 0.848, not 0.86"],
+    model: {
+      l1_2: "Some people say 20% off and 6% tax equal 14% off. But the tax is on $48, not $60. So the total is $50.88.",
+      l3_4: "Some people say 20% off and 6% tax cancel into a 14% discount, so the total is $51.60. However, the discount takes 20% of $60, while the tax is only 6% of the $48 sale price. Because the two percents apply to different amounts, the total is $50.88.",
+      l5_6: "Although 20% off and 6% tax seem to cancel into a 14% discount, they work on different amounts. The store takes 20% of $60 first, leaving $48, and then the 6% tax is figured on $48, which adds $2.88. The total is $50.88, so the combined change is 0.8 × 1.06 = 0.848 of the original price, not 0.86.",
+    },
+  },
   revise: [
     "Did I show each calculation, such as 20% of $60 = $12, with the correct answer?",
     "Did I say why my method works, using because or since?",

@@ -5,6 +5,7 @@
 // A problem's mathematics is exact (rational arithmetic) and identical in every language and support level: only the words around
 // it change. Problems are original; none is copied from a published curriculum.
 import { CORE } from "./wordlab-kinds-core.js";
+import { KINDS as KK, SKILLS as SK } from "./wordlab-skills-gk.js";
 import { KINDS as K12, SKILLS as S12 } from "./wordlab-skills-g12.js";
 import { KINDS as K34, SKILLS as S34 } from "./wordlab-skills-g34.js";
 import { KINDS as K56, SKILLS as S56 } from "./wordlab-skills-g56.js";
@@ -16,13 +17,13 @@ export * from "./wordlab-marks.js";
 
 export const WORDS_ROOT = "/access-practice-lab/math-literacy/words";
 const registry = { ...CORE };
-for (const group of [K12, K34, K56, K78])
+for (const group of [KK, K12, K34, K56, K78])
   for (const [name, fn] of Object.entries(group)) {
     if (registry[name]) throw new Error(`word problem kind defined twice: ${name}`);
     registry[name] = fn;
   }
 /** skillId -> [[kindName, params?], ...] */
-export const SKILL_KINDS = { ...S12, ...S34, ...S56, ...S78 };
+export const SKILL_KINDS = { ...SK, ...S12, ...S34, ...S56, ...S78 };
 export const WORD_SKILL_IDS = Object.keys(SKILL_KINDS);
 export const hasWordProblems = (skillId) => Object.hasOwn(SKILL_KINDS, skillId);
 
@@ -37,7 +38,7 @@ const intIn = (v, lo, hi, fallback) => {
     : fallback;
 };
 const idOf = (raw) => {
-  const t = typeof raw === "string" ? raw.replace(/^(g[1-8])-/, "$1.") : "";
+  const t = typeof raw === "string" ? raw.replace(/^(g[0-8])-/, "$1.") : "";
   return hasWordProblems(t) ? t : "";
 };
 export const wordsPath = (skillId) => skillId.replace(".", "-");

@@ -53,6 +53,10 @@ const EXPECTED_KINDS = [
   "spinner",
   "ruler",
   "machine",
+  "pictures",
+  "position",
+  "attribute",
+  "solid",
 ];
 
 /* ------------------------------------------------------------------ harness */
@@ -2924,6 +2928,244 @@ K.machine = {
   ],
 };
 
+// Kindergarten kinds (visuals-k.js): the summary must speak what is drawn, in words, and a bad spec must throw.
+K.pictures = {
+  gen: (g) => {
+    const toks = [
+      "circle",
+      "square",
+      "triangle",
+      "star",
+      "heart",
+      "small-circle",
+      "big-star",
+      "square-out",
+    ];
+    const rows = Array.from({ length: g.int(1, 3) }, (_, i) => ({
+      label: g.pick(["", `Row ${i + 1}`, "Ana"]),
+      items: Array.from({ length: g.int(1, 10) }, () => g.pick(toks)),
+    }));
+    return { kind: "pictures", rows, summary: g.pick(["count", "order"]) };
+  },
+  edges: [
+    {
+      kind: "pictures",
+      rows: [{ items: ["circle", "square", "circle", "square", "?"] }],
+      summary: "order",
+    },
+    {
+      kind: "pictures",
+      rows: [
+        { label: "Ana", items: ["star", "star", "star"] },
+        { label: "Ben", items: ["big-star", "big-star"] },
+      ],
+    },
+    { kind: "pictures", rows: [{ items: ["heart", "heart-out", "heart-out"] }] },
+  ],
+  info: (s) => ({
+    mention:
+      s.summary === "order"
+        ? []
+        : s.rows[0].items.includes("?")
+          ? []
+          : [String(s.rows[0].items.filter((t) => t === s.rows[0].items[0]).length)],
+    extra: (r) => {
+      if (s.rows.some((row) => row.items.includes("?")))
+        ok(/question mark/.test(r.summary), "pictures", "a ? slot must be spoken");
+      if (s.rows.some((row) => row.items.some((t) => t.endsWith("-out"))))
+        ok(/crossed out/.test(r.summary), "pictures", "crossed-out items must be spoken");
+    },
+  }),
+  bad: [
+    { kind: "pictures", rows: [] },
+    { kind: "pictures", rows: [{ items: [] }] },
+    { kind: "pictures", rows: [{ items: ["moon"] }] },
+    { kind: "pictures", rows: [{ items: Array(13).fill("circle") }] },
+    { kind: "pictures", rows: [{ items: ["circle"] }], summary: "all" },
+  ],
+  sheet: [
+    {
+      kind: "pictures",
+      rows: [{ items: ["circle", "square", "circle", "square", "circle", "?"] }],
+      summary: "order",
+    },
+    {
+      kind: "pictures",
+      rows: [
+        { label: "Ana", items: ["star", "star", "star", "star"] },
+        { label: "Ben", items: ["big-star", "big-star"] },
+      ],
+    },
+  ],
+};
+K.position = {
+  gen: (g) => {
+    const ref = g.pick(["box", "tree", "house", "table", "chair"]);
+    const places = ["above", "below", "next to"].concat(
+      ["box", "tree", "house"].includes(ref) ? ["in front of", "behind"] : [],
+    );
+    const where = g.pick(places);
+    return {
+      kind: "position",
+      ref,
+      items: [
+        {
+          obj: g.pick(["ball", "cat", "bird", "bear", "car", "star"]),
+          where,
+          ...(where === "next to" ? { side: g.pick(["left", "right"]) } : {}),
+        },
+      ],
+    };
+  },
+  edges: [
+    {
+      kind: "position",
+      ref: "box",
+      items: [
+        { obj: "cat", where: "behind" },
+        { obj: "ball", where: "in front of" },
+        { obj: "bird", where: "above" },
+      ],
+    },
+    {
+      kind: "position",
+      ref: "table",
+      items: [
+        { obj: "ball", where: "below" },
+        { obj: "car", where: "beside", side: "left" },
+      ],
+    },
+  ],
+  info: (s) => ({ mention: s.items.map((i) => i.where) }),
+  bad: [
+    { kind: "position", ref: "table", items: [{ obj: "cat", where: "behind" }] },
+    { kind: "position", ref: "box", items: [{ obj: "cat", where: "under" }] },
+    {
+      kind: "position",
+      ref: "box",
+      items: [
+        { obj: "cat", where: "next to" },
+        { obj: "ball", where: "beside" },
+      ],
+    },
+    { kind: "position", ref: "rocket", items: [{ obj: "cat", where: "above" }] },
+    { kind: "position", ref: "box", items: [] },
+  ],
+  sheet: [
+    {
+      kind: "position",
+      ref: "house",
+      items: [
+        { obj: "car", where: "in front of" },
+        { obj: "bird", where: "above" },
+      ],
+    },
+  ],
+};
+K.attribute = {
+  gen: (g) => ({
+    kind: "attribute",
+    attr: g.pick(["length", "height", "weight"]),
+    items: [
+      { label: "Ana's rope", size: g.int(1, 9) },
+      { label: "Ben's rope", size: g.int(1, 9) },
+    ],
+  }),
+  edges: [
+    {
+      kind: "attribute",
+      attr: "length",
+      items: [
+        { label: "pencil", size: 8 },
+        { label: "crayon", size: 5 },
+      ],
+    },
+    {
+      kind: "attribute",
+      attr: "weight",
+      items: [
+        { label: "leaf", size: 1 },
+        { label: "rock", size: 3 },
+      ],
+    },
+    {
+      kind: "attribute",
+      attr: "height",
+      items: [
+        { label: "tower", size: 4 },
+        { label: "stack", size: 4 },
+      ],
+    },
+  ],
+  info: (s) => {
+    const [a, b] = s.items;
+    const word =
+      a.size === b.size
+        ? "same"
+        : {
+            length: ["longer", "shorter"],
+            height: ["taller", "shorter"],
+            weight: ["heavier", "lighter"],
+          }[s.attr][a.size > b.size ? 0 : 1];
+    return { mention: [word, a.label, b.label] };
+  },
+  bad: [
+    {
+      kind: "attribute",
+      attr: "color",
+      items: [
+        { label: "a", size: 1 },
+        { label: "b", size: 2 },
+      ],
+    },
+    { kind: "attribute", attr: "length", items: [{ label: "a", size: 1 }] },
+    {
+      kind: "attribute",
+      attr: "length",
+      items: [
+        { label: "a", size: 0 },
+        { label: "b", size: 2 },
+      ],
+    },
+    { kind: "attribute", attr: "length", items: [{ size: 1 }, { label: "b", size: 2 }] },
+  ],
+  sheet: [
+    {
+      kind: "attribute",
+      attr: "length",
+      items: [
+        { label: "pencil", size: 8 },
+        { label: "crayon", size: 5 },
+      ],
+    },
+    {
+      kind: "attribute",
+      attr: "weight",
+      items: [
+        { label: "rock", size: 3 },
+        { label: "leaf", size: 1 },
+      ],
+    },
+  ],
+};
+K.solid = {
+  gen: (g) => ({
+    kind: "solid",
+    name: g.pick(["cube", "cone", "cylinder", "sphere"]),
+    labels: g.pick([true, false]),
+  }),
+  edges: [
+    { kind: "solid", name: "cube" },
+    { kind: "solid", name: "sphere", labels: true },
+  ],
+  info: (s) => ({ mention: [s.name] }),
+  bad: [{ kind: "solid", name: "pyramid" }, { kind: "solid" }, { kind: "solid", name: "square" }],
+  sheet: [
+    { kind: "solid", name: "cylinder" },
+    { kind: "solid", name: "cone" },
+  ],
+};
+
 /* ------------------------------------------------------------------ run */
 
 const t0 = Date.now();
@@ -2932,7 +3174,7 @@ const stripKeys = (s) => {
   return rest;
 };
 
-ok(VISUAL_KINDS.length === 30, "kinds", "must export 30 kinds", String(VISUAL_KINDS.length));
+ok(VISUAL_KINDS.length === 34, "kinds", "must export 34 kinds", String(VISUAL_KINDS.length));
 ok(
   EXPECTED_KINDS.every((k) => VISUAL_KINDS.includes(k)),
   "kinds",

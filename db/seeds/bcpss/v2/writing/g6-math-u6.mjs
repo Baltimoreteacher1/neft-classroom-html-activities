@@ -143,6 +143,18 @@ export default {
     ],
     conclusion: "Because the outlier pulls the mean away from most days, the median is the center that tells the truth about Tomas's crab catches.",
   },
+  counter: {
+    lesson: "C",
+    claim: "The median is the better center for Tomas's crab data.",
+    opposing: "The mean is the better center because it uses every value, including the 19.",
+    rebuttal: "The outlier 19 pulls the mean up to about 7.4, higher than six of the seven days, while the median of 6 stays close to a typical day.",
+    evidence: ["mean ≈ 7.4 = 52 ÷ 7", "6 of 7 days had 7 or fewer", "median = 6, middle value"],
+    model: {
+      l1_2: "Some people say the mean is better because it uses every number. But the 19 pulls the mean up. The median is closer to most days.",
+      l3_4: "Some people say the mean is better because it uses every value. However, the outlier 19 pulls the mean up to about 7.4. Six of the seven days had 7 crabs or fewer, so the median of 6 fits better.",
+      l5_6: "Although the mean uses every value, that is exactly why the outlier 19 pulls it up to about 7.4. Six of Tomas's seven days had 7 crabs or fewer, so a mean of 7.4 is higher than six of the seven days. The median of 6 is the middle value, so it stays close to a typical day.",
+    },
+  },
   revise: [
     "Did I state a clear claim about which center is better before giving proof?",
     "Did I use at least two real numbers from the data as evidence?",

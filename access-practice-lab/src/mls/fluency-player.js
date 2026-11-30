@@ -8,6 +8,7 @@ import { feedbackFor } from "../../../math/fluency-lab/tutor-engine.js";
 import { activeSlot, emptyProgress, emptyTally, harderOffer, progressFor, selectSlot, SLOTS, starsEarned } from "./fluency-progress.js";
 import { hasStretchRange, practiceProblem, sourceSkill, validateAnswer } from "./fluency-problems.js";
 import { h, speak, speechAvailable, stopSpeech } from "./ui-kit.js";
+import { fluencyWriteLinks } from "../bridge/math-write-links.js";
 
 const EXAMPLE_OFFSET = 10007;
 const FRAME_LEVEL = { more: 1, standard: 2, extension: 4, "1-2": 1, "3-4": 2, "5-6": 4 };
@@ -267,6 +268,7 @@ export function mountFluency(root, options) {
     import("./fluency-investigate.js").then(({ mountInvestigationStage }) => {
       if (signal.aborted) return;
       destroyModel = mountInvestigationStage(body, options, lang);
+      if (destroyModel) root.append(...fluencyWriteLinks({ ...options, seed, level, lang: requestedLang, stage: "investigate" }).map((l) => h("p", {}, h("a", { class: "btn", href: l.href }, l.label))));
       if (!destroyModel) fail();
     }).catch(() => { if (!signal.aborted) fail(); });
     return cleanup;
@@ -402,7 +404,9 @@ export function mountFluency(root, options) {
         h("div", { class: "ml-finish-actions" },
           fresh ? h("a", { class: "btn btn-primary", href: fresh }, tr("Try new numbers", "Probar con números nuevos")) : null,
           challenge ? h("a", { class: "btn", href: challenge }, tr("Try the challenge level", "Probar el nivel de desafío")) : null,
-          replay),
+          replay,
+          // Write about the last problem answered at this level (src/bridge/math-write-card.js); every problem was answered correctly to finish.
+          ...((i) => (i < 0 ? [] : fluencyWriteLinks({ ...options, seed, level, lang: requestedLang, index: i, stage: "practice", item: practiceProblem(skill, encodeSeed(seed, i), level) })))([...Array(count).keys()].reverse().find((i) => !tally.hard.includes(i)) ?? -1).map((l) => h("a", { class: "btn", href: l.href }, l.label))),
       ];
     }
 

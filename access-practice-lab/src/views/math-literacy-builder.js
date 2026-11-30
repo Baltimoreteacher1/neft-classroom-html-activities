@@ -1,6 +1,7 @@
 // Math Literacy Studio: the resource builder (/math-literacy/resource/<skill>/<type>) and packet builder (/math-literacy/packet/<kind>/<skill>).
 // One structured Resource drives everything on this page: the preview, the edits, the compare view and every download. Changing the format or the
 // material never starts over, because the Resource is rebuilt from the same options and edits.
+import { gradeLabel } from "../mls/grades.js";
 import { html, icon, raw, announce, esc } from "../util.js";
 import { loadSkill } from "../mls/content.js";
 import { fluencyForSkill } from "../mls/fluency-map.js";
@@ -194,8 +195,8 @@ export async function render(ctx, I, id, sub, sub2, h) {
     title: `${label} · Math Literacy Studio`,
     html: html`<div class="ml-page ml-builder">
       ${h.crumbs(I, ["Teach a skill", h.mh("teach")], [skill.title, h.mh(`skill/${skill.id}`)], [r.subtitle || label, null])}
-      <header class="panel"><p class="eyebrow">Grade ${skill.grade} · ${skill.title}</p><h1 tabindex="-1">${label}</h1>
-        <p class="fine">${r.subtitle}. About ${r.meta.minutes} minutes. ${fluency ? `Grade ${skill.grade} Fluency Lab questions · Set seed ${r.meta.seed}` : `Math level ${r.meta.mathLevel} of 3 · ${BANDS[bandOf(r.meta.langBand)].short.toLowerCase()} · ${r.meta.independence}`}. Standards (informational): ${r.meta.standards.join(", ")}.</p></header>
+      <header class="panel"><p class="eyebrow">${gradeLabel(skill.grade)} · ${skill.title}</p><h1 tabindex="-1">${label}</h1>
+        <p class="fine">${r.subtitle}. About ${r.meta.minutes} minutes. ${fluency ? `${gradeLabel(skill.grade)} Fluency Lab questions · Set seed ${r.meta.seed}` : `Math level ${r.meta.mathLevel} of 3 · ${BANDS[bandOf(r.meta.langBand)].short.toLowerCase()} · ${r.meta.independence}`}. Standards (informational): ${r.meta.standards.join(", ")}.</p></header>
       <div class="ml-layout">${controls(skill, type, cur.norm)}<div class="ml-previewcol"><section class="panel" aria-label="Preview"><h2>Preview</h2>${previewFrame(r, "Resource preview")}</section>${cur.norm.key ? html`<section class="panel"><h2>Answer key (separate document)</h2><iframe class="ml-frame ml-frame-key" title="Answer key preview" sandbox="allow-same-origin" srcdoc="${keyHtml(r)}"></iframe></section>` : ""}</div></div>
       ${compare ? comparePanel() : ""}
       ${h.backLink("Back to the skill", h.mh(`skill/${skill.id}`))}

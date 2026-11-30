@@ -71,6 +71,16 @@ export const earlyCanOpen = (route) =>
   (route.view === "write" && !route.id && route.tab === "quick") ||
   (route.view === "science-of-reading" && (route.id === "path" || route.id === "lesson"));
 
+/**
+ * The way from the Writing Studio to Picture to Sentence (/early/picture-writing), the K-2 writing track. Shown on this
+ * gate for /write and on the quick-write chooser for an early band (src/views/write.js); the track itself is an /early
+ * page, which every early band can already open, so no Writing Studio URL changes what it answers.
+ */
+export const pictureWritingLinkHTML = (ctx, I) =>
+  html`<a class="btn btn-primary" href="${BASE}/early/picture-writing?grades=${BAND_INFO[ctx.band]?.picker || ctx.band}"
+    >${I.T("Picture to Sentence: say it, build it, write it", "Del dibujo a la oración: dilo, constrúyelo, escríbelo")}</a
+  >`;
+
 export function earlyGateHTML(ctx, I) {
   const info = BAND_INFO[ctx.band];
   const q = `?grades=${info?.picker || ctx.band}`;
@@ -93,7 +103,7 @@ export function earlyGateHTML(ctx, I) {
         >
         ${
           ctx.route?.view === "write"
-            ? html`<a class="btn btn-primary" href="${BASE}/write?tab=quick&grades=${ctx.band}"
+            ? html`${pictureWritingLinkHTML(ctx, I)}<a class="btn btn-primary" href="${BASE}/write?tab=quick&grades=${ctx.band}"
                 >${I.T("Try a picture quick write", "Probar una escritura rápida con imágenes")}</a
               >`
             : ""

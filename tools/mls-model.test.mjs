@@ -15,7 +15,7 @@ const S = await import(lab("search.js"));
 const L = await import(lab("lang.js"));
 const R = await import(lab("roles.js"));
 const content = new Map();
-for (let g = 1; g <= 8; g++)
+for (let g = 0; g <= 8; g++)
   for (const s of JSON.parse(fs.readFileSync(path.join(C, `skills/g${g}.json`), "utf8")).skills)
     content.set(s.id, s);
 const skills = inv.skills.map((s) => mergeSkill(s, content.get(s.id)));
@@ -23,9 +23,9 @@ M.registerSkills(skills);
 const sk = (id) => skills.find((s) => s.id === id);
 
 test("inventory is the locked denominator and every skill has authored content", () => {
-  assert.equal(inv.skills.length, 85);
+  assert.equal(inv.skills.length, 95);
   assert.equal(inv.roles.length, 30);
-  assert.equal(content.size, 85);
+  assert.equal(content.size, 95);
   for (const s of skills) assert.ok(s.vocab.length >= 4, s.id);
 });
 

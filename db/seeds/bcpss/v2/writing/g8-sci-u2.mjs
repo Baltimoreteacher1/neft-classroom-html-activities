@@ -142,6 +142,18 @@ export default {
     ],
     conclusion: "The counts, the Punnett square, and the rules of dominant and recessive alleles all point to the same conclusion about the parents.",
   },
+  counter: {
+    lesson: "C",
+    claim: "Both tall parent plants must be Tt, each carrying one hidden t allele.",
+    opposing: "A mutation, not a hidden allele, made the short plants appear.",
+    rebuttal: "A mutation is a random change, but 4 short plants out of 16 is exactly one fourth, the share the Punnett square predicts when both parents are Tt.",
+    evidence: ["Tt × Tt → 1/4 short", "4 short of 16 = 1/4", "mutation = random DNA change"],
+    model: {
+      l1_2: "Some people say a mutation made the short plants. But the parents carry a hidden t. Four of 16 plants are short.",
+      l3_4: "Some people say a mutation made the short plants. However, a short plant needs two copies of t, and each tall parent can pass on a hidden t. The Punnett square predicts one fourth short, and 4 of 16 plants are short.",
+      l5_6: "Although a mutation can add a new version of a gene, it cannot explain this garden. A mutation is a random change, but 4 short plants out of 16 is exactly one fourth, the share the Punnett square predicts when both parents are Tt. Because the pattern is so regular, the better explanation is that each tall parent carries one hidden t allele.",
+    },
+  },
   revise: [
     "Did I state a claim about the parents' alleles at the start?",
     "Did I use evidence, such as 12 tall and 4 short or the Punnett square?",

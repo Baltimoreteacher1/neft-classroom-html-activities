@@ -8,8 +8,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const g = Number(process.argv[2]);
-if (!(g >= 1 && g <= 8)) {
-  console.error("usage: node tools/mls-merge.mjs <grade 1-8>");
+if (!(Number.isInteger(g) && g >= 0 && g <= 8)) {
+  console.error("usage: node tools/mls-merge.mjs <grade 0-8> (0 is Kindergarten)");
   process.exit(2);
 }
 const inv = JSON.parse(

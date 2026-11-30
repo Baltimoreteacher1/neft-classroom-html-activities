@@ -1,6 +1,7 @@
-// Math Literacy Studio: content loader for the browser. The inventory (all 85 skills with their family and params) is one file;
+// Math Literacy Studio: content loader for the browser. The inventory (every skill, Kindergarten to grade 8, with its family and params) is one file;
 // a grade's authored content loads when that grade is opened. mergeSkill joins the two into the Skill object the model uses.
 import { BASE } from "../util.js";
+import { GRADES, gradeLabel, gradeOfId } from "./grades.js";
 import { mergeSkill } from "./merge.js";
 import { registerSkills } from "./model.js";
 
@@ -32,20 +33,20 @@ export async function loadGrade(g) {
 }
 /** One merged skill by id (loads its grade). */
 export async function loadSkill(id) {
-  const g = Number(String(id)[1]);
-  if (!(g >= 1 && g <= 8)) return null;
+  const g = gradeOfId(id);
+  if (g === null) return null;
   // prerequisites may live in earlier grades; register them so prerequisite resources can name them
   const list = await loadGrade(g);
   const sk = list.find((s) => s.id === id) || null;
   if (sk) {
-    const need = new Set((sk.prereq || []).map((p) => Number(p[1])).filter((x) => x !== g));
+    const need = new Set((sk.prereq || []).map(gradeOfId).filter((x) => x !== null && x !== g));
     await Promise.all([...need].map((x) => loadGrade(x).catch(() => [])));
   }
   return sk;
 }
-/** Everything, for search and the coverage view (loads all eight grade files, ~1 MB in total, once). */
+/** Everything, for search and the coverage view (loads all nine grade files, Kindergarten to grade 8, once). */
 export async function loadAll() {
-  const lists = await Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map((g) => loadGrade(g)));
+  const lists = await Promise.all(GRADES.map((g) => loadGrade(g)));
   return lists.flat();
 }
-export const gradeLabel = (g) => (g === 1 ? "Grade 1" : `Grade ${g}`);
+export { gradeLabel };

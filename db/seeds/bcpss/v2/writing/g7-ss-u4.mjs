@@ -143,6 +143,18 @@ export default {
     ],
     conclusion: "Careful stewardship, backed by evidence and shared by many communities, can protect water that everyone needs.",
   },
+  counter: {
+    lesson: "B",
+    claim: "Planting trees beside streams is the strongest stewardship plan for the Chesapeake Bay.",
+    opposing: "Oyster reefs are the stronger plan because one adult oyster can filter dozens of gallons of water a day.",
+    rebuttal: "Trees beside streams hold soil and filter runoff before it reaches the Bay, while oysters can only clean water after the fertilizer has already arrived.",
+    evidence: ["tree roots hold soil + filter runoff", "oyster filters dozens of gallons/day", "runoff carries fertilizer into streams"],
+    model: {
+      l1_2: "Some people say oyster reefs are better. But trees stop runoff first. Then less fertilizer reaches the Bay.",
+      l3_4: "Some people say oyster reefs are the better plan because one oyster filters dozens of gallons a day. However, trees beside streams catch runoff before it reaches the Bay. Oysters clean the water only after the fertilizer has already arrived.",
+      l5_6: "Although one adult oyster can filter dozens of gallons of water a day, oyster reefs clean the water only after runoff has reached the Bay. According to the Chesapeake Bay Program, tree roots hold soil and filter runoff beside the streams, so less fertilizer arrives at all. Therefore, trees are the stronger first step, and oyster reefs make the plan better when the states cooperate.",
+    },
+  },
   revise: [
     "Did I state a clear claim about one way to protect shared water?",
     "Did I support it with a fact or number, such as three percent or dozens of gallons a day?",

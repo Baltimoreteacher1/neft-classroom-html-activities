@@ -133,6 +133,18 @@ export default {
     l3_4: "A trash collector is an important helper because the street stays clean. A trash collector picks up trash every week. For example, clean streets keep neighbors healthy. So we should say thank you.",
     l5_6: "Although many people do not notice, the trash collector, a helper who cleans our streets, is important. The trash collector picks up trash every week, so the street stays clean. Because clean streets keep neighbors healthy, we need this helper. The mayor and other leaders cooperate with helpers to solve problems. Every neighbor should say thank you.",
   },
+  counter: {
+    lesson: "B",
+    claim: "The trash collector is an important helper for Baltimore.",
+    opposing: "The mayor is more important because the mayor is the leader of the city.",
+    rebuttal: "The mayor makes plans, but the trash collector picks up trash every week, so the street stays clean and neighbors stay healthy.",
+    evidence: ["picks up trash every week","clean street = healthy neighbors","leaders + helpers cooperate"],
+    model: {
+      l1_2: "Some people say the mayor matters most. But the trash collector helps every week. The street stays clean.",
+      l3_4: "Some people say the mayor is more important because the mayor is the leader. However, the trash collector picks up trash every week. Clean streets keep neighbors healthy.",
+      l5_6: "Although the mayor leads the city, the trash collector is important too. The trash collector picks up trash every week, so the street stays clean. Because clean streets keep neighbors healthy, leaders and helpers need each other.",
+    },
+  },
   revise: [
     "Did I name a helper or leader in my first sentence?",
     "Did I use because to give a reason?",

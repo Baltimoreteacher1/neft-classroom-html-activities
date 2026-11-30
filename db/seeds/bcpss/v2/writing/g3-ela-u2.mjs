@@ -134,6 +134,18 @@ export default {
     l3_4: "I think rovers are the most important tool for learning about space because they test rocks on Mars. According to the text, the Perseverance rover tests rocks with its arm. Many of those rocks were shaped by water. This shows that a lake was once there. For these reasons, rovers teach us the most because they test real rocks.",
     l5_6: "Although telescopes and astronauts teach us a lot, rovers are the most important tool for learning about space. Perseverance, a robot that drives across Mars, tests rocks with its arm. According to the text, many of the rocks were shaped by water, which is evidence that a lake was once there. A telescope can see Mars, but it cannot test a rock. Because people cannot walk on Mars yet, rovers do the work for them. For these reasons, rovers are the best tool for learning about space, since they bring real evidence from a world no person has visited.",
   },
+  counter: {
+    lesson: "D",
+    claim: "Rovers are the most important tool for learning about space.",
+    opposing: "Telescopes like the Hubble are more important because they see far-away planets and stars that no rover can reach.",
+    rebuttal: "A telescope can look at Mars but cannot test a rock, while the Perseverance rover tests rocks that were shaped by water, which is evidence that a lake was once there.",
+    evidence: ["telescope sees, rover tests rocks","rocks shaped by water → old lake","people cannot walk on Mars yet"],
+    model: {
+      l1_2: "Some people say telescopes show more of space. But a rover tests real rocks on Mars.",
+      l3_4: "Some people say telescopes are more important because they can see planets and stars far away. However, a telescope cannot test a rock. According to the text, the Perseverance rover tests rocks on Mars that were shaped by water, which is evidence of an old lake.",
+      l5_6: "Although telescopes like the Hubble can see far-away stars and planets, rovers give us something a telescope cannot. The Perseverance rover tests rocks on Mars, and according to the text, many of them were shaped by water. That is evidence that a lake was once there. Because people cannot walk on Mars yet, the rover gathers the proof for them.",
+    },
+  },
   revise: [
     "Did I state my claim in the first sentence?",
     "Did I use evidence from the text, not just my opinion?",

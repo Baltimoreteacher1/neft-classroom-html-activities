@@ -50,6 +50,10 @@ export const PRIVACY_SECTIONS = [
         "El navegador los guarda con nombres que empiezan con “accessPracticeLab”, además de una base de datos en el dispositivo para las pruebas de práctica (ACCESS_Lab_DB).",
       ],
       [
+        "When you write about a math problem, the link to the writing page carries only the skill, the problem number and your short answer. The problem is rebuilt on this device, and your writing is saved here like any other draft.",
+        "Cuando escribes sobre un problema de matemáticas, el enlace a la página de escritura lleva solo la destreza, el número del problema y tu respuesta corta. El problema se vuelve a crear en este dispositivo y tu escritura se guarda aquí como cualquier otro borrador.",
+      ],
+      [
         "On a shared device, export your work from Passport before someone else uses the lab.",
         "En un dispositivo compartido, exporta tu trabajo desde el Pasaporte antes de que otra persona use el laboratorio.",
       ],

@@ -34,7 +34,7 @@ test("every active source has a safe direct launch with the route's exact grade"
       assert.equal(config.support, "more");
       assert.match(
         fluencyReturn(config),
-        /^\/access-practice-lab\/math-literacy\/(?:skill\/g[1-8]-[a-z]+\?|teach\?)/,
+        /^\/access-practice-lab\/math-literacy\/(?:skill\/g[0-8]-[a-z]+\?|teach\?)/,
       );
       assert.ok(
         fluencyHref(grade, skill.id, config).startsWith(

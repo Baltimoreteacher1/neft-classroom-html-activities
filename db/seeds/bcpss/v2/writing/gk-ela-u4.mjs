@@ -133,6 +133,18 @@ export default {
     l3_4: "I want to visit Australia because the book shows kangaroos. They hop very high. That looks fun. Also, I can see the Sydney Opera House.",
     l5_6: "Australia, a continent far from Maryland, is my pick. Because kangaroos hop so high, I want to visit. I would also see the Sydney Opera House. That looks like so much fun.",
   },
+  counter: {
+    lesson: "D",
+    claim: "I want to visit Australia because the book shows kangaroos.",
+    opposing: "Antarctica is the best place to visit because penguins live there.",
+    rebuttal: "Penguins are fun, but Antarctica is cold and icy, and Australia has kangaroos that hop very high.",
+    evidence: ["Antarctica = cold and icy","Australia: kangaroos hop very high","Sydney Opera House too"],
+    model: {
+      l1_2: "Some people say go to Antarctica. But I want to see kangaroos. Kangaroos live in Australia.",
+      l3_4: "Some people say penguins make Antarctica the best place to visit. However, Antarctica is very cold and icy. Australia has kangaroos that hop high.",
+      l5_6: "Although penguins live in Antarctica, I still want to visit Australia. Antarctica is cold and icy, but Australia has kangaroos that hop very high. I could also see the Sydney Opera House.",
+    },
+  },
   revise: [
     "Did I say which continent I want to visit?",
     "Did I give a reason with because?",

@@ -47,7 +47,7 @@ const note = (m) => console.log(`  note ${m}`);
 // ---------------------------------------------------------------------------------------------------------------- data
 const inventory = JSON.parse(fs.readFileSync(path.join(LAB, "content/mls/inventory.json"), "utf8"));
 const gradeFiles = {};
-for (let g = 1; g <= 8; g++) {
+for (let g = 0; g <= 8; g++) {
   const f = path.join(LAB, `content/mls/skills/g${g}.json`);
   if (fs.existsSync(f)) {
     try {

@@ -4,6 +4,7 @@ import * as discover from "./discover.js";
 import * as family from "./family.js";
 import * as phonics from "./phonics.js";
 import * as phonicsProgression from "./phonics-progression.js";
+import * as pictureWriting from "./picture-writing.js";
 import * as rhyme from "./rhyme.js";
 import * as sentences from "./sentences.js";
 import * as sightWords from "./sight-words.js";
@@ -18,6 +19,7 @@ export const PAGES = {
   rhyme,
   "sight-words": sightWords,
   sentences,
+  "picture-writing": pictureWriting,
   discover,
   family,
 };

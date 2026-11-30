@@ -143,6 +143,18 @@ export default {
     ],
     conclusion: "Dissolving, melting, and mixing change how matter looks, but mass measurements prove that no matter is lost.",
   },
+  counter: {
+    lesson: "D",
+    claim: "Matter is conserved when sugar dissolves in water, because the mass stays the same.",
+    opposing: "The sugar disappeared when it dissolved, because we can no longer see it.",
+    rebuttal: "The scale still reads 60 grams after stirring, so the sugar's particles are still in the water.",
+    evidence: ["before: 50 g + 10 g = 60 g", "after stirring: mass still 60 g", "sugar looks gone; particles remain"],
+    model: {
+      l1_2: "Some people say the sugar disappeared. But the scale still said 60 grams. The sugar is in the water.",
+      l3_4: "Some people say the sugar disappeared because they cannot see it. However, the mass was 60 grams before and after stirring. This shows that the sugar's particles are still in the water.",
+      l5_6: "Although the sugar looks gone, it did not disappear. Tyrell measured 50 grams of water and 10 grams of sugar, and the mass was still 60 grams after the sugar dissolved. If any matter had been lost, the scale would show less than 60 grams.",
+    },
+  },
   revise: [
     "Did I state a clear claim before I gave any evidence?",
     "Did I use mass numbers from the data, with the unit grams?",

@@ -143,6 +143,18 @@ export default {
     ],
     conclusion: "Trade has costs, but fair trade with careful planning for sustainability helps more people than it hurts.",
   },
+  counter: {
+    lesson: "B",
+    claim: "Countries should trade with each other instead of only buying what they can make at home.",
+    opposing: "A country should never import what it can make at home, because imports take jobs from workers there.",
+    rebuttal: "No country has every resource, as Japan buying oil from Saudi Arabia shows, and trade at the Port of Baltimore supports thousands of jobs.",
+    evidence: ["Japan: little oil → buys from Saudi Arabia", "Baltimore port: cars in, coal out", "thousands of Baltimore jobs move goods"],
+    model: {
+      l1_2: "Some people say imports take jobs. But the Port of Baltimore creates jobs. Workers move cars and coal.",
+      l3_4: "Some people say a country should never import what it can make at home. However, no country has every resource, and Japan buys oil from Saudi Arabia. The Port of Baltimore also gives thousands of workers jobs moving imports and exports.",
+      l5_6: "Although imports can hurt some workers at home, no country has every resource it needs. Japan, a country with very little oil, buys oil from Saudi Arabia. The Port of Baltimore receives cars from Japan and Germany and sends out Maryland coal, so trade there supports thousands of jobs.",
+    },
+  },
   revise: [
     "Did I admit one fair point from the other side before I answered it?",
     "Did I pivot with however, yet, or although, and then give a rebuttal?",

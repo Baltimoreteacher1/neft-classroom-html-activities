@@ -133,6 +133,18 @@ export default {
     l3_4: "We walk in the hall because it keeps us safe. Running can make us bump a friend. A good citizen follows the rule. Everyone stays safe.",
     l5_6: "Our teacher, a kind helper, has a rule to walk in the hall. When Leo runs, he can bump a friend. Because someone could get hurt, a good citizen walks. Rules keep our school safe.",
   },
+  counter: {
+    lesson: "A",
+    claim: "We should walk in the hall to keep everyone safe.",
+    opposing: "Running in the hall is fine because it gets us to class faster.",
+    rebuttal: "Running can make us bump a friend, and someone could get hurt, but walking keeps everyone safe.",
+    evidence: ["Leo runs → bumps Tia","someone could get hurt","walking = safe"],
+    model: {
+      l1_2: "Some people say running is fun. But running can bump a friend. Walking keeps us safe.",
+      l3_4: "Some people say running gets us to class faster. However, Leo ran and bumped Tia. Someone could get hurt, so we walk.",
+      l5_6: "Although running is fast, it is not safe in the hall. When Leo ran, he bumped Tia. Because someone could get hurt, a good citizen walks.",
+    },
+  },
   revise: [
     "Did I say the rule?",
     "Did I give a reason with because?",

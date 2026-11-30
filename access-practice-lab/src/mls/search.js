@@ -3,6 +3,8 @@
 // pair is scored against structured metadata. When nothing matches exactly, the filters are relaxed one at a time and the answer says so.
 import { TYPE_LABEL, TYPE_META } from "./roles.js";
 
+// grade is null when the query names none (0 is Kindergarten)
+
 const ORD = { first: 1, "1st": 1, second: 2, "2nd": 2, third: 3, "3rd": 3, fourth: 4, "4th": 4, fifth: 5, "5th": 5, sixth: 6, "6th": 6, seventh: 7, "7th": 7, eighth: 8, "8th": 8 };
 const STOP = new Set(["a", "an", "the", "for", "with", "and", "of", "to", "in", "on", "my", "me", "i", "need", "want", "some", "activity", "activities", "resource", "resources", "lesson", "lessons", "grade", "graders", "students", "student", "kids", "class", "math", "mathematics", "mathematical", "about", "that", "help", "find", "make", "give", "something"]);
 const TYPE_WORDS = {
@@ -53,10 +55,14 @@ const stem = (w) => w.toLowerCase().replace(/[^a-z0-9/-]/g, "").replace(/(ing|es
 /** Parse a query into structured filters and leftover skill words. */
 export function parseQuery(q) {
   const text = ` ${String(q || "").toLowerCase().replace(/[.,!?]/g, " ")} `;
-  const out = { grade: 0, types: [], support: "", minutes: 0, purpose: "", words: [], used: [] };
+  const out = { grade: null, types: [], support: "", minutes: 0, purpose: "", words: [], used: [] };
   const g = text.match(/\b(?:grade|gr\.?|g)\s?([1-8])\b/) || text.match(/\b([1-8])(?:st|nd|rd|th)[- ]grade\b/) || text.match(/\b(first|second|third|fourth|fifth|sixth|seventh|eighth|[1-8](?:st|nd|rd|th))[- ]grade(?:rs?)?\b/) || text.match(/\b(first|second|third|fourth|fifth|sixth|seventh|eighth)\b/);
-  if (g) {
-    out.grade = Number(g[1]) || ORD[g[1]] || 0;
+  const k = text.match(/\b(kindergarten|kinder|grade k|gr\.? k)\b/);
+  if (k) {
+    out.grade = 0;
+    out.used.push(k[0].trim());
+  } else if (g) {
+    out.grade = Number(g[1]) || ORD[g[1]] || null;
     out.used.push(g[0].trim());
   }
   const min = text.match(/\b(five|ten|fifteen|twenty|\d{1,2})[- ]?(?:minutes?|mins?)\b/);
@@ -84,7 +90,7 @@ export function parseQuery(q) {
   out.words = text
     .split(/[\s-]+/)
     .map((w) => w.trim())
-    .filter((w) => w && !STOP.has(w) && !/^[1-8](st|nd|rd|th)?$/.test(w) && !ORD[w] && !used.includes(w) && !/^(minutes?|mins?|five|ten|fifteen|twenty|english|learners?|ell|esol)$/.test(w));
+    .filter((w) => w && !STOP.has(w) && !/^[1-8](st|nd|rd|th)?$/.test(w) && !ORD[w] && !used.includes(w) && !/^(minutes?|mins?|five|ten|fifteen|twenty|english|learners?|ell|esol|kindergarten|kinder)$/.test(w));
   return out;
 }
 
@@ -112,12 +118,12 @@ function skillScore(s, words) {
 }
 
 /** Skill summaries -> ranked skills. `index` is content/mls/index.json's `skills`. */
-export function searchSkills(index, q, { grade = 0 } = {}) {
+export function searchSkills(index, q, { grade = null } = {}) {
   const p = parseQuery(q);
-  const g = grade || p.grade;
+  const g = grade ?? p.grade;
   return index
-    .map((s) => ({ s, score: skillScore(s, p.words) + (g && s.grade === g ? 0.5 : 0) }))
-    .filter((x) => x.score > 0 && (!g || x.s.grade === g))
+    .map((s) => ({ s, score: skillScore(s, p.words) + (g !== null && s.grade === g ? 0.5 : 0) }))
+    .filter((x) => x.score > 0 && (g === null || x.s.grade === g))
     .sort((a, b) => b.score - a.score || a.s.grade - b.s.grade)
     .map((x) => x.s);
 }
@@ -128,9 +134,10 @@ export function searchSkills(index, q, { grade = 0 } = {}) {
  */
 export function searchResources(index, q, filters = {}, limit = 24) {
   const parsed = parseQuery(q);
-  const f = { grade: filters.grade || parsed.grade, types: filters.type ? [filters.type] : parsed.types, domain: filters.domain || "", purpose: filters.purpose || (parsed.purpose === "intervene" ? "intervene" : parsed.purpose === "extend" ? "extend" : ""), minutes: filters.minutes || parsed.minutes, format: filters.format || "", support: filters.support || parsed.support };
+  const f = { grade: filters.grade ?? parsed.grade, types: filters.type ? [filters.type] : parsed.types, domain: filters.domain || "", purpose: filters.purpose || (parsed.purpose === "intervene" ? "intervene" : parsed.purpose === "extend" ? "extend" : ""), minutes: filters.minutes || parsed.minutes, format: filters.format || "", support: filters.support || parsed.support };
   const make = (ff, relaxedNote = "") => {
-    const skills = ff.words === false ? index.filter((s) => !ff.grade || s.grade === ff.grade) : parsed.words.length ? index.filter((s) => (!ff.grade || s.grade === ff.grade) && skillScore(s, parsed.words) > 0) : index.filter((s) => !ff.grade || s.grade === ff.grade);
+    const inGrade = (s) => ff.grade == null || s.grade === ff.grade;
+    const skills = ff.words === false ? index.filter(inGrade) : parsed.words.length ? index.filter((s) => inGrade(s) && skillScore(s, parsed.words) > 0) : index.filter(inGrade);
     const types = (ff.types.length ? ff.types : parsed.purpose === "intervene" ? ["intervention-packet", "worksheet", "word-problems"] : parsed.purpose === "extend" ? ["task-cards", "discussion-cards", "collab-activity"] : Object.keys(TYPE_META)).filter((t) => {
       const m = TYPE_META[t];
       return (!ff.domain || m.domain === ff.domain) && (!ff.purpose || m.purpose === ff.purpose || (ff.purpose === "extend" && t === "task-cards")) && (!ff.format || m.format === ff.format);
@@ -151,9 +158,9 @@ export function searchResources(index, q, filters = {}, limit = 24) {
   let r = make(f);
   const typed = f.types.length;
   if (!r.results.length && typed) r = make({ ...f, types: [] }, `No ${f.types.map((t) => TYPE_LABEL[t].toLowerCase()).join(" or ")} matched exactly, so these are other resources for the same skill.`);
-  if (!r.results.length && f.grade) r = make({ ...f, grade: 0 }, `Nothing matched in grade ${f.grade}, so these are from other grades.`);
+  if (!r.results.length && f.grade != null) r = make({ ...f, grade: null }, `Nothing matched in ${f.grade === 0 ? "Kindergarten" : `grade ${f.grade}`}, so these are from other grades.`);
   if (!r.results.length) r = make({ ...f, grade: f.grade, types: [], words: false }, "I could not match those words to a skill. Here is every skill in the grade you named; try a topic like fractions, ratios or word problems.");
-  if (!r.results.length) r = make({ grade: 0, types: [], domain: "", purpose: "", minutes: 0, format: "", support: "", words: false }, "I could not match that search. Try a grade and a topic, for example: sixth-grade ratio word problems.");
+  if (!r.results.length) r = make({ grade: null, types: [], domain: "", purpose: "", minutes: 0, format: "", support: "", words: false }, "I could not match that search. Try a grade and a topic, for example: sixth-grade ratio word problems.");
   return { results: r.results, parsed, filters: f, note: r.note };
 }
 

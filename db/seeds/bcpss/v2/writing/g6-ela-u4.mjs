@@ -143,6 +143,18 @@ export default {
     ],
     conclusion: "Because Shackleton risked his life for his crew and every man survived, the evidence proves that he showed courage in a crisis.",
   },
+  counter: {
+    lesson: "A",
+    claim: "Shackleton showed courage when he risked his life to find help for his crew.",
+    opposing: "Sailing for help was simply Shackleton's duty as the leader, so it was not courage.",
+    rebuttal: "Courage means doing something hard because it matters, and an 800-mile voyage in a small boat risked his life even though it was also his duty.",
+    evidence: ["800 miles of stormy ocean", "small boat; risked his life", "every man survived"],
+    model: {
+      l1_2: "Some people say sailing for help was just his duty. But the trip was very dangerous. That takes courage.",
+      l3_4: "Some people say Shackleton only did his duty as the leader. However, duty and courage can go together. He crossed 800 miles of stormy ocean in a small boat, and that risked his life.",
+      l5_6: "Although it was Shackleton's duty to help his crew, doing a duty can still take courage. According to the text, he and five others crossed 800 miles of stormy ocean in a small boat. Because he risked his life for a goal that mattered, and every man in the crew survived, his voyage proves courage.",
+    },
+  },
   revise: [
     "Did I state a clear claim about courage before giving proof?",
     "Did I include evidence from the text, such as the 800 miles or that every man survived?",

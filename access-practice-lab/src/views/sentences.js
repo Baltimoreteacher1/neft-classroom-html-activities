@@ -38,6 +38,15 @@ import {
   practiceNote,
   progressBar,
 } from "./craft-ui.js";
+import {
+  REVISE_IDS,
+  reviseChange,
+  reviseClick,
+  reviseHubHTML,
+  reviseInput,
+  revisePageHTML,
+  reviseReset,
+} from "./sentences-revise.js";
 
 const ROUND = 5;
 let current = null; // { kind: "level"|"boss"|"notes", id }
@@ -373,6 +382,7 @@ function hubHTML(ctx, I) {
           ${bosses.map((b) => cardHTML({ href: craftHref("sentences", ctx.band, `boss/${b.id}`), title: I.TO(b.title), ico: "medal", kind: I.T("Boss paragraph", "Párrafo jefe"), desc: I.TO(b.intro), done: state.sentences.boss[b.id]?.complete ? I.S("Finished", "Terminado") : "" }))}
         </div>
       </section>
+      ${reviseHubHTML(I, ctx.band, state)}
       <p class="row-actions">
         <a class="btn" href="${craftHref("sentences", ctx.band, "notes")}"
           >${icon("language")}
@@ -497,6 +507,10 @@ export async function render(ctx) {
       html: notesHTML(ctx, I),
     };
   }
+  if (REVISE_IDS.includes(id)) {
+    current = { kind: "revise", id };
+    return { title: I.S("Sentence Lab", "Laboratorio de oraciones"), html: revisePageHTML(ctx, I, id) };
+  }
   if (id === "boss") {
     const boss = findBoss(sub);
     if (boss && boss.band === ctx.band) {
@@ -546,14 +560,15 @@ function currentTask(ctx) {
 }
 
 /** Records a solved task and, every ROUND solved tasks at one level, one evidence-ledger entry. */
-function solved(ctx, task, level, scope) {
+function solved(ctx, task, level, scope, meta = ui) {
   const state = loadCraft();
   const prev = state.sentences.tasks[task.id] || {};
   state.sentences.tasks[task.id] = {
     ok: true,
-    first: prev.ok ? prev.first : ui.tries === 0 && !ui.hint,
-    tries: (prev.tries || 0) + ui.tries + 1,
-    hint: Boolean(prev.hint || ui.hint),
+    first: prev.ok ? prev.first : meta.tries === 0 && !meta.hint,
+    tries: (prev.tries || 0) + meta.tries + 1,
+    hint: Boolean(prev.hint || meta.hint),
+    ...(meta.own ? { own: String(meta.own).slice(0, 400) } : {}),
   };
   const r = (state.sentences.round ||= {});
   const rk = `${ctx.band}:${scope}`;
@@ -561,7 +576,7 @@ function solved(ctx, task, level, scope) {
   if (!prev.ok) {
     round.n += 1;
     round.first += state.sentences.tasks[task.id].first ? 1 : 0;
-    round.support += ui.hint ? 1 : 0;
+    round.support += meta.hint ? 1 : 0;
   }
   if (round.n >= ROUND) {
     recordCraft({
@@ -621,6 +636,7 @@ export function onClick(e, ctx) {
   if (levelClick(e, ctx)) return true;
   const hit = (sel) => e.target.closest?.(sel);
   if (!current || current.kind === "notes") return false;
+  if (current.kind === "revise") return reviseClick(e, ctx, current.id, solved);
   const cur = currentTask(ctx);
   if (!cur) return false;
   const level = loadCraft().level;
@@ -716,7 +732,10 @@ function bindDrag() {
 export function mount() {
   bindDrag();
 }
+export const onChange = (e, ctx) => current?.kind === "revise" && reviseChange(e, ctx);
+export const onInput = (e) => current?.kind === "revise" && reviseInput(e);
 export function unmount() {
   current = null;
   ui = { ...ui, taskId: "" };
+  reviseReset();
 }

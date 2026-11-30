@@ -1,0 +1,168 @@
+/* Writing Lab talk-and-plan steps (wl-steps-d.js, wl-steps-pic.js, wl-voice.js) and outline reordering. */
+.wl-counter {
+  display: grid;
+  gap: 0.6rem;
+}
+.wl-counter__idea,
+.wl-counter__ev {
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--st-radius-sm);
+  background: var(--st-surface-2);
+}
+.wl-counter__idea p,
+.wl-counter__ev ul {
+  margin: 0;
+}
+.wl-counter__ev ul {
+  padding-left: 1.2rem;
+}
+
+.wl-voice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.4rem 0 0.8rem;
+}
+.wl-voice__status,
+.wl-voice__privacy,
+.wl-voice__none {
+  flex-basis: 100%;
+  margin: 0;
+}
+.wl-voice [aria-pressed="true"] {
+  background: var(--st-writing-soft);
+  border-color: var(--st-writing);
+}
+.wl-voice__takes {
+  display: grid;
+  gap: 0.3rem;
+  flex-basis: 100%;
+}
+.wl-voice__take {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.wl-oral__told {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.wl-oral__told input {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.wl-pic__scenes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+  margin: 0 0 0.8rem;
+}
+.wl-pic__scenes legend {
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+.wl-pic__scene {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.8rem;
+  border: 1.5px solid var(--st-line-strong);
+  border-radius: var(--st-radius-sm);
+  background: var(--st-surface);
+  cursor: pointer;
+}
+.wl-pic__scene:has(input:checked) {
+  background: var(--st-writing-soft);
+  border-color: var(--st-writing);
+}
+.wl-pic__scene:has(input:focus-visible) {
+  outline: 3px solid var(--st-focus);
+  outline-offset: 2px;
+}
+.wl-pic__tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+.wl-pic__sticker[aria-pressed="true"] {
+  background: var(--st-writing-soft);
+  border-color: var(--st-writing);
+  box-shadow: inset 0 0 0 1px var(--st-writing);
+}
+.wl-pic__board {
+  position: relative;
+  max-width: 34rem;
+  aspect-ratio: 4 / 3;
+  border: 1.5px solid var(--st-line-strong);
+  border-radius: var(--st-radius-sm);
+  background: var(--st-surface);
+  overflow: hidden;
+}
+.wl-pic__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wl-pic__grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+}
+.wl-pic__spot {
+  display: grid;
+  place-items: center;
+  gap: 0.2rem;
+  min-height: 2.75rem;
+  border: 1px dashed color-mix(in srgb, var(--st-line-strong) 60%, transparent);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.wl-pic__spot:focus-visible,
+.wl-order:focus-visible {
+  outline: 3px solid var(--st-focus);
+  outline-offset: -3px;
+}
+.wl-pic__label {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  border: 1.5px solid var(--st-writing);
+  font-weight: 700;
+}
+.wl-pic__placed {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0;
+  list-style: none;
+  margin: 0.6rem 0;
+}
+.wl-pic__placed li,
+.wl-spo__details li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+.wl-spo__details li > span {
+  flex: 1 1 12rem;
+}
+
+@media print {
+  .wl-voice {
+    display: none;
+  }
+}

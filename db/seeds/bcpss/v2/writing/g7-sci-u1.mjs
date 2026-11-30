@@ -143,6 +143,18 @@ export default {
     ],
     conclusion: "The evidence shows that making a new substance and keeping the same mass can both be true in a closed system.",
   },
+  counter: {
+    lesson: "D",
+    claim: "A chemical reaction made a new substance in Tariq's sealed jar.",
+    opposing: "Nothing new formed, because the mass stayed at 240 grams before and after mixing.",
+    rebuttal: "The mass stayed the same because the jar was sealed and the atoms only rearranged, and the new material dissolves in water and lifts away grease, which the fat could not do.",
+    evidence: ["mass 240 g before and after", "new material dissolves; fat did not", "sealed jar → atoms only rearrange"],
+    model: {
+      l1_2: "Some people say nothing new formed because the mass stayed 240 grams. But the new material dissolves in water. The fat did not.",
+      l3_4: "Some people say nothing new formed because the mass stayed at 240 grams. However, a reaction can keep the same mass since atoms only rearrange. The new material dissolves in water and lifts away grease, but the fat did not dissolve.",
+      l5_6: "Although the mass stayed at 240 grams, that does not mean the jar held the same substances. Because the jar was sealed, no matter could escape, so the atoms only rearranged into new materials. The new material dissolves in water and lifts away grease, but the fat did not dissolve, so its properties changed.",
+    },
+  },
   revise: [
     "Did I make a clear claim about whether a new substance formed?",
     "Did I support it with at least one property that changed and one mass measurement?",

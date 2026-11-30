@@ -143,6 +143,18 @@ export default {
     ],
     conclusion: "Because the graph and the food web point to the same cause, sea lampreys are the strongest explanation, and more data can show how much overfishing added.",
   },
+  counter: {
+    lesson: "C",
+    claim: "Sea lampreys were a major cause of the lake trout decline in Mirror Lake.",
+    opposing: "Overfishing was the real cause, because people were catching the trout.",
+    rebuttal: "Overfishing did hurt the trout, but the graph shows the trout falling from 800 to 90 while the lampreys rose from 0 to 1,200, and lampreys feed on trout blood.",
+    evidence: ["trout 800 → 90 as lampreys 0 → 1,200", "lamprey = predator, feeds on trout", "overfishing also hurt trout"],
+    model: {
+      l1_2: "Some people say overfishing hurt the trout. But lampreys fed on the trout too. The lampreys rose from 0 to 1,200.",
+      l3_4: "Some people say overfishing was the real cause of the trout decline. However, the graph shows the trout fell from 800 to 90 as the lampreys rose from 0 to 1,200. Lampreys feed on trout blood, so they played a major part.",
+      l5_6: "Although overfishing also hurt the trout, it does not explain the whole decline. The graph shows the trout falling from 800 to 90 while the sea lampreys rose from 0 to 1,200. The food web adds that lampreys feed directly on trout, so they were a major cause.",
+    },
+  },
   revise: [
     "Did I state a claim that answers the question about what caused the decline?",
     "Did I include real numbers, such as 800 to 90 and 0 to 1,200, as evidence?",

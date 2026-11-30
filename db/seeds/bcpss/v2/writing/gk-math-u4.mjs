@@ -133,6 +133,18 @@ export default {
     l3_4: "I know 5 crabs are left because I started with 7. I took away 2 crabs. 7 minus 2 equals 5. I can count them to check.",
     l5_6: "Jay, a boy at the Bay, started with 7 crabs. When 2 crawled out, he took them away. I know 5 are left because 7 minus 2 equals 5. After I draw and cross out 2, I can prove it.",
   },
+  counter: {
+    lesson: "D",
+    claim: "Jay has 5 crabs left after 2 of his 7 crabs crawl out.",
+    opposing: "Jay has 9 crabs left because he puts 7 and 2 together.",
+    rebuttal: "Two crabs crawled out, so we take away 2 from 7, and 7 minus 2 equals 5.",
+    evidence: ["crawl out = take away","7 − 2 = 5","draw 7, cross out 2, count 5"],
+    model: {
+      l1_2: "Some people say 9 crabs are left. But 2 crabs crawled out. 7 minus 2 equals 5.",
+      l3_4: "Some people say 7 and 2 make 9 crabs. However, 2 crabs crawled out, so we take them away. 7 minus 2 equals 5.",
+      l5_6: "Although 7 and 2 make 9, Jay does not get more crabs. Two crabs crawled out, so we take away 2. 7 minus 2 equals 5. A drawing proves it when we cross out 2 and count 5.",
+    },
+  },
   revise: [
     "Did I tell how many I started with?",
     "Did I tell how many I took away?",

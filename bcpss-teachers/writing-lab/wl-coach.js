@@ -337,3 +337,87 @@ export function diffWords(before, after) {
   }
   return { ops, added, removed };
 }
+
+// ---------- Talk-and-plan steps: counterargument and oral rehearsal ----------
+// Each coach names ONE next move. It never writes, completes or rewrites the student's words, never quotes a model
+// answer and never scores. Same input → same message (no randomness).
+
+const norm = (t) =>
+  String(t || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+const CONCEDE_RE = /\b(some people|others|although|even though|while|it is true|people may|someone (might|may|could))\b/i;
+const TURN_RE = /\b(but|however|still|yet)\b/i;
+const OPENS_CONCESSION = /^\s*["']?(although|even though|while)\b/i;
+const hasEvidence = (text, evidence = [], vocab = []) =>
+  /\d/.test(text) ||
+  evidence.some((e) => noteCovered(e, text)) ||
+  vocabUsed(text, vocab).length > 0;
+/** Share of the shorter text's words that the other text repeats (0..1). */
+function overlap(a, b) {
+  const A = norm(a).split(" ").filter((w) => w.length > 2);
+  const B = new Set(norm(b).split(" ").filter((w) => w.length > 2));
+  if (!A.length || !B.size) return 0;
+  return A.filter((w) => B.has(w)).length / Math.min(A.length, B.size);
+}
+
+/**
+ * plan: { claim, opp, reb, join } (the student's own words). ctx: { level, evidence: string[] (unit notes), vocab }.
+ * → { step, tone: "hint" | "ok", msg }.
+ */
+export function counterCoach(plan = {}, ctx = {}) {
+  const claim = String(plan.claim || "").trim();
+  const opp = String(plan.opp || "").trim();
+  const reb = String(plan.reb || "").trim();
+  const join = String(plan.join || "").trim();
+  const hint = (step, msg) => ({ step, tone: "hint", msg });
+  if (countWords(claim) < 3) return hint("claim", "Start with your claim: one sentence that says what you think.");
+  if (countWords(opp) < 3)
+    return hint("opp", "Name the other side: what is the strongest reason someone could disagree with you?");
+  if (overlap(opp, claim) > 0.8)
+    return hint("opp", "The other side says the same thing as your claim. Write what someone who disagrees would say.");
+  if (countWords(reb) < 3) return hint("reb", "Answer back: tell why your claim still holds.");
+  if (!hasEvidence(reb, ctx.evidence, ctx.vocab))
+    return hint("reb", "Add one fact from the unit to your answer back, like a number or a word from your notes.");
+  if (countWords(join) < 5)
+    return hint(
+      "join",
+      ctx.level === "l5_6"
+        ? "Now join the parts in one or two sentences. Try starting with Although."
+        : "Now join the parts. Start with Some people say, then turn back with But or However.",
+    );
+  if (!CONCEDE_RE.test(join))
+    return hint("join", "Name the other side in your sentence with Some people say, Although or Even though.");
+  if (!TURN_RE.test(join) && !OPENS_CONCESSION.test(join))
+    return hint("join", "Turn back to your claim with But or However.");
+  if (!hasEvidence(join, ctx.evidence, ctx.vocab))
+    return hint("join", "Bring your fact into the joined sentences so a reader sees your evidence.");
+  return {
+    step: "done",
+    tone: "ok",
+    msg: "Your plan names the other side and answers it with evidence. Read it aloud: does it sound fair to both sides?",
+  };
+}
+
+/** The student changed what they said before writing it (at least one word added, removed or changed). */
+export function revisedFrom(said, written) {
+  const a = norm(said);
+  const b = norm(written);
+  return Boolean(b) && a !== b;
+}
+
+/** said: the rehearsed sentence (typed or recognized). text: the written version. → { step, tone, msg }. */
+export function oralCoach({ said = "", text = "" } = {}) {
+  const s = String(said).trim();
+  const t = String(text).trim();
+  const hint = (step, msg) => ({ step, tone: "hint", msg });
+  if (countWords(s) < 2) return hint("say", "Say your sentence out loud first. Then record it or type what you said.");
+  if (countWords(t) < 2) return hint("write", "Now write it: start from what you said, then make it better.");
+  if (!revisedFrom(s, t))
+    return hint("write", "Change one thing to make it better: add a detail, a clue word or a word from the unit.");
+  if (!/^\s*["']?[A-Z0-9]/.test(t) || !/[.!?]["']?\s*$/.test(t))
+    return hint("write", "Check the capital letter at the start and the end mark.");
+  return { step: "done", tone: "ok", msg: "You said it and made it better in writing. Add it to your draft." };
+}

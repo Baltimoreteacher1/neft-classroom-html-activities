@@ -142,6 +142,18 @@ export default {
     ],
     conclusion: "The evidence shows that young people were not only helpers but leaders, and their courage reminds us that change can start with one person who refuses to give up a seat.",
   },
+  counter: {
+    lesson: "C",
+    claim: "Teenagers were decisive in the Civil Rights Movement.",
+    opposing: "Adults, not teenagers, drove the change, because thousands of grown residents kept the 381-day Montgomery boycott going.",
+    rebuttal: "Adults were essential, but Claudette Colvin was fifteen when she became one of four plaintiffs in the federal case against bus segregation, and college students began the Greensboro sit-ins in 1960.",
+    evidence: ["381-day boycott, thousands of adults", "Colvin, 15, one of 4 plaintiffs", "1956 ruling: bus segregation illegal"],
+    model: {
+      l1_2: "Some people say adults won the change. But Claudette Colvin was fifteen. She spoke up in court.",
+      l3_4: "Some people say adults, not teenagers, drove the change because thousands of grown residents kept the 381-day boycott going. However, Claudette Colvin was only fifteen when she was arrested. She later became one of four plaintiffs in the federal case that challenged bus segregation.",
+      l5_6: "Although thousands of adults kept the 381-day boycott going, teenagers also pushed the movement forward. Claudette Colvin, arrested at fifteen, became one of four plaintiffs in the federal case against bus segregation, and the courts ruled in 1956 that it was illegal. In February 1960, college students in Greensboro began sit-ins, which shows that young people led as well as helped.",
+    },
+  },
   revise: [
     "Did I state a clear claim about teenagers in the first sentence?",
     "Did I cite a source with according to or as shown by?",

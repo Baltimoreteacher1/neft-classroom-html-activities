@@ -63,7 +63,7 @@ export function normalizeResource(resource) {
 /** "Grade 3 · about 20 minutes" (the only meta shown on a student document). */
 export function metaLine(resource) {
   const parts = [];
-  if (resource.grade != null && resource.grade !== "") parts.push(`Grade ${resource.grade}`);
+  if (resource.grade != null && resource.grade !== "") parts.push(Number(resource.grade) === 0 ? "Kindergarten" : `Grade ${resource.grade}`);
   const min = resource.meta?.minutes;
   if (min) parts.push(`about ${min} minutes`);
   return parts.join(" · ");

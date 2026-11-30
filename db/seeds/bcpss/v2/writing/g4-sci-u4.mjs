@@ -133,6 +133,18 @@ export default {
     l3_4: "I claim that the land at Calvert Cliffs was once under the sea because Amir found a shark tooth fossil. According to the rock layers, the fossil is millions of years old. Sharks live in the sea, so the sea must have covered this land long ago. Rain and waves also weather the cliff and carry sediment into the bay. Therefore, the evidence supports my claim because fossils show the land was once under the sea.",
     l5_6: "Although Calvert Cliffs is dry land today, I claim it was once under a shallow sea. Calvert Cliffs, a tall wall of rock on the Chesapeake Bay, holds a shark tooth fossil. According to the rock layers, the fossil is millions of years old. Since sharks live in the sea, the sea must have covered this land long ago. Rain and waves also weather the cliff every day, and they carry sediment into the bay. As shown by the map, streams across the land drain into the Chesapeake Bay. Therefore, the evidence proves that the land around the bay has changed.",
   },
+  counter: {
+    lesson: "B",
+    claim: "Calvert Cliffs was once under a shallow sea because Amir's shark tooth fossil came from its rock layers.",
+    opposing: "A visitor could have dropped the shark tooth on the beach, so it does not prove the sea covered this land.",
+    rebuttal: "The tooth came out of a layer of rock in the cliff, scientists say the layers are millions of years old, and sharks live in the sea.",
+    evidence: ["tooth came from rock layer in cliff", "layers millions of years old", "sharks live in the sea"],
+    model: {
+      l1_2: "Some people say someone dropped the tooth on the beach. But the tooth came from a rock layer. Sharks live in the sea.",
+      l3_4: "Some people say a visitor could have dropped the shark tooth on the beach. However, the tooth came out of a layer of rock in the cliff. According to scientists, the layers are millions of years old, and sharks live in the sea.",
+      l5_6: "Although a visitor could have dropped a tooth on the beach, Amir's tooth came from a layer of rock inside the cliff. According to scientists, those layers are millions of years old, so the tooth is a fossil from long ago. Since sharks live in the sea, the sea must have covered this land.",
+    },
+  },
   revise: [
     "Did I state my claim in the first sentence?",
     "Did I back my claim with evidence, such as a fossil or the rock layers?",

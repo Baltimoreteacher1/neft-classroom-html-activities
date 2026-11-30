@@ -143,6 +143,18 @@ export default {
     ],
     conclusion: "Because every layer holds the same number of cubes, multiplying the base area by the height proves that the volume strategy works every time.",
   },
+  counter: {
+    lesson: "B",
+    claim: "Multiplying the base area by the height is a valid way to find the volume of the box.",
+    opposing: "Counting every cube one by one is safer than a formula, because a shortcut might skip some cubes.",
+    rebuttal: "Every layer holds the same 24 cubes, so 24 × 5 counts all 120 cubes exactly, only faster than counting by ones.",
+    evidence: ["bottom layer 6 × 4 = 24 cubes", "5 layers → 24 × 5 = 120", "every layer holds same number"],
+    model: {
+      l1_2: "Some people say you must count every cube. But each layer has 24 cubes. So 24 × 5 counts them all.",
+      l3_4: "Some people say counting every cube is safer than using a shortcut. However, each layer holds the same 24 cubes. Since the box has 5 layers, 24 × 5 = 120 counts every cube.",
+      l5_6: "Although counting every cube one by one feels safer, multiplying the base area by the height gives the same answer. The bottom layer holds 6 × 4 = 24 cubes, and all 5 layers hold the same number. Because 24 × 5 = 120, the shortcut counts every cube and does it faster.",
+    },
+  },
   revise: [
     "Did I give the volume with the right unit, cubic inches?",
     "Did I explain why the strategy works with because or since, not only how I did it?",

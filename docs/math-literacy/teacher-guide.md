@@ -3,9 +3,11 @@
 Open it from the Teachers area of The Language Page, or go to `/access-practice-lab/math-literacy`. No account is needed.
 
 **Three ways in**
-1. *Teach a skill*: choose a grade (1 to 8) and a skill. You see a teacher guide, vocabulary cards, reading passages, guided and independent practice, word problems, discussion, speaking, listening and writing tasks, exit tickets, assessments, error analysis, intervention and extension, a family page, and interactive activities for students.
+1. *Teach a skill*: choose a grade (Kindergarten to 8) and a skill. You see a teacher guide, vocabulary cards, reading passages, guided and independent practice, word problems, discussion, speaking, listening and writing tasks, exit tickets, assessments, error analysis, intervention and extension, a family page, and interactive activities for students.
 2. *Create a resource*: choose a skill and a material, adjust a little, preview, then print or download.
 3. *Support a learner*: say what you notice ("can calculate but cannot explain"). You get a short check, resources, scaffolds and a short plan.
+
+**Kindergarten**: ten skills (counting to 20, comparing groups, teen numbers, adding and taking away, partners of 10, shapes, position words, sorting, comparing length, height and weight, and repeating patterns). Every problem has a picture and a short question to read aloud; children answer by saying, pointing, showing with fingers or drawing. Two hands-on tools are made for K: a position board and a pattern builder.
 
 **Support levels**: More support, Standard, Extension. Under "Adjust" you can set the mathematics level and the language support separately. Language support never lowers the mathematics.
 

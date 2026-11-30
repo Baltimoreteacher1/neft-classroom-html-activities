@@ -13,6 +13,7 @@ import {
 import { workDownloads } from "./wl-export.js";
 import { glossTransitions } from "./wl-guide.js";
 import {
+  announce,
   byLevel,
   feedback,
   get,
@@ -91,8 +92,47 @@ export function stepPlan(root) {
   const fb = feedback();
   const picked = new Set(get("spo").picked || []);
   const detailList = h("ol", { class: "wl-spo__details" });
+  // Detail order is the paragraph's order: Move up / Move down buttons (keyboard parity; no drag), announced politely.
+  const move = (t, by) => {
+    const list = [...picked];
+    const k = list.indexOf(t);
+    const j = k + by;
+    if (k < 0 || j < 0 || j >= list.length) return;
+    [list[k], list[j]] = [list[j], list[k]];
+    picked.clear();
+    for (const x of list) picked.add(x);
+    save("spo", { picked: list });
+    renderPicked();
+    announce(`"${t}" moved to number ${j + 1} of ${list.length}.`);
+    const row = detailList.querySelectorAll("li")[j];
+    (row?.querySelector(`[data-dir="${by}"]:not([disabled])`) || row?.querySelector(".wl-order:not([disabled])"))?.focus();
+  };
+  const orderBtn = (t, by, label, disabled) =>
+    h(
+      "button",
+      {
+        type: "button",
+        class: "st-btn st-btn--ghost st-btn--sm wl-order",
+        "data-dir": String(by),
+        "aria-label": `${label}: ${t}`,
+        disabled: disabled ? true : null,
+        onclick: () => move(t, by),
+      },
+      by < 0 ? "↑ Up" : "↓ Down",
+    );
   const renderPicked = () => {
-    detailList.replaceChildren(...[...picked].map((t) => h("li", null, t)));
+    const list = [...picked];
+    detailList.replaceChildren(
+      ...list.map((t, k) =>
+        h(
+          "li",
+          null,
+          h("span", null, t),
+          list.length > 1 ? orderBtn(t, -1, "Move up", k === 0) : null,
+          list.length > 1 ? orderBtn(t, 1, "Move down", k === list.length - 1) : null,
+        ),
+      ),
+    );
     const n = picked.size + (get("spo").own || "").split("\n").filter((x) => x.trim()).length;
     fb.set(
       n >= MIN_DETAILS[wl.level]
@@ -328,7 +368,6 @@ export function stepDraft(root) {
   markDone("draft");
 }
 
-
 // Sentence starters students can drop into the draft: the level's frames (blanks stay in [brackets] to replace)
 // and the topic-sentence starters (a teacher's custom starters included).
 function starterChips() {
@@ -424,7 +463,11 @@ export function stepRevise(root) {
     rubric,
     h("h3", { class: "wl-sub" }, "Publish"),
     name,
-    h("p", { class: "wl-field__hint" }, "This is how your finished piece looks. It updates as you revise."),
+    h(
+      "p",
+      { class: "wl-field__hint" },
+      "This is how your finished piece looks. It updates as you revise.",
+    ),
     piece,
     h(
       "div",
@@ -452,7 +495,11 @@ export function stepRevise(root) {
     ),
     workDownloads(reviseDone, { published: true }),
     h("h3", { class: "wl-sub" }, "Download my work"),
-    h("p", { class: "wl-field__hint" }, "Your paragraph, plan and practice as a file you can print, edit or turn in."),
+    h(
+      "p",
+      { class: "wl-field__hint" },
+      "Your paragraph, plan and practice as a file you can print, edit or turn in.",
+    ),
     workDownloads(reviseDone),
     fb,
   );

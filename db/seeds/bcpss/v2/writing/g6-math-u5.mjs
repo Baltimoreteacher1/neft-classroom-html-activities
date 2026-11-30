@@ -142,6 +142,18 @@ export default {
     ],
     conclusion: "Because Nia used an inverse operation and a check that proves her answer, her solution is the one we can trust.",
   },
+  counter: {
+    lesson: "C",
+    claim: "Nia is right that w = 7 for 4w = 28, because dividing both sides by 4 undoes the multiplication.",
+    opposing: "Subtracting 4 from both sides removes the 4 from 4w, so w = 24.",
+    rebuttal: "The 4 in 4w is multiplied by w, so only division undoes it, and a check shows 4 × 7 = 28 is true while 4 × 24 = 96 is false.",
+    evidence: ["4w means 4 × w; inverse is ÷", "check: 4 × 7 = 28, true", "check: 4 × 24 = 96, false"],
+    model: {
+      l1_2: "Some people say subtract 4 from both sides. But 4w means 4 times w. Division undoes multiplication.",
+      l3_4: "Some people say you should subtract 4 from both sides to remove the 4. However, 4w means 4 times w, so division is the inverse operation. A check shows that 4 × 7 = 28 is true, but 4 × 24 = 96 is not.",
+      l5_6: "Although subtracting 4 seems like a way to remove the 4, the 4 in 4w is multiplied by w. Only dividing both sides by 4 undoes that multiplication, and it gives w = 7. A check settles it, because 4 × 7 equals 28 but 4 × 24 equals 96.",
+    },
+  },
   revise: [
     "Did I name the inverse operation and say why it undoes the original operation?",
     "Did I check the answer by putting it back into the equation with real numbers?",

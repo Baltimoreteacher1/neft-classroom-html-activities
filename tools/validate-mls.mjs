@@ -11,10 +11,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CONTENT = path.join(ROOT, "access-practice-lab/content/mls");
 const LOCK = {
-  skills: 85,
+  skills: 95,
   roles: 30,
   engines: 12,
-  manipulatives: 30,
+  manipulatives: 32,
   games: 12,
   formats: 4,
   materials: 22,
@@ -22,10 +22,10 @@ const LOCK = {
   collections: 10,
   concerns: 10,
   progressions: 10,
-  visualKinds: 30,
+  visualKinds: 34,
 };
 const args = process.argv.slice(2);
-const only = args.includes("--grade") ? Number(args[args.indexOf("--grade") + 1]) : 0;
+const only = args.includes("--grade") ? Number(args[args.indexOf("--grade") + 1]) : null; // 0 is Kindergarten
 const needAll = args.includes("--coverage");
 
 const errors = [];
@@ -379,7 +379,7 @@ function checkSkill(sk, inv0, grade) {
     const f = fam[lang] || {};
     for (const k of ["learning", "say", "ask", "activity"]) {
       if (!str(f[k])) err(w, `family.${lang}.${k} required`);
-      else if (lang === "en" && /\b[1-8]\.[A-Z]{2,3}\.[A-Z]\.\d\b|\bCCSS\b|\bWIDA\b/.test(f[k]))
+      else if (lang === "en" && /\b[1-8K]\.[A-Z]{2,3}\.[A-Z]\.\d\b|\bCCSS\b|\bWIDA\b/.test(f[k]))
         err(w, `family.en.${k} mentions standards codes or WIDA (families should not need them)`);
     }
   }
@@ -403,12 +403,12 @@ function checkSkill(sk, inv0, grade) {
 
 // ---- load grade files
 const files = fs.existsSync(path.join(CONTENT, "skills"))
-  ? fs.readdirSync(path.join(CONTENT, "skills")).filter((f) => /^g[1-8]\.json$/.test(f))
+  ? fs.readdirSync(path.join(CONTENT, "skills")).filter((f) => /^g[0-8]\.json$/.test(f))
   : [];
 const loaded = new Map();
 for (const f of files) {
   const g = Number(f[1]);
-  if (only && g !== only) continue;
+  if (only !== null && g !== only) continue;
   let data;
   try {
     data = JSON.parse(fs.readFileSync(path.join(CONTENT, "skills", f), "utf8"));
@@ -419,7 +419,8 @@ for (const f of files) {
   if (data.grade !== g) err(f, `grade field is ${data.grade}`);
   loaded.set(g, data);
 }
-const wantGrades = only ? [only] : needAll ? [1, 2, 3, 4, 5, 6, 7, 8] : [...loaded.keys()];
+const wantGrades =
+  only !== null ? [only] : needAll ? [0, 1, 2, 3, 4, 5, 6, 7, 8] : [...loaded.keys()];
 for (const g of wantGrades) {
   const data = loaded.get(g);
   if (!data) {
