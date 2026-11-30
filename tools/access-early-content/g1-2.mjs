@@ -359,6 +359,42 @@ const listening = {
       hint: "Listen to the sentence right before Sam whispers.",
       wida: ["Identify a reason in a short oral story"],
     },
+    {
+      id: "g1-l-b-class-rules",
+      level: "B",
+      title: "Which Rule Did Sam Break?",
+      skill: "Listening for a rule",
+      scene: "classroom",
+      dir: [
+        "Listen to the story. Tap the rule Sam did not follow.",
+        "Escucha el cuento. Toca la regla que Sam no siguió.",
+      ],
+      script:
+        "In our class we have rules. We walk in the hall. We raise a hand to talk. We share the books. Today Sam ran in the hall and bumped into Mia. Mia said, ouch!",
+      q: ["Which rule did Sam not follow?", "¿Qué regla no siguió Sam?"],
+      options: [
+        ["a", "walk in the hall", "🚶"],
+        ["b", "raise a hand to talk", "✋"],
+        ["c", "share the books", "📚"],
+      ],
+      answer: "a",
+      vocab: [
+        v("rule", "something we all agree to do", "regla: algo que todos acordamos hacer"),
+        v(
+          "hall",
+          "a long place to walk between rooms",
+          "pasillo: lugar largo para caminar entre salones",
+        ),
+      ],
+      frame: "Sam did not follow the rule to ___ in the hall.",
+      correct: "Sam ran in the hall. The rule is to walk in the hall.",
+      distractorFeedback: {
+        b: "Sam did not talk out. Listen for what Sam did in the hall.",
+        c: "Nobody was sharing books in the story. Listen for what Sam did.",
+      },
+      hint: "Listen for what Sam did in the hall.",
+      wida: ["Inform: identify a class rule from a short story", "Language for Social Studies"],
+    },
   ],
 };
 
@@ -681,6 +717,52 @@ const reading = {
       hint: "Read the last sentence. Shorter and longer are opposites.",
       wida: ["Compare two lengths using information in a text"],
     },
+    {
+      id: "g1-r-b-red-light",
+      level: "B",
+      title: "Ana at the Crosswalk",
+      skill: "Reading to find a reason",
+      scene: "crosswalk",
+      dir: [
+        "Read the sentences. Tap why Ana stops.",
+        "Lee las oraciones. Toca por qué se detiene Ana.",
+      ],
+      passage: [
+        "Ana waits at the crosswalk.",
+        "The light is red, so she stops.",
+        "Then the light turns green. She walks.",
+      ],
+      q: ["Why does Ana stop?", "¿Por qué se detiene Ana?"],
+      options: [
+        ["a", "The light is red.", "🔴"],
+        ["b", "She sees a dog.", "🐕"],
+        ["c", "She is tired.", "😴"],
+      ],
+      answer: "a",
+      vocab: [
+        v(
+          "crosswalk",
+          "a place where people cross the street",
+          "paso de peatones: lugar donde la gente cruza la calle",
+        ),
+        v(
+          "light",
+          "a signal that tells cars and people when to go",
+          "semáforo: señal que dice cuándo avanzar o parar",
+        ),
+      ],
+      frame: "Ana stops because the light is ___.",
+      correct: "Ana stops because the light is red.",
+      distractorFeedback: {
+        b: "A dog is not in the story. Read the second sentence again.",
+        c: "The story does not say she is tired. Read the second sentence again.",
+      },
+      hint: "Read the second sentence. Why does Ana stop?",
+      wida: [
+        "Explain: find the reason in a short text about community safety",
+        "Language for Social Studies",
+      ],
+    },
   ],
 };
 
@@ -908,6 +990,35 @@ const speaking = {
       correct: "You told a fair way to share the swing and why.",
       hint: "Think about how two friends can both get a turn.",
       wida: ["Propose a solution to a problem and give a reason"],
+    },
+    {
+      id: "g1-s-b-market-worker",
+      level: "B",
+      taskLevel: 3,
+      title: "At the Market",
+      skill: "Telling what a worker does and why",
+      scene: "market",
+      dir: [
+        "Look at the market. Tell what a worker does. Tell why it helps.",
+        "Mira el mercado. Di qué hace un trabajador. Di por qué ayuda.",
+      ],
+      q: ["What does the worker do?", "¿Qué hace el trabajador?"],
+      model: ["Sam, age 6", "The worker sells fruit. People buy it to eat."],
+      sayFor: ["I told what the worker does.", "I told why it helps."],
+      vocab: [
+        v("worker", "a person who does a job", "trabajador: persona que hace un trabajo"),
+        v(
+          "sell",
+          "to give something to a person for money",
+          "vender: dar algo a una persona a cambio de dinero",
+        ),
+      ],
+      frame: "The worker ___ so people can ___.",
+      correct: "You told what the worker does and why it helps.",
+      wida: [
+        "Inform: describe what a community worker does and why",
+        "Language for Social Studies",
+      ],
     },
   ],
 };
@@ -1137,6 +1248,45 @@ const writing = {
       },
       correct: "You compared the plates and told how you know.",
       wida: ["Compare quantities in writing using more and fewer"],
+    },
+    {
+      id: "g1-w-b-helper-sentence",
+      level: "B",
+      title: "A Helper in My Town",
+      skill: "Writing a sentence about a helper",
+      scene: "mail-carrier",
+      dir: [
+        "Print your page. Write a sentence about a helper in your town.",
+        "Imprime tu página. Escribe una oración sobre un ayudante de tu pueblo.",
+      ],
+      q: [
+        "Who is a helper in your town? What does the helper do?",
+        "¿Quién es un ayudante de tu pueblo? ¿Qué hace?",
+      ],
+      bank: ["doctor", "teacher", "mail carrier", "helps", "brings", "teaches"],
+      writeFor: ["I named a helper.", "I told what the helper does."],
+      lines: 3,
+      vocab: [
+        v("helper", "a person who helps others", "ayudante: persona que ayuda a otros"),
+        v(
+          "town",
+          "a place where many people live and work",
+          "pueblo: lugar donde mucha gente vive y trabaja",
+        ),
+      ],
+      frame: "A ___ helps by ___.",
+      correct: "Your sentence names a helper and what the helper does.",
+      models: {
+        A: "A teacher teaches.",
+        B: "A mail carrier brings letters.",
+        C: "A doctor helps people get well.",
+      },
+      modelNotes: {
+        A: "Names a helper and one action, copied from the word bank.",
+        B: "Uses the frame: a helper, then what the helper brings.",
+        C: "Adds who is helped and why: people get well.",
+      },
+      wida: ["Inform: write a sentence about a community helper", "Language for Social Studies"],
     },
   ],
 };

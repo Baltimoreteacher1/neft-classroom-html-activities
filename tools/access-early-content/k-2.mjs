@@ -217,6 +217,46 @@ const listening = {
       hint: "It is night. Listen for two things Max sees.",
       wida: ["Identify two details from a short oral story"],
     },
+    {
+      id: "gk-l-a-mail-helper",
+      level: "A",
+      title: "Who Brings the Mail?",
+      skill: "Listening for a community helper",
+      scene: "mail-carrier",
+      teacher: GROWN,
+      dir: [
+        "Listen. Point to the helper who brings the mail.",
+        "Escucha. Señala al ayudante que trae el correo.",
+      ],
+      script:
+        "Pip waits by the door. A mail carrier walks up the street. The mail carrier brings a letter to Pip.",
+      q: ["Who brings the mail?", "¿Quién trae el correo?"],
+      options: [
+        ["a", "a doctor", "🧑‍⚕️"],
+        ["b", "a mail carrier", "📬"],
+        ["c", "a cook", "🧑‍🍳"],
+      ],
+      answer: "b",
+      vocab: [
+        v(
+          "mail carrier",
+          "a worker who brings letters to homes",
+          "cartero: trabajador que lleva cartas a las casas",
+        ),
+        v("letter", "a note you send to someone", "carta: mensaje que se envía a alguien"),
+      ],
+      frame: "The ___ brings the mail.",
+      correct: "The mail carrier brings the mail.",
+      distractorFeedback: {
+        a: "A doctor helps people feel well. Listen for who brings letters.",
+        c: "A cook makes food. Listen for who brings letters.",
+      },
+      hint: "Listen for who brings the letter.",
+      wida: [
+        "Inform: name a community helper by what the helper does",
+        "Language for Social Studies",
+      ],
+    },
   ],
 };
 
@@ -460,6 +500,42 @@ const reading = {
       hint: "Point to the last word. What sound does it start with?",
       wida: ["Match a classroom direction sentence to an image"],
     },
+    {
+      id: "gk-r-a-stop-sign",
+      level: "A",
+      title: "The STOP Sign",
+      skill: "Reading a safety sign",
+      scene: "crosswalk",
+      teacher: GROWN,
+      dir: [
+        "Look at the sign. It says STOP. Tap what to do.",
+        "Mira la señal. Dice STOP. Toca lo que debes hacer.",
+      ],
+      passage: ["STOP"],
+      q: ["What do you do at a STOP sign?", "¿Qué haces en una señal de STOP?"],
+      options: [
+        ["a", "stop and look", "🛑"],
+        ["b", "run across", "🏃"],
+        ["c", "play a game", "🎲"],
+      ],
+      answer: "a",
+      vocab: [
+        v(
+          "sign",
+          "a picture or word that tells you something",
+          "señal: dibujo o palabra que te dice algo",
+        ),
+        v("stop", "to stay still and not move", "parar: quedarse quieto sin moverse"),
+      ],
+      frame: "At a STOP sign, I ___.",
+      correct: "At a STOP sign, you stop and look.",
+      distractorFeedback: {
+        b: "Running across is not safe. A STOP sign says stop.",
+        c: "A STOP sign is not for playing. It tells us to stop.",
+      },
+      hint: "The sign says STOP. What do you do?",
+      wida: ["Inform: read a safety sign and tell what it means", "Language for Social Studies"],
+    },
   ],
 };
 
@@ -645,6 +721,29 @@ const speaking = {
       hint: "Look at what the doctor holds.",
       wida: ["Describe a community helper's action in an image"],
     },
+    {
+      id: "gk-s-a-helper-say",
+      level: "A",
+      taskLevel: 1,
+      title: "Who Helps Us?",
+      skill: "Naming a community helper",
+      scene: "doctor-visit",
+      teacher: GROWN,
+      dir: [
+        "Look at the picture. Say who helps when we are sick.",
+        "Mira el dibujo. Di quién nos ayuda cuando estamos enfermos.",
+      ],
+      q: ["Who is the helper?", "¿Quién es el ayudante?"],
+      model: ["Lina, age 5", "A doctor!"],
+      sayFor: ["I named a helper.", "I looked at the picture."],
+      vocab: [
+        v("doctor", "a person who helps you get well", "médico: persona que te ayuda a sanar"),
+        v("helper", "a person who helps others", "ayudante: persona que ayuda a otros"),
+      ],
+      frame: "The ___ helps us.",
+      correct: "You named a community helper.",
+      wida: ["Inform: name a community helper in a picture", "Language for Social Studies"],
+    },
   ],
 };
 
@@ -802,6 +901,29 @@ const writing = {
       models: { A: "apples", B: "I eat apples." },
       correct: "You wrote about a food that helps you grow.",
       wida: ["Copy and complete a sentence about food"],
+    },
+    {
+      id: "gk-w-a-helper-draw",
+      level: "A",
+      title: "Draw a Helper",
+      skill: "Drawing and labeling a community helper",
+      scene: "classroom",
+      teacher: GROWN,
+      dir: [
+        "Print your page. Draw a helper in your town. Copy the word.",
+        "Imprime tu página. Dibuja a un ayudante de tu pueblo. Copia la palabra.",
+      ],
+      q: ["Draw a helper and copy the word.", "Dibuja un ayudante y copia la palabra."],
+      bank: ["teacher", "doctor", "cook"],
+      writeFor: ["I drew a helper.", "I copied one word."],
+      lines: 2,
+      vocab: [
+        v("teacher", "a person who helps you learn", "maestro: persona que te ayuda a aprender"),
+        v("cook", "a person who makes food", "cocinero: persona que prepara comida"),
+      ],
+      frame: "teacher",
+      correct: "You drew a helper and copied a word.",
+      wida: ["Inform: label a drawing of a community helper", "Language for Social Studies"],
     },
   ],
 };

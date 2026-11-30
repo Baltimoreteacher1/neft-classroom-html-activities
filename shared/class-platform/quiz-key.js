@@ -103,6 +103,12 @@ export default {
    "level": "B",
    "answer": "c"
   },
+  "g1-r-b-red-light": {
+   "band": "1",
+   "domain": "Reading",
+   "level": "B",
+   "answer": "a"
+  },
   "g1-r-b-sam-rain": {
    "band": "1",
    "domain": "Reading",
@@ -186,6 +192,12 @@ export default {
    "domain": "Reading",
    "level": "B",
    "answer": "a"
+  },
+  "g23-r-b-map-key": {
+   "band": "2-3",
+   "domain": "Reading",
+   "level": "B",
+   "answer": "b"
   },
   "g23-r-b-market-money": {
    "band": "2-3",
@@ -326,6 +338,12 @@ export default {
    "answer": "b"
   },
   "gk-r-a-sound-s": {
+   "band": "K",
+   "domain": "Reading",
+   "level": "A",
+   "answer": "a"
+  },
+  "gk-r-a-stop-sign": {
    "band": "K",
    "domain": "Reading",
    "level": "A",

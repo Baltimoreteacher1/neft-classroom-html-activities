@@ -410,6 +410,49 @@ const listening = {
       correct: "The wind blew on Tuesday. On Monday there was no wind.",
       wida: ["Identify a cause in an oral story"],
     },
+    {
+      id: "g23-l-b-mail-trip",
+      level: "B",
+      title: "A Letter's Trip",
+      skill: "Listening for the order of steps",
+      scene: "mail-carrier",
+      dir: [
+        "Listen to how mail travels. Tap where the mail carrier takes the letter first.",
+        "Escucha cómo viaja el correo. Toca adónde lleva el cartero la carta primero.",
+      ],
+      script:
+        "A letter starts in a mailbox. A mail carrier picks it up and takes it to the post office. Workers there sort the letters by street. Then another mail carrier brings the letter to a house.",
+      q: [
+        "Where does the mail carrier take the letter first?",
+        "¿A dónde lleva el cartero la carta primero?",
+      ],
+      options: [
+        ["a", "to the post office", "🏤"],
+        ["b", "to a house", "🏠"],
+        ["c", "to a school", "🏫"],
+      ],
+      answer: "a",
+      vocab: [
+        v(
+          "post office",
+          "a place where mail is collected and sorted",
+          "oficina de correos: lugar donde se reúne y se clasifica el correo",
+        ),
+        v("sort", "to put things into groups", "clasificar: poner cosas en grupos"),
+      ],
+      frame: "First the letter goes to the ___.",
+      correct:
+        "The mail carrier takes the letter to the post office first. Workers sort it, and then it goes to a house.",
+      distractorFeedback: {
+        b: "The letter goes to a house at the end, not first.",
+        c: "A school is not in the story. Listen for the first place after the mailbox.",
+      },
+      hint: "Listen for the first place after the mailbox.",
+      wida: [
+        "Explain: put the steps of a community process in order",
+        "Language for Social Studies",
+      ],
+    },
   ],
 };
 
@@ -850,6 +893,48 @@ const reading = {
       correct: "Nina has five and Jo has three. Five is more than three.",
       wida: ["Compare quantities in a short narrative"],
     },
+    {
+      id: "g23-r-b-map-key",
+      level: "B",
+      title: "Reading a Map Key",
+      skill: "Reading to learn what a map symbol means",
+      dir: [
+        "Read about maps. Tap what a map key tells.",
+        "Lee sobre los mapas. Toca lo que dice la clave de un mapa.",
+      ],
+      passage: [
+        "A map is a drawing of a place as if you were looking down from above.",
+        "A map uses symbols to show things. A star can show a school. A blue line can show a river.",
+        "A map key is a small box on the map. It tells what each symbol means.",
+      ],
+      q: ["What does a map key tell?", "¿Qué dice la clave de un mapa?"],
+      options: [
+        ["a", "how far to walk", "🚶"],
+        ["b", "what each symbol means", "🔑"],
+        ["c", "who made the map", "✏️"],
+      ],
+      answer: "b",
+      vocab: [
+        v(
+          "map key",
+          "a box that tells what the symbols on a map mean",
+          "clave del mapa: cuadro que dice qué significan los símbolos de un mapa",
+        ),
+        v(
+          "symbol",
+          "a small picture that stands for something",
+          "símbolo: dibujo pequeño que representa algo",
+        ),
+      ],
+      frame: "A map key tells what each ___ means.",
+      correct: "A map key tells what each symbol means.",
+      distractorFeedback: {
+        a: "The passage does not say a key tells how far to walk. Reread the last sentence.",
+        c: "The passage does not say who made the map. Reread the last sentence.",
+      },
+      hint: "Reread the last sentence.",
+      wida: ["Inform: find the meaning of a map symbol in a text", "Language for Social Studies"],
+    },
   ],
 };
 
@@ -1182,6 +1267,39 @@ const speaking = {
       frame: "My ___ and I eat ___. I like it because ___.",
       correct: "You told about a family meal and why you like it.",
       wida: ["Describe a personal routine and give a reason"],
+    },
+    {
+      id: "g23-s-b-market-helps",
+      level: "B",
+      taskLevel: 3,
+      title: "Why the Market Helps",
+      skill: "Telling what people do and why it helps",
+      scene: "market",
+      dir: [
+        "Look at the market. Tell what the workers and shoppers do. Tell why the market helps the neighborhood.",
+        "Mira el mercado. Di qué hacen los trabajadores y los compradores. Di por qué el mercado ayuda al vecindario.",
+      ],
+      q: ["How does the market help the neighborhood?", "¿Cómo ayuda el mercado al vecindario?"],
+      model: [
+        "Maya, age 8",
+        "At the market, a worker sells fruit and shoppers buy it. The market helps our neighborhood because people can get food close to home.",
+      ],
+      sayFor: [
+        "I told what workers and shoppers do.",
+        "I used because to tell why the market helps.",
+        "I added a detail.",
+      ],
+      vocab: [
+        v(
+          "neighborhood",
+          "the area around where you live",
+          "vecindario: la zona alrededor de donde vives",
+        ),
+        v("shopper", "a person who buys things", "comprador: persona que compra cosas"),
+      ],
+      frame: "The market helps because ___.",
+      correct: "You told what people do at the market and why it helps the neighborhood.",
+      wida: ["Explain: tell how a place helps a neighborhood", "Language for Social Studies"],
     },
   ],
 };
@@ -1562,6 +1680,45 @@ const writing = {
         C: "Matches each food to its food group and adds a sentence about how the lunch helps.",
       },
       wida: ["Write a choice supported by a reason"],
+    },
+    {
+      id: "g23-w-b-school-rule",
+      level: "B",
+      title: "A Rule and Why",
+      skill: "Writing a rule and a reason",
+      scene: "lunchroom",
+      dir: [
+        "Print your page. Write two or three sentences. Tell one rule at school and why it helps.",
+        "Imprime tu página. Escribe dos o tres oraciones. Di una regla de la escuela y por qué ayuda.",
+      ],
+      q: [
+        "What is one rule at school? Why does it help?",
+        "¿Cuál es una regla de la escuela? ¿Por qué ayuda?",
+      ],
+      bank: ["rule", "safe", "fair", "because", "everyone"],
+      writeFor: [
+        "I wrote one school rule.",
+        "I used because to give a reason.",
+        "I wrote a complete sentence.",
+      ],
+      lines: 4,
+      vocab: [
+        v("rule", "something everyone agrees to do", "regla: algo que todos acordamos hacer"),
+        v("fair", "the same and right for everyone", "justo: igual y correcto para todos"),
+      ],
+      frame: "One rule at school is ___ because ___.",
+      correct: "Your writing names a school rule and gives a reason with because.",
+      models: {
+        A: "We walk. We stay safe.",
+        B: "One rule is to walk in the hall because it keeps us safe.",
+        C: "One rule at school is to take turns because it is fair, and everyone gets a chance.",
+      },
+      modelNotes: {
+        A: "Two short sentences: a rule, then the result.",
+        B: "Uses the frame with because to give a reason.",
+        C: "Adds a second reason after the word and.",
+      },
+      wida: ["Explain: tell a rule and give a reason for it", "Language for Social Studies"],
     },
   ],
 };
