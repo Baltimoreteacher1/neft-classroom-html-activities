@@ -359,6 +359,35 @@ window.history.replaceState({}, "", "/curriculum/units/#unit-10");
 window.dispatchEvent(new window.HashChangeEvent("hashchange"));
 assert.equal(visible()[0].id, "unit-10");
 assert.equal(document.querySelector('[data-unit-step="1"]').disabled, true);
+
+// Top-bar lesson selector stays synced across all 10 units and selects individual lessons.
+const topLessonPicker = document.getElementById("units-browser-lesson-select");
+assert.ok(topLessonPicker, "top-bar lesson dropdown exists");
+for (const u of unitsData) {
+  picker.value = String(u.unitIndex);
+  picker.dispatchEvent(new window.Event("change"));
+  assert.equal(
+    topLessonPicker.options.length,
+    u.lessons.length,
+    `Unit ${u.unitIndex} top lesson dropdown lists every lesson`,
+  );
+  if (u.lessons.length > 3) {
+    topLessonPicker.value = "3";
+    topLessonPicker.dispatchEvent(new window.Event("change"));
+    const expected = u.lessons[3];
+    assert.equal(
+      selectedLesson(),
+      expected.title,
+      `Unit ${u.unitIndex} selecting lesson from top dropdown updates active card`,
+    );
+    assert.equal(
+      new URL(window.location.href).searchParams.get("l"),
+      expected.lessonId,
+      `Unit ${u.unitIndex} selecting lesson from top dropdown updates URL`,
+    );
+  }
+}
+
 window.close();
 console.log(
   "curriculum-units-navigation: PASS — 84 lessons, 10 units, deep links, refresh, global search, exact variants, history, compact category/search results, resource disclosures, pagination, and silent restoration",

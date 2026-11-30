@@ -11,6 +11,9 @@
     const picker = /** @type {HTMLSelectElement} */ (
       document.getElementById("units-browser-select")
     );
+    const lessonPicker = /** @type {HTMLSelectElement | null} */ (
+      document.getElementById("units-browser-lesson-select")
+    );
     const status = document.getElementById("units-browser-status");
     const bottom = /** @type {HTMLSelectElement} */ (
       document.getElementById("bottom-lesson-select")
@@ -632,6 +635,23 @@
       });
       picker.value = active;
       const unit = unitFor(active);
+      if (lessonPicker && unit) {
+        if (lessonPicker.dataset.unit !== active) {
+          lessonPicker.dataset.unit = active;
+          lessonPicker.replaceChildren();
+          unit.lessons.forEach((lesson, index) => {
+            const option = document.createElement("option");
+            option.value = String(index);
+            option.textContent = lesson.displayTitle || lesson.title;
+            lessonPicker.appendChild(option);
+          });
+        }
+        const activeCard = cards().find((card) => unitOf(card) === unit);
+        const cardSelect = activeCard ? getSelect(activeCard) : null;
+        if (cardSelect && cardSelect.selectedIndex >= 0) {
+          lessonPicker.value = String(cardSelect.selectedIndex);
+        }
+      }
       const count = unit.lessons.filter((lesson) => /^\d+-\d+$/.test(lesson.lessonId)).length;
       const text = browsingAll
         ? "Searching and filtering across all 10 units. Choose a unit to return to browsing."
@@ -786,6 +806,17 @@
     };
 
     picker.addEventListener("change", () => choose(picker.value));
+    lessonPicker?.addEventListener("change", () => {
+      const targetIndex = Number(lessonPicker.value);
+      if (!Number.isInteger(targetIndex) || targetIndex < 0) return;
+      if (isSearching() || isFiltering()) choose(active, { push: false, focus: false });
+      const unit = unitFor(active);
+      const card = cards().find((item) => unitOf(item) === unit);
+      const select = card ? getSelect(card) : null;
+      if (!select || targetIndex >= select.options.length) return;
+      select.value = String(targetIndex);
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
     document.addEventListener("click", (event) => {
       const target = event.target instanceof Element ? event.target : null;
       if (target?.closest(".hub-clear-filters")) {
