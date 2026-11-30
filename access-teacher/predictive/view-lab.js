@@ -18,9 +18,9 @@ import {
 import { ASSESSMENTS, DOMAINS } from "./rules.js";
 import { emptyState, heading } from "./view-common.js";
 
-const cohortKey = (g) => `${g.type}|${g.year}|${g.levelVersion}`;
+const cohortKey = (g) => `${g.type}|${g.year}|${g.levelVersion}|${g.grade ?? "unrecorded"}`;
 const cohortText = (g) =>
-  `${g.type.replaceAll("_", " ")} · ${g.year} · ${g.records.length} students`;
+  `${g.type.replaceAll("_", " ")} · ${g.year} · grade ${g.grade ?? "not recorded"} · ${g.records.length} students`;
 const pct = (v) => `${Math.max(0, Math.min(100, ((v - 1) / 5) * 100)).toFixed(1)}%`;
 
 const TOOLS = [

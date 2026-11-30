@@ -196,11 +196,13 @@ export function classSummary(students) {
     const annual = recs.filter((r) => ASSESSMENTS[r.assessmentType].kind === "annual");
     if (annual.length >= 2 && levelComparable(annual.at(-1), annual.at(-2))) multi++;
     const latest = annual.at(-1) || recs.at(-1);
-    const key = `${latest.assessmentType}|${latest.academicYear}|${latest.levelVersion}`;
+    const gradeKey = latest.grade == null ? "unrecorded" : String(latest.grade);
+    const key = `${latest.assessmentType}|${latest.academicYear}|${latest.levelVersion}|${gradeKey}`;
     if (!groups.has(key))
       groups.set(key, {
         type: latest.assessmentType,
         year: latest.academicYear,
+        grade: latest.grade,
         levelVersion: latest.levelVersion,
         words: LEVEL_WORDS[latest.levelVersion],
         records: [],

@@ -403,16 +403,6 @@ function stepIdentify(ws) {
     value: wiz.year,
     size: 8,
   });
-  const lv = h(
-    "select",
-    { id: "piAsLv" },
-    h("option", { value: "" }, "First report (2016 cut scores)"),
-    h(
-      "option",
-      { value: "2026-cuts", selected: wiz.levelVersion === "2026-cuts" },
-      "Updated report (2026 cut scores)",
-    ),
-  );
   return h(
     "div",
     { class: "pi-stack" },
@@ -431,24 +421,17 @@ function stepIdentify(ws) {
         h("span", {}, "School year (if the file has none)"),
         year,
       ),
-      h(
-        "label",
-        { class: "pi-field", for: "piAsLv" },
-        h("span", {}, `For ${SCALE_RESET_YEAR} ACCESS: which report?`),
-        lv,
-      ),
     ),
     h(
       "p",
       { class: "fine" },
-      `ACCESS was revised in ${SCALE_RESET_YEAR} and its scale reset; 2025-26 levels were first reported on the 2016 cut scores and re-issued after WIDA's 2026 standard setting. The studio keeps these versions apart.`,
+      `ACCESS was revised in ${SCALE_RESET_YEAR} and its scale reset. WIDA applies the new proficiency cut scores beginning in 2026-27; 2025-26 proficiency levels remain on the 2016 cut scores. The studio keeps both transitions separate.`,
     ),
     nav(ws, {
       next: () => {
         Object.assign(wiz, {
           assessment: type.value,
           year: year.value.trim(),
-          levelVersion: lv.value,
         });
         if (wiz.source === "manual") Object.assign(wiz, { drafts: [blankDraft(wiz)], step: 4 });
         else if (wiz.source === "pdf") {

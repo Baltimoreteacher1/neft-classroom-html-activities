@@ -340,22 +340,22 @@ function classOverview(ws) {
     ...sum.groups.map((grp) =>
       h(
         "section",
-        { class: "pi-card", "aria-label": `${ASSESSMENTS[grp.type].short} ${grp.year}` },
+        { class: "pi-card", "aria-label": `${ASSESSMENTS[grp.type].short} ${grp.year}, grade ${grp.grade ?? "not recorded"}` },
         h(
           "h3",
           {},
-          `${ASSESSMENTS[grp.type].short} ${grp.year}: ${grp.records.length} student${grp.records.length === 1 ? "" : "s"}`,
+          `${ASSESSMENTS[grp.type].short} ${grp.year}, ${grp.grade == null ? "grade not recorded" : `grade ${grp.grade}`}: ${grp.records.length} student${grp.records.length === 1 ? "" : "s"}`,
         ),
         h(
           "p",
           { class: "fine" },
-          `${grp.words}. Shown on its own; never averaged with other versions or years.`,
+          `${grp.words}. Shown for this tested grade only; never pooled across grades, versions or years.`,
         ),
         h(
           "div",
           { class: "pi-scroll" },
           heatmap({
-            title: `Levels by student, ${ASSESSMENTS[grp.type].short} ${grp.year}`,
+            title: `Levels by student, ${ASSESSMENTS[grp.type].short} ${grp.year}, grade ${grp.grade ?? "not recorded"}`,
             keys,
             rows: grp.records.map(({ student, record }) => ({
               name: student.name,

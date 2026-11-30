@@ -4,7 +4,7 @@ import { classSummary, quartiles } from "./interpret.js";
 import { activitiesFor, bandForGrade } from "./practice.js";
 import { assignButton, classLivePanel } from "./view-class-live.js";
 import { exitPanel } from "./view-exit.js";
-import { DOMAINS } from "./rules.js";
+import { ASSESSMENTS, DOMAINS } from "./rules.js";
 import { renderAnalyst } from "./view-analyst.js";
 import { explain, subnav } from "./view-common.js";
 import { recommendInstructionalGroups } from "../../access-practice-lab/src/lang/skill-graph.js";
@@ -22,15 +22,22 @@ const BANDS = [
 ];
 
 function distributions(ws) {
-  const rows = SERIES_KEYS.map((k) => {
-    const latest = ws.students.map((s) => seriesFor(s, k).at(-1)).filter(Boolean);
-    return [
-      k === "Overall" ? "Overall (reported)" : k,
-      ...BANDS.map(([, lo, hi]) =>
-        String(latest.filter((p) => p.level >= lo && p.level < hi).length),
-      ),
-      String(ws.students.length - latest.length),
-    ];
+  const grouped = classSummary(ws.students);
+  const rows = grouped.groups.filter((g) => g.grade != null).flatMap((g) => {
+    const grade = `${ASSESSMENTS[g.type].short} · ${g.year} · Grade ${g.grade}`;
+    return SERIES_KEYS.map((k) => {
+      const values = g.records
+        .map(({ record }) =>
+          k === "Overall" ? record.composites.Overall.level : record.domains[k].level,
+        )
+        .filter(Number.isFinite);
+      return [
+        grade,
+        k === "Overall" ? "Overall (reported)" : k,
+        ...BANDS.map(([, lo, hi]) => String(values.filter((v) => v >= lo && v < hi).length)),
+        String(g.records.length - values.length),
+      ];
+    });
   });
   return h(
     "section",
@@ -38,16 +45,21 @@ function distributions(ws) {
     h(
       "h3",
       { id: "piDistTitle" },
-      "Latest reported levels",
+      "Latest reported levels by grade",
       tip(
         "Distribution",
-        "How many students' most recent official level falls in each band. Students' latest results may come from different years.",
+        "Each row is one assessment, reporting year, tested grade and cut-score version. Proficiency levels are not pooled across grades or years.",
       ),
     ),
     table(
-      "Students by latest reported level band",
-      ["Series", ...BANDS.map((b) => b[0]), "No result"],
+      "Students by latest reported level band and tested grade",
+      ["Grade", "Series", ...BANDS.map((b) => b[0]), "No score"],
       rows,
+    ),
+    h(
+      "p",
+      { class: "fine" },
+      `Proficiency levels are grade-specific. ${grouped.groups.filter((g) => g.grade == null).reduce((n, g) => n + g.records.length, 0)} result(s) with no tested grade are omitted; use the official report to fill in missing grades. ${grouped.missing} student(s) have no result on file.`,
     ),
   );
 }
@@ -118,8 +130,15 @@ const GROUP_NAMES = {
 
 /** Domain spread (robust: median and quartiles) inside the largest group of comparable latest results. */
 function domainSpread(ws) {
-  const g = classSummary(ws.students).groups[0];
-  if (!g) return h("p", { class: "pi-note" }, "No results on file.");
+  const g = classSummary(ws.students).groups
+    .filter((group) => group.grade != null)
+    .sort((a, b) => b.records.length - a.records.length)[0];
+  if (!g)
+    return h(
+      "p",
+      { class: "pi-note" },
+      "No results with a tested grade are on file. Add grade from the official reports before comparing proficiency levels across students.",
+    );
   const rows = DOMAINS.map((d) => {
     const q = quartiles(g.records.map(({ record }) => record.domains[d].level));
     return [d, q ? String(q.n) : "0", q ? q.median.toFixed(1) : "—", q ? `${q.q1.toFixed(1)} to ${q.q3.toFixed(1)}` : "—", q ? `${q.min.toFixed(1)} to ${q.max.toFixed(1)}` : "—"];
@@ -127,10 +146,10 @@ function domainSpread(ws) {
   return h(
     "section",
     { "aria-labelledby": "piSpreadT" },
-    h("h3", { id: "piSpreadT" }, `Domain spread: ${g.records.length} students, ${g.year}`),
+    h("h3", { id: "piSpreadT" }, `Domain spread: grade ${g.grade}, ${g.records.length} students, ${g.year}`),
     table("Domain levels: median and middle half", ["Domain", "Students", "Median", "Middle half", "Range"], rows),
     explain({
-      summary: "Medians and the middle half resist one unusual score. Only students whose latest result shares one assessment version are included.",
+      summary: "Medians and the middle half resist one unusual score. Only students whose latest result shares one assessment version and tested grade are included.",
       uncertain: g.records.length < 10 ? "With fewer than 10 students, a pattern here may not hold for the next group." : null,
     }),
   );
@@ -138,6 +157,8 @@ function domainSpread(ws) {
 
 /** Practice playlist for a group: activities for the domain at the group's median level and band. */
 function playlist(domain, members, ws) {
+  if (members.some((m) => m.grade == null))
+    return h("p", { class: "fine" }, "Add the tested grade from the official report before selecting grade-specific practice.");
   const q = quartiles(members.map((m) => m.level));
   const band = bandForGrade(members[0]?.grade);
   const acts = activitiesFor(domain, q?.median ?? null, band, 3);
@@ -156,28 +177,40 @@ function scoreGroups(ws) {
   const saved = ws.state.groups || {};
   const suggested = new Map();
   for (const { student, record } of classSummary(ws.students).groups.flatMap((g) => g.records)) {
+    if (record.grade == null) continue;
     const ds = DOMAINS.filter((d) => record.domains[d].level != null);
     if (ds.length < 2) continue;
     const low = ds.sort((a, b) => record.domains[a].level - record.domains[b].level)[0];
-    if (!suggested.has(low)) suggested.set(low, []);
-    suggested.get(low).push({ student, level: record.domains[low].level, grade: record.grade });
+    const gradeKey = record.grade == null ? "unknown" : String(record.grade);
+    const groupKey = `${gradeKey}|${low}`;
+    if (!suggested.has(groupKey)) suggested.set(groupKey, { domain: low, grade: record.grade, members: [] });
+    suggested.get(groupKey).members.push({ student, level: record.domains[low].level, grade: record.grade });
   }
+  const countsByDomain = new Map();
+  for (const group of suggested.values())
+    countsByDomain.set(group.domain, (countsByDomain.get(group.domain) || 0) + 1);
   return h(
     "section",
     { "aria-labelledby": "piTmpT" },
     h("h3", { id: "piTmpT" }, "Temporary instructional groups"),
     h("p", { class: "fine" }, "Suggested from each student's lowest reported domain. Scores are one input: move students using what you see in class. Groups are temporary; review them after each cycle."),
+    classSummary(ws.students).groups.some((g) => g.grade == null)
+      ? h("p", { class: "fine" }, "Students whose tested grade is missing are left out of score-based groups until the grade is checked on the official report.")
+      : null,
     h(
       "div",
       { class: "pi-cards" },
-      [...suggested.entries()].map(([d, members]) => {
-        const id = `g-${d}`;
+      [...suggested.entries()].map(([key, group]) => {
+        const { domain: d, grade, members } = group;
+        const gradeLabel = grade == null ? "grade not recorded" : `grade ${grade}`;
+        const id = countsByDomain.get(d) === 1 ? `g-${d}` : `g-${key.replaceAll("|", "-")}`;
         const state = saved[id];
-        const name = h("input", { type: "text", value: state?.name || GROUP_NAMES[d], "aria-label": `Name of the ${d} group`, maxlength: "80" });
+        const defaultName = `${GROUP_NAMES[d]} · ${gradeLabel}`;
+        const name = h("input", { type: "text", value: state?.name || defaultName, "aria-label": `Name of the ${d}, ${gradeLabel} group`, maxlength: "80" });
         const boxes = members.map(({ student: m }) => h("label", { class: "pi-check" }, h("input", { type: "checkbox", value: m.id, checked: state ? state.members.includes(m.id) : true }), ` ${m.name}`));
         return h(
           "div",
-          { class: "pi-card", "data-group": d },
+          { class: "pi-card", "data-group": d, "data-group-grade": grade == null ? "unknown" : String(grade) },
           name,
           h("div", {}, boxes),
           h(
@@ -187,7 +220,7 @@ function scoreGroups(ws) {
               class: "btn small",
               on: {
                 click: () => {
-                  ws.state.groups = { ...saved, [id]: { name: name.value.trim() || GROUP_NAMES[d], members: boxes.map((b) => b.querySelector("input")).filter((i) => i.checked).map((i) => i.value), approvedAt: new Date().toISOString() } };
+                  ws.state.groups = { ...saved, [id]: { name: name.value.trim() || defaultName, members: boxes.map((b) => b.querySelector("input")).filter((i) => i.checked).map((i) => i.value), approvedAt: new Date().toISOString() } };
                   ws.save();
                   ws.announce("Group approved and saved on this device.");
                   ws.rerender();

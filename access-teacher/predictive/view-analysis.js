@@ -15,6 +15,9 @@ const selectField = (id, label, choices, current, onChange) => {
   const control = h("select", { id, on: { change: (e) => onChange(e.target.value) } }, ...choices.map(([v, text]) => option(v, text, current === v)));
   return h("label", { class: "pi-field pi-analysis-field", for: id }, h("span", {}, label), control);
 };
+const cohortKey = (g) => `${g.type}|${g.year}|${g.levelVersion}|${g.grade ?? "unrecorded"}`;
+const cohortLabel = (g) =>
+  `${g.type.replaceAll("_", " ")} · ${g.year} · grade ${g.grade ?? "not recorded"} · ${g.words} · ${g.records.length} students`;
 
 function medianLabel(summary) {
   if (!summary?.medianCI) return "not enough data";
@@ -52,11 +55,11 @@ function resultCard({ title, summary, context, id }) {
 function distributionPanel(ws, cohorts) {
   if (!cohorts.length) return h("section", { class: "pi-card" }, h("h3", {}, "Score distribution"), h("p", { class: "pi-note" }, "No reported results are available."));
   const choices = cohorts.map((g) => [
-    `${g.type}|${g.year}|${g.levelVersion}`,
-    `${g.type.replaceAll("_", " ")} · ${g.year} · ${g.words} · ${g.records.length} students`,
+    cohortKey(g),
+    cohortLabel(g),
   ]);
   const current = choices.some(([v]) => v === ws.sub.analysisCohort) ? ws.sub.analysisCohort : choices[0][0];
-  const cohort = cohorts.find((g) => `${g.type}|${g.year}|${g.levelVersion}` === current);
+  const cohort = cohorts.find((g) => cohortKey(g) === current);
   const rows = keys.map((key) => {
     const values = cohort.records.map(({ record }) => score(record, key)).filter(Number.isFinite);
     const missing = cohort.records.length - values.length;
@@ -65,7 +68,7 @@ function distributionPanel(ws, cohorts) {
   });
   return h("section", { class: "pi-card", "aria-labelledby": "piAnalysisDistribution" },
     h("h3", { id: "piAnalysisDistribution" }, "Describe one comparable cohort"),
-    h("p", { class: "fine" }, "This view uses the same assessment, report year, and proficiency scale for every student. It reports each student's latest official result in that cohort."),
+    h("p", { class: "fine" }, "This view uses the same assessment, report year, cut-score version and tested grade for every student. It reports each student's latest official result in that cohort."),
     selectField("piAnalysisCohort", "Cohort", choices, current, (v) => { ws.sub.analysisCohort = v; ws.rerender(); }),
     table("Descriptive statistics for reported proficiency levels", ["Score", "n", "Median", "Middle half (Q1–Q3)", "Range", "Mean*", "SD*", "Missing"], rows),
     h("p", { class: "fine" }, "Median and middle half show the center and spread while resisting unusual values. *Mean and standard deviation treat the ordered proficiency levels as if steps were evenly spaced, so use them as rough summaries. Missing scores are not filled in or estimated."),
@@ -74,9 +77,9 @@ function distributionPanel(ws, cohorts) {
 
 function comparisonPanel(ws, cohorts) {
   if (!cohorts.length) return null;
-  const options = cohorts.map((g) => [`${g.type}|${g.year}|${g.levelVersion}`, `${g.type.replaceAll("_", " ")} · ${g.year} · ${g.words} · ${g.records.length} students`]);
+  const options = cohorts.map((g) => [cohortKey(g), cohortLabel(g)]);
   const cohortId = options.some(([v]) => v === ws.sub.analysisCohort) ? ws.sub.analysisCohort : options[0][0];
-  const cohort = cohorts.find((g) => `${g.type}|${g.year}|${g.levelVersion}` === cohortId);
+  const cohort = cohorts.find((g) => cohortKey(g) === cohortId);
   const a = DOMAINS.includes(ws.sub.analysisA) ? ws.sub.analysisA : "Listening";
   const b = DOMAINS.includes(ws.sub.analysisB) && ws.sub.analysisB !== a ? ws.sub.analysisB : (a === "Speaking" ? "Listening" : "Speaking");
   const diffs = cohort.records.map(({ record }) => record.domains[a].level - record.domains[b].level).filter(Number.isFinite);
@@ -96,8 +99,8 @@ function comparisonPanel(ws, cohorts) {
 
 function growthPanel(ws) {
   const pairs = adjacentYearPairs(ws.students);
-  if (!pairs.length) return h("section", { class: "pi-card" }, h("h3", {}, "Year-to-year change"), h("p", { class: "pi-note" }, "No adjacent-year official score pairs on the same scale are available yet. Results across assessment or cut-score changes are not combined."));
-  const choices = pairs.map((p) => [p.key, `${p.type.replaceAll("_", " ")} · ${p.from} to ${p.to} · ${p.rows.length} students`]);
+  if (!pairs.length) return h("section", { class: "pi-card" }, h("h3", {}, "Year-to-year change"), h("p", { class: "pi-note" }, "No adjacent-year official score pairs with a matching tested grade and score version are available yet."));
+  const choices = pairs.map((p) => [p.key, `${p.type.replaceAll("_", " ")} · grade ${p.grade} · ${p.from} to ${p.to} · ${p.rows.length} students`]);
   const pairKey = choices.some(([v]) => v === ws.sub.analysisYears) ? ws.sub.analysisYears : choices[0][0];
   const pair = pairs.find((p) => p.key === pairKey);
   const domain = DOMAINS.includes(ws.sub.analysisGrowthDomain) ? ws.sub.analysisGrowthDomain : "Reading";

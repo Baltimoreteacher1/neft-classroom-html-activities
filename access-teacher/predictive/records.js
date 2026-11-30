@@ -12,6 +12,7 @@ import {
   DOMAINS,
   isInterim,
   levelVersionOf,
+  NEW_CUTS_YEAR,
   SCALE_RANGES,
   SCORE_KEYS,
   scaleVersionOf,
@@ -132,6 +133,13 @@ export function validateDraft(draft, { today = new Date() } = {}) {
     );
   const year = parseYear(draft.year);
   if (!year) errors.push(`School year "${draft.year || ""}" must look like 2025-26.`);
+  const declaredLevelVersion = String(draft.levelVersion || "").toLowerCase();
+  if (type && year && !isInterim(type)) {
+    if (year < NEW_CUTS_YEAR && declaredLevelVersion.includes("2026"))
+      errors.push(`WIDA applies the 2026 proficiency cut scores beginning with ${NEW_CUTS_YEAR}; verify the score-report year and cut-score version.`);
+    if (year >= NEW_CUTS_YEAR && declaredLevelVersion.includes("2016"))
+      errors.push(`WIDA's 2026 cut scores apply beginning with ${NEW_CUTS_YEAR}; verify the score-report year and cut-score version.`);
+  }
   const nowStart = today.getUTCMonth() >= 6 ? today.getUTCFullYear() : today.getUTCFullYear() - 1;
   if (year && Number(year.slice(0, 4)) > nowStart)
     errors.push(`School year ${year} is in the future.`);

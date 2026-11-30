@@ -127,7 +127,11 @@ export function draftsFromTable(table, mapping, defaults = {}) {
     date: excelDate(cell(r, "date")),
     grade: cell(r, "grade"),
     form: cell(r, "form"),
-    levelVersion: /2026/.test(cell(r, "levelVersion")) ? "2026-cuts" : defaults.levelVersion || "",
+    levelVersion: /2026/.test(cell(r, "levelVersion"))
+      ? "2026-cuts"
+      : /2016/.test(cell(r, "levelVersion"))
+        ? "2016-cuts"
+        : defaults.levelVersion || "",
     scores: {},
   });
   if (!isLong(mapping))

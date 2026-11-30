@@ -34,7 +34,7 @@ import {
   undoImport,
   validateDrafts,
 } from "../access-teacher/predictive/import.js";
-import { comparableSteps, domainProfile } from "../access-teacher/predictive/interpret.js";
+import { classSummary, comparableSteps, domainProfile } from "../access-teacher/predictive/interpret.js";
 import { findingsFor } from "../access-teacher/predictive/planner.js";
 import { qualityReport } from "../access-teacher/predictive/quality.js";
 import { fromStored, recordsOf, validateDraft } from "../access-teacher/predictive/records.js";
@@ -204,14 +204,25 @@ test("comparability: scale reset, 2026 cut scores, assessment families", () => {
   assert.equal(scaleVersionOf("ACCESS", "2024-25"), "access-2016-scale");
   assert.equal(scaleVersionOf("ACCESS", "2025-26"), "access-2025-scale");
   assert.equal(levelVersionOf("ACCESS", "2025-26"), "2016-cuts");
-  assert.equal(levelVersionOf("ACCESS", "2025-26", "2026-cuts"), "2026-cuts");
+  assert.equal(levelVersionOf("ACCESS", "2025-26", "2026-cuts"), "2016-cuts");
   assert.equal(levelVersionOf("ACCESS", "2026-27"), "2026-cuts");
+  const mislabeled = validateDraft(
+    {
+      assessment: "ACCESS",
+      year: "2025-26",
+      levelVersion: "2026-cuts",
+      scores: { Listening: { level: "3.2" } },
+    },
+    { today: TODAY },
+  );
+  assert.equal(mislabeled.ok, false, "an import cannot assign 2026 cuts to a 2025-26 report");
+  assert.match(mislabeled.errors.join(" "), /beginning with 2026-27/);
   const st = {
     id: "s",
     official: [
-      { year: "2023-24", levels: { Reading: 3 }, overall: 3 },
-      { year: "2024-25", levels: { Reading: 3.4 }, overall: 3.3 },
-      { year: "2025-26", levels: { Reading: 3.9 }, overall: 3.6 },
+      { year: "2023-24", grade: 6, levels: { Reading: 3 }, overall: 3 },
+      { year: "2024-25", grade: 6, levels: { Reading: 3.4 }, overall: 3.3 },
+      { year: "2025-26", grade: 6, levels: { Reading: 3.9 }, overall: 3.6 },
     ],
     interim: [
       {
@@ -236,6 +247,51 @@ test("comparability: scale reset, 2026 cut scores, assessment families", () => {
     "MODEL is never compared with ACCESS",
   );
   assert.equal(recordsOf(st).length, 4);
+});
+
+test("grade-specific proficiency levels are not compared across grades or without grade data", () => {
+  const student = (grades) => ({
+    id: "G1",
+    official: grades.map((grade, i) => ({
+      year: i === 0 ? "2023-24" : "2024-25",
+      grade,
+      levels: { Reading: i === 0 ? 3.0 : 3.6 },
+      scale: { Reading: i === 0 ? 330 : 350 },
+      sem: { Reading: 4 },
+      overall: null,
+    })),
+  });
+  const differentGrades = comparableSteps(student([6, 7]))[0];
+  assert.equal(differentGrades.levelsComparable, false);
+  assert.equal(differentGrades.rows.find((r) => r.key === "Reading").levelChange, null);
+  assert.equal(differentGrades.scalesComparable, true, "same-regime scale scores remain comparable across grades");
+  assert.equal(differentGrades.rows.find((r) => r.key === "Reading").scaleChange, 20);
+  assert.match(differentGrades.why, /grade-specific/);
+
+  const missingGrades = comparableSteps(student([null, null]))[0];
+  assert.equal(missingGrades.levelsComparable, false);
+  assert.match(missingGrades.why, /tested grade is missing/);
+
+  const grouped = classSummary([
+    { id: "G1", name: "One", official: [{ year: "2024-25", grade: 6, levels: { Reading: 3 } }] },
+    { id: "G2", name: "Two", official: [{ year: "2024-25", grade: 7, levels: { Reading: 3 } }] },
+  ]);
+  assert.equal(grouped.groups.length, 2, "class summaries keep different grades in separate groups");
+});
+
+test("descriptive level trends require the same known tested grade", () => {
+  const withinGrade = trendOf([
+    { year: "2023-24", grade: 6, level: 3.0 },
+    { year: "2024-25", grade: 6, level: 3.4 },
+  ]);
+  assert.equal(withinGrade.meanChange, 0.4);
+  const acrossGrades = trendOf([
+    { year: "2023-24", grade: 6, level: 3.0 },
+    { year: "2024-25", grade: 7, level: 3.4 },
+  ]);
+  assert.equal(acrossGrades.steps[0].change, null);
+  assert.equal(acrossGrades.meanChange, null);
+  assert.equal(acrossGrades.steps[0].gradeComparable, false);
 });
 
 test("forecasts: a result on the 2016 cuts cannot feed a 2026-27 forecast", () => {

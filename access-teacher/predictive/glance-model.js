@@ -76,8 +76,8 @@ export function glanceRow(st, today) {
   }
   for (const k of GLANCE_KEYS) row.levels[k] = scoreOf(rec, k).level;
   row.trends = trendsFor(st, rec);
-  row.version = `${ASSESSMENTS[rec.assessmentType].short} ${rec.academicYear}`;
-  row.versionKey = `${rec.assessmentType}|${rec.academicYear}|${rec.levelVersion}`;
+  row.version = `${ASSESSMENTS[rec.assessmentType].short} ${rec.academicYear}${rec.grade == null ? " · grade not recorded" : ` · grade ${rec.grade}`}`;
+  row.versionKey = `${rec.assessmentType}|${rec.academicYear}|${rec.levelVersion}|${rec.grade ?? "unrecorded"}`;
   const missing = DOMAINS.filter((d) => rec.domains[d].status === "missing");
   if (!rec.sourceVerified) {
     row.flags.push({ kind: "unverified", text: "Not checked" });

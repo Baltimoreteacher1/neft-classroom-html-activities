@@ -71,8 +71,16 @@ export function adjacentYearPairs(students) {
     for (const to of rows) {
       const fromYear = rows.find((r) => r.assessmentType === to.assessmentType && nextSchoolYear(r.academicYear) === to.academicYear);
       if (!fromYear || !levelComparable(fromYear, to)) continue;
-      const key = `${to.assessmentType}|${fromYear.academicYear}|${to.academicYear}`;
-      if (!pairs.has(key)) pairs.set(key, { key, type: to.assessmentType, from: fromYear.academicYear, to: to.academicYear, rows: [] });
+      const key = `${to.assessmentType}|${fromYear.academicYear}|${to.academicYear}|${to.grade}`;
+      if (!pairs.has(key))
+        pairs.set(key, {
+          key,
+          type: to.assessmentType,
+          from: fromYear.academicYear,
+          to: to.academicYear,
+          grade: to.grade,
+          rows: [],
+        });
       pairs.get(key).rows.push({ student, from: fromYear, to });
     }
   }

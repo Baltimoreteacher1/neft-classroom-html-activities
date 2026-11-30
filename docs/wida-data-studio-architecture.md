@@ -12,7 +12,7 @@
 | Students | `view-students.js` | Levels or scale scores (never one axis), composite cards, language-development starting points, every assessment on file, teacher and student-friendly goals linked to activities. |
 | Growth | `view-growth.js` | Longitudinal charts (the line breaks at the scale reset and at cut-score changes), comparable change table with measurement-error test, "What changed / What is uncertain / What can I do / How was this calculated". |
 | Forecasts & Scenarios | `view-forecasts.js` | Validated forecast ranges (`view-forecast-table.js`), targets (`view-probability.js`), Scenario Studio, MODEL to ACCESS, model quality (`view-validation.js`). Actual / validated / hypothetical are labelled apart. |
-| Classroom Insights | `view-classroom.js` | Domain spread (median, middle half), temporary groups the teacher approves, distributions, coverage, practice-evidence groups, Data Explorer (`view-analyst.js`, `analyst.js`). |
+| Classroom Insights | `view-classroom.js` | Domain spread (median, middle half), temporary groups the teacher approves, grade-specific proficiency distributions and groups, coverage, practice-evidence groups, Data Explorer (`view-analyst.js`, `analyst.js`). |
 | Instructional Planner | `view-planner.js`, `planner.js` | Findings → evidence to gather → what to teach → Language Page resources (`src/sitemap.js` ids) → assignment in the Teacher Hub's own format (`src/acc/adapt/assign.js`, saved to the hub's `assignments` setting). Practice-evidence bottlenecks below. |
 | Reports | `view-reports.js` | Student, growth, classroom, family (English or Spanish), forecast (only when validated). Print/PDF via the browser, CSV export. |
 | Toolkit | `view-toolkit.js` | Level guide (EN/ES), words to know, talking with families (EN/ES), student conference sheet, practice library by domain and band, the testing year, official WIDA links, templates. |
@@ -20,7 +20,7 @@
 
 ## Logic modules
 
-- `rules.js` — assessment registry, scale and cut-score versions, comparability, composite weights with sources.
+- `rules.js` — assessment registry, scale and cut-score versions, grade-aware proficiency-level comparability, cross-grade scale-score comparability, composite weights with sources.
 - `records.js` — canonical ScoreRecord, draft validation, save/replace/remove.
 - `import.js` — CSV/TSV parsing, header mapping, wide and long tables, validation against stores, apply, undo, CSV export.
 - `file-readers.js` — XLSX (ZIP + XML via `DecompressionStream`), PDF text layer, score-report text parser.

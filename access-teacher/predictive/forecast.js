@@ -52,6 +52,7 @@ export function seriesFor(student, key) {
     .map((r) => ({
       year: r.year,
       level: key === "Overall" ? r.overall : r.levels?.[key],
+      grade: r.grade ?? null,
       lv: levelVersionOf("ACCESS", r.year, r.levelVersion),
     }))
     .filter((p) => typeof p.level === "number" && Number.isFinite(p.level))
@@ -100,14 +101,16 @@ export function trendOf(series) {
     const a = series[i - 1];
     const b = series[i];
     if (nextYear(a.year) !== b.year) continue;
+    const gradeComparable = a.grade != null && b.grade != null && String(a.grade) === String(b.grade);
     steps.push({
       from: a.year,
       to: b.year,
-      change: Math.round((b.level - a.level) * 10) / 10,
+      change: gradeComparable ? Math.round((b.level - a.level) * 10) / 10 : null,
+      gradeComparable,
       crossesReset: eraOf(a.year) !== eraOf(b.year),
     });
   }
-  const sameEra = steps.filter((x) => !x.crossesReset);
+  const sameEra = steps.filter((x) => !x.crossesReset && x.gradeComparable);
   const mean = sameEra.length ? sameEra.reduce((s, x) => s + x.change, 0) / sameEra.length : null;
   return {
     reports: series.length,

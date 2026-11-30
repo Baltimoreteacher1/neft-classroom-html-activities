@@ -30,30 +30,35 @@ function storyReport(ws, st) {
   if (!recs.length) return h("p", { class: "pi-note" }, "No results on file for this student.");
   const eras = new Map();
   for (const r of recs) {
-    const key = `${ASSESSMENTS[r.assessmentType].short}|${r.scaleVersion}|${r.levelVersion}`;
+    const gradeKey = r.grade == null ? "unrecorded" : String(r.grade);
+    const key = `${ASSESSMENTS[r.assessmentType].short}|${r.scaleVersion}|${r.levelVersion}|${gradeKey}`;
     if (!eras.has(key)) eras.set(key, []);
     eras.get(key).push(r);
   }
   const sections = [...eras.entries()].map(([key, list]) => {
-    const [test] = key.split("|");
+    const [test, , , gradeKey] = key.split("|");
+    const grade = list[0].grade;
+    const gradeLabel = grade == null ? "grade not recorded" : `grade ${grade}`;
     const first = list[0].composites.Overall.level;
     const last = list.at(-1).composites.Overall.level;
-    const span = list.length > 1 && first != null && last != null ? Math.round((last - first) * 10) / 10 : null;
+    const span = grade != null && list.length > 1 && first != null && last != null ? Math.round((last - first) * 10) / 10 : null;
     return h(
       "section",
       { class: "pi-story-era" },
-      h("h3", {}, `${test}: ${list[0].academicYear}${list.length > 1 ? ` to ${list.at(-1).academicYear}` : ""}`),
+      h("h3", {}, `${test}, ${gradeLabel}: ${list[0].academicYear}${list.length > 1 ? ` to ${list.at(-1).academicYear}` : ""}`),
       h(
         "p",
         {},
         span == null
-          ? `${list.length} result${list.length === 1 ? "" : "s"} in this group.`
+          ? gradeKey === "unrecorded"
+            ? `${list.length} result${list.length === 1 ? "" : "s"} in this group. Grade is needed before proficiency levels can be compared.`
+            : `${list.length} result${list.length === 1 ? "" : "s"} in this group.`
           : `Overall went from ${first.toFixed(1)} to ${last.toFixed(1)} (${span > 0 ? "+" : ""}${span.toFixed(1)}) across ${list.length} results.`,
       ),
       table(
         `${test} results`,
-        ["Year", "Date", ...DOMAINS, "Overall"],
-        list.map((r) => [r.academicYear, r.administrationDate || "—", ...DOMAINS.map((d) => fmt1(r.domains[d].level)), fmt1(r.composites.Overall.level)]),
+        ["Year", "Tested grade", "Date", ...DOMAINS, "Overall"],
+        list.map((r) => [r.academicYear, r.grade ?? "—", r.administrationDate || "—", ...DOMAINS.map((d) => fmt1(r.domains[d].level)), fmt1(r.composites.Overall.level)]),
       ),
     );
   });
@@ -63,7 +68,7 @@ function storyReport(ws, st) {
     h(
       "div",
       {},
-      h("p", {}, `${recs.length} result${recs.length === 1 ? "" : "s"} on file. Groups are kept apart where WIDA changed the test, the scale or the cut scores, so numbers are only compared inside a group.`),
+      h("p", {}, `${recs.length} result${recs.length === 1 ? "" : "s"} on file. Groups are kept apart where WIDA changed the test, scale, cut scores or tested grade. WIDA proficiency levels are grade-specific.`),
       ...sections,
       notes(ws, `story:${st.id}`),
     ),
@@ -211,10 +216,11 @@ function classReport(ws) {
       ),
       sum.groups.map((g) =>
         table(
-          `${ASSESSMENTS[g.type].short} ${g.year}: ${g.words}`,
-          ["Student", ...DOMAINS, "Overall"],
+          `${ASSESSMENTS[g.type].short} ${g.year}, ${g.grade == null ? "grade not recorded" : `grade ${g.grade}`}: ${g.words}`,
+          ["Student", "Tested grade", ...DOMAINS, "Overall"],
           g.records.map(({ student, record }) => [
             student.name,
+            record.grade ?? "—",
             ...DOMAINS.map((d) => fmt1(record.domains[d].level)),
             fmt1(record.composites.Overall.level),
           ]),
@@ -244,7 +250,9 @@ const FAMILY = {
   en: {
     title: (n) => `How ${n} is growing in English`,
     intro:
-      "Every year your child takes a test of English in four areas: listening, speaking, reading and writing. Here is what the latest results show.",
+      "This test looks at how your child uses English for listening, speaking, reading and writing. These results are one part of your child's learning story.",
+    context:
+      "The test measures English language development. It does not measure your child's intelligence, potential, or all academic learning. Your home language is a strength. Keep talking, reading and telling stories in the language your family knows best.",
     strong: (d) => `A strength right now: ${d}.`,
     next: (d) => `What we are working on next: ${d}.`,
     goal: "Our goal",
@@ -256,11 +264,15 @@ const FAMILY = {
     ],
     level: "Level",
     note: "Scores are one piece of information. Teachers also look at your child's work in class.",
+    editMessage: "Add a message for the family (optional)",
+    messageHint: "This message appears in the report. Keep it appropriate to share with the family.",
   },
   es: {
     title: (n) => `Cómo crece ${n} en inglés`,
     intro:
-      "Cada año su hijo o hija toma una prueba de inglés en cuatro áreas: escuchar, hablar, leer y escribir. Esto muestran los resultados más recientes.",
+      "Esta prueba observa cómo su hijo o hija usa el inglés para escuchar, hablar, leer y escribir. Estos resultados son una parte de su aprendizaje.",
+    context:
+      "La prueba mide el desarrollo del inglés. No mide la inteligencia, el potencial ni todo el aprendizaje académico de su hijo o hija. La lengua de su hogar es una fortaleza. Sigan conversando, leyendo y contando historias en la lengua que mejor conoce su familia.",
     strong: (d) => `Una fortaleza ahora: ${d}.`,
     next: (d) => `Lo que vamos a trabajar ahora: ${d}.`,
     goal: "Nuestra meta",
@@ -272,6 +284,8 @@ const FAMILY = {
     ],
     level: "Nivel",
     note: "Los puntajes son solo una parte de la información. Los maestros también miran el trabajo de su hijo o hija en clase.",
+    editMessage: "Agregue un mensaje para la familia (opcional)",
+    messageHint: "Este mensaje aparecerá en el informe. Escriba algo apropiado para compartir con la familia.",
   },
 };
 const DOMAIN_ES = {
@@ -289,6 +303,40 @@ function familyReport(ws, st) {
   const prof = domainProfile(rec);
   const dn = (d) => (lang === "es" ? DOMAIN_ES[d] : d.toLowerCase());
   const goal = (ws.state.goals[st.id] || []).at(-1);
+  const messages = (ws.state.familyMessages ||= {});
+  const translated = (messages[st.id] ||= {});
+  const message = String(translated[lang] || "");
+  const teacherMessage = h(
+    "p",
+    {
+      class: "pi-family-custom-note",
+      "data-family-preview": "",
+      hidden: !message.trim(),
+    },
+    message,
+  );
+  const messageEditor = h(
+    "label",
+    { class: "pi-field no-print" },
+    h("span", {}, T.editMessage),
+    h("textarea", {
+      rows: 3,
+      maxlength: "600",
+      "data-family-message": "",
+      "aria-label": T.editMessage,
+      value: message,
+      on: {
+        input: (event) => {
+          const value = event.currentTarget.value.slice(0, 600);
+          translated[lang] = value;
+          teacherMessage.textContent = value;
+          teacherMessage.hidden = !value.trim();
+          ws.save();
+        },
+      },
+    }),
+    h("small", {}, T.messageHint),
+  );
   return h(
     "div",
     {},
@@ -308,6 +356,7 @@ function familyReport(ws, st) {
         "div",
         { lang },
         h("p", {}, T.intro),
+      h("p", {}, T.context),
         h(
           "ul",
           { class: "pi-family-levels" },
@@ -342,6 +391,8 @@ function familyReport(ws, st) {
           ),
         ),
         h("p", { class: "fine" }, T.note),
+      messageEditor,
+      teacherMessage,
         lang === "es"
           ? h(
               "p",

@@ -12,6 +12,8 @@ function trendText(trend) {
   if (!trend.reports) return "No reports yet.";
   if (trend.reports === 1) return `One report (${trend.last.year}); no trend yet.`;
   const last = trend.steps.at(-1);
+  if (last && !last.gradeComparable)
+    return "The tested grade changed or is missing. WIDA proficiency levels are grade-specific, so this change is not shown.";
   const parts = [];
   if (last)
     parts.push(

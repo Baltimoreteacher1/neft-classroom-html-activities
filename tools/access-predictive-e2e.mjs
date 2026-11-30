@@ -457,6 +457,34 @@ ok(
   "the Language story groups results into comparable eras",
 );
 await sub("family");
+const familyText = page.locator('[data-family-message]');
+await familyText.fill("We will celebrate the ideas your child shares in class.");
+ok(
+  (await page.locator("[data-family-preview]").innerText()) ===
+    "We will celebrate the ideas your child shares in class.",
+  "a teacher can review a custom family message in the report preview",
+);
+ok(
+  /does not measure your child's intelligence/i.test(await page.locator("#piReport").innerText()) &&
+    /home language is a strength/i.test(await page.locator("#piReport").innerText()),
+  "the family report explains what ACCESS does not measure and values the home language",
+);
+await page.click('[data-subnav="es"]');
+ok(
+  /not been reviewed by a native speaker/i.test(await page.locator("#piReport").innerText()),
+  "Spanish family copy remains clearly marked as a draft for teacher review",
+);
+await page.click('[data-subnav="en"]');
+ok(
+  (await page.locator('[data-family-message]').inputValue()) ===
+    "We will celebrate the ideas your child shares in class.",
+  "family messages persist separately by language on this device",
+);
+const familyDrafts = await page.evaluate(() => {
+  const state = JSON.parse(localStorage.getItem("accessTeacher:v1:predictive:demo") || "{}");
+  return Object.values(state.familyMessages || {}).some((entry) => entry.en);
+});
+ok(familyDrafts, "family message draft is saved in the synthetic demo workspace");
 await page.click('[data-subnav="all"]');
 ok(
   (await page.locator(".pi-bulk-page").count()) === 12 &&

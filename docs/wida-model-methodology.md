@@ -2,11 +2,11 @@
 
 ## What is implemented
 
-- **Descriptive baseline:** reported levels, observed change between comparable results, robust class summaries (median, quartiles). With two observations the studio shows observed change only, never a trajectory.
+- **Descriptive baseline:** reported levels, observed change between comparable results, robust class summaries (median, quartiles). Proficiency-level change requires the same known tested grade; scale-score change may compare grades when the assessment family and scale version match. With two observations the studio shows observed change only, never a trajectory.
 - **Measurement context:** when scale scores and their standard errors are on file, a change or a domain gap counts as beyond measurement error only if it exceeds 1.96 × √(SE₁² + SE₂²).
 - **Forecasts (existing engine, `access-practice-lab/src/predict/`):** persistence and level-adjusted-growth baselines, a shrunk individual trend (empirical-Bayes-style weight n/(n+k)) and ridge regression. Intervals come from out-of-fold residuals.
 - **Validation gate (`validate.js`):** student-level separation **and** temporal split (test outcomes are the latest year); transitions across the scale reset are dropped; a model is "validated" only with ≥400 training and ≥200 test transitions, 80% interval coverage within 72-88%, calibration error ≤ 0.06, and (for a non-baseline model) ≥3% MAE gain over persistence. Otherwise **no number is shown** and the reason is.
-- **Cut-score guard (studio):** only levels on the target year's cut-score version feed a forecast.
+- **Cut-score guard (studio):** only levels on the target year's cut-score version feed a forecast. New ACCESS cuts begin with 2026-27; 2025-26 levels remain on the prior cuts.
 
 Methods listed in the brief but **not** implemented (hierarchical, mixed-effects, Bayesian posterior, quantile, nonlinear, ensembles): with one teacher's class on one device there is no training population large enough to validate them, and the gate would withhold them anyway. The registry (`MODEL_REGISTRY`) records them as not implemented.
 

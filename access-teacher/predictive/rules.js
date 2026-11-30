@@ -4,7 +4,7 @@
 // how WIDA reports scores; nothing in this file estimates or predicts a student's score.
 import { SCALE_RESET_YEAR } from "../../access-practice-lab/src/lang/dna.js";
 
-export const RULES_VERSION = "2026-11-17.1";
+export const RULES_VERSION = "2026-11-30.1";
 export { SCALE_RESET_YEAR };
 /** First school year reported on the cut scores set at WIDA's summer 2026 standard setting. */
 export const NEW_CUTS_YEAR = "2026-27";
@@ -81,7 +81,11 @@ export const SOURCES = Object.freeze({
   reset: "https://wida.wisc.edu/news/what-know-wida-assessments-2025-2026-school-year",
   revising: "https://wida.wisc.edu/revisingaccess",
   standardSetting: "https://wida.wisc.edu/standardsetting",
+  standardSettingOutcome: "https://wida.wisc.edu/news/educators-center-access-standard-setting",
   scores: "https://wida.wisc.edu/assess/access/scores-reports",
+  interpretiveGuide: "https://wida.wisc.edu/resources/wida-access-interpretive-guide-score-reports",
+  languageCharts: "https://wida.wisc.edu/resources/wida-language-charts-pdf",
+  access2026_27Guidance: "https://wida.wisc.edu/news/everything-youve-ever-wanted-know-wida-access-2026-2027",
   scoring: "https://wida.wisc.edu/news/everything-youve-ever-wanted-know-scoring-access-ells",
   weightsTable: "https://dpi.wi.gov/wisedash/districts/about-data/access",
   concordance: "https://wida.wisc.edu/resources/wida-model-and-access-ells-concordance-table",
@@ -97,15 +101,15 @@ export function scaleVersionOf(type, year) {
 }
 
 /**
- * Proficiency-level version. Results before 2025-26 use the 2016 cut scores. 2025-26 reports were first
- * issued on the 2016 cuts and re-issued after the 2026 standard setting, so the teacher says which report
- * they typed; 2026-27 onward uses the 2026 cuts. Levels from two versions are never compared.
+ * Proficiency-level version. The new cut scores are applied beginning with the 2026-27 test administration.
+ * WIDA does not document a 2025-26 reissue on the new cuts, so the previous-year declaration is ignored.
+ * Levels from different cut-score versions are never compared.
  */
-export function levelVersionOf(type, year, declared = null) {
+export function levelVersionOf(type, year, _declared = null) {
   if (isInterim(type)) return "model-levels";
   if (year < SCALE_RESET_YEAR) return "2016-cuts";
   if (year >= NEW_CUTS_YEAR) return "2026-cuts";
-  return declared === "2026-cuts" ? "2026-cuts" : "2016-cuts";
+  return "2016-cuts";
 }
 
 export const SCALE_WORDS = Object.freeze({
@@ -130,11 +134,14 @@ export const SCALE_RANGES = Object.freeze({
 
 /** Two results' scale scores are comparable only on the same scale version. */
 export const scaleComparable = (a, b) => a.scaleVersion === b.scaleVersion;
-/** Two results' proficiency levels are comparable only for the same assessment family and cut-score version. */
+/** WIDA proficiency levels are grade-specific; compare only records with a known, matching tested grade. */
 export const levelComparable = (a, b) =>
   a.levelVersion === b.levelVersion &&
   a.scaleVersion === b.scaleVersion &&
-  familyOf(a.assessmentType) === familyOf(b.assessmentType);
+  familyOf(a.assessmentType) === familyOf(b.assessmentType) &&
+  a.grade != null &&
+  b.grade != null &&
+  String(a.grade) === String(b.grade);
 export const familyOf = (type) =>
   isInterim(type) ? "MODEL" : type === "KINDERGARTEN_ACCESS" ? "K" : "ACCESS";
 
@@ -144,12 +151,16 @@ export function whyNotComparable(a, b, measure = "level") {
     return `${ASSESSMENTS[a.assessmentType].short} and ${ASSESSMENTS[b.assessmentType].short} are different assessments; their numbers are not on one scale.`;
   if (measure === "scale" && !scaleComparable(a, b))
     return `ACCESS reset its scale in ${SCALE_RESET_YEAR}. Scale scores before and after the reset cannot be compared.`;
-  if (measure === "level" && a.levelVersion === b.levelVersion && a.scaleVersion !== b.scaleVersion)
+  if (measure === "level" && a.scaleVersion !== b.scaleVersion)
     return `ACCESS was revised and its scale reset in ${SCALE_RESET_YEAR}. Results on the two sides of the reset are kept in separate eras and not compared.`;
   if (measure === "level" && a.levelVersion !== b.levelVersion)
     return a.levelVersion === "2026-cuts" || b.levelVersion === "2026-cuts"
       ? "One result uses the 2026 cut scores and the other does not, so the same level number does not mean the same thing."
       : `The ${SCALE_RESET_YEAR} scale reset separates these results.`;
+  if (measure === "level" && (a.grade == null || b.grade == null))
+    return "The tested grade is missing from one or both results. WIDA proficiency levels are grade-specific, so add the grade from each official report before comparing levels.";
+  if (measure === "level" && String(a.grade) !== String(b.grade))
+    return `These results are from different grades (${a.grade} and ${b.grade}). WIDA proficiency levels are grade-specific and are not compared across grades.`;
   return null;
 }
 
@@ -170,7 +181,7 @@ export const COMPOSITE_RULES = Object.freeze([
       Overall: { Listening: 0.15, Speaking: 0.15, Reading: 0.35, Writing: 0.35 },
     },
     sources: [SOURCES.scoring, SOURCES.weightsTable, "WIDA TR-2019-3 (overall weights)"],
-    verifiedOn: "2026-11-17",
+    verifiedOn: "2026-11-30",
     verifiedBy:
       "WIDA scoring article (Oral 50/50, Comprehension weighted to Reading); Wisconsin DPI table for the exact percentages. The Interpretive Guide table itself was not read.",
   },
