@@ -127,31 +127,68 @@ async function sweepPhone(browser, lesson) {
   // Tonight Mode changes only how many authored practice problems are in the short path.
   const timePicker = page.locator("[data-family-time-picker]");
   if (!(await timePicker.isVisible())) fail(where, "Tonight Mode time choices are not visible");
-  const timeChoices = await page.locator("[data-family-time]").evaluateAll((els) =>
-    els.map((el) => [el.dataset.familyTime, el.getAttribute("aria-pressed")]),
-  );
-  if (JSON.stringify(timeChoices) !== JSON.stringify([["3", "false"], ["5", "true"], ["10", "false"]]))
+  const timeChoices = await page
+    .locator("[data-family-time]")
+    .evaluateAll((els) =>
+      els.map((el) => [el.dataset.familyTime, el.getAttribute("aria-pressed")]),
+    );
+  if (
+    JSON.stringify(timeChoices) !==
+    JSON.stringify([
+      ["3", "false"],
+      ["5", "true"],
+      ["10", "false"],
+    ])
+  )
     fail(where, `time choices or default selection are wrong: ${JSON.stringify(timeChoices)}`);
-  const availablePractice = await page.locator(".practice-tier .problem-section, .practice-tier-basic .problem-section, .practice-tier-warmup .problem-section, .practice-tier-challenge .problem-section").evaluateAll((els) =>
-    els.filter((el) => !el.closest(".more-practice")).length,
-  );
+  const availablePractice = await page
+    .locator(
+      ".practice-tier .problem-section, .practice-tier-basic .problem-section, .practice-tier-warmup .problem-section, .practice-tier-challenge .problem-section",
+    )
+    .evaluateAll((els) => els.filter((el) => !el.closest(".more-practice")).length);
   await page.locator('[data-family-time="3"]').click();
-  let visiblePractice = await page.locator(".practice-tier .problem-section:not([hidden]), .practice-tier-basic .problem-section:not([hidden]), .practice-tier-warmup .problem-section:not([hidden]), .practice-tier-challenge .problem-section:not([hidden])").count();
-  if (visiblePractice !== Math.min(1, availablePractice)) fail(where, `3-minute choice shows ${visiblePractice} problems`);
-  if (!(await page.evaluate(() => localStorage.getItem("hw_practice_minutes_" + window.LESSON_ID) === "3")))
+  let visiblePractice = await page
+    .locator(
+      ".practice-tier .problem-section:not([hidden]), .practice-tier-basic .problem-section:not([hidden]), .practice-tier-warmup .problem-section:not([hidden]), .practice-tier-challenge .problem-section:not([hidden])",
+    )
+    .count();
+  if (visiblePractice !== Math.min(1, availablePractice))
+    fail(where, `3-minute choice shows ${visiblePractice} problems`);
+  if (
+    !(await page.evaluate(
+      () => localStorage.getItem("hw_practice_minutes_" + window.LESSON_ID) === "3",
+    ))
+  )
     fail(where, "time choice did not save on this device");
   await page.reload({ waitUntil: "load" });
-  await page.waitForFunction("typeof hwRenderGoal === 'function' && document.body.dataset.homeworkRoute");
+  await page.waitForFunction(
+    "typeof hwRenderGoal === 'function' && document.body.dataset.homeworkRoute",
+  );
   if ((await page.locator('[data-family-time="3"]').getAttribute("aria-pressed")) !== "true")
     fail(where, "3-minute choice did not restore after reload");
-  visiblePractice = await page.locator(".practice-tier .problem-section:not([hidden]), .practice-tier-basic .problem-section:not([hidden]), .practice-tier-warmup .problem-section:not([hidden]), .practice-tier-challenge .problem-section:not([hidden])").count();
-  if (visiblePractice !== Math.min(1, availablePractice)) fail(where, `restored 3-minute set shows ${visiblePractice} problems`);
+  visiblePractice = await page
+    .locator(
+      ".practice-tier .problem-section:not([hidden]), .practice-tier-basic .problem-section:not([hidden]), .practice-tier-warmup .problem-section:not([hidden]), .practice-tier-challenge .problem-section:not([hidden])",
+    )
+    .count();
+  if (visiblePractice !== Math.min(1, availablePractice))
+    fail(where, `restored 3-minute set shows ${visiblePractice} problems`);
   await page.locator('[data-family-time="5"]').click();
-  visiblePractice = await page.locator(".practice-tier .problem-section:not([hidden]), .practice-tier-basic .problem-section:not([hidden]), .practice-tier-warmup .problem-section:not([hidden]), .practice-tier-challenge .problem-section:not([hidden])").count();
-  if (visiblePractice !== Math.min(N, availablePractice)) fail(where, `5-minute choice shows ${visiblePractice} problems`);
+  visiblePractice = await page
+    .locator(
+      ".practice-tier .problem-section:not([hidden]), .practice-tier-basic .problem-section:not([hidden]), .practice-tier-warmup .problem-section:not([hidden]), .practice-tier-challenge .problem-section:not([hidden])",
+    )
+    .count();
+  if (visiblePractice !== Math.min(N, availablePractice))
+    fail(where, `5-minute choice shows ${visiblePractice} problems`);
   await page.locator('[data-family-time="10"]').click();
-  visiblePractice = await page.locator(".practice-tier .problem-section:not([hidden]), .practice-tier-basic .problem-section:not([hidden]), .practice-tier-warmup .problem-section:not([hidden]), .practice-tier-challenge .problem-section:not([hidden])").count();
-  if (visiblePractice !== Math.min(10, availablePractice)) fail(where, `10-minute choice shows ${visiblePractice} problems`);
+  visiblePractice = await page
+    .locator(
+      ".practice-tier .problem-section:not([hidden]), .practice-tier-basic .problem-section:not([hidden]), .practice-tier-warmup .problem-section:not([hidden]), .practice-tier-challenge .problem-section:not([hidden])",
+    )
+    .count();
+  if (visiblePractice !== Math.min(10, availablePractice))
+    fail(where, `10-minute choice shows ${visiblePractice} problems`);
   await page.locator('[data-family-time="5"]').click();
 
   // Language first: the picker precedes the big idea in the page and sits on the first screen.
