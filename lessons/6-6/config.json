@@ -634,7 +634,7 @@
     "optional": [
       {
         "type": "multiple-choice",
-        "stem": "Producer A wrote 2(x + 3) for a beat's cost. Which expression is equivalent?",
+        "stem": "Producer A wrote 2(x + 3) for the cost of renting studio equipment for x hours. Which expression is equivalent?",
         "choices": [
           "2x + 6",
           "2x + 3",
@@ -649,7 +649,7 @@
           "Multiply 2 by x, and multiply 2 by 3, then add.",
           "Adding 2 + 3 first doesn't match the property. Distribute the 2."
         ],
-        "stemEs": "El productor A escribió 2(x + 3) para el costo de un beat. ¿Qué expresión es equivalente?",
+        "stemEs": "El productor A escribió 2(x + 3) para el costo de alquilar equipo del estudio durante x horas. ¿Qué expresión es equivalente?",
         "explanationEs": "Distribuye el 2 a cada término de adentro: 2 · x + 2 · 3 = 2x + 6. Comprueba con x = 5: 2(5 + 3) = 16 y 2(5) + 6 = 16.",
         "hints": [
           "Two expressions are equivalent when they give the same value for every number you substitute.",
@@ -666,11 +666,48 @@
           "algebra-distributive-partial",
           null,
           "algebra-distributive-partial"
-        ]
+        ],
+        "check": [
+          {
+            "role": "answer",
+            "kind": "equivalent",
+            "left": "2(x+3)",
+            "right": "2x+6",
+            "choiceIndex": 0
+          },
+          {
+            "role": "distractor",
+            "kind": "different",
+            "left": "2(x+3)",
+            "right": "2x+3",
+            "variable": "x",
+            "at": 2,
+            "choiceIndex": 1
+          },
+          {
+            "role": "distractor",
+            "kind": "different",
+            "left": "2(x+3)",
+            "right": "2x+5",
+            "variable": "x",
+            "at": 2,
+            "choiceIndex": 2
+          },
+          {
+            "role": "distractor",
+            "kind": "different",
+            "left": "2(x+3)",
+            "right": "x+6",
+            "variable": "x",
+            "at": 2,
+            "choiceIndex": 3
+          }
+        ],
+        "storyWorld": "music-studio"
       },
       {
         "type": "multiple-choice",
-        "stem": "A track stacks 3x and then one more x. Which expression is equivalent to 3x + x?",
+        "stem": "The studio rents 3x hours in one room and x more hours in another. Which expression is equivalent to 3x + x?",
         "choices": [
           "3x²",
           "3x",
@@ -685,7 +722,7 @@
           "",
           "3x and x are different — x is the same as 1x, so 3x + 1x = 4x."
         ],
-        "stemEs": "Una pista apila 3x y después una x más. ¿Qué expresión es equivalente a 3x + x?",
+        "stemEs": "El estudio renta 3x horas en una sala y x horas más en otra. ¿Qué expresión es equivalente a 3x + x?",
         "explanationEs": "3x + x son 3 grupos de x más 1 grupo más de x = 4x. Suma los coeficientes: 3 + 1 = 4. Comprueba con x = 3: 3(3) + 3 = 12 y 4(3) = 12.",
         "hints": [
           "Like terms share the same variable, so they can be combined into a single term.",
@@ -696,11 +733,48 @@
           "Los términos semejantes comparten la misma variable, así que se pueden combinar en un solo término.",
           "Una x sola significa 1x, así que el segundo término ya tiene coeficiente, solo que no está escrito.",
           "Reescribe la expresión como 3x + 1x y luego suma los dos coeficientes para hallar el nuevo coeficiente de x."
-        ]
+        ],
+        "check": [
+          {
+            "role": "distractor",
+            "kind": "equivalent",
+            "left": "3x+x",
+            "right": "4x",
+            "choiceIndex": 0
+          },
+          {
+            "role": "distractor",
+            "kind": "different",
+            "left": "3x+x",
+            "right": "3x",
+            "variable": "x",
+            "at": 2,
+            "choiceIndex": 1
+          },
+          {
+            "role": "answer",
+            "kind": "different",
+            "left": "3x+x",
+            "right": "3x^2",
+            "variable": "x",
+            "at": 2,
+            "choiceIndex": 2
+          },
+          {
+            "role": "distractor",
+            "kind": "different",
+            "left": "3x+x",
+            "right": "4",
+            "variable": "x",
+            "at": 2,
+            "choiceIndex": 3
+          }
+        ],
+        "storyWorld": "music-studio"
       },
       {
         "type": "multiple-choice",
-        "stem": "Producer B flipped a formula to 5 + 2x. Which expression is equivalent?",
+        "stem": "Producer B rewrote a studio formula as 5 + 2x. Which expression is equivalent?",
         "choices": [
           "2x + 5",
           "5x + 2",
@@ -715,7 +789,7 @@
           "You added the 5 and the 2, but 5 is a constant and 2x has a variable. Only like terms can be combined.",
           "This multiplies 5 by 2x, but the expression adds the two terms. Check the operation sign between them."
         ],
-        "stemEs": "El productor B cambió una fórmula a 5 + 2x. ¿Qué expresión es equivalente?",
+        "stemEs": "El productor B reescribió una fórmula del estudio como 5 + 2x. ¿Qué expresión es equivalente?",
         "explanationEs": "El orden de la suma no cambia el valor (propiedad conmutativa): 5 + 2x = 2x + 5. Comprueba con x = 10: 5 + 2(10) = 25 y 2(10) + 5 = 25.",
         "hints": [
           "Two expressions are equivalent when they always have the same value, even if the terms are written in a different order.",
@@ -732,11 +806,48 @@
           null,
           null,
           "op-multiplied-instead-of-added"
-        ]
+        ],
+        "check": [
+          {
+            "role": "answer",
+            "kind": "equivalent",
+            "left": "5+2x",
+            "right": "2x+5",
+            "choiceIndex": 0
+          },
+          {
+            "role": "distractor",
+            "kind": "different",
+            "left": "5+2x",
+            "right": "5x+2",
+            "variable": "x",
+            "at": 2,
+            "choiceIndex": 1
+          },
+          {
+            "role": "distractor",
+            "kind": "different",
+            "left": "5+2x",
+            "right": "7x",
+            "variable": "x",
+            "at": 2,
+            "choiceIndex": 2
+          },
+          {
+            "role": "distractor",
+            "kind": "different",
+            "left": "5+2x",
+            "right": "10x",
+            "variable": "x",
+            "at": 2,
+            "choiceIndex": 3
+          }
+        ],
+        "storyWorld": "music-studio"
       },
       {
         "type": "drag-sort",
-        "instructions": "The target beat formula is 4x + 6. Spin each expression onto the deck where it belongs: equivalent to 4x + 6, or NOT equivalent.",
+        "instructions": "The target studio rental formula is 4x + 6. Sort each expression as equivalent to 4x + 6 or not equivalent.",
         "items": [
           {
             "text": "2(2x + 3)",
@@ -787,7 +898,58 @@
           "Primero simplifica cada tarjeta: distribuye lo que esté en paréntesis, combina términos semejantes y luego compara las dos partes con 4x + 6.",
           "Empieza con 2(2x + 3): multiplica el 2 por LOS DOS términos de adentro y luego revisa si tu resultado coincide con 4x + 6."
         ],
-        "instructionsEs": "La fórmula del ritmo objetivo es 4x + 6. Coloca cada expresión en la tornamesa que le corresponde: equivalente a 4x + 6, o NO equivalente."
+        "instructionsEs": "La fórmula objetivo del alquiler del estudio es 4x + 6. Clasifica cada expresión: equivalente a 4x + 6 o no equivalente.",
+        "check": [
+          {
+            "role": "answer",
+            "kind": "equivalent",
+            "left": "2(2x + 3)",
+            "right": "4x+6",
+            "choiceIndex": 0
+          },
+          {
+            "role": "answer",
+            "kind": "equivalent",
+            "left": "4x + 3 + 3",
+            "right": "4x+6",
+            "choiceIndex": 1
+          },
+          {
+            "role": "answer",
+            "kind": "equivalent",
+            "left": "x + x + x + x + 6",
+            "right": "4x+6",
+            "choiceIndex": 2
+          },
+          {
+            "role": "distractor",
+            "kind": "different",
+            "left": "4x + 10",
+            "right": "4x+6",
+            "variable": "x",
+            "at": 2,
+            "choiceIndex": 3
+          },
+          {
+            "role": "distractor",
+            "kind": "different",
+            "left": "10x",
+            "right": "4x+6",
+            "variable": "x",
+            "at": 2,
+            "choiceIndex": 4
+          },
+          {
+            "role": "distractor",
+            "kind": "different",
+            "left": "4(x + 6)",
+            "right": "4x+6",
+            "variable": "x",
+            "at": 2,
+            "choiceIndex": 5
+          }
+        ],
+        "storyWorld": "music-studio"
       },
       {
         "type": "matching-game",
@@ -827,11 +989,49 @@
           "Dos herramientas bastan: distribuir en los paréntesis o combinar términos semejantes sumando y restando coeficientes. Una tarjeta solo cambia el orden de una suma.",
           "Empieza con 3(x + 4): multiplica el 3 por la x y por el 4, y luego busca la tarjeta que muestra tu resultado."
         ],
-        "labelEs": "Empareja cada fórmula de ritmo del estudio con su remezcla equivalente."
+        "labelEs": "Empareja cada fórmula de ritmo del estudio con su remezcla equivalente.",
+        "check": [
+          {
+            "role": "answer",
+            "kind": "equivalent",
+            "left": "3(x + 4)",
+            "right": "3x + 12",
+            "choiceIndex": 0
+          },
+          {
+            "role": "answer",
+            "kind": "equivalent",
+            "left": "7y + y",
+            "right": "8y",
+            "choiceIndex": 1
+          },
+          {
+            "role": "answer",
+            "kind": "equivalent",
+            "left": "6 + 5n",
+            "right": "5n + 6",
+            "choiceIndex": 2
+          },
+          {
+            "role": "answer",
+            "kind": "equivalent",
+            "left": "2(4a − 1)",
+            "right": "8a − 2",
+            "choiceIndex": 3
+          },
+          {
+            "role": "answer",
+            "kind": "equivalent",
+            "left": "9m − 3m",
+            "right": "6m",
+            "choiceIndex": 4
+          }
+        ],
+        "storyWorld": "music-studio"
       },
       {
         "type": "error-analysis",
-        "title": "Level 2 Extension — The False Remix",
+        "title": "Level 2 Extension — The False Studio Formula",
         "workedExample": [
           {
             "label": "Expression",
@@ -858,14 +1058,31 @@
           "Are 2x and 6 like terms? One has a variable and one does not.",
           "Try substituting x = 5 into 2x + 6 and into 8x. Do you get the same value?"
         ],
-        "titleEs": "Extensión de Nivel 2: el remix falso",
+        "titleEs": "Extensión de Nivel 2: una fórmula incorrecta del estudio",
         "explanation": "2x and 6 are NOT like terms — 2x carries a variable and 6 is just a number — so they cannot be merged into one term. 2x + 6 is already in simplest form; the only rewrite available is factoring: 2x + 6 = 2(x + 3). Testing x = 5 confirms it: 2(5) + 6 = 16, but 8(5) = 40.",
         "explanationEs": "2x y 6 NO son términos semejantes: 2x lleva una variable y 6 es solo un número, así que no se pueden unir en un solo término. 2x + 6 ya está en su forma más simple; lo único que se puede hacer es factorizar: 2x + 6 = 2(x + 3). Probar con x = 5 lo confirma: 2(5) + 6 = 16, pero 8(5) = 40.",
         "correctWorkEs": "2x y 6 NO son términos semejantes — 2x tiene una variable y 6 es solo un número, así que no pueden combinarse en un solo término. 2x + 6 ya está simplificado. Podrías reescribirlo factorizando: 2x + 6 = 2(x + 3). Comprueba x = 5: 2(5) + 6 = 16, pero 8(5) = 40 — no son iguales, así que 8x está mal.",
         "hintsEs": [
           "¿2x y 6 son términos semejantes? Uno tiene variable y el otro no.",
           "Prueba sustituir x = 5 en 2x + 6 y en 8x. ¿Obtienes el mismo valor?"
-        ]
+        ],
+        "check": [
+          {
+            "role": "worked-step",
+            "kind": "different",
+            "left": "2x+6",
+            "right": "8x",
+            "variable": "x",
+            "at": 5
+          },
+          {
+            "role": "answer",
+            "kind": "equivalent",
+            "left": "2x+6",
+            "right": "2(x+3)"
+          }
+        ],
+        "storyWorld": "music-studio"
       }
     ],
     "approaching": [
@@ -1499,7 +1716,9 @@
         ]
       }
     ],
-    "commonMistake": "A common mistake in Equivalent Expressions is adding the exponents instead of the coefficients when combining like terms — writing 3x + 2x as 5x² instead of 5x. Remember: 3x means 3 groups of x and 2x means 2 more groups of x, so you add the coefficients (3 + 2 = 5) and keep the variable's power the same (x¹, not x²)."
+    "commonMistake": "A common mistake in Equivalent Expressions is adding the exponents instead of the coefficients when combining like terms — writing 3x + 2x as 5x² instead of 5x. Remember: 3x means 3 groups of x and 2x means 2 more groups of x, so you add the coefficients (3 + 2 = 5) and keep the variable's power the same (x¹, not x²).",
+    "storyWorld": "music-studio",
+    "spanishReviewStatus": "needs_review"
   },
   "connect": {
     "diagram": {
@@ -1874,6 +2093,45 @@
           "order-of-operations-left-to-right",
           "order-of-operations-left-to-right",
           null
+        ],
+        "check": [
+          {
+            "choiceIndex": 0,
+            "role": "answer",
+            "kind": "value-at",
+            "expression": "4n + 3",
+            "values": {
+              "n": 5
+            },
+            "expected": 23
+          },
+          {
+            "choiceIndex": 1,
+            "role": "distractor",
+            "kind": "different",
+            "left": "4n + 3",
+            "right": "27",
+            "variable": "n",
+            "at": 5
+          },
+          {
+            "choiceIndex": 2,
+            "role": "distractor",
+            "kind": "different",
+            "left": "4n + 3",
+            "right": "35",
+            "variable": "n",
+            "at": 5
+          },
+          {
+            "choiceIndex": 3,
+            "role": "distractor",
+            "kind": "different",
+            "left": "4n + 3",
+            "right": "45",
+            "variable": "n",
+            "at": 5
+          }
         ]
       },
       {
@@ -1912,11 +2170,47 @@
           "op-multiplied-instead-of-added",
           null,
           null
+        ],
+        "check": [
+          {
+            "choiceIndex": 0,
+            "role": "answer",
+            "kind": "equivalent",
+            "left": "x + 7",
+            "right": "x + 7"
+          },
+          {
+            "choiceIndex": 1,
+            "role": "distractor",
+            "kind": "different",
+            "left": "x + 7",
+            "right": "7x",
+            "variable": "x",
+            "at": 2
+          },
+          {
+            "choiceIndex": 2,
+            "role": "distractor",
+            "kind": "different",
+            "left": "x + 7",
+            "right": "x - 7",
+            "variable": "x",
+            "at": 2
+          },
+          {
+            "choiceIndex": 3,
+            "role": "distractor",
+            "kind": "different",
+            "left": "x + 7",
+            "right": "7 - x",
+            "variable": "x",
+            "at": 2
+          }
         ]
       },
       {
         "id": "warmup-6-6-3",
-        "stem": "A ticket costs $9. Which expression gives the cost of t tickets?",
+        "stem": "A music studio charges $9 per hour. Which expression gives the cost of t hours?",
         "choices": [
           "9t",
           "t + 9",
@@ -1924,32 +2218,70 @@
           "t ÷ 9"
         ],
         "correctIndex": 0,
-        "explanation": "Each ticket is $9, so t tickets cost 9 × t, written 9t.",
+        "explanation": "Each hour costs $9, so t hours cost 9 × t, written 9t.",
         "choiceFeedback": [
           "",
-          "Adding 9 only works for one extra ticket — each ticket costs $9, so multiply.",
-          "This adds t to 9 instead of multiplying — every ticket adds another $9, not just one unit.",
-          "Dividing by 9 would shrink the cost — buying more tickets should cost more, not less."
+          "Adding 9 only covers one extra hour — each hour costs $9, so multiply.",
+          "This adds t to 9 instead of multiplying — every hour adds another $9.",
+          "Dividing by 9 would shrink the cost — more studio hours cost more, not less."
         ],
         "choiceFeedbackEs": [
           "",
-          "Sumar 9 solo funcionaría para un boleto extra — cada boleto cuesta $9, así que hay que multiplicar.",
-          "Esto suma t a 9 en lugar de multiplicar — cada boleto agrega otros $9, no solo una unidad.",
-          "Dividir entre 9 reduciría el costo — comprar más boletos debería costar más, no menos."
+          "Sumar 9 solo cubre una hora más — cada hora cuesta $9, así que hay que multiplicar.",
+          "Esto suma t a 9 en vez de multiplicar: cada hora agrega otros $9.",
+          "Dividir entre 9 reduciría el costo: más horas de estudio cuestan más, no menos."
         ],
-        "stemEs": "Un boleto cuesta $9. ¿Qué expresión da el costo de t boletos?",
+        "stemEs": "Un estudio de música cobra $9 por hora. ¿Qué expresión representa el costo de t horas?",
         "choicesEs": [
           "9t",
           "t + 9",
           "9 + t",
           "t ÷ 9"
         ],
-        "explanationEs": "Cada boleto son $9, así que t boletos cuestan 9 × t, que se escribe 9t.",
+        "explanationEs": "Cada hora cuesta $9, así que t horas cuestan 9 × t, que se escribe 9t.",
         "misconceptionTags": [
           null,
           "op-added-instead-of-multiplied",
           "op-added-instead-of-multiplied",
           "op-divided-instead-of-multiplied"
+        ],
+        "storyWorld": "music-studio",
+        "spanishReviewStatus": "needs_review",
+        "check": [
+          {
+            "choiceIndex": 0,
+            "role": "answer",
+            "kind": "equivalent",
+            "left": "9t",
+            "right": "9t"
+          },
+          {
+            "choiceIndex": 1,
+            "role": "distractor",
+            "kind": "different",
+            "left": "9t",
+            "right": "t + 9",
+            "variable": "t",
+            "at": 2
+          },
+          {
+            "choiceIndex": 2,
+            "role": "distractor",
+            "kind": "different",
+            "left": "9t",
+            "right": "9 + t",
+            "variable": "t",
+            "at": 2
+          },
+          {
+            "choiceIndex": 3,
+            "role": "distractor",
+            "kind": "different",
+            "left": "9t",
+            "right": "t / 9",
+            "variable": "t",
+            "at": 2
+          }
         ]
       },
       {
@@ -1988,6 +2320,45 @@
           null,
           null,
           "order-of-operations-left-to-right"
+        ],
+        "check": [
+          {
+            "choiceIndex": 0,
+            "role": "answer",
+            "kind": "value-at",
+            "expression": "30 - 4y",
+            "values": {
+              "y": 6
+            },
+            "expected": 6
+          },
+          {
+            "choiceIndex": 1,
+            "role": "distractor",
+            "kind": "different",
+            "left": "30 - 4y",
+            "right": "20",
+            "variable": "y",
+            "at": 6
+          },
+          {
+            "choiceIndex": 2,
+            "role": "distractor",
+            "kind": "different",
+            "left": "30 - 4y",
+            "right": "24",
+            "variable": "y",
+            "at": 6
+          },
+          {
+            "choiceIndex": 3,
+            "role": "distractor",
+            "kind": "different",
+            "left": "30 - 4y",
+            "right": "156",
+            "variable": "y",
+            "at": 6
+          }
         ]
       }
     ]
@@ -2034,7 +2405,7 @@
     ]
   },
   "familyCheck": {
-    "stem": "Mom writes 5k + 7 + 2k − 3 for the cost of k bags of fruit. Which expression is equivalent?",
+    "stem": "The studio bill has two parts: 5k + 7 dollars for room rental and 2k − 3 dollars for equipment. Which expression simplifies the total?",
     "choices": [
       "7k + 10",
       "7k + 4",
@@ -2042,7 +2413,7 @@
       "52k"
     ],
     "correctIndex": 1,
-    "explanation": "5k + 2k = 7k and 7 − 3 = 4, so the simplified expression is 7k + 4.",
+    "explanation": "Combine the k-terms: 5k + 2k = 7k. Combine the constants: 7 − 3 = 4. The total is 7k + 4.",
     "choiceFeedback": [
       "7k is right, but the constants are 7 − 3 = 4, not 10. The −3 was added instead of subtracted.",
       "",
@@ -2054,14 +2425,14 @@
       "Combine each family separately — add the k coefficients, then handle 7 − 3. Never mix the families.",
       "Start with the k-terms: 5k + 2k. Add those coefficients, then combine 7 − 3 for the constant part."
     ],
-    "stemEs": "Mamá escribe 5k + 7 + 2k − 3 para el costo de k bolsas de fruta. ¿Qué expresión es equivalente?",
+    "stemEs": "La cuenta del estudio tiene dos partes: 5k + 7 dólares por el alquiler de la sala y 2k − 3 dólares por el equipo. ¿Qué expresión simplifica el total?",
     "choicesEs": [
       "7k + 10",
       "7k + 4",
       "10k + 7",
       "52k"
     ],
-    "explanationEs": "5k + 2k = 7k y 7 − 3 = 4, así que la expresión simplificada es 7k + 4.",
+    "explanationEs": "Combina los términos con k: 5k + 2k = 7k. Combina las constantes: 7 − 3 = 4. El total es 7k + 4.",
     "choiceFeedbackEs": [
       "7k está bien, pero las constantes son 7 − 3 = 4, no 10. El −3 se sumó en vez de restarse.",
       null,
@@ -2078,6 +2449,44 @@
       null,
       "op-multiplied-instead-of-added",
       null
+    ],
+    "storyWorld": "music-studio",
+    "spanishReviewStatus": "needs_review",
+    "check": [
+      {
+        "choiceIndex": 0,
+        "role": "distractor",
+        "kind": "different",
+        "left": "5k + 7 + 2k - 3",
+        "right": "7k + 10",
+        "variable": "k",
+        "at": 2
+      },
+      {
+        "choiceIndex": 1,
+        "role": "answer",
+        "kind": "equivalent",
+        "left": "5k + 7 + 2k - 3",
+        "right": "7k + 4"
+      },
+      {
+        "choiceIndex": 2,
+        "role": "distractor",
+        "kind": "different",
+        "left": "5k + 7 + 2k - 3",
+        "right": "10k + 7",
+        "variable": "k",
+        "at": 2
+      },
+      {
+        "choiceIndex": 3,
+        "role": "distractor",
+        "kind": "different",
+        "left": "5k + 7 + 2k - 3",
+        "right": "52k",
+        "variable": "k",
+        "at": 2
+      }
     ]
   },
   "familyKeyIdea": "Two expressions are equivalent when they always give the same answer. 3x + 2x + 10 and 5x + 10 are equivalent: try x = 2 and both equal 20.",

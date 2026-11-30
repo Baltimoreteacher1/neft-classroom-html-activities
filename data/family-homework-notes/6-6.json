@@ -11,23 +11,74 @@
   "conceptSteps": [
     {
       "stepNum": 1,
-      "en": "Read the problem: Dee writes 3x + 2x + 10 for the party cost. Eli writes 5x + 10. Are they equivalent?",
-      "es": "Lee el problema: Dee escribe 3x + 2x + 10 para el costo de la fiesta. Eli escribe 5x + 10. ¿Son equivalentes?"
+      "en": "Read the studio problem: Dee writes 3x + 2x + 10 for the rental cost. Eli writes 5x + 10. Are they equivalent?",
+      "es": "Lee el problema del estudio: Dee escribe 3x + 2x + 10 para el costo del alquiler. Eli escribe 5x + 10. ¿Son equivalentes?",
+      "check": [
+        {
+          "role": "worked-step",
+          "kind": "equivalent",
+          "left": "3x + 2x + 10",
+          "right": "5x + 10"
+        }
+      ],
+      "storyWorld": "music-studio"
     },
     {
       "stepNum": 2,
       "en": "Test a number, like x = 4. Dee's: 3(4) + 2(4) + 10 = 12 + 8 + 10 = 30.",
-      "es": "Prueba un número, como x = 4. La de Dee: 3(4) + 2(4) + 10 = 12 + 8 + 10 = 30."
+      "es": "Prueba un número, como x = 4. La de Dee: 3(4) + 2(4) + 10 = 12 + 8 + 10 = 30.",
+      "check": [
+        {
+          "role": "worked-step",
+          "kind": "value-at",
+          "expression": "3x + 2x + 10",
+          "values": {
+            "x": 4
+          },
+          "expected": 30
+        }
+      ],
+      "storyWorld": "music-studio"
     },
     {
       "stepNum": 3,
       "en": "Test Eli's with x = 4: 5(4) + 10 = 20 + 10 = 30. Both give 30, so far they match.",
-      "es": "Prueba la de Eli con x = 4: 5(4) + 10 = 20 + 10 = 30. Las dos dan 30; hasta ahora coinciden."
+      "es": "Prueba la de Eli con x = 4: 5(4) + 10 = 20 + 10 = 30. Las dos dan 30; hasta ahora coinciden.",
+      "check": [
+        {
+          "role": "worked-step",
+          "kind": "value-at",
+          "expression": "5x + 10",
+          "values": {
+            "x": 4
+          },
+          "expected": 30
+        }
+      ],
+      "storyWorld": "music-studio"
     },
     {
       "stepNum": 4,
       "en": "Add the like terms in Dee's: 3x + 2x = 5x, so Dee's is 5x + 10, the same as Eli's. Equivalent!",
-      "es": "Suma los términos semejantes en la de Dee: 3x + 2x = 5x, así que queda 5x + 10, igual que la de Eli. ¡Son equivalentes!"
+      "es": "Suma los términos semejantes en la de Dee: 3x + 2x = 5x, así que queda 5x + 10, igual que la de Eli. ¡Son equivalentes!",
+      "check": [
+        {
+          "role": "worked-step",
+          "kind": "equivalent",
+          "left": "3x + 2x + 10",
+          "right": "5x + 10"
+        },
+        {
+          "role": "worked-step",
+          "kind": "combine",
+          "terms": [
+            "3x",
+            "2x"
+          ],
+          "result": "5x"
+        }
+      ],
+      "storyWorld": "music-studio"
     }
   ],
   "watchFor": [
@@ -125,8 +176,8 @@
     "spotlight": {
       "titleEn": "Same price, two ways",
       "titleEs": "El mismo precio, de dos maneras",
-      "factEn": "A school store can write the cost of x pencils at $4 and x pens at $2 as 4x + 2x or as 6x. Both give the same total, and the short form is quicker to use.",
-      "factEs": "Una tienda escolar puede escribir el costo de x lápices a $4 y x plumas a $2 como 4x + 2x o como 6x. Las dos dan el mismo total, y la forma corta es más rápida de usar.",
+      "factEn": "A music studio can write the cost of x hours in Room A at $4 per hour and Room B at $2 per hour as 4x + 2x or as 6x. Both give the same total.",
+      "factEs": "Un estudio de música puede escribir el costo de x horas en la sala A a $4 por hora y en la sala B a $2 por hora como 4x + 2x o como 6x. Las dos expresiones dan el mismo total.",
       "icon": "🏷️"
     },
     "watchOut": {
@@ -152,8 +203,46 @@
       ],
       "correctIndex": 1,
       "hintEn": "Combine the like terms: add the numbers in front of x and keep the x.",
-      "hintEs": "Combina los términos semejantes: suma los números que están delante de x y conserva la x."
-    }
+      "hintEs": "Combina los términos semejantes: suma los números que están delante de x y conserva la x.",
+      "check": [
+        {
+          "choiceIndex": 0,
+          "role": "distractor",
+          "kind": "different",
+          "left": "5x + 2x",
+          "right": "10x",
+          "variable": "x",
+          "at": 1
+        },
+        {
+          "choiceIndex": 1,
+          "role": "answer",
+          "kind": "equivalent",
+          "left": "5x + 2x",
+          "right": "7x"
+        },
+        {
+          "choiceIndex": 2,
+          "role": "distractor",
+          "kind": "different",
+          "left": "5x + 2x",
+          "right": "7",
+          "variable": "x",
+          "at": 2
+        },
+        {
+          "role": "worked-step",
+          "kind": "combine",
+          "terms": [
+            "5x",
+            "2x"
+          ],
+          "result": "7x"
+        }
+      ],
+      "storyWorld": "music-studio"
+    },
+    "storyWorld": "music-studio"
   },
   "basicPractice": [
     {
@@ -196,7 +285,42 @@
         "¿Qué términos tienen la misma letra?",
         "Una constante no tiene letra.",
         "Busca dos términos con x."
-      ]
+      ],
+      "check": [
+        {
+          "choiceIndex": 0,
+          "role": "distractor",
+          "kind": "like-terms",
+          "left": "4x",
+          "right": "3",
+          "expected": false
+        },
+        {
+          "choiceIndex": 1,
+          "role": "answer",
+          "kind": "like-terms",
+          "left": "4x",
+          "right": "2x",
+          "expected": true
+        },
+        {
+          "choiceIndex": 2,
+          "role": "distractor",
+          "kind": "like-terms",
+          "left": "3",
+          "right": "2x",
+          "expected": false
+        },
+        {
+          "choiceIndex": 3,
+          "role": "distractor",
+          "kind": "like-terms",
+          "left": "4x + 3",
+          "right": "2x",
+          "expected": false
+        }
+      ],
+      "storyWorld": "music-studio"
     },
     {
       "type": "multiple-choice",
@@ -238,7 +362,44 @@
         "¿Qué se queda igual y qué se suma?",
         "6 de algo más 2 de lo mismo.",
         "Suma 6 y 2 y conserva la letra."
-      ]
+      ],
+      "check": [
+        {
+          "choiceIndex": 0,
+          "role": "distractor",
+          "kind": "different",
+          "left": "6y + 2y",
+          "right": "12y",
+          "variable": "y",
+          "at": 1
+        },
+        {
+          "choiceIndex": 1,
+          "role": "distractor",
+          "kind": "different",
+          "left": "6y + 2y",
+          "right": "8",
+          "variable": "y",
+          "at": 2
+        },
+        {
+          "choiceIndex": 2,
+          "role": "distractor",
+          "kind": "different",
+          "left": "6y + 2y",
+          "right": "62y",
+          "variable": "y",
+          "at": 1
+        },
+        {
+          "choiceIndex": 3,
+          "role": "answer",
+          "kind": "equivalent",
+          "left": "6y + 2y",
+          "right": "8y"
+        }
+      ],
+      "storyWorld": "music-studio"
     },
     {
       "type": "multiple-choice",
@@ -280,7 +441,53 @@
         "¿Qué términos tienen una a?",
         "Combina los términos con a. Deja la constante tal como está.",
         "5 + 2 = ?, luego conserva el 3."
-      ]
+      ],
+      "check": [
+        {
+          "role": "answer",
+          "kind": "equivalent",
+          "left": "5a + 3 + 2a",
+          "right": "7a + 3",
+          "choiceIndex": 0
+        },
+        {
+          "role": "distractor",
+          "kind": "different",
+          "left": "5a + 3 + 2a",
+          "right": "10a + 3",
+          "variable": "a",
+          "at": 1,
+          "choiceIndex": 1
+        },
+        {
+          "role": "distractor",
+          "kind": "different",
+          "left": "5a + 3 + 2a",
+          "right": "7a",
+          "variable": "a",
+          "at": 1,
+          "choiceIndex": 2
+        },
+        {
+          "role": "distractor",
+          "kind": "different",
+          "left": "5a + 3 + 2a",
+          "right": "15a",
+          "variable": "a",
+          "at": 1,
+          "choiceIndex": 3
+        },
+        {
+          "role": "worked-step",
+          "kind": "combine",
+          "terms": [
+            "5a",
+            "2a"
+          ],
+          "result": "7a"
+        }
+      ],
+      "storyWorld": "music-studio"
     },
     {
       "type": "multiple-choice",
@@ -322,7 +529,44 @@
         "¿Cuántas n hay en n sola?",
         "Piensa en n como 1n.",
         "Suma 4 y 1 y conserva la n."
-      ]
+      ],
+      "check": [
+        {
+          "choiceIndex": 0,
+          "role": "distractor",
+          "kind": "different",
+          "left": "4n + n",
+          "right": "4n^2",
+          "variable": "n",
+          "at": 2
+        },
+        {
+          "choiceIndex": 1,
+          "role": "distractor",
+          "kind": "different",
+          "left": "4n + n",
+          "right": "4n",
+          "variable": "n",
+          "at": 2
+        },
+        {
+          "choiceIndex": 2,
+          "role": "answer",
+          "kind": "equivalent",
+          "left": "4n + n",
+          "right": "5n"
+        },
+        {
+          "choiceIndex": 3,
+          "role": "distractor",
+          "kind": "different",
+          "left": "4n + n",
+          "right": "5",
+          "variable": "n",
+          "at": 2
+        }
+      ],
+      "storyWorld": "music-studio"
     },
     {
       "type": "multiple-choice",
@@ -360,7 +604,38 @@
         "¿Qué reemplaza a x y qué signo va junto a él?",
         "Sustituye 3 y escribe la multiplicación.",
         "Multiplica primero y luego suma 4."
-      ]
+      ],
+      "check": [
+        {
+          "choiceIndex": 0,
+          "role": "distractor",
+          "kind": "different",
+          "left": "2x + 4",
+          "right": "9",
+          "variable": "x",
+          "at": 3
+        },
+        {
+          "choiceIndex": 1,
+          "role": "answer",
+          "kind": "value-at",
+          "expression": "2x + 4",
+          "values": {
+            "x": 3
+          },
+          "expected": 10
+        },
+        {
+          "choiceIndex": 2,
+          "role": "distractor",
+          "kind": "different",
+          "left": "2x + 4",
+          "right": "27",
+          "variable": "x",
+          "at": 3
+        }
+      ],
+      "storyWorld": "music-studio"
     },
     {
       "type": "multiple-choice",
@@ -379,8 +654,8 @@
         "No son equivalentes"
       ],
       "correctIndex": 3,
-      "explanation": "They are not equivalent. When x = 2 they give different values, 9 and 10, so they cannot always match.",
-      "explanationEs": "No son equivalentes. Cuando x = 2 dan valores distintos, 9 y 10, así que no pueden coincidir siempre.",
+      "explanation": "They are not equivalent. When x = 2, the expressions give different values, 9 and 10, so they cannot always match.",
+      "explanationEs": "No son equivalentes. Cuando x = 2, las expresiones dan valores distintos: 9 y 10. Por eso, no siempre coinciden.",
       "choiceFeedback": [
         "Equivalent expressions give the same value every time. These give 9 and 10.",
         "Only 4x + 1 equals 9. The other equals 10.",
@@ -402,7 +677,46 @@
         "¿9 y 10 son el mismo número?",
         "Las expresiones equivalentes deben coincidir para todo valor de x.",
         "Una sola diferencia basta para responder."
-      ]
+      ],
+      "check": [
+        {
+          "choiceIndex": 0,
+          "role": "distractor",
+          "kind": "different",
+          "left": "4x + 1",
+          "right": "5x",
+          "variable": "x",
+          "at": 2
+        },
+        {
+          "choiceIndex": 1,
+          "role": "distractor",
+          "kind": "different",
+          "left": "5x",
+          "right": "9",
+          "variable": "x",
+          "at": 2
+        },
+        {
+          "choiceIndex": 2,
+          "role": "distractor",
+          "kind": "different",
+          "left": "4x + 1",
+          "right": "5x",
+          "variable": "x",
+          "at": 2
+        },
+        {
+          "choiceIndex": 3,
+          "role": "answer",
+          "kind": "different",
+          "left": "4x + 1",
+          "right": "5x",
+          "variable": "x",
+          "at": 2
+        }
+      ],
+      "storyWorld": "music-studio"
     }
   ],
   "bridge": {
@@ -429,11 +743,11 @@
     },
     "hook": {
       "style": "receipt",
-      "en": "A party costs $3 per guest for food, $2 per guest for drinks, and $10 for decorations. Dee writes 3x + 2x + 10. Eli writes 5x + 10. Do they always get the same cost?",
-      "es": "Una fiesta cuesta $3 por invitado en comida, $2 por invitado en bebidas y $10 en decoraciones. Dee escribe 3x + 2x + 10. Eli escribe 5x + 10. ¿Siempre obtienen el mismo costo?",
+      "en": "A music studio charges $3 per hour for room time, $2 per hour for equipment, and $10 for setup. Dee writes 3x + 2x + 10. Eli writes 5x + 10. Do they always get the same cost?",
+      "es": "Un estudio de música cobra $3 por hora de uso de la sala, $2 por hora por el equipo y $10 por preparar todo. Dee escribe 3x + 2x + 10. Eli escribe 5x + 10. ¿Siempre obtienen el mismo costo?",
       "guess": {
-        "en": "Make a guess first: with 4 guests, will Dee and Eli match?",
-        "es": "Primero adivina: con 4 invitados, ¿coincidirán Dee y Eli?"
+        "en": "Make a guess first: with 4 hours, will Dee and Eli match?",
+        "es": "Primero adivina: con 4 horas, ¿coincidirán Dee y Eli?"
       },
       "reveal": {
         "en": "Yes! With x = 4, Dee gets 12 + 8 + 10 = 30. Eli gets 20 + 10 = 30. 3x + 2x is just 5x, so they always match.",
@@ -481,8 +795,8 @@
     },
     "transfer": {
       "stem": {
-        "en": "A car wash charges $2 per car to vacuum and $5 per car to wash, plus a $3 setup fee. For y cars, Marcus writes 2y + 5y + 3. Which expression is equivalent to his?",
-        "es": "Un autolavado cobra $2 por carro por aspirar y $5 por carro por lavar, más una cuota de $3 de preparación. Para y carros, Marcus escribe 2y + 5y + 3. ¿Cuál expresión es equivalente a la suya?"
+        "en": "A music studio charges $2 per hour for room time and $5 per hour for equipment, plus a $3 setup fee. For y hours, Marcus writes 2y + 5y + 3. Which expression is equivalent?",
+        "es": "Un estudio de música cobra $2 por hora de uso de la sala y $5 por hora por el equipo, más $3 por preparar todo. Para y horas, Marcus escribe 2y + 5y + 3. ¿Qué expresión es equivalente?"
       },
       "choices": [
         {
@@ -511,7 +825,44 @@
       "calc": {
         "expr": "2 + 5",
         "value": 7
-      }
+      },
+      "check": [
+        {
+          "choiceIndex": 0,
+          "role": "distractor",
+          "kind": "different",
+          "left": "2y + 5y + 3",
+          "right": "10y + 3",
+          "variable": "y",
+          "at": 2
+        },
+        {
+          "choiceIndex": 1,
+          "role": "distractor",
+          "kind": "different",
+          "left": "2y + 5y + 3",
+          "right": "10y",
+          "variable": "y",
+          "at": 2
+        },
+        {
+          "choiceIndex": 2,
+          "role": "answer",
+          "kind": "equivalent",
+          "left": "2y + 5y + 3",
+          "right": "7y + 3"
+        },
+        {
+          "role": "worked-step",
+          "kind": "combine",
+          "terms": [
+            "2y",
+            "5y"
+          ],
+          "result": "7y"
+        }
+      ],
+      "storyWorld": "music-studio"
     },
     "glitch": null,
     "spiral": [
@@ -534,7 +885,38 @@
         "calc": {
           "expr": "3 * 5 + 4",
           "value": 19
-        }
+        },
+        "check": [
+          {
+            "choiceIndex": 0,
+            "role": "distractor",
+            "kind": "different",
+            "left": "3n + 4",
+            "right": "12",
+            "variable": "n",
+            "at": 5
+          },
+          {
+            "choiceIndex": 1,
+            "role": "answer",
+            "kind": "value-at",
+            "expression": "3n + 4",
+            "values": {
+              "n": 5
+            },
+            "expected": 19
+          },
+          {
+            "choiceIndex": 2,
+            "role": "distractor",
+            "kind": "different",
+            "left": "3n + 4",
+            "right": "35",
+            "variable": "n",
+            "at": 5
+          }
+        ],
+        "storyWorld": "music-studio"
       },
       {
         "from": "6-4",
@@ -555,19 +937,48 @@
         "calc": {
           "expr": "4 + 2 * 3 * 3",
           "value": 22
-        }
+        },
+        "check": [
+          {
+            "choiceIndex": 0,
+            "role": "answer",
+            "kind": "value-at",
+            "expression": "4 + 2 * 3^2",
+            "values": {},
+            "expected": 22
+          },
+          {
+            "choiceIndex": 1,
+            "role": "distractor",
+            "kind": "different",
+            "left": "4 + 2 * 3^2",
+            "right": "54",
+            "variable": "x",
+            "at": 1
+          },
+          {
+            "choiceIndex": 2,
+            "role": "distractor",
+            "kind": "different",
+            "left": "4 + 2 * 3^2",
+            "right": "16",
+            "variable": "x",
+            "at": 1
+          }
+        ],
+        "storyWorld": "music-studio"
       }
     ],
     "kitchenTable": {
-      "en": "Say a number of party guests, like 3. Ask your student to work out Dee's cost and Eli's cost out loud. Do they match? Try one more number.",
-      "es": "Digan una cantidad de invitados, como 3. Pidan a su estudiante que calcule en voz alta el costo de Dee y el de Eli. ¿Coinciden? Prueben con otro número."
+      "en": "Choose a number of hours, like 3. Ask your learner to find the studio cost with both expressions. Do they match? Try another number.",
+      "es": "Elijan una cantidad de horas, como 3. Pidan a su estudiante que calcule el costo del estudio con las dos expresiones. ¿Coinciden? Prueben otra cantidad."
     },
     "vocab": [
       {
         "term": "Equivalent Expressions",
         "example": {
-          "en": "3x + 2x + 10 and 5x + 10 are equivalent. They match for every number of guests.",
-          "es": "3x + 2x + 10 y 5x + 10 son equivalentes. Coinciden con cualquier cantidad de invitados."
+          "en": "3x + 2x + 10 and 5x + 10 give the same cost for any hours.",
+          "es": "El costo del estudio 3x + 2x + 10 y la forma corta 5x + 10 coinciden con cualquier cantidad de horas."
         },
         "nonExample": {
           "en": "3x + 10 and 5x + 10 are not equivalent. At x = 4 they give 22 and 30.",
@@ -626,8 +1037,8 @@
       {
         "term": "Coefficient",
         "example": {
-          "en": "In 3x, the coefficient is 3. It is the food cost for each guest.",
-          "es": "En 3x, el coeficiente es 3. Es el costo de la comida por invitado."
+          "en": "In 3x, the coefficient is 3. It is the room cost for each hour.",
+          "es": "En 3x, el coeficiente es 3. Es el costo de la sala por cada hora."
         },
         "nonExample": {
           "en": "The 10 is not a coefficient. It has no letter.",
@@ -697,6 +1108,9 @@
           "value": 5
         }
       }
-    ]
-  }
+    ],
+    "storyWorld": "music-studio"
+  },
+  "storyWorld": "music-studio",
+  "spanishReviewStatus": "needs_review"
 }
