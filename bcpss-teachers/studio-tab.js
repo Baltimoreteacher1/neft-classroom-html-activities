@@ -173,8 +173,11 @@ async function fillLessons(host, unitId, wida) {
     const res = await fetch(`/api/bcpss/units/${encodeURIComponent(unitId)}/lessons`);
     const data = res.ok ? await res.json() : null;
     const lessons = data?.lessons || [];
+    const provenance = data?.source
+      ? "Publisher-verified lesson sequence. Language companions and linked activities are supplemental resources."
+      : "Supplemental lesson companions. Source and sequence verification are not available.";
     host.innerHTML = lessons.length
-      ? `${toolbar("sttLessH", "Lessons", "lessons")}<ol class="stt-list">${lessons.map((l) => lessonRow(l, unitId, wida)).join("")}</ol>`
+      ? `<p class="stt-provenance" role="note">${esc(provenance)}</p>${toolbar("sttLessH", "Lesson companions", "lessons")}<ol class="stt-list">${lessons.map((l) => lessonRow(l, unitId, wida)).join("")}</ol>`
       : "";
   } catch {
     host.innerHTML = "";
@@ -211,7 +214,7 @@ function bindSection(section, unitId, wida) {
   });
 }
 
-export function renderStudioTab(panel, { detail, wida }) {
+export function renderStudioTab(panel, { detail, wida, lesson = null, lessonSetSource = "" }) {
   const studio = detail?.studio;
   const unit = detail?.unit;
   if (!studio || !unit) {
@@ -223,6 +226,24 @@ export function renderStudioTab(panel, { detail, wida }) {
     n: studio.activities.filter((a) => a.domain === d).length,
   })).filter((x) => x.n);
   const rows = studio.activities.map((a, i) => activityRow(a, i, unit.id, wida)).join("");
+  const lessonActivities = lesson?.studio_activities || lesson?.activities || [];
+  const relatedRows = lesson
+    ? lessonActivities.map((link) => {
+        const activity = studio.activities[Number(link.n) - 1];
+        if (!activity) return "";
+        const reason = link.how === "terms"
+          ? `Shared terms: ${(link.terms || []).map(esc).join(", ") || "lesson vocabulary"}`
+          : link.how === "topic"
+            ? "Shared topic or concept"
+            : "Uses a lesson concept";
+        const pick = { kind: "sa", index: Number(link.n), title: activity.title };
+        return `<li class="stt-related-row"><div class="stt-related-row__copy"><b>${esc(activity.title)}</b><small>Supplemental connection · ${reason}</small></div><div class="stt-related-row__actions"><input type="checkbox" class="stt-check" data-pick ${assignAttrs(pick)} aria-label="Select ${esc(activity.title)}" /><a class="stt-play" href="${studioUrl(unit.id, wida, Number(link.n))}">Open activity</a>${assignBtn("Assign", pick)}</div></li>`;
+      }).filter(Boolean).join("")
+    : "";
+  const lessonProvenance = "The lesson sequence is publisher-verified. Activity connections below remain supplemental; each shows the content signal used to surface it.";
+  const relatedSection = lesson
+    ? `<section class="stt-related" aria-labelledby="sttRelatedH"><div><p class="stt-related__kicker">Selected companion · ${esc(lesson.sequence)} in this set</p><h3 id="sttRelatedH">${esc(lesson.title)}</h3><p>${esc(lesson.function || lesson.klu || "Language practice")} · ${esc(lesson.minutes || "—")} min · WIDA ${esc(({ "1_2": "Levels 1–2", "3_4": "Levels 3–4", "5_6": "Levels 5–6" })[wida] || wida)}</p><p class="stt-provenance" role="note">${esc(lessonProvenance)}</p></div>${relatedRows ? `<ol class="stt-list stt-list--related">${relatedRows}</ol>` : `<p class="stt-related__empty">No supplemental activity has a strong connection recorded for this companion. Browse the unit activity library below.</p>`}</section>`
+    : "";
   panel.innerHTML = `
     <div class="stt">
       <section class="stt-hero" aria-labelledby="sttHeroH">
@@ -236,8 +257,10 @@ export function renderStudioTab(panel, { detail, wida }) {
           ${assignBtn("Assign whole studio", { kind: "su" })}
         </div>
       </section>${writingLabCard(detail, wida)}
+      ${relatedSection}
       <section aria-labelledby="sttListH" data-section="activities">
-        ${toolbar("sttListH", "All activities", "activities")}
+        ${toolbar("sttListH", lesson ? "Unit activity library" : "All unit activities", "activities")}
+        ${lesson ? `<p class="stt-provenance">The full unit library stays available; the lesson connections above are supplemental.</p>` : ""}
         <ol class="stt-list">${rows}</ol>
       </section>
       <section data-section="lessons" aria-live="polite"></section>${routinesSection(detail, wida)}

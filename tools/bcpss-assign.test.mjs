@@ -230,3 +230,50 @@ test("the unit shelf offers Assign on student work and never on answer keys or t
   );
   assert.ok(panel.querySelectorAll("[data-pick]").length === 2);
 });
+
+test("the active lesson shows only transparently labeled supplemental connections", async () => {
+  const dom = new JSDOM("<!doctype html><div id=p></div>");
+  globalThis.document = dom.window.document;
+  globalThis.fetch = async () => Response.json({ lessons: [] });
+  const { renderStudioTab } = await import("../bcpss-teachers/studio-tab.js");
+  const panel = document.getElementById("p");
+  const activities = [
+    {
+      title: "Ratio Language Match",
+      mission: "Match ratio language",
+      domain: "Vocabulary",
+      minutes: 8,
+      grouping: "solo",
+    },
+    {
+      title: "Unrelated Review",
+      mission: "Review",
+      domain: "Reading",
+      minutes: 6,
+      grouping: "pairs",
+    },
+  ];
+  renderStudioTab(panel, {
+    detail: { unit: { id: "g6-math-u2" }, studio: { activities } },
+    wida: "3_4",
+    lessonSetSource: "draft_standards_based",
+    lesson: {
+      id: "g6-math-u2-l01",
+      sequence: 1,
+      title: "Describe a ratio with for every and to",
+      function: "describe a ratio in order",
+      minutes: 12,
+      studio_activities: [{ n: 1, how: "terms", terms: ["ratio"] }],
+    },
+  });
+  const focus = panel.querySelector(".stt-related");
+  assert.match(focus.textContent, /lesson sequence is publisher-verified/i);
+  assert.match(focus.textContent, /connections below remain supplemental/i);
+  assert.match(focus.textContent, /Ratio Language Match/);
+  assert.match(focus.textContent, /Supplemental connection · Shared terms: ratio/);
+  assert.doesNotMatch(focus.textContent, /Unrelated Review/);
+  assert.match(
+    panel.querySelector('[data-section="activities"]').textContent,
+    /full unit library stays available/,
+  );
+});

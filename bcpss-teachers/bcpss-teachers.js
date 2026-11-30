@@ -47,6 +47,7 @@ const TAB_ALIASES = {
   evidence: "family",
 };
 const PUBLIC_SITE_ORIGIN = "https://thelanguagepage.com";
+const RESUME_CONTEXT_KEY = "bcpssTeachers:v1:lastLessonContext";
 
 const SAMPLE_PASSAGES = {
   math: "A bakery uses 3 cups of flour for every 2 batches of rolls. If the baker needs to make 15 batches of rolls for a school event, determine how many cups of flour are required. Explain your reasoning using an equivalent ratio or unit rate.",
@@ -64,6 +65,9 @@ const state = {
   unitSearch: "",
   kluFilter: "All",
   detail: null,
+  lessons: [],
+  lessonSetSource: "",
+  lessonId: "",
   planMode: false,
   pinnedPlan: null,
   deconstructResult: null,
@@ -434,6 +438,7 @@ function blueprintOf(conn) {
 function applyWidaTier(next) {
   if (!next || next === state.wida || !WIDA_TIERS.some((t) => t.key === next)) return;
   state.wida = next;
+  rememberLessonContext();
   syncUrl();
   syncSummaryBar();
   // Panels redraw at once; keep the reader exactly where they were.
@@ -493,9 +498,104 @@ function syncUrl() {
     url.searchParams.delete("unit");
     url.searchParams.delete("unitId");
   }
+  if (state.lessonId) url.searchParams.set("lesson", state.lessonId);
+  else url.searchParams.delete("lesson");
   url.searchParams.set("wida", state.wida);
   url.searchParams.set("tab", state.tab === "family" && state.familySubview === "deconstruct" ? "deconstruct" : state.tab);
   history.replaceState(null, "", url.pathname + url.search);
+}
+
+function savedLessonContext() {
+  try {
+    const value = JSON.parse(localStorage.getItem(RESUME_CONTEXT_KEY) || "null");
+    if (!value || typeof value !== "object") return null;
+    if (!value.unitId || !value.lessonId || !GRADES.includes(String(value.grade))) return null;
+    if (!SUBJECTS.includes(value.subject)) return null;
+    return value;
+  } catch {
+    return null;
+  }
+}
+
+function rememberLessonContext() {
+  if (!state.lessonId || !state.unitId) return;
+  try {
+    localStorage.setItem(RESUME_CONTEXT_KEY, JSON.stringify({
+      grade: state.grade,
+      subject: state.subject,
+      unitId: state.unitId,
+      lessonId: state.lessonId,
+      lessonTitle: state.lessons.find((lesson) => lesson.id === state.lessonId)?.title || "",
+      wida: state.wida,
+      tab: state.tab,
+      savedAt: Date.now(),
+    }));
+  } catch {
+    // URL-based lesson links continue to work when storage is unavailable.
+  }
+}
+
+function renderLessonContext() {
+  const bar = $("#lessonContextBar");
+  const resume = $("#quickResume");
+  const hasUnit = Boolean(state.detail?.unit);
+  if (bar) bar.hidden = !hasUnit || !state.lessons.length;
+  if (resume) resume.hidden = hasUnit;
+  if (!hasUnit || !state.lessons.length) {
+    const last = savedLessonContext();
+    const label = $("#quickResumeLabel");
+    if (resume && last) {
+      resume.hidden = false;
+      if (label) label.textContent = `Last lesson: ${last.grade === "K" ? "Kindergarten" : `Grade ${last.grade}`} · ${last.subject} · ${last.lessonTitle || last.lessonId}`;
+    }
+    return;
+  }
+  const select = $("#lessonContextSelect");
+  const lesson = state.lessons.find((item) => item.id === state.lessonId);
+  if (select) {
+    select.replaceChildren(new Option("Choose a lesson", ""));
+    for (const item of state.lessons) {
+      select.add(new Option(`Companion ${item.sequence}: ${item.title}`, item.id));
+    }
+    select.value = state.lessonId;
+  }
+  const source = state.lessonSetSource;
+  const status = source
+    ? "Publisher-verified lesson sequence · language companion and linked activities are supplemental resources."
+    : "Supplemental lesson resource · source or publisher alignment is not verified.";
+  const provenance = $("#lessonContextProvenance");
+  if (provenance) provenance.textContent = status;
+  const detail = $("#lessonContextDetail");
+  if (detail) {
+    detail.textContent = lesson
+      ? `Companion ${lesson.sequence} of this set · Language focus: ${lesson.function || lesson.klu || "supplemental practice"} · ${lesson.minutes || "—"} min · WIDA ${WIDA_TIERS.find((t) => t.key === state.wida)?.label || state.wida}`
+      : `${state.lessons.length} lesson companions · select the lesson you are teaching.`;
+  }
+  const index = lesson ? state.lessons.indexOf(lesson) : -1;
+  const prev = $("#previousLessonBtn");
+  const next = $("#nextLessonBtn");
+  if (prev) prev.disabled = index <= 0;
+  if (next) next.disabled = index < 0 || index >= state.lessons.length - 1;
+  renderQuickResumeVisibility();
+}
+
+function renderQuickResumeVisibility() {
+  const resume = $("#quickResume");
+  const last = savedLessonContext();
+  if (!resume || state.detail?.unit) return;
+  resume.hidden = !last;
+  if (last) {
+    const label = $("#quickResumeLabel");
+    if (label) label.textContent = `Last lesson: ${last.grade === "K" ? "Kindergarten" : `Grade ${last.grade}`} · ${last.subject} · ${last.lessonTitle || last.lessonId}`;
+  }
+}
+
+function chooseLesson(lessonId) {
+  if (lessonId && !state.lessons.some((lesson) => lesson.id === lessonId)) return;
+  state.lessonId = lessonId;
+  if (lessonId) rememberLessonContext();
+  renderWorkspace();
+  if (lessonId) announce(`Lesson context selected: ${state.lessons.find((lesson) => lesson.id === lessonId)?.title || "lesson"}. Related resources are supplemental.`);
 }
 
 function updateSubjectLabels() {
@@ -626,7 +726,7 @@ async function fetchJson(url, options) {
   return data;
 }
 
-async function loadUnits(preferredUnitId = "") {
+async function loadUnits(preferredUnitId = "", preferredLessonId = "") {
   const strip = $("#unitStrip");
   if (!hasSelection()) {
     showSelectionPrompt();
@@ -650,17 +750,24 @@ async function loadUnits(preferredUnitId = "") {
       preferredUnitId && state.units.some((u) => u.id === preferredUnitId)
         ? preferredUnitId
         : state.units[0].id;
-    await selectUnit(targetId);
+    await selectUnit(targetId, { preferredLessonId: targetId === preferredUnitId ? preferredLessonId : "" });
   } catch (err) {
     strip.innerHTML = `<div class="bh-error" role="alert">Unable to load BCPSS units: ${esc(err.message)}</div>`;
   }
 }
 
-async function selectUnit(unitId, { skipFetchIfLoaded = false, userInitiated = false } = {}) {
+async function selectUnit(unitId, { skipFetchIfLoaded = false, userInitiated = false, preferredLessonId = "" } = {}) {
+  const previousUnitId = state.unitId;
+  const requestedLessonId = preferredLessonId || (previousUnitId === unitId ? state.lessonId : "");
   state.unitId = unitId;
+  if (previousUnitId !== unitId) state.lessonId = "";
   renderUnitStrip();
   syncUrl();
   if (skipFetchIfLoaded && state.detail?.unit?.id === unitId) {
+    if (requestedLessonId && state.lessons.some((lesson) => lesson.id === requestedLessonId)) {
+      state.lessonId = requestedLessonId;
+      rememberLessonContext();
+    }
     renderWorkspace();
     if (userInitiated) {
       focusAndAnnounceWorkspace(state.detail.unit);
@@ -674,8 +781,15 @@ async function selectUnit(unitId, { skipFetchIfLoaded = false, userInitiated = f
   $("#panel-reading").innerHTML = `<div class="bh-loading" role="status">Loading vocabulary reading…</div>`;
   $("#panel-create").innerHTML = `<div class="bh-loading" role="status">Loading Teacher Creation Studio…</div>`;
   try {
-    const detail = await fetchJson(`/api/bcpss/units/${encodeURIComponent(unitId)}`);
+    const [detail, lessonData] = await Promise.all([
+      fetchJson(`/api/bcpss/units/${encodeURIComponent(unitId)}`),
+      fetchJson(`/api/bcpss/units/${encodeURIComponent(unitId)}/lessons`).catch(() => null),
+    ]);
     state.detail = detail;
+    state.lessons = Array.isArray(lessonData?.lessons) ? lessonData.lessons : [];
+    state.lessonSetSource = String(lessonData?.source || "");
+    state.lessonId = state.lessons.some((lesson) => lesson.id === requestedLessonId) ? requestedLessonId : "";
+    if (state.lessonId) rememberLessonContext();
     state.selectorCollapsed = true;
     renderWorkspace();
     if (userInitiated && detail?.unit) {
@@ -964,6 +1078,12 @@ function showSelectionPrompt() {
 }
 
 function renderEmptyWorkspace() {
+  state.lessons = [];
+  state.lessonSetSource = "";
+  state.lessonId = "";
+  const lessonContext = $("#lessonContextBar");
+  if (lessonContext) lessonContext.hidden = true;
+  renderQuickResumeVisibility();
   $("#workspaceTitle").textContent = "No unit selected";
   $("#workspaceMeta").textContent = "";
   const mastheadEl = $("#workspacePublisherMasthead");
@@ -1127,6 +1247,7 @@ function renderWorkspace() {
   }
 
   renderResourceExportBar();
+  renderLessonContext();
   syncSummaryBar();
   $("#printKitBtn").disabled = false;
   $("#sharePlanBtn").disabled = false;
@@ -1135,8 +1256,9 @@ function renderWorkspace() {
 }
 
 function renderTabPanels() {
-  const { detail, wida } = state;
-  renderStudioTab($("#panel-studio"), { detail, wida });
+  const { detail, wida, lessonId } = state;
+  const lesson = state.lessons.find((item) => item.id === lessonId) || null;
+  renderStudioTab($("#panel-studio"), { detail, wida, lesson, lessonSetSource: state.lessonSetSource });
   renderOverview($("#panel-overview"), { detail, wida });
   renderCompanionTab($("#panel-plan"), {
     detail,
@@ -1426,6 +1548,7 @@ function setActiveTab(tabName, { focusTab = false } = {}) {
   }
   if (!VALID_TABS.includes(resolved)) resolved = DEFAULT_TAB;
   state.tab = resolved;
+  rememberLessonContext();
   for (const name of VALID_TABS) {
     const btn = $(`#tab-${name}`);
     const panel = $(`#panel-${name}`);
@@ -1616,6 +1739,30 @@ function selectSubject(nextSubject) {
 }
 
 function bindEvents() {
+  $("#lessonContextSelect")?.addEventListener("change", (event) => chooseLesson(event.target.value));
+  $("#previousLessonBtn")?.addEventListener("click", () => {
+    const index = state.lessons.findIndex((lesson) => lesson.id === state.lessonId);
+    if (index > 0) chooseLesson(state.lessons[index - 1].id);
+  });
+  $("#nextLessonBtn")?.addEventListener("click", () => {
+    const index = state.lessons.findIndex((lesson) => lesson.id === state.lessonId);
+    if (index >= 0 && index < state.lessons.length - 1) chooseLesson(state.lessons[index + 1].id);
+  });
+  $("#quickResumeBtn")?.addEventListener("click", async () => {
+    const last = savedLessonContext();
+    if (!last) return;
+    state.grade = last.grade;
+    state.subject = last.subject;
+    state.wida = WIDA_TIERS.some((tier) => tier.key === last.wida) ? last.wida : "3_4";
+    state.tab = VALID_TABS.includes(last.tab) ? last.tab : DEFAULT_TAB;
+    updateSubjectLabels();
+    await loadUnits(last.unitId, last.lessonId);
+    $("#workspaceSection").scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "start",
+    });
+  });
+
   // Reading Comfort & Display Popover
   $(".bh-comfort-popover")?.addEventListener("click", (e) => {
     if (e.target.closest("#resetComfortBtn")) {
@@ -1978,7 +2125,8 @@ async function init() {
   const q = new URLSearchParams(window.location.search);
   const qGrade = q.get("grade");
   const qSubject = q.get("subject");
-  const qUnitId = q.get("unit") || q.get("unitId") || "";
+  const qLessonId = q.get("lesson") || "";
+  const qUnitId = q.get("unit") || q.get("unitId") || (qLessonId ? qLessonId.replace(/-l\d+$/i, "") : "");
   const qWida = q.get("wida");
   const qTab = q.get("tab");
 
@@ -2019,7 +2167,7 @@ async function init() {
   $("#subjectSelect").value = state.subject;
   setActiveTab(state.tab);
 
-  if (hasSelection()) await loadUnits(qUnitId);
+  if (hasSelection()) await loadUnits(qUnitId, qLessonId);
   else showSelectionPrompt();
 }
 

@@ -5,6 +5,7 @@
 import { readFile, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
+import { BCPSS_UNITS } from "../../data/bcpss-curriculum-seed.mjs";
 import { getUnitDetail } from "../../functions/_lib/bcpss/db.js";
 import { onRequest as lessonRoute } from "../../functions/api/bcpss/lessons/[lessonId].js";
 import { onRequest as unitLessonsRoute } from "../../functions/api/bcpss/units/[unitId]/lessons.js";
@@ -20,6 +21,7 @@ const TYPES = {
   ".woff2": "font/woff2",
 };
 const UNIT_API = /^\/api\/bcpss\/units\/([a-zA-Z0-9_-]{2,80})$/;
+const UNITS_API = "/api/bcpss/units";
 const UNIT_LESSONS_API = /^\/api\/bcpss\/units\/([a-zA-Z0-9_-]{2,80})\/lessons$/;
 const LESSON_API = /^\/api\/bcpss\/lessons\/([a-z0-9-]{6,40})$/;
 
@@ -37,7 +39,8 @@ export async function startStudioServer(root) {
   const server = createServer(async (req, res) => {
     try {
       if (req.method !== "GET") return send(res, 405, "text/plain", "method not allowed");
-      const { pathname } = new URL(req.url, "http://127.0.0.1");
+      const url = new URL(req.url, "http://127.0.0.1");
+      const { pathname } = url;
       // The lesson endpoints are the real Pages Functions handlers, called directly.
       const viaHandler = async (route, params) => {
         const r = await route({
@@ -57,6 +60,15 @@ export async function startStudioServer(root) {
         return detail
           ? send(res, 200, TYPES[".json"], JSON.stringify(detail))
           : send(res, 404, "text/plain", "unit not found");
+      }
+      if (pathname === UNITS_API) {
+        const grade = url.searchParams.get("grade") || "";
+        const subject = url.searchParams.get("subject") || "";
+        const units = BCPSS_UNITS.filter(
+          (unit) =>
+            (!grade || String(unit.grade) === grade) && (!subject || unit.subject === subject),
+        );
+        return send(res, 200, TYPES[".json"], JSON.stringify({ units }));
       }
       let file = normalize(join(root, decodeURIComponent(pathname)));
       if (file !== root && !file.startsWith(root + sep))

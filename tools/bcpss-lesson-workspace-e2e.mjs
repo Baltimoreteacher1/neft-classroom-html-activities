@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+// Representative teacher workflow for the lesson-aware BCPSS workspace.
+import assert from "node:assert/strict";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import AxeBuilder from "@axe-core/playwright";
+import { startStudioServer } from "./lib/bcpss-studio-serve.mjs";
+import { skipExit } from "./lib/skip-exit.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const UNIT = "g6-math-u2";
+const FIRST = `${UNIT}-l01`;
+const SECOND = `${UNIT}-l02`;
+let browser;
+try {
+  const { chromium } = await import("playwright");
+  browser = await chromium.launch(
+    process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
+  );
+} catch (error) {
+  process.exit(
+    skipExit(
+      `Chromium unavailable (${String(error.message).split("\n")[0]})`,
+      "Install Playwright Chromium or set PW_CHROMIUM_PATH.",
+    ),
+  );
+}
+const server = await startStudioServer(ROOT);
+const errors = [];
+try {
+  const context = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const page = await context.newPage();
+  page.on("pageerror", (error) => {
+    if (!/web-vitals/.test(error.message)) errors.push(error.message);
+  });
+  await page.goto(
+    `${server.origin}/bcpss-teachers/?grade=6&subject=Math&unit=${UNIT}&lesson=${FIRST}&wida=3_4&tab=studio`,
+    { waitUntil: "domcontentloaded" },
+  );
+  await page.locator("#lessonContextSelect").waitFor({ state: "visible", timeout: 15000 });
+  assert.equal(
+    await page.locator("#lessonContextSelect").inputValue(),
+    FIRST,
+    "deep link restores the selected companion",
+  );
+  assert.match(
+    await page.locator("#lessonContextProvenance").innerText(),
+    /Publisher-verified lesson sequence/,
+    "publisher sequence verification is visible",
+  );
+  assert.match(await page.locator("#sttRelatedH").innerText(), /Describe a ratio/);
+  assert.ok(
+    (await page.locator(".stt-related-row").count()) > 0,
+    "lesson-specific supplemental connections render",
+  );
+  const accessibility = await new AxeBuilder({ page }).include("#lessonContextBar").analyze();
+  assert.deepEqual(
+    accessibility.violations,
+    [],
+    "lesson navigator has no axe accessibility violations",
+  );
+  assert.equal(new URL(page.url()).searchParams.get("lesson"), FIRST);
+
+  await page.locator("#nextLessonBtn").click();
+  await page.waitForFunction(
+    (lesson) => new URL(location.href).searchParams.get("lesson") === lesson,
+    SECOND,
+  );
+  assert.equal(
+    await page.locator("#lessonContextSelect").inputValue(),
+    SECOND,
+    "next navigation updates the active companion",
+  );
+  assert.equal(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("bcpssTeachers:v1:lastLessonContext")).lessonId,
+    ),
+    SECOND,
+    "resume state stays local",
+  );
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    ),
+    false,
+    "mobile workspace has no horizontal overflow",
+  );
+
+  await page.goto(`${server.origin}/bcpss-teachers/?wida=3_4&tab=studio`, {
+    waitUntil: "domcontentloaded",
+  });
+  await page.locator("#quickResumeBtn").waitFor({ state: "visible" });
+  await page.locator("#quickResumeBtn").click();
+  await page.waitForFunction(
+    (lesson) => new URL(location.href).searchParams.get("lesson") === lesson,
+    SECOND,
+  );
+  assert.deepEqual(errors, [], "no unhandled browser errors");
+  console.log(
+    "PASS BCPSS lesson workspace: deep link, supplemental resources, next lesson, local resume, mobile layout, browser errors",
+  );
+  await context.close();
+} finally {
+  await browser.close();
+  await server.close();
+}
