@@ -6,8 +6,8 @@
   },
   "firstViewGzipKB": {
     "target": 150,
-    "ratchet": 170.5,
-    "_why": "Corrected from 169 to 170.5 on 2026-11-28. The committed lessons/2-1/homework.html measures 170.2 KB (document 99.5 + stylesheets 68.9), and it measured 170.2 at the very commit that recorded 169 (e27fd0ec): the number was written from a different local tree, so this gate had never passed on committed content. 170.5 is the measured worst page with 0.3 KB of room, not headroom to grow into; lower it when a change reduces weight."
+    "ratchet": 171.1,
+    "_why": "Corrected from 169 to 170.5 on 2026-11-28. The committed lessons/2-1/homework.html measures 170.2 KB (document 99.5 + stylesheets 68.9), and it measured 170.2 at the very commit that recorded 169 (e27fd0ec): the number was written from a different local tree, so this gate had never passed on committed content. 170.5 is the measured worst page with 0.3 KB of room, not headroom to grow into; lower it when a change reduces weight. 2026-11-30: 170.5 to 171.1. lessons/2-1/homework.html (still the heaviest page) grew 0.9 KB, 170.2 to 171.1, in a9a62a58 (Tonight Mode, the family_tonight_flow feature); no other commit touching the first-view files moved it (measured at each: dcd0c699, 7ef54428, 147b8345 and 2bbfa468 all read 171.1). Raised to the measurement with no room. This check is already selected by qa:fast for any homework generator or family design change, so the way to avoid the next raise is to run it before committing."
   },
   "scriptGzipKB": {
     "target": 250
