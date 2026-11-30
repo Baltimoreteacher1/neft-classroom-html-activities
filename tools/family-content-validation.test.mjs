@@ -14,5 +14,5 @@ test("6-6 source passes exact math, language parity, register, prompt, and story
 });
 
 test("every deliberate compiler defect fixture is rejected by its named gate", () => {
-  assert.equal(verifyBrokenFixtures(source), 9);
+  assert.equal(verifyBrokenFixtures(source), 10);
 });

@@ -22,7 +22,7 @@ function setPath(target, path, value) {
 
 export function verifyBrokenFixtures(source, fixtureDir = FIXTURE_DIR) {
   const files = readdirSync(fixtureDir).filter((file) => file.endsWith(".json")).sort();
-  assert.ok(files.length >= 8, "every compiler gate needs a deliberately broken fixture");
+  assert.ok(files.length >= 9, "every compiler gate needs a deliberately broken fixture");
   const covered = new Set();
   for (const file of files) {
     const fixture = readJson(join(fixtureDir, file));
@@ -42,6 +42,7 @@ export function verifyBrokenFixtures(source, fixtureDir = FIXTURE_DIR) {
     "ES_REGISTER_FAMILY",
     "ES_REGISTER_STUDENT",
     "REGISTER_TAG",
+    "ES_REVIEW_STATUS",
     "LESSON_STANDARD",
     "DUPLICATE_PROMPT",
     "STORY_WORLD_MIXED",

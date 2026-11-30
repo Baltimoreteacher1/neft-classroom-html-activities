@@ -84,6 +84,9 @@ export function validateFamilyContentSource(source, { expectedStandard = "6.AT.7
     if (!["student", "family", "neutral"].includes(value.audience)) {
       add(issues, "REGISTER_TAG", path, "Every bilingual text object needs a student, family, or neutral audience tag.");
     }
+    if (value.esStatus !== "needs_review") {
+      add(issues, "ES_REVIEW_STATUS", `${path}.esStatus`, 'New Spanish source text must be tagged "needs_review" until reviewed.');
+    }
     for (const language of ["en", "es"]) {
       if (typeof value[language] !== "string" || !value[language].trim()) {
         add(issues, "LANGUAGE_PARITY", `${path}.${language}`, `Missing non-empty ${language.toUpperCase()} text.`);
