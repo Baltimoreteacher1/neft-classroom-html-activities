@@ -764,7 +764,7 @@ export function building(x, y, w, h, o = {}) {
     for (let c = 0; c < cols; c++) {
       const wx = x + ((c + 0.5) * w) / cols - ww / 2;
       const wy = top + r * (wh + 10);
-      if (wy + wh > bottom + 4) continue;
+      if (wh <= 0 || wy + wh > bottom + 4) continue; // a short building has no room for a window row (wh < 0 made an invalid <rect>)
       b += rect(wx - 2, wy - 2, ww + 4, wh + 4, trim) + rect(wx, wy, ww, wh, vgrad([[0, "#cfe9f2"], [1, "#8fc0d6"]])) + path(`M${f(wx)} ${f(wy + wh)} L${f(wx + ww * 0.6)} ${f(wy)} L${f(wx + ww)} ${f(wy)} L${f(wx + ww * 0.4)} ${f(wy + wh)}Z`, "#ffffff", 'opacity=".35"');
     }
   if (door) b += rect(x + w / 2 - 14, y - 46, 28, 46, trim) + rect(x + w / 2 - 11, y - 43, 22, 43, P.navy) + circle(x + w / 2 + 6, y - 22, 1.8, P.goldLight);

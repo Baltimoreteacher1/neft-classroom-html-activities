@@ -552,7 +552,7 @@ test("coverage: complete rows, honest statuses, adapters and rows agree", async 
   const stated = ROWS.map((r) => r.reason.en).join(" ");
   assert.match(stated, /320 items of the 40 sets/);
   assert.match(stated, /all 157 units/i);
-  assert.match(stated, /all 183 lessons/i);
+  assert.match(stated, /all 186 lessons/i);
   assert.match(stated, /all 162 units/i);
   assert.equal(
     readdirSync(join(ROOT, "bcpss-teachers/studio/data/activities")).filter((n) =>

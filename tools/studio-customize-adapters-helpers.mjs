@@ -206,7 +206,7 @@ Object.assign(EXPECTED, {
 export const LISTED = {
   "access-bank": 40,
   "vocab-academy": 157,
-  "reading-room": 183,
+  "reading-room": 186,
   "bcpss-unit": 162,
   "reading-ladder": 18,
   missions: 9,

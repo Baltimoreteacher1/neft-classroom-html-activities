@@ -45,7 +45,7 @@ export const ROWS = Object.freeze([
     status: "adapter",
     source: ["access-practice-lab/content/reading-room/lessons.json"],
     reason: t(
-      "All 183 lessons copy: numbered reading, vocabulary, tables, every authored question, the connect-it prompt. Not carried: family page, reading-path labels, question phases.",
+      "All 186 lessons copy: numbered reading, vocabulary, tables, every authored question, the connect-it prompt. Not carried: family page, reading-path labels, question phases.",
       "Se copian las 183 lecciones: lectura numerada, vocabulario, tablas, cada pregunta original y la consigna de conexión. No se conserva: página familiar, etiquetas de ruta de lectura, fases de preguntas.",
     ),
     evidence: TESTED,

@@ -50,7 +50,7 @@ try {
     document.documentElement.classList.add("is-framed");
 } catch {}
 
-export const BUILD = "2026.11.04.1";
+export const BUILD = "2026.11.29.1";
 // The home route is the only view in the entry module's static dependency graph. Every secondary route is a
 // literal dynamic import so the browser can fetch the learner's chosen destination instead of the entire lab.
 // tools/sync-access-shell.mjs versions every literal import and preloads only the static chain; its service worker
