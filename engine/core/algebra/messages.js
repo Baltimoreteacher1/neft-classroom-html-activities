@@ -91,7 +91,10 @@ export function describe(result, { lang = "en", role = "check", decimalMark = ".
       ? `At ${at}, ${A} is ${t(result.a)} (${ra}) but ${B} is ${t(result.b)} (${rb}), so they don't have the same solutions.`
       : `Con ${at}, ${A} es ${t(result.a)} (${ra}) pero ${B} es ${t(result.b)} (${rb}), así que no tienen las mismas soluciones.`;
   }
+  // Two plain numbers have no variable to name: "Yours is 0.5 and the target is 0.4", not "At , yours is...".
+  const lead = at ? (en ? `At ${at}, ${A} is` : `Con ${at}, ${A} da`) : null;
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   return en
-    ? `At ${at}, ${A} is ${fmt(result.a, decimalMark)} and ${B} is ${fmt(result.b, decimalMark)}, so they're not equivalent.`
-    : `Con ${at}, ${A} da ${fmt(result.a, decimalMark)} y ${B} da ${fmt(result.b, decimalMark)}, así que no son equivalentes.`;
+    ? `${lead ?? cap(`${A} is`)} ${fmt(result.a, decimalMark)} and ${B} is ${fmt(result.b, decimalMark)}, so they're not equivalent.`
+    : `${lead ?? cap(`${A} da`)} ${fmt(result.a, decimalMark)} y ${B} da ${fmt(result.b, decimalMark)}, así que no son equivalentes.`;
 }

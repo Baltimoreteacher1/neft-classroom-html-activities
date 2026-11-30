@@ -34,6 +34,14 @@ function tokenize(src, { decimalComma }) {
     }
     const m = numRe.exec(s.slice(i));
     if (m) {
+      if (s[i + m[0].length] === "%") {
+        // A percent is a number over 100: "50%" reads as (50/100), so 50%x is half of x.
+        const v = parseNumber(m[0], { decimalComma });
+        out.push({ k: "(", pos: i }, { k: "num", v, pos: i }, { k: "/", pos: i });
+        out.push({ k: "num", v: parseNumber("100"), pos: i }, { k: ")", pos: i });
+        i += m[0].length + 1;
+        continue;
+      }
       out.push({ k: "num", v: parseNumber(m[0], { decimalComma }), pos: i });
       i += m[0].length;
       continue;

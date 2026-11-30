@@ -1,4 +1,12 @@
-import { compareExpressions } from "../../curriculum/family-connections/math-studio/counterexample-engine.js";
+import { check } from "../../engine/core/algebra/index.js";
+
+/** Exact equivalence with the canonical algebra engine; an unreadable or undecidable pair throws so it is never guessed. */
+function compareExpressions(left, right) {
+  const result = check(left, right);
+  if (result.status === "unreadable" || result.status === "unknown")
+    throw new Error(result.message);
+  return { equivalent: result.status === "equivalent" };
+}
 
 const FORBIDDEN_ES_REGISTER = /\b(?:usted(?:es)?|vos(?:otros|otras)?|tenéis|mirá|probá|escribí|decime)\b/i;
 const FAMILY_IMPERATIVE_AS_STUDENT = /\b(?:comparen|prueben|escriban|elijan|calculen|busquen|observen|combinen|revisen|pregunten)\b/i;

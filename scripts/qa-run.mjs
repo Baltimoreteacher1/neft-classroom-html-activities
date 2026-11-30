@@ -910,6 +910,7 @@ const COVERAGE = [
     /^(assets\/studio\/curiosity[^/]*|data\/practice-studio\/curiosity\.json|scripts\/lib\/curiosity-content\.mjs|curriculum\/family-connections\/math-studio\/[^/]+|tools\/(?:verify-studio-curiosity-browser|studio-curiosity\.test|scorm\/verify-curiosity-passback-browser)\.mjs)$/,
     [
       "test",
+      "test:algebra",
       "validate:studio-curiosity-browser",
       "validate:curiosity-scorm-browser",
       "validate:practice-studio-data",
