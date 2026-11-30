@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as engine from "@eduwonderlab/engine/core/tonight/tonight.js";
 import registry from "../../shared/flags/registry.js";
-import { REPO_ROOT } from "./curriculum-source.mjs";
+import { lessonPath, listLessonDirs, REPO_ROOT } from "./curriculum-source.mjs";
 
 export const FLAG_KEY = "family_tonight_flow";
 const MIN_PAGES = 150;
@@ -31,8 +31,8 @@ export async function loadInputs() {
       .filter((n) => /^homework-(core|tonight)-[0-9a-f]{10}\.bundle\.js$/.test(n))
       .map((n) => [n, readFileSync(join(dir, n), "utf8")]),
   );
-  const pages = readdirSync(join(REPO_ROOT, "lessons"))
-    .filter((l) => existsSync(join(REPO_ROOT, "lessons", l, "homework.html")))
+  const pages = listLessonDirs()
+    .filter((l) => existsSync(lessonPath(l, "homework.html")))
     .map((lesson) => ({ lesson, html: read(`lessons/${lesson}/homework.html`) }));
   return {
     engine,

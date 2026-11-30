@@ -279,18 +279,36 @@ test("Tonight Mode offers 3, 5, and 10-minute problem sets and remembers the loc
   const picker = w.document.querySelector("[data-family-time-picker]");
   const options = [...w.document.querySelectorAll("[data-family-time]")];
   assert.equal(picker.hidden, false);
-  assert.deepEqual(options.map((option) => option.dataset.familyTime), ["3", "5", "10"]);
-  assert.deepEqual(options.map((option) => option.getAttribute("aria-pressed")), ["false", "true", "false"]);
-  assert.equal(w.localStorage.getItem("hw_practice_minutes_3-2"), null, "the default is not saved as an explicit choice");
+  assert.deepEqual(
+    options.map((option) => option.dataset.familyTime),
+    ["3", "5", "10"],
+  );
+  assert.deepEqual(
+    options.map((option) => option.getAttribute("aria-pressed")),
+    ["false", "true", "false"],
+  );
+  assert.equal(
+    w.localStorage.getItem("hw_practice_minutes_3-2"),
+    null,
+    "the default is not saved as an explicit choice",
+  );
 
-  const visibleCount = () => w.document.querySelectorAll(".practice-tier-warmup .problem-section:not([hidden])").length;
+  const visibleCount = () =>
+    w.document.querySelectorAll(".practice-tier-warmup .problem-section:not([hidden])").length;
   w.selectFamilyPracticeTime(3);
   assert.equal(visibleCount(), 1);
   assert.equal(w.localStorage.getItem("hw_practice_minutes_3-2"), "3");
-  assert.match(w.document.getElementById("hw_time_summary").textContent, /3 minutes.*1 practice problem/);
+  assert.match(
+    w.document.getElementById("hw_time_summary").textContent,
+    /3 minutes.*1 practice problem/,
+  );
 
   w.selectFamilyPracticeTime(5);
-  assert.equal(visibleCount(), 4, "the 5-minute set is capped by authored problems available on the page");
+  assert.equal(
+    visibleCount(),
+    4,
+    "the 5-minute set is capped by authored problems available on the page",
+  );
   w.selectFamilyPracticeTime(10);
   assert.equal(visibleCount(), 4, "the 10-minute set uses all four available test problems");
   assert.equal(w.document.body.dataset.homeworkRoute, "quick");
@@ -304,7 +322,10 @@ test("Tonight Mode restores only valid local preferences and leaves print practi
   w.localStorage.setItem("hw_practice_minutes_3-2", "10");
   w.restoreHomeworkRoute();
   assert.equal(w.document.body.dataset.familyPracticeMinutes, "10");
-  assert.equal(w.document.querySelector('[data-family-time="10"]').getAttribute("aria-pressed"), "true");
+  assert.equal(
+    w.document.querySelector('[data-family-time="10"]').getAttribute("aria-pressed"),
+    "true",
+  );
   w.localStorage.setItem("hw_practice_minutes_3-2", "999");
   w.restoreFamilyPracticeTime();
   assert.equal(w.document.body.dataset.familyPracticeMinutes, "5");
