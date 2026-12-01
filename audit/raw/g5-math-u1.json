@@ -1,0 +1,3521 @@
+{
+  "unit": {
+    "id": "g5-math-u1",
+    "grade": "5",
+    "subject": "Math",
+    "curriculum_name": "Reveal Math",
+    "unit_number": 1,
+    "unit_title": "Volume of Rectangular Prisms",
+    "unit_summary": "Students pack prisms with unit cubes, derive V = l x w x h and V = B x h, and find volumes of composite solid figures.",
+    "essential_question": "How can you prove that your volume strategy works for any rectangular prism?",
+    "core_standards": [
+      "5.MD.C.3",
+      "5.MD.C.4",
+      "5.MD.C.5"
+    ],
+    "external_content_lab_url": null,
+    "external_content_lab_label": null,
+    "publisher_meta": {
+      "publisher_imprint": "McGraw Hill · Reveal Math",
+      "grade_band": "3–5",
+      "signature_protocol": "MLR 1: Stronger and Clearer Each Time"
+    }
+  },
+  "connections": [
+    {
+      "id": "conn-g5-math-u1",
+      "unit_id": "g5-math-u1",
+      "blueprint_id": "argue-justify-solution",
+      "wida_klu": "Argue",
+      "move_name": "Justify a Solution or Strategy",
+      "syntax_pattern": "Method/Choice + Justification ('works because', 'is valid since') + Mathematical/Logical Verification",
+      "scaffolds_json": {
+        "level_1_2": {
+          "sentence_frames": [
+            "First I [step 1], then I [step 2]. My answer is [result].",
+            "I chose [strategy] because it helps me [action].",
+            "My answer [result] makes sense because [check]."
+          ],
+          "word_bank": [
+            "first",
+            "then",
+            "strategy",
+            "answer",
+            "check",
+            "model",
+            "total"
+          ],
+          "teacher_move": "Let students annotate a tape diagram, number line, or table first, then narrate each label using the frame."
+        },
+        "level_3_4": {
+          "sentence_frames": [
+            "I solved this by [strategy] because [mathematical/logical reason].",
+            "My solution of [result] is reasonable since [verification/estimate].",
+            "Rather than [alternative], I used [strategy] to show [relationship]."
+          ],
+          "word_bank": [
+            "justify",
+            "reasonable",
+            "equivalent",
+            "verify",
+            "strategy",
+            "represents",
+            "efficient"
+          ],
+          "teacher_move": "Use 'My Favorite No' with a partner check: have students explain why one step is valid and pinpoint where an alternative breaks down."
+        },
+        "level_5_6": {
+          "sentence_frames": [
+            "Applying [strategy] guarantees an accurate solution because [generalized property or rule].",
+            "Although [alternative method] also yields [result], [chosen strategy] is more efficient because [justification].",
+            "We can verify that [solution] satisfies every constraint by substituting [check]."
+          ],
+          "word_bank": [
+            "constraint",
+            "generalize",
+            "invariant",
+            "verify",
+            "optimal",
+            "criterion",
+            "valid"
+          ],
+          "teacher_move": "Ask students to defend their method against a peer's different strategy using a mathematical or disciplinary criterion."
+        }
+      },
+      "unit_example_frame": "I multiplied [length] × [width] × [height], so the volume is [number] cubic units.",
+      "cross_subject_bridge_note": "Supports Grade 5 Science Matter volume/mass investigations.",
+      "l1_watchouts": [
+        {
+          "l1_group": "Spanish speakers",
+          "friction_point": "The word 'height' is spelled with 'gh', and students often write 'heigth' or say 'heit', which hides the math word from classmates.",
+          "quick_fix": "Say 'hite' together, point to the silent letters, and keep a picture of an arrow going up the box."
+        },
+        {
+          "l1_group": "All multilingual learners",
+          "friction_point": "Square units and cubic units sound alike, so students write the wrong unit for volume.",
+          "quick_fix": "Chant 'flat covers = square, space inside = cubic' and check the unit aloud before every answer."
+        }
+      ],
+      "tier2_tier3_vocab": [
+        {
+          "term": "volume",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "how much space a solid takes up inside, measured in cubic units",
+          "kid_def": "how much space a solid takes up inside, measured in cubic units",
+          "example": "The volume of the box is 24 cubic units.",
+          "nonexample": "The area of the floor is not the volume of the room.",
+          "cognate_es": "volumen",
+          "cognate_hint": "Spanish: volumen — Cognate: sounds and means almost the same.",
+          "family": [
+            "volumes"
+          ],
+          "cue": "A clear fish tank slowly filling with water.",
+          "icon": null
+        },
+        {
+          "term": "cubic unit",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "a cube that is 1 unit long, 1 unit wide, and 1 unit tall, used to measure space inside a solid",
+          "kid_def": "a cube that is 1 unit long, 1 unit wide, and 1 unit tall, used to measure space inside a solid",
+          "example": "We count cubic units to find how much a box holds.",
+          "nonexample": "A square unit covers a flat surface, so it does not measure volume.",
+          "cognate_es": "unidad cúbica",
+          "cognate_hint": "Spanish: unidad cúbica — Cognate pair: unidad / cúbica.",
+          "family": [
+            "cubic",
+            "unit"
+          ],
+          "cue": "One small sugar cube on a desk.",
+          "icon": null
+        },
+        {
+          "term": "rectangular prism",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "a solid with six flat faces that are all rectangles, like a shoe box",
+          "kid_def": "a solid with six flat faces that are all rectangles, like a shoe box",
+          "example": "A cereal box is a rectangular prism.",
+          "nonexample": "A soup can is not a rectangular prism because its top is a circle.",
+          "cognate_es": "prisma rectangular",
+          "cognate_hint": "Spanish: prisma rectangular — Cognate pair: prisma / rectangular.",
+          "family": [
+            "prism",
+            "prisms"
+          ],
+          "cue": "A shoe box with the lid on.",
+          "icon": null
+        },
+        {
+          "term": "layer",
+          "tier": 2,
+          "pos": "noun",
+          "student_friendly_def": "one flat level of cubes in a solid, like one floor of a building",
+          "kid_def": "one flat level of cubes in a solid, like one floor of a building",
+          "example": "The bottom layer of the box holds 15 cubes.",
+          "nonexample": "A layer of paint is not a layer of cubes.",
+          "cognate_es": "capa",
+          "cognate_hint": "Spanish: capa — Not a cognate. 'Capa' also means a cape or a coat of paint.",
+          "family": [
+            "layers"
+          ],
+          "cue": "A stack of three trays, each one full of cubes.",
+          "icon": null
+        },
+        {
+          "term": "base",
+          "tier": 2,
+          "pos": "noun",
+          "student_friendly_def": "the face a solid sits on, whose area is called B in a formula",
+          "kid_def": "the face a solid sits on, whose area is called B in a formula",
+          "example": "The base of the prism is 5 units by 3 units.",
+          "nonexample": "A base in baseball is a place to stand, not a face of a prism.",
+          "cognate_es": "base",
+          "cognate_hint": "Spanish: base — Same spelling and meaning as in math Spanish.",
+          "family": [
+            "bases"
+          ],
+          "cue": "The bottom face of a box, shaded in color.",
+          "icon": null
+        },
+        {
+          "term": "height",
+          "tier": 2,
+          "pos": "noun",
+          "student_friendly_def": "how tall a solid is, measured from the bottom face to the top face",
+          "kid_def": "how tall a solid is, measured from the bottom face to the top face",
+          "example": "The height of the box is 4 inches.",
+          "nonexample": "How far across the box is from side to side is its width, not its height.",
+          "cognate_es": "altura",
+          "cognate_hint": "Spanish: altura — Not a cognate. Say 'hite'; the letters 'gh' are silent.",
+          "family": [
+            "tall",
+            "high"
+          ],
+          "cue": "An arrow pointing up from the bottom of a box to the top.",
+          "icon": null
+        },
+        {
+          "term": "composite solid",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "a solid made by joining two or more simpler solids",
+          "kid_def": "a solid made by joining two or more simpler solids",
+          "example": "An L-shaped block is a composite solid made of two prisms.",
+          "nonexample": "A single shoe box is one prism, so it is not a composite solid.",
+          "cognate_es": "sólido compuesto",
+          "cognate_hint": "Spanish: sólido compuesto — Cognate pair: sólido / compuesto.",
+          "family": [
+            "composite"
+          ],
+          "cue": "Two boxes pushed together to form an L.",
+          "icon": null
+        },
+        {
+          "term": "decompose",
+          "tier": 3,
+          "pos": "verb",
+          "student_friendly_def": "to break a solid into smaller, simpler solids",
+          "kid_def": "to break a solid into smaller, simpler solids",
+          "example": "I can decompose this L-shaped solid into two prisms.",
+          "nonexample": "Gluing two boxes together is the opposite of decomposing.",
+          "cognate_es": "descomponer",
+          "cognate_hint": "Spanish: descomponer — Cognate: sounds and means almost the same.",
+          "family": [
+            "decomposed",
+            "decomposing"
+          ],
+          "cue": "An L-shaped block split into two boxes by a dotted line.",
+          "icon": null
+        },
+        {
+          "term": "formula",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "a rule written with letters that works for every case",
+          "kid_def": "a rule written with letters that works for every case",
+          "example": "The formula V = l × w × h works for every rectangular prism.",
+          "nonexample": "A single answer like 24 is a number, not a formula.",
+          "cognate_es": "fórmula",
+          "cognate_hint": "Spanish: fórmula — Cognate: sounds and means almost the same.",
+          "family": [
+            "formulas"
+          ],
+          "cue": "A short rule written with letters on a whiteboard.",
+          "icon": null
+        }
+      ],
+      "language_exit_ticket_json": {
+        "wida_klu": "Argue",
+        "blueprint_id": "argue-justify-solution",
+        "prompt": "A box is 6 units long, 2 units wide, and 4 units tall. Find its volume and explain why your strategy works.",
+        "target_frame": "I multiplied ___ because ___, so the volume is ___ cubic units.",
+        "model": "I multiplied 6 × 2 to get 12 cubes in one layer. The box has 4 layers because it is 4 units tall, so the volume is 48 cubic units.",
+        "required_vocab": [
+          "volume",
+          "cubic unit",
+          "layer"
+        ],
+        "look_fors": [
+          "Explains the strategy with a clear reason and correct numbers in two or more sentences."
+        ],
+        "quick_rubric": {
+          "emerging": "Gives the answer with a word bank or a labeled drawing.",
+          "developing": "Uses the frame with two math words and the correct unit.",
+          "proficient": "Explains the strategy with a clear reason and correct numbers in two or more sentences."
+        }
+      },
+      "mentor_sentence_unpacking": {
+        "mentor_sentence": "My strategy works because every layer holds 12 cubes, and the prism has 5 layers, so the volume is 60 cubic units.",
+        "gist": "The speaker says a strategy is correct, gives the reason, and then states the answer with its unit.",
+        "chunks": [
+          {
+            "text": "My strategy works",
+            "role": "The claim",
+            "color_token": "concept",
+            "student_question": "What does the speaker say about the strategy?"
+          },
+          {
+            "text": "because",
+            "role": "The reason signal",
+            "color_token": "connector",
+            "student_question": "Which word tells you a reason is coming?"
+          },
+          {
+            "text": "every layer holds 12 cubes, and the prism has 5 layers,",
+            "role": "The proof",
+            "color_token": "evidence",
+            "student_question": "Which two facts about the prism make the strategy work?"
+          },
+          {
+            "text": "so the volume is 60 cubic units.",
+            "role": "The answer",
+            "color_token": "precision",
+            "student_question": "What is the volume, and what unit goes with it?"
+          }
+        ]
+      },
+      "lesson_arc": [
+        {
+          "phase": "Launch",
+          "minutes": 10,
+          "focus": "Hook with listening and a mystery word",
+          "activities": [
+            "Pack the Toy Box",
+            "Guess the Solid Word"
+          ]
+        },
+        {
+          "phase": "Build words",
+          "minutes": 15,
+          "focus": "Vocabulary and word sorts",
+          "activities": [
+            "Volume Word Match",
+            "Part, Measure, or Move?",
+            "Fill the Gaps: Moving Day"
+          ]
+        },
+        {
+          "phase": "Talk it out",
+          "minutes": 15,
+          "focus": "Partner talk and information gap",
+          "activities": [
+            "Defend Your Strategy",
+            "Cargo Crate Detectives"
+          ]
+        },
+        {
+          "phase": "Read and write",
+          "minutes": 20,
+          "focus": "Close reading and writing",
+          "activities": [
+            "Proof Radar: The Class Fish Tank",
+            "Build the Proof",
+            "Link the Proof",
+            "Fix the Faulty Proof",
+            "Prove Your Strategy"
+          ]
+        }
+      ],
+      "interactive_cloze_items": [
+        {
+          "sentence_with_blank": "The _____ of the box is 24 cubic units.",
+          "answer": "volume",
+          "hint": "Spanish: volumen — how much space a solid takes up inside, measured in cubic units",
+          "distractor_pool": [
+            "cubic unit",
+            "rectangular prism",
+            "layer"
+          ]
+        },
+        {
+          "sentence_with_blank": "We count _____ to find how much a box holds.",
+          "answer": "cubic unit",
+          "hint": "Spanish: unidad cúbica — a cube that is 1 unit long, 1 unit wide, and 1 unit tall, used to measure space inside a solid",
+          "distractor_pool": [
+            "volume",
+            "rectangular prism",
+            "layer"
+          ]
+        },
+        {
+          "sentence_with_blank": "A cereal box is a _____.",
+          "answer": "rectangular prism",
+          "hint": "Spanish: prisma rectangular — a solid with six flat faces that are all rectangles, like a shoe box",
+          "distractor_pool": [
+            "volume",
+            "cubic unit",
+            "layer"
+          ]
+        },
+        {
+          "sentence_with_blank": "The bottom _____ of the box holds 15 cubes.",
+          "answer": "layer",
+          "hint": "Spanish: capa — one flat level of cubes in a solid, like one floor of a building",
+          "distractor_pool": [
+            "volume",
+            "cubic unit",
+            "rectangular prism"
+          ]
+        },
+        {
+          "sentence_with_blank": "The _____ of the prism is 5 units by 3 units.",
+          "answer": "base",
+          "hint": "Spanish: base — the face a solid sits on, whose area is called B in a formula",
+          "distractor_pool": [
+            "volume",
+            "cubic unit",
+            "rectangular prism"
+          ]
+        },
+        {
+          "sentence_with_blank": "The _____ of the box is 4 inches.",
+          "answer": "height",
+          "hint": "Spanish: altura — how tall a solid is, measured from the bottom face to the top face",
+          "distractor_pool": [
+            "volume",
+            "cubic unit",
+            "rectangular prism"
+          ]
+        },
+        {
+          "sentence_with_blank": "An L-shaped block is a _____ made of two prisms.",
+          "answer": "composite solid",
+          "hint": "Spanish: sólido compuesto — a solid made by joining two or more simpler solids",
+          "distractor_pool": [
+            "volume",
+            "cubic unit",
+            "rectangular prism"
+          ]
+        },
+        {
+          "sentence_with_blank": "I can _____ this L-shaped solid into two prisms.",
+          "answer": "decompose",
+          "hint": "Spanish: descomponer — to break a solid into smaller, simpler solids",
+          "distractor_pool": [
+            "volume",
+            "cubic unit",
+            "rectangular prism"
+          ]
+        },
+        {
+          "sentence_with_blank": "The _____ V = l × w × h works for every rectangular prism.",
+          "answer": "formula",
+          "hint": "Spanish: fórmula — a rule written with letters that works for every case",
+          "distractor_pool": [
+            "volume",
+            "cubic unit",
+            "rectangular prism"
+          ]
+        }
+      ],
+      "partner_talk_protocol": {
+        "protocol_name": "Defend Your Strategy",
+        "role_a_title": "Explainer",
+        "role_a_prompt": "I multiplied ___ × ___ × ___, so the volume is ___.",
+        "role_b_title": "Challenger",
+        "role_b_prompt": "How many cubes are in one layer?",
+        "talk_moves": [
+          {
+            "label": "Say more",
+            "stem": "Can you tell me more about ___?"
+          },
+          {
+            "label": "Show me",
+            "stem": "Can you show me where ___ is on the prism?"
+          },
+          {
+            "label": "Compare",
+            "stem": "I did it a different way. I ___, so ___."
+          }
+        ]
+      },
+      "common_language_misconception": {
+        "misconception_pattern": "Students add the length, width, and height, or write '24' with no unit and no reason.",
+        "teacher_redirect": "Ask 'How many cubes are in one layer, and how many layers are there?' until they answer with a unit and a because-clause."
+      }
+    }
+  ],
+  "activities": [
+    {
+      "id": "g5-math-u1-s1",
+      "unit_id": "g5-math-u1",
+      "activity_order": 1,
+      "title": "Pack the Toy Box",
+      "domain": "Listening",
+      "activity_type": "dictogloss",
+      "grouping": "Partners",
+      "duration_minutes": 12,
+      "mission": "Listen twice to Marcus pack his box. Then rebuild the story with your partner.",
+      "student_prompt": "Listen twice to Marcus pack his box. Then rebuild the story with your partner."
+    },
+    {
+      "id": "g5-math-u1-s2",
+      "unit_id": "g5-math-u1",
+      "activity_order": 2,
+      "title": "Volume Word Match",
+      "domain": "Vocabulary",
+      "activity_type": "match",
+      "grouping": "Solo",
+      "duration_minutes": 8,
+      "mission": "Match 9 words, from “volume” to “formula”, to their meanings.",
+      "student_prompt": "Match 9 words, from “volume” to “formula”, to their meanings."
+    },
+    {
+      "id": "g5-math-u1-s3",
+      "unit_id": "g5-math-u1",
+      "activity_order": 3,
+      "title": "Part, Measure, or Move?",
+      "domain": "Vocabulary",
+      "activity_type": "word_sort",
+      "grouping": "Partners",
+      "duration_minutes": 8,
+      "mission": "Sort 12 words into “Parts of a prism”, “Ways to measure” and “Math moves”, then defend one choice to your partner.",
+      "student_prompt": "Sort 12 words into “Parts of a prism”, “Ways to measure” and “Math moves”, then defend one choice to your partner."
+    },
+    {
+      "id": "g5-math-u1-s4",
+      "unit_id": "g5-math-u1",
+      "activity_order": 4,
+      "title": "Guess the Solid Word",
+      "domain": "Game",
+      "activity_type": "clue_game",
+      "grouping": "Small Group",
+      "duration_minutes": 10,
+      "mission": "Flip one clue at a time to guess all 8 words, starting with “A fish tank holds this much water”.",
+      "student_prompt": "Flip one clue at a time to guess all 8 words, starting with “A fish tank holds this much water”."
+    },
+    {
+      "id": "g5-math-u1-s5",
+      "unit_id": "g5-math-u1",
+      "activity_order": 5,
+      "title": "Defend Your Strategy",
+      "domain": "Speaking",
+      "activity_type": "talk_cards",
+      "grouping": "Partners",
+      "duration_minutes": 12,
+      "mission": "Take turns drawing a card, starting with the question “A box is 4 units long, 3…”, and push each other’s thinking.",
+      "student_prompt": "Take turns drawing a card, starting with the question “A box is 4 units long, 3…”, and push each other’s thinking."
+    },
+    {
+      "id": "g5-math-u1-s6",
+      "unit_id": "g5-math-u1",
+      "activity_order": 6,
+      "title": "Cargo Crate Detectives",
+      "domain": "Speaking",
+      "activity_type": "info_gap",
+      "grouping": "Partners",
+      "duration_minutes": 12,
+      "mission": "Each of you holds secret facts about two cargo crates at the Port of Baltimore. Ask questions to find the missing facts.",
+      "student_prompt": "Each of you holds secret facts about two cargo crates at the Port of Baltimore. Ask questions to find the missing facts."
+    },
+    {
+      "id": "g5-math-u1-s7",
+      "unit_id": "g5-math-u1",
+      "activity_order": 7,
+      "title": "Proof Radar: The Class Fish Tank",
+      "domain": "Reading",
+      "activity_type": "read_annotate",
+      "grouping": "Solo",
+      "duration_minutes": 12,
+      "mission": "Read Diego's plan like a detective. Mark the reason words and the math words, then answer the questions.",
+      "student_prompt": "Read Diego's plan like a detective. Mark the reason words and the math words, then answer the questions."
+    },
+    {
+      "id": "g5-math-u1-s8",
+      "unit_id": "g5-math-u1",
+      "activity_order": 8,
+      "title": "Build the Proof",
+      "domain": "Game",
+      "activity_type": "unscramble",
+      "grouping": "Partners",
+      "duration_minutes": 8,
+      "mission": "Drag the pieces into order to build 4 sentences that use “because” and “layers”.",
+      "student_prompt": "Drag the pieces into order to build 4 sentences that use “because” and “layers”."
+    },
+    {
+      "id": "g5-math-u1-s9",
+      "unit_id": "g5-math-u1",
+      "activity_order": 9,
+      "title": "Fill the Gaps: Moving Day",
+      "domain": "Reading",
+      "activity_type": "cloze",
+      "grouping": "Solo",
+      "duration_minutes": 8,
+      "mission": "Choose the right math word for every gap in Tasha's moving-box story.",
+      "student_prompt": "Choose the right math word for every gap in Tasha's moving-box story."
+    },
+    {
+      "id": "g5-math-u1-s10",
+      "unit_id": "g5-math-u1",
+      "activity_order": 10,
+      "title": "Link the Proof",
+      "domain": "Writing",
+      "activity_type": "sentence_combine",
+      "grouping": "Partners",
+      "duration_minutes": 10,
+      "mission": "Join the short sentences into one strong sentence with the connector shown.",
+      "student_prompt": "Join the short sentences into one strong sentence with the connector shown."
+    },
+    {
+      "id": "g5-math-u1-s11",
+      "unit_id": "g5-math-u1",
+      "activity_order": 11,
+      "title": "Fix the Faulty Proof",
+      "domain": "Writing",
+      "activity_type": "error_analysis",
+      "grouping": "Partners",
+      "duration_minutes": 10,
+      "mission": "Find the mistake in each of 4 sentences, starting with “The volume of the box is 36 square units”, and pick the best fix.",
+      "student_prompt": "Find the mistake in each of 4 sentences, starting with “The volume of the box is 36 square units”, and pick the best fix."
+    },
+    {
+      "id": "g5-math-u1-s12",
+      "unit_id": "g5-math-u1",
+      "activity_order": 12,
+      "title": "Prove Your Strategy",
+      "domain": "Writing",
+      "activity_type": "write_scaffold",
+      "grouping": "Solo",
+      "duration_minutes": 15,
+      "mission": "Write a short proof that shows your volume strategy works. Include a claim, a reason, and the answer.",
+      "student_prompt": "Write a short proof that shows your volume strategy works. Include a claim, a reason, and the answer."
+    },
+    {
+      "id": "g5-math-u1-s13",
+      "unit_id": "g5-math-u1",
+      "activity_order": 13,
+      "title": "Meaning Detectives",
+      "domain": "Listening",
+      "activity_type": "listen_and_show",
+      "grouping": "Solo",
+      "duration_minutes": 7,
+      "mission": "Hear 6 meanings and tap the word for each one. The words include volume, cubic unit, rectangular prism.",
+      "student_prompt": "Hear 6 meanings and tap the word for each one. The words include volume, cubic unit, rectangular prism."
+    },
+    {
+      "id": "g5-math-u1-s14",
+      "unit_id": "g5-math-u1",
+      "activity_order": 14,
+      "title": "Sort by Ear",
+      "domain": "Listening",
+      "activity_type": "listen_and_show",
+      "grouping": "Solo",
+      "duration_minutes": 10,
+      "mission": "Hear 8 items and tap the group each one belongs in: Parts of a prism, Ways to measure, Math moves.",
+      "student_prompt": "Hear 8 items and tap the group each one belongs in: Parts of a prism, Ways to measure, Math moves."
+    }
+  ],
+  "cross_subject_transfers": [],
+  "family_card": {
+    "unit_id": "g5-math-u1",
+    "en_summary": "In Reveal Math, your child is learning about volume of rectangular prisms. Students pack prisms with unit cubes, derive V = l x w x h and V = B x h, and find volumes of composite solid figures. In class, we are practicing how to argue ideas clearly using words like volume, cubic unit, composite.",
+    "es_summary": "En Reveal Math, su hijo/a está estudiando \"Volume of Rectangular Prisms\". En clase practicamos cómo explicar y compartir ideas completas en inglés usando vocabulario clave como volume (volumen), cubic unit (unidad cúbica), composite (compuesto).",
+    "dinner_table_prompts": null,
+    "home_vocab_bridge": null,
+    "translations_json": {
+      "en": {
+        "title": "Grade 5 Mathematics: Volume of Rectangular Prisms",
+        "summary": "In Reveal Math, your child is learning about volume of rectangular prisms. Students pack prisms with unit cubes, derive V = l x w x h and V = B x h, and find volumes of composite solid figures. In class, we are practicing how to argue ideas clearly using words like volume, cubic unit, composite.",
+        "dinner_question": "Ask at home: \"Can you teach me what 'volume' means from your 'Volume of Rectangular Prisms' unit and give me an example?\"",
+        "key_words": [
+          "volume",
+          "cubic unit",
+          "composite"
+        ]
+      },
+      "es": {
+        "title": "Grado 5 · Matemáticas: Volume of Rectangular Prisms",
+        "summary": "En Reveal Math, su hijo/a está estudiando \"Volume of Rectangular Prisms\". En clase practicamos cómo explicar y compartir ideas completas en inglés usando vocabulario clave como volume (volumen), cubic unit (unidad cúbica), composite (compuesto).",
+        "dinner_question": "Pregunte en casa: \"¿Puedes explicarme con tus propias palabras qué significa 'volume (volumen)' en tu unidad de 'Volume of Rectangular Prisms'?\"",
+        "key_words": [
+          "volume (volumen)",
+          "cubic unit (unidad cúbica)",
+          "composite (compuesto)"
+        ]
+      }
+    }
+  },
+  "studio": {
+    "essential_question": "How can you prove that your volume strategy works for any rectangular prism?",
+    "can_do": {
+      "content": "I can find the volume of a rectangular prism and of a solid made from two prisms.",
+      "language": "I can justify my strategy with works because, is valid since, and so."
+    },
+    "mentor": {
+      "text": "My strategy works because every layer holds 12 cubes, and the prism has 5 layers, so the volume is 60 cubic units.",
+      "gist": "The speaker says a strategy is correct, gives the reason, and then states the answer with its unit.",
+      "chunks": [
+        {
+          "text": "My strategy works",
+          "role": "The claim",
+          "tone": "concept",
+          "ask": "What does the speaker say about the strategy?"
+        },
+        {
+          "text": "because",
+          "role": "The reason signal",
+          "tone": "connector",
+          "ask": "Which word tells you a reason is coming?"
+        },
+        {
+          "text": "every layer holds 12 cubes, and the prism has 5 layers,",
+          "role": "The proof",
+          "tone": "evidence",
+          "ask": "Which two facts about the prism make the strategy work?"
+        },
+        {
+          "text": "so the volume is 60 cubic units.",
+          "role": "The answer",
+          "tone": "precision",
+          "ask": "What is the volume, and what unit goes with it?"
+        }
+      ]
+    },
+    "frames": {
+      "l1_2": [
+        "The prism is [number] units long, [number] units wide, and [number] units tall.",
+        "One layer has [number] cubes.",
+        "The volume is [number] cubic units."
+      ],
+      "l3_4": [
+        "I multiplied [length] × [width] × [height], so the volume is [number] cubic units.",
+        "My strategy works because each layer has [number] cubes and there are [number] layers.",
+        "I decomposed the solid into [number] prisms, then I added their volumes."
+      ],
+      "l5_6": [
+        "My strategy is valid since [reason].",
+        "Although I could count every cube, multiplying is faster because [reason].",
+        "If the base area is [number] square units and the height is [number] units, then the volume is [number] cubic units."
+      ]
+    },
+    "connectors": [
+      "because",
+      "so",
+      "since",
+      "works because",
+      "is valid since",
+      "although"
+    ],
+    "vocab": [
+      {
+        "term": "volume",
+        "tier": 3,
+        "pos": "noun",
+        "def": "how much space a solid takes up inside, measured in cubic units",
+        "example": "The volume of the box is 24 cubic units.",
+        "nonexample": "The area of the floor is not the volume of the room.",
+        "es": "volumen",
+        "es_note": "Cognate: sounds and means almost the same.",
+        "family": [
+          "volumes"
+        ],
+        "cue": "A clear fish tank slowly filling with water."
+      },
+      {
+        "term": "cubic unit",
+        "tier": 3,
+        "pos": "noun",
+        "def": "a cube that is 1 unit long, 1 unit wide, and 1 unit tall, used to measure space inside a solid",
+        "example": "We count cubic units to find how much a box holds.",
+        "nonexample": "A square unit covers a flat surface, so it does not measure volume.",
+        "es": "unidad cúbica",
+        "es_note": "Cognate pair: unidad / cúbica.",
+        "family": [
+          "cubic",
+          "unit"
+        ],
+        "cue": "One small sugar cube on a desk."
+      },
+      {
+        "term": "rectangular prism",
+        "tier": 3,
+        "pos": "noun",
+        "def": "a solid with six flat faces that are all rectangles, like a shoe box",
+        "example": "A cereal box is a rectangular prism.",
+        "nonexample": "A soup can is not a rectangular prism because its top is a circle.",
+        "es": "prisma rectangular",
+        "es_note": "Cognate pair: prisma / rectangular.",
+        "family": [
+          "prism",
+          "prisms"
+        ],
+        "cue": "A shoe box with the lid on."
+      },
+      {
+        "term": "layer",
+        "tier": 2,
+        "pos": "noun",
+        "def": "one flat level of cubes in a solid, like one floor of a building",
+        "example": "The bottom layer of the box holds 15 cubes.",
+        "nonexample": "A layer of paint is not a layer of cubes.",
+        "es": "capa",
+        "es_note": "Not a cognate. 'Capa' also means a cape or a coat of paint.",
+        "family": [
+          "layers"
+        ],
+        "cue": "A stack of three trays, each one full of cubes."
+      },
+      {
+        "term": "base",
+        "tier": 2,
+        "pos": "noun",
+        "def": "the face a solid sits on, whose area is called B in a formula",
+        "example": "The base of the prism is 5 units by 3 units.",
+        "nonexample": "A base in baseball is a place to stand, not a face of a prism.",
+        "es": "base",
+        "es_note": "Same spelling and meaning as in math Spanish.",
+        "family": [
+          "bases"
+        ],
+        "cue": "The bottom face of a box, shaded in color."
+      },
+      {
+        "term": "height",
+        "tier": 2,
+        "pos": "noun",
+        "def": "how tall a solid is, measured from the bottom face to the top face",
+        "example": "The height of the box is 4 inches.",
+        "nonexample": "How far across the box is from side to side is its width, not its height.",
+        "es": "altura",
+        "es_note": "Not a cognate. Say 'hite'; the letters 'gh' are silent.",
+        "family": [
+          "tall",
+          "high"
+        ],
+        "cue": "An arrow pointing up from the bottom of a box to the top."
+      },
+      {
+        "term": "composite solid",
+        "tier": 3,
+        "pos": "noun",
+        "def": "a solid made by joining two or more simpler solids",
+        "example": "An L-shaped block is a composite solid made of two prisms.",
+        "nonexample": "A single shoe box is one prism, so it is not a composite solid.",
+        "es": "sólido compuesto",
+        "es_note": "Cognate pair: sólido / compuesto.",
+        "family": [
+          "composite"
+        ],
+        "cue": "Two boxes pushed together to form an L."
+      },
+      {
+        "term": "decompose",
+        "tier": 3,
+        "pos": "verb",
+        "def": "to break a solid into smaller, simpler solids",
+        "example": "I can decompose this L-shaped solid into two prisms.",
+        "nonexample": "Gluing two boxes together is the opposite of decomposing.",
+        "es": "descomponer",
+        "es_note": "Cognate: sounds and means almost the same.",
+        "family": [
+          "decomposed",
+          "decomposing"
+        ],
+        "cue": "An L-shaped block split into two boxes by a dotted line."
+      },
+      {
+        "term": "formula",
+        "tier": 3,
+        "pos": "noun",
+        "def": "a rule written with letters that works for every case",
+        "example": "The formula V = l × w × h works for every rectangular prism.",
+        "nonexample": "A single answer like 24 is a number, not a formula.",
+        "es": "fórmula",
+        "es_note": "Cognate: sounds and means almost the same.",
+        "family": [
+          "formulas"
+        ],
+        "cue": "A short rule written with letters on a whiteboard."
+      }
+    ],
+    "activities": [
+      {
+        "kind": "dictogloss",
+        "domain": "Listening",
+        "title": "Pack the Toy Box",
+        "minutes": 12,
+        "grouping": "Partners",
+        "mission": "Listen twice to Marcus pack his box. Then rebuild the story with your partner.",
+        "tip": "Read at natural speed twice; students jot key words only, then rebuild in pairs.",
+        "materials": [],
+        "support": {
+          "l1_2": "Draw the box while you listen, then use the key words and the first frame.",
+          "l3_4": "Write the key words you hear, then rebuild four or five sentences.",
+          "l5_6": "Rebuild the whole text and add one sentence about why multiplying works."
+        },
+        "payload": {
+          "text": "Marcus packs a toy box with one-inch cubes. The box is 5 inches long, 3 inches wide, and 4 inches tall. The bottom layer holds 15 cubes because 5 times 3 is 15. The box has 4 layers, so Marcus multiplies 15 by 4. The volume is 60 cubic inches.",
+          "key_words": [
+            "layer",
+            "cubes",
+            "multiplies",
+            "volume",
+            "cubic inches"
+          ],
+          "frame": "First, Marcus ___. The bottom layer holds ___ because ___. So he multiplies ___ by ___. The volume is ___.",
+          "checks": [
+            "the box is 5 by 3 by 4 inches",
+            "the bottom layer holds 15 cubes",
+            "there are 4 layers, so he multiplies 15 by 4",
+            "the volume is 60 cubic inches"
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g5-math-u1-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "terms",
+            "terms": [
+              "volume",
+              "layer"
+            ]
+          },
+          {
+            "id": "g5-math-u1-l04",
+            "sequence": 4,
+            "title": "Join ideas around “layer”",
+            "how": "terms",
+            "terms": [
+              "layer"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "match",
+        "domain": "Vocabulary",
+        "title": "Volume Word Match",
+        "minutes": 8,
+        "grouping": "Solo",
+        "mission": "Match 9 words, from “volume” to “formula”, to their meanings.",
+        "tip": "Students can replay with the picture cues face-down to build recall.",
+        "materials": [],
+        "support": {
+          "l1_2": "Match the words with picture cues first, then match the meanings.",
+          "l3_4": "Match all pairs, then say each word in a sentence aloud.",
+          "l5_6": "Match all pairs, then write one sentence that uses two of the words."
+        },
+        "payload": {
+          "left_label": "Math word",
+          "right_label": "What it means",
+          "pairs": [
+            {
+              "l": "volume",
+              "r": "how much space a solid takes up inside"
+            },
+            {
+              "l": "cubic unit",
+              "r": "a cube that is 1 unit on every edge"
+            },
+            {
+              "l": "rectangular prism",
+              "r": "a solid whose six faces are all rectangles"
+            },
+            {
+              "l": "layer",
+              "r": "one flat level of cubes in a solid"
+            },
+            {
+              "l": "base",
+              "r": "the face a solid sits on"
+            },
+            {
+              "l": "height",
+              "r": "how tall a solid is"
+            },
+            {
+              "l": "composite solid",
+              "r": "a solid made by joining simpler solids"
+            },
+            {
+              "l": "decompose",
+              "r": "to break a solid into simpler solids"
+            },
+            {
+              "l": "formula",
+              "r": "a rule written with letters"
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g5-math-u1-l04",
+            "sequence": 4,
+            "title": "Join ideas around “layer”",
+            "how": "terms",
+            "terms": [
+              "layer",
+              "base",
+              "formula",
+              "decompose"
+            ]
+          },
+          {
+            "id": "g5-math-u1-l03",
+            "sequence": 3,
+            "title": "Notice how the sentence works",
+            "how": "terms",
+            "terms": [
+              "decompose",
+              "formula",
+              "composite solid",
+              "rectangular prism"
+            ]
+          },
+          {
+            "id": "g5-math-u1-l02",
+            "sequence": 2,
+            "title": "Say it with “rectangular prism”",
+            "how": "terms",
+            "terms": [
+              "rectangular prism",
+              "composite solid",
+              "cubic unit",
+              "volume"
+            ]
+          },
+          {
+            "id": "g5-math-u1-l07",
+            "sequence": 7,
+            "title": "Give a reason for “composite solid”",
+            "how": "terms",
+            "terms": [
+              "composite solid",
+              "decompose",
+              "rectangular prism",
+              "cubic unit"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "word_sort",
+        "domain": "Vocabulary",
+        "title": "Part, Measure, or Move?",
+        "minutes": 8,
+        "grouping": "Partners",
+        "mission": "Sort 12 words into “Parts of a prism”, “Ways to measure” and “Math moves”, then defend one choice to your partner.",
+        "tip": "Listen for 'because' when partners defend a sort.",
+        "materials": [],
+        "support": {
+          "l1_2": "Sort the words you already know first.",
+          "l3_4": "Sort all words and say 'I put ___ here because ___.'",
+          "l5_6": "Sort all words, then add one more word of your own to each group."
+        },
+        "payload": {
+          "categories": [
+            {
+              "name": "Parts of a prism"
+            },
+            {
+              "name": "Ways to measure"
+            },
+            {
+              "name": "Math moves"
+            }
+          ],
+          "items": [
+            {
+              "text": "base",
+              "cat": 0
+            },
+            {
+              "text": "height",
+              "cat": 0
+            },
+            {
+              "text": "layer",
+              "cat": 0
+            },
+            {
+              "text": "width",
+              "cat": 0
+            },
+            {
+              "text": "volume",
+              "cat": 1
+            },
+            {
+              "text": "cubic unit",
+              "cat": 1
+            },
+            {
+              "text": "square unit",
+              "cat": 1
+            },
+            {
+              "text": "area",
+              "cat": 1
+            },
+            {
+              "text": "decompose",
+              "cat": 2
+            },
+            {
+              "text": "multiply",
+              "cat": 2
+            },
+            {
+              "text": "add the volumes",
+              "cat": 2
+            },
+            {
+              "text": "count the layers",
+              "cat": 2
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g5-math-u1-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "terms",
+            "terms": [
+              "height",
+              "volume",
+              "base",
+              "layer"
+            ]
+          },
+          {
+            "id": "g5-math-u1-l04",
+            "sequence": 4,
+            "title": "Join ideas around “layer”",
+            "how": "terms",
+            "terms": [
+              "layer",
+              "base",
+              "decompose"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "clue_game",
+        "domain": "Game",
+        "title": "Guess the Solid Word",
+        "minutes": 10,
+        "grouping": "Small Group",
+        "mission": "Flip one clue at a time to guess all 8 words, starting with “A fish tank holds this much water”.",
+        "tip": "Fewer clues used means more points; there is no clock.",
+        "materials": [],
+        "support": {
+          "l1_2": "Use the picture cues to help you guess.",
+          "l3_4": "Try to guess before you open the third clue.",
+          "l5_6": "Write a fourth clue of your own for each card."
+        },
+        "payload": {
+          "cards": [
+            {
+              "term": "volume",
+              "clues": [
+                "A fish tank holds this much water.",
+                "It tells how much space is inside a solid.",
+                "We measure it in cubic units."
+              ]
+            },
+            {
+              "term": "layer",
+              "clues": [
+                "Think of one floor of a tall building.",
+                "A box of cubes can be split into these flat levels.",
+                "Stack several to build the whole prism."
+              ]
+            },
+            {
+              "term": "height",
+              "clues": [
+                "It tells how tall a prism stands.",
+                "Measure from the bottom face to the top face.",
+                "It is one of the three numbers you multiply."
+              ]
+            },
+            {
+              "term": "base",
+              "clues": [
+                "A prism sits on this face.",
+                "Its area is called B in a formula.",
+                "For a prism that is 6 by 2, this face covers 12 square units."
+              ]
+            },
+            {
+              "term": "composite solid",
+              "clues": [
+                "It looks like an L when you view it from the side.",
+                "Two prisms are joined to make one shape.",
+                "You can split it into simpler boxes."
+              ]
+            },
+            {
+              "term": "cubic unit",
+              "clues": [
+                "Picture a single sugar cube.",
+                "It is 1 inch long, 1 inch wide, and 1 inch tall.",
+                "Count these to find how much a box holds."
+              ]
+            },
+            {
+              "term": "formula",
+              "clues": [
+                "It is a rule written with letters.",
+                "V = l × w × h is one example.",
+                "It works for every box, not just one."
+              ]
+            },
+            {
+              "term": "decompose",
+              "clues": [
+                "Snap a big shape into smaller shapes.",
+                "Do this to an L-shaped solid before you add.",
+                "The opposite is joining the pieces back together."
+              ]
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g5-math-u1-l04",
+            "sequence": 4,
+            "title": "Join ideas around “layer”",
+            "how": "terms",
+            "terms": [
+              "layer",
+              "base",
+              "formula",
+              "decompose"
+            ]
+          },
+          {
+            "id": "g5-math-u1-l08",
+            "sequence": 8,
+            "title": "Show what you know",
+            "how": "terms",
+            "terms": [
+              "formula",
+              "layer",
+              "decompose",
+              "composite solid"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "talk_cards",
+        "domain": "Speaking",
+        "title": "Defend Your Strategy",
+        "minutes": 12,
+        "grouping": "Partners",
+        "mission": "Take turns drawing a card, starting with the question “A box is 4 units long, 3…”, and push each other’s thinking.",
+        "tip": "Listen for a reason after every 'because' or 'since'.",
+        "materials": [
+          "Partner role cards"
+        ],
+        "support": {
+          "l1_2": "Point to the box and use the first frame.",
+          "l3_4": "Give a reason with 'because' every turn.",
+          "l5_6": "Add 'although' to compare two strategies."
+        },
+        "payload": {
+          "roles": {
+            "a": "Explainer",
+            "b": "Challenger"
+          },
+          "cards": [
+            {
+              "prompt": "A box is 4 units long, 3 units wide, and 2 units tall. How do you find its volume?",
+              "starter": "I multiplied ___ × ___ × ___, so the volume is ___.",
+              "follow_up": "How many cubes are in one layer?"
+            },
+            {
+              "prompt": "Why does the formula V = B × h work?",
+              "starter": "It works because the base area tells ___ and the height tells ___.",
+              "follow_up": "What does the letter B stand for?"
+            },
+            {
+              "prompt": "A friend counted 24 cubes in a box and wrote 24 square units. What do you say?",
+              "starter": "I disagree because ___.",
+              "follow_up": "Which unit should your friend write?"
+            },
+            {
+              "prompt": "You can count every cube or multiply. Which is faster, and why?",
+              "starter": "Multiplying is faster because ___.",
+              "follow_up": "When might counting still help you?"
+            },
+            {
+              "prompt": "How do you find the volume of an L-shaped solid?",
+              "starter": "I decomposed the solid into ___ because ___.",
+              "follow_up": "Is there a second way to split it?"
+            },
+            {
+              "prompt": "Is it valid to add the volumes of two prisms that touch? Explain.",
+              "starter": "It is valid since ___.",
+              "follow_up": "What would go wrong if the prisms overlapped?"
+            }
+          ],
+          "moves": [
+            {
+              "label": "Say more",
+              "stem": "Can you tell me more about ___?"
+            },
+            {
+              "label": "Show me",
+              "stem": "Can you show me where ___ is on the prism?"
+            },
+            {
+              "label": "Compare",
+              "stem": "I did it a different way. I ___, so ___."
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g5-math-u1-l08",
+            "sequence": 8,
+            "title": "Show what you know",
+            "how": "uses",
+            "terms": [
+              "formula",
+              "layer",
+              "decompose"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "info_gap",
+        "domain": "Speaking",
+        "title": "Cargo Crate Detectives",
+        "minutes": 12,
+        "grouping": "Partners",
+        "mission": "Each of you holds secret facts about two cargo crates at the Port of Baltimore. Ask questions to find the missing facts.",
+        "tip": "Partners must not show their cards; they ask and answer aloud.",
+        "materials": [
+          "Detective cards A and B"
+        ],
+        "support": {
+          "l1_2": "Use the ask frames word for word.",
+          "l3_4": "Ask in your own words, then repeat the number back to check it.",
+          "l5_6": "Check each other's numbers by multiplying the dimensions yourselves."
+        },
+        "payload": {
+          "goal": "Fill in the missing dimensions and volume for Crate 1 and Crate 2.",
+          "a": {
+            "title": "Detective A",
+            "has": [
+              {
+                "k": "Crate 1 dimensions",
+                "v": "5 units × 2 units × 3 units"
+              },
+              {
+                "k": "Crate 2 volume",
+                "v": "32 cubic units"
+              }
+            ],
+            "needs": [
+              "Crate 1 volume",
+              "Crate 2 dimensions"
+            ]
+          },
+          "b": {
+            "title": "Detective B",
+            "has": [
+              {
+                "k": "Crate 1 volume",
+                "v": "30 cubic units"
+              },
+              {
+                "k": "Crate 2 dimensions",
+                "v": "4 units × 4 units × 2 units"
+              }
+            ],
+            "needs": [
+              "Crate 1 dimensions",
+              "Crate 2 volume"
+            ]
+          },
+          "ask_frames": [
+            "What is the ___ of Crate ___?",
+            "Can you repeat the ___, please?"
+          ],
+          "tell_frames": [
+            "The ___ of Crate ___ is ___.",
+            "I'm not sure. Let me look again."
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g5-math-u1-l06",
+            "sequence": 6,
+            "title": "Ask and answer to find the facts",
+            "how": "uses",
+            "terms": [
+              "cubic unit",
+              "volume"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "read_annotate",
+        "domain": "Reading",
+        "title": "Proof Radar: The Class Fish Tank",
+        "minutes": 12,
+        "grouping": "Solo",
+        "mission": "Read Diego's plan like a detective. Mark the reason words and the math words, then answer the questions.",
+        "tip": "Students highlight in two colors; the questions check the reasoning.",
+        "materials": [],
+        "support": {
+          "l1_2": "Mark only the word 'since' and the word 'so'.",
+          "l3_4": "Mark both the reason words and the math words.",
+          "l5_6": "Mark everything, then rewrite one sentence with 'because'."
+        },
+        "payload": {
+          "text": "Diego plans a fish tank for the classroom. The tank is 10 inches long, 5 inches wide, and 6 inches tall. He wants to know how much water it can hold, so he finds the volume. First, he multiplies the length by the width to get the area of the base, which is 50 square inches. Then he multiplies 50 by the height of 6. The volume is 300 cubic inches. His strategy is valid since the base area tells how many cubes fit in one layer, and the height tells how many layers fit.",
+          "marks": [
+            {
+              "label": "Reason words",
+              "instruction": "Highlight the words that tell why.",
+              "targets": [
+                "so he finds the volume",
+                "since the base area tells how many cubes fit in one layer"
+              ]
+            },
+            {
+              "label": "Math words",
+              "instruction": "Highlight the math vocabulary.",
+              "targets": [
+                "area of the base",
+                "height",
+                "layer",
+                "cubic inches"
+              ]
+            }
+          ],
+          "questions": [
+            {
+              "q": "Why does Diego find the volume?",
+              "options": [
+                "He wants to know how much water the tank can hold.",
+                "He wants to paint the outside of the tank.",
+                "He wants to know how long the tank is."
+              ],
+              "answer": 0,
+              "why": "The text says he finds the volume so he knows how much water the tank can hold."
+            },
+            {
+              "q": "What does the 50 square inches show?",
+              "options": [
+                "The volume of the whole tank",
+                "The area of the base, or the cubes in one layer",
+                "The height of the tank"
+              ],
+              "answer": 1,
+              "why": "10 × 5 = 50 is the area of the base, and it also counts the cubes in one layer."
+            },
+            {
+              "q": "Which word gives the reason his strategy is valid?",
+              "options": [
+                "First",
+                "Then",
+                "since"
+              ],
+              "answer": 2,
+              "why": "'Since' signals the reason: the base area and the height each tell something about the cubes."
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g5-math-u1-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "terms",
+            "terms": [
+              "height",
+              "volume",
+              "base",
+              "layer"
+            ]
+          },
+          {
+            "id": "g5-math-u1-l04",
+            "sequence": 4,
+            "title": "Join ideas around “layer”",
+            "how": "terms",
+            "terms": [
+              "layer",
+              "base"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unscramble",
+        "domain": "Game",
+        "title": "Build the Proof",
+        "minutes": 8,
+        "grouping": "Partners",
+        "mission": "Drag the pieces into order to build 4 sentences that use “because” and “layers”.",
+        "tip": "Ask partners which piece comes first and how they know.",
+        "materials": [],
+        "support": {
+          "l1_2": "Look for the capital letter first.",
+          "l3_4": "Find the reason word, then build around it.",
+          "l5_6": "After building, add a new reason of your own."
+        },
+        "payload": {
+          "items": [
+            {
+              "parts": [
+                "My strategy works",
+                "because every layer",
+                "has the same number of cubes."
+              ]
+            },
+            {
+              "parts": [
+                "The volume is 60 cubic units",
+                "since there are 5 layers",
+                "of 12 cubes."
+              ]
+            },
+            {
+              "parts": [
+                "I decomposed the L-shaped solid",
+                "into two prisms",
+                "because that made each volume easy to find."
+              ]
+            },
+            {
+              "parts": [
+                "Since the box is 2 units tall,",
+                "it has 2 layers",
+                "of 15 cubes."
+              ]
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g5-math-u1-l01",
+            "sequence": 1,
+            "title": "Meet “volume” and “cubic unit”",
+            "how": "terms",
+            "terms": [
+              "volume",
+              "cubic unit"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "cloze",
+        "domain": "Reading",
+        "title": "Fill the Gaps: Moving Day",
+        "minutes": 8,
+        "grouping": "Solo",
+        "mission": "Choose the right math word for every gap in Tasha's moving-box story.",
+        "tip": "Two bank words are extras, so students must reject them.",
+        "materials": [],
+        "support": {
+          "l1_2": "Read each sentence aloud and try each word.",
+          "l3_4": "Fill all the gaps, then check that every sentence makes sense.",
+          "l5_6": "Fill all the gaps, then explain why each extra word does not fit."
+        },
+        "payload": {
+          "text": "Tasha packs a box that is 6 inches long, 4 inches wide, and 3 inches tall. Each {1} holds 24 cubes because 6 times 4 is 24. The box has 3 layers, so she multiplies 24 by 3 and finds that the {2} is 72 {3}. Then she joins the box to a smaller one to make a {4}. To find the total, she will {5} the solid into two boxes.",
+          "answers": [
+            "layer",
+            "volume",
+            "cubic inches",
+            "composite solid",
+            "decompose"
+          ],
+          "bank": [
+            "layer",
+            "volume",
+            "cubic inches",
+            "composite solid",
+            "decompose",
+            "base",
+            "formula"
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g5-math-u1-l04",
+            "sequence": 4,
+            "title": "Join ideas around “layer”",
+            "how": "terms",
+            "terms": [
+              "layer",
+              "base",
+              "formula",
+              "decompose"
+            ]
+          },
+          {
+            "id": "g5-math-u1-l08",
+            "sequence": 8,
+            "title": "Show what you know",
+            "how": "terms",
+            "terms": [
+              "formula",
+              "layer",
+              "decompose",
+              "composite solid"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "sentence_combine",
+        "domain": "Writing",
+        "title": "Link the Proof",
+        "minutes": 10,
+        "grouping": "Partners",
+        "mission": "Join the short sentences into one strong sentence with the connector shown.",
+        "tip": "Compare combinations; more than one correct answer is possible.",
+        "materials": [],
+        "support": {
+          "l1_2": "Copy the model, then change the numbers.",
+          "l3_4": "Combine the sentences with the connector and read the result aloud.",
+          "l5_6": "Combine, then move the connector to the start of the sentence."
+        },
+        "payload": {
+          "items": [
+            {
+              "sentences": [
+                "I multiplied 5 by 4 by 3.",
+                "I wanted the volume of the box."
+              ],
+              "connector": "because",
+              "model": "I multiplied 5 by 4 by 3 because I wanted the volume of the box."
+            },
+            {
+              "sentences": [
+                "Each layer holds 9 cubes.",
+                "The prism has 4 layers.",
+                "I multiply 9 by 4."
+              ],
+              "connector": "so",
+              "model": "Each layer holds 9 cubes, and the prism has 4 layers, so I multiply 9 by 4."
+            },
+            {
+              "sentences": [
+                "The solid is made of two boxes.",
+                "I can add their volumes."
+              ],
+              "connector": "since",
+              "model": "Since the solid is made of two boxes, I can add their volumes."
+            },
+            {
+              "sentences": [
+                "Volume counts the cubes inside.",
+                "Area covers a flat surface."
+              ],
+              "connector": "whereas",
+              "model": "Volume counts the cubes inside, whereas area covers a flat surface."
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g5-math-u1-l04",
+            "sequence": 4,
+            "title": "Join ideas around “layer”",
+            "how": "uses",
+            "terms": [
+              "layer"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "error_analysis",
+        "domain": "Writing",
+        "title": "Fix the Faulty Proof",
+        "minutes": 10,
+        "grouping": "Partners",
+        "mission": "Find the mistake in each of 4 sentences, starting with “The volume of the box is 36 square units”, and pick the best fix.",
+        "tip": "Press for the reason a fix works, not just which one is right.",
+        "materials": [],
+        "support": {
+          "l1_2": "Look at the unit first.",
+          "l3_4": "Say why each wrong choice does not work.",
+          "l5_6": "Write your own sentence with the same mistake, then fix it."
+        },
+        "payload": {
+          "items": [
+            {
+              "wrong": "The volume of the box is 36 square units.",
+              "options": [
+                "The volume of the box is 36 cubic units.",
+                "The volume of the box is 36 units.",
+                "The volume of the box is 36 faces."
+              ],
+              "answer": 0,
+              "why": "Volume counts cubes that fill the inside, so it uses cubic units.",
+              "type": "wrong unit"
+            },
+            {
+              "wrong": "I added 4 + 3 + 2 to find the volume because the box has three sides.",
+              "options": [
+                "I added 4 + 3 + 2 because adding is faster.",
+                "I multiplied 4 × 3 × 2 because each layer has 4 × 3 cubes and there are 2 layers.",
+                "I counted only the top layer, so the answer is 12."
+              ],
+              "answer": 1,
+              "why": "Volume needs multiplication: cubes in one layer times the number of layers.",
+              "type": "wrong strategy"
+            },
+            {
+              "wrong": "My answer is 48 cubic units, and that is right.",
+              "options": [
+                "My answer is 48 cubic units because I counted it.",
+                "My answer is 48 cubic units since cubes are small.",
+                "My answer is 48 cubic units because 6 × 4 = 24 cubes fill one layer, and 2 layers make 48."
+              ],
+              "answer": 2,
+              "why": "A strong claim gives a reason that uses the numbers from the problem.",
+              "type": "missing reason"
+            },
+            {
+              "wrong": "I composed the L-shaped solid into two prisms, then added their volumes.",
+              "options": [
+                "I composed the L-shaped solid into one prism, then added its heights.",
+                "I decomposed the L-shaped solid into two prisms, then added their volumes.",
+                "I decomposed the L-shaped solid into two prisms, then subtracted their volumes."
+              ],
+              "answer": 1,
+              "why": "To split a solid apart we decompose it, and then we add the volumes of the pieces.",
+              "type": "wrong word"
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g5-math-u1-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "uses",
+            "terms": [
+              "height",
+              "volume",
+              "layer"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "write_scaffold",
+        "domain": "Writing",
+        "title": "Prove Your Strategy",
+        "minutes": 15,
+        "grouping": "Solo",
+        "mission": "Write a short proof that shows your volume strategy works. Include a claim, a reason, and the answer.",
+        "tip": "Score with the checklist; the model is a target, not a script.",
+        "materials": [],
+        "support": {
+          "l1_2": "Draw the prism first, then use one frame for each part.",
+          "l3_4": "Write all three parts and use 'because' once.",
+          "l5_6": "Write all three parts, add 'since', and cite the cubes in one layer."
+        },
+        "payload": {
+          "prompt": "A prism is 8 cm long, 3 cm wide, and 5 cm tall. Explain how to find its volume and why your strategy works.",
+          "structure": [
+            {
+              "part": "Strategy",
+              "frame": "To find the volume, I ___."
+            },
+            {
+              "part": "Reason",
+              "frame": "This works because each layer has ___ cubes and there are ___ layers."
+            },
+            {
+              "part": "Answer",
+              "frame": "So the volume is ___ cubic ___."
+            }
+          ],
+          "word_bank": [
+            "volume",
+            "layer",
+            "base",
+            "height",
+            "multiply",
+            "because",
+            "so",
+            "cubic centimeters"
+          ],
+          "checklist": [
+            "I named my strategy.",
+            "I gave a reason with because or since.",
+            "I used at least three math words.",
+            "I used cubic units."
+          ],
+          "model": "To find the volume, I multiply the length, width, and height. This strategy works because 8 times 3 gives 24 cubes in one layer, and the prism has 5 layers. So the volume is 24 times 5, which is 120 cubic centimeters."
+        },
+        "lessons": [
+          {
+            "id": "g5-math-u1-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "uses",
+            "terms": [
+              "height",
+              "volume",
+              "base",
+              "layer"
+            ]
+          },
+          {
+            "id": "g5-math-u1-l04",
+            "sequence": 4,
+            "title": "Join ideas around “layer”",
+            "how": "uses",
+            "terms": [
+              "layer",
+              "base"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "listen_and_show",
+        "domain": "Listening",
+        "title": "Meaning Detectives",
+        "minutes": 7,
+        "grouping": "Solo",
+        "mission": "Hear 6 meanings and tap the word for each one. The words include volume, cubic unit, rectangular prism.",
+        "tip": "Solo practice on a device with sound or headphones. Students replay and slow the voice as often as they like; there is no timer.",
+        "materials": [],
+        "support": {
+          "l1_2": "Keep the words on the screen and tap Listen as many times as you like.",
+          "l3_4": "Listen with the words hidden. Show the words only to check what you heard.",
+          "l5_6": "Listen with the words hidden, then say why your choice fits."
+        },
+        "payload": {
+          "mode": "choose",
+          "transcript": "toggle",
+          "prompt": "Listen. Then tap the word that matches.",
+          "groupLabel": "Choices",
+          "items": [
+            {
+              "say": "How much space a solid takes up inside, measured in cubic units.",
+              "options": [
+                {
+                  "label": "composite solid"
+                },
+                {
+                  "label": "decompose"
+                },
+                {
+                  "label": "volume"
+                }
+              ],
+              "answer": 2,
+              "why": "“volume”: The volume of the box is 24 cubic units.",
+              "from": "vocab:volume:def"
+            },
+            {
+              "say": "A cube that is 1 unit long, 1 unit wide, and 1 unit tall, used to measure space inside a solid.",
+              "options": [
+                {
+                  "label": "height"
+                },
+                {
+                  "label": "cubic unit"
+                },
+                {
+                  "label": "base"
+                }
+              ],
+              "answer": 1,
+              "why": "“cubic unit”: We count cubic units to find how much a box holds.",
+              "from": "vocab:cubic unit:def"
+            },
+            {
+              "say": "A solid with six flat faces that are all rectangles, like a shoe box.",
+              "options": [
+                {
+                  "label": "rectangular prism"
+                },
+                {
+                  "label": "base"
+                },
+                {
+                  "label": "height"
+                }
+              ],
+              "answer": 0,
+              "why": "“rectangular prism”: A cereal box is a rectangular prism.",
+              "from": "vocab:rectangular prism:def"
+            },
+            {
+              "say": "One flat level of cubes in a solid, like one floor of a building.",
+              "options": [
+                {
+                  "label": "layer"
+                },
+                {
+                  "label": "decompose"
+                },
+                {
+                  "label": "base"
+                }
+              ],
+              "answer": 0,
+              "why": "“layer”: The bottom layer of the box holds 15 cubes.",
+              "from": "vocab:layer:def"
+            },
+            {
+              "say": "The face a solid sits on, whose area is called B in a formula.",
+              "options": [
+                {
+                  "label": "composite solid"
+                },
+                {
+                  "label": "base"
+                },
+                {
+                  "label": "height"
+                }
+              ],
+              "answer": 1,
+              "why": "“base”: The base of the prism is 5 units by 3 units.",
+              "from": "vocab:base:def"
+            },
+            {
+              "say": "How tall a solid is, measured from the bottom face to the top face.",
+              "options": [
+                {
+                  "label": "height"
+                },
+                {
+                  "label": "rectangular prism"
+                },
+                {
+                  "label": "layer"
+                }
+              ],
+              "answer": 0,
+              "why": "“height”: The height of the box is 4 inches.",
+              "from": "vocab:height:def"
+            }
+          ]
+        },
+        "derived": {
+          "generator": "listening-lab",
+          "version": 1,
+          "status": "draft",
+          "source": "vocab[].def",
+          "notice": "Built from this unit's own words by a program. Draft: not yet reviewed by a teacher."
+        },
+        "lessons": [
+          {
+            "id": "g5-math-u1-l03",
+            "sequence": 3,
+            "title": "Notice how the sentence works",
+            "how": "terms",
+            "terms": [
+              "decompose",
+              "formula",
+              "composite solid",
+              "rectangular prism"
+            ]
+          },
+          {
+            "id": "g5-math-u1-l08",
+            "sequence": 8,
+            "title": "Show what you know",
+            "how": "terms",
+            "terms": [
+              "formula",
+              "layer",
+              "decompose",
+              "composite solid"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "listen_and_show",
+        "domain": "Listening",
+        "title": "Sort by Ear",
+        "minutes": 10,
+        "grouping": "Solo",
+        "mission": "Hear 8 items and tap the group each one belongs in: Parts of a prism, Ways to measure, Math moves.",
+        "tip": "Solo practice on a device with sound or headphones. Students replay and slow the voice as often as they like; there is no timer.",
+        "materials": [],
+        "support": {
+          "l1_2": "Keep the words on the screen and tap Listen as many times as you like.",
+          "l3_4": "Listen with the words hidden. Show the words only to check what you heard.",
+          "l5_6": "Listen with the words hidden, then say why your choice fits."
+        },
+        "payload": {
+          "mode": "sort",
+          "transcript": "toggle",
+          "prompt": "Listen. Then tap the group where it belongs.",
+          "groupLabel": "Groups",
+          "items": [
+            {
+              "say": "height",
+              "options": [
+                {
+                  "label": "Parts of a prism"
+                },
+                {
+                  "label": "Ways to measure"
+                },
+                {
+                  "label": "Math moves"
+                }
+              ],
+              "answer": 0,
+              "why": "“height” goes in “Parts of a prism”.",
+              "from": "word_sort:2:1"
+            },
+            {
+              "say": "decompose",
+              "options": [
+                {
+                  "label": "Parts of a prism"
+                },
+                {
+                  "label": "Ways to measure"
+                },
+                {
+                  "label": "Math moves"
+                }
+              ],
+              "answer": 2,
+              "why": "“decompose” goes in “Math moves”.",
+              "from": "word_sort:2:8"
+            },
+            {
+              "say": "volume",
+              "options": [
+                {
+                  "label": "Parts of a prism"
+                },
+                {
+                  "label": "Ways to measure"
+                },
+                {
+                  "label": "Math moves"
+                }
+              ],
+              "answer": 1,
+              "why": "“volume” goes in “Ways to measure”.",
+              "from": "word_sort:2:4"
+            },
+            {
+              "say": "base",
+              "options": [
+                {
+                  "label": "Parts of a prism"
+                },
+                {
+                  "label": "Ways to measure"
+                },
+                {
+                  "label": "Math moves"
+                }
+              ],
+              "answer": 0,
+              "why": "“base” goes in “Parts of a prism”.",
+              "from": "word_sort:2:0"
+            },
+            {
+              "say": "square unit",
+              "options": [
+                {
+                  "label": "Parts of a prism"
+                },
+                {
+                  "label": "Ways to measure"
+                },
+                {
+                  "label": "Math moves"
+                }
+              ],
+              "answer": 1,
+              "why": "“square unit” goes in “Ways to measure”.",
+              "from": "word_sort:2:6"
+            },
+            {
+              "say": "layer",
+              "options": [
+                {
+                  "label": "Parts of a prism"
+                },
+                {
+                  "label": "Ways to measure"
+                },
+                {
+                  "label": "Math moves"
+                }
+              ],
+              "answer": 0,
+              "why": "“layer” goes in “Parts of a prism”.",
+              "from": "word_sort:2:2"
+            },
+            {
+              "say": "multiply",
+              "options": [
+                {
+                  "label": "Parts of a prism"
+                },
+                {
+                  "label": "Ways to measure"
+                },
+                {
+                  "label": "Math moves"
+                }
+              ],
+              "answer": 2,
+              "why": "“multiply” goes in “Math moves”.",
+              "from": "word_sort:2:9"
+            },
+            {
+              "say": "cubic unit",
+              "options": [
+                {
+                  "label": "Parts of a prism"
+                },
+                {
+                  "label": "Ways to measure"
+                },
+                {
+                  "label": "Math moves"
+                }
+              ],
+              "answer": 1,
+              "why": "“cubic unit” goes in “Ways to measure”.",
+              "from": "word_sort:2:5"
+            }
+          ]
+        },
+        "derived": {
+          "generator": "listening-lab",
+          "version": 1,
+          "status": "draft",
+          "source": "activities[2].payload (word_sort)",
+          "notice": "Built from this unit's own words by a program. Draft: not yet reviewed by a teacher."
+        },
+        "lessons": [
+          {
+            "id": "g5-math-u1-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "terms",
+            "terms": [
+              "height",
+              "volume",
+              "base",
+              "layer"
+            ]
+          },
+          {
+            "id": "g5-math-u1-l04",
+            "sequence": 4,
+            "title": "Join ideas around “layer”",
+            "how": "terms",
+            "terms": [
+              "layer",
+              "base",
+              "decompose"
+            ]
+          }
+        ]
+      }
+    ],
+    "exit_ticket": {
+      "prompt": "A box is 6 units long, 2 units wide, and 4 units tall. Find its volume and explain why your strategy works.",
+      "frame": "I multiplied ___ because ___, so the volume is ___ cubic units.",
+      "model": "I multiplied 6 × 2 to get 12 cubes in one layer. The box has 4 layers because it is 4 units tall, so the volume is 48 cubic units.",
+      "rubric": {
+        "emerging": "Gives the answer with a word bank or a labeled drawing.",
+        "developing": "Uses the frame with two math words and the correct unit.",
+        "proficient": "Explains the strategy with a clear reason and correct numbers in two or more sentences."
+      }
+    },
+    "watchouts": [
+      {
+        "group": "Spanish speakers",
+        "issue": "The word 'height' is spelled with 'gh', and students often write 'heigth' or say 'heit', which hides the math word from classmates.",
+        "fix": "Say 'hite' together, point to the silent letters, and keep a picture of an arrow going up the box."
+      },
+      {
+        "group": "All multilingual learners",
+        "issue": "Square units and cubic units sound alike, so students write the wrong unit for volume.",
+        "fix": "Chant 'flat covers = square, space inside = cubic' and check the unit aloud before every answer."
+      }
+    ],
+    "misconception": {
+      "pattern": "Students add the length, width, and height, or write '24' with no unit and no reason.",
+      "redirect": "Ask 'How many cubes are in one layer, and how many layers are there?' until they answer with a unit and a because-clause."
+    }
+  },
+  "module": null,
+  "provenance": {
+    "state": "draft",
+    "source": "draft_standards_based",
+    "pedagogy": "pending",
+    "language_qa": "pending",
+    "label": "Draft: generated from the unit's standards, not yet reviewed",
+    "notice": "Draft: not yet reviewed by a teacher or language specialist."
+  },
+  "family": {
+    "summary": {
+      "en": "Your child is learning how to find the volume of a box shape by counting layers of cubes, and why multiplying length, width, and height always works. It matters when someone packs a moving box, fills a fish tank, or chooses the right size container. Your child will explain why a strategy works, in any language.",
+      "es": "Su hijo o hija está aprendiendo a hallar el volumen de una figura en forma de caja contando capas de cubos, y por qué multiplicar el largo, el ancho y la altura siempre funciona. Sirve cuando alguien empaca una caja de mudanza, llena una pecera o elige el envase del tamaño correcto. Su hijo o hija explicará por qué funciona una estrategia, en el idioma que quiera."
+    },
+    "goals": {
+      "en": [
+        "I can find the volume of a rectangular prism by counting layers or multiplying.",
+        "I can break a solid made of two prisms into parts and add their volumes.",
+        "I can explain why my strategy works with works because, is valid since, and so."
+      ],
+      "es": [
+        "Puedo hallar el volumen de un prisma rectangular contando capas o multiplicando.",
+        "Puedo separar un sólido formado por dos prismas en partes y sumar sus volúmenes.",
+        "Puedo explicar por qué funciona mi estrategia con funciona porque, es válida ya que y entonces."
+      ]
+    },
+    "vocab": [
+      {
+        "term": "volume",
+        "def_es": "cuánto espacio ocupa un sólido por dentro, medido en unidades cúbicas",
+        "example_es": "El volumen de esta caja es de 24 unidades cúbicas."
+      },
+      {
+        "term": "cubic unit",
+        "def_es": "un cubo de 1 unidad de largo, 1 de ancho y 1 de alto, que sirve para medir el espacio de un sólido",
+        "example_es": "Cada dado de la caja es una unidad cúbica."
+      },
+      {
+        "term": "rectangular prism",
+        "def_es": "un sólido con seis caras planas que son rectángulos, como una caja de zapatos",
+        "example_es": "Una caja de cereal es un prisma rectangular."
+      },
+      {
+        "term": "layer",
+        "def_es": "un nivel plano de cubos en un sólido, como un piso de un edificio",
+        "example_es": "Cada capa de la caja tiene 12 cubos."
+      },
+      {
+        "term": "base",
+        "def_es": "la cara sobre la que se apoya un sólido; su área se llama B en una fórmula",
+        "example_es": "La base de la caja tiene 4 cubos de largo y 3 de ancho."
+      },
+      {
+        "term": "height",
+        "def_es": "qué tan alto es un sólido, desde la cara de abajo hasta la de arriba",
+        "example_es": "La altura de la caja es de 2 capas."
+      },
+      {
+        "term": "composite solid",
+        "def_es": "un sólido formado al juntar dos o más sólidos más sencillos",
+        "example_es": "Un sólido en forma de L hecho con dos cajas es un sólido compuesto."
+      },
+      {
+        "term": "decompose",
+        "def_es": "separar un sólido en sólidos más pequeños y sencillos",
+        "example_es": "Descompongo el sólido en dos prismas."
+      },
+      {
+        "term": "formula",
+        "def_es": "una regla escrita con letras que funciona en todos los casos",
+        "example_es": "La fórmula del volumen es V = B × h."
+      }
+    ],
+    "talk": [
+      {
+        "en": "What box or container did you work with today? How did you find its volume?",
+        "es": "¿Con qué caja o envase trabajaste hoy? ¿Cómo hallaste su volumen?"
+      },
+      {
+        "en": "How many cubes are in one layer? How many layers are there?",
+        "es": "¿Cuántos cubos hay en una capa? ¿Cuántas capas hay?"
+      },
+      {
+        "en": "Why does multiplying length, width, and height work?",
+        "es": "¿Por qué funciona multiplicar el largo, el ancho y la altura?"
+      },
+      {
+        "en": "How can you split an L-shaped solid into two boxes?",
+        "es": "¿Cómo puedes separar un sólido en forma de L en dos cajas?"
+      },
+      {
+        "en": "Do two different boxes ever hold the same amount?",
+        "es": "¿Dos cajas distintas pueden tener la misma capacidad?"
+      }
+    ],
+    "try_at_home": [
+      {
+        "title": {
+          "en": "Build It in Layers",
+          "es": "Armar por capas"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "24 small cubes (sugar cubes, dice, or blocks), a small box if you have one",
+          "es": "24 cubos pequeños (cubos de azúcar, dados o bloques) y una cajita si tienen"
+        },
+        "steps": {
+          "en": [
+            "Make a base 4 cubes long and 3 cubes wide. Count the cubes in this layer. (12.)",
+            "Add a second layer on top. Ask: how many cubes now? (24.)",
+            "Ask: how many cubes in one layer, and how many layers? Write 12 × 2 = 24.",
+            "Say: the volume is 24 cubic units. Ask: what would happen with 3 layers?"
+          ],
+          "es": [
+            "Armen una base de 4 cubos de largo y 3 de ancho. Cuenten los cubos de esta capa. (12.)",
+            "Pongan una segunda capa encima. Pregunten: ¿cuántos cubos hay ahora? (24.)",
+            "Pregunten: ¿cuántos cubos hay en una capa y cuántas capas hay? Escriban 12 × 2 = 24.",
+            "Digan: el volumen es de 24 unidades cúbicas. Pregunten: ¿qué pasaría con 3 capas?"
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Same Volume, Different Box",
+          "es": "Mismo volumen, distinta caja"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "24 small cubes, paper and a pencil",
+          "es": "24 cubos pequeños, papel y lápiz"
+        },
+        "steps": {
+          "en": [
+            "Build Box A with all 24 cubes: 4 long, 3 wide, 2 tall.",
+            "Take it apart and build Box B: 6 long, 2 wide, 2 tall. Count the cubes.",
+            "Write the volumes: 4 × 3 × 2 = 24 and 6 × 2 × 2 = 24.",
+            "Ask: the boxes look different. Why is the volume the same?"
+          ],
+          "es": [
+            "Armen la caja A con los 24 cubos: 4 de largo, 3 de ancho y 2 de alto.",
+            "Desármenla y armen la caja B: 6 de largo, 2 de ancho y 2 de alto. Cuenten los cubos.",
+            "Escriban los volúmenes: 4 × 3 × 2 = 24 y 6 × 2 × 2 = 24.",
+            "Pregunten: las cajas se ven distintas. ¿Por qué el volumen es el mismo?"
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Measure a Cereal Box",
+          "es": "Medir una caja de cereal"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "An empty cereal or cracker box, a ruler, paper and a pencil",
+          "es": "Una caja vacía de cereal o de galletas, una regla, papel y lápiz"
+        },
+        "steps": {
+          "en": [
+            "Measure the length, the width, and the height of the box in inches or centimeters. Round to the nearest whole number.",
+            "Find the area of the base: length × width. This is B.",
+            "Multiply B by the height. Write: V = B × h. Say the volume with the right unit, like cubic inches.",
+            "Ask: why do we say cubic units and not square units?"
+          ],
+          "es": [
+            "Midan el largo, el ancho y la altura de la caja en pulgadas o en centímetros. Redondeen al número entero más cercano.",
+            "Hallen el área de la base: largo × ancho. Esta es B.",
+            "Multipliquen B por la altura. Escriban: V = B × h. Digan el volumen con la unidad correcta, como pulgadas cúbicas.",
+            "Pregunten: ¿por qué decimos unidades cúbicas y no unidades cuadradas?"
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Block Tower L-Shape",
+          "es": "Torre de bloques en forma de L"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "20 small cubes or blocks, paper and a pencil",
+          "es": "20 cubos o bloques pequeños, papel y lápiz"
+        },
+        "steps": {
+          "en": [
+            "Build an L-shaped solid from two boxes: one is 3 long, 2 wide, 2 tall, and the other is 2 long, 2 wide, 2 tall.",
+            "Count the cubes in each box. (12 and 8.) This is called decomposing the solid.",
+            "Add: 12 + 8 = 20. The volume of the L-shaped solid is 20 cubic units.",
+            "Ask: is there a different way to split it? Does the volume change?"
+          ],
+          "es": [
+            "Armen un sólido en forma de L con dos cajas: una de 3 de largo, 2 de ancho y 2 de alto, y la otra de 2 de largo, 2 de ancho y 2 de alto.",
+            "Cuenten los cubos de cada caja. (12 y 8.) Esto se llama descomponer el sólido.",
+            "Sumen: 12 + 8 = 20. El volumen del sólido en forma de L es de 20 unidades cúbicas.",
+            "Pregunten: ¿hay otra manera de separarlo? ¿Cambia el volumen?"
+          ]
+        }
+      }
+    ],
+    "say_it": [
+      {
+        "en": "I multiplied [length] × [width] × [height], so the volume is [number] cubic units.",
+        "es": "Multipliqué [largo] × [ancho] × [alto], entonces el volumen es de [número] unidades cúbicas."
+      },
+      {
+        "en": "My strategy works because each layer has [number] cubes and there are [number] layers.",
+        "es": "Mi estrategia funciona porque cada capa tiene [número] cubos y hay [número] capas."
+      },
+      {
+        "en": "I decomposed the solid into [number] prisms, then I added their volumes.",
+        "es": "Descompuse el sólido en [número] prismas y luego sumé sus volúmenes."
+      },
+      {
+        "en": "This is valid since ___.",
+        "es": "Esto es válido ya que ___."
+      }
+    ],
+    "help": {
+      "en": [
+        "Ask questions and listen. You do not need to know the answer. Your child can teach you.",
+        "Use real boxes and small cubes. Building a layer, then stacking, shows why volume works.",
+        "Ask \"Why does that work?\" more than \"What is the answer?\"",
+        "If your child is stuck, ask them to count one layer first."
+      ],
+      "es": [
+        "Hagan preguntas y escuchen. No necesitan saber la respuesta. Su hijo o hija puede enseñarles.",
+        "Usen cajas reales y cubitos. Armar una capa y luego apilar muestra por qué funciona el volumen.",
+        "Pregunten más \"¿por qué funciona eso?\" que \"¿cuál es la respuesta?\".",
+        "Si se atasca, pídanle que cuente primero una capa."
+      ]
+    },
+    "home_language": {
+      "en": "Name the boxes at home in Spanish first: \"la caja, la capa, la altura.\" Then find the English words. Volumen, unidad cúbica, base, fórmula, and descomponer sound a lot like volume, cubic unit, base, formula, and decompose, so your child already knows them.",
+      "es": "Nombren primero las cajas de la casa en español: \"la caja, la capa, la altura\". Después busquen las palabras en inglés. Volumen, unidad cúbica, base, fórmula y descomponer suenan muy parecido a volume, cubic unit, base, formula y decompose, así que su hijo o hija ya las conoce."
+    },
+    "celebrate": {
+      "en": "You will know it is working when your child picks up a box and tells you, in any language, how to find its volume and why the method works.",
+      "es": "Sabrán que está funcionando cuando su hijo o hija tome una caja y les cuente, en el idioma que quiera, cómo hallar su volumen y por qué funciona el método."
+    }
+  },
+  "writing": {
+    "title": "Prove the Volume Strategy",
+    "genre": "argue",
+    "tip": "Have students say the because sentence aloud with a stack of unit cubes in hand before they write it.",
+    "lessons": [
+      {
+        "id": "A",
+        "title": "Packing prisms with unit cubes"
+      },
+      {
+        "id": "B",
+        "title": "Layers and V = l × w × h"
+      },
+      {
+        "id": "C",
+        "title": "Base area times height: V = B × h"
+      },
+      {
+        "id": "D",
+        "title": "Volume of composite solids"
+      }
+    ],
+    "source": {
+      "title": "Packing the Moving Box",
+      "lesson": "B",
+      "text": "Amara helps her family pack for a move out of their rowhouse. A storage box is 6 inches long, 4 inches wide, and 5 inches tall. She fills the bottom with one-inch cubes to see how many fit. The bottom layer holds 24 cubes, because 6 times 4 is 24. The box is 5 inches tall, so it has 5 layers. Then she multiplies 24 by 5. The volume is 120 cubic inches. Her strategy works because every layer has the same number of cubes."
+    },
+    "notes": [
+      {
+        "sentence": "The bottom layer holds 24 cubes, because 6 times 4 is 24.",
+        "note": "bottom layer: 6 × 4 = 24 cubes"
+      },
+      {
+        "sentence": "The box is 5 inches tall, so it has 5 layers.",
+        "note": "5 inches tall = 5 layers"
+      },
+      {
+        "sentence": "The volume is 120 cubic inches.",
+        "note": "V = 120 cubic inches"
+      },
+      {
+        "sentence": "Her strategy works because every layer has the same number of cubes.",
+        "note": "works b/c same cubes each layer"
+      }
+    ],
+    "bbs": [
+      {
+        "lesson": "A",
+        "kernel": "A prism is filled with unit cubes",
+        "because": "volume measures the space inside the prism.",
+        "but": "counting every cube one by one takes a long time.",
+        "so": "we look for layers and multiply instead."
+      },
+      {
+        "lesson": "B",
+        "kernel": "Each layer of the box holds 24 cubes",
+        "because": "6 times 4 is 24.",
+        "but": "one layer is only part of the whole volume.",
+        "so": "we multiply by the number of layers to find the total."
+      },
+      {
+        "lesson": "D",
+        "kernel": "A composite solid can be split into two prisms",
+        "because": "each part is a rectangular prism with its own volume.",
+        "but": "the two parts must not overlap each other.",
+        "so": "we add the two volumes to find the total."
+      }
+    ],
+    "expand": [
+      {
+        "lesson": "A",
+        "kernel": "Amara filled the box.",
+        "parts": {
+          "when": "after school",
+          "how": "with one-inch cubes",
+          "where": "in her room",
+          "why": "to count the space inside"
+        },
+        "model": "After school, Amara filled the box with one-inch cubes in her room to count the space inside."
+      },
+      {
+        "lesson": "C",
+        "kernel": "Marcus multiplied.",
+        "parts": {
+          "when": "next",
+          "what": "the base area by the height",
+          "why": "to find the volume"
+        },
+        "model": "Next, Marcus multiplied the base area by the height to find the volume."
+      }
+    ],
+    "fragments": [
+      {
+        "text": "Volume is measured in cubic units.",
+        "is_sentence": true
+      },
+      {
+        "text": "Because every layer has 24 cubes.",
+        "is_sentence": false,
+        "fix": "The strategy works because every layer has 24 cubes."
+      },
+      {
+        "text": "The box has five layers.",
+        "is_sentence": true
+      },
+      {
+        "text": "Multiplies the length by the width.",
+        "is_sentence": false,
+        "fix": "Amara multiplies the length by the width."
+      },
+      {
+        "text": "The composite solid made from two prisms.",
+        "is_sentence": false,
+        "fix": "The composite solid is made from two prisms."
+      },
+      {
+        "text": "When the height is 5 inches.",
+        "is_sentence": false,
+        "fix": "There are 5 layers when the height is 5 inches."
+      }
+    ],
+    "appositives": [
+      {
+        "lesson": "A",
+        "sentence": "A cubic unit, ___, is used to measure volume.",
+        "noun": "cubic unit",
+        "options": [
+          "a cube that is 1 unit long, 1 unit wide, and 1 unit tall",
+          "a flat shape with four equal sides",
+          "a rule written with letters"
+        ],
+        "answer": 0,
+        "model": "A cubic unit, a cube that is 1 unit long, 1 unit wide, and 1 unit tall, is used to measure volume."
+      },
+      {
+        "lesson": "B",
+        "sentence": "The bottom layer, ___, holds 24 cubes.",
+        "noun": "bottom layer",
+        "options": [
+          "a solid made by joining two solids",
+          "the first flat level of cubes in the box",
+          "the number you multiply by"
+        ],
+        "answer": 1,
+        "model": "The bottom layer, the first flat level of cubes in the box, holds 24 cubes."
+      },
+      {
+        "lesson": "D",
+        "sentence": "A composite solid, ___, can be split into prisms.",
+        "noun": "composite solid",
+        "options": [
+          "the face a solid sits on",
+          "a rule written with letters that works for every case",
+          "a solid made by joining two or more simpler solids"
+        ],
+        "answer": 2,
+        "model": "A composite solid, a solid made by joining two or more simpler solids, can be split into prisms."
+      }
+    ],
+    "subordinate": [
+      {
+        "lesson": "B",
+        "conjunction": "since",
+        "stem": "the volume is 120 cubic inches",
+        "model": "Since each layer holds 24 cubes and there are 5 layers, the volume is 120 cubic inches."
+      },
+      {
+        "lesson": "C",
+        "conjunction": "if",
+        "stem": "we can find the volume",
+        "model": "If we know the base area and the height, we can find the volume."
+      },
+      {
+        "lesson": "D",
+        "conjunction": "after",
+        "stem": "she adds their volumes",
+        "model": "After Tasha splits the solid into two prisms, she adds their volumes."
+      }
+    ],
+    "spo": {
+      "topic": {
+        "l1_2": "My strategy [works] for finding the [volume].",
+        "l3_4": "My strategy for finding the volume of the box works because [each layer has 24 cubes] and [there are 5 layers].",
+        "l5_6": "Although [counting every cube would also work], multiplying [the base area by the height] is a valid strategy since [reason]."
+      },
+      "starters": [
+        {
+          "type": "statement",
+          "text": "Multiplying the base area by the height works for any rectangular prism."
+        },
+        {
+          "type": "question",
+          "text": "How can you prove that a volume strategy works every time?"
+        },
+        {
+          "type": "subordinate",
+          "text": "Although counting every cube is possible, layers make the work much faster."
+        }
+      ],
+      "details": [
+        {
+          "note": "box 6 × 4 × 5 inches",
+          "lesson": "A"
+        },
+        {
+          "note": "bottom layer = 6 × 4 = 24 cubes",
+          "lesson": "B"
+        },
+        {
+          "note": "24 × 5 layers = 120 cubic inches",
+          "lesson": "B"
+        },
+        {
+          "note": "B × h = base area × height",
+          "lesson": "C"
+        },
+        {
+          "note": "all layers same → works every time",
+          "lesson": "C"
+        },
+        {
+          "note": "composite solid: split, find each V, add",
+          "lesson": "D"
+        }
+      ],
+      "distractors": [
+        "a cube has six equal faces",
+        "the box is made of cardboard"
+      ],
+      "conclusion": {
+        "l1_2": "The volume is [number] [cubic inches].",
+        "l3_4": "My strategy works because [every layer is the same], so the volume is [120] cubic inches.",
+        "l5_6": "Therefore, multiplying [the base area by the height] is a valid strategy since [every layer holds the same number of cubes]."
+      }
+    },
+    "prompt": {
+      "l1_2": "Draw the box with its layers. Write 2-4 sentences. Tell the volume and one reason your strategy works.",
+      "l3_4": "Write a paragraph that finds the volume of the 6 inch by 4 inch by 5 inch box and explains why your strategy works. Use your outline, because, and so.",
+      "l5_6": "Write a paragraph that proves your strategy for the volume of the box works and shows how it can find the volume of a composite solid. Include an appositive and a sentence that starts with although or since."
+    },
+    "transitions": [
+      "First,",
+      "Next,",
+      "Then,",
+      "Because",
+      "Since",
+      "So",
+      "Therefore,",
+      "For example,"
+    ],
+    "model": {
+      "l1_2": "The box has 5 layers. Each layer has 24 cubes. The volume is 120 cubic inches.",
+      "l3_4": "My strategy for finding the volume of the storage box works because every layer has the same number of cubes. The box is 6 inches long and 4 inches wide, so each layer holds 6 times 4, or 24 cubes. The box is 5 inches tall, so it has 5 layers. I multiplied 24 by 5, and the volume is 120 cubic inches. Since every layer is the same, multiplying is a faster way to count all the cubes.",
+      "l5_6": "Although I could count all 120 cubes one by one, multiplying the base area by the height is a faster strategy. The base, a rectangle that is 6 inches long and 4 inches wide, has an area of 24 square inches. That means each layer holds 24 cubes. Because the box is 5 inches tall, it has 5 layers, so I multiplied 24 by 5. The volume is 120 cubic inches. This strategy is valid since every layer holds the same number of cubes, and it also works when I split a composite solid into two prisms and add their volumes."
+    },
+    "mpo": {
+      "thesis": "Multiplying the base area by the height is a valid way to find the volume of any rectangular prism, and it also works for composite solids.",
+      "paragraphs": [
+        {
+          "topic": "Layers of unit cubes show why the strategy works.",
+          "notes": [
+            "bottom layer = 6 × 4 = 24",
+            "5 inches tall = 5 layers",
+            "24 × 5 = 120 cubic inches"
+          ]
+        },
+        {
+          "topic": "The formula V = B × h is a shortcut for counting layers.",
+          "notes": [
+            "B = area of the base",
+            "h = number of layers",
+            "same for any prism"
+          ]
+        },
+        {
+          "topic": "The same strategy works for composite solids.",
+          "notes": [
+            "split into two prisms",
+            "find each volume",
+            "add the volumes"
+          ]
+        }
+      ],
+      "conclusion": "Because every layer holds the same number of cubes, multiplying the base area by the height proves that the volume strategy works every time."
+    },
+    "counter": {
+      "lesson": "B",
+      "claim": "Multiplying the base area by the height is a valid way to find the volume of the box.",
+      "opposing": "Counting every cube one by one is safer than a formula, because a shortcut might skip some cubes.",
+      "rebuttal": "Every layer holds the same 24 cubes, so 24 × 5 counts all 120 cubes exactly, only faster than counting by ones.",
+      "evidence": [
+        "bottom layer 6 × 4 = 24 cubes",
+        "5 layers → 24 × 5 = 120",
+        "every layer holds same number"
+      ],
+      "model": {
+        "l1_2": "Some people say you must count every cube. But each layer has 24 cubes. So 24 × 5 counts them all.",
+        "l3_4": "Some people say counting every cube is safer than using a shortcut. However, each layer holds the same 24 cubes. Since the box has 5 layers, 24 × 5 = 120 counts every cube.",
+        "l5_6": "Although counting every cube one by one feels safer, multiplying the base area by the height gives the same answer. The bottom layer holds 6 × 4 = 24 cubes, and all 5 layers hold the same number. Because 24 × 5 = 120, the shortcut counts every cube and does it faster."
+      }
+    },
+    "revise": [
+      "Did I give the volume with the right unit, cubic inches?",
+      "Did I explain why the strategy works with because or since, not only how I did it?",
+      "Did I show the layers: how many cubes in one layer and how many layers?",
+      "Did I check that my numbers match the box, 6 by 4 by 5?"
+    ]
+  },
+  "esol_pack": {
+    "version": 1,
+    "unit_id": "g5-math-u1",
+    "klu": "Argue",
+    "objectives": {
+      "content": "Students will build understanding of “Volume of Rectangular Prisms” by answering: How can you prove that your volume strategy works for any rectangular prism?",
+      "language": {
+        "1_2": "Students will state a claim and support it with evidence from this unit orally with a word bank, gestures and pictures, using the frame “First I [step 1], then I [step 2]. My answer is [result].” and the unit term “volume”.",
+        "3_4": "Students will state a claim and support it with evidence from this unit orally and in writing, using the frame “I solved this by [strategy] because [mathematical/logical reason].” and the unit terms “volume”, “cubic unit”.",
+        "5_6": "Students will state a claim and support it with evidence from this unit in a connected paragraph, using the frame “Applying [strategy] guarantees an accurate solution because [generalized property or rule].” and the unit terms “volume”, “cubic unit”, “rectangular prism”."
+      },
+      "look_fors": {
+        "1_2": "Points to, labels or says a unit term and completes a frame with 1–2 words.",
+        "3_4": "Builds 1–2 connected sentences with a connector and two unit terms.",
+        "5_6": "Writes or says 3+ cohesive sentences, varies connectors, and justifies word choice."
+      },
+      "standards": [
+        "5.MD.C.3",
+        "5.MD.C.4",
+        "5.MD.C.5"
+      ]
+    },
+    "week_plan": [
+      {
+        "day": 1,
+        "title": "Notice & Activate",
+        "minutes": 15,
+        "focus": "Notice word parts, cognates and double-duty words; retrieve earlier vocabulary.",
+        "sections": [
+          "cognates",
+          "doubleduty",
+          "retrieval"
+        ]
+      },
+      {
+        "day": 2,
+        "title": "Listen & Capture",
+        "minutes": 20,
+        "focus": "Comprehensible input and pushed output through dictogloss; study the mentor sentence.",
+        "sections": [
+          "dictogloss"
+        ]
+      },
+      {
+        "day": 3,
+        "title": "Practice & Negotiate",
+        "minutes": 20,
+        "focus": "Meaningful interaction in an information gap; notice and fix common transfer errors.",
+        "sections": [
+          "infogap",
+          "doctor"
+        ]
+      },
+      {
+        "day": 4,
+        "title": "Stretch & Debate",
+        "minutes": 25,
+        "focus": "Stretch sentences, take a position, and use a subject-area language routine.",
+        "sections": [
+          "ladder",
+          "talkline",
+          "routines"
+        ]
+      },
+      {
+        "day": 5,
+        "title": "Show & Share",
+        "minutes": 20,
+        "focus": "Self-assess language growth, build a home-language glossary, send the family mission home.",
+        "sections": [
+          "passport",
+          "glossary",
+          "family"
+        ]
+      }
+    ],
+    "cognates": [
+      {
+        "term": "volume",
+        "def": "how much space a solid takes up inside, measured in cubic units",
+        "cognate_es": "volumen",
+        "kind": "lookalike",
+        "tip": "The first letters match. Say both aloud and listen for the same root.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "cubic unit",
+        "def": "a cube that is 1 unit long, 1 unit wide, and 1 unit tall, used to measure space inside a solid",
+        "cognate_es": "unidad cúbica",
+        "kind": "partial",
+        "tip": "The first letters match. Say both aloud and listen for the same root. Only part of the phrase matches.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "rectangular prism",
+        "def": "a solid with six flat faces that are all rectangles, like a shoe box",
+        "cognate_es": "prisma rectangular",
+        "kind": "identical",
+        "tip": "Spelled the same in both languages. Check the pronunciation.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "layer",
+        "def": "one flat level of cubes in a solid, like one floor of a building",
+        "cognate_es": "capa",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "base",
+        "def": "the face a solid sits on, whose area is called B in a formula",
+        "cognate_es": "base",
+        "kind": "identical",
+        "tip": "Spelled the same in both languages. Check the pronunciation.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "height",
+        "def": "how tall a solid is, measured from the bottom face to the top face",
+        "cognate_es": "altura",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": "The English “h” is pronounced: breathe out as you start “height.”"
+      },
+      {
+        "term": "composite solid",
+        "def": "a solid made by joining two or more simpler solids",
+        "cognate_es": "sólido compuesto",
+        "kind": "lookalike",
+        "tip": "The first letters match. Say both aloud and listen for the same root.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "decompose",
+        "def": "to break a solid into smaller, simpler solids",
+        "cognate_es": "descomponer",
+        "kind": "lookalike",
+        "tip": "The first letters match. Say both aloud and listen for the same root.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "formula",
+        "def": "a rule written with letters that works for every case",
+        "cognate_es": "fórmula",
+        "kind": "identical",
+        "tip": "Spelled the same in both languages. Check the pronunciation.",
+        "false_friend": null,
+        "pronunciation": null
+      }
+    ],
+    "double_duty": [
+      {
+        "word": "volume",
+        "in_unit": true,
+        "senses": [
+          {
+            "ctx": "Math",
+            "def": "the amount of space inside a solid shape"
+          },
+          {
+            "ctx": "Science",
+            "def": "the amount of space a liquid takes up"
+          },
+          {
+            "ctx": "Everyday",
+            "def": "how loud a sound is"
+          }
+        ]
+      },
+      {
+        "word": "base",
+        "in_unit": true,
+        "senses": [
+          {
+            "ctx": "Math",
+            "def": "the bottom side of a shape; the number being multiplied in a power"
+          },
+          {
+            "ctx": "Science",
+            "def": "a substance that is not an acid"
+          },
+          {
+            "ctx": "Social Studies",
+            "def": "a place where soldiers live and work"
+          }
+        ]
+      },
+      {
+        "word": "table",
+        "in_unit": false,
+        "senses": [
+          {
+            "ctx": "Math",
+            "def": "an organized chart of rows and columns of numbers"
+          },
+          {
+            "ctx": "Science",
+            "def": "a chart that records data from an investigation"
+          },
+          {
+            "ctx": "Everyday",
+            "def": "furniture you eat or work at"
+          }
+        ]
+      }
+    ],
+    "dictogloss": {
+      "text": "We pack prisms with unit cubes, derive V = l x w x h and V = B x h, and find volumes of composite solid figures. Our key words are “volume”, “cubic unit” and “rectangular prism”.",
+      "sentences": [
+        "We pack prisms with unit cubes, derive V = l x w x h and V = B x h, and find volumes of composite solid figures.",
+        "Our key words are “volume”, “cubic unit” and “rectangular prism”."
+      ],
+      "key_words": [
+        "volume",
+        "cubic unit",
+        "rectangular prism",
+        "layer"
+      ],
+      "word_count": 37,
+      "steps": [
+        "Listen 1 (normal speed) — pencils down. Students only listen.",
+        "Listen 2 (normal speed) — students jot key words, numbers and verbs.",
+        "Pair rebuild — partners combine notes and rebuild the text in their own words.",
+        "Group rebuild — pairs merge into fours and write one best version.",
+        "Compare — read the original aloud. Students check grammar, key words and meaning, then revise."
+      ],
+      "tier_notes": {
+        "1_2": "Provide the key-word bank and a picture for each term; accept drawn, labeled or one-sentence rebuilds.",
+        "3_4": "Students rebuild in full sentences; provide connectors on the board.",
+        "5_6": "Students must keep the sentence structure and reorder clauses without changing meaning."
+      }
+    },
+    "info_gap": {
+      "card_a": {
+        "knows": [
+          {
+            "term": "volume",
+            "def": "how much space a solid takes up inside, measured in cubic units",
+            "cognate": "volumen"
+          },
+          {
+            "term": "rectangular prism",
+            "def": "a solid with six flat faces that are all rectangles, like a shoe box",
+            "cognate": "prisma rectangular"
+          },
+          {
+            "term": "base",
+            "def": "the face a solid sits on, whose area is called B in a formula",
+            "cognate": "base"
+          },
+          {
+            "term": "composite solid",
+            "def": "a solid made by joining two or more simpler solids",
+            "cognate": "sólido compuesto"
+          },
+          {
+            "term": "formula",
+            "def": "a rule written with letters that works for every case",
+            "cognate": "fórmula"
+          }
+        ],
+        "needs": [
+          "cubic unit",
+          "layer",
+          "height",
+          "decompose"
+        ]
+      },
+      "card_b": {
+        "knows": [
+          {
+            "term": "cubic unit",
+            "def": "a cube that is 1 unit long, 1 unit wide, and 1 unit tall, used to measure space inside a solid",
+            "cognate": "unidad cúbica"
+          },
+          {
+            "term": "layer",
+            "def": "one flat level of cubes in a solid, like one floor of a building",
+            "cognate": "capa"
+          },
+          {
+            "term": "height",
+            "def": "how tall a solid is, measured from the bottom face to the top face",
+            "cognate": "altura"
+          },
+          {
+            "term": "decompose",
+            "def": "to break a solid into smaller, simpler solids",
+            "cognate": "descomponer"
+          }
+        ],
+        "needs": [
+          "volume",
+          "rectangular prism",
+          "base",
+          "composite solid",
+          "formula"
+        ]
+      },
+      "question_stems": [
+        "What does “___” mean?",
+        "How do you say “___” in your language?",
+        "Can you say it another way?",
+        "Can you give an example from our unit?"
+      ],
+      "task": "Together, write one sentence that uses every term from both cards. Use: I multiplied [length] × [width] × [height], so the volume is [number] cubic units.",
+      "rules": [
+        "Do not show your card. Say it, draw it or act it.",
+        "Ask at least two questions each.",
+        "Check your partner’s answer by repeating it back."
+      ]
+    },
+    "doctor": [
+      {
+        "id": "missing-be",
+        "error_type": "missing-be",
+        "rule": "Every English sentence needs a verb. Use “is” or “are” to link a subject to its description.",
+        "why": "Arabic, Haitian Creole, Russian and Chinese often leave out “is/are” in this kind of sentence. English cannot.",
+        "wrong": "A cereal box a rectangular prism.",
+        "options": [
+          "A cereal box be a rectangular prism.",
+          "A cereal box is a rectangular prism.",
+          "A cereal box are a rectangular prism."
+        ],
+        "answer_index": 1,
+        "order": 0
+      },
+      {
+        "id": "because-fragment",
+        "error_type": "because-fragment",
+        "rule": "“Because” starts a reason that must stay attached to the main idea. Do not put a period before it.",
+        "why": "Spanish “porque” and French “parce que” clauses are often spoken as separate answers; in written English that makes a fragment.",
+        "wrong": "My strategy works. Because every layer holds 12 cubes, and the prism has 5 layers, so the volume is 60 cubic units.",
+        "options": [
+          "My strategy works and because every layer holds 12 cubes, and the prism has 5 layers, so the volume is 60 cubic units.",
+          "My strategy works because every layer holds 12 cubes, and the prism has 5 layers, so the volume is 60 cubic units.",
+          "My strategy works because, every layer holds 12 cubes, and the prism has 5 layers, so the volume is 60 cubic units."
+        ],
+        "answer_index": 1,
+        "order": 1
+      },
+      {
+        "id": "do-support",
+        "error_type": "do-support",
+        "rule": "English questions with a verb need do / does / did before the subject.",
+        "why": "Spanish and French questions can just change tone or word order. English adds a helper verb.",
+        "wrong": "What the letter B stand for?",
+        "options": [
+          "What does does the letter B stand for?",
+          "What does the letter B stand for?",
+          "What the letter B stand for does?"
+        ],
+        "answer_index": 1,
+        "order": 2
+      },
+      {
+        "id": "number-punctuation",
+        "error_type": "number-punctuation",
+        "rule": "U.S. English writes decimals with a point (3.5) and groups thousands with a comma (1,000).",
+        "why": "Many Spanish-speaking countries write 3,5 for decimals and 1.000 for thousands, the opposite of U.S. English.",
+        "wrong": "A new garden that is 6,75 meters wide costs 1.200 dollars.",
+        "options": [
+          "A new garden that is 6.75 meters wide costs 1.200 dollars.",
+          "A new garden that is 6,75 meters wide costs 1,200 dollars.",
+          "A new garden that is 6.75 meters wide costs 1,200 dollars."
+        ],
+        "answer_index": 2,
+        "order": 3
+      }
+    ],
+    "ladder": {
+      "kernel": "We are using the word “volume” today.",
+      "unit_terms": [
+        "volume",
+        "cubic unit",
+        "rectangular prism",
+        "layer",
+        "base",
+        "height",
+        "composite solid",
+        "decompose",
+        "formula"
+      ],
+      "tiers": {
+        "1_2": {
+          "rungs": [
+            {
+              "label": "Add your claim",
+              "prompt": "Say what you believe is true or important. Start with “I think…”",
+              "connectors": [
+                "i think",
+                "i believe",
+                "my claim"
+              ]
+            },
+            {
+              "label": "Add evidence",
+              "prompt": "Prove it with a fact, quote, number or observation.",
+              "connectors": [
+                "because",
+                "since",
+                "according to",
+                "for example"
+              ]
+            }
+          ],
+          "frames": [
+            "First I [step 1], then I [step 2]. My answer is [result].",
+            "I chose [strategy] because it helps me [action].",
+            "My answer [result] makes sense because [check]."
+          ],
+          "word_bank": [
+            "first",
+            "then",
+            "strategy",
+            "answer",
+            "check",
+            "model",
+            "total"
+          ]
+        },
+        "3_4": {
+          "rungs": [
+            {
+              "label": "Add your claim",
+              "prompt": "Say what you believe is true or important. Start with “I think…”",
+              "connectors": [
+                "i think",
+                "i believe",
+                "my claim"
+              ]
+            },
+            {
+              "label": "Add evidence",
+              "prompt": "Prove it with a fact, quote, number or observation.",
+              "connectors": [
+                "because",
+                "since",
+                "according to",
+                "for example"
+              ]
+            },
+            {
+              "label": "Add a counterpoint",
+              "prompt": "Show you considered another view.",
+              "connectors": [
+                "although",
+                "however",
+                "while",
+                "even though"
+              ]
+            }
+          ],
+          "frames": [
+            "I solved this by [strategy] because [mathematical/logical reason].",
+            "My solution of [result] is reasonable since [verification/estimate].",
+            "Rather than [alternative], I used [strategy] to show [relationship]."
+          ],
+          "word_bank": [
+            "justify",
+            "reasonable",
+            "equivalent",
+            "verify",
+            "strategy",
+            "represents",
+            "efficient"
+          ]
+        },
+        "5_6": {
+          "rungs": [
+            {
+              "label": "Add your claim",
+              "prompt": "Say what you believe is true or important. Start with “I think…”",
+              "connectors": [
+                "i think",
+                "i believe",
+                "my claim"
+              ]
+            },
+            {
+              "label": "Add evidence",
+              "prompt": "Prove it with a fact, quote, number or observation.",
+              "connectors": [
+                "because",
+                "since",
+                "according to",
+                "for example"
+              ]
+            },
+            {
+              "label": "Add a counterpoint",
+              "prompt": "Show you considered another view.",
+              "connectors": [
+                "although",
+                "however",
+                "while",
+                "even though"
+              ]
+            },
+            {
+              "label": "Add precise words",
+              "prompt": "Swap general words for unit vocabulary and add your warrant (why the evidence proves it).",
+              "connectors": [
+                "therefore",
+                "this shows",
+                "which proves",
+                "as a result"
+              ]
+            }
+          ],
+          "frames": [
+            "Applying [strategy] guarantees an accurate solution because [generalized property or rule].",
+            "Although [alternative method] also yields [result], [chosen strategy] is more efficient because [justification].",
+            "We can verify that [solution] satisfies every constraint by substituting [check]."
+          ],
+          "word_bank": [
+            "constraint",
+            "generalize",
+            "invariant",
+            "verify",
+            "optimal",
+            "criterion",
+            "valid"
+          ]
+        }
+      }
+    },
+    "talk_line": {
+      "statements": [
+        "The most important word in this unit is “volume.”",
+        "Explaining your steps is as important as getting the answer.",
+        "A word from my home language can help me understand this unit."
+      ],
+      "corners": [
+        "Strongly agree",
+        "Agree",
+        "Disagree",
+        "Strongly disagree"
+      ],
+      "stems": {
+        "1_2": {
+          "agree": "I agree because ___.",
+          "disagree": "I disagree because ___.",
+          "unsure": "I am not sure."
+        },
+        "3_4": {
+          "agree": "I agree with ___ because ___.",
+          "disagree": "I see it differently because ___.",
+          "unsure": "I partly agree, but ___."
+        },
+        "5_6": {
+          "agree": "I concur that ___, given that ___.",
+          "disagree": "While I understand ___, I would argue ___.",
+          "unsure": "The evidence is mixed: on one hand ___, on the other ___."
+        }
+      }
+    },
+    "routines": [
+      {
+        "id": "mlr-three-reads",
+        "name": "Three Reads: Read, Re-Read, Re-Read",
+        "source": "Math Language Routine 6 (Stanford SCALE / Zwiers), adapted",
+        "steps": [
+          "Read 1 — Say what the situation is about. Cover the question. Students tell a partner who or what, in their own words.",
+          "Read 2 — Reveal the numbers. Students list every quantity and what it measures; underline “volume” if it appears.",
+          "Read 3 — Reveal the question. Students predict what operation or model could help and sketch it before computing.",
+          "Share — Partners use the frame “I multiplied [length] × [width] × [height], so the volume is [number] cubic units.” to explain their plan before anyone solves."
+        ]
+      },
+      {
+        "id": "mlr-stronger-clearer",
+        "name": "Stronger and Clearer Each Time",
+        "source": "Math Language Routine 1 (Stanford SCALE), adapted",
+        "steps": [
+          "Write a first draft that explains one step or answer from today’s lesson. Use “volume” at least once.",
+          "Round 1 — Meet a new partner; read your draft aloud while they ask “What do you mean by…?” once.",
+          "Round 2 — Switch partners; repeat. The listener presses for one more detail or one precise word.",
+          "Revise — Rewrite using feedback; circle every new word from the unit. Compare drafts to see growth."
+        ]
+      }
+    ],
+    "retrieval": [
+      {
+        "prompt": "Lines intersecting to form a 90-degree right angle",
+        "answer": "perpendicular",
+        "options": [
+          "perpendicular",
+          "efficient",
+          "symmetry",
+          "protractor"
+        ],
+        "answer_index": 0,
+        "from": "Angles, Lines & 2D Classification",
+        "spiral": true
+      },
+      {
+        "prompt": "A tool used to measure angles in degrees",
+        "answer": "protractor",
+        "options": [
+          "strategy",
+          "protractor",
+          "justify",
+          "represents"
+        ],
+        "answer_index": 1,
+        "from": "Angles, Lines & 2D Classification",
+        "spiral": true
+      },
+      {
+        "prompt": "Matching halves across a folding line",
+        "answer": "symmetry",
+        "options": [
+          "cubic unit",
+          "volume",
+          "symmetry",
+          "efficient"
+        ],
+        "answer_index": 2,
+        "from": "Angles, Lines & 2D Classification",
+        "spiral": true
+      },
+      {
+        "prompt": "how much space a solid takes up inside, measured in cubic units",
+        "answer": "volume",
+        "options": [
+          "verify",
+          "equivalent",
+          "efficient",
+          "volume"
+        ],
+        "answer_index": 3,
+        "from": "Volume of Rectangular Prisms",
+        "spiral": false
+      },
+      {
+        "prompt": "a cube that is 1 unit long, 1 unit wide, and 1 unit tall, used to measure space inside a solid",
+        "answer": "cubic unit",
+        "options": [
+          "cubic unit",
+          "reasonable",
+          "justify",
+          "verify"
+        ],
+        "answer_index": 0,
+        "from": "Volume of Rectangular Prisms",
+        "spiral": false
+      }
+    ],
+    "passport": {
+      "1_2": {
+        "Listening": "I can point to a picture or say the word when I hear “volume.”",
+        "Speaking": "I can say “volume” and finish one sentence frame with a partner.",
+        "Reading": "I can match “volume” to a picture, label or definition.",
+        "Writing": "I can label a drawing with “volume” and write a short sentence with help."
+      },
+      "3_4": {
+        "Listening": "I can listen to a partner and tell the main idea using “volume” and “cubic unit.”",
+        "Speaking": "I can talk for 30 seconds with a frame, the word “volume,” and a connector.",
+        "Reading": "I can find a sentence that has “volume” and explain what it means.",
+        "Writing": "I can write 2–3 connected sentences with “volume” and a connector."
+      },
+      "5_6": {
+        "Listening": "I can listen to a discussion and identify the claim and the evidence behind it.",
+        "Speaking": "I can explain my claim in my own words, using precise terms and varied connectors.",
+        "Reading": "I can analyze how a sentence is built and why the author chose words like “volume.”",
+        "Writing": "I can write a cohesive paragraph that uses at least three unit terms and a counterpoint."
+      }
+    },
+    "newcomer": [
+      {
+        "label": "Point",
+        "text": "Point to the picture, object or text that matches “volume.”"
+      },
+      {
+        "label": "Sort",
+        "text": "Sort picture cards for “volume” and “cubic unit” into two groups, and name one group with a word."
+      },
+      {
+        "label": "Draw & label",
+        "text": "Draw “volume” and label it in English and your home language."
+      },
+      {
+        "label": "Act it out",
+        "text": "Show “volume” with your body or an object while a partner guesses."
+      },
+      {
+        "label": "Order",
+        "text": "Put 3 pictures or steps that show “volume” in order and use first / next / last."
+      },
+      {
+        "label": "Match",
+        "text": "Match “volume” and “cubic unit” to a definition card or cognate card."
+      }
+    ],
+    "family": {
+      "en": [
+        {
+          "day": "Day 1 · Word Swap",
+          "text": "Teach someone at home the word “volume.” Then ask them how to say it in your home language."
+        },
+        {
+          "day": "Day 2 · Tell It Your Way",
+          "text": "Explain the word “volume” and one idea from class to a family member in any language you like. Ask them one question about it."
+        },
+        {
+          "day": "Day 3 · Show It",
+          "text": "Find or draw something at home that shows “cubic unit.” Bring it or a photo of it to class."
+        }
+      ],
+      "es": [
+        {
+          "day": "Día 1 · Intercambio de palabras",
+          "text": "Enséñale a alguien en casa la palabra en inglés “volume” (volumen). Luego pídele que te diga cómo se dice en el idioma de su familia."
+        },
+        {
+          "day": "Día 2 · Cuéntalo a tu manera",
+          "text": "Explica la palabra “volume” y una idea de la clase a un familiar en el idioma que prefieras. Hazle una pregunta sobre el tema."
+        },
+        {
+          "day": "Día 3 · Muéstralo",
+          "text": "Busca o dibuja algo en casa que muestre “cubic unit.” Tráelo o trae una foto a la clase."
+        }
+      ]
+    }
+  },
+  "reading": {
+    "unit_id": "g5-math-u1",
+    "title": "Mia Packs a Box With Cubes",
+    "genre": "explanatory",
+    "texts": {
+      "1_2": "Mia has a box. It is 4 units long, 3 units wide, and 2 units tall. Each cube that fills it is a cubic unit. Volume is the number of cubic units in a space. 4 times 3 times 2 is 24 cubic units. Mia joins it to a small box of 6 cubic units. A composite solid has two shapes joined. Its volume is 30 cubic units.",
+      "3_4": "Mia has a box that is 4 units long, 3 units wide, and 2 units tall. She fills it with cubes, and each cube is a cubic unit. Volume is the number of cubic units that fill a 3D space. To find the volume, Mia multiplies 4 times 3 times 2. The box has a volume of 24 cubic units. Then she joins it to a smaller box that holds 6 cubic units. The new solid is composite, which means it is made of two or more simpler shapes combined. To find its volume, Mia adds 24 and 6. The composite solid has a volume of 30 cubic units.",
+      "5_6": "Mia is packing a box with unit cubes. The box is 4 units long, 3 units wide, and 2 units tall. Each unit cube is a cubic unit, a cube measuring 1 unit on every edge. Volume is the number of cubic units that fill a three-dimensional space. To find the volume, Mia multiplies the length, width, and height: 4 times 3 times 2 equals 24, so the box has a volume of 24 cubic units. Next, she joins it to a smaller box that holds 6 cubic units. The new solid is composite, meaning it is made of two or more simpler shapes combined. Because volume can be added, Mia finds the total by adding 24 and 6. The composite solid has a volume of 30 cubic units."
+    },
+    "questions": [
+      {
+        "type": "detail",
+        "q": "What is the volume of Mia's first box?",
+        "options": [
+          "12 cubic units",
+          "24 cubic units",
+          "30 cubic units"
+        ],
+        "answer": 1,
+        "evidence": {
+          "1_2": "24 cubic units",
+          "3_4": "24 cubic units",
+          "5_6": "24 cubic units"
+        }
+      },
+      {
+        "type": "vocab",
+        "q": "What does “composite” mean in this reading?",
+        "options": [
+          "Made of only one cube",
+          "A measure of length",
+          "Made of two or more simpler shapes combined"
+        ],
+        "answer": 2,
+        "evidence": {
+          "1_2": "A composite solid has two shapes joined",
+          "3_4": "made of two or more simpler shapes combined",
+          "5_6": "made of two or more simpler shapes combined"
+        }
+      },
+      {
+        "type": "inference",
+        "q": "What is the volume of the composite solid?",
+        "options": [
+          "30 cubic units",
+          "24 cubic units",
+          "36 cubic units"
+        ],
+        "answer": 0,
+        "evidence": {
+          "1_2": "30 cubic units",
+          "3_4": "30 cubic units",
+          "5_6": "30 cubic units"
+        }
+      }
+    ]
+  }
+}

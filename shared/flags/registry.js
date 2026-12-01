@@ -268,6 +268,28 @@ const registry = {
       requires: [],
     },
     {
+      key: "say_it_back",
+      description:
+        "Box Detectives (info_gap) records a partner's spoken question locally, plays it back, and requires a three-line self-check before the answer fields unlock. A printable paper version covers devices with no microphone. The recording is a blob URL held in memory for this page only; it is never persisted or sent anywhere.",
+      owner: "classroom",
+      default: true,
+      removalDate: "2027-06-30",
+      environments: {
+        production: null,
+        staging: null,
+        preview: null,
+        local: null,
+      },
+      cohorts: {
+        teacher: [],
+        class: [],
+        demo: [],
+      },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
       key: "award_foundation",
       description:
         "Shared skill graph (~320 WIDA 2020 nodes), local-first event log, BKT mastery estimator, K-5/6-8 skins, and Spanish review screen.",

@@ -8,6 +8,11 @@ import { cap, createKit, h, icon } from "./_kit.js";
 export const RATE = { normal: 0.95, slow: 0.7 };
 export const audioAvailable = () => ttsAvailable();
 
+/** True when this device can record local audio (MediaRecorder + getUserMedia). Single source of
+ * truth for every kind that offers local recording, so the capability check never drifts between them. */
+export const canRecord = () =>
+  Boolean(navigator.mediaDevices?.getUserMedia) && typeof window.MediaRecorder === "function";
+
 let token = 0;
 export function stopAudio() {
   token++;

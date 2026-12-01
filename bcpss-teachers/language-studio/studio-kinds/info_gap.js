@@ -3,11 +3,13 @@ import { announce, h, sameAnswer, starsFor } from "../studio-core.js";
 import { icon } from "../studio-icons.js";
 import { speakButton } from "../studio-ui.js";
 import { hintLadder } from "./_kit.js";
+import { isSayItBackEnabled, mountSayItBack } from "./say_it_back.js";
 
 export default function mount(root, ctx) {
   const p = ctx.payload;
   const sides = [p.a, p.b];
   const other = [p.b, p.a];
+  const sayItBackOn = isSayItBackEnabled();
   const saved = ctx.loadState() || {};
   const answers = saved.answers || [{}, {}];
   let checks = 0;
@@ -53,6 +55,7 @@ export default function mount(root, ctx) {
         id: `ig-${idx}-${i}`,
         autocomplete: "off",
         spellcheck: "false",
+        disabled: sayItBackOn,
       });
       input.value = answers[idx][need] || "";
       input.addEventListener("input", () => {
@@ -87,6 +90,7 @@ export default function mount(root, ctx) {
           ),
         ),
       );
+    const sayItBack = sayItBackOn ? h("div", { class: "ig-say-it-back" }) : null;
     const el = h(
       "article",
       { class: "ig-card", "data-side": idx === 0 ? "a" : "b" },
@@ -98,10 +102,25 @@ export default function mount(root, ctx) {
         toggle,
       ),
       h("div", { class: "ig-secret" }, body, veil),
+      sayItBack,
       h("div", { class: "ig-needs" }, h("p", { class: "ig-label" }, "Find out"), needs),
       frames(p.ask_frames, "Ask"),
       frames(p.tell_frames, "Tell"),
     );
+    // Say It Back (flag "say_it_back", on by default): these "Find out" fields stay locked until
+    // the student records (or, with no mic, says aloud) the ask frame and self-checks the
+    // three-line rubric. One say-it-back per partner card, not per need. When the flag is off,
+    // `sayItBack` is null and every input above was built already-enabled, so Box Detectives
+    // behaves exactly as it did before this feature — no half-gated state.
+    if (sayItBackOn) {
+      mountSayItBack(sayItBack, {
+        frame: p.ask_frames[0],
+        onUnlock: () => {
+          for (const need of side.needs) inputs[need].disabled = false;
+          el.querySelector(".ig-need input")?.focus({ preventScroll: true });
+        },
+      });
+    }
     const setShown = (on) => {
       el.classList.toggle("is-shown", on);
       body.inert = !on;

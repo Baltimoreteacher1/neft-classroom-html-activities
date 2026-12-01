@@ -51,6 +51,14 @@
 .sl-note--bridge {
   max-width: 60ch;
 }
+.sl-note--ok {
+  padding: 12px 16px;
+  border: 1px solid var(--st-ok-line);
+  border-radius: var(--st-radius-sm);
+  background: var(--st-ok-soft);
+  color: var(--st-ok-ink);
+  font-weight: 700;
+}
 .sl-ask {
   margin: 0;
   max-width: 60ch;
@@ -512,6 +520,16 @@
   width: 24px;
   height: 24px;
   accent-color: var(--st-accent);
+}
+/* A checked line reads as confirmed, not just a ticked box — same ok-token treatment as
+   .ow-check:has(input:checked) in studio-open.css. */
+.sl-check:has(input:checked) {
+  background: var(--st-ok-soft);
+  border-radius: var(--st-radius-sm);
+}
+.sl-check:has(input:checked) span {
+  color: var(--st-ok-ink);
+  font-weight: 700;
 }
 
 /* ---------- projector: large type, one item at a time ---------- */

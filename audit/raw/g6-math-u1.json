@@ -1,0 +1,3470 @@
+{
+  "unit": {
+    "id": "g6-math-u1",
+    "grade": "6",
+    "subject": "Math",
+    "curriculum_name": "Reveal Math",
+    "unit_number": 1,
+    "unit_title": "Area, Surface Area & Volume",
+    "unit_summary": "Students decompose polygons into triangles and rectangles, unfold 3D nets to compute surface area, and calculate volume with fractional edge lengths.",
+    "essential_question": "How can you prove that a shape's area, surface area, or volume is right?",
+    "core_standards": [
+      "6.G.A.1",
+      "6.G.A.2",
+      "6.G.A.4"
+    ],
+    "external_content_lab_url": null,
+    "external_content_lab_label": null,
+    "publisher_meta": {
+      "publisher_imprint": "McGraw Hill · Reveal Math",
+      "grade_band": "6–8",
+      "signature_protocol": "MLR 1: Stronger and Clearer Each Time"
+    }
+  },
+  "connections": [
+    {
+      "id": "conn-g6-math-u1",
+      "unit_id": "g6-math-u1",
+      "blueprint_id": "argue-justify-solution",
+      "wida_klu": "Argue",
+      "move_name": "Justify a Solution or Strategy",
+      "syntax_pattern": "Method/Choice + Justification ('works because', 'is valid since') + Mathematical/Logical Verification",
+      "scaffolds_json": {
+        "level_1_2": {
+          "sentence_frames": [
+            "First I [step 1], then I [step 2]. My answer is [result].",
+            "I chose [strategy] because it helps me [action].",
+            "My answer [result] makes sense because [check]."
+          ],
+          "word_bank": [
+            "first",
+            "then",
+            "strategy",
+            "answer",
+            "check",
+            "model",
+            "total"
+          ],
+          "teacher_move": "Let students annotate a tape diagram, number line, or table first, then narrate each label using the frame."
+        },
+        "level_3_4": {
+          "sentence_frames": [
+            "I solved this by [strategy] because [mathematical/logical reason].",
+            "My solution of [result] is reasonable since [verification/estimate].",
+            "Rather than [alternative], I used [strategy] to show [relationship]."
+          ],
+          "word_bank": [
+            "justify",
+            "reasonable",
+            "equivalent",
+            "verify",
+            "strategy",
+            "represents",
+            "efficient"
+          ],
+          "teacher_move": "Use 'My Favorite No' with a partner check: have students explain why one step is valid and pinpoint where an alternative breaks down."
+        },
+        "level_5_6": {
+          "sentence_frames": [
+            "Applying [strategy] guarantees an accurate solution because [generalized property or rule].",
+            "Although [alternative method] also yields [result], [chosen strategy] is more efficient because [justification].",
+            "We can verify that [solution] satisfies every constraint by substituting [check]."
+          ],
+          "word_bank": [
+            "constraint",
+            "generalize",
+            "invariant",
+            "verify",
+            "optimal",
+            "criterion",
+            "valid"
+          ],
+          "teacher_move": "Ask students to defend their method against a peer's different strategy using a mathematical or disciplinary criterion."
+        }
+      },
+      "unit_example_frame": "I decomposed the [polygon / net] into [shapes] because [reason].",
+      "cross_subject_bridge_note": "Connects spatial decomposition with Grade 6 IQWST Earth Science landform surface changes.",
+      "l1_watchouts": [
+        {
+          "l1_group": "Spanish speakers",
+          "friction_point": "'Net' is read as 'red' (network) and 'face' as 'cara' (a person's face), which hides the math meaning.",
+          "quick_fix": "Pair each word with a drawing of the cereal-box net and a die before using it in a sentence."
+        },
+        {
+          "l1_group": "All multilingual learners",
+          "friction_point": "Square units and cubic units sound alike, so students write the wrong unit for surface area and volume.",
+          "quick_fix": "Chant 'flat = square, fill = cubic' and have students check every answer's unit aloud."
+        }
+      ],
+      "tier2_tier3_vocab": [
+        {
+          "term": "decompose",
+          "tier": 3,
+          "pos": "verb",
+          "student_friendly_def": "to break a shape into smaller, simpler shapes",
+          "kid_def": "to break a shape into smaller, simpler shapes",
+          "example": "I can decompose this L-shape into two rectangles.",
+          "nonexample": "Gluing two rectangles together is the opposite of decomposing.",
+          "cognate_es": "descomponer",
+          "cognate_hint": "Spanish: descomponer — Cognate: sounds and means almost the same.",
+          "family": [
+            "decomposition",
+            "compose"
+          ],
+          "cue": "A cracker snapping into two clean rectangles.",
+          "icon": null
+        },
+        {
+          "term": "net",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "a flat pattern that folds up into a 3D shape",
+          "kid_def": "a flat pattern that folds up into a 3D shape",
+          "example": "The net of a cube has six squares.",
+          "nonexample": "A fishing net is not a math net; it catches fish, not shapes.",
+          "cognate_es": "red",
+          "cognate_hint": "Spanish: red — Spanish 'red' also means 'network' — here it means a flat pattern.",
+          "family": [
+            "unfold"
+          ],
+          "cue": "A cereal box cut open and laid flat.",
+          "icon": null
+        },
+        {
+          "term": "face",
+          "tier": 2,
+          "pos": "noun",
+          "student_friendly_def": "one flat side of a 3D shape",
+          "kid_def": "one flat side of a 3D shape",
+          "example": "A cube has six faces, and every face is a square.",
+          "nonexample": "The face of a clock is a circle, but it is not a face of a prism.",
+          "cognate_es": "cara",
+          "cognate_hint": "Spanish: cara — Not a cognate. 'Face' here is a side, not a person's face.",
+          "family": [
+            "faces"
+          ],
+          "cue": "A die with one side highlighted.",
+          "icon": null
+        },
+        {
+          "term": "surface area",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "the total area of all the faces of a 3D shape",
+          "kid_def": "the total area of all the faces of a 3D shape",
+          "example": "The surface area tells us how much paper we need to wrap the box.",
+          "nonexample": "How much the box can hold is volume, not surface area.",
+          "cognate_es": "área de superficie",
+          "cognate_hint": "Spanish: área de superficie — Cognate pair: área / superficie.",
+          "family": [
+            "area",
+            "surface"
+          ],
+          "cue": "A gift box covered in wrapping paper.",
+          "icon": null
+        },
+        {
+          "term": "polygon",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "a flat, closed shape made of straight sides",
+          "kid_def": "a flat, closed shape made of straight sides",
+          "example": "A pentagon is a polygon with five sides.",
+          "nonexample": "A circle is not a polygon because it has no straight sides.",
+          "cognate_es": "polígono",
+          "cognate_hint": "Spanish: polígono — Cognate: sounds and means almost the same.",
+          "family": [
+            "polygons"
+          ],
+          "cue": "A hexagon traced with a bright marker.",
+          "icon": null
+        },
+        {
+          "term": "volume",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "how much space a 3D shape takes up inside",
+          "kid_def": "how much space a 3D shape takes up inside",
+          "example": "The volume of the box is 24 cubic inches.",
+          "nonexample": "The volume knob on a speaker is not a math volume.",
+          "cognate_es": "volumen",
+          "cognate_hint": "Spanish: volumen — Cognate. Careful: 'volume' on a speaker is a different meaning.",
+          "family": [
+            "volumes"
+          ],
+          "cue": "A fish tank filling with water.",
+          "icon": null
+        },
+        {
+          "term": "cubic unit",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "a cube used to measure volume, like a cube that is 1 inch on each side",
+          "kid_def": "a cube used to measure volume, like a cube that is 1 inch on each side",
+          "example": "We count cubic units to find the volume of a prism.",
+          "nonexample": "A square unit covers a flat surface, so it measures area instead.",
+          "cognate_es": "unidad cúbica",
+          "cognate_hint": "Spanish: unidad cúbica — Cognate pair: unidad / cúbica.",
+          "family": [
+            "cubic",
+            "unit"
+          ],
+          "cue": "A single sugar cube.",
+          "icon": null
+        },
+        {
+          "term": "edge",
+          "tier": 2,
+          "pos": "noun",
+          "student_friendly_def": "the line where two faces of a 3D shape meet",
+          "kid_def": "the line where two faces of a 3D shape meet",
+          "example": "A cube has twelve edges, and all of them are the same length.",
+          "nonexample": "The edge of a table is not the same as an edge of a prism.",
+          "cognate_es": "arista",
+          "cognate_hint": "Spanish: arista — Not a cognate. In Spanish math, 'borde' is the everyday word.",
+          "family": [
+            "edges"
+          ],
+          "cue": "A finger tracing the corner line of a box.",
+          "icon": null
+        }
+      ],
+      "language_exit_ticket_json": {
+        "wida_klu": "Argue",
+        "blueprint_id": "argue-justify-solution",
+        "prompt": "A box is 5 cm by 3 cm by 2 cm. Explain how to find its surface area. Use at least two math words and one reason word.",
+        "target_frame": "I decomposed the ___ into ___ because ___, so the surface area is ___.",
+        "model": "I decomposed the net into six rectangles because every face is a rectangle, so the surface area is 62 square centimeters.",
+        "required_vocab": [
+          "decompose",
+          "net",
+          "face"
+        ],
+        "look_fors": [
+          "Explains the strategy with a clear reason and correct numbers in two or more sentences."
+        ],
+        "quick_rubric": {
+          "emerging": "Names the strategy with a word bank or a labeled drawing.",
+          "developing": "Uses the frame with two math words and a correct unit.",
+          "proficient": "Explains the strategy with a clear reason and correct numbers in two or more sentences."
+        }
+      },
+      "mentor_sentence_unpacking": {
+        "mentor_sentence": "To find the surface area of the box, I decomposed its net into six rectangles because every face of a rectangular prism is a rectangle.",
+        "gist": "The speaker splits a flat pattern into rectangles and explains why that works.",
+        "chunks": [
+          {
+            "text": "To find the surface area of the box,",
+            "role": "The goal",
+            "color_token": "concept",
+            "student_question": "What does the speaker want to find out?"
+          },
+          {
+            "text": "I decomposed its net into six rectangles",
+            "role": "The strategy",
+            "color_token": "precision",
+            "student_question": "What did the speaker do, and how many pieces did it make?"
+          },
+          {
+            "text": "because",
+            "role": "The reason signal",
+            "color_token": "connector",
+            "student_question": "Which word tells you a reason is coming?"
+          },
+          {
+            "text": "every face of a rectangular prism is a rectangle.",
+            "role": "The proof",
+            "color_token": "evidence",
+            "student_question": "What fact about the box makes the strategy work?"
+          }
+        ]
+      },
+      "lesson_arc": [
+        {
+          "phase": "Launch",
+          "minutes": 10,
+          "focus": "Hook with listening and a mystery word",
+          "activities": [
+            "Wrap It Up",
+            "Mystery Math Word"
+          ]
+        },
+        {
+          "phase": "Build words",
+          "minutes": 15,
+          "focus": "Vocabulary and word sorts",
+          "activities": [
+            "Word Match Showdown",
+            "Flat, Solid, or Measure?",
+            "Fill the Gaps: The Gift Box"
+          ]
+        },
+        {
+          "phase": "Talk it out",
+          "minutes": 15,
+          "focus": "Partner talk and information gap",
+          "activities": [
+            "Prove It to Your Partner",
+            "Box Detectives"
+          ]
+        },
+        {
+          "phase": "Read and write",
+          "minutes": 20,
+          "focus": "Close reading and writing",
+          "activities": [
+            "Reason Radar",
+            "Sentence Builder",
+            "Link It Up",
+            "Fix the Mistake",
+            "Prove Your Strategy"
+          ]
+        }
+      ],
+      "interactive_cloze_items": [
+        {
+          "sentence_with_blank": "I can _____ this L-shape into two rectangles.",
+          "answer": "decompose",
+          "hint": "Spanish: descomponer — to break a shape into smaller, simpler shapes",
+          "distractor_pool": [
+            "net",
+            "face",
+            "surface area"
+          ]
+        },
+        {
+          "sentence_with_blank": "The _____ of a cube has six squares.",
+          "answer": "net",
+          "hint": "Spanish: red — a flat pattern that folds up into a 3D shape",
+          "distractor_pool": [
+            "decompose",
+            "face",
+            "surface area"
+          ]
+        },
+        {
+          "sentence_with_blank": "A cube has six _____, and every face is a square.",
+          "answer": "face",
+          "hint": "Spanish: cara — one flat side of a 3D shape",
+          "distractor_pool": [
+            "decompose",
+            "net",
+            "surface area"
+          ]
+        },
+        {
+          "sentence_with_blank": "The _____ tells us how much paper we need to wrap the box.",
+          "answer": "surface area",
+          "hint": "Spanish: área de superficie — the total area of all the faces of a 3D shape",
+          "distractor_pool": [
+            "decompose",
+            "net",
+            "face"
+          ]
+        },
+        {
+          "sentence_with_blank": "A pentagon is a _____ with five sides.",
+          "answer": "polygon",
+          "hint": "Spanish: polígono — a flat, closed shape made of straight sides",
+          "distractor_pool": [
+            "decompose",
+            "net",
+            "face"
+          ]
+        },
+        {
+          "sentence_with_blank": "The _____ of the box is 24 cubic inches.",
+          "answer": "volume",
+          "hint": "Spanish: volumen — how much space a 3D shape takes up inside",
+          "distractor_pool": [
+            "decompose",
+            "net",
+            "face"
+          ]
+        },
+        {
+          "sentence_with_blank": "We count _____ to find the volume of a prism.",
+          "answer": "cubic unit",
+          "hint": "Spanish: unidad cúbica — a cube used to measure volume, like a cube that is 1 inch on each side",
+          "distractor_pool": [
+            "decompose",
+            "net",
+            "face"
+          ]
+        },
+        {
+          "sentence_with_blank": "A cube has twelve _____, and all of them are the same length.",
+          "answer": "edge",
+          "hint": "Spanish: arista — the line where two faces of a 3D shape meet",
+          "distractor_pool": [
+            "decompose",
+            "net",
+            "face"
+          ]
+        }
+      ],
+      "partner_talk_protocol": {
+        "protocol_name": "Prove It to Your Partner",
+        "role_a_title": "Explainer",
+        "role_a_prompt": "I decomposed the L-shape into ___ because ___.",
+        "role_b_title": "Challenger",
+        "role_b_prompt": "Is there another way to split it?",
+        "talk_moves": [
+          {
+            "label": "Say more",
+            "stem": "Can you tell me more about ___?"
+          },
+          {
+            "label": "Show me",
+            "stem": "Can you show me where ___ is in the shape?"
+          },
+          {
+            "label": "Compare",
+            "stem": "I did it a different way. I ___, so ___."
+          }
+        ]
+      },
+      "common_language_misconception": {
+        "misconception_pattern": "Students say 'the answer is 62' and stop, without naming what was measured or giving a reason.",
+        "teacher_redirect": "Ask 'Sixty-two what, and how do you know?' until they answer with a unit and a because-clause."
+      }
+    }
+  ],
+  "activities": [
+    {
+      "id": "g6-math-u1-s1",
+      "unit_id": "g6-math-u1",
+      "activity_order": 1,
+      "title": "Wrap It Up",
+      "domain": "Listening",
+      "activity_type": "dictogloss",
+      "grouping": "Partners",
+      "duration_minutes": 12,
+      "mission": "Listen to the story twice, then rebuild it with your partner using words like “net” and “decomposes”.",
+      "student_prompt": "Listen to the story twice, then rebuild it with your partner using words like “net” and “decomposes”."
+    },
+    {
+      "id": "g6-math-u1-s2",
+      "unit_id": "g6-math-u1",
+      "activity_order": 2,
+      "title": "Word Match Showdown",
+      "domain": "Vocabulary",
+      "activity_type": "match",
+      "grouping": "Solo",
+      "duration_minutes": 8,
+      "mission": "Match every math word to its meaning. Wrong matches bounce back — keep going until all eight click!",
+      "student_prompt": "Match every math word to its meaning. Wrong matches bounce back — keep going until all eight click!"
+    },
+    {
+      "id": "g6-math-u1-s3",
+      "unit_id": "g6-math-u1",
+      "activity_order": 3,
+      "title": "Flat, Solid, or Measure?",
+      "domain": "Vocabulary",
+      "activity_type": "word_sort",
+      "grouping": "Partners",
+      "duration_minutes": 8,
+      "mission": "Sort 12 words into “Flat shapes (2D)”, “Solid shapes (3D)” and “Ways to measure”, then defend one choice to your partner.",
+      "student_prompt": "Sort 12 words into “Flat shapes (2D)”, “Solid shapes (3D)” and “Ways to measure”, then defend one choice to your partner."
+    },
+    {
+      "id": "g6-math-u1-s4",
+      "unit_id": "g6-math-u1",
+      "activity_order": 4,
+      "title": "Mystery Math Word",
+      "domain": "Game",
+      "activity_type": "clue_game",
+      "grouping": "Small Group",
+      "duration_minutes": 10,
+      "mission": "Flip one clue at a time to guess all 8 words, starting with “I am flat, but I can fold up”.",
+      "student_prompt": "Flip one clue at a time to guess all 8 words, starting with “I am flat, but I can fold up”."
+    },
+    {
+      "id": "g6-math-u1-s5",
+      "unit_id": "g6-math-u1",
+      "activity_order": 5,
+      "title": "Prove It to Your Partner",
+      "domain": "Speaking",
+      "activity_type": "talk_cards",
+      "grouping": "Partners",
+      "duration_minutes": 12,
+      "mission": "Take turns drawing a card, starting with the question “How do you find the area of an L-shaped polygon”, and push each other’s thinking.",
+      "student_prompt": "Take turns drawing a card, starting with the question “How do you find the area of an L-shaped polygon”, and push each other’s thinking."
+    },
+    {
+      "id": "g6-math-u1-s6",
+      "unit_id": "g6-math-u1",
+      "activity_order": 6,
+      "title": "Box Detectives",
+      "domain": "Speaking",
+      "activity_type": "info_gap",
+      "grouping": "Partners",
+      "duration_minutes": 12,
+      "mission": "Each of you holds secret clues about two boxes. Ask questions to find the missing facts — no peeking!",
+      "student_prompt": "Each of you holds secret clues about two boxes. Ask questions to find the missing facts — no peeking!"
+    },
+    {
+      "id": "g6-math-u1-s7",
+      "unit_id": "g6-math-u1",
+      "activity_order": 7,
+      "title": "Reason Radar",
+      "domain": "Reading",
+      "activity_type": "read_annotate",
+      "grouping": "Solo",
+      "duration_minutes": 12,
+      "mission": "Read Jaylen's plan like a detective. Mark the reason words and the math words, then answer the questions.",
+      "student_prompt": "Read Jaylen's plan like a detective. Mark the reason words and the math words, then answer the questions."
+    },
+    {
+      "id": "g6-math-u1-s8",
+      "unit_id": "g6-math-u1",
+      "activity_order": 8,
+      "title": "Sentence Builder",
+      "domain": "Game",
+      "activity_type": "unscramble",
+      "grouping": "Partners",
+      "duration_minutes": 8,
+      "mission": "Drag the pieces into order to build 4 sentences that use “because” and “decomposed”.",
+      "student_prompt": "Drag the pieces into order to build 4 sentences that use “because” and “decomposed”."
+    },
+    {
+      "id": "g6-math-u1-s9",
+      "unit_id": "g6-math-u1",
+      "activity_order": 9,
+      "title": "Fill the Gaps: The Gift Box",
+      "domain": "Reading",
+      "activity_type": "cloze",
+      "grouping": "Solo",
+      "duration_minutes": 8,
+      "mission": "Choose the right math word for every gap in Sofia's gift-box story.",
+      "student_prompt": "Choose the right math word for every gap in Sofia's gift-box story."
+    },
+    {
+      "id": "g6-math-u1-s10",
+      "unit_id": "g6-math-u1",
+      "activity_order": 10,
+      "title": "Link It Up",
+      "domain": "Writing",
+      "activity_type": "sentence_combine",
+      "grouping": "Partners",
+      "duration_minutes": 10,
+      "mission": "Use “because”, “so” and “since” to join 4 pairs of short sentences, starting with “I decomposed the shape”.",
+      "student_prompt": "Use “because”, “so” and “since” to join 4 pairs of short sentences, starting with “I decomposed the shape”."
+    },
+    {
+      "id": "g6-math-u1-s11",
+      "unit_id": "g6-math-u1",
+      "activity_order": 11,
+      "title": "Fix the Mistake",
+      "domain": "Writing",
+      "activity_type": "error_analysis",
+      "grouping": "Partners",
+      "duration_minutes": 10,
+      "mission": "Find the mistake in each of 4 sentences, starting with “The surface area of the box is 62 cubic centimeters”, and pick the best fix.",
+      "student_prompt": "Find the mistake in each of 4 sentences, starting with “The surface area of the box is 62 cubic centimeters”, and pick the best fix."
+    },
+    {
+      "id": "g6-math-u1-s12",
+      "unit_id": "g6-math-u1",
+      "activity_order": 12,
+      "title": "Prove Your Strategy",
+      "domain": "Writing",
+      "activity_type": "write_scaffold",
+      "grouping": "Solo",
+      "duration_minutes": 15,
+      "mission": "Write a short proof that shows your strategy works — claim, reason, and evidence.",
+      "student_prompt": "Write a short proof that shows your strategy works — claim, reason, and evidence."
+    },
+    {
+      "id": "g6-math-u1-s13",
+      "unit_id": "g6-math-u1",
+      "activity_order": 13,
+      "title": "Meaning Detectives",
+      "domain": "Listening",
+      "activity_type": "listen_and_show",
+      "grouping": "Solo",
+      "duration_minutes": 7,
+      "mission": "Hear 6 meanings and tap the word for each one. The words include decompose, net, face.",
+      "student_prompt": "Hear 6 meanings and tap the word for each one. The words include decompose, net, face."
+    },
+    {
+      "id": "g6-math-u1-s14",
+      "unit_id": "g6-math-u1",
+      "activity_order": 14,
+      "title": "Sort by Ear",
+      "domain": "Listening",
+      "activity_type": "listen_and_show",
+      "grouping": "Solo",
+      "duration_minutes": 10,
+      "mission": "Hear 8 items and tap the group each one belongs in: Flat shapes (2D), Solid shapes (3D), Ways to measure.",
+      "student_prompt": "Hear 8 items and tap the group each one belongs in: Flat shapes (2D), Solid shapes (3D), Ways to measure."
+    }
+  ],
+  "cross_subject_transfers": [
+    {
+      "unit_id": "g6-ss-u4",
+      "grade": "6",
+      "subject": "Social Studies",
+      "curriculum_name": "BCPSS Social Studies",
+      "unit_number": 4,
+      "unit_title": "Classical Mediterranean: Ancient Greece & Rome",
+      "blueprint_id": "argue-justify-solution",
+      "wida_klu": "Argue",
+      "move_name": "Justify a Solution or Strategy",
+      "unit_example_frame": "To evaluate how [Athens/Rome] governed citizenship, I examined [primary source] and justified that [civic system] was more effective because [historical criterion].",
+      "cross_subject_bridge_note": "Transfers structured solution-justification moves directly with Grade 6 Reveal Math (Area & Algebraic Equations) while reinforcing Grade 6 Wit & Wisdom (Courage in Crisis) evidence debates."
+    }
+  ],
+  "family_card": {
+    "unit_id": "g6-math-u1",
+    "en_summary": "Students break complex shapes into triangles and rectangles, unfold 3D box nets to find surface area, and calculate volume with fractional dimensions.",
+    "es_summary": "Descomponemos figuras en triángulos y rectángulos, abrimos cajas 3D (redes) para hallar el área de superficie y calculamos el volumen.",
+    "dinner_table_prompts": null,
+    "home_vocab_bridge": null,
+    "translations_json": {
+      "en": {
+        "title": "Grade 6 Math: Area, Surface Area & Volume",
+        "summary": "Students break complex shapes into triangles and rectangles, unfold 3D box nets to find surface area, and calculate volume with fractional dimensions.",
+        "dinner_question": "If we wrapped a cereal box at home, how could we find out how much paper covers all 6 faces?",
+        "key_words": [
+          "decompose",
+          "surface area",
+          "net",
+          "polygon"
+        ]
+      },
+      "es": {
+        "title": "Grado 6 · Matemáticas: Área, área de superficie y volumen",
+        "summary": "Descomponemos figuras en triángulos y rectángulos, abrimos cajas 3D (redes) para hallar el área de superficie y calculamos el volumen.",
+        "dinner_question": "Si envolviéramos una caja en casa, ¿cómo calcularíamos el papel necesario para cubrir sus 6 caras?",
+        "key_words": [
+          "decompose (descomponer)",
+          "surface area (área de superficie)",
+          "net (red)",
+          "polygon (polígono)"
+        ]
+      }
+    }
+  },
+  "studio": {
+    "essential_question": "How can you prove that a shape's area, surface area, or volume is right?",
+    "can_do": {
+      "content": "I can find the area of a polygon, the surface area of a box, and the volume of a prism.",
+      "language": "I can explain my strategy with because, so, and if…then."
+    },
+    "mentor": {
+      "text": "To find the surface area of the box, I decomposed its net into six rectangles because every face of a rectangular prism is a rectangle.",
+      "gist": "The speaker splits a flat pattern into rectangles and explains why that works.",
+      "chunks": [
+        {
+          "text": "To find the surface area of the box,",
+          "role": "The goal",
+          "tone": "concept",
+          "ask": "What does the speaker want to find out?"
+        },
+        {
+          "text": "I decomposed its net into six rectangles",
+          "role": "The strategy",
+          "tone": "precision",
+          "ask": "What did the speaker do, and how many pieces did it make?"
+        },
+        {
+          "text": "because",
+          "role": "The reason signal",
+          "tone": "connector",
+          "ask": "Which word tells you a reason is coming?"
+        },
+        {
+          "text": "every face of a rectangular prism is a rectangle.",
+          "role": "The proof",
+          "tone": "evidence",
+          "ask": "What fact about the box makes the strategy work?"
+        }
+      ]
+    },
+    "frames": {
+      "l1_2": [
+        "The [shape] has [number] faces.",
+        "I broke the [shape] into [number] [rectangles / triangles].",
+        "The surface area is [number] square [units]."
+      ],
+      "l3_4": [
+        "I decomposed the [polygon / net] into [shapes] because [reason].",
+        "The surface area is [number] square [units] because I added the area of every [face / piece].",
+        "To find the volume, I multiplied [length] × [width] × [height], so the volume is [number] cubic [units]."
+      ],
+      "l5_6": [
+        "Since every face of the [prism] is a [shape], I can find its surface area by [strategy].",
+        "If I [action], then [result], which proves that [claim].",
+        "Although [other strategy] also works, I chose [my strategy] because [reason]."
+      ]
+    },
+    "connectors": [
+      "because",
+      "so",
+      "since",
+      "if … then",
+      "therefore",
+      "although"
+    ],
+    "vocab": [
+      {
+        "term": "decompose",
+        "tier": 3,
+        "pos": "verb",
+        "def": "to break a shape into smaller, simpler shapes",
+        "example": "I can decompose this L-shape into two rectangles.",
+        "nonexample": "Gluing two rectangles together is the opposite of decomposing.",
+        "es": "descomponer",
+        "es_note": "Cognate: sounds and means almost the same.",
+        "family": [
+          "decomposition",
+          "compose"
+        ],
+        "cue": "A cracker snapping into two clean rectangles."
+      },
+      {
+        "term": "net",
+        "tier": 3,
+        "pos": "noun",
+        "def": "a flat pattern that folds up into a 3D shape",
+        "example": "The net of a cube has six squares.",
+        "nonexample": "A fishing net is not a math net; it catches fish, not shapes.",
+        "es": "red",
+        "es_note": "Spanish 'red' also means 'network' — here it means a flat pattern.",
+        "family": [
+          "unfold"
+        ],
+        "cue": "A cereal box cut open and laid flat."
+      },
+      {
+        "term": "face",
+        "tier": 2,
+        "pos": "noun",
+        "def": "one flat side of a 3D shape",
+        "example": "A cube has six faces, and every face is a square.",
+        "nonexample": "The face of a clock is a circle, but it is not a face of a prism.",
+        "es": "cara",
+        "es_note": "Not a cognate. 'Face' here is a side, not a person's face.",
+        "family": [
+          "faces"
+        ],
+        "cue": "A die with one side highlighted."
+      },
+      {
+        "term": "surface area",
+        "tier": 3,
+        "pos": "noun",
+        "def": "the total area of all the faces of a 3D shape",
+        "example": "The surface area tells us how much paper we need to wrap the box.",
+        "nonexample": "How much the box can hold is volume, not surface area.",
+        "es": "área de superficie",
+        "es_note": "Cognate pair: área / superficie.",
+        "family": [
+          "area",
+          "surface"
+        ],
+        "cue": "A gift box covered in wrapping paper."
+      },
+      {
+        "term": "polygon",
+        "tier": 3,
+        "pos": "noun",
+        "def": "a flat, closed shape made of straight sides",
+        "example": "A pentagon is a polygon with five sides.",
+        "nonexample": "A circle is not a polygon because it has no straight sides.",
+        "es": "polígono",
+        "es_note": "Cognate: sounds and means almost the same.",
+        "family": [
+          "polygons"
+        ],
+        "cue": "A hexagon traced with a bright marker."
+      },
+      {
+        "term": "volume",
+        "tier": 3,
+        "pos": "noun",
+        "def": "how much space a 3D shape takes up inside",
+        "example": "The volume of the box is 24 cubic inches.",
+        "nonexample": "The volume knob on a speaker is not a math volume.",
+        "es": "volumen",
+        "es_note": "Cognate. Careful: 'volume' on a speaker is a different meaning.",
+        "family": [
+          "volumes"
+        ],
+        "cue": "A fish tank filling with water."
+      },
+      {
+        "term": "cubic unit",
+        "tier": 3,
+        "pos": "noun",
+        "def": "a cube used to measure volume, like a cube that is 1 inch on each side",
+        "example": "We count cubic units to find the volume of a prism.",
+        "nonexample": "A square unit covers a flat surface, so it measures area instead.",
+        "es": "unidad cúbica",
+        "es_note": "Cognate pair: unidad / cúbica.",
+        "family": [
+          "cubic",
+          "unit"
+        ],
+        "cue": "A single sugar cube."
+      },
+      {
+        "term": "edge",
+        "tier": 2,
+        "pos": "noun",
+        "def": "the line where two faces of a 3D shape meet",
+        "example": "A cube has twelve edges, and all of them are the same length.",
+        "nonexample": "The edge of a table is not the same as an edge of a prism.",
+        "es": "arista",
+        "es_note": "Not a cognate. In Spanish math, 'borde' is the everyday word.",
+        "family": [
+          "edges"
+        ],
+        "cue": "A finger tracing the corner line of a box."
+      }
+    ],
+    "activities": [
+      {
+        "kind": "dictogloss",
+        "domain": "Listening",
+        "title": "Wrap It Up",
+        "minutes": 12,
+        "grouping": "Partners",
+        "mission": "Listen to the story twice, then rebuild it with your partner using words like “net” and “decomposes”.",
+        "tip": "Read at natural speed twice; students jot key words only, then rebuild in pairs.",
+        "materials": [],
+        "support": {
+          "l1_2": "Use the key words and the first frame; draw the box while you listen.",
+          "l3_4": "Write the key words you hear, then rebuild 4–5 sentences.",
+          "l5_6": "Rebuild the whole text and add one sentence about why her strategy works."
+        },
+        "payload": {
+          "text": "Mia wants to wrap a gift box. First, she draws a net of the box on paper. Next, she decomposes the net into six rectangles. Then she finds the area of each rectangle and adds all six areas. The surface area tells her how much wrapping paper to buy.",
+          "key_words": [
+            "net",
+            "decomposes",
+            "rectangles",
+            "area",
+            "surface area"
+          ],
+          "frame": "First, Mia ___. Next, she ___. Then she ___. The surface area tells her ___.",
+          "checks": [
+            "Mia draws a net of the box",
+            "she decomposes the net into six rectangles",
+            "she adds the areas of all six rectangles",
+            "surface area tells how much paper to buy"
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u1-l01",
+            "sequence": 1,
+            "title": "Meet “decompose” and “net”",
+            "how": "terms",
+            "terms": [
+              "decompose",
+              "net"
+            ]
+          },
+          {
+            "id": "g6-math-u1-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "terms",
+            "terms": [
+              "decompose",
+              "net"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "match",
+        "domain": "Vocabulary",
+        "title": "Word Match Showdown",
+        "minutes": 8,
+        "grouping": "Solo",
+        "mission": "Match every math word to its meaning. Wrong matches bounce back — keep going until all eight click!",
+        "tip": "Students can replay with the cue cards face-down to build recall.",
+        "materials": [],
+        "support": {
+          "l1_2": "Match words to the picture cues first, then to the meanings.",
+          "l3_4": "Match all pairs, then say each word in a sentence aloud.",
+          "l5_6": "Match all pairs, then write a sentence that uses two words together."
+        },
+        "payload": {
+          "left_label": "Math word",
+          "right_label": "What it means",
+          "pairs": [
+            {
+              "l": "decompose",
+              "r": "to break a shape into smaller, simpler shapes"
+            },
+            {
+              "l": "net",
+              "r": "a flat pattern that folds up into a 3D shape"
+            },
+            {
+              "l": "face",
+              "r": "one flat side of a 3D shape"
+            },
+            {
+              "l": "surface area",
+              "r": "the total area of all the faces of a 3D shape"
+            },
+            {
+              "l": "polygon",
+              "r": "a flat, closed shape made of straight sides"
+            },
+            {
+              "l": "volume",
+              "r": "how much space a 3D shape takes up inside"
+            },
+            {
+              "l": "cubic unit",
+              "r": "a cube used to measure volume"
+            },
+            {
+              "l": "edge",
+              "r": "the line where two faces meet"
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u1-l03",
+            "sequence": 3,
+            "title": "Notice how the sentence works",
+            "how": "terms",
+            "terms": [
+              "volume",
+              "cubic unit",
+              "polygon",
+              "surface area"
+            ]
+          },
+          {
+            "id": "g6-math-u1-l04",
+            "sequence": 4,
+            "title": "Join ideas around “face”",
+            "how": "terms",
+            "terms": [
+              "face",
+              "edge",
+              "cubic unit",
+              "volume"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "word_sort",
+        "domain": "Vocabulary",
+        "title": "Flat, Solid, or Measure?",
+        "minutes": 8,
+        "grouping": "Partners",
+        "mission": "Sort 12 words into “Flat shapes (2D)”, “Solid shapes (3D)” and “Ways to measure”, then defend one choice to your partner.",
+        "tip": "Listen for 'because' when partners defend a sort.",
+        "materials": [],
+        "support": {
+          "l1_2": "Sort the pictures and words you know first.",
+          "l3_4": "Sort all words and say 'I put ___ here because ___.'",
+          "l5_6": "Sort all words, then make a fourth category of your own."
+        },
+        "payload": {
+          "categories": [
+            {
+              "name": "Flat shapes (2D)"
+            },
+            {
+              "name": "Solid shapes (3D)"
+            },
+            {
+              "name": "Ways to measure"
+            }
+          ],
+          "items": [
+            {
+              "text": "polygon",
+              "cat": 0
+            },
+            {
+              "text": "rectangle",
+              "cat": 0
+            },
+            {
+              "text": "triangle",
+              "cat": 0
+            },
+            {
+              "text": "net",
+              "cat": 0
+            },
+            {
+              "text": "face",
+              "cat": 1
+            },
+            {
+              "text": "edge",
+              "cat": 1
+            },
+            {
+              "text": "cube",
+              "cat": 1
+            },
+            {
+              "text": "rectangular prism",
+              "cat": 1
+            },
+            {
+              "text": "surface area",
+              "cat": 2
+            },
+            {
+              "text": "volume",
+              "cat": 2
+            },
+            {
+              "text": "cubic unit",
+              "cat": 2
+            },
+            {
+              "text": "square unit",
+              "cat": 2
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u1-l03",
+            "sequence": 3,
+            "title": "Notice how the sentence works",
+            "how": "terms",
+            "terms": [
+              "volume",
+              "cubic unit",
+              "polygon",
+              "surface area"
+            ]
+          },
+          {
+            "id": "g6-math-u1-l04",
+            "sequence": 4,
+            "title": "Join ideas around “face”",
+            "how": "terms",
+            "terms": [
+              "face",
+              "edge",
+              "cubic unit",
+              "volume"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "clue_game",
+        "domain": "Game",
+        "title": "Mystery Math Word",
+        "minutes": 10,
+        "grouping": "Small Group",
+        "mission": "Flip one clue at a time to guess all 8 words, starting with “I am flat, but I can fold up”.",
+        "tip": "Fewer clues used = more points; there is no clock.",
+        "materials": [],
+        "support": {
+          "l1_2": "Use the word bank and the picture cue to guess.",
+          "l3_4": "Guess before you open the third clue.",
+          "l5_6": "Write your own fourth clue for each card."
+        },
+        "payload": {
+          "cards": [
+            {
+              "term": "net",
+              "clues": [
+                "I am flat, but I can fold up.",
+                "A cereal box cut open looks like me.",
+                "I show every face of a 3D shape at once."
+              ]
+            },
+            {
+              "term": "face",
+              "clues": [
+                "A cube has six of me.",
+                "I am one flat side of a solid.",
+                "You can find my area."
+              ]
+            },
+            {
+              "term": "volume",
+              "clues": [
+                "A fish tank holds this much water.",
+                "I tell how much space is inside.",
+                "I am measured in cubic units."
+              ]
+            },
+            {
+              "term": "decompose",
+              "clues": [
+                "Think of snapping a cracker in two.",
+                "I break a big shape into small shapes.",
+                "An L-shape needs me to find its area."
+              ]
+            },
+            {
+              "term": "surface area",
+              "clues": [
+                "Wrapping paper covers me.",
+                "I add up every face.",
+                "I am measured in square units."
+              ]
+            },
+            {
+              "term": "polygon",
+              "clues": [
+                "Triangles and hexagons are my family.",
+                "I am closed and flat.",
+                "All my sides are straight."
+              ]
+            },
+            {
+              "term": "edge",
+              "clues": [
+                "A cube has twelve of me.",
+                "Two faces meet at my line.",
+                "I am where the paper folds."
+              ]
+            },
+            {
+              "term": "cubic unit",
+              "clues": [
+                "I am like a tiny sugar cube.",
+                "Count me to fill a box.",
+                "I measure volume, not area."
+              ]
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u1-l08",
+            "sequence": 8,
+            "title": "Show what you know",
+            "how": "terms",
+            "terms": [
+              "face",
+              "edge",
+              "cubic unit",
+              "volume"
+            ]
+          },
+          {
+            "id": "g6-math-u1-l03",
+            "sequence": 3,
+            "title": "Notice how the sentence works",
+            "how": "terms",
+            "terms": [
+              "volume",
+              "cubic unit",
+              "polygon",
+              "surface area"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "talk_cards",
+        "domain": "Speaking",
+        "title": "Prove It to Your Partner",
+        "minutes": 12,
+        "grouping": "Partners",
+        "mission": "Take turns drawing a card, starting with the question “How do you find the area of an L-shaped polygon”, and push each other’s thinking.",
+        "tip": "Listen for a reason after every 'because'.",
+        "materials": [
+          "Partner role cards"
+        ],
+        "support": {
+          "l1_2": "Point to the shape and use the first frame.",
+          "l3_4": "Give a reason with 'because' every turn.",
+          "l5_6": "Add 'although' to compare two strategies."
+        },
+        "payload": {
+          "roles": {
+            "a": "Explainer",
+            "b": "Challenger"
+          },
+          "cards": [
+            {
+              "prompt": "How do you find the area of an L-shaped polygon?",
+              "starter": "I decomposed the L-shape into ___ because ___.",
+              "follow_up": "Is there another way to split it?"
+            },
+            {
+              "prompt": "Why does a net help you find surface area?",
+              "starter": "A net helps because it shows ___.",
+              "follow_up": "How many faces does your net have?"
+            },
+            {
+              "prompt": "A box is 5 cm by 3 cm by 2 cm. How do you find its volume?",
+              "starter": "I multiplied ___ × ___ × ___, so ___.",
+              "follow_up": "What unit do you write at the end, and why?"
+            },
+            {
+              "prompt": "What is the difference between area and surface area?",
+              "starter": "Area measures ___, but surface area measures ___.",
+              "follow_up": "Give a real object for each."
+            },
+            {
+              "prompt": "Why do we use cubic units for volume?",
+              "starter": "We use cubic units because ___.",
+              "follow_up": "What would go wrong with square units?"
+            },
+            {
+              "prompt": "Your friend says surface area and volume mean the same thing. What do you say?",
+              "starter": "I disagree because ___.",
+              "follow_up": "Which one tells you how much paper to buy?"
+            }
+          ],
+          "moves": [
+            {
+              "label": "Say more",
+              "stem": "Can you tell me more about ___?"
+            },
+            {
+              "label": "Show me",
+              "stem": "Can you show me where ___ is in the shape?"
+            },
+            {
+              "label": "Compare",
+              "stem": "I did it a different way. I ___, so ___."
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u1-l07",
+            "sequence": 7,
+            "title": "Give a reason for “volume”",
+            "how": "uses",
+            "terms": [
+              "volume",
+              "cubic unit",
+              "polygon",
+              "surface area"
+            ]
+          },
+          {
+            "id": "g6-math-u1-l02",
+            "sequence": 2,
+            "title": "Say it with “surface area”",
+            "how": "uses",
+            "terms": [
+              "surface area",
+              "polygon",
+              "net",
+              "decompose"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "info_gap",
+        "domain": "Speaking",
+        "title": "Box Detectives",
+        "minutes": 12,
+        "grouping": "Partners",
+        "mission": "Each of you holds secret clues about two boxes. Ask questions to find the missing facts — no peeking!",
+        "tip": "Partners must not show their cards; they ask and answer aloud.",
+        "materials": [
+          "Detective cards A and B"
+        ],
+        "support": {
+          "l1_2": "Use the ask frames word for word.",
+          "l3_4": "Ask in your own words, then confirm by repeating the number back.",
+          "l5_6": "Check each other's numbers by recomputing the surface area."
+        },
+        "payload": {
+          "goal": "Fill in the missing facts for Box 1 and Box 2.",
+          "a": {
+            "title": "Detective A",
+            "has": [
+              {
+                "k": "Box 1 dimensions",
+                "v": "5 cm × 3 cm × 2 cm"
+              },
+              {
+                "k": "Box 2 surface area",
+                "v": "80 square cm"
+              }
+            ],
+            "needs": [
+              "Box 1 surface area",
+              "Box 2 dimensions"
+            ]
+          },
+          "b": {
+            "title": "Detective B",
+            "has": [
+              {
+                "k": "Box 1 surface area",
+                "v": "62 square cm"
+              },
+              {
+                "k": "Box 2 dimensions",
+                "v": "4 cm × 4 cm × 3 cm"
+              }
+            ],
+            "needs": [
+              "Box 1 dimensions",
+              "Box 2 surface area"
+            ]
+          },
+          "ask_frames": [
+            "What is the ___ of Box ___?",
+            "Can you repeat the ___, please?"
+          ],
+          "tell_frames": [
+            "The ___ of Box ___ is ___.",
+            "I'm not sure. Let me look again."
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u1-l06",
+            "sequence": 6,
+            "title": "Ask and answer to find the facts",
+            "how": "uses",
+            "terms": [
+              "surface area"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "read_annotate",
+        "domain": "Reading",
+        "title": "Reason Radar",
+        "minutes": 12,
+        "grouping": "Solo",
+        "mission": "Read Jaylen's plan like a detective. Mark the reason words and the math words, then answer the questions.",
+        "tip": "Students highlight in two colors; the questions check the reasoning.",
+        "materials": [],
+        "support": {
+          "l1_2": "Mark only the reason word 'because'.",
+          "l3_4": "Mark both reason words and math words.",
+          "l5_6": "Mark everything, then rewrite one sentence with 'since'."
+        },
+        "payload": {
+          "text": "Jaylen wants to paint a toy box. He needs to know how much paint to buy, so he finds the surface area. The box is a rectangular prism, so every face is a rectangle. He decomposes the net into six rectangles because that makes each area easy to find. The box needs paint on the outside only, so volume does not help him. Surface area is the right measure because paint covers faces, not the space inside.",
+          "marks": [
+            {
+              "label": "Reason words",
+              "instruction": "Highlight the words that tell why.",
+              "targets": [
+                "so he finds the surface area",
+                "because that makes each area easy to find",
+                "because paint covers faces"
+              ]
+            },
+            {
+              "label": "Math words",
+              "instruction": "Highlight the math vocabulary.",
+              "targets": [
+                "rectangular prism",
+                "decomposes the net",
+                "surface area",
+                "volume"
+              ]
+            }
+          ],
+          "questions": [
+            {
+              "q": "Why does Jaylen decompose the net?",
+              "options": [
+                "It makes each area easy to find.",
+                "It makes the box bigger.",
+                "It tells him the volume."
+              ],
+              "answer": 0,
+              "why": "The text says he decomposes the net 'because that makes each area easy to find.'"
+            },
+            {
+              "q": "Why is volume the wrong measure for painting the box?",
+              "options": [
+                "Paint covers the faces, not the space inside.",
+                "The box has no volume.",
+                "Volume is only for liquids."
+              ],
+              "answer": 0,
+              "why": "Paint goes on the outside faces, so surface area is the right measure."
+            },
+            {
+              "q": "What signal word gives a reason in the last sentence?",
+              "options": [
+                "Surface",
+                "because",
+                "paint"
+              ],
+              "answer": 1,
+              "why": "'Because' signals the reason."
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u1-l01",
+            "sequence": 1,
+            "title": "Meet “decompose” and “net”",
+            "how": "terms",
+            "terms": [
+              "decompose",
+              "net"
+            ]
+          },
+          {
+            "id": "g6-math-u1-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "terms",
+            "terms": [
+              "decompose",
+              "net"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unscramble",
+        "domain": "Game",
+        "title": "Sentence Builder",
+        "minutes": 8,
+        "grouping": "Partners",
+        "mission": "Drag the pieces into order to build 4 sentences that use “because” and “decomposed”.",
+        "tip": "Ask partners which piece comes first and how they know.",
+        "materials": [],
+        "support": {
+          "l1_2": "Look for the capital letter first.",
+          "l3_4": "Find the reason word, then build around it.",
+          "l5_6": "After building, add a new reason of your own."
+        },
+        "payload": {
+          "items": [
+            {
+              "parts": [
+                "I decomposed the net",
+                "into six rectangles",
+                "because every face is a rectangle."
+              ]
+            },
+            {
+              "parts": [
+                "The surface area is 62 square centimeters",
+                "because I added",
+                "the areas of all six faces."
+              ]
+            },
+            {
+              "parts": [
+                "Volume is measured",
+                "in cubic units",
+                "because it counts the space inside."
+              ]
+            },
+            {
+              "parts": [
+                "Since the polygon is an L-shape,",
+                "I decomposed it",
+                "into two rectangles."
+              ]
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u1-l03",
+            "sequence": 3,
+            "title": "Notice how the sentence works",
+            "how": "terms",
+            "terms": [
+              "volume",
+              "cubic unit",
+              "polygon",
+              "surface area"
+            ]
+          },
+          {
+            "id": "g6-math-u1-l07",
+            "sequence": 7,
+            "title": "Give a reason for “volume”",
+            "how": "terms",
+            "terms": [
+              "volume",
+              "cubic unit",
+              "polygon",
+              "surface area"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "cloze",
+        "domain": "Reading",
+        "title": "Fill the Gaps: The Gift Box",
+        "minutes": 8,
+        "grouping": "Solo",
+        "mission": "Choose the right math word for every gap in Sofia's gift-box story.",
+        "tip": "Two bank words are extras — students must reject them.",
+        "materials": [],
+        "support": {
+          "l1_2": "Read the sentence aloud with the first letter hint in mind.",
+          "l3_4": "Fill all gaps, then check that each sentence still makes sense.",
+          "l5_6": "Fill all gaps, then replace one answer with a synonym phrase."
+        },
+        "payload": {
+          "text": "Sofia drew a flat {1} of her gift box. She wanted to {2} it into rectangles. Each {3} of the box is a rectangle. When she added all the areas, she found the {4}. That told her how much paper to buy. If she wanted to know how much the box could hold, she would find the {5} instead.",
+          "answers": [
+            "net",
+            "decompose",
+            "face",
+            "surface area",
+            "volume"
+          ],
+          "bank": [
+            "net",
+            "decompose",
+            "face",
+            "surface area",
+            "volume",
+            "polygon",
+            "edge"
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u1-l06",
+            "sequence": 6,
+            "title": "Ask and answer to find the facts",
+            "how": "terms",
+            "terms": [
+              "surface area",
+              "polygon",
+              "net",
+              "decompose"
+            ]
+          },
+          {
+            "id": "g6-math-u1-l02",
+            "sequence": 2,
+            "title": "Say it with “surface area”",
+            "how": "terms",
+            "terms": [
+              "surface area",
+              "polygon",
+              "net",
+              "decompose"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "sentence_combine",
+        "domain": "Writing",
+        "title": "Link It Up",
+        "minutes": 10,
+        "grouping": "Partners",
+        "mission": "Use “because”, “so” and “since” to join 4 pairs of short sentences, starting with “I decomposed the shape”.",
+        "tip": "Compare combos: more than one correct answer is possible.",
+        "materials": [],
+        "support": {
+          "l1_2": "Copy the model, then change the numbers.",
+          "l3_4": "Combine using the connector and read it aloud.",
+          "l5_6": "Combine, then move the connector to start the sentence."
+        },
+        "payload": {
+          "items": [
+            {
+              "sentences": [
+                "I decomposed the shape.",
+                "It is not a rectangle."
+              ],
+              "connector": "because",
+              "model": "I decomposed the shape because it is not a rectangle."
+            },
+            {
+              "sentences": [
+                "The box has six faces.",
+                "I need to find six areas."
+              ],
+              "connector": "so",
+              "model": "The box has six faces, so I need to find six areas."
+            },
+            {
+              "sentences": [
+                "Every face is a rectangle.",
+                "I can multiply length times width."
+              ],
+              "connector": "since",
+              "model": "Since every face is a rectangle, I can multiply length times width."
+            },
+            {
+              "sentences": [
+                "Surface area covers the outside.",
+                "Volume fills the inside."
+              ],
+              "connector": "while",
+              "model": "Surface area covers the outside, while volume fills the inside."
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u1-l04",
+            "sequence": 4,
+            "title": "Join ideas around “face”",
+            "how": "uses",
+            "terms": [
+              "face",
+              "volume"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "error_analysis",
+        "domain": "Writing",
+        "title": "Fix the Mistake",
+        "minutes": 10,
+        "grouping": "Partners",
+        "mission": "Find the mistake in each of 4 sentences, starting with “The surface area of the box is 62 cubic centimeters”, and pick the best fix.",
+        "tip": "Press for the reason a fix works, not just which one is right.",
+        "materials": [],
+        "support": {
+          "l1_2": "Look at the units first.",
+          "l3_4": "Say why each wrong choice does not work.",
+          "l5_6": "Write your own sentence with the same mistake, then fix it."
+        },
+        "payload": {
+          "items": [
+            {
+              "wrong": "The surface area of the box is 62 cubic centimeters.",
+              "options": [
+                "The surface area of the box is 62 square centimeters.",
+                "The surface area of the box is 62 centimeters.",
+                "The surface area of the box is 62 cubes."
+              ],
+              "answer": 0,
+              "why": "Surface area covers faces, so it uses square units.",
+              "type": "wrong unit"
+            },
+            {
+              "wrong": "The volume is 24 square inches.",
+              "options": [
+                "The volume is 24 square inches long.",
+                "The volume is 24 cubic inches.",
+                "The volume is 24 inches."
+              ],
+              "answer": 1,
+              "why": "Volume counts cubes, so it uses cubic units.",
+              "type": "wrong unit"
+            },
+            {
+              "wrong": "I decomposed the net.",
+              "options": [
+                "I decomposed the net because the net is blue.",
+                "I decomposed the net into rectangles because every face is a rectangle.",
+                "I decomposed the net, then I was done."
+              ],
+              "answer": 1,
+              "why": "A strong math sentence gives a reason, not just an action.",
+              "type": "missing reason"
+            },
+            {
+              "wrong": "A circle is a polygon because it is flat.",
+              "options": [
+                "A circle is a polygon because it is round.",
+                "A circle is not a polygon because it has no straight sides.",
+                "A circle is a polygon because it has sides."
+              ],
+              "answer": 1,
+              "why": "Polygons need straight sides, so a circle is not one.",
+              "type": "wrong fact"
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u1-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "uses",
+            "terms": [
+              "decompose",
+              "net"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "write_scaffold",
+        "domain": "Writing",
+        "title": "Prove Your Strategy",
+        "minutes": 15,
+        "grouping": "Solo",
+        "mission": "Write a short proof that shows your strategy works — claim, reason, and evidence.",
+        "tip": "Score with the checklist; the model is a target, not a script.",
+        "materials": [],
+        "support": {
+          "l1_2": "Use the frame for each part and draw your shape first.",
+          "l3_4": "Write all three parts and use 'because' once.",
+          "l5_6": "Write all three parts, add 'although', and cite a number."
+        },
+        "payload": {
+          "prompt": "A box is 6 cm long, 4 cm wide, and 3 cm tall. Explain how to find its surface area and why your strategy works.",
+          "structure": [
+            {
+              "part": "Claim",
+              "frame": "To find the surface area, I ___ the net into ___."
+            },
+            {
+              "part": "Reason",
+              "frame": "This works because ___."
+            },
+            {
+              "part": "Evidence",
+              "frame": "The faces are ___ square cm, ___ square cm, and ___ square cm, so the surface area is ___."
+            }
+          ],
+          "word_bank": [
+            "decompose",
+            "net",
+            "faces",
+            "rectangles",
+            "surface area",
+            "because",
+            "so",
+            "square centimeters"
+          ],
+          "checklist": [
+            "I named my strategy.",
+            "I gave a reason with because or since.",
+            "I used at least three math words.",
+            "I used square units."
+          ],
+          "model": "To find the surface area, I decompose the net into six rectangles. This works because every face of a rectangular prism is a rectangle. The faces are 24, 24, 18, 18, 12, and 12 square centimeters, so the surface area is 108 square centimeters."
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u1-l01",
+            "sequence": 1,
+            "title": "Meet “decompose” and “net”",
+            "how": "uses",
+            "terms": [
+              "decompose",
+              "net"
+            ]
+          },
+          {
+            "id": "g6-math-u1-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "uses",
+            "terms": [
+              "decompose",
+              "net"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "listen_and_show",
+        "domain": "Listening",
+        "title": "Meaning Detectives",
+        "minutes": 7,
+        "grouping": "Solo",
+        "mission": "Hear 6 meanings and tap the word for each one. The words include decompose, net, face.",
+        "tip": "Solo practice on a device with sound or headphones. Students replay and slow the voice as often as they like; there is no timer.",
+        "materials": [],
+        "support": {
+          "l1_2": "Keep the words on the screen and tap Listen as many times as you like.",
+          "l3_4": "Listen with the words hidden. Show the words only to check what you heard.",
+          "l5_6": "Listen with the words hidden, then say why your choice fits."
+        },
+        "payload": {
+          "mode": "choose",
+          "transcript": "toggle",
+          "prompt": "Listen. Then tap the word that matches.",
+          "groupLabel": "Choices",
+          "items": [
+            {
+              "say": "To break a shape into smaller, simpler shapes.",
+              "options": [
+                {
+                  "label": "net"
+                },
+                {
+                  "label": "face"
+                },
+                {
+                  "label": "decompose"
+                }
+              ],
+              "answer": 2,
+              "why": "“decompose”: I can decompose this L-shape into two rectangles.",
+              "from": "vocab:decompose:def"
+            },
+            {
+              "say": "A flat pattern that folds up into a 3D shape.",
+              "options": [
+                {
+                  "label": "edge"
+                },
+                {
+                  "label": "net"
+                },
+                {
+                  "label": "cubic unit"
+                }
+              ],
+              "answer": 1,
+              "why": "“net”: The net of a cube has six squares.",
+              "from": "vocab:net:def"
+            },
+            {
+              "say": "One flat side of a 3D shape.",
+              "options": [
+                {
+                  "label": "decompose"
+                },
+                {
+                  "label": "volume"
+                },
+                {
+                  "label": "face"
+                }
+              ],
+              "answer": 2,
+              "why": "“face”: A cube has six faces, and every face is a square.",
+              "from": "vocab:face:def"
+            },
+            {
+              "say": "The total area of all the faces of a 3D shape.",
+              "options": [
+                {
+                  "label": "surface area"
+                },
+                {
+                  "label": "polygon"
+                },
+                {
+                  "label": "volume"
+                }
+              ],
+              "answer": 0,
+              "why": "“surface area”: The surface area tells us how much paper we need to wrap the box.",
+              "from": "vocab:surface area:def"
+            },
+            {
+              "say": "A flat, closed shape made of straight sides.",
+              "options": [
+                {
+                  "label": "net"
+                },
+                {
+                  "label": "polygon"
+                },
+                {
+                  "label": "decompose"
+                }
+              ],
+              "answer": 1,
+              "why": "“polygon”: A pentagon is a polygon with five sides.",
+              "from": "vocab:polygon:def"
+            },
+            {
+              "say": "How much space a 3D shape takes up inside.",
+              "options": [
+                {
+                  "label": "cubic unit"
+                },
+                {
+                  "label": "volume"
+                },
+                {
+                  "label": "polygon"
+                }
+              ],
+              "answer": 1,
+              "why": "“volume”: The volume of the box is 24 cubic inches.",
+              "from": "vocab:volume:def"
+            }
+          ]
+        },
+        "derived": {
+          "generator": "listening-lab",
+          "version": 1,
+          "status": "draft",
+          "source": "vocab[].def",
+          "notice": "Built from this unit's own words by a program. Draft: not yet reviewed by a teacher."
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u1-l03",
+            "sequence": 3,
+            "title": "Notice how the sentence works",
+            "how": "terms",
+            "terms": [
+              "volume",
+              "cubic unit",
+              "polygon",
+              "surface area"
+            ]
+          },
+          {
+            "id": "g6-math-u1-l04",
+            "sequence": 4,
+            "title": "Join ideas around “face”",
+            "how": "terms",
+            "terms": [
+              "face",
+              "edge",
+              "cubic unit",
+              "volume"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "listen_and_show",
+        "domain": "Listening",
+        "title": "Sort by Ear",
+        "minutes": 10,
+        "grouping": "Solo",
+        "mission": "Hear 8 items and tap the group each one belongs in: Flat shapes (2D), Solid shapes (3D), Ways to measure.",
+        "tip": "Solo practice on a device with sound or headphones. Students replay and slow the voice as often as they like; there is no timer.",
+        "materials": [],
+        "support": {
+          "l1_2": "Keep the words on the screen and tap Listen as many times as you like.",
+          "l3_4": "Listen with the words hidden. Show the words only to check what you heard.",
+          "l5_6": "Listen with the words hidden, then say why your choice fits."
+        },
+        "payload": {
+          "mode": "sort",
+          "transcript": "toggle",
+          "prompt": "Listen. Then tap the group where it belongs.",
+          "groupLabel": "Groups",
+          "items": [
+            {
+              "say": "triangle",
+              "options": [
+                {
+                  "label": "Flat shapes (2D)"
+                },
+                {
+                  "label": "Solid shapes (3D)"
+                },
+                {
+                  "label": "Ways to measure"
+                }
+              ],
+              "answer": 0,
+              "why": "“triangle” goes in “Flat shapes (2D)”.",
+              "from": "word_sort:2:2"
+            },
+            {
+              "say": "cube",
+              "options": [
+                {
+                  "label": "Flat shapes (2D)"
+                },
+                {
+                  "label": "Solid shapes (3D)"
+                },
+                {
+                  "label": "Ways to measure"
+                }
+              ],
+              "answer": 1,
+              "why": "“cube” goes in “Solid shapes (3D)”.",
+              "from": "word_sort:2:6"
+            },
+            {
+              "say": "edge",
+              "options": [
+                {
+                  "label": "Flat shapes (2D)"
+                },
+                {
+                  "label": "Solid shapes (3D)"
+                },
+                {
+                  "label": "Ways to measure"
+                }
+              ],
+              "answer": 1,
+              "why": "“edge” goes in “Solid shapes (3D)”.",
+              "from": "word_sort:2:5"
+            },
+            {
+              "say": "volume",
+              "options": [
+                {
+                  "label": "Flat shapes (2D)"
+                },
+                {
+                  "label": "Solid shapes (3D)"
+                },
+                {
+                  "label": "Ways to measure"
+                }
+              ],
+              "answer": 2,
+              "why": "“volume” goes in “Ways to measure”.",
+              "from": "word_sort:2:9"
+            },
+            {
+              "say": "surface area",
+              "options": [
+                {
+                  "label": "Flat shapes (2D)"
+                },
+                {
+                  "label": "Solid shapes (3D)"
+                },
+                {
+                  "label": "Ways to measure"
+                }
+              ],
+              "answer": 2,
+              "why": "“surface area” goes in “Ways to measure”.",
+              "from": "word_sort:2:8"
+            },
+            {
+              "say": "rectangle",
+              "options": [
+                {
+                  "label": "Flat shapes (2D)"
+                },
+                {
+                  "label": "Solid shapes (3D)"
+                },
+                {
+                  "label": "Ways to measure"
+                }
+              ],
+              "answer": 0,
+              "why": "“rectangle” goes in “Flat shapes (2D)”.",
+              "from": "word_sort:2:1"
+            },
+            {
+              "say": "polygon",
+              "options": [
+                {
+                  "label": "Flat shapes (2D)"
+                },
+                {
+                  "label": "Solid shapes (3D)"
+                },
+                {
+                  "label": "Ways to measure"
+                }
+              ],
+              "answer": 0,
+              "why": "“polygon” goes in “Flat shapes (2D)”.",
+              "from": "word_sort:2:0"
+            },
+            {
+              "say": "face",
+              "options": [
+                {
+                  "label": "Flat shapes (2D)"
+                },
+                {
+                  "label": "Solid shapes (3D)"
+                },
+                {
+                  "label": "Ways to measure"
+                }
+              ],
+              "answer": 1,
+              "why": "“face” goes in “Solid shapes (3D)”.",
+              "from": "word_sort:2:4"
+            }
+          ]
+        },
+        "derived": {
+          "generator": "listening-lab",
+          "version": 1,
+          "status": "draft",
+          "source": "activities[2].payload (word_sort)",
+          "notice": "Built from this unit's own words by a program. Draft: not yet reviewed by a teacher."
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u1-l04",
+            "sequence": 4,
+            "title": "Join ideas around “face”",
+            "how": "terms",
+            "terms": [
+              "face",
+              "edge",
+              "volume"
+            ]
+          },
+          {
+            "id": "g6-math-u1-l08",
+            "sequence": 8,
+            "title": "Show what you know",
+            "how": "terms",
+            "terms": [
+              "face",
+              "edge",
+              "volume"
+            ]
+          }
+        ]
+      }
+    ],
+    "exit_ticket": {
+      "prompt": "A box is 5 cm by 3 cm by 2 cm. Explain how to find its surface area. Use at least two math words and one reason word.",
+      "frame": "I decomposed the ___ into ___ because ___, so the surface area is ___.",
+      "model": "I decomposed the net into six rectangles because every face is a rectangle, so the surface area is 62 square centimeters.",
+      "rubric": {
+        "emerging": "Names the strategy with a word bank or a labeled drawing.",
+        "developing": "Uses the frame with two math words and a correct unit.",
+        "proficient": "Explains the strategy with a clear reason and correct numbers in two or more sentences."
+      }
+    },
+    "watchouts": [
+      {
+        "group": "Spanish speakers",
+        "issue": "'Net' is read as 'red' (network) and 'face' as 'cara' (a person's face), which hides the math meaning.",
+        "fix": "Pair each word with a drawing of the cereal-box net and a die before using it in a sentence."
+      },
+      {
+        "group": "All multilingual learners",
+        "issue": "Square units and cubic units sound alike, so students write the wrong unit for surface area and volume.",
+        "fix": "Chant 'flat = square, fill = cubic' and have students check every answer's unit aloud."
+      }
+    ],
+    "misconception": {
+      "pattern": "Students say 'the answer is 62' and stop, without naming what was measured or giving a reason.",
+      "redirect": "Ask 'Sixty-two what, and how do you know?' until they answer with a unit and a because-clause."
+    }
+  },
+  "module": null,
+  "provenance": {
+    "state": "draft",
+    "source": "draft_standards_based",
+    "pedagogy": "pending",
+    "language_qa": "pending",
+    "label": "Draft: generated from the unit's standards, not yet reviewed",
+    "notice": "Draft: not yet reviewed by a teacher or language specialist."
+  },
+  "family": {
+    "summary": {
+      "en": "Your child is learning to measure shapes in three ways: the flat space inside a shape (area), the outside skin of a box (surface area), and how much a box can hold (volume). It matters every time someone wraps a gift, paints a wall, or fills a fish tank. Your child will explain each answer with the word because, in any language.",
+      "es": "Su hijo o hija está aprendiendo a medir figuras de tres maneras: el espacio plano dentro de una figura (área), la \"piel\" por fuera de una caja (área de superficie) y cuánto cabe dentro de una caja (volumen). Sirve cada vez que alguien envuelve un regalo, pinta una pared o llena una pecera. Su hijo o hija explicará cada respuesta con la palabra porque, en el idioma que quiera."
+    },
+    "goals": {
+      "en": [
+        "I can break a flat shape into rectangles and triangles to find its area.",
+        "I can unfold a box and add up its faces to find the surface area.",
+        "I can explain my answer with because, so, and if … then."
+      ],
+      "es": [
+        "Puedo dividir una figura plana en rectángulos y triángulos para hallar su área.",
+        "Puedo desarmar una caja y sumar sus caras para hallar el área de superficie.",
+        "Puedo explicar mi respuesta con porque, entonces y si … entonces."
+      ]
+    },
+    "vocab": [
+      {
+        "term": "decompose",
+        "def_es": "dividir una figura en figuras más pequeñas y fáciles, como cortar una galleta en dos partes",
+        "example_es": "Puedo descomponer esta figura en forma de L en dos rectángulos."
+      },
+      {
+        "term": "net",
+        "def_es": "un molde plano que se dobla para formar una figura de 3D, como una caja de cereal abierta y estirada",
+        "example_es": "La red de un cubo tiene seis cuadrados."
+      },
+      {
+        "term": "face",
+        "def_es": "uno de los lados planos de una figura de 3D; un dado tiene seis",
+        "example_es": "Un cubo tiene seis caras, y todas son cuadrados."
+      },
+      {
+        "term": "surface area",
+        "def_es": "todo el papel que necesitas para cubrir por fuera una caja, sin dejar huecos",
+        "example_es": "El área de superficie dice cuánto papel de regalo hay que comprar."
+      },
+      {
+        "term": "polygon",
+        "def_es": "una figura plana y cerrada que tiene solo lados rectos, como un triángulo o un hexágono",
+        "example_es": "Un pentágono es un polígono con cinco lados."
+      },
+      {
+        "term": "volume",
+        "def_es": "cuánto espacio hay dentro de una figura de 3D; lo que cabe adentro",
+        "example_es": "El volumen de esta caja es de 24 pulgadas cúbicas."
+      },
+      {
+        "term": "cubic unit",
+        "def_es": "un cubito que sirve para medir cuánto cabe en una caja, como un cubo de azúcar",
+        "example_es": "Contamos unidades cúbicas para hallar el volumen."
+      },
+      {
+        "term": "edge",
+        "def_es": "la línea donde se juntan dos caras de una figura de 3D, como la esquina de una caja",
+        "example_es": "Un cubo tiene doce aristas, y todas miden lo mismo."
+      }
+    ],
+    "talk": [
+      {
+        "en": "What shape did you work with today? Show me with your hands.",
+        "es": "¿Con qué figura trabajaste hoy? Muéstramela con las manos."
+      },
+      {
+        "en": "How do you know your answer is right?",
+        "es": "¿Cómo sabes que tu respuesta es correcta?"
+      },
+      {
+        "en": "Is there a different way to break this shape into pieces?",
+        "es": "¿Hay otra manera de dividir esta figura en partes?"
+      },
+      {
+        "en": "When would a builder, a baker, or a painter need this?",
+        "es": "¿Cuándo necesitaría esto un albañil, un panadero o un pintor?"
+      },
+      {
+        "en": "What was tricky today, and what helped you?",
+        "es": "¿Qué fue difícil hoy y qué te ayudó?"
+      }
+    ],
+    "try_at_home": [
+      {
+        "title": {
+          "en": "Cereal Box Net",
+          "es": "La red de la caja de cereal"
+        },
+        "minutes": 10,
+        "materials": {
+          "en": "An empty cereal or cracker box, scissors, a marker",
+          "es": "Una caja vacía de cereal o galletas, tijeras y un marcador"
+        },
+        "steps": {
+          "en": [
+            "Ask your child: how many faces does this box have? Count together, in any language.",
+            "Cut along the edges so the box opens up flat. This flat pattern is called a net.",
+            "Let your child point to each face on the net and write \"1\" to \"6\" on them.",
+            "Ask: which faces are the same size? How do you know?"
+          ],
+          "es": [
+            "Pregúntenle: ¿cuántas caras tiene esta caja? Cuéntenlas juntos, en el idioma que quieran.",
+            "Corten por las aristas para que la caja se abra y quede plana. Este molde plano se llama red.",
+            "Dejen que su hijo o hija señale cada cara de la red y escriba del \"1\" al \"6\" en ellas.",
+            "Pregunten: ¿qué caras miden lo mismo? ¿Cómo lo sabes?"
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Wrap the Gift",
+          "es": "Envolver el regalo"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "A small box, wrapping paper or newspaper, tape, a ruler or a string",
+          "es": "Una caja pequeña, papel de regalo o periódico, cinta y una regla o un hilo"
+        },
+        "steps": {
+          "en": [
+            "Say: let's wrap this box with no gaps and no extra paper. How much paper do we need?",
+            "Your child decides how to find out, then cuts the paper into pieces that match each face.",
+            "Count the pieces together. Does every face have a partner of the same size?",
+            "Lay the pieces flat. That total covering is the surface area. Ask: why did that work?"
+          ],
+          "es": [
+            "Digan: vamos a envolver esta caja sin dejar huecos y sin papel de sobra. ¿Cuánto papel necesitamos?",
+            "Su hijo o hija decide cómo averiguarlo y corta el papel en piezas que coincidan con cada cara.",
+            "Cuenten las piezas juntos. ¿Cada cara tiene una pareja del mismo tamaño?",
+            "Pongan las piezas planas. Todo ese papel junto es el área de superficie. Pregunten: ¿por qué funcionó?"
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Fill the Box",
+          "es": "Llenar la caja"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "A small box, sugar cubes, dice, or dry beans, and a spoon",
+          "es": "Una caja pequeña, cubos de azúcar, dados o frijoles secos, y una cuchara"
+        },
+        "steps": {
+          "en": [
+            "Ask: how many cubes do you think fit in this box? Write the guess down.",
+            "Fill the bottom layer with cubes, side by side, and count how many.",
+            "Count how many layers fit from bottom to top. Multiply: cubes in one layer times the number of layers.",
+            "Compare with the guess. Ask: what did you notice? This amount is the volume."
+          ],
+          "es": [
+            "Pregunten: ¿cuántos cubos creen que caben en esta caja? Anoten la idea.",
+            "Llenen la capa de abajo con cubos, uno al lado del otro, y cuenten cuántos son.",
+            "Cuenten cuántas capas caben de abajo hacia arriba. Multipliquen: los cubos de una capa por el número de capas.",
+            "Comparen con la idea inicial. Pregunten: ¿qué notaste? Esta cantidad es el volumen."
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Block Walk Shapes",
+          "es": "Figuras en la cuadra"
+        },
+        "minutes": 10,
+        "materials": {
+          "en": "A short walk, or a look out the window; paper and pencil",
+          "es": "Un paseo corto o mirar por la ventana; papel y lápiz"
+        },
+        "steps": {
+          "en": [
+            "Look for flat shapes outside: a window, a stop sign, a park bench, a rowhouse step.",
+            "Pick one. Ask your child to draw it and sketch lines that cut it into rectangles or triangles.",
+            "Ask: is it a polygon? Are all the sides straight?",
+            "Pick a box-shaped thing (a mailbox, a bus). Ask: what would you measure to paint it? What to fill it?"
+          ],
+          "es": [
+            "Busquen figuras planas afuera: una ventana, una señal de alto, una banca del parque, un escalón de una casa.",
+            "Elijan una. Pidan a su hijo o hija que la dibuje y trace líneas que la corten en rectángulos o triángulos.",
+            "Pregunten: ¿es un polígono? ¿Todos sus lados son rectos?",
+            "Elijan algo con forma de caja (un buzón, un autobús). Pregunten: ¿qué medirías para pintarlo? ¿Y para llenarlo?"
+          ]
+        }
+      }
+    ],
+    "say_it": [
+      {
+        "en": "I broke the shape into [rectangles] because [reason].",
+        "es": "Dividí la figura en [rectángulos] porque [razón]."
+      },
+      {
+        "en": "The surface area is [number] square [units] because I added every [face].",
+        "es": "El área de superficie es [número] [unidades] cuadradas porque sumé cada [cara]."
+      },
+      {
+        "en": "The volume is [number] cubic [units], so the box can hold [that many cubes].",
+        "es": "El volumen es [número] [unidades] cúbicas, entonces la caja cabe [esa cantidad de cubos]."
+      },
+      {
+        "en": "If I [cut it into pieces], then I can [find each area].",
+        "es": "Si [lo corto en partes], entonces puedo [hallar cada área]."
+      }
+    ],
+    "help": {
+      "en": [
+        "Ask questions and listen. You do not need to know the answer. Your child is the expert and can teach you.",
+        "Say \"show me\" and \"how do you know?\" in any language. Explaining out loud makes the idea stick.",
+        "Let a mistake be part of the plan. Ask, \"What would you try next?\" before you say if it is right.",
+        "Use real boxes, cups, and paper. Touching and folding things beats memorizing rules."
+      ],
+      "es": [
+        "Hagan preguntas y escuchen. No necesitan saber la respuesta. Su hijo o hija es el experto y puede enseñarles.",
+        "Digan \"muéstrame\" y \"¿cómo lo sabes?\" en cualquier idioma. Explicar en voz alta ayuda a que la idea se quede.",
+        "Dejen que un error sea parte del plan. Pregunten \"¿qué probarías ahora?\" antes de decir si está bien.",
+        "Usen cajas, vasos y papel de verdad. Tocar y doblar objetos funciona mejor que memorizar reglas."
+      ]
+    },
+    "home_language": {
+      "en": "Tell the story of the box in Spanish first: \"la caja, las caras, las aristas.\" Then find the English word together. Five of the words here (polygon, volume, decompose, surface area, cubic unit) sound almost the same in both languages, so your child already knows them.",
+      "es": "Cuenten primero la historia de la caja en español: \"la caja, las caras, las aristas\". Después busquen juntos la palabra en inglés. Cinco de las palabras (polígono, volumen, descomponer, área de superficie, unidad cúbica) suenan casi igual en los dos idiomas, así que su hijo o hija ya las conoce."
+    },
+    "celebrate": {
+      "en": "You will know it is working when your child can pick up a box and tell you, in any language, how they would find its surface area or volume and why.",
+      "es": "Sabrán que está funcionando cuando su hijo o hija pueda tomar una caja y contarles, en el idioma que quiera, cómo hallaría su área de superficie o su volumen y por qué."
+    }
+  },
+  "writing": {
+    "title": "Prove the Toy Box Strategy",
+    "genre": "argue",
+    "tip": "Have students say the because-reason aloud for each face of the net before they write a single number.",
+    "lessons": [
+      {
+        "id": "A",
+        "title": "Area of parallelograms and triangles"
+      },
+      {
+        "id": "B",
+        "title": "Decomposing polygons into rectangles and triangles"
+      },
+      {
+        "id": "C",
+        "title": "Nets and the surface area of prisms"
+      },
+      {
+        "id": "D",
+        "title": "Volume of prisms with fractional edge lengths"
+      }
+    ],
+    "source": {
+      "title": "Paint for the Toy Box",
+      "lesson": "C",
+      "text": "Jaylen wants to paint a toy box for a craft sale at Patterson Park. The box is a rectangular prism that is 6 cm long, 4 cm wide, and 3 cm tall. First, he draws a net, which is a flat pattern that folds into the box. Next, he decomposes the net into six rectangles. The top and bottom are each 6 cm by 4 cm, so each has an area of 24 square centimeters. The front and back are each 6 cm by 3 cm, so each has an area of 18 square centimeters. The two sides are each 4 cm by 3 cm, which gives 12 square centimeters each. Jaylen adds all six areas and gets a surface area of 108 square centimeters. That number tells him how much paint he needs."
+    },
+    "notes": [
+      {
+        "sentence": "Next, he decomposes the net into six rectangles.",
+        "note": "net → 6 rectangles"
+      },
+      {
+        "sentence": "The top and bottom are each 6 cm by 4 cm, so each has an area of 24 square centimeters.",
+        "note": "top + bottom: 6 × 4 = 24 sq cm"
+      },
+      {
+        "sentence": "The front and back are each 6 cm by 3 cm, so each has an area of 18 square centimeters.",
+        "note": "front + back: 6 × 3 = 18 sq cm"
+      },
+      {
+        "sentence": "Jaylen adds all six areas and gets a surface area of 108 square centimeters.",
+        "note": "add all 6 areas = SA 108 sq cm"
+      }
+    ],
+    "bbs": [
+      {
+        "lesson": "C",
+        "kernel": "Jaylen finds the surface area of the toy box",
+        "because": "he needs to know how much paint covers the outside.",
+        "but": "the surface area does not tell him how much the box can hold.",
+        "so": "he buys enough paint to cover every face."
+      },
+      {
+        "lesson": "A",
+        "kernel": "A triangle has half the area of a rectangle with the same base and height",
+        "because": "two copies of the triangle fit together to make that rectangle.",
+        "but": "the formula needs the height, not the slanted side.",
+        "so": "a triangle with a base of 8 cm and a height of 5 cm has an area of 20 square centimeters."
+      },
+      {
+        "lesson": "D",
+        "kernel": "A prism that is 2 cm long, 3 cm wide, and 1/2 cm tall is thin",
+        "because": "its height is only half of one centimeter.",
+        "but": "its volume is still 3 cubic centimeters.",
+        "so": "we multiply 2 × 3 × 1/2 to find how much space it fills."
+      }
+    ],
+    "expand": [
+      {
+        "lesson": "B",
+        "kernel": "Mia decomposed the polygon.",
+        "parts": {
+          "when": "Before finding the area",
+          "how": "into a rectangle and two triangles",
+          "why": "because every piece has an easy area formula"
+        },
+        "model": "Before finding the area, Mia decomposed the polygon into a rectangle and two triangles because every piece has an easy area formula."
+      },
+      {
+        "lesson": "D",
+        "kernel": "Sofia filled the box.",
+        "parts": {
+          "when": "During math class",
+          "how": "with small cubes that are 1/2 inch on each side",
+          "why": "to find its volume"
+        },
+        "model": "During math class, Sofia filled the box with small cubes that are 1/2 inch on each side to find its volume."
+      }
+    ],
+    "fragments": [
+      {
+        "text": "The net folds into a rectangular prism.",
+        "is_sentence": true
+      },
+      {
+        "text": "Because every face is a rectangle.",
+        "is_sentence": false,
+        "fix": "The surface area is easy to find because every face is a rectangle."
+      },
+      {
+        "text": "Volume tells how much space is inside a prism.",
+        "is_sentence": true
+      },
+      {
+        "text": "Added the areas of all six faces.",
+        "is_sentence": false,
+        "fix": "Jaylen added the areas of all six faces."
+      },
+      {
+        "text": "The area of a triangle with a base of 8 cm and a height of 5 cm.",
+        "is_sentence": false,
+        "fix": "The area of a triangle with a base of 8 cm and a height of 5 cm is 20 square centimeters."
+      },
+      {
+        "text": "When Mia decomposed the polygon.",
+        "is_sentence": false,
+        "fix": "When Mia decomposed the polygon, she found the area of each piece."
+      }
+    ],
+    "appositives": [
+      {
+        "lesson": "C",
+        "sentence": "A net, ___, folds up into a rectangular prism.",
+        "noun": "net",
+        "options": [
+          "a flat pattern of connected faces",
+          "the space inside a box",
+          "a number that counts cubes"
+        ],
+        "answer": 0,
+        "model": "A net, a flat pattern of connected faces, folds up into a rectangular prism."
+      },
+      {
+        "lesson": "D",
+        "sentence": "Volume, ___, is measured in cubic units.",
+        "noun": "Volume",
+        "options": [
+          "the total length around a flat shape",
+          "the amount of space inside a 3D shape",
+          "the area of the largest face"
+        ],
+        "answer": 1,
+        "model": "Volume, the amount of space inside a 3D shape, is measured in cubic units."
+      },
+      {
+        "lesson": "A",
+        "sentence": "The height, ___, makes a right angle with the base.",
+        "noun": "height",
+        "options": [
+          "the slanted side of a triangle",
+          "the distance straight up from the base to the top",
+          "the sum of all the sides"
+        ],
+        "answer": 1,
+        "model": "The height, the distance straight up from the base to the top, makes a right angle with the base."
+      }
+    ],
+    "subordinate": [
+      {
+        "lesson": "B",
+        "conjunction": "when",
+        "stem": "Mia splits the polygon into rectangles and triangles",
+        "model": "When a shape has an odd outline, Mia splits the polygon into rectangles and triangles."
+      },
+      {
+        "lesson": "C",
+        "conjunction": "since",
+        "stem": "Jaylen adds the areas of all six faces",
+        "model": "Since the box is a rectangular prism, Jaylen adds the areas of all six faces."
+      },
+      {
+        "lesson": "D",
+        "conjunction": "although",
+        "stem": "the prism has a volume of 3 cubic centimeters",
+        "model": "Although its height is only 1/2 cm, the prism has a volume of 3 cubic centimeters."
+      }
+    ],
+    "spo": {
+      "topic": {
+        "l1_2": "Surface area tells how much [paint] covers a box.",
+        "l3_4": "To find the surface area of the toy box, I [decomposed the net] into [rectangles] and [added their areas].",
+        "l5_6": "Although a rectangular prism looks like one solid object, [its net] can be [decomposed into six rectangles] to prove [the surface area]."
+      },
+      "starters": [
+        {
+          "type": "question",
+          "text": "How much paint does it take to cover every face of a toy box?"
+        },
+        {
+          "type": "appositive",
+          "text": "Jaylen, a sixth grader from Baltimore, uses a net to find the surface area of his toy box."
+        },
+        {
+          "type": "subordinate",
+          "text": "Before he buys any paint, Jaylen finds the surface area of the box."
+        }
+      ],
+      "details": [
+        {
+          "note": "box 6 cm × 4 cm × 3 cm",
+          "lesson": "C"
+        },
+        {
+          "note": "net = flat pattern → 6 rectangles",
+          "lesson": "C"
+        },
+        {
+          "note": "top + bottom 24 sq cm each",
+          "lesson": "B"
+        },
+        {
+          "note": "front + back 18 sq cm each",
+          "lesson": "B"
+        },
+        {
+          "note": "two sides 12 sq cm each",
+          "lesson": "B"
+        },
+        {
+          "note": "add all areas = 108 sq cm",
+          "lesson": "C"
+        }
+      ],
+      "distractors": [
+        "the box holds 72 cubic cm of blocks",
+        "Patterson Park has a big pavilion"
+      ],
+      "conclusion": {
+        "l1_2": "The surface area is [108] square [centimeters].",
+        "l3_4": "Because the six areas add up to [108], the surface area is [108 square centimeters] and Jaylen knows how much [paint] to buy.",
+        "l5_6": "This strategy works because [every face of a rectangular prism is a rectangle], so [adding all six areas] proves the surface area."
+      }
+    },
+    "prompt": {
+      "l1_2": "Draw the net of Jaylen's toy box. Write 3-4 sentences about how to find its surface area. Use the words net, rectangle, and add.",
+      "l3_4": "Write a paragraph that explains how to find the surface area of the toy box and why your strategy works. Use your outline, because, and so.",
+      "l5_6": "Write a paragraph that argues why decomposing a net is a correct strategy for finding surface area, and why surface area, not volume, answers the paint question. Include an appositive and a sentence that starts with although or since."
+    },
+    "transitions": [
+      "First,",
+      "Next,",
+      "Then,",
+      "Because",
+      "Since",
+      "So",
+      "For example,",
+      "Therefore,",
+      "In conclusion,"
+    ],
+    "model": {
+      "l1_2": "Jaylen draws a net of the toy box. The net has six rectangles. He adds the areas of all six rectangles. The surface area is 108 square centimeters.",
+      "l3_4": "To find the surface area of the toy box, Jaylen decomposed the net into six rectangles and added their areas. The top and bottom are each 6 cm by 4 cm, so each has an area of 24 square centimeters. The front and back are each 6 cm by 3 cm, so each has 18 square centimeters. The two sides are each 4 cm by 3 cm, so each has 12 square centimeters. Because 24 + 24 + 18 + 18 + 12 + 12 = 108, the surface area is 108 square centimeters. That number tells Jaylen how much paint to buy.",
+      "l5_6": "Although the toy box looks like one solid object, Jaylen can prove its surface area by decomposing the net into six rectangles. The net, a flat pattern that folds into the box, shows every face at once. The top and bottom are each 6 cm by 4 cm, so each has an area of 24 square centimeters. The front and back are each 6 cm by 3 cm, so each has 18 square centimeters. The sides are each 4 cm by 3 cm, which gives 12 square centimeters apiece. When Jaylen adds all six areas, he gets 108 square centimeters. This strategy works because every face of a rectangular prism is a rectangle. Surface area, not volume, is the right measure because paint covers only the outside."
+    },
+    "mpo": {
+      "thesis": "Decomposing a net into rectangles is a correct way to find surface area, because it counts every face of the box exactly once.",
+      "paragraphs": [
+        {
+          "topic": "A net shows every face of the box as a flat rectangle.",
+          "notes": [
+            "net = flat pattern",
+            "6 faces → 6 rectangles",
+            "box 6 × 4 × 3 cm"
+          ]
+        },
+        {
+          "topic": "Finding each area and adding proves the total.",
+          "notes": [
+            "top + bottom 24 each",
+            "front + back 18 each",
+            "sides 12 each",
+            "total = 108 sq cm"
+          ]
+        },
+        {
+          "topic": "Surface area, not volume, answers the paint question.",
+          "notes": [
+            "paint covers outside only",
+            "SA = square units",
+            "volume = cubic units, 72 cubic cm"
+          ]
+        }
+      ],
+      "conclusion": "Because the net lets Jaylen see and add every face, his strategy proves a surface area of 108 square centimeters and tells him how much paint to buy."
+    },
+    "counter": {
+      "lesson": "D",
+      "claim": "Jaylen should use surface area, not volume, to decide how much paint to buy.",
+      "opposing": "Volume is the better measure because it describes the whole box.",
+      "rebuttal": "Paint only covers the outside faces, so the 108 square centimeters of surface area is what the paint must cover.",
+      "evidence": [
+        "paint covers outside faces only",
+        "SA = 108 sq cm",
+        "volume 72 cubic cm = space inside"
+      ],
+      "model": {
+        "l1_2": "Some people say volume tells how much paint to buy. But paint goes on the outside. Surface area tells about the outside.",
+        "l3_4": "Some people say volume is the better measure because it describes the whole box. However, paint only covers the outside faces. The surface area of 108 square centimeters tells Jaylen how much paint he needs.",
+        "l5_6": "Although volume describes the whole box, it measures the 72 cubic centimeters of space inside. Paint covers only the six outside faces, so the surface area of 108 square centimeters is the measure that answers the paint question."
+      }
+    },
+    "revise": [
+      "Did I name each face of the net and give its area with the correct numbers?",
+      "Did I write square units for surface area and cubic units for volume?",
+      "Did I give a reason with because or since for why my strategy works?",
+      "Did I check that my six areas add up to the total?"
+    ]
+  },
+  "esol_pack": {
+    "version": 1,
+    "unit_id": "g6-math-u1",
+    "klu": "Argue",
+    "objectives": {
+      "content": "Students will build understanding of “Area, Surface Area & Volume” by answering: How can you prove that a shape's area, surface area, or volume is right?",
+      "language": {
+        "1_2": "Students will state a claim and support it with evidence from this unit orally with a word bank, gestures and pictures, using the frame “First I [step 1], then I [step 2]. My answer is [result].” and the unit term “decompose”.",
+        "3_4": "Students will state a claim and support it with evidence from this unit orally and in writing, using the frame “I solved this by [strategy] because [mathematical/logical reason].” and the unit terms “decompose”, “net”.",
+        "5_6": "Students will state a claim and support it with evidence from this unit in a connected paragraph, using the frame “Applying [strategy] guarantees an accurate solution because [generalized property or rule].” and the unit terms “decompose”, “net”, “face”."
+      },
+      "look_fors": {
+        "1_2": "Points to, labels or says a unit term and completes a frame with 1–2 words.",
+        "3_4": "Builds 1–2 connected sentences with a connector and two unit terms.",
+        "5_6": "Writes or says 3+ cohesive sentences, varies connectors, and justifies word choice."
+      },
+      "standards": [
+        "6.G.A.1",
+        "6.G.A.2",
+        "6.G.A.4"
+      ]
+    },
+    "week_plan": [
+      {
+        "day": 1,
+        "title": "Notice & Activate",
+        "minutes": 15,
+        "focus": "Notice word parts, cognates and double-duty words; retrieve earlier vocabulary.",
+        "sections": [
+          "cognates",
+          "doubleduty",
+          "retrieval"
+        ]
+      },
+      {
+        "day": 2,
+        "title": "Listen & Capture",
+        "minutes": 20,
+        "focus": "Comprehensible input and pushed output through dictogloss; study the mentor sentence.",
+        "sections": [
+          "dictogloss"
+        ]
+      },
+      {
+        "day": 3,
+        "title": "Practice & Negotiate",
+        "minutes": 20,
+        "focus": "Meaningful interaction in an information gap; notice and fix common transfer errors.",
+        "sections": [
+          "infogap",
+          "doctor"
+        ]
+      },
+      {
+        "day": 4,
+        "title": "Stretch & Debate",
+        "minutes": 25,
+        "focus": "Stretch sentences, take a position, and use a subject-area language routine.",
+        "sections": [
+          "ladder",
+          "talkline",
+          "routines"
+        ]
+      },
+      {
+        "day": 5,
+        "title": "Show & Share",
+        "minutes": 20,
+        "focus": "Self-assess language growth, build a home-language glossary, send the family mission home.",
+        "sections": [
+          "passport",
+          "glossary",
+          "family"
+        ]
+      }
+    ],
+    "cognates": [
+      {
+        "term": "decompose",
+        "def": "to break a shape into smaller, simpler shapes",
+        "cognate_es": "descomponer",
+        "kind": "lookalike",
+        "tip": "The first letters match. Say both aloud and listen for the same root.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "net",
+        "def": "a flat pattern that folds up into a 3D shape",
+        "cognate_es": "red",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "face",
+        "def": "one flat side of a 3D shape",
+        "cognate_es": "cara",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "surface area",
+        "def": "the total area of all the faces of a 3D shape",
+        "cognate_es": "área de superficie",
+        "kind": "lookalike",
+        "tip": "The first letters match. Say both aloud and listen for the same root.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "polygon",
+        "def": "a flat, closed shape made of straight sides",
+        "cognate_es": "polígono",
+        "kind": "lookalike",
+        "tip": "The first letters match. Say both aloud and listen for the same root.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "volume",
+        "def": "how much space a 3D shape takes up inside",
+        "cognate_es": "volumen",
+        "kind": "lookalike",
+        "tip": "The first letters match. Say both aloud and listen for the same root.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "cubic unit",
+        "def": "a cube used to measure volume, like a cube that is 1 inch on each side",
+        "cognate_es": "unidad cúbica",
+        "kind": "partial",
+        "tip": "The first letters match. Say both aloud and listen for the same root. Only part of the phrase matches.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "edge",
+        "def": "the line where two faces of a 3D shape meet",
+        "cognate_es": "arista",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": null
+      }
+    ],
+    "double_duty": [
+      {
+        "word": "volume",
+        "in_unit": true,
+        "senses": [
+          {
+            "ctx": "Math",
+            "def": "the amount of space inside a solid shape"
+          },
+          {
+            "ctx": "Science",
+            "def": "the amount of space a liquid takes up"
+          },
+          {
+            "ctx": "Everyday",
+            "def": "how loud a sound is"
+          }
+        ]
+      },
+      {
+        "word": "table",
+        "in_unit": false,
+        "senses": [
+          {
+            "ctx": "Math",
+            "def": "an organized chart of rows and columns of numbers"
+          },
+          {
+            "ctx": "Science",
+            "def": "a chart that records data from an investigation"
+          },
+          {
+            "ctx": "Everyday",
+            "def": "furniture you eat or work at"
+          }
+        ]
+      },
+      {
+        "word": "value",
+        "in_unit": false,
+        "senses": [
+          {
+            "ctx": "Math",
+            "def": "how much a number or digit is worth"
+          },
+          {
+            "ctx": "Social Studies",
+            "def": "something a group believes is important"
+          },
+          {
+            "ctx": "Everyday",
+            "def": "how useful or costly something is"
+          }
+        ]
+      }
+    ],
+    "dictogloss": {
+      "text": "We decompose polygons into triangles and rectangles, unfold 3D nets to compute surface area, and calculate volume with fractional edge lengths. Our key words are “decompose”, “net” and “face”.",
+      "sentences": [
+        "We decompose polygons into triangles and rectangles, unfold 3D nets to compute surface area, and calculate volume with fractional edge lengths.",
+        "Our key words are “decompose”, “net” and “face”."
+      ],
+      "key_words": [
+        "decompose",
+        "net",
+        "face",
+        "surface area"
+      ],
+      "word_count": 29,
+      "steps": [
+        "Listen 1 (normal speed) — pencils down. Students only listen.",
+        "Listen 2 (normal speed) — students jot key words, numbers and verbs.",
+        "Pair rebuild — partners combine notes and rebuild the text in their own words.",
+        "Group rebuild — pairs merge into fours and write one best version.",
+        "Compare — read the original aloud. Students check grammar, key words and meaning, then revise."
+      ],
+      "tier_notes": {
+        "1_2": "Provide the key-word bank and a picture for each term; accept drawn, labeled or one-sentence rebuilds.",
+        "3_4": "Students rebuild in full sentences; provide connectors on the board.",
+        "5_6": "Students must keep the sentence structure and reorder clauses without changing meaning."
+      }
+    },
+    "info_gap": {
+      "card_a": {
+        "knows": [
+          {
+            "term": "decompose",
+            "def": "to break a shape into smaller, simpler shapes",
+            "cognate": "descomponer"
+          },
+          {
+            "term": "face",
+            "def": "one flat side of a 3D shape",
+            "cognate": "cara"
+          },
+          {
+            "term": "polygon",
+            "def": "a flat, closed shape made of straight sides",
+            "cognate": "polígono"
+          },
+          {
+            "term": "cubic unit",
+            "def": "a cube used to measure volume, like a cube that is 1 inch on each side",
+            "cognate": "unidad cúbica"
+          }
+        ],
+        "needs": [
+          "net",
+          "surface area",
+          "volume",
+          "edge"
+        ]
+      },
+      "card_b": {
+        "knows": [
+          {
+            "term": "net",
+            "def": "a flat pattern that folds up into a 3D shape",
+            "cognate": "red"
+          },
+          {
+            "term": "surface area",
+            "def": "the total area of all the faces of a 3D shape",
+            "cognate": "área de superficie"
+          },
+          {
+            "term": "volume",
+            "def": "how much space a 3D shape takes up inside",
+            "cognate": "volumen"
+          },
+          {
+            "term": "edge",
+            "def": "the line where two faces of a 3D shape meet",
+            "cognate": "arista"
+          }
+        ],
+        "needs": [
+          "decompose",
+          "face",
+          "polygon",
+          "cubic unit"
+        ]
+      },
+      "question_stems": [
+        "What does “___” mean?",
+        "How do you say “___” in your language?",
+        "Can you say it another way?",
+        "Can you give an example from our unit?"
+      ],
+      "task": "Together, write one sentence that uses every term from both cards. Use: I decomposed the [polygon / net] into [shapes] because [reason].",
+      "rules": [
+        "Do not show your card. Say it, draw it or act it.",
+        "Ask at least two questions each.",
+        "Check your partner’s answer by repeating it back."
+      ]
+    },
+    "doctor": [
+      {
+        "id": "third-person-s",
+        "error_type": "third-person-s",
+        "rule": "With he, she, it or one person, negative verbs use “doesn’t,” not “don’t.”",
+        "why": "Spanish verbs change endings for every person; English changes only a few, so “doesn’t” is easy to miss.",
+        "wrong": "My partner don’t understand “cubic unit” yet.",
+        "options": [
+          "My partner not understand “cubic unit” yet.",
+          "My partner doesn’t understand “cubic unit” yet.",
+          "My partner aren’t understand “cubic unit” yet."
+        ],
+        "answer_index": 1,
+        "order": 0
+      },
+      {
+        "id": "because-fragment",
+        "error_type": "because-fragment",
+        "rule": "“Because” starts a reason that must stay attached to the main idea. Do not put a period before it.",
+        "why": "Spanish “porque” and French “parce que” clauses are often spoken as separate answers; in written English that makes a fragment.",
+        "wrong": "I decomposed the net into six rectangles. Because every face is a rectangle, so the surface area is 62 square centimeters.",
+        "options": [
+          "I decomposed the net into six rectangles and because every face is a rectangle, so the surface area is 62 square centimeters.",
+          "I decomposed the net into six rectangles because, every face is a rectangle, so the surface area is 62 square centimeters.",
+          "I decomposed the net into six rectangles because every face is a rectangle, so the surface area is 62 square centimeters."
+        ],
+        "answer_index": 2,
+        "order": 1
+      },
+      {
+        "id": "missing-be",
+        "error_type": "missing-be",
+        "rule": "Every English sentence needs a verb. Use “is” or “are” to link a subject to its description.",
+        "why": "Arabic, Haitian Creole, Russian and Chinese often leave out “is/are” in this kind of sentence. English cannot.",
+        "wrong": "A pentagon a polygon with five sides.",
+        "options": [
+          "A pentagon is a polygon with five sides.",
+          "A pentagon be a polygon with five sides.",
+          "A pentagon are a polygon with five sides."
+        ],
+        "answer_index": 0,
+        "order": 2
+      },
+      {
+        "id": "number-punctuation",
+        "error_type": "number-punctuation",
+        "rule": "U.S. English writes decimals with a point (3.5) and groups thousands with a comma (1,000).",
+        "why": "Many Spanish-speaking countries write 3,5 for decimals and 1.000 for thousands, the opposite of U.S. English.",
+        "wrong": "My teacher says the ribbon is 3,5 meters long and costs 1.000 pesos.",
+        "options": [
+          "My teacher says the ribbon is 3.5 meters long and costs 1.000 pesos.",
+          "My teacher says the ribbon is 3.5 meters long and costs 1,000 pesos.",
+          "My teacher says the ribbon is 3,5 meters long and costs 1,000 pesos."
+        ],
+        "answer_index": 1,
+        "order": 3
+      }
+    ],
+    "ladder": {
+      "kernel": "We are using the word “decompose” today.",
+      "unit_terms": [
+        "decompose",
+        "net",
+        "face",
+        "surface area",
+        "polygon",
+        "volume",
+        "cubic unit",
+        "edge"
+      ],
+      "tiers": {
+        "1_2": {
+          "rungs": [
+            {
+              "label": "Add your claim",
+              "prompt": "Say what you believe is true or important. Start with “I think…”",
+              "connectors": [
+                "i think",
+                "i believe",
+                "my claim"
+              ]
+            },
+            {
+              "label": "Add evidence",
+              "prompt": "Prove it with a fact, quote, number or observation.",
+              "connectors": [
+                "because",
+                "since",
+                "according to",
+                "for example"
+              ]
+            }
+          ],
+          "frames": [
+            "First I [step 1], then I [step 2]. My answer is [result].",
+            "I chose [strategy] because it helps me [action].",
+            "My answer [result] makes sense because [check]."
+          ],
+          "word_bank": [
+            "first",
+            "then",
+            "strategy",
+            "answer",
+            "check",
+            "model",
+            "total"
+          ]
+        },
+        "3_4": {
+          "rungs": [
+            {
+              "label": "Add your claim",
+              "prompt": "Say what you believe is true or important. Start with “I think…”",
+              "connectors": [
+                "i think",
+                "i believe",
+                "my claim"
+              ]
+            },
+            {
+              "label": "Add evidence",
+              "prompt": "Prove it with a fact, quote, number or observation.",
+              "connectors": [
+                "because",
+                "since",
+                "according to",
+                "for example"
+              ]
+            },
+            {
+              "label": "Add a counterpoint",
+              "prompt": "Show you considered another view.",
+              "connectors": [
+                "although",
+                "however",
+                "while",
+                "even though"
+              ]
+            }
+          ],
+          "frames": [
+            "I solved this by [strategy] because [mathematical/logical reason].",
+            "My solution of [result] is reasonable since [verification/estimate].",
+            "Rather than [alternative], I used [strategy] to show [relationship]."
+          ],
+          "word_bank": [
+            "justify",
+            "reasonable",
+            "equivalent",
+            "verify",
+            "strategy",
+            "represents",
+            "efficient"
+          ]
+        },
+        "5_6": {
+          "rungs": [
+            {
+              "label": "Add your claim",
+              "prompt": "Say what you believe is true or important. Start with “I think…”",
+              "connectors": [
+                "i think",
+                "i believe",
+                "my claim"
+              ]
+            },
+            {
+              "label": "Add evidence",
+              "prompt": "Prove it with a fact, quote, number or observation.",
+              "connectors": [
+                "because",
+                "since",
+                "according to",
+                "for example"
+              ]
+            },
+            {
+              "label": "Add a counterpoint",
+              "prompt": "Show you considered another view.",
+              "connectors": [
+                "although",
+                "however",
+                "while",
+                "even though"
+              ]
+            },
+            {
+              "label": "Add precise words",
+              "prompt": "Swap general words for unit vocabulary and add your warrant (why the evidence proves it).",
+              "connectors": [
+                "therefore",
+                "this shows",
+                "which proves",
+                "as a result"
+              ]
+            }
+          ],
+          "frames": [
+            "Applying [strategy] guarantees an accurate solution because [generalized property or rule].",
+            "Although [alternative method] also yields [result], [chosen strategy] is more efficient because [justification].",
+            "We can verify that [solution] satisfies every constraint by substituting [check]."
+          ],
+          "word_bank": [
+            "constraint",
+            "generalize",
+            "invariant",
+            "verify",
+            "optimal",
+            "criterion",
+            "valid"
+          ]
+        }
+      }
+    },
+    "talk_line": {
+      "statements": [
+        "The most important word in this unit is “decompose.”",
+        "Explaining your steps is as important as getting the answer.",
+        "A word from my home language can help me understand this unit."
+      ],
+      "corners": [
+        "Strongly agree",
+        "Agree",
+        "Disagree",
+        "Strongly disagree"
+      ],
+      "stems": {
+        "1_2": {
+          "agree": "I agree because ___.",
+          "disagree": "I disagree because ___.",
+          "unsure": "I am not sure."
+        },
+        "3_4": {
+          "agree": "I agree with ___ because ___.",
+          "disagree": "I see it differently because ___.",
+          "unsure": "I partly agree, but ___."
+        },
+        "5_6": {
+          "agree": "I concur that ___, given that ___.",
+          "disagree": "While I understand ___, I would argue ___.",
+          "unsure": "The evidence is mixed: on one hand ___, on the other ___."
+        }
+      }
+    },
+    "routines": [
+      {
+        "id": "mlr-three-reads",
+        "name": "Three Reads: Read, Re-Read, Re-Read",
+        "source": "Math Language Routine 6 (Stanford SCALE / Zwiers), adapted",
+        "steps": [
+          "Read 1 — Say what the situation is about. Cover the question. Students tell a partner who or what, in their own words.",
+          "Read 2 — Reveal the numbers. Students list every quantity and what it measures; underline “decompose” if it appears.",
+          "Read 3 — Reveal the question. Students predict what operation or model could help and sketch it before computing.",
+          "Share — Partners use the frame “I decomposed the [polygon / net] into [shapes] because [reason].” to explain their plan before anyone solves."
+        ]
+      },
+      {
+        "id": "mlr-stronger-clearer",
+        "name": "Stronger and Clearer Each Time",
+        "source": "Math Language Routine 1 (Stanford SCALE), adapted",
+        "steps": [
+          "Write a first draft that explains one step or answer from today’s lesson. Use “decompose” at least once.",
+          "Round 1 — Meet a new partner; read your draft aloud while they ask “What do you mean by…?” once.",
+          "Round 2 — Switch partners; repeat. The listener presses for one more detail or one precise word.",
+          "Revise — Rewrite using feedback; circle every new word from the unit. Compare drafts to see growth."
+        ]
+      }
+    ],
+    "retrieval": [
+      {
+        "prompt": "Two coordinates (x, y) locating a point on a grid",
+        "answer": "ordered pair",
+        "options": [
+          "represents",
+          "strategy",
+          "efficient",
+          "ordered pair"
+        ],
+        "answer_index": 3,
+        "from": "Coordinate Plane, Patterns & 2D Hierarchy",
+        "spiral": true
+      },
+      {
+        "prompt": "The starting point (0, 0) where axes meet",
+        "answer": "origin",
+        "options": [
+          "verify",
+          "equivalent",
+          "origin",
+          "efficient"
+        ],
+        "answer_index": 2,
+        "from": "Coordinate Plane, Patterns & 2D Hierarchy",
+        "spiral": true
+      },
+      {
+        "prompt": "Organizing shapes from broad categories to specific types",
+        "answer": "hierarchy",
+        "options": [
+          "ordered pair",
+          "hierarchy",
+          "decompose",
+          "origin"
+        ],
+        "answer_index": 1,
+        "from": "Coordinate Plane, Patterns & 2D Hierarchy",
+        "spiral": true
+      },
+      {
+        "prompt": "to break a shape into smaller, simpler shapes",
+        "answer": "decompose",
+        "options": [
+          "decompose",
+          "reasonable",
+          "justify",
+          "verify"
+        ],
+        "answer_index": 0,
+        "from": "Area, Surface Area & Volume",
+        "spiral": false
+      },
+      {
+        "prompt": "a flat pattern that folds up into a 3D shape",
+        "answer": "net",
+        "options": [
+          "verify",
+          "efficient",
+          "equivalent",
+          "net"
+        ],
+        "answer_index": 3,
+        "from": "Area, Surface Area & Volume",
+        "spiral": false
+      }
+    ],
+    "passport": {
+      "1_2": {
+        "Listening": "I can point to a picture or say the word when I hear “decompose.”",
+        "Speaking": "I can say “decompose” and finish one sentence frame with a partner.",
+        "Reading": "I can match “decompose” to a picture, label or definition.",
+        "Writing": "I can label a drawing with “decompose” and write a short sentence with help."
+      },
+      "3_4": {
+        "Listening": "I can listen to a partner and tell the main idea using “decompose” and “net.”",
+        "Speaking": "I can talk for 30 seconds with a frame, the word “decompose,” and a connector.",
+        "Reading": "I can find a sentence that has “decompose” and explain what it means.",
+        "Writing": "I can write 2–3 connected sentences with “decompose” and a connector."
+      },
+      "5_6": {
+        "Listening": "I can listen to a discussion and identify the claim and the evidence behind it.",
+        "Speaking": "I can explain my claim in my own words, using precise terms and varied connectors.",
+        "Reading": "I can analyze how a sentence is built and why the author chose words like “decompose.”",
+        "Writing": "I can write a cohesive paragraph that uses at least three unit terms and a counterpoint."
+      }
+    },
+    "newcomer": [
+      {
+        "label": "Point",
+        "text": "Point to the picture, object or text that matches “decompose.”"
+      },
+      {
+        "label": "Sort",
+        "text": "Sort picture cards for “decompose” and “net” into two groups, and name one group with a word."
+      },
+      {
+        "label": "Draw & label",
+        "text": "Draw “decompose” and label it in English and your home language."
+      },
+      {
+        "label": "Act it out",
+        "text": "Show “decompose” with your body or an object while a partner guesses."
+      },
+      {
+        "label": "Order",
+        "text": "Put 3 pictures or steps that show “decompose” in order and use first / next / last."
+      },
+      {
+        "label": "Match",
+        "text": "Match “decompose” and “net” to a definition card or cognate card."
+      }
+    ],
+    "family": {
+      "en": [
+        {
+          "day": "Day 1 · Word Swap",
+          "text": "Teach someone at home the word “decompose.” Then ask them how to say it in your home language."
+        },
+        {
+          "day": "Day 2 · Tell It Your Way",
+          "text": "Explain the word “decompose” and one idea from class to a family member in any language you like. Ask them one question about it."
+        },
+        {
+          "day": "Day 3 · Show It",
+          "text": "Find or draw something at home that shows “net.” Bring it or a photo of it to class."
+        }
+      ],
+      "es": [
+        {
+          "day": "Día 1 · Intercambio de palabras",
+          "text": "Enséñale a alguien en casa la palabra en inglés “decompose” (descomponer). Luego pídele que te diga cómo se dice en el idioma de su familia."
+        },
+        {
+          "day": "Día 2 · Cuéntalo a tu manera",
+          "text": "Explica la palabra “decompose” y una idea de la clase a un familiar en el idioma que prefieras. Hazle una pregunta sobre el tema."
+        },
+        {
+          "day": "Día 3 · Muéstralo",
+          "text": "Busca o dibuja algo en casa que muestre “net.” Tráelo o trae una foto a la clase."
+        }
+      ]
+    }
+  },
+  "reading": {
+    "unit_id": "g6-math-u1",
+    "title": "Building a Box from a Flat Pattern",
+    "genre": "explanatory",
+    "texts": {
+      "1_2": "Sam makes a box from cardboard. First he draws a net. A net is a flat pattern that folds into a box.\n\nThe box is 5 cm long, 3 cm wide, and 2 cm tall. Each face is a rectangle. A rectangle is a polygon. A polygon has straight edges.\n\nSam can decompose the net into six rectangles. The areas are 15, 15, 10, 10, 6, and 6 square cm. Surface area is the total area of all faces. Sam adds them: 62 square cm.",
+      "3_4": "Sam wants to make a gift box from cardboard. First he draws a net, which is a flat pattern that folds into a 3D box. The net is one large polygon, a closed 2D figure with straight edges.\n\nThe box is 5 cm long, 3 cm wide, and 2 cm tall. Sam can decompose the net into six rectangles, because each face of the box is a rectangle. Two faces are 15 square centimeters, two are 10 square centimeters, and two are 6 square centimeters.\n\nThe surface area is the total area of all the faces. Sam adds 15 + 15 + 10 + 10 + 6 + 6, so the surface area is 62 square centimeters.",
+      "5_6": "Sam wants to make a gift box from cardboard, so he begins by drawing a net, which is a flat pattern that folds into a 3D box. The net is one large polygon, a closed 2D figure with straight edges.\n\nThe box is 5 cm long, 3 cm wide, and 2 cm tall. To find the area of the net, Sam can decompose it into six rectangles, because every face of the box is a rectangle. Two faces measure 5 by 3, so each has an area of 15 square centimeters. Two faces measure 5 by 2, so each has an area of 10 square centimeters. The last two faces measure 3 by 2, so each has an area of 6 square centimeters.\n\nThe surface area is the total area of all the faces of the figure. Sam adds 15 + 15 + 10 + 10 + 6 + 6, and the surface area is 62 square centimeters."
+    },
+    "questions": [
+      {
+        "type": "detail",
+        "q": "What is the surface area of Sam's box?",
+        "options": [
+          "52 square centimeters",
+          "62 square centimeters",
+          "30 square centimeters"
+        ],
+        "answer": 1,
+        "evidence": {
+          "1_2": "62 square cm",
+          "3_4": "62 square centimeters",
+          "5_6": "62 square centimeters"
+        }
+      },
+      {
+        "type": "vocab",
+        "q": "What does “net” mean in this reading?",
+        "options": [
+          "A closed shape with straight edges",
+          "The total area of all faces",
+          "A flat pattern that folds into a 3D figure"
+        ],
+        "answer": 2,
+        "evidence": {
+          "1_2": "A net is a flat pattern that folds into a box",
+          "3_4": "a flat pattern that folds into a 3D box",
+          "5_6": "a flat pattern that folds into a 3D box"
+        }
+      },
+      {
+        "type": "inference",
+        "q": "How can Sam find the area of the whole net?",
+        "options": [
+          "Decompose it into rectangles and add their areas",
+          "Measure only one rectangle",
+          "Count the edges of the box"
+        ],
+        "answer": 0,
+        "evidence": {
+          "1_2": "Sam can decompose the net into six rectangles",
+          "3_4": "Sam can decompose the net into six rectangles",
+          "5_6": "Sam can decompose it into six rectangles"
+        }
+      }
+    ]
+  }
+}

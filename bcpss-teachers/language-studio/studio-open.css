@@ -313,6 +313,23 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+
+/* Say It Back gate (say_it_back.js): sits between the secret card and the "Find out" fields it
+   locks. Tinted with the same per-side --ig token as the rest of the card (reading for side A,
+   speaking for side B), so the gate reads as part of this card, not a bolted-on utility panel. */
+.ig-say-it-back {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 2px solid var(--ig);
+  border-radius: var(--st-radius-sm);
+  background: var(--ig-soft);
+}
+.ig-say-it-back.is-unlocked {
+  border-style: dashed;
+  border-color: var(--st-line);
+  background: var(--st-surface-2);
+}
 .ig-veil {
   display: grid;
   place-content: center;
@@ -383,4 +400,3 @@
   display: flex;
   justify-content: center;
 }
-

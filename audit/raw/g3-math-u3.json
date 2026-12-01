@@ -1,0 +1,3509 @@
+{
+  "unit": {
+    "id": "g3-math-u3",
+    "grade": "3",
+    "subject": "Math",
+    "curriculum_name": "Reveal Math",
+    "unit_number": 3,
+    "unit_title": "Area & Perimeter of Rectangles",
+    "unit_summary": "Students tile rectangles to link area with multiplication, decompose rectilinear shapes, and distinguish area from perimeter.",
+    "essential_question": "How are the space inside a rectangle and the distance around it different, and how do you measure each one?",
+    "core_standards": [
+      "3.MD.C.7",
+      "3.MD.D.8"
+    ],
+    "external_content_lab_url": null,
+    "external_content_lab_label": null,
+    "publisher_meta": {
+      "publisher_imprint": "McGraw Hill · Reveal Math",
+      "grade_band": "3–5",
+      "signature_protocol": "MLR 6: Three Reads"
+    }
+  },
+  "connections": [
+    {
+      "id": "conn-g3-math-u3",
+      "unit_id": "g3-math-u3",
+      "blueprint_id": "inform-compare-contrast",
+      "wida_klu": "Inform",
+      "move_name": "Compare & Contrast Attributes or Perspectives",
+      "syntax_pattern": "Shared Feature ('Both X and Y...') + Contrast Marker ('whereas', 'in contrast') + Distinguishing Feature",
+      "scaffolds_json": {
+        "level_1_2": {
+          "sentence_frames": [
+            "Both [A] and [B] have [similarity].",
+            "[A] is [trait], but [B] is [different trait].",
+            "[A] and [B] are alike because [similarity], and different because [difference]."
+          ],
+          "word_bank": [
+            "both",
+            "same",
+            "alike",
+            "different",
+            "but",
+            "more",
+            "less"
+          ],
+          "teacher_move": "Use a Venn diagram with sentence strips placed physically across the center ('Both...') and outer rings ('...but...')."
+        },
+        "level_3_4": {
+          "sentence_frames": [
+            "Both [A] and [B] share [similarity]; however, [A] [feature] whereas [B] [feature].",
+            "Unlike [A], which [feature], [B] [contrasting feature].",
+            "A key similarity between [A] and [B] is [trait], while an important difference is [trait]."
+          ],
+          "word_bank": [
+            "similarly",
+            "whereas",
+            "unlike",
+            "in contrast",
+            "attribute",
+            "perspective",
+            "distinguish"
+          ],
+          "teacher_move": "Model parallel grammatical structure on both sides of 'whereas' so both clauses compare the exact same attribute."
+        },
+        "level_5_6": {
+          "sentence_frames": [
+            "While [A] and [B] converge on [shared criterion], they diverge significantly in [contrasting criterion].",
+            "In contrast to [A], which relies on [mechanism/feature], [B] achieves [outcome] through [alternative].",
+            "Examining [A] alongside [B] reveals that [criterion] accounts for their primary difference."
+          ],
+          "word_bank": [
+            "converge",
+            "diverge",
+            "criterion",
+            "in contrast to",
+            "parallel",
+            "distinction",
+            "whereas"
+          ],
+          "teacher_move": "Ask students to name the comparison criterion explicitly (e.g., 'in terms of scale', 'in terms of governance') before contrasting."
+        }
+      },
+      "unit_example_frame": "Both [shape] and [shape] are [rectangles].",
+      "cross_subject_bridge_note": "Shares compare-contrast framing with Grade 3 Studies Weekly World Geography regions.",
+      "l1_watchouts": [
+        {
+          "l1_group": "Spanish speakers",
+          "friction_point": "'Largo' and 'ancho' are everyday words, so students may not connect them to length and width in math talk.",
+          "quick_fix": "Label a rectangle in both languages and say length and width together with largo and ancho."
+        },
+        {
+          "l1_group": "All multilingual learners",
+          "friction_point": "Students mix up the units and write square feet for perimeter or feet for area.",
+          "quick_fix": "Say 'inside means square units' and 'around means units' before each answer."
+        }
+      ],
+      "tier2_tier3_vocab": [
+        {
+          "term": "area",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "the number of square units that cover the inside of a shape",
+          "kid_def": "the number of square units that cover the inside of a shape",
+          "example": "The area of the garden tells how much space the plants have.",
+          "nonexample": "The fence around the garden shows the perimeter, not the area.",
+          "cognate_es": "área",
+          "cognate_hint": "Spanish: área — Cognate: sounds and means almost the same.",
+          "family": [
+            "areas"
+          ],
+          "cue": "A floor covered with square tiles.",
+          "icon": null
+        },
+        {
+          "term": "perimeter",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "the distance around the outside of a shape",
+          "kid_def": "the distance around the outside of a shape",
+          "example": "The perimeter of the poster is how much ribbon fits around its edge.",
+          "nonexample": "The space inside the poster is its area, not its perimeter.",
+          "cognate_es": "perímetro",
+          "cognate_hint": "Spanish: perímetro — Cognate: sounds and means almost the same.",
+          "family": [
+            "perimeters"
+          ],
+          "cue": "A finger tracing the edge of a rectangle.",
+          "icon": null
+        },
+        {
+          "term": "square unit",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "a square with sides of 1 unit, used to measure how much space a shape covers",
+          "kid_def": "a square with sides of 1 unit, used to measure how much space a shape covers",
+          "example": "One square unit covers a square that is 1 foot long and 1 foot wide.",
+          "nonexample": "A foot of rope is a unit of length, not a square unit.",
+          "cognate_es": "unidad cuadrada",
+          "cognate_hint": "Spanish: unidad cuadrada — Cognate pair: unidad / cuadrada.",
+          "family": [
+            "square units",
+            "unit square"
+          ],
+          "cue": "One small square on graph paper.",
+          "icon": null
+        },
+        {
+          "term": "tile",
+          "tier": 2,
+          "pos": "verb",
+          "student_friendly_def": "to cover a shape with squares that have no gaps and no overlaps",
+          "kid_def": "to cover a shape with squares that have no gaps and no overlaps",
+          "example": "I tile the rectangle with 15 squares to find its area.",
+          "nonexample": "Squares with gaps between them do not tile a shape.",
+          "cognate_es": "cubrir con cuadrados",
+          "cognate_hint": "Spanish: cubrir con cuadrados — Spanish uses 'cubrir' (to cover). 'Baldosa' is the floor tile you walk on.",
+          "family": [
+            "tiles",
+            "tiling"
+          ],
+          "cue": "A bathroom floor covered with square tiles.",
+          "icon": null
+        },
+        {
+          "term": "length",
+          "tier": 2,
+          "pos": "noun",
+          "student_friendly_def": "how long a shape is from one end to the other",
+          "kid_def": "how long a shape is from one end to the other",
+          "example": "The length of the table is 6 feet.",
+          "nonexample": "How wide the table is across the short side is its width.",
+          "cognate_es": "longitud",
+          "cognate_hint": "Spanish: longitud — Not a cognate with 'largo'. 'Largo' is the everyday word for length.",
+          "family": [
+            "long"
+          ],
+          "cue": "A ruler laid along the long side of a table.",
+          "icon": null
+        },
+        {
+          "term": "width",
+          "tier": 2,
+          "pos": "noun",
+          "student_friendly_def": "how wide a shape is from one side to the other",
+          "kid_def": "how wide a shape is from one side to the other",
+          "example": "The width of the poster is 3 feet.",
+          "nonexample": "How long the poster is from top to bottom is its length.",
+          "cognate_es": "ancho",
+          "cognate_hint": "Spanish: ancho — Not a cognate. 'Ancho' is the school word for width.",
+          "family": [
+            "wide"
+          ],
+          "cue": "Arms stretched across a doorway.",
+          "icon": null
+        },
+        {
+          "term": "rectangle",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "a shape with four straight sides and four square corners",
+          "kid_def": "a shape with four straight sides and four square corners",
+          "example": "A door is shaped like a rectangle with a length and a width.",
+          "nonexample": "A triangle is not a rectangle because it has only three sides.",
+          "cognate_es": "rectángulo",
+          "cognate_hint": "Spanish: rectángulo — Cognate: sounds and means almost the same.",
+          "family": [
+            "rectangles",
+            "rectangular"
+          ],
+          "cue": "A door drawn with square corners.",
+          "icon": null
+        },
+        {
+          "term": "decompose",
+          "tier": 3,
+          "pos": "verb",
+          "student_friendly_def": "to split a figure into simpler shapes",
+          "kid_def": "to split a figure into simpler shapes",
+          "example": "I decompose the L-shape into two rectangles to find its area.",
+          "nonexample": "Gluing two rectangles together is the opposite of decomposing.",
+          "cognate_es": "descomponer",
+          "cognate_hint": "Spanish: descomponer — Cognate: sounds and means almost the same.",
+          "family": [
+            "decomposed"
+          ],
+          "cue": "An L-shape cut into two rectangles.",
+          "icon": null
+        },
+        {
+          "term": "side",
+          "tier": 2,
+          "pos": "noun",
+          "student_friendly_def": "one straight edge of a shape",
+          "kid_def": "one straight edge of a shape",
+          "example": "A rectangle has four sides, and opposite sides are the same length.",
+          "nonexample": "The inside of a rectangle is the space it covers, not a side.",
+          "cognate_es": "lado",
+          "cognate_hint": "Spanish: lado — Not a cognate. 'Lado' is the school word for a side of a shape.",
+          "family": [
+            "sides"
+          ],
+          "cue": "One edge of a rectangle highlighted in bold.",
+          "icon": null
+        }
+      ],
+      "language_exit_ticket_json": {
+        "wida_klu": "Inform",
+        "blueprint_id": "inform-compare-contrast",
+        "prompt": "A rectangle is 6 feet long and 3 feet wide. Tell its area and its perimeter, and tell how they are different.",
+        "target_frame": "The area is ___ square feet, whereas the perimeter is ___ feet, because ___.",
+        "model": "The area is 18 square feet, whereas the perimeter is 18 feet. Area counts the space inside, but perimeter adds the distance around.",
+        "required_vocab": [
+          "area",
+          "perimeter",
+          "square unit"
+        ],
+        "look_fors": [
+          "Finds both measures and uses whereas or both to explain the difference in a clear sentence."
+        ],
+        "quick_rubric": {
+          "emerging": "Finds one measure with a drawing and a word bank.",
+          "developing": "Finds both measures with correct units and uses the frame.",
+          "proficient": "Finds both measures and uses whereas or both to explain the difference in a clear sentence."
+        }
+      },
+      "mentor_sentence_unpacking": {
+        "mentor_sentence": "Both area and perimeter describe a rectangle, whereas area measures the space inside and perimeter measures the distance around.",
+        "gist": "The speaker tells what area and perimeter share and then how they are different.",
+        "chunks": [
+          {
+            "text": "Both area and perimeter describe a rectangle,",
+            "role": "What is the same",
+            "color_token": "concept",
+            "student_question": "What do area and perimeter have in common?"
+          },
+          {
+            "text": "whereas",
+            "role": "The contrast signal",
+            "color_token": "connector",
+            "student_question": "Which word tells you a difference is coming?"
+          },
+          {
+            "text": "area measures the space inside",
+            "role": "The first difference",
+            "color_token": "precision",
+            "student_question": "What does area measure?"
+          },
+          {
+            "text": "and perimeter measures the distance around.",
+            "role": "The second difference",
+            "color_token": "precision",
+            "student_question": "What does perimeter measure?"
+          }
+        ]
+      },
+      "lesson_arc": [
+        {
+          "phase": "Launch",
+          "minutes": 10,
+          "focus": "Hook with listening and a mystery word",
+          "activities": [
+            "Garden Plans",
+            "Mystery Math Word"
+          ]
+        },
+        {
+          "phase": "Build words",
+          "minutes": 15,
+          "focus": "Vocabulary and word sorts",
+          "activities": [
+            "Word Match Showdown",
+            "Inside, Around, or Both?",
+            "Fill the Gaps: Kai's Poster"
+          ]
+        },
+        {
+          "phase": "Talk it out",
+          "minutes": 15,
+          "focus": "Partner talk and information gap",
+          "activities": [
+            "Compare and Contrast Talk",
+            "Rectangle Detectives"
+          ]
+        },
+        {
+          "phase": "Read and write",
+          "minutes": 20,
+          "focus": "Close reading and writing",
+          "activities": [
+            "Two Gardens Compared",
+            "Sentence Builder",
+            "Link It Up",
+            "Fix the Mistake",
+            "Compare Two Rectangles"
+          ]
+        }
+      ],
+      "interactive_cloze_items": [
+        {
+          "sentence_with_blank": "The _____ of the garden tells how much space the plants have.",
+          "answer": "area",
+          "hint": "Spanish: área — the number of square units that cover the inside of a shape",
+          "distractor_pool": [
+            "perimeter",
+            "square unit",
+            "tile"
+          ]
+        },
+        {
+          "sentence_with_blank": "The _____ of the poster is how much ribbon fits around its edge.",
+          "answer": "perimeter",
+          "hint": "Spanish: perímetro — the distance around the outside of a shape",
+          "distractor_pool": [
+            "area",
+            "square unit",
+            "tile"
+          ]
+        },
+        {
+          "sentence_with_blank": "One _____ covers a square that is 1 foot long and 1 foot wide.",
+          "answer": "square unit",
+          "hint": "Spanish: unidad cuadrada — a square with sides of 1 unit, used to measure how much space a shape covers",
+          "distractor_pool": [
+            "area",
+            "perimeter",
+            "tile"
+          ]
+        },
+        {
+          "sentence_with_blank": "I _____ the rectangle with 15 squares to find its area.",
+          "answer": "tile",
+          "hint": "Spanish: cubrir con cuadrados — to cover a shape with squares that have no gaps and no overlaps",
+          "distractor_pool": [
+            "area",
+            "perimeter",
+            "square unit"
+          ]
+        },
+        {
+          "sentence_with_blank": "The _____ of the table is 6 feet.",
+          "answer": "length",
+          "hint": "Spanish: longitud — how long a shape is from one end to the other",
+          "distractor_pool": [
+            "area",
+            "perimeter",
+            "square unit"
+          ]
+        },
+        {
+          "sentence_with_blank": "The _____ of the poster is 3 feet.",
+          "answer": "width",
+          "hint": "Spanish: ancho — how wide a shape is from one side to the other",
+          "distractor_pool": [
+            "area",
+            "perimeter",
+            "square unit"
+          ]
+        },
+        {
+          "sentence_with_blank": "A door is shaped like a _____ with a length and a width.",
+          "answer": "rectangle",
+          "hint": "Spanish: rectángulo — a shape with four straight sides and four square corners",
+          "distractor_pool": [
+            "area",
+            "perimeter",
+            "square unit"
+          ]
+        },
+        {
+          "sentence_with_blank": "I _____ the L-shape into two rectangles to find its area.",
+          "answer": "decompose",
+          "hint": "Spanish: descomponer — to split a figure into simpler shapes",
+          "distractor_pool": [
+            "area",
+            "perimeter",
+            "square unit"
+          ]
+        },
+        {
+          "sentence_with_blank": "A rectangle has four _____, and opposite sides are the same length.",
+          "answer": "side",
+          "hint": "Spanish: lado — one straight edge of a shape",
+          "distractor_pool": [
+            "area",
+            "perimeter",
+            "square unit"
+          ]
+        }
+      ],
+      "partner_talk_protocol": {
+        "protocol_name": "Compare and Contrast Talk",
+        "role_a_title": "Speaker",
+        "role_a_prompt": "Both ___, whereas ___.",
+        "role_b_title": "Listener",
+        "role_b_prompt": "Which one uses square units?",
+        "talk_moves": [
+          {
+            "label": "Say more",
+            "stem": "Can you tell me more about ___?"
+          },
+          {
+            "label": "Compare",
+            "stem": "How is ___ like ___? How is it different?"
+          },
+          {
+            "label": "Check it",
+            "stem": "How can we check that ___?"
+          }
+        ]
+      },
+      "common_language_misconception": {
+        "misconception_pattern": "Students add the length and width only once, such as 6 + 3, and call that the perimeter.",
+        "teacher_redirect": "Ask 'How many sides does a rectangle have?' and have them touch each side as they add all four."
+      }
+    }
+  ],
+  "activities": [
+    {
+      "id": "g3-math-u3-s1",
+      "unit_id": "g3-math-u3",
+      "activity_order": 1,
+      "title": "Garden Plans",
+      "domain": "Listening",
+      "activity_type": "dictogloss",
+      "grouping": "Partners",
+      "duration_minutes": 12,
+      "mission": "Listen to the story twice, then rebuild it with your partner using words like “garden” and “tiles”.",
+      "student_prompt": "Listen to the story twice, then rebuild it with your partner using words like “garden” and “tiles”."
+    },
+    {
+      "id": "g3-math-u3-s2",
+      "unit_id": "g3-math-u3",
+      "activity_order": 2,
+      "title": "Word Match Showdown",
+      "domain": "Vocabulary",
+      "activity_type": "match",
+      "grouping": "Solo",
+      "duration_minutes": 8,
+      "mission": "Match every math word to its meaning. Keep going until all nine click!",
+      "student_prompt": "Match every math word to its meaning. Keep going until all nine click!"
+    },
+    {
+      "id": "g3-math-u3-s3",
+      "unit_id": "g3-math-u3",
+      "activity_order": 3,
+      "title": "Inside, Around, or Both?",
+      "domain": "Vocabulary",
+      "activity_type": "word_sort",
+      "grouping": "Partners",
+      "duration_minutes": 8,
+      "mission": "Sort each word or phrase into the group where it belongs, then tell your partner how you know.",
+      "student_prompt": "Sort each word or phrase into the group where it belongs, then tell your partner how you know."
+    },
+    {
+      "id": "g3-math-u3-s4",
+      "unit_id": "g3-math-u3",
+      "activity_order": 4,
+      "title": "Mystery Math Word",
+      "domain": "Game",
+      "activity_type": "clue_game",
+      "grouping": "Small Group",
+      "duration_minutes": 10,
+      "mission": "Flip one clue at a time to guess all 8 words, starting with “I am the space inside a shape”.",
+      "student_prompt": "Flip one clue at a time to guess all 8 words, starting with “I am the space inside a shape”."
+    },
+    {
+      "id": "g3-math-u3-s5",
+      "unit_id": "g3-math-u3",
+      "activity_order": 5,
+      "title": "Compare and Contrast Talk",
+      "domain": "Speaking",
+      "activity_type": "talk_cards",
+      "grouping": "Partners",
+      "duration_minutes": 12,
+      "mission": "Take turns drawing a card. Tell what is the same and what is different, then your partner asks a follow-up.",
+      "student_prompt": "Take turns drawing a card. Tell what is the same and what is different, then your partner asks a follow-up."
+    },
+    {
+      "id": "g3-math-u3-s6",
+      "unit_id": "g3-math-u3",
+      "activity_order": 6,
+      "title": "Rectangle Detectives",
+      "domain": "Speaking",
+      "activity_type": "info_gap",
+      "grouping": "Partners",
+      "duration_minutes": 12,
+      "mission": "Each of you holds secret facts about two rectangles. Ask questions to find the missing facts!",
+      "student_prompt": "Each of you holds secret facts about two rectangles. Ask questions to find the missing facts!"
+    },
+    {
+      "id": "g3-math-u3-s7",
+      "unit_id": "g3-math-u3",
+      "activity_order": 7,
+      "title": "Two Gardens Compared",
+      "domain": "Reading",
+      "activity_type": "read_annotate",
+      "grouping": "Solo",
+      "duration_minutes": 12,
+      "mission": "Read about two class gardens. Mark the words that compare, the words that contrast, and the math words.",
+      "student_prompt": "Read about two class gardens. Mark the words that compare, the words that contrast, and the math words."
+    },
+    {
+      "id": "g3-math-u3-s8",
+      "unit_id": "g3-math-u3",
+      "activity_order": 8,
+      "title": "Sentence Builder",
+      "domain": "Game",
+      "activity_type": "unscramble",
+      "grouping": "Partners",
+      "duration_minutes": 8,
+      "mission": "Drag the pieces into order to build 4 sentences that use “measures” and “square”.",
+      "student_prompt": "Drag the pieces into order to build 4 sentences that use “measures” and “square”."
+    },
+    {
+      "id": "g3-math-u3-s9",
+      "unit_id": "g3-math-u3",
+      "activity_order": 9,
+      "title": "Fill the Gaps: Kai's Poster",
+      "domain": "Reading",
+      "activity_type": "cloze",
+      "grouping": "Solo",
+      "duration_minutes": 8,
+      "mission": "Choose the right math word for every gap in Kai's poster story.",
+      "student_prompt": "Choose the right math word for every gap in Kai's poster story."
+    },
+    {
+      "id": "g3-math-u3-s10",
+      "unit_id": "g3-math-u3",
+      "activity_order": 10,
+      "title": "Link It Up",
+      "domain": "Writing",
+      "activity_type": "sentence_combine",
+      "grouping": "Partners",
+      "duration_minutes": 10,
+      "mission": "Use “whereas”, “but” and “and” to join 4 pairs of short sentences, starting with “Area is measured in square units”.",
+      "student_prompt": "Use “whereas”, “but” and “and” to join 4 pairs of short sentences, starting with “Area is measured in square units”."
+    },
+    {
+      "id": "g3-math-u3-s11",
+      "unit_id": "g3-math-u3",
+      "activity_order": 11,
+      "title": "Fix the Mistake",
+      "domain": "Writing",
+      "activity_type": "error_analysis",
+      "grouping": "Partners",
+      "duration_minutes": 10,
+      "mission": "Each sentence has a mistake. Pick the best fix and say why.",
+      "student_prompt": "Each sentence has a mistake. Pick the best fix and say why."
+    },
+    {
+      "id": "g3-math-u3-s12",
+      "unit_id": "g3-math-u3",
+      "activity_order": 12,
+      "title": "Compare Two Rectangles",
+      "domain": "Writing",
+      "activity_type": "write_scaffold",
+      "grouping": "Solo",
+      "duration_minutes": 15,
+      "mission": "Write a short comparison that tells what is the same and what is different.",
+      "student_prompt": "Write a short comparison that tells what is the same and what is different."
+    },
+    {
+      "id": "g3-math-u3-s13",
+      "unit_id": "g3-math-u3",
+      "activity_order": 13,
+      "title": "Meaning Detectives",
+      "domain": "Listening",
+      "activity_type": "listen_and_show",
+      "grouping": "Solo",
+      "duration_minutes": 7,
+      "mission": "Hear 6 meanings and tap the word for each one. The words include area, perimeter, square unit.",
+      "student_prompt": "Hear 6 meanings and tap the word for each one. The words include area, perimeter, square unit."
+    },
+    {
+      "id": "g3-math-u3-s14",
+      "unit_id": "g3-math-u3",
+      "activity_order": 14,
+      "title": "Sort by Ear",
+      "domain": "Listening",
+      "activity_type": "listen_and_show",
+      "grouping": "Solo",
+      "duration_minutes": 10,
+      "mission": "Hear 8 items and tap the group each one belongs in: Area (the space inside), Perimeter (the distance around), Both need these.",
+      "student_prompt": "Hear 8 items and tap the group each one belongs in: Area (the space inside), Perimeter (the distance around), Both need these."
+    }
+  ],
+  "cross_subject_transfers": [
+    {
+      "unit_id": "g3-ss-u2",
+      "grade": "3",
+      "subject": "Social Studies",
+      "curriculum_name": "Studies Weekly",
+      "unit_number": 2,
+      "unit_title": "World Geography, Regions & Climate",
+      "blueprint_id": "inform-compare-contrast",
+      "wida_klu": "Inform",
+      "move_name": "Compare & Contrast Attributes or Perspectives",
+      "unit_example_frame": "Both [Region A] and [Region B] share [feature], whereas [Region A] differs in [climate/landform].",
+      "cross_subject_bridge_note": "Bridges Grade 3 SABES Science Weather & Climate and Grade 3 Reveal Math comparisons."
+    }
+  ],
+  "family_card": {
+    "unit_id": "g3-math-u3",
+    "en_summary": "In Reveal Math, your child is learning about area & perimeter of rectangles. Students tile rectangles to link area with multiplication, decompose rectilinear shapes, and distinguish area from perimeter. In class, we are practicing how to inform ideas clearly using words like area, perimeter, decompose.",
+    "es_summary": "En Reveal Math, su hijo/a está estudiando \"Area & Perimeter of Rectangles\". En clase practicamos cómo explicar y compartir ideas completas en inglés usando vocabulario clave como area (área), perimeter (perímetro), decompose (descomponer).",
+    "dinner_table_prompts": null,
+    "home_vocab_bridge": null,
+    "translations_json": {
+      "en": {
+        "title": "Grade 3 Mathematics: Area & Perimeter of Rectangles",
+        "summary": "In Reveal Math, your child is learning about area & perimeter of rectangles. Students tile rectangles to link area with multiplication, decompose rectilinear shapes, and distinguish area from perimeter. In class, we are practicing how to inform ideas clearly using words like area, perimeter, decompose.",
+        "dinner_question": "Ask at home: \"Can you teach me what 'area' means from your 'Area & Perimeter of Rectangles' unit and give me an example?\"",
+        "key_words": [
+          "area",
+          "perimeter",
+          "decompose"
+        ]
+      },
+      "es": {
+        "title": "Grado 3 · Matemáticas: Area & Perimeter of Rectangles",
+        "summary": "En Reveal Math, su hijo/a está estudiando \"Area & Perimeter of Rectangles\". En clase practicamos cómo explicar y compartir ideas completas en inglés usando vocabulario clave como area (área), perimeter (perímetro), decompose (descomponer).",
+        "dinner_question": "Pregunte en casa: \"¿Puedes explicarme con tus propias palabras qué significa 'area (área)' en tu unidad de 'Area & Perimeter of Rectangles'?\"",
+        "key_words": [
+          "area (área)",
+          "perimeter (perímetro)",
+          "decompose (descomponer)"
+        ]
+      }
+    }
+  },
+  "studio": {
+    "essential_question": "How are the space inside a rectangle and the distance around it different, and how do you measure each one?",
+    "can_do": {
+      "content": "I can find the area and perimeter of rectangles and tell how they are different.",
+      "language": "I can compare two ideas with both, whereas, and but."
+    },
+    "mentor": {
+      "text": "Both area and perimeter describe a rectangle, whereas area measures the space inside and perimeter measures the distance around.",
+      "gist": "The speaker tells what area and perimeter share and then how they are different.",
+      "chunks": [
+        {
+          "text": "Both area and perimeter describe a rectangle,",
+          "role": "What is the same",
+          "tone": "concept",
+          "ask": "What do area and perimeter have in common?"
+        },
+        {
+          "text": "whereas",
+          "role": "The contrast signal",
+          "tone": "connector",
+          "ask": "Which word tells you a difference is coming?"
+        },
+        {
+          "text": "area measures the space inside",
+          "role": "The first difference",
+          "tone": "precision",
+          "ask": "What does area measure?"
+        },
+        {
+          "text": "and perimeter measures the distance around.",
+          "role": "The second difference",
+          "tone": "precision",
+          "ask": "What does perimeter measure?"
+        }
+      ]
+    },
+    "frames": {
+      "l1_2": [
+        "Area is the space [inside].",
+        "Perimeter is the distance [around].",
+        "The area is [number] square [units]."
+      ],
+      "l3_4": [
+        "Both [shape] and [shape] are [rectangles].",
+        "The area is [number] square [units] because [length] × [width] = [number].",
+        "The perimeter is [number] [units] because I added [all four sides]."
+      ],
+      "l5_6": [
+        "Area measures [the space inside], whereas perimeter measures [the distance around].",
+        "Both rectangles have [the same measure], but their [other measure] is different.",
+        "I decomposed the figure into [number] rectangles, so the total area is [number] square [units]."
+      ]
+    },
+    "connectors": [
+      "both",
+      "whereas",
+      "but",
+      "while",
+      "in contrast",
+      "also"
+    ],
+    "vocab": [
+      {
+        "term": "area",
+        "tier": 3,
+        "pos": "noun",
+        "def": "the number of square units that cover the inside of a shape",
+        "example": "The area of the garden tells how much space the plants have.",
+        "nonexample": "The fence around the garden shows the perimeter, not the area.",
+        "es": "área",
+        "es_note": "Cognate: sounds and means almost the same.",
+        "family": [
+          "areas"
+        ],
+        "cue": "A floor covered with square tiles."
+      },
+      {
+        "term": "perimeter",
+        "tier": 3,
+        "pos": "noun",
+        "def": "the distance around the outside of a shape",
+        "example": "The perimeter of the poster is how much ribbon fits around its edge.",
+        "nonexample": "The space inside the poster is its area, not its perimeter.",
+        "es": "perímetro",
+        "es_note": "Cognate: sounds and means almost the same.",
+        "family": [
+          "perimeters"
+        ],
+        "cue": "A finger tracing the edge of a rectangle."
+      },
+      {
+        "term": "square unit",
+        "tier": 3,
+        "pos": "noun",
+        "def": "a square with sides of 1 unit, used to measure how much space a shape covers",
+        "example": "One square unit covers a square that is 1 foot long and 1 foot wide.",
+        "nonexample": "A foot of rope is a unit of length, not a square unit.",
+        "es": "unidad cuadrada",
+        "es_note": "Cognate pair: unidad / cuadrada.",
+        "family": [
+          "square units",
+          "unit square"
+        ],
+        "cue": "One small square on graph paper."
+      },
+      {
+        "term": "tile",
+        "tier": 2,
+        "pos": "verb",
+        "def": "to cover a shape with squares that have no gaps and no overlaps",
+        "example": "I tile the rectangle with 15 squares to find its area.",
+        "nonexample": "Squares with gaps between them do not tile a shape.",
+        "es": "cubrir con cuadrados",
+        "es_note": "Spanish uses 'cubrir' (to cover). 'Baldosa' is the floor tile you walk on.",
+        "family": [
+          "tiles",
+          "tiling"
+        ],
+        "cue": "A bathroom floor covered with square tiles."
+      },
+      {
+        "term": "length",
+        "tier": 2,
+        "pos": "noun",
+        "def": "how long a shape is from one end to the other",
+        "example": "The length of the table is 6 feet.",
+        "nonexample": "How wide the table is across the short side is its width.",
+        "es": "longitud",
+        "es_note": "Not a cognate with 'largo'. 'Largo' is the everyday word for length.",
+        "family": [
+          "long"
+        ],
+        "cue": "A ruler laid along the long side of a table."
+      },
+      {
+        "term": "width",
+        "tier": 2,
+        "pos": "noun",
+        "def": "how wide a shape is from one side to the other",
+        "example": "The width of the poster is 3 feet.",
+        "nonexample": "How long the poster is from top to bottom is its length.",
+        "es": "ancho",
+        "es_note": "Not a cognate. 'Ancho' is the school word for width.",
+        "family": [
+          "wide"
+        ],
+        "cue": "Arms stretched across a doorway."
+      },
+      {
+        "term": "rectangle",
+        "tier": 3,
+        "pos": "noun",
+        "def": "a shape with four straight sides and four square corners",
+        "example": "A door is shaped like a rectangle with a length and a width.",
+        "nonexample": "A triangle is not a rectangle because it has only three sides.",
+        "es": "rectángulo",
+        "es_note": "Cognate: sounds and means almost the same.",
+        "family": [
+          "rectangles",
+          "rectangular"
+        ],
+        "cue": "A door drawn with square corners."
+      },
+      {
+        "term": "decompose",
+        "tier": 3,
+        "pos": "verb",
+        "def": "to split a figure into simpler shapes",
+        "example": "I decompose the L-shape into two rectangles to find its area.",
+        "nonexample": "Gluing two rectangles together is the opposite of decomposing.",
+        "es": "descomponer",
+        "es_note": "Cognate: sounds and means almost the same.",
+        "family": [
+          "decomposed"
+        ],
+        "cue": "An L-shape cut into two rectangles."
+      },
+      {
+        "term": "side",
+        "tier": 2,
+        "pos": "noun",
+        "def": "one straight edge of a shape",
+        "example": "A rectangle has four sides, and opposite sides are the same length.",
+        "nonexample": "The inside of a rectangle is the space it covers, not a side.",
+        "es": "lado",
+        "es_note": "Not a cognate. 'Lado' is the school word for a side of a shape.",
+        "family": [
+          "sides"
+        ],
+        "cue": "One edge of a rectangle highlighted in bold."
+      }
+    ],
+    "activities": [
+      {
+        "kind": "dictogloss",
+        "domain": "Listening",
+        "title": "Garden Plans",
+        "minutes": 12,
+        "grouping": "Partners",
+        "mission": "Listen to the story twice, then rebuild it with your partner using words like “garden” and “tiles”.",
+        "tip": "Read at a natural speed twice; students jot key words only, then rebuild in pairs.",
+        "materials": [],
+        "support": {
+          "l1_2": "Use the key words and draw the garden while you listen.",
+          "l3_4": "Write the key words you hear, then rebuild 4 or 5 sentences.",
+          "l5_6": "Rebuild the whole story and add one sentence that compares area and perimeter."
+        },
+        "payload": {
+          "text": "Omar plans a garden for the school yard. It is 6 feet long and 4 feet wide. He covers the inside with square tiles. Since 6 × 4 = 24, the area is 24 square feet. Then he walks around the edge to plan a fence. Since 6 + 4 + 6 + 4 = 20, the perimeter is 20 feet.",
+          "key_words": [
+            "garden",
+            "tiles",
+            "area",
+            "fence",
+            "perimeter"
+          ],
+          "frame": "Omar plans ___. He covers ___. The area is ___. Then he plans ___. The perimeter is ___.",
+          "checks": [
+            "Omar plans a garden 6 feet long and 4 feet wide",
+            "he covers the inside with tiles, and the area is 24 square feet",
+            "he walks around the edge to plan a fence",
+            "the perimeter is 20 feet"
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g3-math-u3-l01",
+            "sequence": 1,
+            "title": "Meet “area” and “perimeter”",
+            "how": "terms",
+            "terms": [
+              "area",
+              "perimeter"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "match",
+        "domain": "Vocabulary",
+        "title": "Word Match Showdown",
+        "minutes": 8,
+        "grouping": "Solo",
+        "mission": "Match every math word to its meaning. Keep going until all nine click!",
+        "tip": "Students can replay with the cue pictures covered to build recall.",
+        "materials": [],
+        "support": {
+          "l1_2": "Match the words you know from pictures first.",
+          "l3_4": "Match all pairs, then say each word in a sentence aloud.",
+          "l5_6": "Match all pairs, then write a sentence with two of the words."
+        },
+        "payload": {
+          "left_label": "Math word",
+          "right_label": "What it means",
+          "pairs": [
+            {
+              "l": "area",
+              "r": "the number of square units that cover the inside of a shape"
+            },
+            {
+              "l": "perimeter",
+              "r": "the distance around the outside of a shape"
+            },
+            {
+              "l": "square unit",
+              "r": "a square with sides of 1 unit, used to measure space"
+            },
+            {
+              "l": "tile",
+              "r": "to cover a shape with squares and no gaps"
+            },
+            {
+              "l": "length",
+              "r": "how long a shape is from one end to the other"
+            },
+            {
+              "l": "width",
+              "r": "how wide a shape is from one side to the other"
+            },
+            {
+              "l": "rectangle",
+              "r": "a shape with four straight sides and four square corners"
+            },
+            {
+              "l": "decompose",
+              "r": "to split a figure into simpler shapes"
+            },
+            {
+              "l": "side",
+              "r": "one straight edge of a shape"
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g3-math-u3-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "terms",
+            "terms": [
+              "side",
+              "area",
+              "width",
+              "length"
+            ]
+          },
+          {
+            "id": "g3-math-u3-l04",
+            "sequence": 4,
+            "title": "Join ideas around “length”",
+            "how": "terms",
+            "terms": [
+              "length",
+              "width",
+              "tile",
+              "decompose"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "word_sort",
+        "domain": "Vocabulary",
+        "title": "Inside, Around, or Both?",
+        "minutes": 8,
+        "grouping": "Partners",
+        "mission": "Sort each word or phrase into the group where it belongs, then tell your partner how you know.",
+        "tip": "Listen for 'whereas' or 'both' when partners defend a sort.",
+        "materials": [],
+        "support": {
+          "l1_2": "Sort the items you know first.",
+          "l3_4": "Sort all items and say 'I put ___ here because ___.'",
+          "l5_6": "Sort all items, then add one new item to each group."
+        },
+        "payload": {
+          "categories": [
+            {
+              "name": "Area (the space inside)"
+            },
+            {
+              "name": "Perimeter (the distance around)"
+            },
+            {
+              "name": "Both need these"
+            }
+          ],
+          "items": [
+            {
+              "text": "square units",
+              "cat": 0
+            },
+            {
+              "text": "tiles covering a floor",
+              "cat": 0
+            },
+            {
+              "text": "length × width",
+              "cat": 0
+            },
+            {
+              "text": "paint for a wall",
+              "cat": 0
+            },
+            {
+              "text": "a fence",
+              "cat": 1
+            },
+            {
+              "text": "add all the sides",
+              "cat": 1
+            },
+            {
+              "text": "ribbon around a gift",
+              "cat": 1
+            },
+            {
+              "text": "trim around a window",
+              "cat": 1
+            },
+            {
+              "text": "length",
+              "cat": 2
+            },
+            {
+              "text": "width",
+              "cat": 2
+            },
+            {
+              "text": "rectangle",
+              "cat": 2
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g3-math-u3-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "terms",
+            "terms": [
+              "side",
+              "area",
+              "width",
+              "length"
+            ]
+          },
+          {
+            "id": "g3-math-u3-l02",
+            "sequence": 2,
+            "title": "Say it with “square unit”",
+            "how": "terms",
+            "terms": [
+              "square unit",
+              "rectangle",
+              "perimeter",
+              "area"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "clue_game",
+        "domain": "Game",
+        "title": "Mystery Math Word",
+        "minutes": 10,
+        "grouping": "Small Group",
+        "mission": "Flip one clue at a time to guess all 8 words, starting with “I am the space inside a shape”.",
+        "tip": "Fewer clues used earns more points; there is no clock.",
+        "materials": [],
+        "support": {
+          "l1_2": "Use the word bank and the cue pictures to guess.",
+          "l3_4": "Try to guess before you open the third clue.",
+          "l5_6": "Write a fourth clue for each card."
+        },
+        "payload": {
+          "cards": [
+            {
+              "term": "area",
+              "clues": [
+                "I am the space inside a shape.",
+                "You cover me with squares.",
+                "A 5 by 3 rectangle has 15 square units of me."
+              ]
+            },
+            {
+              "term": "perimeter",
+              "clues": [
+                "A fence follows me.",
+                "I am the distance around.",
+                "Add every side to find me."
+              ]
+            },
+            {
+              "term": "square unit",
+              "clues": [
+                "I am a tiny square.",
+                "Count me to find how much space a shape covers.",
+                "I measure space, not distance."
+              ]
+            },
+            {
+              "term": "tile",
+              "clues": [
+                "I am a flat piece that covers a floor.",
+                "I leave no gaps.",
+                "Many squares like me cover a rectangle."
+              ]
+            },
+            {
+              "term": "length",
+              "clues": [
+                "A ruler shows me.",
+                "I tell how long a rectangle is.",
+                "I am usually the longer measure."
+              ]
+            },
+            {
+              "term": "width",
+              "clues": [
+                "I tell how wide a rectangle is.",
+                "I go from one side to the other.",
+                "Multiply me by the length."
+              ]
+            },
+            {
+              "term": "rectangle",
+              "clues": [
+                "I have four sides and four square corners.",
+                "My opposite sides are equal.",
+                "A door is shaped like me."
+              ]
+            },
+            {
+              "term": "decompose",
+              "clues": [
+                "Think of cutting an L into pieces.",
+                "I split a figure into simpler shapes.",
+                "Then you add the areas of the pieces."
+              ]
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g3-math-u3-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "terms",
+            "terms": [
+              "side",
+              "area",
+              "width",
+              "length"
+            ]
+          },
+          {
+            "id": "g3-math-u3-l08",
+            "sequence": 8,
+            "title": "Show what you know",
+            "how": "terms",
+            "terms": [
+              "tile",
+              "length",
+              "decompose",
+              "rectangle"
+            ]
+          },
+          {
+            "id": "g3-math-u3-l03",
+            "sequence": 3,
+            "title": "Notice how the sentence works",
+            "how": "terms",
+            "terms": [
+              "decompose",
+              "tile",
+              "rectangle",
+              "square unit"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "talk_cards",
+        "domain": "Speaking",
+        "title": "Compare and Contrast Talk",
+        "minutes": 12,
+        "grouping": "Partners",
+        "mission": "Take turns drawing a card. Tell what is the same and what is different, then your partner asks a follow-up.",
+        "tip": "Listen for one thing that is the same and one that is different in every answer.",
+        "materials": [
+          "Partner role cards"
+        ],
+        "support": {
+          "l1_2": "Point to the picture and use the first frame.",
+          "l3_4": "Use 'both' once and 'whereas' once.",
+          "l5_6": "Add 'in contrast' and a number from the problem."
+        },
+        "payload": {
+          "roles": {
+            "a": "Speaker",
+            "b": "Listener"
+          },
+          "cards": [
+            {
+              "prompt": "How are area and perimeter alike? How are they different?",
+              "starter": "Both ___, whereas ___.",
+              "follow_up": "Which one uses square units?"
+            },
+            {
+              "prompt": "A rectangle is 5 feet long and 3 feet wide. What is its area?",
+              "starter": "The area is ___ because ___.",
+              "follow_up": "How could you check with tiles?"
+            },
+            {
+              "prompt": "The same rectangle has a fence around it. How long is the fence?",
+              "starter": "The perimeter is ___ because ___.",
+              "follow_up": "Why is the unit feet, not square feet?"
+            },
+            {
+              "prompt": "Which would you need to buy carpet for a room: area or perimeter?",
+              "starter": "I would use ___ because ___.",
+              "follow_up": "What would you use for baseboard trim?"
+            },
+            {
+              "prompt": "How do you find the area of an L-shaped figure?",
+              "starter": "First I decompose it into ___.",
+              "follow_up": "How do you put the pieces back together?"
+            },
+            {
+              "prompt": "Can two rectangles have the same area but different perimeters?",
+              "starter": "Yes, because ___.",
+              "follow_up": "Give me an example with numbers."
+            }
+          ],
+          "moves": [
+            {
+              "label": "Say more",
+              "stem": "Can you tell me more about ___?"
+            },
+            {
+              "label": "Compare",
+              "stem": "How is ___ like ___? How is it different?"
+            },
+            {
+              "label": "Check it",
+              "stem": "How can we check that ___?"
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g3-math-u3-l07",
+            "sequence": 7,
+            "title": "Give a reason for “rectangle”",
+            "how": "uses",
+            "terms": [
+              "rectangle",
+              "decompose",
+              "square unit",
+              "perimeter"
+            ]
+          },
+          {
+            "id": "g3-math-u3-l02",
+            "sequence": 2,
+            "title": "Say it with “square unit”",
+            "how": "uses",
+            "terms": [
+              "square unit",
+              "rectangle",
+              "perimeter",
+              "area"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "info_gap",
+        "domain": "Speaking",
+        "title": "Rectangle Detectives",
+        "minutes": 12,
+        "grouping": "Partners",
+        "mission": "Each of you holds secret facts about two rectangles. Ask questions to find the missing facts!",
+        "tip": "Partners must not show their cards; they ask and answer aloud.",
+        "materials": [
+          "Detective cards A and B"
+        ],
+        "support": {
+          "l1_2": "Use the ask frames word for word.",
+          "l3_4": "Ask in your own words, then repeat the number back to check.",
+          "l5_6": "Check each number by multiplying or adding."
+        },
+        "payload": {
+          "goal": "Fill in the missing facts for Rectangle 1 and Rectangle 2.",
+          "a": {
+            "title": "Detective A",
+            "has": [
+              {
+                "k": "Rectangle 1 sides",
+                "v": "7 feet by 2 feet"
+              },
+              {
+                "k": "Rectangle 2 area",
+                "v": "18 square feet"
+              }
+            ],
+            "needs": [
+              "Rectangle 1 area",
+              "Rectangle 2 sides"
+            ]
+          },
+          "b": {
+            "title": "Detective B",
+            "has": [
+              {
+                "k": "Rectangle 1 area",
+                "v": "14 square feet"
+              },
+              {
+                "k": "Rectangle 2 sides",
+                "v": "6 feet by 3 feet"
+              }
+            ],
+            "needs": [
+              "Rectangle 1 sides",
+              "Rectangle 2 area"
+            ]
+          },
+          "ask_frames": [
+            "What are the ___ of Rectangle ___?",
+            "Can you say that again, please?"
+          ],
+          "tell_frames": [
+            "The ___ of Rectangle ___ are ___.",
+            "I am not sure. Let me look again."
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g3-math-u3-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "terms",
+            "terms": [
+              "side",
+              "area"
+            ]
+          },
+          {
+            "id": "g3-math-u3-l06",
+            "sequence": 6,
+            "title": "Ask and answer to find the facts",
+            "how": "uses",
+            "terms": [
+              "area"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "read_annotate",
+        "domain": "Reading",
+        "title": "Two Gardens Compared",
+        "minutes": 12,
+        "grouping": "Solo",
+        "mission": "Read about two class gardens. Mark the words that compare, the words that contrast, and the math words.",
+        "tip": "Students highlight in three colors; the questions check the comparison.",
+        "materials": [],
+        "support": {
+          "l1_2": "Mark only the words 'both' and 'whereas'.",
+          "l3_4": "Mark the compare and contrast words.",
+          "l5_6": "Mark everything, then write one more contrast sentence."
+        },
+        "payload": {
+          "text": "Two third-grade classes plan gardens. Room 12 builds a rectangle that is 8 feet long and 3 feet wide. Room 14 builds a rectangle that is 6 feet long and 4 feet wide. Both gardens have an area of 24 square feet. The perimeters are different, though. Room 12 needs 22 feet of fence, whereas Room 14 needs only 20 feet.",
+          "marks": [
+            {
+              "label": "Same",
+              "instruction": "Highlight the words that tell what is the same.",
+              "targets": [
+                "Both gardens",
+                "area of 24 square feet"
+              ]
+            },
+            {
+              "label": "Different",
+              "instruction": "Highlight the words that tell what is different.",
+              "targets": [
+                "though",
+                "whereas"
+              ]
+            },
+            {
+              "label": "Math words",
+              "instruction": "Highlight the math words.",
+              "targets": [
+                "area",
+                "perimeters",
+                "fence"
+              ]
+            }
+          ],
+          "questions": [
+            {
+              "q": "What is the same about the two gardens?",
+              "options": [
+                "The perimeter",
+                "The area",
+                "The width"
+              ],
+              "answer": 1,
+              "why": "Both gardens have an area of 24 square feet."
+            },
+            {
+              "q": "Which garden needs more fence?",
+              "options": [
+                "Room 14",
+                "Room 12",
+                "They need the same fence."
+              ],
+              "answer": 1,
+              "why": "Room 12 needs 22 feet of fence, and Room 14 needs only 20 feet."
+            },
+            {
+              "q": "Which word signals a difference in the last sentence?",
+              "options": [
+                "whereas",
+                "needs",
+                "feet"
+              ],
+              "answer": 0,
+              "why": "Whereas shows that the next idea is different from the first idea."
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g3-math-u3-l01",
+            "sequence": 1,
+            "title": "Meet “area” and “perimeter”",
+            "how": "terms",
+            "terms": [
+              "area",
+              "perimeter"
+            ]
+          },
+          {
+            "id": "g3-math-u3-l02",
+            "sequence": 2,
+            "title": "Say it with “square unit”",
+            "how": "terms",
+            "terms": [
+              "rectangle",
+              "perimeter",
+              "area"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unscramble",
+        "domain": "Game",
+        "title": "Sentence Builder",
+        "minutes": 8,
+        "grouping": "Partners",
+        "mission": "Drag the pieces into order to build 4 sentences that use “measures” and “square”.",
+        "tip": "Ask partners which piece comes first and how they know.",
+        "materials": [],
+        "support": {
+          "l1_2": "Look for the capital letter first.",
+          "l3_4": "Find the contrast word, then build around it.",
+          "l5_6": "After building, add a new fact of your own."
+        },
+        "payload": {
+          "items": [
+            {
+              "parts": [
+                "Area measures the space inside,",
+                "whereas perimeter measures",
+                "the distance around."
+              ]
+            },
+            {
+              "parts": [
+                "Both gardens",
+                "have an area",
+                "of 24 square feet."
+              ]
+            },
+            {
+              "parts": [
+                "A rectangle 5 feet long",
+                "and 3 feet wide",
+                "has an area of 15 square feet."
+              ]
+            },
+            {
+              "parts": [
+                "I decomposed the L-shape",
+                "into two rectangles",
+                "so I could add their areas."
+              ]
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g3-math-u3-l07",
+            "sequence": 7,
+            "title": "Give a reason for “rectangle”",
+            "how": "terms",
+            "terms": [
+              "rectangle",
+              "decompose",
+              "perimeter"
+            ]
+          },
+          {
+            "id": "g3-math-u3-l01",
+            "sequence": 1,
+            "title": "Meet “area” and “perimeter”",
+            "how": "terms",
+            "terms": [
+              "area",
+              "perimeter"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "cloze",
+        "domain": "Reading",
+        "title": "Fill the Gaps: Kai's Poster",
+        "minutes": 8,
+        "grouping": "Solo",
+        "mission": "Choose the right math word for every gap in Kai's poster story.",
+        "tip": "Two bank words are extras that students must reject.",
+        "materials": [],
+        "support": {
+          "l1_2": "Read each sentence aloud and look at the picture cue.",
+          "l3_4": "Fill all gaps, then check that every sentence makes sense.",
+          "l5_6": "Fill all gaps, then write one more fact about the poster."
+        },
+        "payload": {
+          "text": "Kai makes a poster that is 4 feet long and 3 feet wide. The {1} is the space inside, so he multiplies the {2} by the {3}. That gives 12 square feet. He glues ribbon around the edge. The {4} is the distance around, so he adds 4 + 3 + 4 + 3 = 14 feet. The paper is measured in {5} feet, but the ribbon is measured in feet.",
+          "answers": [
+            "area",
+            "length",
+            "width",
+            "perimeter",
+            "square"
+          ],
+          "bank": [
+            "area",
+            "length",
+            "width",
+            "perimeter",
+            "square",
+            "tile",
+            "side"
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g3-math-u3-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "terms",
+            "terms": [
+              "side",
+              "area",
+              "width",
+              "length"
+            ]
+          },
+          {
+            "id": "g3-math-u3-l04",
+            "sequence": 4,
+            "title": "Join ideas around “length”",
+            "how": "terms",
+            "terms": [
+              "length",
+              "width",
+              "tile"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "sentence_combine",
+        "domain": "Writing",
+        "title": "Link It Up",
+        "minutes": 10,
+        "grouping": "Partners",
+        "mission": "Use “whereas”, “but” and “and” to join 4 pairs of short sentences, starting with “Area is measured in square units”.",
+        "tip": "Compare combos; more than one correct answer is possible.",
+        "materials": [],
+        "support": {
+          "l1_2": "Copy the model, then change the numbers.",
+          "l3_4": "Combine with the connector and read it aloud.",
+          "l5_6": "Combine, then move the connector to the start."
+        },
+        "payload": {
+          "items": [
+            {
+              "sentences": [
+                "Area is measured in square units.",
+                "Perimeter is measured in units."
+              ],
+              "connector": "whereas",
+              "model": "Area is measured in square units, whereas perimeter is measured in units."
+            },
+            {
+              "sentences": [
+                "A square is a rectangle.",
+                "A rectangle is not always a square."
+              ],
+              "connector": "but",
+              "model": "A square is a rectangle, but a rectangle is not always a square."
+            },
+            {
+              "sentences": [
+                "A 4 by 3 rectangle has an area of 12.",
+                "A 6 by 2 rectangle has an area of 12."
+              ],
+              "connector": "and",
+              "model": "A 4 by 3 rectangle has an area of 12, and a 6 by 2 rectangle has an area of 12 too."
+            },
+            {
+              "sentences": [
+                "I tile the inside to find area.",
+                "I add the sides to find perimeter."
+              ],
+              "connector": "while",
+              "model": "I tile the inside to find area, while I add the sides to find perimeter."
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g3-math-u3-l02",
+            "sequence": 2,
+            "title": "Say it with “square unit”",
+            "how": "terms",
+            "terms": [
+              "square unit",
+              "rectangle",
+              "perimeter",
+              "area"
+            ]
+          },
+          {
+            "id": "g3-math-u3-l06",
+            "sequence": 6,
+            "title": "Ask and answer to find the facts",
+            "how": "terms",
+            "terms": [
+              "perimeter",
+              "square unit",
+              "area"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "error_analysis",
+        "domain": "Writing",
+        "title": "Fix the Mistake",
+        "minutes": 10,
+        "grouping": "Partners",
+        "mission": "Each sentence has a mistake. Pick the best fix and say why.",
+        "tip": "Press for why a fix works, not just which one is right.",
+        "materials": [],
+        "support": {
+          "l1_2": "Look at the units first.",
+          "l3_4": "Say why each wrong choice does not work.",
+          "l5_6": "Write your own sentence with the same mistake, then fix it."
+        },
+        "payload": {
+          "items": [
+            {
+              "wrong": "The area of a 5 by 3 rectangle is 16 square feet.",
+              "options": [
+                "The area of a 5 by 3 rectangle is 8 square feet.",
+                "The area of a 5 by 3 rectangle is 15 square feet.",
+                "The area of a 5 by 3 rectangle is 16 feet."
+              ],
+              "answer": 1,
+              "why": "Area is length times width, and 5 × 3 = 15. The number 16 is the perimeter.",
+              "type": "wrong operation"
+            },
+            {
+              "wrong": "The perimeter of a 4 by 2 rectangle is 12 square inches.",
+              "options": [
+                "The perimeter of a 4 by 2 rectangle is 12 inches.",
+                "The perimeter of a 4 by 2 rectangle is 8 inches.",
+                "The perimeter of a 4 by 2 rectangle is 12 cubic inches."
+              ],
+              "answer": 0,
+              "why": "Perimeter is a distance, so it uses inches, not square inches.",
+              "type": "wrong unit"
+            },
+            {
+              "wrong": "Perimeter measures the space inside, whereas area measures the distance around.",
+              "options": [
+                "Area measures the space inside, whereas perimeter measures the distance around.",
+                "Perimeter and area both measure the space inside.",
+                "Area measures the space inside, whereas perimeter measures the space inside."
+              ],
+              "answer": 0,
+              "why": "Area is the space inside. Perimeter is the distance around.",
+              "type": "swapped words"
+            },
+            {
+              "wrong": "I added 6 + 2 to find the perimeter of the 6 by 2 rectangle.",
+              "options": [
+                "I multiplied 6 × 2 to find the perimeter.",
+                "I added 6 + 2 + 6 + 2 = 16 to find the perimeter.",
+                "I added 6 + 2 = 8 and wrote 8 square feet."
+              ],
+              "answer": 1,
+              "why": "A rectangle has four sides, so you add all four: 6 + 2 + 6 + 2 = 16.",
+              "type": "missing sides"
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g3-math-u3-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "uses",
+            "terms": [
+              "side",
+              "area",
+              "width",
+              "length"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "write_scaffold",
+        "domain": "Writing",
+        "title": "Compare Two Rectangles",
+        "minutes": 15,
+        "grouping": "Solo",
+        "mission": "Write a short comparison that tells what is the same and what is different.",
+        "tip": "Score with the checklist; the model is a target, not a script.",
+        "materials": [],
+        "support": {
+          "l1_2": "Draw both rectangles first, then use the frames.",
+          "l3_4": "Write all three parts and use 'whereas' once.",
+          "l5_6": "Write all three parts and add 'in contrast' with numbers."
+        },
+        "payload": {
+          "prompt": "Rectangle A is 7 inches long and 2 inches wide. Rectangle B is 5 inches long and 4 inches wide. Compare their perimeters and their areas.",
+          "structure": [
+            {
+              "part": "Same",
+              "frame": "Both rectangles have a ___ of ___."
+            },
+            {
+              "part": "Different",
+              "frame": "Rectangle A has an area of ___, whereas Rectangle B has an area of ___."
+            },
+            {
+              "part": "Big idea",
+              "frame": "So rectangles with the same ___ can have different ___."
+            }
+          ],
+          "word_bank": [
+            "area",
+            "perimeter",
+            "length",
+            "width",
+            "square inches",
+            "both",
+            "whereas",
+            "different"
+          ],
+          "checklist": [
+            "I told what is the same.",
+            "I told what is different.",
+            "I used both and whereas.",
+            "I used the right units."
+          ],
+          "model": "Both rectangles have a perimeter of 18 inches. Their areas are different, though. Rectangle A has an area of 14 square inches, whereas Rectangle B has an area of 20 square inches. So rectangles with the same perimeter can have different areas."
+        },
+        "lessons": [
+          {
+            "id": "g3-math-u3-l04",
+            "sequence": 4,
+            "title": "Join ideas around “length”",
+            "how": "uses",
+            "terms": [
+              "length",
+              "width"
+            ]
+          },
+          {
+            "id": "g3-math-u3-l01",
+            "sequence": 1,
+            "title": "Meet “area” and “perimeter”",
+            "how": "uses",
+            "terms": [
+              "area",
+              "perimeter"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "listen_and_show",
+        "domain": "Listening",
+        "title": "Meaning Detectives",
+        "minutes": 7,
+        "grouping": "Solo",
+        "mission": "Hear 6 meanings and tap the word for each one. The words include area, perimeter, square unit.",
+        "tip": "Solo practice on a device with sound or headphones. Students replay and slow the voice as often as they like; there is no timer.",
+        "materials": [],
+        "support": {
+          "l1_2": "Keep the words on the screen and tap Listen as many times as you like.",
+          "l3_4": "Listen with the words hidden. Show the words only to check what you heard.",
+          "l5_6": "Listen with the words hidden, then say why your choice fits."
+        },
+        "payload": {
+          "mode": "choose",
+          "transcript": "toggle",
+          "prompt": "Listen. Then tap the word that matches.",
+          "groupLabel": "Choices",
+          "items": [
+            {
+              "say": "The number of square units that cover the inside of a shape.",
+              "options": [
+                {
+                  "label": "perimeter"
+                },
+                {
+                  "label": "area"
+                },
+                {
+                  "label": "decompose"
+                }
+              ],
+              "answer": 1,
+              "why": "“area”: The area of the garden tells how much space the plants have.",
+              "from": "vocab:area:def"
+            },
+            {
+              "say": "The distance around the outside of a shape.",
+              "options": [
+                {
+                  "label": "rectangle"
+                },
+                {
+                  "label": "perimeter"
+                },
+                {
+                  "label": "width"
+                }
+              ],
+              "answer": 1,
+              "why": "“perimeter”: The perimeter of the poster is how much ribbon fits around its edge.",
+              "from": "vocab:perimeter:def"
+            },
+            {
+              "say": "A square with sides of 1 unit, used to measure how much space a shape covers.",
+              "options": [
+                {
+                  "label": "perimeter"
+                },
+                {
+                  "label": "square unit"
+                },
+                {
+                  "label": "area"
+                }
+              ],
+              "answer": 1,
+              "why": "“square unit”: One square unit covers a square that is 1 foot long and 1 foot wide.",
+              "from": "vocab:square unit:def"
+            },
+            {
+              "say": "To cover a shape with squares that have no gaps and no overlaps.",
+              "options": [
+                {
+                  "label": "side"
+                },
+                {
+                  "label": "tile"
+                },
+                {
+                  "label": "decompose"
+                }
+              ],
+              "answer": 1,
+              "why": "“tile”: I tile the rectangle with 15 squares to find its area.",
+              "from": "vocab:tile:def"
+            },
+            {
+              "say": "How long a shape is from one end to the other.",
+              "options": [
+                {
+                  "label": "tile"
+                },
+                {
+                  "label": "length"
+                },
+                {
+                  "label": "square unit"
+                }
+              ],
+              "answer": 1,
+              "why": "“length”: The length of the table is 6 feet.",
+              "from": "vocab:length:def"
+            },
+            {
+              "say": "How wide a shape is from one side to the other.",
+              "options": [
+                {
+                  "label": "rectangle"
+                },
+                {
+                  "label": "decompose"
+                },
+                {
+                  "label": "width"
+                }
+              ],
+              "answer": 2,
+              "why": "“width”: The width of the poster is 3 feet.",
+              "from": "vocab:width:def"
+            }
+          ]
+        },
+        "derived": {
+          "generator": "listening-lab",
+          "version": 1,
+          "status": "draft",
+          "source": "vocab[].def",
+          "notice": "Built from this unit's own words by a program. Draft: not yet reviewed by a teacher."
+        },
+        "lessons": [
+          {
+            "id": "g3-math-u3-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "terms",
+            "terms": [
+              "side",
+              "area",
+              "width",
+              "length"
+            ]
+          },
+          {
+            "id": "g3-math-u3-l04",
+            "sequence": 4,
+            "title": "Join ideas around “length”",
+            "how": "terms",
+            "terms": [
+              "length",
+              "width",
+              "tile",
+              "decompose"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "listen_and_show",
+        "domain": "Listening",
+        "title": "Sort by Ear",
+        "minutes": 10,
+        "grouping": "Solo",
+        "mission": "Hear 8 items and tap the group each one belongs in: Area (the space inside), Perimeter (the distance around), Both need these.",
+        "tip": "Solo practice on a device with sound or headphones. Students replay and slow the voice as often as they like; there is no timer.",
+        "materials": [],
+        "support": {
+          "l1_2": "Keep the words on the screen and tap Listen as many times as you like.",
+          "l3_4": "Listen with the words hidden. Show the words only to check what you heard.",
+          "l5_6": "Listen with the words hidden, then say why your choice fits."
+        },
+        "payload": {
+          "mode": "sort",
+          "transcript": "toggle",
+          "prompt": "Listen. Then tap the group where it belongs.",
+          "groupLabel": "Groups",
+          "items": [
+            {
+              "say": "tiles covering a floor",
+              "options": [
+                {
+                  "label": "Area (the space inside)"
+                },
+                {
+                  "label": "Perimeter (the distance around)"
+                },
+                {
+                  "label": "Both need these"
+                }
+              ],
+              "answer": 0,
+              "why": "“tiles covering a floor” goes in “Area (the space inside)”.",
+              "from": "word_sort:2:1"
+            },
+            {
+              "say": "length",
+              "options": [
+                {
+                  "label": "Area (the space inside)"
+                },
+                {
+                  "label": "Perimeter (the distance around)"
+                },
+                {
+                  "label": "Both need these"
+                }
+              ],
+              "answer": 2,
+              "why": "“length” goes in “Both need these”.",
+              "from": "word_sort:2:8"
+            },
+            {
+              "say": "a fence",
+              "options": [
+                {
+                  "label": "Area (the space inside)"
+                },
+                {
+                  "label": "Perimeter (the distance around)"
+                },
+                {
+                  "label": "Both need these"
+                }
+              ],
+              "answer": 1,
+              "why": "“a fence” goes in “Perimeter (the distance around)”.",
+              "from": "word_sort:2:4"
+            },
+            {
+              "say": "square units",
+              "options": [
+                {
+                  "label": "Area (the space inside)"
+                },
+                {
+                  "label": "Perimeter (the distance around)"
+                },
+                {
+                  "label": "Both need these"
+                }
+              ],
+              "answer": 0,
+              "why": "“square units” goes in “Area (the space inside)”.",
+              "from": "word_sort:2:0"
+            },
+            {
+              "say": "ribbon around a gift",
+              "options": [
+                {
+                  "label": "Area (the space inside)"
+                },
+                {
+                  "label": "Perimeter (the distance around)"
+                },
+                {
+                  "label": "Both need these"
+                }
+              ],
+              "answer": 1,
+              "why": "“ribbon around a gift” goes in “Perimeter (the distance around)”.",
+              "from": "word_sort:2:6"
+            },
+            {
+              "say": "length times width",
+              "options": [
+                {
+                  "label": "Area (the space inside)"
+                },
+                {
+                  "label": "Perimeter (the distance around)"
+                },
+                {
+                  "label": "Both need these"
+                }
+              ],
+              "answer": 0,
+              "why": "“length times width” goes in “Area (the space inside)”.",
+              "from": "word_sort:2:2"
+            },
+            {
+              "say": "width",
+              "options": [
+                {
+                  "label": "Area (the space inside)"
+                },
+                {
+                  "label": "Perimeter (the distance around)"
+                },
+                {
+                  "label": "Both need these"
+                }
+              ],
+              "answer": 2,
+              "why": "“width” goes in “Both need these”.",
+              "from": "word_sort:2:9"
+            },
+            {
+              "say": "add all the sides",
+              "options": [
+                {
+                  "label": "Area (the space inside)"
+                },
+                {
+                  "label": "Perimeter (the distance around)"
+                },
+                {
+                  "label": "Both need these"
+                }
+              ],
+              "answer": 1,
+              "why": "“add all the sides” goes in “Perimeter (the distance around)”.",
+              "from": "word_sort:2:5"
+            }
+          ]
+        },
+        "derived": {
+          "generator": "listening-lab",
+          "version": 1,
+          "status": "draft",
+          "source": "activities[2].payload (word_sort)",
+          "notice": "Built from this unit's own words by a program. Draft: not yet reviewed by a teacher."
+        },
+        "lessons": [
+          {
+            "id": "g3-math-u3-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "terms",
+            "terms": [
+              "side",
+              "area",
+              "width",
+              "length"
+            ]
+          },
+          {
+            "id": "g3-math-u3-l04",
+            "sequence": 4,
+            "title": "Join ideas around “length”",
+            "how": "terms",
+            "terms": [
+              "length",
+              "width",
+              "tile"
+            ]
+          }
+        ]
+      }
+    ],
+    "exit_ticket": {
+      "prompt": "A rectangle is 6 feet long and 3 feet wide. Tell its area and its perimeter, and tell how they are different.",
+      "frame": "The area is ___ square feet, whereas the perimeter is ___ feet, because ___.",
+      "model": "The area is 18 square feet, whereas the perimeter is 18 feet. Area counts the space inside, but perimeter adds the distance around.",
+      "rubric": {
+        "emerging": "Finds one measure with a drawing and a word bank.",
+        "developing": "Finds both measures with correct units and uses the frame.",
+        "proficient": "Finds both measures and uses whereas or both to explain the difference in a clear sentence."
+      }
+    },
+    "watchouts": [
+      {
+        "group": "Spanish speakers",
+        "issue": "'Largo' and 'ancho' are everyday words, so students may not connect them to length and width in math talk.",
+        "fix": "Label a rectangle in both languages and say length and width together with largo and ancho."
+      },
+      {
+        "group": "All multilingual learners",
+        "issue": "Students mix up the units and write square feet for perimeter or feet for area.",
+        "fix": "Say 'inside means square units' and 'around means units' before each answer."
+      }
+    ],
+    "misconception": {
+      "pattern": "Students add the length and width only once, such as 6 + 3, and call that the perimeter.",
+      "redirect": "Ask 'How many sides does a rectangle have?' and have them touch each side as they add all four."
+    }
+  },
+  "module": null,
+  "provenance": {
+    "state": "draft",
+    "source": "draft_standards_based",
+    "pedagogy": "pending",
+    "language_qa": "pending",
+    "label": "Draft: generated from the unit's standards, not yet reviewed",
+    "notice": "Draft: not yet reviewed by a teacher or language specialist."
+  },
+  "family": {
+    "summary": {
+      "en": "Your child is learning two ways to measure a rectangle: the space inside it (area) and the distance around it (perimeter). It matters when someone covers a floor with tiles, plants a garden bed, or puts a fence around a yard. Your child will explain how the two ideas are alike and different, in any language.",
+      "es": "Su hijo o hija está aprendiendo dos maneras de medir un rectángulo: el espacio dentro de él (área) y la distancia alrededor (perímetro). Sirve cuando alguien cubre un piso con losetas, planta un cantero o pone una cerca alrededor de un patio. Su hijo o hija explicará en qué se parecen y en qué se diferencian las dos ideas, en el idioma que quiera."
+    },
+    "goals": {
+      "en": [
+        "I can find the area of a rectangle by counting or multiplying square units.",
+        "I can find the perimeter by adding all the sides.",
+        "I can tell how area and perimeter are different with both, whereas, and but."
+      ],
+      "es": [
+        "Puedo hallar el área de un rectángulo contando o multiplicando unidades cuadradas.",
+        "Puedo hallar el perímetro sumando todos los lados.",
+        "Puedo decir en qué se diferencian el área y el perímetro con ambos, mientras que y pero."
+      ]
+    },
+    "vocab": [
+      {
+        "term": "area",
+        "def_es": "cuántos cuadritos cubren el espacio dentro de una figura",
+        "example_es": "El área de la mesa es de 12 unidades cuadradas."
+      },
+      {
+        "term": "perimeter",
+        "def_es": "la distancia alrededor del borde de una figura, como una cerca",
+        "example_es": "Para el perímetro, sumo los cuatro lados."
+      },
+      {
+        "term": "square unit",
+        "def_es": "un cuadrito de 1 unidad de lado que sirve para medir cuánto espacio cubre una figura",
+        "example_es": "Cada loseta del piso es una unidad cuadrada."
+      },
+      {
+        "term": "tile",
+        "def_es": "cubrir una figura con cuadrados, sin dejar huecos y sin encimarlos, como las losetas de un piso",
+        "example_es": "Cubrí el rectángulo con cuadrados, sin huecos ni encimar ninguno."
+      },
+      {
+        "term": "length",
+        "def_es": "qué tan largo es algo, de un extremo al otro",
+        "example_es": "La longitud del tapete es de 4 pies."
+      },
+      {
+        "term": "width",
+        "def_es": "qué tan ancho es algo, de un lado al otro",
+        "example_es": "El ancho del tapete es de 3 pies."
+      },
+      {
+        "term": "rectangle",
+        "def_es": "una figura con cuatro lados rectos y cuatro esquinas cuadradas, como una hoja de papel",
+        "example_es": "Una puerta es un rectángulo."
+      },
+      {
+        "term": "decompose",
+        "def_es": "dividir una figura en figuras más sencillas",
+        "example_es": "Puedo descomponer esta figura en forma de L en dos rectángulos."
+      },
+      {
+        "term": "side",
+        "def_es": "una de las orillas rectas de una figura",
+        "example_es": "Un rectángulo tiene cuatro lados."
+      }
+    ],
+    "talk": [
+      {
+        "en": "What did you measure today, the space inside or the distance around?",
+        "es": "¿Qué mediste hoy, el espacio de adentro o la distancia de alrededor?"
+      },
+      {
+        "en": "How are area and perimeter alike? How are they different?",
+        "es": "¿En qué se parecen el área y el perímetro? ¿En qué se diferencian?"
+      },
+      {
+        "en": "How do you know there are no gaps in your tiles?",
+        "es": "¿Cómo sabes que no hay huecos entre tus cuadros?"
+      },
+      {
+        "en": "Where would a builder or a gardener need area? Where would they need perimeter?",
+        "es": "¿Dónde necesitaría el área un albañil o un jardinero? ¿Y dónde el perímetro?"
+      },
+      {
+        "en": "What was tricky today, and what helped you?",
+        "es": "¿Qué fue difícil hoy y qué te ayudó?"
+      }
+    ],
+    "try_at_home": [
+      {
+        "title": {
+          "en": "Tile the Table",
+          "es": "Cubrir la mesa con cuadros"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "Sticky notes, crackers, or paper squares of the same size; a table or a book",
+          "es": "Notas adhesivas, galletas o cuadros de papel del mismo tamaño; una mesa o un libro"
+        },
+        "steps": {
+          "en": [
+            "Pick a flat rectangle, like a cutting board or a book cover.",
+            "Cover it with squares, with no gaps and no overlaps. Count them together.",
+            "Ask: how many squares cover the inside? That count is the area.",
+            "Count the rows and the squares in each row. Ask: can we multiply to check?"
+          ],
+          "es": [
+            "Elijan un rectángulo plano, como una tabla de cortar o la tapa de un libro.",
+            "Cúbranlo con cuadros, sin huecos y sin encimarlos. Cuéntenlos juntos.",
+            "Pregunten: ¿cuántos cuadros cubren el interior? Esa cantidad es el área.",
+            "Cuenten las filas y los cuadros de cada fila. Pregunten: ¿podemos multiplicar para comprobar?"
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Fence the Garden",
+          "es": "Cercar el jardín"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "A piece of string, a ruler or a shoe to measure with, paper, a pencil",
+          "es": "Un hilo, una regla o un zapato para medir, papel y lápiz"
+        },
+        "steps": {
+          "en": [
+            "Say: we are building a garden bed in the shape of a rectangle. Choose a length and a width, such as 5 and 3 shoes.",
+            "Lay the string around the edge of the rectangle on the floor.",
+            "Measure each of the four sides and add: 5 + 3 + 5 + 3 = 16. That is the perimeter.",
+            "Ask: is the perimeter the same as the area? Count the squares inside (5 × 3 = 15) and compare."
+          ],
+          "es": [
+            "Digan: vamos a hacer un cantero con forma de rectángulo. Elijan un largo y un ancho, por ejemplo 5 y 3 zapatos.",
+            "Pongan el hilo alrededor del borde del rectángulo en el piso.",
+            "Midan cada uno de los cuatro lados y sumen: 5 + 3 + 5 + 3 = 16. Ese es el perímetro.",
+            "Pregunten: ¿el perímetro es igual al área? Cuenten los cuadros del interior (5 × 3 = 15) y comparen."
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Same Fence, Different Garden",
+          "es": "La misma cerca, otro jardín"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "A piece of string or yarn, paper with squares or a napkin you can fold, a pencil",
+          "es": "Un hilo o estambre, papel cuadriculado o una servilleta que se pueda doblar, y lápiz"
+        },
+        "steps": {
+          "en": [
+            "Say: we have 12 feet of fence. Draw a rectangle that uses all 12, like 4 by 2 (4 + 2 + 4 + 2 = 12).",
+            "Find its area: 4 × 2 = 8 square units.",
+            "Draw a different rectangle with the same perimeter, like 5 by 1, or 3 by 3. Find its area.",
+            "Ask: which garden has more space? What did you notice about perimeter and area?"
+          ],
+          "es": [
+            "Digan: tenemos 12 pies de cerca. Dibujen un rectángulo que use los 12, como uno de 4 por 2 (4 + 2 + 4 + 2 = 12).",
+            "Hallen su área: 4 × 2 = 8 unidades cuadradas.",
+            "Dibujen otro rectángulo con el mismo perímetro, como uno de 5 por 1 o de 3 por 3. Hallen su área.",
+            "Pregunten: ¿qué jardín tiene más espacio? ¿Qué notaste sobre el perímetro y el área?"
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "L-Shaped Room",
+          "es": "El cuarto en forma de L"
+        },
+        "minutes": 10,
+        "materials": {
+          "en": "Paper and a pencil",
+          "es": "Papel y lápiz"
+        },
+        "steps": {
+          "en": [
+            "Draw a room shaped like an L. Make one part 4 by 3 and the other part 2 by 2.",
+            "Cut the L into two rectangles with a line. This is called decomposing.",
+            "Find the area of each part (4 × 3 = 12 and 2 × 2 = 4), then add: 12 + 4 = 16 square units.",
+            "Ask: is there another place to draw the line? Does the total change?"
+          ],
+          "es": [
+            "Dibujen un cuarto con forma de L. Hagan una parte de 4 por 3 y la otra de 2 por 2.",
+            "Corten la L en dos rectángulos con una línea. Esto se llama descomponer.",
+            "Hallen el área de cada parte (4 × 3 = 12 y 2 × 2 = 4) y luego sumen: 12 + 4 = 16 unidades cuadradas.",
+            "Pregunten: ¿hay otro lugar para trazar la línea? ¿Cambia el total?"
+          ]
+        }
+      }
+    ],
+    "say_it": [
+      {
+        "en": "The area is [number] square [units] because [length] × [width] = [number].",
+        "es": "El área es [número] [unidades] cuadradas porque [longitud] × [ancho] = [número]."
+      },
+      {
+        "en": "The perimeter is [number] [units] because I added all four [sides].",
+        "es": "El perímetro es [número] [unidades] porque sumé los cuatro [lados]."
+      },
+      {
+        "en": "Both [shapes] are rectangles, but ___.",
+        "es": "Ambas [figuras] son rectángulos, pero ___."
+      },
+      {
+        "en": "Area measures the space [inside], whereas perimeter measures the distance [around].",
+        "es": "El área mide el espacio [de adentro], mientras que el perímetro mide la distancia [de alrededor]."
+      }
+    ],
+    "help": {
+      "en": [
+        "Ask questions and listen. You do not need to know the answer. Your child can teach you.",
+        "Say \"inside or around?\" to help your child choose between area and perimeter.",
+        "Use real things you can walk around or cover: a rug, a table, a yard.",
+        "Let your child check by counting squares and by multiplying. Two ways that match is a good sign."
+      ],
+      "es": [
+        "Hagan preguntas y escuchen. No necesitan saber la respuesta. Su hijo o hija puede enseñarles.",
+        "Digan \"¿adentro o alrededor?\" para ayudar a su hijo o hija a elegir entre área y perímetro.",
+        "Usen cosas reales que puedan recorrer o cubrir: una alfombra, una mesa, un patio.",
+        "Dejen que comprueben contando cuadros y multiplicando. Si las dos maneras coinciden, es buena señal."
+      ]
+    },
+    "home_language": {
+      "en": "Name the shapes and measures in Spanish first: \"el piso, el borde, el cuadro.\" Then find the English words together. Area, perimeter, rectangle, and decompose have close Spanish twins (área, perímetro, rectángulo, descomponer), so your child already knows them.",
+      "es": "Nombren primero las figuras y las medidas en español: \"el piso, el borde, el cuadro\". Después busquen juntos las palabras en inglés. Área, perímetro, rectángulo y descomponer tienen gemelas muy parecidas en inglés (area, perimeter, rectangle, decompose), así que su hijo o hija ya las conoce."
+    },
+    "celebrate": {
+      "en": "You will know it is working when your child looks at a rug or a table and tells you, in any language, how to find the space inside and the distance around.",
+      "es": "Sabrán que está funcionando cuando su hijo o hija mire una alfombra o una mesa y les cuente, en el idioma que quiera, cómo hallar el espacio de adentro y la distancia de alrededor."
+    }
+  },
+  "writing": {
+    "title": "Two Rugs, Same Space",
+    "genre": "inform",
+    "tip": "Have students sketch both rugs and label each side before writing, so area and perimeter never get mixed up.",
+    "lessons": [
+      {
+        "id": "A",
+        "title": "Tiling a rectangle with square units"
+      },
+      {
+        "id": "B",
+        "title": "Area is length times width"
+      },
+      {
+        "id": "C",
+        "title": "Perimeter is the distance around"
+      },
+      {
+        "id": "D",
+        "title": "Comparing area and perimeter"
+      }
+    ],
+    "source": {
+      "title": "Rugs for the Reading Corner",
+      "lesson": "D",
+      "text": "Ms. Alvarez's class picks a rug for the reading corner. Rug A is 6 feet long and 3 feet wide. Rug B is 9 feet long and 2 feet wide. Both rugs cover 18 square feet. That is because 6 × 3 = 18 and 9 × 2 = 18. The perimeters are different, though. Rug A has a perimeter of 18 feet, since 6 + 3 + 6 + 3 = 18. Rug B has a perimeter of 22 feet, since 9 + 2 + 9 + 2 = 22. Rug A is closer to a square, whereas Rug B is long and thin."
+    },
+    "notes": [
+      {
+        "sentence": "Both rugs cover 18 square feet.",
+        "note": "both: 18 sq ft"
+      },
+      {
+        "sentence": "That is because 6 × 3 = 18 and 9 × 2 = 18.",
+        "note": "6×3=18, 9×2=18"
+      },
+      {
+        "sentence": "Rug A has a perimeter of 18 feet, since 6 + 3 + 6 + 3 = 18.",
+        "note": "A perimeter = 18 ft"
+      },
+      {
+        "sentence": "Rug B has a perimeter of 22 feet, since 9 + 2 + 9 + 2 = 22.",
+        "note": "B perimeter = 22 ft"
+      }
+    ],
+    "bbs": [
+      {
+        "lesson": "D",
+        "kernel": "Rug A and Rug B have the same area",
+        "because": "both rugs cover 18 square feet.",
+        "but": "their perimeters are not the same.",
+        "so": "the class needs different lengths of tape for the edges."
+      },
+      {
+        "lesson": "A",
+        "kernel": "Area measures the space inside a rectangle",
+        "because": "it counts the square units that cover the shape.",
+        "but": "perimeter measures the distance around the outside.",
+        "so": "we write area in square units."
+      },
+      {
+        "lesson": "C",
+        "kernel": "Rug B has a longer perimeter than Rug A",
+        "because": "it is longer and thinner.",
+        "but": "it covers the same amount of space.",
+        "so": "it needs 22 feet of tape for its edge."
+      }
+    ],
+    "expand": [
+      {
+        "lesson": "B",
+        "kernel": "The students measured.",
+        "parts": {
+          "when": "on Monday morning",
+          "where": "in the reading corner",
+          "how": "with a long tape measure",
+          "why": "to choose the best rug"
+        },
+        "model": "On Monday morning, the students measured in the reading corner with a long tape measure to choose the best rug."
+      },
+      {
+        "lesson": "C",
+        "kernel": "Kai added the sides.",
+        "parts": {
+          "when": "after he measured",
+          "where": "around the poster",
+          "how": "one side at a time",
+          "why": "to find the perimeter"
+        },
+        "model": "After he measured, Kai added the sides around the poster one side at a time to find the perimeter."
+      }
+    ],
+    "fragments": [
+      {
+        "text": "Area counts the square units inside.",
+        "is_sentence": true
+      },
+      {
+        "text": "The distance around the outside.",
+        "is_sentence": false,
+        "fix": "Perimeter is the distance around the outside."
+      },
+      {
+        "text": "Both rugs are rectangles.",
+        "is_sentence": true
+      },
+      {
+        "text": "Because 9 + 2 + 9 + 2 = 22.",
+        "is_sentence": false,
+        "fix": "Rug B has a perimeter of 22 feet because 9 + 2 + 9 + 2 = 22."
+      },
+      {
+        "text": "Covers 18 square feet.",
+        "is_sentence": false,
+        "fix": "Each rug covers 18 square feet."
+      },
+      {
+        "text": "Whereas Rug B is long and thin.",
+        "is_sentence": false,
+        "fix": "Rug A is closer to a square, whereas Rug B is long and thin."
+      }
+    ],
+    "appositives": [
+      {
+        "lesson": "A",
+        "sentence": "Area, ___, is measured in square units.",
+        "noun": "Area",
+        "options": [
+          "the distance around the outside of a shape",
+          "the number of square units that cover the inside of a shape",
+          "a shape with four square corners"
+        ],
+        "answer": 1,
+        "model": "Area, the number of square units that cover the inside of a shape, is measured in square units."
+      },
+      {
+        "lesson": "D",
+        "sentence": "Rug A, ___, is closer to a square than Rug B.",
+        "noun": "Rug A",
+        "options": [
+          "a rectangle 6 feet long and 3 feet wide",
+          "a rectangle 9 feet long and 2 feet wide",
+          "the distance around a rectangle"
+        ],
+        "answer": 0,
+        "model": "Rug A, a rectangle 6 feet long and 3 feet wide, is closer to a square than Rug B."
+      },
+      {
+        "lesson": "B",
+        "sentence": "A rectangle, ___, can be tiled with square units.",
+        "noun": "rectangle",
+        "options": [
+          "the space inside a shape in square feet",
+          "one straight edge of a shape",
+          "a shape with four straight sides and four square corners"
+        ],
+        "answer": 2,
+        "model": "A rectangle, a shape with four straight sides and four square corners, can be tiled with square units."
+      }
+    ],
+    "subordinate": [
+      {
+        "lesson": "D",
+        "conjunction": "although",
+        "stem": "the two rugs have different perimeters",
+        "model": "Although both rugs cover 18 square feet, the two rugs have different perimeters."
+      },
+      {
+        "lesson": "C",
+        "conjunction": "while",
+        "stem": "perimeter measures the distance around",
+        "model": "While area measures the space inside, perimeter measures the distance around."
+      },
+      {
+        "lesson": "C",
+        "conjunction": "because",
+        "stem": "Rug A has a perimeter of 18 feet",
+        "model": "Because 6 + 3 + 6 + 3 = 18, Rug A has a perimeter of 18 feet."
+      }
+    ],
+    "spo": {
+      "topic": {
+        "l1_2": "Rug A and Rug B are [alike] and [different].",
+        "l3_4": "Both [Rug A] and [Rug B] cover [18 square feet], but their [perimeters] are different.",
+        "l5_6": "Although [Rug A, a 6 by 3 rectangle,] and Rug B have the same [area], their [perimeters] are different because [the shapes are not the same]."
+      },
+      "starters": [
+        {
+          "type": "question",
+          "text": "Can two rectangles have the same area but different perimeters?"
+        },
+        {
+          "type": "appositive",
+          "text": "Rug A, a rectangle 6 feet long and 3 feet wide, covers 18 square feet."
+        },
+        {
+          "type": "subordinate",
+          "text": "Although both rugs cover the same space, they need different amounts of edge tape."
+        }
+      ],
+      "details": [
+        {
+          "note": "Rug A: 6 ft × 3 ft",
+          "lesson": "B"
+        },
+        {
+          "note": "Rug B: 9 ft × 2 ft",
+          "lesson": "B"
+        },
+        {
+          "note": "both area = 18 sq ft",
+          "lesson": "A"
+        },
+        {
+          "note": "A perimeter = 18 ft",
+          "lesson": "C"
+        },
+        {
+          "note": "B perimeter = 22 ft",
+          "lesson": "C"
+        },
+        {
+          "note": "B longer + thinner → more edge",
+          "lesson": "D"
+        }
+      ],
+      "distractors": [
+        "the reading corner has a window",
+        "rugs can be red or blue"
+      ],
+      "conclusion": {
+        "l1_2": "The area is the same, but the [perimeter] is [different].",
+        "l3_4": "In contrast, Rug B has a [longer] perimeter because [it is long and thin].",
+        "l5_6": "In contrast, [the long, thin Rug B] has a longer perimeter, which means [the same space can have different distances around]."
+      }
+    },
+    "prompt": {
+      "l1_2": "Draw Rug A and Rug B. Write 2-3 sentences. Tell what is the same and what is different.",
+      "l3_4": "Compare Rug A and Rug B. Write a paragraph that tells how their areas and their perimeters are alike and different. Use both, whereas, and but.",
+      "l5_6": "Write a paragraph that compares the area and the perimeter of Rug A and Rug B with the numbers to prove it. Include an appositive and a sentence that starts with although or while."
+    },
+    "transitions": [
+      "Both",
+      "Also,",
+      "Whereas",
+      "While",
+      "However,",
+      "In contrast,",
+      "For example,",
+      "In summary,"
+    ],
+    "model": {
+      "l1_2": "Both rugs cover 18 square feet. Rug A has a perimeter of 18 feet. Rug B has a perimeter of 22 feet.",
+      "l3_4": "Both Rug A and Rug B cover 18 square feet. Rug A is 6 feet by 3 feet, whereas Rug B is 9 feet by 2 feet. The area is the same because 6 × 3 = 18 and 9 × 2 = 18. The perimeters are different, though. Rug A has a perimeter of 18 feet, but Rug B has a perimeter of 22 feet. In contrast, Rug B is long and thin, so it needs more tape for its edge.",
+      "l5_6": "Although Rug A and Rug B look different, both rectangles cover 18 square feet. Area, the number of square units inside a shape, is the same for both. That is because 6 × 3 = 18 and 9 × 2 = 18. However, the perimeters are not the same. Rug A has a perimeter of 18 feet, while Rug B has a perimeter of 22 feet. Rug B is long and thin, so its edge is longer. In summary, two rectangles can cover the same space but need different amounts of edge tape."
+    },
+    "revise": [
+      "Did I say what is the same AND what is different?",
+      "Did I use both, whereas, or in contrast correctly?",
+      "Did I use square feet for area and feet for perimeter?",
+      "Did I show the math for each number I used?"
+    ]
+  },
+  "esol_pack": {
+    "version": 1,
+    "unit_id": "g3-math-u3",
+    "klu": "Inform",
+    "objectives": {
+      "content": "Students will build understanding of “Area & Perimeter of Rectangles” by answering: How are the space inside a rectangle and the distance around it different, and how do you measure each one?",
+      "language": {
+        "1_2": "Students will describe and give examples of key ideas from this unit orally with a word bank, gestures and pictures, using the frame “Both [A] and [B] have [similarity].” and the unit term “area”.",
+        "3_4": "Students will describe and give examples of key ideas from this unit orally and in writing, using the frame “Both [A] and [B] share [similarity]; however, [A] [feature] whereas [B] [feature].” and the unit terms “area”, “perimeter”.",
+        "5_6": "Students will describe and give examples of key ideas from this unit in a connected paragraph, using the frame “While [A] and [B] converge on [shared criterion], they diverge significantly in [contrasting criterion].” and the unit terms “area”, “perimeter”, “square unit”."
+      },
+      "look_fors": {
+        "1_2": "Points to, labels or says a unit term and completes a frame with 1–2 words.",
+        "3_4": "Builds 1–2 connected sentences with a connector and two unit terms.",
+        "5_6": "Writes or says 3+ cohesive sentences, varies connectors, and justifies word choice."
+      },
+      "standards": [
+        "3.MD.C.7",
+        "3.MD.D.8"
+      ]
+    },
+    "week_plan": [
+      {
+        "day": 1,
+        "title": "Notice & Activate",
+        "minutes": 15,
+        "focus": "Notice word parts, cognates and double-duty words; retrieve earlier vocabulary.",
+        "sections": [
+          "cognates",
+          "doubleduty",
+          "retrieval"
+        ]
+      },
+      {
+        "day": 2,
+        "title": "Listen & Capture",
+        "minutes": 20,
+        "focus": "Comprehensible input and pushed output through dictogloss; study the mentor sentence.",
+        "sections": [
+          "dictogloss"
+        ]
+      },
+      {
+        "day": 3,
+        "title": "Practice & Negotiate",
+        "minutes": 20,
+        "focus": "Meaningful interaction in an information gap; notice and fix common transfer errors.",
+        "sections": [
+          "infogap",
+          "doctor"
+        ]
+      },
+      {
+        "day": 4,
+        "title": "Stretch & Debate",
+        "minutes": 25,
+        "focus": "Stretch sentences, take a position, and use a subject-area language routine.",
+        "sections": [
+          "ladder",
+          "talkline",
+          "routines"
+        ]
+      },
+      {
+        "day": 5,
+        "title": "Show & Share",
+        "minutes": 20,
+        "focus": "Self-assess language growth, build a home-language glossary, send the family mission home.",
+        "sections": [
+          "passport",
+          "glossary",
+          "family"
+        ]
+      }
+    ],
+    "cognates": [
+      {
+        "term": "area",
+        "def": "the number of square units that cover the inside of a shape",
+        "cognate_es": "área",
+        "kind": "identical",
+        "tip": "Spelled the same in both languages. Check the pronunciation.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "perimeter",
+        "def": "the distance around the outside of a shape",
+        "cognate_es": "perímetro",
+        "kind": "lookalike",
+        "tip": "The first letters match. Say both aloud and listen for the same root.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "square unit",
+        "def": "a square with sides of 1 unit, used to measure how much space a shape covers",
+        "cognate_es": "unidad cuadrada",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": "Start “square unit” with a strong /s/ and no “e” before it (say “square”, not “esquare”)."
+      },
+      {
+        "term": "tile",
+        "def": "to cover a shape with squares that have no gaps and no overlaps",
+        "cognate_es": "cubrir con cuadrados",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "length",
+        "def": "how long a shape is from one end to the other",
+        "cognate_es": "longitud",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "width",
+        "def": "how wide a shape is from one side to the other",
+        "cognate_es": "ancho",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "rectangle",
+        "def": "a shape with four straight sides and four square corners",
+        "cognate_es": "rectángulo",
+        "kind": "lookalike",
+        "tip": "The first letters match. Say both aloud and listen for the same root.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "decompose",
+        "def": "to split a figure into simpler shapes",
+        "cognate_es": "descomponer",
+        "kind": "lookalike",
+        "tip": "The first letters match. Say both aloud and listen for the same root.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "side",
+        "def": "one straight edge of a shape",
+        "cognate_es": "lado",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": null
+      }
+    ],
+    "double_duty": [
+      {
+        "word": "figure",
+        "in_unit": true,
+        "senses": [
+          {
+            "ctx": "Math",
+            "def": "a shape, or a number"
+          },
+          {
+            "ctx": "ELA",
+            "def": "to figure out means to solve or understand"
+          },
+          {
+            "ctx": "Social Studies",
+            "def": "an important person in history"
+          }
+        ]
+      },
+      {
+        "word": "table",
+        "in_unit": false,
+        "senses": [
+          {
+            "ctx": "Math",
+            "def": "an organized chart of rows and columns of numbers"
+          },
+          {
+            "ctx": "Science",
+            "def": "a chart that records data from an investigation"
+          },
+          {
+            "ctx": "Everyday",
+            "def": "furniture you eat or work at"
+          }
+        ]
+      },
+      {
+        "word": "value",
+        "in_unit": false,
+        "senses": [
+          {
+            "ctx": "Math",
+            "def": "how much a number or digit is worth"
+          },
+          {
+            "ctx": "Social Studies",
+            "def": "something a group believes is important"
+          },
+          {
+            "ctx": "Everyday",
+            "def": "how useful or costly something is"
+          }
+        ]
+      }
+    ],
+    "dictogloss": {
+      "text": "We tile rectangles to link area with multiplication, decompose rectilinear shapes, and distinguish area from perimeter. Our key words are “area”, “perimeter” and “square unit”.",
+      "sentences": [
+        "We tile rectangles to link area with multiplication, decompose rectilinear shapes, and distinguish area from perimeter.",
+        "Our key words are “area”, “perimeter” and “square unit”."
+      ],
+      "key_words": [
+        "area",
+        "perimeter",
+        "square unit",
+        "tile"
+      ],
+      "word_count": 25,
+      "steps": [
+        "Listen 1 (normal speed) — pencils down. Students only listen.",
+        "Listen 2 (normal speed) — students jot key words, numbers and verbs.",
+        "Pair rebuild — partners combine notes and rebuild the text in their own words.",
+        "Group rebuild — pairs merge into fours and write one best version.",
+        "Compare — read the original aloud. Students check grammar, key words and meaning, then revise."
+      ],
+      "tier_notes": {
+        "1_2": "Provide the key-word bank and a picture for each term; accept drawn, labeled or one-sentence rebuilds.",
+        "3_4": "Students rebuild in full sentences; provide connectors on the board.",
+        "5_6": "Students must keep the sentence structure and reorder clauses without changing meaning."
+      }
+    },
+    "info_gap": {
+      "card_a": {
+        "knows": [
+          {
+            "term": "area",
+            "def": "the number of square units that cover the inside of a shape",
+            "cognate": "área"
+          },
+          {
+            "term": "square unit",
+            "def": "a square with sides of 1 unit, used to measure how much space a shape covers",
+            "cognate": "unidad cuadrada"
+          },
+          {
+            "term": "length",
+            "def": "how long a shape is from one end to the other",
+            "cognate": "longitud"
+          },
+          {
+            "term": "rectangle",
+            "def": "a shape with four straight sides and four square corners",
+            "cognate": "rectángulo"
+          },
+          {
+            "term": "side",
+            "def": "one straight edge of a shape",
+            "cognate": "lado"
+          }
+        ],
+        "needs": [
+          "perimeter",
+          "tile",
+          "width",
+          "decompose"
+        ]
+      },
+      "card_b": {
+        "knows": [
+          {
+            "term": "perimeter",
+            "def": "the distance around the outside of a shape",
+            "cognate": "perímetro"
+          },
+          {
+            "term": "tile",
+            "def": "to cover a shape with squares that have no gaps and no overlaps",
+            "cognate": "cubrir con cuadrados"
+          },
+          {
+            "term": "width",
+            "def": "how wide a shape is from one side to the other",
+            "cognate": "ancho"
+          },
+          {
+            "term": "decompose",
+            "def": "to split a figure into simpler shapes",
+            "cognate": "descomponer"
+          }
+        ],
+        "needs": [
+          "area",
+          "square unit",
+          "length",
+          "rectangle",
+          "side"
+        ]
+      },
+      "question_stems": [
+        "What does “___” mean?",
+        "How do you say “___” in your language?",
+        "Can you say it another way?",
+        "Can you give an example from our unit?"
+      ],
+      "task": "Together, write one sentence that uses every term from both cards. Use: Both [shape] and [shape] are [rectangles].",
+      "rules": [
+        "Do not show your card. Say it, draw it or act it.",
+        "Ask at least two questions each.",
+        "Check your partner’s answer by repeating it back."
+      ]
+    },
+    "doctor": [
+      {
+        "id": "do-support",
+        "error_type": "do-support",
+        "rule": "English questions with a verb need do / does / did before the subject.",
+        "why": "Spanish and French questions can just change tone or word order. English adds a helper verb.",
+        "wrong": "How you put the pieces back together?",
+        "options": [
+          "How do do you put the pieces back together?",
+          "How do you put the pieces back together?",
+          "How you put the pieces back together do?"
+        ],
+        "answer_index": 1,
+        "order": 0
+      },
+      {
+        "id": "missing-be",
+        "error_type": "missing-be",
+        "rule": "Every English sentence needs a verb. Use “is” or “are” to link a subject to its description.",
+        "why": "Arabic, Haitian Creole, Russian and Chinese often leave out “is/are” in this kind of sentence. English cannot.",
+        "wrong": "A door shaped like a rectangle with a length and a width.",
+        "options": [
+          "A door be shaped like a rectangle with a length and a width.",
+          "A door is shaped like a rectangle with a length and a width.",
+          "A door are shaped like a rectangle with a length and a width."
+        ],
+        "answer_index": 1,
+        "order": 1
+      },
+      {
+        "id": "because-fragment",
+        "error_type": "because-fragment",
+        "rule": "“Because” starts a reason that must stay attached to the main idea. Do not put a period before it.",
+        "why": "Spanish “porque” and French “parce que” clauses are often spoken as separate answers; in written English that makes a fragment.",
+        "wrong": "I like this unit. Because we learn the word “area”.",
+        "options": [
+          "I like this unit but because we learn the word “area”.",
+          "I like this unit because we learn the word “area”.",
+          "I like this unit because, we learn the word “area”."
+        ],
+        "answer_index": 1,
+        "order": 2
+      },
+      {
+        "id": "number-punctuation",
+        "error_type": "number-punctuation",
+        "rule": "U.S. English writes decimals with a point (3.5) and groups thousands with a comma (1,000).",
+        "why": "Many Spanish-speaking countries write 3,5 for decimals and 1.000 for thousands, the opposite of U.S. English.",
+        "wrong": "The table in the store is 1,8 meters wide, and the price is 3.200 pesos.",
+        "options": [
+          "The table in the store is 1.8 meters wide, and the price is 3.200 pesos.",
+          "The table in the store is 1,8 meters wide, and the price is 3,200 pesos.",
+          "The table in the store is 1.8 meters wide, and the price is 3,200 pesos."
+        ],
+        "answer_index": 2,
+        "order": 3
+      }
+    ],
+    "ladder": {
+      "kernel": "We are using the word “area” today.",
+      "unit_terms": [
+        "area",
+        "perimeter",
+        "square unit",
+        "tile",
+        "length",
+        "width",
+        "rectangle",
+        "decompose",
+        "side"
+      ],
+      "tiers": {
+        "1_2": {
+          "rungs": [
+            {
+              "label": "Add a key detail",
+              "prompt": "Tell who or what, using a specific noun.",
+              "connectors": []
+            },
+            {
+              "label": "Add where or when",
+              "prompt": "Give the place, time or condition.",
+              "connectors": [
+                "in",
+                "on",
+                "at",
+                "during",
+                "when",
+                "where"
+              ]
+            }
+          ],
+          "frames": [
+            "Both [A] and [B] have [similarity].",
+            "[A] is [trait], but [B] is [different trait].",
+            "[A] and [B] are alike because [similarity], and different because [difference]."
+          ],
+          "word_bank": [
+            "both",
+            "same",
+            "alike",
+            "different",
+            "but",
+            "more",
+            "less"
+          ]
+        },
+        "3_4": {
+          "rungs": [
+            {
+              "label": "Add a key detail",
+              "prompt": "Tell who or what, using a specific noun.",
+              "connectors": []
+            },
+            {
+              "label": "Add where or when",
+              "prompt": "Give the place, time or condition.",
+              "connectors": [
+                "in",
+                "on",
+                "at",
+                "during",
+                "when",
+                "where"
+              ]
+            },
+            {
+              "label": "Add an example",
+              "prompt": "Give one example or a comparison.",
+              "connectors": [
+                "for example",
+                "such as",
+                "like",
+                "for instance",
+                "similar to"
+              ]
+            }
+          ],
+          "frames": [
+            "Both [A] and [B] share [similarity]; however, [A] [feature] whereas [B] [feature].",
+            "Unlike [A], which [feature], [B] [contrasting feature].",
+            "A key similarity between [A] and [B] is [trait], while an important difference is [trait]."
+          ],
+          "word_bank": [
+            "similarly",
+            "whereas",
+            "unlike",
+            "in contrast",
+            "attribute",
+            "perspective",
+            "distinguish"
+          ]
+        },
+        "5_6": {
+          "rungs": [
+            {
+              "label": "Add a key detail",
+              "prompt": "Tell who or what, using a specific noun.",
+              "connectors": []
+            },
+            {
+              "label": "Add where or when",
+              "prompt": "Give the place, time or condition.",
+              "connectors": [
+                "in",
+                "on",
+                "at",
+                "during",
+                "when",
+                "where"
+              ]
+            },
+            {
+              "label": "Add an example",
+              "prompt": "Give one example or a comparison.",
+              "connectors": [
+                "for example",
+                "such as",
+                "like",
+                "for instance",
+                "similar to"
+              ]
+            },
+            {
+              "label": "Add precise words",
+              "prompt": "Use unit vocabulary and add one more related fact.",
+              "connectors": [
+                "in addition",
+                "also",
+                "whereas",
+                "in contrast",
+                "both"
+              ]
+            }
+          ],
+          "frames": [
+            "While [A] and [B] converge on [shared criterion], they diverge significantly in [contrasting criterion].",
+            "In contrast to [A], which relies on [mechanism/feature], [B] achieves [outcome] through [alternative].",
+            "Examining [A] alongside [B] reveals that [criterion] accounts for their primary difference."
+          ],
+          "word_bank": [
+            "converge",
+            "diverge",
+            "criterion",
+            "in contrast to",
+            "parallel",
+            "distinction",
+            "whereas"
+          ]
+        }
+      }
+    },
+    "talk_line": {
+      "statements": [
+        "The most important word in this unit is “area.”",
+        "Explaining your steps is as important as getting the answer.",
+        "A word from my home language can help me understand this unit."
+      ],
+      "corners": [
+        "Strongly agree",
+        "Agree",
+        "Disagree",
+        "Strongly disagree"
+      ],
+      "stems": {
+        "1_2": {
+          "agree": "I agree because ___.",
+          "disagree": "I disagree because ___.",
+          "unsure": "I am not sure."
+        },
+        "3_4": {
+          "agree": "I agree with ___ because ___.",
+          "disagree": "I see it differently because ___.",
+          "unsure": "I partly agree, but ___."
+        },
+        "5_6": {
+          "agree": "I concur that ___, given that ___.",
+          "disagree": "While I understand ___, I would argue ___.",
+          "unsure": "The evidence is mixed: on one hand ___, on the other ___."
+        }
+      }
+    },
+    "routines": [
+      {
+        "id": "mlr-three-reads",
+        "name": "Three Reads: Read, Re-Read, Re-Read",
+        "source": "Math Language Routine 6 (Stanford SCALE / Zwiers), adapted",
+        "steps": [
+          "Read 1 — Say what the situation is about. Cover the question. Students tell a partner who or what, in their own words.",
+          "Read 2 — Reveal the numbers. Students list every quantity and what it measures; underline “area” if it appears.",
+          "Read 3 — Reveal the question. Students predict what operation or model could help and sketch it before computing.",
+          "Share — Partners use the frame “Both [shape] and [shape] are [rectangles].” to explain their plan before anyone solves."
+        ]
+      },
+      {
+        "id": "mlr-compare-connect",
+        "name": "Compare and Connect",
+        "source": "Math Language Routine 7 (Stanford SCALE), adapted",
+        "steps": [
+          "Show two different solution paths for the same problem from today’s lesson (area model vs. equation, table vs. graph).",
+          "Silent notice — Students write one thing that is the same and one that is different.",
+          "Partner talk — “Both [shape] and [shape] are [rectangles].” Point at the model while you speak.",
+          "Whole class — Chart the connection words that show how both representations carry the same idea."
+        ]
+      }
+    ],
+    "retrieval": [
+      {
+        "prompt": "Breaking a factor into parts before multiplying",
+        "answer": "distributive property",
+        "options": [
+          "distributive property",
+          "distinguish",
+          "equation",
+          "commutative"
+        ],
+        "answer_index": 0,
+        "from": "Multiplication Properties & Fluency",
+        "spiral": true
+      },
+      {
+        "prompt": "Order of factors does not change the product",
+        "answer": "commutative",
+        "options": [
+          "distinguish",
+          "commutative",
+          "perspective",
+          "attribute"
+        ],
+        "answer_index": 1,
+        "from": "Multiplication Properties & Fluency",
+        "spiral": true
+      },
+      {
+        "prompt": "A mathematical statement showing two sides are equal",
+        "answer": "equation",
+        "options": [
+          "perimeter",
+          "area",
+          "equation",
+          "distinguish"
+        ],
+        "answer_index": 2,
+        "from": "Multiplication Properties & Fluency",
+        "spiral": true
+      },
+      {
+        "prompt": "the number of square units that cover the inside of a shape",
+        "answer": "area",
+        "options": [
+          "similarly",
+          "in contrast",
+          "unlike",
+          "area"
+        ],
+        "answer_index": 3,
+        "from": "Area & Perimeter of Rectangles",
+        "spiral": false
+      },
+      {
+        "prompt": "the distance around the outside of a shape",
+        "answer": "perimeter",
+        "options": [
+          "perimeter",
+          "distinguish",
+          "whereas",
+          "similarly"
+        ],
+        "answer_index": 0,
+        "from": "Area & Perimeter of Rectangles",
+        "spiral": false
+      }
+    ],
+    "passport": {
+      "1_2": {
+        "Listening": "I can point to a picture or say the word when I hear “area.”",
+        "Speaking": "I can say “area” and finish one sentence frame with a partner.",
+        "Reading": "I can match “area” to a picture, label or definition.",
+        "Writing": "I can label a drawing with “area” and write a short sentence with help."
+      },
+      "3_4": {
+        "Listening": "I can listen to a partner and tell the main idea using “area” and “perimeter.”",
+        "Speaking": "I can talk for 30 seconds with a frame, the word “area,” and a connector.",
+        "Reading": "I can find a sentence that has “area” and explain what it means.",
+        "Writing": "I can write 2–3 connected sentences with “area” and a connector."
+      },
+      "5_6": {
+        "Listening": "I can listen to a discussion and identify the key detail and the evidence behind it.",
+        "Speaking": "I can explain my key detail in my own words, using precise terms and varied connectors.",
+        "Reading": "I can analyze how a sentence is built and why the author chose words like “area.”",
+        "Writing": "I can write a cohesive paragraph that uses at least three unit terms and a counterpoint."
+      }
+    },
+    "newcomer": [
+      {
+        "label": "Point",
+        "text": "Point to the picture, object or text that matches “area.”"
+      },
+      {
+        "label": "Sort",
+        "text": "Sort picture cards for “area” and “perimeter” into two groups, and name one group with a word."
+      },
+      {
+        "label": "Draw & label",
+        "text": "Draw “area” and label it in English and your home language."
+      },
+      {
+        "label": "Act it out",
+        "text": "Show “area” with your body or an object while a partner guesses."
+      },
+      {
+        "label": "Order",
+        "text": "Put 3 pictures or steps that show “area” in order and use first / next / last."
+      },
+      {
+        "label": "Match",
+        "text": "Match “area” and “perimeter” to a definition card or cognate card."
+      }
+    ],
+    "family": {
+      "en": [
+        {
+          "day": "Day 1 · Word Swap",
+          "text": "Teach someone at home the word “area.” Then ask them how to say it in your home language."
+        },
+        {
+          "day": "Day 2 · Tell It Your Way",
+          "text": "Explain the word “area” and one idea from class to a family member in any language you like. Ask them one question about it."
+        },
+        {
+          "day": "Day 3 · Show It",
+          "text": "Find or draw something at home that shows “perimeter.” Bring it or a photo of it to class."
+        }
+      ],
+      "es": [
+        {
+          "day": "Día 1 · Intercambio de palabras",
+          "text": "Enséñale a alguien en casa la palabra en inglés “area” (área). Luego pídele que te diga cómo se dice en el idioma de su familia."
+        },
+        {
+          "day": "Día 2 · Cuéntalo a tu manera",
+          "text": "Explica la palabra “area” y una idea de la clase a un familiar en el idioma que prefieras. Hazle una pregunta sobre el tema."
+        },
+        {
+          "day": "Día 3 · Muéstralo",
+          "text": "Busca o dibuja algo en casa que muestre “perimeter.” Tráelo o trae una foto a la clase."
+        }
+      ]
+    }
+  },
+  "reading": {
+    "unit_id": "g3-math-u3",
+    "title": "Lena Plans Her Garden",
+    "genre": "explanatory",
+    "texts": {
+      "1_2": "Lena has a garden. It is 5 feet long and 3 feet wide. Area is the number of square units inside a shape. 5 x 3 = 15. The area is 15 square feet.\n\nA fence goes around the outside. Perimeter is the distance around the outside. 5 + 3 + 5 + 3 = 16. The perimeter is 16 feet.\n\nAnother garden has an L shape. Lena can decompose it. She splits it into two rectangles.",
+      "3_4": "Lena has a rectangular garden that is 5 feet long and 3 feet wide. Area is the number of square units that cover the inside of a shape. Lena can tile the garden with squares, and 5 x 3 = 15, so the area is 15 square feet.\n\nLena also wants a fence. A fence goes around the outside of the garden. Perimeter is the total distance around the outside of a shape, so she adds 5 + 3 + 5 + 3 = 16. The perimeter is 16 feet. Her friend has an L-shaped garden. Lena can decompose it by splitting it into two rectangles.",
+      "5_6": "Lena has a rectangular garden that is 5 feet long and 3 feet wide. Area is the number of square units that cover the inside of a shape. Lena can tile the garden with squares, and because 5 x 3 = 15, the area is 15 square feet.\n\nLena also wants to put up a fence. A fence goes around the outside of the garden. Perimeter is the total distance around the outside of a shape, so she adds 5 + 3 + 5 + 3 = 16. The perimeter is 16 feet. Her friend has a garden shaped like the letter L. To find its area, Lena can decompose it, which means splitting a complex figure into simpler rectangles. Then she adds the areas of the rectangles together."
+    },
+    "questions": [
+      {
+        "type": "detail",
+        "q": "What is the area of Lena's garden?",
+        "options": [
+          "15 square feet",
+          "16 feet",
+          "8 feet"
+        ],
+        "answer": 0,
+        "evidence": {
+          "1_2": "The area is 15 square feet",
+          "3_4": "the area is 15 square feet",
+          "5_6": "the area is 15 square feet"
+        }
+      },
+      {
+        "type": "vocab",
+        "q": "What does “perimeter” mean in this reading?",
+        "options": [
+          "The number of squares inside a shape",
+          "The total distance around the outside of a shape",
+          "To split a shape into rectangles"
+        ],
+        "answer": 1,
+        "evidence": {
+          "1_2": "Perimeter is the distance around the outside",
+          "3_4": "Perimeter is the total distance around the outside of a shape",
+          "5_6": "Perimeter is the total distance around the outside of a shape"
+        }
+      },
+      {
+        "type": "inference",
+        "q": "Lena wants to put a fence around her garden. What should she find?",
+        "options": [
+          "The area, because a fence covers the inside",
+          "Neither one, because a fence needs no measuring",
+          "The perimeter, because a fence goes around the outside"
+        ],
+        "answer": 2,
+        "evidence": {
+          "1_2": "A fence goes around the outside",
+          "3_4": "A fence goes around the outside",
+          "5_6": "A fence goes around the outside"
+        }
+      }
+    ]
+  }
+}

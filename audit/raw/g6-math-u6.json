@@ -1,0 +1,3629 @@
+{
+  "unit": {
+    "id": "g6-math-u6",
+    "grade": "6",
+    "subject": "Math",
+    "curriculum_name": "Reveal Math",
+    "unit_number": 6,
+    "unit_title": "Statistical Measures & Data Distributions",
+    "unit_summary": "Students formulate statistical questions, construct dot plots, histograms, and box plots, and compare center (mean, median) and spread (IQR, MAD).",
+    "essential_question": "How can data help you make a claim, and how do you prove that your claim is true?",
+    "core_standards": [
+      "6.SP.A.1",
+      "6.SP.B.4",
+      "6.SP.B.5"
+    ],
+    "external_content_lab_url": null,
+    "external_content_lab_label": null,
+    "publisher_meta": {
+      "publisher_imprint": "McGraw Hill · Reveal Math",
+      "grade_band": "6–8",
+      "signature_protocol": "MLR 1: Stronger and Clearer Each Time"
+    }
+  },
+  "connections": [
+    {
+      "id": "conn-g6-math-u6",
+      "unit_id": "g6-math-u6",
+      "blueprint_id": "argue-claim-evidence",
+      "wida_klu": "Argue",
+      "move_name": "State a Claim & Support with Evidence",
+      "syntax_pattern": "Claim + Evidence Connector ('because', 'according to', 'as shown by') + Cited Evidence + Reasoning",
+      "scaffolds_json": {
+        "level_1_2": {
+          "sentence_frames": [
+            "I think [claim] because [evidence].",
+            "The [text/data] shows [evidence], so [claim].",
+            "My claim is [claim]. One reason is [evidence]."
+          ],
+          "word_bank": [
+            "claim",
+            "evidence",
+            "because",
+            "shows",
+            "reason",
+            "proves",
+            "data"
+          ],
+          "teacher_move": "Pair a visual evidence card or highlighted text line with the frame; have students point to the exact line or number before speaking."
+        },
+        "level_3_4": {
+          "sentence_frames": [
+            "According to [source], [claim] because [evidence].",
+            "This evidence demonstrates that [claim] since [reasoning].",
+            "Based on [observation/quote], it is clear that [claim]."
+          ],
+          "word_bank": [
+            "according to",
+            "demonstrates",
+            "supports",
+            "evidence",
+            "reasoning",
+            "therefore",
+            "significant"
+          ],
+          "teacher_move": "Color-code claim (blue), evidence (green), and reasoning (amber) on an anchor sentence and ask partners to verify all three parts."
+        },
+        "level_5_6": {
+          "sentence_frames": [
+            "While multiple interpretations exist, [source] compels the conclusion that [claim] because [evidence].",
+            "Taken together, [evidence 1] and [evidence 2] substantiate the claim that [claim].",
+            "The primary evidence from [source] confirms [claim], underscoring [broader significance]."
+          ],
+          "word_bank": [
+            "substantiate",
+            "compelling",
+            "corroborate",
+            "underscore",
+            "consequently",
+            "warrant",
+            "empirical"
+          ],
+          "teacher_move": "Push students to explain the warrant—why their chosen evidence actually proves the claim rather than merely restating the quote or data."
+        }
+      },
+      "unit_example_frame": "I claim the [median / mean] is the better center because [reason].",
+      "cross_subject_bridge_note": "Directly aligns with Grade 6 IQWST Ecology population graphs and Grade 6 Wit & Wisdom evidence claims.",
+      "l1_watchouts": [
+        {
+          "l1_group": "Spanish speakers",
+          "friction_point": "'Media' means the mean, and 'mediana' sounds like 'medium', so students mix up the mean and the median.",
+          "quick_fix": "Link 'mediana' to the middle strip of a road, and say 'media' only when you add and divide."
+        },
+        {
+          "l1_group": "All multilingual learners",
+          "friction_point": "The word 'data' is used with 'are' in math but often with 'is' in speech, so students mix the two.",
+          "quick_fix": "Model 'the data are' every time and have students repeat it with the frame before they write."
+        }
+      ],
+      "tier2_tier3_vocab": [
+        {
+          "term": "statistical question",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "a question that expects many different answers because the data will vary",
+          "kid_def": "a question that expects many different answers because the data will vary",
+          "example": "'How many minutes do students walk to school?' is a statistical question.",
+          "nonexample": "'How tall is Ms. Rivera?' is not a statistical question because it has one answer.",
+          "cognate_es": "pregunta estadística",
+          "cognate_hint": "Spanish: pregunta estadística — Cognate pair: pregunta / estadística.",
+          "family": [
+            "statistics",
+            "question"
+          ],
+          "cue": "A student holding a survey clipboard with many different answers.",
+          "icon": null
+        },
+        {
+          "term": "distribution",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "the way data values are spread out or grouped on a graph",
+          "kid_def": "the way data values are spread out or grouped on a graph",
+          "example": "The distribution shows that most students walk between 5 and 10 minutes.",
+          "nonexample": "One single number is not a distribution because it shows no spread.",
+          "cognate_es": "distribución",
+          "cognate_hint": "Spanish: distribución — Cognate: sounds and means almost the same.",
+          "family": [
+            "distribute"
+          ],
+          "cue": "Dots piled up on a number line like a small hill.",
+          "icon": null
+        },
+        {
+          "term": "dot plot",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "a graph that shows each data value as a dot above a number line",
+          "kid_def": "a graph that shows each data value as a dot above a number line",
+          "example": "On the dot plot, each dot is one student.",
+          "nonexample": "A circle graph is not a dot plot because it has no dots on a number line.",
+          "cognate_es": "diagrama de puntos",
+          "cognate_hint": "Spanish: diagrama de puntos — Not a cognate. 'Gráfica de puntos' is also used.",
+          "family": [
+            "dot",
+            "plot"
+          ],
+          "cue": "Stacks of dots above the numbers 4 to 8.",
+          "icon": null
+        },
+        {
+          "term": "histogram",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "a graph that uses bars with no gaps to show how many values fall in equal-sized groups",
+          "kid_def": "a graph that uses bars with no gaps to show how many values fall in equal-sized groups",
+          "example": "The tallest bar on the histogram is the 10 to 14 minute group.",
+          "nonexample": "A bar graph of favorite colors is not a histogram because colors are not number groups.",
+          "cognate_es": "histograma",
+          "cognate_hint": "Spanish: histograma — Cognate: sounds and means almost the same.",
+          "family": [
+            "histograms"
+          ],
+          "cue": "Touching bars of different heights over number groups.",
+          "icon": null
+        },
+        {
+          "term": "median",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "the middle value when the data are listed in order",
+          "kid_def": "the middle value when the data are listed in order",
+          "example": "The median of 3, 4, 4, 5, 9 is 4.",
+          "nonexample": "The median is not the biggest value; it is in the middle of the ordered list.",
+          "cognate_es": "mediana",
+          "cognate_hint": "Spanish: mediana — Cognate. Think of 'mediana' as the middle strip of a road.",
+          "family": [
+            "medians",
+            "medium"
+          ],
+          "cue": "A road with a bright strip down the middle.",
+          "icon": null
+        },
+        {
+          "term": "mean",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "the sum of all the values divided by how many values there are",
+          "kid_def": "the sum of all the values divided by how many values there are",
+          "example": "The mean of 4, 6, and 8 is 6.",
+          "nonexample": "The word 'mean' in a story can describe someone unkind, but that is not the math word.",
+          "cognate_es": "media",
+          "cognate_hint": "Spanish: media — Not a cognate. 'Media' is the mean; 'promedio' is the everyday word for average.",
+          "family": [
+            "average"
+          ],
+          "cue": "Blocks of different heights leveled into equal stacks.",
+          "icon": null
+        },
+        {
+          "term": "outlier",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "a value that is far away from the rest of the data",
+          "kid_def": "a value that is far away from the rest of the data",
+          "example": "A walk time of 30 minutes is an outlier when the rest are 5 to 10 minutes.",
+          "nonexample": "A value in the middle of a cluster is not an outlier because it is close to the others.",
+          "cognate_es": "valor atípico",
+          "cognate_hint": "Spanish: valor atípico — Not a cognate. Some books say 'valor extremo'.",
+          "family": [
+            "outliers"
+          ],
+          "cue": "One lonely dot far to the right of a group of dots.",
+          "icon": null
+        },
+        {
+          "term": "variability",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "how spread out the data values are",
+          "kid_def": "how spread out the data values are",
+          "example": "Data that are far apart have a lot of variability.",
+          "nonexample": "Five values that are all 7 have no variability because nothing is spread out.",
+          "cognate_es": "variabilidad",
+          "cognate_hint": "Spanish: variabilidad — Cognate: sounds and means almost the same.",
+          "family": [
+            "vary",
+            "variable"
+          ],
+          "cue": "Two dot plots, one tight and one stretched wide.",
+          "icon": null
+        },
+        {
+          "term": "interquartile range",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "how far apart the middle half of the data is spread",
+          "kid_def": "how far apart the middle half of the data is spread",
+          "example": "The interquartile range of the data is 4.",
+          "nonexample": "The distance from the lowest to the highest value is the range, not the interquartile range.",
+          "cognate_es": "rango intercuartílico",
+          "cognate_hint": "Spanish: rango intercuartílico — Cognate pair: rango / intercuartílico.",
+          "family": [
+            "quartile",
+            "range"
+          ],
+          "cue": "The box part of a box plot highlighted in color.",
+          "icon": null
+        },
+        {
+          "term": "box plot",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "a graph that shows the lowest value, the quartiles, the middle value, and the highest value",
+          "kid_def": "a graph that shows the lowest value, the quartiles, the middle value, and the highest value",
+          "example": "A box plot shows the median as a line inside the box.",
+          "nonexample": "A dot plot shows every value, so it is not a box plot.",
+          "cognate_es": "diagrama de caja",
+          "cognate_hint": "Spanish: diagrama de caja — Also called 'diagrama de caja y bigotes' in many schools.",
+          "family": [
+            "box",
+            "plot"
+          ],
+          "cue": "A box with a line in the middle and whiskers on each side.",
+          "icon": null
+        }
+      ],
+      "language_exit_ticket_json": {
+        "wida_klu": "Argue",
+        "blueprint_id": "argue-claim-evidence",
+        "prompt": "Data: 4, 5, 5, 6, 40. Which is the better center, the mean or the median? Use evidence.",
+        "target_frame": "I claim the ___ is the better center, because ___. According to the data, ___.",
+        "model": "I claim the median is the better center, because the outlier 40 pulls the mean up to 12. According to the data, the median is 5, which is close to most values.",
+        "required_vocab": [
+          "median",
+          "mean",
+          "outlier"
+        ],
+        "look_fors": [
+          "Makes a clear claim and cites correct evidence, such as the median and the outlier, in two or more sentences."
+        ],
+        "quick_rubric": {
+          "emerging": "Names a center with a word bank or a labeled dot plot.",
+          "developing": "Uses the frame to make a claim with one correct number.",
+          "proficient": "Makes a clear claim and cites correct evidence, such as the median and the outlier, in two or more sentences."
+        }
+      },
+      "mentor_sentence_unpacking": {
+        "mentor_sentence": "I claim the median is the better center, because the outlier of 90 minutes pulls the mean up, as shown by the dot plot.",
+        "gist": "The speaker makes a claim about the data and backs it up with evidence from a graph.",
+        "chunks": [
+          {
+            "text": "I claim the median is the better center,",
+            "role": "The claim",
+            "color_token": "concept",
+            "student_question": "What does the speaker say is the better center?"
+          },
+          {
+            "text": "because",
+            "role": "The reason signal",
+            "color_token": "connector",
+            "student_question": "Which word tells you a reason is coming?"
+          },
+          {
+            "text": "the outlier of 90 minutes pulls the mean up,",
+            "role": "The reason",
+            "color_token": "precision",
+            "student_question": "What does the outlier do to the mean?"
+          },
+          {
+            "text": "as shown by the dot plot.",
+            "role": "The evidence",
+            "color_token": "evidence",
+            "student_question": "Where can you see the proof?"
+          }
+        ]
+      },
+      "lesson_arc": [
+        {
+          "phase": "Launch",
+          "minutes": 10,
+          "focus": "Hook with listening and a mystery word",
+          "activities": [
+            "Crab Trap Counts",
+            "Mystery Math Word"
+          ]
+        },
+        {
+          "phase": "Build words",
+          "minutes": 15,
+          "focus": "Vocabulary and word sorts",
+          "activities": [
+            "Word Match Showdown",
+            "Center, Spread, or Display?",
+            "Fill the Gaps: Band Practice"
+          ]
+        },
+        {
+          "phase": "Talk it out",
+          "minutes": 15,
+          "focus": "Partner talk and information gap",
+          "activities": [
+            "Claim and Proof",
+            "Team Stat Swap"
+          ]
+        },
+        {
+          "phase": "Read and write",
+          "minutes": 20,
+          "focus": "Close reading and writing",
+          "activities": [
+            "Which Center Tells the Truth?",
+            "Build a Dot Plot",
+            "Link It Up",
+            "Fix the Mistake",
+            "Variability Showdown"
+          ]
+        }
+      ],
+      "interactive_cloze_items": [
+        {
+          "sentence_with_blank": "'How many minutes do students walk to school?' is a _____.",
+          "answer": "statistical question",
+          "hint": "Spanish: pregunta estadística — a question that expects many different answers because the data will vary",
+          "distractor_pool": [
+            "distribution",
+            "dot plot",
+            "histogram"
+          ]
+        },
+        {
+          "sentence_with_blank": "The _____ shows that most students walk between 5 and 10 minutes.",
+          "answer": "distribution",
+          "hint": "Spanish: distribución — the way data values are spread out or grouped on a graph",
+          "distractor_pool": [
+            "statistical question",
+            "dot plot",
+            "histogram"
+          ]
+        },
+        {
+          "sentence_with_blank": "On the _____, each dot is one student.",
+          "answer": "dot plot",
+          "hint": "Spanish: diagrama de puntos — a graph that shows each data value as a dot above a number line",
+          "distractor_pool": [
+            "statistical question",
+            "distribution",
+            "histogram"
+          ]
+        },
+        {
+          "sentence_with_blank": "The tallest bar on the _____ is the 10 to 14 minute group.",
+          "answer": "histogram",
+          "hint": "Spanish: histograma — a graph that uses bars with no gaps to show how many values fall in equal-sized groups",
+          "distractor_pool": [
+            "statistical question",
+            "distribution",
+            "dot plot"
+          ]
+        },
+        {
+          "sentence_with_blank": "The _____ of 3, 4, 4, 5, 9 is 4.",
+          "answer": "median",
+          "hint": "Spanish: mediana — the middle value when the data are listed in order",
+          "distractor_pool": [
+            "statistical question",
+            "distribution",
+            "dot plot"
+          ]
+        },
+        {
+          "sentence_with_blank": "The _____ of 4, 6, and 8 is 6.",
+          "answer": "mean",
+          "hint": "Spanish: media — the sum of all the values divided by how many values there are",
+          "distractor_pool": [
+            "statistical question",
+            "distribution",
+            "dot plot"
+          ]
+        },
+        {
+          "sentence_with_blank": "A walk time of 30 minutes is an _____ when the rest are 5 to 10 minutes.",
+          "answer": "outlier",
+          "hint": "Spanish: valor atípico — a value that is far away from the rest of the data",
+          "distractor_pool": [
+            "statistical question",
+            "distribution",
+            "dot plot"
+          ]
+        },
+        {
+          "sentence_with_blank": "Data that are far apart have a lot of _____.",
+          "answer": "variability",
+          "hint": "Spanish: variabilidad — how spread out the data values are",
+          "distractor_pool": [
+            "statistical question",
+            "distribution",
+            "dot plot"
+          ]
+        },
+        {
+          "sentence_with_blank": "The _____ of the data is 4.",
+          "answer": "interquartile range",
+          "hint": "Spanish: rango intercuartílico — how far apart the middle half of the data is spread",
+          "distractor_pool": [
+            "statistical question",
+            "distribution",
+            "dot plot"
+          ]
+        },
+        {
+          "sentence_with_blank": "A _____ shows the median as a line inside the box.",
+          "answer": "box plot",
+          "hint": "Spanish: diagrama de caja — a graph that shows the lowest value, the quartiles, the middle value, and the highest value",
+          "distractor_pool": [
+            "statistical question",
+            "distribution",
+            "dot plot"
+          ]
+        }
+      ],
+      "partner_talk_protocol": {
+        "protocol_name": "Claim and Proof",
+        "role_a_title": "Claim Maker",
+        "role_a_prompt": "I claim the ___ is better because ___.",
+        "role_b_title": "Evidence Checker",
+        "role_b_prompt": "What does the outlier do to the mean?",
+        "talk_moves": [
+          {
+            "label": "Say more",
+            "stem": "Can you tell me more about ___?"
+          },
+          {
+            "label": "Show me",
+            "stem": "Can you show me where ___ is in the graph?"
+          },
+          {
+            "label": "Cite it",
+            "stem": "According to the data, ___. Do you agree?"
+          }
+        ]
+      },
+      "common_language_misconception": {
+        "misconception_pattern": "Students call the middle number in the list the median without putting the data in order first.",
+        "teacher_redirect": "Ask 'Is your list in order?' before 'What is in the middle?' and have them say the ordered list aloud."
+      }
+    }
+  ],
+  "activities": [
+    {
+      "id": "g6-math-u6-s1",
+      "unit_id": "g6-math-u6",
+      "activity_order": 1,
+      "title": "Crab Trap Counts",
+      "domain": "Listening",
+      "activity_type": "dictogloss",
+      "grouping": "Partners",
+      "duration_minutes": 12,
+      "mission": "Listen to the story twice, then rebuild it with your partner using words like “dot plot” and “distribution”.",
+      "student_prompt": "Listen to the story twice, then rebuild it with your partner using words like “dot plot” and “distribution”."
+    },
+    {
+      "id": "g6-math-u6-s2",
+      "unit_id": "g6-math-u6",
+      "activity_order": 2,
+      "title": "Word Match Showdown",
+      "domain": "Vocabulary",
+      "activity_type": "match",
+      "grouping": "Solo",
+      "duration_minutes": 8,
+      "mission": "Match 10 words, from “statistical question” to “box plot”, to their meanings.",
+      "student_prompt": "Match 10 words, from “statistical question” to “box plot”, to their meanings."
+    },
+    {
+      "id": "g6-math-u6-s3",
+      "unit_id": "g6-math-u6",
+      "activity_order": 3,
+      "title": "Center, Spread, or Display?",
+      "domain": "Vocabulary",
+      "activity_type": "word_sort",
+      "grouping": "Partners",
+      "duration_minutes": 8,
+      "mission": "Sort 12 words into “Measures of center”, “Measures of spread” and “Ways to display data”, then defend one choice to your partner.",
+      "student_prompt": "Sort 12 words into “Measures of center”, “Measures of spread” and “Ways to display data”, then defend one choice to your partner."
+    },
+    {
+      "id": "g6-math-u6-s4",
+      "unit_id": "g6-math-u6",
+      "activity_order": 4,
+      "title": "Mystery Math Word",
+      "domain": "Game",
+      "activity_type": "clue_game",
+      "grouping": "Small Group",
+      "duration_minutes": 10,
+      "mission": "Flip one clue at a time to guess all 9 words, starting with “I live in the middle of the line”.",
+      "student_prompt": "Flip one clue at a time to guess all 9 words, starting with “I live in the middle of the line”."
+    },
+    {
+      "id": "g6-math-u6-s5",
+      "unit_id": "g6-math-u6",
+      "activity_order": 5,
+      "title": "Claim and Proof",
+      "domain": "Speaking",
+      "activity_type": "talk_cards",
+      "grouping": "Partners",
+      "duration_minutes": 12,
+      "mission": "Take turns drawing a card. Make a claim and back it up with evidence, then your partner pushes your thinking with a move.",
+      "student_prompt": "Take turns drawing a card. Make a claim and back it up with evidence, then your partner pushes your thinking with a move."
+    },
+    {
+      "id": "g6-math-u6-s6",
+      "unit_id": "g6-math-u6",
+      "activity_order": 6,
+      "title": "Team Stat Swap",
+      "domain": "Speaking",
+      "activity_type": "info_gap",
+      "grouping": "Partners",
+      "duration_minutes": 12,
+      "mission": "Each of you holds secret facts about two data sets. Ask questions to find the missing facts, and no peeking!",
+      "student_prompt": "Each of you holds secret facts about two data sets. Ask questions to find the missing facts, and no peeking!"
+    },
+    {
+      "id": "g6-math-u6-s7",
+      "unit_id": "g6-math-u6",
+      "activity_order": 7,
+      "title": "Which Center Tells the Truth?",
+      "domain": "Reading",
+      "activity_type": "read_annotate",
+      "grouping": "Solo",
+      "duration_minutes": 12,
+      "mission": "Read Zayn and Priya's debate like a detective. Mark the claim and evidence words and the math words, then answer the questions.",
+      "student_prompt": "Read Zayn and Priya's debate like a detective. Mark the claim and evidence words and the math words, then answer the questions."
+    },
+    {
+      "id": "g6-math-u6-s8",
+      "unit_id": "g6-math-u6",
+      "activity_order": 8,
+      "title": "Build a Dot Plot",
+      "domain": "Game",
+      "activity_type": "sequence",
+      "grouping": "Partners",
+      "duration_minutes": 8,
+      "mission": "Put the steps in order to build a dot plot, then use the signal words to say them aloud.",
+      "student_prompt": "Put the steps in order to build a dot plot, then use the signal words to say them aloud."
+    },
+    {
+      "id": "g6-math-u6-s9",
+      "unit_id": "g6-math-u6",
+      "activity_order": 9,
+      "title": "Fill the Gaps: Band Practice",
+      "domain": "Reading",
+      "activity_type": "cloze",
+      "grouping": "Solo",
+      "duration_minutes": 8,
+      "mission": "Choose the right math word for every gap in the band practice report.",
+      "student_prompt": "Choose the right math word for every gap in the band practice report."
+    },
+    {
+      "id": "g6-math-u6-s10",
+      "unit_id": "g6-math-u6",
+      "activity_order": 10,
+      "title": "Link It Up",
+      "domain": "Writing",
+      "activity_type": "sentence_combine",
+      "grouping": "Partners",
+      "duration_minutes": 10,
+      "mission": "Use “because”, “so” and “according to” to join 4 pairs of short sentences, starting with “I chose the median”.",
+      "student_prompt": "Use “because”, “so” and “according to” to join 4 pairs of short sentences, starting with “I chose the median”."
+    },
+    {
+      "id": "g6-math-u6-s11",
+      "unit_id": "g6-math-u6",
+      "activity_order": 11,
+      "title": "Fix the Mistake",
+      "domain": "Writing",
+      "activity_type": "error_analysis",
+      "grouping": "Partners",
+      "duration_minutes": 10,
+      "mission": "Find the mistake in each of 4 sentences, starting with “The median is the number that appears most often”, and pick the best fix.",
+      "student_prompt": "Find the mistake in each of 4 sentences, starting with “The median is the number that appears most often”, and pick the best fix."
+    },
+    {
+      "id": "g6-math-u6-s12",
+      "unit_id": "g6-math-u6",
+      "activity_order": 12,
+      "title": "Variability Showdown",
+      "domain": "Writing",
+      "activity_type": "write_scaffold",
+      "grouping": "Solo",
+      "duration_minutes": 15,
+      "mission": "Write a short claim that says which class has more variability and prove it with data.",
+      "student_prompt": "Write a short claim that says which class has more variability and prove it with data."
+    },
+    {
+      "id": "g6-math-u6-s13",
+      "unit_id": "g6-math-u6",
+      "activity_order": 13,
+      "title": "Meaning Detectives",
+      "domain": "Listening",
+      "activity_type": "listen_and_show",
+      "grouping": "Solo",
+      "duration_minutes": 7,
+      "mission": "Hear 6 meanings and tap the word for each one. The words include statistical question, distribution, dot plot.",
+      "student_prompt": "Hear 6 meanings and tap the word for each one. The words include statistical question, distribution, dot plot."
+    },
+    {
+      "id": "g6-math-u6-s14",
+      "unit_id": "g6-math-u6",
+      "activity_order": 14,
+      "title": "Sort by Ear",
+      "domain": "Listening",
+      "activity_type": "listen_and_show",
+      "grouping": "Solo",
+      "duration_minutes": 10,
+      "mission": "Hear 8 items and tap the group each one belongs in: Measures of center, Measures of spread, Ways to display data.",
+      "student_prompt": "Hear 8 items and tap the group each one belongs in: Measures of center, Measures of spread, Ways to display data."
+    }
+  ],
+  "cross_subject_transfers": [
+    {
+      "unit_id": "g6-ela-u4",
+      "grade": "6",
+      "subject": "ELA",
+      "curriculum_name": "Wit & Wisdom",
+      "unit_number": 4,
+      "unit_title": "Courage in Crisis",
+      "blueprint_id": "argue-claim-evidence",
+      "wida_klu": "Argue",
+      "move_name": "State a Claim & Support with Evidence",
+      "unit_example_frame": "According to [text], [leader/figure] demonstrated true courage in crisis because [cited evidence].",
+      "cross_subject_bridge_note": "Transfers directly to Grade 6 IQWST Ecology claims (Where Have All the Creatures Gone?) and Ancient Civilizations evidence-based debates."
+    },
+    {
+      "unit_id": "g6-sci-u3",
+      "grade": "6",
+      "subject": "Science",
+      "curriculum_name": "IQWST",
+      "unit_number": 3,
+      "unit_title": "Where Have All the Creatures Gone?",
+      "blueprint_id": "argue-claim-evidence",
+      "wida_klu": "Argue",
+      "move_name": "State a Claim & Support with Evidence",
+      "unit_example_frame": "According to the population graph, the decline of [species] was caused by [factor] because [data evidence].",
+      "cross_subject_bridge_note": "Shares claim-evidence-reasoning directly with Grade 6 Wit & Wisdom (Courage in Crisis) and Grade 6 Reveal Math statistical data."
+    }
+  ],
+  "family_card": {
+    "unit_id": "g6-math-u6",
+    "en_summary": "Students build dot plots, histograms, and box plots to summarize real data using mean, median, and spread—and spot outliers.",
+    "es_summary": "Construimos diagramas de puntos, histogramas y diagramas de caja para describir datos con media, mediana y valores atípicos.",
+    "dinner_table_prompts": null,
+    "home_vocab_bridge": null,
+    "translations_json": {
+      "en": {
+        "title": "Grade 6 Math: Statistics & Data Distributions",
+        "summary": "Students build dot plots, histograms, and box plots to summarize real data using mean, median, and spread—and spot outliers.",
+        "dinner_question": "If one person in a group has a much higher score than everyone else, should we use the mean or the median to describe the typical score?",
+        "key_words": [
+          "distribution",
+          "median",
+          "outlier",
+          "variability"
+        ]
+      },
+      "es": {
+        "title": "Grado 6 · Matemáticas: Estadística y distribuciones de datos",
+        "summary": "Construimos diagramas de puntos, histogramas y diagramas de caja para describir datos con media, mediana y valores atípicos.",
+        "dinner_question": "Si un dato es mucho más alto que todos los demás, ¿describe mejor el grupo la media o la mediana?",
+        "key_words": [
+          "distribution (distribución)",
+          "median (mediana)",
+          "outlier (valor atípico)",
+          "variability (variabilidad)"
+        ]
+      }
+    }
+  },
+  "studio": {
+    "essential_question": "How can data help you make a claim, and how do you prove that your claim is true?",
+    "can_do": {
+      "content": "I can ask statistical questions, display data, and compare the center and spread of data sets.",
+      "language": "I can make a claim and back it up with because, according to, and as shown by."
+    },
+    "mentor": {
+      "text": "I claim the median is the better center, because the outlier of 90 minutes pulls the mean up, as shown by the dot plot.",
+      "gist": "The speaker makes a claim about the data and backs it up with evidence from a graph.",
+      "chunks": [
+        {
+          "text": "I claim the median is the better center,",
+          "role": "The claim",
+          "tone": "concept",
+          "ask": "What does the speaker say is the better center?"
+        },
+        {
+          "text": "because",
+          "role": "The reason signal",
+          "tone": "connector",
+          "ask": "Which word tells you a reason is coming?"
+        },
+        {
+          "text": "the outlier of 90 minutes pulls the mean up,",
+          "role": "The reason",
+          "tone": "precision",
+          "ask": "What does the outlier do to the mean?"
+        },
+        {
+          "text": "as shown by the dot plot.",
+          "role": "The evidence",
+          "tone": "evidence",
+          "ask": "Where can you see the proof?"
+        }
+      ]
+    },
+    "frames": {
+      "l1_2": [
+        "The median is [number].",
+        "The mean is [number].",
+        "[Number] is an outlier."
+      ],
+      "l3_4": [
+        "I claim the [median / mean] is the better center because [reason].",
+        "According to the data, [evidence].",
+        "The variability is [large / small] because the values are [close together / far apart]."
+      ],
+      "l5_6": [
+        "Since the data have an outlier, the [median / mean] and the [IQR / MAD] best summarize it, as shown by [evidence].",
+        "Although the mean is [number], the median is [number], which shows that [claim].",
+        "If the outlier were removed, then [change], which proves that [claim]."
+      ]
+    },
+    "connectors": [
+      "because",
+      "according to",
+      "as shown by",
+      "since",
+      "although",
+      "which shows that"
+    ],
+    "vocab": [
+      {
+        "term": "statistical question",
+        "tier": 3,
+        "pos": "noun",
+        "def": "a question that expects many different answers because the data will vary",
+        "example": "'How many minutes do students walk to school?' is a statistical question.",
+        "nonexample": "'How tall is Ms. Rivera?' is not a statistical question because it has one answer.",
+        "es": "pregunta estadística",
+        "es_note": "Cognate pair: pregunta / estadística.",
+        "family": [
+          "statistics",
+          "question"
+        ],
+        "cue": "A student holding a survey clipboard with many different answers."
+      },
+      {
+        "term": "distribution",
+        "tier": 3,
+        "pos": "noun",
+        "def": "the way data values are spread out or grouped on a graph",
+        "example": "The distribution shows that most students walk between 5 and 10 minutes.",
+        "nonexample": "One single number is not a distribution because it shows no spread.",
+        "es": "distribución",
+        "es_note": "Cognate: sounds and means almost the same.",
+        "family": [
+          "distribute"
+        ],
+        "cue": "Dots piled up on a number line like a small hill."
+      },
+      {
+        "term": "dot plot",
+        "tier": 3,
+        "pos": "noun",
+        "def": "a graph that shows each data value as a dot above a number line",
+        "example": "On the dot plot, each dot is one student.",
+        "nonexample": "A circle graph is not a dot plot because it has no dots on a number line.",
+        "es": "diagrama de puntos",
+        "es_note": "Not a cognate. 'Gráfica de puntos' is also used.",
+        "family": [
+          "dot",
+          "plot"
+        ],
+        "cue": "Stacks of dots above the numbers 4 to 8."
+      },
+      {
+        "term": "histogram",
+        "tier": 3,
+        "pos": "noun",
+        "def": "a graph that uses bars with no gaps to show how many values fall in equal-sized groups",
+        "example": "The tallest bar on the histogram is the 10 to 14 minute group.",
+        "nonexample": "A bar graph of favorite colors is not a histogram because colors are not number groups.",
+        "es": "histograma",
+        "es_note": "Cognate: sounds and means almost the same.",
+        "family": [
+          "histograms"
+        ],
+        "cue": "Touching bars of different heights over number groups."
+      },
+      {
+        "term": "median",
+        "tier": 3,
+        "pos": "noun",
+        "def": "the middle value when the data are listed in order",
+        "example": "The median of 3, 4, 4, 5, 9 is 4.",
+        "nonexample": "The median is not the biggest value; it is in the middle of the ordered list.",
+        "es": "mediana",
+        "es_note": "Cognate. Think of 'mediana' as the middle strip of a road.",
+        "family": [
+          "medians",
+          "medium"
+        ],
+        "cue": "A road with a bright strip down the middle."
+      },
+      {
+        "term": "mean",
+        "tier": 3,
+        "pos": "noun",
+        "def": "the sum of all the values divided by how many values there are",
+        "example": "The mean of 4, 6, and 8 is 6.",
+        "nonexample": "The word 'mean' in a story can describe someone unkind, but that is not the math word.",
+        "es": "media",
+        "es_note": "Not a cognate. 'Media' is the mean; 'promedio' is the everyday word for average.",
+        "family": [
+          "average"
+        ],
+        "cue": "Blocks of different heights leveled into equal stacks."
+      },
+      {
+        "term": "outlier",
+        "tier": 3,
+        "pos": "noun",
+        "def": "a value that is far away from the rest of the data",
+        "example": "A walk time of 30 minutes is an outlier when the rest are 5 to 10 minutes.",
+        "nonexample": "A value in the middle of a cluster is not an outlier because it is close to the others.",
+        "es": "valor atípico",
+        "es_note": "Not a cognate. Some books say 'valor extremo'.",
+        "family": [
+          "outliers"
+        ],
+        "cue": "One lonely dot far to the right of a group of dots."
+      },
+      {
+        "term": "variability",
+        "tier": 3,
+        "pos": "noun",
+        "def": "how spread out the data values are",
+        "example": "Data that are far apart have a lot of variability.",
+        "nonexample": "Five values that are all 7 have no variability because nothing is spread out.",
+        "es": "variabilidad",
+        "es_note": "Cognate: sounds and means almost the same.",
+        "family": [
+          "vary",
+          "variable"
+        ],
+        "cue": "Two dot plots, one tight and one stretched wide."
+      },
+      {
+        "term": "interquartile range",
+        "tier": 3,
+        "pos": "noun",
+        "def": "how far apart the middle half of the data is spread",
+        "example": "The interquartile range of the data is 4.",
+        "nonexample": "The distance from the lowest to the highest value is the range, not the interquartile range.",
+        "es": "rango intercuartílico",
+        "es_note": "Cognate pair: rango / intercuartílico.",
+        "family": [
+          "quartile",
+          "range"
+        ],
+        "cue": "The box part of a box plot highlighted in color."
+      },
+      {
+        "term": "box plot",
+        "tier": 3,
+        "pos": "noun",
+        "def": "a graph that shows the lowest value, the quartiles, the middle value, and the highest value",
+        "example": "A box plot shows the median as a line inside the box.",
+        "nonexample": "A dot plot shows every value, so it is not a box plot.",
+        "es": "diagrama de caja",
+        "es_note": "Also called 'diagrama de caja y bigotes' in many schools.",
+        "family": [
+          "box",
+          "plot"
+        ],
+        "cue": "A box with a line in the middle and whiskers on each side."
+      }
+    ],
+    "activities": [
+      {
+        "kind": "dictogloss",
+        "domain": "Listening",
+        "title": "Crab Trap Counts",
+        "minutes": 12,
+        "grouping": "Partners",
+        "mission": "Listen to the story twice, then rebuild it with your partner using words like “dot plot” and “distribution”.",
+        "tip": "Read at natural speed twice; students jot key words only, then rebuild in pairs.",
+        "materials": [],
+        "support": {
+          "l1_2": "Use the key words and draw a dot plot while you listen.",
+          "l3_4": "Write the key words you hear, then rebuild four or five sentences.",
+          "l5_6": "Rebuild the whole text and add one sentence about which center is better."
+        },
+        "payload": {
+          "text": "Tomas counts how many blue crabs he catches in a trap each day for seven days. His numbers are 4, 5, 5, 6, 6, 7, and 19. First, he draws a dot plot to see the distribution. Next, he sees that 19 is an outlier, because it is far from the rest. The median is 6, but the mean is about 7.4, so the outlier pulls the mean up.",
+          "key_words": [
+            "dot plot",
+            "distribution",
+            "outlier",
+            "median",
+            "mean"
+          ],
+          "frame": "First, Tomas ___. Next, he sees that ___ is an outlier. The median is ___, but the mean is ___.",
+          "checks": [
+            "Tomas counts crabs for seven days",
+            "he draws a dot plot to see the distribution",
+            "19 is an outlier because it is far from the rest",
+            "the median is 6 and the outlier pulls the mean up"
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u6-l03",
+            "sequence": 3,
+            "title": "Notice how the sentence works",
+            "how": "terms",
+            "terms": [
+              "median",
+              "mean",
+              "dot plot"
+            ]
+          },
+          {
+            "id": "g6-math-u6-l08",
+            "sequence": 8,
+            "title": "Show what you know",
+            "how": "terms",
+            "terms": [
+              "median",
+              "mean",
+              "dot plot"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "match",
+        "domain": "Vocabulary",
+        "title": "Word Match Showdown",
+        "minutes": 8,
+        "grouping": "Solo",
+        "mission": "Match 10 words, from “statistical question” to “box plot”, to their meanings.",
+        "tip": "Students can replay with the cue cards face-down to build recall.",
+        "materials": [],
+        "support": {
+          "l1_2": "Match the words you know first, then try the rest.",
+          "l3_4": "Match all pairs, then say each word in a sentence aloud.",
+          "l5_6": "Match all pairs, then write one sentence that uses two of the words."
+        },
+        "payload": {
+          "left_label": "Math word",
+          "right_label": "What it means",
+          "pairs": [
+            {
+              "l": "statistical question",
+              "r": "a question that expects many different answers"
+            },
+            {
+              "l": "distribution",
+              "r": "the way data values are spread out on a graph"
+            },
+            {
+              "l": "dot plot",
+              "r": "a graph with one dot for each value above a number line"
+            },
+            {
+              "l": "histogram",
+              "r": "a graph with touching bars that show how many values are in each group"
+            },
+            {
+              "l": "median",
+              "r": "the middle value when the data are in order"
+            },
+            {
+              "l": "mean",
+              "r": "the sum of the values divided by how many values there are"
+            },
+            {
+              "l": "outlier",
+              "r": "a value that is far away from the rest of the data"
+            },
+            {
+              "l": "variability",
+              "r": "how spread out the data values are"
+            },
+            {
+              "l": "interquartile range",
+              "r": "how far apart the middle half of the data is spread"
+            },
+            {
+              "l": "box plot",
+              "r": "a graph with a box and whiskers that shows the quartiles and the middle value"
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u6-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "terms",
+            "terms": [
+              "interquartile range",
+              "box plot",
+              "variability",
+              "outlier"
+            ]
+          },
+          {
+            "id": "g6-math-u6-l02",
+            "sequence": 2,
+            "title": "Say it with “dot plot”",
+            "how": "terms",
+            "terms": [
+              "dot plot",
+              "histogram",
+              "distribution",
+              "statistical question"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "word_sort",
+        "domain": "Vocabulary",
+        "title": "Center, Spread, or Display?",
+        "minutes": 8,
+        "grouping": "Partners",
+        "mission": "Sort 12 words into “Measures of center”, “Measures of spread” and “Ways to display data”, then defend one choice to your partner.",
+        "tip": "Listen for 'because' when partners defend a sort.",
+        "materials": [],
+        "support": {
+          "l1_2": "Sort the words you know first and leave the rest for later.",
+          "l3_4": "Sort all words and say 'I put ___ here because ___.'",
+          "l5_6": "Sort all words, then add one new word to each group."
+        },
+        "payload": {
+          "categories": [
+            {
+              "name": "Measures of center"
+            },
+            {
+              "name": "Measures of spread"
+            },
+            {
+              "name": "Ways to display data"
+            }
+          ],
+          "items": [
+            {
+              "text": "mean",
+              "cat": 0
+            },
+            {
+              "text": "median",
+              "cat": 0
+            },
+            {
+              "text": "typical value",
+              "cat": 0
+            },
+            {
+              "text": "middle value",
+              "cat": 0
+            },
+            {
+              "text": "range",
+              "cat": 1
+            },
+            {
+              "text": "interquartile range",
+              "cat": 1
+            },
+            {
+              "text": "mean absolute deviation",
+              "cat": 1
+            },
+            {
+              "text": "variability",
+              "cat": 1
+            },
+            {
+              "text": "dot plot",
+              "cat": 2
+            },
+            {
+              "text": "histogram",
+              "cat": 2
+            },
+            {
+              "text": "box plot",
+              "cat": 2
+            },
+            {
+              "text": "frequency table",
+              "cat": 2
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u6-l03",
+            "sequence": 3,
+            "title": "Notice how the sentence works",
+            "how": "terms",
+            "terms": [
+              "median",
+              "mean",
+              "histogram",
+              "dot plot"
+            ]
+          },
+          {
+            "id": "g6-math-u6-l08",
+            "sequence": 8,
+            "title": "Show what you know",
+            "how": "terms",
+            "terms": [
+              "median",
+              "mean",
+              "histogram",
+              "dot plot"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "clue_game",
+        "domain": "Game",
+        "title": "Mystery Math Word",
+        "minutes": 10,
+        "grouping": "Small Group",
+        "mission": "Flip one clue at a time to guess all 9 words, starting with “I live in the middle of the line”.",
+        "tip": "Fewer clues used earns more points; there is no clock.",
+        "materials": [],
+        "support": {
+          "l1_2": "Use the word bank and the picture cue to guess.",
+          "l3_4": "Try to guess before you open the third clue.",
+          "l5_6": "Write your own fourth clue for each card."
+        },
+        "payload": {
+          "cards": [
+            {
+              "term": "median",
+              "clues": [
+                "I live in the middle of the line.",
+                "Put the data in order, then find me.",
+                "Half of the values are below me."
+              ]
+            },
+            {
+              "term": "mean",
+              "clues": [
+                "Add everything up first.",
+                "Then divide by how many values there are.",
+                "I am also called the average."
+              ]
+            },
+            {
+              "term": "outlier",
+              "clues": [
+                "I am the lonely dot.",
+                "I sit far from all the others.",
+                "I can pull the average up or down."
+              ]
+            },
+            {
+              "term": "variability",
+              "clues": [
+                "Are the numbers close together or far apart?",
+                "Wide spread gives me a high amount.",
+                "Data that are all the same have none of me."
+              ]
+            },
+            {
+              "term": "dot plot",
+              "clues": [
+                "Every value gets its own dot.",
+                "I sit on a number line.",
+                "Repeated values make my dots stack up."
+              ]
+            },
+            {
+              "term": "histogram",
+              "clues": [
+                "I use bars with no gaps.",
+                "Each bar covers a group of values.",
+                "The taller the bar, the more values in that group."
+              ]
+            },
+            {
+              "term": "box plot",
+              "clues": [
+                "I look like a box with whiskers.",
+                "I show the quartiles and the middle value.",
+                "I use five numbers."
+              ]
+            },
+            {
+              "term": "statistical question",
+              "clues": [
+                "I expect different answers from different people.",
+                "'How tall are the students in our class?' is one of me.",
+                "'How tall is Ms. Rivera?' is not."
+              ]
+            },
+            {
+              "term": "interquartile range",
+              "clues": [
+                "I measure the spread of the middle half.",
+                "I am the third quartile minus the first quartile.",
+                "Outliers cannot stretch me much."
+              ]
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u6-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "terms",
+            "terms": [
+              "interquartile range",
+              "box plot",
+              "variability",
+              "outlier"
+            ]
+          },
+          {
+            "id": "g6-math-u6-l08",
+            "sequence": 8,
+            "title": "Show what you know",
+            "how": "terms",
+            "terms": [
+              "median",
+              "mean",
+              "histogram",
+              "dot plot"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "talk_cards",
+        "domain": "Speaking",
+        "title": "Claim and Proof",
+        "minutes": 12,
+        "grouping": "Partners",
+        "mission": "Take turns drawing a card. Make a claim and back it up with evidence, then your partner pushes your thinking with a move.",
+        "tip": "Listen for a claim first and a piece of evidence from the data second.",
+        "materials": [
+          "Partner role cards"
+        ],
+        "support": {
+          "l1_2": "Point to the data and use the first frame.",
+          "l3_4": "Give a reason with 'because' every turn.",
+          "l5_6": "Add 'according to' or 'as shown by' to cite your evidence."
+        },
+        "payload": {
+          "roles": {
+            "a": "Claim Maker",
+            "b": "Evidence Checker"
+          },
+          "cards": [
+            {
+              "prompt": "A data set has an outlier. Should you use the mean or the median? Make a claim.",
+              "starter": "I claim the ___ is better because ___.",
+              "follow_up": "What does the outlier do to the mean?"
+            },
+            {
+              "prompt": "Data: 3, 4, 4, 5, 9. Find the median and explain how you found it.",
+              "starter": "First I ___, then I ___, so the median is ___.",
+              "follow_up": "What would change if the data were 3, 4, 4, 5, 90?"
+            },
+            {
+              "prompt": "Team A scores 10, 10, 11, 12, 12. Team B scores 2, 6, 11, 16, 20. Both means are 11. Which team has more variability?",
+              "starter": "Team ___ has more variability because ___, as shown by ___.",
+              "follow_up": "How would the two dot plots look different?"
+            },
+            {
+              "prompt": "Is 'How many pets does each student in our school have?' a statistical question? Why?",
+              "starter": "It is a statistical question because ___.",
+              "follow_up": "How could you change it so it is not one?"
+            },
+            {
+              "prompt": "Your friend says the mean is always the best center. What do you say?",
+              "starter": "I disagree because ___, for example ___.",
+              "follow_up": "When would the median be better?"
+            },
+            {
+              "prompt": "How do you read a histogram to find the group with the most values?",
+              "starter": "The tallest bar shows ___, so ___.",
+              "follow_up": "Can you find each exact value from a histogram? Why or why not?"
+            }
+          ],
+          "moves": [
+            {
+              "label": "Say more",
+              "stem": "Can you tell me more about ___?"
+            },
+            {
+              "label": "Show me",
+              "stem": "Can you show me where ___ is in the graph?"
+            },
+            {
+              "label": "Cite it",
+              "stem": "According to the data, ___. Do you agree?"
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u6-l08",
+            "sequence": 8,
+            "title": "Show what you know",
+            "how": "uses",
+            "terms": [
+              "median",
+              "mean",
+              "histogram",
+              "dot plot"
+            ]
+          },
+          {
+            "id": "g6-math-u6-l02",
+            "sequence": 2,
+            "title": "Say it with “dot plot”",
+            "how": "uses",
+            "terms": [
+              "dot plot",
+              "histogram",
+              "statistical question"
+            ]
+          },
+          {
+            "id": "g6-math-u6-l01",
+            "sequence": 1,
+            "title": "Meet “statistical question” and “distribution”",
+            "how": "uses",
+            "terms": [
+              "statistical question"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "info_gap",
+        "domain": "Speaking",
+        "title": "Team Stat Swap",
+        "minutes": 12,
+        "grouping": "Partners",
+        "mission": "Each of you holds secret facts about two data sets. Ask questions to find the missing facts, and no peeking!",
+        "tip": "Partners must not show their cards; they ask and answer aloud.",
+        "materials": [
+          "Stat cards A and B"
+        ],
+        "support": {
+          "l1_2": "Use the ask frames word for word.",
+          "l3_4": "Ask in your own words, then repeat each answer back to check.",
+          "l5_6": "Check each fact by recomputing the median or range from the values."
+        },
+        "payload": {
+          "goal": "Fill in the values, the median, and the range for Set 1 and Set 2.",
+          "a": {
+            "title": "Analyst A",
+            "has": [
+              {
+                "k": "Set 1 values",
+                "v": "2, 4, 6, 8, 10"
+              },
+              {
+                "k": "Set 2 median",
+                "v": "5"
+              },
+              {
+                "k": "Set 1 range",
+                "v": "8"
+              }
+            ],
+            "needs": [
+              "Set 1 median",
+              "Set 2 values",
+              "Set 2 range"
+            ]
+          },
+          "b": {
+            "title": "Analyst B",
+            "has": [
+              {
+                "k": "Set 1 median",
+                "v": "6"
+              },
+              {
+                "k": "Set 2 values",
+                "v": "3, 5, 5, 5, 12"
+              },
+              {
+                "k": "Set 2 range",
+                "v": "9"
+              }
+            ],
+            "needs": [
+              "Set 1 values",
+              "Set 2 median",
+              "Set 1 range"
+            ]
+          },
+          "ask_frames": [
+            "What is the ___ of Set ___?",
+            "Can you repeat the ___, please?"
+          ],
+          "tell_frames": [
+            "The ___ of Set ___ is ___.",
+            "I am not sure. Let me look again."
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u6-l06",
+            "sequence": 6,
+            "title": "Ask and answer to find the facts",
+            "how": "uses"
+          }
+        ]
+      },
+      {
+        "kind": "read_annotate",
+        "domain": "Reading",
+        "title": "Which Center Tells the Truth?",
+        "minutes": 12,
+        "grouping": "Solo",
+        "mission": "Read Zayn and Priya's debate like a detective. Mark the claim and evidence words and the math words, then answer the questions.",
+        "tip": "Students highlight in two colors; the questions check the evidence.",
+        "materials": [],
+        "support": {
+          "l1_2": "Mark only the word 'because'.",
+          "l3_4": "Mark the claim and evidence words and the math words.",
+          "l5_6": "Mark everything, then rewrite one sentence with 'as shown by'."
+        },
+        "payload": {
+          "text": "Ms. Ortiz asks six students how many books they read this month. Their answers are 2, 3, 3, 4, 4, and 24. Zayn claims the mean is the best center, because the mean uses every value. The mean is about 6.7 books. Priya disagrees. According to the data, five of the six students read 4 books or fewer, so 6.7 is not typical. The median is 3.5 books, which is closer to what most students read. The value 24 is an outlier, so the median is the better center.",
+          "marks": [
+            {
+              "label": "Claim and evidence words",
+              "instruction": "Highlight the words that show a claim or evidence.",
+              "targets": [
+                "claims",
+                "because the mean uses every value",
+                "According to the data"
+              ]
+            },
+            {
+              "label": "Math words",
+              "instruction": "Highlight the math vocabulary.",
+              "targets": [
+                "mean",
+                "median",
+                "outlier",
+                "center"
+              ]
+            }
+          ],
+          "questions": [
+            {
+              "q": "Why does Zayn choose the mean?",
+              "options": [
+                "It uses every value.",
+                "It is always smaller.",
+                "It ignores the outlier."
+              ],
+              "answer": 0,
+              "why": "The text says the mean is best 'because the mean uses every value.'"
+            },
+            {
+              "q": "Why is 6.7 not typical?",
+              "options": [
+                "Six students is too few to find a mean.",
+                "Five of the six students read 4 books or fewer.",
+                "The mean is always wrong."
+              ],
+              "answer": 1,
+              "why": "Most students read 4 books or fewer, so 6.7 is higher than what most read."
+            },
+            {
+              "q": "Which phrase shows evidence from the data?",
+              "options": [
+                "Priya disagrees",
+                "is the better center",
+                "According to the data"
+              ],
+              "answer": 2,
+              "why": "'According to the data' introduces evidence."
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u6-l08",
+            "sequence": 8,
+            "title": "Show what you know",
+            "how": "terms",
+            "terms": [
+              "median",
+              "mean"
+            ]
+          },
+          {
+            "id": "g6-math-u6-l03",
+            "sequence": 3,
+            "title": "Notice how the sentence works",
+            "how": "terms",
+            "terms": [
+              "median",
+              "mean"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "sequence",
+        "domain": "Game",
+        "title": "Build a Dot Plot",
+        "minutes": 8,
+        "grouping": "Partners",
+        "mission": "Put the steps in order to build a dot plot, then use the signal words to say them aloud.",
+        "tip": "Partners read the steps aloud and use the signal words to explain the order.",
+        "materials": [],
+        "support": {
+          "l1_2": "Find the step that starts with a number line first.",
+          "l3_4": "Order all steps, then retell them with the signal words.",
+          "l5_6": "Order the steps, then explain why each step must come where it does."
+        },
+        "payload": {
+          "title": "How to build a dot plot",
+          "steps": [
+            "First, draw a number line that covers the lowest to the highest value.",
+            "Next, mark equal spaces and label the number line.",
+            "Then place one dot above the number for each data value.",
+            "After that, stack the dots when a value repeats.",
+            "Finally, add a title and describe the distribution."
+          ],
+          "signals": [
+            "First",
+            "Next",
+            "Then",
+            "After that",
+            "Finally"
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u6-l02",
+            "sequence": 2,
+            "title": "Say it with “dot plot”",
+            "how": "terms",
+            "terms": [
+              "dot plot",
+              "distribution"
+            ]
+          },
+          {
+            "id": "g6-math-u6-l07",
+            "sequence": 7,
+            "title": "Give a reason for “dot plot”",
+            "how": "terms",
+            "terms": [
+              "dot plot",
+              "distribution"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "cloze",
+        "domain": "Reading",
+        "title": "Fill the Gaps: Band Practice",
+        "minutes": 8,
+        "grouping": "Solo",
+        "mission": "Choose the right math word for every gap in the band practice report.",
+        "tip": "Two bank words are extras, and students must reject them.",
+        "materials": [],
+        "support": {
+          "l1_2": "Read each sentence aloud and try each word.",
+          "l3_4": "Fill all gaps, then check that every sentence still makes sense.",
+          "l5_6": "Fill all gaps, then replace one answer with a phrase that means the same."
+        },
+        "payload": {
+          "text": "Ms. Park's band students practice 20, 22, 25, 25, 28, 30, and 90 minutes. A {1} shows each value as a dot above a number line. The value 90 is an {2} because it is far from the rest. The {3} is 25, the middle value. The {4} is about 34.3, because the outlier pulls it up. The data are spread out, so the {5} is large.",
+          "answers": [
+            "dot plot",
+            "outlier",
+            "median",
+            "mean",
+            "variability"
+          ],
+          "bank": [
+            "dot plot",
+            "outlier",
+            "median",
+            "mean",
+            "variability",
+            "histogram",
+            "box plot"
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u6-l08",
+            "sequence": 8,
+            "title": "Show what you know",
+            "how": "terms",
+            "terms": [
+              "median",
+              "mean",
+              "histogram",
+              "dot plot"
+            ]
+          },
+          {
+            "id": "g6-math-u6-l03",
+            "sequence": 3,
+            "title": "Notice how the sentence works",
+            "how": "terms",
+            "terms": [
+              "median",
+              "mean",
+              "histogram",
+              "dot plot"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "sentence_combine",
+        "domain": "Writing",
+        "title": "Link It Up",
+        "minutes": 10,
+        "grouping": "Partners",
+        "mission": "Use “because”, “so” and “according to” to join 4 pairs of short sentences, starting with “I chose the median”.",
+        "tip": "Compare combinations; more than one correct answer is possible.",
+        "materials": [],
+        "support": {
+          "l1_2": "Copy the model, then change the numbers.",
+          "l3_4": "Combine using the connector and read it aloud.",
+          "l5_6": "Combine, then move the connector to the start of the sentence."
+        },
+        "payload": {
+          "items": [
+            {
+              "sentences": [
+                "I chose the median.",
+                "The data have an outlier."
+              ],
+              "connector": "because",
+              "model": "I chose the median because the data have an outlier."
+            },
+            {
+              "sentences": [
+                "The dots are close together.",
+                "The variability is small."
+              ],
+              "connector": "so",
+              "model": "The dots are close together, so the variability is small."
+            },
+            {
+              "sentences": [
+                "Most values are near 5.",
+                "The dot plot shows this."
+              ],
+              "connector": "according to",
+              "model": "According to the dot plot, most values are near 5."
+            },
+            {
+              "sentences": [
+                "The mean is about 7.4.",
+                "The median is 6."
+              ],
+              "connector": "although",
+              "model": "Although the mean is about 7.4, the median is 6."
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u6-l04",
+            "sequence": 4,
+            "title": "Join ideas around “outlier”",
+            "how": "uses",
+            "terms": [
+              "outlier",
+              "variability",
+              "mean",
+              "median"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "error_analysis",
+        "domain": "Writing",
+        "title": "Fix the Mistake",
+        "minutes": 10,
+        "grouping": "Partners",
+        "mission": "Find the mistake in each of 4 sentences, starting with “The median is the number that appears most often”, and pick the best fix.",
+        "tip": "Press for the reason a fix works, not just which one is right.",
+        "materials": [],
+        "support": {
+          "l1_2": "Look at the key word in each sentence first.",
+          "l3_4": "Say why each wrong choice does not work.",
+          "l5_6": "Write your own sentence with the same mistake, then fix it."
+        },
+        "payload": {
+          "items": [
+            {
+              "wrong": "The median is the number that appears most often.",
+              "options": [
+                "The median is the largest value.",
+                "The median is the sum of all the values.",
+                "The median is the middle value when the data are in order."
+              ],
+              "answer": 2,
+              "why": "The median is the middle of the ordered list, not the most common value.",
+              "type": "wrong word"
+            },
+            {
+              "wrong": "The median of 7, 2, 9 is 2 because 2 is in the middle of the list.",
+              "options": [
+                "I ordered the values 2, 7, 9, so the median is 7.",
+                "I ordered the values 2, 7, 9, so the median is 9.",
+                "I added the values, so the median is 18."
+              ],
+              "answer": 0,
+              "why": "Order the data first. In 2, 7, 9, the middle value is 7.",
+              "type": "skipped a step"
+            },
+            {
+              "wrong": "The dot at 30 is an outlier, so the data have no variability.",
+              "options": [
+                "The outlier makes the variability smaller because it is a big number.",
+                "The outlier makes the variability larger because it is far from the other values.",
+                "The outlier has no effect on anything."
+              ],
+              "answer": 1,
+              "why": "A value far from the rest spreads the data out, so variability gets larger.",
+              "type": "wrong reason"
+            },
+            {
+              "wrong": "The mean of 4, 6, and 8 is 18 because I added them.",
+              "options": [
+                "The mean of 4, 6, and 8 is 6 because I added them to get 18 and divided by 3.",
+                "The mean of 4, 6, and 8 is 6 because 6 is the biggest value.",
+                "The mean of 4, 6, and 8 is 9 because I divided by 2."
+              ],
+              "answer": 0,
+              "why": "The mean needs a second step: divide the sum, 18, by how many values, 3.",
+              "type": "missing step"
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u6-l04",
+            "sequence": 4,
+            "title": "Join ideas around “outlier”",
+            "how": "terms",
+            "terms": [
+              "outlier",
+              "variability",
+              "mean",
+              "median"
+            ]
+          },
+          {
+            "id": "g6-math-u6-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "uses",
+            "terms": [
+              "variability",
+              "outlier"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "write_scaffold",
+        "domain": "Writing",
+        "title": "Variability Showdown",
+        "minutes": 15,
+        "grouping": "Solo",
+        "mission": "Write a short claim that says which class has more variability and prove it with data.",
+        "tip": "Score with the checklist; the model is a target, not a script.",
+        "materials": [],
+        "support": {
+          "l1_2": "Use the frame for each part and look at the lowest and highest values.",
+          "l3_4": "Write all three parts and use 'because' once.",
+          "l5_6": "Write all three parts, add 'according to', and cite both ranges."
+        },
+        "payload": {
+          "prompt": "Two classes recorded how many minutes students walk to school. Class A: 5, 6, 7, 8, 9, 10, 30. Class B: 6, 7, 7, 8, 8, 9, 9. Claim which class has more variability, and prove it.",
+          "structure": [
+            {
+              "part": "Claim",
+              "frame": "Class ___ has more variability because ___."
+            },
+            {
+              "part": "Evidence",
+              "frame": "According to the data, Class A ranges from ___ to ___, whereas Class B ranges from ___ to ___."
+            },
+            {
+              "part": "Reasoning",
+              "frame": "The ranges are ___ and ___, so ___."
+            }
+          ],
+          "word_bank": [
+            "variability",
+            "outlier",
+            "range",
+            "according to",
+            "whereas",
+            "because",
+            "distribution",
+            "median"
+          ],
+          "checklist": [
+            "I made a claim about one class.",
+            "I cited numbers from the data.",
+            "I used because or according to.",
+            "I used at least three math words."
+          ],
+          "model": "Class A has more variability because its data are spread farther apart. According to the data, Class A ranges from 5 to 30 minutes, whereas Class B ranges from 6 to 9 minutes. The outlier of 30 makes Class A's range 25, while Class B's range is only 3."
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u6-l04",
+            "sequence": 4,
+            "title": "Join ideas around “outlier”",
+            "how": "uses",
+            "terms": [
+              "outlier",
+              "variability",
+              "median"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "listen_and_show",
+        "domain": "Listening",
+        "title": "Meaning Detectives",
+        "minutes": 7,
+        "grouping": "Solo",
+        "mission": "Hear 6 meanings and tap the word for each one. The words include statistical question, distribution, dot plot.",
+        "tip": "Solo practice on a device with sound or headphones. Students replay and slow the voice as often as they like; there is no timer.",
+        "materials": [],
+        "support": {
+          "l1_2": "Keep the words on the screen and tap Listen as many times as you like.",
+          "l3_4": "Listen with the words hidden. Show the words only to check what you heard.",
+          "l5_6": "Listen with the words hidden, then say why your choice fits."
+        },
+        "payload": {
+          "mode": "choose",
+          "transcript": "toggle",
+          "prompt": "Listen. Then tap the word that matches.",
+          "groupLabel": "Choices",
+          "items": [
+            {
+              "say": "A question that expects many different answers because the data will vary.",
+              "options": [
+                {
+                  "label": "outlier"
+                },
+                {
+                  "label": "statistical question"
+                },
+                {
+                  "label": "mean"
+                }
+              ],
+              "answer": 1,
+              "why": "“statistical question”: 'How many minutes do students walk to school?' is a statistical question.",
+              "from": "vocab:statistical question:def"
+            },
+            {
+              "say": "The way data values are spread out or grouped on a graph.",
+              "options": [
+                {
+                  "label": "statistical question"
+                },
+                {
+                  "label": "dot plot"
+                },
+                {
+                  "label": "distribution"
+                }
+              ],
+              "answer": 2,
+              "why": "“distribution”: The distribution shows that most students walk between 5 and 10 minutes.",
+              "from": "vocab:distribution:def"
+            },
+            {
+              "say": "A graph that shows each data value as a dot above a number line.",
+              "options": [
+                {
+                  "label": "statistical question"
+                },
+                {
+                  "label": "distribution"
+                },
+                {
+                  "label": "dot plot"
+                }
+              ],
+              "answer": 2,
+              "why": "“dot plot”: On the dot plot, each dot is one student.",
+              "from": "vocab:dot plot:def"
+            },
+            {
+              "say": "A graph that uses bars with no gaps to show how many values fall in equal-sized groups.",
+              "options": [
+                {
+                  "label": "statistical question"
+                },
+                {
+                  "label": "histogram"
+                },
+                {
+                  "label": "box plot"
+                }
+              ],
+              "answer": 1,
+              "why": "“histogram”: The tallest bar on the histogram is the 10 to 14 minute group.",
+              "from": "vocab:histogram:def"
+            },
+            {
+              "say": "The middle value when the data are listed in order.",
+              "options": [
+                {
+                  "label": "outlier"
+                },
+                {
+                  "label": "box plot"
+                },
+                {
+                  "label": "median"
+                }
+              ],
+              "answer": 2,
+              "why": "“median”: The median of 3, 4, 4, 5, 9 is 4.",
+              "from": "vocab:median:def"
+            },
+            {
+              "say": "The sum of all the values divided by how many values there are.",
+              "options": [
+                {
+                  "label": "distribution"
+                },
+                {
+                  "label": "mean"
+                },
+                {
+                  "label": "statistical question"
+                }
+              ],
+              "answer": 1,
+              "why": "“mean”: The mean of 4, 6, and 8 is 6.",
+              "from": "vocab:mean:def"
+            }
+          ]
+        },
+        "derived": {
+          "generator": "listening-lab",
+          "version": 1,
+          "status": "draft",
+          "source": "vocab[].def",
+          "notice": "Built from this unit's own words by a program. Draft: not yet reviewed by a teacher."
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u6-l02",
+            "sequence": 2,
+            "title": "Say it with “dot plot”",
+            "how": "terms",
+            "terms": [
+              "dot plot",
+              "histogram",
+              "distribution",
+              "statistical question"
+            ]
+          },
+          {
+            "id": "g6-math-u6-l07",
+            "sequence": 7,
+            "title": "Give a reason for “dot plot”",
+            "how": "terms",
+            "terms": [
+              "dot plot",
+              "histogram",
+              "distribution",
+              "statistical question"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "listen_and_show",
+        "domain": "Listening",
+        "title": "Sort by Ear",
+        "minutes": 10,
+        "grouping": "Solo",
+        "mission": "Hear 8 items and tap the group each one belongs in: Measures of center, Measures of spread, Ways to display data.",
+        "tip": "Solo practice on a device with sound or headphones. Students replay and slow the voice as often as they like; there is no timer.",
+        "materials": [],
+        "support": {
+          "l1_2": "Keep the words on the screen and tap Listen as many times as you like.",
+          "l3_4": "Listen with the words hidden. Show the words only to check what you heard.",
+          "l5_6": "Listen with the words hidden, then say why your choice fits."
+        },
+        "payload": {
+          "mode": "sort",
+          "transcript": "toggle",
+          "prompt": "Listen. Then tap the group where it belongs.",
+          "groupLabel": "Groups",
+          "items": [
+            {
+              "say": "mean absolute deviation",
+              "options": [
+                {
+                  "label": "Measures of center"
+                },
+                {
+                  "label": "Measures of spread"
+                },
+                {
+                  "label": "Ways to display data"
+                }
+              ],
+              "answer": 1,
+              "why": "“mean absolute deviation” goes in “Measures of spread”.",
+              "from": "word_sort:2:6"
+            },
+            {
+              "say": "typical value",
+              "options": [
+                {
+                  "label": "Measures of center"
+                },
+                {
+                  "label": "Measures of spread"
+                },
+                {
+                  "label": "Ways to display data"
+                }
+              ],
+              "answer": 0,
+              "why": "“typical value” goes in “Measures of center”.",
+              "from": "word_sort:2:2"
+            },
+            {
+              "say": "histogram",
+              "options": [
+                {
+                  "label": "Measures of center"
+                },
+                {
+                  "label": "Measures of spread"
+                },
+                {
+                  "label": "Ways to display data"
+                }
+              ],
+              "answer": 2,
+              "why": "“histogram” goes in “Ways to display data”.",
+              "from": "word_sort:2:9"
+            },
+            {
+              "say": "interquartile range",
+              "options": [
+                {
+                  "label": "Measures of center"
+                },
+                {
+                  "label": "Measures of spread"
+                },
+                {
+                  "label": "Ways to display data"
+                }
+              ],
+              "answer": 1,
+              "why": "“interquartile range” goes in “Measures of spread”.",
+              "from": "word_sort:2:5"
+            },
+            {
+              "say": "median",
+              "options": [
+                {
+                  "label": "Measures of center"
+                },
+                {
+                  "label": "Measures of spread"
+                },
+                {
+                  "label": "Ways to display data"
+                }
+              ],
+              "answer": 0,
+              "why": "“median” goes in “Measures of center”.",
+              "from": "word_sort:2:1"
+            },
+            {
+              "say": "dot plot",
+              "options": [
+                {
+                  "label": "Measures of center"
+                },
+                {
+                  "label": "Measures of spread"
+                },
+                {
+                  "label": "Ways to display data"
+                }
+              ],
+              "answer": 2,
+              "why": "“dot plot” goes in “Ways to display data”.",
+              "from": "word_sort:2:8"
+            },
+            {
+              "say": "range",
+              "options": [
+                {
+                  "label": "Measures of center"
+                },
+                {
+                  "label": "Measures of spread"
+                },
+                {
+                  "label": "Ways to display data"
+                }
+              ],
+              "answer": 1,
+              "why": "“range” goes in “Measures of spread”.",
+              "from": "word_sort:2:4"
+            },
+            {
+              "say": "mean",
+              "options": [
+                {
+                  "label": "Measures of center"
+                },
+                {
+                  "label": "Measures of spread"
+                },
+                {
+                  "label": "Ways to display data"
+                }
+              ],
+              "answer": 0,
+              "why": "“mean” goes in “Measures of center”.",
+              "from": "word_sort:2:0"
+            }
+          ]
+        },
+        "derived": {
+          "generator": "listening-lab",
+          "version": 1,
+          "status": "draft",
+          "source": "activities[2].payload (word_sort)",
+          "notice": "Built from this unit's own words by a program. Draft: not yet reviewed by a teacher."
+        },
+        "lessons": [
+          {
+            "id": "g6-math-u6-l03",
+            "sequence": 3,
+            "title": "Notice how the sentence works",
+            "how": "terms",
+            "terms": [
+              "median",
+              "mean",
+              "histogram",
+              "dot plot"
+            ]
+          },
+          {
+            "id": "g6-math-u6-l08",
+            "sequence": 8,
+            "title": "Show what you know",
+            "how": "terms",
+            "terms": [
+              "median",
+              "mean",
+              "histogram",
+              "dot plot"
+            ]
+          }
+        ]
+      }
+    ],
+    "exit_ticket": {
+      "prompt": "Data: 4, 5, 5, 6, 40. Which is the better center, the mean or the median? Use evidence.",
+      "frame": "I claim the ___ is the better center, because ___. According to the data, ___.",
+      "model": "I claim the median is the better center, because the outlier 40 pulls the mean up to 12. According to the data, the median is 5, which is close to most values.",
+      "rubric": {
+        "emerging": "Names a center with a word bank or a labeled dot plot.",
+        "developing": "Uses the frame to make a claim with one correct number.",
+        "proficient": "Makes a clear claim and cites correct evidence, such as the median and the outlier, in two or more sentences."
+      }
+    },
+    "watchouts": [
+      {
+        "group": "Spanish speakers",
+        "issue": "'Media' means the mean, and 'mediana' sounds like 'medium', so students mix up the mean and the median.",
+        "fix": "Link 'mediana' to the middle strip of a road, and say 'media' only when you add and divide."
+      },
+      {
+        "group": "All multilingual learners",
+        "issue": "The word 'data' is used with 'are' in math but often with 'is' in speech, so students mix the two.",
+        "fix": "Model 'the data are' every time and have students repeat it with the frame before they write."
+      }
+    ],
+    "misconception": {
+      "pattern": "Students call the middle number in the list the median without putting the data in order first.",
+      "redirect": "Ask 'Is your list in order?' before 'What is in the middle?' and have them say the ordered list aloud."
+    }
+  },
+  "module": null,
+  "provenance": {
+    "state": "draft",
+    "source": "draft_standards_based",
+    "pedagogy": "pending",
+    "language_qa": "pending",
+    "label": "Draft: generated from the unit's standards, not yet reviewed",
+    "notice": "Draft: not yet reviewed by a teacher or language specialist."
+  },
+  "family": {
+    "summary": {
+      "en": "Your child is learning to ask questions that need data, show the data on graphs, and describe the middle and the spread of the numbers. Then they use the data to make a claim and prove it. It matters when you compare prices, read sports stats, check the news, or decide if a claim like \"most students walk to school\" is true.",
+      "es": "Su hijo o hija está aprendiendo a hacer preguntas que necesitan datos, a mostrar los datos en gráficas y a describir el centro y la dispersión de los números. Luego usa los datos para hacer una afirmación y probarla. Sirve para comparar precios, leer estadísticas de deportes, entender las noticias o decidir si una afirmación como \"la mayoría de los estudiantes caminan a la escuela\" es cierta."
+    },
+    "goals": {
+      "en": [
+        "I can ask a question that has many different answers and collect data for it.",
+        "I can show data on a dot plot, a histogram or a box plot.",
+        "I can compare the center and the spread of two sets of data and back up my claim."
+      ],
+      "es": [
+        "Puedo hacer una pregunta con muchas respuestas distintas y reunir datos para responderla.",
+        "Puedo mostrar datos en un diagrama de puntos, un histograma o un diagrama de caja.",
+        "Puedo comparar el centro y la dispersión de dos conjuntos de datos y respaldar mi afirmación."
+      ]
+    },
+    "vocab": [
+      {
+        "term": "statistical question",
+        "def_es": "una pregunta que espera muchas respuestas distintas porque los datos varían",
+        "example_es": "¿Cuántos minutos caminan los estudiantes a la escuela? es una pregunta estadística."
+      },
+      {
+        "term": "distribution",
+        "def_es": "la forma en que los datos están repartidos o agrupados en una gráfica",
+        "example_es": "La distribución muestra que la mayoría camina entre 5 y 10 minutos."
+      },
+      {
+        "term": "dot plot",
+        "def_es": "una gráfica que muestra cada dato como un punto sobre una recta numérica",
+        "example_es": "En el diagrama de puntos, cada punto es un estudiante."
+      },
+      {
+        "term": "histogram",
+        "def_es": "una gráfica de barras sin espacios que muestra cuántos datos caen en grupos del mismo tamaño",
+        "example_es": "La barra más alta del histograma es el grupo de 10 a 14 minutos."
+      },
+      {
+        "term": "median",
+        "def_es": "el dato del medio cuando se ordenan todos los datos de menor a mayor",
+        "example_es": "La mediana de 3, 4, 4, 5 y 9 es 4."
+      },
+      {
+        "term": "mean",
+        "def_es": "la suma de todos los datos dividida entre cuántos datos hay; es el promedio",
+        "example_es": "La media de 4, 6 y 8 es 6."
+      },
+      {
+        "term": "outlier",
+        "def_es": "un dato que está muy lejos de los demás",
+        "example_es": "Una caminata de 30 minutos es un valor atípico si las demás son de 5 a 10 minutos."
+      },
+      {
+        "term": "variability",
+        "def_es": "qué tan separados o dispersos están los datos",
+        "example_es": "Si los datos están muy separados, hay mucha variabilidad."
+      },
+      {
+        "term": "interquartile range",
+        "def_es": "qué tan separada está la mitad del medio de los datos",
+        "example_es": "El rango intercuartílico de los datos es 4."
+      },
+      {
+        "term": "box plot",
+        "def_es": "una gráfica que muestra el dato menor, los cuartiles, el dato del medio y el dato mayor",
+        "example_es": "El diagrama de caja muestra la mediana como una línea dentro de la caja."
+      }
+    ],
+    "talk": [
+      {
+        "en": "What question could we ask our family that has many different answers?",
+        "es": "¿Qué pregunta podríamos hacerle a nuestra familia que tenga muchas respuestas distintas?"
+      },
+      {
+        "en": "What does the graph tell us? What claim can you make from it?",
+        "es": "¿Qué nos dice la gráfica? ¿Qué afirmación puedes hacer con ella?"
+      },
+      {
+        "en": "Is there a number far from the others? What could explain it?",
+        "es": "¿Hay un número lejos de los demás? ¿Qué podría explicarlo?"
+      },
+      {
+        "en": "Which is a better way to describe the center here, the mean or the median? Why?",
+        "es": "¿Cuál describe mejor el centro aquí, la media o la mediana? ¿Por qué?"
+      },
+      {
+        "en": "How do you know the data really support your claim?",
+        "es": "¿Cómo sabes que los datos de verdad respaldan tu afirmación?"
+      }
+    ],
+    "try_at_home": [
+      {
+        "title": {
+          "en": "Family Survey",
+          "es": "Encuesta familiar"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "Paper and pencil, family or neighbors to ask",
+          "es": "Papel y lápiz, familiares o vecinos a quienes preguntar"
+        },
+        "steps": {
+          "en": [
+            "Pick a question with many possible answers, like \"How many minutes does it take you to get to work or school?\"",
+            "Ask at least 8 people and write each answer on paper.",
+            "Draw a number line and put one dot above the number for each person. That is a dot plot.",
+            "Ask: where do most dots sit? Is any dot far away? That one is an outlier."
+          ],
+          "es": [
+            "Elijan una pregunta con muchas respuestas posibles, como \"¿Cuántos minutos tardas en llegar al trabajo o a la escuela?\".",
+            "Pregunten al menos a 8 personas y anoten cada respuesta en papel.",
+            "Dibujen una recta numérica y pongan un punto sobre el número de cada persona. Eso es un diagrama de puntos.",
+            "Pregunten: ¿dónde están la mayoría de los puntos? ¿Hay algún punto lejos de los demás? Ese es un valor atípico."
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Middle and Average",
+          "es": "El medio y el promedio"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "Sports stats, or any list of 5 to 9 numbers like points per game; paper and pencil",
+          "es": "Estadísticas de deportes o cualquier lista de 5 a 9 números, como puntos por partido; papel y lápiz"
+        },
+        "steps": {
+          "en": [
+            "Write down the points a player scored in 7 games.",
+            "Put the numbers in order from smallest to largest. The middle number is the median.",
+            "Add all the numbers and divide by 7. That is the mean.",
+            "Ask: which is closer to what the player usually scores? What happens if one game was very high?"
+          ],
+          "es": [
+            "Anoten los puntos que un jugador anotó en 7 partidos.",
+            "Pongan los números en orden de menor a mayor. El número del medio es la mediana.",
+            "Sumen todos los números y dividan entre 7. Esa es la media.",
+            "Pregunten: ¿cuál se acerca más a lo que el jugador suele anotar? ¿Qué pasa si un partido fue muy alto?"
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Spread of Prices",
+          "es": "La dispersión de los precios"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "A store flyer or receipt, paper and pencil",
+          "es": "Un volante de ofertas o un recibo, papel y lápiz"
+        },
+        "steps": {
+          "en": [
+            "Choose 8 prices for the same kind of item, like cereal or sneakers, from two stores.",
+            "For each store, find the lowest price, the highest price, and the median.",
+            "Ask: which store has prices that are closer together? That store has less variability.",
+            "Make a claim: \"Store A is more steady because the prices range from ___ to ___.\""
+          ],
+          "es": [
+            "Elijan 8 precios del mismo tipo de producto, como cereal o tenis, en dos tiendas.",
+            "En cada tienda, hallen el precio más bajo, el más alto y la mediana.",
+            "Pregunten: ¿qué tienda tiene precios más cercanos entre sí? Esa tienda tiene menos variabilidad.",
+            "Hagan una afirmación: \"La tienda A es más estable porque los precios van de ___ a ___\"."
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Weather Claim",
+          "es": "Afirmación sobre el clima"
+        },
+        "minutes": 10,
+        "materials": {
+          "en": "A weather app or newspaper, paper and pencil",
+          "es": "Una aplicación del clima o un periódico, papel y lápiz"
+        },
+        "steps": {
+          "en": [
+            "Write down the high temperature for 10 days in a row.",
+            "Group the days: 60 to 64, 65 to 69, 70 to 74, and so on. Count how many days fall in each group.",
+            "Draw a bar for each group with no gaps. That is a histogram.",
+            "Ask: what claim can you make? Say it with \"according to the data\"."
+          ],
+          "es": [
+            "Anoten la temperatura máxima de 10 días seguidos.",
+            "Agrupen los días: de 60 a 64, de 65 a 69, de 70 a 74, y así. Cuenten cuántos días caen en cada grupo.",
+            "Dibujen una barra para cada grupo, sin espacios. Eso es un histograma.",
+            "Pregunten: ¿qué afirmación puedes hacer? Díganla con \"según los datos\"."
+          ]
+        }
+      }
+    ],
+    "say_it": [
+      {
+        "en": "I claim the [median] is the better center because [reason].",
+        "es": "Afirmo que [la mediana] es mejor centro porque [razón]."
+      },
+      {
+        "en": "According to the data, [most students walk for 5 to 10 minutes].",
+        "es": "Según los datos, [la mayoría de los estudiantes camina de 5 a 10 minutos]."
+      },
+      {
+        "en": "The variability is [small] because the values are [close together].",
+        "es": "La variabilidad es [pequeña] porque los valores están [cercanos entre sí]."
+      },
+      {
+        "en": "The number [30] is an outlier as shown by [the dot far from the rest].",
+        "es": "El número [30] es un valor atípico, como lo muestra [el punto lejos de los demás]."
+      }
+    ],
+    "help": {
+      "en": [
+        "You do not need to know statistics. Ask your child what the graph shows and what it is about.",
+        "Use data you already have: sports stats, prices, weather, travel times.",
+        "Ask \"how do you know?\" and \"what does the data say?\" before \"what is the answer?\".",
+        "Treat a surprising number as interesting, not wrong. Ask what might explain it."
+      ],
+      "es": [
+        "No necesitan saber estadística. Pregunten a su hijo o hija qué muestra la gráfica y de qué trata.",
+        "Usen datos que ya tienen: estadísticas de deportes, precios, clima, tiempos de viaje.",
+        "Pregunten \"¿cómo lo sabes?\" y \"¿qué dicen los datos?\" antes de \"¿cuál es la respuesta?\".",
+        "Vean un número sorprendente como algo interesante, no como un error. Pregunten qué podría explicarlo."
+      ]
+    },
+    "home_language": {
+      "en": "Many words are close in Spanish: distribution (distribución), median (mediana), histogram (histograma), variability (variabilidad). Do the family survey in both languages, and write the results in Spanish first. Then find the English words together.",
+      "es": "Muchas palabras son parecidas en inglés: distribución (distribution), mediana (median), histograma (histogram), variabilidad (variability). Hagan la encuesta familiar en los dos idiomas y escriban primero los resultados en español. Después busquen juntos las palabras en inglés."
+    },
+    "celebrate": {
+      "en": "You will know it is working when your child can look at a graph or a list of numbers and tell you, in any language, a claim about it and the data that proves it.",
+      "es": "Sabrán que está funcionando cuando su hijo o hija pueda mirar una gráfica o una lista de números y contarles, en el idioma que quiera, una afirmación sobre ella y los datos que la prueban."
+    }
+  },
+  "writing": {
+    "title": "Which Center Tells the Truth?",
+    "genre": "argue",
+    "tip": "Have students point to the dot-plot value that pulls the mean before they write their claim.",
+    "lessons": [
+      {
+        "id": "A",
+        "title": "Statistical questions and dot plots"
+      },
+      {
+        "id": "B",
+        "title": "Mean and median as measures of center"
+      },
+      {
+        "id": "C",
+        "title": "Outliers and choosing the best center"
+      },
+      {
+        "id": "D",
+        "title": "Variability, interquartile range and box plots"
+      }
+    ],
+    "source": {
+      "title": "Counting Crabs in the Bay",
+      "lesson": "C",
+      "text": "Tomas counts the blue crabs in his trap for seven days. His data are 4, 5, 5, 6, 6, 7, and 19. He draws a dot plot to see the distribution. Most dots sit between 4 and 7, but one dot at 19 is far away. That value is an outlier. The median is 6 because it is the middle value. The mean is about 7.4 because the total, 52, divided by 7 is about 7.4. The outlier pulls the mean up. Tomas claims that the median is the better center, because it is close to most of the days. Do you agree?"
+    },
+    "notes": [
+      {
+        "sentence": "Most dots sit between 4 and 7, but one dot at 19 is far away.",
+        "note": "most dots 4–7, 19 far away"
+      },
+      {
+        "sentence": "The median is 6 because it is the middle value.",
+        "note": "median = 6 = middle"
+      },
+      {
+        "sentence": "The mean is about 7.4 because the total, 52, divided by 7 is about 7.4.",
+        "note": "52 ÷ 7 ≈ 7.4 = mean"
+      },
+      {
+        "sentence": "Tomas claims that the median is the better center, because it is close to most of the days.",
+        "note": "median = better, close to most days"
+      }
+    ],
+    "bbs": [
+      {
+        "lesson": "C",
+        "kernel": "The median is a better center for Tomas's crab data",
+        "because": "the outlier of 19 pulls the mean up to about 7.4.",
+        "but": "the mean is the only center that uses every value.",
+        "so": "he claims the median is closer to a typical day."
+      },
+      {
+        "lesson": "B",
+        "kernel": "The median of 4, 5, 5, 6, 6, 7, 19 is 6",
+        "because": "6 is the middle value when the numbers are in order.",
+        "but": "the mean of the same data is about 7.4.",
+        "so": "we must decide which center fits the data best."
+      },
+      {
+        "lesson": "D",
+        "kernel": "The crab counts in Tomas's trap are spread out",
+        "because": "the outlier of 19 is far from the other values.",
+        "but": "most of the days have between 4 and 7 crabs.",
+        "so": "the range, 19 − 4 = 15, is large."
+      }
+    ],
+    "expand": [
+      {
+        "lesson": "A",
+        "kernel": "Tomas drew a dot plot.",
+        "parts": {
+          "when": "After counting for seven days",
+          "where": "on graph paper",
+          "why": "to see the distribution of crabs"
+        },
+        "model": "After counting for seven days, Tomas drew a dot plot on graph paper to see the distribution of crabs."
+      },
+      {
+        "lesson": "C",
+        "kernel": "The outlier pulled the mean.",
+        "parts": {
+          "when": "On the seventh day",
+          "how": "up to about 7.4",
+          "why": "because 19 is far from the other values"
+        },
+        "model": "On the seventh day, the outlier pulled the mean up to about 7.4 because 19 is far from the other values."
+      }
+    ],
+    "fragments": [
+      {
+        "text": "The median is the middle value.",
+        "is_sentence": true
+      },
+      {
+        "text": "Because the outlier pulls the mean up.",
+        "is_sentence": false,
+        "fix": "The median is a better center because the outlier pulls the mean up."
+      },
+      {
+        "text": "A dot plot shows each value as a dot.",
+        "is_sentence": true
+      },
+      {
+        "text": "The data with one very large value.",
+        "is_sentence": false,
+        "fix": "The data with one very large value have an outlier."
+      },
+      {
+        "text": "Divided the total by 7.",
+        "is_sentence": false,
+        "fix": "Tomas divided the total, 52, by 7."
+      },
+      {
+        "text": "According to the dot plot, most days have between 4 and 7 crabs.",
+        "is_sentence": true
+      }
+    ],
+    "appositives": [
+      {
+        "lesson": "A",
+        "sentence": "A dot plot, ___, shows the distribution of Tomas's crab counts.",
+        "noun": "dot plot",
+        "options": [
+          "a graph with one dot for each data value",
+          "a graph with bars that touch",
+          "the middle value of the data"
+        ],
+        "answer": 0,
+        "model": "A dot plot, a graph with one dot for each data value, shows the distribution of Tomas's crab counts."
+      },
+      {
+        "lesson": "C",
+        "sentence": "The outlier, ___, pulls the mean toward itself.",
+        "noun": "outlier",
+        "options": [
+          "a value far away from the rest of the data",
+          "the sum divided by the number of values",
+          "the middle value in order"
+        ],
+        "answer": 0,
+        "model": "The outlier, a value far away from the rest of the data, pulls the mean toward itself."
+      },
+      {
+        "lesson": "B",
+        "sentence": "The median, ___, is 6 for Tomas's data.",
+        "noun": "median",
+        "options": [
+          "the middle value when data are listed in order",
+          "the total divided by the number of values",
+          "a value far from the rest"
+        ],
+        "answer": 0,
+        "model": "The median, the middle value when data are listed in order, is 6 for Tomas's data."
+      }
+    ],
+    "subordinate": [
+      {
+        "lesson": "B",
+        "conjunction": "although",
+        "stem": "the median is closer to a typical day",
+        "model": "Although the mean uses every value, the median is closer to a typical day."
+      },
+      {
+        "lesson": "C",
+        "conjunction": "because",
+        "stem": "the mean is pulled up",
+        "model": "Because 19 is far from the other values, the mean is pulled up."
+      },
+      {
+        "lesson": "A",
+        "conjunction": "before",
+        "stem": "he draws a dot plot of the data",
+        "model": "Before Tomas finds a center, he draws a dot plot of the data."
+      }
+    ],
+    "spo": {
+      "topic": {
+        "l1_2": "The [median] is the better center for the crab data.",
+        "l3_4": "I claim the [median] is the better center for Tomas's data because [the outlier pulls the mean up].",
+        "l5_6": "Although the mean uses every value, [the median] is the better center because [the outlier of 19 pulls the mean away from a typical day], as shown by [the dot plot]."
+      },
+      "starters": [
+        {
+          "type": "question",
+          "text": "Which center better describes a typical day of crab catching, the mean or the median?"
+        },
+        {
+          "type": "appositive",
+          "text": "Tomas, a boy who counts crabs in a trap on the Chesapeake Bay, finds two different centers."
+        },
+        {
+          "type": "subordinate",
+          "text": "Even though the mean is higher, it does not describe most days."
+        }
+      ],
+      "details": [
+        {
+          "note": "data 4, 5, 5, 6, 6, 7, 19",
+          "lesson": "A"
+        },
+        {
+          "note": "19 = outlier, far from rest",
+          "lesson": "C"
+        },
+        {
+          "note": "median = 6, middle value",
+          "lesson": "B"
+        },
+        {
+          "note": "mean ≈ 7.4, total 52 ÷ 7",
+          "lesson": "B"
+        },
+        {
+          "note": "outlier pulls mean up",
+          "lesson": "C"
+        },
+        {
+          "note": "6 is close to most days",
+          "lesson": "C"
+        }
+      ],
+      "distractors": [
+        "crab cakes are a Maryland favorite",
+        "blue crabs have bright blue claws"
+      ],
+      "conclusion": {
+        "l1_2": "The [median] fits [most] days.",
+        "l3_4": "Therefore, the [median] describes a typical day better because [the outlier does not change it].",
+        "l5_6": "According to the data, [six of seven days had 7 crabs or fewer], so the median describes the center more [truthfully] than the mean."
+      }
+    },
+    "prompt": {
+      "l1_2": "Draw a dot plot of the crab counts. Write 3-4 sentences about which center is better. Use the words median, mean, and outlier.",
+      "l3_4": "Write a paragraph that claims which center is better for Tomas's crab data. Use your outline, because, and evidence from the data.",
+      "l5_6": "Write a paragraph that argues the median is the better center for Tomas's data and proves it with the dot plot. Include an appositive and a sentence that starts with although or because."
+    },
+    "transitions": [
+      "First,",
+      "I claim",
+      "According to the data,",
+      "As shown by",
+      "Because",
+      "For example,",
+      "Therefore,",
+      "In conclusion,"
+    ],
+    "model": {
+      "l1_2": "Tomas counted crabs for seven days. The median is 6 and the mean is about 7.4. The median is closer to most days. It is the better center.",
+      "l3_4": "I claim the median is the better center for Tomas's crab data. Tomas counted 4, 5, 5, 6, 6, 7, and 19 crabs. The median is 6 because it is the middle value. The mean is about 7.4 because the outlier, 19, pulls it up. According to the dot plot, most days have 4 to 7 crabs. Therefore, the median describes a typical day better than the mean.",
+      "l5_6": "Although the mean uses every value, the median is the better center for Tomas's crab data. Tomas counted 4, 5, 5, 6, 6, 7, and 19 crabs in his trap. The dot plot, a graph with one dot for each value, shows most days between 4 and 7. The outlier, 19, sits far from the rest of the data. Because the total is 52 and 52 ÷ 7 is about 7.4, the mean is pulled above almost every day. The median, 6, is the middle value, so it stays close to a typical day. According to the data, six of the seven days had 7 crabs or fewer, which shows that 7.4 is not typical. Therefore, the median describes the center more truthfully."
+    },
+    "mpo": {
+      "thesis": "The median is the better center for Tomas's crab data, because an outlier distorts the mean, as shown by the dot plot.",
+      "paragraphs": [
+        {
+          "topic": "Tomas's dot plot shows the distribution of his crab counts.",
+          "notes": [
+            "data 4, 5, 5, 6, 6, 7, 19",
+            "most dots 4–7",
+            "19 = outlier"
+          ]
+        },
+        {
+          "topic": "The median and the mean tell different stories.",
+          "notes": [
+            "median = 6, middle",
+            "mean ≈ 7.4 (52 ÷ 7)",
+            "outlier pulls mean up"
+          ]
+        },
+        {
+          "topic": "Variability shows which center fits a typical day.",
+          "notes": [
+            "range = 19 − 4 = 15",
+            "6 of 7 days ≤ 7 crabs",
+            "median fits typical day"
+          ]
+        }
+      ],
+      "conclusion": "Because the outlier pulls the mean away from most days, the median is the center that tells the truth about Tomas's crab catches."
+    },
+    "counter": {
+      "lesson": "C",
+      "claim": "The median is the better center for Tomas's crab data.",
+      "opposing": "The mean is the better center because it uses every value, including the 19.",
+      "rebuttal": "The outlier 19 pulls the mean up to about 7.4, higher than six of the seven days, while the median of 6 stays close to a typical day.",
+      "evidence": [
+        "mean ≈ 7.4 = 52 ÷ 7",
+        "6 of 7 days had 7 or fewer",
+        "median = 6, middle value"
+      ],
+      "model": {
+        "l1_2": "Some people say the mean is better because it uses every number. But the 19 pulls the mean up. The median is closer to most days.",
+        "l3_4": "Some people say the mean is better because it uses every value. However, the outlier 19 pulls the mean up to about 7.4. Six of the seven days had 7 crabs or fewer, so the median of 6 fits better.",
+        "l5_6": "Although the mean uses every value, that is exactly why the outlier 19 pulls it up to about 7.4. Six of Tomas's seven days had 7 crabs or fewer, so a mean of 7.4 is higher than six of the seven days. The median of 6 is the middle value, so it stays close to a typical day."
+      }
+    },
+    "revise": [
+      "Did I state a clear claim about which center is better before giving proof?",
+      "Did I use at least two real numbers from the data as evidence?",
+      "Did I explain how the outlier changes the mean but not the median?",
+      "Did I use a phrase like according to the data or as shown by the dot plot?"
+    ]
+  },
+  "esol_pack": {
+    "version": 1,
+    "unit_id": "g6-math-u6",
+    "klu": "Argue",
+    "objectives": {
+      "content": "Students will build understanding of “Statistical Measures & Data Distributions” by answering: How can data help you make a claim, and how do you prove that your claim is true?",
+      "language": {
+        "1_2": "Students will state a claim and support it with evidence from this unit orally with a word bank, gestures and pictures, using the frame “I think [claim] because [evidence].” and the unit term “statistical question”.",
+        "3_4": "Students will state a claim and support it with evidence from this unit orally and in writing, using the frame “According to [source], [claim] because [evidence].” and the unit terms “statistical question”, “distribution”.",
+        "5_6": "Students will state a claim and support it with evidence from this unit in a connected paragraph, using the frame “While multiple interpretations exist, [source] compels the conclusion that [claim] because [evidence].” and the unit terms “statistical question”, “distribution”, “dot plot”."
+      },
+      "look_fors": {
+        "1_2": "Points to, labels or says a unit term and completes a frame with 1–2 words.",
+        "3_4": "Builds 1–2 connected sentences with a connector and two unit terms.",
+        "5_6": "Writes or says 3+ cohesive sentences, varies connectors, and justifies word choice."
+      },
+      "standards": [
+        "6.SP.A.1",
+        "6.SP.B.4",
+        "6.SP.B.5"
+      ]
+    },
+    "week_plan": [
+      {
+        "day": 1,
+        "title": "Notice & Activate",
+        "minutes": 15,
+        "focus": "Notice word parts, cognates and double-duty words; retrieve earlier vocabulary.",
+        "sections": [
+          "cognates",
+          "doubleduty",
+          "retrieval"
+        ]
+      },
+      {
+        "day": 2,
+        "title": "Listen & Capture",
+        "minutes": 20,
+        "focus": "Comprehensible input and pushed output through dictogloss; study the mentor sentence.",
+        "sections": [
+          "dictogloss"
+        ]
+      },
+      {
+        "day": 3,
+        "title": "Practice & Negotiate",
+        "minutes": 20,
+        "focus": "Meaningful interaction in an information gap; notice and fix common transfer errors.",
+        "sections": [
+          "infogap",
+          "doctor"
+        ]
+      },
+      {
+        "day": 4,
+        "title": "Stretch & Debate",
+        "minutes": 25,
+        "focus": "Stretch sentences, take a position, and use a subject-area language routine.",
+        "sections": [
+          "ladder",
+          "talkline",
+          "routines"
+        ]
+      },
+      {
+        "day": 5,
+        "title": "Show & Share",
+        "minutes": 20,
+        "focus": "Self-assess language growth, build a home-language glossary, send the family mission home.",
+        "sections": [
+          "passport",
+          "glossary",
+          "family"
+        ]
+      }
+    ],
+    "cognates": [
+      {
+        "term": "statistical question",
+        "def": "a question that expects many different answers because the data will vary",
+        "cognate_es": "pregunta estadística",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": "Start “statistical question” with a strong /s/ and no “e” before it (say “statistical”, not “estatistical”)."
+      },
+      {
+        "term": "distribution",
+        "def": "the way data values are spread out or grouped on a graph",
+        "cognate_es": "distribución",
+        "kind": "pattern",
+        "tip": "English -tion = Spanish -ción",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "dot plot",
+        "def": "a graph that shows each data value as a dot above a number line",
+        "cognate_es": "diagrama de puntos",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "histogram",
+        "def": "a graph that uses bars with no gaps to show how many values fall in equal-sized groups",
+        "cognate_es": "histograma",
+        "kind": "lookalike",
+        "tip": "The first letters match. Say both aloud and listen for the same root.",
+        "false_friend": null,
+        "pronunciation": "The English “h” is pronounced: breathe out as you start “histogram.”"
+      },
+      {
+        "term": "median",
+        "def": "the middle value when the data are listed in order",
+        "cognate_es": "mediana",
+        "kind": "lookalike",
+        "tip": "The first letters match. Say both aloud and listen for the same root.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "mean",
+        "def": "the sum of all the values divided by how many values there are",
+        "cognate_es": "media",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "outlier",
+        "def": "a value that is far away from the rest of the data",
+        "cognate_es": "valor atípico",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "variability",
+        "def": "how spread out the data values are",
+        "cognate_es": "variabilidad",
+        "kind": "pattern",
+        "tip": "English -ity = Spanish -idad",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "interquartile range",
+        "def": "how far apart the middle half of the data is spread",
+        "cognate_es": "rango intercuartílico",
+        "kind": "lookalike",
+        "tip": "The first letters match. Say both aloud and listen for the same root.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "box plot",
+        "def": "a graph that shows the lowest value, the quartiles, the middle value, and the highest value",
+        "cognate_es": "diagrama de caja",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": null
+      }
+    ],
+    "double_duty": [
+      {
+        "word": "plot",
+        "in_unit": true,
+        "senses": [
+          {
+            "ctx": "ELA",
+            "def": "the sequence of events in a story"
+          },
+          {
+            "ctx": "Math",
+            "def": "to mark a point on a graph"
+          },
+          {
+            "ctx": "Science",
+            "def": "a small area of land used for an experiment"
+          }
+        ]
+      },
+      {
+        "word": "value",
+        "in_unit": true,
+        "senses": [
+          {
+            "ctx": "Math",
+            "def": "how much a number or digit is worth"
+          },
+          {
+            "ctx": "Social Studies",
+            "def": "something a group believes is important"
+          },
+          {
+            "ctx": "Everyday",
+            "def": "how useful or costly something is"
+          }
+        ]
+      },
+      {
+        "word": "mean",
+        "in_unit": true,
+        "senses": [
+          {
+            "ctx": "Math",
+            "def": "the average of a set of numbers"
+          },
+          {
+            "ctx": "ELA",
+            "def": "to express or signify (What does it mean?)"
+          },
+          {
+            "ctx": "Everyday",
+            "def": "unkind"
+          }
+        ]
+      }
+    ],
+    "dictogloss": {
+      "text": "We formulate statistical questions, construct dot plots, histograms, and box plots, and compare center (mean, median) and spread (IQR, MAD). Our key words are “statistical question”, “distribution” and “dot plot”.",
+      "sentences": [
+        "We formulate statistical questions, construct dot plots, histograms, and box plots, and compare center (mean, median) and spread (IQR, MAD).",
+        "Our key words are “statistical question”, “distribution” and “dot plot”."
+      ],
+      "key_words": [
+        "statistical question",
+        "distribution",
+        "dot plot",
+        "histogram"
+      ],
+      "word_count": 30,
+      "steps": [
+        "Listen 1 (normal speed) — pencils down. Students only listen.",
+        "Listen 2 (normal speed) — students jot key words, numbers and verbs.",
+        "Pair rebuild — partners combine notes and rebuild the text in their own words.",
+        "Group rebuild — pairs merge into fours and write one best version.",
+        "Compare — read the original aloud. Students check grammar, key words and meaning, then revise."
+      ],
+      "tier_notes": {
+        "1_2": "Provide the key-word bank and a picture for each term; accept drawn, labeled or one-sentence rebuilds.",
+        "3_4": "Students rebuild in full sentences; provide connectors on the board.",
+        "5_6": "Students must keep the sentence structure and reorder clauses without changing meaning."
+      }
+    },
+    "info_gap": {
+      "card_a": {
+        "knows": [
+          {
+            "term": "statistical question",
+            "def": "a question that expects many different answers because the data will vary",
+            "cognate": "pregunta estadística"
+          },
+          {
+            "term": "dot plot",
+            "def": "a graph that shows each data value as a dot above a number line",
+            "cognate": "diagrama de puntos"
+          },
+          {
+            "term": "median",
+            "def": "the middle value when the data are listed in order",
+            "cognate": "mediana"
+          },
+          {
+            "term": "outlier",
+            "def": "a value that is far away from the rest of the data",
+            "cognate": "valor atípico"
+          },
+          {
+            "term": "interquartile range",
+            "def": "how far apart the middle half of the data is spread",
+            "cognate": "rango intercuartílico"
+          }
+        ],
+        "needs": [
+          "distribution",
+          "histogram",
+          "mean",
+          "variability",
+          "box plot"
+        ]
+      },
+      "card_b": {
+        "knows": [
+          {
+            "term": "distribution",
+            "def": "the way data values are spread out or grouped on a graph",
+            "cognate": "distribución"
+          },
+          {
+            "term": "histogram",
+            "def": "a graph that uses bars with no gaps to show how many values fall in equal-sized groups",
+            "cognate": "histograma"
+          },
+          {
+            "term": "mean",
+            "def": "the sum of all the values divided by how many values there are",
+            "cognate": "media"
+          },
+          {
+            "term": "variability",
+            "def": "how spread out the data values are",
+            "cognate": "variabilidad"
+          },
+          {
+            "term": "box plot",
+            "def": "a graph that shows the lowest value, the quartiles, the middle value, and the highest value",
+            "cognate": "diagrama de caja"
+          }
+        ],
+        "needs": [
+          "statistical question",
+          "dot plot",
+          "median",
+          "outlier",
+          "interquartile range"
+        ]
+      },
+      "question_stems": [
+        "What does “___” mean?",
+        "How do you say “___” in your language?",
+        "Can you say it another way?",
+        "Can you give an example from our unit?"
+      ],
+      "task": "Together, write one sentence that uses every term from both cards. Use: I claim the [median / mean] is the better center because [reason].",
+      "rules": [
+        "Do not show your card. Say it, draw it or act it.",
+        "Ask at least two questions each.",
+        "Check your partner’s answer by repeating it back."
+      ]
+    },
+    "doctor": [
+      {
+        "id": "missing-be",
+        "error_type": "missing-be",
+        "rule": "Every English sentence needs a verb. Use “is” or “are” to link a subject to its description.",
+        "why": "Arabic, Haitian Creole, Russian and Chinese often leave out “is/are” in this kind of sentence. English cannot.",
+        "wrong": "A walk time of 30 minutes an outlier when the rest are 5 to 10 minutes.",
+        "options": [
+          "A walk time of 30 minutes be an outlier when the rest are 5 to 10 minutes.",
+          "A walk time of 30 minutes is an outlier when the rest are 5 to 10 minutes.",
+          "A walk time of 30 minutes are an outlier when the rest are 5 to 10 minutes."
+        ],
+        "answer_index": 1,
+        "order": 0
+      },
+      {
+        "id": "because-fragment",
+        "error_type": "because-fragment",
+        "rule": "“Because” starts a reason that must stay attached to the main idea. Do not put a period before it.",
+        "why": "Spanish “porque” and French “parce que” clauses are often spoken as separate answers; in written English that makes a fragment.",
+        "wrong": "I claim the median is the better center. Because the outlier 40 pulls the mean up to 12.",
+        "options": [
+          "I claim the median is the better center and because the outlier 40 pulls the mean up to 12.",
+          "I claim the median is the better center because the outlier 40 pulls the mean up to 12.",
+          "I claim the median is the better center because, the outlier 40 pulls the mean up to 12."
+        ],
+        "answer_index": 1,
+        "order": 1
+      },
+      {
+        "id": "do-support",
+        "error_type": "do-support",
+        "rule": "English questions with a verb need do / does / did before the subject.",
+        "why": "Spanish and French questions can just change tone or word order. English adds a helper verb.",
+        "wrong": "What the outlier do to the mean?",
+        "options": [
+          "What does does the outlier do to the mean?",
+          "What does the outlier do to the mean?",
+          "What the outlier do to the mean does?"
+        ],
+        "answer_index": 1,
+        "order": 2
+      },
+      {
+        "id": "number-punctuation",
+        "error_type": "number-punctuation",
+        "rule": "U.S. English writes decimals with a point (3.5) and groups thousands with a comma (1,000).",
+        "why": "Many Spanish-speaking countries write 3,5 for decimals and 1.000 for thousands, the opposite of U.S. English.",
+        "wrong": "My teacher says the board is 0,6 meters long and costs 1.500 dollars.",
+        "options": [
+          "My teacher says the board is 0.6 meters long and costs 1.500 dollars.",
+          "My teacher says the board is 0,6 meters long and costs 1,500 dollars.",
+          "My teacher says the board is 0.6 meters long and costs 1,500 dollars."
+        ],
+        "answer_index": 2,
+        "order": 3
+      }
+    ],
+    "ladder": {
+      "kernel": "We are using the word “statistical question” today.",
+      "unit_terms": [
+        "statistical question",
+        "distribution",
+        "dot plot",
+        "histogram",
+        "median",
+        "mean",
+        "outlier",
+        "variability",
+        "interquartile range",
+        "box plot"
+      ],
+      "tiers": {
+        "1_2": {
+          "rungs": [
+            {
+              "label": "Add your claim",
+              "prompt": "Say what you believe is true or important. Start with “I think…”",
+              "connectors": [
+                "i think",
+                "i believe",
+                "my claim"
+              ]
+            },
+            {
+              "label": "Add evidence",
+              "prompt": "Prove it with a fact, quote, number or observation.",
+              "connectors": [
+                "because",
+                "since",
+                "according to",
+                "for example"
+              ]
+            }
+          ],
+          "frames": [
+            "I think [claim] because [evidence].",
+            "The [text/data] shows [evidence], so [claim].",
+            "My claim is [claim]. One reason is [evidence]."
+          ],
+          "word_bank": [
+            "claim",
+            "evidence",
+            "because",
+            "shows",
+            "reason",
+            "proves",
+            "data"
+          ]
+        },
+        "3_4": {
+          "rungs": [
+            {
+              "label": "Add your claim",
+              "prompt": "Say what you believe is true or important. Start with “I think…”",
+              "connectors": [
+                "i think",
+                "i believe",
+                "my claim"
+              ]
+            },
+            {
+              "label": "Add evidence",
+              "prompt": "Prove it with a fact, quote, number or observation.",
+              "connectors": [
+                "because",
+                "since",
+                "according to",
+                "for example"
+              ]
+            },
+            {
+              "label": "Add a counterpoint",
+              "prompt": "Show you considered another view.",
+              "connectors": [
+                "although",
+                "however",
+                "while",
+                "even though"
+              ]
+            }
+          ],
+          "frames": [
+            "According to [source], [claim] because [evidence].",
+            "This evidence demonstrates that [claim] since [reasoning].",
+            "Based on [observation/quote], it is clear that [claim]."
+          ],
+          "word_bank": [
+            "according to",
+            "demonstrates",
+            "supports",
+            "evidence",
+            "reasoning",
+            "therefore",
+            "significant"
+          ]
+        },
+        "5_6": {
+          "rungs": [
+            {
+              "label": "Add your claim",
+              "prompt": "Say what you believe is true or important. Start with “I think…”",
+              "connectors": [
+                "i think",
+                "i believe",
+                "my claim"
+              ]
+            },
+            {
+              "label": "Add evidence",
+              "prompt": "Prove it with a fact, quote, number or observation.",
+              "connectors": [
+                "because",
+                "since",
+                "according to",
+                "for example"
+              ]
+            },
+            {
+              "label": "Add a counterpoint",
+              "prompt": "Show you considered another view.",
+              "connectors": [
+                "although",
+                "however",
+                "while",
+                "even though"
+              ]
+            },
+            {
+              "label": "Add precise words",
+              "prompt": "Swap general words for unit vocabulary and add your warrant (why the evidence proves it).",
+              "connectors": [
+                "therefore",
+                "this shows",
+                "which proves",
+                "as a result"
+              ]
+            }
+          ],
+          "frames": [
+            "While multiple interpretations exist, [source] compels the conclusion that [claim] because [evidence].",
+            "Taken together, [evidence 1] and [evidence 2] substantiate the claim that [claim].",
+            "The primary evidence from [source] confirms [claim], underscoring [broader significance]."
+          ],
+          "word_bank": [
+            "substantiate",
+            "compelling",
+            "corroborate",
+            "underscore",
+            "consequently",
+            "warrant",
+            "empirical"
+          ]
+        }
+      }
+    },
+    "talk_line": {
+      "statements": [
+        "The most important word in this unit is “statistical question.”",
+        "Explaining your steps is as important as getting the answer.",
+        "A word from my home language can help me understand this unit."
+      ],
+      "corners": [
+        "Strongly agree",
+        "Agree",
+        "Disagree",
+        "Strongly disagree"
+      ],
+      "stems": {
+        "1_2": {
+          "agree": "I agree because ___.",
+          "disagree": "I disagree because ___.",
+          "unsure": "I am not sure."
+        },
+        "3_4": {
+          "agree": "I agree with ___ because ___.",
+          "disagree": "I see it differently because ___.",
+          "unsure": "I partly agree, but ___."
+        },
+        "5_6": {
+          "agree": "I concur that ___, given that ___.",
+          "disagree": "While I understand ___, I would argue ___.",
+          "unsure": "The evidence is mixed: on one hand ___, on the other ___."
+        }
+      }
+    },
+    "routines": [
+      {
+        "id": "mlr-three-reads",
+        "name": "Three Reads: Read, Re-Read, Re-Read",
+        "source": "Math Language Routine 6 (Stanford SCALE / Zwiers), adapted",
+        "steps": [
+          "Read 1 — Say what the situation is about. Cover the question. Students tell a partner who or what, in their own words.",
+          "Read 2 — Reveal the numbers. Students list every quantity and what it measures; underline “statistical question” if it appears.",
+          "Read 3 — Reveal the question. Students predict what operation or model could help and sketch it before computing.",
+          "Share — Partners use the frame “I claim the [median / mean] is the better center because [reason].” to explain their plan before anyone solves."
+        ]
+      },
+      {
+        "id": "mlr-stronger-clearer",
+        "name": "Stronger and Clearer Each Time",
+        "source": "Math Language Routine 1 (Stanford SCALE), adapted",
+        "steps": [
+          "Write a first draft that explains one step or answer from today’s lesson. Use “statistical question” at least once.",
+          "Round 1 — Meet a new partner; read your draft aloud while they ask “What do you mean by…?” once.",
+          "Round 2 — Switch partners; repeat. The listener presses for one more detail or one precise word.",
+          "Revise — Rewrite using feedback; circle every new word from the unit. Compare drafts to see growth."
+        ]
+      }
+    ],
+    "retrieval": [
+      {
+        "prompt": "A letter representing an unknown or changing quantity",
+        "answer": "variable",
+        "options": [
+          "variable",
+          "therefore",
+          "reasoning",
+          "demonstrates"
+        ],
+        "answer_index": 0,
+        "from": "Numerical & Algebraic Expressions and Equations",
+        "spiral": true
+      },
+      {
+        "prompt": "The number multiplied by a variable",
+        "answer": "coefficient",
+        "options": [
+          "significant",
+          "coefficient",
+          "therefore",
+          "reasoning"
+        ],
+        "answer_index": 1,
+        "from": "Numerical & Algebraic Expressions and Equations",
+        "spiral": true
+      },
+      {
+        "prompt": "Expressions yielding the same value for every input",
+        "answer": "equivalent expression",
+        "options": [
+          "therefore",
+          "reasoning",
+          "equivalent expression",
+          "significant"
+        ],
+        "answer_index": 2,
+        "from": "Numerical & Algebraic Expressions and Equations",
+        "spiral": true
+      },
+      {
+        "prompt": "a question that expects many different answers because the data will vary",
+        "answer": "statistical question",
+        "options": [
+          "distribution",
+          "equivalent expression",
+          "significant",
+          "statistical question"
+        ],
+        "answer_index": 3,
+        "from": "Statistical Measures & Data Distributions",
+        "spiral": false
+      },
+      {
+        "prompt": "the way data values are spread out or grouped on a graph",
+        "answer": "distribution",
+        "options": [
+          "distribution",
+          "therefore",
+          "reasoning",
+          "coefficient"
+        ],
+        "answer_index": 0,
+        "from": "Statistical Measures & Data Distributions",
+        "spiral": false
+      }
+    ],
+    "passport": {
+      "1_2": {
+        "Listening": "I can point to a picture or say the word when I hear “statistical question.”",
+        "Speaking": "I can say “statistical question” and finish one sentence frame with a partner.",
+        "Reading": "I can match “statistical question” to a picture, label or definition.",
+        "Writing": "I can label a drawing with “statistical question” and write a short sentence with help."
+      },
+      "3_4": {
+        "Listening": "I can listen to a partner and tell the main idea using “statistical question” and “distribution.”",
+        "Speaking": "I can talk for 30 seconds with a frame, the word “statistical question,” and a connector.",
+        "Reading": "I can find a sentence that has “statistical question” and explain what it means.",
+        "Writing": "I can write 2–3 connected sentences with “statistical question” and a connector."
+      },
+      "5_6": {
+        "Listening": "I can listen to a discussion and identify the claim and the evidence behind it.",
+        "Speaking": "I can explain my claim in my own words, using precise terms and varied connectors.",
+        "Reading": "I can analyze how a sentence is built and why the author chose words like “statistical question.”",
+        "Writing": "I can write a cohesive paragraph that uses at least three unit terms and a counterpoint."
+      }
+    },
+    "newcomer": [
+      {
+        "label": "Point",
+        "text": "Point to the picture, object or text that matches “statistical question.”"
+      },
+      {
+        "label": "Sort",
+        "text": "Sort picture cards for “statistical question” and “distribution” into two groups, and name one group with a word."
+      },
+      {
+        "label": "Draw & label",
+        "text": "Draw “statistical question” and label it in English and your home language."
+      },
+      {
+        "label": "Act it out",
+        "text": "Show “statistical question” with your body or an object while a partner guesses."
+      },
+      {
+        "label": "Order",
+        "text": "Put 3 pictures or steps that show “statistical question” in order and use first / next / last."
+      },
+      {
+        "label": "Match",
+        "text": "Match “statistical question” and “distribution” to a definition card or cognate card."
+      }
+    ],
+    "family": {
+      "en": [
+        {
+          "day": "Day 1 · Word Swap",
+          "text": "Teach someone at home the word “statistical question.” Then ask them how to say it in your home language."
+        },
+        {
+          "day": "Day 2 · Tell It Your Way",
+          "text": "Explain the word “statistical question” and one idea from class to a family member in any language you like. Ask them one question about it."
+        },
+        {
+          "day": "Day 3 · Show It",
+          "text": "Find or draw something at home that shows “distribution.” Bring it or a photo of it to class."
+        }
+      ],
+      "es": [
+        {
+          "day": "Día 1 · Intercambio de palabras",
+          "text": "Enséñale a alguien en casa la palabra en inglés “statistical question” (pregunta estadística). Luego pídele que te diga cómo se dice en el idioma de su familia."
+        },
+        {
+          "day": "Día 2 · Cuéntalo a tu manera",
+          "text": "Explica la palabra “statistical question” y una idea de la clase a un familiar en el idioma que prefieras. Hazle una pregunta sobre el tema."
+        },
+        {
+          "day": "Día 3 · Muéstralo",
+          "text": "Busca o dibuja algo en casa que muestre “distribution.” Tráelo o trae una foto a la clase."
+        }
+      ]
+    }
+  },
+  "reading": {
+    "unit_id": "g6-math-u6",
+    "title": "Walking to School: Reading the Data",
+    "genre": "explanatory",
+    "texts": {
+      "1_2": "A class records how long students walk to school. Seven students share their times in minutes: 5, 6, 7, 8, 9, 10, and 30.\n\nA dot plot shows the distribution. A distribution shows how data values spread out. Most dots are between 5 and 10. One dot is at 30. That value is far from the rest. It is an outlier.\n\nThe median is the middle value of the ordered data. The median is 8 minutes. The outlier makes the variability larger. Variability is how spread out the data are.",
+      "3_4": "A class records how many minutes students walk to school. Seven students share their times: 5, 6, 7, 8, 9, 10, and 30.\n\nA dot plot shows the distribution of the data, which is how the values are spread across the graph. Most dots are between 5 and 10, but one dot is at 30. That value is far from the rest, so it is an outlier.\n\nThe median is the middle value of the ordered data set, and here the median is 8 minutes. The outlier makes the variability larger, because variability describes how spread out the data values are.",
+      "5_6": "A class records how many minutes students spend walking to school. Seven students share their times: 5, 6, 7, 8, 9, 10, and 30.\n\nA dot plot shows the distribution of the data, which describes how the values are spread across the graph. Most dots fall between 5 and 10, but one dot sits at 30. That value is far from the rest of the data, so it is an outlier.\n\nThe median is the middle value of an ordered data set, and in this class the median is 8 minutes. The outlier makes the variability larger, because variability describes how spread out the data values are. Statisticians pay attention to outliers because one extreme value can change how a data set looks, even when most students walk for a similar amount of time. Comparing the center and the spread together gives a more complete picture than either measure alone."
+    },
+    "questions": [
+      {
+        "type": "detail",
+        "q": "What is the median walking time?",
+        "options": [
+          "8 minutes",
+          "7 minutes",
+          "30 minutes"
+        ],
+        "answer": 0,
+        "evidence": {
+          "1_2": "The median is 8 minutes",
+          "3_4": "the median is 8 minutes",
+          "5_6": "the median is 8 minutes"
+        }
+      },
+      {
+        "type": "vocab",
+        "q": "What does “outlier” mean in this reading?",
+        "options": [
+          "The middle value of the data",
+          "A value far from the rest of the data",
+          "How spread out the data are"
+        ],
+        "answer": 1,
+        "evidence": {
+          "1_2": "That value is far from the rest",
+          "3_4": "That value is far from the rest",
+          "5_6": "That value is far from the rest of the data"
+        }
+      },
+      {
+        "type": "inference",
+        "q": "What does the outlier do to the variability?",
+        "options": [
+          "It makes every value the same.",
+          "It changes the median to 30.",
+          "It makes the data more spread out."
+        ],
+        "answer": 2,
+        "evidence": {
+          "1_2": "The outlier makes the variability larger",
+          "3_4": "The outlier makes the variability larger",
+          "5_6": "The outlier makes the variability larger"
+        }
+      }
+    ]
+  }
+}

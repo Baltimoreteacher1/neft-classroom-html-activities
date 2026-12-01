@@ -1,0 +1,3493 @@
+{
+  "unit": {
+    "id": "g8-math-u3",
+    "grade": "8",
+    "subject": "Math",
+    "curriculum_name": "Reveal Math",
+    "unit_number": 3,
+    "unit_title": "Linear & Nonlinear Functions",
+    "unit_summary": "Students compare functions across tables, graphs, equations, and verbal descriptions and interpret rate of change and initial value.",
+    "essential_question": "How can you tell two functions apart when one is shown as a table, one as a graph, and one as a rule?",
+    "core_standards": [
+      "8.F.A.2",
+      "8.F.A.3",
+      "8.F.B.4"
+    ],
+    "external_content_lab_url": null,
+    "external_content_lab_label": null,
+    "publisher_meta": {
+      "publisher_imprint": "McGraw Hill · Reveal Math",
+      "grade_band": "6–8",
+      "signature_protocol": "MLR 6: Three Reads"
+    }
+  },
+  "connections": [
+    {
+      "id": "conn-g8-math-u3",
+      "unit_id": "g8-math-u3",
+      "blueprint_id": "inform-compare-contrast",
+      "wida_klu": "Inform",
+      "move_name": "Compare & Contrast Attributes or Perspectives",
+      "syntax_pattern": "Shared Feature ('Both X and Y...') + Contrast Marker ('whereas', 'in contrast') + Distinguishing Feature",
+      "scaffolds_json": {
+        "level_1_2": {
+          "sentence_frames": [
+            "Both [A] and [B] have [similarity].",
+            "[A] is [trait], but [B] is [different trait].",
+            "[A] and [B] are alike because [similarity], and different because [difference]."
+          ],
+          "word_bank": [
+            "both",
+            "same",
+            "alike",
+            "different",
+            "but",
+            "more",
+            "less"
+          ],
+          "teacher_move": "Use a Venn diagram with sentence strips placed physically across the center ('Both...') and outer rings ('...but...')."
+        },
+        "level_3_4": {
+          "sentence_frames": [
+            "Both [A] and [B] share [similarity]; however, [A] [feature] whereas [B] [feature].",
+            "Unlike [A], which [feature], [B] [contrasting feature].",
+            "A key similarity between [A] and [B] is [trait], while an important difference is [trait]."
+          ],
+          "word_bank": [
+            "similarly",
+            "whereas",
+            "unlike",
+            "in contrast",
+            "attribute",
+            "perspective",
+            "distinguish"
+          ],
+          "teacher_move": "Model parallel grammatical structure on both sides of 'whereas' so both clauses compare the exact same attribute."
+        },
+        "level_5_6": {
+          "sentence_frames": [
+            "While [A] and [B] converge on [shared criterion], they diverge significantly in [contrasting criterion].",
+            "In contrast to [A], which relies on [mechanism/feature], [B] achieves [outcome] through [alternative].",
+            "Examining [A] alongside [B] reveals that [criterion] accounts for their primary difference."
+          ],
+          "word_bank": [
+            "converge",
+            "diverge",
+            "criterion",
+            "in contrast to",
+            "parallel",
+            "distinction",
+            "whereas"
+          ],
+          "teacher_move": "Ask students to name the comparison criterion explicitly (e.g., 'in terms of scale', 'in terms of governance') before contrasting."
+        }
+      },
+      "unit_example_frame": "Both Function [A] and Function [B] are [type] because [reason].",
+      "cross_subject_bridge_note": "Directly shares compare-contrast framing with Grade 8 IQWST Photosynthesis/Respiration and US History.",
+      "l1_watchouts": [
+        {
+          "l1_group": "Spanish speakers",
+          "friction_point": "'Nonlinear' can sound like 'no line', so students think the graph has no line at all.",
+          "quick_fix": "Say 'not a straight line' and sketch a curve next to the word before using it in a sentence."
+        },
+        {
+          "l1_group": "All multilingual learners",
+          "friction_point": "'Initial' and 'input' both begin with 'in', so students mix up the starting value and the number put into the function.",
+          "quick_fix": "Color-code them: initial value is the output at input 0, and the input is always the x-value."
+        }
+      ],
+      "tier2_tier3_vocab": [
+        {
+          "term": "function",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "a rule that gives exactly one output for each input",
+          "kid_def": "a rule that gives exactly one output for each input",
+          "example": "The rule y = 3x is a function because each input has one output.",
+          "nonexample": "A table where the input 2 has two different outputs is not a function.",
+          "cognate_es": "función",
+          "cognate_hint": "Spanish: función — Cognate: sounds and means almost the same.",
+          "family": [
+            "functions"
+          ],
+          "cue": "A machine with one input slot and one output chute.",
+          "icon": null
+        },
+        {
+          "term": "input",
+          "tier": 2,
+          "pos": "noun",
+          "student_friendly_def": "the number you put into a function",
+          "kid_def": "the number you put into a function",
+          "example": "In y = 3x, if the input is 4, the output is 12.",
+          "nonexample": "The answer you get from a function is not the input.",
+          "cognate_es": "entrada",
+          "cognate_hint": "Spanish: entrada — Not a cognate. Also called 'valor de x'.",
+          "family": [
+            "x-value"
+          ],
+          "cue": "A number card sliding into a machine.",
+          "icon": null
+        },
+        {
+          "term": "output",
+          "tier": 2,
+          "pos": "noun",
+          "student_friendly_def": "the number you get out of a function",
+          "kid_def": "the number you get out of a function",
+          "example": "When the input is 4, the output of y = 3x is 12.",
+          "nonexample": "The number you start with is the input, not the output.",
+          "cognate_es": "salida",
+          "cognate_hint": "Spanish: salida — Not a cognate. Also called 'valor de y'.",
+          "family": [
+            "y-value"
+          ],
+          "cue": "A number card dropping out of a machine.",
+          "icon": null
+        },
+        {
+          "term": "rate of change",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "how much the output changes for each 1 unit the input increases",
+          "kid_def": "how much the output changes for each 1 unit the input increases",
+          "example": "The rate of change of y = 3x + 4 is 3.",
+          "nonexample": "The starting value 4 in y = 3x + 4 is not the rate of change.",
+          "cognate_es": "tasa de cambio",
+          "cognate_hint": "Spanish: tasa de cambio — Not a cognate. 'Tasa' means rate, as in 'tasa de interés'.",
+          "family": [
+            "slope"
+          ],
+          "cue": "A staircase where every step rises by the same amount.",
+          "icon": null
+        },
+        {
+          "term": "initial value",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "the output when the input is 0, where the function starts",
+          "kid_def": "the output when the input is 0, where the function starts",
+          "example": "The initial value of y = 3x + 4 is 4.",
+          "nonexample": "How fast the output grows is the rate of change, not the initial value.",
+          "cognate_es": "valor inicial",
+          "cognate_hint": "Spanish: valor inicial — Cognate pair: valor / inicial.",
+          "family": [
+            "starting value"
+          ],
+          "cue": "A runner standing on the starting line, marked 4.",
+          "icon": null
+        },
+        {
+          "term": "linear function",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "a function whose graph is a straight line",
+          "kid_def": "a function whose graph is a straight line",
+          "example": "The rule y = 5x is a linear function.",
+          "nonexample": "The area rule y = x² is not a linear function, because its graph curves.",
+          "cognate_es": "función lineal",
+          "cognate_hint": "Spanish: función lineal — Cognate pair: función / lineal.",
+          "family": [
+            "line"
+          ],
+          "cue": "A ruler laid across a graph through dots.",
+          "icon": null
+        },
+        {
+          "term": "nonlinear function",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "a function whose graph is not a straight line",
+          "kid_def": "a function whose graph is not a straight line",
+          "example": "The rule y = x² is a nonlinear function.",
+          "nonexample": "A graph that is a straight line is not a nonlinear function.",
+          "cognate_es": "función no lineal",
+          "cognate_hint": "Spanish: función no lineal — 'No' means 'not'. It does not mean 'no graph'.",
+          "family": [
+            "curve"
+          ],
+          "cue": "A smooth U-shaped curve through dots.",
+          "icon": null
+        },
+        {
+          "term": "constant",
+          "tier": 2,
+          "pos": "adjective",
+          "student_friendly_def": "staying the same and not changing",
+          "kid_def": "staying the same and not changing",
+          "example": "A constant rate of change means y grows by the same amount each step.",
+          "nonexample": "A rate that keeps getting bigger is not constant.",
+          "cognate_es": "constante",
+          "cognate_hint": "Spanish: constante — Cognate: sounds and means almost the same.",
+          "family": [
+            "constantly"
+          ],
+          "cue": "A speedometer needle that stays still.",
+          "icon": null
+        },
+        {
+          "term": "compare",
+          "tier": 2,
+          "pos": "verb",
+          "student_friendly_def": "to tell how two things are alike and how they are different",
+          "kid_def": "to tell how two things are alike and how they are different",
+          "example": "I can compare Function A and Function B using a table and a graph.",
+          "nonexample": "Describing only one function is not comparing.",
+          "cognate_es": "comparar",
+          "cognate_hint": "Spanish: comparar — Cognate: sounds and means almost the same.",
+          "family": [
+            "comparison",
+            "contrast"
+          ],
+          "cue": "Two graphs side by side with arrows between them.",
+          "icon": null
+        }
+      ],
+      "language_exit_ticket_json": {
+        "wida_klu": "Inform",
+        "blueprint_id": "inform-compare-contrast",
+        "prompt": "Function A is y = 4x + 1. Function B has a rate of change of 3 and an initial value of 6. Compare them.",
+        "target_frame": "Both ___, whereas ___.",
+        "model": "Both functions are linear, whereas Function A has a greater rate of change, 4, and Function B has a greater initial value, 6.",
+        "required_vocab": [
+          "function",
+          "rate of change",
+          "initial value"
+        ],
+        "look_fors": [
+          "Compares rate of change and initial value with a contrast word and correct numbers."
+        ],
+        "quick_rubric": {
+          "emerging": "Names one feature of each function with a word bank or a labeled table.",
+          "developing": "Uses the frame to name one shared feature and one difference.",
+          "proficient": "Compares rate of change and initial value with a contrast word and correct numbers."
+        }
+      },
+      "mentor_sentence_unpacking": {
+        "mentor_sentence": "Both functions are linear, whereas Function B grows faster because its rate of change is greater.",
+        "gist": "The speaker names what the functions share, then names the difference and gives the reason.",
+        "chunks": [
+          {
+            "text": "Both functions are linear,",
+            "role": "The shared feature",
+            "color_token": "concept",
+            "student_question": "What do the two functions have in common?"
+          },
+          {
+            "text": "whereas",
+            "role": "The contrast signal",
+            "color_token": "connector",
+            "student_question": "Which word tells you a difference is coming?"
+          },
+          {
+            "text": "Function B grows faster",
+            "role": "The difference",
+            "color_token": "precision",
+            "student_question": "How is Function B different from Function A?"
+          },
+          {
+            "text": "because its rate of change is greater.",
+            "role": "The reason",
+            "color_token": "evidence",
+            "student_question": "What fact explains why Function B grows faster?"
+          }
+        ]
+      },
+      "lesson_arc": [
+        {
+          "phase": "Launch",
+          "minutes": 10,
+          "focus": "Hook with listening and a mystery word",
+          "activities": [
+            "Two Riders, One Path",
+            "Mystery Math Word"
+          ]
+        },
+        {
+          "phase": "Build words",
+          "minutes": 15,
+          "focus": "Vocabulary and word sorts",
+          "activities": [
+            "Word Match Showdown",
+            "Straight or Curved?",
+            "Fill the Gaps: Water Tank"
+          ]
+        },
+        {
+          "phase": "Talk it out",
+          "minutes": 15,
+          "focus": "Partner talk and information gap",
+          "activities": [
+            "Alike and Different",
+            "Function Detectives"
+          ]
+        },
+        {
+          "phase": "Read and write",
+          "minutes": 20,
+          "focus": "Close reading and writing",
+          "activities": [
+            "Compare Two Savers",
+            "Sentence Builder",
+            "Link It Up",
+            "Fix the Mistake",
+            "Compare and Contrast"
+          ]
+        }
+      ],
+      "interactive_cloze_items": [
+        {
+          "sentence_with_blank": "The rule y = 3x is a _____ because each input has one output.",
+          "answer": "function",
+          "hint": "Spanish: función — a rule that gives exactly one output for each input",
+          "distractor_pool": [
+            "input",
+            "output",
+            "rate of change"
+          ]
+        },
+        {
+          "sentence_with_blank": "In y = 3x, if the _____ is 4, the output is 12.",
+          "answer": "input",
+          "hint": "Spanish: entrada — the number you put into a function",
+          "distractor_pool": [
+            "function",
+            "output",
+            "rate of change"
+          ]
+        },
+        {
+          "sentence_with_blank": "When the input is 4, the _____ of y = 3x is 12.",
+          "answer": "output",
+          "hint": "Spanish: salida — the number you get out of a function",
+          "distractor_pool": [
+            "function",
+            "input",
+            "rate of change"
+          ]
+        },
+        {
+          "sentence_with_blank": "The _____ of y = 3x + 4 is 3.",
+          "answer": "rate of change",
+          "hint": "Spanish: tasa de cambio — how much the output changes for each 1 unit the input increases",
+          "distractor_pool": [
+            "function",
+            "input",
+            "output"
+          ]
+        },
+        {
+          "sentence_with_blank": "The _____ of y = 3x + 4 is 4.",
+          "answer": "initial value",
+          "hint": "Spanish: valor inicial — the output when the input is 0, where the function starts",
+          "distractor_pool": [
+            "function",
+            "input",
+            "output"
+          ]
+        },
+        {
+          "sentence_with_blank": "The rule y = 5x is a _____.",
+          "answer": "linear function",
+          "hint": "Spanish: función lineal — a function whose graph is a straight line",
+          "distractor_pool": [
+            "function",
+            "input",
+            "output"
+          ]
+        },
+        {
+          "sentence_with_blank": "The rule y = x² is a _____.",
+          "answer": "nonlinear function",
+          "hint": "Spanish: función no lineal — a function whose graph is not a straight line",
+          "distractor_pool": [
+            "function",
+            "input",
+            "output"
+          ]
+        },
+        {
+          "sentence_with_blank": "A _____ rate of change means y grows by the same amount each step.",
+          "answer": "constant",
+          "hint": "Spanish: constante — staying the same and not changing",
+          "distractor_pool": [
+            "function",
+            "input",
+            "output"
+          ]
+        },
+        {
+          "sentence_with_blank": "I can _____ Function A and Function B using a table and a graph.",
+          "answer": "compare",
+          "hint": "Spanish: comparar — to tell how two things are alike and how they are different",
+          "distractor_pool": [
+            "function",
+            "input",
+            "output"
+          ]
+        }
+      ],
+      "partner_talk_protocol": {
+        "protocol_name": "Alike and Different",
+        "role_a_title": "Explainer",
+        "role_a_prompt": "Function ___ starts higher, whereas Function ___ grows faster.",
+        "role_b_title": "Challenger",
+        "role_b_prompt": "What are the two outputs when x = 5?",
+        "talk_moves": [
+          {
+            "label": "Say more",
+            "stem": "Can you tell me more about ___?"
+          },
+          {
+            "label": "Show me",
+            "stem": "Can you show me that on the table or graph?"
+          },
+          {
+            "label": "Compare",
+            "stem": "In contrast, I think ___ because ___."
+          }
+        ]
+      },
+      "common_language_misconception": {
+        "misconception_pattern": "Students say the function that starts higher always has the greater output and grows faster.",
+        "teacher_redirect": "Ask 'Which number tells where it starts, and which tells how fast it changes?' Then compare outputs at x = 5 and x = 10."
+      }
+    }
+  ],
+  "activities": [
+    {
+      "id": "g8-math-u3-s1",
+      "unit_id": "g8-math-u3",
+      "activity_order": 1,
+      "title": "Two Riders, One Path",
+      "domain": "Listening",
+      "activity_type": "dictogloss",
+      "grouping": "Partners",
+      "duration_minutes": 12,
+      "mission": "Listen to the story twice, then rebuild it with your partner using words like “starts” and “rate of change”.",
+      "student_prompt": "Listen to the story twice, then rebuild it with your partner using words like “starts” and “rate of change”."
+    },
+    {
+      "id": "g8-math-u3-s2",
+      "unit_id": "g8-math-u3",
+      "activity_order": 2,
+      "title": "Word Match Showdown",
+      "domain": "Vocabulary",
+      "activity_type": "match",
+      "grouping": "Solo",
+      "duration_minutes": 8,
+      "mission": "Match each math word to its meaning. Wrong matches bounce back, so keep going until all nine click!",
+      "student_prompt": "Match each math word to its meaning. Wrong matches bounce back, so keep going until all nine click!"
+    },
+    {
+      "id": "g8-math-u3-s3",
+      "unit_id": "g8-math-u3",
+      "activity_order": 3,
+      "title": "Straight or Curved?",
+      "domain": "Vocabulary",
+      "activity_type": "word_sort",
+      "grouping": "Partners",
+      "duration_minutes": 8,
+      "mission": "Sort each rule or situation into linear or nonlinear, then defend one choice to your partner.",
+      "student_prompt": "Sort each rule or situation into linear or nonlinear, then defend one choice to your partner."
+    },
+    {
+      "id": "g8-math-u3-s4",
+      "unit_id": "g8-math-u3",
+      "activity_order": 4,
+      "title": "Mystery Math Word",
+      "domain": "Game",
+      "activity_type": "clue_game",
+      "grouping": "Small Group",
+      "duration_minutes": 10,
+      "mission": "Flip one clue at a time to guess all 9 words, starting with “Each input has exactly one output”.",
+      "student_prompt": "Flip one clue at a time to guess all 9 words, starting with “Each input has exactly one output”."
+    },
+    {
+      "id": "g8-math-u3-s5",
+      "unit_id": "g8-math-u3",
+      "activity_order": 5,
+      "title": "Alike and Different",
+      "domain": "Speaking",
+      "activity_type": "talk_cards",
+      "grouping": "Partners",
+      "duration_minutes": 12,
+      "mission": "Take turns drawing a card. Compare the two things with a reason, then your partner pushes your thinking.",
+      "student_prompt": "Take turns drawing a card. Compare the two things with a reason, then your partner pushes your thinking."
+    },
+    {
+      "id": "g8-math-u3-s6",
+      "unit_id": "g8-math-u3",
+      "activity_order": 6,
+      "title": "Function Detectives",
+      "domain": "Speaking",
+      "activity_type": "info_gap",
+      "grouping": "Partners",
+      "duration_minutes": 12,
+      "mission": "Each of you holds secret facts about two functions. Ask questions to find the missing facts, and no peeking!",
+      "student_prompt": "Each of you holds secret facts about two functions. Ask questions to find the missing facts, and no peeking!"
+    },
+    {
+      "id": "g8-math-u3-s7",
+      "unit_id": "g8-math-u3",
+      "activity_order": 7,
+      "title": "Compare Two Savers",
+      "domain": "Reading",
+      "activity_type": "read_annotate",
+      "grouping": "Solo",
+      "duration_minutes": 12,
+      "mission": "Read about Sam and Lena like a detective. Mark what is shared, what is different, and the proof, then answer the questions.",
+      "student_prompt": "Read about Sam and Lena like a detective. Mark what is shared, what is different, and the proof, then answer the questions."
+    },
+    {
+      "id": "g8-math-u3-s8",
+      "unit_id": "g8-math-u3",
+      "activity_order": 8,
+      "title": "Sentence Builder",
+      "domain": "Game",
+      "activity_type": "unscramble",
+      "grouping": "Partners",
+      "duration_minutes": 8,
+      "mission": "Drag the pieces into the right order to build four strong comparison sentences.",
+      "student_prompt": "Drag the pieces into the right order to build four strong comparison sentences."
+    },
+    {
+      "id": "g8-math-u3-s9",
+      "unit_id": "g8-math-u3",
+      "activity_order": 9,
+      "title": "Fill the Gaps: Water Tank",
+      "domain": "Reading",
+      "activity_type": "cloze",
+      "grouping": "Solo",
+      "duration_minutes": 8,
+      "mission": "Choose the right math word for every gap in the water-tank story.",
+      "student_prompt": "Choose the right math word for every gap in the water-tank story."
+    },
+    {
+      "id": "g8-math-u3-s10",
+      "unit_id": "g8-math-u3",
+      "activity_order": 10,
+      "title": "Link It Up",
+      "domain": "Writing",
+      "activity_type": "sentence_combine",
+      "grouping": "Partners",
+      "duration_minutes": 10,
+      "mission": "Join two short sentences into one strong comparison with the connector shown.",
+      "student_prompt": "Join two short sentences into one strong comparison with the connector shown."
+    },
+    {
+      "id": "g8-math-u3-s11",
+      "unit_id": "g8-math-u3",
+      "activity_order": 11,
+      "title": "Fix the Mistake",
+      "domain": "Writing",
+      "activity_type": "error_analysis",
+      "grouping": "Partners",
+      "duration_minutes": 10,
+      "mission": "Find the mistake in each of 4 sentences, starting with “The rate of change of y =…”, and pick the best fix.",
+      "student_prompt": "Find the mistake in each of 4 sentences, starting with “The rate of change of y =…”, and pick the best fix."
+    },
+    {
+      "id": "g8-math-u3-s12",
+      "unit_id": "g8-math-u3",
+      "activity_order": 12,
+      "title": "Compare and Contrast",
+      "domain": "Writing",
+      "activity_type": "write_scaffold",
+      "grouping": "Solo",
+      "duration_minutes": 15,
+      "mission": "Write a short comparison of two functions that names what is shared, what is different, and one example.",
+      "student_prompt": "Write a short comparison of two functions that names what is shared, what is different, and one example."
+    },
+    {
+      "id": "g8-math-u3-s13",
+      "unit_id": "g8-math-u3",
+      "activity_order": 13,
+      "title": "Meaning Detectives",
+      "domain": "Listening",
+      "activity_type": "listen_and_show",
+      "grouping": "Solo",
+      "duration_minutes": 7,
+      "mission": "Hear 6 meanings and tap the word for each one. The words include function, input, output.",
+      "student_prompt": "Hear 6 meanings and tap the word for each one. The words include function, input, output."
+    },
+    {
+      "id": "g8-math-u3-s14",
+      "unit_id": "g8-math-u3",
+      "activity_order": 14,
+      "title": "Sort by Ear",
+      "domain": "Listening",
+      "activity_type": "listen_and_show",
+      "grouping": "Solo",
+      "duration_minutes": 8,
+      "mission": "Hear 7 items and tap the group each one belongs in: Linear (constant rate of change), Nonlinear (changing rate of change).",
+      "student_prompt": "Hear 7 items and tap the group each one belongs in: Linear (constant rate of change), Nonlinear (changing rate of change)."
+    }
+  ],
+  "cross_subject_transfers": [
+    {
+      "unit_id": "g8-sci-u4",
+      "grade": "8",
+      "subject": "Science",
+      "curriculum_name": "IQWST",
+      "unit_number": 4,
+      "unit_title": "How Does Food Provide My Body with Energy?",
+      "blueprint_id": "inform-compare-contrast",
+      "wida_klu": "Inform",
+      "move_name": "Compare & Contrast Attributes or Perspectives",
+      "unit_example_frame": "In contrast to photosynthesis, which stores solar energy in glucose, cellular respiration [contrasting process].",
+      "cross_subject_bridge_note": "Shares compare-contrast framing with Grade 8 US History (North vs. South economies) and Reveal Math functions."
+    }
+  ],
+  "family_card": {
+    "unit_id": "g8-math-u3",
+    "en_summary": "In Reveal Math, your child is learning about linear & nonlinear functions. Students compare functions across tables, graphs, equations, and verbal descriptions and interpret rate of change and initial value. In class, we are practicing how to inform ideas clearly using words like function, rate of change, nonlinear.",
+    "es_summary": "En Reveal Math, su hijo/a está estudiando \"Linear & Nonlinear Functions\". En clase practicamos cómo explicar y compartir ideas completas en inglés usando vocabulario clave como function (función), rate of change (tasa de cambio), nonlinear (no lineal).",
+    "dinner_table_prompts": null,
+    "home_vocab_bridge": null,
+    "translations_json": {
+      "en": {
+        "title": "Grade 8 Mathematics: Linear & Nonlinear Functions",
+        "summary": "In Reveal Math, your child is learning about linear & nonlinear functions. Students compare functions across tables, graphs, equations, and verbal descriptions and interpret rate of change and initial value. In class, we are practicing how to inform ideas clearly using words like function, rate of change, nonlinear.",
+        "dinner_question": "Ask at home: \"Can you teach me what 'function' means from your 'Linear & Nonlinear Functions' unit and give me an example?\"",
+        "key_words": [
+          "function",
+          "rate of change",
+          "nonlinear"
+        ]
+      },
+      "es": {
+        "title": "Grado 8 · Matemáticas: Linear & Nonlinear Functions",
+        "summary": "En Reveal Math, su hijo/a está estudiando \"Linear & Nonlinear Functions\". En clase practicamos cómo explicar y compartir ideas completas en inglés usando vocabulario clave como function (función), rate of change (tasa de cambio), nonlinear (no lineal).",
+        "dinner_question": "Pregunte en casa: \"¿Puedes explicarme con tus propias palabras qué significa 'function (función)' en tu unidad de 'Linear & Nonlinear Functions'?\"",
+        "key_words": [
+          "function (función)",
+          "rate of change (tasa de cambio)",
+          "nonlinear (no lineal)"
+        ]
+      }
+    }
+  },
+  "studio": {
+    "essential_question": "How can you tell two functions apart when one is shown as a table, one as a graph, and one as a rule?",
+    "can_do": {
+      "content": "I can compare functions shown as tables, graphs, rules, and words, and find the rate of change and the initial value.",
+      "language": "I can compare two functions with 'both', 'whereas', and 'in contrast'."
+    },
+    "mentor": {
+      "text": "Both functions are linear, whereas Function B grows faster because its rate of change is greater.",
+      "gist": "The speaker names what the functions share, then names the difference and gives the reason.",
+      "chunks": [
+        {
+          "text": "Both functions are linear,",
+          "role": "The shared feature",
+          "tone": "concept",
+          "ask": "What do the two functions have in common?"
+        },
+        {
+          "text": "whereas",
+          "role": "The contrast signal",
+          "tone": "connector",
+          "ask": "Which word tells you a difference is coming?"
+        },
+        {
+          "text": "Function B grows faster",
+          "role": "The difference",
+          "tone": "precision",
+          "ask": "How is Function B different from Function A?"
+        },
+        {
+          "text": "because its rate of change is greater.",
+          "role": "The reason",
+          "tone": "evidence",
+          "ask": "What fact explains why Function B grows faster?"
+        }
+      ]
+    },
+    "frames": {
+      "l1_2": [
+        "Both functions are [linear / nonlinear].",
+        "Function [A / B] starts at [number].",
+        "Function [A / B] goes up by [number] each step."
+      ],
+      "l3_4": [
+        "Both Function [A] and Function [B] are [type] because [reason].",
+        "Function [A] has a greater [initial value / rate of change], whereas Function [B] has [description].",
+        "The rate of change is [number], which means the output [increases / decreases] by [number] for each 1 input."
+      ],
+      "l5_6": [
+        "While Function [A] has a greater initial value of [number], Function [B] increases faster because its rate of change is [number].",
+        "In contrast to Function [A], Function [B] is nonlinear because [reason].",
+        "Although [shared feature], Function [A] and Function [B] differ because [reason]."
+      ]
+    },
+    "connectors": [
+      "both",
+      "whereas",
+      "while",
+      "in contrast",
+      "because",
+      "although"
+    ],
+    "vocab": [
+      {
+        "term": "function",
+        "tier": 3,
+        "pos": "noun",
+        "def": "a rule that gives exactly one output for each input",
+        "example": "The rule y = 3x is a function because each input has one output.",
+        "nonexample": "A table where the input 2 has two different outputs is not a function.",
+        "es": "función",
+        "es_note": "Cognate: sounds and means almost the same.",
+        "family": [
+          "functions"
+        ],
+        "cue": "A machine with one input slot and one output chute."
+      },
+      {
+        "term": "input",
+        "tier": 2,
+        "pos": "noun",
+        "def": "the number you put into a function",
+        "example": "In y = 3x, if the input is 4, the output is 12.",
+        "nonexample": "The answer you get from a function is not the input.",
+        "es": "entrada",
+        "es_note": "Not a cognate. Also called 'valor de x'.",
+        "family": [
+          "x-value"
+        ],
+        "cue": "A number card sliding into a machine."
+      },
+      {
+        "term": "output",
+        "tier": 2,
+        "pos": "noun",
+        "def": "the number you get out of a function",
+        "example": "When the input is 4, the output of y = 3x is 12.",
+        "nonexample": "The number you start with is the input, not the output.",
+        "es": "salida",
+        "es_note": "Not a cognate. Also called 'valor de y'.",
+        "family": [
+          "y-value"
+        ],
+        "cue": "A number card dropping out of a machine."
+      },
+      {
+        "term": "rate of change",
+        "tier": 3,
+        "pos": "noun",
+        "def": "how much the output changes for each 1 unit the input increases",
+        "example": "The rate of change of y = 3x + 4 is 3.",
+        "nonexample": "The starting value 4 in y = 3x + 4 is not the rate of change.",
+        "es": "tasa de cambio",
+        "es_note": "Not a cognate. 'Tasa' means rate, as in 'tasa de interés'.",
+        "family": [
+          "slope"
+        ],
+        "cue": "A staircase where every step rises by the same amount."
+      },
+      {
+        "term": "initial value",
+        "tier": 3,
+        "pos": "noun",
+        "def": "the output when the input is 0, where the function starts",
+        "example": "The initial value of y = 3x + 4 is 4.",
+        "nonexample": "How fast the output grows is the rate of change, not the initial value.",
+        "es": "valor inicial",
+        "es_note": "Cognate pair: valor / inicial.",
+        "family": [
+          "starting value"
+        ],
+        "cue": "A runner standing on the starting line, marked 4."
+      },
+      {
+        "term": "linear function",
+        "tier": 3,
+        "pos": "noun",
+        "def": "a function whose graph is a straight line",
+        "example": "The rule y = 5x is a linear function.",
+        "nonexample": "The area rule y = x² is not a linear function, because its graph curves.",
+        "es": "función lineal",
+        "es_note": "Cognate pair: función / lineal.",
+        "family": [
+          "line"
+        ],
+        "cue": "A ruler laid across a graph through dots."
+      },
+      {
+        "term": "nonlinear function",
+        "tier": 3,
+        "pos": "noun",
+        "def": "a function whose graph is not a straight line",
+        "example": "The rule y = x² is a nonlinear function.",
+        "nonexample": "A graph that is a straight line is not a nonlinear function.",
+        "es": "función no lineal",
+        "es_note": "'No' means 'not'. It does not mean 'no graph'.",
+        "family": [
+          "curve"
+        ],
+        "cue": "A smooth U-shaped curve through dots."
+      },
+      {
+        "term": "constant",
+        "tier": 2,
+        "pos": "adjective",
+        "def": "staying the same and not changing",
+        "example": "A constant rate of change means y grows by the same amount each step.",
+        "nonexample": "A rate that keeps getting bigger is not constant.",
+        "es": "constante",
+        "es_note": "Cognate: sounds and means almost the same.",
+        "family": [
+          "constantly"
+        ],
+        "cue": "A speedometer needle that stays still."
+      },
+      {
+        "term": "compare",
+        "tier": 2,
+        "pos": "verb",
+        "def": "to tell how two things are alike and how they are different",
+        "example": "I can compare Function A and Function B using a table and a graph.",
+        "nonexample": "Describing only one function is not comparing.",
+        "es": "comparar",
+        "es_note": "Cognate: sounds and means almost the same.",
+        "family": [
+          "comparison",
+          "contrast"
+        ],
+        "cue": "Two graphs side by side with arrows between them."
+      }
+    ],
+    "activities": [
+      {
+        "kind": "dictogloss",
+        "domain": "Listening",
+        "title": "Two Riders, One Path",
+        "minutes": 12,
+        "grouping": "Partners",
+        "mission": "Listen to the story twice, then rebuild it with your partner using words like “starts” and “rate of change”.",
+        "tip": "Read at natural speed twice; students write key words only, then rebuild in pairs.",
+        "materials": [],
+        "support": {
+          "l1_2": "Use the key words and the first frame while you listen.",
+          "l3_4": "Jot the key words, then rebuild four sentences.",
+          "l5_6": "Rebuild the whole text and add one more contrast sentence."
+        },
+        "payload": {
+          "text": "Two friends ride on a bike path. Ana starts at the 4 mile marker and rides 3 miles each hour. Ben starts at the 9 mile marker and rides 2 miles each hour. Both rides are linear, because the rate of change stays the same. Ben starts farther ahead, whereas Ana moves faster. After 5 hours, both friends are at the 19 mile marker.",
+          "key_words": [
+            "starts",
+            "rate of change",
+            "linear",
+            "whereas",
+            "faster"
+          ],
+          "frame": "Both rides are ___ because ___. Ben starts ___, whereas Ana ___. After 5 hours, ___.",
+          "checks": [
+            "Ana starts at 4 miles and rides 3 miles an hour",
+            "Ben starts at 9 miles and rides 2 miles an hour",
+            "Both rides are linear because the rate of change is constant",
+            "Ben starts ahead, Ana is faster, and they meet at 19 miles after 5 hours"
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g8-math-u3-l01",
+            "sequence": 1,
+            "title": "Meet “function” and “rate of change”",
+            "how": "terms",
+            "terms": [
+              "rate of change"
+            ]
+          },
+          {
+            "id": "g8-math-u3-l06",
+            "sequence": 6,
+            "title": "Ask and answer to find the facts",
+            "how": "terms",
+            "terms": [
+              "rate of change"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "match",
+        "domain": "Vocabulary",
+        "title": "Word Match Showdown",
+        "minutes": 8,
+        "grouping": "Solo",
+        "mission": "Match each math word to its meaning. Wrong matches bounce back, so keep going until all nine click!",
+        "tip": "Students can replay with the cue cards face-down to build recall.",
+        "materials": [],
+        "support": {
+          "l1_2": "Match the words you know first, then use the cues.",
+          "l3_4": "Match all pairs, then say each word in a sentence aloud.",
+          "l5_6": "Match all pairs, then write one sentence using two of the words."
+        },
+        "payload": {
+          "left_label": "Math word",
+          "right_label": "What it means",
+          "pairs": [
+            {
+              "l": "function",
+              "r": "a rule that gives exactly one output for each input"
+            },
+            {
+              "l": "input",
+              "r": "the number you put into a function"
+            },
+            {
+              "l": "output",
+              "r": "the number you get out of a function"
+            },
+            {
+              "l": "rate of change",
+              "r": "how much the output changes for each 1 unit the input increases"
+            },
+            {
+              "l": "initial value",
+              "r": "the output when the input is 0, where the function starts"
+            },
+            {
+              "l": "linear function",
+              "r": "a function whose graph is a straight line"
+            },
+            {
+              "l": "nonlinear function",
+              "r": "a function whose graph is not a straight line"
+            },
+            {
+              "l": "constant",
+              "r": "staying the same and not changing"
+            },
+            {
+              "l": "compare",
+              "r": "to tell how two things are alike and how they are different"
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g8-math-u3-l07",
+            "sequence": 7,
+            "title": "Give a reason for “linear function”",
+            "how": "terms",
+            "terms": [
+              "linear function",
+              "nonlinear function",
+              "initial value",
+              "rate of change"
+            ]
+          },
+          {
+            "id": "g8-math-u3-l02",
+            "sequence": 2,
+            "title": "Say it with “initial value”",
+            "how": "terms",
+            "terms": [
+              "initial value",
+              "linear function",
+              "rate of change",
+              "function"
+            ]
+          },
+          {
+            "id": "g8-math-u3-l03",
+            "sequence": 3,
+            "title": "Notice how the sentence works",
+            "how": "terms",
+            "terms": [
+              "nonlinear function",
+              "input",
+              "linear function",
+              "initial value"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "word_sort",
+        "domain": "Vocabulary",
+        "title": "Straight or Curved?",
+        "minutes": 8,
+        "grouping": "Partners",
+        "mission": "Sort each rule or situation into linear or nonlinear, then defend one choice to your partner.",
+        "tip": "Listen for 'because' when partners defend a sort; accept any correct reason.",
+        "materials": [],
+        "support": {
+          "l1_2": "Start with the rules that have no small raised numbers.",
+          "l3_4": "Sort all cards and say 'I put ___ here because ___.'",
+          "l5_6": "Sort all cards, then write one new card for each group."
+        },
+        "payload": {
+          "categories": [
+            {
+              "name": "Linear (constant rate of change)"
+            },
+            {
+              "name": "Nonlinear (changing rate of change)"
+            }
+          ],
+          "items": [
+            {
+              "text": "y = 3x + 4",
+              "cat": 0
+            },
+            {
+              "text": "y = −2x + 9",
+              "cat": 0
+            },
+            {
+              "text": "y = 5x",
+              "cat": 0
+            },
+            {
+              "text": "a graph that is a straight line",
+              "cat": 0
+            },
+            {
+              "text": "a taxi that charges 3 dollars plus 2 dollars each mile",
+              "cat": 0
+            },
+            {
+              "text": "a table where y goes up 4 each time x goes up 1",
+              "cat": 0
+            },
+            {
+              "text": "y = x²",
+              "cat": 1
+            },
+            {
+              "text": "the area of a square with side s",
+              "cat": 1
+            },
+            {
+              "text": "a graph shaped like a U",
+              "cat": 1
+            },
+            {
+              "text": "a table where y is 1, 4, 9, 16 for x = 1, 2, 3, 4",
+              "cat": 1
+            },
+            {
+              "text": "bacteria that double every hour",
+              "cat": 1
+            },
+            {
+              "text": "the area of a circle, A = πr²",
+              "cat": 1
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g8-math-u3-l01",
+            "sequence": 1,
+            "title": "Meet “function” and “rate of change”",
+            "how": "terms",
+            "terms": [
+              "rate of change"
+            ]
+          },
+          {
+            "id": "g8-math-u3-l04",
+            "sequence": 4,
+            "title": "Join ideas around “output”",
+            "how": "terms",
+            "terms": [
+              "constant"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "clue_game",
+        "domain": "Game",
+        "title": "Mystery Math Word",
+        "minutes": 10,
+        "grouping": "Small Group",
+        "mission": "Flip one clue at a time to guess all 9 words, starting with “Each input has exactly one output”.",
+        "tip": "Fewer clues used earns more points; there is no clock.",
+        "materials": [],
+        "support": {
+          "l1_2": "Use the word list and guess after the first clue.",
+          "l3_4": "Try to guess before you open the third clue.",
+          "l5_6": "Write your own fourth clue for each card."
+        },
+        "payload": {
+          "cards": [
+            {
+              "term": "function",
+              "clues": [
+                "Each input has exactly one output.",
+                "A vending machine is like me: one button, one snack.",
+                "A table where one x has two y-values is not me."
+              ]
+            },
+            {
+              "term": "input",
+              "clues": [
+                "I am the x-value.",
+                "I go into the function machine.",
+                "You choose me first."
+              ]
+            },
+            {
+              "term": "output",
+              "clues": [
+                "I am the y-value.",
+                "I come out of the function machine.",
+                "I depend on what went in."
+              ]
+            },
+            {
+              "term": "rate of change",
+              "clues": [
+                "In y = 3x + 4, I am the 3.",
+                "I tell how much y goes up for each 1 step in x.",
+                "On a line, I am the slope."
+              ]
+            },
+            {
+              "term": "initial value",
+              "clues": [
+                "In y = 3x + 4, I am the 4.",
+                "I am the output when the input is 0.",
+                "On a graph, I am where the line crosses the vertical axis."
+              ]
+            },
+            {
+              "term": "linear function",
+              "clues": [
+                "My graph is a straight line.",
+                "My rate of change never changes.",
+                "y = 5x is an example."
+              ]
+            },
+            {
+              "term": "nonlinear function",
+              "clues": [
+                "My graph bends or curves.",
+                "My rate of change keeps changing.",
+                "y = x² is an example."
+              ]
+            },
+            {
+              "term": "constant",
+              "clues": [
+                "I stay the same and never move.",
+                "A speedometer needle that does not move is like me.",
+                "Walking 5 miles per hour the whole trip is an example."
+              ]
+            },
+            {
+              "term": "compare",
+              "clues": [
+                "I tell how things are alike and different.",
+                "Both and whereas are my helpers.",
+                "I put Function A next to Function B."
+              ]
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g8-math-u3-l07",
+            "sequence": 7,
+            "title": "Give a reason for “linear function”",
+            "how": "terms",
+            "terms": [
+              "linear function",
+              "nonlinear function",
+              "initial value",
+              "rate of change"
+            ]
+          },
+          {
+            "id": "g8-math-u3-l02",
+            "sequence": 2,
+            "title": "Say it with “initial value”",
+            "how": "terms",
+            "terms": [
+              "initial value",
+              "linear function",
+              "rate of change",
+              "function"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "talk_cards",
+        "domain": "Speaking",
+        "title": "Alike and Different",
+        "minutes": 12,
+        "grouping": "Partners",
+        "mission": "Take turns drawing a card. Compare the two things with a reason, then your partner pushes your thinking.",
+        "tip": "Listen for a shared feature, a contrast word, and a reason in every answer.",
+        "materials": [
+          "Partner role cards"
+        ],
+        "support": {
+          "l1_2": "Point to each function and use the first frame.",
+          "l3_4": "Use 'whereas' every turn.",
+          "l5_6": "Add 'in contrast' to give a second difference."
+        },
+        "payload": {
+          "roles": {
+            "a": "Explainer",
+            "b": "Challenger"
+          },
+          "cards": [
+            {
+              "prompt": "Compare y = 3x + 4 and y = 2x + 9. Which starts higher? Which grows faster?",
+              "starter": "Function ___ starts higher, whereas Function ___ grows faster.",
+              "follow_up": "What are the two outputs when x = 5?"
+            },
+            {
+              "prompt": "How can you tell if a table shows a linear function?",
+              "starter": "A table is linear when ___ because ___.",
+              "follow_up": "Show me with the numbers 3, 6, 9, 12."
+            },
+            {
+              "prompt": "Compare the area of a square to a walk at 3 miles an hour.",
+              "starter": "Both ___, whereas ___.",
+              "follow_up": "Which one has a constant rate of change?"
+            },
+            {
+              "prompt": "A tank starts at 40 gallons and loses 4 gallons a minute. Describe the initial value and the rate of change.",
+              "starter": "The initial value is ___ and the rate of change is ___.",
+              "follow_up": "What does the negative sign tell you?"
+            },
+            {
+              "prompt": "Your friend says a table with x = 2 twice is still a function. What do you say?",
+              "starter": "I disagree because the input ___ has ___.",
+              "follow_up": "How would you fix the table?"
+            },
+            {
+              "prompt": "Two lines have the same rate of change but different initial values. How are their graphs alike and different?",
+              "starter": "Both graphs ___, whereas ___.",
+              "follow_up": "Will the lines ever cross?"
+            }
+          ],
+          "moves": [
+            {
+              "label": "Say more",
+              "stem": "Can you tell me more about ___?"
+            },
+            {
+              "label": "Show me",
+              "stem": "Can you show me that on the table or graph?"
+            },
+            {
+              "label": "Compare",
+              "stem": "In contrast, I think ___ because ___."
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g8-math-u3-l02",
+            "sequence": 2,
+            "title": "Say it with “initial value”",
+            "how": "uses",
+            "terms": [
+              "initial value",
+              "linear function",
+              "rate of change",
+              "function"
+            ]
+          },
+          {
+            "id": "g8-math-u3-l08",
+            "sequence": 8,
+            "title": "Show what you know",
+            "how": "uses",
+            "terms": [
+              "input",
+              "output",
+              "linear function"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "info_gap",
+        "domain": "Speaking",
+        "title": "Function Detectives",
+        "minutes": 12,
+        "grouping": "Partners",
+        "mission": "Each of you holds secret facts about two functions. Ask questions to find the missing facts, and no peeking!",
+        "tip": "Partners must not show their cards; they ask and answer aloud.",
+        "materials": [
+          "Detective cards A and B"
+        ],
+        "support": {
+          "l1_2": "Use the ask frames word for word.",
+          "l3_4": "Ask in your own words, then repeat each fact back.",
+          "l5_6": "Check the facts by finding each output at x = 5 yourself."
+        },
+        "payload": {
+          "goal": "Find both rules, both rates of change or initial values, and both outputs at x = 5.",
+          "a": {
+            "title": "Detective A",
+            "has": [
+              {
+                "k": "Function F rule",
+                "v": "y = 3x + 4"
+              },
+              {
+                "k": "Function G initial value",
+                "v": "9"
+              },
+              {
+                "k": "Output of F at x = 5",
+                "v": "19"
+              }
+            ],
+            "needs": [
+              "Function G rule",
+              "Function F rate of change",
+              "Output of G at x = 5"
+            ]
+          },
+          "b": {
+            "title": "Detective B",
+            "has": [
+              {
+                "k": "Function G rule",
+                "v": "y = 2x + 9"
+              },
+              {
+                "k": "Function F rate of change",
+                "v": "3"
+              },
+              {
+                "k": "Output of G at x = 5",
+                "v": "19"
+              }
+            ],
+            "needs": [
+              "Function F rule",
+              "Function G initial value",
+              "Output of F at x = 5"
+            ]
+          },
+          "ask_frames": [
+            "What is the ___ of Function ___?",
+            "Can you repeat the ___, please?"
+          ],
+          "tell_frames": [
+            "The ___ of Function ___ is ___.",
+            "I am not sure. Let me look again."
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g8-math-u3-l06",
+            "sequence": 6,
+            "title": "Ask and answer to find the facts",
+            "how": "uses",
+            "terms": [
+              "rate of change",
+              "initial value",
+              "function"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "read_annotate",
+        "domain": "Reading",
+        "title": "Compare Two Savers",
+        "minutes": 12,
+        "grouping": "Solo",
+        "mission": "Read about Sam and Lena like a detective. Mark what is shared, what is different, and the proof, then answer the questions.",
+        "tip": "Students highlight in three colors; the questions check the comparison.",
+        "materials": [],
+        "support": {
+          "l1_2": "Mark only the words Sam and Lena.",
+          "l3_4": "Mark the shared feature and the contrast.",
+          "l5_6": "Mark everything, then add one more contrast sentence."
+        },
+        "payload": {
+          "text": "Sam and Lena compare two ways to save money. Sam starts with 10 dollars and adds 5 dollars each month, so his rule is y = 5x + 10. Lena starts with 0 dollars and adds 8 dollars each month, so her rule is y = 8x. Both savings plans are linear because their rates of change are constant. Sam has a greater initial value, whereas Lena has a greater rate of change. After 4 months, Sam has 30 dollars and Lena has 32 dollars. In contrast, a plan that doubled the savings each month would be nonlinear.",
+          "marks": [
+            {
+              "label": "Shared feature",
+              "instruction": "Highlight what both plans have in common.",
+              "targets": [
+                "Both savings plans are linear",
+                "their rates of change are constant"
+              ]
+            },
+            {
+              "label": "Contrast",
+              "instruction": "Highlight the two differences.",
+              "targets": [
+                "Sam has a greater initial value",
+                "Lena has a greater rate of change",
+                "In contrast, a plan that doubled the savings each month would be nonlinear"
+              ]
+            },
+            {
+              "label": "Proof",
+              "instruction": "Highlight the numbers that show the result.",
+              "targets": [
+                "After 4 months, Sam has 30 dollars",
+                "Lena has 32 dollars"
+              ]
+            }
+          ],
+          "questions": [
+            {
+              "q": "What do both savings plans share?",
+              "options": [
+                "A constant rate of change",
+                "The same initial value",
+                "The same rule"
+              ],
+              "answer": 0,
+              "why": "The text says both are linear because their rates of change are constant."
+            },
+            {
+              "q": "Which plan has the greater rate of change?",
+              "options": [
+                "Sam's plan, 5 dollars a month",
+                "Lena's plan, 8 dollars a month",
+                "They are equal"
+              ],
+              "answer": 1,
+              "why": "Lena adds 8 dollars each month, and Sam adds only 5."
+            },
+            {
+              "q": "Why would a plan that doubled each month be nonlinear?",
+              "options": [
+                "It would start at 0 dollars.",
+                "It would have a greater initial value.",
+                "Its rate of change would keep changing."
+              ],
+              "answer": 2,
+              "why": "Doubling adds a bigger amount each month, so the rate of change is not constant."
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g8-math-u3-l06",
+            "sequence": 6,
+            "title": "Ask and answer to find the facts",
+            "how": "terms",
+            "terms": [
+              "rate of change",
+              "initial value"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unscramble",
+        "domain": "Game",
+        "title": "Sentence Builder",
+        "minutes": 8,
+        "grouping": "Partners",
+        "mission": "Drag the pieces into the right order to build four strong comparison sentences.",
+        "tip": "Ask partners which piece comes first and how they know.",
+        "materials": [],
+        "support": {
+          "l1_2": "Look for the capital letter first.",
+          "l3_4": "Find the contrast word, then build around it.",
+          "l5_6": "After building, add a new contrast of your own."
+        },
+        "payload": {
+          "items": [
+            {
+              "parts": [
+                "Function B has a greater initial value,",
+                "whereas Function A",
+                "has a greater rate of change."
+              ]
+            },
+            {
+              "parts": [
+                "The rate of change",
+                "tells how much the output changes",
+                "when the input increases by 1."
+              ]
+            },
+            {
+              "parts": [
+                "The graph of a linear function",
+                "is a straight line,",
+                "whereas a nonlinear graph curves."
+              ]
+            },
+            {
+              "parts": [
+                "In contrast, the area of a square",
+                "does not grow",
+                "at a constant rate."
+              ]
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g8-math-u3-l02",
+            "sequence": 2,
+            "title": "Say it with “initial value”",
+            "how": "terms",
+            "terms": [
+              "initial value",
+              "linear function",
+              "rate of change",
+              "function"
+            ]
+          },
+          {
+            "id": "g8-math-u3-l04",
+            "sequence": 4,
+            "title": "Join ideas around “output”",
+            "how": "terms",
+            "terms": [
+              "output",
+              "constant",
+              "input"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "cloze",
+        "domain": "Reading",
+        "title": "Fill the Gaps: Water Tank",
+        "minutes": 8,
+        "grouping": "Solo",
+        "mission": "Choose the right math word for every gap in the water-tank story.",
+        "tip": "Three bank words are extras, so students must reject them.",
+        "materials": [],
+        "support": {
+          "l1_2": "Read each sentence aloud and try each word.",
+          "l3_4": "Fill all gaps, then check that every sentence makes sense.",
+          "l5_6": "Fill all gaps, then explain why one extra word does not fit."
+        },
+        "payload": {
+          "text": "A water tank holds 40 gallons and drains 4 gallons each minute. The rule is y = 40 − 4x. The {1} is 40 gallons because that is the output when the {2} is 0 minutes. The {3} is −4, which means the water level drops 4 gallons every minute. Because that number never changes, the rule is a {4} function. Each input has exactly one output, so the tank's rule is a {5}. In contrast, the area of a square grows at a changing rate, so it is {6}.",
+          "answers": [
+            "initial value",
+            "input",
+            "rate of change",
+            "linear",
+            "function",
+            "nonlinear"
+          ],
+          "bank": [
+            "initial value",
+            "input",
+            "rate of change",
+            "linear",
+            "function",
+            "nonlinear",
+            "output",
+            "constant",
+            "compare"
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g8-math-u3-l02",
+            "sequence": 2,
+            "title": "Say it with “initial value”",
+            "how": "terms",
+            "terms": [
+              "initial value",
+              "linear function",
+              "rate of change",
+              "function"
+            ]
+          },
+          {
+            "id": "g8-math-u3-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "terms",
+            "terms": [
+              "compare",
+              "function",
+              "constant",
+              "output"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "sentence_combine",
+        "domain": "Writing",
+        "title": "Link It Up",
+        "minutes": 10,
+        "grouping": "Partners",
+        "mission": "Join two short sentences into one strong comparison with the connector shown.",
+        "tip": "Compare combos; more than one correct answer is possible.",
+        "materials": [],
+        "support": {
+          "l1_2": "Copy the model, then change the numbers.",
+          "l3_4": "Combine with the connector and read it aloud.",
+          "l5_6": "Combine, then move the connector to the start of the sentence."
+        },
+        "payload": {
+          "items": [
+            {
+              "sentences": [
+                "Function A is linear.",
+                "Function B is linear."
+              ],
+              "connector": "both",
+              "model": "Both Function A and Function B are linear."
+            },
+            {
+              "sentences": [
+                "Function A starts at 4.",
+                "Function B starts at 9."
+              ],
+              "connector": "whereas",
+              "model": "Function A starts at 4, whereas Function B starts at 9."
+            },
+            {
+              "sentences": [
+                "Function A grows by 3 each step.",
+                "Function B grows by only 2 each step."
+              ],
+              "connector": "while",
+              "model": "Function A grows by 3 each step, while Function B grows by only 2."
+            },
+            {
+              "sentences": [
+                "The graph is a straight line.",
+                "The table shows a constant rate of change."
+              ],
+              "connector": "because",
+              "model": "The graph is a straight line because the table shows a constant rate of change."
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g8-math-u3-l04",
+            "sequence": 4,
+            "title": "Join ideas around “output”",
+            "how": "uses",
+            "terms": [
+              "constant"
+            ]
+          },
+          {
+            "id": "g8-math-u3-l01",
+            "sequence": 1,
+            "title": "Meet “function” and “rate of change”",
+            "how": "terms",
+            "terms": [
+              "function",
+              "rate of change"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "error_analysis",
+        "domain": "Writing",
+        "title": "Fix the Mistake",
+        "minutes": 10,
+        "grouping": "Partners",
+        "mission": "Find the mistake in each of 4 sentences, starting with “The rate of change of y =…”, and pick the best fix.",
+        "tip": "Press for the reason a fix works, not just which one is right.",
+        "materials": [],
+        "support": {
+          "l1_2": "Check the numbers first.",
+          "l3_4": "Say why each wrong choice does not work.",
+          "l5_6": "Write your own sentence with the same mistake, then fix it."
+        },
+        "payload": {
+          "items": [
+            {
+              "wrong": "The rate of change of y = 3x + 4 is 4.",
+              "options": [
+                "The rate of change is 3, and the initial value is 4.",
+                "The rate of change is 7, because 3 + 4 = 7.",
+                "The rate of change is 4, and the initial value is 3."
+              ],
+              "answer": 0,
+              "why": "In y = 3x + 4, the number multiplied by x is the rate of change, and the number added is the initial value.",
+              "type": "wrong word"
+            },
+            {
+              "wrong": "Function A is nonlinear because its table goes 2, 4, 6, 8.",
+              "options": [
+                "Function A is nonlinear because the numbers get bigger.",
+                "Function A is linear because y goes up by 2 each time.",
+                "Function A is linear because every number is even."
+              ],
+              "answer": 1,
+              "why": "A constant increase of 2 each step means a constant rate of change, so the function is linear.",
+              "type": "wrong reason"
+            },
+            {
+              "wrong": "The table with inputs 1, 2, 2, 3 and outputs 5, 7, 9, 11 is a function.",
+              "options": [
+                "It is a function because the outputs are all different.",
+                "It is not a function because the inputs are not in order.",
+                "It is not a function because the input 2 has two outputs, 7 and 9."
+              ],
+              "answer": 2,
+              "why": "A function gives exactly one output for each input, and the input 2 has two outputs.",
+              "type": "wrong fact"
+            },
+            {
+              "wrong": "The area of a square is linear because it always gets bigger.",
+              "options": [
+                "The area of a square is linear because it always increases.",
+                "The area of a square is nonlinear because the increases are 3, 5, and 7, which are not equal.",
+                "The area of a square is nonlinear because squares have four sides."
+              ],
+              "answer": 1,
+              "why": "Sides 1, 2, 3, 4 give areas 1, 4, 9, 16. The jumps of 3, 5, and 7 are different, so the rate of change is not constant.",
+              "type": "missing evidence"
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g8-math-u3-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "uses",
+            "terms": [
+              "function",
+              "constant",
+              "output"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "write_scaffold",
+        "domain": "Writing",
+        "title": "Compare and Contrast",
+        "minutes": 15,
+        "grouping": "Solo",
+        "mission": "Write a short comparison of two functions that names what is shared, what is different, and one example.",
+        "tip": "Score with the checklist; the model is a target, not a script.",
+        "materials": [],
+        "support": {
+          "l1_2": "Use the frame for each part and look at the table first.",
+          "l3_4": "Write all three parts and use 'whereas' once.",
+          "l5_6": "Write all three parts, add 'in contrast', and cite two outputs."
+        },
+        "payload": {
+          "prompt": "Function A is y = 3x + 4. Function B is shown in a table: x = 0, 1, 2, 3 and y = 9, 11, 13, 15. Compare the two functions.",
+          "structure": [
+            {
+              "part": "Shared feature",
+              "frame": "Both Function ___ and Function ___ are ___ because ___."
+            },
+            {
+              "part": "Difference",
+              "frame": "Function ___ has a greater ___, whereas Function ___ has a greater ___."
+            },
+            {
+              "part": "Evidence",
+              "frame": "For example, at x = ___, Function A is ___ and Function B is ___."
+            }
+          ],
+          "word_bank": [
+            "linear",
+            "rate of change",
+            "initial value",
+            "constant",
+            "both",
+            "whereas",
+            "in contrast",
+            "output"
+          ],
+          "checklist": [
+            "I named a shared feature.",
+            "I used whereas or in contrast.",
+            "I compared rate of change and initial value.",
+            "I used numbers as evidence."
+          ],
+          "model": "Both Function A and Function B are linear because each has a constant rate of change. Function B has a greater initial value, whereas Function A has a greater rate of change. For example, at x = 5, both functions equal 19. After that, Function A is greater."
+        },
+        "lessons": [
+          {
+            "id": "g8-math-u3-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "uses",
+            "terms": [
+              "compare",
+              "function",
+              "constant",
+              "output"
+            ]
+          },
+          {
+            "id": "g8-math-u3-l06",
+            "sequence": 6,
+            "title": "Ask and answer to find the facts",
+            "how": "uses",
+            "terms": [
+              "rate of change",
+              "initial value",
+              "function"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "listen_and_show",
+        "domain": "Listening",
+        "title": "Meaning Detectives",
+        "minutes": 7,
+        "grouping": "Solo",
+        "mission": "Hear 6 meanings and tap the word for each one. The words include function, input, output.",
+        "tip": "Solo practice on a device with sound or headphones. Students replay and slow the voice as often as they like; there is no timer.",
+        "materials": [],
+        "support": {
+          "l1_2": "Keep the words on the screen and tap Listen as many times as you like.",
+          "l3_4": "Listen with the words hidden. Show the words only to check what you heard.",
+          "l5_6": "Listen with the words hidden, then say why your choice fits."
+        },
+        "payload": {
+          "mode": "choose",
+          "transcript": "toggle",
+          "prompt": "Listen. Then tap the word that matches.",
+          "groupLabel": "Choices",
+          "items": [
+            {
+              "say": "A rule that gives exactly one output for each input.",
+              "options": [
+                {
+                  "label": "function"
+                },
+                {
+                  "label": "compare"
+                },
+                {
+                  "label": "initial value"
+                }
+              ],
+              "answer": 0,
+              "why": "“function”: The rule y = 3x is a function because each input has one output.",
+              "from": "vocab:function:def"
+            },
+            {
+              "say": "The number you put into a function.",
+              "options": [
+                {
+                  "label": "input"
+                },
+                {
+                  "label": "constant"
+                },
+                {
+                  "label": "compare"
+                }
+              ],
+              "answer": 0,
+              "why": "“input”: In y = 3x, if the input is 4, the output is 12.",
+              "from": "vocab:input:def"
+            },
+            {
+              "say": "The number you get out of a function.",
+              "options": [
+                {
+                  "label": "rate of change"
+                },
+                {
+                  "label": "constant"
+                },
+                {
+                  "label": "output"
+                }
+              ],
+              "answer": 2,
+              "why": "“output”: When the input is 4, the output of y = 3x is 12.",
+              "from": "vocab:output:def"
+            },
+            {
+              "say": "How much the output changes for each 1 unit the input increases.",
+              "options": [
+                {
+                  "label": "initial value"
+                },
+                {
+                  "label": "linear function"
+                },
+                {
+                  "label": "rate of change"
+                }
+              ],
+              "answer": 2,
+              "why": "“rate of change”: The rate of change of y = 3x + 4 is 3.",
+              "from": "vocab:rate of change:def"
+            },
+            {
+              "say": "The output when the input is 0, where the function starts.",
+              "options": [
+                {
+                  "label": "rate of change"
+                },
+                {
+                  "label": "linear function"
+                },
+                {
+                  "label": "initial value"
+                }
+              ],
+              "answer": 2,
+              "why": "“initial value”: The initial value of y = 3x + 4 is 4.",
+              "from": "vocab:initial value:def"
+            },
+            {
+              "say": "A function whose graph is a straight line.",
+              "options": [
+                {
+                  "label": "compare"
+                },
+                {
+                  "label": "linear function"
+                },
+                {
+                  "label": "constant"
+                }
+              ],
+              "answer": 1,
+              "why": "“linear function”: The rule y = 5x is a linear function.",
+              "from": "vocab:linear function:def"
+            }
+          ]
+        },
+        "derived": {
+          "generator": "listening-lab",
+          "version": 1,
+          "status": "draft",
+          "source": "vocab[].def",
+          "notice": "Built from this unit's own words by a program. Draft: not yet reviewed by a teacher."
+        },
+        "lessons": [
+          {
+            "id": "g8-math-u3-l02",
+            "sequence": 2,
+            "title": "Say it with “initial value”",
+            "how": "terms",
+            "terms": [
+              "initial value",
+              "linear function",
+              "rate of change",
+              "function"
+            ]
+          },
+          {
+            "id": "g8-math-u3-l05",
+            "sequence": 5,
+            "title": "Find and fix the mistake",
+            "how": "terms",
+            "terms": [
+              "compare",
+              "function",
+              "constant",
+              "output"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "listen_and_show",
+        "domain": "Listening",
+        "title": "Sort by Ear",
+        "minutes": 8,
+        "grouping": "Solo",
+        "mission": "Hear 7 items and tap the group each one belongs in: Linear (constant rate of change), Nonlinear (changing rate of change).",
+        "tip": "Solo practice on a device with sound or headphones. Students replay and slow the voice as often as they like; there is no timer.",
+        "materials": [],
+        "support": {
+          "l1_2": "Keep the words on the screen and tap Listen as many times as you like.",
+          "l3_4": "Listen with the words hidden. Show the words only to check what you heard.",
+          "l5_6": "Listen with the words hidden, then say why your choice fits."
+        },
+        "payload": {
+          "mode": "sort",
+          "transcript": "toggle",
+          "prompt": "Listen. Then tap the group where it belongs.",
+          "groupLabel": "Groups",
+          "items": [
+            {
+              "say": "bacteria that double every hour",
+              "options": [
+                {
+                  "label": "Linear (constant rate of change)"
+                },
+                {
+                  "label": "Nonlinear (changing rate of change)"
+                }
+              ],
+              "answer": 1,
+              "why": "“bacteria that double every hour” goes in “Nonlinear (changing rate of change)”.",
+              "from": "word_sort:2:10"
+            },
+            {
+              "say": "a table where y goes up 4 each time x goes up 1",
+              "options": [
+                {
+                  "label": "Linear (constant rate of change)"
+                },
+                {
+                  "label": "Nonlinear (changing rate of change)"
+                }
+              ],
+              "answer": 0,
+              "why": "“a table where y goes up 4 each time x goes up 1” goes in “Linear (constant rate of change)”.",
+              "from": "word_sort:2:5"
+            },
+            {
+              "say": "a table where y is 1, 4, 9, 16 for x equals 1, 2, 3, 4",
+              "options": [
+                {
+                  "label": "Linear (constant rate of change)"
+                },
+                {
+                  "label": "Nonlinear (changing rate of change)"
+                }
+              ],
+              "answer": 1,
+              "why": "“a table where y is 1, 4, 9, 16 for x equals 1, 2, 3, 4” goes in “Nonlinear (changing rate of change)”.",
+              "from": "word_sort:2:9"
+            },
+            {
+              "say": "a taxi that charges 3 dollars plus 2 dollars each mile",
+              "options": [
+                {
+                  "label": "Linear (constant rate of change)"
+                },
+                {
+                  "label": "Nonlinear (changing rate of change)"
+                }
+              ],
+              "answer": 0,
+              "why": "“a taxi that charges 3 dollars plus 2 dollars each mile” goes in “Linear (constant rate of change)”.",
+              "from": "word_sort:2:4"
+            },
+            {
+              "say": "a graph shaped like a U",
+              "options": [
+                {
+                  "label": "Linear (constant rate of change)"
+                },
+                {
+                  "label": "Nonlinear (changing rate of change)"
+                }
+              ],
+              "answer": 1,
+              "why": "“a graph shaped like a U” goes in “Nonlinear (changing rate of change)”.",
+              "from": "word_sort:2:8"
+            },
+            {
+              "say": "a graph that is a straight line",
+              "options": [
+                {
+                  "label": "Linear (constant rate of change)"
+                },
+                {
+                  "label": "Nonlinear (changing rate of change)"
+                }
+              ],
+              "answer": 0,
+              "why": "“a graph that is a straight line” goes in “Linear (constant rate of change)”.",
+              "from": "word_sort:2:3"
+            },
+            {
+              "say": "the area of a square with side s",
+              "options": [
+                {
+                  "label": "Linear (constant rate of change)"
+                },
+                {
+                  "label": "Nonlinear (changing rate of change)"
+                }
+              ],
+              "answer": 1,
+              "why": "“the area of a square with side s” goes in “Nonlinear (changing rate of change)”.",
+              "from": "word_sort:2:7"
+            }
+          ]
+        },
+        "derived": {
+          "generator": "listening-lab",
+          "version": 1,
+          "status": "draft",
+          "source": "activities[2].payload (word_sort)",
+          "notice": "Built from this unit's own words by a program. Draft: not yet reviewed by a teacher."
+        },
+        "lessons": [
+          {
+            "id": "g8-math-u3-l01",
+            "sequence": 1,
+            "title": "Meet “function” and “rate of change”",
+            "how": "terms",
+            "terms": [
+              "rate of change"
+            ]
+          },
+          {
+            "id": "g8-math-u3-l04",
+            "sequence": 4,
+            "title": "Join ideas around “output”",
+            "how": "terms",
+            "terms": [
+              "constant"
+            ]
+          }
+        ]
+      }
+    ],
+    "exit_ticket": {
+      "prompt": "Function A is y = 4x + 1. Function B has a rate of change of 3 and an initial value of 6. Compare them.",
+      "frame": "Both ___, whereas ___.",
+      "model": "Both functions are linear, whereas Function A has a greater rate of change, 4, and Function B has a greater initial value, 6.",
+      "rubric": {
+        "emerging": "Names one feature of each function with a word bank or a labeled table.",
+        "developing": "Uses the frame to name one shared feature and one difference.",
+        "proficient": "Compares rate of change and initial value with a contrast word and correct numbers."
+      }
+    },
+    "watchouts": [
+      {
+        "group": "Spanish speakers",
+        "issue": "'Nonlinear' can sound like 'no line', so students think the graph has no line at all.",
+        "fix": "Say 'not a straight line' and sketch a curve next to the word before using it in a sentence."
+      },
+      {
+        "group": "All multilingual learners",
+        "issue": "'Initial' and 'input' both begin with 'in', so students mix up the starting value and the number put into the function.",
+        "fix": "Color-code them: initial value is the output at input 0, and the input is always the x-value."
+      }
+    ],
+    "misconception": {
+      "pattern": "Students say the function that starts higher always has the greater output and grows faster.",
+      "redirect": "Ask 'Which number tells where it starts, and which tells how fast it changes?' Then compare outputs at x = 5 and x = 10."
+    }
+  },
+  "module": null,
+  "provenance": {
+    "state": "draft",
+    "source": "draft_standards_based",
+    "pedagogy": "pending",
+    "language_qa": "pending",
+    "label": "Draft: generated from the unit's standards, not yet reviewed",
+    "notice": "Draft: not yet reviewed by a teacher or language specialist."
+  },
+  "family": {
+    "summary": {
+      "en": "Your child is learning about functions: rules where each input gives exactly one output. They learn to read a function from a table, a graph, a rule or a story, and to compare two functions. It matters when you compare taxi or ride prices, savings plans, or how fast something grows: you can see how things change and where they start.",
+      "es": "Su hijo o hija está aprendiendo sobre las funciones: reglas en las que cada entrada da exactamente una salida. Aprende a leer una función en una tabla, una gráfica, una regla o una historia, y a comparar dos funciones. Sirve para comparar precios de taxi o de viajes, planes de ahorro o qué tan rápido crece algo: se puede ver cómo cambian las cosas y dónde empiezan."
+    },
+    "goals": {
+      "en": [
+        "I can tell if a rule is a function and find the rate of change and the initial value.",
+        "I can tell a linear function from a nonlinear function.",
+        "I can compare two functions with both, whereas and in contrast."
+      ],
+      "es": [
+        "Puedo decir si una regla es una función y hallar la tasa de cambio y el valor inicial.",
+        "Puedo distinguir una función lineal de una función no lineal.",
+        "Puedo comparar dos funciones con tanto como, mientras que y en cambio."
+      ]
+    },
+    "vocab": [
+      {
+        "term": "function",
+        "def_es": "una regla que da exactamente una salida por cada entrada, como una máquina",
+        "example_es": "La regla y = 3x es una función porque cada entrada tiene una sola salida."
+      },
+      {
+        "term": "input",
+        "def_es": "el número que se pone en una función",
+        "example_es": "En y = 3x, si la entrada es 4, la salida es 12."
+      },
+      {
+        "term": "output",
+        "def_es": "el número que sale de una función",
+        "example_es": "Cuando la entrada es 4, la salida de y = 3x es 12."
+      },
+      {
+        "term": "rate of change",
+        "def_es": "cuánto cambia la salida por cada unidad que aumenta la entrada",
+        "example_es": "La tasa de cambio de y = 3x + 4 es 3."
+      },
+      {
+        "term": "initial value",
+        "def_es": "la salida cuando la entrada es 0, o sea donde empieza la función",
+        "example_es": "El valor inicial de y = 3x + 4 es 4."
+      },
+      {
+        "term": "linear function",
+        "def_es": "una función cuya gráfica es una línea recta",
+        "example_es": "La regla y = 5x es una función lineal."
+      },
+      {
+        "term": "nonlinear function",
+        "def_es": "una función cuya gráfica no es una línea recta",
+        "example_es": "La regla y = x² es una función no lineal."
+      },
+      {
+        "term": "constant",
+        "def_es": "que se queda igual y no cambia",
+        "example_es": "Una tasa de cambio constante quiere decir que y crece lo mismo en cada paso."
+      },
+      {
+        "term": "compare",
+        "def_es": "decir en qué se parecen y en qué se diferencian dos cosas",
+        "example_es": "Puedo comparar la función A con la función B usando una tabla y una gráfica."
+      }
+    ],
+    "talk": [
+      {
+        "en": "What goes in, and what comes out? What is the rule that connects them?",
+        "es": "¿Qué entra y qué sale? ¿Cuál es la regla que los conecta?"
+      },
+      {
+        "en": "Where does it start, and how much does it change each time?",
+        "es": "¿Dónde empieza y cuánto cambia cada vez?"
+      },
+      {
+        "en": "Is the change always the same? How can you tell from the table?",
+        "es": "¿El cambio es siempre el mismo? ¿Cómo lo sabes con la tabla?"
+      },
+      {
+        "en": "Would the graph be a straight line? Why or why not?",
+        "es": "¿La gráfica sería una línea recta? ¿Por qué sí o por qué no?"
+      },
+      {
+        "en": "What is the same and what is different about these two functions?",
+        "es": "¿Qué es igual y qué es diferente en estas dos funciones?"
+      }
+    ],
+    "try_at_home": [
+      {
+        "title": {
+          "en": "Ride Fare Machine",
+          "es": "La máquina de tarifas"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "Paper and pencil, a fare list for a taxi, a ride app, or a bus pass",
+          "es": "Papel y lápiz, una lista de tarifas de taxi, de una aplicación de viajes o de un pase de autobús"
+        },
+        "steps": {
+          "en": [
+            "Say a ride costs $3 to start plus $2 per mile. The input is the miles. The output is the cost.",
+            "Make a table for 0, 1, 2, 3 and 5 miles.",
+            "Find the rate of change (how much more for each mile: $2) and the initial value (cost at 0 miles: $3).",
+            "Write the rule: y = 2x + 3. Check it with 5 miles."
+          ],
+          "es": [
+            "Digan que un viaje cuesta $3 de inicio más $2 por milla. La entrada son las millas. La salida es el costo.",
+            "Hagan una tabla para 0, 1, 2, 3 y 5 millas.",
+            "Hallen la tasa de cambio (cuánto más por cada milla: $2) y el valor inicial (el costo a 0 millas: $3).",
+            "Escriban la regla: y = 2x + 3. Compruébenla con 5 millas."
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Compare Two Plans",
+          "es": "Comparar dos planes"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "Paper and pencil, a ruler, two savings plans or two prices",
+          "es": "Papel y lápiz, una regla, dos planes de ahorro o dos precios"
+        },
+        "steps": {
+          "en": [
+            "Function A: Ana starts with $10 and saves $4 per week. Function B: Ben starts with $0 and saves $6 per week.",
+            "Show A as a rule (y = 4x + 10) and B as a table (0, 6, 12, 18).",
+            "Ask: which has a greater initial value? Which has a greater rate of change?",
+            "Say: \"Both save money, whereas Ana starts with more and Ben saves faster.\""
+          ],
+          "es": [
+            "Función A: Ana empieza con $10 y ahorra $4 por semana. Función B: Ben empieza con $0 y ahorra $6 por semana.",
+            "Muestren A como regla (y = 4x + 10) y B como tabla (0, 6, 12, 18).",
+            "Pregunten: ¿cuál tiene mayor valor inicial? ¿Cuál tiene mayor tasa de cambio?",
+            "Digan: \"Los dos ahorran dinero, mientras que Ana empieza con más y Ben ahorra más rápido\"."
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Straight or Curved?",
+          "es": "¿Recta o curva?"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "Graph paper or a grid, a pencil, a ruler",
+          "es": "Papel cuadriculado o una cuadrícula, un lápiz, una regla"
+        },
+        "steps": {
+          "en": [
+            "Make two tables: y = 2x for x = 0, 1, 2, 3 and y = x × x for x = 0, 1, 2, 3.",
+            "Look at how the outputs change. In the first, y goes up by 2 each time. In the second, it goes up by 1, 3, 5.",
+            "Plot both on a graph. Which one is a straight line?",
+            "Say: the first is a linear function, and the second is a nonlinear function."
+          ],
+          "es": [
+            "Hagan dos tablas: y = 2x para x = 0, 1, 2, 3 y y = x × x para x = 0, 1, 2, 3.",
+            "Miren cómo cambian las salidas. En la primera, y sube 2 cada vez. En la segunda, sube 1, 3, 5.",
+            "Ubiquen las dos en una gráfica. ¿Cuál es una línea recta?",
+            "Digan: la primera es una función lineal y la segunda es una función no lineal."
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Function Machine Game",
+          "es": "Juego de la máquina de funciones"
+        },
+        "minutes": 10,
+        "materials": {
+          "en": "Paper and pencil, a partner",
+          "es": "Papel y lápiz, un compañero"
+        },
+        "steps": {
+          "en": [
+            "One person is the machine and secretly picks a rule, like \"multiply by 3, then add 1\".",
+            "The other gives an input, like 2. The machine says the output, 7.",
+            "Try 4 more inputs and write a table. Can the guesser figure out the rule?",
+            "Ask: what is the rate of change in the table? What is the output when the input is 0?"
+          ],
+          "es": [
+            "Una persona es la máquina y elige en secreto una regla, como \"multiplicar por 3 y sumar 1\".",
+            "La otra da una entrada, como 2. La máquina dice la salida, 7.",
+            "Prueben 4 entradas más y anoten una tabla. ¿Puede adivinar la regla?",
+            "Pregunten: ¿cuál es la tasa de cambio en la tabla? ¿Cuál es la salida cuando la entrada es 0?"
+          ]
+        }
+      }
+    ],
+    "say_it": [
+      {
+        "en": "Both Function [A] and Function [B] are [linear] because [the graph is a straight line].",
+        "es": "Tanto la función [A] como la función [B] son [lineales] porque [la gráfica es una línea recta]."
+      },
+      {
+        "en": "Function [A] has a greater [initial value], whereas Function [B] has [a greater rate of change].",
+        "es": "La función [A] tiene mayor [valor inicial], mientras que la función [B] tiene [mayor tasa de cambio]."
+      },
+      {
+        "en": "The rate of change is [2], which means the output [increases] by [2] for each 1 input.",
+        "es": "La tasa de cambio es [2], lo que quiere decir que la salida [aumenta] [2] por cada 1 de entrada."
+      },
+      {
+        "en": "The initial value is [3], so the function starts at [3].",
+        "es": "El valor inicial es [3], entonces la función empieza en [3]."
+      }
+    ],
+    "help": {
+      "en": [
+        "You do not need to know the formulas. Ask your child to tell you what goes in, what comes out, and where it starts.",
+        "Use real stories: fares, savings, phone minutes. Ask \"what changes, and by how much?\"",
+        "Ask your child to show the same function in a table and in words.",
+        "Ask \"what is the same and what is different?\" when comparing two functions."
+      ],
+      "es": [
+        "No necesitan saber las fórmulas. Pídanle a su hijo o hija que les cuente qué entra, qué sale y dónde empieza.",
+        "Usen historias reales: tarifas, ahorros, minutos de teléfono. Pregunten \"¿qué cambia y cuánto?\".",
+        "Pídanle a su hijo o hija que muestre la misma función en una tabla y con palabras.",
+        "Pregunten \"¿qué es igual y qué es diferente?\" cuando comparen dos funciones."
+      ]
+    },
+    "home_language": {
+      "en": "Many words are close in both languages: function (función), linear (lineal), constant (constante), compare (comparar). Ask your child to tell the fare or savings story in Spanish, then name the input (entrada) and the output (salida) in both languages.",
+      "es": "Muchas palabras son parecidas en los dos idiomas: función (function), lineal (linear), constante (constant), comparar (compare). Pídanle a su hijo o hija que cuente la historia de la tarifa o del ahorro en español y luego nombre la entrada (input) y la salida (output) en los dos idiomas."
+    },
+    "celebrate": {
+      "en": "You will know it is working when your child can describe a rule in a table, a graph and words, and tell you, in any language, where it starts and how fast it changes.",
+      "es": "Sabrán que está funcionando cuando su hijo o hija pueda describir una regla en una tabla, una gráfica y con palabras, y decirles, en el idioma que quiera, dónde empieza y qué tan rápido cambia."
+    }
+  },
+  "writing": {
+    "title": "Two Lemonade Stands Compared",
+    "genre": "inform",
+    "tip": "Give students a two-column chart for same and different first, then turn each row into a both or whereas sentence.",
+    "lessons": [
+      {
+        "id": "A",
+        "title": "Functions as rules, tables, and graphs"
+      },
+      {
+        "id": "B",
+        "title": "Rate of change and initial value"
+      },
+      {
+        "id": "C",
+        "title": "Linear and nonlinear functions"
+      },
+      {
+        "id": "D",
+        "title": "Comparing two functions"
+      }
+    ],
+    "source": {
+      "title": "Dev and Rosa Save Up",
+      "lesson": "A",
+      "text": "Two friends sell lemonade near Patterson Park. Dev's savings follow the rule y = 4x + 6, where x is the number of hours and y is the money in dollars. Rosa shows her savings in a table. At 0, 1, 2, and 3 hours she has 2, 8, 14, and 20 dollars. Both functions are linear, because each one changes by the same amount every hour. Dev's rate of change is 4, and his initial value is 6. Rosa's rate of change is 6, and her initial value is 2. Dev starts with more money, whereas Rosa saves faster. After 2 hours, both have 14 dollars. A function like y = x² is different. It is nonlinear, because its graph curves instead of making a straight line."
+    },
+    "notes": [
+      {
+        "sentence": "Both functions are linear, because each one changes by the same amount every hour.",
+        "note": "both linear = same change each hour"
+      },
+      {
+        "sentence": "Dev's rate of change is 4, and his initial value is 6.",
+        "note": "Dev: rate 4, initial 6"
+      },
+      {
+        "sentence": "Rosa's rate of change is 6, and her initial value is 2.",
+        "note": "Rosa: rate 6, initial 2"
+      },
+      {
+        "sentence": "It is nonlinear, because its graph curves instead of making a straight line.",
+        "note": "nonlinear = curved graph"
+      }
+    ],
+    "bbs": [
+      {
+        "lesson": "D",
+        "kernel": "Dev and Rosa both have linear functions",
+        "because": "each function changes by the same amount every hour.",
+        "but": "their rates of change are not the same.",
+        "so": "we compare their rates and their initial values."
+      },
+      {
+        "lesson": "B",
+        "kernel": "Dev starts with more money than Rosa",
+        "because": "his initial value is 6 dollars and hers is 2.",
+        "but": "his friend Rosa saves 6 dollars an hour and he saves only 4.",
+        "so": "his friend Rosa catches up after 2 hours."
+      },
+      {
+        "lesson": "C",
+        "kernel": "The function y = x² is nonlinear",
+        "because": "its graph curves instead of making a straight line.",
+        "but": "each input still has exactly one output.",
+        "so": "it is still a function."
+      }
+    ],
+    "expand": [
+      {
+        "lesson": "B",
+        "kernel": "Rosa saves money.",
+        "parts": {
+          "when": "every hour",
+          "where": "near Patterson Park",
+          "how": "by adding 6 dollars",
+          "why": "so she can buy more lemons"
+        },
+        "model": "Every hour, Rosa saves money near Patterson Park by adding 6 dollars so she can buy more lemons."
+      },
+      {
+        "lesson": "A",
+        "kernel": "Rosa's table shows 20 dollars.",
+        "parts": {
+          "when": "after 3 hours",
+          "where": "in the last row",
+          "why": "because the rate of change is 6"
+        },
+        "model": "In the last row, Rosa's table shows 20 dollars after 3 hours because the rate of change is 6."
+      }
+    ],
+    "fragments": [
+      {
+        "text": "Both functions have a constant rate of change.",
+        "is_sentence": true
+      },
+      {
+        "text": "Whereas Rosa saves faster.",
+        "is_sentence": false,
+        "fix": "Dev starts with more money, whereas Rosa saves faster."
+      },
+      {
+        "text": "The initial value is the output when the input is 0.",
+        "is_sentence": true
+      },
+      {
+        "text": "Because the graph makes a straight line.",
+        "is_sentence": false,
+        "fix": "The function is linear because the graph makes a straight line."
+      },
+      {
+        "text": "Is greater than Rosa's initial value.",
+        "is_sentence": false,
+        "fix": "Dev's initial value is greater than Rosa's initial value."
+      }
+    ],
+    "appositives": [
+      {
+        "lesson": "B",
+        "sentence": "The rate of change, ___, tells how fast the output grows.",
+        "noun": "rate of change",
+        "options": [
+          "the amount the output changes when the input increases by 1",
+          "the output when the input is 0",
+          "a function whose graph is a straight line"
+        ],
+        "answer": 0,
+        "model": "The rate of change, the amount the output changes when the input increases by 1, tells how fast the output grows."
+      },
+      {
+        "lesson": "B",
+        "sentence": "The initial value, ___, is 6 for Dev's function.",
+        "noun": "initial value",
+        "options": [
+          "how steep the graph is",
+          "the output when the input is 0",
+          "the number you put into a function"
+        ],
+        "answer": 1,
+        "model": "The initial value, the output when the input is 0, is 6 for Dev's function."
+      },
+      {
+        "lesson": "C",
+        "sentence": "A linear function, ___, has a constant rate of change.",
+        "noun": "linear function",
+        "options": [
+          "a rule that gives two outputs for one input",
+          "the output when the input is 0",
+          "a function whose graph is a straight line"
+        ],
+        "answer": 2,
+        "model": "A linear function, a function whose graph is a straight line, has a constant rate of change."
+      }
+    ],
+    "subordinate": [
+      {
+        "lesson": "D",
+        "conjunction": "although",
+        "stem": "Rosa saves faster",
+        "model": "Although Dev starts with more money, Rosa saves faster."
+      },
+      {
+        "lesson": "B",
+        "conjunction": "because",
+        "stem": "her money grows by 6 dollars each hour",
+        "model": "Because Rosa's rate of change is 6, her money grows by 6 dollars each hour."
+      },
+      {
+        "lesson": "A",
+        "conjunction": "when",
+        "stem": "the output of Dev's rule is 6",
+        "model": "When the input is 0, the output of Dev's rule is 6."
+      }
+    ],
+    "spo": {
+      "topic": {
+        "l1_2": "Dev's and Rosa's functions are both [linear], but they have different [rates of change].",
+        "l3_4": "Both Dev's and Rosa's functions are [linear], whereas their [initial values] and [rates of change] are different.",
+        "l5_6": "Although [both functions are linear], [Dev's function starts higher] while [Rosa's function grows faster], and [the two graphs cross after 2 hours]."
+      },
+      "starters": [
+        {
+          "type": "question",
+          "text": "How can a rule and a table show the same kind of function?"
+        },
+        {
+          "type": "statement",
+          "text": "Dev and Rosa both save money in a straight-line pattern."
+        },
+        {
+          "type": "subordinate",
+          "text": "While Dev starts ahead, Rosa catches up quickly."
+        }
+      ],
+      "details": [
+        {
+          "note": "Dev: y = 4x + 6",
+          "lesson": "A"
+        },
+        {
+          "note": "Rosa: table 2, 8, 14, 20",
+          "lesson": "A"
+        },
+        {
+          "note": "both rates constant = linear",
+          "lesson": "C"
+        },
+        {
+          "note": "Dev initial 6 > Rosa initial 2",
+          "lesson": "B"
+        },
+        {
+          "note": "Rosa rate 6 > Dev rate 4",
+          "lesson": "B"
+        },
+        {
+          "note": "same at 2 hours: 14 dollars",
+          "lesson": "D"
+        }
+      ],
+      "distractors": [
+        "lemons are a sour fruit",
+        "Patterson Park has a pagoda"
+      ],
+      "conclusion": {
+        "l1_2": "Dev has the greater [initial value]. Rosa has the greater [rate of change].",
+        "l3_4": "In contrast, [Rosa] saves faster, so after [2 hours] she catches up.",
+        "l5_6": "The two functions are alike in [being linear], yet they differ in [where they start and how fast they grow]."
+      }
+    },
+    "prompt": {
+      "l1_2": "Look at Dev's rule and Rosa's table. Write 3-4 sentences. Tell what is the same and what is different.",
+      "l3_4": "Write a paragraph that compares Dev's function and Rosa's function. Use both, whereas, and the words rate of change and initial value.",
+      "l5_6": "Write a paragraph that compares the two functions and also contrasts them with y = x². Include an appositive and a sentence that starts with although or because."
+    },
+    "transitions": [
+      "Both",
+      "Similarly,",
+      "Whereas",
+      "While",
+      "In contrast,",
+      "However,",
+      "Because",
+      "In conclusion,"
+    ],
+    "model": {
+      "l1_2": "Dev and Rosa both have linear functions. Dev starts with 6 dollars. Rosa starts with 2 dollars. Rosa saves faster.",
+      "l3_4": "Both Dev's and Rosa's functions are linear because their rates of change stay constant. Dev's rule is y = 4x + 6, so his rate of change is 4 and his initial value is 6. Rosa's table goes up by 6 each hour, so her rate of change is 6 and her initial value is 2. Dev has the greater initial value, whereas Rosa has the greater rate of change. After 2 hours, both have 14 dollars, and then Rosa pulls ahead.",
+      "l5_6": "Although Dev and Rosa save money in different ways, Dev's rule, y = 4x + 6, and Rosa's table are both linear functions. Each one changes by the same amount every hour, so the rate of change is constant. Dev's initial value is 6 dollars, whereas Rosa's is only 2 dollars. In contrast, Rosa's rate of change is 6 dollars an hour, while Dev saves just 4 dollars an hour. Because 4x + 6 and 6x + 2 are both 14 when x is 2, the two graphs cross after 2 hours. After that, Rosa's greater rate of change puts her ahead. A function such as y = x², a rule whose graph curves, is nonlinear, and its rate of change keeps changing."
+    },
+    "mpo": {
+      "thesis": "Dev's and Rosa's functions are alike because both are linear, but they differ in their initial values and their rates of change.",
+      "paragraphs": [
+        {
+          "topic": "Both functions are linear because their rates of change are constant.",
+          "notes": [
+            "Dev: y = 4x + 6",
+            "Rosa: +6 each hour",
+            "both = straight lines"
+          ]
+        },
+        {
+          "topic": "The functions differ in where they start and how fast they grow.",
+          "notes": [
+            "Dev initial 6, Rosa 2",
+            "Dev rate 4, Rosa 6",
+            "cross at 2 h, $14"
+          ]
+        },
+        {
+          "topic": "A nonlinear function looks different from both of them.",
+          "notes": [
+            "y = x² curves",
+            "rate keeps changing",
+            "still a function"
+          ]
+        }
+      ],
+      "conclusion": "Comparing the initial value and the rate of change shows how two linear functions can start in different places and still meet, and why a curved function is something else entirely."
+    },
+    "revise": [
+      "Did I name both the rate of change and the initial value for each function?",
+      "Did I use both, whereas, or in contrast to show same and different?",
+      "Did I use real numbers from the rule and the table?",
+      "Did I say which function is greater and in what way?"
+    ]
+  },
+  "esol_pack": {
+    "version": 1,
+    "unit_id": "g8-math-u3",
+    "klu": "Inform",
+    "objectives": {
+      "content": "Students will build understanding of “Linear & Nonlinear Functions” by answering: How can you tell two functions apart when one is shown as a table, one as a graph, and one as a rule?",
+      "language": {
+        "1_2": "Students will describe and give examples of key ideas from this unit orally with a word bank, gestures and pictures, using the frame “Both [A] and [B] have [similarity].” and the unit term “function”.",
+        "3_4": "Students will describe and give examples of key ideas from this unit orally and in writing, using the frame “Both [A] and [B] share [similarity]; however, [A] [feature] whereas [B] [feature].” and the unit terms “function”, “input”.",
+        "5_6": "Students will describe and give examples of key ideas from this unit in a connected paragraph, using the frame “While [A] and [B] converge on [shared criterion], they diverge significantly in [contrasting criterion].” and the unit terms “function”, “input”, “output”."
+      },
+      "look_fors": {
+        "1_2": "Points to, labels or says a unit term and completes a frame with 1–2 words.",
+        "3_4": "Builds 1–2 connected sentences with a connector and two unit terms.",
+        "5_6": "Writes or says 3+ cohesive sentences, varies connectors, and justifies word choice."
+      },
+      "standards": [
+        "8.F.A.2",
+        "8.F.A.3",
+        "8.F.B.4"
+      ]
+    },
+    "week_plan": [
+      {
+        "day": 1,
+        "title": "Notice & Activate",
+        "minutes": 15,
+        "focus": "Notice word parts, cognates and double-duty words; retrieve earlier vocabulary.",
+        "sections": [
+          "cognates",
+          "doubleduty",
+          "retrieval"
+        ]
+      },
+      {
+        "day": 2,
+        "title": "Listen & Capture",
+        "minutes": 20,
+        "focus": "Comprehensible input and pushed output through dictogloss; study the mentor sentence.",
+        "sections": [
+          "dictogloss"
+        ]
+      },
+      {
+        "day": 3,
+        "title": "Practice & Negotiate",
+        "minutes": 20,
+        "focus": "Meaningful interaction in an information gap; notice and fix common transfer errors.",
+        "sections": [
+          "infogap",
+          "doctor"
+        ]
+      },
+      {
+        "day": 4,
+        "title": "Stretch & Debate",
+        "minutes": 25,
+        "focus": "Stretch sentences, take a position, and use a subject-area language routine.",
+        "sections": [
+          "ladder",
+          "talkline",
+          "routines"
+        ]
+      },
+      {
+        "day": 5,
+        "title": "Show & Share",
+        "minutes": 20,
+        "focus": "Self-assess language growth, build a home-language glossary, send the family mission home.",
+        "sections": [
+          "passport",
+          "glossary",
+          "family"
+        ]
+      }
+    ],
+    "cognates": [
+      {
+        "term": "function",
+        "def": "a rule that gives exactly one output for each input",
+        "cognate_es": "función",
+        "kind": "pattern",
+        "tip": "English -tion = Spanish -ción",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "input",
+        "def": "the number you put into a function",
+        "cognate_es": "entrada",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "output",
+        "def": "the number you get out of a function",
+        "cognate_es": "salida",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "rate of change",
+        "def": "how much the output changes for each 1 unit the input increases",
+        "cognate_es": "tasa de cambio",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "initial value",
+        "def": "the output when the input is 0, where the function starts",
+        "cognate_es": "valor inicial",
+        "kind": "partial",
+        "tip": "English -tial = Spanish -cial Only part of the phrase matches.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "linear function",
+        "def": "a function whose graph is a straight line",
+        "cognate_es": "función lineal",
+        "kind": "lookalike",
+        "tip": "The first letters match. Say both aloud and listen for the same root.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "nonlinear function",
+        "def": "a function whose graph is not a straight line",
+        "cognate_es": "función no lineal",
+        "kind": "partial",
+        "tip": "English -tion = Spanish -ción Only part of the phrase matches.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "constant",
+        "def": "staying the same and not changing",
+        "cognate_es": "constante",
+        "kind": "pattern",
+        "tip": "English -ant = Spanish -ante",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "compare",
+        "def": "to tell how two things are alike and how they are different",
+        "cognate_es": "comparar",
+        "kind": "pattern",
+        "tip": "English verb + -ar/-r = Spanish verb (e.g., adapt → adaptar)",
+        "false_friend": null,
+        "pronunciation": null
+      }
+    ],
+    "double_duty": [
+      {
+        "word": "value",
+        "in_unit": true,
+        "senses": [
+          {
+            "ctx": "Math",
+            "def": "how much a number or digit is worth"
+          },
+          {
+            "ctx": "Social Studies",
+            "def": "something a group believes is important"
+          },
+          {
+            "ctx": "Everyday",
+            "def": "how useful or costly something is"
+          }
+        ]
+      },
+      {
+        "word": "table",
+        "in_unit": false,
+        "senses": [
+          {
+            "ctx": "Math",
+            "def": "an organized chart of rows and columns of numbers"
+          },
+          {
+            "ctx": "Science",
+            "def": "a chart that records data from an investigation"
+          },
+          {
+            "ctx": "Everyday",
+            "def": "furniture you eat or work at"
+          }
+        ]
+      },
+      {
+        "word": "mean",
+        "in_unit": false,
+        "senses": [
+          {
+            "ctx": "Math",
+            "def": "the average of a set of numbers"
+          },
+          {
+            "ctx": "ELA",
+            "def": "to express or signify (What does it mean?)"
+          },
+          {
+            "ctx": "Everyday",
+            "def": "unkind"
+          }
+        ]
+      }
+    ],
+    "dictogloss": {
+      "text": "We compare functions across tables, graphs, equations, and verbal descriptions and interpret rate of change and initial value. Our key words are “function”, “input” and “output”.",
+      "sentences": [
+        "We compare functions across tables, graphs, equations, and verbal descriptions and interpret rate of change and initial value.",
+        "Our key words are “function”, “input” and “output”."
+      ],
+      "key_words": [
+        "function",
+        "input",
+        "output",
+        "rate of change"
+      ],
+      "word_count": 26,
+      "steps": [
+        "Listen 1 (normal speed) — pencils down. Students only listen.",
+        "Listen 2 (normal speed) — students jot key words, numbers and verbs.",
+        "Pair rebuild — partners combine notes and rebuild the text in their own words.",
+        "Group rebuild — pairs merge into fours and write one best version.",
+        "Compare — read the original aloud. Students check grammar, key words and meaning, then revise."
+      ],
+      "tier_notes": {
+        "1_2": "Provide the key-word bank and a picture for each term; accept drawn, labeled or one-sentence rebuilds.",
+        "3_4": "Students rebuild in full sentences; provide connectors on the board.",
+        "5_6": "Students must keep the sentence structure and reorder clauses without changing meaning."
+      }
+    },
+    "info_gap": {
+      "card_a": {
+        "knows": [
+          {
+            "term": "function",
+            "def": "a rule that gives exactly one output for each input",
+            "cognate": "función"
+          },
+          {
+            "term": "output",
+            "def": "the number you get out of a function",
+            "cognate": "salida"
+          },
+          {
+            "term": "initial value",
+            "def": "the output when the input is 0, where the function starts",
+            "cognate": "valor inicial"
+          },
+          {
+            "term": "nonlinear function",
+            "def": "a function whose graph is not a straight line",
+            "cognate": "función no lineal"
+          },
+          {
+            "term": "compare",
+            "def": "to tell how two things are alike and how they are different",
+            "cognate": "comparar"
+          }
+        ],
+        "needs": [
+          "input",
+          "rate of change",
+          "linear function",
+          "constant"
+        ]
+      },
+      "card_b": {
+        "knows": [
+          {
+            "term": "input",
+            "def": "the number you put into a function",
+            "cognate": "entrada"
+          },
+          {
+            "term": "rate of change",
+            "def": "how much the output changes for each 1 unit the input increases",
+            "cognate": "tasa de cambio"
+          },
+          {
+            "term": "linear function",
+            "def": "a function whose graph is a straight line",
+            "cognate": "función lineal"
+          },
+          {
+            "term": "constant",
+            "def": "staying the same and not changing",
+            "cognate": "constante"
+          }
+        ],
+        "needs": [
+          "function",
+          "output",
+          "initial value",
+          "nonlinear function",
+          "compare"
+        ]
+      },
+      "question_stems": [
+        "What does “___” mean?",
+        "How do you say “___” in your language?",
+        "Can you say it another way?",
+        "Can you give an example from our unit?"
+      ],
+      "task": "Together, write one sentence that uses every term from both cards. Use: Both Function [A] and Function [B] are [type] because [reason].",
+      "rules": [
+        "Do not show your card. Say it, draw it or act it.",
+        "Ask at least two questions each.",
+        "Check your partner’s answer by repeating it back."
+      ]
+    },
+    "doctor": [
+      {
+        "id": "third-person-s",
+        "error_type": "third-person-s",
+        "rule": "With he, she, it or one person, negative verbs use “doesn’t,” not “don’t.”",
+        "why": "Spanish verbs change endings for every person; English changes only a few, so “doesn’t” is easy to miss.",
+        "wrong": "My partner don’t understand “nonlinear function” yet.",
+        "options": [
+          "My partner not understand “nonlinear function” yet.",
+          "My partner doesn’t understand “nonlinear function” yet.",
+          "My partner aren’t understand “nonlinear function” yet."
+        ],
+        "answer_index": 1,
+        "order": 0
+      },
+      {
+        "id": "because-fragment",
+        "error_type": "because-fragment",
+        "rule": "“Because” starts a reason that must stay attached to the main idea. Do not put a period before it.",
+        "why": "Spanish “porque” and French “parce que” clauses are often spoken as separate answers; in written English that makes a fragment.",
+        "wrong": "The rule y = 3x is a function. Because each input has one output.",
+        "options": [
+          "The rule y = 3x is a function and because each input has one output.",
+          "The rule y = 3x is a function because, each input has one output.",
+          "The rule y = 3x is a function because each input has one output."
+        ],
+        "answer_index": 2,
+        "order": 1
+      },
+      {
+        "id": "do-support",
+        "error_type": "do-support",
+        "rule": "English questions with a verb need do / does / did before the subject.",
+        "why": "Spanish and French questions can just change tone or word order. English adds a helper verb.",
+        "wrong": "What the negative sign tell you?",
+        "options": [
+          "What does does the negative sign tell you?",
+          "What the negative sign tell you does?",
+          "What does the negative sign tell you?"
+        ],
+        "answer_index": 2,
+        "order": 2
+      },
+      {
+        "id": "number-punctuation",
+        "error_type": "number-punctuation",
+        "rule": "U.S. English writes decimals with a point (3.5) and groups thousands with a comma (1,000).",
+        "why": "Many Spanish-speaking countries write 3,5 for decimals and 1.000 for thousands, the opposite of U.S. English.",
+        "wrong": "Today we saw a board that is 0,6 meters long and costs 1.500 dollars.",
+        "options": [
+          "Today we saw a board that is 0.6 meters long and costs 1.500 dollars.",
+          "Today we saw a board that is 0.6 meters long and costs 1,500 dollars.",
+          "Today we saw a board that is 0,6 meters long and costs 1,500 dollars."
+        ],
+        "answer_index": 1,
+        "order": 3
+      }
+    ],
+    "ladder": {
+      "kernel": "We are using the word “function” today.",
+      "unit_terms": [
+        "function",
+        "input",
+        "output",
+        "rate of change",
+        "initial value",
+        "linear function",
+        "nonlinear function",
+        "constant",
+        "compare"
+      ],
+      "tiers": {
+        "1_2": {
+          "rungs": [
+            {
+              "label": "Add a key detail",
+              "prompt": "Tell who or what, using a specific noun.",
+              "connectors": []
+            },
+            {
+              "label": "Add where or when",
+              "prompt": "Give the place, time or condition.",
+              "connectors": [
+                "in",
+                "on",
+                "at",
+                "during",
+                "when",
+                "where"
+              ]
+            }
+          ],
+          "frames": [
+            "Both [A] and [B] have [similarity].",
+            "[A] is [trait], but [B] is [different trait].",
+            "[A] and [B] are alike because [similarity], and different because [difference]."
+          ],
+          "word_bank": [
+            "both",
+            "same",
+            "alike",
+            "different",
+            "but",
+            "more",
+            "less"
+          ]
+        },
+        "3_4": {
+          "rungs": [
+            {
+              "label": "Add a key detail",
+              "prompt": "Tell who or what, using a specific noun.",
+              "connectors": []
+            },
+            {
+              "label": "Add where or when",
+              "prompt": "Give the place, time or condition.",
+              "connectors": [
+                "in",
+                "on",
+                "at",
+                "during",
+                "when",
+                "where"
+              ]
+            },
+            {
+              "label": "Add an example",
+              "prompt": "Give one example or a comparison.",
+              "connectors": [
+                "for example",
+                "such as",
+                "like",
+                "for instance",
+                "similar to"
+              ]
+            }
+          ],
+          "frames": [
+            "Both [A] and [B] share [similarity]; however, [A] [feature] whereas [B] [feature].",
+            "Unlike [A], which [feature], [B] [contrasting feature].",
+            "A key similarity between [A] and [B] is [trait], while an important difference is [trait]."
+          ],
+          "word_bank": [
+            "similarly",
+            "whereas",
+            "unlike",
+            "in contrast",
+            "attribute",
+            "perspective",
+            "distinguish"
+          ]
+        },
+        "5_6": {
+          "rungs": [
+            {
+              "label": "Add a key detail",
+              "prompt": "Tell who or what, using a specific noun.",
+              "connectors": []
+            },
+            {
+              "label": "Add where or when",
+              "prompt": "Give the place, time or condition.",
+              "connectors": [
+                "in",
+                "on",
+                "at",
+                "during",
+                "when",
+                "where"
+              ]
+            },
+            {
+              "label": "Add an example",
+              "prompt": "Give one example or a comparison.",
+              "connectors": [
+                "for example",
+                "such as",
+                "like",
+                "for instance",
+                "similar to"
+              ]
+            },
+            {
+              "label": "Add precise words",
+              "prompt": "Use unit vocabulary and add one more related fact.",
+              "connectors": [
+                "in addition",
+                "also",
+                "whereas",
+                "in contrast",
+                "both"
+              ]
+            }
+          ],
+          "frames": [
+            "While [A] and [B] converge on [shared criterion], they diverge significantly in [contrasting criterion].",
+            "In contrast to [A], which relies on [mechanism/feature], [B] achieves [outcome] through [alternative].",
+            "Examining [A] alongside [B] reveals that [criterion] accounts for their primary difference."
+          ],
+          "word_bank": [
+            "converge",
+            "diverge",
+            "criterion",
+            "in contrast to",
+            "parallel",
+            "distinction",
+            "whereas"
+          ]
+        }
+      }
+    },
+    "talk_line": {
+      "statements": [
+        "The most important word in this unit is “function.”",
+        "Explaining your steps is as important as getting the answer.",
+        "A word from my home language can help me understand this unit."
+      ],
+      "corners": [
+        "Strongly agree",
+        "Agree",
+        "Disagree",
+        "Strongly disagree"
+      ],
+      "stems": {
+        "1_2": {
+          "agree": "I agree because ___.",
+          "disagree": "I disagree because ___.",
+          "unsure": "I am not sure."
+        },
+        "3_4": {
+          "agree": "I agree with ___ because ___.",
+          "disagree": "I see it differently because ___.",
+          "unsure": "I partly agree, but ___."
+        },
+        "5_6": {
+          "agree": "I concur that ___, given that ___.",
+          "disagree": "While I understand ___, I would argue ___.",
+          "unsure": "The evidence is mixed: on one hand ___, on the other ___."
+        }
+      }
+    },
+    "routines": [
+      {
+        "id": "mlr-three-reads",
+        "name": "Three Reads: Read, Re-Read, Re-Read",
+        "source": "Math Language Routine 6 (Stanford SCALE / Zwiers), adapted",
+        "steps": [
+          "Read 1 — Say what the situation is about. Cover the question. Students tell a partner who or what, in their own words.",
+          "Read 2 — Reveal the numbers. Students list every quantity and what it measures; underline “function” if it appears.",
+          "Read 3 — Reveal the question. Students predict what operation or model could help and sketch it before computing.",
+          "Share — Partners use the frame “Both Function [A] and Function [B] are [type] because [reason].” to explain their plan before anyone solves."
+        ]
+      },
+      {
+        "id": "mlr-compare-connect",
+        "name": "Compare and Connect",
+        "source": "Math Language Routine 7 (Stanford SCALE), adapted",
+        "steps": [
+          "Show two different solution paths for the same problem from today’s lesson (area model vs. equation, table vs. graph).",
+          "Silent notice — Students write one thing that is the same and one that is different.",
+          "Partner talk — “Both Function [A] and Function [B] are [type] because [reason].” Point at the model while you speak.",
+          "Whole class — Chart the connection words that show how both representations carry the same idea."
+        ]
+      }
+    ],
+    "retrieval": [
+      {
+        "prompt": "Two or more equations with shared variables",
+        "answer": "system of equations",
+        "options": [
+          "attribute",
+          "whereas",
+          "similarly",
+          "system of equations"
+        ],
+        "answer_index": 3,
+        "from": "Linear Equations & Systems of Equations",
+        "spiral": true
+      },
+      {
+        "prompt": "Constant rate of change between vertical and horizontal shift",
+        "answer": "slope",
+        "options": [
+          "unlike",
+          "whereas",
+          "slope",
+          "in contrast"
+        ],
+        "answer_index": 2,
+        "from": "Linear Equations & Systems of Equations",
+        "spiral": true
+      },
+      {
+        "prompt": "The point where a line crosses the y-axis",
+        "answer": "y-intercept",
+        "options": [
+          "distinguish",
+          "y-intercept",
+          "slope",
+          "system of equations"
+        ],
+        "answer_index": 1,
+        "from": "Linear Equations & Systems of Equations",
+        "spiral": true
+      },
+      {
+        "prompt": "a rule that gives exactly one output for each input",
+        "answer": "function",
+        "options": [
+          "function",
+          "distinguish",
+          "whereas",
+          "similarly"
+        ],
+        "answer_index": 0,
+        "from": "Linear & Nonlinear Functions",
+        "spiral": false
+      },
+      {
+        "prompt": "the number you put into a function",
+        "answer": "input",
+        "options": [
+          "similarly",
+          "in contrast",
+          "unlike",
+          "input"
+        ],
+        "answer_index": 3,
+        "from": "Linear & Nonlinear Functions",
+        "spiral": false
+      }
+    ],
+    "passport": {
+      "1_2": {
+        "Listening": "I can point to a picture or say the word when I hear “function.”",
+        "Speaking": "I can say “function” and finish one sentence frame with a partner.",
+        "Reading": "I can match “function” to a picture, label or definition.",
+        "Writing": "I can label a drawing with “function” and write a short sentence with help."
+      },
+      "3_4": {
+        "Listening": "I can listen to a partner and tell the main idea using “function” and “input.”",
+        "Speaking": "I can talk for 30 seconds with a frame, the word “function,” and a connector.",
+        "Reading": "I can find a sentence that has “function” and explain what it means.",
+        "Writing": "I can write 2–3 connected sentences with “function” and a connector."
+      },
+      "5_6": {
+        "Listening": "I can listen to a discussion and identify the key detail and the evidence behind it.",
+        "Speaking": "I can explain my key detail in my own words, using precise terms and varied connectors.",
+        "Reading": "I can analyze how a sentence is built and why the author chose words like “function.”",
+        "Writing": "I can write a cohesive paragraph that uses at least three unit terms and a counterpoint."
+      }
+    },
+    "newcomer": [
+      {
+        "label": "Point",
+        "text": "Point to the picture, object or text that matches “function.”"
+      },
+      {
+        "label": "Sort",
+        "text": "Sort picture cards for “function” and “input” into two groups, and name one group with a word."
+      },
+      {
+        "label": "Draw & label",
+        "text": "Draw “function” and label it in English and your home language."
+      },
+      {
+        "label": "Act it out",
+        "text": "Show “function” with your body or an object while a partner guesses."
+      },
+      {
+        "label": "Order",
+        "text": "Put 3 pictures or steps that show “function” in order and use first / next / last."
+      },
+      {
+        "label": "Match",
+        "text": "Match “function” and “input” to a definition card or cognate card."
+      }
+    ],
+    "family": {
+      "en": [
+        {
+          "day": "Day 1 · Word Swap",
+          "text": "Teach someone at home the word “function.” Then ask them how to say it in your home language."
+        },
+        {
+          "day": "Day 2 · Tell It Your Way",
+          "text": "Explain the word “function” and one idea from class to a family member in any language you like. Ask them one question about it."
+        },
+        {
+          "day": "Day 3 · Show It",
+          "text": "Find or draw something at home that shows “input.” Bring it or a photo of it to class."
+        }
+      ],
+      "es": [
+        {
+          "day": "Día 1 · Intercambio de palabras",
+          "text": "Enséñale a alguien en casa la palabra en inglés “function” (función). Luego pídele que te diga cómo se dice en el idioma de su familia."
+        },
+        {
+          "day": "Día 2 · Cuéntalo a tu manera",
+          "text": "Explica la palabra “function” y una idea de la clase a un familiar en el idioma que prefieras. Hazle una pregunta sobre el tema."
+        },
+        {
+          "day": "Día 3 · Muéstralo",
+          "text": "Busca o dibuja algo en casa que muestre “input.” Tráelo o trae una foto a la clase."
+        }
+      ]
+    }
+  },
+  "reading": {
+    "unit_id": "g8-math-u3",
+    "title": "Walking Straight, Growing Curved",
+    "genre": "explanatory",
+    "texts": {
+      "1_2": "A function is a rule. Each input gives exactly one output. Luz walks 3 miles each hour. In 2 hours, she walks 6 miles. The rate of change is 3 miles per hour. A rate of change is how fast the output changes. Now look at a square's area. A side of 2 gives 4. A side of 3 gives 9. The area grows faster and faster, so this function is nonlinear. Its graph is not a straight line.",
+      "3_4": "A function is a rule that gives exactly one output for every input. Luz walks 3 miles each hour. After 1 hour she has walked 3 miles, and after 2 hours she has walked 6 miles. The rate of change is how fast the output changes per 1 unit of input. Here it is 3 miles per hour. A graph of this function is a straight line. Now consider the area of a square. A side of 1 gives an area of 1, a side of 2 gives 4, and a side of 3 gives 9. The output grows by a different amount each time, so this function is nonlinear, which means its graph is not a straight line.",
+      "5_6": "A function is a rule that assigns exactly one output to every input. Luz walks 3 miles each hour, so after 1 hour she has walked 3 miles, after 2 hours she has walked 6 miles, and after 3 hours she has walked 9 miles. The rate of change is how fast the output changes per 1 unit of input, and here it is a constant 3 miles per hour. Because the rate of change never varies, the graph of this function is a straight line. Compare that with the area of a square. A side of 1 gives an area of 1, a side of 2 gives 4, and a side of 3 gives 9, so the output grows by a larger amount each time. Because the graph is not a straight line, this function is nonlinear. Comparing functions in tables, graphs, equations, and descriptions helps students decide which kind of change they are seeing. That skill is useful in science and in daily life."
+    },
+    "questions": [
+      {
+        "type": "detail",
+        "q": "How many miles does Luz walk in 2 hours?",
+        "options": [
+          "6 miles",
+          "3 miles",
+          "9 miles"
+        ],
+        "answer": 0,
+        "evidence": {
+          "1_2": "In 2 hours, she walks 6 miles",
+          "3_4": "after 2 hours she has walked 6 miles",
+          "5_6": "after 2 hours she has walked 6 miles"
+        }
+      },
+      {
+        "type": "vocab",
+        "q": "What does “nonlinear” mean in this reading?",
+        "options": [
+          "A graph that is a straight line",
+          "A function whose graph is not a straight line",
+          "A rule with two outputs for one input"
+        ],
+        "answer": 1,
+        "evidence": {
+          "1_2": "Its graph is not a straight line",
+          "3_4": "its graph is not a straight line",
+          "5_6": "the graph is not a straight line"
+        }
+      },
+      {
+        "type": "inference",
+        "q": "Why is the function for the area of a square nonlinear?",
+        "options": [
+          "It has no output for some inputs",
+          "It has two outputs for one input",
+          "Its output does not change at a steady rate"
+        ],
+        "answer": 2,
+        "evidence": {
+          "1_2": "The area grows faster and faster",
+          "3_4": "grows by a different amount each time",
+          "5_6": "grows by a larger amount each time"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,3539 @@
+{
+  "unit": {
+    "id": "g7-ss-u1",
+    "grade": "7",
+    "subject": "Social Studies",
+    "curriculum_name": "BCPSS Social Studies",
+    "unit_number": 1,
+    "unit_title": "Geographic Tools & Human-Environment Interaction",
+    "unit_summary": "Students use GIS layers, climate graphs, and population maps to explain how physical geography shapes settlement and resource use.",
+    "essential_question": "How do rivers, hills, and weather decide where people build their homes, farms, and cities?",
+    "core_standards": [
+      "D2.Geo.1.6-8",
+      "D2.Geo.4.6-8"
+    ],
+    "external_content_lab_url": null,
+    "external_content_lab_label": null,
+    "publisher_meta": {
+      "publisher_imprint": "BCPSS · Social Studies",
+      "grade_band": "6–8",
+      "signature_protocol": "Primary Source Corroboration & Civic Discussion"
+    }
+  },
+  "connections": [
+    {
+      "id": "conn-g7-ss-u1",
+      "unit_id": "g7-ss-u1",
+      "blueprint_id": "explain-cause-effect",
+      "wida_klu": "Explain",
+      "move_name": "Explain Cause & Effect",
+      "syntax_pattern": "Cause Clause + Causal Linker ('causes', 'leads to', 'as a result of') + Observable Effect",
+      "scaffolds_json": {
+        "level_1_2": {
+          "sentence_frames": [
+            "[Cause] happens, so [effect] happens.",
+            "[Effect] happened because [cause].",
+            "When [cause], it causes [effect]."
+          ],
+          "word_bank": [
+            "because",
+            "so",
+            "causes",
+            "when",
+            "changes",
+            "result",
+            "happens"
+          ],
+          "teacher_move": "Draw a simple arrow diagram ([Cause] -> [Effect]) on the board and track the arrow left-to-right for 'so/leads to' and right-to-left for 'because'."
+        },
+        "level_3_4": {
+          "sentence_frames": [
+            "Because [cause], [effect] occurs as a result.",
+            "An increase/change in [cause] leads to [effect] since [mechanism].",
+            "As a result of [cause], [subject] experienced [effect]."
+          ],
+          "word_bank": [
+            "as a result",
+            "leads to",
+            "therefore",
+            "consequently",
+            "impact",
+            "factor",
+            "mechanism"
+          ],
+          "teacher_move": "Contrast 'because' (followed by a clause) with 'because of' (followed by a noun phrase) using two examples from today's unit."
+        },
+        "level_5_6": {
+          "sentence_frames": [
+            "The underlying [cause] triggered a chain reaction in which [intermediate step], ultimately resulting in [effect].",
+            "Consequently, [cause] not only produced [immediate effect] but also reshaped [long-term outcome].",
+            "Driven by [cause], [system/group] underwent [effect], as evidenced by [detail]."
+          ],
+          "word_bank": [
+            "triggered",
+            "consequently",
+            "underlying",
+            "catalyst",
+            "precipitated",
+            "outcome",
+            "cascade"
+          ],
+          "teacher_move": "Have students map multi-step causal chains (A -> B -> C) and pack one step into a nominalized noun phrase ('erosion', 'migration', 'heating')."
+        }
+      },
+      "unit_example_frame": "Because [feature] provides [resource], people in [place] [action].",
+      "cross_subject_bridge_note": "Directly aligns with Grade 7 IQWST Weather Systems and Grade 7 Wit & Wisdom (Fever).",
+      "l1_watchouts": [
+        {
+          "l1_group": "Spanish speakers",
+          "friction_point": "'El tiempo' and 'el clima' can blur together, so students may call a rainy afternoon 'climate' instead of 'weather'.",
+          "quick_fix": "Ask whether it describes today or many years, and sort examples under 'weather' and 'climate' together."
+        },
+        {
+          "l1_group": "All multilingual learners",
+          "friction_point": "Students often list a cause and an effect as two separate sentences and never connect them.",
+          "quick_fix": "Point to the linker frame and ask 'Which word joins your cause to your effect?' before they move on."
+        }
+      ],
+      "tier2_tier3_vocab": [
+        {
+          "term": "cartography",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "the science and art of making maps",
+          "kid_def": "the science and art of making maps",
+          "example": "Modern cartography uses satellites and computers, but it still depends on careful measuring.",
+          "nonexample": "Taking a photo of your street is not cartography, because a map must choose and label what matters.",
+          "cognate_es": "cartografía",
+          "cognate_hint": "Spanish: cartografía — Cognate: same root, same meaning.",
+          "family": [
+            "cartographer",
+            "map"
+          ],
+          "cue": "A mapmaker bending over a table with a compass and a half-drawn coastline.",
+          "icon": null
+        },
+        {
+          "term": "GIS",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "a computer mapping tool that stacks layers of information, such as roads, rivers, and neighborhoods, on one map",
+          "kid_def": "a computer mapping tool that stacks layers of information, such as roads, rivers, and neighborhoods, on one map",
+          "example": "A GIS map of Baltimore can show bus routes on one layer and flood zones on another.",
+          "nonexample": "A paper map with only street names has one layer of information, so it is not GIS.",
+          "cognate_es": "SIG (sistema de información geográfica)",
+          "cognate_hint": "Spanish: SIG (sistema de información geográfica) — In English, GIS stands for geographic information system; Spanish uses the letters SIG, and some also say GIS.",
+          "family": [
+            "layer",
+            "data"
+          ],
+          "cue": "A stack of see-through sheets, each showing a different map feature.",
+          "icon": null
+        },
+        {
+          "term": "elevation",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "how high a place is above sea level",
+          "kid_def": "how high a place is above sea level",
+          "example": "Denver sits at a much higher elevation than Baltimore, so its air is thinner.",
+          "nonexample": "How wide a river is tells you its width, not its elevation.",
+          "cognate_es": "elevación",
+          "cognate_hint": "Spanish: elevación — Cognate. Spanish also says 'altitud' for height above sea level.",
+          "family": [
+            "elevate",
+            "contour line"
+          ],
+          "cue": "A hill with a ruler beside it marked from sea level up to the summit.",
+          "icon": null
+        },
+        {
+          "term": "climate",
+          "tier": 2,
+          "pos": "noun",
+          "student_friendly_def": "the usual pattern of weather in a place over many years",
+          "kid_def": "the usual pattern of weather in a place over many years",
+          "example": "Maryland has a mild climate with hot summers, cool winters, and rain in every season.",
+          "nonexample": "A single stormy afternoon is weather, not climate, because climate is a long-term pattern.",
+          "cognate_es": "clima",
+          "cognate_hint": "Spanish: clima — Cognate. In Spanish, 'el clima' is the long-term pattern and 'el tiempo' is today's weather, much like English.",
+          "family": [
+            "climate graph",
+            "climatic"
+          ],
+          "cue": "A graph with a bar for rain and a line for temperature across twelve months.",
+          "icon": null
+        },
+        {
+          "term": "floodplain",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "flat land next to a river that is covered with water when the river overflows",
+          "kid_def": "flat land next to a river that is covered with water when the river overflows",
+          "example": "Farmers in the Nile Valley used the floodplain because each flood left rich soil behind.",
+          "nonexample": "A mountaintop is not a floodplain, because river water cannot climb that high.",
+          "cognate_es": "llanura aluvial",
+          "cognate_hint": "Spanish: llanura aluvial — Also called 'llanura de inundación'. There is no close English-Spanish cognate.",
+          "family": [
+            "flood",
+            "plain"
+          ],
+          "cue": "A wide green field beside a river with a dotted line showing high water.",
+          "icon": null
+        },
+        {
+          "term": "adaptation",
+          "tier": 2,
+          "pos": "noun",
+          "student_friendly_def": "a change people make so they can live well in a place",
+          "kid_def": "a change people make so they can live well in a place",
+          "example": "Building a stone terrace on a steep hillside is an adaptation that lets farmers grow food.",
+          "nonexample": "Moving away from a place is leaving, not an adaptation, because the people did not change how they live there.",
+          "cognate_es": "adaptación",
+          "cognate_hint": "Spanish: adaptación — Cognate: same sound, same meaning.",
+          "family": [
+            "adapt",
+            "adaptable"
+          ],
+          "cue": "A house built on tall stilts above a river.",
+          "icon": null
+        },
+        {
+          "term": "infrastructure",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "the roads, bridges, water pipes, power lines, and transit systems a community needs to work",
+          "kid_def": "the roads, bridges, water pipes, power lines, and transit systems a community needs to work",
+          "example": "Baltimore's infrastructure includes bridges, subway tracks, and the pipes that bring water from the reservoirs.",
+          "nonexample": "A single house is not infrastructure, because infrastructure is shared by many people.",
+          "cognate_es": "infraestructura",
+          "cognate_hint": "Spanish: infraestructura — Cognate: sounds and means almost the same.",
+          "family": [
+            "structure",
+            "infrastructural"
+          ],
+          "cue": "A city street cut open to show water pipes, wires, and a tunnel below.",
+          "icon": null
+        },
+        {
+          "term": "urbanization",
+          "tier": 3,
+          "pos": "noun",
+          "student_friendly_def": "the growth of cities as more people move from the countryside to live in them",
+          "kid_def": "the growth of cities as more people move from the countryside to live in them",
+          "example": "Rapid urbanization in Lagos, Nigeria, means millions of new people need homes and buses.",
+          "nonexample": "A village that stays the same size is not experiencing urbanization.",
+          "cognate_es": "urbanización",
+          "cognate_hint": "Spanish: urbanización — Cognate, but in some countries 'urbanización' also means a planned housing neighborhood.",
+          "family": [
+            "urban",
+            "urbanize"
+          ],
+          "cue": "Small farms on the left shrinking while tall buildings spread on the right.",
+          "icon": null
+        },
+        {
+          "term": "natural resource",
+          "tier": 2,
+          "pos": "noun",
+          "student_friendly_def": "something from nature that people use, such as water, soil, trees, or fish",
+          "kid_def": "something from nature that people use, such as water, soil, trees, or fish",
+          "example": "The Chesapeake Bay is a natural resource that gives Marylanders crabs, oysters, and fish.",
+          "nonexample": "A plastic toy is made by people, so it is not a natural resource.",
+          "cognate_es": "recurso natural",
+          "cognate_hint": "Spanish: recurso natural — Cognate: same meaning in both languages.",
+          "family": [
+            "resource",
+            "natural"
+          ],
+          "cue": "A basket holding a log, a fish, a bucket of water, and a handful of soil.",
+          "icon": null
+        }
+      ],
+      "language_exit_ticket_json": {
+        "wida_klu": "Explain",
+        "blueprint_id": "explain-cause-effect",
+        "prompt": "Pick one place you studied. Write two or three sentences that explain how its land or climate led people to build, farm, or live in a certain way.",
+        "target_frame": "Because ___, people in ___ ___. As a result, ___.",
+        "model": "Because the Nile floods every year and leaves rich soil, people in Egypt settled along its banks. As a result, farms and cities grew in the valley while the desert stayed mostly empty.",
+        "required_vocab": [
+          "floodplain"
+        ],
+        "look_fors": [
+          "Explains a cause and at least two effects with precise vocabulary and a map or graph as evidence."
+        ],
+        "quick_rubric": {
+          "emerging": "Names a place and one feature, such as river or desert, with a word bank or a labeled drawing.",
+          "developing": "Uses because or as a result to link one natural feature to one human action.",
+          "proficient": "Explains a cause and at least two effects with precise vocabulary and a map or graph as evidence."
+        }
+      },
+      "mentor_sentence_unpacking": {
+        "mentor_sentence": "Because the Patapsco River forms a deep, protected harbor, ships could dock safely in Baltimore, and as a result the city grew into a busy port.",
+        "gist": "The writer names a natural cause (a deep harbor) and then shows what it led to (a major port city).",
+        "chunks": [
+          {
+            "text": "Because",
+            "role": "The cause signal",
+            "color_token": "connector",
+            "student_question": "Which word tells you a reason is coming?"
+          },
+          {
+            "text": "the Patapsco River forms a deep, protected harbor,",
+            "role": "The physical cause",
+            "color_token": "concept",
+            "student_question": "What feature of the land and water is the cause?"
+          },
+          {
+            "text": "ships could dock safely in Baltimore,",
+            "role": "The first effect",
+            "color_token": "precision",
+            "student_question": "What could ships do because of the harbor?"
+          },
+          {
+            "text": "and as a result",
+            "role": "The effect signal",
+            "color_token": "connector",
+            "student_question": "Which words tell you a bigger effect is coming?"
+          },
+          {
+            "text": "the city grew into a busy port.",
+            "role": "The final effect",
+            "color_token": "evidence",
+            "student_question": "What happened to Baltimore in the end?"
+          }
+        ]
+      },
+      "lesson_arc": [
+        {
+          "phase": "Launch",
+          "minutes": 10,
+          "focus": "Hook with listening and a mystery word",
+          "activities": [
+            "Why Baltimore Is Here",
+            "Mystery Map Word"
+          ]
+        },
+        {
+          "phase": "Build words",
+          "minutes": 15,
+          "focus": "Vocabulary and word sorts",
+          "activities": [
+            "Map Tools Match",
+            "Cause, Effect, or Tool?",
+            "Fill the Gaps: Bay Runoff"
+          ]
+        },
+        {
+          "phase": "Talk it out",
+          "minutes": 15,
+          "focus": "Partner talk and information gap",
+          "activities": [
+            "Place Detectives",
+            "Layer by Layer"
+          ]
+        },
+        {
+          "phase": "Read and write",
+          "minutes": 20,
+          "focus": "Close reading and writing",
+          "activities": [
+            "Desert Water Detective",
+            "Cause Chain Builder",
+            "Cause and Effect Links",
+            "Fix the Cause",
+            "Explain the Settlement",
+            "Chain of Growth"
+          ]
+        }
+      ],
+      "interactive_cloze_items": [
+        {
+          "sentence_with_blank": "Modern _____ uses satellites and computers, but it still depends on careful measuring.",
+          "answer": "cartography",
+          "hint": "Spanish: cartografía — the science and art of making maps",
+          "distractor_pool": [
+            "GIS",
+            "elevation",
+            "climate"
+          ]
+        },
+        {
+          "sentence_with_blank": "A _____ map of Baltimore can show bus routes on one layer and flood zones on another.",
+          "answer": "GIS",
+          "hint": "Spanish: SIG (sistema de información geográfica) — a computer mapping tool that stacks layers of information, such as roads, rivers, and neighborhoods, on one map",
+          "distractor_pool": [
+            "cartography",
+            "elevation",
+            "climate"
+          ]
+        },
+        {
+          "sentence_with_blank": "Denver sits at a much higher _____ than Baltimore, so its air is thinner.",
+          "answer": "elevation",
+          "hint": "Spanish: elevación — how high a place is above sea level",
+          "distractor_pool": [
+            "cartography",
+            "GIS",
+            "climate"
+          ]
+        },
+        {
+          "sentence_with_blank": "Maryland has a mild _____ with hot summers, cool winters, and rain in every season.",
+          "answer": "climate",
+          "hint": "Spanish: clima — the usual pattern of weather in a place over many years",
+          "distractor_pool": [
+            "cartography",
+            "GIS",
+            "elevation"
+          ]
+        },
+        {
+          "sentence_with_blank": "Farmers in the Nile Valley used the _____ because each flood left rich soil behind.",
+          "answer": "floodplain",
+          "hint": "Spanish: llanura aluvial — flat land next to a river that is covered with water when the river overflows",
+          "distractor_pool": [
+            "cartography",
+            "GIS",
+            "elevation"
+          ]
+        },
+        {
+          "sentence_with_blank": "Building a stone terrace on a steep hillside is an _____ that lets farmers grow food.",
+          "answer": "adaptation",
+          "hint": "Spanish: adaptación — a change people make so they can live well in a place",
+          "distractor_pool": [
+            "cartography",
+            "GIS",
+            "elevation"
+          ]
+        },
+        {
+          "sentence_with_blank": "Baltimore's _____ includes bridges, subway tracks, and the pipes that bring water from the reservoirs.",
+          "answer": "infrastructure",
+          "hint": "Spanish: infraestructura — the roads, bridges, water pipes, power lines, and transit systems a community needs to work",
+          "distractor_pool": [
+            "cartography",
+            "GIS",
+            "elevation"
+          ]
+        },
+        {
+          "sentence_with_blank": "Rapid _____ in Lagos, Nigeria, means millions of new people need homes and buses.",
+          "answer": "urbanization",
+          "hint": "Spanish: urbanización — the growth of cities as more people move from the countryside to live in them",
+          "distractor_pool": [
+            "cartography",
+            "GIS",
+            "elevation"
+          ]
+        },
+        {
+          "sentence_with_blank": "The Chesapeake Bay is a _____ that gives Marylanders crabs, oysters, and fish.",
+          "answer": "natural resource",
+          "hint": "Spanish: recurso natural — something from nature that people use, such as water, soil, trees, or fish",
+          "distractor_pool": [
+            "cartography",
+            "GIS",
+            "elevation"
+          ]
+        }
+      ],
+      "partner_talk_protocol": {
+        "protocol_name": "Place Detectives",
+        "role_a_title": "Explainer",
+        "role_a_prompt": "Because Egypt is mostly ___, people ___.",
+        "role_b_title": "Question Asker",
+        "role_b_prompt": "What would happen to the settlements if the river dried up?",
+        "talk_moves": [
+          {
+            "label": "Ask for the cause",
+            "stem": "What caused that?"
+          },
+          {
+            "label": "Predict the effect",
+            "stem": "As a result, ___ will happen."
+          },
+          {
+            "label": "Check the map",
+            "stem": "Which map layer shows that?"
+          }
+        ]
+      },
+      "common_language_misconception": {
+        "misconception_pattern": "Students think a river or desert forces people to live in one way, so geography alone decides everything.",
+        "teacher_redirect": "Show that people make choices: Phoenix sits in a desert, yet canals and dams let millions of people live there, so geography shapes choices without deciding them."
+      }
+    }
+  ],
+  "activities": [
+    {
+      "id": "g7-ss-u1-s1",
+      "unit_id": "g7-ss-u1",
+      "activity_order": 1,
+      "title": "Why Baltimore Is Here",
+      "domain": "Listening",
+      "activity_type": "dictogloss",
+      "grouping": "Partners",
+      "duration_minutes": 12,
+      "mission": "Listen twice to the story of Baltimore's land and water, jot key words, then rebuild it with your partner.",
+      "student_prompt": "Listen twice to the story of Baltimore's land and water, jot key words, then rebuild it with your partner."
+    },
+    {
+      "id": "g7-ss-u1-s2",
+      "unit_id": "g7-ss-u1",
+      "activity_order": 2,
+      "title": "Map Tools Match",
+      "domain": "Vocabulary",
+      "activity_type": "match",
+      "grouping": "Solo",
+      "duration_minutes": 8,
+      "mission": "Match each geography word to its meaning. Wrong matches bounce back, so keep trying until all eight click!",
+      "student_prompt": "Match each geography word to its meaning. Wrong matches bounce back, so keep trying until all eight click!"
+    },
+    {
+      "id": "g7-ss-u1-s3",
+      "unit_id": "g7-ss-u1",
+      "activity_order": 3,
+      "title": "Cause, Effect, or Tool?",
+      "domain": "Vocabulary",
+      "activity_type": "word_sort",
+      "grouping": "Partners",
+      "duration_minutes": 10,
+      "mission": "Sort each card into the group where it belongs, then explain one choice to your partner with the word because.",
+      "student_prompt": "Sort each card into the group where it belongs, then explain one choice to your partner with the word because."
+    },
+    {
+      "id": "g7-ss-u1-s4",
+      "unit_id": "g7-ss-u1",
+      "activity_order": 4,
+      "title": "Mystery Map Word",
+      "domain": "Game",
+      "activity_type": "clue_game",
+      "grouping": "Small Group",
+      "duration_minutes": 10,
+      "mission": "Flip one clue at a time to guess all 7 words, starting with “A person who does this job might…”.",
+      "student_prompt": "Flip one clue at a time to guess all 7 words, starting with “A person who does this job might…”."
+    },
+    {
+      "id": "g7-ss-u1-s5",
+      "unit_id": "g7-ss-u1",
+      "activity_order": 5,
+      "title": "Place Detectives",
+      "domain": "Speaking",
+      "activity_type": "talk_cards",
+      "grouping": "Partners",
+      "duration_minutes": 14,
+      "mission": "Take turns drawing a card and explaining why people live where they do. Your partner asks a question that pushes your thinking.",
+      "student_prompt": "Take turns drawing a card and explaining why people live where they do. Your partner asks a question that pushes your thinking."
+    },
+    {
+      "id": "g7-ss-u1-s6",
+      "unit_id": "g7-ss-u1",
+      "activity_order": 6,
+      "title": "Layer by Layer",
+      "domain": "Speaking",
+      "activity_type": "info_gap",
+      "grouping": "Partners",
+      "duration_minutes": 12,
+      "mission": "You and your partner each hold two layers of a map chart. Ask and answer to fill in the missing places!",
+      "student_prompt": "You and your partner each hold two layers of a map chart. Ask and answer to fill in the missing places!"
+    },
+    {
+      "id": "g7-ss-u1-s7",
+      "unit_id": "g7-ss-u1",
+      "activity_order": 7,
+      "title": "Desert Water Detective",
+      "domain": "Reading",
+      "activity_type": "read_annotate",
+      "grouping": "Solo",
+      "duration_minutes": 14,
+      "mission": "Read about a desert city like a detective. Mark each cause, each linker, and each effect.",
+      "student_prompt": "Read about a desert city like a detective. Mark each cause, each linker, and each effect."
+    },
+    {
+      "id": "g7-ss-u1-s8",
+      "unit_id": "g7-ss-u1",
+      "activity_order": 8,
+      "title": "Cause Chain Builder",
+      "domain": "Game",
+      "activity_type": "unscramble",
+      "grouping": "Partners",
+      "duration_minutes": 8,
+      "mission": "Drag the pieces into the right order to build five cause-and-effect sentences.",
+      "student_prompt": "Drag the pieces into the right order to build five cause-and-effect sentences."
+    },
+    {
+      "id": "g7-ss-u1-s9",
+      "unit_id": "g7-ss-u1",
+      "activity_order": 9,
+      "title": "Fill the Gaps: Bay Runoff",
+      "domain": "Reading",
+      "activity_type": "cloze",
+      "grouping": "Solo",
+      "duration_minutes": 8,
+      "mission": "Choose the right word for every gap in this story of rain, runoff, and the Chesapeake Bay.",
+      "student_prompt": "Choose the right word for every gap in this story of rain, runoff, and the Chesapeake Bay."
+    },
+    {
+      "id": "g7-ss-u1-s10",
+      "unit_id": "g7-ss-u1",
+      "activity_order": 10,
+      "title": "Cause and Effect Links",
+      "domain": "Writing",
+      "activity_type": "sentence_combine",
+      "grouping": "Partners",
+      "duration_minutes": 10,
+      "mission": "Join two short sentences into one strong sentence that shows a cause and its effect.",
+      "student_prompt": "Join two short sentences into one strong sentence that shows a cause and its effect."
+    },
+    {
+      "id": "g7-ss-u1-s11",
+      "unit_id": "g7-ss-u1",
+      "activity_order": 11,
+      "title": "Fix the Cause",
+      "domain": "Writing",
+      "activity_type": "error_analysis",
+      "grouping": "Partners",
+      "duration_minutes": 12,
+      "mission": "Each cause-and-effect sentence has a flaw hiding in it. Find the best fix and explain why it works.",
+      "student_prompt": "Each cause-and-effect sentence has a flaw hiding in it. Find the best fix and explain why it works."
+    },
+    {
+      "id": "g7-ss-u1-s12",
+      "unit_id": "g7-ss-u1",
+      "activity_order": 12,
+      "title": "Explain the Settlement",
+      "domain": "Writing",
+      "activity_type": "write_scaffold",
+      "grouping": "Solo",
+      "duration_minutes": 18,
+      "mission": "Write a short explanation of how a physical feature or climate shaped where people live and how they adapted.",
+      "student_prompt": "Write a short explanation of how a physical feature or climate shaped where people live and how they adapted."
+    },
+    {
+      "id": "g7-ss-u1-s13",
+      "unit_id": "g7-ss-u1",
+      "activity_order": 13,
+      "title": "Chain of Growth",
+      "domain": "Game",
+      "activity_type": "sequence",
+      "grouping": "Small Group",
+      "duration_minutes": 10,
+      "mission": "Put the steps in order to show how Baltimore's land and water helped build a city, and use a signal word for each step.",
+      "student_prompt": "Put the steps in order to show how Baltimore's land and water helped build a city, and use a signal word for each step."
+    },
+    {
+      "id": "g7-ss-u1-s14",
+      "unit_id": "g7-ss-u1",
+      "activity_order": 14,
+      "title": "Meaning Detectives",
+      "domain": "Listening",
+      "activity_type": "listen_and_show",
+      "grouping": "Solo",
+      "duration_minutes": 7,
+      "mission": "Hear 6 meanings and tap the word for each one. The words include cartography, GIS, elevation.",
+      "student_prompt": "Hear 6 meanings and tap the word for each one. The words include cartography, GIS, elevation."
+    },
+    {
+      "id": "g7-ss-u1-s15",
+      "unit_id": "g7-ss-u1",
+      "activity_order": 15,
+      "title": "Sort by Ear",
+      "domain": "Listening",
+      "activity_type": "listen_and_show",
+      "grouping": "Solo",
+      "duration_minutes": 10,
+      "mission": "Hear 8 items and tap the group each one belongs in: Physical feature or climate, Human adaptation, Map tool.",
+      "student_prompt": "Hear 8 items and tap the group each one belongs in: Physical feature or climate, Human adaptation, Map tool."
+    }
+  ],
+  "cross_subject_transfers": [
+    {
+      "unit_id": "g7-ela-u4",
+      "grade": "7",
+      "subject": "ELA",
+      "curriculum_name": "Wit & Wisdom",
+      "unit_number": 4,
+      "unit_title": "Fever",
+      "blueprint_id": "explain-cause-effect",
+      "wida_klu": "Explain",
+      "move_name": "Explain Cause & Effect",
+      "unit_example_frame": "Because [public health factor] accelerated the 1793 epidemic, [civic/medical response] resulted.",
+      "cross_subject_bridge_note": "Mirrors Grade 7 IQWST Science Body Systems & Chemical Reactions cause-and-effect."
+    },
+    {
+      "unit_id": "g7-math-u3",
+      "grade": "7",
+      "subject": "Math",
+      "curriculum_name": "Reveal Math",
+      "unit_number": 3,
+      "unit_title": "Operations with Signed Rational Numbers",
+      "blueprint_id": "explain-cause-effect",
+      "wida_klu": "Explain",
+      "move_name": "Explain Cause & Effect",
+      "unit_example_frame": "Because subtracting a negative is equivalent to adding its opposite, [a] - (-[b]) leads to a greater value of [result].",
+      "cross_subject_bridge_note": "Mirrors Grade 7 Science Weather temperature drops and Grade 7 ELA cause-effect."
+    },
+    {
+      "unit_id": "g7-sci-u3",
+      "grade": "7",
+      "subject": "Science",
+      "curriculum_name": "IQWST",
+      "unit_number": 3,
+      "unit_title": "What Makes the Weather Change?",
+      "blueprint_id": "explain-cause-effect",
+      "wida_klu": "Explain",
+      "move_name": "Explain Cause & Effect",
+      "unit_example_frame": "Because warm air rises and lowers [air pressure], [front/convection] leads to [weather effect].",
+      "cross_subject_bridge_note": "Directly shares cause-and-effect framing with Grade 7 Wit & Wisdom (Fever) and World Geography."
+    }
+  ],
+  "family_card": {
+    "unit_id": "g7-ss-u1",
+    "en_summary": "In BCPSS Social Studies, your child is learning about geographic tools & human-environment interaction. Students use GIS layers, climate graphs, and population maps to explain how physical geography shapes settlement and resource use. In class, we are practicing how to explain ideas clearly using words like cartography, urbanization, infrastructure.",
+    "es_summary": "En BCPSS Social Studies, su hijo/a está estudiando \"Geographic Tools & Human-Environment Interaction\". En clase practicamos cómo explicar y compartir ideas completas en inglés usando vocabulario clave como cartography (cartografía), urbanization (urbanización), infrastructure (infraestructura).",
+    "dinner_table_prompts": null,
+    "home_vocab_bridge": null,
+    "translations_json": {
+      "en": {
+        "title": "Grade 7 Social Studies: Geographic Tools & Human-Environment Interaction",
+        "summary": "In BCPSS Social Studies, your child is learning about geographic tools & human-environment interaction. Students use GIS layers, climate graphs, and population maps to explain how physical geography shapes settlement and resource use. In class, we are practicing how to explain ideas clearly using words like cartography, urbanization, infrastructure.",
+        "dinner_question": "Ask at home: \"Can you teach me what 'cartography' means from your 'Geographic Tools & Human-Environment Interaction' unit and give me an example?\"",
+        "key_words": [
+          "cartography",
+          "urbanization",
+          "infrastructure"
+        ]
+      },
+      "es": {
+        "title": "Grado 7 · Estudios Sociales: Geographic Tools & Human-Environment Interaction",
+        "summary": "En BCPSS Social Studies, su hijo/a está estudiando \"Geographic Tools & Human-Environment Interaction\". En clase practicamos cómo explicar y compartir ideas completas en inglés usando vocabulario clave como cartography (cartografía), urbanization (urbanización), infrastructure (infraestructura).",
+        "dinner_question": "Pregunte en casa: \"¿Puedes explicarme con tus propias palabras qué significa 'cartography (cartografía)' en tu unidad de 'Geographic Tools & Human-Environment Interaction'?\"",
+        "key_words": [
+          "cartography (cartografía)",
+          "urbanization (urbanización)",
+          "infrastructure (infraestructura)"
+        ]
+      }
+    }
+  },
+  "studio": {
+    "essential_question": "How do rivers, hills, and weather decide where people build their homes, farms, and cities?",
+    "can_do": {
+      "content": "I can use maps, climate graphs, and GIS layers to explain how physical geography shapes where people settle and how they adapt.",
+      "language": "I can explain a cause and its effect with linkers such as because, leads to, and as a result."
+    },
+    "mentor": {
+      "text": "Because the Patapsco River forms a deep, protected harbor, ships could dock safely in Baltimore, and as a result the city grew into a busy port.",
+      "gist": "The writer names a natural cause (a deep harbor) and then shows what it led to (a major port city).",
+      "chunks": [
+        {
+          "text": "Because",
+          "role": "The cause signal",
+          "tone": "connector",
+          "ask": "Which word tells you a reason is coming?"
+        },
+        {
+          "text": "the Patapsco River forms a deep, protected harbor,",
+          "role": "The physical cause",
+          "tone": "concept",
+          "ask": "What feature of the land and water is the cause?"
+        },
+        {
+          "text": "ships could dock safely in Baltimore,",
+          "role": "The first effect",
+          "tone": "precision",
+          "ask": "What could ships do because of the harbor?"
+        },
+        {
+          "text": "and as a result",
+          "role": "The effect signal",
+          "tone": "connector",
+          "ask": "Which words tell you a bigger effect is coming?"
+        },
+        {
+          "text": "the city grew into a busy port.",
+          "role": "The final effect",
+          "tone": "evidence",
+          "ask": "What happened to Baltimore in the end?"
+        }
+      ]
+    },
+    "frames": {
+      "l1_2": [
+        "The [feature] is a [river / mountain / desert].",
+        "People [build / farm / live] near it because [reason].",
+        "The map shows [fact]."
+      ],
+      "l3_4": [
+        "Because [feature] provides [resource], people in [place] [action].",
+        "[Feature] leads to [effect], so people [adaptation].",
+        "The [map / graph] shows that [cause], which explains [effect]."
+      ],
+      "l5_6": [
+        "Because [physical feature or climate] limits [resource], settlement in [region] results in [adaptation].",
+        "As a result of [cause], [group] developed [infrastructure], which in turn [effect].",
+        "The [GIS layer / climate graph] reveals [pattern], which explains why [settlement choice]."
+      ]
+    },
+    "connectors": [
+      "because",
+      "as a result",
+      "leads to",
+      "causes",
+      "therefore",
+      "so"
+    ],
+    "vocab": [
+      {
+        "term": "cartography",
+        "tier": 3,
+        "pos": "noun",
+        "def": "the science and art of making maps",
+        "example": "Modern cartography uses satellites and computers, but it still depends on careful measuring.",
+        "nonexample": "Taking a photo of your street is not cartography, because a map must choose and label what matters.",
+        "es": "cartografía",
+        "es_note": "Cognate: same root, same meaning.",
+        "family": [
+          "cartographer",
+          "map"
+        ],
+        "cue": "A mapmaker bending over a table with a compass and a half-drawn coastline."
+      },
+      {
+        "term": "GIS",
+        "tier": 3,
+        "pos": "noun",
+        "def": "a computer mapping tool that stacks layers of information, such as roads, rivers, and neighborhoods, on one map",
+        "example": "A GIS map of Baltimore can show bus routes on one layer and flood zones on another.",
+        "nonexample": "A paper map with only street names has one layer of information, so it is not GIS.",
+        "es": "SIG (sistema de información geográfica)",
+        "es_note": "In English, GIS stands for geographic information system; Spanish uses the letters SIG, and some also say GIS.",
+        "family": [
+          "layer",
+          "data"
+        ],
+        "cue": "A stack of see-through sheets, each showing a different map feature."
+      },
+      {
+        "term": "elevation",
+        "tier": 3,
+        "pos": "noun",
+        "def": "how high a place is above sea level",
+        "example": "Denver sits at a much higher elevation than Baltimore, so its air is thinner.",
+        "nonexample": "How wide a river is tells you its width, not its elevation.",
+        "es": "elevación",
+        "es_note": "Cognate. Spanish also says 'altitud' for height above sea level.",
+        "family": [
+          "elevate",
+          "contour line"
+        ],
+        "cue": "A hill with a ruler beside it marked from sea level up to the summit."
+      },
+      {
+        "term": "climate",
+        "tier": 2,
+        "pos": "noun",
+        "def": "the usual pattern of weather in a place over many years",
+        "example": "Maryland has a mild climate with hot summers, cool winters, and rain in every season.",
+        "nonexample": "A single stormy afternoon is weather, not climate, because climate is a long-term pattern.",
+        "es": "clima",
+        "es_note": "Cognate. In Spanish, 'el clima' is the long-term pattern and 'el tiempo' is today's weather, much like English.",
+        "family": [
+          "climate graph",
+          "climatic"
+        ],
+        "cue": "A graph with a bar for rain and a line for temperature across twelve months."
+      },
+      {
+        "term": "floodplain",
+        "tier": 3,
+        "pos": "noun",
+        "def": "flat land next to a river that is covered with water when the river overflows",
+        "example": "Farmers in the Nile Valley used the floodplain because each flood left rich soil behind.",
+        "nonexample": "A mountaintop is not a floodplain, because river water cannot climb that high.",
+        "es": "llanura aluvial",
+        "es_note": "Also called 'llanura de inundación'. There is no close English-Spanish cognate.",
+        "family": [
+          "flood",
+          "plain"
+        ],
+        "cue": "A wide green field beside a river with a dotted line showing high water."
+      },
+      {
+        "term": "adaptation",
+        "tier": 2,
+        "pos": "noun",
+        "def": "a change people make so they can live well in a place",
+        "example": "Building a stone terrace on a steep hillside is an adaptation that lets farmers grow food.",
+        "nonexample": "Moving away from a place is leaving, not an adaptation, because the people did not change how they live there.",
+        "es": "adaptación",
+        "es_note": "Cognate: same sound, same meaning.",
+        "family": [
+          "adapt",
+          "adaptable"
+        ],
+        "cue": "A house built on tall stilts above a river."
+      },
+      {
+        "term": "infrastructure",
+        "tier": 3,
+        "pos": "noun",
+        "def": "the roads, bridges, water pipes, power lines, and transit systems a community needs to work",
+        "example": "Baltimore's infrastructure includes bridges, subway tracks, and the pipes that bring water from the reservoirs.",
+        "nonexample": "A single house is not infrastructure, because infrastructure is shared by many people.",
+        "es": "infraestructura",
+        "es_note": "Cognate: sounds and means almost the same.",
+        "family": [
+          "structure",
+          "infrastructural"
+        ],
+        "cue": "A city street cut open to show water pipes, wires, and a tunnel below."
+      },
+      {
+        "term": "urbanization",
+        "tier": 3,
+        "pos": "noun",
+        "def": "the growth of cities as more people move from the countryside to live in them",
+        "example": "Rapid urbanization in Lagos, Nigeria, means millions of new people need homes and buses.",
+        "nonexample": "A village that stays the same size is not experiencing urbanization.",
+        "es": "urbanización",
+        "es_note": "Cognate, but in some countries 'urbanización' also means a planned housing neighborhood.",
+        "family": [
+          "urban",
+          "urbanize"
+        ],
+        "cue": "Small farms on the left shrinking while tall buildings spread on the right."
+      },
+      {
+        "term": "natural resource",
+        "tier": 2,
+        "pos": "noun",
+        "def": "something from nature that people use, such as water, soil, trees, or fish",
+        "example": "The Chesapeake Bay is a natural resource that gives Marylanders crabs, oysters, and fish.",
+        "nonexample": "A plastic toy is made by people, so it is not a natural resource.",
+        "es": "recurso natural",
+        "es_note": "Cognate: same meaning in both languages.",
+        "family": [
+          "resource",
+          "natural"
+        ],
+        "cue": "A basket holding a log, a fish, a bucket of water, and a handful of soil."
+      }
+    ],
+    "activities": [
+      {
+        "kind": "dictogloss",
+        "domain": "Listening",
+        "title": "Why Baltimore Is Here",
+        "minutes": 12,
+        "grouping": "Partners",
+        "mission": "Listen twice to the story of Baltimore's land and water, jot key words, then rebuild it with your partner.",
+        "tip": "Read at natural speed twice; students jot key words only, then rebuild in pairs before comparing with the original.",
+        "materials": [],
+        "support": {
+          "l1_2": "Listen for the words river and harbor, then use the first frame.",
+          "l3_4": "Write the key words you hear, then rebuild four or five sentences.",
+          "l5_6": "Rebuild the whole text and add one sentence that starts with Because."
+        },
+        "payload": {
+          "text": "Baltimore sits where two kinds of land meet. West of the city, hills and rock rise toward the Piedmont. East of the city, flat coastal plain slopes down to the Chesapeake Bay. Streams such as the Jones Falls drop quickly where the two lands meet, so they turned mill wheels in the 1700s. The Patapsco River also forms a deep harbor, which brought ships and trade. Because of these features, people built a city here.",
+          "key_words": [
+            "Piedmont",
+            "coastal plain",
+            "Jones Falls",
+            "mill wheels",
+            "harbor"
+          ],
+          "frame": "Baltimore grew here because ___. Fast streams ___, so ___. The deep harbor ___, which led to ___.",
+          "checks": [
+            "hills and the Piedmont lie west of Baltimore",
+            "the coastal plain slopes down to the Chesapeake Bay",
+            "fast streams like the Jones Falls turned mill wheels",
+            "the deep harbor brought ships and trade"
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g7-ss-u1-l07",
+            "sequence": 7,
+            "title": "Listen and retell",
+            "how": "uses"
+          }
+        ]
+      },
+      {
+        "kind": "match",
+        "domain": "Vocabulary",
+        "title": "Map Tools Match",
+        "minutes": 8,
+        "grouping": "Solo",
+        "mission": "Match each geography word to its meaning. Wrong matches bounce back, so keep trying until all eight click!",
+        "tip": "Replay with meanings only and ask students to recall the word before the tiles reveal it.",
+        "materials": [],
+        "support": {
+          "l1_2": "Match the words you already know first, then use the cue pictures.",
+          "l3_4": "Match all pairs, then say each word in a sentence out loud.",
+          "l5_6": "Match all pairs, then write one sentence that uses two of the words together."
+        },
+        "payload": {
+          "left_label": "Geography word",
+          "right_label": "What it means",
+          "pairs": [
+            {
+              "l": "cartography",
+              "r": "the science and art of making maps"
+            },
+            {
+              "l": "GIS",
+              "r": "a computer tool that stacks layers of information on one map"
+            },
+            {
+              "l": "elevation",
+              "r": "how high a place is above sea level"
+            },
+            {
+              "l": "climate",
+              "r": "the usual weather pattern in a place over many years"
+            },
+            {
+              "l": "floodplain",
+              "r": "flat land beside a river that fills with water when the river overflows"
+            },
+            {
+              "l": "adaptation",
+              "r": "a change people make so they can live well in a place"
+            },
+            {
+              "l": "infrastructure",
+              "r": "the roads, pipes, bridges, and power lines a community needs"
+            },
+            {
+              "l": "urbanization",
+              "r": "the growth of cities as people move in from the countryside"
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g7-ss-u1-l03",
+            "sequence": 3,
+            "title": "Notice how the sentence works",
+            "how": "terms",
+            "terms": [
+              "infrastructure",
+              "urbanization",
+              "floodplain",
+              "elevation"
+            ]
+          },
+          {
+            "id": "g7-ss-u1-l07",
+            "sequence": 7,
+            "title": "Listen and retell",
+            "how": "terms",
+            "terms": [
+              "floodplain",
+              "infrastructure",
+              "elevation",
+              "GIS"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "word_sort",
+        "domain": "Vocabulary",
+        "title": "Cause, Effect, or Tool?",
+        "minutes": 10,
+        "grouping": "Partners",
+        "mission": "Sort each card into the group where it belongs, then explain one choice to your partner with the word because.",
+        "tip": "Listen for 'because' in partner explanations; some cards could be argued, so reward clear reasons.",
+        "materials": [],
+        "support": {
+          "l1_2": "Sort the short cards first and read each one aloud.",
+          "l3_4": "Sort every card and say 'I put this here because...'",
+          "l5_6": "Sort every card, then write one cause-and-effect sentence using two cards."
+        },
+        "payload": {
+          "categories": [
+            {
+              "name": "Physical feature or climate"
+            },
+            {
+              "name": "Human adaptation"
+            },
+            {
+              "name": "Map tool"
+            }
+          ],
+          "items": [
+            {
+              "text": "A river that floods every spring",
+              "cat": 0
+            },
+            {
+              "text": "Steep mountain slopes",
+              "cat": 0
+            },
+            {
+              "text": "A dry desert climate with little rain",
+              "cat": 0
+            },
+            {
+              "text": "A deep, protected harbor",
+              "cat": 0
+            },
+            {
+              "text": "Farmers build stone terraces on a hillside",
+              "cat": 1
+            },
+            {
+              "text": "A city builds levees along a river",
+              "cat": 1
+            },
+            {
+              "text": "Houses are built on tall stilts",
+              "cat": 1
+            },
+            {
+              "text": "Canals carry river water to dry farmland",
+              "cat": 1
+            },
+            {
+              "text": "A climate graph",
+              "cat": 2
+            },
+            {
+              "text": "A GIS layer showing roads",
+              "cat": 2
+            },
+            {
+              "text": "A topographic map with contour lines",
+              "cat": 2
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g7-ss-u1-l04",
+            "sequence": 4,
+            "title": "Sort and explain with “climate”",
+            "how": "uses",
+            "terms": [
+              "climate",
+              "adaptation"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "clue_game",
+        "domain": "Game",
+        "title": "Mystery Map Word",
+        "minutes": 10,
+        "grouping": "Small Group",
+        "mission": "Flip one clue at a time to guess all 7 words, starting with “A person who does this job might…”.",
+        "tip": "Fewer clues used means more points; there is no clock, so let students think aloud before guessing.",
+        "materials": [],
+        "support": {
+          "l1_2": "Use the word bank and the cue picture to guess.",
+          "l3_4": "Try to guess before you open the third clue.",
+          "l5_6": "Write your own fourth clue for two of the cards."
+        },
+        "payload": {
+          "cards": [
+            {
+              "term": "cartography",
+              "clues": [
+                "A person who does this job might use a compass, a ruler, and satellite photos.",
+                "It is the craft of deciding what to show on a map and how to label it.",
+                "The word comes from a Greek word for a chart or map."
+              ]
+            },
+            {
+              "term": "GIS",
+              "clues": [
+                "Think of clear sheets stacked on top of each other.",
+                "One layer might show rivers, and another might show where people live.",
+                "Planners use this computer tool to compare roads, floods, and neighborhoods."
+              ]
+            },
+            {
+              "term": "elevation",
+              "clues": [
+                "Denver is famous for being a mile high in this way.",
+                "Contour lines on a map show it.",
+                "Sea level is zero, and mountains have a large number."
+              ]
+            },
+            {
+              "term": "climate",
+              "clues": [
+                "A bar graph with twelve months can show this.",
+                "It tells you whether a place is usually hot, cold, wet, or dry.",
+                "Weather changes every day, but this is the long-term pattern."
+              ]
+            },
+            {
+              "term": "floodplain",
+              "clues": [
+                "Egyptian farmers planted here after the Nile spilled over each year.",
+                "The land is flat and the soil is rich.",
+                "It is the low ground next to a river that fills when water rises."
+              ]
+            },
+            {
+              "term": "adaptation",
+              "clues": [
+                "A stilt house in a flood zone is an example.",
+                "Dutch farmers pumping water off low fields made one.",
+                "People change how they live so a hard place works for them."
+              ]
+            },
+            {
+              "term": "infrastructure",
+              "clues": [
+                "Think of bridges, subway tracks, and water pipes.",
+                "You usually do not notice it until it breaks.",
+                "A city needs more of it as more people move in."
+              ]
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g7-ss-u1-l02",
+            "sequence": 2,
+            "title": "Say it with “elevation”",
+            "how": "terms",
+            "terms": [
+              "elevation",
+              "floodplain",
+              "GIS",
+              "cartography"
+            ]
+          },
+          {
+            "id": "g7-ss-u1-l07",
+            "sequence": 7,
+            "title": "Listen and retell",
+            "how": "terms",
+            "terms": [
+              "floodplain",
+              "infrastructure",
+              "elevation",
+              "GIS"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "talk_cards",
+        "domain": "Speaking",
+        "title": "Place Detectives",
+        "minutes": 14,
+        "grouping": "Partners",
+        "mission": "Take turns drawing a card and explaining why people live where they do. Your partner asks a question that pushes your thinking.",
+        "tip": "Listen for a cause word and an effect word in every turn, such as because and as a result.",
+        "materials": [
+          "Partner role cards"
+        ],
+        "support": {
+          "l1_2": "Point to the card and use the first part of the starter.",
+          "l3_4": "Give one cause and one effect every turn.",
+          "l5_6": "Give a cause, an effect, and a second effect that follows from the first."
+        },
+        "payload": {
+          "roles": {
+            "a": "Explainer",
+            "b": "Question Asker"
+          },
+          "cards": [
+            {
+              "prompt": "Most people in Egypt live in the narrow Nile Valley and Delta. Why do you think so?",
+              "starter": "Because Egypt is mostly ___, people ___.",
+              "follow_up": "What would happen to the settlements if the river dried up?"
+            },
+            {
+              "prompt": "A large part of the Netherlands lies below sea level. What problem does that cause?",
+              "starter": "Because the land is ___, the sea can ___.",
+              "follow_up": "What did the Dutch build to adapt?"
+            },
+            {
+              "prompt": "Why might a city beside a river build levees?",
+              "starter": "Because the river ___, the city ___.",
+              "follow_up": "What could go wrong if the levee fails?"
+            },
+            {
+              "prompt": "Phoenix, Arizona gets only about eight inches of rain a year. How do people there get water?",
+              "starter": "Because the desert ___, Phoenix ___.",
+              "follow_up": "What does this adaptation cost the city?"
+            },
+            {
+              "prompt": "Baltimore gets rain in every season. How does that help Maryland farms grow corn and soybeans?",
+              "starter": "Rain in every season leads to ___, so ___.",
+              "follow_up": "What would a long drought change?"
+            },
+            {
+              "prompt": "A mountain village has steep slopes and short growing seasons. How might its farmers adapt?",
+              "starter": "Because slopes are ___, farmers ___.",
+              "follow_up": "Which map layer would show you the slope?"
+            }
+          ],
+          "moves": [
+            {
+              "label": "Ask for the cause",
+              "stem": "What caused that?"
+            },
+            {
+              "label": "Predict the effect",
+              "stem": "As a result, ___ will happen."
+            },
+            {
+              "label": "Check the map",
+              "stem": "Which map layer shows that?"
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g7-ss-u1-l09",
+            "sequence": 9,
+            "title": "Give a reason for “adaptation”",
+            "how": "uses",
+            "terms": [
+              "adaptation"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "info_gap",
+        "domain": "Speaking",
+        "title": "Layer by Layer",
+        "minutes": 12,
+        "grouping": "Partners",
+        "mission": "You and your partner each hold two layers of a map chart. Ask and answer to fill in the missing places!",
+        "tip": "Partners may not show their cards; they ask and answer out loud and repeat each fact back.",
+        "materials": [
+          "Map layer cards A and B"
+        ],
+        "support": {
+          "l1_2": "Use the ask frames word for word and point to the place.",
+          "l3_4": "Ask in your own words, then repeat the fact back to check it.",
+          "l5_6": "After you finish, explain which place is hardest to farm and why."
+        },
+        "payload": {
+          "goal": "Complete the chart of elevation and rainfall for four places.",
+          "a": {
+            "title": "Mapper A",
+            "has": [
+              {
+                "k": "Denver",
+                "v": "5,280 feet above sea level (the Mile High City)"
+              },
+              {
+                "k": "Phoenix",
+                "v": "about 8 inches of rain a year"
+              }
+            ],
+            "needs": [
+              "Death Valley",
+              "Seattle"
+            ]
+          },
+          "b": {
+            "title": "Mapper B",
+            "has": [
+              {
+                "k": "Death Valley",
+                "v": "282 feet below sea level (the lowest point in North America)"
+              },
+              {
+                "k": "Seattle",
+                "v": "about 39 inches of rain a year"
+              }
+            ],
+            "needs": [
+              "Denver",
+              "Phoenix"
+            ]
+          },
+          "ask_frames": [
+            "What is the elevation of ___?",
+            "How much rain does ___ get in a year?"
+          ],
+          "tell_frames": [
+            "___ is at ___.",
+            "I am not sure. Let me check my card again."
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g7-ss-u1-l08",
+            "sequence": 8,
+            "title": "Ask and answer to find the facts",
+            "how": "uses"
+          }
+        ]
+      },
+      {
+        "kind": "read_annotate",
+        "domain": "Reading",
+        "title": "Desert Water Detective",
+        "minutes": 14,
+        "grouping": "Solo",
+        "mission": "Read about a desert city like a detective. Mark each cause, each linker, and each effect.",
+        "tip": "Students highlight in three colors; the questions check that they can tell a cause from its effect.",
+        "materials": [],
+        "support": {
+          "l1_2": "Mark only the linker words, such as Because and As a result.",
+          "l3_4": "Mark the causes and the linker words.",
+          "l5_6": "Mark all three, then rewrite one sentence using leads to."
+        },
+        "payload": {
+          "text": "Phoenix, Arizona, sits in the Sonoran Desert and gets only about eight inches of rain a year. Because rain is so scarce, farmers needed another source of water. More than a thousand years ago, the Hohokam people dug canals from the Salt River to their fields. As a result, they grew corn, beans, and cotton in the desert. By 1911, Roosevelt Dam was storing river water, which allowed the city to grow. Today a long canal carries water from the Colorado River, so millions of people can live in the valley.",
+          "marks": [
+            {
+              "label": "Cause",
+              "instruction": "Highlight the natural condition that created a problem.",
+              "targets": [
+                "gets only about eight inches of rain a year",
+                "Because rain is so scarce"
+              ]
+            },
+            {
+              "label": "Linker words",
+              "instruction": "Highlight the words that connect a cause to an effect.",
+              "targets": [
+                "Because",
+                "As a result",
+                "which allowed",
+                "so"
+              ]
+            },
+            {
+              "label": "Human response",
+              "instruction": "Highlight what people built or did in response.",
+              "targets": [
+                "dug canals from the Salt River to their fields",
+                "Roosevelt Dam was storing river water",
+                "a long canal carries water from the Colorado River"
+              ]
+            }
+          ],
+          "questions": [
+            {
+              "q": "Why did farmers in the Phoenix area need another source of water?",
+              "options": [
+                "The soil was too rocky for any crop",
+                "Rain is scarce in the desert",
+                "The Salt River was frozen"
+              ],
+              "answer": 1,
+              "why": "The text says 'Because rain is so scarce, farmers needed another source of water.'"
+            },
+            {
+              "q": "Which words connect the canals to the crops the Hohokam grew?",
+              "options": [
+                "As a result",
+                "More than",
+                "Today a"
+              ],
+              "answer": 0,
+              "why": "'As a result' links digging canals (cause) to growing corn, beans, and cotton (effect)."
+            },
+            {
+              "q": "What did Roosevelt Dam allow the city to do?",
+              "options": [
+                "Stop all desert heat",
+                "Grow, because river water was stored",
+                "Move the Salt River"
+              ],
+              "answer": 1,
+              "why": "The text says the dam stored river water, which allowed the city to grow."
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g7-ss-u1-l02",
+            "sequence": 2,
+            "title": "Say it with “elevation”",
+            "how": "topic"
+          }
+        ]
+      },
+      {
+        "kind": "unscramble",
+        "domain": "Game",
+        "title": "Cause Chain Builder",
+        "minutes": 8,
+        "grouping": "Partners",
+        "mission": "Drag the pieces into the right order to build five cause-and-effect sentences.",
+        "tip": "Ask partners which piece starts the sentence and how the linker word helped them decide.",
+        "materials": [],
+        "support": {
+          "l1_2": "Look for the capital letter first.",
+          "l3_4": "Find the linker word, then build around it.",
+          "l5_6": "After building, add a second effect of your own."
+        },
+        "payload": {
+          "items": [
+            {
+              "parts": [
+                "Because the Nile floods every year,",
+                "farmers could grow crops",
+                "on the rich soil it leaves behind."
+              ]
+            },
+            {
+              "parts": [
+                "Steep hillsides wash away soil,",
+                "so farmers in the Andes",
+                "build flat terraces."
+              ]
+            },
+            {
+              "parts": [
+                "A deep harbor leads to",
+                "busy docks where large ships",
+                "can unload their cargo."
+              ]
+            },
+            {
+              "parts": [
+                "Low land near the sea causes floods,",
+                "and as a result",
+                "the Dutch built dikes and pumps."
+              ]
+            },
+            {
+              "parts": [
+                "As cities grow,",
+                "they need more roads, pipes,",
+                "and power lines."
+              ]
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g7-ss-u1-l02",
+            "sequence": 2,
+            "title": "Say it with “elevation”",
+            "how": "topic"
+          }
+        ]
+      },
+      {
+        "kind": "cloze",
+        "domain": "Reading",
+        "title": "Fill the Gaps: Bay Runoff",
+        "minutes": 8,
+        "grouping": "Solo",
+        "mission": "Choose the right word for every gap in this story of rain, runoff, and the Chesapeake Bay.",
+        "tip": "Two bank words are extras; students must explain why they do not fit.",
+        "materials": [],
+        "support": {
+          "l1_2": "Read each sentence aloud and listen for the word that fits.",
+          "l3_4": "Fill every gap, then reread to check that the story makes sense.",
+          "l5_6": "Fill every gap, then add one more cause-and-effect sentence about the Bay."
+        },
+        "payload": {
+          "text": "Water flows from high {1} to low ground, so rain that falls in Pennsylvania can end up in the Chesapeake Bay. As {2} spreads, roads and parking lots replace soil. Rain cannot soak in, so it rushes off paved streets and carries pollution into streams. Cities respond with an {3}, such as rain gardens that soak up runoff. Storm drains and treatment plants are part of a city's {4}. In Maryland's mild, wet {5}, rain falls in every season, so the runoff problem never stops.",
+          "answers": [
+            "elevation",
+            "urbanization",
+            "adaptation",
+            "infrastructure",
+            "climate"
+          ],
+          "bank": [
+            "elevation",
+            "urbanization",
+            "adaptation",
+            "infrastructure",
+            "climate",
+            "floodplain",
+            "cartography"
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g7-ss-u1-l04",
+            "sequence": 4,
+            "title": "Sort and explain with “climate”",
+            "how": "terms",
+            "terms": [
+              "climate",
+              "adaptation",
+              "urbanization",
+              "infrastructure"
+            ]
+          },
+          {
+            "id": "g7-ss-u1-l08",
+            "sequence": 8,
+            "title": "Ask and answer to find the facts",
+            "how": "terms",
+            "terms": [
+              "urbanization",
+              "climate",
+              "infrastructure",
+              "floodplain"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "sentence_combine",
+        "domain": "Writing",
+        "title": "Cause and Effect Links",
+        "minutes": 10,
+        "grouping": "Partners",
+        "mission": "Join two short sentences into one strong sentence that shows a cause and its effect.",
+        "tip": "More than one answer is possible; compare combinations and ask why each linker fits.",
+        "materials": [],
+        "support": {
+          "l1_2": "Copy the model, then change one word.",
+          "l3_4": "Combine using the linker and read it aloud.",
+          "l5_6": "Combine, then move the linker to a new spot and reread."
+        },
+        "payload": {
+          "items": [
+            {
+              "sentences": [
+                "Farmers settled beside the Nile.",
+                "Its yearly flood leaves rich soil on the land."
+              ],
+              "connector": "because",
+              "model": "Farmers settled beside the Nile because its yearly flood leaves rich soil on the land."
+            },
+            {
+              "sentences": [
+                "Rain is scarce in Phoenix.",
+                "The city moves water through canals."
+              ],
+              "connector": "as a result",
+              "model": "Rain is scarce in Phoenix; as a result, the city moves water through canals."
+            },
+            {
+              "sentences": [
+                "Steep hillsides wash away soil.",
+                "Farmers build flat terraces."
+              ],
+              "connector": "so",
+              "model": "Steep hillsides wash away soil, so farmers build flat terraces."
+            },
+            {
+              "sentences": [
+                "Baltimore's harbor is deep and protected.",
+                "Large ships can dock there."
+              ],
+              "connector": "leads to",
+              "model": "Baltimore's deep, protected harbor leads to busy docks where large ships can unload."
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g7-ss-u1-l05",
+            "sequence": 5,
+            "title": "Join ideas around “natural resource”",
+            "how": "uses"
+          }
+        ]
+      },
+      {
+        "kind": "error_analysis",
+        "domain": "Writing",
+        "title": "Fix the Cause",
+        "minutes": 12,
+        "grouping": "Partners",
+        "mission": "Each cause-and-effect sentence has a flaw hiding in it. Find the best fix and explain why it works.",
+        "tip": "Press for the reason a fix works, not only which choice is right.",
+        "materials": [],
+        "support": {
+          "l1_2": "Read each choice aloud and look for the one that gives a real reason.",
+          "l3_4": "Say why each wrong choice does not work.",
+          "l5_6": "Write your own sentence with the same flaw, then fix it."
+        },
+        "payload": {
+          "items": [
+            {
+              "wrong": "Because Egypt gets heavy rain, most people live along the Nile.",
+              "options": [
+                "Because Egypt is mostly desert with very little rain, most people live along the Nile.",
+                "Because Egypt gets heavy rain, people live in the desert.",
+                "Because the Nile is dry, most people live beside it."
+              ],
+              "answer": 0,
+              "why": "Most of Egypt is desert, so the Nile is the main source of water and fertile land.",
+              "type": "wrong fact"
+            },
+            {
+              "wrong": "The Netherlands has dikes. A large part of the land is below sea level.",
+              "options": [
+                "The Netherlands has dikes, but the land is below sea level.",
+                "Because a large part of the land is below sea level, the Netherlands has built dikes.",
+                "The Netherlands has dikes, so the land is below sea level."
+              ],
+              "answer": 1,
+              "why": "A cause-and-effect sentence needs a linker; the low land is the cause and the dikes are the effect.",
+              "type": "missing linker"
+            },
+            {
+              "wrong": "Because Baltimore's harbor is shallow, it grew into a major port.",
+              "options": [
+                "Because Baltimore's harbor is shallow, it stayed a tiny village.",
+                "Because Baltimore's harbor is deep and protected, it grew into a major port.",
+                "Because Baltimore has no harbor, it grew into a major port."
+              ],
+              "answer": 1,
+              "why": "Large ships need deep water, so a deep, protected harbor is the cause of Baltimore's growth.",
+              "type": "wrong fact"
+            },
+            {
+              "wrong": "A GIS layer causes a city to grow.",
+              "options": [
+                "A GIS layer causes people to move.",
+                "A GIS layer shows where a city is growing.",
+                "A GIS layer is the city that grows."
+              ],
+              "answer": 1,
+              "why": "A GIS layer is a map tool; it shows information but does not cause growth.",
+              "type": "wrong word"
+            },
+            {
+              "wrong": "Drought is the effect, and crop failure is the cause.",
+              "options": [
+                "Drought is the cause, and crop failure is the effect.",
+                "Drought and crop failure are both causes.",
+                "Crop failure is a map layer."
+              ],
+              "answer": 0,
+              "why": "A long drought leaves too little water, which causes crops to fail.",
+              "type": "reversed cause and effect"
+            }
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g7-ss-u1-l06",
+            "sequence": 6,
+            "title": "Find and fix the mistake",
+            "how": "uses",
+            "terms": [
+              "GIS"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "write_scaffold",
+        "domain": "Writing",
+        "title": "Explain the Settlement",
+        "minutes": 18,
+        "grouping": "Solo",
+        "mission": "Write a short explanation of how a physical feature or climate shaped where people live and how they adapted.",
+        "tip": "Score with the checklist; the model is a target for structure, not a script to copy.",
+        "materials": [],
+        "support": {
+          "l1_2": "Use one frame for each part and say the sentence aloud first.",
+          "l3_4": "Write all four parts and use because and as a result once each.",
+          "l5_6": "Write all four parts and add one more effect that follows from the first."
+        },
+        "payload": {
+          "prompt": "Choose a place such as Baltimore, the Nile Valley, or the Netherlands. Explain how a physical feature or climate led to a human response.",
+          "structure": [
+            {
+              "part": "Cause",
+              "frame": "Because [physical feature or climate] ___,"
+            },
+            {
+              "part": "Effect",
+              "frame": "people in [place] ___."
+            },
+            {
+              "part": "Adaptation",
+              "frame": "As a result, they built ___."
+            },
+            {
+              "part": "Map evidence",
+              "frame": "A [map / graph / GIS layer] shows ___."
+            }
+          ],
+          "word_bank": [
+            "because",
+            "as a result",
+            "leads to",
+            "adaptation",
+            "infrastructure",
+            "floodplain",
+            "elevation",
+            "climate"
+          ],
+          "checklist": [
+            "I named a physical cause.",
+            "I used a linker such as because or as a result.",
+            "I described what people did in response.",
+            "I used a map, graph, or GIS layer as evidence."
+          ],
+          "model": "Because a large part of the Netherlands lies below sea level, floods threatened farms and towns. As a result, the Dutch built dikes and pumped water off the land, creating dry fields called polders. This adaptation allowed farming and cities to grow where the sea once flooded. An elevation map proves the cause, since the lowest land sits closest to the sea."
+        },
+        "lessons": [
+          {
+            "id": "g7-ss-u1-l07",
+            "sequence": 7,
+            "title": "Listen and retell",
+            "how": "uses",
+            "terms": [
+              "floodplain",
+              "infrastructure",
+              "elevation",
+              "GIS"
+            ]
+          },
+          {
+            "id": "g7-ss-u1-l02",
+            "sequence": 2,
+            "title": "Say it with “elevation”",
+            "how": "uses",
+            "terms": [
+              "elevation",
+              "floodplain",
+              "GIS"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "sequence",
+        "domain": "Game",
+        "title": "Chain of Growth",
+        "minutes": 10,
+        "grouping": "Small Group",
+        "mission": "Put the steps in order to show how Baltimore's land and water helped build a city, and use a signal word for each step.",
+        "tip": "Students say a signal word aloud as they place each step; ask why each earlier step had to come first.",
+        "materials": [],
+        "support": {
+          "l1_2": "Look for the natural feature first and start there.",
+          "l3_4": "Order the steps, then read them aloud with signal words.",
+          "l5_6": "Order the steps and explain how each one caused the next."
+        },
+        "payload": {
+          "title": "How a harbor helped build Baltimore",
+          "steps": [
+            "The Patapsco River forms a deep, protected harbor.",
+            "Baltimore is founded in 1729 beside the harbor.",
+            "Mills along the Jones Falls grind grain into flour for shipping.",
+            "The B&O Railroad begins carrying goods and passengers in 1830.",
+            "Workers move in, and rowhouse neighborhoods spread across the city."
+          ],
+          "signals": [
+            "First",
+            "Next",
+            "Then",
+            "After that",
+            "Finally"
+          ]
+        },
+        "lessons": [
+          {
+            "id": "g7-ss-u1-l01",
+            "sequence": 1,
+            "title": "Meet “cartography” and “GIS”",
+            "how": "topic"
+          }
+        ]
+      },
+      {
+        "kind": "listen_and_show",
+        "domain": "Listening",
+        "title": "Meaning Detectives",
+        "minutes": 7,
+        "grouping": "Solo",
+        "mission": "Hear 6 meanings and tap the word for each one. The words include cartography, GIS, elevation.",
+        "tip": "Solo practice on a device with sound or headphones. Students replay and slow the voice as often as they like; there is no timer.",
+        "materials": [],
+        "support": {
+          "l1_2": "Keep the words on the screen and tap Listen as many times as you like.",
+          "l3_4": "Listen with the words hidden. Show the words only to check what you heard.",
+          "l5_6": "Listen with the words hidden, then say why your choice fits."
+        },
+        "payload": {
+          "mode": "choose",
+          "transcript": "toggle",
+          "prompt": "Listen. Then tap the word that matches.",
+          "groupLabel": "Choices",
+          "items": [
+            {
+              "say": "The science and art of making maps.",
+              "options": [
+                {
+                  "label": "natural resource"
+                },
+                {
+                  "label": "cartography"
+                },
+                {
+                  "label": "urbanization"
+                }
+              ],
+              "answer": 1,
+              "why": "“cartography”: Modern cartography uses satellites and computers, but it still depends on careful measuring.",
+              "from": "vocab:cartography:def"
+            },
+            {
+              "say": "A computer mapping tool that stacks layers of information, such as roads, rivers, and neighborhoods, on one map.",
+              "options": [
+                {
+                  "label": "GIS"
+                },
+                {
+                  "label": "cartography"
+                },
+                {
+                  "label": "elevation"
+                }
+              ],
+              "answer": 0,
+              "why": "“GIS”: A GIS map of Baltimore can show bus routes on one layer and flood zones on another.",
+              "from": "vocab:GIS:def"
+            },
+            {
+              "say": "How high a place is above sea level.",
+              "options": [
+                {
+                  "label": "elevation"
+                },
+                {
+                  "label": "climate"
+                },
+                {
+                  "label": "floodplain"
+                }
+              ],
+              "answer": 0,
+              "why": "“elevation”: Denver sits at a much higher elevation than Baltimore, so its air is thinner.",
+              "from": "vocab:elevation:def"
+            },
+            {
+              "say": "The usual pattern of weather in a place over many years.",
+              "options": [
+                {
+                  "label": "climate"
+                },
+                {
+                  "label": "elevation"
+                },
+                {
+                  "label": "floodplain"
+                }
+              ],
+              "answer": 0,
+              "why": "“climate”: Maryland has a mild climate with hot summers, cool winters, and rain in every season.",
+              "from": "vocab:climate:def"
+            },
+            {
+              "say": "Flat land next to a river that is covered with water when the river overflows.",
+              "options": [
+                {
+                  "label": "adaptation"
+                },
+                {
+                  "label": "infrastructure"
+                },
+                {
+                  "label": "floodplain"
+                }
+              ],
+              "answer": 2,
+              "why": "“floodplain”: Farmers in the Nile Valley used the floodplain because each flood left rich soil behind.",
+              "from": "vocab:floodplain:def"
+            },
+            {
+              "say": "A change people make so they can live well in a place.",
+              "options": [
+                {
+                  "label": "adaptation"
+                },
+                {
+                  "label": "elevation"
+                },
+                {
+                  "label": "climate"
+                }
+              ],
+              "answer": 0,
+              "why": "“adaptation”: Building a stone terrace on a steep hillside is an adaptation that lets farmers grow food.",
+              "from": "vocab:adaptation:def"
+            }
+          ]
+        },
+        "derived": {
+          "generator": "listening-lab",
+          "version": 1,
+          "status": "draft",
+          "source": "vocab[].def",
+          "notice": "Built from this unit's own words by a program. Draft: not yet reviewed by a teacher."
+        },
+        "lessons": [
+          {
+            "id": "g7-ss-u1-l08",
+            "sequence": 8,
+            "title": "Ask and answer to find the facts",
+            "how": "terms",
+            "terms": [
+              "urbanization",
+              "climate",
+              "infrastructure",
+              "floodplain"
+            ]
+          },
+          {
+            "id": "g7-ss-u1-l04",
+            "sequence": 4,
+            "title": "Sort and explain with “climate”",
+            "how": "terms",
+            "terms": [
+              "climate",
+              "adaptation",
+              "urbanization",
+              "infrastructure"
+            ]
+          },
+          {
+            "id": "g7-ss-u1-l10",
+            "sequence": 10,
+            "title": "Show what you know",
+            "how": "terms",
+            "terms": [
+              "cartography",
+              "GIS"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "listen_and_show",
+        "domain": "Listening",
+        "title": "Sort by Ear",
+        "minutes": 10,
+        "grouping": "Solo",
+        "mission": "Hear 8 items and tap the group each one belongs in: Physical feature or climate, Human adaptation, Map tool.",
+        "tip": "Solo practice on a device with sound or headphones. Students replay and slow the voice as often as they like; there is no timer.",
+        "materials": [],
+        "support": {
+          "l1_2": "Keep the words on the screen and tap Listen as many times as you like.",
+          "l3_4": "Listen with the words hidden. Show the words only to check what you heard.",
+          "l5_6": "Listen with the words hidden, then say why your choice fits."
+        },
+        "payload": {
+          "mode": "sort",
+          "transcript": "toggle",
+          "prompt": "Listen. Then tap the group where it belongs.",
+          "groupLabel": "Groups",
+          "items": [
+            {
+              "say": "Farmers build stone terraces on a hillside",
+              "options": [
+                {
+                  "label": "Physical feature or climate"
+                },
+                {
+                  "label": "Human adaptation"
+                },
+                {
+                  "label": "Map tool"
+                }
+              ],
+              "answer": 1,
+              "why": "“Farmers build stone terraces on a hillside” goes in “Human adaptation”.",
+              "from": "word_sort:2:4"
+            },
+            {
+              "say": "A river that floods every spring",
+              "options": [
+                {
+                  "label": "Physical feature or climate"
+                },
+                {
+                  "label": "Human adaptation"
+                },
+                {
+                  "label": "Map tool"
+                }
+              ],
+              "answer": 0,
+              "why": "“A river that floods every spring” goes in “Physical feature or climate”.",
+              "from": "word_sort:2:0"
+            },
+            {
+              "say": "Steep mountain slopes",
+              "options": [
+                {
+                  "label": "Physical feature or climate"
+                },
+                {
+                  "label": "Human adaptation"
+                },
+                {
+                  "label": "Map tool"
+                }
+              ],
+              "answer": 0,
+              "why": "“Steep mountain slopes” goes in “Physical feature or climate”.",
+              "from": "word_sort:2:1"
+            },
+            {
+              "say": "A climate graph",
+              "options": [
+                {
+                  "label": "Physical feature or climate"
+                },
+                {
+                  "label": "Human adaptation"
+                },
+                {
+                  "label": "Map tool"
+                }
+              ],
+              "answer": 2,
+              "why": "“A climate graph” goes in “Map tool”.",
+              "from": "word_sort:2:8"
+            },
+            {
+              "say": "A GIS layer showing roads",
+              "options": [
+                {
+                  "label": "Physical feature or climate"
+                },
+                {
+                  "label": "Human adaptation"
+                },
+                {
+                  "label": "Map tool"
+                }
+              ],
+              "answer": 2,
+              "why": "“A GIS layer showing roads” goes in “Map tool”.",
+              "from": "word_sort:2:9"
+            },
+            {
+              "say": "A city builds levees along a river",
+              "options": [
+                {
+                  "label": "Physical feature or climate"
+                },
+                {
+                  "label": "Human adaptation"
+                },
+                {
+                  "label": "Map tool"
+                }
+              ],
+              "answer": 1,
+              "why": "“A city builds levees along a river” goes in “Human adaptation”.",
+              "from": "word_sort:2:5"
+            },
+            {
+              "say": "Houses are built on tall stilts",
+              "options": [
+                {
+                  "label": "Physical feature or climate"
+                },
+                {
+                  "label": "Human adaptation"
+                },
+                {
+                  "label": "Map tool"
+                }
+              ],
+              "answer": 1,
+              "why": "“Houses are built on tall stilts” goes in “Human adaptation”.",
+              "from": "word_sort:2:6"
+            },
+            {
+              "say": "A dry desert climate with little rain",
+              "options": [
+                {
+                  "label": "Physical feature or climate"
+                },
+                {
+                  "label": "Human adaptation"
+                },
+                {
+                  "label": "Map tool"
+                }
+              ],
+              "answer": 0,
+              "why": "“A dry desert climate with little rain” goes in “Physical feature or climate”.",
+              "from": "word_sort:2:2"
+            }
+          ]
+        },
+        "derived": {
+          "generator": "listening-lab",
+          "version": 1,
+          "status": "draft",
+          "source": "activities[2].payload (word_sort)",
+          "notice": "Built from this unit's own words by a program. Draft: not yet reviewed by a teacher."
+        },
+        "lessons": [
+          {
+            "id": "g7-ss-u1-l04",
+            "sequence": 4,
+            "title": "Sort and explain with “climate”",
+            "how": "terms",
+            "terms": [
+              "climate",
+              "adaptation"
+            ]
+          }
+        ]
+      }
+    ],
+    "exit_ticket": {
+      "prompt": "Pick one place you studied. Write two or three sentences that explain how its land or climate led people to build, farm, or live in a certain way.",
+      "frame": "Because ___, people in ___ ___. As a result, ___.",
+      "model": "Because the Nile floods every year and leaves rich soil, people in Egypt settled along its banks. As a result, farms and cities grew in the valley while the desert stayed mostly empty.",
+      "rubric": {
+        "emerging": "Names a place and one feature, such as river or desert, with a word bank or a labeled drawing.",
+        "developing": "Uses because or as a result to link one natural feature to one human action.",
+        "proficient": "Explains a cause and at least two effects with precise vocabulary and a map or graph as evidence."
+      }
+    },
+    "watchouts": [
+      {
+        "group": "Spanish speakers",
+        "issue": "'El tiempo' and 'el clima' can blur together, so students may call a rainy afternoon 'climate' instead of 'weather'.",
+        "fix": "Ask whether it describes today or many years, and sort examples under 'weather' and 'climate' together."
+      },
+      {
+        "group": "All multilingual learners",
+        "issue": "Students often list a cause and an effect as two separate sentences and never connect them.",
+        "fix": "Point to the linker frame and ask 'Which word joins your cause to your effect?' before they move on."
+      }
+    ],
+    "misconception": {
+      "pattern": "Students think a river or desert forces people to live in one way, so geography alone decides everything.",
+      "redirect": "Show that people make choices: Phoenix sits in a desert, yet canals and dams let millions of people live there, so geography shapes choices without deciding them."
+    }
+  },
+  "module": null,
+  "provenance": {
+    "state": "draft",
+    "source": "draft_standards_based",
+    "pedagogy": "pending",
+    "language_qa": "pending",
+    "label": "Draft: generated from the unit's standards, not yet reviewed",
+    "notice": "Draft: not yet reviewed by a teacher or language specialist."
+  },
+  "family": {
+    "summary": {
+      "en": "Your child is learning how rivers, hills, and weather help decide where people build homes, farms, and cities. Baltimore grew into a busy port because the Patapsco River forms a deep, protected harbor. Children read maps, climate graphs, and mapping layers, and learn that geography shapes people's choices without deciding everything. It matters for understanding the neighborhood where we live.",
+      "es": "Su hijo o hija está aprendiendo cómo los ríos, las colinas y el clima ayudan a decidir dónde construye la gente sus casas, granjas y ciudades. Baltimore se convirtió en un puerto activo porque el río Patapsco forma un puerto profundo y protegido. Lee mapas, gráficas del clima y capas de mapas, y aprende que la geografía influye en las decisiones de las personas sin decidirlo todo. Importa para entender el vecindario donde vivimos."
+    },
+    "goals": {
+      "en": [
+        "I can use a map to explain why people settle where they do.",
+        "I can explain how people adapt to the land and the climate.",
+        "I can tell a cause and an effect about a place with because, so, and as a result."
+      ],
+      "es": [
+        "Puedo usar un mapa para explicar por qué la gente se establece donde lo hace.",
+        "Puedo explicar cómo se adaptan las personas a la tierra y al clima.",
+        "Puedo decir una causa y un efecto sobre un lugar con porque, entonces y como resultado."
+      ]
+    },
+    "vocab": [
+      {
+        "term": "cartography",
+        "def_es": "la ciencia y el arte de hacer mapas",
+        "example_es": "La cartografía nos ayuda a ver dónde están los ríos y las calles."
+      },
+      {
+        "term": "GIS",
+        "def_es": "una herramienta de computadora que pone capas de información, como calles, ríos y barrios, en un solo mapa; en español se dice SIG",
+        "example_es": "Con un SIG puedo ver la elevación y las calles de mi barrio en el mismo mapa."
+      },
+      {
+        "term": "elevation",
+        "def_es": "qué tan alto está un lugar sobre el nivel del mar",
+        "example_es": "La elevación de la costa es baja, pero la de las montañas es alta."
+      },
+      {
+        "term": "climate",
+        "def_es": "el patrón usual del tiempo en un lugar durante muchos años",
+        "example_es": "El clima de Baltimore tiene veranos húmedos e inviernos fríos."
+      },
+      {
+        "term": "floodplain",
+        "def_es": "tierra plana junto a un río que se cubre de agua cuando el río se desborda",
+        "example_es": "Construir en una llanura aluvial es riesgoso cuando llueve mucho."
+      },
+      {
+        "term": "adaptation",
+        "def_es": "un cambio que hacen las personas para vivir bien en un lugar",
+        "example_es": "Un canal de riego es una adaptación a un lugar seco."
+      },
+      {
+        "term": "infrastructure",
+        "def_es": "las calles, puentes, tuberías de agua, cables de luz y transporte que una comunidad necesita para funcionar",
+        "example_es": "Los puentes y las tuberías son parte de la infraestructura de una ciudad."
+      },
+      {
+        "term": "urbanization",
+        "def_es": "el crecimiento de las ciudades cuando más personas se mudan del campo para vivir en ellas",
+        "example_es": "La urbanización hizo que Baltimore creciera rápido."
+      },
+      {
+        "term": "natural resource",
+        "def_es": "algo de la naturaleza que la gente usa, como el agua, la tierra, los árboles o los peces",
+        "example_es": "El agua es un recurso natural muy importante."
+      }
+    ],
+    "talk": [
+      {
+        "en": "Why do you think our neighborhood is where it is? What is nearby that helps?",
+        "es": "¿Por qué crees que nuestro vecindario está donde está? ¿Qué hay cerca que ayuda?"
+      },
+      {
+        "en": "Is any place near us hilly, flat, or close to water? How does that change daily life?",
+        "es": "¿Hay algún lugar cerca de nosotros que sea de colinas, plano o cerca del agua? ¿Cómo cambia eso la vida diaria?"
+      },
+      {
+        "en": "If geography shapes choices, does it decide everything? What is your evidence?",
+        "es": "Si la geografía influye en las decisiones, ¿lo decide todo? ¿Cuál es tu evidencia?"
+      },
+      {
+        "en": "What do we need in a city to make it work: roads, water, power?",
+        "es": "¿Qué necesitamos en una ciudad para que funcione: calles, agua, electricidad?"
+      },
+      {
+        "en": "What was tricky today, and what helped you?",
+        "es": "¿Qué fue difícil hoy y qué te ayudó?"
+      }
+    ],
+    "try_at_home": [
+      {
+        "title": {
+          "en": "Draw Our Block",
+          "es": "Dibujar nuestra cuadra"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "Paper, a pencil, colored pencils",
+          "es": "Papel, lápiz y lápices de colores"
+        },
+        "steps": {
+          "en": [
+            "Walk around the block or look out the window. Draw a simple map: streets, buildings, a park, any water.",
+            "Add a title, a compass arrow, and a key for the colors you used.",
+            "Ask: what is the highest spot? Where would water run after a heavy rain?",
+            "That is cartography. Hang the map where the family can see it."
+          ],
+          "es": [
+            "Caminen por la cuadra o miren por la ventana. Dibujen un mapa sencillo: calles, edificios, un parque y agua si hay.",
+            "Agreguen un título, una flecha de brújula y una leyenda para los colores que usaron.",
+            "Pregunten: ¿cuál es el punto más alto? ¿Por dónde correría el agua después de una lluvia fuerte?",
+            "Eso es cartografía. Cuelguen el mapa donde la familia lo vea."
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Harbor and Hills",
+          "es": "Puerto y colinas"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "A map of Baltimore or the Chesapeake region, paper, a pencil",
+          "es": "Un mapa de Baltimore o de la región de Chesapeake, papel y lápiz"
+        },
+        "steps": {
+          "en": [
+            "Find the Patapsco River and the harbor on the map.",
+            "Ask: why would ships stop here? Why would a city grow here?",
+            "Look for hills, flat land, and roads. Which parts are best for homes? For a port? For farms?",
+            "Say it together: because the harbor is deep and protected, ships could dock safely, so the city grew."
+          ],
+          "es": [
+            "Busquen el río Patapsco y el puerto en el mapa.",
+            "Pregunten: ¿por qué pararían aquí los barcos? ¿Por qué crecería una ciudad aquí?",
+            "Busquen colinas, tierra plana y calles. ¿Qué partes son mejores para casas? ¿Para un puerto? ¿Para granjas?",
+            "Díganlo juntos: como el puerto es profundo y protegido, los barcos podían atracar con seguridad, entonces la ciudad creció."
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Rain Path Walk",
+          "es": "Paseo por el camino de la lluvia"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "A rainy or just-rained day, paper, a pencil",
+          "es": "Un día de lluvia o justo después de llover, papel y lápiz"
+        },
+        "steps": {
+          "en": [
+            "After rain, look at where puddles collect and where water runs. Draw arrows on a sketch.",
+            "Ask: is this spot higher or lower than the street? What does that tell you about the land?",
+            "Look for infrastructure that handles water: storm drains, gutters, culverts.",
+            "Ask: how do people adapt to land that floods?"
+          ],
+          "es": [
+            "Después de la lluvia, miren dónde se juntan los charcos y por dónde corre el agua. Dibujen flechas en un esquema.",
+            "Pregunten: ¿este lugar está más alto o más bajo que la calle? ¿Qué nos dice eso del terreno?",
+            "Busquen infraestructura que maneja el agua: desagües, canaletas, alcantarillas.",
+            "Pregunten: ¿cómo se adaptan las personas a un terreno que se inunda?"
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Layer Your Map",
+          "es": "Capas del mapa"
+        },
+        "minutes": 15,
+        "materials": {
+          "en": "Clear plastic sheets or tracing paper (or just paper), a marker",
+          "es": "Hojas de plástico transparente o papel de calcar (o solo papel) y un marcador"
+        },
+        "steps": {
+          "en": [
+            "On one sheet, draw rivers and hills. On a second, draw roads. On a third, draw homes or stores.",
+            "Stack the sheets to see them together. That is like a GIS.",
+            "Ask: where do roads follow rivers or avoid hills? Why?",
+            "Ask: what other layer would help, such as bus stops or parks?"
+          ],
+          "es": [
+            "En una hoja, dibujen ríos y colinas. En una segunda, dibujen calles. En una tercera, dibujen casas o tiendas.",
+            "Apilen las hojas para verlas juntas. Eso es como un SIG.",
+            "Pregunten: ¿dónde siguen las calles a los ríos o evitan las colinas? ¿Por qué?",
+            "Pregunten: ¿qué otra capa ayudaría, como las paradas de autobús o los parques?"
+          ]
+        }
+      }
+    ],
+    "say_it": [
+      {
+        "en": "Because the [river] forms a [harbor], ships could ___.",
+        "es": "Como el [río] forma un [puerto], los barcos podían ___."
+      },
+      {
+        "en": "People [adapted] to the [climate] by ___.",
+        "es": "Las personas se [adaptaron] al [clima] al ___."
+      },
+      {
+        "en": "Geography shapes choices, but people also ___.",
+        "es": "La geografía influye en las decisiones, pero las personas también ___."
+      },
+      {
+        "en": "The map layer shows that [elevation] is [high] near ___.",
+        "es": "La capa del mapa muestra que la [elevación] es [alta] cerca de ___."
+      }
+    ],
+    "help": {
+      "en": [
+        "You do not need to be a mapmaker. Ask, \"What does this map tell you about the place?\"",
+        "Use your own neighborhood as a case study.",
+        "Say \"how do you know?\" in any language.",
+        "Remember that people make choices. Geography does not decide everything."
+      ],
+      "es": [
+        "No necesitan ser cartógrafos. Pregunten \"¿qué te dice este mapa del lugar?\"",
+        "Usen su propio vecindario como ejemplo.",
+        "Digan \"¿cómo lo sabes?\" en cualquier idioma.",
+        "Recuerden que las personas toman decisiones. La geografía no lo decide todo."
+      ]
+    },
+    "home_language": {
+      "en": "Talk about places in Spanish first: \"el río, la colina, el puerto, el clima.\" Then find the English words. Cartography, elevation, climate, infrastructure, and urbanization are close to Spanish (cartografía, elevación, clima, infraestructura, urbanización), so your child already knows them.",
+      "es": "Hablen primero de los lugares en español: \"el río, la colina, el puerto, el clima\". Después busquen las palabras en inglés. Cartography, elevation, climate, infrastructure y urbanization se parecen al español (cartografía, elevación, clima, infraestructura, urbanización), así que su hijo o hija ya las conoce."
+    },
+    "celebrate": {
+      "en": "You will know it is working when your child can look at a map and explain, in any language, why a place is where it is and how people adapted.",
+      "es": "Sabrán que está funcionando cuando su hijo o hija pueda mirar un mapa y explicar, en el idioma que quiera, por qué un lugar está donde está y cómo se adaptó la gente."
+    }
+  },
+  "writing": {
+    "title": "Why a City Grows Here",
+    "genre": "explain",
+    "tip": "Have students layer one map feature at a time, such as hills, then river, then harbor, and write one cause-and-effect sentence after each layer.",
+    "lessons": [
+      {
+        "id": "A",
+        "title": "Reading maps and GIS layers"
+      },
+      {
+        "id": "B",
+        "title": "Rivers, harbors, and where cities grow"
+      },
+      {
+        "id": "C",
+        "title": "Water power and how people adapt to land"
+      },
+      {
+        "id": "D",
+        "title": "Urbanization, infrastructure, and runoff"
+      }
+    ],
+    "source": {
+      "title": "Why Baltimore Is Here",
+      "lesson": "B",
+      "text": "Baltimore sits where the hills of the Piedmont meet the flat coastal plain. Streams such as the Jones Falls drop quickly there, so mills used the moving water for power in the 1700s. The Patapsco River also forms a deep, protected harbor. Because ships could dock safely, Baltimore grew into a busy port. A GIS map with layers for elevation, rivers, and roads shows this pattern clearly. As the city grew, roads and buildings covered the soil. Rain could not soak in, so runoff carried pollution into the harbor. As a result, the city built rain gardens and storm drains."
+    },
+    "notes": [
+      {
+        "sentence": "Streams such as the Jones Falls drop quickly there, so mills used the moving water for power in the 1700s.",
+        "note": "Jones Falls drops fast → mills = water power"
+      },
+      {
+        "sentence": "Because ships could dock safely, Baltimore grew into a busy port.",
+        "note": "deep harbor → safe docks → port grows"
+      },
+      {
+        "sentence": "A GIS map with layers for elevation, rivers, and roads shows this pattern clearly.",
+        "note": "GIS layers: elevation + rivers + roads"
+      },
+      {
+        "sentence": "Rain could not soak in, so runoff carried pollution into the harbor.",
+        "note": "pavement → runoff → pollution in harbor"
+      }
+    ],
+    "bbs": [
+      {
+        "lesson": "B",
+        "kernel": "Ships docked safely in Baltimore",
+        "because": "the Patapsco River forms a deep, protected harbor.",
+        "but": "the land around the harbor is low and flat.",
+        "so": "the city grew into a busy port."
+      },
+      {
+        "lesson": "C",
+        "kernel": "Mills were built along the Jones Falls",
+        "because": "the stream drops quickly and turns mill wheels.",
+        "but": "the water could also flood nearby streets.",
+        "so": "the area became a center for flour milling."
+      },
+      {
+        "lesson": "D",
+        "kernel": "Rain runs off the city's paved streets",
+        "because": "pavement and roofs block water from soaking into the soil.",
+        "but": "rain gardens can soak up part of the water.",
+        "so": "polluted runoff can reach the harbor."
+      }
+    ],
+    "expand": [
+      {
+        "lesson": "B",
+        "kernel": "Ships docked.",
+        "parts": {
+          "when": "in the 1700s",
+          "how": "safely",
+          "where": "in Baltimore's deep harbor"
+        },
+        "model": "In the 1700s, ships docked safely in Baltimore's deep harbor."
+      },
+      {
+        "lesson": "A",
+        "kernel": "Students studied the map.",
+        "parts": {
+          "when": "during class",
+          "how": "by turning layers on and off",
+          "why": "to see how rivers shape settlement"
+        },
+        "model": "During class, students studied the map by turning layers on and off to see how rivers shape settlement."
+      }
+    ],
+    "fragments": [
+      {
+        "text": "Elevation is how high a place is above sea level.",
+        "is_sentence": true
+      },
+      {
+        "text": "Because the harbor is deep and protected.",
+        "is_sentence": false,
+        "fix": "Ships dock safely because the harbor is deep and protected."
+      },
+      {
+        "text": "Runs quickly over paved streets.",
+        "is_sentence": false,
+        "fix": "Rain runs quickly over paved streets."
+      },
+      {
+        "text": "A GIS map stacks layers of information.",
+        "is_sentence": true
+      },
+      {
+        "text": "As the city grew.",
+        "is_sentence": false,
+        "fix": "As the city grew, roads covered more soil."
+      },
+      {
+        "text": "Infrastructure includes roads, bridges, and water pipes.",
+        "is_sentence": true
+      }
+    ],
+    "appositives": [
+      {
+        "lesson": "A",
+        "sentence": "GIS, ___, stacks layers such as roads and rivers on one map.",
+        "noun": "GIS",
+        "options": [
+          "a computer mapping tool",
+          "the height of a place above sea level",
+          "the growth of cities"
+        ],
+        "answer": 0,
+        "model": "GIS, a computer mapping tool, stacks layers such as roads and rivers on one map."
+      },
+      {
+        "lesson": "C",
+        "sentence": "The Jones Falls, ___, powered mills in the 1700s.",
+        "noun": "Jones Falls",
+        "options": [
+          "a deep and protected harbor",
+          "a stream that drops quickly near Baltimore",
+          "flat land beside a river"
+        ],
+        "answer": 1,
+        "model": "The Jones Falls, a stream that drops quickly near Baltimore, powered mills in the 1700s."
+      },
+      {
+        "lesson": "D",
+        "sentence": "Urbanization, ___, spreads roads and buildings over soil.",
+        "noun": "Urbanization",
+        "options": [
+          "a change people make to live well in a place",
+          "the usual pattern of weather over many years",
+          "the growth of cities as more people move in"
+        ],
+        "answer": 2,
+        "model": "Urbanization, the growth of cities as more people move in, spreads roads and buildings over soil."
+      }
+    ],
+    "subordinate": [
+      {
+        "lesson": "B",
+        "conjunction": "because",
+        "stem": "Baltimore grew into a busy port",
+        "model": "Because ships could dock safely, Baltimore grew into a busy port."
+      },
+      {
+        "lesson": "D",
+        "conjunction": "as",
+        "stem": "roads and buildings covered the soil",
+        "model": "As the city grew, roads and buildings covered the soil."
+      },
+      {
+        "lesson": "C",
+        "conjunction": "when",
+        "stem": "mills used the moving water for power",
+        "model": "When the stream dropped quickly, mills used the moving water for power."
+      }
+    ],
+    "spo": {
+      "topic": {
+        "l1_2": "The [harbor] caused [Baltimore] to grow as a [port].",
+        "l3_4": "Because the [Patapsco River forms a deep harbor], ships could dock safely, and as a result [Baltimore] grew into a [busy port].",
+        "l5_6": "Because [Baltimore's land and rivers] provide [water power and a protected harbor], the city grew as a port, and as a result [urbanization] created new problems such as [runoff]."
+      },
+      "starters": [
+        {
+          "type": "question",
+          "text": "How can a river and a hill decide where a whole city grows?"
+        },
+        {
+          "type": "statement",
+          "text": "Baltimore exists in its exact spot because of land, water, and ships."
+        },
+        {
+          "type": "appositive",
+          "text": "Baltimore, a city where hills meet the coastal plain, grew because of its harbor."
+        }
+      ],
+      "details": [
+        {
+          "note": "hills meet coastal plain",
+          "lesson": "A"
+        },
+        {
+          "note": "Jones Falls drops fast → mills",
+          "lesson": "C"
+        },
+        {
+          "note": "Patapsco = deep, protected harbor",
+          "lesson": "B"
+        },
+        {
+          "note": "safe docks → busy port",
+          "lesson": "B"
+        },
+        {
+          "note": "GIS layers: elevation, rivers, roads",
+          "lesson": "A"
+        },
+        {
+          "note": "pavement → runoff → rain gardens",
+          "lesson": "D"
+        }
+      ],
+      "distractors": [
+        "Baltimore has many rowhouses",
+        "blue crabs live in the bay"
+      ],
+      "conclusion": {
+        "l1_2": "So the [land] and [water] shaped the [city].",
+        "l3_4": "As a result, people [adapted] to the land by building [mills] and [docks] near the water.",
+        "l5_6": "Therefore, [physical geography] leads people to settle and build in certain places, and later [growth] forces them to adapt with [new infrastructure]."
+      }
+    },
+    "prompt": {
+      "l1_2": "Draw a map of the harbor and a ship. Write 3 sentences. Tell why Baltimore grew here. Use the word because.",
+      "l3_4": "Write a paragraph that explains how the land and water near Baltimore led people to settle there. Use because, leads to, and as a result.",
+      "l5_6": "Write a paragraph that explains how Baltimore's hills, streams, and harbor led to the city's growth and how growth created new problems. Include an appositive and a sentence that starts with because, as, or when."
+    },
+    "transitions": [
+      "First,",
+      "Because",
+      "As a result,",
+      "This leads to",
+      "Therefore,",
+      "When",
+      "As",
+      "Later,"
+    ],
+    "model": {
+      "l1_2": "Baltimore has a deep harbor. Ships can dock safely. As a result, the city grew.",
+      "l3_4": "Because the Patapsco River forms a deep harbor, ships could dock safely, and as a result Baltimore grew into a busy port. First, hills meet the flat coastal plain near the city. The Jones Falls drops quickly, so mills used its water for power. Then more people moved in, and roads covered the soil. This leads to runoff, so the city built rain gardens.",
+      "l5_6": "Because Baltimore's land and rivers provide water power and a protected harbor, the city grew as a port. The Jones Falls, a stream that drops quickly, turned mill wheels in the 1700s. As a result, workers and businesses settled nearby. When ships docked safely in the Patapsco River's deep harbor, trade grew even faster. A GIS map with layers for elevation, rivers, and roads shows this pattern clearly. As the city grew, roads and buildings covered the soil, so rain ran off instead of soaking in. Therefore, urbanization led to runoff, and Baltimore built rain gardens and storm drains."
+    },
+    "mpo": {
+      "thesis": "Baltimore's hills, streams, and harbor caused people to settle and build a port here, and the city's growth then forced people to adapt to new problems.",
+      "paragraphs": [
+        {
+          "topic": "Streams that drop quickly led people to build mills along the Jones Falls.",
+          "notes": [
+            "hills meet coastal plain",
+            "Jones Falls drops fast",
+            "mills use water power"
+          ]
+        },
+        {
+          "topic": "A deep, protected harbor led ships to dock safely and the city to grow as a port.",
+          "notes": [
+            "Patapsco = deep harbor",
+            "safe docks",
+            "busy port, more people"
+          ]
+        },
+        {
+          "topic": "Urbanization caused runoff, so Baltimore adapted with new infrastructure.",
+          "notes": [
+            "roads cover soil",
+            "runoff → pollution in harbor",
+            "rain gardens + storm drains"
+          ]
+        }
+      ],
+      "conclusion": "Geography decides where people build, and people then change the land and adapt to what they have changed."
+    },
+    "revise": [
+      "Did I name a physical feature, such as the harbor or the Jones Falls, as the cause?",
+      "Did I tell the human response, such as docks, mills, or rain gardens, as the effect?",
+      "Did I use because, leads to, or as a result to connect them?",
+      "Did I use a geography word, such as elevation, GIS, or urbanization, correctly?"
+    ]
+  },
+  "esol_pack": {
+    "version": 1,
+    "unit_id": "g7-ss-u1",
+    "klu": "Explain",
+    "objectives": {
+      "content": "Students will build understanding of “Geographic Tools & Human-Environment Interaction” by answering: How do rivers, hills, and weather decide where people build their homes, farms, and cities?",
+      "language": {
+        "1_2": "Students will explain how or why something happens in this unit orally with a word bank, gestures and pictures, using the frame “[Cause] happens, so [effect] happens.” and the unit term “cartography”.",
+        "3_4": "Students will explain how or why something happens in this unit orally and in writing, using the frame “Because [cause], [effect] occurs as a result.” and the unit terms “cartography”, “GIS”.",
+        "5_6": "Students will explain how or why something happens in this unit in a connected paragraph, using the frame “The underlying [cause] triggered a chain reaction in which [intermediate step], ultimately resulting in [effect].” and the unit terms “cartography”, “GIS”, “elevation”."
+      },
+      "look_fors": {
+        "1_2": "Points to, labels or says a unit term and completes a frame with 1–2 words.",
+        "3_4": "Builds 1–2 connected sentences with a connector and two unit terms.",
+        "5_6": "Writes or says 3+ cohesive sentences, varies connectors, and justifies word choice."
+      },
+      "standards": [
+        "D2.Geo.1.6-8",
+        "D2.Geo.4.6-8"
+      ]
+    },
+    "week_plan": [
+      {
+        "day": 1,
+        "title": "Notice & Activate",
+        "minutes": 15,
+        "focus": "Notice word parts, cognates and double-duty words; retrieve earlier vocabulary.",
+        "sections": [
+          "cognates",
+          "doubleduty",
+          "retrieval"
+        ]
+      },
+      {
+        "day": 2,
+        "title": "Listen & Capture",
+        "minutes": 20,
+        "focus": "Comprehensible input and pushed output through dictogloss; study the mentor sentence.",
+        "sections": [
+          "dictogloss"
+        ]
+      },
+      {
+        "day": 3,
+        "title": "Practice & Negotiate",
+        "minutes": 20,
+        "focus": "Meaningful interaction in an information gap; notice and fix common transfer errors.",
+        "sections": [
+          "infogap",
+          "doctor"
+        ]
+      },
+      {
+        "day": 4,
+        "title": "Stretch & Debate",
+        "minutes": 25,
+        "focus": "Stretch sentences, take a position, and use a subject-area language routine.",
+        "sections": [
+          "ladder",
+          "talkline",
+          "routines"
+        ]
+      },
+      {
+        "day": 5,
+        "title": "Show & Share",
+        "minutes": 20,
+        "focus": "Self-assess language growth, build a home-language glossary, send the family mission home.",
+        "sections": [
+          "passport",
+          "glossary",
+          "family"
+        ]
+      }
+    ],
+    "cognates": [
+      {
+        "term": "cartography",
+        "def": "the science and art of making maps",
+        "cognate_es": "cartografía",
+        "kind": "pattern",
+        "tip": "English -y = Spanish -ia (history/historia)",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "GIS",
+        "def": "a computer mapping tool that stacks layers of information, such as roads, rivers, and neighborhoods, on one map",
+        "cognate_es": "SIG (sistema de información geográfica)",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "elevation",
+        "def": "how high a place is above sea level",
+        "cognate_es": "elevación",
+        "kind": "pattern",
+        "tip": "English -tion = Spanish -ción",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "climate",
+        "def": "the usual pattern of weather in a place over many years",
+        "cognate_es": "clima",
+        "kind": "lookalike",
+        "tip": "The first letters match. Say both aloud and listen for the same root.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "floodplain",
+        "def": "flat land next to a river that is covered with water when the river overflows",
+        "cognate_es": "llanura aluvial",
+        "kind": "bridge",
+        "tip": "Same meaning, different word. Link them with a picture and say both words together.",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "adaptation",
+        "def": "a change people make so they can live well in a place",
+        "cognate_es": "adaptación",
+        "kind": "pattern",
+        "tip": "English -tion = Spanish -ción",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "infrastructure",
+        "def": "the roads, bridges, water pipes, power lines, and transit systems a community needs to work",
+        "cognate_es": "infraestructura",
+        "kind": "pattern",
+        "tip": "English -ure = Spanish -ura",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "urbanization",
+        "def": "the growth of cities as more people move from the countryside to live in them",
+        "cognate_es": "urbanización",
+        "kind": "pattern",
+        "tip": "English -tion = Spanish -ción",
+        "false_friend": null,
+        "pronunciation": null
+      },
+      {
+        "term": "natural resource",
+        "def": "something from nature that people use, such as water, soil, trees, or fish",
+        "cognate_es": "recurso natural",
+        "kind": "partial",
+        "tip": "Spelled the same in both languages. Check the pronunciation. Only part of the phrase matches.",
+        "false_friend": null,
+        "pronunciation": null
+      }
+    ],
+    "double_duty": [
+      {
+        "word": "power",
+        "in_unit": true,
+        "senses": [
+          {
+            "ctx": "Math",
+            "def": "an exponent that tells how many times to multiply"
+          },
+          {
+            "ctx": "Science",
+            "def": "how fast energy is used or transferred"
+          },
+          {
+            "ctx": "Social Studies",
+            "def": "the ability to make decisions or control others"
+          }
+        ]
+      },
+      {
+        "word": "state",
+        "in_unit": false,
+        "senses": [
+          {
+            "ctx": "Science",
+            "def": "a form of matter (solid, liquid, gas)"
+          },
+          {
+            "ctx": "Social Studies",
+            "def": "a part of a country, like Maryland"
+          },
+          {
+            "ctx": "ELA",
+            "def": "to say clearly"
+          }
+        ]
+      },
+      {
+        "word": "key",
+        "in_unit": false,
+        "senses": [
+          {
+            "ctx": "Math",
+            "def": "the part of a graph that explains the symbols"
+          },
+          {
+            "ctx": "Social Studies",
+            "def": "the part of a map that explains the symbols"
+          },
+          {
+            "ctx": "Everyday",
+            "def": "very important; a tool that opens a lock"
+          }
+        ]
+      }
+    ],
+    "dictogloss": {
+      "text": "We use GIS layers, climate graphs, and population maps to explain how physical geography shapes settlement and resource use. Our key words are “cartography”, “GIS” and “elevation”.",
+      "sentences": [
+        "We use GIS layers, climate graphs, and population maps to explain how physical geography shapes settlement and resource use.",
+        "Our key words are “cartography”, “GIS” and “elevation”."
+      ],
+      "key_words": [
+        "cartography",
+        "GIS",
+        "elevation",
+        "climate"
+      ],
+      "word_count": 27,
+      "steps": [
+        "Listen 1 (normal speed) — pencils down. Students only listen.",
+        "Listen 2 (normal speed) — students jot key words, numbers and verbs.",
+        "Pair rebuild — partners combine notes and rebuild the text in their own words.",
+        "Group rebuild — pairs merge into fours and write one best version.",
+        "Compare — read the original aloud. Students check grammar, key words and meaning, then revise."
+      ],
+      "tier_notes": {
+        "1_2": "Provide the key-word bank and a picture for each term; accept drawn, labeled or one-sentence rebuilds.",
+        "3_4": "Students rebuild in full sentences; provide connectors on the board.",
+        "5_6": "Students must keep the sentence structure and reorder clauses without changing meaning."
+      }
+    },
+    "info_gap": {
+      "card_a": {
+        "knows": [
+          {
+            "term": "cartography",
+            "def": "the science and art of making maps",
+            "cognate": "cartografía"
+          },
+          {
+            "term": "elevation",
+            "def": "how high a place is above sea level",
+            "cognate": "elevación"
+          },
+          {
+            "term": "floodplain",
+            "def": "flat land next to a river that is covered with water when the river overflows",
+            "cognate": "llanura aluvial"
+          },
+          {
+            "term": "infrastructure",
+            "def": "the roads, bridges, water pipes, power lines, and transit systems a community needs to work",
+            "cognate": "infraestructura"
+          },
+          {
+            "term": "natural resource",
+            "def": "something from nature that people use, such as water, soil, trees, or fish",
+            "cognate": "recurso natural"
+          }
+        ],
+        "needs": [
+          "GIS",
+          "climate",
+          "adaptation",
+          "urbanization"
+        ]
+      },
+      "card_b": {
+        "knows": [
+          {
+            "term": "GIS",
+            "def": "a computer mapping tool that stacks layers of information, such as roads, rivers, and neighborhoods, on one map",
+            "cognate": "SIG (sistema de información geográfica)"
+          },
+          {
+            "term": "climate",
+            "def": "the usual pattern of weather in a place over many years",
+            "cognate": "clima"
+          },
+          {
+            "term": "adaptation",
+            "def": "a change people make so they can live well in a place",
+            "cognate": "adaptación"
+          },
+          {
+            "term": "urbanization",
+            "def": "the growth of cities as more people move from the countryside to live in them",
+            "cognate": "urbanización"
+          }
+        ],
+        "needs": [
+          "cartography",
+          "elevation",
+          "floodplain",
+          "infrastructure",
+          "natural resource"
+        ]
+      },
+      "question_stems": [
+        "What does “___” mean?",
+        "How do you say “___” in your language?",
+        "Can you say it another way?",
+        "Can you give an example from our unit?"
+      ],
+      "task": "Together, write one sentence that uses every term from both cards. Use: Because [feature] provides [resource], people in [place] [action].",
+      "rules": [
+        "Do not show your card. Say it, draw it or act it.",
+        "Ask at least two questions each.",
+        "Check your partner’s answer by repeating it back."
+      ]
+    },
+    "doctor": [
+      {
+        "id": "third-person-s",
+        "error_type": "third-person-s",
+        "rule": "With he, she, it or one person, negative verbs use “doesn’t,” not “don’t.”",
+        "why": "Spanish verbs change endings for every person; English changes only a few, so “doesn’t” is easy to miss.",
+        "wrong": "My partner don’t understand “climate” yet.",
+        "options": [
+          "My partner aren’t understand “climate” yet.",
+          "My partner doesn’t understand “climate” yet.",
+          "My partner not understand “climate” yet."
+        ],
+        "answer_index": 1,
+        "order": 0
+      },
+      {
+        "id": "do-support",
+        "error_type": "do-support",
+        "rule": "English questions with a verb need do / does / did before the subject.",
+        "why": "Spanish and French questions can just change tone or word order. English adds a helper verb.",
+        "wrong": "What the Dutch build to adapt?",
+        "options": [
+          "What did the Dutch build to adapt?",
+          "What the Dutch build to adapt did?",
+          "What did did the Dutch build to adapt?"
+        ],
+        "answer_index": 0,
+        "order": 1
+      },
+      {
+        "id": "missing-be",
+        "error_type": "missing-be",
+        "rule": "Every English sentence needs a verb. Use “is” or “are” to link a subject to its description.",
+        "why": "Arabic, Haitian Creole, Russian and Chinese often leave out “is/are” in this kind of sentence. English cannot.",
+        "wrong": "The Chesapeake Bay a natural resource that gives Marylanders crabs, oysters, and fish.",
+        "options": [
+          "The Chesapeake Bay are a natural resource that gives Marylanders crabs, oysters, and fish.",
+          "The Chesapeake Bay be a natural resource that gives Marylanders crabs, oysters, and fish.",
+          "The Chesapeake Bay is a natural resource that gives Marylanders crabs, oysters, and fish."
+        ],
+        "answer_index": 2,
+        "order": 2
+      },
+      {
+        "id": "because-fragment",
+        "error_type": "because-fragment",
+        "rule": "“Because” starts a reason that must stay attached to the main idea. Do not put a period before it.",
+        "why": "Spanish “porque” and French “parce que” clauses are often spoken as separate answers; in written English that makes a fragment.",
+        "wrong": "Farmers in the Nile Valley used the floodplain. Because each flood left rich soil behind.",
+        "options": [
+          "Farmers in the Nile Valley used the floodplain because each flood left rich soil behind.",
+          "Farmers in the Nile Valley used the floodplain because, each flood left rich soil behind.",
+          "Farmers in the Nile Valley used the floodplain and because each flood left rich soil behind."
+        ],
+        "answer_index": 0,
+        "order": 3
+      }
+    ],
+    "ladder": {
+      "kernel": "We are using the word “cartography” today.",
+      "unit_terms": [
+        "cartography",
+        "GIS",
+        "elevation",
+        "climate",
+        "floodplain",
+        "adaptation",
+        "infrastructure",
+        "urbanization",
+        "natural resource"
+      ],
+      "tiers": {
+        "1_2": {
+          "rungs": [
+            {
+              "label": "Name the thing",
+              "prompt": "Say exactly what you are explaining.",
+              "connectors": []
+            },
+            {
+              "label": "Add the cause or how",
+              "prompt": "Tell why or how it happens.",
+              "connectors": [
+                "because",
+                "when",
+                "so",
+                "by"
+              ]
+            }
+          ],
+          "frames": [
+            "[Cause] happens, so [effect] happens.",
+            "[Effect] happened because [cause].",
+            "When [cause], it causes [effect]."
+          ],
+          "word_bank": [
+            "because",
+            "so",
+            "causes",
+            "when",
+            "changes",
+            "result",
+            "happens"
+          ]
+        },
+        "3_4": {
+          "rungs": [
+            {
+              "label": "Name the thing",
+              "prompt": "Say exactly what you are explaining.",
+              "connectors": []
+            },
+            {
+              "label": "Add the cause or how",
+              "prompt": "Tell why or how it happens.",
+              "connectors": [
+                "because",
+                "when",
+                "so",
+                "by"
+              ]
+            },
+            {
+              "label": "Add the effect",
+              "prompt": "Tell what happens next as a result.",
+              "connectors": [
+                "which causes",
+                "which leads to",
+                "as a result",
+                "so that",
+                "therefore"
+              ]
+            }
+          ],
+          "frames": [
+            "Because [cause], [effect] occurs as a result.",
+            "An increase/change in [cause] leads to [effect] since [mechanism].",
+            "As a result of [cause], [subject] experienced [effect]."
+          ],
+          "word_bank": [
+            "as a result",
+            "leads to",
+            "therefore",
+            "consequently",
+            "impact",
+            "factor",
+            "mechanism"
+          ]
+        },
+        "5_6": {
+          "rungs": [
+            {
+              "label": "Name the thing",
+              "prompt": "Say exactly what you are explaining.",
+              "connectors": []
+            },
+            {
+              "label": "Add the cause or how",
+              "prompt": "Tell why or how it happens.",
+              "connectors": [
+                "because",
+                "when",
+                "so",
+                "by"
+              ]
+            },
+            {
+              "label": "Add the effect",
+              "prompt": "Tell what happens next as a result.",
+              "connectors": [
+                "which causes",
+                "which leads to",
+                "as a result",
+                "so that",
+                "therefore"
+              ]
+            },
+            {
+              "label": "Add precise words",
+              "prompt": "Use unit vocabulary and add a second cause or effect.",
+              "connectors": [
+                "consequently",
+                "in addition",
+                "furthermore",
+                "also"
+              ]
+            }
+          ],
+          "frames": [
+            "The underlying [cause] triggered a chain reaction in which [intermediate step], ultimately resulting in [effect].",
+            "Consequently, [cause] not only produced [immediate effect] but also reshaped [long-term outcome].",
+            "Driven by [cause], [system/group] underwent [effect], as evidenced by [detail]."
+          ],
+          "word_bank": [
+            "triggered",
+            "consequently",
+            "underlying",
+            "catalyst",
+            "precipitated",
+            "outcome",
+            "cascade"
+          ]
+        }
+      }
+    },
+    "talk_line": {
+      "statements": [
+        "The most important word in this unit is “cartography.”",
+        "It is important to hear more than one perspective on a historical event.",
+        "A word from my home language can help me understand this unit."
+      ],
+      "corners": [
+        "Strongly agree",
+        "Agree",
+        "Disagree",
+        "Strongly disagree"
+      ],
+      "stems": {
+        "1_2": {
+          "agree": "I agree because ___.",
+          "disagree": "I disagree because ___.",
+          "unsure": "I am not sure."
+        },
+        "3_4": {
+          "agree": "I agree with ___ because ___.",
+          "disagree": "I see it differently because ___.",
+          "unsure": "I partly agree, but ___."
+        },
+        "5_6": {
+          "agree": "I concur that ___, given that ___.",
+          "disagree": "While I understand ___, I would argue ___.",
+          "unsure": "The evidence is mixed: on one hand ___, on the other ___."
+        }
+      }
+    },
+    "routines": [
+      {
+        "id": "ss-connector-relay",
+        "name": "Timeline Connector Relay",
+        "source": "Sequencing routine with transition words",
+        "steps": [
+          "Give each group 5 event cards from the unit; students order them.",
+          "Relay — one member walks to the timeline, places a card, and says the event with a time-order connector (first, next, then, after that, finally).",
+          "Next member must add a cause or effect with “because” or “as a result” using “cartography.”",
+          "Silent check — groups read the timeline aloud once to confirm the connectors match the order."
+        ]
+      },
+      {
+        "id": "ss-source-talk",
+        "name": "Source Talk: Who Made This? Why?",
+        "source": "Document analysis routine, scaffolded for ELs",
+        "steps": [
+          "Show a short primary source, image or map linked to the unit.",
+          "Sourcing — Who made this? When? For whom? Students point and say with sentence starters.",
+          "Close read — Underline words about “cartography.” Discuss which words are strong or surprising.",
+          "Claim — Use “Because [feature] provides [resource], people in [place] [action].” and cite one detail from the source."
+        ]
+      }
+    ],
+    "retrieval": [
+      {
+        "prompt": "Government in which citizens hold voting power",
+        "answer": "democracy",
+        "options": [
+          "factor",
+          "impact",
+          "democracy",
+          "mechanism"
+        ],
+        "answer_index": 2,
+        "from": "Classical Mediterranean: Ancient Greece & Rome",
+        "spiral": true
+      },
+      {
+        "prompt": "Government where citizens elect representatives",
+        "answer": "republic",
+        "options": [
+          "GIS",
+          "cartography",
+          "mechanism",
+          "republic"
+        ],
+        "answer_index": 3,
+        "from": "Classical Mediterranean: Ancient Greece & Rome",
+        "spiral": true
+      },
+      {
+        "prompt": "Legal membership with rights and duties",
+        "answer": "citizenship",
+        "options": [
+          "citizenship",
+          "mechanism",
+          "factor",
+          "impact"
+        ],
+        "answer_index": 0,
+        "from": "Classical Mediterranean: Ancient Greece & Rome",
+        "spiral": true
+      },
+      {
+        "prompt": "the science and art of making maps",
+        "answer": "cartography",
+        "options": [
+          "cartography",
+          "factor",
+          "impact",
+          "mechanism"
+        ],
+        "answer_index": 0,
+        "from": "Geographic Tools & Human-Environment Interaction",
+        "spiral": false
+      },
+      {
+        "prompt": "a computer mapping tool that stacks layers of information, such as roads, rivers, and neighborhoods, on one map",
+        "answer": "GIS",
+        "options": [
+          "factor",
+          "impact",
+          "GIS",
+          "mechanism"
+        ],
+        "answer_index": 2,
+        "from": "Geographic Tools & Human-Environment Interaction",
+        "spiral": false
+      }
+    ],
+    "passport": {
+      "1_2": {
+        "Listening": "I can point to a picture or say the word when I hear “cartography.”",
+        "Speaking": "I can say “cartography” and finish one sentence frame with a partner.",
+        "Reading": "I can match “cartography” to a picture, label or definition.",
+        "Writing": "I can label a drawing with “cartography” and write a short sentence with help."
+      },
+      "3_4": {
+        "Listening": "I can listen to a partner and tell the main idea using “cartography” and “GIS.”",
+        "Speaking": "I can talk for 30 seconds with a frame, the word “cartography,” and a connector.",
+        "Reading": "I can find a sentence that has “cartography” and explain what it means.",
+        "Writing": "I can write 2–3 connected sentences with “cartography” and a connector."
+      },
+      "5_6": {
+        "Listening": "I can listen to a discussion and identify the explanation and the evidence behind it.",
+        "Speaking": "I can explain my explanation in my own words, using precise terms and varied connectors.",
+        "Reading": "I can analyze how a sentence is built and why the author chose words like “cartography.”",
+        "Writing": "I can write a cohesive paragraph that uses at least three unit terms and a counterpoint."
+      }
+    },
+    "newcomer": [
+      {
+        "label": "Point",
+        "text": "Point to the picture, object or text that matches “cartography.”"
+      },
+      {
+        "label": "Sort",
+        "text": "Sort picture cards for “cartography” and “GIS” into two groups, and name one group with a word."
+      },
+      {
+        "label": "Draw & label",
+        "text": "Draw “cartography” and label it in English and your home language."
+      },
+      {
+        "label": "Act it out",
+        "text": "Show “cartography” with your body or an object while a partner guesses."
+      },
+      {
+        "label": "Order",
+        "text": "Put 3 pictures or steps that show “cartography” in order and use first / next / last."
+      },
+      {
+        "label": "Match",
+        "text": "Match “cartography” and “GIS” to a definition card or cognate card."
+      }
+    ],
+    "family": {
+      "en": [
+        {
+          "day": "Day 1 · Word Swap",
+          "text": "Teach someone at home the word “cartography.” Then ask them how to say it in your home language."
+        },
+        {
+          "day": "Day 2 · Tell It Your Way",
+          "text": "Explain the word “cartography” and one idea from class to a family member in any language you like. Ask them one question about it."
+        },
+        {
+          "day": "Day 3 · Show It",
+          "text": "Find or draw something at home that shows “GIS.” Bring it or a photo of it to class."
+        }
+      ],
+      "es": [
+        {
+          "day": "Día 1 · Intercambio de palabras",
+          "text": "Enséñale a alguien en casa la palabra en inglés “cartography” (cartografía). Luego pídele que te diga cómo se dice en el idioma de su familia."
+        },
+        {
+          "day": "Día 2 · Cuéntalo a tu manera",
+          "text": "Explica la palabra “cartography” y una idea de la clase a un familiar en el idioma que prefieras. Hazle una pregunta sobre el tema."
+        },
+        {
+          "day": "Día 3 · Muéstralo",
+          "text": "Busca o dibuja algo en casa que muestre “GIS.” Tráelo o trae una foto a la clase."
+        }
+      ]
+    }
+  },
+  "reading": {
+    "unit_id": "g7-ss-u1",
+    "title": "Maps, Growing Cities, and Infrastructure",
+    "genre": "informational",
+    "revision": {
+      "status": "draft",
+      "note": "Revised so reading difficulty and length do not fall from one band to the next (audit F-12); questions and evidence re-checked. Draft: not yet reviewed by a teacher or language specialist."
+    },
+    "texts": {
+      "1_2": "Cartography is the science of making maps. Cartographers make maps with many layers. One layer can show roads. Another layer can show where people live. Many people move from rural areas to cities. This is urbanization. Urbanization is the growth of cities. When a city grows, more people need roads, water, and power. Infrastructure is roads, water, power, and transit systems.",
+      "3_4": "Cartography is the science of making maps. Cartographers make maps with many layers. One layer can show roads, and another layer can show where people live. Many people move from rural areas to cities, and this is urbanization, the growth of cities. When a city grows, more people need roads, water, and power. Infrastructure is the roads, water, power, and transit systems that a city needs. Maps help planners decide where to build them, and a good map helps a city plan for the future. Students use tools such as climate graphs and population maps to see how land and weather shape where people settle.",
+      "5_6": "Cartography is the science of making maps. Cartographers make maps with many layers, so one layer can show roads while another shows where people live. Maps like these help students explain how physical geography shapes settlement. In many parts of the world, people are moving from rural areas to cities, and this growth is called urbanization. When a city grows, more people need roads, water, and power. Infrastructure refers to the roads, water, power, and transit systems that a city relies on every day. Planners study population maps and climate graphs to decide where new infrastructure should go. Without careful planning, a fast-growing city may struggle to give everyone clean water and safe travel. In this way, geographic tools help communities respond to growth and use their resources wisely. These tools show that physical features, such as rivers, coasts, and climate, influence where people settle and how they use resources. Leaders and citizens can use this evidence to make better decisions."
+    },
+    "questions": [
+      {
+        "type": "detail",
+        "q": "What do cartographers make?",
+        "options": [
+          "Maps",
+          "Roads",
+          "Power lines"
+        ],
+        "answer": 0,
+        "evidence": {
+          "1_2": "Cartographers make maps",
+          "3_4": "Cartographers make maps",
+          "5_6": "Cartographers make maps"
+        }
+      },
+      {
+        "type": "vocab",
+        "q": "What does “urbanization” mean in this reading?",
+        "options": [
+          "A shortage of water",
+          "Roads and power lines",
+          "The growth of cities as people move from rural areas"
+        ],
+        "answer": 2,
+        "evidence": {
+          "1_2": "Urbanization is the growth of cities",
+          "3_4": "urbanization, the growth of cities",
+          "5_6": "this growth is called urbanization"
+        }
+      },
+      {
+        "type": "inference",
+        "q": "Why do growing cities need more infrastructure?",
+        "options": [
+          "Fewer people need roads",
+          "More people need roads, water, and power",
+          "Cities stop growing"
+        ],
+        "answer": 1,
+        "evidence": {
+          "1_2": "more people need roads, water, and power",
+          "3_4": "more people need roads, water, and power",
+          "5_6": "more people need roads, water, and power"
+        }
+      }
+    ]
+  }
+}

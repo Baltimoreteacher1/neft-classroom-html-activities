@@ -2,10 +2,7 @@
 // it lives in memory (a blob URL) for this page only and is dropped on re-record or when the page closes.
 // With no microphone, no MediaRecorder or permission denied, the activity becomes a text-only self-check.
 import { h } from "./_kit.js";
-import { listenControls, slBtn, startKind } from "./_audio.js";
-
-const canRecord = () =>
-  Boolean(navigator.mediaDevices?.getUserMedia) && typeof window.MediaRecorder === "function";
+import { canRecord, listenControls, slBtn, startKind } from "./_audio.js";
 
 const NO_MIC = {
   denied:
