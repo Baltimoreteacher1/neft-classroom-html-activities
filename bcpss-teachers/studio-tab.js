@@ -1,7 +1,5 @@
-// BCPSS Teacher Studio — Language Studio tab (v2): launchpad into the student player + printable resources.
-// The player itself lives at /bcpss-teachers/language-studio/ (student-facing). This tab is the teacher's shelf: every
-// piece of HTML work in the unit (studio activities, the Writing Lab, lessons, printable pages) can be opened as a web
-// page, linked, or assigned to a class from here (assign-dialog.js).
+// BCPSS Teacher Studio — Language Studio tab (v3): publisher-grade teacher command center,
+// section jump-nav, domain/search filtering, collapsible lesson alignment, and categorized Print & Download Pack.
 import {
   activityItem,
   lessonItem,
@@ -20,27 +18,141 @@ const esc = (value) =>
 
 const DOMAINS = ["Listening", "Speaking", "Reading", "Writing", "Vocabulary", "Game"];
 
-// Printable resources, one tidy shelf. `part` is the export endpoint part (see functions/api/bcpss/export).
-// `teacher` parts (answers, planning page) are never offered as student assignments.
-const RESOURCES = [
-  { part: "book", title: "Student Activity Book", note: "Every activity, ready to print" },
-  { part: "key", title: "Answer Key", note: "Answers, models, rubric", teacher: true },
-  { part: "cards", title: "Vocabulary Cards", note: "Cut-out flashcards" },
-  { part: "bingo", title: "Vocabulary Bingo", note: "Six boards + call sheet" },
-  { part: "wall", title: "Word Wall", note: "Large-print strips" },
-  { part: "poster", title: "Mentor Sentence Poster", note: "Color-coded anchor chart" },
-  { part: "strips", title: "Sentence Strips", note: "Frames by level" },
-  { part: "talk", title: "Talk Cards", note: "Partner conversation deck" },
-  { part: "packet", title: "Unit Overview", note: "Planning page for teachers", teacher: true },
-];
+const KIND_LABELS = {
+  dictogloss: "Dictogloss",
+  match: "Vocab Match",
+  word_sort: "Word Sort",
+  clue_game: "Clue Detective",
+  read_annotate: "Close Reading",
+  talk_cards: "Partner Talk",
+  info_gap: "Info Gap",
+  sequence: "Sequencing",
+  cloze: "Cloze Passage",
+  unscramble: "Sentence Builder",
+  sentence_combine: "Sentence Combining",
+  error_analysis: "Error Detective",
+  write_scaffold: "Guided Writing",
+  listen_and_show: "Listen & Show",
+  quiz: "Quick Check",
+  flash_retrieval: "Flash Retrieval",
+  sentence_xray: "Sentence X-Ray",
+  speak_and_record: "Speak & Record",
+  exit_check: "Exit Check",
+  point_and_say: "Point & Say",
+  tpr_cards: "TPR Action Cards",
+  home_language_bridge: "Home Language Bridge",
+  cognate_detective: "Cognate Detective",
+  morph_lab: "Word Parts Lab",
+  paragraph_builder: "Paragraph Builder",
+  mission_escape: "Mission Escape",
+};
 
-const WRITING_RESOURCES = [
-  { part: "writing", title: "Writing Lab Packet", note: "TWR writing path on paper, by level" },
+const WIDA_LABELS = {
+  "1_2": "L1–2 Starter",
+  "3_4": "L3–4 Core",
+  "5_6": "L5–6 Stretch",
+};
+
+// Categorized TpT-grade printable pack. `teacher: true` parts are NEVER offered as student assignments.
+const RESOURCE_GROUPS = [
   {
-    part: "writing-key",
-    title: "Writing Lab Teacher Guide",
-    note: "Models, answers, rubric",
-    teacher: true,
+    id: "packets",
+    title: "Student Packets & Books",
+    note: "Ready-to-copy student workbooks at the selected WIDA level",
+    items: [
+      {
+        part: "book",
+        title: "Student Activity Book",
+        note: "Complete unit workbook with every activity, word bank, and frames",
+        tag: "Complete workbook",
+      },
+      {
+        part: "writing",
+        title: "Writing Lab Packet",
+        note: "Structured Writing Revolution path on paper, scaffolded by level",
+        tag: "Writing path",
+        needsWriting: true,
+      },
+    ],
+  },
+  {
+    id: "displays",
+    title: "Classroom Wall Displays & Anchor Charts",
+    note: "Print and post on your focus wall or project during whole-group instruction",
+    items: [
+      {
+        part: "wall",
+        title: "Word Wall Strips",
+        note: "Large-print vocabulary strips with definitions & visual cues",
+        tag: "Wall display",
+      },
+      {
+        part: "poster",
+        title: "Mentor Sentence Poster",
+        note: "Color-coded anchor chart breaking down the unit mentor sentence",
+        tag: "Anchor chart",
+      },
+      {
+        part: "strips",
+        title: "Sentence Strips",
+        note: "Differentiated academic sentence frames for desks or pocket charts",
+        tag: "Frames by level",
+      },
+    ],
+  },
+  {
+    id: "centers",
+    title: "Hands-On Centers & Partner Decks",
+    note: "Cut-and-go small-group games, flashcards, and partner talk decks",
+    items: [
+      {
+        part: "cards",
+        title: "Vocabulary Flashcards",
+        note: "Cut-out two-sided cards with Spanish support and examples",
+        tag: "Cut & laminate",
+      },
+      {
+        part: "bingo",
+        title: "Vocabulary Bingo",
+        note: "Six ready-to-play student boards plus teacher call sheet",
+        tag: "6 boards + key",
+      },
+      {
+        part: "talk",
+        title: "Partner Talk Cards",
+        note: "Structured academic conversation deck for pairs and triads",
+        tag: "Oral rehearsal",
+      },
+    ],
+  },
+  {
+    id: "teacher",
+    title: "Teacher Keys & Planning Guides",
+    note: "Teacher-only answer keys, models, rubrics, and pacing summaries",
+    items: [
+      {
+        part: "key",
+        title: "Unit Answer Key",
+        note: "Complete answers, sample responses, and look-fors for all activities",
+        tag: "Teacher only",
+        teacher: true,
+      },
+      {
+        part: "packet",
+        title: "Unit Overview & Plan",
+        note: "One-page teacher planning summary, standards, and WIDA alignment",
+        tag: "Teacher only",
+        teacher: true,
+      },
+      {
+        part: "writing-key",
+        title: "Writing Lab Teacher Guide",
+        note: "Level-by-level exemplar models, answers, and scoring rubric",
+        tag: "Teacher only",
+        teacher: true,
+        needsWriting: true,
+      },
+    ],
   },
 ];
 
@@ -70,27 +182,6 @@ const assignAttrs = (attrs) =>
 const assignBtn = (label, attrs, cls = "") =>
   `<button type="button" class="stt-assign ${cls}" data-assign ${assignAttrs(attrs)}>${esc(label)}</button>`;
 
-// Writing Lab: the unit's Writing Revolution path, student-facing at /bcpss-teachers/writing-lab/.
-function writingLabCard(detail, wida) {
-  const w = detail.writing;
-  if (!w) return "";
-  const href = `/bcpss-teachers/writing-lab/?unit=${encodeURIComponent(detail.unit.id)}&level=l${wida}`;
-  return `
-      <section class="stt-hero stt-hero--writing" aria-labelledby="sttWlH">
-        <div>
-          <h3 id="sttWlH">Writing Lab · ${esc(w.title)}</h3>
-          <p>${esc(w.prompt[`l${wida}`] || w.prompt.l3_4)}</p>
-          <p class="stt-chips"><span>Notes</span><span>Because · But · So</span><span>Expansion</span><span>Appositives</span><span>Clue words</span><span>Outline</span><span>Draft &amp; revise</span></p>
-        </div>
-        <div class="stt-hero-actions">
-          <a class="stt-launch" href="${href}">Open Writing Lab</a>
-          ${assignBtn("Assign Writing Lab", { kind: "wl" })}
-          <a class="stt-print" href="${exportUrl(detail.unit.id, "writing", "pdf", wida)}" target="_blank" rel="noopener">PDF</a>
-          <a class="stt-print" href="${exportUrl(detail.unit.id, "writing", "docx", wida)}" download>Word (.docx)</a>
-        </div>
-      </section>`;
-}
-
 const studioUrl = (unitId, wida, index) => {
   const params = new URLSearchParams({ unit: unitId, level: `l${wida}` });
   if (index) params.set("a", String(index));
@@ -105,22 +196,53 @@ const lessonContextUrl = (unitId, lessonId, wida) => {
 const exportUrl = (unitId, part, format, wida) =>
   `/api/bcpss/export/${encodeURIComponent(unitId)}?format=${format}&part=${part}&wida=${wida}${format === "html" ? "" : "&download=1"}`;
 
+function writingLabCard(detail, wida) {
+  const w = detail.writing;
+  if (!w) return "";
+  const href = `/bcpss-teachers/writing-lab/?unit=${encodeURIComponent(detail.unit.id)}&level=l${wida}`;
+  return `
+      <section class="stt-hero stt-hero--writing" data-section="writing" aria-labelledby="sttWlH">
+        <div>
+          <p class="stt-kicker">Structured Writing Path · The Writing Revolution</p>
+          <h3 id="sttWlH">Writing Lab · ${esc(w.title)}</h3>
+          <p>${esc(w.prompt[`l${wida}`] || w.prompt.l3_4)}</p>
+          <p class="stt-chips"><span>1. Notes</span><span>2. Because · But · So</span><span>3. Expansion</span><span>4. Appositives</span><span>5. Clue words</span><span>6. Outline</span><span>7. Draft &amp; revise</span></p>
+        </div>
+        <div class="stt-hero-actions">
+          <a class="stt-launch" href="${href}">Open Writing Lab</a>
+          ${assignBtn("Assign Writing Lab", { kind: "wl" })}
+          <div class="stt-hero-exports">
+            <a class="stt-print" href="${exportUrl(detail.unit.id, "writing", "html", wida)}" target="_blank" rel="noopener">Print</a>
+            <a class="stt-print" href="${exportUrl(detail.unit.id, "writing", "pdf", wida)}" target="_blank" rel="noopener">PDF</a>
+            <a class="stt-print" href="${exportUrl(detail.unit.id, "writing", "docx", wida)}" download>Word (.docx)</a>
+          </div>
+        </div>
+      </section>`;
+}
+
 function activityLessonLinks(activity, unitId, wida, lessonById) {
-  const links = (activity.lessons || []).map((link) => {
-    const lesson = lessonById.get(link.id);
-    if (!lesson) return "";
-    const objective = lesson.language_objective || {};
-    const skill = objective.function || lesson.function || objective.klu || lesson.klu || "";
-    const concept = lesson.content_objective || lesson.concept || "";
-    const terms = link.terms || [];
-    const signal =
-      link.how === "uses"
-        ? "Exact activity named in lesson companion"
-        : link.how === "terms"
-          ? "Shared lesson vocabulary"
-          : "Topic similarity · review fit before assigning";
-    const standards = Array.isArray(lesson.standards) ? lesson.standards : [];
-    return `
+  const resolved = (activity.lessons || [])
+    .map((link) => {
+      const lesson = lessonById.get(link.id);
+      if (!lesson) return null;
+      return { link, lesson };
+    })
+    .filter(Boolean);
+  if (!resolved.length) return "";
+  const items = resolved
+    .map(({ link, lesson }) => {
+      const objective = lesson.language_objective || {};
+      const skill = objective.function || lesson.function || objective.klu || lesson.klu || "";
+      const concept = lesson.content_objective || lesson.concept || "";
+      const terms = link.terms || [];
+      const signal =
+        link.how === "uses"
+          ? "Exact activity named in lesson companion"
+          : link.how === "terms"
+            ? "Shared lesson vocabulary"
+            : "Topic similarity · review fit before assigning";
+      const standards = Array.isArray(lesson.standards) ? lesson.standards : [];
+      return `
       <li class="stt-activity-map__item">
         <a href="${lessonContextUrl(unitId, lesson.id, wida)}">Lesson ${esc(lesson.sequence)} · ${esc(lesson.title)}</a>
         ${skill ? `<small><b>Lesson skill:</b> ${esc(skill)}</small>` : ""}
@@ -128,19 +250,24 @@ function activityLessonLinks(activity, unitId, wida, lessonById) {
         ${standards.length ? `<small><b>Standard:</b> ${standards.map(esc).join(", ")}</small>` : ""}
         <small class="stt-activity-map__signal">Supplemental link · ${signal}</small>
       </li>`;
-  }).filter(Boolean);
-  if (!links.length) return `<small class="stt-activity-map__empty">No lesson link recorded yet.</small>`;
-  return `<ul class="stt-activity-map" aria-label="Lessons, skills, and concepts for ${esc(activity.title)}">${links.join("")}</ul>`;
+    })
+    .join("");
+  return `<ul class="stt-activity-map" aria-label="Lessons, skills, and concepts for ${esc(activity.title)}">${items}</ul>`;
 }
 
 function activityRow(a, i, unitId, wida, lessonById) {
   const pick = { kind: "sa", index: i + 1, title: a.title };
+  const kindLabel = KIND_LABELS[a.kind] || a.kind || "";
+  const searchBlob = `${a.title} ${a.mission} ${a.domain} ${kindLabel} ${a.grouping}`.toLowerCase();
   return `
-    <li class="stt-row stt-row--pick stt-row--${esc(a.domain.toLowerCase())}">
+    <li class="stt-row stt-row--pick stt-row--${esc(a.domain.toLowerCase())}" data-domain="${esc(a.domain)}" data-search="${esc(searchBlob)}">
       <input type="checkbox" class="stt-check" data-pick ${assignAttrs(pick)} aria-label="Select ${esc(a.title)}" />
       <span class="stt-num" aria-hidden="true">${i + 1}</span>
       <div class="stt-main">
-        <b>${esc(a.title)}</b>
+        <div class="stt-main__head">
+          <b>${esc(a.title)}</b>
+          ${kindLabel ? `<span class="stt-kind-badge">${esc(kindLabel)}</span>` : ""}
+        </div>
         <span>${esc(a.mission)}</span>
         <small>${esc(a.domain)} · ${esc(a.minutes)} min · ${esc(a.grouping)}</small>
         ${activityLessonLinks(a, unitId, wida, lessonById)}
@@ -158,16 +285,52 @@ function activityRow(a, i, unitId, wida, lessonById) {
 function resourceCard(r, unitId, wida) {
   const assign = r.teacher ? "" : assignBtn("Assign", { kind: "pr", part: r.part, title: r.title });
   return `
-    <li class="stt-res">
-      <b>${esc(r.title)}</b>
+    <li class="stt-res${r.teacher ? " stt-res--teacher" : ""}">
+      <div class="stt-res__head">
+        <b>${esc(r.title)}</b>
+        ${r.tag ? `<span class="stt-res__tag${r.teacher ? " is-teacher" : ""}">${esc(r.tag)}</span>` : ""}
+      </div>
       <span>${esc(r.note)}</span>
-      <div>
-        <a href="${exportUrl(unitId, r.part, "html", wida)}">Web page</a>
-        <a href="${exportUrl(unitId, r.part, "pdf", wida)}">PDF</a>
-        <a href="${exportUrl(unitId, r.part, "docx", wida)}">Word</a>
+      <div class="stt-res__actions">
+        <a href="${exportUrl(unitId, r.part, "html", wida)}" target="_blank" rel="noopener" data-res-part="${esc(r.part)}" data-res-fmt="html">Print</a>
+        <a href="${exportUrl(unitId, r.part, "pdf", wida)}" target="_blank" rel="noopener" data-res-part="${esc(r.part)}" data-res-fmt="pdf">PDF</a>
+        <a href="${exportUrl(unitId, r.part, "docx", wida)}" download data-res-part="${esc(r.part)}" data-res-fmt="docx">Word</a>
         ${assign}
       </div>
     </li>`;
+}
+
+function renderPrintPack(detail, wida) {
+  const hasWriting = Boolean(detail?.writing);
+  const groups = RESOURCE_GROUPS.map((g) => {
+    const items = g.items.filter((it) => !it.needsWriting || hasWriting);
+    if (!items.length) return "";
+    return `
+      <div class="stt-res-group">
+        <div class="stt-res-group__head">
+          <h4>${esc(g.title)}</h4>
+          <p>${esc(g.note)}</p>
+        </div>
+        <ul class="stt-res-grid">${items.map((r) => resourceCard(r, detail.unit.id, wida)).join("")}</ul>
+      </div>`;
+  }).join("");
+  return `
+    <div class="stt-pack-bar">
+      <div>
+        <h3 id="sttResH" class="stt-h">Print &amp; Download Pack</h3>
+        <p class="stt-pack-sub">Every classroom printable, anchor chart, center deck, and answer key — formatted for Letter paper, PDF, and editable Word (.docx).</p>
+      </div>
+      <div class="stt-pack-level" role="group" aria-label="Choose WIDA level for printables">
+        <span class="stt-pack-level__label">Print level:</span>
+        ${["1_2", "3_4", "5_6"]
+          .map(
+            (lvl) =>
+              `<button type="button" class="stt-pack-lvl" data-pack-wida="${lvl}" aria-pressed="${String(lvl === wida)}">${esc(WIDA_LABELS[lvl])}</button>`,
+          )
+          .join("")}
+      </div>
+    </div>
+    ${groups}`;
 }
 
 const toolbar = (headingId, heading, scope) => `
@@ -180,6 +343,7 @@ const toolbar = (headingId, heading, scope) => `
 function lessonRow(l, unitId, wida) {
   const pick = { kind: "ls", lesson: l.id, title: l.title };
   const href = `/bcpss-teachers/language-studio/?unit=${encodeURIComponent(unitId)}&lesson=${encodeURIComponent(l.id)}&view=student&level=l${wida}`;
+  const teacherHref = `/bcpss-teachers/language-studio/?unit=${encodeURIComponent(unitId)}&lesson=${encodeURIComponent(l.id)}&level=l${wida}`;
   const lessonExport = (format) =>
     `/api/bcpss/lessons/${encodeURIComponent(l.id)}/export?format=${format}&level=l${wida}&part=lesson${format === "html" ? "" : "&download=1"}`;
   return `
@@ -192,7 +356,8 @@ function lessonRow(l, unitId, wida) {
         <small>${esc(l.klu)} · ${esc(l.minutes)} min</small>
       </div>
       <div class="stt-actions">
-        <a class="stt-play" href="${href}">Open</a>
+        <a class="stt-play" href="${teacherHref}">Teach</a>
+        <a class="stt-print" href="${href}">Student view</a>
         ${assignBtn("Assign", pick)}
         <a class="stt-print" href="${lessonExport("html")}" target="_blank" rel="noopener" aria-label="Print ${esc(l.title)}">Print</a>
         <a class="stt-print" href="${lessonExport("pdf")}" target="_blank" rel="noopener" aria-label="Download ${esc(l.title)} as PDF">PDF</a>
@@ -202,19 +367,24 @@ function lessonRow(l, unitId, wida) {
 }
 
 /** The unit's lessons, filled in after the tab shows (one extra request; the shelf never waits for it). */
-async function fillLessons(host, unitId, wida) {
+async function fillLessons(host, unitId, wida, navBtn) {
   try {
     const res = await fetch(`/api/bcpss/units/${encodeURIComponent(unitId)}/lessons`);
     const data = res.ok ? await res.json() : null;
     const lessons = data?.lessons || [];
+    if (navBtn) {
+      if (lessons.length) navBtn.textContent = `Lessons (${lessons.length})`;
+      else navBtn.hidden = true;
+    }
     const provenance = data?.source
       ? "Publisher-verified lesson sequence. Language companions and linked activities are supplemental resources."
-      : "Supplemental lesson companions. Source and sequence verification are not available.";
+      : "Supplemental lesson companions aligned to unit vocabulary and WIDA Key Language Uses.";
     host.innerHTML = lessons.length
-      ? `<p class="stt-provenance" role="note">${esc(provenance)}</p>${toolbar("sttLessH", "Lesson companions", "lessons")}<ol class="stt-list">${lessons.map((l) => lessonRow(l, unitId, wida)).join("")}</ol>`
+      ? `${toolbar("sttLessH", `Lesson companions (${lessons.length})`, "lessons")}<p class="stt-provenance" role="note">${esc(provenance)}</p><ol class="stt-list">${lessons.map((l) => lessonRow(l, unitId, wida)).join("")}</ol>`
       : "";
   } catch {
     host.innerHTML = "";
+    if (navBtn) navBtn.hidden = true;
   }
 }
 
@@ -248,7 +418,73 @@ function bindSection(section, unitId, wida) {
   });
 }
 
-export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = [], lessonSetSource = "" }) {
+function bindActivityFilters(section) {
+  const chips = [...section.querySelectorAll("[data-act-domain]")];
+  const input = section.querySelector("[data-act-search]");
+  const rows = [...section.querySelectorAll(".stt-list > li[data-domain]")];
+  const status = section.querySelector("[data-act-status]");
+  let activeDomain = "All";
+
+  const apply = () => {
+    const q = (input?.value || "").trim().toLowerCase();
+    let shown = 0;
+    for (const row of rows) {
+      const domainOk = activeDomain === "All" || row.dataset.domain === activeDomain;
+      const queryOk = !q || (row.dataset.search || "").includes(q);
+      const visible = domainOk && queryOk;
+      row.hidden = !visible;
+      if (visible) shown++;
+    }
+    if (status) {
+      status.textContent =
+        shown === rows.length
+          ? `Showing all ${rows.length} activities`
+          : `Showing ${shown} of ${rows.length} activities`;
+    }
+  };
+
+  for (const chip of chips) {
+    chip.addEventListener("click", () => {
+      activeDomain = chip.dataset.actDomain;
+      for (const c of chips) c.setAttribute("aria-pressed", String(c === chip));
+      apply();
+    });
+  }
+  input?.addEventListener("input", apply);
+  apply();
+}
+
+function bindSectionNav(root) {
+  const buttons = [...root.querySelectorAll("[data-stt-tab]")];
+  const sections = [...root.querySelectorAll("[data-section], [data-section-group]")];
+  if (!buttons.length) return;
+  const select = (target) => {
+    for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.sttTab === target));
+    for (const s of sections) {
+      const group = s.dataset.section || s.dataset.sectionGroup;
+      s.hidden = target !== "all" && group !== target;
+    }
+  };
+  for (const b of buttons) {
+    b.addEventListener("click", () => select(b.dataset.sttTab));
+  }
+}
+
+function bindPrintPackLevel(section, unitId) {
+  const buttons = [...section.querySelectorAll("[data-pack-wida]")];
+  if (!buttons.length) return;
+  for (const btn of buttons) {
+    btn.addEventListener("click", () => {
+      const nextWida = btn.dataset.packWida;
+      for (const b of buttons) b.setAttribute("aria-pressed", String(b === btn));
+      for (const link of section.querySelectorAll("a[data-res-part]")) {
+        link.href = exportUrl(unitId, link.dataset.resPart, link.dataset.resFmt, nextWida);
+      }
+    });
+  }
+}
+
+export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = [] }) {
   const studio = detail?.studio;
   const unit = detail?.unit;
   if (!studio || !unit) {
@@ -259,53 +495,124 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
     d,
     n: studio.activities.filter((a) => a.domain === d).length,
   })).filter((x) => x.n);
+  const totalMinutes = studio.activities.reduce((sum, a) => sum + (Number(a.minutes) || 0), 0);
+  const printableCount = RESOURCE_GROUPS.reduce(
+    (sum, g) => sum + g.items.filter((it) => !it.needsWriting || detail.writing).length,
+    0,
+  );
   const lessonById = new Map(lessons.map((item) => [item.id, item]));
   const rows = studio.activities.map((a, i) => activityRow(a, i, unit.id, wida, lessonById)).join("");
   const lessonActivities = lesson?.studio_activities || lesson?.activities || [];
   const relatedRows = lesson
-    ? lessonActivities.map((link) => {
-        const activity = studio.activities[Number(link.n) - 1];
-        if (!activity) return "";
-        const reason = link.how === "terms"
-          ? `Shared terms: ${(link.terms || []).map(esc).join(", ") || "lesson vocabulary"}`
-          : link.how === "topic"
-            ? "Shared topic or concept"
-            : "Uses a lesson concept";
-        const pick = { kind: "sa", index: Number(link.n), title: activity.title };
-        return `<li class="stt-related-row"><div class="stt-related-row__copy"><b>${esc(activity.title)}</b><small>Supplemental connection · ${reason}</small></div><div class="stt-related-row__actions"><input type="checkbox" class="stt-check" data-pick ${assignAttrs(pick)} aria-label="Select ${esc(activity.title)}" /><a class="stt-play" href="${studioUrl(unit.id, wida, Number(link.n))}">Open activity</a>${assignBtn("Assign", pick)}</div></li>`;
-      }).filter(Boolean).join("")
+    ? lessonActivities
+        .map((link) => {
+          const activity = studio.activities[Number(link.n) - 1];
+          if (!activity) return "";
+          const reason =
+            link.how === "terms"
+              ? `Shared terms: ${(link.terms || []).map(esc).join(", ") || "lesson vocabulary"}`
+              : link.how === "topic"
+                ? "Shared topic or concept"
+                : "Uses a lesson concept";
+          const pick = { kind: "sa", index: Number(link.n), title: activity.title };
+          return `<li class="stt-related-row"><div class="stt-related-row__copy"><b>${esc(activity.title)}</b><small>Supplemental connection · ${reason}</small></div><div class="stt-related-row__actions"><input type="checkbox" class="stt-check" data-pick ${assignAttrs(pick)} aria-label="Select ${esc(activity.title)}" /><a class="stt-play" href="${studioUrl(unit.id, wida, Number(link.n))}">Open activity</a>${assignBtn("Assign", pick)}</div></li>`;
+        })
+        .filter(Boolean)
+        .join("")
     : "";
-  const lessonProvenance = "The lesson sequence is publisher-verified. Activity connections below remain supplemental; each shows the content signal used to surface it.";
+  const lessonProvenance =
+    "The lesson sequence is publisher-verified. Activity connections below remain supplemental; each shows the content signal used to surface it.";
   const relatedSection = lesson
-    ? `<section class="stt-related" aria-labelledby="sttRelatedH"><div><p class="stt-related__kicker">Selected companion · ${esc(lesson.sequence)} in this set</p><h3 id="sttRelatedH">${esc(lesson.title)}</h3><p>${esc(lesson.function || lesson.klu || "Language practice")} · ${esc(lesson.minutes || "—")} min · WIDA ${esc(({ "1_2": "Levels 1–2", "3_4": "Levels 3–4", "5_6": "Levels 5–6" })[wida] || wida)}</p><p class="stt-provenance" role="note">${esc(lessonProvenance)}</p></div>${relatedRows ? `<ol class="stt-list stt-list--related">${relatedRows}</ol>` : `<p class="stt-related__empty">No supplemental activity has a strong connection recorded for this companion. Browse the unit activity library below.</p>`}</section>`
+    ? `<section class="stt-related" data-section-group="activities" aria-labelledby="sttRelatedH"><div><p class="stt-related__kicker">Selected companion · ${esc(lesson.sequence)} in this set</p><h3 id="sttRelatedH">${esc(lesson.title)}</h3><p>${esc(lesson.function || lesson.klu || "Language practice")} · ${esc(lesson.minutes || "—")} min · WIDA ${esc(WIDA_LABELS[wida] || wida)}</p><p class="stt-provenance" role="note">${esc(lessonProvenance)}</p></div>${relatedRows ? `<ol class="stt-list stt-list--related">${relatedRows}</ol>` : `<p class="stt-related__empty">No supplemental activity has a strong connection recorded for this companion. Browse the unit activity library below.</p>`}</section>`
     : "";
+
+  const routinesMarkup = routinesSection(detail, wida);
+  const hasRoutines = Boolean(routinesMarkup && routinesMarkup.trim());
+
+  const filterChips = [
+    `<button type="button" class="stt-filter-chip" data-act-domain="All" aria-pressed="true">All (${studio.activities.length})</button>`,
+    ...counts.map(
+      (c) =>
+        `<button type="button" class="stt-filter-chip" data-act-domain="${esc(c.d)}" aria-pressed="false">${esc(c.d)} (${c.n})</button>`,
+    ),
+  ].join("");
+
   panel.innerHTML = `
     <div class="stt">
       <section class="stt-hero" aria-labelledby="sttHeroH">
         <div>
+          <p class="stt-kicker">Complete Unit Bundle · WIDA ${esc(WIDA_LABELS[wida] || wida)}</p>
           <h3 id="sttHeroH">Language Studio</h3>
-          <p>${studio.activities.length} games and language activities students can play on any device. Self-checking, no timers, every level supported.</p>
+          <p>${studio.activities.length} self-checking language activities, interactive word wall, mentor sentence workshop, and ${printableCount} ready-to-print classroom resources. No timers; every WIDA level supported.</p>
+          <div class="stt-kpi-strip" aria-label="Unit contents at a glance">
+            <span class="stt-kpi"><strong>${studio.activities.length}</strong> Interactive Activities</span>
+            <span class="stt-kpi"><strong>${studio.vocab?.length || 0}</strong> Focus Words</span>
+            <span class="stt-kpi"><strong>${printableCount}</strong> Printables (PDF &amp; Word)</span>
+            ${totalMinutes ? `<span class="stt-kpi"><strong>~${totalMinutes}</strong> min Practice</span>` : ""}
+          </div>
           <p class="stt-chips">${counts.map((c) => `<span>${esc(c.d)} · ${c.n}</span>`).join("")}</p>
         </div>
         <div class="stt-hero-actions">
-          <a class="stt-launch" href="${studioUrl(unit.id, wida)}">Open Language Studio</a>
+          <a class="stt-launch" href="${studioUrl(unit.id, wida)}">Open Language Studio →</a>
           ${assignBtn("Assign whole studio", { kind: "su" })}
+          <div class="stt-hero-exports" aria-label="Quick print Student Activity Book">
+            <a class="stt-print" href="${exportUrl(unit.id, "book", "html", wida)}" target="_blank" rel="noopener">Print Book</a>
+            <a class="stt-print" href="${exportUrl(unit.id, "book", "pdf", wida)}" target="_blank" rel="noopener">PDF Book</a>
+            <a class="stt-print" href="${exportUrl(unit.id, "book", "docx", wida)}" download>Word (.docx)</a>
+          </div>
         </div>
-      </section>${writingLabCard(detail, wida)}
+      </section>
+
+      <nav class="stt-nav" aria-label="Jump to Language Studio section">
+        <button type="button" class="stt-nav__btn" data-stt-tab="all" aria-pressed="true">All Sections</button>
+        <button type="button" class="stt-nav__btn" data-stt-tab="activities" aria-pressed="false">Activities (${studio.activities.length})</button>
+        <button type="button" class="stt-nav__btn" data-stt-tab="lessons" data-stt-lessons-btn aria-pressed="false">Lessons</button>
+        ${detail.writing ? `<button type="button" class="stt-nav__btn" data-stt-tab="writing" aria-pressed="false">Writing Lab</button>` : ""}
+        ${hasRoutines ? `<button type="button" class="stt-nav__btn" data-stt-tab="routines" aria-pressed="false">Routines</button>` : ""}
+        <button type="button" class="stt-nav__btn" data-stt-tab="resources" aria-pressed="false">Print &amp; Download Pack (${printableCount})</button>
+      </nav>
+
       ${relatedSection}
+
       <section aria-labelledby="sttListH" data-section="activities">
-        ${toolbar("sttListH", lesson ? "Unit activity library" : "All unit activities", "activities")}
+        ${toolbar("sttListH", lesson ? "Unit activity library" : "Interactive activities", "activities")}
+        <div class="stt-filter-bar" role="region" aria-label="Filter activities">
+          <div class="stt-filter-chips" role="group" aria-label="Filter by language domain">${filterChips}</div>
+          <label class="stt-filter-search">
+            <span class="visually-hidden">Search activities</span>
+            <input type="search" data-act-search placeholder="Search activities by title or skill…" autocomplete="off" />
+          </label>
+        </div>
+        <p class="stt-filter-status" data-act-status role="status"></p>
         ${lesson ? `<p class="stt-provenance">The full unit library stays available; the lesson connections above are supplemental.</p>` : ""}
         <ol class="stt-list">${rows}</ol>
       </section>
-      <section data-section="lessons" aria-live="polite"></section>${routinesSection(detail, wida)}
+
+      ${writingLabCard(detail, wida)}
+
+      <section data-section="lessons" aria-live="polite"></section>
+
+      ${routinesMarkup}
+
       <section aria-labelledby="sttResH" data-section="resources">
-        <h3 id="sttResH" class="stt-h">Printables and resources</h3>
-        <ul class="stt-res-grid">${(detail.writing ? [...RESOURCES, ...WRITING_RESOURCES] : RESOURCES).map((r) => resourceCard(r, unit.id, wida)).join("")}</ul>
+        ${renderPrintPack(detail, wida)}
       </section>
     </div>`;
-  for (const section of panel.querySelectorAll(".stt > section"))
+
+  const root = panel.querySelector(".stt");
+  bindSectionNav(root);
+  for (const section of panel.querySelectorAll(".stt > section")) {
     bindSection(section, unit.id, wida);
+  }
+  const actSec = panel.querySelector('section[data-section="activities"]:not(.stt-related)');
+  if (actSec) bindActivityFilters(actSec);
+  const resSec = panel.querySelector('section[data-section="resources"]');
+  if (resSec) bindPrintPackLevel(resSec, unit.id);
   bindRoutines(panel.querySelector('[data-section="routines"]'), unit.id);
-  void fillLessons(panel.querySelector('[data-section="lessons"]'), unit.id, wida);
+  void fillLessons(
+    panel.querySelector('[data-section="lessons"]'),
+    unit.id,
+    wida,
+    panel.querySelector("[data-stt-lessons-btn]"),
+  );
 }

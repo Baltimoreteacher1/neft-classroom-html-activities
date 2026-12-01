@@ -333,3 +333,113 @@
   text-transform: uppercase;
   color: var(--st-vocab-ink);
 }
+
+/* ---------- word wall toolbar ---------- */
+.sh-wall-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.sh-wall-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sh-wall-exports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* ---------- interactive sentence builder ---------- */
+.sh-builder {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--st-line-strong);
+}
+.sh-builder__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sh-builder__head h4 {
+  font-size: 1rem;
+  color: var(--st-accent);
+}
+.sh-builder__tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--st-surface-2);
+  border: 1px solid var(--st-line);
+}
+.sh-builder__tab {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--st-muted);
+  font: 600 0.82rem var(--st-font);
+  cursor: pointer;
+}
+.sh-builder__tab[aria-pressed="true"] {
+  background: var(--st-accent);
+  color: var(--st-on-accent);
+}
+.sh-builder__stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 6px;
+  padding: 14px 16px;
+  border-radius: var(--st-radius-sm);
+  background: var(--st-surface);
+  border: 1px solid var(--st-line-strong);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+.sh-builder__input {
+  min-height: 38px;
+  width: min(170px, 100%);
+  flex: 0 1 auto;
+  padding: 4px 10px;
+  border: 1.5px dashed var(--st-teal);
+  border-radius: 8px;
+  background: var(--st-ok-soft);
+  color: var(--st-ink);
+  font: 600 0.96rem var(--st-font);
+}
+.sh-builder__input:focus {
+  border-style: solid;
+  border-color: var(--st-accent);
+  background: var(--st-surface);
+}
+.sh-builder__bank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.sh-builder__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--st-radius-sm);
+  background: var(--st-surface-2);
+}
+.sh-builder__preview {
+  flex: 1 1 200px;
+  font: 500 1.02rem/1.45 var(--st-serif);
+  color: var(--st-ink);
+}

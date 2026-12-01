@@ -1,5 +1,6 @@
-// Language Studio Player — Word Wall (flip cards), Mentor Sentence and sentence frames for the studio home.
-import { h, tts } from "./studio-core.js";
+// Language Studio Player — Word Wall (flip cards + study toolbar), Mentor Sentence,
+// and interactive Build-Your-Own-Sentence workshop for the studio home.
+import { announce, copyText, h, tts } from "./studio-core.js";
 import { icon } from "./studio-icons.js";
 
 const TONE_NAMES = {
@@ -17,18 +18,18 @@ function speakBtn(text, label, rate) {
   );
   btn.addEventListener("click", async () => {
     btn.classList.add("is-live");
-    await tts(text, { rate });
+    await tts(typeof text === "function" ? text() : text, { rate });
     btn.classList.remove("is-live");
   });
   return btn;
 }
 
 function wordCard(v, band) {
-  const flip = (to) => {
+  const flip = (to, { focus = true } = {}) => {
     card.classList.toggle("is-flipped", to);
     front.inert = to;
     back.inert = !to;
-    (to ? backFlip : frontFlip).focus({ preventScroll: true });
+    if (focus) (to ? backFlip : frontFlip).focus({ preventScroll: true });
   };
   const frontFlip = h(
     "button",
@@ -85,13 +86,93 @@ function wordCard(v, band) {
   back.inert = true;
   const card = h(
     "article",
-    { class: "sh-wc", "data-band": band, "aria-label": `Word card: ${v.term}` },
+    {
+      class: "sh-wc",
+      "data-band": band,
+      "data-tier": v.tier === 3 ? "unit" : "power",
+      "aria-label": `Word card: ${v.term}`,
+    },
     h("div", { class: "sh-wc__inner" }, front, back),
   );
+  card._flip = flip;
   return card;
 }
 
-export function wordWall(studio, band) {
+export function wordWall(studio, band, opts = {}) {
+  const vocab = studio.vocab || [];
+  const cards = vocab.map((v) => wordCard(v, band));
+  const unitCount = vocab.filter((v) => v.tier === 3).length;
+  const powerCount = vocab.length - unitCount;
+  let allFlipped = false;
+
+  const flipAllBtn = h(
+    "button",
+    {
+      type: "button",
+      class: "st-btn st-btn--sm",
+      onclick: () => {
+        allFlipped = !allFlipped;
+        for (const c of cards) c._flip(allFlipped, { focus: false });
+        flipAllBtn.textContent = allFlipped ? "Show all words" : "Flip all meanings";
+        announce(allFlipped ? "Showing all definitions." : "Showing all word fronts.");
+      },
+    },
+    "Flip all meanings",
+  );
+
+  const filterChips =
+    unitCount && powerCount
+      ? [
+          ["all", `All (${vocab.length})`],
+          ["unit", `Unit words (${unitCount})`],
+          ["power", `Power words (${powerCount})`],
+        ].map(([val, label], idx) => {
+          const btn = h(
+            "button",
+            {
+              type: "button",
+              class: "st-chip sh-wall-filter",
+              "aria-pressed": String(idx === 0),
+            },
+            label,
+          );
+          btn.addEventListener("click", () => {
+            for (const b of filterChips) b.setAttribute("aria-pressed", String(b === btn));
+            for (const c of cards) c.hidden = val !== "all" && c.dataset.tier !== val;
+          });
+          return btn;
+        })
+      : [];
+
+  const printLinks =
+    opts.unitId && !opts.family
+      ? h(
+          "div",
+          { class: "sh-wall-exports" },
+          h(
+            "a",
+            {
+              class: "st-btn st-btn--sm st-btn--ghost",
+              href: `/api/bcpss/export/${encodeURIComponent(opts.unitId)}?format=pdf&part=wall&wida=${encodeURIComponent(opts.wida || "3_4")}&download=1`,
+              target: "_blank",
+              rel: "noopener",
+            },
+            icon("print", 15),
+            "Word Wall PDF",
+          ),
+          h(
+            "a",
+            {
+              class: "st-btn st-btn--sm st-btn--ghost",
+              href: `/api/bcpss/export/${encodeURIComponent(opts.unitId)}?format=pdf&part=cards&wida=${encodeURIComponent(opts.wida || "3_4")}&download=1`,
+              target: "_blank",
+              rel: "noopener",
+            },
+            "Flashcards PDF",
+          ),
+        )
+      : null;
+
   return h(
     "section",
     { class: "sh-section", id: "words", "aria-labelledby": "shWordsH" },
@@ -100,13 +181,16 @@ export function wordWall(studio, band) {
       { class: "sh-sechead" },
       h("p", { class: "sh-eyebrow" }, "Step 1"),
       h("h2", { id: "shWordsH" }, "Word wall"),
-      h("p", { class: "sh-sub" }, "Tap a card to hear the word. Flip it to see what it means."),
+      h("p", { class: "sh-sub" }, "Tap a card to hear the word. Flip it to see the meaning, example, and Spanish support."),
     ),
     h(
       "div",
-      { class: "sh-wall" },
-      studio.vocab.map((v) => wordCard(v, band)),
+      { class: "sh-wall-bar" },
+      filterChips.length ? h("div", { class: "sh-wall-filters", role: "group", "aria-label": "Filter words" }, filterChips) : null,
+      flipAllBtn,
+      printLinks,
     ),
+    h("div", { class: "sh-wall" }, cards),
   );
 }
 
@@ -116,6 +200,153 @@ function frameLine(text) {
     "li",
     { class: "sh-frame" },
     parts.map((p) => (p.startsWith("[") ? h("span", { class: "sh-blank" }, p.slice(1, -1)) : p)),
+  );
+}
+
+/** Interactive sentence builder: pick a frame, fill blanks by typing or tapping unit words, hear it aloud, copy it. */
+function sentenceBuilder(studio, rawFrames) {
+  if (!rawFrames.length) return null;
+  let activeIdx = 0;
+  let activeInput = null;
+  const inputs = [];
+  const stage = h("div", { class: "sh-builder__stage" });
+  const preview = h("p", { class: "sh-builder__preview", "aria-live": "polite" });
+
+  const assemble = () => {
+    const parts = String(rawFrames[activeIdx]).split(/(\[[^\]]+\])/);
+    let slot = 0;
+    return parts
+      .map((p) => {
+        if (!p.startsWith("[")) return p;
+        const val = (inputs[slot++]?.value || "").trim();
+        return val || p;
+      })
+      .join("")
+      .replace(/\s+/g, " ")
+      .trim();
+  };
+
+  const syncPreview = () => {
+    const txt = assemble();
+    preview.textContent = txt;
+  };
+
+  const renderFrame = (idx) => {
+    activeIdx = idx;
+    inputs.length = 0;
+    activeInput = null;
+    const parts = String(rawFrames[idx]).split(/(\[[^\]]+\])/);
+    const nodes = parts.map((p) => {
+      if (!p.startsWith("[")) return h("span", { class: "sh-builder__text" }, p);
+      const placeholder = p.slice(1, -1);
+      const inp = h("input", {
+        type: "text",
+        class: "sh-builder__input",
+        placeholder,
+        "aria-label": `Fill in: ${placeholder}`,
+      });
+      inp.addEventListener("focus", () => {
+        activeInput = inp;
+      });
+      inp.addEventListener("input", syncPreview);
+      inputs.push(inp);
+      return inp;
+    });
+    activeInput = inputs[0] || null;
+    stage.replaceChildren(...nodes);
+    syncPreview();
+  };
+
+  const tabs = rawFrames.map((_, idx) => {
+    const btn = h(
+      "button",
+      {
+        type: "button",
+        class: "sh-builder__tab",
+        "aria-pressed": String(idx === 0),
+      },
+      `Frame ${idx + 1}`,
+    );
+    btn.addEventListener("click", () => {
+      for (const b of tabs) b.setAttribute("aria-pressed", String(b === btn));
+      renderFrame(idx);
+    });
+    return btn;
+  });
+
+  const vocabTerms = (studio.vocab || []).map((v) => v.term);
+  const bankChips = vocabTerms.map((term) =>
+    h(
+      "button",
+      {
+        type: "button",
+        class: "sh-word-chip",
+        onclick: () => {
+          const target = activeInput || inputs.find((i) => !i.value.trim()) || inputs[0];
+          if (!target) return;
+          target.value = target.value.trim() ? `${target.value.trim()} ${term}` : term;
+          syncPreview();
+          target.focus();
+        },
+      },
+      term,
+    ),
+  );
+
+  const copyBtn = h(
+    "button",
+    {
+      type: "button",
+      class: "st-btn st-btn--sm",
+      onclick: async () => {
+        const ok = await copyText(assemble());
+        announce(ok ? "Sentence copied." : "Select the sentence to copy it.");
+      },
+    },
+    "Copy sentence",
+  );
+  const clearBtn = h(
+    "button",
+    {
+      type: "button",
+      class: "st-btn st-btn--sm st-btn--ghost",
+      onclick: () => {
+        for (const i of inputs) i.value = "";
+        syncPreview();
+        inputs[0]?.focus();
+      },
+    },
+    "Clear",
+  );
+
+  renderFrame(0);
+
+  return h(
+    "div",
+    { class: "sh-builder" },
+    h(
+      "div",
+      { class: "sh-builder__head" },
+      h("h4", null, "Build your own sentence"),
+      rawFrames.length > 1 ? h("div", { class: "sh-builder__tabs", role: "group", "aria-label": "Choose a frame" }, tabs) : null,
+    ),
+    stage,
+    bankChips.length
+      ? h(
+          "div",
+          { class: "sh-builder__bank" },
+          h("span", { class: "sh-exit__bank-label" }, "Tap a unit word to insert:"),
+          ...bankChips,
+        )
+      : null,
+    h(
+      "div",
+      { class: "sh-builder__foot" },
+      speakBtn(() => assemble(), "Hear my sentence read aloud", 0.9),
+      preview,
+      copyBtn,
+      clearBtn,
+    ),
   );
 }
 
@@ -165,7 +396,8 @@ export function mentorSection(studio, level, levelName) {
     gist.hidden = !gist.hidden;
     gistBtn.setAttribute("aria-expanded", String(!gist.hidden));
   });
-  const frames = (studio.frames?.[level] || []).map(frameLine);
+  const rawFrames = studio.frames?.[level] || [];
+  const frames = rawFrames.map(frameLine);
   return h(
     "section",
     { class: "sh-section", id: "sentence", "aria-labelledby": "shMentorH" },
@@ -207,8 +439,9 @@ export function mentorSection(studio, level, levelName) {
         "p",
         { class: "sh-connectors" },
         h("span", null, "Connector words"),
-        studio.connectors.map((w) => h("span", { class: "sh-conn" }, w)),
+        (studio.connectors || []).map((w) => h("span", { class: "sh-conn" }, w)),
       ),
+      sentenceBuilder(studio, rawFrames),
     ),
   );
 }

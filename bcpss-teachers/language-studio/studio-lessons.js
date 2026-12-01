@@ -235,22 +235,59 @@ function levelToggle(app, route, lesson) {
   );
 }
 
-function pageHead(app, route, lesson) {
+function pageHead(app, route, lesson, siblings = {}) {
   const student = route.view === "student";
   const tc = lesson.teacher_card;
+  const { prev = null, next = null } = siblings;
   return h(
     "header",
     { class: "sl-head" },
     student
       ? null
       : h(
-          "a",
-          {
-            class: "st-btn st-btn--ghost st-btn--sm sl-back",
-            href: unitHref(app),
-            onclick: navClick(() => app.go(null)),
-          },
-          "← Unit lessons",
+          "div",
+          { class: "sl-head__nav" },
+          h(
+            "a",
+            {
+              class: "st-btn st-btn--ghost st-btn--sm sl-back",
+              href: unitHref(app),
+              onclick: navClick(() => app.go(null)),
+            },
+            "← Unit lessons",
+          ),
+          prev || next
+            ? h(
+                "div",
+                { class: "sl-head__step", role: "group", "aria-label": "Navigate between lessons" },
+                prev
+                  ? h(
+                      "a",
+                      {
+                        class: "st-btn st-btn--ghost st-btn--sm",
+                        href: lessonHref(app, { lesson: prev.id, track: route.track }),
+                        onclick: navClick(() =>
+                          goLesson(app, { lesson: prev.id, track: route.track }),
+                        ),
+                      },
+                      `← Lesson ${prev.sequence}`,
+                    )
+                  : null,
+                next
+                  ? h(
+                      "a",
+                      {
+                        class: "st-btn st-btn--ghost st-btn--sm",
+                        href: lessonHref(app, { lesson: next.id, track: route.track }),
+                        onclick: navClick(() =>
+                          goLesson(app, { lesson: next.id, track: route.track }),
+                        ),
+                      },
+                      `Lesson ${next.sequence} →`,
+                    )
+                  : null,
+              )
+            : null,
         ),
     h(
       "p",
@@ -365,16 +402,28 @@ export function renderLessonPage(root, app) {
       getFallbackTitle: () => `Lesson ${lesson.sequence}: ${lesson.title}`,
       getFallbackRoot: () => root,
     });
+    let siblings = {};
+    if (!student) {
+      try {
+        const list = (await loadUnitLessons(app.unitId))?.lessons || [];
+        const idx = list.findIndex((item) => item.id === lesson.id);
+        if (idx >= 0) {
+          siblings = { prev: list[idx - 1] || null, next: list[idx + 1] || null };
+        }
+      } catch {
+        // Optional sibling navigation; never block lesson render.
+      }
+    }
     const page = h("div", { class: "sl st-view", "data-view": route.view });
     stepper = createStepper(app, lesson, route, page);
     page.append(
       ...[
         student ? null : topExport,
-        pageHead(app, route, lesson),
-        practiceSection(app, lesson),
-        student ? null : revealSection(lesson),
+        pageHead(app, route, lesson, siblings),
         student ? null : renderTeacherCard(lesson, app.level),
         stepper.el,
+        practiceSection(app, lesson),
+        student ? null : revealSection(lesson),
       ].filter(Boolean),
     );
     root.replaceChildren(page);

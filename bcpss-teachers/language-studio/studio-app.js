@@ -250,27 +250,66 @@ function celebrate(index, result, winHost) {
   heading.focus({ preventScroll: true });
 }
 
-/** Starter-band word help: every unit word with its picture cue, Spanish word and kid definition. */
+/** Universal Word Bank & Sentence Frames drawer: unit vocabulary (with Spanish + audio) and current-level frames. */
 function wordHelp() {
   const vocab = app.studio?.vocab || [];
-  if (app.level !== "l1_2" || !vocab.length) return null;
+  const frames = app.studio?.frames?.[app.level] || [];
+  const connectors = app.studio?.connectors || [];
+  if (!vocab.length && !frames.length) return null;
+  const openByDefault = app.level === "l1_2";
   return h(
     "details",
-    { class: "st-wordhelp" },
-    h("summary", null, "Word help: pictures and Spanish"),
+    { class: "st-wordhelp", open: openByDefault ? "" : null },
+    h("summary", null, `Word bank & sentence frames (${vocab.length} words)`),
     h(
-      "ul",
-      { class: "st-wordhelp__list" },
-      ...vocab.map((v) =>
-        h(
-          "li",
-          { class: "st-wordhelp__item" },
-          v.icon ? h("span", { class: "st-wordhelp__icon", "aria-hidden": "true" }, v.icon) : null,
-          h("b", null, v.term),
-          v.es ? h("span", { class: "st-wordhelp__es" }, ` ${v.es}`) : null,
-          h("span", { class: "st-wordhelp__def" }, v.def),
-        ),
-      ),
+      "div",
+      { class: "st-wordhelp__body" },
+      frames.length
+        ? h(
+            "div",
+            { class: "st-wordhelp__frames" },
+            h("p", { class: "st-wordhelp__sub" }, `${LEVEL_INFO[app.level].name} frames`),
+            h(
+              "ul",
+              null,
+              ...frames.map((f) => h("li", null, f)),
+            ),
+            connectors.length
+              ? h(
+                  "p",
+                  { class: "st-wordhelp__conns" },
+                  h("b", null, "Connectors: "),
+                  connectors.join(" · "),
+                )
+              : null,
+          )
+        : null,
+      vocab.length
+        ? h(
+            "ul",
+            { class: "st-wordhelp__list" },
+            ...vocab.map((v) =>
+              h(
+                "li",
+                { class: "st-wordhelp__item" },
+                v.icon ? h("span", { class: "st-wordhelp__icon", "aria-hidden": "true" }, v.icon) : null,
+                h("b", null, v.term),
+                v.es ? h("span", { class: "st-wordhelp__es" }, ` (${v.es})`) : null,
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    class: "st-wordhelp__speak",
+                    "aria-label": `Hear ${v.term}`,
+                    onclick: () => tts(v.term, { rate: 0.85 }),
+                  },
+                  "🔊",
+                ),
+                h("span", { class: "st-wordhelp__def" }, v.def),
+              ),
+            ),
+          )
+        : null,
     ),
   );
 }
@@ -312,6 +351,37 @@ async function showActivity(index) {
   const goal = objectiveFor(activity.kind, app.level);
   const winHost = h("div", { "aria-live": "polite" });
   const stage = h("section", { class: "st-stage", "aria-label": activity.title });
+  const prevIdx = position > 1 ? shown[position - 2] : null;
+  const nextActIdx = position < total ? shown[position] : null;
+  const jumpSelect = h(
+    "select",
+    {
+      class: "st-run__jump",
+      "aria-label": "Jump to another activity in this unit",
+      onchange: (e) => {
+        const picked = Number.parseInt(e.target.value, 10);
+        if (picked && picked !== index) go(picked);
+      },
+    },
+    ...shown.map((actIdx, pos) => {
+      const a = app.studio.activities[actIdx - 1];
+      const st = app.progress.stars[actIdx] || 0;
+      return h(
+        "option",
+        { value: String(actIdx), selected: actIdx === index ? "" : null },
+        `${pos + 1}. ${a.title} (${a.domain})${st ? ` ★${st}` : ""}`,
+      );
+    }),
+  );
+  const howTo = howToBlock(activity.kind);
+  const howToDrawer = howTo
+    ? h(
+        "details",
+        { class: "st-howto-drawer" },
+        h("summary", null, "How to play"),
+        howTo,
+      )
+    : null;
   const head = h(
     "header",
     { class: "st-run__head" },
@@ -327,9 +397,31 @@ async function showActivity(index) {
       h("span", { class: "st-tag" }, `${activity.minutes} min`),
       h("span", { class: "st-tag" }, activity.grouping),
       h(
-        "span",
-        { class: "st-run__count" },
-        `Activity ${position} of ${total}${earned ? ` · ${earned} ★` : ""}`,
+        "div",
+        { class: "st-run__stepper", role: "group", "aria-label": "Switch activities" },
+        h(
+          "button",
+          {
+            type: "button",
+            class: "st-btn st-btn--ghost st-btn--sm",
+            disabled: !prevIdx,
+            "aria-label": "Previous activity",
+            onclick: () => prevIdx && go(prevIdx),
+          },
+          "← Prev",
+        ),
+        jumpSelect,
+        h(
+          "button",
+          {
+            type: "button",
+            class: "st-btn st-btn--ghost st-btn--sm",
+            disabled: !nextActIdx,
+            "aria-label": "Next activity",
+            onclick: () => nextActIdx && go(nextActIdx),
+          },
+          "Next →",
+        ),
       ),
     ),
     h(
@@ -356,9 +448,12 @@ async function showActivity(index) {
       h("span", { class: "st-run__goal-can" }, goal.can),
     ),
     lessonChips(app, activity),
-    h("p", { class: "st-run__mission" }, activity.mission),
-    readAloud(`${goal.fn}. ${goal.can}. ${activity.mission}`),
-    howToBlock(activity.kind),
+    h(
+      "div",
+      { class: "st-run__mission-row" },
+      h("p", { class: "st-run__mission" }, activity.mission),
+      readAloud(`${goal.fn}. ${goal.can}. ${activity.mission}`),
+    ),
     support
       ? h(
           "p",
@@ -367,15 +462,20 @@ async function showActivity(index) {
           h("span", null, support),
         )
       : null,
-    wordHelp(),
-    activity.tip && !app.family
-      ? h(
-          "details",
-          { class: "st-tip" },
-          h("summary", null, "Teacher tip"),
-          h("p", null, activity.tip),
-        )
-      : null,
+    h(
+      "div",
+      { class: "st-run__drawers" },
+      howToDrawer,
+      wordHelp(),
+      activity.tip && !app.family
+        ? h(
+            "details",
+            { class: "st-tip" },
+            h("summary", null, "Teacher tip"),
+            h("p", null, activity.tip),
+          )
+        : null,
+    ),
   );
   const wida = widaOf(app.level);
   const actPart = `activity-${index}`;

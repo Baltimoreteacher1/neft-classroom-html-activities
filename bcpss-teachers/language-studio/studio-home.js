@@ -1,4 +1,6 @@
-// Language Studio Player — studio home: hero, up-next, activity gallery, exit ticket, printables.
+// Language Studio Player — studio home (v3): sticky section nav, logical learning flow,
+// publisher-grade hero & activity gallery, teacher prep & differentiation guide,
+// interactive exit ticket with word/connector bank + self-check, and categorized Print & Download Center.
 import {
   LEVEL_INFO,
   announce,
@@ -15,20 +17,63 @@ import { mentorSection, wordWall } from "./studio-words.js";
 
 const DOMAINS = ["Listening", "Speaking", "Reading", "Writing", "Vocabulary", "Game"];
 const FORMATS = [
+  ["html", "Print"],
   ["pdf", "PDF"],
   ["docx", "Word"],
-  ["html", "Web page"],
 ];
+
+const KIND_LABELS = {
+  dictogloss: "Dictogloss",
+  match: "Vocab Match",
+  word_sort: "Word Sort",
+  clue_game: "Clue Detective",
+  read_annotate: "Close Reading",
+  talk_cards: "Partner Talk",
+  info_gap: "Info Gap",
+  sequence: "Sequencing",
+  cloze: "Cloze Passage",
+  unscramble: "Sentence Builder",
+  sentence_combine: "Sentence Combining",
+  error_analysis: "Error Detective",
+  write_scaffold: "Guided Writing",
+  listen_and_show: "Listen & Show",
+  quiz: "Quick Check",
+  flash_retrieval: "Flash Retrieval",
+  sentence_xray: "Sentence X-Ray",
+  speak_and_record: "Speak & Record",
+  exit_check: "Exit Check",
+  point_and_say: "Point & Say",
+  tpr_cards: "TPR Action Cards",
+  home_language_bridge: "Home Language Bridge",
+  cognate_detective: "Cognate Detective",
+  morph_lab: "Word Parts Lab",
+  paragraph_builder: "Paragraph Builder",
+  mission_escape: "Mission Escape",
+};
+
 const RESOURCES = [
-  ["book", "Student activity book", "Every activity in one printable book", "book"],
-  ["cards", "Vocabulary cards", "Cut-and-keep word cards", "cards"],
-  ["Vocabulary", "Word wall", "Large words for the classroom wall", "wall"],
-  ["Reading", "Mentor sentence poster", "The mentor sentence, color-coded", "poster"],
-  ["Writing", "Sentence strips", "Frames to build your own sentences", "strips"],
-  ["Speaking", "Talk cards", "Conversation cards for partners", "talk"],
-  ["Game", "Vocabulary bingo", "A bingo set for the unit words", "bingo"],
-  ["check", "Answer key", "Check your work after you finish", "key", true],
-  ["book", "Unit overview", "Teacher planning summary for this unit", "packet", true],
+  ["book", "Student activity book", "Every activity, word bank, and frames in one printable book", "book", false, "packets"],
+  ["cards", "Vocabulary flashcards", "Cut-and-keep two-sided word cards with Spanish support", "cards", false, "centers"],
+  ["Vocabulary", "Word wall strips", "Large-print vocabulary strips for your classroom focus wall", "wall", false, "displays"],
+  ["Reading", "Mentor sentence poster", "Color-coded anchor chart breaking down the unit mentor sentence", "poster", false, "displays"],
+  ["Writing", "Sentence strips", "Differentiated academic sentence frames for desks or pocket charts", "strips", false, "displays"],
+  ["Speaking", "Partner talk cards", "Structured conversation deck for pairs and small groups", "talk", false, "centers"],
+  ["Game", "Vocabulary bingo", "Six unique student boards plus a teacher call sheet", "bingo", false, "centers"],
+  ["check", "Unit answer key", "Complete answers, model responses, and teacher look-fors", "key", true, "teacher"],
+  ["book", "Unit overview & plan", "One-page teacher planning summary, standards, and pacing notes", "packet", true, "teacher"],
+];
+
+const PRINT_GROUPS = [
+  { id: "packets", title: "Student Packets & Workbooks", note: "Ready-to-copy student workbooks at the selected WIDA level" },
+  { id: "displays", title: "Classroom Wall Displays & Anchor Charts", note: "Print and post on your focus wall or project during whole-group lessons" },
+  { id: "centers", title: "Hands-On Centers & Partner Decks", note: "Cut-and-go flashcards, bingo boards, and partner talk cards" },
+  { id: "teacher", title: "Teacher Keys & Planning Guides", note: "Teacher-only answer keys, scoring rubrics, and pacing summaries" },
+];
+
+const WIDA_OPTIONS = [
+  ["1_2", "L1–2 Starter"],
+  ["3_4", "L3–4 Core"],
+  ["5_6", "L5–6 Stretch"],
 ];
 
 export const widaOf = (level) => String(level || "l3_4").replace(/^l/i, "") || "3_4";
@@ -43,8 +88,8 @@ export function unitExportItems(app) {
     app.detail?.writing && !app.family
       ? [
           ...base,
-          ["Writing", "Writing Lab packet", "The whole writing path on paper, at your level", "writing"],
-          ["check", "Writing Lab teacher guide", "Models for every level, answers, rubric", "writing-key", true],
+          ["Writing", "Writing Lab packet", "The whole Writing Revolution path on paper, at your level", "writing", false, "packets"],
+          ["check", "Writing Lab teacher guide", "Models for every level, answers, and scoring rubric", "writing-key", true, "teacher"],
         ]
       : base;
   return list.map(([, title, desc, part]) => ({
@@ -66,7 +111,7 @@ function ring(done, total) {
   svg.setAttribute("aria-hidden", "true");
   for (const [cls, len] of [
     ["sh-ring__track", c],
-    ["sh-ring__bar", c * (done / total)],
+    ["sh-ring__bar", total ? c * (done / total) : 0],
   ]) {
     const circle = document.createElementNS(ns, "circle");
     Object.entries({ cx: 32, cy: 32, r, class: cls, "stroke-dasharray": `${len} ${c}` }).forEach(
@@ -77,13 +122,37 @@ function ring(done, total) {
   return svg;
 }
 
+function jumpNav(app) {
+  const acts = app.studio.activities.filter((_, i) => app.allowed(i + 1));
+  const links = [
+    ["#words", `Word Wall (${app.studio.vocab?.length || 0})`],
+    ["#sentence", "Mentor Sentence"],
+    ["#activities", `Activities (${acts.length})`],
+    !app.family && app.detail?.writing ? ["#writing-lab", "Writing Lab"] : null,
+    !app.family ? ["#exit", "Exit Ticket"] : null,
+    !app.family ? ["#lessons", "Lessons"] : null,
+    !app.family ? ["#teacher-prep", "Teacher Guide"] : null,
+    !app.family ? ["#printables", "Print Pack"] : null,
+  ].filter(Boolean);
+
+  return h(
+    "nav",
+    { class: "sh-jump no-print", "aria-label": "Jump to section in this studio" },
+    links.map(([href, label]) =>
+      h("a", { class: "sh-jump__link", href }, label),
+    ),
+  );
+}
+
 function hero(app, nextIdx) {
   const { unit, studio, progress } = app;
   const all = studio.activities;
   const acts = all.filter((_, i) => app.allowed(i + 1));
   const done = acts.filter((a) => progress.stars[all.indexOf(a) + 1]).length;
   const totalStars = acts.reduce((n, a) => n + (progress.stars[all.indexOf(a) + 1] || 0), 0);
+  const totalMinutes = acts.reduce((n, a) => n + (Number(a.minutes) || 0), 0);
   const next = nextIdx ? all[nextIdx - 1] : null;
+  const levelInfo = LEVEL_INFO[app.level];
   const can = (text, label) =>
     h(
       "li",
@@ -103,6 +172,7 @@ function hero(app, nextIdx) {
         h("span", { class: "st-tag sh-chip-curr" }, unit.curriculum_name),
         h("span", { class: "st-tag" }, `Grade ${unit.grade}`),
         h("span", { class: "st-tag" }, unit.subject),
+        h("span", { class: "st-tag sh-chip-wida" }, `${levelInfo.name} · ${levelInfo.wida}`),
       ),
       h("h1", null, unit.unit_title),
       h("p", { class: "sh-bigq" }, h("span", null, "Big question"), studio.essential_question),
@@ -111,6 +181,14 @@ function hero(app, nextIdx) {
         { class: "sh-cans", "aria-label": "I can statements" },
         can(studio.can_do.content.replace(/^I can\s+/i, ""), "I can "),
         can(studio.can_do.language.replace(/^I can\s+/i, ""), "I can "),
+      ),
+      h(
+        "div",
+        { class: "sh-hero__stats", "aria-label": "Studio overview" },
+        h("span", { class: "sh-stat" }, h("strong", null, String(studio.vocab?.length || 0)), " focus words"),
+        h("span", { class: "sh-stat" }, h("strong", null, String(acts.length)), " interactive activities"),
+        totalMinutes ? h("span", { class: "sh-stat" }, h("strong", null, `~${totalMinutes}`), " min practice") : null,
+        !app.family ? h("a", { class: "sh-stat sh-stat--link", href: "#printables" }, icon("print", 15), "Print & Download Pack") : null,
       ),
     ),
     h(
@@ -128,14 +206,16 @@ function hero(app, nextIdx) {
         h(
           "p",
           { class: "sh-next__label" },
-          done ? `${done} of ${acts.length} done · ${totalStars} stars` : "Ready when you are",
+          done ? `${done} of ${acts.length} done · ${totalStars} ★` : "Ready when you are",
         ),
         next
           ? h("p", { class: "sh-next__title" }, `Up next: ${next.title}`)
           : h(
               "p",
               { class: "sh-next__title" },
-              app.family ? "All activities complete. Great practice!" : "All activities complete. Finish with the exit ticket!",
+              app.family
+                ? "All activities complete. Great practice!"
+                : "All activities complete. Finish with the exit ticket!",
             ),
       ),
       next
@@ -151,7 +231,10 @@ function hero(app, nextIdx) {
           )
         : h(
             "a",
-            { class: "st-btn st-btn--primary st-btn--lg sh-next__go", href: app.family ? "#activities" : "#exit" },
+            {
+              class: "st-btn st-btn--primary st-btn--lg sh-next__go",
+              href: app.family ? "#activities" : "#exit",
+            },
             app.family ? "Play again" : "Exit ticket",
             icon("arrow", 20),
           ),
@@ -162,6 +245,7 @@ function hero(app, nextIdx) {
 function activityCard(app, act, i, isNext, shownNo) {
   const index = i + 1;
   const earned = app.progress.stars[index] || 0;
+  const kindLabel = KIND_LABELS[act.kind] || "";
   const meta = (name, text) => h("span", { class: "sh-meta" }, icon(name, 16), text);
   return h(
     "article",
@@ -175,6 +259,7 @@ function activityCard(app, act, i, isNext, shownNo) {
       { class: "sh-act__top" },
       h("span", { class: "sh-act__icon" }, icon(act.domain, 24)),
       h("span", { class: "st-tag", "data-domain": act.domain }, act.domain),
+      kindLabel ? h("span", { class: "sh-act__kind" }, kindLabel) : null,
       isNext ? h("span", { class: "sh-act__badge" }, "Up next") : null,
       h("span", { class: "sh-act__num", "aria-hidden": "true" }, String(shownNo).padStart(2, "0")),
     ),
@@ -209,39 +294,54 @@ function activityCard(app, act, i, isNext, shownNo) {
     app.family
       ? null
       : h(
-      "div",
-      { class: "sh-act__extras" },
-      act.tip
-        ? h(
-            "details",
-            { class: "st-tip" },
-            h("summary", null, "Teacher tip"),
-            h("p", null, act.tip),
-          )
-        : null,
-      h(
-        "a",
-        {
-          class: "sh-act__print",
-          href: exportUrl(app.unitId, "pdf", `activity-${index}`, widaOf(app.level)),
-          target: "_blank",
-          rel: "noopener",
-          "aria-label": `Print or PDF: ${act.title}`,
-        },
-        icon("print", 16),
-        "PDF",
-      ),
-      h(
-        "a",
-        {
-          class: "sh-act__print",
-          href: exportUrl(app.unitId, "docx", `activity-${index}`, widaOf(app.level)),
-          download: "",
-          "aria-label": `Download Word (.docx): ${act.title}`,
-        },
-        "Word",
-      ),
-    ),
+          "div",
+          { class: "sh-act__extras" },
+          act.tip
+            ? h(
+                "details",
+                { class: "st-tip" },
+                h("summary", null, "Teacher tip"),
+                h("p", null, act.tip),
+              )
+            : null,
+          h(
+            "div",
+            { class: "sh-act__prints" },
+            h(
+              "a",
+              {
+                class: "sh-act__print",
+                href: exportUrl(app.unitId, "html", `activity-${index}`, widaOf(app.level)),
+                target: "_blank",
+                rel: "noopener",
+                "aria-label": `Print: ${act.title}`,
+              },
+              icon("print", 15),
+              "Print",
+            ),
+            h(
+              "a",
+              {
+                class: "sh-act__print",
+                href: exportUrl(app.unitId, "pdf", `activity-${index}`, widaOf(app.level)),
+                target: "_blank",
+                rel: "noopener",
+                "aria-label": `PDF: ${act.title}`,
+              },
+              "PDF",
+            ),
+            h(
+              "a",
+              {
+                class: "sh-act__print",
+                href: exportUrl(app.unitId, "docx", `activity-${index}`, widaOf(app.level)),
+                download: "",
+                "aria-label": `Download Word (.docx): ${act.title}`,
+              },
+              "Word",
+            ),
+          ),
+        ),
   );
 }
 
@@ -251,17 +351,62 @@ function gallery(app, nextIdx) {
     DOMAINS.map((d) => [d, acts.filter((a) => a.domain === d).length]),
   );
   let filter = "All";
+  let statusFilter = "all";
+  let query = "";
   const grid = h("div", { class: "sh-gallery", id: "shGallery" });
+  const statusLine = h("p", { class: "sh-sub sh-gallery-status", role: "status" });
+
   const paint = () => {
-    grid.replaceChildren(
-      ...acts.map((a) => {
+    const q = query.trim().toLowerCase();
+    const cards = acts
+      .map((a) => {
         const i = app.studio.activities.indexOf(a);
-        return filter === "All" || a.domain === filter
-          ? activityCard(app, a, i, i + 1 === nextIdx, acts.indexOf(a) + 1)
-          : null;
-      }),
-    );
+        const earned = Boolean(app.progress.stars[i + 1]);
+        if (filter !== "All" && a.domain !== filter) return null;
+        if (statusFilter === "todo" && earned) return null;
+        if (statusFilter === "done" && !earned) return null;
+        if (q) {
+          const hay = `${a.title} ${a.mission} ${a.domain} ${KIND_LABELS[a.kind] || ""}`.toLowerCase();
+          if (!hay.includes(q)) return null;
+        }
+        return activityCard(app, a, i, i + 1 === nextIdx, acts.indexOf(a) + 1);
+      })
+      .filter(Boolean);
+
+    if (cards.length) {
+      grid.replaceChildren(...cards);
+    } else {
+      grid.replaceChildren(
+        h(
+          "div",
+          { class: "st-card sh-empty" },
+          h("p", null, "No activities match that filter."),
+          h(
+            "button",
+            {
+              type: "button",
+              class: "st-btn st-btn--sm",
+              onclick: () => {
+                filter = "All";
+                statusFilter = "all";
+                query = "";
+                searchInput.value = "";
+                for (const c of chips) c.setAttribute("aria-pressed", String(c === chips[0]));
+                for (const s of statusBtns) s.setAttribute("aria-pressed", String(s === statusBtns[0]));
+                paint();
+              },
+            },
+            "Reset filters",
+          ),
+        ),
+      );
+    }
+    statusLine.textContent =
+      cards.length === acts.length
+        ? `Showing all ${acts.length} activities`
+        : `Showing ${cards.length} of ${acts.length} activities`;
   };
+
   const chips = ["All", ...DOMAINS.filter((d) => counts[d])].map((d) => {
     const btn = h(
       "button",
@@ -282,6 +427,37 @@ function gallery(app, nextIdx) {
     });
     return btn;
   });
+
+  const statusBtns = [
+    ["all", "All"],
+    ["todo", "To do"],
+    ["done", "Completed"],
+  ].map(([val, label]) => {
+    const btn = h(
+      "button",
+      { type: "button", class: "sh-status-btn", "aria-pressed": String(val === statusFilter) },
+      label,
+    );
+    btn.addEventListener("click", () => {
+      statusFilter = val;
+      for (const s of statusBtns) s.setAttribute("aria-pressed", String(s === btn));
+      paint();
+    });
+    return btn;
+  });
+
+  const searchInput = h("input", {
+    type: "search",
+    class: "sh-search__input",
+    placeholder: "Search activities…",
+    "aria-label": "Search activities by title, skill, or domain",
+    autocomplete: "off",
+  });
+  searchInput.addEventListener("input", () => {
+    query = searchInput.value;
+    paint();
+  });
+
   paint();
   return h(
     "section",
@@ -290,32 +466,113 @@ function gallery(app, nextIdx) {
       "div",
       { class: "sh-sechead" },
       h("p", { class: "sh-eyebrow" }, "Step 3"),
-      h("h2", { id: "shActH" }, "Activities"),
+      h("h2", { id: "shActH" }, "Interactive activities"),
       h(
         "p",
         { class: "sh-sub" },
-        "Pick any activity, or tap Start to go in order. Earn up to three stars on each.",
+        "Pick any activity, filter by language domain, or tap Start to go in order. Earn up to three stars on each.",
       ),
     ),
     h(
       "div",
-      { class: "sh-filters", role: "group", "aria-label": "Filter activities by skill" },
-      chips,
+      { class: "sh-controls-bar" },
+      h("div", { class: "sh-filters", role: "group", "aria-label": "Filter activities by skill" }, chips),
+      h(
+        "div",
+        { class: "sh-controls-right" },
+        h("div", { class: "sh-status-group", role: "group", "aria-label": "Filter by completion status" }, statusBtns),
+        searchInput,
+      ),
     ),
+    statusLine,
     grid,
   );
 }
 
 function exitTicket(app) {
   const e = app.studio.exit_ticket;
+  const vocabTerms = (app.studio.vocab || []).map((v) => v.term);
+  const connectors = app.studio.connectors || [];
   const area = h("textarea", {
     class: "sh-exit__area",
     rows: "4",
     "aria-label": "Your exit ticket answer",
-    placeholder: "Write your answer here…",
+    placeholder: "Write your answer here… Tap any word or connector above to add it.",
   });
   area.value = app.progress.exit || "";
   const count = h("span", { class: "sh-exit__count" });
+
+  const insertToken = (token) => {
+    const start = area.selectionStart ?? area.value.length;
+    const end = area.selectionEnd ?? area.value.length;
+    const before = area.value.slice(0, start);
+    const after = area.value.slice(end);
+    const padBefore = before && !/\s$/.test(before) ? " " : "";
+    const padAfter = after && !/^\s/.test(after) ? " " : " ";
+    area.value = `${before}${padBefore}${token}${padAfter}${after}`;
+    const pos = before.length + padBefore.length + token.length + padAfter.length;
+    area.focus();
+    area.setSelectionRange(pos, pos);
+    refresh();
+  };
+
+  const wordBankRow =
+    vocabTerms.length || connectors.length
+      ? h(
+          "div",
+          { class: "sh-exit__bank" },
+          vocabTerms.length
+            ? h(
+                "div",
+                { class: "sh-exit__bank-group" },
+                h("span", { class: "sh-exit__bank-label" }, "Tap to add a unit word:"),
+                ...vocabTerms.map((term) =>
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      class: "sh-word-chip",
+                      onclick: () => insertToken(term),
+                    },
+                    term,
+                  ),
+                ),
+              )
+            : null,
+          connectors.length
+            ? h(
+                "div",
+                { class: "sh-exit__bank-group" },
+                h("span", { class: "sh-exit__bank-label" }, "Connectors:"),
+                ...connectors.map((c) =>
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      class: "sh-word-chip sh-word-chip--conn",
+                      onclick: () => insertToken(c),
+                    },
+                    c,
+                  ),
+                ),
+              )
+            : null,
+        )
+      : null;
+
+  const chkWords = h("li", { class: "sh-rubric__item" }, "10+ words written");
+  const chkVocab = h("li", { class: "sh-rubric__item" }, "Uses a unit word");
+  const chkConn = h("li", { class: "sh-rubric__item" }, "Uses a connector");
+  const chkPunct = h("li", { class: "sh-rubric__item" }, "Complete sentence (. ! ?)");
+  const rubric = h(
+    "ul",
+    { class: "sh-rubric", "aria-label": "Self-check checklist" },
+    chkWords,
+    vocabTerms.length ? chkVocab : null,
+    connectors.length ? chkConn : null,
+    chkPunct,
+  );
+
   const model = h(
     "div",
     { class: "sh-exit__model", hidden: true },
@@ -330,14 +587,28 @@ function exitTicket(app) {
   );
   const copyBtn = h("button", { type: "button", class: "st-btn st-btn--ghost" }, "Copy my answer");
   const hint = h("p", { class: "sh-exit__hint" });
+
   const refresh = () => {
-    const n = wordCount(area.value);
+    const val = area.value;
+    const low = val.toLowerCase();
+    const n = wordCount(val);
     count.textContent = `${n} word${n === 1 ? "" : "s"}`;
     showBtn.disabled = n < 10;
     hint.textContent =
       n < 10 ? "Write at least 10 words to unlock a strong answer to compare with." : "";
-    saveProgress(app.unitId, { exit: area.value });
+    chkWords.classList.toggle("is-met", n >= 10);
+    chkVocab.classList.toggle(
+      "is-met",
+      vocabTerms.some((t) => low.includes(t.toLowerCase())),
+    );
+    chkConn.classList.toggle(
+      "is-met",
+      connectors.some((c) => low.includes(c.toLowerCase())),
+    );
+    chkPunct.classList.toggle("is-met", /[.!?]\s*$/.test(val.trim()) && n >= 4);
+    saveProgress(app.unitId, { exit: val });
   };
+
   area.addEventListener("input", refresh);
   showBtn.addEventListener("click", () => {
     model.hidden = !model.hidden;
@@ -351,21 +622,25 @@ function exitTicket(app) {
     );
   });
   refresh();
+
   return h(
     "section",
     { class: "sh-section", id: "exit", "aria-labelledby": "shExitH" },
     h(
       "div",
       { class: "sh-sechead" },
-      h("p", { class: "sh-eyebrow" }, "Step 4"),
+      h("p", { class: "sh-eyebrow" }, app.detail?.writing ? "Step 5" : "Step 4"),
       h("h2", { id: "shExitH" }, "Exit ticket"),
+      h("p", { class: "sh-sub" }, "Show what you learned using unit vocabulary and academic connectors."),
     ),
     h(
       "div",
       { class: "sh-exit st-card" },
       h("p", { class: "sh-exit__prompt" }, e.prompt),
       h("p", { class: "sh-exit__frame" }, h("span", null, "Try this frame"), e.frame),
+      wordBankRow,
       area,
+      rubric,
       h("div", { class: "sh-exit__bar" }, count, copyBtn, showBtn),
       hint,
       model,
@@ -378,64 +653,234 @@ function writingLab(app) {
   const w = app.detail?.writing;
   if (!w) return null;
   const href = `/bcpss-teachers/writing-lab/?unit=${encodeURIComponent(app.unitId)}&level=${app.level}`;
+  const wida = widaOf(app.level);
   const steps = ["Notes", "Because · But · So", "Stretch a sentence", "Appositives", "Clue words", "Outline", "Draft & revise"];
   return h(
     "section",
     { class: "sh-section", id: "writing-lab", "aria-labelledby": "shWlH" },
-    h("div", { class: "sh-sechead" }, h("p", { class: "sh-eyebrow" }, "Write about it"), h("h2", { id: "shWlH" }, "Writing Lab")),
+    h(
+      "div",
+      { class: "sh-sechead" },
+      h("p", { class: "sh-eyebrow" }, "Step 4 · Write about it"),
+      h("h2", { id: "shWlH" }, "Writing Lab"),
+    ),
     h(
       "div",
       { class: "sh-wl st-card" },
-      h("div", { class: "sh-wl__text" }, h("h3", null, w.title), h("p", null, w.prompt[app.level] || w.prompt.l3_4), h("ol", { class: "sh-wl__steps" }, ...steps.map((x) => h("li", null, x)))),
-      h("a", { class: "st-btn st-btn--primary st-btn--lg", href }, "Open the Writing Lab →"),
+      h(
+        "div",
+        { class: "sh-wl__text" },
+        h("h3", null, w.title),
+        h("p", null, w.prompt[app.level] || w.prompt.l3_4),
+        h("ol", { class: "sh-wl__steps" }, ...steps.map((x) => h("li", null, x))),
+      ),
+      h(
+        "div",
+        { class: "sh-wl__actions" },
+        h("a", { class: "st-btn st-btn--primary st-btn--lg", href }, "Open Writing Lab →"),
+        h(
+          "div",
+          { class: "sh-wl__exports" },
+          h("a", { class: "st-btn st-btn--sm", href: exportUrl(app.unitId, "pdf", "writing", wida), target: "_blank", rel: "noopener" }, "PDF Packet"),
+          h("a", { class: "st-btn st-btn--sm", href: exportUrl(app.unitId, "docx", "writing", wida), download: "" }, "Word (.docx)"),
+        ),
+      ),
+    ),
+  );
+}
+
+/** Teacher Prep & Differentiation Guide: surfaces connectors, watchouts, misconceptions, and 3-tier WIDA frames. */
+function teacherPrepSection(app) {
+  const { connectors = [], watchouts = [], misconception, frames = {} } = app.studio;
+  if (!connectors.length && !watchouts.length && !misconception && !Object.keys(frames).length) {
+    return null;
+  }
+  const tierCols = [
+    ["l1_2", "Starter · WIDA L1–2"],
+    ["l3_4", "Core · WIDA L3–4"],
+    ["l5_6", "Stretch · WIDA L5–6"],
+  ].filter(([k]) => frames[k]?.length);
+
+  return h(
+    "section",
+    { class: "sh-section", id: "teacher-prep", "aria-labelledby": "shPrepH" },
+    h(
+      "div",
+      { class: "sh-sechead" },
+      h("p", { class: "sh-eyebrow" }, "For teachers · Co-planning"),
+      h("h2", { id: "shPrepH" }, "Teacher Prep & Differentiation Guide"),
+      h("p", { class: "sh-sub" }, "Academic connectors, multilingual watch-outs, common misconceptions, and side-by-side WIDA frames."),
+    ),
+    h(
+      "div",
+      { class: "sh-prep-grid" },
+      connectors.length
+        ? h(
+            "article",
+            { class: "st-card sh-prep-card" },
+            h("h3", null, "Unit Connectors & Signal Words"),
+            h("p", { class: "sh-prep-note" }, "Post these on the board and prompt students to use them when explaining ideas."),
+            h(
+              "div",
+              { class: "sh-conn-chips" },
+              connectors.map((c) => h("span", { class: "sh-conn-chip" }, c)),
+            ),
+          )
+        : null,
+      misconception
+        ? h(
+            "article",
+            { class: "st-card sh-prep-card sh-prep-card--warn" },
+            h("h3", null, "Common Misconception & Redirect"),
+            h("p", { class: "sh-prep-line" }, h("b", null, "What students often do: "), misconception.pattern),
+            h("p", { class: "sh-prep-line sh-prep-fix" }, h("b", null, "Quick redirect: "), misconception.redirect),
+          )
+        : null,
+      watchouts.length
+        ? h(
+            "article",
+            { class: "st-card sh-prep-card sh-prep-card--wide" },
+            h("h3", null, "Multilingual Learner Watch-Outs"),
+            h(
+              "ul",
+              { class: "sh-watchouts" },
+              watchouts.map((w) =>
+                h(
+                  "li",
+                  { class: "sh-watchout" },
+                  h("span", { class: "st-tag" }, w.group),
+                  h("p", null, h("b", null, "Watch for: "), w.issue),
+                  h("p", { class: "sh-prep-fix" }, h("b", null, "Move: "), w.fix),
+                ),
+              ),
+            ),
+          )
+        : null,
+      tierCols.length
+        ? h(
+            "article",
+            { class: "st-card sh-prep-card sh-prep-card--wide" },
+            h("h3", null, "WIDA Differentiation At-a-Glance"),
+            h(
+              "div",
+              { class: "sh-tier-grid" },
+              tierCols.map(([k, title]) =>
+                h(
+                  "div",
+                  { class: `sh-tier-col${app.level === k ? " is-active" : ""}` },
+                  h("h4", null, title),
+                  h("ul", null, frames[k].map((f) => h("li", null, f))),
+                ),
+              ),
+            ),
+          )
+        : null,
     ),
   );
 }
 
 function resources(app) {
+  let packWida = widaOf(app.level);
   const list = app.detail?.writing
     ? [
         ...RESOURCES,
-        ["Writing", "Writing Lab packet", "The whole writing path on paper, at your level", "writing"],
-        ["check", "Writing Lab teacher guide", "Models for every level, answers, rubric", "writing-key"],
+        ["Writing", "Writing Lab packet", "The whole Writing Revolution path on paper, at your level", "writing", false, "packets"],
+        ["check", "Writing Lab teacher guide", "Models for every level, answers, and scoring rubric", "writing-key", true, "teacher"],
       ]
     : RESOURCES;
-  const rows = list.map(([ic, name, desc, part]) =>
-    h(
-      "li",
-      { class: "sh-res" },
-      h("span", { class: "sh-res__icon" }, icon(ic, 22)),
-      h("span", { class: "sh-res__text" }, h("b", null, name), h("span", null, desc)),
+
+  const linkNodes = [];
+  const updateLinks = () => {
+    for (const { a, part, fmt } of linkNodes) {
+      a.href = exportUrl(app.unitId, fmt, part, packWida);
+    }
+  };
+
+  const levelBtns = WIDA_OPTIONS.map(([val, label]) => {
+    const btn = h(
+      "button",
+      { type: "button", class: "sh-pack-lvl", "aria-pressed": String(val === packWida) },
+      label,
+    );
+    btn.addEventListener("click", () => {
+      packWida = val;
+      for (const b of levelBtns) b.setAttribute("aria-pressed", String(b === btn));
+      updateLinks();
+      announce(`Print pack switched to ${label}.`);
+    });
+    return btn;
+  });
+
+  const groups = PRINT_GROUPS.map((g) => {
+    const items = list.filter((r) => r[5] === g.id);
+    if (!items.length) return null;
+    const rows = items.map(([ic, name, desc, part, isTeacher]) =>
       h(
-        "span",
-        { class: "sh-res__links" },
-        FORMATS.map(([f, label]) =>
-          h(
-            "a",
-            {
-              class: "st-btn st-btn--sm",
-              href: exportUrl(app.unitId, f, part, widaOf(app.level)),
-              target: f === "docx" ? null : "_blank",
-              rel: f === "docx" ? null : "noopener",
-              download: f === "docx" ? "" : null,
-              "aria-label": `${name}, ${label}`,
-            },
-            label,
-          ),
+        "li",
+        { class: `sh-res${isTeacher ? " sh-res--teacher" : ""}` },
+        h("span", { class: "sh-res__icon" }, icon(ic, 22)),
+        h(
+          "span",
+          { class: "sh-res__text" },
+          h("b", null, name, isTeacher ? h("span", { class: "sh-res__badge" }, "Teacher only") : null),
+          h("span", null, desc),
+        ),
+        h(
+          "span",
+          { class: "sh-res__links" },
+          FORMATS.map(([f, label]) => {
+            const a = h(
+              "a",
+              {
+                class: `st-btn st-btn--sm${f === "pdf" ? " st-btn--primary" : ""}`,
+                href: exportUrl(app.unitId, f, part, packWida),
+                target: f === "docx" ? null : "_blank",
+                rel: f === "docx" ? null : "noopener",
+                download: f === "docx" ? "" : null,
+                "aria-label": `${name}, ${label}`,
+              },
+              label,
+            );
+            linkNodes.push({ a, part, fmt: f });
+            return a;
+          }),
         ),
       ),
-    ),
-  );
+    );
+    return h(
+      "div",
+      { class: "sh-res-group" },
+      h(
+        "div",
+        { class: "sh-res-group__head" },
+        h("h3", null, g.title),
+        h("p", { class: "sh-sub" }, g.note),
+      ),
+      h("ul", { class: "sh-reslist st-card" }, rows),
+    );
+  }).filter(Boolean);
+
   return h(
     "section",
     { class: "sh-section", id: "printables", "aria-labelledby": "shResH" },
     h(
       "div",
-      { class: "sh-sechead" },
-      h("p", { class: "sh-eyebrow" }, "Take it with you"),
-      h("h2", { id: "shResH" }, "Resources and printables"),
+      { class: "sh-pack-head" },
+      h(
+        "div",
+        { class: "sh-sechead" },
+        h("p", { class: "sh-eyebrow" }, "Take it with you · Publisher-ready printables"),
+        h("h2", { id: "shResH" }, "Print & Download Center"),
+        h("p", { class: "sh-sub" }, "Switch WIDA levels below to download differentiated PDFs, print sheets, or editable Word (.docx) files."),
+      ),
+      h(
+        "div",
+        { class: "sh-pack-level", role: "group", "aria-label": "Choose WIDA level for printable downloads" },
+        h("span", { class: "sh-pack-level__label" }, "Download level:"),
+        ...levelBtns,
+      ),
     ),
-    h("ul", { class: "sh-reslist st-card" }, rows),
+    ...groups,
   );
 }
 
@@ -466,12 +911,14 @@ export function renderHome(root, app) {
       { class: "sh st-view" },
       topExport,
       hero(app, nextIdx),
-      app.family ? null : lessonsSection(app),
-      wordWall(app.studio, app.band),
+      jumpNav(app),
+      wordWall(app.studio, app.band, { unitId: app.unitId, wida, family: app.family }),
       mentorSection(app.studio, app.level, levelName),
       gallery(app, nextIdx),
       app.family ? null : writingLab(app),
       app.family ? null : exitTicket(app),
+      app.family ? null : lessonsSection(app),
+      app.family ? null : teacherPrepSection(app),
       app.family ? null : resources(app),
     ),
   );
