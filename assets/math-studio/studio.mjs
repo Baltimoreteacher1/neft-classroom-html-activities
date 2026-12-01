@@ -410,6 +410,28 @@ function setupUnderstand() {
       if (tapped.size === parts.length) $('[data-fig-legend="term"]', fig).hidden = false;
     }));
   }
+  // 6-1: Keep, Change, Flip one move at a time, then the model that checks the answer.
+  $$('#understand [data-kcf]').forEach((figure) => {
+    const tabs = $$('[data-kcf-tab]', figure);
+    const panels = $$('[data-kcf-panel]', figure);
+    const LAST = 5;
+    const reached = panels.map(() => 1);
+    let current = 0;
+    const paint = () => {
+      panels.forEach((panel, i) => {
+        panel.hidden = i !== current;
+        $$('[data-kcf-move]', panel).forEach((li) => { li.hidden = Number(li.dataset.kcfMove) > reached[i]; });
+        $('[data-kcf-next]', panel).hidden = reached[i] >= LAST;
+      });
+      tabs.forEach((t, i) => t.setAttribute('aria-pressed', String(i === current)));
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => { current = i; paint(); }));
+    panels.forEach((panel, i) => {
+      $('[data-kcf-next]', panel).addEventListener('click', () => { reached[i] = Math.min(LAST, reached[i] + 1); paint(); });
+      $('[data-kcf-reset]', panel).addEventListener('click', () => { reached[i] = 1; paint(); });
+    });
+    paint();
+  });
   const ans = $('#ms-yourturn');
   if (ans) {
     ans.value = state.understand.answer || '';

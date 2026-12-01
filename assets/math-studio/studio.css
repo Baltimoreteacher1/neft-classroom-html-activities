@@ -1004,6 +1004,43 @@ body.ms .ms-parts__controls input, body.ms .ms-parts__controls select { min-heig
 .ms.ms-es .ms-parts__eval .t-es { color: #d6e2ee; }
 .ms-partsfig { margin: 12px 0 18px; background: var(--ms-paper); border: 1px solid var(--ms-line); border-radius: var(--ms-radius); padding: 14px; display: grid; gap: 10px; }
 .ms-partsfig figcaption { color: var(--ms-navy); }
+
+/* Keep, Change, Flip (6-1 Understand). Move colours match the parts palette: keep teal, change mustard, flip terracotta;
+   every move also carries its name in words, so colour is never the only cue. */
+.ms-kcf { margin: 12px 0 18px; background: var(--ms-paper); border: 1px solid var(--ms-line); border-radius: var(--ms-radius); padding: 14px; display: grid; gap: 12px; }
+.ms-kcf figcaption { color: var(--ms-navy); }
+.ms-kcf__tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+body.ms .ms-kcf__tab { min-height: 44px; font-weight: 800; }
+body.ms .ms-kcf__tab[aria-pressed="true"] { background: var(--ms-navy); color: #fff; border-color: var(--ms-navy); }
+.ms-kcf__panel { display: grid; gap: 10px; }
+.ms-kcf__ask { margin: 0; color: var(--ms-ink); }
+.ms-kcf__moves { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ms-kcf__move { display: grid; grid-template-columns: minmax(84px, 7rem) 1fr; align-items: center; gap: 4px 12px; padding: 8px 12px; border-radius: 10px; border-inline-start: 8px solid var(--ms-line); background: var(--ms-cream); }
+.ms-kcf__move[hidden] { display: none; }
+.ms-kcf__move--keep { border-inline-start-color: var(--ms-teal); background: var(--ms-teal-soft); }
+.ms-kcf__move--change { border-inline-start-color: var(--ms-mustard); background: var(--ms-mustard-soft); }
+.ms-kcf__move--flip { border-inline-start-color: var(--ms-terra); background: var(--ms-terra-soft); }
+.ms-kcf__move--multiply { border-inline-start-color: var(--ms-navy); background: #fff; }
+.ms-kcf__move--model { border-inline-start-color: var(--ms-sage-ink); background: var(--ms-sage-soft); }
+.ms-kcf__name { font: 800 1.15rem/1.2 "Nunito", sans-serif; color: var(--ms-navy); }
+.ms-kcf__expr { display: inline-flex; align-items: center; gap: 12px; font: 800 clamp(1.8rem, 6vw, 2.6rem)/1 "Nunito", "Atkinson Hyperlegible", sans-serif; color: var(--ms-navy); }
+.ms-kcf__expr > [aria-hidden="true"] { display: inline-flex; align-items: center; gap: 12px; }
+.ms-kcf__hot { border-radius: 10px; padding: 2px 8px; box-shadow: 0 0 0 3px var(--ms-navy); background: #fff; }
+.ms-kcf__why { grid-column: 2; color: var(--ms-ink); font-size: 1rem; }
+.ms-fr { display: inline-grid; justify-items: center; line-height: 1.05; font-size: 0.8em; }
+.ms-fr__n { border-bottom: 3px solid currentColor; padding: 0 6px 2px; }
+.ms-fr__d { padding: 2px 6px 0; }
+.ms-kcf__modelbox { grid-column: 2; display: grid; gap: 8px; }
+.ms-kcf__svg { width: min(100%, 360px); height: auto; }
+.ms-kcf__cell { fill: #fff; stroke: var(--ms-navy); stroke-width: 2; }
+.ms-kcf__cell--on { fill: var(--ms-teal-soft); stroke: var(--ms-teal-ink); }
+.ms-kcf__cell--one { fill: var(--ms-mustard-soft); stroke: var(--ms-navy); }
+.ms-kcf__cut { stroke: var(--ms-terra-ink); stroke-width: 4; }
+.ms-kcf__cap { color: var(--ms-ink); font-size: 1rem; }
+@media (max-width: 520px) {
+  .ms-kcf__move { grid-template-columns: 1fr; }
+  .ms-kcf__why, .ms-kcf__modelbox { grid-column: 1; }
+}
 .ms-test__q + .ms-test__q { margin-top: 12px; }
 
 /* Lesson explorers (decimal-align, prime-tree, properties, like-terms, fair-share, stat-question, composite). */

@@ -48,6 +48,10 @@ No existing URL changed what it answers. Practice studios, Unit 4 studios and Le
 - Spanish shows wherever the source has Spanish; lab investigation prompts, Create missions, word problems and some vocabulary examples are English-only in the source. No native-speaker review.
 - The full Practice Studio engine is linked, not embedded: its runtime is ~40 global scripts and its own save; embedding it would duplicate the engine.
 
+## Keep, Change, Flip in Understand (6-1)
+
+Lesson 6-1 teaches dividing by a fraction, and its worked examples name the shortcut only in passing. Its Understand stage therefore has a **Keep, Change, Flip** step after "Watch me": the student picks one of the lesson's own problems (3 ÷ 1/4, 2 ÷ 1/3, 1/2 ÷ 4), reveals Keep, Change, Flip and Multiply one move at a time, then a bar model that gets the same answer. The problems live in `data/math-studio/keep-change-flip.json`; `scripts/lib/math-studio-kcf.mjs` checks each with exact rationals (the shortcut must equal the quotient and the model must show it, and a problem the model cannot draw is refused at build time) and draws the step. A lesson gets the step only by being listed in that file.
+
 ## Lessons with their own Explore model
 
 A shared Learning Lab can model a neighbouring lesson's mathematics. `data/math-studio/explore-overrides.json` gives such a lesson its own Explore model, built on the lesson's own worked example; the registry then keeps only the lab practice items written for that lesson, and the shared lab page stops listing it. Audit of all 46 labs (2026-11-16):

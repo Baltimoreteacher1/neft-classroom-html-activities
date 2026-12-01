@@ -12,6 +12,7 @@ import { loadLessonConfig, REPO_ROOT } from "../../tools/lib/curriculum-source.m
 import { studioUrls } from "../generate-lesson-paths.mjs";
 import { workedFigure } from "./learn-figures.mjs";
 import { renderDiagram } from "./math-studio-figures.mjs";
+import { kcfExamples } from "./math-studio-kcf.mjs";
 
 /**
  * A word's picture, found the way every other page finds it (engine/core/vocab-images.js): the lesson's own pinned
@@ -362,6 +363,7 @@ export function lessonRecord(lesson, lab, labContent, traps, stats, override = n
           example: v.visual,
         }),
       ),
+      kcf: kcfExamples(extra.kcf, id) || undefined,
       mistake: P.commonMistake,
       frame: cfg.explore?.discourse?.sentenceFrame,
       frameEs: cfg.explore?.discourse?.sentenceFrameEs,
@@ -508,6 +510,7 @@ export function buildRegistry() {
   const stats = { verified: 0, refused: 0 };
   const overrides = readJson("data/math-studio/explore-overrides.json").lessons;
   const applyCreate = readJson("data/math-studio/apply-create.json");
+  const kcf = readJson("data/math-studio/keep-change-flip.json").lessons;
   const wpByUnit = new Map();
   const lessons = [];
   const skipped = [];
@@ -533,6 +536,7 @@ export function buildRegistry() {
       lessonRecord(lesson, lab, labContent, traps, stats, overrides[lesson.id] || null, {
         wordProblems,
         createTask: applyCreate[lesson.id] || null,
+        kcf: kcf[lesson.id] || null,
       }),
     );
   }

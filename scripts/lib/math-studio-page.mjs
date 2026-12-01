@@ -4,6 +4,7 @@ import { buildVocabMatcher, isConceptEntry } from "@eduwonderlab/engine/core/voc
 import { withCurriculumShell } from "../../tools/lib/curriculum-shell.mjs";
 import { backgroundData } from "./homework-background.mjs";
 import { renderDiagram } from "./math-studio-figures.mjs";
+import { kcfFigure } from "./math-studio-kcf.mjs";
 
 export const esc = (s) =>
   String(s ?? "").replace(
@@ -288,6 +289,13 @@ function understand(L) {
         "Watch me",
         "Mírame",
         `${steps(u.iDo, false, u.workedFigure)}${visualBench("understand", "Try this idea in the interactive model", "Prueba esta idea en el modelo interactivo")}`,
+      ),
+    u.kcf &&
+      step(
+        "kcf",
+        "Keep, Change, Flip",
+        "Conserva, Cambia, Voltea",
+        `<p class="ms-muted">${bi("Say each move before you show it. Then check the answer with the model.", "Di cada paso antes de mostrarlo. Luego comprueba la respuesta con el modelo.")}</p>${kcfFigure(u.kcf, { esc, bi })}`,
       ),
     u.weDo &&
       step(

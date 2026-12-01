@@ -34,6 +34,7 @@ import { describe, partsQuestions, partsTransfer } from "../assets/math-studio/p
 import { expForm, factorize } from "../assets/math-studio/prime-tree.mjs";
 import { MOVES, text as propText, value as propValue } from "../assets/math-studio/properties.mjs";
 import { controls, evaluate } from "../curriculum/learning-labs/shared/math.mjs";
+import { kcfExamples, kcfFigure } from "../scripts/lib/math-studio-kcf.mjs";
 import { buildRegistry } from "../scripts/lib/math-studio-registry.mjs";
 import { REPO_ROOT } from "./lib/curriculum-source.mjs";
 
@@ -357,7 +358,7 @@ t(
     );
     assert.ok(L.practice.challenge.length >= 3);
     const six = lessons.find((l) => l.id === "6-6");
-    assert.equal(six.explore, undefined, "6-6 keeps the shared lab model");
+    assert.equal(six.explore?.kind, "equiv-properties", "6-6 has its own Explore model");
   },
 );
 
@@ -423,7 +424,7 @@ t(
     assert.equal(MOVES.regroup.prop, "associative");
     // Every in-scope explorer: its questions and transfer validate and its numeric answers are finite.
     const explorers = lessons.filter((l) => l.explore && l.explore.kind !== "lab-model");
-    assert.equal(explorers.length, 8);
+    assert.equal(explorers.length, 9);
     return Promise.all(
       explorers.map(async (L) => {
         const mod = await import(
@@ -441,6 +442,79 @@ t(
         }
       }),
     );
+  },
+);
+
+// ---- Keep, Change, Flip (6-1 Understand) ----
+t(
+  "keep-change-flip: 6-1 examples are the worked examples; shortcut and model agree; bad problems are refused",
+  () => {
+    const L61 = lessons.find((l) => l.id === "6-1");
+    const ex = L61.understand.kcf.examples;
+    assert.deepEqual(
+      ex.map((e) => [e.dividend, e.divisor, e.flipped, e.answer]),
+      [
+        [
+          [3, 1],
+          [1, 4],
+          [4, 1],
+          [12, 1],
+        ],
+        [
+          [2, 1],
+          [1, 3],
+          [3, 1],
+          [6, 1],
+        ],
+        [
+          [1, 2],
+          [4, 1],
+          [1, 4],
+          [1, 8],
+        ],
+      ],
+    );
+    assert.deepEqual(ex[0].model, { kind: "fit", wholes: 3, parts: 4, count: 12 });
+    assert.deepEqual(ex[2].model, { kind: "share", cells: 8, shaded: 4, groups: 4, perGroup: 1 });
+    assert.equal(lessons.filter((l) => l.understand.kcf).length, 1, "only 6-1 carries the step");
+    assert.ok(L61.understand.iDo.lines.some((s) => s.includes("Keep, Change, Flip")));
+    const pair = {
+      examples: [
+        { dividend: "3", divisor: "1/4" },
+        { dividend: "2", divisor: "1/3" },
+      ],
+    };
+    assert.equal(kcfExamples(pair, "x").examples.length, 2);
+    assert.equal(kcfExamples(null, "x"), null);
+    for (const bad of [
+      { examples: [{ dividend: "3", divisor: "1/4" }] },
+      {
+        examples: [
+          { dividend: "3", divisor: "2/3" },
+          { dividend: "2", divisor: "1/3" },
+        ],
+      },
+      {
+        examples: [
+          { dividend: "3", divisor: "0" },
+          { dividend: "2", divisor: "1/3" },
+        ],
+      },
+      {
+        examples: [
+          { dividend: "x", divisor: "1/4" },
+          { dividend: "2", divisor: "1/3" },
+        ],
+      },
+    ])
+      assert.throws(() => kcfExamples(bad, "x"), /Keep-Change-Flip/);
+    const page = kcfFigure({ examples: ex }, { esc: (s) => String(s), bi: (en) => en });
+    assert.equal(
+      (page.match(/data-kcf-move="5"/g) || []).length,
+      3,
+      "every problem ends in its model",
+    );
+    assert.equal((page.match(/<svg /g) || []).length, 3);
   },
 );
 
