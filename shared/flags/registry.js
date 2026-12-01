@@ -653,6 +653,51 @@ const registry = {
       requires: [],
     },
     {
+      key: "bcpss_unit_check_reason_radar",
+      description:
+        "A deterministic writing-coach check in the Writing Lab: a bare number with no unit, a claim with no reason word, or missing unit vocabulary. Feedback is always the unit's own teacher_redirect text, never invented. Ships dark (default false).",
+      teacherTest:
+        'Open the Writing Lab, type an answer like "The answer is 62." with no unit, and confirm the unit\'s own redirect question appears, not a generic message.',
+      owner: "bcpss",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "bcpss_mentor_sentence_lab",
+      description:
+        "Interactive mentor-sentence color-coding and parallel-sentence building, built from the unit's own mentor_sentence_unpacking data. Ships dark (default false).",
+      teacherTest:
+        "Open the Mentor Sentence Lab, tap-color the four real parts of this unit's mentor sentence, then write a parallel sentence and confirm it is checked for structure, not copied back to you.",
+      owner: "bcpss",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "bcpss_sentence_gym",
+      description:
+        "A 3-rung sentence-combining and expansion ladder (combine, add a reason, add a measurement unit) using the unit's own connectors. Ships dark (default false).",
+      teacherTest:
+        "Open Sentence Gym, combine the two given sentences with one of the unit's connectors, then add a reason and a unit, confirming each rung checks real content was kept.",
+      owner: "bcpss",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
       key: "family_tonight_flow",
       description:
         "Family Practice Tonight flow: the homework page shows one problem at a time with a progress ring, large Back/Next buttons, a single More entry and a true English / Spanish / side-by-side toggle with tap-to-peek. Every other part of the page is unchanged when off; the same problems, nothing leaves the device.",

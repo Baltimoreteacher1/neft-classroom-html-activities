@@ -33,8 +33,8 @@ const DEFAULT_TRANSITIONS = [
 ];
 const SUBORDINATORS =
   "when|although|before|after|since|if|while|unless|even though|once|until|whenever|because|as soon as";
-const SUB_START = new RegExp(`^["']?(${SUBORDINATORS})\\b[^.!?]*,`, "i");
-const BBS = /\b(because|but|so)\b/i;
+export const SUB_START = new RegExp(`^["']?(${SUBORDINATORS})\\b[^.!?]*,`, "i");
+export const BBS = /\b(because|but|so)\b/i;
 const DETERMINERS = /^(a|an|the|my|our|one|his|her|their|its)\b/i;
 const LONG_SENTENCE = { l1_2: 25, l3_4: 35, l5_6: 45 };
 const MIN_WORDS = { l1_2: 10, l3_4: 35, l5_6: 60 };
@@ -348,7 +348,8 @@ const norm = (t) =>
     .replace(/[^a-z0-9\s]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-const CONCEDE_RE = /\b(some people|others|although|even though|while|it is true|people may|someone (might|may|could))\b/i;
+const CONCEDE_RE =
+  /\b(some people|others|although|even though|while|it is true|people may|someone (might|may|could))\b/i;
 const TURN_RE = /\b(but|however|still|yet)\b/i;
 const OPENS_CONCESSION = /^\s*["']?(although|even though|while)\b/i;
 const hasEvidence = (text, evidence = [], vocab = []) =>
@@ -357,8 +358,14 @@ const hasEvidence = (text, evidence = [], vocab = []) =>
   vocabUsed(text, vocab).length > 0;
 /** Share of the shorter text's words that the other text repeats (0..1). */
 function overlap(a, b) {
-  const A = norm(a).split(" ").filter((w) => w.length > 2);
-  const B = new Set(norm(b).split(" ").filter((w) => w.length > 2));
+  const A = norm(a)
+    .split(" ")
+    .filter((w) => w.length > 2);
+  const B = new Set(
+    norm(b)
+      .split(" ")
+      .filter((w) => w.length > 2),
+  );
   if (!A.length || !B.size) return 0;
   return A.filter((w) => B.has(w)).length / Math.min(A.length, B.size);
 }
@@ -373,14 +380,24 @@ export function counterCoach(plan = {}, ctx = {}) {
   const reb = String(plan.reb || "").trim();
   const join = String(plan.join || "").trim();
   const hint = (step, msg) => ({ step, tone: "hint", msg });
-  if (countWords(claim) < 3) return hint("claim", "Start with your claim: one sentence that says what you think.");
+  if (countWords(claim) < 3)
+    return hint("claim", "Start with your claim: one sentence that says what you think.");
   if (countWords(opp) < 3)
-    return hint("opp", "Name the other side: what is the strongest reason someone could disagree with you?");
+    return hint(
+      "opp",
+      "Name the other side: what is the strongest reason someone could disagree with you?",
+    );
   if (overlap(opp, claim) > 0.8)
-    return hint("opp", "The other side says the same thing as your claim. Write what someone who disagrees would say.");
+    return hint(
+      "opp",
+      "The other side says the same thing as your claim. Write what someone who disagrees would say.",
+    );
   if (countWords(reb) < 3) return hint("reb", "Answer back: tell why your claim still holds.");
   if (!hasEvidence(reb, ctx.evidence, ctx.vocab))
-    return hint("reb", "Add one fact from the unit to your answer back, like a number or a word from your notes.");
+    return hint(
+      "reb",
+      "Add one fact from the unit to your answer back, like a number or a word from your notes.",
+    );
   if (countWords(join) < 5)
     return hint(
       "join",
@@ -389,11 +406,17 @@ export function counterCoach(plan = {}, ctx = {}) {
         : "Now join the parts. Start with Some people say, then turn back with But or However.",
     );
   if (!CONCEDE_RE.test(join))
-    return hint("join", "Name the other side in your sentence with Some people say, Although or Even though.");
+    return hint(
+      "join",
+      "Name the other side in your sentence with Some people say, Although or Even though.",
+    );
   if (!TURN_RE.test(join) && !OPENS_CONCESSION.test(join))
     return hint("join", "Turn back to your claim with But or However.");
   if (!hasEvidence(join, ctx.evidence, ctx.vocab))
-    return hint("join", "Bring your fact into the joined sentences so a reader sees your evidence.");
+    return hint(
+      "join",
+      "Bring your fact into the joined sentences so a reader sees your evidence.",
+    );
   return {
     step: "done",
     tone: "ok",
@@ -413,11 +436,20 @@ export function oralCoach({ said = "", text = "" } = {}) {
   const s = String(said).trim();
   const t = String(text).trim();
   const hint = (step, msg) => ({ step, tone: "hint", msg });
-  if (countWords(s) < 2) return hint("say", "Say your sentence out loud first. Then record it or type what you said.");
-  if (countWords(t) < 2) return hint("write", "Now write it: start from what you said, then make it better.");
+  if (countWords(s) < 2)
+    return hint("say", "Say your sentence out loud first. Then record it or type what you said.");
+  if (countWords(t) < 2)
+    return hint("write", "Now write it: start from what you said, then make it better.");
   if (!revisedFrom(s, t))
-    return hint("write", "Change one thing to make it better: add a detail, a clue word or a word from the unit.");
+    return hint(
+      "write",
+      "Change one thing to make it better: add a detail, a clue word or a word from the unit.",
+    );
   if (!/^\s*["']?[A-Z0-9]/.test(t) || !/[.!?]["']?\s*$/.test(t))
     return hint("write", "Check the capital letter at the start and the end mark.");
-  return { step: "done", tone: "ok", msg: "You said it and made it better in writing. Add it to your draft." };
+  return {
+    step: "done",
+    tone: "ok",
+    msg: "You said it and made it better in writing. Add it to your draft.",
+  };
 }

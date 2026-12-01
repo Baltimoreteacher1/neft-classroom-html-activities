@@ -1,6 +1,7 @@
 // Writing Lab coach — the views on top of wl-coach.js: live coach panel, paragraph X-ray, first-draft compare,
 // and the published-piece layout (screen + print). Reads the outline/vocab from wl; never blocks the student.
 import { analyzeParagraph, diffWords, MOVES, segments, transitionList } from "./wl-coach.js";
+import { unitCheckEnabled, unitCheckNudges } from "./wl-unit-check.js";
 import { LEVEL_INFO, byLevel, get, h, speakBtn, wl } from "./wl-core.js";
 import { strongerAndClearerFlag } from "../language-studio/studio-kinds/_flags.js";
 import { mlr1Delta, partnerProtocolFor } from "./wl-mlr1.js";
@@ -39,13 +40,24 @@ export const vocabTerms = () =>
   [
     ...new Set([...(wl.studio?.vocab || []).map((v) => v.term), ...(wl.w.extra_words || [])]),
   ].filter(Boolean);
-export const analyze = (text) =>
-  analyzeParagraph(text, {
+export const analyze = (text) => {
+  const a = analyzeParagraph(text, {
     level: wl.level,
     vocab: vocabTerms(),
     transitions: wl.w.transitions || [],
     notes: outlineNotes(),
   });
+  if (unitCheckEnabled()) {
+    const conn = wl.connections || {};
+    a.nudges = a.nudges.concat(
+      unitCheckNudges(text, {
+        teacherRedirect: conn.common_language_misconception?.teacher_redirect || "",
+        requiredVocab: conn.language_exit_ticket_json?.required_vocab || [],
+      }),
+    );
+  }
+  return a;
+};
 
 /** Debounced callback (keeps the coach calm while a student types). */
 export function calm(fn, ms = 180) {

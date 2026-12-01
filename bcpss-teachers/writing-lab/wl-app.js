@@ -37,6 +37,9 @@ import { reviseDone, stepDraft, stepMPO, stepPlan, stepRevise } from "./wl-steps
 import { mpoCounter, stepCounter, stepOral } from "./wl-steps-d.js";
 import { stepPicture } from "./wl-steps-pic.js";
 import { stepAudience } from "./wl-steps-e.js";
+import { stepGym, stepMentor } from "./wl-steps-f.js";
+import { mentorSentenceLabEnabled } from "./wl-mentor-sentence.js";
+import { sentenceGymEnabled } from "./wl-sentence-gym.js";
 import { stopVoice } from "./wl-voice.js";
 import { TALK_STEPS, talkApplies } from "../../shared/bcpss/writing-talk.js";
 
@@ -70,6 +73,13 @@ const STEPS = [
     run: stepExpand,
   },
   {
+    key: "gym",
+    title: "Sentence Gym",
+    strategy: "Combining and expanding",
+    why: "Combining two ideas and adding a reason and a unit makes a stronger sentence.",
+    run: stepGym,
+  },
+  {
     key: "frag",
     title: "Sentence or Fragment?",
     strategy: "Complete sentences",
@@ -89,6 +99,13 @@ const STEPS = [
     strategy: "Subordinating conjunctions",
     why: "Clue words like when and although show how ideas connect.",
     run: stepSubordinate,
+  },
+  {
+    key: "mentor",
+    title: "Mentor Sentence Lab",
+    strategy: "Sentence structure",
+    why: "Naming the parts of a mentor sentence shows how to build your own.",
+    run: stepMentor,
   },
   {
     key: "plan",
@@ -134,9 +151,12 @@ const levelHost = document.getElementById("wlLevel");
 const params = () => new URLSearchParams(location.search);
 
 function steps() {
-  return STEPS.filter((s) =>
-    s.key === "mpo" ? wl.w.mpo : !TALK_STEPS[s.key] || talkApplies(s.key, wl.w, wl.unit.grade),
-  );
+  return STEPS.filter((s) => {
+    if (s.key === "mpo") return wl.w.mpo;
+    if (s.key === "mentor") return mentorSentenceLabEnabled();
+    if (s.key === "gym") return sentenceGymEnabled();
+    return !TALK_STEPS[s.key] || talkApplies(s.key, wl.w, wl.unit.grade);
+  });
 }
 function url(step) {
   const p = new URLSearchParams();
@@ -603,7 +623,9 @@ async function boot() {
     return fail("This unit's Writing Lab could not load. Check your connection and try again.");
   wl.unit = detail.unit;
   wl.studio = detail.studio || null;
-  wl.connections = Array.isArray(detail.connections) ? detail.connections : [];
+  wl.connections = Array.isArray(detail.connections)
+    ? detail.connections[0]
+    : detail.connections || null;
   wl.w = detail.writing;
   initCustom(params());
   wl.state = loadState();
