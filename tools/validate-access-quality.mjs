@@ -53,8 +53,13 @@ export function optionCues(item) {
     keyIdx.length > 0;
   // Option pictures are a cue too: if some options carry a visual and others don't,
   // or the emoji counts differ, the picture alone points at the key.
+  // Count rendered grapheme clusters (not raw code points) so ZWJ sequences like 🧑‍⚕️ count as 1 emoji.
+  const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
   const emojiCounts = opts.map(
-    (o) => ((o.visual ?? "").match(/\p{Extended_Pictographic}/gu) || []).length,
+    (o) =>
+      [...segmenter.segment(o.visual ?? "")].filter((s) =>
+        /\p{Extended_Pictographic}/u.test(s.segment),
+      ).length,
   );
   const visualUneven = opts.some((o) => o.visual) && new Set(emojiCounts).size > 1;
   return { dup, missing, keyIdx, longestCorrect, absolutesOnlyDistractors, visualUneven };
