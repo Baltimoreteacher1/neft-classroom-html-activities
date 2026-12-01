@@ -140,7 +140,11 @@
   text-decoration: none;
   cursor: pointer;
   box-shadow: 0 1px 2px rgba(21, 46, 74, 0.05);
-  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    transform 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .ml-page .btn:hover {
@@ -189,7 +193,9 @@
   padding: 0.45rem 0.8rem;
   background: var(--ml-surface);
   color: var(--ml-ink);
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .ml-page textarea,
@@ -227,7 +233,9 @@
   background-image:
     radial-gradient(rgba(255, 255, 255, 0.1) 1.25px, transparent 1.25px),
     linear-gradient(135deg, #152e4a 0%, #1c3f63 58%, #144952 100%);
-  background-size: 22px 22px, 100% 100%;
+  background-size:
+    22px 22px,
+    100% 100%;
   color: #ffffff;
   box-shadow: var(--ml-shadow-lg);
 }
@@ -291,6 +299,23 @@
   border-color: #085754;
 }
 
+/* A quiet ratio-table silhouette — the studio's own visual grammar (see .ml-mw-tape
+   below), not a generic icon, reused here so the hero reads as THIS subject. */
+.ml-hero-motif {
+  position: absolute;
+  inset-block-end: -2.25rem;
+  inset-inline-end: -1.75rem;
+  inline-size: clamp(11rem, 20vw, 17rem);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+@media (max-width: 40rem) {
+  .ml-hero-motif {
+    display: none;
+  }
+}
+
 .ml-chips {
   display: flex;
   flex-wrap: wrap;
@@ -319,6 +344,129 @@
 }
 
 /* ==========================================================================
+   ZONES — one accent per teaching moment. A skill page used to be forty
+   identical white cards in a row; the accent gives a teacher a color to
+   scan for ("the check items are the navy strip") instead of reading every
+   box. Reuses the same five tokens everywhere else — no new colors.
+   ========================================================================== */
+.ml-zone {
+  --zone-ink: var(--ml-teal);
+  --zone-fill: var(--ml-teal-fill);
+  --zone-soft: var(--ml-teal-soft);
+  --zone-line: var(--ml-teal-line);
+}
+
+.ml-zone-practice {
+  --zone-ink: var(--ml-coral);
+  --zone-fill: var(--ml-coral-fill);
+  --zone-soft: var(--ml-coral-soft);
+  --zone-line: var(--ml-coral-line);
+}
+
+.ml-zone-talk {
+  --zone-ink: var(--ml-amber-ink);
+  --zone-fill: var(--ml-amber);
+  --zone-soft: var(--ml-amber-soft);
+  --zone-line: var(--ml-amber-line);
+}
+
+.ml-zone-check {
+  --zone-ink: var(--ml-navy);
+  --zone-fill: var(--ml-navy);
+  --zone-soft: var(--ml-navy-soft);
+  --zone-line: #b7c8da;
+}
+
+.ml-zone-home {
+  --zone-ink: var(--ml-sage);
+  --zone-fill: var(--ml-sage-fill);
+  --zone-soft: var(--ml-sage-soft);
+  --zone-line: var(--ml-sage-line);
+}
+
+.ml-zone-digital {
+  --zone-ink: var(--ml-navy);
+  --zone-fill: var(--ml-navy);
+  --zone-soft: var(--ml-navy-soft);
+  --zone-line: var(--ml-teal-line);
+}
+
+.ml-page section.ml-zone {
+  border-inline-start: 5px solid var(--zone-fill);
+  background: linear-gradient(180deg, var(--zone-soft) 0%, #ffffff 7rem);
+}
+
+.ml-zone > h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.ml-zone > h2::before {
+  content: "";
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  border-radius: 999px;
+  background: var(--zone-fill);
+  flex: none;
+}
+
+/* ==========================================================================
+   RESOURCE ROWS — a dense, scannable list for the print/edit document
+   catalog. Interactive engines and skill cards keep full card treatment
+   (.ml-res, .ml-skill-link); a document link does not need the same visual
+   weight as an activity a student actually opens and works inside.
+   ========================================================================== */
+.ml-reslist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+  gap: 0.3rem 0.7rem;
+}
+
+.ml-resrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.9rem;
+  row-gap: 0.1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  border-inline-start: 3px solid var(--zone-line, var(--ml-line));
+  text-decoration: none;
+  color: var(--ml-ink);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.ml-resrow:hover,
+.ml-resrow:focus-visible {
+  background: var(--zone-soft, var(--ml-paper));
+  border-inline-start-color: var(--zone-fill, var(--ml-navy));
+}
+
+.ml-resrow strong {
+  font-family: var(--font-display, "Plus Jakarta Sans", system-ui, sans-serif);
+  color: var(--ml-navy);
+  font-size: 1rem;
+  font-weight: 700;
+  flex: 1 1 11rem;
+}
+
+.ml-resrow .fine {
+  flex: 3 1 18rem;
+  color: var(--ml-ink-2);
+}
+
+.ml-resrow .ml-meta {
+  flex: none;
+  margin-block-start: 0;
+}
+
+/* ==========================================================================
    THE THREE DOORS (Color-coded publisher entry cards)
    ========================================================================== */
 .ml-doors {
@@ -340,7 +488,10 @@
   background: var(--ml-surface);
   border-radius: 16px;
   box-shadow: var(--ml-shadow-sm);
-  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
 }
 
 .ml-door:nth-child(2) {
@@ -545,7 +696,11 @@
   block-size: 100%;
   box-sizing: border-box;
   box-shadow: var(--ml-shadow-sm);
-  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
 }
 
 .ml-gradecard:hover,
@@ -707,7 +862,10 @@
   padding: 0.85rem 0.95rem;
   background: var(--ml-surface);
   cursor: pointer;
-  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .ml-seg-item:hover {
@@ -772,7 +930,10 @@
   color: var(--ml-ink);
   text-decoration: none;
   box-shadow: var(--ml-shadow-sm);
-  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .ml-today-warmup {
@@ -1195,6 +1356,16 @@ html[data-comfort-motion="calm"] .ml-page *::before {
 
 /* Student activity chrome: the brand, one language control and the page's own return link. The audience tabs,
    grade picker, tools, workspace controls and teacher shortcuts return on every other page. */
-body[data-lab-chrome="activity"] :is(.top-aud, .grade-select, .lab-search-btn, .lab-read-btn, .lab-comfort-btn, .lab-utilities, #tlpControlBar, #labSectionBar) {
+body[data-lab-chrome="activity"]
+  :is(
+    .top-aud,
+    .grade-select,
+    .lab-search-btn,
+    .lab-read-btn,
+    .lab-comfort-btn,
+    .lab-utilities,
+    #tlpControlBar,
+    #labSectionBar
+  ) {
   display: none !important;
 }

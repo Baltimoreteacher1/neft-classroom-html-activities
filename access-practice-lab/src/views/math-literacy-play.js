@@ -2,10 +2,10 @@
 // mount a self-contained activity (src/mls/engines.js, games.js, manips.js) on a page with the same dials a teacher uses: language support and
 // mathematics level, set separately. Nothing here is timed, no answer is shown after a wrong try, and nothing leaves the device.
 import { gradeLabel } from "../mls/grades.js";
-import { html, icon, ensureStylesheet } from "../util.js";
+import { html, icon, ensureStylesheet, toHtml } from "../util.js";
 import { loadSkill } from "../mls/content.js";
 import { BANDS, bandOf } from "../mls/lang.js";
-import { writeCardHTML } from "../bridge/math-write-card.js";
+import { writeCardHTML, mountWriteCards } from "../bridge/math-write-card.js";
 
 let pending = null;
 let live = null;
@@ -20,7 +20,11 @@ export async function render(ctx, I, kind, skillId, sub, h) {
   await ensureStylesheet("mls.css");
   // The shared base for every activity, and the manipulative sheets (a manipulative module cannot be relied on to load its own).
   await ensureStylesheet("mls-play.css");
-  if (kind === "tool") await Promise.all([ensureStylesheet("mls-play-manips-a.css"), ensureStylesheet("mls-play-manips-b.css")]);
+  if (kind === "tool")
+    await Promise.all([
+      ensureStylesheet("mls-play-manips-a.css"),
+      ensureStylesheet("mls-play-manips-b.css"),
+    ]);
   let skill = null;
   let title = "";
   let blurb = "";
@@ -56,7 +60,12 @@ export async function render(ctx, I, kind, skillId, sub, h) {
       const g = G.GAMES[id];
       title = g.title;
       blurb = g.blurb;
-      extra = { game: id, games: Object.entries(G.GAMES).filter(([, x]) => x.eligible?.(skill) !== false).map(([k, x]) => [k, x.title]) };
+      extra = {
+        game: id,
+        games: Object.entries(G.GAMES)
+          .filter(([, x]) => x.eligible?.(skill) !== false)
+          .map(([k, x]) => [k, x.title]),
+      };
       pending = { kind, id, skill, mod: g };
     }
   }
@@ -65,25 +74,99 @@ export async function render(ctx, I, kind, skillId, sub, h) {
   const band = bandOf(q("band") || BAND_OF_SUPPORT[support]);
   const level = Number(q("level")) || LEVEL_OF_SUPPORT[support];
   const seed = Number(q("seed")) || 1;
-  pending.opts = { skill: pending.skill, band, level, seed, support, ctx: q("ctx") || pending.skill?.contexts?.[0] || "store", manip: extra.manip };
+  pending.opts = {
+    skill: pending.skill,
+    band,
+    level,
+    seed,
+    support,
+    ctx: q("ctx") || pending.skill?.contexts?.[0] || "store",
+    manip: extra.manip,
+    lang: I.mode,
+  };
   const g = skill?.grade ?? 3;
   const theme = g <= 2 ? "ml-g12" : g <= 5 ? "ml-g35" : "ml-g68";
   return {
     title: `${title} · Math Literacy Studio`,
     html: html`<div class="ml-page ml-play ${theme}">
-      ${h.crumbs(I, ...(skill ? [["Teach a skill", h.mh("teach")], [skill.title, h.mh(`skill/${skill.id}`)], [title, null]] : [[title, null]]))}
-      <header class="panel"><p class="eyebrow">${skill ? `${gradeLabel(skill.grade)} · ${skill.title}` : "Manipulative"}</p><h1 tabindex="-1">${title}</h1><p class="lead">${blurb}</p>
-        <form class="ml-dials" data-ml-dials><label>Language support <select name="band">${Object.values(BANDS).map((b) => html`<option value="${b.id}" ${b.id === band ? "selected" : ""}>${b.short}</option>`)}</select></label>
-          <label>Mathematics <select name="level">${[[1, "Friendlier numbers"], [2, "On grade level"], [3, "Extension"]].map(([v, l]) => html`<option value="${v}" ${v === level ? "selected" : ""}>${l}</option>`)}</select></label>
-          ${extra.games ? html`<label>Game <select name="game">${extra.games.map(([k, t]) => html`<option value="${k}" ${k === extra.game ? "selected" : ""}>${t}</option>`)}</select></label>` : ""}
-          <button class="btn small" type="submit">Apply</button> <button class="btn small" type="button" data-ml-restart>${icon("retry")} Start over</button></form></header>
-      <section class="panel ml-stage" data-ml-stage aria-label="${title}"><p>Loading...</p></section>
-      ${skill && kind !== "tool" ? writeCardHTML(skill, { from: `${kind}:${pending.id}`, support, seed: q("seed"), level: q("level"), ctx: q("ctx"), lang: I.mode }) : ""}
-      <p class="fine ml-note">Nothing is timed. Wrong answers get a hint, not the answer. Device speech is the browser's own voice, not a recording of a person. This activity saves nothing about the student.</p>
-      <p class="ml-back"><a class="btn small" href="${backTo}">${icon("arrow-left")} ${skill ? "Back to the skill" : "Back"}</a></p></div>`,
+      ${h.crumbs(
+        I,
+        ...(skill
+          ? [
+              ["Teach a skill", h.mh("teach")],
+              [skill.title, h.mh(`skill/${skill.id}`)],
+              [title, null],
+            ]
+          : [[title, null]]),
+      )}
+      <header class="panel">
+        <p class="eyebrow">
+          ${skill ? `${gradeLabel(skill.grade)} · ${skill.title}` : "Manipulative"}
+        </p>
+        <h1 tabindex="-1">${title}</h1>
+        <p class="lead">${blurb}</p>
+        <form class="ml-dials" data-ml-dials>
+          <label
+            >Language support
+            <select name="band">
+              ${Object.values(BANDS).map((b) => html`<option value="${b.id}" ${b.id === band ? "selected" : ""}>${b.short}</option>`)}
+            </select></label
+          >
+          <label
+            >Mathematics
+            <select name="level">
+              ${[
+                [1, "Friendlier numbers"],
+                [2, "On grade level"],
+                [3, "Extension"],
+              ].map(
+                ([v, l]) =>
+                  html`<option value="${v}" ${v === level ? "selected" : ""}>${l}</option>`,
+              )}
+            </select></label
+          >
+          ${
+            extra.games
+              ? html`<label
+                  >Game
+                  <select name="game">
+                    ${extra.games.map(([k, t]) => html`<option value="${k}" ${k === extra.game ? "selected" : ""}>${t}</option>`)}
+                  </select></label
+                >`
+              : ""
+          }
+          <button class="btn small" type="submit">Apply</button>
+          <button class="btn small" type="button" data-ml-restart>
+            ${icon("retry")} Start over
+          </button>
+        </form>
+      </header>
+      <section class="panel ml-stage" data-ml-stage aria-label="${title}">
+        <p>Loading...</p>
+      </section>
+      ${skill && kind !== "tool" ? writeCardHTML(skill, { from: `${kind}:${pending.id}`, support, seed: pending.opts.seed, level: pending.opts.level, ctx: pending.opts.ctx, lang: I.mode }) : ""}
+      <p class="fine ml-note">
+        Nothing is timed. Wrong answers get a hint, not the answer. Device speech is the browser's
+        own voice, not a recording of a person. This activity saves nothing about the student.
+      </p>
+      <p class="ml-back">
+        <a class="btn small" href="${backTo}"
+          >${icon("arrow-left")} ${skill ? "Back to the skill" : "Back"}</a
+        >
+      </p>
+    </div>`,
   };
 }
-const notFound = (I, h, msg) => ({ title: "Not found", html: html`<div class="ml-page">${h.crumbs(I, ["Not found", null])}<section class="panel"><h1>${msg}</h1>${h.backLink()}</section></div>` });
+const notFound = (I, h, msg) => ({
+  title: "Not found",
+  html: html`<div class="ml-page">
+    ${h.crumbs(I, ["Not found", null])}
+    <section class="panel">
+      <h1>${msg}</h1>
+      ${h.backLink()}
+    </section>
+  </div>`,
+});
 
 function start(root) {
   const stage = root.querySelector("[data-ml-stage]");
@@ -104,7 +187,18 @@ export function mount(root, ctx) {
     history.pushState({}, "", pending.backTo);
     ctx.rerender();
   };
+  // Opt-in: an engine that derives its OWN effective seed per round (e.g. trap-hunter's
+  // seed*101+round) can call this when it shows a new problem, so the write-card -- built
+  // once from pending.opts.seed before the engine ever mounts -- can catch up to what the
+  // engine actually displayed. Engines that don't call it (most of engines-a.js/engines-b.js,
+  // which derive their displayed problem the same way internally) are unaffected either way.
+  pending.opts.onProblem = (effectiveSeed) => {
+    if (!Number.isFinite(effectiveSeed)) return;
+    pending.opts.seed = effectiveSeed;
+    refreshWriteCard(root);
+  };
   start(root);
+  mountWriteCards(root);
   const f = root.querySelector("[data-ml-dials]");
   f?.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -123,9 +217,29 @@ export function onClick(e, ctx) {
   if (e.target.closest("[data-ml-restart]") && pending) {
     pending.opts.seed = (pending.opts.seed || 1) + 1;
     start(document);
+    refreshWriteCard(document);
     return true;
   }
   return false;
+}
+// The write-card is rendered once with the page; a "Start over" click inside the engine
+// swaps only the engine's own stage, so without this the card keeps showing the problem
+// from before the restart. Re-renders it in place with the engine's new resolved seed.
+function refreshWriteCard(root) {
+  if (!pending?.skill || pending.kind === "tool") return;
+  const section = root.querySelector("#ml-write");
+  if (!section) return;
+  const card = writeCardHTML(pending.skill, {
+    from: `${pending.kind}:${pending.id}`,
+    support: pending.opts.support,
+    seed: pending.opts.seed,
+    level: pending.opts.level,
+    ctx: pending.opts.ctx,
+    lang: pending.opts.lang,
+  });
+  if (!card) return;
+  section.outerHTML = toHtml(card);
+  mountWriteCards(root);
 }
 export function unmount() {
   live?.destroy?.();
