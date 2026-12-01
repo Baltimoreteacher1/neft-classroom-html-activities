@@ -68,7 +68,9 @@ export async function onRequest(context) {
     url.pathname === "/access-practice-lab/family-tour/" ||
     url.pathname === "/access-practice-lab/audio-practice/" ||
     // The Activity Arcade is its own static page (arcade/index.html, hash-routed), not an app route.
-    url.pathname === "/access-practice-lab/arcade/"
+    url.pathname === "/access-practice-lab/arcade/" ||
+    // Flag-gated prototypes are standalone static pages (prototypes/<name>/index.html), not app routes.
+    url.pathname.startsWith("/access-practice-lab/prototypes/")
   ) {
     const asset = await env.ASSETS.fetch(request);
     return withImmutableCaching(url, asset);
