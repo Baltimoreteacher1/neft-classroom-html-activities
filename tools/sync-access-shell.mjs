@@ -117,12 +117,16 @@ ${importEntries}
     </script>
     <!-- lab-modules:end -->`;
 
+// Low priority: ~130 high-priority preloads share the connection with the render-blocking stylesheet and
+// fonts, which delayed first paint from ~1.1 s to ~4.5 s on throttled mobile. Preloading still removes the
+// import waterfall; app boot time is unchanged (measured on the live site).
+const PRELOAD = '<link rel="modulepreload" fetchpriority="low"';
 const srcPreload = staticUrls
   .filter((url) => url !== entryUrl)
-  .map((url) => `    <link rel="modulepreload" href="${imports[url]}" />`);
+  .map((url) => `    ${PRELOAD} href="${imports[url]}" />`);
 const preload = [
   ...srcPreload,
-  ...[...sharedChain].map((url) => `    <link rel="modulepreload" href="${url}" />`),
+  ...[...sharedChain].map((url) => `    ${PRELOAD} href="${url}" />`),
 ].join("\n");
 for (const url of sharedChain) externalModules.add(url);
 const block = `${importMap}\n${preload ? `    <!-- lab-preload:begin -->\n${preload}\n    <!-- lab-preload:end -->\n` : ""}`;

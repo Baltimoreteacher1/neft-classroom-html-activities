@@ -10,7 +10,6 @@
         var p = JSON.parse(localStorage.getItem("accessPracticeLab:v1:prefs") || "{}");
         if (/\/access-practice-lab\/?$/.test(location.pathname)) {
           if (!p.langChosen) document.documentElement.classList.add("lab-lang-pending");
-          // An English visit to plain home shows its heading before the modules load (see lab-home-head below).
           if ((!p.lang || p.lang === "en") && !location.search && !location.hash)
             document.documentElement.classList.add("lab-home-first");
         }
@@ -185,13 +184,7 @@
       <!-- lab-home-head:begin -->
       <template id="labHomeHead"><section class="lpa"><div class="lpa-head"><h1 id="homeTitle" tabindex="-1">Practice English for school, one step at a time</h1><p class="lpa-lead">Who is here today? Choose your door.</p></div></section></template>
       <!-- lab-home-head:end -->
-      <script>
-        if (document.documentElement.classList.contains("lab-home-first")) {
-          var boot = document.querySelector("#app > .boot");
-          boot.prepend(labHomeHead.content);
-          boot.removeAttribute("role");
-        }
-      </script>
+<script>if(document.documentElement.classList.contains("lab-home-first")){var b=document.querySelector("#app > .boot");b.prepend(labHomeHead.content);b.removeAttribute("role")}</script>
       <noscript><p class="panel">The ACCESS Practice Lab needs JavaScript turned on.</p></noscript>
     </main>
 
@@ -1841,135 +1834,135 @@
     </script>
     <!-- lab-modules:end -->
     <!-- lab-preload:begin -->
-    <link rel="modulepreload" href="/access-practice-lab/src/brand.js?v=af5de6" />
-    <link rel="modulepreload" href="/access-practice-lab/src/keep-in-view.js?v=88f120" />
-    <link rel="modulepreload" href="/access-practice-lab/src/components.js?v=d7e010" />
-    <link rel="modulepreload" href="/access-practice-lab/src/grade.js?v=84bc1f" />
-    <link rel="modulepreload" href="/access-practice-lab/src/util.js?v=80040e" />
-    <link rel="modulepreload" href="/access-practice-lab/src/bands.js?v=340c94" />
-    <link rel="modulepreload" href="/access-practice-lab/src/grade-focus.js?v=196386" />
-    <link rel="modulepreload" href="/access-practice-lab/src/recorder.js?v=9a7c91" />
-    <link rel="modulepreload" href="/access-practice-lab/src/audio-session.js?v=eaeeef" />
-    <link rel="modulepreload" href="/access-practice-lab/src/waveform.js?v=8805b0" />
-    <link rel="modulepreload" href="/access-practice-lab/src/speech.js?v=7057de" />
-    <link rel="modulepreload" href="/access-practice-lab/src/multilingual.js?v=d0b46f" />
-    <link rel="modulepreload" href="/access-practice-lab/src/glossary.js?v=2dcfe2" />
-    <link rel="modulepreload" href="/access-practice-lab/src/evidence-ui.js?v=3b5573" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lang/evidence-notebook.js?v=28c0a0" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lang/analyze.js?v=8ce4f6" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lang/errors.js?v=ba373a" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lang/lexicon.js?v=935553" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lang/text.js?v=391bde" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lang/purpose.js?v=4a86ba" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lang/klu.js?v=abe5a0" />
-    <link rel="modulepreload" href="/access-practice-lab/src/i18n.js?v=8c3c21" />
-    <link rel="modulepreload" href="/access-practice-lab/src/strings.js?v=b2c343" />
-    <link rel="modulepreload" href="/access-practice-lab/src/learning.js?v=8a99a6" />
-    <link rel="modulepreload" href="/access-practice-lab/src/audience.js?v=1aeeb5" />
-    <link rel="modulepreload" href="/access-practice-lab/src/present-mode.js?v=38a817" />
-    <link rel="modulepreload" href="/access-practice-lab/src/early/gate.js?v=7b8c3c" />
-    <link rel="modulepreload" href="/access-practice-lab/src/wayfinding.js?v=3c802b" />
-    <link rel="modulepreload" href="/access-practice-lab/src/grade-bands.js?v=f68093" />
-    <link rel="modulepreload" href="/access-practice-lab/src/sitemap.js?v=f887df" />
-    <link rel="modulepreload" href="/access-practice-lab/src/studio-app.js?v=bc50c5" />
-    <link rel="modulepreload" href="/access-practice-lab/src/grade-focus-ui.js?v=b66ae8" />
-    <link rel="modulepreload" href="/access-practice-lab/src/content.js?v=5dddfb" />
-    <link rel="modulepreload" href="/access-practice-lab/src/store.js?v=a24628" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lang/ledger.js?v=c2b93e" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lang/word-encounters.js?v=9019aa" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lang/studio.js?v=fe989d" />
-    <link rel="modulepreload" href="/access-practice-lab/src/games/state.js?v=4a8d0b" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lab/listening.js?v=2e522e" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lab/meta.js?v=f8eb72" />
-    <link rel="modulepreload" href="/access-practice-lab/src/games/registry.js?v=940e04" />
-    <link rel="modulepreload" href="/access-practice-lab/src/adventures/worlds/domains.js?v=b41868" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lab/store.js?v=964b6d" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lab/tags.js?v=0584f6" />
-    <link rel="modulepreload" href="/access-practice-lab/src/journey/state.js?v=1e1f56" />
-    <link rel="modulepreload" href="/access-practice-lab/src/journey/curriculum.js?v=a74df9" />
-    <link rel="modulepreload" href="/access-practice-lab/src/acc/wida/catalog.js?v=6e6f43" />
-    <link rel="modulepreload" href="/access-practice-lab/src/acc/wida/framework.js?v=8036dd" />
-    <link rel="modulepreload" href="/access-practice-lab/src/journey/goal.js?v=82f429" />
-    <link rel="modulepreload" href="/access-practice-lab/src/vocab-curriculum/model.js?v=735dfe" />
-    <link rel="modulepreload" href="/access-practice-lab/src/vocab-curriculum/lessons.js?v=bc2907" />
-    <link rel="modulepreload" href="/access-practice-lab/src/vocab-academy/model.js?v=e3e509" />
-    <link rel="modulepreload" href="/access-practice-lab/src/vocab-academy/reading/marks.js?v=985f02" />
-    <link rel="modulepreload" href="/access-practice-lab/src/vocab-academy/contract.js?v=603678" />
-    <link rel="modulepreload" href="/access-practice-lab/src/vocab-academy/srs.js?v=de03eb" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lab/query.js?v=0d9d94" />
-    <link rel="modulepreload" href="/access-practice-lab/src/items.js?v=6d49bd" />
-    <link rel="modulepreload" href="/access-practice-lab/src/studio-ui.js?v=53d51c" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lang/rubrics.js?v=5656db" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lang/scaffolds.js?v=18c8ec" />
-    <link rel="modulepreload" href="/access-practice-lab/src/shell.js?v=5dbccd" />
-    <link rel="modulepreload" href="/access-practice-lab/src/comfort.js?v=78469d" />
-    <link rel="modulepreload" href="/access-practice-lab/src/nav.js?v=4d6a2e" />
-    <link rel="modulepreload" href="/access-practice-lab/src/acc/copy.js?v=04ebeb" />
-    <link rel="modulepreload" href="/access-practice-lab/src/register.js?v=451078" />
-    <link rel="modulepreload" href="/access-practice-lab/src/family-tour-host.js?v=5c22b1" />
-    <link rel="modulepreload" href="/access-practice-lab/src/read-page.js?v=cb45ff" />
-    <link rel="modulepreload" href="/access-practice-lab/src/voice.js?v=d2bd8c" />
-    <link rel="modulepreload" href="/access-practice-lab/src/shortcuts.js?v=49268f" />
-    <link rel="modulepreload" href="/access-practice-lab/src/search-chrome.js?v=ffcacd" />
-    <link rel="modulepreload" href="/access-practice-lab/src/platform/shellIntegration.js?v=e26fd9" />
-    <link rel="modulepreload" href="/access-practice-lab/src/platform/data/platformData.js?v=94df05" />
-    <link rel="modulepreload" href="/access-practice-lab/src/platform/services/logger.js?v=87651c" />
-    <link rel="modulepreload" href="/access-practice-lab/src/platform/role.js?v=7ec60c" />
-    <link rel="modulepreload" href="/access-practice-lab/src/platform/services/storageService.js?v=009e1a" />
-    <link rel="modulepreload" href="/access-practice-lab/src/sync.js?v=b3e398" />
-    <link rel="modulepreload" href="/access-practice-lab/src/reset.js?v=ccec8e" />
-    <link rel="modulepreload" href="/access-practice-lab/src/audio-store.js?v=d05eda" />
-    <link rel="modulepreload" href="/access-practice-lab/src/postcard-store.js?v=12b58b" />
-    <link rel="modulepreload" href="/access-practice-lab/src/intro/return-bar.js?v=2a5bfd" />
-    <link rel="modulepreload" href="/access-practice-lab/src/intro/data.js?v=b892b1" />
-    <link rel="modulepreload" href="/access-practice-lab/src/studio-video-mount.js?v=fd8e76" />
-    <link rel="modulepreload" href="/access-practice-lab/src/studio-video-routes.js?v=bdd08b" />
-    <link rel="modulepreload" href="/access-practice-lab/src/fold.js?v=61a347" />
-    <link rel="modulepreload" href="/access-practice-lab/src/views/home.js?v=20e956" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lang/adapt.js?v=61f2ee" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lang/skill-graph.js?v=4c96a8" />
-    <link rel="modulepreload" href="/access-practice-lab/src/views/home-klu.js?v=c53238" />
-    <link rel="modulepreload" href="/access-practice-lab/src/views/home-hero.js?v=02f818" />
-    <link rel="modulepreload" href="/access-practice-lab/src/quick-start.js?v=724b00" />
-    <link rel="modulepreload" href="/access-practice-lab/src/content/exhibition.js?v=23c115" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lang/exhibition.js?v=b6cfef" />
-    <link rel="modulepreload" href="/access-practice-lab/src/views/exhibition.js?v=2e77c0" />
-    <link rel="modulepreload" href="/access-practice-lab/src/views/exhibition-steps.js?v=bc81f2" />
-    <link rel="modulepreload" href="/access-practice-lab/src/practice-plan.js?v=e0ccb9" />
-    <link rel="modulepreload" href="/access-practice-lab/src/attempts.js?v=9ad8ee" />
-    <link rel="modulepreload" href="/access-practice-lab/src/class/support.js?v=04d92c" />
-    <link rel="modulepreload" href="/access-practice-lab/src/views/road.js?v=1ed93a" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lab/progress-ui.js?v=b43e0b" />
-    <link rel="modulepreload" href="/access-practice-lab/src/views/room.js?v=734b33" />
-    <link rel="modulepreload" href="/access-practice-lab/src/download/menu.js?v=99151c" />
-    <link rel="modulepreload" href="/access-practice-lab/src/road-offline.js?v=1c1837" />
-    <link rel="modulepreload" href="/access-practice-lab/src/offline-pack.js?v=f9e0a4" />
-    <link rel="modulepreload" href="/access-practice-lab/src/engagement.js?v=ee8bc3" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lang/unlocks.js?v=dbfd28" />
-    <link rel="modulepreload" href="/access-practice-lab/src/family/plan.js?v=fe5c5c" />
-    <link rel="modulepreload" href="/access-practice-lab/src/home-registry.js?v=54ef9d" />
-    <link rel="modulepreload" href="/access-practice-lab/src/views/home-panels.js?v=4da141" />
-    <link rel="modulepreload" href="/access-practice-lab/src/practice-report.js?v=afae89" />
-    <link rel="modulepreload" href="/access-practice-lab/src/views/home-start.js?v=2c85c6" />
-    <link rel="modulepreload" href="/access-practice-lab/src/journey/ui/pages-hero.js?v=ddd28b" />
-    <link rel="modulepreload" href="/access-practice-lab/src/journey/ui/pages-shared.js?v=67192c" />
-    <link rel="modulepreload" href="/access-practice-lab/src/journey/recommend.js?v=f9db2f" />
-    <link rel="modulepreload" href="/access-practice-lab/src/journey/resources.js?v=01acc9" />
-    <link rel="modulepreload" href="/access-practice-lab/src/journey/resources-data.js?v=5658b3" />
-    <link rel="modulepreload" href="/access-practice-lab/src/lang/recommend-unit.js?v=a08a82" />
-    <link rel="modulepreload" href="/access-practice-lab/src/content/guided-units.js?v=2bfbc0" />
-    <link rel="modulepreload" href="/access-practice-lab/src/acc/storage/access-db.js?v=da7c39" />
-    <link rel="modulepreload" href="/access-practice-lab/src/home-resume.js?v=513157" />
-    <link rel="modulepreload" href="/access-practice-lab/src/vocab-academy/integrations/home.js?v=567090" />
-    <link rel="modulepreload" href="/access-practice-lab/src/views/home-audience.js?v=8bb7de" />
-    <link rel="modulepreload" href="/access-practice-lab/src/sitemap-ui.js?v=08f6b5" />
-    <link rel="modulepreload" href="/access-practice-lab/src/platform/views/resourceHub.js?v=c07637" />
-    <link rel="modulepreload" href="/access-practice-lab/src/create/gate.js?v=ffb385" />
-    <link rel="modulepreload" href="/access-practice-lab/src/bcpss-hydrate.js?v=603dcd" />
-    <link rel="modulepreload" href="/shared/math-language-bridge/v2.js" />
-    <link rel="modulepreload" href="/shared/math-language-bridge/v1.js" />
-    <link rel="modulepreload" href="/shared/class-platform/contract.js" />
-    <link rel="modulepreload" href="/shared/class-platform/assignment-lifecycle.js" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/brand.js?v=af5de6" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/keep-in-view.js?v=88f120" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/components.js?v=d7e010" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/grade.js?v=84bc1f" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/util.js?v=80040e" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/bands.js?v=340c94" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/grade-focus.js?v=196386" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/recorder.js?v=9a7c91" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/audio-session.js?v=eaeeef" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/waveform.js?v=8805b0" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/speech.js?v=7057de" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/multilingual.js?v=d0b46f" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/glossary.js?v=2dcfe2" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/evidence-ui.js?v=3b5573" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lang/evidence-notebook.js?v=28c0a0" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lang/analyze.js?v=8ce4f6" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lang/errors.js?v=ba373a" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lang/lexicon.js?v=935553" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lang/text.js?v=391bde" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lang/purpose.js?v=4a86ba" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lang/klu.js?v=abe5a0" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/i18n.js?v=8c3c21" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/strings.js?v=b2c343" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/learning.js?v=8a99a6" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/audience.js?v=1aeeb5" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/present-mode.js?v=38a817" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/early/gate.js?v=7b8c3c" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/wayfinding.js?v=3c802b" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/grade-bands.js?v=f68093" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/sitemap.js?v=f887df" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/studio-app.js?v=bc50c5" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/grade-focus-ui.js?v=b66ae8" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/content.js?v=5dddfb" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/store.js?v=a24628" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lang/ledger.js?v=c2b93e" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lang/word-encounters.js?v=9019aa" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lang/studio.js?v=fe989d" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/games/state.js?v=4a8d0b" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lab/listening.js?v=2e522e" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lab/meta.js?v=f8eb72" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/games/registry.js?v=940e04" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/adventures/worlds/domains.js?v=b41868" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lab/store.js?v=964b6d" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lab/tags.js?v=0584f6" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/journey/state.js?v=1e1f56" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/journey/curriculum.js?v=a74df9" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/acc/wida/catalog.js?v=6e6f43" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/acc/wida/framework.js?v=8036dd" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/journey/goal.js?v=82f429" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/vocab-curriculum/model.js?v=735dfe" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/vocab-curriculum/lessons.js?v=bc2907" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/vocab-academy/model.js?v=e3e509" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/vocab-academy/reading/marks.js?v=985f02" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/vocab-academy/contract.js?v=603678" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/vocab-academy/srs.js?v=de03eb" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lab/query.js?v=0d9d94" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/items.js?v=6d49bd" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/studio-ui.js?v=53d51c" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lang/rubrics.js?v=5656db" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lang/scaffolds.js?v=18c8ec" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/shell.js?v=5dbccd" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/comfort.js?v=78469d" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/nav.js?v=4d6a2e" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/acc/copy.js?v=04ebeb" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/register.js?v=451078" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/family-tour-host.js?v=5c22b1" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/read-page.js?v=cb45ff" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/voice.js?v=d2bd8c" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/shortcuts.js?v=49268f" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/search-chrome.js?v=ffcacd" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/platform/shellIntegration.js?v=e26fd9" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/platform/data/platformData.js?v=94df05" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/platform/services/logger.js?v=87651c" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/platform/role.js?v=7ec60c" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/platform/services/storageService.js?v=009e1a" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/sync.js?v=b3e398" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/reset.js?v=ccec8e" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/audio-store.js?v=d05eda" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/postcard-store.js?v=12b58b" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/intro/return-bar.js?v=2a5bfd" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/intro/data.js?v=b892b1" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/studio-video-mount.js?v=fd8e76" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/studio-video-routes.js?v=bdd08b" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/fold.js?v=61a347" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/views/home.js?v=20e956" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lang/adapt.js?v=61f2ee" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lang/skill-graph.js?v=4c96a8" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/views/home-klu.js?v=c53238" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/views/home-hero.js?v=02f818" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/quick-start.js?v=724b00" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/content/exhibition.js?v=23c115" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lang/exhibition.js?v=b6cfef" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/views/exhibition.js?v=2e77c0" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/views/exhibition-steps.js?v=bc81f2" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/practice-plan.js?v=e0ccb9" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/attempts.js?v=9ad8ee" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/class/support.js?v=04d92c" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/views/road.js?v=1ed93a" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lab/progress-ui.js?v=b43e0b" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/views/room.js?v=734b33" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/download/menu.js?v=99151c" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/road-offline.js?v=1c1837" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/offline-pack.js?v=f9e0a4" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/engagement.js?v=ee8bc3" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lang/unlocks.js?v=dbfd28" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/family/plan.js?v=fe5c5c" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/home-registry.js?v=54ef9d" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/views/home-panels.js?v=4da141" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/practice-report.js?v=afae89" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/views/home-start.js?v=2c85c6" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/journey/ui/pages-hero.js?v=ddd28b" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/journey/ui/pages-shared.js?v=67192c" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/journey/recommend.js?v=f9db2f" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/journey/resources.js?v=01acc9" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/journey/resources-data.js?v=5658b3" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/lang/recommend-unit.js?v=a08a82" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/content/guided-units.js?v=2bfbc0" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/acc/storage/access-db.js?v=da7c39" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/home-resume.js?v=513157" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/vocab-academy/integrations/home.js?v=567090" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/views/home-audience.js?v=8bb7de" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/sitemap-ui.js?v=08f6b5" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/platform/views/resourceHub.js?v=c07637" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/create/gate.js?v=ffb385" />
+    <link rel="modulepreload" fetchpriority="low" href="/access-practice-lab/src/bcpss-hydrate.js?v=603dcd" />
+    <link rel="modulepreload" fetchpriority="low" href="/shared/math-language-bridge/v2.js" />
+    <link rel="modulepreload" fetchpriority="low" href="/shared/math-language-bridge/v1.js" />
+    <link rel="modulepreload" fetchpriority="low" href="/shared/class-platform/contract.js" />
+    <link rel="modulepreload" fetchpriority="low" href="/shared/class-platform/assignment-lifecycle.js" />
     <!-- lab-preload:end -->
     <script type="module" src="/access-practice-lab/src/main.js?v=1edfae"></script>
     <!-- mwb-injected:begin (Math Workbench launcher — tools/inject-math-workbench.js) -->
