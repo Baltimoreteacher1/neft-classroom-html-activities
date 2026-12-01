@@ -11,6 +11,7 @@ import { chipHtml } from "./provenance-live.js";
 import { openPrintableVocabSheet, renderVocabPracticePanel } from "./vocab-practice.js";
 import { renderConceptVisual } from "./vocab-visuals.js";
 import { wordPartsFor } from "./vocab-word-parts.js";
+import { bindWordPartsBuilder, wordPartsBuilderPanel } from "./vocab-word-parts-builder-view.js";
 
 const containerState = new WeakMap();
 
@@ -334,6 +335,7 @@ export function renderVisualVocabStudio(
                   ${v.falseFriend ? `<div class="vs-feedback is-warn">${esc(v.falseFriend)}</div>` : ""}
                   ${watch ? `<div class="vs-feedback is-warn">${esc(watch)}</div>` : ""}
                 </div>
+                ${wordPartsBuilderPanel(v.word, parts, {}, provenance?.state)}
               </article>
             `;
           })
@@ -398,6 +400,7 @@ export function renderVisualVocabStudio(
 
   if (!container.dataset.vsBound) {
     container.dataset.vsBound = "1";
+    bindWordPartsBuilder(container);
     container.addEventListener("click", (e) => {
       const s = containerState.get(container);
       if (!s) return;

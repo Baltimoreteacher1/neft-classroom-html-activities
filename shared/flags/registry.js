@@ -764,6 +764,81 @@ const registry = {
       requires: [],
     },
     {
+      key: "bcpss_word_parts_builder",
+      description:
+        "An interactive build/break-apart task over a term's word parts (de- + compose), plus a hunt for the same part across other units' vocabulary. Only shows a breakdown when the unit's own provenance state is reviewed - there is no per-term review record, so the unit's state is the only honest gate. Ships dark (default false).",
+      teacherTest:
+        "Open a reviewed unit's vocabulary, open Word Parts Builder on a term with real parts data, build it from the pieces, then confirm the hunt lists another unit sharing a part.",
+      owner: "bcpss",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "bcpss_retell_ladder",
+      description:
+        "After a listening item: retell in your own words with picture cues, then add a detail, then add a reason - each rung recorded locally only (never leaves the device) and the highest rung reached stored on-device for the future Language Snapshot feature to read. Ships dark (default false).",
+      teacherTest:
+        "Open a listening activity's Retell Ladder, record a short retell, advance a rung, and confirm the recording never left the device (no network tab activity) and the rung was stored.",
+      owner: "bcpss",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "bcpss_close_call_words",
+      description:
+        "Near-meaning word-choice tasks (flat/plane, side/face/edge): pick the more precise word and say why, in a frame. The word sets are hand-authored and ship with a human-review flag that starts false and is never set true by code - this feature flag alone does not make a set visible to students; a human must also mark the set reviewed. Ships dark (default false).",
+      teacherTest:
+        "Open Close Call Words for a unit with a human-reviewed set and confirm the task renders; confirm an unreviewed set renders nothing even with the flag on.",
+      owner: "bcpss",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "bcpss_diagram_number_shuffle",
+      description:
+        "Seeded SVG diagrams (nets, boxes, number lines) with several numeric variants per activity, so repeat plays and neighbors see different numbers. Every generated answer is recomputed by a second, independent implementation and rejected if the two disagree. Ships dark (default false).",
+      teacherTest:
+        "Open Describe the Diagram for a unit, play it twice, and confirm the numbers differ between plays while the diagram type stays the same.",
+      owner: "bcpss",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "bcpss_language_goals_portfolio",
+      description:
+        "A student picks the unit's 'I can' language goal at the start of a unit; at the end, a one-page printable portfolio compiles their best sentence, revised draft, recording count and rungs reached, plus a device-local growth view across units. Ships dark (default false).",
+      teacherTest:
+        "Open a unit's Portfolio, confirm the unit's real language can-do goal shows (not an invented one), and confirm the printable portfolio renders one page.",
+      owner: "bcpss",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
       key: "family_tonight_flow",
       description:
         "Family Practice Tonight flow: the homework page shows one problem at a time with a progress ring, large Back/Next buttons, a single More entry and a true English / Spanish / side-by-side toggle with tap-to-peek. Every other part of the page is unchanged when off; the same problems, nothing leaves the device.",

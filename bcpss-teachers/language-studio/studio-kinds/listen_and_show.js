@@ -7,6 +7,8 @@ import { listeningLadderFlag } from "./_flags.js";
 import { h, hintLadder } from "./_kit.js";
 import { choiceStage, listenControls, startKind } from "./_audio.js";
 import { listeningLadder, playCounter, transcriptToggle } from "./_listen.js";
+import { retellLadderEnabled } from "../../../shared/bcpss/retell-ladder.mjs";
+import { mountRetellLadder } from "./retell-ladder-view.js";
 
 export default function mount(root, ctx) {
   const kit = startKind(root, ctx, "listen_and_show");
@@ -24,6 +26,24 @@ export default function mount(root, ctx) {
 
   const dots = kit.dots(items.length, "Progress");
   const stage = h("div", { class: "sl-stage" });
+
+  /** Flag-gated: after the last item, retell it (own words, picture cues, add a detail, add a
+   * reason) before the activity actually finishes. items[] carries no picture-cue field today,
+   * so pictureCues is honestly empty here rather than invented. */
+  function showRetellLadder(finishNow) {
+    const continueBtn = h("button", { type: "button", class: "sl-btn", text: "Continue" });
+    stage.replaceChildren(
+      h("p", { class: "sl-prompt", text: "One more thing before you finish:" }),
+      h("div", { class: "retell-ladder-host" }),
+      continueBtn,
+    );
+    mountRetellLadder(stage.querySelector(".retell-ladder-host"), {
+      unitId: ctx.unit.id,
+      itemId: `listen_and_show:${ctx.activity?.title || ""}:${items.length - 1}`,
+      pictureCues: [],
+    });
+    continueBtn.addEventListener("click", finishNow);
+  }
   // Lab: a three-step hint ladder (a nudge, a way to think, a way to narrow down), never the answer itself.
   const hints = lab
     ? hintLadder(ctx, () => [
@@ -82,11 +102,16 @@ export default function mount(root, ctx) {
           ctx.saveState({ rungsNeeded });
         }
         if (pos + 1 >= items.length) {
-          return kit.finish(
-            missed,
-            items.length,
-            `${items.length - missed} of ${items.length} right on the first try`,
-          );
+          const finishNow = () =>
+            kit.finish(
+              missed,
+              items.length,
+              `${items.length - missed} of ${items.length} right on the first try`,
+            );
+          if (retellLadderEnabled() && ctx.unit?.id) {
+            return showRetellLadder(finishNow);
+          }
+          return finishNow();
         }
         pos++;
         show();
