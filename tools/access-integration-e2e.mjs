@@ -119,7 +119,8 @@ try {
   await page.locator("[data-question-delete]").waitFor();
   await page.locator("[data-pool-alias]").fill("Demo Alias");
   await page.locator("[data-pool-draw]").click();
-  await page.getByText("Explain one change.").waitFor();
+  // The saved question also shows in the bank list, so wait on the drawn result itself.
+  await page.locator("[data-pool-results]").getByText("Explain one change.").waitFor();
   await page.goto(`${base}/access-practice-lab/program/reports`);
   await page.locator("[data-report-export]").waitFor();
   assert.equal(await page.locator("[data-report-export]").count(), 1);
