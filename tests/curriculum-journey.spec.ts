@@ -30,6 +30,19 @@ async function enterTeacherMode(page: Page) {
   });
   await page.goto("/curriculum/");
   await expect(page.locator("body")).toHaveClass(/teacher-mode/);
+  await openShortcuts(page);
+}
+
+/** "Teach today", "Plan the week" and "Explore by unit" live in the hub's collapsed
+ * "More shortcuts" panel (curriculum/index.html). Open it so the journeys exercise the
+ * actions themselves; the specs used to click them while the panel was closed, which
+ * Playwright rightly reports as "element is not visible" (and getByRole as not found). */
+async function openShortcuts(page: Page) {
+  const shortcuts = page.locator("details.hub-quick-links");
+  if (!(await shortcuts.evaluate((d) => (d as HTMLDetailsElement).open))) {
+    await shortcuts.locator("> summary").click();
+  }
+  await expect(shortcuts).toHaveJSProperty("open", true);
 }
 
 test.describe("guide first-click journeys in Teacher Mode", () => {
@@ -87,6 +100,7 @@ test.describe("guide first-click journeys in Teacher Mode", () => {
 
   test("Explore by unit stays student-safe and jumps to the unit browser", async ({ page }) => {
     await page.goto("/curriculum/");
+    await openShortcuts(page);
     const explore = page.getByRole("link", { name: /Explore by unit/ });
     // The link used to be an in-page anchor (#interactive-hub) and now navigates
     // to the unit browser page. This test asserted the ANCHOR, so it went red on
