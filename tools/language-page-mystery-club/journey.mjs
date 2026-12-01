@@ -72,6 +72,7 @@ try {
       id: s.id,
       scenes: s.scenes.map((x) => ({
         type: x.activity.type,
+        inkStory: x.activity.inkStory || null,
         answer: x.activity.answer,
         order: x.activity.order,
       })),
@@ -123,6 +124,33 @@ try {
         }
         await page.locator("#check-order").click();
       } else if (activity.type === "writing" || activity.type === "speaking") {
+        if (activity.inkStory) {
+          await page
+            .getByRole("button", {
+              name: "Compare the crescent with the conservation sample first.",
+            })
+            .click();
+          await page
+            .getByRole("button", {
+              name: "The match proves the archivist lit and stole the lantern.",
+            })
+            .click();
+          assert.equal(
+            await page.locator("#student-response").isDisabled(),
+            true,
+            "an unsupported evidence claim keeps the written response locked",
+          );
+          await page
+            .getByRole("button", {
+              name: "The match supports wax transfer from the safety wrap; it does not show who moved the lantern.",
+            })
+            .click();
+          assert.equal(
+            await page.locator("#student-response").isDisabled(),
+            false,
+            "a supported evidence path unlocks the written explanation",
+          );
+        }
         if (activity.type === "speaking") {
           await page.locator("#record-toggle").click();
           await page.waitForFunction(() =>

@@ -64,7 +64,7 @@ export default {
       mission: "Match each number word to its meaning. Wrong matches bounce back, so keep going until all eight click!",
       tip: "Students can replay with the picture cues face-down to build recall.",
       materials: [],
-      support: { l1_2: "Match words to the picture cues first, then to the meanings.", l3_4: "Match all pairs, then say each word in a sentence aloud.", l5_6: "Match all pairs, then write one sentence that uses two words together." },
+      support: { l1_2: "Match words to the picture cues first, then to the meanings.", l3_4: "Match all pairs, then say each word in a sentence aloud.", l5_6: "Match all pairs, then use two terms to explain how signs affect an operation and justify your conclusion." },
       payload: {
         left_label: "Number word", right_label: "What it means",
         pairs: [

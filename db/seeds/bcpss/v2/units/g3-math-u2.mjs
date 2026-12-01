@@ -64,7 +64,7 @@ export default {
       mission: "Match every math word to its meaning. Keep going until all nine click!",
       tip: "Students can replay with the cue pictures covered to build recall.",
       materials: [],
-      support: { l1_2: "Match the words you know first.", l3_4: "Match all pairs, then say each word in a sentence aloud.", l5_6: "Match all pairs, then write a sentence with two of the words." },
+      support: { l1_2: "Match the words you know first.", l3_4: "Match all pairs, then say each word in a sentence aloud.", l5_6: "Match all pairs, then use two property words to explain and justify an equation strategy." },
       payload: {
         left_label: "Math word", right_label: "What it means",
         pairs: [
@@ -85,7 +85,7 @@ export default {
       mission: "Sort each equation into the property it shows, then tell your partner how you know.",
       tip: "Listen for 'because' when partners defend a sort.",
       materials: [],
-      support: { l1_2: "Sort the equations you recognize first.", l3_4: "Sort all items and say 'I put ___ here because ___.'", l5_6: "Sort all items, then write one new equation for each group." },
+      support: { l1_2: "Sort the equations you recognize first.", l3_4: "Sort all items and say 'I put ___ here because ___.'", l5_6: "Sort strategies by property, create an equation for each group, and justify why both sides remain equivalent." },
       payload: {
         categories: [{ name: "Commutative (order)" }, { name: "Associative (grouping)" }, { name: "Distributive (break apart)" }],
         items: [
@@ -100,7 +100,7 @@ export default {
       mission: "Pick the best answer for each question. Wrong picks teach you something, so read why!",
       tip: "Let teams explain each answer before the why appears.",
       materials: [],
-      support: { l1_2: "Look at the numbers first, then read the choices aloud.", l3_4: "Say why each wrong choice does not work.", l5_6: "Write your own question for a partner." },
+      support: { l1_2: "Look at the numbers first, then read the choices aloud.", l3_4: "Say why each wrong choice does not work.", l5_6: "Write a question that uses two properties, solve it in more than one way, and explain why the solutions are equivalent." },
       payload: {
         items: [
           { q: "Which equation shows the commutative property?", options: ["3 × 5 = 5 × 3", "3 × 5 = 3 + 5", "3 × 5 = 5 ÷ 3"], answer: 0, why: "The commutative property says changing the order of the factors gives the same product." },

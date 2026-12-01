@@ -54,7 +54,7 @@
     "validate:studio-answer-bias": "node tools/studio-answer-bias.test.mjs",
     "discard:generated": "bash scripts/discard-generated.sh",
     "dev": "vite",
-    "build": "npm run generate-curriculum-context && npm run generate:extra-help && npm run generate-catalog && npm run generate-plan-vocab && npm run generate-curriculum-search-index && npm run generate-download-manifest && npm run generate-curriculum-find-index && npm run generate-curriculum-launch-manifest && npm run generate:teacher-materials && node scripts/generate-retrieval-bank.mjs && node tools/canvas/build-studio-index.mjs && node tools/canvas/build-command-center.mjs && node tools/access-lab-index.mjs && node tools/sync-access-shell.mjs && node tools/scorm/build-canvas-scorm-page.mjs && node tools/inject-projects-visuals.mjs && node tools/inject-projects-solve.mjs && node tools/inject-projects-3d.mjs && node tools/inject-projects-award.mjs && node tools/inject-projects-twist.mjs && node tools/inject-projects-complete.mjs && node tools/inject-projects-check.mjs && node tools/inject-projects-discourse.mjs && node tools/inject-projects-answerkey-link.mjs && node tools/inject-projects-partner.mjs && node tools/inject-projects-declutter.mjs && node tools/build-project-identity.mjs && node tools/inject-projects-identity.mjs && node tools/sync-study-pack.mjs && node scripts/generate-printable-lesson.mjs && node tools/inject-enterprise-head.js && vite build && node tools/bundle-hub-scripts.mjs && node tools/bundle-hub-styles.mjs && node tools/bundle-access-styles.mjs && node tools/bundle-dist-modules.mjs && node tools/minify-dist-json.mjs && node tools/stamp-build.mjs && node tools/gen-access-inventory.mjs && node tools/generate-access-printables.mjs && node tools/generate-access-studio-printables.mjs && node tools/offload-dist-downloads.mjs && node tools/dedupe-dist-downloads.mjs",
+    "build": "npm run generate-curriculum-context && npm run generate:extra-help && npm run generate-catalog && npm run generate-plan-vocab && npm run generate-curriculum-search-index && npm run generate-download-manifest && npm run generate-curriculum-find-index && npm run generate-curriculum-launch-manifest && npm run generate:teacher-materials && node scripts/generate-retrieval-bank.mjs && node tools/canvas/build-studio-index.mjs && node tools/canvas/build-command-center.mjs && node tools/access-lab-index.mjs && node tools/sync-access-shell.mjs && node tools/scorm/build-canvas-scorm-page.mjs && node tools/inject-projects-visuals.mjs && node tools/inject-projects-solve.mjs && node tools/inject-projects-3d.mjs && node tools/inject-projects-award.mjs && node tools/inject-projects-twist.mjs && node tools/inject-projects-complete.mjs && node tools/inject-projects-check.mjs && node tools/inject-projects-discourse.mjs && node tools/inject-projects-answerkey-link.mjs && node tools/inject-projects-partner.mjs && node tools/inject-projects-declutter.mjs && node tools/build-project-identity.mjs && node tools/inject-projects-identity.mjs && node tools/sync-study-pack.mjs && node scripts/generate-printable-lesson.mjs && node tools/inject-enterprise-head.js && npm run build:access-whisper && vite build && node tools/bundle-hub-scripts.mjs && node tools/bundle-hub-styles.mjs && node tools/bundle-access-styles.mjs && node tools/bundle-dist-modules.mjs && node tools/minify-dist-json.mjs && node tools/stamp-build.mjs && node tools/gen-access-inventory.mjs && node tools/generate-access-printables.mjs && node tools/generate-access-studio-printables.mjs && node tools/offload-dist-downloads.mjs && node tools/dedupe-dist-downloads.mjs",
     "deploy": "node scripts/guard-deploy.js",
     "deploy:now": "bash scripts/deploy-now.sh",
     "deploy:noam": "bash scripts/deploy-noam.sh",
@@ -595,7 +595,8 @@
     "validate:bcpss": "node db/verify_bcpss.mjs --local && node functions/language-page-host.test.mjs && node functions/api-contract.test.mjs && node tools/build-bcpss-studio-index.mjs --check && node tools/validate-bcpss-activity-lessons.mjs && node tools/validate-bcpss-module-facts.mjs && node tools/validate-bcpss-studio.mjs && node scripts/audit-bcpss-content.mjs --check && node tools/validate-bcpss-writing.mjs --coverage && node tools/validate-bcpss-lessons.mjs && node tools/validate-bcpss-terms.mjs --require-glosses && node tools/bcpss-grammar-gate.mjs && node functions/_lib/bcpss/lesson-print.test.mjs && node tools/lesson-kinds.test.mjs && node --test tools/lesson-ui.test.mjs && node tools/bcpss-writing-audience-e2e.mjs && node tools/bcpss-kinds-visual.mjs",
     "validate:find": "node tools/validate-find.mjs && node scripts/generate-curriculum-find-index.mjs --check && node tools/curriculum-find.test.mjs && node tools/curriculum-find-plan.test.mjs",
     "validate:award-content": "node tools/validate-award-content.mjs",
-    "validate:family-content-compiler": "node tools/validate-family-content-compiler.mjs"
+    "validate:family-content-compiler": "node tools/validate-family-content-compiler.mjs",
+    "build:access-whisper": "node tools/build-access-whisper.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.3",
@@ -608,6 +609,7 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
+    "@huggingface/transformers": "4.3.2",
     "@neondatabase/serverless": "^1.2.1",
     "@resvg/resvg-js": "^2.6.2",
     "docx": "^9.7.1",

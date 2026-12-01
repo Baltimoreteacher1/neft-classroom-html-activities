@@ -5,7 +5,8 @@
     "clone": "git clone --depth 1 --filter=blob:none --single-branch",
     "scope": "README, root license indicators, package metadata, selected stated extension points",
     "limitations": "Not a legal opinion or full dependency/license audit; no full API compatibility or runtime evaluation.",
-    "inspection_completed": "2026-11-30"
+    "inspection_completed": "2026-12-01",
+    "reclone_audit": "All 20 entries were cloned into the isolated sibling research workspace; current clone HEADs matched these inventory commits. Root trees, README entry points, package metadata where available and root license-file locations were rechecked. See upstream-clone-audit-2026-12-01.md."
   },
   "repositories": [
     {
@@ -34,9 +35,9 @@
         "version": "0.0.0-semantically-released",
         "license": "MIT"
       },
-      "disposition": "candidate",
-      "selected_feature": "Isolated playback of .h5p archives",
-      "suitability_and_concerns": "Isolated playback of .h5p archives; requires H5P libraries/content bundle and sandbox review."
+      "disposition": "defer",
+      "selected_feature": null,
+      "suitability_and_concerns": "No validated .h5p migration or content-type license review exists; the native player already uses the platform's activity, accessibility, persistence and feedback contracts. Reconsider only for a concrete migration need."
     },
     {
       "name": "Survey and form renderer",
@@ -136,9 +137,9 @@
         "name": "pdf.js",
         "license": "Apache-2.0"
       },
-      "disposition": "candidate",
-      "selected_feature": "PDF.js APIs can support client-side preview/text extraction",
-      "suitability_and_concerns": "PDF.js APIs can support client-side preview/text extraction; product already has pinned vendored PDF.js, compare version/API before changes."
+      "disposition": "existing-capability",
+      "selected_feature": "Use the existing pinned PDF.js runtime for bounded local teacher text extraction",
+      "suitability_and_concerns": "The platform already vendors PDF.js 3.11.174 under Apache-2.0 and records the notice. The integration is bounded text extraction; no additional upstream runtime or PDF rendering engine is added."
     },
     {
       "name": "Transformers inference for JS runtimes",
@@ -226,9 +227,9 @@
         "version": "2.4.0",
         "license": "MIT"
       },
-      "disposition": "candidate",
-      "selected_feature": "Could run authored branching narrative stories",
-      "suitability_and_concerns": "Could run authored branching narrative stories; requires vetted story compiler/runtime bridge and platform assessment model mapping."
+      "disposition": "integrated-selectively",
+      "selected_feature": "Vendored inkjs@2.4.0 browser UMD (MIT) drives the branching evidence conversation in the existing Language Adventures Mystery Club Lantern case 3; runtime is lazy-loaded from the same origin and Ink state persists in the existing per-scene local progress object.",
+      "suitability_and_concerns": "One bounded case now validates the branching-dialogue gap. Exact source commit fdc440a2c5a69c1fdb1e7d9765490a06d4cd092b; local notice at language-adventures/mystery-club/vendor/INKJS-LICENSE.md. This does not establish a need to replace every native scenario/story engine; the browser bundle, story JSON, and local progress contract are tested in tools/language-adventures-ink.e2e.mjs."
     },
     {
       "name": "HTML5 game framework",
@@ -304,9 +305,9 @@
         "version": "6.1.0",
         "license": "Apache-2.0"
       },
-      "disposition": "candidate",
-      "selected_feature": "Suitable for richer chart/data activities",
-      "suitability_and_concerns": "Suitable for richer chart/data activities; chart inputs and accessible alternatives should be handled by host platform."
+      "disposition": "defer",
+      "selected_feature": null,
+      "suitability_and_concerns": "Current teacher visualizations use purpose-built charts and accessible data tables. No measured gap justifies adding ECharts; keep the accessible table alternative contract if reevaluated."
     },
     {
       "name": "Accessibility rule engine",
@@ -321,9 +322,9 @@
         "version": "4.14.1",
         "license": "MPL-2.0"
       },
-      "disposition": "candidate",
-      "selected_feature": "Useful development/CI and browser integration accessibility checks",
-      "suitability_and_concerns": "Useful development/CI and browser integration accessibility checks; findings need manual review and do not certify conformance."
+      "disposition": "existing-capability",
+      "selected_feature": "Existing development and CI accessibility checks",
+      "suitability_and_concerns": "axe-core and @axe-core/playwright are already locked development dependencies used in browser checks. They are not shipped as a student-facing production overlay; automated findings do not replace assistive-technology review."
     }
   ],
   "resolution_notes": [

@@ -94,7 +94,7 @@ export function flashRetrieval(cards, title) {
     support: SUPPORT(
       "Point to the picture or icon and say the word with your partner.",
       "Answer in a full sentence, then flip the card to check.",
-      "Answer without looking, then add one example of your own.",
+      "Define each word in your own words, then use an example to explain a unit idea.",
     ),
     payload: { cards },
   };
@@ -112,7 +112,7 @@ export function listenAndShow(items, title, firstTerm) {
     support: SUPPORT(
       "Listen once, tap, then listen again with the words showing.",
       "Listen, tap, and say the sentence back to a partner.",
-      "Tap first, then explain which clue word helped you choose.",
+      "Choose the clue word that supports your answer, then explain why another clue does not fit.",
     ),
     payload: { items },
   };
@@ -131,7 +131,7 @@ export function sentenceXray(mentor, title, ask) {
     support: SUPPORT(
       "Tap each colored chunk and listen to it.",
       "Rebuild the sentence, then name the job of each chunk.",
-      "Rebuild it, then write a new sentence with the same chunks and different content.",
+      "Rebuild it, then use its pattern in a new sentence that explains a unit idea.",
     ),
     payload: { text: mentor.text, chunks: mentor.chunks, ask },
   };
@@ -149,7 +149,7 @@ export function speakAndRecord({ prompt, frame, model, checklist }, title) {
     support: SUPPORT(
       "Say one sentence with the frame and the word bank.",
       "Say two connected sentences and use one joining word.",
-      "Say three sentences and include a reason or evidence.",
+      "Say three connected sentences, vary your linking words, and support your idea with a reason or evidence.",
     ),
     payload: { prompt, frame, model, checklist },
   };
@@ -167,7 +167,7 @@ export function exitCheck(items, canDo, title) {
     support: SUPPORT(
       "Listen to each question with the audio button, then tap an answer.",
       "Read each question, tap an answer, and read the reason.",
-      "Answer, then fix any mistake before you rate yourself.",
+      "Answer each question, check the reason, revise any error, then rate your confidence.",
     ),
     payload: { can_do: canDo, items },
   };
@@ -185,7 +185,7 @@ export function pointAndSay(items, title) {
     support: SUPPORT(
       "Point and say one word at a time.",
       "Point, say the word, and say the whole sentence.",
-      "Say the word and change the sentence to use your own idea.",
+      "Use the word in a new sentence and explain how its context shows the meaning.",
     ),
     payload: { items },
   };
@@ -203,7 +203,7 @@ export function tprCards(items, title) {
     support: SUPPORT(
       "Copy the action with a partner.",
       "Do the action on your own.",
-      "Give the command to a partner.",
+      "Give a partner the command, then explain how the action matches its meaning.",
     ),
     payload: { items },
   };
@@ -222,7 +222,7 @@ export function homeLanguageBridge(items, title) {
     support: SUPPORT(
       "Say both words with your partner.",
       "Say both words and one way they are alike or different.",
-      "Explain how the two words work in a sentence in each language.",
+      "Use both words in a sentence in each language, then compare how they work in context.",
     ),
     payload: { items },
   };
@@ -251,7 +251,7 @@ export function cognateDetective(items, title) {
     support: SUPPORT(
       "Say both words and listen for the same sounds.",
       "Sort the pairs and read the reason for each answer.",
-      "Sort the pairs, then use two of the English words in a sentence.",
+      "Sort the pairs, cite a word clue for each choice, then use two English words to explain an idea.",
     ),
     payload: { items },
   };
@@ -406,7 +406,7 @@ export function morphLab(items, title) {
     support: SUPPORT(
       "Say each word part out loud before you place it in order.",
       "Build each word, then tell a partner what the parts mean together.",
-      "Build each word, then write one more word that shares the same prefix or ending.",
+      "Build each word, explain how its parts shape meaning, then make a related word and compare.",
     ),
     payload: { items },
   };
@@ -425,7 +425,7 @@ export function paragraphBuilder({ klu, slots, connectors, checklist, model }, t
     support: SUPPORT(
       "Use the frame starter in each box and finish it with words from today's lesson.",
       "Fill all parts and connect two ideas with a joining word.",
-      "Write complete sentences in each box and add a specific example or reason.",
+      "Write a connected paragraph, vary your linking words, and support its main idea with a specific example or reason.",
     ),
     payload: { klu, slots, connectors, checklist, model },
   };
@@ -471,7 +471,7 @@ export function missionEscape({ locks, certificate }, title) {
     support: SUPPORT(
       "Listen to each lock clue with the audio button and use the Hint button if you need to narrow the choices.",
       "Read each lock clue, explain why your choice fits, and record the vault code.",
-      "Unlock all locks on the first try, then explain how each word helps answer the unit's big question.",
+      "Solve each lock, cite a clue that supports your choice, then explain how the words answer the unit's big question.",
     ),
     payload: { locks, certificate },
   };

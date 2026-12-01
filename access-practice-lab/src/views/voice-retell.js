@@ -332,7 +332,7 @@ export function retellMount(root, ctx, _I, id) {
   const host = root.querySelector("[data-retell-rehearsal]");
   if (!task || !host) return;
   const lim = REHEARSAL[task.band] || REHEARSAL["6-8"];
-  const item = { id: `voice-retell-${task.id}`, speaking: { ...lim, takes: 2 } };
+  const item = { id: `voice-retell-${task.id}`, speaking: { ...lim, takes: 2, localTranscription: true } };
   const renderer = makeSpeakingRenderer({ getStorage: openStorage })(item, {
     doc: document,
     announce,

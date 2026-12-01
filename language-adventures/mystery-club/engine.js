@@ -49,6 +49,189 @@
     developing: { label: "Developing", starter: true, example: false },
     independent: { label: "Independent", starter: false, example: false },
   };
+  let inkRuntimePromise = null;
+
+  function loadInkRuntime() {
+    if (window.inkjs?.Story) return Promise.resolve(window.inkjs);
+    if (inkRuntimePromise) return inkRuntimePromise;
+    inkRuntimePromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = new URL("vendor/inkjs-2.4.0.js", document.baseURI).href;
+      script.async = true;
+      script.onload = () =>
+        window.inkjs?.Story
+          ? resolve(window.inkjs)
+          : reject(new Error("The InkJS runtime did not initialize."));
+      script.onerror = () => reject(new Error("The local InkJS runtime could not be loaded."));
+      document.head.append(script);
+    }).catch((error) => {
+      inkRuntimePromise = null;
+      throw error;
+    });
+    return inkRuntimePromise;
+  }
+
+  function inkProgress(idx) {
+    return progressFor(active.id).answers[idx]?.inkProgress || {
+      state: null,
+      history: [],
+      choices: [],
+      complete: false,
+    };
+  }
+
+  function saveInkProgress(idx, value) {
+    const p = progressFor(active.id);
+    p.answers[idx] = { ...(p.answers[idx] || {}), inkProgress: value };
+    state.progress[active.id] = p;
+    save();
+  }
+
+  function inkAdvance(story, progress) {
+    while (story.canContinue) {
+      const line = story.Continue().trim();
+      if (line) progress.history.push(line);
+    }
+    progress.state = story.state.ToJson();
+    progress.complete = !story.canContinue && story.currentChoices.length === 0;
+  }
+
+  function renderInkTranscript(player, progress) {
+    const transcript = $(".ink-transcript", player);
+    transcript.replaceChildren();
+    for (const line of progress.history) {
+      const p = document.createElement("p");
+      p.textContent = line;
+      transcript.append(p);
+    }
+  }
+
+  function renderInkFallback(player, activity, idx, progress, reason) {
+    const choices = $(".ink-choices", player);
+    const status = $(".ink-status", player);
+    const fallback = $(".ink-fallback", player);
+    choices.replaceChildren();
+    fallback.replaceChildren();
+    fallback.hidden = false;
+    status.textContent =
+      "The interactive story is unavailable. You can still choose an evidence path and complete the explanation.";
+    const note = document.createElement("p");
+    note.className = "subtitle";
+    note.textContent = reason;
+    fallback.append(note);
+    if (Number.isInteger(progress.fallbackChoice)) {
+      const result = document.createElement("p");
+      result.className = "feedback";
+      result.textContent = activity.options[progress.fallbackChoice]?.result || "Path saved.";
+      fallback.append(result);
+      status.textContent = "Fallback evidence path saved. You may now write your explanation.";
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "small-button";
+      retry.textContent = "Try the interactive story again";
+      retry.addEventListener("click", () => {
+        saveInkProgress(idx, { state: null, history: [], choices: [], complete: false });
+        renderScene();
+      });
+      fallback.append(retry);
+      $("#student-response")?.removeAttribute("disabled");
+      $("#check-draft")?.removeAttribute("disabled");
+      $("#submit-activity")?.removeAttribute("disabled");
+      return;
+    }
+    for (const [choiceIndex, option] of activity.options.entries()) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "choice";
+      button.textContent = option.label;
+      button.addEventListener("click", () => {
+        saveInkProgress(idx, {
+          state: null,
+          history: [option.result],
+          choices: [option.label],
+          fallbackChoice: choiceIndex,
+          complete: true,
+        });
+        renderScene();
+      });
+      choices.append(button);
+    }
+  }
+
+  async function startInkActivity(activity, idx) {
+    const player = $("#ink-player");
+    if (!player || !active) return;
+    let progress = inkProgress(idx);
+    if (Number.isInteger(progress.fallbackChoice)) {
+      renderInkFallback(player, activity, idx, progress, "A saved fallback choice is stored on this device.");
+      return;
+    }
+    const storyUrl = new URL(`ink/${encodeURIComponent(activity.inkStory)}.json`, document.baseURI);
+    try {
+      const [ink, storyJson] = await Promise.all([
+        loadInkRuntime(),
+        fetch(storyUrl, { credentials: "same-origin", cache: "force-cache" }).then((response) => {
+          if (!response.ok) throw new Error(`Story file returned HTTP ${response.status}.`);
+          return response.text();
+        }),
+      ]);
+      if (!player.isConnected || !active) return;
+      const story = new ink.Story(JSON.parse(storyJson));
+      if (progress.state) story.state.LoadJson(progress.state);
+      else {
+        inkAdvance(story, progress);
+        saveInkProgress(idx, progress);
+      }
+      if (!progress.complete && !progress.history.length && !story.currentChoices.length)
+        throw new Error("The Ink story returned no text or choices.");
+      if (!player.isConnected || !active) return;
+
+      const choices = $(".ink-choices", player);
+      const status = $(".ink-status", player);
+      const fallback = $(".ink-fallback", player);
+      fallback.hidden = true;
+      renderInkTranscript(player, progress);
+      choices.replaceChildren();
+      for (const [choiceIndex, choice] of story.currentChoices.entries()) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "choice";
+        button.textContent = choice.text;
+        button.addEventListener("click", () => {
+          story.ChooseChoiceIndex(choiceIndex);
+          progress.choices.push(choice.text);
+          progress.history.push(`You chose: ${choice.text}`);
+          inkAdvance(story, progress);
+          saveInkProgress(idx, progress);
+          renderInkTranscript(player, progress);
+          choices.replaceChildren();
+          if (progress.complete) {
+            status.textContent = "Evidence path complete. You may now write your explanation.";
+            $("#student-response")?.removeAttribute("disabled");
+            $("#check-draft")?.removeAttribute("disabled");
+            $("#submit-activity")?.removeAttribute("disabled");
+            $("#student-response")?.focus();
+          } else {
+            status.textContent = "Choose the next line in the investigation.";
+            startInkActivity(activity, idx);
+          }
+        });
+        choices.append(button);
+      }
+      if (progress.complete) {
+        status.textContent = "Evidence path complete. You may now write your explanation.";
+        $("#student-response")?.removeAttribute("disabled");
+        $("#check-draft")?.removeAttribute("disabled");
+        $("#submit-activity")?.removeAttribute("disabled");
+      } else {
+        status.textContent = "Choose a line in the investigation. Your place saves on this device.";
+      }
+    } catch (error) {
+      if (player.isConnected && active)
+        renderInkFallback(player, activity, idx, progress, String(error.message || error));
+    }
+  }
+
   function init() {
     const launchParams = new URLSearchParams(location.search);
     if (["guided", "developing", "independent"].includes(launchParams.get("pathway")))
@@ -195,7 +378,7 @@
     const prev = idx > 0;
     const currentDone = p.done.includes(idx);
     const pct = Math.round((p.done.length / active.scenes.length) * 100);
-    reader.innerHTML = `<div class="reader-top"><h2>${esc(active.title)}</h2><button id="close-reader">Close case</button></div><div class="reader-progress" aria-label="Case progress"><span style="width:${pct}%"></span></div><div class="scene-layout"><div class="scene-art">${sceneSvg(sc, idx)}</div><article class="scene-content"><p class="scene-count">SCENE ${String(idx + 1).padStart(2, "0")} OF ${active.scenes.length} · ${esc(active.keyUse.toUpperCase())}</p><h1 id="reader-title" tabindex="-1">${esc(sc.title)}</h1><p class="scene-text">${esc(sc.text)}</p><div class="dialogue" aria-label="Character dialogue">${sc.dialogue.map(([who, line], i) => `<div class="speech"><span class="speaker">${esc(who)}</span><span class="speech-text">${esc(line)}</span><button class="speak-line" data-line="${i}" aria-label="Play ${esc(who)}’s line">▶ Listen</button></div>`).join("")}</div><div id="activity" class="activity"></div></article></div><div class="notebook" aria-live="polite"><h3>Evidence notebook · ${state.notebook.length} clue${state.notebook.length === 1 ? "" : "s"}</h3><div class="notebook-list">${state.notebook.length ? state.notebook.map((x) => `<span class="notebook-chip">${esc(x)}</span>`).join("") : '<span class="subtitle">Collect clues as you investigate.</span>'}</div></div><div class="reader-nav"><button id="scene-prev" class="secondary" ${prev ? "" : "disabled"}>← Previous</button><p>${currentDone ? "Scene task completed" : "Complete the activity to continue"} · ${pct}% complete</p><button id="scene-next" class="primary" ${currentDone ? "" : "disabled"}>${idx === active.scenes.length - 1 ? "Finish case" : "Next scene"} →</button></div>`;
+    reader.innerHTML = `<div class="reader-top"><h2>${esc(active.title)}</h2><button id="close-reader">Close case</button></div><div class="reader-progress" role="progressbar" aria-label="Case progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${pct}% complete"><span style="width:${pct}%"></span></div><div class="scene-layout"><div class="scene-art">${sceneSvg(sc, idx)}</div><article class="scene-content"><p class="scene-count">SCENE ${String(idx + 1).padStart(2, "0")} OF ${active.scenes.length} · ${esc(active.keyUse.toUpperCase())}</p><h1 id="reader-title" tabindex="-1">${esc(sc.title)}</h1><p class="scene-text">${esc(sc.text)}</p><div class="dialogue" aria-label="Character dialogue">${sc.dialogue.map(([who, line], i) => `<div class="speech"><span class="speaker">${esc(who)}</span><span class="speech-text">${esc(line)}</span><button class="speak-line" data-line="${i}" aria-label="Play ${esc(who)}’s line">▶ Listen</button></div>`).join("")}</div><div id="activity" class="activity"></div></article></div><div class="notebook" aria-live="polite"><h3>Evidence notebook · ${state.notebook.length} clue${state.notebook.length === 1 ? "" : "s"}</h3><div class="notebook-list">${state.notebook.length ? state.notebook.map((x) => `<span class="notebook-chip">${esc(x)}</span>`).join("") : '<span class="subtitle">Collect clues as you investigate.</span>'}</div></div><div class="reader-nav"><button id="scene-prev" class="secondary" ${prev ? "" : "disabled"}>← Previous</button><p>${currentDone ? "Scene task completed" : "Complete the activity to continue"} · ${pct}% complete</p><button id="scene-next" class="primary" ${currentDone ? "" : "disabled"}>${idx === active.scenes.length - 1 ? "Finish case" : "Next scene"} →</button></div>`;
     $("#close-reader").addEventListener("click", () => {
       reader.hidden = true;
       active = null;
@@ -301,7 +484,11 @@
       ? `<details><summary>${faded ? "Optional model" : "See a model"}</summary><p>${esc(exampleFor(a))}</p></details>`
       : "";
     const plan = languagePlan(a, active);
+    const inkDone = !a.inkStory || prev.inkProgress?.complete === true;
     let html = `<div class="activity-head"><strong>Investigation activity</strong><span class="domain-tag">${domainNames[a.domain]} · ${pathwayInfo[state.pathway].label}</span></div><p class="activity-prompt">${esc(a.prompt)}</p>${frame}<details><summary>Teacher language target</summary><p><strong>Language Expectation reference:</strong> ${esc(plan.reference)} · <strong>Key Language Use:</strong> ${esc(active.keyUse)} · <strong>Grade cluster:</strong> ${esc(plan.cluster)}</p><p><strong>Language function:</strong> ${esc(plan.function)} · <strong>Mode:</strong> ${esc(plan.mode)} (${esc(domainNames[a.domain])})</p><p><strong>Expected response:</strong> ${esc(plan.expected)}</p><p><strong>Scaffolds:</strong> Guided: ${esc(a.frame || "audio model and visual context")}; Developing: optional sentence start and vocabulary; Independent: extended response without default frames.</p><p><strong>Success evidence:</strong> ${esc(plan.success)}</p></details>`;
+    if (a.inkStory) {
+      html += `<section class="ink-challenge" id="ink-player" aria-labelledby="ink-title"><div class="ink-heading"><h3 id="ink-title">Follow the evidence</h3><button class="small-button" id="ink-restart" type="button">Restart path</button></div><p class="subtitle">Read each clue and choose what the team should say. The conversation saves on this device.</p><div class="ink-transcript" role="log" aria-live="polite" aria-relevant="additions text"></div><div class="ink-choices" role="group" aria-label="Investigation dialogue"></div><p class="ink-status" role="status">${inkDone ? "Evidence path complete. You may write your explanation." : "Loading the interactive evidence conversation…"}</p><div class="ink-fallback" hidden></div></section>`;
+    }
     if (a.type === "clue" || a.type === "notebook") {
       const clues =
         a.clues ||
@@ -317,7 +504,7 @@
       const order = prev.order || a.items.map((_, i) => i);
       html += `<p>Use Move up and Move down to arrange the cards. Keyboard and touch friendly.</p><ol class="timeline-list" id="timeline-list">${order.map((itemPos, pos) => `<li class="timeline-item" data-item="${itemPos}"><span class="domain-tag">${pos + 1}</span><p>${esc(a.items[itemPos])}</p><button data-move="-1" aria-label="Move ${esc(a.items[itemPos])} up" ${pos === 0 ? "disabled" : ""}>↑</button><button data-move="1" aria-label="Move ${esc(a.items[itemPos])} down" ${pos === order.length - 1 ? "disabled" : ""}>↓</button></li>`).join("")}</ol><button id="check-order" class="small-button primary-small">Check sequence</button>`;
     } else if (a.type === "writing" || a.type === "speaking") {
-      html += `<label for="student-response"><strong>${a.type === "speaking" ? "Rehearse your explanation" : "Write your first attempt"}</strong></label><textarea id="student-response" placeholder="${guided ? "Use the sentence support above if it helps." : "Write your response here."}">${esc(prev.draft || "")}</textarea><div class="activity-actions"><button id="read-draft" class="small-button">▶ Hear my draft</button>${a.type === "speaking" ? '<button id="record-toggle" class="small-button">● Optional microphone</button>' : ""}<button id="check-draft" class="small-button primary-small">${prev.feedback ? "Check revision" : "Get feedback"}</button></div><p class="subtitle">${a.type === "speaking" ? "Microphone is optional. You may rehearse aloud and use the self-review checklist." : "Your draft stays on this device. Feedback uses the task criteria and does not score language proficiency."}</p><div id="revision-box"></div>`;
+      html += `<label for="student-response"><strong>${a.type === "speaking" ? "Rehearse your explanation" : "Write your first attempt"}</strong></label><textarea id="student-response" placeholder="${guided ? "Use the sentence support above if it helps." : "Write your response here."}" ${inkDone ? "" : "disabled"}>${esc(prev.draft || "")}</textarea><div class="activity-actions"><button id="read-draft" class="small-button" ${inkDone ? "" : "disabled"}>▶ Hear my draft</button>${a.type === "speaking" ? '<button id="record-toggle" class="small-button">● Optional microphone</button>' : ""}<button id="check-draft" class="small-button primary-small" ${inkDone ? "" : "disabled"}>${prev.feedback ? "Check revision" : "Get feedback"}</button></div><p class="subtitle">${a.type === "speaking" ? "Microphone is optional. You may rehearse aloud and use the self-review checklist." : "Your draft stays on this device. Feedback uses the task criteria and does not score language proficiency."}</p><div id="revision-box"></div>`;
       if (prev.feedback) html += `<p class="feedback" role="status">${esc(prev.feedback)}</p>`;
     } else if (a.type === "listening") {
       html += `<button id="play-audio" class="small-button">▶ Play / replay audio</button><p class="frame"><strong>Transcript:</strong> ${esc(a.audio || a.prompt)}</p><div class="choice-list" role="group" aria-label="Listening answers">${a.options.map((o, i) => `<button class="choice" data-answer="${i}" aria-pressed="${prev.choice === i ? "true" : "false"}">${esc(o)}</button>`).join("")}</div>`;
@@ -327,7 +514,7 @@
     } else {
       html += `<div class="choice-list" role="group" aria-label="Answer choices">${a.options.map((o, i) => `<button class="choice" data-answer="${i}" aria-pressed="${prev.choice === i ? "true" : "false"}">${esc(o)}</button>`).join("")}</div>`;
     }
-    html += `${example}<div id="task-feedback" aria-live="polite">${prev.feedback && a.type !== "writing" && a.type !== "speaking" ? `<p class="feedback">${esc(prev.feedback)}</p>` : ""}</div><div class="activity-actions"><button id="submit-activity" class="small-button primary-small">${a.type === "writing" || a.type === "speaking" ? "Save response" : "Check my thinking"}</button></div>`;
+    html += `${example}<div id="task-feedback" aria-live="polite">${prev.feedback && a.type !== "writing" && a.type !== "speaking" ? `<p class="feedback">${esc(prev.feedback)}</p>` : ""}</div><div class="activity-actions"><button id="submit-activity" class="small-button primary-small" ${inkDone ? "" : "disabled"}>${a.type === "writing" || a.type === "speaking" ? "Save response" : "Check my thinking"}</button></div>`;
     box.innerHTML = html;
     box.querySelectorAll("[data-inspect]").forEach((b) =>
       b.addEventListener("click", () => {
@@ -395,6 +582,10 @@
       const q = progressFor(active.id);
       let ans = q.answers[idx] || {};
       if (a.type === "writing" || a.type === "speaking") {
+        if (a.inkStory && !ans.inkProgress?.complete) {
+          showFeedback(a, false, "Finish the evidence conversation before writing your explanation.");
+          return;
+        }
         const draft = $("#student-response").value.trim();
         if (!draft) {
           showFeedback(a, false, "Add a first attempt before checking your thinking.");
@@ -466,6 +657,13 @@
     $("#check-draft")?.addEventListener("click", () => $("#submit-activity").click());
     const record = $("#record-toggle");
     if (record) setupRecorder(record);
+    if (a.inkStory) {
+      $("#ink-restart")?.addEventListener("click", () => {
+        saveInkProgress(idx, { state: null, history: [], choices: [], complete: false });
+        renderScene();
+      });
+      startInkActivity(a, idx);
+    }
   }
   function words(s) {
     return s.trim().split(/\s+/).filter(Boolean);

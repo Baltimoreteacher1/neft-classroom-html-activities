@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "52f5f51841d7";
+const BUILD_HASH = "8da286277f29";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=45d1c12",
   "/access-practice-lab/home.css?v=9edfb6e",
@@ -228,7 +228,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/games-o.css?v=baa1f51",
   "/access-practice-lab/games-p.css?v=b26757f",
   "/access-practice-lab/labs.css?v=e08a0b1",
-  "/access-practice-lab/acc-engine.css?v=bda9488",
+  "/access-practice-lab/acc-engine.css?v=a9dfbf3",
   "/access-practice-lab/path.css?v=22804ac",
   "/access-practice-lab/scaffold.css?v=7f2c0c1",
   "/access-practice-lab/studio-labs.css?v=53b3424",
@@ -289,7 +289,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/acc/audio/listening.js?v=e1c02fc",
   "/access-practice-lab/src/acc/audio/mic-preflight.js?v=3e18cd6",
   "/access-practice-lab/src/acc/audio/speaking-machine.js?v=4503d45",
-  "/access-practice-lab/src/acc/audio/speaking-ui.js?v=19e10d4",
+  "/access-practice-lab/src/acc/audio/speaking-ui.js?v=f124ad6",
   "/access-practice-lab/src/acc/content/item-meta.js?v=2ed635f",
   "/access-practice-lab/src/acc/engine/canvas.js?v=b6e2d39",
   "/access-practice-lab/src/acc/engine/dom.js?v=c22368c",
@@ -1593,7 +1593,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/voice-ladder.js?v=2d60811",
   "/access-practice-lab/src/views/voice-listen.js?v=225807e",
   "/access-practice-lab/src/views/voice-read.js?v=8c1ecd8",
-  "/access-practice-lab/src/views/voice-retell.js?v=3865693",
+  "/access-practice-lab/src/views/voice-retell.js?v=539fc1a",
   "/access-practice-lab/src/views/voice-shadow.js?v=c167d77",
   "/access-practice-lab/src/views/voice-sounds.js?v=adfc221",
   "/access-practice-lab/src/views/voice.js?v=f072f5f",
@@ -1745,6 +1745,10 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/vocab-sets/practice.js?v=3297543",
   "/access-practice-lab/src/vocab-sets/store.js?v=72158ea",
   "/access-practice-lab/src/warmup-art.js?v=3005984",
+  "/access-practice-lab/src/whisper/local-transcription.js?v=514bea0",
+  "/access-practice-lab/src/whisper/transcription-panel.js?v=10b862b",
+  "/access-practice-lab/src/whisper/transformers-adapter.js?v=29e608b",
+  "/access-practice-lab/src/whisper/whisper-worker.js?v=183047f",
   "/access-practice-lab/src/word-goal.js?v=ad23f23",
   "/access-practice-lab/src/word-sprint.js?v=042a862",
   "/access-practice-lab/content/alignment-index.json",

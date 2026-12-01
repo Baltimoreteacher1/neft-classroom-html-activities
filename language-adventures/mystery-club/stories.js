@@ -1465,24 +1465,27 @@ window.MYSTERY_STORIES = [
           ["Zara", "We can revise an inference when new evidence explains it better."],
         ],
         activity: {
-          type: "branch",
-          domain: "speaking",
-          prompt: "How should the team revise its explanation?",
+          type: "writing",
+          domain: "writing",
+          inkStory: "lantern-wax-revision",
+          prompt:
+            "After the investigation, write a careful explanation of what the matching wax sample supports and what it cannot prove.",
+          frame:
+            "The matching wax supports ___ because ___. It does not prove ___, so the team should ___.",
+          criteria: [
+            "Name the matching wax sample as evidence",
+            "Explain how it supports wax transfer from the safety wrap",
+            "State that the match does not identify who moved the lantern",
+          ],
           options: [
             {
               label:
-                "The wax may have transferred during the safety wrap; compare the sample before concluding.",
+                "The match supports wax transfer from the safety wrap; it does not show who moved the lantern.",
               result:
-                "The wax sample matches the conservation wrap. This explains the crescent without requiring the lantern to be lit in the reading room.",
+                "The matching wax supports a transfer from the safety wrap, while the person who moved the lantern remains unknown.",
             },
-            {
-              label: "Keep the first theory because the wax felt warm.",
-              result:
-                "Warmth alone cannot establish that the lantern was lit. Zara adds the matching wax sample as a new source to consider.",
-            },
+            { label: "The match proves the archivist lit and stole the lantern.", result: "A matching sample cannot identify who moved the lantern." },
           ],
-          feedback:
-            "The matching wax sample gives a testable alternative explanation. The warmth remains an observation, while its cause is revised.",
           evidence: "Revise an inference in response to corroborating evidence.",
         },
       },

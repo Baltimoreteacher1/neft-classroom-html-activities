@@ -754,6 +754,25 @@ mark.acc-hl-green {
   border-radius: var(--acc-radius);
   background: var(--acc-surface);
 }
+
+.acc-local-transcription {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--acc-line, #b8c8d7);
+  border-radius: 0.75rem;
+  background: var(--acc-surface, #f5f8fb);
+}
+.acc-local-transcription h4,
+.acc-local-transcription p { margin: 0; }
+.acc-local-transcription textarea { width: 100%; min-height: 7rem; padding: 0.75rem; font: inherit; }
+.acc-local-transcription progress { width: 100%; min-height: 0.8rem; }
+.acc-local-transcription button,
+.acc-local-transcription select,
+.acc-local-transcription textarea { max-width: 100%; }
+.acc-local-transcription .acc-actions { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+.acc-local-transcription .acc-btn { white-space: normal; overflow-wrap: anywhere; text-align: center; }
 .acc-speak[data-state="RECORDING"] .acc-speak-stage {
   border-color: var(--acc-error);
   box-shadow: inset 0 0 0 2px var(--acc-error);

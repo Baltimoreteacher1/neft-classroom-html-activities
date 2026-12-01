@@ -199,7 +199,7 @@ export default {
       mission: "Pick the right word for each gap in the archive story.",
       tip: "Three bank words are extras; children decide which words do not fit.",
       materials: [],
-      support: { l1_2: "Read the sentence and look at the picture cue.", l3_4: "Fill the gaps, then read the story aloud.", l5_6: "Fill the gaps, then add one more sentence about the past." },
+      support: { l1_2: "Read the sentence and look at the picture cue.", l3_4: "Fill the gaps, then read the story aloud.", l5_6: "Complete each gap, then write two connected sentences explaining how the event changed the community." },
       payload: {
         text: "A {1} studies the past. She finds a {2} from 1960. It is a {3} because it was made then. She also reads a {4} about a changemaker's life. This helps her see what happened.",
         answers: ["historian", "photograph", "primary source", "biography"],

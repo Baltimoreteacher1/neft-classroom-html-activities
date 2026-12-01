@@ -948,6 +948,76 @@ function chart(id, config) {
       ...config.options,
     },
   });
+  renderChartDataTable(ctx, config);
+}
+function renderChartDataTable(canvas, config) {
+  const wrap = canvas.closest(".chart-wrap");
+  const oldTable = wrap?.nextElementSibling;
+  if (!wrap || !window.DataStudioChartAccessibility) return;
+  if (oldTable?.classList.contains("chart-data")) oldTable.remove();
+
+  const model = window.DataStudioChartAccessibility.tableModel(
+    config,
+    document.documentElement.lang || "en",
+  );
+  const spanish = document.documentElement.lang.toLowerCase().startsWith("es");
+  const title = canvas.closest(".card")?.querySelector(".card-title")?.textContent?.trim() ||
+    (spanish ? "Gráfico" : "Chart");
+  const openLabel = spanish ? "Ver datos del gráfico en una tabla" : "View chart data as a table";
+  const details = document.createElement("details");
+  details.className = "chart-data";
+  details.id = `${canvas.id}-accessible-data`;
+  const summary = document.createElement("summary");
+  summary.textContent = openLabel;
+  details.append(summary);
+
+  if (!model.rows.length) {
+    const empty = document.createElement("p");
+    empty.className = "chart-data-empty";
+    empty.textContent = spanish ? "No hay datos para mostrar." : "There is no chart data to display.";
+    details.append(empty);
+  } else {
+    const tableWrap = document.createElement("div");
+    tableWrap.className = "table-wrap chart-data-table-wrap";
+    const tableElement = document.createElement("table");
+    tableElement.className = "chart-data-table";
+    const caption = document.createElement("caption");
+    caption.textContent = `${spanish ? "Datos de" : "Data for"} ${title}`;
+    tableElement.append(caption);
+
+    const head = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+    for (const label of model.headers) {
+      const cell = document.createElement("th");
+      cell.scope = "col";
+      cell.textContent = String(label);
+      headerRow.append(cell);
+    }
+    head.append(headerRow);
+    tableElement.append(head);
+
+    const body = document.createElement("tbody");
+    for (const values of model.rows) {
+      const row = document.createElement("tr");
+      values.forEach((value, index) => {
+        const cell = document.createElement(index === 0 ? "th" : "td");
+        if (index === 0) cell.scope = "row";
+        cell.textContent = String(value ?? "—");
+        row.append(cell);
+      });
+      body.append(row);
+    }
+    tableElement.append(body);
+    tableWrap.append(tableElement);
+    details.append(tableWrap);
+  }
+
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute(
+    "aria-label",
+    `${title}. ${spanish ? "Abre la tabla de datos que sigue para consultar los valores." : "Open the following data table to read the chart values."}`,
+  );
+  wrap.insertAdjacentElement("afterend", details);
 }
 function initCharts() {
   Object.values(state.charts).forEach((c) => c.destroy());

@@ -16,6 +16,7 @@ const SESSIONS = {
   meet: {
     title: (a, b) => `Meet ${q(a)} and ${q(b)}`,
     fn: "define key words and use them in a sentence",
+    stretch: "define key words in context and give a clear example",
     forms: ["present tense", "noun phrases"],
     interact: "talk_cards",
     mode: "Interpretive",
@@ -23,6 +24,7 @@ const SESSIONS = {
   say: {
     title: (a) => `Say it with ${q(a)}`,
     fn: "use key words in complete spoken sentences",
+    stretch: "use key words in complete sentences and add a reason",
     forms: ["subject + verb sentences", "key unit words"],
     interact: "talk_cards",
     mode: "Expressive",
@@ -30,6 +32,7 @@ const SESSIONS = {
   notice: {
     title: () => "Notice how the sentence works",
     fn: "explain how a mentor sentence is built and use its pattern to explain a unit idea",
+    stretch: "explain how a mentor sentence works and use its pattern for a unit idea",
     forms: ["sentence chunks", "joining words", "unit vocabulary"],
     interact: "sentence_combine",
     mode: "Interpretive",
@@ -37,6 +40,7 @@ const SESSIONS = {
   connect: {
     title: (a) => `Join ideas around ${q(a)}`,
     fn: "connect two unit ideas with a word that shows their relationship",
+    stretch: "connect two unit ideas and explain how they are related",
     forms: ["unit-specific connectors", "compound or complex sentences"],
     interact: "sentence_combine",
     mode: "Expressive",
@@ -44,6 +48,7 @@ const SESSIONS = {
   fix: {
     title: () => "Find and fix the mistake",
     fn: "revise an unclear or inaccurate sentence so its meaning is precise",
+    stretch: "revise an unclear sentence and explain how the change helps",
     forms: ["word choice", "sentence structure"],
     interact: "error_analysis",
     mode: "Interpretive",
@@ -51,6 +56,7 @@ const SESSIONS = {
   sort: {
     title: (a) => `Sort and explain with ${q(a)}`,
     fn: "sort unit ideas into meaningful groups and explain the evidence for each choice",
+    stretch: "sort unit ideas into groups and support each choice with evidence",
     forms: ["category words", "evidence and explanation"],
     interact: "word_sort",
     mode: "Expressive",
@@ -58,6 +64,7 @@ const SESSIONS = {
   info: {
     title: () => "Ask and answer to find the facts",
     fn: "ask and answer questions to share information",
+    stretch: "ask and answer questions, then support an answer with evidence",
     forms: ["question forms", "answer frames"],
     interact: "info_gap",
     mode: "Expressive",
@@ -65,6 +72,7 @@ const SESSIONS = {
   read: {
     title: () => "Read like a detective",
     fn: "find language evidence in a short text",
+    stretch: "find evidence in a short text and explain what it shows",
     forms: ["text evidence", "reference words"],
     interact: "read_annotate",
     mode: "Interpretive",
@@ -72,6 +80,7 @@ const SESSIONS = {
   retell: {
     title: () => "Listen and retell",
     fn: "sequence and retell key ideas accurately in your own words",
+    stretch: "retell key ideas in order and explain the evidence for your account",
     forms: ["sequence signal words", "precise unit nouns"],
     interact: "dictogloss",
     mode: "Interpretive",
@@ -79,6 +88,7 @@ const SESSIONS = {
   order: {
     title: (a) => `Put the ideas in order with ${q(a)}`,
     fn: "sequence steps, events, or ideas with signal words",
+    stretch: "sequence steps or ideas and explain their order",
     forms: ["first, next, then, finally", "time or process language"],
     interact: "unscramble",
     mode: "Expressive",
@@ -86,6 +96,7 @@ const SESSIONS = {
   proof: {
     title: (a) => `Give a reason for ${q(a)}`,
     fn: "support a claim with relevant evidence and explain how the evidence fits",
+    stretch: "support a claim with evidence and explain how it fits",
     forms: ["claim + evidence + reasoning", "because / therefore"],
     interact: "talk_cards",
     mode: "Expressive",
@@ -93,6 +104,7 @@ const SESSIONS = {
   show: {
     title: () => "Show what you know",
     fn: "explain the unit's big idea in your own words",
+    stretch: "explain the unit's big idea and support it with evidence",
     forms: ["connected sentences", "precise vocabulary"],
     interact: "talk_cards",
     mode: "Expressive",
@@ -404,8 +416,8 @@ function buildLesson({ unit, studio, klu, seq, kind, focus, review }) {
       forms: sess.forms,
       by_level: {
         l1_2: `I can use a word bank and a sentence frame to say one unit fact with ${q(t1)}.`,
-        l3_4: `I can use ${q(t1)} and ${q(t2)} in two connected sentences that answer the unit question.`,
-        l5_6: `I can ${sess.fn} with precise unit words and relevant evidence.`,
+        l3_4: `I can use ${q(t1)} and ${q(t2)} in two linked sentences that answer the unit question.`,
+        l5_6: `I can ${sess.stretch}.`,
       },
     },
     standards: unit.core_standards || [],

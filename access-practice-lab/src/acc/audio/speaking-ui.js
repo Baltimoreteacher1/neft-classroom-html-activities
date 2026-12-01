@@ -7,6 +7,7 @@ import { waveformSVG } from "../../waveform.js";
 import { Capture } from "./capture.js";
 import { MicPreflight, PREFLIGHT_MESSAGES } from "./mic-preflight.js";
 import { SpeakingMachine } from "./speaking-machine.js";
+import { createTranscriptionPanel } from "../../whisper/transcription-panel.js";
 
 const BARS = 32;
 
@@ -28,6 +29,8 @@ export function makeSpeakingRenderer({ getStorage, env = globalThis }) {
     let machine = null;
     let loop = 0;
     let url = null;
+    let transcriptionPanel = null;
+    let transcriptionTakeId = "";
     const ring = new Array(BARS).fill(0);
     const meter = h(doc, "meter", { class: "acc-meter", min: "0", max: "1", value: "0", "aria-label": "Microphone level" });
     const micMsg = h(doc, "p", { class: "acc-mic-msg", role: "status", "aria-live": "polite", text: PREFLIGHT_MESSAGES.idle });
@@ -133,6 +136,14 @@ export function makeSpeakingRenderer({ getStorage, env = globalThis }) {
             if (machine.takesLeft > 0) row.append(goBtn(`Record again (${machine.takesLeft} left)`, "speak-again", () => machine.rerecord(), false));
             row.append(goBtn("Use this recording", "speak-use", () => machine.useTake()));
             kids.push(row);
+            if (cfg.localTranscription === true && snap.take?.blob) {
+              if (!transcriptionPanel || transcriptionTakeId !== snap.take.id) {
+                transcriptionPanel?.destroy();
+                transcriptionPanel = createTranscriptionPanel({ doc, audioBlob: snap.take.blob });
+                transcriptionTakeId = snap.take.id;
+              }
+              kids.push(transcriptionPanel.element);
+            }
           } else {
             kids.push(h(doc, "div", { class: "acc-state is-warn", role: "group", "aria-label": "Confirm submission" }, h(doc, "p", { text: "Submit this recording? You cannot change it after you submit." }), h(doc, "div", { class: "acc-actions" }, goBtn("Yes, submit", "speak-confirm", async () => (await machine.confirm()) && finishSubmitted()), goBtn("Go back", "speak-back", () => machine.back(), false))));
           }
@@ -140,6 +151,11 @@ export function makeSpeakingRenderer({ getStorage, env = globalThis }) {
         }
         default:
           break;
+      }
+      if (snap.state !== "REVIEWING" || cfg.localTranscription !== true) {
+        transcriptionPanel?.destroy();
+        transcriptionPanel = null;
+        transcriptionTakeId = "";
       }
       stage.replaceChildren(...(error ? [error] : []), ...kids);
     }
@@ -174,6 +190,8 @@ export function makeSpeakingRenderer({ getStorage, env = globalThis }) {
       focus: () => (preflight.ready ? stage.querySelector("button") : micBtn)?.focus(),
       destroy() {
         stopLoop();
+        transcriptionPanel?.destroy();
+        transcriptionPanel = null;
         machine?.destroy();
         preflight.destroy();
         if (url) URL.revokeObjectURL(url);
