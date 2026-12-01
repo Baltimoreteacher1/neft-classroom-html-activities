@@ -1704,4 +1704,15 @@ body:has(.reading-hero) .sg-panel { scroll-margin-top: 80px; }
 .sgb-feedback.is-right{border-left:5px solid var(--sg-good);padding-left:12px}
 .sgp-hint-btn,.sgp-steps-btn{border-color:var(--sg-amber)}
 .sgp-revise{padding:12px 14px;border-radius:var(--sg-radius-sm);background:#fff8e8;border:1px solid #f0d9a0}
-@media (prefers-reduced-motion:reduce){.sg-panel:not([hidden]),.sgp-card.is-right{animation:none}}
+/* ── Visual & image presentation upgrades (2026-12-01) ── */
+.sg-hero-mark.has-theme,.sg-hero-mark.has-art{padding:10px;border:1.5px solid color-mix(in srgb,var(--sg-cobalt) 20%,var(--sg-line));border-radius:var(--sg-radius);background:#fff;box-shadow:var(--sg-lift)}
+.sg-hero-mark svg,.sg-hero-mark img{border-radius:calc(var(--sg-radius-sm) + 2px)}
+.sg-vcard{transition:transform .16s ease,border-color .16s ease}
+.sg-vcard:hover{transform:translateY(-2px);border-color:var(--sg-cobalt)}
+.sg-vcard-picture{border:1px solid var(--sg-line);border-radius:var(--sg-radius-sm);overflow:hidden}
+.sgb-figure,.sgp-figure{margin:12px 0 14px;padding:14px 16px;border:1.5px solid #d5e2f0;border-radius:var(--sg-radius-sm);background:#f9fbfe}
+.sgb-figure svg,.sgp-figure svg{display:block;max-width:100%;height:auto;margin:0 auto}
+.sgb-figure figcaption,.sgp-figure figcaption{margin-top:8px;font-size:14px;font-weight:600;color:var(--sg-muted);text-align:center}
+.sgm-build{border-left:6px solid var(--sg-teal)!important}
+.sgm-toggle:hover{background:#eef5ff;border-color:var(--sg-cobalt-deep)}
+@media (prefers-reduced-motion:reduce){.sg-panel:not([hidden]),.sgp-card.is-right,.sg-vcard{animation:none;transition:none}}

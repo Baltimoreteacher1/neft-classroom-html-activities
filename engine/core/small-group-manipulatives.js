@@ -9,6 +9,12 @@
 // depends on drag-and-drop. Motion respects prefers-reduced-motion (CSS below).
 // Tools are built lazily on first open: a studio holds ~10 figure cards.
 
+import {
+  ALGEBRA_SHAPE_CSS,
+  algebraTileTool,
+  isAlgebraicFigure,
+  shapeAreaTool,
+} from "./small-group-manipulatives-algebra.js";
 import { coordinatePlane, factorTreeBuilder } from "./small-group-manipulatives-plane.js";
 import { el, esc } from "./small-group-ui.js";
 
@@ -475,15 +481,34 @@ const TOOLS = {
   hundredGrid: ["Percent grid", hundredGridTool],
   dotPlot: ["Dot plot", dotPlotTool],
   balance: ["Equation balance", balanceTool],
-  areaModel: ["Area builder", boxTool],
+  areaModel: [
+    "Area builder",
+    (fig) => (isAlgebraicFigure(fig) ? algebraTileTool(fig, "distributive") : boxTool(fig)),
+  ],
   prism: ["Box builder", boxTool],
   ratioTable: ["Double number line", doubleLineTool],
   coordGrid: ["Coordinate plane", coordinatePlane],
   factorTree: ["Factor tree builder", factorTreeBuilder],
+  table: [
+    "Algebra tiles & properties lab",
+    (fig) => (isAlgebraicFigure(fig) ? algebraTileTool(fig, "combine") : null),
+  ],
+  shape: ["Shape area explorer", shapeAreaTool],
 };
 
 /** Kinds that have a manipulative — used by the Build stage and the verification ledger. */
 export const MANIPULATIVE_KINDS = Object.keys(TOOLS);
+
+function resolveToolEntry(fig) {
+  const entry = TOOLS[fig?.kind];
+  if (!entry) return null;
+  const [defaultName, make] = entry;
+  const name =
+    fig?.kind === "areaModel" && isAlgebraicFigure(fig)
+      ? "Distributive area & algebra tiles"
+      : defaultName;
+  return [name, make];
+}
 
 /**
  * A "Try it with a model" disclosure for a figure, or null when the figure has no tool.
@@ -491,18 +516,20 @@ export const MANIPULATIVE_KINDS = Object.keys(TOOLS);
  * @param {{key?: string, store?: any, open?: boolean}} [opts]
  */
 export function manipulativeFor(fig, { key, store, open = false } = {}) {
-  const entry = TOOLS[fig?.kind];
+  const entry = resolveToolEntry(fig);
   if (!entry) return null;
   const [name, make] = entry;
   // Build once, up front: a figure whose data a tool cannot use (a ratio table with a "?" in
   // its first column, a non-integer box) gets no toggle at all rather than a button that
   // opens onto nothing.
-  let tool = null;
-  try {
-    tool = make(fig);
-  } catch {
-    tool = null;
-  }
+  const buildTool = () => {
+    try {
+      return make(fig);
+    } catch {
+      return null;
+    }
+  };
+  let tool = buildTool();
   if (!tool) return null;
   const wrap = el("div", "sgm");
   const toggle = /** @type {HTMLButtonElement} */ (
@@ -512,10 +539,22 @@ export function manipulativeFor(fig, { key, store, open = false } = {}) {
   toggle.setAttribute("aria-expanded", "false");
   const body = el("div", "sgm-body");
   body.hidden = true;
-  body.appendChild(tool);
+  const bar = el("div", "sgm-headbar");
+  bar.appendChild(el("span", "sgm-headbar-title", `Interactive model · ${esc(name)}`));
+  const reset = /** @type {HTMLButtonElement} */ (el("button", "btn ghost sgm-reset", "↺ Reset"));
+  reset.type = "button";
+  reset.addEventListener("click", () => {
+    const fresh = buildTool();
+    if (!fresh) return;
+    tool.replaceWith(fresh);
+    tool = fresh;
+  });
+  bar.appendChild(reset);
+  body.append(bar, tool);
   const show = (on) => {
     body.hidden = !on;
     toggle.setAttribute("aria-expanded", String(on));
+    toggle.textContent = on ? `🧩 Hide model: ${name}` : `🧩 Try it with a model: ${name}`;
     if (key) store?.set(key, on);
   };
   toggle.addEventListener("click", () => show(body.hidden));
@@ -534,6 +573,7 @@ export function createBuildModel(config, { store } = {}) {
   const walk = (o) => {
     if (found || !o || typeof o !== "object") return;
     if (typeof o.kind === "string" && TOOLS[o.kind] && o.kind !== "ratioTable") {
+      if (o.kind === "table" && !isAlgebraicFigure(o)) return;
       found = o;
       return;
     }
@@ -557,10 +597,14 @@ export function createBuildModel(config, { store } = {}) {
 }
 
 export const MANIPULATIVE_CSS = `
-.sgm{margin:6px 0 14px}
-.sgm-toggle{min-height:44px}
-.sgm-body{margin-top:10px;padding:14px;border:2px solid var(--sg-line);border-radius:var(--sg-radius-sm);background:linear-gradient(180deg,#fff,var(--sg-soft))}
+.sgm{margin:8px 0 16px}
+.sgm-toggle{min-height:44px;border-width:2px!important;font-weight:700}
+.sgm-body{margin-top:10px;padding:16px;border:2px solid var(--sg-line);border-radius:var(--sg-radius-sm);background:linear-gradient(180deg,#fff,var(--sg-soft))}
 .sgm-body[hidden]{display:none!important}
+.sgm-headbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--sg-line)}
+.sgm-headbar-title{font-size:13px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--sg-muted)}
+.sgm-reset{min-height:44px;padding:6px 12px;font-size:14px;font-weight:700}
+${ALGEBRA_SHAPE_CSS}
 .sgm-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
 .sgm-svg{display:block;width:100%;max-width:640px;height:auto;touch-action:none}
 .sgm-axis{stroke:var(--sg-deep,#0b2540);stroke-width:3;stroke-linecap:round}

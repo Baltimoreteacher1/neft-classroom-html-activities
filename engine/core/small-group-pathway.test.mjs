@@ -15,7 +15,7 @@ import {
 test("five stages, 15–20 minutes for every variant", () => {
   assert.deepEqual(
     STAGES.map((s) => s.label),
-    ["Launch & Notice", "Build Understanding", "Solve Together", "Your Turn", "Prove It"],
+    ["Key Words", "Build Understanding", "Solve Together", "Your Turn", "Prove It"],
   );
   for (const v of ["group1", "group2", "catchup"]) {
     const t = totalMinutes(v);

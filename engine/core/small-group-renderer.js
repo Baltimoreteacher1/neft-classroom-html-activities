@@ -27,7 +27,6 @@ import { createEvidenceSummary } from "./small-group-evidence-summary.js";
 import { createMisconceptionCard, createTeacherEvidenceConsole } from "./small-group-innovation.js";
 import { createInvestigation } from "./small-group-investigate.js";
 import { createApplyLab, figureBlock } from "./small-group-labs.js";
-import { createLaunchCard } from "./small-group-launch.js";
 import { createBuildModel } from "./small-group-manipulatives.js";
 import { installSmallGroupPassport } from "./small-group-passport.js";
 import { stageById, variantOf } from "./small-group-pathway.js";
@@ -760,7 +759,6 @@ function renderStudio(config) {
     };
   };
   const buildModel = createBuildModel(config, { store });
-  const launchCard = createLaunchCard(config, { store });
   const investigation = createInvestigation(config, { store });
   const together = createTogetherSection(
     config,
@@ -776,7 +774,7 @@ function renderStudio(config) {
   const evidenceSummary = createEvidenceSummary(config, store);
 
   const tabSteps = [
-    stage("sg-tab-words", [launchCard, vocab]),
+    stage("sg-tab-words", [vocab]),
     stage("sg-tab-learn", [build, buildModel, models]),
     stage("sg-tab-together", [together]),
     stage("sg-tab-own", [own]),

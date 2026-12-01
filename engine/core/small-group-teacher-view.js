@@ -38,11 +38,6 @@ function section(title, html, open = false) {
 export function discussionPrompts(config, facilitation) {
   const out = [];
   const add = (label, text) => text && out.push(`${label}: ${text}`);
-  add(
-    "Launch",
-    config.noticeAndWonder?.noticeStarters?.[0] &&
-      "Ask what students notice before naming the math.",
-  );
   add("Build", facilitation?.teacherMoves?.ask);
   add("Talk", config.launch?.practice?.talk?.prompt);
   add("Turn and talk", config.turnAndTalk?.question);
@@ -55,7 +50,7 @@ export function discussionPrompts(config, facilitation) {
 }
 
 const FORMATIVE = [
-  "Launch & Notice: listen for quantities named before numbers.",
+  "Key Words: have students name each term in their own words before moving to the model.",
   "Solve Together: every student explains one step aloud.",
   "Your Turn: watch the first miss; it names the misconception.",
   "Prove It: first try counts; no hints before the first answer.",

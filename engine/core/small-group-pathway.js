@@ -1,5 +1,5 @@
 // Small-group pathway — the ONE definition of the five-stage lesson every Group 1,
-// Group 2 and catch-up studio runs: Launch & Notice → Build Understanding →
+// Group 2 and catch-up studio runs: Key Words → Build Understanding →
 // Solve Together → Your Turn → Prove It. The renderer, the tab rail, the Teacher
 // View and the evidence summary all read it; nothing else restates a stage name
 // or a minute count.
@@ -10,10 +10,10 @@
 export const STAGES = [
   {
     id: "sg-tab-words",
-    key: "launch",
-    label: "Launch & Notice",
-    labelEs: "Observa",
-    sub: "Look, wonder, key words",
+    key: "words",
+    label: "Key Words",
+    labelEs: "Palabras clave",
+    sub: "Review key math words",
     minutes: { group1: 3, group2: 2, catchup: 3 },
   },
   {

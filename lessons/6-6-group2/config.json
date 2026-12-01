@@ -209,9 +209,9 @@
       "image": "/assets/vocab-images/like-terms.svg",
       "examples": [
         {
-          "text": "3x + 2x and 5x",
+          "text": "3(x + 4) and 3x + 12",
           "isExample": true,
-          "why": "They give the same value for every number x."
+          "why": "The Distributive Property shows they give the same value for every x."
         },
         {
           "text": "2x + 6 and 8x",
@@ -455,14 +455,14 @@
       }
     },
     "build": {
-      "todayIdea": "Two expressions are equivalent only if they match for every value. One value that does not match proves they are not.",
-      "todayIdeaEs": "Dos expresiones son equivalentes solo si coinciden para cualquier valor. Un valor que no coincide demuestra que no lo son.",
+      "todayIdea": "Prove expressions are equivalent with like terms and the Distributive, Commutative, and Associative Properties.",
+      "todayIdeaEs": "Demuestra que las expresiones son equivalentes con términos semejantes y las propiedades distributiva, conmutativa y asociativa.",
       "examples": [
         {
-          "title": "Example · One test is not enough",
-          "titleEs": "Ejemplo · Una prueba no es suficiente",
-          "problem": "Jon tests x = 1. He gets 8 for 2x + 6 and 8 for 8x. He says the expressions are equivalent. Is he right?",
-          "problemEs": "Jon prueba con x = 1. Obtiene 8 para 2x + 6 y 8 para 8x. Dice que las expresiones son equivalentes. ¿Tiene razón?",
+          "title": "Example 1 · One test is not enough",
+          "titleEs": "Ejemplo 1 · Una prueba no es suficiente",
+          "problem": "Jon tests x = 1. He gets 8 for 2x + 6 and 8 for 8x. He says they are equivalent. Is he right?",
+          "problemEs": "Jon prueba con x = 1. Obtiene 8 para 2x + 6 y 8 para 8x. Dice que son equivalentes. ¿Tiene razón?",
           "figure": {
             "kind": "table",
             "headers": [
@@ -501,65 +501,110 @@
                 "2 × 2 + 6 = 10",
                 "8 × 2 = 16"
               ],
-              "why": "10 and 16 are different. One value that does not match is enough.",
-              "whyEs": "10 y 16 son diferentes. Basta con un valor que no coincida."
+              "why": "10 and 16 are different. One value that fails proves they are not equivalent.",
+              "whyEs": "10 y 16 son diferentes. Un valor que falla demuestra que no son equivalentes."
             },
             {
-              "do": "Look for like terms in 2x + 6.",
-              "doEs": "Busca términos semejantes en 2x + 6.",
+              "do": "Check whether 2x and 6 are like terms.",
+              "doEs": "Revisa si 2x y 6 son términos semejantes.",
               "math": "2x + 6",
-              "why": "2x has a variable and 6 does not. They are not like terms, so they cannot combine.",
-              "whyEs": "2x tiene variable y 6 no. No son términos semejantes, así que no se pueden combinar."
+              "why": "2x has a variable and 6 does not, so they cannot combine.",
+              "whyEs": "2x tiene variable y 6 no, así que no se pueden combinar."
             }
           ],
-          "answer": "Jon is not right. The expressions match at x = 1 but not at x = 2, so they are not equivalent.",
-          "answerEs": "Jon no tiene razón. Las expresiones coinciden en x = 1 pero no en x = 2, así que no son equivalentes."
+          "answer": "Jon is not right. They match at x = 1 but not at x = 2, so they are not equivalent.",
+          "answerEs": "Jon no tiene razón. Coinciden en x = 1 pero no en x = 2, así que no son equivalentes."
+        },
+        {
+          "title": "Example 2 · Distribute, reorder, and regroup",
+          "titleEs": "Ejemplo 2 · Distribuye, reordena y reagrupa",
+          "problem": "Prove that 2(3x + 5) + x is equivalent to 7x + 10 using properties of operations.",
+          "problemEs": "Demuestra que 2(3x + 5) + x es equivalente a 7x + 10 usando propiedades de operaciones.",
+          "figure": {
+            "kind": "areaModel",
+            "rows": [
+              "2"
+            ],
+            "cols": [
+              "3x",
+              "+ 5"
+            ],
+            "cells": [
+              [
+                "6x",
+                "10"
+              ]
+            ],
+            "caption": "Distribute 2 first, then reorder and group like terms.",
+            "captionEs": "Distribuye el 2 primero, luego reordena y agrupa términos semejantes."
+          },
+          "steps": [
+            {
+              "do": "Use the Distributive Property on 2(3x + 5).",
+              "doEs": "Usa la propiedad distributiva en 2(3x + 5).",
+              "math": "2(3x + 5) + x ⟶ 6x + 10 + x"
+            },
+            {
+              "do": "Use the Commutative Property to reorder.",
+              "doEs": "Usa la propiedad conmutativa para reordenar.",
+              "math": "6x + x + 10",
+              "why": "Reordering places the two x terms side by side.",
+              "whyEs": "Reordenar pone los dos términos con x uno junto al otro."
+            },
+            {
+              "do": "Use the Associative Property and combine.",
+              "doEs": "Usa la propiedad asociativa y combina.",
+              "math": "(6x + x) + 10 ⟶ 7x + 10",
+              "why": "Group 6x + 1x inside parentheses to get 7x.",
+              "whyEs": "Agrupa 6x + 1x entre paréntesis para obtener 7x."
+            }
+          ],
+          "answer": "2(3x + 5) + x simplifies to 7x + 10, so the expressions are equivalent for every x.",
+          "answerEs": "2(3x + 5) + x se simplifica a 7x + 10, así que son equivalentes para cualquier x."
         }
       ],
       "together": {
         "title": "Try it together — then prove it",
         "titleEs": "Inténtalo juntos — y luego demuéstralo",
-        "problem": "Are 2x + 3x and 5x equivalent? Test x = 2. Then explain why they always match.",
-        "problemEs": "¿Son equivalentes 2x + 3x y 5x? Prueba con x = 2. Luego explica por qué siempre coinciden.",
+        "problem": "Are (2x + 7) + 3x and 5x + 7 equivalent? Name the properties that prove it.",
+        "problemEs": "¿Son equivalentes (2x + 7) + 3x y 5x + 7? Nombra las propiedades que lo demuestran.",
         "figure": {
           "kind": "table",
           "headers": [
             "x",
-            "2x + 3x",
-            "5x"
+            "(2x + 7) + 3x",
+            "5x + 7"
           ],
           "rows": [
             [
-              "2",
-              "10",
-              "10"
+              "4",
+              "27",
+              "27"
             ]
           ],
-          "caption": "Both expressions equal 10 when x is 2.",
-          "captionEs": "Las dos expresiones valen 10 cuando x es 2."
+          "caption": "Both expressions equal 27 when x is 4.",
+          "captionEs": "Las dos expresiones valen 27 cuando x es 4."
         },
         "steps": [
           {
-            "ask": "Substitute x = 2 into both expressions.",
-            "askEs": "Sustituye x = 2 en las dos expresiones.",
-            "answer": "2 × 2 + 3 × 2 = 10 and 5 × 2 = 10",
-            "answerEs": "2 × 2 + 3 × 2 = 10 y 5 × 2 = 10"
+            "ask": "Use the Commutative Property inside (2x + 7) + 3x to swap 2x and 7.",
+            "askEs": "Usa la propiedad conmutativa dentro de (2x + 7) + 3x para intercambiar 2x y 7.",
+            "answer": "(7 + 2x) + 3x"
           },
           {
-            "ask": "Combine the like terms in 2x + 3x.",
-            "askEs": "Combina los términos semejantes de 2x + 3x.",
-            "answer": "2x + 3x is 5x.",
-            "answerEs": "2x + 3x es 5x."
+            "ask": "Use the Associative Property to move the parentheses around 2x and 3x.",
+            "askEs": "Usa la propiedad asociativa para mover los paréntesis alrededor de 2x y 3x.",
+            "answer": "7 + (2x + 3x)"
           },
           {
-            "ask": "Why does 2x + 3x match 5x for every x, not just 2?",
-            "askEs": "¿Por qué 2x + 3x coincide con 5x para cualquier x, no solo para 2?",
-            "answer": "2 groups of x plus 3 groups of x is 5 groups of x. That is true for any number x.",
-            "answerEs": "2 grupos de x más 3 grupos de x son 5 grupos de x. Eso es cierto para cualquier número x."
+            "ask": "Combine like terms and reorder to match 5x + 7.",
+            "askEs": "Combina términos semejantes y reordena para igualar 5x + 7.",
+            "answer": "7 + 5x, which is 5x + 7 by the Commutative Property.",
+            "answerEs": "7 + 5x, que es 5x + 7 por la propiedad conmutativa."
           }
         ],
-        "answer": "2x + 3x and 5x are equivalent for every value of x.",
-        "answerEs": "2x + 3x y 5x son equivalentes para cualquier valor de x."
+        "answer": "Yes. Commutative, Associative, and combining like terms prove they match for every x.",
+        "answerEs": "Sí. Las propiedades conmutativa y asociativa y combinar términos semejantes demuestran que coinciden para cualquier x."
       },
       "tryIt": {
         "problem": "Mia says 3(x + 2) and 3x + 2 are equivalent. Find the value of 3(x + 2) when x = 4.",
@@ -570,19 +615,19 @@
         ],
         "hint": "Work inside the parentheses first: 4 + 2 = 6. Then multiply by 3.",
         "hintEs": "Trabaja primero dentro de los paréntesis: 4 + 2 = 6. Luego multiplica por 3.",
-        "explain": "Is Mia right? Use x = 4 to explain.",
-        "explainEs": "¿Tiene razón Mía? Usa x = 4 para explicar.",
-        "modelExplanation": "No. When x = 4, 3(x + 2) is 18, but 3x + 2 is 14. The 3 must multiply the 2 too, so 3(x + 2) is equivalent to 3x + 6.",
-        "modelExplanationEs": "No. Cuando x = 4, 3(x + 2) es 18, pero 3x + 2 es 14. El 3 también debe multiplicar al 2, así que 3(x + 2) es equivalente a 3x + 6."
+        "explain": "Is Mia right? Use x = 4 and the Distributive Property to explain.",
+        "explainEs": "¿Tiene razón Mía? Usa x = 4 y la propiedad distributiva para explicar.",
+        "modelExplanation": "No. When x = 4, 3(x + 2) is 18, but 3x + 2 is 14. By the Distributive Property, 3 multiplies both x and 2, giving 3x + 6.",
+        "modelExplanationEs": "No. Cuando x = 4, 3(x + 2) es 18, pero 3x + 2 es 14. Por la propiedad distributiva, el 3 multiplica tanto a x como a 2, dando 3x + 6."
       },
-      "bigIdea": "A matching test is not proof, but one test that does not match shows two expressions are not equivalent. Combining like terms shows they always match.",
-      "bigIdeaEs": "Una prueba que coincide no es una demostración, pero una prueba que no coincide muestra que no son equivalentes. Combinar términos semejantes muestra que siempre coinciden."
+      "bigIdea": "Use Distributive, Commutative, and Associative Properties plus combining like terms to prove expressions match for every value of x.",
+      "bigIdeaEs": "Usa las propiedades distributiva, conmutativa y asociativa más combinar términos semejantes para demostrar que las expresiones coinciden para cualquier valor de x."
     },
     "practice": {
       "together": [
         {
-          "problem": "Lily tests x = 2. She gets 10 for 3x + 4 and 10 for 5x. She says they are equivalent. Is she right?",
-          "problemEs": "Lily prueba con x = 2. Obtiene 10 para 3x + 4 y 10 para 5x. Dice que son equivalentes. ¿Tiene razón?",
+          "problem": "Lily says 3x + 4 and 5x are equivalent because both equal 10 at x = 2. Test x = 3.",
+          "problemEs": "Lily dice que 3x + 4 y 5x son equivalentes porque ambas valen 10 en x = 2. Prueba x = 3.",
           "figure": {
             "kind": "table",
             "headers": [
@@ -641,24 +686,25 @@
           "answerEs": "Lily no tiene razón. Las expresiones coinciden en x = 2 pero no en x = 3."
         },
         {
-          "problem": "Are 4(x + 3) and 4x + 12 equivalent? Test x = 1. Then prove it for every x.",
-          "problemEs": "¿Son equivalentes 4(x + 3) y 4x + 12? Prueba con x = 1. Luego demuéstralo para cualquier x.",
+          "problem": "Are 4(x + 3) and 4x + 12 equivalent? Distribute with the area model and test x = 1.",
+          "problemEs": "¿Son equivalentes 4(x + 3) y 4x + 12? Distribuye con el modelo de área y prueba x = 1.",
           "figure": {
-            "kind": "table",
-            "headers": [
-              "x",
-              "4(x + 3)",
-              "4x + 12"
-            ],
+            "kind": "areaModel",
             "rows": [
+              "4"
+            ],
+            "cols": [
+              "x",
+              "+ 3"
+            ],
+            "cells": [
               [
-                "1",
-                "?",
+                "4x",
                 "?"
               ]
             ],
-            "caption": "Substitute x = 1 into both expressions.",
-            "captionEs": "Sustituye x = 1 en las dos expresiones."
+            "caption": "Use the area model to distribute 4.",
+            "captionEs": "Usa el modelo de área para distribuir el 4."
           },
           "steps": [
             {
@@ -670,24 +716,18 @@
               ]
             },
             {
-              "ask": "Find 4x + 12 when x = 1.",
-              "askEs": "Halla 4x + 12 cuando x = 1.",
-              "answer": "16",
+              "ask": "Multiply 4 by 3 to complete the area model. What number goes in 4x + ☐?",
+              "askEs": "Multiplica 4 por 3 para completar el modelo de área. ¿Qué número va en 4x + ☐?",
+              "answer": "12",
               "accept": [
-                "16"
+                "12"
               ]
             },
             {
-              "ask": "Use the Distributive Property on 4(x + 3).",
-              "askEs": "Usa la propiedad distributiva en 4(x + 3).",
-              "answer": "4 × x + 4 × 3, which is 4x + 12",
-              "answerEs": "4 × x + 4 × 3, que es 4x + 12"
-            },
-            {
-              "ask": "Why do they match for every x, not just 1?",
-              "askEs": "¿Por qué coinciden para cualquier x, no solo para 1?",
-              "answer": "4 groups of (x + 3) is 4 x's and 4 threes. That is 4x + 12 for any x.",
-              "answerEs": "4 grupos de (x + 3) son 4 x y 4 treses. Eso es 4x + 12 para cualquier x."
+              "ask": "Why do 4(x + 3) and 4x + 12 match for every x, not just 1?",
+              "askEs": "¿Por qué coinciden 4(x + 3) y 4x + 12 para cualquier x, no solo para 1?",
+              "answer": "The Distributive Property turns 4 groups of (x + 3) into 4x + 12 for any x.",
+              "answerEs": "La propiedad distributiva convierte 4 grupos de (x + 3) en 4x + 12 para cualquier x."
             }
           ],
           "answer": "Yes. 4(x + 3) distributes to 4x + 12, so they are equivalent for every x.",
@@ -698,6 +738,24 @@
         {
           "problem": "Fill in the box so the expressions are equivalent: 5(x + 2) and 5x + ☐. What number goes in the box?",
           "problemEs": "Completa el recuadro para que las expresiones sean equivalentes: 5(x + 2) y 5x + ☐. ¿Qué número va en el recuadro?",
+          "figure": {
+            "kind": "areaModel",
+            "rows": [
+              "5"
+            ],
+            "cols": [
+              "x",
+              "+ 2"
+            ],
+            "cells": [
+              [
+                "5x",
+                "?"
+              ]
+            ],
+            "caption": "Multiply 5 by both terms inside.",
+            "captionEs": "Multiplica 5 por los dos términos de adentro."
+          },
           "answer": "10",
           "accept": [
             "10"
@@ -718,35 +776,51 @@
           ]
         },
         {
-          "problem": "Kim says 6x + 2 and 8x are equivalent. They match at x = 1. Test x = 4. What is 6x + 2 when x = 4?",
-          "problemEs": "Kim dice que 6x + 2 y 8x son equivalentes. Coinciden en x = 1. Prueba con x = 4. ¿Cuánto es 6x + 2 cuando x = 4?",
-          "answer": "26",
-          "accept": [
-            "26"
+          "problem": "Which property justifies rewriting (4x + 9) + 5 as 4x + (9 + 5) so you can simplify to 4x + 14?",
+          "problemEs": "¿Qué propiedad justifica reescribir (4x + 9) + 5 como 4x + (9 + 5) para simplificar a 4x + 14?",
+          "choices": [
+            "Associative Property of Addition",
+            "Distributive Property",
+            "Commutative Property of Multiplication",
+            "Identity Property of Addition"
           ],
-          "hint": "Multiply 6 × 4 first. Then add 2. Compare it with 8 × 4.",
-          "hintEs": "Primero multiplica 6 × 4. Luego suma 2. Compáralo con 8 × 4.",
+          "choicesEs": [
+            "Propiedad asociativa de la suma",
+            "Propiedad distributiva",
+            "Propiedad conmutativa de la multiplicación",
+            "Propiedad de identidad de la suma"
+          ],
+          "correct": 0,
+          "choiceWhy": [
+            "",
+            "Distributive Property multiplies an outside factor across parentheses.",
+            "Nothing was multiplied or reordered; only the parentheses moved.",
+            "Identity Property adds 0; here we regrouped three addends."
+          ],
+          "choiceWhyEs": [
+            "",
+            "La propiedad distributiva multiplica un factor externo por cada término.",
+            "Nada se multiplicó ni cambió de orden; solo se movieron los paréntesis.",
+            "La propiedad de identidad suma 0; aquí reagrupamos tres sumandos."
+          ],
+          "hint": "Look at what changed: the order stayed 4x, 9, 5, and only the parentheses moved.",
+          "hintEs": "Mira qué cambió: el orden siguió siendo 4x, 9, 5, y solo se movieron los paréntesis.",
           "steps": [
             {
-              "do": "Substitute x = 4 into 6x + 2.",
-              "doEs": "Sustituye x = 4 en 6x + 2.",
-              "math": "6 × 4 + 2 = 24 + 2 = 26"
+              "do": "Notice the terms stayed in the same order.",
+              "doEs": "Observa que los términos mantuvieron el mismo orden.",
+              "math": "4x, 9, 5"
             },
             {
-              "do": "Substitute x = 4 into 8x.",
-              "doEs": "Sustituye x = 4 en 8x.",
-              "math": "8 × 4 = 32"
-            },
-            {
-              "do": "Compare the values.",
-              "doEs": "Compara los valores.",
-              "math": "26 ≠ 32"
+              "do": "Move parentheses to group 9 and 5.",
+              "doEs": "Mueve los paréntesis para agrupar 9 y 5.",
+              "math": "(4x + 9) + 5 ⟶ 4x + (9 + 5) = 4x + 14"
             }
           ],
-          "explain": "Is Kim right? Use your test to explain.",
-          "explainEs": "¿Tiene razón Kim? Usa tu prueba para explicar.",
-          "modelExplanation": "No. When x is 4, 6x + 2 is 26 but 8x is 32. One value that does not match shows they are not equivalent. 6x and 2 are not like terms.",
-          "modelExplanationEs": "No. Cuando x es 4, 6x + 2 es 26 pero 8x es 32. Un valor que no coincide muestra que no son equivalentes. 6x y 2 no son términos semejantes."
+          "explain": "Why does regrouping help you simplify this expression?",
+          "explainEs": "¿Por qué reagrupar te ayuda a simplificar esta expresión?",
+          "modelExplanation": "The Associative Property moves the parentheses around 9 + 5 so you can combine the two plain numbers to get 14, giving 4x + 14.",
+          "modelExplanationEs": "La propiedad asociativa mueve los paréntesis alrededor de 9 + 5 para combinar los dos números solos y obtener 14, dando 4x + 14."
         },
         {
           "problem": "Producer A charges 3x + 15 + 2x dollars for x songs. Producer B charges 5(x + 3) dollars. What does Producer B charge for 4 songs?",
@@ -771,10 +845,10 @@
               "math": "3 × 4 + 15 + 2 × 4 = 12 + 15 + 8 = 35"
             }
           ],
-          "explain": "Are the two charges always equal? Prove it without testing.",
-          "explainEs": "¿Son siempre iguales los dos cobros? Demuéstralo sin probar valores.",
-          "modelExplanation": "Yes. 3x + 2x + 15 combines to 5x + 15. 5(x + 3) distributes to 5x + 15. Both simplify to the same expression, so they are equivalent.",
-          "modelExplanationEs": "Sí. 3x + 2x + 15 se combina a 5x + 15. 5(x + 3) se distribuye a 5x + 15. Las dos se simplifican a la misma expresión, así que son equivalentes."
+          "explain": "Are the two charges always equal? Name the properties that prove it.",
+          "explainEs": "¿Son siempre iguales los dos cobros? Nombra las propiedades que lo demuestran.",
+          "modelExplanation": "Yes. Use the Commutative Property to write 3x + 2x + 15 and combine like terms to get 5x + 15. Use the Distributive Property on 5(x + 3) to get 5x + 15.",
+          "modelExplanationEs": "Sí. Usa la propiedad conmutativa para escribir 3x + 2x + 15 y combina términos semejantes para obtener 5x + 15. Usa la propiedad distributiva en 5(x + 3) para obtener 5x + 15."
         },
         {
           "problem": "Which expression is NOT equivalent to 6x + 9?",
@@ -793,19 +867,19 @@
           ],
           "correct": 3,
           "choiceWhy": [
-            "This one is equivalent. 3 times 2x is 6x, and 3 times 3 is 9.",
-            "This one is equivalent. Only the order of the terms changed.",
-            "This one is equivalent. 4x + 2x combines to 6x.",
+            "Equivalent by the Distributive Property: 3 × 2x + 3 × 3 = 6x + 9.",
+            "Equivalent by the Commutative Property: only the order changed.",
+            "Equivalent by reordering and combining like terms: 4x + 2x = 6x.",
             ""
           ],
           "choiceWhyEs": [
-            "Esta es equivalente. 3 por 2x es 6x, y 3 por 3 es 9.",
-            "Esta es equivalente. Solo cambió el orden de los términos.",
-            "Esta es equivalente. 4x + 2x se combina a 6x.",
+            "Equivalente por la propiedad distributiva: 3 × 2x + 3 × 3 = 6x + 9.",
+            "Equivalente por la propiedad conmutativa: solo cambió el orden.",
+            "Equivalente al reordenar y combinar términos semejantes: 4x + 2x = 6x.",
             ""
           ],
-          "hint": "Simplify each choice. Look for the one that does not become 6x + 9.",
-          "hintEs": "Simplifica cada opción. Busca la que no se convierte en 6x + 9.",
+          "hint": "Simplify each choice with properties of operations. Find the one that is not 6x + 9.",
+          "hintEs": "Simplifica cada opción con propiedades de operaciones. Busca la que no sea 6x + 9.",
           "steps": [
             {
               "do": "Simplify the first three choices.",
@@ -825,37 +899,37 @@
         }
       ],
       "talk": {
-        "prompt": "Ben tested three values and all of them matched. Is that a proof? What is the best way to prove two expressions are equivalent?",
-        "promptEs": "Ben probó tres valores y todos coincidieron. ¿Eso es una demostración? ¿Cuál es la mejor forma de demostrar que dos expresiones son equivalentes?",
+        "prompt": "Ben tested three values and all matched. Why are properties of operations better than testing values for proving equivalence?",
+        "promptEs": "Ben probó tres valores y todos coincidieron. ¿Por qué son mejores las propiedades de operaciones que probar valores para demostrar equivalencia?",
         "frames": [
           "Testing values can ___, but it cannot ___.",
-          "Simplifying proves it because ___."
+          "Using the ___ Property proves equivalence because ___."
         ],
         "framesEs": [
           "Probar valores puede ___, pero no puede ___.",
-          "Simplificar lo demuestra porque ___."
+          "Usar la propiedad ___ demuestra equivalencia porque ___."
         ]
       },
       "check": [
         {
-          "problem": "Lee says 5x + 3 and 8x are equivalent because both equal 8 when x = 1. Test x = 2. What is 5x + 3 when x = 2?",
-          "problemEs": "Lee dice que 5x + 3 y 8x son equivalentes porque las dos valen 8 cuando x = 1. Prueba con x = 2. ¿Cuánto es 5x + 3 cuando x = 2?",
-          "answer": "13",
+          "problem": "Simplify (5x + 8) + 4x using Commutative and Associative Properties. What number goes in ☐x + 8?",
+          "problemEs": "Simplifica (5x + 8) + 4x usando las propiedades conmutativa y asociativa. ¿Qué número va en ☐x + 8?",
+          "answer": "9",
           "accept": [
-            "13"
+            "9"
           ],
-          "hint": "Multiply 5 × 2 first. Then add 3.",
-          "hintEs": "Primero multiplica 5 × 2. Luego suma 3.",
+          "hint": "Reorder and regroup 5x and 4x together. The 8 stays alone.",
+          "hintEs": "Reordena y reagrupa 5x y 4x juntos. El 8 se queda solo.",
           "steps": [
             {
-              "do": "Substitute x = 2 into 5x + 3.",
-              "doEs": "Sustituye x = 2 en 5x + 3.",
-              "math": "5 × 2 + 3 = 10 + 3 = 13"
+              "do": "Reorder and group the like terms.",
+              "doEs": "Reordena y agrupa los términos semejantes.",
+              "math": "(5x + 4x) + 8"
             },
             {
-              "do": "Compare with 8x.",
-              "doEs": "Compara con 8x.",
-              "math": "8 × 2 = 16 ⟶ 13 ≠ 16"
+              "do": "Combine 5x and 4x.",
+              "doEs": "Combina 5x y 4x.",
+              "math": "9x + 8"
             }
           ]
         },

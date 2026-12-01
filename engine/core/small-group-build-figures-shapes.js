@@ -467,10 +467,10 @@ function factorTree(f) {
 }
 
 function areaModel(f) {
-  const cw = 104;
-  const ch = 58;
+  const cw = 116;
+  const ch = 64;
   const lx = 78;
-  const ty = 34;
+  const ty = 36;
   let body = "";
   f.cols.forEach((c, j) => {
     body += text(lx + j * cw + cw / 2, ty - 12, show(c), "sgf-t sgf-num");
@@ -478,16 +478,14 @@ function areaModel(f) {
   f.rows.forEach((r, i) => {
     body += text(lx - 12, ty + i * ch + ch / 2 + 5, show(r), "sgf-t sgf-num", "end");
     f.cols.forEach((_, j) => {
-      body += `<rect class="sgf-cell" x="${lx + j * cw}" y="${ty + i * ch}" width="${cw}" height="${ch}"/>`;
-      body += text(
-        lx + j * cw + cw / 2,
-        ty + i * ch + ch / 2 + 6,
-        show(f.cells[i][j]),
-        "sgf-t sgf-callout",
-      );
+      const val = show(f.cells[i][j]);
+      const isVar = /[a-z]/i.test(val) && !/\b(ft|in|cm|mm|km|mi|yd|sq|cu)\b/i.test(val);
+      const cellCls = isVar ? "sgf-cell sgf-cell-var" : "sgf-cell sgf-cell-num";
+      body += `<rect class="${cellCls}" x="${lx + j * cw + 2}" y="${ty + i * ch + 2}" width="${cw - 4}" height="${ch - 4}" rx="6"/>`;
+      body += text(lx + j * cw + cw / 2, ty + i * ch + ch / 2 + 6, val, "sgf-t sgf-callout");
     });
   });
-  return svg(lx + f.cols.length * cw + 10, ty + f.rows.length * ch + 10, body, "Area model");
+  return svg(lx + f.cols.length * cw + 12, ty + f.rows.length * ch + 12, body, "Area model");
 }
 
 function balance(f) {
@@ -532,6 +530,8 @@ export const SHAPE_FIGURE_CSS = `
 .sgf-part,.sgf-cell{fill:#fff;stroke:var(--sg-text,#1d2a36);stroke-width:1.5}
 .sgf-part.sgf-on{fill:color-mix(in srgb,var(--sg,#1f6fb2) 30%,#fff)}
 .sgf-cell{fill:color-mix(in srgb,var(--sg,#1f6fb2) 8%,#fff)}
+.sgf-cell-var{fill:#d7f2f0;stroke:#0f7a77;stroke-width:2}
+.sgf-cell-num{fill:#fdf0d5;stroke:#b87614;stroke-width:2}
 .sgf-brace,.sgf-bracket,.sgf-rule{fill:none;stroke:var(--sg-text,#1d2a36);stroke-width:2}
 .sgf-ld{font-size:20px;font-weight:600}
 .sgf-q{fill:var(--sg,#1f6fb2);font-weight:800}

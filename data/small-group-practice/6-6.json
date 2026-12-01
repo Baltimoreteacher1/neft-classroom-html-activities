@@ -3,106 +3,69 @@
   "group1": {
     "together": [
       {
-        "problem": "Are 4x + 2x + 5 and 6x + 5 equivalent? Test x = 3.",
-        "problemEs": "¿Son equivalentes 4x + 2x + 5 y 6x + 5? Prueba con x = 3.",
+        "problem": "Are 4x + 5 + 2x and 6x + 5 equivalent? Reorder, group, and test x = 3.",
+        "problemEs": "¿Son equivalentes 4x + 5 + 2x y 6x + 5? Reordena, agrupa y prueba x = 3.",
         "figure": {
           "kind": "table",
-          "headers": [
-            "x",
-            "4x + 2x + 5",
-            "6x + 5"
-          ],
-          "rows": [
-            [
-              "3",
-              "?",
-              "?"
-            ]
-          ],
-          "caption": "Substitute x = 3 into both expressions.",
-          "captionEs": "Sustituye x = 3 en las dos expresiones."
+          "headers": ["x", "4x + 5 + 2x", "6x + 5"],
+          "rows": [["3", "?", "?"]],
+          "caption": "Use Commutative and Associative Properties, then test x = 3.",
+          "captionEs": "Usa las propiedades conmutativa y asociativa, luego prueba x = 3."
         },
         "steps": [
           {
-            "ask": "Substitute x = 3 into 4x + 2x + 5. What do you get?",
-            "askEs": "Sustituye x = 3 en 4x + 2x + 5. ¿Qué obtienes?",
-            "answer": "23",
-            "accept": [
-              "23"
-            ]
+            "ask": "Use the Commutative Property to put the x terms next to each other.",
+            "askEs": "Usa la propiedad conmutativa para poner juntos los términos con x.",
+            "answer": "4x + 2x + 5"
           },
           {
-            "ask": "Substitute x = 3 into 6x + 5. What do you get?",
-            "askEs": "Sustituye x = 3 en 6x + 5. ¿Qué obtienes?",
-            "answer": "23",
-            "accept": [
-              "23"
-            ]
+            "ask": "Use the Associative Property to group 4x + 2x. What number goes in ☐x + 5?",
+            "askEs": "Usa la propiedad asociativa para agrupar 4x + 2x. ¿Qué número va en ☐x + 5?",
+            "answer": "6",
+            "accept": ["6"]
           },
           {
-            "ask": "Combine the like terms 4x and 2x.",
-            "askEs": "Combina los términos semejantes 4x y 2x.",
-            "answer": "4x + 2x is 6x, so 4x + 2x + 5 is 6x + 5.",
-            "answerEs": "4x + 2x es 6x, así que 4x + 2x + 5 es 6x + 5."
+            "ask": "Substitute x = 3 into 6x + 5. What value do both expressions give?",
+            "askEs": "Sustituye x = 3 en 6x + 5. ¿Qué valor dan las dos expresiones?",
+            "answer": "23",
+            "accept": ["23"]
           }
         ],
-        "answer": "Yes. 4x + 2x + 5 simplifies to 6x + 5, so they are equivalent.",
-        "answerEs": "Sí. 4x + 2x + 5 se simplifica a 6x + 5, así que son equivalentes."
+        "answer": "Yes. Reordering and grouping like terms gives 6x + 5, and both equal 23 at x = 3.",
+        "answerEs": "Sí. Reordenar y agrupar términos semejantes da 6x + 5, y las dos valen 23 en x = 3."
       },
       {
-        "problem": "Are 3x + 4 + 2x + 1 and 5x + 5 equivalent? Test x = 2.",
-        "problemEs": "¿Son equivalentes 3x + 4 + 2x + 1 y 5x + 5? Prueba con x = 2.",
+        "problem": "Use the Distributive Property to rewrite 4(x + 6). Test x = 2.",
+        "problemEs": "Usa la propiedad distributiva para reescribir 4(x + 6). Prueba con x = 2.",
         "figure": {
-          "kind": "table",
-          "headers": [
-            "x",
-            "3x + 4 + 2x + 1",
-            "5x + 5"
-          ],
-          "rows": [
-            [
-              "2",
-              "?",
-              "?"
-            ]
-          ],
-          "caption": "Substitute x = 2 into both expressions.",
-          "captionEs": "Sustituye x = 2 en las dos expresiones."
+          "kind": "areaModel",
+          "rows": ["4"],
+          "cols": ["x", "+ 6"],
+          "cells": [["4x", "?"]],
+          "caption": "Multiply 4 by x and 4 by 6.",
+          "captionEs": "Multiplica 4 por x y 4 por 6."
         },
         "steps": [
           {
-            "ask": "Group the like terms: the x terms and the plain numbers.",
-            "askEs": "Agrupa los términos semejantes: los términos con x y los números solos.",
-            "answer": "3x + 2x and 4 + 1",
-            "answerEs": "3x + 2x y 4 + 1"
+            "ask": "Multiply 4 by x. What is the first term?",
+            "askEs": "Multiplica 4 por x. ¿Cuál es el primer término?",
+            "answer": "4x"
           },
           {
-            "ask": "Combine the x terms: 3x + 2x = ☐x. What number goes in the box?",
-            "askEs": "Combina los términos con x: 3x + 2x = ☐x. ¿Qué número va en el recuadro?",
-            "answer": "5",
-            "accept": [
-              "5"
-            ]
+            "ask": "Multiply 4 by 6. What number goes in 4x + ☐?",
+            "askEs": "Multiplica 4 por 6. ¿Qué número va en 4x + ☐?",
+            "answer": "24",
+            "accept": ["24"]
           },
           {
-            "ask": "Combine 4 + 1. What do you get?",
-            "askEs": "Combina 4 + 1. ¿Qué obtienes?",
-            "answer": "5",
-            "accept": [
-              "5"
-            ]
-          },
-          {
-            "ask": "Test x = 2 in both expressions. What value do both give?",
-            "askEs": "Prueba x = 2 en las dos expresiones. ¿Qué valor dan las dos?",
-            "answer": "15",
-            "accept": [
-              "15"
-            ]
+            "ask": "Test x = 2 in 4(x + 6) and 4x + 24. What do both give?",
+            "askEs": "Prueba x = 2 en 4(x + 6) y 4x + 24. ¿Qué dan las dos?",
+            "answer": "32",
+            "accept": ["32"]
           }
         ],
-        "answer": "Yes. 3x + 4 + 2x + 1 simplifies to 5x + 5. Both give 15 when x is 2.",
-        "answerEs": "Sí. 3x + 4 + 2x + 1 se simplifica a 5x + 5. Las dos dan 15 cuando x es 2."
+        "answer": "4(x + 6) is equivalent to 4x + 24. Both equal 32 when x is 2.",
+        "answerEs": "4(x + 6) es equivalente a 4x + 24. Las dos valen 32 cuando x es 2."
       }
     ],
     "onMyOwn": [
@@ -110,9 +73,7 @@
         "problem": "Fill in the box so the expressions are equivalent: 5x + 4x + 3 and ☐x + 3. What number goes in the box?",
         "problemEs": "Completa el recuadro para que las expresiones sean equivalentes: 5x + 4x + 3 y ☐x + 3. ¿Qué número va en el recuadro?",
         "answer": "9",
-        "accept": [
-          "9"
-        ],
+        "accept": ["9"],
         "hint": "Combine the like terms 5x and 4x. The 3 stays the same.",
         "hintEs": "Combina los términos semejantes 5x y 4x. El 3 se queda igual.",
         "steps": [
@@ -129,111 +90,131 @@
         ]
       },
       {
-        "problem": "Simplify 6x + 9 + 3x. Then find its value when x = 4.",
-        "problemEs": "Simplifica 6x + 9 + 3x. Luego halla su valor cuando x = 4.",
-        "answer": "45",
-        "accept": [
-          "45"
-        ],
-        "hint": "Combine 6x and 3x first. Then put 4 in for x.",
-        "hintEs": "Primero combina 6x y 3x. Luego pon 4 en lugar de x.",
+        "problem": "Use the Distributive Property: 6(x + 5) is equivalent to 6x + ☐. What number goes in the box?",
+        "problemEs": "Usa la propiedad distributiva: 6(x + 5) es equivalente a 6x + ☐. ¿Qué número va en el recuadro?",
+        "figure": {
+          "kind": "areaModel",
+          "rows": ["6"],
+          "cols": ["x", "+ 5"],
+          "cells": [["6x", "?"]],
+          "caption": "Multiply 6 by each term inside the parentheses.",
+          "captionEs": "Multiplica 6 por cada término dentro de los paréntesis."
+        },
+        "answer": "30",
+        "accept": ["30"],
+        "hint": "The 6 multiplies both x and 5. What is 6 × 5?",
+        "hintEs": "El 6 multiplica tanto a x como a 5. ¿Cuánto es 6 × 5?",
         "steps": [
           {
-            "do": "Combine the like terms.",
-            "doEs": "Combina los términos semejantes.",
-            "math": "6x + 9 + 3x ⟶ 9x + 9"
+            "do": "Multiply 6 by x and by 5.",
+            "doEs": "Multiplica 6 por x y por 5.",
+            "math": "6 × x + 6 × 5"
           },
           {
-            "do": "Substitute x = 4.",
-            "doEs": "Sustituye x = 4.",
-            "math": "9 × 4 + 9 = 36 + 9 = 45"
+            "do": "Write the simplified expression.",
+            "doEs": "Escribe la expresión simplificada.",
+            "math": "6x + 30"
           }
         ]
       },
       {
-        "problem": "Producer A charges 2x + 3x + 12 dollars for x beats. Producer B charges 5x + 12 dollars. How much does each producer charge for 6 beats?",
-        "problemEs": "El productor A cobra 2x + 3x + 12 dólares por x ritmos. El productor B cobra 5x + 12 dólares. ¿Cuánto cobra cada productor por 6 ritmos?",
-        "answer": "$42",
-        "accept": [
-          "42",
-          "$42",
-          "42 dollars"
-        ],
-        "hint": "Put 6 in for x in each expression. Do the products first.",
-        "hintEs": "Pon 6 en lugar de x en cada expresión. Haz primero las multiplicaciones.",
-        "steps": [
-          {
-            "do": "Find Producer A's charge.",
-            "doEs": "Halla lo que cobra el productor A.",
-            "math": "2 × 6 + 3 × 6 + 12 = 12 + 18 + 12 = 42"
-          },
-          {
-            "do": "Find Producer B's charge.",
-            "doEs": "Halla lo que cobra el productor B.",
-            "math": "5 × 6 + 12 = 30 + 12 = 42"
-          },
-          {
-            "do": "Combine like terms to see why.",
-            "doEs": "Combina términos semejantes para ver por qué.",
-            "math": "2x + 3x + 12 ⟶ 5x + 12"
-          }
-        ]
-      },
-      {
-        "problem": "Which expression is equivalent to 3x + 5 + 4x?",
-        "problemEs": "¿Qué expresión es equivalente a 3x + 5 + 4x?",
+        "problem": "Which expression uses the Commutative Property to rewrite 7x + 8?",
+        "problemEs": "¿Qué expresión usa la propiedad conmutativa para reescribir 7x + 8?",
         "choices": [
-          "7x + 5",
-          "12x",
-          "7x + 9",
-          "8x + 4"
+          "8 + 7x",
+          "15x",
+          "7(x + 8)",
+          "8x + 7"
         ],
         "choicesEs": [
-          "7x + 5",
-          "12x",
-          "7x + 9",
-          "8x + 4"
+          "8 + 7x",
+          "15x",
+          "7(x + 8)",
+          "8x + 7"
         ],
         "correct": 0,
         "choiceWhy": [
           "",
-          "You added 3, 5 and 4. The 5 has no x, so it is not a like term.",
-          "You added 5 and 4. The 4 belongs to 4x, so it is an x term.",
-          "You put 3x and 5 together. The 5 has no x."
+          "7x and 8 are not like terms, so they cannot combine to 15x.",
+          "7(x + 8) equals 7x + 56, not 7x + 8.",
+          "The 7 belongs to x; moving x to the 8 changes the expression."
         ],
         "choiceWhyEs": [
           "",
-          "Sumaste 3, 5 y 4. El 5 no tiene x, así que no es un término semejante.",
-          "Sumaste 5 y 4. El 4 es parte de 4x, así que es un término con x.",
-          "Juntaste 3x y 5. El 5 no tiene x."
+          "7x y 8 no son términos semejantes, así que no dan 15x.",
+          "7(x + 8) es igual a 7x + 56, no a 7x + 8.",
+          "El 7 pertenece a x; mover x al 8 cambia la expresión."
         ],
-        "hint": "Find the terms that have x. Combine only those. The plain number stays alone.",
-        "hintEs": "Busca los términos que tienen x. Combina solo esos. El número solo se queda aparte.",
+        "hint": "The Commutative Property changes the order of the terms without changing each term.",
+        "hintEs": "La propiedad conmutativa cambia el orden de los términos sin cambiar cada término.",
         "steps": [
           {
-            "do": "Find the like terms.",
-            "doEs": "Busca los términos semejantes.",
-            "math": "3x and 4x",
-            "mathEs": "3x y 4x"
+            "do": "Identify the two terms being added.",
+            "doEs": "Identifica los dos términos que se suman.",
+            "math": "7x and 8",
+            "mathEs": "7x y 8"
           },
           {
-            "do": "Combine them. Keep the 5.",
-            "doEs": "Combínalos. Deja el 5.",
-            "math": "3x + 4x + 5 ⟶ 7x + 5"
+            "do": "Swap their order.",
+            "doEs": "Intercambia su orden.",
+            "math": "7x + 8 ⟶ 8 + 7x"
+          }
+        ]
+      },
+      {
+        "problem": "Which expression uses the Associative Property to regroup (2x + 5x) + 11?",
+        "problemEs": "¿Qué expresión usa la propiedad asociativa para reagrupar (2x + 5x) + 11?",
+        "choices": [
+          "2x + (5x + 11)",
+          "18x",
+          "2(5x + 11)",
+          "(2x + 11) + 5"
+        ],
+        "choicesEs": [
+          "2x + (5x + 11)",
+          "18x",
+          "2(5x + 11)",
+          "(2x + 11) + 5"
+        ],
+        "correct": 0,
+        "choiceWhy": [
+          "",
+          "11 has no x, so it cannot combine with 2x and 5x.",
+          "Moving 2 outside parentheses changes addition into multiplication.",
+          "5x lost its variable x, which changes the value."
+        ],
+        "choiceWhyEs": [
+          "",
+          "El 11 no tiene x, así que no puede combinarse con 2x y 5x.",
+          "Sacar el 2 fuera de los paréntesis cambia la suma por multiplicación.",
+          "5x perdió su variable x, lo que cambia el valor."
+        ],
+        "hint": "The Associative Property moves the parentheses while keeping the terms in the same order.",
+        "hintEs": "La propiedad asociativa mueve los paréntesis manteniendo los términos en el mismo orden.",
+        "steps": [
+          {
+            "do": "Keep the three terms in the same order.",
+            "doEs": "Mantén los tres términos en el mismo orden.",
+            "math": "2x + 5x + 11"
+          },
+          {
+            "do": "Move the parentheses to group the last two terms.",
+            "doEs": "Mueve los paréntesis para agrupar los dos últimos términos.",
+            "math": "(2x + 5x) + 11 ⟶ 2x + (5x + 11)"
           }
         ]
       }
     ],
     "talk": {
-      "prompt": "Tim tests one value, and both expressions match. Is that enough? How else can you show two expressions are equivalent?",
-      "promptEs": "Tim prueba un valor y las dos expresiones coinciden. ¿Es suficiente? ¿De qué otra forma puedes mostrar que dos expresiones son equivalentes?",
+      "prompt": "How do combining like terms and the Commutative, Associative, and Distributive Properties help you prove two expressions are equivalent?",
+      "promptEs": "¿Cómo te ayudan combinar términos semejantes y las propiedades conmutativa, asociativa y distributiva a demostrar que dos expresiones son equivalentes?",
       "frames": [
-        "I can combine like terms to show ___.",
-        "When x = ___, both expressions give ___, so ___."
+        "I used the ___ Property to ___.",
+        "Combining like terms shows both expressions simplify to ___."
       ],
       "framesEs": [
-        "Puedo combinar términos semejantes para mostrar ___.",
-        "Cuando x = ___, las dos expresiones dan ___, así que ___."
+        "Usé la propiedad ___ para ___.",
+        "Combinar términos semejantes muestra que ambas expresiones se simplifican a ___."
       ]
     },
     "check": [
@@ -241,9 +222,7 @@
         "problem": "Fill in the box so the expressions are equivalent: 8x + 3x + 4 and ☐x + 4. What number goes in the box?",
         "problemEs": "Completa el recuadro para que las expresiones sean equivalentes: 8x + 3x + 4 y ☐x + 4. ¿Qué número va en el recuadro?",
         "answer": "11",
-        "accept": [
-          "11"
-        ],
+        "accept": ["11"],
         "hint": "8 x's plus 3 x's is how many x's?",
         "hintEs": "8 x más 3 x, ¿cuántas x son?",
         "steps": [
@@ -260,24 +239,22 @@
         ]
       },
       {
-        "problem": "A gym writes the cost of x classes as 3x + x + 10 dollars. This is equivalent to ☐x + 10. What number goes in the box?",
-        "problemEs": "Un gimnasio escribe el costo de x clases como 3x + x + 10 dólares. Esto es equivalente a ☐x + 10. ¿Qué número va en el recuadro?",
-        "answer": "4",
-        "accept": [
-          "4"
-        ],
-        "hint": "x by itself means 1x. Combine 3x and 1x.",
-        "hintEs": "x sola significa 1x. Combina 3x y 1x.",
+        "problem": "Use the Distributive Property: 2(x + 7) is equivalent to 2x + ☐. What number goes in the box?",
+        "problemEs": "Usa la propiedad distributiva: 2(x + 7) es equivalente a 2x + ☐. ¿Qué número va en el recuadro?",
+        "answer": "14",
+        "accept": ["14"],
+        "hint": "Multiply 2 by both x and 7.",
+        "hintEs": "Multiplica 2 tanto por x como por 7.",
         "steps": [
           {
-            "do": "Write x as 1x.",
-            "doEs": "Escribe x como 1x.",
-            "math": "3x + 1x + 10"
+            "do": "Distribute the 2 to each term.",
+            "doEs": "Distribuye el 2 a cada término.",
+            "math": "2 × x + 2 × 7"
           },
           {
-            "do": "Combine the like terms.",
-            "doEs": "Combina los términos semejantes.",
-            "math": "3x + 1x + 10 ⟶ 4x + 10"
+            "do": "Simplify.",
+            "doEs": "Simplifica.",
+            "math": "2x + 14"
           }
         ]
       }
@@ -286,11 +263,9 @@
       "problem": "Fill in the box: 9x + 7 − 3x + 2 is equivalent to 6x + ☐. What number goes in the box?",
       "problemEs": "Completa el recuadro: 9x + 7 − 3x + 2 es equivalente a 6x + ☐. ¿Qué número va en el recuadro?",
       "answer": "9",
-      "accept": [
-        "9"
-      ],
-      "hint": "Combine the x terms. Then combine the plain numbers.",
-      "hintEs": "Combina los términos con x. Luego combina los números solos.",
+      "accept": ["9"],
+      "hint": "Reorder to put the x terms together and the plain numbers together.",
+      "hintEs": "Reordena para juntar los términos con x y los números solos.",
       "steps": [
         {
           "do": "Combine the x terms.",
@@ -313,26 +288,14 @@
   "group2": {
     "together": [
       {
-        "problem": "Lily tests x = 2. She gets 10 for 3x + 4 and 10 for 5x. She says they are equivalent. Is she right?",
-        "problemEs": "Lily prueba con x = 2. Obtiene 10 para 3x + 4 y 10 para 5x. Dice que son equivalentes. ¿Tiene razón?",
+        "problem": "Lily says 3x + 4 and 5x are equivalent because both equal 10 at x = 2. Test x = 3.",
+        "problemEs": "Lily dice que 3x + 4 y 5x son equivalentes porque ambas valen 10 en x = 2. Prueba x = 3.",
         "figure": {
           "kind": "table",
-          "headers": [
-            "x",
-            "3x + 4",
-            "5x"
-          ],
+          "headers": ["x", "3x + 4", "5x"],
           "rows": [
-            [
-              "2",
-              "10",
-              "10"
-            ],
-            [
-              "3",
-              "?",
-              "?"
-            ]
+            ["2", "10", "10"],
+            ["3", "?", "?"]
           ],
           "caption": "Lily tested x = 2. Now test x = 3.",
           "captionEs": "Lily probó x = 2. Ahora prueba x = 3."
@@ -342,25 +305,19 @@
             "ask": "Check Lily's test. What is 3x + 4 when x = 2?",
             "askEs": "Revisa la prueba de Lily. ¿Cuánto es 3x + 4 cuando x = 2?",
             "answer": "10",
-            "accept": [
-              "10"
-            ]
+            "accept": ["10"]
           },
           {
             "ask": "Test x = 3. What is 3x + 4?",
             "askEs": "Prueba con x = 3. ¿Cuánto es 3x + 4?",
             "answer": "13",
-            "accept": [
-              "13"
-            ]
+            "accept": ["13"]
           },
           {
             "ask": "Test x = 3. What is 5x?",
             "askEs": "Prueba con x = 3. ¿Cuánto es 5x?",
             "answer": "15",
-            "accept": [
-              "15"
-            ]
+            "accept": ["15"]
           },
           {
             "ask": "Are the expressions equivalent?",
@@ -373,53 +330,34 @@
         "answerEs": "Lily no tiene razón. Las expresiones coinciden en x = 2 pero no en x = 3."
       },
       {
-        "problem": "Are 4(x + 3) and 4x + 12 equivalent? Test x = 1. Then prove it for every x.",
-        "problemEs": "¿Son equivalentes 4(x + 3) y 4x + 12? Prueba con x = 1. Luego demuéstralo para cualquier x.",
+        "problem": "Are 4(x + 3) and 4x + 12 equivalent? Distribute with the area model and test x = 1.",
+        "problemEs": "¿Son equivalentes 4(x + 3) y 4x + 12? Distribuye con el modelo de área y prueba x = 1.",
         "figure": {
-          "kind": "table",
-          "headers": [
-            "x",
-            "4(x + 3)",
-            "4x + 12"
-          ],
-          "rows": [
-            [
-              "1",
-              "?",
-              "?"
-            ]
-          ],
-          "caption": "Substitute x = 1 into both expressions.",
-          "captionEs": "Sustituye x = 1 en las dos expresiones."
+          "kind": "areaModel",
+          "rows": ["4"],
+          "cols": ["x", "+ 3"],
+          "cells": [["4x", "?"]],
+          "caption": "Use the area model to distribute 4.",
+          "captionEs": "Usa el modelo de área para distribuir el 4."
         },
         "steps": [
           {
             "ask": "Find 4(x + 3) when x = 1.",
             "askEs": "Halla 4(x + 3) cuando x = 1.",
             "answer": "16",
-            "accept": [
-              "16"
-            ]
+            "accept": ["16"]
           },
           {
-            "ask": "Find 4x + 12 when x = 1.",
-            "askEs": "Halla 4x + 12 cuando x = 1.",
-            "answer": "16",
-            "accept": [
-              "16"
-            ]
+            "ask": "Multiply 4 by 3 to complete the area model. What number goes in 4x + ☐?",
+            "askEs": "Multiplica 4 por 3 para completar el modelo de área. ¿Qué número va en 4x + ☐?",
+            "answer": "12",
+            "accept": ["12"]
           },
           {
-            "ask": "Use the Distributive Property on 4(x + 3).",
-            "askEs": "Usa la propiedad distributiva en 4(x + 3).",
-            "answer": "4 × x + 4 × 3, which is 4x + 12",
-            "answerEs": "4 × x + 4 × 3, que es 4x + 12"
-          },
-          {
-            "ask": "Why do they match for every x, not just 1?",
-            "askEs": "¿Por qué coinciden para cualquier x, no solo para 1?",
-            "answer": "4 groups of (x + 3) is 4 x's and 4 threes. That is 4x + 12 for any x.",
-            "answerEs": "4 grupos de (x + 3) son 4 x y 4 treses. Eso es 4x + 12 para cualquier x."
+            "ask": "Why do 4(x + 3) and 4x + 12 match for every x, not just 1?",
+            "askEs": "¿Por qué coinciden 4(x + 3) y 4x + 12 para cualquier x, no solo para 1?",
+            "answer": "The Distributive Property turns 4 groups of (x + 3) into 4x + 12 for any x.",
+            "answerEs": "La propiedad distributiva convierte 4 grupos de (x + 3) en 4x + 12 para cualquier x."
           }
         ],
         "answer": "Yes. 4(x + 3) distributes to 4x + 12, so they are equivalent for every x.",
@@ -430,10 +368,16 @@
       {
         "problem": "Fill in the box so the expressions are equivalent: 5(x + 2) and 5x + ☐. What number goes in the box?",
         "problemEs": "Completa el recuadro para que las expresiones sean equivalentes: 5(x + 2) y 5x + ☐. ¿Qué número va en el recuadro?",
+        "figure": {
+          "kind": "areaModel",
+          "rows": ["5"],
+          "cols": ["x", "+ 2"],
+          "cells": [["5x", "?"]],
+          "caption": "Multiply 5 by both terms inside.",
+          "captionEs": "Multiplica 5 por los dos términos de adentro."
+        },
         "answer": "10",
-        "accept": [
-          "10"
-        ],
+        "accept": ["10"],
         "hint": "The 5 multiplies both terms inside the parentheses.",
         "hintEs": "El 5 multiplica los dos términos dentro de los paréntesis.",
         "steps": [
@@ -450,45 +394,57 @@
         ]
       },
       {
-        "problem": "Kim says 6x + 2 and 8x are equivalent. They match at x = 1. Test x = 4. What is 6x + 2 when x = 4?",
-        "problemEs": "Kim dice que 6x + 2 y 8x son equivalentes. Coinciden en x = 1. Prueba con x = 4. ¿Cuánto es 6x + 2 cuando x = 4?",
-        "answer": "26",
-        "accept": [
-          "26"
+        "problem": "Which property justifies rewriting (4x + 9) + 5 as 4x + (9 + 5) so you can simplify to 4x + 14?",
+        "problemEs": "¿Qué propiedad justifica reescribir (4x + 9) + 5 como 4x + (9 + 5) para simplificar a 4x + 14?",
+        "choices": [
+          "Associative Property of Addition",
+          "Distributive Property",
+          "Commutative Property of Multiplication",
+          "Identity Property of Addition"
         ],
-        "hint": "Multiply 6 × 4 first. Then add 2. Compare it with 8 × 4.",
-        "hintEs": "Primero multiplica 6 × 4. Luego suma 2. Compáralo con 8 × 4.",
+        "choicesEs": [
+          "Propiedad asociativa de la suma",
+          "Propiedad distributiva",
+          "Propiedad conmutativa de la multiplicación",
+          "Propiedad de identidad de la suma"
+        ],
+        "correct": 0,
+        "choiceWhy": [
+          "",
+          "Distributive Property multiplies an outside factor across parentheses.",
+          "Nothing was multiplied or reordered; only the parentheses moved.",
+          "Identity Property adds 0; here we regrouped three addends."
+        ],
+        "choiceWhyEs": [
+          "",
+          "La propiedad distributiva multiplica un factor externo por cada término.",
+          "Nada se multiplicó ni cambió de orden; solo se movieron los paréntesis.",
+          "La propiedad de identidad suma 0; aquí reagrupamos tres sumandos."
+        ],
+        "hint": "Look at what changed: the order stayed 4x, 9, 5, and only the parentheses moved.",
+        "hintEs": "Mira qué cambió: el orden siguió siendo 4x, 9, 5, y solo se movieron los paréntesis.",
         "steps": [
           {
-            "do": "Substitute x = 4 into 6x + 2.",
-            "doEs": "Sustituye x = 4 en 6x + 2.",
-            "math": "6 × 4 + 2 = 24 + 2 = 26"
+            "do": "Notice the terms stayed in the same order.",
+            "doEs": "Observa que los términos mantuvieron el mismo orden.",
+            "math": "4x, 9, 5"
           },
           {
-            "do": "Substitute x = 4 into 8x.",
-            "doEs": "Sustituye x = 4 en 8x.",
-            "math": "8 × 4 = 32"
-          },
-          {
-            "do": "Compare the values.",
-            "doEs": "Compara los valores.",
-            "math": "26 ≠ 32"
+            "do": "Move parentheses to group 9 and 5.",
+            "doEs": "Mueve los paréntesis para agrupar 9 y 5.",
+            "math": "(4x + 9) + 5 ⟶ 4x + (9 + 5) = 4x + 14"
           }
         ],
-        "explain": "Is Kim right? Use your test to explain.",
-        "explainEs": "¿Tiene razón Kim? Usa tu prueba para explicar.",
-        "modelExplanation": "No. When x is 4, 6x + 2 is 26 but 8x is 32. One value that does not match shows they are not equivalent. 6x and 2 are not like terms.",
-        "modelExplanationEs": "No. Cuando x es 4, 6x + 2 es 26 pero 8x es 32. Un valor que no coincide muestra que no son equivalentes. 6x y 2 no son términos semejantes."
+        "explain": "Why does regrouping help you simplify this expression?",
+        "explainEs": "¿Por qué reagrupar te ayuda a simplificar esta expresión?",
+        "modelExplanation": "The Associative Property moves the parentheses around 9 + 5 so you can combine the two plain numbers to get 14, giving 4x + 14.",
+        "modelExplanationEs": "La propiedad asociativa mueve los paréntesis alrededor de 9 + 5 para combinar los dos números solos y obtener 14, dando 4x + 14."
       },
       {
         "problem": "Producer A charges 3x + 15 + 2x dollars for x songs. Producer B charges 5(x + 3) dollars. What does Producer B charge for 4 songs?",
         "problemEs": "El productor A cobra 3x + 15 + 2x dólares por x canciones. El productor B cobra 5(x + 3) dólares. ¿Cuánto cobra el productor B por 4 canciones?",
         "answer": "$35",
-        "accept": [
-          "35",
-          "$35",
-          "35 dollars"
-        ],
+        "accept": ["35", "$35", "35 dollars"],
         "hint": "Work inside the parentheses first: 4 + 3. Then multiply by 5.",
         "hintEs": "Trabaja primero dentro de los paréntesis: 4 + 3. Luego multiplica por 5.",
         "steps": [
@@ -503,10 +459,10 @@
             "math": "3 × 4 + 15 + 2 × 4 = 12 + 15 + 8 = 35"
           }
         ],
-        "explain": "Are the two charges always equal? Prove it without testing.",
-        "explainEs": "¿Son siempre iguales los dos cobros? Demuéstralo sin probar valores.",
-        "modelExplanation": "Yes. 3x + 2x + 15 combines to 5x + 15. 5(x + 3) distributes to 5x + 15. Both simplify to the same expression, so they are equivalent.",
-        "modelExplanationEs": "Sí. 3x + 2x + 15 se combina a 5x + 15. 5(x + 3) se distribuye a 5x + 15. Las dos se simplifican a la misma expresión, así que son equivalentes."
+        "explain": "Are the two charges always equal? Name the properties that prove it.",
+        "explainEs": "¿Son siempre iguales los dos cobros? Nombra las propiedades que lo demuestran.",
+        "modelExplanation": "Yes. Use the Commutative Property to write 3x + 2x + 15 and combine like terms to get 5x + 15. Use the Distributive Property on 5(x + 3) to get 5x + 15.",
+        "modelExplanationEs": "Sí. Usa la propiedad conmutativa para escribir 3x + 2x + 15 y combina términos semejantes para obtener 5x + 15. Usa la propiedad distributiva en 5(x + 3) para obtener 5x + 15."
       },
       {
         "problem": "Which expression is NOT equivalent to 6x + 9?",
@@ -525,19 +481,19 @@
         ],
         "correct": 3,
         "choiceWhy": [
-          "This one is equivalent. 3 times 2x is 6x, and 3 times 3 is 9.",
-          "This one is equivalent. Only the order of the terms changed.",
-          "This one is equivalent. 4x + 2x combines to 6x.",
+          "Equivalent by the Distributive Property: 3 × 2x + 3 × 3 = 6x + 9.",
+          "Equivalent by the Commutative Property: only the order changed.",
+          "Equivalent by reordering and combining like terms: 4x + 2x = 6x.",
           ""
         ],
         "choiceWhyEs": [
-          "Esta es equivalente. 3 por 2x es 6x, y 3 por 3 es 9.",
-          "Esta es equivalente. Solo cambió el orden de los términos.",
-          "Esta es equivalente. 4x + 2x se combina a 6x.",
+          "Equivalente por la propiedad distributiva: 3 × 2x + 3 × 3 = 6x + 9.",
+          "Equivalente por la propiedad conmutativa: solo cambió el orden.",
+          "Equivalente al reordenar y combinar términos semejantes: 4x + 2x = 6x.",
           ""
         ],
-        "hint": "Simplify each choice. Look for the one that does not become 6x + 9.",
-        "hintEs": "Simplifica cada opción. Busca la que no se convierte en 6x + 9.",
+        "hint": "Simplify each choice with properties of operations. Find the one that is not 6x + 9.",
+        "hintEs": "Simplifica cada opción con propiedades de operaciones. Busca la que no sea 6x + 9.",
         "steps": [
           {
             "do": "Simplify the first three choices.",
@@ -557,37 +513,35 @@
       }
     ],
     "talk": {
-      "prompt": "Ben tested three values and all of them matched. Is that a proof? What is the best way to prove two expressions are equivalent?",
-      "promptEs": "Ben probó tres valores y todos coincidieron. ¿Eso es una demostración? ¿Cuál es la mejor forma de demostrar que dos expresiones son equivalentes?",
+      "prompt": "Ben tested three values and all matched. Why are properties of operations better than testing values for proving equivalence?",
+      "promptEs": "Ben probó tres valores y todos coincidieron. ¿Por qué son mejores las propiedades de operaciones que probar valores para demostrar equivalencia?",
       "frames": [
         "Testing values can ___, but it cannot ___.",
-        "Simplifying proves it because ___."
+        "Using the ___ Property proves equivalence because ___."
       ],
       "framesEs": [
         "Probar valores puede ___, pero no puede ___.",
-        "Simplificar lo demuestra porque ___."
+        "Usar la propiedad ___ demuestra equivalencia porque ___."
       ]
     },
     "check": [
       {
-        "problem": "Lee says 5x + 3 and 8x are equivalent because both equal 8 when x = 1. Test x = 2. What is 5x + 3 when x = 2?",
-        "problemEs": "Lee dice que 5x + 3 y 8x son equivalentes porque las dos valen 8 cuando x = 1. Prueba con x = 2. ¿Cuánto es 5x + 3 cuando x = 2?",
-        "answer": "13",
-        "accept": [
-          "13"
-        ],
-        "hint": "Multiply 5 × 2 first. Then add 3.",
-        "hintEs": "Primero multiplica 5 × 2. Luego suma 3.",
+        "problem": "Simplify (5x + 8) + 4x using Commutative and Associative Properties. What number goes in ☐x + 8?",
+        "problemEs": "Simplifica (5x + 8) + 4x usando las propiedades conmutativa y asociativa. ¿Qué número va en ☐x + 8?",
+        "answer": "9",
+        "accept": ["9"],
+        "hint": "Reorder and regroup 5x and 4x together. The 8 stays alone.",
+        "hintEs": "Reordena y reagrupa 5x y 4x juntos. El 8 se queda solo.",
         "steps": [
           {
-            "do": "Substitute x = 2 into 5x + 3.",
-            "doEs": "Sustituye x = 2 en 5x + 3.",
-            "math": "5 × 2 + 3 = 10 + 3 = 13"
+            "do": "Reorder and group the like terms.",
+            "doEs": "Reordena y agrupa los términos semejantes.",
+            "math": "(5x + 4x) + 8"
           },
           {
-            "do": "Compare with 8x.",
-            "doEs": "Compara con 8x.",
-            "math": "8 × 2 = 16 ⟶ 13 ≠ 16"
+            "do": "Combine 5x and 4x.",
+            "doEs": "Combina 5x y 4x.",
+            "math": "9x + 8"
           }
         ]
       },
@@ -639,9 +593,7 @@
       "problem": "What number goes in the box so that 3(x + ☐) is equivalent to 3x + 21? Check your answer with x = 2.",
       "problemEs": "¿Qué número va en el recuadro para que 3(x + ☐) sea equivalente a 3x + 21? Comprueba tu respuesta con x = 2.",
       "answer": "7",
-      "accept": [
-        "7"
-      ],
+      "accept": ["7"],
       "hint": "The 3 multiplies the box. 3 times what number is 21?",
       "hintEs": "El 3 multiplica el recuadro. ¿3 por qué número es 21?",
       "steps": [
@@ -672,9 +624,7 @@
         "problem": "Fill in the box: 3x + 5x + 4 is equivalent to ☐x + 4. What number goes in the box?",
         "problemEs": "Completa el recuadro: 3x + 5x + 4 es equivalente a ☐x + 4. ¿Qué número va en el recuadro?",
         "answer": "8",
-        "accept": [
-          "8"
-        ],
+        "accept": ["8"],
         "hint": "Combine 3x and 5x. The 4 stays the same.",
         "hintEs": "Combina 3x y 5x. El 4 se queda igual.",
         "steps": [
@@ -691,24 +641,22 @@
         ]
       },
       {
-        "problem": "Are 4x + 2x and 6x equivalent? Find the value of each when x = 5.",
-        "problemEs": "¿Son equivalentes 4x + 2x y 6x? Halla el valor de cada una cuando x = 5.",
-        "answer": "30",
-        "accept": [
-          "30"
-        ],
-        "hint": "Put 5 in for x in both expressions.",
-        "hintEs": "Pon 5 en lugar de x en las dos expresiones.",
+        "problem": "Use the Distributive Property: 4(x + 5) is equivalent to 4x + ☐. What number goes in the box?",
+        "problemEs": "Usa la propiedad distributiva: 4(x + 5) es equivalente a 4x + ☐. ¿Qué número va en el recuadro?",
+        "answer": "20",
+        "accept": ["20"],
+        "hint": "Multiply 4 by both x and 5.",
+        "hintEs": "Multiplica 4 tanto por x como por 5.",
         "steps": [
           {
-            "do": "Substitute x = 5 into 4x + 2x.",
-            "doEs": "Sustituye x = 5 en 4x + 2x.",
-            "math": "4 × 5 + 2 × 5 = 20 + 10 = 30"
+            "do": "Multiply 4 by each term.",
+            "doEs": "Multiplica 4 por cada término.",
+            "math": "4 × x + 4 × 5"
           },
           {
-            "do": "Substitute x = 5 into 6x.",
-            "doEs": "Sustituye x = 5 en 6x.",
-            "math": "6 × 5 = 30"
+            "do": "Simplify.",
+            "doEs": "Simplifica.",
+            "math": "4x + 20"
           }
         ]
       }
@@ -717,9 +665,7 @@
       "problem": "Fill in the box: 7x + 2x + 1 is equivalent to ☐x + 1. What number goes in the box?",
       "problemEs": "Completa el recuadro: 7x + 2x + 1 es equivalente a ☐x + 1. ¿Qué número va en el recuadro?",
       "answer": "9",
-      "accept": [
-        "9"
-      ],
+      "accept": ["9"],
       "hint": "7 x's plus 2 x's is how many x's?",
       "hintEs": "7 x más 2 x, ¿cuántas x son?",
       "steps": [

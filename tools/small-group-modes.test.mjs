@@ -257,8 +257,13 @@ const tabLabels = [...document.querySelectorAll("nav.sg-tabs [role=tab] .lbl")].
 );
 assert.deepEqual(
   tabLabels,
-  ["Launch & Notice", "Build Understanding", "Solve Together", "Your Turn", "Prove It"],
-  "the studio is one flat path: launch → build → together → own → prove",
+  ["Key Words", "Build Understanding", "Solve Together", "Your Turn", "Prove It"],
+  "the studio is one flat path: words → build → together → own → prove",
+);
+assert.equal(
+  document.querySelector("#sg-notice"),
+  null,
+  "Notice & Wonder is removed from small-group lessons",
 );
 assert.equal(document.querySelector(".sg-substeps"), null, "no second step strip inside a step");
 // Practice is the lesson's own authored practice, never the template bank.

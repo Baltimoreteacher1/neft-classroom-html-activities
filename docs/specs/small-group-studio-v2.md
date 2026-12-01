@@ -6,7 +6,7 @@ where each rule lives, so nothing is restated twice.
 
 ## Flow — `engine/core/small-group-pathway.js` (single source)
 
-Launch & Notice → Build Understanding → Solve Together → Your Turn → Prove It, 17–19 minutes
+Key Words → Build Understanding → Solve Together → Your Turn → Prove It, 17–19 minutes
 (minutes per stage and variant are data in that file; the tab rail, Teacher View and tests
 read it). Stage ids are the saved tab ids already on student devices (`sg-tab-words`,
 `-learn`, `-together`, `-own`, `-check`); the retired `sg-tab-apply` restores onto Prove It
@@ -14,7 +14,7 @@ through `LEGACY_TAB`. Apply and Challenge now sit inside Prove It.
 
 | Stage               | Content                                                                                                                                     |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Launch & Notice     | `small-group-launch.js`: the lesson's own notice/wonder image and starters; key words                                                       |
+| Key Words           | `createVocabularySection`: lesson vocabulary cards with audio, home-language toggle, and quick match                                        |
 | Build Understanding | Build section (data/small-group-build) + **Move the model** (`createBuildModel`)                                                            |
 | Solve Together      | guided problems; Group 2 adds the conjecture and strategy-comparison cards                                                                  |
 | Your Turn           | four problems + "More practice", one at a time, with manipulatives                                                                          |

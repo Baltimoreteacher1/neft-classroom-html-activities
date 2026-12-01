@@ -4,7 +4,6 @@ import { SHAPE_FIGURE_CSS } from "./small-group-build-figures-shapes.js";
 import { BUILD_CSS } from "./small-group-build-section.js";
 import { EVIDENCE_CSS } from "./small-group-evidence-summary.js";
 import { INVESTIGATE_CSS } from "./small-group-investigate.js";
-import { LAUNCH_CSS } from "./small-group-launch.js";
 import { MANIPULATIVE_CSS } from "./small-group-manipulatives.js";
 import { PRACTICE_CSS } from "./small-group-practice-path.js";
 import { RATIO_BUILDER_CSS } from "./small-group-ratio-builder.js";
@@ -976,7 +975,6 @@ export function injectSmallGroupStyles(accent) {
     ${MANIPULATIVE_CSS}
     ${STEPPER_CSS}
     ${INVESTIGATE_CSS}
-    ${LAUNCH_CSS}
     ${EVIDENCE_CSS}
     ${TEACHER_VIEW_CSS}
     .sg-checkstep-wrap{margin:0 0 9px}
