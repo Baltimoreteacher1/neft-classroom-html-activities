@@ -5,6 +5,8 @@
 
 import { termRegex } from "./bcpss-term-match.js";
 import { countWords, createReader, esc, renderPassage, sentenceWith } from "./vocab-reader-text.js";
+import { cognateLensFlag } from "./language-studio/studio-kinds/_flags.js";
+import { falseCognateNote } from "./vocab-studio.js";
 
 const TIER_LABEL = { "1_2": "Levels 1–2", "3_4": "Levels 3–4", "5_6": "Levels 5–6" };
 const TIERS = Object.keys(TIER_LABEL);
@@ -34,8 +36,17 @@ const bank = (vocab) => [...vocab.map((v) => v.term)].sort((a, b) => a.localeCom
 
 export function lessonReadingVocabulary(lesson, vocab) {
   const requested = Array.isArray(lesson?.vocab) ? lesson.vocab : [];
-  const lookup = new Map((Array.isArray(vocab) ? vocab : []).map((item) => [String(item.term || "").trim().toLocaleLowerCase(), item]));
-  return requested.map((word) => lookup.get(String(word).trim().toLocaleLowerCase())).filter(Boolean);
+  const lookup = new Map(
+    (Array.isArray(vocab) ? vocab : []).map((item) => [
+      String(item.term || "")
+        .trim()
+        .toLocaleLowerCase(),
+      item,
+    ]),
+  );
+  return requested
+    .map((word) => lookup.get(String(word).trim().toLocaleLowerCase()))
+    .filter(Boolean);
 }
 
 function shell(ctx) {
@@ -146,9 +157,13 @@ function wordCard(ctx, term) {
   if (!v) return;
   const known = ctx.store.get().known?.[term];
   const sentence = sentenceWith(ctx.reading.texts[ctx.tier], term);
+  // Cognate Lens (flag "cognate_lens", default off): false-friend flagging only - the cognate
+  // pill above is unconditional and unchanged, exactly as it already was before this feature.
+  const falseFriend = cognateLensFlag.isEnabled() ? falseCognateNote(v.term, ctx.l1Watchouts) : "";
   ctx.root.querySelector("[data-vr-card]").innerHTML = `
     <h4>${esc(v.term)}${v.cognate ? ` <span class="ep-arrow">↔</span> <span lang="es">${esc(v.cognate)}</span>` : ""}</h4>
     <p>${esc(v.def)}</p>
+    ${falseFriend ? `<div class="vs-feedback is-warn">${esc(falseFriend)}</div>` : ""}
     ${sentence ? `<p class="vr-hint">In the reading: “${esc(sentence)}”</p>` : ""}
     <div class="vr-bar vr-noprint">
       <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" data-vr="say" data-text="${esc(v.term)}" data-lang="en-US">🔊 English</button>
@@ -299,12 +314,13 @@ function handleChange(ctx, e) {
   else return;
   paint(ctx);
   const heading = ctx.root.querySelector("[data-vr-retell-heading]");
-  if (heading) heading.textContent = `Retell with the ${ctx.lessonFocus && ctx.lessonVocab.length ? "lesson" : "unit"} words`;
+  if (heading)
+    heading.textContent = `Retell with the ${ctx.lessonFocus && ctx.lessonVocab.length ? "lesson" : "unit"} words`;
 }
 
 export function renderVocabReader(
   container,
-  { unit, reading, vocab, frame, wida = "3_4", onTelemetry, lesson } = {},
+  { unit, reading, vocab, frame, wida = "3_4", onTelemetry, lesson, l1Watchouts } = {},
 ) {
   if (!container) return;
   const prev = instances.get(container);
@@ -327,6 +343,7 @@ export function renderVocabReader(
     unit,
     reading,
     vocab,
+    l1Watchouts,
     lesson,
     lessonVocab,
     lessonFocus: Boolean(lesson && lessonVocab.length),

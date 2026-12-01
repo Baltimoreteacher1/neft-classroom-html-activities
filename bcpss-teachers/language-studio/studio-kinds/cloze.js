@@ -1,6 +1,8 @@
 // cloze — fill the gaps from the word bank (tap a word then a gap, tap a gap then a word, or drag). "Check" locks the right ones.
-import { whyThatsTricky } from "./_flags.js";
+import { whyThatsTricky, wordReturnFlag } from "./_flags.js";
 import { createKit, createPicker, enableDrag, h, withFocus } from "./_kit.js";
+import { dayOf } from "../../../shared/learner/leitner.js";
+import { dueCard, loadDeck, recordReview, saveDeck } from "../../../shared/bcpss/word-return.mjs";
 
 export default function mount(root, ctx) {
   const kit = createKit(root, ctx, "cloze");
@@ -66,14 +68,32 @@ export default function mount(root, ctx) {
     story.append(b);
   });
 
+  // Word Return (flag "word_return", default off): record a review outcome for each gap's term
+  // in the cross-unit on-device Leitner deck. Disabled is identical to the pre-feature behavior —
+  // no deck is loaded or written at all.
+  const recordWordReturn = (term, outcome) => {
+    if (!wordReturnFlag.isEnabled()) return;
+    const deck = loadDeck(globalThis.localStorage);
+    const def = kit.vocabFor(term)?.def || "";
+    saveDeck(
+      globalThis.localStorage,
+      recordReview(deck, { term, unitId: ctx.unit?.id || "", def }, outcome, dayOf(Date.now())),
+    );
+  };
+
   check.addEventListener("click", () => {
     if (finished) return;
+    const wasLocked = locked.slice();
     const wrongNow = [];
     answers.forEach((a, i) => {
       if (locked[i]) return;
       if (bank[filled[i]] === a) locked[i] = true;
       else wrongNow.push(i);
     });
+    answers.forEach((a, i) => {
+      if (locked[i] && !wasLocked[i]) recordWordReturn(a, "hit");
+    });
+    wrongNow.forEach((i) => recordWordReturn(answers[i], "miss"));
     if (!wrongNow.length) {
       finished = true;
       render();
@@ -210,7 +230,39 @@ export default function mount(root, ctx) {
       "Say the sentence out loud with each bank word. Only one keeps the meaning.",
     ];
   });
+  // Word Return: surface the single most-due card from ANY unit/grade before this activity's
+  // own content, so review happens inside ordinary practice rather than a separate drill the
+  // teacher has to assign. Off (or nothing due yet) renders nothing — identical to pre-feature.
+  let wordReturnStrip = null;
+  if (wordReturnFlag.isEnabled()) {
+    const deck = loadDeck(globalThis.localStorage);
+    const due = dueCard(deck, dayOf(Date.now()));
+    if (due) {
+      const note = h("p", { class: "sg-story", role: "status" });
+      const respond = (outcome) => {
+        saveDeck(globalThis.localStorage, recordReview(deck, due, outcome, dayOf(Date.now())));
+        wordReturnStrip.remove();
+      };
+      const yes = h("button", { type: "button", class: "st-btn st-btn--sm", text: "I remember" });
+      const no = h("button", {
+        type: "button",
+        class: "st-btn st-btn--ghost st-btn--sm",
+        text: "Still learning",
+      });
+      yes.addEventListener("click", () => respond("hit"));
+      no.addEventListener("click", () => respond("miss"));
+      wordReturnStrip = h(
+        "div",
+        { class: "st-card sg-storycard", "aria-label": "Word Return" },
+        h("p", { class: "sg-story" }, h("strong", null, "Word check: "), due.term),
+        due.def ? note : null,
+        h("div", { class: "sg-actions" }, yes, no),
+      );
+      if (due.def) note.textContent = due.def;
+    }
+  }
   root.append(
+    ...[wordReturnStrip].filter(Boolean),
     h("div", { class: "sg-topbar" }, meter.el),
     hints,
     h("div", { class: "st-card sg-storycard" }, story),

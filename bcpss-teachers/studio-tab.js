@@ -9,9 +9,12 @@ import {
 } from "../shared/class-platform/bcpss-assignments.js";
 import { openAssignDialog } from "./assign-dialog.js";
 import {
+  cognateLensFlag,
   fadingFramesFlag,
   listeningLadderFlag,
+  strongerAndClearerFlag,
   whyThatsTricky,
+  wordReturnFlag,
 } from "./language-studio/studio-kinds/_flags.js";
 import {
   isSayItBackEnabled,
@@ -216,6 +219,7 @@ function writingLabCard(detail, wida) {
           <h3 id="sttWlH">Writing Lab · ${esc(w.title)}</h3>
           <p>${esc(w.prompt[`l${wida}`] || w.prompt.l3_4)}</p>
           <p class="stt-chips"><span>1. Notes</span><span>2. Because · But · So</span><span>3. Expansion</span><span>4. Appositives</span><span>5. Clue words</span><span>6. Outline</span><span>7. Draft &amp; revise</span></p>
+          <label class="stt-say-it-back"><input type="checkbox" id="sttStrongerClearer" class="stt-check" ${strongerAndClearerFlag.isEnabled() ? "checked" : ""} /> Revise step shows the unit's own partner-feedback protocol and what changed since draft 1 — off by default, your choice here is remembered on this device.</label>
         </div>
         <div class="stt-hero-actions">
           <a class="stt-launch" href="${href}">Open Writing Lab</a>
@@ -566,6 +570,8 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
           <label class="stt-say-it-back"><input type="checkbox" id="sttWhyThatsTricky" class="stt-check" ${whyThatsTricky.isEnabled() ? "checked" : ""} /> Wrong-answer hints target this unit's own tricky spots for its home languages — off by default, your choice here is remembered on this device.</label>
           <label class="stt-say-it-back"><input type="checkbox" id="sttFadingFrames" class="stt-check" ${fadingFramesFlag.isEnabled() ? "checked" : ""} /> Box Detectives' sentence frames shrink as a student succeeds, by WIDA band — off by default, your choice here is remembered on this device.</label>
           <label class="stt-say-it-back"><input type="checkbox" id="sttListeningLadder" class="stt-check" ${listeningLadderFlag.isEnabled() ? "checked" : ""} /> Listening items go audio-only, then key words, then the full transcript, instead of show/hide — off by default, your choice here is remembered on this device.</label>
+          <label class="stt-say-it-back"><input type="checkbox" id="sttWordReturn" class="stt-check" ${wordReturnFlag.isEnabled() ? "checked" : ""} /> Studied vocabulary comes back later in other activities, spaced across units and grades, with nothing for you to set up — off by default, your choice here is remembered on this device.</label>
+          <label class="stt-say-it-back"><input type="checkbox" id="sttCognateLens" class="stt-check" ${cognateLensFlag.isEnabled() ? "checked" : ""} /> The Reading tab also flags Spanish false friends for words with one on record — off by default, your choice here is remembered on this device.</label>
         </div>
         <div class="stt-hero-actions">
           <a class="stt-launch" href="${studioUrl(unit.id, wida)}">Open Language Studio →</a>
@@ -642,4 +648,13 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
   panel
     .querySelector("#sttListeningLadder")
     ?.addEventListener("change", (e) => listeningLadderFlag.setLocalOverride(e.target.checked));
+  panel
+    .querySelector("#sttStrongerClearer")
+    ?.addEventListener("change", (e) => strongerAndClearerFlag.setLocalOverride(e.target.checked));
+  panel
+    .querySelector("#sttWordReturn")
+    ?.addEventListener("change", (e) => wordReturnFlag.setLocalOverride(e.target.checked));
+  panel
+    .querySelector("#sttCognateLens")
+    ?.addEventListener("change", (e) => cognateLensFlag.setLocalOverride(e.target.checked));
 }

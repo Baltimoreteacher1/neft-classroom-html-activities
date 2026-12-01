@@ -16,21 +16,27 @@ const containerState = new WeakMap();
 
 const FALSE_COGNATE_WATCH = {
   actual: "False cognate alert: Spanish 'actual' means 'current', not 'real/actual'.",
-  argument: "Cognate bridge: Spanish 'argumento' can mean plot or claim — clarify academic evidence.",
+  argument:
+    "Cognate bridge: Spanish 'argumento' can mean plot or claim — clarify academic evidence.",
   data: "Cognate bridge: Spanish 'datos' is always plural ('los datos').",
   library: "False cognate alert: Spanish 'librería' is bookstore; 'biblioteca' is library.",
   record: "False cognate alert: Spanish 'recordar' means 'to remember', not 'to record data'.",
-  support: "False cognate alert: Spanish 'soportar' means 'to tolerate'; use 'apoyar' for evidence support.",
+  support:
+    "False cognate alert: Spanish 'soportar' means 'to tolerate'; use 'apoyar' for evidence support.",
 };
 
 function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  }[ch]));
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    (ch) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[ch],
+  );
 }
 
 function safeParseJson(val, fallback) {
@@ -62,7 +68,18 @@ export function normalizeVocab(raw) {
   return parsed
     .map((item) => {
       if (typeof item === "string") {
-        return { word: item.trim(), tier: "Tier 2", definition: "", cognate: "", cognateEs: "", example: "", nonexample: "", cue: "", family: [], falseFriend: "" };
+        return {
+          word: item.trim(),
+          tier: "Tier 2",
+          definition: "",
+          cognate: "",
+          cognateEs: "",
+          example: "",
+          nonexample: "",
+          cue: "",
+          family: [],
+          falseFriend: "",
+        };
       }
       if (!item || typeof item !== "object") return null;
       const word = String(item.word || item.term || "").trim();
@@ -104,11 +121,20 @@ export function normalizeVocab(raw) {
 
 export function lessonVocabularyFocus(lesson, vocab) {
   const requested = Array.isArray(lesson?.vocab) ? lesson.vocab : [];
-  const lookup = new Map((Array.isArray(vocab) ? vocab : []).map((item) => [String(item.word || item.term || "").trim().toLocaleLowerCase(), item]));
-  return requested.map((word) => lookup.get(String(word).trim().toLocaleLowerCase())).filter(Boolean);
+  const lookup = new Map(
+    (Array.isArray(vocab) ? vocab : []).map((item) => [
+      String(item.word || item.term || "")
+        .trim()
+        .toLocaleLowerCase(),
+      item,
+    ]),
+  );
+  return requested
+    .map((word) => lookup.get(String(word).trim().toLocaleLowerCase()))
+    .filter(Boolean);
 }
 
-function falseCognateNote(word, l1Watchouts) {
+export function falseCognateNote(word, l1Watchouts) {
   const lower = String(word || "").toLowerCase();
   for (const [k, note] of Object.entries(FALSE_COGNATE_WATCH)) {
     if (lower.includes(k)) return note;
@@ -140,10 +166,14 @@ function speakWord(text, statusEl) {
       // Fallback below
     }
   }
-  if (statusEl) statusEl.textContent = `Pronunciation support: read "${clean}" aloud together in syllables.`;
+  if (statusEl)
+    statusEl.textContent = `Pronunciation support: read "${clean}" aloud together in syllables.`;
 }
 
-export function renderVisualVocabStudio(container, { unit, connection, blueprint, wida, provenance, onTelemetry, lesson } = {}) {
+export function renderVisualVocabStudio(
+  container,
+  { unit, connection, blueprint, wida, provenance, onTelemetry, lesson } = {},
+) {
   if (!container) return;
   if (!unit) {
     container.innerHTML = `<div class="bh-empty">Choose a grade, subject, and unit above to open the Visual Vocabulary Studio.</div>`;
@@ -153,7 +183,11 @@ export function renderVisualVocabStudio(container, { unit, connection, blueprint
   const vocab = normalizeVocab(connection?.tier2_tier3_vocab);
   const lessonVocab = lessonVocabularyFocus(lesson, vocab);
   const l1Raw = safeParseJson(connection?.l1_watchouts, []);
-  const l1List = Array.isArray(l1Raw) ? l1Raw : l1Raw && typeof l1Raw === "object" ? Object.values(l1Raw) : [];
+  const l1List = Array.isArray(l1Raw)
+    ? l1Raw
+    : l1Raw && typeof l1Raw === "object"
+      ? Object.values(l1Raw)
+      : [];
   const klu = blueprint?.wida_klu || unit.primary_klu || "Explain";
   // Vocabulary has no review record of its own: it carries its unit's state. Unknown reads as draft, never reviewed.
   const provChip = () => chipHtml(provenance?.state || "draft", { unitId: unit.id });
@@ -210,11 +244,15 @@ export function renderVisualVocabStudio(container, { unit, connection, blueprint
           </div>
         </div>
 
-        ${lesson ? `<div class="vs-lesson-focus" role="group" aria-label="Vocabulary scope">
+        ${
+          lesson
+            ? `<div class="vs-lesson-focus" role="group" aria-label="Vocabulary scope">
           <p>${lessonVocab.length ? `Selected lesson: ${esc(lesson.title || `Lesson ${lesson.sequence || ""}`)} · ${lessonVocab.length} of ${vocab.length} unit words are listed in its lesson summary.` : `Selected lesson: ${esc(lesson.title || `Lesson ${lesson.sequence || ""}`)} · No lesson words match this unit vocabulary list, so the unit library is shown.`}</p>
           ${lessonVocab.length ? `<button type="button" class="vs-pill" data-vs-lesson-focus aria-pressed="${st.lessonFocus}">${st.lessonFocus ? "Show full unit vocabulary" : "Focus selected lesson words"}</button>` : ""}
           <p class="bh-muted">This is the unit's supplemental vocabulary library. See lesson source materials in the lesson workspace.</p>
-        </div>` : ""}
+        </div>`
+            : ""
+        }
 
         <p id="vsSpeechStatus" class="bh-muted" role="status" aria-live="polite" style="margin:0">
           Layout: <strong>${esc(bandLabel(st.band))}</strong> · WIDA Function: <strong>${esc(klu)}</strong> · Support Tier: <strong>${esc(wida || "3_4").replace("_", "–")}</strong>
@@ -317,10 +355,9 @@ export function renderVisualVocabStudio(container, { unit, connection, blueprint
         </div>
         <div class="vs-cards-grid">
           ${(lesson && st.lessonFocus && lessonVocab.length ? lessonVocab : vocab)
-            .map(
-              (v) => {
-                const visual = renderConceptVisual(v.word, unit.subject);
-                return `
+            .map((v) => {
+              const visual = renderConceptVisual(v.word, unit.subject);
+              return `
                 <article class="vs-card">
                   <div class="vs-card-head">
                     <strong>${esc(v.word)}</strong>
@@ -333,8 +370,7 @@ export function renderVisualVocabStudio(container, { unit, connection, blueprint
                   ${v.cognate ? `<p style="margin:0;font-size:0.84rem;color:var(--cognate-ink)"><strong>${esc(v.cognate)}</strong></p>` : ""}
                 </article>
               `;
-              },
-            )
+            })
             .join("")}
         </div>
         ${provenance?.state === "reviewed" ? "" : `<p class="bh-muted">${DRAFT_NOTICE}</p>`}
@@ -385,12 +421,16 @@ export function renderVisualVocabStudio(container, { unit, connection, blueprint
       }
 
       if (e.target.closest("[data-vs-print-set]")) {
-        openPrintableVocabSheet(unit, lesson && s.lessonFocus && lessonVocab.length ? lessonVocab : vocab, {
-          wida,
-          draftNotice: DRAFT_NOTICE,
-          provenanceState: provenance?.state || "draft",
-          lessonTitle: lesson && s.lessonFocus ? lesson.title : "",
-        });
+        openPrintableVocabSheet(
+          unit,
+          lesson && s.lessonFocus && lessonVocab.length ? lessonVocab : vocab,
+          {
+            wida,
+            draftNotice: DRAFT_NOTICE,
+            provenanceState: provenance?.state || "draft",
+            lessonTitle: lesson && s.lessonFocus ? lesson.title : "",
+          },
+        );
         onTelemetry?.("vocab_print");
       }
     });

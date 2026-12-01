@@ -52,7 +52,8 @@ const RESUME_CONTEXT_KEY = "bcpssTeachers:v1:lastLessonContext";
 
 const SAMPLE_PASSAGES = {
   math: "A bakery uses 3 cups of flour for every 2 batches of rolls. If the baker needs to make 15 batches of rolls for a school event, determine how many cups of flour are required. Explain your reasoning using an equivalent ratio or unit rate.",
-  science: "Students observed that a cup of cold water placed in a warm room formed droplets on the outside surface after ten minutes. Construct a scientific explanation describing how thermal energy transfer caused water vapor in the air to condense.",
+  science:
+    "Students observed that a cup of cold water placed in a warm room formed droplets on the outside surface after ten minutes. Construct a scientific explanation describing how thermal energy transfer caused water vapor in the air to condense.",
 };
 
 const state = {
@@ -117,13 +118,17 @@ function trackTelemetry(unitId, widaTier, eventType) {
 const $ = (sel) => document.querySelector(sel);
 
 function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  }[ch]));
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    (ch) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[ch],
+  );
 }
 
 function safeParseJson(val, fallback) {
@@ -171,7 +176,8 @@ function syncReadingRuler(enabled) {
     bhRulerEl.id = "bhReadingRuler";
     bhRulerEl.className = "bh-reading-ruler no-print";
     bhRulerEl.setAttribute("aria-hidden", "true");
-    bhRulerEl.innerHTML = '<span class="bh-ruler-above"></span><span class="bh-ruler-below"></span>';
+    bhRulerEl.innerHTML =
+      '<span class="bh-ruler-above"></span><span class="bh-ruler-below"></span>';
     document.body.append(bhRulerEl);
     positionReadingRuler(window.innerHeight * 0.4);
     window.addEventListener("pointermove", onRulerPointer, { passive: true });
@@ -187,8 +193,15 @@ function syncReadingRuler(enabled) {
 }
 
 function applyComfortPrefs() {
-  const { largeText, highContrast, roomySpacing, warmPaper, readingRuler, calmMotion, lowBandwidth } =
-    state.comfort;
+  const {
+    largeText,
+    highContrast,
+    roomySpacing,
+    warmPaper,
+    readingRuler,
+    calmMotion,
+    lowBandwidth,
+  } = state.comfort;
   document.documentElement.classList.toggle("is-large-text", Boolean(largeText));
   document.body.classList.toggle("is-large-text", Boolean(largeText));
   document.body.classList.toggle("is-high-contrast", Boolean(highContrast));
@@ -425,7 +438,8 @@ function setProjectionMode(enabled) {
 /** The API returns blueprint fields flat on each connection (no nested `blueprint`). */
 function blueprintOf(conn) {
   if (!conn) return {};
-  if (conn.blueprint && typeof conn.blueprint === "object" && conn.blueprint.scaffolds_json) return conn.blueprint;
+  if (conn.blueprint && typeof conn.blueprint === "object" && conn.blueprint.scaffolds_json)
+    return conn.blueprint;
   return {
     ...(conn.blueprint || {}),
     id: conn.blueprint_id,
@@ -502,7 +516,10 @@ function syncUrl() {
   if (state.lessonId) url.searchParams.set("lesson", state.lessonId);
   else url.searchParams.delete("lesson");
   url.searchParams.set("wida", state.wida);
-  url.searchParams.set("tab", state.tab === "family" && state.familySubview === "deconstruct" ? "deconstruct" : state.tab);
+  url.searchParams.set(
+    "tab",
+    state.tab === "family" && state.familySubview === "deconstruct" ? "deconstruct" : state.tab,
+  );
   history.replaceState(null, "", url.pathname + url.search);
 }
 
@@ -521,16 +538,19 @@ function savedLessonContext() {
 function rememberLessonContext() {
   if (!state.lessonId || !state.unitId) return;
   try {
-    localStorage.setItem(RESUME_CONTEXT_KEY, JSON.stringify({
-      grade: state.grade,
-      subject: state.subject,
-      unitId: state.unitId,
-      lessonId: state.lessonId,
-      lessonTitle: state.lessons.find((lesson) => lesson.id === state.lessonId)?.title || "",
-      wida: state.wida,
-      tab: state.tab,
-      savedAt: Date.now(),
-    }));
+    localStorage.setItem(
+      RESUME_CONTEXT_KEY,
+      JSON.stringify({
+        grade: state.grade,
+        subject: state.subject,
+        unitId: state.unitId,
+        lessonId: state.lessonId,
+        lessonTitle: state.lessons.find((lesson) => lesson.id === state.lessonId)?.title || "",
+        wida: state.wida,
+        tab: state.tab,
+        savedAt: Date.now(),
+      }),
+    );
   } catch {
     // URL-based lesson links continue to work when storage is unavailable.
   }
@@ -547,7 +567,8 @@ function renderLessonContext() {
     const label = $("#quickResumeLabel");
     if (resume && last) {
       resume.hidden = false;
-      if (label) label.textContent = `Last lesson: ${last.grade === "K" ? "Kindergarten" : `Grade ${last.grade}`} · ${last.subject} · ${last.lessonTitle || last.lessonId}`;
+      if (label)
+        label.textContent = `Last lesson: ${last.grade === "K" ? "Kindergarten" : `Grade ${last.grade}`} · ${last.subject} · ${last.lessonTitle || last.lessonId}`;
     }
     return;
   }
@@ -592,7 +613,8 @@ function renderQuickResumeVisibility() {
   resume.hidden = !last;
   if (last) {
     const label = $("#quickResumeLabel");
-    if (label) label.textContent = `Last lesson: ${last.grade === "K" ? "Kindergarten" : `Grade ${last.grade}`} · ${last.subject} · ${last.lessonTitle || last.lessonId}`;
+    if (label)
+      label.textContent = `Last lesson: ${last.grade === "K" ? "Kindergarten" : `Grade ${last.grade}`} · ${last.subject} · ${last.lessonTitle || last.lessonId}`;
   }
 }
 
@@ -601,7 +623,10 @@ function chooseLesson(lessonId) {
   state.lessonId = lessonId;
   if (lessonId) rememberLessonContext();
   renderWorkspace();
-  if (lessonId) announce(`Lesson context selected: ${state.lessons.find((lesson) => lesson.id === lessonId)?.title || "lesson"}. Related resources are supplemental.`);
+  if (lessonId)
+    announce(
+      `Lesson context selected: ${state.lessons.find((lesson) => lesson.id === lessonId)?.title || "lesson"}. Related resources are supplemental.`,
+    );
 }
 
 function updateSubjectLabels() {
@@ -756,13 +781,18 @@ async function loadUnits(preferredUnitId = "", preferredLessonId = "") {
       preferredUnitId && state.units.some((u) => u.id === preferredUnitId)
         ? preferredUnitId
         : state.units[0].id;
-    await selectUnit(targetId, { preferredLessonId: targetId === preferredUnitId ? preferredLessonId : "" });
+    await selectUnit(targetId, {
+      preferredLessonId: targetId === preferredUnitId ? preferredLessonId : "",
+    });
   } catch (err) {
     strip.innerHTML = `<div class="bh-error" role="alert">Unable to load BCPSS units: ${esc(err.message)}</div>`;
   }
 }
 
-async function selectUnit(unitId, { skipFetchIfLoaded = false, userInitiated = false, preferredLessonId = "" } = {}) {
+async function selectUnit(
+  unitId,
+  { skipFetchIfLoaded = false, userInitiated = false, preferredLessonId = "" } = {},
+) {
   const previousUnitId = state.unitId;
   const requestedLessonId = preferredLessonId || (previousUnitId === unitId ? state.lessonId : "");
   state.unitId = unitId;
@@ -780,12 +810,18 @@ async function selectUnit(unitId, { skipFetchIfLoaded = false, userInitiated = f
     }
     return;
   }
-  $("#panel-studio").innerHTML = `<div class="bh-loading" role="status">Loading Language Studio…</div>`;
-  $("#panel-overview").innerHTML = `<div class="bh-loading" role="status">Loading unit overview…</div>`;
-  $("#panel-plan").innerHTML = `<div class="bh-loading" role="status">Loading Plan &amp; Respond…</div>`;
-  $("#panel-vocab").innerHTML = `<div class="bh-loading" role="status">Loading Visual Vocabulary Studio…</div>`;
-  $("#panel-reading").innerHTML = `<div class="bh-loading" role="status">Loading vocabulary reading…</div>`;
-  $("#panel-create").innerHTML = `<div class="bh-loading" role="status">Loading Teacher Creation Studio…</div>`;
+  $("#panel-studio").innerHTML =
+    `<div class="bh-loading" role="status">Loading Language Studio…</div>`;
+  $("#panel-overview").innerHTML =
+    `<div class="bh-loading" role="status">Loading unit overview…</div>`;
+  $("#panel-plan").innerHTML =
+    `<div class="bh-loading" role="status">Loading Plan &amp; Respond…</div>`;
+  $("#panel-vocab").innerHTML =
+    `<div class="bh-loading" role="status">Loading Visual Vocabulary Studio…</div>`;
+  $("#panel-reading").innerHTML =
+    `<div class="bh-loading" role="status">Loading vocabulary reading…</div>`;
+  $("#panel-create").innerHTML =
+    `<div class="bh-loading" role="status">Loading Teacher Creation Studio…</div>`;
   try {
     const [detail, lessonData] = await Promise.all([
       fetchJson(`/api/bcpss/units/${encodeURIComponent(unitId)}`),
@@ -794,7 +830,9 @@ async function selectUnit(unitId, { skipFetchIfLoaded = false, userInitiated = f
     state.detail = detail;
     state.lessons = Array.isArray(lessonData?.lessons) ? lessonData.lessons : [];
     state.lessonSetSource = String(lessonData?.source || "");
-    state.lessonId = state.lessons.some((lesson) => lesson.id === requestedLessonId) ? requestedLessonId : "";
+    state.lessonId = state.lessons.some((lesson) => lesson.id === requestedLessonId)
+      ? requestedLessonId
+      : "";
     if (state.lessonId) rememberLessonContext();
     state.selectorCollapsed = true;
     renderWorkspace();
@@ -897,7 +935,13 @@ function renderPinnedPlanBanner() {
     banner.hidden = true;
     return;
   }
-  const created = plan.created_at ? new Date(plan.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
+  const created = plan.created_at
+    ? new Date(plan.created_at).toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : "";
   banner.hidden = false;
   banner.innerHTML = `
     <div class="bh-pinned-head">
@@ -1075,7 +1119,9 @@ function showSelectionPrompt() {
   state.units = [];
   state.unitId = "";
   state.detail = null;
-  const need = [state.grade ? "" : "a grade", state.subject ? "" : "a content area"].filter(Boolean).join(" and ");
+  const need = [state.grade ? "" : "a grade", state.subject ? "" : "a content area"]
+    .filter(Boolean)
+    .join(" and ");
   $("#unitStrip").innerHTML = `<div class="bh-empty">Choose ${need} above to see its units.</div>`;
   const countEl = $("#unitsCount");
   if (countEl) countEl.textContent = "";
@@ -1139,12 +1185,15 @@ function renderEmptyWorkspace() {
     create: "open the Teacher Creation Studio",
   };
   for (const [tab, goal] of Object.entries(emptyPanels)) {
-    $(`#panel-${tab}`).innerHTML = `<div class="bh-empty">Choose a grade and content area above to ${goal}.</div>`;
+    $(`#panel-${tab}`).innerHTML =
+      `<div class="bh-empty">Choose a grade and content area above to ${goal}.</div>`;
   }
   const bridgeSub = $("#familyBridgeSubview");
-  if (bridgeSub) bridgeSub.innerHTML = `<div class="bh-empty">Choose a grade and content area above to view the family bridge card.</div>`;
+  if (bridgeSub)
+    bridgeSub.innerHTML = `<div class="bh-empty">Choose a grade and content area above to view the family bridge card.</div>`;
   const evSub = $("#familyEvidenceSubview");
-  if (evSub) evSub.innerHTML = `<div class="bh-empty">Choose a unit above to view formative evidence and next-step recommendations.</div>`;
+  if (evSub)
+    evSub.innerHTML = `<div class="bh-empty">Choose a unit above to view formative evidence and next-step recommendations.</div>`;
   syncSummaryBar();
 }
 
@@ -1156,19 +1205,16 @@ function renderWorkspace() {
   }
   const u = detail.unit;
   $("#workspaceTitle").textContent = `Unit ${u.unit_number}: ${u.unit_title}`;
-  $("#workspaceMeta").textContent = `${gradeLabel(u.grade)} · ${u.curriculum_name || curriculumFor(u.grade, u.subject)}${u.primary_klu ? ` · WIDA KLU: ${u.primary_klu}` : ""}`;
+  $("#workspaceMeta").textContent =
+    `${gradeLabel(u.grade)} · ${u.curriculum_name || curriculumFor(u.grade, u.subject)}${u.primary_klu ? ` · WIDA KLU: ${u.primary_klu}` : ""}`;
 
   const mastheadEl = $("#workspacePublisherMasthead");
   if (mastheadEl) {
     const pub = normalizePublisherMeta(u);
     const imprint = pub.publisher_imprint || u.curriculum_name || curriculumFor(u.grade, u.subject);
     const badges = [
-      imprint
-        ? `<span class="bh-pub-badge bh-pub-imprint">${esc(imprint)}</span>`
-        : "",
-      pub.grade_band
-        ? `<span class="bh-pub-badge bh-pub-band">${esc(pub.grade_band)}</span>`
-        : "",
+      imprint ? `<span class="bh-pub-badge bh-pub-imprint">${esc(imprint)}</span>` : "",
+      pub.grade_band ? `<span class="bh-pub-badge bh-pub-band">${esc(pub.grade_band)}</span>` : "",
       pub.signature_protocol
         ? `<span class="bh-pub-badge bh-pub-protocol">Protocol: ${esc(pub.signature_protocol)}</span>`
         : "",
@@ -1351,6 +1397,7 @@ function renderReadingTab({ lesson, lessonSetSource } = {}) {
     wida: state.wida,
     lesson,
     lessonSetSource,
+    l1Watchouts: conn?.l1_watchouts,
     onTelemetry: (eventType) => trackTelemetry(state.unitId, state.wida, eventType),
   });
 }
@@ -1359,7 +1406,10 @@ function setFamilySubview(subview) {
   const valid = ["bridge", "deconstruct", "evidence"];
   state.familySubview = valid.includes(subview) ? subview : "bridge";
   for (const btn of document.querySelectorAll("[data-family-subview]")) {
-    btn.setAttribute("aria-pressed", btn.dataset.familySubview === state.familySubview ? "true" : "false");
+    btn.setAttribute(
+      "aria-pressed",
+      btn.dataset.familySubview === state.familySubview ? "true" : "false",
+    );
   }
   const bridge = $("#familyBridgeSubview");
   const deconstruct = $("#familyDeconstructSubview");
@@ -1472,7 +1522,9 @@ function renderPrintKit(lesson = state.lessons.find((item) => item.id === state.
   const bp = blueprintOf(conn);
   const scaffold = extractScaffoldForTier(bp.scaffolds_json, state.wida);
   const vocab = normalizeVocab(conn.tier2_tier3_vocab);
-  const transfers = Array.isArray(detail.cross_subject_transfers) ? detail.cross_subject_transfers : [];
+  const transfers = Array.isArray(detail.cross_subject_transfers)
+    ? detail.cross_subject_transfers
+    : [];
 
   const stripHtml = `
     <div class="pk-strip">
@@ -1609,7 +1661,10 @@ function renderDeconstructResults(data) {
   const cognates = Array.isArray(data.cognate_anchors) ? data.cognate_anchors : [];
   const traps = Array.isArray(data.syntax_traps) ? data.syntax_traps : [];
   const diff = data.differentiated_frames || {};
-  const scorePct = typeof data.similarity_score === "number" ? `${Math.round(data.similarity_score * 100)}% match` : "";
+  const scorePct =
+    typeof data.similarity_score === "number"
+      ? `${Math.round(data.similarity_score * 100)}% match`
+      : "";
 
   const annotatedHtml = segments
     .map((seg) => {
@@ -1771,7 +1826,9 @@ function selectSubject(nextSubject) {
 }
 
 function bindEvents() {
-  $("#lessonContextSelect")?.addEventListener("change", (event) => chooseLesson(event.target.value));
+  $("#lessonContextSelect")?.addEventListener("change", (event) =>
+    chooseLesson(event.target.value),
+  );
   $("#previousLessonBtn")?.addEventListener("click", () => {
     const index = state.lessons.findIndex((lesson) => lesson.id === state.lessonId);
     if (index > 0) chooseLesson(state.lessons[index - 1].id);
@@ -2075,7 +2132,11 @@ function bindEvents() {
     if (!btn || !state.deconstructResult?.differentiated_frames) return;
     const tierKey = btn.dataset.copyTier;
     const rawTier = state.deconstructResult.differentiated_frames[tierKey];
-    const frames = Array.isArray(rawTier) ? rawTier : Array.isArray(rawTier?.frames) ? rawTier.frames : [];
+    const frames = Array.isArray(rawTier)
+      ? rawTier
+      : Array.isArray(rawTier?.frames)
+        ? rawTier.frames
+        : [];
     if (!frames.length) return;
     copyToClipboard(frames.map((f) => `• ${f}`).join("\n"), btn, "Copied!");
   });
@@ -2093,7 +2154,8 @@ function bindEvents() {
     const u = state.detail.unit;
     const lesson = state.lessons.find((item) => item.id === state.lessonId) || null;
     const lessonSummary = lesson ? ` · Lesson companion ${lesson.sequence}: ${lesson.title}` : "";
-    $("#shareContextSummary").textContent = `${gradeLabel(u.grade)} · ${u.curriculum_name || curriculumFor(u.grade, u.subject)} · Unit ${u.unit_number}: ${u.unit_title}${lessonSummary} · ${widaLabel(state.wida)}`;
+    $("#shareContextSummary").textContent =
+      `${gradeLabel(u.grade)} · ${u.curriculum_name || curriculumFor(u.grade, u.subject)} · Unit ${u.unit_number}: ${u.unit_title}${lessonSummary} · ${widaLabel(state.wida)}`;
     $("#shareResultBox").hidden = true;
     $("#shareStatusMsg").textContent = "";
     $("#teacherNoteInput").value = "";
@@ -2121,11 +2183,16 @@ function bindEvents() {
           teacher_note: note,
         }),
       });
-      const fullUrl = new URL(created.url || `/bcpss-teachers/plan/${created.id}`, window.location.origin).href;
+      const fullUrl = new URL(
+        created.url || `/bcpss-teachers/plan/${created.id}`,
+        window.location.origin,
+      ).href;
       $("#shareUrlOutput").value = fullUrl;
       $("#shareResultBox").hidden = false;
       const copied = await copyToClipboard(fullUrl);
-      statusMsg.textContent = copied ? "Plan saved and link copied to clipboard." : "Plan saved. Copy the link above to share.";
+      statusMsg.textContent = copied
+        ? "Plan saved and link copied to clipboard."
+        : "Plan saved. Copy the link above to share.";
     } catch (err) {
       $("#shareResultBox").hidden = false;
       statusMsg.textContent = `Could not save plan: ${err.message}`;
@@ -2160,7 +2227,8 @@ async function init() {
   const qGrade = q.get("grade");
   const qSubject = q.get("subject");
   const qLessonId = q.get("lesson") || "";
-  const qUnitId = q.get("unit") || q.get("unitId") || (qLessonId ? qLessonId.replace(/-l\d+$/i, "") : "");
+  const qUnitId =
+    q.get("unit") || q.get("unitId") || (qLessonId ? qLessonId.replace(/-l\d+$/i, "") : "");
   const qWida = q.get("wida");
   const qTab = q.get("tab");
 
@@ -2213,7 +2281,10 @@ async function syncPinUnitButton(unitId) {
   const manifest = await getPinnedUnitManifest(unitId);
   if (manifest) {
     btn.setAttribute("aria-pressed", "true");
-    if (lbl) lbl.textContent = manifest.bytes ? `Pinned Offline (${formatBytes(manifest.bytes)})` : "Pinned Offline";
+    if (lbl)
+      lbl.textContent = manifest.bytes
+        ? `Pinned Offline (${formatBytes(manifest.bytes)})`
+        : "Pinned Offline";
   } else {
     btn.setAttribute("aria-pressed", "false");
     if (lbl) lbl.textContent = "Save Offline";

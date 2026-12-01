@@ -2,6 +2,8 @@
 // and the published-piece layout (screen + print). Reads the outline/vocab from wl; never blocks the student.
 import { analyzeParagraph, diffWords, MOVES, segments, transitionList } from "./wl-coach.js";
 import { LEVEL_INFO, byLevel, get, h, speakBtn, wl } from "./wl-core.js";
+import { strongerAndClearerFlag } from "../language-studio/studio-kinds/_flags.js";
+import { mlr1Delta, partnerProtocolFor } from "./wl-mlr1.js";
 
 const ROLE = { topic: "T.S.", detail: "Detail", conclusion: "C.S." };
 const ROLE_NAME = {
@@ -34,7 +36,9 @@ export const outlineNotes = () => {
 };
 /** Unit words plus any words a teacher added in "Customize for my class". */
 export const vocabTerms = () =>
-  [...new Set([...(wl.studio?.vocab || []).map((v) => v.term), ...(wl.w.extra_words || [])])].filter(Boolean);
+  [
+    ...new Set([...(wl.studio?.vocab || []).map((v) => v.term), ...(wl.w.extra_words || [])]),
+  ].filter(Boolean);
 export const analyze = (text) =>
   analyzeParagraph(text, {
     level: wl.level,
@@ -278,6 +282,89 @@ export function revisionCompare(getNow) {
   return { el: first ? el : null, update: first ? paint : () => {} };
 }
 
+/** MLR 1 ("Stronger and Clearer Each Time"), made visible: the unit's own partner-feedback
+ * protocol plus a categorized delta between the first draft and the current one. Flag-gated;
+ * renders nothing at all when off, exactly as the Writing Lab behaved before this feature. */
+export function mlr1Panel(getNow, overrides = {}) {
+  if (!strongerAndClearerFlag.isEnabled(overrides)) return { el: null, update: () => {} };
+  const first = get("snap").first || "";
+  if (!first) return { el: null, update: () => {} };
+  const protocol = partnerProtocolFor(wl.connections);
+  const sideBySide = h(
+    "div",
+    { class: "wl-rev__sides" },
+    h(
+      "div",
+      { class: "wl-rev__side" },
+      h("h5", { class: "wl-coach__h" }, "Draft 1"),
+      h("p", null, first),
+    ),
+    h(
+      "div",
+      { class: "wl-rev__side" },
+      h("h5", { class: "wl-coach__h" }, "Now"),
+      h("p", { "data-mlr1-now": "" }, getNow()),
+    ),
+  );
+  const deltaEl = h("ul", { class: "wl-rev__counts" });
+  const row = (label, delta) =>
+    h(
+      "li",
+      null,
+      `${label}: ${delta > 0 ? `+${delta}` : delta} ${delta === 1 || delta === -1 ? "word" : "words"}`,
+    );
+  const protocolEl = protocol
+    ? h(
+        "div",
+        { class: "wl-rev__protocol" },
+        h("h5", { class: "wl-coach__h" }, protocol.name),
+        h("p", null, h("strong", null, `${protocol.roleA.title}: `), protocol.roleA.prompt),
+        h("p", null, h("strong", null, `${protocol.roleB.title}: `), protocol.roleB.prompt),
+        protocol.talkMoves.length
+          ? h(
+              "ul",
+              { class: "wl-rev__moves" },
+              ...protocol.talkMoves.map((m) =>
+                h("li", null, h("strong", null, `${m.label}: `), m.stem),
+              ),
+            )
+          : null,
+      )
+    : h(
+        "p",
+        { class: "wl-field__hint" },
+        "No partner-feedback protocol is authored for this unit yet.",
+      );
+  const paint = () => {
+    sideBySide.querySelector("[data-mlr1-now]").textContent = getNow();
+    const d = mlr1Delta(first, getNow(), {
+      level: wl.level,
+      vocab: vocabTerms(),
+      transitions: wl.w.transitions || [],
+    });
+    deltaEl.replaceChildren(
+      row("Reason words (because / but / so)", d.reasonWords.delta),
+      row("Math words", d.mathWords.delta),
+      row("New complete sentences", d.completeSentences.delta),
+    );
+  };
+  paint();
+  const el = h(
+    "section",
+    { class: "wl-rev wl-rev--mlr1", "aria-label": "Stronger and Clearer Each Time" },
+    h("h4", { class: "wl-coach__h" }, "Stronger and Clearer Each Time"),
+    h(
+      "p",
+      { class: "wl-field__hint" },
+      "Talk with a partner first, then make your writing stronger and clearer.",
+    ),
+    protocolEl,
+    sideBySide,
+    deltaEl,
+  );
+  return { el, update: paint };
+}
+
 /** The finished piece, typeset like a published page. Used on screen and in print. */
 export function publishedPiece({ print = false } = {}) {
   const text = String(get("draft").text || "").trim();
@@ -308,7 +395,12 @@ export function publishedPiece({ print = false } = {}) {
       h("span", null, ` · ${date}`),
     ),
     audience || purpose
-      ? h("p", { class: "wl-pub__audience" }, audience ? `For: ${audience}` : null, purpose ? ` · I want my reader to understand: ${purpose}` : null)
+      ? h(
+          "p",
+          { class: "wl-pub__audience" },
+          audience ? `For: ${audience}` : null,
+          purpose ? ` · I want my reader to understand: ${purpose}` : null,
+        )
       : null,
     h("hr", { class: "wl-pub__rule" }),
     paras.length

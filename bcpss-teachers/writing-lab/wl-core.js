@@ -18,6 +18,7 @@ export const wl = {
   unitId: "",
   unit: null,
   studio: null,
+  connections: [],
   w: null,
   step: "",
   level: "l3_4",
@@ -209,12 +210,24 @@ export function wordHelp() {
   return h(
     "details",
     { class: "wl-help" },
-    h("summary", null, "Word help", h("span", { "aria-hidden": "true" }, "·"), h("span", { lang: "es" }, "Ayuda con palabras")),
+    h(
+      "summary",
+      null,
+      "Word help",
+      h("span", { "aria-hidden": "true" }, "·"),
+      h("span", { lang: "es" }, "Ayuda con palabras"),
+    ),
     h(
       "dl",
       { class: "wl-help__list" },
       ...vocab.flatMap((v) => [
-        h("dt", null, v.icon ? h("span", { "aria-hidden": "true" }, `${v.icon} `) : null, v.term, v.es ? h("span", { class: "wl-help__es", lang: "es" }, ` · ${v.es}`) : null),
+        h(
+          "dt",
+          null,
+          v.icon ? h("span", { "aria-hidden": "true" }, `${v.icon} `) : null,
+          v.term,
+          v.es ? h("span", { class: "wl-help__es", lang: "es" }, ` · ${v.es}`) : null,
+        ),
         h("dd", null, v.def),
       ]),
     ),

@@ -4,6 +4,7 @@ import {
   analyze,
   calm,
   coachPanel,
+  mlr1Panel,
   outlineNotes,
   publishedPiece,
   revisionCompare,
@@ -105,7 +106,10 @@ export function stepPlan(root) {
     renderPicked();
     announce(`"${t}" moved to number ${j + 1} of ${list.length}.`);
     const row = detailList.querySelectorAll("li")[j];
-    (row?.querySelector(`[data-dir="${by}"]:not([disabled])`) || row?.querySelector(".wl-order:not([disabled])"))?.focus();
+    (
+      row?.querySelector(`[data-dir="${by}"]:not([disabled])`) ||
+      row?.querySelector(".wl-order:not([disabled])")
+    )?.focus();
   };
   const orderBtn = (t, by, label, disabled) =>
     h(
@@ -428,9 +432,11 @@ export function stepRevise(root) {
   const piece = h("div", { class: "wl-pub__wrap" }, publishedPiece());
   let coach = null;
   let rev = null;
+  let mlr1 = null;
   const refresh = calm((t) => {
     coach?.update(t);
     rev?.update();
+    mlr1?.update();
     piece.replaceChildren(publishedPiece());
   });
   const final = textBox({
@@ -443,6 +449,7 @@ export function stepRevise(root) {
   const box = final.querySelector("textarea");
   coach = coachPanel(box, { compact: true });
   rev = revisionCompare(() => box.value);
+  mlr1 = mlr1Panel(() => box.value);
   const xr = xrayToggle(box);
   const name = textBox({
     section: "pub",
@@ -459,6 +466,7 @@ export function stepRevise(root) {
     xr.panel,
     coach.el,
     rev.el,
+    mlr1.el,
     h("h3", { class: "wl-sub" }, "Rate my writing"),
     rubric,
     h("h3", { class: "wl-sub" }, "Publish"),

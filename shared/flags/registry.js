@@ -356,6 +356,72 @@ const registry = {
       requires: [],
     },
     {
+      key: "stronger_and_clearer",
+      description:
+        "Writing Lab's Revise step shows the unit's own MLR 1 partner-feedback protocol between drafts, plus a visible delta (reason words, math vocabulary, new complete sentences) between the first draft and the current one. Ships dark (default false); a teacher turns it on per device from the Teacher Studio toggle.",
+      owner: "classroom",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: {
+        production: null,
+        staging: null,
+        preview: null,
+        local: null,
+      },
+      cohorts: {
+        teacher: [],
+        class: [],
+        demo: [],
+      },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "word_return",
+      description:
+        "Vocabulary a student has studied comes back later, spaced by Leitner interval, inside cloze/sort activities in other units and grades for that student, on-device. Ships dark (default false); a teacher turns it on per device from the Teacher Studio toggle.",
+      owner: "classroom",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: {
+        production: null,
+        staging: null,
+        preview: null,
+        local: null,
+      },
+      cohorts: {
+        teacher: [],
+        class: [],
+        demo: [],
+      },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "cognate_lens",
+      description:
+        "The Vocabulary Reading word card also flags Spanish false friends from the hand-authored FALSE_COGNATE_WATCH list when one exists for the term. Ships dark (default false); a teacher turns it on per device from the Teacher Studio toggle. Does not change the already-unconditional cognate pill in Vocabulary or Reading.",
+      owner: "classroom",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: {
+        production: null,
+        staging: null,
+        preview: null,
+        local: null,
+      },
+      cohorts: {
+        teacher: [],
+        class: [],
+        demo: [],
+      },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
       key: "award_foundation",
       description:
         "Shared skill graph (~320 WIDA 2020 nodes), local-first event log, BKT mastery estimator, K-5/6-8 skins, and Spanish review screen.",

@@ -19,7 +19,14 @@ import {
 import { heroLessons, lessonsCard, stepLessonShort } from "./wl-lessons.js";
 import { customParam, customizeView, initCustom } from "./wl-custom.js";
 import { STEP_ES } from "./wl-guide-content.js";
-import { clearFresh, criteria, howItWorks, learnCard, levelGuide, teacherPlan } from "./wl-guide.js";
+import {
+  clearFresh,
+  criteria,
+  howItWorks,
+  learnCard,
+  levelGuide,
+  teacherPlan,
+} from "./wl-guide.js";
 import { hubView } from "./wl-hub.js";
 import { bi, toolbar } from "./wl-lang.js";
 import { openSaveDialog, printFab, stepSave, topSaveCard } from "./wl-save.js";
@@ -301,8 +308,16 @@ function journey() {
     h(
       "div",
       { class: "wl-publish" },
-      h("button", { type: "button", class: "st-btn st-btn--primary", onclick: () => go("draft") }, "Keep writing →"),
-      h("button", { type: "button", class: "st-btn", onclick: () => go("revise") }, "Revise & publish"),
+      h(
+        "button",
+        { type: "button", class: "st-btn st-btn--primary", onclick: () => go("draft") },
+        "Keep writing →",
+      ),
+      h(
+        "button",
+        { type: "button", class: "st-btn", onclick: () => go("revise") },
+        "Revise & publish",
+      ),
     ),
   );
 }
@@ -330,7 +345,12 @@ function overview() {
       h("p", { class: "wl-hero__unit" }, wl.unit.unit_title),
       heroLessons(),
       w.teacher_note
-        ? h("p", { class: "wl-note" }, h("span", { class: "wl-note__k" }, "From your teacher"), w.teacher_note)
+        ? h(
+            "p",
+            { class: "wl-note" },
+            h("span", { class: "wl-note__k" }, "From your teacher"),
+            w.teacher_note,
+          )
         : null,
       h(
         "div",
@@ -339,7 +359,12 @@ function overview() {
         h("p", null, byLevel(w.prompt)),
       ),
       get("pub").readerLabel
-        ? h("p", { class: "wl-reader-chip" }, h("span", { "aria-hidden": "true" }, "↗"), `Writing for: ${get("pub").readerLabel}`)
+        ? h(
+            "p",
+            { class: "wl-reader-chip" },
+            h("span", { "aria-hidden": "true" }, "↗"),
+            `Writing for: ${get("pub").readerLabel}`,
+          )
         : null,
       h(
         "button",
@@ -378,7 +403,9 @@ function overview() {
                 h(
                   "span",
                   null,
-                  [s.strategy, stepLessonShort(s.key), s.optional ? "optional" : ""].filter(Boolean).join(" · "),
+                  [s.strategy, stepLessonShort(s.key), s.optional ? "optional" : ""]
+                    .filter(Boolean)
+                    .join(" · "),
                 ),
               ),
               h("span", { class: "st-sr" }, isDone(s.key) ? " (visited)" : ""),
@@ -546,11 +573,7 @@ function fail(msg) {
       { class: "wl-card wl-error" },
       h("h1", null, "Writing Lab"),
       h("p", null, msg),
-      h(
-        "a",
-        { class: "st-btn st-btn--primary", href: location.pathname },
-        "Choose a unit",
-      ),
+      h("a", { class: "st-btn st-btn--primary", href: location.pathname }, "Choose a unit"),
     ),
   );
 }
@@ -564,7 +587,8 @@ async function boot() {
       hubView(),
     );
   }
-  if (!/^[a-z0-9-]{3,40}$/.test(id)) return fail("That unit link is not valid. Choose a unit to open its Writing Lab.");
+  if (!/^[a-z0-9-]{3,40}$/.test(id))
+    return fail("That unit link is not valid. Choose a unit to open its Writing Lab.");
   wl.unitId = id;
   let detail = null;
   try {
@@ -579,6 +603,7 @@ async function boot() {
     return fail("This unit's Writing Lab could not load. Check your connection and try again.");
   wl.unit = detail.unit;
   wl.studio = detail.studio || null;
+  wl.connections = Array.isArray(detail.connections) ? detail.connections : [];
   wl.w = detail.writing;
   initCustom(params());
   wl.state = loadState();
