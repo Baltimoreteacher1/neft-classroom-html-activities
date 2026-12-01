@@ -915,7 +915,7 @@ export async function onClick(e, ctx) {
       }
       announce(I.S("Copy the code from the box.", "Copia el código del cuadro."));
     }
-    return;
+    return true;
   }
   if (t.closest("[data-import]")) {
     try {
@@ -927,7 +927,7 @@ export async function onClick(e, ctx) {
     } catch (err) {
       announce(err.message || I.S("That code did not work.", "Ese código no funcionó."));
     }
-    return;
+    return true;
   }
   if (t.closest("[data-clear]")) {
     if (

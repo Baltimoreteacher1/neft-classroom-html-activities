@@ -329,8 +329,12 @@ const COVERAGE = [
     ["check"],
   ],
   [
-    /^(?:docs\/language-page\/(?:oss-integration-registry|oss-license-audit|upstream-source-inventory|platform-implementation-report)-\d{4}-\d{2}-\d{2}\.(?:md|json)|docs\/language-page\/teacher-feature-guide\.md|assets\/vendor\/pdfjs-3\.11\.174\.LICENSE|games\/vendor\/phaser\/LICENSE\.md)$/,
+    /^(?:docs\/language-page\/(?:oss-integration-registry|oss-license-audit|upstream-source-inventory|platform-implementation-report|platform-advancement-report)-\d{4}-\d{2}-\d{2}\.(?:md|json)|docs\/language-page\/screenshots-\d{4}-\d{2}-\d{2}\/.*|docs\/language-page\/teacher-feature-guide\.md|assets\/vendor\/(?:pdfjs-3\.11\.174\.LICENSE|(?:echarts-6\.1\.0|inkjs-2\.4\.0|pdfmake-0\.2\.20)\/.*)|games\/vendor\/phaser\/LICENSE\.md)$/,
     ["check"],
+  ],
+  [
+    /^tools\/(?:audio-pipeline|oss-platform-e2e|oss-.*\.test)\.mjs$/,
+    ["validate:js-syntax", "check"],
   ],
   [
     /^tools\/(validate-reading-path|validate-decodables|access-reading-path(?:-e2e|\.test))\.mjs$/,

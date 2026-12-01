@@ -735,6 +735,14 @@
   opacity: 1;
 }
 
+.sp-video video { display: block; width: 100%; max-width: 960px; height: auto; margin: 0 auto; background: #111; }
+.sp-video-checkpoint:empty { display: none; }
+.sp-video-checkpoint:not(:empty) { margin: 1rem 0; padding: 1rem; border: 2px solid var(--sp-accent); border-radius: 0.75rem; }
+.sp-video-transcript { margin-top: 0.75rem; }
+.sp-video-transcript summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.sp-video-transcript p { max-width: 72ch; }
+@media print { .sp-video video { display: none; } .sp-video-transcript > * { display: block !important; } }
+
 /* ── motion ───────────────────────────────────────────────────────────── */
 @keyframes sp-pop {
   from {

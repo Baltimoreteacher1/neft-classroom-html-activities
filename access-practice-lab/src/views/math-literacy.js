@@ -57,6 +57,55 @@ const SUPPORTS = [
 export const supportOf = () => (["more", "standard", "extension"].includes(param("support")) ? param("support") : ui.support);
 const ui = { support: "standard", index: null, inv: null, q: "" };
 
+// Lazy-mounted Phaser 3.80.1 Harbor Bridge Reasoning Game state (zero-cost until opened).
+const phaserUi = { open: false, band: "6-8", instance: null, loading: false };
+
+function destroyPhaserGame() {
+  if (phaserUi.instance) {
+    try {
+      phaserUi.instance.destroy();
+    } catch {
+      // Ignore teardown errors when DOM is already detached.
+    }
+    phaserUi.instance = null;
+  }
+}
+
+async function hydratePhaserGame(root) {
+  const host = (root || document).querySelector("[data-ml-phaser-host]");
+  if (!host || !phaserUi.open) return;
+  destroyPhaserGame();
+  phaserUi.loading = true;
+  host.innerHTML = `<p role="status" style="color:#4A6075;padding:12px 0;">Loading Interactive Reasoning Game (Phaser)…</p>`;
+  try {
+    const { mountPhaserBridgeGame } = await import("../platform/phaser-edu-game.js");
+    if (!phaserUi.open || !host.isConnected) return;
+    phaserUi.instance = await mountPhaserBridgeGame(host, { band: phaserUi.band });
+  } catch (err) {
+    host.innerHTML = `<p role="alert" style="color:#B8490F;font-weight:600;">Could not load the reasoning game: ${err?.message || "unknown error"}</p>`;
+  } finally {
+    phaserUi.loading = false;
+  }
+}
+
+function phaserGamePanelHTML(defaultBand = "6-8") {
+  if (!phaserUi.open) phaserUi.band = defaultBand === "3-5" ? "3-5" : "6-8";
+  return html`<section class="panel" data-ml-phaser-panel aria-labelledby="ml-phaser-h" style="border-left:4px solid #147A77;">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+      <div>
+        <h2 id="ml-phaser-h" style="margin:0 0 4px;">Interactive Reasoning Game (Phaser)</h2>
+        <p class="fine" style="margin:0;">Harbor Bridge Builder for Grades 3–5 and 6–8: lock bridge spans by pairing visual fraction or ratio models with clear <em>because / so</em> reasoning. Loads only when opened.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button type="button" class="btn small ${phaserUi.band === "3-5" ? "primary" : ""}" data-ml-phaser-band="3-5" aria-pressed="${String(phaserUi.band === "3-5")}">Grades 3–5</button>
+        <button type="button" class="btn small ${phaserUi.band === "6-8" ? "primary" : ""}" data-ml-phaser-band="6-8" aria-pressed="${String(phaserUi.band === "6-8")}">Grades 6–8</button>
+        <button type="button" class="btn ${phaserUi.open ? "" : "primary"}" data-ml-phaser-toggle aria-expanded="${String(phaserUi.open)}">${phaserUi.open ? "Close Reasoning Game" : "Open Reasoning Game"}</button>
+      </div>
+    </div>
+    ${phaserUi.open ? html`<div data-ml-phaser-host style="margin-top:14px;"></div>` : ""}
+  </section>`;
+}
+
 const GRADE_NOTE = {
   0: "Counting to 20, comparing groups, adding and taking away, shapes, position words, sorting and patterns. Picture-first and oral.",
   1: "Counting, place value, adding and subtracting, time, shapes and stories.",
@@ -191,6 +240,7 @@ async function landing(ctx, I) {
     ${st.saved.length ? html`<section class="panel"><h2>Saved</h2><ul class="ml-list">${st.saved.slice(0, 4).map((x) => html`<li><a href="${savedHref(x)}">${x.name}</a></li>`)}</ul><p><a href="${mh("collections")}">All saved resources and collections</a></p></section>` : ""}
     ${st.favorites.length ? html`<section class="panel"><h2>Favorite skills</h2><ul class="ml-skills">${st.favorites.slice(0, 6).map((id) => skillFromIndex(idx, id)).filter(Boolean).map((s) => skillCard(s))}</ul></section>` : ""}
     <section class="panel"><h2>Browse by grade</h2><ul class="ml-grades">${GRADES.map((g) => html`<li><a class="btn ml-grade" href="${mh("teach", { grade: g })}"><strong>${gradeLabel(g)}</strong><span class="fine">${idx.filter((s) => s.grade === g).length} skills</span></a></li>`)}</ul></section>
+    ${phaserGamePanelHTML("6-8")}
     <p class="ml-foot"><a href="${mh("guide")}">New here? A two-minute guide</a> · <a href="${mh("progressions")}">How math communication grows, Kindergarten to grade 8</a> · <a href="${mh("collections")}">Saved resources and collections</a></p>`;
 }
 
@@ -242,6 +292,7 @@ async function skillPage(ctx, I, id) {
         <p class="fine">Work on a device. Nothing is timed, answers are never shown after a wrong try, and no student data leaves the device.</p>
         <ul class="ml-ress">${ENGINES.map(([e, t, d]) => html`<li class="ml-res"><a class="ml-res-link" href="${mh(`learn/${id}/${e}`, { support: supportOf() === "standard" ? "" : supportOf() })}"><strong>${t}</strong><span class="fine">${d}</span></a></li>`)}</ul>
       </section>
+      ${skill.grade >= 3 && skill.grade <= 8 ? phaserGamePanelHTML(skill.grade <= 5 ? "3-5" : "6-8") : ""}
       ${writeCardHTML(skill, { from: "skill", support: supportOf(), seed: param("seed"), level: param("level"), lang: I.mode })}
       <section class="panel"><h2>Around this skill</h2>
         <ul class="ml-list"><li><a href="${mh("support", { skill: id })}">Support a learner with this skill</a></li>
@@ -465,6 +516,20 @@ function familyProblem(c) {
 // ---------------------------------------------------------------------------------------------------------------- events
 let formT = 0;
 export function onClick(e, ctx) {
+  const phaserToggle = e.target.closest("[data-ml-phaser-toggle]");
+  if (phaserToggle) {
+    phaserUi.open = !phaserUi.open;
+    if (!phaserUi.open) destroyPhaserGame();
+    ctx.rerender();
+    return true;
+  }
+  const phaserBand = e.target.closest("[data-ml-phaser-band]");
+  if (phaserBand) {
+    phaserUi.band = phaserBand.dataset.mlPhaserBand === "3-5" ? "3-5" : "6-8";
+    phaserUi.open = true;
+    ctx.rerender();
+    return true;
+  }
   if (Today.onClick(e)) return true;
   const pl = Play.onClick?.(e, ctx);
   if (pl) return true;
@@ -566,6 +631,7 @@ export function mount(root, ctx) {
   mountWriteCards(root);
   Fluency.mount(root, ctx);
   Present.mount(root, ctx);
+  if (phaserUi.open) hydratePhaserGame(root);
   if (ctx.route.id === "words") words?.mount(root, ctx);
   const form = root.querySelector("[data-ml-search]");
   if (form && !form.dataset.wired) {
@@ -581,6 +647,7 @@ export function mount(root, ctx) {
   clearTimeout(formT);
 }
 export function unmount() {
+  destroyPhaserGame();
   Play.unmount?.();
   Fluency.unmount();
   Present.unmount();

@@ -1,6 +1,6 @@
 // Domain Growth Lab: one longitudinal chart per domain and the reported overall level, each with a data
 // table. Forecast points and uncertainty bands appear only for validated forecasts.
-import { growthChart } from "./charts.js";
+import { echartsDomainPanel, growthChart } from "./charts.js";
 import { comparableSteps } from "./interpret.js";
 import { ASSESSMENTS } from "./rules.js";
 import { assessmentLabel, explain } from "./view-common.js";
@@ -87,6 +87,69 @@ function domainBlock(ws, st, key) {
   );
 }
 
+function studentTrajectoryPanel(ws, st) {
+  const coreDomains = ["Listening", "Speaking", "Reading", "Writing"];
+  const byDomain = coreDomains.map((key) => {
+    const f = ws.forecast(st, key, ws.state.targets[key] ?? null);
+    return { key, points: f.series || [] };
+  });
+  const yearSet = new Set();
+  for (const d of byDomain) {
+    for (const p of d.points) yearSet.add(p.year);
+  }
+  const years = [...yearSet].sort();
+  if (!years.length) return null;
+
+  // Identify lowest latest reported domain for the 1-click instructional resource link.
+  const latestPoints = byDomain
+    .map((d) => ({ key: d.key, last: d.points.at(-1) || null }))
+    .filter((d) => d.last && typeof d.last.level === "number");
+  const focus = latestPoints.length
+    ? latestPoints.reduce((a, b) => (b.last.level < a.last.level ? b : a))
+    : null;
+
+  const summary = `Reported domain trajectories for ${st.name} across ${years.join(", ")}. ${
+    focus
+      ? `Lowest latest reported domain: ${focus.key} (${focus.last.level.toFixed(1)}).`
+      : "No domain levels reported yet."
+  }`;
+
+  return echartsDomainPanel({
+    title: `${st.name}: Domain Growth Trajectories`,
+    summary,
+    mode: years.length > 1 ? "line" : "bar",
+    categories: years.length > 1 ? years : coreDomains,
+    series:
+      years.length > 1
+        ? byDomain.map((d) => ({
+            name: d.key,
+            data: years.map((y) => {
+              const hit = d.points.find((p) => p.year === y);
+              return hit ? Number(hit.level.toFixed(1)) : null;
+            }),
+          }))
+        : byDomain.map((d) => ({
+            name: d.key,
+            value: d.points.at(-1) ? Number(d.points.at(-1).level.toFixed(1)) : 0,
+          })),
+    table: {
+      columns: ["School year", ...coreDomains, "Scale era"],
+      rows: years.map((y) => [
+        y,
+        ...byDomain.map((d) => {
+          const hit = d.points.find((p) => p.year === y);
+          return hit ? hit.level.toFixed(1) : "—";
+        }),
+        y >= SCALE_RESET_YEAR ? "After reset" : "Before reset",
+      ]),
+    },
+    focusDomain: focus?.key || "",
+    focusLabel: focus ? `${focus.key} level ${focus.last.level.toFixed(1)}` : "",
+    grade: st.grade ?? "",
+    height: 280,
+  });
+}
+
 export function renderGrowth(ws) {
   if (!ws.students.length) return emptyState(ws);
   const st = ws.student();
@@ -108,6 +171,7 @@ export function renderGrowth(ws) {
     ),
     studentPicker(ws),
     changePanel(st),
+    studentTrajectoryPanel(ws, st),
     h(
       "div",
       { class: "pi-grid-2" },

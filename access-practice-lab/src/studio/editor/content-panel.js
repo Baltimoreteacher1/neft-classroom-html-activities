@@ -416,20 +416,74 @@ export function createContentPanel(store, { S, onOpen }) {
           ),
         ),
       ),
-    organizer: (b, ctx) =>
-      h(
+    organizer: (b, ctx) => {
+      const organizerFromBlock = (templates) => {
+        const tpl = b.template && templates[b.template];
+        if (tpl) {
+          return {
+            ...tpl,
+            nodes: tpl.nodes.map((n, i) => ({
+              ...n,
+              label: b.prompts[i] || n.label,
+            })),
+          };
+        }
+        const prompts = b.prompts.length ? b.prompts : ["Main Idea", "Detail 1", "Detail 2", "Summary"];
+        return {
+          template: b.kind || "web",
+          nodes: prompts.map((label, i) => ({
+            id: `n${i + 1}`,
+            label,
+            text: "",
+            x: 24 + (i % 2) * 312,
+            y: 24 + Math.floor(i / 2) * 140,
+            w: 280,
+            h: 112,
+          })),
+          edges: [],
+        };
+      };
+      return h(
         "div",
-        select(
-          [
-            ["web", S("Idea web", "Mapa de ideas")],
-            ["kwl", "K-W-L"],
-            ["compare", S("Compare", "Comparar")],
-            ["cause-effect", S("Cause and effect", "Causa y efecto")],
-            ["claim-evidence", S("Claim and evidence", "Afirmación y evidencia")],
-            ["sequence", S("Sequence", "Secuencia")],
-          ],
-          b.kind,
-          (v) => ctx.edit((x) => (x.kind = v), { structure: true }),
+        field(
+          S("Organizer type", "Tipo de organizador"),
+          select(
+            [
+              ["web", S("Idea web", "Mapa de ideas")],
+              ["kwl", "K-W-L"],
+              ["compare", S("Compare", "Comparar")],
+              ["cause-effect", S("Cause and effect", "Causa y efecto")],
+              ["claim-evidence", S("Claim and evidence", "Afirmación y evidencia")],
+              ["sequence", S("Sequence", "Secuencia")],
+            ],
+            b.kind,
+            (v) => ctx.edit((x) => (x.kind = v), { structure: true }),
+          ),
+        ),
+        field(
+          S("Interactive template (Excalidraw-compatible)", "Plantilla interactiva (compatible con Excalidraw)"),
+          select(
+            [
+              ["", S("Custom / none", "Personalizado / ninguno")],
+              ["story-map", S("Story Map", "Mapa del cuento")],
+              ["vocab-web", S("Vocabulary Web (Frayer)", "Red de vocabulario (Frayer)")],
+              ["twr-bbs", S("Because / But / So Planner", "Planificador Porque / Pero / Así que")],
+              ["tape-diagram", S("Math Tape Diagram", "Modelo de diagrama de cinta")],
+            ],
+            b.template || "",
+            async (v) => {
+              if (!v) return ctx.edit((x) => (x.template = ""), { structure: true });
+              const { ORGANIZER_TEMPLATES } = await import("../../platform/oss-engines.js");
+              const tpl = ORGANIZER_TEMPLATES[v];
+              ctx.edit(
+                (x) => {
+                  x.template = v;
+                  if (tpl) x.prompts = tpl.nodes.map((n) => n.label);
+                },
+                { structure: true },
+              );
+            },
+          ),
         ),
         field(
           S("Prompts (one per line)", "Indicaciones (una por línea)"),
@@ -446,6 +500,96 @@ export function createContentPanel(store, { S, onOpen }) {
               ),
             { rows: 4 },
           ),
+        ),
+        h(
+          "div.st-actions",
+          button(
+            S("Export .excalidraw", "Exportar .excalidraw"),
+            async () => {
+              try {
+                const { ORGANIZER_TEMPLATES, toExcalidrawJson } = await import(
+                  "../../platform/oss-engines.js"
+                );
+                const doc = toExcalidrawJson(organizerFromBlock(ORGANIZER_TEMPLATES));
+                const blob = new Blob([JSON.stringify(doc, null, 2)], {
+                  type: "application/json",
+                });
+                const url = URL.createObjectURL(blob);
+                const a = h("a", {
+                  href: url,
+                  download: `${(b.template || b.kind || "organizer").replace(/[^a-z0-9-]+/gi, "-")}.excalidraw`,
+                });
+                document.body.append(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+                say(S("Exported .excalidraw file.", "Archivo .excalidraw exportado."));
+              } catch {
+                say(S("Could not export .excalidraw file.", "No se pudo exportar el archivo .excalidraw."));
+              }
+            },
+            "small ghost",
+          ),
+        ),
+      );
+    },
+    timeline: (b, ctx) =>
+      h(
+        "div",
+        field(
+          S("Timeline title", "Título de la línea de tiempo"),
+          textInput(b.title, (v) => ctx.edit((x) => (x.title = v), { key: `${b.id}:title` })),
+        ),
+        h(
+          "ul.st-rows",
+          (b.events || []).map((ev, i) =>
+            h(
+              "li.st-row.wrap",
+              textInput(ev.date, (v) => ctx.edit((x) => (x.events[i].date = v), { key: `${b.id}:d${i}` }), {
+                "aria-label": S(`Date ${i + 1}`, `Fecha ${i + 1}`),
+                placeholder: S("Date / step", "Fecha / paso"),
+              }),
+              textInput(ev.title, (v) => ctx.edit((x) => (x.events[i].title = v), { key: `${b.id}:t${i}` }), {
+                "aria-label": S(`Event ${i + 1}`, `Evento ${i + 1}`),
+                placeholder: S("Event title", "Título del evento"),
+              }),
+              textInput(ev.detail, (v) => ctx.edit((x) => (x.events[i].detail = v), { key: `${b.id}:x${i}` }), {
+                "aria-label": S(`Detail ${i + 1}`, `Detalle ${i + 1}`),
+                placeholder: S("Detail", "Detalle"),
+              }),
+              iconButton(
+                "✕",
+                S("Remove event", "Quitar evento"),
+                () => ctx.edit((x) => x.events.splice(i, 1), { structure: true }),
+                { disabled: b.events.length <= 2 },
+              ),
+            ),
+          ),
+        ),
+        button(
+          S("Add event", "Añadir evento"),
+          () =>
+            ctx.edit((x) => x.events.push({ id: uid("ev"), date: "", title: "", detail: "" }), {
+              structure: true,
+            }),
+          "small ghost",
+          { disabled: (b.events || []).length >= 24 },
+        ),
+      ),
+    branching: (b, ctx) =>
+      h(
+        "div",
+        field(
+          S("Scenario title", "Título del escenario"),
+          textInput(b.title, (v) => ctx.edit((x) => (x.title = v), { key: `${b.id}:title` })),
+        ),
+        field(
+          S("InkJS scenario source", "Guion del escenario InkJS"),
+          textArea(b.ink, (v) => ctx.edit((x) => (x.ink = v), { key: `${b.id}:ink` }), { rows: 6 }),
+        ),
+        field(
+          S("Transcript fallback (required for print and accessibility)", "Transcripción de respaldo (requerida para impresión y accesibilidad)"),
+          textArea(b.transcript, (v) => ctx.edit((x) => (x.transcript = v), { key: `${b.id}:tr` }), { rows: 4 }),
         ),
       ),
     note: (b, ctx) =>

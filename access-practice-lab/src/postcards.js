@@ -69,7 +69,14 @@ export function onClick(e, I, rerender) {
   } else if (t.hasAttribute("data-postcard-delete")) { store.remove(t.dataset.postcardDelete).then(rerender); }
   return true;
 }
-export function onChange(e, rerender) { const input = e.target.closest("[data-postcard-keep]"); if (!input) return false; store.setTeacherShare(input.dataset.postcardKeep, input.checked).then(rerender); return true; }
+export function onChange(e, rerender) {
+  const input = e.target.closest("[data-postcard-keep]");
+  if (!input) return false;
+  store.setTeacherShare(input.dataset.postcardKeep, input.checked).then((ok) => {
+    if (!ok && typeof rerender === "function") rerender();
+  });
+  return true;
+}
 export function bindDrawing(root = document) {
   const c = root.querySelector("[data-postcard-canvas]"); if (!c || c.dataset.bound) return; c.dataset.bound = "1"; const pos = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
   c.addEventListener("pointerdown", (e) => { drawing = true; c.setPointerCapture(e.pointerId); const [x, y] = pos(e), ctx = c.getContext("2d"); ctx.beginPath(); ctx.moveTo(x, y); });

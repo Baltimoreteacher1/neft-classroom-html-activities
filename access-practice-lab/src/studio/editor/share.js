@@ -82,6 +82,61 @@ export function openShare({ store, saver, S, lang, link, setLink, goToBlock, fet
       say2(S("Downloaded. Open the file in any browser.", "Descargado. Abra el archivo en cualquier navegador."));
     });
     items.push(html);
+    const pdfBtn = (part, label) =>
+      button(label, async () => {
+        say2(S("Building the PDF…", "Creando el PDF…"));
+        try {
+          const { downloadActivityPdf } = await import("../../platform/oss-engines.js");
+          await downloadActivityPdf(store.get(), { part, lang });
+          say2(S("Downloaded.", "Descargado."));
+        } catch {
+          say2(S("The PDF could not be made. Try again.", "No se pudo crear el PDF. Intente de nuevo."));
+        }
+      });
+    items.push(pdfBtn("student", S("Download PDF (Student)", "Descargar PDF (Estudiante)")));
+    if (a.options?.answerKey !== false) {
+      items.push(pdfBtn("teacher", S("Download PDF (Teacher Key)", "Descargar PDF (Clave docente)")));
+    }
+    const orgBlock = (a.blocks || []).find((b) => b.type === "organizer");
+    if (orgBlock) {
+      items.push(
+        button(S("Export .excalidraw", "Exportar .excalidraw"), async () => {
+          say2(S("Preparing organizer…", "Preparando organizador…"));
+          try {
+            const { ORGANIZER_TEMPLATES, toExcalidrawJson } = await import("../../platform/oss-engines.js");
+            const tpl = orgBlock.template && ORGANIZER_TEMPLATES[orgBlock.template];
+            const org = tpl
+              ? {
+                  ...tpl,
+                  nodes: tpl.nodes.map((n, i) => ({
+                    ...n,
+                    label: orgBlock.prompts?.[i] || n.label,
+                  })),
+                }
+              : {
+                  template: orgBlock.kind || "web",
+                  nodes: (orgBlock.prompts?.length ? orgBlock.prompts : ["Topic / Main Idea", "Detail 1", "Detail 2", "Summary"]).map(
+                    (label, i) => ({
+                      id: `n${i + 1}`,
+                      label,
+                      text: "",
+                      x: 24 + (i % 2) * 312,
+                      y: 24 + Math.floor(i / 2) * 140,
+                      w: 280,
+                      h: 112,
+                    }),
+                  ),
+                  edges: [],
+                };
+            const doc = toExcalidrawJson(org);
+            saveBlob(new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" }), `${slug(a.title)}.excalidraw`);
+            say2(S("Exported .excalidraw file.", "Archivo .excalidraw exportado."));
+          } catch {
+            say2(S("Could not export .excalidraw file.", "No se pudo exportar el archivo .excalidraw."));
+          }
+        }),
+      );
+    }
     if (a.kind === "worksheet" || a.kind === "check") {
       items.push(button(S("Print or save as PDF", "Imprimir o guardar como PDF"), async () => {
         const { html: doc } = await printHtml(store.get(), { lang, part: "student" });

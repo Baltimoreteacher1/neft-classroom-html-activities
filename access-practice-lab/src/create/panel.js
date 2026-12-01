@@ -4,7 +4,7 @@
 
 import { h } from "../studio/editor/ui.js";
 import { ADJUST, buildResource, defaultFormat, formatStatus, outputsFor } from "./build.js";
-import { saveBlob, slug, wordFile } from "./files.js";
+import { pdfFile, saveBlob, slug, wordFile } from "./files.js";
 import { moreActions, recipeBar, tileGroups } from "./extras.js";
 import { icon } from "./icons.js";
 import { openPacket } from "./packet.js";
@@ -487,6 +487,10 @@ export function openCreate(env) {
         title: S("Print and edit", "Imprimir y editar"),
         tone: "print",
         items: [
+          tile("worksheet", S("Download PDF (Student)", "Descargar PDF (Estudiante)"), S("Formatted PDF, US Letter", "PDF con formato, tamaño carta"), () => pdf("student")),
+          b.activity.options?.answerKey !== false
+            ? tile("key", S("Download PDF (Teacher Key)", "Descargar PDF (Clave docente)"), S("Teacher copy with answers", "Copia docente con respuestas"), () => pdf("teacher"))
+            : null,
           ...(out.print
           ? [
               tile("print", S("Print or save as PDF", "Imprimir o guardar como PDF"), S("Student copy, US Letter", "Copia del estudiante, carta"), () => printPart("student")),
@@ -500,8 +504,8 @@ export function openCreate(env) {
             : null,
         ],
         note: out.print ? null : S(
-          "PDF and Word come from worksheets and exit tickets. Choose Worksheet in step 1 for a printable version.",
-          "PDF y Word se hacen con hojas de trabajo y boletos de salida. Elija Hoja de trabajo en el paso 1 para una versión imprimible.",
+          "Word files and browser print layouts come from worksheets and exit tickets. Choose Worksheet in step 1 for those options.",
+          "Los archivos de Word y la impresión del navegador se hacen con hojas de trabajo y boletos de salida. Elija Hoja de trabajo en el paso 1 para esas opciones.",
         ),
       },
       {
@@ -670,6 +674,19 @@ export function openCreate(env) {
         : S(
             "The Word file could not be made. Try again.",
             "No se pudo crear el archivo de Word. Intente de nuevo.",
+          ),
+    );
+  }
+
+  async function pdf(part) {
+    say(S("Building the PDF…", "Creando el PDF…"));
+    const ok = await pdfFile(state.built.activity, part, lang);
+    say(
+      ok
+        ? S("Downloaded.", "Descargado.")
+        : S(
+            "The PDF could not be made. Try again.",
+            "No se pudo crear el PDF. Intente de nuevo.",
           ),
     );
   }

@@ -32,3 +32,17 @@ export async function wordFile(activity, part = "student", lang = "en", fetchImp
   saveBlob(blob, `${slug(activity.title)}${part === "key" ? "-answer-key" : ""}.docx`);
   return true;
 }
+
+/** Download a formatted PDFMake document for one activity directly in the browser. */
+export async function pdfFile(activity, part = "student", lang = "en") {
+  try {
+    const { downloadActivityPdf } = await import("../platform/oss-engines.js");
+    await downloadActivityPdf(activity, {
+      part: part === "key" || part === "teacher" ? "teacher" : "student",
+      lang: lang === "es" ? "es" : "en",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}

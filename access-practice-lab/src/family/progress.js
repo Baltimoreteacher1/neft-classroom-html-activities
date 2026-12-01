@@ -30,6 +30,107 @@ function practicedLines(I, latest) {
 const SPANISH_DOMAIN = { Listening: "comprensión auditiva", Reading: "lectura", Speaking: "expresión oral", Writing: "escritura" };
 const spanishDomain = (d) => SPANISH_DOMAIN[d] || d;
 
+const FAMILY_CHART_COLORS = Object.freeze({
+  Listening: "#17324D",
+  Speaking: "#1FA6A2",
+  Reading: "#B8490F",
+  Writing: "#E0A62E",
+});
+
+let activeChart = null;
+let lastChartConfig = null;
+
+function buildFamilyChartConfig(I, summary) {
+  const rows = SKILLS.map((d) => ({
+    domain: d,
+    label: I.LS(`hub.skill.name.${d}`),
+    count: summary.byDomain[d]?.completed || 0,
+    color: FAMILY_CHART_COLORS[d] || "#17324D",
+  }));
+  const total = rows.reduce((sum, r) => sum + r.count, 0);
+  const title = I.S("Practice by language skill", "Práctica por destreza del lenguaje");
+  const plainSummary = total
+    ? I.S(
+        `${total} completed practice activities on this device across four skills. Counts show practice time and effort, not a test score.`,
+        `${total} actividades de práctica completadas en este dispositivo en las cuatro destrezas. Los números muestran esfuerzo y práctica, no un puntaje de examen.`,
+      )
+    : I.S(
+        "No completed activities yet on this device. Each bar grows as your child finishes a short activity.",
+        "Aún no hay actividades completadas en este dispositivo. Cada barra crece cuando su hijo o hija termina una actividad breve.",
+      );
+
+  const option = {
+    color: rows.map((r) => r.color),
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+    grid: { left: 108, right: 32, top: 12, bottom: 24 },
+    xAxis: {
+      type: "value",
+      minInterval: 1,
+      axisLabel: { color: "#24323F" },
+      splitLine: { lineStyle: { color: "#D5CFC2" } },
+    },
+    yAxis: {
+      type: "category",
+      inverse: true,
+      data: rows.map((r) => r.label),
+      axisLabel: { color: "#17324D", fontWeight: 600 },
+    },
+    series: [
+      {
+        name: I.S("Completed activities", "Actividades completadas"),
+        type: "bar",
+        barMaxWidth: 26,
+        label: { show: true, position: "right", color: "#17324D", fontWeight: 700 },
+        data: rows.map((r) => ({
+          value: r.count,
+          itemStyle: { color: r.color, borderRadius: [0, 6, 6, 0] },
+        })),
+      },
+    ],
+  };
+
+  return {
+    title,
+    summary: plainSummary,
+    option,
+    table: {
+      columns: [
+        I.S("Language skill", "Destreza del lenguaje"),
+        I.S("Completed activities", "Actividades completadas"),
+      ],
+      rows: rows.map((r) => [r.label, String(r.count)]),
+    },
+    height: 210,
+    toggleLabel: I.S("Show data table", "Mostrar tabla de datos"),
+    hideLabel: I.S("Hide data table", "Ocultar tabla de datos"),
+  };
+}
+
+export function mount(root) {
+  unmount();
+  const host = root?.querySelector?.("[data-family-echarts]");
+  if (!host || !lastChartConfig) return;
+  const config = lastChartConfig;
+  import("../platform/oss-engines.js")
+    .then(({ mountAccessibleChart }) => {
+      if (!host.isConnected) return null;
+      return mountAccessibleChart(host, config);
+    })
+    .then((handle) => {
+      if (handle) activeChart = handle;
+    })
+    .catch(() => {
+      /* Accessible skill bars remain visible below if ECharts cannot initialize. */
+    });
+}
+
+export function unmount() {
+  if (activeChart) {
+    activeChart.dispose();
+    activeChart = null;
+  }
+}
+
 function skillBars(I, summary) {
   const max = Math.max(1, ...SKILLS.map((d) => summary.byDomain[d].completed));
   return html`<ul class="fam-skill-bars">
@@ -132,6 +233,7 @@ export async function render(ctx, I) {
     revisions ? I.L("prog.improved.revised", { n: revisions }) : "",
     summary.help ? I.L("prog.improved.retry", { n: summary.help }) : "",
   ].filter(Boolean);
+  lastChartConfig = buildFamilyChartConfig(I, summary);
   return {
     title: I.LS("prog.title"),
     html: html`${crumbs(I, I.L("prog.title"))}
@@ -165,7 +267,7 @@ export async function render(ctx, I) {
           </ul>
           <p class="fine">${I.L("prog.days")}: ${summary.dayCount}</p>
           <p class="fine">${I.L("prog.week.summary", { days: summary.weeklyDays, skills: summary.weeklyDomains.length ? summary.weeklyDomains.map((d) => I.LS(`hub.skill.name.${d}`)).join(", ") : I.LS("prog.week.none") })}</p></section>
-        <section class="panel" aria-labelledby="pp3"><h2 id="pp3">${I.L("prog.skills.heading")}</h2>${skillBars(I, summary)}<p class="fine">${I.L("prog.skills.caption")}</p></section>
+        <section class="panel" aria-labelledby="pp3"><h2 id="pp3">${I.L("prog.skills.heading")}</h2><p class="fine">${lastChartConfig.summary}</p><div class="fam-echarts-box" data-family-echarts></div>${skillBars(I, summary)}<p class="fine">${I.L("prog.skills.caption")}</p></section>
         <section class="panel" aria-labelledby="pp4"><h2 id="pp4">${I.L("prog.improved.heading")}</h2>
           ${improved.length ? html`<ul class="fam-lines">${improved.map((l) => html`<li>${l}</li>`)}</ul>` : html`<p>${I.L("prog.improved.none")}</p>`}</section>
         <section class="panel" aria-labelledby="pp5"><h2 id="pp5">${I.L("prog.next.heading")}</h2>

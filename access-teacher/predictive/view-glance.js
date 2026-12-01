@@ -3,6 +3,7 @@
 // visit, three class next steps, and class-level selection (save a group, build a practice assignment).
 // Clicking any student name opens the spotlight drawer (drawer.js). Every number comes from existing logic.
 import { openStorage } from "../../access-practice-lab/src/acc/storage/access-db.js";
+import { echartsDomainPanel } from "./charts.js";
 import { h } from "./dom.js";
 import { levelStyle, openStudentDrawer, trendMark } from "./drawer.js";
 import {
@@ -652,6 +653,39 @@ function kpiStrip(rows) {
   );
 }
 
+function classDomainChartPanel(rows) {
+  const withRec = rows.filter((r) => r.rec);
+  const domains = ["Listening", "Speaking", "Reading", "Writing"].map((key) => {
+    const vals = withRec.map((r) => r.levels[key]).filter((v) => typeof v === "number");
+    const med = medianOf(vals);
+    return { key, median: med != null ? Number(med.toFixed(1)) : null, count: vals.length };
+  });
+  const valid = domains.filter((d) => d.median != null);
+  if (!valid.length) return null;
+  const lowest = valid.reduce((a, b) => (b.median < a.median ? b : a));
+  const summary = `Class median reported levels across ${withRec.length} students: ${domains
+    .map((d) => `${d.key} ${d.median != null ? d.median.toFixed(1) : "no data"}`)
+    .join(", ")}. Lowest median domain: ${lowest.key}.`;
+  return echartsDomainPanel({
+    title: "Class Domain Performance Profile (Reported Medians)",
+    summary,
+    mode: "bar",
+    categories: domains.map((d) => d.key),
+    series: domains.map((d) => ({ name: d.key, value: d.median ?? 0 })),
+    table: {
+      columns: ["Domain", "Class median level", "Students with reported score"],
+      rows: domains.map((d) => [
+        d.key,
+        d.median != null ? d.median.toFixed(1) : "—",
+        String(d.count),
+      ]),
+    },
+    focusDomain: lowest.key,
+    focusLabel: `${lowest.key} class median ${lowest.median.toFixed(1)}`,
+    height: 260,
+  });
+}
+
 export function renderGlance(ws) {
   if (!ws.students.length)
     return h(
@@ -696,6 +730,7 @@ export function renderGlance(ws) {
     { class: "pi-stack pi-glance" },
     heading(2, "Class at a glance"),
     kpiStrip(all),
+    classDomainChartPanel(all),
     h(
       "p",
       { class: "pi-note" },

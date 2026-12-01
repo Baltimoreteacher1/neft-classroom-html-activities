@@ -8,7 +8,7 @@
 //   - Morphology & Multilingual Cognate Bridges for English Learners
 
 import { canSpeak, speak } from "../speech.js";
-import { BASE, esc, icon as rawIcon, raw } from "../util.js";
+import { BASE, ensureStylesheet, esc, icon as rawIcon, raw } from "../util.js";
 import { readingLessonHTML, mountReadingLesson } from "../sor/player.js";
 import { readingPathHTML } from "../sor/path.js";
 
@@ -473,6 +473,7 @@ function renderMouthShapeSvg(shape) {
 }
 
 export async function render(ctx = {}) {
+  await ensureStylesheet("science-of-reading.css");
   if (ctx.route?.id === "path") return readingPathHTML(ctx);
   if (ctx.route?.id === "lesson") return readingLessonHTML(ctx, ctx.route.lessonId) || readingPathHTML(ctx);
   const currentTab = state.tab;

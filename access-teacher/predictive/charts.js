@@ -2,7 +2,22 @@
 // pair it with a data table. Forecast marks and uncertainty bands are drawn ONLY when the caller passes
 // validated numbers.
 import { SCALE_RESET_YEAR } from "../../access-practice-lab/src/lang/dna.js";
-import { s } from "./dom.js";
+import { h, s } from "./dom.js";
+
+export const PREDICTIVE_ECHARTS_COLORS = Object.freeze({
+  Listening: "#17324D",
+  Speaking: "#1FA6A2",
+  Reading: "#B8490F",
+  Writing: "#E0A62E",
+});
+
+export function buildPredictiveToolsUrl({ domain = "", focus = "", grade = "" } = {}) {
+  const params = new URLSearchParams({ source: "predictive" });
+  if (domain) params.set("domain", String(domain).trim());
+  if (focus) params.set("focus", String(focus).trim());
+  if (grade !== "" && grade != null) params.set("grade", String(grade).trim());
+  return `/access-practice-lab/tools?${params.toString()}`;
+}
 
 const W = 640;
 const H = 300;
@@ -294,4 +309,151 @@ export function profileChart({ title, rows, measure = "level", colors = {} }) {
     svg.append(s("text", { x: xOf(r.value) + 6, y: y + 20, class: "pi-axis pi-axis-strong" }, measure === "level" ? r.value.toFixed(1) : `${r.value}${r.status === "calculated" ? " (calc.)" : ""}`));
   });
   return svg;
+}
+
+/**
+ * Interactive, accessible Apache ECharts 6.1.0 panel for domain performance or growth trajectories.
+ * Lazy-loads /assets/vendor/echarts-6.1.0/echarts.common.min.js through oss-engines.js, pairs the
+ * chart with a synchronized accessible HTML <table> + <figcaption> toggle, respects
+ * prefers-reduced-motion, and links directly to /access-practice-lab/tools with domain/focus context.
+ */
+export function echartsDomainPanel({
+  title,
+  summary,
+  mode = "bar",
+  categories = [],
+  series = [],
+  table = { columns: [], rows: [] },
+  focusDomain = "",
+  focusLabel = "",
+  grade = "",
+  height = 270,
+}) {
+  const host = h(
+    "div",
+    { class: "pi-echarts-host", "data-echarts-host": "" },
+    h("p", { class: "fine" }, "Loading interactive chart…"),
+  );
+  const toolsHref = buildPredictiveToolsUrl({
+    domain: focusDomain,
+    focus: focusLabel || (focusDomain ? `${focusDomain} support` : ""),
+    grade,
+  });
+  const section = h(
+    "section",
+    { class: "pi-card pi-echarts-panel", "data-echarts-panel": "", "aria-label": title },
+    host,
+    h(
+      "div",
+      { class: "pi-echarts-foot no-print" },
+      h(
+        "p",
+        { class: "fine" },
+        focusDomain
+          ? `Reported scores only (never fabricated or pooled across scale resets). Suggested focus from reported data: ${focusDomain}.`
+          : "Reported scores only (never fabricated or pooled across scale resets).",
+      ),
+      h(
+        "a",
+        {
+          class: "btn small pi-echarts-action",
+          href: toolsHref,
+          "data-predictive-create-resource": focusDomain || "all",
+        },
+        "Create differentiated resource for this need",
+      ),
+    ),
+  );
+
+  const reducedMotion =
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const option =
+    mode === "line"
+      ? {
+          color: [
+            PREDICTIVE_ECHARTS_COLORS.Listening,
+            PREDICTIVE_ECHARTS_COLORS.Speaking,
+            PREDICTIVE_ECHARTS_COLORS.Reading,
+            PREDICTIVE_ECHARTS_COLORS.Writing,
+          ],
+          animation: !reducedMotion,
+          tooltip: { trigger: "axis" },
+          legend: { bottom: 0, textStyle: { color: "#24323F" } },
+          grid: { left: 44, right: 20, top: 20, bottom: 44 },
+          xAxis: { type: "category", data: categories, axisLabel: { color: "#24323F" } },
+          yAxis: {
+            type: "value",
+            min: 1,
+            max: 6,
+            interval: 1,
+            axisLabel: { color: "#24323F", formatter: (v) => `${Number(v).toFixed(1)}` },
+          },
+          series: series.map((item) => ({
+            name: item.name,
+            type: "line",
+            connectNulls: false,
+            symbol: "circle",
+            symbolSize: 7,
+            lineStyle: { width: 2.5, color: PREDICTIVE_ECHARTS_COLORS[item.name] || "#17324D" },
+            itemStyle: { color: PREDICTIVE_ECHARTS_COLORS[item.name] || "#17324D" },
+            data: item.data,
+          })),
+        }
+      : {
+          color: [
+            PREDICTIVE_ECHARTS_COLORS.Listening,
+            PREDICTIVE_ECHARTS_COLORS.Speaking,
+            PREDICTIVE_ECHARTS_COLORS.Reading,
+            PREDICTIVE_ECHARTS_COLORS.Writing,
+          ],
+          animation: !reducedMotion,
+          tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+          grid: { left: 48, right: 20, top: 24, bottom: 32 },
+          xAxis: { type: "category", data: categories, axisLabel: { color: "#24323F" } },
+          yAxis: {
+            type: "value",
+            min: 1,
+            max: 6,
+            interval: 1,
+            axisLabel: { color: "#24323F", formatter: (v) => `${Number(v).toFixed(1)}` },
+          },
+          series: [
+            {
+              name: "Reported level",
+              type: "bar",
+              barMaxWidth: 52,
+              label: { show: true, position: "top", color: "#17324D", formatter: "{c}" },
+              data: series.map((item) => ({
+                value: item.value,
+                itemStyle: {
+                  color: PREDICTIVE_ECHARTS_COLORS[item.name] || "#17324D",
+                  borderRadius: [6, 6, 0, 0],
+                },
+              })),
+            },
+          ],
+        };
+
+  if (typeof document !== "undefined") {
+    import("../../access-practice-lab/src/platform/oss-engines.js")
+      .then(({ mountAccessibleChart }) =>
+        mountAccessibleChart(host, {
+          title,
+          summary,
+          option,
+          table,
+          height,
+          toggleLabel: "Show data table",
+          hideLabel: "Hide data table",
+        }),
+      )
+      .catch(() => {
+        host.textContent = summary;
+      });
+  }
+
+  return section;
 }

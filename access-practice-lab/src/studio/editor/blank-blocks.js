@@ -48,6 +48,8 @@ export const BLOCK_LABEL = {
   diagram: ["Diagram or chart", "Diagrama o gráfica"],
   animation: ["Animation (step by step)", "Animación (paso a paso)"],
   video: ["Video with captions and transcript", "Video con subtítulos y transcripción"],
+  timeline: ["Timeline", "Línea de tiempo"],
+  branching: ["Branching scenario (InkJS)", "Escenario interactivo (InkJS)"],
 };
 export const OTHER_BLOCKS = [
   "text",
@@ -60,6 +62,8 @@ export const OTHER_BLOCKS = [
   "diagram",
   "animation",
   "video",
+  "timeline",
+  "branching",
   "note",
 ];
 
@@ -130,11 +134,19 @@ const BLOCK_SKELETON = {
   image: () => ({ src: "", alt: "", caption: "" }),
   math: () => ({ text: "", caption: "" }),
   table: () => ({ headers: ["", ""], rows: [["", ""]], caption: "" }),
-  organizer: () => ({ kind: "web", prompts: [""] }),
+  organizer: () => ({ kind: "web", template: "", prompts: [""] }),
   note: () => ({ text: "" }),
   audio: () => ({ say: "", label: "" }),
   diagram: () => blankDiagramFields("bar"),
   animation: () => blankAnimationFields("process"),
   video: () => ({ src: "", title: "", poster: "", captions: "", captionsLang: "en", transcript: "", checkpoints: [] }),
+  timeline: () => ({
+    title: "",
+    events: [
+      { id: uid("ev"), date: "", title: "", detail: "" },
+      { id: uid("ev"), date: "", title: "", detail: "" },
+    ],
+  }),
+  branching: () => ({ title: "", ink: "", transcript: "" }),
 };
 export const newBlock = (type) => ({ id: uid("b"), type, ...BLOCK_SKELETON[type]() });

@@ -8,6 +8,29 @@ import { goLesson, lessonHref } from "./studio-lesson-data.js";
 const plain = (e) => e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
 const REVEAL_HOST = "https://eduwonderlab.com";
 
+/** Contextual Teacher Studio link pre-populated with a verified BCPSS lesson's id and title. */
+export function buildBcpssResourceUrl(lesson) {
+  const id = String(lesson?.id ?? "").trim();
+  const title = String(lesson?.title ?? "").trim();
+  const params = new URLSearchParams({ source: "bcpss" });
+  if (id) params.set("lesson", id);
+  if (title) params.set("title", title);
+  return `/access-practice-lab/tools?${params.toString()}`;
+}
+
+function lessonResourceAnchor(lesson, className) {
+  if (!lesson?.id) return null;
+  return h(
+    "a",
+    {
+      class: className,
+      href: buildBcpssResourceUrl(lesson),
+      "data-bcpss-create-resource": lesson.id,
+    },
+    "Create Lesson Resource (HTML / DOCX / PDF)",
+  );
+}
+
 /** "Part of: Lesson 1 · Meet decompose" chips under an activity's goal. Null in family mode or when unlinked. */
 export function lessonChips(app, activity) {
   const lessons = activity.lessons || [];
@@ -45,6 +68,7 @@ const HOW = {
 export function practiceSection(app, lesson) {
   const rows = lesson.studio_activities || [];
   if (!rows.length) return null;
+  const resourceLink = app.family ? null : lessonResourceAnchor(lesson, "sl-practice__link sl-practice__resource-link");
   return h(
     "section",
     { class: "sl-practice", "aria-label": "Practice in the Studio" },
@@ -68,6 +92,7 @@ export function practiceSection(app, lesson) {
         ),
       ),
     ),
+    resourceLink ? h("p", { class: "sl-practice__resource" }, resourceLink) : null,
   );
 }
 

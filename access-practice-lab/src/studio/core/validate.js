@@ -242,6 +242,22 @@ export function validateActivity(activity) {
           add(errors, "video-checkpoint", "Each video checkpoint needs a question, at least two choices, and a correct choice.", b.id);
       }
     }
+    if (b.type === "timeline") {
+      if (b.events.length < 2)
+        add(errors, "timeline-few-events", "Add at least two chronological events to the timeline.", b.id);
+      if (b.events.some((ev) => !ev.title.trim()))
+        add(errors, "timeline-empty-event", "Each timeline event needs a title.", b.id);
+      if (b.events.length >= 2 && b.events.some((ev) => !ev.date.trim()))
+        add(warnings, "timeline-no-date", "Add dates or time labels so students can follow the sequence.", b.id);
+    }
+    if (b.type === "branching") {
+      if (!b.ink.trim())
+        add(errors, "branching-source", "Add an InkJS scenario script before publishing this branching block.", b.id);
+      if (!b.transcript.trim())
+        add(errors, "branching-transcript", "Add a transcript fallback so the branching scenario is accessible in print and without scripts.", b.id);
+      if (!b.title.trim())
+        add(warnings, "branching-no-title", "Give the branching scenario a clear title.", b.id);
+    }
     if (b.type === "vocab" && b.items.some((v) => !v.term.trim() || !v.def.trim()))
       add(errors, "vocab-empty", "A vocabulary word is missing its meaning.", b.id);
   }

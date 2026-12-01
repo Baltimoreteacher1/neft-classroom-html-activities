@@ -78,6 +78,8 @@ export const BLOCK_TYPES = Object.freeze([
   "diagram",
   "animation",
   "video",
+  "timeline",
+  "branching",
 ]);
 
 export const LIMITS = Object.freeze({
@@ -492,6 +494,9 @@ const BLOCKS = {
     kind: ["kwl", "compare", "cause-effect", "claim-evidence", "web", "sequence"].includes(b.kind)
       ? b.kind
       : "web",
+    template: ["story-map", "vocab-web", "twr-bbs", "tape-diagram"].includes(b.template)
+      ? b.template
+      : "",
     prompts: list(b.prompts, 8).map((p) => str(p, 160)),
   }),
   note: (b) => ({ text: str(b.text, 1200) }),
@@ -520,6 +525,20 @@ const BLOCKS = {
       at: Math.max(0, Math.min(1800, num(cue?.at))),
       question: { id: `v${isId(b.id) ? b.id : "video"}c${i + 1}`, ...cleanQuestion({ ...(cue?.question && typeof cue.question === "object" ? cue.question : {}), format: "choice" }) },
     })).sort((a, z) => a.at - z.at).filter((cue, i, all) => i === 0 || cue.at > all[i - 1].at),
+  }),
+  timeline: (b) => ({
+    title: dtext(b.title, LIMITS.title),
+    events: list(b.events, 24).map((e, i) => ({
+      id: isId(e?.id) ? e.id : `ev${i + 1}`,
+      date: dtext(e?.date, 40),
+      title: dtext(e?.title || e?.label, 120),
+      detail: str(e?.detail ?? e?.text, 600),
+    })),
+  }),
+  branching: (b) => ({
+    title: dtext(b.title, LIMITS.title),
+    ink: clip(b.ink ?? b.source ?? "", 16000).trim(),
+    transcript: str(b.transcript, 12000),
   }),
 };
 

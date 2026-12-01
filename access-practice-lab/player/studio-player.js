@@ -81,6 +81,9 @@ const BLOCK_TYPES = Object.freeze([
   "audio",
   "diagram",
   "animation",
+  "video",
+  "timeline",
+  "branching",
 ]);
 
 const LIMITS = Object.freeze({
@@ -495,6 +498,9 @@ const BLOCKS = {
     kind: ["kwl", "compare", "cause-effect", "claim-evidence", "web", "sequence"].includes(b.kind)
       ? b.kind
       : "web",
+    template: ["story-map", "vocab-web", "twr-bbs", "tape-diagram"].includes(b.template)
+      ? b.template
+      : "",
     prompts: list(b.prompts, 8).map((p) => str(p, 160)),
   }),
   note: (b) => ({ text: str(b.text, 1200) }),
@@ -510,6 +516,33 @@ const BLOCKS = {
     title: dtext(b.title, ANIMATION_LIMITS.title),
     explanation: bilingual(b.explanation, ANIMATION_LIMITS.explanation),
     alt: bilingual(b.alt, ANIMATION_LIMITS.alt),
+  }),
+  video: (b) => ({
+    src: SAFE_PATH.test(String(b.src || "")) && !/(?:^|\/)\.\.(?:\/|$)/.test(String(b.src)) && !/%(?:2e|2f|5c)/i.test(String(b.src)) && /\.(?:mp4|webm|ogv)$/i.test(String(b.src)) ? String(b.src).slice(0, 240) : "",
+    title: dtext(b.title, 120),
+    poster: safeImageSrc(b.poster) && SAFE_PATH.test(String(b.poster)) && !/(?:^|\/)\.\.(?:\/|$)/.test(String(b.poster)) && !/%(?:2e|2f|5c)/i.test(String(b.poster)) ? String(b.poster).slice(0, 240) : "",
+    captions: SAFE_PATH.test(String(b.captions || "")) && !/(?:^|\/)\.\.(?:\/|$)/.test(String(b.captions)) && !/%(?:2e|2f|5c)/i.test(String(b.captions)) && /\.vtt$/i.test(String(b.captions)) ? String(b.captions).slice(0, 240) : "",
+    captionsLang: b.captionsLang === "es" ? "es" : "en",
+    transcript: dtext(b.transcript, 12000),
+    checkpoints: list(b.checkpoints, 8).map((cue, i) => ({
+      id: `cp${i + 1}`,
+      at: Math.max(0, Math.min(1800, num(cue?.at))),
+      question: { id: `v${isId(b.id) ? b.id : "video"}c${i + 1}`, ...cleanQuestion({ ...(cue?.question && typeof cue.question === "object" ? cue.question : {}), format: "choice" }) },
+    })).sort((a, z) => a.at - z.at).filter((cue, i, all) => i === 0 || cue.at > all[i - 1].at),
+  }),
+  timeline: (b) => ({
+    title: dtext(b.title, LIMITS.title),
+    events: list(b.events, 24).map((e, i) => ({
+      id: isId(e?.id) ? e.id : `ev${i + 1}`,
+      date: dtext(e?.date, 40),
+      title: dtext(e?.title || e?.label, 120),
+      detail: str(e?.detail ?? e?.text, 600),
+    })),
+  }),
+  branching: (b) => ({
+    title: dtext(b.title, LIMITS.title),
+    ink: clip(b.ink ?? b.source ?? "", 16000).trim(),
+    transcript: str(b.transcript, 12000),
   }),
 };
 
@@ -527,10 +560,11 @@ function uniqueIds(blocks) {
 function cleanBlock(b) {
   if (!b || typeof b !== "object" || BAD_KEYS.has(b.type) || !BLOCK_TYPES.includes(b.type))
     return null;
-  const fields = BLOCKS[b.type](b);
+  const source = { ...b, id: isId(b.id) ? b.id : uid("b") };
+  const fields = BLOCKS[b.type](source);
   if (b.type === "diagram" && !fields.spec) return null; // an unknown figure kind is never kept
   if (b.type === "animation" && !fields.params) return null; // so is an unknown animation preset
-  return { id: isId(b.id) ? b.id : uid("b"), type: b.type, ...fields };
+  return { id: source.id, type: b.type, ...fields };
 }
 
 const WIDA = [0, 1, 2, 3, 4, 5, 6];
@@ -4186,225 +4220,6 @@ function diagramBlock(b, ctx) {
   return fig;
 }
 
-// ── player/hear.js
-// The "Read aloud" button. It speaks with the device voice and says so; with no voice it shows a plain message.
-
-/** @param {object} ctx the player context  @param {string} text what to speak  @param {string} label accessible name */
-function hearButton(ctx, text, label) {
-  const btn = h(
-    "button",
-    { type: "button", class: "sp-btn sp-btn-quiet sp-hear", "aria-pressed": "false", "aria-label": label },
-    glyph("speaker", 18),
-    h("span", null, ctx.t("hear")),
-  );
-  const done = () => btn.setAttribute("aria-pressed", "false");
-  btn.addEventListener("click", () => {
-    if (btn.getAttribute("aria-pressed") === "true") {
-      ctx.speaker.stop();
-      done();
-      return;
-    }
-    if (ctx.speaker.speak(text, done)) btn.setAttribute("aria-pressed", "true");
-    else ctx.notice(ctx.t("noSpeech"));
-  });
-  return btn;
-}
-
-// ── player/blocks.js
-// Content blocks that are not questions: text, passage, vocabulary, image, math, table, organizer, audio.
-// Teacher-only note blocks are never rendered.
-
-/** Passage text cut into short readable parts of about two sentences. */
-function chunksOf(text) {
-  const sentences = paragraphs(text).flatMap((p) => p.split(/(?<=[.!?])\s+/));
-  const out = [];
-  let cur = "";
-  for (const s of sentences) {
-    cur = cur ? `${cur} ${s}` : s;
-    if (cur.length >= 120) {
-      out.push(cur);
-      cur = "";
-    }
-  }
-  if (cur) out.push(cur);
-  return out.length ? out : [""];
-}
-
-function textBlock(b, ctx) {
-  if (b.role === "heading") return rt("h3", "sp-heading", b.text);
-  const box = h("div", { class: `sp-text sp-text-${b.role}` });
-  if (b.role === "directions") box.append(h("span", { class: "sp-tag" }, glyph("flag", 16), ctx.t("directions")));
-  for (const p of paragraphs(b.text)) box.append(rt("p", "", p));
-  if (ctx.supports.readAloud) box.append(hearButton(ctx, b.text, ctx.t("hearThis")));
-  return box;
-}
-
-function passageBlock(b, ctx) {
-  const box = h("div", { class: "sp-passage" });
-  const title = b.title ? rt("h3", "sp-passage-title", b.title) : null;
-  const body = h("div", { class: "sp-passage-body", id: nid("pas") });
-  if (title) box.append(title);
-  box.append(body);
-  const parts = ctx.supports.chunk ? chunksOf(b.text) : null;
-  if (!parts || parts.length < 2) {
-    for (const p of paragraphs(b.text)) body.append(rt("p", "", p));
-  } else {
-    let at = 0;
-    const status = h("span", { class: "sp-chunk-n", "aria-live": "polite" });
-    const back = h("button", { type: "button", class: "sp-btn sp-btn-quiet" }, ctx.msg("back"));
-    const next = h("button", { type: "button", class: "sp-btn sp-btn-quiet" }, ctx.msg("nextPart"));
-    const all = h("button", { type: "button", class: "sp-btn sp-btn-quiet" }, ctx.msg("showAll"));
-    const paint = (showAll) => {
-      body.replaceChildren();
-      const shown = showAll ? parts : parts.slice(0, at + 1);
-      shown.forEach((p, i) => body.append(rt("p", i === at && !showAll ? "sp-chunk-now" : "", p)));
-      status.textContent = showAll ? "" : ctx.t("part", { n: at + 1, total: parts.length });
-      back.disabled = showAll || at === 0;
-      next.disabled = showAll || at === parts.length - 1;
-      all.hidden = showAll;
-    };
-    back.addEventListener("click", () => {
-      at = Math.max(0, at - 1);
-      paint(false);
-    });
-    next.addEventListener("click", () => {
-      at = Math.min(parts.length - 1, at + 1);
-      paint(false);
-    });
-    all.addEventListener("click", () => paint(true));
-    box.append(h("div", { class: "sp-chunk-bar" }, back, status, next, all));
-    paint(false);
-  }
-  if (ctx.supports.readAloud) box.append(hearButton(ctx, b.text, ctx.t("hearThis")));
-  return box;
-}
-
-function vocabBlock(b, ctx) {
-  const list = h("ul", { class: "sp-vocab" });
-  for (const v of b.items) {
-    const li = h("li", { class: "sp-vocab-item" });
-    const head = h("div", { class: "sp-vocab-head" }, rt("strong", "sp-term", v.term));
-    if (v.es && ctx.showGloss())
-      head.append(
-        h("span", { class: "sp-gloss", lang: "es" }, h("span", { class: "sp-sr" }, ctx.t("inSpanish")), v.es),
-      );
-    li.append(head);
-    if (v.def) li.append(rt("p", "sp-def", v.def));
-    if (v.example) li.append(rt("p", "sp-example", v.example));
-    const src = v.image ? safeImageSrc(v.image.src) : "";
-    if (src) li.append(h("img", { src, alt: v.image.decorative ? "" : v.image.alt, class: "sp-vocab-img" }));
-    if (ctx.supports.readAloud)
-      li.append(hearButton(ctx, `${v.term}. ${v.def}`, ctx.t("hearWord", { word: plainText(v.term) })));
-    list.append(li);
-  }
-  return h("div", { class: "sp-vocab-wrap" }, rt("h3", "sp-heading", ctx.t("words")), list);
-}
-
-function imageBlock(b) {
-  const src = safeImageSrc(b.src);
-  if (!src) return null;
-  const fig = h("figure", { class: "sp-figure" }, h("img", { src, alt: b.decorative ? "" : b.alt }));
-  if (b.caption) fig.append(rt("figcaption", "", b.caption));
-  return fig;
-}
-
-function mathBlock(b) {
-  const box = h("figure", { class: "sp-mathblock" }, rt("div", "sp-mathline", b.text));
-  if (b.caption) box.append(rt("figcaption", "", b.caption));
-  return box;
-}
-
-function tableBlock(b, ctx) {
-  const table = h("table", { class: "sp-table" });
-  if (b.caption) table.append(rt("caption", "", b.caption));
-  if (b.headers.length)
-    table.append(h("thead", null, h("tr", null, ...b.headers.map((x) => rich(h("th", { scope: "col" }), x)))));
-  table.append(h("tbody", null, ...b.rows.map((r) => h("tr", null, ...r.map((c) => rich(h("td"), c))))));
-  return h("div", { class: "sp-table-wrap", tabindex: "0", role: "region", "aria-label": plainText(b.caption) || ctx.t("table") }, table);
-}
-
-const ORGANIZER = {
-  kwl: ["organizerKnow", "organizerWant", "organizerLearned"],
-  compare: ["organizerSame", "organizerDifferent"],
-  "cause-effect": ["organizerCause", "organizerEffect"],
-  "claim-evidence": ["organizerClaim", "organizerEvidence", "organizerReasoning"],
-  web: [],
-  sequence: [],
-};
-
-function organizerBlock(b, ctx) {
-  const labels =
-    b.prompts.length > 0
-      ? b.prompts
-      : ORGANIZER[b.kind].length
-        ? ORGANIZER[b.kind].map((k) => ctx.t(k))
-        : ["1", "2", "3", "4"].map((n) => ctx.t("organizerIdea", { n }));
-  const grid = h("div", { class: `sp-organizer sp-org-${b.kind}` });
-  labels.forEach((label, i) => {
-    const id = nid("org");
-    grid.append(
-      h(
-        "div",
-        { class: "sp-org-cell" },
-        rt("label", "sp-org-label", label, { for: id }),
-        h("textarea", { id, rows: "3", class: "sp-input", spellcheck: "true" }),
-        b.kind === "sequence" ? h("span", { class: "sp-org-n", "aria-hidden": "true" }, String(i + 1)) : null,
-      ),
-    );
-  });
-  return h("div", null, h("p", { class: "sp-note-small" }, ctx.t("organizerNote")), grid);
-}
-
-function audioBlock(b, ctx) {
-  const box = h("div", { class: "sp-audio" });
-  const text = h("p", { class: "sp-audio-text", hidden: true }, b.say);
-  const show = h("button", { type: "button", class: "sp-btn sp-btn-quiet", "aria-expanded": "false" }, ctx.msg("showText"));
-  show.addEventListener("click", () => {
-    text.hidden = !text.hidden;
-    show.setAttribute("aria-expanded", String(!text.hidden));
-  });
-  box.append(
-    h("strong", null, b.label || ctx.t("listen")),
-    hearButton(ctx, b.say, b.label || ctx.t("listen")),
-    show,
-    text,
-  );
-  if (!ctx.speaker.available) text.hidden = false;
-  return box;
-}
-
-const RENDER = {
-  text: textBlock,
-  passage: passageBlock,
-  vocab: vocabBlock,
-  image: imageBlock,
-  math: mathBlock,
-  table: tableBlock,
-  organizer: organizerBlock,
-  audio: audioBlock,
-  diagram: diagramBlock,
-  animation: animationBlock,
-};
-
-/** One content block as an element, or null (notes and unknown types render nothing). */
-function renderBlock(block, ctx) {
-  const fn = RENDER[block.type];
-  const body = fn ? fn(block, ctx) : null;
-  if (!body) return null;
-  const wrap = h("div", { class: `sp-block sp-block-${block.type}`, "data-block-id": block.id }, body);
-  return ctx.markEditable(wrap, block);
-}
-
-/** A list of content blocks as a fragment. */
-function renderBlocks(blocks, ctx) {
-  const frag = document.createDocumentFragment();
-  for (const b of blocks) {
-    const el = renderBlock(b, ctx);
-    if (el) frag.append(el);
-  }
-  return frag;
-}
-
 // ── core/check.js
 // Answer checking and answer keys for every question format. Pure: used by the player, the editor's "does the key
 // agree with the question?" validation, the worksheet answer key and the tests.
@@ -4730,6 +4545,7 @@ function buildChoice(q, ctx) {
   return {
     el: g.set,
     get: () => picked(g)[0] || "",
+    set(value) { for (const [id, input] of g.inputs) input.checked = id === value; },
     lock: (on) => lockGroup(g, on),
     focus: () => g.set.querySelector("input")?.focus(),
     mark(result) {
@@ -5616,6 +5432,30 @@ const WIDGETS = {
 
 const buildWidget = (q, ctx) => (WIDGETS[q.format] || buildChoice)(q, ctx);
 
+// ── player/hear.js
+// The "Read aloud" button. It speaks with the device voice and says so; with no voice it shows a plain message.
+
+/** @param {object} ctx the player context  @param {string} text what to speak  @param {string} label accessible name */
+function hearButton(ctx, text, label) {
+  const btn = h(
+    "button",
+    { type: "button", class: "sp-btn sp-btn-quiet sp-hear", "aria-pressed": "false", "aria-label": label },
+    glyph("speaker", 18),
+    h("span", null, ctx.t("hear")),
+  );
+  const done = () => btn.setAttribute("aria-pressed", "false");
+  btn.addEventListener("click", () => {
+    if (btn.getAttribute("aria-pressed") === "true") {
+      ctx.speaker.stop();
+      done();
+      return;
+    }
+    if (ctx.speaker.speak(text, done)) btn.setAttribute("aria-pressed", "true");
+    else ctx.notice(ctx.t("noSpeech"));
+  });
+  return btn;
+}
+
 // ── player/question.js
 // One question: prompt, the interaction widget, hint ladder, check, feedback that teaches, revise, show-answer.
 // Every judgement comes from core/check.js; this file only decides what to say about the result.
@@ -5644,13 +5484,16 @@ function partialLine(q, res, ctx) {
 
 function mountQuestion(host, q, ctx, opts = {}) {
   const widget = buildWidget(q, ctx);
+  if (opts.initialResponse !== undefined) widget.set?.(opts.initialResponse);
+  widget.el.addEventListener("change", () => opts.onResponse?.(widget.get()));
+  widget.el.addEventListener("input", () => opts.onResponse?.(widget.get()));
   const promptId = nid("prompt");
   const feedback = h("div", { class: "sp-feedback", role: "status", "aria-live": "polite", "aria-atomic": "true" });
   const hintsBox = h("div", { class: "sp-hints", "aria-live": "polite" });
   const checkBtn = h("button", { type: "button", class: "sp-btn sp-btn-primary sp-check-btn" }, ctx.msg("check"));
   const hintBtn = h("button", { type: "button", class: "sp-btn sp-btn-quiet sp-hint-btn" }, glyph("bulb", 18), h("span", null, ctx.msg("hint")));
   const showBtn = h("button", { type: "button", class: "sp-btn sp-btn-quiet", hidden: true }, ctx.msg("showAnswer"));
-  const nextBtn = h("button", { type: "button", class: "sp-btn sp-btn-primary sp-next", hidden: true }, ctx.msg(opts.last ? "finish" : "next"), glyph("arrow", 18));
+  const nextBtn = h("button", { type: "button", class: "sp-btn sp-btn-primary sp-next", hidden: true }, opts.nextLabel || ctx.msg(opts.last ? "finish" : "next"), glyph("arrow", 18));
   const prompt = rt("h2", "sp-prompt", q.prompt, { id: promptId, tabindex: "-1" });
   const top = h("div", { class: "sp-q-top" });
   if (opts.total > 1) top.append(h("span", { class: "sp-q-n" }, ctx.t("progress", { n: opts.index + 1, total: opts.total })));
@@ -5802,6 +5645,263 @@ function mountQuestion(host, q, ctx, opts = {}) {
       return done;
     },
   };
+}
+
+// ── player/block-video.js
+/** A native, same-site video with explicitly answered, time-synchronized checkpoints. */
+function videoBlock(b, ctx) {
+  const root = h("section", { class: "sp-video", "aria-label": b.title || ctx.t("video") });
+  if (b.title) root.append(rt("h3", "sp-video-title", b.title));
+  const video = h("video", { controls: true, preload: "metadata", playsinline: true, "aria-label": b.title || ctx.t("video") });
+  let gate = null;
+  if (b.src) {
+    if (b.poster) video.poster = b.poster;
+    const ext = /\.([a-z0-9]+)$/i.exec(b.src)?.[1]?.toLowerCase();
+    video.append(h("source", { src: b.src, type: ext === "webm" ? "video/webm" : ext === "ogv" ? "video/ogg" : "video/mp4" }));
+    if (b.captions) video.append(h("track", { kind: "captions", src: b.captions, srclang: b.captionsLang, label: ctx.t(b.captionsLang === "es" ? "captionsEs" : "captions"), default: true }));
+    root.append(video);
+  } else root.append(h("p", { class: "sp-note-small", role: "note" }, ctx.t("videoMissing")));
+
+  const checkpoint = h("div", { class: "sp-video-checkpoint", "aria-live": "polite" });
+  const transcript = h("details", { class: "sp-video-transcript" }, h("summary", null, ctx.t("transcript")));
+  for (const p of String(b.transcript || "").split(/\n\s*\n/).filter(Boolean)) transcript.append(rt("p", "", p));
+  root.append(checkpoint, transcript);
+
+  const unresolved = () => b.checkpoints.find((cue) => !ctx.session.responseComplete(cue.question.id));
+  function hold(cue) {
+    if (gate || !cue) return;
+    gate = cue;
+    video.pause();
+    if (Math.abs(video.currentTime - cue.at) > 0.12) video.currentTime = cue.at;
+    checkpoint.replaceChildren();
+    const q = cue.question;
+    mountQuestion(checkpoint, q, ctx, {
+      index: b.checkpoints.indexOf(cue),
+      total: b.checkpoints.length,
+      last: true,
+      nextLabel: ctx.msg("resumeVideo"),
+      initialResponse: ctx.session.response(q.id),
+      onResponse: (value) => ctx.session.recordResponse(q.id, value),
+      onDone: () => ctx.session.completeResponse(q.id),
+      onNext: () => {
+        gate = null;
+        checkpoint.replaceChildren();
+        video.play().catch(() => {});
+        video.focus();
+      },
+    });
+  }
+  const checkTime = () => {
+    const cue = unresolved();
+    if (cue && video.currentTime >= cue.at) hold(cue);
+  };
+  if (b.src) {
+    video.addEventListener("timeupdate", checkTime);
+    video.addEventListener("seeking", () => {
+      if (gate) {
+        video.pause();
+        if (Math.abs(video.currentTime - gate.at) > 0.12) video.currentTime = gate.at;
+      } else checkTime();
+    });
+    video.addEventListener("play", () => { if (gate) video.pause(); });
+  }
+  return root;
+}
+
+// ── player/blocks.js
+// Content blocks that are not questions: text, passage, vocabulary, image, math, table, organizer, audio.
+// Teacher-only note blocks are never rendered.
+
+/** Passage text cut into short readable parts of about two sentences. */
+function chunksOf(text) {
+  const sentences = paragraphs(text).flatMap((p) => p.split(/(?<=[.!?])\s+/));
+  const out = [];
+  let cur = "";
+  for (const s of sentences) {
+    cur = cur ? `${cur} ${s}` : s;
+    if (cur.length >= 120) {
+      out.push(cur);
+      cur = "";
+    }
+  }
+  if (cur) out.push(cur);
+  return out.length ? out : [""];
+}
+
+function textBlock(b, ctx) {
+  if (b.role === "heading") return rt("h3", "sp-heading", b.text);
+  const box = h("div", { class: `sp-text sp-text-${b.role}` });
+  if (b.role === "directions") box.append(h("span", { class: "sp-tag" }, glyph("flag", 16), ctx.t("directions")));
+  for (const p of paragraphs(b.text)) box.append(rt("p", "", p));
+  if (ctx.supports.readAloud) box.append(hearButton(ctx, b.text, ctx.t("hearThis")));
+  return box;
+}
+
+function passageBlock(b, ctx) {
+  const box = h("div", { class: "sp-passage" });
+  const title = b.title ? rt("h3", "sp-passage-title", b.title) : null;
+  const body = h("div", { class: "sp-passage-body", id: nid("pas") });
+  if (title) box.append(title);
+  box.append(body);
+  const parts = ctx.supports.chunk ? chunksOf(b.text) : null;
+  if (!parts || parts.length < 2) {
+    for (const p of paragraphs(b.text)) body.append(rt("p", "", p));
+  } else {
+    let at = 0;
+    const status = h("span", { class: "sp-chunk-n", "aria-live": "polite" });
+    const back = h("button", { type: "button", class: "sp-btn sp-btn-quiet" }, ctx.msg("back"));
+    const next = h("button", { type: "button", class: "sp-btn sp-btn-quiet" }, ctx.msg("nextPart"));
+    const all = h("button", { type: "button", class: "sp-btn sp-btn-quiet" }, ctx.msg("showAll"));
+    const paint = (showAll) => {
+      body.replaceChildren();
+      const shown = showAll ? parts : parts.slice(0, at + 1);
+      shown.forEach((p, i) => body.append(rt("p", i === at && !showAll ? "sp-chunk-now" : "", p)));
+      status.textContent = showAll ? "" : ctx.t("part", { n: at + 1, total: parts.length });
+      back.disabled = showAll || at === 0;
+      next.disabled = showAll || at === parts.length - 1;
+      all.hidden = showAll;
+    };
+    back.addEventListener("click", () => {
+      at = Math.max(0, at - 1);
+      paint(false);
+    });
+    next.addEventListener("click", () => {
+      at = Math.min(parts.length - 1, at + 1);
+      paint(false);
+    });
+    all.addEventListener("click", () => paint(true));
+    box.append(h("div", { class: "sp-chunk-bar" }, back, status, next, all));
+    paint(false);
+  }
+  if (ctx.supports.readAloud) box.append(hearButton(ctx, b.text, ctx.t("hearThis")));
+  return box;
+}
+
+function vocabBlock(b, ctx) {
+  const list = h("ul", { class: "sp-vocab" });
+  for (const v of b.items) {
+    const li = h("li", { class: "sp-vocab-item" });
+    const head = h("div", { class: "sp-vocab-head" }, rt("strong", "sp-term", v.term));
+    if (v.es && ctx.showGloss())
+      head.append(
+        h("span", { class: "sp-gloss", lang: "es" }, h("span", { class: "sp-sr" }, ctx.t("inSpanish")), v.es),
+      );
+    li.append(head);
+    if (v.def) li.append(rt("p", "sp-def", v.def));
+    if (v.example) li.append(rt("p", "sp-example", v.example));
+    const src = v.image ? safeImageSrc(v.image.src) : "";
+    if (src) li.append(h("img", { src, alt: v.image.decorative ? "" : v.image.alt, class: "sp-vocab-img" }));
+    if (ctx.supports.readAloud)
+      li.append(hearButton(ctx, `${v.term}. ${v.def}`, ctx.t("hearWord", { word: plainText(v.term) })));
+    list.append(li);
+  }
+  return h("div", { class: "sp-vocab-wrap" }, rt("h3", "sp-heading", ctx.t("words")), list);
+}
+
+function imageBlock(b) {
+  const src = safeImageSrc(b.src);
+  if (!src) return null;
+  const fig = h("figure", { class: "sp-figure" }, h("img", { src, alt: b.decorative ? "" : b.alt }));
+  if (b.caption) fig.append(rt("figcaption", "", b.caption));
+  return fig;
+}
+
+function mathBlock(b) {
+  const box = h("figure", { class: "sp-mathblock" }, rt("div", "sp-mathline", b.text));
+  if (b.caption) box.append(rt("figcaption", "", b.caption));
+  return box;
+}
+
+function tableBlock(b, ctx) {
+  const table = h("table", { class: "sp-table" });
+  if (b.caption) table.append(rt("caption", "", b.caption));
+  if (b.headers.length)
+    table.append(h("thead", null, h("tr", null, ...b.headers.map((x) => rich(h("th", { scope: "col" }), x)))));
+  table.append(h("tbody", null, ...b.rows.map((r) => h("tr", null, ...r.map((c) => rich(h("td"), c))))));
+  return h("div", { class: "sp-table-wrap", tabindex: "0", role: "region", "aria-label": plainText(b.caption) || ctx.t("table") }, table);
+}
+
+const ORGANIZER = {
+  kwl: ["organizerKnow", "organizerWant", "organizerLearned"],
+  compare: ["organizerSame", "organizerDifferent"],
+  "cause-effect": ["organizerCause", "organizerEffect"],
+  "claim-evidence": ["organizerClaim", "organizerEvidence", "organizerReasoning"],
+  web: [],
+  sequence: [],
+};
+
+function organizerBlock(b, ctx) {
+  const labels =
+    b.prompts.length > 0
+      ? b.prompts
+      : ORGANIZER[b.kind].length
+        ? ORGANIZER[b.kind].map((k) => ctx.t(k))
+        : ["1", "2", "3", "4"].map((n) => ctx.t("organizerIdea", { n }));
+  const grid = h("div", { class: `sp-organizer sp-org-${b.kind}` });
+  labels.forEach((label, i) => {
+    const id = nid("org");
+    grid.append(
+      h(
+        "div",
+        { class: "sp-org-cell" },
+        rt("label", "sp-org-label", label, { for: id }),
+        h("textarea", { id, rows: "3", class: "sp-input", spellcheck: "true" }),
+        b.kind === "sequence" ? h("span", { class: "sp-org-n", "aria-hidden": "true" }, String(i + 1)) : null,
+      ),
+    );
+  });
+  return h("div", null, h("p", { class: "sp-note-small" }, ctx.t("organizerNote")), grid);
+}
+
+function audioBlock(b, ctx) {
+  const box = h("div", { class: "sp-audio" });
+  const text = h("p", { class: "sp-audio-text", hidden: true }, b.say);
+  const show = h("button", { type: "button", class: "sp-btn sp-btn-quiet", "aria-expanded": "false" }, ctx.msg("showText"));
+  show.addEventListener("click", () => {
+    text.hidden = !text.hidden;
+    show.setAttribute("aria-expanded", String(!text.hidden));
+  });
+  box.append(
+    h("strong", null, b.label || ctx.t("listen")),
+    hearButton(ctx, b.say, b.label || ctx.t("listen")),
+    show,
+    text,
+  );
+  if (!ctx.speaker.available) text.hidden = false;
+  return box;
+}
+
+const RENDER = {
+  text: textBlock,
+  passage: passageBlock,
+  vocab: vocabBlock,
+  image: imageBlock,
+  math: mathBlock,
+  table: tableBlock,
+  organizer: organizerBlock,
+  audio: audioBlock,
+  diagram: diagramBlock,
+  animation: animationBlock,
+  video: videoBlock,
+};
+
+/** One content block as an element, or null (notes and unknown types render nothing). */
+function renderBlock(block, ctx) {
+  const fn = RENDER[block.type];
+  const body = fn ? fn(block, ctx) : null;
+  if (!body) return null;
+  const wrap = h("div", { class: `sp-block sp-block-${block.type}`, "data-block-id": block.id }, body);
+  return ctx.markEditable(wrap, block);
+}
+
+/** A list of content blocks as a fragment. */
+function renderBlocks(blocks, ctx) {
+  const frag = document.createDocumentFragment();
+  for (const b of blocks) {
+    const el = renderBlock(b, ctx);
+    if (el) frag.append(el);
+  }
+  return frag;
 }
 
 // ── player/flow.js
@@ -6711,8 +6811,24 @@ function applyLook(root, look) {
 /** Statuses that finish a question for the student. */
 const FINISHING = new Set(["correct", "review"]);
 
-function createSession(activity, emit) {
+function createSession(activity, emit, { persistResponses = true } = {}) {
   const items = new Map();
+  const responseKey = `lp-activity-player:responses:${activity.id}`;
+  const completeKey = `${responseKey}:complete`;
+  let responses = {};
+  let completed = {};
+  if (persistResponses) {
+    try { responses = JSON.parse(globalThis.localStorage?.getItem(responseKey) || "{}") || {}; } catch { responses = {}; }
+    try { completed = JSON.parse(globalThis.localStorage?.getItem(completeKey) || "{}") || {}; } catch { completed = {}; }
+  }
+  const saveResponses = () => {
+    if (!persistResponses) return;
+    try { globalThis.localStorage?.setItem(responseKey, JSON.stringify(responses)); } catch { /* storage is optional */ }
+  };
+  const saveCompleted = () => {
+    if (!persistResponses) return;
+    try { globalThis.localStorage?.setItem(completeKey, JSON.stringify(completed)); } catch { /* storage is optional */ }
+  };
   let id = randomId();
   const get = (q) => {
     if (!items.has(q.id))
@@ -6750,6 +6866,13 @@ function createSession(activity, emit) {
       return r;
     },
     isDone: (q) => get(q).done,
+    response: (id) => responses[id],
+    responseComplete: (id) => completed[id] === true,
+    recordResponse(id, value) {
+      responses[id] = value;
+      saveResponses();
+    },
+    completeResponse(id) { completed[id] = true; saveCompleted(); },
     finishing: (status) => FINISHING.has(status),
     /** The tiny anonymous summary: one row per question the student reached. */
     summary() {
@@ -6759,6 +6882,9 @@ function createSession(activity, emit) {
     },
     reset() {
       items.clear();
+      responses = {};
+      if (persistResponses) try { globalThis.localStorage?.removeItem(responseKey); } catch { /* storage is optional */ }
+      if (persistResponses) try { globalThis.localStorage?.removeItem(completeKey); } catch { /* storage is optional */ }
       id = randomId();
     },
   };
@@ -6846,6 +6972,8 @@ const STRINGS = {
     table: "Table",
     diagramData: "Show the data table",
     diagramMissing: "This picture could not be shown. Ask your teacher for help.",
+    video: "Video", captions: "English captions", captionsEs: "Spanish captions", transcript: "Read the transcript", videoMissing: "Video source is missing. Use the transcript below.",
+    resumeVideo: "Resume video",
     animPlay: "Play",
     animPause: "Pause",
     animBack: "Back",
@@ -7075,6 +7203,8 @@ const STRINGS = {
     table: "Tabla",
     diagramData: "Mostrar la tabla de datos",
     diagramMissing: "No se pudo mostrar esta imagen. Pida ayuda a su maestro o maestra.",
+    video: "Video", captions: "Subtítulos en inglés", captionsEs: "Subtítulos en español", transcript: "Leer la transcripción", videoMissing: "Falta el video. Use la transcripción a continuación.",
+    resumeVideo: "Reanudar el video",
     animPlay: "Reproducir",
     animPause: "Pausar",
     animBack: "Atrás",
@@ -7334,7 +7464,7 @@ function mountPlayer(root, input, opts = {}) {
       /* a host's listener must never break the activity */
     }
   };
-  const session = createSession(activity, emit);
+  const session = createSession(activity, emit, { persistResponses: !opts.preview });
   const speaker = createSpeaker();
   const wantsLang = LANGS.includes(opts.lang) ? opts.lang : LANGS.includes(prefs.lang) ? prefs.lang : "bi";
   const canSpanish = activity.supports.spanish;

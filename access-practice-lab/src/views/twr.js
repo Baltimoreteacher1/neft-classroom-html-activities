@@ -14,7 +14,7 @@ import {
   setIdFor,
   strategiesFor,
 } from "../twr/registry.js";
-import { BASE, html, icon } from "../util.js";
+import { BASE, ensureStylesheet, html, icon } from "../util.js";
 
 let player = null; // src/twr/view.js, loaded only when a strategy page or set opens
 
@@ -239,6 +239,7 @@ function strategyHTML(I, band, strat, sets) {
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("twr.css");
   const I = i18nFor(ctx);
   const band = TWR_BANDS.includes(ctx.band) ? ctx.band : "3-5";
   const slug = ctx.route?.id;
