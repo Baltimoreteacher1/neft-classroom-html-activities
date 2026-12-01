@@ -738,18 +738,34 @@ const normStem = (s) =>
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
+/** Build tolerant accept variants for a typed guided-fill answer (e.g. "6x + 5", "6x+5", "5 + 6x"). */
+function acceptVariants(raw) {
+  const s = String(raw ?? "").trim();
+  if (!s) return [];
+  const out = new Set([s]);
+  const compact = s.replace(/\s+/g, "");
+  if (compact !== s) out.add(compact);
+  const sum = s.match(/^([^+−-]+?)\s*\+\s*([^+−-]+)$/);
+  if (sum) {
+    const rev = `${sum[2].trim()} + ${sum[1].trim()}`;
+    out.add(rev);
+    out.add(rev.replace(/\s+/g, ""));
+  }
+  return [...out];
+}
+
 /**
- * Extra multiple-choice problems from this lesson's own practice bank
- * (approaching / on level). The studio's authored set stays the path;
- * these are more reps of the same lesson, skipped when the stem is
- * already on that path.
+ * Extra problems from this lesson's own practice bank (approaching / onLevel /
+ * extending) plus guided-fill reps from parallelPractice. The studio's authored
+ * set stays first; these give both Group 1 and Group 2 deep, lesson-aligned
+ * independent practice without repeating any stem already on the path.
  */
 function extraFromLessonBank(config) {
   const bank = config.practice || {};
   const group2 = String(config.lessonId || "").includes("group2");
   const pool = group2
-    ? [...(bank.onLevel || []), ...(bank.approaching || [])]
-    : [...(bank.approaching || []), ...(bank.onLevel || [])];
+    ? [...(bank.extending || []), ...(bank.onLevel || []), ...(bank.approaching || [])]
+    : [...(bank.approaching || []), ...(bank.onLevel || []), ...(bank.extending || [])];
   const used = new Set();
   const launch = config.launch?.practice || {};
   for (const list of [launch.together, launch.onMyOwn, launch.check]) {
@@ -777,7 +793,37 @@ function extraFromLessonBank(config) {
         ? [{ do: "Look back at the choices.", why: it.explanation, whyEs: it.explanationEs || "" }]
         : [],
     });
-    if (out.length >= 4) break;
+    if (out.length >= 10) break;
+  }
+
+  // Add up to 6 guided-fill reps from parallelPractice so every Group 1 and
+  // Group 2 studio offers substantial independent practice.
+  let ppAdded = 0;
+  for (const it of config.parallelPractice || []) {
+    if (!it?.stem || it.answer == null) continue;
+    const accept = acceptVariants(it.answer);
+    if (!accept.length) continue;
+    const key = normStem(it.stem);
+    if (!key || used.has(key)) continue;
+    used.add(key);
+    const steps = Array.isArray(it.steps)
+      ? it.steps
+          .filter((s) => s?.prompt)
+          .map((s) => ({
+            do: String(s.prompt).replace(/___/g, String(s.answer ?? "")),
+            doEs: s.promptEs ? String(s.promptEs).replace(/___/g, String(s.answer ?? "")) : "",
+          }))
+      : [];
+    out.push({
+      problem: it.stem,
+      problemEs: it.stemEs || "",
+      answer: String(it.answer),
+      accept,
+      hint: Array.isArray(it.hints) ? it.hints[0] || "" : "",
+      hintEs: Array.isArray(it.hintsEs) ? it.hintsEs[0] || "" : "",
+      steps,
+    });
+    if (++ppAdded >= 6) break;
   }
   return out;
 }

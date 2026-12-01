@@ -278,8 +278,8 @@ assert.ok(
 assert.ok(document.querySelector("#sg-own .sgp-talk .sg-frame"), "talk prompt with frames");
 const ownCards = document.querySelectorAll("#sg-own .sgp-card");
 assert.ok(
-  ownCards.length >= 4,
-  "On My Own keeps the four authored problems, and may add more from this lesson",
+  ownCards.length >= 10,
+  `On My Own expands practice well beyond the 4 core authored items (got ${ownCards.length})`,
 );
 // A correct typed answer is accepted; a wrong one is not.
 const firstOwn = practiceData.onMyOwn.findIndex((it) => !it.choices);
