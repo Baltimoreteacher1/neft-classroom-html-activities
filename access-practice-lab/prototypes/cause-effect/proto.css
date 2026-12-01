@@ -1,0 +1,40 @@
+:root{color-scheme:light dark;--bg:#fbfaf6;--fg:#1d2433;--mut:#4a5468;--card:#fff;--line:#c9cfdb;--acc:#0b5d8a;--acc-fg:#fff;--cause:#8a3b00;--effect:#0b5d8a;--hi:#fff3c4;--focus:#b00060}
+@media (prefers-color-scheme:dark){:root{--bg:#10151f;--fg:#eef1f7;--mut:#b6bfd1;--card:#1a2232;--line:#3a4560;--acc:#8fd0ff;--acc-fg:#07233a;--cause:#ffb27a;--effect:#8fd0ff;--hi:#3a3412;--focus:#ff8fcf}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:64rem;margin:0 auto;padding:1rem 16px 3rem}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--card);padding:.5rem;z-index:5}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.eyebrow{margin:0;color:var(--mut);font-size:.85rem}
+h1{margin:.2rem 0 .6rem;font-size:1.6rem;line-height:1.2}
+.notice,.note{padding:.75rem 1rem;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.lang{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+button{min-height:44px;min-width:44px;padding:.5rem 1rem;border:2px solid var(--acc);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+button[aria-pressed="true"]{background:var(--acc);color:var(--acc-fg)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sentence{padding:.75rem 1rem;border-left:6px solid var(--acc);background:var(--card);border-radius:0 10px 10px 0;margin-bottom:1rem}
+.sentence p{margin:0}.sentence .es{color:var(--mut);font-style:italic}
+mark{background:transparent;color:inherit;padding:0 .1em;border-radius:4px}
+mark.on{background:var(--hi);box-shadow:0 0 0 2px var(--acc) inset}
+.chain{list-style:none;margin:0 0 1rem;padding:0;display:grid;gap:.5rem;grid-template-columns:1fr}
+.card{position:relative;padding:1rem;border:2px solid var(--line);border-radius:14px;background:var(--card);display:grid;grid-template-columns:64px 1fr;gap:.75rem;align-items:center;visibility:hidden}
+.card.shown{visibility:visible}
+.card.active{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}
+.card svg{width:64px;height:64px;color:var(--acc)}
+.role{display:inline-block;font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em}
+.card[data-id="cause"] .role{color:var(--cause)}.card:not([data-id="cause"]) .role{color:var(--effect)}
+.card .es{color:var(--mut);font-style:italic}
+.lead{display:block;font-weight:700;color:var(--fg)}
+.card+.card::before{content:"";position:absolute;width:28px;height:28px;background:var(--acc);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M4 14h18M15 6l8 8-8 8' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M4 14h18M15 6l8 8-8 8' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;top:-1.1rem;left:calc(50% - 14px);transform:rotate(90deg)}
+.chain{gap:1.6rem!important}
+.controls{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.status{min-height:1.5em;font-weight:600}
+.threed{margin-top:2rem;border-top:1px solid var(--line);padding-top:1rem}
+.stage{width:100%;aspect-ratio:16/10;border:2px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;touch-action:pan-y}
+.stage canvas{display:block;width:100%;height:100%}
+.stage.static{display:grid;place-items:center;padding:1rem}
+.stage.static svg{width:100%;height:auto;max-height:100%}
+@media (min-width:52rem){.chain{grid-template-columns:1fr 1fr 1fr;align-items:stretch;gap:2.6rem!important}.card{grid-template-columns:1fr;text-align:left}.card+.card::before{top:calc(50% - 14px);left:-2.1rem;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card{visibility:visible}}

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Cause and effect prototype · The Language Page</title>
+<link rel="stylesheet" href="proto.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main" tabindex="-1">
+  <p id="off" class="notice" hidden></p>
+  <div id="app" hidden>
+    <header class="head">
+      <p class="eyebrow">Prototype, not for students yet · Grade 3 · Artists Make Art · Explain</p>
+      <h1 id="title" data-i18n="title">Cause and effect, step by step</h1>
+      <div class="lang" role="group" aria-labelledby="lang-label">
+        <span id="lang-label" data-i18n="lang">Language</span>
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="es" aria-pressed="false" lang="es">Español</button>
+        <button type="button" data-lang="both" aria-pressed="false">EN + ES</button>
+      </div>
+    </header>
+
+    <section class="sentence" aria-labelledby="sentence-label">
+      <h2 id="sentence-label" class="vh">Model sentence</h2>
+      <p id="sentence"></p>
+    </section>
+
+    <section id="panel2d" aria-labelledby="title">
+      <ol id="chain" class="chain"></ol>
+      <svg class="vh" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+          <symbol id="i-harbor" viewBox="0 0 64 64"><path d="M4 44c8 0 8-6 14-6s6 6 14 6 8-6 14-6 6 6 14 6v14H4z" fill="currentColor" opacity=".35"/><path d="M30 12v22M30 14l14 14H30M16 34h28l-4 8H20z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></symbol>
+          <symbol id="i-painting" viewBox="0 0 64 64"><rect x="8" y="10" width="48" height="38" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 40h36l-4 6H18zM28 16v14M28 18l9 8h-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M20 56l6-8M44 56l-6-8" stroke="currentColor" stroke-width="3"/></symbol>
+          <symbol id="i-neighbors" viewBox="0 0 64 64"><circle cx="20" cy="22" r="7" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="44" cy="22" r="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 52c0-9 5-14 12-14s12 5 12 14M32 52c0-9 5-14 12-14s12 5 12 14" fill="none" stroke="currentColor" stroke-width="3"/><path d="M32 12c-2-4-8-2-6 3 1 3 6 6 6 6s5-3 6-6c2-5-4-7-6-3z" fill="currentColor"/></symbol>
+        </defs>
+      </svg>
+    </section>
+
+    <div class="controls" role="group" aria-label="Controls">
+      <button type="button" id="back" data-i18n="back">Back</button>
+      <button type="button" id="play" data-i18n="play">Play</button>
+      <button type="button" id="next" data-i18n="step">Next step</button>
+      <button type="button" id="restart" data-i18n="restart">Start over</button>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <p id="motion-note" class="note" hidden></p>
+
+    <section class="threed" aria-labelledby="t3-title">
+      <h2 id="t3-title" class="vh">3D paint scene</h2>
+      <button type="button" id="open3d" data-i18n="show3d">Try the 3D paint scene</button>
+      <div id="host3d" hidden>
+        <div id="stage3d" class="stage" tabindex="0" role="group"></div>
+        <div id="static3d" class="stage static" hidden></div>
+        <div class="controls" role="group" aria-label="3D controls">
+          <button type="button" id="back3d" data-i18n="back">Back</button>
+          <button type="button" id="play3d" data-i18n="play">Play</button>
+          <button type="button" id="stop3d" data-i18n="pause">Pause</button>
+          <button type="button" id="next3d" data-i18n="step">Next step</button>
+          <button type="button" id="reset3d" data-i18n="resetView">Reset view</button>
+          <button type="button" id="toggle3d" data-i18n="showPicture">Show the picture instead</button>
+        </div>
+        <p id="status3d" class="status" role="status" aria-live="polite"></p>
+        <p id="note3d" class="note"></p>
+      </div>
+    </section>
+  </div>
+</main>
+<script type="module" src="proto.js"></script>
+</body>
+</html>
