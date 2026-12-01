@@ -1,4 +1,5 @@
 // word_sort — drag a word into its group, or tap the word and then tap the group. Checked on every placement.
+import { whyThatsTricky } from "./_flags.js";
 import { createKit, enableDrag, h, withFocus } from "./_kit.js";
 import { dimensionReference } from "../studio-visual-cues.js";
 
@@ -28,7 +29,9 @@ export default function mount(root, ctx) {
     );
     const dimension = /\b2D\b/i.test(c.name) ? "2D" : /\b3D\b/i.test(c.name) ? "3D" : "";
     const reference = dimensionReference(dimension);
-    reference?.querySelector("button")?.addEventListener("click", (event) => event.stopPropagation());
+    reference
+      ?.querySelector("button")
+      ?.addEventListener("click", (event) => event.stopPropagation());
     const el = h("section", { class: "sg-bucket", "data-cat": String(ci) }, btn, reference, list);
     el.addEventListener("click", () => place(ci));
     return { el, list, btn };
@@ -103,11 +106,20 @@ export default function mount(root, ctx) {
     render();
     kit.fx(pool.querySelector(`[data-key="w${i}"]`), "sg-shake");
     kit.fx(bucketEls[ci].el, "sg-shake");
-    const def = n >= kit.hintAfter ? kit.vocabFor(text)?.def : "";
+    // Flag "why_thats_tricky" (default off): disabled is identical to the pre-feature behavior.
+    const watchout =
+      n >= kit.hintAfter && whyThatsTricky.isEnabled() ? kit.watchoutFor(text) : null;
+    const def = n >= kit.hintAfter && !watchout ? kit.vocabFor(text)?.def : "";
+    if (whyThatsTricky.isEnabled() && n >= kit.hintAfter && !watchout && !def)
+      console.debug(
+        `[word_sort] no targeted hint for "${text}": no matching l1_watchouts friction point and no vocab definition on record for this unit.`,
+      );
     fb.set(
-      def
-        ? `Not quite. Hint: "${text}" means ${def}.`
-        : "Not quite. Look at how the word is used, then try another group.",
+      watchout
+        ? `Watch out: ${watchout.friction_point} ${watchout.quick_fix}`
+        : def
+          ? `Not quite. Hint: "${text}" means ${def}.`
+          : "Not quite. Look at how the word is used, then try another group.",
       "no",
     );
   }

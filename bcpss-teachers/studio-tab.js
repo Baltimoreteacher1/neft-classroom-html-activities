@@ -9,6 +9,11 @@ import {
 } from "../shared/class-platform/bcpss-assignments.js";
 import { openAssignDialog } from "./assign-dialog.js";
 import {
+  fadingFramesFlag,
+  listeningLadderFlag,
+  whyThatsTricky,
+} from "./language-studio/studio-kinds/_flags.js";
+import {
   isSayItBackEnabled,
   setLocalOverride,
 } from "./language-studio/studio-kinds/say_it_back.js";
@@ -558,6 +563,9 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
           </div>
           <p class="stt-chips">${counts.map((c) => `<span>${esc(c.d)} · ${c.n}</span>`).join("")}</p>
           <label class="stt-say-it-back"><input type="checkbox" id="sttSayItBack" class="stt-check" ${isSayItBackEnabled() ? "checked" : ""} /> Speaking activities record and self-check before unlocking answers — off by default, your choice here is remembered on this device.</label>
+          <label class="stt-say-it-back"><input type="checkbox" id="sttWhyThatsTricky" class="stt-check" ${whyThatsTricky.isEnabled() ? "checked" : ""} /> Wrong-answer hints target this unit's own tricky spots for its home languages — off by default, your choice here is remembered on this device.</label>
+          <label class="stt-say-it-back"><input type="checkbox" id="sttFadingFrames" class="stt-check" ${fadingFramesFlag.isEnabled() ? "checked" : ""} /> Box Detectives' sentence frames shrink as a student succeeds, by WIDA band — off by default, your choice here is remembered on this device.</label>
+          <label class="stt-say-it-back"><input type="checkbox" id="sttListeningLadder" class="stt-check" ${listeningLadderFlag.isEnabled() ? "checked" : ""} /> Listening items go audio-only, then key words, then the full transcript, instead of show/hide — off by default, your choice here is remembered on this device.</label>
         </div>
         <div class="stt-hero-actions">
           <a class="stt-launch" href="${studioUrl(unit.id, wida)}">Open Language Studio →</a>
@@ -625,4 +633,13 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
   panel
     .querySelector("#sttSayItBack")
     ?.addEventListener("change", (e) => setLocalOverride(e.target.checked));
+  panel
+    .querySelector("#sttWhyThatsTricky")
+    ?.addEventListener("change", (e) => whyThatsTricky.setLocalOverride(e.target.checked));
+  panel
+    .querySelector("#sttFadingFrames")
+    ?.addEventListener("change", (e) => fadingFramesFlag.setLocalOverride(e.target.checked));
+  panel
+    .querySelector("#sttListeningLadder")
+    ?.addEventListener("change", (e) => listeningLadderFlag.setLocalOverride(e.target.checked));
 }

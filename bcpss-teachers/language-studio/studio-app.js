@@ -63,6 +63,7 @@ const app = {
   detail: null,
   unit: null,
   studio: null,
+  connections: null,
   unitId: "",
   level: "l3_4",
   progress: null,
@@ -70,14 +71,28 @@ const app = {
   family: false,
   allowed: () => true,
 };
-const FAMILY_KINDS = new Set(["match", "word_sort", "clue_game", "cloze", "unscramble", "quiz", "sequence", "talk_cards"]);
+const FAMILY_KINDS = new Set([
+  "match",
+  "word_sort",
+  "clue_game",
+  "cloze",
+  "unscramble",
+  "quiz",
+  "sequence",
+  "talk_cards",
+]);
 let cleanup = null;
 let routeToken = 0;
 
 // ---------- URL + navigation ----------
 function currentIndex() {
   const n = Number.parseInt(new URLSearchParams(location.search).get("a") || "", 10);
-  return Number.isInteger(n) && n >= 1 && n <= (app.studio?.activities.length || 0) && app.allowed(n) ? n : null;
+  return Number.isInteger(n) &&
+    n >= 1 &&
+    n <= (app.studio?.activities.length || 0) &&
+    app.allowed(n)
+    ? n
+    : null;
 }
 function urlFor(index, keep = null) {
   const p = new URLSearchParams();
@@ -134,6 +149,7 @@ function makeCtx(index, activity, root, onDone) {
   return {
     unit: app.unit,
     studio: app.studio,
+    connections: app.connections,
     activity,
     payload: activity.payload,
     level: app.level,
@@ -188,8 +204,8 @@ function celebrate(index, result, winHost) {
   });
   const acts = app.studio.activities;
   const nextIdx =
-    acts.findIndex((_, i) => i + 1 > index && app.allowed(i + 1) && !app.progress.stars[i + 1]) + 1 ||
-    acts.findIndex((_, i) => i + 1 > index && app.allowed(i + 1)) + 1;
+    acts.findIndex((_, i) => i + 1 > index && app.allowed(i + 1) && !app.progress.stars[i + 1]) +
+      1 || acts.findIndex((_, i) => i + 1 > index && app.allowed(i + 1)) + 1;
   const heading = h(
     "h2",
     { tabindex: "-1" },
@@ -616,7 +632,9 @@ async function boot() {
   const cameFrom = (() => {
     try {
       const ref = new URL(document.referrer);
-      return ref.origin === location.origin && !/^\/bcpss-teachers\/?$/.test(ref.pathname) ? ref : null;
+      return ref.origin === location.origin && !/^\/bcpss-teachers\/?$/.test(ref.pathname)
+        ? ref
+        : null;
     } catch {
       return null;
     }
@@ -630,6 +648,10 @@ async function boot() {
     detail,
     unit: detail.unit,
     studio: detail.studio,
+    // One connections record per unit (l1_watchouts, common_language_misconception, etc.) — the
+    // activity engines read this to target wrong-answer feedback at the unit's own documented
+    // friction points instead of generic hints.
+    connections: detail.connections?.[0] || null,
     band: gradeBand(detail.unit.grade),
   });
   document.documentElement.dataset.band = app.band;

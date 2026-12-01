@@ -49,6 +49,57 @@ export function withFocus(root, fn) {
   if (key) root.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
 }
 
+/** Starting rung and successes-per-rung for Fading Frames, by WIDA band. Starter (l1_2) begins
+ * with the full frame and fades slowly; Core (l3_4) is the same shape at a faster pace; Stretch
+ * (l5_6) starts already at the stem (less scaffolding on day one) and fades fastest. */
+const FADE_BY_LEVEL = {
+  l1_2: { startRung: 0, successesPerRung: 3 },
+  l3_4: { startRung: 0, successesPerRung: 2 },
+  l5_6: { startRung: 1, successesPerRung: 1 },
+};
+const FADE_RUNGS = ["full", "stem", "none"];
+
+/** The leading, blank-bearing portion of a sentence frame ("The ___ is ___." -> "The ___").
+ * Falls back to the first clause when a frame carries no blank to anchor on. */
+export function stemOf(frame) {
+  const text = String(frame ?? "");
+  const blank = text.match(/.*?_{2,}/);
+  if (blank) return blank[0].trim();
+  const clause = text.match(/^[^,.;:?!]+/);
+  return (clause ? clause[0] : text).trim();
+}
+
+/**
+ * Fading Frames: within one activity, a sentence frame shrinks as the student succeeds (full,
+ * then stem, then none), starting at a rung and fading at a pace set by the student's WIDA band —
+ * so Starter/Core/Stretch are no longer three copies of the same static frame. `recordSuccess()`
+ * on each thing the student gets right; `recordMiss()` resets progress toward the NEXT fade (it
+ * never un-fades what has already faded). Kinds that do not use a kit import this directly, same
+ * as hintLadder.
+ */
+export function fadingFrame(ctx) {
+  const cfg = FADE_BY_LEVEL[ctx.level] || FADE_BY_LEVEL.l3_4;
+  let rung = cfg.startRung;
+  let streak = 0;
+  return {
+    rung: () => FADE_RUNGS[rung],
+    display(frame) {
+      const r = FADE_RUNGS[rung];
+      return r === "full" ? frame : r === "stem" ? stemOf(frame) : "";
+    },
+    recordSuccess() {
+      streak++;
+      if (streak >= cfg.successesPerRung && rung < FADE_RUNGS.length - 1) {
+        rung++;
+        streak = 0;
+      }
+    },
+    recordMiss() {
+      streak = 0;
+    },
+  };
+}
+
 /**
  * Three-step hint ladder: a nudge, then a way to think it through, then a worked example.
  * Student-controlled, announced, and never the answer itself. `steps` is a function returning the list, so a kind can
@@ -65,7 +116,11 @@ export function hintLadder(ctx, steps) {
   let shown = 0;
   const paint = () => {
     btn.textContent =
-      shown === 0 ? "Need a hint?" : shown >= steps().length ? "That is every hint" : "One more hint";
+      shown === 0
+        ? "Need a hint?"
+        : shown >= steps().length
+          ? "That is every hint"
+          : "One more hint";
     btn.disabled = shown > 0 && shown >= steps().length;
     btn.setAttribute("aria-expanded", String(shown > 0));
   };
@@ -130,6 +185,26 @@ export function createKit(root, ctx, kind) {
             t.length > 3 &&
             (t.startsWith(v.term.toLowerCase()) || v.term.toLowerCase().startsWith(t)),
         )
+      );
+    },
+    /**
+     * Find the unit's own documented L1 friction point for a word (e.g. "net" sounding like
+     * Spanish "red"), so a wrong answer can be redirected at the real, unit-specific confusion
+     * instead of a generic hint. Returns null — never a guess — when this unit's own
+     * l1_watchouts data doesn't mention the word; callers should log that (console.debug) rather
+     * than invent a misconception that isn't in the data.
+     */
+    watchoutFor(text) {
+      const t = String(text).trim().toLowerCase();
+      if (!t) return null;
+      const watchouts = ctx.connections?.l1_watchouts;
+      if (!Array.isArray(watchouts)) return null;
+      return (
+        watchouts.find((w) =>
+          String(w?.friction_point || "")
+            .toLowerCase()
+            .includes(t),
+        ) || null
       );
     },
     /** Play a one-shot CSS animation class (skipped under reduced motion). */

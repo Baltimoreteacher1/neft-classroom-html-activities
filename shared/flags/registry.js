@@ -290,6 +290,72 @@ const registry = {
       requires: [],
     },
     {
+      key: "why_thats_tricky",
+      description:
+        "Cloze and word-sort wrong-answer feedback targets the unit's own documented L1 friction point (l1_watchouts) before falling back to the existing generic hint. Ships dark (default false) like every new flag here; a teacher turns it on per device from the Teacher Studio toggle.",
+      owner: "classroom",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: {
+        production: null,
+        staging: null,
+        preview: null,
+        local: null,
+      },
+      cohorts: {
+        teacher: [],
+        class: [],
+        demo: [],
+      },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "fading_frames",
+      description:
+        "Box Detectives' Ask/Tell sentence frames shrink as a student succeeds (full sentence, then stem, then none), starting rung and fade speed set by WIDA band. Ships dark (default false) like every new flag here; a teacher turns it on per device from the Teacher Studio toggle.",
+      owner: "classroom",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: {
+        production: null,
+        staging: null,
+        preview: null,
+        local: null,
+      },
+      cohorts: {
+        teacher: [],
+        class: [],
+        demo: [],
+      },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "listening_ladder",
+      description:
+        "Listening Lab items run in three passes (audio only, audio with key words, full transcript) instead of a binary show/hide, and the highest rung a student needed is recorded on-device. Ships dark (default false) like every new flag here; a teacher turns it on per device from the Teacher Studio toggle.",
+      owner: "classroom",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: {
+        production: null,
+        staging: null,
+        preview: null,
+        local: null,
+      },
+      cohorts: {
+        teacher: [],
+        class: [],
+        demo: [],
+      },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
       key: "award_foundation",
       description:
         "Shared skill graph (~320 WIDA 2020 nodes), local-first event log, BKT mastery estimator, K-5/6-8 skins, and Spanish review screen.",

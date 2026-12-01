@@ -2,8 +2,18 @@
 import { announce, h, sameAnswer, starsFor } from "../studio-core.js";
 import { icon } from "../studio-icons.js";
 import { speakButton } from "../studio-ui.js";
-import { hintLadder } from "./_kit.js";
+import { fadingFramesFlag } from "./_flags.js";
+import { fadingFrame, hintLadder } from "./_kit.js";
 import { isSayItBackEnabled, mountSayItBack } from "./say_it_back.js";
+
+// Flag "fading_frames" (default off): disabled is identical to the pre-feature behavior — the
+// frame never shrinks, so every call below is a harmless no-op.
+const noFade = Object.freeze({
+  rung: () => "full",
+  display: (frame) => frame,
+  recordSuccess() {},
+  recordMiss() {},
+});
 
 export default function mount(root, ctx) {
   const p = ctx.payload;
@@ -22,8 +32,15 @@ export default function mount(root, ctx) {
     announce(idx == null ? "Cards hidden." : `${sides[idx].title} card shown. Keep it private.`);
   };
 
+  // Fading Frames: one fader per side, shared by that side's Ask and Tell chips. Starting rung
+  // and fade speed come from the student's WIDA band (see fadingFrame in _kit.js) — Starter/
+  // Core/Stretch are no longer three copies of the same static frame.
+  const faders = sides.map(() => (fadingFramesFlag.isEnabled() ? fadingFrame(ctx) : noFade));
+
   sides.forEach((side, idx) => {
     const inputs = {};
+    const fader = faders[idx];
+    const renderFns = [];
     const facts = h(
       "dl",
       { class: "ig-facts" },
@@ -73,23 +90,35 @@ export default function mount(root, ctx) {
         h("span", { class: "ig-mark", "aria-hidden": "true" }),
       );
     });
-    const frames = (list, label) =>
-      h(
-        "div",
-        { class: "ig-frames" },
-        h("span", { class: "ig-label" }, label),
-        list.map((t) =>
-          h(
-            "button",
-            {
-              type: "button",
-              class: "st-chip st-chip--sm",
-              onclick: () => ctx.tts(t.replace(/_{2,}/g, "blank"), { rate: 0.9 }),
-            },
-            t,
+    const frames = (list, label) => {
+      const container = h("div", { class: "ig-frames" });
+      const render = () => {
+        const rung = fader.rung();
+        if (rung === "none") {
+          container.replaceChildren();
+          container.hidden = true;
+          return;
+        }
+        container.hidden = false;
+        container.replaceChildren(
+          h("span", { class: "ig-label" }, label),
+          ...list.map((t) =>
+            h(
+              "button",
+              {
+                type: "button",
+                class: "st-chip st-chip--sm",
+                onclick: () => ctx.tts(t.replace(/_{2,}/g, "blank"), { rate: 0.9 }),
+              },
+              fader.display(t),
+            ),
           ),
-        ),
-      );
+        );
+      };
+      render();
+      renderFns.push(render);
+      return container;
+    };
     const sayItBack = sayItBackOn ? h("div", { class: "ig-say-it-back" }) : null;
     const el = h(
       "article",
@@ -132,7 +161,7 @@ export default function mount(root, ctx) {
     toggle.addEventListener("click", () =>
       el.classList.contains("is-shown") ? showOnly(null) : showOnly(idx),
     );
-    cards.push({ el, setShown, inputs });
+    cards.push({ el, setShown, inputs, renderFrames: () => renderFns.forEach((fn) => fn()) });
     setShown(false);
   });
 
@@ -148,18 +177,29 @@ export default function mount(root, ctx) {
     let right = 0;
     let total = 0;
     sides.forEach((side, idx) => {
+      let newlyOk = 0;
+      let anyMiss = false;
       for (const need of side.needs) {
         total += 1;
         const truth = other[idx].has.find((f) => f.k === need)?.v ?? "";
         const input = cards[idx].inputs[need];
         const ok = input.value.trim() !== "" && sameAnswer(input.value, truth);
         const row = input.closest(".ig-need");
+        const wasOk = row.classList.contains("is-ok");
         row.classList.toggle("is-ok", ok);
         row.classList.toggle("is-no", !ok);
         row.querySelector(".ig-mark").textContent = ok ? "✓ Matches" : "Ask again";
         if (!ok) input.setAttribute("aria-invalid", "true");
         if (ok) right += 1;
+        if (ok && !wasOk) newlyOk += 1;
+        if (!ok) anyMiss = true;
       }
+      // Fading Frames: a newly-correct need earns fade progress. A check with at least one real
+      // success this round still counts, even if another need on the same card is still wrong —
+      // only a check that earns NOTHING new resets progress toward the next fade.
+      if (newlyOk > 0) for (let i = 0; i < newlyOk; i++) faders[idx].recordSuccess();
+      else if (anyMiss) faders[idx].recordMiss();
+      cards[idx].renderFrames();
     });
     if (!firstChecked) {
       firstChecked = true;

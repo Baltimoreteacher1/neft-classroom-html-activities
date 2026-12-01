@@ -46,7 +46,104 @@ export function transcriptToggle({ text, level, available = true, caption = null
         class: "sl-note",
         text: "Audio is not available on this device. Read the words instead.",
       });
-  return { el: h("div", { class: "ll-text" }, available ? btn : null, note, cap), caption: cap, visible: () => on.v };
+  return {
+    el: h("div", { class: "ll-text" }, available ? btn : null, note, cap),
+    caption: cap,
+    visible: () => on.v,
+  };
+}
+
+// Function words masked out at the "key words" rung, so the content words (what the sentence is
+// actually about) stand out on their own. A small, deliberately plain stoplist — not NLP, no new
+// dependency — so it is wrong on edge cases rather than silent; that is an acceptable trade for a
+// support rung that still shows the real content words most of the time.
+const STOPWORDS = new Set([
+  "a",
+  "an",
+  "the",
+  "is",
+  "are",
+  "was",
+  "were",
+  "be",
+  "been",
+  "to",
+  "of",
+  "in",
+  "on",
+  "at",
+  "for",
+  "and",
+  "or",
+  "but",
+  "with",
+  "as",
+  "that",
+  "this",
+  "it",
+  "by",
+  "from",
+  "into",
+  "than",
+  "then",
+]);
+
+/** The sentence with function words masked to "···", so the content words stand out. */
+export function keyWordsOf(text) {
+  return String(text)
+    .split(/(\s+)/)
+    .map((tok) => {
+      if (/^\s+$/.test(tok) || !tok) return tok;
+      const bare = tok.replace(/[.,!?;:]+$/, "");
+      const trailing = tok.slice(bare.length);
+      return bare && STOPWORDS.has(bare.toLowerCase()) ? `···${trailing}` : tok;
+    })
+    .join("");
+}
+
+const LADDER_RUNGS = ["audio", "keywords", "transcript"];
+
+/**
+ * Listening Ladder: three passes on the SAME sentence — audio only, then audio with key words
+ * (function words masked), then the full transcript — the student taps "More support" to go up a
+ * rung, never down. `rung()` returns the HIGHEST rung this student reached for this item, meant to
+ * be read once the student moves on and saved by the caller (the Language Snapshot feature reads
+ * this later; nothing here sends it anywhere). A device with no speech, or a Starter (l1_2)
+ * student, starts at the transcript rung outright — the ladder exists to delay support, not to
+ * take away the words from a student who is read to by a partner or needs them from the start.
+ */
+export function listeningLadder({ text, level, available = true, caption = null }) {
+  const cap = caption || h("p", { class: "sl-caption", id: "slCaption", text });
+  let rung = !available || transcriptDefault(level) ? 2 : 0;
+  let maxRung = rung;
+  const more = h("button", {
+    type: "button",
+    class: "st-btn st-btn--ghost sl-btn ll-ladder",
+    "data-key": "ladder-more",
+  });
+  const paint = () => {
+    cap.hidden = rung === 0;
+    cap.textContent = rung === 1 ? keyWordsOf(text) : text;
+    more.hidden = rung >= 2;
+    more.textContent = rung === 0 ? "Show key words" : "Show all the words";
+  };
+  more.addEventListener("click", () => {
+    rung = Math.min(2, rung + 1);
+    maxRung = Math.max(maxRung, rung);
+    paint();
+  });
+  paint();
+  const note = available
+    ? null
+    : h("p", {
+        class: "sl-note",
+        text: "Audio is not available on this device. Read the words instead.",
+      });
+  return {
+    el: h("div", { class: "ll-text" }, available ? more : null, note, cap),
+    caption: cap,
+    rung: () => LADDER_RUNGS[maxRung],
+  };
 }
 
 /** Slow / Natural speed choice. Auto (nothing pressed) means slow the first time, then natural. */
@@ -83,6 +180,12 @@ export function speedControl(slowRate, naturalRate) {
     el,
     mode: () => mode,
     rate: (timesHeard) =>
-      mode === "slow" ? slowRate : mode === "natural" ? naturalRate : timesHeard === 0 ? slowRate : naturalRate,
+      mode === "slow"
+        ? slowRate
+        : mode === "natural"
+          ? naturalRate
+          : timesHeard === 0
+            ? slowRate
+            : naturalRate,
   };
 }

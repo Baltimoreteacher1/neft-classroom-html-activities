@@ -3,16 +3,24 @@
 // Listening Lab (payload.transcript === "toggle", payload.mode "choose" | "sort"): the words are shown from the start
 // for WIDA levels 1-2 and hidden for levels 3-6, with a Show/Hide transcript button; a replay counter is shown.
 // payload.prompt / groupLabel override the wording; the activity's derived.notice is shown as a draft note.
+import { listeningLadderFlag } from "./_flags.js";
 import { h, hintLadder } from "./_kit.js";
 import { choiceStage, listenControls, startKind } from "./_audio.js";
-import { playCounter, transcriptToggle } from "./_listen.js";
+import { listeningLadder, playCounter, transcriptToggle } from "./_listen.js";
 
 export default function mount(root, ctx) {
   const kit = startKind(root, ctx, "listen_and_show");
   const { items } = ctx.payload;
   const lab = ctx.payload.transcript === "toggle";
+  // Flag "listening_ladder" (default off): disabled is identical to the pre-feature behavior —
+  // the original binary show/hide transcriptToggle, not the 3-rung ladder.
+  const ladderOn = listeningLadderFlag.isEnabled();
   let pos = 0;
   let missed = 0;
+  // Which Listening Ladder rung (audio / keywords / transcript) each item's student needed, for
+  // the Language Snapshot feature to read later. Device-local only, same as every other saved
+  // activity state here — nothing here sends it anywhere. Only meaningful with the flag on.
+  const rungsNeeded = ladderOn ? ctx.loadState()?.rungsNeeded || [] : [];
 
   const dots = kit.dots(items.length, "Progress");
   const stage = h("div", { class: "sl-stage" });
@@ -44,9 +52,13 @@ export default function mount(root, ctx) {
       },
       onPlay: plays?.set,
     });
-    // Lab: the toggle owns the caption (default by level); with no speech on the device the words are always shown.
+    // Lab: the ladder owns the caption (audio only -> key words -> full transcript, by level);
+    // with no speech on the device the words are always shown (the ladder starts at its top rung).
+    // Flag off: the original binary transcriptToggle, exactly as it rendered before this feature.
     const transcript = lab
-      ? transcriptToggle({ text: it.say, level: ctx.level, available: listen.available, caption })
+      ? ladderOn
+        ? listeningLadder({ text: it.say, level: ctx.level, available: listen.available, caption })
+        : transcriptToggle({ text: it.say, level: ctx.level, available: listen.available, caption })
       : null;
     const prompt = h("h3", {
       class: "sl-prompt",
@@ -65,14 +77,25 @@ export default function mount(root, ctx) {
       nextLabel: pos + 1 >= items.length ? "Finish" : "Next",
       onNext: ({ wrong }) => {
         if (wrong) missed++;
+        if (ladderOn && transcript) {
+          rungsNeeded[pos] = transcript.rung();
+          ctx.saveState({ rungsNeeded });
+        }
         if (pos + 1 >= items.length) {
-          return kit.finish(missed, items.length, `${items.length - missed} of ${items.length} right on the first try`);
+          return kit.finish(
+            missed,
+            items.length,
+            `${items.length - missed} of ${items.length} right on the first try`,
+          );
         }
         pos++;
         show();
       },
     });
-    const draft = lab && ctx.activity?.derived?.notice ? h("p", { class: "sl-note ll-draft", text: ctx.activity.derived.notice }) : null;
+    const draft =
+      lab && ctx.activity?.derived?.notice
+        ? h("p", { class: "sl-note ll-draft", text: ctx.activity.derived.notice })
+        : null;
     stage.replaceChildren(
       ...[
         h("p", {

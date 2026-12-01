@@ -1,4 +1,5 @@
 // cloze — fill the gaps from the word bank (tap a word then a gap, tap a gap then a word, or drag). "Check" locks the right ones.
+import { whyThatsTricky } from "./_flags.js";
 import { createKit, createPicker, enableDrag, h, withFocus } from "./_kit.js";
 
 export default function mount(root, ctx) {
@@ -90,10 +91,23 @@ export default function mount(root, ctx) {
     render();
     wrongNow.forEach((i) => kit.fx(blankEls[i], "sg-shake"));
     const hintI = wrongNow.find((i) => missesBy[i] >= kit.hintAfter);
-    const pos = hintI !== undefined ? kit.vocabFor(answers[hintI])?.pos : "";
+    // Flag "why_thats_tricky" (default off): disabled is identical to the pre-feature behavior —
+    // never look up a watchout, so the existing POS hint (or nothing) is the only possible hint.
+    const watchout =
+      hintI !== undefined && whyThatsTricky.isEnabled() ? kit.watchoutFor(answers[hintI]) : null;
+    const pos = hintI !== undefined && !watchout ? kit.vocabFor(answers[hintI])?.pos : "";
+    if (whyThatsTricky.isEnabled() && hintI !== undefined && !watchout && !pos)
+      console.debug(
+        `[cloze] no targeted hint for gap ${hintI + 1} ("${answers[hintI]}"): no matching l1_watchouts friction point and no vocab part of speech on record for this unit.`,
+      );
     const left = wrongNow.length;
+    const hint = watchout
+      ? ` Watch out: ${watchout.friction_point} ${watchout.quick_fix}`
+      : pos
+        ? ` Hint for gap ${hintI + 1}: it is a ${pos}.`
+        : "";
     fb.set(
-      `${left} ${left === 1 ? "gap needs" : "gaps need"} another look. Reread the sentence around ${left === 1 ? "it" : "them"}.${pos ? ` Hint for gap ${hintI + 1}: it is a ${pos}.` : ""}`,
+      `${left} ${left === 1 ? "gap needs" : "gaps need"} another look. Reread the sentence around ${left === 1 ? "it" : "them"}.${hint}`,
       "no",
     );
   });
@@ -178,14 +192,18 @@ export default function mount(root, ctx) {
   }
 
   const hints = kit.hints(() => {
-    const i = Math.max(0, answers.findIndex((_, k) => !locked[k]));
+    const i = Math.max(
+      0,
+      answers.findIndex((_, k) => !locked[k]),
+    );
     const v = kit.vocabFor(answers[i]);
-    const kindOfWord = {
-      noun: "a word that names a thing or an idea",
-      verb: "a word that names an action",
-      adjective: "a word that describes something",
-      adverb: "a word that tells how, when or where",
-    }[v?.pos] || "a word from this unit";
+    const kindOfWord =
+      {
+        noun: "a word that names a thing or an idea",
+        verb: "a word that names an action",
+        adjective: "a word that describes something",
+        adverb: "a word that tells how, when or where",
+      }[v?.pos] || "a word from this unit";
     return [
       `Read the whole sentence around gap ${i + 1}, not just the gap.`,
       `Gap ${i + 1} needs ${kindOfWord}.`,
