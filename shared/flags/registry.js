@@ -608,6 +608,51 @@ const registry = {
       requires: [],
     },
     {
+      key: "bcpss_sub_plan_mode",
+      description:
+        "One tap on a lesson companion prints a self-running, one-page sub plan (minute-by-minute script from the unit's own lesson_arc, the frame, an answer key, and an early-finish line). Ships dark (default false).",
+      teacherTest:
+        "Open a unit's Sub plan view, tap Print the sub plan, and confirm every step is a literal script with real minutes from that unit.",
+      owner: "bcpss",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "bcpss_anchor_chart_builder",
+      description:
+        "A printable/projectable anchor chart built from the unit's own frames, connectors and vocabulary, with a day stepper (1-4) that grows the chart following the unit's real lesson_arc phase order. Ships dark (default false).",
+      teacherTest:
+        "Open a unit's Anchor chart view, step from Day 1 to Day 4, and confirm more real words/connectors/frames appear at each step.",
+      owner: "bcpss",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "bcpss_exit_ticket_sorter_extended",
+      description:
+        "Extends Sort exit tickets with a second, by-error-type sort (missing the unit / missing the reason / wrong connector) and a Print 5-minute reteach cards button, one card per group with tickets in it. Ships dark (default false).",
+      teacherTest:
+        "Open Sort exit tickets, tally a few tickets into the error-type cards, tap Print 5-minute reteach cards, and confirm one real card per counted group.",
+      owner: "bcpss",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
       key: "family_tonight_flow",
       description:
         "Family Practice Tonight flow: the homework page shows one problem at a time with a progress ring, large Back/Next buttons, a single More entry and a true English / Spanish / side-by-side toggle with tap-to-peek. Every other part of the page is unchanged when off; the same problems, nothing leaves the device.",

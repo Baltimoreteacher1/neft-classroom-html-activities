@@ -65,12 +65,14 @@ test("registry: unique ids, known groups, every view renders for every unit at e
     assert.equal(typeof v.act, "function");
     assert.ok(v.label && v.hint);
   }
-  assert.equal(NEW_VIEWS.length, 15);
+  assert.equal(NEW_VIEWS.length, 17);
   for (const detail of all)
     for (const level of LEVELS)
       for (const v of NEW_VIEWS) {
         const st = { level, vs: {}, unitId: detail.unit.id, ctx: { detail } };
-        clean(v.render(st, detail), `${detail.unit.id} ${level} ${v.id}`);
+        // Third arg forces flag-gated views (subplan, anchor) on so this sweep still exercises
+        // their real content; unflagged views ignore the extra argument.
+        clean(v.render(st, detail, true), `${detail.unit.id} ${level} ${v.id}`);
       }
 });
 

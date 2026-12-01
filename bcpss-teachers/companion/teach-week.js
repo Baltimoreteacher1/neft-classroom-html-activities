@@ -2,8 +2,13 @@
 //   This week: the unit's authored five-day language plan, with each section linked to the view or tab that runs it.
 //   Exit ticket tally: count responses (no names) into three groups and get a suggested next step. Nothing is saved.
 
-import { doc, FOOT, openPrint, unitLine } from "./companion-print.js";
+import { doc, FOOT, openPrint, reteachCardsDoc, unitLine } from "./companion-print.js";
 import { esc, vstate } from "./util.js";
+import {
+  ERROR_GROUPS,
+  errorGroupCards,
+  exitTicketSorterEnabled,
+} from "../../shared/bcpss/exit-ticket-sorter.mjs";
 
 // Section keys in esol_pack.week_plan -> what a teacher calls it, and where it lives.
 const SECTIONS = {
@@ -116,9 +121,33 @@ export function tallyAdvice({ got = 0, partly = 0, notyet = 0 }) {
   };
 }
 
+const emptyErrorCounts = () => Object.fromEntries(ERROR_GROUPS.map(([k]) => [k, 0]));
+
+/** By-error-type sort section (Feature 5 extension). Returns "" when the flag is off. */
+function errorSection(st, flagOverride) {
+  if (!exitTicketSorterEnabled(flagOverride)) return "";
+  const ev = vstate(st, "tallyErr", emptyErrorCounts());
+  const anyCounted = ERROR_GROUPS.some(([k]) => ev[k] > 0);
+  return `<div class="cp-tally cp-tally--errors">
+      <p class="cp-muted">Sort the same tickets again, this time by what went wrong. One ticket may fit more than one card.</p>
+      <div class="cp-week-grid">${ERROR_GROUPS.map(
+        ([
+          k,
+          label,
+          hint,
+        ]) => `<div class="cp-card"><h4>${esc(label)}</h4><p class="cp-muted">${esc(hint)}</p>
+          <div class="cp-stepper"><button type="button" class="cp-btn" data-cp-act="tally:errDec" data-cp-arg="${k}" aria-label="One fewer: ${esc(label)}">−</button><output aria-live="polite">${ev[k]}</output><button type="button" class="cp-btn" data-cp-act="tally:errInc" data-cp-arg="${k}" aria-label="One more: ${esc(label)}">+</button></div></div>`,
+      ).join("")}</div>
+      <div class="cp-actions">
+        <button type="button" class="cp-btn cp-btn--solid" data-cp-act="tally:errPrint" ${anyCounted ? "" : "disabled"}>Print 5-minute reteach cards</button>
+        <button type="button" class="cp-btn" data-cp-act="tally:errReset">Start over</button>
+      </div>
+    </div>`;
+}
+
 export const tally = {
   id: "tally",
-  render(st, detail) {
+  render(st, detail, flagOverride) {
     const vs = vstate(st, "tally", { got: 0, partly: 0, notyet: 0 });
     const rubric = detail.studio.exit_ticket?.rubric || {};
     const advice = tallyAdvice(vs);
@@ -138,14 +167,46 @@ export const tally = {
       ${bar}
       <p class="cp-note" role="status">${esc(advice.text)}</p>
       <div class="cp-actions">${advice.go ? `<button type="button" class="cp-btn cp-btn--solid" data-cp-view="${advice.go.view}">${esc(advice.go.label)}</button>` : ""}<button type="button" class="cp-btn" data-cp-act="tally:reset">Start over</button></div>
+      ${errorSection(st, flagOverride)}
     </div>`;
   },
-  act(st, action, arg) {
+  act(st, action, arg, ctx) {
     const vs = vstate(st, "tally", { got: 0, partly: 0, notyet: 0 });
-    if (action === "inc") vs[arg] = Math.min(60, vs[arg] + 1);
-    else if (action === "dec") vs[arg] = Math.max(0, vs[arg] - 1);
-    else if (action === "reset") Object.assign(vs, { got: 0, partly: 0, notyet: 0 });
-    else return false;
-    return true;
+    if (action === "inc") {
+      vs[arg] = Math.min(60, vs[arg] + 1);
+      return true;
+    }
+    if (action === "dec") {
+      vs[arg] = Math.max(0, vs[arg] - 1);
+      return true;
+    }
+    if (action === "reset") {
+      Object.assign(vs, { got: 0, partly: 0, notyet: 0 });
+      return true;
+    }
+
+    const ev = vstate(st, "tallyErr", emptyErrorCounts());
+    if (action === "errInc") {
+      ev[arg] = Math.min(60, (ev[arg] || 0) + 1);
+      return true;
+    }
+    if (action === "errDec") {
+      ev[arg] = Math.max(0, (ev[arg] || 0) - 1);
+      return true;
+    }
+    if (action === "errReset") {
+      Object.assign(ev, emptyErrorCounts());
+      return true;
+    }
+    if (action === "errPrint") {
+      const cards = errorGroupCards(ctx?.detail?.studio, ev);
+      if (cards.length)
+        openPrint(
+          reteachCardsDoc(ctx.detail.unit, cards),
+          `reteach-cards-${ctx.detail.unit.id}.html`,
+        );
+      return false;
+    }
+    return false;
   },
 };

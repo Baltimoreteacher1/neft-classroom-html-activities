@@ -131,6 +131,93 @@ export function feedbackSlipDoc(unit, result, follow) {
   return doc(`Feedback - ${unit.unit_title}`, body, FOOT);
 }
 
+/** Sub Plan Mode: a self-running one-page substitute plan (minute-by-minute script, frame, answer
+ * key, early-finish line). Built from `buildSubPlan()`'s output in shared/bcpss/sub-plan.mjs. */
+export function subPlanDoc(plan) {
+  const u = plan.unit;
+  const steps = plan.steps
+    .map(
+      (s) =>
+        `<div class="step"><h3><span>${esc(s.phase)}</span><small>${esc(s.minutes)} min</small></h3><div class="say">${esc(s.say)}</div></div>`,
+    )
+    .join("");
+  const vocabList = plan.vocab.length
+    ? `<h2>Today's words</h2><div class="words">${plan.vocab
+        .map(
+          (v) =>
+            `<div class="word"><b>${esc(v.term)}</b>${v.es ? ` <span class="es">(${esc(v.es)})</span>` : ""}</div>`,
+        )
+        .join("")}</div>`
+    : "";
+  const key = plan.answerKey.rubric
+    ? `<h2>Answer key</h2><p class="small"><b>Question:</b> ${esc(plan.answerKey.prompt)}</p><ul>${Object.entries(
+        plan.answerKey.rubric,
+      )
+        .map(([k, v]) => `<li><b>${esc(k[0].toUpperCase() + k.slice(1))}:</b> ${esc(v)}</li>`)
+        .join("")}</ul>`
+    : `<h2>Answer key</h2><p class="small"><b>Question:</b> ${esc(plan.answerKey.prompt)}</p>${
+        plan.answerKey.model
+          ? `<p class="small">A strong answer: ${esc(plan.answerKey.model)}</p>`
+          : ""
+      }`;
+  const body = `
+    <div class="head"><div><h1>Sub Plan</h1><div class="meta">${unitLine(u)} · About ${esc(plan.totalMinutes)} minutes</div></div><div class="name">For today's substitute</div></div>
+    <p class="q">${esc(plan.question)}</p>
+    ${plan.frame ? `<p class="small"><b>Today's frame:</b> ${blanks(plan.frame)}</p>` : ""}
+    ${vocabList}
+    <h2>Minute by minute</h2>${steps}
+    ${key}
+    <h2>If students finish early</h2><p>${esc(plan.earlyFinish)}</p>`;
+  return doc(`Sub Plan - ${u.unit_title}`, body, FOOT);
+}
+
+/** Anchor Chart Builder: a printable/projectable chart grown in stages per `buildAnchorChart()`. */
+export function anchorChartDoc(chart) {
+  const u = chart.unit;
+  const vocabHtml = chart.vocab.length
+    ? `<h2>Key words</h2><div class="words">${chart.vocab
+        .map(
+          (v) =>
+            `<div class="word"><b>${esc(v.term)}</b>${v.es ? ` <span class="es">(${esc(v.es)})</span>` : ""}${v.cue ? `<div class="cue">Picture: ${esc(v.cue)}</div>` : ""}</div>`,
+        )
+        .join("")}</div>`
+    : "";
+  const connectorsHtml = chart.connectors.length
+    ? `<h2>Linking words</h2><div class="chips">${chart.connectors.map((c) => `<span>${esc(c)}</span>`).join("")}</div>`
+    : "";
+  const framesHtml = chart.frames.length
+    ? `<h2>Sentence frames</h2><ol class="frames">${chart.frames.map((f) => `<li>${blanks(f)}</li>`).join("")}</ol>`
+    : "";
+  const visualHtml = chart.visual
+    ? `<h2>Picture it</h2><p class="small">${esc(chart.visual)}</p>`
+    : "";
+  const body = `
+    <div class="head"><div><h1>Anchor Chart</h1><div class="meta">${unitLine(u)} · Day ${esc(chart.stage)} of ${esc(4)}</div></div></div>
+    <p class="q">${esc(chart.question)}</p>
+    ${vocabHtml}${connectorsHtml}${framesHtml}${visualHtml}`;
+  return doc(`Anchor Chart - ${u.unit_title}`, body, FOOT);
+}
+
+/** Exit Ticket Sorter, extended: a five-minute reteach card per error-type group with tickets in
+ * it. One card per group, each independently cuttable (dashed border, break-inside avoid). */
+export function reteachCardsDoc(unit, groups) {
+  const cards = groups
+    .map(
+      (g) => `<div class="slip">
+      <h3>${esc(g.label)} (${esc(g.count)} ticket${g.count === 1 ? "" : "s"}) · about 5 minutes</h3>
+      <p class="small"><b>Say this:</b> ${esc(g.redirect)}</p>
+      ${g.connectors?.length ? `<p class="small"><b>Use one of these words:</b> ${g.connectors.map(esc).join(", ")}</p>` : ""}
+      <p class="small">Have each student revise one sentence out loud with a partner, then write it again.</p>
+    </div>`,
+    )
+    .join("");
+  const body = `
+    <div class="head"><div><h1>Reteach Cards</h1><div class="meta">${unitLine(unit)}</div></div></div>
+    <p class="small">One card per group. Hand a group its card and send them to a corner for about 5 minutes.</p>
+    ${cards}`;
+  return doc(`Reteach Cards - ${unit.unit_title}`, body, FOOT);
+}
+
 /** Open a document in a new tab and print it. Falls back to a download link when pop-ups are blocked. */
 export function openPrint(html, filename = "eduwonderlab-print.html") {
   const blob = new Blob(

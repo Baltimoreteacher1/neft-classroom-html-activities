@@ -8,9 +8,16 @@ import {
   writingItem,
 } from "../shared/class-platform/bcpss-assignments.js";
 import {
+  ANCHOR_CHART_FLAG_KEY,
+  anchorChartEnabled,
+  buildAnchorChart,
+  MAX_STAGE,
+} from "../shared/bcpss/anchor-chart.mjs";
+import {
   DINNER_PROMPTS_FLAG_KEY,
   dinnerTablePromptsEnabled,
 } from "../shared/bcpss/dinner-table-prompts.mjs";
+import { buildSubPlan, SUB_PLAN_FLAG_KEY, subPlanEnabled } from "../shared/bcpss/sub-plan.mjs";
 import { buildTips, MAX_TIP_CHARS } from "../shared/bcpss-family-tips.js";
 import registry from "../shared/flags/registry.js";
 import { openAssignDialog } from "./assign-dialog.js";
@@ -26,6 +33,7 @@ import {
   isSayItBackEnabled,
   setLocalOverride,
 } from "./language-studio/studio-kinds/say_it_back.js";
+import { anchorChartDoc, openPrint, subPlanDoc } from "./companion/companion-print.js";
 import { openDinnerTableSheet } from "./dinner-table-sheet.js";
 import { tipRow } from "./family-tips.js";
 import { bindRoutines, routinesSection } from "./routines/section.js";
@@ -391,7 +399,7 @@ function lessonRow(l, unitId, wida) {
  * Dinner-Table Prompts card: a one-page printable family sheet and the text-message versions of the
  * unit's 3 selected prompts (reusing the established family-tips copy-button pattern and CSS — see
  * family-tips.js / family-tips.css — rather than inventing a new one). Behind `bcpss_dinner_table_prompts`
- * (default on); renders nothing when the flag is off or the unit has no selected prompts yet.
+ * (default off, ships dark); renders nothing when the flag is off or the unit has no selected prompts yet.
  */
 export function fillDinnerPromptsCard(host, detail, flagOverride) {
   if (!host) return;
@@ -433,6 +441,77 @@ export function fillDinnerPromptsCard(host, detail, flagOverride) {
     extra.push(label, ul, live);
   }
   host.replaceChildren(hero, ...extra);
+}
+
+/** One-tap print card, shared shape for Sub Plan Mode and Anchor Chart Builder. */
+function fillPrintCard(
+  host,
+  { host: _ignored, flagKey, titleId, title, defaultDescription, buttonLabel, build, print },
+) {
+  if (!host) return;
+  const data = build();
+  if (!data) {
+    host.replaceChildren();
+    return;
+  }
+  const feature = registry.flags.find((f) => f.key === flagKey);
+  const hero = document.createElement("section");
+  hero.className = "stt-hero";
+  hero.setAttribute("aria-labelledby", titleId);
+  const copy = document.createElement("div");
+  copy.innerHTML = `<h3 id="${titleId}">${esc(title)}</h3><p>${esc(feature?.description || defaultDescription)}</p>`;
+  const actions = document.createElement("div");
+  actions.className = "stt-hero-actions";
+  const printBtn = document.createElement("button");
+  printBtn.type = "button";
+  printBtn.className = "stt-launch";
+  printBtn.textContent = buttonLabel;
+  printBtn.addEventListener("click", () => print(data));
+  actions.append(printBtn);
+  hero.append(copy, actions);
+  host.replaceChildren(hero);
+}
+
+/** Sub Plan Mode card: one tap prints a self-running sub plan from the unit's real lesson_arc.
+ * Behind `bcpss_sub_plan_mode` (default off, ships dark). */
+export function fillSubPlanCard(host, detail, flagOverride) {
+  if (!host) return;
+  if (!subPlanEnabled(flagOverride)) {
+    host.replaceChildren();
+    return;
+  }
+  fillPrintCard(host, {
+    flagKey: SUB_PLAN_FLAG_KEY,
+    titleId: "sttSubPlanH",
+    title: "Sub plan",
+    defaultDescription:
+      "A self-running, one-page plan for a substitute — no language-teaching background needed.",
+    buttonLabel: "Print the sub plan",
+    build: () => buildSubPlan(detail),
+    print: (plan) => openPrint(subPlanDoc(plan), `sub-plan-${detail.unit.id}.html`),
+  });
+}
+
+/** Anchor Chart Builder card: one tap prints the full (Day 4) anchor chart. Behind
+ * `bcpss_anchor_chart_builder` (default off, ships dark). The growing-by-day stepper lives in the
+ * Plan & Respond "Anchor chart" view (bcpss-teachers/companion/anchor-chart.js); this card is the
+ * one-tap shortcut to the finished chart. */
+export function fillAnchorChartCard(host, detail, flagOverride) {
+  if (!host) return;
+  if (!anchorChartEnabled(flagOverride)) {
+    host.replaceChildren();
+    return;
+  }
+  fillPrintCard(host, {
+    flagKey: ANCHOR_CHART_FLAG_KEY,
+    titleId: "sttAnchorH",
+    title: "Anchor chart",
+    defaultDescription:
+      "A class anchor chart built from this unit's own words, connectors and frames.",
+    buttonLabel: "Print / project this chart",
+    build: () => buildAnchorChart(detail, MAX_STAGE),
+    print: (chart) => openPrint(anchorChartDoc(chart), `anchor-chart-${detail.unit.id}.html`),
+  });
 }
 
 /** The unit's lessons, filled in after the tab shows (one extra request; the shelf never waits for it). */
@@ -667,6 +746,8 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
 
       ${writingLabCard(detail, wida)}
       <section data-section="dinner-prompts" aria-live="polite"></section>
+      <section data-section="sub-plan" aria-live="polite"></section>
+      <section data-section="anchor-chart" aria-live="polite"></section>
 
       <section data-section="lessons" aria-live="polite"></section>
 
@@ -694,6 +775,8 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
     panel.querySelector("[data-stt-lessons-btn]"),
   );
   fillDinnerPromptsCard(panel.querySelector('[data-section="dinner-prompts"]'), detail);
+  fillSubPlanCard(panel.querySelector('[data-section="sub-plan"]'), detail);
+  fillAnchorChartCard(panel.querySelector('[data-section="anchor-chart"]'), detail);
   panel
     .querySelector("#sttSayItBack")
     ?.addEventListener("change", (e) => setLocalOverride(e.target.checked));
