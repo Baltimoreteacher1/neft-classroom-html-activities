@@ -20,5 +20,5 @@ Reproduce: `node tools/wida-slice/dump-unit-corpus.mjs`, then `python3 -I tools/
 ## What was not done, and why
 
 - **Licensed Wit & Wisdom text was not used.** It needs Joel's files or his own sign-in, and this repository is public (`Baltimoreteacher1/neft-classroom-html-activities`), so licensed text must not be committed. Every language-demand number below describes the repository's own authored layer only (mentor sentence, frames, activity text, writing models), not the anchor texts students read. The anchor texts are where most of the language demand sits, so the profile understates it.
-- **No student data was read.** The public WIDA dashboard exposes row-level scores; I counted rows and read column headers only.
+- **No student data was read.** The public WIDA dashboard shows aggregate counts for one named school; I read its table headers, its aggregate constants and its script, and no generated row.
 - **Nothing was pushed or deployed from this file's own work.** See the final report for the deploy decision.
