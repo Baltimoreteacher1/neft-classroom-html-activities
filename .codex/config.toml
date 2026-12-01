@@ -55,14 +55,17 @@ command = "python3 .codex/hooks/final_qa.py"
 timeout = 10
 statusMessage = "Checking final QA readiness"
 
-# Remote MCP servers Codex may reach from this repo. Docs lookup, read-only
-# Cloudflare bindings/telemetry, and a locally spawned browser driver — none of
-# these can write to production, which stays behind `npm run ship`.
-[mcp_servers.cloudflare-bindings]
-url = "https://bindings.mcp.cloudflare.com/mcp"
-
-[mcp_servers.cloudflare-observability]
-url = "https://observability.mcp.cloudflare.com/mcp"
+# Remote MCP servers Codex may reach from this repo: docs lookup, Cloudflare's API server, and a locally
+# spawned browser driver. Production changes stay behind `npm run ship`.
+#
+# cloudflare-api replaces the deprecated cloudflare-bindings and cloudflare-observability servers (Cloudflare's
+# own migration guidance). Unlike a fixed read-only tool list, what it can do is set by the permissions chosen
+# when you sign in: it sends no credentials from this file and does nothing until someone authenticates.
+# Sign in with READ-ONLY permissions (logs, analytics, Workers and Pages: read) and never grant Pages deploy or
+# D1/KV/R2 write. A manual Pages upload froze production for 16 days (see AGENTS.md and docs/deploy.md).
+# The old bindings server could delete D1, KV and R2 resources, so it was not read-only either.
+[mcp_servers.cloudflare-api]
+url = "https://mcp.cloudflare.com/mcp"
 
 # Read-only Cloudflare documentation (Pages, Workers, D1, R2). No account access.
 [mcp_servers.cloudflare-docs]
