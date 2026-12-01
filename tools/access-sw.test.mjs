@@ -185,7 +185,7 @@ test("the critical cache contains only first-route assets and the background set
   const core = parseList(swSource.match(/const PRECACHE_CORE = (\[[\s\S]*?\]);/)[1]);
   const more = parseList(swSource.match(/const PRECACHE_MORE = (\[[\s\S]*?\]);/)[1]);
   const sheets = [
-    ...index.matchAll(/href="(\/access-practice-lab\/[\w.-]+\.css\?v=[0-9a-f]{8})"/g),
+    ...index.matchAll(/href="(\/access-practice-lab\/[\w.-]+\.css\?v=[0-9a-f]{7})"/g),
   ].map((m) => m[1]);
   const map = JSON.parse(index.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
   const shell = new JSDOM(index).window.document;

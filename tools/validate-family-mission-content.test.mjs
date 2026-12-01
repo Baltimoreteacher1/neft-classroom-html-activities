@@ -74,7 +74,7 @@ test("mini DOM reads entities, void tags and raw script", () => {
   assert.equal(decode("&quot;hi&quot;"), '"hi"');
 });
 
-test("the real 4-1 Part 2 page no longer carries the recipe picture or a stale goal; only the documented topic mapping stays open", () => {
+test("the real 4-1 Part 2 page carries no recipe picture, stale goal or topic mismatch (nothing is left open)", () => {
   const empty = join(mkdtempSync(join(tmpdir(), "fmc-")), "baseline.json");
   writeFileSync(empty, JSON.stringify({ findings: {} }));
   const run = spawnSync(process.execPath, [GATE, "4-1-part2"], {
@@ -83,5 +83,6 @@ test("the real 4-1 Part 2 page no longer carries the recipe picture or a stale g
   });
   assert.doesNotMatch(run.stderr, /\[CONTAMINATION\]|double batch of a recipe/);
   assert.doesNotMatch(run.stderr, /\[COUNT_/);
-  assert.match(run.stderr, /\[TOPIC_MISMATCH\] 4-1-part2/);
+  assert.doesNotMatch(run.stderr, /\[TOPIC_MISMATCH\]/);
+  assert.equal(run.status, 0, run.stderr);
 });

@@ -11,6 +11,15 @@ const clip = (s) => String(s || "").replace("___", "…");
 export function exampleRows(key, w, level) {
   const byLevel = (o) => byLevelOf(o, level);
   switch (key) {
+    case "audience": {
+      const idea = modelSentences(w, level)[0];
+      return (
+        idea && [
+          ["Reader", "Lector", "A younger student"],
+          ["An idea for that reader", "Una idea para ese lector", idea],
+        ]
+      );
+    }
     case "notes": {
       const n = w.notes?.[0];
       return (

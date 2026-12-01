@@ -744,12 +744,14 @@ describe("home and find views", () => {
   });
   it("My Week shows local class setup and one-tap teaching links, with an explicit erase", async () => {
     const { render } = await S("views/home.js");
+    // Eight days ago, so the card always reads "Week 2": a fixed date drifted to Week 3 as the calendar moved on.
+    const startDate = new Date(Date.now() - 8 * 86400000).toISOString().slice(0, 10);
     const { cls } = classes.saveClass({
       nickname: "Period 2",
       grade: "5",
       subject: "ela",
       unit: "Argument writing",
-      startDate: "2026-11-16",
+      startDate,
       serviceModel: "push-in",
     });
     await render({ root: root(), params: {}, shell });
