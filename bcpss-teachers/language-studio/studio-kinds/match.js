@@ -1,5 +1,6 @@
 // match — tap a word, tap its meaning (or drag a word onto a meaning). Wrong pairs bounce back.
 import { createKit, enableDrag, h, shuffleNotSame } from "./_kit.js";
+import { visualCue } from "../studio-visual-cues.js";
 
 export default function mount(root, ctx) {
   const kit = createKit(root, ctx, "match");
@@ -18,6 +19,7 @@ export default function mount(root, ctx) {
   const meter = kit.meter(pairs.length, "Pairs matched");
   const fb = kit.feedback("Tap a word, then its meaning. You can also drag.");
   const nodes = { l: new Map(), r: new Map() };
+  const visual = h("section", { class: "sg-visual-host", "aria-live": "polite", hidden: true });
 
   const termBtn = (i) => {
     const text = pairs[i].l;
@@ -117,6 +119,12 @@ export default function mount(root, ctx) {
     sel = null;
     if (l === r) {
       matched.set(l, matched.size + 1);
+      const cue = visualCue(pairs[l].l);
+      visual.hidden = !cue;
+      const visualParts = cue
+        ? [h("h3", { class: "sg-visual__title", text: `Matched: ${pairs[l].l}` }), cue]
+        : [];
+      visual.replaceChildren(...visualParts);
       paint();
       kit.fx(a, "sg-pop");
       kit.fx(b, "sg-pop");
@@ -184,6 +192,7 @@ export default function mount(root, ctx) {
       leftCol,
       rightCol,
     ),
+    visual,
   );
   paint();
   kit.dock(fb.el);

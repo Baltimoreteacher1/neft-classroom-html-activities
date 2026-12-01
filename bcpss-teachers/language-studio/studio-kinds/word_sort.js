@@ -1,5 +1,6 @@
 // word_sort — drag a word into its group, or tap the word and then tap the group. Checked on every placement.
 import { createKit, enableDrag, h, withFocus } from "./_kit.js";
+import { dimensionReference } from "../studio-visual-cues.js";
 
 export default function mount(root, ctx) {
   const kit = createKit(root, ctx, "word_sort");
@@ -25,7 +26,10 @@ export default function mount(root, ctx) {
       h("span", { class: "sg-bucket__name", text: c.name }),
       h("span", { class: "sg-bucket__hint", text: "Drop a word here" }),
     );
-    const el = h("section", { class: "sg-bucket", "data-cat": String(ci) }, btn, list);
+    const dimension = /\b2D\b/i.test(c.name) ? "2D" : /\b3D\b/i.test(c.name) ? "3D" : "";
+    const reference = dimensionReference(dimension);
+    reference?.querySelector("button")?.addEventListener("click", (event) => event.stopPropagation());
+    const el = h("section", { class: "sg-bucket", "data-cat": String(ci) }, btn, reference, list);
     el.addEventListener("click", () => place(ci));
     return { el, list, btn };
   });

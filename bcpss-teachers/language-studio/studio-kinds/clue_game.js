@@ -1,5 +1,6 @@
 // clue_game — flip clues one at a time and guess the mystery word. Fewer clues = more points. No clock.
 import { createKit, h, withFocus } from "./_kit.js";
+import { visualCue } from "../studio-visual-cues.js";
 
 export default function mount(root, ctx) {
   const kit = createKit(root, ctx, "clue_game");
@@ -36,6 +37,7 @@ export default function mount(root, ctx) {
     "aria-label": "Word bank: tap your guess",
   });
   const stage = h("div", { class: "sg-mystery" });
+  const visual = h("div", { class: "sg-visual-host", hidden: true });
   const fb = kit.feedback("Read the clue, then pick your guess from the word bank.");
   // Free help that never costs points and never says the word: how to read the clues, not what they point to.
   const hints = kit.hints(() => [
@@ -126,6 +128,12 @@ export default function mount(root, ctx) {
       next.hidden = !solved;
       next.textContent = idx + 1 >= cards.length ? "See my score" : "Next card";
       stage.classList.toggle("is-solved", solved);
+      const cue = solved ? visualCue(card.term) : null;
+      visual.hidden = !cue;
+      const visualParts = cue
+        ? [h("h3", { class: "sg-visual__title", text: `See the idea: ${card.term}` }), cue]
+        : [];
+      visual.replaceChildren(...visualParts);
       bankEl.replaceChildren(
         ...bank.map((term) => {
           const ico = ctx.vocabIcon(term);
@@ -160,6 +168,7 @@ export default function mount(root, ctx) {
       worth,
     ),
     clueList,
+    visual,
     h("div", { class: "sg-actions" }, more),
   );
   root.append(
