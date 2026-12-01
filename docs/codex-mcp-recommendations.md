@@ -30,11 +30,24 @@ Current visible MCP setup from `codex mcp list` should be inspected before insta
 
 ### Cloudflare MCP
 
-- What it adds: Pages/Workers deployment and resource inspection.
-- Why it matters: this repo deploys to Cloudflare Pages and includes Functions, KV, D1, and a Worker package.
-- Install command: provider-specific; do not install without approval.
-- Permission risk: high if deploy/manage scopes are granted.
-- Should install: only if Joel wants Cloudflare inspection inside Codex.
+Configured in `.mcp.json` (Claude Code) and `.codex/config.toml` (Codex):
+
+- `cloudflare-docs` (`docs.mcp.cloudflare.com`): read-only documentation search. No account access.
+- `cloudflare-api` (`mcp.cloudflare.com`): Cloudflare's API server (2,500 endpoints behind two tools). Replaced the
+  deprecated `cloudflare-bindings` and `cloudflare-observability` servers on 2026-12-01 per Cloudflare's migration guidance.
+
+What it adds: log and analytics inspection, and Pages/Workers/D1/R2 resource inspection from inside the agent.
+
+**Permission risk is set when you sign in, not in the config.** The server takes no credential from this repo and does
+nothing until someone authenticates. Cloudflare's OAuth screen lets you choose permissions; an API-token sign-in lets you
+scope them yourself. Sign in with read-only permissions only (logs, analytics, Workers and Pages: read).
+
+Never grant Pages deploy or D1/KV/R2 write. Production ships only through `ALLOW_DEPLOY=1 npm run ship`: a manual Pages
+upload froze production for 16 days in 2026-06 (see `docs/deploy.md`). The server asks to re-authorize with an extra scope
+when a call needs one; decline that for anything that writes.
+
+The old `cloudflare-bindings` server was never read-only: it exposed tools that delete D1 databases, KV namespaces and R2
+buckets, which is why it was not carried over.
 
 ## Not Recommended By Default
 
