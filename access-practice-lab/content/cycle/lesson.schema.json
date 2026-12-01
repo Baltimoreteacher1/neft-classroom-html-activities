@@ -1,0 +1,418 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://thelanguagepage.com/schema/lp.cycle.lesson/1",
+  "title": "Learning Cycle lesson record: one lesson's content, language, supports, evidence and provenance",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "title",
+    "summary",
+    "grade",
+    "gradeBand",
+    "discipline",
+    "minutes",
+    "curriculum",
+    "contentStandards",
+    "eld",
+    "prerequisites",
+    "objectives",
+    "demands",
+    "cognitiveDemand",
+    "vocabulary",
+    "misconceptions",
+    "supports",
+    "stages",
+    "family",
+    "provenance",
+    "review"
+  ],
+  "properties": {
+    "schema": { "const": "lp.cycle.lesson/1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "title": { "$ref": "#/$defs/pair" },
+    "summary": { "$ref": "#/$defs/pair" },
+    "grade": { "type": "integer", "minimum": 0, "maximum": 12 },
+    "gradeBand": { "enum": ["K-2", "3-5", "6-8"] },
+    "discipline": { "enum": ["math", "science", "ela", "social-studies"] },
+    "minutes": { "type": "integer", "minimum": 5, "maximum": 120 },
+    "curriculum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mapping", "program", "unit", "evidence"],
+      "properties": {
+        "mapping": { "enum": ["lesson", "unit-only", "unmapped-needs-review"] },
+        "program": { "type": "string" },
+        "unit": { "$ref": "#/$defs/ref" },
+        "lesson": { "$ref": "#/$defs/ref" },
+        "evidence": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "related": { "type": "array", "items": { "$ref": "#/$defs/ref" } },
+        "note": { "type": "string" }
+      }
+    },
+    "contentStandards": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "framework", "summary"],
+        "properties": {
+          "code": { "type": "string" },
+          "framework": { "type": "string" },
+          "formerly": { "type": "array", "items": { "type": "string" } },
+          "summary": { "type": "string" }
+        }
+      }
+    },
+    "eld": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["standard", "keyUses", "expectations", "status"],
+      "properties": {
+        "standard": { "enum": ["ELD-SI", "ELD-LA", "ELD-MA", "ELD-SC", "ELD-SS"] },
+        "keyUses": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/klu" } },
+        "expectations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^ELD-(LA|MA|SC|SS)\\.(K|1|2-3|4-5|6-8|9-12)\\.(Narrate|Inform|Explain|Argue)\\.(Interpretive|Expressive)$"
+          }
+        },
+        "status": { "enum": ["authored-needs-wida-review", "wida-reviewed"] }
+      }
+    },
+    "prerequisites": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/pair" } },
+    "objectives": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["content", "language"],
+      "properties": {
+        "content": { "$ref": "#/$defs/pair" },
+        "language": { "$ref": "#/$defs/pair" }
+      }
+    },
+    "demands": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["functions", "features", "discourse", "sentence", "wordPhrase"],
+      "properties": {
+        "functions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/pair" } },
+        "features": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/pair" } },
+        "discourse": { "$ref": "#/$defs/pair" },
+        "sentence": { "$ref": "#/$defs/pair" },
+        "wordPhrase": { "$ref": "#/$defs/pair" }
+      }
+    },
+    "cognitiveDemand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "keep"],
+      "properties": { "level": { "type": "string" }, "keep": { "$ref": "#/$defs/pair" } }
+    },
+    "vocabulary": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "term", "es", "meaning", "example"],
+        "properties": {
+          "id": { "type": "string" },
+          "term": { "type": "string" },
+          "es": { "type": "string" },
+          "meaning": { "$ref": "#/$defs/pair" },
+          "example": { "type": "string" }
+        }
+      }
+    },
+    "misconceptions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "ask"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "$ref": "#/$defs/pair" },
+          "ask": { "$ref": "#/$defs/pair" }
+        }
+      }
+    },
+    "supports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "levels", "label"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "enum": ["language", "content", "access"] },
+          "levels": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/level" } },
+          "label": { "$ref": "#/$defs/pair" }
+        }
+      }
+    },
+    "stages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["access", "investigate", "express", "transfer", "independent"],
+      "properties": {
+        "access": { "$ref": "#/$defs/openStage" },
+        "investigate": { "$ref": "#/$defs/openStage" },
+        "express": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rehearsal", "task"],
+          "properties": {
+            "rehearsal": {
+              "type": "object",
+              "required": ["prompt", "frames"],
+              "properties": {
+                "prompt": { "$ref": "#/$defs/pair" },
+                "frames": { "$ref": "#/$defs/byLevel" }
+              }
+            },
+            "task": { "$ref": "#/$defs/task" }
+          }
+        },
+        "transfer": { "$ref": "#/$defs/applyStage" },
+        "independent": { "$ref": "#/$defs/applyStage" }
+      }
+    },
+    "family": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["learning", "picture", "conversation", "practice", "help"],
+      "properties": {
+        "learning": { "$ref": "#/$defs/pair" },
+        "picture": { "$ref": "#/$defs/pair" },
+        "conversation": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/pair" } },
+        "practice": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["id", "q", "check"],
+            "properties": {
+              "id": { "type": "string" },
+              "q": { "$ref": "#/$defs/pair" },
+              "check": { "$ref": "#/$defs/pair" }
+            }
+          }
+        },
+        "help": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/pair" } }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authored", "method", "rights", "researchBasis"],
+      "properties": {
+        "authored": { "type": "string", "format": "date" },
+        "method": { "type": "string" },
+        "rights": { "type": "string" },
+        "researchBasis": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    },
+    "review": {
+      "type": "object",
+      "required": ["status", "reviewers"],
+      "properties": {
+        "status": {
+          "enum": ["automated-checks-only", "instructionally-reviewed", "independently-evaluated"]
+        },
+        "spanish": { "type": "string" },
+        "reviewers": { "type": "array" }
+      }
+    }
+  },
+  "$defs": {
+    "pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en", "es"],
+      "properties": {
+        "en": { "type": "string", "minLength": 1 },
+        "es": { "type": "string", "minLength": 1 }
+      }
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title"],
+      "properties": { "id": { "type": "string" }, "title": { "type": "string" } }
+    },
+    "klu": { "enum": ["Narrate", "Inform", "Explain", "Argue"] },
+    "level": { "enum": ["substantial", "light", "independent"] },
+    "byLevel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["substantial", "light", "independent"],
+      "properties": {
+        "substantial": { "type": "array", "items": { "type": "string" } },
+        "light": { "type": "array", "items": { "type": "string" } },
+        "independent": { "type": "array", "maxItems": 0 }
+      }
+    },
+    "choice": {
+      "type": "object",
+      "required": ["id", "text", "why"],
+      "properties": {
+        "id": { "type": "string" },
+        "text": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/pair" }] },
+        "correct": { "type": "boolean" },
+        "misconception": { "type": "string" },
+        "why": { "$ref": "#/$defs/pair" }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "domain", "stem", "choices"],
+      "properties": {
+        "id": { "type": "string" },
+        "domain": { "enum": ["content", "comprehension"] },
+        "stem": { "$ref": "#/$defs/pair" },
+        "choices": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "items": { "$ref": "#/$defs/choice" }
+        }
+      }
+    },
+    "matcher": {
+      "type": "object",
+      "properties": {
+        "any": { "type": "array", "items": { "type": "string" } },
+        "all": {
+          "type": "array",
+          "items": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        },
+        "negatable": { "type": "boolean" }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "klu",
+        "minWords",
+        "prompt",
+        "ideas",
+        "reasoningAsk",
+        "parts",
+        "terms",
+        "misconceptions",
+        "frames",
+        "wordBank"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "klu": { "$ref": "#/$defs/klu" },
+        "minWords": { "type": "integer", "minimum": 3 },
+        "prompt": { "$ref": "#/$defs/pair" },
+        "links": {
+          "type": "array",
+          "items": { "enum": ["cause", "contrast", "evidence", "sequence"] }
+        },
+        "functionLinks": { "type": "array", "items": { "type": "string" } },
+        "functionNote": { "$ref": "#/$defs/pair" },
+        "functionAsk": { "$ref": "#/$defs/pair" },
+        "functionFrame": { "$ref": "#/$defs/pair" },
+        "ideas": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["id", "kind", "label", "ask"],
+            "properties": {
+              "id": { "type": "string" },
+              "kind": { "enum": ["content", "reasoning"] },
+              "required": { "type": "boolean" },
+              "any": { "type": "array" },
+              "all": { "type": "array" },
+              "label": { "$ref": "#/$defs/pair" },
+              "ask": { "$ref": "#/$defs/pair" },
+              "frame": { "$ref": "#/$defs/pair" }
+            }
+          }
+        },
+        "reasoningAsk": { "$ref": "#/$defs/pair" },
+        "reasoningFrame": { "$ref": "#/$defs/pair" },
+        "parts": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["id", "any", "label", "ask"],
+            "properties": {
+              "id": { "type": "string" },
+              "any": { "type": "array" },
+              "label": { "$ref": "#/$defs/pair" },
+              "ask": { "$ref": "#/$defs/pair" },
+              "frame": { "$ref": "#/$defs/pair" }
+            }
+          }
+        },
+        "terms": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["term", "match"],
+            "properties": {
+              "term": { "type": "string" },
+              "match": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "termsMin": { "type": "integer", "minimum": 1 },
+        "misconceptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "signal"],
+            "properties": { "id": { "type": "string" }, "signal": { "$ref": "#/$defs/matcher" } }
+          }
+        },
+        "frames": { "$ref": "#/$defs/byLevel" },
+        "wordBank": { "$ref": "#/$defs/byLevel" },
+        "example": { "$ref": "#/$defs/pair" }
+      }
+    },
+    "openStage": {
+      "type": "object",
+      "required": ["prompt", "model", "checks"],
+      "properties": {
+        "prompt": { "$ref": "#/$defs/pair" },
+        "model": {
+          "type": "object",
+          "required": ["type"],
+          "properties": { "type": { "enum": ["area-model", "particles", "story", "source"] } }
+        },
+        "prediction": { "type": "object", "required": ["id", "stem", "choices", "reveal"] },
+        "checks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/check" } }
+      }
+    },
+    "applyStage": {
+      "type": "object",
+      "required": ["prompt", "checks", "task"],
+      "properties": {
+        "prompt": { "$ref": "#/$defs/pair" },
+        "model": { "type": "object" },
+        "checks": { "type": "array", "items": { "$ref": "#/$defs/check" } },
+        "task": { "$ref": "#/$defs/task" }
+      }
+    }
+  }
+}

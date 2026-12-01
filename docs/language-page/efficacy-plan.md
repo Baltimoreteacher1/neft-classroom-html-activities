@@ -45,3 +45,8 @@ audio. A positive pilot would justify a larger study, not a claim.
 
 ## Decisions needed
 Who is the district partner and data owner; which classes; the term; who scores writing; who pays for scoring time (D9, D15).
+
+## Lesson-level protocol
+
+`learning-cycle/efficacy-protocol.md` adds constructs, original baseline, post, transfer and delayed tasks, scoring and
+agreement procedures, missing-data rules and an analysis plan for the four Learning Cycle lessons. Not run.

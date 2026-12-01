@@ -13,6 +13,11 @@ Statuses: `verified` (source checked, date given) · `unverified` (do not ship) 
 | C-005 | ACCESS testing-window dates                                                    | Home banner                           | `/content/testing-windows.json` with `lastVerified` + source URL; official Maryland / WIDA source                                                                         | unverified | P2 verifies against the official source before shipping; banner hides if data is older than 180 days |
 | C-006 | "An efficacy study is in planning."                                            | Evidence page                         | `docs/language-page/efficacy-plan.md` (P9)                                                                                                                                | unverified | text only ships with the plan document present                                                       |
 
+Learning Cycle (`/learn-cycle`, 2026-12-01): its pages carry no evidence, efficacy, award or endorsement claim. They state what the
+product does and what has not been reviewed. Its capability-by-capability evidence status (implemented, technically
+verified, instructionally reviewed, independently evaluated, learning evidence, not yet validated) is
+`learning-cycle/evidence-status.md`, which uses the stricter reading when the two differ.
+
 Not claimed anywhere: testimonials, efficacy numbers, awards, research citations, district adoptions, WIDA/DRC/ACCESS logos. Research citations on the Evidence page are marked `[VERIFY]` and excluded from the site until checked.
 
 ## Existing site copy under review

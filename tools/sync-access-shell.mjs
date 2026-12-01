@@ -7,7 +7,7 @@
  *     directly, while `/index.html` 308-redirects to `/` and loops) for clean deep-link URLs like
  *     /access-practice-lab/Speaking/B/<id>. If it drifts, deep links render a stale build (the "Activity 2 of 6" +
  *     empty panel bug).
- *  2. Every module and stylesheet URL carries a hash of its own bytes (`?v=<7 hex>`, see `version` below). Hashed URLs are served with
+ *  2. Every module and stylesheet URL carries a hash of its own bytes (`?v=<6 hex>`, see `version` below). Hashed URLs are served with
  *     `immutable` caching (the Pages Function) and kept offline (sw.js), so a version string that is not a content
  *     hash would pin a stale file for a year. Relative module imports resolve through the import map, so a cached
  *     dependency can never mix with a newer entry point.
@@ -34,13 +34,12 @@ const sha = (...buffers) => {
   for (const b of buffers) h.update(b);
   return h.digest("hex").slice(0, 12);
 };
-// Module and stylesheet versions: the first 7 hex of the file's SHA-256. A version only has to change when that one
-// file changes (a 1 in 4 billion chance per edit of repeating), and the import map carries one per src module, so
-// every hex digit saved is ~0.5 KB gzip off the shell (validate-language-page-performance: shellHtmlGzipKB).
-// Collision risk per file edit is 1 in 268 million; this is a cache-busting token, not an integrity hash. The full
-// import map gets about 0.5 KB gzip smaller (validate-language-page-performance).
+// Module and stylesheet versions: the first 6 hex of the file's SHA-256. A version only has to change when that one
+// file changes (a 1 in 16.7 million chance per edit of repeating), and the import map carries one per src module, so
+// every hex digit saved is ~0.8 KB gzip off the shell (validate-language-page-performance: shellHtmlGzipKB).
+// This is a cache-busting token, not an integrity hash.
 // functions/access-practice-lab/[[path]].js checks served bytes against this length.
-const version = (buffer) => sha(buffer).slice(0, 7);
+const version = (buffer) => sha(buffer).slice(0, 6);
 
 function walk(directory, keep, prefix = "") {
   return readdirSync(directory, { withFileTypes: true })
@@ -176,9 +175,11 @@ else {
 }
 
 // ── offline worker ────────────────────────────────────────────────────────────
-const content = walk(join(dir, "content"), (n) => n.endsWith(".json")).map(
-  (f) => `${BASE}/content/${f}`,
-);
+// Teacher records (any "teacher" path) sit behind the password on eduwonderlab.com, so a student device never
+// requests them in the background.
+const content = walk(join(dir, "content"), (n) => n.endsWith(".json"))
+  .filter((f) => !/teacher/i.test(f))
+  .map((f) => `${BASE}/content/${f}`);
 // Raster scene variants belong in the optional offline pack, never the critical install path.
 const pictures = walk(join(dir, "pictures"), (n) => /\.(svg|png|jpe?g|webp|avif)$/i.test(n)).map(
   (f) => `${BASE}/pictures/${f}`,

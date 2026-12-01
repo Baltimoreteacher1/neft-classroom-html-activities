@@ -48,3 +48,8 @@ speak another language have few ways to take part.
 
 ## What this model does not claim
 No improvement in test scores, no research basis beyond the authors' design choices, no district adoption, no award.
+
+## Lesson-level theory of change
+
+The Learning Cycle's problem, mechanism, observable behaviour and outcome chain, with the measures for each link, is in
+`learning-cycle/efficacy-protocol.md`. It has not been tested with students.

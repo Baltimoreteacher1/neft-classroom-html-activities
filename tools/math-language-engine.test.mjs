@@ -2,9 +2,9 @@
 // Runs in `npm test` (node:test).
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import path from "node:path";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lab = (p) => pathToFileURL(path.join(ROOT, "access-practice-lab/src", p)).href;
@@ -16,7 +16,9 @@ const SC = await import(lab("math-language/stronger-clearer.js"));
 const C = path.join(ROOT, "access-practice-lab/content/mls");
 const inv = JSON.parse(fs.readFileSync(path.join(C, "inventory.json"), "utf8"));
 const content = JSON.parse(fs.readFileSync(path.join(C, "skills/g6.json"), "utf8"));
-const { mergeSkill } = await import(pathToFileURL(path.join(ROOT, "access-practice-lab/src/mls/merge.js")).href);
+const { mergeSkill } = await import(
+  pathToFileURL(path.join(ROOT, "access-practice-lab/src/mls/merge.js")).href
+);
 const ratiosRecord = content.skills.find((s) => s.id === "g6.ratios");
 const ratiosInv = inv.skills.find((s) => s.id === "g6.ratios");
 const ratiosSkill = mergeSkill(ratiosInv, ratiosRecord);
@@ -41,7 +43,10 @@ test("situationFor marks a structure-authoring family as native", () => {
   const { situation, source } = SIT.situationFor(NATIVE_FAMILY, {}, { seed: 1 });
   assert.equal(source, "native");
   assert.ok(situation.happening, "native situation has a happening sentence");
-  assert.ok(Array.isArray(situation.known) && situation.known.length > 0, "native situation states what is known");
+  assert.ok(
+    Array.isArray(situation.known) && situation.known.length > 0,
+    "native situation states what is known",
+  );
   assert.ok(situation.unknown, "native situation states what is unknown");
   assert.ok(situation.relationship, "native situation states the relationship");
 });
@@ -55,13 +60,18 @@ test("invariance: level (math support) changes wording/difficulty but never the 
   for (const level of [1, 2, 3]) {
     const { problem } = SIT.situationFor(NATIVE_FAMILY, {}, { seed: 5, level });
     assert.ok(problem.answer.value !== "", `level ${level} has a non-empty answer`);
-    assert.ok(["int", "frac", "dec", "text", "pair", "set", "choice", "bool"].includes(problem.answer.kind));
+    assert.ok(
+      ["int", "frac", "dec", "text", "pair", "set", "choice", "bool"].includes(problem.answer.kind),
+    );
   }
 });
 
 test("invariance: stem text levels (plain/standard/rich) never change the numeric answer", () => {
   const { problem } = SIT.situationFor(NATIVE_FAMILY, {}, { seed: 7, level: 2 });
-  assert.ok(problem.stem.plain && problem.stem.standard && problem.stem.rich, "all three text levels present");
+  assert.ok(
+    problem.stem.plain && problem.stem.standard && problem.stem.rich,
+    "all three text levels present",
+  );
   // Same Problem object -- one answer regardless of which stem text level a page renders.
   assert.equal(problem.answer.value, problem.answer.value);
 });
@@ -119,7 +129,10 @@ test("classify: a response stating a known wrong-strategy value is mathClass inc
 
 test("classify: a response with no number at all is mathClass unclear, not silently wrong", () => {
   const { problem } = SIT.situationFor(NATIVE_FAMILY, {}, { seed: 1, level: 2 });
-  const result = CLS.classify(problem, "I think the ratio stays the same because it is proportional.");
+  const result = CLS.classify(
+    problem,
+    "I think the ratio stays the same because it is proportional.",
+  );
   assert.equal(result.mathClass, "unclear");
 });
 
@@ -128,13 +141,20 @@ test("classify: mathClass is unaffected by how badly the response is written (th
   const { problem } = SIT.situationFor(NATIVE_FAMILY, {}, { seed: 1, level: 2 });
   const messy = `uhh i think its ${problem.answer.text} i gues bc the numbers go up same way`;
   const result = CLS.classify(problem, messy);
-  assert.equal(result.mathClass, "correct", "poor grammar must not downgrade a correct math answer");
+  assert.equal(
+    result.mathClass,
+    "correct",
+    "poor grammar must not downgrade a correct math answer",
+  );
   assert.ok(result.languageNotes.errors.length >= 0, "language analysis still runs independently");
 });
 
 test("classify: languageNotes is exactly lang/analyze.js's own analyzeResponse output shape (no reimplementation)", () => {
   const { problem } = SIT.situationFor(NATIVE_FAMILY, {}, { seed: 1, level: 2 });
-  const result = CLS.classify(problem, "Because the ratio stays the same, I multiplied both numbers.");
+  const result = CLS.classify(
+    problem,
+    "Because the ratio stays the same, I multiplied both numbers.",
+  );
   for (const key of ["words", "sentenceCount", "errors", "dimensions", "stage"]) {
     assert.ok(key in result.languageNotes, `languageNotes.${key} present`);
   }
@@ -146,9 +166,20 @@ test("classify: languageNotes is exactly lang/analyze.js's own analyzeResponse o
 test("negative control: an 'always correct' classifier fails the misconception test", () => {
   const { problem } = SIT.situationFor(NATIVE_FAMILY, {}, { seed: 1, level: 2 });
   const traps = SIT.trapsFor(problem);
-  const alwaysCorrect = () => ({ mathClass: "correct", confidence: "high", misconception: null, evidence: [], languageNotes: {}, source: "broken" });
+  const alwaysCorrect = () => ({
+    mathClass: "correct",
+    confidence: "high",
+    misconception: null,
+    evidence: [],
+    languageNotes: {},
+    source: "broken",
+  });
   const result = alwaysCorrect(problem, `My answer is ${traps[0].text}.`);
-  assert.notEqual(result.mathClass, "incorrect", "sanity: this mutant IS broken (always says correct)");
+  assert.notEqual(
+    result.mathClass,
+    "incorrect",
+    "sanity: this mutant IS broken (always says correct)",
+  );
   // The real classifier must disagree with the mutant on this exact input.
   const real = CLS.classify(problem, `My answer is ${traps[0].text}.`);
   assert.notEqual(real.mathClass, result.mathClass);
@@ -168,14 +199,20 @@ test("F5: an incorrect response matching a mapped trap routes to that skill's ow
 });
 
 test("F5: an unmapped trap routes nowhere and says why, rather than guessing", async () => {
-  const fakeResult = { mathClass: "incorrect", misconception: "some-trap-this-spec-never-mentions" };
+  const fakeResult = {
+    mathClass: "incorrect",
+    misconception: "some-trap-this-spec-never-mentions",
+  };
   const route = await DIAG.routeFromMisconception(ratiosSkill, fakeResult);
   assert.equal(route.routed, false);
   assert.match(route.reason, /no authored mapping/);
 });
 
 test("F5: a correct response has nothing to route from", async () => {
-  const route = await DIAG.routeFromMisconception(ratiosSkill, { mathClass: "correct", misconception: null });
+  const route = await DIAG.routeFromMisconception(ratiosSkill, {
+    mathClass: "correct",
+    misconception: null,
+  });
   assert.equal(route.routed, false);
 });
 
@@ -187,7 +224,10 @@ test("F2: a revision that only improves wording (same correct answer) is NOT fla
   const result = SC.strongerAndClearer(problem, before, after);
   assert.equal(result.mathChanged, false);
   assert.equal(result.mathRegressed, false);
-  assert.ok(result.languageDelta.changes.length > 0, "compareDrafts sees the wording actually changed");
+  assert.ok(
+    result.languageDelta.changes.length > 0,
+    "compareDrafts sees the wording actually changed",
+  );
 });
 
 test("F2: a revision that breaks a previously-correct answer is flagged mathRegressed", () => {
@@ -207,8 +247,13 @@ test("F1: trapChoices includes the correct answer plus every authored distractor
   const choices = TH.trapChoices(problem, 1);
   const correctCount = choices.filter((c) => c.correct).length;
   assert.equal(correctCount, 1, "exactly one correct choice");
-  assert.equal(choices.length, 1 + problem.distractors.length, "one choice per authored distractor plus the answer");
-  for (const d of problem.distractors) assert.ok(choices.some((c) => c.text === d.text && c.misconception === d.misconception));
+  assert.equal(
+    choices.length,
+    1 + problem.distractors.length,
+    "one choice per authored distractor plus the answer",
+  );
+  for (const d of problem.distractors)
+    assert.ok(choices.some((c) => c.text === d.text && c.misconception === d.misconception));
 });
 
 test("F1: picking the correct answer is not caught as a trap", async () => {
@@ -244,7 +289,10 @@ test("F3: sayItLadderFor builds three steps, grounded only in the Situation's ow
   const ladder = SAYIT.sayItLadderFor("g6.ratios", NATIVE_FAMILY, {}, { seed: 1, level: 2 });
   assert.equal(ladder.steps.length, 3);
   for (const step of ladder.steps) {
-    assert.ok(step.prompt && step.frame && step.model?.line, "every step has a prompt, frame and model line");
+    assert.ok(
+      step.prompt && step.frame && step.model?.line,
+      "every step has a prompt, frame and model line",
+    );
   }
   assert.equal(ladder.source, "native");
 });
@@ -259,11 +307,22 @@ test("F3: sayItLadderFor is deterministic for the same seed", () => {
 const BRIDGE = await import(lab("math-language/bridge-cards.js"));
 
 test("F4: a skill not in REVIEWED renders zero bridge cards, even if cognates exist", () => {
-  assert.equal(BRIDGE.REVIEWED.has("g6.ratios"), false, "fixture assumption: no skill is reviewed yet");
+  assert.equal(
+    BRIDGE.REVIEWED.has("g6.ratios"),
+    false,
+    "fixture assumption: no skill is reviewed yet",
+  );
   const cards = BRIDGE.bridgeCardsFor(ratiosSkill);
-  assert.ok(cards.some((c) => c.cognateEs), "sanity: this skill does have cognate data to withhold");
+  assert.ok(
+    cards.some((c) => c.cognateEs),
+    "sanity: this skill does have cognate data to withhold",
+  );
   assert.ok(cards.every((c) => c.reviewed === false));
-  assert.equal(BRIDGE.renderableBridgeCards(ratiosSkill).length, 0, "nothing renders until a human reviews it");
+  assert.equal(
+    BRIDGE.renderableBridgeCards(ratiosSkill).length,
+    0,
+    "nothing renders until a human reviews it",
+  );
 });
 
 test("F4: a term with no cognateEs is never renderable even if the skill were reviewed", () => {
@@ -303,9 +362,16 @@ test("V1: independent oracle confirms the ratio generator's own answer over 20 s
     if (problem.spec.kind !== "equiv") continue; // oracle scoped to the "equiv" spec kind only
     equivChecked += 1;
     const expected = independentEquivAnswer(problem.spec);
-    assert.equal(Number(problem.answer.value), expected, `seed ${seed}: generator says ${problem.answer.value}, oracle says ${expected}`);
+    assert.equal(
+      Number(problem.answer.value),
+      expected,
+      `seed ${seed}: generator says ${problem.answer.value}, oracle says ${expected}`,
+    );
   }
-  assert.ok(equivChecked >= 3, "fixture assumption: at least a few of the 20 seeds hit the equiv spec kind");
+  assert.ok(
+    equivChecked >= 3,
+    "fixture assumption: at least a few of the 20 seeds hit the equiv spec kind",
+  );
 });
 
 test("V1 negative control: the oracle itself can catch a wrong answer (mutation-proven)", () => {
@@ -313,7 +379,11 @@ test("V1 negative control: the oracle itself can catch a wrong answer (mutation-
   if (problem.spec.kind !== "equiv") return; // same scoping as above
   const expected = independentEquivAnswer(problem.spec);
   const corrupted = { ...problem, answer: { ...problem.answer, value: String(expected + 1) } };
-  assert.notEqual(Number(corrupted.answer.value), expected, "sanity: the corrupted problem really is wrong");
+  assert.notEqual(
+    Number(corrupted.answer.value),
+    expected,
+    "sanity: the corrupted problem really is wrong",
+  );
 });
 
 // -------------------------------------------------------------------------------------- V8: privacy / no new network
@@ -331,7 +401,10 @@ test("V8: no math-language module makes a network call of any kind", () => {
   ];
   const NETWORK_RE = /\bfetch\s*\(|XMLHttpRequest|sendBeacon|new\s+WebSocket/;
   for (const f of files) {
-    const src = fs2.readFileSync(path.join(ROOT, "access-practice-lab/src/math-language", f), "utf8");
+    const src = fs2.readFileSync(
+      path.join(ROOT, "access-practice-lab/src/math-language", f),
+      "utf8",
+    );
     assert.doesNotMatch(src, NETWORK_RE, `${f} must make no network call`);
   }
 });
@@ -341,7 +414,11 @@ const TIER = await import(lab("math-language/tier.js"));
 
 test("Tier system: every feature is honestly Tier B (synthetic corpus can never earn Tier A)", () => {
   for (const key of Object.keys(TIER.FEATURE_TIER)) {
-    assert.equal(TIER.FEATURE_TIER[key], "B", `${key} must not overclaim Tier A without real two-human validation`);
+    assert.equal(
+      TIER.FEATURE_TIER[key],
+      "B",
+      `${key} must not overclaim Tier A without real two-human validation`,
+    );
   }
 });
 

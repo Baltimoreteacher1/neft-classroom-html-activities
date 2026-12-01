@@ -20,6 +20,7 @@
 // Everything is saved on this device only (accessPracticeLab:v1:mls). No account, no student data.
 import { crumbsHTML, setComponentsI18n } from "../components.js";
 import { i18nFor } from "../i18n.js";
+import { SKILL_LESSONS } from "../cycle/model.js";
 import { BASE, announce, ensureStylesheet, html, icon, raw } from "../util.js";
 import { loadAll, loadGrade, loadInventory, loadSkill } from "../mls/content.js";
 import { GRADES, gradeLabel, gradeShort, parseGrade } from "../mls/grades.js";
@@ -688,6 +689,7 @@ async function skillPage(ctx, I, id) {
         <h2>Around this skill</h2>
         <ul class="ml-list">
           <li><a href="${mh("support", { skill: id })}">Support a learner with this skill</a></li>
+          ${SKILL_LESSONS[id] ? html`<li><a href="${BASE}/learn-cycle/${SKILL_LESSONS[id]}/teacher">Teach it with the language built in: lesson, plan and family page</a></li>` : ""}
           ${pre.length ? html`<li>Skills to check first: ${pre.map((p, i) => html`${i ? ", " : ""}<a href="${mh(`skill/${p}`)}">${p}</a>`)}</li>` : ""}
           <li><a href="${mh("progressions")}">How communication grows across grades</a></li>
           <li>

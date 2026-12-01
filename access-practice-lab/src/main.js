@@ -189,6 +189,8 @@ const VIEW_LOADERS = {
   "word-hunt": () => import("../../shared/award/views/supporting-suite.js"),
   "growth-story": () => import("../../shared/award/views/supporting-suite.js"),
   efficacy: () => import("../../shared/award/views/efficacy.js"),
+  // The Language Page Learning Cycle (docs/language-page/learning-cycle/): /learn-cycle[/<lesson>[/<view>]]
+  "learn-cycle": () => import("./views/learn-cycle.js"),
 };
 const VIEW_ALIASES = {
   sor: "science-of-reading",
@@ -261,6 +263,7 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "task-packs") return { ...r, view: "task-packs", id: b || "", sub: c || "" };
   if (a === "vocab-sets") return { ...r, view: "vocab-sets", id: b || "", sub: c || "" };
   if (a === "print-studio") return { ...r, view: "book-studio", id: "templates", sub: "", printStudio: true };
+  if (a === "learn-cycle") return { ...r, view: a, id: b || "", sub: c || "", q: Object.fromEntries(q) };
   if (a === "science-of-reading" && b === "lesson")
     return { ...r, view: a, id: "lesson", lessonId: c || "" };
   if (a === "science-of-reading" && b === "subject-reading")

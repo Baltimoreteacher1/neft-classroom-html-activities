@@ -11,6 +11,8 @@ import { i18nFor } from "../i18n.js";
 import { BADGES, evaluate } from "../lang/collection.js";
 import { collect } from "../lang/portfolio.js";
 import { paperPassportMenu } from "../paper-passport.js";
+import { LESSON_NAMES } from "../cycle/model.js";
+import { loadCycle } from "../cycle/store.js";
 import { bandLabel, formatDate, html, icon, todayISO } from "../util.js";
 import { getStudentName } from "../store.js";
 import { evidenceFrom, recordNewBadges } from "./collection.js";
@@ -271,6 +273,16 @@ function familyView(I, band, x, p, name, today) {
   </article>`;
 }
 
+/** Learning Cycle lessons this learner has written in, each with its first-and-revised, alone-and-new comparisons. */
+function cycleHTML(I) {
+  const started = Object.entries(loadCycle().lessons).filter(([id, r]) => LESSON_NAMES[id] && Object.keys(r.drafts || {}).length);
+  if (!started.length) return "";
+  return html`<section class="panel" aria-labelledby="pfCycle">
+    <h2 id="pfCycle">${icon("writing")} ${I.T("My explanations, side by side", "Mis explicaciones, lado a lado")}</h2>
+    <ul>${started.map(([id]) => html`<li><a href="${BASE}/learn-cycle/${id}/growth">${I.T(LESSON_NAMES[id].en, LESSON_NAMES[id].es)}</a></li>`)}</ul>
+  </section>`;
+}
+
 export async function render(ctx) {
   const I = i18nFor(ctx);
   const band = ctx.band;
@@ -324,6 +336,7 @@ export async function render(ctx) {
               : ""
           }
         </section>
+        ${cycleHTML(I)}
         <div class="no-print">${timeMachineDoorHTML(I, band, tmDoor)}</div>
         <section class="panel" aria-labelledby="pfGarden">
           <h2 id="pfGarden">

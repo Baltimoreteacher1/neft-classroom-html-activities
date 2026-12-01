@@ -5,7 +5,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "@playwright/test";
 
-const base = process.argv.includes("--base") ? process.argv[process.argv.indexOf("--base") + 1] : "http://127.0.0.1:8799";
+const base = process.argv.includes("--base")
+  ? process.argv[process.argv.indexOf("--base") + 1]
+  : "http://127.0.0.1:8799";
 
 const PAGES = [
   "/access-practice-lab/math-literacy/learn/g6-ratios/trap-hunter",
@@ -22,8 +24,12 @@ for (const path of PAGES) {
   await page.goto(`${base}${path}`, { waitUntil: "networkidle" });
   await page.waitForTimeout(500); // engines mount async (dynamic import of math-language modules)
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
-  const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-  console.log(`${path}: ${results.violations.length} violation(s) (${serious.length} serious/critical)`);
+  const serious = results.violations.filter(
+    (v) => v.impact === "serious" || v.impact === "critical",
+  );
+  console.log(
+    `${path}: ${results.violations.length} violation(s) (${serious.length} serious/critical)`,
+  );
   for (const v of results.violations) {
     console.log(`  [${v.impact}] ${v.id}: ${v.help} (${v.nodes.length} node(s))`);
   }

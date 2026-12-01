@@ -115,7 +115,7 @@ test("standalone ACCESS pages load tokens and the shell, and carry a section", (
     assert.match(html, /\/access-practice-lab\/src\/acc\/shell\.js/, `${file} loads the shell`);
     assert.match(html, new RegExp(`<body[^>]*data-acc-section="${section}"`), `${file} section`);
   }
-  assert.match(read("access-practice-lab/index.html"), /acc\.css\?v=[0-9a-f]{7}/);
+  assert.match(read("access-practice-lab/index.html"), /acc\.css\?v=[0-9a-f]{6}/);
 });
 
 test("ACCESS pages do not load Math Workbench or formula pop-up scripts", () => {
@@ -181,7 +181,22 @@ test("no file the student Practice Lab loads is behind the teacher gate", () => 
     "access-practice-lab/paper-passport/language-passport-teacher-key.pdf",
     "access-practice-lab/src/class/social-teacher.js",
     "access-practice-lab/src/download/answer-key.js",
+    // Learning Cycle teacher plans hold expected student answers. Only the teacher view fetches them (checked below).
+    ...[
+      "m6-equivalent-expressions",
+      "sc6-particle-motion",
+      "la6-character-resilience",
+      "ss6-hammurabi-fairness",
+    ].map((id) => `access-practice-lab/content/cycle/teacher/${id}.json`),
   ]);
+  const cycleView = readFileSync("access-practice-lab/src/views/learn-cycle.js", "utf8");
+  assert.match(cycleView, /kind === "teacher" \? await loadJSON\(`teacher\//);
+  assert.deepEqual(
+    walk("access-practice-lab/src").filter(
+      (f) => f.endsWith(".js") && /loadJSON\(`teacher\//.test(readFileSync(f, "utf8")),
+    ),
+    ["access-practice-lab/src/views/learn-cycle.js"],
+  );
   const panel = readFileSync("access-practice-lab/src/class/roster-panel.js", "utf8");
   assert.match(panel, /import\("\.\/social-teacher\.js"\)/);
   const importers = walk("access-practice-lab/src").filter(

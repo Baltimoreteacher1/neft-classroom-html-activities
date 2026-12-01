@@ -134,3 +134,16 @@ Master ledger: `master-ledger-2026-11-30.md`. Path note: the trust pages live at
 | `/about/how-we-make-this/`: methodology, how content is made, what no person has reviewed, where AI is used, what practice cannot tell you, corrections. In the footer, About page, search and sitemap | brief 4.3 | `tools/lp/site/editorial.mjs`; `validate:lp` 9 of 9; axe 0 violations at 1280 and 390 |
 | `BreadcrumbList` JSON-LD on every front page with a visible trail | brief 4.2 | `tools/lp/site/layout.mjs` |
 | K-3 Social Studies: 12 picture-first activities with Spanish (K 35 to 39, Grade 1 59 to 63, Grades 2-3 90 to 94 activities); tagged Inform or Explain plus Language for Social Studies | curriculum audit: thinnest cell | `validate-access-lab`, es-strings, tag-coverage, curriculum-map, audio manifest and every generator `--check` pass; all 12 rendered in a browser. Spanish is machine-drafted (H-05) |
+
+## Learning Cycle program (2026-12-01)
+Built on `feat/lp-learning-cycle-award-20261201`. What and why: `learning-cycle/README.md`. Evidence status: `learning-cycle/evidence-status.md`.
+| Item | Proof |
+| --- | --- |
+| Six-stage cycle at `/learn-cycle` with four developed Grade 6 lessons (math 6-6 anchor; science, ELA, social studies unit anchors) | `npm run validate:learning-cycle` |
+| Language-content records, JSON Schema and alignment gate with negative controls | `tools/cycle/validate.mjs` |
+| Content/language feedback, support suggestion, eight-dimension evidence, growth portfolio, co-teaching plans, family pages, evaluator demonstration | `tools/access-learning-cycle.test.mjs`, `tools/access-learning-cycle-e2e.mjs` |
+| Source registry (37 sources), award criteria addendum and matrix, efficacy protocol and instruments | `learning-cycle/` |
+| Fix: the writing analyser no longer flags a mid-sentence "because …, so …" | `src/lang/errors.js` |
+| Fix: lab backup restore now carries Learning Cycle records; teacher records are left out of the offline cache | `src/store.js`, `tools/sync-access-shell.mjs` |
+
+Pending a person: H-27 to H-30 and H-05, H-08, H-09, H-10. No study has been run; no award has been entered.

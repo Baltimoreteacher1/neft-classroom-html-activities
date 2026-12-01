@@ -399,7 +399,8 @@ export const DETECTORS = [
         ...P("\\bbecause of (?:it|he|she|they|we|i|there)\\b", s.text),
         ...P("\\bbecause of the \\w+ (?:was|were|is|are|had|has)\\b", s.text),
         ...P("\\b(?:although|though|even though)\\b[^.!?;]*?,\\s*but\\b", s.text).map((m) => ({ start: m.start, end: Math.min(m.end, m.start + 60) })),
-        ...P("\\bbecause\\b[^.!?;]*?,\\s*so\\b", s.text).map((m) => ({ start: m.start, end: Math.min(m.end, m.start + 60) })),
+        // Only when "Because" opens the sentence: "We stayed because it rained, so we read" is correct English.
+        ...P("^\\W*because\\b[^.!?;]*?,\\s*so\\b", s.text).map((m) => ({ start: m.start, end: Math.min(m.end, m.start + 60) })),
         ...P("\\bdespite of\\b", s.text),
       ];
     },

@@ -1626,6 +1626,23 @@ export const DESTINATIONS = Object.freeze([
     ),
   },
   {
+    id: "learn-cycle",
+    section: "practice",
+    skill: "Writing",
+    kind: "studio",
+    for: STF,
+    top: false,
+    href: "learn-cycle",
+    icon: "writing",
+    bands: ["6-8"],
+    match: [["learn-cycle"]],
+    title: P("Learn It, Say It, Show It", "Apréndelo, dilo, demuéstralo"),
+    text: P(
+      "Grade 6 lessons in math, science, reading and history: explain an idea, get one next step, improve it, then try it on your own. With a teacher plan and a family page.",
+      "Lecciones de grado 6 de matemáticas, ciencias, lectura e historia: explica una idea, recibe un siguiente paso, mejórala y pruébala por tu cuenta. Con plan docente y página para la familia.",
+    ),
+  },
+  {
     id: "claim-check",
     section: "practice",
     skill: "Reading",

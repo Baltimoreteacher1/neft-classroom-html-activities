@@ -255,7 +255,7 @@ export function importProgressData(data) {
     const progress = isProgressKey(key);
     if (
       !progress &&
-      !/^(?:prefs|studentName|pathway|ledger|studio|games|journey|readingRoom|science-lab|units|craft|sor|subjectReading|vocabCurriculum|vocabAcademy|word-encounters|tlp_lab_v2|test:[a-zA-Z0-9_-]+)$/.test(suffix)
+      !/^(?:prefs|studentName|pathway|ledger|studio|games|journey|readingRoom|science-lab|units|craft|sor|subjectReading|vocabCurriculum|vocabAcademy|word-encounters|tlp_lab_v2|cycle|test:[a-zA-Z0-9_-]+)$/.test(suffix)
     )
       continue;
     const current = storage.get(key);
@@ -366,6 +366,21 @@ export function importProgressData(data) {
       const local = current === null ? null : safeJson(current, null);
       if (current !== null && !isObject(local)) continue;
       const merged = JSON.stringify(local ? { ...incoming, ...local, units: { ...incoming.units, ...(local.units || {}) } } : incoming);
+      if (merged !== current) writes.push([key, merged]);
+      continue;
+    }
+    if (suffix === "cycle") {
+      // Learning Cycle lessons: per lesson, this device's work wins; the backup fills lessons not started here.
+      const incoming = safeJson(value, null);
+      if (!isObject(incoming) || incoming.v !== 1 || !isObject(incoming.lessons))
+        throw new Error("That backup has an invalid Learning Cycle record. Nothing was loaded.");
+      const local = current === null ? null : safeJson(current, null);
+      if (current !== null && !isObject(local)) continue;
+      const merged = JSON.stringify(
+        local
+          ? { v: 1, alias: local.alias || incoming.alias || "", lessons: { ...incoming.lessons, ...(local.lessons || {}) } }
+          : incoming,
+      );
       if (merged !== current) writes.push([key, merged]);
       continue;
     }

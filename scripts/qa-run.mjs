@@ -375,6 +375,13 @@ const COVERAGE = [
     /^(tools\/(generate-language-page-(tag-coverage|audio-manifest|curriculum-map)|language-page-(tag-coverage|audio|ai-cards|curriculum-map)\.test|validate-language-page-performance|access-method-e2e)\.mjs|data\/language-page-(perf-budget|tag-coverage-baseline|audio-manifest|audio-recordings|parity-baseline)\.json|access-practice-lab\/(content\/metadata\/vocab\.json|src\/views\/method\.js)|docs\/language-page\/(ai-model-cards|coverage-matrix|curriculum-map)\.md)$/,
     ["validate:access-lab", "test", "check"],
   ],
+  // THE LANGUAGE PAGE LEARNING CYCLE (docs/language-page/learning-cycle/): lesson records, the feedback, support and
+  // evidence rules, teacher records, source registry and synthetic learner profiles (validate:learning-cycle runs the
+  // content gate, unit tests and the browser journey; the unit tests also run in `test`).
+  [
+    /^(access-practice-lab\/(src\/cycle\/|content\/cycle\/|cycle\.css$|src\/views\/learn-cycle\.js$)|tools\/(cycle\/|access-learning-cycle(\.test|-e2e)\.mjs$)|docs\/language-page\/learning-cycle\/)/,
+    ["validate:learning-cycle", "test", "validate:js-syntax", "check"],
+  ],
   // THE LANGUAGE PAGE TRUST GATES: what the host sends over the network, what its copy claims, and what its docs say
   // about the code. The network gate opens a browser; a missing one is a SKIP locally and a FAIL in CI.
   [

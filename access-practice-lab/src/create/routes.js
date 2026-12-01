@@ -37,7 +37,8 @@ const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/i;
 const LAB_BANDS = ["K", "1", "2-3", "3-5", "6-8"];
 const bandOf = (r, bands = LAB_BANDS) => (bands.includes(r.grades) ? r.grades : "");
 const ref = (family, value) => (value ? { family, ref: value } : null);
-const PHONICS = (r) => ref("phonics", r.id === "lesson" && SLUG.test(r.lessonId || "") ? r.lessonId : "");
+const PHONICS = (r) =>
+  ref("phonics", r.id === "lesson" && SLUG.test(r.lessonId || "") ? r.lessonId : "");
 const WORLDS = ["signal-station", "evidence-city", "conversation-quest", "storyworks"];
 const MISSION_BAND = { g35: "3-5", g68: "6-8" };
 const TOOLS = ["sentence-architecture", "evidence-builder", "language-upgrade"];
@@ -137,7 +138,9 @@ export const ROUTES = Object.freeze({
   ),
   quest: source(
     (r) =>
-      r.id === "mission" && SLUG.test(r.sub || "") ? { family: "quest-missions", ref: r.sub } : null,
+      r.id === "mission" && SLUG.test(r.sub || "")
+        ? { family: "quest-missions", ref: r.sub }
+        : null,
     "A Language Quest mission: its readings, checks, sorts, timelines and writing and speaking tasks.",
   ),
   "choice-boards": source((r) => {
@@ -196,12 +199,17 @@ export const ROUTES = Object.freeze({
   ),
   "reading-path": source(
     (r) =>
-      SLUG.test(r.id || "") && !RP_PAGES.includes(r.id) ? { family: "reading-path", ref: r.id } : null,
+      SLUG.test(r.id || "") && !RP_PAGES.includes(r.id)
+        ? { family: "reading-path", ref: r.id }
+        : null,
     "A Reading Path phonics unit: its decodable book, Spanish version and words.",
   ),
   scaffold: source(
     (r) =>
-      ref("scaffold-items", TOOLS.includes(r.id) && bandOf(r, ["3-5", "6-8"]) ? `${r.id}-${r.grades}` : ""),
+      ref(
+        "scaffold-items",
+        TOOLS.includes(r.id) && bandOf(r, ["3-5", "6-8"]) ? `${r.id}-${r.grades}` : "",
+      ),
     "A language builder (sentence building, evidence or language upgrade): its items for the grade band.",
   ),
   scenarios: source(
@@ -213,8 +221,12 @@ export const ROUTES = Object.freeze({
     "A Phonics Path lesson: sound cards, build, read, sort, spell, passage and dictation.",
   ),
   sentences: source((r) => {
-    if (r.id === "boss") return ref("craft-sentences", /^[gm]boss\d{1,2}$/.test(r.sub || "") ? r.sub : "");
-    return ref("craft-sentences", /^\d$/.test(r.id || "") && bandOf(r, ["3-5", "6-8"]) ? `${r.grades}-l${r.id}` : "");
+    if (r.id === "boss")
+      return ref("craft-sentences", /^[gm]boss\d{1,2}$/.test(r.sub || "") ? r.sub : "");
+    return ref(
+      "craft-sentences",
+      /^\d$/.test(r.id || "") && bandOf(r, ["3-5", "6-8"]) ? `${r.grades}-l${r.id}` : "",
+    );
   }, "A Sentence Lab level or paragraph challenge: sentences to build, combine, expand and fix."),
   sor: source(PHONICS, "Science of Reading: a Phonics Path lesson when one is open."),
   speak: source(
@@ -229,7 +241,9 @@ export const ROUTES = Object.freeze({
     (r) =>
       ref(
         "talk-table",
-        /^(narrate|inform|explain|argue)$/.test(r.id || "") && bandOf(r) ? `${r.grades}-${r.id}` : "",
+        /^(narrate|inform|explain|argue)$/.test(r.id || "") && bandOf(r)
+          ? `${r.grades}-${r.id}`
+          : "",
       ),
     "A Talk Table deck: eight discussion cards for one grade band and language use.",
   ),
@@ -250,7 +264,13 @@ export const ROUTES = Object.freeze({
     "The Vocabulary word-part builders for the grade band in the address.",
   ),
   voice: source(
-    (r) => ref("voice-lab", ["retell", "ladder", "sounds"].includes(r.id) && SLUG.test(r.sub || "") ? `${r.id}-${r.sub}` : ""),
+    (r) =>
+      ref(
+        "voice-lab",
+        ["retell", "ladder", "sounds"].includes(r.id) && SLUG.test(r.sub || "")
+          ? `${r.id}-${r.sub}`
+          : "",
+      ),
     "A Voice Lab retell, picture-talk ladder or sound-pair set.",
   ),
   wordlab: source(
@@ -276,7 +296,9 @@ export const ROUTES = Object.freeze({
   collection: hub(
     "A learner's collection book: badges and keepsakes, no content of its own; Create opens the source picker.",
   ),
-  early: hub("Early learners' home: a launcher of the early pages; Create opens the source picker."),
+  early: hub(
+    "Early learners' home: a launcher of the early pages; Create opens the source picker.",
+  ),
   evidence: hub(
     "Evidence Studio pairs readings from the practice activities and missions; Create opens the source picker (the practice activities family holds those readings).",
   ),
@@ -289,7 +311,9 @@ export const ROUTES = Object.freeze({
   growth: hub(
     "Language Growth Map: a record of the learner's own work, no content of its own; Create opens the source picker.",
   ),
-  "guided-units": hub("Guided Units link to other pages in a sequence; Create opens the source picker."),
+  "guided-units": hub(
+    "Guided Units link to other pages in a sequence; Create opens the source picker.",
+  ),
   launch: hub("Teacher launch page."),
   lens: hub(NO_CONTENT_RECORD("My Words (the Language Lens)")),
   "launch-studio": hub("Teacher launch studio."),
@@ -309,8 +333,12 @@ export const ROUTES = Object.freeze({
     "Immersive Reader: a reading tool for any text; its three sample texts have no tasks, so Create opens with the source picker.",
   ),
   "ready-plan": hub(NO_CONTENT_RECORD("My ACCESS plan")),
-  road: hub("Road to ACCESS: a weekly plan that links to activities; it has no content of its own."),
-  room: hub("Skill room: a list of activities for one domain and level; Create opens with the source picker."),
+  road: hub(
+    "Road to ACCESS: a weekly plan that links to activities; it has no content of its own.",
+  ),
+  room: hub(
+    "Skill room: a list of activities for one domain and level; Create opens with the source picker.",
+  ),
   simulator: hub(
     "Speaking simulator: a practice engine over a few built-in prompts; the Speaking Studio tasks in the picker hold the full authored speaking content.",
   ),
@@ -320,11 +348,15 @@ export const ROUTES = Object.freeze({
     "Scaffold Studio in use: support layers over one pilot reading and this device's independence record, with no questions to build from.",
   ),
   "teacher-launch": hub("Teacher launch."),
-  "time-machine": hub("Language Time Machine: a learner's own earlier and later work, a personal record with no content of its own."),
+  "time-machine": hub(
+    "Language Time Machine: a learner's own earlier and later work, a personal record with no content of its own.",
+  ),
   tools: hub("Teacher tools."),
   units: hub("Units overview."),
   "vocab-curriculum": hub("Vocabulary curriculum overview."),
-  warmup: hub("Daily Warm-Up: the day's word changes daily; the picker offers the warm-up words in sets of ten."),
+  warmup: hub(
+    "Daily Warm-Up: the day's word changes daily; the picker offers the warm-up words in sets of ten.",
+  ),
 
   // ── workspace: already a creation tool ───────────────────────────────────
   "activity-studio": workspace(
@@ -342,8 +374,14 @@ export const ROUTES = Object.freeze({
   "math-literacy": workspace(
     "Math Literacy Studio has its own resource builder, with preview, print and share.",
   ),
+  "learn-cycle": excluded(
+    "Learning Cycle lessons are fixed, reviewed sequences with their own teacher plans; student pages hold learner work and must stay unchanged.",
+    { tray: false },
+  ),
   "task-packs": workspace("Task Packs is a speaking task builder with its own drafts."),
-  "vocab-sets": workspace("Vocabulary Sets is a word-list builder with its own practice, print and share."),
+  "vocab-sets": workspace(
+    "Vocabulary Sets is a word-list builder with its own practice, print and share.",
+  ),
 
   // ── excluded: student-only, family-facing or no adapter ──────────────────
   diagnostic: excluded(
@@ -359,7 +397,10 @@ export const ROUTES = Object.freeze({
     { tray: false },
   ),
   do: excluded(STUDENT_ONLY, { tray: false }),
-  "listen-for-clue": excluded(`${STUDENT_ONLY} A listening practice activity built around existing passages.`, { tray: false }),
+  "listen-for-clue": excluded(
+    `${STUDENT_ONLY} A listening practice activity built around existing passages.`,
+    { tray: false },
+  ),
   play: excluded(STUDENT_ONLY, { tray: false }),
   "session-done": excluded(STUDENT_ONLY, { tray: false }),
   students: excluded(STUDENT_ONLY, { tray: false }),
@@ -375,14 +416,24 @@ export const ROUTES = Object.freeze({
     tray: false,
   }),
   journey: excluded(ENGINE_GAP("ACCESS Learning Journey")),
-  "language-games": excluded(ENGINE_GAP("Language Games (four story games on the flagship engine)")),
-  "language-labs": excluded(ENGINE_GAP("Language Labs (Verb Time Machine, Connector Bridge, Paragraph X-Ray)")),
-  "language-studios": excluded(ENGINE_GAP("Language Studios (syntax, morphology and cohesion manipulatives)")),
+  "language-games": excluded(
+    ENGINE_GAP("Language Games (four story games on the flagship engine)"),
+  ),
+  "language-labs": excluded(
+    ENGINE_GAP("Language Labs (Verb Time Machine, Connector Bridge, Paragraph X-Ray)"),
+  ),
+  "language-studios": excluded(
+    ENGINE_GAP("Language Studios (syntax, morphology and cohesion manipulatives)"),
+  ),
   learn: excluded(ENGINE_GAP("Interactive Learn Hub")),
   lingua: excluded(ENGINE_GAP("Everyday English studio")),
   reality: excluded(ENGINE_GAP("Language Reality View")),
-  method: excluded("No instructional content: explains how practice is built and what the lab can show."),
-  move: excluded("Moves a learner's saved work between sites: a device utility with no instructional content."),
+  method: excluded(
+    "No instructional content: explains how practice is built and what the lab can show.",
+  ),
+  move: excluded(
+    "Moves a learner's saved work between sites: a device utility with no instructional content.",
+  ),
   accessibility: excluded("No instructional content."),
   privacy: excluded("No instructional content."),
   styleguide: excluded("Design reference, no instructional content."),

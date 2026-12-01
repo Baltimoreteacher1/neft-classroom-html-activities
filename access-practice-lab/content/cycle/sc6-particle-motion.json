@@ -1,0 +1,1411 @@
+{
+  "schema": "lp.cycle.lesson/1",
+  "id": "sc6-particle-motion",
+  "version": "1.0.0",
+  "title": {
+    "en": "Why do smells travel faster when it is warm?",
+    "es": "¿Por qué los olores viajan más rápido cuando hace calor?"
+  },
+  "summary": {
+    "en": "Run a model investigation and explain the pattern with moving particles.",
+    "es": "Haz una investigación con un modelo y explica el patrón con partículas en movimiento."
+  },
+  "grade": 6,
+  "gradeBand": "6-8",
+  "discipline": "science",
+  "minutes": 45,
+  "curriculum": {
+    "mapping": "unit-only",
+    "program": "BCPSS Grade 6 Science (IQWST)",
+    "unit": {
+      "id": "g6-sci-u2",
+      "title": "How Can I Smell Things from a Distance?"
+    },
+    "evidence": [
+      "data/bcpss-curriculum-seed.mjs"
+    ],
+    "note": "Mapped to the unit. No publisher lesson number is claimed."
+  },
+  "contentStandards": [
+    {
+      "code": "MS-PS1-4",
+      "framework": "Next Generation Science Standards (adopted by Maryland)",
+      "summary": "Use a model to predict and describe how particle motion changes when thermal energy is added or removed."
+    }
+  ],
+  "eld": {
+    "standard": "ELD-SC",
+    "keyUses": [
+      "Explain"
+    ],
+    "expectations": [
+      "ELD-SC.6-8.Explain.Interpretive",
+      "ELD-SC.6-8.Explain.Expressive"
+    ],
+    "status": "authored-needs-wida-review"
+  },
+  "prerequisites": [
+    {
+      "en": "Matter is made of particles too small to see.",
+      "es": "La materia está hecha de partículas demasiado pequeñas para verlas."
+    },
+    {
+      "en": "Read a data table with times.",
+      "es": "Leer una tabla de datos con tiempos."
+    }
+  ],
+  "objectives": {
+    "content": {
+      "en": "I can use a particle model to explain how temperature changes how fast a smell spreads.",
+      "es": "Puedo usar un modelo de partículas para explicar cómo la temperatura cambia la rapidez con que se esparce un olor."
+    },
+    "language": {
+      "en": "I can explain with a claim, evidence and reasoning, using particle, temperature and because.",
+      "es": "Puedo explicar con afirmación, evidencia y razonamiento, usando partícula, temperatura y porque."
+    }
+  },
+  "demands": {
+    "functions": [
+      {
+        "en": "Describe a pattern in data",
+        "es": "Describir un patrón en los datos"
+      },
+      {
+        "en": "Explain a cause with something we cannot see",
+        "es": "Explicar una causa con algo que no vemos"
+      }
+    ],
+    "features": [
+      {
+        "en": "Comparisons: faster than, more, less time",
+        "es": "Comparaciones: más rápido que, más, menos tiempo"
+      },
+      {
+        "en": "Cause links: because, so, which causes",
+        "es": "Conectores de causa: porque, así que, lo que causa"
+      },
+      {
+        "en": "General present tense: particles move",
+        "es": "Presente general: las partículas se mueven"
+      }
+    ],
+    "discourse": {
+      "en": "Claim, evidence from trials, reasoning with particles (CER).",
+      "es": "Afirmación, evidencia de las pruebas, razonamiento con partículas (CER)."
+    },
+    "sentence": {
+      "en": "When the temperature is higher, ..., because ...",
+      "es": "Cuando la temperatura es más alta, ..., porque ..."
+    },
+    "wordPhrase": {
+      "en": "particle, motion, temperature, thermal energy, spread out, variable. Energy also has an everyday meaning.",
+      "es": "partícula, movimiento, temperatura, energía térmica, esparcirse, variable. Energía también tiene un significado cotidiano."
+    }
+  },
+  "cognitiveDemand": {
+    "level": "Explain a phenomenon with a model (DOK 2-3)",
+    "keep": {
+      "en": "Every support level asks for a claim, evidence and a particle reason.",
+      "es": "Cada nivel de apoyo pide una afirmación, evidencia y una razón con partículas."
+    }
+  },
+  "vocabulary": [
+    {
+      "id": "particle",
+      "term": "particle",
+      "es": "partícula",
+      "meaning": {
+        "en": "A very tiny piece of matter, too small to see.",
+        "es": "Un pedazo muy pequeño de materia, demasiado pequeño para verlo."
+      },
+      "example": "Smell particles move through the air."
+    },
+    {
+      "id": "motion",
+      "term": "motion",
+      "es": "movimiento",
+      "meaning": {
+        "en": "Moving from place to place.",
+        "es": "Cambiar de lugar al moverse."
+      },
+      "example": "Particles are always in motion."
+    },
+    {
+      "id": "temperature",
+      "term": "temperature",
+      "es": "temperatura",
+      "meaning": {
+        "en": "How hot or cold something is. It tells how fast particles move on average.",
+        "es": "Qué tan caliente o frío está algo. Indica qué tan rápido se mueven las partículas en promedio."
+      },
+      "example": "35 °C is warmer than 5 °C."
+    },
+    {
+      "id": "thermal",
+      "term": "thermal energy",
+      "es": "energía térmica",
+      "meaning": {
+        "en": "The energy of particles because they move.",
+        "es": "La energía de las partículas porque se mueven."
+      },
+      "example": "Heating adds thermal energy."
+    },
+    {
+      "id": "variable",
+      "term": "variable",
+      "es": "variable",
+      "meaning": {
+        "en": "Something in an investigation that can change.",
+        "es": "Algo en una investigación que puede cambiar."
+      },
+      "example": "Temperature is the variable we change."
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "particles-grow",
+      "label": {
+        "en": "Particles are said to get bigger when warm.",
+        "es": "Se dice que las partículas crecen con el calor."
+      },
+      "ask": {
+        "en": "Watch the model. Do the dots change size, or do they change how they move?",
+        "es": "Mira el modelo. ¿Cambian de tamaño los puntos o cambia cómo se mueven?"
+      }
+    },
+    {
+      "id": "particles-stop",
+      "label": {
+        "en": "Particles are said to stop moving when cold.",
+        "es": "Se dice que las partículas dejan de moverse con el frío."
+      },
+      "ask": {
+        "en": "Run the cold trial again. Are the particles still, or slower?",
+        "es": "Repite la prueba fría. ¿Están quietas las partículas o más lentas?"
+      }
+    },
+    {
+      "id": "no-particles",
+      "label": {
+        "en": "A smell is described as travelling without particles.",
+        "es": "Se describe un olor que viaja sin partículas."
+      },
+      "ask": {
+        "en": "What has to reach your nose for you to smell something?",
+        "es": "¿Qué tiene que llegar a tu nariz para que huelas algo?"
+      }
+    },
+    {
+      "id": "two-variables",
+      "label": {
+        "en": "Two variables changed in one comparison.",
+        "es": "Cambiaron dos variables en una comparación."
+      },
+      "ask": {
+        "en": "Which trials differ only in temperature?",
+        "es": "¿Qué pruebas se diferencian solo en la temperatura?"
+      }
+    }
+  ],
+  "supports": [
+    {
+      "id": "word-bank",
+      "kind": "language",
+      "levels": [
+        "substantial",
+        "light"
+      ],
+      "label": {
+        "en": "Word bank",
+        "es": "Banco de palabras"
+      }
+    },
+    {
+      "id": "frames",
+      "kind": "language",
+      "levels": [
+        "substantial"
+      ],
+      "label": {
+        "en": "Claim-evidence-reasoning frames",
+        "es": "Marcos de afirmación, evidencia y razonamiento"
+      }
+    },
+    {
+      "id": "starter",
+      "kind": "language",
+      "levels": [
+        "light"
+      ],
+      "label": {
+        "en": "Sentence starter",
+        "es": "Inicio de oración"
+      }
+    },
+    {
+      "id": "model-answer",
+      "kind": "language",
+      "levels": [
+        "substantial"
+      ],
+      "label": {
+        "en": "Example about a different question",
+        "es": "Ejemplo sobre otra pregunta"
+      }
+    },
+    {
+      "id": "particle-model",
+      "kind": "content",
+      "levels": [
+        "substantial",
+        "light",
+        "independent"
+      ],
+      "label": {
+        "en": "Particle model and data table",
+        "es": "Modelo de partículas y tabla de datos"
+      }
+    },
+    {
+      "id": "read-aloud",
+      "kind": "access",
+      "levels": [
+        "substantial",
+        "light",
+        "independent"
+      ],
+      "label": {
+        "en": "Read aloud",
+        "es": "Leer en voz alta"
+      }
+    },
+    {
+      "id": "spanish",
+      "kind": "access",
+      "levels": [
+        "substantial",
+        "light",
+        "independent"
+      ],
+      "label": {
+        "en": "Spanish directions",
+        "es": "Instrucciones en español"
+      }
+    }
+  ],
+  "stages": {
+    "access": {
+      "prompt": {
+        "en": "Someone makes soup in the kitchen. A little later you smell it in another room. How did the smell get to you?",
+        "es": "Alguien hace sopa en la cocina. Un poco después la hueles en otro cuarto. ¿Cómo llegó el olor hasta ti?"
+      },
+      "model": {
+        "type": "particles",
+        "temperature": "room",
+        "distance": "near"
+      },
+      "checks": [
+        {
+          "id": "ac-spread",
+          "domain": "comprehension",
+          "stem": {
+            "en": "\"The smell particles spread out.\" What does spread out mean here?",
+            "es": "\"Las partículas del olor se esparcen.\" ¿Qué significa esparcirse aquí?"
+          },
+          "choices": [
+            {
+              "id": "a",
+              "text": {
+                "en": "They move apart into more of the space.",
+                "es": "Se separan y ocupan más espacio."
+              },
+              "correct": true,
+              "why": {
+                "en": "They go from one place into more places.",
+                "es": "Pasan de un lugar a más lugares."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "en": "They get wider, like butter on bread.",
+                "es": "Se hacen más anchas, como mantequilla en el pan."
+              },
+              "why": {
+                "en": "That is another meaning of spread. The particles do not change shape.",
+                "es": "Ese es otro significado. Las partículas no cambian de forma."
+              }
+            },
+            {
+              "id": "c",
+              "text": {
+                "en": "They disappear.",
+                "es": "Desaparecen."
+              },
+              "why": {
+                "en": "They are still there, farther apart.",
+                "es": "Siguen allí, más separadas."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "investigate": {
+      "prompt": {
+        "en": "Predict, then run trials. Change one variable at a time. The times come from a computer model, not from a real room.",
+        "es": "Predice y luego haz pruebas. Cambia una variable a la vez. Los tiempos vienen de un modelo de computadora, no de un cuarto real."
+      },
+      "model": {
+        "type": "particles",
+        "temperature": "cold",
+        "distance": "near",
+        "experiment": true
+      },
+      "prediction": {
+        "id": "in-predict",
+        "stem": {
+          "en": "Predict first. In a warmer room, will the smell take more time, less time or the same time to reach the nose?",
+          "es": "Primero predice. En un cuarto más cálido, ¿tardará el olor más, menos o el mismo tiempo en llegar a la nariz?"
+        },
+        "choices": [
+          {
+            "id": "more",
+            "text": {
+              "en": "More time",
+              "es": "Más tiempo"
+            }
+          },
+          {
+            "id": "less",
+            "text": {
+              "en": "Less time",
+              "es": "Menos tiempo"
+            }
+          },
+          {
+            "id": "same",
+            "text": {
+              "en": "The same time",
+              "es": "El mismo tiempo"
+            }
+          }
+        ],
+        "reveal": {
+          "en": "Run a cold trial and a warm trial at the same distance, then compare the times.",
+          "es": "Haz una prueba fría y una cálida a la misma distancia y compara los tiempos."
+        }
+      },
+      "checks": [
+        {
+          "id": "in-fair",
+          "domain": "content",
+          "stem": {
+            "en": "Which two trials are a fair test of temperature?",
+            "es": "¿Qué dos pruebas son una prueba justa de la temperatura?"
+          },
+          "choices": [
+            {
+              "id": "a",
+              "text": {
+                "en": "Cold and near, then warm and near",
+                "es": "Fría y cerca, luego cálida y cerca"
+              },
+              "correct": true,
+              "why": {
+                "en": "Only the temperature changes.",
+                "es": "Solo cambia la temperatura."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "en": "Cold and near, then warm and far",
+                "es": "Fría y cerca, luego cálida y lejos"
+              },
+              "misconception": "two-variables",
+              "why": {
+                "en": "Temperature and distance both change.",
+                "es": "Cambian la temperatura y la distancia."
+              }
+            },
+            {
+              "id": "c",
+              "text": {
+                "en": "Warm and near, then warm and far",
+                "es": "Cálida y cerca, luego cálida y lejos"
+              },
+              "misconception": "two-variables",
+              "why": {
+                "en": "This tests distance, not temperature.",
+                "es": "Esto prueba la distancia, no la temperatura."
+              }
+            }
+          ]
+        },
+        {
+          "id": "in-particles",
+          "domain": "content",
+          "stem": {
+            "en": "What changes about the particles when the air is warmer?",
+            "es": "¿Qué cambia en las partículas cuando el aire está más cálido?"
+          },
+          "choices": [
+            {
+              "id": "a",
+              "text": {
+                "en": "They move faster.",
+                "es": "Se mueven más rápido."
+              },
+              "correct": true,
+              "why": {
+                "en": "More thermal energy means more motion.",
+                "es": "Más energía térmica significa más movimiento."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "en": "They get bigger.",
+                "es": "Crecen."
+              },
+              "misconception": "particles-grow",
+              "why": {
+                "en": "In the model the dots stay the same size.",
+                "es": "En el modelo los puntos mantienen su tamaño."
+              }
+            },
+            {
+              "id": "c",
+              "text": {
+                "en": "They start moving. Cold particles are still.",
+                "es": "Empiezan a moverse. Las frías están quietas."
+              },
+              "misconception": "particles-stop",
+              "why": {
+                "en": "Cold particles move too, only more slowly.",
+                "es": "Las partículas frías también se mueven, solo más despacio."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "express": {
+      "rehearsal": {
+        "prompt": {
+          "en": "Tell a partner, or say it to yourself: what pattern did your trials show, and why?",
+          "es": "Díselo a un compañero o a ti mismo: ¿qué patrón mostraron tus pruebas y por qué?"
+        },
+        "frames": {
+          "substantial": [
+            "In the warm trial it took ___ seconds. In the cold trial it took ___ seconds.",
+            "I think this happened because the particles ___."
+          ],
+          "light": [
+            "The pattern is ___ because ___."
+          ],
+          "independent": []
+        }
+      },
+      "task": {
+        "id": "s-express",
+        "klu": "Explain",
+        "minWords": 18,
+        "prompt": {
+          "en": "How does temperature change how fast a smell reaches your nose? Write a claim, evidence from your trials, and reasoning about particles.",
+          "es": "¿Cómo cambia la temperatura la rapidez con que un olor llega a tu nariz? Escribe una afirmación, evidencia de tus pruebas y un razonamiento sobre partículas."
+        },
+        "links": [
+          "cause"
+        ],
+        "functionNote": {
+          "en": "An explanation tells why.",
+          "es": "Una explicación dice por qué."
+        },
+        "functionAsk": {
+          "en": "Why does that pattern happen? Join the pattern to a cause.",
+          "es": "¿Por qué pasa ese patrón? Une el patrón con una causa."
+        },
+        "functionFrame": {
+          "en": "This happens because ___.",
+          "es": "Esto pasa porque ___."
+        },
+        "ideas": [
+          {
+            "id": "claim",
+            "kind": "content",
+            "label": {
+              "en": "Claim: the smell arrives faster when it is warmer.",
+              "es": "Afirmación: el olor llega más rápido cuando hace más calor."
+            },
+            "ask": {
+              "en": "In warm air, does the smell arrive faster or slower?",
+              "es": "En aire cálido, ¿el olor llega más rápido o más lento?"
+            },
+            "frame": {
+              "en": "When it is warmer, the smell ___.",
+              "es": "Cuando hace más calor, el olor ___."
+            },
+            "all": [
+              [
+                "faster",
+                "quicker",
+                "sooner",
+                "less time",
+                "reaches faster",
+                "mas rapido",
+                "menos tiempo",
+                "mas pronto"
+              ],
+              [
+                "smell*",
+                "nose",
+                "soup",
+                "arrive*",
+                "reach*",
+                "olor*",
+                "nariz",
+                "sopa",
+                "llega*"
+              ]
+            ]
+          },
+          {
+            "id": "evidence",
+            "kind": "content",
+            "any": [
+              "seconds",
+              "second",
+              "trial*",
+              "data",
+              "table",
+              "took",
+              "segundos",
+              "prueba*",
+              "datos",
+              "tabla",
+              "tardo"
+            ],
+            "label": {
+              "en": "Evidence: use the times from your trials.",
+              "es": "Evidencia: usa los tiempos de tus pruebas."
+            },
+            "ask": {
+              "en": "Which times in your table support your claim?",
+              "es": "¿Qué tiempos de tu tabla apoyan tu afirmación?"
+            },
+            "frame": {
+              "en": "In my trials, warm took ___ seconds and cold took ___ seconds.",
+              "es": "En mis pruebas, la cálida tardó ___ segundos y la fría ___ segundos."
+            }
+          },
+          {
+            "id": "why",
+            "kind": "reasoning",
+            "all": [
+              [
+                "particle*",
+                "particula*"
+              ],
+              [
+                "move faster",
+                "moving faster",
+                "move more",
+                "moves faster",
+                "more energy",
+                "more thermal energy",
+                "faster motion",
+                "move quickly",
+                "speed up",
+                "se mueven mas rapido",
+                "mas energia",
+                "mas movimiento",
+                "se mueven rapido",
+                "move slower",
+                "se mueven mas lento"
+              ]
+            ],
+            "label": {
+              "en": "Reasoning: warmer particles move faster, so they spread sooner.",
+              "es": "Razonamiento: las partículas más calientes se mueven más rápido y se esparcen antes."
+            },
+            "ask": {
+              "en": "What are the particles doing differently in warm air?",
+              "es": "¿Qué hacen distinto las partículas en aire cálido?"
+            },
+            "frame": {
+              "en": "The particles ___, so ___.",
+              "es": "Las partículas ___, así que ___."
+            }
+          }
+        ],
+        "reasoningAsk": {
+          "en": "What do the particles do that causes the pattern?",
+          "es": "¿Qué hacen las partículas que causa el patrón?"
+        },
+        "parts": [
+          {
+            "id": "claim",
+            "any": [
+              "faster",
+              "slower",
+              "less time",
+              "more time",
+              "mas rapido",
+              "mas lento",
+              "menos tiempo"
+            ],
+            "label": {
+              "en": "Claim",
+              "es": "Afirmación"
+            },
+            "ask": {
+              "en": "Start with your claim.",
+              "es": "Empieza con tu afirmación."
+            }
+          },
+          {
+            "id": "evidence",
+            "any": [
+              "seconds",
+              "second",
+              "trial*",
+              "data",
+              "table",
+              "took",
+              "segundos",
+              "prueba*",
+              "datos",
+              "tabla"
+            ],
+            "label": {
+              "en": "Evidence",
+              "es": "Evidencia"
+            },
+            "ask": {
+              "en": "Add a time from your table.",
+              "es": "Añade un tiempo de tu tabla."
+            }
+          },
+          {
+            "id": "reasoning",
+            "any": [
+              "because",
+              "so",
+              "porque",
+              "asi que",
+              "particle*",
+              "particula*"
+            ],
+            "label": {
+              "en": "Reasoning",
+              "es": "Razonamiento"
+            },
+            "ask": {
+              "en": "Add a reason about particles.",
+              "es": "Añade una razón sobre las partículas."
+            }
+          }
+        ],
+        "terms": [
+          {
+            "term": "particle",
+            "match": [
+              "particle*",
+              "particula*"
+            ]
+          },
+          {
+            "term": "temperature",
+            "match": [
+              "temperature*",
+              "temperatura*"
+            ]
+          },
+          {
+            "term": "thermal energy",
+            "match": [
+              "thermal energy",
+              "energy",
+              "energia*"
+            ]
+          },
+          {
+            "term": "motion",
+            "match": [
+              "motion",
+              "move*",
+              "moving",
+              "movimiento",
+              "mueven"
+            ]
+          }
+        ],
+        "termsMin": 2,
+        "misconceptions": [
+          {
+            "id": "particles-grow",
+            "signal": {
+              "all": [
+                [
+                  "particle*",
+                  "particula*"
+                ],
+                [
+                  "bigger",
+                  "grow*",
+                  "expand*",
+                  "larger",
+                  "crecen",
+                  "mas grandes"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "particles-stop",
+            "signal": {
+              "any": [
+                "stop moving",
+                "stops moving",
+                "stopped moving",
+                "do not move at all",
+                "dejan de moverse",
+                "quietas"
+              ]
+            }
+          },
+          {
+            "id": "no-particles",
+            "signal": {
+              "any": [
+                "without particles",
+                "no particles",
+                "sin particulas"
+              ],
+              "negatable": false
+            }
+          }
+        ],
+        "frames": {
+          "substantial": [
+            "Claim: When the air is warmer, the smell ___.",
+            "Evidence: In my trials, ___ took ___ seconds and ___ took ___ seconds.",
+            "Reasoning: This happens because the particles ___."
+          ],
+          "light": [
+            "When it is warmer, ___ because ___."
+          ],
+          "independent": []
+        },
+        "wordBank": {
+          "substantial": [
+            "particles",
+            "temperature",
+            "thermal energy",
+            "move faster",
+            "seconds",
+            "because"
+          ],
+          "light": [
+            "particles",
+            "temperature",
+            "because"
+          ],
+          "independent": []
+        },
+        "example": {
+          "en": "Example about a different question: Sugar dissolves faster in hot tea. In the test it took 20 seconds in hot water and 70 seconds in cold water. This happens because hot water particles move faster and bump the sugar more.",
+          "es": "Ejemplo sobre otra pregunta: El azúcar se disuelve más rápido en té caliente. En la prueba tardó 20 segundos en agua caliente y 70 segundos en agua fría. Esto pasa porque las partículas del agua caliente se mueven más rápido y chocan más con el azúcar."
+        }
+      }
+    },
+    "transfer": {
+      "prompt": {
+        "en": "A new situation. One drop of food colouring goes into a glass of hot water and one drop goes into a glass of cold water. Nobody stirs.",
+        "es": "Una situación nueva. Se pone una gota de colorante en un vaso de agua caliente y otra en un vaso de agua fría. Nadie revuelve."
+      },
+      "checks": [
+        {
+          "id": "tr-color",
+          "domain": "content",
+          "stem": {
+            "en": "Which glass will have colour all through it first?",
+            "es": "¿Qué vaso tendrá color en todas partes primero?"
+          },
+          "choices": [
+            {
+              "id": "a",
+              "text": {
+                "en": "The hot water",
+                "es": "El agua caliente"
+              },
+              "correct": true,
+              "why": {
+                "en": "Faster particles mix the colour sooner.",
+                "es": "Las partículas más rápidas mezclan el color antes."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "en": "The cold water",
+                "es": "El agua fría"
+              },
+              "why": {
+                "en": "Cold particles move more slowly.",
+                "es": "Las partículas frías se mueven más despacio."
+              }
+            },
+            {
+              "id": "c",
+              "text": {
+                "en": "Neither. Colour spreads only if you stir.",
+                "es": "Ninguno. El color se esparce solo si revuelves."
+              },
+              "misconception": "no-particles",
+              "why": {
+                "en": "Particles are always moving, so the colour spreads without stirring.",
+                "es": "Las partículas siempre se mueven, así que el color se esparce sin revolver."
+              }
+            }
+          ]
+        }
+      ],
+      "task": {
+        "id": "s-transfer",
+        "klu": "Explain",
+        "minWords": 15,
+        "prompt": {
+          "en": "Which glass mixes first? Explain why using particles.",
+          "es": "¿Qué vaso se mezcla primero? Explica por qué usando partículas."
+        },
+        "links": [
+          "cause"
+        ],
+        "functionNote": {
+          "en": "An explanation tells why.",
+          "es": "Una explicación dice por qué."
+        },
+        "functionAsk": {
+          "en": "Tell why, using what the particles do.",
+          "es": "Di por qué, usando lo que hacen las partículas."
+        },
+        "ideas": [
+          {
+            "id": "claim",
+            "kind": "content",
+            "any": [
+              "hot",
+              "warm",
+              "caliente"
+            ],
+            "label": {
+              "en": "Name the glass that mixes first.",
+              "es": "Nombra el vaso que se mezcla primero."
+            },
+            "ask": {
+              "en": "Which glass changes colour first?",
+              "es": "¿Qué vaso cambia de color primero?"
+            }
+          },
+          {
+            "id": "why",
+            "kind": "reasoning",
+            "all": [
+              [
+                "particle*",
+                "particula*"
+              ],
+              [
+                "faster",
+                "move more",
+                "more energy",
+                "quickly",
+                "speed",
+                "mas rapido",
+                "mas energia",
+                "mas movimiento"
+              ]
+            ],
+            "label": {
+              "en": "Reason: water particles move faster in the hot glass.",
+              "es": "Razón: las partículas de agua se mueven más rápido en el vaso caliente."
+            },
+            "ask": {
+              "en": "What do water particles do in hot water?",
+              "es": "¿Qué hacen las partículas en el agua caliente?"
+            }
+          }
+        ],
+        "reasoningAsk": {
+          "en": "What do the particles do that mixes the colour?",
+          "es": "¿Qué hacen las partículas que mezcla el color?"
+        },
+        "parts": [
+          {
+            "id": "claim",
+            "any": [
+              "hot",
+              "warm",
+              "cold",
+              "caliente",
+              "fria"
+            ],
+            "label": {
+              "en": "Claim",
+              "es": "Afirmación"
+            },
+            "ask": {
+              "en": "Start with your claim.",
+              "es": "Empieza con tu afirmación."
+            }
+          },
+          {
+            "id": "reasoning",
+            "any": [
+              "because",
+              "so",
+              "porque",
+              "asi que"
+            ],
+            "label": {
+              "en": "Reasoning",
+              "es": "Razonamiento"
+            },
+            "ask": {
+              "en": "Add because and your reason.",
+              "es": "Añade porque y tu razón."
+            }
+          }
+        ],
+        "terms": [
+          {
+            "term": "particle",
+            "match": [
+              "particle*",
+              "particula*"
+            ]
+          },
+          {
+            "term": "temperature",
+            "match": [
+              "temperature*",
+              "temperatura*",
+              "thermal",
+              "energy",
+              "energia"
+            ]
+          },
+          {
+            "term": "motion",
+            "match": [
+              "motion",
+              "move*",
+              "moving",
+              "mueven",
+              "movimiento"
+            ]
+          }
+        ],
+        "termsMin": 2,
+        "misconceptions": [
+          {
+            "id": "particles-grow",
+            "signal": {
+              "all": [
+                [
+                  "particle*",
+                  "particula*"
+                ],
+                [
+                  "bigger",
+                  "grow*",
+                  "expand*",
+                  "larger",
+                  "crecen",
+                  "mas grandes"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "particles-stop",
+            "signal": {
+              "any": [
+                "stop moving",
+                "stops moving",
+                "do not move at all",
+                "dejan de moverse",
+                "quietas"
+              ]
+            }
+          }
+        ],
+        "frames": {
+          "substantial": [
+            "The ___ water mixes first because its particles ___."
+          ],
+          "light": [
+            "The ___ water mixes first because ___."
+          ],
+          "independent": []
+        },
+        "wordBank": {
+          "substantial": [
+            "particles",
+            "move faster",
+            "temperature",
+            "because"
+          ],
+          "light": [
+            "particles",
+            "because"
+          ],
+          "independent": []
+        }
+      }
+    },
+    "independent": {
+      "prompt": {
+        "en": "Now on your own. A cut onion smells much weaker in a refrigerator than on a warm kitchen counter.",
+        "es": "Ahora por tu cuenta. Una cebolla cortada huele mucho menos en el refrigerador que sobre una mesa cálida de la cocina."
+      },
+      "checks": [
+        {
+          "id": "id-cool",
+          "domain": "content",
+          "stem": {
+            "en": "What happens to particles when they are cooled?",
+            "es": "¿Qué pasa con las partículas cuando se enfrían?"
+          },
+          "choices": [
+            {
+              "id": "a",
+              "text": {
+                "en": "They move more slowly.",
+                "es": "Se mueven más despacio."
+              },
+              "correct": true,
+              "why": {
+                "en": "Less thermal energy means slower motion.",
+                "es": "Menos energía térmica significa movimiento más lento."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "en": "They shrink.",
+                "es": "Se encogen."
+              },
+              "misconception": "particles-grow",
+              "why": {
+                "en": "Particles keep their size.",
+                "es": "Las partículas mantienen su tamaño."
+              }
+            },
+            {
+              "id": "c",
+              "text": {
+                "en": "They stop completely in any refrigerator.",
+                "es": "Se detienen por completo en cualquier refrigerador."
+              },
+              "misconception": "particles-stop",
+              "why": {
+                "en": "They still move, only slower.",
+                "es": "Siguen moviéndose, solo más despacio."
+              }
+            }
+          ]
+        }
+      ],
+      "task": {
+        "id": "s-independent",
+        "klu": "Explain",
+        "minWords": 18,
+        "prompt": {
+          "en": "Explain why the onion smell is weaker in the refrigerator.",
+          "es": "Explica por qué el olor de la cebolla es más débil en el refrigerador."
+        },
+        "links": [
+          "cause"
+        ],
+        "functionNote": {
+          "en": "An explanation tells why.",
+          "es": "Una explicación dice por qué."
+        },
+        "functionAsk": {
+          "en": "Join the observation to a cause.",
+          "es": "Une la observación con una causa."
+        },
+        "ideas": [
+          {
+            "id": "claim",
+            "kind": "content",
+            "any": [
+              "slower",
+              "weaker",
+              "less",
+              "slowly",
+              "fewer",
+              "mas lento",
+              "mas debil",
+              "menos",
+              "despacio"
+            ],
+            "label": {
+              "en": "State what the cold changes.",
+              "es": "Di qué cambia el frío."
+            },
+            "ask": {
+              "en": "What is different in the cold?",
+              "es": "¿Qué es distinto con el frío?"
+            }
+          },
+          {
+            "id": "why",
+            "kind": "reasoning",
+            "all": [
+              [
+                "particle*",
+                "particula*"
+              ],
+              [
+                "slower",
+                "slowly",
+                "less energy",
+                "less thermal energy",
+                "move less",
+                "fewer reach",
+                "mas lento",
+                "menos energia",
+                "despacio",
+                "se mueven menos"
+              ]
+            ],
+            "label": {
+              "en": "Connect it to how particles move.",
+              "es": "Relaciónalo con cómo se mueven las partículas."
+            },
+            "ask": {
+              "en": "How does cold change the particles' motion?",
+              "es": "¿Cómo cambia el frío el movimiento de las partículas?"
+            }
+          }
+        ],
+        "reasoningAsk": {
+          "en": "How does cold change the particles' motion?",
+          "es": "¿Cómo cambia el frío el movimiento de las partículas?"
+        },
+        "parts": [
+          {
+            "id": "claim",
+            "any": [
+              "slower",
+              "weaker",
+              "less",
+              "slowly",
+              "mas lento",
+              "mas debil",
+              "menos"
+            ],
+            "label": {
+              "en": "Claim",
+              "es": "Afirmación"
+            },
+            "ask": {
+              "en": "Start with your claim.",
+              "es": "Empieza con tu afirmación."
+            }
+          },
+          {
+            "id": "reasoning",
+            "any": [
+              "because",
+              "so",
+              "porque",
+              "asi que"
+            ],
+            "label": {
+              "en": "Reasoning",
+              "es": "Razonamiento"
+            },
+            "ask": {
+              "en": "Add your reason.",
+              "es": "Añade tu razón."
+            }
+          }
+        ],
+        "terms": [
+          {
+            "term": "particle",
+            "match": [
+              "particle*",
+              "particula*"
+            ]
+          },
+          {
+            "term": "temperature",
+            "match": [
+              "temperature*",
+              "temperatura*",
+              "cold",
+              "frio"
+            ]
+          },
+          {
+            "term": "thermal energy",
+            "match": [
+              "energy",
+              "energia*"
+            ]
+          },
+          {
+            "term": "motion",
+            "match": [
+              "motion",
+              "move*",
+              "moving",
+              "mueven",
+              "movimiento"
+            ]
+          }
+        ],
+        "termsMin": 2,
+        "misconceptions": [
+          {
+            "id": "particles-grow",
+            "signal": {
+              "all": [
+                [
+                  "particle*",
+                  "particula*"
+                ],
+                [
+                  "smaller",
+                  "shrink*",
+                  "encogen",
+                  "mas pequenas"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "particles-stop",
+            "signal": {
+              "any": [
+                "stop moving",
+                "stops moving",
+                "do not move at all",
+                "dejan de moverse",
+                "quietas"
+              ]
+            }
+          }
+        ],
+        "frames": {
+          "substantial": [],
+          "light": [],
+          "independent": []
+        },
+        "wordBank": {
+          "substantial": [],
+          "light": [],
+          "independent": []
+        }
+      }
+    }
+  },
+  "family": {
+    "learning": {
+      "en": "Your student is learning that everything is made of tiny moving pieces called particles, and that they move faster when they are warmer.",
+      "es": "Su estudiante está aprendiendo que todo está hecho de partes diminutas en movimiento llamadas partículas, y que se mueven más rápido cuando están calientes."
+    },
+    "picture": {
+      "en": "Think of people walking in a hallway. When they walk faster, they reach every corner sooner. Warm particles are like faster walkers.",
+      "es": "Piensen en personas caminando por un pasillo. Cuando caminan más rápido, llegan antes a cada rincón. Las partículas calientes son como caminantes más rápidos."
+    },
+    "conversation": [
+      {
+        "en": "When do you smell food the most at home? Why do you think so?",
+        "es": "¿Cuándo huelen más la comida en casa? ¿Por qué creen que es así?"
+      },
+      {
+        "en": "What would happen to the smell in a very cold room?",
+        "es": "¿Qué pasaría con el olor en un cuarto muy frío?"
+      },
+      {
+        "en": "How could we test it and change only one thing?",
+        "es": "¿Cómo podríamos probarlo cambiando una sola cosa?"
+      }
+    ],
+    "practice": [
+      {
+        "id": "f1",
+        "q": {
+          "en": "Draw particles in cold air and in warm air. Use arrows to show motion.",
+          "es": "Dibuja partículas en aire frío y en aire cálido. Usa flechas para mostrar el movimiento."
+        },
+        "check": {
+          "en": "Ask: which arrows are longer, and why?",
+          "es": "Pregunten: ¿qué flechas son más largas y por qué?"
+        }
+      },
+      {
+        "id": "f2",
+        "q": {
+          "en": "Why does a warm meal smell stronger than the same meal cold?",
+          "es": "¿Por qué una comida caliente huele más que la misma comida fría?"
+        },
+        "check": {
+          "en": "Listen for the word particles or a description of tiny pieces moving.",
+          "es": "Escuchen la palabra partículas o una descripción de partes diminutas que se mueven."
+        }
+      },
+      {
+        "id": "f3",
+        "q": {
+          "en": "Name one thing you would keep the same in a fair test.",
+          "es": "Nombra una cosa que mantendrías igual en una prueba justa."
+        },
+        "check": {
+          "en": "Any thing that stays the same is a good answer, such as distance or amount.",
+          "es": "Cualquier cosa que se mantenga igual es buena respuesta, como la distancia o la cantidad."
+        }
+      }
+    ],
+    "help": [
+      {
+        "en": "Ask questions and wait. You do not need to know the science answer.",
+        "es": "Hagan preguntas y esperen. No necesitan saber la respuesta de ciencias."
+      },
+      {
+        "en": "Your student can explain in any language you share.",
+        "es": "Su estudiante puede explicar en cualquier idioma que compartan."
+      },
+      {
+        "en": "Do not use a stove or hot water for this. Talking and drawing are enough.",
+        "es": "No usen la estufa ni agua caliente para esto. Basta con conversar y dibujar."
+      }
+    ]
+  },
+  "provenance": {
+    "authored": "2026-12-01",
+    "method": "Original investigation and tasks written for this platform with AI assistance. The simulation is a simplified teaching model.",
+    "rights": "Original content",
+    "researchBasis": [
+      "scaffold-fading",
+      "output-and-interaction",
+      "formative-feedback",
+      "transfer",
+      "udl",
+      "evidence-centered-design"
+    ]
+  },
+  "review": {
+    "status": "automated-checks-only",
+    "spanish": "machine-drafted-needs-review",
+    "reviewers": []
+  }
+}

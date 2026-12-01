@@ -288,7 +288,7 @@ export function printDocument(resource, { key = false, renderVisual = null, prev
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="${MLS_NAME}">
+<meta name="generator" content="${esc(r.brand || MLS_NAME)}">
 <title>${esc(title)}</title>
 <style>${BASE_CSS}${PRINT_CSS}</style>
 </head>
