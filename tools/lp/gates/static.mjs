@@ -289,7 +289,7 @@ export function validateUnit(u, errs) {
     if (u[f] == null || u[f] === "") errs.push(`${id}: missing ${f}`);
   if (u.id !== `${u.area}-${u.grade}-${u.slug}`)
     errs.push(`${id}: id must be <area>-<grade>-<slug>`);
-  if (!["CCSS", "NGSS", "C3", "CCSS-ELA"].includes(u.standard?.framework))
+  if (!["CCSS", "NGSS", "C3", "CCSS-ELA", "MCCRS"].includes(u.standard?.framework))
     errs.push(`${id}: bad standard framework`);
   if (!u.standard?.code || !u.standard?.text) errs.push(`${id}: standard needs code and text`);
   if (!ELD.has(u.eld) || !KLU.has(u.klu)) errs.push(`${id}: bad eld or klu`);

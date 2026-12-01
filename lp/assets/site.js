@@ -50,6 +50,16 @@ function applyLang(lang) {
   for (const n of $$("[data-es-note]")) n.hidden = lang !== "es";
   // Practice content is English on purpose; mark it so screen readers keep the English voice.
   for (const el of $$("[data-content-en]")) el.lang = "en";
+  // Math Fluency Lab deep links (same site, math/fluency-lab/lab.html) open in the Lab's own Spanish mode
+  // (confirmed app.js param: ?lang=es|en) while this page's interface is in Spanish, and drop back to English
+  // chrome's default (the Lab's own saved language) otherwise. Only lab.html reads this param; other Lab pages
+  // (family/, ratio-studio/, reality/) do not, so they are left alone.
+  for (const a of $$('a[href*="/math/fluency-lab/lab.html"]')) {
+    const url = new URL(a.getAttribute("href"), location.origin);
+    if (lang === "es") url.searchParams.set("lang", "es");
+    else url.searchParams.delete("lang");
+    a.setAttribute("href", `${url.pathname}${url.search}${url.hash}`);
+  }
   document.dispatchEvent(new CustomEvent("lp:lang", { detail: { lang } }));
 }
 $("[data-lang-toggle]")?.addEventListener("click", () => {
