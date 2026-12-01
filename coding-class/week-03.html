@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Week 3: Meteor Dodge</title><style>/* Arcade look: deep indigo cabinet, chunky candy buttons, one color per world. */
+@import url("/assets/fonts/fredoka-outfit-f72c72.css");
+:root {
+  --bg: #17324d;
+  --bg2: #102538;
+  --card: #fff;
+  --ink: #24323f;
+  --yellow: #f2c15b;
+  --coral: #e8604c;
+  --mint: #5ad1c4;
+  --sky: #4cc9ff;
+  --world: #e8604c;
+  --display: Fredoka, "Trebuchet MS", sans-serif;
+  --body: Fredoka, system-ui, sans-serif;
+  --mono: Menlo, Consolas, monospace;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font: 400 15.5px/1.5 var(--body);
+  color: #fff;
+  background: var(--bg) radial-gradient(#ffffff22 1.5px, transparent 1.6px) 0
+    0 / 26px 26px;
+}
+h1,
+h2 {
+  font-family: var(--display);
+  line-height: 1.15;
+  margin: 0;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 10px;
+  padding: 0.4em 0.85em;
+  background: #e6f2f4;
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: 0 3px 0 #0006;
+}
+button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0006;
+}
+button.go {
+  background: var(--mint);
+  font-weight: 700;
+}
+:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+
+header {
+  height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 16px;
+  background: var(--bg2);
+  border-bottom: 5px solid var(--world);
+}
+header h1 {
+  font-size: clamp(1.1rem, 2.2vw, 1.7rem);
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.back {
+  color: var(--yellow);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.xp-wrap {
+  text-align: right;
+  min-width: 190px;
+  color: var(--yellow);
+}
+.xpbar {
+  height: 10px;
+  background: #0007;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.xpfill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--yellow), var(--coral));
+  transition: width 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.layout {
+  display: grid;
+  /* MakeCode needs about 1000px or it shrinks the game preview */
+  grid-template-columns: clamp(285px, calc(100vw - 996px), 380px) minmax(0, 1fr);
+  height: calc(100vh - 62px);
+}
+aside {
+  overflow-y: auto;
+  padding: 12px;
+}
+main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.toolbar {
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg2);
+  flex-wrap: wrap;
+}
+.toolbar .grow {
+  flex: 1;
+}
+iframe#makecode {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #fff;
+  min-height: 300px;
+}
+.offline {
+  background: var(--yellow);
+  color: var(--ink);
+  padding: 8px 14px;
+}
+.offline p {
+  margin: 0;
+}
+
+.dots { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.dot { width: 29px; height: 29px; padding: 0; background: #ffffff26; color: #fff; font-weight: 700; font-size: .85rem; }
+.dot.done { background: #0f9d68; }
+.dot[aria-current="step"] { background: var(--yellow); color: var(--ink); transform: scale(1.12); }
+.card { background: var(--card); color: var(--ink); border-radius: 16px; padding: 16px; border-top: 8px solid var(--world); }
+.card.bonus { border-top-color: var(--yellow); background: #fffaf0; }
+.card h2 { font-size: 1.45rem; margin-bottom: 8px; }
+.card p { margin: 0 0 10px; }
+.card ol { padding-left: 22px; }
+.count { color: #12706d; font-weight: 700; }
+.where b { background: var(--yellow); border-radius: 5px; padding: 0 5px; white-space: nowrap; }
+pre.code { background: #10222f; color: #d8f6ff; border-radius: 10px; padding: 12px; font: 12.5px/1.6 var(--mono); white-space: pre-wrap; user-select: none; max-height: none; }
+pre.code span { display: block; padding-left: 2ch; text-indent: -2ch; overflow-wrap: anywhere; }
+.see { background: #e6f7ff; border-radius: 10px; padding: 8px 10px; }
+.waiting { color: #52606d; }
+.correct { background: #d9fbec; color: #08603f; font-weight: 700; font-size: 1.2rem; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; }
+.next { display: block; width: 100%; padding: .65em; font-size: 1.1rem; margin-bottom: 8px; }
+.help summary, .help summary { color: #12706d; margin-bottom: 8px; }
+.small { font-size: .85rem; color: #52606d; }
+.card input { width: 100%; margin: 4px 0 10px; border: 2px solid #b8ccd8; border-radius: 8px; padding: .4em .6em; }
+.choice { display: block; width: 100%; text-align: left; margin-bottom: 6px; }
+.choice.right { background: var(--mint); }
+.choice.wrong { background: #ffd5cc; }
+
+.confetti {
+  position: fixed;
+  top: -40px;
+  z-index: 50;
+  pointer-events: none;
+  animation: fall linear forwards;
+}
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(540deg);
+  }
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 74px;
+  transform: translateX(-50%);
+  z-index: 60;
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 700;
+  padding: 10px 22px;
+  border-radius: 30px;
+  box-shadow: 0 6px 24px #0008;
+  animation: pop 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@keyframes pop {
+  from {
+    transform: translateX(-50%) scale(0.4);
+  }
+}
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  iframe#makecode {
+    height: 640px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Game-select menu */
+.menu {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+.menu > h1 {
+  font-size: clamp(2.4rem, 7vw, 4.6rem);
+  color: var(--yellow);
+  text-shadow: 5px 5px 0 var(--coral);
+}
+.rank {
+  display: inline-block;
+  background: var(--bg2);
+  border: 3px solid var(--sky);
+  border-radius: 14px;
+  padding: 8px 16px;
+  margin: 14px 0 0;
+  font-size: 1.1rem;
+}
+.world h2 {
+  margin: 34px 0 12px;
+  font-size: 1.7rem;
+  color: var(--w);
+}
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+.game {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 16px;
+  overflow: hidden;
+  text-decoration: none;
+  border-bottom: 8px solid var(--w);
+  transition: transform 0.15s;
+}
+.game:hover {
+  transform: translateY(-6px) rotate(-0.6deg);
+}
+.game .art {
+  aspect-ratio: 4 / 3;
+  background: #000;
+  display: grid;
+  place-items: center;
+  font-size: 4.5rem;
+}
+.game .art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.game div.info {
+  padding: 10px 14px 12px;
+}
+.game b {
+  display: block;
+  font-size: 1.15rem;
+}
+.game small {
+  display: block;
+  color: #52606d;
+}
+.game .stars {
+  color: #0f9d68;
+  font-weight: 700;
+}
+
+/* Start screen, power codes and victory */
+.overlay { position: fixed; inset: 0; z-index: 40; background: #0a1a28e8; display: grid; place-items: center; padding: 16px; overflow: auto; }
+.briefing { width: min(880px, 100%); max-height: 100%; overflow: auto; background: var(--bg2); border: 5px solid var(--yellow); border-radius: 22px; padding: 18px 24px; box-shadow: 0 0 60px #f2c15b88; animation: zoom .4s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes zoom { from { transform: scale(.6); opacity: 0; } }
+.briefing.center { text-align: center; width: min(620px, 100%); }
+.briefing h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); color: var(--yellow); text-shadow: 3px 3px 0 var(--coral); }
+.briefing h3 { margin: 12px 0 6px; font-size: 1.1rem; }
+.briefing p { margin: 8px 0; font-size: 1.1rem; }
+.story { display: flex; gap: 20px; align-items: center; }
+.story img { width: 270px; image-rendering: pixelated; border: 4px solid #fff; border-radius: 14px; }
+.dare { color: var(--mint); font-weight: 700; }
+.giant { font-size: 5.5rem; line-height: 1; }
+.bounce { animation: bounce 1s ease-in-out infinite alternate; }
+@keyframes bounce { to { transform: translateY(-18px) rotate(8deg); } }
+.picks { display: flex; gap: 12px; flex-wrap: wrap; }
+.pick { width: 112px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: #ffffff1f; color: #fff; border: 3px solid transparent; font-size: .85rem; }
+.pick[aria-pressed="true"] { border-color: var(--yellow); background: #ffffff40; transform: translateY(-4px) scale(1.06); }
+canvas.sprite { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; }
+.start { display: block; margin: 18px auto 0; font-size: 1.4rem; padding: .6em 2em; }
+.powers { margin-top: 14px; }
+.powers h3 { margin: 0 0 8px; color: var(--yellow); font-size: 1.1rem; }
+.power { background: linear-gradient(135deg, #1f6f78, #17496b); border: 2px solid var(--yellow); border-radius: 12px; padding: 8px 12px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 4px; }
+.power.locked { background: #ffffff14; border: 2px dashed #ffffff55; opacity: .75; }
+.power.on { box-shadow: 0 0 16px var(--mint); border-color: var(--mint); }
+.power button { align-self: flex-start; background: var(--yellow); font-weight: 700; }
+.power summary { cursor: pointer; font-size: .85rem; opacity: .85; }
+@media (max-width: 700px) { .story { flex-direction: column; } }
+</style>  <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
+  <link rel="stylesheet" href="/shared/save-resume/save-resume-styles.css?v=20260714-v2">
+  <!-- nsr-injected:end -->
+</head><body><script>/* Core: DOM helpers, saving, sounds, confetti and XP ranks. */
+const CL = (window.CodeLab = {});
+/* MakeCode sprite colors 0-15, matched to the site brand (no purple). */
+CL.PALETTE = ["#000000", "#ffffff", "#ff2121", "#ff9a8b", "#ff8135", "#fff609", "#249ca3", "#78dc52", "#003fad", "#87f2ff", "#0f8a68", "#8a9aa4", "#3f5566", "#e5cdc4", "#91463d", "#000000"];
+
+CL.el = function (tag, attrs, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else if (k === "class") node.className = v;
+    else if (k === "html") node.innerHTML = v;
+    else node.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid !== null && kid !== undefined && kid !== false) node.append(kid);
+  }
+  return node;
+};
+
+/* Saving. Storage can be blocked on some school devices, so every call is guarded. */
+CL.makeStore = function (key) {
+  let data = {};
+  try {
+    data = JSON.parse(localStorage.getItem(key)) || {};
+  } catch (e) {
+    data = {};
+  }
+  return {
+    get: (k, fallback) => (k in data ? data[k] : fallback),
+    set(k, v) {
+      data[k] = v;
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch (e) {
+        /* keep in memory */
+      }
+    },
+  };
+};
+
+let audio = null;
+CL.muted = false;
+CL.jingle = function (notes) {
+  if (CL.muted) return;
+  try {
+    audio = audio || new AudioContext();
+    (notes || [523, 659, 784, 1047]).forEach((freq, i) => {
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      const at = audio.currentTime + i * 0.09;
+      osc.type = "square";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.06, at);
+      gain.gain.exponentialRampToValueAtTime(0.001, at + 0.16);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(at);
+      osc.stop(at + 0.17);
+    });
+  } catch (e) {
+    /* sound is optional */
+  }
+};
+
+CL.confetti = function (symbols) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const set = symbols || ["🎉", "⭐", "🟨", "🟦", "🟩", "✨"];
+  for (let i = 0; i < 60; i++) {
+    const bit = CL.el(
+      "span",
+      { class: "confetti", "aria-hidden": "true" },
+      set[i % set.length],
+    );
+    bit.style.left = Math.random() * 100 + "vw";
+    bit.style.animationDelay = Math.random() * 0.5 + "s";
+    bit.style.animationDuration = 1.6 + Math.random() * 1.4 + "s";
+    bit.style.fontSize = 12 + Math.random() * 22 + "px";
+    document.body.append(bit);
+    setTimeout(() => bit.remove(), 3800);
+  }
+};
+
+CL.toast = function (message) {
+  const box = CL.el("div", { class: "toast", role: "status" }, message);
+  document.body.append(box);
+  setTimeout(() => box.remove(), 3200);
+};
+
+CL.RANKS = [
+  [0, "Rookie"],
+  [500, "Coder"],
+  [1500, "Game Maker"],
+  [3500, "Code Wizard"],
+  [6000, "Arcade Legend"],
+];
+CL.rank = (xp) => CL.RANKS.filter(([need]) => xp >= need).pop()[1];
+
+/* Step checking: a step is done when its code appears in the student's code.
+   Spaces, comments, numbers and the words inside quotes are ignored, so students can customize. */
+CL.norm = (code) => code
+  .replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`[^`]*`/g, (m) => (m[0] === "/" ? "" : '""'))
+  .replace(/\d+(\.\d+)?/g, "#")
+  .replace(/[\s;]/g, "");
+CL.stepDone = (step, code) => CL.norm(code).includes(CL.norm(step.code));
+
+/* Puts a step's code under its "// STEP n" comment (used by "Add it for me"). */
+CL.insert = function (code, marker, snippet) {
+  const found = code.match(new RegExp("^([ \\t]*)//[^\\n]*?\\b" + marker + "\\b[^\\n]*$", "m"));
+  if (!found) return code.replace(/\n*$/, "\n") + snippet + "\n";
+  const end = found.index + found[0].length;
+  const block = snippet.split("\n").map((line) => found[1] + line).join("\n");
+  return code.slice(0, end) + "\n" + block + code.slice(end);
+};
+
+/* The fun layer: mission start screen with hero picker, unlockable power codes
+   and the victory screen. */
+(function () {
+  const el = CL.el;
+  /* Same colors the games use (set in core.js). */
+  const PALETTE = ["", ...CL.PALETTE.slice(1)];
+
+  /* Draws an img`...` literal so students can see each character choice. */
+  CL.art = function (literal) {
+    const rows = literal
+      .split("`")[1]
+      .trim()
+      .split("\n")
+      .map((r) => r.trim().split(/\s+/));
+    const canvas = el("canvas", {
+      width: rows[0].length,
+      height: rows.length,
+      class: "sprite",
+    });
+    const ctx = canvas.getContext("2d");
+    rows.forEach((row, y) =>
+      row.forEach((c, x) => {
+        const color = PALETTE[parseInt(c, 16)];
+        if (color) {
+          ctx.fillStyle = color;
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }),
+    );
+    return canvas;
+  };
+
+  /* Swaps the chosen pictures into the program's art variables. */
+  CL.dress = function (week, code, picks) {
+    return week.skins.reduce((out, skin) => {
+      const choice = skin.choices[picks[skin.var] || 0];
+      return out.replace(
+        new RegExp("(let " + skin.var + "\\s*=\\s*)img`[^`]*`"),
+        (all, start) => start + choice.art,
+      );
+    }, code);
+  };
+
+  CL.startScreen = function (week, picks, onStart) {
+    const chosen = { ...picks };
+    const rows = week.skins.map((skin) => {
+      const buttons = skin.choices.map((choice, i) =>
+        el(
+          "button",
+          {
+            type: "button",
+            class: "pick",
+            "aria-pressed": String((chosen[skin.var] || 0) === i),
+            onclick: () => {
+              chosen[skin.var] = i;
+              buttons.forEach((b, j) =>
+                b.setAttribute("aria-pressed", String(i === j)),
+              );
+              CL.jingle([440 + i * 110, 660 + i * 110]);
+            },
+          },
+          CL.art(choice.art),
+          el("span", {}, choice.name),
+        ),
+      );
+      return el(
+        "div",
+        {},
+        el("h3", {}, skin.label),
+        el("div", { class: "picks" }, buttons),
+      );
+    });
+    const screen = el(
+      "div",
+      {
+        class: "overlay",
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-label": "Mission briefing",
+      },
+      el(
+        "div",
+        { class: "briefing" },
+        el(
+          "div",
+          { class: "story" },
+          week.shot
+            ? el("img", { src: week.shot, alt: "The game you will build" })
+            : el("div", { class: "giant" }, week.emoji),
+          el(
+            "div",
+            {},
+            el("h2", {}, week.emoji + " " + week.game),
+            el("p", {}, week.pitch),
+            el("p", { class: "dare" }, "🏁 Challenge: " + week.challenge),
+          ),
+        ),
+        rows,
+        el(
+          "button",
+          {
+            type: "button",
+            class: "go start",
+            onclick: () => {
+              screen.remove();
+              CL.jingle();
+              onStart(chosen);
+            },
+          },
+          "START CODING ▶",
+        ),
+      ),
+    );
+    document.body.append(screen);
+  };
+
+  /* Power codes: one unlocks for every finished step. Tap to drop it into the game. */
+  CL.powers = function (week, game) {
+    const unlocked = week.steps.filter((s, i) => game.done(i)).length;
+    const cards = week.powers.map((power, i) => {
+      if (i >= unlocked)
+        return el(
+          "div",
+          { class: "power locked" },
+          el("b", {}, "🔒 Secret power"),
+          el("small", {}, "Finish step " + (i + 1)),
+        );
+      const block = "// POWER: " + power.name + "\n" + power.code;
+      const on = game.code().includes(block);
+      return el(
+        "div",
+        { class: "power" + (on ? " on" : "") },
+        el("b", {}, power.emoji + " " + power.name),
+        el("small", {}, power.does),
+        el(
+          "button",
+          {
+            type: "button",
+            onclick: () => {
+              if (on)
+                return game.load(
+                  game
+                    .code()
+                    .replace(block, "")
+                    .replace(/\n{3,}/g, "\n\n"),
+                );
+              game
+                .load(game.code().replace(/\n*$/, "\n\n") + block + "\n")
+                .then(() => game.play());
+              CL.jingle([330, 440, 554, 659, 880]);
+              CL.confetti([power.emoji, "⚡", "✨"]);
+            },
+          },
+          on ? "Turn off" : "⚡ Zap it in",
+        ),
+        el(
+          "details",
+          {},
+          el("summary", {}, "See the code"),
+          el("pre", {}, power.code),
+        ),
+      );
+    });
+    return el(
+      "section",
+      { class: "powers" },
+      el(
+        "h3",
+        {},
+        "⚡ Power codes " +
+          Math.min(unlocked, cards.length) +
+          "/" +
+          cards.length,
+      ),
+      cards,
+    );
+  };
+
+  CL.victory = function (week, onBonus) {
+    const screen = el(
+      "div",
+      {
+        class: "overlay",
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-label": "Game complete",
+      },
+      el(
+        "div",
+        { class: "briefing center" },
+        el("div", { class: "giant bounce" }, "🏆"),
+        el("h2", {}, "YOU BUILT " + week.game.toUpperCase() + "!"),
+        el("p", { class: "dare" }, "🏁 Challenge: " + week.challenge),
+        el(
+          "p",
+          {},
+          "All your power codes are unlocked. Bonus levels are open.",
+        ),
+        el(
+          "button",
+          {
+            type: "button",
+            class: "go start",
+            onclick: () => {
+              screen.remove();
+              onBonus();
+            },
+          },
+          "BRING ON THE BONUS 👑",
+        ),
+      ),
+    );
+    document.body.append(screen);
+    [0, 700, 1400].forEach((ms) =>
+      setTimeout(() => CL.confetti(["🏆", "🎮", "⭐", "🔥", week.emoji]), ms),
+    );
+    CL.jingle([392, 523, 659, 784, 659, 784, 1047, 784, 1047]);
+  };
+})();
+
+/* One week's game: one coding step at a time on the left, the real MakeCode Arcade editor
+   on the right. The page is MakeCode's "controller", so each student's project is saved here. */
+(function () {
+  const el = CL.el;
+  const EDITOR = "https://arcade.makecode.com/";
+  const project = (name, code) => ({
+    "main.ts": code,
+    "main.blocks": "",
+    "README.md": "",
+    "pxt.json": JSON.stringify({
+      name,
+      palette: CL.PALETTE,
+      dependencies: { device: "*" },
+      files: ["main.blocks", "main.ts", "README.md"],
+      preferredEditor: "tsprj",
+    }),
+  });
+
+  CL.start = function (week) {
+    const store = CL.makeStore("codelab.steps.week" + week.num);
+    const steps = week.steps
+      .map((s, i) => ({
+        ...s,
+        marker: "STEP " + (i + 1),
+        label: "Step " + (i + 1),
+        xp: 100,
+      }))
+      .concat(
+        week.bonus.map((s, i) => ({
+          ...s,
+          marker: "BONUS " + (i + 1),
+          label: "Bonus " + (i + 1),
+          xp: 150,
+          bonus: true,
+        })),
+      );
+    const quizAt = steps.length;
+    const turnInAt = steps.length + 1;
+    const done = new Set(store.get("done", []));
+    let picks = store.get("picks", {});
+    let code = store.get("code", CL.dress(week, week.starter, picks));
+    let at = Math.min(store.get("at", 0), turnInAt);
+    let imported = false;
+    let started = false;
+    const waiting = {};
+    let loadedResolve;
+    const loaded = new Promise((r) => (loadedResolve = r));
+    const frame = el("iframe", {
+      id: "makecode",
+      title: "MakeCode Arcade code editor",
+      allow: "autoplay; fullscreen; clipboard-read; clipboard-write; gamepad",
+    });
+
+    /* ---- talking to the editor ---- */
+    function send(action, extra) {
+      const id = action + "-" + Math.random().toString(36).slice(2);
+      return new Promise((resolve) => {
+        waiting[id] = resolve;
+        frame.contentWindow.postMessage(
+          { type: "pxteditor", id, action, response: true, ...extra },
+          "*",
+        );
+      });
+    }
+    async function load(source) {
+      imported = false;
+      code = source;
+      store.set("code", source);
+      await send("importproject", {
+        project: { text: project(week.game, source) },
+      });
+      imported = true;
+      loadedResolve();
+      check();
+    }
+    window.addEventListener("message", (event) => {
+      if (event.source !== frame.contentWindow) return;
+      const m = event.data || {};
+      if (m.type === "pxteditor" && waiting[m.id]) {
+        waiting[m.id](m);
+        delete waiting[m.id];
+        return;
+      }
+      if (m.type !== "pxthost") return;
+      if (m.action === "workspacesync")
+        frame.contentWindow.postMessage(
+          { ...m, projects: [], success: true },
+          "*",
+        );
+      if (m.action === "editorcontentloaded" && !started) {
+        started = true;
+        offline.hidden = true;
+        load(code);
+      }
+      const text =
+        m.action === "workspacesave" && imported && m.project && m.project.text;
+      if (text && text["main.ts"]) {
+        code = text["main.ts"];
+        store.set("code", code);
+        check();
+      }
+    });
+
+    /* ---- progress ---- */
+    const total = steps.reduce((n, s) => n + s.xp, 0);
+    const xpBar = el("div", { class: "xpfill" });
+    const xpText = el("b");
+    const dots = el("nav", { class: "dots", "aria-label": "Steps" });
+    const card = el("div", { class: "card" });
+    const powers = el("div");
+    let game = null;
+    function paintTop() {
+      const xp = steps.reduce((n, s, i) => n + (done.has(i) ? s.xp : 0), 0);
+      xpBar.style.width = Math.round((xp / total) * 100) + "%";
+      xpText.textContent = "⭐ " + xp + " XP";
+      store.set("xp", xp);
+      if (game) powers.replaceChildren(CL.powers(week, game));
+      dots.replaceChildren(
+        ...steps.map((s, i) => dot(i, s.bonus ? "👑" : String(i + 1), s.label)),
+        dot(quizAt, "❓", "Brain check"),
+        dot(turnInAt, "📬", "Turn it in"),
+      );
+    }
+    function dot(i, text, label) {
+      return el(
+        "button",
+        {
+          type: "button",
+          class: "dot" + (done.has(i) ? " done" : ""),
+          title: label,
+          "aria-label": label,
+          "aria-current": i === at ? "step" : null,
+          onclick: () => show(i),
+        },
+        done.has(i) ? "✓" : text,
+      );
+    }
+    function complete(i) {
+      if (done.has(i)) return;
+      done.add(i);
+      store.set("done", [...done]);
+      CL.jingle();
+      CL.confetti();
+      CL.toast(steps[i].label + " done!  +" + steps[i].xp + " XP");
+      if (i === week.steps.length - 1) setTimeout(() => CL.victory(week, () => show(week.steps.length)), 1200);
+      paintTop();
+      if (i === at) show(at);
+    }
+    function check() {
+      steps.forEach((s, i) => CL.stepDone(s, code) && complete(i));
+      if (game) powers.replaceChildren(CL.powers(week, game));
+    }
+
+    /* ---- the step card ---- */
+    function stepCard(i) {
+      const s = steps[i];
+      const finished = done.has(i);
+      const where = el("p", {
+        class: "where",
+        html: "Type this under the line that says <b>// " + s.marker + "</b>",
+      });
+      const help = el(
+        "details",
+        { class: "help" },
+        el("summary", {}, "🆘 I'm stuck"),
+        s.tip ? el("p", {}, s.tip) : null,
+        el(
+          "p",
+          {},
+          "Check capital letters, ( ) and { }. A red squiggle shows where the mistake is.",
+        ),
+        el(
+          "button",
+          {
+            type: "button",
+            onclick: () => {
+              if (!CL.stepDone(s, code))
+                load(CL.insert(code, s.marker, s.code));
+            },
+          },
+          "Add this step for me",
+        ),
+      );
+      return [
+        el(
+          "p",
+          { class: "count" },
+          s.bonus ? "👑 " + s.label : s.label + " of " + week.steps.length,
+        ),
+        el("h2", {}, s.title),
+        el("p", { class: "does" }, s.does),
+        where,
+        el("pre", { class: "code" }, s.code.split("\n").map((line) => el("span", { style: "margin-left:" + (line.length - line.trimStart().length) + "ch" }, line.trimStart()))),
+        el("p", { class: "see" }, el("b", {}, "▶ Press Play. "), s.see),
+        finished
+          ? el("div", { class: "correct" }, "✅ Correct!")
+          : el("p", { class: "waiting" }, "Waiting for your code…"),
+        finished
+          ? el(
+              "button",
+              { type: "button", class: "go next", onclick: () => show(i + 1) },
+              i + 1 === week.steps.length ? "Next: bonus →" : "Next step →",
+            )
+          : help,
+      ];
+    }
+
+    const answers = store.get("answers", {});
+    function quizCard() {
+      return [
+        el("h2", {}, "❓ Brain check"),
+        week.quiz.map((q, qi) => {
+          const why = el("p", { class: "small" });
+          const buttons = q.choices.map((c, ci) =>
+            el(
+              "button",
+              {
+                type: "button",
+                class: "choice",
+                onclick: () => {
+                  if (!(qi in answers)) {
+                    answers[qi] = ci;
+                    store.set("answers", answers);
+                  }
+                  buttons.forEach((b) => b.classList.remove("wrong"));
+                  const right = ci === q.answer;
+                  buttons[ci].classList.add(right ? "right" : "wrong");
+                  why.textContent = right
+                    ? "Yes! " + q.why
+                    : "Not yet. Try again.";
+                  if (right) {
+                    CL.jingle([659, 880]);
+                    buttons.forEach((b) => (b.disabled = true));
+                  }
+                },
+              },
+              c,
+            ),
+          );
+          return el(
+            "div",
+            {},
+            el("p", {}, el("b", {}, qi + 1 + ". " + q.q)),
+            buttons,
+            why,
+          );
+        }),
+        el(
+          "button",
+          { type: "button", class: "go next", onclick: () => show(turnInAt) },
+          "Next: turn it in →",
+        ),
+      ];
+    }
+
+    function turnInCard() {
+      const nameBox = el("input", {
+        type: "text",
+        id: "student",
+        placeholder: "First name and last initial",
+      });
+      nameBox.value = store.get("name", "");
+      nameBox.addEventListener("input", () => store.set("name", nameBox.value));
+      const file = (ending) =>
+        "week" +
+        week.num +
+        "-" +
+        (nameBox.value.trim().replace(/\W+/g, "-") || "my") +
+        ending;
+      const save = (name, text, kind) =>
+        el("a", {
+          href: URL.createObjectURL(new Blob([text], { type: kind })),
+          download: name,
+        }).click();
+      return [
+        el("h2", {}, "📬 Turn it in"),
+        el(
+          "ol",
+          {},
+          el("li", {}, "Type your name."),
+          el("li", {}, "Press Download my report."),
+          el("li", {}, "Attach the file to your class assignment."),
+        ),
+        el("label", { for: "student" }, "Your name"),
+        nameBox,
+        el(
+          "button",
+          {
+            type: "button",
+            class: "go next",
+            onclick: () =>
+              save(file("-report.html"), report(nameBox.value), "text/html"),
+          },
+          "Download my report",
+        ),
+        el(
+          "button",
+          {
+            type: "button",
+            onclick: () => save(file("-game.ts"), code, "text/plain"),
+          },
+          "Download my game code",
+        ),
+      ];
+    }
+    function report(name) {
+      const esc = (t) =>
+        String(t).replace(
+          /[&<>]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c],
+        );
+      const score = week.quiz.filter((q, i) => answers[i] === q.answer).length;
+      return (
+        "<!doctype html><meta charset='utf-8'><title>Coding Class report</title><body style='font-family:sans-serif;max-width:800px;margin:30px auto'><h1>Week " +
+        week.num +
+        ": " +
+        esc(week.game) +
+        "</h1><p><b>Name:</b> " +
+        esc(name || "________") +
+        " &nbsp; <b>Date:</b> " +
+        new Date().toLocaleDateString() +
+        " &nbsp; <b>Brain check first try:</b> " +
+        score +
+        "/" +
+        week.quiz.length +
+        "</p><ul>" +
+        steps
+          .map(
+            (s, i) =>
+              "<li>" +
+              (done.has(i) ? "✅" : "⬜") +
+              " " +
+              s.label +
+              ": " +
+              esc(s.title) +
+              "</li>",
+          )
+          .join("") +
+        "</ul><h2>My code</h2><pre style='background:#f2f4f8;padding:12px;white-space:pre-wrap'>" +
+        esc(code.replace(/img`[^`]*`/g, "img`(art)`")) +
+        "</pre>"
+      );
+    }
+
+    function show(i) {
+      at = Math.max(0, Math.min(turnInAt, i));
+      store.set("at", at);
+      const content =
+        at === quizAt
+          ? quizCard()
+          : at === turnInAt
+            ? turnInCard()
+            : stepCard(at);
+      card.replaceChildren(...content.flat().filter(Boolean));
+      card.classList.toggle("bonus", !!(steps[at] && steps[at].bonus));
+      paintTop();
+      side.scrollTop = 0;
+    }
+
+    /* ---- layout ---- */
+    const toolbar = el(
+      "div",
+      { class: "toolbar" },
+      el(
+        "button",
+        { type: "button", class: "go", onclick: () => send("startsimulator") },
+        "▶ Play",
+      ),
+      el(
+        "button",
+        { type: "button", onclick: () => send("switchjavascript") },
+        "⌨️ Code",
+      ),
+      el(
+        "button",
+        { type: "button", onclick: () => send("switchblocks") },
+        "🧩 See as blocks",
+      ),
+      el("button", { type: "button", onclick: () => briefing() }, "🎨 Change hero"),
+      el("span", { class: "grow" }),
+      el(
+        "button",
+        {
+          type: "button",
+          "aria-label": "Sounds on or off",
+          onclick: (e) => {
+            CL.muted = !CL.muted;
+            e.target.textContent = CL.muted ? "🔇" : "🔊";
+          },
+        },
+        "🔊",
+      ),
+      el(
+        "button",
+        {
+          type: "button",
+          onclick: () => {
+            if (confirm("Erase your code for this week and start again?")) load(CL.dress(week, week.starter, picks));
+          },
+        },
+        "↺ Start over",
+      ),
+    );
+    const offline = el(
+      "div",
+      { class: "offline", hidden: true },
+      el(
+        "p",
+        {},
+        "The code editor is not loading. Check the internet, then reload the page. If it is blocked, tell your teacher. ",
+      ),
+      el(
+        "a",
+        { href: EDITOR, target: "_blank", rel: "noopener" },
+        "Open MakeCode Arcade in a new tab",
+      ),
+    );
+    const side = el("aside", {}, dots, card, powers);
+    game = {
+      done: (i) => done.has(i),
+      code: () => code,
+      load,
+      play: () => send("startsimulator"),
+    };
+    function briefing() {
+      CL.startScreen(week, picks, (chosen) => {
+        /* Only repaint pictures whose choice changed, so hand-drawn art is never overwritten. */
+        const changed = week.skins.filter((skin) => (chosen[skin.var] || 0) !== (picks[skin.var] || 0));
+        picks = chosen;
+        store.set("picks", picks);
+        store.set("begun", true);
+        const dressed = CL.dress({ skins: changed }, code, picks);
+        if (dressed !== code) { if (imported) load(dressed); else code = dressed; }
+      });
+    }
+    document.body.append(
+      el(
+        "header",
+        {},
+        el("a", { href: "index.html", class: "back" }, "🕹 All games"),
+        el("h1", {}, week.emoji + " Week " + week.num + ": " + week.game),
+        el(
+          "div",
+          { class: "xp-wrap" },
+          xpText,
+          el("div", { class: "xpbar" }, xpBar),
+        ),
+      ),
+      el(
+        "div",
+        { class: "layout" },
+        side,
+        el("main", {}, toolbar, offline, frame),
+      ),
+    );
+    document.documentElement.style.setProperty("--world", week.color);
+    show(at);
+    if (!store.get("begun", false)) briefing();
+    frame.src = EDITOR + "?controller=1";
+    setTimeout(() => {
+      if (!started) offline.hidden = false;
+    }, 30000);
+
+    /* Hooks for the build's automated play test. */
+    CL.test = { loaded, send, load, code: () => code, show };
+  };
+})();
+
+CL.start({"num": 3, "game": "Meteor Dodge", "emoji": "☄️", "pitch": "You pilot a tiny rocket through a storm of grumpy meteors. Every few seconds they fall faster. How long can you stay alive?", "starter": "// THE ART is already drawn. Click the little palette icon to change it!\nlet shipArt = img`\n    . . . . . . . f f . . . . . . .\n    . . . . . . f 2 2 f . . . . . .\n    . . . . . f 2 3 2 2 f . . . . .\n    . . . . . f 2 2 2 2 f . . . . .\n    . . . . f 1 1 1 1 1 1 f . . . .\n    . . . . f 1 f f f f 1 f . . . .\n    . . . . f f 9 1 9 9 f f . . . .\n    . . . . f f 9 9 9 9 f f . . . .\n    . . . . f 1 f f f f b f . . . .\n    . . . f f 1 1 1 1 b b f f . . .\n    . . f 2 f 1 1 1 1 b b f 2 f . .\n    . f 2 2 f 1 1 1 b b b f 2 2 f .\n    . f 2 2 f f f f f f f f 2 2 f .\n    . f f f . f 4 5 5 4 f . f f f .\n    . . . . . . 4 5 5 4 . . . . . .\n    . . . . . . . 4 4 . . . . . . .\n`\nlet rockArt = img`\n    . . . . . . 4 . . . . . . . . .\n    . . . . 4 . 4 4 . . 4 . . . . .\n    . . . . 4 4 5 4 . 4 4 . . . . .\n    . . . . 2 4 5 5 4 4 2 . . . . .\n    . . . 2 4 4 5 5 5 4 4 2 . . . .\n    . . . 2 e e e e e e 2 . . . . .\n    . . e e d d e e e e e e . . . .\n    . e f f e e e e e f f e e . . .\n    . e e 1 1 f e f 1 1 e e e . . .\n    . e e 1 f e e e f 1 e e c . . .\n    . e e e e e e e e e e e c . . .\n    . e c e e f f f e e e c c . . .\n    . . c e f e e e f e c c . . . .\n    . . . c e e e e e c c . . . . .\n    . . . . c c c c c . . . . . . .\n    . . . . . . . . . . . . . . . .\n`\nlet cometArt = img`\n    4 . . . . . 4 . . . . . . . . . . . . . . . . .\n    . 4 . . . . 4 . . . . . . . . . . . . . . . . .\n    . . 4 . . . . . . . . . . . . . . . . . . . . .\n    . . . . . . . 2 2 2 2 2 . . . . . . . . . . . .\n    . . . . . . 2 2 4 4 f f f f f f f . . . . . . .\n    . . . . . 2 4 4 f f f e e e e e f f f . . . . .\n    4 4 . . 2 4 4 f f e e e e e e e e e f f . . . .\n    . . . 2 2 4 f e d d d e e e e e e e e e f . . .\n    . . . 2 4 f f d d d d d e e e e e e e e f f . .\n    . . . 2 4 f e d d d d d e e e e e e e e e f . .\n    . . . 2 f f e d f f d d e e e e f f e e e f f .\n    . . . 2 f e e e d d f f e e f f e e e e e c f .\n    . . . . f e e e e e e e e e e e e e e e c c f .\n    . . . . f e e e e 1 1 1 e e 1 1 1 e e c c c f .\n    . . . . f e e e e 1 f 1 e e 1 f 1 e c c c c f .\n    . . . . f e e e e e e e e e e e e c c c c c f .\n    . . . . f f e e e e e e e e e e c c c c c f f .\n    . . . . . f e e e e e f f f f c c c c c c f . .\n    . . . . . f f e e e f 1 f f 1 f c c c c f f . .\n    . . . . . . f e e f e e e c c c f c c c f . . .\n    . . . . . . . f f e e e c c c c c c f f . . . .\n    . . . . . . . . f f f c c c c c f f f . . . . .\n    . . . . . . . . . . f f f f f f f . . . . . . .\n    . . . . . . . . . . . . . . . . . . . . . . . .\n`\nlet starArt = img`\n    . . . . . 5 5 . . . . .\n    . . . . . 5 5 . . . . .\n    . . . . 5 1 5 5 . . . .\n    5 5 5 5 1 5 5 5 5 5 5 5\n    . 5 5 5 5 5 5 5 5 5 4 .\n    . . 5 5 f 5 5 f 5 4 . .\n    . . 5 5 f 5 5 f 5 4 . .\n    . . 5 3 5 5 5 5 3 4 . .\n    . . 5 5 5 f f 5 5 4 . .\n    . 5 5 5 5 4 4 5 5 5 4 .\n    . 5 5 4 . . . . 4 5 4 .\n    5 4 4 . . . . . . 4 4 4\n`\n// THE SETUP paints deep space and gives you 3 bombs. No typing here.\nlet space = image.create(160, 120)\nspace.fill(15)\nfor (let i = 0; i < 60; i++) {\n    space.setPixel(randint(0, 159), randint(0, 119), randint(11, 12))\n}\nspace.fillCircle(134, 30, 17, 8)\nspace.fillCircle(130, 26, 11, 6)\nspace.fillCircle(126, 22, 4, 9)\nspace.drawLine(108, 40, 159, 22, 13)\nspace.drawLine(108, 41, 159, 23, 11)\nspace.fillCircle(22, 78, 7, 10)\nspace.fillCircle(20, 76, 3, 3)\nscene.setBackgroundImage(space)\neffects.starField.startScreenEffect()\nlet bombs = 3\n\n// STEP 1: launch your ship\n\n// STEP 2: meteor shower\n\n// STEP 3: three lives\n\n// STEP 4: survival score\n\n// STEP 5: speed up\n\n// STEP 6: giant comets\n\n// STEP 7: red alert\n\n// BONUS 1: gold stars\n\n// BONUS 2: grab the stars\n\n// BONUS 3: nova bomb\n", "steps": [{"title": "Launch your ship", "code": "let ship = sprites.create(shipArt, SpriteKind.Player)\ncontroller.moveSprite(ship, 100, 100)\nship.setStayInScreen(true)\nship.y = 100", "does": "Creates your rocket, lets the arrow keys fly it and keeps it on the screen.", "see": "Your ship appears in space. Click the game, then fly with the arrow keys."}, {"title": "Meteor shower", "code": "let speed = 40\ngame.onUpdateInterval(500, function () {\n    let rock = sprites.createProjectileFromSide(rockArt, 0, speed)\n    rock.x = randint(8, 152)\n    rock.setKind(SpriteKind.Enemy)\n})", "does": "Makes a variable called speed. Every half second a meteor falls at that speed.", "see": "Meteors rain down in random places.", "tip": "The last line is a curly brace then a round bracket: })"}, {"title": "Three lives", "code": "info.setLife(3)\nsprites.onOverlap(SpriteKind.Player, SpriteKind.Enemy, function (sprite, otherSprite) {\n    otherSprite.destroy(effects.fire, 200)\n    info.changeLifeBy(-1)\n    scene.cameraShake(5, 300)\n})", "does": "Gives you 3 lives. A crash burns the meteor, takes a life and shakes the screen.", "see": "Hearts at the top. Fly into a meteor and feel it!", "tip": "otherSprite is the meteor. sprite is your ship."}, {"title": "Survival score", "code": "game.onUpdateInterval(1000, function () {\n    info.changeScoreBy(1)\n})", "does": "Every second you stay alive, you get 1 point.", "see": "Your score climbs. Longer life, bigger score."}, {"title": "Speed up!", "code": "game.onUpdateInterval(5000, function () {\n    speed += 10\n    ship.sayText(\"SPEED \" + speed, 1000)\n    music.play(music.melodyPlayable(music.powerUp), music.PlaybackMode.InBackground)\n})", "does": "Every 5 seconds, adds 10 to speed. Your ship shouts the new number.", "see": "A sound, a speech bubble, and faster meteors every 5 seconds.", "tip": "speed += 10 means: add 10 to what is already in speed."}, {"title": "Giant comets", "code": "game.onUpdateInterval(2000, function () {\n    if (randint(1, 2) == 1) {\n        let comet = sprites.createProjectileFromSide(cometArt, randint(20, 60), speed)\n        comet.setKind(SpriteKind.Enemy)\n    }\n})", "does": "Every 2 seconds the game flips a coin. If it rolls 1, a giant comet attacks.", "see": "Big angry comets sometimes swoop in from the top left corner.", "tip": "Use two equals signs == to ask a question."}, {"title": "Red alert", "code": "game.onUpdateInterval(600, function () {\n    if (info.life() == 1) {\n        ship.startEffect(effects.fire, 600)\n        music.play(music.melodyPlayable(music.knock), music.PlaybackMode.InBackground)\n    }\n})", "does": "Checks your lives. If only 1 is left, your ship catches fire and an alarm knocks.", "see": "Crash twice and watch your ship go into red alert."}], "bonus": [{"title": "Gold stars", "code": "game.onUpdateInterval(3000, function () {\n    let star = sprites.createProjectileFromSide(starArt, 0, 50)\n    star.x = randint(10, 150)\n    star.setKind(SpriteKind.Food)\n})", "does": "Drops a happy gold star every 3 seconds.", "see": "Smiling stars fall between the meteors."}, {"title": "Grab the stars", "code": "sprites.onOverlap(SpriteKind.Player, SpriteKind.Food, function (sprite, otherSprite) {\n    otherSprite.destroy(effects.confetti, 200)\n    info.changeScoreBy(5)\n    music.play(music.melodyPlayable(music.baDing), music.PlaybackMode.InBackground)\n})", "does": "Catching a star gives 5 bonus points with confetti and a ding.", "see": "Risk it for the star. Is 5 points worth a crash?"}, {"title": "Nova bomb", "code": "controller.A.onEvent(ControllerButtonEvent.Pressed, function () {\n    if (bombs > 0) {\n        bombs -= 1\n        sprites.destroyAllSpritesOfKind(SpriteKind.Enemy, effects.disintegrate)\n    }\n})", "does": "Press A to wipe out every meteor. The bombs variable counts down from 3.", "see": "Press Space. All meteors turn to dust. You only get 3.", "tip": "> means: is more than."}], "skins": [{"var": "shipArt", "label": "Pick your pilot", "choices": [{"name": "Red Rocket", "art": "img`\n    . . . . . . . f f . . . . . . .\n    . . . . . . f 2 2 f . . . . . .\n    . . . . . f 2 3 2 2 f . . . . .\n    . . . . . f 2 2 2 2 f . . . . .\n    . . . . f 1 1 1 1 1 1 f . . . .\n    . . . . f 1 f f f f 1 f . . . .\n    . . . . f f 9 1 9 9 f f . . . .\n    . . . . f f 9 9 9 9 f f . . . .\n    . . . . f 1 f f f f b f . . . .\n    . . . f f 1 1 1 1 b b f f . . .\n    . . f 2 f 1 1 1 1 b b f 2 f . .\n    . f 2 2 f 1 1 1 b b b f 2 2 f .\n    . f 2 2 f f f f f f f f 2 2 f .\n    . f f f . f 4 5 5 4 f . f f f .\n    . . . . . . 4 5 5 4 . . . . . .\n    . . . . . . . 4 4 . . . . . . .\n`"}, {"name": "Alien Saucer", "art": "img`\n    . . . . . . . . . . . . . . . .\n    . . . . . . f f f f . . . . . .\n    . . . . . f 9 9 9 9 f . . . . .\n    . . . . f 9 1 9 9 9 9 f . . . .\n    . . . . f 9 7 7 7 7 9 f . . . .\n    . . . . f 7 f 7 7 f 7 f . . . .\n    . . . f f 7 7 7 7 7 7 f f . . .\n    . . f b b f f f f f f b b f . .\n    . f b b b b b b b b b b b b f .\n    f b 5 b b 2 b b 5 b b 2 b b c f\n    f c b b b b b b b b b b b c c f\n    . f c c c c c c c c c c c c f .\n    . . f f f f f f f f f f f f . .\n    . . . . 9 . . 9 9 . . 9 . . . .\n    . . . 9 . . . 9 9 . . . 9 . . .\n    . . . . . . . . . . . . . . . .\n`"}, {"name": "Captain Whiskers", "art": "img`\n    . . . . . . . . . . . . . . . .\n    . . . 4 . . . . . . . . 4 . . .\n    . . . 4 4 . . . . . . 4 4 . . .\n    . . . 4 3 4 4 4 4 4 4 3 4 . . .\n    . . 4 4 4 4 4 4 4 4 4 4 4 4 . .\n    . . 4 4 f 1 4 4 4 4 f 1 4 4 . .\n    . . 4 4 f f 4 4 4 4 f f 4 4 . .\n    . . 4 1 1 1 1 3 3 1 1 1 1 4 . .\n    . . . 4 1 1 f 1 1 f 1 1 4 . . .\n    . . . . 4 4 1 f f 1 4 4 . . . .\n    . . f f f f f f f f f f f f . .\n    . f 8 8 8 8 8 8 8 8 8 8 8 8 f .\n    . f 8 5 8 8 5 8 8 5 8 8 5 8 f .\n    . . f 8 8 8 8 8 8 8 8 8 8 f . .\n    . . . f f 4 4 f f 4 4 f f . . .\n    . . . . . 5 5 . . 5 5 . . . . .\n`"}, {"name": "Turbo Duck", "art": "img`\n    . . . . . . . . . . . . . . . .\n    . . . . . . 5 5 5 5 . . . . . .\n    . . . . . 5 5 5 5 5 5 . . . . .\n    . . . . . 5 f 5 5 f 5 . . . . .\n    . . . . 4 4 4 4 4 4 4 4 . . . .\n    . . . . . 4 4 4 4 4 4 . . . . .\n    . . . . . . 5 5 5 5 . . . . . .\n    . . 5 . 5 5 5 5 5 5 5 5 . 5 . .\n    . 5 5 5 5 5 5 5 5 5 5 5 5 5 5 .\n    . 5 4 5 5 5 5 5 5 5 5 5 5 4 5 .\n    . 5 4 4 5 5 5 5 5 5 5 5 4 4 5 .\n    . . 5 5 5 5 5 5 5 5 5 5 5 5 . .\n    . . . 4 5 5 5 5 5 5 5 5 4 . . .\n    . . . . 4 4 4 4 4 4 4 4 . . . .\n    . . . . . 9 . 9 9 . 9 . . . . .\n    . . . . . . . 9 9 . . . . . . .\n`"}]}, {"var": "rockArt", "label": "Pick your enemy", "choices": [{"name": "Grumpy Rock", "art": "img`\n    . . . . . . 4 . . . . . . . . .\n    . . . . 4 . 4 4 . . 4 . . . . .\n    . . . . 4 4 5 4 . 4 4 . . . . .\n    . . . . 2 4 5 5 4 4 2 . . . . .\n    . . . 2 4 4 5 5 5 4 4 2 . . . .\n    . . . 2 e e e e e e 2 . . . . .\n    . . e e d d e e e e e e . . . .\n    . e f f e e e e e f f e e . . .\n    . e e 1 1 f e f 1 1 e e e . . .\n    . e e 1 f e e e f 1 e e c . . .\n    . e e e e e e e e e e e c . . .\n    . e c e e f f f e e e c c . . .\n    . . c e f e e e f e c c . . . .\n    . . . c e e e e e c c . . . . .\n    . . . . c c c c c . . . . . . .\n    . . . . . . . . . . . . . . . .\n`"}, {"name": "Evil Eyeball", "art": "img`\n    . . . . . . . . . . . . . . . .\n    . . . . . . a . . . . . . . . .\n    . . . . a . a a . . a . . . . .\n    . . . . a a a a . a a . . . . .\n    . . . . . f f f f f . . . . . .\n    . . . f f 1 1 1 1 1 f f . . . .\n    . . f 1 1 1 1 1 1 1 1 1 f . . .\n    . f 1 2 1 1 6 6 6 1 1 1 1 f . .\n    . f 1 1 2 6 6 f f 6 1 1 1 f . .\n    . f 1 1 1 6 f f f 6 1 2 1 f . .\n    . f 1 1 1 6 f 1 f 6 2 1 1 f . .\n    . f 1 2 1 1 6 6 6 1 1 1 1 f . .\n    . . f 1 1 1 1 1 1 1 2 1 f . . .\n    . . . f f 1 1 1 1 1 f f . . . .\n    . . . . . f f f f f . . . . . .\n    . . . . . . . . . . . . . . . .\n`"}, {"name": "Space Slime", "art": "img`\n    . . . . . . . 7 . . . . . . . .\n    . . . . . 7 . 7 7 . 7 . . . . .\n    . . . . . 7 7 7 7 7 . . . . . .\n    . . . . 7 7 7 7 7 7 7 . . . . .\n    . . . 6 7 7 7 7 7 7 7 6 . . . .\n    . . 6 7 7 7 7 7 7 7 7 7 6 . . .\n    . 6 7 f f 7 7 7 7 7 f f 7 6 . .\n    . 6 7 1 1 f 7 7 7 f 1 1 7 6 . .\n    . 6 7 1 f 1 7 7 7 1 f 1 7 6 . .\n    . 6 7 7 7 7 7 7 7 7 7 7 7 6 . .\n    . 6 7 f f f f f f f f f 7 6 . .\n    . . 6 7 f 1 f 1 f 1 f 7 6 . . .\n    . . . 6 7 f f f f f 7 6 . . . .\n    . . . . 6 6 6 6 6 6 6 . . . . .\n    . . . . . . . . . . . . . . . .\n    . . . . . . . . . . . . . . . .\n`"}]}], "powers": [{"name": "Jet Trail", "emoji": "✨", "does": "A glowing trail pours off your ship.", "code": "ship.startEffect(effects.trail)"}, {"name": "Slow Motion", "emoji": "🐌", "does": "Meteors start out much slower.", "code": "speed = 20"}, {"name": "Nine Lives", "emoji": "💖", "does": "Start with 9 lives.", "code": "info.setLife(9)"}, {"name": "Space Anthem", "emoji": "🎵", "does": "Heroic music plays on a loop.", "code": "music.play(music.stringPlayable(\"C E G C5 G E \", 180), music.PlaybackMode.LoopingInBackground)"}, {"name": "Star Storm", "emoji": "🌠", "does": "Gold stars pour from the sky.", "code": "game.onUpdateInterval(500, function () {\n    let loot = sprites.createProjectileFromSide(starArt, 0, 70)\n    loot.x = randint(10, 150)\n    loot.setKind(SpriteKind.Food)\n})"}, {"name": "Boss Comet", "emoji": "👹", "does": "A huge comet hunts your ship every 7 seconds.", "code": "game.onUpdateInterval(7000, function () {\n    let boss = sprites.create(cometArt, SpriteKind.Enemy)\n    boss.setScale(2, ScaleAnchor.Middle)\n    boss.setPosition(randint(10, 150), 0)\n    boss.follow(ship, 25)\n})"}], "challenge": "Survive 60 seconds. Then grab stars and take the class high score.", "quiz": [{"q": "speed holds 40. The game runs speed += 10. What does speed hold now?", "choices": ["10", "40", "50"], "answer": 2, "why": "+= adds to the number already stored."}, {"q": "When does the code inside if (info.life() == 1) run?", "choices": ["Only when you have exactly 1 life", "All the time", "Only when the game starts"], "answer": 0, "why": "if runs its code only when the question is true."}, {"q": "Why does each meteor show up in a different spot?", "choices": ["The arrow keys choose the spot", "randint picks a random x position", "The score changes the spot"], "answer": 1, "why": "randint(8, 152) picks a new number every time."}], "color": "#e8604c", "shot": "data:image/png;base64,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"});</script><!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
+  <script src="/shared/save-resume/save-resume-engine.js?v=20260714-v2" defer></script>
+  <!-- nsr-injected:end -->
+  </body></html>

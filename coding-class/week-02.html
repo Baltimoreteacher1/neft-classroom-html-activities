@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Week 2: Monster Studio</title><style>/* Arcade look: deep indigo cabinet, chunky candy buttons, one color per world. */
+@import url("/assets/fonts/fredoka-outfit-f72c72.css");
+:root {
+  --bg: #17324d;
+  --bg2: #102538;
+  --card: #fff;
+  --ink: #24323f;
+  --yellow: #f2c15b;
+  --coral: #e8604c;
+  --mint: #5ad1c4;
+  --sky: #4cc9ff;
+  --world: #e8604c;
+  --display: Fredoka, "Trebuchet MS", sans-serif;
+  --body: Fredoka, system-ui, sans-serif;
+  --mono: Menlo, Consolas, monospace;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font: 400 15.5px/1.5 var(--body);
+  color: #fff;
+  background: var(--bg) radial-gradient(#ffffff22 1.5px, transparent 1.6px) 0
+    0 / 26px 26px;
+}
+h1,
+h2 {
+  font-family: var(--display);
+  line-height: 1.15;
+  margin: 0;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 10px;
+  padding: 0.4em 0.85em;
+  background: #e6f2f4;
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: 0 3px 0 #0006;
+}
+button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0006;
+}
+button.go {
+  background: var(--mint);
+  font-weight: 700;
+}
+:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+
+header {
+  height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 16px;
+  background: var(--bg2);
+  border-bottom: 5px solid var(--world);
+}
+header h1 {
+  font-size: clamp(1.1rem, 2.2vw, 1.7rem);
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.back {
+  color: var(--yellow);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.xp-wrap {
+  text-align: right;
+  min-width: 190px;
+  color: var(--yellow);
+}
+.xpbar {
+  height: 10px;
+  background: #0007;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.xpfill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--yellow), var(--coral));
+  transition: width 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.layout {
+  display: grid;
+  /* MakeCode needs about 1000px or it shrinks the game preview */
+  grid-template-columns: clamp(285px, calc(100vw - 996px), 380px) minmax(0, 1fr);
+  height: calc(100vh - 62px);
+}
+aside {
+  overflow-y: auto;
+  padding: 12px;
+}
+main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.toolbar {
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg2);
+  flex-wrap: wrap;
+}
+.toolbar .grow {
+  flex: 1;
+}
+iframe#makecode {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #fff;
+  min-height: 300px;
+}
+.offline {
+  background: var(--yellow);
+  color: var(--ink);
+  padding: 8px 14px;
+}
+.offline p {
+  margin: 0;
+}
+
+.dots { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.dot { width: 29px; height: 29px; padding: 0; background: #ffffff26; color: #fff; font-weight: 700; font-size: .85rem; }
+.dot.done { background: #0f9d68; }
+.dot[aria-current="step"] { background: var(--yellow); color: var(--ink); transform: scale(1.12); }
+.card { background: var(--card); color: var(--ink); border-radius: 16px; padding: 16px; border-top: 8px solid var(--world); }
+.card.bonus { border-top-color: var(--yellow); background: #fffaf0; }
+.card h2 { font-size: 1.45rem; margin-bottom: 8px; }
+.card p { margin: 0 0 10px; }
+.card ol { padding-left: 22px; }
+.count { color: #12706d; font-weight: 700; }
+.where b { background: var(--yellow); border-radius: 5px; padding: 0 5px; white-space: nowrap; }
+pre.code { background: #10222f; color: #d8f6ff; border-radius: 10px; padding: 12px; font: 12.5px/1.6 var(--mono); white-space: pre-wrap; user-select: none; max-height: none; }
+pre.code span { display: block; padding-left: 2ch; text-indent: -2ch; overflow-wrap: anywhere; }
+.see { background: #e6f7ff; border-radius: 10px; padding: 8px 10px; }
+.waiting { color: #52606d; }
+.correct { background: #d9fbec; color: #08603f; font-weight: 700; font-size: 1.2rem; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; }
+.next { display: block; width: 100%; padding: .65em; font-size: 1.1rem; margin-bottom: 8px; }
+.help summary, .help summary { color: #12706d; margin-bottom: 8px; }
+.small { font-size: .85rem; color: #52606d; }
+.card input { width: 100%; margin: 4px 0 10px; border: 2px solid #b8ccd8; border-radius: 8px; padding: .4em .6em; }
+.choice { display: block; width: 100%; text-align: left; margin-bottom: 6px; }
+.choice.right { background: var(--mint); }
+.choice.wrong { background: #ffd5cc; }
+
+.confetti {
+  position: fixed;
+  top: -40px;
+  z-index: 50;
+  pointer-events: none;
+  animation: fall linear forwards;
+}
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(540deg);
+  }
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 74px;
+  transform: translateX(-50%);
+  z-index: 60;
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 700;
+  padding: 10px 22px;
+  border-radius: 30px;
+  box-shadow: 0 6px 24px #0008;
+  animation: pop 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@keyframes pop {
+  from {
+    transform: translateX(-50%) scale(0.4);
+  }
+}
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  iframe#makecode {
+    height: 640px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Game-select menu */
+.menu {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+.menu > h1 {
+  font-size: clamp(2.4rem, 7vw, 4.6rem);
+  color: var(--yellow);
+  text-shadow: 5px 5px 0 var(--coral);
+}
+.rank {
+  display: inline-block;
+  background: var(--bg2);
+  border: 3px solid var(--sky);
+  border-radius: 14px;
+  padding: 8px 16px;
+  margin: 14px 0 0;
+  font-size: 1.1rem;
+}
+.world h2 {
+  margin: 34px 0 12px;
+  font-size: 1.7rem;
+  color: var(--w);
+}
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+.game {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 16px;
+  overflow: hidden;
+  text-decoration: none;
+  border-bottom: 8px solid var(--w);
+  transition: transform 0.15s;
+}
+.game:hover {
+  transform: translateY(-6px) rotate(-0.6deg);
+}
+.game .art {
+  aspect-ratio: 4 / 3;
+  background: #000;
+  display: grid;
+  place-items: center;
+  font-size: 4.5rem;
+}
+.game .art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.game div.info {
+  padding: 10px 14px 12px;
+}
+.game b {
+  display: block;
+  font-size: 1.15rem;
+}
+.game small {
+  display: block;
+  color: #52606d;
+}
+.game .stars {
+  color: #0f9d68;
+  font-weight: 700;
+}
+
+/* Start screen, power codes and victory */
+.overlay { position: fixed; inset: 0; z-index: 40; background: #0a1a28e8; display: grid; place-items: center; padding: 16px; overflow: auto; }
+.briefing { width: min(880px, 100%); max-height: 100%; overflow: auto; background: var(--bg2); border: 5px solid var(--yellow); border-radius: 22px; padding: 18px 24px; box-shadow: 0 0 60px #f2c15b88; animation: zoom .4s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes zoom { from { transform: scale(.6); opacity: 0; } }
+.briefing.center { text-align: center; width: min(620px, 100%); }
+.briefing h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); color: var(--yellow); text-shadow: 3px 3px 0 var(--coral); }
+.briefing h3 { margin: 12px 0 6px; font-size: 1.1rem; }
+.briefing p { margin: 8px 0; font-size: 1.1rem; }
+.story { display: flex; gap: 20px; align-items: center; }
+.story img { width: 270px; image-rendering: pixelated; border: 4px solid #fff; border-radius: 14px; }
+.dare { color: var(--mint); font-weight: 700; }
+.giant { font-size: 5.5rem; line-height: 1; }
+.bounce { animation: bounce 1s ease-in-out infinite alternate; }
+@keyframes bounce { to { transform: translateY(-18px) rotate(8deg); } }
+.picks { display: flex; gap: 12px; flex-wrap: wrap; }
+.pick { width: 112px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: #ffffff1f; color: #fff; border: 3px solid transparent; font-size: .85rem; }
+.pick[aria-pressed="true"] { border-color: var(--yellow); background: #ffffff40; transform: translateY(-4px) scale(1.06); }
+canvas.sprite { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; }
+.start { display: block; margin: 18px auto 0; font-size: 1.4rem; padding: .6em 2em; }
+.powers { margin-top: 14px; }
+.powers h3 { margin: 0 0 8px; color: var(--yellow); font-size: 1.1rem; }
+.power { background: linear-gradient(135deg, #1f6f78, #17496b); border: 2px solid var(--yellow); border-radius: 12px; padding: 8px 12px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 4px; }
+.power.locked { background: #ffffff14; border: 2px dashed #ffffff55; opacity: .75; }
+.power.on { box-shadow: 0 0 16px var(--mint); border-color: var(--mint); }
+.power button { align-self: flex-start; background: var(--yellow); font-weight: 700; }
+.power summary { cursor: pointer; font-size: .85rem; opacity: .85; }
+@media (max-width: 700px) { .story { flex-direction: column; } }
+</style>  <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
+  <link rel="stylesheet" href="/shared/save-resume/save-resume-styles.css?v=20260714-v2">
+  <!-- nsr-injected:end -->
+</head><body><script>/* Core: DOM helpers, saving, sounds, confetti and XP ranks. */
+const CL = (window.CodeLab = {});
+/* MakeCode sprite colors 0-15, matched to the site brand (no purple). */
+CL.PALETTE = ["#000000", "#ffffff", "#ff2121", "#ff9a8b", "#ff8135", "#fff609", "#249ca3", "#78dc52", "#003fad", "#87f2ff", "#0f8a68", "#8a9aa4", "#3f5566", "#e5cdc4", "#91463d", "#000000"];
+
+CL.el = function (tag, attrs, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else if (k === "class") node.className = v;
+    else if (k === "html") node.innerHTML = v;
+    else node.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid !== null && kid !== undefined && kid !== false) node.append(kid);
+  }
+  return node;
+};
+
+/* Saving. Storage can be blocked on some school devices, so every call is guarded. */
+CL.makeStore = function (key) {
+  let data = {};
+  try {
+    data = JSON.parse(localStorage.getItem(key)) || {};
+  } catch (e) {
+    data = {};
+  }
+  return {
+    get: (k, fallback) => (k in data ? data[k] : fallback),
+    set(k, v) {
+      data[k] = v;
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch (e) {
+        /* keep in memory */
+      }
+    },
+  };
+};
+
+let audio = null;
+CL.muted = false;
+CL.jingle = function (notes) {
+  if (CL.muted) return;
+  try {
+    audio = audio || new AudioContext();
+    (notes || [523, 659, 784, 1047]).forEach((freq, i) => {
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      const at = audio.currentTime + i * 0.09;
+      osc.type = "square";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.06, at);
+      gain.gain.exponentialRampToValueAtTime(0.001, at + 0.16);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(at);
+      osc.stop(at + 0.17);
+    });
+  } catch (e) {
+    /* sound is optional */
+  }
+};
+
+CL.confetti = function (symbols) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const set = symbols || ["🎉", "⭐", "🟨", "🟦", "🟩", "✨"];
+  for (let i = 0; i < 60; i++) {
+    const bit = CL.el(
+      "span",
+      { class: "confetti", "aria-hidden": "true" },
+      set[i % set.length],
+    );
+    bit.style.left = Math.random() * 100 + "vw";
+    bit.style.animationDelay = Math.random() * 0.5 + "s";
+    bit.style.animationDuration = 1.6 + Math.random() * 1.4 + "s";
+    bit.style.fontSize = 12 + Math.random() * 22 + "px";
+    document.body.append(bit);
+    setTimeout(() => bit.remove(), 3800);
+  }
+};
+
+CL.toast = function (message) {
+  const box = CL.el("div", { class: "toast", role: "status" }, message);
+  document.body.append(box);
+  setTimeout(() => box.remove(), 3200);
+};
+
+CL.RANKS = [
+  [0, "Rookie"],
+  [500, "Coder"],
+  [1500, "Game Maker"],
+  [3500, "Code Wizard"],
+  [6000, "Arcade Legend"],
+];
+CL.rank = (xp) => CL.RANKS.filter(([need]) => xp >= need).pop()[1];
+
+/* Step checking: a step is done when its code appears in the student's code.
+   Spaces, comments, numbers and the words inside quotes are ignored, so students can customize. */
+CL.norm = (code) => code
+  .replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`[^`]*`/g, (m) => (m[0] === "/" ? "" : '""'))
+  .replace(/\d+(\.\d+)?/g, "#")
+  .replace(/[\s;]/g, "");
+CL.stepDone = (step, code) => CL.norm(code).includes(CL.norm(step.code));
+
+/* Puts a step's code under its "// STEP n" comment (used by "Add it for me"). */
+CL.insert = function (code, marker, snippet) {
+  const found = code.match(new RegExp("^([ \\t]*)//[^\\n]*?\\b" + marker + "\\b[^\\n]*$", "m"));
+  if (!found) return code.replace(/\n*$/, "\n") + snippet + "\n";
+  const end = found.index + found[0].length;
+  const block = snippet.split("\n").map((line) => found[1] + line).join("\n");
+  return code.slice(0, end) + "\n" + block + code.slice(end);
+};
+
+/* The fun layer: mission start screen with hero picker, unlockable power codes
+   and the victory screen. */
+(function () {
+  const el = CL.el;
+  /* Same colors the games use (set in core.js). */
+  const PALETTE = ["", ...CL.PALETTE.slice(1)];
+
+  /* Draws an img`...` literal so students can see each character choice. */
+  CL.art = function (literal) {
+    const rows = literal
+      .split("`")[1]
+      .trim()
+      .split("\n")
+      .map((r) => r.trim().split(/\s+/));
+    const canvas = el("canvas", {
+      width: rows[0].length,
+      height: rows.length,
+      class: "sprite",
+    });
+    const ctx = canvas.getContext("2d");
+    rows.forEach((row, y) =>
+      row.forEach((c, x) => {
+        const color = PALETTE[parseInt(c, 16)];
+        if (color) {
+          ctx.fillStyle = color;
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }),
+    );
+    return canvas;
+  };
+
+  /* Swaps the chosen pictures into the program's art variables. */
+  CL.dress = function (week, code, picks) {
+    return week.skins.reduce((out, skin) => {
+      const choice = skin.choices[picks[skin.var] || 0];
+      return out.replace(
+        new RegExp("(let " + skin.var + "\\s*=\\s*)img`[^`]*`"),
+        (all, start) => start + choice.art,
+      );
+    }, code);
+  };
+
+  CL.startScreen = function (week, picks, onStart) {
+    const chosen = { ...picks };
+    const rows = week.skins.map((skin) => {
+      const buttons = skin.choices.map((choice, i) =>
+        el(
+          "button",
+          {
+            type: "button",
+            class: "pick",
+            "aria-pressed": String((chosen[skin.var] || 0) === i),
+            onclick: () => {
+              chosen[skin.var] = i;
+              buttons.forEach((b, j) =>
+                b.setAttribute("aria-pressed", String(i === j)),
+              );
+              CL.jingle([440 + i * 110, 660 + i * 110]);
+            },
+          },
+          CL.art(choice.art),
+          el("span", {}, choice.name),
+        ),
+      );
+      return el(
+        "div",
+        {},
+        el("h3", {}, skin.label),
+        el("div", { class: "picks" }, buttons),
+      );
+    });
+    const screen = el(
+      "div",
+      {
+        class: "overlay",
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-label": "Mission briefing",
+      },
+      el(
+        "div",
+        { class: "briefing" },
+        el(
+          "div",
+          { class: "story" },
+          week.shot
+            ? el("img", { src: week.shot, alt: "The game you will build" })
+            : el("div", { class: "giant" }, week.emoji),
+          el(
+            "div",
+            {},
+            el("h2", {}, week.emoji + " " + week.game),
+            el("p", {}, week.pitch),
+            el("p", { class: "dare" }, "🏁 Challenge: " + week.challenge),
+          ),
+        ),
+        rows,
+        el(
+          "button",
+          {
+            type: "button",
+            class: "go start",
+            onclick: () => {
+              screen.remove();
+              CL.jingle();
+              onStart(chosen);
+            },
+          },
+          "START CODING ▶",
+        ),
+      ),
+    );
+    document.body.append(screen);
+  };
+
+  /* Power codes: one unlocks for every finished step. Tap to drop it into the game. */
+  CL.powers = function (week, game) {
+    const unlocked = week.steps.filter((s, i) => game.done(i)).length;
+    const cards = week.powers.map((power, i) => {
+      if (i >= unlocked)
+        return el(
+          "div",
+          { class: "power locked" },
+          el("b", {}, "🔒 Secret power"),
+          el("small", {}, "Finish step " + (i + 1)),
+        );
+      const block = "// POWER: " + power.name + "\n" + power.code;
+      const on = game.code().includes(block);
+      return el(
+        "div",
+        { class: "power" + (on ? " on" : "") },
+        el("b", {}, power.emoji + " " + power.name),
+        el("small", {}, power.does),
+        el(
+          "button",
+          {
+            type: "button",
+            onclick: () => {
+              if (on)
+                return game.load(
+                  game
+                    .code()
+                    .replace(block, "")
+                    .replace(/\n{3,}/g, "\n\n"),
+                );
+              game
+                .load(game.code().replace(/\n*$/, "\n\n") + block + "\n")
+                .then(() => game.play());
+              CL.jingle([330, 440, 554, 659, 880]);
+              CL.confetti([power.emoji, "⚡", "✨"]);
+            },
+          },
+          on ? "Turn off" : "⚡ Zap it in",
+        ),
+        el(
+          "details",
+          {},
+          el("summary", {}, "See the code"),
+          el("pre", {}, power.code),
+        ),
+      );
+    });
+    return el(
+      "section",
+      { class: "powers" },
+      el(
+        "h3",
+        {},
+        "⚡ Power codes " +
+          Math.min(unlocked, cards.length) +
+          "/" +
+          cards.length,
+      ),
+      cards,
+    );
+  };
+
+  CL.victory = function (week, onBonus) {
+    const screen = el(
+      "div",
+      {
+        class: "overlay",
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-label": "Game complete",
+      },
+      el(
+        "div",
+        { class: "briefing center" },
+        el("div", { class: "giant bounce" }, "🏆"),
+        el("h2", {}, "YOU BUILT " + week.game.toUpperCase() + "!"),
+        el("p", { class: "dare" }, "🏁 Challenge: " + week.challenge),
+        el(
+          "p",
+          {},
+          "All your power codes are unlocked. Bonus levels are open.",
+        ),
+        el(
+          "button",
+          {
+            type: "button",
+            class: "go start",
+            onclick: () => {
+              screen.remove();
+              onBonus();
+            },
+          },
+          "BRING ON THE BONUS 👑",
+        ),
+      ),
+    );
+    document.body.append(screen);
+    [0, 700, 1400].forEach((ms) =>
+      setTimeout(() => CL.confetti(["🏆", "🎮", "⭐", "🔥", week.emoji]), ms),
+    );
+    CL.jingle([392, 523, 659, 784, 659, 784, 1047, 784, 1047]);
+  };
+})();
+
+/* One week's game: one coding step at a time on the left, the real MakeCode Arcade editor
+   on the right. The page is MakeCode's "controller", so each student's project is saved here. */
+(function () {
+  const el = CL.el;
+  const EDITOR = "https://arcade.makecode.com/";
+  const project = (name, code) => ({
+    "main.ts": code,
+    "main.blocks": "",
+    "README.md": "",
+    "pxt.json": JSON.stringify({
+      name,
+      palette: CL.PALETTE,
+      dependencies: { device: "*" },
+      files: ["main.blocks", "main.ts", "README.md"],
+      preferredEditor: "tsprj",
+    }),
+  });
+
+  CL.start = function (week) {
+    const store = CL.makeStore("codelab.steps.week" + week.num);
+    const steps = week.steps
+      .map((s, i) => ({
+        ...s,
+        marker: "STEP " + (i + 1),
+        label: "Step " + (i + 1),
+        xp: 100,
+      }))
+      .concat(
+        week.bonus.map((s, i) => ({
+          ...s,
+          marker: "BONUS " + (i + 1),
+          label: "Bonus " + (i + 1),
+          xp: 150,
+          bonus: true,
+        })),
+      );
+    const quizAt = steps.length;
+    const turnInAt = steps.length + 1;
+    const done = new Set(store.get("done", []));
+    let picks = store.get("picks", {});
+    let code = store.get("code", CL.dress(week, week.starter, picks));
+    let at = Math.min(store.get("at", 0), turnInAt);
+    let imported = false;
+    let started = false;
+    const waiting = {};
+    let loadedResolve;
+    const loaded = new Promise((r) => (loadedResolve = r));
+    const frame = el("iframe", {
+      id: "makecode",
+      title: "MakeCode Arcade code editor",
+      allow: "autoplay; fullscreen; clipboard-read; clipboard-write; gamepad",
+    });
+
+    /* ---- talking to the editor ---- */
+    function send(action, extra) {
+      const id = action + "-" + Math.random().toString(36).slice(2);
+      return new Promise((resolve) => {
+        waiting[id] = resolve;
+        frame.contentWindow.postMessage(
+          { type: "pxteditor", id, action, response: true, ...extra },
+          "*",
+        );
+      });
+    }
+    async function load(source) {
+      imported = false;
+      code = source;
+      store.set("code", source);
+      await send("importproject", {
+        project: { text: project(week.game, source) },
+      });
+      imported = true;
+      loadedResolve();
+      check();
+    }
+    window.addEventListener("message", (event) => {
+      if (event.source !== frame.contentWindow) return;
+      const m = event.data || {};
+      if (m.type === "pxteditor" && waiting[m.id]) {
+        waiting[m.id](m);
+        delete waiting[m.id];
+        return;
+      }
+      if (m.type !== "pxthost") return;
+      if (m.action === "workspacesync")
+        frame.contentWindow.postMessage(
+          { ...m, projects: [], success: true },
+          "*",
+        );
+      if (m.action === "editorcontentloaded" && !started) {
+        started = true;
+        offline.hidden = true;
+        load(code);
+      }
+      const text =
+        m.action === "workspacesave" && imported && m.project && m.project.text;
+      if (text && text["main.ts"]) {
+        code = text["main.ts"];
+        store.set("code", code);
+        check();
+      }
+    });
+
+    /* ---- progress ---- */
+    const total = steps.reduce((n, s) => n + s.xp, 0);
+    const xpBar = el("div", { class: "xpfill" });
+    const xpText = el("b");
+    const dots = el("nav", { class: "dots", "aria-label": "Steps" });
+    const card = el("div", { class: "card" });
+    const powers = el("div");
+    let game = null;
+    function paintTop() {
+      const xp = steps.reduce((n, s, i) => n + (done.has(i) ? s.xp : 0), 0);
+      xpBar.style.width = Math.round((xp / total) * 100) + "%";
+      xpText.textContent = "⭐ " + xp + " XP";
+      store.set("xp", xp);
+      if (game) powers.replaceChildren(CL.powers(week, game));
+      dots.replaceChildren(
+        ...steps.map((s, i) => dot(i, s.bonus ? "👑" : String(i + 1), s.label)),
+        dot(quizAt, "❓", "Brain check"),
+        dot(turnInAt, "📬", "Turn it in"),
+      );
+    }
+    function dot(i, text, label) {
+      return el(
+        "button",
+        {
+          type: "button",
+          class: "dot" + (done.has(i) ? " done" : ""),
+          title: label,
+          "aria-label": label,
+          "aria-current": i === at ? "step" : null,
+          onclick: () => show(i),
+        },
+        done.has(i) ? "✓" : text,
+      );
+    }
+    function complete(i) {
+      if (done.has(i)) return;
+      done.add(i);
+      store.set("done", [...done]);
+      CL.jingle();
+      CL.confetti();
+      CL.toast(steps[i].label + " done!  +" + steps[i].xp + " XP");
+      if (i === week.steps.length - 1) setTimeout(() => CL.victory(week, () => show(week.steps.length)), 1200);
+      paintTop();
+      if (i === at) show(at);
+    }
+    function check() {
+      steps.forEach((s, i) => CL.stepDone(s, code) && complete(i));
+      if (game) powers.replaceChildren(CL.powers(week, game));
+    }
+
+    /* ---- the step card ---- */
+    function stepCard(i) {
+      const s = steps[i];
+      const finished = done.has(i);
+      const where = el("p", {
+        class: "where",
+        html: "Type this under the line that says <b>// " + s.marker + "</b>",
+      });
+      const help = el(
+        "details",
+        { class: "help" },
+        el("summary", {}, "🆘 I'm stuck"),
+        s.tip ? el("p", {}, s.tip) : null,
+        el(
+          "p",
+          {},
+          "Check capital letters, ( ) and { }. A red squiggle shows where the mistake is.",
+        ),
+        el(
+          "button",
+          {
+            type: "button",
+            onclick: () => {
+              if (!CL.stepDone(s, code))
+                load(CL.insert(code, s.marker, s.code));
+            },
+          },
+          "Add this step for me",
+        ),
+      );
+      return [
+        el(
+          "p",
+          { class: "count" },
+          s.bonus ? "👑 " + s.label : s.label + " of " + week.steps.length,
+        ),
+        el("h2", {}, s.title),
+        el("p", { class: "does" }, s.does),
+        where,
+        el("pre", { class: "code" }, s.code.split("\n").map((line) => el("span", { style: "margin-left:" + (line.length - line.trimStart().length) + "ch" }, line.trimStart()))),
+        el("p", { class: "see" }, el("b", {}, "▶ Press Play. "), s.see),
+        finished
+          ? el("div", { class: "correct" }, "✅ Correct!")
+          : el("p", { class: "waiting" }, "Waiting for your code…"),
+        finished
+          ? el(
+              "button",
+              { type: "button", class: "go next", onclick: () => show(i + 1) },
+              i + 1 === week.steps.length ? "Next: bonus →" : "Next step →",
+            )
+          : help,
+      ];
+    }
+
+    const answers = store.get("answers", {});
+    function quizCard() {
+      return [
+        el("h2", {}, "❓ Brain check"),
+        week.quiz.map((q, qi) => {
+          const why = el("p", { class: "small" });
+          const buttons = q.choices.map((c, ci) =>
+            el(
+              "button",
+              {
+                type: "button",
+                class: "choice",
+                onclick: () => {
+                  if (!(qi in answers)) {
+                    answers[qi] = ci;
+                    store.set("answers", answers);
+                  }
+                  buttons.forEach((b) => b.classList.remove("wrong"));
+                  const right = ci === q.answer;
+                  buttons[ci].classList.add(right ? "right" : "wrong");
+                  why.textContent = right
+                    ? "Yes! " + q.why
+                    : "Not yet. Try again.";
+                  if (right) {
+                    CL.jingle([659, 880]);
+                    buttons.forEach((b) => (b.disabled = true));
+                  }
+                },
+              },
+              c,
+            ),
+          );
+          return el(
+            "div",
+            {},
+            el("p", {}, el("b", {}, qi + 1 + ". " + q.q)),
+            buttons,
+            why,
+          );
+        }),
+        el(
+          "button",
+          { type: "button", class: "go next", onclick: () => show(turnInAt) },
+          "Next: turn it in →",
+        ),
+      ];
+    }
+
+    function turnInCard() {
+      const nameBox = el("input", {
+        type: "text",
+        id: "student",
+        placeholder: "First name and last initial",
+      });
+      nameBox.value = store.get("name", "");
+      nameBox.addEventListener("input", () => store.set("name", nameBox.value));
+      const file = (ending) =>
+        "week" +
+        week.num +
+        "-" +
+        (nameBox.value.trim().replace(/\W+/g, "-") || "my") +
+        ending;
+      const save = (name, text, kind) =>
+        el("a", {
+          href: URL.createObjectURL(new Blob([text], { type: kind })),
+          download: name,
+        }).click();
+      return [
+        el("h2", {}, "📬 Turn it in"),
+        el(
+          "ol",
+          {},
+          el("li", {}, "Type your name."),
+          el("li", {}, "Press Download my report."),
+          el("li", {}, "Attach the file to your class assignment."),
+        ),
+        el("label", { for: "student" }, "Your name"),
+        nameBox,
+        el(
+          "button",
+          {
+            type: "button",
+            class: "go next",
+            onclick: () =>
+              save(file("-report.html"), report(nameBox.value), "text/html"),
+          },
+          "Download my report",
+        ),
+        el(
+          "button",
+          {
+            type: "button",
+            onclick: () => save(file("-game.ts"), code, "text/plain"),
+          },
+          "Download my game code",
+        ),
+      ];
+    }
+    function report(name) {
+      const esc = (t) =>
+        String(t).replace(
+          /[&<>]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c],
+        );
+      const score = week.quiz.filter((q, i) => answers[i] === q.answer).length;
+      return (
+        "<!doctype html><meta charset='utf-8'><title>Coding Class report</title><body style='font-family:sans-serif;max-width:800px;margin:30px auto'><h1>Week " +
+        week.num +
+        ": " +
+        esc(week.game) +
+        "</h1><p><b>Name:</b> " +
+        esc(name || "________") +
+        " &nbsp; <b>Date:</b> " +
+        new Date().toLocaleDateString() +
+        " &nbsp; <b>Brain check first try:</b> " +
+        score +
+        "/" +
+        week.quiz.length +
+        "</p><ul>" +
+        steps
+          .map(
+            (s, i) =>
+              "<li>" +
+              (done.has(i) ? "✅" : "⬜") +
+              " " +
+              s.label +
+              ": " +
+              esc(s.title) +
+              "</li>",
+          )
+          .join("") +
+        "</ul><h2>My code</h2><pre style='background:#f2f4f8;padding:12px;white-space:pre-wrap'>" +
+        esc(code.replace(/img`[^`]*`/g, "img`(art)`")) +
+        "</pre>"
+      );
+    }
+
+    function show(i) {
+      at = Math.max(0, Math.min(turnInAt, i));
+      store.set("at", at);
+      const content =
+        at === quizAt
+          ? quizCard()
+          : at === turnInAt
+            ? turnInCard()
+            : stepCard(at);
+      card.replaceChildren(...content.flat().filter(Boolean));
+      card.classList.toggle("bonus", !!(steps[at] && steps[at].bonus));
+      paintTop();
+      side.scrollTop = 0;
+    }
+
+    /* ---- layout ---- */
+    const toolbar = el(
+      "div",
+      { class: "toolbar" },
+      el(
+        "button",
+        { type: "button", class: "go", onclick: () => send("startsimulator") },
+        "▶ Play",
+      ),
+      el(
+        "button",
+        { type: "button", onclick: () => send("switchjavascript") },
+        "⌨️ Code",
+      ),
+      el(
+        "button",
+        { type: "button", onclick: () => send("switchblocks") },
+        "🧩 See as blocks",
+      ),
+      el("button", { type: "button", onclick: () => briefing() }, "🎨 Change hero"),
+      el("span", { class: "grow" }),
+      el(
+        "button",
+        {
+          type: "button",
+          "aria-label": "Sounds on or off",
+          onclick: (e) => {
+            CL.muted = !CL.muted;
+            e.target.textContent = CL.muted ? "🔇" : "🔊";
+          },
+        },
+        "🔊",
+      ),
+      el(
+        "button",
+        {
+          type: "button",
+          onclick: () => {
+            if (confirm("Erase your code for this week and start again?")) load(CL.dress(week, week.starter, picks));
+          },
+        },
+        "↺ Start over",
+      ),
+    );
+    const offline = el(
+      "div",
+      { class: "offline", hidden: true },
+      el(
+        "p",
+        {},
+        "The code editor is not loading. Check the internet, then reload the page. If it is blocked, tell your teacher. ",
+      ),
+      el(
+        "a",
+        { href: EDITOR, target: "_blank", rel: "noopener" },
+        "Open MakeCode Arcade in a new tab",
+      ),
+    );
+    const side = el("aside", {}, dots, card, powers);
+    game = {
+      done: (i) => done.has(i),
+      code: () => code,
+      load,
+      play: () => send("startsimulator"),
+    };
+    function briefing() {
+      CL.startScreen(week, picks, (chosen) => {
+        /* Only repaint pictures whose choice changed, so hand-drawn art is never overwritten. */
+        const changed = week.skins.filter((skin) => (chosen[skin.var] || 0) !== (picks[skin.var] || 0));
+        picks = chosen;
+        store.set("picks", picks);
+        store.set("begun", true);
+        const dressed = CL.dress({ skins: changed }, code, picks);
+        if (dressed !== code) { if (imported) load(dressed); else code = dressed; }
+      });
+    }
+    document.body.append(
+      el(
+        "header",
+        {},
+        el("a", { href: "index.html", class: "back" }, "🕹 All games"),
+        el("h1", {}, week.emoji + " Week " + week.num + ": " + week.game),
+        el(
+          "div",
+          { class: "xp-wrap" },
+          xpText,
+          el("div", { class: "xpbar" }, xpBar),
+        ),
+      ),
+      el(
+        "div",
+        { class: "layout" },
+        side,
+        el("main", {}, toolbar, offline, frame),
+      ),
+    );
+    document.documentElement.style.setProperty("--world", week.color);
+    show(at);
+    if (!store.get("begun", false)) briefing();
+    frame.src = EDITOR + "?controller=1";
+    setTimeout(() => {
+      if (!started) offline.hidden = false;
+    }, 30000);
+
+    /* Hooks for the build's automated play test. */
+    CL.test = { loaded, send, load, code: () => code, show };
+  };
+})();
+
+CL.start({"num": 2, "game": "Monster Studio", "emoji": "👹", "pitch": "Meet your new star: a giant monster with its own stage. Make it blink, trash talk, dance and stomp so hard the screen shakes.", "starter": "// THE ART is already drawn. Click the little palette icon to change it!\nlet monsterArt = img`\n    . . . 5 . . . . . . . . 5 . . .\n    . . . 5 5 . . . . . . 5 5 . . .\n    . . . f 4 f f f f f f 4 f . . .\n    . . f 7 7 7 7 7 7 7 7 7 7 f . .\n    . f 7 7 1 1 1 7 7 1 1 1 7 7 f .\n    . f 7 1 1 f f 7 7 f f 1 1 7 f .\n    . f 7 1 1 f f 7 7 f f 1 1 7 f .\n    f 7 7 7 1 1 1 7 7 1 1 1 7 7 7 f\n    f 7 3 3 7 7 7 7 7 7 7 7 3 3 7 f\n    f 7 7 f 7 7 7 7 7 7 7 7 f 7 7 f\n    f 7 7 7 f f f f f f f f 7 7 7 f\n    . f 7 7 7 1 7 7 7 7 1 7 7 7 f .\n    . f 6 7 7 7 7 7 7 7 7 7 7 6 f .\n    . . f 6 6 7 7 7 7 7 7 6 6 f . .\n    . . f 6 6 f f f f f f 6 6 f . .\n    . f f f f f . . . . f f f f f .\n`\nlet snackArt = img`\n    . . . . . . . . . . . . . . . .\n    . . . . . 7 7 2 7 7 . . . . . .\n    . . . 7 2 2 7 7 7 2 2 7 . . . .\n    . . 7 7 7 e e 7 e e 7 7 7 . . .\n    . 4 4 e e e e e e e e e 4 4 . .\n    4 5 5 4 4 e e e e e 4 4 5 5 4 .\n    4 5 5 5 5 4 4 4 4 4 5 5 5 5 4 .\n    4 5 5 5 5 5 5 5 5 5 5 5 5 5 4 .\n    4 5 5 e 5 5 5 5 5 e 5 5 5 5 4 .\n    . 4 5 5 5 5 5 e 5 5 5 5 5 4 . .\n    . . 4 4 4 4 4 4 4 4 4 4 4 . . .\n    . . . . . . . . . . . . . . . .\n`\n// THE SETUP makes the animation pictures and builds the stage. No typing here.\nlet blinkArt = monsterArt.clone()\nblinkArt.fillRect(3, 4, 10, 4, monsterArt.getPixel(7, 5))\nblinkArt.fillRect(3, 6, 4, 1, 15)\nblinkArt.fillRect(9, 6, 4, 1, 15)\nlet talkArt = monsterArt.clone()\ntalkArt.fillRect(4, 9, 8, 4, 15)\ntalkArt.fillRect(6, 11, 4, 2, 2)\nlet squashArt = image.create(16, 16)\nlet leanArt = image.create(16, 16)\nfor (let x = 0; x < 16; x++) {\n    for (let y = 0; y < 16; y++) {\n        leanArt.setPixel(x - Math.idiv(16 - y, 6), y, monsterArt.getPixel(x, y))\n        if (y > 3) {\n            squashArt.setPixel(x, y, monsterArt.getPixel(x, Math.idiv((y - 4) * 4, 3)))\n        }\n    }\n}\nlet rightArt = leanArt.clone()\nrightArt.flipX()\nlet idleFrames = [monsterArt, monsterArt, monsterArt, monsterArt, blinkArt]\nlet talkFrames = [talkArt, monsterArt]\nlet danceFrames = [leanArt, squashArt, rightArt, squashArt]\nlet stage = image.create(160, 120)\nstage.fill(12)\nfor (let i = 0; i < 40; i++) {\n    stage.setPixel(randint(24, 135), randint(20, 70), 1)\n}\nstage.fillCircle(80, 62, 37, 10)\nstage.fillCircle(80, 62, 31, 11)\nstage.fillRect(0, 90, 160, 30, 14)\nstage.fillRect(0, 90, 160, 2, 4)\nfor (let i = 0; i < 9; i++) {\n    stage.drawLine(i * 20, 92, i * 26 - 24, 119, 15)\n}\nfor (let x = 0; x < 22; x++) {\n    let fold = x % 7 < 4 ? 2 : 14\n    stage.fillRect(x, 0, 1, 104 + x % 7, fold)\n    stage.fillRect(159 - x, 0, 1, 104 + x % 7, fold)\n}\nstage.fillRect(0, 0, 160, 9, 2)\nfor (let i = 0; i < 10; i++) {\n    stage.fillCircle(8 + i * 16, 9, 8, 2)\n    stage.fillCircle(8 + i * 16, 14, 2, 5)\n}\nfor (let i = 0; i < 9; i++) {\n    stage.fillCircle(i * 20, 119, 8, 15)\n}\nscene.setBackgroundImage(stage)\n\n// STEP 1: make your monster\n\n// STEP 2: go giant\n\n// STEP 3: make it blink\n\n// STEP 4: grand entrance\n\n// STEP 5: A to talk\n\n// STEP 6: B to dance\n\n// STEP 7: up to stomp\n\n// BONUS 1: send a snack\n\n// BONUS 2: chomp it\n\n// BONUS 3: superstar\n", "steps": [{"title": "Make your monster", "code": "let monster = sprites.create(monsterArt, SpriteKind.Player)", "does": "Creates your monster sprite and names it monster.", "see": "Your tiny monster appears on the stage.", "tip": "monsterArt and SpriteKind have a capital letter in the middle or at the start."}, {"title": "Go GIANT", "code": "monster.setScale(3, ScaleAnchor.Middle)\nmonster.y = 68\nscene.cameraShake(6, 500)", "does": "Makes the monster 3 times bigger, moves it into the spotlight and shakes the stage.", "see": "BOOM. A huge monster lands and the screen shakes.", "tip": "Scale has a capital S in setScale and in ScaleAnchor."}, {"title": "Make it blink", "code": "animation.runImageAnimation(monster, idleFrames, 400, true)", "does": "Flips through the idle pictures, one every 400 milliseconds, forever.", "see": "Wait two seconds. Your monster blinks!", "tip": "The word true at the end means: keep repeating."}, {"title": "Grand entrance", "code": "monster.sayText(\"HEY!\", 1000)\npause(1000)\nmonster.sayText(\"I AM GLORP!\", 2000)", "does": "Says one thing, waits one second, then says the next. Use your own words.", "see": "Two speech bubbles, one after the other.", "tip": "Words the monster says go inside quotes."}, {"title": "A to talk", "code": "controller.A.onEvent(ControllerButtonEvent.Pressed, function () {\n    animation.runImageAnimation(monster, talkFrames, 150, true)\n    monster.sayText(\"FEED ME SOCKS!\", 1500)\n    pause(1500)\n    animation.runImageAnimation(monster, idleFrames, 400, true)\n})", "does": "When you press A: move the mouth, talk, wait, then go back to blinking.", "see": "Click the game, press Space. Your monster chomps out its words.", "tip": "The A is a capital. The last line is a curly brace then a round bracket: })"}, {"title": "B to dance", "code": "controller.B.onEvent(ControllerButtonEvent.Pressed, function () {\n    animation.runImageAnimation(monster, danceFrames, 200, true)\n    effects.confetti.startScreenEffect(1500)\n    music.play(music.stringPlayable(\"C5 G A G C5 C5 B C5\", 300), music.PlaybackMode.UntilDone)\n    animation.runImageAnimation(monster, idleFrames, 400, true)\n})", "does": "When you press B: dance, throw confetti, play a tune, then go back to blinking.", "see": "Press Enter. Dance party!", "tip": "The letters in quotes are music notes. Change them to write your own tune."}, {"title": "Mega stomp", "code": "controller.up.onEvent(ControllerButtonEvent.Pressed, function () {\n    monster.y -= 30\n    pause(300)\n    monster.y += 30\n    scene.cameraShake(6, 500)\n})", "does": "When you press up: jump, wait a moment, land, and shake the whole screen.", "see": "Press the up arrow. BOOM!", "tip": "-= takes away from a number. += adds to it. A smaller y is higher up."}], "bonus": [{"title": "Send a snack", "code": "controller.down.onEvent(ControllerButtonEvent.Pressed, function () {\n    let snack = sprites.createProjectileFromSide(snackArt, 90, 0)\n    snack.y = 76\n    snack.setKind(SpriteKind.Food)\n})", "does": "When you press down, a snack flies in from the left side.", "see": "Press the down arrow. Flying snack!"}, {"title": "CHOMP it", "code": "sprites.onOverlap(SpriteKind.Player, SpriteKind.Food, function (sprite, otherSprite) {\n    otherSprite.destroy(effects.confetti, 300)\n    monster.sayText(\"NOM NOM!\", 800)\n    music.play(music.melodyPlayable(music.powerUp), music.PlaybackMode.InBackground)\n    info.changeScoreBy(1)\n})", "does": "When the snack touches the monster: gulp it, cheer, score a point.", "see": "Send a snack. Your monster eats it and your score goes up."}, {"title": "Superstar", "code": "info.onScore(5, function () {\n    effects.starField.startScreenEffect()\n    monster.setScale(4, ScaleAnchor.Middle)\n    monster.sayText(\"SUPERSTAR!\", 5000)\n    scene.cameraShake(4, 2000)\n})", "does": "When your score reaches 5, the monster becomes a bigger, louder star.", "see": "Feed it 5 snacks to unlock the superstar show."}], "skins": [{"var": "monsterArt", "label": "Pick your monster", "choices": [{"name": "Glorp", "art": "img`\n    . . . 5 . . . . . . . . 5 . . .\n    . . . 5 5 . . . . . . 5 5 . . .\n    . . . f 4 f f f f f f 4 f . . .\n    . . f 7 7 7 7 7 7 7 7 7 7 f . .\n    . f 7 7 1 1 1 7 7 1 1 1 7 7 f .\n    . f 7 1 1 f f 7 7 f f 1 1 7 f .\n    . f 7 1 1 f f 7 7 f f 1 1 7 f .\n    f 7 7 7 1 1 1 7 7 1 1 1 7 7 7 f\n    f 7 3 3 7 7 7 7 7 7 7 7 3 3 7 f\n    f 7 7 f 7 7 7 7 7 7 7 7 f 7 7 f\n    f 7 7 7 f f f f f f f f 7 7 7 f\n    . f 7 7 7 1 7 7 7 7 1 7 7 7 f .\n    . f 6 7 7 7 7 7 7 7 7 7 7 6 f .\n    . . f 6 6 7 7 7 7 7 7 6 6 f . .\n    . . f 6 6 f f f f f f 6 6 f . .\n    . f f f f f . . . . f f f f f .\n`"}, {"name": "Fire Imp", "art": "img`\n    . 5 . . . . . . . . . . . . 5 .\n    . 5 5 . . . . . . . . . . 5 5 .\n    . f 4 f f f f f f f f f f 4 f .\n    . . f 2 2 2 2 2 2 2 2 2 2 f . .\n    . f 2 2 1 1 1 2 2 1 1 1 2 2 f .\n    . f 2 1 1 f f 2 2 f f 1 1 2 f .\n    . f 2 1 1 f f 2 2 f f 1 1 2 f .\n    f 2 2 2 1 1 1 2 2 1 1 1 2 2 2 f\n    f 2 4 4 2 2 2 2 2 2 2 2 4 4 2 f\n    f 2 2 f 2 2 2 2 2 2 2 2 f 2 2 f\n    f 2 2 2 f f f f f f f f 2 2 2 f\n    . f 2 2 2 1 2 2 2 2 1 2 2 2 f .\n    . f e 2 2 4 4 4 4 4 4 2 2 e f .\n    . . f e e 2 4 4 4 4 2 e e f . .\n    . . f e e f f f f f f e e f . .\n    . f 5 f 5 f . . . . f 5 f 5 f .\n`"}, {"name": "Frost Yeti", "art": "img`\n    . . . . 1 . 1 1 . 1 . . . . . .\n    . . . 1 1 1 1 1 1 1 1 1 1 . . .\n    . . 6 9 9 9 9 9 9 9 9 9 9 6 . .\n    . 6 9 9 9 9 9 9 9 9 9 9 9 9 6 .\n    . 6 9 9 1 1 1 9 9 1 1 1 9 9 6 .\n    6 9 9 1 1 f f 9 9 f f 1 1 9 9 6\n    6 9 9 1 1 f f 9 9 f f 1 1 9 9 6\n    6 9 9 9 1 1 1 9 9 1 1 1 9 9 9 6\n    6 9 3 3 9 9 9 6 6 9 9 9 3 3 9 6\n    6 9 9 6 9 9 9 9 9 9 9 9 6 9 9 6\n    6 1 9 9 6 6 6 6 6 6 6 6 9 9 1 6\n    6 1 1 9 9 1 9 9 9 9 1 9 9 1 1 6\n    . 6 1 1 9 9 9 9 9 9 9 9 1 1 6 .\n    . . 6 1 1 1 1 1 1 1 1 1 1 6 . .\n    . . 6 9 9 6 6 6 6 6 6 9 9 6 . .\n    . 6 6 6 6 6 . . . . 6 6 6 6 6 .\n`"}, {"name": "Moss Goblin", "art": "img`\n    . . . . . . . 7 . . . . . . . .\n    . . . . . . 7 7 . . . . . . . .\n    a . . . c c c c c c c c . . . a\n    a a . c a a a a a a a a c . a a\n    a 3 a a 1 1 1 a a 1 1 1 a a 3 a\n    a 3 a 1 1 f f a a f f 1 1 a 3 a\n    . a a 1 1 f f a a f f 1 1 a a .\n    . c a a 1 1 1 a a 1 1 1 a a c .\n    . c a a a a a c c a a a a a c .\n    . c a c a a a a a a a a c a c .\n    . c a a c c c c c c c c a a c .\n    . . c a a 1 a a a a 1 a a c . .\n    . . c c a a a a a a a a c c . .\n    . . . c c a a a a a a c c . . .\n    . . . c c c c c c c c c c . . .\n    . . c c c c . . . . c c c c . .\n`"}]}, {"var": "snackArt", "label": "Pick the snack", "choices": [{"name": "Taco", "art": "img`\n    . . . . . . . . . . . . . . . .\n    . . . . . 7 7 2 7 7 . . . . . .\n    . . . 7 2 2 7 7 7 2 2 7 . . . .\n    . . 7 7 7 e e 7 e e 7 7 7 . . .\n    . 4 4 e e e e e e e e e 4 4 . .\n    4 5 5 4 4 e e e e e 4 4 5 5 4 .\n    4 5 5 5 5 4 4 4 4 4 5 5 5 5 4 .\n    4 5 5 5 5 5 5 5 5 5 5 5 5 5 4 .\n    4 5 5 e 5 5 5 5 5 e 5 5 5 5 4 .\n    . 4 5 5 5 5 5 e 5 5 5 5 5 4 . .\n    . . 4 4 4 4 4 4 4 4 4 4 4 . . .\n    . . . . . . . . . . . . . . . .\n`"}, {"name": "Donut", "art": "img`\n    . . . . . . . . . . . . . . . .\n    . . . . . e e e e e e . . . . .\n    . . . e e 3 3 3 5 3 3 e e . . .\n    . . e 3 9 3 3 3 3 3 1 3 3 e . .\n    . e 3 3 3 3 e e e e 3 3 5 3 e .\n    . e 3 5 3 e . . . . e 3 3 3 e .\n    . e 3 3 3 e . . . . e 3 9 3 e .\n    . e d 3 3 3 e e e e 3 3 3 d e .\n    . . e d d 3 3 1 3 3 3 d d e . .\n    . . . e e d d d d d d e e . . .\n    . . . . . e e e e e e . . . . .\n    . . . . . . . . . . . . . . . .\n`"}, {"name": "Stinky Sock", "art": "img`\n    . . . . 2 2 2 2 2 2 . . . . . .\n    . . . . 1 1 1 1 1 1 . . . . . .\n    . . . . 2 2 2 2 2 2 . . . 7 . .\n    . . . . 1 1 1 1 1 b . . . . 7 .\n    . . . . 1 1 1 1 1 b . . . 7 . .\n    . . . . 1 1 e e 1 b . . . . . .\n    . . . 1 1 1 e e 1 b . . 7 . . .\n    . . 1 1 1 1 1 1 1 b . . . 7 . .\n    . 1 1 1 1 1 1 1 b b . . . . . .\n    1 2 2 1 1 1 1 b b . . . . . . .\n    1 2 2 1 1 1 b b . . . . . . . .\n    . 1 1 1 b b b . . . . . . . . .\n`"}]}], "powers": [{"name": "Disco Lights", "emoji": "🪩", "does": "The spotlight flashes crazy colors.", "code": "game.onUpdateInterval(200, function () {\n    stage.fillCircle(80, 62, 31, randint(1, 10))\n})"}, {"name": "Theme Song", "emoji": "🎵", "does": "Your show gets its own looping music.", "code": "music.play(music.stringPlayable(\"C E G C5 G E \", 180), music.PlaybackMode.LoopingInBackground)"}, {"name": "Hot Feet", "emoji": "🔥", "does": "Your monster is on fire.", "code": "monster.startEffect(effects.fire)"}, {"name": "Backup Dancers", "emoji": "🕺", "does": "Two mini monsters dance beside you.", "code": "let left = sprites.create(monsterArt, SpriteKind.Projectile)\nleft.setPosition(34, 82)\nanimation.runImageAnimation(left, danceFrames, 150, true)\nlet right = sprites.create(monsterArt, SpriteKind.Projectile)\nright.setPosition(126, 82)\nanimation.runImageAnimation(right, danceFrames, 150, true)"}, {"name": "Snack Rain", "emoji": "🌮", "does": "Snacks pour from the ceiling.", "code": "game.onUpdateInterval(400, function () {\n    let treat = sprites.createProjectileFromSide(snackArt, 0, 60)\n    treat.x = randint(25, 135)\n    treat.setKind(SpriteKind.Food)\n})"}, {"name": "Mega Roar", "emoji": "📣", "does": "Every 4 seconds the whole theater shakes.", "code": "game.onUpdateInterval(4000, function () {\n    monster.sayText(\"ROAR!\", 1000)\n    scene.cameraShake(8, 800)\n})"}], "challenge": "Direct a 20 second show that makes a neighbor laugh. Then feed your monster 5 snacks.", "quiz": [{"q": "What does pause(1000) do?", "choices": ["Waits one second", "Waits 1000 seconds", "Ends the game"], "answer": 0, "why": "pause counts in milliseconds. 1000 of them make one second."}, {"q": "When does the code inside controller.B.onEvent run?", "choices": ["Only when the game starts", "Every half second", "When the player presses B"], "answer": 2, "why": "It is a button event. It waits for the button."}, {"q": "How does the monster look like it is blinking?", "choices": ["The screen shakes", "The code swaps between two or more pictures", "The score changes"], "answer": 1, "why": "An animation shows frames one after another."}], "color": "#e8604c", "shot": "data:image/png;base64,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"});</script><!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
+  <script src="/shared/save-resume/save-resume-engine.js?v=20260714-v2" defer></script>
+  <!-- nsr-injected:end -->
+  </body></html>

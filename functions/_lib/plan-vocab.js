@@ -5736,6 +5736,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/coding-class/",
+    title: "Coding Class",
+    category: "Tool",
+    unit: null,
+  },
+  {
     path: "/curriculum/family-connections/teacher/",
     title: "Family Connections",
     category: "Tool",

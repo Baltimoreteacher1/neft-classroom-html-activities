@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Week 9: Escape the Haunted School</title><style>/* Arcade look: deep indigo cabinet, chunky candy buttons, one color per world. */
+@import url("/assets/fonts/fredoka-outfit-f72c72.css");
+:root {
+  --bg: #17324d;
+  --bg2: #102538;
+  --card: #fff;
+  --ink: #24323f;
+  --yellow: #f2c15b;
+  --coral: #e8604c;
+  --mint: #5ad1c4;
+  --sky: #4cc9ff;
+  --world: #e8604c;
+  --display: Fredoka, "Trebuchet MS", sans-serif;
+  --body: Fredoka, system-ui, sans-serif;
+  --mono: Menlo, Consolas, monospace;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font: 400 15.5px/1.5 var(--body);
+  color: #fff;
+  background: var(--bg) radial-gradient(#ffffff22 1.5px, transparent 1.6px) 0
+    0 / 26px 26px;
+}
+h1,
+h2 {
+  font-family: var(--display);
+  line-height: 1.15;
+  margin: 0;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 10px;
+  padding: 0.4em 0.85em;
+  background: #e6f2f4;
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: 0 3px 0 #0006;
+}
+button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0006;
+}
+button.go {
+  background: var(--mint);
+  font-weight: 700;
+}
+:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+
+header {
+  height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 16px;
+  background: var(--bg2);
+  border-bottom: 5px solid var(--world);
+}
+header h1 {
+  font-size: clamp(1.1rem, 2.2vw, 1.7rem);
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.back {
+  color: var(--yellow);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.xp-wrap {
+  text-align: right;
+  min-width: 190px;
+  color: var(--yellow);
+}
+.xpbar {
+  height: 10px;
+  background: #0007;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.xpfill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--yellow), var(--coral));
+  transition: width 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.layout {
+  display: grid;
+  /* MakeCode needs about 1000px or it shrinks the game preview */
+  grid-template-columns: clamp(285px, calc(100vw - 996px), 380px) minmax(0, 1fr);
+  height: calc(100vh - 62px);
+}
+aside {
+  overflow-y: auto;
+  padding: 12px;
+}
+main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.toolbar {
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg2);
+  flex-wrap: wrap;
+}
+.toolbar .grow {
+  flex: 1;
+}
+iframe#makecode {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #fff;
+  min-height: 300px;
+}
+.offline {
+  background: var(--yellow);
+  color: var(--ink);
+  padding: 8px 14px;
+}
+.offline p {
+  margin: 0;
+}
+
+.dots { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.dot { width: 29px; height: 29px; padding: 0; background: #ffffff26; color: #fff; font-weight: 700; font-size: .85rem; }
+.dot.done { background: #0f9d68; }
+.dot[aria-current="step"] { background: var(--yellow); color: var(--ink); transform: scale(1.12); }
+.card { background: var(--card); color: var(--ink); border-radius: 16px; padding: 16px; border-top: 8px solid var(--world); }
+.card.bonus { border-top-color: var(--yellow); background: #fffaf0; }
+.card h2 { font-size: 1.45rem; margin-bottom: 8px; }
+.card p { margin: 0 0 10px; }
+.card ol { padding-left: 22px; }
+.count { color: #12706d; font-weight: 700; }
+.where b { background: var(--yellow); border-radius: 5px; padding: 0 5px; white-space: nowrap; }
+pre.code { background: #10222f; color: #d8f6ff; border-radius: 10px; padding: 12px; font: 12.5px/1.6 var(--mono); white-space: pre-wrap; user-select: none; max-height: none; }
+pre.code span { display: block; padding-left: 2ch; text-indent: -2ch; overflow-wrap: anywhere; }
+.see { background: #e6f7ff; border-radius: 10px; padding: 8px 10px; }
+.waiting { color: #52606d; }
+.correct { background: #d9fbec; color: #08603f; font-weight: 700; font-size: 1.2rem; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; }
+.next { display: block; width: 100%; padding: .65em; font-size: 1.1rem; margin-bottom: 8px; }
+.help summary, .help summary { color: #12706d; margin-bottom: 8px; }
+.small { font-size: .85rem; color: #52606d; }
+.card input { width: 100%; margin: 4px 0 10px; border: 2px solid #b8ccd8; border-radius: 8px; padding: .4em .6em; }
+.choice { display: block; width: 100%; text-align: left; margin-bottom: 6px; }
+.choice.right { background: var(--mint); }
+.choice.wrong { background: #ffd5cc; }
+
+.confetti {
+  position: fixed;
+  top: -40px;
+  z-index: 50;
+  pointer-events: none;
+  animation: fall linear forwards;
+}
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(540deg);
+  }
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 74px;
+  transform: translateX(-50%);
+  z-index: 60;
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 700;
+  padding: 10px 22px;
+  border-radius: 30px;
+  box-shadow: 0 6px 24px #0008;
+  animation: pop 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@keyframes pop {
+  from {
+    transform: translateX(-50%) scale(0.4);
+  }
+}
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  iframe#makecode {
+    height: 640px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Game-select menu */
+.menu {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+.menu > h1 {
+  font-size: clamp(2.4rem, 7vw, 4.6rem);
+  color: var(--yellow);
+  text-shadow: 5px 5px 0 var(--coral);
+}
+.rank {
+  display: inline-block;
+  background: var(--bg2);
+  border: 3px solid var(--sky);
+  border-radius: 14px;
+  padding: 8px 16px;
+  margin: 14px 0 0;
+  font-size: 1.1rem;
+}
+.world h2 {
+  margin: 34px 0 12px;
+  font-size: 1.7rem;
+  color: var(--w);
+}
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+.game {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 16px;
+  overflow: hidden;
+  text-decoration: none;
+  border-bottom: 8px solid var(--w);
+  transition: transform 0.15s;
+}
+.game:hover {
+  transform: translateY(-6px) rotate(-0.6deg);
+}
+.game .art {
+  aspect-ratio: 4 / 3;
+  background: #000;
+  display: grid;
+  place-items: center;
+  font-size: 4.5rem;
+}
+.game .art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.game div.info {
+  padding: 10px 14px 12px;
+}
+.game b {
+  display: block;
+  font-size: 1.15rem;
+}
+.game small {
+  display: block;
+  color: #52606d;
+}
+.game .stars {
+  color: #0f9d68;
+  font-weight: 700;
+}
+
+/* Start screen, power codes and victory */
+.overlay { position: fixed; inset: 0; z-index: 40; background: #0a1a28e8; display: grid; place-items: center; padding: 16px; overflow: auto; }
+.briefing { width: min(880px, 100%); max-height: 100%; overflow: auto; background: var(--bg2); border: 5px solid var(--yellow); border-radius: 22px; padding: 18px 24px; box-shadow: 0 0 60px #f2c15b88; animation: zoom .4s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes zoom { from { transform: scale(.6); opacity: 0; } }
+.briefing.center { text-align: center; width: min(620px, 100%); }
+.briefing h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); color: var(--yellow); text-shadow: 3px 3px 0 var(--coral); }
+.briefing h3 { margin: 12px 0 6px; font-size: 1.1rem; }
+.briefing p { margin: 8px 0; font-size: 1.1rem; }
+.story { display: flex; gap: 20px; align-items: center; }
+.story img { width: 270px; image-rendering: pixelated; border: 4px solid #fff; border-radius: 14px; }
+.dare { color: var(--mint); font-weight: 700; }
+.giant { font-size: 5.5rem; line-height: 1; }
+.bounce { animation: bounce 1s ease-in-out infinite alternate; }
+@keyframes bounce { to { transform: translateY(-18px) rotate(8deg); } }
+.picks { display: flex; gap: 12px; flex-wrap: wrap; }
+.pick { width: 112px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: #ffffff1f; color: #fff; border: 3px solid transparent; font-size: .85rem; }
+.pick[aria-pressed="true"] { border-color: var(--yellow); background: #ffffff40; transform: translateY(-4px) scale(1.06); }
+canvas.sprite { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; }
+.start { display: block; margin: 18px auto 0; font-size: 1.4rem; padding: .6em 2em; }
+.powers { margin-top: 14px; }
+.powers h3 { margin: 0 0 8px; color: var(--yellow); font-size: 1.1rem; }
+.power { background: linear-gradient(135deg, #1f6f78, #17496b); border: 2px solid var(--yellow); border-radius: 12px; padding: 8px 12px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 4px; }
+.power.locked { background: #ffffff14; border: 2px dashed #ffffff55; opacity: .75; }
+.power.on { box-shadow: 0 0 16px var(--mint); border-color: var(--mint); }
+.power button { align-self: flex-start; background: var(--yellow); font-weight: 700; }
+.power summary { cursor: pointer; font-size: .85rem; opacity: .85; }
+@media (max-width: 700px) { .story { flex-direction: column; } }
+</style>  <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
+  <link rel="stylesheet" href="/shared/save-resume/save-resume-styles.css?v=20260714-v2">
+  <!-- nsr-injected:end -->
+</head><body><script>/* Core: DOM helpers, saving, sounds, confetti and XP ranks. */
+const CL = (window.CodeLab = {});
+/* MakeCode sprite colors 0-15, matched to the site brand (no purple). */
+CL.PALETTE = ["#000000", "#ffffff", "#ff2121", "#ff9a8b", "#ff8135", "#fff609", "#249ca3", "#78dc52", "#003fad", "#87f2ff", "#0f8a68", "#8a9aa4", "#3f5566", "#e5cdc4", "#91463d", "#000000"];
+
+CL.el = function (tag, attrs, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else if (k === "class") node.className = v;
+    else if (k === "html") node.innerHTML = v;
+    else node.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid !== null && kid !== undefined && kid !== false) node.append(kid);
+  }
+  return node;
+};
+
+/* Saving. Storage can be blocked on some school devices, so every call is guarded. */
+CL.makeStore = function (key) {
+  let data = {};
+  try {
+    data = JSON.parse(localStorage.getItem(key)) || {};
+  } catch (e) {
+    data = {};
+  }
+  return {
+    get: (k, fallback) => (k in data ? data[k] : fallback),
+    set(k, v) {
+      data[k] = v;
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch (e) {
+        /* keep in memory */
+      }
+    },
+  };
+};
+
+let audio = null;
+CL.muted = false;
+CL.jingle = function (notes) {
+  if (CL.muted) return;
+  try {
+    audio = audio || new AudioContext();
+    (notes || [523, 659, 784, 1047]).forEach((freq, i) => {
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      const at = audio.currentTime + i * 0.09;
+      osc.type = "square";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.06, at);
+      gain.gain.exponentialRampToValueAtTime(0.001, at + 0.16);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(at);
+      osc.stop(at + 0.17);
+    });
+  } catch (e) {
+    /* sound is optional */
+  }
+};
+
+CL.confetti = function (symbols) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const set = symbols || ["🎉", "⭐", "🟨", "🟦", "🟩", "✨"];
+  for (let i = 0; i < 60; i++) {
+    const bit = CL.el(
+      "span",
+      { class: "confetti", "aria-hidden": "true" },
+      set[i % set.length],
+    );
+    bit.style.left = Math.random() * 100 + "vw";
+    bit.style.animationDelay = Math.random() * 0.5 + "s";
+    bit.style.animationDuration = 1.6 + Math.random() * 1.4 + "s";
+    bit.style.fontSize = 12 + Math.random() * 22 + "px";
+    document.body.append(bit);
+    setTimeout(() => bit.remove(), 3800);
+  }
+};
+
+CL.toast = function (message) {
+  const box = CL.el("div", { class: "toast", role: "status" }, message);
+  document.body.append(box);
+  setTimeout(() => box.remove(), 3200);
+};
+
+CL.RANKS = [
+  [0, "Rookie"],
+  [500, "Coder"],
+  [1500, "Game Maker"],
+  [3500, "Code Wizard"],
+  [6000, "Arcade Legend"],
+];
+CL.rank = (xp) => CL.RANKS.filter(([need]) => xp >= need).pop()[1];
+
+/* Step checking: a step is done when its code appears in the student's code.
+   Spaces, comments, numbers and the words inside quotes are ignored, so students can customize. */
+CL.norm = (code) => code
+  .replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`[^`]*`/g, (m) => (m[0] === "/" ? "" : '""'))
+  .replace(/\d+(\.\d+)?/g, "#")
+  .replace(/[\s;]/g, "");
+CL.stepDone = (step, code) => CL.norm(code).includes(CL.norm(step.code));
+
+/* Puts a step's code under its "// STEP n" comment (used by "Add it for me"). */
+CL.insert = function (code, marker, snippet) {
+  const found = code.match(new RegExp("^([ \\t]*)//[^\\n]*?\\b" + marker + "\\b[^\\n]*$", "m"));
+  if (!found) return code.replace(/\n*$/, "\n") + snippet + "\n";
+  const end = found.index + found[0].length;
+  const block = snippet.split("\n").map((line) => found[1] + line).join("\n");
+  return code.slice(0, end) + "\n" + block + code.slice(end);
+};
+
+/* The fun layer: mission start screen with hero picker, unlockable power codes
+   and the victory screen. */
+(function () {
+  const el = CL.el;
+  /* Same colors the games use (set in core.js). */
+  const PALETTE = ["", ...CL.PALETTE.slice(1)];
+
+  /* Draws an img`...` literal so students can see each character choice. */
+  CL.art = function (literal) {
+    const rows = literal
+      .split("`")[1]
+      .trim()
+      .split("\n")
+      .map((r) => r.trim().split(/\s+/));
+    const canvas = el("canvas", {
+      width: rows[0].length,
+      height: rows.length,
+      class: "sprite",
+    });
+    const ctx = canvas.getContext("2d");
+    rows.forEach((row, y) =>
+      row.forEach((c, x) => {
+        const color = PALETTE[parseInt(c, 16)];
+        if (color) {
+          ctx.fillStyle = color;
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }),
+    );
+    return canvas;
+  };
+
+  /* Swaps the chosen pictures into the program's art variables. */
+  CL.dress = function (week, code, picks) {
+    return week.skins.reduce((out, skin) => {
+      const choice = skin.choices[picks[skin.var] || 0];
+      return out.replace(
+        new RegExp("(let " + skin.var + "\\s*=\\s*)img`[^`]*`"),
+        (all, start) => start + choice.art,
+      );
+    }, code);
+  };
+
+  CL.startScreen = function (week, picks, onStart) {
+    const chosen = { ...picks };
+    const rows = week.skins.map((skin) => {
+      const buttons = skin.choices.map((choice, i) =>
+        el(
+          "button",
+          {
+            type: "button",
+            class: "pick",
+            "aria-pressed": String((chosen[skin.var] || 0) === i),
+            onclick: () => {
+              chosen[skin.var] = i;
+              buttons.forEach((b, j) =>
+                b.setAttribute("aria-pressed", String(i === j)),
+              );
+              CL.jingle([440 + i * 110, 660 + i * 110]);
+            },
+          },
+          CL.art(choice.art),
+          el("span", {}, choice.name),
+        ),
+      );
+      return el(
+        "div",
+        {},
+        el("h3", {}, skin.label),
+        el("div", { class: "picks" }, buttons),
+      );
+    });
+    const screen = el(
+      "div",
+      {
+        class: "overlay",
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-label": "Mission briefing",
+      },
+      el(
+        "div",
+        { class: "briefing" },
+        el(
+          "div",
+          { class: "story" },
+          week.shot
+            ? el("img", { src: week.shot, alt: "The game you will build" })
+            : el("div", { class: "giant" }, week.emoji),
+          el(
+            "div",
+            {},
+            el("h2", {}, week.emoji + " " + week.game),
+            el("p", {}, week.pitch),
+            el("p", { class: "dare" }, "🏁 Challenge: " + week.challenge),
+          ),
+        ),
+        rows,
+        el(
+          "button",
+          {
+            type: "button",
+            class: "go start",
+            onclick: () => {
+              screen.remove();
+              CL.jingle();
+              onStart(chosen);
+            },
+          },
+          "START CODING ▶",
+        ),
+      ),
+    );
+    document.body.append(screen);
+  };
+
+  /* Power codes: one unlocks for every finished step. Tap to drop it into the game. */
+  CL.powers = function (week, game) {
+    const unlocked = week.steps.filter((s, i) => game.done(i)).length;
+    const cards = week.powers.map((power, i) => {
+      if (i >= unlocked)
+        return el(
+          "div",
+          { class: "power locked" },
+          el("b", {}, "🔒 Secret power"),
+          el("small", {}, "Finish step " + (i + 1)),
+        );
+      const block = "// POWER: " + power.name + "\n" + power.code;
+      const on = game.code().includes(block);
+      return el(
+        "div",
+        { class: "power" + (on ? " on" : "") },
+        el("b", {}, power.emoji + " " + power.name),
+        el("small", {}, power.does),
+        el(
+          "button",
+          {
+            type: "button",
+            onclick: () => {
+              if (on)
+                return game.load(
+                  game
+                    .code()
+                    .replace(block, "")
+                    .replace(/\n{3,}/g, "\n\n"),
+                );
+              game
+                .load(game.code().replace(/\n*$/, "\n\n") + block + "\n")
+                .then(() => game.play());
+              CL.jingle([330, 440, 554, 659, 880]);
+              CL.confetti([power.emoji, "⚡", "✨"]);
+            },
+          },
+          on ? "Turn off" : "⚡ Zap it in",
+        ),
+        el(
+          "details",
+          {},
+          el("summary", {}, "See the code"),
+          el("pre", {}, power.code),
+        ),
+      );
+    });
+    return el(
+      "section",
+      { class: "powers" },
+      el(
+        "h3",
+        {},
+        "⚡ Power codes " +
+          Math.min(unlocked, cards.length) +
+          "/" +
+          cards.length,
+      ),
+      cards,
+    );
+  };
+
+  CL.victory = function (week, onBonus) {
+    const screen = el(
+      "div",
+      {
+        class: "overlay",
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-label": "Game complete",
+      },
+      el(
+        "div",
+        { class: "briefing center" },
+        el("div", { class: "giant bounce" }, "🏆"),
+        el("h2", {}, "YOU BUILT " + week.game.toUpperCase() + "!"),
+        el("p", { class: "dare" }, "🏁 Challenge: " + week.challenge),
+        el(
+          "p",
+          {},
+          "All your power codes are unlocked. Bonus levels are open.",
+        ),
+        el(
+          "button",
+          {
+            type: "button",
+            class: "go start",
+            onclick: () => {
+              screen.remove();
+              onBonus();
+            },
+          },
+          "BRING ON THE BONUS 👑",
+        ),
+      ),
+    );
+    document.body.append(screen);
+    [0, 700, 1400].forEach((ms) =>
+      setTimeout(() => CL.confetti(["🏆", "🎮", "⭐", "🔥", week.emoji]), ms),
+    );
+    CL.jingle([392, 523, 659, 784, 659, 784, 1047, 784, 1047]);
+  };
+})();
+
+/* One week's game: one coding step at a time on the left, the real MakeCode Arcade editor
+   on the right. The page is MakeCode's "controller", so each student's project is saved here. */
+(function () {
+  const el = CL.el;
+  const EDITOR = "https://arcade.makecode.com/";
+  const project = (name, code) => ({
+    "main.ts": code,
+    "main.blocks": "",
+    "README.md": "",
+    "pxt.json": JSON.stringify({
+      name,
+      palette: CL.PALETTE,
+      dependencies: { device: "*" },
+      files: ["main.blocks", "main.ts", "README.md"],
+      preferredEditor: "tsprj",
+    }),
+  });
+
+  CL.start = function (week) {
+    const store = CL.makeStore("codelab.steps.week" + week.num);
+    const steps = week.steps
+      .map((s, i) => ({
+        ...s,
+        marker: "STEP " + (i + 1),
+        label: "Step " + (i + 1),
+        xp: 100,
+      }))
+      .concat(
+        week.bonus.map((s, i) => ({
+          ...s,
+          marker: "BONUS " + (i + 1),
+          label: "Bonus " + (i + 1),
+          xp: 150,
+          bonus: true,
+        })),
+      );
+    const quizAt = steps.length;
+    const turnInAt = steps.length + 1;
+    const done = new Set(store.get("done", []));
+    let picks = store.get("picks", {});
+    let code = store.get("code", CL.dress(week, week.starter, picks));
+    let at = Math.min(store.get("at", 0), turnInAt);
+    let imported = false;
+    let started = false;
+    const waiting = {};
+    let loadedResolve;
+    const loaded = new Promise((r) => (loadedResolve = r));
+    const frame = el("iframe", {
+      id: "makecode",
+      title: "MakeCode Arcade code editor",
+      allow: "autoplay; fullscreen; clipboard-read; clipboard-write; gamepad",
+    });
+
+    /* ---- talking to the editor ---- */
+    function send(action, extra) {
+      const id = action + "-" + Math.random().toString(36).slice(2);
+      return new Promise((resolve) => {
+        waiting[id] = resolve;
+        frame.contentWindow.postMessage(
+          { type: "pxteditor", id, action, response: true, ...extra },
+          "*",
+        );
+      });
+    }
+    async function load(source) {
+      imported = false;
+      code = source;
+      store.set("code", source);
+      await send("importproject", {
+        project: { text: project(week.game, source) },
+      });
+      imported = true;
+      loadedResolve();
+      check();
+    }
+    window.addEventListener("message", (event) => {
+      if (event.source !== frame.contentWindow) return;
+      const m = event.data || {};
+      if (m.type === "pxteditor" && waiting[m.id]) {
+        waiting[m.id](m);
+        delete waiting[m.id];
+        return;
+      }
+      if (m.type !== "pxthost") return;
+      if (m.action === "workspacesync")
+        frame.contentWindow.postMessage(
+          { ...m, projects: [], success: true },
+          "*",
+        );
+      if (m.action === "editorcontentloaded" && !started) {
+        started = true;
+        offline.hidden = true;
+        load(code);
+      }
+      const text =
+        m.action === "workspacesave" && imported && m.project && m.project.text;
+      if (text && text["main.ts"]) {
+        code = text["main.ts"];
+        store.set("code", code);
+        check();
+      }
+    });
+
+    /* ---- progress ---- */
+    const total = steps.reduce((n, s) => n + s.xp, 0);
+    const xpBar = el("div", { class: "xpfill" });
+    const xpText = el("b");
+    const dots = el("nav", { class: "dots", "aria-label": "Steps" });
+    const card = el("div", { class: "card" });
+    const powers = el("div");
+    let game = null;
+    function paintTop() {
+      const xp = steps.reduce((n, s, i) => n + (done.has(i) ? s.xp : 0), 0);
+      xpBar.style.width = Math.round((xp / total) * 100) + "%";
+      xpText.textContent = "⭐ " + xp + " XP";
+      store.set("xp", xp);
+      if (game) powers.replaceChildren(CL.powers(week, game));
+      dots.replaceChildren(
+        ...steps.map((s, i) => dot(i, s.bonus ? "👑" : String(i + 1), s.label)),
+        dot(quizAt, "❓", "Brain check"),
+        dot(turnInAt, "📬", "Turn it in"),
+      );
+    }
+    function dot(i, text, label) {
+      return el(
+        "button",
+        {
+          type: "button",
+          class: "dot" + (done.has(i) ? " done" : ""),
+          title: label,
+          "aria-label": label,
+          "aria-current": i === at ? "step" : null,
+          onclick: () => show(i),
+        },
+        done.has(i) ? "✓" : text,
+      );
+    }
+    function complete(i) {
+      if (done.has(i)) return;
+      done.add(i);
+      store.set("done", [...done]);
+      CL.jingle();
+      CL.confetti();
+      CL.toast(steps[i].label + " done!  +" + steps[i].xp + " XP");
+      if (i === week.steps.length - 1) setTimeout(() => CL.victory(week, () => show(week.steps.length)), 1200);
+      paintTop();
+      if (i === at) show(at);
+    }
+    function check() {
+      steps.forEach((s, i) => CL.stepDone(s, code) && complete(i));
+      if (game) powers.replaceChildren(CL.powers(week, game));
+    }
+
+    /* ---- the step card ---- */
+    function stepCard(i) {
+      const s = steps[i];
+      const finished = done.has(i);
+      const where = el("p", {
+        class: "where",
+        html: "Type this under the line that says <b>// " + s.marker + "</b>",
+      });
+      const help = el(
+        "details",
+        { class: "help" },
+        el("summary", {}, "🆘 I'm stuck"),
+        s.tip ? el("p", {}, s.tip) : null,
+        el(
+          "p",
+          {},
+          "Check capital letters, ( ) and { }. A red squiggle shows where the mistake is.",
+        ),
+        el(
+          "button",
+          {
+            type: "button",
+            onclick: () => {
+              if (!CL.stepDone(s, code))
+                load(CL.insert(code, s.marker, s.code));
+            },
+          },
+          "Add this step for me",
+        ),
+      );
+      return [
+        el(
+          "p",
+          { class: "count" },
+          s.bonus ? "👑 " + s.label : s.label + " of " + week.steps.length,
+        ),
+        el("h2", {}, s.title),
+        el("p", { class: "does" }, s.does),
+        where,
+        el("pre", { class: "code" }, s.code.split("\n").map((line) => el("span", { style: "margin-left:" + (line.length - line.trimStart().length) + "ch" }, line.trimStart()))),
+        el("p", { class: "see" }, el("b", {}, "▶ Press Play. "), s.see),
+        finished
+          ? el("div", { class: "correct" }, "✅ Correct!")
+          : el("p", { class: "waiting" }, "Waiting for your code…"),
+        finished
+          ? el(
+              "button",
+              { type: "button", class: "go next", onclick: () => show(i + 1) },
+              i + 1 === week.steps.length ? "Next: bonus →" : "Next step →",
+            )
+          : help,
+      ];
+    }
+
+    const answers = store.get("answers", {});
+    function quizCard() {
+      return [
+        el("h2", {}, "❓ Brain check"),
+        week.quiz.map((q, qi) => {
+          const why = el("p", { class: "small" });
+          const buttons = q.choices.map((c, ci) =>
+            el(
+              "button",
+              {
+                type: "button",
+                class: "choice",
+                onclick: () => {
+                  if (!(qi in answers)) {
+                    answers[qi] = ci;
+                    store.set("answers", answers);
+                  }
+                  buttons.forEach((b) => b.classList.remove("wrong"));
+                  const right = ci === q.answer;
+                  buttons[ci].classList.add(right ? "right" : "wrong");
+                  why.textContent = right
+                    ? "Yes! " + q.why
+                    : "Not yet. Try again.";
+                  if (right) {
+                    CL.jingle([659, 880]);
+                    buttons.forEach((b) => (b.disabled = true));
+                  }
+                },
+              },
+              c,
+            ),
+          );
+          return el(
+            "div",
+            {},
+            el("p", {}, el("b", {}, qi + 1 + ". " + q.q)),
+            buttons,
+            why,
+          );
+        }),
+        el(
+          "button",
+          { type: "button", class: "go next", onclick: () => show(turnInAt) },
+          "Next: turn it in →",
+        ),
+      ];
+    }
+
+    function turnInCard() {
+      const nameBox = el("input", {
+        type: "text",
+        id: "student",
+        placeholder: "First name and last initial",
+      });
+      nameBox.value = store.get("name", "");
+      nameBox.addEventListener("input", () => store.set("name", nameBox.value));
+      const file = (ending) =>
+        "week" +
+        week.num +
+        "-" +
+        (nameBox.value.trim().replace(/\W+/g, "-") || "my") +
+        ending;
+      const save = (name, text, kind) =>
+        el("a", {
+          href: URL.createObjectURL(new Blob([text], { type: kind })),
+          download: name,
+        }).click();
+      return [
+        el("h2", {}, "📬 Turn it in"),
+        el(
+          "ol",
+          {},
+          el("li", {}, "Type your name."),
+          el("li", {}, "Press Download my report."),
+          el("li", {}, "Attach the file to your class assignment."),
+        ),
+        el("label", { for: "student" }, "Your name"),
+        nameBox,
+        el(
+          "button",
+          {
+            type: "button",
+            class: "go next",
+            onclick: () =>
+              save(file("-report.html"), report(nameBox.value), "text/html"),
+          },
+          "Download my report",
+        ),
+        el(
+          "button",
+          {
+            type: "button",
+            onclick: () => save(file("-game.ts"), code, "text/plain"),
+          },
+          "Download my game code",
+        ),
+      ];
+    }
+    function report(name) {
+      const esc = (t) =>
+        String(t).replace(
+          /[&<>]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c],
+        );
+      const score = week.quiz.filter((q, i) => answers[i] === q.answer).length;
+      return (
+        "<!doctype html><meta charset='utf-8'><title>Coding Class report</title><body style='font-family:sans-serif;max-width:800px;margin:30px auto'><h1>Week " +
+        week.num +
+        ": " +
+        esc(week.game) +
+        "</h1><p><b>Name:</b> " +
+        esc(name || "________") +
+        " &nbsp; <b>Date:</b> " +
+        new Date().toLocaleDateString() +
+        " &nbsp; <b>Brain check first try:</b> " +
+        score +
+        "/" +
+        week.quiz.length +
+        "</p><ul>" +
+        steps
+          .map(
+            (s, i) =>
+              "<li>" +
+              (done.has(i) ? "✅" : "⬜") +
+              " " +
+              s.label +
+              ": " +
+              esc(s.title) +
+              "</li>",
+          )
+          .join("") +
+        "</ul><h2>My code</h2><pre style='background:#f2f4f8;padding:12px;white-space:pre-wrap'>" +
+        esc(code.replace(/img`[^`]*`/g, "img`(art)`")) +
+        "</pre>"
+      );
+    }
+
+    function show(i) {
+      at = Math.max(0, Math.min(turnInAt, i));
+      store.set("at", at);
+      const content =
+        at === quizAt
+          ? quizCard()
+          : at === turnInAt
+            ? turnInCard()
+            : stepCard(at);
+      card.replaceChildren(...content.flat().filter(Boolean));
+      card.classList.toggle("bonus", !!(steps[at] && steps[at].bonus));
+      paintTop();
+      side.scrollTop = 0;
+    }
+
+    /* ---- layout ---- */
+    const toolbar = el(
+      "div",
+      { class: "toolbar" },
+      el(
+        "button",
+        { type: "button", class: "go", onclick: () => send("startsimulator") },
+        "▶ Play",
+      ),
+      el(
+        "button",
+        { type: "button", onclick: () => send("switchjavascript") },
+        "⌨️ Code",
+      ),
+      el(
+        "button",
+        { type: "button", onclick: () => send("switchblocks") },
+        "🧩 See as blocks",
+      ),
+      el("button", { type: "button", onclick: () => briefing() }, "🎨 Change hero"),
+      el("span", { class: "grow" }),
+      el(
+        "button",
+        {
+          type: "button",
+          "aria-label": "Sounds on or off",
+          onclick: (e) => {
+            CL.muted = !CL.muted;
+            e.target.textContent = CL.muted ? "🔇" : "🔊";
+          },
+        },
+        "🔊",
+      ),
+      el(
+        "button",
+        {
+          type: "button",
+          onclick: () => {
+            if (confirm("Erase your code for this week and start again?")) load(CL.dress(week, week.starter, picks));
+          },
+        },
+        "↺ Start over",
+      ),
+    );
+    const offline = el(
+      "div",
+      { class: "offline", hidden: true },
+      el(
+        "p",
+        {},
+        "The code editor is not loading. Check the internet, then reload the page. If it is blocked, tell your teacher. ",
+      ),
+      el(
+        "a",
+        { href: EDITOR, target: "_blank", rel: "noopener" },
+        "Open MakeCode Arcade in a new tab",
+      ),
+    );
+    const side = el("aside", {}, dots, card, powers);
+    game = {
+      done: (i) => done.has(i),
+      code: () => code,
+      load,
+      play: () => send("startsimulator"),
+    };
+    function briefing() {
+      CL.startScreen(week, picks, (chosen) => {
+        /* Only repaint pictures whose choice changed, so hand-drawn art is never overwritten. */
+        const changed = week.skins.filter((skin) => (chosen[skin.var] || 0) !== (picks[skin.var] || 0));
+        picks = chosen;
+        store.set("picks", picks);
+        store.set("begun", true);
+        const dressed = CL.dress({ skins: changed }, code, picks);
+        if (dressed !== code) { if (imported) load(dressed); else code = dressed; }
+      });
+    }
+    document.body.append(
+      el(
+        "header",
+        {},
+        el("a", { href: "index.html", class: "back" }, "🕹 All games"),
+        el("h1", {}, week.emoji + " Week " + week.num + ": " + week.game),
+        el(
+          "div",
+          { class: "xp-wrap" },
+          xpText,
+          el("div", { class: "xpbar" }, xpBar),
+        ),
+      ),
+      el(
+        "div",
+        { class: "layout" },
+        side,
+        el("main", {}, toolbar, offline, frame),
+      ),
+    );
+    document.documentElement.style.setProperty("--world", week.color);
+    show(at);
+    if (!store.get("begun", false)) briefing();
+    frame.src = EDITOR + "?controller=1";
+    setTimeout(() => {
+      if (!started) offline.hidden = false;
+    }, 30000);
+
+    /* Hooks for the build's automated play test. */
+    CL.test = { loaded, send, load, code: () => code, show };
+  };
+})();
+
+CL.start({"num": 9, "game": "Escape the Haunted School", "emoji": "👻", "pitch": "The doors slammed shut and something is floating in the hallway. Open rooms, make choices, fill your backpack and find the key before your courage runs out.", "starter": "// THE ART is already drawn. Click the little palette icon to change it!\nnamespace SpriteKind {\n    export const Library = SpriteKind.create()\n    export const Lab = SpriteKind.create()\n    export const Cafe = SpriteKind.create()\n    export const Exit = SpriteKind.create()\n}\nlet heroArt = img`\n    . . . . . e e e e e e . . . . .\n    . . . . e e e e e e e e . . . .\n    . . . e e e e e e e e e e . . .\n    . . . e e d d d d d e e e . . .\n    . . . e d f d d d d f d e . . .\n    . . . d d f d d d d f d d . . .\n    . . . d d 3 d d d d 3 d d . . .\n    . . . . d d d 2 2 d d d . . . .\n    . . . . . d d d d d d . . . . .\n    . . . 7 7 7 7 7 7 7 7 7 7 . . .\n    . . 7 7 7 5 5 5 5 5 5 7 7 7 . .\n    . . d 7 7 7 7 7 7 7 7 7 7 d . .\n    . . d . 7 7 7 7 7 7 7 7 . d . .\n    . . . . 8 8 8 8 8 8 8 8 . . . .\n    . . . . 8 8 8 . . 8 8 8 . . . .\n    . . . f f f . . . . f f f . . .\n`\nlet ghostArt = img`\n    . . . . . 1 1 1 1 1 1 . . . . .\n    . . . 1 1 1 1 1 1 1 1 1 1 . . .\n    . . 1 1 1 1 1 1 1 1 1 1 1 9 . .\n    . 1 1 1 1 1 1 1 1 1 1 1 1 1 9 .\n    . 1 1 f f 1 1 1 1 f f 1 1 1 9 .\n    . 1 f f f f 1 1 f f f f 1 1 9 .\n    . 1 f f f f 1 1 f f f f 1 1 9 .\n    . 1 1 f f 1 1 1 1 f f 1 1 1 9 .\n    . 1 1 1 1 1 1 1 1 1 1 1 1 1 9 .\n    . 1 1 1 1 1 f f f f 1 1 1 1 9 .\n    . 1 1 1 1 f f f f f f 1 1 1 9 .\n    . 1 1 1 1 1 f 2 2 f 1 1 1 1 9 .\n    . 1 1 1 1 1 1 1 1 1 1 1 1 1 9 .\n    . 1 1 1 1 1 1 1 1 1 1 1 1 1 9 .\n    . 1 1 9 . 1 1 1 9 . 1 1 1 9 . .\n    . 1 9 . . . 1 9 . . . 1 9 . . .\n`\nlet doorArt = img`\n    f f f f f f f f f f f f f f f f f f\n    f c c c c c c c c c c c c c c c c f\n    f c e e e e e e e e e e e e e e c f\n    f c e e e e e e e e e e e e e e c f\n    f c e e c c c c e e c c c c e e c f\n    f c e e c e e c e e c e e c e e c f\n    f c e e c e e c e e c e e c e e c f\n    f c e e c e e c e e c e e c e e c f\n    f c e e c e e c e e c e e c e e c f\n    f c e e c e e c e e c e e c e e c f\n    f c e e c c c c e e c c c c e e c f\n    f c e e e e e e e e e e e 5 5 e c f\n    f c e e e e e e e e e e e 5 5 e c f\n    f c e e c c c c e e c c c c e e c f\n    f c e e c e e c e e c e e c e e c f\n    f c e e c e e c e e c e e c e e c f\n    f c e e c e e c e e c e e c e e c f\n    f c e e c e e c e e c e e c e e c f\n    f c e e c e e c e e c e e c e e c f\n    f c e e c e e c e e c e e c e e c f\n    f c e e c c c c e e c c c c e e c f\n    f c e e e e e e e e e e e e e e c f\n    f c e e e e e e e e e e e e e e c f\n    f c e e e e e e e e e e e e e e c f\n`\nlet skeletonArt = img`\n    . . . . . 1 1 1 1 1 1 . . . . .\n    . . . . 1 1 1 1 1 1 1 1 . . . .\n    . . . 1 1 1 1 1 1 1 1 1 1 . . .\n    . . . 1 f f 1 1 1 1 f f 1 . . .\n    . . . 1 f 2 f 1 1 f 2 f 1 . . .\n    . . . 1 f f 1 1 1 1 f f 1 . . .\n    . . . 1 1 1 1 f f 1 1 1 1 . . .\n    . . . . 1 f 1 f 1 f 1 1 . . . .\n    . . . . . 1 1 1 1 1 1 . . . . .\n    . . 1 1 . . . 1 1 . . . 1 1 . .\n    . . . 1 1 1 1 1 1 1 1 1 1 . . .\n    . . . . 1 . . 1 1 . . 1 . . . .\n    . . . . 1 1 1 1 1 1 1 1 . . . .\n    . . . . 1 . . 1 1 . . 1 . . . .\n    . . . . . . 1 1 1 1 . . . . . .\n    . . . . . 1 1 . . 1 1 . . . . .\n`\nlet puddingArt = img`\n    . . . . . . . 2 2 . . . . . . .\n    . . . . . . 2 2 1 2 . . . . . .\n    . . . . . . . 2 2 . . . . . . .\n    . . . . 3 3 3 3 3 3 3 3 . . . .\n    . . . 3 3 1 1 3 3 3 3 3 3 . . .\n    . . 3 3 3 3 3 3 3 3 3 3 3 3 . .\n    . . 3 3 f f 3 3 3 3 f f 3 3 . .\n    . . 3 f 1 1 f 3 3 f 1 1 f 3 . .\n    . . 3 3 f f 3 3 3 3 f f 3 3 . .\n    . 3 3 3 3 3 3 3 3 3 3 3 3 3 3 .\n    . 3 3 f f f f f f f f f f 3 3 .\n    . 3 3 f 1 f 1 f 1 f 1 f f 3 3 .\n    . 3 3 3 f f f f f f f f 3 3 3 .\n    a a 3 3 3 3 3 3 3 3 3 3 3 3 a a\n    . a a a a a a a a a a a a a a .\n    . . b b b b b b b b b b b b . .\n`\nlet bookArt = img`\n    . . . . . . . . . . . . . . . .\n    . . 5 . . . . . . . . . . 5 . .\n    . . . 5 . . . . . . . . 5 . . .\n    . e e e e e e e . e e e e e e .\n    e 1 1 1 1 1 1 1 e 1 1 1 1 1 1 e\n    e 1 f f 1 1 1 1 e 1 1 1 1 f f 1\n    e 1 f 2 f 1 1 1 e 1 1 1 f 2 f e\n    e 1 f f 1 1 1 1 e 1 1 1 1 f f e\n    e 1 1 1 1 1 1 1 e 1 1 1 1 1 1 e\n    e 1 1 f f f f f e f f f f f 1 e\n    e 1 1 1 f 1 f 1 e 1 f 1 f 1 1 e\n    e 1 1 1 1 1 1 1 e 1 1 1 1 1 1 e\n    e 1 1 1 1 1 1 1 e 1 1 1 1 1 1 e\n    . e e e e e e e e e e e e e e .\n    . . 5 5 5 . . . . . 5 5 5 . . .\n    . . . . . . . . . . . . . . . .\n`\nlet bag: string[] = []\n// paints a picture 2 times bigger, in the top middle of a room\nfunction paintBig(wall: Image, art: Image) {\n    for (let x = 0; x < art.width; x++) {\n        for (let y = 0; y < art.height; y++) {\n            if (art.getPixel(x, y) > 0) {\n                wall.fillRect(64 + x * 2, 8 + y * 2, 2, 2, art.getPixel(x, y))\n            }\n        }\n    }\n}\nfunction makeRoom(wall: number, floor: number) {\n    let room = image.create(160, 120)\n    room.fill(wall)\n    room.fillRect(0, 66, 160, 54, floor)\n    return room\n}\n// the hallway\nlet hallArt = makeRoom(12, 15)\nfor (let x = 0; x < 160; x += 20) {\n    hallArt.drawRect(x, 66, 20, 21, 12)\n    hallArt.drawRect(x - 10, 86, 20, 23, 12)\n}\nfor (let x = 44; x < 110; x += 15) {\n    hallArt.fillRect(x, 26, 13, 40, 6)\n    hallArt.fillRect(x + 3, 30, 7, 2, 15)\n    hallArt.fillRect(x + 3, 34, 7, 2, 15)\n    hallArt.fillRect(x + 9, 46, 2, 5, 1)\n}\nhallArt.fillRect(64, 1, 32, 21, 8)\nhallArt.fillCircle(86, 9, 6, 5)\nhallArt.drawLine(80, 1, 80, 21, 11)\nhallArt.drawRect(64, 1, 32, 21, 11)\nhallArt.print(\"BOOKS\", 2, 22, 5)\nhallArt.print(\"LAB\", 135, 22, 9)\nhallArt.print(\"CAFE\", 4, 66, 3)\nhallArt.print(\"EXIT\", 133, 66, 7)\n// the library\nlet libraryArt = makeRoom(14, 12)\nfor (let y = 2; y < 66; y += 21) {\n    for (let x = 2; x < 156; x += 6) {\n        libraryArt.fillRect(x, y + randint(0, 4), 5, 18, randint(2, 10))\n    }\n    libraryArt.fillRect(0, y + 18, 160, 3, 15)\n}\nlibraryArt.fillRect(58, 4, 44, 40, 15)\npaintBig(libraryArt, bookArt)\n// the science lab\nlet labArt = makeRoom(6, 11)\nfor (let x = 6; x < 160; x += 22) {\n    labArt.fillRect(x + 3, 40, 4, 8, 1)\n    labArt.fillCircle(x + 5, 52, 6, randint(2, 5))\n}\nlabArt.fillRect(0, 58, 160, 5, 14)\nlabArt.fillRect(58, 4, 44, 40, 15)\npaintBig(labArt, skeletonArt)\n// the cafeteria\nlet cafeArt = makeRoom(9, 11)\nfor (let x = 8; x < 160; x += 112) {\n    cafeArt.fillRect(x, 48, 34, 5, 14)\n    cafeArt.fillRect(x + 4, 53, 3, 14, 14)\n    cafeArt.fillRect(x + 27, 53, 3, 14, 14)\n    cafeArt.fillCircle(x + 17, 43, 5, 4)\n}\npaintBig(cafeArt, puddingArt)\n// the front door\nlet exitArt = makeRoom(12, 15)\nexitArt.fillRect(48, 6, 64, 60, 5)\nexitArt.fillRect(52, 10, 27, 56, 14)\nexitArt.fillRect(81, 10, 27, 56, 14)\nexitArt.fillCircle(75, 40, 2, 5)\nexitArt.fillCircle(85, 40, 2, 5)\nexitArt.print(\"EXIT\", 68, 14, 7)\n// your student and the four doors\nscene.setBackgroundImage(hallArt)\nlet hero = sprites.create(heroArt, SpriteKind.Player)\nhero.setPosition(80, 68)\ncontroller.moveSprite(hero, 80, 80)\nhero.setStayInScreen(true)\ninfo.setLife(4)\nfunction addDoor(kind: number, x: number, y: number) {\n    sprites.create(doorArt, kind).setPosition(x, y)\n}\naddDoor(SpriteKind.Library, 16, 44)\naddDoor(SpriteKind.Lab, 144, 44)\naddDoor(SpriteKind.Cafe, 16, 88)\naddDoor(SpriteKind.Exit, 144, 88)\n// your backpack shows at the bottom\ngame.onShade(function () {\n    screen.fillRect(0, 108, 160, 12, 15)\n    screen.print(\"BAG: \" + bag.join(\" \"), 3, 111, 5)\n})\ngame.onUpdate(function () {\n    if (hero.y > 99) {\n        hero.y = 99\n    }\n})\n// is the item in your bag?\nfunction has(item: string) {\n    return bag.indexOf(item) >= 0\n}\n// BOO! shake, lose courage and show the message\nfunction scare(words: string) {\n    scene.cameraShake(6, 500)\n    music.play(music.melodyPlayable(music.zapped), music.PlaybackMode.InBackground)\n    info.changeLifeBy(-1)\n    game.showLongText(words, DialogLayout.Bottom)\n}\nlet hallKinds = [SpriteKind.Player, SpriteKind.Enemy, SpriteKind.Food, SpriteKind.Library, SpriteKind.Lab, SpriteKind.Cafe, SpriteKind.Exit]\nfunction hideHall(hidden: boolean) {\n    for (let kind of hallKinds) {\n        for (let thing of sprites.allOfKind(kind)) {\n            thing.setFlag(SpriteFlag.Invisible, hidden)\n        }\n    }\n    hero.setFlag(SpriteFlag.Ghost, hidden)\n}\nfunction showRoom(picture: Image) {\n    hideHall(true)\n    scene.setBackgroundImage(picture)\n    pause(700)\n}\nfunction backToHall() {\n    scene.setBackgroundImage(hallArt)\n    hero.setPosition(80, 68)\n    for (let spook of sprites.allOfKind(SpriteKind.Enemy)) {\n        spook.setPosition(80, 10)\n    }\n    hideHall(false)\n}\n\n// STEP 1: lights out\n\n// STEP 2: the hall ghost\n\n// STEP 3: BOO\n\n// STEP 4: your backpack\n\nsprites.onOverlap(SpriteKind.Player, SpriteKind.Library, function (me, door) {\n    showRoom(libraryArt)\n    // STEP 5: the glowing book\n    backToHall()\n})\nsprites.onOverlap(SpriteKind.Player, SpriteKind.Lab, function (me, door) {\n    showRoom(labArt)\n    if (has(\"torch\")) {\n        // STEP 6: the locker code\n    } else {\n        game.showLongText(\"Too dark to see. Find a light!\", DialogLayout.Bottom)\n    }\n    backToHall()\n})\nsprites.onOverlap(SpriteKind.Player, SpriteKind.Exit, function (me, door) {\n    showRoom(exitArt)\n    // STEP 7: the way out\n    backToHall()\n})\nsprites.onOverlap(SpriteKind.Player, SpriteKind.Cafe, function (me, door) {\n    showRoom(cafeArt)\n    // BONUS 1: mystery lunch\n    backToHall()\n})\n\n// BONUS 2: phishing phantom\n\n// BONUS 3: ghost zapper\n", "steps": [{"title": "Lights out", "code": "game.showLongText(\"Midnight. The school doors SLAM shut!\", DialogLayout.Bottom)\nhero.sayText(\"Uh oh...\", 2000)", "does": "Line 1 tells the start of your story. Line 2 makes your student react.", "see": "A story message appears. Press Space, then walk with the arrow keys.", "tip": "DialogLayout has a capital D and a capital L."}, {"title": "The hall ghost", "code": "let ghost = sprites.create(ghostArt, SpriteKind.Enemy)\nghost.setPosition(80, 10)\nghost.follow(hero, 12)", "does": "Creates a ghost at the top of the hall that floats toward you.", "see": "A ghost creeps after you. It cannot hurt you yet.", "tip": "The last number is the ghost's speed."}, {"title": "BOO", "code": "sprites.onOverlap(SpriteKind.Player, SpriteKind.Enemy, function (me, spook) {\n    spook.setPosition(randint(40, 120), 10)\n    scare(\"BOO! The hall ghost got you!\")\n})", "does": "When the ghost touches you, it jumps away and runs the scare function.", "see": "Let the ghost catch you. The screen shakes and you lose a heart.", "tip": "scare is a function already written for you above."}, {"title": "Your backpack", "code": "function pickUp(item: string) {\n    if (!has(item)) { bag.push(item) }\n    music.play(music.melodyPlayable(music.powerUp), music.PlaybackMode.InBackground)\n}\npickUp(\"gum\")", "does": "A function that puts an item in your bag once. The ! means not. The last line packs gum.", "see": "BAG: gum appears at the bottom with a power-up sound.", "tip": "push adds an item to the end of a list."}, {"title": "The glowing book", "code": "if (game.ask(\"A book is glowing\", \"Open it?\")) {\n    pickUp(\"torch\")\n} else {\n    scare(\"The book BITES your shoe!\")\n}", "does": "Asks yes or no. Yes gives you a torch. No makes the book angry.", "see": "Walk into the BOOKS door. Space means yes, Enter means no.", "tip": "Type this under STEP 5, inside the library code."}, {"title": "The locker code", "code": "if (game.askForNumber(\"Locker: 6 x 7 = ?\", 2) == 42) {\n    pickUp(\"key\")\n} else {\n    scare(\"Wrong! A skeleton pops out!\")\n}", "does": "Asks for a number. Two equals signs check if it matches. Right wins the key.", "see": "With the torch, enter the LAB. Type the answer and press Enter to win the key.", "tip": "Type this under STEP 6, inside the if that checks for the torch."}, {"title": "The way out", "code": "if (has(\"key\")) {\n    game.showLongText(\"The door creaks open. FRESH AIR!\", DialogLayout.Bottom)\n    game.gameOver(true)\n} else {\n    game.showLongText(\"Locked tight. Find a key!\", DialogLayout.Bottom)\n}", "does": "Checks your bag. With the key you escape and win. Without it the door stays shut.", "see": "Go to EXIT with the key and you win!", "tip": "Type this under STEP 7, inside the exit code."}], "bonus": [{"title": "Mystery lunch", "code": "if (game.ask(\"Glowing pudding!\", \"Take a bite?\")) {\n    if (Math.percentChance(50)) { info.changeLifeBy(1) }\n    else { scare(\"The pudding bites BACK!\") }\n}", "does": "In the cafeteria you may eat the pudding. Half the time you gain a heart.", "see": "Enter CAFE and take your chances. Heart or horror?", "tip": "Type this under BONUS 1. It is an if inside another if."}, {"title": "Phishing phantom", "code": "controller.B.onEvent(ControllerButtonEvent.Pressed, function () {\n    if (game.ask(\"FREE PHONE! Send\", \"your password?\")) {\n        scare(\"PHISHED! The Phantom has it!\")\n    } else { pickUp(\"badge\") }\n})", "does": "Button B shows a tricky message. Saying no earns a cyber badge.", "see": "Press Enter to get the message. Be smart!"}, {"title": "Ghost zapper", "code": "controller.A.onEvent(ControllerButtonEvent.Pressed, function () {\n    if (has(\"torch\")) {\n        ghost.setPosition(randint(20, 140), 10)\n        hero.startEffect(effects.halo, 400)\n    }\n})", "does": "Once you carry the torch, button A flashes it and sends the ghost away.", "see": "Get the torch, then press Space when the ghost is close."}], "skins": [{"var": "heroArt", "label": "Pick your student", "choices": [{"name": "Night Owl", "art": "img`\n    . . . . . e e e e e e . . . . .\n    . . . . e e e e e e e e . . . .\n    . . . e e e e e e e e e e . . .\n    . . . e e d d d d d e e e . . .\n    . . . e d f d d d d f d e . . .\n    . . . d d f d d d d f d d . . .\n    . . . d d 3 d d d d 3 d d . . .\n    . . . . d d d 2 2 d d d . . . .\n    . . . . . d d d d d d . . . . .\n    . . . 7 7 7 7 7 7 7 7 7 7 . . .\n    . . 7 7 7 5 5 5 5 5 5 7 7 7 . .\n    . . d 7 7 7 7 7 7 7 7 7 7 d . .\n    . . d . 7 7 7 7 7 7 7 7 . d . .\n    . . . . 8 8 8 8 8 8 8 8 . . . .\n    . . . . 8 8 8 . . 8 8 8 . . . .\n    . . . f f f . . . . f f f . . .\n`"}, {"name": "Cat Hoodie", "art": "img`\n    . . . a . . . . . . . . a . . .\n    . . . a a . . . . . . a a . . .\n    . . . a 3 a a a a a a 3 a . . .\n    . . a a a a a a a a a a a a . .\n    . . a a d d d d d d d d a a . .\n    . . a d f d d d d d d f d a . .\n    . . a d d f d d d d f d d a . .\n    . . a d 3 d d 2 2 d d 3 d a . .\n    . . a a d d d d d d d d a a . .\n    . . . a a a a a a a a a a . . .\n    . . a a a 1 1 1 1 1 1 a a a . .\n    . . d a a 1 1 1 1 1 1 a a d . .\n    . . d . a a a a a a a a . d . .\n    . . . . c c c c c c c c . . . .\n    . . . . c c c . . c c c . . . .\n    . . . 1 1 1 . . . . 1 1 1 . . .\n`"}, {"name": "Space Cadet", "art": "img`\n    . . . . . 1 1 1 1 1 1 . . . . .\n    . . . 1 1 9 9 9 9 9 9 1 1 . . .\n    . . 1 1 9 9 9 9 9 9 9 9 1 1 . .\n    . . 1 9 9 d d d d d d 9 9 1 . .\n    . 1 1 9 9 d f d d f d 9 9 1 1 .\n    . 1 1 9 9 d d d d d d 9 9 1 1 .\n    . . 1 9 9 d d 2 2 d d 9 9 1 . .\n    . . 1 1 9 9 9 9 9 9 9 9 1 1 . .\n    . . . 1 1 1 1 1 1 1 1 1 1 . . .\n    . . 4 4 4 4 4 4 4 4 4 4 4 4 . .\n    . 1 4 4 4 2 2 5 5 a a 4 4 4 1 .\n    . 1 4 4 4 4 4 4 4 4 4 4 4 4 1 .\n    . . 1 . 4 4 4 4 4 4 4 4 . 1 . .\n    . . . . 1 1 1 1 1 1 1 1 . . . .\n    . . . . 1 1 1 . . 1 1 1 . . . .\n    . . . b b b . . . . b b b . . .\n`"}]}, {"var": "ghostArt", "label": "Pick your haunter", "choices": [{"name": "Classic Boo", "art": "img`\n    . . . . . 1 1 1 1 1 1 . . . . .\n    . . . 1 1 1 1 1 1 1 1 1 1 . . .\n    . . 1 1 1 1 1 1 1 1 1 1 1 9 . .\n    . 1 1 1 1 1 1 1 1 1 1 1 1 1 9 .\n    . 1 1 f f 1 1 1 1 f f 1 1 1 9 .\n    . 1 f f f f 1 1 f f f f 1 1 9 .\n    . 1 f f f f 1 1 f f f f 1 1 9 .\n    . 1 1 f f 1 1 1 1 f f 1 1 1 9 .\n    . 1 1 1 1 1 1 1 1 1 1 1 1 1 9 .\n    . 1 1 1 1 1 f f f f 1 1 1 1 9 .\n    . 1 1 1 1 f f f f f f 1 1 1 9 .\n    . 1 1 1 1 1 f 2 2 f 1 1 1 1 9 .\n    . 1 1 1 1 1 1 1 1 1 1 1 1 1 9 .\n    . 1 1 1 1 1 1 1 1 1 1 1 1 1 9 .\n    . 1 1 9 . 1 1 1 9 . 1 1 1 9 . .\n    . 1 9 . . . 1 9 . . . 1 9 . . .\n`"}, {"name": "Pumpkin Face", "art": "img`\n    . . . . . . . . 7 7 . . . . . .\n    . . . . . . . 7 7 . . . . . . .\n    . . . . 4 4 4 7 7 4 4 4 . . . .\n    . . 4 4 4 4 4 4 4 4 4 4 4 4 . .\n    . 4 4 4 4 4 4 4 4 4 4 4 4 4 4 .\n    4 4 4 5 5 4 4 4 4 4 4 5 5 4 4 4\n    4 4 5 5 5 5 4 4 4 4 5 5 5 5 4 4\n    4 5 5 5 5 5 5 4 4 5 5 5 5 5 5 4\n    4 4 4 4 4 4 4 5 5 4 4 4 4 4 4 4\n    4 4 4 4 4 4 5 5 5 5 4 4 4 4 4 4\n    4 4 5 5 4 4 4 4 4 4 4 4 5 5 4 4\n    4 4 5 5 5 5 4 5 5 4 5 5 5 5 4 4\n    . 4 4 5 5 5 5 5 5 5 5 5 5 4 4 .\n    . 4 4 4 4 5 4 4 5 4 4 5 4 4 4 .\n    . . 4 4 4 4 4 4 4 4 4 4 4 4 . .\n    . . . . 4 4 4 4 4 4 4 4 . . . .\n`"}, {"name": "Slime Spook", "art": "img`\n    . . . . . . . . . . . . . . . .\n    . . . . . . 7 7 7 7 . . . . . .\n    . . . . 7 7 7 7 7 7 7 7 . . . .\n    . . . 7 7 7 1 1 7 7 7 7 7 . . .\n    . . 7 7 7 1 1 7 7 7 7 7 7 7 . .\n    . . 7 7 7 7 7 7 7 7 7 7 7 7 . .\n    . 7 7 f f 7 7 7 7 7 f f 7 7 7 .\n    . 7 7 f 1 f 7 7 7 7 f 1 f 7 7 .\n    . 7 7 f f f 7 7 7 7 f f f 7 7 .\n    . 7 7 7 7 7 7 7 7 7 7 7 7 7 7 .\n    7 7 7 7 f f f f f f f f 7 7 7 7\n    7 7 7 7 7 f 1 f f 1 f 7 7 7 7 6\n    7 7 7 7 7 7 f f f f 7 7 7 7 7 6\n    6 7 7 7 7 7 7 7 7 7 7 7 7 7 6 6\n    6 6 . 6 6 7 7 6 6 7 7 6 . 6 6 6\n    . . . . . . 6 6 . . . . 6 6 . .\n`"}]}], "powers": [{"name": "Super Sneakers", "emoji": "👟", "does": "Run through the halls at top speed.", "code": "controller.moveSprite(hero, 130, 130)"}, {"name": "Ghost Party", "emoji": "👻", "does": "Four friendly ghosts bounce around the hall.", "code": "for (let i = 0; i < 4; i++) {\n    let pal = sprites.create(ghostArt, SpriteKind.Food)\n    pal.setPosition(35 + i * 30, 40)\n    pal.setVelocity(30 - i * 20, 25)\n    pal.setBounceOnWall(true)\n}"}, {"name": "Creepy Music", "emoji": "🎵", "does": "A spooky soundtrack loops.", "code": "music.play(music.stringPlayable(\"C - D# - G - F# - \", 100), music.PlaybackMode.LoopingInBackground)"}, {"name": "Giant Student", "emoji": "🦖", "does": "Grow to monster size.", "code": "hero.setScale(2)"}, {"name": "Indoor Blizzard", "emoji": "❄️", "does": "A freezing storm blows through the school.", "code": "effects.blizzard.startScreenEffect()"}, {"name": "Flame Trail", "emoji": "🔥", "does": "Your student glows with fire.", "code": "hero.startEffect(effects.fire)"}], "challenge": "Escape with 3 or more courage hearts. Can you also earn the secret badge?", "quiz": [{"q": "When does the else part of an if / else run?", "choices": ["Always", "Only when the condition is true", "Only when the condition is not true"], "answer": 2, "why": "else is the other path."}, {"q": "What does bag.push(\"key\") do?", "choices": ["Adds key to the list", "Removes the key", "Opens the exit door"], "answer": 0, "why": "push adds an item to the list."}, {"q": "What does game.ask give back?", "choices": ["A picture", "Yes (true) or no (false)", "The score"], "answer": 1, "why": "That is why it fits inside an if."}], "color": "#1fa6a2", "shot": "data:image/png;base64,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"});</script><!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
+  <script src="/shared/save-resume/save-resume-engine.js?v=20260714-v2" defer></script>
+  <!-- nsr-injected:end -->
+  </body></html>
