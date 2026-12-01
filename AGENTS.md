@@ -141,6 +141,18 @@ Preserve existing student-facing routes. This repo is live-classroom oriented: c
 - Keep mobile targets at least 44px, preserve keyboard/focus/landmarks and reduced-motion behavior, and verify changed student flows in Chromium at phone and desktop sizes.
 - Avoid new teacher prep and physical manipulatives. Keep Save/Resume, Canvas/SCORM, route, and privacy contracts intact.
 
+## Vendored Agent Skills
+
+`.claude/skills/` (Claude Code) and `.agents/skills/` (Codex) carry seven third-party skills alongside the repo's own: `accessibility`, `core-web-vitals`, `performance`, `seo`, `best-practices`, `web-quality-audit` (addyosmani/web-quality-skills, MIT) and `workers-best-practices` (cloudflare/skills, Apache-2.0). Sources, pinned commits and the update procedure are in `docs/vendored-agent-skills.md`.
+
+They are general web advice, so this repo's rules win wherever they disagree:
+
+- Add no third-party host to thelanguagepage.com (analytics, tag managers, CDN fonts or scripts, Search Console tags). `data/language-page-third-parties.json` is empty on purpose and `data/product-decisions.json` records why.
+- Performance work lowers a ratchet in `data/language-page-perf-budget.json` or `data/family-performance-budget.json`; it never raises one to admit growth.
+- No purple, violet or indigo, even where a skill suggests a palette.
+- SEO changes must not alter what an existing URL answers (`validate:route-contract`), and must not touch `_headers`, `_redirects` or `robots.txt` without Joel's approval.
+- Never deploy with `wrangler`. Production ships only through `ALLOW_DEPLOY=1 npm run ship`.
+
 ## When Unsure
 
 Inspect first, choose the smallest safe change, preserve route stability, verify, and report exactly what changed. If a change crosses repo/project boundaries, identify the active root before editing.
