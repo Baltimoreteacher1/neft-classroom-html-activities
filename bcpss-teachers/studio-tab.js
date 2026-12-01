@@ -18,6 +18,16 @@ import {
   dinnerTablePromptsEnabled,
 } from "../shared/bcpss/dinner-table-prompts.mjs";
 import { buildSubPlan, SUB_PLAN_FLAG_KEY, subPlanEnabled } from "../shared/bcpss/sub-plan.mjs";
+import {
+  caseFileEnabled,
+  setLocalOverride as setCaseFileOverride,
+} from "../shared/bcpss/case-file.mjs";
+import {
+  ACCESS_BRIDGE_FLAG_KEY,
+  accessBridgeEnabled,
+  BRIDGE_DISCLAIMER,
+  buildAccessBridge,
+} from "../shared/bcpss/access-bridge.mjs";
 import { buildTips, MAX_TIP_CHARS } from "../shared/bcpss-family-tips.js";
 import registry from "../shared/flags/registry.js";
 import { openAssignDialog } from "./assign-dialog.js";
@@ -518,6 +528,40 @@ export function fillAnchorChartCard(host, detail, flagOverride) {
   });
 }
 
+/** ACCESS Bridge card: links this unit's own activities to the ACCESS-style practice task type
+ * they prepare for, in the ACCESS Practice Lab. Behind `bcpss_access_bridge` (default off, ships
+ * dark). Reuses the lab's own mandatory disclaimer verbatim. */
+export function fillAccessBridgeCard(host, studio, flagOverride) {
+  if (!host) return;
+  if (!accessBridgeEnabled(flagOverride)) {
+    host.replaceChildren();
+    return;
+  }
+  const groups = buildAccessBridge(studio?.activities);
+  if (!groups.length) {
+    host.replaceChildren();
+    return;
+  }
+  const feature = registry.flags.find((f) => f.key === ACCESS_BRIDGE_FLAG_KEY);
+  const hero = document.createElement("section");
+  hero.className = "stt-hero";
+  hero.setAttribute("aria-labelledby", "sttAccessBridgeH");
+  hero.innerHTML = `
+    <h3 id="sttAccessBridgeH">ACCESS bridge</h3>
+    <p>${esc(feature?.description || "This unit's activities, linked to the matching practice task type in the ACCESS Practice Lab.")}</p>
+    <ul class="stt-related-list">
+      ${groups
+        .map(
+          (g) =>
+            `<li class="stt-related-row"><div class="stt-related-row__copy"><b>${esc(g.taskType)}</b><small>${esc(g.activities.map((a) => a.title).join(", "))}</small></div><div class="stt-related-row__actions"><a class="stt-play" href="/access-practice-lab/" target="_blank" rel="noopener">Open ACCESS Practice Lab</a></div></li>`,
+        )
+        .join("")}
+    </ul>
+    <p class="stt-chips"><small>${esc(BRIDGE_DISCLAIMER)}</small></p>
+  `;
+  host.replaceChildren(hero);
+}
+
 /** The unit's lessons, filled in after the tab shows (one extra request; the shelf never waits for it). */
 async function fillLessons(host, unitId, wida, navBtn) {
   try {
@@ -714,6 +758,7 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
           <label class="stt-say-it-back"><input type="checkbox" id="sttLookForsCard" class="stt-check" ${lookForsCardFlag.isEnabled() ? "checked" : ""} /> Each activity shows a second teacher-only card: what to listen for and the unit's real redirect sentence — off by default, your choice here is remembered on this device.</label>
           <label class="stt-say-it-back"><input type="checkbox" id="sttLanguageSnapshot" class="stt-check" ${languageSnapshotFlag.isEnabled() ? "checked" : ""} /> Students can share an anonymous evidence code from the unit page; paste codes below to see real evidence instead of usage counts — off by default, your choice here is remembered on this device.</label>
           <label class="stt-say-it-back"><input type="checkbox" id="sttLanguageMovePassport" class="stt-check" ${languageMovePassportFlag.isEnabled() ? "checked" : ""} /> Students see a passport showing where this unit's language move also appears in other subjects this year — off by default, your choice here is remembered on this device.</label>
+          <label class="stt-say-it-back"><input type="checkbox" id="sttCaseFile" class="stt-check" ${caseFileEnabled() ? "checked" : ""} /> Completing an activity unlocks a clue from this unit's own case — off by default, your choice here is remembered on this device.</label>
         </div>
         <div class="stt-hero-actions">
           <a class="stt-launch" href="${studioUrl(unit.id, wida)}">Open Language Studio →</a>
@@ -755,6 +800,7 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
       <section data-section="dinner-prompts" aria-live="polite"></section>
       <section data-section="sub-plan" aria-live="polite"></section>
       <section data-section="anchor-chart" aria-live="polite"></section>
+      <section data-section="access-bridge" aria-live="polite"></section>
       <details class="stt-tip" data-section="snapshot" ${languageSnapshotFlag.isEnabled() ? "" : "hidden"}>
         <summary>Language Snapshot: paste evidence codes</summary>
         <div data-snapshot-host></div>
@@ -788,6 +834,7 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
   fillDinnerPromptsCard(panel.querySelector('[data-section="dinner-prompts"]'), detail);
   fillSubPlanCard(panel.querySelector('[data-section="sub-plan"]'), detail);
   fillAnchorChartCard(panel.querySelector('[data-section="anchor-chart"]'), detail);
+  fillAccessBridgeCard(panel.querySelector('[data-section="access-bridge"]'), studio);
   panel
     .querySelector("#sttSayItBack")
     ?.addEventListener("change", (e) => setLocalOverride(e.target.checked));
@@ -824,4 +871,7 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
     );
   const snapshotHost = panel.querySelector("[data-snapshot-host]");
   if (snapshotHost && languageSnapshotFlag.isEnabled()) renderSnapshotPanel(snapshotHost);
+  panel
+    .querySelector("#sttCaseFile")
+    ?.addEventListener("change", (e) => setCaseFileOverride(e.target.checked));
 }

@@ -851,6 +851,66 @@ const registry = {
       sendsStudentContent: false,
       requires: [],
     },
+    {
+      key: "bcpss_flexible_groups",
+      description:
+        "Suggests 2-3 temporary groups from a class's already-pasted anonymous evidence codes, with a stated reason each (listening rung, misconception, function produced). Teacher drags students between groups; nothing is a permanent level label. Ships dark (default false).",
+      teacherTest:
+        "Open a class with pasted evidence, open Flexible Groups, confirm 2-3 groups appear with real reasons, move a student between groups, print station cards.",
+      owner: "bcpss",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "bcpss_klu_skeletons",
+      description:
+        "One sentence-frame organizer per Key Language Use (Narrate, Inform, Explain, Argue), built from the unit's own syntax_pattern - a digital builder and a printable. Ships dark (default false).",
+      teacherTest:
+        "Open KLU Skeletons on a unit, pick a KLU, confirm the frame matches that unit's own syntax_pattern, print it.",
+      owner: "bcpss",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "bcpss_case_file",
+      description:
+        "Wraps a unit's own lesson_arc into a case with clues: each completed activity adds an evidence card, no timers, no competition. One control turns it off for the whole class. Ships dark (default false).",
+      teacherTest:
+        "Turn on Case File for a unit, complete one activity, confirm exactly one evidence card appears with no timer or score language, then turn it off and confirm the unit renders as before.",
+      owner: "bcpss",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "bcpss_access_bridge",
+      description:
+        "Links each unit activity to the ACCESS Practice Lab task type it prepares (listening/reading/speaking/writing), with the lab's own existing not-an-official-test disclaimer shown verbatim. Ships dark (default false).",
+      teacherTest:
+        "Open a unit activity, confirm the ACCESS Bridge link names the right practice type and the disclaimer text matches the Practice Lab's own, word for word.",
+      owner: "bcpss",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
   ],
 };
 

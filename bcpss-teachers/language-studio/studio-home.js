@@ -24,6 +24,11 @@ import {
   transfersFor,
 } from "../../shared/bcpss/language-move-passport.mjs";
 import { encodeCode } from "../studio/core/evidence.js";
+import {
+  buildCaseFile,
+  caseFileEnabled,
+  completedActivityTitles,
+} from "../../shared/bcpss/case-file.mjs";
 
 const DOMAINS = ["Listening", "Speaking", "Reading", "Writing", "Vocabulary", "Game"];
 const FORMATS = [
@@ -946,6 +951,44 @@ function writingLab(app) {
   );
 }
 
+// Case File (Part 2 Feature 16): the unit's own lesson_arc phases, read back as a case. Each
+// phase's own real `activities` list (confirmed live data) unlocks a clue once the student
+// completes one of its named activities - no timers, no score, no invented mystery content.
+function caseFileSection(app) {
+  if (app.family || !caseFileEnabled()) return null;
+  const arc = app.detail?.connections?.[0]?.lesson_arc;
+  if (!arc?.length) return null;
+  const titles = completedActivityTitles(app.studio.activities, app.progress.stars);
+  const clues = buildCaseFile(arc, titles);
+  if (!clues.some((c) => c.unlocked)) {
+    return h(
+      "details",
+      { class: "sh-case" },
+      h("summary", null, "Case File"),
+      h("p", { class: "stp-note" }, "Complete an activity to open your first clue."),
+    );
+  }
+  return h(
+    "details",
+    { class: "sh-case", open: true },
+    h("summary", null, "Case File"),
+    h(
+      "ol",
+      { class: "sh-case-clues" },
+      clues
+        .filter((c) => c.unlocked)
+        .map((c) =>
+          h(
+            "li",
+            { class: "sh-case-clue" },
+            h("b", null, c.phase),
+            h("span", null, `: ${c.focus}`),
+          ),
+        ),
+    ),
+  );
+}
+
 /** Teacher Prep & Differentiation Guide: surfaces connectors, watchouts, misconceptions, and 3-tier WIDA frames. */
 function teacherPrepSection(app) {
   const { connectors = [], watchouts = [], misconception, frames = {} } = app.studio;
@@ -1227,6 +1270,7 @@ export function renderHome(root, app) {
       app.family ? null : teacherPrepSection(app),
       passportSection(app),
       languageSnapshotSection(app),
+      caseFileSection(app),
       app.family ? null : resources(app),
     ),
   );

@@ -3,6 +3,7 @@
 // group is a key of GROUPS in companion-data.js: the six teacher-facing sections the views are listed under.
 
 import { anchor } from "./anchor-chart.js";
+import { klu } from "./klu-skeletons.js";
 import * as words from "./concept-cards.js";
 import * as day from "./day-plan.js";
 import { corners, match, routine } from "./engage.js";
@@ -38,6 +39,13 @@ export const NEW_VIEWS = [
     label: "Anchor chart",
     hint: "A class chart that grows across the week",
     ...anchor,
+  },
+  {
+    id: "klu",
+    group: "teach",
+    label: "KLU skeletons",
+    hint: "One organizer per Key Language Use, from this unit's own syntax pattern",
+    ...klu,
   },
   {
     group: "teach",

@@ -562,7 +562,9 @@
   color: var(--st-accent);
   font: 600 0.88rem var(--st-font);
   text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 .sh-jump__link:hover {
   background: var(--st-accent-soft);
@@ -900,4 +902,23 @@
   .sh-wl__actions {
     justify-items: start;
   }
+}
+.sh-case {
+  padding: 16px 20px;
+  background: var(--st-surface);
+  border: 1px solid var(--st-line);
+  border-radius: 14px;
+}
+.sh-case summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.sh-case-clues {
+  margin: 12px 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 8px;
+}
+.sh-case-clue b {
+  margin-right: 4px;
 }
