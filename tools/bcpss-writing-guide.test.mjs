@@ -16,7 +16,19 @@ import {
 import { exampleRows, modelSentences } from "../bcpss-teachers/writing-lab/wl-guide-examples.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const STEPS = ["notes", "bbs", "expand", "frag", "appos", "sub", "plan", "draft", "revise", "mpo"];
+const STEPS = [
+  "audience",
+  "notes",
+  "bbs",
+  "expand",
+  "frag",
+  "appos",
+  "sub",
+  "plan",
+  "draft",
+  "revise",
+  "mpo",
+];
 const LEVELS = ["l1_2", "l3_4", "l5_6"];
 const blanks = (s) => (String(s).match(/___/g) || []).length;
 const pair = (p, where) => {

@@ -90,7 +90,13 @@ test("stats: projection line recovers a planted line and sizes its range from le
 
 const students = demoClass();
 const cohort = classSummary(students).groups.find((g) => g.records.length >= 8);
-const pair = adjacentYearPairs(students)[0];
+// WIDA levels are grade-specific, and levelComparable (rules.js) pairs two results only when both were
+// tested in the same grade. The demo class moves up a grade every year, so on its own it has no
+// year-to-year pair (the app then disables the tools that need one). Hold the tested grade fixed in a
+// copy to exercise the pair models' arithmetic; the demo class itself is left as it is.
+const sameGrade = structuredClone(students);
+for (const s of sameGrade) for (const row of s.official ?? []) row.grade = 4;
+const pair = adjacentYearPairs(sameGrade)[0];
 
 test("models: each tool gives a headline and the plain lines on the sample class", () => {
   const rows = M.cohortRows(cohort);
@@ -99,7 +105,7 @@ test("models: each tool gives a headline and the plain lines on the sample class
     together: M.togetherModel(rows),
     unusual: M.unusualModel(rows),
     speed: M.speedModel(pair, "Reading"),
-    project: M.projectionModel(students, "Reading"),
+    project: M.projectionModel(sameGrade, "Reading"),
     compare: M.compareModel(
       pair,
       "Reading",
@@ -164,7 +170,7 @@ test("view: empty state, then every tool opens with the plain lines and no broke
   const empty = mountLab({ students: [], sub: {}, mode: "real" });
   assert.match(empty.textContent, /No students yet/);
 
-  const ws = { students, sub: {}, mode: "demo" };
+  const ws = { students: sameGrade, sub: {}, mode: "demo" };
   const root = mountLab(ws);
   assert.equal(root.querySelectorAll(".pi-lab-card").length, 6);
   for (const id of ["groups", "together", "unusual", "speed", "project", "compare"]) {
@@ -181,7 +187,7 @@ test("view: empty state, then every tool opens with the plain lines and no broke
 });
 
 test("view: picking students for the group comparison updates the answer; too little data explains itself", async () => {
-  const ws = { students, sub: { lab: "compare" }, mode: "demo" };
+  const ws = { students: sameGrade, sub: { lab: "compare" }, mode: "demo" };
   const root = mountLab(ws);
   assert.match(root.textContent, /Tick at least 2 students to begin/);
   assert.ok(root.querySelectorAll('input[type="checkbox"]').length >= 8);

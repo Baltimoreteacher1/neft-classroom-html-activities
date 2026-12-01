@@ -63,6 +63,54 @@ export const STEP_ES = {
 };
 
 export const LESSONS = {
+  audience: {
+    goal: [
+      "Choose who will read your writing. Then your ideas have a real reader and a reason.",
+      "Elige quién leerá tu texto. Así tus ideas tienen un lector real y una razón de ser.",
+    ],
+    how: [
+      [
+        "Pick one reader: a classmate, a younger student, or someone in your family or community.",
+        "Elige un lector: un compañero, un estudiante menor o alguien de tu familia o comunidad.",
+      ],
+      [
+        "Ask: what does my reader already know? What will be new to them?",
+        "Pregunta: ¿qué sabe ya mi lector? ¿Qué será nuevo para él?",
+      ],
+      [
+        "Write one idea you want your reader to understand.",
+        "Escribe una idea que quieras que tu lector entienda.",
+      ],
+    ],
+    watch: [
+      "Do not write for everyone. One clear reader helps you choose clearer words.",
+      "No escribas para todos. Un lector claro te ayuda a elegir palabras más claras.",
+    ],
+    stuck: [
+      "Picture one real person reading. Say your idea to that person out loud.",
+      "Imagina a una persona real que lee. Dile tu idea en voz alta.",
+    ],
+    frames: {
+      l1_2: [
+        ["I am writing for ___.", "Le escribo a ___."],
+        ["I want my reader to know ___.", "Quiero que mi lector sepa ___."],
+      ],
+      l3_4: [
+        ["My reader is ___ because ___.", "Mi lector es ___ porque ___."],
+        ["My reader needs to understand ___.", "Mi lector necesita entender ___."],
+      ],
+      l5_6: [
+        [
+          "I am writing for ___, so I will explain ___ clearly.",
+          "Le escribo a ___, así que explicaré ___ con claridad.",
+        ],
+        [
+          "My reader already knows ___ but not ___.",
+          "Mi lector ya sabe ___ pero no ___.",
+        ],
+      ],
+    },
+  },
   notes: {
     goal: [
       "Notes keep only the key words, so you can write the idea again in your own words.",
