@@ -19,7 +19,9 @@ try {
   );
   await go("/demand?grades=6-8");
   await page.waitForFunction(() =>
-    [...document.querySelectorAll('link[rel="stylesheet"]')].some((link) => link.href.includes("/demand.css")),
+    [...document.querySelectorAll('link[rel="stylesheet"]')].some((link) =>
+      link.href.includes("/demand.css"),
+    ),
   );
   ok(
     (await page.locator(".dm-form").evaluate((el) => getComputedStyle(el).display)) === "grid",
