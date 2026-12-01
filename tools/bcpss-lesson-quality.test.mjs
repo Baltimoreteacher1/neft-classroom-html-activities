@@ -19,8 +19,15 @@ test("generated lesson objectives and progression fit each subject and stay meas
       assert.match(lesson.content_objective, /in this unit's context/i);
       assert.match(lesson.content_objective, /answer:/i);
       assert.match(lesson.language_objective.by_level.l1_2, /word bank and a sentence frame/i);
-      assert.match(lesson.language_objective.by_level.l3_4, /two connected sentences/i);
-      assert.match(lesson.language_objective.by_level.l5_6, /relevant evidence/i);
+      assert.match(lesson.language_objective.by_level.l3_4, /two (connected|linked) sentences/i);
+      // The top band is a per-session "stretch" objective (SESSIONS[...].stretch in lesson-generator.js),
+      // not one template, so pin what they share: a measurable "I can" statement that asks for
+      // reasoning or elaboration.
+      assert.match(lesson.language_objective.by_level.l5_6, /^I can /);
+      assert.match(
+        lesson.language_objective.by_level.l5_6,
+        /\b(explain|support|reason|example|evidence)\b/i,
+      );
       assert.ok(
         lesson.arc.length >= 6,
         `${id} lesson ${lesson.sequence} has a full instructional arc`,
