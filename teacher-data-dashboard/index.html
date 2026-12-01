@@ -31,7 +31,7 @@
     ></script>
     <script
       src="/math/statistics/data-studio/vendor/chart.umd.min.js"
-      integrity="sha384-bs/nf9FbdNouRbMiFcrcZfLXYPKiPaGVGplVbv7dLGECccEXDW+S3zjqSKR5ZEaD"
+      integrity="sha384-8jA5DRu4mk+s8RzAcr7KZiIWEIB5v4b3ZBblncyQhsfJx/TYU0HEZmGf1/Z7M1Eg"
       crossorigin="anonymous"
     ></script>
 
@@ -322,6 +322,7 @@
       }
 
       .container {
+        min-width: 0;
         max-width: 1200px;
         margin: 0 auto;
         display: flex;
@@ -1414,7 +1415,7 @@
       }
       .tmpl-builder .tmpl-sub {
         font-size: 0.84rem;
-        color: var(--text-muted);
+        color: var(--text-secondary);
         margin: 0 0 18px;
       }
       .tmpl-form-grid {
@@ -1423,6 +1424,7 @@
         gap: 12px;
       }
       .tmpl-field {
+        min-width: 0;
         display: flex;
         flex-direction: column;
         gap: 4px;
@@ -1459,12 +1461,12 @@
       }
       .tmpl-actions .tmpl-or {
         font-size: 0.82rem;
-        color: var(--text-muted);
+        color: var(--text-secondary);
         font-weight: 600;
       }
       @media (max-width: 640px) {
         .tmpl-form-grid {
-          grid-template-columns: 1fr 1fr;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
       }
 
@@ -8557,24 +8559,24 @@
 
                         <div class="tmpl-form-grid">
                           <div class="tmpl-field">
-                            <label>Your Name</label>
-                            <input type="text" placeholder="Ms. Johnson" value="${tm.teacher}" onchange="window._tmplForm=window._tmplForm||{}; window._tmplForm.teacher=this.value;">
+                            <label for="tmpl-teacher">Your Name</label>
+                            <input id="tmpl-teacher" type="text" placeholder="Ms. Johnson" value="${tm.teacher}" onchange="window._tmplForm=window._tmplForm||{}; window._tmplForm.teacher=this.value;">
                           </div>
                           <div class="tmpl-field">
-                            <label>School</label>
-                            <input type="text" placeholder="Westfield Elementary" value="${tm.school}" onchange="window._tmplForm=window._tmplForm||{}; window._tmplForm.school=this.value;">
+                            <label for="tmpl-school">School</label>
+                            <input id="tmpl-school" type="text" placeholder="Westfield Elementary" value="${tm.school}" onchange="window._tmplForm=window._tmplForm||{}; window._tmplForm.school=this.value;">
                           </div>
                           <div class="tmpl-field">
-                            <label>Grade Level</label>
-                            <select onchange="window._tmplForm=window._tmplForm||{}; window._tmplForm.grade=this.value; UIController.render();">
+                            <label for="tmpl-grade">Grade Level</label>
+                            <select id="tmpl-grade" onchange="window._tmplForm=window._tmplForm||{}; window._tmplForm.grade=this.value; UIController.render();">
                               <option value="">-- Select --</option>
                               <option value="K" ${tm.grade === "K" ? "selected" : ""}>Kindergarten</option>
                               ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((g) => `<option value="${g}" ${tm.grade === String(g) ? "selected" : ""}>Grade ${g}</option>`).join("")}
                             </select>
                           </div>
                           <div class="tmpl-field">
-                            <label>Subject</label>
-                            <select onchange="window._tmplForm=window._tmplForm||{}; window._tmplForm.subject=this.value; UIController.render();">
+                            <label for="tmpl-subject">Subject</label>
+                            <select id="tmpl-subject" onchange="window._tmplForm=window._tmplForm||{}; window._tmplForm.subject=this.value; UIController.render();">
                               <option value="">-- Select --</option>
                               <option value="Math" ${tm.subject === "Math" ? "selected" : ""}>Math</option>
                               <option value="ELA" ${tm.subject === "ELA" ? "selected" : ""}>ELA / Reading</option>
@@ -8584,16 +8586,16 @@
                             </select>
                           </div>
                           <div class="tmpl-field">
-                            <label>Class / Period</label>
-                            <input type="text" placeholder="Period 2, Block A" value="${tm.section}" onchange="window._tmplForm=window._tmplForm||{}; window._tmplForm.section=this.value;">
+                            <label for="tmpl-section">Class / Period</label>
+                            <input id="tmpl-section" type="text" placeholder="Period 2, Block A" value="${tm.section}" onchange="window._tmplForm=window._tmplForm||{}; window._tmplForm.section=this.value;">
                           </div>
                           <div class="tmpl-field">
-                            <label>Assessment Name</label>
-                            <input type="text" placeholder="Unit 3 Quiz" value="${tm.assessment}" onchange="window._tmplForm=window._tmplForm||{}; window._tmplForm.assessment=this.value;">
+                            <label for="tmpl-assessment">Assessment Name</label>
+                            <input id="tmpl-assessment" type="text" placeholder="Unit 3 Quiz" value="${tm.assessment}" onchange="window._tmplForm=window._tmplForm||{}; window._tmplForm.assessment=this.value;">
                           </div>
                           <div class="tmpl-field">
-                            <label>Date</label>
-                            <input type="date" value="${tm.date}" onchange="window._tmplForm=window._tmplForm||{}; window._tmplForm.date=this.value;">
+                            <label for="tmpl-date">Date</label>
+                            <input id="tmpl-date" type="date" value="${tm.date}" onchange="window._tmplForm=window._tmplForm||{}; window._tmplForm.date=this.value;">
                           </div>
                         </div>
                         ${
