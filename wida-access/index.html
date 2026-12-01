@@ -2690,7 +2690,7 @@
             "
           >
             <div class="filter-status" id="filterStatus">
-              Viewing all 347 students
+              Viewing all 347 students (example rows built from group counts; groups under 10 are not shown)
             </div>
             <div style="display: flex; gap: 7px">
               <button
@@ -3688,8 +3688,10 @@
     <!-- end shell -->
 
     <footer>
-      School #240 · Graceland Park / O'Donnell Heights · SY 2025–2026 · All rows
-      anonymized. Priority signals are planning tools, not official metrics.
+      School #240 · Graceland Park / O'Donnell Heights · SY 2025–2026 · Student rows
+      are examples built from group counts, not individual records. Groups of
+      fewer than 10 students are not shown. Priority signals are planning tools,
+      not official metrics.
     </footer>
     <div id="toast" class="toast"></div>
 
@@ -3941,6 +3943,7 @@
         const usedDec = {},
           usedNear = {};
         HEATMAP.forEach((cell) => {
+          if (cell.n < 10) return; // groups under 10 are not shown
           for (let i = 0; i < cell.n; i++) {
             const g = cell.gr,
               ty = cell.ty;
@@ -4343,6 +4346,10 @@
               html += `<td style="padding:2px;min-width:72px"><div style="border-radius:8px;padding:8px 4px;text-align:center;background:var(--surfaceAlt);font-size:11px;color:var(--textMuted)">—</div></td>`;
               return;
             }
+            if (c.n < 10) {
+              html += `<td style="padding:2px;min-width:72px"><div style="border-radius:8px;padding:8px 4px;text-align:center;background:var(--surfaceAlt);font-size:11px;color:var(--textMuted)" title="Fewer than 10 students, not shown">&lt;10</div></td>`;
+              return;
+            }
             const pct = Math.round(c.pct);
             const small = c.n < 10;
             const bg =
@@ -4452,7 +4459,7 @@
         // Status line
         const activeDesc = buildFilterDesc();
         document.getElementById("filterStatus").innerHTML =
-          `<strong>${n}</strong> of 347 students${activeDesc ? " · <em>" + activeDesc + "</em>" : ""} — ${met} met target (${n ? Math.round((met / n) * 100) : 0}%), avg growth ${avgG >= 0 ? "+" : ""}${avgG.toFixed(2)}`;
+          `<strong>${n}</strong> of 347 students (example rows; groups under 10 not shown)${activeDesc ? " · <em>" + activeDesc + "</em>" : ""} — ${met} met target (${n ? Math.round((met / n) * 100) : 0}%), avg growth ${avgG >= 0 ? "+" : ""}${avgG.toFixed(2)}`;
 
         // Table
         const sf = document.getElementById("sortF").value;
@@ -4894,7 +4901,7 @@ RECOMMENDED ROUTINE
 5. Owner: ___________________
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-STUDENT ROWS (match to your roster for names)
+EXAMPLE ROWS (built from group counts, not individual students; use your own roster for names)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ${group.map((s, i) => `  ${i + 1}. ${s.id} / Gr${s.g} / ${s.ty} / ${s.tier} / gap${s.gap >= 0 ? "+" : ""}${s.gap.toFixed(1)} / growth${s.growth >= 0 ? "+" : ""}${s.growth.toFixed(1)}`).join("\n")}`;
       }
