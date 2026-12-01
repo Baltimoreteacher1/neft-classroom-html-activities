@@ -1,7 +1,14 @@
 // Content + Language library: /content/, /content/<area>/, /content/<area>/grade-<n>/, /content/<area>/grade-<n>/<slug>/.
+import fs from "node:fs";
 import { AREAS } from "./data.mjs";
 import { icon } from "./icons.mjs";
 import { ELD, esc, html, raw } from "./util.mjs";
+
+// Math Fluency Lab crosswalk (docs/fluency-lab-crosswalk.json): grade-band deep links for the /content/math hub,
+// since lp/content/math has authored unit pages for Grade 6 only but the Lab itself is built out K-8.
+const FLUENCY_CROSSWALK = JSON.parse(
+  fs.readFileSync(new URL("../../../docs/fluency-lab-crosswalk.json", import.meta.url), "utf8"),
+);
 
 // Codes checked on 2026-11-27 (docs/sources.md). Anything else shows [VERIFY].
 export const VERIFIED_CODES = new Set([
@@ -56,11 +63,26 @@ export function contentHome(data) {
 </div>`;
 }
 
+/** Practice the math: the Math Fluency Lab by grade band, K-8. lp/content/math has authored unit pages for
+ * Grade 6 only; the bands below are how K-5 and 7-8 get a math presence on this site today. */
+function fluencyLabBlock() {
+  const cw = FLUENCY_CROSSWALK;
+  const bands = Object.entries(cw.gradeBandLinks)
+    .filter(([k]) => !k.startsWith("$"))
+    .map(([, v]) => v);
+  return html`<section class="section note"><h2>Practice the math</h2>
+<p>The <a href="/math/fluency-lab/">Math Fluency Lab</a> is EduWonderLab's K-8 math practice site: see the idea, try it with a model, then practice one problem at a time with help that explains. The units below give Grade 6 its own language-and-math pages; the Lab gives every grade K-8 math practice now.</p>
+<div class="grid cols-2">${bands.map((b) => html`<article class="card"><h3 class="h4"><a class="card-link" href="${b.deepLink}">${b.label}</a></h3></article>`)}</div>
+<p class="muted">Practice in the Lab, then come back to a Grade 6 unit page below to explain your answer with these sentence frames. Progress stays on your device unless you choose to export it.</p>
+</section>`;
+}
+
 export function areaPage(data, a) {
   const units = data.units.filter((u) => u.area === a.slug);
   const grades = [...new Set(units.map((u) => u.grade))].sort((x, y) => x - y);
   return html`<div class="wrap">
 <div class="page-head"><span class="eyebrow">Content + Language</span><h1>${a.label}</h1><p class="lede">${ELD[a.eld]} (${a.eld}). Choose a grade.</p></div>
+${a.slug === "math" ? fluencyLabBlock() : ""}
 ${grades.map((g) => html`<section class="section"><h2><a href="/content/${a.slug}/grade-${g}/">Grade ${g}</a></h2><div class="grid cols-3">${units.filter((u) => u.grade === g).map((u) => unitCard(u))}</div></section>`)}
 </div>`;
 }
@@ -71,6 +93,42 @@ export function gradePage(data, a, grade) {
 <div class="page-head"><span class="eyebrow">${a.label}</span><h1>Grade ${grade} ${a.label.toLowerCase() === "math" ? "math" : a.label}</h1><p class="lede">${units.length} units with language demands mapped to ${a.eld}.</p></div>
 <div class="grid cols-3">${units.map((u) => unitCard(u, 2))}</div>
 </div>`;
+}
+
+/** Build fluency: Fluency Lab links for this unit (docs/fluency-lab-crosswalk.json, merged onto u.fluencyLab
+ * by the crosswalk merge). Grades 7-8 and K-5 have no authored unit page like this one, so this section is the
+ * only Fluency Lab integration point most students will see for this standard. */
+function fluencySection(u) {
+  const fl = u.fluencyLab;
+  if (!fl) return "";
+  const primaryHref = fl.deepLink || fl.nextStepSkills?.[0]?.deepLink;
+  const primaryLabel = fl.skill ? `Practice: ${fl.skill.label}` : "Open the Math Fluency Lab";
+  const prereq = fl.prerequisite;
+  return html`<section class="section"><h2>Build fluency</h2>
+<p>${fl.why}</p>
+<div class="btn-row no-print">
+${primaryHref ? html`<a class="btn" href="${primaryHref}">${raw(icon("game"))} ${primaryLabel}</a>` : ""}
+<a class="btn secondary" href="${fl.writingStudio.deepLink}">${raw(icon("blocks"))} Math Writing Studio</a>
+</div>
+${
+  fl.nextStepSkills
+    ? html`<p class="muted">Next step once a question is posed: ${fl.nextStepSkills.map((s, i) => html`${i ? ", " : ""}<a href="${s.deepLink}">${s.label}</a>`)}.</p>`
+    : ""
+}
+${
+  prereq?.skill
+    ? html`<p class="muted">Back up a grade: <a href="${prereq.deepLink}">${prereq.skill.label} (Grade ${prereq.skill.grade})</a>. ${prereq.note}</p>`
+    : prereq?.note
+      ? html`<p class="muted">${prereq.note}</p>`
+      : ""
+}
+${
+  fl.forwardLink
+    ? html`<p class="muted">${fl.forwardLink.note} <a href="${fl.forwardLink.deepLink}">${fl.forwardLink.skill.label} (Grade ${fl.forwardLink.skill.grade})</a>.</p>`
+    : ""
+}
+<p class="muted">${fl.writingStudio.note}</p>
+</section>`;
 }
 
 export function unitPage(u) {
@@ -125,7 +183,10 @@ ${bands.map(([k, label, cls]) => html`<div class="band ${cls}"><h3 class="h4">${
 ${act.problems?.length ? html`<h3 class="h4">Problems</h3><ol>${act.problems.map((p) => html`<li>${p.prompt}<details class="accordion no-print"><summary><span>Answer</span></summary><div class="body">${p.answer}</div></details><span class="print-only write-lines"></span></li>`)}</ol>` : ""}
 </section>
 
-<section class="section"><h2>Five-minute warm-up</h2><p>${u.warmup}</p></section>
+${fluencySection(u)}
+<section class="section"><h2>Five-minute warm-up</h2><p>${u.warmup}</p>
+${u.fluencyLab?.deepLink ? html`<p class="note">Say it, then solve it: practice this skill in the <a href="${u.fluencyLab.deepLink}">Math Fluency Lab</a>, then come back and use the frames above to explain your answer.</p>` : ""}
+</section>
 ${u.crossLinks?.length ? html`<section class="section no-print"><h2>Related practice</h2><ul>${u.crossLinks.map((l) => html`<li><a href="${l.href}">${l.label}</a></li>`)}</ul></section>` : ""}
 <details class="accordion answer-key print-only"><summary>Answer key</summary><div class="body"><ol>${(act.problems || []).map((p) => html`<li>${p.answer}</li>`)}</ol></div></details>
 </div>`;

@@ -1,9 +1,18 @@
 // Practice pages: /practice/, /practice/<cluster>/, /practice/<cluster>/<domain>/, /practice/<cluster>/<domain>/<set>/.
 // Every set page is complete without JavaScript (all items listed, printable); lp/assets/practice.js turns it into
 // the one-task-per-screen student mode, adds audio, recording, feedback, teacher view and project view.
+import fs from "node:fs";
 import { icon } from "./icons.mjs";
 import { DISCLAIMER, t } from "./layout.mjs";
 import { CLUSTERS, DOMAINS, ELD, esc, html, PL_LABEL, raw, words } from "./util.mjs";
+
+// docs/fluency-lab-crosswalk.json: the Math Fluency Lab has no "cluster" of its own on this site, so these
+// practice pages point to it by matching grade band instead.
+const FLUENCY_BANDS = JSON.parse(
+  fs.readFileSync(new URL("../../../docs/fluency-lab-crosswalk.json", import.meta.url), "utf8"),
+).gradeBandLinks;
+const fluencyNote = (band) =>
+  html`<section class="section note"><p><strong>Math practice:</strong> the <a href="${FLUENCY_BANDS[band].deepLink}">Math Fluency Lab</a> has K-8 math practice for ${FLUENCY_BANDS[band].label.toLowerCase()} — see the idea, try it with a model, then practice one problem at a time with help that explains.</p></section>`;
 
 const LAB_DOMAIN = {
   listening: "/wida-access/listening/",
@@ -48,9 +57,12 @@ export function practiceHome(data) {
 <article class="card"><span class="card-icon">${raw(icon("teacher"))}</span><h2 class="h3"><a class="card-link" href="/tools/playlist-maker/">Teachers: make a playlist</a></h2><p>Choose sets in the order you want and share one link or QR code. No student accounts.</p></article>
 </div></section>
 <section class="section note"><p><strong>More practice:</strong> the full <a href="/access-practice-lab/">ACCESS Practice Lab</a> has hundreds more activities, practice tests and a 12-week Road to ACCESS plan.</p></section>
+<section class="section note"><p><strong>Math practice:</strong> the <a href="/math/fluency-lab/">Math Fluency Lab</a> has K-8 math practice — see the idea, try it with a model, then practice one problem at a time with help that explains. Choose a grade band below or in the Lab itself.</p></section>
 ${onPageDisclaimer()}
 </div>`;
 }
+
+const CLUSTER_BAND = { "grades-2-3": "2-3", "grades-4-5": "4-5", "grades-6-8": "6-8" };
 
 export function clusterPage(data, c) {
   return html`<div class="wrap">
@@ -61,6 +73,7 @@ export function clusterPage(data, c) {
   <h2 class="h3"><a class="card-link" href="/practice/${c.slug}/${d.slug}/">${d.label}</a></h2><p>${d.verb}</p>
   <p class="go muted">${sets.length} sets: ${sets.map((s) => s.title).join(" · ")}</p></article>`;
   })}</div>
+${fluencyNote(CLUSTER_BAND[c.slug])}
 ${onPageDisclaimer()}
 </div>`;
 }

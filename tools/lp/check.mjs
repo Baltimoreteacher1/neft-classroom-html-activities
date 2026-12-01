@@ -98,7 +98,16 @@ function resolvesLocally(u) {
     return r.kind === "page" ? true : r.kind === "redirect" ? resolvesLocally(r.location) : false;
   }
   const candidates = [path.join(ROOT, p), path.join(ROOT, "public", p)];
-  if (candidates.some((c) => fs.existsSync(c) && fs.statSync(c).isFile())) return true;
+  if (
+    candidates.some((c) => {
+      if (!fs.existsSync(c)) return false;
+      const st = fs.statSync(c);
+      // A directory link (e.g. /math/fluency-lab/family/) resolves locally when the dir has its own index.html,
+      // same as any other static page on this site. isFile() alone missed every such link in this repo.
+      return st.isFile() || (st.isDirectory() && fs.existsSync(path.join(c, "index.html")));
+    })
+  )
+    return true;
   if (inventoryOk.has(p) || inventoryOk.has(p.replace(/\/$/, "")) || inventoryOk.has(`${p}/`))
     return true;
   return false;

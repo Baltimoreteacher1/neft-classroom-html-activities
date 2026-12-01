@@ -1,9 +1,16 @@
 // Teacher Tools: /tools/ and one page per tool. Each page is a server-rendered form with a working example already
 // filled in (so the result shows before typing); lp/assets/tools/<slug>.js wires it up. Same pattern everywhere:
 // pick -> customize -> preview live -> export.
+import fs from "node:fs";
 import { icon } from "./icons.mjs";
 import { t } from "./layout.mjs";
 import { esc, html, raw } from "./util.mjs";
+
+// docs/fluency-lab-crosswalk.json: the Lab's teacher resources are a different product (math/fluency-lab/, not
+// a tools.json-driven LP tool), so they get a link-out note rather than fake tool cards.
+const FLUENCY = JSON.parse(
+  fs.readFileSync(new URL("../../../docs/fluency-lab-crosswalk.json", import.meta.url), "utf8"),
+).teacherAndFamily;
 
 const privacyNote = () =>
   html`<p class="note no-print">${raw(icon("check"))} <span data-i18n="tool.private">Everything here runs in your browser. Nothing is sent anywhere.</span> <span class="muted" data-draft-status></span></p>`;
@@ -108,6 +115,7 @@ ${myClassPanel()}
     ) => html`<article class="card${tool.flagship ? " flagship" : ""}"><span class="card-icon">${raw(icon(tool.icon))}</span><h3 class="h3"><a class="card-link" href="/tools/${tool.slug}/">${tool.title}</a></h3><p>${tool.summary}</p>
 <div class="meta"><span class="chip amber">${tool.minutes} min</span>${tool.outputs.map((o) => html`<span class="chip">${o}</span>`)}</div></article>`,
   )}</div>
+<section class="section note"><p><strong>Pair a unit with math fluency practice:</strong> open a Grade 6 <a href="/content/math/">Content + Language math unit</a>, then send students to that unit's own "Build fluency" links in the <a href="${FLUENCY.checkup.deepLink}">Math Fluency Lab</a>. For the Lab's own resources: <a href="${FLUENCY.teacherStudio.deepLink}">${FLUENCY.teacherStudio.label}</a>, <a href="${FLUENCY.checkup.deepLink}">${FLUENCY.checkup.label}</a>, <a href="${FLUENCY.models.deepLink}">${FLUENCY.models.label}</a>, <a href="${FLUENCY.ratioStudio.deepLink}">${FLUENCY.ratioStudio.label}</a> and <a href="${FLUENCY.mathReality.deepLink}">${FLUENCY.mathReality.label}</a>.</p></section>
 ${privacyNote()}
 </div>`;
 }

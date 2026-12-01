@@ -74,16 +74,23 @@ function footer() {
         ["/practice/grades-4-5/", "Grades 4–5"],
         ["/practice/grades-6-8/", "Grades 6–8"],
         ["/access-practice-lab/", "Full Practice Lab", "footer.lab"],
+        ["/math/fluency-lab/", "Math Fluency Lab (K–8)", "footer.fluencyLab"],
       ])}
       ${col("footer.teachers", "Teachers", [
         ["/tools/", "Teacher Tools", "nav.tools"],
         ["/content/", "Content + Language", "nav.content"],
         ["/access-teacher/", "Teacher Hub", "footer.hub"],
         ["/bcpss-teachers", "BCPSS curriculum bridges", "footer.bcpss"],
+        [
+          "/math/fluency-lab/lab.html?view=teacher",
+          "Fluency Lab teacher studio",
+          "footer.fluencyTeacher",
+        ],
       ])}
       ${col("footer.families", "Families", [
         ["/access-guide/families/", "Guide for families", "footer.familyGuide"],
         ["/access-practice-lab/family-start", "Practice together", "footer.familyPractice"],
+        ["/math/fluency-lab/family/", "Practice math together (K–8)", "footer.fluencyFamily"],
       ])}
       ${col("footer.site", "This site", [
         ["/about/", "About", "nav.about"],

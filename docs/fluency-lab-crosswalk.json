@@ -1,0 +1,240 @@
+{
+  "$comment": "Crosswalk between thelanguagepage.com's lp/content/math/grade-6 units and the Math Fluency Lab (math/fluency-lab/, same repo/site). Every fluencySkill id and standard code is copied verbatim from math/fluency-lab/problem-bank.js and tools/lp/data/content/math/*.json — nothing here is invented. Where no Fluency Lab skill exists for a unit's exact standard, matchType is 'closest-related' or 'none-yet' and says so plainly. Consumed by tools/lp/site/content.mjs (unitPage) and the K-8 band links in content.mjs/practice.mjs/tools-pages.mjs.",
+  "deepLinkBase": "/math/fluency-lab/lab.html",
+  "deepLinkContract": "?grade=<0-8, K=0>&skill=<skillId>&view=<library|games|teacher|write|path|notebook|models|practice>&start=<daily|mission|checkup|realworld|practice>&model=<modelId>&lang=<en|es>",
+  "units": {
+    "math-6-ratios": {
+      "lpStandard": "6.RP.A.1",
+      "fluencySkill": {
+        "id": "ratios",
+        "label": "Equivalent ratios",
+        "standard": "6.RP.A.1",
+        "matchType": "exact"
+      },
+      "deepLink": "/math/fluency-lab/lab.html?grade=6&skill=ratios",
+      "why": "Practice scaling ratios after you can say \"for every ___, there are ___.\"",
+      "prerequisite": {
+        "note": "No Fluency Lab ratio skill exists below Grade 6 (Ratios is a Grade 6+ strand). The closest supporting skill is Grade 5 multiplying fractions, which the scale-factor reasoning in ratios depends on.",
+        "skill": { "id": "fraction-mul", "grade": 5, "standard": "5.NF.B.4" },
+        "deepLink": "/math/fluency-lab/lab.html?grade=5&skill=fraction-mul"
+      }
+    },
+    "math-6-unit-rates": {
+      "lpStandard": "6.RP.A.2",
+      "fluencySkill": {
+        "id": "unit-rates",
+        "label": "Unit rates and unit conversions",
+        "standard": "6.RP.A.2",
+        "matchType": "exact"
+      },
+      "deepLink": "/math/fluency-lab/lab.html?grade=6&skill=unit-rates",
+      "why": "Practice naming the amount for one unit after you can argue which rate is the better buy.",
+      "prerequisite": {
+        "note": "Unit rates are division. Grade 4 whole-number division is the Lab's own prerequisite skill.",
+        "skill": { "id": "division", "grade": 4, "standard": "4.NBT.B.6" },
+        "deepLink": "/math/fluency-lab/lab.html?grade=4&skill=division"
+      }
+    },
+    "math-6-percents": {
+      "lpStandard": "6.RP.A.3",
+      "fluencySkill": {
+        "id": "percent",
+        "label": "Percent of a number",
+        "standard": "6.RP.A.3",
+        "matchType": "exact"
+      },
+      "relatedSkill": {
+        "id": "percent-whole",
+        "label": "Find the whole from a percent",
+        "standard": "6.RP.A.3",
+        "deepLink": "/math/fluency-lab/lab.html?grade=6&skill=percent-whole"
+      },
+      "deepLink": "/math/fluency-lab/lab.html?grade=6&skill=percent",
+      "why": "Practice percent-of-a-number problems after you can use \"percent means per 100\" to explain your reasoning.",
+      "prerequisite": {
+        "note": "Percent is a special case of \"a fraction of a whole,\" the Lab's Grade 5 prerequisite skill.",
+        "skill": { "id": "fraction-of", "grade": 5, "standard": "5.NF.B.4" },
+        "deepLink": "/math/fluency-lab/lab.html?grade=5&skill=fraction-of"
+      }
+    },
+    "math-6-fraction-division": {
+      "lpStandard": "6.NS.A.1",
+      "fluencySkill": {
+        "id": "divide-fractions",
+        "label": "Divide fractions",
+        "standard": "6.NS.A.1",
+        "matchType": "exact"
+      },
+      "deepLink": "/math/fluency-lab/lab.html?grade=6&skill=divide-fractions",
+      "why": "Practice how-many-groups and how-much-in-one-group division after you can explain both questions in words.",
+      "prerequisite": {
+        "note": "Direct Fluency Lab prerequisite: Grade 5 unit-fraction division, the step before dividing any two fractions.",
+        "skill": { "id": "unit-fraction-division", "grade": 5, "standard": "5.NOS.D.16" },
+        "deepLink": "/math/fluency-lab/lab.html?grade=5&skill=unit-fraction-division"
+      }
+    },
+    "math-6-negative-numbers": {
+      "lpStandard": "6.NS.C.5",
+      "fluencySkill": {
+        "id": "integers",
+        "label": "Absolute value and the coordinate plane",
+        "standard": "6.NS.C.7 (closest related; the Lab has no skill coded 6.NS.C.5 itself)",
+        "matchType": "closest-related"
+      },
+      "deepLink": "/math/fluency-lab/lab.html?grade=6&skill=integers",
+      "why": "The Lab's closest practice is absolute value and distance from zero — practice it after you can explain what a positive or negative number means in a real situation.",
+      "prerequisite": {
+        "note": "Signed numbers are new at Grade 6; the Fluency Lab has no lower-grade prerequisite skill for this one."
+      }
+    },
+    "math-6-coordinate-plane": {
+      "lpStandard": "6.NS.C.6",
+      "fluencySkill": {
+        "id": "integers",
+        "label": "Absolute value and the coordinate plane",
+        "standard": "6.NS.C.7 (closest related; same Lab skill as negative-numbers, since the Lab pairs the two ideas)",
+        "matchType": "closest-related"
+      },
+      "deepLink": "/math/fluency-lab/lab.html?grade=6&skill=integers&view=models",
+      "why": "Plot points in all four quadrants in the Lab's coordinate-plane practice after you can describe a point's location in words.",
+      "prerequisite": { "note": "No Fluency Lab coordinate-plane skill exists below Grade 6." }
+    },
+    "math-6-expressions": {
+      "lpStandard": "6.EE.A.2",
+      "fluencySkill": {
+        "id": "evaluate",
+        "label": "Evaluate expressions",
+        "standard": "6.EE.A.2",
+        "matchType": "exact"
+      },
+      "deepLink": "/math/fluency-lab/lab.html?grade=6&skill=evaluate",
+      "why": "Practice substituting and evaluating after you can read an expression aloud using its parts.",
+      "prerequisite": {
+        "note": "No distinct Fluency Lab prerequisite skill below Grade 6; this is a Grade 6 foundation skill in the Lab."
+      }
+    },
+    "math-6-equations": {
+      "lpStandard": "6.EE.B.7",
+      "fluencySkill": {
+        "id": "one-step",
+        "label": "Solve one-step equations",
+        "standard": "6.EE.B.7",
+        "matchType": "exact"
+      },
+      "deepLink": "/math/fluency-lab/lab.html?grade=6&skill=one-step",
+      "why": "Practice solving one-step equations after you can explain, in words, why both sides of an equation stay equal.",
+      "prerequisite": {
+        "note": "The Lab's own prerequisite within Grade 6 is evaluating expressions — substitution comes before solving.",
+        "skill": { "id": "evaluate", "grade": 6, "standard": "6.EE.A.2" },
+        "deepLink": "/math/fluency-lab/lab.html?grade=6&skill=evaluate"
+      }
+    },
+    "math-6-variable-relationships": {
+      "lpStandard": "6.EE.C.9",
+      "fluencySkill": null,
+      "matchType": "none-yet",
+      "why": "The Fluency Lab does not yet have a Grade 6 skill coded to 6.EE.C.9 (dependent/independent variables in a table and graph). Its nearest Grade 6 skill is evaluating expressions, and its nearest match for reading a relationship from a graph is the Grade 8 functions skill, which this page can offer as a forward look rather than a precise match.",
+      "prerequisite": {
+        "note": "Grade 6 evaluating expressions is the Lab's closest skill today.",
+        "skill": { "id": "evaluate", "grade": 6, "standard": "6.EE.A.2" },
+        "deepLink": "/math/fluency-lab/lab.html?grade=6&skill=evaluate"
+      },
+      "forwardLink": {
+        "note": "A forward look at how this idea continues: Grade 8 functions.",
+        "skill": { "id": "functions", "grade": 8, "standard": "8.F.A.1" },
+        "deepLink": "/math/fluency-lab/lab.html?grade=8&skill=functions"
+      }
+    },
+    "math-6-area-of-polygons": {
+      "lpStandard": "6.G.A.1",
+      "fluencySkill": {
+        "id": "triangle-area",
+        "label": "Find area of triangles and polygons",
+        "standard": "6.GR.A.1 (as coded in the Lab's own data; same content as this unit's 6.G.A.1, written with a different district code prefix)",
+        "matchType": "exact-content"
+      },
+      "deepLink": "/math/fluency-lab/lab.html?grade=6&skill=triangle-area",
+      "why": "Practice finding area by composing and decomposing shapes after you can describe how you split a figure into pieces you know.",
+      "prerequisite": {
+        "note": "Direct Fluency Lab prerequisite: Grade 3 rectangle area, the base skill triangle and polygon area builds on.",
+        "skill": { "id": "area", "grade": 3, "standard": "3.MD.C.7" },
+        "deepLink": "/math/fluency-lab/lab.html?grade=3&skill=area"
+      }
+    },
+    "math-6-statistical-questions": {
+      "lpStandard": "6.SP.A.1",
+      "fluencySkill": null,
+      "matchType": "none-yet",
+      "why": "Recognizing a statistical question is a reasoning standard, not a fluency-drill skill, so the Fluency Lab has no skill coded to 6.SP.A.1 itself. Its two Grade 6 Statistics skills are the natural next step once a statistical question is posed.",
+      "nextStepSkills": [
+        {
+          "id": "data-displays",
+          "label": "Dot plots, histograms and box plots",
+          "standard": "6.SP.B.4",
+          "deepLink": "/math/fluency-lab/lab.html?grade=6&skill=data-displays"
+        },
+        {
+          "id": "center-spread",
+          "label": "Mean, median, MAD and IQR",
+          "standard": "6.SP.B.5",
+          "deepLink": "/math/fluency-lab/lab.html?grade=6&skill=center-spread"
+        }
+      ]
+    }
+  },
+  "gradeBandLinks": {
+    "$comment": "For K-8 coverage beyond the authored Grade 6 unit pages (confirmed scope: link-level coverage using the Lab's own K-8 data, no new authored unit pages for K-5/7-8). One representative deep link per band, used on /practice/grades-*, the /content/math hub, and /tools/.",
+    "k-1": {
+      "label": "Kindergarten–Grade 1",
+      "deepLink": "/math/fluency-lab/lab.html?grade=K",
+      "grades": [0, 1]
+    },
+    "2-3": {
+      "label": "Grades 2–3",
+      "deepLink": "/math/fluency-lab/lab.html?grade=2",
+      "grades": [2, 3]
+    },
+    "4-5": {
+      "label": "Grades 4–5",
+      "deepLink": "/math/fluency-lab/lab.html?grade=4",
+      "grades": [4, 5]
+    },
+    "6-8": {
+      "label": "Grades 6–8",
+      "deepLink": "/math/fluency-lab/lab.html?grade=6",
+      "grades": [6, 7, 8]
+    }
+  },
+  "writingStudio": {
+    "deepLink": "/math/fluency-lab/lab.html?view=write",
+    "byKlu": {
+      "Explain": "Open the Math Writing Studio to write out the steps for this unit's skill in full sentences.",
+      "Argue": "Open the Math Writing Studio to argue for an answer with evidence from the problem.",
+      "Inform": "Open the Math Writing Studio to describe a model or relationship in writing."
+    }
+  },
+  "teacherAndFamily": {
+    "teacherStudio": {
+      "deepLink": "/math/fluency-lab/lab.html?view=teacher",
+      "label": "Teacher studio and print packets"
+    },
+    "checkup": {
+      "deepLink": "/math/fluency-lab/lab.html?start=checkup",
+      "label": "Starting-point checkup"
+    },
+    "models": {
+      "deepLink": "/math/fluency-lab/lab.html?view=models",
+      "label": "Math tools and models"
+    },
+    "ratioStudio": { "deepLink": "/math/fluency-lab/ratio-studio/", "label": "Ratio Studio" },
+    "mathReality": { "deepLink": "/math/fluency-lab/reality/", "label": "Math Reality" },
+    "family": {
+      "deepLink": "/math/fluency-lab/family/",
+      "label": "Family math practice (K–8, English and Spanish)"
+    },
+    "familyAdventure": {
+      "deepLink": "/math/fluency-lab/family-adventure/",
+      "label": "Family Math Expedition"
+    }
+  }
+}
