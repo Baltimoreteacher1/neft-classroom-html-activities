@@ -32,13 +32,16 @@ function partialLine(q, res, ctx) {
 
 export function mountQuestion(host, q, ctx, opts = {}) {
   const widget = buildWidget(q, ctx);
+  if (opts.initialResponse !== undefined) widget.set?.(opts.initialResponse);
+  widget.el.addEventListener("change", () => opts.onResponse?.(widget.get()));
+  widget.el.addEventListener("input", () => opts.onResponse?.(widget.get()));
   const promptId = nid("prompt");
   const feedback = h("div", { class: "sp-feedback", role: "status", "aria-live": "polite", "aria-atomic": "true" });
   const hintsBox = h("div", { class: "sp-hints", "aria-live": "polite" });
   const checkBtn = h("button", { type: "button", class: "sp-btn sp-btn-primary sp-check-btn" }, ctx.msg("check"));
   const hintBtn = h("button", { type: "button", class: "sp-btn sp-btn-quiet sp-hint-btn" }, glyph("bulb", 18), h("span", null, ctx.msg("hint")));
   const showBtn = h("button", { type: "button", class: "sp-btn sp-btn-quiet", hidden: true }, ctx.msg("showAnswer"));
-  const nextBtn = h("button", { type: "button", class: "sp-btn sp-btn-primary sp-next", hidden: true }, ctx.msg(opts.last ? "finish" : "next"), glyph("arrow", 18));
+  const nextBtn = h("button", { type: "button", class: "sp-btn sp-btn-primary sp-next", hidden: true }, opts.nextLabel || ctx.msg(opts.last ? "finish" : "next"), glyph("arrow", 18));
   const prompt = rt("h2", "sp-prompt", q.prompt, { id: promptId, tabindex: "-1" });
   const top = h("div", { class: "sp-q-top" });
   if (opts.total > 1) top.append(h("span", { class: "sp-q-n" }, ctx.t("progress", { n: opts.index + 1, total: opts.total })));

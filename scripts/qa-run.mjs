@@ -329,6 +329,10 @@ const COVERAGE = [
     ["check"],
   ],
   [
+    /^(?:docs\/language-page\/(?:oss-integration-registry|oss-license-audit|upstream-source-inventory|platform-implementation-report)-\d{4}-\d{2}-\d{2}\.(?:md|json)|docs\/language-page\/teacher-feature-guide\.md|assets\/vendor\/pdfjs-3\.11\.174\.LICENSE|games\/vendor\/phaser\/LICENSE\.md)$/,
+    ["check"],
+  ],
+  [
     /^tools\/(validate-reading-path|validate-decodables|access-reading-path(?:-e2e|\.test))\.mjs$/,
     ["validate:access-lab", "test", "validate:js-syntax", "check"],
   ],
@@ -765,7 +769,10 @@ const COVERAGE = [
   ],
   // CREATE (Project Studio): the coverage sweep, browser e2e and export lab need a server, Chromium or LibreOffice, so they
   // are run by hand before shipping (see access-practice-lab/CREATE.md); the unit test is in `npm test`.
-  [/^tools\/create-(coverage|e2e|export-lab)\.mjs$/, ["test", "validate:js-syntax", "check"]],
+  [
+    /^tools\/create-(coverage|e2e|export-lab|pdf-upload-e2e)\.mjs$/,
+    ["test", "validate:js-syntax", "check"],
+  ],
   // ACTIVITY STUDIO: the customize-adapter sweep's shared helpers (read by the adapter tests in `npm test`) and the K-2
   // starters browser run (needs Chromium; run by hand before shipping: `node tools/studio-k2-e2e.mjs`).
   [

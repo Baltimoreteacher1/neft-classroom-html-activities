@@ -37,6 +37,9 @@ export const PRINT_STRINGS = Object.freeze({
     en: "Animation could not be built",
     es: "No se pudo crear la animación",
   },
+  video: { en: "Video", es: "Video" },
+  videoDigital: { en: "Video is available in the digital activity.", es: "El video está disponible en la actividad digital." },
+  videoUnavailable: { en: "Video source is unavailable.", es: "La fuente del video no está disponible." },
   animationInWord: {
     en: "Animation (the steps are listed below; the pictures are in the printable version)",
     es: "Animación (los pasos están en la lista; los dibujos están en la versión para imprimir)",

@@ -77,6 +77,7 @@ export const BLOCK_TYPES = Object.freeze([
   "audio",
   "diagram",
   "animation",
+  "video",
 ]);
 
 export const LIMITS = Object.freeze({
@@ -507,6 +508,19 @@ const BLOCKS = {
     explanation: bilingual(b.explanation, ANIMATION_LIMITS.explanation),
     alt: bilingual(b.alt, ANIMATION_LIMITS.alt),
   }),
+  video: (b) => ({
+    src: SAFE_PATH.test(String(b.src || "")) && !/(?:^|\/)\.\.(?:\/|$)/.test(String(b.src)) && !/%(?:2e|2f|5c)/i.test(String(b.src)) && /\.(?:mp4|webm|ogv)$/i.test(String(b.src)) ? String(b.src).slice(0, 240) : "",
+    title: dtext(b.title, 120),
+    poster: safeImageSrc(b.poster) && SAFE_PATH.test(String(b.poster)) && !/(?:^|\/)\.\.(?:\/|$)/.test(String(b.poster)) && !/%(?:2e|2f|5c)/i.test(String(b.poster)) ? String(b.poster).slice(0, 240) : "",
+    captions: SAFE_PATH.test(String(b.captions || "")) && !/(?:^|\/)\.\.(?:\/|$)/.test(String(b.captions)) && !/%(?:2e|2f|5c)/i.test(String(b.captions)) && /\.vtt$/i.test(String(b.captions)) ? String(b.captions).slice(0, 240) : "",
+    captionsLang: b.captionsLang === "es" ? "es" : "en",
+    transcript: dtext(b.transcript, 12000),
+    checkpoints: list(b.checkpoints, 8).map((cue, i) => ({
+      id: `cp${i + 1}`,
+      at: Math.max(0, Math.min(1800, num(cue?.at))),
+      question: { id: `v${isId(b.id) ? b.id : "video"}c${i + 1}`, ...cleanQuestion({ ...(cue?.question && typeof cue.question === "object" ? cue.question : {}), format: "choice" }) },
+    })).sort((a, z) => a.at - z.at).filter((cue, i, all) => i === 0 || cue.at > all[i - 1].at),
+  }),
 };
 
 /** Two blocks may never share an id (responses and edits address blocks by id): later duplicates get a fresh one. */
@@ -523,10 +537,11 @@ function uniqueIds(blocks) {
 export function cleanBlock(b) {
   if (!b || typeof b !== "object" || BAD_KEYS.has(b.type) || !BLOCK_TYPES.includes(b.type))
     return null;
-  const fields = BLOCKS[b.type](b);
+  const source = { ...b, id: isId(b.id) ? b.id : uid("b") };
+  const fields = BLOCKS[b.type](source);
   if (b.type === "diagram" && !fields.spec) return null; // an unknown figure kind is never kept
   if (b.type === "animation" && !fields.params) return null; // so is an unknown animation preset
-  return { id: isId(b.id) ? b.id : uid("b"), type: b.type, ...fields };
+  return { id: source.id, type: b.type, ...fields };
 }
 
 const WIDA = [0, 1, 2, 3, 4, 5, 6];

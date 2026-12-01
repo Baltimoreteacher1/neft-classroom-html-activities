@@ -232,6 +232,16 @@ export function validateActivity(activity) {
       if (problem)
         add(errors, "bad-animation", `An animation cannot be played yet. ${explainAnimation(problem).en}`, b.id);
     }
+    if (b.type === "video") {
+      if (!b.src) add(errors, "video-source", "Add a same-site video file before publishing this block.", b.id);
+      if (!b.transcript.trim()) add(errors, "video-transcript", "Add a transcript so the video content is available without playback.", b.id);
+      if (!b.captions) add(warnings, "video-captions", "Add a WebVTT captions file for spoken words and meaningful sounds.", b.id);
+      for (const cue of b.checkpoints) {
+        const q = cue.question;
+        if (!q.prompt.trim() || q.options.length < 2 || q.options.some((o) => !o.text.trim()) || !q.options.some((o) => o.id === q.answer))
+          add(errors, "video-checkpoint", "Each video checkpoint needs a question, at least two choices, and a correct choice.", b.id);
+      }
+    }
     if (b.type === "vocab" && b.items.some((v) => !v.term.trim() || !v.def.trim()))
       add(errors, "vocab-empty", "A vocabulary word is missing its meaning.", b.id);
   }

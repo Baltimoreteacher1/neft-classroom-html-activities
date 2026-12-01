@@ -6,6 +6,77 @@ import { h } from "../studio/editor/ui.js";
 
 export const UPLOAD_TYPES = ".docx,.txt,.md,.csv,.pdf";
 const MAX_BYTES = 5 * 1024 * 1024;
+const PDFJS_URL = "/assets/vendor/pdfjs-3.11.174.min.js";
+const PDFJS_WORKER_URL = "/assets/vendor/pdfjs-3.11.174.worker.min.js";
+const MAX_PDF_PAGES = 10;
+const MAX_PDF_CHARS = 160_000;
+
+let pdfjsPromise;
+
+function loadPdfJs() {
+  if (globalThis.pdfjsLib) return Promise.resolve(globalThis.pdfjsLib);
+  pdfjsPromise ||= new Promise((resolve, reject) => {
+    if (typeof document === "undefined") return reject(new Error("PDF reading needs a browser."));
+    const script = document.createElement("script");
+    script.src = PDFJS_URL;
+    script.async = true;
+    script.onload = () => {
+      const lib = globalThis.pdfjsLib;
+      if (!lib?.getDocument) return reject(new Error("The PDF reader did not start."));
+      lib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+      resolve(lib);
+    };
+    script.onerror = () => reject(new Error("The PDF reader could not load."));
+    document.head.append(script);
+  }).catch((error) => {
+    pdfjsPromise = null;
+    throw error;
+  });
+  return pdfjsPromise;
+}
+
+/** Extract readable text from a digital PDF. Scanned pages need OCR and are intentionally unsupported. */
+export async function extractPdfText(bytes, { pdfjs } = {}) {
+  const lib = pdfjs || (await loadPdfJs());
+  const task = lib.getDocument({
+    data: bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes),
+    isEvalSupported: false,
+    disableAutoFetch: true,
+    disableStream: true,
+  });
+  const doc = await task.promise;
+  const lines = [];
+  let charCount = 0;
+  let truncated = doc.numPages > MAX_PDF_PAGES;
+  try {
+    for (let pageNumber = 1; pageNumber <= Math.min(doc.numPages, MAX_PDF_PAGES); pageNumber += 1) {
+      const page = await doc.getPage(pageNumber);
+      const content = await page.getTextContent();
+      const rows = new Map();
+      for (const item of content.items || []) {
+        const value = String(item.str || "").trim();
+        if (!value) continue;
+        const y = Math.round(Number(item.transform?.[5] || 0) / 3);
+        const row = rows.get(y) || [];
+        row.push([Number(item.transform?.[4] || 0), value]);
+        rows.set(y, row);
+      }
+      for (const y of [...rows.keys()].sort((a, b) => b - a)) {
+        const line = rows.get(y).sort((a, b) => a[0] - b[0]).map((entry) => entry[1]).join(" ");
+        lines.push(line);
+        charCount += line.length + 1;
+        if (charCount >= MAX_PDF_CHARS) {
+          truncated = true;
+          break;
+        }
+      }
+      if (truncated && charCount >= MAX_PDF_CHARS) break;
+    }
+    return { text: lines.join("\n").slice(0, MAX_PDF_CHARS).trim(), truncated };
+  } finally {
+    await doc.destroy?.();
+  }
+}
 
 /**
  * Read one source into an activity. Pure apart from the lazy imports.
@@ -16,13 +87,43 @@ export async function readUpload({ name = "", bytes, text }) {
   const lower = name.toLowerCase();
   const ingest = await import("../studio/x/ingest.js");
   let result;
+  let pdfNotice = null;
   if (bytes && bytes.length > MAX_BYTES)
     return {
       ok: false,
       error: { en: "That file is larger than 5 MB.", es: "Ese archivo pesa más de 5 MB." },
     };
-  if (lower.endsWith(".pdf")) result = ingest.ingestPdf();
-  else if (lower.endsWith(".docx")) {
+  if (lower.endsWith(".pdf")) {
+    try {
+      const extracted = await extractPdfText(bytes || new Uint8Array());
+      if (!extracted.text)
+        return {
+          ok: false,
+          error: {
+            en: "No selectable text was found. Scanned PDFs are not supported yet; use a text-based PDF or paste its text.",
+            es: "No se encontró texto seleccionable. Aún no se admiten PDF escaneados; use un PDF con texto o pegue el texto.",
+          },
+        };
+      if (extracted.truncated)
+        pdfNotice = {
+          en: "Only the first 10 pages or 160,000 characters were read. Check the original PDF before using this draft.",
+          es: "Solo se leyeron las primeras 10 páginas o 160,000 caracteres. Revise el PDF original antes de usar este borrador.",
+        };
+      result = ingest.ingestText(extracted.text, {
+        filename: name || "uploaded.pdf",
+        type: "pdf",
+        bytes: bytes?.length,
+      });
+    } catch {
+      return {
+        ok: false,
+        error: {
+          en: "That PDF could not be read. Try a text-based PDF or paste its text.",
+          es: "No se pudo leer ese PDF. Pruebe un PDF con texto o pegue el texto.",
+        },
+      };
+    }
+  } else if (lower.endsWith(".docx")) {
     const { ingestDocx } = await import("../studio/x/ingest-docx.js");
     result = await ingestDocx(bytes, { filename: name });
   } else {
@@ -53,7 +154,7 @@ export async function readUpload({ name = "", bytes, text }) {
         es: "No se encontraron preguntas, palabras ni lecturas. Revise el formato e intente de nuevo.",
       },
     };
-  const review = [...(result.review || []), ...(built.review || [])]
+  const review = [...(result.review || []), ...(built.review || []), ...(pdfNotice ? [pdfNotice] : [])]
     .map((r) => r.reason || r)
     .filter((r) => r && typeof r.en === "string");
   return { ok: true, activity: built.activity, review, title: built.activity.title || title };
@@ -113,13 +214,13 @@ export function showUpload(env) {
         "Empiece con su propio material. Se lee solo en este dispositivo; no se sube nada.",
       ),
     ),
-    h("label.cr-label", S("Word or text file", "Archivo de Word o de texto"), file),
+    h("label.cr-label", S("Word, PDF or text file", "Archivo de Word, PDF o texto"), file),
     h(
       "p.cr-fine",
       { id: "cr-up-hint" },
       S(
-        "Word (.docx), text (.txt, .md, .csv). For a PDF, copy its text and paste it below.",
-        "Word (.docx), texto (.txt, .md, .csv). Para un PDF, copie su texto y péguelo abajo.",
+        "Word (.docx), text (.txt, .md, .csv), or a digital PDF with selectable text. Scanned PDFs are not supported.",
+        "Word (.docx), texto (.txt, .md, .csv) o un PDF digital con texto seleccionable. No se admiten PDF escaneados.",
       ),
     ),
     h("label.cr-label", S("Or paste text", "O pegue texto"), area),

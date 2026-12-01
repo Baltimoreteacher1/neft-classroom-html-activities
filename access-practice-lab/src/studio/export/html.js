@@ -47,6 +47,7 @@ function selfContained(activity) {
     ...activity,
     blocks: activity.blocks.map((b) => {
       if (b.type === "image") return keep(b);
+      if (b.type === "video") return { ...b, src: "", poster: "", captions: "" };
       if (b.type === "question") return { ...b, image: b.image ? keep(b.image) : b.image };
       if (b.type === "vocab")
         return { ...b, items: b.items.map((v) => ({ ...v, image: v.image ? keep(v.image) : v.image })) };

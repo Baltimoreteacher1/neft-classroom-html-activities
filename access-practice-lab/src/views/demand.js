@@ -9,7 +9,7 @@ import { WORDS_PRACTICE } from "../demand/patterns.js";
 import { SAMPLES } from "../demand/sample.js";
 import { i18nFor } from "../i18n.js";
 import { printSheet } from "../print-sheet.js";
-import { BASE, announce, copyText, html, icon } from "../util.js";
+import { BASE, announce, copyText, ensureStylesheet, html, icon } from "../util.js";
 
 const KIND = {
   "stacked-directions": ["Several directions at once", "Varias indicaciones a la vez"],
@@ -271,6 +271,7 @@ function resultHTML(I, r) {
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("demand.css");
   const I = i18nFor(ctx);
   const title = I.S("Language Demand Analyzer", "Analizador de demanda lingüística");
   return {

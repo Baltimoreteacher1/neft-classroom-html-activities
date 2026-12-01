@@ -160,6 +160,7 @@ const BLOCKS = {
     `<section class="organizer">${(ORGANIZERS[b.kind] || ORGANIZERS.web)(c, b)}</section>`,
   diagram: diagramFigure,
   animation: animationStrip,
+  video: (c, b) => `<section class="video-transcript"><h2>${esc(b.title || tr(c.lang === "es" ? "es" : "en", "video"))}</h2><p>${esc(tr(c.lang === "es" ? "es" : "en", b.src ? "videoDigital" : "videoUnavailable"))}</p>${b.checkpoints.map((cue) => `<section><h3>${esc(cue.question.prompt)}</h3><ol>${cue.question.options.map((o) => `<li>${mathHtml(o.text)}</li>`).join("")}</ol></section>`).join("")}${paragraphsHtml(b.transcript)}</section>`,
   audio: (c, b) =>
     `<div class="listen"><b>${esc(b.label || "Listen")}</b> — ${chrome(c.lang, "listen")}</div>`,
 };

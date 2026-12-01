@@ -195,6 +195,54 @@ export function createContentPanel(store, { S, onOpen }) {
   const BLOCK_BODY = {
     diagram: (b) => diagramBlockEditor(b, { store, S }),
     animation: (b) => animationBlockEditor(b, { store, S }),
+    video: (b, ctx) => {
+      const cueEditor = (cue, index) =>
+        h(
+          "fieldset.st-video-cue",
+          h("legend", null, S(`Checkpoint ${index + 1}`, `Punto de control ${index + 1}`)),
+          field(
+            S("Pause at (seconds)", "Pausar en (segundos)"),
+            textInput(String(cue.at), (v) => ctx.edit((x) => (x.checkpoints[index].at = Number(v)), { key: `${b.id}:cue${index}:at` }), { type: "number", min: 0, max: 1800, step: 1 }),
+          ),
+          field(
+            S("Question", "Pregunta"),
+            textInput(cue.question.prompt, (v) => ctx.edit((x) => (x.checkpoints[index].question.prompt = v), { key: `${b.id}:cue${index}:prompt` })),
+          ),
+          ...cue.question.options.map((option, oi) =>
+            field(
+              S(`Choice ${oi + 1}`, `Opción ${oi + 1}`),
+              textInput(option.text, (v) => ctx.edit((x) => (x.checkpoints[index].question.options[oi].text = v), { key: `${b.id}:cue${index}:o${oi}` })),
+            ),
+          ),
+          field(
+            S("Correct choice", "Opción correcta"),
+            select(cue.question.options.map((o, oi) => [o.id, S(`Choice ${oi + 1}`, `Opción ${oi + 1}`)]), cue.question.answer, (v) => ctx.edit((x) => (x.checkpoints[index].question.answer = v), { key: `${b.id}:cue${index}:answer` })),
+          ),
+          field(
+            S("Explanation after answering", "Explicación después de responder"),
+            textArea(cue.question.explanation, (v) => ctx.edit((x) => (x.checkpoints[index].question.explanation = v), { key: `${b.id}:cue${index}:explain` }), { rows: 2 }),
+          ),
+          button(S("Remove checkpoint", "Quitar punto de control"), () => ctx.edit((x) => x.checkpoints.splice(index, 1), { structure: true }), "small ghost"),
+        );
+      return h(
+        "div",
+        field(
+          S("Same-site video path (.mp4, .webm or .ogv)", "Ruta de video del mismo sitio (.mp4, .webm u .ogv)"),
+          textInput(b.src, (v) => ctx.edit((x) => (x.src = v), { key: `${b.id}:src` }), { placeholder: "/media/lesson.mp4" }),
+        ),
+        field(S("Video title", "Título del video"), textInput(b.title, (v) => ctx.edit((x) => (x.title = v), { key: `${b.id}:title` }))),
+        field(
+          S("Captions file (.vtt, optional)", "Archivo de subtítulos (.vtt, opcional)"),
+          textInput(b.captions, (v) => ctx.edit((x) => (x.captions = v), { key: `${b.id}:captions` }), { placeholder: "/media/lesson.en.vtt" }),
+        ),
+        field(
+          S("Transcript (required for accessible and print use)", "Transcripción (necesaria para accesibilidad e impresión)"),
+          textArea(b.transcript, (v) => ctx.edit((x) => (x.transcript = v), { key: `${b.id}:transcript` }), { rows: 6 }),
+        ),
+        h("div.st-video-cues", b.checkpoints.map(cueEditor)),
+        button(S("Add video checkpoint", "Añadir punto de control del video"), () => ctx.edit((x) => x.checkpoints.push({ at: Math.min(1800, (x.checkpoints.at(-1)?.at || 0) + 10), question: { format: "choice", prompt: "", options: [{ id: "a", text: "" }, { id: "b", text: "" }], answer: "a", explanation: "", hint: "" } }), { structure: true }), "small ghost"),
+      );
+    },
     text: (b, ctx) =>
       h(
         "div",
@@ -434,6 +482,7 @@ export function createContentPanel(store, { S, onOpen }) {
       b.text ||
       b.title ||
       b.say ||
+      b.transcript ||
       (b.items ? b.items.map((i) => i.term).join(", ") : "") ||
       (typeof b.alt === "string" ? b.alt : b.alt?.en) ||
       S("(empty)", "(vacío)");

@@ -36,6 +36,7 @@ export function buildChoice(q, ctx) {
   return {
     el: g.set,
     get: () => picked(g)[0] || "",
+    set(value) { for (const [id, input] of g.inputs) input.checked = id === value; },
     lock: (on) => lockGroup(g, on),
     focus: () => g.set.querySelector("input")?.focus(),
     mark(result) {

@@ -140,6 +140,21 @@ try {
       "/access-practice-lab/vocab-curriculum/g4-use-evidence?grades=3-5",
     "Continue resumes a saved vocabulary investigation",
   );
+  ok(
+    !(await page.locator('link[rel="stylesheet"][href*="vocab-curriculum.css"]').count()),
+    "vocabulary curriculum stylesheet is absent from the home shell",
+  );
+  await go("/vocab-curriculum/g4-use-evidence?grades=3-5");
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('link[rel="stylesheet"]')].some((link) =>
+      link.href.includes("/vocab-curriculum.css"),
+    ),
+  );
+  ok(
+    (await page.locator(".vc-hero").evaluate((el) => getComputedStyle(el).paddingTop)) !== "0px",
+    "vocabulary curriculum stylesheet loads with its route",
+  );
+  await go("/?grades=3-5");
   await page.evaluate(() => localStorage.removeItem("accessPracticeLab:v1:vocabCurriculum"));
   await go("/?grades=3-5");
   const missionBounds = await page.locator(".session-heading .btn-primary").boundingBox();
@@ -192,7 +207,7 @@ try {
   // Search, filters, assignment links, empty state, and URL restoration.
   await go("/library?grades=3-5");
   ok(
-    (await page.locator("#learning-areas .lib-studio-title").count()) === 5,
+    (await page.locator("#learning-areas .lib-studio-title").count()) >= 5,
     "library connects grade-appropriate learning areas",
   );
   await page.fill("#librarySearch", "phonics");

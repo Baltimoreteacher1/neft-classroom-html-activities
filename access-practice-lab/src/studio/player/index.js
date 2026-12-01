@@ -53,7 +53,7 @@ export function mountPlayer(root, input, opts = {}) {
       /* a host's listener must never break the activity */
     }
   };
-  const session = createSession(activity, emit);
+  const session = createSession(activity, emit, { persistResponses: !opts.preview });
   const speaker = createSpeaker();
   const wantsLang = LANGS.includes(opts.lang) ? opts.lang : LANGS.includes(prefs.lang) ? prefs.lang : "bi";
   const canSpanish = activity.supports.spanish;

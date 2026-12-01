@@ -1,0 +1,339 @@
+{
+  "schema_version": "1.0",
+  "generated_from": "Shallow Git clones; metadata and README/license inspection only. No dependencies installed; no upstream code executed.",
+  "method": {
+    "clone": "git clone --depth 1 --filter=blob:none --single-branch",
+    "scope": "README, root license indicators, package metadata, selected stated extension points",
+    "limitations": "Not a legal opinion or full dependency/license audit; no full API compatibility or runtime evaluation.",
+    "inspection_completed": "2026-11-30"
+  },
+  "repositories": [
+    {
+      "name": "H5P core PHP library",
+      "requested": "h5p/h5p-php-library",
+      "resolved_repository": "h5p/h5p-php-library",
+      "clone_depth": 1,
+      "ref": "master",
+      "commit": "9ddc44afc5eb13f3b6e27f3c2fcf1a0ca33e214b",
+      "license_observation": "GPL-3.0; verify embedded H5P libraries/content types individually",
+      "package_metadata": {},
+      "disposition": "defer",
+      "selected_feature": null,
+      "suitability_and_concerns": "H5P runtime could package authored activities; GPL integration and content-type licenses are significant constraints."
+    },
+    {
+      "name": "Standalone H5P player",
+      "requested": "tunapanda/h5p-standalone",
+      "resolved_repository": "tunapanda/h5p-standalone",
+      "clone_depth": 1,
+      "ref": "master",
+      "commit": "b5ac7dd885c0234d0a17bd95a35fa8fb5689a68e",
+      "license_observation": "MIT (player repo; packaged H5P content has separate licenses)",
+      "package_metadata": {
+        "name": "h5p-standalone",
+        "version": "0.0.0-semantically-released",
+        "license": "MIT"
+      },
+      "disposition": "candidate",
+      "selected_feature": "Isolated playback of .h5p archives",
+      "suitability_and_concerns": "Isolated playback of .h5p archives; requires H5P libraries/content bundle and sandbox review."
+    },
+    {
+      "name": "Survey and form renderer",
+      "requested": "SurveyJS/survey-library",
+      "resolved_repository": "SurveyJS/survey-library",
+      "clone_depth": 1,
+      "ref": "master",
+      "commit": "828a6242b31ac2d2c3115ddd36409798a8d126d2",
+      "license_observation": "MIT repository license; commercial SurveyJS product terms need separate review",
+      "package_metadata": {
+        "name": "survey-library",
+        "version": "1.12.17"
+      },
+      "disposition": "defer",
+      "selected_feature": null,
+      "suitability_and_concerns": "Schema-driven survey rendering is technically suitable, but duplicates the platform native assessment authoring/rendering."
+    },
+    {
+      "name": "Visual web page builder",
+      "requested": "GrapesJS/grapesjs",
+      "resolved_repository": "GrapesJS/grapesjs",
+      "clone_depth": 1,
+      "ref": "dev",
+      "commit": "b2c8cadfd87d22e06a51f62493dc7e68a0707db6",
+      "license_observation": "BSD-3-Clause (license text; monorepo)",
+      "package_metadata": {
+        "name": "@grapesjs/monorepo",
+        "version": "0.0.0"
+      },
+      "disposition": "defer",
+      "selected_feature": null,
+      "suitability_and_concerns": "Extensible visual editor, but broad arbitrary HTML authoring conflicts with structured lesson model; plugins need individual license review."
+    },
+    {
+      "name": "Whiteboard/editor monorepo",
+      "requested": "excalidraw/excalidraw",
+      "resolved_repository": "excalidraw/excalidraw",
+      "clone_depth": 1,
+      "ref": "master",
+      "commit": "4a12effe9a774816dcdaf2cd9d40adf3c246c9b5",
+      "license_observation": "MIT",
+      "package_metadata": {
+        "name": "excalidraw-monorepo",
+        "workspaces": [
+          "excalidraw-app",
+          "packages/*",
+          "examples/*"
+        ]
+      },
+      "disposition": "defer",
+      "selected_feature": null,
+      "suitability_and_concerns": "Could embed diagramming as an activity; not yet justified against existing drawing/response formats."
+    },
+    {
+      "name": "DOCX generation",
+      "requested": "dolanmiu/docx",
+      "resolved_repository": "dolanmiu/docx",
+      "clone_depth": 1,
+      "ref": "master",
+      "commit": "8fed97ef529a6e467fc23cf07d41c07f15823df7",
+      "license_observation": "MIT",
+      "package_metadata": {
+        "name": "docx",
+        "version": "9.16.2",
+        "license": "MIT"
+      },
+      "disposition": "existing-capability",
+      "selected_feature": "Current platform already uses docx generation",
+      "suitability_and_concerns": "Current platform already uses docx generation; use upstream API/docs for compatibility comparison, no new dependency selected."
+    },
+    {
+      "name": "PDF generation",
+      "requested": "bpampuch/pdfmake",
+      "resolved_repository": "bpampuch/pdfmake",
+      "clone_depth": 1,
+      "ref": "master",
+      "commit": "1b206fcd5ccca16616bc2db2dc96d9a6b89d6acf",
+      "license_observation": "MIT",
+      "package_metadata": {
+        "name": "pdfmake",
+        "version": "0.3.15",
+        "license": "MIT"
+      },
+      "disposition": "defer",
+      "selected_feature": null,
+      "suitability_and_concerns": "Declarative browser PDF builder; current export path should be evaluated before adding competing renderer."
+    },
+    {
+      "name": "PDF viewer/text extraction",
+      "requested": "mozilla/pdf.js",
+      "resolved_repository": "mozilla/pdf.js",
+      "clone_depth": 1,
+      "ref": "master",
+      "commit": "857d643f4683005a317eb6143c00ffde734ab872",
+      "license_observation": "Apache-2.0",
+      "package_metadata": {
+        "name": "pdf.js",
+        "license": "Apache-2.0"
+      },
+      "disposition": "candidate",
+      "selected_feature": "PDF.js APIs can support client-side preview/text extraction",
+      "suitability_and_concerns": "PDF.js APIs can support client-side preview/text extraction; product already has pinned vendored PDF.js, compare version/API before changes."
+    },
+    {
+      "name": "Transformers inference for JS runtimes",
+      "requested": "huggingface/transformers.js",
+      "resolved_repository": "huggingface/transformers.js",
+      "clone_depth": 1,
+      "ref": "main",
+      "commit": "9f35cd630ec6ffd407aaa3db2841467bee93727d",
+      "license_observation": "Apache-2.0 (models/tokenizers may carry distinct terms)",
+      "package_metadata": {
+        "name": "@huggingface/transformers-monorepo",
+        "version": "0.0.1",
+        "license": "Apache-2.0"
+      },
+      "disposition": "defer",
+      "selected_feature": null,
+      "suitability_and_concerns": "Potential browser inference; runtime, model size, model-card and redistribution constraints require per-model review."
+    },
+    {
+      "name": "Kokoro-82M TTS inference",
+      "requested": "hexgrad/kokoro",
+      "resolved_repository": "hexgrad/kokoro",
+      "clone_depth": 1,
+      "ref": "main",
+      "commit": "dfb907a02bba8152ca444717ca5d78747ccb4bec",
+      "license_observation": "Apache-2.0 code; weights separately stated Apache by README, verify model card",
+      "package_metadata": {},
+      "disposition": "defer",
+      "selected_feature": null,
+      "suitability_and_concerns": "Promising speech generation, but requires model asset/runtime and voice-data review; not a small client feature."
+    },
+    {
+      "name": "Speech recognition",
+      "requested": "openai/whisper",
+      "resolved_repository": "openai/whisper",
+      "clone_depth": 1,
+      "ref": "main",
+      "commit": "86098128c0b4f24f0e2aa2994de830614b474227",
+      "license_observation": "MIT (code; model/data terms still check)",
+      "package_metadata": {},
+      "disposition": "defer",
+      "selected_feature": null,
+      "suitability_and_concerns": "ASR capability but Python/compute-oriented upstream; browser deployment needs separate runtime/model assessment."
+    },
+    {
+      "name": "Readium Web project/toolkit hub",
+      "requested": "readium/web",
+      "resolved_repository": "readium/web",
+      "clone_depth": 1,
+      "ref": "main",
+      "commit": "737f11ce689adf77909795d83c0e8dd1fc5db434",
+      "license_observation": "BSD-3-Clause",
+      "package_metadata": {},
+      "disposition": "defer",
+      "selected_feature": null,
+      "suitability_and_concerns": "README says repo is project/toolkit home and work in progress; actual TypeScript toolkit is a separate repo."
+    },
+    {
+      "name": "Browser ebook rendering",
+      "requested": "johnfactotum/foliate-js",
+      "resolved_repository": "johnfactotum/foliate-js",
+      "clone_depth": 1,
+      "ref": "main",
+      "commit": "78914aef4466eb960965702401634c2cb348e9b1",
+      "license_observation": "MIT",
+      "package_metadata": {
+        "name": "foliate-js",
+        "version": "0.0.0",
+        "license": "MIT"
+      },
+      "disposition": "defer",
+      "selected_feature": null,
+      "suitability_and_concerns": "Modular ebook reader with book interface for extensions; GTK-oriented project/demo context and formats require browser suitability review."
+    },
+    {
+      "name": "Ink narrative runtime",
+      "requested": "y-lohse/inkjs",
+      "resolved_repository": "y-lohse/inkjs",
+      "clone_depth": 1,
+      "ref": "master",
+      "commit": "fdc440a2c5a69c1fdb1e7d9765490a06d4cd092b",
+      "license_observation": "MIT",
+      "package_metadata": {
+        "name": "inkjs",
+        "version": "2.4.0",
+        "license": "MIT"
+      },
+      "disposition": "candidate",
+      "selected_feature": "Could run authored branching narrative stories",
+      "suitability_and_concerns": "Could run authored branching narrative stories; requires vetted story compiler/runtime bridge and platform assessment model mapping."
+    },
+    {
+      "name": "HTML5 game framework",
+      "requested": "phaserjs/phaser",
+      "resolved_repository": "phaserjs/phaser",
+      "clone_depth": 1,
+      "ref": "master",
+      "commit": "02d8931b626d9764c133cbb3fbf99966c03c757c",
+      "license_observation": "MIT",
+      "package_metadata": {
+        "name": "phaser",
+        "version": "4.2.1",
+        "license": "MIT"
+      },
+      "disposition": "defer",
+      "selected_feature": null,
+      "suitability_and_concerns": "Current product pins Phaser 3 while this checkout is Phaser 4; do not upgrade without compatibility review."
+    },
+    {
+      "name": "Code-driven animation authoring",
+      "requested": "motion-canvas/motion-canvas",
+      "resolved_repository": "motion-canvas/motion-canvas",
+      "clone_depth": 1,
+      "ref": "main",
+      "commit": "7b91435c301d530351dcf5ebb91dd139c002e405",
+      "license_observation": "MIT",
+      "package_metadata": {
+        "name": "motion-canvas",
+        "workspaces": [
+          "packages/*"
+        ]
+      },
+      "disposition": "defer",
+      "selected_feature": null,
+      "suitability_and_concerns": "Authoring framework with Vite/plugin and rendering pipeline; likely build-time workflow rather than student runtime."
+    },
+    {
+      "name": "PhET simulation source",
+      "requested": "phetsims/area-builder",
+      "resolved_repository": "phetsims/area-builder",
+      "clone_depth": 1,
+      "ref": "main",
+      "commit": "3fd04f43fe0b627d13c018e578c3585496c9d45d",
+      "license_observation": "No root license file observed",
+      "package_metadata": {},
+      "disposition": "exclude",
+      "selected_feature": null,
+      "suitability_and_concerns": "README explicitly states repository is no longer maintained and code is outdated; upstream says monorepo is not publicly available."
+    },
+    {
+      "name": "PhET simulation source representative",
+      "requested": "phetsims/area-model-algebra",
+      "resolved_repository": "phetsims/area-model-algebra",
+      "clone_depth": 1,
+      "ref": "main",
+      "commit": "e5d7a5d3607066d8e00ba5f0eb2eeca3d8c49b0b",
+      "license_observation": "No root license file observed",
+      "package_metadata": {},
+      "disposition": "exclude",
+      "selected_feature": null,
+      "suitability_and_concerns": "README explicitly states repository is no longer maintained and code is outdated; monorepo is not publicly available."
+    },
+    {
+      "name": "Interactive charts",
+      "requested": "apache/echarts",
+      "resolved_repository": "apache/echarts",
+      "clone_depth": 1,
+      "ref": "master",
+      "commit": "34f4d927eafe251f26f63afd3aeefa30f2feba30",
+      "license_observation": "Apache-2.0",
+      "package_metadata": {
+        "name": "echarts",
+        "version": "6.1.0",
+        "license": "Apache-2.0"
+      },
+      "disposition": "candidate",
+      "selected_feature": "Suitable for richer chart/data activities",
+      "suitability_and_concerns": "Suitable for richer chart/data activities; chart inputs and accessible alternatives should be handled by host platform."
+    },
+    {
+      "name": "Accessibility rule engine",
+      "requested": "dequelabs/axe-core",
+      "resolved_repository": "dequelabs/axe-core",
+      "clone_depth": 1,
+      "ref": "develop",
+      "commit": "32d9bd503128d4b52d818ca89140c1debe5d70d5",
+      "license_observation": "MPL-2.0",
+      "package_metadata": {
+        "name": "axe-core",
+        "version": "4.14.1",
+        "license": "MPL-2.0"
+      },
+      "disposition": "candidate",
+      "selected_feature": "Useful development/CI and browser integration accessibility checks",
+      "suitability_and_concerns": "Useful development/CI and browser integration accessibility checks; findings need manual review and do not certify conformance."
+    }
+  ],
+  "resolution_notes": [
+    {
+      "requested": "h5p",
+      "resolution": "The URL is an organization root, not a Git repository. Cloned official h5p/h5p-php-library as core representative and tunapanda/h5p-standalone as requested."
+    },
+    {
+      "requested": "phetsims",
+      "resolution": "The URL is an organization root, not a Git repository. Cloned phetsims/area-builder; README marks it unmaintained/outdated and says monorepo is not publicly available. Cloned phetsims/area-model-algebra as another official representative; its README gives the same unmaintained status. No maintained public official successor could be confirmed."
+    }
+  ]
+}

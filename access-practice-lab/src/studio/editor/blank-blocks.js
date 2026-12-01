@@ -47,6 +47,7 @@ export const BLOCK_LABEL = {
   audio: ["Read-aloud prompt", "Indicación para leer en voz alta"],
   diagram: ["Diagram or chart", "Diagrama o gráfica"],
   animation: ["Animation (step by step)", "Animación (paso a paso)"],
+  video: ["Video with captions and transcript", "Video con subtítulos y transcripción"],
 };
 export const OTHER_BLOCKS = [
   "text",
@@ -58,6 +59,7 @@ export const OTHER_BLOCKS = [
   "audio",
   "diagram",
   "animation",
+  "video",
   "note",
 ];
 
@@ -133,5 +135,6 @@ const BLOCK_SKELETON = {
   audio: () => ({ say: "", label: "" }),
   diagram: () => blankDiagramFields("bar"),
   animation: () => blankAnimationFields("process"),
+  video: () => ({ src: "", title: "", poster: "", captions: "", captionsLang: "en", transcript: "", checkpoints: [] }),
 };
 export const newBlock = (type) => ({ id: uid("b"), type, ...BLOCK_SKELETON[type]() });

@@ -1,6 +1,6 @@
 import { appendEntry, loadLedger, saveLedger } from "../lang/ledger.js";
 import { i18nFor } from "../i18n.js";
-import { BASE, html } from "../util.js";
+import { BASE, ensureStylesheet, html } from "../util.js";
 import { LESSONS, lessonFor, lessonForGrade } from "./lessons.js";
 import { STAGES, lessonState, loadProgress, nextStage, responseNudge, saveProgress, updateLesson, wordsIn } from "./model.js";
 
@@ -82,7 +82,8 @@ function lessonStage(I, lesson, state) {
   }
 }
 
-export function render(ctx) {
+export async function render(ctx) {
+  await ensureStylesheet("vocab-curriculum.css");
   const I = i18nFor(ctx);
   const progress = loadProgress();
   const lesson = current(ctx);

@@ -4,8 +4,24 @@
 /** Statuses that finish a question for the student. */
 const FINISHING = new Set(["correct", "review"]);
 
-export function createSession(activity, emit) {
+export function createSession(activity, emit, { persistResponses = true } = {}) {
   const items = new Map();
+  const responseKey = `lp-activity-player:responses:${activity.id}`;
+  const completeKey = `${responseKey}:complete`;
+  let responses = {};
+  let completed = {};
+  if (persistResponses) {
+    try { responses = JSON.parse(globalThis.localStorage?.getItem(responseKey) || "{}") || {}; } catch { responses = {}; }
+    try { completed = JSON.parse(globalThis.localStorage?.getItem(completeKey) || "{}") || {}; } catch { completed = {}; }
+  }
+  const saveResponses = () => {
+    if (!persistResponses) return;
+    try { globalThis.localStorage?.setItem(responseKey, JSON.stringify(responses)); } catch { /* storage is optional */ }
+  };
+  const saveCompleted = () => {
+    if (!persistResponses) return;
+    try { globalThis.localStorage?.setItem(completeKey, JSON.stringify(completed)); } catch { /* storage is optional */ }
+  };
   let id = randomId();
   const get = (q) => {
     if (!items.has(q.id))
@@ -43,6 +59,13 @@ export function createSession(activity, emit) {
       return r;
     },
     isDone: (q) => get(q).done,
+    response: (id) => responses[id],
+    responseComplete: (id) => completed[id] === true,
+    recordResponse(id, value) {
+      responses[id] = value;
+      saveResponses();
+    },
+    completeResponse(id) { completed[id] = true; saveCompleted(); },
     finishing: (status) => FINISHING.has(status),
     /** The tiny anonymous summary: one row per question the student reached. */
     summary() {
@@ -52,6 +75,9 @@ export function createSession(activity, emit) {
     },
     reset() {
       items.clear();
+      responses = {};
+      if (persistResponses) try { globalThis.localStorage?.removeItem(responseKey); } catch { /* storage is optional */ }
+      if (persistResponses) try { globalThis.localStorage?.removeItem(completeKey); } catch { /* storage is optional */ }
       id = randomId();
     },
   };

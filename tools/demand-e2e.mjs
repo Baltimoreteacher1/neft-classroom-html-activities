@@ -12,7 +12,19 @@ const { page, ok, go, axe, overflow, finish } = await startRun("demand-e2e");
 const requests = [];
 page.on("request", (r) => requests.push(`${r.method()} ${r.url()}`));
 try {
+  await go("/");
+  ok(
+    !(await page.locator('link[rel="stylesheet"][href*="demand.css"]').count()),
+    "/demand stylesheet is absent from the home shell",
+  );
   await go("/demand?grades=6-8");
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('link[rel="stylesheet"]')].some((link) => link.href.includes("/demand.css")),
+  );
+  ok(
+    (await page.locator(".dm-form").evaluate((el) => getComputedStyle(el).display)) === "grid",
+    "/demand stylesheet loads with its route",
+  );
   ok(
     (await page.locator("h1").innerText()).includes("Language Demand Analyzer"),
     "/demand renders one h1",

@@ -4,6 +4,7 @@
 import { safeImageSrc } from "../core/schema.js";
 import { animationBlock } from "./block-animation.js";
 import { diagramBlock } from "./block-diagram.js";
+import { videoBlock } from "./block-video.js";
 import { hearButton } from "./hear.js";
 import { glyph } from "./icons.js";
 import { h, nid, paragraphs, plainText, rich, rt } from "./util.js";
@@ -178,6 +179,7 @@ const RENDER = {
   audio: audioBlock,
   diagram: diagramBlock,
   animation: animationBlock,
+  video: videoBlock,
 };
 
 /** One content block as an element, or null (notes and unknown types render nothing). */
