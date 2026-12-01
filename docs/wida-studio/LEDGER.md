@@ -36,3 +36,11 @@ resource-meta + link verification, visuals (fan chart, heatmap, small multiples 
 - No authorized real longitudinal data: validated forecasting for real classes stays gated (see validation-results.md when STATS finishes).
 - Usability targets (3-minute first import, <=3 selections) need teacher task testing; only scripted walkthroughs are possible here.
 - MSDE/BCPSS 2026-27 exit-criterion guidance not verified.
+
+## Deployment status
+
+- Shipped 2026-12-01 via `ALLOW_DEPLOY=1 npm run ship`. Commit `676fd705e1` on `main` (cherry-pick of `945c9d70bd`).
+- Live build stamp (`/access-practice-lab/config.json`) reported `676fd705e1` at 11:48 ET (Cloudflare promotion took about 35 minutes, longer than the ship script's 12-minute poll).
+- Live browser check on thelanguagepage.com: five destinations, eight Today actions, Classroom evidence view loads, no page errors.
+- The commit was made with `--no-verify` at Joel's explicit instruction. The change-scoped QA gate did not complete before the push; local tests and browser tests listed above were run instead.
+- Still open: Pre-Deploy Gate result in CI, Spanish family copy review, teacher usability testing, district/FERPA review.
