@@ -14,8 +14,12 @@ function node(tag, attrs = {}, ...kids) {
   return n;
 }
 
-function copyButton(text, lang, live) {
-  const b = node("button", { type: "button", class: "bh-btn bh-btn-ghost bh-btn-sm" }, `Copy ${lang === "es" ? "Spanish" : "English"}`);
+export function copyButton(text, lang, live) {
+  const b = node(
+    "button",
+    { type: "button", class: "bh-btn bh-btn-ghost bh-btn-sm" },
+    `Copy ${lang === "es" ? "Spanish" : "English"}`,
+  );
   b.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(text);
@@ -27,7 +31,7 @@ function copyButton(text, lang, live) {
   return b;
 }
 
-function tipRow(tip, live) {
+export function tipRow(tip, live) {
   const line = (lang, text) =>
     node(
       "div",
@@ -36,15 +40,28 @@ function tipRow(tip, live) {
       node("span", { class: "bh-tip-count" }, `${tipLength(text)}/${MAX_TIP_CHARS}`),
       copyButton(text, lang, live),
     );
-  return node("li", { class: "bh-tip", "data-tip": tip.id }, node("strong", {}, KIND_LABEL[tip.kind]), line("en", tip.en), line("es", tip.es));
+  return node(
+    "li",
+    { class: "bh-tip", "data-tip": tip.id },
+    node("strong", {}, KIND_LABEL[tip.kind]),
+    line("en", tip.en),
+    line("es", tip.es),
+  );
 }
 
 /** Fill `box` with the unit's tips. Safe to call again; a stale call (box removed) does nothing. */
-export async function mountFamilyTips(box, unitId, fetchImpl = (...a) => fetch(...a), lesson = null) {
+export async function mountFamilyTips(
+  box,
+  unitId,
+  fetchImpl = (...a) => fetch(...a),
+  lesson = null,
+) {
   if (!(await pageFlag(TIPS_FLAG, fetchImpl))) return;
   let guide;
   try {
-    const res = await fetchImpl(`/api/bcpss/family-guide/${encodeURIComponent(unitId)}`, { headers: { Accept: "application/json" } });
+    const res = await fetchImpl(`/api/bcpss/family-guide/${encodeURIComponent(unitId)}`, {
+      headers: { Accept: "application/json" },
+    });
     if (!res.ok) return;
     guide = await res.json();
   } catch {
@@ -56,15 +73,36 @@ export async function mountFamilyTips(box, unitId, fetchImpl = (...a) => fetch(.
   const live = node("p", { class: "visually-hidden", role: "status", "aria-live": "polite" });
   const lessonTitle = lesson?.title || lesson?.lesson_title || "Selected lesson";
   const sequence = lesson?.sequence || lesson?.lesson_number || "";
-  const languageUse = lesson?.keyLanguageUse || lesson?.key_language_use || lesson?.languageFunction || lesson?.function || "";
+  const languageUse =
+    lesson?.keyLanguageUse ||
+    lesson?.key_language_use ||
+    lesson?.languageFunction ||
+    lesson?.function ||
+    "";
   const lessonNote = lesson
-    ? node("p", { class: "bh-muted" }, `Current lesson: ${[sequence, lessonTitle].filter(Boolean).join(" · ")}${languageUse ? ` · Language use: ${languageUse}` : ""}. These are supplemental family conversation starters; the messages below come from the unit-level family guide.`)
+    ? node(
+        "p",
+        { class: "bh-muted" },
+        `Current lesson: ${[sequence, lessonTitle].filter(Boolean).join(" · ")}${languageUse ? ` · Language use: ${languageUse}` : ""}. These are supplemental family conversation starters; the messages below come from the unit-level family guide.`,
+      )
     : null;
   box.replaceChildren(
     node("h4", {}, "Text-message tips for families"),
-    node("p", { class: "bh-muted" }, `Short messages in English and Spanish, ${MAX_TIP_CHARS} characters or fewer. Copy one and send it from your own phone or app; this site sends nothing.`),
+    node(
+      "p",
+      { class: "bh-muted" },
+      `Short messages in English and Spanish, ${MAX_TIP_CHARS} characters or fewer. Copy one and send it from your own phone or app; this site sends nothing.`,
+    ),
     ...(lessonNote ? [lessonNote] : []),
     live,
-    ...(tips.length ? [node("ul", { class: "bh-tips" }, ...tips.map((t) => tipRow(t, live)))] : [node("p", { class: "bh-muted" }, "No authored family tips are available for this unit yet.")]),
+    ...(tips.length
+      ? [node("ul", { class: "bh-tips" }, ...tips.map((t) => tipRow(t, live)))]
+      : [
+          node(
+            "p",
+            { class: "bh-muted" },
+            "No authored family tips are available for this unit yet.",
+          ),
+        ]),
   );
 }

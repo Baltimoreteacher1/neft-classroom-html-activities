@@ -7,6 +7,12 @@ import {
   studioItem,
   writingItem,
 } from "../shared/class-platform/bcpss-assignments.js";
+import {
+  DINNER_PROMPTS_FLAG_KEY,
+  dinnerTablePromptsEnabled,
+} from "../shared/bcpss/dinner-table-prompts.mjs";
+import { buildTips, MAX_TIP_CHARS } from "../shared/bcpss-family-tips.js";
+import registry from "../shared/flags/registry.js";
 import { openAssignDialog } from "./assign-dialog.js";
 import {
   cognateLensFlag,
@@ -20,6 +26,8 @@ import {
   isSayItBackEnabled,
   setLocalOverride,
 } from "./language-studio/studio-kinds/say_it_back.js";
+import { openDinnerTableSheet } from "./dinner-table-sheet.js";
+import { tipRow } from "./family-tips.js";
 import { bindRoutines, routinesSection } from "./routines/section.js";
 
 const esc = (value) =>
@@ -379,6 +387,54 @@ function lessonRow(l, unitId, wida) {
     </li>`;
 }
 
+/**
+ * Dinner-Table Prompts card: a one-page printable family sheet and the text-message versions of the
+ * unit's 3 selected prompts (reusing the established family-tips copy-button pattern and CSS — see
+ * family-tips.js / family-tips.css — rather than inventing a new one). Behind `bcpss_dinner_table_prompts`
+ * (default on); renders nothing when the flag is off or the unit has no selected prompts yet.
+ */
+export function fillDinnerPromptsCard(host, detail, flagOverride) {
+  if (!host) return;
+  const items = detail?.family_card?.dinner_table_prompts?.items;
+  if (!dinnerTablePromptsEnabled(flagOverride) || !Array.isArray(items) || !items.length) {
+    host.replaceChildren();
+    return;
+  }
+  const feature = registry.flags.find((f) => f.key === DINNER_PROMPTS_FLAG_KEY);
+  const hero = document.createElement("section");
+  hero.className = "stt-hero";
+  hero.setAttribute("aria-labelledby", "sttDinnerH");
+  const copy = document.createElement("div");
+  copy.innerHTML = `<h3 id="sttDinnerH">Dinner-table prompts</h3><p>${esc(feature?.description || "Three real questions from this unit's own family talk prompts, ready to send home.")}</p>`;
+  const actions = document.createElement("div");
+  actions.className = "stt-hero-actions";
+  const printBtn = document.createElement("button");
+  printBtn.type = "button";
+  printBtn.className = "stt-launch";
+  printBtn.textContent = "Print family sheet";
+  printBtn.addEventListener("click", () => openDinnerTableSheet(detail.unit, items));
+  actions.append(printBtn);
+  hero.append(copy, actions);
+
+  const smsTips = buildTips({ talk: items }).filter((t) => t.kind === "ask");
+  const extra = [];
+  if (smsTips.length) {
+    const label = document.createElement("p");
+    label.className = "bh-muted";
+    label.style.margin = "0.4rem 0 0";
+    label.textContent = `Text-message versions (${smsTips.length} of ${items.length} fit the ${MAX_TIP_CHARS}-character limit in both languages) — copy one and send it from your own phone:`;
+    const live = document.createElement("p");
+    live.className = "visually-hidden";
+    live.setAttribute("role", "status");
+    live.setAttribute("aria-live", "polite");
+    const ul = document.createElement("ul");
+    ul.className = "bh-tips";
+    for (const tip of smsTips) ul.append(tipRow(tip, live));
+    extra.push(label, ul, live);
+  }
+  host.replaceChildren(hero, ...extra);
+}
+
 /** The unit's lessons, filled in after the tab shows (one extra request; the shelf never waits for it). */
 async function fillLessons(host, unitId, wida, navBtn) {
   try {
@@ -610,6 +666,7 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
       </section>
 
       ${writingLabCard(detail, wida)}
+      <section data-section="dinner-prompts" aria-live="polite"></section>
 
       <section data-section="lessons" aria-live="polite"></section>
 
@@ -636,6 +693,7 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
     wida,
     panel.querySelector("[data-stt-lessons-btn]"),
   );
+  fillDinnerPromptsCard(panel.querySelector('[data-section="dinner-prompts"]'), detail);
   panel
     .querySelector("#sttSayItBack")
     ?.addEventListener("change", (e) => setLocalOverride(e.target.checked));

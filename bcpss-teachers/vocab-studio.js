@@ -56,6 +56,11 @@ export function gradeBandFor(grade) {
   return "68";
 }
 
+/** Unreviewed vocabulary prints only when a teacher explicitly opts in — never by default. */
+export function printIsAllowed(provenanceState, includeUnreviewed) {
+  return provenanceState === "reviewed" || includeUnreviewed === true;
+}
+
 function bandLabel(band) {
   if (band === "k2") return "K–2 Early Elementary";
   if (band === "35") return "3–5 Upper Elementary";
@@ -209,6 +214,7 @@ export function renderVisualVocabStudio(
           matchedWords: new Set(),
           matchFeedback: "",
           clozeAnswers: {},
+          includeUnreviewed: false,
           sentenceDraft: "",
           sentenceFeedback: "",
         };
@@ -344,6 +350,8 @@ export function renderVisualVocabStudio(
   }
 
   function renderPrintMode() {
+    const provState = provenance?.state || "draft";
+    const allowed = printIsAllowed(provState, st.includeUnreviewed);
     return `
       <div class="vs-practice-box">
         <div class="vs-card-head">
@@ -351,8 +359,18 @@ export function renderVisualVocabStudio(
             <h4 style="margin:0">Printable Vocabulary Card Set — Unit ${esc(unit.unit_number)}: ${esc(unit.unit_title)}</h4>
             <p class="bh-muted" style="margin:0.2rem 0 0">Formatted for student word walls, notebooks, and small-group cut-out cards.</p>
           </div>
-          <button type="button" class="bh-btn bh-btn-primary bh-btn-sm" data-vs-print-set>Print Vocabulary Set</button>
+          <button type="button" class="bh-btn bh-btn-primary bh-btn-sm" data-vs-print-set ${allowed ? "" : "disabled"}>Print Vocabulary Set</button>
         </div>
+        ${
+          provState === "reviewed"
+            ? ""
+            : `<p class="vs-feedback is-warn" style="margin:0 0 0.5rem">
+                <label>
+                  <input type="checkbox" data-vs-include-unreviewed ${st.includeUnreviewed ? "checked" : ""} />
+                  This unit's vocabulary has not been reviewed. Print it anyway.
+                </label>
+              </p>`
+        }
         <div class="vs-cards-grid">
           ${(lesson && st.lessonFocus && lessonVocab.length ? lessonVocab : vocab)
             .map((v) => {
@@ -421,6 +439,7 @@ export function renderVisualVocabStudio(
       }
 
       if (e.target.closest("[data-vs-print-set]")) {
+        if (!printIsAllowed(provenance?.state || "draft", s.includeUnreviewed)) return;
         openPrintableVocabSheet(
           unit,
           lesson && s.lessonFocus && lessonVocab.length ? lessonVocab : vocab,
@@ -432,6 +451,15 @@ export function renderVisualVocabStudio(
           },
         );
         onTelemetry?.("vocab_print");
+      }
+    });
+    container.addEventListener("change", (e) => {
+      const s = containerState.get(container);
+      if (!s) return;
+      const includeBox = e.target.closest("[data-vs-include-unreviewed]");
+      if (includeBox) {
+        s.includeUnreviewed = includeBox.checked;
+        render();
       }
     });
   }

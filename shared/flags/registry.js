@@ -578,6 +578,36 @@ const registry = {
       requires: [],
     },
     {
+      key: "bcpss_vocab_review_checklist",
+      description:
+        "A four-box vocabulary checklist (definition, example, cognate/false-friend note, picture) in the Review Queue that gates approving a unit's vocabulary, and hides unreviewed vocabulary from the Printable Set unless a teacher opts in.",
+      teacherTest:
+        "Open a draft unit's vocabulary in the Review Queue, tick all four boxes, and confirm Approve enables only then and records your name and date.",
+      owner: "bcpss",
+      default: true,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "bcpss_dinner_table_prompts",
+      description:
+        "Fill a unit's empty dinner-table prompts from its own already-authored Family Guide talk questions (3 of 5), shown as a one-line teacher preview on the unit's Studio tab.",
+      teacherTest:
+        "Open a unit's Studio tab, find the Dinner-table prompts card, and confirm it shows three real questions from that unit (not a generic line).",
+      owner: "bcpss",
+      default: true,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
       key: "family_tonight_flow",
       description:
         "Family Practice Tonight flow: the homework page shows one problem at a time with a progress ring, large Back/Next buttons, a single More entry and a true English / Spanish / side-by-side toggle with tap-to-peek. Every other part of the page is unchanged when off; the same problems, nothing leaves the device.",

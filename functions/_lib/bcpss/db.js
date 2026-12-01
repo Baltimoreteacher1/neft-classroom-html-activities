@@ -6,6 +6,10 @@
 
 import { neon } from "@neondatabase/serverless";
 import * as seed from "../../../data/bcpss-curriculum-seed.mjs";
+import {
+  deriveDinnerTablePrompts,
+  dinnerTablePromptsEnabled,
+} from "../../../shared/bcpss/dinner-table-prompts.mjs";
 import { provenanceOf } from "../../../shared/bcpss-provenance.js";
 import { TELEMETRY_EVENT_TYPES } from "../../../shared/bcpss-telemetry-schema.js";
 import { cosineSimilarity, embedText, toPgVectorLiteral } from "./embeddings.js";
@@ -362,6 +366,17 @@ async function listUnitsBase(env, grade, subject) {
 
 export async function getFamilyCard(env, unitId) {
   const sql = getNeonClient(env);
+  const familySeed = dinnerTablePromptsEnabled() ? await loadFamily(unitId) : null;
+  const withPrompts = (card) =>
+    card && dinnerTablePromptsEnabled()
+      ? {
+          ...card,
+          dinner_table_prompts: deriveDinnerTablePrompts(
+            card.dinner_table_prompts,
+            familySeed?.talk,
+          ),
+        }
+      : card;
 
   if (sql) {
     const unitRows = await sql`
@@ -381,7 +396,7 @@ export async function getFamilyCard(env, unitId) {
       LIMIT 1
     `;
     if (cardRows.length) {
-      return { backend: "neon", unit, family_card: normalizeFamilyCard(cardRows[0]) };
+      return { backend: "neon", unit, family_card: withPrompts(normalizeFamilyCard(cardRows[0])) };
     }
 
     const connRows = await sql`
@@ -393,7 +408,11 @@ export async function getFamilyCard(env, unitId) {
       LIMIT 1
     `;
     const firstConn = connRows.length ? normalizeConnection(connRows[0]) : null;
-    return { backend: "neon", unit, family_card: buildDerivedFamilyCard(unit, firstConn) };
+    return {
+      backend: "neon",
+      unit,
+      family_card: withPrompts(buildDerivedFamilyCard(unit, firstConn)),
+    };
   }
 
   // Fallback: canonical dataset
@@ -403,7 +422,11 @@ export async function getFamilyCard(env, unitId) {
 
   const seedCard = FAMILY_CARDS.find((c) => c.unit_id === unitId);
   if (seedCard) {
-    return { backend: "fallback-seed", unit, family_card: normalizeFamilyCard(seedCard) };
+    return {
+      backend: "fallback-seed",
+      unit,
+      family_card: withPrompts(normalizeFamilyCard(seedCard)),
+    };
   }
 
   const bpById = new Map(LANGUAGE_BLUEPRINTS.map((bp) => [bp.id, bp]));
@@ -418,7 +441,7 @@ export async function getFamilyCard(env, unitId) {
   return {
     backend: "fallback-seed",
     unit,
-    family_card: buildDerivedFamilyCard(unit, firstConn),
+    family_card: withPrompts(buildDerivedFamilyCard(unit, firstConn)),
   };
 }
 
@@ -428,6 +451,17 @@ export async function getFamilyCard(env, unitId) {
 
 async function getUnitDetailBase(env, unitId) {
   const sql = getNeonClient(env);
+  const familySeed = dinnerTablePromptsEnabled() ? await loadFamily(unitId) : null;
+  const withPrompts = (card) =>
+    card && dinnerTablePromptsEnabled()
+      ? {
+          ...card,
+          dinner_table_prompts: deriveDinnerTablePrompts(
+            card.dinner_table_prompts,
+            familySeed?.talk,
+          ),
+        }
+      : card;
 
   if (sql) {
     const unitRows = await sql`
@@ -517,6 +551,7 @@ async function getUnitDetailBase(env, unitId) {
     } catch {
       family_card = buildDerivedFamilyCard(unit, connections[0] || null);
     }
+    family_card = withPrompts(family_card);
 
     return {
       backend: "neon",
@@ -598,9 +633,9 @@ async function getUnitDetailBase(env, unitId) {
   );
 
   const seedCard = FAMILY_CARDS.find((c) => c.unit_id === unitId);
-  const family_card = seedCard
-    ? normalizeFamilyCard(seedCard)
-    : buildDerivedFamilyCard(unit, connections[0] || null);
+  const family_card = withPrompts(
+    seedCard ? normalizeFamilyCard(seedCard) : buildDerivedFamilyCard(unit, connections[0] || null),
+  );
 
   return {
     backend: "fallback-seed",
