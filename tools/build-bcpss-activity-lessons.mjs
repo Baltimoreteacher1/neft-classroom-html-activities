@@ -1,14 +1,15 @@
 // Regenerates db/seeds/bcpss/v2/lesson-links/<unitId>.mjs: which lesson companion(s) each Language Studio activity
 // belongs to, the reverse index (which activities each lesson practises), and, for Grade 6 math, the Reveal Math
-// lessons that teach the same vocabulary. The mapping rules live in tools/lib/bcpss-activity-lessons.mjs.
+// lessons that teach the same vocabulary, and which lessons each Writing Lab step and item draws on. The mapping rules live in tools/lib/bcpss-activity-lessons.mjs.
 // Usage: node tools/build-bcpss-activity-lessons.mjs [--check]
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as seed from "../data/bcpss-curriculum-seed.mjs";
 import { loadLessons } from "../functions/_lib/bcpss/lessons.js";
-import { loadStudio } from "../functions/_lib/bcpss/studio.js";
+import { loadStudio, loadWriting } from "../functions/_lib/bcpss/studio.js";
 import { linkUnit, revealFor } from "./lib/bcpss-activity-lessons.mjs";
+import { linkWriting } from "./lib/bcpss-writing-lessons.mjs";
 import { loadCurriculumManifest, loadLessonConfig } from "./lib/curriculum-source.mjs";
 
 const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -44,6 +45,9 @@ for (const unit of seed.BCPSS_UNITS) {
       ...(revealByLesson.get(l.id)?.length ? { reveal: revealByLesson.get(l.id) } : {}),
     })),
   };
+  // Writing Lab: the real lessons each step and item draws on (rules in tools/lib/bcpss-writing-lessons.mjs).
+  const writing = linkWriting({ writing: await loadWriting(unit.id), lessons: set.lessons });
+  if (writing) data.writing = writing;
   // One compact line per activity / lesson row keeps the files small and the diffs readable.
   const rows = (list) => `[\n${list.map((x) => `  ${JSON.stringify(x)}`).join(",\n")}\n ]`;
   const fields = Object.entries(data)

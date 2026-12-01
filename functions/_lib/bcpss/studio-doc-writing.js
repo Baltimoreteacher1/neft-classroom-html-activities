@@ -33,6 +33,7 @@ import {
   notesBlocks,
   own,
   paras,
+  STEP_NAMES,
   spot,
   subBlocks,
   text,
@@ -65,6 +66,9 @@ function cover(detail, ctx) {
           u.subject,
           `${GENRE[w.genre]} writing`,
           `${LEVEL_NAME[ctx.level]} · ${LEVEL_LABEL[ctx.level]}`,
+          ...(w.lessons.every((l) => l.sequence)
+            ? [`Lessons ${w.lessons.map((l) => l.sequence).join(", ")}`]
+            : []),
         ],
         nameDate: true,
       }),
@@ -371,15 +375,33 @@ export function buildWritingKey(detail, opts) {
         { size: "sm" },
       ),
       B.callout("Writing", [B.para([t(w.tip)])], { label: "Teacher tip", icon: "bulb" }),
-      B.table(
-        w.lessons.map((l) => [{ runs: [b(l.id)], align: "center" }, { runs: [t(l.title)] }]),
-        {
-          headers: ["", "Lessons the writing draws on"],
-          widths: [8, 92],
-          compact: true,
-          tone: "Reading",
-        },
-      ),
+      w.lessons.every((l) => l.sequence)
+        ? B.table(
+            w.lessons.map((l) => [
+              { runs: [b(`Lesson ${l.sequence}`)], align: "center" },
+              { runs: [b(l.title), ...(l.skill ? [t(` — I can ${l.skill}.`)] : [])] },
+              { runs: [t((l.steps || []).map((k) => STEP_NAMES[k] || k).join(" · "))] },
+            ]),
+            {
+              headers: [
+                "Lesson",
+                "Title and skill (language objective)",
+                "Writing steps that practice it",
+              ],
+              widths: [14, 52, 34],
+              compact: true,
+              tone: "Reading",
+            },
+          )
+        : B.table(
+            w.lessons.map((l) => [{ runs: [b(l.id)], align: "center" }, { runs: [t(l.title)] }]),
+            {
+              headers: ["", "Lessons the writing draws on"],
+              widths: [8, 92],
+              compact: true,
+              tone: "Reading",
+            },
+          ),
       B.table(
         [
           [

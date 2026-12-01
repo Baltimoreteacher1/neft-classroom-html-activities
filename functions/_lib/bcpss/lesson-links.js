@@ -26,3 +26,36 @@ export function lessonLinkFields(links, lessonId) {
   const row = links?.lessons.find((l) => l.id === lessonId);
   return { studio_activities: row?.activities ?? [], reveal: row?.reveal ?? [] };
 }
+
+const WRITING_LISTS = ["bbs", "expand", "appositives", "subordinate"];
+
+/**
+ * Writing Lab: a copy of the unit's writing whose `lessons` are the real lesson companions it draws on
+ * ([{ id, sequence, title, skill, steps }], from tools/lib/bcpss-writing-lessons.mjs) and whose items name a lesson id
+ * instead of the authored focus letter. `step_lessons` maps each step to the lesson that teaches its skill; the authored
+ * focus list stays as `focus`. Writing without generated links is returned unchanged.
+ */
+export function withWritingLessons(writing, links) {
+  const map = links?.writing;
+  if (!writing || !map?.lessons?.length) return writing;
+  const at = (list, i, fallback) => map.items[list]?.[i] ?? fallback;
+  const out = {
+    ...writing,
+    focus: writing.lessons,
+    lessons: map.lessons,
+    step_lessons: map.steps,
+  };
+  if (writing.source)
+    out.source = { ...writing.source, lesson: map.items.source ?? writing.source.lesson };
+  for (const list of WRITING_LISTS)
+    if (Array.isArray(writing[list]))
+      out[list] = writing[list].map((x, i) => ({ ...x, lesson: at(list, i, x.lesson) }));
+  if (Array.isArray(writing.spo?.details))
+    out.spo = {
+      ...writing.spo,
+      details: writing.spo.details.map((d, i) => ({ ...d, lesson: at("details", i, d.lesson) })),
+    };
+  if (writing.counter && map.items.counter)
+    out.counter = { ...writing.counter, lesson: map.items.counter };
+  return out;
+}

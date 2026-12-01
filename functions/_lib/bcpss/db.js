@@ -11,7 +11,7 @@ import { TELEMETRY_EVENT_TYPES } from "../../../shared/bcpss-telemetry-schema.js
 import { cosineSimilarity, embedText, toPgVectorLiteral } from "./embeddings.js";
 import { buildEsolPack } from "./esol-pack.js";
 import { kluOfConnection } from "./klu.js";
-import { loadLessonLinks, withLessonLinks } from "./lesson-links.js";
+import { loadLessonLinks, withLessonLinks, withWritingLessons } from "./lesson-links.js";
 import { loadLessons } from "./lessons.js";
 import { loadModuleFacts, moduleOf } from "./module-facts.js";
 import {
@@ -619,11 +619,12 @@ export async function getUnitDetail(env, unitId) {
   const result = await getUnitDetailBase(env, unitId);
   if (result.detail) {
     applyStudio(result.detail, await loadStudio(unitId));
-    result.detail.studio = withLessonLinks(result.detail.studio, await loadLessonLinks(unitId));
+    const links = await loadLessonLinks(unitId);
+    result.detail.studio = withLessonLinks(result.detail.studio, links);
     result.detail.module = moduleOf(await loadModuleFacts(unitId));
     result.detail.provenance = provenanceOf(await loadLessons(unitId));
     result.detail.family = await loadFamily(unitId);
-    result.detail.writing = await loadWriting(unitId);
+    result.detail.writing = withWritingLessons(await loadWriting(unitId), links);
     const esol_pack = buildEsolPack({
       unit: result.detail.unit,
       connection: result.detail.connections?.[0],

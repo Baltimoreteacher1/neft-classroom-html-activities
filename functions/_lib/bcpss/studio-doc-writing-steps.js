@@ -35,9 +35,30 @@ export const paras = (v, extra) =>
     .filter(Boolean)
     .map((p) => B.para([t(p)], extra));
 
-export const lessonOf = (w, id) => w.lessons.find((l) => l.id === id)?.title || "";
+/** "Lesson 4 · Join ideas around “evidence”" for a real lesson companion; the bare title for an authored focus. */
+export const lessonOf = (w, id) => {
+  const l = w.lessons.find((x) => x.id === id);
+  if (!l) return "";
+  return l.sequence ? `Lesson ${l.sequence} · ${l.title}` : l.title;
+};
 export const fromLesson = (w, id) =>
-  id ? { t: `  From lesson: ${lessonOf(w, id)}`, i: true, small: true } : t("");
+  id && lessonOf(w, id) ? { t: `  From ${lessonOf(w, id)}`, i: true, small: true } : t("");
+
+/** Writing Lab step names, as the Lab shows them (bcpss-teachers/writing-lab/wl-app.js, shared/bcpss/writing-talk.js). */
+export const STEP_NAMES = {
+  notes: "Read & Take Notes",
+  bbs: "Because · But · So",
+  expand: "Stretch a Sentence",
+  frag: "Sentence or Fragment?",
+  appos: "Add an Appositive",
+  sub: "Start With a Clue Word",
+  plan: "Plan Your Paragraph",
+  counter: "Answer the Other Side",
+  oral: "Say It, Then Write It",
+  draft: "Write Your Draft",
+  revise: "Revise & Publish",
+  mpo: "Go Further: Essay Plan",
+};
 
 /** What the student typed in one box of one step (empty when this is not their file, or the box is empty). */
 export const typedOf = (ctx, sec, field) => (ctx.work ? text(ctx.work[sec]?.[field]) : "");
@@ -111,7 +132,10 @@ export function notesBlocks(w, ctx) {
     B.callout(
       "Reading",
       [B.para([b(w.source.title)], { size: "lg" }), B.para([t(w.source.text)])],
-      { label: `From lesson: ${lessonOf(w, w.source.lesson)}`, icon: "book" },
+      {
+        label: lessonOf(w, w.source.lesson) ? `From ${lessonOf(w, w.source.lesson)}` : "Source",
+        icon: "book",
+      },
     ),
     B.chips(
       SYMBOLS.map(([s, m]) => `${s} ${m}`),

@@ -19,6 +19,7 @@ export const wl = {
   unit: null,
   studio: null,
   w: null,
+  step: "",
   level: "l3_4",
   state: null,
   rerender: () => {},
@@ -46,17 +47,45 @@ export const get = (section) => wl.state[section] || {};
 export const markDone = (step) => save("done", { [step]: true });
 export const isDone = (step) => Boolean(get("done")[step]);
 
-export const lessonTitle = (id) => wl.w.lessons.find((l) => l.id === id)?.title || "";
-/** "From lesson: Parts of a wave" tag. */
-export const lessonTag = (id) =>
-  id
-    ? h(
-        "span",
-        { class: "wl-lesson" },
-        h("span", { class: "wl-lesson__k" }, "From lesson"),
-        lessonTitle(id),
-      )
-    : null;
+export const lessonOf = (id) => wl.w.lessons.find((l) => l.id === id) || null;
+export const lessonTitle = (id) => lessonOf(id)?.title || "";
+/** "Lesson 4 · Join ideas around “evidence”" for a real lesson companion; the bare title for an authored focus. */
+export function lessonLabel(id) {
+  const l = lessonOf(id);
+  if (!l) return "";
+  return l.sequence ? `Lesson ${l.sequence} · ${l.title}` : l.title;
+}
+/** The Language Studio page for one of this unit's lessons (student view, same level). */
+export const lessonHref = (id) =>
+  `/bcpss-teachers/language-studio/?unit=${encodeURIComponent(wl.unitId)}&lesson=${encodeURIComponent(id)}&view=student&level=${encodeURIComponent(wl.level)}`;
+
+/**
+ * "From Lesson 4 · Join ideas around “evidence”" tag, linked to that lesson. Left out when it would repeat the lesson
+ * the current step's banner already names.
+ */
+export function lessonTag(id) {
+  const l = id ? lessonOf(id) : null;
+  if (!l) return null;
+  if (l.sequence && wl.w.step_lessons?.[wl.step] === id) return null;
+  const inner = [h("span", { class: "wl-lesson__k" }, "From"), lessonLabel(id)];
+  return l.sequence
+    ? h("a", { class: "wl-lesson", href: lessonHref(id), target: "_blank", rel: "noopener" }, ...inner)
+    : h("span", { class: "wl-lesson" }, ...inner);
+}
+
+/** Banner at the top of a step: the unit lesson that teaches this step's skill, with the skill itself. */
+export function stepLessonBanner(stepKey) {
+  const id = wl.w.step_lessons?.[stepKey];
+  const l = id ? lessonOf(id) : null;
+  if (!l?.sequence) return null;
+  return h(
+    "p",
+    { class: "wl-steplesson" },
+    h("span", { class: "wl-steplesson__k" }, "Skill from"),
+    h("a", { href: lessonHref(id), target: "_blank", rel: "noopener" }, `Lesson ${l.sequence} · ${l.title}`),
+    l.skill ? h("span", { class: "wl-steplesson__skill" }, `I can ${l.skill}.`) : null,
+  );
+}
 
 /** Speaker button that reads `text` aloud (hidden when speech is unavailable). */
 export function speakBtn(text, label = "Listen") {

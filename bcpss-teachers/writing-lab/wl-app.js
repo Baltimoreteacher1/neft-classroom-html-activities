@@ -3,7 +3,20 @@
 import { LEVELS, gradeBand, reducedMotion, stopSpeaking } from "../language-studio/studio-core.js";
 import { MOVES } from "./wl-coach.js";
 import { analyze } from "./wl-coach-ui.js";
-import { LEVEL_INFO, announce, byLevel, flush, get, h, isDone, loadState, wl, wordHelp } from "./wl-core.js";
+import {
+  LEVEL_INFO,
+  announce,
+  byLevel,
+  flush,
+  get,
+  h,
+  isDone,
+  loadState,
+  stepLessonBanner,
+  wl,
+  wordHelp,
+} from "./wl-core.js";
+import { heroLessons, lessonsCard, stepLessonShort } from "./wl-lessons.js";
 import { customParam, customizeView, initCustom } from "./wl-custom.js";
 import { STEP_ES } from "./wl-guide-content.js";
 import { clearFresh, criteria, howItWorks, learnCard, levelGuide, teacherPlan } from "./wl-guide.js";
@@ -315,6 +328,7 @@ function overview() {
       ),
       h("h1", null, w.title),
       h("p", { class: "wl-hero__unit" }, wl.unit.unit_title),
+      heroLessons(),
       w.teacher_note
         ? h("p", { class: "wl-note" }, h("span", { class: "wl-note__k" }, "From your teacher"), w.teacher_note)
         : null,
@@ -333,22 +347,11 @@ function overview() {
         isDone("audience") || isDone("notes") ? `Continue: ${next.title} →` : "Start writing →",
       ),
     ),
+    lessonsCard(list),
     journey(),
     howItWorks(),
     levelGuide(setLevel),
     criteria(),
-    h(
-      "section",
-      { class: "wl-card", "aria-labelledby": "wlLessons" },
-      h("h2", { id: "wlLessons" }, "Lessons this writing uses"),
-      h(
-        "ol",
-        { class: "wl-lessons" },
-        ...w.lessons.map((l) =>
-          h("li", null, h("span", { class: "wl-lessons__id" }, l.id), l.title),
-        ),
-      ),
-    ),
     h(
       "section",
       { class: "wl-card", "aria-labelledby": "wlPath" },
@@ -372,7 +375,11 @@ function overview() {
                 "span",
                 { class: "wl-path__t" },
                 h("b", null, ...bi(s.title, stepEs(s.key)?.[0])),
-                h("span", null, s.optional ? `${s.strategy} · optional` : s.strategy),
+                h(
+                  "span",
+                  null,
+                  [s.strategy, stepLessonShort(s.key), s.optional ? "optional" : ""].filter(Boolean).join(" · "),
+                ),
               ),
               h("span", { class: "st-sr" }, isDone(s.key) ? " (visited)" : ""),
             ),
@@ -407,6 +414,7 @@ function stepView(step) {
   const prev = list[i - 1];
   const nxt = list[i + 1];
   const body = h("div", { class: "wl-step__body" });
+  wl.step = step.key;
   step.run(body);
   const help = wordHelp();
   if (help) body.prepend(help);
@@ -460,6 +468,7 @@ function stepView(step) {
         h("p", { class: "wl-eyebrow" }, `Step ${i + 1} of ${list.length} · ${step.strategy}`),
         h("h1", { tabindex: "-1", id: "wlStepTitle" }, ...bi(step.title, stepEs(step.key)?.[0])),
         h("p", { class: "wl-step__why" }, ...bi(step.why, stepEs(step.key)?.[2])),
+        stepLessonBanner(step.key),
         h(
           "div",
           {

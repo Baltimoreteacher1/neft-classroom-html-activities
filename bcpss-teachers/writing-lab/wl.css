@@ -123,8 +123,95 @@
 .wl-lessons li {
   display: flex;
   gap: 0.7rem;
-  align-items: center;
+  align-items: flex-start;
   line-height: 1.35;
+}
+.wl-lessons__intro {
+  margin: 0 0 0.8rem;
+  color: var(--st-muted);
+}
+.wl-lessons__body {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.wl-lessons__title {
+  font-weight: 700;
+  color: var(--st-accent);
+}
+.wl-lessons__skill {
+  color: var(--st-ink, inherit);
+}
+.wl-lessons__steps {
+  font-size: 0.85rem;
+  color: var(--st-muted);
+}
+.wl-herolessons {
+  margin: 0.6rem 0 0.9rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--st-line);
+  border-left: 4px solid var(--st-accent);
+  border-radius: 8px;
+  background: var(--st-surface);
+}
+.wl-herolessons__k {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 700;
+  color: var(--st-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.75rem;
+}
+.wl-herolessons__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.3rem 1rem;
+}
+.wl-herolessons__list a {
+  color: var(--st-ink);
+  line-height: 1.35;
+}
+.wl-herolessons__list b {
+  color: var(--st-accent);
+}
+.wl-herolessons__more {
+  display: inline-block;
+  margin-top: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--st-accent);
+}
+.wl-steplesson {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  margin: 0.4rem 0 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--st-accent);
+  border-radius: 6px;
+  background: var(--st-accent-soft);
+  line-height: 1.4;
+}
+.wl-steplesson__k {
+  font-weight: 700;
+  color: var(--st-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.75rem;
+}
+.wl-steplesson a {
+  font-weight: 700;
+  color: var(--st-accent);
+}
+.wl-steplesson__skill {
+  flex-basis: 100%;
+  color: var(--st-muted);
+  font-size: 0.9rem;
 }
 .wl-lessons__id {
   flex: none;
@@ -440,6 +527,14 @@
   background: var(--st-surface-2);
   border: 1px solid var(--st-line);
   color: var(--st-muted);
+}
+a.wl-lesson {
+  color: var(--st-accent);
+  text-decoration: none;
+}
+a.wl-lesson:hover,
+a.wl-lesson:focus-visible {
+  text-decoration: underline;
 }
 .wl-lesson__k {
   font-weight: 700;

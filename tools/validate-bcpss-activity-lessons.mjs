@@ -8,16 +8,18 @@
 //   - the reverse index disagrees with the forward one,
 //   - a link claims a reason ("uses", "terms", "topic") the data does not support,
 //   - a Reveal Math link points at a lesson folder this repo does not have, or appears outside Grade 6 math.
-//   - more than 2% of lessons have no activity at all (a few are allowed: no link without a real signal).
+//   - more than 2% of lessons have no activity at all (a few are allowed: no link without a real signal),
+//   - Writing Lab: a unit's writing has no lesson map, a step or item names a lesson outside its unit, a lesson row
+//     carries a stale title/sequence/skill, or the projected detail.writing still shows an authored focus letter.
 // A sweep that covered fewer activities than data/sweep-floors.json pins also fails.
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import * as seed from "../data/bcpss-curriculum-seed.mjs";
-import { loadLessonLinks } from "../functions/_lib/bcpss/lesson-links.js";
+import { loadLessonLinks, withWritingLessons } from "../functions/_lib/bcpss/lesson-links.js";
 import { loadLessons } from "../functions/_lib/bcpss/lessons.js";
-import { loadStudio } from "../functions/_lib/bcpss/studio.js";
+import { loadStudio, loadWriting } from "../functions/_lib/bcpss/studio.js";
 import { tryLoadLessonConfig } from "./lib/curriculum-source.mjs";
 import { assertSweptEnough } from "./lib/sweep-guard.mjs";
 
@@ -48,11 +50,71 @@ let linked = 0;
 let reveal = 0;
 let idle = 0; // lessons with no activity are allowed (a link needs a real signal), but capped below
 let lessonCount = 0;
+let writingItems = 0;
+const WRITING_HOW = new Set(["skill", "terms", "topic"]);
+const WRITING_REQUIRED = [
+  "notes",
+  "bbs",
+  "expand",
+  "frag",
+  "appos",
+  "sub",
+  "plan",
+  "draft",
+  "revise",
+];
+
+/** Every place the projected writing names a lesson, with where it was found. */
+function writingRefs(w) {
+  const out = [["source", w.source?.lesson]];
+  for (const list of ["bbs", "expand", "appositives", "subordinate"])
+    (w[list] || []).forEach((x, i) => out.push([`${list}[${i}]`, x.lesson]));
+  (w.spo?.details || []).forEach((x, i) => out.push([`details[${i}]`, x.lesson]));
+  if (w.counter) out.push(["counter", w.counter.lesson]);
+  return out;
+}
+
+function checkWriting(unit, byId, links, writing) {
+  if (!writing) return;
+  const map = links.writing;
+  if (!map)
+    return bad(unit.id, "writing has no lesson map (rerun tools/build-bcpss-activity-lessons.mjs)");
+  for (const row of map.lessons) {
+    const l = byId.get(row.id);
+    if (!l) bad(unit.id, `writing lesson ${row.id} is not a lesson of this unit`);
+    else if (
+      l.title !== row.title ||
+      l.sequence !== row.sequence ||
+      (l.language_objective?.function || "") !== row.skill
+    )
+      bad(unit.id, `writing lesson ${row.id} carries a stale title, sequence or skill`);
+    if (!row.steps?.length) bad(unit.id, `writing lesson ${row.id} names no step`);
+  }
+  const listed = new Set(map.lessons.map((l) => l.id));
+  for (const step of WRITING_REQUIRED)
+    if (!map.steps[step]) bad(unit.id, `writing step "${step}" has no lesson`);
+  for (const [step, id] of Object.entries(map.steps))
+    if (!listed.has(id))
+      bad(unit.id, `writing step "${step}" names ${id}, which is not in its lesson list`);
+  for (const l of map.links) {
+    if (!WRITING_HOW.has(l.how)) bad(unit.id, `writing ${l.item} has unknown reason "${l.how}"`);
+    if (l.how === "terms" && !(l.terms || []).length)
+      bad(unit.id, `writing ${l.item} says "terms" but names none`);
+  }
+  const projected = withWritingLessons(writing, links);
+  for (const [where, id] of writingRefs(projected)) {
+    writingItems++;
+    if (!listed.has(id))
+      bad(unit.id, `writing ${where} shows "${id}", not one of the unit's lessons`);
+  }
+}
+
 for (const unit of seed.BCPSS_UNITS) {
-  const [studio, set, links] = await Promise.all([
+  const [studio, set, links, writing] = await Promise.all([
     loadStudio(unit.id),
     loadLessons(unit.id),
     loadLessonLinks(unit.id),
+    loadWriting(unit.id),
   ]);
   if (!links) {
     bad(unit.id, "no lesson-links file");
@@ -60,6 +122,7 @@ for (const unit of seed.BCPSS_UNITS) {
   }
   const byId = new Map(set.lessons.map((l) => [l.id, l]));
   lessonCount += set.lessons.length;
+  checkWriting(unit, byId, links, writing);
   if (links.activities.length !== studio.activities.length)
     bad(
       unit.id,
@@ -110,6 +173,8 @@ for (const unit of seed.BCPSS_UNITS) {
   }
 }
 
+if (writingItems < 162 * 10) bad("coverage", `only ${writingItems} Writing Lab items checked`);
+
 if (idle > 0.02 * lessonCount)
   bad("coverage", `${idle} of ${lessonCount} lessons have no Studio activity (more than 2%)`);
 
@@ -126,5 +191,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `PASS validate:bcpss-activity-lessons — ${linked}/${activities} activities linked across ${seed.BCPSS_UNITS.length} units, ${reveal} Reveal Math links`,
+  `PASS validate:bcpss-activity-lessons — ${linked}/${activities} activities linked across ${seed.BCPSS_UNITS.length} units, ${reveal} Reveal Math links, ${writingItems} Writing Lab items on real lessons`,
 );
