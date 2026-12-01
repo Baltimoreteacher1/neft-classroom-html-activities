@@ -77,22 +77,22 @@ async function withDom(fn) {
   }
 }
 
-test("registry default is on with no teacher override", () => {
+test("registry default is off with no teacher override (ships dark)", () => {
   withDom(() => {
     localStorage.clear();
-    assert.equal(isSayItBackEnabled(), true);
+    assert.equal(isSayItBackEnabled(), false);
   });
 });
 
 test("the teacher's local toggle overrides the registry default", () => {
   withDom(() => {
     localStorage.clear();
-    setLocalOverride(false);
-    assert.equal(isSayItBackEnabled(), false);
     setLocalOverride(true);
     assert.equal(isSayItBackEnabled(), true);
+    setLocalOverride(false);
+    assert.equal(isSayItBackEnabled(), false);
     setLocalOverride(null);
-    assert.equal(isSayItBackEnabled(), true, "clearing the override restores the registry default");
+    assert.equal(isSayItBackEnabled(), false, "clearing the override restores the registry default");
   });
 });
 

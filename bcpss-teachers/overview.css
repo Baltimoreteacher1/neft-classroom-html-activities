@@ -389,7 +389,19 @@
   width: 1.5rem;
   height: 1.5rem;
   margin: 0;
+  flex-shrink: 0;
   accent-color: var(--brand-accent);
+}
+.stt-say-it-back {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  /* .stt-hero's own background is var(--brand-primary); reuse .stt-hero p's already-measured
+     light text color rather than a muted gray, which fails AA on this dark card. */
+  color: #e6edf6;
 }
 .stt-launch {
   display: inline-flex;
@@ -431,14 +443,26 @@
   border-radius: var(--radius);
   background: var(--surface);
 }
-.bh-lesson-context__intro { min-width: 0; }
+.bh-lesson-context__intro {
+  min-width: 0;
+}
 .bh-lesson-context__eyebrow,
 .bh-lesson-context__provenance,
-.bh-lesson-context__detail { margin: 0; }
-.bh-lesson-context__eyebrow { color: var(--brand-primary); font-weight: 750; }
+.bh-lesson-context__detail {
+  margin: 0;
+}
+.bh-lesson-context__eyebrow {
+  color: var(--brand-primary);
+  font-weight: 750;
+}
 .bh-lesson-context__provenance,
-.bh-lesson-context__detail { color: var(--ink-muted, #536273); font-size: 0.9rem; }
-.bh-lesson-context__select-label { font-weight: 700; }
+.bh-lesson-context__detail {
+  color: var(--ink-muted, #536273);
+  font-size: 0.9rem;
+}
+.bh-lesson-context__select-label {
+  font-weight: 700;
+}
 .bh-lesson-context select {
   width: 100%;
   min-height: 2.75rem;
@@ -449,8 +473,13 @@
   color: var(--ink, #182230);
   font: inherit;
 }
-.bh-lesson-context__nav { display: flex; gap: 0.4rem; }
-.bh-lesson-context__detail { grid-column: 2 / -1; }
+.bh-lesson-context__nav {
+  display: flex;
+  gap: 0.4rem;
+}
+.bh-lesson-context__detail {
+  grid-column: 2 / -1;
+}
 .bh-quick-resume {
   display: flex;
   align-items: center;
@@ -462,7 +491,10 @@
   border-radius: var(--radius);
   background: var(--surface);
 }
-.bh-lesson-search-slot { grid-column: 1 / -1; min-width: 0; }
+.bh-lesson-search-slot {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
 .bh-lesson-search {
   border-top: 1px solid var(--border-subtle);
   padding-top: 0.65rem;
@@ -489,7 +521,10 @@
   max-width: 48rem;
   padding: 0.25rem 0 0.5rem;
 }
-.bh-lesson-search__label { font-size: 0.88rem; font-weight: 700; }
+.bh-lesson-search__label {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
 .bh-lesson-search__input {
   width: 100%;
   min-height: 44px;
@@ -531,7 +566,9 @@
   font: inherit;
   cursor: pointer;
 }
-.bh-lesson-search__result:hover { background: var(--surface-2); }
+.bh-lesson-search__result:hover {
+  background: var(--surface-2);
+}
 .bh-lesson-search__result[aria-pressed="true"] {
   border-color: var(--brand-primary);
   box-shadow: inset 3px 0 0 var(--brand-primary);
@@ -543,7 +580,9 @@
   font-size: 0.82rem;
   font-weight: 800;
 }
-.bh-lesson-search__title { font-weight: 750; }
+.bh-lesson-search__title {
+  font-weight: 750;
+}
 .bh-lesson-search__meta {
   color: var(--ink-muted, #536273);
   font-size: 0.84rem;
@@ -567,10 +606,22 @@
   background: var(--surface);
 }
 .stt-related h3,
-.stt-related p { margin-top: 0; }
-.stt-related__kicker { margin-bottom: 0.25rem; color: var(--brand-primary); font-size: 0.9rem; font-weight: 750; }
-.stt-provenance { color: var(--ink-muted, #536273); font-size: 0.9rem; }
-.stt-list--related { gap: 0.45rem; }
+.stt-related p {
+  margin-top: 0;
+}
+.stt-related__kicker {
+  margin-bottom: 0.25rem;
+  color: var(--brand-primary);
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+.stt-provenance {
+  color: var(--ink-muted, #536273);
+  font-size: 0.9rem;
+}
+.stt-list--related {
+  gap: 0.45rem;
+}
 .stt-related-row {
   display: flex;
   align-items: center;
@@ -581,10 +632,21 @@
   border-radius: var(--radius);
   background: #fff;
 }
-.stt-related-row__copy { display: grid; gap: 0.25rem; }
-.stt-related-row__copy small { color: var(--ink-muted, #536273); }
-.stt-related-row__actions { display: flex; align-items: center; gap: 0.6rem; }
-.stt-related__empty { margin: 0; }
+.stt-related-row__copy {
+  display: grid;
+  gap: 0.25rem;
+}
+.stt-related-row__copy small {
+  color: var(--ink-muted, #536273);
+}
+.stt-related-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.stt-related__empty {
+  margin: 0;
+}
 .stt-activity-map {
   display: grid;
   gap: 0.45rem;
@@ -616,15 +678,31 @@
   font-size: 0.84rem;
   line-height: 1.35;
 }
-.stt-activity-map__signal { font-style: italic; }
-.stt-activity-map__empty { display: block; margin-top: 0.45rem; }
+.stt-activity-map__signal {
+  font-style: italic;
+}
+.stt-activity-map__empty {
+  display: block;
+  margin-top: 0.45rem;
+}
 @media (max-width: 720px) {
-  .bh-lesson-context { grid-template-columns: 1fr; }
-  .bh-lesson-context__detail { grid-column: auto; }
-  .bh-lesson-context__nav { flex-wrap: wrap; }
+  .bh-lesson-context {
+    grid-template-columns: 1fr;
+  }
+  .bh-lesson-context__detail {
+    grid-column: auto;
+  }
+  .bh-lesson-context__nav {
+    flex-wrap: wrap;
+  }
   .bh-quick-resume,
-  .stt-related-row { align-items: flex-start; flex-direction: column; }
-  .stt-related-row__actions { flex-wrap: wrap; }
+  .stt-related-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .stt-related-row__actions {
+    flex-wrap: wrap;
+  }
 }
 .stt-row {
   --dom: var(--dom-reading);
@@ -638,12 +716,24 @@
   border-radius: var(--radius);
   background: var(--surface);
 }
-.stt-row--listening { --dom: var(--dom-listening); }
-.stt-row--speaking { --dom: var(--dom-speaking); }
-.stt-row--reading { --dom: var(--dom-reading); }
-.stt-row--writing { --dom: var(--dom-writing); }
-.stt-row--vocabulary { --dom: var(--dom-vocabulary); }
-.stt-row--game { --dom: var(--dom-game); }
+.stt-row--listening {
+  --dom: var(--dom-listening);
+}
+.stt-row--speaking {
+  --dom: var(--dom-speaking);
+}
+.stt-row--reading {
+  --dom: var(--dom-reading);
+}
+.stt-row--writing {
+  --dom: var(--dom-writing);
+}
+.stt-row--vocabulary {
+  --dom: var(--dom-vocabulary);
+}
+.stt-row--game {
+  --dom: var(--dom-game);
+}
 .stt-num {
   display: grid;
   place-items: center;
@@ -821,7 +911,10 @@
   color: var(--ink-2);
   font: 600 0.88rem var(--font);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
 }
 .stt-nav__btn:hover {
   background: var(--surface-2);

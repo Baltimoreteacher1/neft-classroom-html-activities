@@ -270,9 +270,9 @@ const registry = {
     {
       key: "say_it_back",
       description:
-        "Box Detectives (info_gap) records a partner's spoken question locally, plays it back, and requires a three-line self-check before the answer fields unlock. A printable paper version covers devices with no microphone. The recording is a blob URL held in memory for this page only; it is never persisted or sent anywhere.",
+        "Box Detectives (info_gap) records a partner's spoken question locally, plays it back, and requires a three-line self-check before the answer fields unlock. A printable paper version covers devices with no microphone. The recording is a blob URL held in memory for this page only; it is never persisted or sent anywhere. Ships dark (default false) like every new flag here; a teacher turns it on per device from the Teacher Studio toggle, or Joel flips the committed default once it has run in a real classroom.",
       owner: "classroom",
-      default: true,
+      default: false,
       removalDate: "2027-06-30",
       environments: {
         production: null,

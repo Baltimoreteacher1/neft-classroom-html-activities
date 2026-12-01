@@ -8,6 +8,10 @@ import {
   writingItem,
 } from "../shared/class-platform/bcpss-assignments.js";
 import { openAssignDialog } from "./assign-dialog.js";
+import {
+  isSayItBackEnabled,
+  setLocalOverride,
+} from "./language-studio/studio-kinds/say_it_back.js";
 import { bindRoutines, routinesSection } from "./routines/section.js";
 
 const esc = (value) =>
@@ -501,7 +505,9 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
     0,
   );
   const lessonById = new Map(lessons.map((item) => [item.id, item]));
-  const rows = studio.activities.map((a, i) => activityRow(a, i, unit.id, wida, lessonById)).join("");
+  const rows = studio.activities
+    .map((a, i) => activityRow(a, i, unit.id, wida, lessonById))
+    .join("");
   const lessonActivities = lesson?.studio_activities || lesson?.activities || [];
   const relatedRows = lesson
     ? lessonActivities
@@ -551,6 +557,7 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
             ${totalMinutes ? `<span class="stt-kpi"><strong>~${totalMinutes}</strong> min Practice</span>` : ""}
           </div>
           <p class="stt-chips">${counts.map((c) => `<span>${esc(c.d)} · ${c.n}</span>`).join("")}</p>
+          <label class="stt-say-it-back"><input type="checkbox" id="sttSayItBack" class="stt-check" ${isSayItBackEnabled() ? "checked" : ""} /> Speaking activities record and self-check before unlocking answers — off by default, your choice here is remembered on this device.</label>
         </div>
         <div class="stt-hero-actions">
           <a class="stt-launch" href="${studioUrl(unit.id, wida)}">Open Language Studio →</a>
@@ -615,4 +622,7 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
     wida,
     panel.querySelector("[data-stt-lessons-btn]"),
   );
+  panel
+    .querySelector("#sttSayItBack")
+    ?.addEventListener("change", (e) => setLocalOverride(e.target.checked));
 }
