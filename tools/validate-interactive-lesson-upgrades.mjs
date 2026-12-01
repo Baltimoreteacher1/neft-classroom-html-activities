@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -100,6 +100,28 @@ const swJs = read("public/sw.js");
 for (const file of assetFiles) {
   check(swJs.includes("/" + file), `service worker precaches: ${file}`);
 }
+
+// 6. The publisher polish sheet is render-blocking on platform lessons. It moves
+// section headers and question cards, so loading it only from nt-page-enhance.js
+// (after first paint) shifts the page.
+const polishHref = read("assets/nt-page-enhance.js").match(
+  /["'](\/assets\/lesson-publisher-polish\.css[^"']*)["']/,
+)?.[1];
+check(Boolean(polishHref), "nt-page-enhance.js names the publisher polish stylesheet");
+const polishTag = `<link rel="stylesheet" href="${polishHref}" data-nt-publisher-polish="1">`;
+const platformLessons = readdirSync(join(root, "math"), { recursive: true })
+  .map((file) => `math/${file}`)
+  .filter((file) => /^math\/unit-\d+\/[^/]+\/index\.html$/.test(file))
+  .map((file) => ({ file, head: read(file).split(/<\/head>/i)[0] }))
+  .filter(({ head }) => head.includes("/assets/lesson-platform.css"));
+check(platformLessons.length > 0, "found lessons that load the lesson platform");
+const unlinked = platformLessons.filter(({ head }) => !head.includes(polishTag));
+check(
+  unlinked.length === 0,
+  `${platformLessons.length} platform lessons link the publisher polish sheet in <head> ` +
+    `(missing or stale: ${unlinked.map(({ file }) => file).join(", ") || "none"}; ` +
+    "run node tools/inject-lesson-platform.js)",
+);
 
 // Output summary
 console.log(`\n${passes.length} passed, ${failures.length} failed.`);
