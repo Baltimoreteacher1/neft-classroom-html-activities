@@ -422,6 +422,72 @@ const registry = {
       requires: [],
     },
     {
+      key: "language_snapshot",
+      description:
+        "Replaces the Insights usage counts with real evidence (listening rungs needed, frames still needed, misconceptions recurred) built only from signals Listening Ladder/Fading Frames/Why That's Tricky already save on-device. A student taps Share with my teacher for an anonymous evidence code (no name); a teacher pastes codes into a local-only view. Nothing is ever sent to a server. Reuses the existing studio/core/evidence.js engine unmodified. Ships dark (default false).",
+      owner: "classroom",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: {
+        production: null,
+        staging: null,
+        preview: null,
+        local: null,
+      },
+      cohorts: {
+        teacher: [],
+        class: [],
+        demo: [],
+      },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "look_fors_card",
+      description:
+        "A second, teacher-only collapsed card next to the existing per-activity Teacher tip: what to listen for, up to two look-fors tied to the unit's own target structure/move, and the unit's real teacher_redirect sentence. Built from the unit's own connections row; a unit with neither a misconception pattern nor a syntax pattern shows no card. Ships dark (default false).",
+      owner: "classroom",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: {
+        production: null,
+        staging: null,
+        preview: null,
+        local: null,
+      },
+      cohorts: {
+        teacher: [],
+        class: [],
+        demo: [],
+      },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "language_move_passport",
+      description:
+        "A student-facing passport view built from the unit's own cross_subject_transfers (not every unit has one): shows where the unit's language move also appears this year in other subjects, and collects a device-local stamp when the student opens it. Ships dark (default false).",
+      owner: "classroom",
+      default: false,
+      removalDate: "2027-06-30",
+      environments: {
+        production: null,
+        staging: null,
+        preview: null,
+        local: null,
+      },
+      cohorts: {
+        teacher: [],
+        class: [],
+        demo: [],
+      },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
       key: "award_foundation",
       description:
         "Shared skill graph (~320 WIDA 2020 nodes), local-first event log, BKT mastery estimator, K-5/6-8 skins, and Spanish review screen.",

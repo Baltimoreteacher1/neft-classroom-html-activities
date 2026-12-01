@@ -109,6 +109,12 @@ export default function mount(root, ctx) {
     // Flag "why_thats_tricky" (default off): disabled is identical to the pre-feature behavior.
     const watchout =
       n >= kit.hintAfter && whyThatsTricky.isEnabled() ? kit.watchoutFor(text) : null;
+    // Language Snapshot (Feature 8) reads this; a no-op when Why That's Tricky is off.
+    if (watchout?.friction_point) {
+      const saved = ctx.loadState() || {};
+      const misconceptions = [...(saved.misconceptions || []), watchout.friction_point];
+      ctx.saveState({ ...saved, misconceptions });
+    }
     const def = n >= kit.hintAfter && !watchout ? kit.vocabFor(text)?.def : "";
     if (whyThatsTricky.isEnabled() && n >= kit.hintAfter && !watchout && !def)
       console.debug(

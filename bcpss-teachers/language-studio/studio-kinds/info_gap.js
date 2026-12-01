@@ -200,6 +200,13 @@ export default function mount(root, ctx) {
       if (newlyOk > 0) for (let i = 0; i < newlyOk; i++) faders[idx].recordSuccess();
       else if (anyMiss) faders[idx].recordMiss();
       cards[idx].renderFrames();
+      // Language Snapshot (Feature 8) reads this: the rung still needed when the student last
+      // checked, per side. A no-op write when Fading Frames is off (fader is noFade, rung is always
+      // "full", so saving it changes nothing about the feature's behavior).
+      if (fadingFramesFlag.isEnabled()) {
+        const fadeRungs = [...(saved.fadeRungs || []), fader.rung()];
+        ctx.saveState({ answers, fadeRungs });
+      }
     });
     if (!firstChecked) {
       firstChecked = true;

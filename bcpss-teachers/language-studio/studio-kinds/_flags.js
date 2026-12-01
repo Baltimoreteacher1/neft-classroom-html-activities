@@ -54,3 +54,12 @@ export const wordReturnFlag = makeFlagCheck(WORD_RETURN_FLAG_KEY);
 
 export const COGNATE_LENS_FLAG_KEY = "cognate_lens";
 export const cognateLensFlag = makeFlagCheck(COGNATE_LENS_FLAG_KEY);
+
+export const LANGUAGE_SNAPSHOT_FLAG_KEY = "language_snapshot";
+export const languageSnapshotFlag = makeFlagCheck(LANGUAGE_SNAPSHOT_FLAG_KEY);
+
+export const LOOK_FORS_CARD_FLAG_KEY = "look_fors_card";
+export const lookForsCardFlag = makeFlagCheck(LOOK_FORS_CARD_FLAG_KEY);
+
+export const LANGUAGE_MOVE_PASSPORT_FLAG_KEY = "language_move_passport";
+export const languageMovePassportFlag = makeFlagCheck(LANGUAGE_MOVE_PASSPORT_FLAG_KEY);

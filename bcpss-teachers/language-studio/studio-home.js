@@ -14,6 +14,16 @@ import { createExportCard, openExportDialog } from "../export-bar.js";
 import { icon } from "./studio-icons.js";
 import { lessonsSection } from "./studio-lessons.js";
 import { mentorSection, wordWall } from "./studio-words.js";
+import { languageMovePassportFlag, languageSnapshotFlag } from "./studio-kinds/_flags.js";
+import { activityStateKey, storeGet, storeSet } from "./studio-core.js";
+import { buildSnapshotAttempt, hasEvidence } from "../../shared/bcpss/language-snapshot.mjs";
+import {
+  hasStamp,
+  recordStamp,
+  stampId,
+  transfersFor,
+} from "../../shared/bcpss/language-move-passport.mjs";
+import { encodeCode } from "../studio/core/evidence.js";
 
 const DOMAINS = ["Listening", "Speaking", "Reading", "Writing", "Vocabulary", "Game"];
 const FORMATS = [
@@ -52,22 +62,101 @@ const KIND_LABELS = {
 };
 
 const RESOURCES = [
-  ["book", "Student activity book", "Every activity, word bank, and frames in one printable book", "book", false, "packets"],
-  ["cards", "Vocabulary flashcards", "Cut-and-keep two-sided word cards with Spanish support", "cards", false, "centers"],
-  ["Vocabulary", "Word wall strips", "Large-print vocabulary strips for your classroom focus wall", "wall", false, "displays"],
-  ["Reading", "Mentor sentence poster", "Color-coded anchor chart breaking down the unit mentor sentence", "poster", false, "displays"],
-  ["Writing", "Sentence strips", "Differentiated academic sentence frames for desks or pocket charts", "strips", false, "displays"],
-  ["Speaking", "Partner talk cards", "Structured conversation deck for pairs and small groups", "talk", false, "centers"],
-  ["Game", "Vocabulary bingo", "Six unique student boards plus a teacher call sheet", "bingo", false, "centers"],
-  ["check", "Unit answer key", "Complete answers, model responses, and teacher look-fors", "key", true, "teacher"],
-  ["book", "Unit overview & plan", "One-page teacher planning summary, standards, and pacing notes", "packet", true, "teacher"],
+  [
+    "book",
+    "Student activity book",
+    "Every activity, word bank, and frames in one printable book",
+    "book",
+    false,
+    "packets",
+  ],
+  [
+    "cards",
+    "Vocabulary flashcards",
+    "Cut-and-keep two-sided word cards with Spanish support",
+    "cards",
+    false,
+    "centers",
+  ],
+  [
+    "Vocabulary",
+    "Word wall strips",
+    "Large-print vocabulary strips for your classroom focus wall",
+    "wall",
+    false,
+    "displays",
+  ],
+  [
+    "Reading",
+    "Mentor sentence poster",
+    "Color-coded anchor chart breaking down the unit mentor sentence",
+    "poster",
+    false,
+    "displays",
+  ],
+  [
+    "Writing",
+    "Sentence strips",
+    "Differentiated academic sentence frames for desks or pocket charts",
+    "strips",
+    false,
+    "displays",
+  ],
+  [
+    "Speaking",
+    "Partner talk cards",
+    "Structured conversation deck for pairs and small groups",
+    "talk",
+    false,
+    "centers",
+  ],
+  [
+    "Game",
+    "Vocabulary bingo",
+    "Six unique student boards plus a teacher call sheet",
+    "bingo",
+    false,
+    "centers",
+  ],
+  [
+    "check",
+    "Unit answer key",
+    "Complete answers, model responses, and teacher look-fors",
+    "key",
+    true,
+    "teacher",
+  ],
+  [
+    "book",
+    "Unit overview & plan",
+    "One-page teacher planning summary, standards, and pacing notes",
+    "packet",
+    true,
+    "teacher",
+  ],
 ];
 
 const PRINT_GROUPS = [
-  { id: "packets", title: "Student Packets & Workbooks", note: "Ready-to-copy student workbooks at the selected WIDA level" },
-  { id: "displays", title: "Classroom Wall Displays & Anchor Charts", note: "Print and post on your focus wall or project during whole-group lessons" },
-  { id: "centers", title: "Hands-On Centers & Partner Decks", note: "Cut-and-go flashcards, bingo boards, and partner talk cards" },
-  { id: "teacher", title: "Teacher Keys & Planning Guides", note: "Teacher-only answer keys, scoring rubrics, and pacing summaries" },
+  {
+    id: "packets",
+    title: "Student Packets & Workbooks",
+    note: "Ready-to-copy student workbooks at the selected WIDA level",
+  },
+  {
+    id: "displays",
+    title: "Classroom Wall Displays & Anchor Charts",
+    note: "Print and post on your focus wall or project during whole-group lessons",
+  },
+  {
+    id: "centers",
+    title: "Hands-On Centers & Partner Decks",
+    note: "Cut-and-go flashcards, bingo boards, and partner talk cards",
+  },
+  {
+    id: "teacher",
+    title: "Teacher Keys & Planning Guides",
+    note: "Teacher-only answer keys, scoring rubrics, and pacing summaries",
+  },
 ];
 
 const WIDA_OPTIONS = [
@@ -88,8 +177,22 @@ export function unitExportItems(app) {
     app.detail?.writing && !app.family
       ? [
           ...base,
-          ["Writing", "Writing Lab packet", "The whole Writing Revolution path on paper, at your level", "writing", false, "packets"],
-          ["check", "Writing Lab teacher guide", "Models for every level, answers, and scoring rubric", "writing-key", true, "teacher"],
+          [
+            "Writing",
+            "Writing Lab packet",
+            "The whole Writing Revolution path on paper, at your level",
+            "writing",
+            false,
+            "packets",
+          ],
+          [
+            "check",
+            "Writing Lab teacher guide",
+            "Models for every level, answers, and scoring rubric",
+            "writing-key",
+            true,
+            "teacher",
+          ],
         ]
       : base;
   return list.map(([, title, desc, part]) => ({
@@ -138,9 +241,7 @@ function jumpNav(app) {
   return h(
     "nav",
     { class: "sh-jump no-print", "aria-label": "Jump to section in this studio" },
-    links.map(([href, label]) =>
-      h("a", { class: "sh-jump__link", href }, label),
-    ),
+    links.map(([href, label]) => h("a", { class: "sh-jump__link", href }, label)),
   );
 }
 
@@ -185,10 +286,29 @@ function hero(app, nextIdx) {
       h(
         "div",
         { class: "sh-hero__stats", "aria-label": "Studio overview" },
-        h("span", { class: "sh-stat" }, h("strong", null, String(studio.vocab?.length || 0)), " focus words"),
-        h("span", { class: "sh-stat" }, h("strong", null, String(acts.length)), " interactive activities"),
-        totalMinutes ? h("span", { class: "sh-stat" }, h("strong", null, `~${totalMinutes}`), " min practice") : null,
-        !app.family ? h("a", { class: "sh-stat sh-stat--link", href: "#printables" }, icon("print", 15), "Print & Download Pack") : null,
+        h(
+          "span",
+          { class: "sh-stat" },
+          h("strong", null, String(studio.vocab?.length || 0)),
+          " focus words",
+        ),
+        h(
+          "span",
+          { class: "sh-stat" },
+          h("strong", null, String(acts.length)),
+          " interactive activities",
+        ),
+        totalMinutes
+          ? h("span", { class: "sh-stat" }, h("strong", null, `~${totalMinutes}`), " min practice")
+          : null,
+        !app.family
+          ? h(
+              "a",
+              { class: "sh-stat sh-stat--link", href: "#printables" },
+              icon("print", 15),
+              "Print & Download Pack",
+            )
+          : null,
       ),
     ),
     h(
@@ -345,6 +465,104 @@ function activityCard(app, act, i, isNext, shownNo) {
   );
 }
 
+// Language Snapshot (Feature 8): collects the real, already-saved signals from each activity this
+// student has done on this unit/device (Listening Ladder rungs, Fading Frames rungs still needed,
+// Why That's Tricky misconceptions hit) and lets the student copy an anonymous code for their
+// teacher. Nothing is ever sent anywhere; the code is built and shown entirely on-device.
+function languageSnapshotSection(app) {
+  if (app.family || !languageSnapshotFlag.isEnabled()) return null;
+  const activities = (app.studio.activities || []).map((a, i) => ({
+    index: i + 1,
+    kind: a.kind,
+    domain: a.domain,
+    state: storeGet(activityStateKey(app.unitId, i + 1)),
+  }));
+  const attempt = buildSnapshotAttempt({ unitId: app.unitId, wida: app.level, activities });
+  const area = h("textarea", { class: "stp-code", readonly: true, rows: "3" });
+  const status = h("p", { class: "stp-note", role: "status", "aria-live": "polite" });
+  const refresh = () => {
+    const code = hasEvidence(attempt) ? encodeCode(attempt) : "";
+    area.value = code;
+    status.textContent = code
+      ? ""
+      : "Do a few activities first, then come back to share your evidence.";
+  };
+  refresh();
+  const copy = h(
+    "button",
+    {
+      type: "button",
+      class: "st-btn",
+      onclick: async () => {
+        if (!area.value) return;
+        const ok = await copyText(area.value);
+        status.textContent = ok
+          ? "Copied. Paste it where your teacher asks."
+          : "Could not copy automatically — select the text above and copy it.";
+        announce(status.textContent);
+      },
+    },
+    "Share with my teacher",
+  );
+  return h(
+    "details",
+    { class: "sh-snapshot" },
+    h("summary", null, "Share with my teacher"),
+    h(
+      "p",
+      { class: "stp-note" },
+      "This code has no name in it. It only shows how your activities went on this device.",
+    ),
+    area,
+    copy,
+    status,
+  );
+}
+
+// Language Move Passport (Feature 10): the unit's own cross_subject_transfers become stamps.
+// A unit with no recorded transfer shows nothing - never an invented one.
+function passportSection(app) {
+  if (app.family || !languageMovePassportFlag.isEnabled()) return null;
+  const transfers = transfersFor(app.detail);
+  if (!transfers.length) return null;
+  const passport = storeGet("bcpss-passport") || { stamps: {} };
+  const rows = transfers.map((t) => {
+    const id = stampId(app.unitId, t);
+    const collected = hasStamp(passport, id);
+    const btn = h(
+      "button",
+      {
+        type: "button",
+        class: "st-btn st-btn--sm",
+        disabled: collected,
+        onclick: () => {
+          storeSet("bcpss-passport", recordStamp(passport, id, { move: t.move_name }));
+          btn.disabled = true;
+          btn.textContent = "Stamp collected";
+          announce(`Stamp collected: ${t.move_name}.`);
+        },
+      },
+      collected ? "Stamp collected" : "Collect stamp",
+    );
+    return h(
+      "li",
+      { class: "sh-passport-row" },
+      h("b", null, t.move_name),
+      h("span", null, ` also appears in ${t.subject} (${t.unit_title})`),
+      t.cross_subject_bridge_note
+        ? h("p", { class: "stp-note" }, t.cross_subject_bridge_note)
+        : null,
+      btn,
+    );
+  });
+  return h(
+    "details",
+    { class: "sh-passport", open: true },
+    h("summary", null, "Language Move Passport"),
+    h("ul", null, ...rows),
+  );
+}
+
 function gallery(app, nextIdx) {
   const acts = app.studio.activities.filter((_, i) => app.allowed(i + 1));
   const counts = Object.fromEntries(
@@ -366,7 +584,8 @@ function gallery(app, nextIdx) {
         if (statusFilter === "todo" && earned) return null;
         if (statusFilter === "done" && !earned) return null;
         if (q) {
-          const hay = `${a.title} ${a.mission} ${a.domain} ${KIND_LABELS[a.kind] || ""}`.toLowerCase();
+          const hay =
+            `${a.title} ${a.mission} ${a.domain} ${KIND_LABELS[a.kind] || ""}`.toLowerCase();
           if (!hay.includes(q)) return null;
         }
         return activityCard(app, a, i, i + 1 === nextIdx, acts.indexOf(a) + 1);
@@ -392,7 +611,8 @@ function gallery(app, nextIdx) {
                 query = "";
                 searchInput.value = "";
                 for (const c of chips) c.setAttribute("aria-pressed", String(c === chips[0]));
-                for (const s of statusBtns) s.setAttribute("aria-pressed", String(s === statusBtns[0]));
+                for (const s of statusBtns)
+                  s.setAttribute("aria-pressed", String(s === statusBtns[0]));
                 paint();
               },
             },
@@ -476,11 +696,19 @@ function gallery(app, nextIdx) {
     h(
       "div",
       { class: "sh-controls-bar" },
-      h("div", { class: "sh-filters", role: "group", "aria-label": "Filter activities by skill" }, chips),
+      h(
+        "div",
+        { class: "sh-filters", role: "group", "aria-label": "Filter activities by skill" },
+        chips,
+      ),
       h(
         "div",
         { class: "sh-controls-right" },
-        h("div", { class: "sh-status-group", role: "group", "aria-label": "Filter by completion status" }, statusBtns),
+        h(
+          "div",
+          { class: "sh-status-group", role: "group", "aria-label": "Filter by completion status" },
+          statusBtns,
+        ),
         searchInput,
       ),
     ),
@@ -631,7 +859,11 @@ function exitTicket(app) {
       { class: "sh-sechead" },
       h("p", { class: "sh-eyebrow" }, app.detail?.writing ? "Step 5" : "Step 4"),
       h("h2", { id: "shExitH" }, "Exit ticket"),
-      h("p", { class: "sh-sub" }, "Show what you learned using unit vocabulary and academic connectors."),
+      h(
+        "p",
+        { class: "sh-sub" },
+        "Show what you learned using unit vocabulary and academic connectors.",
+      ),
     ),
     h(
       "div",
@@ -654,7 +886,15 @@ function writingLab(app) {
   if (!w) return null;
   const href = `/bcpss-teachers/writing-lab/?unit=${encodeURIComponent(app.unitId)}&level=${app.level}`;
   const wida = widaOf(app.level);
-  const steps = ["Notes", "Because · But · So", "Stretch a sentence", "Appositives", "Clue words", "Outline", "Draft & revise"];
+  const steps = [
+    "Notes",
+    "Because · But · So",
+    "Stretch a sentence",
+    "Appositives",
+    "Clue words",
+    "Outline",
+    "Draft & revise",
+  ];
   return h(
     "section",
     { class: "sh-section", id: "writing-lab", "aria-labelledby": "shWlH" },
@@ -681,8 +921,25 @@ function writingLab(app) {
         h(
           "div",
           { class: "sh-wl__exports" },
-          h("a", { class: "st-btn st-btn--sm", href: exportUrl(app.unitId, "pdf", "writing", wida), target: "_blank", rel: "noopener" }, "PDF Packet"),
-          h("a", { class: "st-btn st-btn--sm", href: exportUrl(app.unitId, "docx", "writing", wida), download: "" }, "Word (.docx)"),
+          h(
+            "a",
+            {
+              class: "st-btn st-btn--sm",
+              href: exportUrl(app.unitId, "pdf", "writing", wida),
+              target: "_blank",
+              rel: "noopener",
+            },
+            "PDF Packet",
+          ),
+          h(
+            "a",
+            {
+              class: "st-btn st-btn--sm",
+              href: exportUrl(app.unitId, "docx", "writing", wida),
+              download: "",
+            },
+            "Word (.docx)",
+          ),
         ),
       ),
     ),
@@ -709,7 +966,11 @@ function teacherPrepSection(app) {
       { class: "sh-sechead" },
       h("p", { class: "sh-eyebrow" }, "For teachers · Co-planning"),
       h("h2", { id: "shPrepH" }, "Teacher Prep & Differentiation Guide"),
-      h("p", { class: "sh-sub" }, "Academic connectors, multilingual watch-outs, common misconceptions, and side-by-side WIDA frames."),
+      h(
+        "p",
+        { class: "sh-sub" },
+        "Academic connectors, multilingual watch-outs, common misconceptions, and side-by-side WIDA frames.",
+      ),
     ),
     h(
       "div",
@@ -719,7 +980,11 @@ function teacherPrepSection(app) {
             "article",
             { class: "st-card sh-prep-card" },
             h("h3", null, "Unit Connectors & Signal Words"),
-            h("p", { class: "sh-prep-note" }, "Post these on the board and prompt students to use them when explaining ideas."),
+            h(
+              "p",
+              { class: "sh-prep-note" },
+              "Post these on the board and prompt students to use them when explaining ideas.",
+            ),
             h(
               "div",
               { class: "sh-conn-chips" },
@@ -732,8 +997,18 @@ function teacherPrepSection(app) {
             "article",
             { class: "st-card sh-prep-card sh-prep-card--warn" },
             h("h3", null, "Common Misconception & Redirect"),
-            h("p", { class: "sh-prep-line" }, h("b", null, "What students often do: "), misconception.pattern),
-            h("p", { class: "sh-prep-line sh-prep-fix" }, h("b", null, "Quick redirect: "), misconception.redirect),
+            h(
+              "p",
+              { class: "sh-prep-line" },
+              h("b", null, "What students often do: "),
+              misconception.pattern,
+            ),
+            h(
+              "p",
+              { class: "sh-prep-line sh-prep-fix" },
+              h("b", null, "Quick redirect: "),
+              misconception.redirect,
+            ),
           )
         : null,
       watchouts.length
@@ -769,7 +1044,11 @@ function teacherPrepSection(app) {
                   "div",
                   { class: `sh-tier-col${app.level === k ? " is-active" : ""}` },
                   h("h4", null, title),
-                  h("ul", null, frames[k].map((f) => h("li", null, f))),
+                  h(
+                    "ul",
+                    null,
+                    frames[k].map((f) => h("li", null, f)),
+                  ),
                 ),
               ),
             ),
@@ -784,8 +1063,22 @@ function resources(app) {
   const list = app.detail?.writing
     ? [
         ...RESOURCES,
-        ["Writing", "Writing Lab packet", "The whole Writing Revolution path on paper, at your level", "writing", false, "packets"],
-        ["check", "Writing Lab teacher guide", "Models for every level, answers, and scoring rubric", "writing-key", true, "teacher"],
+        [
+          "Writing",
+          "Writing Lab packet",
+          "The whole Writing Revolution path on paper, at your level",
+          "writing",
+          false,
+          "packets",
+        ],
+        [
+          "check",
+          "Writing Lab teacher guide",
+          "Models for every level, answers, and scoring rubric",
+          "writing-key",
+          true,
+          "teacher",
+        ],
       ]
     : RESOURCES;
 
@@ -822,7 +1115,12 @@ function resources(app) {
         h(
           "span",
           { class: "sh-res__text" },
-          h("b", null, name, isTeacher ? h("span", { class: "sh-res__badge" }, "Teacher only") : null),
+          h(
+            "b",
+            null,
+            name,
+            isTeacher ? h("span", { class: "sh-res__badge" }, "Teacher only") : null,
+          ),
           h("span", null, desc),
         ),
         h(
@@ -871,11 +1169,19 @@ function resources(app) {
         { class: "sh-sechead" },
         h("p", { class: "sh-eyebrow" }, "Take it with you · Publisher-ready printables"),
         h("h2", { id: "shResH" }, "Print & Download Center"),
-        h("p", { class: "sh-sub" }, "Switch WIDA levels below to download differentiated PDFs, print sheets, or editable Word (.docx) files."),
+        h(
+          "p",
+          { class: "sh-sub" },
+          "Switch WIDA levels below to download differentiated PDFs, print sheets, or editable Word (.docx) files.",
+        ),
       ),
       h(
         "div",
-        { class: "sh-pack-level", role: "group", "aria-label": "Choose WIDA level for printable downloads" },
+        {
+          class: "sh-pack-level",
+          role: "group",
+          "aria-label": "Choose WIDA level for printable downloads",
+        },
         h("span", { class: "sh-pack-level__label" }, "Download level:"),
         ...levelBtns,
       ),
@@ -919,6 +1225,8 @@ export function renderHome(root, app) {
       app.family ? null : exitTicket(app),
       app.family ? null : lessonsSection(app),
       app.family ? null : teacherPrepSection(app),
+      passportSection(app),
+      languageSnapshotSection(app),
       app.family ? null : resources(app),
     ),
   );

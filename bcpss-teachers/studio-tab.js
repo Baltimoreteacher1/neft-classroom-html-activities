@@ -24,7 +24,10 @@ import { openAssignDialog } from "./assign-dialog.js";
 import {
   cognateLensFlag,
   fadingFramesFlag,
+  languageMovePassportFlag,
+  languageSnapshotFlag,
   listeningLadderFlag,
+  lookForsCardFlag,
   strongerAndClearerFlag,
   whyThatsTricky,
   wordReturnFlag,
@@ -36,6 +39,7 @@ import {
 import { anchorChartDoc, openPrint, subPlanDoc } from "./companion/companion-print.js";
 import { openDinnerTableSheet } from "./dinner-table-sheet.js";
 import { tipRow } from "./family-tips.js";
+import { renderSnapshotPanel } from "./language-studio/snapshot-teacher-view.js";
 import { bindRoutines, routinesSection } from "./routines/section.js";
 
 const esc = (value) =>
@@ -707,6 +711,9 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
           <label class="stt-say-it-back"><input type="checkbox" id="sttListeningLadder" class="stt-check" ${listeningLadderFlag.isEnabled() ? "checked" : ""} /> Listening items go audio-only, then key words, then the full transcript, instead of show/hide — off by default, your choice here is remembered on this device.</label>
           <label class="stt-say-it-back"><input type="checkbox" id="sttWordReturn" class="stt-check" ${wordReturnFlag.isEnabled() ? "checked" : ""} /> Studied vocabulary comes back later in other activities, spaced across units and grades, with nothing for you to set up — off by default, your choice here is remembered on this device.</label>
           <label class="stt-say-it-back"><input type="checkbox" id="sttCognateLens" class="stt-check" ${cognateLensFlag.isEnabled() ? "checked" : ""} /> The Reading tab also flags Spanish false friends for words with one on record — off by default, your choice here is remembered on this device.</label>
+          <label class="stt-say-it-back"><input type="checkbox" id="sttLookForsCard" class="stt-check" ${lookForsCardFlag.isEnabled() ? "checked" : ""} /> Each activity shows a second teacher-only card: what to listen for and the unit's real redirect sentence — off by default, your choice here is remembered on this device.</label>
+          <label class="stt-say-it-back"><input type="checkbox" id="sttLanguageSnapshot" class="stt-check" ${languageSnapshotFlag.isEnabled() ? "checked" : ""} /> Students can share an anonymous evidence code from the unit page; paste codes below to see real evidence instead of usage counts — off by default, your choice here is remembered on this device.</label>
+          <label class="stt-say-it-back"><input type="checkbox" id="sttLanguageMovePassport" class="stt-check" ${languageMovePassportFlag.isEnabled() ? "checked" : ""} /> Students see a passport showing where this unit's language move also appears in other subjects this year — off by default, your choice here is remembered on this device.</label>
         </div>
         <div class="stt-hero-actions">
           <a class="stt-launch" href="${studioUrl(unit.id, wida)}">Open Language Studio →</a>
@@ -748,6 +755,10 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
       <section data-section="dinner-prompts" aria-live="polite"></section>
       <section data-section="sub-plan" aria-live="polite"></section>
       <section data-section="anchor-chart" aria-live="polite"></section>
+      <details class="stt-tip" data-section="snapshot" ${languageSnapshotFlag.isEnabled() ? "" : "hidden"}>
+        <summary>Language Snapshot: paste evidence codes</summary>
+        <div data-snapshot-host></div>
+      </details>
 
       <section data-section="lessons" aria-live="polite"></section>
 
@@ -798,4 +809,19 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
   panel
     .querySelector("#sttCognateLens")
     ?.addEventListener("change", (e) => cognateLensFlag.setLocalOverride(e.target.checked));
+  panel
+    .querySelector("#sttLookForsCard")
+    ?.addEventListener("change", (e) => lookForsCardFlag.setLocalOverride(e.target.checked));
+  panel.querySelector("#sttLanguageSnapshot")?.addEventListener("change", (e) => {
+    languageSnapshotFlag.setLocalOverride(e.target.checked);
+    const details = panel.querySelector('[data-section="snapshot"]');
+    if (details) details.hidden = !e.target.checked;
+  });
+  panel
+    .querySelector("#sttLanguageMovePassport")
+    ?.addEventListener("change", (e) =>
+      languageMovePassportFlag.setLocalOverride(e.target.checked),
+    );
+  const snapshotHost = panel.querySelector("[data-snapshot-host]");
+  if (snapshotHost && languageSnapshotFlag.isEnabled()) renderSnapshotPanel(snapshotHost);
 }

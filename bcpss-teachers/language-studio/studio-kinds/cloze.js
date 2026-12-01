@@ -115,6 +115,13 @@ export default function mount(root, ctx) {
     // never look up a watchout, so the existing POS hint (or nothing) is the only possible hint.
     const watchout =
       hintI !== undefined && whyThatsTricky.isEnabled() ? kit.watchoutFor(answers[hintI]) : null;
+    // Language Snapshot (Feature 8) reads this: which real, unit-specific misconceptions a
+    // student actually hit. A no-op when Why That's Tricky is off (watchout is always null above).
+    if (watchout?.friction_point) {
+      const saved = ctx.loadState() || {};
+      const misconceptions = [...(saved.misconceptions || []), watchout.friction_point];
+      ctx.saveState({ ...saved, misconceptions });
+    }
     const pos = hintI !== undefined && !watchout ? kit.vocabFor(answers[hintI])?.pos : "";
     if (whyThatsTricky.isEnabled() && hintI !== undefined && !watchout && !pos)
       console.debug(

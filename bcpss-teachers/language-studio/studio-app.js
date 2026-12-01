@@ -6,6 +6,8 @@ import { objectiveFor, recapFor } from "./studio-objective.js";
 import { howToBlock, readAloud, winExtras } from "./studio-enhance.js";
 import { lessonChips } from "./studio-lesson-links.js";
 import { initReadable } from "./studio-readable.js";
+import { lookForsCardFlag } from "./studio-kinds/_flags.js";
+import { buildLookFors } from "../../shared/bcpss/look-fors.mjs";
 import {
   LEVELS,
   LEVEL_INFO,
@@ -285,11 +287,7 @@ function wordHelp() {
             "div",
             { class: "st-wordhelp__frames" },
             h("p", { class: "st-wordhelp__sub" }, `${LEVEL_INFO[app.level].name} frames`),
-            h(
-              "ul",
-              null,
-              ...frames.map((f) => h("li", null, f)),
-            ),
+            h("ul", null, ...frames.map((f) => h("li", null, f))),
             connectors.length
               ? h(
                   "p",
@@ -308,7 +306,9 @@ function wordHelp() {
               h(
                 "li",
                 { class: "st-wordhelp__item" },
-                v.icon ? h("span", { class: "st-wordhelp__icon", "aria-hidden": "true" }, v.icon) : null,
+                v.icon
+                  ? h("span", { class: "st-wordhelp__icon", "aria-hidden": "true" }, v.icon)
+                  : null,
                 h("b", null, v.term),
                 v.es ? h("span", { class: "st-wordhelp__es" }, ` (${v.es})`) : null,
                 h(
@@ -327,6 +327,23 @@ function wordHelp() {
           )
         : null,
     ),
+  );
+}
+
+// Look-Fors Card (Feature 9): a second teacher-only card beside Teacher tip, built from the unit's
+// own connections row. Flag off, or a unit with nothing to build from, renders nothing - identical
+// to pre-feature behavior either way.
+function renderLookForsCard() {
+  if (app.family || !lookForsCardFlag.isEnabled()) return null;
+  const built = buildLookFors(app.connections);
+  if (!built) return null;
+  return h(
+    "details",
+    { class: "st-tip st-look-fors" },
+    h("summary", null, "Look-fors (teacher)"),
+    built.listenFor ? h("p", null, h("b", null, "Listen for: "), built.listenFor) : null,
+    built.lookFors.length ? h("ul", null, ...built.lookFors.map((lf) => h("li", null, lf))) : null,
+    built.redirect ? h("p", null, h("b", null, "If stuck, ask: "), `"${built.redirect}"`) : null,
   );
 }
 
@@ -391,12 +408,7 @@ async function showActivity(index) {
   );
   const howTo = howToBlock(activity.kind);
   const howToDrawer = howTo
-    ? h(
-        "details",
-        { class: "st-howto-drawer" },
-        h("summary", null, "How to play"),
-        howTo,
-      )
+    ? h("details", { class: "st-howto-drawer" }, h("summary", null, "How to play"), howTo)
     : null;
   const head = h(
     "header",
@@ -491,6 +503,7 @@ async function showActivity(index) {
             h("p", null, activity.tip),
           )
         : null,
+      renderLookForsCard(),
     ),
   );
   const wida = widaOf(app.level);
