@@ -3,7 +3,7 @@
 //   headline  what we found      plain  what it means      act  what to try      sure  how sure to be, and why
 // Scores are the official proficiency levels the studio already holds, compared only inside one assessment and one
 // level scale (cohort / adjacent-year pairs from analysis.js). Nothing here claims why a score moved.
-import { adjacentYearPairs, nextSchoolYear } from "./analysis.js";
+import { adjacentYearPairs, consecutiveYearStudents, nextSchoolYear } from "./analysis.js";
 import {
   bestGrouping,
   median,
@@ -250,7 +250,17 @@ export function projectionModel(students, domain) {
       if (Number.isFinite(a) && Number.isFinite(b)) (xs.push(a), ys.push(b));
     }
   const line = projectionLine(xs, ys);
-  if (!line) return tooFew(6, xs.length, "scores in two school years in a row");
+  if (!line) {
+    const n = consecutiveYearStudents(students);
+    if (n && !xs.length)
+      return {
+        ok: false,
+        need: 6,
+        have: 0,
+        why: `${n} student${n === 1 ? " has" : "s have"} results in two school years in a row, but not at the same tested grade. WIDA proficiency levels are grade-specific, so this tool does not compare a level from one grade with a level from the next. Use Growth, which compares scale scores on the same scale and shows the margin of error.`,
+      };
+    return tooFew(6, xs.length, "scores in two school years in a row");
+  }
   const clamp = (v) => Math.min(6, Math.max(1, v));
   const rows = [];
   for (const st of students) {

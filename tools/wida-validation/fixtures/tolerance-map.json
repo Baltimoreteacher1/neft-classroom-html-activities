@@ -1,0 +1,13 @@
+{
+  "note": "Maps a dotted result path (array indices written as []) to a tolerance class in acceptance-criteria.json parityTolerances. First matching rule wins; non-numeric values must match exactly. A numeric pair agrees when |js - python| <= tolerance * max(1, |python|). Used by run_validation.py and tools/access-predict-parity.test.mjs.",
+  "rules": [
+    { "match": "^tDistribution\\.", "class": "tDistribution" },
+    { "match": "(slopeInterval95|seSlope)", "class": "tDistribution" },
+    { "match": "\\.brier\\.|calibrationError|calibrationRows\\[\\]\\.(predicted|observed)", "class": "normalProbability" },
+    { "match": "\\.models\\.[^.]+\\.(meanWidth|medianWidth)$", "class": "intervalEndpoints" },
+    { "match": "(^|\\.)coverage$", "class": "coverage" },
+    { "match": "^forecast\\..*\\.(mae|rmse|bias|medianAE|residualSd|q|meanWidth|medianWidth)$", "class": "modelFit" },
+    { "match": "(^|\\.)(n|nTrain|nTest|nCal|nFirst|nLast|denominator|zeroIsAValue|trainStudents|testStudents|covered|below|above|unbounded|pairs|refused|flagged|counts|outsideRange|dropped|stayersN|prevN|currN|hiddenSum|overlap|excludedCrossReset)(\\[\\])?$", "class": "exactCounts" }
+  ],
+  "default": "exactStatistics"
+}

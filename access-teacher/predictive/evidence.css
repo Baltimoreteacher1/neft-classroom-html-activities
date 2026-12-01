@@ -1,0 +1,68 @@
+/* Classroom evidence (view-evidence*.js). Design-system tokens from ds.css only; reuses .pi-field, .pi-seg, .btn. */
+.ev-root { display: grid; gap: var(--s-4); }
+.pi-form.ev-form { display: block; }
+.ev-row { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); align-items: flex-end; }
+.ev-field { margin: 0.4rem 0; }
+.ev-field input[type="date"], .ev-field input[type="text"], .ev-field select { min-width: 11rem; }
+.ev-sub { margin: var(--s-5) 0 var(--s-2); font-family: var(--font-display); font-size: 1.15rem; color: var(--brand-ink); }
+.ev-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin: var(--s-3) 0; }
+.ev-status { margin: 0; min-height: 1.4em; font-weight: 700; color: var(--ink); }
+.ev-status[data-state="error"] { color: var(--status-error-text); }
+.ev-status[data-state="ok"] { color: var(--status-success-text); }
+.ev-note { padding: var(--s-3) var(--s-4); border: 1px solid var(--line-strong); border-inline-start: 4px solid var(--teal); border-radius: var(--radius-sm); background: var(--surface); }
+.ev-note p, .ev-note ul { margin: 0.25rem 0; }
+
+/* Score buttons: native radios (keyboard: arrow keys move within a criterion), restyled as 44px pills. */
+.ev-crits { display: grid; gap: var(--s-3); }
+.ev-crit { box-sizing: border-box; width: 100%; margin: 0; padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); min-width: 0; }
+.ev-crit legend { padding: 0 var(--s-2); font-weight: 800; color: var(--ink); }
+.ev-scores { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.ev-score { position: relative; }
+.ev-score input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ev-score label { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 var(--s-3); border: 2px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-size: 1.1rem; font-weight: 800; box-sizing: border-box; }
+.ev-score.is-skip label { font-size: 0.95rem; font-weight: 600; color: var(--ink-2); }
+.ev-score input:checked + label { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.ev-score input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ev-score input:hover + label { border-color: var(--brand); }
+
+.ev-guide-row { margin: var(--s-2) 0; }
+.ev-desc { margin: 0.2rem 0 0; padding-inline-start: 1.4rem; color: var(--ink-2); }
+
+.ev-recent { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.ev-recent li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.ev-recent .btn, .ev-reminder .btn { min-height: 44px; }
+
+.ev-bulk .ev-cell { min-height: 44px; min-width: 5.5rem; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+.ev-bulk .ev-cell-note { min-height: 44px; min-width: 9rem; width: 100%; box-sizing: border-box; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 0 var(--s-2); }
+.ev-bulk td, .ev-bulk th { vertical-align: middle; }
+
+/* Timeline */
+.ev-chart { display: block; width: 100%; height: auto; max-height: 26rem; margin: var(--s-3) 0; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.ev-chart text { fill: var(--ink-2); font: 12px var(--font); }
+.ev-chart .ev-grid { stroke: var(--line); stroke-width: 1; }
+.ev-chart .ev-cycle rect { fill: var(--teal-soft); stroke: var(--teal); stroke-width: 1; stroke-dasharray: 3 3; }
+.ev-chart .ev-cycle text { fill: var(--ink); font-weight: 700; }
+.ev-access-mark path { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.ev-access-mark text { fill: var(--ink); font-weight: 700; }
+.ev-dot-noscore { fill-opacity: 1; }
+.ev-legend { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin: 0 0 var(--s-3); padding: 0; list-style: none; color: var(--ink); }
+.ev-legend li { display: inline-flex; align-items: center; gap: var(--s-2); }
+.ev-legend .is-missing { color: var(--ink-2); font-style: italic; }
+.ev-results { display: grid; gap: var(--s-2); margin: 0; padding-inline-start: 1.2rem; }
+
+/* Cycles and reminders */
+.ev-compare-block { margin: var(--s-3) 0; }
+.ev-loop { display: grid; gap: var(--s-2); padding-inline-start: 1.4rem; }
+.ev-loop li.is-done { color: var(--status-success-text); }
+.ev-loop li.is-next { font-weight: 700; color: var(--ink); }
+.ev-reminders { display: grid; gap: var(--s-2); margin: 0 0 var(--s-3); padding: 0; list-style: none; }
+.ev-reminder { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-2) var(--s-4); padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.ev-reminder-text { flex: 1 1 18rem; min-width: 0; }
+.ev-reminder-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.ev-kind { display: inline-block; margin-inline: var(--s-2); padding: 0 var(--s-2); border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.8rem; font-weight: 700; color: var(--ink-2); }
+
+@media (max-width: 40rem) {
+  .ev-field input[type="date"], .ev-field input[type="text"], .ev-field select { min-width: 0; width: 100%; }
+  .ev-row { display: grid; }
+}
+@media (prefers-reduced-motion: reduce) { .ev-score label, .ev-recent .btn { transition: none; } }

@@ -2,7 +2,7 @@
 // statistical predictions (shown only when the engine's held-out validation passes), and HYPOTHETICAL
 // scenarios the teacher builds. Also the MODEL-to-ACCESS workspace and the Validation Center.
 import { h, s, table } from "./dom.js";
-import { ANCHOR_LEVELS, CONCORDANCES, concordanceFor, MODEL_ACCESS_TABLE } from "./concordance.js";
+import { concordanceFor, concordanceEntryFor } from "./concordance.js";
 import { fmt1 } from "./dom.js";
 import { outlookFor } from "./outlook.js";
 import { recordsOf } from "./records.js";
@@ -280,7 +280,8 @@ function concordance(ws) {
   const model = models.at(-1);
   const c = concordanceFor(model);
   const grade = Number(model?.grade);
-  const gradeRows = MODEL_ACCESS_TABLE[grade];
+  const entry = c.entry || concordanceEntryFor(model?.academicYear);
+  const gradeRows = entry.table[grade];
   return h(
     "div",
     { class: "pi-stack" },
@@ -313,9 +314,9 @@ function concordance(ws) {
       { class: "pi-more pi-card" },
       h("summary", {}, gradeRows ? `WIDA's table for grade ${grade}` : "WIDA's concordance table"),
       gradeRows
-        ? table(`MODEL Online Overall scale score to predicted ACCESS Overall level, grade ${grade}`, ["MODEL Online scale score", "Predicted ACCESS level range", "Anchor level"], gradeRows.map((r, i) => [String(r[0]), `${r[1].toFixed(1)} to ${r[2].toFixed(1)}`, ANCHOR_LEVELS[i].toFixed(1)]))
+        ? table(`MODEL Online Overall scale score to predicted ACCESS Overall level, grade ${grade}`, ["MODEL Online scale score", "Predicted ACCESS level range", "Anchor level"], gradeRows.map((r, i) => [String(r[0]), `${r[1].toFixed(1)} to ${r[2].toFixed(1)}`, entry.anchors[i].toFixed(1)]))
         : null,
-      h("p", { class: "fine" }, `${CONCORDANCES[0].research}. Valid for: ${CONCORDANCES[0].validFor}. `, h("a", { href: CONCORDANCES[0].pdf, rel: "noopener", target: "_blank" }, "Open WIDA's table (PDF)")),
+      h("p", { class: "fine" }, `${entry.research}. Used for: ${entry.validFor}. `, h("a", { href: entry.pdf, rel: "noopener", target: "_blank" }, "Open WIDA's table (PDF)")),
     ),
   );
 }
@@ -332,7 +333,7 @@ function classOutlook(ws) {
   return h(
     "div",
     { class: "pi-stack" },
-    h("section", { class: "pi-card" }, h("h3", {}, "Where each student is, and where they are likely headed"), h("div", { class: "pi-scroll" }, rangeRows({ title: "Current Overall level (dot) and likely range (bar)", rows })), h("p", { class: "fine" }, "Dot: latest reported Overall. Solid bar: validated forecast range. Light bar: WIDA's MODEL-to-ACCESS estimate. No bar: no honest estimate yet; goal math is in the table.")),
+    h("section", { class: "pi-card" }, h("h3", {}, "Where each student is, and where they are likely headed"), h("div", { class: "pi-scroll", role: "region", tabindex: "0", "aria-label": "Class outlook chart, scrolls sideways on small screens" }, rangeRows({ title: "Current Overall level (dot) and likely range (bar)", rows })), h("p", { class: "fine" }, "Dot: latest reported Overall. Solid bar: validated forecast range. Light bar: WIDA's MODEL-to-ACCESS estimate. No bar: no honest estimate yet; goal math is in the table.")),
     table("Class outlook", ["Student", "Overall now", "Likely range", "Source"], rows.map((r) => [r.name, r.now == null ? "—" : r.now.toFixed(1), r.lo == null ? "—" : `${r.lo.toFixed(1)} to ${r.hi.toFixed(1)}`, r.note])),
   );
 }

@@ -12,9 +12,11 @@ import {
   planFromFinding,
 } from "../access-teacher/predictive/bottleneck.js";
 import {
+  ANCHOR_LEVELS_2026,
   concordanceFor,
   lookupConcordance,
   MODEL_ACCESS_TABLE,
+  MODEL_ACCESS_TABLE_2026,
   NO_PREDICTION,
 } from "../access-teacher/predictive/concordance.js";
 import { demoClass, demoTrainingCohort } from "../access-teacher/predictive/demo.js";
@@ -345,7 +347,7 @@ test("scenario: hypothetical changes clamp, composites illustrated only with ver
   assert.equal(applyScenario(post, {}).composites.Overall.status, "no-rule");
 });
 
-test("MODEL to ACCESS: WIDA's 2019 table, MODEL Online only, before the 2025-26 revision, never outside the table", () => {
+test("MODEL to ACCESS: the 2019 table for results before 2025-26, MODEL Online only, never outside the table", () => {
   assert.equal(Object.keys(MODEL_ACCESS_TABLE).length, 12);
   assert.deepEqual(MODEL_ACCESS_TABLE[6][3], [385, 4.3, 4.6]);
   assert.deepEqual(lookupConcordance(6, 319).range, { lo: 2.8, hi: 3.0 });
@@ -374,11 +376,63 @@ test("MODEL to ACCESS: WIDA's 2019 table, MODEL Online only, before the 2025-26 
   assert.equal(ok.status, "available");
   assert.deepEqual([ok.estimate.range.lo, ok.estimate.range.hi], [4.3, 4.6]);
   for (const bad of [
-    { year: "2025-26" },
     { assessment: "MODEL_PAPER" },
     { grade: null },
     { scale: {} },
     { scale: { Overall: 150 } },
+  ]) {
+    const c = concordanceFor(rec(bad));
+    assert.equal(c.status, "unavailable", JSON.stringify(bad));
+    assert.ok(c.reason.startsWith(NO_PREDICTION));
+  }
+});
+
+test("MODEL to ACCESS: WIDA's 2026 table applies from 2025-26, interpolates between anchors, stops at its ends", () => {
+  assert.equal(Object.keys(MODEL_ACCESS_TABLE_2026).length, 12);
+  assert.ok(
+    Object.values(MODEL_ACCESS_TABLE_2026).every(
+      (rows) => rows.length === ANCHOR_LEVELS_2026.length,
+    ),
+  );
+  assert.deepEqual(
+    MODEL_ACCESS_TABLE_2026[2][3],
+    [294, 2.9, 3.0],
+    "WIDA's own worked example: grade 2, 294 -> about 3.0",
+  );
+  assert.deepEqual(MODEL_ACCESS_TABLE_2026[9][6], [434, 4.4, 4.6]);
+  assert.equal(lookupConcordance(6, 369, MODEL_ACCESS_TABLE_2026).kind, "exact");
+  assert.deepEqual(lookupConcordance(6, 385, MODEL_ACCESS_TABLE_2026).range, { lo: 3.4, hi: 4.0 });
+  assert.equal(lookupConcordance(6, 100, MODEL_ACCESS_TABLE_2026).kind, "below");
+  assert.equal(lookupConcordance(6, 500, MODEL_ACCESS_TABLE_2026).kind, "above");
+  const rec = (over) =>
+    fromStored(
+      {
+        assessment: "MODEL_ONLINE",
+        year: "2025-26",
+        grade: 6,
+        levels: { Reading: 3 },
+        overall: 3,
+        scale: { Overall: 385 },
+        ...over,
+      },
+      "s",
+      "interim",
+    );
+  const ok = concordanceFor(rec({}));
+  assert.equal(ok.status, "available");
+  assert.equal(ok.entry.id, "wida-2026-model-online-overall");
+  assert.deepEqual([ok.estimate.range.lo, ok.estimate.range.hi], [3.4, 4.0]);
+  assert.equal(
+    concordanceFor(rec({ year: "2023-24" })).entry.id,
+    "wida-tr-2019-4-model-online-overall",
+    "earlier results keep the earlier table",
+  );
+  for (const bad of [
+    { assessment: "MODEL_PAPER" },
+    { grade: null },
+    { scale: {} },
+    { scale: { Overall: 90 } },
+    { scale: { Overall: 600 } },
   ]) {
     const c = concordanceFor(rec(bad));
     assert.equal(c.status, "unavailable", JSON.stringify(bad));

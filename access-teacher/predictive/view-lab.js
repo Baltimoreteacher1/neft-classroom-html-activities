@@ -2,7 +2,7 @@
 // what to try, how sure to be). A card grid opens one tool at a time. The maths lives in lab-stats.js and lab-model.js;
 // this file only draws it. Data stays on this device and every result is exploratory: it describes this class and
 // never says why a score moved.
-import { adjacentYearPairs } from "./analysis.js";
+import { adjacentYearPairs, consecutiveYearStudents } from "./analysis.js";
 import { h, table } from "./dom.js";
 import { classSummary } from "./interpret.js";
 import {
@@ -466,7 +466,12 @@ export function renderLab(ws) {
     } else
       body = answer({
         ok: false,
-        why: "This tool needs students with results in two school years in a row. None of your students have that yet.",
+        why: (() => {
+          const n = consecutiveYearStudents(ws.students);
+          return n
+            ? `${n} student${n === 1 ? " has" : "s have"} results in two school years in a row, but not at the same tested grade. WIDA proficiency levels are grade-specific, so this tool does not compare a level from one grade with a level from the next. Use Growth, which compares scale scores on the same scale and shows the margin of error.`
+            : "This tool needs students with results in two school years in a row. None of your students have that yet.";
+        })(),
       });
   } else {
     const domain = DOMAINS.includes(ws.sub.labDomain) ? ws.sub.labDomain : "Reading";

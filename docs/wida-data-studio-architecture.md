@@ -45,3 +45,23 @@
 | `accessTeacher:v1:predictive:audit` | Studio | Last 500 events: action, time, counts. No names or scores. |
 
 Forecasts are computed on demand and never stored over measured results.
+
+## December 2026 transformation (additive)
+
+Five destinations replace the flat section list; every old `?tab=<id>` id still opens its view. Sections sit under a destination as a second row of tabs and the heavier ones are loaded on first open (`lazy()` in `app.js`).
+
+| Destination | Sections |
+| --- | --- |
+| Overview | Today (action center), Class at a glance, Student overview, Ask the data |
+| Students | Student profiles, Classroom evidence |
+| Growth | Growth, Forecasts & scenarios, Charts, Statistical lab, Deeper tools |
+| Planning | Classroom insights, Flexible groups, Instructional planner, Cycle plans |
+| Documents | Document studio, Reports, Toolkit |
+
+Methods and sources, Data and privacy, and Import data sit behind the header (More menu, Import scores).
+
+New modules: `source-registry.js` (versioned sources, how far each was read), `cut-tables.js` (scale-to-level tables; none loaded until WIDA publishes and a person verifies one), `comparability.js` (which pairs may be compared on scale or level, baseline notes), `actions.js` + `view-today.js` (deterministic next actions), `resource-meta.js` (tags on top of the existing site map, no second list), `charts3.js` + `view-charts.js` (distribution, small multiples, fan chart, goal progress), `view-methods.js`, `view-settings.js`, and the worker-built evidence (`evidence*.js`), instruction/grouping/plan (`instruction*.js`, `grouping.js`, `plan-builder.js`), statistics (`stat-*.js`, `model-eligibility.js`) and document (`doc-*.js`) modules. See `docs/wida-studio/` for the ledger, methodology, model cards and validation results.
+
+`concordance.js` now holds two WIDA tables: the 2026 table (MODEL Online results from 2025-26 on) and the 2019 table (earlier results).
+
+Storage additions (same browser, per mode, inside the existing `predictive:real` / `:demo` state): `evidence`, `cycles`, `reminders`, `feedbackLoops`, `groupPlans`, `plans2`. Existing keys are untouched. Session-only mode, backup/restore and delete-all are in `store.js`.

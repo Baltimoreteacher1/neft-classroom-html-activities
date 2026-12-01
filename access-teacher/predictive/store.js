@@ -14,20 +14,100 @@ export const KEYS = Object.freeze({
   demo: "accessTeacher:v1:predictive:demo",
 });
 
+export const SESSION_ONLY_KEY = "accessTeacher:v1:predictive:sessiononly";
+/** Keys the backup and the delete-everything control cover: the Studio's own stores plus the hub's two score stores. */
+export const BACKUP_KEYS = Object.freeze([KEYS.roster, KEYS.official, KEYS.imports, KEYS.interim, KEYS.audit, KEYS.real, KEYS.demo]);
+
+const local = () => {
+  try {
+    return globalThis.localStorage || null;
+  } catch {
+    return null;
+  }
+};
+const session = () => {
+  try {
+    return globalThis.sessionStorage || null;
+  } catch {
+    return null;
+  }
+};
+
+/** Session-only workspace: changes are written to this tab's session storage and vanish when it closes. */
+export function isSessionOnly() {
+  try {
+    return local()?.getItem(SESSION_ONLY_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+export function setSessionOnly(on) {
+  try {
+    if (on) local()?.setItem(SESSION_ONLY_KEY, "1");
+    else local()?.removeItem(SESSION_ONLY_KEY);
+    if (!on) for (const k of BACKUP_KEYS) session()?.removeItem(k);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Reads prefer this session's copy (copy-on-write), then the device's saved copy. */
 export function read(key, fallback) {
   try {
-    return JSON.parse(localStorage.getItem(key) || "null") ?? fallback;
+    const raw = (isSessionOnly() && session()?.getItem(key)) || local()?.getItem(key);
+    return JSON.parse(raw || "null") ?? fallback;
   } catch {
     return fallback;
   }
 }
 export function write(key, value) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    (isSessionOnly() ? session() : local())?.setItem(key, JSON.stringify(value));
     return true;
   } catch {
     return false;
   }
+}
+
+/** Remove every Studio and score store from this device and this session. Returns the number of keys cleared. */
+export function clearAllLocalData() {
+  let n = 0;
+  for (const k of BACKUP_KEYS) {
+    try {
+      if (local()?.getItem(k) != null) n++;
+      local()?.removeItem(k);
+      session()?.removeItem(k);
+    } catch {
+      /* storage blocked: nothing to clear there */
+    }
+  }
+  return n;
+}
+
+/** A backup of everything the Studio shows, as one object. It contains student data: handle it as such. */
+export const makeBackup = () => ({
+  kind: "wida-data-studio-backup",
+  schema: 1,
+  exportedAt: new Date().toISOString(),
+  keys: Object.fromEntries(BACKUP_KEYS.map((k) => [k, read(k, null)]).filter(([, v]) => v != null)),
+});
+
+/** Check a parsed backup before anything is written. Returns a list of problems; empty means safe to restore. */
+export function backupProblems(b) {
+  if (!b || typeof b !== "object" || b.kind !== "wida-data-studio-backup") return ["This is not a Data Studio backup file."];
+  if (b.schema !== 1) return [`Backup format ${b.schema} is not supported by this version.`];
+  if (!b.keys || typeof b.keys !== "object") return ["The backup has no data."];
+  const bad = Object.keys(b.keys).filter((k) => !BACKUP_KEYS.includes(k));
+  if (bad.length) return [`The backup contains ${bad.length} unknown item(s), so it was not restored.`];
+  if (JSON.stringify(b).length > 8_000_000) return ["The backup is larger than this browser can safely store."];
+  return [];
+}
+export function restoreBackup(b) {
+  const problems = backupProblems(b);
+  if (problems.length) return { ok: false, problems };
+  for (const [k, v] of Object.entries(b.keys)) if (!write(k, v)) return { ok: false, problems: ["This browser could not save the backup (storage may be full)."] };
+  return { ok: true, restored: Object.keys(b.keys).length };
 }
 
 /** Same id rule the Teacher Hub uses for older roster rows without one. */

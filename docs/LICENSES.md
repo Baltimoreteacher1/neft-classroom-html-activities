@@ -16,6 +16,7 @@ sample test items are copied or closely paraphrased.
 | QR Code Encoder (`shared/qr/qr-code.mjs`) | Repository-authored byte-mode QR SVG encoder | Original (Repo License) |
 | Seed Vocabulary Cards (600) & Practice Items (400) (`shared/award/content-pipeline.js`) | Original metadata-complete bilingual seed bank | Original (Repo License) |
 | Guide Character Portraits (`shared/award/guide-characters.js`, 4 SVG guides) | Original programmatic inline SVGs | Original (Repo License) |
+| docx 9.7.1 (`assets/vendor/docx-9.7.1/docx.mjs`, the unmodified `dist/index.mjs` build of the `docx` npm package, loaded only when a teacher exports a Word file from the Document Studio) | https://github.com/dolanmiu/docx | MIT (`assets/vendor/docx-9.7.1/LICENSE`) |
 
 ## Human Review Status
 

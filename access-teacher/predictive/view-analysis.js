@@ -1,7 +1,7 @@
 // Teacher-facing statistical tools. Summaries use one reported cohort; comparisons preserve matched
 // student pairs and only join adjacent official results on the same proficiency scale.
 import { classSummary } from "./interpret.js";
-import { adjacentYearPairs, describe, pairedSummary } from "./analysis.js";
+import { adjacentYearPairs, consecutiveYearStudents, describe, pairedSummary } from "./analysis.js";
 import { ASSESSMENTS, DOMAINS } from "./rules.js";
 import { h, table } from "./dom.js";
 import { emptyState, heading } from "./view-common.js";
@@ -99,7 +99,10 @@ function comparisonPanel(ws, cohorts) {
 
 function growthPanel(ws) {
   const pairs = adjacentYearPairs(ws.students);
-  if (!pairs.length) return h("section", { class: "pi-card" }, h("h3", {}, "Year-to-year change"), h("p", { class: "pi-note" }, "No adjacent-year official score pairs with a matching tested grade and score version are available yet."));
+  if (!pairs.length) {
+    const n = consecutiveYearStudents(ws.students);
+    return h("section", { class: "pi-card", "data-growth-refusal": "true" }, h("h3", {}, "Year-to-year change"), h("p", { class: "pi-note" }, n ? `${n} student${n === 1 ? " has" : "s have"} results in consecutive years, but at different tested grades. WIDA proficiency levels are grade-specific, so level change across grades is not computed here. Growth, under the Growth destination, compares scale scores on the same scale and shows the margin of error.` : "No adjacent-year official score pairs with a matching tested grade and score version are available yet."));
+  }
   const choices = pairs.map((p) => [p.key, `${p.type.replaceAll("_", " ")} · grade ${p.grade} · ${p.from} to ${p.to} · ${p.rows.length} students`]);
   const pairKey = choices.some(([v]) => v === ws.sub.analysisYears) ? ws.sub.analysisYears : choices[0][0];
   const pair = pairs.find((p) => p.key === pairKey);

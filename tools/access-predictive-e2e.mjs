@@ -63,11 +63,13 @@ page.on(
 
 const WS = "/access-teacher/predictive/";
 const TABS = [
+  "today",
   "glance",
   "overview",
   "students",
   "growth",
   "forecasts",
+  "charts",
   "classroom",
   "analysis",
   "lab",
@@ -79,7 +81,29 @@ const open = async (q = "") => {
   await page.goto(`${origin}${WS}${q}`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector('[role="tablist"]', { timeout: 15000 });
 };
+const DEST = {
+  today: "overview",
+  glance: "overview",
+  overview: "overview",
+  ask: "overview",
+  students: "students",
+  evidence: "students",
+  growth: "growth",
+  forecasts: "growth",
+  charts: "growth",
+  analysis: "growth",
+  lab: "growth",
+  classroom: "planning",
+  groups: "planning",
+  planner: "planning",
+  plans: "planning",
+  documents: "documents",
+  reports: "documents",
+  toolkit: "documents",
+};
 const tab = async (id) => {
+  // Five destinations, each with a row of sections: open the destination first when the section is not showing.
+  if (!(await page.locator(`#pi-tab-${id}`).count())) await page.click(`#pi-dest-${DEST[id]}`);
   await page.click(`#pi-tab-${id}`);
   await page.waitForSelector(`#pi-tab-${id}[aria-selected="true"]`);
 };
@@ -133,9 +157,15 @@ ok(
   "a first visit with no class data opens the sample class",
 );
 ok(
-  (await page.locator('#pi-tab-glance[aria-selected="true"]').count()) === 1,
-  "the studio opens on Class at a glance",
+  (await page.locator('#pi-tab-today[aria-selected="true"]').count()) === 1 &&
+    (await page.locator('#pi-dest-overview[aria-selected="true"]').count()) === 1,
+  "the studio opens on Overview > Today, which leads with next actions",
 );
+ok(
+  (await page.locator('[data-testid="actions"] .pi-action').count()) > 0,
+  "Today lists evidence-based next actions for the sample class",
+);
+await tab("glance");
 ok(
   (await page.locator("[data-student-row]").count()) === 12 &&
     (await page.locator("th[aria-sort]").count()) >= 8,
@@ -169,8 +199,14 @@ ok((await numbers()) === 0, "real mode with no data shows no forecast numbers");
 await page.focus("#pi-tab-forecasts");
 await page.keyboard.press("ArrowRight");
 ok(
-  (await page.evaluate(() => document.activeElement?.id)) === "pi-tab-classroom",
-  "ArrowRight moves to the next section",
+  (await page.evaluate(() => document.activeElement?.id)) === "pi-tab-charts",
+  "ArrowRight moves to the next section in the row",
+);
+await page.focus("#pi-dest-growth");
+await page.keyboard.press("ArrowDown");
+ok(
+  (await page.evaluate(() => document.activeElement?.id)) === "pi-dest-planning",
+  "ArrowDown moves to the next destination",
 );
 
 // 4. Import wizard with the fictional sample file; one value is corrected in review.
@@ -337,6 +373,17 @@ await tab("lab");
 ok((await page.locator(".pi-lab-card").count()) === 6, "Deeper tools offers six questions");
 for (const id of ["groups", "together", "unusual", "speed", "project"]) {
   await page.click(`[data-lab="${id}"]`);
+  // Tools built on a year-to-year level change refuse, with the reason, when every pair crosses a tested grade
+  // (WIDA levels are grade-specific). Check the refusal itself rather than waiting for a headline that cannot exist.
+  if (["speed", "project"].includes(id) && (await page.locator(".pi-lab-answer.is-wait").count())) {
+    const why = await page.locator(".pi-lab-answer.is-wait").textContent();
+    ok(
+      /grade-specific/.test(why) && /Growth/.test(why),
+      `Deeper tool "${id}" explains that level change is not compared across grades and points to Growth`,
+    );
+    await page.click(".pi-lab-top .btn");
+    continue;
+  }
   await page.waitForSelector(".pi-lab-headline");
   const text = await page.locator(".pi-lab").textContent();
   ok(
@@ -364,7 +411,8 @@ ok(
 );
 ok(
   (await page.locator("#piAnalysisDomainResult").innerText()).includes("minus") &&
-    (await page.locator("#piAnalysisGrowthResult").count()) === 1,
+    ((await page.locator("#piAnalysisGrowthResult").count()) === 1 ||
+      /grade-specific/.test(await page.locator("[data-growth-refusal]").innerText())),
   "domain analysis explains its paired comparison",
 );
 ok(

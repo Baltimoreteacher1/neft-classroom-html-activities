@@ -63,6 +63,20 @@ export const nextSchoolYear = (year) => {
   return `${start}-${String((start + 1) % 100).padStart(2, "0")}`;
 };
 
+/**
+ * Students with annual results in two consecutive school years on the same assessment, whether or not their
+ * levels may be compared. Used only to explain WHY a level-change tool has nothing to show: a student moving
+ * from grade 5 to grade 6 has consecutive results but a grade-specific level, so level change is not computed.
+ */
+export function consecutiveYearStudents(students) {
+  let n = 0;
+  for (const student of students) {
+    const rows = recordsOf(student).filter((r) => ASSESSMENTS[r.assessmentType]?.kind === "annual");
+    if (rows.some((to) => rows.some((r) => r.assessmentType === to.assessmentType && nextSchoolYear(r.academicYear) === to.academicYear))) n++;
+  }
+  return n;
+}
+
 /** Adjacent-year official pairs on the same assessment and level scale only. */
 export function adjacentYearPairs(students) {
   const pairs = new Map();

@@ -1,0 +1,210 @@
+/* Five-destination navigation, the contextual More menu, the Today action center and the settings controls.
+   Uses the Studio's existing design tokens (ds.css / predictive.css); no new palette. */
+.pi-leaves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0 0 1rem;
+  padding: 0 0 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.pi-leaves [role="tab"] {
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.pi-leaves [role="tab"]:hover {
+  background: var(--bg-subtle);
+}
+.pi-leaves [role="tab"][aria-selected="true"] {
+  border-color: var(--border-strong);
+  background: var(--surface, #fff);
+  font-weight: 650;
+  box-shadow: inset 0 -3px 0 var(--brand);
+}
+.pi-leaves [role="tab"]:focus-visible,
+.pi-more-menu summary:focus-visible,
+.pi-more-item:focus-visible,
+.pi-action .btn:focus-visible {
+  outline: 3px solid var(--focus-ring, #1d4e89);
+  outline-offset: 2px;
+}
+
+.pi-more-menu {
+  position: relative;
+}
+.pi-more-menu summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.pi-more-menu summary::-webkit-details-marker {
+  display: none;
+}
+.pi-more-pop {
+  position: absolute;
+  inset-inline-end: 0;
+  z-index: 20;
+  width: min(22rem, 90vw);
+  margin-top: 0.35rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface, #fff);
+  box-shadow: 0 6px 24px rgb(16 28 44 / 0.14);
+}
+.pi-more-item {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border: 0;
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+.pi-more-item:hover {
+  background: var(--bg-subtle);
+}
+.pi-more-item span {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.pi-actions {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pi-action {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem 1rem;
+  align-items: center;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border-subtle);
+  border-inline-start: 4px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface, #fff);
+}
+.pi-action[data-kind="fix-data"],
+.pi-action[data-kind="due-reminder"] {
+  border-inline-start-color: var(--status-warning-text);
+}
+.pi-action-kind {
+  grid-column: 1 / -1;
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.pi-action-text,
+.pi-action-why {
+  grid-column: 1;
+  margin: 0;
+}
+.pi-action .btn {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+}
+.pi-grid-2 {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+.pi-check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+}
+.pi-check input {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.pi-danger {
+  border-color: var(--status-error-text);
+  color: var(--status-error-text);
+}
+.pi-tight {
+  margin: 0;
+  padding-inline-start: 1.1rem;
+}
+.pi-log {
+  margin: 0;
+  padding-inline-start: 1.1rem;
+}
+@media (max-width: 760px) {
+  .pi-action {
+    grid-template-columns: 1fr;
+  }
+  .pi-action .btn {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+  }
+}
+@media print {
+  .pi-leaves,
+  .pi-more-menu {
+    display: none;
+  }
+}
+
+/* Figures (charts3.js) */
+.pi-figure {
+  margin: 1rem 0;
+}
+.pi-figure-q {
+  font-weight: 650;
+  margin-bottom: 0.4rem;
+}
+.pi-figure-reading {
+  margin: 0.5rem 0;
+}
+.pi-multiples {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+}
+.pi-multiple {
+  padding: 0.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface, #fff);
+}
+.pi-multiple strong {
+  display: block;
+  font-size: 0.9rem;
+}
+.pi-grid {
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pi-leaves *,
+  .pi-more-menu *,
+  .pi-figure * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* summary.btn inherits a ::after rule from .btn; the More menu has no use for it. */
+.pi-more-menu summary::after {
+  content: none;
+  display: none;
+}

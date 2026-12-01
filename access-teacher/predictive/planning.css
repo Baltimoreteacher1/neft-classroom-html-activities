@@ -1,0 +1,193 @@
+/* Flexible groups and cycle plans. Uses the studio tokens from predictive.css; no new colors. Meaning is always
+   carried by text (chips, labels, "Drop here"), never by color alone. */
+.pl-view {
+  display: grid;
+  gap: 1rem;
+}
+.pl-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: flex-end;
+}
+.pl-field {
+  flex: 1 1 14rem;
+}
+.pl-form,
+.pl-plan {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+}
+.pl-field textarea,
+.pl-field input[type="text"] {
+  width: 100%;
+}
+.pl-regroup,
+.pl-mixed {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line-strong);
+  border-left-width: 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.pl-warn {
+  margin: 0;
+  padding: 0.6rem 0.8rem 0.6rem 1.8rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* Board: one column per group. Columns stack on narrow screens. */
+.pl-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.pl-col {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+}
+.pl-col h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+.pl-col.is-over {
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
+}
+.pl-drop-hint {
+  display: none;
+  margin: 0;
+  font-weight: 800;
+}
+.pl-col.is-over .pl-drop-hint {
+  display: block;
+}
+.pl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+}
+.pl-why-group {
+  margin: 0;
+}
+.pl-cards {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pl-card {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.55rem 0.65rem;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: grab;
+}
+.pl-card.is-locked {
+  border-style: double;
+  border-width: 4px;
+}
+.pl-card:active {
+  cursor: grabbing;
+}
+.pl-name {
+  overflow-wrap: anywhere;
+}
+.pl-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+.pl-card-actions select {
+  min-height: 44px;
+  flex: 1 1 9rem;
+  max-width: 100%;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.pl-card-actions .btn,
+.pl-col > .btn,
+.pl-toolbar .btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+.pl-gen {
+  border-top: 1px solid var(--line);
+  padding-top: 0.5rem;
+}
+.pl-gen h4,
+.pl-plan h4 {
+  margin: 0.6rem 0 0.2rem;
+  font-size: 0.95rem;
+}
+.pl-gen ul,
+.pl-gen ol {
+  margin: 0.2rem 0;
+  padding-left: 1.2rem;
+}
+
+/* Plans */
+.pl-slot {
+  border-top: 1px solid var(--line);
+  margin-top: 0.4rem;
+  padding-top: 0.2rem;
+}
+.pl-saved {
+  display: grid;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pl-saved-item {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.pl-wida,
+.pl-twr,
+.pl-delivery,
+.pl-resources {
+  margin: 0.5rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-col,
+  .pl-card {
+    transition: none;
+  }
+}
+@media print {
+  .pl-form,
+  .pl-card-actions,
+  .pl-toolbar {
+    display: none;
+  }
+}

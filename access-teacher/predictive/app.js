@@ -18,25 +18,48 @@ import { renderOverview } from "./view-overview.js";
 import { renderPlanner } from "./view-planner.js";
 import { renderReports } from "./view-reports.js";
 import { renderStudents } from "./view-students.js";
+import { renderMethods } from "./view-methods.js";
+import { renderSettings } from "./view-settings.js";
 import { renderToolkit } from "./view-toolkit.js";
 import { preloadActivities } from "./practice.js";
 import { showStep, tourCard } from "./tour.js";
 
+const lazy = (file, name) => () => import(file).then((m) => m[name]);
+// Every leaf view. `dest` is the primary destination it sits under; the old `?tab=<id>` ids all still work.
+// Views marked `load` are fetched the first time they are opened, which keeps the first paint light.
 const TABS = [
-  { id: "glance", label: "Class at a glance", render: renderGlance },
-  { id: "ask", label: "Ask the data", render: renderAsk },
-  { id: "overview", label: "Overview", render: renderOverview },
-  { id: "students", label: "Students", render: renderStudents },
-  { id: "growth", label: "Growth", render: renderGrowth },
-  { id: "forecasts", label: "Forecasts & Scenarios", render: renderForecasts },
-  { id: "classroom", label: "Classroom Insights", render: renderClassroom },
-  { id: "analysis", label: "Statistical Lab", render: renderAnalysis },
-  { id: "lab", label: "Deeper tools", render: renderLab },
-  { id: "planner", label: "Instructional Planner", render: renderPlanner },
-  { id: "reports", label: "Reports", render: renderReports },
-  { id: "toolkit", label: "Toolkit", render: renderToolkit },
-  { id: "data", label: "Import data", render: renderData, hidden: true },
+  { id: "today", dest: "overview", label: "Today", load: lazy("./view-today.js", "renderToday") },
+  { id: "glance", dest: "overview", label: "Class at a glance", render: renderGlance },
+  { id: "overview", dest: "overview", label: "Student overview", render: renderOverview },
+  { id: "ask", dest: "overview", label: "Ask the data", render: renderAsk },
+  { id: "students", dest: "students", label: "Student profiles", render: renderStudents },
+  { id: "evidence", dest: "students", label: "Classroom evidence", load: lazy("./view-evidence.js", "renderEvidence") },
+  { id: "growth", dest: "growth", label: "Growth", render: renderGrowth },
+  { id: "forecasts", dest: "growth", label: "Forecasts & scenarios", render: renderForecasts },
+  { id: "charts", dest: "growth", label: "Charts", load: lazy("./view-charts.js", "renderCharts") },
+  { id: "analysis", dest: "growth", label: "Statistical lab", render: renderAnalysis },
+  { id: "lab", dest: "growth", label: "Deeper tools", render: renderLab },
+  { id: "classroom", dest: "planning", label: "Classroom insights", render: renderClassroom },
+  { id: "groups", dest: "planning", label: "Flexible groups", load: lazy("./view-groups.js", "renderGroups") },
+  { id: "planner", dest: "planning", label: "Instructional planner", render: renderPlanner },
+  { id: "plans", dest: "planning", label: "Cycle plans", load: lazy("./view-plans.js", "renderPlans") },
+  { id: "documents", dest: "documents", label: "Document studio", load: lazy("./view-documents.js", "renderDocuments") },
+  { id: "reports", dest: "documents", label: "Reports", render: renderReports },
+  { id: "toolkit", dest: "documents", label: "Toolkit", render: renderToolkit },
+  { id: "methods", dest: "overview", label: "Methods and sources", render: renderMethods, hidden: true },
+  { id: "settings", dest: "overview", label: "Data and privacy", render: renderSettings, hidden: true },
+  { id: "data", dest: "overview", label: "Import data", render: renderData, hidden: true },
 ];
+const DESTINATIONS = [
+  { id: "overview", label: "Overview", lead: "What needs attention today" },
+  { id: "students", label: "Students", lead: "One student at a time" },
+  { id: "growth", label: "Growth", lead: "Comparable change and honest forecasts" },
+  { id: "planning", label: "Planning", lead: "Groups, plans and cycles" },
+  { id: "documents", label: "Documents", lead: "Meetings, families and records" },
+];
+const leavesOf = (dest) => TABS.filter((t) => t.dest === dest && !t.hidden);
+const tabDest = (id) => TABS.find((t) => t.id === id)?.dest || "overview";
+const leafCache = new Map();
 const DEMO_TODAY = new Date("2024-05-15T12:00:00Z");
 let demoCache = null;
 
@@ -46,7 +69,7 @@ const live = document.getElementById("piLive");
 const ws = {
   mode: read(KEYS.mode, null) === "real" ? "real" : read(KEYS.mode, null) === "demo" ? "demo" : null,
   view: sessionGet("pi:view") === "advanced" ? "advanced" : "quick",
-  tab: TABS.some((t) => t.id === sessionGet("pi:tab")) ? sessionGet("pi:tab") : "glance",
+  tab: TABS.some((t) => t.id === sessionGet("pi:tab")) ? sessionGet("pi:tab") : "today",
   selected: null,
   sub: {},
   go(id) {
@@ -140,6 +163,11 @@ function load() {
     return ev.get(student.id);
   };
   ws.student = () => ws.students.find((s) => s.id === ws.selected) || null;
+  // The group planner hands its plan to the Document Studio, pre-set to the grouping roster for the whole class.
+  ws.exportGroupPlan = () => {
+    ws.sub.docs = { who: "group", source: "class", picked: [], family: "instructional", template: "inst-grouping-roster", selection: {}, edits: {}, lang: "en", domain: "", key: "", status: "" };
+    ws.go("documents");
+  };
   if (startTour && ws.mode === "demo") {
     startTour = false;
     showStep(ws, 0);
@@ -192,6 +220,7 @@ function topbar() {
     { class: "pi-topbar pi-controls" },
     h("div", { class: "pi-seg pi-modes", role: "group", "aria-label": "Which class" }, modeBtn("demo", "Sample class"), modeBtn("real", "My class")),
     h("label", { class: "pi-tech", for: "piTech" }, tech, " Show technical detail"),
+    moreMenu(),
     h(
       "button",
       { type: "button", class: `btn pi-import${ws.tab === "data" ? " is-on" : ""}`, id: "piImportBtn", "aria-pressed": String(ws.tab === "data"), on: { click: () => ws.go("data") } },
@@ -270,18 +299,84 @@ function welcome() {
   );
 }
 
-function tabs() {
-  const list = h("nav", { class: "pi-side", "aria-label": "Studio sections" });
-  const tl = h("div", { class: "pi-tabs", role: "tablist", "aria-label": "Studio sections", "aria-orientation": "vertical" });
+/** Settings and methodology live in one contextual menu instead of the main navigation. */
+function moreMenu() {
+  const item = (id, label, note) =>
+    h(
+      "button",
+      { type: "button", class: "pi-more-item", "data-more": id, on: { click: (e) => (e.target.closest("details").open = false, ws.go(id)) } },
+      h("strong", {}, label),
+      h("span", {}, note),
+    );
+  return h(
+    "details",
+    { class: "pi-more-menu" },
+    h("summary", { class: "btn small", "aria-label": "More: methods, sources, data and privacy" }, "More"),
+    h(
+      "div",
+      { class: "pi-more-pop" },
+      item("methods", "Methods and sources", "How each number is made, which WIDA sources it rests on, and what it cannot tell you."),
+      item("settings", "Data and privacy", "Where your data is kept, session-only mode, backup, and deleting everything."),
+    ),
+  );
+}
+
+function destinationNav() {
+  const list = h("nav", { class: "pi-side", "aria-label": "Studio destinations" });
+  const tl = h("div", { class: "pi-tabs", role: "tablist", "aria-label": "Studio destinations", "aria-orientation": "vertical" });
+  const cur = tabDest(ws.tab);
+  const go = (dest, focus) => {
+    const keep = leavesOf(dest).some((t) => t.id === ws.sub.leaf?.[dest]) ? ws.sub.leaf[dest] : leavesOf(dest)[0].id;
+    ws.go(keep);
+    if (focus) document.getElementById(`pi-dest-${dest}`)?.focus();
+  };
+  const ICON_FOR = { overview: "overview", students: "students", growth: "growth", planning: "planner", documents: "reports" };
+  DESTINATIONS.forEach((d, i) =>
+    tl.append(
+      h(
+        "button",
+        {
+          type: "button",
+          role: "tab",
+          id: `pi-dest-${d.id}`,
+          "aria-selected": String(cur === d.id),
+          "aria-controls": "pi-panel",
+          tabindex: cur === d.id ? "0" : "-1",
+          on: {
+            click: () => go(d.id, false),
+            keydown: (e) => {
+              const n = DESTINATIONS.length;
+              const to = { ArrowRight: (i + 1) % n, ArrowDown: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, ArrowUp: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+              if (to === undefined) return;
+              e.preventDefault();
+              go(DESTINATIONS[to].id, true);
+            },
+          },
+        },
+        icon(ICON_FOR[d.id]),
+        h("span", {}, d.label),
+      ),
+    ),
+  );
+  list.append(tl);
+  return list;
+}
+
+/** The leaf views inside the current destination, as a second row of tabs. */
+function leafStrip() {
+  const dest = tabDest(ws.tab);
+  const leaves = leavesOf(dest);
+  if (leaves.length < 2 || TABS.find((t) => t.id === ws.tab)?.hidden) return null;
+  const strip = h("div", { class: "pi-leaves", role: "tablist", "aria-label": `${DESTINATIONS.find((d) => d.id === dest).label} sections` });
   const select = (id, focus) => {
+    ws.sub.leaf = { ...(ws.sub.leaf || {}), [dest]: id };
     ws.tab = id;
     sessionSet("pi:tab", id);
     render();
     if (focus) document.getElementById(`pi-tab-${id}`)?.focus();
   };
-  const shown = TABS.filter((t) => !t.hidden);
-  shown.forEach((t, i) =>
-    tl.append(
+  leaves.forEach((t, i) =>
+    strip.append(
       h(
         "button",
         {
@@ -294,32 +389,47 @@ function tabs() {
           on: {
             click: () => select(t.id, false),
             keydown: (e) => {
-              const n = shown.length;
-              const to = { ArrowRight: (i + 1) % n, ArrowDown: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, ArrowUp: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+              const n = leaves.length;
+              const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
               if (to === undefined) return;
               e.preventDefault();
-              select(shown[to].id, true);
+              select(leaves[to].id, true);
             },
           },
         },
-        icon(t.id),
-        h("span", {}, t.label),
+        t.label,
       ),
     ),
   );
-  list.append(tl);
-  return list;
+  return strip;
 }
 
 function render() {
   document.body.dataset.view = ws.view;
   document.body.dataset.mode = ws.mode;
-  const tab = TABS.find((t) => t.id === ws.tab);
+  const tab = TABS.find((t) => t.id === ws.tab) || TABS[0];
   let panel;
-  if (!ws.students.length && ws.mode === "real" && !["data", "toolkit"].includes(tab.id)) panel = welcome();
+  if (!ws.students.length && ws.mode === "real" && !["data", "toolkit", "methods", "settings"].includes(tab.id)) panel = welcome();
   else
     try {
-      panel = tab.render(ws);
+      let draw = tab.render;
+      if (!draw && tab.load) {
+        draw = leafCache.get(tab.id);
+        if (!draw) {
+          tab
+            .load()
+            .then((fn) => {
+              leafCache.set(tab.id, fn);
+              if (ws.tab === tab.id) render();
+            })
+            .catch((e) => {
+              leafCache.set(tab.id, () => h("p", { class: "pi-error", role: "alert" }, `This view could not be loaded: ${e.message}`));
+              if (ws.tab === tab.id) render();
+            });
+          draw = () => h("p", { class: "pi-note", role: "status" }, "Loading…");
+        }
+      }
+      panel = draw(ws);
     } catch (e) {
       panel = h("p", { class: "pi-error", role: "alert" }, `This view could not be built: ${e.message}`);
     }
@@ -328,18 +438,19 @@ function render() {
     h(
       "div",
       { class: "pi-layout" },
-      tabs(),
+      destinationNav(),
       h(
         "div",
         { class: "pi-content" },
         banner(),
+        leafStrip(),
         h(
           "section",
           {
             id: "pi-panel",
             role: "tabpanel",
-            "aria-labelledby": tab.hidden ? null : `pi-tab-${tab.id}`,
-            "aria-label": tab.hidden ? tab.label : null,
+            "aria-labelledby": tab.hidden || leavesOf(tab.dest).length < 2 ? null : `pi-tab-${tab.id}`,
+            "aria-label": tab.hidden || leavesOf(tab.dest).length < 2 ? tab.label : null,
             tabindex: "-1",
             class: "pi-panel",
           },

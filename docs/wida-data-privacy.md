@@ -9,3 +9,12 @@
 - **Exports:** reports carry a confidentiality line, the data sources and dates; CSV exports are generated locally. Demo exports are prefixed `synthetic-`.
 - **Demo mode:** fictional students only, generated on the fly, never written to the real stores.
 - **Not done:** no server accounts, role-based server authorization or encrypted server storage exist for this module, because no student data leaves the device. A shared or school-wide version would need those, plus a data-processing review, before handling identifiable records off-device.
+
+## Added December 2026
+
+- **Session-only workspace:** Data and privacy > "Keep my changes only for this session" writes changes to this tab's session storage; saved data on the device is left as it was and nothing new is saved.
+- **Backup and restore:** one JSON file covering the Studio's stores and the hub's two score stores. It contains student data; the page says so. Restore validates the file (kind, schema, known keys, size) before writing anything.
+- **Delete everything:** removes the Studio and score stores from the device and the session after an explicit confirmation.
+- **Network check:** `tools/access-predict-privacy-e2e.mjs` walks every section in a real browser and fails on any request to another origin, any student name in a URL, header, body, address bar or console line.
+- **Documents:** exports are built on the device. Sensitive sections are off by default and every section can be switched off in the privacy preview before export.
+- **Still not done:** no FERPA, state or district compliance determination has been made. BCPSS and MSDE requirements need a person's review before real student data is used.
