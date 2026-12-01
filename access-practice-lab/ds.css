@@ -844,6 +844,40 @@ a:hover {
     opacity: 0.3;
   }
 }
+/* An English visit to the home page shows its heading during boot (index.html adds .lab-home-first). The top padding
+   is how much the header grows once the app adds its tools, so the heading does not move when the app takes over
+   (tools/access-home-first-paint-e2e.mjs measures it). Only the boot box is visible: the main element itself stays
+   hidden until the app renders, so its move down under the taller header is not a visible layout shift. */
+.lab-home-first .boot {
+  position: static;
+  display: block;
+  text-align: center;
+  pointer-events: auto;
+}
+.lab-home-first .boot > .lpa {
+  color: var(--ink);
+  text-align: start;
+}
+.lab-home-first .boot-dot {
+  display: inline-block;
+  margin-inline-end: 0.6rem;
+}
+@media (max-width: 719.98px) {
+  .lab-home-first .boot {
+    padding-top: 59px;
+  }
+}
+/* Folded-phone widths. Between 300 and 318px the header wraps at a different width in each browser. */
+@media (max-width: 299.98px) {
+  .lab-home-first .boot {
+    padding-top: 109px;
+  }
+}
+@media (min-width: 720px) and (max-width: 1099.98px) {
+  .lab-home-first .boot {
+    padding-top: 4px;
+  }
+}
 
 /* ── chrome: footer ────────────────────────────────────────────────────── */
 .lab-footer {

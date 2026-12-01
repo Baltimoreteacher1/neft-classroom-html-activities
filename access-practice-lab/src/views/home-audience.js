@@ -136,18 +136,26 @@ function shortcutsRowHTML(I, items) {
   </nav>`;
 }
 
-/** The audience section: the page's one h1, the continue row, three doors and the search door. */
-export function audienceHTML(I, { grades = "", shortcuts = [] } = {}) {
-  const q = grades ? `?grades=${grades}` : "";
-  return html`<section class="lpa" aria-labelledby="homeTitle">
-    <div class="lpa-head">
+/**
+ * The page's one h1 and its lead. tools/sync-access-shell.mjs also writes this into index.html, so a visitor sees
+ * the real heading with the first paint; both must come from here.
+ */
+export function audienceHeadHTML(I) {
+  return html`<div class="lpa-head">
       <h1 id="homeTitle" tabindex="-1">
         ${I.T("Practice English for school, one step at a time", "Practica inglés para la escuela, paso a paso")}
       </h1>
       <p class="lpa-lead">
         ${I.T("Who is here today? Choose your door.", "¿Quién está aquí hoy? Elige tu puerta.")}
       </p>
-    </div>
+    </div>`;
+}
+
+/** The audience section: the page's one h1, the continue row, the four doors and the search door. */
+export function audienceHTML(I, { grades = "", shortcuts = [] } = {}) {
+  const q = grades ? `?grades=${grades}` : "";
+  return html`<section class="lpa" aria-labelledby="homeTitle">
+    ${audienceHeadHTML(I)}
     ${shortcutsRowHTML(I, shortcuts)}
     <ul class="lpa-doors" role="list">
       ${AUDIENCE_DOORS.map(

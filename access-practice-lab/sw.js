@@ -11,9 +11,9 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "636d51ef0c5c";
+const BUILD_HASH = "67f26133ec84";
 const PRECACHE_CORE = [
-  "/access-practice-lab/ds.css?v=45d1c1",
+  "/access-practice-lab/ds.css?v=286a23",
   "/access-practice-lab/home.css?v=9edfb6",
   "/access-practice-lab/home-start.css?v=e7027a",
   "/access-practice-lab/progress.css?v=99d710",
@@ -43,7 +43,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/lang/text.js?v=391bde",
   "/access-practice-lab/src/lang/purpose.js?v=4a86ba",
   "/access-practice-lab/src/lang/klu.js?v=abe5a0",
-  "/access-practice-lab/src/i18n.js?v=b9b2ae",
+  "/access-practice-lab/src/i18n.js?v=8c3c21",
   "/access-practice-lab/src/strings.js?v=b2c343",
   "/access-practice-lab/src/learning.js?v=8a99a6",
   "/access-practice-lab/src/audience.js?v=1aeeb5",
@@ -142,7 +142,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/acc/storage/access-db.js?v=da7c39",
   "/access-practice-lab/src/home-resume.js?v=513157",
   "/access-practice-lab/src/vocab-academy/integrations/home.js?v=567090",
-  "/access-practice-lab/src/views/home-audience.js?v=ea7b73",
+  "/access-practice-lab/src/views/home-audience.js?v=8bb7de",
   "/access-practice-lab/src/sitemap-ui.js?v=08f6b5",
   "/access-practice-lab/src/platform/views/resourceHub.js?v=c07637",
   "/access-practice-lab/src/create/gate.js?v=ffb385",
@@ -882,7 +882,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/lab/audio-guard.js?v=97453d",
   "/access-practice-lab/src/lab/class-patterns.js?v=19c57f",
   "/access-practice-lab/src/lab/evidence-highlight.js?v=2a52ab",
-  "/access-practice-lab/src/lab/hud.js?v=c050c9",
+  "/access-practice-lab/src/lab/hud.js?v=21be50",
   "/access-practice-lab/src/lab/speaking-flow.js?v=38b6ee",
   "/access-practice-lab/src/lab/speaking-session.js?v=b26779",
   "/access-practice-lab/src/lab/speaking-ui.js?v=682ed8",

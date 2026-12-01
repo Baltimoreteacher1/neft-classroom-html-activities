@@ -14,12 +14,15 @@
  *  3. Only the entry module's static import chain is announced with <link rel="modulepreload">. Route views use
  *     literal dynamic imports and are cached after the first meaningful paint, not pulled onto the critical path.
  *  4. access-practice-lab/sw.js gets its build hash and precache lists between its `build:` markers.
+ *  5. The home heading is written into the shell between the `lab-home-head` markers from the same function the app
+ *     renders it with (src/views/home-audience.js), so it can paint before any module loads.
  *
  * Runs as part of `npm run build`; commit the result (tools/build-injectors-idempotent.test.mjs checks it is stable).
  */
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const root = process.cwd();
 const dir = join(root, "access-practice-lab");
@@ -136,6 +139,23 @@ let index = original.includes("<!-- lab-modules:begin -->")
     )
   : original.replace(entryPattern, `${block}    $&`);
 index = index.replace(entryPattern, `<script type="module" src="${imports[entryUrl]}"></script>`);
+
+// ── home heading ──────────────────────────────────────────────────────────────
+const load = (relative) => import(pathToFileURL(join(dir, "src", relative)).href);
+const [{ audienceHeadHTML }, { makeI18n }, { toHtml }] = await Promise.all(
+  ["views/home-audience.js", "i18n.js", "util.js"].map(load),
+);
+const homeHead = toHtml(audienceHeadHTML(makeI18n("en", "en")))
+  .replace(/>\s*\n\s*/g, ">")
+  .replace(/\s*\n\s*</g, "<")
+  .trim();
+const HOME_HEAD = /(<!-- lab-home-head:begin -->)[\s\S]*?(<!-- lab-home-head:end -->)/;
+if (!HOME_HEAD.test(index)) throw new Error("ACCESS shell is missing its home heading markers.");
+index = index.replace(
+  HOME_HEAD,
+  (_, begin, end) =>
+    `${begin}\n      <template id="labHomeHead"><section class="lpa">${homeHead}</section></template>\n      ${end}`,
+);
 
 // ── stylesheet versions ───────────────────────────────────────────────────────
 const criticalSheetPaths = new Set(

@@ -7,8 +7,13 @@
     <script>
       // First visit: show the language banner before the first paint, so it never pushes the page down (CLS).
       try {
-        if (!JSON.parse(localStorage.getItem("accessPracticeLab:v1:prefs") || "{}").langChosen && /\/access-practice-lab\/?$/.test(location.pathname))
-          document.documentElement.classList.add("lab-lang-pending");
+        var p = JSON.parse(localStorage.getItem("accessPracticeLab:v1:prefs") || "{}");
+        if (/\/access-practice-lab\/?$/.test(location.pathname)) {
+          if (!p.langChosen) document.documentElement.classList.add("lab-lang-pending");
+          // An English visit to plain home shows its heading before the modules load (see lab-home-head below).
+          if ((!p.lang || p.lang === "en") && !location.search && !location.hash)
+            document.documentElement.classList.add("lab-home-first");
+        }
       } catch (e) {}
       // Reading comfort (src/comfort.js): apply the saved theme and spacing before the first paint, so there is no flash.
       try {
@@ -68,7 +73,7 @@
 <link rel="stylesheet" href="/access-practice-lab/guided.css?v=d0ca00" />
 <link rel="stylesheet" href="/access-practice-lab/tour.css?v=b46cb2" />
 <link rel="stylesheet" href="/access-practice-lab/voice.css?v=9ec036" />
-    <link rel="stylesheet" data-lab-critical href="/access-practice-lab/ds.css?v=45d1c1" />
+    <link rel="stylesheet" data-lab-critical href="/access-practice-lab/ds.css?v=286a23" />
     <link rel="stylesheet" data-lab-critical href="/access-practice-lab/home.css?v=9edfb6" />
     <link rel="stylesheet" data-lab-critical href="/access-practice-lab/home-start.css?v=e7027a" />
     <link rel="stylesheet" href="/access-practice-lab/activity.css?v=d821aa" />
@@ -167,7 +172,7 @@
       </nav>
     </header>
 
-    <div id="labLangBanner" class="lang-banner no-print" role="region" aria-label="Language / Idioma" hidden><p class="lang-banner-text"><strong>Choose your language</strong> <span lang="es">Elija su idioma</span></p><div class="lang-switch lang-switch-large" role="group" aria-label="Language / Idioma"><button type="button" class="lang-btn" data-lang-mode="en" id="banner-en" aria-pressed="true"  aria-label="English"><span aria-hidden="true">English</span></button><button type="button" class="lang-btn" data-lang-mode="es" id="banner-es" aria-pressed="false" lang="es" aria-label="Español"><span aria-hidden="true">Español</span></button><button type="button" class="lang-btn" data-lang-mode="bi" id="banner-bi" aria-pressed="false"  aria-label="English and Español (bilingual)"><span aria-hidden="true">English + Español</span></button></div><button type="button" class="lang-banner-skip" data-lang-keep>Keep English <span lang="es">/ Seguir en inglés</span></button></div>
+    <div id="labLangBanner" class="lang-banner no-print" role="region" aria-label="Language / Idioma" hidden><p class="lang-banner-text"><strong>Choose your language</strong> <span lang="es">Elija su idioma</span></p><div class="lang-switch lang-switch-large" role="group" aria-label="Language / Idioma"><button type="button" class="lang-btn" data-lang-mode="en" id="banner-en" aria-pressed="true"  aria-label="English"><span aria-hidden="true">English</span></button><button type="button" class="lang-btn" data-lang-mode="es" id="banner-es" aria-pressed="false" lang="es" aria-label="Español"><span aria-hidden="true">Español</span></button><button type="button" class="lang-btn" data-lang-mode="bi" id="banner-bi" aria-pressed="false"  aria-label="English + Español: English and Español (bilingual)"><span aria-hidden="true">English + Español</span></button></div><button type="button" class="lang-banner-skip" data-lang-keep>Keep English <span lang="es">/ Seguir en inglés</span></button></div>
     <p id="labStorageWarning" class="panel" role="status" hidden></p>
     <p id="labNet" class="panel" role="status" hidden>
       You are offline. Practice and saved work keep working. Sharing and the official WIDA demo need
@@ -177,6 +182,16 @@
       <div class="boot" role="status">
         <span class="boot-dot" aria-hidden="true"></span> Loading the lab…
       </div>
+      <!-- lab-home-head:begin -->
+      <template id="labHomeHead"><section class="lpa"><div class="lpa-head"><h1 id="homeTitle" tabindex="-1">Practice English for school, one step at a time</h1><p class="lpa-lead">Who is here today? Choose your door.</p></div></section></template>
+      <!-- lab-home-head:end -->
+      <script>
+        if (document.documentElement.classList.contains("lab-home-first")) {
+          var boot = document.querySelector("#app > .boot");
+          boot.prepend(labHomeHead.content);
+          boot.removeAttribute("role");
+        }
+      </script>
       <noscript><p class="panel">The ACCESS Practice Lab needs JavaScript turned on.</p></noscript>
     </main>
 
@@ -793,7 +808,7 @@
 "/access-practice-lab/src/lab/audio-guard.js":"/access-practice-lab/src/lab/audio-guard.js?v=97453d",
 "/access-practice-lab/src/lab/class-patterns.js":"/access-practice-lab/src/lab/class-patterns.js?v=19c57f",
 "/access-practice-lab/src/lab/evidence-highlight.js":"/access-practice-lab/src/lab/evidence-highlight.js?v=2a52ab",
-"/access-practice-lab/src/lab/hud.js":"/access-practice-lab/src/lab/hud.js?v=c050c9",
+"/access-practice-lab/src/lab/hud.js":"/access-practice-lab/src/lab/hud.js?v=21be50",
 "/access-practice-lab/src/lab/speaking-flow.js":"/access-practice-lab/src/lab/speaking-flow.js?v=38b6ee",
 "/access-practice-lab/src/lab/speaking-session.js":"/access-practice-lab/src/lab/speaking-session.js?v=b26779",
 "/access-practice-lab/src/lab/speaking-ui.js":"/access-practice-lab/src/lab/speaking-ui.js?v=682ed8",
@@ -1731,7 +1746,7 @@
 "/access-practice-lab/src/grade.js":"/access-practice-lab/src/grade.js?v=84bc1f",
 "/access-practice-lab/src/home-registry.js":"/access-practice-lab/src/home-registry.js?v=54ef9d",
 "/access-practice-lab/src/home-resume.js":"/access-practice-lab/src/home-resume.js?v=513157",
-"/access-practice-lab/src/i18n.js":"/access-practice-lab/src/i18n.js?v=b9b2ae",
+"/access-practice-lab/src/i18n.js":"/access-practice-lab/src/i18n.js?v=8c3c21",
 "/access-practice-lab/src/intro/data.js":"/access-practice-lab/src/intro/data.js?v=b892b1",
 "/access-practice-lab/src/intro/return-bar.js":"/access-practice-lab/src/intro/return-bar.js?v=2a5bfd",
 "/access-practice-lab/src/items.js":"/access-practice-lab/src/items.js?v=6d49bd",
@@ -1804,7 +1819,7 @@
 "/access-practice-lab/src/util.js":"/access-practice-lab/src/util.js?v=80040e",
 "/access-practice-lab/src/views/exhibition-steps.js":"/access-practice-lab/src/views/exhibition-steps.js?v=bc81f2",
 "/access-practice-lab/src/views/exhibition.js":"/access-practice-lab/src/views/exhibition.js?v=2e77c0",
-"/access-practice-lab/src/views/home-audience.js":"/access-practice-lab/src/views/home-audience.js?v=ea7b73",
+"/access-practice-lab/src/views/home-audience.js":"/access-practice-lab/src/views/home-audience.js?v=8bb7de",
 "/access-practice-lab/src/views/home-hero.js":"/access-practice-lab/src/views/home-hero.js?v=02f818",
 "/access-practice-lab/src/views/home-klu.js":"/access-practice-lab/src/views/home-klu.js?v=c53238",
 "/access-practice-lab/src/views/home-panels.js":"/access-practice-lab/src/views/home-panels.js?v=4da141",
@@ -1847,7 +1862,7 @@
     <link rel="modulepreload" href="/access-practice-lab/src/lang/text.js?v=391bde" />
     <link rel="modulepreload" href="/access-practice-lab/src/lang/purpose.js?v=4a86ba" />
     <link rel="modulepreload" href="/access-practice-lab/src/lang/klu.js?v=abe5a0" />
-    <link rel="modulepreload" href="/access-practice-lab/src/i18n.js?v=b9b2ae" />
+    <link rel="modulepreload" href="/access-practice-lab/src/i18n.js?v=8c3c21" />
     <link rel="modulepreload" href="/access-practice-lab/src/strings.js?v=b2c343" />
     <link rel="modulepreload" href="/access-practice-lab/src/learning.js?v=8a99a6" />
     <link rel="modulepreload" href="/access-practice-lab/src/audience.js?v=1aeeb5" />
@@ -1946,7 +1961,7 @@
     <link rel="modulepreload" href="/access-practice-lab/src/acc/storage/access-db.js?v=da7c39" />
     <link rel="modulepreload" href="/access-practice-lab/src/home-resume.js?v=513157" />
     <link rel="modulepreload" href="/access-practice-lab/src/vocab-academy/integrations/home.js?v=567090" />
-    <link rel="modulepreload" href="/access-practice-lab/src/views/home-audience.js?v=ea7b73" />
+    <link rel="modulepreload" href="/access-practice-lab/src/views/home-audience.js?v=8bb7de" />
     <link rel="modulepreload" href="/access-practice-lab/src/sitemap-ui.js?v=08f6b5" />
     <link rel="modulepreload" href="/access-practice-lab/src/platform/views/resourceHub.js?v=c07637" />
     <link rel="modulepreload" href="/access-practice-lab/src/create/gate.js?v=ffb385" />

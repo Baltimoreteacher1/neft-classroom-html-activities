@@ -4,7 +4,7 @@
 // Bilingual rule: ES and EN+ES translate the chrome (labels, directions, status) and never the English
 // being practiced. The Math Workbench link appears only when the task is tagged LoMA.
 import { html, icon, raw } from "../util.js";
-import { LANG_LABELS, LANG_MODES } from "../i18n.js";
+import { LANG_LABELS, LANG_MODES, langButtonName } from "../i18n.js";
 import {
   DOMAINS,
   DOMAIN_CODE,
@@ -49,7 +49,7 @@ const tierSwitch = (I, support) => {
 
 const langSwitch = (I) =>
   html`<div class="lh-lang" role="group" aria-label="Language / Idioma">
-    ${LANG_MODES.map((m) => html`<button type="button" class="lh-lang-btn" data-lang-mode="${m}" aria-pressed="${String(m === I.mode)}" ${m === "es" ? raw(' lang="es"') : ""} aria-label="${LANG_LABELS[m].name}"><span aria-hidden="true">${LANG_LABELS[m].short}</span></button>`)}
+    ${LANG_MODES.map((m) => html`<button type="button" class="lh-lang-btn" data-lang-mode="${m}" aria-pressed="${String(m === I.mode)}" ${m === "es" ? raw(' lang="es"') : ""} aria-label="${langButtonName(m, LANG_LABELS[m].short)}"><span aria-hidden="true">${LANG_LABELS[m].short}</span></button>`)}
   </div>`;
 
 /** Status key + label for the audio / mic pill. `speaking` games care about the microphone, the rest about hearing. */

@@ -87,12 +87,17 @@ export const LANG_LABELS = {
   bi: { short: "EN+ES", full: "English + Español", name: "English and Español (bilingual)" },
 };
 
+/** Accessible name that starts with the visible text, so voice control can target it (WCAG 2.5.3). */
+export const langButtonName = (m, visible) =>
+  visible === LANG_LABELS[m].name ? visible : `${visible}: ${LANG_LABELS[m].name}`;
+
 /** The three-way language control. `large` shows full words (family hub); the default is the compact header form. */
 export function langSwitchHTML(mode, { large = false, idPrefix = "" } = {}) {
   const buttons = LANG_MODES.map((m) => {
     const label = LANG_LABELS[m];
     const lang = m === "es" ? 'lang="es"' : "";
-    return `<button type="button" class="lang-btn" data-lang-mode="${m}" ${idPrefix ? `id="${idPrefix}-${m}"` : ""} aria-pressed="${m === mode}" ${lang} aria-label="${esc(label.name)}"><span aria-hidden="true">${esc(large ? label.full : label.short)}</span></button>`;
+    const visible = large ? label.full : label.short;
+    return `<button type="button" class="lang-btn" data-lang-mode="${m}" ${idPrefix ? `id="${idPrefix}-${m}"` : ""} aria-pressed="${m === mode}" ${lang} aria-label="${esc(langButtonName(m, visible))}"><span aria-hidden="true">${esc(visible)}</span></button>`;
   }).join("");
   return raw(
     `<div class="lang-switch${large ? " lang-switch-large" : ""}" role="group" aria-label="Language / Idioma">${buttons}</div>`,
