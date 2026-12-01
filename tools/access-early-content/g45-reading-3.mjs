@@ -687,11 +687,7 @@ export default [
         "a lot of water that covers land that is usually dry",
         "inundación: mucha agua que cubre tierra que normalmente está seca",
       ],
-      [
-        "remember",
-        "to bring back a memory in your mind",
-        "recordar: traer un recuerdo a la mente",
-      ],
+      ["remember", "to bring back a memory in your mind", "recordar: traer un recuerdo a la mente"],
     ],
     frames: ["First, Grandma said ___.", "Then ___.", "Next, ___.", "Finally, ___."],
     focus: [
@@ -699,7 +695,8 @@ export default [
       "what happened in each part of the store's story",
       "why an old photo is a primary source",
     ],
-    correct: "Great! The order words first, then, next, and finally helped you put the history in order.",
+    correct:
+      "Great! The order words first, then, next, and finally helped you put the history in order.",
     hint: "Read the second paragraph. Each order word starts the next event.",
     wida: ["Narrate: put events from the past in order", "Language for Social Studies"],
   },
@@ -757,7 +754,8 @@ export default [
       "why shoppers pay more when there is less",
       "the words as a result",
     ],
-    correct: "Excellent! When peaches are scarce, shoppers pay more, and that is why the price went up.",
+    correct:
+      "Excellent! When peaches are scarce, shoppers pay more, and that is why the price went up.",
     hint: "A reason often follows the word when or because. Pick the sentence that links fewer peaches to a higher price.",
     wida: ["Explain: tell why a price changed", "Language for Social Studies"],
   },

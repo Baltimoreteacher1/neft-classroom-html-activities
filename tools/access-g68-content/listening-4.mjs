@@ -39,21 +39,14 @@ export default [
         "a meeting where residents can speak about a proposal",
         "audiencia pública: una reunión donde los residentes pueden opinar sobre una propuesta",
       ],
-      [
-        "resident",
-        "a person who lives in a place",
-        "residente: una persona que vive en un lugar",
-      ],
+      ["resident", "a person who lives in a place", "residente: una persona que vive en un lugar"],
     ],
     frames: ["The first step is ___.", "After the hearing, the council ___."],
     focus: ["the order words", "who does each step", "the last step that makes it law"],
     correct:
       "Yes. The proposal is written, posted, heard in a public hearing, voted on by the council, and then signed by the mayor.",
     hint: "Listen for order words such as starts, next, after that, then, and last. Each one points to a new step.",
-    wida: [
-      "Inform: follow the steps of a government process",
-      "Language for Social Studies",
-    ],
+    wida: ["Inform: follow the steps of a government process", "Language for Social Studies"],
     es: [
       "Seguir el orden de los pasos en la explicación de un secretario municipal sobre el gobierno local",
       "Escucha a un secretario municipal inventado explicar cómo se hace una ley local. Luego pon los pasos en el orden que describe.",
@@ -102,7 +95,11 @@ export default [
         "sequía: un periodo largo con muy poca lluvia",
       ],
     ],
-    frames: ["One cause was ___.", "This led to ___.", "___ was an effect, not a cause, because ___."],
+    frames: [
+      "One cause was ___.",
+      "This led to ___.",
+      "___ was an effect, not a cause, because ___.",
+    ],
     focus: ["the three causes the guide lists", "the word effect or result", "what happened last"],
     correct:
       "Right. Loose soil from plowing, the drought, and falling prices were causes. The move west came afterward, so it was an effect.",
@@ -172,10 +169,7 @@ export default [
     correct:
       "Yes. The grass captures sunlight, about ten percent moves up each level, the rest is lost as heat, and the narrow top supports only a few hawks.",
     hint: "Listen for the repeated amount that moves up at each step, and for why the top of the pyramid is so narrow.",
-    wida: [
-      "Explain: describe how energy moves through an ecosystem",
-      "Language for Science",
-    ],
+    wida: ["Explain: describe how energy moves through an ecosystem", "Language for Science"],
     es: [
       "Completar un resumen de cómo se mueve la energía en una cadena alimentaria",
       "Escucha a un guardabosques inventado explicar una pirámide de energía. Luego completa el resumen eligiendo la mejor palabra o frase para cada espacio.",
@@ -218,17 +212,18 @@ export default [
         "a force that is not canceled by another force and so changes motion",
         "fuerza no equilibrada: una fuerza que otra fuerza no cancela y por eso cambia el movimiento",
       ],
-      ["passenger", "a person who rides in a vehicle", "pasajero: una persona que viaja en un vehículo"],
+      [
+        "passenger",
+        "a person who rides in a vehicle",
+        "pasajero: una persona que viaja en un vehículo",
+      ],
     ],
     frames: ["Because of inertia, ___.", "The belt supplies a ___ that ___."],
     focus: ["what happens to the car", "what happens to the dummy", "what the belt does"],
     correct:
       "Right. The dummy keeps moving because of inertia, and the belt supplies a gentler force that slows the dummy along with the car.",
     hint: "Listen for what keeps the dummy moving and for the word the guide uses to describe what the belt gives the dummy.",
-    wida: [
-      "Inform: explain how a force changes motion",
-      "Language for Science",
-    ],
+    wida: ["Inform: explain how a force changes motion", "Language for Science"],
     es: [
       "Elegir la explicación de una idea de fuerza y movimiento que da un hablante",
       "Escucha a un guía de laboratorio de choques inventado explicar la inercia a los visitantes. Luego elige la mejor respuesta.",
@@ -268,7 +263,11 @@ export default [
       s6: "This connects the low oxygen number to the fish dying by using a science idea about what fish need.",
     },
     vocab: [
-      ["claim", "a statement that answers a question", "afirmación: una declaración que responde una pregunta"],
+      [
+        "claim",
+        "a statement that answers a question",
+        "afirmación: una declaración que responde una pregunta",
+      ],
       [
         "evidence",
         "data or observations that support a claim",
@@ -280,8 +279,16 @@ export default [
         "razonamiento: una explicación que une la evidencia con la afirmación",
       ],
     ],
-    frames: ["My claim is that ___.", "The evidence is ___.", "This supports the claim because ___."],
-    focus: ["the claim in the first sentence", "the three measurements", "the science idea that connects them"],
+    frames: [
+      "My claim is that ___.",
+      "The evidence is ___.",
+      "This supports the claim because ___.",
+    ],
+    focus: [
+      "the claim in the first sentence",
+      "the three measurements",
+      "the science idea that connects them",
+    ],
     correct:
       "Yes. The claim answers the question, the measurements and observations are evidence, and the science ideas that link them to the claim are reasoning.",
     hint: "Ask yourself: is it the answer, something the student measured or saw, or an explanation of why the data matter?",
@@ -322,7 +329,11 @@ export default [
       "No relative or business is mentioned; the father heard about a factory that was hiring.",
     ],
     vocab: [
-      ["harvest", "the crops gathered from a farm", "cosecha: los cultivos que se recogen en una granja"],
+      [
+        "harvest",
+        "the crops gathered from a farm",
+        "cosecha: los cultivos que se recogen en una granja",
+      ],
       [
         "migrate",
         "to move from one place to live in another",
@@ -339,10 +350,7 @@ export default [
     correct:
       "Yes. The harvest failed for lack of rain, and the father heard about factory work, so the family moved to the city.",
     hint: "Listen for the problem on the farm and for what the father heard about next. Those two events explain the move.",
-    wida: [
-      "Narrate: follow a personal story told in order",
-      "Language for Social Studies",
-    ],
+    wida: ["Narrate: follow a personal story told in order", "Language for Social Studies"],
     es: [
       "Comprender el orden de un relato personal sobre una migración",
       "Escucha una entrevista de historia oral inventada sobre la mudanza de una familia. Luego elige la mejor respuesta.",
@@ -379,31 +387,16 @@ export default [
       "The rain falls down into the lake. The reporter does not say that rain moves upward.",
     ],
     vocab: [
-      [
-        "evaporate",
-        "to change from a liquid into a gas",
-        "evaporar: cambiar de líquido a gas",
-      ],
-      [
-        "condense",
-        "to change from a gas into a liquid",
-        "condensar: cambiar de gas a líquido",
-      ],
-      [
-        "water vapor",
-        "water in the form of a gas",
-        "vapor de agua: agua en forma de gas",
-      ],
+      ["evaporate", "to change from a liquid into a gas", "evaporar: cambiar de líquido a gas"],
+      ["condense", "to change from a gas into a liquid", "condensar: cambiar de gas a líquido"],
+      ["water vapor", "water in the form of a gas", "vapor de agua: agua en forma de gas"],
     ],
     frames: ["The sun makes water ___.", "When water vapor cools, it ___."],
     focus: ["what the sun does", "what happens high in the air", "how a cloud forms"],
     correct:
       "Yes. The vapor rises into cold air, cools and condenses into tiny drops, and many drops together make a cloud.",
     hint: "Follow the water in order: first the lake, then the sky, then the cloud. Listen for what happens to the vapor when it cools.",
-    wida: [
-      "Explain: describe how water changes state in a cycle",
-      "Language for Science",
-    ],
+    wida: ["Explain: describe how water changes state in a cycle", "Language for Science"],
     es: [
       "Explicar cómo cambia de estado el agua al moverse por el ciclo del agua",
       "Mira la imagen de un lago. Luego escucha a un reportero del tiempo inventado explicar lo que sucede y elige la mejor respuesta.",

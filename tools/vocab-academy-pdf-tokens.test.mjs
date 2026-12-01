@@ -26,7 +26,11 @@ test("the fonts the tokens name are embedded, not left to system fallback", () =
   const stack = /--font:\s*"([^"]+)"/.exec(ds)[1];
   assert.match(fontCss(), new RegExp(`font-family:\\s*"${stack}"`), `${stack} @font-face missing`);
   const display = /--font-display:\s*"([^"]+)"/.exec(ds)[1];
-  assert.match(fontCss(), new RegExp(`font-family:\\s*"${display}"`), `${display} @font-face missing`);
+  assert.match(
+    fontCss(),
+    new RegExp(`font-family:\\s*"${display}"`),
+    `${display} @font-face missing`,
+  );
 });
 
 test("fonts are inlined as data: URIs (a file:// font is refused from a setContent page)", () => {

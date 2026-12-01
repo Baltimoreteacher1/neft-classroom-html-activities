@@ -27,11 +27,7 @@ export default [
     },
     vocab: [
       ["past", "the time before now", "pasado: el tiempo antes de ahora"],
-      [
-        "memory",
-        "something you remember from before",
-        "recuerdo: algo que recuerdas de antes",
-      ],
+      ["memory", "something you remember from before", "recuerdo: algo que recuerdas de antes"],
     ],
     frames: [
       "Long ago, ___.",
@@ -68,11 +64,7 @@ export default [
       alt: "A street with a school, a park with a swing, and a library on one side, and a bakery with a striped awning across the road.",
     },
     vocab: [
-      [
-        "location",
-        "the place where something is",
-        "ubicación: el lugar donde está algo",
-      ],
+      ["location", "the place where something is", "ubicación: el lugar donde está algo"],
       [
         "landmark",
         "a place that is easy to see and recognize",
@@ -80,11 +72,7 @@ export default [
       ],
       ["across from", "on the other side of", "enfrente de: del otro lado de"],
     ],
-    frames: [
-      "Near my school there is ___.",
-      "The ___ is next to ___.",
-      "People go there to ___.",
-    ],
+    frames: ["Near my school there is ___.", "The ___ is next to ___.", "People go there to ___."],
     hint: "Say the place, then where it is, then what people do there. Use next to or across from.",
     correct: "Clear! You named each place, told where it is, and said what people do there.",
     wida: ["Inform: describe where places are", "Language for Social Studies"],
@@ -117,11 +105,7 @@ export default [
         "cliente: persona que compra bienes o servicios",
       ],
       ["earn", "to get money for work", "ganar: recibir dinero por trabajar"],
-      [
-        "depend on",
-        "to need someone or something",
-        "depender de: necesitar a alguien o algo",
-      ],
+      ["depend on", "to need someone or something", "depender de: necesitar a alguien o algo"],
     ],
     frames: [
       "A family pays the baker ___.",
@@ -129,7 +113,8 @@ export default [
       "Everyone depends on each other because ___.",
     ],
     hint: "Follow the money in order: family, then baker, then mill. Finish with because or so.",
-    correct: "Strong explanation! You followed the money and showed how people depend on each other.",
+    correct:
+      "Strong explanation! You followed the money and showed how people depend on each other.",
     wida: ["Explain: tell how people depend on each other", "Language for Social Studies"],
   },
   {
@@ -157,11 +142,7 @@ export default [
         "to show your choice so a group can decide",
         "votar: mostrar tu elección para que un grupo decida",
       ],
-      [
-        "fair",
-        "treating everyone in an equal way",
-        "justo: que trata a todos de manera igual",
-      ],
+      ["fair", "treating everyone in an equal way", "justo: que trata a todos de manera igual"],
       [
         "opinion",
         "what you think or feel about something",

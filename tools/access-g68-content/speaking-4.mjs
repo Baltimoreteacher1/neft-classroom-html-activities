@@ -61,10 +61,7 @@ export default [
       "A year later, ___.",
       "They probably felt ___ because ___.",
     ],
-    wida: [
-      "Narrate: retell a migration story in order",
-      "Language for Social Studies",
-    ],
+    wida: ["Narrate: retell a migration story in order", "Language for Social Studies"],
     es: [
       "Narrar en orden la historia de la mudanza de una familia, con palabras de tiempo y razones",
       "Mira la línea de tiempo de la mudanza de una familia inventada. Planea cómo vas a contarla y luego grábate.",
@@ -117,16 +114,8 @@ export default [
         "a group of people chosen to make decisions for a town or city",
         "concejo: un grupo de personas elegidas para tomar decisiones por un pueblo o una ciudad",
       ],
-      [
-        "resident",
-        "a person who lives in a place",
-        "residente: una persona que vive en un lugar",
-      ],
-      [
-        "concern",
-        "a worry about something",
-        "preocupación: una inquietud sobre algo",
-      ],
+      ["resident", "a person who lives in a place", "residente: una persona que vive en un lugar"],
+      ["concern", "a worry about something", "preocupación: una inquietud sobre algo"],
     ],
     frames: [
       "I urge the council to ___ because ___.",
@@ -204,10 +193,7 @@ export default [
       "That is an increase of ___.",
       "Gases such as ___ trap heat, so ___.",
     ],
-    wida: [
-      "Explain: describe a trend and give a science reason",
-      "Language for Science",
-    ],
+    wida: ["Explain: describe a trend and give a science reason", "Language for Science"],
     es: [
       "Describir una tendencia en datos y relacionarla con una explicación científica",
       "Mira la gráfica de datos inventados de un pueblo. Planea tu explicación y luego grábate.",
@@ -230,7 +216,11 @@ export default [
       headers: ["Body system", "Job", "During a run"],
       rows: [
         ["Muscular", "moves the body", "Muscle cells use much more energy."],
-        ["Respiratory", "takes in oxygen and removes carbon dioxide", "Breathing gets faster and deeper."],
+        [
+          "Respiratory",
+          "takes in oxygen and removes carbon dioxide",
+          "Breathing gets faster and deeper.",
+        ],
         ["Circulatory", "carries blood with oxygen to every cell", "The heart pumps faster."],
       ],
     },
@@ -408,21 +398,14 @@ export default [
         "not having enough of something to meet every want",
         "escasez: no tener suficiente de algo para cubrir todos los deseos",
       ],
-      [
-        "budget",
-        "a plan for how to spend money",
-        "presupuesto: un plan de cómo gastar dinero",
-      ],
+      ["budget", "a plan for how to spend money", "presupuesto: un plan de cómo gastar dinero"],
     ],
     frames: [
       "If we choose ___, the opportunity cost is ___.",
       "Because we have only ___, we must ___.",
       "I recommend ___ because ___.",
     ],
-    wida: [
-      "Inform: explain a trade-off in economics",
-      "Language for Social Studies",
-    ],
+    wida: ["Inform: explain a trade-off in economics", "Language for Social Studies"],
     es: [
       "Explicar el costo de oportunidad comparando opciones y recomendando una",
       "Mira la tabla con tres opciones para un presupuesto de clase inventado. Planea tu explicación y luego grábate.",

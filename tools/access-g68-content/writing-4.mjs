@@ -16,10 +16,22 @@ export default [
       caption: "Events before and after the Boston Tea Party",
       headers: ["Year", "Event", "Reaction"],
       rows: [
-        ["1765", "Britain passes the Stamp Act, a tax on printed paper.", "Colonists protest that they had no voice in Parliament."],
+        [
+          "1765",
+          "Britain passes the Stamp Act, a tax on printed paper.",
+          "Colonists protest that they had no voice in Parliament.",
+        ],
         ["1767", "Parliament taxes glass, paper and tea.", "Colonists boycott British goods."],
-        ["1773", "The Tea Act gives one British company special tea-selling rights.", "Colonists fear it will force them to accept Parliament's taxes."],
-        ["December 1773", "Colonists dump 342 chests of tea into Boston Harbor.", "Britain punishes Massachusetts and closes the harbor."],
+        [
+          "1773",
+          "The Tea Act gives one British company special tea-selling rights.",
+          "Colonists fear it will force them to accept Parliament's taxes.",
+        ],
+        [
+          "December 1773",
+          "Colonists dump 342 chests of tea into Boston Harbor.",
+          "Britain punishes Massachusetts and closes the harbor.",
+        ],
       ],
     },
     focus: [
@@ -148,11 +160,7 @@ export default [
         "a time when residents can speak to a government body",
         "comentario público: un momento en que los residentes pueden hablar ante un cuerpo de gobierno",
       ],
-      [
-        "participate",
-        "to take part in something",
-        "participar: tomar parte en algo",
-      ],
+      ["participate", "to take part in something", "participar: tomar parte en algo"],
       [
         "opposing view",
         "an idea that disagrees with yours",
@@ -202,7 +210,16 @@ export default [
       "Part 2: mitochondria and power plant",
       "Part 3: membrane and city gates, then a closing sentence",
     ],
-    bank: ["nucleus", "mitochondria", "membrane", "just as", "similarly", "instructions", "energy", "controls"],
+    bank: [
+      "nucleus",
+      "mitochondria",
+      "membrane",
+      "just as",
+      "similarly",
+      "instructions",
+      "energy",
+      "controls",
+    ],
     frames: [
       "A cell works like a city because ___.",
       "The ___ is like ___ because it ___.",
@@ -235,10 +252,7 @@ export default [
         "analogía: una comparación que explica una cosa usando otra",
       ],
     ],
-    wida: [
-      "Explain: use an analogy to explain how cell parts work",
-      "Language for Science",
-    ],
+    wida: ["Explain: use an analogy to explain how cell parts work", "Language for Science"],
     es: [
       "Explicar cómo funcionan tres partes de la célula usando una analogía",
       "Estudia la tabla y el modelo. Planea con el organizador. Luego escribe un párrafo.",
@@ -389,10 +403,7 @@ export default [
         "clima: el tiempo típico de un lugar durante muchos años",
       ],
     ],
-    wida: [
-      "Argue: support a science claim with evidence and reasoning",
-      "Language for Science",
-    ],
+    wida: ["Argue: support a science claim with evidence and reasoning", "Language for Science"],
     es: [
       "Escribir un párrafo de afirmación, evidencia y razonamiento sobre cómo el océano afecta la temperatura",
       "Estudia la tabla de datos inventados. Estudia el modelo. Planea con el organizador. Luego escribe un párrafo de afirmación, evidencia y razonamiento.",
@@ -407,7 +418,8 @@ export default [
     gw: "g78-load",
     strand: "Social Studies writing",
     title: "Inform: How Demand Changed a Price",
-    skill: "Writing an informational paragraph that describes how demand changed and what a seller did",
+    skill:
+      "Writing an informational paragraph that describes how demand changed and what a seller did",
     dir: "Study the table of made-up sales. Study the model. Plan with the organizer. Then write one paragraph.",
     q: "Write one informational paragraph that tells how demand for lemonade changed from day to day and what happened to the price. Use at least three numbers from the table.",
     table: {
@@ -431,7 +443,16 @@ export default [
       "Detail 2: Friday and Sunday, when demand was lower",
       "Closing: what the seller did with the price",
     ],
-    bank: ["demand", "supply", "price", "increased", "decreased", "because", "as a result", "customers"],
+    bank: [
+      "demand",
+      "supply",
+      "price",
+      "increased",
+      "decreased",
+      "because",
+      "as a result",
+      "customers",
+    ],
     frames: [
       "Demand for lemonade changed because ___.",
       "On ___, ___ cups were sold at ___.",
@@ -464,10 +485,7 @@ export default [
         "cliente: una persona que compra bienes o servicios",
       ],
     ],
-    wida: [
-      "Inform: describe how demand and price changed",
-      "Language for Social Studies",
-    ],
+    wida: ["Inform: describe how demand and price changed", "Language for Social Studies"],
     es: [
       "Escribir un párrafo informativo que cuenta cómo cambió la demanda y qué pasó con el precio",
       "Estudia la tabla de ventas inventadas. Estudia el modelo. Planea con el organizador. Luego escribe un párrafo.",

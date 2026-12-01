@@ -50,17 +50,21 @@ const base = (id) => `/math/studio/${id}/`;
 function stageNav(id, current, { inPage, label }) {
   const base = `/math/studio/${id}/`;
   const list = stagesFor(id);
-  return `<nav class="ms-stagebar" aria-label="Learning Lab stages for lesson ${esc(id)}" data-ms-lesson="${esc(id)}"><a class="ms-stagebar__home" href="${base}">Learning Lab <span>${esc(label || `Lesson ${id}`)}</span></a><ol>${list.map(
-    ([key, en, es], i) =>
-      `<li><a href="${inPage ? `#${key}` : `${base}#${key}`}" data-stage-link="${key}"${key === current ? ' aria-current="step"' : ""}><span class="ms-step" aria-hidden="true">${i + 1}</span>${bi(en, es)}</a></li>`,
-  ).join("")}</ol></nav>`;
+  return `<nav class="ms-stagebar" aria-label="Learning Lab stages for lesson ${esc(id)}" data-ms-lesson="${esc(id)}"><a class="ms-stagebar__home" href="${base}">Learning Lab <span>${esc(label || `Lesson ${id}`)}</span></a><ol>${list
+    .map(
+      ([key, en, es], i) =>
+        `<li><a href="${inPage ? `#${key}` : `${base}#${key}`}" data-stage-link="${key}"${key === current ? ' aria-current="step"' : ""}><span class="ms-step" aria-hidden="true">${i + 1}</span>${bi(en, es)}</a></li>`,
+    )
+    .join("")}</ol></nav>`;
 }
 
 /** The bar for a Learning Lab, which serves several lessons: one Math Studio link per lesson. */
 export function labBar(lab) {
   return `<nav class="ms-stagebar ms-stagebar--lab" aria-label="Use this lab in Learning Lab (Practice HTML)"><a class="ms-stagebar__home" href="/math/studio/">Learning Lab (Practice HTML)</a><p>This model supports ${lab.lessons
     .map((l) => `<a href="/math/studio/${esc(l)}/#understand">Lesson ${esc(l)}</a>`)
-    .join(" and ")}. Open a lesson to understand, practice, apply and reflect in one place.</p></nav>`;
+    .join(
+      " and ",
+    )}. Open a lesson to understand, practice, apply and reflect in one place.</p></nav>`;
 }
 
 /** A worked example the runtime reveals one step at a time; "Your turn" ends with the student's own answer. */

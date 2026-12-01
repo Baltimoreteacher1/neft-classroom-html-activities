@@ -546,12 +546,7 @@ export default [
     q: "Which one is a need?",
     script:
       "Today we are learning about needs and wants. A need is something people must have to live, like food, water, and a safe place to sleep. A want is something people would like to have, but they can live without it, like a new video game or a toy. Last week my family bought groceries. Groceries are a need. Then I asked for a video game. A video game is a want.",
-    opts: [
-      "Water to drink|💧",
-      "A new video game|🎮",
-      "A toy robot|🤖",
-      "A game on a tablet|📱",
-    ],
+    opts: ["Water to drink|💧", "A new video game|🎮", "A toy robot|🤖", "A game on a tablet|📱"],
     why: [
       "The speaker says a video game is a want. People can live without one.",
       "A toy is something people would like to have. It is not something they must have to live.",
@@ -622,11 +617,7 @@ export default [
         "a place by the water where boats stop",
         "puerto: lugar junto al agua donde paran los barcos",
       ],
-      [
-        "downtown",
-        "the busy center of a city",
-        "el centro: la parte más activa de una ciudad",
-      ],
+      ["downtown", "the busy center of a city", "el centro: la parte más activa de una ciudad"],
     ],
     frames: ["First, the class ___.", "Then ___.", "After that, ___.", "Finally, ___."],
     focus: [
@@ -634,7 +625,8 @@ export default [
       "what the class did at each place",
       "how the trip ended",
     ],
-    correct: "Right! The order words first, then, after that, and finally gave you the order of the trip.",
+    correct:
+      "Right! The order words first, then, after that, and finally gave you the order of the trip.",
     hint: "Listen for the order words. Each one starts a new part of the trip.",
     wida: ["Narrate: retell events in order", "Language for Social Studies"],
   },
@@ -734,7 +726,8 @@ export default [
       "the words so the people began to trade",
       "the sentence that tells why trade helps",
     ],
-    correct: "Right! Each town had plenty of one good and none of the other, so trading helped both.",
+    correct:
+      "Right! Each town had plenty of one good and none of the other, so trading helped both.",
     hint: "Listen for what Orchard Town had and what Harbor Town had. Then listen for the word so.",
     wida: ["Explain: tell why people trade", "Language for Social Studies"],
   },
