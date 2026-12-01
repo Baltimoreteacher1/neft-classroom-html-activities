@@ -62,7 +62,12 @@ test.describe("presenting a small-group studio", () => {
   test("teacher coaching is on screen before presenting, and gone during it", async ({ page }) => {
     await openAsTeacher(page);
 
-    const coach = page.locator(".sg-teacher").first();
+    // Teacher coaching (ask / look for / if stuck) lives in the collapsible Teacher View
+    // panel (.sg-tv, rendered as .sg-facilitation). It is closed by default, so open it
+    // the way a teacher does before asserting it is on screen. (This spec used to look for
+    // `.sg-teacher`, which no code renders any more.)
+    await page.locator("[aria-controls='sg-tv-panel']").first().click();
+    const coach = page.locator(".sg-facilitation").first();
     await expect(
       coach,
       "teacher coaching is visible to a teacher who is not presenting",
@@ -118,7 +123,23 @@ test.describe("presenting a small-group studio", () => {
     ).not.toBeNull();
     await page.locator(`#sg-tab-${panelId}`).click();
 
-    const lens = page.locator(`#${panelId} .sg-lens`).first();
+    // The studio shows one problem at a time. Go to the first problem that has a lens
+    // (the earlier ones have no distractor to probe) with the stepper's numbered dots;
+    // a lens inside a hidden problem is not painted whether or not the blackout works.
+    const lensProblem = await page.evaluate(
+      (id) =>
+        [...document.querySelectorAll(`#${id} .sg-task`)].findIndex((task) =>
+          task.querySelector(".sg-lens"),
+        ),
+      panelId,
+    );
+    expect(
+      lensProblem,
+      `${LENS_LESSON}: no problem in this panel carries a lens`,
+    ).toBeGreaterThanOrEqual(0);
+    await page.locator(`#${panelId} .sg-trail-dot`).nth(lensProblem).click();
+
+    const lens = page.locator(`#${panelId} .sg-task:not([hidden]) .sg-lens`).first();
     await expect(lens, "the lens is visible to a teacher who is not presenting").toBeVisible();
     await expect(lens, "the lens asks rather than tells").toContainText(/If they pick/);
 
