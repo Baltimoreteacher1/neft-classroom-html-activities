@@ -216,6 +216,10 @@
       if (!box) return;
       box.className = `item-fb feedback-box show ${kind}`;
       box.innerHTML = html;
+      // Keep the teaching response visible after Check on short phone viewports.
+      // The lab card can be taller than the viewport, so sticky positioning
+      // alone does not reliably bring the newly revealed status into view.
+      requestAnimationFrame(() => box.scrollIntoView({ block: "nearest", behavior: "auto" }));
     };
     /** @type {any} */
     const ctx = {
