@@ -580,11 +580,11 @@ const registry = {
     {
       key: "bcpss_vocab_review_checklist",
       description:
-        "A four-box vocabulary checklist (definition, example, cognate/false-friend note, picture) in the Review Queue that gates approving a unit's vocabulary, and hides unreviewed vocabulary from the Printable Set unless a teacher opts in.",
+        "A four-box vocabulary checklist (definition, example, cognate/false-friend note, picture) in the Review Queue that gates approving a unit's vocabulary, and hides unreviewed vocabulary from the Printable Set unless a teacher opts in. Ships dark (default false) like every new flag here.",
       teacherTest:
         "Open a draft unit's vocabulary in the Review Queue, tick all four boxes, and confirm Approve enables only then and records your name and date.",
       owner: "bcpss",
-      default: true,
+      default: false,
       removalDate: "2027-06-30",
       environments: { production: null, staging: null, preview: null, local: null },
       cohorts: { teacher: [], class: [], demo: [] },
@@ -595,11 +595,11 @@ const registry = {
     {
       key: "bcpss_dinner_table_prompts",
       description:
-        "Fill a unit's empty dinner-table prompts from its own already-authored Family Guide talk questions (3 of 5), shown as a one-line teacher preview on the unit's Studio tab.",
+        "Fill a unit's empty dinner-table prompts from its own already-authored Family Guide talk questions (3 of 5), shown as a one-line teacher preview on the unit's Studio tab. Ships dark (default false) like every new flag here.",
       teacherTest:
         "Open a unit's Studio tab, find the Dinner-table prompts card, and confirm it shows three real questions from that unit (not a generic line).",
       owner: "bcpss",
-      default: true,
+      default: false,
       removalDate: "2027-06-30",
       environments: { production: null, staging: null, preview: null, local: null },
       cohorts: { teacher: [], class: [], demo: [] },

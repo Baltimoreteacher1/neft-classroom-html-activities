@@ -49,8 +49,8 @@ test("printIsAllowed excludes unreviewed vocabulary by default (negative control
   assert.equal(printIsAllowed("reviewed", undefined), true);
 });
 
-test("vocabReviewChecklistEnabled: registry default on, override wins when passed (test-only)", () => {
-  assert.equal(vocabReviewChecklistEnabled(), true);
+test("vocabReviewChecklistEnabled: registry default off (ships dark), override wins when passed (test-only)", () => {
+  assert.equal(vocabReviewChecklistEnabled(), false);
   assert.equal(vocabReviewChecklistEnabled(true), true);
   assert.equal(vocabReviewChecklistEnabled(false), false);
 });

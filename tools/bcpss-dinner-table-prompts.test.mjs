@@ -82,20 +82,27 @@ test("deriveDinnerTablePrompts leaves a unit with no talk seed exactly as it was
   assert.equal(deriveDinnerTablePrompts(null, undefined), null);
 });
 
-test("getFamilyCard: g6-math-u1 now carries 3 real per-unit prompts instead of the generic line", async () => {
-  const { family_card } = await getFamilyCard({}, "g6-math-u1");
-  assert.ok(Array.isArray(family_card.dinner_table_prompts.items));
-  assert.equal(family_card.dinner_table_prompts.items.length, 3);
-  // Every selected prompt really exists in the unit's own authored talk list.
-  const { loadFamily } = await import("../functions/_lib/bcpss/studio.js");
-  const seed = await loadFamily("g6-math-u1");
-  for (const item of family_card.dinner_table_prompts.items) {
-    assert.ok(seed.talk.some((t) => t.en === item.en && t.es === item.es));
+test("getFamilyCard: g6-math-u1 now carries 3 real per-unit prompts instead of the generic line (flag on)", async () => {
+  const flag = registry.flags.find((f) => f.key === "bcpss_dinner_table_prompts");
+  const wasDefault = flag.default;
+  flag.default = true;
+  try {
+    const { family_card } = await getFamilyCard({}, "g6-math-u1");
+    assert.ok(Array.isArray(family_card.dinner_table_prompts.items));
+    assert.equal(family_card.dinner_table_prompts.items.length, 3);
+    // Every selected prompt really exists in the unit's own authored talk list.
+    const { loadFamily } = await import("../functions/_lib/bcpss/studio.js");
+    const seed = await loadFamily("g6-math-u1");
+    for (const item of family_card.dinner_table_prompts.items) {
+      assert.ok(seed.talk.some((t) => t.en === item.en && t.es === item.es));
+    }
+  } finally {
+    flag.default = wasDefault;
   }
 });
 
-test("dinnerTablePromptsEnabled: registry default on, override wins when passed (test-only)", () => {
-  assert.equal(dinnerTablePromptsEnabled(), true); // the shipped default
+test("dinnerTablePromptsEnabled: registry default off (ships dark), override wins when passed (test-only)", () => {
+  assert.equal(dinnerTablePromptsEnabled(), false); // the shipped default
   assert.equal(dinnerTablePromptsEnabled(true), true);
   assert.equal(dinnerTablePromptsEnabled(false), false);
 });
