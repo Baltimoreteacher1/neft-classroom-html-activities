@@ -22,6 +22,12 @@ import { renderStudioTab } from "./studio-tab.js";
 import { renderVocabReader } from "./vocab-reader.js";
 import { renderQrSvg } from "./qr-svg.js";
 import { renderVisualVocabStudio } from "./vocab-studio.js";
+import {
+  fetchGradeUnits,
+  gradeOverviewHtml,
+  SUBJECT_SLUGS,
+  unitCardHtml,
+} from "./grade-overview.js";
 
 const GRADES = ["K", "1", "2", "3", "4", "5", "6", "7", "8"];
 const SUBJECTS = ["ELA", "Math", "Science", "Social Studies"];
@@ -75,6 +81,7 @@ const state = {
   deconstructResult: null,
   familySubview: "bridge", // bridge | deconstruct | evidence
   selectorCollapsed: false,
+  overviewMissing: [], // content areas that failed to load in the grade overview
   projectionMode: false,
   comfort: {
     largeText: false,
@@ -465,6 +472,29 @@ function applyWidaTier(next) {
   announce(`Switched to WIDA ${widaLabel(state.wida)} scaffolds.`);
 }
 
+function unitStepIndex() {
+  return state.units.findIndex((unit) => unit.id === state.unitId);
+}
+
+/** "Unit 2 of 6" and the previous/next buttons, following the units listed for this grade and content area. */
+function syncUnitStep() {
+  const label = $("#unitStepLabel");
+  const index = unitStepIndex();
+  const total = state.units.length;
+  if (label) label.textContent = index >= 0 ? `Unit ${index + 1} of ${total}` : "";
+  for (const btn of document.querySelectorAll("[data-unit-step]")) {
+    const next = index + Number(btn.dataset.unitStep);
+    btn.disabled = index < 0 || next < 0 || next >= total;
+  }
+}
+
+function stepUnit(direction) {
+  const next = state.units[unitStepIndex() + direction];
+  if (!next) return;
+  state.planMode = false;
+  selectUnit(next.id, { userInitiated: true });
+}
+
 function syncSummaryBar() {
   const bar = $("#selectedUnitSummaryBar");
   const textEl = $("#selectedUnitSummaryText");
@@ -473,6 +503,8 @@ function syncSummaryBar() {
   const u = state.detail?.unit;
   if (!bar || !shell) return;
 
+  document.body.classList.toggle("bh-unit-open", Boolean(u));
+  $("#workspaceSection")?.classList.toggle("is-idle", !u);
   if (!u) {
     bar.hidden = true;
     shell.classList.remove("is-collapsed");
@@ -486,8 +518,9 @@ function syncSummaryBar() {
     customizeLink.href = `/access-practice-lab/activity-studio/customize?family=bcpss-unit&ref=${encodeURIComponent(state.unitId)}&band=${encodeURIComponent(state.wida)}`;
   }
   if (textEl) {
-    textEl.textContent = `${gradeLabel(u.grade)} · ${u.subject} · Unit ${u.unit_number}: ${u.unit_title}`;
+    textEl.innerHTML = `<button type="button" class="bh-crumb" data-crumb="grade">${esc(gradeLabel(u.grade))}</button><span class="bh-crumb-sep" aria-hidden="true">›</span><button type="button" class="bh-crumb" data-crumb="subject">${esc(u.subject)}</button><span class="bh-crumb-sep" aria-hidden="true">›</span><strong aria-current="page">Unit ${esc(u.unit_number)}: ${esc(u.unit_title)}</strong>`;
   }
+  syncUnitStep();
   shell.classList.toggle("is-collapsed", Boolean(state.selectorCollapsed));
   if (toggleBtn) {
     toggleBtn.setAttribute("aria-expanded", state.selectorCollapsed ? "false" : "true");
@@ -663,7 +696,9 @@ function updateSubjectLabels() {
   if (badge) {
     badge.textContent = hasSelection()
       ? `${curriculumFor(state.grade, state.subject)} · ${gradeLabel(state.grade)}`
-      : "Choose a grade and content area";
+      : state.grade
+        ? `${gradeLabel(state.grade)} · all content areas`
+        : "Choose a grade";
   }
 }
 
@@ -757,8 +792,48 @@ async function fetchJson(url, options) {
   return data;
 }
 
+/** A grade with no content area chosen lists every content area's units instead of an empty prompt. */
+const isGradeOverview = () => Boolean(state.grade && !state.subject);
+
+async function showGradeOverview() {
+  const strip = $("#unitStrip");
+  state.subject = "";
+  state.unitId = "";
+  state.detail = null;
+  state.units = [];
+  state.overviewMissing = [];
+  state.selectorCollapsed = false;
+  updateSubjectLabels();
+  strip.innerHTML = `<div class="bh-loading" role="status">Loading every ${esc(gradeLabel(state.grade))} unit…</div>`;
+  try {
+    const { units, missing } = await fetchGradeUnits(state.grade, fetchJson);
+    state.units = units;
+    state.overviewMissing = missing;
+  } catch (err) {
+    strip.innerHTML = `<div class="bh-error" role="alert">Unable to load BCPSS units: ${esc(err.message)}</div>`;
+    return;
+  }
+  renderUnitStrip({ announceCount: true });
+  syncUrl();
+  renderEmptyWorkspace();
+}
+
+/** Open a unit from the grade overview: adopt its content area, then load that area's list around it. */
+async function openUnitFromOverview(unitId, subject) {
+  if (!SUBJECTS.includes(subject)) return;
+  state.subject = subject;
+  resetUnitFilters();
+  updateSubjectLabels();
+  await loadUnits(unitId);
+  focusAndAnnounceWorkspace(state.detail?.unit);
+}
+
 async function loadUnits(preferredUnitId = "", preferredLessonId = "") {
   const strip = $("#unitStrip");
+  if (isGradeOverview()) {
+    await showGradeOverview();
+    return;
+  }
   if (!hasSelection()) {
     showSelectionPrompt();
     return;
@@ -956,7 +1031,6 @@ function renderPinnedPlanBanner() {
   `;
 }
 
-const SUBJECT_SLUGS = { ELA: "ela", Math: "math", Science: "science", "Social Studies": "social" };
 /** One place that tells the stylesheet which subject spine to draw (presentation only). */
 function syncSubjectTheme() {
   const slug = SUBJECT_SLUGS[state.subject] || "";
@@ -966,6 +1040,7 @@ function syncSubjectTheme() {
 
 function renderUnitStrip({ announceCount = false } = {}) {
   const strip = $("#unitStrip");
+  strip.classList.toggle("is-grade-overview", isGradeOverview());
   const countEl = $("#unitsCount");
   syncSubjectTheme();
   const total = state.units.length;
@@ -997,39 +1072,18 @@ function renderUnitStrip({ announceCount = false } = {}) {
     return;
   }
 
+  const cardDeps = { esc, kluClass, curriculumFor };
+  if (isGradeOverview()) {
+    strip.innerHTML = gradeOverviewHtml(filtered, {
+      ...cardDeps,
+      grade: state.grade,
+      gradeName: gradeLabel(state.grade),
+      missing: state.overviewMissing,
+    });
+    return;
+  }
   strip.innerHTML = filtered
-    .map((u) => {
-      const active = u.id === state.unitId;
-      const preview = String(u.essential_question || u.unit_summary || "").trim();
-      const actCount = Number(u.activity_count) > 0 ? Number(u.activity_count) : 5;
-      return `
-        <button
-          type="button"
-          class="bh-unit-card"
-          data-unit-id="${esc(u.id)}"
-          data-klu="${esc(String(u.primary_klu || "").toLowerCase())}"
-          aria-pressed="${active ? "true" : "false"}"
-        >
-          <div class="bh-unit-top">
-            <span class="bh-unit-num">Unit <b class="bh-unit-n">${esc(u.unit_number)}</b></span>
-            ${u.primary_klu ? `<span class="bh-klu-pill ${kluClass(u.primary_klu)}">${esc(u.primary_klu)}</span>` : ""}
-          </div>
-          <div class="bh-unit-title">${esc(u.unit_title)}</div>
-          ${
-            preview
-              ? `<p class="bh-unit-preview">${esc(preview)}</p>`
-              : `<div class="bh-unit-curric">${esc(u.curriculum_name || curriculumFor(u.grade, u.subject))}</div>`
-          }
-          <div class="bh-unit-footer">
-            <span class="bh-unit-footer-count">${actCount} Activities</span>
-            <span class="bh-unit-footer-sep" aria-hidden="true">·</span>
-            <span class="fmt-pill fmt-pill-html">HTML</span>
-            <span class="fmt-pill fmt-pill-pdf">PDF</span>
-            <span class="fmt-pill fmt-pill-docx">DOCX</span>
-          </div>
-        </button>
-      `;
-    })
+    .map((u) => unitCardHtml(u, { ...cardDeps, active: u.id === state.unitId }))
     .join("");
 }
 
@@ -1129,10 +1183,7 @@ function showSelectionPrompt() {
   state.units = [];
   state.unitId = "";
   state.detail = null;
-  const need = [state.grade ? "" : "a grade", state.subject ? "" : "a content area"]
-    .filter(Boolean)
-    .join(" and ");
-  $("#unitStrip").innerHTML = `<div class="bh-empty">Choose ${need} above to see its units.</div>`;
+  $("#unitStrip").innerHTML = `<div class="bh-empty">Choose a grade above to see its units.</div>`;
   const countEl = $("#unitsCount");
   if (countEl) countEl.textContent = "";
   syncUrl();
@@ -1887,6 +1938,16 @@ function bindEvents() {
     if (quickWida) {
       applyWidaTier(quickWida.dataset.quickWida);
     }
+    const step = e.target.closest("[data-unit-step]");
+    if (step) stepUnit(Number(step.dataset.unitStep));
+    const crumb = e.target.closest("[data-crumb]");
+    if (crumb?.dataset.crumb === "grade") {
+      showGradeOverview().then(() => $("#unitSelectorShell")?.scrollIntoView({ block: "start" }));
+    } else if (crumb) {
+      state.selectorCollapsed = false;
+      syncSummaryBar();
+      $("#unitStrip .bh-unit-card")?.focus();
+    }
   });
 
   // Creation Studio Preview Dialog
@@ -1971,6 +2032,10 @@ function bindEvents() {
     const id = card.dataset.unitId;
     if (!id) return;
     state.planMode = false;
+    if (isGradeOverview()) {
+      openUnitFromOverview(id, card.dataset.unitSubject);
+      return;
+    }
     selectUnit(id, { skipFetchIfLoaded: id === state.unitId, userInitiated: true });
   });
   unitStrip.addEventListener("keydown", (e) => {
@@ -2280,7 +2345,7 @@ async function init() {
   $("#subjectSelect").value = state.subject;
   setActiveTab(state.tab);
 
-  if (hasSelection()) await loadUnits(qUnitId, qLessonId);
+  if (state.grade) await loadUnits(qUnitId, qLessonId);
   else showSelectionPrompt();
 }
 

@@ -1,0 +1,266 @@
+/* BCPSS Teacher Studio: wayfinding. Loaded after atlas-edition.css. Presentation only.
+   - grade overview (every content area for one grade)
+   - breadcrumb and previous/next unit in the active-unit bar
+   - compact masthead and one-row resource pack once a unit is open, so the tabs sit above the fold
+   - sticky tab bar plus a section bar that sticks under it instead of on top of it */
+
+:root {
+  --bh-tabs-h: 3.35rem;
+}
+
+/* ── Nothing selected: show the picker only ───────────────────────────────────────────────── */
+.bh-workspace.is-idle {
+  display: none;
+}
+
+/* ── Grade overview ───────────────────────────────────────────────────────────────────────── */
+.bh-unit-strip.is-grade-overview {
+  display: block;
+  border-block-start: 0;
+}
+.bh-go-lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1.5rem;
+  margin-block: 0.75rem 1.25rem;
+}
+.bh-go-lead p {
+  margin: 0;
+  color: var(--ink-2);
+}
+.bh-go-map {
+  font: 700 0.95rem var(--font);
+  color: var(--harbor-800);
+  text-underline-offset: 0.2em;
+}
+.bh-go-notice {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--hairline);
+  border-inline-start: 4px solid var(--write-fill, #b8490f);
+  border-radius: 8px;
+  background: #fffdf8;
+}
+.bh-go-group {
+  margin-block-end: 2rem;
+}
+.bh-go-group[data-subj="ela"] {
+  --subj: #21486b;
+  --subj-ink: #21486b;
+  --subj-soft: #e5edf4;
+}
+.bh-go-group[data-subj="math"] {
+  --subj: #0d7a80;
+  --subj-ink: #0a5f66;
+  --subj-soft: #d8f0ef;
+}
+.bh-go-group[data-subj="science"] {
+  --subj: #2f7d4f;
+  --subj-ink: #25643f;
+  --subj-soft: #e0f1e6;
+}
+.bh-go-group[data-subj="social"] {
+  --subj: #a5670a;
+  --subj-ink: #7a5200;
+  --subj-soft: #fdf1d3;
+}
+.bh-go-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 1rem;
+  margin: 0 0 0.35rem;
+  padding: 0.3rem 0 0.3rem 0.85rem;
+  border-inline-start: 0.5rem solid var(--subj);
+}
+.bh-go-name {
+  font: 700 clamp(1.3rem, 1.1rem + 0.6vw, 1.7rem) / 1.2 var(--font-display);
+  color: var(--subj-ink);
+}
+.bh-go-meta {
+  font: 600 0.85rem var(--font);
+  color: var(--ink-2);
+}
+.bh-go-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-block-start: 2px solid var(--subj);
+}
+@media (min-width: 62rem) {
+  .bh-go-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+}
+
+/* ── Breadcrumb and previous/next unit ────────────────────────────────────────────────────── */
+.bh-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.4rem;
+  min-inline-size: 0;
+}
+.bh-crumb {
+  min-block-size: 2.5rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--subj-ink, var(--harbor-800));
+  font: 700 0.95rem var(--font);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.bh-crumb:focus-visible,
+.bh-unit-step .bh-btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.bh-crumb-sep {
+  color: var(--ink-2);
+}
+.bh-crumbs strong {
+  font: 700 0.98rem var(--font-display);
+  color: var(--ink);
+}
+.bh-unit-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+.bh-unit-step .bh-btn {
+  min-inline-size: 2.5rem;
+  min-block-size: 2.5rem;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.bh-unit-step .bh-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.bh-unit-step-label {
+  min-inline-size: 5.5rem;
+  text-align: center;
+  font: 600 0.85rem var(--font);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* ── A unit is open: shrink the masthead and fold the pack bar into one row ───────────────── */
+body.bh-unit-open .bh-hero-scene,
+body.bh-unit-open .bh-header .bh-subtitle {
+  display: none;
+}
+body.bh-unit-open .bh-title-block h1 {
+  font-size: clamp(1.6rem, 1.25rem + 1vw, 2.2rem);
+}
+@media (min-width: 62rem) {
+  body.bh-unit-open .bh-header-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title actions";
+    align-items: center;
+  }
+  /* Unit facts on the left, lesson picker on the right: one screen instead of two. */
+  body.bh-unit-open .bh-workspace-head {
+    display: block;
+  }
+  body.bh-unit-open .bh-workspace-actions {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-end: 1.25rem;
+    z-index: 1;
+  }
+  body.bh-unit-open .bh-workspace-head .bh-eyebrow,
+  body.bh-unit-open .resource-export-badges {
+    display: none;
+  }
+  body.bh-unit-open .bh-workspace-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 1fr);
+    column-gap: 2rem;
+    align-content: start;
+  }
+  body.bh-unit-open .bh-workspace-intro > * {
+    grid-column: 1;
+  }
+  body.bh-unit-open .bh-workspace-intro > .bh-lesson-context,
+  body.bh-unit-open .bh-workspace-intro > .bh-quick-resume {
+    grid-column: 2;
+  }
+  body.bh-unit-open .bh-workspace-intro > .bh-lesson-context {
+    grid-row: 1 / span 7;
+    align-self: start;
+    margin-block-start: 3.2rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.bh-unit-open .bh-workspace-head h2 {
+    font-size: clamp(1.7rem, 1.2rem + 1.5vw, 2.4rem);
+  }
+  body.bh-unit-open .resource-export-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1.25rem;
+  }
+  body.bh-unit-open .resource-export-head {
+    flex: 0 0 auto;
+  }
+  body.bh-unit-open .resource-export-copy {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  body.bh-unit-open .resource-export-actions {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
+}
+
+/* ── Tabs: always reachable, and all seven readable without a hidden scroll ───────────────── */
+.bh-tabs {
+  margin-block: 1.1rem 1.25rem;
+  scroll-padding-inline: 1rem;
+}
+.bh-tab {
+  padding-inline: 0.8rem;
+  font-size: 0.92rem;
+}
+
+/* ── Language Studio section bar: sticks under the tabs, never over them ──────────────────── */
+.stt-nav {
+  inset-block-start: var(--bh-tabs-h);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  background: var(--paper);
+}
+.stt-nav__btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.stt-nav__sep {
+  flex: 0 0 1px;
+  align-self: stretch;
+  margin-block: 0.3rem;
+  background: var(--hairline);
+}
+
+/* ── Activity rows: lesson links start folded so the list scans in one pass ───────────────── */
+.stt-activity-links {
+  margin-block-start: 0.35rem;
+}
+.stt-activity-links > summary {
+  min-block-size: 2rem;
+  display: flex;
+  align-items: center;
+  font: 600 0.85rem var(--font);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.stt-activity-links > summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

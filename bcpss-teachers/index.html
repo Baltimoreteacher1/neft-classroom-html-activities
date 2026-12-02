@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="/bcpss-teachers/vocab-reader.css" />
     <link rel="stylesheet" href="/bcpss-teachers/family-tips.css" />
     <link rel="stylesheet" href="/bcpss-teachers/atlas-edition.css" />
+    <link rel="stylesheet" href="/bcpss-teachers/unit-nav.css" />
     <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
   <link rel="stylesheet" href="/shared/save-resume/save-resume-styles.css?v=20260714-v2">
   <!-- nsr-injected:end -->
@@ -206,7 +207,12 @@
       >
         <div class="bh-unit-summary-copy">
           <span class="bh-unit-summary-kicker">Active Unit</span>
-          <strong id="selectedUnitSummaryText"></strong>
+          <nav id="selectedUnitSummaryText" class="bh-crumbs" aria-label="Where you are"></nav>
+          <div class="bh-unit-step" role="group" aria-label="Move between units">
+            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" data-unit-step="-1" aria-label="Previous unit">‹</button>
+            <span id="unitStepLabel" class="bh-unit-step-label" aria-live="polite"></span>
+            <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" data-unit-step="1" aria-label="Next unit">›</button>
+          </div>
         </div>
         <div class="bh-unit-summary-actions">
           <div class="bh-wida-toggle bh-wida-toggle-compact" role="group" aria-label="Quick WIDA support level">

@@ -317,7 +317,9 @@ function activityLessonLinks(activity, unitId, wida, lessonById) {
       </li>`;
     })
     .join("");
-  return `<ul class="stt-activity-map" aria-label="Lessons, skills, and concepts for ${esc(activity.title)}">${items}</ul>`;
+  const names = resolved.map(({ lesson }) => `Lesson ${esc(lesson.sequence)}`).join(", ");
+  const count = resolved.length;
+  return `<details class="stt-activity-links"><summary>Linked to ${count} lesson${count === 1 ? "" : "s"}: ${names}</summary><ul class="stt-activity-map" aria-label="Lessons, skills, and concepts for ${esc(activity.title)}">${items}</ul></details>`;
 }
 
 function activityRow(a, i, unitId, wida, lessonById) {
@@ -593,7 +595,11 @@ async function fillLessons(host, unitId, wida, navBtn) {
     const lessons = data?.lessons || [];
     if (navBtn) {
       if (lessons.length) navBtn.textContent = `Lessons (${lessons.length})`;
-      else navBtn.hidden = true;
+      else {
+        navBtn.hidden = true;
+        if (navBtn.getAttribute("aria-pressed") === "true")
+          host.closest(".stt")?.querySelector('[data-stt-tab="activities"]')?.click();
+      }
     }
     const provenance = data?.source
       ? "Publisher-verified lesson sequence. Language companions and linked activities are supplemental resources."
@@ -603,7 +609,11 @@ async function fillLessons(host, unitId, wida, navBtn) {
       : "";
   } catch {
     host.innerHTML = "";
-    if (navBtn) navBtn.hidden = true;
+    if (navBtn) {
+      navBtn.hidden = true;
+      if (navBtn.getAttribute("aria-pressed") === "true")
+        host.closest(".stt")?.querySelector('[data-stt-tab="activities"]')?.click();
+    }
   }
 }
 
@@ -673,20 +683,59 @@ function bindActivityFilters(section) {
   apply();
 }
 
+const SECTION_KEY = "bcpssTeachers:v1:studioSection";
+const DEFAULT_SECTION = "activities";
+
+/** One section at a time. The choice sticks for the session; a section with nothing to show is never offered. */
 function bindSectionNav(root) {
   const buttons = [...root.querySelectorAll("[data-stt-tab]")];
   const sections = [...root.querySelectorAll("[data-section], [data-section-group]")];
-  if (!buttons.length) return;
-  const select = (target) => {
-    for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.sttTab === target));
+  if (!buttons.length) return { restore() {} };
+  const offered = () => buttons.filter((b) => !b.hidden).map((b) => b.dataset.sttTab);
+  const select = (target, { remember = true } = {}) => {
+    const next = offered().includes(target) ? target : DEFAULT_SECTION;
+    for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.sttTab === next));
     for (const s of sections) {
-      const group = s.dataset.section || s.dataset.sectionGroup;
-      s.hidden = target !== "all" && group !== target;
+      const group = s.dataset.sectionGroup || s.dataset.section;
+      s.hidden = next !== "all" && group !== next;
+    }
+    if (!remember) return;
+    try {
+      sessionStorage.setItem(SECTION_KEY, next);
+    } catch {
+      // Private mode: the choice just does not stick.
+    }
+  };
+  /** After a switch, bring the section's first card back under the sticky bars if it scrolled above them. */
+  const settle = () => {
+    const first = sections.find((s) => !s.hidden && s.offsetParent);
+    const tabs = document.querySelector(".bh-tabs");
+    const nav = root.querySelector(".stt-nav");
+    if (!first || !nav) return;
+    const clearance = (tabs?.offsetHeight || 0) + nav.offsetHeight + 8;
+    const delta = first.getBoundingClientRect().top - clearance;
+    if (delta < 0) {
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollBy({ top: delta, behavior: calm ? "auto" : "smooth" });
     }
   };
   for (const b of buttons) {
-    b.addEventListener("click", () => select(b.dataset.sttTab));
+    b.addEventListener("click", () => {
+      select(b.dataset.sttTab);
+      settle();
+    });
   }
+  return {
+    restore() {
+      let saved = "";
+      try {
+        saved = sessionStorage.getItem(SECTION_KEY) || "";
+      } catch {
+        // Private mode: start on the default section.
+      }
+      select(saved || DEFAULT_SECTION, { remember: false });
+    },
+  };
 }
 
 function bindPrintPackLevel(section, unitId) {
@@ -798,13 +847,15 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
         </div>
       </section>
 
-      <nav class="stt-nav" aria-label="Jump to Language Studio section">
-        <button type="button" class="stt-nav__btn" data-stt-tab="all" aria-pressed="true">All Sections</button>
-        <button type="button" class="stt-nav__btn" data-stt-tab="activities" aria-pressed="false">Activities (${studio.activities.length})</button>
+      <nav class="stt-nav" aria-label="Language Studio sections">
+        <button type="button" class="stt-nav__btn" data-stt-tab="activities" aria-pressed="true">Activities (${studio.activities.length})</button>
         <button type="button" class="stt-nav__btn" data-stt-tab="lessons" data-stt-lessons-btn aria-pressed="false">Lessons</button>
         ${detail.writing ? `<button type="button" class="stt-nav__btn" data-stt-tab="writing" aria-pressed="false">Writing Lab</button>` : ""}
         ${hasRoutines ? `<button type="button" class="stt-nav__btn" data-stt-tab="routines" aria-pressed="false">Routines</button>` : ""}
-        <button type="button" class="stt-nav__btn" data-stt-tab="resources" aria-pressed="false">Print &amp; Download Pack (${printableCount})</button>
+        <button type="button" class="stt-nav__btn" data-stt-tab="tools" data-stt-tools-btn aria-pressed="false">Teacher tools</button>
+        <button type="button" class="stt-nav__btn" data-stt-tab="resources" aria-pressed="false">Print &amp; Download (${printableCount})</button>
+        <span class="stt-nav__sep" aria-hidden="true"></span>
+        <button type="button" class="stt-nav__btn" data-stt-tab="all" aria-pressed="false">Show everything</button>
       </nav>
 
       ${relatedSection}
@@ -824,11 +875,11 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
       </section>
 
       ${writingLabCard(detail, wida)}
-      <section data-section="dinner-prompts" aria-live="polite"></section>
-      <section data-section="sub-plan" aria-live="polite"></section>
-      <section data-section="anchor-chart" aria-live="polite"></section>
-      <section data-section="access-bridge" aria-live="polite"></section>
-      <details class="stt-tip" data-section="snapshot" ${languageSnapshotFlag.isEnabled() ? "" : "hidden"}>
+      <section data-section="dinner-prompts" data-section-group="tools" aria-live="polite"></section>
+      <section data-section="sub-plan" data-section-group="tools" aria-live="polite"></section>
+      <section data-section="anchor-chart" data-section-group="tools" aria-live="polite"></section>
+      <section data-section="access-bridge" data-section-group="tools" aria-live="polite"></section>
+      <details class="stt-tip" data-section="snapshot" data-section-group="tools" ${languageSnapshotFlag.isEnabled() ? "" : "hidden"}>
         <summary>Language Snapshot: paste evidence codes</summary>
         <div data-snapshot-host></div>
       </details>
@@ -843,7 +894,7 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
     </div>`;
 
   const root = panel.querySelector(".stt");
-  bindSectionNav(root);
+  const sectionNav = bindSectionNav(root);
   for (const section of panel.querySelectorAll(".stt > section")) {
     bindSection(section, unit.id, wida);
   }
@@ -862,6 +913,16 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
   fillSubPlanCard(panel.querySelector('[data-section="sub-plan"]'), detail);
   fillAnchorChartCard(panel.querySelector('[data-section="anchor-chart"]'), detail);
   fillAccessBridgeCard(panel.querySelector('[data-section="access-bridge"]'), studio);
+  const toolsBtn = panel.querySelector("[data-stt-tools-btn]");
+  const syncToolsButton = () => {
+    if (!toolsBtn) return;
+    const filled = ["dinner-prompts", "sub-plan", "anchor-chart", "access-bridge"].some(
+      (key) => panel.querySelector(`[data-section="${key}"]`)?.childElementCount,
+    );
+    toolsBtn.hidden = !(filled || languageSnapshotFlag.isEnabled());
+  };
+  syncToolsButton();
+  sectionNav.restore();
   panel
     .querySelector("#sttSayItBack")
     ?.addEventListener("change", (e) => setLocalOverride(e.target.checked));
@@ -890,6 +951,7 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
     languageSnapshotFlag.setLocalOverride(e.target.checked);
     const details = panel.querySelector('[data-section="snapshot"]');
     if (details) details.hidden = !e.target.checked;
+    syncToolsButton();
   });
   panel
     .querySelector("#sttLanguageMovePassport")
