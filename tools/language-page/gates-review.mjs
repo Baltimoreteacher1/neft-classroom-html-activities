@@ -99,9 +99,9 @@ export function checkWriters(files) {
       errors.push(`${file}: writes review tables outside store.js`);
     if (
       /\bappendEvents\s*\(/.test(text) &&
-      !/functions\/_lib\/review\/(store|service-decide)\.js$/.test(file)
+      !/functions\/_lib\/review\/(store|service-decide|lp-service)\.js$/.test(file)
     )
-      errors.push(`${file}: calls appendEvents outside service-decide.js`);
+      errors.push(`${file}: calls appendEvents outside service-decide.js or lp-service.js`);
   }
   return errors;
 }

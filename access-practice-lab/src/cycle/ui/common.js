@@ -1,6 +1,8 @@
 // Shared pieces of the Learning Cycle screens. Interface copy follows the lab language setting; lesson English is the
 // language being practised, so Spanish is added beside it and never replaces it.
 import { BASE, html, icon } from "../../util.js";
+import { lessonTargets } from "../../../../shared/lp-review/targets.mjs";
+import { reviewMark } from "../../review/mark.js";
 import { DISCIPLINES, LEVELS, LEVEL_COPY, STAGE_COPY } from "../model.js";
 
 export const CYCLE = `${BASE}/learn-cycle`;
@@ -179,7 +181,18 @@ export const disciplineTag = (I, lesson) =>
     ${I.T(`Grade ${lesson.grade}`, `Grado ${lesson.grade}`)}</span
   >`;
 
-export const reviewNoteHTML = (I) =>
-  html`<p class="fine cy-review-note">
-    ${I.T("Written with AI assistance and checked automatically. A teacher, a language specialist and a Spanish reviewer have not reviewed it yet.", "Escrito con ayuda de IA y revisado automáticamente. Todavía no lo ha revisado un docente, un especialista en lenguaje ni un revisor de español.")}
-  </p>`;
+/**
+ * What a person has reviewed, per check. Each mark starts as "pending review" and only src/review/status.js can change it,
+ * and only when a human record exists for this exact lesson text. Without a lesson it is the general note (the hub).
+ */
+export const reviewNoteHTML = (I, lesson, { only } = {}) =>
+  lesson
+    ? html`<div class="fine cy-review-note">
+        <p>${I.T("Written with AI assistance and checked automatically. Review by a person:", "Escrito con ayuda de IA y revisado automáticamente. Revisión por una persona:")}</p>
+        <ul class="lp-rv-list">
+          ${(only || lessonTargets(lesson.discipline).map((t) => t.dimension)).map((dimension) => html`<li>${reviewMark(I, `lp:cycle:${lesson.id}`, dimension)}</li>`)}
+        </ul>
+      </div>`
+    : html`<p class="fine cy-review-note">
+        ${I.T("Written with AI assistance and checked automatically. Each lesson shows below what a person has reviewed.", "Escrito con ayuda de IA y revisado automáticamente. Cada lección muestra abajo lo que ha revisado una persona.")}
+      </p>`;

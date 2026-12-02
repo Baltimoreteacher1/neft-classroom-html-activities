@@ -1,4 +1,5 @@
 // The short front page of the Learning Cycle: four developed lessons and the six steps they share.
+import { reviewMark } from "../../review/mark.js";
 import { html } from "../../util.js";
 import { STAGES, STAGE_COPY } from "../model.js";
 import { CYCLE, disciplineTag, reviewNoteHTML, t, target } from "./common.js";
@@ -17,6 +18,7 @@ export function hubHTML({ I, lessons }) {
             ${disciplineTag(I, lesson)}
             <h2><a href="${CYCLE}/${lesson.id}">${target(I, lesson.title)}</a></h2>
             <p>${target(I, lesson.summary)}</p>
+            <p class="fine">${reviewMark(I, `lp:cycle:${lesson.id}`)}</p>
             <p class="fine">
               ${lesson.curriculum.program} ·
               ${lesson.curriculum.lesson ? `${lesson.curriculum.lesson.id} ${lesson.curriculum.lesson.title}` : lesson.curriculum.unit.title}

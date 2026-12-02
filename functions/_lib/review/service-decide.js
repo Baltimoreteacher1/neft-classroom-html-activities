@@ -16,7 +16,7 @@ import { appendEvents, ChainConflict, individualDecision, stateRows } from "./st
 
 export const todayOf = (now) => new Date(now).toISOString().slice(0, 10);
 
-async function withRetry(fn, attempts = 4) {
+export async function withRetry(fn, attempts = 4) {
   for (let i = 1; ; i++) {
     try {
       return await fn();
@@ -31,13 +31,13 @@ async function withRetry(fn, attempts = 4) {
 }
 
 /** The server-loaded block with stored review state laid over it, plus its unit. */
-async function loadOverlaid(db, blockId) {
+export async function loadOverlaid(db, blockId) {
   const found = await loadBlock(blockId);
   if (!found) throw new DecisionError("block-not-found", `no block ${blockId}`, 404);
   return { ...found, block: applyOverlay(found.block, await stateRows(db, { blockId })) };
 }
 
-function checkComment(comment) {
+export function checkComment(comment) {
   if (comment === undefined || comment === "") return null;
   if (typeof comment !== "string")
     throw new DecisionError("comment-invalid", "comment must be text", 400);

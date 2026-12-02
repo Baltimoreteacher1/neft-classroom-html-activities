@@ -291,6 +291,21 @@ const COVERAGE = [
       "check",
     ],
   ],
+  // LP HUMAN REVIEW (thelanguagepage.com): the registry of reviewable lab content, the reviewer page, the public status
+  // marks and the gate that refuses a "reviewed" claim without a human record at the current hash. The registry hashes
+  // the lab's Spanish sources, so an edit to any of them must re-run the gate (a stale registry keeps an old review valid).
+  [
+    /^(shared\/lp-review\/|shared\/content-schema\/|access-teacher\/review\/|access-practice-lab\/src\/(review\/|cycle\/ui\/|nav\.js$|shell\.js$)|access-practice-lab\/content\/(cycle\/|es-strings\.json$|es-guide\.json$|family-coach\.json$|mls\/skills\/|quest\/|scaffold\/pilot\.json$|g(?:K|\d(?:-\d)?)\/)|functions\/_lib\/review\/lp-|functions\/api\/review\/lp\/|tools\/(lp-review(?:-browser|\.test|-api\.test)?|validate-lp-review|generate-lp-review-registry|snapshot-lp-review|lib\/lp-review-(?:build|gate))\.mjs$|data\/lp-review\/)/,
+    [
+      "validate:lp-review",
+      "test:lp-review",
+      "test:bundle-syntax",
+      "validate:privacy-inventory",
+      "validate:privacy-forbidden",
+      "validate:js-syntax",
+      "check",
+    ],
+  ],
   // FORMATIVE ENGINE (Prompt 3, 7.3-7.4): exit-ticket scoring, error tracker, migration 0023, its API and Studio view.
   // `bundle-syntax` proves the Functions still compile; the privacy pair covers the two new tables.
   [

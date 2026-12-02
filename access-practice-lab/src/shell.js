@@ -243,6 +243,7 @@ export function mountShell(ctx) {
     if (node) tagEs ? node.setAttribute("lang", "es") : node.removeAttribute("lang");
   }
   mountLangBanner(ctx);
+  import("./review/status.js").then((m) => m.watchReviewMarks());
   mountPlatformControls(ctx);
   mountSectionBar(ctx);
   const footer = document.querySelector(".lab-footer");

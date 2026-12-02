@@ -2,7 +2,7 @@
 // without giving answers. No scores and no WIDA words.
 import { announce, html } from "../../util.js";
 import { plainProgress, summarize } from "../evidence.js";
-import { CYCLE, hearHTML, t, target } from "./common.js";
+import { CYCLE, hearHTML, reviewNoteHTML, t, target } from "./common.js";
 import { familyResource, saveResource } from "./export.js";
 import { modelHTML } from "./models.js";
 
@@ -127,9 +127,7 @@ export function familyHTML({ I, lesson, record }) {
         >${I.T("Open the student lesson", "Abrir la lección del estudiante")}</a
       >
     </div>
-    <p class="fine">
-      ${I.T("The Spanish on this page was written with AI assistance and has not been checked by a bilingual reviewer yet.", "El español de esta página se escribió con ayuda de IA y todavía no lo ha revisado una persona bilingüe.")}
-    </p>`;
+    ${reviewNoteHTML(I, lesson, { only: ["translation"] })}`;
 }
 
 export async function familyAction(parts, { I, lesson, record }) {

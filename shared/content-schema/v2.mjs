@@ -8,7 +8,7 @@
 //              dim = { state, reviewers: [{ name, role, date, actor: "human" }], reviewedHash }
 
 export const SCHEMA_VERSION = 2;
-export const KINDS = ["lesson", "unit_studio"];
+export const KINDS = ["lesson", "unit_studio", "lp_lab"];
 export const ORIGINS = ["authored", "generated", "imported"];
 export const REVIEW_STATES = ["draft", "in_review", "reviewed", "needs_changes", "retired"];
 export const DIMENSIONS = [

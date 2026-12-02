@@ -6,6 +6,7 @@ import { lessonSetToV2, studioToV2 } from "../../../shared/content-schema/migrat
 import { UNIT_ID_RE } from "../../../shared/content-schema/review-rules.js";
 import { loadLessons } from "../bcpss/lessons.js";
 import { loadStudio } from "../bcpss/studio.js";
+import { isLpId, loadLpBlock } from "./lp-blocks.js";
 
 const UNIT_BY_ID = new Map(BCPSS_UNITS.map((u) => [u.id, u]));
 export const UNIT_IDS = Object.freeze(BCPSS_UNITS.map((u) => u.id));
@@ -80,6 +81,7 @@ export async function indexRows({ grade = "", subject = "", unit = "" } = {}) {
 
 /** One full block (content included), or null when the id names nothing. */
 export async function loadBlock(blockId) {
+  if (isLpId(blockId)) return loadLpBlock(blockId);
   const unitId = unitOfBlock(blockId);
   if (!isUnitId(unitId)) return null;
   const block = (await loadUnitBlocks(unitId)).find((b) => b.id === blockId);

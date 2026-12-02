@@ -1,5 +1,6 @@
 // Lab chrome: brand mark, top navigation, "More" menu and footer. One place so the static shell in
 // index.html and the live (bilingual) chrome never describe different navigation.
+import { footerMark } from "./review/mark.js";
 import { isEarlyBand } from "./bands.js";
 import { brandName } from "./brand.js";
 import { langSwitchHTML } from "./i18n.js";
@@ -214,6 +215,7 @@ export function footerHTML(ctx, I) {
       <p>
         ${T("Classroom practice in listening, reading, speaking and writing for multilingual learners from kindergarten to grade 8, by EduWonderLab.", "Práctica de clase en comprensión auditiva, lectura, expresión oral y escritura para estudiantes multilingües de kínder a 8.º grado, por EduWonderLab.")}
       </p>
+      ${footerMark(I)}
     </div>
     <div class="footer-grid">
       ${col(T("Students", "Estudiantes"), S("For students", "Para estudiantes"), [

@@ -71,6 +71,17 @@ export function humanReviewer(input, today) {
 
 /** Which dimension/lang pair a request names, validated against the block. */
 export function checkTarget(block, { dimension, lang = null }, subject) {
+  // LP lab blocks name the reviews they ask for (`targets`); every other dimension is refused for them.
+  if (
+    block.targets &&
+    !block.targets.some((t) => t.dimension === dimension && (t.lang ?? null) === (lang || null))
+  ) {
+    throw new DecisionError(
+      "not-applicable",
+      `${block.id} is not reviewed for ${dimension}${lang ? ` (${lang})` : ""}`,
+      422,
+    );
+  }
   if (dimension === "translation") {
     if (!lang || !LANG_RE.test(lang))
       throw new DecisionError("lang-required", "translation reviews name a language", 400);

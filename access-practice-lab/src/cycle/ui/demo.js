@@ -1,5 +1,6 @@
 // The evaluator's walk-through: one made-up learner's journey, computed live by the same engines the lesson uses.
 // Nothing here is read from, or written to, this device's records.
+import { reviewMark } from "../../review/mark.js";
 import { html } from "../../util.js";
 import { summarize } from "../evidence.js";
 import { analyzeProduction, compareAttempts } from "../feedback.js";
@@ -88,6 +89,7 @@ export function demoHTML({ I, lesson, demo, ui }) {
         ${I.T("One learning journey, start to evidence", "Un recorrido de aprendizaje, del inicio a la evidencia")}
       </h1>
       <p>${demo.profile} ${I.T("Lesson:", "Lección:")} ${target(I, lesson.title)}.</p>
+      <p class="fine">${reviewMark(I, "lp:cycle:demo-journey")}</p>
       <p>
         <a href="${CYCLE}">← ${I.T("All lessons", "Todas las lecciones")}</a> ·
         <a href="${CYCLE}/${lesson.id}">${I.T("Try the lesson yourself", "Prueba la lección")}</a> ·

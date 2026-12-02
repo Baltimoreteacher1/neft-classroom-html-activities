@@ -17,7 +17,11 @@ export async function chainHead(db) {
 }
 
 /** Stored review_state rows for one block, a unit's blocks (id prefix), or everything. */
-export async function stateRows(db, { blockId = null, unitId = null } = {}) {
+export async function stateRows(db, { blockId = null, unitId = null, prefix = null } = {}) {
+  if (prefix)
+    return (
+      await db.prepare("SELECT * FROM review_state WHERE block_id LIKE ?1").bind(`${prefix}%`).all()
+    ).results;
   if (blockId)
     return (await db.prepare("SELECT * FROM review_state WHERE block_id = ?1").bind(blockId).all())
       .results;

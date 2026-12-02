@@ -357,7 +357,7 @@ export function teacherHTML({ I, lesson, plan, data, record, ui }) {
       ${TABS.map((x) => html`<button type="button" data-cy="tab:${x.id}" aria-pressed="${String(ui.tab === x.id)}">${t(I, x)}</button>`)}
     </div>
     ${ui.tab === "evidence" ? evidenceHTML(I, lesson, record, ui, data.alias) : planHTML(I, lesson, plan, ui)}
-    ${reviewNoteHTML(I)}`;
+    ${reviewNoteHTML(I, lesson)}`;
 }
 
 export async function readEvidenceFiles(files, ui, lessonIds, I) {

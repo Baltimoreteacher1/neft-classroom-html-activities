@@ -211,7 +211,7 @@ export function studentHTML({ I, lesson, data, record, ui, pin, path }) {
       <a href="${CYCLE}/${lesson.id}/family">${I.T("For my family", "Para mi familia")}</a> ·
       <a href="${CYCLE}">${I.T("All learning cycle lessons", "Todas las lecciones del ciclo")}</a>
     </p>
-    ${reviewNoteHTML(I)}`;
+    ${reviewNoteHTML(I, lesson)}`;
 }
 
 export function studentAction(parts, args) {

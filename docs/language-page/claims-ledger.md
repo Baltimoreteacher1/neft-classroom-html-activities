@@ -18,6 +18,8 @@ product does and what has not been reviewed. Its capability-by-capability eviden
 verified, instructionally reviewed, independently evaluated, learning evidence, not yet validated) is
 `learning-cycle/evidence-status.md`, which uses the stricter reading when the two differ.
 
+Review status (2026-12-02): lab surfaces that show Spanish carry a status mark that reads "pending review" for every block, because no person has reviewed any of it. A mark reads "reviewed by <role>, <date>" only when a human review record exists for the exact text on the page (the registry hash). This is a label about review status, not an evidence claim, and it adds no row above. `npm run validate:lp-review` fails if any surface text claims a Spanish review by other means. The reviews themselves are open: H-05, H-27, H-29.
+
 Not claimed anywhere: testimonials, efficacy numbers, awards, research citations, district adoptions, WIDA/DRC/ACCESS logos. Research citations on the Evidence page are marked `[VERIFY]` and excluded from the site until checked.
 
 ## Existing site copy under review

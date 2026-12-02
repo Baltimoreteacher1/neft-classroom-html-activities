@@ -1,0 +1,195 @@
+/* Reviewer page for the LP lab. Tokens come from /access-practice-lab/ds.css. State is always written out, never colour alone. */
+.rv-body {
+  margin: 0;
+  background: var(--bg, #fff);
+  color: var(--ink);
+}
+.rv-skip {
+  position: absolute;
+  inset-inline-start: -999rem;
+}
+.rv-skip:focus {
+  inset-inline-start: var(--s-3);
+  inset-block-start: var(--s-3);
+  z-index: 10;
+  padding: var(--s-2) var(--s-3);
+  background: var(--surface);
+  border: 2px solid var(--ink);
+}
+.rv-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border-block-end: 1px solid var(--line);
+}
+.rv-brand {
+  color: var(--ink);
+  text-decoration: none;
+}
+.rv-main {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: var(--s-4);
+  display: grid;
+  gap: var(--s-4);
+}
+.rv-main h1,
+.rv-main h2,
+.rv-main h3,
+.rv-main p {
+  margin: 0;
+}
+.rv-lead,
+.rv-hint {
+  color: var(--ink-2);
+  max-inline-size: 60ch;
+}
+.rv-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: var(--s-3);
+  display: grid;
+  gap: var(--s-3);
+}
+.rv-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  align-items: end;
+}
+.rv-field {
+  display: grid;
+  gap: var(--s-1);
+  min-inline-size: min(100%, 14rem);
+}
+.rv-field label {
+  font-weight: 600;
+}
+.rv-main :is(input[type="text"], input[type="password"], input[type="file"], select, textarea) {
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  inline-size: 100%;
+  box-sizing: border-box;
+}
+.rv-main textarea {
+  min-block-size: 5rem;
+}
+.rv-main .btn {
+  min-block-size: 2.75rem;
+}
+.rv-check {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+}
+.rv-check label {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+.rv-check input {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  flex: none;
+}
+.rv-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.rv-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: var(--s-3);
+}
+.rv-item h3 {
+  font-size: 1.125rem;
+}
+.rv-hit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+}
+.rv-hit .rv-pick {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+.rv-targets {
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.rv-meta {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+.rv-problems {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+.rv-error {
+  border: 2px solid var(--status-error-border, var(--ink));
+  padding: var(--s-3);
+  border-radius: var(--radius-sm);
+}
+.rv-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+.rv-table th,
+.rv-table td {
+  text-align: start;
+  vertical-align: top;
+  padding: var(--s-2);
+  border-block-end: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.rv-table td:first-child {
+  inline-size: 3.5rem;
+  color: var(--ink-2);
+}
+.rv-nospan {
+  white-space: nowrap;
+}
+@media (max-width: 40rem) {
+  .rv-table thead {
+    position: absolute;
+    inset-inline-start: -999rem;
+  }
+  .rv-table tr {
+    display: block;
+    padding-block: var(--s-2);
+    border-block-end: 1px solid var(--line);
+  }
+  .rv-table td {
+    display: block;
+    border: 0;
+    padding: var(--s-1) 0;
+  }
+  .rv-table td:first-child {
+    inline-size: auto;
+  }
+  .rv-table td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 700;
+  }
+}
