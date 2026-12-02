@@ -133,6 +133,7 @@ const VIEW_LOADERS = {
   "class-teacher": () => import("./views/class-roster.js"),
   early: () => import("./views/early-hub.js"),
   units: () => import("./views/units.js"),
+  offline: () => import("./views/offline-packs.js"),
   warmup: () => import("./views/warmup.js"),
   search: () => import("./views/search.js"),
   explore: () => import("./views/explore.js"),
@@ -326,6 +327,7 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "book-studio") return { ...r, view: "book-studio", id: b || "", sub: c || "" };
   if (a === "portfolio") return { ...r, view: "portfolio", id: b || "", mode: q.get("view") || "" };
   if (a === "collection") return { ...r, view: "collection", id: b || "" };
+  if (a === "offline") return { ...r, view: "offline" };
   if (a === "units" || a === "guided-units") return { ...r, view: a, id: b || "", sub: c || "", tab: q.get("tab") || "" };
   if (a === "journey") return { ...r, view: "journey", id: b || "", rest: parts.slice(1) };
   if (a === "diagnostic") return { ...r, view: "diagnostic", domain: b || "" };
@@ -549,7 +551,7 @@ async function render({ keepFocus = false, scroll = false, restoreY = null } = {
     app.view = view;
     out = {
       title: "Something went wrong",
-      html: `<section class="panel error-panel empty-state"><img src="${ART}/empty.svg" width="480" height="300" alt="" /><h1>We could not load this page.</h1><p>Check your internet connection, then try again.</p><p><a class="btn btn-primary" href="${BASE}/">Go to the lab home</a></p></section>`,
+      html: `<section class="panel error-panel empty-state"><img src="${ART}/empty.svg" width="480" height="300" alt="" /><h1>We could not load this page.</h1><p>Check your internet connection, then try again.</p>${navigator.onLine === false ? `<p>You are offline, and this page is not saved on this device. / Estás sin internet y esta página no está guardada en este dispositivo.</p><p><a class="btn btn-primary" href="${BASE}/offline">My offline packs / Mis paquetes sin internet</a></p>` : ""}<p><a class="btn btn-primary" href="${BASE}/">Go to the lab home</a></p></section>`,
     };
   }
   if (token !== app.rendering) return;

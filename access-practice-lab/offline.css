@@ -1,0 +1,63 @@
+/* Offline unit packs: the "Download for offline" rows and the "My offline packs" page (src/offline/pack-ui.js,
+   src/views/offline-packs.js). Tokens come from ds.css; nothing here sets an inline style. */
+.op-pack {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.op-pack p,
+.op-pack h2,
+.op-pack h3 {
+  margin: 0;
+}
+.op-title {
+  font-size: 1.1rem;
+}
+.op-pack .btn {
+  min-height: 44px;
+}
+.op-bar {
+  width: 100%;
+  height: 0.75rem;
+  accent-color: var(--teal);
+}
+.op-error {
+  padding: var(--s-3);
+  border: 1px solid var(--status-warning-border);
+  border-radius: var(--r-md);
+  background: var(--status-warning-bg);
+}
+.op-live:empty {
+  display: none;
+}
+.op-live:focus-visible,
+.op-pack button:focus-visible {
+  outline: 3px solid var(--focus, currentColor);
+  outline-offset: 2px;
+}
+.op-page {
+  display: grid;
+  gap: var(--s-5);
+}
+.op-list {
+  display: grid;
+  gap: var(--s-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+}
+.op-storage {
+  display: grid;
+  gap: var(--s-2);
+}
+.op-meter {
+  width: 100%;
+  height: 0.75rem;
+  accent-color: var(--teal);
+}
+@media (max-width: 559px) {
+  .op-pack {
+    padding: var(--s-4);
+  }
+}

@@ -7,7 +7,8 @@ import { i18nFor } from "../i18n.js";
 import { LESSON_IDS, bandProgress, unitMinutes } from "../lang/units.js";
 import { stop as stopSpeech } from "../speech.js";
 import { trackDisclosures } from "../studio-ui.js";
-import { ART, ensureStylesheet, html, icon } from "../util.js";
+import { mountPackRows, packRowHTML } from "../offline/pack-ui.js";
+import { ART, BASE, ensureStylesheet, html, icon } from "../util.js";
 import {
   DISCLAIMER,
   DOMAIN_ICON,
@@ -96,6 +97,9 @@ function hubHTML(I, session) {
       <section class="un-grid" aria-label="${I.S("All units", "Todas las unidades")}">
         ${units.map((u) => unitCard(I, session, u))}
       </section>
+      <p class="fine un-offline-link">
+        <a href="${BASE}/offline?grades=${band}">${I.T("My offline packs", "Mis paquetes sin internet")}</a>
+      </p>
       ${DISCLAIMER(I)}
     </div>`;
 }
@@ -239,8 +243,19 @@ function overviewHTML(I, session, unit) {
       <nav class="un-tabs" aria-label="${I.S("Unit pages", "Páginas de la unidad")}">
         ${tab("", "For students", "Para estudiantes")}${tab("family", "For families", "Para familias")}${tab("plan", "Plan and assess", "Planificar y evaluar")}
       </nav>
-      ${body} ${DISCLAIMER(I)}
+      ${offlineHTML(I, band, unit)} ${body} ${DISCLAIMER(I)}
     </article>`;
+}
+
+/** "Download for offline": this unit's practice, words, family pages and pictures saved on the device (src/offline). */
+function offlineHTML(I, band, unit) {
+  return html`<section class="un-offline" aria-labelledby="unOffline">
+    <h2 id="unOffline">${I.T("Use this unit without internet", "Usa esta unidad sin internet")}</h2>
+    ${packRowHTML(I, { band, unit: unit.id, headingLevel: 3 })}
+    <p class="fine">
+      <a href="${BASE}/offline?grades=${band}">${I.T("My offline packs", "Mis paquetes sin internet")}</a>
+    </p>
+  </section>`;
 }
 
 function familyHTML(I, unit) {
@@ -322,6 +337,7 @@ export function onRecorded(key, ctx) {
 }
 export function mount(root) {
   trackDisclosures(root);
+  if (current?.unit && !current.sub) void mountPackRows(root, current.I);
 }
 export function unmount() {
   stopSpeech();

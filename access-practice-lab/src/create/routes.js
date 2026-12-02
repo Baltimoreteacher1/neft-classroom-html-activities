@@ -355,6 +355,7 @@ export const ROUTES = Object.freeze({
   ),
   tools: hub("Teacher tools."),
   units: hub("Units overview."),
+  offline: excluded("Offline packs: a device-storage page with no content to build from.", { tray: false }),
   "vocab-curriculum": hub("Vocabulary curriculum overview."),
   warmup: hub(
     "Daily Warm-Up: the day's word changes daily; the picker offers the warm-up words in sets of ten.",
