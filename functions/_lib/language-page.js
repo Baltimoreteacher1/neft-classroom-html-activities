@@ -168,6 +168,7 @@ export const SITEMAP_PATHS = [
   `${LAB_BASE}/early/story`,
   `${LAB_BASE}/early/phonics`,
   `${LAB_BASE}/early/rhyme`,
+  `${LAB_BASE}/early/picture-writing`,
   `${LAB_BASE}/early/words`,
   `${LAB_BASE}/early/sight-words`,
   `${LAB_BASE}/early/sentences`,

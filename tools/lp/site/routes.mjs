@@ -14,8 +14,8 @@ import {
   unitToolData,
 } from "./content.mjs";
 import { AREAS } from "./data.mjs";
-import { editorial, editorialHero } from "./editorial.mjs";
 import { earlyHero, earlyPage } from "./early.mjs";
+import { editorial, editorialHero } from "./editorial.mjs";
 import {
   about,
   aboutHero,
@@ -117,11 +117,10 @@ function searchPage() {
     ["content", "Content + Language"],
     ["guide", "ACCESS Guide"],
   ])}
-  ${sel(
-    "f-cluster",
-    "Grades",
-    CLUSTERS.map((c) => [c.slug, c.label]),
-  )}
+  ${sel("f-cluster", "Grades", [
+    ["kindergarten-grade-3", "Kindergarten–Grade 3"],
+    ...CLUSTERS.map((c) => [c.slug, c.label]),
+  ])}
   ${sel(
     "f-domain",
     "Skill",
@@ -200,9 +199,13 @@ export function renderAll(data, assets) {
   add({
     path: "/practice/early-primary/",
     title: "Early language practice · Kindergarten through Grade 3",
-    description: "Picture-rich, listen-first English language and literacy practice for Kindergarten, Grade 1, and the WIDA grades 2–3 cluster. Stories, sounds, words, speaking and writing.",
+    description:
+      "Picture-rich, listen-first English language and literacy practice for Kindergarten, Grade 1, and the WIDA grades 2–3 cluster. Stories, sounds, words, speaking and writing.",
     navKey: "practice",
-    crumbs: [crumb("Practice", "/practice/"), { label: "Early language practice", i18n: "early.crumb" }],
+    crumbs: [
+      crumb("Practice", "/practice/"),
+      { label: "Early language practice", i18n: "early.crumb" },
+    ],
     hero: earlyHero(),
     body: earlyPage(),
   });

@@ -12,7 +12,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { languagePageRoute } from "../../functions/_lib/language-page.js";
+import { languagePageRoute, SITEMAP_PATHS } from "../../functions/_lib/language-page.js";
 import { frontRoute, isFrontPath } from "../../functions/_lib/lp-front.js";
 import * as S from "./gates/static.mjs";
 import { runLighthouse } from "./lighthouse-run.mjs";
@@ -93,6 +93,7 @@ function resolvesLocally(u) {
       ? resolvesLocally(u.replace("https://thelanguagepage.com", "") || "/")
       : "external";
   const p = u.split("?")[0];
+  if (SITEMAP_PATHS.includes(p)) return true;
   if (isFrontPath(p) && !p.startsWith("/lp/")) {
     const r = frontRoute(p);
     return r.kind === "page" ? true : r.kind === "redirect" ? resolvesLocally(r.location) : false;
