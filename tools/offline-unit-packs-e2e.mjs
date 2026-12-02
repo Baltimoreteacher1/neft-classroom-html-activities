@@ -27,10 +27,19 @@ try {
 }
 
 const root = process.cwd();
-const lab = join(root, "access-practice-lab");
+// ACCESS_E2E_DIST=<dist-shaped tree> runs the same flow against a bundled lab (tools/access-js-bundle-e2e.mjs): the
+// worker, shell and manifests then come from that tree and the unit pages run from chunks, not source modules.
+const DIST = process.env.ACCESS_E2E_DIST || "";
+const lab = join(DIST || root, "access-practice-lab");
 const BAND = "3-5";
 const UNIT = "growing-things";
-const manifest = (await import(`../access-practice-lab/src/offline/manifest-g${BAND}.js`)).default;
+const manifest = (
+  await import(
+    DIST
+      ? `${join(lab, "js", `manifest-g${BAND}.js`)}`
+      : `../access-practice-lab/src/offline/manifest-g${BAND}.js`
+  )
+).default;
 const unit = manifest.units[UNIT];
 const dataUrls = new Set(unit.files.map((f) => `/access-practice-lab/${f}`));
 const codeUrls = new Set(
@@ -61,7 +70,7 @@ const ok = (cond, msg) => {
 };
 
 // ── server with fault injection ───────────────────────────────────────────────
-const { server, base } = await serveAccess();
+const { server, base } = await serveAccess({ root: DIST || undefined });
 const normal = server.listeners("request")[0];
 const fault = { drop: null, tamper: new Set(), seen: [] };
 server.removeAllListeners("request");
@@ -72,7 +81,7 @@ server.on("request", (req, res) => {
   if (path === "/access-practice-lab/app-shell") {
     // Pages serves this extensionless file as HTML (functions/access-practice-lab/[[path]].js); the plain server would not.
     res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
-    return res.end(readFileSync(join(root, "access-practice-lab/app-shell")));
+    return res.end(readFileSync(join(lab, "app-shell")));
   }
   if (fault.tamper.has(path)) {
     const bytes = readFileSync(join(root, path.slice(1)));

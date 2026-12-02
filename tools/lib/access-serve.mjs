@@ -18,22 +18,32 @@ const TYPES = {
   ".webmanifest": "application/manifest+json",
 };
 
-export function serveAccess({ port = 0 } = {}) {
+/**
+ * @param {{ port?: number, root?: string }} [options] `root`: a built dist-shaped tree to serve first (the bundled lab);
+ *   anything it lacks falls back to the repository, so a trimmed fixture still finds pictures and shared chrome.
+ */
+export function serveAccess({ port = 0, root } = {}) {
+  const roots = root ? [root, REPO_ROOT] : [REPO_ROOT];
+  const locate = (p) => {
+    for (const base of roots) {
+      const file = join(base, p.endsWith("/") ? `${p}index.html` : p);
+      if (existsSync(file) && !statSync(file).isDirectory()) return file;
+      // Vite's public/ directory is served at the site root in production (fonts live in /assets/fonts).
+      const pub = join(base, "public", p);
+      if (existsSync(pub) && statSync(pub).isFile()) return pub;
+      const dirIndex = join(base, p, "index.html");
+      if (existsSync(dirIndex)) return dirIndex;
+    }
+    if (p.startsWith("/access-practice-lab/") && !/\.[a-z0-9]+$/i.test(p))
+      return join(roots[0], "access-practice-lab/index.html");
+    return null;
+  };
   const server = http.createServer((req, res) => {
     const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
-    let file = join(REPO_ROOT, p.endsWith("/") ? `${p}index.html` : p);
-    // Vite's public/ directory is served at the site root in production (fonts live in /assets/fonts).
-    const pub = join(REPO_ROOT, "public", p);
-    if (!existsSync(file) && existsSync(pub) && statSync(pub).isFile()) file = pub;
-    if (!existsSync(file) || statSync(file).isDirectory()) {
-      const dirIndex = join(REPO_ROOT, p, "index.html");
-      if (existsSync(dirIndex)) file = dirIndex;
-      else if (p.startsWith("/access-practice-lab/") && !/\.[a-z0-9]+$/i.test(p))
-        file = join(REPO_ROOT, "access-practice-lab/index.html");
-      else {
-        res.writeHead(404);
-        return res.end();
-      }
+    const file = locate(p);
+    if (!file) {
+      res.writeHead(404);
+      return res.end();
     }
     res.writeHead(200, {
       "content-type": TYPES[extname(file)] || "application/octet-stream",
