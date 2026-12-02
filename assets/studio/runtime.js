@@ -430,6 +430,8 @@
       b.addEventListener("click", () => {
         state.idx[tab] = i;
         render(tab);
+        // the chosen problem opens in the main view, not below whatever sits above it
+        $(`#stage-${tab}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
       });
       wrap.append(b);
     });
@@ -528,6 +530,7 @@
       });
     for (const b of stage.querySelectorAll("[data-read]"))
       b.addEventListener("click", () => W.StudioInsight?.read(tab));
+    W.StudioBus.emit("item", { lesson: data.lesson, mode: data.mode, tab, index: i });
   }
 
   /* ---- shell: tabs, progress, HUD, language, reset --------------------------------------------- */

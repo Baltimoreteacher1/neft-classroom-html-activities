@@ -729,7 +729,7 @@ export function buildSections(
       // The lab bench joins one section per page (Practice 4, Challenge 3). Its items carry explicit ids and are added
       // AFTER the rest are stamped, so a student's saved progress on the existing items keeps its keys.
       const bench = ld.bench ? benchItems(ld.bench)[mode] : null;
-      const benched = bench && i === (mode === "practice" ? 3 : 2);
+      const benched = bench && i === (mode === "practice" ? 3 : 2) && !ov?.practiceOnly;
       // Explore first: in Practice the lab's explore-and-write items open the studio (section 1) instead of waiting in section 4;
       // the mission stays in section 4. Their ids are unchanged, so saved progress keeps its keys.
       // A long model challenge and writing task used to precede the first short question in every

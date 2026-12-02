@@ -80,8 +80,14 @@
 
   function mountLikeTermsGuide(host) {
     let idx = 0;
+    // The guide opens with problem 1. Problems 2 and 3 open straight onto the problem; the guide stays one tap away.
+    let open = (window.StudioRT?.api?.state?.idx?.[1] ?? 0) === 0;
 
     function render() {
+      if (!open) {
+        host.innerHTML = `<button type="button" class="ep2-lt-reopen" data-lt-open>${bi("Show the picture guide", "Mostrar la guía visual")}</button>`;
+        return;
+      }
       const ex = LT_EXAMPLES[idx];
       const btns = LT_EXAMPLES.map(
         (item, i) =>
@@ -152,9 +158,20 @@
     }
 
     host.addEventListener("click", (e) => {
+      if (e.target.closest("[data-lt-open]")) {
+        open = true;
+        render();
+        return;
+      }
       const btn = e.target.closest("[data-lt]");
       if (!btn) return;
       idx = Number(btn.dataset.lt);
+      render();
+    });
+
+    window.StudioBus?.on?.("item", ({ tab, index }) => {
+      if (tab !== 1) return;
+      open = index === 0;
       render();
     });
 
