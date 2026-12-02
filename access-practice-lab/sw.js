@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "1be55208b262";
+const BUILD_HASH = "5367a2a0cf5c";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=7de3bf",
   "/access-practice-lab/home.css?v=4414b4",
@@ -26,7 +26,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/keep-in-view.js?v=88f120",
   "/access-practice-lab/src/components.js?v=d7e010",
   "/access-practice-lab/src/grade.js?v=84bc1f",
-  "/access-practice-lab/src/util.js?v=b21e88",
+  "/access-practice-lab/src/util.js?v=865fb8",
   "/access-practice-lab/src/bands.js?v=340c94",
   "/access-practice-lab/src/grade-focus.js?v=196386",
   "/access-practice-lab/src/recorder.js?v=9a7c91",
@@ -124,7 +124,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/road-week.js?v=24f107",
   "/access-practice-lab/src/family/plan.js?v=fe5c5c",
   "/access-practice-lab/src/home-registry.js?v=54ef9d",
-  "/access-practice-lab/src/views/home-panels.js?v=4da141",
+  "/access-practice-lab/src/views/home-panels.js?v=da5d5a",
   "/access-practice-lab/src/practice-report.js?v=afae89",
   "/access-practice-lab/src/views/home-start.js?v=6bf657",
   "/access-practice-lab/src/journey/ui/pages-hero.js?v=ddd28b",
@@ -1073,8 +1073,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/mls/wordlab-terms-es.js?v=41769b",
   "/access-practice-lab/src/mls/wordlab.js?v=0f0c47",
   "/access-practice-lab/src/model-student-ui.js?v=76254c",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=9de7fe",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=e82eac",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=e2eba9",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=d958f9",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4d",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0e",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc270",
@@ -1588,7 +1588,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/reality.js?v=aa6a09",
   "/access-practice-lab/src/views/retell.js?v=fea821",
   "/access-practice-lab/src/views/road.js?v=e614b9",
-  "/access-practice-lab/src/views/room.js?v=427369",
+  "/access-practice-lab/src/views/room.js?v=bdf819",
   "/access-practice-lab/src/views/roundtable.js?v=1758a9",
   "/access-practice-lab/src/views/scaffold-tools.js?v=51fd04",
   "/access-practice-lab/src/views/scaffold.js?v=b90f04",
