@@ -172,6 +172,20 @@ function partSwitcherBar(id, isPart2) {
   </nav>`;
 }
 
+function versionSwitcherBar(id, challenge) {
+  return `  <nav class="ep2-version-bar" aria-label="Practice version">
+    <div class="ep2-version-inner">
+      <span class="ep2-version-label">${bi("Choose your version:", "Elige tu versión:")}</span>
+      <a class="ep2-version-btn${!challenge ? " is-active" : ""}" href="/math/practice-studio/${id}/"${!challenge ? ' aria-current="page"' : ""}>
+        <span aria-hidden="true">📘</span> ${bi("Regular (ESOL-Friendly)", "Regular (con apoyo)")}
+      </a>
+      <a class="ep2-version-btn${challenge ? " is-active" : ""}" href="/math/practice-studio/${id}/challenge/"${challenge ? ' aria-current="page"' : ""}>
+        <span aria-hidden="true">🚀</span> ${bi("Challenge", "Reto")}
+      </a>
+    </div>
+  </nav>`;
+}
+
 function expressionPartsModel() {
   return `<section class="expression-parts" aria-labelledby="parts-title">
       <div class="parts-heading"><span class="parts-kicker">SEE THE IDEA <span lang="es">· MIRA LA IDEA</span></span><h2 id="parts-title">One expression, three parts</h2><p id="parts-intro">Each pouch has <strong>4 pencils</strong>. There are <strong>6 extra pencils</strong>. The number of pouches can change.</p><p id="parts-intro-es" class="t-es" lang="es">Cada bolsa tiene <strong>4 lápices</strong>. Hay <strong>6 lápices extra</strong>. El número de bolsas puede cambiar.</p></div>
@@ -246,8 +260,11 @@ export function pageFor({
   const challenge = mode === "challenge";
   const isPart2 = !challenge && part2 && !!ld.focusPracticePart2;
   const hasPartSwitcher = !challenge && !!ld.focusPracticePart2;
+  const hasVersionBar = !!ld.versionBar;
+  const hasEquivPart2 = !!ld.equivPart2;
   const title =
     (isPart2 && ld.focusPracticePart2?.title) ||
+    ld.titleOverride ||
     (!challenge && ld.focusPractice?.title) ||
     cfg.title ||
     `Lesson ${id}`;
@@ -306,16 +323,24 @@ export function pageFor({
         <summary><span class="world-glyph" aria-hidden="true">${world.emoji}</span><span class="mission-title">${bi("Mission", "Misión")} · ${bi(world.name, world.nameEs)}${challenge ? ` · ${bi("night shift", "turno de noche")}` : ""}</span></summary>
         <div class="mission-body"><p class="mission-tag">${esc(world.tag)}<span class="es-text" lang="es">${esc(world.tagEs)}</span></p><p>${esc(story)}</p><p class="es-text" lang="es">${esc(storyEs)}</p></div>
     </details>`;
-  const tabs = sections
-    .map((s, i) => {
-      const isOpt = !!s.optional;
-      const optPrefix = isOpt ? `${bi("Optional", "Opcional")} · ` : "";
-      return `      <button type="button" class="tab-btn${isOpt ? " tab-opt" : ""}" role="tab" id="tab-${i + 1}" aria-selected="${i === 0}" aria-controls="panel-${i + 1}" tabindex="${i === 0 ? 0 : -1}" data-tab="${i + 1}">
+  const totalStages = sections.length + (hasEquivPart2 ? 1 : 0);
+  const gamesTabBtn = hasEquivPart2
+    ? `\n      <button type="button" class="tab-btn tab-opt tab-games" role="tab" id="tab-6" aria-selected="false" aria-controls="panel-6" tabindex="-1" data-tab="6">
+        <span class="tab-badge" id="badge-6">🎮</span>
+        <span class="tab-text"><span class="tab-name">${bi("Games & Fun", "Juegos y diversión")}</span><span class="tab-desc">${bi("4 interactive math games", "4 juegos interactivos")}</span></span>
+      </button>`
+    : "";
+  const tabs =
+    sections
+      .map((s, i) => {
+        const isOpt = !!s.optional;
+        const optPrefix = isOpt ? `${bi("Optional", "Opcional")} · ` : "";
+        return `      <button type="button" class="tab-btn${isOpt ? " tab-opt" : ""}" role="tab" id="tab-${i + 1}" aria-selected="${i === 0}" aria-controls="panel-${i + 1}" tabindex="${i === 0 ? 0 : -1}" data-tab="${i + 1}">
         <span class="tab-badge" id="badge-${i + 1}">${i + 1}</span>
         <span class="tab-text"><span class="tab-name">${bi(s.name, s.nameEs)}</span><span class="tab-desc">${optPrefix}${bi(s.desc, s.descEs)} (${s.items.length})</span></span>
       </button>`;
-    })
-    .join("\n");
+      })
+      .join("\n") + gamesTabBtn;
   const notesBlock = (/** @type {any[]} */ notes) => {
     if (!Array.isArray(notes) || !notes.length) return "";
     const items = notes
@@ -326,22 +351,37 @@ export function pageFor({
       .join("");
     return `<aside class="stage-notes" aria-label="Quick notes"><p class="stage-notes-title">${bi("Quick notes", "Notas rápidas")}</p><div class="stage-notes-grid">${items}</div></aside>`;
   };
-  const panels = sections
-    .map(
-      (
-        s,
-        i,
-      ) => `    <section id="panel-${i + 1}" class="tab-panel${i === 0 ? " active" : ""}" role="tabpanel" aria-labelledby="tab-${i + 1}">
-      <div class="topic-strip"><div><p class="stage-eyebrow">${bi(`Stage ${i + 1} of ${sections.length}`, `Etapa ${i + 1} de ${sections.length}`)}${s.optional ? ` · ${bi("Optional", "Opcional")}` : ""}</p><h2>${bi(s.name, s.nameEs)}</h2><p class="stage-purpose">${esc(s.p)}</p><p class="es-text" lang="es">${esc(s.pEs)}</p></div>
+  const ep2Slot = (/** @type {number} */ i) => {
+    if (!hasEquivPart2) return "";
+    if (i === 0)
+      return `\n      <div class="ep2-host" id="ep2-sandbox-host" data-ep2="sandbox" data-mode="${mode}"></div>`;
+    if (i === 2)
+      return `\n      <div class="ep2-host" id="ep2-teach-host" data-ep2="teach" data-mode="${mode}"></div>`;
+    return "";
+  };
+  const gamesPanel = hasEquivPart2
+    ? `\n\n    <section id="panel-6" class="tab-panel" role="tabpanel" aria-labelledby="tab-6">
+      <div class="topic-strip"><div><p class="stage-eyebrow">${bi(`Stage 6 of ${totalStages}`, `Etapa 6 de ${totalStages}`)} · ${bi("Games & Fun", "Juegos y diversión")}</p><h2>${bi("Equivalent Expressions Arcade", "Arcade de expresiones equivalentes")}</h2><p class="stage-purpose">Play four interactive games to master distributive property, like terms, and equivalent expressions. No timer — take your time!</p><p class="es-text" lang="es">Juega cuatro juegos interactivos para dominar la propiedad distributiva, términos semejantes y expresiones equivalentes. Sin cronómetro — ¡tómate tu tiempo!</p></div></div>
+      <div class="ep2-host" id="ep2-games-host" data-ep2="games" data-mode="${mode}"></div>
+    </section>`
+    : "";
+  const panels =
+    sections
+      .map(
+        (
+          s,
+          i,
+        ) => `    <section id="panel-${i + 1}" class="tab-panel${i === 0 ? " active" : ""}" role="tabpanel" aria-labelledby="tab-${i + 1}">
+      <div class="topic-strip"><div><p class="stage-eyebrow">${bi(`Stage ${i + 1} of ${totalStages}`, `Etapa ${i + 1} de ${totalStages}`)}${s.optional ? ` · ${bi("Optional", "Opcional")}` : ""}</p><h2>${bi(s.name, s.nameEs)}</h2><p class="stage-purpose">${esc(s.p)}</p><p class="es-text" lang="es">${esc(s.pEs)}</p></div>
         <div class="stepper-bar"><div class="dots-row" id="dots-${i + 1}" role="group" aria-label="${esc(s.name)} problems"></div></div></div>
-      ${notesBlock(s.notes)}
+      ${notesBlock(s.notes)}${ep2Slot(i)}
       <div class="stage-card" id="stage-${i + 1}"></div>
       ${WP_STEP_PANELS.includes(i) ? wordProblemsInline(id, WP_STEP_PANELS.indexOf(i)) : ""}
       ${i === sections.length - 1 ? wordProblemsCta(id, challenge ? `/math/practice-studio/${id}/challenge/` : `/math/practice-studio/${id}/`) : ""}
       ${printList(s.items)}
     </section>`,
-    )
-    .join("\n\n");
+      )
+      .join("\n\n") + gamesPanel;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -355,11 +395,13 @@ export function pageFor({
 ${assets.styles.map((u) => `  <link rel="stylesheet" href="${u}">`).join("\n")}
 ${partsModel || algExprModel ? '  <link rel="stylesheet" href="/assets/studio/expression-parts.css">' : ""}
 ${algExprModel ? '  <link rel="stylesheet" href="/assets/studio/algebraic-expressions.css">' : ""}
+${hasEquivPart2 ? '  <link rel="stylesheet" href="/assets/studio/equiv-part2.css">' : ""}
 ${NSR_HEAD}
 ${assets.scripts.map((u) => `  <script src="${u}" defer></script>`).join("\n")}
 ${wordProblemsInlineHead()}${curiosity ? `\n${curiosityPracticeHead()}` : ""}
 ${partsModel ? '  <script src="/assets/studio/expression-parts.js" defer></script>' : ""}
-${algExprModel ? '  <script src="/assets/studio/algebraic-expressions.js" defer></script>' : ""}${livingCard ? `\n  ${LIVING_SCENE_SCRIPT}` : ""}
+${algExprModel ? '  <script src="/assets/studio/algebraic-expressions.js" defer></script>' : ""}
+${hasEquivPart2 ? '  <script src="/assets/studio/equiv-part2.js" defer></script>' : ""}${livingCard ? `\n  ${LIVING_SCENE_SCRIPT}` : ""}
 </head>
 <body data-world="${esc(world.id)}" data-mode="${mode}" data-theme="light" data-chrome="${esc(world.chrome)}" data-features="insight readaloud passport calibration share">
   ${themeBoot(unit, id, challenge)}
@@ -381,7 +423,7 @@ ${algExprModel ? '  <script src="/assets/studio/algebraic-expressions.js" defer>
       </div>
     </div>
   </header>
-${hasPartSwitcher ? `\n${partSwitcherBar(id, isPart2)}\n` : ""}
+${hasPartSwitcher ? `\n${partSwitcherBar(id, isPart2)}\n` : ""}${hasVersionBar ? `\n${versionSwitcherBar(id, challenge)}\n` : ""}
   <nav class="tab-bar" aria-label="${challenge ? "Challenge" : "Practice"} sections">
     <div class="tab-list" role="tablist">
 ${tabs}

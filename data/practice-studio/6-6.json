@@ -8,30 +8,30 @@
   "challengeStoryEs": "Después del cierre, el arcade abre una Ronda Bonus secreta llena de fórmulas que se parecen pero puntúan distinto. Encuentra el contraejemplo que delata cada falsa y demuestra con una simplificación las que sí son equivalentes.",
   "stageOverrides": {
     "0": {
-      "name": "Like Terms",
-      "nameEs": "Términos semejantes",
-      "desc": "Simple notes + combine like terms",
-      "descEs": "Notas simples + combinar términos",
-      "p": "Read the quick notes, then practice sorting and combining like terms.",
-      "pEs": "Lee las notas rápidas y luego practica cómo clasificar y combinar términos semejantes.",
+      "name": "Distributive & Like Terms",
+      "nameEs": "Distributiva y términos semejantes",
+      "desc": "Notes, sandbox + combine & distribute",
+      "descEs": "Notas, laboratorio + combinar y distribuir",
+      "p": "Start here: review the distributive property and combining like terms, try the step-by-step sandbox, then practice.",
+      "pEs": "Empieza aquí: repasa la propiedad distributiva y combinar términos semejantes, prueba el laboratorio paso a paso y luego practica.",
       "notes": [
         {
-          "h": "1. Same variable, same power",
-          "hEs": "1. Misma variable, misma potencia",
-          "b": "Like terms have the exact same letter part (4x and 3x), or are both plain numbers (5 and 2). 4x and 4 are NOT like terms.",
-          "bEs": "Los términos semejantes tienen la misma parte literal (4x y 3x), o ambos son números solos (5 y 2). 4x y 4 NO son semejantes."
+          "h": "1. Distributive Property (Multiply every term inside)",
+          "hEs": "1. Propiedad distributiva (Multiplica cada término adentro)",
+          "b": "Multiply the outside number by BOTH terms inside: 3(x + 4) = 3x + 12 (never 3x + 4).",
+          "bEs": "Multiplica el número de afuera por AMBOS términos adentro: 3(x + 4) = 3x + 12 (nunca 3x + 4)."
         },
         {
-          "h": "2. Add or subtract coefficients only",
-          "hEs": "2. Suma o resta solo los coeficientes",
-          "b": "Keep the variable the same: 4x + 3x = 7x (never 7x²). Plain numbers stay separate: 5n + 2 + 3n = 8n + 2.",
-          "bEs": "Conserva la variable igual: 4x + 3x = 7x (nunca 7x²). Los números solos quedan aparte: 5n + 2 + 3n = 8n + 2."
+          "h": "2. Combine Like Terms (Same letter, same power)",
+          "hEs": "2. Combina términos semejantes (Misma letra, misma potencia)",
+          "b": "Add or subtract coefficients of like terms: 4x + 3x = 7x. Plain numbers stay separate: 5n + 2 + 3n = 8n + 2.",
+          "bEs": "Suma o resta los coeficientes de términos semejantes: 4x + 3x = 7x. Los números solos quedan aparte: 5n + 2 + 3n = 8n + 2."
         },
         {
-          "h": "3. Keep the sign in front",
-          "hEs": "3. Conserva el signo de adelante",
-          "b": "Each term carries the + or − right before it, and a lone letter means 1: 8y − 3y + 2 = 5y + 2, and 5n + n = 6n.",
-          "bEs": "Cada término lleva el + o − justo antes, y una letra sola vale 1: 8y − 3y + 2 = 5y + 2, y 5n + n = 6n."
+          "h": "3. Use Both Together (Distribute first, then combine)",
+          "hEs": "3. Úsalas juntas (Distribuye primero, luego combina)",
+          "b": "First multiply out parentheses, then combine like terms: 2(x + 3) + 4x = 2x + 6 + 4x = 6x + 6.",
+          "bEs": "Primero quita el paréntesis multiplicando y luego combina términos semejantes: 2(x + 3) + 4x = 2x + 6 + 4x = 6x + 6."
         }
       ],
       "appendItems": [
@@ -42,18 +42,23 @@
         },
         {
           "k": "gen",
+          "g": "distribute",
+          "level": 1
+        },
+        {
+          "k": "gen",
           "g": "combineLikeTerms",
           "level": 2
         }
       ]
     },
     "1": {
-      "name": "Properties & Distribute",
-      "nameEs": "Propiedades y distributiva",
-      "desc": "Match properties + use distributive",
-      "descEs": "Emparejar propiedades y distributiva",
-      "p": "Match algebraic expressions to the commutative, associative, or distributive property, then practice using the distributive property.",
-      "pEs": "Empareja expresiones algebraicas con la propiedad conmutativa, asociativa o distributiva y luego practica usar la propiedad distributiva.",
+      "name": "Build Equivalent Expressions",
+      "nameEs": "Construir expresiones equivalentes",
+      "desc": "Properties + distributive practice",
+      "descEs": "Propiedades y práctica distributiva",
+      "p": "Use the commutative, associative, and distributive properties to rewrite expressions into equivalent forms.",
+      "pEs": "Usa las propiedades conmutativa, asociativa y distributiva para reescribir expresiones en formas equivalentes.",
       "notes": [
         {
           "h": "Commutative (Order)",
@@ -264,6 +269,152 @@
             "¿Cuánto es 3 × 2n? ¿Cuánto es 3 × 5?",
             "Escribe el término con n más el número solo sin combinarlos."
           ]
+        }
+      ]
+    },
+    "2": {
+      "name": "Learn Together",
+      "nameEs": "Aprendamos juntos",
+      "desc": "Simple guide + guided practice",
+      "descEs": "Guía simple + práctica guiada",
+      "p": "Walk through the 4 simple cards together as a class, test pairs with the live plug-in tool, then try the guided problems below.",
+      "pEs": "Recorran las 4 tarjetas simples juntos en clase, prueben pares con el probador en vivo y luego hagan los problemas guiados de abajo.",
+      "prependItems": [
+        {
+          "k": "sort",
+          "q": "Sort each pair of expressions: are they Equivalent (always equal) or Not Equivalent?",
+          "qEs": "Clasifica cada par de expresiones: ¿son Equivalentes (siempre iguales) o No equivalentes?",
+          "bins": [
+            {
+              "l": "Equivalent (same value)",
+              "lEs": "Equivalentes (mismo valor)"
+            },
+            {
+              "l": "Not Equivalent (trap!)",
+              "lEs": "No equivalentes (¡trampa!)"
+            }
+          ],
+          "cards": [
+            {
+              "t": "3(x + 2) and 3x + 6",
+              "tEs": "3(x + 2) y 3x + 6",
+              "b": 0
+            },
+            {
+              "t": "4x + 2x and 6x",
+              "tEs": "4x + 2x y 6x",
+              "b": 0
+            },
+            {
+              "t": "2(n + 5) + n and 3n + 10",
+              "tEs": "2(n + 5) + n y 3n + 10",
+              "b": 0
+            },
+            {
+              "t": "3(x + 2) and 3x + 2",
+              "tEs": "3(x + 2) y 3x + 2",
+              "b": 1
+            },
+            {
+              "t": "2x + 3 and 5x",
+              "tEs": "2x + 3 y 5x",
+              "b": 1
+            },
+            {
+              "t": "4n + 5 and 9n",
+              "tEs": "4n + 5 y 9n",
+              "b": 1
+            }
+          ],
+          "x": "Equivalent pairs simplify to the exact same expression: 3(x + 2) = 3x + 6, 4x + 2x = 6x, and 2(n + 5) + n = 2n + 10 + n = 3n + 10. The traps either forget to multiply the second term (3x + 2) or combine unlike terms (2x + 3 ≠ 5x, 4n + 5 ≠ 9n).",
+          "xEs": "Los pares equivalentes se simplifican exactamente a la misma expresión: 3(x + 2) = 3x + 6, 4x + 2x = 6x y 2(n + 5) + n = 3n + 10. Las trampas olvidan multiplicar el segundo término o combinan términos que no son semejantes.",
+          "h": [
+            "Distribute parentheses first, then combine like terms.",
+            "If you are unsure, plug in x = 2 to both expressions and see if they give the same number!",
+            "Remember: a plain number like 3 or 5 cannot combine with an x or n term."
+          ],
+          "hEs": [
+            "Distribuye los paréntesis primero y luego combina términos semejantes.",
+            "Si tienes duda, sustituye x = 2 en ambas expresiones y mira si dan el mismo número.",
+            "Recuerda: un número solo como 3 o 5 no se puede combinar con un término con x o n."
+          ]
+        },
+        {
+          "k": "num",
+          "q": "Find the missing number to make the expressions equivalent: 3(x + ___) = 3x + 15",
+          "qEs": "Encuentra el número que falta para que las expresiones sean equivalentes: 3(x + ___) = 3x + 15",
+          "a": 5,
+          "u": "",
+          "x": "3 times 5 equals 15, so 3(x + 5) = 3x + 15.",
+          "xEs": "3 por 5 es igual a 15, así que 3(x + 5) = 3x + 15.",
+          "h": [
+            "The outside 3 multiplies both x and the missing number.",
+            "Ask yourself: 3 times what number equals 15?",
+            "Divide 15 by 3 to find the missing number."
+          ],
+          "hEs": [
+            "El 3 de afuera multiplica tanto a la x como al número que falta.",
+            "Pregúntate: ¿3 por qué número da 15?",
+            "Divide 15 entre 3 para hallar el número que falta."
+          ]
+        }
+      ]
+    },
+    "3": {
+      "name": "Practice Lab",
+      "nameEs": "Laboratorio de práctica",
+      "desc": "Interactive mix + fresh problems",
+      "descEs": "Mezcla interactiva + problemas nuevos",
+      "p": "Practice identifying equivalent expressions with matching, plug-in testing, algebra tiles, and fresh numbers every time.",
+      "pEs": "Practica identificar expresiones equivalentes con emparejamiento, pruebas con números, fichas algebraicas y números nuevos cada vez.",
+      "prependItems": [
+        {
+          "k": "match",
+          "q": "Match each expression (distribute and combine!) to its equivalent simplified twin.",
+          "qEs": "Empareja cada expresión (¡distribuye y combina!) con su gemela equivalente simplificada.",
+          "pairs": [
+            {
+              "l": "2(x + 4) + 3x",
+              "lEs": "2(x + 4) + 3x",
+              "r": "5x + 8",
+              "rEs": "5x + 8"
+            },
+            {
+              "l": "3(n + 2) + 4",
+              "lEs": "3(n + 2) + 4",
+              "r": "3n + 10",
+              "rEs": "3n + 10"
+            },
+            {
+              "l": "4(x + 1) + 2x",
+              "lEs": "4(x + 1) + 2x",
+              "r": "6x + 4",
+              "rEs": "6x + 4"
+            },
+            {
+              "l": "5(y + 3) − 2y",
+              "lEs": "5(y + 3) − 2y",
+              "r": "3y + 15",
+              "rEs": "3y + 15"
+            }
+          ],
+          "x": "Distribute first, then combine like terms: 2(x + 4) + 3x = 2x + 8 + 3x = 5x + 8; 3(n + 2) + 4 = 3n + 6 + 4 = 3n + 10; 4(x + 1) + 2x = 4x + 4 + 2x = 6x + 4; 5(y + 3) − 2y = 5y + 15 − 2y = 3y + 15.",
+          "xEs": "Distribuye primero y luego combina términos semejantes: 2(x + 4) + 3x = 5x + 8; 3(n + 2) + 4 = 3n + 10; 4(x + 1) + 2x = 6x + 4; 5(y + 3) − 2y = 3y + 15.",
+          "h": [
+            "Step 1: Multiply the outside number into the parentheses.",
+            "Step 2: Combine the variable terms together or the plain numbers together.",
+            "For 2(x + 4) + 3x: 2x + 8 + 3x gives 5x + 8."
+          ],
+          "hEs": [
+            "Paso 1: Multiplica el número de afuera por cada término del paréntesis.",
+            "Paso 2: Combina los términos con variable o los números solos.",
+            "En 2(x + 4) + 3x: 2x + 8 + 3x da 5x + 8."
+          ]
+        },
+        {
+          "k": "act",
+          "kind": "plug",
+          "level": 1
         }
       ]
     }
@@ -1733,6 +1884,51 @@
         "¿Una coincidencia en un valor prueba que las expresiones siempre coinciden?",
         "¿Qué mostraría que dos expresiones NO son equivalentes?"
       ]
+    }
+  },
+  "titleOverride": "6-6 Part 2: Equivalent Algebraic Expressions",
+  "versionBar": true,
+  "equivPart2": true,
+  "challengeStageOverrides": {
+    "0": {
+      "name": "Distributive & Like Terms",
+      "nameEs": "Distributiva y términos semejantes",
+      "desc": "Sandbox + harder skill ladder",
+      "descEs": "Laboratorio + escalera de reto",
+      "p": "Warm up with the distributive + like terms sandbox, then climb the harder skill ladder.",
+      "pEs": "Calienta con el laboratorio de distributiva y términos semejantes, luego sube la escalera de reto."
+    },
+    "1": {
+      "name": "Multi-Step Equivalence",
+      "nameEs": "Equivalencia de varios pasos",
+      "desc": "Distribute, combine & prove",
+      "descEs": "Distribuye, combina y demuestra",
+      "p": "Tackle multi-step expressions with double distributing, subtraction traps, and reverse distributing.",
+      "pEs": "Resuelve expresiones de varios pasos con doble distributiva, trampas de resta y factorización."
+    },
+    "2": {
+      "name": "Learn Together & Lab",
+      "nameEs": "Aprendamos juntos y laboratorio",
+      "desc": "Walkthrough + hands-on model",
+      "descEs": "Guía en clase + modelo interactivo",
+      "p": "Review the 4 simple cards together, test expressions live, then solve the hands-on model missions.",
+      "pEs": "Repasen las 4 tarjetas simples juntos, prueben expresiones en vivo y luego resuelvan las misiones del modelo."
+    },
+    "3": {
+      "name": "Find & Fix Traps",
+      "nameEs": "Encuentra y corrige trampas",
+      "desc": "Error analysis & counterexamples",
+      "descEs": "Análisis de errores y contraejemplos",
+      "p": "Spot subtle algebraic errors and find counterexamples that prove two expressions are not equivalent.",
+      "pEs": "Detecta errores algebraicos sutiles y encuentra contraejemplos que demuestren cuando no son equivalentes."
+    },
+    "4": {
+      "name": "Prove Your Understanding",
+      "nameEs": "Demuestra tu comprensión",
+      "desc": "Challenge mastery check",
+      "descEs": "Revisión de dominio del reto",
+      "p": "Show mastery of equivalent algebraic expressions on these Challenge problems.",
+      "pEs": "Demuestra tu dominio de expresiones algebraicas equivalentes en estos problemas de reto."
     }
   }
 }

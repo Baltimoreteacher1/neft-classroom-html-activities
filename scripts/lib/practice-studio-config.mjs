@@ -713,7 +713,10 @@ export function buildSections(
         ],
       };
       const sectionLabels = STAGES[mode];
-      const ov = mode === "practice" ? ld.stageOverrides?.[String(i)] : null;
+      const ov =
+        mode === "practice"
+          ? ld.stageOverrides?.[String(i)]
+          : ld.challengeStageOverrides?.[String(i)] || null;
       const nm = sectionLabels[i] || world.sections[mode][i];
       const baseItems = [
         ...(Array.isArray(ov?.prependItems) ? ov.prependItems : []),
