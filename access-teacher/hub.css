@@ -1350,3 +1350,32 @@ body.th-body .lab-main {
   .th-teach-jump a { min-height: auto; }
   .th-teach-live > summary { align-items: start; }
 }
+
+/* Keep every teacher navigation item available at phone widths. */
+@media (max-width: 759px) {
+  .th-body .th-sitenav {
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow-x: visible;
+    row-gap: .15rem;
+  }
+  .th-body .th-sitenav a {
+    flex: 0 0 auto;
+  }
+  .th-views-list {
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow-x: visible;
+    padding-block: .2rem;
+  }
+  .th-views-list [role="tab"] {
+    min-height: 2.75rem;
+    padding-inline: .7rem;
+    white-space: normal;
+  }
+}
+
+/* The name-wheel labels belong to an optional dock and should not be exposed while it is closed. */
+#thUtilityDock details:not([open]) #udWheelGroup text {
+  display: none;
+}
