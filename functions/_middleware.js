@@ -27,7 +27,7 @@ import {
 import { EXACT, PREFIX } from "./_lib/redirect-map.js";
 import { isStudiosRequest, proxyStudios } from "./_lib/studios-proxy.js";
 import { hasValidSession, mintSessionCookie } from "./_lib/teacher-session.js";
-import { isTeacherSurface as isTeacherPath } from "./_lib/teacher-surface.js";
+import { isAnswerKeyPage, isTeacherSurface as isTeacherPath } from "./_lib/teacher-surface.js";
 
 // Resolve a path against the generated redirect map. Returns a Response or null.
 //
@@ -238,7 +238,8 @@ async function handle(context) {
   }
 
   // thelanguagepage.com is open for now: its teacher pages skip the password (see LAB_HOST_OPEN).
-  if (lab?.kind === "serve" && LAB_HOST_OPEN && isTeacherSurface)
+  // The Visual Vocabulary answer keys are the exception: they keep the password here too (isAnswerKeyPage).
+  if (lab?.kind === "serve" && LAB_HOST_OPEN && isTeacherSurface && !isAnswerKeyPage(p))
     return privateTeacherResponse(next);
 
   // Public pages remain open when the gate is unavailable. Publishing edits

@@ -121,3 +121,13 @@ export function isTeacherSurface(path) {
     p.startsWith("/admin")
   );
 }
+
+/**
+ * Printable answer-key pages that stay behind the password even where the Teacher Hub is open
+ * (thelanguagepage.com, LAB_HOST_OPEN): the Visual Vocabulary keys, `/access-teacher/packets/visual-vocab-*`
+ * (each key page and the index of keys). Everything else in /access-teacher/ keeps following the host's setting.
+ * The match is on the normalized path, so case, percent-encoding and ".." spellings of the same page are caught.
+ */
+export function isAnswerKeyPage(input) {
+  return /^\/access-teacher\/packets\/visual-vocab-[a-z0-9-]*(?:\.html)?\/?$/.test(normalizePath(input).toLowerCase());
+}
