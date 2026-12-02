@@ -114,6 +114,7 @@ import {
 import { renderStudioButtons, STUDIO_JS } from "./lib/homework-studio.mjs";
 import { STUDIO_PLUS_JS } from "./lib/homework-studio-plus-js.mjs";
 import { TONIGHT_BOOT_JS, tonightFiles } from "./lib/homework-tonight.mjs";
+import { v4Files, v4Tags } from "./lib/homework-v4.mjs";
 import { renderPrintFooter, renderProblemAsk } from "./lib/homework-v3-learn.mjs";
 import { V3_LEARN_JS } from "./lib/homework-v3-learn-assets.mjs";
 import { VOICE_JS } from "./lib/homework-voice.mjs";
@@ -183,6 +184,10 @@ const PRACTICE_REVIEW = loadPracticeReview(root);
 // Folders this generator will consider at all. `generatesFamilyHomework` then
 // decides: core lessons always, anything else only when its config opts in.
 const HOMEWORK_DIR_RE = /^[0-9][0-9a-z-]*$/;
+/** Spanish lesson titles (the same file the hero reads), for the Studio 4.0 trophy cubes. */
+const V4_TITLES_ES = JSON.parse(
+  readFileSync(join(root, "data", "family-homework-titles-es.json"), "utf8"),
+);
 
 function esc(s) {
   return String(s ?? "")
@@ -4540,6 +4545,7 @@ if (document.readyState === "loading") {
 </script>
 <script type="module" src="/assets/homework-lesson-models.js"></script>
 <script type="module" src="/curriculum/family-connections/shared/family-shell.js"></script>
+${v4Tags({ id: lessonId, unit: unitNum, title, titleEs: V4_TITLES_ES[lessonId] || title, vocabUrl: vocabDataUrl })}
 <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
   <script src="/shared/save-resume/save-resume-engine.js?v=20260714-v2" defer></script>
   <!-- nsr-injected:end -->
@@ -4677,7 +4683,7 @@ function main() {
       sharedVocabEntries(),
     );
     Object.assign(sharedFiles, split.files);
-    Object.assign(sharedFiles, radarAssets(id)?.files, tonightFiles());
+    Object.assign(sharedFiles, radarAssets(id)?.files, tonightFiles(), v4Files());
     const normalizedHtml = split.html;
     // --check: report drift, write nothing. This page does NOT run in
     // `npm run build`, so it rots whenever a config field it renders is added
