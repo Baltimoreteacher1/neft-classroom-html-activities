@@ -287,7 +287,7 @@ export function shortcutsHTML(I, band = "6-8") {
  * below it behind "More ways to practice" (home.js). `data` carries what home.js already loaded.
  */
 export function startHTML(I, ctx, data) {
-  const { band, available, focusCounts, target, missions, resume, dueCount } = data;
+  const { band, available, focusCounts, target, missions, resume, dueCount, nextStep = "" } = data;
   return html`<section class="lph" aria-labelledby="lphTitle">
     <div class="lph-intro">
       <p class="lph-label">${I.T("Students", "Estudiantes")}</p>
@@ -296,14 +296,17 @@ export function startHTML(I, ctx, data) {
         ${I.T("Listening, reading, speaking and writing for multilingual learners. No timers. Your work saves on this device.", "Escuchar, leer, hablar y escribir para estudiantes multilingües. Sin cronómetros. Tu trabajo se guarda en este dispositivo.")}
       </p>
     </div>
-    <div class="lph-student">${frontDoorHTML(I, { target, missions, resume, dueCount })}</div>
+    <div class="lph-student">
+      <div id="lphNextHost" data-nsr-ignore aria-live="polite">${nextStep}</div>
+      ${frontDoorHTML(I, { target, missions, resume, dueCount })}
+    </div>
     <div class="lph-grade">${rulerHTML(I, ctx, band, available, focusCounts)}</div>
     ${(() => {
       const rec = recommendNextUnitSync(band);
       if (!rec?.unit) return "";
-      return html`<div class="panel" style="margin-top:.85rem;background:#eaf4f4;border:1.5px solid #1fa6a2;">
+      return html`<div class="panel lph-rec">
         <p class="eyebrow">${I.T("Next Recommended Unit", "Siguiente unidad recomendada")}</p> <!-- ES-REVIEW -->
-        <p style="margin:.25rem 0;"><strong><a href="${BASE}/guided-units/${rec.unit.id}?grades=${band}">${I.T(...rec.unit.title)}</a></strong> — <span class="fine">${I.T(rec.reasonEn, rec.reasonEs)}</span></p>
+        <p class="lph-rec-line"><strong><a href="${BASE}/guided-units/${rec.unit.id}?grades=${band}">${I.T(...rec.unit.title)}</a></strong> — <span class="fine">${I.T(rec.reasonEn, rec.reasonEs)}</span></p>
       </div>`;
     })()}
     ${shortcutsHTML(I, band)}

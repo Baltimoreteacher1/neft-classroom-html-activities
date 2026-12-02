@@ -13,6 +13,7 @@ import {
   formatDate,
   html,
   icon,
+  storage,
   testingWindowPhase,
   raw,
 } from "../util.js";
@@ -283,12 +284,16 @@ export async function render(ctx) {
     ensureStylesheet("subjects.css"),
   ]);
   if (band === "3-5" || band === "6-8") await ensureStylesheet("home-language-move.css");
+  // A learner who joined a class sees the next assigned step on the home. Device-only read; a failure leaves the tile out.
+  const nextStep = storage.get("accessPracticeLabClass:v1:link")
+    ? await import("../class/next-step-ui.js").then(async (m) => m.nextStepHTML(I, await m.loadNextStep())).catch(() => "")
+    : "";
   return {
     title: "",
     html: html`${audienceHTML(I, {
       grades: band,
       shortcuts: continueShortcuts({ band, practiceHref: target.kind !== "start" && !target.href.startsWith("#") ? target.href : "" }),
-    })}${startHTML(I, ctx, { band, available: ctx.bands, focusCounts, target, missions, resume, dueCount: due.length })}
+    })}${startHTML(I, ctx, { band, available: ctx.bands, focusCounts, target, missions, resume, dueCount: due.length, nextStep })}
       ${languageMoveHTML(I, band)}
       ${subjectBandHTML(I, band)}
       ${jumpIn}
@@ -651,12 +656,17 @@ export async function render(ctx) {
 
 // Class-first save (class/join-prompt.js): loaded after render so the home page never waits on it.
 let joinPrompt = null;
+let nextStepUi = null;
 export function mount(root, ctx) {
   mountLanguageMove(root, i18nFor(ctx), ctx.band);
+  if (root.querySelector("#lphNextHost") && storage.get("accessPracticeLabClass:v1:link")) import("../class/next-step-ui.js").then((m) => { nextStepUi = m; m.mountNextStep(root, ctx); }).catch(() => {});
   const host = root.querySelector("#labJoinPrompt");
   if (host) import("../class/join-prompt.js").then((m) => { joinPrompt = m; m.mountJoinPrompt(host, ctx); }).catch(() => {});
 }
-export const unmount = () => joinPrompt?.unmountJoinPrompt();
+export const unmount = () => {
+  joinPrompt?.unmountJoinPrompt();
+  nextStepUi?.unmountNextStep();
+};
 
 export function onClick(e, ctx) {
   const pillarBtn = e.target.closest?.("[data-tlp-pillar]");

@@ -42,20 +42,27 @@ const loadReads = async () => {
   if (!reads) reads = await fetch(READS_URL).then((r) => (r.ok ? r.json() : Promise.reject(new Error("read-alouds unavailable"))));
   return reads.items || [];
 };
-async function planFor(band, date) {
+/**
+ * The date's talk card, five words and five-minute activity for a band. Pure: `table` is the Talk Table and `activities`
+ * the band's rows. "5 minutes tonight" (family/tonight.js) uses this too, so the two never disagree about a day.
+ */
+export function pickPlan(band, date, { table, activities = [] }) {
   const key = `${band}:${asDate(date)}`;
-  const table = (talk ||= await loadTalkTable());
   const talkBand = table.bands[band] || table.bands["3-5"] || table.bands.K;
-  const talkPool = Object.values(talkBand).flat();
-  const talkCard = oneOf(talkPool, `${key}:talk`);
-  const activities = await bandRows(band).catch(() => []);
+  const talk = oneOf(Object.values(talkBand).flat(), `${key}:talk`);
   const short = activities.filter((r) => r.minutes <= 5);
   const activity = oneOf(short.length ? short : activities, `${key}:activity`);
+  return { date: asDate(date), talk, words: wordsFor(band, date, talkBand), activity };
+}
+async function planFor(band, date) {
+  const table = (talk ||= await loadTalkTable());
+  const activities = await bandRows(band).catch(() => []);
+  const plan = pickPlan(band, date, { table, activities });
   spanishGuide ||= await loadEsGuide().catch(() => ({}));
-  if (activity) activity.esTitle = spanishGuide[activity.id]?.skill || spanishGuide[activity.id]?.directions || "";
+  if (plan.activity) plan.activity.esTitle = spanishGuide[plan.activity.id]?.skill || spanishGuide[plan.activity.id]?.directions || "";
   const shelf = (await loadReads()).filter((r) => ["fiction", "nonfiction", "poetry", "play"].includes(r.kind));
-  const read = oneOf(shelf, `${key}:read`);
-  return { date: asDate(date), talk: talkCard, words: wordsFor(band, date, talkBand), activity, read };
+  const read = oneOf(shelf, `${band}:${asDate(date)}:read`);
+  return { ...plan, read };
 }
 const text = (pair, lang) => (Array.isArray(pair) ? pair[lang === "es" ? 1 : 0] : pair?.[lang] || pair?.en) || "";
 const dayLabel = (date, lang) => new Intl.DateTimeFormat(lang === "es" ? "es" : "en", { weekday: "long", month: "short", day: "numeric" }).format(date);

@@ -103,6 +103,7 @@ export async function render(ctx, I, extras = {}) {
         <p>${I.T("Take a short guided tour, explore what your child will practice, and get a free home-practice starter kit.", "Haga un recorrido guiado, conozca las actividades que puede practicar su hijo o hija y obtenga un kit gratuito para practicar en casa.")}</p>
         <a class="btn btn-primary btn-big" href="${BASE}/family-tour/?grades=${band}&lang=${I.spanish ? "es" : "en"}">${I.T("Start Family Tour", "Comenzar el recorrido familiar")}${icon("arrow-right")}</a>
       </section>` : ""}
+      ${extras.tonight || ""}
       <section class="fam-steps-intro fam-path" id="famSteps" aria-labelledby="famStepsTitle" tabindex="-1">
         <div class="fam-path-head">
           <p class="atlas-eyebrow">${QUAD} ${I.T("Start with five minutes", "Empiecen con cinco minutos")}</p>

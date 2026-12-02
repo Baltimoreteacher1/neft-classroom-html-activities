@@ -60,6 +60,8 @@ export const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ES
 /** Tagged template: interpolations are escaped unless wrapped with raw(). */
 const RAW = Symbol("raw");
 export const raw = (html) => ({ [RAW]: String(html ?? "") });
+/** The markup string inside raw()/html`` output, for code that fills a node after mount. */
+export const rawText = (value) => (value && typeof value === "object" && RAW in value ? value[RAW] : "");
 /** Inline SVG icon from the shared sprite (pictures/ui-icons.svg). Decorative by default. */
 export const icon = (name, cls = "") =>
   raw(

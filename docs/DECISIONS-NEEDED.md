@@ -35,3 +35,19 @@ The feature behind each was built so it works without the decision (local-only, 
 - The family meeting scheduler holds guardian names and emails in one JSON row with no per-family delete and no retention. Options: (a) add an expiry that drops requests older than 90 days (a handler change, no migration); (b) add a teacher-key `DELETE` for one request; (c) both. Recommendation: (c).
 - `showcase_items` deletes are soft (`state='removed'`), so a removed student submission stays in the table. Recommendation: hard delete on teacher remove.
 - Receipts for roster deletions are recorded as class-scope receipts under the roster code, because `privacy_deletion_receipt.scope_type` only allows `class` and `student` and a migration was out of scope. Optional: a migration adding `roster` as a scope type.
+||||||| parent of 383eb55f2b (feat(practice): next-step tile, repeat-mistake nudge and 5-minutes-tonight family card)
+## D-P3a. Release Scaffold Studio to students (not flipped)
+- State: `access-practice-lab/content/scaffold/release.json` still has `studentRelease: false`. Its two pilot units need human content approval first (`tools/validate-scaffold-content.mjs` fails the build on unapproved content). Phase 3 did not change the flag.
+- Deferred with it: fading scaffolds in item practice (audit D-a). `suggestStep` in `scaffold/fading.js` has no caller and the Studio is the place it belongs, so building a second fading path now would leave two. The Quest ladder already fades for students today.
+- Also deferred: the speaking flow (audit D-b). It already records, plays back, self-checks and keeps takes on the device. The remaining gap, teacher visibility of rubric and self-check, needs a new `SUMMARY_FIELDS` field, which is new data sent to the server.
+- Options: (a) a teacher approves the two pilot units, then flip `studentRelease`; (b) keep it teacher-and-preview only.
+- Recommendation: (a) after you read the two pilot units. Then wire `suggestStep` into the Studio's start step.
+
+## D-P3b. Review the wording of the repeat-mistake nudge
+- State: after the same kind of wrong answer twice in one practice session, the lab shows one plain sentence and a button for the item's next support (`access-practice-lab/src/acc/feedback/miss-feedback.js`, `FAMILIES`). The five sentences are lab-team wording, not item-author text, and have had no human review. Tags with no matching family get a generic sentence (about half of the 200 bank tags). The sentences are English only and marked `lang="en"`.
+- Options: (a) you read the five lines and the generic one and edit them; (b) have item authors write a line per tag.
+- Recommendation: (a) now. (b) only if you want per-tag nudges; it is 200 short lines.
+
+## D-P3c. Spanish drafts added in Phase 3
+- State: Spanish headings and labels on the "Your next step" tile (`class/next-step-ui.js`) and the "5 minutes tonight" card (`family/tonight.js`) are a machine-assisted draft with an `ES-REVIEW` marker. The card's talk prompt, sentence start and Spanish activity title are existing authored text (Talk Table, `es-guide.json`), which carry their own "needs native review" notes.
+- Recommendation: add both files to the next native-speaker review pass.

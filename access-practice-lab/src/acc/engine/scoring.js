@@ -61,7 +61,4 @@ export function scoreItem(item, response) {
 }
 const verdict = (ok) => ({ status: ok ? "correct" : "incorrect", correct: ok });
 
-/** The distractor note for a wrong multiple-choice / listening answer, if the author wrote one. */
-export const distractorNote = (item, response) => item.distractors?.[response] ?? null;
-
 export const wordCount = (text) => (String(text || "").trim().match(/[\p{L}\p{N}'’-]+/gu) || []).length;

@@ -17,6 +17,7 @@ import { loadLedger } from "../lang/ledger.js";
 import { allRecords, isActivityComplete, practiceDays, PREFIX, importProgressData } from "../store.js";
 import { safeJson, storage } from "../util.js";
 import { explainDone } from "./assign-explain.js";
+import { loadAssignments, saveAssignments } from "./next-step.js";
 import { applyClassSupport, clearClassSupport } from "./support.js";
 
 export { LINK_KEY };
@@ -89,11 +90,15 @@ export function languageSummary({ assignmentIds = [], now = Date.now() } = {}) {
 
 let sync = null;
 let unsubscribe = null;
-let assignments = [];
-/** The class's current assignments (from /info), so the summary can say which are done. */
+/** The class's assignments. Starts from the copy kept on this device, so a reload before the first sync still knows them. */
+let assignments = loadAssignments(loadLink()?.code, storage);
+/** The class's current assignments (from /info), so the summary can say which are done. Also kept on this device (next-step.js). */
 export const setAssignments = (list) => {
   assignments = Array.isArray(list) ? list : [];
+  saveAssignments(loadLink()?.code, assignments, storage);
 };
+/** The assignments last seen for this device's class: live copy first, then the saved one. */
+export const currentAssignments = () => (assignments.length ? assignments : loadAssignments(loadLink()?.code, storage));
 const isProgressKey = (key) => key.startsWith(`${PREFIX}:`);
 
 /**
@@ -160,5 +165,6 @@ export async function refreshClassSupport(link = loadLink(), fetchImpl = (...a) 
 export function leaveClass() {
   stopSync();
   saveLink(null);
+  setAssignments([]);
   clearClassSupport();
 }

@@ -2,7 +2,8 @@
 // Drives an AssessmentSession; every state change goes through the session, so a reload restores exactly what was on screen.
 import { fmtClock, h } from "./dom.js";
 import { FEEDBACK_NOTICE, observeWriting } from "../feedback/writing-feedback.js";
-import { distractorNote, isObjective, scoreItem, wordCount } from "./scoring.js";
+import { missNotes, nudgeFor, repeatedTag } from "../feedback/miss-feedback.js";
+import { isObjective, scoreItem, wordCount } from "./scoring.js";
 import { instruction, renderQuestion } from "./renderers.js";
 import { TIERS } from "./session.js";
 import { ACCESS_Toolbar } from "./toolbar.js";
@@ -350,13 +351,26 @@ export class AssessmentCanvas {
     this.supportBox.append(this.supportCard(got));
     this.say(`${got.label} opened.`);
   }
+  /** The repeat-mistake nudge: one plain sentence (English, no label shown) and a button for the next support on the ladder. */
+  nudgeBox(nudge) {
+    const d = this.doc;
+    const box = h(d, "div", { class: "acc-nudge" }, h(d, "p", { class: "acc-nudge-line", "data-i18n-skip": "", lang: "en", text: nudge.line }));
+    const def = TIERS.find((t) => t.tier === nudge.tier);
+    if (def) {
+      const go = h(d, "button", { type: "button", class: "acc-btn", "data-nudge-tier": String(def.tier), text: `${def.tier}. ${def.label}` });
+      go.addEventListener("click", () => this.ladder?.querySelector(`[data-support-tier="${def.tier}"]`)?.click());
+      box.append(go);
+    }
+    return box;
+  }
   renderFeedback(item, attempt) {
     const d = this.doc;
     const s = this.session;
     const score = scoreItem(item, attempt.response);
     const independent = attempt.n === 1 && attempt.tier === 0;
     let title;
-    let authored = ""; // the item's own explanation or distractor note: content, stays in English
+    let authored = ""; // the item's own explanation: content, stays in English
+    let notes = []; // the author's notes for the wrong options picked: content, stays in English
     let generic = ""; // interface guidance: translated
     if (score.status === "correct") {
       title = independent ? "Correct on your own." : attempt.tier > 0 ? "Correct, with support." : "Correct after revising.";
@@ -366,11 +380,22 @@ export class AssessmentCanvas {
       generic = "This response is not scored by the lab. Use the checklist, then revise or move on.";
     } else {
       title = "Not yet.";
-      authored = distractorNote(item, attempt.response) || "";
+      notes = missNotes(item, attempt.response);
       if (score.detail) generic = `${Object.values(score.detail).filter(Boolean).length} of ${Object.values(score.detail).length} parts are correct.`;
-      else if (!authored) generic = "Look again at the evidence, open a support, then revise.";
+      else if (!notes.length) generic = "Look again at the evidence, open a support, then revise.";
     }
-    const el = h(d, "div", { class: `acc-feedback is-${score.status}`, role: "status" }, h(d, "p", { class: "acc-feedback-title", text: title }), authored ? h(d, "p", { "data-i18n-skip": "", text: authored }) : null, generic ? h(d, "p", { text: generic }) : null);
+    const el = h(
+      d,
+      "div",
+      { class: `acc-feedback is-${score.status}`, role: "status" },
+      h(d, "p", { class: "acc-feedback-title", text: title }),
+      authored ? h(d, "p", { "data-i18n-skip": "", text: authored }) : null,
+      // A wrong pick names its own reason, beside the words the learner chose (author's note, English only).
+      ...notes.map((n) => h(d, "p", { class: "acc-miss-note", "data-i18n-skip": "", lang: "en" }, h(d, "q", { class: "acc-miss-choice", text: n.text }), h(d, "span", { text: ` ${n.note}` }))),
+      generic ? h(d, "p", { text: generic }) : null,
+    );
+    const nudge = score.status === "incorrect" ? nudgeFor(repeatedTag(s.items, s.attempts, item, attempt.response), item, s.tierEver(item.id)) : null;
+    if (nudge) el.append(this.nudgeBox(nudge));
     const c = item.constructed?.checklist || item.speaking?.checklist;
     if (c) {
       // Self-check: the learner ticks what they can honestly say about their own response. Ticks are saved and counted as evidence of reflection, never as a score.

@@ -25,6 +25,7 @@ import * as story from "../family/story/page.js";
 import * as trip from "../family/trip.js";
 import * as understand from "../family/understand.js";
 import * as today from "../family/today.js";
+import { tonightCardHTML } from "../family/tonight.js";
 
 const PAGES = { "": hub, start: setup, understand, practice: planner, trip, progress, help, save, story, today };
 const LEGACY_FILTERS = ["skill", "minutes", "level"];
@@ -64,6 +65,7 @@ export async function render(ctx) {
       recap: curiosityRecapHTML(I, { band: ctx.band }),
       copilot: familyCoPilotHTML(ctx),
       toolkit: await familyToolkitHTML(I, ctx.band).catch(() => ""),
+      tonight: await tonightCardHTML(I, ctx.band),
     };
   }
   const page = await current.render(ctx, I, extras);

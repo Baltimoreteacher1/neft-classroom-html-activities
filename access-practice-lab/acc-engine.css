@@ -1069,3 +1069,23 @@ mark.acc-hl-green {
 .acc-assign-list { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0; }
 .acc-nextstep { border: 1px solid var(--acc-border); border-radius: var(--radius-md); padding: 14px 16px; background: var(--surface); display: grid; gap: 8px; }
 @media print { .acc-review-detail, .acc-nextstep { break-inside: avoid; } }
+
+/* Wrong-choice reasons and the repeat-mistake nudge (src/acc/feedback/miss-feedback.js). */
+.acc-miss-note {
+  margin-block: var(--acc-space-2);
+}
+.acc-miss-choice {
+  font-weight: 700;
+  quotes: "\201C" "\201D";
+}
+.acc-nudge {
+  display: grid;
+  justify-items: start;
+  gap: var(--acc-space-2);
+  margin-top: var(--acc-space-3);
+  padding-top: var(--acc-space-3);
+  border-top: 1px solid var(--acc-border);
+}
+.acc-nudge-line {
+  margin: 0;
+}
