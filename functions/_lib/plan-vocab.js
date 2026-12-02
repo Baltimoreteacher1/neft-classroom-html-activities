@@ -3740,13 +3740,13 @@ export const ACTIVITIES = [
   },
   {
     path: "/math/practice-studio/6-6/",
-    title: "Identify Equivalent Algebraic Expressions · Interactive Practice Studio (Grade 6)",
+    title: "6-6 Part 2: Equivalent Algebraic Expressions · Interactive Practice Studio (Grade 6)",
     category: "Math Tool",
     unit: null,
   },
   {
     path: "/math/practice-studio/6-6/challenge/",
-    title: "Identify Equivalent Algebraic Expressions · Challenge Studio (Grade 6)",
+    title: "6-6 Part 2: Equivalent Algebraic Expressions · Challenge Studio (Grade 6)",
     category: "Math Tool",
     unit: null,
   },
@@ -5335,6 +5335,12 @@ export const ACTIVITIES = [
   {
     path: "/curriculum/ratio-rate-review-mission/",
     title: "Ratio & Rate Review Mission | Grade 6 Family Homework",
+    category: "Hub",
+    unit: null,
+  },
+  {
+    path: "/curriculum/ratio-studio/",
+    title: "Ratio Studio",
     category: "Hub",
     unit: null,
   },

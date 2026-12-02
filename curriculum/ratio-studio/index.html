@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#143d59">
+    <meta name="description" content="Build equivalent ratios with linked tape diagrams, a table, and a double number line. A short Grade 6 math investigation.">
+    <title>Ratio Studio · EduWonderLab</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./studio.css">
+    <script src="./studio.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to activity</a>
+    <header class="topbar">
+      <a class="brand" href="/curriculum/" ><span class="brand-mark" aria-hidden="true">◩</span> EduWonderLab <span class="brand-suffix">/ Ratio Studio</span></a>
+      <nav aria-label="Page links"><a href="/curriculum/units/#unit-3">Unit 3 lessons</a><a href="/curriculum/">Curriculum</a></nav>
+    </header>
+    <main id="main">
+      <section class="intro" aria-labelledby="title">
+        <div><p class="eyebrow">GRADE 6 · RATIOS &amp; RATES · 6.RP.A.1–3</p><h1 id="title">Make the relationship <em>visible.</em></h1><p class="intro-copy">One batch uses <strong>2 blue tiles</strong> and <strong>3 gold tiles</strong>. Build more batches. Watch three models change together, then defend what stays the same.</p><div class="intro-actions"><a class="primary" href="#explore">Start exploring</a><span>About 4 minutes · No account needed</span></div></div>
+        <div class="intro-art" aria-hidden="true"><div class="art-batch"><i class="blue"></i><i class="blue"></i><i class="gold"></i><i class="gold"></i><i class="gold"></i></div><div class="art-batch art-batch-two"><i class="blue"></i><i class="blue"></i><i class="gold"></i><i class="gold"></i><i class="gold"></i></div><span class="art-label">same mix × 2</span></div>
+      </section>
+      <section class="workspace" id="explore" aria-labelledby="explore-title">
+        <div class="section-heading"><div><p class="step">01 / EXPLORE</p><h2 id="explore-title">Build the mix</h2><p>Change the number of batches. The tape, table, and number line always show the same mix.</p></div><div class="stepper" role="group" aria-label="Number of batches"><button id="less" type="button" aria-label="Remove one batch">−</button><output id="batch-count" aria-live="polite" aria-atomic="true">1 batch</output><button id="more" type="button" aria-label="Add one batch">+</button></div></div>
+        <div class="models">
+          <article class="model tape-model"><h3>Tape diagram</h3><p class="model-note">Each row shows one part of the same ratio.</p><div class="tape-row"><span>Blue</span><div id="blue-tape" class="tape blue-tape" aria-hidden="true"></div><strong id="blue-total">2</strong></div><div class="tape-row"><span>Gold</span><div id="gold-tape" class="tape gold-tape" aria-hidden="true"></div><strong id="gold-total">3</strong></div><p id="tape-description" class="model-description">1 batch: 2 blue tiles and 3 gold tiles.</p></article>
+          <article class="model table-model"><h3>Ratio table</h3><p class="model-note">Both quantities grow by the same factor.</p><div class="table-wrap"><table><thead><tr><th scope="col">Batches</th><th scope="col">Blue</th><th scope="col">Gold</th></tr></thead><tbody id="ratio-rows"></tbody></table></div></article>
+          <article class="model line-model"><h3>Double number line</h3><p class="model-note">The ticks line up at equal batches.</p><div class="line-chart" id="line-chart" role="img" aria-label="Double number line: blue 0 to 2, gold 0 to 3, one batch"></div></article>
+        </div>
+        <p class="invariant" id="invariant"><span aria-hidden="true">✳</span> <strong>What stays the same?</strong> For every 2 blue tiles, there are 3 gold tiles.</p>
+      </section>
+      <section class="challenge" aria-labelledby="challenge-title"><div class="section-heading"><div><p class="step">02 / PREDICT</p><h2 id="challenge-title">Predict, then build three batches</h2><p>How many <strong>gold tiles</strong> will you need? Choose an answer, then build three batches above to check.</p></div></div><div class="choices" role="group" aria-label="Gold tiles in three batches"><button type="button" data-answer="6">6 gold tiles</button><button type="button" data-answer="9">9 gold tiles</button><button type="button" data-answer="12">12 gold tiles</button></div><p id="feedback" class="feedback" role="status" aria-live="polite">Think about the gold tiles in one batch.</p></section>
+      <section class="reason" aria-labelledby="reason-title"><div class="section-heading"><div><p class="step">03 / EXPLAIN</p><h2 id="reason-title">Is this still the same mix?</h2><p>A friend uses <strong>4 blue</strong> and <strong>9 gold</strong> tiles. Decide, then explain with a model or a multiplication sentence.</p></div></div><fieldset class="claim"><legend>4 blue to 9 gold is equivalent to 2 blue to 3 gold.</legend><label><input type="radio" name="claim" value="yes"> Yes</label><label><input type="radio" name="claim" value="no"> No</label><button type="button" id="check-claim">Check the claim</button></fieldset><p class="feedback" id="claim-feedback" role="status" aria-live="polite"></p><details class="support"><summary>Need a language frame?</summary><p>“The ratios are _____ because 2 × _____ = 4, while 3 × _____ = 9.”</p><p class="vocab"><strong>Equivalent</strong> means two ratios describe the same relationship.</p></details><label class="write-label" for="explanation">Explain your thinking</label><textarea id="explanation" rows="4" placeholder="Use the tape, table, or number line to show why…"></textarea><p class="save-note" id="save-note" role="status">Your explanation stays on this device.</p><div class="finish-actions"><button id="print" type="button">Print my thinking</button><a href="/curriculum/units/#unit-3">Explore Unit 3 lessons</a></div></section>
+    </main>
+    <footer><p>Ratio Studio · EduWonderLab</p><a href="/curriculum/">Back to Grade 6 curriculum</a></footer>
+  </body>
+</html>

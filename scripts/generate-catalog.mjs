@@ -708,6 +708,7 @@ const CURRICULUM_STUDENT = new Set([
   "class-boss",
   "study-pack",
   "projects",
+  "ratio-studio",
 ]);
 const CURRICULUM_FAMILY = new Set(["family-connections", "family-letter"]);
 

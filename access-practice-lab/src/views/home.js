@@ -52,6 +52,7 @@ import { audienceHTML, continueShortcuts } from "./home-audience.js";
 import { sectionTilesHTML } from "../sitemap-ui.js";
 import { onLanguagePage } from "../brand.js";
 import { resourceHubStripHTML } from "../platform/views/resourceHub.js";
+import { languageMoveHTML, mountLanguageMove } from "./home-language-move.js";
 
 const reviewHref = (item, plan, band, ctx) => {
   const row = plan.find((r) => r.review?.key === item.key);
@@ -281,12 +282,14 @@ export async function render(ctx) {
     import("../subjects/cards.js"),
     ensureStylesheet("subjects.css"),
   ]);
+  if (band === "3-5" || band === "6-8") await ensureStylesheet("home-language-move.css");
   return {
     title: "",
     html: html`${audienceHTML(I, {
       grades: band,
       shortcuts: continueShortcuts({ band, practiceHref: target.kind !== "start" && !target.href.startsWith("#") ? target.href : "" }),
     })}${startHTML(I, ctx, { band, available: ctx.bands, focusCounts, target, missions, resume, dueCount: due.length })}
+      ${languageMoveHTML(I, band)}
       ${subjectBandHTML(I, band)}
       ${jumpIn}
       ${onLanguagePage() ? html`<details class="language-intro">
@@ -649,6 +652,7 @@ export async function render(ctx) {
 // Class-first save (class/join-prompt.js): loaded after render so the home page never waits on it.
 let joinPrompt = null;
 export function mount(root, ctx) {
+  mountLanguageMove(root, i18nFor(ctx), ctx.band);
   const host = root.querySelector("#labJoinPrompt");
   if (host) import("../class/join-prompt.js").then((m) => { joinPrompt = m; m.mountJoinPrompt(host, ctx); }).catch(() => {});
 }
