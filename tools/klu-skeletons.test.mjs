@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import registry from "../shared/flags/registry.js";
 import {
   buildKluSkeletons,
   KLUS,
   skeletonPrintableHtml,
   slotsFromSyntaxPattern,
 } from "../shared/bcpss/klu-skeletons.mjs";
+import registry from "../shared/flags/registry.js";
 
-test("flag: bcpss_klu_skeletons ships dark (default false)", () => {
-  assert.equal(registry.flags.find((f) => f.key === "bcpss_klu_skeletons")?.default, false);
+test("flag: bcpss_klu_skeletons is on by default (teacher-facing, additive, no student data)", () => {
+  assert.equal(registry.flags.find((f) => f.key === "bcpss_klu_skeletons")?.default, true);
 });
 
 test("slotsFromSyntaxPattern: splits the unit's own real pattern into real slots, trimmed", () => {

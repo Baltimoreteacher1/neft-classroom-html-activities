@@ -65,7 +65,7 @@ test("registry: unique ids, known groups, every view renders for every unit at e
     assert.equal(typeof v.act, "function");
     assert.ok(v.label && v.hint);
   }
-  assert.equal(NEW_VIEWS.length, 18);
+  assert.equal(NEW_VIEWS.length, 20);
   for (const detail of all)
     for (const level of LEVELS)
       for (const v of NEW_VIEWS) {

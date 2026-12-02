@@ -17,7 +17,7 @@ import registry from "../shared/flags/registry.js";
 
 const { detail } = await getUnitDetail({}, "g6-math-u1");
 
-test("all three flags ship dark (default false)", () => {
+test("all three flags are on by default", () => {
   for (const key of [
     SUB_PLAN_FLAG_KEY,
     ANCHOR_CHART_FLAG_KEY,
@@ -25,7 +25,7 @@ test("all three flags ship dark (default false)", () => {
   ]) {
     const flag = registry.flags.find((f) => f.key === key);
     assert.ok(flag, `${key} not registered`);
-    assert.equal(flag.default, false, key);
+    assert.equal(flag.default, true, key);
     assert.equal(flag.sendsStudentContent, false, key);
     assert.equal(flag.killSwitch, true, key);
   }
@@ -55,8 +55,8 @@ test("buildSubPlan: every step's script is a literal instruction, assuming no la
   for (const step of plan.steps) assert.match(step.say, /^Say:|^Put students|^Show each/);
 });
 
-test("subPlanEnabled: ships dark, override wins when passed (negative control for the default)", () => {
-  assert.equal(subPlanEnabled(), false);
+test("subPlanEnabled: is on by default, override wins when passed", () => {
+  assert.equal(subPlanEnabled(), true);
   assert.equal(subPlanEnabled(true), true);
   assert.equal(subPlanEnabled(false), false);
 });
@@ -94,8 +94,9 @@ test("buildAnchorChart clamps out-of-range stages instead of throwing", () => {
   assert.equal(buildAnchorChart(detail, undefined).stage, MAX_STAGE);
 });
 
-test("anchorChartEnabled: ships dark, override wins when passed (negative control for the default)", () => {
-  assert.equal(anchorChartEnabled(), false);
+test("anchorChartEnabled: is on by default, override wins when passed", () => {
+  assert.equal(anchorChartEnabled(), true);
+  assert.equal(anchorChartEnabled(false), false);
   assert.equal(anchorChartEnabled(true), true);
 });
 

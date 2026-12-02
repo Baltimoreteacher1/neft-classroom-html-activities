@@ -446,9 +446,9 @@ const registry = {
     {
       key: "look_fors_card",
       description:
-        "A second, teacher-only collapsed card next to the existing per-activity Teacher tip: what to listen for, up to two look-fors tied to the unit's own target structure/move, and the unit's real teacher_redirect sentence. Built from the unit's own connections row; a unit with neither a misconception pattern nor a syntax pattern shows no card. Ships dark (default false).",
+        "A second, teacher-only collapsed card next to the existing per-activity Teacher tip: what to listen for, up to two look-fors tied to the unit's own target structure/move, and the unit's real teacher_redirect sentence. Built from the unit's own connections row; a unit with neither a misconception pattern nor a syntax pattern shows no card. On by default; a teacher can turn it off for one device.",
       owner: "classroom",
-      default: false,
+      default: true,
       removalDate: "2027-06-30",
       environments: {
         production: null,
@@ -468,9 +468,9 @@ const registry = {
     {
       key: "language_move_passport",
       description:
-        "A student-facing passport view built from the unit's own cross_subject_transfers (not every unit has one): shows where the unit's language move also appears this year in other subjects, and collects a device-local stamp when the student opens it. Ships dark (default false).",
+        "A student-facing passport view built from the unit's own cross_subject_transfers (not every unit has one): shows where the unit's language move also appears this year in other subjects, and collects a device-local stamp when the student opens it. On by default; a teacher can turn it off for one device.",
       owner: "classroom",
-      default: false,
+      default: true,
       removalDate: "2027-06-30",
       environments: {
         production: null,
@@ -661,11 +661,11 @@ const registry = {
     {
       key: "bcpss_dinner_table_prompts",
       description:
-        "Fill a unit's empty dinner-table prompts from its own already-authored Family Guide talk questions (3 of 5), shown as a one-line teacher preview on the unit's Studio tab. Ships dark (default false) like every new flag here.",
+        "Fill a unit's empty dinner-table prompts from its own already-authored Family Guide talk questions (3 of 5), shown as a one-line teacher preview on the unit's Studio tab. On by default; a teacher can turn it off for one device.",
       teacherTest:
         "Open a unit's Studio tab, find the Dinner-table prompts card, and confirm it shows three real questions from that unit (not a generic line).",
       owner: "bcpss",
-      default: false,
+      default: true,
       removalDate: "2027-06-30",
       environments: { production: null, staging: null, preview: null, local: null },
       cohorts: { teacher: [], class: [], demo: [] },
@@ -676,11 +676,11 @@ const registry = {
     {
       key: "bcpss_sub_plan_mode",
       description:
-        "One tap on a lesson companion prints a self-running, one-page sub plan (minute-by-minute script from the unit's own lesson_arc, the frame, an answer key, and an early-finish line). Ships dark (default false).",
+        "One tap on a lesson companion prints a self-running, one-page sub plan (minute-by-minute script from the unit's own lesson_arc, the frame, an answer key, and an early-finish line). On by default; a teacher can turn it off for one device.",
       teacherTest:
         "Open a unit's Sub plan view, tap Print the sub plan, and confirm every step is a literal script with real minutes from that unit.",
       owner: "bcpss",
-      default: false,
+      default: true,
       removalDate: "2027-06-30",
       environments: { production: null, staging: null, preview: null, local: null },
       cohorts: { teacher: [], class: [], demo: [] },
@@ -691,11 +691,11 @@ const registry = {
     {
       key: "bcpss_anchor_chart_builder",
       description:
-        "A printable/projectable anchor chart built from the unit's own frames, connectors and vocabulary, with a day stepper (1-4) that grows the chart following the unit's real lesson_arc phase order. Ships dark (default false).",
+        "A printable/projectable anchor chart built from the unit's own frames, connectors and vocabulary, with a day stepper (1-4) that grows the chart following the unit's real lesson_arc phase order. On by default; a teacher can turn it off for one device.",
       teacherTest:
         "Open a unit's Anchor chart view, step from Day 1 to Day 4, and confirm more real words/connectors/frames appear at each step.",
       owner: "bcpss",
-      default: false,
+      default: true,
       removalDate: "2027-06-30",
       environments: { production: null, staging: null, preview: null, local: null },
       cohorts: { teacher: [], class: [], demo: [] },
@@ -706,11 +706,11 @@ const registry = {
     {
       key: "bcpss_exit_ticket_sorter_extended",
       description:
-        "Extends Sort exit tickets with a second, by-error-type sort (missing the unit / missing the reason / wrong connector) and a Print 5-minute reteach cards button, one card per group with tickets in it. Ships dark (default false).",
+        "Extends Sort exit tickets with a second, by-error-type sort (missing the unit / missing the reason / wrong connector) and a Print 5-minute reteach cards button, one card per group with tickets in it. On by default; a teacher can turn it off for one device.",
       teacherTest:
         "Open Sort exit tickets, tally a few tickets into the error-type cards, tap Print 5-minute reteach cards, and confirm one real card per counted group.",
       owner: "bcpss",
-      default: false,
+      default: true,
       removalDate: "2027-06-30",
       environments: { production: null, staging: null, preview: null, local: null },
       cohorts: { teacher: [], class: [], demo: [] },
@@ -736,11 +736,11 @@ const registry = {
     {
       key: "bcpss_mentor_sentence_lab",
       description:
-        "Interactive mentor-sentence color-coding and parallel-sentence building, built from the unit's own mentor_sentence_unpacking data. Ships dark (default false).",
+        "Interactive mentor-sentence color-coding and parallel-sentence building, built from the unit's own mentor_sentence_unpacking data. On by default; a teacher can turn it off for one device.",
       teacherTest:
         "Open the Mentor Sentence Lab, tap-color the four real parts of this unit's mentor sentence, then write a parallel sentence and confirm it is checked for structure, not copied back to you.",
       owner: "bcpss",
-      default: false,
+      default: true,
       removalDate: "2027-06-30",
       environments: { production: null, staging: null, preview: null, local: null },
       cohorts: { teacher: [], class: [], demo: [] },
@@ -751,11 +751,11 @@ const registry = {
     {
       key: "bcpss_sentence_gym",
       description:
-        "A 3-rung sentence-combining and expansion ladder (combine, add a reason, add a measurement unit) using the unit's own connectors. Ships dark (default false).",
+        "A 3-rung sentence-combining and expansion ladder (combine, add a reason, add a measurement unit) using the unit's own connectors. On by default; a teacher can turn it off for one device.",
       teacherTest:
         "Open Sentence Gym, combine the two given sentences with one of the unit's connectors, then add a reason and a unit, confirming each rung checks real content was kept.",
       owner: "bcpss",
-      default: false,
+      default: true,
       removalDate: "2027-06-30",
       environments: { production: null, staging: null, preview: null, local: null },
       cohorts: { teacher: [], class: [], demo: [] },
@@ -766,11 +766,11 @@ const registry = {
     {
       key: "bcpss_word_parts_builder",
       description:
-        "An interactive build/break-apart task over a term's word parts (de- + compose), plus a hunt for the same part across other units' vocabulary. Only shows a breakdown when the unit's own provenance state is reviewed - there is no per-term review record, so the unit's state is the only honest gate. Ships dark (default false).",
+        "An interactive build/break-apart task over a term's word parts (de- + compose), plus a hunt for the same part across other units' vocabulary. Only shows a breakdown when the unit's own provenance state is reviewed - there is no per-term review record, so the unit's state is the only honest gate. On by default; a teacher can turn it off for one device.",
       teacherTest:
         "Open a reviewed unit's vocabulary, open Word Parts Builder on a term with real parts data, build it from the pieces, then confirm the hunt lists another unit sharing a part.",
       owner: "bcpss",
-      default: false,
+      default: true,
       removalDate: "2027-06-30",
       environments: { production: null, staging: null, preview: null, local: null },
       cohorts: { teacher: [], class: [], demo: [] },
@@ -826,11 +826,11 @@ const registry = {
     {
       key: "bcpss_language_goals_portfolio",
       description:
-        "A student picks the unit's 'I can' language goal at the start of a unit; at the end, a one-page printable portfolio compiles their best sentence, revised draft, recording count and rungs reached, plus a device-local growth view across units. Ships dark (default false).",
+        "A student picks the unit's 'I can' language goal at the start of a unit; at the end, a one-page printable portfolio compiles their best sentence, revised draft, recording count and rungs reached, plus a device-local growth view across units. On by default; a teacher can turn it off for one device.",
       teacherTest:
         "Open a unit's Portfolio, confirm the unit's real language can-do goal shows (not an invented one), and confirm the printable portfolio renders one page.",
       owner: "bcpss",
-      default: false,
+      default: true,
       removalDate: "2027-06-30",
       environments: { production: null, staging: null, preview: null, local: null },
       cohorts: { teacher: [], class: [], demo: [] },
@@ -869,11 +869,11 @@ const registry = {
     {
       key: "bcpss_klu_skeletons",
       description:
-        "One sentence-frame organizer per Key Language Use (Narrate, Inform, Explain, Argue), built from the unit's own syntax_pattern - a digital builder and a printable. Ships dark (default false).",
+        "One sentence-frame organizer per Key Language Use (Narrate, Inform, Explain, Argue), built from the unit's own syntax_pattern - a digital builder and a printable. On by default; a teacher can turn it off for one device.",
       teacherTest:
         "Open KLU Skeletons on a unit, pick a KLU, confirm the frame matches that unit's own syntax_pattern, print it.",
       owner: "bcpss",
-      default: false,
+      default: true,
       removalDate: "2027-06-30",
       environments: { production: null, staging: null, preview: null, local: null },
       cohorts: { teacher: [], class: [], demo: [] },
@@ -884,11 +884,11 @@ const registry = {
     {
       key: "bcpss_case_file",
       description:
-        "Wraps a unit's own lesson_arc into a case with clues: each completed activity adds an evidence card, no timers, no competition. One control turns it off for the whole class. Ships dark (default false).",
+        "Wraps a unit's own lesson_arc into a case with clues: each completed activity adds an evidence card, no timers, no competition. One control turns it off for the whole class. On by default; a teacher can turn it off for one device.",
       teacherTest:
         "Turn on Case File for a unit, complete one activity, confirm exactly one evidence card appears with no timer or score language, then turn it off and confirm the unit renders as before.",
       owner: "bcpss",
-      default: false,
+      default: true,
       removalDate: "2027-06-30",
       environments: { production: null, staging: null, preview: null, local: null },
       cohorts: { teacher: [], class: [], demo: [] },
@@ -899,11 +899,11 @@ const registry = {
     {
       key: "bcpss_access_bridge",
       description:
-        "Links each unit activity to the ACCESS Practice Lab task type it prepares (listening/reading/speaking/writing), with the lab's own existing not-an-official-test disclaimer shown verbatim. Ships dark (default false).",
+        "Links each unit activity to the ACCESS Practice Lab task type it prepares (listening/reading/speaking/writing), with the lab's own existing not-an-official-test disclaimer shown verbatim. On by default; a teacher can turn it off for one device.",
       teacherTest:
         "Open a unit activity, confirm the ACCESS Bridge link names the right practice type and the disclaimer text matches the Practice Lab's own, word for word.",
       owner: "bcpss",
-      default: false,
+      default: true,
       removalDate: "2027-06-30",
       environments: { production: null, staging: null, preview: null, local: null },
       cohorts: { teacher: [], class: [], demo: [] },

@@ -10,6 +10,8 @@ import { corners, match, routine } from "./engage.js";
 import { subplan } from "./sub-plan.js";
 import { tally, week } from "./teach-week.js";
 import * as guess from "./guess-game.js";
+import * as journeys from "./word-journeys.js";
+import * as ladder from "./ladder.js";
 import * as labs from "./labs.js";
 import * as practice from "./practice.js";
 import * as projects from "./projects.js";
@@ -68,6 +70,13 @@ export const NEW_VIEWS = [
     hint: "Meaning, examples and Spanish for each word",
     ...words,
   },
+  {
+    id: "journeys",
+    group: "vocab",
+    label: "Words that travel",
+    hint: "Which words are new, and which students already know",
+    ...journeys,
+  },
   { id: "guess", group: "vocab", label: "Guess my word", hint: "Whole-class clue game", ...guess },
   { group: "vocab", label: "Word match", hint: "Memory game: words and meanings", ...match },
   {
@@ -87,7 +96,7 @@ export const NEW_VIEWS = [
     id: "stations",
     group: "practice",
     label: "Station rotation",
-    hint: "Prototype: rotation chart",
+    hint: "Rotation chart and station cards",
     render: reserve.renderStations,
     act: reserve.actStations,
   },
@@ -95,7 +104,7 @@ export const NEW_VIEWS = [
     id: "quick",
     group: "practice",
     label: "Spiral warm-up",
-    hint: "Prototype: five review questions",
+    hint: "Five review questions from earlier units",
     render: reserve.renderQuick,
     act: reserve.actQuick,
   },
@@ -104,6 +113,13 @@ export const NEW_VIEWS = [
     label: "Sort exit tickets",
     hint: "Count them, see what to do next",
     ...tally,
+  },
+  {
+    id: "ladder",
+    group: "language",
+    label: "Step down, step up",
+    hint: "The same language move in the grade below and above",
+    ...ladder,
   },
   {
     id: "transform",

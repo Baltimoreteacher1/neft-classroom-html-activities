@@ -101,8 +101,8 @@ test("getFamilyCard: g6-math-u1 now carries 3 real per-unit prompts instead of t
   }
 });
 
-test("dinnerTablePromptsEnabled: registry default off (ships dark), override wins when passed (test-only)", () => {
-  assert.equal(dinnerTablePromptsEnabled(), false); // the shipped default
+test("dinnerTablePromptsEnabled: registry default on, override wins when passed (test-only)", () => {
+  assert.equal(dinnerTablePromptsEnabled(), true); // the shipped default
   assert.equal(dinnerTablePromptsEnabled(true), true);
   assert.equal(dinnerTablePromptsEnabled(false), false);
 });

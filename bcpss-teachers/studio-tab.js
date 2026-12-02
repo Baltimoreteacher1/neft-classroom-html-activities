@@ -271,7 +271,7 @@ function writingLabCard(detail, wida) {
           <h3 id="sttWlH">Writing Lab · ${esc(w.title)}</h3>
           <p>${esc(w.prompt[`l${wida}`] || w.prompt.l3_4)}</p>
           <p class="stt-chips"><span>1. Notes</span><span>2. Because · But · So</span><span>3. Expansion</span><span>4. Appositives</span><span>5. Clue words</span><span>6. Outline</span><span>7. Draft &amp; revise</span></p>
-          <label class="stt-say-it-back"><input type="checkbox" id="sttStrongerClearer" class="stt-check" ${strongerAndClearerFlag.isEnabled() ? "checked" : ""} /> Revise step shows the unit's own partner-feedback protocol and what changed since draft 1 — off by default, your choice here is remembered on this device.</label>
+          <label class="stt-say-it-back"><input type="checkbox" id="sttStrongerClearer" class="stt-check" ${strongerAndClearerFlag.isEnabled() ? "checked" : ""} /> Revise step: show the partner-feedback protocol and what changed since draft 1 (saved on this device)</label>
         </div>
         <div class="stt-hero-actions">
           <a class="stt-launch" href="${href}">Open Writing Lab</a>
@@ -772,16 +772,20 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
             ${totalMinutes ? `<span class="stt-kpi"><strong>~${totalMinutes}</strong> min Practice</span>` : ""}
           </div>
           <p class="stt-chips">${counts.map((c) => `<span data-d="${esc(String(c.d).toLowerCase())}">${domainIcon(c.d)}${esc(c.d)} · ${c.n}</span>`).join("")}</p>
-          <label class="stt-say-it-back"><input type="checkbox" id="sttSayItBack" class="stt-check" ${isSayItBackEnabled() ? "checked" : ""} /> Speaking activities record and self-check before unlocking answers — off by default, your choice here is remembered on this device.</label>
-          <label class="stt-say-it-back"><input type="checkbox" id="sttWhyThatsTricky" class="stt-check" ${whyThatsTricky.isEnabled() ? "checked" : ""} /> Wrong-answer hints target this unit's own tricky spots for its home languages — off by default, your choice here is remembered on this device.</label>
-          <label class="stt-say-it-back"><input type="checkbox" id="sttFadingFrames" class="stt-check" ${fadingFramesFlag.isEnabled() ? "checked" : ""} /> Box Detectives' sentence frames shrink as a student succeeds, by WIDA band — off by default, your choice here is remembered on this device.</label>
-          <label class="stt-say-it-back"><input type="checkbox" id="sttListeningLadder" class="stt-check" ${listeningLadderFlag.isEnabled() ? "checked" : ""} /> Listening items go audio-only, then key words, then the full transcript, instead of show/hide — off by default, your choice here is remembered on this device.</label>
-          <label class="stt-say-it-back"><input type="checkbox" id="sttWordReturn" class="stt-check" ${wordReturnFlag.isEnabled() ? "checked" : ""} /> Studied vocabulary comes back later in other activities, spaced across units and grades, with nothing for you to set up — off by default, your choice here is remembered on this device.</label>
-          <label class="stt-say-it-back"><input type="checkbox" id="sttCognateLens" class="stt-check" ${cognateLensFlag.isEnabled() ? "checked" : ""} /> The Reading tab also flags Spanish false friends for words with one on record — off by default, your choice here is remembered on this device.</label>
-          <label class="stt-say-it-back"><input type="checkbox" id="sttLookForsCard" class="stt-check" ${lookForsCardFlag.isEnabled() ? "checked" : ""} /> Each activity shows a second teacher-only card: what to listen for and the unit's real redirect sentence — off by default, your choice here is remembered on this device.</label>
-          <label class="stt-say-it-back"><input type="checkbox" id="sttLanguageSnapshot" class="stt-check" ${languageSnapshotFlag.isEnabled() ? "checked" : ""} /> Students can share an anonymous evidence code from the unit page; paste codes below to see real evidence instead of usage counts — off by default, your choice here is remembered on this device.</label>
-          <label class="stt-say-it-back"><input type="checkbox" id="sttLanguageMovePassport" class="stt-check" ${languageMovePassportFlag.isEnabled() ? "checked" : ""} /> Students see a passport showing where this unit's language move also appears in other subjects this year — off by default, your choice here is remembered on this device.</label>
-          <label class="stt-say-it-back"><input type="checkbox" id="sttCaseFile" class="stt-check" ${caseFileEnabled() ? "checked" : ""} /> Completing an activity unlocks a clue from this unit's own case — off by default, your choice here is remembered on this device.</label>
+          <details class="stt-labs">
+            <summary>Classroom options <span class="stt-labs__count">${[isSayItBackEnabled(), whyThatsTricky.isEnabled(), fadingFramesFlag.isEnabled(), listeningLadderFlag.isEnabled(), wordReturnFlag.isEnabled(), cognateLensFlag.isEnabled(), lookForsCardFlag.isEnabled(), languageSnapshotFlag.isEnabled(), languageMovePassportFlag.isEnabled(), caseFileEnabled()].filter(Boolean).length} of 10 on</span></summary>
+            <p class="stt-labs__note">Each switch is saved on this device only. Nothing here sends student work anywhere.</p>
+            <label class="stt-say-it-back"><input type="checkbox" id="sttSayItBack" class="stt-check" ${isSayItBackEnabled() ? "checked" : ""} /> Speaking: students record a partner's question and play it back before the answers unlock</label>
+            <label class="stt-say-it-back"><input type="checkbox" id="sttWhyThatsTricky" class="stt-check" ${whyThatsTricky.isEnabled() ? "checked" : ""} /> Hints: a wrong answer gets a hint about this unit's tricky spots for home languages</label>
+            <label class="stt-say-it-back"><input type="checkbox" id="sttFadingFrames" class="stt-check" ${fadingFramesFlag.isEnabled() ? "checked" : ""} /> Box Detectives: sentence frames shrink as students succeed</label>
+            <label class="stt-say-it-back"><input type="checkbox" id="sttListeningLadder" class="stt-check" ${listeningLadderFlag.isEnabled() ? "checked" : ""} /> Listening: audio only, then key words, then the full transcript</label>
+            <label class="stt-say-it-back"><input type="checkbox" id="sttWordReturn" class="stt-check" ${wordReturnFlag.isEnabled() ? "checked" : ""} /> Word Return: studied words come back later in other activities, spaced out</label>
+            <label class="stt-say-it-back"><input type="checkbox" id="sttCognateLens" class="stt-check" ${cognateLensFlag.isEnabled() ? "checked" : ""} /> Reading: flag Spanish false friends</label>
+            <label class="stt-say-it-back"><input type="checkbox" id="sttLookForsCard" class="stt-check" ${lookForsCardFlag.isEnabled() ? "checked" : ""} /> Teacher-only card on each activity: what to listen for</label>
+            <label class="stt-say-it-back"><input type="checkbox" id="sttLanguageSnapshot" class="stt-check" ${languageSnapshotFlag.isEnabled() ? "checked" : ""} /> Evidence codes: students share an anonymous code; you paste codes to see what they need</label>
+            <label class="stt-say-it-back"><input type="checkbox" id="sttLanguageMovePassport" class="stt-check" ${languageMovePassportFlag.isEnabled() ? "checked" : ""} /> Passport: where this unit's language move shows up in other subjects</label>
+            <label class="stt-say-it-back"><input type="checkbox" id="sttCaseFile" class="stt-check" ${caseFileEnabled() ? "checked" : ""} /> Case file: each finished activity unlocks a clue</label>
+          </details>
         </div>
         <div class="stt-hero-actions">
           <a class="stt-launch" href="${studioUrl(unit.id, wida)}">Open Language Studio →</a>

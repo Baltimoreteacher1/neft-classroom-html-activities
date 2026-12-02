@@ -61,7 +61,7 @@ export function renderStations(st, detail) {
     `<button type="button" class="cp-chip" data-cp-act="${SID}:${act}" data-cp-arg="${arg}" aria-pressed="${on}">${label}</button>`;
   return `
     <div class="cp-stations">
-      <p class="cp-note"><b>Prototype.</b> Built from this unit's activities. You choose the groups. Nothing about students is used or saved.</p>
+      <p class="cp-note">Built from this unit's activities. You choose the groups. Nothing about students is used or saved.</p>
       <div class="cp-two">
         <fieldset class="cp-field"><legend>Stations</legend><div class="cp-chiprow cp-chiprow--tight">${[3, 4].map((n) => chip("n", n, `${n} stations`, vs.n === n)).join("")}</div></fieldset>
         <fieldset class="cp-field"><legend>Minutes at each station</legend><div class="cp-chiprow cp-chiprow--tight">${[10, 12, 15].map((m) => chip("min", m, `${m} min`, vs.minutes === m)).join("")}</div></fieldset>
@@ -123,7 +123,7 @@ export function renderQuick(st, detail) {
   const done = Object.keys(vs.answers).length;
   return `
     <div class="cp-quick">
-      <p class="cp-note"><b>Prototype.</b> A five-minute warm-up from earlier units. Answers are checked on this device and are not saved or graded.</p>
+      <p class="cp-note">A five-minute warm-up from earlier units. Answers are checked on this device and are not saved or graded.</p>
       ${items
         .map((q, i) => {
           const picked = vs.answers[i];

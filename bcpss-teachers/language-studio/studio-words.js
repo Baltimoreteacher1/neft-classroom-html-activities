@@ -98,6 +98,47 @@ function wordCard(v, band) {
   return card;
 }
 
+/**
+ * Mark each card "New word" or "You saw this in Grade 1" from the shared term bank (which units teach each word),
+ * and add a "New words" filter. Quiet on failure: the wall is complete without it.
+ */
+async function markSeenBefore(unitId, vocab, cards, filtersBox, filterChips) {
+  let data;
+  try {
+    const res = await fetch(`/api/bcpss/units/${encodeURIComponent(unitId)}/word-journeys`);
+    data = res.ok ? await res.json() : null;
+  } catch {
+    return;
+  }
+  if (!data?.words?.length) return;
+  const byTerm = new Map(data.words.map((w) => [w.term.toLowerCase(), w]));
+  let fresh = 0;
+  vocab.forEach((v, i) => {
+    const w = byTerm.get(String(v.term).toLowerCase());
+    if (!w) return;
+    const isNew = w.status === "new";
+    cards[i].dataset.seen = isNew ? "new" : "met";
+    if (isNew) fresh += 1;
+    const pos = cards[i].querySelector(".sh-wc__pos");
+    const label = isNew ? "New word" : `You saw this in ${w.first_grade}`;
+    pos?.after(h("p", { class: "sh-wc__seen", "data-seen": isNew ? "new" : "met" }, label));
+  });
+  if (!filtersBox || !fresh || fresh === vocab.length) return;
+  const btn = h(
+    "button",
+    { type: "button", class: "st-chip sh-wall-filter", "aria-pressed": "false" },
+    `New words (${fresh})`,
+  );
+  btn.addEventListener("click", () => {
+    for (const b of [...filterChips, btn]) b.setAttribute("aria-pressed", String(b === btn));
+    for (const c of cards) c.hidden = c.dataset.seen !== "new";
+  });
+  for (const other of filterChips)
+    other.addEventListener("click", () => btn.setAttribute("aria-pressed", "false"));
+  filterChips.push(btn);
+  filtersBox.append(btn);
+}
+
 export function wordWall(studio, band, opts = {}) {
   const vocab = studio.vocab || [];
   const cards = vocab.map((v) => wordCard(v, band));
@@ -173,6 +214,11 @@ export function wordWall(studio, band, opts = {}) {
         )
       : null;
 
+  const filtersBox = filterChips.length
+    ? h("div", { class: "sh-wall-filters", role: "group", "aria-label": "Filter words" }, filterChips)
+    : null;
+  if (opts.unitId && !opts.family) markSeenBefore(opts.unitId, vocab, cards, filtersBox, filterChips);
+
   return h(
     "section",
     { class: "sh-section", id: "words", "aria-labelledby": "shWordsH" },
@@ -186,7 +232,7 @@ export function wordWall(studio, band, opts = {}) {
     h(
       "div",
       { class: "sh-wall-bar" },
-      filterChips.length ? h("div", { class: "sh-wall-filters", role: "group", "aria-label": "Filter words" }, filterChips) : null,
+      filtersBox,
       flipAllBtn,
       printLinks,
     ),

@@ -62,8 +62,8 @@ test("huntMatches negative control: a term with no parsable parts data finds not
   assert.deepEqual(huntMatches("ratio", "ratio", { triangle: "tri- (three) + angle" }), []);
 });
 
-test("flag: bcpss_word_parts_builder ships dark (default false), override wins when passed", () => {
-  assert.equal(wordPartsBuilderEnabled(), false);
+test("flag: bcpss_word_parts_builder is on by default, override wins when passed", () => {
+  assert.equal(wordPartsBuilderEnabled(), true);
   assert.equal(wordPartsBuilderEnabled(true), true);
   assert.equal(wordPartsBuilderEnabled(false), false);
 });

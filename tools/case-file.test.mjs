@@ -1,29 +1,37 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
-import registry from "../shared/flags/registry.js";
 import {
   buildCaseFile,
   caseFileEnabled,
   completedActivityTitles,
   setLocalOverride,
 } from "../shared/bcpss/case-file.mjs";
+import registry from "../shared/flags/registry.js";
 
 const dom = new JSDOM("<!doctype html><html><body></body></html>", { url: "http://localhost/" });
 globalThis.window = dom.window;
 globalThis.localStorage = dom.window.localStorage;
 
-test("flag: bcpss_case_file ships dark (default false)", () => {
-  assert.equal(registry.flags.find((f) => f.key === "bcpss_case_file")?.default, false);
+test("flag: bcpss_case_file is on by default", () => {
+  assert.equal(registry.flags.find((f) => f.key === "bcpss_case_file")?.default, true);
 });
 
 const LESSON_ARC = [
   { phase: "Launch", focus: "Hook with a mystery word", activities: ["Mystery Math Word"] },
-  { phase: "Build words", focus: "Vocabulary", activities: ["Word Match Showdown", "Flat, Solid, or Measure?"] },
+  {
+    phase: "Build words",
+    focus: "Vocabulary",
+    activities: ["Word Match Showdown", "Flat, Solid, or Measure?"],
+  },
 ];
 
 test("completedActivityTitles: only real, actually-starred activity titles come back", () => {
-  const activities = [{ title: "Mystery Math Word" }, { title: "Word Match Showdown" }, { title: "Other" }];
+  const activities = [
+    { title: "Mystery Math Word" },
+    { title: "Word Match Showdown" },
+    { title: "Other" },
+  ];
   const titles = completedActivityTitles(activities, { 1: 3, 3: 0 });
   assert.deepEqual(titles, ["Mystery Math Word"]);
 });
@@ -57,13 +65,13 @@ test("buildCaseFile: completing an activity not actually in any phase unlocks no
   assert.ok(clues.every((c) => c.unlocked === false));
 });
 
-test("caseFileEnabled: registry default off, the teacher's local override wins when set", () => {
+test("caseFileEnabled: registry default on, the teacher's local override wins when set", () => {
   localStorage.clear();
-  assert.equal(caseFileEnabled(), false);
-  setLocalOverride(true);
   assert.equal(caseFileEnabled(), true);
   setLocalOverride(false);
   assert.equal(caseFileEnabled(), false);
+  setLocalOverride(true);
+  assert.equal(caseFileEnabled(), true);
   setLocalOverride(null);
-  assert.equal(caseFileEnabled(), false, "clearing the override restores the registry default");
+  assert.equal(caseFileEnabled(), true, "clearing the override restores the registry default");
 });

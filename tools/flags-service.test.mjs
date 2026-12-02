@@ -46,6 +46,20 @@ test("registry defaults: every initial flag is off and documented", () => {
     "award_lesson_scanner",
     "award_partner_talk",
     "award_supporting_suite",
+    // BCPSS teacher-facing additive tools, switched on 2026-12-02: no student content, each with a kill switch.
+    "bcpss_dinner_table_prompts",
+    "bcpss_sub_plan_mode",
+    "bcpss_anchor_chart_builder",
+    "bcpss_exit_ticket_sorter_extended",
+    "bcpss_klu_skeletons",
+    "bcpss_case_file",
+    "bcpss_access_bridge",
+    "bcpss_language_goals_portfolio",
+    "look_fors_card",
+    "bcpss_mentor_sentence_lab",
+    "bcpss_sentence_gym",
+    "bcpss_word_parts_builder",
+    "language_move_passport",
   ];
   assert.equal(Object.keys(all).length, registry.flags.length);
   for (const key of READ_ONLY_ON) {
