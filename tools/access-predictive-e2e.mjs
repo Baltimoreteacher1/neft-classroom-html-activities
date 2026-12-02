@@ -205,7 +205,7 @@ ok(
 await page.focus("#pi-dest-growth");
 await page.keyboard.press("ArrowDown");
 ok(
-  (await page.evaluate(() => document.activeElement?.id)) === "pi-dest-planning",
+  (await page.evaluate(() => document.activeElement?.id)) === "pi-dest-classdata",
   "ArrowDown moves to the next destination",
 );
 

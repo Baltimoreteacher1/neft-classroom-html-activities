@@ -2501,8 +2501,16 @@ details.retell > :last-child {
 }
 @media (max-width: 559px) {
   .activity.d-listening .listen-player {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     padding: var(--s-3) var(--s-4);
+  }
+  .activity.d-listening .listen-player > * {
+    grid-column: 1;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .activity.d-listening .listen-player .listen-meta {
+    grid-row: auto;
   }
   .activity.d-listening .speed {
     grid-column: 1 / -1;
@@ -3125,5 +3133,16 @@ details.retell > :last-child {
   }
   .activity.d-reading .stimulus .passage.lf-passage > p:not(.gist-prompt):first-of-type::first-letter {
     font-size: 2.6em;
+  }
+}
+
+/* phones with large text: the ribbon shrinks and the step label may wrap instead of pushing the page wide */
+@media (max-width: 559px) {
+  .activity .act-step .bar {
+    inline-size: 4rem;
+  }
+  .act-step {
+    flex-wrap: wrap;
+    max-inline-size: 100%;
   }
 }
