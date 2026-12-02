@@ -13,6 +13,7 @@ const COPY = [
   "access-practice-lab",
   "shared",
   "assets/lib",
+  "assets/tts",
   "engine/components",
   "math/fluency-lab",
   "curriculum/learning-labs/shared",
