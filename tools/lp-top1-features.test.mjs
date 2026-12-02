@@ -122,11 +122,34 @@ test("JSDOM renders Can Do Compass, Family Toolkit, and Content Studio cleanly",
 
   const ctx = { band: "3-5", prefs: { lang: "en" }, route: { view: "can-do", id: "" }, rerender() {} };
   const cdRes = await canDo.render(ctx);
-  assert.ok(toHtml(cdRes.html).includes("My Can Do Compass"), "Can Do Compass rendered");
+  const cdMarkup = toHtml(cdRes.html);
+  assert.ok(cdMarkup.includes("My Can Do Compass"), "Can Do Compass rendered");
+  assert.ok(cdMarkup.includes('role="progressbar"'), "Can Do 4-domain progressbars rendered");
+  assert.ok(cdMarkup.includes("data-cd-copy-summary"), "Can Do Copy Summary button rendered");
+  assert.ok(cdMarkup.includes("data-cd-klu="), "Can Do KLU filter rendered");
 
   const ftHtml = toHtml(await toolkit.familyToolkitHTML(makeI18n("bi"), "3-5"));
   assert.ok(ftHtml.includes("Kitchen-Table Talk Cards") && ftHtml.includes("Tarjetas de conversación"), "Bilingual Family Toolkit rendered");
+  assert.ok(ftHtml.includes("data-ftk-pick="), "Family Tonight's Pick button rendered");
+  assert.ok(ftHtml.includes("data-ftk-done="), "Family We Talked tracker rendered");
+  assert.ok(ftHtml.includes("data-ftk-copy="), "Family Copy to Share button rendered");
 
   const csHub = await contentStudio.render({ ...ctx, route: { view: "content-studio", id: "" } });
-  assert.ok(toHtml(csHub.html).includes("data-cs-"), "Content Studio hub rendered with interactive controls");
+  const csHubHtml = toHtml(csHub.html);
+  assert.ok(csHubHtml.includes("data-cs-search"), "Content Studio hub search rendered");
+
+  const csUnit = await contentStudio.render({ ...ctx, route: { view: "content-studio", id: "g35-water-cycle" } });
+  const csUnitHtml = toHtml(csUnit.html);
+  assert.ok(csUnitHtml.includes("data-cs-line-focus"), "Content Studio Line Focus rendered");
+  assert.ok(csUnitHtml.includes("data-cs-comfort="), "Content Studio Reader Comfort toggles rendered");
+  assert.ok(csUnitHtml.includes("data-cs-copy-link"), "Content Studio Teacher Copy Link rendered");
+  assert.ok(csUnitHtml.includes("data-cs-oral-toggle"), "Content Studio Oral Rehearsal rendered");
+});
+
+test("enhanced stylesheets include print rules and visible keyboard focus outlines", () => {
+  for (const cssFile of ["content-studio.css", "can-do.css", "family-toolkit.css"]) {
+    const css = readFileSync(new URL(cssFile, LAB), "utf8");
+    assert.ok(css.includes("@media print"), `${cssFile} missing @media print rules`);
+    assert.ok(css.includes(":focus-visible"), `${cssFile} missing :focus-visible rules`);
+  }
 });

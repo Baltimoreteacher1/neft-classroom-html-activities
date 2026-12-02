@@ -1,13 +1,18 @@
 // Bilingual Family Co-Learning Toolkit (English & Spanish only).
 // Seamlessly embedded into the Family Hub (/access-practice-lab/family):
 //  1) WIDA 2020 Key Language Uses for Families (plain-language EN/ES guide)
-//  2) Interactive Kitchen-Table Talk Cards ("Talk in Spanish first -> Bridge to English")
+//  2) "Tonight's 5-Minute Pick" one-tap spotlight + Interactive Kitchen-Table Talk Cards
+//     ("Talk in Spanish first -> Bridge to English") with "We talked about this!" tracker & 1-click Copy for SMS/TalkingPoints
 //  3) Printable Bilingual Reading & School-Advocacy Tip Sheets
-import { BASE, ensureStylesheet, html, icon } from "../util.js";
+import { BASE, announce, copyText, ensureStylesheet, html, icon, safeJson, storage } from "../util.js";
+
+const STORE_KEY = "tlp_family_toolkit_v1";
 
 let DATA = null;
 let selectedBand = "all";
 let selectedKlu = "all";
+let spotlightId = "";
+let statusMsg = "";
 
 async function loadToolkit() {
   if (!DATA) {
@@ -16,6 +21,17 @@ async function loadToolkit() {
     DATA = await res.json();
   }
   return DATA;
+}
+
+function loadState() {
+  const raw = safeJson(storage.get(STORE_KEY), {});
+  return {
+    done: raw && typeof raw.done === "object" && raw.done ? raw.done : {},
+  };
+}
+
+function saveState(state) {
+  storage.set(STORE_KEY, JSON.stringify(state));
 }
 
 const BAND_PILLS = [
@@ -33,10 +49,58 @@ const KLU_PILLS = [
   { id: "Argue", en: "Argue", es: "Argumentar" },
 ];
 
+function formatShareText(card) {
+  return [
+    `${card.title.en} / ${card.title.es} (${card.band} · ${card.klu})`,
+    "",
+    `EN: ${card.homeFirst.en}`,
+    `ES: ${card.homeFirst.es}`,
+    `English bridge: "${card.englishBridge}"`,
+  ].join("\n");
+}
+
+function talkCardHTML(I, c, isDone, isSpotlight = false) {
+  return html`<article class="ftk-talk-card ${isDone ? "is-done" : ""} ${isSpotlight ? "is-spotlight" : ""}">
+    <div class="ftk-meta">
+      ${isSpotlight ? html`<span class="ftk-badge ftk-badge--pick">${I.T("Tonight's 5-Min Pick", "Idea de 5 min para hoy")}</span>` : ""}
+      <span class="ftk-badge ftk-badge--band">${c.band}</span>
+      <span class="ftk-badge ftk-badge--klu">${c.klu}</span>
+      ${isDone ? html`<span class="ftk-badge ftk-badge--done">${icon("check")} ${I.T("Talked!", "¡Conversado!")}</span>` : ""}
+    </div>
+    <h4>${I.TO(c.title)}</h4>
+    <p class="ftk-prompt">${I.TO(c.homeFirst)}</p>
+    <p class="ftk-bridge-frame">
+      <strong>${I.T("English bridge:", "Puente al inglés:")}</strong>
+      <span lang="en">“${c.englishBridge}”</span>
+    </p>
+    <p class="fine">${I.TO(c.bridgeTip)}</p>
+    <div class="ftk-audio-row">
+      <button type="button" class="ghost small" data-say="${c.homeFirst.en} ${c.englishBridge}">
+        ${icon("listening")} ${I.T("Listen EN", "Escuchar EN")}
+      </button>
+      <button type="button" class="ghost small" data-say-es="${c.homeFirst.es}">
+        ${I.T("Listen ES", "Escuchar ES")}
+      </button>
+      <button
+        type="button"
+        class="ftk-action-btn ${isDone ? "is-done" : ""}"
+        data-ftk-done="${c.id}"
+        aria-pressed="${isDone ? "true" : "false"}"
+      >
+        ${icon("check")} ${isDone ? I.T("We talked!", "¡Hablamos!") : I.T("We talked about this", "Hablamos de esto")}
+      </button>
+      <button type="button" class="ftk-action-btn" data-ftk-copy="${c.id}">
+        ${I.T("Copy to Share", "Copiar para compartir")}
+      </button>
+    </div>
+  </article>`;
+}
+
 export async function familyToolkitHTML(I, ctxBand = "") {
   try {
     await ensureStylesheet("family-toolkit.css");
     const data = await loadToolkit();
+    const state = loadState();
     const activeBand =
       selectedBand !== "all"
         ? selectedBand
@@ -48,9 +112,12 @@ export async function familyToolkitHTML(I, ctxBand = "") {
               ? "3-5"
               : "all";
 
-    const cards = (data.talkCards || []).filter(
+    const allCards = data.talkCards || [];
+    const cards = allCards.filter(
       (c) => (activeBand === "all" || c.band === activeBand) && (selectedKlu === "all" || c.klu === selectedKlu),
     );
+    const doneCount = allCards.filter((c) => state.done[c.id]).length;
+    const spotlightCard = spotlightId ? allCards.find((c) => c.id === spotlightId) : null;
 
     return html`<section class="ftk-wrap panel" aria-labelledby="ftkTitle">
       <div class="ftk-head">
@@ -62,7 +129,26 @@ export async function familyToolkitHTML(I, ctxBand = "") {
             "Las investigaciones demuestran que conversar y pensar en español en casa fortalece el inglés escolar. Empiecen en el idioma que su familia prefiera y luego prueben juntos una oración puente en inglés.",
           )}
         </p>
+        <div class="ftk-hero-bar">
+          <button type="button" class="btn btn-primary" data-ftk-pick="${activeBand}">
+            ${I.T("Pick a 5-Minute Card for Tonight", "Elegir una tarjeta de 5 min para hoy")}
+          </button>
+          <span class="ftk-counter" role="status">
+            ${icon("check")}
+            ${I.T(
+              `${doneCount} of ${allCards.length} family conversations celebrated`,
+              `${doneCount} de ${allCards.length} conversaciones familiares celebradas`,
+            )}
+          </span>
+        </div>
+        <p class="ftk-live-status" role="status" aria-live="polite">${statusMsg}</p>
       </div>
+
+      ${spotlightCard
+        ? html`<div class="ftk-spotlight-wrap" aria-label="${I.S("Tonight's spotlight talk card", "Tarjeta destacada para hoy")}">
+            ${talkCardHTML(I, spotlightCard, Boolean(state.done[spotlightCard.id]), true)}
+          </div>`
+        : ""}
 
       <div class="ftk-block" aria-labelledby="ftkKluHeading">
         <h3 id="ftkKluHeading">${I.T("The 4 Ways Students Use Language at School (WIDA)", "Las 4 formas de usar el lenguaje en la escuela (WIDA)")}</h3>
@@ -108,34 +194,12 @@ export async function familyToolkitHTML(I, ctxBand = "") {
         </div>
 
         <div class="ftk-card-grid">
-          ${cards.map(
-            (c) => html`<article class="ftk-talk-card">
-              <div class="ftk-meta">
-                <span class="ftk-badge ftk-badge--band">${c.band}</span>
-                <span class="ftk-badge ftk-badge--klu">${c.klu}</span>
-              </div>
-              <h4>${I.TO(c.title)}</h4>
-              <p class="ftk-prompt">${I.TO(c.homeFirst)}</p>
-              <p class="ftk-bridge-frame">
-                <strong>${I.T("English bridge:", "Puente al inglés:")}</strong>
-                <span lang="en">“${c.englishBridge}”</span>
-              </p>
-              <p class="fine">${I.TO(c.bridgeTip)}</p>
-              <div class="ftk-audio-row">
-                <button type="button" class="ghost small" data-say="${c.homeFirst.en} ${c.englishBridge}">
-                  ${icon("listening")} ${I.T("Listen in English", "Escuchar en inglés")}
-                </button>
-                <button type="button" class="ghost small" data-say-es="${c.homeFirst.es}">
-                  ${I.T("Listen in Spanish", "Escuchar en español")}
-                </button>
-              </div>
-            </article>`,
-          )}
+          ${cards.map((c) => talkCardHTML(I, c, Boolean(state.done[c.id]), false))}
         </div>
       </div>
 
       <div class="ftk-block" aria-labelledby="ftkTipsHeading">
-        <div class="ftk-row-head">
+        <div class="ftk-row-head ftk-row-head--inline">
           <h3 id="ftkTipsHeading">${I.T("Bilingual Reading & School-Partnership Tip Sheets", "Guías bilingües de lectura y colaboración escolar")}</h3>
           <button type="button" class="btn small" data-print>
             ${I.T("Print Tip Sheets", "Imprimir guías")}
@@ -163,13 +227,60 @@ export function onFamilyToolkitClick(e, ctx) {
   const bandBtn = e.target.closest("[data-ftk-band]");
   if (bandBtn) {
     selectedBand = bandBtn.dataset.ftkBand;
+    statusMsg = "";
     ctx.rerender();
     return true;
   }
   const kluBtn = e.target.closest("[data-ftk-klu]");
   if (kluBtn) {
     selectedKlu = kluBtn.dataset.ftkKlu;
+    statusMsg = "";
     ctx.rerender();
+    return true;
+  }
+  const pickBtn = e.target.closest("[data-ftk-pick]");
+  if (pickBtn && DATA?.talkCards?.length) {
+    const band = pickBtn.dataset.ftkPick;
+    const pool = DATA.talkCards.filter((c) => band === "all" || c.band === band);
+    const candidates = pool.length > 1 ? pool.filter((c) => c.id !== spotlightId) : pool;
+    const picked = candidates[Math.floor(Math.random() * candidates.length)] || DATA.talkCards[0];
+    spotlightId = picked.id;
+    statusMsg =
+      ctx.prefs?.lang === "es"
+        ? `Tarjeta elegida para hoy: ${picked.title.es}`
+        : `Picked for tonight: ${picked.title.en}`;
+    announce(statusMsg);
+    ctx.rerender();
+    return true;
+  }
+  const doneBtn = e.target.closest("[data-ftk-done]");
+  if (doneBtn) {
+    const id = doneBtn.dataset.ftkDone;
+    const state = loadState();
+    state.done[id] = !state.done[id];
+    if (!state.done[id]) delete state.done[id];
+    saveState(state);
+    statusMsg = state.done[id]
+      ? ctx.prefs?.lang === "es"
+        ? "¡Qué gran conversación familiar! Guardado en este dispositivo."
+        : "Great family conversation! Saved on this device."
+      : "";
+    if (statusMsg) announce(statusMsg);
+    ctx.rerender();
+    return true;
+  }
+  const copyBtn = e.target.closest("[data-ftk-copy]");
+  if (copyBtn && DATA?.talkCards?.length) {
+    const card = DATA.talkCards.find((c) => c.id === copyBtn.dataset.ftkCopy);
+    if (card) {
+      copyText(formatShareText(card));
+      statusMsg =
+        ctx.prefs?.lang === "es"
+          ? `Tarjeta copiada para compartir por mensaje: ${card.title.es}`
+          : `Copied bilingual card to share via text or TalkingPoints: ${card.title.en}`;
+      announce(statusMsg);
+      ctx.rerender();
+    }
     return true;
   }
   return false;

@@ -40,7 +40,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
 }
 .cd-filter-group {
   display: flex;
@@ -62,6 +62,140 @@
   border-color: #0f766e;
   color: #ffffff;
 }
+.cd-pill--klu.is-active {
+  background: #1e3a5f;
+  border-color: #1e3a5f;
+  color: #ffffff;
+}
+
+/* Teacher & Student Conference Tools */
+.cd-conference-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+  padding: 0.85rem 1rem;
+  background: #faf9f6;
+  border: 1px solid #d6d3cd;
+  border-radius: 12px;
+}
+.cd-conference-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.cd-tool-btn {
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border-radius: 8px;
+  border: 1.5px solid #1e3a5f;
+  background: #ffffff;
+  color: #1e3a5f;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.cd-tool-btn:hover {
+  background: #f1f5f9;
+}
+.cd-tool-btn--quiet {
+  margin-left: auto;
+  border-color: #94a3b8;
+  color: #334155;
+  font-weight: 600;
+}
+.cd-tool-btn--warn {
+  background: #9a3412;
+  border-color: #9a3412;
+  color: #ffffff;
+}
+.cd-tool-btn--warn:hover {
+  background: #7c2d12;
+}
+.cd-reset-confirm {
+  background: #fffbeb;
+  border: 1px solid #b45309;
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+.cd-reset-msg {
+  margin: 0;
+  color: #182230;
+  font-weight: 600;
+  max-width: 56ch;
+}
+.cd-reset-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.cd-tool-status {
+  margin: 0;
+  min-height: 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #0f766e;
+}
+.cd-tool-status:empty {
+  display: none;
+}
+
+/* 4-Domain Visual Progress Strip */
+.cd-domain-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.cd-domain-card {
+  background: #ffffff;
+  border: 1px solid #d6d3cd;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.cd-domain-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.cd-domain-name {
+  font-weight: 700;
+  color: #182230;
+  font-size: 0.95rem;
+}
+.cd-domain-count {
+  font-size: 0.95rem;
+  color: #0f766e;
+}
+.cd-progress-track {
+  width: 100%;
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.cd-progress-fill {
+  display: block;
+  height: 100%;
+  background: #0f766e;
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+.cd-domain-sub {
+  font-size: 0.82rem;
+  color: #475569;
+}
+
 .cd-summary-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -118,6 +252,12 @@
   margin: 0.35rem 0 0;
   color: #182230;
 }
+.cd-queue-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
 .cd-subheading {
   margin: 0 0 0.85rem;
   color: #182230;
@@ -148,6 +288,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+  align-items: center;
 }
 .cd-badge {
   font-size: 0.78rem;
@@ -170,6 +311,12 @@
 .cd-badge--cognate {
   background: #fef3c7;
   color: #92400e;
+}
+.cd-print-status {
+  display: none;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #182230;
 }
 .cd-cando-text {
   margin: 0;
@@ -212,13 +359,91 @@
 }
 .cd-practice-link {
   margin-left: auto;
+  min-height: 44px;
+  padding: 0.35rem 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   font-weight: 700;
   color: #0f766e;
   text-decoration: none;
+  border-radius: 6px;
 }
 .cd-practice-link:hover {
   text-decoration: underline;
 }
+.cd-empty {
+  padding: 1.25rem;
+  background: #faf9f6;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  color: #334155;
+}
+.cd-empty p {
+  margin: 0;
+}
+
+/* Mastery Box Visual Bar (Spaced Review) */
+.cd-mastery-box {
+  margin-top: 0.9rem;
+  padding: 0.85rem 1rem;
+  background: #ffffff;
+  border: 1px solid #d6d3cd;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.cd-mastery-bar {
+  display: flex;
+  width: 100%;
+  height: 12px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 2px;
+}
+.cd-mastery-seg {
+  display: block;
+  height: 100%;
+}
+.cd-mastery-seg--b1 {
+  background: #d97706;
+}
+.cd-mastery-seg--b2 {
+  background: #0369a1;
+}
+.cd-mastery-seg--b3 {
+  background: #166534;
+}
+.cd-mastery-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  font-size: 0.86rem;
+}
+.cd-mastery-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.cd-mastery-chip--b1 {
+  background: #fef3c7;
+  color: #92400e;
+}
+.cd-mastery-chip--b2 {
+  background: #e0f2fe;
+  color: #1e3a5f;
+}
+.cd-mastery-chip--b3 {
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* Active-Recall Cloze Flashcard */
 .cd-flashcard {
   margin-top: 1rem;
   background: #faf9f6;
@@ -241,17 +466,83 @@
   font-size: 1.85rem;
   color: #1e3a5f;
 }
+.cd-word--prompt {
+  font-size: 1.2rem;
+  color: #182230;
+}
 .cd-audio-btns,
 .cd-rate-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+.cd-audio-btns .btn,
+.cd-rate-row .btn {
+  min-height: 44px;
+}
 .cd-cloze {
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   color: #182230;
   margin: 0;
-  line-height: 1.5;
+  line-height: 1.55;
+}
+.cd-cloze-blank {
+  display: inline-block;
+  min-width: 4ch;
+  border-bottom: 2.5px solid #0f766e;
+  text-align: center;
+  color: #0f766e;
+  font-weight: 700;
+  padding: 0 0.25rem;
+}
+.cd-cloze-answer {
+  background: #dcfce7;
+  color: #166534;
+  padding: 0.05rem 0.4rem;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.cd-cloze-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.cd-cloze-btn {
+  min-height: 44px;
+  min-width: 110px;
+  padding: 0.55rem 1.1rem;
+  border-radius: 10px;
+  border: 1.5px solid #1e3a5f;
+  background: #ffffff;
+  color: #182230;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cd-cloze-btn:hover {
+  background: #e0f2fe;
+}
+.cd-cloze-btn.is-tried {
+  border-color: #b45309;
+  background: #fffbeb;
+  color: #92400e;
+}
+.cd-cloze-feedback {
+  margin: 0;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.cd-cloze-feedback.is-correct {
+  background: #f0fdf4;
+  border: 1px solid #166534;
+  color: #166534;
+}
+.cd-cloze-feedback.is-retry {
+  background: #fffbeb;
+  border: 1px solid #b45309;
+  color: #92400e;
 }
 .cd-reveal-box {
   background: #ffffff;
@@ -269,4 +560,89 @@
 }
 .cd-disclaimer {
   margin-top: 1.25rem;
+}
+
+/* Accessibility: clear 3px #b45309 focus-visible ring on every interactive control */
+.cd-tab:focus-visible,
+.cd-pill:focus-visible,
+.cd-toggle:focus-visible,
+.cd-tool-btn:focus-visible,
+.cd-cloze-btn:focus-visible,
+.cd-practice-link:focus-visible,
+.cd-queue-link:focus-visible,
+.cd-hero button:focus-visible,
+.cd-hero a:focus-visible,
+.cd-playlist a:focus-visible,
+.cd-playlist button:focus-visible,
+.cd-milestones a:focus-visible,
+.cd-milestones button:focus-visible,
+.cd-review-panel button:focus-visible,
+.cd-review-panel a:focus-visible {
+  outline: 3px solid #b45309;
+  outline-offset: 2px;
+}
+
+/* Crisp Print Stylesheet for Teacher & Student Conference Snapshots */
+@media print {
+  header,
+  nav,
+  footer,
+  .crumbs,
+  .cd-tabs,
+  .cd-controls,
+  .cd-conference-bar,
+  .cd-card-actions,
+  .cd-queue-link,
+  .cd-audio-btns,
+  .cd-rate-row,
+  .cd-cloze-choices {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .cd-hero,
+  .cd-domain-card,
+  .cd-stat,
+  .cd-playlist,
+  .cd-queue-item,
+  .cd-card,
+  .cd-flashcard {
+    background: #ffffff !important;
+    border: 1px solid #475569 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .cd-hero {
+    border-left: 4px solid #0f766e !important;
+    padding: 0.75rem 1rem !important;
+    margin-bottom: 0.75rem !important;
+  }
+  .cd-domain-strip {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 0.5rem !important;
+  }
+  .cd-progress-track,
+  .cd-progress-fill,
+  .cd-mastery-bar,
+  .cd-mastery-seg {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .cd-card-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.6rem !important;
+  }
+  .cd-print-status {
+    display: inline-block !important;
+    margin-left: auto;
+  }
+  .cd-disclaimer {
+    border-top: 1px solid #cbd5e1;
+    padding-top: 0.5rem;
+    font-size: 0.85rem;
+    color: #334155 !important;
+  }
 }

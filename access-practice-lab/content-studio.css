@@ -1110,9 +1110,408 @@
   font-weight: 700;
 }
 
+/* ── Hub Instant Search ── */
+.cs-search-row {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--cs-border);
+}
+
+.cs-search-row .cs-filter-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cs-search-wrap {
+  flex: 1 1 280px;
+  max-width: 560px;
+}
+
+.cs-search-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border: 1.5px solid var(--cs-border);
+  border-radius: 10px;
+  background: var(--cs-paper);
+  color: var(--cs-ink);
+  font: inherit;
+  font-size: 0.96rem;
+}
+
+.cs-search-input:hover {
+  border-color: var(--cs-navy);
+}
+
+.cs-search-input:focus {
+  background: var(--cs-surface);
+  border-color: var(--cs-navy);
+}
+
+/* ── Collapsible Teacher Classroom Tools Panel ── */
+.cs-teacher-panel {
+  background: var(--cs-surface);
+  border: 1.5px solid var(--cs-navy);
+  border-radius: var(--cs-radius);
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+}
+
+.cs-teacher-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 1rem;
+  min-height: 50px;
+  padding: 0.75rem 1.25rem;
+  background: var(--cs-navy-tint);
+  color: var(--cs-navy);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.cs-teacher-summary::-webkit-details-marker {
+  display: none;
+}
+
+.cs-teacher-summary-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.98rem;
+}
+
+.cs-teacher-summary-hint {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--cs-muted);
+}
+
+.cs-teacher-body {
+  padding: 1.15rem 1.25rem 1.25rem;
+  border-top: 1px solid var(--cs-border);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cs-objective-card {
+  background: var(--cs-paper);
+  border: 1.5px solid var(--cs-border);
+  border-left: 4px solid var(--cs-navy);
+  border-radius: 10px;
+  padding: 0.95rem 1.1rem;
+}
+
+.cs-objective-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.cs-objective-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cs-navy);
+}
+
+.cs-objective-text {
+  margin: 0 0 0.75rem;
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: var(--cs-ink);
+  font-weight: 600;
+}
+
+.cs-objective-lists {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.cs-objective-sub {
+  display: inline-block;
+  margin-right: 0.45rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--cs-muted);
+}
+
+.cs-objective-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  vertical-align: middle;
+}
+
+.cs-teacher-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.cs-teacher-status {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--cs-forest);
+}
+
+/* ── Reading Comfort Toolbar & Line Focus ── */
+.cs-comfort-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.85rem;
+  padding: 0.75rem 0.95rem;
+  background: var(--cs-paper);
+  border: 1px solid var(--cs-border);
+  border-radius: 10px;
+  margin-bottom: 0.85rem;
+}
+
+.cs-comfort-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.cs-linefocus-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.75rem;
+  padding: 0.55rem 0.85rem;
+  background: var(--cs-gold-tint);
+  border: 1px solid var(--cs-gold);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #7c3806;
+}
+
+.cs-sentences {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.cs-sentence-btn {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  background: var(--cs-surface);
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  word-spacing: inherit;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.cs-sentence-btn:hover {
+  border-color: var(--cs-navy);
+  background: var(--cs-navy-tint);
+}
+
+.cs-sentence-btn.is-focused-sentence {
+  border-color: var(--cs-gold);
+  background: var(--cs-gold-tint);
+  box-shadow: inset 4px 0 0 var(--cs-gold);
+  color: #0f172a;
+}
+
+/* Reader Comfort: Wide Spacing / Larger Type */
+.cs-passage.cs-comfort-wide {
+  font-size: 1.25rem;
+  line-height: 1.95;
+  letter-spacing: 0.025em;
+  word-spacing: 0.14em;
+}
+
+/* Reader Comfort: High Contrast */
+.cs-passage.cs-comfort-contrast {
+  background: #ffffff;
+  color: #0f172a;
+  border: 2px solid #1e3a5f;
+}
+
+.cs-passage.cs-comfort-contrast .cs-sentence-btn {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #d6d3cd;
+}
+
+.cs-passage.cs-comfort-contrast .cs-sentence-btn.is-focused-sentence {
+  background: var(--cs-gold-tint);
+  border-color: #1e3a5f;
+  color: #0f172a;
+}
+
+/* ── Built-in Oral Rehearsal Check (Transfer Studio) ── */
+.cs-oral-card {
+  margin-bottom: 1.1rem;
+  padding: 1rem 1.15rem;
+  background: var(--cs-teal-tint);
+  border: 1.5px solid var(--cs-teal);
+  border-radius: 12px;
+}
+
+.cs-oral-card.is-checked {
+  background: var(--cs-forest-tint);
+  border-color: var(--cs-forest);
+}
+
+.cs-oral-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.cs-oral-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--cs-teal);
+}
+
+.cs-oral-card.is-checked .cs-oral-kicker {
+  color: var(--cs-forest);
+}
+
+.cs-oral-frame {
+  margin: 0 0 0.85rem;
+  padding: 0.85rem 1rem;
+  background: var(--cs-surface);
+  border: 1.5px solid var(--cs-border);
+  border-radius: 10px;
+  font-size: clamp(1.08rem, 2vw, 1.24rem);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--cs-navy);
+}
+
+.cs-oral-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.cs-oral-check {
+  background: var(--cs-surface);
+  border-color: var(--cs-teal);
+  color: var(--cs-ink);
+}
+
+.cs-oral-check.is-checked {
+  background: var(--cs-forest);
+  border-color: var(--cs-forest);
+  color: var(--cs-surface);
+}
+
+.cs-oral-check.is-checked:hover {
+  background: #125229;
+  border-color: #125229;
+}
+
+.cs-oral-box {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--cs-teal);
+  border-radius: 4px;
+  background: var(--cs-surface);
+  flex-shrink: 0;
+}
+
+/* ── Unit Footer (Next Unit Navigation) ── */
+.cs-unit-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  margin-top: 1.5rem;
+  padding-top: 1.15rem;
+  border-top: 1.5px solid var(--cs-border);
+}
+
+.cs-next-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 56px;
+  padding: 0.65rem 1.15rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--cs-navy);
+  background: var(--cs-navy);
+  color: var(--cs-surface);
+  text-decoration: none;
+  transition: background-color 0.14s ease, transform 0.14s ease;
+}
+
+.cs-next-link:hover {
+  background: #142a46;
+  transform: translateY(-1px);
+}
+
+.cs-next-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  text-align: left;
+}
+
+.cs-next-kicker {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.cs-next-title {
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.cs-next-arrow {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ── Print-Only Worksheet Elements (hidden on screen) ── */
+.cs-print-only,
+.cs-print-vocab-table,
+.cs-print-lines {
+  display: none;
+}
+
 /* ── Focus States ── */
-.cs-shell :is(a, button, input, textarea):focus-visible {
-  outline: 3px solid var(--cs-teal);
+.cs-shell :is(a, button, input, textarea, summary, select):focus-visible {
+  outline: 3px solid #b45309;
   outline-offset: 2px;
 }
 
@@ -1141,6 +1540,15 @@
   .cs-filter-label {
     min-width: 100%;
   }
+
+  .cs-unit-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cs-next-link {
+    justify-content: space-between;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1148,11 +1556,171 @@
   .cs-pill,
   .cs-level-btn,
   .cs-btn,
-  .cs-vocab-card {
+  .cs-vocab-card,
+  .cs-sentence-btn,
+  .cs-next-link {
     transition: none;
   }
 
-  .cs-card:hover {
+  .cs-card:hover,
+  .cs-next-link:hover {
     transform: none;
+  }
+}
+
+/* ── Clean Ink-Friendly Print Worksheet ── */
+@media print {
+  header:not(.cs-unit-header),
+  nav,
+  .crumbs,
+  .cs-back-link,
+  .cs-teacher-panel,
+  .cs-switcher-block,
+  .cs-audio-bar,
+  .cs-comfort-bar,
+  .cs-lens-bar,
+  .cs-lens-legend,
+  .cs-linefocus-hint,
+  .cs-vocab-grid,
+  .cs-vocab-drawer,
+  .cs-quiz-tally,
+  .cs-feedback,
+  .cs-complete-banner,
+  .cs-frames-block,
+  .cs-oral-card,
+  .cs-textarea-wrap,
+  .cs-transfer-actions,
+  .cs-selfcheck,
+  .cs-unit-footer,
+  .cs-fine {
+    display: none !important;
+  }
+
+  body,
+  .cs-shell,
+  .cs-unit-page {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .cs-print-only {
+    display: inline-flex !important;
+  }
+
+  .cs-unit-header,
+  .cs-panel {
+    border: 1px solid #0f172a !important;
+    border-top-width: 2px !important;
+    border-radius: 6px !important;
+    background: #ffffff !important;
+    padding: 0.75rem 1rem !important;
+    margin-bottom: 0.85rem !important;
+    break-inside: avoid;
+  }
+
+  .cs-unit-header h1,
+  .cs-panel h2,
+  .cs-eq-label {
+    color: #000000 !important;
+  }
+
+  .cs-badge {
+    border: 1px solid #0f172a !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .cs-eq-box {
+    background: #ffffff !important;
+    border: 1px solid #0f172a !important;
+    border-left: 4px solid #0f172a !important;
+  }
+
+  .cs-passage {
+    background: #ffffff !important;
+    border: none !important;
+    padding: 0.25rem 0 !important;
+    color: #000000 !important;
+    font-size: 11pt !important;
+    line-height: 1.65 !important;
+  }
+
+  .cs-sentences {
+    display: block !important;
+  }
+
+  .cs-sentence-btn {
+    display: inline !important;
+    width: auto !important;
+    min-height: auto !important;
+    padding: 0 !important;
+    margin-right: 0.25em !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #000000 !important;
+  }
+
+  .cs-mark {
+    background: transparent !important;
+    box-shadow: none !important;
+    text-decoration: underline;
+  }
+
+  .cs-diagram-frame {
+    background: #ffffff !important;
+    border: 1px solid #d6d3cd !important;
+    padding: 0.5rem !important;
+    max-width: 520px;
+    margin: 0.5rem auto 0 !important;
+  }
+
+  .cs-print-vocab-table {
+    display: table !important;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10pt;
+    margin-top: 0.4rem;
+  }
+
+  .cs-print-vocab-table th,
+  .cs-print-vocab-table td {
+    border: 1px solid #0f172a;
+    padding: 0.4rem 0.55rem;
+    text-align: left;
+    vertical-align: top;
+    color: #000000;
+  }
+
+  .cs-print-vocab-table th {
+    background: #faf9f6;
+    font-weight: 700;
+  }
+
+  .cs-question {
+    background: #ffffff !important;
+    border: 1px solid #d6d3cd !important;
+    padding: 0.6rem 0.75rem !important;
+    break-inside: avoid;
+  }
+
+  .cs-choice {
+    min-height: auto !important;
+    padding: 0.3rem 0.5rem !important;
+    border: none !important;
+    background: #ffffff !important;
+  }
+
+  .cs-print-lines {
+    display: block !important;
+    margin-top: 0.75rem;
+  }
+
+  .cs-print-line {
+    height: 2rem;
+    border-bottom: 1px solid #0f172a;
   }
 }
