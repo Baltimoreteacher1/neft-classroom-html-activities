@@ -3,6 +3,9 @@
 // reads. `?demo=1` opens the synthetic demo and `?tab=<id>` a section, so the Teacher Hub can link straight in.
 import { domainEvidence } from "./bottleneck.js";
 import { demoClass, demoTrainingCohort } from "./demo.js";
+import { CLASS_DATA_DEST, CLASS_DATA_TABS } from "./cd-tabs.js";
+import { installClassData } from "./cd-ws.js";
+import { classDataBar } from "./cd-ui.js";
 import { clear, h, s } from "./dom.js";
 import { forecastFor, transitionsByKey, validateAll } from "./forecast.js";
 import { KEYS, loadRealStudents, loadState, read, saveState, write } from "./store.js";
@@ -39,6 +42,7 @@ const TABS = [
   { id: "charts", dest: "growth", label: "Charts", load: lazy("./view-charts.js", "renderCharts") },
   { id: "analysis", dest: "growth", label: "Statistical lab", render: renderAnalysis },
   { id: "lab", dest: "growth", label: "Deeper tools", render: renderLab },
+  ...CLASS_DATA_TABS,
   { id: "classroom", dest: "planning", label: "Classroom insights", render: renderClassroom },
   { id: "groups", dest: "planning", label: "Flexible groups", load: lazy("./view-groups.js", "renderGroups") },
   { id: "planner", dest: "planning", label: "Instructional planner", render: renderPlanner },
@@ -54,6 +58,7 @@ const DESTINATIONS = [
   { id: "overview", label: "Overview", lead: "What needs attention today" },
   { id: "students", label: "Students", lead: "One student at a time" },
   { id: "growth", label: "Growth", lead: "Comparable change and honest forecasts" },
+  CLASS_DATA_DEST,
   { id: "planning", label: "Planning", lead: "Groups, plans and cycles" },
   { id: "documents", label: "Documents", lead: "Meetings, families and records" },
 ];
@@ -138,6 +143,7 @@ function load() {
     Object.assign(ws, { students, byKey, validations: validateAll(byKey), today: new Date() });
   }
   ws.state = loadState(ws.mode);
+  installClassData(ws);
   if (!ws.students.some((s) => s.id === ws.selected)) ws.selected = ws.students[0]?.id || null;
   const fc = new Map();
   const ev = new Map();
@@ -189,6 +195,7 @@ const ICONS = {
   data: "M12 3v12M7 10l5 5 5-5M4 21h16",
   toolkit: "M14 7l3-3 3 3-3 3M3 21l8-8M9 3l2 2-6 6-2-2zM15 13l6 6-2 2-6-6",
   analysis: "M4 19V5m0 14h16M7 15l3-4 3 2 5-7M17 6h1v1",
+  classdata: "M3 3v18h18M7 16v-5M12 16V7M17 16v-8",
   lab: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8",
 };
 export const icon = (id) =>
@@ -311,11 +318,12 @@ function moreMenu() {
   return h(
     "details",
     { class: "pi-more-menu" },
-    h("summary", { class: "btn small", "aria-label": "More: methods, sources, data and privacy" }, "More"),
+    h("summary", { class: "btn small", "aria-label": "More: methods, sources, class data import, data and privacy" }, "More"),
     h(
       "div",
       { class: "pi-more-pop" },
       item("methods", "Methods and sources", "How each number is made, which WIDA sources it rests on, and what it cannot tell you."),
+      item("cd-data", "Import class data", "Assessment scores by student and standard for the Class data section. Kept only on this device."),
       item("settings", "Data and privacy", "Where your data is kept, session-only mode, backup, and deleting everything."),
     ),
   );
@@ -330,7 +338,7 @@ function destinationNav() {
     ws.go(keep);
     if (focus) document.getElementById(`pi-dest-${dest}`)?.focus();
   };
-  const ICON_FOR = { overview: "overview", students: "students", growth: "growth", planning: "planner", documents: "reports" };
+  const ICON_FOR = { overview: "overview", students: "students", growth: "growth", classdata: "classdata", planning: "planner", documents: "reports" };
   DESTINATIONS.forEach((d, i) =>
     tl.append(
       h(
@@ -409,7 +417,7 @@ function render() {
   document.body.dataset.mode = ws.mode;
   const tab = TABS.find((t) => t.id === ws.tab) || TABS[0];
   let panel;
-  if (!ws.students.length && ws.mode === "real" && !["data", "toolkit", "methods", "settings"].includes(tab.id)) panel = welcome();
+  if (!ws.students.length && ws.mode === "real" && !["data", "toolkit", "methods", "settings"].includes(tab.id) && tab.dest !== "classdata") panel = welcome();
   else
     try {
       let draw = tab.render;
@@ -444,6 +452,7 @@ function render() {
         { class: "pi-content" },
         banner(),
         leafStrip(),
+        tab.dest === "classdata" ? classDataBar(ws, tab.id) : null,
         h(
           "section",
           {

@@ -228,16 +228,27 @@ export function startManual(ws) {
 const FILE_ACCEPT =
   ".csv,.tsv,.txt,.xlsx,.pdf,text/csv,text/tab-separated-values,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-/** A large drop target with a Choose file button; `onFile` receives the first file. */
-export function dropZone(ws, { id = "piImportFile", title = "Drop your score file here", compact = false } = {}) {
-  const file = h("input", { type: "file", id, accept: FILE_ACCEPT, class: "pi-drop-input" });
-  file.addEventListener("change", () => importFile(ws, file.files?.[0]));
+/** A large drop target with a Choose file button. `onFile(file)` replaces the score-import default (Class data uses it). */
+export function dropZone(
+  ws,
+  {
+    id = "piImportFile",
+    title = "Drop your score file here",
+    compact = false,
+    onFile = null,
+    accept = FILE_ACCEPT,
+    sub = "CSV, TSV, Excel (.xlsx) or a digital PDF score report. Read on this device; nothing is uploaded.",
+  } = {},
+) {
+  const take = (f) => (onFile ? onFile(f) : importFile(ws, f));
+  const file = h("input", { type: "file", id, accept, class: "pi-drop-input" });
+  file.addEventListener("change", () => take(file.files?.[0]));
   const zone = h(
     "div",
     { class: `pi-drop${compact ? " is-compact" : ""}`, "data-dropzone": "" },
     h("span", { class: "pi-drop-ico", "aria-hidden": "true" }, "⤓"),
     h("strong", { class: "pi-drop-title" }, title),
-    h("span", { class: "pi-drop-sub" }, "CSV, TSV, Excel (.xlsx) or a digital PDF score report. Read on this device; nothing is uploaded."),
+    h("span", { class: "pi-drop-sub" }, sub),
     file,
     h("label", { for: id, class: "btn pi-drop-btn" }, "Choose file"),
   );
@@ -252,7 +263,7 @@ export function dropZone(ws, { id = "piImportFile", title = "Drop your score fil
     e.preventDefault();
     e.stopPropagation();
     zone.classList.remove("is-over");
-    importFile(ws, e.dataTransfer?.files?.[0]);
+    take(e.dataTransfer?.files?.[0]);
   });
   return zone;
 }

@@ -186,6 +186,25 @@ function deleteCard(ws) {
   );
 }
 
+function classDataCard(ws) {
+  return h(
+    "section",
+    { class: "pi-card", "data-cd-privacy": "" },
+    h("h3", {}, "Class data (assessment scores)"),
+    h(
+      "ul",
+      {},
+      [
+        "Class data is the assessment scores you import or paste: a student name or alias, a score, and optionally a standard, assessment, class or period, plus any extra columns you attach.",
+        "It is saved in this browser only, in two separate stores: one for My class and one for the Sample class. Up to 5,000 score rows are kept in each. Nothing is uploaded.",
+        "Backup and restore include class data, and Delete everything removes it with the rest.",
+        "To remove only class data, open Class data import and choose Clear class data. A project file you save from there contains student names: store it as you would a gradebook.",
+      ].map((t) => h("li", {}, t)),
+    ),
+    h("button", { type: "button", class: "btn small", on: { click: () => ws.go("cd-data") } }, "Open class data import"),
+  );
+}
+
 export function renderSettings(ws) {
   const log = read(KEYS.audit, []).slice(-20).reverse();
   return h(
@@ -209,6 +228,7 @@ export function renderSettings(ws) {
         ].map((t) => h("li", {}, t)),
       ),
     ),
+    classDataCard(ws),
     sessionCard(ws),
     backupCard(ws),
     deleteCard(ws),

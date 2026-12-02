@@ -12,11 +12,13 @@ export const KEYS = Object.freeze({
   mode: "accessTeacher:v1:predictive:mode",
   real: "accessTeacher:v1:predictive:real",
   demo: "accessTeacher:v1:predictive:demo",
+  classData: "accessTeacher:v1:predictive:classdata:real",
+  classDataDemo: "accessTeacher:v1:predictive:classdata:demo",
 });
 
 export const SESSION_ONLY_KEY = "accessTeacher:v1:predictive:sessiononly";
 /** Keys the backup and the delete-everything control cover: the Studio's own stores plus the hub's two score stores. */
-export const BACKUP_KEYS = Object.freeze([KEYS.roster, KEYS.official, KEYS.imports, KEYS.interim, KEYS.audit, KEYS.real, KEYS.demo]);
+export const BACKUP_KEYS = Object.freeze([KEYS.roster, KEYS.official, KEYS.imports, KEYS.interim, KEYS.audit, KEYS.real, KEYS.demo, KEYS.classData, KEYS.classDataDemo]);
 
 const local = () => {
   try {

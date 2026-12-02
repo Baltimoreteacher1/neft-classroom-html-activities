@@ -1528,8 +1528,8 @@ export const DESTINATIONS = Object.freeze([
     match: [],
     title: P("WIDA Data Studio", "Estudio de datos WIDA"),
     text: P(
-      "ACCESS and MODEL results, growth graphs, forecasts, planning and reports. Practice with a sample class (sign-in).",
-      "Puntajes de ACCESS y MODEL, gráficas de crecimiento, pronósticos, planificación e informes. Practique con una clase de muestra (con acceso).",
+      "ACCESS and MODEL growth plus your class assessment scores: analyses, groups and planning. Try a sample class (sign-in).",
+      "Crecimiento en ACCESS y MODEL y las notas de su clase: análisis, grupos y planificación. Pruebe con una clase de muestra (con acceso).",
     ),
   },
   {

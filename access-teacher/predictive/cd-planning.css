@@ -1,0 +1,362 @@
+/* Class data > Planning Studio, Action Plan, Student cards, What-if and Guide.
+   Existing tokens only (ds.css / predictive.css), no purple, 44px targets, nothing overflows at 390px.
+   Meaning is never carried by color alone: every tag and card states its band or tone in words. */
+.cd-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-width: 0;
+}
+.cd-view > * {
+  min-width: 0;
+}
+.cd-view h3,
+.cd-view h4 {
+  margin: 0.2rem 0 0.4rem;
+}
+.cd-lead,
+.cd-hint {
+  margin: 0 0 0.75rem;
+  color: var(--text-secondary);
+}
+.cd-hint {
+  font-size: 0.95rem;
+}
+.cd-card {
+  margin: 0;
+}
+.cd-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+/* command center */
+.cd-command-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+.cd-command-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-inline-start: 6px solid var(--teal);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  min-width: 0;
+}
+.cd-command-card.is-blue {
+  border-inline-start-color: var(--brand);
+}
+.cd-command-card.is-gold {
+  border-inline-start-color: var(--status-warning-text);
+}
+.cd-command-card p {
+  margin: 0.15rem 0;
+}
+.cd-command-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.cd-command-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.cd-command-text {
+  color: var(--text-secondary);
+}
+
+/* notes, controls, actions */
+.cd-notice,
+.cd-note,
+.cd-translation {
+  border: 1px solid var(--line-strong);
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.7rem 0.9rem;
+  margin: 0;
+}
+.cd-notice {
+  border-color: var(--status-warning-border);
+  background: var(--status-warning-bg);
+  color: var(--status-warning-text);
+}
+.cd-notice.is-warn {
+  border-color: var(--status-error-border);
+  background: var(--status-error-bg);
+  color: var(--status-error-text);
+}
+.cd-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.25rem 1rem;
+  align-items: end;
+}
+.cd-actions {
+  display: grid;
+  gap: 0.5rem;
+}
+.cd-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.cd-actions .btn,
+.cd-load-result .btn {
+  min-height: 44px;
+  white-space: normal;
+}
+.cd-status {
+  margin: 0;
+  min-height: 1.4em;
+  font-weight: 600;
+}
+.cd-fallback {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+  background: var(--surface);
+}
+.cd-fallback-text,
+.cd-prompt {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: 0.95rem/1.45 var(--font);
+  resize: vertical;
+  margin: 0.25rem 0 0.75rem;
+}
+.cd-label {
+  display: block;
+  font-weight: 700;
+}
+.cd-file input[type="file"] {
+  width: min(100%, 28rem);
+}
+
+/* agenda, brief, language */
+.cd-agenda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.cd-agenda-step {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+.cd-agenda-time {
+  font-weight: 800;
+  color: var(--brand);
+}
+.cd-agenda-step p,
+.cd-brief p {
+  margin: 0.15rem 0 0;
+}
+.cd-brief-grid,
+.cd-guide-grid,
+.cd-scenarios {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.cd-brief,
+.cd-guide-card,
+.cd-scenario,
+.cd-family-card,
+.cd-student-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.9rem;
+  min-width: 0;
+}
+.cd-lang-list,
+.cd-moves {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+/* mini-lessons, family, student cards */
+.cd-lesson-grid,
+.cd-family-grid,
+.cd-student-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 0.75rem;
+}
+.cd-lesson {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  background: var(--surface);
+  min-width: 0;
+}
+.cd-rows {
+  margin: 0.5rem 0 0;
+}
+.cd-rows dt {
+  font-weight: 700;
+  margin-top: 0.55rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+.cd-rows dd {
+  margin: 0.1rem 0 0;
+  overflow-wrap: anywhere;
+}
+.cd-tag {
+  display: inline-block;
+  margin: 0;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-subtle);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.cd-tag.is-red,
+.cd-tag.is-urgent {
+  background: var(--status-error-bg);
+  border-color: var(--status-error-border);
+  color: var(--status-error-text);
+}
+.cd-tag.is-gold,
+.cd-tag.is-reteach {
+  background: var(--status-warning-bg);
+  border-color: var(--status-warning-border);
+  color: var(--status-warning-text);
+}
+.cd-tag.is-green,
+.cd-tag.is-extension {
+  background: var(--status-success-bg);
+  border-color: var(--status-success-border);
+  color: var(--status-success-text);
+}
+.cd-meter {
+  width: 100%;
+  height: 0.9rem;
+  margin: 0.4rem 0;
+}
+.cd-student-card p {
+  margin: 0.3rem 0;
+}
+
+/* action plan steps, what-if */
+.cd-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.cd-step {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.cd-step p {
+  margin: 0;
+}
+.cd-step-n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 800;
+}
+.cd-scenario p {
+  margin: 0.2rem 0;
+}
+.cd-scenario-value {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--brand);
+}
+
+@media (max-width: 480px) {
+  .cd-agenda-step {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cd-view *,
+  .cd-view *::before,
+  .cd-view *::after {
+    transition: none;
+    animation: none;
+    scroll-behavior: auto;
+  }
+}
+
+/* The Planning Studio and Action Plan print as documents: controls, buttons and the prompt box are screen-only. */
+@media print {
+  .cd-actions,
+  .cd-controls,
+  .cd-file,
+  .cd-load-result,
+  .cd-prompt-card,
+  .cd-command-grid {
+    display: none;
+  }
+  .cd-view {
+    display: block;
+  }
+  .cd-view > *,
+  .cd-card,
+  .cd-lesson,
+  .cd-family-card,
+  .cd-student-card,
+  .cd-brief,
+  .cd-step,
+  .cd-scenario {
+    break-inside: avoid;
+    box-shadow: none;
+    margin-block-end: 0.6rem;
+  }
+  .cd-two,
+  .cd-lesson-grid,
+  .cd-family-grid,
+  .cd-student-grid {
+    display: block;
+  }
+  .cd-view h2,
+  .cd-view h3 {
+    break-after: avoid;
+  }
+  .cd-notice,
+  .cd-note,
+  .cd-translation,
+  .cd-tag {
+    background: none;
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+}

@@ -32,6 +32,15 @@ const MODES = [
   ],
 ];
 
+const CLASS_DATA_METHODS = [
+  ["Average and median", "Calculated from every score record in view. A student with more records counts more. Records with no student or no readable score are skipped, and the importer says how many."],
+  ["Score bands", "Urgent is below the larger of 50 and the target minus 20. Reteach runs up to the target. On track runs from the target to 14 points above it. Extension is 15 points above the target or more. Each heatmap cell shows its band as a word."],
+  ["Instructional groups", "Built from each student's average. Intensive is more than 15 points below the target, Guided Practice is within 15 points below it, Monitor is up to 14 points above it, and Extension is 15 or more above it. Groups are for planning and change with every assessment."],
+  ["Trends and growth", "Class averages for each assessment window, in the order of the number in its name (Unit 2 before Unit 10). Growth is a student's latest assessment average minus their first."],
+  ["Predictions", "A straight-line trend through the assessment averages. It is an early-warning signal and does not pass the held-out testing that the ACCESS forecasts must pass. It is never used to decide services or placement."],
+  ["ACCESS levels", "Students join the ACCESS roster by name. Where a name matches, the latest ACCESS levels can be compared with class scores. A name that does not match simply has no ACCESS level."],
+];
+
 const CANNOT = [
   [
     "Average the domain levels to get an Overall level.",
@@ -123,6 +132,13 @@ export function renderMethods(ws) {
       { class: "pi-card" },
       heading(3, "What the Studio will not do"),
       table("Things the Studio refuses, and why", ["It will not", "Why"], CANNOT),
+    ),
+    h(
+      "section",
+      { class: "pi-card", "data-cd-methods": "" },
+      heading(3, "Class data: how its numbers are made"),
+      h("p", {}, "Class data is separate from ACCESS scores. It summarizes the classroom assessment scores you bring in, and it is a planning aid, not a forecast model."),
+      table("How Class data works", ["Part", "How it is made"], CLASS_DATA_METHODS),
     ),
     h(
       "section",

@@ -52,6 +52,14 @@ const LEAVES = [
   "toolkit",
   "methods",
   "settings",
+  "cd-overview",
+  "cd-trends",
+  "cd-patterns",
+  "cd-groups",
+  "cd-analyses",
+  "cd-plan",
+  "cd-action",
+  "cd-data",
 ];
 const WS = "/access-teacher/predictive/";
 const context = await browser.newContext({
@@ -79,6 +87,28 @@ for (const width of [1280, 768, 390]) {
       `${leaf} @${width}: no overflow (${over}px), axe clean${bad.length ? ` — ${bad.map((v) => `${v.id}: ${v.nodes[0]?.target}`).join(" | ")}` : ""}`,
     );
   }
+}
+// Class data: every analysis run, so the result cards, charts and tables are what axe and the overflow check see.
+for (const width of [1280, 768, 390]) {
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto(`${base}${WS}?demo=1&tab=cd-analyses`, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await page.getByRole("button", { name: "Run selected analyses" }).click();
+  await page.waitForSelector(".cd-chart");
+  const over = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  const r = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  const bad = r.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  const figs = await page.$$eval(".cd-chart", (f) =>
+    f.map((x) => !!x.querySelector("svg[role=img][aria-label]") && !!x.querySelector("table")),
+  );
+  ok(
+    over <= 1 && !bad.length && figs.length >= 6 && figs.every(Boolean),
+    `cd-analyses (all 12 run) @${width}: no overflow (${over}px), axe clean, ${figs.length} charts each with label and table${bad.length ? ` — ${bad.map((v) => `${v.id}: ${v.nodes[0]?.target}`).join(" | ")}` : ""}`,
+  );
 }
 await page.setViewportSize({ width: 1280, height: 900 });
 
