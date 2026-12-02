@@ -47,6 +47,13 @@ sends a typed question; they are described in "AI helpers" below.
 - A writing “second look” sends only your draft, and only when you press its button.
 - A class that is not used for 120 days is deleted with everything in it.
 
+### If your teacher shares a practice set
+
+- A set link is just a list of activities. You do not sign in, and no name is needed.
+- When you finish, the page makes a short code on your device. It says which activities you finished and a rough result for each. It has no name and no answers.
+- Nothing is sent to this site or stored on a server. You give the code to your teacher yourself, and your teacher types or pastes it into a tool that runs on their own device.
+- The code is a receipt that checks for typing mistakes. It is not a secret and it cannot prove who did the work.
+
 ### AI helpers: what they get and what they keep
 
 - AI is used in a few places, and each one runs only when a person presses its button or sends a typed question: Mr. Neft (the guide on the teacher and family pages), the writing “second look” in a class, the Book Studio coach, the characters in the simulations, and a few teacher-only tools.
@@ -98,6 +105,13 @@ sends a typed question; they are described in "AI helpers" below.
 - Una grabación llega a tu docente solo cuando eliges enviarla. Tu docente puede responder con una nota de voz. Las grabaciones enviadas y las notas de voz se borran después de 30 días.
 - La “segunda mirada” a tu escritura envía solo tu borrador, y solo cuando presionas su botón.
 - Una clase que no se usa durante 120 días se borra con todo lo que contiene.
+
+### Si tu docente comparte un conjunto de práctica
+
+- El enlace de un conjunto es solo una lista de actividades. No inicias sesión y no hace falta un nombre.
+- Al terminar, la página crea un código corto en tu dispositivo. Dice qué actividades terminaste y un resultado aproximado de cada una. No tiene nombre ni respuestas.
+- No se envía nada a este sitio ni se guarda en un servidor. Tú le das el código a tu docente, y tu docente lo escribe o lo pega en una herramienta que funciona en su propio dispositivo.
+- El código es un recibo que detecta errores al escribir. No es un secreto y no puede probar quién hizo el trabajo.
 
 ### Ayudantes de IA: lo que reciben y lo que guardan
 

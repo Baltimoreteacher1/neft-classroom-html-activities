@@ -7,6 +7,7 @@ import { diagnose, extraMatch, readTableFile, rosterMatch, rowsFromText } from "
 import { MAX_ROWS } from "./cd-store.js";
 import { confirmPanel, download, mappingPanel } from "./view-cd-data-parts.js";
 import { h } from "./dom.js";
+import { receiptsCard } from "./cd-receipts-card.js";
 import { sectionHead } from "./view-common.js";
 import { dropZone } from "./view-data.js";
 
@@ -270,6 +271,7 @@ export function renderClassDataManager(ws) {
     pendingCard(ws),
     currentCard(ws),
     importCard(ws),
+    receiptsCard(ws),
     supplementCard(ws),
     rosterCard(ws),
     sampleCard(ws),

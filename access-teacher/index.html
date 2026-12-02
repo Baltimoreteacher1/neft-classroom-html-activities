@@ -196,6 +196,10 @@
             <h2 id="accAssignTitle" tabindex="-1">Assignment builder</h2>
             <div id="accAssignBody"><p class="acc-hint">Loading the assignment builder…</p></div>
           </section>
+          <section id="accSetShare" class="th-sec" aria-labelledby="accSetShareTitle">
+            <h2 id="accSetShareTitle" tabindex="-1">Share a set and collect completion codes</h2>
+            <div id="accSetShareBody"><p class="acc-hint">Loading the set builder…</p></div>
+          </section>
           <section id="journeyGuide" class="th-sec" aria-labelledby="journeyGuideTitle">
             <h2 id="journeyGuideTitle" tabindex="-1">Learning Journey: mission guide</h2>
             <div id="journeyGuideBody"><p class="acc-hint">Loading the mission guide…</p></div>
@@ -277,6 +281,7 @@
       import("/access-teacher/acc-review-panel.js").then((m) => m.mountReviewPanel(document.getElementById("accReviewBody")));
       import("/access-teacher/acc-insights-panel.js").then((m) => m.mountInsightsPanel(document.getElementById("accInsightsBody")));
       import("/access-teacher/acc-assign-panel.js").then((m) => m.mountAssignPanel(document.getElementById("accAssignBody")));
+      import("/access-teacher/acc-set-panel.js").then((m) => m.mountSetPanel(document.getElementById("accSetShareBody")));
       import("/access-teacher/class-panel.js").then((m) => m.mountLiveClassPanel(document.getElementById("liveClassBody")));
       import("/access-teacher/journey-panel.js").then((m) => m.mountJourneyPanel(document.getElementById("journeyGuideBody")));
       import("/access-teacher/acc-content-panel.js").then((m) => m.mountContentPanel(document.getElementById("accContentBody")));

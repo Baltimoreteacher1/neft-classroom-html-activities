@@ -188,7 +188,7 @@ async function resolve(ctx) {
     return {
       ...found,
       index: found.list.indexOf(found.activity),
-      playlist: { ids, index, title: r.title, sessionId: r.sessionId },
+      playlist: { ids, index, title: r.title, sessionId: r.sessionId, set: r.set },
     };
   }
   const data = await loadDomain(ctx.band, r.domain).catch(() => null);
@@ -648,11 +648,11 @@ function navLinks() {
   if (cur.playlist) {
     const { ids, index, title } = cur.playlist;
     const at = (i) =>
-      `${BASE}/play?ids=${ids.join(",")}&i=${i}&grades=${cur.band}&mode=${mode}${title ? `&t=${encodeURIComponent(title)}` : ""}${cur.playlist.sessionId ? `&sid=${encodeURIComponent(cur.playlist.sessionId)}` : ""}`;
+      `${BASE}/play?ids=${ids.join(",")}&i=${i}&grades=${cur.band}&mode=${mode}${title ? `&t=${encodeURIComponent(title)}` : ""}${cur.playlist.sessionId ? `&sid=${encodeURIComponent(cur.playlist.sessionId)}` : ""}${cur.playlist.set ? "&set=1" : ""}`;
     return {
       prev: index > 0 ? at(index - 1) : "",
       next: index < ids.length - 1 ? at(index + 1) : "",
-      end: cur.playlist.sessionId ? `${BASE}/session-done/${encodeURIComponent(cur.playlist.sessionId)}?grades=${cur.band}` : `${BASE}/family/progress?done=1&grades=${cur.band}`,
+      end: cur.playlist.set ? `${BASE}/set/done?v=1&ids=${ids.join(",")}${title ? `&l=${encodeURIComponent(title)}` : ""}` : cur.playlist.sessionId ? `${BASE}/session-done/${encodeURIComponent(cur.playlist.sessionId)}?grades=${cur.band}` : `${BASE}/family/progress?done=1&grades=${cur.band}`,
       count: I.T(`${index + 1} of ${ids.length}`, `${index + 1} de ${ids.length}`),
       playlist: true,
     };

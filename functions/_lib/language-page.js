@@ -100,6 +100,8 @@ export const NOINDEX_LAB_PATHS = [
   `${LAB_BASE}/portfolio`,
   `${LAB_BASE}/collection`,
   `${LAB_BASE}/journey`,
+  // A shared practice set and its completion code: a shell around the visitor's own saved practice.
+  `${LAB_BASE}/set`,
 ];
 
 /** Public lab pages listed in the sitemap: clean URLs the SPA serves through the one rewrite rule. */

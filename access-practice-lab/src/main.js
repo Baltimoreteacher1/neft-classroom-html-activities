@@ -144,6 +144,7 @@ const VIEW_LOADERS = {
   students: () => import("./views/students.js"),
   subjects: () => import("./views/subjects.js"),
   "session-done": () => import("./views/session-done.js"),
+  set: () => import("./views/set.js"),
   "site-guide": () => import("./intro/site-guide.js"),
   privacy: () => import("./views/privacy.js"),
   accessibility: () => import("./views/accessibility.js"),
@@ -337,7 +338,10 @@ export function parseRoute(pathname = location.pathname, search = location.searc
       index: Number(q.get("i")) || 0,
       title: q.get("t") || "",
       sessionId: q.get("sid") || "",
+      set: q.get("set") === "1",
     };
+  // A shared practice set and its completion code (/set?v=1&ids=…, /set/done?…): src/views/set.js.
+  if (a === "set") return { ...r, view: "set", id: b || "" };
   if (a === "session-done") return { ...r, view: "session-done", sessionId: b || q.get("sid") || "" };
   if (!DOMAINS.includes(a)) return { ...r, notFound: true };
   if (a === "Model-Test") {

@@ -108,6 +108,28 @@ export const PRIVACY_SECTIONS = [
     ],
   },
   {
+    id: "privSet",
+    title: ["If your teacher shares a practice set", "Si tu docente comparte un conjunto de práctica"],
+    points: [
+      [
+        "A set link is just a list of activities. You do not sign in, and no name is needed.",
+        "El enlace de un conjunto es solo una lista de actividades. No inicias sesión y no hace falta un nombre.",
+      ],
+      [
+        "When you finish, the page makes a short code on your device. It says which activities you finished and a rough result for each. It has no name and no answers.",
+        "Al terminar, la página crea un código corto en tu dispositivo. Dice qué actividades terminaste y un resultado aproximado de cada una. No tiene nombre ni respuestas.",
+      ],
+      [
+        "Nothing is sent to this site or stored on a server. You give the code to your teacher yourself, and your teacher types or pastes it into a tool that runs on their own device.",
+        "No se envía nada a este sitio ni se guarda en un servidor. Tú le das el código a tu docente, y tu docente lo escribe o lo pega en una herramienta que funciona en su propio dispositivo.",
+      ],
+      [
+        "The code is a receipt that checks for typing mistakes. It is not a secret and it cannot prove who did the work.",
+        "El código es un recibo que detecta errores al escribir. No es un secreto y no puede probar quién hizo el trabajo.",
+      ],
+    ],
+  },
+  {
     id: "privAI",
     title: ["AI helpers: what they get and what they keep", "Ayudantes de IA: lo que reciben y lo que guardan"],
     points: [
