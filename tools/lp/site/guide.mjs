@@ -18,7 +18,7 @@ function whatIsAccess() {
 </tbody></table></div>
 <p>The test is untimed. The times above are the most a session is planned to take; most students finish sooner, and times vary by tier.</p>
 <h2>Grade-level clusters</h2>
-<p>The online test is given in clusters: grade 1, grades 2–3, grades 4–5, grades 6–8 and grades 9–12. <strong>Grade 3 is in the 2–3 cluster.</strong> Kindergarten has its own paper test given one-on-one. Practice on this site follows the same clusters: <a href="/practice/grades-2-3/">2–3</a>, <a href="/practice/grades-4-5/">4–5</a>, <a href="/practice/grades-6-8/">6–8</a>.</p>
+<p>The online test is given in clusters: Grade 1, grades 2–3, grades 4–5, grades 6–8 and grades 9–12. <strong>Grade 3 is in the 2–3 cluster.</strong> Kindergarten has its own paper test given one-on-one. This site also has an early-language path for Kindergarten and Grade 1, with picture-supported, listen-first activities. The <a href="/practice/early-primary/">K–3 path</a> includes that early practice and a six-lesson Learn Hub for grades 2–3. The separate <a href="/practice/grades-2-3/">ACCESS cluster page</a> contains four-skill practice sets written for Grade 3.</p>
 <h2>Proficiency levels</h2>
 <ol>${LEVEL_NAMES.slice(1).map((n) => html`<li><strong>${n}</strong></li>`)}</ol>
 <p>Scores are reported to one decimal, from 1.0 to 6.0. The whole number is the level; the decimal shows progress inside it.</p>

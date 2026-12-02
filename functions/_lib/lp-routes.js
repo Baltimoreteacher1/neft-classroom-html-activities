@@ -2,6 +2,7 @@
 export const LP_ROUTES = [
   "/",
   "/practice/",
+  "/practice/early-primary/",
   "/practice/playlist/",
   "/practice/my-practice/",
   "/practice/grades-2-3/",
@@ -190,6 +191,7 @@ export const LP_ROUTES = [
 export const LP_SITEMAP = [
   "/",
   "/practice/",
+  "/practice/early-primary/",
   "/practice/my-practice/",
   "/practice/grades-2-3/",
   "/practice/grades-2-3/listening/",

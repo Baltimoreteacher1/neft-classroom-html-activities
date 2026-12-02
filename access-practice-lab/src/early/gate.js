@@ -66,6 +66,8 @@ export const EARLY_VIEWS = new Set([
  */
 export const earlyCanOpen = (route) =>
   EARLY_VIEWS.has(route.view) ||
+  // Grades 2–3 have their own six-lesson Learn Hub; its next steps return to the early-grade pathways.
+  (route.view === "learn" && route.grades === "2-3") ||
   // Quick write is pictures and questions read aloud, with no checking and nothing recorded: it suits K-3. The
   // Writing Studio's source-based tasks stay a grades 3-8 room.
   (route.view === "write" && !route.id && route.tab === "quick") ||

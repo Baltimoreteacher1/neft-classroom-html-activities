@@ -109,6 +109,18 @@ function skillCards(band, domains, I) {
 /** Extra pages for a band: [{ id, title, es, blurb, blurbEs, icon, tag, tagEs }] in the order the home lists them. */
 export function extrasFor(band) {
   const list = [];
+  if (band === "2-3")
+    list.push({
+      id: "learn",
+      href: "learn",
+      icon: "bulb",
+      tag: "6 Guided Lessons",
+      tagEs: "6 lecciones guiadas",
+      title: "Interactive Learn Hub",
+      es: "Centro interactivo de aprendizaje",
+      blurb: "Notice a language move, try it, write or say your own idea, and take it into another activity.",
+      blurbEs: "Observa un recurso del lenguaje, pruébalo, escribe o di tu idea y úsala en otra actividad.",
+    });
   if (band === "K")
     list.push({
       id: "story",

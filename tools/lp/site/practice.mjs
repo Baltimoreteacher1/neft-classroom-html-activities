@@ -60,7 +60,7 @@ export const practiceHero = () => ({
     { t: "at a time.", k: "at.practice.h1c" },
   ],
   lede: {
-    t: "Pick your grade, then a skill. Every set starts easy and gets harder, from proficiency levels 1–2 up to level 5. No login, and nothing you do leaves this device.",
+    t: "Start with a grade path. Kindergarten through Grade 1 activities use pictures and read-aloud support; Grades 2–3 add six guided lessons and grade 3 practice sets. No login; progress stays on this device.",
     k: "at.practice.lede",
   },
   actions: [
@@ -73,6 +73,7 @@ export const practiceHero = () => ({
 export function practiceHome(data) {
   const count = (pred) => data.practice.filter(pred).length;
   return html`<div class="wrap at-main">
+<section class="section note" aria-labelledby="early-practice"><div class="at-sec-head"><p class="atlas-eyebrow" data-i18n="early.start">Start here</p><h2 class="atlas-display-md" id="early-practice" data-i18n="early.practiceTitle">A picture-rich path for early grades</h2></div><p data-i18n="early.practiceText">Kindergarten and Grade 1 learners can begin with stories, letter sounds, word play, speaking, and picture-to-sentence writing. Grades 2–3 learners can try the six-step interactive Learn Hub.</p><div class="btn-row"><a class="btn btn-primary" href="/practice/early-primary/" data-i18n="early.practiceCta">Explore K–3 practice</a><a class="btn" href="/access-practice-lab/learn?grades=2-3" data-i18n="early.learnCta">Open the Grades 2–3 Learn Hub</a></div></section>
 <section class="at-section" aria-labelledby="grades">
 ${sectionHead({ id: "grades", eyebrow: { t: "Step 1", k: "at.step1" }, title: { t: "Choose your grade", k: "at.practice.pickGrade" } })}
 <ol class="at-ribbon">${CLUSTERS.map((c, i) => {
@@ -114,6 +115,7 @@ export const clusterHero = (c) => ({
 
 export function clusterPage(data, c) {
   return html`<div class="wrap at-main">
+${c.slug === "grades-2-3" ? html`<section class="section note"><p><strong data-i18n="early.grade3Note">These four-skill practice sets are written for Grade 3. Grade 2 learners can start with the short, picture-supported activities in the Early Language Path.</strong></p><p><a href="/practice/early-primary/" data-i18n="early.grade2Cta">Choose a Grade 2 starting point</a></p></section>` : ""}
 <ul class="at-domains">${DOMAINS.map((d) => {
     const sets = data.practice.filter((s) => s.cluster === c.slug && s.domain === d.slug);
     return html`<li class="at-domain ${DOMAIN_CLASS[d.slug]}">

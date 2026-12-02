@@ -89,6 +89,10 @@ export function contentHome(data) {
   const grades = [...new Set(data.units.map((u) => u.grade))].sort((x, y) => x - y);
   const span = Array.from({ length: grades.at(-1) - grades[0] + 1 }, (_, i) => grades[0] + i);
   return html`<div class="wrap at-main">
+<section class="section note" aria-labelledby="early-language-content">
+${sectionHead({ id: "early-language-content", eyebrow: { t: "Kindergarten through Grade 3", k: "early.contentEyebrow" }, title: { t: "Build language across the early grades", k: "early.contentTitle" }, lede: { t: "Begin with the child's grade and connect sounds, stories, useful words, classroom talk, and short writing to science, math, ELA, and community topics.", k: "early.contentText" } })}
+<div class="grid cols-3"><article class="card"><h3 class="h3" data-i18n="early.contentK">Kindergarten</h3><p data-i18n="early.contentKText">Listen, notice, name, and tell. Adults can read the directions and story aloud.</p><a class="btn small" href="/access-practice-lab/early?grades=K" data-i18n="early.contentStart">Choose activities</a></article><article class="card"><h3 class="h3" data-i18n="early.content1">Grade 1</h3><p data-i18n="early.content1Text">Grow from a word or picture into a phrase, a sentence, and a short explanation.</p><a class="btn small" href="/access-practice-lab/early?grades=1" data-i18n="early.contentStart">Choose activities</a></article><article class="card"><h3 class="h3" data-i18n="early.content23">Grades 2–3</h3><p data-i18n="early.content23Text">Practice with six guided lessons and the four language domains. Grade 3 sets are clearly marked in the ACCESS cluster pages.</p><a class="btn small" href="/access-practice-lab/learn?grades=2-3" data-i18n="early.learnCta">Open the Learn Hub</a></article></div>
+</section>
 <section class="at-section" aria-labelledby="subjects">
 ${sectionHead({ id: "subjects", eyebrow: { t: "Four subjects", k: "at.content.subjects" }, title: { t: "Choose a subject", k: "at.content.pick" } })}
 <ul class="at-subjects">${AREAS.map((a, i) => {

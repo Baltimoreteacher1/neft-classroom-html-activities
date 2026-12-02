@@ -81,6 +81,7 @@ function footer() {
   <div class="wrap">
     <div class="footer-cols">
       ${col("footer.practice", "Practice", [
+        ["/practice/early-primary/", "Early grades K–3", "footer.early"],
         ["/practice/grades-2-3/", "Grades 2–3"],
         ["/practice/grades-4-5/", "Grades 4–5"],
         ["/practice/grades-6-8/", "Grades 6–8"],

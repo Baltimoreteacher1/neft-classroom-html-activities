@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "85c99c5be726";
+const BUILD_HASH = "6b37c2e86058";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=f0ab0e",
   "/access-practice-lab/home.css?v=9edfb6",
@@ -48,7 +48,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/learning.js?v=8a99a6",
   "/access-practice-lab/src/audience.js?v=1aeeb5",
   "/access-practice-lab/src/present-mode.js?v=38a817",
-  "/access-practice-lab/src/early/gate.js?v=7b8c3c",
+  "/access-practice-lab/src/early/gate.js?v=27d9b1",
   "/access-practice-lab/src/wayfinding.js?v=3c802b",
   "/access-practice-lab/src/grade-bands.js?v=f68093",
   "/access-practice-lab/src/sitemap.js?v=5c3d46",
@@ -1494,7 +1494,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/detective.js?v=2dea93",
   "/access-practice-lab/src/views/diagnostic.js?v=8b4efc",
   "/access-practice-lab/src/views/do-activity.js?v=e484ba",
-  "/access-practice-lab/src/views/early-hub.js?v=a8b923",
+  "/access-practice-lab/src/views/early-hub.js?v=655f27",
   "/access-practice-lab/src/views/es-preview.js?v=2e64ab",
   "/access-practice-lab/src/views/evidence-sentences.js?v=0da525",
   "/access-practice-lab/src/views/evidence.js?v=13bae3",
@@ -1518,7 +1518,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/language-studios.js?v=f8304b",
   "/access-practice-lab/src/views/launch-studio.js?v=e8d072",
   "/access-practice-lab/src/views/learn-cycle.js?v=ffa803",
-  "/access-practice-lab/src/views/learn.js?v=62d645",
+  "/access-practice-lab/src/views/learn.js?v=cf2ad0",
   "/access-practice-lab/src/views/lens.js?v=ea9d4c",
   "/access-practice-lab/src/views/lesson-builder.js?v=768ebe",
   "/access-practice-lab/src/views/library.js?v=7954b6",

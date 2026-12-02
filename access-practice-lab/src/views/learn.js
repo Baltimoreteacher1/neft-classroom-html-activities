@@ -2,7 +2,7 @@
 // Covers Listening, Speaking, Reading, Writing, Academic Vocabulary, and WIDA Key Language Uses
 // across Grades 3-5 (Visual Language Discovery) and Grades 6-8 (Academic Language Studio).
 import { bandSwitchHTML, crumbsHTML, domainGlyph } from "../components.js";
-import { ACADEMIC_BANDS } from "../bands.js";
+import { ACADEMIC_BANDS, isEarlyBand } from "../bands.js";
 import { i18nFor } from "../i18n.js";
 import { appendEntry, loadLedger, saveLedger } from "../lang/ledger.js";
 import { canSpeak, speak } from "../speech.js";
@@ -10,6 +10,19 @@ import { ART, BASE, announce, bandLabel, html, icon, raw, storage, wordCount } f
 
 const LEARN_KEY = "accessPracticeLab:v1:learnEngine";
 const IGN = raw("data-nsr-ignore");
+const LEARN_BANDS = ["2-3", ...ACADEMIC_BANDS];
+const EARLY_APPLY_HREF = {
+  Listening: "early/discover",
+  Speaking: "early/story",
+  Reading: "early/story",
+  Writing: "early/picture-writing",
+  Vocabulary: "early/words",
+  "Language Uses": "early/discover",
+};
+const applyHref = (track, band) =>
+  isEarlyBand(band) ? `${BASE}/${EARLY_APPLY_HREF[track.id] || "early"}?grades=${band}` : track.studioHref(band);
+const deepHref = (track, band) =>
+  isEarlyBand(band) ? `${BASE}/${EARLY_APPLY_HREF[track.id] || "early"}?grades=${band}` : track.deepHref(band);
 
 function loadLearnState() {
   try {
@@ -36,6 +49,24 @@ const TRACKS = [
     deepHref: (band) => `${BASE}/worlds/signal-station?grades=${band}`,
     deepLabel: ["Signal Station World", "Mundo Estación de Señales"],
     lessons: {
+      "2-3": {
+        topic: ["The Class Garden: Listen for Steps", "El jardín de la clase: escucha los pasos"],
+        audioScript: "First, fill the small pot with soil. Next, make a little hole and place one bean seed inside. Cover the seed with soil. Then add a little water. Put the pot by a sunny window. We will check the soil each day.",
+        noticePrompt: ["1. Notice: Which word tells what happens after ‘First’?", "1. Observa: ¿Qué palabra indica lo que pasa después de ‘First’?"],
+        noticeOptions: [
+          { id: "next", label: ["Next", "Next"], ok: true, why: ["‘Next’ signals the step that follows the first one.", "‘Next’ indica el paso que sigue al primero."] },
+          { id: "soil", label: ["Soil", "Soil"], ok: false, why: ["‘Soil’ names what goes in the pot. Listen for a word that puts steps in order.", "‘Soil’ nombra lo que va en la maceta. Escucha una palabra que ordena los pasos."] },
+          { id: "window", label: ["Window", "Window"], ok: false, why: ["‘Window’ names a place. Listen for a word that puts steps in order.", "‘Window’ nombra un lugar. Escucha una palabra que ordena los pasos."] },
+        ],
+        predictPrompt: ["2. Predict: What should the class do after covering the seed?", "2. Predice: ¿Qué debe hacer la clase después de cubrir la semilla?"],
+        predictOptions: [
+          { id: "water", label: ["Add a little water, then put the pot by a sunny window.", "Agregar un poco de agua y luego poner la maceta junto a una ventana soleada."], ok: true, why: ["The directions say to add water, then place the pot by a sunny window.", "Las instrucciones dicen que agregues agua y luego pongas la maceta junto a una ventana soleada."] },
+          { id: "harvest", label: ["Pick beans from the plant.", "Cosechar frijoles de la planta."], ok: false, why: ["The seed has just been planted. Listen for the care step that comes next.", "La semilla acaba de plantarse. Escucha el paso de cuidado que sigue."] },
+          { id: "remove", label: ["Take the soil out of the pot.", "Sacar la tierra de la maceta."], ok: false, why: ["The soil stays in the pot so the seed can begin to grow.", "La tierra se queda en la maceta para que la semilla pueda comenzar a crecer."] },
+        ],
+        respondPrompt: ["3. Respond: Tell two steps in order. Use ‘first’ and ‘next’.", "3. Responde: Cuenta dos pasos en orden. Usa ‘first’ y ‘next’."],
+        frames: ["First, ___.", "Next, ___."], targetWords: ["first", "next", "seed", "soil", "water", "sunny"],
+      },
       "3-5": {
         topic: ["School Garden Rain Gauge", "Pluviómetro del jardín escolar"],
         audioScript:
@@ -192,6 +223,23 @@ const TRACKS = [
     deepHref: (band) => `${BASE}/conversation?grades=${band}`,
     deepLabel: ["Conversation Simulator", "Simulador de conversación"],
     lessons: {
+      "2-3": {
+        topic: ["Choose a Place for the Class Plant", "Elige un lugar para la planta de la clase"],
+        audioScript: "Mia says, ‘I think we should put our bean plant by the window. It gets sunlight there.’ Luis adds, ‘I agree. We can take turns watering it, too.’ The class decides to put the plant on the low shelf near the window.",
+        noticePrompt: ["1. Notice: What did Luis add to Mia’s idea?", "1. Observa: ¿Qué agregó Luis a la idea de Mia?"],
+        noticeOptions: [
+          { id: "reason", label: ["A reason and a way the class can help", "Una razón y una manera en que la clase puede ayudar"], ok: true, why: ["Luis agrees and adds a useful detail: classmates can take turns watering.", "Luis está de acuerdo y agrega un detalle útil: los compañeros pueden turnarse para regar."] },
+          { id: "repeat", label: ["The same words Mia used", "Las mismas palabras que usó Mia"], ok: false, why: ["Luis does more than repeat. Listen for the new action he suggests.", "Luis hace más que repetir. Escucha la nueva acción que propone."] },
+          { id: "new-place", label: ["A different place for the plant", "Un lugar diferente para la planta"], ok: false, why: ["Luis keeps the plant by the window. Listen for the extra idea he adds.", "Luis deja la planta junto a la ventana. Escucha la idea adicional que agrega."] },
+        ],
+        predictPrompt: ["2. Predict: Which response would help the partners make a plan together?", "2. Predice: ¿Qué respuesta ayudaría a los compañeros a hacer un plan juntos?"],
+        predictOptions: [
+          { id: "build", label: ["I agree because the plant gets sun. We can make a watering chart.", "Estoy de acuerdo porque la planta recibe sol. Podemos hacer un calendario para regarla."], ok: true, why: ["This response connects to the partner’s idea and adds a helpful next step.", "Esta respuesta se conecta con la idea del compañero y agrega un paso útil."] },
+          { id: "dismiss", label: ["That is a silly idea.", "Esa idea es tonta."], ok: false, why: ["A helpful partner shares an idea with respect and gives a reason.", "Un buen compañero comparte una idea con respeto y da una razón."] },
+        ],
+        respondPrompt: ["3. Respond: Say or write one idea and one reason for caring for the plant.", "3. Responde: Di o escribe una idea y una razón para cuidar la planta."],
+        frames: ["I think we should ___ because ___.", "We can help by ___."], targetWords: ["plant", "sunlight", "water", "because", "agree", "help"],
+      },
       "3-5": {
         topic: ["Choosing a Class Field Trip", "Elegir una excursión de la clase"],
         audioScript:
@@ -330,6 +378,24 @@ const TRACKS = [
     deepHref: (band) => `${BASE}/evidence?grades=${band}`,
     deepLabel: ["Evidence Studio", "Estudio de evidencia"],
     lessons: {
+      "2-3": {
+        topic: ["How a Bean Seed Begins to Grow", "Cómo comienza a crecer una semilla de frijol"],
+        audioScript: "A bean seed can begin to grow when it has water, air, and warmth. First, a tiny root grows down into the soil. The root takes in water. Then a shoot grows up toward the light. Its first leaves open. The plant makes more food as it grows. A seed does not need soil to start, but soil can hold water and help support the growing plant.",
+        noticePrompt: ["1. Notice: Which sentence tells what the root does?", "1. Observa: ¿Qué oración dice lo que hace la raíz?"],
+        noticeOptions: [
+          { id: "root", label: ["The root takes in water.", "La raíz absorbe agua."], ok: true, why: ["That sentence names the root’s job in the passage.", "Esa oración nombra la función de la raíz en el texto."] },
+          { id: "shoot", label: ["A shoot grows up toward the light.", "Un brote crece hacia la luz."], ok: false, why: ["This sentence tells about the shoot. Find the sentence about the root.", "Esta oración habla del brote. Busca la oración sobre la raíz."] },
+          { id: "leaves", label: ["Its first leaves open.", "Sus primeras hojas se abren."], ok: false, why: ["This sentence tells about the leaves. Find the sentence about the root.", "Esta oración habla de las hojas. Busca la oración sobre la raíz."] },
+        ],
+        predictPrompt: ["2. Predict: What may happen if a seed gets no water? Use the passage clue.", "2. Predice: ¿Qué podría pasar si una semilla no recibe agua? Usa la pista del texto."],
+        predictOptions: [
+          { id: "slow", label: ["It may not begin to grow well because it needs water.", "Quizás no comience a crecer bien porque necesita agua."], ok: true, why: ["The passage says a seed can begin to grow when it has water, air, and warmth.", "El texto dice que una semilla puede comenzar a crecer cuando tiene agua, aire y calor."] },
+          { id: "leaves", label: ["It will make many leaves right away.", "Producirá muchas hojas de inmediato."], ok: false, why: ["The passage describes water as one of the things a seed needs to begin growing.", "El texto dice que el agua es una de las cosas que necesita una semilla para comenzar a crecer."] },
+          { id: "down", label: ["Its shoot will grow down into the soil.", "Su brote crecerá hacia abajo en la tierra."], ok: false, why: ["The passage says the root grows down and the shoot grows up toward light.", "El texto dice que la raíz crece hacia abajo y el brote hacia arriba, hacia la luz."] },
+        ],
+        respondPrompt: ["3. Respond: Explain what the root and shoot do. Use one detail from the text.", "3. Responde: Explica qué hacen la raíz y el brote. Usa un detalle del texto."],
+        frames: ["The root ___, while the shoot ___.", "The seed needs ___ to begin growing."], targetWords: ["root", "shoot", "water", "soil", "light", "while"],
+      },
       "3-5": {
         topic: ["How Desert Cactus Plants Store Water", "Cómo almacenan agua los cactus del desierto"],
         audioScript:
@@ -468,6 +534,24 @@ const TRACKS = [
     deepHref: (band) => `${BASE}/construction?grades=${band}`,
     deepLabel: ["Sentence Construction Lab", "Laboratorio de construcción de oraciones"],
     lessons: {
+      "2-3": {
+        topic: ["Add a Detail to Make a Sentence Clear", "Agrega un detalle para aclarar una oración"],
+        audioScript: "Draft: The class made a garden. Revision: On Friday, our class planted bean seeds in small cups by the sunny window. We made a watering chart so each table could help care for one cup.",
+        noticePrompt: ["1. Notice: Which detail tells when the class planted the seeds?", "1. Observa: ¿Qué detalle dice cuándo plantó las semillas la clase?"],
+        noticeOptions: [
+          { id: "friday", label: ["On Friday", "On Friday"], ok: true, why: ["‘On Friday’ adds a time detail to the draft.", "‘On Friday’ agrega un detalle de tiempo al borrador."] },
+          { id: "garden", label: ["A garden", "A garden"], ok: false, why: ["‘A garden’ names a place, but it does not say when. Look for a time clue.", "‘A garden’ nombra un lugar, pero no dice cuándo. Busca una pista de tiempo."] },
+          { id: "help", label: ["Could help", "Could help"], ok: false, why: ["This phrase tells what students can do, not when they planted.", "Esta frase dice lo que pueden hacer los estudiantes, no cuándo plantaron."] },
+        ],
+        predictPrompt: ["2. Predict: Which revision gives the reader the clearest picture?", "2. Predice: ¿Qué revisión ayuda más al lector a imaginar la escena?"],
+        predictOptions: [
+          { id: "clear", label: ["Our class planted bean seeds in small cups by the sunny window.", "La clase plantó semillas de frijol en vasitos junto a la ventana soleada."], ok: true, why: ["This adds what was planted, where it went, and a detail about the place.", "Esto agrega qué se plantó, dónde se puso y un detalle del lugar."] },
+          { id: "vague", label: ["The class did something outside.", "La clase hizo algo afuera."], ok: false, why: ["This still leaves out what the class made and what the students did.", "Esto todavía no dice qué hizo la clase ni qué hicieron los estudiantes."] },
+          { id: "repeat", label: ["The class made a garden. The class made a garden.", "La clase hizo un jardín. La clase hizo un jardín."], ok: false, why: ["Repeating the same sentence does not add a new detail.", "Repetir la misma oración no agrega un detalle nuevo."] },
+        ],
+        respondPrompt: ["3. Respond: Add one detail to ‘Our class planted seeds.’ Where, when, or what kind?", "3. Responde: Agrega un detalle a ‘Our class planted seeds.’ ¿Dónde, cuándo o qué tipo?"],
+        frames: ["Our class planted ___ seeds ___.", "On ___, we planted ___ by ___."], targetWords: ["class", "planted", "seeds", "Friday", "window", "because"],
+      },
       "3-5": {
         topic: ["Expanding a Kernel Sentence with Details", "Ampliar una oración base con detalles"],
         audioScript:
@@ -606,6 +690,24 @@ const TRACKS = [
     deepHref: (band) => `${BASE}/flashcards?grades=${band}`,
     deepLabel: ["Word Cards & Partner Talk", "Tarjetas de palabras y conversación"],
     lessons: {
+      "2-3": {
+        topic: ["Words That Help Us Explain", "Palabras que nos ayudan a explicar"],
+        audioScript: "The class compared two bean plants. Both plants got sunlight. Plant A got water every day, but Plant B got water only once. Plant A grew taller. The word ‘both’ tells what was the same. The word ‘but’ shows a difference. We can compare the plants by noticing what they share and how they are different.",
+        noticePrompt: ["1. Notice: What does the word ‘both’ help the reader understand?", "1. Observa: ¿Qué ayuda a entender al lector la palabra ‘both’?"],
+        noticeOptions: [
+          { id: "same", label: ["Something the two plants share", "Algo que comparten las dos plantas"], ok: true, why: ["‘Both’ signals that the same detail is true for the two plants.", "‘Both’ indica que el mismo detalle es cierto para las dos plantas."] },
+          { id: "different", label: ["A difference between the plants", "Una diferencia entre las plantas"], ok: false, why: ["‘But’ signals a difference. ‘Both’ introduces something they share.", "‘But’ indica una diferencia. ‘Both’ presenta algo que comparten."] },
+          { id: "order", label: ["The last step in a process", "El último paso de un proceso"], ok: false, why: ["‘Both’ is about two things sharing a detail, not the order of steps.", "‘Both’ trata de dos cosas que comparten un detalle, no del orden de los pasos."] },
+        ],
+        predictPrompt: ["2. Predict: Which sentence uses ‘but’ to compare the plants?", "2. Predice: ¿Qué oración usa ‘but’ para comparar las plantas?"],
+        predictOptions: [
+          { id: "contrast", label: ["Both plants were by the window, but Plant A got water every day.", "Las dos plantas estaban junto a la ventana, but la Planta A recibió agua todos los días."], ok: true, why: ["‘But’ connects a shared detail with a difference.", "‘But’ conecta un detalle compartido con una diferencia."] },
+          { id: "same", label: ["Both plants were by the window and both got sunlight.", "Las dos plantas estaban junto a la ventana y ambas recibieron luz solar."], ok: false, why: ["This tells only what is the same. Look for a sentence with a difference.", "Esto solo dice lo que es igual. Busca una oración con una diferencia."] },
+          { id: "sequence", label: ["First, put the plant by the window.", "First, pon la planta junto a la ventana."], ok: false, why: ["‘First’ puts steps in order. Look for ‘but’ to show a difference.", "‘First’ ordena los pasos. Busca ‘but’ para mostrar una diferencia."] },
+        ],
+        respondPrompt: ["3. Respond: Compare two classroom plants or objects. Tell one way they are the same and one way they differ.", "3. Responde: Compara dos plantas u objetos del salón. Di una manera en que se parecen y una en que son diferentes."],
+        frames: ["Both ___ and ___ ___.", "___ is ___, but ___ is ___."], targetWords: ["both", "but", "compare", "same", "different", "plant"],
+      },
       "3-5": {
         topic: ["Unlocking Words with Prefixes & Cognates (re-, pre-, -tion)", "Descifrar palabras con prefijos y cognados"],
         audioScript:
@@ -744,6 +846,25 @@ const TRACKS = [
     deepHref: (band) => `${BASE}/detective?grades=${band}`,
     deepLabel: ["Error Detective Studio", "Estudio Detective de Errores"],
     lessons: {
+      "2-3": {
+        topic: ["Four Ways to Use Language in Class", "Cuatro maneras de usar el lenguaje en clase"],
+        audioScript: "A class can use language in different ways. We can tell what happened in a story. We can name facts about an animal. We can explain why a plant needs sunlight. We can share an idea and give a reason. Each time, we choose words that fit our purpose.",
+        noticePrompt: ["1. Notice: Which sentence gives a reason to support an idea?", "1. Observa: ¿Qué oración da una razón para apoyar una idea?"],
+        noticeOptions: [
+          { id: "argue", label: ["Our class should plant beans because they grow quickly.", "La clase debería plantar frijoles porque crecen rápido."], ok: true, why: ["It shares an idea and gives a reason with ‘because’.", "Comparte una idea y da una razón con ‘because’." ] },
+          { id: "inform", label: ["A bean is a kind of seed.", "Un frijol es un tipo de semilla."], ok: false, why: ["This gives a fact. It does not share an idea with a reason.", "Esto da un dato. No comparte una idea con una razón."] },
+          { id: "narrate", label: ["First, we filled the cup with soil.", "First, llenamos el vaso con tierra."], ok: false, why: ["This tells a step in order. Look for an idea plus a reason.", "Esto cuenta un paso en orden. Busca una idea y una razón."] },
+        ],
+        predictPrompt: ["2. Predict: Which language purpose fits ‘Tell what happened when the seed began to grow’?", "2. Predice: ¿Qué propósito del lenguaje va con ‘Cuenta lo que pasó cuando comenzó a crecer la semilla’?"],
+        predictOptions: [
+          { id: "narrate", label: ["Narrate: tell events in order", "Narrar: contar los hechos en orden"], ok: true, why: ["A story about what happened uses events and time words.", "Un relato de lo que pasó usa hechos y palabras de tiempo."] },
+          { id: "inform", label: ["Inform: name facts about a topic", "Informar: nombrar datos sobre un tema"], ok: false, why: ["Informing shares facts. The prompt asks what happened over time.", "Informar comparte datos. La pregunta pide contar lo que pasó con el tiempo."] },
+          { id: "explain", label: ["Explain: tell how or why something happens", "Explicar: decir cómo o por qué ocurre algo"], ok: false, why: ["Explaining tells how or why. This prompt asks for events in a story.", "Explicar dice cómo o por qué. Esta pregunta pide contar hechos de un relato."] },
+          { id: "argue", label: ["Argue: share a claim and a reason", "Argumentar: compartir una afirmación y una razón"], ok: false, why: ["Arguing gives an idea and a reason. This prompt asks for a story.", "Argumentar da una idea y una razón. Esta pregunta pide un relato."] },
+        ],
+        respondPrompt: ["3. Respond: Pick a classroom topic. Tell a fact, explain a why, or share an idea with a reason.", "3. Responde: Elige un tema del salón. Di un dato, explica por qué o comparte una idea con una razón."],
+        frames: ["I learned that ___.", "___ happens because ___.", "I think ___ because ___."], targetWords: ["tell", "fact", "explain", "because", "first", "idea"],
+      },
       "3-5": {
         topic: ["Choosing the Right Key Language Use (Narrate, Inform, Explain, Argue)", "Elegir el Uso Clave del Lenguaje adecuado"],
         audioScript:
@@ -945,7 +1066,9 @@ export async function render(ctx) {
       <header class="prog-hero learn-hero ${track.colorClass} is-tint">
         <div class="prog-hero-copy">
           <p class="eyebrow">${icon("bulb")} ${
-            band === "3-5"
+            band === "2-3"
+              ? T("Grades 2–3 · Language in Action", "Grados 2–3 · Lenguaje en acción")
+              : band === "3-5"
               ? T("Grades 3–5 · Visual Language Discovery", "Grados 3–5 · Descubrimiento visual del lenguaje")
               : T("Grades 6–8 · Academic Language Studio", "Grados 6–8 · Estudio de lenguaje académico")
           }</p>
@@ -955,7 +1078,7 @@ export async function render(ctx) {
             "Cada explicación es activa: Observa un recurso del lenguaje, Predice qué funciona, Responde con tus propias palabras, recibe comentarios al instante y Aplícalo en una actividad real.",
           )}</p>
           <div class="learn-hero-bar">
-            ${bandSwitchHTML(band, ACADEMIC_BANDS.filter((b) => ctx.bands.includes(b)), { i18n: I })}
+            ${bandSwitchHTML(band, LEARN_BANDS.filter((b) => ctx.bands.includes(b)), { i18n: I })}
             <span class="learn-progress-pill" role="status">
               ${icon("check")} ${T(
                 `${completedCount} of ${TRACKS.length} interactive lessons completed (${bandLabel(band)})`,
@@ -1129,15 +1252,15 @@ export async function render(ctx) {
             )}</p>
           </div>
           <div class="row-actions">
-            <a class="btn btn-primary" href="${track.studioHref(band)}">
+            <a class="btn btn-primary" href="${applyHref(track, band)}">
               ${T(`Practice ${track.domain} Now`, `Practicar ${track.domain} ahora`)} ${icon("arrow-right")}
             </a>
-            <a class="btn" href="${BASE}/reality?grades=${band}">
+            ${!isEarlyBand(band) ? html`<a class="btn" href="${BASE}/reality?grades=${band}">
               ${icon("worlds")} ${T("Explore This in Language Reality", "Explorar esto en Realidad del Lenguaje")}
-            </a>
-            <a class="btn" href="${track.deepHref(band)}">
+            </a>` : ""}
+            ${!isEarlyBand(band) ? html`<a class="btn" href="${deepHref(track, band)}">
               ${icon("launch")} ${T(...track.deepLabel)}
-            </a>
+            </a>` : ""}
           </div>
         </footer>
       </article>
