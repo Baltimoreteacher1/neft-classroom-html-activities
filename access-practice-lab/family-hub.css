@@ -191,17 +191,43 @@
   margin: 0 0 1.25rem;
 }
 .fs-head-art {
+  position: relative;
   aspect-ratio: 12 / 7;
   overflow: hidden;
   border-radius: 1.1rem;
   background: var(--paper);
   box-shadow: var(--paper-step), var(--paper-ring);
 }
+.fs-head-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(23 50 77 / 12%);
+  border-radius: inherit;
+  pointer-events: none;
+}
 .fs-head-art img {
   display: block;
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fs-head-copy {
+    animation: atlas-rise 650ms var(--ease-out) backwards;
+  }
+  .fs-head-art {
+    animation: atlas-scene-enter 780ms var(--ease-out) 100ms backwards;
+  }
+  .fs-head-art img {
+    transition: transform 650ms var(--ease-out);
+  }
+  .fs-head:hover .fs-head-art img {
+    transform: scale(1.035);
+  }
+  .fs-page .tb-pick:focus-visible {
+    transform: translateY(-2px);
+  }
 }
 .fs-lang {
   display: grid;

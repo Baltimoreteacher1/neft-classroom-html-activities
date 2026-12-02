@@ -920,6 +920,21 @@ body.th-body .lab-main {
   border-radius: 14px;
   box-shadow: 0 6px 0 rgba(0, 0, 0, 0.28);
 }
+@media (prefers-reduced-motion: no-preference) {
+  .th-hero::before {
+    animation: atlas-scene-enter 780ms var(--ease-out) 120ms backwards;
+    transition: transform 700ms var(--ease-out);
+  }
+  .th-hero:hover::before {
+    transform: scale(1.025);
+  }
+  .th-hero > :is(.th-kicker, h1, .lead, .th-hero-bar) {
+    animation: atlas-rise 650ms var(--ease-out) backwards;
+  }
+  .th-hero > h1 { animation-delay: 70ms; }
+  .th-hero > .lead { animation-delay: 140ms; }
+  .th-hero > .th-hero-bar { animation-delay: 210ms; }
+}
 @media (max-width: 62rem) {
   .th-hero::before {
     display: none;

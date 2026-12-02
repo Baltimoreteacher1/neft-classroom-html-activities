@@ -33,6 +33,38 @@
   object-fit: cover;
   object-position: 50% 40%;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .ex-hero-art {
+    animation: atlas-scene-enter 850ms var(--ease-out) backwards;
+    transition: transform 800ms var(--ease-out);
+  }
+  .ex-hero:hover .ex-hero-art {
+    transform: scale(1.025);
+  }
+  .ex-hero-copy {
+    animation: atlas-rise 650ms var(--ease-out) 120ms backwards;
+  }
+  .ex-path-step {
+    animation: atlas-rise 580ms var(--ease-out) backwards;
+    animation-delay: calc(140ms + 90ms * var(--step-order, 0));
+  }
+  .ex-path-step:nth-child(1) { --step-order: 0; }
+  .ex-path-step:nth-child(2) { --step-order: 1; }
+  .ex-path-step:nth-child(3) { --step-order: 2; }
+  .ex-path-step:nth-child(4) { --step-order: 3; }
+  .ex-path-step a::before,
+  .ex-path-step a::after {
+    transition: transform 400ms var(--ease-out);
+  }
+  .ex-path-step a:hover::before,
+  .ex-path-step a:focus-visible::before {
+    transform: translate(-0.7rem, 0.7rem);
+  }
+  .ex-path-step a:hover::after,
+  .ex-path-step a:focus-visible::after {
+    transform: translate(-0.3rem, -0.4rem) rotate(28deg);
+  }
+}
 .ex-hero::before {
   content: "";
   position: absolute;

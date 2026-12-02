@@ -158,6 +158,23 @@
   box-shadow: 0 4px 0 color-mix(in srgb, var(--room-deep) 30%, transparent);
   object-fit: cover;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .room-hero-copy > :is(.eyebrow, .room-studio, h1, .lead) {
+    animation: atlas-rise 620ms var(--ease-out) backwards;
+  }
+  .room-hero-art {
+    animation: atlas-scene-enter 780ms var(--ease-out) 100ms backwards;
+  }
+  .room-studio-mark {
+    animation: atlas-mark-enter 700ms var(--ease-out) 200ms backwards;
+  }
+  .room-hero-art > img {
+    transition: filter 450ms var(--ease-out);
+  }
+  .room-hero:hover .room-hero-art > img {
+    filter: saturate(1.08);
+  }
+}
 .room-hero-progress {
   position: absolute;
   inset-inline-start: var(--s-3);

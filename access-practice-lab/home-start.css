@@ -749,6 +749,17 @@ body:has(.lpa-bleed) {
   background: var(--harbor-700) center / cover no-repeat url("/access-practice-lab/pictures/atlas/scene-home.svg");
   box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
 }
+.lpa-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 13%) 48%, transparent 64%);
+  background-size: 220% 100%;
+  pointer-events: none;
+}
 .lpa-scene::before {
   content: "";
   position: absolute;
@@ -766,6 +777,32 @@ body:has(.lpa-bleed) {
   inline-size: 100%;
   block-size: 100%;
   pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lpa-head {
+    animation: atlas-rise 650ms var(--ease-out) backwards;
+  }
+  .lpa-scene {
+    animation: atlas-scene-enter 780ms var(--ease-out) 100ms backwards;
+  }
+  .lpa-scene::after {
+    animation: atlas-light-pass 1100ms ease-out 550ms backwards;
+  }
+  .lpa-door-item {
+    animation: atlas-rise 560ms var(--ease-out) backwards;
+    animation-delay: calc(160ms + 80ms * var(--door-order, 0));
+  }
+  .lpa-door-item:nth-child(1) { --door-order: 0; }
+  .lpa-door-item:nth-child(2) { --door-order: 1; }
+  .lpa-door-item:nth-child(3) { --door-order: 2; }
+  .lpa-door-item:nth-child(4) { --door-order: 3; }
+  .lph-grade-card .lph-grade-art {
+    transition: transform 400ms var(--ease-out);
+  }
+  .lph-grade-card:hover .lph-grade-art,
+  .lph-grade-card:focus-visible .lph-grade-art {
+    transform: scale(1.04);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .lpa-skills li {
