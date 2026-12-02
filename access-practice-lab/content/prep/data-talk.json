@@ -290,6 +290,151 @@
         "model": "We saw 14 birds, which is 7 more than squirrels.",
         "compareWords": ["more", "fewer", "most", "least", "than", "same", "equal", "twice"]
       }
+    },
+    {
+      "id": "data-35-rainfall-week",
+      "title": "Rainy Week Measurements",
+      "titleEs": "Medidas de una semana lluviosa",
+      "area": "Science",
+      "kind": "Inform",
+      "minutes": 6,
+      "context": "A third grade science class put a rain gauge outside and measured how much rain fell each school day.",
+      "chart": {
+        "kind": "bar",
+        "title": "Daily rainfall at school",
+        "xLabel": "Day",
+        "unit": "millimeters",
+        "data": [
+          { "label": "Mon", "value": 4 },
+          { "label": "Tue", "value": 10 },
+          { "label": "Wed", "value": 6 },
+          { "label": "Thu", "value": 0 },
+          { "label": "Fri", "value": 8 }
+        ]
+      },
+      "frames": [
+        "___ had the most rain, with ___ ___.",
+        "___ had ___ more ___ of rain than ___.",
+        "On ___, ___ millimeters of rain fell."
+      ],
+      "questions": [
+        {
+          "q": "How many millimeters of rain fell on Wednesday?",
+          "options": [
+            { "id": "a", "text": "4 millimeters" },
+            { "id": "b", "text": "6 millimeters" },
+            { "id": "c", "text": "8 millimeters" }
+          ],
+          "answer": "b",
+          "why": "The Wed bar stops at 6, so 6 millimeters of rain fell on Wednesday."
+        },
+        {
+          "q": "How many more millimeters of rain fell on Tuesday than on Monday?",
+          "options": [
+            { "id": "a", "text": "6 millimeters" },
+            { "id": "b", "text": "14 millimeters" },
+            { "id": "c", "text": "4 millimeters" }
+          ],
+          "answer": "a",
+          "why": "Tuesday had 10 millimeters and Monday had 4 millimeters. 10 minus 4 is 6."
+        },
+        {
+          "q": "Which day was completely dry?",
+          "options": [
+            { "id": "a", "text": "Monday" },
+            { "id": "b", "text": "Thursday" },
+            { "id": "c", "text": "Friday" }
+          ],
+          "answer": "b",
+          "why": "The Thu bar is at 0 millimeters, so no rain fell on Thursday."
+        }
+      ],
+      "build": {
+        "parts": [
+          "Tuesday had ",
+          { "options": ["more", "less"], "answer": "more" },
+          " rain than Monday, ",
+          { "options": ["6", "4", "14"], "answer": "6" },
+          " millimeters more."
+        ]
+      },
+      "write": {
+        "prompt": "Write one sentence that compares the rain on two days. Use a number and the unit.",
+        "model": "Tuesday had 10 millimeters of rain, which is 6 more than Monday.",
+        "compareWords": ["more", "less", "fewer", "most", "least", "than", "dry", "same"]
+      }
+    },
+    {
+      "id": "data-35-library-books",
+      "title": "Library Books Checked Out",
+      "titleEs": "Libros prestados de la biblioteca",
+      "area": "Math",
+      "kind": "Explain",
+      "minutes": 6,
+      "context": "The school librarian counted how many science books fourth graders checked out each month during the fall.",
+      "chart": {
+        "kind": "line",
+        "title": "Science books checked out each month",
+        "xLabel": "Month",
+        "unit": "books",
+        "data": [
+          { "label": "Sep", "value": 20 },
+          { "label": "Oct", "value": 28 },
+          { "label": "Nov", "value": 35 },
+          { "label": "Dec", "value": 30 }
+        ]
+      },
+      "frames": [
+        "From ___ to ___, the number of books increased from ___ to ___.",
+        "The most books were checked out in ___.",
+        "From ___ to ___, the number of books decreased by ___."
+      ],
+      "questions": [
+        {
+          "q": "How many science books were checked out in October?",
+          "options": [
+            { "id": "a", "text": "20 books" },
+            { "id": "b", "text": "28 books" },
+            { "id": "c", "text": "35 books" }
+          ],
+          "answer": "b",
+          "why": "The point for Oct is at 28, so students checked out 28 books."
+        },
+        {
+          "q": "How many more books were checked out in November than in September?",
+          "options": [
+            { "id": "a", "text": "15 books" },
+            { "id": "b", "text": "5 books" },
+            { "id": "c", "text": "55 books" }
+          ],
+          "answer": "a",
+          "why": "November had 35 books and September had 20 books. 35 minus 20 is 15."
+        },
+        {
+          "q": "What happened from November to December?",
+          "options": [
+            { "id": "a", "text": "The number of books increased." },
+            { "id": "b", "text": "The number of books stayed the same." },
+            { "id": "c", "text": "The number of books decreased by 5." }
+          ],
+          "answer": "c",
+          "why": "The line goes down from 35 books in November to 30 books in December, a drop of 5."
+        }
+      ],
+      "build": {
+        "parts": [
+          "The number of books ",
+          { "options": ["increased", "decreased"], "answer": "increased" },
+          " from 20 in September to ",
+          { "options": ["35", "28", "30"], "answer": "35" },
+          " in November."
+        ]
+      },
+      "write": {
+        "prompt": "Write one sentence about how the number of library books changed. Use a number from the chart.",
+        "model": "Science books increased from 20 books in September to 35 books in November.",
+        "compareWords": ["increased", "decreased", "rose", "fell", "more", "fewer", "most", "than", "from"]
+      }
     }
   ],
   "6-8": [
@@ -617,6 +762,163 @@
         "prompt": "Write one sentence that compares the money raised by two grades. Use a number and the unit.",
         "model": "Grade 8 raised 300 dollars, which is 60 more than Grade 6.",
         "compareWords": ["more", "fewer", "less", "most", "least", "than", "same", "twice", "half"]
+      }
+    },
+    {
+      "id": "data-68-solar-output",
+      "title": "School Solar Panel Power",
+      "titleEs": "Energía de los paneles solares de la escuela",
+      "area": "Science",
+      "kind": "Explain",
+      "minutes": 7,
+      "context": "A middle school measured the electricity produced by its rooftop solar panels every two hours on a clear day.",
+      "chart": {
+        "kind": "line",
+        "title": "Solar power output over a clear day",
+        "xLabel": "Time of day",
+        "unit": "kilowatts",
+        "data": [
+          { "label": "8 AM", "value": 12 },
+          { "label": "10 AM", "value": 28 },
+          { "label": "Noon", "value": 45 },
+          { "label": "2 PM", "value": 42 },
+          { "label": "4 PM", "value": 20 }
+        ]
+      },
+      "frames": [
+        "Solar output rose from ___ ___ at ___ to a peak of ___ ___ at ___.",
+        "Between ___ and ___, output fell by ___ ___.",
+        "The panels produced the most power at ___ because ___."
+      ],
+      "questions": [
+        {
+          "q": "How many kilowatts did the solar panels produce at 10 AM?",
+          "options": [
+            { "id": "a", "text": "12 kilowatts" },
+            { "id": "b", "text": "28 kilowatts" },
+            { "id": "c", "text": "42 kilowatts" }
+          ],
+          "answer": "b",
+          "why": "The point for 10 AM is at 28, so the panels produced 28 kilowatts."
+        },
+        {
+          "q": "How many kilowatts did the output drop from Noon to 4 PM?",
+          "options": [
+            { "id": "a", "text": "25 kilowatts" },
+            { "id": "b", "text": "22 kilowatts" },
+            { "id": "c", "text": "65 kilowatts" }
+          ],
+          "answer": "a",
+          "why": "Output was 45 kilowatts at Noon and 20 kilowatts at 4 PM. 45 minus 20 is 25."
+        },
+        {
+          "q": "Which sentence best describes the pattern across the day?",
+          "options": [
+            { "id": "a", "text": "Output fell all morning and rose in the afternoon." },
+            { "id": "b", "text": "Output stayed constant from 8 AM to 4 PM." },
+            { "id": "c", "text": "Output rose to a peak at Noon, then fell through the afternoon." }
+          ],
+          "answer": "c",
+          "why": "The line climbs from 12 to 45 kilowatts at Noon, then decreases to 42 and 20 kilowatts."
+        }
+      ],
+      "build": {
+        "parts": [
+          "Solar output ",
+          { "options": ["peaked", "dropped"], "answer": "peaked" },
+          " at 45 kilowatts at Noon, then ",
+          { "options": ["fell", "rose"], "answer": "fell" },
+          " to ",
+          { "options": ["20", "28", "42"], "answer": "20" },
+          " kilowatts by 4 PM."
+        ]
+      },
+      "write": {
+        "prompt": "Write one sentence describing how solar output changed during the day. Include numbers and the unit.",
+        "model": "Solar output rose from 12 kilowatts at 8 AM to a peak of 45 kilowatts at Noon.",
+        "compareWords": [
+          "increased",
+          "decreased",
+          "rose",
+          "fell",
+          "peaked",
+          "from",
+          "more",
+          "less",
+          "than"
+        ]
+      }
+    },
+    {
+      "id": "data-68-city-parks",
+      "title": "Park Space Across Neighborhoods",
+      "titleEs": "Espacio de parques por vecindario",
+      "area": "Social Studies",
+      "kind": "Argue",
+      "minutes": 8,
+      "context": "City planners measured the total acres of public park land in four neighborhoods before deciding where to build a new park.",
+      "chart": {
+        "kind": "bar",
+        "title": "Public park land by neighborhood",
+        "xLabel": "Neighborhood",
+        "unit": "acres",
+        "data": [
+          { "label": "Northside", "value": 40 },
+          { "label": "Riverdale", "value": 85 },
+          { "label": "Oak Park", "value": 60 },
+          { "label": "Eastview", "value": 25 }
+        ]
+      },
+      "frames": [
+        "___ has the most park land, with ___ ___, while ___ has only ___ ___.",
+        "___ has ___ fewer ___ of park land than ___.",
+        "The city should build the new park in ___ because ___."
+      ],
+      "questions": [
+        {
+          "q": "How many acres of park land does Oak Park have?",
+          "options": [
+            { "id": "a", "text": "40 acres" },
+            { "id": "b", "text": "60 acres" },
+            { "id": "c", "text": "85 acres" }
+          ],
+          "answer": "b",
+          "why": "The Oak Park bar stops at 60, so Oak Park has 60 acres."
+        },
+        {
+          "q": "How many more acres of park land does Riverdale have than Eastview?",
+          "options": [
+            { "id": "a", "text": "45 acres" },
+            { "id": "b", "text": "110 acres" },
+            { "id": "c", "text": "60 acres" }
+          ],
+          "answer": "c",
+          "why": "Riverdale has 85 acres and Eastview has 25 acres. 85 minus 25 is 60."
+        },
+        {
+          "q": "Which claim is best supported by the chart?",
+          "options": [
+            { "id": "a", "text": "Eastview has the greatest need for a new park because it has the fewest acres." },
+            { "id": "b", "text": "Riverdale has the least park space in the city." },
+            { "id": "c", "text": "All four neighborhoods have an equal amount of park land." }
+          ],
+          "answer": "a",
+          "why": "Eastview has only 25 acres of park land, which is less than every other neighborhood."
+        }
+      ],
+      "build": {
+        "parts": [
+          "Riverdale has ",
+          { "options": ["60", "25", "40"], "answer": "60" },
+          " ",
+          { "options": ["more", "fewer"], "answer": "more" },
+          " acres of park land than Eastview."
+        ]
+      },
+      "write": {
+        "prompt": "Write one sentence comparing two neighborhoods to support where the city should build a new park. Use numbers and the unit.",
+        "model": "Eastview has only 25 acres of park land, which is 60 fewer acres than Riverdale.",
+        "compareWords": ["more", "fewer", "less", "most", "least", "fewest", "than", "only", "compared"]
       }
     }
   ]

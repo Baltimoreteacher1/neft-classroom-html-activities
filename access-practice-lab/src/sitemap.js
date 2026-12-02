@@ -224,6 +224,38 @@ const UPPER = ["3-5", "6-8"];
 
 export const DESTINATIONS = Object.freeze([
   {
+    id: "content-studio",
+    section: "practice",
+    skill: "Reading",
+    kind: "studio",
+    for: STF,
+    top: true,
+    href: "content-studio",
+    icon: "reading",
+    match: [["content-studio"]],
+    title: P("Content Reading Studio", "Estudio de lectura de materias"),
+    text: P(
+      "Science, social studies, ELA, and math passages with three reading tiers, concept diagrams, and WIDA language highlights.",
+      "Lecturas de ciencias, estudios sociales, lengua y matemáticas con tres niveles de apoyo, diagramas y lenguaje WIDA.",
+    ),
+  },
+  {
+    id: "can-do",
+    section: "progress",
+    skill: "Mixed",
+    kind: "progress",
+    for: STF,
+    top: true,
+    href: "can-do",
+    icon: "growth",
+    match: [["can-do"]],
+    title: P("Can Do Compass & Word Review", "Brújula Can Do y Repaso"),
+    text: P(
+      "Check off WIDA can-do milestones, build a custom practice queue, and review academic words calmly. Practice only, never an official score.",
+      "Marca tus metas Can Do de WIDA, arma tu lista de práctica y repasa palabras académicas con calma. Solo práctica, nunca un puntaje oficial.",
+    ),
+  },
+  {
     id: "reading-path", section: "practice", skill: "Reading", kind: "practice", for: STF,
     href: "reading-path", icon: "reading", match: [["reading-path"]],
     title: P("Reading Path", "Camino de lectura"),

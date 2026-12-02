@@ -191,6 +191,8 @@ const VIEW_LOADERS = {
   efficacy: () => import("../../shared/award/views/efficacy.js"),
   // The Language Page Learning Cycle (docs/language-page/learning-cycle/): /learn-cycle[/<lesson>[/<view>]]
   "learn-cycle": () => import("./views/learn-cycle.js"),
+  "content-studio": () => import("./views/content-studio.js"),
+  "can-do": () => import("./views/can-do.js"),
 };
 const VIEW_ALIASES = {
   sor: "science-of-reading",
@@ -241,7 +243,7 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "access-prep") return { ...r, view: a, id: b || "", setId: c || "", tab: q.get("tab") || "" };
   // TWR: /twr, /twr/<strategy>, /twr/<strategy>/<set> (src/views/twr.js, src/twr/view.js).
   if (a === "twr") return { ...r, view: a, id: b || "", setId: c || "" };
-  if (["goals", "demand", "teach-back", "claim-check", "lens"].includes(a)) return { ...r, view: a, id: b || "" };
+  if (["goals", "demand", "teach-back", "claim-check", "lens", "content-studio", "can-do"].includes(a)) return { ...r, view: a, id: b || "" };
   if (a === "worlds") {
     return { ...r, view: "worlds", id: b || "", worldId: b || "", missionId: c || "", tab: q.get("tab") || "" };
   }

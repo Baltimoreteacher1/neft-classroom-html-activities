@@ -174,7 +174,7 @@ export async function render(ctx, I, extras = {}) {
 
       <section class="fam-reminders" aria-labelledby="famReminderTitle"><h2 id="famReminderTitle">${I.L("hub.reminder.title")}</h2><p>${I.L("hub.reminder.explain")}</p><fieldset><legend>${I.L("hub.reminder.days")}</legend>${[1,2,3,4,5,6,0].map((d) => html`<label><input type="checkbox" data-reminder-day="${d}" ${engage.reminder.days.includes(d) ? "checked" : ""} /> ${I.L(`hub.reminder.day.${d}`)}</label>`)}</fieldset><label class="field"><span>${I.L("hub.reminder.time")}</span><input type="time" min="${engage.reminder.quiet ? "07:00" : "00:00"}" max="${engage.reminder.quiet ? "21:00" : "23:59"}" value="${engage.reminder.time}" data-reminder-time /></label><label class="check-row"><input type="checkbox" data-reminder-quiet ${engage.reminder.quiet ? "checked" : ""} /> ${I.L("hub.reminder.quiet")}</label><div class="fam-cta"><button type="button" class="btn btn-primary" data-reminder-enable>${engage.reminder.enabled ? I.L("hub.reminder.enabled") : I.L("hub.reminder.enable")}</button><button type="button" class="btn" data-reminder-off>${I.L("hub.reminder.off")}</button></div><p class="fine" data-reminder-status role="status">${I.L("hub.reminder.tabonly")}</p></section></details>
 
-      ${extras.cont || ""}${extras.note || ""}${extras.talk || ""}${extras.recap || ""}${extras.copilot || ""}
+      ${extras.cont || ""}${extras.note || ""}${extras.talk || ""}${extras.toolkit || ""}${extras.recap || ""}${extras.copilot || ""}
 
       <section class="fam-tips" data-fold aria-labelledby="famTipsTitle">
         <h2 id="famTipsTitle">${I.L("hub.tips.heading")}</h2>

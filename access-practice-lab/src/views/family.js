@@ -15,6 +15,7 @@ import * as help from "../family/help.js";
 import * as hub from "../family/hub.js";
 import { continueSectionHTML, companionPageFor } from "../family/journey-companion.js";
 import { curiosityRecapHTML, onCuriosityRecapClick } from "../family/curiosity-recap.js";
+import { familyToolkitHTML, onFamilyToolkitClick } from "../family/toolkit.js";
 import * as planner from "../family/planner.js";
 import * as progress from "../family/progress.js";
 import * as save from "../family/save.js";
@@ -62,6 +63,7 @@ export async function render(ctx) {
       note: storyCardHTML(I),
       recap: curiosityRecapHTML(I, { band: ctx.band }),
       copilot: familyCoPilotHTML(ctx),
+      toolkit: await familyToolkitHTML(I, ctx.band).catch(() => ""),
     };
   }
   const page = await current.render(ctx, I, extras);
@@ -73,6 +75,7 @@ export const mount = (root, ctx) => current.mount?.(root, ctx);
 export const unmount = () => current.unmount?.();
 export const onClick = async (e, ctx) => {
   const I = i18nFor(ctx);
+  if (onFamilyToolkitClick(e, ctx)) return true;
   if (await onCuriosityRecapClick(e, I)) return true;
   const { onFamilyCoPilotClick } = await import("./family-copilot.js");
   if (onFamilyCoPilotClick(e, ctx)) return true;

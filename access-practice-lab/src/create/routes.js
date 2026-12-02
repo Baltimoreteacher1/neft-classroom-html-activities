@@ -291,6 +291,8 @@ export const ROUTES = Object.freeze({
   bridge: hub(
     "Language Bridge analyzes text a teacher pastes; it has no content of its own, so Create opens the source picker.",
   ),
+  "can-do": hub(NO_CONTENT_RECORD("Can Do Compass")),
+  "content-studio": excluded(ADAPTER_GAP),
   classroom: hub("Classroom tools."),
   "class-teacher": hub("Class teacher view."),
   collection: hub(

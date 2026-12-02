@@ -346,7 +346,10 @@ test("page: the hub lists the track, the chooser shows this band's pictures, a t
   let p = page("K", "?grades=K");
   await p.draw();
   assert.equal(p.root.querySelector("h1").textContent.trim(), "Picture to Sentence");
-  assert.equal(p.root.querySelectorAll(".pw-task-card").length, 8);
+  assert.equal(
+    p.root.querySelectorAll(".pw-task-card").length,
+    TASKS.filter((t) => t.band === "K").length,
+  );
   assert.deepEqual(a11yProblems(p.root), []);
 
   p = page("K", "?grades=K&task=k-bus-stop&level=5");
