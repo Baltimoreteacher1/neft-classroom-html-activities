@@ -280,6 +280,11 @@
       "file": "tools/secret-scan.test.mjs",
       "targets": "tmpdir",
       "reason": "Writes throwaway sample files that contain fake credentials for the scanner only inside mkdtempSync(join(tmpdir(), secret-scan-)) and removes the directory afterwards; no repository data is changed."
+    },
+    {
+      "file": "tools/language-bundle.test.mjs",
+      "targets": "tmpdir",
+      "reason": "Writes the fixture repo and the throwaway language 'xx-test' only under the mkdtempSync(join(tmpdir(), 'lang-fixture-')) root from tools/language-test-kit.mjs makeFixtureRoot; every writeFileSync/mkdirSync joins that root, writeImport and the coverage test take the root as an argument, and after(fx.cleanup) removes it. No repository file is written."
     }
   ]
 }
