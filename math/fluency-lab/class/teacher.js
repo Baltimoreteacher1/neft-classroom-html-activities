@@ -27,6 +27,18 @@ export const ROOM_POLL_MS = 3000;
 const API = "/api/class";
 const esc = escapeHtml;
 
+/** Hand a text file to the browser's download (a button click, so it works by keyboard). */
+function saveFile(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 
 /** Students whose intervention handed over to the teacher, most recently active first. */
 export function needsHelpNow(students) {
@@ -257,11 +269,20 @@ export function mountTeacher(
                 : { status: c };
       await api.control(room.roomId, change);
       pollRoom();
+    } else if (btn.id === "ct-export" && api) {
+      const res = await api.exportClass();
+      if (!res.ok)
+        return say(
+          t("The class data could not be downloaded. Check your connection and try again."),
+        );
+      saveFile(`class-${current.code}-data.json`, res.text);
+      say(t("Class data downloaded."));
     } else if (btn.id === "ct-delete" && api) {
       const typed = window.prompt(
-        t("Type the class code {code} to delete this class and all its data.", {
-          code: current.code,
-        }),
+        t(
+          "This permanently deletes class {code}: the class code and passcode, every student's nickname and key, their progress, recordings, writing, answers and books, assignment status, group pairs, and any synced progress, scores and sign-offs linked to this class. It cannot be undone. Download the class data first if you want a copy. Type the class code {code} to delete.",
+          { code: current.code },
+        ),
       );
       if (!typed) return;
       const res = await api.remove(typed);

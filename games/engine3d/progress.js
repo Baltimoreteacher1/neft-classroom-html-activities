@@ -2,7 +2,9 @@ const API_BASE = "/api";
 // Score events go to the dedicated /api/scores Pages Function
 // (functions/api/scores/[[path]].js) which persists each step + its
 // misconceptionTag. Returns 503 until the D1 binding is enabled; the queue
-// below handles that transparently.
+// below handles that transparently. The endpoint answers 403 (foreign origin),
+// 400 (bad shape), 413 (too large) and 429 (rate limited): the first three are
+// dropped, 429 is retried a few times (see retryable below).
 const SCORES_URL = `${API_BASE}/scores`;
 // Lightweight per-game progress mirror. localStorage (below) is the source of
 // truth for resume; the network write is best-effort and degrades gracefully.
@@ -24,10 +26,29 @@ function writeQueue(q) {
     /* storage full / unavailable */
   }
 }
+const MAX_QUEUE = 200;
+const MAX_TRIES = 6;
+const MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
+
+/**
+ * Whether a failed POST is worth keeping. A 4xx other than 408/429 means the server refused this
+ * payload (403 origin, 400 shape, 413 size), so sending it again can never succeed: drop it.
+ * 408, 429, 5xx and network errors are transient and stay queued, bounded by MAX_TRIES and MAX_AGE_MS.
+ */
+function retryable(status) {
+  return !(status >= 400 && status < 500 && status !== 408 && status !== 429);
+}
+
 function enqueue(entry) {
   const q = readQueue();
-  q.push({ ...entry, queuedAt: Date.now() });
-  writeQueue(q);
+  q.push({ tries: 0, ...entry, queuedAt: entry.queuedAt || Date.now() });
+  writeQueue(q.slice(-MAX_QUEUE));
+}
+
+function statusError(label, res) {
+  const err = new Error(`${label} POST ${res.status}`);
+  err.status = res.status;
+  return err;
 }
 
 function post(url, payload) {
@@ -48,10 +69,11 @@ export function reportScore(payload) {
   }
   return post(SCORES_URL, body)
     .then((res) => {
-      if (!res.ok) throw new Error("score POST " + res.status);
+      if (!res.ok) throw statusError("score", res);
       return { sent: true };
     })
-    .catch(() => {
+    .catch((err) => {
+      if (err.status && !retryable(err.status)) return { dropped: true, status: err.status };
       enqueue({ url: SCORES_URL, payload: body });
       return { queued: true };
     });
@@ -72,10 +94,11 @@ export function saveProgress(payload) {
   }
   return post(PROGRESS_URL, body)
     .then((res) => {
-      if (!res.ok) throw new Error("progress POST " + res.status);
+      if (!res.ok) throw statusError("progress", res);
       return { sent: true };
     })
-    .catch(() => {
+    .catch((err) => {
+      if (err.status && !retryable(err.status)) return { dropped: true, status: err.status };
       enqueue({ url: PROGRESS_URL, payload: body });
       return { queued: true };
     });
@@ -101,18 +124,23 @@ export function loadProgress(gameId = "default") {
     .catch(() => local);
 }
 
-/** Flush queued offline writes. Safe to call repeatedly. */
+/** Flush queued offline writes. Safe to call repeatedly. Permanent refusals and exhausted entries are dropped. */
 export function flushQueue() {
   const q = readQueue();
   if (!q.length) return Promise.resolve({ flushed: 0 });
   const remaining = [];
+  const keep = (entry) => {
+    const tries = (entry.tries || 0) + 1;
+    if (tries < MAX_TRIES && Date.now() - (entry.queuedAt || 0) < MAX_AGE_MS)
+      remaining.push({ ...entry, tries });
+  };
   return Promise.all(
     q.map((entry) =>
       post(entry.url, entry.payload)
         .then((res) => {
-          if (!res.ok) remaining.push(entry);
+          if (!res.ok && retryable(res.status)) keep(entry);
         })
-        .catch(() => remaining.push(entry)),
+        .catch(() => keep(entry)),
     ),
   ).then(() => {
     writeQueue(remaining);

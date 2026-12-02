@@ -192,6 +192,27 @@
         padding: 8px 0;
         border-bottom: 1px solid var(--line);
       }
+      #keyForm[hidden] {
+        display: none;
+      }
+      #keyForm label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      #keyForm input {
+        font: inherit;
+        min-height: 44px;
+        padding: 6px 10px;
+        margin-right: 8px;
+        border: 1px solid var(--muted);
+        border-radius: 8px;
+      }
+      #keyForm button {
+        font: inherit;
+        min-height: 44px;
+        padding: 6px 16px;
+      }
       .muted {
         color: var(--muted);
       }
@@ -215,6 +236,13 @@
     </div>
 
     <div class="wrap">
+      <form class="card" id="keyForm" hidden>
+        <h2>Teacher key needed</h2>
+        <p class="muted">Live Class Pulse reads answers from every game, so it asks for the teacher key. It is saved on this device only.</p>
+        <label for="keyInput">Teacher key</label>
+        <input id="keyInput" type="password" autocomplete="off" required />
+        <button type="submit">Show the pulse</button>
+      </form>
       <div class="stat-row">
         <div class="stat"><b id="sEvents">–</b><span>answers (last 200)</span></div>
         <div class="stat"><b id="sAccuracy">–</b><span>class accuracy</span></div>
@@ -363,16 +391,56 @@
             .join("");
         }
 
+        var KEY_STORE = "neft.teacher.key";
+        function teacherKey() {
+          try {
+            return localStorage.getItem(KEY_STORE) || "";
+          } catch (e) {
+            return "";
+          }
+        }
+        function askForKey(show) {
+          document.getElementById("keyForm").hidden = !show;
+          if (show) document.getElementById("keyInput").focus();
+        }
+        document.getElementById("keyForm").addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var v = document.getElementById("keyInput").value.trim();
+          if (!v) return;
+          try {
+            localStorage.setItem(KEY_STORE, v);
+          } catch (e) {}
+          document.getElementById("keyInput").value = "";
+          askForKey(false);
+          poll();
+        });
+
         function poll() {
-          fetch("/api/scores")
+          var k = teacherKey();
+          if (!k) {
+            askForKey(true);
+            document.getElementById("liveLabel").textContent = "Key needed";
+            return;
+          }
+          fetch("/api/scores", { headers: { "x-teacher-key": k } })
             .then(function (r) {
+              if (r.status === 401) {
+                try {
+                  localStorage.removeItem(KEY_STORE);
+                } catch (e) {}
+                askForKey(true);
+                document.getElementById("liveLabel").textContent = "Key rejected";
+                return null;
+              }
               return r.json().catch(function () {
                 return null;
               });
             })
             .then(function (data) {
-              document.getElementById("liveLabel").textContent = "Live";
-              if (data && data.ok && Array.isArray(data.events)) render(data.events);
+              if (data && data.ok && Array.isArray(data.events)) {
+                document.getElementById("liveLabel").textContent = "Live";
+                render(data.events);
+              }
             })
             .catch(function () {
               document.getElementById("liveLabel").textContent = "Reconnecting…";

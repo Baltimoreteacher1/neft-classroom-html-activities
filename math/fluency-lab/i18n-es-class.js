@@ -169,4 +169,9 @@ export const ES_CLASS = {
   "live": "en vivo",
   "paused": "en pausa",
   "ended": "terminada",
+  // ES-REVIEW: the entries below were drafted without a native-speaker review (needs_review).
+  "Download this class's data": "Descargar los datos de esta clase",
+  "Class data downloaded.": "Los datos de la clase se descargaron.",
+  "The class data could not be downloaded. Check your connection and try again.": "No se pudieron descargar los datos de la clase. Revisa tu conexión e inténtalo de nuevo.",
+  "This permanently deletes class {code}: the class code and passcode, every student's nickname and key, their progress, recordings, writing, answers and books, assignment status, group pairs, and any synced progress, scores and sign-offs linked to this class. It cannot be undone. Download the class data first if you want a copy. Type the class code {code} to delete.": "Esto borra para siempre la clase {code}: el código y la clave de la clase, el apodo y la clave de cada estudiante, su progreso, grabaciones, escritos, respuestas y libros, el estado de las tareas, las parejas de trabajo, y el progreso sincronizado, los puntajes y las firmas de familia vinculados a esta clase. No se puede deshacer. Descarga primero los datos de la clase si quieres una copia. Escribe el código de la clase {code} para borrar.",
 };

@@ -6,7 +6,8 @@ import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { DELETE_PLAN } from "../functions/_lib/privacy/tables.js";
-import { readMigrations } from "../shared/privacy/inventory-sql.mjs";
+import { extractCreateTable, readMigrations } from "../shared/privacy/inventory-sql.mjs";
+import { RUNTIME_TABLES } from "../shared/privacy/runtime-tables.mjs";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -50,10 +51,23 @@ export function d1(sqlite) {
   };
 }
 
-/** A database with every migration applied, as `wrangler d1 migrations apply` would leave it. */
-export function freshDb(path = ":memory:") {
+/** The DDL of each runtime table, read from the handler that creates it (so the fake never drifts from it). */
+export function runtimeDdl() {
+  return RUNTIME_TABLES.map(({ table, file }) => {
+    const ddl = extractCreateTable(readFileSync(join(ROOT, file), "utf8"), table);
+    if (!ddl) throw new Error(`${file} no longer creates ${table}`);
+    return ddl;
+  });
+}
+
+/**
+ * A database with every migration applied, as `wrangler d1 migrations apply` would leave it, plus (by default)
+ * the tables handlers create on first use, as they stand after a few requests.
+ */
+export function freshDb(path = ":memory:", { runtime = true } = {}) {
   const sqlite = new DatabaseSync(path);
   for (const f of migrationFiles()) sqlite.exec(readFileSync(join(ROOT, f), "utf8"));
+  if (runtime) for (const ddl of runtimeDdl()) sqlite.exec(ddl);
   return sqlite;
 }
 
@@ -71,10 +85,11 @@ const STUDENT_COLUMNS = new Set(["student_id", "owner_id", "by_id"]);
  * parent seeded in the same call. Columns with a default are left to the default, so CHECK constraints
  * hold. Returns the number of rows inserted per table.
  */
-export function seedClass(sqlite, { code, studentId, alias = "Seed Alias" }) {
+export function seedClass(sqlite, { code, studentId, alias = "Seed Alias", plan = DELETE_PLAN }) {
   const inserted = {};
-  for (const { table } of [...DELETE_PLAN].reverse()) {
+  for (const { table } of [...plan].reverse()) {
     const info = sqlite.prepare(`PRAGMA table_info(${table})`).all();
+    if (!info.length) continue; // a handler-created table the fake was built without
     const cols = [];
     const vals = [];
     for (const c of info) {
@@ -83,6 +98,7 @@ export function seedClass(sqlite, { code, studentId, alias = "Seed Alias" }) {
       else if (STUDENT_COLUMNS.has(c.name)) v = studentId;
       else if (PARENT_KEYS[c.name]) v = `${PARENT_KEYS[c.name]}-${code}-${studentId}`;
       else if (c.name === "alias") v = alias;
+      else if (c.name === "save_code") v = `x-${code}-${studentId}`;
       else if (c.name === "item_id" && table === "class_platform_review")
         v = `item-${code}-${studentId}`;
       else if (c.dflt_value !== null) continue;

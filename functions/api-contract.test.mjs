@@ -56,7 +56,6 @@ const LEGACY = new Set([
   "functions/api/progress/[[path]].js",
   "functions/api/reasoning/[[path]].js",
   "functions/api/roster/[[path]].js",
-  "functions/api/scores/[[path]].js",
   "functions/api/scorm.js",
   "functions/api/screener-assist/[[path]].js",
   "functions/api/settings/warmup.js",

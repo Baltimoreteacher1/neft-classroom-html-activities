@@ -1,7 +1,9 @@
 /* POST /api/privacy/delete-class  { code, confirm }
  *
  * Hard-deletes a class and every row that hangs off it (the table list is functions/_lib/privacy/
- * tables.js), then appends a deletion receipt. Teacher credential: `x-class-teacher` (class passcode)
+ * tables.js), then appends a deletion receipt. That includes progress rows, game scores and family
+ * sign-offs linked to the class by class code or save code, and blanks the typed name on linked lesson
+ * telemetry (the event stays). Rosters under a roster join code are a separate namespace: delete-roster. Teacher credential: `x-class-teacher` (class passcode)
  * or `x-teacher-key` (site key), the same ones /api/class uses. `confirm` must repeat the class code.
  * Response: { ok, deleted, counts, receipt }. The receipt holds counts and the class code, no content.
  */

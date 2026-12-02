@@ -81,6 +81,35 @@ export function readSchema(sql, file, tables = new Map(), { lenient = false } = 
   return tables;
 }
 
+/**
+ * The text of one `CREATE TABLE [IF NOT EXISTS] <table> (...)` statement inside a source file (a handler that
+ * creates its table on first use), or null when the file has none. Template-string interpolation is not supported:
+ * the statement must be plain DDL.
+ */
+export function extractCreateTable(sourceText, table) {
+  const re = new RegExp(`CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?${table}\\s*\\(`, "i");
+  const m = re.exec(sourceText);
+  if (!m) return null;
+  const open = m.index + m[0].length - 1;
+  return sourceText.slice(m.index, matchParen(sourceText, open) + 1);
+}
+
+/** Add the declared runtime tables to `tables` by reading their DDL out of the handler files. */
+export function readRuntimeTables(declared, readFile, tables = new Map()) {
+  for (const { table, file } of declared) {
+    let text = null;
+    try {
+      text = readFile(file);
+    } catch {
+      text = null;
+    }
+    const ddl = text == null ? null : extractCreateTable(text, table);
+    if (ddl == null) continue; // reported by the annotations that then name a column that does not exist
+    readSchema(ddl, file, tables);
+  }
+  return tables;
+}
+
 /** Read every .sql file of the given migration directories, in file-name order. */
 export function readMigrations(files, readFile) {
   const tables = new Map();

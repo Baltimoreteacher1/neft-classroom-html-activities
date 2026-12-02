@@ -2,6 +2,12 @@
 //
 //   deleteClass(db, { code, actor, now })              -> { receipt, counts }
 //   deleteStudent(db, { code, studentId, actor, now }) -> { receipt, counts }
+//   deleteRoster(db, { code, actor, now })              -> { receipt, counts }   roster join code namespace
+//   deleteRosterStudent(db, { code, slug, actor, now }) -> { receipt, counts }
+//
+// Tables that handlers create on first use are marked `optional` in tables.js: when one does not exist yet the
+// batch skips it and the receipt counts 0 for it. A table a migration creates is never optional, so a missing one
+// still fails the whole delete.
 //
 // The deletes run as ONE db.batch (a single transaction on D1) in the order of DELETE_PLAN, children
 // before parents, and the per-table row counts come from each statement's own `meta.changes`, so the
@@ -14,6 +20,9 @@
 import { receiptDigest } from "./receipt.js";
 import { scopeClauses } from "./tables.js";
 
+const ROSTER_CODE = /^[A-Z2-9]{4,12}$/;
+const ROSTER_SLUG = /^[a-z0-9-]{1,40}$/;
+
 const ACTORS = new Set(["teacher", "site", "retention"]);
 const APPEND_ATTEMPTS = 4;
 
@@ -23,24 +32,63 @@ const randomId = () => {
 };
 
 function validScope(scope) {
-  if (!/^[A-Z2-9]{6}$/.test(scope?.code ?? "")) throw new Error("invalid class code");
-  if (scope.type === "student" && !/^s[a-f0-9]{10}$/.test(scope.studentId ?? ""))
+  const roster = scope?.namespace === "roster";
+  if (!(roster ? ROSTER_CODE : /^[A-Z2-9]{6}$/).test(scope?.code ?? ""))
+    throw new Error("invalid class code");
+  if (
+    scope.type === "student" &&
+    !(roster ? ROSTER_SLUG : /^s[a-f0-9]{10}$/).test(scope.studentId ?? "")
+  )
     throw new Error("invalid student id");
   if (scope.type !== "class" && scope.type !== "student") throw new Error("invalid scope type");
 }
 
-/** Run the batch for one scope and return { counts } with one entry per table in DELETE_PLAN order. */
+/**
+ * The scope a receipt records. A roster student id is a slug of a typed name, so the receipt holds an opaque
+ * digest of it instead (the receipt table never holds a name). A roster code is recorded as the class code.
+ */
+async function receiptScope(scope) {
+  if (scope.type === "class") return { type: "class", code: scope.code };
+  if (scope.namespace !== "roster")
+    return { type: "student", code: scope.code, studentId: scope.studentId };
+  const digest = await sha256Hex(`roster:${scope.code}:${scope.studentId}`);
+  return { type: "student", code: scope.code, studentId: `s${digest.slice(0, 10)}` };
+}
+
+async function sha256Hex(text) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Which of `names` exist as tables, from sqlite_master (D1 allows reading it). */
+async function existingTables(db, names) {
+  if (!names.length) return new Set();
+  const { results } = await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all();
+  return new Set((results ?? []).map((r) => r.name));
+}
+
+/** Run the batch for one scope and return { counts } with one entry per table in plan order. */
 async function runDeletes(db, scope) {
   const clauses = scopeClauses(scope);
+  const present = await existingTables(
+    db,
+    clauses.filter((c) => c.optional),
+  );
+  const live = clauses.filter((c) => !c.optional || present.has(c.table));
   const results = await db.batch(
-    clauses.map(({ table, where, binds }) =>
-      db.prepare(`DELETE FROM ${table} WHERE ${where}`).bind(...binds),
+    live.map(({ table, where, set, binds }) =>
+      db
+        .prepare(
+          set ? `UPDATE ${table} SET ${set} WHERE ${where}` : `DELETE FROM ${table} WHERE ${where}`,
+        )
+        .bind(...binds),
     ),
   );
-  if (!Array.isArray(results) || results.length !== clauses.length)
+  if (!Array.isArray(results) || results.length !== live.length)
     throw new Error("delete batch returned an unexpected result");
   const counts = {};
-  clauses.forEach(({ table }, i) => {
+  for (const { table } of clauses) counts[table] = 0;
+  live.forEach(({ table }, i) => {
     const changes = results[i]?.meta?.changes;
     if (!Number.isInteger(changes)) throw new Error(`no row count for ${table}`);
     counts[table] = changes;
@@ -95,7 +143,12 @@ async function deleteScope(db, scope, { actor, now }) {
   // Nothing matched: there is nothing to prove, so no receipt (a repeat call is a safe no-op).
   if (total === 0) return { receipt: null, counts };
   try {
-    const receipt = await appendReceipt(db, { scope, counts, deletedAt: now, actor });
+    const receipt = await appendReceipt(db, {
+      scope: await receiptScope(scope),
+      counts,
+      deletedAt: now,
+      actor,
+    });
     return { receipt, counts };
   } catch (cause) {
     // The rows are already gone. Say so, with the counts, so the caller can record the deletion.
@@ -111,3 +164,9 @@ export const deleteClass = (db, { code, actor, now = Date.now() }) =>
 
 export const deleteStudent = (db, { code, studentId, actor, now = Date.now() }) =>
   deleteScope(db, { type: "student", code, studentId }, { actor, now });
+
+export const deleteRoster = (db, { code, actor, now = Date.now() }) =>
+  deleteScope(db, { type: "class", namespace: "roster", code }, { actor, now });
+
+export const deleteRosterStudent = (db, { code, slug, actor, now = Date.now() }) =>
+  deleteScope(db, { type: "student", namespace: "roster", code, studentId: slug }, { actor, now });

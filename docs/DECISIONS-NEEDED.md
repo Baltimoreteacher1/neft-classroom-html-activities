@@ -7,3 +7,31 @@ The feature behind each was built so it works without the decision (local-only, 
 - State: `validate:auth-contract` is red on clean main. `functions/_middleware.js` and `functions/_lib/teacher-surface.js` differ from `data/auth-baseline.json` (AUTH_CONTRACT.md §2 records a 2026-12-02 username change).
 - Options: (a) run `npm run e2e:auth` in both engines, then `node tools/validate-auth-contract.mjs --update`; (b) revert the middleware change.
 - Recommendation: (a), done by you, since it is an auth change.
+
+## P1-sec-1. Schedule the retention sweep
+- State: `runRetention` (`functions/_lib/privacy/retention.js`) deletes classes past June 30 plus 30 days with a receipt, and now covers the handler-created tables too. Nothing calls it. The only automatic sweep is `pruneExpired`, which runs when a class is created with the site key, and it does not touch `student_progress`, `formative_*` or the new linked tables. Pages Functions have no cron.
+- Options: (a) a small Worker with a daily cron trigger that imports `runRetention` and has the D1 binding (`workers/deploy-watch` is the existing example of a cron Worker); (b) keep sweeping opportunistically: call `runRetention` from `POST /api/class/create` next to `pruneExpired`; (c) leave it manual and run it by hand each July.
+- Recommendation: (a). It is one file, runs once a day, costs nothing at this volume, and makes the privacy page's "no retention schedule" sentence untrue for real. (b) is the fallback if you do not want a second Worker; it only fires when someone makes a class. Either choice needs your go-ahead (new cron, D1 write access from a new Worker).
+- Also open: `pruneExpired` and `runRetention` use different rules (120 days idle vs end of school year). Pick one, or keep both and say so on the privacy page.
+
+## P1-sec-2. Open write endpoints not hardened in this pass
+- Done: `POST /api/scores/*` (origin allowlist, 8 KB cap, field validation, rate limit, listing needs the teacher key).
+- Left as they were, with the audit's reason and a suggested order. Each is a separate small change with its own client to check; none was touched because each has a live caller that needs its own test.
+  1. `POST /api/progress/save|create|telemetry|family-signoff` (`progress/[[path]].js`). Highest value: it holds typed names and parent notes, accepts any `class_code` and `student_id` from the client, and has no byte cap. It is also the Save/Resume path, so it needs the save-resume e2e before and after. Do next.
+  2. `POST /api/monster-save/save` and `load`. Guessable 6-character codes with no read limit. Same pattern as scores: allowlist, cap, limiter on `load`.
+  3. `POST /api/signal/*`. Header claims "same-origin-checked" but there is no Origin check. Low risk (counters), easy to reuse `functions/_lib/security/origin.js`.
+  4. `POST /api/manip-room/clear`, `sg-room/*`, `board/codes`, `showcase`. Room and board ids are guessable, so anyone can clear or overwrite a room. Need a per-room token, which changes the client.
+  5. `POST /api/family-connections/schedule-request` and `schedule-response`. Public by design for parents; needs a rate limit and a cap on open requests, and it sends email through a service binding, so it needs your input on limits.
+  6. `POST /api/class/join` seat squatting (anyone holding the code can fill 60 seats). Needs a teacher-side "lock joins" switch or a join token; a design change to the class model.
+- The shared helper `functions/_lib/security/origin.js` (allowlist, CORS headers, foreign-origin check) was added so items 1 to 4 can reuse it.
+
+## P1-sec-3. TEACHER_KEY in the URL and non-constant-time compares
+- State: about 13 endpoints compare `key === env.TEACHER_KEY` (string equality, not constant time), and most also accept `?key=` in the URL, so the secret can land in browser history, proxy logs and referrers. The class platform and `family-engagement` already use the constant-time `sameKey` and a header only. `GET /api/scores` (this pass) and the new `/api/privacy/export-*`, `delete-roster` use the header and `sameKey`.
+- Options: (a) switch every endpoint to `sameKey` and header-only in one change, and update the teacher tools that put the key in a URL (`today`, `class-roster`, `gradebook` and others) to send a header; (b) accept `?key=` for one release with a console warning, then remove it; (c) leave as is.
+- Recommendation: (a) after an inventory of which teacher pages still build `?key=` URLs. The compare change is safe on its own; removing `?key=` breaks bookmarked teacher links, so it needs a short notice. Rotate `TEACHER_KEY` after the URL form is gone, because the old value is in logs.
+
+## P1-sec-4. Data that no delete can reach
+- `monster_saves`, `board_codes`, `supports_roster`, `showcase_items`, `manip_points` and `family_meeting_scheduler_state` have no class or student key, so class and roster deletes leave them. Each is recorded with its reason in `EXEMPT_RUNTIME` (`functions/_lib/privacy/tables.js`) and annotated in the inventory.
+- The family meeting scheduler holds guardian names and emails in one JSON row with no per-family delete and no retention. Options: (a) add an expiry that drops requests older than 90 days (a handler change, no migration); (b) add a teacher-key `DELETE` for one request; (c) both. Recommendation: (c).
+- `showcase_items` deletes are soft (`state='removed'`), so a removed student submission stays in the table. Recommendation: hard delete on teacher remove.
+- Receipts for roster deletions are recorded as class-scope receipts under the roster code, because `privacy_deletion_receipt.scope_type` only allows `class` and `student` and a migration was out of scope. Optional: a migration adding `roster` as a scope type.

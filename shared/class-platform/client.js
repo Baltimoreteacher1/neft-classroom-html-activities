@@ -230,6 +230,17 @@ export function createTeacherClient({
     resetStudent: (studentId) => call("reset-student", { studentId }),
     removeStudent: (studentId) => call("remove-student", { studentId }),
     remove: (confirm) => call("delete", { confirm }),
+    /** The class's stored data as JSON text (read-only; same teacher credential as delete). */
+    exportClass: async () => {
+      try {
+        const res = await fetchImpl(`/api/privacy/export-class?code=${encodeURIComponent(code)}`, {
+          headers: headers(),
+        });
+        return { ok: res.ok, httpStatus: res.status, text: await res.text() };
+      } catch {
+        return { ok: false, httpStatus: 0, error: "offline" };
+      }
+    },
     openRoom: (kind, config) => call("room/open", { kind, config }),
     control: (roomId, change) => call("room/control", { roomId, ...change }),
     detail: (roomId) => call(`room/detail?code=${code}&roomId=${roomId}`),

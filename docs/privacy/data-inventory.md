@@ -8,7 +8,7 @@ when this file is stale, when a migration column has no annotation, or when a br
 found in source has none. The rows say what each store holds today, including the places that hold a
 typed name; the never-collect list is checked separately by `tools/privacy-forbidden-scan.mjs`.
 
-D1 tables: 59. Annotated D1 columns: 459. Device storage keys: 42. Log fields: 1.
+D1 tables: 70. Annotated D1 columns: 535. Device storage keys: 42. Log fields: 1.
 
 ## D1 (server)
 
@@ -43,6 +43,15 @@ Source: `migrations/0018_bcpss_ecosystem.sql`
 | Columns | Purpose | Retention | Delete |
 | --- | --- | --- | --- |
 | `id, unit_id, wida_tier, event_type, created_at` | Anonymous event counts per BCPSS unit and tier (event type, time). No user id. | no automatic expiry in code | none: aggregate, no person |
+
+### `board_codes`
+
+Source: `functions/api/board/[[path]].js`
+
+| Columns | Purpose | Retention | Delete |
+| --- | --- | --- | --- |
+| `student` | Student label (up to 40 characters) a student typed when submitting a save code to the teacher's board. | no automatic expiry in code | cannot be linked to a class or roster code (the board id is the teacher's own); DELETE /api/board/codes (teacher key) |
+| `board_id, assignment, code, updated_at` | Board id, assignment and the save code the student submitted. | no automatic expiry in code | DELETE /api/board/codes (teacher key) |
 
 ### `class_data_class`
 
@@ -299,8 +308,8 @@ Source: `migrations/0003_class_roster.sql`
 
 | Columns | Purpose | Retention | Delete |
 | --- | --- | --- | --- |
-| `student_name` | Roster entry: first name and last initial only, never a full legal name. | until the teacher deletes the roster; no expiry in code | DELETE /api/roster/save?code= (teacher key) |
-| `code, student_id, section, created_at, updated_at` | Join code, server-issued student id, class period label. | until the teacher deletes the roster; no expiry in code | DELETE /api/roster/save?code= (teacher key) |
+| `student_name` | Roster entry: first name and last initial only, never a full legal name. | until the teacher deletes the roster; no expiry in code | DELETE /api/roster/save?code= removes the roster only; POST /api/privacy/delete-roster (site teacher key) removes the roster and the rows linked to it, with a receipt |
+| `code, student_id, section, created_at, updated_at` | Join code, server-issued student id, class period label. | until the teacher deletes the roster; no expiry in code | DELETE /api/roster/save?code= removes the roster only; POST /api/privacy/delete-roster (site teacher key) removes the roster and the rows linked to it, with a receipt |
 
 ### `class_roster_guard`
 
@@ -335,6 +344,23 @@ Source: `migrations/0022_content_review.sql`
 | `created_by` | Name of the staff member who cut the content release. | kept: releases are never deleted | none in code: release record |
 | `seq, id, manifest_json, manifest_digest, changelog_json, verifiers_ran_json, created_at, status, previous_id` | A content release: the content hash of every block at release time, the changelog against the previous release, which verifiers ran, status. | kept: releases are never deleted | none: no personal data |
 
+### `family_meeting_scheduler_state`
+
+Source: `functions/api/family-connections/scheduler-d1.js`
+
+| Columns | Purpose | Retention | Delete |
+| --- | --- | --- | --- |
+| `id, state_json, revision, updated_at` | One JSON row for the family meeting scheduler: availability, slots and requests (guardian name, email, student first name, note). | no automatic expiry in code | no route and no per-family key; see docs/DECISIONS-NEEDED.md |
+
+### `family_signoff`
+
+Source: `functions/api/progress/[[path]].js`
+
+| Columns | Purpose | Retention | Delete |
+| --- | --- | --- | --- |
+| `parent_name, note, student_name` | A family's sign-off: parent name, a note of up to 1,000 characters, and the student's typed name. | no automatic expiry in code | class and roster deletes remove rows whose typed student name and section match a deleted student_progress (or roster) row |
+| `id, lesson_id, lesson_title, section, signed_on, created_at` | Lesson, period label and dates of the sign-off. | no automatic expiry in code | same as parent_name |
+
 ### `formative_error`
 
 Source: `migrations/0023_formative.sql`
@@ -354,13 +380,32 @@ Source: `migrations/0023_formative.sql`
 | `rubric_level` | One of emerging, developing, proficient: the exit-ticket rubric level. A classroom formative check, not a test score and not a placement. Students never see it as a label; it is a teacher-side value. | deleted with the class: unused 120 days (RETENTION_MS in class-platform/store.js), or school-year end plus 30 days by the retention job (job written, not scheduled) | class: POST /api/privacy/delete-class or POST /api/class/delete (teacher credential); student: POST /api/privacy/delete-student or POST /api/class/remove-student (teacher credential) |
 | `scored_by` | teacher or self: the teacher's score and a student's own score (older bands) are kept as separate rows. | deleted with the class: unused 120 days (RETENTION_MS in class-platform/store.js), or school-year end plus 30 days by the retention job (job written, not scheduled) | class: POST /api/privacy/delete-class or POST /api/class/delete (teacher credential); student: POST /api/privacy/delete-student or POST /api/class/remove-student (teacher credential) |
 
+### `game_progress`
+
+Source: `functions/api/scores/[[path]].js`
+
+| Columns | Purpose | Retention | Delete |
+| --- | --- | --- | --- |
+| `game_id, level, total, steps, updated_at` | Latest resume state of one game under a save code: level, running score, steps, time. | no automatic expiry in code | same as save_code |
+| `save_code` | Save code the student typed, or empty for a state shared by everyone on that game. Reading or overwriting a row needs only gameId and save code. | no automatic expiry in code | class and roster deletes remove rows whose save_code is on a deleted student_progress row; the empty-code row is shared and stays |
+| `state_json` | Whitelisted progress fields (game id, standard, level, points, correct, total, steps, tag, save code, lesson, time), at most 2,000 characters. Free text is not stored. | no automatic expiry in code | same as save_code |
+
+### `game_scores`
+
+Source: `functions/api/scores/[[path]].js`
+
+| Columns | Purpose | Retention | Delete |
+| --- | --- | --- | --- |
+| `id, game_id, standard, level, points, correct, total, steps, misconception_tag, created_at` | One score event from a game or arcade: game id, standard, level, points, attempts, correct, misconception tag, time. No name column. | no automatic expiry in code | not linkable on its own; see save_code |
+| `save_code` | Save code the student typed, when the game sends one (most send none). The only link from a score event to a person. | no automatic expiry in code | class and roster deletes remove rows whose save_code is on a deleted student_progress row; rows with no save_code stay, because nothing ties them to a class |
+
 ### `insight_signal`
 
 Source: `migrations/0002_insight_signal.sql`
 
 | Columns | Purpose | Retention | Delete |
 | --- | --- | --- | --- |
-| `student_name` | Roster name of the student the teacher's insight brief covered (as in student_progress). | no automatic expiry in code | no route deletes by student; the same day and section is replaced when the brief is saved again |
+| `student_name` | Roster name of the student the teacher's insight brief covered (as in student_progress). | no automatic expiry in code | POST /api/privacy/delete-roster removes rows whose name and section match a deleted roster row; the same day and section is replaced when the brief is saved again; a name with no roster row is not reachable |
 | `id, captured_at, section, tier, risk, activities, struggles, misconceptions, avg_score, weak_standards_json, mastery_standards_json, source` | Weekly insight snapshot per student: tier, risk, struggles, misconceptions, weak and mastered standards. | no automatic expiry in code | same as student_name |
 
 ### `launch_audit`
@@ -370,6 +415,40 @@ Source: `lti-worker/migrations/0001_init.sql`
 | Columns | Purpose | Retention | Delete |
 | --- | --- | --- | --- |
 | `id, event, meta, ts` | LTI launch audit event and meta (lti-worker). | no automatic expiry in code | no delete route |
+
+### `lesson_telemetry`
+
+Source: `functions/api/progress/[[path]].js`
+
+| Columns | Purpose | Retention | Delete |
+| --- | --- | --- | --- |
+| `student_name` | Name the student typed into Save/Resume, copied onto each lesson event. | no automatic expiry in code | class and roster deletes blank this column on rows whose typed name and section match a deleted student_progress (or roster) row; the event itself stays so class aggregates keep working |
+| `section` | Period label typed or chosen with the name. | no automatic expiry in code | stays; it is a period label, not a person |
+| `id, lesson_slug, lesson_title, standard, event_type, payload_json, created_at` | Lesson event: lesson, standard, event type, a payload of up to 2,000 characters, time. | no automatic expiry in code | stays after the name is blanked; no row carries a class code |
+
+### `load_miss`
+
+Source: `functions/api/progress/[[path]].js`
+
+| Columns | Purpose | Retention | Delete |
+| --- | --- | --- | --- |
+| `ip, bucket, hits` | Per-IP five-minute counter of failed save-code lookups (ip, bucket, hits). The IP is a network identifier of the requester. | buckets older than the window are deleted on later writes | none needed: no student content, not tied to a class |
+
+### `manip_points`
+
+Source: `functions/api/manip-room/[[path]].js`
+
+| Columns | Purpose | Retention | Delete |
+| --- | --- | --- | --- |
+| `id, room, author, color, x, created_at` | A point on a live manipulative room: room id, two-letter author tag, colour, position, time. | six hours, pruned when a later point is written | none needed: no class or student link |
+
+### `monster_saves`
+
+Source: `functions/api/monster-save/[[path]].js`
+
+| Columns | Purpose | Retention | Delete |
+| --- | --- | --- | --- |
+| `save_code, state_json, created_at, updated_at` | Monster Math game state under a save code (up to 50,000 characters). No class, name or student id in the row. | no automatic expiry in code | cannot be linked to a class or student, so no class or student delete reaches it; no server route deletes it |
 
 ### `nonces`
 
@@ -465,15 +544,33 @@ Source: `migrations/0006_small_group_rooms.sql`
 | --- | --- | --- | --- |
 | `code, item_key, seat, answer, at` | A seat's committed answer in a small-group room (seat number, answer text). | with the room | none needed: seat number, not a person |
 
+### `showcase_items`
+
+Source: `functions/api/showcase.js`
+
+| Columns | Purpose | Retention | Delete |
+| --- | --- | --- | --- |
+| `display_name` | First name and last initial a student chose to show next to a showcase piece, when the student consented. | no automatic expiry in code; the teacher's remove is a soft delete | no class link; PATCH/DELETE /api/showcase (teacher key) marks removed, the row stays |
+| `id, standard, caption, explanation, link_path, data_json, display_mode, consent_json, state, created_at, approved_at` | Showcase submission: standard, caption, explanation, optional link and data, consent record, review state, times. | no automatic expiry in code | same as display_name |
+
 ### `student_progress`
 
 Source: `migrations/0001_student_progress.sql`
 
 | Columns | Purpose | Retention | Delete |
 | --- | --- | --- | --- |
-| `student_name` | Name the student typed into Save/Resume. The prompt invites a full name (docs/privacy/data-map.md F2). | no automatic expiry in code | class rows: delete-class and delete-student remove rows by class_code (and student_id); rows with no class_code: none |
+| `student_name` | Name the student typed into Save/Resume. The prompt invites a full name (docs/privacy/data-map.md F2). | no automatic expiry in code | class platform codes: delete-class and delete-student remove rows by class_code (and student_id). Roster codes: POST /api/privacy/delete-roster (site teacher key) removes rows by class_code and student slug. Rows with no class_code: none |
 | `save_code, activity_id, activity_title, section, state_json, progress_percent, created_at, updated_at, id` | Save/Resume state of one activity under a save code. | no automatic expiry in code | same as student_name |
-| `student_id, class_code, activity_url` | Link from a save to a class roster student id and the activity URL. | no automatic expiry in code | class: delete-class (class_code); student: delete-student (class_code + student_id) |
+| `student_id, class_code, activity_url` | Link from a save to a class roster student id and the activity URL. | no automatic expiry in code | class platform: delete-class (class_code), delete-student (class_code + student_id). Roster: delete-roster (class_code, optionally the student slug) |
+
+### `supports_roster`
+
+Source: `functions/api/supports/[[path]].js`
+
+| Columns | Purpose | Retention | Delete |
+| --- | --- | --- | --- |
+| `initials` | Student initials of a supports record (IEP and WIDA). | no automatic expiry in code | cannot be matched to a roster slug; DELETE /api/supports/roster (teacher key) |
+| `section, wida_level, iep_items, lessons, updated_at` | Period label, WIDA level, IEP items and lesson list of a supports record. | no automatic expiry in code | DELETE /api/supports/roster (teacher key) |
 
 ### `teachers`
 

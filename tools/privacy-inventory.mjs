@@ -17,7 +17,8 @@ import {
   renderMarkdown,
 } from "../shared/privacy/inventory.mjs";
 import { listFiles } from "../shared/privacy/inventory-files.mjs";
-import { readMigrations } from "../shared/privacy/inventory-sql.mjs";
+import { readMigrations, readRuntimeTables } from "../shared/privacy/inventory-sql.mjs";
+import { RUNTIME_TABLES } from "../shared/privacy/runtime-tables.mjs";
 
 const HERE = resolve(fileURLToPath(import.meta.url), "../..");
 const MIGRATION_DIRS = ["migrations", "results-worker/migrations", "lti-worker/migrations"];
@@ -35,6 +36,7 @@ export function loadInventory(root) {
   );
   const read = (f) => readFileSync(join(root, f), "utf8");
   const tables = readMigrations(sql, read);
+  readRuntimeTables(RUNTIME_TABLES, read, tables);
   const annotations = collectAnnotations(files);
   const readSource = (p) => {
     try {

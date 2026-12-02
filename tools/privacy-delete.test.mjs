@@ -4,13 +4,19 @@
 // added later fails here until functions/_lib/privacy/tables.js decides what a delete does to it.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { hashSecret } from "../functions/_lib/class-platform/store.js";
-import { appendReceipt, deleteClass, deleteStudent } from "../functions/_lib/privacy/delete.js";
+import {
+  appendReceipt,
+  deleteClass,
+  deleteRoster,
+  deleteRosterStudent,
+  deleteStudent,
+} from "../functions/_lib/privacy/delete.js";
 import {
   canonicalJson,
   checkReceipt,
@@ -23,10 +29,19 @@ import {
   runRetention,
   schoolYearEnd,
 } from "../functions/_lib/privacy/retention.js";
-import { DELETE_PLAN, EXEMPT, scopeClauses } from "../functions/_lib/privacy/tables.js";
+import {
+  DELETE_PLAN,
+  EXEMPT,
+  EXEMPT_RUNTIME,
+  PLANS,
+  ROSTER_PLAN,
+  scopeClauses,
+} from "../functions/_lib/privacy/tables.js";
 import { onRequest as deleteClassEndpoint } from "../functions/api/privacy/delete-class.js";
 import { onRequest as deleteStudentEndpoint } from "../functions/api/privacy/delete-student.js";
 import { onRequest as retentionEndpoint } from "../functions/api/privacy/retention.js";
+import { extractCreateTable } from "../shared/privacy/inventory-sql.mjs";
+import { RUNTIME_TABLES } from "../shared/privacy/runtime-tables.mjs";
 import { countWhere, d1, freshDb, migrationTables, ROOT, seedClass } from "./privacy-d1-fake.mjs";
 
 const A = "AAAAAA";
@@ -34,7 +49,10 @@ const B = "BBBBBB";
 const S1 = "s000000001a";
 const S2 = "s000000002b";
 const PASS = "ABCD2345";
+const S3 = "s000000003c";
 const NOW = Date.UTC(2027, 0, 15);
+const PLAN_TABLES = new Set([...DELETE_PLAN, ...ROSTER_PLAN].map((e) => e.table));
+const RUNTIME_NAMES = new Set(RUNTIME_TABLES.map((t) => t.table));
 
 function world() {
   const sqlite = freshDb();
@@ -42,8 +60,33 @@ function world() {
   seedClass(sqlite, { code: A, studentId: S1, alias: "Maria Lopez" });
   seedClass(sqlite, { code: A, studentId: S2, alias: "Omar Haddad" });
   seedClass(sqlite, { code: B, studentId: S1, alias: "Maria Lopez" });
+  // One pairing per class: three students, so removing one leaves a valid pair.
+  const groups = (a, b, c) => JSON.stringify([[a, b, c]]);
+  const setGroups = sqlite.prepare(
+    "UPDATE class_platform_pairing SET groups_json = ? WHERE code = ?",
+  );
+  setGroups.run(groups(S1, S2, S3), A);
+  setGroups.run(groups(S1, S2, S3), B);
   return { sqlite, db };
 }
+
+/** Rows no key ties to the seeded classes: they must survive every delete. */
+function addUnlinked(sqlite) {
+  sqlite.exec(`
+    INSERT INTO game_scores (game_id, save_code, created_at) VALUES ('g', 'unrelated-code', 'x');
+    INSERT INTO game_scores (game_id, save_code, created_at) VALUES ('g', NULL, 'x');
+    INSERT INTO game_progress (game_id, save_code, updated_at) VALUES ('g', '', 'x');
+    INSERT INTO game_progress (game_id, save_code, updated_at) VALUES ('g', 'unrelated-code', 'x');
+    INSERT INTO lesson_telemetry (student_name, section, created_at) VALUES ('Someone Else', 'Period 9', 'x');
+    INSERT INTO lesson_telemetry (student_name, section, created_at) VALUES ('', 'Period 9', 'x');
+    INSERT INTO family_signoff (lesson_id, parent_name, student_name, section, created_at) VALUES ('l', 'P', 'Someone Else', 'Period 9', 'x');
+    INSERT INTO monster_saves (save_code, state_json, created_at, updated_at) VALUES ('MMA-ABCDEF', '{}', 'x', 'x');
+    INSERT INTO supports_roster (section, initials) VALUES ('x-AAAAAA-s000000001a', 'ZZ');
+    INSERT INTO board_codes (board_id, student, assignment, code) VALUES ('main', 'x-AAAAAA-s000000001a', 'a', 'c');
+  `);
+}
+const count = (sqlite, table, where = "1 = 1") =>
+  Number(sqlite.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${where}`).get().n);
 
 const rowsFor = (sqlite, scope) =>
   Object.fromEntries(
@@ -55,13 +98,13 @@ const rowsFor = (sqlite, scope) =>
 
 // ---- the plan covers every migration table (G-33) -------------------------------------------
 
-test("every table in migrations/ is in the delete plan or exempt with a reason", () => {
-  const planned = new Set(DELETE_PLAN.map((e) => e.table));
+test("every table in migrations/ is in a delete plan or exempt with a reason", () => {
+  const planned = PLAN_TABLES;
   for (const table of migrationTables().keys()) {
     const handled = planned.has(table) !== Object.hasOwn(EXEMPT, table);
     assert.ok(
       handled,
-      `${table}: not in DELETE_PLAN and not EXEMPT (or in both). Decide what a delete does to it.`,
+      `${table}: not in DELETE_PLAN/ROSTER_PLAN and not EXEMPT (or in both). Decide what a delete does to it.`,
     );
   }
   for (const [table, reason] of Object.entries(EXEMPT)) {
@@ -72,15 +115,69 @@ test("every table in migrations/ is in the delete plan or exempt with a reason",
     assert.ok(reason.length >= 25, `${table}: exempt reason is too short`);
   }
   for (const table of planned)
-    assert.ok(migrationTables().has(table), `plan names unknown table ${table}`);
-  assert.equal(planned.size, DELETE_PLAN.length, "a table is planned twice");
+    assert.ok(
+      migrationTables().has(table) || RUNTIME_NAMES.has(table),
+      `plan names unknown table ${table}`,
+    );
+  for (const [name, plan] of Object.entries(PLANS))
+    assert.equal(
+      new Set(plan.map((e) => e.table)).size,
+      plan.length,
+      `${name}: a table is planned twice`,
+    );
+});
+
+test("every registered runtime table is in a plan (optional) or exempt with a reason", () => {
+  for (const { table } of RUNTIME_TABLES) {
+    const inPlan = PLAN_TABLES.has(table);
+    const exempt = Object.hasOwn(EXEMPT_RUNTIME, table);
+    assert.ok(
+      inPlan !== exempt,
+      `${table}: must be in a plan or in EXEMPT_RUNTIME, not both or neither`,
+    );
+    if (exempt)
+      assert.ok(EXEMPT_RUNTIME[table].length >= 60, `${table}: exempt reason is too short`);
+  }
+  for (const entry of [...DELETE_PLAN, ...ROSTER_PLAN]) {
+    if (RUNTIME_NAMES.has(entry.table))
+      assert.ok(entry.optional, `${entry.table} must be optional`);
+    else assert.ok(!entry.optional, `${entry.table} is a migration table and must not be optional`);
+  }
+  for (const table of Object.keys(EXEMPT_RUNTIME))
+    assert.ok(RUNTIME_NAMES.has(table), `EXEMPT_RUNTIME names an unregistered table: ${table}`);
+});
+
+test("handlers that repeat a runtime table's CREATE keep the reference columns", () => {
+  const cols = (ddl) =>
+    [...ddl.matchAll(/^\s{4,}(\w+)\s+(?:INTEGER|TEXT|REAL)/gm)].map((m) => m[1]).join(",");
+  const reference = new Map(
+    RUNTIME_TABLES.map(({ table, file }) => [
+      table,
+      cols(extractCreateTable(readFileSync(join(ROOT, file), "utf8"), table)),
+    ]),
+  );
+  const copies = {
+    lesson_telemetry: [
+      "functions/api/class-pulse.js",
+      "functions/api/misconception-heatmap.js",
+      "functions/api/family-broadcast.js",
+    ],
+    load_miss: ["functions/api/family-broadcast.js"],
+  };
+  for (const [table, files] of Object.entries(copies))
+    for (const file of files) {
+      const ddl = extractCreateTable(readFileSync(join(ROOT, file), "utf8"), table);
+      assert.ok(ddl, `${file} no longer creates ${table}`);
+      assert.equal(cols(ddl), reference.get(table), `${file}: ${table} columns drifted`);
+    }
 });
 
 test("negative control: a table added to a migration but not the plan is caught", () => {
   const tables = migrationTables();
   tables.set("class_platform_brand_new", { columns: ["code"], file: "migrations/9999.sql" });
-  const planned = new Set(DELETE_PLAN.map((e) => e.table));
-  const unhandled = [...tables.keys()].filter((t) => !planned.has(t) && !Object.hasOwn(EXEMPT, t));
+  const unhandled = [...tables.keys()].filter(
+    (t) => !PLAN_TABLES.has(t) && !Object.hasOwn(EXEMPT, t),
+  );
   assert.deepEqual(unhandled, ["class_platform_brand_new"]);
 });
 
@@ -97,11 +194,10 @@ test("every plan statement is valid SQL against the real schema, in both scopes"
 });
 
 test("every table that carries a class code column is handled", () => {
-  const planned = new Set(DELETE_PLAN.map((e) => e.table));
   for (const [table, { columns }] of migrationTables()) {
     if (!columns.some((c) => c === "code" || c === "class_code")) continue;
     assert.ok(
-      planned.has(table) || Object.hasOwn(EXEMPT, table),
+      PLAN_TABLES.has(table) || Object.hasOwn(EXEMPT, table),
       `${table} has a code column and no decision`,
     );
   }
@@ -599,3 +695,199 @@ function freshDbCount(path) {
   db.close();
   return n;
 }
+
+// ---- tables that handlers create at request time, and the roster namespace -------------------
+
+test("delete class clears linked game, telemetry and sign-off rows and leaves unlinked ones", async () => {
+  const { sqlite, db } = world();
+  addUnlinked(sqlite);
+  const linkedCode = `x-${A}-${S1}`;
+  const otherClass = `x-${B}-${S1}`;
+  const { counts } = await deleteClass(db, { code: A, actor: "teacher", now: NOW });
+  for (const table of ["game_scores", "game_progress"]) {
+    assert.equal(count(sqlite, table, `save_code IN ('${linkedCode}', 'x-${A}-${S2}')`), 0, table);
+    assert.equal(count(sqlite, table, `save_code = '${otherClass}'`), 1, `${table}: class B stays`);
+    assert.equal(
+      count(sqlite, table, "save_code = 'unrelated-code'"),
+      1,
+      `${table}: unlinked stays`,
+    );
+    assert.ok(counts[table] >= 2, `${table} counted in the receipt`);
+  }
+  assert.equal(
+    count(sqlite, "game_scores", "save_code IS NULL"),
+    1,
+    "an event with no save code stays",
+  );
+  assert.equal(
+    count(sqlite, "game_progress", "save_code = ''"),
+    1,
+    "the shared empty-code row stays",
+  );
+  // Telemetry: the name is blanked and the event stays; another class's rows are untouched.
+  assert.equal(count(sqlite, "lesson_telemetry", `student_name = 'x-${A}-${S1}'`), 0);
+  assert.equal(count(sqlite, "lesson_telemetry", `student_name = 'x-${B}-${S1}'`), 1);
+  assert.equal(count(sqlite, "lesson_telemetry", "student_name = 'Someone Else'"), 1);
+  assert.equal(
+    count(sqlite, "lesson_telemetry", `section = 'x-${A}-${S1}' AND student_name = ''`),
+    1,
+  );
+  assert.equal(counts.lesson_telemetry, 2, "both of class A's telemetry rows were anonymised");
+  assert.equal(count(sqlite, "family_signoff", `student_name LIKE 'x-${A}-%'`), 0);
+  assert.equal(count(sqlite, "family_signoff", `student_name = 'x-${B}-${S1}'`), 1);
+  assert.equal(count(sqlite, "family_signoff", "student_name = 'Someone Else'"), 1);
+});
+
+test("delete student clears only that student's linked rows", async () => {
+  const { sqlite, db } = world();
+  await deleteStudent(db, { code: A, studentId: S1, actor: "teacher", now: NOW });
+  assert.equal(count(sqlite, "game_scores", `save_code = 'x-${A}-${S1}'`), 0);
+  assert.equal(
+    count(sqlite, "game_scores", `save_code = 'x-${A}-${S2}'`),
+    1,
+    "a classmate's score stays",
+  );
+  assert.equal(count(sqlite, "lesson_telemetry", `student_name = 'x-${A}-${S1}'`), 0);
+  assert.equal(count(sqlite, "lesson_telemetry", `student_name = 'x-${A}-${S2}'`), 1);
+  assert.equal(count(sqlite, "family_signoff", `student_name = 'x-${A}-${S2}'`), 1);
+});
+
+test("delete student takes the id out of pairing groups and drops groups that fall below two", async () => {
+  const { sqlite, db } = world();
+  const groups = (code) =>
+    JSON.parse(
+      sqlite.prepare("SELECT groups_json FROM class_platform_pairing WHERE code = ?").get(code)
+        .groups_json,
+    );
+  await deleteStudent(db, { code: A, studentId: S1, actor: "teacher", now: NOW });
+  assert.deepEqual(groups(A), [[S2, S3]]);
+  assert.deepEqual(groups(B), [[S1, S2, S3]], "another class's pairing is untouched");
+  await deleteStudent(db, { code: A, studentId: S2, actor: "teacher", now: NOW });
+  assert.deepEqual(groups(A), [], "a group of one is dropped");
+  const row = sqlite.prepare("SELECT enabled FROM class_platform_pairing WHERE code = ?").get(A);
+  assert.ok(row, "the pairing row itself stays");
+});
+
+test("a pairing row with malformed JSON does not break a student delete", async () => {
+  const { sqlite, db } = world();
+  sqlite
+    .prepare("UPDATE class_platform_pairing SET groups_json = 'not json' WHERE code = ?")
+    .run(A);
+  await deleteStudent(db, { code: A, studentId: S1, actor: "teacher", now: NOW });
+  assert.equal(
+    count(sqlite, "class_platform_student", `code = '${A}' AND student_id = '${S1}'`),
+    0,
+  );
+});
+
+test("handler-created tables that do not exist yet are skipped, counted as 0, and the delete still lands", async () => {
+  const sqlite = freshDb(":memory:", { runtime: false });
+  const db = d1(sqlite);
+  seedClass(sqlite, { code: A, studentId: S1 });
+  const { receipt, counts } = await deleteClass(db, { code: A, actor: "teacher", now: NOW });
+  for (const t of ["game_scores", "game_progress", "lesson_telemetry", "family_signoff"])
+    assert.equal(counts[t], 0, t);
+  assert.ok(counts.class_platform_class >= 1);
+  assert.equal(await checkReceipt(receipt), null);
+});
+
+test("every plan statement is valid SQL in the roster namespace, in both scopes", () => {
+  const sqlite = freshDb();
+  for (const scope of [
+    { type: "class", namespace: "roster", code: "ROSTER" },
+    { type: "student", namespace: "roster", code: "ROSTER", studentId: "jane-d" },
+  ])
+    for (const { table, where, binds } of scopeClauses(scope))
+      assert.doesNotThrow(() => countWhere(sqlite, table, where, ...binds), `${table}: ${where}`);
+});
+
+const R = "ROSTRA";
+const R2 = "ROSTRB";
+function rosterWorld() {
+  const sqlite = freshDb();
+  const db = d1(sqlite);
+  for (const [code, slug] of [
+    [R, "jane-d"],
+    [R, "omar-h"],
+    [R2, "jane-d"],
+  ])
+    seedClass(sqlite, { code, studentId: slug, plan: ROSTER_PLAN });
+  return { sqlite, db };
+}
+
+test("delete roster clears the roster, its progress rows, linked telemetry, sign-offs and insight, and leaves others", async () => {
+  const { sqlite, db } = rosterWorld();
+  addUnlinked(sqlite);
+  const mine = (table) =>
+    scopeClauses({ type: "class", namespace: "roster", code: R }).find((c) => c.table === table);
+  for (const { table } of ROSTER_PLAN) {
+    const c = mine(table);
+    assert.ok(countWhere(sqlite, table, c.where, ...c.binds) > 0, `seed put no row in ${table}`);
+  }
+  const { receipt, counts } = await deleteRoster(db, { code: R, actor: "site", now: NOW });
+  assert.equal(count(sqlite, "class_roster", `code = '${R}'`), 0);
+  assert.equal(count(sqlite, "class_roster", `code = '${R2}'`), 1);
+  assert.equal(count(sqlite, "student_progress", `class_code = '${R}'`), 0);
+  assert.equal(count(sqlite, "student_progress", `class_code = '${R2}'`), 1);
+  assert.equal(count(sqlite, "insight_signal", `student_name LIKE 'x-${R}-%'`), 0);
+  assert.equal(count(sqlite, "insight_signal", `student_name LIKE 'x-${R2}-%'`), 1);
+  assert.equal(count(sqlite, "lesson_telemetry", `student_name LIKE 'x-${R}-%'`), 0);
+  assert.equal(count(sqlite, "lesson_telemetry", `student_name = 'x-${R2}-jane-d'`), 1);
+  assert.equal(count(sqlite, "family_signoff", `student_name LIKE 'x-${R}-%'`), 0);
+  assert.equal(count(sqlite, "game_scores", `save_code LIKE 'x-${R}-%'`), 0);
+  assert.equal(count(sqlite, "game_scores", `save_code = 'x-${R2}-jane-d'`), 1);
+  assert.equal(count(sqlite, "game_scores", "save_code = 'unrelated-code'"), 1);
+  assert.equal(count(sqlite, "supports_roster"), 1, "supports records are not linkable and stay");
+  assert.equal(count(sqlite, "board_codes"), 1);
+  assert.equal(count(sqlite, "monster_saves"), 1);
+  assert.deepEqual(
+    Object.keys(counts),
+    ROSTER_PLAN.map((e) => e.table),
+  );
+  // A roster is recorded as a class-scope receipt under its code; the chain still verifies.
+  assert.deepEqual(receipt.scope, { type: "class", code: R });
+  assert.equal(receipt.actor, "site");
+  assert.equal(await checkReceipt(receipt), null);
+});
+
+test("a class platform delete does not touch the roster namespace", async () => {
+  const sqlite = freshDb();
+  const db = d1(sqlite);
+  seedClass(sqlite, { code: A, studentId: S1 });
+  seedClass(sqlite, { code: R, studentId: "jane-d", plan: ROSTER_PLAN });
+  await deleteClass(db, { code: A, actor: "teacher", now: NOW });
+  assert.equal(count(sqlite, "class_roster", `code = '${R}'`), 1);
+  assert.equal(count(sqlite, "student_progress", `class_code = '${R}'`), 1);
+  assert.equal(count(sqlite, "insight_signal", `student_name LIKE 'x-${R}-%'`), 1);
+});
+
+test("delete roster student removes one student and records only an opaque id in the receipt", async () => {
+  const { sqlite, db } = rosterWorld();
+  const { receipt } = await deleteRosterStudent(db, {
+    code: R,
+    slug: "jane-d",
+    actor: "site",
+    now: NOW,
+  });
+  assert.equal(count(sqlite, "class_roster", `code = '${R}' AND student_id = 'jane-d'`), 0);
+  assert.equal(count(sqlite, "class_roster", `code = '${R}' AND student_id = 'omar-h'`), 1);
+  assert.equal(
+    count(sqlite, "student_progress", `class_code = '${R}' AND student_id = 'jane-d'`),
+    0,
+  );
+  assert.equal(
+    count(sqlite, "student_progress", `class_code = '${R2}' AND student_id = 'jane-d'`),
+    1,
+  );
+  assert.equal(count(sqlite, "game_scores", `save_code = 'x-${R}-omar-h'`), 1);
+  assert.match(receipt.scope.studentId, /^s[a-f0-9]{10}$/);
+  assert.equal(receipt.scope.studentId === "jane-d", false);
+  const dump = JSON.stringify(sqlite.prepare("SELECT * FROM privacy_deletion_receipt").all());
+  assert.ok(!dump.includes("jane-d"), "the name slug is not in the receipt table");
+  assert.equal(await checkReceipt(receipt), null);
+  await assert.rejects(
+    deleteRosterStudent(db, { code: R, slug: "Bad Slug!", actor: "site" }),
+    /invalid student id/,
+  );
+  await assert.rejects(deleteRoster(db, { code: "ab", actor: "site" }), /invalid class code/);
+});
