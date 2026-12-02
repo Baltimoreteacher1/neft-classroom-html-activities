@@ -309,6 +309,45 @@ canvas.sprite { width: 56px; height: 56px; object-fit: contain; image-rendering:
 .power button { align-self: flex-start; background: var(--yellow); font-weight: 700; }
 .power summary { cursor: pointer; font-size: .85rem; opacity: .85; }
 @media (max-width: 700px) { .story { flex-direction: column; } }
+
+/* On-screen guide: a checklist that ticks as the student types, a coach strip over the editor, and a first-visit tour */
+.guide-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.guide-bar .count { margin: 0; }
+.guide-bar button { font-size: .8rem; padding: .3em .7em; box-shadow: none; min-height: 32px; }
+.guide-bar button[aria-pressed="true"] { background: var(--mint); font-weight: 700; }
+.stages { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.stage { border: 3px solid #d3e0e8; border-radius: 12px; padding: 8px 10px; background: #f6fafc; color: #52606d; }
+.stage.now { border-color: var(--yellow); background: #fff6dc; color: var(--ink); box-shadow: 0 0 0 3px #f2c15b55; }
+.stage.done { border-color: #0f9d68; background: #e6f8ef; color: #08603f; }
+.stage h3 { margin: 0 0 4px; font: 600 1rem/1.2 var(--display); display: flex; gap: 8px; align-items: center; }
+.stage .num { flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; display: grid; place-items: center; background: currentColor; }
+.stage .num b { color: #fff; font-size: .8rem; }
+.stage p { margin: 0 0 6px; }
+.stage p:last-child { margin-bottom: 0; }
+.glines { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.gline { display: flex; gap: 8px; align-items: flex-start; }
+.gline .mark { flex: none; width: 1.6em; text-align: center; padding-top: 4px; }
+.gline code { flex: 1; min-width: 0; background: #10222f; color: #d8f6ff; border-radius: 8px; padding: 5px 8px; font: 12.5px/1.5 var(--mono); overflow-wrap: anywhere; user-select: none; }
+.gline.done code { opacity: .6; }
+.gline.now code { outline: 3px solid var(--yellow); outline-offset: 1px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.coach { display: flex; align-items: center; gap: 10px; background: var(--yellow); color: var(--ink); padding: 6px 14px; font-weight: 600; }
+.coach[hidden] { display: none; }
+.coach .pointer { animation: nudge .8s ease-in-out infinite alternate; }
+@keyframes nudge { to { transform: translateY(5px); } }
+.help summary.nudge { background: var(--yellow); border-radius: 8px; padding: 4px 8px; animation: nudge .8s ease-in-out infinite alternate; }
+.tour .briefing { width: min(600px, 100%); }
+.tour .briefing h2 { font-size: clamp(1.5rem, 3.4vw, 2rem); }
+.tour .mock { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin: 12px 0; }
+.tour .mock > div { border-radius: 10px; padding: 10px; font-size: .95rem; }
+.tour .mock .l { background: #fff; color: var(--ink); }
+.tour .mock .r { background: #10222f; color: #d8f6ff; font: 13px/1.7 var(--mono); }
+.tour .mock.wide { grid-template-columns: 1fr; }
+.tour .here { background: var(--yellow); color: var(--ink); border-radius: 4px; padding: 0 6px; }
+.tour .ticks { background: #fff; color: var(--ink); border-radius: 10px; padding: 10px 14px; margin: 12px 0; list-style: none; }
+.tour .ticks li { padding: 2px 0; }
+.tour-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
+.tour-nav .pages { color: #ffffffb3; font-size: .9rem; }
 </style>  <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
   <link rel="stylesheet" href="/shared/save-resume/save-resume-styles.css?v=20260714-v2">
   <!-- nsr-injected:end -->
@@ -424,6 +463,31 @@ CL.insert = function (code, marker, snippet) {
   const end = found.index + found[0].length;
   const block = snippet.split("\n").map((line) => found[1] + line).join("\n");
   return code.slice(0, end) + "\n" + block + code.slice(end);
+};
+
+/* How many of a step's lines the student has typed so far, in order, under that step's own comment.
+   Whole-step success is still CL.stepDone; this only drives the on-screen checklist. */
+CL.lineProgress = function (step, code) {
+  const lines = step.code.split("\n");
+  if (CL.stepDone(step, code)) return lines.length;
+  const found = code.match(new RegExp("^[ \\t]*//[^\\n]*?\\b" + step.marker + "\\b[^\\n]*$", "m"));
+  if (!found) return 0;
+  let rest = code.slice(found.index + found[0].length);
+  const next = rest.search(/^[ \t]*\/\/\s*(STEP|BONUS)\s*\d/m);
+  if (next >= 0) rest = rest.slice(0, next);
+  const typed = CL.norm(rest);
+  let from = 0;
+  let count = 0;
+  for (const line of lines) {
+    const need = CL.norm(line);
+    if (need) {
+      const at = typed.indexOf(need, from);
+      if (at < 0) break;
+      from = at + need.length;
+    }
+    count++;
+  }
+  return count;
 };
 
 /* The fun layer: mission start screen with hero picker, unlockable power codes
@@ -666,6 +730,14 @@ CL.insert = function (code, marker, snippet) {
 
   CL.start = function (week) {
     const store = CL.makeStore("codelab.steps.week" + week.num);
+    /* Guide: on by default while students are new (all of Week 1, then fewer steps each week).
+       A student's own choice, made with the Guide button, wins in every week. */
+    const prefs = CL.makeStore("codelab.prefs");
+    const guideOn = (i) => {
+      const choice = prefs.get("guide", null);
+      if (choice !== null) return choice;
+      return !steps[i].bonus && (week.num === 1 || i < 4 - week.num);
+    };
     const steps = week.steps
       .map((s, i) => ({
         ...s,
@@ -797,6 +869,193 @@ CL.insert = function (code, marker, snippet) {
     function check() {
       steps.forEach((s, i) => CL.stepDone(s, code) && complete(i));
       if (game) powers.replaceChildren(CL.powers(week, game));
+      paintGuide();
+      paintCoach();
+    }
+
+    /* ---- the on-screen guide ---- */
+    let live = null; /* the open step card's guide parts, repainted while the student types */
+    let nudge = null;
+    let lastCoach = "";
+    const coach = el("div", { class: "coach", hidden: true, role: "status" });
+    function guideBar(i) {
+      const s = steps[i];
+      const on = guideOn(i);
+      return el(
+        "div",
+        { class: "guide-bar" },
+        el("p", { class: "count" }, s.bonus ? "👑 " + s.label : s.label + " of " + week.steps.length),
+        el(
+          "button",
+          {
+            type: "button",
+            "aria-pressed": String(on),
+            title: "Turn the on-screen guide on or off",
+            onclick: () => {
+              prefs.set("guide", !on);
+              show(at);
+            },
+          },
+          on ? "🧭 Guide: On" : "🧭 Guide: Off",
+        ),
+      );
+    }
+    function guidedCard(i, help) {
+      const s = steps[i];
+      const lines = s.code.split("\n");
+      const badge = (n) => el("span", { class: "num", "aria-hidden": "true" }, el("b", {}, String(n)));
+      const rows = lines.map((line) =>
+        el(
+          "li",
+          { class: "gline later" },
+          el("span", { class: "mark", "aria-hidden": "true" }, "⬜"),
+          el("code", { style: "padding-left:calc(.6em + " + (line.length - line.trimStart().length) + "ch)" }, line.trimStart()),
+          el("span", { class: "sr" }),
+        ),
+      );
+      const find = el(
+        "li",
+        { class: "stage now" },
+        el("h3", {}, badge(1), "Find the spot"),
+        el("p", { html: "In the editor, find the line that says <b>// " + s.marker + "</b>. Click the empty line under it." }),
+      );
+      const type = el(
+        "li",
+        { class: "stage later" },
+        el("h3", {}, badge(2), "Type it"),
+        el(
+          "p",
+          {},
+          lines.length > 1
+            ? "Type these " + lines.length + " lines. Each one gets a ✅ when it is right."
+            : "Type this line. It gets a ✅ when it is right.",
+        ),
+        el("ul", { class: "glines", "aria-label": "Lines to type" }, rows),
+        s.tip ? el("p", { class: "small" }, "💡 " + s.tip) : null,
+      );
+      const play = el(
+        "li",
+        { class: "stage later" },
+        el("h3", {}, badge(3), "Press Play"),
+        el("p", {}, el("b", {}, "▶ Press Play. "), s.see),
+      );
+      live = { step: s, rows, find, type, play };
+      /* If a student is stuck for a minute and a half, open the help for them. */
+      nudge = setTimeout(() => {
+        help.open = true;
+        help.firstChild.classList.add("nudge");
+      }, 90000);
+      return [
+        guideBar(i),
+        el("h2", {}, s.title),
+        el("p", { class: "does" }, s.does),
+        el("ul", { class: "stages" }, find, type, play),
+        el("p", { class: "waiting" }, "Waiting for your code…"),
+        help,
+      ];
+    }
+    function paintGuide() {
+      if (!live) return;
+      const total = live.rows.length;
+      const n = CL.lineProgress(live.step, code);
+      live.rows.forEach((row, k) => {
+        const state = k < n ? "done" : k === n ? "now" : "later";
+        row.className = "gline " + state;
+        row.children[0].textContent = state === "done" ? "✅" : state === "now" ? "👉" : "⬜";
+        row.children[2].textContent = state === "done" ? "done" : state === "now" ? "type this next" : "";
+      });
+      const typed = n >= total;
+      live.find.className = "stage " + (n > 0 ? "done" : "now");
+      live.type.className = "stage " + (typed ? "done" : n > 0 ? "now" : "later");
+      live.play.className = "stage " + (typed ? "now" : "later");
+    }
+    function paintCoach() {
+      if (!live) {
+        coach.hidden = true;
+        lastCoach = "";
+        return;
+      }
+      const n = CL.lineProgress(live.step, code);
+      const total = live.rows.length;
+      const text =
+        n === 0
+          ? "In the editor: find // " + live.step.marker + ", click the empty line under it, then type."
+          : n >= total
+            ? "All typed! Press ▶ Play to try it."
+            : "Nice! Now type line " + (n + 1) + " of " + total + ".";
+      coach.hidden = false;
+      if (text !== lastCoach) {
+        lastCoach = text;
+        coach.replaceChildren(el("span", { class: "pointer", "aria-hidden": "true" }, "👇"), el("span", {}, text));
+      }
+    }
+
+    /* A three-card tour: where to type, which line to find, what the checkmarks mean. */
+    const TOUR = [
+      {
+        title: "🧭 How coding class works",
+        body: () => [
+          el("p", {}, "The page has two sides."),
+          el(
+            "div",
+            { class: "mock" },
+            el("div", { class: "l", html: "<b>Steps</b><br>One small step at a time" }),
+            el("div", { class: "r", html: "<b>Code editor</b><br>You type your code here" }),
+          ),
+          el("p", {}, "Left: what to do. Right: where you do it."),
+        ],
+      },
+      {
+        title: "👉 Find the // STEP line",
+        body: () => [
+          el("p", {}, "Every step has a line like this in the editor."),
+          el("div", { class: "mock wide" }, el("div", { class: "r", html: "// STEP 1: make your monster<br><span class='here'>click this empty line, then type</span><br>// STEP 2: move your monster" })),
+          el("p", {}, "Type the code from the step card on that empty line."),
+        ],
+      },
+      {
+        title: "✅ Watch the checklist",
+        body: () => [
+          el("ul", { class: "ticks" }, el("li", {}, "✅ Line 1: typed"), el("li", {}, "👉 Line 2: type this next"), el("li", {}, "⬜ Line 3: coming up")),
+          el("p", {}, "Each line you type gets a ✅. When every line is done, press ▶ Play."),
+          el("p", {}, "Stuck? Open 🆘 I'm stuck, then press “Add this step for me.”"),
+        ],
+      },
+    ];
+    function tour() {
+      let p = 0;
+      const heading = el("h2");
+      const body = el("div");
+      const where = el("span", { class: "pages" });
+      const back = el("button", { type: "button", onclick: () => go(p - 1) }, "← Back");
+      const next = el("button", { type: "button", class: "go", onclick: () => (p === TOUR.length - 1 ? close() : go(p + 1)) });
+      const box = el(
+        "div",
+        { class: "overlay tour", role: "dialog", "aria-modal": "true", "aria-label": "How coding class works" },
+        el("div", { class: "briefing" }, heading, body, el("div", { class: "tour-nav" }, back, where, next)),
+      );
+      const onKey = (e) => e.key === "Escape" && close();
+      function close() {
+        box.remove();
+        document.removeEventListener("keydown", onKey);
+        prefs.set("toured", true);
+      }
+      function go(k) {
+        p = Math.max(0, Math.min(TOUR.length - 1, k));
+        heading.textContent = TOUR[p].title;
+        body.replaceChildren(...TOUR[p].body());
+        where.textContent = p + 1 + " of " + TOUR.length;
+        back.style.visibility = p === 0 ? "hidden" : "visible";
+        next.textContent = p === TOUR.length - 1 ? "Let's code! ▶" : "Next →";
+        next.focus();
+      }
+      document.addEventListener("keydown", onKey);
+      document.body.append(box);
+      go(0);
+    }
+    /* Only students who have not finished a step yet get the tour on their own. */
+    function maybeTour() {
+      if (!prefs.get("toured", false) && done.size === 0) tour();
     }
 
     /* ---- the step card ---- */
@@ -829,12 +1088,9 @@ CL.insert = function (code, marker, snippet) {
           "Add this step for me",
         ),
       );
+      if (guideOn(i) && !finished) return guidedCard(i, help);
       return [
-        el(
-          "p",
-          { class: "count" },
-          s.bonus ? "👑 " + s.label : s.label + " of " + week.steps.length,
-        ),
+        guideBar(i),
         el("h2", {}, s.title),
         el("p", { class: "does" }, s.does),
         where,
@@ -993,6 +1249,8 @@ CL.insert = function (code, marker, snippet) {
     function show(i) {
       at = Math.max(0, Math.min(turnInAt, i));
       store.set("at", at);
+      live = null;
+      clearTimeout(nudge);
       const content =
         at === quizAt
           ? quizCard()
@@ -1002,6 +1260,8 @@ CL.insert = function (code, marker, snippet) {
       card.replaceChildren(...content.flat().filter(Boolean));
       card.classList.toggle("bonus", !!(steps[at] && steps[at].bonus));
       paintTop();
+      paintGuide();
+      paintCoach();
       side.scrollTop = 0;
     }
 
@@ -1025,6 +1285,7 @@ CL.insert = function (code, marker, snippet) {
         "🧩 See as blocks",
       ),
       el("button", { type: "button", onclick: () => briefing() }, "🎨 Change hero"),
+      el("button", { type: "button", onclick: () => tour() }, "❔ How it works"),
       el("span", { class: "grow" }),
       el(
         "button",
@@ -1079,6 +1340,7 @@ CL.insert = function (code, marker, snippet) {
         store.set("begun", true);
         const dressed = CL.dress({ skins: changed }, code, picks);
         if (dressed !== code) { if (imported) load(dressed); else code = dressed; }
+        maybeTour();
       });
     }
     document.body.append(
@@ -1098,12 +1360,13 @@ CL.insert = function (code, marker, snippet) {
         "div",
         { class: "layout" },
         side,
-        el("main", {}, toolbar, offline, frame),
+        el("main", {}, toolbar, coach, offline, frame),
       ),
     );
     document.documentElement.style.setProperty("--world", week.color);
     show(at);
     if (!store.get("begun", false)) briefing();
+    else maybeTour();
     frame.src = EDITOR + "?controller=1";
     setTimeout(() => {
       if (!started) offline.hidden = false;
