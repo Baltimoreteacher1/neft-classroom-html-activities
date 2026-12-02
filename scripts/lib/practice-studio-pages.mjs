@@ -177,7 +177,7 @@ function versionSwitcherBar(id, challenge) {
     <div class="ep2-version-inner">
       <span class="ep2-version-label">${bi("Choose your version:", "Elige tu versión:")}</span>
       <a class="ep2-version-btn${!challenge ? " is-active" : ""}" href="/math/practice-studio/${id}/"${!challenge ? ' aria-current="page"' : ""}>
-        <span aria-hidden="true">📘</span> ${bi("Regular (ESOL-Friendly)", "Regular (con apoyo)")}
+        <span aria-hidden="true">📘</span> ${bi("Regular", "Regular")}
       </a>
       <a class="ep2-version-btn${challenge ? " is-active" : ""}" href="/math/practice-studio/${id}/challenge/"${challenge ? ' aria-current="page"' : ""}>
         <span aria-hidden="true">🚀</span> ${bi("Challenge", "Reto")}
