@@ -378,7 +378,7 @@ export function pageFor({
         <div class="stepper-bar"><div class="dots-row" id="dots-${i + 1}" role="group" aria-label="${esc(s.name)} problems"></div></div></div>
       ${notesBlock(s.notes)}${ep2Slot(i)}
       <div class="stage-card" id="stage-${i + 1}"></div>
-      ${WP_STEP_PANELS.includes(i) ? wordProblemsInline(id, WP_STEP_PANELS.indexOf(i)) : ""}
+      ${WP_STEP_PANELS.includes(i) && !(hasEquivPart2 && i === 2) ? wordProblemsInline(id, WP_STEP_PANELS.indexOf(i)) : ""}
       ${i === sections.length - 1 ? wordProblemsCta(id, challenge ? `/math/practice-studio/${id}/challenge/` : `/math/practice-studio/${id}/`) : ""}
       ${printList(s.items)}
     </section>`,

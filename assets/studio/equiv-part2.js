@@ -272,96 +272,56 @@
   }
 
   /* =========================================================================
-   * 2. TAB 3 TEACH DECK: Simple Teacher-Guided Walkthrough + Plug-In Tester
+   * 2. TAB 3 LEARN TOGETHER: Equivalent Algebraic Expressions (How To + Practice)
    * ========================================================================= */
   const WALK_EXAMPLES = [
     {
-      titleEn: "Example 1 · Distribute",
-      titleEs: "Ejemplo 1 · Distribuir",
-      qEn: "Are 4(x + 2) and 4x + 8 equivalent?",
-      qEs: "¿Son equivalentes 4(x + 2) y 4x + 8?",
+      titleEn: "Example 1 · 3(x + 4) & 3x + 12",
+      titleEs: "Ejemplo 1 · 3(x + 4) y 3x + 12",
+      qEn: "Are 3(x + 4) and 3x + 12 equivalent?",
+      qEs: "¿Son equivalentes 3(x + 4) y 3x + 12?",
       steps: [
-        { en: "Multiply 4 by BOTH terms inside: 4 · x = 4x and 4 · 2 = 8.", es: "Multiplica 4 por AMBOS términos de adentro: 4 · x = 4x y 4 · 2 = 8." },
-        { en: "4(x + 2) becomes 4x + 8 — exact match!", es: "4(x + 2) se convierte en 4x + 8 — ¡coinciden exactamente!" },
-        { en: "Double-check with x = 3: 4(3 + 2) = 20 and 4(3) + 8 = 20. YES, equivalent!", es: "Comprueba con x = 3: 4(3 + 2) = 20 y 4(3) + 8 = 20. ¡SÍ, son equivalentes!" },
+        { en: "Distribute 3(x + 4): draw arrows → 3 × x = 3x and 3 × 4 = 12 → 3x + 12.", es: "Distribuye 3(x + 4): dibuja flechas → 3 × x = 3x y 3 × 4 = 12 → 3x + 12." },
+        { en: "Compare: 3x + 12 matches 3x + 12!", es: "Compara: ¡3x + 12 coincide con 3x + 12!" },
+        { en: "YES — Equivalent! (Check x = 2: both equal 18.)", es: "¡SÍ, son equivalentes! (Con x = 2, ambas dan 18.)" },
       ],
     },
     {
-      titleEn: "Example 2 · Combine Like Terms",
-      titleEs: "Ejemplo 2 · Términos semejantes",
-      qEn: "Are 3x + 5 + 2x + 1 and 5x + 6 equivalent?",
-      qEs: "¿Son equivalentes 3x + 5 + 2x + 1 y 5x + 6?",
-      steps: [
-        { en: "Group the x-terms: 3x + 2x = 5x.", es: "Agrupa los términos con x: 3x + 2x = 5x." },
-        { en: "Group the plain numbers: 5 + 1 = 6.", es: "Agrupa los números solos: 5 + 1 = 6." },
-        { en: "Together that gives 5x + 6. Both expressions simplify to 5x + 6. YES, equivalent!", es: "Juntos dan 5x + 6. Ambas expresiones se simplifican a 5x + 6. ¡SÍ, son equivalentes!" },
-      ],
-    },
-    {
-      titleEn: "Example 3 · Both Together",
-      titleEs: "Ejemplo 3 · Los dos juntos",
+      titleEn: "Example 2 · 2(x + 4) + 3x & 5x + 8",
+      titleEs: "Ejemplo 2 · 2(x + 4) + 3x y 5x + 8",
       qEn: "Are 2(x + 4) + 3x and 5x + 8 equivalent?",
       qEs: "¿Son equivalentes 2(x + 4) + 3x y 5x + 8?",
       steps: [
-        { en: "First, distribute the 2: 2(x + 4) = 2x + 8. Now we have 2x + 8 + 3x.", es: "Primero distribuye el 2: 2(x + 4) = 2x + 8. Ahora tenemos 2x + 8 + 3x." },
-        { en: "Next, combine like terms: 2x + 3x = 5x. Keep the + 8.", es: "Luego combina términos semejantes: 2x + 3x = 5x. Conserva el + 8." },
-        { en: "We get 5x + 8 — exact match! YES, equivalent!", es: "Nos da 5x + 8 — ¡coincidencia exacta! ¡SÍ, son equivalentes!" },
+        { en: "Step 1 (Distribute): 2(x + 4) = 2x + 8. Now we have 2x + 8 + 3x.", es: "Paso 1 (Distribuye): 2(x + 4) = 2x + 8. Ahora tenemos 2x + 8 + 3x." },
+        { en: "Step 2 (Combine Like Terms): 2x + 3x = 5x, keep + 8 → 5x + 8.", es: "Paso 2 (Combina semejantes): 2x + 3x = 5x, conserva + 8 → 5x + 8." },
+        { en: "YES — Equivalent! Both simplify to 5x + 8.", es: "¡SÍ, son equivalentes! Ambas se simplifican a 5x + 8." },
       ],
     },
     {
-      titleEn: "Example 4 · Catch the Trap!",
-      titleEs: "Ejemplo 4 · ¡Atrapa la trampa!",
-      qEn: "Are 3(x + 5) and 3x + 5 equivalent?",
-      qEs: "¿Son equivalentes 3(x + 5) y 3x + 5?",
+      titleEn: "Example 3 · 4(x + 2) & 4x + 2",
+      titleEs: "Ejemplo 3 · 4(x + 2) y 4x + 2",
+      qEn: "Are 4(x + 2) and 4x + 2 equivalent?",
+      qEs: "¿Son equivalentes 4(x + 2) y 4x + 2?",
       steps: [
-        { en: "Distribute 3 to BOTH terms: 3 · x = 3x and 3 · 5 = 15, so 3(x + 5) = 3x + 15.", es: "Distribuye el 3 a AMBOS términos: 3 · x = 3x y 3 · 5 = 15, así que 3(x + 5) = 3x + 15." },
-        { en: "Compare: 3x + 15 is NOT the same as 3x + 5.", es: "Compara: 3x + 15 NO es lo mismo que 3x + 5." },
-        { en: "Prove it with x = 2: 3(2 + 5) = 21, but 3(2) + 5 = 11. Different values → NOT equivalent!", es: "Pruébalo con x = 2: 3(2 + 5) = 21, pero 3(2) + 5 = 11. Valores distintos → ¡NO son equivalentes!" },
+        { en: "Distribute 4(x + 2): 4 × x = 4x and 4 × 2 = 8 → 4x + 8.", es: "Distribuye 4(x + 2): 4 × x = 4x y 4 × 2 = 8 → 4x + 8." },
+        { en: "Compare: 4x + 8 is NOT the same as 4x + 2.", es: "Compara: 4x + 8 NO es igual a 4x + 2." },
+        { en: "NO — Not Equivalent! (At x = 2: 16 ≠ 10.)", es: "¡NO son equivalentes! (Con x = 2: 16 ≠ 10.)" },
+      ],
+    },
+    {
+      titleEn: "Example 4 · 2x + 3 & 5x",
+      titleEs: "Ejemplo 4 · 2x + 3 y 5x",
+      qEn: "Are 2x + 3 and 5x equivalent?",
+      qEs: "¿Son equivalentes 2x + 3 y 5x?",
+      steps: [
+        { en: "2x and 3 are NOT like terms, so 2x + 3 cannot become 5x.", es: "2x y 3 NO son términos semejantes, así que 2x + 3 no puede volverse 5x." },
+        { en: "Test x = 2: 2(2) + 3 = 7, while 5(2) = 10.", es: "Prueba x = 2: 2(2) + 3 = 7, mientras que 5(2) = 10." },
+        { en: "NO — Not Equivalent! Different values at x = 2.", es: "¡NO son equivalentes! Dan valores distintos en x = 2." },
       ],
     },
   ];
 
   const TESTER_PAIRS = [
-    {
-      label: "2(x + 3) vs 2x + 6",
-      aLabel: "2(x + 3)",
-      bLabel: "2x + 6",
-      evalA: (x) => 2 * (x + 3),
-      evalB: (x) => 2 * x + 6,
-      showA: (x) => `2(${x} + 3) = 2(${x + 3}) = ${2 * (x + 3)}`,
-      showB: (x) => `2(${x}) + 6 = ${2 * x} + 6 = ${2 * x + 6}`,
-      equiv: true,
-    },
-    {
-      label: "3x + 2x + 4 vs 5x + 4",
-      aLabel: "3x + 2x + 4",
-      bLabel: "5x + 4",
-      evalA: (x) => 3 * x + 2 * x + 4,
-      evalB: (x) => 5 * x + 4,
-      showA: (x) => `3(${x}) + 2(${x}) + 4 = ${3 * x} + ${2 * x} + 4 = ${5 * x + 4}`,
-      showB: (x) => `5(${x}) + 4 = ${5 * x} + 4 = ${5 * x + 4}`,
-      equiv: true,
-    },
-    {
-      label: "2x + 3 vs 5x (1-Number Trap!)",
-      aLabel: "2x + 3",
-      bLabel: "5x",
-      evalA: (x) => 2 * x + 3,
-      evalB: (x) => 5 * x,
-      showA: (x) => `2(${x}) + 3 = ${2 * x} + 3 = ${2 * x + 3}`,
-      showB: (x) => `5(${x}) = ${5 * x}`,
-      equiv: false,
-    },
-    {
-      label: "3(x + 4) vs 3x + 4 (Trap!)",
-      aLabel: "3(x + 4)",
-      bLabel: "3x + 4",
-      evalA: (x) => 3 * (x + 4),
-      evalB: (x) => 3 * x + 4,
-      showA: (x) => `3(${x} + 4) = 3(${x + 4}) = ${3 * (x + 4)}`,
-      showB: (x) => `3(${x}) + 4 = ${3 * x} + 4 = ${3 * x + 4}`,
-      equiv: false,
-    },
     {
       label: "2(x + 4) + 3x vs 5x + 8",
       aLabel: "2(x + 4) + 3x",
@@ -371,6 +331,36 @@
       showA: (x) => `2(${x} + 4) + 3(${x}) = ${2 * (x + 4)} + ${3 * x} = ${5 * x + 8}`,
       showB: (x) => `5(${x}) + 8 = ${5 * x} + 8 = ${5 * x + 8}`,
       equiv: true,
+    },
+    {
+      label: "3(x + 2) vs 3x + 6",
+      aLabel: "3(x + 2)",
+      bLabel: "3x + 6",
+      evalA: (x) => 3 * (x + 2),
+      evalB: (x) => 3 * x + 6,
+      showA: (x) => `3(${x} + 2) = 3(${x + 2}) = ${3 * (x + 2)}`,
+      showB: (x) => `3(${x}) + 6 = ${3 * x} + 6 = ${3 * x + 6}`,
+      equiv: true,
+    },
+    {
+      label: "4(x + 2) vs 4x + 2",
+      aLabel: "4(x + 2)",
+      bLabel: "4x + 2",
+      evalA: (x) => 4 * (x + 2),
+      evalB: (x) => 4 * x + 2,
+      showA: (x) => `4(${x} + 2) = 4(${x + 2}) = ${4 * (x + 2)}`,
+      showB: (x) => `4(${x}) + 2 = ${4 * x} + 2 = ${4 * x + 2}`,
+      equiv: false,
+    },
+    {
+      label: "2x + 3 vs 5x",
+      aLabel: "2x + 3",
+      bLabel: "5x",
+      evalA: (x) => 2 * x + 3,
+      evalB: (x) => 5 * x,
+      showA: (x) => `2(${x}) + 3 = ${2 * x} + 3 = ${2 * x + 3}`,
+      showB: (x) => `5(${x}) = ${5 * x}`,
+      equiv: false,
     },
   ];
 
@@ -382,59 +372,41 @@
     let xVal = 2;
 
     const cardTitles = [
-      { en: "1. What Does Equivalent Mean?", es: "1. ¿Qué significa equivalente?" },
-      { en: "2. 3 Easy Steps", es: "2. 3 pasos fáciles" },
-      { en: "3. Walk Through Together", es: "3. Hagámoslo juntos" },
-      { en: "4. Live Plug-In Tester", es: "4. Probador en vivo" },
+      { en: "1. How to Tell", es: "1. Cómo saberlo" },
+      { en: "2. Walk Through Together", es: "2. Hagámoslo juntos" },
+      { en: "3. Live Plug-In Tester", es: "3. Probador en vivo" },
     ];
 
     function renderCardBody() {
       if (card === 0) {
+        const balanceSvg = `<svg viewBox="0 0 340 92" width="340" height="92" role="img" aria-label="Level balance showing 2(x + 3) equals 2x + 6" style="background:#ffffff;border-radius:12px;border:1px solid #cbd5e1;display:block;max-width:100%;height:auto;margin:0.55rem 0 0.75rem">
+          <line x1="65" y1="54" x2="275" y2="54" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="170,56 156,82 184,82" fill="#2563eb"/>
+          <rect x="26" y="16" width="110" height="34" rx="9" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+          <text x="81" y="38" text-anchor="middle" font-size="17" font-weight="800" fill="#1e3a8a">2(x + 3)</text>
+          <text x="170" y="39" text-anchor="middle" font-size="22" font-weight="900" fill="#16a34a">=</text>
+          <rect x="204" y="16" width="110" height="34" rx="9" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+          <text x="259" y="38" text-anchor="middle" font-size="17" font-weight="800" fill="#166534">2x + 6</text>
+          <text x="81" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">x = 2 → 10</text>
+          <text x="259" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">x = 2 → 10</text>
+        </svg>`;
         return `<div class="ep2-deck-card">
-          <h4>${bi("Equivalent Expressions = Same Value, Every Time!", "Expresiones equivalentes = ¡El mismo valor siempre!")}</h4>
-          <p>${bi("Two algebraic expressions are equivalent if they ALWAYS give the exact same answer — no matter what number you plug in for x. They can look different on the outside, but they mean the same thing!", "Dos expresiones algebraicas son equivalentes si SIEMPRE dan el mismo resultado, sin importar qué número pongas en x. Pueden verse distintas por fuera, ¡pero valen lo mismo!")}</p>
-          <table class="ep2-table" aria-label="Equivalent expressions comparison table">
-            <thead>
-              <tr>
-                <th>${bi("Test Value", "Valor de prueba")}</th>
-                <th>2(x + 3)</th>
-                <th>2x + 6</th>
-                <th>2x + 3 ${bi("(Trap!)", "(¡Trampa!)")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td><strong>x = 1</strong></td><td>2(4) = <strong>8</strong></td><td>2 + 6 = <strong>8</strong></td><td>2 + 3 = 5 ✗</td></tr>
-              <tr><td><strong>x = 2</strong></td><td>2(5) = <strong>10</strong></td><td>4 + 6 = <strong>10</strong></td><td>4 + 3 = 7 ✗</td></tr>
-              <tr><td><strong>x = 5</strong></td><td>2(8) = <strong>16</strong></td><td>10 + 6 = <strong>16</strong></td><td>10 + 3 = 13 ✗</td></tr>
-            </tbody>
-          </table>
-          <p class="ep2-step-note" style="margin-top:0.65rem"><span class="ep2-match-badge ep2-match-badge--ok">✓ ${bi("2(x + 3) and 2x + 6 are EQUIVALENT", "2(x + 3) y 2x + 6 son EQUIVALENTES")}</span></p>
+          <h4>${bi("Equivalent Expressions = Always Equal!", "Expresiones equivalentes = ¡Siempre iguales!")}</h4>
+          <p class="ep2-sub" style="margin-bottom:0.4rem">${bi("Two expressions are equivalent when they always give the exact same value for any number you plug in for x.", "Dos expresiones son equivalentes cuando siempre dan exactamente el mismo valor para cualquier número que pongas en x.")}</p>
+          ${balanceSvg}
+          <div class="ep2-rule-grid">
+            <div class="ep2-rule-box">
+              <p><span class="ep2-rule-num">1</span><strong>${bi("Simplify Both", "Simplifica ambas")}</strong></p>
+              <p class="ep2-step-note">${bi("Draw arrows + combine like terms. Same expression → Equivalent ✓", "Dibuja flechas + combina términos semejantes. Misma expresión → Equivalentes ✓")}</p>
+            </div>
+            <div class="ep2-rule-box">
+              <p><span class="ep2-rule-num">2</span><strong>${bi("Plug In 2 Numbers", "Prueba 2 números")}</strong></p>
+              <p class="ep2-step-note">${bi("Test x = 2 and x = 3. Different even once → Not Equivalent ✗", "Prueba x = 2 y x = 3. Distintas una sola vez → No equivalentes ✗")}</p>
+            </div>
+          </div>
         </div>`;
       }
       if (card === 1) {
-        return `<div class="ep2-deck-card">
-          <h4>${bi("3 Simple Ways to Check If Two Expressions Are Equivalent", "3 formas simples de comprobar si dos expresiones son equivalentes")}</h4>
-          <div class="ep2-rule-grid">
-            <div class="ep2-rule-box">
-              <p><span class="ep2-rule-num">1</span><strong>${bi("Distribute First", "Distribuye primero")}</strong></p>
-              <p class="ep2-step-note">${bi("See parentheses? Multiply the outside number by EVERY term inside: 3(x + 4) = 3x + 12.", "¿Ves paréntesis? Multiplica el número de afuera por CADA término adentro: 3(x + 4) = 3x + 12.")}</p>
-            </div>
-            <div class="ep2-rule-box">
-              <p><span class="ep2-rule-num">2</span><strong>${bi("Combine Like Terms", "Combina términos semejantes")}</strong></p>
-              <p class="ep2-step-note">${bi("Put x-terms with x-terms and plain numbers with plain numbers: 4x + 2 + 3x = 7x + 2.", "Junta términos con x y números solos por separado: 4x + 2 + 3x = 7x + 2.")}</p>
-            </div>
-            <div class="ep2-rule-box">
-              <p><span class="ep2-rule-num">3</span><strong>${bi("Plug In TWO Numbers", "Prueba DOS números")}</strong></p>
-              <p class="ep2-step-note">${bi("Test x = 2 AND x = 3. If they give DIFFERENT answers even once, they are NOT equivalent!", "Prueba x = 2 Y x = 3. Si dan respuestas DISTINTAS una sola vez, ¡NO son equivalentes!")}</p>
-            </div>
-          </div>
-          <div class="ep2-callout">
-            <strong>⚠️ ${bi("Watch out for the 1-Number Trap!", "¡Cuidado con la trampa de un solo número!")}</strong>
-            ${bi("Try 2x + 3 and 5x. At x = 1, BOTH equal 5! But at x = 2, 2(2) + 3 = 7 while 5(2) = 10. One lucky match is NOT enough!", "Prueba 2x + 3 y 5x. Con x = 1, ¡AMBAS dan 5! Pero con x = 2, 2(2) + 3 = 7 y 5(2) = 10. ¡Una coincidencia no basta!")}
-          </div>
-        </div>`;
-      }
-      if (card === 2) {
         const ex = WALK_EXAMPLES[exIdx];
         const exBtns = WALK_EXAMPLES.map(
           (e, i) =>
@@ -451,7 +423,7 @@
           <h4>${bi("Walk Through Together (Tap Next Step as a Class)", "Hagámoslo juntos (toca Siguiente paso en clase)")}</h4>
           <div class="ep2-row" style="margin-bottom:0.75rem">${exBtns}</div>
           <div class="ep2-expr-big">${bi(ex.qEn, ex.qEs)}</div>
-          <ol class="ep2-step-list">${shownSteps || `<li class="ep2-step-item"><p class="ep2-step-note" style="margin:0">${bi("Ask the class what to do first, then click Next Step!", "Pregunta a la clase qué hacer primero y luego toca Siguiente paso.")}</p></li>`}</ol>
+          <ol class="ep2-step-list">${shownSteps || `<li class="ep2-step-item"><p class="ep2-step-note" style="margin:0">${bi("Ask the class: How can we test if these two expressions are equivalent? Then click Next Step!", "Pregunta a la clase: ¿Cómo podemos comprobar si estas dos expresiones son equivalentes? Luego toca Siguiente paso.")}</p></li>`}</ol>
           <div class="ep2-row" style="margin-top:0.85rem">
             <button type="button" class="ep2-btn" data-ex-act="next"${exStep >= ex.steps.length ? " disabled" : ""}>${bi(exStep >= ex.steps.length ? "Done ✓" : "Next Step →", exStep >= ex.steps.length ? "Listo ✓" : "Siguiente paso →")}</button>
             <button type="button" class="ep2-btn ep2-btn--quiet" data-ex-act="all">${bi("Show All Steps", "Mostrar todos")}</button>
@@ -493,11 +465,11 @@
             match
               ? `<span class="ep2-match-badge ep2-match-badge--ok">✓ ${bi(
                   pair.equiv
-                    ? `Match at x = ${xVal}! Try another x — they ALWAYS match (Equivalent!).`
-                    : `Match at x = ${xVal} — WAIT! Slide x to 2 or 3 to check for the 1-Number Trap!`,
+                    ? `Both equal ${valA} at x = ${xVal} — Equivalent!`
+                    : `Equal at x = ${xVal} — slide x to 2 or 3 to check for a trap!`,
                   pair.equiv
-                    ? `¡Coinciden en x = ${xVal}! Prueba otra x — SIEMPRE coinciden (¡Equivalentes!).`
-                    : `Coinciden en x = ${xVal} — ¡ESPERA! Desliza x a 2 o 3 para evitar la trampa de un solo número.`,
+                    ? `¡Ambas valen ${valA} en x = ${xVal} — Equivalentes!`
+                    : `Iguales en x = ${xVal} — ¡desliza x a 2 o 3 para detectar la trampa!`,
                 )}</span>`
               : `<span class="ep2-match-badge ep2-match-badge--no">✗ ${bi(`Different at x = ${xVal} (${valA} ≠ ${valB}) — NOT Equivalent!`, `Distintos en x = ${xVal} (${valA} ≠ ${valB}) — ¡NO son equivalentes!`)}</span>`
           }
@@ -513,15 +485,15 @@
         )
         .join("");
       host.innerHTML = `<section class="ep2-card ep2-card--teach" aria-label="Learn Together: Equivalent Algebraic Expressions">
-        <span class="ep2-kicker">${bi("Teacher & Class Walkthrough", "Guía para clase")}</span>
-        <h3 class="ep2-title">${bi("Learn Together: Identifying Equivalent Expressions in Simple Terms", "Aprendamos juntos: Identificar expresiones equivalentes en palabras simples")}</h3>
-        <p class="ep2-sub">${bi("Go through these 4 quick cards together before trying the practice problems below.", "Recorre estas 4 tarjetas rápidas en clase antes de hacer los problemas de práctica de abajo.")}</p>
+        <span class="ep2-kicker">${bi("Learn Together · Equivalent Expressions", "Aprendamos juntos · Expresiones equivalentes")}</span>
+        <h3 class="ep2-title">${bi("How to Identify Equivalent Algebraic Expressions", "Cómo identificar expresiones algebraicas equivalentes")}</h3>
+        <p class="ep2-sub">${bi("Go through these 3 quick cards together, then practice equivalent algebraic expressions below.", "Recorran estas 3 tarjetas rápidas juntos y luego practiquen expresiones algebraicas equivalentes abajo.")}</p>
         <div class="ep2-deck-nav" role="tablist" aria-label="Lesson walkthrough cards">${navBtns}</div>
         ${renderCardBody()}
         <div class="ep2-row" style="margin-top:0.85rem;justify-content:space-between">
           <button type="button" class="ep2-btn ep2-btn--quiet" data-deck-move="-1"${card === 0 ? " disabled" : ""}>← ${bi("Previous Card", "Tarjeta anterior")}</button>
-          <span class="ep2-step-note" style="margin:0;font-weight:700">${bi(`Card ${card + 1} of 4`, `Tarjeta ${card + 1} de 4`)}</span>
-          <button type="button" class="ep2-btn" data-deck-move="1"${card === 3 ? " disabled" : ""}>${bi("Next Card", "Siguiente tarjeta")} →</button>
+          <span class="ep2-step-note" style="margin:0;font-weight:700">${bi(`Card ${card + 1} of 3`, `Tarjeta ${card + 1} de 3`)}</span>
+          <button type="button" class="ep2-btn" data-deck-move="1"${card === 2 ? " disabled" : ""}>${bi("Next Card", "Siguiente tarjeta")} →</button>
         </div>
       </section>`;
     }
@@ -533,7 +505,7 @@
         card = Number(btn.dataset.card);
         render();
       } else if (btn.dataset.deckMove) {
-        card = Math.max(0, Math.min(3, card + Number(btn.dataset.deckMove)));
+        card = Math.max(0, Math.min(2, card + Number(btn.dataset.deckMove)));
         render();
       } else if (btn.dataset.ex !== undefined) {
         exIdx = Number(btn.dataset.ex);

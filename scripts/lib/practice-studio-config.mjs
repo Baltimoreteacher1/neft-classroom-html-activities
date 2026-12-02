@@ -718,11 +718,13 @@ export function buildSections(
           ? ld.stageOverrides?.[String(i)]
           : ld.challengeStageOverrides?.[String(i)] || null;
       const nm = sectionLabels[i] || world.sections[mode][i];
-      const baseItems = [
-        ...(Array.isArray(ov?.prependItems) ? ov.prependItems : []),
-        ...sec.items,
-        ...(Array.isArray(ov?.appendItems) ? ov.appendItems : []),
-      ];
+      const baseItems = Array.isArray(ov?.replaceItems)
+        ? ov.replaceItems
+        : [
+            ...(Array.isArray(ov?.prependItems) ? ov.prependItems : []),
+            ...sec.items,
+            ...(Array.isArray(ov?.appendItems) ? ov.appendItems : []),
+          ];
       const items = stamp(baseItems, i + 1);
       // The lab bench joins one section per page (Practice 4, Challenge 3). Its items carry explicit ids and are added
       // AFTER the rest are stamped, so a student's saved progress on the existing items keeps its keys.
@@ -735,7 +737,7 @@ export function buildSections(
       const modelPractice = bench && mode === "practice" && i === 3 ? bench.before : [];
       // The "Which move?" item joins Practice section 3 and Challenge section 4, after the stamped items, with a fixed id.
       const move =
-        ld.moves?.[mode] && i === (mode === "practice" ? 2 : 3)
+        !Array.isArray(ov?.replaceItems) && ld.moves?.[mode] && i === (mode === "practice" ? 2 : 3)
           ? [{ ...ld.moves[mode], k: "mc", id: `mv-${mode[0]}` }]
           : [];
       return {
