@@ -11,18 +11,18 @@ export const LANGUAGE_COVERAGE = Object.freeze([
     corpora: {
       ui: { total: 335, translated: 335, pct: 100, stale: 0, states: { "draft-unreviewed": 335 } },
       directions: {
-        total: 1960,
-        translated: 1960,
+        total: 2008,
+        translated: 2008,
         pct: 100,
         stale: 0,
-        states: { "draft-unreviewed": 1960 },
+        states: { "draft-unreviewed": 2008 },
       },
       feedback: {
-        total: 5861,
-        translated: 5861,
+        total: 5945,
+        translated: 5945,
         pct: 100,
         stale: 0,
-        states: { "draft-unreviewed": 5861 },
+        states: { "draft-unreviewed": 5945 },
       },
       glossary: {
         total: 1005,
@@ -33,9 +33,9 @@ export const LANGUAGE_COVERAGE = Object.freeze([
       },
     },
     directionsByBand: {
-      gK: { n: 39, translated: 39, pct: 100, baseline: 100 },
-      g1: { n: 63, translated: 63, pct: 100, baseline: 100 },
-      "g2-3": { n: 94, translated: 94, pct: 100, baseline: 100 },
+      gK: { n: 47, translated: 47, pct: 100, baseline: 100 },
+      g1: { n: 71, translated: 71, pct: 100, baseline: 100 },
+      "g2-3": { n: 102, translated: 102, pct: 100, baseline: 100 },
       "g3-5": { n: 302, translated: 302, pct: 100, baseline: 100 },
       "g6-8": { n: 482, translated: 482, pct: 100, baseline: 100 },
     },

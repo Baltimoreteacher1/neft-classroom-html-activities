@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "7e6f3344b2e8";
+const BUILD_HASH = "afbde37fbc42";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=7de3bf",
   "/access-practice-lab/home.css?v=4414b4",
@@ -1073,8 +1073,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/mls/wordlab-terms-es.js?v=41769b",
   "/access-practice-lab/src/mls/wordlab.js?v=0f0c47",
   "/access-practice-lab/src/model-student-ui.js?v=76254c",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=9dbde3",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=afb0c9",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=056ad3",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=5bf976",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4d",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0e",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc270",
@@ -1571,7 +1571,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/play-arcade-art.js?v=29f899",
   "/access-practice-lab/src/views/play-arcade.js?v=525c92",
   "/access-practice-lab/src/views/portfolio.js?v=6664e1",
-  "/access-practice-lab/src/views/privacy.js?v=2abf15",
+  "/access-practice-lab/src/views/privacy.js?v=cc6a18",
   "/access-practice-lab/src/views/program.js?v=450e95",
   "/access-practice-lab/src/views/publisher-demo.js?v=0765e8",
   "/access-practice-lab/src/views/puzzles.js?v=0469a9",

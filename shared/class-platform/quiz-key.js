@@ -139,6 +139,12 @@ export default {
    "level": "C",
    "answer": "b"
   },
+  "g1-r-c-who-tallest": {
+   "band": "1",
+   "domain": "Reading",
+   "level": "C",
+   "answer": "a"
+  },
   "g23-r-a-bus-yellow": {
    "band": "2-3",
    "domain": "Reading",
@@ -224,6 +230,12 @@ export default {
    "answer": "a"
   },
   "g23-r-b-puddle-jump": {
+   "band": "2-3",
+   "domain": "Reading",
+   "level": "B",
+   "answer": "b"
+  },
+  "g23-r-b-read-clock": {
    "band": "2-3",
    "domain": "Reading",
    "level": "B",
@@ -396,6 +408,12 @@ export default {
    "domain": "Reading",
    "level": "B",
    "answer": "c"
+  },
+  "gk-r-b-three-stars": {
+   "band": "K",
+   "domain": "Reading",
+   "level": "B",
+   "answer": "b"
   },
   "read-author-purpose": {
    "band": "6-8",
