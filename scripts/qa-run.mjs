@@ -274,7 +274,7 @@ const COVERAGE = [
   // rule (test + data-contracts) and never ran validate:pfa; a change to the bundle builder or the gate escalated
   // to the full sweep. validate:pfa rebuilds and --checks the generated bundle, so it covers the builder too.
   [
-    /^(functions\/_lib\/pfa\/|functions\/(lessons|practice-hub)\/\[\[path\]\]\.js$|scripts\/pfa\/|tools\/pfa\/|data\/(practice|family)\/|data\/assignments\.json$|docs\/PRACTICE_FAMILY_ASSIGNMENTS_REPORT\.md$)/,
+    /^(functions\/_lib\/pfa\/|functions\/(lessons|practice-hub)\/\[\[path\]\]\.js$|scripts\/pfa\/|tools\/pfa\/|docs\/family-practice-v2\/|data\/(practice|family|pfa-glossary)\/|data\/assignments\.json$|docs\/PRACTICE_FAMILY_ASSIGNMENTS_REPORT\.md$)/,
     ["validate:pfa", "validate:pfa-browser", "test", "validate:js-syntax", "check"],
   ],
   // CONTENT REVIEW (Prompt 3): the review workflow, queue, provenance badges and release trains. Migration 0022,
