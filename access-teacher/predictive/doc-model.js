@@ -4,7 +4,9 @@
 import { CALL, H, isoDate, longDate, PB, P } from "./doc-ast.js";
 import { AGG_SECTIONS, GROUP_SECTIONS } from "./doc-sections-group.js";
 import { FAMILY_SECTIONS } from "./doc-sections-family.js";
+import { REPORT_SECTIONS } from "./doc-sections-report.js";
 import { STUDENT_SECTIONS } from "./doc-sections-student.js";
+import { ES_REVIEW } from "./doc-strings-report.js";
 import { COMMON, FAMILY } from "./doc-strings.js";
 import { TEMPLATE_BY_ID } from "./doc-templates.js";
 
@@ -16,7 +18,11 @@ export const SECTIONS = Object.freeze({
   ...GROUP_SECTIONS,
   ...AGG_SECTIONS,
   ...FAMILY_SECTIONS,
+  ...REPORT_SECTIONS,
 });
+
+/** Written for a family: the Family family, or a Reports template marked `facing: "family"`. */
+const familyFacing = (tpl) => tpl.family === "family" || tpl.facing === "family";
 
 const titleFor = (title, lang) =>
   typeof title === "function"
@@ -51,7 +57,7 @@ function header(tpl, ctx, lg) {
     : `${C.group}: ${ctx.groupName}${tpl.aggregate ? (n >= 10 ? ` (${n} students)` : "") : ` (${n} student${n === 1 ? "" : "s"})`}`;
   const conf = tpl.aggregate
     ? COMMON.en.confAggregate
-    : tpl.family === "family"
+    : familyFacing(tpl)
       ? C.confFamily
       : C.confStaff;
   return [
@@ -93,7 +99,7 @@ export function buildDocument(tpl, ctx, { selection = {}, edits = {}, lang } = {
   const blocks = [];
   const included = [];
   langs.forEach((lg, i) => {
-    const sub = { ...ctx, lang: lg, fam: tpl.family === "family" };
+    const sub = { ...ctx, lang: lg, fam: familyFacing(tpl) };
     const part = header(tpl, sub, lg);
     for (const s of sectionsOf(tpl, lg)) {
       if (sel[s.key] === false) continue;
@@ -126,7 +132,7 @@ export function buildDocument(tpl, ctx, { selection = {}, edits = {}, lang } = {
           langs.map((lg) =>
             tpl.aggregate
               ? COMMON.en.confAggregate
-              : tpl.family === "family"
+              : familyFacing(tpl)
                 ? COMMON[lg].confFamily
                 : COMMON[lg].confStaff,
           ),
@@ -138,6 +144,7 @@ export function buildDocument(tpl, ctx, { selection = {}, edits = {}, lang } = {
       sections: [...new Set(included)],
       subject: ctx.student ? "student" : "group",
       demo: ctx.mode === "demo",
+      ...(langs.includes("es") ? { esReview: ES_REVIEW } : {}),
     },
     blocks,
   };

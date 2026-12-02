@@ -18,3 +18,4 @@
 - **Network check:** `tools/access-predict-privacy-e2e.mjs` walks every section in a real browser and fails on any request to another origin, any student name in a URL, header, body, address bar or console line.
 - **Documents:** exports are built on the device. Sensitive sections are off by default and every section can be switched off in the privacy preview before export.
 - **Still not done:** no FERPA, state or district compliance determination has been made. BCPSS and MSDE requirements need a person's review before real student data is used.
+- **PDF export:** the PDF file is built in the browser with the site's own vendored pdfmake and fonts (`assets/vendor/pdfmake-0.2.20`); the report text never goes to a server. It has no accessibility tags; use Print and Save as PDF for a tagged file. Spanish text in family documents is a draft that no native speaker has reviewed.

@@ -67,7 +67,8 @@ h3 { font-size: 12.5pt; margin: 1.2rem 0 .4rem; break-after: avoid; }
 p { margin: .4rem 0; }
 .note { font-style: italic; font-size: 10pt; }
 .url { font-size: 9pt; overflow-wrap: anywhere; }
-table { border-collapse: collapse; width: 100%; margin: .6rem 0; font-size: 10pt; }
+table { border-collapse: collapse; width: 100%; margin: .6rem 0; font-size: 11pt; }
+table:has(th:nth-child(6)) { font-size: 10pt; }
 caption { text-align: left; font-weight: 700; padding: .3rem 0; break-after: avoid; }
 th, td { border: 1px solid #000; padding: .3rem .45rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 thead th { background: #d9d9d9; font-weight: 700; }
@@ -231,7 +232,7 @@ export async function buildDocx(ast, lib) {
 
   const tableNode = (b) => {
     const w = b.widths || columnWidths(b.header, b.rows);
-    const size = b.header.length >= 7 ? 17 : b.header.length >= 5 ? 18 : 20;
+    const size = b.header.length >= 7 ? 18 : b.header.length >= 5 ? 20 : 22;
     const edge = { style: BorderStyle.SINGLE, size: 4, color: BLACK };
     const cell = (text, i, head) =>
       new TableCell({

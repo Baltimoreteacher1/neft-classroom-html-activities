@@ -5,6 +5,8 @@
 import { buildDocument, contextFrom, defaultSelection, sectionsOf } from "./doc-model.js";
 import { DOC_FAMILIES, TEMPLATE_BY_ID, templatesFor } from "./doc-templates.js";
 import { astToHtml, astToText, exportDocx } from "./doc-export.js";
+import { exportPdf } from "./doc-pdf.js";
+import { ES_REVIEW_NOTE } from "./doc-strings-report.js";
 import { astToXlsx } from "./doc-xlsx.js";
 import { clear, h, table } from "./dom.js";
 import { audit } from "./store.js";
@@ -15,6 +17,7 @@ export { DOC_FAMILIES };
 
 const MIME = {
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  pdf: "application/pdf",
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   html: "text/html;charset=utf-8",
 };
@@ -22,7 +25,8 @@ const FORMAT_WORDS = {
   docx: "Word file",
   xlsx: "Excel file",
   html: "Web page",
-  pdf: "Print view",
+  pdf: "PDF file",
+  print: "Print view",
   text: "Summary",
 };
 const CALLOUT = {
@@ -431,6 +435,9 @@ export function renderDocuments(ws) {
           )
         : null,
       options.length ? h("div", { class: "pi-row" }, options) : null,
+      t.langs.includes("es") && lang !== "en"
+        ? h("p", { class: "docs-callout is-warn", role: "note" }, ES_REVIEW_NOTE)
+        : null,
       h(
         "fieldset",
         { class: "pi-fieldset docs-sections" },
@@ -511,12 +518,15 @@ export function renderDocuments(ws) {
           async (ast, stem) => save(await exportDocx(ast), `${stem}.docx`, MIME.docx),
           true,
         ),
+        btn("PDF (.pdf)", "pdf", async (ast, stem) =>
+          save(await exportPdf(ast), `${stem}.pdf`, MIME.pdf),
+        ),
         btn(
-          "PDF (print)",
-          "pdf",
+          "Print or save tagged PDF",
+          "print",
           async (ast) => (
             printAst(ast),
-            "Print view opened. Choose Save as PDF in the print window."
+            "Print view opened. Choose Save as PDF in the print window and turn off Headers and footers."
           ),
         ),
         t.xlsx
@@ -540,6 +550,11 @@ export function renderDocuments(ws) {
             return "Copying was blocked. The summary is selected below; press Ctrl+C or Command+C.";
           }
         }),
+      ),
+      h(
+        "p",
+        { class: "docs-note" },
+        "PDF (.pdf) is built on this device and nothing is sent anywhere. It has selectable text and a set language but no accessibility tags. For a tagged PDF, choose Print and Save as PDF; Chrome and Edge usually add tags, so run your PDF reader's accessibility check before you share it. The Word file keeps real headings and table headers.",
       ),
       (statusEl = h(
         "p",

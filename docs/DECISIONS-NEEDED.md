@@ -51,3 +51,13 @@ The feature behind each was built so it works without the decision (local-only, 
 ## D-P3c. Spanish drafts added in Phase 3
 - State: Spanish headings and labels on the "Your next step" tile (`class/next-step-ui.js`) and the "5 minutes tonight" card (`family/tonight.js`) are a machine-assisted draft with an `ES-REVIEW` marker. The card's talk prompt, sentence start and Spanish activity title are existing authored text (Talk Table, `es-guide.json`), which carry their own "needs native review" notes.
 - Recommendation: add both files to the next native-speaker review pass.
+||||||| parent of 28fcec6ab3 (feat(wida-studio): reports family (progress, class summary, family conference EN/ES, EL committee))
+## D-P2C-1. Tagged PDF files from the Document Studio
+- State: the Studio now downloads a real PDF built on the device with the vendored pdfmake 0.2.20 (`doc-pdf.js`). pdfmake 0.2 writes no structure tags, so that file has selectable text, a set language and title, repeating table header rows and no orphan headings, but screen readers get no heading or table roles. The "Print or save tagged PDF" button (browser print) is the route to a tagged file, and the UI says so. Whether a given browser tags its print-to-PDF output was not checked here.
+- Options: (a) keep as is; (b) replace the vendored pdfmake with a release that writes tags (pdfmake 0.3 line) and turn tagging on, then re-run the PDF checks in `tools/access-predict-reports.test.mjs` plus a PDF/UA checker; (c) drop the downloadable PDF and keep only print.
+- Recommendation: (b) when a pdfmake 0.3 build is vendored; it is a new third-party code drop, so it needs your approval and a supply-chain look. Until then (a).
+
+## D-P2C-2. Native review of the Spanish family conference sheet
+- State: the Spanish in `doc-strings-report.js` and the family sections is written for adults in the "ustedes" register of `docs/family-homework-v3/es-style-guide.md`. No native speaker has read it. Documents carry `meta.esReview: "needs_review"` and the Studio shows a notice when Spanish is selected.
+- Options: (a) a bilingual colleague reads the strings in `doc-strings-report.js` and the family sentences in `doc-strings.js` before use with families; (b) use the existing `npm run export:family-spanish-review` reviewer flow if it can take these strings.
+- Recommendation: (a) before the sheet goes home. Nothing in the product claims review.

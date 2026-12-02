@@ -206,7 +206,21 @@
     break-after: avoid;
   }
   .docs-print-root table {
+    font-size: 11pt;
+  }
+  .docs-print-root table:has(th:nth-child(6)) {
     font-size: 10pt;
+  }
+  .docs-print-root .docs-doc h3 {
+    break-after: avoid;
+  }
+  .docs-print-root p,
+  .docs-print-root li {
+    orphans: 3;
+    widows: 3;
+  }
+  .docs-print-root li {
+    break-inside: avoid;
   }
   .docs-print-root thead {
     display: table-header-group;

@@ -71,7 +71,7 @@ export const COMMON = Object.freeze({
       "Documento preparado por el maestro o la maestra; no es un formulario oficial del distrito.",
     confStaff: "Información confidencial del estudiante. Compártala solo con personas autorizadas.",
     confFamily:
-      "Información confidencial del estudiante. Compártala solo con la familia del estudiante y el personal escolar autorizado.",
+      "Información confidencial del estudiante. Compártanla solo con la familia del estudiante y el personal escolar autorizado.",
     confAggregate: "",
     process: "",
     demo: "CLASE DE EJEMPLO: estudiantes y resultados ficticios para practicar.",

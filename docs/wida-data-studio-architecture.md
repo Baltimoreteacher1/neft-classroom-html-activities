@@ -65,3 +65,5 @@ New modules: `source-registry.js` (versioned sources, how far each was read), `c
 `concordance.js` now holds two WIDA tables: the 2026 table (MODEL Online results from 2025-26 on) and the 2019 table (earlier results).
 
 Storage additions (same browser, per mode, inside the existing `predictive:real` / `:demo` state): `evidence`, `cycles`, `reminders`, `feedbackLoops`, `groupPlans`, `plans2`. Existing keys are untouched. Session-only mode, backup/restore and delete-all are in `store.js`.
+
+**Reports family (Document Studio, December 2026):** `doc-templates-reports.js` (data), `doc-sections-report.js` and `doc-strings-report.js` (sections and English/Spanish copy) add four templates after the original 45: student progress sheet, class summary, family conference sheet (English, Spanish or both) and EL committee sheet. `doc-pdf.js` builds a PDF on the device with the vendored pdfmake; it has no PDF tags, so the Studio also offers the browser print view for a tagged file. Test: `tools/access-predict-reports.test.mjs`.

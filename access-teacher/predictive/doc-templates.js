@@ -8,6 +8,9 @@
 //   aggregate leadership documents: no names, groups under 10 suppressed
 //   xlsx      the document also exports to Excel (it holds tables a teacher fills in or sorts)
 //   domain    the teacher picks one language domain for this document
+//   facing    'family' for a document written for a family outside the Family family (Reports)
+
+import { REPORT_DEFS, REPORT_FAMILY_ID } from "./doc-templates-reports.js";
 
 export const DOC_FAMILIES = Object.freeze([
   { id: "student", label: "Student", blurb: "One student's profile, plan or record." },
@@ -23,6 +26,12 @@ export const DOC_FAMILIES = Object.freeze([
   },
   { id: "leadership", label: "Leadership", blurb: "Summaries without student names." },
   { id: "family", label: "Family", blurb: "Plain-language pages in English and Spanish." },
+  {
+    id: REPORT_FAMILY_ID,
+    label: "Reports",
+    blurb:
+      "Ready-to-share sheets: student progress, class summary, family conference and EL committee.",
+  },
 ]);
 
 const T = (id, family, title, subject, purpose, sections, rest = {}) => ({
@@ -39,6 +48,7 @@ const T = (id, family, title, subject, purpose, sections, rest = {}) => ({
   aggregate: Boolean(rest.aggregate),
   xlsx: Boolean(rest.xlsx),
   domain: Boolean(rest.domain),
+  facing: rest.facing || null,
 });
 
 const agenda = (...items) => ({ id: "meetingAgenda", items });
@@ -835,6 +845,11 @@ export const TEMPLATES = Object.freeze([
       "familyMessage",
     ],
     { audience: "Family", langs: ["both", "en", "es"] },
+  ),
+
+  // Reports (doc-templates-reports.js)
+  ...REPORT_DEFS.map((d) =>
+    T(d.id, REPORT_FAMILY_ID, d.title, d.subject, d.purpose, d.sections, d.rest),
   ),
 ]);
 

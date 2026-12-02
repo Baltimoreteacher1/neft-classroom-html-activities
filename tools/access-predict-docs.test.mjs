@@ -128,11 +128,15 @@ const textOf = (ast) =>
 const demo = wsOf(demoClass());
 const big = wsOf(bigClass(), { evidence: EVIDENCE });
 
-test("the registry holds every requested document, in five families", () => {
-  assert.equal(TEMPLATES.length, 45);
+test("the registry holds every requested document, in five families plus Reports", () => {
+  // The five original families hold 45 documents. Reports (doc-templates-reports.js) are checked in
+  // access-predict-reports.test.mjs; they are appended after the original 45 and never reorder them.
+  const base = TEMPLATES.filter((t) => t.family !== "report");
+  assert.equal(base.length, 45);
+  assert.deepEqual(TEMPLATES.slice(0, 45), base);
   const by = (f) => TEMPLATES.filter((t) => t.family === f).length;
   assert.deepEqual(
-    DOC_FAMILIES.map((f) => [f.id, by(f.id)]),
+    DOC_FAMILIES.slice(0, 5).map((f) => [f.id, by(f.id)]),
     [
       ["student", 9],
       ["meeting", 11],
@@ -141,7 +145,7 @@ test("the registry holds every requested document, in five families", () => {
       ["family", 6],
     ],
   );
-  assert.equal(new Set(TEMPLATES.map((t) => t.id)).size, 45);
+  assert.equal(new Set(TEMPLATES.map((t) => t.id)).size, TEMPLATES.length);
   assert.ok(templatesFor("student").every((t) => t.subject === "student"));
   assert.ok(templatesFor("group").every((t) => t.subject !== "student"));
 });
