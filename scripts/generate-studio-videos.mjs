@@ -21,6 +21,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { assetTags, cardHtml, esc } from "../assets/studio-video/studio-video-markup.mjs";
 import { isTeacherSurface } from "../functions/_lib/teacher-surface.js";
+import { withAccessProfile } from "../tools/lib/a11y-profile-pages.mjs";
 import { locateAnchor, stripBlocks } from "../tools/lib/studio-video-anchor.mjs";
 import {
   BRANDS,
@@ -270,8 +271,11 @@ export function plan(root) {
       continue;
     out.set(file, withoutBlock(readFileSync(join(root, file), "utf8")));
   }
-  for (const brandId of Object.keys(BRANDS))
-    out.set(BRANDS[brandId].hubFile, hubHtml(brandId, videosFor({ videos: entries }, brandId)));
+  for (const brandId of Object.keys(BRANDS)) {
+    const hub = hubHtml(brandId, videosFor({ videos: entries }, brandId));
+    // The Language Page hub loads the site-wide access profile (tools/wire-a11y-profile.mjs places the same two tags).
+    out.set(BRANDS[brandId].hubFile, brandId === "languagepage" ? withAccessProfile(hub) : hub);
+  }
   out.set(ROUTES_FILE, routesModule(entries));
   return out;
 }
