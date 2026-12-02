@@ -75,6 +75,9 @@ header h1 {
   text-overflow: ellipsis;
 }
 .back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--yellow);
   text-decoration: none;
   white-space: nowrap;
@@ -348,10 +351,10 @@ canvas.sprite { width: 56px; height: 56px; object-fit: contain; image-rendering:
 .tour .ticks li { padding: 2px 0; }
 .tour-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
 .tour-nav .pages { color: #ffffffb3; font-size: .9rem; }
-</style>  <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
+</style><link rel="stylesheet" href="remix.css">  <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
   <link rel="stylesheet" href="/shared/save-resume/save-resume-styles.css?v=20260714-v2">
   <!-- nsr-injected:end -->
-</head><body><script>/* Core: DOM helpers, saving, sounds, confetti and XP ranks. */
+</head><body><script src="remix.js"></script><script>/* Core: DOM helpers, saving, sounds, confetti and XP ranks. */
 const CL = (window.CodeLab = {});
 /* MakeCode sprite colors 0-15, matched to the site brand (no purple). */
 CL.PALETTE = ["#000000", "#ffffff", "#ff2121", "#ff9a8b", "#ff8135", "#fff609", "#249ca3", "#78dc52", "#003fad", "#87f2ff", "#0f8a68", "#8a9aa4", "#3f5566", "#e5cdc4", "#91463d", "#000000"];
@@ -755,7 +758,8 @@ CL.lineProgress = function (step, code) {
         })),
       );
     const quizAt = steps.length;
-    const turnInAt = steps.length + 1;
+    const remixAt = steps.length + 1;
+    const turnInAt = steps.length + 2;
     const done = new Set(store.get("done", []));
     let picks = store.get("picks", {});
     let code = store.get("code", CL.dress(week, week.starter, picks));
@@ -860,6 +864,7 @@ CL.lineProgress = function (step, code) {
       dots.replaceChildren(
         ...steps.map((s, i) => dot(i, s.bonus ? "👑" : String(i + 1), s.label)),
         dot(quizAt, "❓", "Brain check"),
+        dot(remixAt, "🛠", "Make it yours"),
         dot(turnInAt, "📬", "Turn it in"),
       );
     }
@@ -1173,8 +1178,8 @@ CL.lineProgress = function (step, code) {
         }),
         el(
           "button",
-          { type: "button", class: "go next", onclick: () => show(turnInAt) },
-          "Next: turn it in →",
+          { type: "button", class: "go next", onclick: () => show(remixAt) },
+          "Next: make it yours →",
         ),
       ];
     }
@@ -1264,7 +1269,11 @@ CL.lineProgress = function (step, code) {
           .join("") +
         "</ul><h2>My code</h2><pre style='background:#f2f4f8;padding:12px;white-space:pre-wrap'>" +
         esc(code.replace(/img`[^`]*`/g, "img`(art)`")) +
-        "</pre>"
+        "</pre><h2>My remix</h2><p><b>Choice:</b> " +
+        esc(CodingRemix.choiceLabel(week, store.get("remix", {}).choice)) +
+        "</p><p><b>I changed:</b> " + esc(store.get("remix", {}).changed || "Not recorded") +
+        "</p><p><b>When I played:</b> " + esc(store.get("remix", {}).noticed || "Not recorded") +
+        "</p>"
       );
     }
 
@@ -1276,6 +1285,8 @@ CL.lineProgress = function (step, code) {
       const content =
         at === quizAt
           ? quizCard()
+          : at === remixAt
+            ? CodingRemix.card(week, store, el, () => send("startsimulator"), () => show(turnInAt))
           : at === turnInAt
             ? turnInCard()
             : stepCard(at);
