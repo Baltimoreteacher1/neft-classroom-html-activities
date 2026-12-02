@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "7364796bd652";
+const BUILD_HASH = "f4181050f80c";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=7de3bf",
   "/access-practice-lab/home.css?v=4414b4",
@@ -21,7 +21,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/journey.css?v=806a13",
   "/access-practice-lab/acc.css?v=e5cd38",
   "/access-practice-lab/studios.css?v=92b3c7",
-  "/access-practice-lab/src/main.js?v=bfb5bc",
+  "/access-practice-lab/src/main.js?v=ccb1a4",
   "/access-practice-lab/src/brand.js?v=af5de6",
   "/access-practice-lab/src/keep-in-view.js?v=88f120",
   "/access-practice-lab/src/components.js?v=d7e010",
@@ -105,6 +105,10 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/studio-video-mount.js?v=fd8e76",
   "/access-practice-lab/src/studio-video-routes.js?v=bdd08b",
   "/access-practice-lab/src/fold.js?v=61a347",
+  "/access-practice-lab/src/create/gate.js?v=ffb385",
+  "/access-practice-lab/src/engagement.js?v=ee8bc3",
+  "/access-practice-lab/src/lang/unlocks.js?v=dbfd28",
+  "/access-practice-lab/src/bcpss-hydrate.js?v=603dcd",
   "/access-practice-lab/src/views/home.js?v=f44807",
   "/access-practice-lab/src/lang/adapt.js?v=61f2ee",
   "/access-practice-lab/src/lang/skill-graph.js?v=4c96a8",
@@ -118,8 +122,6 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/attempts.js?v=9ad8ee",
   "/access-practice-lab/src/class/support.js?v=04d92c",
   "/access-practice-lab/src/road-week.js?v=24f107",
-  "/access-practice-lab/src/engagement.js?v=ee8bc3",
-  "/access-practice-lab/src/lang/unlocks.js?v=dbfd28",
   "/access-practice-lab/src/family/plan.js?v=fe5c5c",
   "/access-practice-lab/src/home-registry.js?v=54ef9d",
   "/access-practice-lab/src/views/home-panels.js?v=4da141",
@@ -139,13 +141,11 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/sitemap-ui.js?v=08f6b5",
   "/access-practice-lab/src/platform/views/resourceHub.js?v=c07637",
   "/access-practice-lab/src/views/home-language-move.js?v=770937",
-  "/access-practice-lab/src/create/gate.js?v=ffb385",
-  "/access-practice-lab/src/bcpss-hydrate.js?v=603dcd",
   "/shared/class-platform/contract.js",
+  "/shared/class-platform/assignment-lifecycle.js",
   "/shared/lp-review/labels.mjs",
   "/shared/math-language-bridge/v2.js",
   "/shared/math-language-bridge/v1.js",
-  "/shared/class-platform/assignment-lifecycle.js",
 ];
 const PRECACHE_MORE = [
   "/access-practice-lab/library.css?v=990012",
@@ -1465,7 +1465,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/access-prep.js?v=022e3b",
   "/access-practice-lab/src/views/accessibility.js?v=512c6e",
   "/access-practice-lab/src/views/activity-studio.js?v=454cc4",
-  "/access-practice-lab/src/views/activity.js?v=79730f",
+  "/access-practice-lab/src/views/activity.js?v=6880df",
   "/access-practice-lab/src/views/adventures-scenes.js?v=a1139e",
   "/access-practice-lab/src/views/adventures.js?v=addb8d",
   "/access-practice-lab/src/views/arena.js?v=3c53fc",

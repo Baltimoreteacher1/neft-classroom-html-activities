@@ -44,8 +44,15 @@ export function blockingStylesheets(html) {
   return out;
 }
 
-export const modulePreloads = (html) =>
-  [...html.matchAll(/<link\b[^>]*rel=["']modulepreload["'][^>]*>/gi)].length;
+// Modules announced on every route: <link rel="modulepreload"> tags plus the entry chain `S` in the shell's early inline
+// script (tools/sync-access-shell.mjs). The home-only list `H` is not counted: other routes never fetch it.
+export const modulePreloads = (html) => {
+  const announced = html.match(/var S=(\[[^\]]*\]),H=\[/);
+  return (
+    [...html.matchAll(/<link\b[^>]*rel=["']modulepreload["'][^>]*>/gi)].length +
+    (announced ? JSON.parse(announced[1]).length : 0)
+  );
+};
 
 export function measure(html, readFile) {
   const sheets = blockingStylesheets(html);

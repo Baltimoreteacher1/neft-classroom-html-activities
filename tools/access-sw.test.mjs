@@ -192,10 +192,16 @@ test("the critical cache contains only first-route assets and the background set
   const criticalSheets = [
     ...shell.querySelectorAll('link[rel="stylesheet"][data-lab-critical]'),
   ].map((link) => link.getAttribute("href"));
+  // The shell announces its modules from one early inline script (S: the entry chain, H: the home view's own modules, by name through the import map,
+  // tools/sync-access-shell.mjs); both lists are installed in the critical cache.
+  const announced = index.match(/var S=(\[[^\]]*\]),H=(\[[^\]]*\])/);
+  assert.ok(announced, "the shell has its early module announcement");
   const criticalModules = [
-    ...shell.querySelectorAll('link[rel="modulepreload"]'),
-    ...shell.querySelectorAll('script[type="module"][src]'),
-  ].map((node) => node.getAttribute("href") || node.getAttribute("src"));
+    ...[...JSON.parse(announced[1]), ...JSON.parse(announced[2])].map((name) =>
+      name.startsWith("/") ? name : map[`/access-practice-lab/src/${name}`],
+    ),
+    ...[...shell.querySelectorAll('script[type="module"][src]')].map((node) => node.getAttribute("src")),
+  ];
   const requiredExternalModules = ["/shared/class-platform/contract.js"];
   assert.ok(
     requiredExternalModules.every((url) => core.includes(url)),

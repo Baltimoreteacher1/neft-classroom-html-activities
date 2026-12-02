@@ -783,7 +783,7 @@ export async function render(ctx) {
   const found = await resolve(snapshot);
   const shared = await loadShared().catch(() => null);
   glossary = await loadGlossary();
-  const [coachData, esGuide, learnData, esStrings] = await Promise.all([loadFamilyCoach(), loadEsGuide(), loadLessonLearn(), loadEsStrings()]);
+  const [coachData, esGuide, learnData, esStrings] = await Promise.all([loadFamilyCoach(), loadEsGuide(), loadLessonLearn(), I.spanish || I.bilingual ? loadEsStrings() : {}]); // 300 KB: only Spanish and bilingual feedback read it; a language switch re-renders the route
   esText = esStrings;
   lessonLearn = learnData;
   frame = loadFrame(storage);
@@ -844,7 +844,8 @@ export async function render(ctx) {
   const downloadMenu = downloadMenuHTML(ctx, "activity", { id: a.id, band: cur.band, domain: cur.domain, level: cur.level });
   if (earlyActive) {
     const view = early.render(ctx, I, cur, { nav: navHTML() });
-    return { ...view, html: html`${downloadMenu}${view.html}` };
+    // Teacher tools (Word, PDF, print) follow the child's task: a K-3 learner should meet the picture and the audio first.
+    return { ...view, html: html`${view.html}${downloadMenu}` };
   }
   const meta = DOMAIN_META[cur.domain] || DOMAIN_META.Listening;
   const tier = TIERS[cur.level];

@@ -102,6 +102,8 @@ const brokenImages = () =>
 try {
   // Home. Bare "/" opens the grade chooser (2026-11-17 redesign); the dashboard is what a grade-scoped visit shows.
   await go("/");
+  // A first visit paints the shell heading before the app renders (and no longer preloads modules), so wait for the app.
+  await page.waitForSelector("[data-grade-pick]", { timeout: 15000 }).catch(() => {});
   ok((await page.locator("[data-grade-pick]").count()) > 0, "bare home opens the grade chooser");
   await go("/?grades=3-5");
   ok((await page.locator(".room-tile").count()) === 4, "home shows four skill rooms");

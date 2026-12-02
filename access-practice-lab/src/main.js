@@ -34,7 +34,6 @@ import { mountStudioVideo } from "./studio-video-mount.js";
 import { installPresentMode, syncPresent } from "./present-mode.js";
 import { applyFolds } from "./fold.js";
 import { $, ART, BASE, announce, bandOfId, copyText, storage, toHtml } from "./util.js";
-import * as homeView from "./views/home.js";
 import { registerFor } from "./register.js";
 import { mayTeach } from "./create/gate.js";
 import { familyTourHost } from "./family-tour-host.js";
@@ -57,6 +56,8 @@ export const BUILD = "2026.11.29.1";
 // saves the remaining modules in the background so a completed first online visit still prepares the full lab for
 // offline use. Aliases intentionally share one loader/cache entry.
 const VIEW_LOADERS = {
+  // Home pulls in ~90 modules (1 MB): only the home route needs them, and the shell preloads them there (tools/sync-access-shell.mjs).
+  home: () => import("./views/home.js"),
   learn: () => import("./views/learn.js"),
   reality: () => import("./views/reality.js"),
   exhibition: () => import("./views/exhibition.js"),
@@ -205,13 +206,13 @@ const VIEW_ALIASES = {
   "teacher-launch": "launch",
   "reading-room": "reading",
 };
-const viewCache = new Map([["home", homeView]]);
+const viewCache = new Map();
 
 export async function loadView(viewName) {
   const key = VIEW_ALIASES[viewName] || viewName;
   if (viewCache.has(key)) return viewCache.get(key);
   const loader = VIEW_LOADERS[key];
-  if (!loader) return homeView;
+  if (!loader) return loadView("home");
   const pending = loader();
   viewCache.set(key, pending);
   try {
@@ -547,7 +548,7 @@ async function render({ keepFocus = false, scroll = false, restoreY = null } = {
     out = await view.render(ctx);
   } catch (error) {
     console.error("[access-lab]", error);
-    view = homeView;
+    view = (await loadView("home").catch(() => null)) || {};
     app.view = view;
     out = {
       title: "Something went wrong",

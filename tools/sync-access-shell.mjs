@@ -72,7 +72,7 @@ const externalModules = new Set(["/shared/class-platform/contract.js"]);
 // an extra round trip per level on the entry module's critical path.
 const sharedChain = new Set();
 const SHARED_PREFIX = "/shared/";
-function staticChain(entry) {
+function staticChain(entry, shared = sharedChain) {
   const seen = new Set();
   const visit = (url) => {
     if (seen.has(url)) return;
@@ -80,7 +80,7 @@ function staticChain(entry) {
     if (url in imports)
       source = readFileSync(join(dir, "src", url.slice(`${BASE}/src/`.length)), "utf8");
     else if (url.startsWith(SHARED_PREFIX) && existsSync(join(root, url.slice(1)))) {
-      sharedChain.add(url);
+      shared.add(url);
       source = readFileSync(join(root, url.slice(1)), "utf8");
     } else return;
     seen.add(url);
@@ -102,6 +102,14 @@ const entryUrl = `${BASE}/src/main.js`;
 const staticUrls = staticChain(entryUrl);
 // Keep preloaded module URLs near their matching tags so gzip can reuse the URLs and hashes.
 const staticUrlSet = new Set(staticUrls);
+// The home view (and its ~90 modules) is a dynamic import in main.js, so only the home route should pay for it. An inline
+// script in the shell announces its chain as low-priority modulepreloads when the address is the lab home; every other
+// route (an activity link, a studio) skips about 1 MB. The service worker still installs these in the critical set.
+const homeShared = new Set();
+const homeUrls = staticChain(`${BASE}/src/views/home.js`, homeShared).filter(
+  (url) => !staticUrlSet.has(url),
+);
+for (const url of homeShared) if (!sharedChain.has(url)) externalModules.add(url);
 const importOrder = [
   ...Object.keys(imports).filter((url) => !staticUrlSet.has(url)),
   ...Object.keys(imports).filter((url) => staticUrlSet.has(url)),
@@ -120,16 +128,30 @@ ${importEntries}
 // Low priority: ~130 high-priority preloads share the connection with the render-blocking stylesheet and
 // fonts, which delayed first paint from ~1.1 s to ~4.5 s on throttled mobile. Preloading still removes the
 // import waterfall; app boot time is unchanged (measured on the live site).
-const PRELOAD = '<link rel="modulepreload" fetchpriority="low"';
-const srcPreload = staticUrls
-  .filter((url) => url !== entryUrl)
-  .map((url) => `    ${PRELOAD} href="${imports[url]}" />`);
-const preload = [
-  ...srcPreload,
-  ...[...sharedChain].map((url) => `    ${PRELOAD} href="${url}" />`),
-].join("\n");
+// The announced chain is injected by one small script in the shell's <head>, ahead of the stylesheets (an inline script
+// placed after a blocking stylesheet waits for it, so it would announce nothing until the CSS arrived); the import map sits
+// just before it so the script can resolve each module's hashed URL. It skips the
+// announcement on a first-visit home page (`lab-home-first`): that page already has its heading in the shell, and ~130
+// low-priority preloads sharing the connection with the hero and the critical CSS delayed its largest paint from about
+// 2 s to about 3.9 s on throttled mobile (measured on the live site, 2026-12-02; the app itself then boots ~0.5 s later).
+// Deep links, other languages and every other route still preload the chain, as before. On the home route the
+// home view's own modules (a dynamic import in main.js) are announced too.
+const srcName = (url) => url.slice(`${BASE}/src/`.length);
+const srcUrls = [
+  ...staticUrls.filter((url) => url !== entryUrl).map(srcName),
+  ...sharedChain,
+];
+const homeAdds = [
+  ...homeUrls.map(srcName),
+  ...[...homeShared].filter((url) => !sharedChain.has(url)),
+];
+const earlyPreload = `<script>(function(d){if(d.classList.contains("lab-home-first"))return;var S=${JSON.stringify(
+  srcUrls,
+)},H=${JSON.stringify(
+  homeAdds,
+)};var m=JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports;(/\\/access-practice-lab\\/?$/.test(location.pathname)?S.concat(H):S).forEach(function(n){var u=n[0]==="/"?n:m["${BASE}/src/"+n];if(u){var l=document.createElement("link");l.rel="modulepreload";l.setAttribute("fetchpriority","low");l.href=u;document.head.appendChild(l)}})})(document.documentElement)</script>`;
 for (const url of sharedChain) externalModules.add(url);
-const block = `${importMap}\n${preload ? `    <!-- lab-preload:begin -->\n${preload}\n    <!-- lab-preload:end -->\n` : ""}`;
+const block = `${importMap}\n`;
 
 const entryPattern =
   /<script type="module" src="\/access-practice-lab\/src\/main\.js(?:\?[^"\s]*)?"><\/script>/;
@@ -143,6 +165,9 @@ let index = original.includes("<!-- lab-modules:begin -->")
     )
   : original.replace(entryPattern, `${block}    $&`);
 index = index.replace(entryPattern, `<script type="module" src="${imports[entryUrl]}"></script>`);
+const EARLY = /(<!-- lab-early-preload:begin -->)[\s\S]*?(<!-- lab-early-preload:end -->)/;
+if (!EARLY.test(index)) throw new Error("ACCESS shell is missing its lab-early-preload markers.");
+index = index.replace(EARLY, (_, begin, end) => `${begin}\n    ${earlyPreload}\n    ${end}`);
 
 // ── home heading ──────────────────────────────────────────────────────────────
 const load = (relative) => import(pathToFileURL(join(dir, "src", relative)).href);
@@ -227,11 +252,12 @@ const routeSheets = [
 ].sort();
 const staticModules = new Set(staticUrls.map((url) => imports[url]));
 const criticalStyles = new Set(criticalSheets);
-const core = [...criticalSheets, ...staticModules, ...externalModules];
+const homeModules = new Set(homeUrls.map((url) => imports[url]));
+const core = [...criticalSheets, ...staticModules, ...homeModules, ...externalModules];
 const more = [
   ...sheets.filter((url) => !criticalStyles.has(url)),
   ...routeSheets,
-  ...Object.values(imports).filter((url) => !staticModules.has(url)),
+  ...Object.values(imports).filter((url) => !staticModules.has(url) && !homeModules.has(url)),
   ...content,
   ...pictures,
 ];
