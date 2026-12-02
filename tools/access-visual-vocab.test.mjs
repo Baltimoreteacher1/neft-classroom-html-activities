@@ -213,3 +213,45 @@ test("only the Teacher Hub (and the build-time packet generator) import the key 
   ]);
   assert.deepEqual(search("from \"\\./key\\.js\"", "access-practice-lab/src/visual-vocab"), []);
 });
+
+test("sorting places all cards first and checks correct/incorrect at the end", async () => {
+  const { JSDOM } = await import("jsdom");
+  const win = new JSDOM("<main id='app'></main><div id='labLive'></div>").window;
+  for (const k of ["window", "document", "HTMLElement", "Node"])
+    Object.defineProperty(globalThis, k, { value: win[k], configurable: true, writable: true });
+
+  const Play = await import("../access-practice-lab/src/visual-vocab/play.js");
+  const { makeI18n } = await import("../access-practice-lab/src/i18n.js");
+  const { toHtml } = await import("../access-practice-lab/src/util.js");
+
+  const I = makeI18n("en");
+  const a = A.buildActivity("weather", "sort", "B");
+  const p = { first: {}, ok: {}, helped: [] };
+  const ui = {};
+
+  // Place all cards, intentionally putting the first card in the wrong bin.
+  const wrongBin = a.bins.find((b) => b.id !== a.items[0].bin).id;
+  for (let i = 0; i < a.items.length; i++) {
+    const c = a.items[i];
+    Play.act(I, a, p, ui, "card", { id: c.id });
+    Play.act(I, a, p, ui, "bin", { id: i === 0 ? wrongBin : c.bin });
+  }
+  assert.equal(Object.keys(p.ok).length, 0, "no card is checked before clicking Check my groups");
+  assert.equal(Play.isDone(a, p), false, "activity is not done before checking");
+
+  // Click Check my groups -> right cards lock as Correct, wrong card is marked Incorrect.
+  Play.act(I, a, p, ui, "check-sort", {});
+  assert.equal(Object.keys(p.ok).length, a.items.length - 1, "all right cards marked ok");
+  assert.equal(p.ok[a.items[0].id], undefined, "wrong card is not marked ok");
+  assert.equal(p.first[a.items[0].id], 0, "first-try miss recorded");
+  const midHtml = toHtml(Play.activityBody(I, a, p, ui));
+  assert.ok(midHtml.includes("is-right") && midHtml.includes("Correct"), "correct cards labeled Correct");
+  assert.ok(midHtml.includes("is-wrong") && midHtml.includes("Incorrect"), "wrong card labeled Incorrect");
+
+  // Move the wrong card to the right bin and check again -> finishes.
+  Play.act(I, a, p, ui, "unplace", { id: a.items[0].id });
+  Play.act(I, a, p, ui, "bin", { id: a.items[0].bin });
+  Play.act(I, a, p, ui, "check-sort", {});
+  assert.equal(Play.isDone(a, p), true, "finishes once all cards are in the right group");
+  assert.equal(Play.firstTryCount(a, p), a.items.length - 1, "first-try count preserved");
+});

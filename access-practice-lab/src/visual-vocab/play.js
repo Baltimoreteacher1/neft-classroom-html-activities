@@ -313,15 +313,19 @@ ${ui.text?.[item.id] || ""}</textarea>
 /* ------------------------------------------------------------------ sort */
 
 function sortBoard(I, a, p, ui) {
-  const placed = (c) => p.ok[c.id];
-  const cards = a.items.filter((c) => !placed(c));
-  const wrongCard = ui.wrongCard;
+  const bins = ui.sortBins || {};
+  const lockedRight = (c) => Boolean(p.ok[c.id]);
+  const chosenBin = (c) => (lockedRight(c) ? c.bin : bins[c.id] || "");
+  const isPlaced = (c) => Boolean(chosenBin(c));
+  const cards = a.items.filter((c) => !isPlaced(c));
+  const allPlaced = cards.length === 0;
+  const checked = Boolean(ui.sortChecked);
   const card = (c) => {
     const picked = ui.sel === c.id;
     return html`<li>
       <button
         type="button"
-        class="vv-card ${picked ? "is-picked" : ""} ${wrongCard === c.id ? "is-try" : ""}"
+        class="vv-card ${picked ? "is-picked" : ""}"
         data-vv="card"
         data-id="${c.id}"
         data-drag="${c.id}"
@@ -333,11 +337,33 @@ function sortBoard(I, a, p, ui) {
     </li>`;
   };
   const bin = (b) => {
-    const inside = a.items.filter((c) => placed(c) && c.bin === b.id);
+    const inside = a.items.filter((c) => chosenBin(c) === b.id);
     return html`<section class="vv-bin" data-drop="${b.id}" aria-labelledby="vv-bin-${b.id}">
       <h3 id="vv-bin-${b.id}">${I.T(b.en, b.es)}</h3>
       <ul class="vv-binlist">
-        ${inside.map((c) => html`<li class="vv-in">${icon("check")} ${W(c.word).en}</li>`)}
+        ${inside.map((c) => {
+          if (lockedRight(c)) {
+            return html`<li class="vv-in is-right">
+              ${icon("check")} <span>${W(c.word).en}</span>
+              <span class="vv-in-tag">${I.T("Correct", "Correcto")}</span>
+            </li>`;
+          }
+          const isWrong = checked && chosenBin(c) !== c.bin;
+          return html`<li class="vv-in ${isWrong ? "is-wrong" : "is-pending"}">
+            ${isWrong ? icon("retry") : ""}
+            <span>${W(c.word).en}</span>
+            ${isWrong ? html`<span class="vv-in-tag">${I.T("Incorrect", "Incorrecto")}</span>` : ""}
+            <button
+              type="button"
+              class="vv-unplace"
+              data-vv="unplace"
+              data-id="${c.id}"
+              aria-label="${I.S(`Move ${W(c.word).en} back to cards`, `Devolver ${W(c.word).en} a las tarjetas`)}"
+            >
+              ${I.T("Move", "Mover")}
+            </button>
+          </li>`;
+        })}
       </ul>
       <button
         type="button"
@@ -359,11 +385,25 @@ function sortBoard(I, a, p, ui) {
         ${cards.map(card)}
       </ul>
       <p class="fine" role="status">
-        ${ui.sel ? I.T(`“${W(a.items.find((c) => c.id === ui.sel).word).en}” is picked. Now choose its group.`, `«${W(a.items.find((c) => c.id === ui.sel).word).en}» está elegida. Ahora elige su grupo.`) : cards.length ? I.T("Pick a card first.", "Primero elige una tarjeta.") : ""}
+        ${ui.sel
+          ? I.T(`“${W(a.items.find((c) => c.id === ui.sel).word).en}” is picked. Now choose its group.`, `«${W(a.items.find((c) => c.id === ui.sel).word).en}» está elegida. Ahora elige su grupo.`)
+          : allPlaced
+            ? I.T("All cards are placed. Check your groups when ready.", "Todas las tarjetas están ubicadas. Revisa tus grupos cuando quieras.")
+            : I.T("Sort all the cards into groups, then check your work at the end.", "Clasifica todas las tarjetas en grupos y luego revisa tu trabajo al final.")}
       </p>
       ${ui.sel && !shownHint ? html`<button type="button" class="btn small" data-vv="hint">${icon("search")} ${I.T("Hint", "Pista")}</button>` : ""}
       ${shownHint ? html`<p class="vv-hint" role="note">${icon("search")} <b>${I.T("Hint:", "Pista:")}</b> ${shownHint}</p>` : ""}
       <div class="vv-bins">${a.bins.map(bin)}</div>
+      <div class="row-actions vv-sort-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-vv="check-sort"
+          ${allPlaced ? "" : raw("disabled")}
+        >
+          ${icon("check")} ${I.T("Check my groups", "Revisar mis grupos")}
+        </button>
+      </div>
     </div>
     ${ui.sortFb ? feedbackPanelHTML(I, { ...ui.sortFb, live: true }) : ""}`;
 }
@@ -480,28 +520,50 @@ export function act(I, a, p, ui, kind, data) {
       ui.sel = ui.sel === data.id ? null : data.id;
       ui.sortFb = null;
       return out;
+    case "unplace": {
+      if (!data.id || p.ok[data.id]) return out;
+      if (ui.sortBins) delete ui.sortBins[data.id];
+      ui.sel = data.id;
+      ui.sortChecked = false;
+      ui.sortFb = null;
+      return out;
+    }
     case "bin":
     case "drop": {
       const card = a.items.find((c) => c.id === (kind === "drop" ? data.card : ui.sel));
       if (!card || p.ok[card.id]) return out;
-      const right = card.bin === data.id;
-      record(p, card.id, right);
-      const set = a.bins.find((b) => b.id === card.bin);
-      if (right) {
-        ui.sel = null;
-        ui.wrongCard = null;
+      (ui.sortBins ||= {})[card.id] = data.id;
+      ui.sel = null;
+      ui.sortChecked = false;
+      ui.sortFb = null;
+      return out;
+    }
+    case "check-sort": {
+      const bins = ui.sortBins || {};
+      const allPlaced = a.items.every((c) => p.ok[c.id] || bins[c.id]);
+      if (!allPlaced) return out;
+      let rightCount = 0;
+      for (const c of a.items) {
+        const chosen = p.ok[c.id] ? c.bin : bins[c.id];
+        const right = chosen === c.bin;
+        record(p, c.id, right);
+        if (right) rightCount += 1;
+      }
+      ui.sel = null;
+      ui.sortChecked = true;
+      if (rightCount === a.items.length) {
         ui.sortFb = {
           status: "right",
-          why: I.T(`${card.explain} It goes in “${set.en}”.`, `${card.explain} Va en «${set.es}».`),
+          why: I.T("Every card is in the right group!", "¡Todas las tarjetas están en el grupo correcto!"),
         };
         announceFeedback(I, "right", ui.sortFb.why);
       } else {
-        ui.wrongCard = card.id;
+        const wrongCount = a.items.length - rightCount;
         ui.sortFb = {
           status: "notyet",
           why: I.T(
-            "That card does not go in that group. Read it again and try the other group.",
-            "Esa tarjeta no va en ese grupo. Léela otra vez e inténtalo con el otro grupo.",
+            `${rightCount} of ${a.items.length} are correct. ${wrongCount} marked incorrect ${wrongCount === 1 ? "belongs" : "belong"} in another group — click Move to try again, then check your groups.`,
+            `${rightCount} de ${a.items.length} son correctas. ${wrongCount} ${wrongCount === 1 ? "marcada incorrecta va" : "marcadas incorrectas van"} en otro grupo — pulsa Mover para intentar otra vez y vuelve a revisar.`,
           ),
         };
         announceFeedback(I, "notyet", ui.sortFb.why);

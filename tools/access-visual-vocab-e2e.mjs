@@ -123,6 +123,7 @@ async function solve(page, a) {
       await page.click(`[data-vv="card"][data-id="${c.id}"]`);
       await page.click(`[data-vv="bin"][data-id="${c.bin}"]`);
     }
+    await page.click('[data-vv="check-sort"]');
     return;
   }
   for (const item of a.items) {

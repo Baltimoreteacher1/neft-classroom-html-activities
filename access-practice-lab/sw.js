@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "db7cfae18e3b";
+const BUILD_HASH = "85c99c5be726";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=f0ab0e",
   "/access-practice-lab/home.css?v=9edfb6",
@@ -231,7 +231,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/acc-engine.css?v=a9dfbf",
   "/access-practice-lab/path.css?v=22804a",
   "/access-practice-lab/scaffold.css?v=7f2c0c",
-  "/access-practice-lab/studio-labs.css?v=9f0547",
+  "/access-practice-lab/studio-labs.css?v=9a10c6",
   "/access-practice-lab/quest.css?v=24b004",
   "/access-practice-lab/scaffold-studio.css?v=322f09",
   "/access-practice-lab/craft-studios.css?v=a99c3f",
@@ -1659,9 +1659,9 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/visual-vocab/doc.js?v=f52941",
   "/access-practice-lab/src/visual-vocab/downloads.js?v=560e87",
   "/access-practice-lab/src/visual-vocab/key.js?v=8fe291",
-  "/access-practice-lab/src/visual-vocab/play.js?v=b92a53",
+  "/access-practice-lab/src/visual-vocab/play.js?v=61e24d",
   "/access-practice-lab/src/visual-vocab/pptx.js?v=51e41d",
-  "/access-practice-lab/src/visual-vocab/view.js?v=aec61f",
+  "/access-practice-lab/src/visual-vocab/view.js?v=ac1fe6",
   "/access-practice-lab/src/visual-vocab/words.js?v=18c4c3",
   "/access-practice-lab/src/vocab-academy/activities/build.js?v=8b0437",
   "/access-practice-lab/src/vocab-academy/activities/core.js?v=9968bb",

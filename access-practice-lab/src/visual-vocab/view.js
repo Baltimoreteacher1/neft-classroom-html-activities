@@ -209,7 +209,11 @@ export const pictures = {
         return ['[data-vv="bin"]:not([disabled])'];
       case "bin":
       case "drop":
-        return ["#vv-done-h", ".vv-card", "#vv-act-h"];
+        return ['[data-vv="check-sort"]:not([disabled])', ".vv-card", "#vv-act-h"];
+      case "check-sort":
+        return ["#vv-done-h", ".vv-in.is-wrong .vv-unplace", "#vv-act-h"];
+      case "unplace":
+        return ['[data-vv="bin"]:not([disabled])', ".vv-card", "#vv-act-h"];
       case "hint":
         return [".vv-hint"];
       default:
