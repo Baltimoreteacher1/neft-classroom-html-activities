@@ -845,6 +845,21 @@ const COVERAGE = [
     /^public\/assets\/fonts\/(?:inter|plus-jakarta-sans|source-serif-4|jetbrains-mono)[a-z0-9-]*\.(?:css|woff2)$/,
     ["validate:self-hosted-fonts", "validate:css-integrity"],
   ],
+  // LEVEL ENGINE, UTTERANCE BANKS, LANGUAGE REGISTRY AND SHARED UI PIECES (access-practice-lab/src/level/, src/ui/shared/): pure
+  // modules plus authored JSON. Their unit tests (tools/level-engine.test.mjs, tools/shared-ui.test.mjs) run inside `test`, which
+  // also proves the generated modules are fresh. Listed before the broad lab rule so a change here does not pay for the ~35 minute
+  // validate:access-lab chain; the Spanish bridges are checked against the review pipeline by validate:lp-review.
+  [
+    /^(access-practice-lab\/(src\/level\/|src\/ui\/shared\/|content\/(level-rules|languages)\.json$|content\/utterances\/)|tools\/(level-engine|shared-ui)\.test\.mjs$|tools\/generate-level-data\.mjs$)/,
+    [
+      "test",
+      "validate:js-syntax",
+      "validate:no-purple",
+      "validate:css-integrity",
+      "validate:lp-review",
+      "check",
+    ],
+  ],
   [
     /^(directory\/index\.html$|access-practice-lab\/|access-teacher\/|access-expedition\/|access-family-expedition\/|access-family-tour\/|docs\/access-reading-room-2\/|docs\/languageos\/(intro-curated-activities|pd-presenter-notes)\.md$|scripts\/generate-intro-guide\.mjs$|tools\/paper-passport\/|tools\/(offline-unit-packs(?:-e2e|\.test)?|build-offline-pack-manifests|generate-intro-curated-list|access-lab-(?:integrity|baseline|inventory|v2-e2e|axe)|access-labs-interactive-e2e|lab-inventory|directory-partition\.test|access-intro-[a-z-]+-e2e|access-intro-e2e|access-tour2-e2e|validate-access-units|validate-access-game-studio|access-game-studio-e2e|access-language-city-e2e|access-living-studio-e2e|access-move-e2e|access-move|access-path-e2e|(?:demand|teach-back|claim-check|teacher-links)-e2e|lib\/lab-e2e|access-experience-e2e|access-experience-curiosity-e2e|validate-curiosity-missions|access-axe-sweep|access-hall-art|access-visual-qa|validate-access-lab|access-lab-index|access-lab-e2e|access-grade-focus-e2e|access-engagement-e2e|access-studio-e2e|studio-customize-e2e|access-lingua-e2e|access-publisher-e2e|access-reality-e2e|access-lab-sweep|validate-publisher-journey|access-evidence-e2e|access-predictive-e2e|access-family-e2e|access-journey-e2e|access-journey-routes-e2e|gen-journey-inventory|access-es-leak-scan|generate-access-printables|gen-access-inventory|sync-access-shell|access-home-first-paint(?:-e2e|\.test)?|bundle-access-styles|access-critical-styles(?:-e2e|\.test)?|validate-reading-room|validate-reading-adventures|access-reading-room-e2e|expand-reading-room-library|author-reading-room-additions|author-reading-room-sustained-reads|access-comfort-e2e|access-reader-e2e|access-assign-loop-e2e|assign-receipt\.test)\.mjs$|tools\/lib\/(offline-pack-graph|access-units-rules|access-lab-content|access-early-rules|access-serve|access-hub|journey-routes|journey-inventory-rows)\.mjs$|tools\/access-early-content\/[a-z0-9-]+\.mjs$|tools\/access-g68-content\/[A-Za-z0-9-]+\.mjs$|tools\/build-access-(?:early|g68)-content\.mjs$|tools\/access-early-[a-z-]+\.test\.mjs$|tools\/(access-acc-[a-z-]+\.(test\.)?mjs|validate-access-bank\.mjs)$|\.access_upgrade_(state\.json|checkpoint\.md)$|tools\/(access-reader|access-language-city|access-lab|access-grade-focus|access-living-studio|access-path|access-move|access-design-system|access-engagement|access-skill-graph|access-teacher-evidence|access-i18n|access-calibration|access-evidence-tools|access-student-tools|access-game-studio-contract|access-reality|access-journey|access-predict|access-units|access-experience|access-intro)[^/]*\.test\.mjs$)/,
     // validate:language-page-performance is also inside validate:access-lab, a ~35 minute chain that nobody

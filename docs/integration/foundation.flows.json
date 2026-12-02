@@ -1,0 +1,18 @@
+[
+  {
+    "id": "foundation.record-control.local-audio",
+    "area": "foundation",
+    "what": "Microphone audio captured on the device by the shared record control (MediaRecorder), returned to the calling feature as a Blob in memory",
+    "audience": "student",
+    "from": "browser microphone",
+    "to": "caller callback in the same page (nothing is uploaded by the control)",
+    "leavesDevice": false,
+    "processor": "none (on device)",
+    "identifiers": "none",
+    "retention": "In memory until the caller discards it; the control keeps no copy and writes nothing to storage.",
+    "deletion": "Automatic when the page closes or the caller drops the Blob; `destroy()` stops the tracks and releases the recorder.",
+    "declaredBy": ["access-practice-lab/src/ui/shared/record-control.js"],
+    "flag": null,
+    "notes": "Any feature that uploads or stores the Blob must declare its own flow."
+  }
+]
