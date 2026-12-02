@@ -136,6 +136,13 @@ async function boot() {
         ?.textContent?.trim().length > 0,
     UNIT,
   );
+  // The row shows "Checking this device…" until the worker has answered; wait for the real status.
+  await page.waitForFunction(
+    (u) =>
+      document.querySelector(`[data-op-pack][data-unit="${u}"]`)?.getAttribute("data-op-status"),
+    UNIT,
+    { timeout: 30_000 },
+  );
 }
 
 try {

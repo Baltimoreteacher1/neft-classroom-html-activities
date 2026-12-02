@@ -1,6 +1,6 @@
 // Lab chrome: brand mark, top navigation, "More" menu and footer. One place so the static shell in
 // index.html and the live (bilingual) chrome never describe different navigation.
-import { footerMark } from "./review/mark.js";
+import { footerParts } from "../../shared/lp-review/labels.mjs";
 import { isEarlyBand } from "./bands.js";
 import { brandName } from "./brand.js";
 import { langSwitchHTML } from "./i18n.js";
@@ -11,6 +11,13 @@ import { DESTINATIONS, SECTIONS, SKILLS, inBand, locate } from "./sitemap.js";
 import { familyTourHost } from "./family-tour-host.js";
 import { BASE, html, icon, raw } from "./util.js";
 import { gradeSelectHTML } from "./wayfinding.js";
+
+// The lab-wide review line in the footer: how many Spanish sets a person has reviewed. It lives here, not in
+// review/mark.js, so first paint loads only the label text (shared/lp-review/labels.mjs). review/status.js upgrades it.
+const footerMark = (I) =>
+  html`<p class="lp-rv lp-rv-foot" data-lp-review-foot data-lp-mode="${I.mode}">${footerParts({ total: 0, reviewed: 0 }, I.mode).map(
+    (p, i) => html`${i ? " · " : ""}<span lang="${p.lang}">${p.text}</span>`,
+  )}</p>`;
 
 export const LOGO = raw(
   `<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="2" y="2" width="17" height="17" rx="5.5" fill="#075568"/><rect x="21" y="2" width="17" height="17" rx="5.5" fill="#2e4a94"/><rect x="2" y="21" width="17" height="17" rx="5.5" fill="#8a3a5c"/><rect x="21" y="21" width="17" height="17" rx="5.5" fill="#9a4a26"/><path d="M6.5 14.5v-2a4 4 0 0 1 8 0v2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M26 7.5h8M26 11h8M26 14.5h5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><rect x="8.3" y="25" width="4.4" height="7" rx="2.2" fill="#fff"/><path d="M26.5 33.5l7-7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`,

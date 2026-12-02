@@ -21,7 +21,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/journey.css?v=806a13",
   "/access-practice-lab/acc.css?v=e5cd38",
   "/access-practice-lab/studios.css?v=92b3c7",
-  "/access-practice-lab/src/main.js?v=d62029",
+  "/access-practice-lab/src/main.js?v=bc323f",
   "/access-practice-lab/src/brand.js?v=af5de6",
   "/access-practice-lab/src/keep-in-view.js?v=88f120",
   "/access-practice-lab/src/components.js?v=d7e010",
@@ -280,6 +280,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/mls-words.css",
   "/access-practice-lab/mls.css",
   "/access-practice-lab/my-week.css",
+  "/access-practice-lab/offline.css",
   "/access-practice-lab/science-of-reading.css",
   "/access-practice-lab/sentences-lab.css",
   "/access-practice-lab/twr.css",
@@ -550,7 +551,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/create/page.js?v=f74704",
   "/access-practice-lab/src/create/panel.js?v=71b752",
   "/access-practice-lab/src/create/print-games.js?v=98511d",
-  "/access-practice-lab/src/create/routes.js?v=821432",
+  "/access-practice-lab/src/create/routes.js?v=04d079",
   "/access-practice-lab/src/create/scorm.js?v=61a352",
   "/access-practice-lab/src/create/session.js?v=1ec3bd",
   "/access-practice-lab/src/create/supports-ui.js?v=4c6c98",
@@ -1069,6 +1070,11 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/mls/wordlab-terms-es.js?v=41769b",
   "/access-practice-lab/src/mls/wordlab.js?v=0f0c47",
   "/access-practice-lab/src/model-student-ui.js?v=76254c",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=d7d96b",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=58c67e",
+  "/access-practice-lab/src/offline/pack-client.js?v=2faa4d",
+  "/access-practice-lab/src/offline/pack-core.js?v=3eff0e",
+  "/access-practice-lab/src/offline/pack-ui.js?v=3dc270",
   "/access-practice-lab/src/packs/newcomer-packs.js?v=f27d7a",
   "/access-practice-lab/src/packs/survival-vocabulary.js?v=a95c8d",
   "/access-practice-lab/src/paper-passport.js?v=4e74d1",
@@ -1538,6 +1544,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/museum-scene.js?v=e049b4",
   "/access-practice-lab/src/views/newsroom-scene.js?v=b0a1b6",
   "/access-practice-lab/src/views/newsroom.js?v=2cb6cf",
+  "/access-practice-lab/src/views/offline-packs.js?v=c3df01",
   "/access-practice-lab/src/views/packs.js?v=4a84cb",
   "/access-practice-lab/src/views/pairs.js?v=c37e52",
   "/access-practice-lab/src/views/partner.js?v=255bc7",
@@ -1628,7 +1635,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/units-passport.js?v=e81b42",
   "/access-practice-lab/src/views/units-plan.js?v=4edadc",
   "/access-practice-lab/src/views/units-task.js?v=917d7a",
-  "/access-practice-lab/src/views/units.js?v=0d5d38",
+  "/access-practice-lab/src/views/units.js?v=02dcea",
   "/access-practice-lab/src/views/visual-anchor-labs.js?v=acb7e7",
   "/access-practice-lab/src/views/vocab-sets.js?v=598097",
   "/access-practice-lab/src/views/vocabulary.js?v=6f5542",
@@ -2813,6 +2820,24 @@ const SCOPE = "/access-practice-lab/";
 const SHELL = `${SCOPE}app-shell`;
 const PREFIX = "ewl-access-";
 const CACHE = `${PREFIX}${BUILD_HASH}`;
+// Offline unit packs (sw-unit-packs.js): downloads, resume, cleanup and the offline fallback page. Absent in the
+// node test sandbox, where importScripts does not exist; every use below is optional.
+if (typeof importScripts === "function") importScripts(`${SCOPE}sw-unit-packs.js`);
+const packLib = typeof self !== "undefined" ? self.unitPacks : undefined;
+const unitPacks = packLib?.createUnitPacks({
+  caches,
+  fetch: (request) => fetch(request),
+  crypto: self.crypto,
+  origin: self.location.origin,
+  buildCache: () => caches.open(CACHE),
+});
+async function offlineFallback() {
+  const sheet = PRECACHE_CORE.find((u) => u.startsWith(`${SCOPE}ds.css`));
+  return new Response(
+    packLib.offlineFallbackHtml({ sheet, count: await unitPacks.savedCount().catch(() => 0), home: SCOPE }),
+    { status: 503, headers: { "content-type": "text/html; charset=utf-8" } },
+  );
+}
 const FRESH_MS = 3500;
 // Modules outside the lab folder that src/main.js imports statically: without them the lab cannot start offline.
 const OUTSIDE_MODULES = [
@@ -2833,7 +2858,7 @@ const OUTSIDE = [
   /^\/assets\/lib\/zip-store\.js$/,
   /^\/assets\/mobile-access\.css$/,
   /^\/shared\/save-resume\//,
-  /^\/shared\/(?:class-platform|qr)\/[\w-]+\.m?js$/,
+  /^\/shared\/(?:class-platform|qr|content-schema|lp-review|signals)\/[\w-]+\.m?js$/,
   /^\/family-app\/home-link\.js$/,
   /^\/shared\/math-language-bridge\/v\d+\.js$/,
   /^\/assets\/fonts\/(?:atkinson-hyperlegible|fraunces)-[0-9a-f]+\.woff2$/,
@@ -3080,10 +3105,33 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function") 
     event.waitUntil(precache().then(() => self.skipWaiting()));
   });
   self.addEventListener("activate", (event) => {
-    event.waitUntil(dropOldCaches().then(() => self.clients.claim()));
+    event.waitUntil(
+      dropOldCaches()
+        // Unit packs ("ewl-unit-") have their own cleanup: superseded and abandoned ones only, nothing else.
+        .then(() => unitPacks?.cleanup())
+        .catch(() => {})
+        .then(() => self.clients.claim()),
+    );
   });
   self.addEventListener("message", (event) => {
     if (event.data?.type === "prepare-offline") event.waitUntil(warmOffline());
+    if (event.data?.type === "unit-pack-cancel") unitPacks?.cancel(event.data.name);
+    if (event.data?.type === "unit-pack-download" && unitPacks) {
+      const port = event.ports?.[0] || event.source;
+      const reply = (msg) => port?.postMessage?.(msg);
+      event.waitUntil(
+        unitPacks
+          .download(event.data, (p) => reply({ type: "pack-progress", ...p }))
+          .then((record) => reply({ type: "pack-done", record }))
+          .catch((error) =>
+            reply({
+              type: "pack-error",
+              code: error?.packCode || "other",
+              message: String(error?.message || error),
+            }),
+          ),
+      );
+    }
     if (event.data?.type === "cache-urls") {
       const port = event.ports?.[0] || event.source;
       const reply = (msg) => port?.postMessage?.(msg);
@@ -3097,8 +3145,15 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function") 
     }
   });
   self.addEventListener("fetch", (event) => {
-    const kind = route(event.request, new URL(event.request.url), self.location.origin);
-    if (kind === "network") return;
+    const url = new URL(event.request.url);
+    const kind = route(event.request, url, self.location.origin);
+    if (kind === "network") {
+      // A page of the lab that is not the app shell (printables, tour, videos) and cannot be reached offline gets a
+      // plain page that points to the saved units. Everything else, and every online request, is untouched.
+      if (unitPacks && event.request.mode === "navigate" && url.origin === self.location.origin && url.pathname.startsWith(SCOPE))
+        event.respondWith(fetch(event.request).catch(offlineFallback));
+      return;
+    }
     event.respondWith(
       kind === "shell"
         ? shellResponse(event.request)

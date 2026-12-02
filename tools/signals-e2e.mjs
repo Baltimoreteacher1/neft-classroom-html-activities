@@ -48,6 +48,15 @@ async function open(context, url, sent, errors) {
     sent.push(route.request().postData());
     await route.fulfill({ status: 204 });
   });
+  // The source-served lab has no Pages Functions; answer the review-status call the way production does with no records,
+  // so the lab's "pending review" marks stay pending and no 404 reaches the console.
+  await page.route("**/api/review/lp/status", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: '{"ok":true,"blocks":{}}',
+    }),
+  );
   await page.goto(url, { waitUntil: "networkidle" });
   return page;
 }
