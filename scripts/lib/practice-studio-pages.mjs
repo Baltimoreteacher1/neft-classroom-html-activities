@@ -353,7 +353,7 @@ export function pageFor({
   };
   const ep2Slot = (/** @type {number} */ i) => {
     if (!hasEquivPart2) return "";
-    if (i === 0)
+    if (i === 1)
       return `\n      <div class="ep2-host" id="ep2-sandbox-host" data-ep2="sandbox" data-mode="${mode}"></div>`;
     if (i === 2)
       return `\n      <div class="ep2-host" id="ep2-teach-host" data-ep2="teach" data-mode="${mode}"></div>`;
