@@ -1,5 +1,5 @@
-// Word Lab (/wordlab): academic vocabulary and morphology in seven activities, with a Word Garden for spaced review.
-// Routes: /wordlab (hub), /wordlab/<explore|build|cognates|families|detective|frayer|garden>[/<word id>].
+// Word Lab (/wordlab): academic vocabulary and morphology in nine activities, with a Word Garden for spaced review.
+// Routes: /wordlab (hub), /wordlab/<network|pictures|explore|build|cognates|families|detective|frayer|garden>[/<word id>].
 // Everything runs on this device. Nothing is timed and nothing is scored; evidence goes to the shared ledger as counts.
 import { setComponentsI18n } from "../components.js";
 import {
@@ -39,10 +39,11 @@ import {
 } from "./wordlab-common.js";
 import { build, cognates, detective, families, frayer } from "./wordlab-play.js";
 import { network } from "./wordlab-network.js";
+import { pictures } from "../visual-vocab/view.js";
 import { plotStep, reviewChange, reviewClick, reviewInput, reviewSection } from "./wordlab-depth.js";
 import { heroArt } from "./studio-art.js";
 
-const MODES = ["network", ...BASE_MODES];
+const MODES = ["network", "pictures", ...BASE_MODES];
 
 const ACTS = {
   network: {
@@ -52,6 +53,14 @@ const ACTS = {
     dEn: "Connect ideas in context, explain a relationship, revise, and apply it in a new situation.",
     dEs: "Conecta ideas en contexto, explica una relación, revisa y aplícala en otra situación.",
     mod: network,
+  },
+  pictures: {
+    ico: "library",
+    en: "Visual Vocabulary",
+    es: "Vocabulario visual",
+    dEn: "Learn 24 everyday words with pictures. Match, sort, fill in, read and build, in three versions, and download any activity.",
+    dEs: "Aprende 24 palabras de todos los días con imágenes. Une, clasifica, completa, lee y arma oraciones, en tres versiones, y descarga cualquier actividad.",
+    mod: pictures,
   },
   build: {
     ico: "construction",
@@ -434,11 +443,13 @@ export function onInput(e, ctx) {
   if (current.mode === "garden") reviewInput(e, ui);
   if (current.mode === "frayer") frayer.input(e, ctx, wlState(), current.id);
   if (current.mode === "network") network.input(e, ctx, wlState());
+  if (current.mode === "pictures") pictures.input(e, ctx, wlState(), ui);
 }
 export function mount(root, ctx) {
   useDrag(root, {
     drop(zone, e, el) {
       if (current.mode === "build") build.add(ctx, i18nFor(ctx), wlState(), ui, el.dataset.drag);
+      if (current.mode === "pictures") pictures.drop(ctx, i18nFor(ctx), wlState(), ui, zone, el);
     },
   });
 }

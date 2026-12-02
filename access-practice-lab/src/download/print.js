@@ -31,6 +31,13 @@ h2 { font-size: 14pt; margin: 18px 0 6px; color: #143361; break-after: avoid; }
 .pv-em { font-style: italic; }
 figure { margin: 10px 0; break-inside: avoid; text-align: center; }
 figure img, figure svg { max-width: 100%; max-height: 3.2in; height: auto; }
+figure.pv-s { text-align: left; margin: 4px 0 6px; }
+figure.pv-s img { max-height: 1.5in; border: 1px solid #c8d1dc; border-radius: 6px; }
+.pv-gallery { display: grid; gap: 10px 14px; margin: 8px 0; padding: 0; list-style: none; grid-template-columns: repeat(3, 1fr); }
+.pv-gallery.pv-c4 { grid-template-columns: repeat(4, 1fr); }
+.pv-gallery li { break-inside: avoid; }
+.pv-gallery img { width: 100%; height: auto; border: 1px solid #c8d1dc; border-radius: 6px; display: block; }
+.pv-gallery span { display: block; font-weight: 700; margin-top: 2px; }
 figcaption { font-size: 10pt; color: #333; }
 ul.pv-list { margin: 4px 0 8px; padding-left: 22px; }
 ul.pv-box { list-style: none; padding-left: 4px; }
@@ -76,9 +83,11 @@ function block(b, origin) {
           ? `<img src="${esc(`${origin}${BASE}/${b.src}`)}" alt="${esc(b.alt)}">`
           : "";
       return art || b.alt
-        ? `<figure>${art}${b.alt ? `<figcaption lang="en">${esc(b.alt)}</figcaption>` : ""}</figure>`
+        ? `<figure${b.size === "s" ? ' class="pv-s"' : ""}>${art}${b.alt && b.caption !== false ? `<figcaption lang="en">${esc(b.alt)}</figcaption>` : ""}</figure>`
         : "";
     }
+    case "gallery":
+      return `<ul class="pv-gallery ${b.cols >= 4 ? "pv-c4" : ""}">${b.items.map((it) => `<li><img src="${esc(`${origin}${BASE}/${it.src}`)}" alt="${esc(it.alt || "")}">${it.label ? `<span>${esc(it.label)}</span>` : ""}</li>`).join("")}</ul>`;
     case "table":
       return `<table${langAttr(b)}>${b.caption ? `<caption>${esc(b.caption)}</caption>` : ""}${b.headers ? `<thead><tr>${b.headers.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead>` : ""}<tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
     case "choices":

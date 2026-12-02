@@ -313,7 +313,7 @@ export function documentText(doc) {
       for (const x of b.lines || []) out.push(x);
       for (const x of b.paras || []) out.push(x);
       for (const x of b.items || [])
-        out.push(typeof x === "string" ? x : `${x.visual || ""} ${x.text}`);
+        out.push(typeof x === "string" ? x : [x.visual, x.text, x.label, x.alt].filter(Boolean).join(" "));
       for (const r of [b.headers || [], ...(b.rows || [])]) out.push(...r);
       if (b.blocks) walk(b.blocks);
     }

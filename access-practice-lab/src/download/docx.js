@@ -24,13 +24,21 @@ function block(b, d) {
       d.para(b.title, { bold: true, after: 40, keepNext: true });
       for (const p of b.paras) d.para(p, { indent: 200 });
       return;
-    case "picture":
+    case "picture": {
+      const bytes = d.images?.get(b.png);
+      if (bytes) return d.image(bytes, { key: b.png, alt: b.alt, widthIn: b.size === "s" ? 1.9 : 3.4 });
       if (b.alt)
         d.runs([
           [`[${b.altLabel || "Picture"}] `, { bold: true }],
           [b.alt, { italic: true }],
         ]);
       return;
+    }
+    case "gallery":
+      return d.gallery(
+        b.items.map((it) => ({ bytes: d.images?.get(it.png), key: it.png, alt: it.alt, label: it.label })),
+        { cols: b.cols || 3, widthIn: b.cols >= 4 ? 1.55 : 2.0 },
+      );
     case "table":
       if (b.caption) d.para(b.caption, { bold: true, after: 40, keepNext: true });
       return d.table(b.rows, { headers: b.headers });
@@ -66,9 +74,13 @@ function block(b, d) {
   }
 }
 
-/** The document as a .docx (Uint8Array). */
-export function toDocx(doc) {
+/**
+ * The document as a .docx (Uint8Array). `images` (optional) maps a picture block's `png` path to its bytes; a picture
+ * with no bytes falls back to its alt text, so the file never silently drops an item.
+ */
+export function toDocx(doc, { images = null } = {}) {
   const d = new Body();
+  d.images = images;
   d.para(
     `${doc.labels.name}: ______________________________   ${doc.labels.date}: ______________`,
     { after: 200 },

@@ -762,6 +762,22 @@ export const DESTINATIONS = Object.freeze([
     ),
   },
   {
+    id: "visual-vocabulary",
+    section: "practice",
+    skill: "Words",
+    kind: "practice",
+    for: STF,
+    top: false,
+    href: "wordlab/pictures",
+    icon: "library",
+    match: [["wordlab", "pictures"]],
+    title: P("Visual Vocabulary", "Vocabulario visual"),
+    text: P(
+      "24 words with pictures: match, sort, fill in, read and build in three versions, with PDF, Word and PowerPoint downloads.",
+      "24 palabras con imágenes: une, clasifica, completa, lee y arma oraciones en tres versiones, con descargas en PDF, Word y PowerPoint.",
+    ),
+  },
+  {
     id: "vocabulary-academy",
     section: "practice",
     skill: "Words",

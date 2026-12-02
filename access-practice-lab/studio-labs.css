@@ -1061,3 +1061,89 @@
   font-family: var(--font-serif);
   line-height: 1.75;
 }
+
+/* Visual Vocabulary (/wordlab/pictures): picture words, five activities, three support levels. Tokens only. */
+.vv-sets { list-style: none; margin: var(--s-4) 0; padding: 0; display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.vv-set { display: grid; gap: var(--s-2); align-content: start; padding: var(--s-3); color: var(--ink); text-decoration: none; }
+.vv-set strong { font-size: 1.2rem; }
+.vv-set small { color: var(--ink-2); }
+.vv-set:hover, .vv-set:focus-visible { border-color: var(--brand); }
+.vv-set:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.vv-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-1); }
+.vv-pic { display: block; max-width: 100%; height: auto; border-radius: var(--radius-sm); background: #fff; border: 1px solid var(--line); }
+.vv-pic-mini { aspect-ratio: 4 / 3; object-fit: cover; }
+.vv-pic-big { width: min(100%, 20rem); margin-inline: auto; }
+.vv-pic-chip { width: 5rem; }
+.vv-pic-card { width: 100%; max-width: 8rem; }
+.vv-words { list-style: none; margin: var(--s-4) 0; padding: 0; display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+.vv-wcard { display: grid; grid-template-columns: minmax(6rem, 9rem) 1fr; gap: var(--s-3); align-items: start; padding: var(--s-3); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); }
+.vv-wcard h3 { margin: 0; font-size: 1.15rem; }
+.vv-wcard p { margin: var(--s-1) 0; }
+.vv-es { margin-inline-start: var(--s-2); color: var(--ink-2); font-weight: 500; }
+.vv-word { font-weight: 700; }
+.vv-task { padding: var(--s-4); }
+.vv-count { margin: 0 0 var(--s-2); font-weight: 600; }
+.vv-stage { display: grid; gap: var(--s-3); margin-block: var(--s-3); }
+.vv-hero { display: flex; justify-content: center; }
+.vv-clue { margin: 0; font-size: 1.25rem; line-height: 1.5; }
+.vv-q { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.vv-opts { display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.vv-opt, .vv-chip, .vv-tile, .vv-card { font: inherit; color: var(--ink); cursor: pointer; }
+.vv-opt-pic { display: grid; place-items: center; min-block-size: var(--target); padding: var(--s-2); border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); }
+.vv-opt-pic .vv-pic { border: 0; }
+.vv-opt-pic.is-right { border-color: var(--right); background: var(--right-soft); }
+.vv-opt-pic.is-try { border-color: var(--wrong); background: var(--wrong-soft); opacity: .7; }
+.vv-opt-pic[disabled] { cursor: default; }
+.vv-opt-pic:focus-visible, .vv-tile:focus-visible, .vv-card:focus-visible, .vv-chip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.vv-sentence { margin: 0; font-size: 1.4rem; line-height: 1.7; }
+.vv-blank { display: inline-block; min-inline-size: 5rem; border-block-end: 3px solid var(--ink); text-align: center; color: transparent; }
+.vv-filled { padding: 0 var(--s-1); border-radius: var(--radius-sm); background: var(--right-soft); border-block-end: 3px solid var(--right); }
+.vv-bank { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.vv-chip { display: inline-flex; flex-direction: row; align-items: center; gap: var(--s-2); }
+.vv-chip.is-used { opacity: .45; text-decoration: line-through; }
+.vv-chip.is-try, .vv-card.is-try { border-color: var(--wrong); background: var(--wrong-soft); }
+.vv-target { margin: 0; font-size: 1.25rem; }
+.vv-built { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); min-block-size: 3.5rem; margin: 0; padding: var(--s-2) var(--s-3); border: 2px dashed var(--line-strong); border-radius: var(--radius); background: var(--surface); font-size: 1.2rem; }
+.vv-given, .vv-placed { padding: var(--s-1) var(--s-2); border-radius: var(--radius-sm); background: var(--surface-2); }
+.vv-given { font-weight: 700; }
+.vv-tiles { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.vv-tile { min-block-size: var(--target); min-inline-size: var(--target); padding: var(--s-2) var(--s-3); border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); font-size: 1.1rem; }
+.vv-tile[disabled] { opacity: .4; cursor: default; }
+.vv-checks { display: grid; gap: var(--s-2); margin: 0; padding: var(--s-2) var(--s-3); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.vv-checks label { display: flex; gap: var(--s-2); align-items: center; min-block-size: var(--target); }
+.vv-checks input { inline-size: 1.4rem; block-size: 1.4rem; }
+.vv-write textarea { width: 100%; }
+.vv-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); }
+.vv-card { display: grid; justify-items: center; gap: var(--s-1); inline-size: 100%; min-block-size: var(--target); padding: var(--s-2); border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); }
+.vv-card.is-picked { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand); }
+.vv-bins { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.vv-bin { display: grid; gap: var(--s-2); align-content: start; min-block-size: 8rem; padding: var(--s-3); border: 2px dashed var(--line-strong); border-radius: var(--radius); background: var(--surface-2); }
+.vv-bin h3 { margin: 0; }
+.vv-binlist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
+.vv-in { display: flex; gap: var(--s-1); align-items: center; font-weight: 600; }
+.vv-passage { padding: var(--s-3) var(--s-4); border-inline-start: 4px solid var(--line-strong); background: var(--surface-2); font-family: var(--font-serif); line-height: 1.75; }
+.vv-passage h2 { font-size: 1.2rem; margin-top: 0; }
+.vv-strip { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-3); font-family: var(--font); }
+.vv-strip li { display: grid; justify-items: center; gap: var(--s-1); }
+.vv-hint { margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--radius); background: var(--hint-soft); }
+.vv-done { display: grid; gap: var(--s-3); padding: var(--s-4); }
+.vv-dl { margin-block: var(--s-4); padding: var(--s-3) var(--s-4); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); }
+.vv-dl h3 { margin: 0 0 var(--s-2); display: flex; gap: var(--s-2); align-items: center; }
+.vv-matrix { margin-block: var(--s-4); }
+.vv-table-wrap { overflow-x: auto; }
+.vv-table { border-collapse: collapse; inline-size: 100%; min-inline-size: 44rem; }
+.vv-table th, .vv-table td { padding: var(--s-2); border: 1px solid var(--line); text-align: start; vertical-align: top; }
+.vv-table thead th { background: var(--surface-2); }
+.vv-dl-row { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+@media (max-width: 480px) {
+  .vv-wcard { grid-template-columns: 1fr; }
+  .vv-sentence { font-size: 1.2rem; }
+  .vv-task { padding: var(--s-3); }
+}
+@media (prefers-reduced-motion: reduce) { .vv-opt-pic, .vv-tile, .vv-card, .vv-chip { transition: none; } }
+@media (forced-colors: active) {
+  .vv-card.is-picked { outline: 3px solid Highlight; }
+  .vv-opt-pic.is-right, .vv-opt-pic.is-try { forced-color-adjust: none; }
+}
+/* The image inside a card or picture button must not start its own native drag (it would swallow the card's drag). */
+.vv-card img, .vv-opt-pic img, .vv-chip img { pointer-events: none; -webkit-user-drag: none; user-select: none; }
