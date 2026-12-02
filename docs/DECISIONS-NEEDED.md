@@ -61,3 +61,14 @@ The feature behind each was built so it works without the decision (local-only, 
 - State: the Spanish in `doc-strings-report.js` and the family sections is written for adults in the "ustedes" register of `docs/family-homework-v3/es-style-guide.md`. No native speaker has read it. Documents carry `meta.esReview: "needs_review"` and the Studio shows a notice when Spanish is selected.
 - Options: (a) a bilingual colleague reads the strings in `doc-strings-report.js` and the family sentences in `doc-strings.js` before use with families; (b) use the existing `npm run export:family-spanish-review` reviewer flow if it can take these strings.
 - Recommendation: (a) before the sheet goes home. Nothing in the product claims review.
+||||||| parent of e19cb9031f (feat(wida-studio): act and assign, recommendations, class assignment and lesson kit)
+## D-ACT-1. Group-targeted assignment needs an audience field
+- State: the class contract (`shared/class-platform/contract.js`, `validateSettings`) stores assignments class-wide. There is no audience, group or student field on an assignment. The only per-student setting is `support` (A/B/C starting stage per domain), which is a new fact about each student held on the class server.
+- What shipped: the Act view assigns to the whole class and says so in the confirmation. Group kits are printed or shared separately; the teacher tells the group which activities are theirs.
+- Options: (a) add an optional `audience: [studentId]` to assignments (additive contract change, a migration-free JSON field, server-side filter in the student's assignment list, tests); (b) use `support` to steer group members (sends a stage per student, which is new student data on the server); (c) keep class-wide.
+- Recommendation: (a), because it sends only existing student ids that the class already holds. It touches the class contract and the student assignment list, so it needs your go-ahead.
+
+## D-ACT-2. Which resources count as assignable
+- State: only lab activities (`content/index.json` rows) and BCPSS Language Studio / Writing Lab items are offered as assignments, because those are the ones the student side already matches and marks done. TWR sets, Talk Table prompts, sentence-building packs and frames are linked as teaching resources but not assignable. The Scaffold Studio layer (`content/scaffold/release.json`, `studentRelease: false`) is not linked at all.
+- Options: (a) leave as is; (b) teach the class assignment list to recognise TWR set paths so completion marks work; (c) release the Scaffold Studio layer.
+- Recommendation: (a) until (b) is tested on student devices.

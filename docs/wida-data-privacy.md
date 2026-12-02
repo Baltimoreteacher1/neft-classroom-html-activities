@@ -8,6 +8,7 @@
 - **Audit log:** the last 500 actions (import, undo, delete, print, export) with time and counts, never names or scores.
 - **Exports:** reports carry a confidentiality line, the data sources and dates; CSV exports are generated locally. Demo exports are prefixed `synthetic-`.
 - **Demo mode:** fictional students only, generated on the fly, never written to the real stores.
+- **Act and assign:** the Act view reads the site's own static content files and, if you pick a BCPSS unit, the read-only unit list and unit detail from `/api/bcpss`. Nothing about a student is sent. When you assign to a class, the studio sends activity ids, titles, app-relative links and an optional due date to `/api/class/settings` for the class you choose, and nothing else. Assignments go to the whole class: the class service has no group or single-student audience. Accept, edit and dismiss choices stay in the browser with the studio's other settings.
 - **Not done:** no server accounts, role-based server authorization or encrypted server storage exist for this module, because no student data leaves the device. A shared or school-wide version would need those, plus a data-processing review, before handling identifiable records off-device.
 
 ## Added December 2026

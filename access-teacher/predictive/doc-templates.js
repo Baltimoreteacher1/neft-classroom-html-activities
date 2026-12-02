@@ -543,6 +543,15 @@ export const TEMPLATES = Object.freeze([
     { off: ["groupRoster"] },
   ),
   T(
+    "inst-lesson-kit",
+    "instructional",
+    "Today's lesson kit",
+    "group",
+    "Focus, sentence frames, a short activity sequence with links, an exit check and teacher moves for one small group.",
+    ["lessonKit", "groupRoster", "followUpDate"],
+    { off: ["groupRoster"], domain: true },
+  ),
+  T(
     "inst-co-teaching",
     "instructional",
     "Co-teaching planning sheet",

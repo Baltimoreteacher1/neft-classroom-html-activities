@@ -155,7 +155,7 @@ export function specificActivities(domain, level, band, n = 2, seed = "") {
     const why = skill.get(r.id) || "";
     if (seen.has(why) && rows.length > n * 2) continue; // spread across different skills when there is room
     seen.add(why);
-    out.push({ id: `act:${r.id}`, title: r.title, why: firstSentence(why), href: r.path.includes("?") ? r.path : `${r.path}?grades=${band}`, specific: true });
+    out.push({ id: `act:${r.id}`, title: r.title, why: firstSentence(why), href: r.path.includes("?") ? r.path : `${r.path}?grades=${band}`, specific: true, row: r });
   }
   return out;
 }

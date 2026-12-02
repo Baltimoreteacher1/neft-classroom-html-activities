@@ -134,7 +134,7 @@ function printAst(ast) {
   window.print();
 }
 
-const newState = () => ({
+export const newState = () => ({
   who: "student",
   source: "class",
   picked: [],

@@ -3,6 +3,7 @@
 // nothing from them can reach an export. Family text exists in English and Spanish (doc-strings.js).
 import { CALL, H, isoDate, longDate, PB, P } from "./doc-ast.js";
 import { AGG_SECTIONS, GROUP_SECTIONS } from "./doc-sections-group.js";
+import { KIT_SECTIONS } from "./doc-sections-kit.js";
 import { FAMILY_SECTIONS } from "./doc-sections-family.js";
 import { REPORT_SECTIONS } from "./doc-sections-report.js";
 import { STUDENT_SECTIONS } from "./doc-sections-student.js";
@@ -16,6 +17,7 @@ export { contextFrom, MIN_GROUP } from "./doc-ast.js";
 export const SECTIONS = Object.freeze({
   ...STUDENT_SECTIONS,
   ...GROUP_SECTIONS,
+  ...KIT_SECTIONS,
   ...AGG_SECTIONS,
   ...FAMILY_SECTIONS,
   ...REPORT_SECTIONS,
