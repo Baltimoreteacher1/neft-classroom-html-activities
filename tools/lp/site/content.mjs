@@ -28,6 +28,9 @@ export const VERIFIED_CODES = new Set([
   "MS-LS2-1",
   "MS-PS1-2",
   "4-ESS2-1",
+  "K.NOS.D.11",
+  "D2.Civ.10.6-8",
+  "D2.Geo.2.3-5",
 ]);
 export const isVerified = (std) => !std.verify && VERIFIED_CODES.has(std.code);
 export const unitPath = (u) => `/content/${u.area}/grade-${u.grade}/${u.slug}/`;

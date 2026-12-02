@@ -25,13 +25,13 @@ import { heroClick, heroStageHTML } from "./home-hero.js";
 import { jumpInHTML } from "../quick-start.js";
 import { EXHIBITIONS } from "../content/exhibition.js";
 import { bandState, progress as exhibitionProgress } from "../lang/exhibition.js";
-import { loadExhibition } from "./exhibition.js";
+import { loadExhibition } from "../exhibition-state.js";
 import { loadLedger } from "../lang/ledger.js";
 import { loadStudio } from "../lang/studio.js";
 import { buildPracticePlan } from "../practice-plan.js";
 import { i18nFor } from "../i18n.js";
 import { classRoadWeek } from "../class/support.js";
-import { currentWeek } from "./road.js";
+import { currentWeek } from "../road-week.js";
 import {
   daysThisWeek,
   finishSession,

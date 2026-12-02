@@ -13,15 +13,15 @@ import {
   evaluateWriting,
   isRight,
   noteHelp,
-  parseState,
   progress,
   setSupport,
   stepStatus,
   suggestion,
   updateTask,
 } from "../lang/exhibition.js";
-import { PREFIX } from "../store.js";
 import { ART, BASE, DOMAIN_META, TIERS, html, icon, raw, storage, wordCount } from "../util.js";
+import { STATE_KEY, loadExhibition } from "../exhibition-state.js";
+export { STATE_KEY, loadExhibition } from "../exhibition-state.js";
 import {
   HELP,
   helpOpenByDefault,
@@ -31,7 +31,6 @@ import {
   writeHTML,
 } from "./exhibition-steps.js";
 
-export const STATE_KEY = `${PREFIX}:exhibition`;
 const STEP_META = {
   listen: { domain: "Listening", en: "Listen", es: "Escuchar", studio: "The Sound Studio" },
   read: { domain: "Reading", en: "Read", es: "Leer", studio: "The Reading Atelier" },
@@ -53,7 +52,6 @@ const SUPPORT_TEXT = {
   ],
 };
 
-export const loadExhibition = () => parseState(storage.get(STATE_KEY));
 const save = (state) => storage.set(STATE_KEY, JSON.stringify(state));
 /** Help toggled open on screen this visit, per band+step. Opening is recorded; closing only hides. */
 const openHelp = new Map();

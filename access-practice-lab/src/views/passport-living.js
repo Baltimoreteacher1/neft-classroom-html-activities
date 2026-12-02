@@ -6,7 +6,7 @@ import { EXHIBITIONS } from "../content/exhibition.js";
 import { bandState, evaluateWriting, progress, suggestion } from "../lang/exhibition.js";
 import { allRecords } from "../store.js";
 import { BASE, CORE_DOMAINS, DOMAIN_META, formatDate, html, icon } from "../util.js";
-import { loadExhibition } from "./exhibition.js";
+import { loadExhibition } from "../exhibition-state.js";
 
 /** Saved dates are full ISO timestamps; formatDate reads the YYYY-MM-DD part. */
 const day = (iso) => formatDate(String(iso || "").slice(0, 10));

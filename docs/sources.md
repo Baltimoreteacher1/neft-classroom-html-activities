@@ -48,6 +48,8 @@ Board of Regents of the University of Wisconsin System."* **Approximate:** confi
 | CCSS 6.RP.A.1, 6.RP.A.2, 6.RP.A.3, 6.NS.A.1, 6.NS.C.5, 6.NS.C.6, 6.EE.A.2, 6.EE.B.7, 6.EE.C.9, 6.G.A.1, 6.SP.A.1, 6.SP.B.5 | thecorestandards.org mirrors | High |
 | NGSS MS-LS2-1, MS-PS1-2, 4-ESS2-1 | nextgenscience.org | High |
 | C3 Framework Dimension 2 prefixes D2.Civ, D2.Eco, D2.Geo, D2.His | socialstudies.org/c3lc | High |
+| C3 D2.Civ.10.6-8 and D2.Geo.2.3-5 | [NCSS C3 Framework](https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf), Dimension 2 | High; code and description checked 2026-12-02 |
+| Maryland MCCRS K.NOS.D.11 | [MSDE Kindergarten math crosswalk](https://www.marylandpublicschools.org/about/Documents/DCAA/Math/revised/K-MCCRS-Math-Crosswalk-A.pdf), p. 2 | High; current code and paraphrased description checked 2026-12-02 |
 | Any code used in the library that is not in this table | — | Labelled **[VERIFY]** in the data and on the page |
 
 ## Not verified (needs a person)

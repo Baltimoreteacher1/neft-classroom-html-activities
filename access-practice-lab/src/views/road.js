@@ -9,24 +9,15 @@ import { loadRecord } from "../store.js";
 import { loadLab } from "../lab/store.js";
 import { readinessPanelHTML } from "../lab/progress-ui.js";
 import { i18nFor } from "../i18n.js";
-import { BASE, DOMAIN_META, bandLabel, ensureStylesheet, formatDate, html, icon, todayISO } from "../util.js";
+import { BASE, DOMAIN_META, bandLabel, ensureStylesheet, formatDate, html, icon } from "../util.js";
+import { currentWeek } from "../road-week.js";
+export { currentWeek } from "../road-week.js";
 import { activityHref } from "./room.js";
 import { mountOffline, offlineCardHTML, onOfflineClick } from "../road-offline.js";
 
 const bandEs = (band) => `Grados ${band.replace("-", "–")}`;
 
 /** This week of the plan by date, unless a teacher set this learner's Road week in their class (class/support.js). */
-export function currentWeek(plan, override = null) {
-  const weeks = plan?.weeks || [];
-  if (!weeks.length) return null;
-  const set = Number.isInteger(override) ? weeks.find((w) => w.n === override) : null;
-  if (set) return set;
-  const today = todayISO();
-  let pick = weeks[0];
-  for (const w of weeks) if (w.start <= today) pick = w;
-  return pick;
-}
-
 const playHref = (w, band, I) =>
   `${BASE}/play?ids=${w.activities.join(",")}&t=${encodeURIComponent(I.S(`Road to ACCESS · Week ${w.n}`, `Camino a ACCESS · Semana ${w.n}`))}&grades=${band}`;
 
