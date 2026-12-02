@@ -72,3 +72,22 @@ The feature behind each was built so it works without the decision (local-only, 
 - State: only lab activities (`content/index.json` rows) and BCPSS Language Studio / Writing Lab items are offered as assignments, because those are the ones the student side already matches and marks done. TWR sets, Talk Table prompts, sentence-building packs and frames are linked as teaching resources but not assignable. The Scaffold Studio layer (`content/scaffold/release.json`, `studentRelease: false`) is not linked at all.
 - Options: (a) leave as is; (b) teach the class assignment list to recognise TWR set paths so completion marks work; (c) release the Scaffold Studio layer.
 - Recommendation: (a) until (b) is tested on student devices.
+
+## D-P1A-1. Compliance wording on the public privacy pages needs your or the district's review
+- State: `about/privacy.html` used to claim FERPA and COPPA "alignment" and prompt deletion, and the Practice Lab privacy page listed COPPA, FERPA and the Maryland Student Data Privacy Act as "practices" (including "data is deleted when asked" and "shown only to the student and their teacher", neither of which the code supports). Both now describe only what is stored and what is not, and say the page is not a legal compliance statement. `about/privacy-and-data` already said this. `tools/access-front-door.test.mjs` no longer requires the three law names (the old text was inaccurate); it still requires "not legal advice".
+- Options: (a) leave the pages factual; (b) have the district or counsel supply approved wording, then add it; (c) restore a compliance section only after a documented review.
+- Recommendation: (a) now. The questions for counsel are listed in `docs/language-page/privacy.md`.
+
+## D-P1A-2. Outside requests the map now lists
+- State: `/about/data-map/` lists every other website the pages contact. Besides what was already disclosed: Google Fonts on 5 pages (Practice Lab arcade, Family Jeopardy, two Lesson 3-2 simulator pages, Monster Math Academy CSS), a hard-coded Cloudflare Web Analytics script tag on `curriculum/ai-hub/index.html`, `api.qrserver.com` in 6 files (the two planner apps send a pairing link that carries a sync code), YouTube embeds, Hugging Face (opt-in local transcript), GeoGebra, Google sign-in in the planner apps, and public data APIs in the correlation activity. Nothing was removed or added in this pass.
+- Options: (a) accept and keep disclosing; (b) self-host the fonts and generate QR codes locally (no new service, removes two of the hosts); (c) remove the analytics tag from the AI hub page.
+- Recommendation: (b) and (c). Each is a small change per page; (b) touches the planner apps' pairing flow, so it needs a look at that flow first.
+
+## D-P1A-3. Spanish drafts added in the privacy work
+- State: Spanish sentences added to `about/privacy-and-data`, the Practice Lab privacy page and the short Spanish note on `/about/data-map/` are machine-assisted drafts. No native speaker has reviewed them. The data map page states that.
+- Recommendation: add these files to the next native-speaker review pass.
+
+## D-P1A-4. Three Workers the map cannot describe
+- State: `neft-school-hub-api`, `learning-studios` and `edupulse-gradebook-api` are called from this repository but their code and storage are not in it. The data map says "Not known" for their retention and deletion. Also not checked: whether `workbench-live`, `games-live` and the planner sync Workers are deployed, and how long `lti-worker` keeps launch records.
+- Options: (a) add their source to the repository or link to it so the map and the gate can cover them; (b) confirm each by hand and record the answer in `data/data-map.json`.
+- Recommendation: (b) the next time you open each Worker's dashboard.

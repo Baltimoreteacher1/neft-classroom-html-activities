@@ -6176,7 +6176,7 @@ Due May 31"></textarea>
           "data",
           "Your data & privacy",
           "",
-          `<p class="sub">Everything stays on your device unless you download a backup or turn on cloud sync. No accounts, no tracking.</p>`,
+          `<p class="sub">Everything stays on your device unless you download a backup, turn on cloud sync, connect Google, show a pairing QR code (made by api.qrserver.com) or use Study Pack. No accounts.</p>`,
         )
       );
     },
