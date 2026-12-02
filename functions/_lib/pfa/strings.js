@@ -82,7 +82,10 @@ export const UI = {
   pickLesson: { en: "Lesson", es: "Lección" },
   pickGo: { en: "Open the family guide", es: "Abrir la guía familiar" },
   langChoiceTitle: { en: "Which language would you like?", es: "¿En qué idioma prefieren?" },
-  langChoiceNote: { en: "You can change this any time at the top of the page.", es: "Pueden cambiarlo cuando quieran, en la parte de arriba de la página." },
+  langChoiceNote: {
+    en: "You can change this any time at the top of the page.",
+    es: "Pueden cambiarlo cuando quieran, en la parte de arriba de la página.",
+  },
   langChoiceBoth: { en: "English and Spanish together", es: "Inglés y español juntos" },
   langBoth: { en: "English and Spanish together", es: "Inglés y español juntos" },
   checkThinking: { en: "Compare with a model", es: "Comparar con un modelo" },

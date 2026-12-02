@@ -148,7 +148,13 @@ export function visualErrors(svg, after = "") {
     }
   }
   const id = svg.match(/aria-labelledby="([^"]+)"/)?.[1];
-  const name = id && after.match(new RegExp(`^<span class="sr" id="${id}"><span class="lang-en" lang="en">([^<]+)</span><span class="lang-es" lang="es">([^<]+)</span></span>`));
+  const name =
+    id &&
+    after.match(
+      new RegExp(
+        `^<span class="sr" id="${id}"><span class="lang-en" lang="en">([^<]+)</span><span class="lang-es" lang="es">([^<]+)</span></span>`,
+      ),
+    );
   if (!name) e.push("svg has no bilingual accessible name (EN + ES label span)");
   return e;
 }

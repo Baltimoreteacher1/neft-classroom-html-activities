@@ -126,7 +126,11 @@ R.tape = (s) => {
       const txt = (lang) =>
         rows
           .map((r) =>
-            r.parts.map((p) => (p.l && typeof p.l === "object" ? (p.l[lang] ?? p.l.en) : plain(p.l)) || p.v).join(" + "),
+            r.parts
+              .map(
+                (p) => (p.l && typeof p.l === "object" ? (p.l[lang] ?? p.l.en) : plain(p.l)) || p.v,
+              )
+              .join(" + "),
           )
           .join("; ");
       return A(s, `Tape diagram: ${txt("en")}`, `Diagrama de cinta: ${txt("es")}`);
@@ -434,11 +438,16 @@ R.polygon = (s) => {
   const mid = [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2];
   let body = `<polygon class="mv-shape mv-step" data-step="1" points="${pts.map((p) => p.join(",")).join(" ")}"/>`;
   body += `<g class="mv-step" data-step="2">${pts.map((p) => `<line class="mv-grid" x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}"/>`).join("")}<line class="mv-height" x1="${cx}" y1="${cy}" x2="${mid[0]}" y2="${mid[1]}"/>${tx(`a = ${s.a}`, cx + 6, cy - 40, 'class="mv-num"')}${tx(`s = ${s.s}`, mid[0] + 18, mid[1] - 8, 'class="mv-num"')}</g>`;
-  return frame(W, H, A(
+  return frame(
+    W,
+    H,
+    A(
       s,
       `Regular polygon with ${s.n} sides of ${s.s}, apothem ${s.a}`,
       `Polígono regular de ${s.n} lados de ${s.s}, apotema ${s.a}`,
-    ), body);
+    ),
+    body,
+  );
 };
 
 R.prism = (s) => {
@@ -454,7 +463,16 @@ R.prism = (s) => {
   const t = `M${x0},${y0 - Ht} l${D},${-D} h${L} l${-D},${D} Z`;
   const r = `M${x0 + L},${y0} l${D},${-D} v${-Ht} l${-D},${D} Z`;
   const body = `<path class="mv-face mv-step" data-step="1" d="${f}"/><path class="mv-face2 mv-step" data-step="2" d="${t}"/><path class="mv-face3 mv-step" data-step="3" d="${r}"/>${tx(`${s.l}${s.unit ? ` ${s.unit}` : ""}`, x0 + L / 2, y0 + 26, 'class="mv-num" text-anchor="middle"')}${tx(`${s.h}`, x0 - 12, y0 - Ht / 2, 'class="mv-num" text-anchor="end"')}${tx(`${s.w}`, x0 + L + D / 2 + 14, y0 - D / 2 + 4, 'class="mv-num"')}`;
-  return frame(W, H, A(s, `Rectangular prism ${s.l} by ${s.w} by ${s.h}`, `Prisma rectangular de ${s.l} por ${s.w} por ${s.h}`), body);
+  return frame(
+    W,
+    H,
+    A(
+      s,
+      `Rectangular prism ${s.l} by ${s.w} by ${s.h}`,
+      `Prisma rectangular de ${s.l} por ${s.w} por ${s.h}`,
+    ),
+    body,
+  );
 };
 
 R.net = (s) => {
@@ -503,10 +521,15 @@ R.net = (s) => {
     tx(`${s.l}`, x0 + w + l / 2, y0 + h / 2 + 6, 'class="mv-num" text-anchor="middle"') +
     tx(`${s.w}`, x0 + w / 2, y0 + h / 2 + 6, 'class="mv-num" text-anchor="middle"') +
     tx(`${s.h}`, x0 + w + l + w / 2, y0 + h / 2 + 6, 'class="mv-num" text-anchor="middle"');
-  return frame(W, H, {
+  return frame(
+    W,
+    H,
+    {
       en: `Net of a rectangular prism ${s.l} by ${s.w} by ${s.h}: six rectangles`,
       es: `Desarrollo de un prisma rectangular de ${s.l} por ${s.w} por ${s.h}: seis rectángulos`,
-    }, body);
+    },
+    body,
+  );
 };
 
 R.grid100 = (s) => {
@@ -561,7 +584,16 @@ R.bar1 = (s) => {
   for (let i = 0; i < s.d; i++)
     body += `<rect class="mv-part mv-step${i < s.n ? " is-shaded" : ""}" data-step="${i + 1}" x="${10 + i * pw}" y="10" width="${pw - 2}" height="50" rx="4"/>`;
   if (s.label) body += tx(`${s.n}/${s.d}`, W / 2, 86, 'class="mv-num" text-anchor="middle"');
-  return frame(W, 96, A(s, `Fraction bar: ${s.n} of ${s.d} parts shaded`, `Barra de fracciones: ${s.n} de ${s.d} partes sombreadas`), body);
+  return frame(
+    W,
+    96,
+    A(
+      s,
+      `Fraction bar: ${s.n} of ${s.d} parts shaded`,
+      `Barra de fracciones: ${s.n} de ${s.d} partes sombreadas`,
+    ),
+    body,
+  );
 };
 
 R.areaModel = (s) => {
@@ -585,7 +617,12 @@ R.balance = (s) => {
   const W = 520;
   const H = 220;
   const body = `<path class="mv-axis" d="M260,190 L240,215 h40 Z"/><line class="mv-axis" x1="260" y1="60" x2="260" y2="190"/><line class="mv-beam mv-step" data-step="1" x1="80" y1="60" x2="440" y2="60"/><g class="mv-step" data-step="2"><rect class="mv-pan" x="40" y="90" width="160" height="60" rx="10"/>${tx(s.left, 120, 128, 'class="mv-in" text-anchor="middle"')}<rect class="mv-pan" x="320" y="90" width="160" height="60" rx="10"/>${tx(s.right, 400, 128, 'class="mv-in" text-anchor="middle"')}</g><line class="mv-grid" x1="120" y1="60" x2="120" y2="90"/><line class="mv-grid" x1="400" y1="60" x2="400" y2="90"/>`;
-  return frame(W, H, { en: `Balance: ${s.left} = ${s.right}`, es: `Balanza: ${s.left} = ${s.right}` }, body);
+  return frame(
+    W,
+    H,
+    { en: `Balance: ${s.left} = ${s.right}`, es: `Balanza: ${s.left} = ${s.right}` },
+    body,
+  );
 };
 
 export const VISUAL_TYPES = Object.keys(R);

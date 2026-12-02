@@ -140,7 +140,13 @@ for (const spec of specs) {
       gens[spec] = { error: String(e.message).slice(0, 80) };
     }
   }
-  if (!gens[spec]) gens[spec] = { variants: stems.size, distinctAnswers: ans.size, untaggedDistractors: leakDistractorsUntagged, samples: n };
+  if (!gens[spec])
+    gens[spec] = {
+      variants: stems.size,
+      distinctAnswers: ans.size,
+      untaggedDistractors: leakDistractorsUntagged,
+      samples: n,
+    };
 }
 out.generators = {
   count: Object.keys(GENERATORS).length,
@@ -152,25 +158,31 @@ out.generators = {
 // 4. Translation consistency (lexicon check) ------------------------------------------------
 // EN term -> groups of acceptable ES renderings. A lesson that uses >1 group for one EN term is flagged.
 const LEX = {
-  "sparkling water": [/agua mineral/i, /agua con gas/i, /agua gaseosa/i, /soda/i, /agua carbonatada/i],
+  "sparkling water": [
+    /agua mineral/i,
+    /agua con gas/i,
+    /agua gaseosa/i,
+    /soda/i,
+    /agua carbonatada/i,
+  ],
   scoop: [/cucharada/i, /\bmedidas?\b/i, /cucharón|cucharones/i, /porci[oó]n/i, /bola/i],
   cup: [/\btazas?\b/i, /\bvasos?\b/i],
   recipe: [/receta/i],
   ratio: [/raz[oó]n/i, /proporci[oó]n/i],
-  "rate": [/\btasa\b/i, /\bvelocidad\b/i, /raz[oó]n/i],
+  rate: [/\btasa\b/i, /\bvelocidad\b/i, /raz[oó]n/i],
   "unit rate": [/tasa unitaria/i, /raz[oó]n unitaria/i, /tasa por unidad/i],
   percent: [/porcentaje/i, /por ciento/i],
-  "equivalent": [/equivalente/i],
+  equivalent: [/equivalente/i],
   fraction: [/fracci[oó]n/i],
   quotient: [/cociente/i],
   "tape diagram": [/diagrama de cinta/i, /cinta/i, /diagrama de barras/i],
   "double number line": [/recta num[eé]rica doble/i, /doble recta num[eé]rica/i],
   "ratio table": [/tabla de razones/i, /tabla de proporciones/i],
-  "juice": [/jugo/i, /zumo/i],
-  "pizza": [/pizza/i],
-  "dollar": [/d[oó]lar/i],
-  "student": [/estudiante/i, /alumno/i],
-  "mix": [/mezcla/i],
+  juice: [/jugo/i, /zumo/i],
+  pizza: [/pizza/i],
+  dollar: [/d[oó]lar/i],
+  student: [/estudiante/i, /alumno/i],
+  mix: [/mezcla/i],
 };
 function walkPairs(node, acc) {
   if (Array.isArray(node)) return node.forEach((n) => walkPairs(n, acc));
@@ -207,7 +219,8 @@ for (const id of lessons) {
 out.translation = { flagged: tconf.length, items: tconf.slice(0, 60) };
 
 // 5. Contexts: food-only runs ---------------------------------------------------------------
-const FOOD = /\b(recipe|cups?|juice|pizza|trail mix|lemonade|smoothie|cookies?|bak(e|ing)|flour|sugar|milk|cream|fruit|salad|soup|pancakes?|punch|snack|sandwich|scoops?)\b/i;
+const FOOD =
+  /\b(recipe|cups?|juice|pizza|trail mix|lemonade|smoothie|cookies?|bak(e|ing)|flour|sugar|milk|cream|fruit|salad|soup|pancakes?|punch|snack|sandwich|scoops?)\b/i;
 let foodHeavy = 0;
 let foodLessons = [];
 for (const id of lessons) {
@@ -226,7 +239,8 @@ const quoted = [];
 for (const id of lessons) {
   const d = load(`data/practice/${id}.json`);
   for (const p of d.problems)
-    if (p.type === "select" && /["“][^"”]+["”]/.test(p.prompt?.en || "")) quoted.push(`${p.id}: ${p.prompt.en}`);
+    if (p.type === "select" && /["“][^"”]+["”]/.test(p.prompt?.en || ""))
+      quoted.push(`${p.id}: ${p.prompt.en}`);
 }
 out.quotedCategoryStems = { count: quoted.length, items: quoted.slice(0, 25) };
 

@@ -10,7 +10,9 @@ const { pickThisWeek, weekBounds } = await import(
   pathToFileURL(join(ROOT, "functions/_lib/pfa/this-week.js")).href
 );
 const { calendarRows } = await import(pathToFileURL(join(ROOT, "scripts/pfa/calendar.mjs")).href);
-const rows = calendarRows(JSON.parse(readFileSync(join(ROOT, "data/pacing-baseline-2026-27.json"), "utf8")));
+const rows = calendarRows(
+  JSON.parse(readFileSync(join(ROOT, "data/pacing-baseline-2026-27.json"), "utf8")),
+);
 const pick = (d) => pickThisWeek(rows, d);
 
 // Dec 2 2026 is a Unit 6 review day: no new lesson, so the hero revisits Unit 6's latest lesson.
@@ -33,13 +35,18 @@ assert.deepEqual([pick("2026-08-24").mode, pick("2026-08-24").lesson], ["lesson"
 // Unit boundary 3 -> 4 and Thanksgiving week (no school Fri Nov 27; Mon-Tue are flex in Unit 6).
 for (const d of ["2026-10-08", "2026-10-09", "2026-11-04", "2026-11-05"]) {
   const x = pick(d);
-  assert.ok(x.mode === "lesson" && x.lesson, `${d} should resolve a lesson, got ${JSON.stringify(x)}`);
+  assert.ok(
+    x.mode === "lesson" && x.lesson,
+    `${d} should resolve a lesson, got ${JSON.stringify(x)}`,
+  );
 }
 // Outside the school year: nothing.
 assert.equal(pick("2026-07-15").mode, "none");
 assert.equal(pick("2027-07-15").mode, "none");
 // Every school day of the year resolves to something sensible: no throws, a lesson that exists.
-const core = new Set(JSON.parse(readFileSync(join(ROOT, "data/assignments.json"), "utf8")).lessons.map((l) => l.id));
+const core = new Set(
+  JSON.parse(readFileSync(join(ROOT, "data/assignments.json"), "utf8")).lessons.map((l) => l.id),
+);
 let checked = 0;
 for (const [d] of rows) {
   const x = pick(d);
@@ -50,5 +57,9 @@ for (const [d] of rows) {
 // Breaks: winter break week resolves to a lesson after the break, never a crash.
 const brk = pick("2026-12-24");
 assert.ok(["break", "lesson", "review"].includes(brk.mode), JSON.stringify(brk));
-assert.deepEqual(weekBounds("2026-12-06"), { start: "2026-12-07", end: "2026-12-11", ref: "2026-12-07" });
+assert.deepEqual(weekBounds("2026-12-06"), {
+  start: "2026-12-07",
+  end: "2026-12-11",
+  ref: "2026-12-07",
+});
 console.log(`PASS this-week — ${checked} school days resolved, boundaries and breaks checked.`);

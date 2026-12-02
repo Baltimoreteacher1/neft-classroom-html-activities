@@ -10,11 +10,15 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const out = resolve(process.argv[2] || "docs/family-practice-v2/before");
 const quick = process.argv.includes("--quick");
 mkdirSync(out, { recursive: true });
-const { chromium } = await import(pathToFileURL(join(ROOT, "node_modules/playwright/index.mjs")).href);
+const { chromium } = await import(
+  pathToFileURL(join(ROOT, "node_modules/playwright/index.mjs")).href
+);
 const { startServer } = await import(pathToFileURL(join(ROOT, "tools/pfa/serve.mjs")).href);
 const axeSrc = readFileSync(join(ROOT, "node_modules/axe-core/axe.min.js"), "utf8");
 const server = await startServer(4800 + Math.floor(Math.random() * 90));
-const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
+const browser = await chromium.launch(
+  process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
+);
 
 const WIDTHS = quick ? [375] : [375, 768, 1280];
 const LESSONS = ["3-1", "4-3", "5-7", "6-5", "7-5", "8-2", "2-8", "9-3"];
@@ -30,7 +34,10 @@ const pages = [
 const results = [];
 for (const lang of ["en", "es"]) {
   for (const w of WIDTHS) {
-    const ctx = await browser.newContext({ viewport: { width: w, height: w < 500 ? 812 : 900 }, deviceScaleFactor: 1 });
+    const ctx = await browser.newContext({
+      viewport: { width: w, height: w < 500 ? 812 : 900 },
+      deviceScaleFactor: 1,
+    });
     await ctx.addInitScript((l) => {
       try {
         localStorage.setItem("ewl_pfa_lang", JSON.stringify(l));
@@ -43,11 +50,17 @@ for (const lang of ["en", "es"]) {
         const t0 = Date.now();
         await page.goto(`${server.url}${path}?lang=${lang}`, { waitUntil: "load" });
         rec.loadMs = Date.now() - t0;
-        rec.overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+        rec.overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > innerWidth + 1,
+        );
         rec.docHeight = await page.evaluate(() => document.documentElement.scrollHeight);
         await page.addScriptTag({ content: axeSrc });
         const ax = await page.evaluate(async () =>
-          (await axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })).violations.map((v) => ({
+          (
+            await window.axe.run(document, {
+              runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+            })
+          ).violations.map((v) => ({
             id: v.id,
             impact: v.impact,
             n: v.nodes.length,
@@ -58,7 +71,8 @@ for (const lang of ["en", "es"]) {
         // Spanish-only English leak: visible text nodes that look English while lang=es
         if (lang === "es") {
           rec.enLeak = await page.evaluate(() => {
-            const EN = /\b(the|and|your|with|what|you|answer|show|hint|try|next|back|check|similar|problem)\b/i;
+            const EN =
+              /\b(the|and|your|with|what|you|answer|show|hint|try|next|back|check|similar|problem)\b/i;
             const hits = [];
             const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
             let n;
@@ -91,8 +105,15 @@ const tap = { steps: [] };
 const t0 = Date.now();
 await page.goto(`${server.url}/practice-hub/family/`, { waitUntil: "load" });
 tap.hubLoadMs = Date.now() - t0;
-tap.hubLinks = await page.evaluate(() => [...document.querySelectorAll("a")].filter((a) => a.offsetParent).map((a) => a.textContent.trim().slice(0, 50)).slice(0, 20));
-tap.hubFirstScreenText = await page.evaluate(() => document.querySelector("main")?.innerText.slice(0, 400));
+tap.hubLinks = await page.evaluate(() =>
+  [...document.querySelectorAll("a")]
+    .filter((a) => a.offsetParent)
+    .map((a) => a.textContent.trim().slice(0, 50))
+    .slice(0, 20),
+);
+tap.hubFirstScreenText = await page.evaluate(() =>
+  document.querySelector("main")?.innerText.slice(0, 400),
+);
 await page.close();
 await ctx.close();
 
@@ -104,7 +125,9 @@ const body = await hubRes.body();
 const hub = {
   htmlBytes: body.length,
   htmlGzipBytes: gzipSync(body).length,
-  loadMs: await wp.evaluate(() => Math.round(performance.timing.loadEventEnd - performance.timing.navigationStart)),
+  loadMs: await wp.evaluate(() =>
+    Math.round(performance.timing.loadEventEnd - performance.timing.navigationStart),
+  ),
   images: await wp.evaluate(() => document.images.length),
   links: await wp.evaluate(() => document.links.length),
   domNodes: await wp.evaluate(() => document.getElementsByTagName("*").length),
@@ -114,7 +137,11 @@ for (const id of ["family-hub"]) {
   const r = await (await fetch(`${server.url}/practice-hub/family/`)).text();
   hub.familyHubGzip = gzipSync(Buffer.from(r)).length;
 }
-for (const p of ["/lessons/3-1/practice", "/lessons/3-1/family-guide", "/practice-hub/family/unit-6"]) {
+for (const p of [
+  "/lessons/3-1/practice",
+  "/lessons/3-1/family-guide",
+  "/practice-hub/family/unit-6",
+]) {
   const r = await (await fetch(server.url + p)).text();
   hub[p] = { bytes: r.length, gzip: gzipSync(Buffer.from(r)).length };
 }
@@ -122,6 +149,12 @@ for (const p of ["/lessons/3-1/practice", "/lessons/3-1/family-guide", "/practic
 writeFileSync(join(out, "audit-browser.json"), JSON.stringify({ hub, tap, results }, null, 2));
 const bad = results.filter((r) => r.error || r.axe?.length || r.overflow);
 console.log(JSON.stringify({ pages: results.length, withProblems: bad.length, hub }, null, 1));
-for (const b of bad.slice(0, 20)) console.log(b.name, b.lang, b.w, b.error || JSON.stringify(b.axe) || (b.overflow ? "overflow" : ""));
+for (const b of bad.slice(0, 20))
+  console.log(
+    b.name,
+    b.lang,
+    b.w,
+    b.error || JSON.stringify(b.axe) || (b.overflow ? "overflow" : ""),
+  );
 await browser.close();
 await server.close();

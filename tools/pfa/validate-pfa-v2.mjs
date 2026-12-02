@@ -55,14 +55,13 @@ const T = [
 ];
 control(
   "glossary: two Spanish terms for one English term",
-  glossaryViolations(
-    { en: "2 cups of sparkling water", es: "2 tazas de agua mineral" },
-    T,
-  ).length === 1,
+  glossaryViolations({ en: "2 cups of sparkling water", es: "2 tazas de agua mineral" }, T)
+    .length === 1,
 );
 control(
   "glossary: zipped step arrays",
-  glossaryViolations({ en: ["Add sparkling water."], es: ["Agrega agua mineral."] }, T).length === 1,
+  glossaryViolations({ en: ["Add sparkling water."], es: ["Agrega agua mineral."] }, T).length ===
+    1,
 );
 control(
   "glossary: canonical term passes",
@@ -75,8 +74,10 @@ control(
 );
 control(
   "quoted category stem",
-  quotedCategoryStem({ type: "select", prompt: { en: 'Select ALL that belong in "Part-to-Part".' } }) &&
-    !quotedCategoryStem({ type: "select", prompt: { en: "Select all the even numbers." } }),
+  quotedCategoryStem({
+    type: "select",
+    prompt: { en: 'Select ALL that belong in "Part-to-Part".' },
+  }) && !quotedCategoryStem({ type: "select", prompt: { en: "Select all the even numbers." } }),
 );
 control(
   "food run",
@@ -94,10 +95,15 @@ const specs = new Map();
 for (const id of lessons) {
   const terms = loadGlossary(ROOT, id);
   const practice = json(`data/practice/${id}.json`);
-  const family = existsSync(join(ROOT, `data/family/${id}.json`)) ? json(`data/family/${id}.json`) : {};
+  const family = existsSync(join(ROOT, `data/family/${id}.json`))
+    ? json(`data/family/${id}.json`)
+    : {};
   for (const src of [practice, family])
     for (const v of glossaryViolations(src, terms))
-      fail("G1", `${id}: EN "${v.term}" must be "${v.want}", found /${v.from}/ in: ${v.es.slice(0, 90)}`);
+      fail(
+        "G1",
+        `${id}: EN "${v.term}" must be "${v.want}", found /${v.from}/ in: ${v.es.slice(0, 90)}`,
+      );
   bump("lessons glossary-checked");
   if (practice.similar) specs.set(practice.similar, [...(specs.get(practice.similar) || []), id]);
   for (const p of practice.problems) if (quotedCategoryStem(p)) quoted++;
@@ -107,7 +113,10 @@ for (const [spec, ids] of specs) {
   const terms = ids.flatMap((id) => loadGlossary(ROOT, id));
   for (let s = 1; s <= 40; s++) {
     for (const v of glossaryViolations(generate(spec, s * 7919), terms))
-      fail("G1", `generator ${spec} seed ${s * 7919}: EN "${v.term}" must be "${v.want}": ${v.es.slice(0, 80)}`);
+      fail(
+        "G1",
+        `generator ${spec} seed ${s * 7919}: EN "${v.term}" must be "${v.want}": ${v.es.slice(0, 80)}`,
+      );
     bump("generator outputs glossary-checked");
   }
 }
@@ -117,7 +126,9 @@ const budget = json("data/pfa-lint-budget.json");
 const check = (key, got) => {
   if (got > budget[key]) fail("L", `${key}: ${got} exceeds the ratchet ceiling ${budget[key]}`);
   if (got < budget[key])
-    console.log(`note: ${key} is ${got}, below the ceiling ${budget[key]}; lower data/pfa-lint-budget.json`);
+    console.log(
+      `note: ${key} is ${got}, below the ceiling ${budget[key]}; lower data/pfa-lint-budget.json`,
+    );
 };
 check("quotedCategoryStems", quoted);
 check("foodRuns", foodRunTotal);

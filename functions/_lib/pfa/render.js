@@ -743,7 +743,9 @@ export function renderFamilyIndex() {
 <section class="section no-print" aria-labelledby="another-h"><h2 id="another-h">${bi("anotherLesson")}</h2><div id="another-lesson"></div></section>
 <div class="unit-grid">${cards}</div>${renderModelGallery()}</main>`;
   const titles = Object.fromEntries(
-    MAP.lessons.filter((l) => FAMILY[l.id]).map((l) => [l.id, { ...(FAMILY[l.id].title), u: l.unit }]),
+    MAP.lessons
+      .filter((l) => FAMILY[l.id])
+      .map((l) => [l.id, { ...FAMILY[l.id].title, u: l.unit }]),
   );
   return shell({
     title: "Family practice at home · EduWonderLab",

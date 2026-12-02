@@ -200,7 +200,9 @@ test("the critical cache contains only first-route assets and the background set
     ...[...JSON.parse(announced[1]), ...JSON.parse(announced[2])].map((name) =>
       name.startsWith("/") ? name : map[`/access-practice-lab/src/${name}`],
     ),
-    ...[...shell.querySelectorAll('script[type="module"][src]')].map((node) => node.getAttribute("src")),
+    ...[...shell.querySelectorAll('script[type="module"][src]')].map((node) =>
+      node.getAttribute("src"),
+    ),
   ];
   const requiredExternalModules = ["/shared/class-platform/contract.js"];
   assert.ok(

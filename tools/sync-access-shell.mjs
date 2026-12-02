@@ -137,10 +137,7 @@ ${importEntries}
 // Deep links, other languages and every other route still preload the chain, as before. On the home route the
 // home view's own modules (a dynamic import in main.js) are announced too.
 const srcName = (url) => url.slice(`${BASE}/src/`.length);
-const srcUrls = [
-  ...staticUrls.filter((url) => url !== entryUrl).map(srcName),
-  ...sharedChain,
-];
+const srcUrls = [...staticUrls.filter((url) => url !== entryUrl).map(srcName), ...sharedChain];
 const homeAdds = [
   ...homeUrls.map(srcName),
   ...[...homeShared].filter((url) => !sharedChain.has(url)),

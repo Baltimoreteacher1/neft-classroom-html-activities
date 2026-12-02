@@ -3,9 +3,9 @@
 // scripts/pfa/build-pfa-bundle.mjs. Everything here is progressive: without it the hub is the plain
 // unit list. The date never leaves the device; nothing is stored except the language choice.
 
-import { pickThisWeek } from "./this-week.js";
-import { bi, h } from "./problem-view.js";
 import { runtime } from "./client-runtime.js";
+import { bi, h } from "./problem-view.js";
+import { pickThisWeek } from "./this-week.js";
 
 const hdoc = document;
 const hmHome = hdoc.getElementById("this-week");
@@ -59,7 +59,9 @@ function hmRenderPicker(d) {
   if (!host || !d.titles) return;
   const byUnit = {};
   for (const [id, t] of Object.entries(d.titles)) (byUnit[t.u] ||= []).push([id, t]);
-  const units = Object.keys(byUnit).map(Number).sort((a, b) => a - b);
+  const units = Object.keys(byUnit)
+    .map(Number)
+    .sort((a, b) => a - b);
   const unitSel = `<label for="pick-unit">${bi("pickUnit")}</label><select id="pick-unit"></select>`;
   host.innerHTML = `<div class="picker-row">${unitSel}<label for="pick-lesson">${bi("pickLesson")}</label><select id="pick-lesson"></select><a class="btn primary" id="pick-go" href="#">${bi("pickGo")}</a></div>`;
   const uSel = host.querySelector("#pick-unit");
@@ -70,7 +72,11 @@ function hmRenderPicker(d) {
     const word = runtime.lang() === "es" ? "Unidad" : "Unit";
     uSel.innerHTML = units.map((u) => `<option value="${u}">${word} ${u}</option>`).join("");
     uSel.value = keep;
-    lSel.innerHTML = byUnit[uSel.value].map(([id, t]) => `<option value="${h(id)}">${h(id)} · ${h(t[runtime.lang()] ?? t.en)}</option>`).join("");
+    lSel.innerHTML = byUnit[uSel.value]
+      .map(
+        ([id, t]) => `<option value="${h(id)}">${h(id)} · ${h(t[runtime.lang()] ?? t.en)}</option>`,
+      )
+      .join("");
     go.href = hmHref(lSel.value);
   };
   uSel.addEventListener("change", fill);

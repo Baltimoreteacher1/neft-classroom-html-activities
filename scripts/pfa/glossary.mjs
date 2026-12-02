@@ -51,7 +51,11 @@ function eachPair(node, fn) {
   if (typeof node.en === "string" && typeof node.es === "string") {
     const r = fn(node.en, node.es);
     if (typeof r === "string") node.es = r;
-  } else if (Array.isArray(node.en) && Array.isArray(node.es) && node.en.length === node.es.length) {
+  } else if (
+    Array.isArray(node.en) &&
+    Array.isArray(node.es) &&
+    node.en.length === node.es.length
+  ) {
     node.en.forEach((en, i) => {
       if (typeof en !== "string" || typeof node.es[i] !== "string") return;
       const r = fn(en, node.es[i]);
