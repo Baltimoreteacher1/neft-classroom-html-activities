@@ -9,6 +9,8 @@ import { DEMO_ROSTER, getLanguageMeta } from "../data/platformData.js";
 import { analyzeStudentRadar, generateDomainSprint } from "../services/intelligenceAdapter.js";
 import { STORAGE_KEYS, readStorage, sanitizeAlias, updateStorage } from "../services/storageService.js";
 import { openDrawer } from "../components/ui.js";
+import { readAudience } from "../../audience.js";
+import { resolveRole } from "../role.js";
 
 function scoreClass(val) {
   const n = Number(val) || 0;
@@ -43,6 +45,8 @@ function exportCsv(analyzed) {
 
 export async function render(ctx) {
   const store = readStorage(STORAGE_KEYS.RADAR);
+  const prefs = readStorage(STORAGE_KEYS.PREFS);
+  const role = resolveRole(prefs.role, readAudience());
   const rawStudents = Array.isArray(store.students) && store.students.length ? store.students : DEMO_ROSTER;
   const analyzed = rawStudents.map(analyzeStudentRadar);
   const filter = store.filter || "All";
@@ -51,15 +55,15 @@ export async function render(ctx) {
   const readyCount = analyzed.filter((s) => s.isReady).length;
 
   return {
-    title: "Reclassification Radar — ELL Lab",
+    title: "Language Practice Overview — ELL Lab",
     html: html`
       <section class="tlp-page">
         <header class="tlp-hero">
           <div>
-            <p class="tlp-eyebrow">Evidence & Family · Module 5 · K–8 Exit Readiness</p>
-            <h1>Reclassification Radar & 4-Week Sprints</h1>
+            <p class="tlp-eyebrow">Teacher planning · K–8 language practice</p>
+            <h1>Language Practice Overview & 4-Week Plans</h1>
             <p class="tlp-muted tlp-measure">
-              Spot Bubble Students within 0.5 points of exit (4.5), isolate each student's single bottleneck domain, and launch targeted 4-week K–8 micro-practice sprints. Stored locally with anonymized aliases only.
+              Review each learner's practice areas and open a four-week plan for one skill. This page uses practice indicators, not official WIDA scores or placement results. Entries stay on this device and should use aliases only.
             </p>
           </div>
           <div class="tlp-actions-row no-print">
@@ -69,18 +73,33 @@ export async function render(ctx) {
           </div>
         </header>
 
+        ${role === "teacher"
+          ? html`<details class="tlp-card">
+              <summary><strong>Teacher guide: choose a practice focus</strong></summary>
+              <ol>
+                <li>Start with the demo rows, or add an alias and practice indicators from your notes.</li>
+                <li>Choose a grade band to narrow the list. Compare Listening, Speaking, Reading, and Writing.</li>
+                <li>Select <strong>Open 4-week plan</strong> to get practice links for the learner's focus skill.</li>
+              </ol>
+              <p class="tlp-muted">The 4.5 reference is a planning aid in this practice tool. Use official assessment results and district guidance for placement decisions.</p>
+            </details>`
+          : html`<section class="tlp-pride-element" aria-label="Teacher planning page">
+              <strong>This page is for teacher planning.</strong>
+              <p class="tlp-muted" style="margin:0.35rem 0 0">Ask your teacher to choose a practice activity for you.</p>
+            </section>`}
+
 
         <div class="tlp-grid-3" style="margin-bottom:1.25rem">
           <div class="tlp-card">
-            <span class="tlp-eyebrow">Roster (K–8)</span>
-            <p class="tlp-tabular" style="font-size:1.75rem;font-weight:700;margin:0">${analyzed.length} <small class="tlp-muted" style="font-size:0.85rem">(${readyCount} exit ready)</small></p>
+            <span class="tlp-eyebrow">Learners in this view</span>
+            <p class="tlp-tabular" style="font-size:1.75rem;font-weight:700;margin:0">${analyzed.length} <small class="tlp-muted" style="font-size:0.85rem">(${readyCount} at or above the practice reference)</small></p>
           </div>
           <div class="tlp-card">
-            <span class="tlp-eyebrow">Bubble Students (≤ 0.5 to Exit)</span>
+            <span class="tlp-eyebrow">Within 0.5 of the 4.5 practice reference</span>
             <p class="tlp-tabular" style="font-size:1.75rem;font-weight:700;margin:0;color:var(--tlp-accent-ink)">${bubbleCount}</p>
           </div>
           <div class="tlp-card">
-            <span class="tlp-eyebrow">Target Exit Threshold</span>
+            <span class="tlp-eyebrow">Practice reference</span>
             <p class="tlp-tabular" style="font-size:1.75rem;font-weight:700;margin:0">4.5</p>
           </div>
         </div>
@@ -90,7 +109,7 @@ export async function render(ctx) {
             <div class="tlp-actions-row" role="group" aria-label="Filter roster">
               ${[
                 ["All", "All K–8"],
-                ["Bubble", "Bubble Only"],
+                ["Bubble", "Near reference"],
                 ["K-2", "Grades K–2"],
                 ["3-5", "Grades 3–5"],
                 ["6-8", "Grades 6–8"],
@@ -113,15 +132,15 @@ export async function render(ctx) {
               <thead>
                 <tr>
                   <th>Alias</th>
-                  <th>Gr</th>
-                  <th>L1</th>
-                  <th>L</th>
-                  <th>S</th>
-                  <th>R</th>
-                  <th>W</th>
-                  <th>Avg</th>
+                  <th>Grade</th>
+                  <th>Home language</th>
+                  <th>Listening</th>
+                  <th>Speaking</th>
+                  <th>Reading</th>
+                  <th>Writing</th>
+                  <th>Practice average</th>
                   <th>Status</th>
-                  <th>Bottleneck</th>
+                  <th>Practice focus</th>
                   <th class="no-print">Action</th>
                 </tr>
               </thead>
@@ -139,13 +158,13 @@ export async function render(ctx) {
                       <td class="tlp-tabular"><strong>${s.average}</strong></td>
                       <td>
                         <span class="tlp-badge ${s.isBubble ? "tlp-badge-accent" : s.isReady ? "tlp-badge-level-6" : "tlp-badge-level-2"}">
-                          ${s.status}
+                          ${s.isBubble ? "Near reference" : s.isReady ? "At or above reference" : "Keep practicing"}
                         </span>
                       </td>
                       <td><strong>${s.bottleneck.label}</strong> (${s.bottleneck.score})</td>
                       <td class="no-print">
                         <button type="button" class="tlp-btn tlp-btn-ghost" style="min-height:32px;padding:0.3rem 0.75rem;font-size:0.8rem" data-sprint-id="${s.id}">
-                          4-Wk Sprint
+                          Open 4-week plan
                         </button>
                       </td>
                     </tr>
@@ -157,11 +176,11 @@ export async function render(ctx) {
         </div>
 
         <div class="tlp-card no-print">
-          <h2 style="margin:0 0 0.75rem;font-size:1.15rem">Add Student (Anonymized Alias Only)</h2>
+          <h2 style="margin:0 0 0.75rem;font-size:1.15rem">Add a learner with an alias</h2>
           ${html`<form id="tlpAddStudentForm" class="tlp-grid-3">
                 <label class="tlp-field">
-                  <span>First Name + Initial</span>
-                  <input type="text" name="alias" required placeholder="e.g., Elena V." />
+                  <span>Alias</span>
+                  <input type="text" name="alias" required placeholder="e.g., Learner A" />
                 </label>
                 <label class="tlp-field">
                   <span>Grade (K–8)</span>
@@ -230,8 +249,8 @@ export async function render(ctx) {
           if (!student) return;
           const sprint = generateDomainSprint(student);
           openDrawer({
-            title: `4-Week ${sprint.bottleneckDomain} Sprint · ${sprint.studentAlias} (Gr ${student.grade})`,
-            subtitle: `Current ${sprint.bottleneckDomain}: ${sprint.currentScore} → Target ${sprint.targetThreshold}`,
+            title: `${sprint.bottleneckDomain} practice plan for ${sprint.studentAlias} (Grade ${student.grade})`,
+            subtitle: `Current practice indicator: ${sprint.currentScore} · Practice target: ${sprint.targetThreshold}`,
             bodyHtml: sprint.weeks
               .map(
                 (w) => `<div class="tlp-pride-element">

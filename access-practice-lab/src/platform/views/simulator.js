@@ -9,12 +9,15 @@ import { L1_AUDIO_CUES, SPEAKING_PROMPTS, getLanguageMeta } from "../data/platfo
 import { evaluateSpeakingResponse } from "../services/intelligenceAdapter.js";
 import { STORAGE_KEYS, readStorage, sanitizeAlias, updateStorage } from "../services/storageService.js";
 import { createStateMachine, STATES } from "../state/stateMachine.js";
+import { readAudience } from "../../audience.js";
+import { resolveRole } from "../role.js";
 
 export async function render(ctx) {
   const prefs = readStorage(STORAGE_KEYS.PREFS);
   const speakingStore = readStorage(STORAGE_KEYS.SPEAKING);
   const l1 = prefs.l1 || "es";
   const l1Meta = getLanguageMeta(l1);
+  const role = resolveRole(prefs.role, readAudience());
   const bandFilter = speakingStore.bandFilter || "All";
 
   const filteredPrompts =
@@ -37,7 +40,7 @@ export async function render(ctx) {
             <p class="tlp-eyebrow">Practice · Module 4 · K–8 Oral Rehearsal</p>
             <h1>Adaptive Speaking Simulator</h1>
             <p class="tlp-muted tlp-measure">
-              Rehearse academic speaking across K–8 prompts with measured scaffold lifelines. Audio stays strictly in browser memory and is never uploaded.
+              Read a question, say or type your answer, then use the feedback to choose one next step. Recordings stay on this device.
             </p>
           </div>
           ${l1 !== "en"
@@ -47,9 +50,29 @@ export async function render(ctx) {
             : ""}
         </header>
 
+        ${role === "teacher"
+          ? html`<details class="tlp-card">
+              <summary><strong>Teacher guide: model an answer</strong></summary>
+              <ol>
+                <li>Choose a grade band and prompt, then read it aloud or play it once.</li>
+                <li>Model a short answer. Show how a sentence starter or word bank can help a student add a detail.</li>
+                <li>Have students record or type their own answer, then review one piece of feedback together.</li>
+              </ol>
+              <p class="tlp-muted">The feedback is for practice. It is not an official WIDA score or placement.</p>
+            </details>`
+          : html`<section class="tlp-pride-element" aria-labelledby="tlpSimTaskTitle">
+              <h2 id="tlpSimTaskTitle">Try these steps</h2>
+              <ol>
+                <li>Choose a question and read it or press <strong>Hear prompt read aloud</strong>.</li>
+                <li>Say your answer or type it below. You can use a sentence starter or word bank.</li>
+                <li>Press <strong>Get feedback</strong>. Pick one suggestion to try next.</li>
+              </ol>
+              <p class="tlp-muted">You can load a sample answer to try the feedback. Clear it before writing your own.</p>
+            </section>`}
+
         <div class="tlp-card">
           <div class="tlp-actions-row" style="justify-content:space-between;margin-bottom:0.75rem">
-            <div class="tlp-actions-row" role="group" aria-label="Filter prompts by grade band">
+            <div class="tlp-actions-row" role="group" aria-label="Choose a grade band for prompts">
               ${["All", "K-2", "3-5", "6-8"].map(
                 (b) => html`<button
                   type="button"
@@ -86,31 +109,31 @@ export async function render(ctx) {
           </p>
 
           <div class="tlp-actions-row" style="margin-bottom:1rem">
-            <span class="tlp-muted" style="font-weight:600">Measured Lifelines:</span>
+            <span class="tlp-muted" style="font-weight:600">Need help? Choose one:</span>
             <button type="button" class="tlp-btn tlp-btn-ghost" data-lifeline="starter">Sentence Starter</button>
             <button type="button" class="tlp-btn tlp-btn-ghost" data-lifeline="wordbank">Word Bank</button>
-            <button type="button" class="tlp-btn tlp-btn-ghost" data-lifeline="replay">🔊 Replay Slowly (0.85×)</button>
+            <button type="button" class="tlp-btn tlp-btn-ghost" data-lifeline="replay">🔊 Hear it slowly</button>
           </div>
 
           <div id="tlpLifelineBox" class="tlp-pride-element" hidden style="margin-bottom:1rem"></div>
 
           <div class="tlp-actions-row" style="margin-bottom:0.85rem">
             <button type="button" class="tlp-btn tlp-btn-primary" id="tlpRecBtn">🎙️ Start Recording</button>
-            <button type="button" class="tlp-btn tlp-btn-ghost" id="tlpSimSampleBtn">Try Sample Response</button>
+            <button type="button" class="tlp-btn tlp-btn-ghost" id="tlpSimSampleBtn">Load sample answer</button>
             <span id="tlpWave" class="tlp-waveform" hidden aria-hidden="true"><span></span><span></span><span></span><span></span></span>
             <span id="tlpRecTimer" class="tlp-muted tlp-tabular" hidden>00:00</span>
-            <span id="tlpRecStatus" class="tlp-muted" role="status">Ready (or type/edit below if mic is unavailable)</span>
+            <span id="tlpRecStatus" class="tlp-muted" role="status">Ready. You can type if the microphone is unavailable.</span>
           </div>
 
           <audio id="tlpRecAudio" controls hidden style="width:100%;margin-bottom:0.85rem"></audio>
 
           <label class="tlp-field">
-            <span>Live Transcript / Spoken Draft</span>
-            <textarea id="tlpSimTranscript" rows="3" placeholder="Speak into your microphone or type your response here..."></textarea>
+            <span>Your answer (spoken words appear here)</span>
+            <textarea id="tlpSimTranscript" rows="3" placeholder="Say or type your answer here..."></textarea>
           </label>
 
           <div class="tlp-actions-row">
-            <button type="button" class="tlp-btn tlp-btn-primary" id="tlpSimEvalBtn">Evaluate Response</button>
+            <button type="button" class="tlp-btn tlp-btn-primary" id="tlpSimEvalBtn">Get feedback</button>
           </div>
         </div>
 
@@ -228,7 +251,7 @@ export async function render(ctx) {
       root.querySelector("#tlpSimSampleBtn")?.addEventListener("click", () => {
         machine.transition(STATES.ACTIVE);
         getTranscriptEl().value = currentPrompt.modelSample;
-        root.querySelector("#tlpRecStatus").textContent = "Sample response loaded—ready to evaluate.";
+        root.querySelector("#tlpRecStatus").textContent = "Sample answer loaded. Edit it or clear it before writing your own.";
       });
 
       const recBtn = root.querySelector("#tlpRecBtn");
@@ -323,11 +346,12 @@ export async function render(ctx) {
         fb.innerHTML = `
           <div class="tlp-actions-row" style="justify-content:space-between;margin-bottom:0.75rem">
             <div>
-              <span class="tlp-badge tlp-badge-level-${result.band} tlp-tabular">Practice Band ${result.band} / 6</span>
+              <span class="tlp-badge tlp-badge-level-${result.band} tlp-tabular">Practice indicator ${result.band} / 6</span>
               <span class="tlp-badge tlp-badge-accent">${esc(result.lifelineTier)}</span>
             </div>
             <span class="tlp-muted tlp-tabular">${result.wordCount} words</span>
           </div>
+          <p class="tlp-muted">Practice feedback only. This is not a WIDA score or placement.</p>
           <p style="margin:0.35rem 0"><strong>What worked:</strong> ${esc(result.praise)}</p>
           <p class="tlp-muted" style="margin:0.35rem 0 0.85rem"><strong>Next step:</strong> ${esc(result.nextStep)}</p>
           <div class="tlp-grid-3" style="margin-bottom:1rem">
@@ -336,7 +360,7 @@ export async function render(ctx) {
             ${dimCard("Completeness", result.dimensions.completeness)}
           </div>
           <details style="margin-bottom:1rem">
-            <summary style="cursor:pointer;font-weight:600;color:var(--tlp-accent-ink)">Compare with Level 5/6 Model Response</summary>
+            <summary style="cursor:pointer;font-weight:600;color:var(--tlp-accent-ink)">Compare with a sample answer</summary>
             <p class="tlp-pride-element" style="margin-top:0.5rem">${esc(currentPrompt.modelSample)}</p>
           </details>
           <div class="tlp-actions-row">

@@ -253,6 +253,16 @@ html, body {
   color: var(--tlp-accent-ink);
   border-color: color-mix(in srgb, var(--tlp-accent) 30%, transparent);
 }
+#tlpStudioSubnav a.tlp-tab:hover {
+  background: var(--tlp-surface-2);
+  color: var(--tlp-ink);
+}
+#tlpStudioSubnav a.tlp-tab[aria-current="page"] {
+  background: var(--tlp-accent-soft);
+  color: var(--tlp-accent-ink);
+  border-color: color-mix(in srgb, var(--tlp-accent) 35%, transparent);
+  box-shadow: inset 0 -2px 0 var(--tlp-accent);
+}
 
 /* Forms */
 .tlp-field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.85rem; }

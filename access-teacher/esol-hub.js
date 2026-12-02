@@ -79,7 +79,7 @@ export function widaDomainLinks(band = "6-8") {
   return WIDA_DOMAINS.map((d) => ({
     ...d,
     practiceHref: `${BASE}/${d.id}?grades=${encodeURIComponent(b)}`,
-    studioHref: early ? "" : d.studio,
+    studioHref: early ? "" : `${d.studio}?grades=${encodeURIComponent(b)}`,
   }));
 }
 
@@ -116,7 +116,7 @@ export function widaEssentials(band = "6-8") {
       id: "data-studio",
       label: "WIDA Data Studio",
       note: "Import ACCESS scores & class patterns",
-      href: "/access-teacher/predictive/",
+      href: `/access-teacher/predictive/?grades=${encodeURIComponent(b)}`,
       icon: "growth",
     },
   ];
@@ -140,7 +140,7 @@ export function justActivityLinks(band = "6-8") {
       group: "find",
       label: "Activities by Grade, Subject & Unit",
       note: "Pick K–8 grade, subject (ELA, Math, Science, SS), and unit.",
-      href: "/access-teacher/classroom/",
+      href: `/access-teacher/classroom/${q}`,
       icon: "classroom",
     },
     {
@@ -194,13 +194,15 @@ export function justActivityLinks(band = "6-8") {
   ];
 }
 
-export function dataAndClassToolLinks() {
+export function dataAndClassToolLinks(band = "6-8") {
+  const b = CONTENT_BANDS.includes(band) ? band : "6-8";
+  const q = `?grades=${encodeURIComponent(b)}`;
   return [
     {
       id: "data-studio",
       label: "WIDA Data Studio",
       note: "Import ACCESS scores, see class patterns, and plan next steps.",
-      href: "/access-teacher/predictive/",
+      href: `/access-teacher/predictive/${q}`,
       icon: "growth",
       accent: "is-primary",
     },
@@ -236,7 +238,7 @@ export function dataAndClassToolLinks() {
       id: "lesson-kit",
       label: "Today's Lesson Kit",
       note: "Sentence frames, word cards, and student links for any lesson.",
-      href: "/access-teacher/classroom/",
+      href: `/access-teacher/classroom/${q}`,
       icon: "writing",
     },
   ];
@@ -300,7 +302,7 @@ export function mountEsolHub(host) {
     const activities = justActivityLinks(band);
     const findActivities = activities.filter((a) => a.group === "find");
     const stationActivities = activities.filter((a) => a.group === "stations");
-    const dataTools = dataAndClassToolLinks();
+    const dataTools = dataAndClassToolLinks(band);
     const bandText = bandLabel(band);
     const accessPrepHubHref = `${BASE}/access-prep?grades=${encodeURIComponent(band)}`;
 
@@ -309,7 +311,7 @@ export function mountEsolHub(host) {
         <div class="eh-band-meta">
           <span class="eh-band-kicker">Choose your grade band</span>
           <strong class="eh-band-current">${bandText}</strong>
-          <span class="eh-band-hint">Tap a grade. Every tool and activity below changes to match.</span>
+          <span class="eh-band-hint">Choose a band. WIDA practice, studios, and lesson links will use it.</span>
         </div>
         <div class="band-switch" role="group" aria-label="Grade band for WIDA materials and activities">
           ${CONTENT_BANDS.map(
@@ -324,6 +326,7 @@ export function mountEsolHub(host) {
             </button>`,
           )}
         </div>
+        <span class="visually-hidden" role="status" aria-live="polite">Grade band: ${bandText}</span>
       </div>
 
       <div class="eh-pillars" role="tablist" aria-label="ESOL teacher workspace areas">
@@ -453,7 +456,7 @@ export function mountEsolHub(host) {
             <h2 id="ehDataTitle">WIDA Data &amp; Class Tools</h2>
             <p>Analyze ACCESS scores, run live classes, review student work, and build custom printables.</p>
           </div>
-          <a class="btn btn-primary" href="/access-teacher/predictive/">
+          <a class="btn btn-primary" href="/access-teacher/predictive/?grades=${encodeURIComponent(band)}">
             ${icon("growth")} Open WIDA Data Studio →
           </a>
         </div>

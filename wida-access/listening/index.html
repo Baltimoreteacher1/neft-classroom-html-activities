@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Original WIDA ACCESS-style Listening practice: audio scenario selectors, 20 domain tasks with pictures, and comprehension checks. Practice only, not an official WIDA or ACCESS test."
+      content="Listening practice with classroom messages, pictures, vocabulary support, and comprehension checks. Practice only, not an official WIDA or ACCESS test."
     />
     <title>WIDA ACCESS Listening Practice Studio | Neft Hub</title>
 
@@ -222,6 +222,7 @@
         font-weight: 700;
         color: var(--navy-deep);
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 10px;
         margin: 0;
@@ -250,6 +251,97 @@
         max-width: 100%;
         height: auto;
       }
+
+      .listening-steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin: 18px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .listening-steps li {
+        padding: 12px 14px;
+        border: 1px solid var(--line-muted);
+        border-radius: var(--radius-field);
+        background: var(--white);
+        line-height: 1.4;
+      }
+      .listening-steps strong { display: block; color: var(--navy-deep); }
+      .model-tools { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+      .task-stepper { display:grid; gap:8px; }
+      .task-stepper span { text-align:center; color:var(--slate-muted); font-size:.9rem; font-weight:700; }
+      .visual-zoom-btn {
+        min-height: 44px;
+        padding: 9px 14px;
+        border: 1px solid var(--primary);
+        border-radius: var(--radius-field);
+        background: var(--white);
+        color: var(--primary-dark);
+        font: 700 0.9rem var(--font-outfit);
+        cursor: pointer;
+      }
+      .visual-zoom-btn:hover { background: var(--primary-light); }
+      .visual-lightbox {
+        width: min(92vw, 920px);
+        max-width: 92vw;
+        max-height: 90vh;
+        padding: clamp(16px, 3vw, 28px);
+        border: 1px solid var(--line-muted);
+        border-radius: var(--radius-premium);
+        background: var(--white);
+        color: var(--slate-ink);
+        box-shadow: 0 24px 80px rgba(11, 31, 51, .28);
+      }
+      .visual-lightbox::backdrop { background: rgba(11, 31, 51, .72); }
+      .visual-lightbox-head { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+      .visual-lightbox-head h2 { margin:0; font-size:1.15rem; }
+      .visual-lightbox figure { margin:18px 0 0; text-align:center; }
+      .visual-lightbox svg { display:block; width:auto; height:auto; max-width:100%; max-height:68vh; margin:auto; }
+      .visual-lightbox figcaption { margin-top:12px; color:var(--slate-muted); }
+      .pm-image-enlarge { display:block; margin:8px auto 0; min-height:40px; border:1px solid #64748b; border-radius:8px; padding:8px 12px; background:#fff; color:#17324d; font-weight:700; cursor:pointer; }
+      .pm-image-enlarge:focus-visible { outline:3px solid #f59e0b; outline-offset:2px; }
+      .pm-pic-choice { display:flex; flex-direction:column; align-items:stretch; }
+      .pm-pic-choice .pm-pic-opt { width:100%; }
+
+      .vocab-lang-selector { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+      .vocab-lang-selector .scaffold-title { margin:0 auto 0 0 !important; }
+      .lang-chip {
+        min-width:48px;
+        min-height:44px;
+        padding:7px 12px;
+        border:1px solid var(--line-muted);
+        border-radius:var(--radius-field);
+        background:var(--white);
+        color:var(--slate-ink);
+        font:700 .9rem var(--font-outfit);
+        cursor:pointer;
+      }
+      .lang-chip.active { border-color:var(--primary); background:var(--primary); color:var(--white); }
+      .chip-container { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:9px; margin-top:12px; }
+      .vocab-card {
+        min-height:58px;
+        padding:10px 12px;
+        border:1px solid var(--line-muted);
+        border-radius:var(--radius-field);
+        background:var(--white);
+        color:var(--slate-ink);
+        font:700 1rem var(--font-outfit);
+        text-align:left;
+        cursor:pointer;
+      }
+      .vocab-card::after { content:"See meaning"; display:block; margin-top:3px; color:var(--slate-muted); font-size:.74rem; font-weight:500; }
+      .vocab-card:hover, .vocab-card[aria-pressed="true"] { border-color:var(--primary); background:var(--primary-light); }
+      .vocab-card:focus-visible, .lang-chip:focus-visible, .visual-zoom-btn:focus-visible { outline:3px solid #f59e0b; outline-offset:2px; }
+      #vocabDetailCard { line-height:1.55; }
+      #vocabDetailCard[hidden] { display:none !important; }
+      .vocab-support-note { margin:8px 0 0; color:var(--slate-muted); font-size:.88rem; }
+      .grade-change-link { display:inline-flex; align-items:center; min-height:44px; margin-top:-12px; font-weight:700; color:var(--primary-dark); text-underline-offset:3px; }
+      .rubric-criterion select { min-height:44px; }
+      .nt-pe-bar { position:static !important; bottom:auto !important; left:auto !important; right:auto !important; z-index:auto !important; margin:16px 0 0; box-shadow:none !important; }
+      #nsr-root { position:static !important; width:100%; margin:16px auto; padding:0 12px; }
+      #mwb-launcher, button[onclick="toggleDiagnostics()"] { display:none !important; }
+      body { padding-bottom:0 !important; }
 
       /* Clickable Warm-Up Popup */
       .warmup-bubble {
@@ -311,6 +403,7 @@
         align-items: center;
         gap: 6px;
       }
+      #domainTag { font-size:.75rem !important; letter-spacing:0; white-space:normal; }
 
       .sim-prompt-box {
         font-size: 1.05rem;
@@ -1228,6 +1321,17 @@
         .pm-shell {
           padding: 18px;
         }
+        .listening-steps { grid-template-columns:1fr; }
+        .hero.compact-hero { padding:22px 18px; }
+        .hero.compact-hero h1 { font-size:clamp(1.75rem,8vw,2.25rem) !important; line-height:1.12; }
+        .streak-pill, .xp-pill { color:var(--slate-ink) !important; background:var(--white) !important; border:1px solid var(--line-muted) !important; }
+        .model-viewport { min-height:220px; padding:12px; }
+        .glass-panel { padding:18px; }
+        .listening-sim-box { padding:16px; }
+        .rate-controls { flex-wrap:wrap; }
+        .checklist-grid { grid-template-columns:1fr; }
+        .pm-pic-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .pm-shell { padding:16px; }
       }
 
       @media print {
@@ -1263,11 +1367,22 @@
       @media (max-width: 1080px) {
         .studio-shell {
           grid-template-columns: 1fr;
+          width:100%;
+          max-width:100vw;
+          min-width:0;
         }
+        .canvas-layout, .sidebar-wrapper { min-width:0; }
         .sidebar-wrapper {
           position: static;
-          max-height: 220px;
+          max-height: none;
+          overflow: visible;
         }
+        #allTasks { margin-top:8px; }
+        #allTasks summary { min-height:44px; padding:10px 12px; cursor:pointer; font-weight:700; color:var(--primary-dark); }
+        #allTasks[open] nav { max-height:280px; overflow:auto; padding:6px; border:1px solid var(--line-muted); border-radius:8px; }
+        .panel-meta { align-items:flex-start; flex-wrap:wrap; gap:8px; }
+        .panel-meta h3 { flex:1 1 100%; }
+        .panel-meta #questStatusBadge { margin-left:auto; }
         .canvas-layout {
           grid-template-columns: 1fr;
         }
@@ -1319,10 +1434,14 @@
               ACCESS Listening Practice Studio
             </h1>
             <p class="hero-copy" style="max-width: 800px">
-              Comprehensive 20-task academic listening studio. Features variable
-              speech rates, interactive SVGs, and responsive self-checks with
-              detailed explanatory feedback.
+              Listen to a short classroom message, use the picture, and answer one question. Choose a task, listen at a comfortable speed, and replay it whenever you need.
             </p>
+            <ol class="listening-steps" aria-label="How to use this listening activity">
+              <li><strong>1. Look</strong>Choose a picture and explore it.</li>
+              <li><strong>2. Listen</strong>Play the message. You can replay it.</li>
+              <li><strong>3. Answer</strong>Use what you heard to answer.</li>
+            </ol>
+            <p class="vocab-support-note"><strong>For teachers:</strong> Model one task on a projector: point to a picture clue, play the message, then think aloud about one answer.</p>
           </div>
           <div style="display: flex; gap: 8px">
             <div
@@ -1365,7 +1484,6 @@
               class="action-btn btn-outline-white"
               style="color: var(--slate-ink); border-color: var(--line-muted)"
               onclick="toggleDiagnostics()"
-              aria-label="Launch diagnostics console"
             >
               📊 Run Diagnostics
             </button>
@@ -1378,38 +1496,48 @@
         <!-- Sidebar Concept Selector -->
         <aside class="sidebar-wrapper" aria-label="Listening Selector">
           <div class="brand-block">
-            <h2>🎧 Listening Tiers</h2>
-            <p>Task Selectors</p>
+            <h2>🎧 Choose a listening task</h2>
+            <p>Pick one topic, then move through the steps.</p>
           </div>
 
           <div
             class="tier-switcher"
             role="group"
-            aria-label="Domain Tier Swapper"
+            aria-label="Choose language support level"
           >
             <button
               class="tier-btn active"
               id="btnTierA"
               onclick="setStudioTier('A')"
-              aria-label="Tier A (1.0-2.7)"
             >
-              Tier A (1.0-2.7)
+              Tier A · More support (1.0–2.7)
             </button>
             <button
               class="tier-btn"
               id="btnTierB"
               onclick="setStudioTier('B')"
-              aria-label="Tier B (2.7-5.0)"
             >
-              Tier B (2.7-5.0)
+              Tier B · More challenge (2.7–5.0)
             </button>
           </div>
 
+          <p class="vocab-support-note">Tier A and B change language support. They are not grade levels or WIDA scores.</p>
+          <a class="grade-change-link" id="gradeBandLink" href="/access-teacher/?grades=2-3">Change grade band in the Teacher ESOL Hub</a>
+
+          <div class="task-stepper" aria-label="Move between listening tasks">
+            <button class="visual-zoom-btn" type="button" id="listenPrevTask">← Previous task</button>
+            <span id="listenTaskCount" role="status" aria-live="polite">Task 1 of 20</span>
+            <button class="visual-zoom-btn" type="button" id="listenNextTask">Next task →</button>
+          </div>
+
+          <details id="allTasks">
+            <summary>Browse all 20 listening tasks</summary>
           <nav
             class="concept-catalog"
             id="sidebarNav"
             aria-label="Tasks List"
           ></nav>
+          </details>
         </aside>
 
         <!-- Main Interactive Workstation Area -->
@@ -1417,17 +1545,17 @@
           <!-- Left Side: Interactive SVG Model Visualizer -->
           <div class="glass-panel">
             <div class="panel-meta">
-              <h3>
-                🎨 Visualizer Deck
+            <h3>
+                🖼️ Look at the picture
                 <span
                   id="domainTag"
                   class="admin-pill"
-                  style="font-size: 0.64rem"
                   >Social & Instructional</span
                 >
               </h3>
               <span class="admin-pill" id="questStatusBadge">Active</span>
             </div>
+            <h4 id="currentTaskHeading" tabindex="-1" aria-live="polite">Listening task</h4>
 
             <!-- Active Visual Quest Instruction -->
             <div
@@ -1445,11 +1573,15 @@
               🎯 Quest: Loading...
             </div>
 
+            <div class="model-tools">
+              <button class="visual-zoom-btn" type="button" id="modelZoomBtn" aria-haspopup="dialog">Enlarge picture</button>
+            </div>
+
             <div
               class="model-viewport"
               id="modelCanvas"
-              role="img"
-              aria-label="Interactive diagram models viewport"
+              role="group"
+              aria-label="Picture for the selected listening task"
             >
               <!-- Dynamically injected active SVG diagrams -->
             </div>
@@ -1463,21 +1595,20 @@
                 <span
                   class="scaffold-title"
                   style="margin-right: auto; align-self: center"
-                  >📚 Vocabulary Dictionary</span
+                  >📚 Words for this task</span
                 >
-                <button class="lang-chip active" data-lang="en">EN</button>
-                <button class="lang-chip" data-lang="es">ES</button>
-                <button class="lang-chip" data-lang="ar">AR</button>
-                <button class="lang-chip" data-lang="vi">VI</button>
+                <button class="lang-chip active" type="button" data-lang="en" aria-pressed="true">English</button>
+                <button class="lang-chip" type="button" data-lang="es" aria-pressed="false">Español</button>
               </div>
+              <p class="vocab-support-note">Choose a word to see a short meaning and syllable guide. Switch languages for a translation, then press the speaker to hear the word.</p>
               <div class="chip-container" id="wordWallContainer">
                 <!-- Dynamically mapped academic vocabulary chips -->
               </div>
 
               <div
                 id="vocabDetailCard"
+                hidden
                 style="
-                  display: none;
                   padding: 12px;
                   background: var(--bg-canvas);
                   border-radius: 6px;
@@ -1496,18 +1627,19 @@
                 >
                   <strong
                     id="vocabDetailWord"
-                    style="font-size: 0.95rem; color: var(--primary)"
+                    style="font-size: 1.05rem; color: var(--primary)"
                   ></strong>
-                  <button class="rate-btn" id="vocabSpeakBtn">
-                    🔊 Pronounce Slow
+                  <button class="rate-btn" type="button" id="vocabSpeakBtn">
+                    🔊 Hear the word
                   </button>
                 </div>
                 <div>
-                  <strong>Syllables:</strong>
+                  <strong>Say it in parts:</strong>
                   <span id="vocabDetailSyllables"></span>
                 </div>
+              <p id="vocabDetailDefinition" style="margin:6px 0 0"></p>
                 <div style="margin-top: 4px">
-                  <strong>Translation:</strong>
+                  <strong id="vocabTranslationLabel">Translation:</strong>
                   <span id="vocabDetailTranslation"></span>
                 </div>
               </div>
@@ -1517,13 +1649,13 @@
           <!-- Right Side: Audio Player & Comprehension Quiz Checks -->
           <div class="glass-panel" style="gap: 20px">
             <div class="panel-meta">
-              <h3>🔊 Auditory Audio Deck</h3>
+              <h3>🔊 Listen to the message</h3>
             </div>
 
             <!-- Playback and Rate Speed panel -->
             <div class="listening-sim-box">
               <div class="sim-header">
-                <div class="admin-pill">🎧 Audio Scenario</div>
+                <div class="admin-pill">🎧 Classroom message</div>
                 <div class="rate-controls">
                   <span
                     style="
@@ -1560,7 +1692,7 @@
 
               <!-- Speech prompt reader box -->
               <div class="sim-prompt-box" id="promptTextBox">
-                Click "Play Scenario" to listen to the academic description.
+                Press “Play message.” Listen once, then replay at a speed that feels comfortable.
               </div>
 
               <div style="display: flex; gap: 10px">
@@ -1570,7 +1702,7 @@
                   onclick="speakListeningScenario()"
                   style="flex: 1; justify-content: center"
                 >
-                  🔊 Play Scenario
+                  🔊 Play message
                 </button>
                 <button
                   class="action-btn btn-outline-white"
@@ -1590,24 +1722,24 @@
             <!-- Checklist visual cues card -->
             <div class="checklist-card">
               <span class="checklist-title"
-                >📋 Listening Practice Checklist</span
+                >📋 Your listening steps</span
               >
               <div class="checklist-grid">
                 <div class="checklist-item" id="chkQuest">
                   <span class="checklist-icon" id="chkQuestIcon">⚪</span>
-                  <span>🎨 SVG Quest Complete</span>
+                  <span>🖼️ I explored the picture</span>
                 </div>
                 <div class="checklist-item" id="chkListen">
                   <span class="checklist-icon" id="chkListenIcon">⚪</span>
-                  <span>🔊 Scenario Listened</span>
+                  <span>🔊 I listened to the message</span>
                 </div>
                 <div class="checklist-item" id="chkQuiz">
                   <span class="checklist-icon" id="chkQuizIcon">⚪</span>
-                  <span>🎯 Comprehension Checked</span>
+                  <span>🎯 I answered the question</span>
                 </div>
                 <div class="checklist-item" id="chkRubric">
                   <span class="checklist-icon" id="chkRubricIcon">⚪</span>
-                  <span>🏆 Diagnostic Self-Scored</span>
+                  <span>💭 I reflected on my strategy</span>
                 </div>
               </div>
             </div>
@@ -1625,64 +1757,62 @@
             <!-- WIDA Diagnostic Listening Strategy Scorer -->
             <div class="rubric-box">
               <div class="rubric-header">
-                <h4>🏆 Diagnostic Strategy Coach</h4>
-                <span class="rubric-badge" id="liveELPBadge"
-                  >ELP 1.0 (Entering)</span
+              <h4>💭 Optional listening reflection</h4>
+                <span class="rubric-badge" id="reflectionStatus"
+                  >Practice reflection · no WIDA score</span
                 >
               </div>
 
               <p
                 style="font-size: 0.78rem; color: var(--slate-muted); margin: 0"
               >
-                Evaluate your listening strategy and click
-                <strong>Self-Score</strong> to generate custom feedback to boost
-                your comprehension skills!
+                Think about what helped you understand the message. This practice reflection is not a WIDA proficiency score.
               </p>
 
               <div class="rubric-grid">
                 <div class="rubric-criterion">
-                  <label for="rubricAcoustic">Auditory Decoding</label>
+                  <label for="rubricAcoustic">How easy was it to hear the words?</label>
                   <select
                     id="rubricAcoustic"
-                    onchange="calculateListeningELP()"
+                    onchange="updateListeningReflection()"
                   >
                     <option value="1">
-                      1 - Needs support with single words
+                      1 - I needed help hearing key words
                     </option>
-                    <option value="2">2 - Understands simple phrases</option>
+                    <option value="2">2 - I heard some words and short phrases</option>
                     <option value="3" selected>
-                      3 - Grasps sentence details
+                      3 - I understood most of the message
                     </option>
                     <option value="4">
-                      4 - Understands connected discourse
+                      4 - I understood the message and details
                     </option>
                   </select>
                 </div>
                 <div class="rubric-criterion">
-                  <label for="rubricContext">Visual Scanning</label>
-                  <select id="rubricContext" onchange="calculateListeningELP()">
-                    <option value="1">1 - Misses diagram keys</option>
-                    <option value="2">2 - Links labels to objects</option>
+                  <label for="rubricContext">How did the picture help?</label>
+                  <select id="rubricContext" onchange="updateListeningReflection()">
+                    <option value="1">1 - I needed help using the picture</option>
+                    <option value="2">2 - I matched a word to a picture</option>
                     <option value="3" selected>
-                      3 - Connects details to the diagram
+                      3 - I used picture clues to understand
                     </option>
-                    <option value="4">4 - Integrates maps & timelines</option>
+                    <option value="4">4 - I connected picture clues and the message</option>
                   </select>
                 </div>
                 <div class="rubric-criterion">
-                  <label for="rubricIntegration">Cognitive Speed</label>
+                  <label for="rubricIntegration">What listening speed worked for you?</label>
                   <select
                     id="rubricIntegration"
-                    onchange="calculateListeningELP()"
+                    onchange="updateListeningReflection()"
                   >
                     <option value="1">
-                      1 - Requires extreme slow down (0.6x)
+                      1 - Slow (0.6×) helped me
                     </option>
-                    <option value="2">2 - Prefers moderate speed (0.8x)</option>
+                    <option value="2">2 - Medium (0.8×) worked best
                     <option value="3" selected>
-                      3 - Comfortable at normal rate
+                      3 - Normal (1×) worked well
                     </option>
-                    <option value="4">4 - Catches high-speed speech</option>
+                    <option value="4">4 - I was ready for a faster challenge</option>
                   </select>
                 </div>
               </div>
@@ -1802,12 +1932,20 @@
       </div>
 
       <footer>
-        <p>
-          &copy; 2026 Graceland Park / O'Donnell Heights School #240. Built for
-          student engagement.
-        </p>
+          <p>Practice activity · This is not an official WIDA test or score.</p>
       </footer>
     </main>
+
+    <dialog class="visual-lightbox" id="visualLightbox" aria-labelledby="visualLightboxTitle" aria-describedby="visualLightboxCaption">
+      <div class="visual-lightbox-head">
+        <h2 id="visualLightboxTitle">Picture enlarged</h2>
+        <button class="visual-zoom-btn" id="visualLightboxClose" type="button">Close picture</button>
+      </div>
+      <figure>
+        <div id="visualLightboxContent"></div>
+        <figcaption id="visualLightboxCaption"></figcaption>
+      </figure>
+    </dialog>
 
     <script>
       // Dictionary mapping references
@@ -1899,6 +2037,26 @@
         activity: { es: "actividad", ar: "نشاط", vi: "hoạt động" },
         choice: { es: "elección", ar: "اختيار", vi: "lựa chọn" },
         chance: { es: "oportunidad", ar: "فرصة", vi: "cơ hội" },
+      };
+
+      const VOCAB_DEFINITIONS = {
+        apple: "A round fruit that grows on a tree.", milk: "A drink that comes from cows or other mammals.", sandwich: "Food held between two pieces of bread.", tray: "A flat dish used to carry food.",
+        reading: "Looking at words and understanding what they say.", progress: "How much of a task someone has finished.", chapter: "One section of a longer book.", goal: "Something you plan to do or reach.",
+        ocean: "A very large body of salty water.", condensation: "When water vapor cools and becomes liquid drops.", evaporation: "When liquid water warms and becomes water vapor.", cloud: "A group of tiny water drops or ice crystals in the sky.",
+        map: "A drawing that shows places and where they are.", location: "The place where something is.", direction: "The way to go, such as north or left.", neighborhood: "An area where people live near one another.",
+        balance: "A state where two sides are level or equal.", weight: "How heavy an object is.", heavy: "Having a lot of weight.", compare: "To look at two or more things and notice how they are alike or different.",
+        survey: "A set of questions used to collect people's answers.", favorite: "The one someone likes best.", weather: "What the air and sky are like, such as sunny, windy, or rainy.", chart: "A visual way to organize or compare information.",
+        garden: "A place where people grow plants.", section: "One part of a larger whole.", vegetable: "A plant or part of a plant that people eat.", plant: "A living thing that grows in soil or water and needs light.",
+        practice: "Doing something again to improve.", effort: "The work someone puts into a task.", strategy: "A plan for how to do something.", data: "Facts or numbers collected to answer a question.",
+        comparison: "A statement about how things are alike or different.", total: "The whole amount after parts are counted together.", recipe: "Directions for making food.", ingredient: "One food used to make a recipe.", flour: "A fine powder used in foods such as bread.",
+        carbon: "An element found in living things and in the air.", oxygen: "A gas in the air that people and animals breathe.", chlorophyll: "The green material in leaves that helps plants use sunlight.", energy: "The power needed to move or make a change.",
+        timeline: "A line or chart that shows events in time order.", interval: "The amount of time or space between two points.", chronological: "Arranged in the order that events happened.", period: "A length of time.",
+        box: "A container with sides and a bottom.", pack: "To put things into a container for carrying or moving.", stack: "A group of things placed one on top of another.", layer: "One level or sheet in a group of levels.",
+        trophic: "Related to how energy moves from one living thing to another in a food chain.", consumer: "A living thing that gets energy by eating plants or animals.", producer: "A living thing, such as a plant, that makes its own food.", transfer: "To move something from one place or thing to another.",
+        temperature: "A measure of how hot or cold something is.", degree: "A unit used to measure temperature or an angle.", freezing: "Changing from liquid to solid because of cold.", scale: "A tool for measuring weight, or the numbers used to compare size or distance.",
+        friction: "A force that slows movement when two surfaces rub together.", legend: "A key that explains the symbols on a map or chart.", distance: "How far apart two places are.", gravity: "The force that pulls objects toward Earth.", slope: "How steep a line or surface is.", speed: "How fast something moves.",
+        legislative: "Related to a group that makes laws.", executive: "Related to a leader or group that carries out laws.", judicial: "Related to courts and decisions about laws.", checks: "Ways branches of government limit one another's power.",
+        proposal: "A plan or idea offered for others to consider.", request: "Something someone asks for.", collaborative: "Done by people working together.", benefits: "Helpful results or advantages.", wheel: "A round part that turns around a center.", activity: "Something a person does.", choice: "One thing selected from two or more options.", chance: "The possibility that something may happen.",
       };
 
       const SYLLABLE_MAP = {
@@ -2755,20 +2913,20 @@
           <rect x="70" y="70" width="120" height="100" rx="8" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2" style="cursor:pointer;" onclick="tapListeningObject('sandwich', 'Sandwich is grains and proteins. High calorie fuels!')" />
           <polygon points="80,150 130,80 180,150" fill="#f59e0b" opacity="0.8" style="pointer-events:none;" />
           <polygon points="90,150 130,95 170,150" fill="#b45309" style="pointer-events:none;" />
-          <text x="130" y="163" text-anchor="middle" font-size="10" font-weight="900" fill="var(--slate-muted)">Sandwich</text>
+          <text x="130" y="178" text-anchor="middle" font-size="25" font-weight="900" fill="var(--slate-muted)">Sandwich</text>
           
           <!-- Milk slot -->
           <rect x="210" y="70" width="120" height="100" rx="8" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2" style="cursor:pointer;" onclick="tapListeningObject('milk', 'Milk carton represents dairy and liquid hydration!')" />
           <rect x="250" y="80" width="40" height="60" fill="#3b82f6" rx="2" style="pointer-events:none;" />
           <path d="M250,80 L270,68 L290,80 Z" fill="#2563eb" style="pointer-events:none;" />
-          <text x="270" y="163" text-anchor="middle" font-size="10" font-weight="900" fill="var(--slate-muted)">Milk Carton</text>
+          <text x="270" y="163" text-anchor="middle" font-size="20" font-weight="900" fill="var(--slate-muted)">Milk</text>
           
           <!-- Apple slot -->
           <rect x="70" y="185" width="260" height="50" rx="8" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2" style="cursor:pointer;" onclick="tapListeningObject('apple', 'Red Apple representing fruit fibers!')" />
           <circle cx="200" cy="210" r="16" fill="#ef4444" style="pointer-events:none;" />
           <path d="M198,194 C198,191,202,191,202,194" stroke="#78350f" stroke-width="2.5" fill="none" style="pointer-events:none;" />
           <path d="M202,192 C206,192,207,188,205,188 Z" fill="#22c55e" style="pointer-events:none;" />
-          <text x="130" y="215" font-size="11" font-weight="900" fill="var(--navy-deep)">Red Apple (Click objects!)</text>
+          <text x="130" y="215" font-size="20" font-weight="900" fill="var(--navy-deep)">Choose the apple</text>
         </svg>`;
         },
 
@@ -2813,7 +2971,7 @@
           <rect x="20" y="220" width="360" height="60" fill="#3b82f6" rx="4" style="cursor:pointer;" onclick="tapListeningObject('ocean', 'The ocean is liquid water. The sun heats it so it turns into water vapor.')" />
           <text x="200" y="255" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" style="pointer-events:none;">Ocean (Liquid Water)</text>
           <path d="M80,100 C70,100,60,90,65,80 C60,70,75,60,85,65 C95,55,115,65,110,80 C120,80,120,95,110,100 Z" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2" style="cursor:pointer;" onclick="tapListeningObject('cloud', 'Clouds represent condensation: vapor cooling back into liquid drops!')" />
-          <text x="90" y="85" font-size="9" font-weight="900" fill="var(--slate-muted)" style="pointer-events:none;">Cloud</text>
+          <text x="90" y="85" font-size="11" font-weight="900" fill="var(--slate-muted)" style="pointer-events:none;">Cloud</text>
           <path d="M 280,200 L 280,110" fill="none" stroke="var(--coral)" stroke-width="4.5" marker-end="url(#arrow)" />
           <text x="290" y="150" font-size="11" font-weight="900" fill="var(--coral)">Evaporation</text>
           <path d="M 120,110 L 200,80" fill="none" stroke="var(--primary)" stroke-width="3" stroke-dasharray="3" />
@@ -2880,7 +3038,7 @@
           <line x1="100" y1="100" x2="100" y2="170" stroke="#475569" stroke-width="2" />
           <rect x="70" y="170" width="60" height="8" fill="#94a3b8" rx="2" style="cursor:pointer;" onclick="tapListeningObject('leftScale', 'The left pan holds a small bag and two blocks to weigh.')" />
           <rect x="80" y="145" width="22" height="25" fill="var(--primary)" rx="4" />
-          <text x="91" y="162" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">bag</text>
+          <text x="91" y="162" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">bag</text>
           <rect x="108" y="157" width="12" height="12" fill="var(--amber)" />
           <rect x="115" y="145" width="12" height="12" fill="var(--amber)" />
 
@@ -2915,7 +3073,7 @@
           if (STORE.questCompleted) {
             outlierColor = "var(--primary)";
             dotsHtml += `<circle cx="290" cy="190" r="6" fill="var(--coral)" stroke="var(--navy-deep)" stroke-width="1.5" />`;
-            dotsHtml += `<text x="290" y="174" text-anchor="middle" font-size="9" font-weight="900" fill="var(--coral)">Just 1</text>`;
+            dotsHtml += `<text x="290" y="174" text-anchor="middle" font-size="11" font-weight="900" fill="var(--coral)">Just 1</text>`;
           }
 
           return `<svg width="400" height="300" viewBox="0 0 400 300" style="background:#fff; border: 2px solid var(--line-muted);">
@@ -2926,25 +3084,25 @@
 
           <!-- Axis Ticks & labels -->
           <line x1="70" y1="210" x2="70" y2="216" stroke="var(--navy)" stroke-width="2" />
-          <text x="70" y="232" text-anchor="middle" font-size="9" font-weight="900">Foggy</text>
+          <text x="70" y="232" text-anchor="middle" font-size="11" font-weight="900">Foggy</text>
 
           <line x1="114" y1="210" x2="114" y2="216" stroke="var(--navy)" stroke-width="2" />
-          <text x="114" y="232" text-anchor="middle" font-size="9" font-weight="900">Snowy</text>
+          <text x="114" y="232" text-anchor="middle" font-size="11" font-weight="900">Snowy</text>
 
           <line x1="158" y1="210" x2="158" y2="216" stroke="var(--navy)" stroke-width="2" />
-          <text x="158" y="232" text-anchor="middle" font-size="9" font-weight="900">Sunny</text>
+          <text x="158" y="232" text-anchor="middle" font-size="11" font-weight="900">Sunny</text>
 
           <line x1="202" y1="210" x2="202" y2="216" stroke="var(--navy)" stroke-width="2" />
-          <text x="202" y="232" text-anchor="middle" font-size="9" font-weight="900">Cloudy</text>
+          <text x="202" y="232" text-anchor="middle" font-size="11" font-weight="900">Cloudy</text>
 
           <line x1="246" y1="210" x2="246" y2="216" stroke="var(--navy)" stroke-width="2" />
-          <text x="246" y="232" text-anchor="middle" font-size="9" font-weight="900">Rainy</text>
+          <text x="246" y="232" text-anchor="middle" font-size="11" font-weight="900">Rainy</text>
 
           <line x1="290" y1="210" x2="290" y2="216" stroke="var(--navy)" stroke-width="3" style="cursor:pointer;" onclick="clickFrictionOutlierTick()" />
-          <text x="290" y="232" text-anchor="middle" font-size="9" font-weight="900" fill="${outlierColor}" style="cursor:pointer;" onclick="clickFrictionOutlierTick()">Stormy ★</text>
+          <text x="290" y="232" text-anchor="middle" font-size="11" font-weight="900" fill="${outlierColor}" style="cursor:pointer;" onclick="clickFrictionOutlierTick()">Stormy ★</text>
 
           <line x1="334" y1="210" x2="334" y2="216" stroke="var(--navy)" stroke-width="2" />
-          <text x="334" y="232" text-anchor="middle" font-size="9" font-weight="900">Windy</text>
+          <text x="334" y="232" text-anchor="middle" font-size="11" font-weight="900">Windy</text>
 
           ${dotsHtml}
 
@@ -3167,7 +3325,7 @@
           
           <rect x="220" y="150" width="140" height="70" rx="8" fill="#fffbeb" stroke="var(--amber)" stroke-width="1.5" />
           <text x="290" y="180" text-anchor="middle" font-size="10" font-weight="900" fill="#b45309">Principal Review:</text>
-          <text x="290" y="198" text-anchor="middle" font-size="9" font-weight="900" fill="#b45309">"What are the teamwork benefits?"</text>
+          <text x="290" y="198" text-anchor="middle" font-size="11" font-weight="900" fill="#b45309">"What are the teamwork benefits?"</text>
           
           <rect x="50" y="240" width="300" height="42" rx="4" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5" style="cursor:pointer;" onclick="tapListeningObject('proposalDiag', 'Student proposal details social collaborative benefits.')" />
           <text x="200" y="265" text-anchor="middle" font-size="11" font-weight="900" fill="var(--navy-deep)">Principal Proposal Dialogue View (Click!)</text>
@@ -3179,9 +3337,9 @@
           <!-- Map boundary -->
           <rect x="40" y="40" width="320" height="180" fill="#e0f2fe" rx="6" />
           <circle cx="100" cy="100" r="16" fill="var(--primary)" />
-          <text x="100" y="104" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">A</text>
+          <text x="100" y="104" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">A</text>
           <circle cx="280" cy="160" r="16" fill="var(--amber)" />
-          <text x="280" y="164" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">B</text>
+          <text x="280" y="164" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">B</text>
           
           <line x1="116" y1="105" x2="264" y2="155" stroke="var(--navy-deep)" stroke-width="2" stroke-dasharray="4" />
           
@@ -3264,10 +3422,43 @@
       // Initialize layout list
       window.addEventListener("DOMContentLoaded", () => {
         setupStreakAndXPStats();
+        const taskList = document.getElementById("allTasks");
+        if (taskList) taskList.open = window.matchMedia("(min-width: 1081px)").matches;
+        const gradeLink = document.getElementById("gradeBandLink");
+        const requestedBand = new URLSearchParams(window.location.search).get("grades");
+        const allowedBands = ["K", "1", "2-3", "3-5", "6-8"];
+        if (gradeLink) gradeLink.href = `/access-teacher/?grades=${encodeURIComponent(allowedBands.includes(requestedBand) ? requestedBand : "2-3")}`;
+        document.getElementById("listenPrevTask")?.addEventListener("click", () => switchListeningTask(Math.max(0, STORE.activeTaskIdx - 1)));
+        document.getElementById("listenNextTask")?.addEventListener("click", () => switchListeningTask(Math.min(WIDA_LISTENING_TASKS.length - 1, STORE.activeTaskIdx + 1)));
+        setupVisualLightbox();
         populateSidebarCatalog();
         switchListeningTask(0);
-        calculateListeningELP();
       });
+
+      function setupVisualLightbox() {
+        const dialog = document.getElementById("visualLightbox");
+        const content = document.getElementById("visualLightboxContent");
+        const caption = document.getElementById("visualLightboxCaption");
+        const zoom = document.getElementById("modelZoomBtn");
+        const close = document.getElementById("visualLightboxClose");
+        function openFrom(source, label) {
+          const svg = source?.querySelector("svg");
+          if (!svg || !dialog) return;
+          content.replaceChildren(svg.cloneNode(true));
+          const image = content.querySelector("svg");
+          image.setAttribute("role", "img");
+          image.setAttribute("aria-label", label);
+          caption.textContent = label;
+          dialog.showModal();
+        }
+        zoom?.addEventListener("click", () => openFrom(document.getElementById("modelCanvas"), document.getElementById("currentTaskHeading")?.textContent || "Listening task picture"));
+        close?.addEventListener("click", () => dialog.close());
+        dialog?.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+        document.addEventListener("click", (event) => {
+          const button = event.target.closest(".pm-image-enlarge");
+          if (button) openFrom(button.parentElement, button.dataset.caption || "Activity picture");
+        });
+      }
 
       function setupStreakAndXPStats() {
         if (localStorage.getItem("widaStreak")) {
@@ -3289,6 +3480,8 @@
         WIDA_LISTENING_TASKS.forEach((task, idx) => {
           const card = document.createElement("button");
           card.className = `concept-card ${idx === STORE.activeTaskIdx ? "active" : ""}`;
+          card.type = "button";
+          if (idx === STORE.activeTaskIdx) card.setAttribute("aria-current", "step");
           card.onclick = () => switchListeningTask(idx);
           card.innerHTML = `
           <span class="task-domain">${task.domain}</span>
@@ -3296,6 +3489,12 @@
         `;
           container.appendChild(card);
         });
+        const prev = document.getElementById("listenPrevTask");
+        const next = document.getElementById("listenNextTask");
+        const count = document.getElementById("listenTaskCount");
+        if (prev) prev.disabled = STORE.activeTaskIdx === 0;
+        if (next) next.disabled = STORE.activeTaskIdx === WIDA_LISTENING_TASKS.length - 1;
+        if (count) count.textContent = `Task ${STORE.activeTaskIdx + 1} of ${WIDA_LISTENING_TASKS.length}`;
       }
 
       function switchListeningTask(idx) {
@@ -3309,6 +3508,9 @@
         STORE.checklistQuest = false;
         STORE.checklistListen = false;
         STORE.checklistQuiz = false;
+        STORE.checklistRubric = false;
+        const reflectionCoach = document.getElementById("widaCoachCard");
+        if (reflectionCoach) reflectionCoach.style.display = "none";
         STORE.celebrationFired = false;
 
         // Remove previous explanation banners
@@ -3325,6 +3527,8 @@
 
       function loadListeningTaskWorkspace(idx) {
         const task = WIDA_LISTENING_TASKS[idx];
+        const heading = document.getElementById("currentTaskHeading");
+        if (heading) heading.textContent = `Task ${idx + 1}: ${task.title}`;
         document.getElementById("domainTag").textContent = task.domain;
 
         // Render clean visual diagram models
@@ -3335,38 +3539,33 @@
 
         // Reset textual display cards
         document.getElementById("promptTextBox").innerHTML =
-          `Click <strong>Play Scenario</strong> to hear the academic narrative.`;
+          `Choose <strong>Play message</strong> to hear the classroom talk. You can replay it.`;
         document.getElementById("warmupBubble").style.display = "none";
-        document.getElementById("vocabDetailCard").style.display = "none";
+        document.getElementById("vocabDetailCard").hidden = true;
 
         populateWordWall(task.terms);
 
         // Assemble dynamic visual quests instructions
-        let questMsg = "Quest: Click any object on the diagram to begin.";
+        let questMsg = "Choose one part of the picture to explore.";
         if (task.model === "bar")
-          questMsg =
-            "Quest: Color exactly 3 chapter boxes on the reading chart.";
+          questMsg = "Select three chapter boxes on the reading chart.";
         else if (task.model === "grid")
-          questMsg = "Quest: Click anywhere on the map to move the school.";
+          questMsg = "Select a place on the map to move the school marker.";
         else if (task.model === "scale")
-          questMsg =
-            "Quest: Click the scale pans to see how a balance compares weight.";
+          questMsg = "Select a scale pan to compare the weights.";
         else if (task.model === "data")
-          questMsg =
-            "Quest: Click the Stormy mark to add the lonely survey dot.";
+          questMsg = "Select the Stormy mark to add a survey response.";
         else if (task.model === "spinner-prob")
-          questMsg =
-            "Quest: Click the arrow in the center to spin the job wheel!";
+          questMsg = "Select the center arrow to spin the wheel.";
         else if (task.model === "map-scale")
-          questMsg = "Quest: Click the legend to check the map scale.";
+          questMsg = "Select the map key to check the scale.";
         else if (task.model === "ramp-physics")
-          questMsg = "Quest: Click the friction arrow to inspect the forces.";
+          questMsg = "Select the friction arrow to explore the forces.";
         else if (task.model === "branches-flow")
-          questMsg =
-            "Quest: Click Legislative (top left box) to learn its job.";
+          questMsg = "Select the Legislative box to learn its role.";
 
         document.getElementById("questText").innerHTML =
-          `🎯 <strong>${questMsg}</strong>`;
+          `<strong>Try this:</strong> ${questMsg}`;
 
         // Set quest status badges
         const badge = document.getElementById("questStatusBadge");
@@ -3392,19 +3591,24 @@
         container.innerHTML = "";
 
         terms.forEach((word) => {
-          const chip = document.createElement("span");
+          const chip = document.createElement("button");
           chip.className = "vocab-card";
+          chip.type = "button";
+          chip.setAttribute("aria-pressed", "false");
           chip.textContent = word;
 
           const translatedText =
             VOCAB_LOOKUP_EXTENDED[word] &&
             VOCAB_LOOKUP_EXTENDED[word][STORE.activeDictionaryLang]
               ? VOCAB_LOOKUP_EXTENDED[word][STORE.activeDictionaryLang]
-              : word;
-
-          chip.innerHTML += `<span class="tooltip-bubble"><strong>${word}</strong><br>Translation: ${translatedText}</span>`;
+              : STORE.activeDictionaryLang === "en" ? "English" : "Translation not available yet";
 
           chip.onclick = () => {
+            STORE.activeWord = word;
+            container.querySelectorAll(".vocab-card").forEach((item) => {
+              item.setAttribute("aria-pressed", String(item === chip));
+              item.classList.toggle("selected", item === chip);
+            });
             const detailCard = document.getElementById("vocabDetailCard");
             const detailWord = document.getElementById("vocabDetailWord");
             const detailSyllables = document.getElementById(
@@ -3421,10 +3625,12 @@
               detailSyllables &&
               detailTranslation
             ) {
-              detailCard.style.display = "block";
+              detailCard.hidden = false;
               detailWord.textContent = word;
               detailSyllables.textContent = SYLLABLE_MAP[word] || word;
               detailTranslation.textContent = translatedText;
+              const definition = document.getElementById("vocabDetailDefinition");
+              if (definition) definition.textContent = VOCAB_DEFINITIONS[word] || "Listen to the word, then use the picture and sentence to work out what it means.";
               speakBtn.onclick = (e) => {
                 e.stopPropagation();
                 speakWordSlowly(word);
@@ -3439,10 +3645,14 @@
         const langBtns = document.querySelectorAll(".lang-chip");
         langBtns.forEach((btn) => {
           btn.onclick = () => {
-            langBtns.forEach((b) => b.classList.remove("active"));
+            const selectedWord = STORE.activeWord;
+            langBtns.forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
             btn.classList.add("active");
+            btn.setAttribute("aria-pressed", "true");
             STORE.activeDictionaryLang = btn.dataset.lang;
             populateWordWall(terms);
+            const selected = [...container.querySelectorAll(".vocab-card")].find((item) => item.textContent === selectedWord);
+            if (selected) selected.click();
           };
         });
       }
@@ -3720,8 +3930,8 @@
         switchListeningTask(STORE.activeTaskIdx);
       }
 
-      // ELP scorer checks
-      function calculateListeningELP() {
+      // Student reflection; this never estimates or reports a proficiency score.
+      function updateListeningReflection() {
         const acoustic =
           parseInt(document.getElementById("rubricAcoustic").value) || 1;
         const context =
@@ -3729,35 +3939,27 @@
         const speed =
           parseInt(document.getElementById("rubricIntegration").value) || 1;
 
-        const sum = acoustic + context + speed;
-        let rating = "1.0 (Entering)";
-
-        if (sum >= 11) rating = "5.0 (Bridging)";
-        else if (sum >= 9) rating = "4.0 (Expanding)";
-        else if (sum >= 6) rating = "3.0 (Developing)";
-        else if (sum >= 4) rating = "2.0 (Emerging)";
-
-        document.getElementById("liveELPBadge").textContent = `ELP ${rating}`;
+        document.getElementById("reflectionStatus").textContent = "Practice reflection · no WIDA score";
 
         // Feedback strategies
         let advice = "";
         if (acoustic === 1) {
           advice +=
-            "🎯 <strong>Acoustic Decoding:</strong> Try slowing speech playbacks down to 0.6x. Listen for clear base nouns first.<br>";
+            "🎧 <strong>Listening speed:</strong> Try slow playback (0.6×). Listen for one word you know, then replay the message.<br>";
         } else if (acoustic === 2) {
           advice +=
-            "🎯 <strong>Acoustic Decoding:</strong> Good progress! Focus on key connector signals (subsequently, consequently) to capture logical connections.<br>";
+            "🎧 <strong>Listening speed:</strong> Try medium playback (0.8×). Listen for words that connect ideas.<br>";
         } else {
           advice +=
-            "🎯 <strong>Acoustic Decoding:</strong> Excellent auditory tracking of complex expository sentence structures.<br>";
+            "🎧 <strong>Listening speed:</strong> You understood the message at your chosen speed. Replay one part to check a detail.<br>";
         }
 
         if (context === 1) {
           advice +=
-            "🎨 <strong>Visual Scanning:</strong> Scan visual diagrams BEFORE playing audio to map labels to structural parts.<br>";
+            "🖼️ <strong>Picture clues:</strong> Look at the picture before you listen. What do you notice?<br>";
         } else {
           advice +=
-            "🎨 <strong>Visual Scanning:</strong> Strong visual integration. Keep matching the words you hear to the labels and pictures in the diagram.<br>";
+            "🖼️ <strong>Picture clues:</strong> You used the picture to help. Tell how one part connects to a word you heard.<br>";
         }
 
         const coachCard = document.getElementById("widaCoachCard");
@@ -3937,7 +4139,7 @@
           gov: "<svg viewBox='0 0 120 120' role='img' aria-label='Government building with three columns'><polygon points='60,15 105,40 15,40' fill='#0f766e'/><rect x='20' y='40' width='80' height='6' fill='#475569'/><rect x='28' y='46' width='10' height='45' fill='#94a3b8'/><rect x='55' y='46' width='10' height='45' fill='#94a3b8'/><rect x='82' y='46' width='10' height='45' fill='#94a3b8'/><rect x='15' y='91' width='90' height='8' fill='#475569'/></svg>",
           ramp: "<svg viewBox='0 0 120 120' role='img' aria-label='Block sliding down a ramp with friction'><line x1='10' y1='100' x2='110' y2='40' stroke='#92400e' stroke-width='4'/><rect x='55' y='52' width='26' height='20' rx='3' fill='#0f766e' transform='rotate(-31 68 62)'/><path d='M60 72 l10 6M68 68 l10 6' stroke='#ef4444' stroke-width='2'/><rect x='5' y='100' width='110' height='12' fill='#cbd5e1'/></svg>",
           timeline:
-            "<svg viewBox='0 0 120 120' role='img' aria-label='Timeline with events in order'><line x1='10' y1='60' x2='110' y2='60' stroke='#475569' stroke-width='3'/><circle cx='25' cy='60' r='6' fill='#0f766e'/><circle cx='55' cy='60' r='6' fill='#0f766e'/><circle cx='85' cy='60' r='6' fill='#0f766e'/><text x='25' y='45' font-size='9' text-anchor='middle' fill='#475569'>1900</text><text x='55' y='45' font-size='9' text-anchor='middle' fill='#475569'>1950</text><text x='85' y='45' font-size='9' text-anchor='middle' fill='#475569'>2000</text></svg>",
+            "<svg viewBox='0 0 120 120' role='img' aria-label='Timeline with events in order'><line x1='10' y1='60' x2='110' y2='60' stroke='#475569' stroke-width='3'/><circle cx='25' cy='60' r='6' fill='#0f766e'/><circle cx='55' cy='60' r='6' fill='#0f766e'/><circle cx='85' cy='60' r='6' fill='#0f766e'/><text x='25' y='45' font-size='11' text-anchor='middle' fill='#475569'>1900</text><text x='55' y='45' font-size='11' text-anchor='middle' fill='#475569'>1950</text><text x='85' y='45' font-size='11' text-anchor='middle' fill='#475569'>2000</text></svg>",
           beaker:
             "<svg viewBox='0 0 120 120' role='img' aria-label='Beaker with a reaction'><path d='M45 20 h30 v30 l18 45 a6 6 0 0 1 -5 9 h-56 a6 6 0 0 1 -5 -9 l18 -45 z' fill='#bae6fd' stroke='#0284c7' stroke-width='3'/><circle cx='58' cy='90' r='3' fill='#fff'/><circle cx='68' cy='84' r='2.5' fill='#fff'/><circle cx='62' cy='78' r='2' fill='#fff'/></svg>",
           rain: "<svg viewBox='0 0 120 120' role='img' aria-label='Person with umbrella in the rain'><ellipse cx='60' cy='40' rx='34' ry='14' fill='#94a3b8'/><line x1='60' y1='40' x2='60' y2='80' stroke='#475569' stroke-width='3'/><line x1='35' y1='60' x2='32' y2='75' stroke='#38bdf8' stroke-width='2'/><line x1='55' y1='62' x2='52' y2='78' stroke='#38bdf8' stroke-width='2'/><line x1='80' y1='60' x2='77' y2='75' stroke='#38bdf8' stroke-width='2'/></svg>",
@@ -4750,6 +4952,7 @@
             "<div class='pm-audio-deck'>" +
             "<div class='pm-visual'><div><span class='pm-visual-label'>Look while you listen</span>" +
             pmVisual(item.visual) +
+            "<button class='pm-image-enlarge' type='button' data-caption='Listening picture'>Enlarge picture</button>" +
             "</div></div>" +
             "<div class='pm-audio-row'>" +
             "<button class='pm-btn pm-btn-primary' type='button' id='pmPlayBtn'>🔊 Play Audio</button>" +
@@ -4905,7 +5108,7 @@
           let pics = "";
           item.pics.forEach(function (p, i) {
             pics +=
-              "<button class='pm-pic-opt' type='button' data-i='" +
+              "<div class='pm-pic-choice'><button class='pm-pic-opt' type='button' data-i='" +
               i +
               "' aria-label='" +
               p.label +
@@ -4913,7 +5116,7 @@
               pmVisual(p.key) +
               "<span>" +
               p.label +
-              "</span></button>";
+              "</span></button><button class='pm-image-enlarge' type='button' data-caption='" + p.label + " picture'>Enlarge</button></div>";
           });
           return (
             "<p class='pm-prompt'>" +

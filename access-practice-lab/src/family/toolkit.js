@@ -49,6 +49,22 @@ const KLU_PILLS = [
   { id: "Argue", en: "Argue", es: "Argumentar" },
 ];
 
+// Existing lab illustrations give families something concrete to notice as they talk.
+const TALK_VISUALS = {
+  "tk-k2-narrate-1": ["35-speaking-family-dinner.svg", "A family sharing a moment at the table.", "Una familia comparte un momento en la mesa."],
+  "tk-k2-inform-1": ["35-speaking-family-dinner.svg", "Rice and fruit on a family table to compare by color, shape, and taste.", "Arroz y fruta en una mesa familiar para comparar por color, forma y sabor."],
+  "tk-k2-explain-1": ["packs/time-calendar-morning.svg", "A morning routine with steps in order.", "Una rutina de la mañana con pasos en orden."],
+  "tk-k2-argue-1": ["packs/school-book.svg", "A book to choose and talk about.", "Un libro para elegir y conversar."],
+  "tk-35-narrate-1": ["35-speaking-family-dinner.svg", "Family members listening to a story.", "Familiares escuchan una historia."],
+  "tk-35-inform-1": ["35-speaking-classroom-jobs.svg", "A student sharing something learned at school.", "Un estudiante comparte algo que aprendió en la escuela."],
+  "tk-35-explain-1": ["35-speaking-lemonade.svg", "Ingredients mixed to make lemonade.", "Ingredientes mezclados para preparar limonada."],
+  "tk-35-argue-1": ["35-speaking-neighborhood-map.svg", "A neighborhood map with places to improve.", "Un mapa del vecindario con lugares que se pueden mejorar."],
+  "tk-68-narrate-1": ["35-speaking-family-dinner.svg", "A family member telling a story while others listen.", "Un familiar cuenta una historia mientras los demás escuchan."],
+  "tk-68-inform-1": ["35-speaking-market.svg", "A market scene with information to compare.", "Una escena de mercado con información para comparar."],
+  "tk-68-explain-1": ["35-speaking-recycling.svg", "Recycling materials moving through a process.", "Materiales reciclables que avanzan por un proceso."],
+  "tk-68-argue-1": ["35-speaking-family-dinner.svg", "Family members sharing different ideas.", "Familiares comparten distintas ideas."],
+};
+
 function formatShareText(card) {
   return [
     `${card.title.en} / ${card.title.es} (${card.band} · ${card.klu})`,
@@ -60,6 +76,11 @@ function formatShareText(card) {
 }
 
 function talkCardHTML(I, c, isDone, isSpotlight = false) {
+  const [visual, altEn, altEs] = TALK_VISUALS[c.id] || [
+    "ds/family-home.svg",
+    "Family members talking together.",
+    "Familiares conversan juntos.",
+  ];
   return html`<article class="ftk-talk-card ${isDone ? "is-done" : ""} ${isSpotlight ? "is-spotlight" : ""}">
     <div class="ftk-meta">
       ${isSpotlight ? html`<span class="ftk-badge ftk-badge--pick">${I.T("Tonight's 5-Min Pick", "Idea de 5 min para hoy")}</span>` : ""}
@@ -68,6 +89,12 @@ function talkCardHTML(I, c, isDone, isSpotlight = false) {
       ${isDone ? html`<span class="ftk-badge ftk-badge--done">${icon("check")} ${I.T("Talked!", "¡Conversado!")}</span>` : ""}
     </div>
     <h4>${I.TO(c.title)}</h4>
+    <figure class="ftk-talk-visual">
+      <button type="button" class="ftk-visual-open" data-ftk-zoom data-src="${BASE}/pictures/${visual}" data-alt="${I.S(altEn, altEs)}" aria-haspopup="dialog" aria-label="${I.S(`Enlarge picture: ${altEn}`, `Ampliar imagen: ${altEs}`)}">
+        <img src="${BASE}/pictures/${visual}" alt="" loading="lazy" width="280" height="175" />
+      </button>
+      <figcaption>${I.T("Select to enlarge. Look together, then talk.", "Seleccionen para ampliar. Miren juntos y luego conversen.")}</figcaption>
+    </figure>
     <p class="ftk-prompt">${I.TO(c.homeFirst)}</p>
     <p class="ftk-bridge-frame">
       <strong>${I.T("English bridge:", "Puente al inglés:")}</strong>
@@ -198,6 +225,14 @@ export async function familyToolkitHTML(I, ctxBand = "") {
         </div>
       </div>
 
+      <dialog class="ftk-visual-dialog" id="ftkVisualDialog" aria-labelledby="ftkVisualDialogTitle">
+        <div class="ftk-visual-dialog-head">
+          <h3 id="ftkVisualDialogTitle">${I.T("Talk card picture", "Imagen de la tarjeta")}</h3>
+          <button type="button" class="ftk-action-btn" data-ftk-close>${I.T("Close", "Cerrar")}</button>
+        </div>
+        <img id="ftkVisualDialogImage" src="" alt="" />
+      </dialog>
+
       <div class="ftk-block" aria-labelledby="ftkTipsHeading">
         <div class="ftk-row-head ftk-row-head--inline">
           <h3 id="ftkTipsHeading">${I.T("Bilingual Reading & School-Partnership Tip Sheets", "Guías bilingües de lectura y colaboración escolar")}</h3>
@@ -224,6 +259,21 @@ export async function familyToolkitHTML(I, ctxBand = "") {
 }
 
 export function onFamilyToolkitClick(e, ctx) {
+  const zoomBtn = e.target.closest("[data-ftk-zoom]");
+  if (zoomBtn) {
+    const dialog = document.getElementById("ftkVisualDialog");
+    const image = dialog?.querySelector("#ftkVisualDialogImage");
+    if (dialog && image && typeof dialog.showModal === "function") {
+      image.src = zoomBtn.dataset.src || "";
+      image.alt = zoomBtn.dataset.alt || "";
+      dialog.showModal();
+    }
+    return true;
+  }
+  if (e.target.closest("[data-ftk-close]")) {
+    document.getElementById("ftkVisualDialog")?.close();
+    return true;
+  }
   const bandBtn = e.target.closest("[data-ftk-band]");
   if (bandBtn) {
     selectedBand = bandBtn.dataset.ftkBand;

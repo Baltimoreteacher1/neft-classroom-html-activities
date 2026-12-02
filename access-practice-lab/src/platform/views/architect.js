@@ -9,18 +9,38 @@ import { ARCHITECT_KERNELS, L1_AUDIO_CUES, getLanguageMeta } from "../data/platf
 import { evaluateSentenceArchitecture } from "../services/intelligenceAdapter.js";
 import { STORAGE_KEYS, readStorage, updateStorage } from "../services/storageService.js";
 import { createStateMachine, STATES } from "../state/stateMachine.js";
+import { readAudience } from "../../audience.js";
+import { resolveRole } from "../role.js";
 
 const SLOTS = [
-  { key: "connector", label: "1. Connector" },
-  { key: "verb", label: "2. Academic Verb" },
-  { key: "prep", label: "3. Context Phrase" },
-  { key: "evidence", label: "4. Evidence Clause" },
+  { key: "connector", label: "1. Linking word" },
+  { key: "verb", label: "2. Action word" },
+  { key: "prep", label: "3. Where or when" },
+  { key: "evidence", label: "4. Why or how" },
 ];
+
+const BLOCK_LABELS = {
+  "Academic Verb": "Action word",
+  "Action Verb": "Action word",
+  "Compare Verb": "Compare action",
+  "Addition Word": "Linking word",
+  "Cause Connector": "Cause-and-effect link",
+  "Compare Word": "Compare word",
+  "Contrast Clause": "Contrast detail",
+  "Contrast Word": "Contrast word",
+  "Context Phrase": "Context detail",
+  "Evidence Clause": "Evidence detail",
+  "Sequence Connector": "Sequence link",
+  "Sequence Word": "Sequence word",
+  "Where Phrase": "Where detail",
+  "Why Clause": "Reason detail",
+};
 
 export async function render(ctx) {
   const prefs = readStorage(STORAGE_KEYS.PREFS);
   const saved = readStorage(STORAGE_KEYS.ARCHITECT);
   const l1 = prefs.l1 || "es";
+  const role = resolveRole(prefs.role, readAudience());
   const l1Meta = getLanguageMeta(l1);
   const bandFilter = saved.bandFilter || "All";
 
@@ -44,7 +64,7 @@ export async function render(ctx) {
 
     root.querySelector("#tlpArchStage").textContent = evalResult.sentence;
     root.querySelector("#tlpArchStage").classList.toggle("is-leveled", evalResult.level > 1);
-    root.querySelector("#tlpArchLevelBadge").textContent = `Complexity Level ${evalResult.level} / 5`;
+    root.querySelector("#tlpArchLevelBadge").textContent = `Sentence detail ${evalResult.level} / 5`;
     root.querySelector("#tlpArchLevelBadge").className = `tlp-badge tlp-badge-level-${evalResult.level} tlp-tabular`;
     root.querySelector("#tlpArchExplain").textContent = evalResult.explanation;
     root.querySelector("#tlpArchMeterFill").style.width = `${pct}%`;
@@ -61,7 +81,7 @@ export async function render(ctx) {
       const el = root.querySelector(`[data-slot-key="${slot.key}"]`);
       const block = machine.context.placed[slot.key];
       el.classList.toggle("is-filled", Boolean(block));
-      el.querySelector("[data-slot-val]").textContent = block ? block.text : "Drop or tap a block";
+      el.querySelector("[data-slot-val]").textContent = block ? block.text : "Choose a phrase card";
       el.querySelector("[data-slot-clear]").hidden = !block;
     });
 
@@ -81,18 +101,37 @@ export async function render(ctx) {
             <p class="tlp-eyebrow">Practice · Module 3 · K–8 Linguistic Builder</p>
             <h1>Sentence Architect Studio</h1>
             <p class="tlp-muted tlp-measure">
-              Compare <strong>Developing</strong> vs. <strong>Expanding</strong> linguistic blocks and snap them onto a kernel sentence to see how precision elevates complexity from Level 1 to Level 5.
+              Start with a short sentence. Add a phrase to show when, where, how, or why something happened. Read the new sentence to hear what the detail adds.
             </p>
           </div>
           <div class="tlp-actions-row">
             <button type="button" class="tlp-btn tlp-btn-ghost" id="tlpArchDeconstructBtn" aria-pressed="false">
-              Deconstruction Mode
+              Show sentence parts
             </button>
             <button type="button" class="tlp-btn tlp-btn-ghost" id="tlpArchResetBtn">
               Reset
             </button>
           </div>
         </header>
+
+        ${role === "teacher"
+          ? html`<details class="tlp-card">
+              <summary><strong>Teacher guide: model one phrase</strong></summary>
+              <ol>
+                <li>Choose a grade band and topic, then read the starting sentence aloud.</li>
+                <li>Tap one phrase card and ask what detail it adds.</li>
+                <li>Compare a shorter and a more detailed phrase. Invite students to build and read another sentence.</li>
+              </ol>
+              <p class="tlp-muted">The Level 1 to 5 indicator describes this sentence. It is not a WIDA score or a student's proficiency level.</p>
+            </details>`
+          : html`<section class="tlp-pride-element" aria-labelledby="tlpArchTaskTitle">
+              <h2 id="tlpArchTaskTitle">Try these steps</h2>
+              <ol>
+                <li>Choose a topic card and read the starting sentence.</li>
+                <li>Tap one phrase card to add a detail.</li>
+                <li>Read the new sentence. Add another phrase or press <strong>Hear sentence</strong>.</li>
+              </ol>
+            </section>`}
 
         <div class="tlp-card">
           <div class="tlp-actions-row" style="justify-content:space-between;margin-bottom:0.75rem">
@@ -104,7 +143,7 @@ export async function render(ctx) {
                   data-arch-band="${b}"
                   aria-selected="${b === bandFilter ? "true" : "false"}"
                 >
-                  ${b === "All" ? "All K–8" : `Grades ${b}`}
+                  ${b === "All" ? "All grades" : `Grades ${b}`}
                 </button>`,
               )}
             </div>
@@ -115,7 +154,7 @@ export async function render(ctx) {
               : ""}
           </div>
 
-          <div class="tlp-actions-row" role="group" aria-label="Choose Key Language Use" style="margin-bottom:1rem">
+          <div class="tlp-actions-row" role="group" aria-label="Choose a subject and task" style="margin-bottom:1rem">
             ${filteredKernels.map(
               (k) => html`<button
                 type="button"
@@ -129,9 +168,9 @@ export async function render(ctx) {
           </div>
 
           <div class="tlp-actions-row" style="justify-content:space-between;align-items:center">
-            <span class="tlp-badge tlp-badge-level-1 tlp-tabular" id="tlpArchLevelBadge">Complexity Level 1 / 5</span>
+            <span class="tlp-badge tlp-badge-level-1 tlp-tabular" id="tlpArchLevelBadge">Sentence detail 1 / 5</span>
             <span class="tlp-muted" id="tlpArchExplain" aria-live="polite">
-              Level 1 kernel ("${kernelItem.kernel}") — snap linguistic blocks below to expand academic precision.
+              Starting sentence: "${kernelItem.kernel}". Tap a phrase card below to add a detail.
             </span>
           </div>
           <div class="tlp-meter-track" aria-hidden="true">
@@ -160,19 +199,19 @@ export async function render(ctx) {
           <div class="tlp-slots-grid" aria-label="Sentence expansion slots">
             ${SLOTS.map(
               (s) => html`
-                <div class="tlp-slot" data-slot-key="${s.key}" tabindex="0" role="button" aria-label="Slot ${s.label}">
+                <div class="tlp-slot" data-slot-key="${s.key}" tabindex="0" role="button" aria-label="${s.label}">
                   <div class="tlp-actions-row" style="justify-content:space-between">
                     <span class="tlp-eyebrow" style="margin:0">${s.label}</span>
                     <button type="button" class="tlp-icon-btn" style="min-height:24px;padding:0 0.45rem;font-size:0.75rem" data-slot-clear="${s.key}" hidden aria-label="Remove ${s.label}">✕</button>
                   </div>
-                  <span data-slot-val class="tlp-muted" style="font-size:0.86rem">Drop or tap a block</span>
+                  <span data-slot-val class="tlp-muted" style="font-size:0.86rem">Choose a phrase card</span>
                 </div>
               `,
             )}
           </div>
 
           <div>
-            <p class="tlp-eyebrow">Linguistic Expansion Blocks (Choose Developing or Expanding for Each Slot)</p>
+            <p class="tlp-eyebrow">Phrase cards</p>
             <div class="tlp-block-tray" id="tlpBlockTray">
               ${kernelItem.blocks.map(
                 (b) => html`
@@ -185,7 +224,7 @@ export async function render(ctx) {
                     aria-pressed="false"
                   >
                     <small class="tlp-eyebrow" style="display:block;margin:0 0 0.15rem">
-                      ${b.category} <span class="tlp-tier-tag">${b.tier || "Academic"}</span>
+                      ${BLOCK_LABELS[b.category] || b.category} <span class="tlp-tier-tag">${b.tier || "Academic"}</span>
                     </small>
                     ${b.text}
                   </button>
@@ -200,7 +239,7 @@ export async function render(ctx) {
                 🔊 Hear Sentence
               </button>
               <button type="button" class="tlp-btn tlp-btn-primary" id="tlpArchSaveBtn">
-                Save Built Sentence
+                Save this sentence
               </button>
             </div>
             <span id="tlpArchSaveStatus" class="tlp-muted" role="status"></span>
@@ -209,7 +248,7 @@ export async function render(ctx) {
 
         ${(saved.savedSentences || []).length
           ? html`<div class="tlp-card">
-              <p class="tlp-eyebrow">Saved Sentence Portfolio (${saved.savedSentences.length})</p>
+              <p class="tlp-eyebrow">Saved sentences (${saved.savedSentences.length})</p>
               <ul style="padding-left:1.1rem;margin:0.4rem 0 0">
                 ${saved.savedSentences
                   .slice(-4)
@@ -344,7 +383,7 @@ export async function render(ctx) {
           completedIds: [...new Set([...(prev.completedIds || []), k.id])],
           savedSentences: [...(prev.savedSentences || []).slice(-19), { id: k.id, sentence: res.sentence, level: res.level }],
         }));
-        root.querySelector("#tlpArchSaveStatus").textContent = `✓ Saved Level ${res.level} sentence to portfolio.`;
+        root.querySelector("#tlpArchSaveStatus").textContent = `✓ Sentence saved. Detail level ${res.level} of 5.`;
       });
     },
   };

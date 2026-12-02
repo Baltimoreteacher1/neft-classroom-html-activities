@@ -10,6 +10,8 @@ import { analyzeL1Transfer, scanLessonText } from "../services/intelligenceAdapt
 import { STORAGE_KEYS, readStorage, updateStorage } from "../services/storageService.js";
 import { createStateMachine, STATES } from "../state/stateMachine.js";
 import { openDrawer } from "../components/ui.js";
+import { readAudience } from "../../audience.js";
+import { resolveRole } from "../role.js";
 
 function highlightPassageHTML(text, scan, layers, showCognates) {
   let out = esc(text);
@@ -48,6 +50,7 @@ export async function render(ctx) {
   const saved = readStorage(STORAGE_KEYS.BRIDGE);
   const l1 = prefs.l1 || "es";
   const l1Meta = getLanguageMeta(l1);
+  const role = resolveRole(prefs.role, readAudience());
   const showCognates = prefs.cognateSpotlight !== false;
   const bandFilter = saved.bandFilter || "All";
 
@@ -73,18 +76,36 @@ export async function render(ctx) {
             <p class="tlp-eyebrow">Prepare · Module 1 · K–8 Curriculum Bridge</p>
             <h1>Content-to-Language Bridge</h1>
             <p class="tlp-muted tlp-measure">
-              Turn any K–8 math, science, or social studies passage into an accessible, scaffolded lesson. Click any highlighted word below to inspect its everyday vs. academic meaning and ${l1Meta.english} cognate.
+              Choose a class passage, find useful words and sentence patterns, then build supports students can use in their answers.
             </p>
           </div>
           <div class="tlp-actions-row no-print">
             <button type="button" class="tlp-btn tlp-btn-ghost" id="tlpBridgeTransferBtn">
-              L1 Transfer Diagnostics
+              Check home-language connections
             </button>
             <button type="button" class="tlp-btn tlp-btn-ghost" id="tlpBridgePrintBtn">
               Print Handout
             </button>
           </div>
         </header>
+
+        ${role === "teacher"
+          ? html`<details class="tlp-card">
+              <summary><strong>Teacher guide: model one word</strong></summary>
+              <ol>
+                <li>Choose a grade band and a sample passage. Paste today's class text if you want to use it.</li>
+                <li>Select <strong>Find language supports</strong>, then project the highlighted passage.</li>
+                <li>Tap one highlighted word. Model how its meaning changes in this subject, then have students try a sentence frame.</li>
+              </ol>
+            </details>`
+          : html`<section class="tlp-pride-element" aria-labelledby="tlpBridgeTaskTitle">
+              <h2 id="tlpBridgeTaskTitle">Try these steps</h2>
+              <ol>
+                <li>Read the passage or listen as your teacher reads it.</li>
+                <li>Tap a highlighted word to see what it means here.</li>
+                <li>Use a word or sentence frame to explain one idea from the passage.</li>
+              </ol>
+            </section>`}
 
         <div class="tlp-card no-print">
           <div class="tlp-actions-row" style="justify-content:space-between;margin-bottom:0.85rem">
@@ -117,7 +138,7 @@ export async function render(ctx) {
           </div>
 
           <label class="tlp-field">
-            <span>Lesson Text or Word Problem</span>
+            <span>Passage or word problem</span>
             <textarea id="tlpBridgeInput" rows="4">${currentText}</textarea>
           </label>
 
@@ -125,30 +146,30 @@ export async function render(ctx) {
             <div class="tlp-actions-row">
               <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.86rem;font-weight:600">
                 <input type="checkbox" data-layer="polysemous" ${machine.context.layers.polysemous ? "checked" : ""} />
-                Multiple-Meaning (${scan.polysemousHits.length})
+                Words with more than one meaning (${scan.polysemousHits.length})
               </label>
               <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.86rem;font-weight:600">
                 <input type="checkbox" data-layer="connectors" ${machine.context.layers.connectors ? "checked" : ""} />
-                Tier 2 Connectors (${scan.connectorHits.length})
+                Linking words (${scan.connectorHits.length})
               </label>
               <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.86rem;font-weight:600">
                 <input type="checkbox" data-layer="syntax" ${machine.context.layers.syntax ? "checked" : ""} />
-                Syntax Flags (${scan.syntaxHits.length})
+                Sentence patterns to review (${scan.syntaxHits.length})
               </label>
             </div>
             <button type="button" class="tlp-btn tlp-btn-primary" id="tlpBridgeScanBtn">
-              Scan Lesson Text
+              Find language supports
             </button>
           </div>
         </div>
 
         <div class="tlp-card">
           <div class="tlp-actions-row" style="justify-content:space-between;margin-bottom:0.6rem">
-            <p class="tlp-eyebrow" style="margin:0">Interactive Linguistic Trap Scanner (Tap Any Highlighted Word)</p>
+            <p class="tlp-eyebrow" style="margin:0">Explore the highlighted words</p>
             <div class="tlp-actions-row" style="font-size:0.78rem">
-              <span class="tlp-mark-poly">Multiple-Meaning</span>
-              <span class="tlp-mark-conn">Tier 2 Connector</span>
-              <span class="tlp-mark-cog">${l1Meta.english} Cognate</span>
+              <span class="tlp-mark-poly">More than one meaning</span>
+              <span class="tlp-mark-conn">Linking word</span>
+              <span class="tlp-mark-cog">Similar word in ${l1Meta.english}</span>
             </div>
           </div>
 
@@ -162,8 +183,8 @@ export async function render(ctx) {
             ? html`<div style="margin-top:1rem">
                 ${scan.syntaxHits.map(
                   (s) => html`<div class="tlp-pride-element">
-                    <strong>Syntax Flag (${s.reason})</strong>
-                    <p class="tlp-muted" style="margin:0.25rem 0 0"><strong>Plain-Language Rewrite:</strong> ${s.rewrite}</p>
+                    <strong>Sentence pattern to review: ${s.reason}</strong>
+                    <p class="tlp-muted" style="margin:0.25rem 0 0"><strong>Clearer version:</strong> ${s.rewrite}</p>
                   </div>`,
                 )}
               </div>`
@@ -173,14 +194,15 @@ export async function render(ctx) {
         <div class="tlp-card">
           <div class="tlp-tabs no-print" role="tablist" aria-label="Bridge Output">
             <button type="button" class="tlp-tab" role="tab" data-bridge-tab="scaffolds" aria-selected="true">
-              Tiered Scaffolds (WIDA 1–6)
+              Sentence frames and word banks
             </button>
             <button type="button" class="tlp-tab" role="tab" data-bridge-tab="microlab" aria-selected="false">
-              5-Minute Pre-Teach Micro-Lab
+              5-minute word preview
             </button>
           </div>
 
           <div id="tlpTabScaffolds">
+            <p class="tlp-muted">Choose a frame that helps you explain one idea from the passage.</p>
             <div class="tlp-grid-3">
               ${[scan.scaffolds.level12, scan.scaffolds.level34, scan.scaffolds.level56].map(
                 (tier) => html`<div class="tlp-pride-element" style="margin-top:0">
@@ -207,7 +229,7 @@ export async function render(ctx) {
                     </button>`,
                   )}
                 </div>
-                <p class="tlp-muted" style="margin:0.75rem 0 0"><strong>Step 2 · Cognate Cue:</strong> ${scan.microLab.cognateCue}</p>
+                <p class="tlp-muted" style="margin:0.75rem 0 0"><strong>Step 2 · Similar word in ${l1Meta.english}:</strong> ${scan.microLab.cognateCue}</p>
               </div>
               <div class="tlp-pride-element" style="margin-top:0">
                 <strong>Step 3 · Quick Check</strong>
@@ -285,21 +307,21 @@ export async function render(ctx) {
 
           let details = "";
           if (poly) {
-            details += `<p style="margin:0.35rem 0 0"><strong>Classroom Meaning:</strong> ${esc(poly.academic)}</p>
+            details += `<p style="margin:0.35rem 0 0"><strong>Meaning in this lesson:</strong> ${esc(poly.academic)}</p>
                         <p class="tlp-muted" style="margin:0.2rem 0 0"><strong>Everyday Meaning:</strong> ${esc(poly.everyday)}</p>
-                        <p class="tlp-muted" style="margin:0.2rem 0 0"><strong>Teaching Move:</strong> ${esc(poly.tip)}</p>`;
+                        <p class="tlp-muted" style="margin:0.2rem 0 0"><strong>Teacher idea:</strong> ${esc(poly.tip)}</p>`;
           } else if (conn) {
-            details += `<p style="margin:0.35rem 0 0"><strong>Discourse Function:</strong> ${esc(conn.function)}</p>
-                        <p class="tlp-muted" style="margin:0.2rem 0 0"><strong>Plain-Language Meaning:</strong> ${esc(conn.plain)}</p>`;
+            details += `<p style="margin:0.35rem 0 0"><strong>How it connects ideas:</strong> ${esc(conn.function)}</p>
+                        <p class="tlp-muted" style="margin:0.2rem 0 0"><strong>Simple meaning:</strong> ${esc(conn.plain)}</p>`;
           }
           if (cog) {
-            details += `<p style="margin:0.35rem 0 0"><strong>${esc(l1Meta.english)} Cognate:</strong> ${esc(cog.l1Word)}</p>`;
+            details += `<p style="margin:0.35rem 0 0"><strong>Similar word in ${esc(l1Meta.english)}:</strong> ${esc(cog.l1Word)}</p>`;
           }
 
           inspector.hidden = false;
           inspector.innerHTML = `
             <div class="tlp-actions-row" style="justify-content:space-between">
-              <strong style="font-size:1.05rem">"${esc(btn.textContent)}" <span class="tlp-badge tlp-badge-accent">${kind === "poly" ? "Multiple-Meaning" : kind === "conn" ? "Tier 2 Connector" : "Cognate"}</span></strong>
+              <strong style="font-size:1.05rem">"${esc(btn.textContent)}" <span class="tlp-badge tlp-badge-accent">${kind === "poly" ? "More than one meaning" : kind === "conn" ? "Linking word" : "Similar word"}</span></strong>
               <button type="button" class="tlp-btn tlp-btn-ghost" style="min-height:32px;padding:0.25rem 0.75rem;font-size:0.8rem" id="tlpInspectSpeak">🔊 Hear Word</button>
             </div>
             ${details}

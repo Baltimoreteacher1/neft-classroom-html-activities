@@ -74,6 +74,36 @@ function renderDiagnosticsDock() {
 // Home already presents the four Audience Doors right below the header; student views stay one calm column.
 const CHROME_QUIET_VIEWS = new Set(["home", "students", "early", "session-done"]);
 
+const STUDIO_HUB = { path: "", label: "Studio Hub" };
+const STUDIO_PAGES = [
+  { view: "bridge", path: "bridge", label: "1. Bridge" },
+  { view: "architect", path: "architect", label: "2. Sentence Architect" },
+  { view: "simulator", path: "simulator", label: "3. Speaking Simulator" },
+  { view: "radar", path: "radar", label: "4. Radar & Sprints" },
+  { view: "family-bridge", path: "family-bridge", label: "5. Family Bridge" },
+];
+
+/** The five studio pages are a sequence, with the hub before and after the sequence. */
+export function getStudioNavigation(currentView) {
+  const index = STUDIO_PAGES.findIndex((page) => page.view === currentView);
+  if (index < 0) return null;
+  return {
+    current: STUDIO_PAGES[index],
+    index: index + 1,
+    total: STUDIO_PAGES.length,
+    previous: index === 0 ? STUDIO_HUB : STUDIO_PAGES[index - 1],
+    next: index === STUDIO_PAGES.length - 1 ? STUDIO_HUB : STUDIO_PAGES[index + 1],
+  };
+}
+
+/** Studio links retain the grade selected in the shared lab header. */
+export function studioHref(path, grade) {
+  const query = new URLSearchParams();
+  if (grade) query.set("grades", grade);
+  const suffix = query.toString();
+  return `${BASE}/${path}${suffix ? `?${suffix}` : ""}`;
+}
+
 export function mountPlatformControls(ctx) {
   if (typeof document === "undefined") return;
   applyPlatformAttributes();
@@ -131,36 +161,54 @@ export function mountPlatformControls(ctx) {
   const currentView = ctx?.route?.view || "";
   let subnav = document.getElementById("tlpStudioSubnav");
   if (studioViews.has(currentView)) {
+    const navigation = getStudioNavigation(currentView);
+    const grade = ctx?.route?.grades || ctx?.band || "";
     if (!subnav) {
       subnav = document.createElement("nav");
       subnav.id = "tlpStudioSubnav";
       subnav.className = "tlp-control-bar no-print";
       subnav.style.background = "var(--tlp-bg)";
-      subnav.setAttribute("aria-label", "Studio Quick Navigation");
       bar.after(subnav);
     }
-    const links = [
-      ["", "← Hub"],
-      ["bridge", "1. Bridge"],
-      ["architect", "2. Sentence Architect"],
-      ["simulator", "3. Speaking Simulator"],
-      ["radar", "4. Radar & Sprints"],
-      ["family-bridge", "5. Family Bridge"],
-    ];
     subnav.innerHTML = toHtml(html`
-      <div class="tlp-actions-row" style="gap:0.35rem">
-        ${links.map(
-          ([path, label]) => html`<a
+      <div style="display:grid;gap:0.45rem;width:100%">
+        <div class="tlp-actions-row" style="justify-content:space-between;gap:0.5rem">
+          <a
             class="tlp-tab"
-            style="text-decoration:none;padding:0.35rem 0.75rem;font-size:0.82rem"
-            href="${BASE}/${path}"
-            ${currentView === path ? 'aria-selected="true"' : 'aria-selected="false"'}
+            style="min-height:44px;text-decoration:none;padding:0.55rem 0.75rem"
+            href="${studioHref(navigation.previous.path, grade)}"
           >
-            ${label}
+            ← Previous: ${navigation.previous.label}
+          </a>
+          <span class="tlp-muted" aria-label="Activity ${navigation.index} of ${navigation.total}">
+            Activity ${navigation.index} of ${navigation.total}
+          </span>
+          <a
+            class="tlp-tab"
+            style="min-height:44px;text-decoration:none;padding:0.55rem 0.75rem"
+            href="${studioHref(navigation.next.path, grade)}"
+          >
+            Next: ${navigation.next.label} →
+          </a>
+        </div>
+        <div class="tlp-actions-row" role="group" aria-label="Studio activities" style="gap:0.35rem">
+          <a class="tlp-tab" style="min-height:44px;text-decoration:none;padding:0.55rem 0.75rem" href="${studioHref(STUDIO_HUB.path, grade)}">
+            ← Hub
+          </a>
+          ${STUDIO_PAGES.map(
+            (page) => html`<a
+            class="tlp-tab"
+            style="min-height:44px;text-decoration:none;padding:0.55rem 0.75rem"
+            href="${studioHref(page.path, grade)}"
+            ${currentView === page.view ? 'aria-current="page"' : ""}
+          >
+            ${page.label}
           </a>`,
         )}
       </div>
+      </div>
     `);
+    subnav.setAttribute("aria-label", "Studio activity navigation");
   } else {
     subnav?.remove();
   }

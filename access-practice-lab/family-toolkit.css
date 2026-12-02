@@ -172,6 +172,89 @@
   color: #182230;
   line-height: 1.45;
 }
+.ftk-talk-visual,
+.ftk-bridge-visual {
+  margin: 0.25rem 0 0.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 100%;
+  min-width: 0;
+}
+.ftk-visual-open {
+  display: block;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 10px;
+  padding: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.ftk-visual-open:focus-visible,
+.ftk-visual-dialog button:focus-visible {
+  outline: 3px solid #b45309;
+  outline-offset: 3px;
+}
+.ftk-visual-dialog {
+  width: min(92vw, 52rem);
+  max-width: 52rem;
+  max-height: 92vh;
+  padding: 1rem;
+  border: 1px solid #64748b;
+  border-radius: 14px;
+  color: #182230;
+  background: #ffffff;
+  box-shadow: 0 1rem 3rem rgb(15 23 42 / 28%);
+}
+.ftk-visual-dialog::backdrop {
+  background: rgb(15 23 42 / 72%);
+}
+.ftk-visual-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+.ftk-visual-dialog-head h3 {
+  margin: 0;
+}
+.ftk-visual-dialog > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(92vh - 6rem);
+  object-fit: contain;
+}
+.ftk-talk-visual img,
+.ftk-bridge-visual img {
+  display: block;
+  width: min(100%, 176px);
+  height: 102px;
+  object-fit: cover;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+.ftk-talk-visual figcaption,
+.ftk-bridge-visual figcaption {
+  flex: 1 1 100%;
+  max-width: 100%;
+  min-width: 0;
+  color: #2f3e50;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.ftk-talk-card,
+.ftk-card-grid > * { min-width: 0; }
+.ftk-bridge-visual {
+  margin: 0.5rem 0;
+}
+.ftk-bridge-visual img {
+  width: min(100%, 150px);
+  height: 92px;
+}
 .ftk-bridge-frame {
   margin: 0;
   padding: 0.55rem 0.75rem;
@@ -255,5 +338,9 @@
   .ftk-tip-sheet {
     break-inside: avoid;
     border-color: #94a3b8;
+  }
+  .ftk-talk-visual img,
+  .ftk-bridge-visual img {
+    display: block;
   }
 }
