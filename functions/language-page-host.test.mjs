@@ -210,6 +210,8 @@ await t("everything the lab loads is served on the lab host", () => {
     "/data/anything.json",
     "/family-app/home-link.js",
     "/api/signal",
+    "/api/signals/event",
+    "/api/signals/summary",
     "/api/class/join",
     "/api/class/room/state",
     "/cdn-cgi/scripts/x.js",

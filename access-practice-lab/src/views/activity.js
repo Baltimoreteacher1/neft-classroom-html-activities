@@ -1,4 +1,5 @@
 // One practice activity (also the playlist player at /play?ids=…).
+import { trackActivity } from "../../../shared/signals/client.js";
 import {
   crumbsHTML,
   listenPlayerHTML,
@@ -263,6 +264,20 @@ function noteHelp(id) {
   cur.record.supportUsed ||= {};
   cur.record.supportUsed[id] = true;
   save();
+  signal?.v.hint();
+}
+/** Anonymous activity counts (shared/signals/client.js): one open visit per activity, never for writing or custom sheets. */
+let signal = null;
+function endSignal() {
+  signal?.v.end();
+  signal = null;
+}
+function signalActivity() {
+  const id = cur?.activity?.id;
+  if (!id || cur.domain === "Writing" || id.startsWith("custom:")) return endSignal();
+  if (signal?.id === id) return;
+  endSignal();
+  signal = { id, v: trackActivity(`lab:${id}`), baseline: cur.record.results?.[id]?.date };
 }
 const save = () => saveRecord(cur.band, cur.domain, cur.level, cur.record);
 
@@ -791,6 +806,7 @@ export async function render(ctx) {
   }
   const sameActivity = cur?.activity?.id === found.activity.id;
   cur = { ...found, record: loadRecord(found.band, found.domain, found.level), gradeFocus: activeGradeFocus(ctx.prefs, found.band) };
+  signalActivity();
   if (!sameActivity) {
     checked.clear();
     writingChecks.clear();
@@ -931,6 +947,7 @@ function check(a, ctx) {
   const ok = isCorrect(a, answer);
   const n = (tries.get(a.id) || 0) + 1;
   tries.set(a.id, n);
+  signal?.v.step(5);
   // Learn with help: a wrong listening answer gets a rule-based trap diagnosis when one clearly applies.
   const diag = !ok && mode === "supported" && isListening(cur.domain, a) ? diagnoseListening(a, answer) : null;
   const sure = normalizeSure(sureNow.get(a.id));
@@ -953,6 +970,7 @@ function check(a, ctx) {
   cur.record.complete = cur.record.complete.filter((id) => id !== a.id);
   if (ok) {
     cur.record.complete.push(a.id);
+    signal?.v.complete();
     award(ctx, `skill-${cur.domain.toLowerCase()}:${cur.band}:${a.id}`, 0, cur.domain);
     award(ctx, `activity:${cur.band}:${cur.domain}:${cur.level}:${a.id}`, 4, "First meaningful practice");
     const activeSession = getEngagement(ctx.prefs).activeSession;
@@ -1150,7 +1168,17 @@ export function onClick(e, ctx) {
     requestAnimationFrame(() => document.querySelector("#act-intel h3")?.focus?.());
     return true;
   }
-  if (earlyActive) return early.onClick(e, ctx, i18nFor(ctx), cur, save);
+  if (earlyActive) {
+    const handled = early.onClick(e, ctx, i18nFor(ctx), cur, save);
+    // The audio-first player records its own result; count the attempt and the finish from what it saved.
+    const id = cur.activity.id;
+    const result = cur.record.results?.[id];
+    if (signal && result && result.date !== signal.baseline) {
+      if (cur.record.complete.includes(id)) signal.v.complete();
+      else signal.v.step(5);
+    }
+    return handled;
+  }
   if (e.target.closest("[data-early-on]")) {
     ctx.setPrefs({ audioFirst: { ...(ctx.prefs.audioFirst || {}), [cur.band]: true } });
     ctx.rerender();
@@ -1317,20 +1345,14 @@ export function onClick(e, ctx) {
   const stratBtn = t.closest("[data-strategy-step]");
   if (stratBtn) {
     strategyPicks.set(a.id, stratBtn.dataset.strategyStep);
-    helpUsed.add(a.id);
-    cur.record.supportUsed ||= {};
-    cur.record.supportUsed[a.id] = true;
-    save();
+    noteHelp(a.id);
     ctx.rerender({ keepFocus: true });
     return true;
   }
   const borrowBtn = t.closest("[data-model-borrow]");
   if (borrowBtn) {
     modelBorrows.set(a.id, borrowBtn.dataset.modelBorrow);
-    helpUsed.add(a.id);
-    cur.record.supportUsed ||= {};
-    cur.record.supportUsed[a.id] = true;
-    save();
+    noteHelp(a.id);
     for (const b of document.querySelectorAll("[data-model-borrow]")) {
       const active = b.dataset.modelBorrow === borrowBtn.dataset.modelBorrow;
       b.classList.toggle("is-active", active);
@@ -1421,6 +1443,7 @@ export function onClick(e, ctx) {
     cur.record.complete = cur.record.complete.filter((id) => id !== a.id);
     if (practiced && n >= 2) {
       if (!cur.record.complete.includes(a.id)) cur.record.complete.push(a.id);
+      signal?.v.complete();
       announce(storage.isVolatile ? I.S("Speaking practice kept in this tab. Export a Passport code before leaving.", "La práctica de habla se guardó solo en esta pestaña. Exporta un código del Pasaporte antes de salir.") : I.S("Speaking practice saved.", "Práctica de habla guardada."));
     } else
       announce(
@@ -1555,17 +1578,13 @@ export function mount(root, ctx) {
   applyMarks(root);
   for (const details of root.querySelectorAll(".helpers, .strategy, .ladder, .transcript, .writing-starters")) {
     details.addEventListener("toggle", () => {
-      if (details.open && details.isConnected && cur === owner) {
-        helpUsed.add(cur.activity.id);
-        cur.record.supportUsed ||= {};
-        cur.record.supportUsed[cur.activity.id] = true;
-        save();
-      }
+      if (details.open && details.isConnected && cur === owner) noteHelp(cur.activity.id);
     });
   }
 }
 
 export function unmount() {
+  endSignal();
   early.unmount();
   renderGeneration++;
   loading = true;

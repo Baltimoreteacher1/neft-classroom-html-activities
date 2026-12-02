@@ -3,6 +3,8 @@
 // advice. The site-level about/privacy.html is not served on the lab host, so the lab answers this itself.
 import { crumbsHTML } from "../components.js";
 import { i18nFor } from "../i18n.js";
+import { bindToggles } from "../../../shared/signals/client.js";
+import { K_THRESHOLD } from "../../../shared/signals/vocab.js";
 import { BASE, esc, html, icon, storage, toHtml } from "../util.js";
 
 /** One section: a heading and a list of [en, es] points. Shared with the accessibility page. */
@@ -30,6 +32,10 @@ export const PRIVACY_SECTIONS = [
       [
         "No ads. No third-party analytics or trackers. Nothing is sold.",
         "Sin anuncios. Sin análisis ni rastreadores de terceros. Nada se vende.",
+      ],
+      [
+        "The site adds up anonymous counts of how activities are used (started, helped, finished, left). The counts have no name or id, and you can turn them off.",
+        "El sitio suma conteos anónimos de cómo se usan las actividades (empezadas, con ayuda, terminadas, abandonadas). Los conteos no tienen nombre ni identificador, y puedes desactivarlos.",
       ],
     ],
   },
@@ -156,6 +162,32 @@ export const PRIVACY_SECTIONS = [
     ],
   },
   {
+    id: "privCounts",
+    title: ["Anonymous activity counts", "Conteos anónimos de actividad"],
+    points: [
+      [
+        "When you start, ask for help with, finish or leave a practice activity, the page adds one to a total for that activity. The total has no name, no account, no device or browser id, no IP address, no cookie and nothing you typed or said.",
+        "Cuando empiezas, pides ayuda, terminas o dejas una actividad de práctica, la página suma uno al total de esa actividad. El total no tiene nombre, cuenta, identificador de dispositivo o navegador, dirección IP, cookie ni nada de lo que escribiste o dijiste.",
+      ],
+      [
+        "We use the totals to see which activities are too hard, too easy or confusing, so we can fix them. A total is kept by activity and by day. Daily totals older than 90 days are combined into weekly totals.",
+        "Usamos los totales para ver qué actividades son muy difíciles, muy fáciles o confusas, y así corregirlas. Cada total se guarda por actividad y por día. Los totales diarios de más de 90 días se combinan en totales semanales.",
+      ],
+      [
+        `Counts are not taken on teacher, class or family pages, in the writing studios or for writing activities. The Learning Cycle counts which stage a learner reached, never what they wrote. The owner's report leaves out any activity-day with fewer than ${K_THRESHOLD} events, so a small class cannot be picked out.`,
+        `No se toman conteos en las páginas de docentes, de clase ni de familia, en los estudios de escritura ni en las actividades de escritura. El Ciclo de aprendizaje cuenta en qué etapa llegó un estudiante, nunca lo que escribió. El informe del propietario omite cualquier actividad-día con menos de ${K_THRESHOLD} eventos, para que no se pueda identificar a una clase pequeña.`,
+      ],
+      [
+        "Nothing is counted when your browser sends Global Privacy Control or Do Not Track. You can also turn counts off for this browser with the button below. That choice is saved on this device only, under the name “ewl.signals.off”.",
+        "No se cuenta nada cuando tu navegador envía Global Privacy Control o No rastrear. También puedes desactivar los conteos en este navegador con el botón de abajo. Esa elección se guarda solo en este dispositivo, con el nombre “ewl.signals.off”.",
+      ],
+      [
+        "A total cannot be traced back to one person, so it cannot be deleted for one person. Clearing your browser data does not remove counts already added.",
+        "Un total no se puede rastrear hasta una persona, así que no se puede borrar para una sola persona. Borrar los datos del navegador no quita los conteos ya sumados.",
+      ],
+    ],
+  },
+  {
     id: "privPromises",
     title: ["Our practices for student data", "Nuestras prácticas con los datos de estudiantes"],
     points: [
@@ -253,6 +285,7 @@ export function myDataFile(now = new Date()) {
 
 export function mount(root, ctx) {
   const I = i18nFor(ctx);
+  bindToggles(root);
   const list = root.querySelector("[data-my-data-list]");
   const summary = root.querySelector("[data-my-data-summary]");
   if (!list || !summary) return;
@@ -306,6 +339,21 @@ export function render(ctx) {
           </p>
         </header>
         ${PRIVACY_SECTIONS.map((s) => trustSectionHTML(I, s.id, s.title, s.points))}
+        <section class="panel trust-section" aria-labelledby="privCountsControl">
+          <h2 id="privCountsControl">${I.T("Activity counts on this browser", "Conteos de actividad en este navegador")}</h2>
+          <p>
+            <button type="button" class="btn signals-toggle" data-signals-toggle data-signals-status="#privCountsStatus" aria-describedby="privCountsStatus">
+              <span data-show="on">${I.T("Activity counts: on", "Conteo de actividad: activado")}</span>
+              <span data-show="off">${I.T("Activity counts: off", "Conteo de actividad: desactivado")}</span>
+              <span data-show="browser">${I.T("Activity counts: off (your browser asks not to be tracked)", "Conteo de actividad: desactivado (tu navegador pide no ser rastreado)")}</span>
+            </button>
+          </p>
+          <p class="fine" id="privCountsStatus" data-signals-status role="status">
+            <span data-show="on">${I.T("Anonymous counts are on. Press the button to turn them off.", "Los conteos anónimos están activados. Presiona el botón para desactivarlos.")}</span>
+            <span data-show="off">${I.T("Nothing from this browser is counted. Press the button to turn counts back on.", "No se cuenta nada de este navegador. Presiona el botón para volver a activar los conteos.")}</span>
+            <span data-show="browser">${I.T("Your browser sends a Global Privacy Control or Do Not Track signal, so nothing is counted.", "Tu navegador envía una señal Global Privacy Control o No rastrear, así que no se cuenta nada.")}</span>
+          </p>
+        </section>
         <section class="panel trust-section" aria-labelledby="privMine">
           <h2 id="privMine">${I.T("What is saved on this device right now", "Lo que hay guardado ahora en este dispositivo")}</h2>
           <p class="fine" data-my-data-summary role="status">${I.T("Counting…", "Contando…")}</p>

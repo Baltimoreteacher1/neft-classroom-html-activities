@@ -8,9 +8,25 @@ when this file is stale, when a migration column has no annotation, or when a br
 found in source has none. The rows say what each store holds today, including the places that hold a
 typed name; the never-collect list is checked separately by `tools/privacy-forbidden-scan.mjs`.
 
-D1 tables: 57. Annotated D1 columns: 449. Device storage keys: 41. Log fields: 1.
+D1 tables: 59. Annotated D1 columns: 459. Device storage keys: 42. Log fields: 1.
 
 ## D1 (server)
+
+### `activity_signal`
+
+Source: `migrations/0024_activity_signal.sql`
+
+| Columns | Purpose | Retention | Delete |
+| --- | --- | --- | --- |
+| `activity_id, event, step, day, n` | Anonymous count of how an activity was used: id from the generated allow-list, event (start, step, hint, complete, quit), progress bucket 0-9, UTC day, running total. No person, device, class or time of day. | day rows older than 90 days are added to activity_signal_week and deleted (rollupSignals) | none needed: aggregate, no person |
+
+### `activity_signal_week`
+
+Source: `migrations/0024_activity_signal.sql`
+
+| Columns | Purpose | Retention | Delete |
+| --- | --- | --- | --- |
+| `activity_id, event, step, week, n` | The same counts rolled up by week (Monday, UTC) once a day row is older than 90 days. | kept: weekly totals hold no person | none needed: aggregate, no person |
 
 ### `bcpss_shared_plans`
 
@@ -524,6 +540,7 @@ Source: `migrations/0005_web_vitals.sql`
 | `ewl.raid-campaign.v1.*` | Class Boss raid campaign progress for one week. | until site data is cleared | clear site data |
 | `ewl.review.reviewer` | The reviewer's own name and role, typed into the reviewer queue, kept in sessionStorage so each decision does not ask again. A staff member, never a student. | until the tab closes | close the tab, or clear site data |
 | `ewl.review.teacherKey` | The site teacher key a reviewer typed into the reviewer queue, kept in sessionStorage so a reload does not ask again. Sent only as the x-teacher-key header. | until the tab closes | close the tab, or clear site data |
+| `ewl.signals.off` | The viewer's choice to turn anonymous activity counts off ('1'). A single on/off setting; it identifies no one and is never sent. | until site data is cleared | clear site data, or turn counts back on |
 | `ewl.studio.best.*` | Best score for one flagship studio game. | until site data is cleared | clear site data |
 | `nsr:identity` | Save/Resume identity (name and section the student typed). | until site data is cleared | clear site data |
 | `nt_student_ref` | Student name or alias written by the EduPulse bridge and read by lesson sync. Save/Resume invites a first and last name (docs/privacy/data-map.md F2). | until site data is cleared | clear site data |

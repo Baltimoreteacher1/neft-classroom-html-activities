@@ -4678,3 +4678,36 @@ main.has-hero {
     display: none;
   }
 }
+
+/* Anonymous activity counts: the opt-out button and its status line. shared/signals/client.js sets data-state. */
+.signals-toggle {
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.signals-toggle[aria-pressed="false"] {
+  background: transparent;
+}
+[data-signals-toggle]:not([data-state]) {
+  display: none;
+}
+[data-signals-toggle]:not([data-state="on"]) [data-show="on"],
+[data-signals-toggle]:not([data-state="off"]) [data-show="off"],
+[data-signals-toggle]:not([data-state="browser"]) [data-show="browser"],
+[data-signals-status]:not([data-state="on"]) [data-show="on"],
+[data-signals-status]:not([data-state="off"]) [data-show="off"],
+[data-signals-status]:not([data-state="browser"]) [data-show="browser"] {
+  display: none;
+}
+.signals-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: center;
+  margin-block: var(--s2);
+}

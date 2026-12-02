@@ -15,6 +15,18 @@ function init() {
   let index = 0;
   const firstTry = new Map(); // item id -> correct on first try
   const answered = new Set();
+  // Anonymous activity counts (shared/signals/client.js): started, moved on, asked for help, finished, left.
+  // Optional: if the module cannot load (offline, blocked), practice works exactly the same.
+  const signalId = `lp:${data.id}`;
+  const quiet = { step() {}, hint() {}, complete() {}, end() {} };
+  let signals = null;
+  let visit = quiet;
+  import("/shared/signals/client.js")
+    .then((m) => {
+      signals = m;
+      visit = m.trackActivity(signalId);
+    })
+    .catch(() => {});
 
   /* ---------- stepper (student mode) ---------- */
   const stepper = document.createElement("div");
@@ -52,6 +64,7 @@ function init() {
   function go(i) {
     if (i >= steps.length) return finish();
     index = Math.max(0, i);
+    if (index > 0 && signals) visit.step(signals.bucketOf(index, steps.length));
     store.set(`pos:${data.id}`, index);
     done.hidden = true;
     list.hidden = false;
@@ -61,6 +74,7 @@ function init() {
     target.focus({ preventScroll: false });
   }
   function finish() {
+    visit.complete();
     const total = data.items?.length || steps.length;
     const right = [...firstTry.values()].filter(Boolean).length;
     list.hidden = true;
@@ -105,6 +119,7 @@ function init() {
     done.focus();
   }
   function restart() {
+    visit = signals ? signals.trackActivity(signalId) : quiet;
     firstTry.clear();
     answered.clear();
     for (const c of $$(".choice", app)) {
@@ -226,6 +241,7 @@ function init() {
     esBtn.addEventListener("click", () => {
       const on = esBtn.getAttribute("aria-pressed") !== "true";
       store.set("spanishHelp", on);
+      if (on) visit.hint();
       apply(on);
     });
   }
@@ -247,6 +263,7 @@ function init() {
       close();
       const g = gloss.get(term.dataset.term.toLowerCase());
       if (!g) return;
+      visit.hint();
       opener = term;
       term.setAttribute("aria-expanded", "true");
       pop = document.createElement("div");

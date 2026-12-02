@@ -387,7 +387,7 @@ export function playlistPage() {
   </div>
   <ol class="pl-list" data-pl-list></ol>
   <div class="btn-row no-print section" data-pl-actions hidden><button type="button" class="btn secondary" data-print>${raw(icon("print"))} <span data-i18n="playlist.print">Print my progress</span></button><a class="btn ghost" href="/practice/my-practice/" data-i18n="mine.title">My practice</a></div>
-  <p class="note" data-i18n="playlist.private">Your progress is saved only on this device. Nothing is sent to your teacher or anyone else. To show your teacher, print this page or show your screen.</p>
+  <p class="note" data-i18n="playlist.private">Your progress is saved only on this device and is not sent to your teacher. The site adds anonymous counts to its totals (see Privacy). To show your teacher, print this page or show your screen.</p>
 </div>
 <noscript><p class="note">This page needs JavaScript to read the playlist in its link. <a href="/practice/">Browse all practice</a>.</p></noscript>
 ${onPageDisclaimer()}

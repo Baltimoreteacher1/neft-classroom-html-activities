@@ -1,6 +1,7 @@
 // The ACCESS Guide and the About pages: an editorial, chaptered guide with a sticky chapter rail, and short
 // editorial articles. Chapter bodies are the same plain-language text as before; only their frame changed.
 import { sectionHead } from "./atlas.mjs";
+import { signalsStatus, signalsToggle } from "./layout.mjs";
 import { onPageDisclaimer } from "./practice.mjs";
 import { html, LEVEL_NAMES, raw, slugify } from "./util.mjs";
 
@@ -240,7 +241,7 @@ ${sec("Mission", html`<blockquote class="at-pull"><p data-i18n="at.about.mission
 ${sec("Who makes it", html`<p>The site is built by a Grade 6 math and ESOL teacher in Baltimore City Public Schools and is powered by <strong>EduWonderLab</strong>. Every practice item, frame and activity is original, written for this site.</p>`)}
 ${sec("What it is not", html`<p>The Language Page is not an official WIDA product and does not use WIDA test items. Practice here is modeled on the general style of the test, so students know what to expect, and aligned to the WIDA ELD Standards Framework, 2020 Edition.</p>`)}
 ${sec("Sources", html`<p>Facts about WIDA ACCESS on this site were checked against WIDA's public pages and state documents on 2026-11-27. Anything not confirmed word for word is marked <span class="approx">approximate</span>, and standard codes not yet checked against the official source are marked <span class="approx">[VERIFY]</span>.</p>`, "sources")}
-${sec("Contact", html`<p>This site has no public email address or feedback form, because it collects nothing from visitors. Teachers in Baltimore City can reach the team through their ESOL office.</p>`, "contact")}
+${sec("Contact", html`<p>This site has no public email address or feedback form, because it does not collect messages or personal details from visitors. Teachers in Baltimore City can reach the team through their ESOL office.</p>`, "contact")}
 ${sec("Also on this site", html`<ul><li><a href="/access-practice-lab/">The ACCESS Practice Lab</a>: hundreds more activities and practice tests.</li><li><a href="/access-teacher/">Teacher Hub</a>: class codes, WIDA data and practice tests.</li><li><a href="/about/how-we-make-this/">How we make this</a>: methodology, review status and AI use.</li><li><a href="/access-practice-lab/method">How the Practice Lab works</a>.</li></ul>`)}
 ${onPageDisclaimer()}
 </div>`;
@@ -250,16 +251,26 @@ export const privacyHero = () => ({
   eyebrow: "About",
   title: ["Privacy"],
   size: "lg",
-  lede: "Short version: the practice pages and teacher tools on The Language Page do not collect anything about students or teachers. Everything stays on your device.",
+  lede: "Short version: no accounts, and nothing that names a student or a teacher. The site adds up anonymous counts of how practice is used. What you type, choose or record stays on your device.",
   mini: true,
 });
 export function privacy() {
   return html`<div class="wrap at-main at-article">
-${sec("What we collect", html`<p><strong>Nothing about you.</strong> There are no accounts, no sign-ups, no advertising and no third-party trackers. The pages in Practice, Teacher Tools, Content + Language and the ACCESS Guide never send what you type, choose or record to any server.</p>`)}
-${sec("What stays on your device", html`<ul><li>Display settings (text size, colors, font) and your language choice.</li><li>Drafts in the teacher tools, so you can come back to them.</li><li>Speaking recordings exist only in the open page. They are never uploaded. If you want to keep one, use Download.</li></ul><p>These are stored in your browser's local storage. To remove them, clear this site's data in your browser settings.</p>`)}
+${sec("What we collect", html`<p><strong>Nothing that identifies you.</strong> There are no accounts, no sign-ups, no advertising and no third-party trackers. The pages in Practice, Teacher Tools, Content + Language and the ACCESS Guide never send what you type, choose or record to any server. The one thing the site counts is how activities are used, as anonymous totals. See Activity counts below.</p>`)}
+${sec(
+  "Activity counts",
+  html`<p>When you start, ask for help with, finish or leave a practice activity, the page adds one to a total for that activity. We use the totals to find activities that are too hard, too easy or confusing, and to fix them.</p>
+<p>A total holds the activity, what happened (started, moved on, asked for help, finished, left), roughly how far through the activity it was (in tenths) and the date in UTC. It never holds a name, an account, a device or browser id, a cookie, your IP address, details about your browser, anything you typed or said, a class code or the time of day.</p>
+<p>Counts are not taken on teacher, class or family pages, in the writing studios or for writing activities. The owner's report leaves out any activity-day with fewer than 10 events, so a small class cannot be picked out. Daily totals older than 90 days are combined into weekly totals.</p>
+<p>Nothing is counted if your browser sends Global Privacy Control or Do Not Track. You can also turn counts off for this browser here. The choice is saved on this device only.</p>
+<p>${signalsToggle("signals-status-page")}</p>${signalsStatus("signals-status-page")}
+<p>A total cannot be traced to one person, so it cannot be deleted for one person. Clearing your browser data does not remove counts already added.</p>`,
+  "activity-counts",
+)}
+${sec("What stays on your device", html`<ul><li>Display settings (text size, colors, font) and your language choice.</li><li>Drafts in the teacher tools, so you can come back to them.</li><li>Your choice about activity counts, if you turn them off.</li><li>Speaking recordings exist only in the open page. They are never uploaded. If you want to keep one, use Download.</li></ul><p>These are stored in your browser's local storage. To remove them, clear this site's data in your browser settings.</p>`)}
 ${sec("Share links", html`<p>A Game Maker share link holds the whole game inside the link itself. Nothing is stored on our server. Anyone with the link can open the game, so do not put student names in games.</p>`)}
 ${sec("Scores", html`<p>The Score Interpreter works entirely in your browser. Nothing you enter is transmitted. Use initials or IDs, never full names.</p>`)}
-${sec("Children's privacy", html`<p>Because these pages collect no personal information, students can use them without an account and without sharing anything about themselves.</p>`)}
+${sec("Children's privacy", html`<p>These pages collect no personal information, so students can use them without an account and without sharing anything about themselves. The only counts the site keeps are anonymous totals per activity.</p>`)}
 ${sec("The rest of the site", html`<p>Some other areas, such as the Teacher Hub's class features, have their own privacy notes. See the <a href="/access-practice-lab/privacy">Practice Lab privacy page</a> for those.</p>`)}
 ${onPageDisclaimer()}
 </div>`;

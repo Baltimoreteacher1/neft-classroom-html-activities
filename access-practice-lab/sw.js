@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "91e04f0c271c";
+const BUILD_HASH = "79595b73363e";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=f0ab0e",
   "/access-practice-lab/home.css?v=9edfb6",
@@ -21,7 +21,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/journey.css?v=806a13",
   "/access-practice-lab/acc.css?v=e5cd38",
   "/access-practice-lab/studios.css?v=92b3c7",
-  "/access-practice-lab/src/main.js?v=bc323f",
+  "/access-practice-lab/src/main.js?v=d62029",
   "/access-practice-lab/src/brand.js?v=af5de6",
   "/access-practice-lab/src/keep-in-view.js?v=88f120",
   "/access-practice-lab/src/components.js?v=d7e010",
@@ -51,7 +51,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/early/gate.js?v=7b8c3c",
   "/access-practice-lab/src/wayfinding.js?v=3c802b",
   "/access-practice-lab/src/grade-bands.js?v=f68093",
-  "/access-practice-lab/src/sitemap.js?v=20a2a4",
+  "/access-practice-lab/src/sitemap.js?v=431c7a",
   "/access-practice-lab/src/studio-app.js?v=bc50c5",
   "/access-practice-lab/src/grade-focus-ui.js?v=b66ae8",
   "/access-practice-lab/src/content.js?v=5dddfb",
@@ -165,7 +165,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/pathways.css?v=5c2bbe",
   "/access-practice-lab/lesson-builder.css?v=27d813",
   "/access-practice-lab/diagnostic.css?v=0c0091",
-  "/access-practice-lab/worlds.css?v=9e955d",
+  "/access-practice-lab/worlds.css?v=20c5de",
   "/access-practice-lab/sor-path.css?v=c22c1d",
   "/access-practice-lab/subject-reading.css?v=619bae",
   "/access-practice-lab/classroom-studio.css?v=ba1968",
@@ -179,7 +179,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/early.css?v=381e9b",
   "/access-practice-lab/intro.css?v=9c27ba",
   "/access-practice-lab/intro-guide.css?v=c8d4db",
-  "/access-practice-lab/site-guide.css?v=90e96b",
+  "/access-practice-lab/site-guide.css?v=2cf2b7",
   "/access-practice-lab/intro-tour.css?v=adf9a0",
   "/access-practice-lab/students.css?v=bfa9e9",
   "/access-practice-lab/family-hub.css?v=98c0d9",
@@ -231,7 +231,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/acc-engine.css?v=a9dfbf",
   "/access-practice-lab/path.css?v=22804a",
   "/access-practice-lab/scaffold.css?v=7f2c0c",
-  "/access-practice-lab/studio-labs.css?v=53b342",
+  "/access-practice-lab/studio-labs.css?v=9f0547",
   "/access-practice-lab/quest.css?v=24b004",
   "/access-practice-lab/scaffold-studio.css?v=322f09",
   "/access-practice-lab/craft-studios.css?v=a99c3f",
@@ -280,7 +280,6 @@ const PRECACHE_MORE = [
   "/access-practice-lab/mls-words.css",
   "/access-practice-lab/mls.css",
   "/access-practice-lab/my-week.css",
-  "/access-practice-lab/offline.css",
   "/access-practice-lab/science-of-reading.css",
   "/access-practice-lab/sentences-lab.css",
   "/access-practice-lab/twr.css",
@@ -533,7 +532,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/content/wordlab-depth.js?v=f82cf4",
   "/access-practice-lab/src/content/wordlab-lab.js?v=c54332",
   "/access-practice-lab/src/content/wordlab-words.js?v=a7a2a4",
-  "/access-practice-lab/src/content/world-missions.js?v=2ece6b",
+  "/access-practice-lab/src/content/world-missions.js?v=a41b34",
   "/access-practice-lab/src/content-studio/diagrams.js?v=18cd2d",
   "/access-practice-lab/src/create/build.js?v=2d035c",
   "/access-practice-lab/src/create/deck-play.js?v=f61228",
@@ -551,7 +550,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/create/page.js?v=f74704",
   "/access-practice-lab/src/create/panel.js?v=71b752",
   "/access-practice-lab/src/create/print-games.js?v=98511d",
-  "/access-practice-lab/src/create/routes.js?v=04d079",
+  "/access-practice-lab/src/create/routes.js?v=821432",
   "/access-practice-lab/src/create/scorm.js?v=61a352",
   "/access-practice-lab/src/create/session.js?v=1ec3bd",
   "/access-practice-lab/src/create/supports-ui.js?v=4c6c98",
@@ -599,14 +598,14 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/dictation-ui.js?v=6eb187",
   "/access-practice-lab/src/download/answer-key.js?v=647003",
   "/access-practice-lab/src/download/bundle.js?v=ea2a99",
-  "/access-practice-lab/src/download/docx-writer.js?v=9b8376",
-  "/access-practice-lab/src/download/docx.js?v=f546e7",
+  "/access-practice-lab/src/download/docx-writer.js?v=812a0b",
+  "/access-practice-lab/src/download/docx.js?v=d8834f",
   "/access-practice-lab/src/download/labels.js?v=7f406f",
-  "/access-practice-lab/src/download/model.js?v=cb0d7b",
+  "/access-practice-lab/src/download/model.js?v=1bd1a8",
   "/access-practice-lab/src/download/mount.js?v=1a1d87",
   "/access-practice-lab/src/download/page.js?v=693c1e",
   "/access-practice-lab/src/download/pdf.js?v=470140",
-  "/access-practice-lab/src/download/print.js?v=775d88",
+  "/access-practice-lab/src/download/print.js?v=16aed6",
   "/access-practice-lab/src/download/run.js?v=eb1515",
   "/access-practice-lab/src/download/studio.js?v=3abd74",
   "/access-practice-lab/src/early/discover.js?v=a47a1d",
@@ -653,7 +652,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/family/story/wording.js?v=93ba86",
   "/access-practice-lab/src/family/summary.js?v=3d56cf",
   "/access-practice-lab/src/family/today.js?v=525521",
-  "/access-practice-lab/src/family/toolkit.js?v=05241c",
+  "/access-practice-lab/src/family/toolkit.js?v=3585d7",
   "/access-practice-lab/src/family/trip-plan.js?v=3cf442",
   "/access-practice-lab/src/family/trip.js?v=9536a3",
   "/access-practice-lab/src/family/ui.js?v=e1ed64",
@@ -1070,11 +1069,6 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/mls/wordlab-terms-es.js?v=41769b",
   "/access-practice-lab/src/mls/wordlab.js?v=0f0c47",
   "/access-practice-lab/src/model-student-ui.js?v=76254c",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=d7d96b",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=58c67e",
-  "/access-practice-lab/src/offline/pack-client.js?v=2faa4d",
-  "/access-practice-lab/src/offline/pack-core.js?v=3eff0e",
-  "/access-practice-lab/src/offline/pack-ui.js?v=3dc270",
   "/access-practice-lab/src/packs/newcomer-packs.js?v=f27d7a",
   "/access-practice-lab/src/packs/survival-vocabulary.js?v=a95c8d",
   "/access-practice-lab/src/paper-passport.js?v=4e74d1",
@@ -1460,7 +1454,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/access-prep.js?v=1ce6cd",
   "/access-practice-lab/src/views/accessibility.js?v=512c6e",
   "/access-practice-lab/src/views/activity-studio.js?v=454cc4",
-  "/access-practice-lab/src/views/activity.js?v=26188d",
+  "/access-practice-lab/src/views/activity.js?v=fb76a5",
   "/access-practice-lab/src/views/adventures-scenes.js?v=a1139e",
   "/access-practice-lab/src/views/adventures.js?v=addb8d",
   "/access-practice-lab/src/views/arena.js?v=3c53fc",
@@ -1468,7 +1462,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/avatar-panel.js?v=87a27e",
   "/access-practice-lab/src/views/benchmark-panel.js?v=8bfd0a",
   "/access-practice-lab/src/views/book-studio.js?v=fbbbe7",
-  "/access-practice-lab/src/views/can-do.js?v=dbf25a",
+  "/access-practice-lab/src/views/can-do.js?v=b3d5a0",
   "/access-practice-lab/src/views/choice-boards.js?v=16828b",
   "/access-practice-lab/src/views/city-art.js?v=8683ea",
   "/access-practice-lab/src/views/city-episode-art.js?v=ce3804",
@@ -1489,7 +1483,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/communication-board.js?v=53f777",
   "/access-practice-lab/src/views/communication.js?v=f04a75",
   "/access-practice-lab/src/views/construction.js?v=d18d78",
-  "/access-practice-lab/src/views/content-studio.js?v=fd89e1",
+  "/access-practice-lab/src/views/content-studio.js?v=c966cb",
   "/access-practice-lab/src/views/conversation.js?v=7bd071",
   "/access-practice-lab/src/views/craft-ui.js?v=68c934",
   "/access-practice-lab/src/views/curiosity.js?v=a9968a",
@@ -1520,7 +1514,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/language-labs.js?v=4196ad",
   "/access-practice-lab/src/views/language-studios.js?v=f8304b",
   "/access-practice-lab/src/views/launch-studio.js?v=e8d072",
-  "/access-practice-lab/src/views/learn-cycle.js?v=ffa803",
+  "/access-practice-lab/src/views/learn-cycle.js?v=091966",
   "/access-practice-lab/src/views/learn.js?v=62d645",
   "/access-practice-lab/src/views/lens.js?v=ea9d4c",
   "/access-practice-lab/src/views/lesson-builder.js?v=768ebe",
@@ -1544,7 +1538,6 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/museum-scene.js?v=e049b4",
   "/access-practice-lab/src/views/newsroom-scene.js?v=b0a1b6",
   "/access-practice-lab/src/views/newsroom.js?v=2cb6cf",
-  "/access-practice-lab/src/views/offline-packs.js?v=c3df01",
   "/access-practice-lab/src/views/packs.js?v=4a84cb",
   "/access-practice-lab/src/views/pairs.js?v=c37e52",
   "/access-practice-lab/src/views/partner.js?v=255bc7",
@@ -1560,7 +1553,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/play-arcade-art.js?v=29f899",
   "/access-practice-lab/src/views/play-arcade.js?v=525c92",
   "/access-practice-lab/src/views/portfolio.js?v=6664e1",
-  "/access-practice-lab/src/views/privacy.js?v=2b9fd8",
+  "/access-practice-lab/src/views/privacy.js?v=23052b",
   "/access-practice-lab/src/views/program.js?v=450e95",
   "/access-practice-lab/src/views/publisher-demo.js?v=0765e8",
   "/access-practice-lab/src/views/puzzles.js?v=0469a9",
@@ -1635,7 +1628,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/units-passport.js?v=e81b42",
   "/access-practice-lab/src/views/units-plan.js?v=4edadc",
   "/access-practice-lab/src/views/units-task.js?v=917d7a",
-  "/access-practice-lab/src/views/units.js?v=02dcea",
+  "/access-practice-lab/src/views/units.js?v=0d5d38",
   "/access-practice-lab/src/views/visual-anchor-labs.js?v=acb7e7",
   "/access-practice-lab/src/views/vocab-sets.js?v=598097",
   "/access-practice-lab/src/views/vocabulary.js?v=6f5542",
@@ -1653,11 +1646,19 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/wordlab-depth.js?v=9ba543",
   "/access-practice-lab/src/views/wordlab-network.js?v=4cbfbe",
   "/access-practice-lab/src/views/wordlab-play.js?v=475e63",
-  "/access-practice-lab/src/views/wordlab.js?v=81775e",
-  "/access-practice-lab/src/views/worlds.js?v=63ad6f",
+  "/access-practice-lab/src/views/wordlab.js?v=41f1d7",
+  "/access-practice-lab/src/views/worlds.js?v=aedc2b",
   "/access-practice-lab/src/views/write-from-math.js?v=04a9b0",
   "/access-practice-lab/src/views/write-level-ui.js?v=a12ffc",
   "/access-practice-lab/src/views/write.js?v=b89e7c",
+  "/access-practice-lab/src/visual-vocab/activities.js?v=a99980",
+  "/access-practice-lab/src/visual-vocab/doc.js?v=f52941",
+  "/access-practice-lab/src/visual-vocab/downloads.js?v=560e87",
+  "/access-practice-lab/src/visual-vocab/key.js?v=8fe291",
+  "/access-practice-lab/src/visual-vocab/play.js?v=b92a53",
+  "/access-practice-lab/src/visual-vocab/pptx.js?v=51e41d",
+  "/access-practice-lab/src/visual-vocab/view.js?v=aec61f",
+  "/access-practice-lab/src/visual-vocab/words.js?v=18c4c3",
   "/access-practice-lab/src/vocab-academy/activities/build.js?v=8b0437",
   "/access-practice-lab/src/vocab-academy/activities/core.js?v=9968bb",
   "/access-practice-lab/src/vocab-academy/activities/grade.js?v=e9a811",
@@ -2753,6 +2754,54 @@ const PRECACHE_MORE = [
   "/access-practice-lab/pictures/shape-rectangle.svg",
   "/access-practice-lab/pictures/shape-triangle.svg",
   "/access-practice-lab/pictures/ui-icons.svg",
+  "/access-practice-lab/pictures/visual-vocab/bird.png",
+  "/access-practice-lab/pictures/visual-vocab/bird.svg",
+  "/access-practice-lab/pictures/visual-vocab/board.png",
+  "/access-practice-lab/pictures/visual-vocab/board.svg",
+  "/access-practice-lab/pictures/visual-vocab/bookshelf.png",
+  "/access-practice-lab/pictures/visual-vocab/bookshelf.svg",
+  "/access-practice-lab/pictures/visual-vocab/cat.png",
+  "/access-practice-lab/pictures/visual-vocab/cat.svg",
+  "/access-practice-lab/pictures/visual-vocab/chair.png",
+  "/access-practice-lab/pictures/visual-vocab/chair.svg",
+  "/access-practice-lab/pictures/visual-vocab/clock.png",
+  "/access-practice-lab/pictures/visual-vocab/clock.svg",
+  "/access-practice-lab/pictures/visual-vocab/cloudy.png",
+  "/access-practice-lab/pictures/visual-vocab/cloudy.svg",
+  "/access-practice-lab/pictures/visual-vocab/desk.png",
+  "/access-practice-lab/pictures/visual-vocab/desk.svg",
+  "/access-practice-lab/pictures/visual-vocab/dog.png",
+  "/access-practice-lab/pictures/visual-vocab/dog.svg",
+  "/access-practice-lab/pictures/visual-vocab/flower.png",
+  "/access-practice-lab/pictures/visual-vocab/flower.svg",
+  "/access-practice-lab/pictures/visual-vocab/home.png",
+  "/access-practice-lab/pictures/visual-vocab/home.svg",
+  "/access-practice-lab/pictures/visual-vocab/leaf.png",
+  "/access-practice-lab/pictures/visual-vocab/leaf.svg",
+  "/access-practice-lab/pictures/visual-vocab/library.png",
+  "/access-practice-lab/pictures/visual-vocab/library.svg",
+  "/access-practice-lab/pictures/visual-vocab/market.png",
+  "/access-practice-lab/pictures/visual-vocab/market.svg",
+  "/access-practice-lab/pictures/visual-vocab/park.png",
+  "/access-practice-lab/pictures/visual-vocab/park.svg",
+  "/access-practice-lab/pictures/visual-vocab/rainy.png",
+  "/access-practice-lab/pictures/visual-vocab/rainy.svg",
+  "/access-practice-lab/pictures/visual-vocab/school.png",
+  "/access-practice-lab/pictures/visual-vocab/school.svg",
+  "/access-practice-lab/pictures/visual-vocab/snowy.png",
+  "/access-practice-lab/pictures/visual-vocab/snowy.svg",
+  "/access-practice-lab/pictures/visual-vocab/stormy.png",
+  "/access-practice-lab/pictures/visual-vocab/stormy.svg",
+  "/access-practice-lab/pictures/visual-vocab/street.png",
+  "/access-practice-lab/pictures/visual-vocab/street.svg",
+  "/access-practice-lab/pictures/visual-vocab/sunny.png",
+  "/access-practice-lab/pictures/visual-vocab/sunny.svg",
+  "/access-practice-lab/pictures/visual-vocab/tree.png",
+  "/access-practice-lab/pictures/visual-vocab/tree.svg",
+  "/access-practice-lab/pictures/visual-vocab/window.png",
+  "/access-practice-lab/pictures/visual-vocab/window.svg",
+  "/access-practice-lab/pictures/visual-vocab/windy.png",
+  "/access-practice-lab/pictures/visual-vocab/windy.svg",
   "/access-practice-lab/pictures/worlds/conversation-quest.svg",
   "/access-practice-lab/pictures/worlds/evidence-city.svg",
   "/access-practice-lab/pictures/worlds/signal-station.svg",
@@ -2764,24 +2813,6 @@ const SCOPE = "/access-practice-lab/";
 const SHELL = `${SCOPE}app-shell`;
 const PREFIX = "ewl-access-";
 const CACHE = `${PREFIX}${BUILD_HASH}`;
-// Offline unit packs (sw-unit-packs.js): downloads, resume, cleanup and the offline fallback page. Absent in the
-// node test sandbox, where importScripts does not exist; every use below is optional.
-if (typeof importScripts === "function") importScripts(`${SCOPE}sw-unit-packs.js`);
-const packLib = typeof self !== "undefined" ? self.unitPacks : undefined;
-const unitPacks = packLib?.createUnitPacks({
-  caches,
-  fetch: (request) => fetch(request),
-  crypto: self.crypto,
-  origin: self.location.origin,
-  buildCache: () => caches.open(CACHE),
-});
-async function offlineFallback() {
-  const sheet = PRECACHE_CORE.find((u) => u.startsWith(`${SCOPE}ds.css`));
-  return new Response(
-    packLib.offlineFallbackHtml({ sheet, count: await unitPacks.savedCount().catch(() => 0), home: SCOPE }),
-    { status: 503, headers: { "content-type": "text/html; charset=utf-8" } },
-  );
-}
 const FRESH_MS = 3500;
 // Modules outside the lab folder that src/main.js imports statically: without them the lab cannot start offline.
 const OUTSIDE_MODULES = [
@@ -3049,33 +3080,10 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function") 
     event.waitUntil(precache().then(() => self.skipWaiting()));
   });
   self.addEventListener("activate", (event) => {
-    event.waitUntil(
-      dropOldCaches()
-        // Unit packs ("ewl-unit-") have their own cleanup: superseded and abandoned ones only, nothing else.
-        .then(() => unitPacks?.cleanup())
-        .catch(() => {})
-        .then(() => self.clients.claim()),
-    );
+    event.waitUntil(dropOldCaches().then(() => self.clients.claim()));
   });
   self.addEventListener("message", (event) => {
     if (event.data?.type === "prepare-offline") event.waitUntil(warmOffline());
-    if (event.data?.type === "unit-pack-cancel") unitPacks?.cancel(event.data.name);
-    if (event.data?.type === "unit-pack-download" && unitPacks) {
-      const port = event.ports?.[0] || event.source;
-      const reply = (msg) => port?.postMessage?.(msg);
-      event.waitUntil(
-        unitPacks
-          .download(event.data, (p) => reply({ type: "pack-progress", ...p }))
-          .then((record) => reply({ type: "pack-done", record }))
-          .catch((error) =>
-            reply({
-              type: "pack-error",
-              code: error?.packCode || "other",
-              message: String(error?.message || error),
-            }),
-          ),
-      );
-    }
     if (event.data?.type === "cache-urls") {
       const port = event.ports?.[0] || event.source;
       const reply = (msg) => port?.postMessage?.(msg);
@@ -3089,15 +3097,8 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function") 
     }
   });
   self.addEventListener("fetch", (event) => {
-    const url = new URL(event.request.url);
-    const kind = route(event.request, url, self.location.origin);
-    if (kind === "network") {
-      // A page of the lab that is not the app shell (printables, tour, videos) and cannot be reached offline gets a
-      // plain page that points to the saved units. Everything else, and every online request, is untouched.
-      if (unitPacks && event.request.mode === "navigate" && url.origin === self.location.origin && url.pathname.startsWith(SCOPE))
-        event.respondWith(fetch(event.request).catch(offlineFallback));
-      return;
-    }
+    const kind = route(event.request, new URL(event.request.url), self.location.origin);
+    if (kind === "network") return;
     event.respondWith(
       kind === "shell"
         ? shellResponse(event.request)

@@ -47,6 +47,7 @@ import {
   setPath,
   setsIndex,
 } from "./practice.mjs";
+import { signalsReportHero, signalsReportPage } from "./signals-page.mjs";
 import { styleguide, styleguideHero } from "./styleguide.mjs";
 import * as tp from "./tools-pages.mjs";
 import { CLUSTERS, DOMAINS, ELD, html, SITE } from "./util.mjs";
@@ -74,7 +75,7 @@ const homeHero = () => ({
     { t: "for the teachers who teach it.", k: "at.home.h1c" },
   ],
   lede: {
-    t: "Free, original language practice from Kindergarten through Grade 8: picture-rich, listen-first paths for K–3, four-skill practice for older grades, and classroom tools for teachers. No login. Nothing about students is collected.",
+    t: "Free, original language practice from Kindergarten through Grade 8: picture-rich, listen-first paths for K–3, four-skill practice for older grades, and classroom tools for teachers. No login. No student names or accounts.",
     k: "home.lede",
   },
   scene: "scene-home",
@@ -170,7 +171,7 @@ export function renderAll(data, assets) {
     path: "/",
     title: SITE.name,
     description:
-      "Free, original language practice from Kindergarten through Grade 8, including picture-rich K–3 learning paths, four-skill practice for older grades, and classroom tools. No login, no student data collected.",
+      "Free, original language practice from Kindergarten through Grade 8, including picture-rich K–3 learning paths, four-skill practice for older grades, and classroom tools. No login. No student names or accounts.",
     navKey: "",
     hero: homeHero(),
     body: home(data),
@@ -234,7 +235,7 @@ export function renderAll(data, assets) {
     path: "/practice/my-practice/",
     title: "My practice",
     description:
-      "Every practice set you finished on this device, ready to print for your teacher. Nothing is collected.",
+      "Every practice set you finished on this device, ready to print for your teacher. The list stays on your device.",
     navKey: "practice",
     crumbs: [crumb("Practice", "/practice/"), crumb("My practice", "/practice/my-practice/")],
     body: myPracticePage(),
@@ -366,6 +367,22 @@ export function renderAll(data, assets) {
     ],
     body: tp.gamePlayPage(),
     scripts: ["/lp/assets/tools/game-play.js"],
+    noindex: true,
+  });
+
+  // Owner report on anonymous activity counts: noindex, not in the navigation, key-gated data (functions/api/signals).
+  add({
+    path: "/tools/activity-signals/",
+    title: "Activity signals",
+    description: "Owner report on anonymous activity counts.",
+    navKey: "tools",
+    crumbs: [
+      crumb("Teacher Tools", "/tools/"),
+      crumb("Activity signals", "/tools/activity-signals/"),
+    ],
+    hero: signalsReportHero(),
+    body: signalsReportPage(),
+    scripts: ["/lp/assets/tools/activity-signals.js"],
     noindex: true,
   });
 
@@ -520,7 +537,7 @@ export function renderAll(data, assets) {
     path: "/about/privacy/",
     title: "Privacy",
     description:
-      "The Language Page practice and teacher tools collect nothing. Everything stays on your device.",
+      "No accounts. The Language Page keeps anonymous counts of how activities are used, which you can turn off. What you type stays on your device.",
     navKey: "about",
     crumbs: [crumb("About", "/about/"), crumb("Privacy", "/about/privacy/")],
     hero: privacyHero(),
@@ -546,7 +563,7 @@ export function renderAll(data, assets) {
       k: "guide",
       t: "Privacy",
       u: "/about/privacy/",
-      d: "Nothing is collected; everything stays on your device.",
+      d: "No accounts. Anonymous activity counts you can turn off. What you type stays on your device.",
     },
     {
       k: "guide",

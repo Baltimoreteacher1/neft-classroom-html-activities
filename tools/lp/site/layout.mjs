@@ -88,6 +88,38 @@ function breadcrumbs(crumbs) {
   )}</ol></nav>`;
 }
 
+/** The site-wide switch for anonymous activity counts. shared/signals/client.js wires it and sets data-state; the
+ *  wording is the page's own so it follows the language choice. Pass a status id to add the explanatory line. */
+export function signalsToggle(statusId) {
+  const spans = [
+    ["on", "signals.btnOn", "Activity counts: on"],
+    ["off", "signals.btnOff", "Activity counts: off"],
+    ["browser", "signals.btnBrowser", "Activity counts: off (your browser asks not to be tracked)"],
+  ].map(([state, key, en]) =>
+    raw(`<span data-show="${state}" data-i18n="${key}">${esc(en)}</span>`),
+  );
+  return html`<button type="button" class="signals-toggle" data-signals-toggle${statusId ? raw(` data-signals-status="#${statusId}" aria-describedby="${statusId}"`) : ""}>${spans}</button>`;
+}
+
+export function signalsStatus(id) {
+  const spans = [
+    ["on", "signals.statusOn", "Anonymous counts are on. Press the button to turn them off."],
+    [
+      "off",
+      "signals.statusOff",
+      "Nothing from this browser is counted. Press the button to turn counts back on.",
+    ],
+    [
+      "browser",
+      "signals.statusBrowser",
+      "Your browser sends a Global Privacy Control or Do Not Track signal, so nothing is counted.",
+    ],
+  ].map(([state, key, en]) =>
+    raw(`<span data-show="${state}" data-i18n="${key}">${esc(en)}</span>`),
+  );
+  return html`<p class="muted" id="${id}" data-signals-status role="status">${spans}</p>`;
+}
+
 function footer() {
   const col = (key, title, links) =>
     html`<div><h2 data-i18n="${key}">${title}</h2><ul>${links.map(([href, label, k]) => raw(`<li><a href="${href}"${k ? ` data-i18n="${k}"` : ""}>${esc(label)}</a></li>`))}</ul></div>`;
@@ -126,6 +158,7 @@ function footer() {
         ["/about/#contact", "Contact", "footer.contact"],
       ])}
     </div>
+    <p class="signals-line">${signalsToggle()} <a href="/about/privacy/#activity-counts" data-i18n="footer.counts">How activity is counted</a></p>
     <p class="disclaimer" data-disclaimer><span data-i18n="disclaimer">${DISCLAIMER}</span> <span data-i18n="footer.powered">Powered by EduWonderLab</span>.</p>
   </div>
 </footer>`;
@@ -256,6 +289,7 @@ ${hreflang}
 <script type="application/json" id="lp-languages">${raw(jsonBlock(languages))}</script>
 <script src="/lp/assets/prefs.js?v=${v.prefs}"></script>
 <script type="module" src="/lp/assets/site.js?v=${v.site}"></script>
+<script type="module" src="/shared/signals/client.js"></script>
 ${scripts}
 ${ld}
 </head>

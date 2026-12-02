@@ -1,8 +1,9 @@
 # The Language Page front layer
 
 The front door of thelanguagepage.com: a calm, fast, static layer in front of the ACCESS Practice Lab.
-Five sections (Practice, Teacher Tools, Content + Language, ACCESS Guide, About), 103 pages, no accounts and no data
-collection. The lab, the Teacher Hub, the WIDA studios and BCPSS bridges keep every URL they had.
+Five sections (Practice, Teacher Tools, Content + Language, ACCESS Guide, About), 103 pages, no accounts and no personal
+data. Practice sets send anonymous activity counts (start, step, hint, complete, quit) through `shared/signals/client.js`;
+the design, switches and limits are in `docs/language-page/privacy.md` ("Activity counts"). A footer switch turns them off. The lab, the Teacher Hub, the WIDA studios and BCPSS bridges keep every URL they had.
 
 ## Where things live
 
@@ -44,7 +45,7 @@ its detector on a known-bad fixture and FAILS if that control passes.
 | G-07 | Content schema: answer key, a reason for every choice, a misconception for every distractor, level, ELD Standard, KLU; no duplicate ids, stems or slugs; 3 sets per cluster and domain; all 5 ELD Standards per domain; no answer much longer than every distractor (a test-wise tell); no glossary entry for the word an item asks about. |
 | G-08 | Every computed answer is recomputed with exact fractions and must appear in the keyed text. |
 | G-09 | Six game exports and the activity export open from `file://` with zero console errors, zero requests, under 300 KB. |
-| G-10 | No third-party fetch/XHR/beacon/socket, no trackers, no forms that post. |
+| G-10 | No third-party fetch/XHR/beacon/socket, no trackers, no forms that post. (The first-party `/api/signals/event` beacon is same-origin and allowed.) |
 | G-11 | The disclaimer is in every footer and on every practice page. |
 | G-12 | Every interface key used by a page or script exists in English and Spanish. |
 | G-13 | Key pages at 320, 768 and 1280 px: no horizontal overflow, no clipped text. Screenshots go to `reports/lp-check/screens/`. |

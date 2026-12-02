@@ -64,6 +64,6 @@ export function editorial() {
 
 <h2 id="corrections">Corrections and contact</h2>
 <p>Facts about WIDA ACCESS on this site were checked against WIDA's public pages and state documents, and anything not confirmed word for word is marked as approximate. When a fact or an item is corrected, the source file is fixed and every page that uses it is regenerated.</p>
-<p>This site has no public email address or feedback form, because it collects nothing from visitors. Teachers in Baltimore City can reach the team through their ESOL office. For how data is handled, see <a href="/about/privacy/">Privacy</a>.</p>
+<p>This site has no public email address or feedback form, because it does not collect messages or personal details from visitors. Teachers in Baltimore City can reach the team through their ESOL office. The site does keep anonymous counts of how activities are used (started, helped, finished, left); see <a href="/about/privacy/#activity-counts">Activity counts</a> for what they hold and how to turn them off.</p>
 </div>`;
 }

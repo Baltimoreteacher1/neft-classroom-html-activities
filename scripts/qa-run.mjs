@@ -319,6 +319,21 @@ const COVERAGE = [
       "check",
     ],
   ],
+  // ANONYMOUS ACTIVITY SIGNALS: the shared client and vocabulary, the counting endpoint and the owner report, migration
+  // 0024, the allow-list generator and the owner page. `test:signals` covers the schema, the client's opt-outs and the
+  // endpoint; the privacy pair covers the new tables; `check:lp` covers the generated pages the footer switch lives on.
+  [
+    /^(migrations\/0024_|shared\/signals\/|functions\/(_lib|api)\/signals\/|shared\/privacy\/inventory-annotations\/(d1|device)-signals\.js$|tools\/(signals-[a-z0-9-]+|generate-signal-allowlist)(\.test)?\.mjs$|tools\/lp\/site\/signals-page\.mjs$|lp\/assets\/tools\/activity-signals\.js$)/,
+    [
+      "test:signals",
+      "test:bundle-syntax",
+      "validate:privacy-inventory",
+      "validate:privacy-forbidden",
+      "validate:lp",
+      "validate:js-syntax",
+      "check",
+    ],
+  ],
   // The two link audits and the audit note they were written against. Each audit script is run by its own npm
   // script, so a change to one is covered by that check; without a rule here an edit escalated to the full gate.
   [

@@ -631,3 +631,19 @@
     transition: none;
   }
 }
+
+/* Anonymous activity counts: the opt-out button and its status line. shared/signals/client.js sets data-state. */
+.signals-toggle {
+  min-height: 44px;
+}
+[data-signals-toggle]:not([data-state]) {
+  display: none;
+}
+[data-signals-toggle]:not([data-state="on"]) [data-show="on"],
+[data-signals-toggle]:not([data-state="off"]) [data-show="off"],
+[data-signals-toggle]:not([data-state="browser"]) [data-show="browser"],
+[data-signals-status]:not([data-state="on"]) [data-show="on"],
+[data-signals-status]:not([data-state="off"]) [data-show="off"],
+[data-signals-status]:not([data-state="browser"]) [data-show="browser"] {
+  display: none;
+}

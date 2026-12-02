@@ -6,13 +6,14 @@
 //   /learn-cycle/<id>/growth           the learner's work, side by side
 //   /learn-cycle/demo                  walk-through with made-up learner data
 // Everything is computed in the browser; nothing a person types is sent anywhere.
+import { bucketOf, trackActivity } from "../../../shared/signals/client.js";
 import { crumbsHTML } from "../components.js";
 import { demoHTML } from "../cycle/ui/demo.js";
 import { CYCLE, loadJSON } from "../cycle/ui/common.js";
 import { familyAction, familyHTML } from "../cycle/ui/family.js";
 import { growthAction, growthHTML } from "../cycle/ui/growth.js";
 import { hubHTML } from "../cycle/ui/hub.js";
-import { studentAction, studentHTML } from "../cycle/ui/student.js";
+import { doneStages, studentAction, studentHTML } from "../cycle/ui/student.js";
 import { readEvidenceFiles, teacherAction, teacherHTML } from "../cycle/ui/coteach.js";
 import { LESSON_IDS, LEVELS, STAGES } from "../cycle/model.js";
 import { lessonRecord, loadCycle, MAX_TEXT, saveCycle } from "../cycle/store.js";
@@ -94,6 +95,24 @@ function rememberFolds() {
   for (const el of globalThis.document?.querySelectorAll("#app details[data-cy-fold]") || []) ui.folds[el.dataset.cyFold] = el.open;
 }
 
+/** Anonymous activity counts (shared/signals/client.js): which stage a learner reached, never what they wrote. */
+let visit = null;
+function endVisit() {
+  visit?.v.end();
+  visit = null;
+}
+function trackCycle(args) {
+  if (screen?.kind !== "student" || !screen.lesson) return endVisit();
+  const id = screen.lesson.id;
+  if (visit?.id !== id) {
+    endVisit();
+    visit = { id, v: trackActivity(`cycle:${id}`) };
+  }
+  const done = doneStages(screen.lesson, args.record);
+  if (done.size) visit.v.step(bucketOf(done.size, STAGES.length));
+  if (done.has("independent")) visit.v.complete();
+}
+
 export async function render(ctx) {
   const key = `${ctx.route.id || ""}/${ctx.route.sub || ""}`;
   if (ui.id !== key) ui = fresh(key);
@@ -137,6 +156,7 @@ export async function render(ctx) {
     };
   }
   const args = withRecord(ctx);
+  trackCycle(args);
   if (screen.kind === "student" && args.stage && !ui.deepLinked) {
     ui.deepLinked = true;
     args.record.stage = args.stage;
@@ -216,5 +236,6 @@ export async function onChange(e, ctx) {
 }
 
 export function unmount() {
+  endVisit();
   screen = null;
 }

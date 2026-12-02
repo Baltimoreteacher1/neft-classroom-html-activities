@@ -68,6 +68,7 @@ export const LP_ROUTES = [
   "/tools/warm-ups/",
   "/tools/playlist-maker/",
   "/tools/game-maker/play/",
+  "/tools/activity-signals/",
   "/content/",
   "/content/math/",
   "/content/math/grade-0/",

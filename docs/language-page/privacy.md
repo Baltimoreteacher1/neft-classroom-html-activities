@@ -16,6 +16,52 @@ site itself (it sees the visit's IP address and browser, as any host does). The 
 AI model providers are contacted **by the site's servers**, not by the browser, and only when a person presses a button or
 sends a typed question; they are described in "AI helpers" below.
 
+## Activity counts: design and decision (2026-12-02)
+
+**Decision.** The site now keeps anonymous aggregate counters of how activities are used, so lessons and activities can
+be ranked by evidence (finished, asked for help, left) instead of by guesswork. Until this change the public pages said
+the site "collects nothing". That sentence is no longer true and has been replaced on the About page, the Privacy page,
+"How we make this", the home and privacy descriptions, the playlist note and the contact line (the reason for H-26 is
+now "no messages or personal details are collected", not "nothing is collected"). The Practice Lab privacy page above
+carries the same disclosure in both languages.
+
+**What is stored.** One counter per (activity id, event, progress bucket, UTC day) in D1 table `activity_signal`
+(migration 0024), and the same counts by week in `activity_signal_week`. Events are a fixed list: `start`, `step`, `hint`, `complete`, `quit`.
+Progress is a bucket from 0 to 9 (tenths of the way through). The tables have no column for an address, browser,
+cookie, token, session, class, name, free text or time of day; `tools/signals-privacy.test.mjs` fails if one is added.
+
+**What is accepted.** Only ids on a generated allow-list (`functions/_lib/signals/allowlist.generated.js`, built by
+`tools/generate-signal-allowlist.mjs`): the front-layer practice sets, the Practice Lab activities and the Learning
+Cycle lessons. ACCESS writing activities and front-layer writing sets are not on the list, and the Learning Cycle sends
+only which stage was reached. A request is refused whole if it holds more than 20 events, is larger than
+2048 bytes, or has an unknown id, event or bucket. The client keeps counts in memory only and sends them in batches with
+`sendBeacon` or `fetch` with `keepalive`.
+
+**Switches.** Nothing is sent, by the client or accepted by the server, when the browser sends Global Privacy Control
+(`Sec-GPC: 1`) or Do Not Track. A visible switch in the footer of every front page and on both privacy pages turns counting
+off for the browser; it is the only thing stored on the device (`ewl.signals.off`, "1" when off). Teacher, class, family
+and writing-studio paths never send, and neither does any page served from eduwonderlab.com (the client checks the host).
+
+**What the server sees.** Like any host, Cloudflare receives each request's address and browser. The signals function
+does not read, store or log them. The shared request handler keeps a per-address request counter in memory to stop a
+runaway loop; it is never written anywhere. Request log lines carry route, method, status and duration only
+(`functions/_lib/security/log.js` drops every other field).
+
+**Who can read it.** The owner's report (`/tools/activity-signals/`, noindex) and its CSV export read
+`/api/signals/summary` and `/api/signals/export.csv`, both behind the site teacher key header. An activity-day with
+fewer than 10 events is dropped before any figure is computed, an activity is listed only when the counted days hold at
+least 10 starts, and the point where people leave is named only when at least 10 left. Activities below those lines are
+reported only as a count.
+
+**Retention.** Day rows older than 90 days are added to weekly rows and deleted (`rollupSignals` in
+`functions/_lib/privacy/retention.js`; the first accepted request of each UTC day on an isolate runs it, and `runRetention` runs it
+too). Weekly totals are kept; they hold no person.
+
+**Known limits.** A counter cannot be traced to one person, so it cannot be deleted for one person. A forged request can
+inflate a count (the cost of accepting writes with no login), bounded by the allow-list, the size caps and the in-memory
+rate limit. A very small class on a quiet day is hidden by the 10-event rule, not by anything stronger such as noise.
+Counts say what happened, not why.
+
 ## What the privacy page says (English)
 
 ### The short version
@@ -23,6 +69,7 @@ sends a typed question; they are described in "AI helpers" below.
 - No accounts, no passwords and no email addresses. Nobody needs a real name to practice.
 - Your practice saves on this device. It stays here unless you choose to join a class or make a save code.
 - No ads. No third-party analytics or trackers. Nothing is sold.
+- The site adds up anonymous counts of how activities are used (started, helped, finished, left). The counts have no name or id, and you can turn them off.
 
 ### What stays on this device
 
@@ -62,6 +109,14 @@ sends a typed question; they are described in "AI helpers" below.
 - Writing “second look” and the Book Studio coach: only the words you wrote (up to about 2,000 characters) go to Anthropic Claude Haiku or Cloudflare Workers AI, never to Gemini. Nothing is stored, and no name, picture or recording is sent.
 - Simulation characters: only your typed question, with names, emails and phone numbers replaced first, goes to the model, which just picks which authored answer the character gives. If no AI service is available, each helper stops and the lab shows its built-in tips instead.
 
+### Anonymous activity counts
+
+- When you start, ask for help with, finish or leave a practice activity, the page adds one to a total for that activity. The total has no name, no account, no device or browser id, no IP address, no cookie and nothing you typed or said.
+- We use the totals to see which activities are too hard, too easy or confusing, so we can fix them. A total is kept by activity and by day. Daily totals older than 90 days are combined into weekly totals.
+- Counts are not taken on teacher, class or family pages, in the writing studios or for writing activities. The Learning Cycle counts which stage a learner reached, never what they wrote. The owner's report leaves out any activity-day with fewer than 10 events, so a small class cannot be picked out.
+- Nothing is counted when your browser sends Global Privacy Control or Do Not Track. You can also turn counts off for this browser with the button below. That choice is saved on this device only, under the name “ewl.signals.off”.
+- A total cannot be traced back to one person, so it cannot be deleted for one person. Clearing your browser data does not remove counts already added.
+
 ### Our practices for student data
 
 - Children’s privacy (COPPA): no accounts and no personal information required; an alias is enough.
@@ -82,6 +137,7 @@ sends a typed question; they are described in "AI helpers" below.
 - Sin cuentas, sin contraseñas y sin correos electrónicos. Nadie necesita su nombre real para practicar.
 - Tu práctica se guarda en este dispositivo. Se queda aquí, a menos que elijas unirte a una clase o crear un código para guardar.
 - Sin anuncios. Sin análisis ni rastreadores de terceros. Nada se vende.
+- El sitio suma conteos anónimos de cómo se usan las actividades (empezadas, con ayuda, terminadas, abandonadas). Los conteos no tienen nombre ni identificador, y puedes desactivarlos.
 
 ### Lo que se queda en este dispositivo
 
@@ -121,6 +177,14 @@ sends a typed question; they are described in "AI helpers" below.
 - “Segunda mirada” a la escritura y entrenador de Book Studio: solo las palabras que escribiste (hasta unos 2,000 caracteres) van a Anthropic Claude Haiku o a Cloudflare Workers AI, nunca a Gemini. No se guarda nada y no se envía ningún nombre, imagen ni grabación.
 - Personajes de las simulaciones: solo tu pregunta escrita, con los nombres, correos y teléfonos reemplazados antes, va al modelo, que solo elige qué respuesta escrita por nosotros da el personaje. Si no hay un servicio de IA disponible, cada ayudante se detiene y el laboratorio muestra sus consejos integrados.
 
+### Conteos anónimos de actividad
+
+- Cuando empiezas, pides ayuda, terminas o dejas una actividad de práctica, la página suma uno al total de esa actividad. El total no tiene nombre, cuenta, identificador de dispositivo o navegador, dirección IP, cookie ni nada de lo que escribiste o dijiste.
+- Usamos los totales para ver qué actividades son muy difíciles, muy fáciles o confusas, y así corregirlas. Cada total se guarda por actividad y por día. Los totales diarios de más de 90 días se combinan en totales semanales.
+- No se toman conteos en las páginas de docentes, de clase ni de familia, en los estudios de escritura ni en las actividades de escritura. El Ciclo de aprendizaje cuenta en qué etapa llegó un estudiante, nunca lo que escribió. El informe del propietario omite cualquier actividad-día con menos de 10 eventos, para que no se pueda identificar a una clase pequeña.
+- No se cuenta nada cuando tu navegador envía Global Privacy Control o No rastrear. También puedes desactivar los conteos en este navegador con el botón de abajo. Esa elección se guarda solo en este dispositivo, con el nombre “ewl.signals.off”.
+- Un total no se puede rastrear hasta una persona, así que no se puede borrar para una sola persona. Borrar los datos del navegador no quita los conteos ya sumados.
+
 ### Nuestras prácticas con los datos de estudiantes
 
 - Privacidad infantil (COPPA): sin cuentas y sin información personal obligatoria; basta con un alias.
@@ -142,3 +206,5 @@ sends a typed question; they are described in "AI helpers" below.
    no answer) and the 120-day deletion of unused classes and 30-day deletion of voice notes and shared recordings.
 4. The Teacher Hub and WIDA Data Studio are served with no password on thelanguagepage.com (a decision of 2026-11-17).
 5. Whether the Spanish text, which is machine-drafted and unreviewed (H-05), may be published as the Spanish privacy notice.
+6. Whether anonymous per-activity counters (no identifier, 10-event reporting floor, 90-day daily retention) count as "data about
+   students" for COPPA, FERPA or the Maryland Student Data Privacy Act, and whether the wording on the privacy pages is adequate.

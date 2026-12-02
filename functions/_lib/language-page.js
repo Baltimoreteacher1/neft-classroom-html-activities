@@ -65,6 +65,8 @@ const LAB_PREFIXES = [
   // must answer on this origin, next to the page whose phones call it.
   `${TOUR_BASE}/`,
   "/api/tour-room/",
+  // Anonymous activity counts and the owner's report on them (functions/api/signals, docs/language-page/privacy.md).
+  "/api/signals/",
 ];
 const LAB_EXACT = new Set([
   LAB_BASE,

@@ -116,6 +116,9 @@ export const EXEMPT = Object.freeze({
   content_release:
     "Immutable content release manifests (block id to content hash); no person, never deleted.",
   release_pointer: "Single row naming the current content release; no class or student reference.",
+  activity_signal:
+    "Anonymous activity counters (activity, event, progress bucket, UTC day); no class, student, alias, address or device. Rolled up to weekly rows after 90 days.",
+  activity_signal_week: "Weekly roll-up of activity_signal; same shape, no person.",
 });
 
 /** One scope's statements as data: [{ table, where, binds }], used by delete, dry-run and tests. */

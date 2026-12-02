@@ -14,6 +14,14 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PRIVACY_SECTIONS } from "../access-practice-lab/src/views/privacy.js";
+import {
+  DAY_RETENTION_DAYS,
+  EVENTS,
+  K_THRESHOLD,
+  MAX_BODY_BYTES,
+  MAX_EVENTS_PER_REQUEST,
+  OPT_OUT_KEY,
+} from "../shared/signals/vocab.js";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 export const OUT = "docs/language-page/privacy.md";
@@ -22,6 +30,54 @@ const sections = (idx) =>
   PRIVACY_SECTIONS.map(
     (s) => `### ${s.title[idx]}\n\n${s.points.map((p) => `- ${p[idx]}`).join("\n")}`,
   ).join("\n\n");
+
+/** Design and decision record for the anonymous activity counts. Numbers come from shared/signals/vocab.js. */
+const activityCountsDesign = () => `## Activity counts: design and decision (2026-12-02)
+
+**Decision.** The site now keeps anonymous aggregate counters of how activities are used, so lessons and activities can
+be ranked by evidence (finished, asked for help, left) instead of by guesswork. Until this change the public pages said
+the site "collects nothing". That sentence is no longer true and has been replaced on the About page, the Privacy page,
+"How we make this", the home and privacy descriptions, the playlist note and the contact line (the reason for H-26 is
+now "no messages or personal details are collected", not "nothing is collected"). The Practice Lab privacy page above
+carries the same disclosure in both languages.
+
+**What is stored.** One counter per (activity id, event, progress bucket, UTC day) in D1 table \`activity_signal\`
+(migration 0024), and the same counts by week in \`activity_signal_week\`. Events are a fixed list: ${EVENTS.map((e) => `\`${e}\``).join(", ")}.
+Progress is a bucket from 0 to 9 (tenths of the way through). The tables have no column for an address, browser,
+cookie, token, session, class, name, free text or time of day; \`tools/signals-privacy.test.mjs\` fails if one is added.
+
+**What is accepted.** Only ids on a generated allow-list (\`functions/_lib/signals/allowlist.generated.js\`, built by
+\`tools/generate-signal-allowlist.mjs\`): the front-layer practice sets, the Practice Lab activities and the Learning
+Cycle lessons. ACCESS writing activities and front-layer writing sets are not on the list, and the Learning Cycle sends
+only which stage was reached. A request is refused whole if it holds more than ${MAX_EVENTS_PER_REQUEST} events, is larger than
+${MAX_BODY_BYTES} bytes, or has an unknown id, event or bucket. The client keeps counts in memory only and sends them in batches with
+\`sendBeacon\` or \`fetch\` with \`keepalive\`.
+
+**Switches.** Nothing is sent, by the client or accepted by the server, when the browser sends Global Privacy Control
+(\`Sec-GPC: 1\`) or Do Not Track. A visible switch in the footer of every front page and on both privacy pages turns counting
+off for the browser; it is the only thing stored on the device (\`${OPT_OUT_KEY}\`, "1" when off). Teacher, class, family
+and writing-studio paths never send, and neither does any page served from eduwonderlab.com (the client checks the host).
+
+**What the server sees.** Like any host, Cloudflare receives each request's address and browser. The signals function
+does not read, store or log them. The shared request handler keeps a per-address request counter in memory to stop a
+runaway loop; it is never written anywhere. Request log lines carry route, method, status and duration only
+(\`functions/_lib/security/log.js\` drops every other field).
+
+**Who can read it.** The owner's report (\`/tools/activity-signals/\`, noindex) and its CSV export read
+\`/api/signals/summary\` and \`/api/signals/export.csv\`, both behind the site teacher key header. An activity-day with
+fewer than ${K_THRESHOLD} events is dropped before any figure is computed, an activity is listed only when the counted days hold at
+least ${K_THRESHOLD} starts, and the point where people leave is named only when at least ${K_THRESHOLD} left. Activities below those lines are
+reported only as a count.
+
+**Retention.** Day rows older than ${DAY_RETENTION_DAYS} days are added to weekly rows and deleted (\`rollupSignals\` in
+\`functions/_lib/privacy/retention.js\`; the first accepted request of each UTC day on an isolate runs it, and \`runRetention\` runs it
+too). Weekly totals are kept; they hold no person.
+
+**Known limits.** A counter cannot be traced to one person, so it cannot be deleted for one person. A forged request can
+inflate a count (the cost of accepting writes with no login), bounded by the allow-list, the size caps and the in-memory
+rate limit. A very small class on a quiet day is hidden by the ${K_THRESHOLD}-event rule, not by anything stronger such as noise.
+Counts say what happened, not why.
+`;
 
 export function renderPrivacyDoc(
   registry = JSON.parse(readFileSync(join(ROOT, "data/language-page-third-parties.json"), "utf8")),
@@ -48,6 +104,7 @@ ${hostRows}
 AI model providers are contacted **by the site's servers**, not by the browser, and only when a person presses a button or
 sends a typed question; they are described in "AI helpers" below.
 
+${activityCountsDesign()}
 ## What the privacy page says (English)
 
 ${sections(0)}
@@ -64,6 +121,8 @@ ${sections(1)}
    no answer) and the 120-day deletion of unused classes and 30-day deletion of voice notes and shared recordings.
 4. The Teacher Hub and WIDA Data Studio are served with no password on thelanguagepage.com (a decision of 2026-11-17).
 5. Whether the Spanish text, which is machine-drafted and unreviewed (H-05), may be published as the Spanish privacy notice.
+6. Whether anonymous per-activity counters (no identifier, ${K_THRESHOLD}-event reporting floor, 90-day daily retention) count as "data about
+   students" for COPPA, FERPA or the Maryland Student Data Privacy Act, and whether the wording on the privacy pages is adequate.
 `;
 }
 
