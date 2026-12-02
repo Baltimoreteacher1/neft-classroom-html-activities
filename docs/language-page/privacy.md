@@ -13,8 +13,8 @@ site itself (it sees the visit's IP address and browser, as any host does). The 
 | --- | --- | --- | --- |
 | _none_ | | | |
 
-AI model providers are contacted **by the site's servers**, not by the browser, and only when a person presses a button or
-sends a typed question; they are described in "AI helpers" below.
+AI model providers are contacted **by the site's servers**, not by the browser, and, with one exception, only when a person
+presses a button or sends a typed question (the simulation character matcher can also run on its own); they are described in "AI helpers" below.
 
 ## Activity counts: design and decision (2026-12-02)
 
@@ -67,8 +67,8 @@ Counts say what happened, not why.
 ### The short version
 
 - No accounts, no passwords and no email addresses. Nobody needs a real name to practice.
-- Your practice saves on this device. It stays here unless you choose to join a class or make a save code.
-- No ads. No third-party analytics or trackers. Nothing is sold.
+- Your practice saves on this device. It stays here unless you join a class, make a save code or press an AI helper.
+- No ads. We add no third-party analytics or trackers. Nothing is sold. A few optional parts load from other websites; see Other websites below.
 - The site adds up anonymous counts of how activities are used (started, helped, finished, left). The counts have no name or id, and you can turn them off.
 
 ### What stays on this device
@@ -90,10 +90,10 @@ Counts say what happened, not why.
 ### Only if you join a class
 
 - You join with your teacher’s class code and an alias: a nickname, never an email or a full name.
-- Then your practice progress and a short summary are copied to this site’s own class database (Cloudflare D1) so your teacher can see your work.
-- A recording goes to your teacher only when you choose to send it. Your teacher can answer with a voice note. Sent recordings and voice notes are deleted after 30 days.
-- A writing “second look” sends only your draft, and only when you press its button.
-- A class that is not used for 120 days is deleted with everything in it.
+- Then your practice progress and a short summary are copied to this site’s own class database (Cloudflare D1) so your teacher can see your work. Writing you share, books and pictures you share, live-room answers and assignment status are kept there too.
+- A recording goes to your teacher only when you choose to send it. Your teacher can answer with a voice note. After 30 days they can no longer be played. They are removed from the database the next time any teacher creates a class.
+- A writing “second look” sends your draft and what it is for, and only when you press its button.
+- A class that is not used for 120 days counts as expired. It is removed from the database, with everything in it, the next time any teacher creates a class. Nothing runs on a schedule.
 
 ### If your teacher shares a practice set
 
@@ -104,11 +104,16 @@ Counts say what happened, not why.
 
 ### AI helpers: what they get and what they keep
 
-- AI is used in a few places, and each one runs only when a person presses its button or sends a typed question: Mr. Neft (the guide on the teacher and family pages), the writing “second look” in a class, the Book Studio coach, the characters in the simulations, and a few teacher-only tools.
-- No AI helper writes your work for you, gives a score or level, or sees your name. The writing “second look” only picks which authored tip to show. The Book Studio coach only asks questions.
+- AI is used in a few places, and most run only when a person presses a button or sends a typed question: Mr. Neft (the guide on the teacher and family pages), the writing “second look” in a class, the Book Studio coach, the characters in the simulations, and a few teacher-only tools. The simulation characters can also run on their own when the lab’s built-in match is weak, and a class has a Fluency Lab hint.
+- No AI helper writes your work for you or gives a score or level. The site never adds your name; if you type a name in your writing, it goes with the text. The writing “second look” only picks which authored tip to show. The Book Studio coach only asks questions.
 - Mr. Neft: your typed question (up to 400 characters) and up to three earlier turns go to an AI model (Google Gemini, or else Anthropic Claude Haiku, or else Cloudflare Workers AI). Please do not type names. We keep the question for 90 days with names, emails and phone numbers replaced, plus the page, grade choice, language and time. We keep no IP address and no answer.
-- Writing “second look” and the Book Studio coach: only the words you wrote (up to about 2,000 characters) go to Anthropic Claude Haiku or Cloudflare Workers AI, never to Gemini. Nothing is stored, and no name, picture or recording is sent.
+- Writing “second look” and the Book Studio coach: the words you wrote (up to about 2,000 characters), and for the coach also the page prompt, the book title and the headings, go to Anthropic Claude Haiku or Cloudflare Workers AI, never to Gemini. Nothing is stored. No picture or recording is sent, only the name of a picture from the catalogue.
 - Simulation characters: only your typed question, with names, emails and phone numbers replaced first, goes to the model, which just picks which authored answer the character gives. If no AI service is available, each helper stops and the lab shows its built-in tips instead.
+
+### Other websites
+
+- Three optional parts of the lab load from another website. The Arcade page loads fonts from Google Fonts, so Google receives your IP address and the page address. Videos in a Book Studio book load from YouTube. The first time you turn on a local transcript, the lab downloads a speech model (about 60 MB) from Hugging Face, which sees your IP address and browser type.
+- Our host, Cloudflare, serves the pages. The full list of what the site sends and where is on the data map at eduwonderlab.com/about/data-map/.
 
 ### Anonymous activity counts
 
@@ -118,26 +123,26 @@ Counts say what happened, not why.
 - Nothing is counted when your browser sends Global Privacy Control or Do Not Track. You can also turn counts off for this browser with the button below. That choice is saved on this device only, under the name “ewl.signals.off”.
 - A total cannot be traced back to one person, so it cannot be deleted for one person. Clearing your browser data does not remove counts already added.
 
-### Our practices for student data
+### What we do with student data
 
-- Children’s privacy (COPPA): no accounts and no personal information required; an alias is enough.
-- School records (FERPA): class data is used only for instruction and is shown only to the student and their teacher.
-- Maryland Student Data Privacy Act: no selling of student data, no targeted advertising, no profiles for anything other than school, and data is deleted when asked.
-- These describe how the lab works. They are not legal advice.
+- An alias is enough to join a class. The lab asks for no email address and no password.
+- Student data is not sold and not used for advertising. Your teacher can see your class work, and items you choose to share, such as a book, can be seen by your class.
+- A teacher can delete one student or a whole class. Nothing is deleted on a schedule, and backups can keep a copy until they are removed.
+- This page describes how the lab works. It is not legal advice, and it does not say the lab meets any law.
 
 ### How to delete your data
 
 - On this device: press “Start everything fresh” at the bottom of any lab page. It clears all lab work, kept recordings and choices here.
 - Kept recordings and postcards also have their own Delete buttons in Passport.
-- In a class: “Leave class” on the My class page unlinks this device. To remove what the class already has, ask your teacher: a teacher can remove one student or delete the whole class.
+- In a class: “Leave class” on the My class page unlinks this device. To remove what the class already has, ask your teacher: a teacher can remove one student or delete the whole class. Backups can keep a copy until they are removed.
 
 ## Lo que dice la página de privacidad (español)
 
 ### En pocas palabras
 
 - Sin cuentas, sin contraseñas y sin correos electrónicos. Nadie necesita su nombre real para practicar.
-- Tu práctica se guarda en este dispositivo. Se queda aquí, a menos que elijas unirte a una clase o crear un código para guardar.
-- Sin anuncios. Sin análisis ni rastreadores de terceros. Nada se vende.
+- Tu práctica se guarda en este dispositivo. Se queda aquí, a menos que te unas a una clase, crees un código para guardar o presiones un ayudante de IA.
+- Sin anuncios. No agregamos análisis ni rastreadores de terceros. Nada se vende. Algunas partes opcionales se cargan desde otros sitios web; mira Otros sitios web más abajo.
 - El sitio suma conteos anónimos de cómo se usan las actividades (empezadas, con ayuda, terminadas, abandonadas). Los conteos no tienen nombre ni identificador, y puedes desactivarlos.
 
 ### Lo que se queda en este dispositivo
@@ -159,10 +164,10 @@ Counts say what happened, not why.
 ### Solo si te unes a una clase
 
 - Te unes con el código de clase de tu docente y un alias: un apodo, nunca un correo ni tu nombre completo.
-- Entonces tu progreso de práctica y un resumen corto se copian en la base de datos de clases de este sitio (Cloudflare D1) para que tu docente vea tu trabajo.
-- Una grabación llega a tu docente solo cuando eliges enviarla. Tu docente puede responder con una nota de voz. Las grabaciones enviadas y las notas de voz se borran después de 30 días.
-- La “segunda mirada” a tu escritura envía solo tu borrador, y solo cuando presionas su botón.
-- Una clase que no se usa durante 120 días se borra con todo lo que contiene.
+- Entonces tu progreso de práctica y un resumen corto se copian en la base de datos de clases de este sitio (Cloudflare D1) para que tu docente vea tu trabajo. También se guardan allí la escritura que compartes, los libros y las imágenes que compartes, las respuestas de las salas en vivo y el estado de las tareas.
+- Una grabación llega a tu docente solo cuando eliges enviarla. Tu docente puede responder con una nota de voz. Después de 30 días ya no se pueden escuchar. Se quitan de la base de datos la próxima vez que cualquier docente crea una clase.
+- La “segunda mirada” a tu escritura envía tu borrador y para qué es, y solo cuando presionas su botón.
+- Una clase que no se usa durante 120 días cuenta como vencida. Se quita de la base de datos, con todo lo que contiene, la próxima vez que cualquier docente crea una clase. Nada se ejecuta en un horario.
 
 ### Si tu docente comparte un conjunto de práctica
 
@@ -173,11 +178,16 @@ Counts say what happened, not why.
 
 ### Ayudantes de IA: lo que reciben y lo que guardan
 
-- La IA se usa en pocos lugares, y cada uno funciona solo cuando una persona presiona su botón o envía una pregunta escrita: el Sr. Neft (la guía de las páginas para docentes y familias), la “segunda mirada” a la escritura en una clase, el entrenador de Book Studio, los personajes de las simulaciones y algunas herramientas solo para docentes.
-- Ningún ayudante de IA escribe tu trabajo, da una nota o un nivel, ni ve tu nombre. La “segunda mirada” a la escritura solo elige qué consejo escrito por nosotros mostrar. El entrenador de Book Studio solo hace preguntas.
+- La IA se usa en pocos lugares, y la mayoría funcionan solo cuando una persona presiona un botón o envía una pregunta escrita: el Sr. Neft (la guía de las páginas para docentes y familias), la “segunda mirada” a la escritura en una clase, el entrenador de Book Studio, los personajes de las simulaciones y algunas herramientas solo para docentes. Los personajes de las simulaciones también pueden funcionar solos cuando la coincidencia integrada del laboratorio es débil, y una clase tiene una pista en Fluency Lab.
+- Ningún ayudante de IA escribe tu trabajo ni da una nota o un nivel. El sitio nunca agrega tu nombre; si escribes un nombre en tu texto, va con el texto. La “segunda mirada” a la escritura solo elige qué consejo escrito por nosotros mostrar. El entrenador de Book Studio solo hace preguntas.
 - Sr. Neft: tu pregunta escrita (hasta 400 caracteres) y hasta tres turnos anteriores van a un modelo de IA (Google Gemini, o si no Anthropic Claude Haiku, o si no Cloudflare Workers AI). Por favor no escribas nombres. Guardamos la pregunta 90 días, con los nombres, correos y teléfonos reemplazados, junto con la página, el grado elegido, el idioma y la hora. No guardamos la dirección IP ni la respuesta.
-- “Segunda mirada” a la escritura y entrenador de Book Studio: solo las palabras que escribiste (hasta unos 2,000 caracteres) van a Anthropic Claude Haiku o a Cloudflare Workers AI, nunca a Gemini. No se guarda nada y no se envía ningún nombre, imagen ni grabación.
+- “Segunda mirada” a la escritura y entrenador de Book Studio: las palabras que escribiste (hasta unos 2,000 caracteres), y en el entrenador también la indicación de la página, el título del libro y los encabezados, van a Anthropic Claude Haiku o a Cloudflare Workers AI, nunca a Gemini. No se guarda nada. No se envía ninguna imagen ni grabación, solo el nombre de una imagen del catálogo.
 - Personajes de las simulaciones: solo tu pregunta escrita, con los nombres, correos y teléfonos reemplazados antes, va al modelo, que solo elige qué respuesta escrita por nosotros da el personaje. Si no hay un servicio de IA disponible, cada ayudante se detiene y el laboratorio muestra sus consejos integrados.
+
+### Otros sitios web
+
+- Tres partes opcionales del laboratorio se cargan desde otro sitio web. La página Arcade carga letras desde Google Fonts, así que Google recibe tu dirección IP y la dirección de la página. Los videos en un libro de Book Studio se cargan desde YouTube. La primera vez que activas una transcripción local, el laboratorio descarga un modelo de voz (unos 60 MB) desde Hugging Face, que ve tu dirección IP y el tipo de navegador.
+- Nuestro proveedor, Cloudflare, sirve las páginas. La lista completa de lo que el sitio envía y adónde está en el mapa de datos en eduwonderlab.com/about/data-map/.
 
 ### Conteos anónimos de actividad
 
@@ -187,21 +197,21 @@ Counts say what happened, not why.
 - No se cuenta nada cuando tu navegador envía Global Privacy Control o No rastrear. También puedes desactivar los conteos en este navegador con el botón de abajo. Esa elección se guarda solo en este dispositivo, con el nombre “ewl.signals.off”.
 - Un total no se puede rastrear hasta una persona, así que no se puede borrar para una sola persona. Borrar los datos del navegador no quita los conteos ya sumados.
 
-### Nuestras prácticas con los datos de estudiantes
+### Qué hacemos con los datos de estudiantes
 
-- Privacidad infantil (COPPA): sin cuentas y sin información personal obligatoria; basta con un alias.
-- Registros escolares (FERPA): los datos de clase se usan solo para enseñar y solo los ven el estudiante y su docente.
-- Ley de Privacidad de Datos Estudiantiles de Maryland: no se venden datos de estudiantes, no hay publicidad dirigida, no se crean perfiles para nada que no sea la escuela y los datos se borran cuando se pide.
-- Esto describe cómo funciona el laboratorio. No es asesoría legal.
+- Un alias basta para unirse a una clase. El laboratorio no pide correo electrónico ni contraseña.
+- Los datos de estudiantes no se venden ni se usan para publicidad. Tu docente puede ver tu trabajo de clase, y lo que eliges compartir, como un libro, lo puede ver tu clase.
+- Un docente puede borrar a un estudiante o una clase completa. Nada se borra en un horario, y las copias de seguridad pueden conservar una copia hasta que se eliminen.
+- Esta página describe cómo funciona el laboratorio. No es asesoría legal y no dice que el laboratorio cumpla ninguna ley.
 
 ### Cómo borrar tus datos
 
 - En este dispositivo: presiona “Empezar todo de nuevo” al final de cualquier página del laboratorio. Borra todo el trabajo del laboratorio, las grabaciones guardadas y las opciones de aquí.
 - Las grabaciones y postales guardadas también tienen su propio botón Eliminar en el Pasaporte.
-- En una clase: “Salir de la clase” en la página Mi clase desconecta este dispositivo. Para borrar lo que la clase ya tiene, pídeselo a tu docente: puede quitar a un estudiante o borrar toda la clase.
+- En una clase: “Salir de la clase” en la página Mi clase desconecta este dispositivo. Para borrar lo que la clase ya tiene, pídeselo a tu docente: puede quitar a un estudiante o borrar toda la clase. Las copias de seguridad pueden conservar una copia hasta que se eliminen.
 
 ## Questions for counsel
-1. Whether the "Our practices for student data" wording (COPPA, FERPA, Maryland Student Data Privacy Act) is appropriate to publish.
+1. Whether the "What we do with student data" wording is appropriate to publish, and whether any compliance wording (COPPA, FERPA, Maryland Student Data Privacy Act) should be added. The page makes no compliance claim.
 2. Whether Anthropic, Google (Gemini) and Cloudflare are "subprocessors" needing agreements, given the AI helpers send a
    learner's draft (Claude Haiku or Workers AI) or a typed question (Gemini, Claude Haiku or Workers AI) on a button press.
 3. The 90-day question log of the Mr. Neft guide (questions with names, emails and phone numbers replaced; no IP address,

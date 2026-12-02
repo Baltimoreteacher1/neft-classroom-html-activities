@@ -6,7 +6,7 @@
     <title>Privacy &amp; Student Data — Neft Classroom Platform</title>
     <meta
       name="description"
-      content="What student data eduwonderlab.com collects, what it never collects, and how it is protected."
+      content="What student data eduwonderlab.com collects, what it does not collect, and how it is stored and deleted."
     />
     <link rel="stylesheet" href="styles.css" />
     <!-- mobile-access-injected:begin (shared mobile a11y — tools/inject-mobile-access.js) -->
@@ -29,12 +29,15 @@
     <main id="main">
       <h1>Privacy &amp; student data</h1>
       <p class="lede">
-        The platform is built on data minimalism: no student accounts, no passwords, no emails, no
-        ads, no third-party trackers — and nothing collected that the classroom doesn't need.
+        No student accounts, no passwords and no ad networks. Pages send a few anonymous counts
+        (which page, how long, errors). Anything a student types into a name box is free text, so
+        the sections below say what is stored and who can read it.
       </p>
       <p>
         For exactly what is stored where, and what is not yet done, see
-        <a href="/about/privacy-and-data/">Privacy and data practices in detail</a>.
+        <a href="/about/privacy-and-data/">Privacy and data practices in detail</a>. For a list of
+        every kind of data the site handles, grouped by where it goes, see
+        <a href="/about/data-map/">the data map</a>.
       </p>
 
       <h2>What is collected</h2>
@@ -48,14 +51,20 @@
         </thead>
         <tbody>
           <tr>
-            <td>First name + class period (student-entered)</td>
+            <td>First name + class period (typed by the student, or entered by the teacher)</td>
             <td>So saved work and progress belong to the right student</td>
-            <td>The student (via their save code) and the teacher</td>
+            <td>
+              The teacher. The box is free text, so a student could type more than a first name;
+              teachers should tell students what to enter.
+            </td>
           </tr>
           <tr>
             <td>Activity state &amp; progress (save codes)</td>
-            <td>Cross-device, multi-day save/resume</td>
-            <td>Whoever holds the save code; roster views are teacher-key-gated</td>
+            <td>Resume work on the same device, and in a few features on another</td>
+            <td>
+              Save codes keep work on this device by default. A few features also save to the
+              server, and anyone who has a save code can load that save.
+            </td>
           </tr>
           <tr>
             <td>Learning signals (struggle / misconception / mastery events)</td>
@@ -66,67 +75,97 @@
             <td>Accommodation assignments (initials + section)</td>
             <td>So assigned supports follow the student into lessons</td>
             <td>
-              Full details teacher-only; the student device receives only generic tool switches —
-              never IEP or language-level information
+              The record also holds a language level and a list of support types. Only the teacher
+              key reads the full record. A public lookup by section and initials returns the names
+              of the tools that result, such as "calculator".
+            </td>
+          </tr>
+          <tr>
+            <td>Parent name and email (only when a family asks for a meeting)</td>
+            <td>So the teacher can answer the meeting request</td>
+            <td>
+              The teacher. The request is also emailed to the teacher's school address. No expiry is
+              set.
+            </td>
+          </tr>
+          <tr>
+            <td>A shared recording or a book picture (class mode only)</td>
+            <td>So a student can hand a recording or a book to the teacher</td>
+            <td>
+              The teacher and the class. Recordings stop playing after 30 days; see "How it is
+              deleted" below.
             </td>
           </tr>
         </tbody>
       </table>
 
-      <h2>What is never collected</h2>
+      <h2>What is not collected</h2>
       <ul>
-        <li>No accounts, passwords, or email addresses; no last names required anywhere.</li>
         <li>
-          No advertising, analytics trackers, or data sale — the platform has no third-party
-          trackers.
+          No student accounts, passwords or student email addresses. Last names are not required,
+          but the name boxes are free text.
         </li>
-        <li>No grades of record — the district gradebook remains the system of record.</li>
-        <li>No photos, video, audio recordings, or location data.</li>
+        <li>
+          No ads and no sale of data. The site counts page opens and errors without names.
+          Cloudflare, the host, also counts visits.
+        </li>
+        <li>No grades of record. The district gradebook remains the system of record.</li>
+        <li>
+          No location. Recordings and photos are sent only when a student chooses to share a
+          recording in a class or uses a photo helper; the next sections say where they go.
+        </li>
       </ul>
 
       <h2>How it is protected</h2>
       <ul>
         <li>
-          All traffic is HTTPS; data is stored in Cloudflare D1 within the platform's own account.
+          All traffic is HTTPS. Records are stored in Cloudflare (D1 and Workers) under the
+          operator's accounts. A typed name can also reach two other Workers run by the same
+          operator. AI helper buttons send what a student types to an AI service.
         </li>
         <li>
-          Every roster, gradebook, and analytics endpoint requires a teacher key — student data is
-          never world-readable.
+          Teacher-only endpoints need a teacher key. Some reads are open by design: a class roster
+          by join code, a save by save code, class boards, the recent anonymous score events for
+          one game, and the public showcase of teacher-approved work.
         </li>
         <li>
           Save-code lookups are rate-limited against guessing: failed lookups are throttled per
-          source, while legitimate classroom use is never blocked.
+          source, while legitimate classroom use is never blocked. A save code ends in four
+          characters, so this limits guessing but does not make a code secret.
         </li>
         <li>
-          The one public showcase (student exemplars) is opt-in per work sample by the teacher,
-          shows first name and last initial only, and exposes only whitelisted written excerpts —
-          never scores, codes, or identifiers.
-        </li>
-        <li>
-          Student-facing devices receive only generic tool flags — accommodation categories, IEP
-          status, and language levels never leave teacher-gated endpoints.
+          The public showcase is opt-in per work sample by the teacher. It shows first name and last
+          initial and up to three short written excerpts the teacher approved. The excerpt text is
+          not filtered for names.
         </li>
       </ul>
 
-      <h2>FERPA &amp; COPPA alignment</h2>
+      <h2>How it is deleted</h2>
       <ul>
         <li>
-          Data collected is limited to what a teacher already maintains in a classroom (first names,
-          class period, classwork) and is used solely for instruction — consistent with FERPA's
-          school-official purpose.
+          A family asks the teacher to pass a request to the site operator. Teachers can delete a
+          whole class, one student or one roster from the class tools, and download the same data
+          first. That removes the rows linked to that class code or save code.
         </li>
         <li>
-          No accounts are created and no personal information is required from students beyond a
-          first name for labeling work, in keeping with COPPA data-minimization principles for
-          under-13 users.
+          Some records cannot be linked to one class or one student, such as Monster Math saves,
+          teacher board entries, support lists, showcase entries and family meeting requests. The
+          operator removes those by hand.
         </li>
         <li>
-          Families may request to view or delete their student's saved work at any time through the
-          class's usual channels; deletion is honored promptly.
+          Nothing runs on a schedule. The class platform removes expired rows only when a teacher
+          creates a new class. Telemetry, progress and score records have no expiry.
         </li>
+        <li>Backups can keep a copy of a deleted record until the backup itself is removed.</li>
       </ul>
 
-      <p class="note">Policy last reviewed: July 14, 2026.</p>
+      <h2>What this page is not</h2>
+      <p>
+        This page describes what the site does. It is not a legal compliance statement and it does
+        not say the site meets any law. A school or district reviews that for itself.
+      </p>
+
+      <p class="note">Last checked against the code: December 2, 2026.</p>
     </main>
     <footer class="site">
       Neft Classroom Platform · Grade 6 Mathematics · Baltimore County Public Schools ·

@@ -101,8 +101,8 @@ site itself (it sees the visit's IP address and browser, as any host does). The 
 | --- | --- | --- | --- |
 ${hostRows}
 
-AI model providers are contacted **by the site's servers**, not by the browser, and only when a person presses a button or
-sends a typed question; they are described in "AI helpers" below.
+AI model providers are contacted **by the site's servers**, not by the browser, and, with one exception, only when a person
+presses a button or sends a typed question (the simulation character matcher can also run on its own); they are described in "AI helpers" below.
 
 ${activityCountsDesign()}
 ## What the privacy page says (English)
@@ -114,7 +114,7 @@ ${sections(0)}
 ${sections(1)}
 
 ## Questions for counsel
-1. Whether the "Our practices for student data" wording (COPPA, FERPA, Maryland Student Data Privacy Act) is appropriate to publish.
+1. Whether the "What we do with student data" wording is appropriate to publish, and whether any compliance wording (COPPA, FERPA, Maryland Student Data Privacy Act) should be added. The page makes no compliance claim.
 2. Whether Anthropic, Google (Gemini) and Cloudflare are "subprocessors" needing agreements, given the AI helpers send a
    learner's draft (Claude Haiku or Workers AI) or a typed question (Gemini, Claude Haiku or Workers AI) on a button press.
 3. The 90-day question log of the Mr. Neft guide (questions with names, emails and phone numbers replaced; no IP address,

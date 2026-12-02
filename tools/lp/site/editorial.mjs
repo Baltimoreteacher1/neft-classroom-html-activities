@@ -39,10 +39,10 @@ export function editorial() {
 <li>every internal link resolves, and every address that worked before still works;</li>
 <li>every practice item has a key, a reason for each choice, and a misconception for each wrong choice;</li>
 <li>every computed math answer is recomputed exactly;</li>
-<li>no page contacts a third party;</li>
 <li>every page carries the notice that this is not an official test; and</li>
 <li>every interface string exists in English and Spanish.</li>
 </ul>
+<p>A separate browser check looks for requests to other websites on the pages in the site map. It does not cover every page on eduwonderlab.com. The <a href="https://eduwonderlab.com/about/data-map/">data map</a> on eduwonderlab.com lists every other website the site contacts.</p>
 <p>These are automated checks. They find structural mistakes. They are not expert review, and they do not show that an item is a good one.</p>
 
 <h2 id="review">What has been reviewed</h2>
@@ -64,6 +64,6 @@ export function editorial() {
 
 <h2 id="corrections">Corrections and contact</h2>
 <p>Facts about WIDA ACCESS on this site were checked against WIDA's public pages and state documents, and anything not confirmed word for word is marked as approximate. When a fact or an item is corrected, the source file is fixed and every page that uses it is regenerated.</p>
-<p>This site has no public email address or feedback form, because it does not collect messages or personal details from visitors. Teachers in Baltimore City can reach the team through their ESOL office. The site does keep anonymous counts of how activities are used (started, helped, finished, left); see <a href="/about/privacy/#activity-counts">Activity counts</a> for what they hold and how to turn them off.</p>
+<p>This site has no public email address or feedback form, because it has no contact form. The Mr. Neft guide keeps typed questions for 90 days with names, emails and phone numbers replaced. Teachers in Baltimore City can reach the team through their ESOL office. The site does keep anonymous counts of how activities are used (started, helped, finished, left); see <a href="/about/privacy/#activity-counts">Activity counts</a> for what they hold and how to turn them off.</p>
 </div>`;
 }

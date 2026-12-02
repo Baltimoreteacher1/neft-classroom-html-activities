@@ -1,6 +1,6 @@
 # WIDA Data Studio — privacy
 
-- **Nothing is uploaded.** All parsing (CSV, XLSX, PDF text), validation, analysis and report generation run in the browser. There is no server-side storage, no OCR service and no AI service; the Data Explorer is a fixed set of local computations.
+- **No student data is uploaded.** All parsing (CSV, XLSX, PDF text), validation, analysis and report generation run in the browser. There is no server-side storage of student data, no OCR service and no AI service; the Data Explorer is a fixed set of local computations. The one write to the server is the optional class assignment in Act and assign (see below), which carries activity links and a due date, not student data.
 - **Storage:** browser `localStorage` on the teacher's device, beside the Teacher Hub roster (see the architecture doc for keys). Student names are the hub's aliases.
 - **Access:** on eduwonderlab.com `/access-teacher/*` is behind the site's teacher gate (HTTP Basic, `SITE_PASSWORD`). On thelanguagepage.com it is served with no password (`LAB_HOST_OPEN`; Joel, 2026-11-17). Pages carry `noindex` on both. This protects the page, not the device: anyone using the same browser profile can see the data, as with the rest of the Teacher Hub.
 - **Import confirmation:** every import goes through validation and review; nothing is saved until the teacher confirms. Conflicts are kept unless the teacher chooses to replace them. The last 10 imports can be undone.

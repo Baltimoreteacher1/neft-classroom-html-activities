@@ -233,15 +233,15 @@ const sec = (title, inner, id) =>
 export function about() {
   return html`<div class="wrap at-main at-article">
 <ul class="at-facts">
-<li><strong data-i18n="at.about.f1">Free and private</strong><span data-i18n="at.about.f1t">No accounts and no data collection.</span></li>
+<li><strong data-i18n="at.about.f1">Free and private</strong><span data-i18n="at.about.f1t">No accounts. Only anonymous activity counts.</span></li>
 <li><strong data-i18n="at.about.f2">Original</strong><span data-i18n="at.about.f2t">Every practice item, frame and activity is written for this site.</span></li>
 <li><strong data-i18n="at.about.f3">Independent</strong><span data-i18n="at.about.f3t">Not an official WIDA product.</span></li>
 </ul>
-${sec("Mission", html`<blockquote class="at-pull"><p data-i18n="at.about.mission">Every student who is learning English deserves practice that is free, calm and respectful, and every teacher deserves tools that save time instead of adding work.</p></blockquote><p data-i18n="at.about.missionRest">The Language Page offers both, from Kindergarten through Grade 8, with no accounts and no data collection.</p>`)}
+${sec("Mission", html`<blockquote class="at-pull"><p data-i18n="at.about.mission">Every student who is learning English deserves practice that is free, calm and respectful, and every teacher deserves tools that save time instead of adding work.</p></blockquote><p data-i18n="at.about.missionRest">The Language Page offers both, from Kindergarten through Grade 8, with no accounts and no personal data.</p>`)}
 ${sec("Who makes it", html`<p>The site is built by a Grade 6 math and ESOL teacher in Baltimore City Public Schools and is powered by <strong>EduWonderLab</strong>. Every practice item, frame and activity is original, written for this site.</p>`)}
 ${sec("What it is not", html`<p>The Language Page is not an official WIDA product and does not use WIDA test items. Practice here is modeled on the general style of the test, so students know what to expect, and aligned to the WIDA ELD Standards Framework, 2020 Edition.</p>`)}
 ${sec("Sources", html`<p>Facts about WIDA ACCESS on this site were checked against WIDA's public pages and state documents on 2026-11-27. Anything not confirmed word for word is marked <span class="approx">approximate</span>, and standard codes not yet checked against the official source are marked <span class="approx">[VERIFY]</span>.</p>`, "sources")}
-${sec("Contact", html`<p>This site has no public email address or feedback form, because it does not collect messages or personal details from visitors. Teachers in Baltimore City can reach the team through their ESOL office.</p>`, "contact")}
+${sec("Contact", html`<p>This site has no public email address or feedback form, because it has no contact form. The Mr. Neft guide keeps typed questions for 90 days with names, emails and phone numbers replaced. Teachers in Baltimore City can reach the team through their ESOL office.</p>`, "contact")}
 ${sec("Also on this site", html`<ul><li><a href="/access-practice-lab/">The ACCESS Practice Lab</a>: hundreds more activities and practice tests.</li><li><a href="/access-teacher/">Teacher Hub</a>: class codes, WIDA data and practice tests.</li><li><a href="/about/how-we-make-this/">How we make this</a>: methodology, review status and AI use.</li><li><a href="/access-practice-lab/method">How the Practice Lab works</a>.</li></ul>`)}
 ${onPageDisclaimer()}
 </div>`;
@@ -256,7 +256,7 @@ export const privacyHero = () => ({
 });
 export function privacy() {
   return html`<div class="wrap at-main at-article">
-${sec("What we collect", html`<p><strong>Nothing that identifies you.</strong> There are no accounts, no sign-ups, no advertising and no third-party trackers. The pages in Practice, Teacher Tools, Content + Language and the ACCESS Guide never send what you type, choose or record to any server. The one thing the site counts is how activities are used, as anonymous totals. See Activity counts below.</p>`)}
+${sec("What we collect", html`<p><strong>No accounts and no names.</strong> There are no accounts, no sign-ups, no advertising and no third-party trackers that we added. Cloudflare, our host, counts visits. The pages in Practice, Teacher Tools, Content + Language and the ACCESS Guide do not send what you type, choose or record to any server, with two exceptions: a question you send to the Mr. Neft guide, which is kept for 90 days with names, emails and phone numbers replaced, and the teacher key you type into the Activity Signals tool. Apart from that, the site counts how activities are used, as anonymous totals. See Activity counts below.</p>`)}
 ${sec(
   "Activity counts",
   html`<p>When you start, ask for help with, finish or leave a practice activity, the page adds one to a total for that activity. We use the totals to find activities that are too hard, too easy or confusing, and to fix them.</p>
