@@ -269,6 +269,13 @@ const COVERAGE = [
       "check",
     ],
   ],
+  // DATA MAP: data/data-map.json is the single source of truth for what the site collects, sends and keeps; the page
+  // /about/data-map/ is generated from it. The gate scans functions/, the Workers and shipped client code, so a
+  // change to the map, the scanner or the page runs only this check (plus a syntax pass).
+  [
+    /^(data\/data-map\.json$|about\/data-map\/|tools\/(validate-data-map|generate-data-map-page|data-map)(\.test)?\.mjs$|tools\/lib\/data-map-scan\.mjs$)/,
+    ["validate:data-map", "validate:js-syntax", "check"],
+  ],
   // PRACTICE / FAMILY / ASSIGNMENTS (PFA): the Pages-Function-rendered /lessons/<id>/practice, /family-guide,
   // /assignment pages and /practice-hub/. Before this rule a change here fell through to the broad `functions/`
   // rule (test + data-contracts) and never ran validate:pfa; a change to the bundle builder or the gate escalated

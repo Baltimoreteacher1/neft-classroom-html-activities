@@ -1,0 +1,2842 @@
+{
+  "$comment": "Single source of truth for what the site collects, sends and keeps. Read by tools/validate-data-map.mjs (fails on any storage write, AI call or outside request not covered here) and rendered to /about/data-map/ by tools/generate-data-map-page.mjs. Retention and deletion describe what the code does today, including that nothing runs on a schedule. D1 tables are cross-checked against docs/privacy/data-inventory.md; device keys against its device annotations.",
+  "checkedAgainstCode": "2026-12-02",
+  "caveats": [
+    "Nothing deletes on a schedule. The only automatic sweep of class data runs when a teacher creates a new class, and it does not reach every table. Telemetry, progress and score records have no expiry.",
+    "Teachers can delete a class, a student or a roster, with a receipt, and download the same data first. Some records cannot be tied to one class or student, such as Monster Math saves, board entries, support lists, showcase entries and family meeting requests. Only the site operator can remove those, by hand.",
+    "Backups can keep a copy of a deleted record until the backup is removed.",
+    "AI companies and other websites keep what they receive under their own rules. This site cannot see or change them.",
+    "Three separate Workers run by the same operator are described from the calling code only; their storage is not in this repository.",
+    "Production settings, secrets and stored rows were not inspected for this page. Whether an AI key is switched on in production cannot be checked from the code."
+  ],
+  "groups": {
+    "device": {
+      "title": "Stays on your device",
+      "lead": "Kept in your browser. This site's servers do not receive it unless a note says so."
+    },
+    "server": {
+      "title": "Saved on our server",
+      "lead": "Sent to this site's own servers (Cloudflare D1, KV, R2 and Workers) and kept there."
+    },
+    "ai": {
+      "title": "Sent to an AI service",
+      "lead": "Text or images sent through this site's servers to an AI company so it can answer."
+    },
+    "third-party": {
+      "title": "Loads from another website",
+      "lead": "Your browser contacts another company's website when you open the page or press the button."
+    }
+  },
+  "ignoredHosts": {
+    "react.dev": "An error-message documentation link inside a bundled React build; the page never requests it.",
+    "nextjs.org": "A documentation link inside a bundled Next.js build; the page never requests it.",
+    "tailwindcss.com": "A license comment inside a bundled stylesheet; never requested."
+  },
+  "flows": [
+    {
+      "id": "dev-student-label",
+      "title": "Typed student name and class period",
+      "channel": "device",
+      "summary": "A name (meant to be a first name and last initial) and a class period typed into a name box, kept in the browser so saved work has a label.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "name",
+        "class period"
+      ],
+      "leavesDevice": true,
+      "processor": "none (stays on the device) until a server flow below sends it",
+      "destination": "Browser storage (localStorage)",
+      "retention": {
+        "summary": "Stays until the student clears this site's data or uses the clear buttons on the curriculum data page."
+      },
+      "deletion": {
+        "summary": "Browser settings, or the buttons on /curriculum/data-privacy/ (partial)."
+      },
+      "consent": "Typed by the student. The box is free text and nothing enforces first name and initial.",
+      "sources": [
+        "shared/save-resume/save-resume-engine.js",
+        "assets/lesson-telemetry.js"
+      ],
+      "inventoryFields": [
+        "ewl_student_name",
+        "nt_student_ref",
+        "edupulse_student_name",
+        "nsr:identity"
+      ],
+      "caveat": "Some lessons send it to the server: see lesson-telemetry and hub-progress-worker."
+    },
+    {
+      "id": "dev-saved-work",
+      "title": "Saved answers and progress (Save/Resume)",
+      "channel": "device",
+      "summary": "Answers, finished steps and activity state, so a student can come back later on the same device.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "answers",
+        "scores",
+        "progress"
+      ],
+      "leavesDevice": false,
+      "processor": "none (stays on the device)",
+      "destination": "Browser storage (localStorage)",
+      "retention": {
+        "summary": "Stays until the student clears this site's data."
+      },
+      "deletion": {
+        "summary": "Browser settings, or the clear buttons on the curriculum data page (partial)."
+      },
+      "consent": "Automatic once a student starts an activity. The Save/Resume engine defaults to local storage only.",
+      "sources": [
+        "shared/save-resume/save-resume-engine.js"
+      ],
+      "inventoryFields": [
+        "ewl_state_v1",
+        "ewl_practice_*"
+      ],
+      "caveat": "A few features also save to the server: see progress-save."
+    },
+    {
+      "id": "dev-preferences",
+      "title": "Display, language and accessibility choices",
+      "channel": "device",
+      "summary": "Text size, language, calm mode, colors and similar choices.",
+      "audience": [
+        "anonymous",
+        "student"
+      ],
+      "dataClasses": [
+        "preferences"
+      ],
+      "leavesDevice": false,
+      "processor": "none (stays on the device)",
+      "destination": "Browser storage (localStorage)",
+      "retention": {
+        "summary": "Stays until cleared."
+      },
+      "deletion": {
+        "summary": "Browser settings, or each tool's Reset button."
+      },
+      "consent": "Set by the person using the page.",
+      "sources": [
+        "shared/save-resume/save-resume-engine.js"
+      ],
+      "inventoryFields": [
+        "ewl_lang",
+        "ewl_lang_v1",
+        "ewl_comfort_v1",
+        "ewl_boost_v1",
+        "nt-lang",
+        "ewl_studio_a11y_v1"
+      ]
+    },
+    {
+      "id": "dev-anon-token",
+      "title": "Random per-browser token",
+      "channel": "device",
+      "summary": "A random id with no name, sent as an X-Anon-Token header on some writes (Writing Lab download, live tour rooms) so the server can tell browsers apart.",
+      "audience": [
+        "anonymous"
+      ],
+      "dataClasses": [
+        "device id"
+      ],
+      "leavesDevice": true,
+      "processor": "none until sent to the server",
+      "destination": "Browser storage (localStorage), then a request header",
+      "retention": {
+        "summary": "Stays until the browser's data is cleared."
+      },
+      "deletion": {
+        "summary": "Browser settings."
+      },
+      "consent": "Created automatically, with no consent step.",
+      "sources": [
+        "shared/anon-token/anon-token.js"
+      ],
+      "inventoryFields": [
+        "ewl_anon_token"
+      ],
+      "caveat": "Sent as a request header on the Writing Lab download and the live tour rooms."
+    },
+    {
+      "id": "dev-signals-optout",
+      "title": "Choice to turn activity counts off",
+      "channel": "device",
+      "summary": "Whether this browser has switched anonymous activity counting off.",
+      "audience": [
+        "anonymous"
+      ],
+      "dataClasses": [
+        "preferences"
+      ],
+      "leavesDevice": false,
+      "processor": "none (stays on the device)",
+      "destination": "Browser storage (localStorage)",
+      "retention": {
+        "summary": "Stays until cleared."
+      },
+      "deletion": {
+        "summary": "Browser settings or the switch itself."
+      },
+      "consent": "The visitor's own choice.",
+      "sources": [
+        "shared/signals/client.js"
+      ],
+      "inventoryFields": [
+        "ewl.signals.off"
+      ]
+    },
+    {
+      "id": "dev-practice-lab",
+      "title": "Practice Lab work, drafts and kept recordings",
+      "channel": "device",
+      "summary": "Practice answers, writing drafts, Passport, goals and (only if the learner presses Keep for my teacher) voice recordings, in browser storage and an on-device database.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "answers",
+        "free text",
+        "audio",
+        "progress"
+      ],
+      "leavesDevice": false,
+      "processor": "none (stays on the device)",
+      "destination": "Browser storage and IndexedDB",
+      "retention": {
+        "summary": "Kept recordings are deleted after 30 days (the newest 12 are kept). Everything else stays until cleared.",
+        "caveat": "Joining a class or sharing a recording sends data to the class platform flows below."
+      },
+      "deletion": {
+        "summary": "Start everything fresh at the bottom of any lab page, Delete buttons in Passport, or browser settings."
+      },
+      "consent": "Created as the learner works; recordings only on Keep for my teacher.",
+      "sources": [
+        "access-practice-lab/src/platform/services/storageService.js"
+      ],
+      "inventoryFields": [
+        "accessPracticeLab:v1:math-write",
+        "ewl_lab_drafts_v1"
+      ]
+    },
+    {
+      "id": "dev-games-progress",
+      "title": "Game and activity state",
+      "channel": "device",
+      "summary": "High scores, best times, expedition and arcade progress.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "scores",
+        "progress"
+      ],
+      "leavesDevice": false,
+      "processor": "none (stays on the device)",
+      "destination": "Browser storage (localStorage)",
+      "retention": {
+        "summary": "Stays until cleared."
+      },
+      "deletion": {
+        "summary": "Browser settings."
+      },
+      "consent": "Automatic while playing.",
+      "sources": [
+        "shared/save-resume/save-resume-engine.js"
+      ],
+      "inventoryFields": [
+        "ewl_arcade_*",
+        "ewl_leitner_*_*",
+        "ewl_axiom_*_prefs",
+        "ewl.studio.best.*",
+        "ewl.flagship.expedition.v1.*",
+        "ewl.raid-campaign.v1.*"
+      ],
+      "caveat": "Score events are also posted to the server: see game-scores."
+    },
+    {
+      "id": "dev-family-homework",
+      "title": "Family homework route, language and notes",
+      "channel": "device",
+      "summary": "The route a family picked, the language, an optional partner name and note, and a photo or voice memo added to the family reflection.",
+      "audience": [
+        "family"
+      ],
+      "dataClasses": [
+        "preferences",
+        "name",
+        "free text",
+        "photo",
+        "audio"
+      ],
+      "leavesDevice": false,
+      "processor": "none (stays on the device)",
+      "destination": "Browser storage (localStorage)",
+      "retention": {
+        "summary": "Stays until cleared."
+      },
+      "deletion": {
+        "summary": "Browser settings."
+      },
+      "consent": "Entered by the family. A copied homework link carries only the route and the language.",
+      "sources": [
+        "shared/save-resume/save-resume-engine.js"
+      ],
+      "inventoryFields": [
+        "ewl_pfa_*_hw",
+        "ewl_pfa_*_fam",
+        "ewl_pfa_lang"
+      ]
+    },
+    {
+      "id": "dev-teacher-keys",
+      "title": "Teacher keys saved in the browser",
+      "channel": "device",
+      "summary": "The teacher key a teacher types into a tool, kept so they are not asked again. It is sent as a request header to this site's own API.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "teacher credential"
+      ],
+      "leavesDevice": true,
+      "processor": "none (stays on the device)",
+      "destination": "Browser storage (localStorage), then a request header to the same site",
+      "retention": {
+        "summary": "Stays until cleared."
+      },
+      "deletion": {
+        "summary": "Browser settings or the tool's sign-out."
+      },
+      "consent": "Typed by the teacher.",
+      "sources": [
+        "shared/save-resume/save-resume-engine.js"
+      ],
+      "inventoryFields": [
+        "ewl.review.teacherKey",
+        "ewl.ci.teacherKey",
+        "ewl.review.reviewer",
+        "ewl_review_reviewed_only"
+      ],
+      "caveat": "Sent as an x-teacher-key header on teacher API calls."
+    },
+    {
+      "id": "dev-wida-studio",
+      "title": "WIDA Data Studio data",
+      "channel": "device",
+      "summary": "Imported ACCESS scores, rosters, studio settings and an audit log of actions (counts only, never names or scores).",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "name",
+        "scores",
+        "language level"
+      ],
+      "leavesDevice": false,
+      "processor": "none (stays on the device)",
+      "destination": "Browser storage (localStorage and sessionStorage)",
+      "retention": {
+        "summary": "Stays until the teacher deletes it. A session-only mode writes to this tab's session storage only."
+      },
+      "deletion": {
+        "summary": "Delete a result, delete all MODEL results and settings, or Delete everything in Data and privacy."
+      },
+      "consent": "The teacher imports the file and confirms before anything is saved.",
+      "sources": [
+        "docs/wida-data-privacy.md"
+      ],
+      "caveat": "Act and assign sends activity links and a due date, never student data, to the class service (see class-platform-core)."
+    },
+    {
+      "id": "signal-usage",
+      "title": "Page counts, error text and page speed",
+      "channel": "server",
+      "summary": "Which page was opened, how long it stayed open, device type, JavaScript error text and page speed figures. No name or id.",
+      "audience": [
+        "anonymous"
+      ],
+      "dataClasses": [
+        "page path",
+        "device type",
+        "error text",
+        "timing"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/signal/*",
+      "retention": {
+        "summary": "No expiry in the code. Rows are keyed by path, day and message."
+      },
+      "deletion": {
+        "summary": "No delete route. Only the site operator can remove them, by hand."
+      },
+      "consent": "Automatic. Skipped when the browser sends Do Not Track or Global Privacy Control.",
+      "sources": [
+        "functions/api/signal/[[path]].js",
+        "assets/nt-usage.js"
+      ],
+      "routes": [
+        "/api/signal"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "usage_signal",
+        "client_error",
+        "web_vital",
+        "family_practice_open"
+      ]
+    },
+    {
+      "id": "signals-activity",
+      "title": "Anonymous activity counts (thelanguagepage.com)",
+      "channel": "server",
+      "summary": "One added to a total when an activity is started, helped, finished or left: activity, event, how far through (in tenths) and the UTC date. No name, id or IP.",
+      "audience": [
+        "anonymous"
+      ],
+      "dataClasses": [
+        "activity counts"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/signals/event",
+      "retention": {
+        "summary": "Daily totals older than 90 days are combined into weekly totals, when a count next arrives. Nothing is scheduled."
+      },
+      "deletion": {
+        "summary": "A total cannot be traced to one person, so it cannot be deleted for one person."
+      },
+      "consent": "Automatic. Skipped on Do Not Track and Global Privacy Control, on private pages, and when the visitor turns counts off.",
+      "sources": [
+        "functions/api/signals/event.js",
+        "functions/_lib/signals/store.js",
+        "shared/signals/client.js"
+      ],
+      "routes": [
+        "/api/signals"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "activity_signal",
+        "activity_signal_week"
+      ]
+    },
+    {
+      "id": "family-engagement",
+      "title": "Weekly family engagement counters",
+      "channel": "server",
+      "summary": "Weekly counters from closed lists of events. No name.",
+      "audience": [
+        "family"
+      ],
+      "dataClasses": [
+        "activity counts"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/family-engagement",
+      "retention": {
+        "summary": "No expiry in the code."
+      },
+      "deletion": {
+        "summary": "No delete route. Only the site operator can remove them, by hand."
+      },
+      "consent": "Automatic.",
+      "sources": [
+        "functions/api/family-engagement.js"
+      ],
+      "routes": [
+        "/api/family-engagement"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "family_engagement"
+      ]
+    },
+    {
+      "id": "class-boss",
+      "title": "Class Boss aggregate",
+      "channel": "server",
+      "summary": "Hits and misses per misconception tag; the device is hashed into one of 64 buckets.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "activity counts"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/class-boss",
+      "retention": {
+        "summary": "Weekly counters; no expiry in the code."
+      },
+      "deletion": {
+        "summary": "No delete route. Only the site operator can remove them, by hand."
+      },
+      "consent": "Automatic during play.",
+      "sources": [
+        "functions/api/class-boss.js"
+      ],
+      "routes": [
+        "/api/class-boss"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "class_boss_progress",
+        "class_boss_week",
+        "class_boss_writers"
+      ]
+    },
+    {
+      "id": "progress-save",
+      "title": "Saved progress by save code",
+      "channel": "server",
+      "summary": "A save code, activity, a typed student name (up to 60 characters) and section, answers and progress. Written only by a few features, such as the family share picker and the curriculum hub.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "name",
+        "class period",
+        "answers",
+        "progress"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/progress/create, /save; GET /load, /mine",
+      "retention": {
+        "summary": "No expiry in the code. Rate-limit rows (an IP address in a 5-minute bucket) are pruned on later writes.",
+        "caveat": "Anyone who has a save code can load or overwrite that save; a lookup miss is rate-limited per IP."
+      },
+      "deletion": {
+        "summary": "A teacher's roster delete (delete-roster) and class delete remove rows linked by class code, student id or save code. Other rows: the operator, by hand."
+      },
+      "consent": "Only when a feature saves to the server. The Save/Resume engine defaults to local storage.",
+      "sources": [
+        "functions/api/progress/[[path]].js",
+        "assets/family-share/share-picker.js",
+        "assets/nt-signal.js"
+      ],
+      "routes": [
+        "/api/progress",
+        "/api/curriculum"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "student_progress",
+        "load_miss"
+      ]
+    },
+    {
+      "id": "lesson-telemetry",
+      "title": "Lesson telemetry",
+      "channel": "server",
+      "summary": "Lesson, standard, typed student name and section when known, and events such as questions tried.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "name",
+        "class period",
+        "answers",
+        "progress"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/progress/telemetry",
+      "retention": {
+        "summary": "No expiry in the code."
+      },
+      "deletion": {
+        "summary": "A roster or class delete blanks the typed name on linked rows and leaves the event rows. Other rows: the operator, by hand."
+      },
+      "consent": "Sent on page use when a name is known. It does not check Do Not Track or Global Privacy Control (only page counts do).",
+      "sources": [
+        "functions/api/progress/[[path]].js",
+        "assets/lesson-telemetry.js",
+        "functions/api/class-pulse.js",
+        "functions/api/misconception-heatmap.js",
+        "functions/api/family-broadcast.js"
+      ],
+      "routes": [
+        "/api/class-pulse",
+        "/api/misconception-heatmap",
+        "/api/family-broadcast"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "lesson_telemetry"
+      ]
+    },
+    {
+      "id": "family-signoff",
+      "title": "Family sign-off notes",
+      "channel": "server",
+      "summary": "A parent name, a note of up to 1,000 characters, the student name and section.",
+      "audience": [
+        "family"
+      ],
+      "dataClasses": [
+        "name",
+        "free text",
+        "class period"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/progress/family-signoff",
+      "retention": {
+        "summary": "No expiry in the code."
+      },
+      "deletion": {
+        "summary": "A class or roster delete removes sign-offs linked by typed name and period. Others: the operator."
+      },
+      "consent": "Sent when a family signs off a lesson.",
+      "sources": [
+        "functions/api/progress/[[path]].js"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "family_signoff"
+      ]
+    },
+    {
+      "id": "insight-signal",
+      "title": "Class insight signals",
+      "channel": "server",
+      "summary": "A student name from the roster, a risk tier and struggle tags, written by the teacher's insight tool.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "name",
+        "scores",
+        "learning signals"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/progress/insight (teacher key)",
+      "retention": {
+        "summary": "No expiry in the code."
+      },
+      "deletion": {
+        "summary": "A roster delete (delete-roster) reaches these rows."
+      },
+      "consent": "Written by a teacher.",
+      "sources": [
+        "functions/api/progress/[[path]].js"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "insight_signal"
+      ]
+    },
+    {
+      "id": "game-scores",
+      "title": "Game score events and saved game state",
+      "channel": "server",
+      "summary": "Game, standard, level, points, counts, a misconception tag and an optional save code. Saved game state is stored by game id and save code.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "scores",
+        "answers"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/scores/*",
+      "retention": {
+        "summary": "No expiry in the code. The all-games listing needs the teacher key and is row-capped."
+      },
+      "deletion": {
+        "summary": "A class or student delete clears rows linked by save code. Others: the operator."
+      },
+      "consent": "Automatic while playing. The site checks the browser's Origin and caps the body at 8 KB.",
+      "sources": [
+        "functions/api/scores/[[path]].js",
+        "games/engine3d/progress.js"
+      ],
+      "routes": [
+        "/api/scores"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "game_scores",
+        "game_progress"
+      ]
+    },
+    {
+      "id": "monster-save",
+      "title": "Monster Math save codes",
+      "channel": "server",
+      "summary": "A save code and the game state. No name, class or student id.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "answers",
+        "progress"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/monster-save/save, /load",
+      "retention": {
+        "summary": "No expiry in the code.",
+        "caveat": "Codes are short and loads are not rate limited."
+      },
+      "deletion": {
+        "summary": "No delete route. A student can clear the code on their device; the server row stays. Only the site operator can remove them, by hand."
+      },
+      "consent": "Sent when a student saves a game.",
+      "sources": [
+        "functions/api/monster-save/[[path]].js"
+      ],
+      "routes": [
+        "/api/monster-save"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "monster_saves"
+      ]
+    },
+    {
+      "id": "class-roster",
+      "title": "Class roster by join code",
+      "channel": "server",
+      "summary": "Each student's first name and last initial, a name-based student id and a section, set by the teacher under a join code.",
+      "audience": [
+        "teacher",
+        "student"
+      ],
+      "dataClasses": [
+        "name",
+        "class period"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/roster/save (teacher key); GET /api/roster/get?code=",
+      "retention": {
+        "summary": "Until the teacher deletes it.",
+        "caveat": "Anyone with the join code can read the roster (rate-limited per IP)."
+      },
+      "deletion": {
+        "summary": "DELETE /api/roster/save (teacher key), or the roster delete and export under /api/privacy/delete-roster and export-roster."
+      },
+      "consent": "A teacher enters it.",
+      "sources": [
+        "functions/api/roster/[[path]].js"
+      ],
+      "routes": [
+        "/api/roster"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "class_roster",
+        "class_roster_guard"
+      ]
+    },
+    {
+      "id": "supports-roster",
+      "title": "Support lists by section and initials",
+      "channel": "server",
+      "summary": "Section and initials stored with a WIDA level, a list of support types and lessons. A public lookup by section and initials returns only the tool names.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "initials",
+        "class period",
+        "language level",
+        "support types"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/supports/roster (teacher key); GET /api/supports/for",
+      "retention": {
+        "summary": "Until a teacher deletes it.",
+        "caveat": "The public lookup shows whether a guessed section and initials pair has a support bundle."
+      },
+      "deletion": {
+        "summary": "DELETE /api/supports/roster (teacher key). A class or roster delete does not reach it."
+      },
+      "consent": "A teacher enters it.",
+      "sources": [
+        "functions/api/supports/[[path]].js"
+      ],
+      "routes": [
+        "/api/supports"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "supports_roster",
+        "supports_guard"
+      ]
+    },
+    {
+      "id": "showcase",
+      "title": "Student showcase",
+      "channel": "server",
+      "summary": "A first name and last initial, a caption, an explanation, up to three short excerpts and a consent record. Public only after a teacher approves.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "name",
+        "free text"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/showcase; PATCH and DELETE with the teacher key",
+      "retention": {
+        "summary": "A teacher's remove is a soft delete (state set to removed); the row stays.",
+        "caveat": "Excerpt text is not filtered for names."
+      },
+      "deletion": {
+        "summary": "Soft delete only. A hard delete is the operator's, by hand."
+      },
+      "consent": "A teacher approves each sample.",
+      "sources": [
+        "functions/api/showcase.js"
+      ],
+      "routes": [
+        "/api/showcase"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "showcase_items"
+      ]
+    },
+    {
+      "id": "board",
+      "title": "Teacher board and save-code locker",
+      "channel": "server",
+      "summary": "Class board content and, per board, a typed student label with a save code.",
+      "audience": [
+        "teacher",
+        "student"
+      ],
+      "dataClasses": [
+        "name",
+        "free text"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/board/*",
+      "retention": {
+        "summary": "No expiry in the code."
+      },
+      "deletion": {
+        "summary": "DELETE /api/board/codes (teacher key) removes locker entries."
+      },
+      "consent": "Written by a teacher or a student pressing Post to Class Board.",
+      "sources": [
+        "functions/api/board/[[path]].js"
+      ],
+      "routes": [
+        "/api/board"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "board_codes",
+        "board_codes_guard",
+        "class_board"
+      ]
+    },
+    {
+      "id": "family-meeting",
+      "title": "Family meeting requests",
+      "channel": "server",
+      "summary": "A guardian name, a student first name, an email address and a note. Also emailed to the teacher's school address.",
+      "audience": [
+        "family"
+      ],
+      "dataClasses": [
+        "name",
+        "email",
+        "free text"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1 and the family meeting email Worker (Cloudflare email service binding)",
+      "destination": "POST /api/family-connections/schedule-request",
+      "retention": {
+        "summary": "No expiry in the code.",
+        "caveat": "No expiry and no per-family delete."
+      },
+      "deletion": {
+        "summary": "No delete route. Only the site operator can remove them, by hand."
+      },
+      "consent": "A parent submits the form.",
+      "sources": [
+        "functions/api/family-connections/scheduler-d1.js",
+        "functions/api/family-connections/[[path]].js",
+        "functions/api/family-connections/canvas-direct.js",
+        "workers/family-meeting-email/worker.js"
+      ],
+      "routes": [
+        "/api/family-connections"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "family_meeting_scheduler_state",
+        "family_connections_state",
+        "family_connections_history",
+        "family_canvas_meeting_sync"
+      ]
+    },
+    {
+      "id": "class-platform-core",
+      "title": "Class platform: classes, aliases and progress",
+      "channel": "server",
+      "summary": "A class code, a teacher passcode (hashed), student aliases and key hashes, a progress document and summary per student, room answers, pairings and assignment settings.",
+      "audience": [
+        "student",
+        "teacher"
+      ],
+      "dataClasses": [
+        "alias",
+        "progress",
+        "answers"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/class/*",
+      "retention": {
+        "summary": "A class idle for 120 days is marked expired. The rows are physically removed only when a teacher creates a new class with the site key. Nothing is scheduled.",
+        "caveat": "Rooms and room answers last 6 hours."
+      },
+      "deletion": {
+        "summary": "A teacher deletes one student or the whole class from the Fluency Lab teacher page, or through /api/privacy/delete-class and delete-student, with a receipt. Download first with export-class."
+      },
+      "consent": "A student joins with the teacher's class code and an alias.",
+      "sources": [
+        "functions/api/class/[[path]].js",
+        "functions/_lib/class-platform/store.js",
+        "functions/_lib/class-platform/rooms.js",
+        "functions/_lib/class-platform/pairs.js",
+        "shared/class-platform/client.js"
+      ],
+      "routes": [
+        "/api/class",
+        "/api/privacy"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "class_platform_class",
+        "class_platform_student",
+        "class_platform_doc",
+        "class_platform_guard",
+        "class_platform_room",
+        "class_platform_response",
+        "class_platform_pairing"
+      ]
+    },
+    {
+      "id": "class-platform-audio",
+      "title": "Class platform: recordings, takes and scenes",
+      "channel": "server",
+      "summary": "Recordings a student chooses to share (stored as database blobs), teacher voice replies, recorded takes and scenes.",
+      "audience": [
+        "student",
+        "teacher"
+      ],
+      "dataClasses": [
+        "audio",
+        "alias"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/class/audio, takes and scenes",
+      "retention": {
+        "summary": "Recordings stop playing after 30 days. The rows are removed when a teacher next creates a class.",
+        "caveat": "Nothing runs on a schedule."
+      },
+      "deletion": {
+        "summary": "Class or student delete, with a receipt."
+      },
+      "consent": "A student presses Share with my teacher.",
+      "sources": [
+        "functions/_lib/class-platform/audio.js",
+        "functions/_lib/class-platform/scenes.js",
+        "functions/_lib/class-platform/social-schema.js"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "class_platform_audio",
+        "class_platform_take",
+        "class_platform_take_reply",
+        "class_platform_scene"
+      ]
+    },
+    {
+      "id": "class-platform-writing",
+      "title": "Class platform: shared writing and teacher review",
+      "channel": "server",
+      "summary": "Writing a student shares with the teacher, and the teacher's rubric level and comment.",
+      "audience": [
+        "student",
+        "teacher"
+      ],
+      "dataClasses": [
+        "free text",
+        "alias",
+        "scores"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/class/review",
+      "retention": {
+        "summary": "Same as the class platform: 120 days idle, removed when a teacher next creates a class."
+      },
+      "deletion": {
+        "summary": "Class or student delete, with a receipt."
+      },
+      "consent": "A student shares a piece.",
+      "sources": [
+        "functions/_lib/class-platform/review.js"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "class_platform_work",
+        "class_platform_review"
+      ]
+    },
+    {
+      "id": "class-platform-books",
+      "title": "Class platform: Book Studio books and pictures",
+      "channel": "server",
+      "summary": "Shared books, their pages, members, JPEG pictures and teacher book supports.",
+      "audience": [
+        "student",
+        "teacher"
+      ],
+      "dataClasses": [
+        "free text",
+        "photo",
+        "alias"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/class/books",
+      "retention": {
+        "summary": "Same as the class platform: 120 days idle, removed when a teacher next creates a class."
+      },
+      "deletion": {
+        "summary": "Class delete, or student delete for owned books. Pages a student added to someone else's book stay."
+      },
+      "consent": "A student shares a book.",
+      "sources": [
+        "functions/_lib/class-platform/books.js",
+        "functions/_lib/class-platform/book-schema.js",
+        "functions/_lib/class-platform/book-collab-schema.js",
+        "functions/_lib/class-platform/book-supports.js"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "class_platform_book",
+        "class_platform_book_item",
+        "class_platform_book_member",
+        "class_platform_book_media",
+        "class_platform_book_space",
+        "class_platform_bassign",
+        "class_platform_bwork",
+        "class_platform_bevent"
+      ]
+    },
+    {
+      "id": "class-platform-assignments",
+      "title": "Class platform: assignments, activities and teacher library",
+      "channel": "server",
+      "summary": "Assignment status per student, teacher-made activities, wrong-answer tallies and the teacher's library.",
+      "audience": [
+        "student",
+        "teacher"
+      ],
+      "dataClasses": [
+        "progress",
+        "alias",
+        "scores"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/class/astatus, activity, library, experience",
+      "retention": {
+        "summary": "Same as the class platform: 120 days idle, removed when a teacher next creates a class."
+      },
+      "deletion": {
+        "summary": "Class delete. Student delete clears assignment status only."
+      },
+      "consent": "Set by teachers and by students working an assignment.",
+      "sources": [
+        "functions/_lib/class-platform/assign-status.js",
+        "functions/_lib/class-platform/assign-status-schema.js",
+        "functions/_lib/class-platform/activities.js",
+        "functions/_lib/class-platform/activity-schema.js",
+        "functions/_lib/class-platform/experiences.js",
+        "functions/_lib/class-platform/library.js",
+        "functions/_lib/class-platform/library-schema.js"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "class_platform_astatus",
+        "class_platform_aevent",
+        "class_platform_activity",
+        "class_platform_activity_rev",
+        "class_platform_activity_stat",
+        "class_platform_experience",
+        "class_platform_teacher_library"
+      ]
+    },
+    {
+      "id": "formative",
+      "title": "Exit-ticket scores and error tags",
+      "channel": "server",
+      "summary": "A rubric level per exit ticket per student and the error tags a teacher recorded.",
+      "audience": [
+        "teacher",
+        "student"
+      ],
+      "dataClasses": [
+        "scores",
+        "alias"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/formative/*",
+      "retention": {
+        "summary": "Removed with the class by a class delete or the unscheduled retention job. The 120-day sweep on class creation does not cover these tables."
+      },
+      "deletion": {
+        "summary": "Class or student delete, with a receipt."
+      },
+      "consent": "Entered by a teacher or by the student's self-score.",
+      "sources": [
+        "functions/_lib/formative/store.js"
+      ],
+      "routes": [
+        "/api/formative"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "formative_score",
+        "formative_error"
+      ]
+    },
+    {
+      "id": "privacy-receipts",
+      "title": "Deletion receipts and retention job",
+      "channel": "server",
+      "summary": "A receipt for each class or student delete: an opaque id, the scope and counts. The retention job (not scheduled) deletes classes past the end of the school year plus 30 days.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "opaque id",
+        "counts"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/privacy/delete-class, delete-student, delete-roster, retention",
+      "retention": {
+        "summary": "Receipts are kept.",
+        "caveat": "Nothing calls the retention job; Pages Functions have no cron. A teacher or the operator must run it."
+      },
+      "deletion": {
+        "summary": "Receipts are append-only."
+      },
+      "consent": "A teacher or the operator runs it.",
+      "sources": [
+        "functions/_lib/privacy/delete.js",
+        "functions/_lib/privacy/retention.js",
+        "functions/api/privacy/retention.js"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "privacy_deletion_receipt"
+      ]
+    },
+    {
+      "id": "class-data",
+      "title": "Class Investigation data",
+      "channel": "server",
+      "summary": "Numbers a class contributes to an investigation; the contributor is a salted hash.",
+      "audience": [
+        "student",
+        "teacher"
+      ],
+      "dataClasses": [
+        "numbers"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/class-data/*",
+      "retention": {
+        "summary": "Expires at last activity plus 120 days; the sweep runs only when a class is created."
+      },
+      "deletion": {
+        "summary": "POST /api/class-data/purge (teacher key). No receipt."
+      },
+      "consent": "Anyone with the code can contribute; it is anonymous by design.",
+      "sources": [
+        "functions/api/class-data/[[path]].js"
+      ],
+      "routes": [
+        "/api/class-data"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "class_data_class",
+        "class_data_investigation",
+        "class_data_entry"
+      ]
+    },
+    {
+      "id": "sg-room",
+      "title": "Small-group rooms",
+      "channel": "server",
+      "summary": "A room code, seat numbers, short answers and written explanations of up to 600 characters. No names.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "answers",
+        "free text"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/sg-room/*",
+      "retention": {
+        "summary": "4 hours; removed when a later room is opened."
+      },
+      "deletion": {
+        "summary": "No delete route; rooms expire on their own."
+      },
+      "consent": "Students join with a room code.",
+      "sources": [
+        "functions/api/sg-room/[[path]].js"
+      ],
+      "routes": [
+        "/api/sg-room"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "sg_room",
+        "sg_room_commit"
+      ]
+    },
+    {
+      "id": "tour-room",
+      "title": "Live tour rooms",
+      "channel": "server",
+      "summary": "Room state, answers and reactions from closed lists, a hashed browser token and a hashed IP address.",
+      "audience": [
+        "student",
+        "anonymous"
+      ],
+      "dataClasses": [
+        "answers",
+        "device id",
+        "IP address (hashed)"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/tour-room/*",
+      "retention": {
+        "summary": "6 hours; removed when a later room is opened."
+      },
+      "deletion": {
+        "summary": "No delete route; rooms expire on their own."
+      },
+      "consent": "Audience members join with a room code.",
+      "sources": [
+        "functions/api/tour-room/[[path]].js"
+      ],
+      "routes": [
+        "/api/tour-room"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "tour_room",
+        "tour_seen",
+        "tour_answer",
+        "tour_react"
+      ]
+    },
+    {
+      "id": "manip-room",
+      "title": "Shared manipulative rooms",
+      "channel": "server",
+      "summary": "A room id, a two-letter author tag, a color and a position.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "initials"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/manip-room/*",
+      "retention": {
+        "summary": "6 hours, pruned when a later point is written."
+      },
+      "deletion": {
+        "summary": "Anyone can clear a room by its id; points also expire on their own."
+      },
+      "consent": "Students join a room.",
+      "sources": [
+        "functions/api/manip-room/[[path]].js"
+      ],
+      "routes": [
+        "/api/manip-room"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "manip_points"
+      ]
+    },
+    {
+      "id": "bcpss-shared",
+      "title": "BCPSS shared plans and unit counters",
+      "channel": "server",
+      "summary": "Teacher notes on shared plans (screened for personal details) and enum-only unit counters.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "free text",
+        "activity counts"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/bcpss/plans, telemetry",
+      "retention": {
+        "summary": "No expiry in the code."
+      },
+      "deletion": {
+        "summary": "No delete route. Only the site operator can remove them, by hand."
+      },
+      "consent": "Written by teachers' pages.",
+      "sources": [
+        "functions/_lib/bcpss/db.js"
+      ],
+      "routes": [
+        "/api/bcpss"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "bcpss_shared_plans",
+        "bcpss_unit_telemetry"
+      ]
+    },
+    {
+      "id": "review-queue",
+      "title": "Content review and release records",
+      "channel": "server",
+      "summary": "Reviewer decisions, review history and release pointers for site content. No student data.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "reviewer name",
+        "decisions"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/review/*",
+      "retention": {
+        "summary": "Kept as history."
+      },
+      "deletion": {
+        "summary": "No delete route."
+      },
+      "consent": "Written by reviewers.",
+      "sources": [
+        "functions/_lib/review/store.js",
+        "functions/_lib/review/release-store.js"
+      ],
+      "routes": [
+        "/api/review"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "review_event",
+        "review_state",
+        "content_release",
+        "release_pointer"
+      ]
+    },
+    {
+      "id": "plan-notes",
+      "title": "Lesson plan notes",
+      "channel": "server",
+      "summary": "Teacher lesson-plan documents (stored in KV by hash) and the notes made on them. No student data.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "teacher documents"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1 and Cloudflare KV (PLAN_DOCS)",
+      "destination": "POST /api/plan-notes/*",
+      "retention": {
+        "summary": "Until a teacher deletes it; notes are soft deleted."
+      },
+      "deletion": {
+        "summary": "DELETE with the teacher key removes the document from KV."
+      },
+      "consent": "Uploaded by a teacher.",
+      "sources": [
+        "functions/api/plan-notes/[[path]].js"
+      ],
+      "routes": [
+        "/api/plan-notes"
+      ],
+      "covers": [
+        "d1-write",
+        "kv-write"
+      ],
+      "kv": [
+        "PLAN_DOCS: doc/<sha256>"
+      ],
+      "tables": [
+        "plan_doc",
+        "plan_note"
+      ]
+    },
+    {
+      "id": "osamr-board",
+      "title": "PD session board",
+      "channel": "server",
+      "summary": "Posts for an adult professional-development session.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "free text"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/osamr-board",
+      "retention": {
+        "summary": "No expiry in the code."
+      },
+      "deletion": {
+        "summary": "DELETE with the teacher key."
+      },
+      "consent": "Public by design.",
+      "sources": [
+        "functions/api/osamr-board.js"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "osamr_board"
+      ]
+    },
+    {
+      "id": "forge",
+      "title": "Generated lessons",
+      "channel": "server",
+      "summary": "A lesson configuration made by the AI lesson generator from a teacher's request, stored and served to anyone with its id.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "generated lesson"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/forge (teacher key); GET /api/forge?id=",
+      "retention": {
+        "summary": "No expiry in the code.",
+        "caveat": "Anyone with the id can read it."
+      },
+      "deletion": {
+        "summary": "No delete route. Only the site operator can remove them, by hand."
+      },
+      "consent": "Made by a teacher.",
+      "sources": [
+        "functions/api/forge.js"
+      ],
+      "routes": [
+        "/api/forge"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "forged_lessons"
+      ]
+    },
+    {
+      "id": "site-settings",
+      "title": "Today and warm-up settings",
+      "channel": "server",
+      "summary": "Teacher-set text for today's page and the warm-up.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "teacher content"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "PUT /api/settings/today, warmup",
+      "retention": {
+        "summary": "No expiry in the code."
+      },
+      "deletion": {
+        "summary": "Overwritten by the next save."
+      },
+      "consent": "Written by a teacher.",
+      "sources": [
+        "functions/api/settings/today.js",
+        "functions/api/settings/warmup.js"
+      ],
+      "routes": [
+        "/api/settings"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "site_settings"
+      ]
+    },
+    {
+      "id": "pacing",
+      "title": "Pacing planner",
+      "channel": "server",
+      "summary": "A teacher's pacing plan and its change log. No student data.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "teacher plans"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST /api/pacing",
+      "retention": {
+        "summary": "No expiry in the code."
+      },
+      "deletion": {
+        "summary": "The planner's own delete."
+      },
+      "consent": "Written by a teacher.",
+      "sources": [
+        "functions/_lib/pacing-schema.js",
+        "functions/api/pacing/[[path]].js"
+      ],
+      "routes": [
+        "/api/pacing"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "pacing_meta",
+        "pacing_day",
+        "pacing_day_v2",
+        "pacing_op",
+        "pacing_change"
+      ]
+    },
+    {
+      "id": "results-worker",
+      "title": "Results Worker",
+      "channel": "server",
+      "summary": "Results rows keyed by a student reference, with teacher and class records, in a separate D1 database behind a separate Worker.",
+      "audience": [
+        "student",
+        "teacher"
+      ],
+      "dataClasses": [
+        "scores",
+        "student reference"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1 (separate Worker neft-results)",
+      "destination": "POST https://neft-results.neftjd.workers.dev/results",
+      "retention": {
+        "summary": "No expiry in the code."
+      },
+      "deletion": {
+        "summary": "DELETE /purge with the teacher read key. Not reached by the class delete tools."
+      },
+      "consent": "Sent by one pre-test page and the results sync.",
+      "sources": [
+        "results-worker/src/worker.js",
+        "assets/nt-sync.js",
+        "pre-test/unit2-review.html"
+      ],
+      "hosts": [
+        "neft-results.neftjd.workers.dev"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "results",
+        "classes",
+        "teachers"
+      ],
+      "caveat": "The write key ships in the page, by design."
+    },
+    {
+      "id": "lti-worker",
+      "title": "Canvas LTI Worker",
+      "channel": "server",
+      "summary": "LTI launch records, one-time nonces and a cached key set for Canvas launches, and grade passback.",
+      "audience": [
+        "teacher",
+        "student"
+      ],
+      "dataClasses": [
+        "student reference",
+        "scores"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1 and Cloudflare KV (separate Worker neft-lti)",
+      "destination": "https://neft-lti.neftjd.workers.dev/lti/*",
+      "retention": {
+        "summary": "Nonces expire; the key set is cached for an hour; launch records have no expiry in the code."
+      },
+      "deletion": {
+        "summary": "No delete route. Only the site operator can remove them, by hand."
+      },
+      "consent": "Only when a lesson is opened from Canvas.",
+      "sources": [
+        "lti-worker/src/worker.js",
+        "engine/core/grade-emit.js",
+        "teacher-tools/canvas-console/index.html"
+      ],
+      "hosts": [
+        "neft-lti.neftjd.workers.dev"
+      ],
+      "covers": [
+        "d1-write",
+        "kv-write"
+      ],
+      "kv": [
+        "KV: nonce:<id>, cached key set"
+      ],
+      "tables": [
+        "launch_audit",
+        "nonces"
+      ]
+    },
+    {
+      "id": "hub-progress-worker",
+      "title": "Curriculum hub progress Worker",
+      "channel": "server",
+      "summary": "A typed name and section with the lessons a student marked complete, sent to a separate Worker run by the same operator.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "name",
+        "class period",
+        "progress"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare Worker neft-school-hub-api (code not in this repository)",
+      "destination": "https://neft-school-hub-api.neftjd.workers.dev",
+      "retention": {
+        "summary": "Not known: that Worker's code and storage are not in this repository."
+      },
+      "deletion": {
+        "summary": "Not known: that Worker's code and storage are not in this repository."
+      },
+      "consent": "Sent when a student marks lessons complete.",
+      "sources": [
+        "assets/curriculum-progress-bridge.js",
+        "neft-school-hub/index.html"
+      ],
+      "hosts": [
+        "neft-school-hub-api.neftjd.workers.dev"
+      ],
+      "routes": [
+        "/api/admin",
+        "/api/messages",
+        "/api/me"
+      ],
+      "caveat": "Uses a separate Worker whose storage this repository does not show."
+    },
+    {
+      "id": "studios-proxy",
+      "title": "Learning Studios Worker (proxy)",
+      "channel": "server",
+      "summary": "The /studios pages are proxied to a separate Worker, which also receives grading POSTs.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "answers"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare Worker learning-studios (code not in this repository)",
+      "destination": "https://learning-studios.neftjd.workers.dev",
+      "retention": {
+        "summary": "Not known: that Worker's code and storage are not in this repository."
+      },
+      "deletion": {
+        "summary": "Not known: that Worker's code and storage are not in this repository."
+      },
+      "consent": "Automatic on the /studios pages.",
+      "sources": [
+        "functions/_lib/studios-proxy.js"
+      ],
+      "hosts": [
+        "learning-studios.neftjd.workers.dev"
+      ]
+    },
+    {
+      "id": "edupulse-gradebook",
+      "title": "EduPulse gradebook Worker",
+      "channel": "server",
+      "summary": "A teacher gradebook tool talks to its own Worker.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "scores",
+        "name"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare Worker edupulse-gradebook-api (code not in this repository)",
+      "destination": "https://edupulse-gradebook-api.neftjd.workers.dev",
+      "retention": {
+        "summary": "Not known: that Worker's storage is not in this repository."
+      },
+      "deletion": {
+        "summary": "Not known: that Worker's code and storage are not in this repository."
+      },
+      "consent": "Used by the teacher's own gradebook page.",
+      "sources": [
+        "assets/edupulse-config.js"
+      ],
+      "hosts": [
+        "edupulse-gradebook-api.neftjd.workers.dev"
+      ]
+    },
+    {
+      "id": "workbench-live",
+      "title": "Math Workbench live board",
+      "channel": "server",
+      "summary": "A teacher's board broadcast to a class, and, only when a student presses Share my work, a first name, activity and board thumbnail to the teacher.",
+      "audience": [
+        "student",
+        "teacher"
+      ],
+      "dataClasses": [
+        "name",
+        "free text"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare Durable Object (separate Worker workbench-live)",
+      "destination": "wss://workbench-live.neftjd.workers.dev",
+      "retention": {
+        "summary": "Kept in the Durable Object only; a sharer's snapshot is deleted when the sharer leaves. Whether this Worker is deployed was not checked."
+      },
+      "deletion": {
+        "summary": "Deleted when the student leaves the room."
+      },
+      "consent": "A student opts in with Share my work.",
+      "sources": [
+        "workbench-live/src/board-room.js",
+        "curriculum/math-workbench/index.html"
+      ],
+      "hosts": [
+        "workbench-live.neftjd.workers.dev"
+      ],
+      "covers": [
+        "kv-write"
+      ],
+      "kv": [
+        "Durable Object storage"
+      ]
+    },
+    {
+      "id": "games-live",
+      "title": "Live game rooms (not deployed)",
+      "channel": "server",
+      "summary": "A scaffolded multiplayer game Worker. Its README says it is not deployed.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "alias",
+        "scores"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare Durable Object (separate Worker, not deployed)",
+      "destination": "None while undeployed",
+      "retention": {
+        "summary": "Not applicable while undeployed."
+      },
+      "deletion": {
+        "summary": "Not applicable while undeployed."
+      },
+      "consent": "Not live.",
+      "sources": [
+        "games-live/worker.js"
+      ],
+      "covers": [
+        "kv-write"
+      ],
+      "kv": [
+        "Durable Object storage"
+      ]
+    },
+    {
+      "id": "planner-sync",
+      "title": "Personal planner sync (Focus School and Shai School)",
+      "channel": "server",
+      "summary": "Planner state for a personal app, synced across the owner's devices by a sync code.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "planner content"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare KV and Durable Objects (NOAM_SCHOOL_KV, planner sync Workers)",
+      "destination": "POST /api/state; wss /api/live",
+      "retention": {
+        "summary": "Sync blobs expire after 365 days and pair codes after 5 minutes. Whether the planner Workers are deployed was not checked."
+      },
+      "deletion": {
+        "summary": "No delete route. Expiry only."
+      },
+      "consent": "Typed sync code by the owner.",
+      "sources": [
+        "functions/api/state.js",
+        "focus-school/functions/api/state.js",
+        "shai-school/functions/api/state.js",
+        "focus-school/sync-worker/src/sync-room.js",
+        "shai-school/app.js"
+      ],
+      "routes": [
+        "/api/state",
+        "/api/live",
+        "/api/config",
+        "/api/pushup-notification"
+      ],
+      "covers": [
+        "kv-write"
+      ],
+      "kv": [
+        "NOAM_SCHOOL_KV: sync:<code>, pair:<digits>",
+        "Durable Object storage"
+      ],
+      "hosts": [
+        "shai-school-sync.neftjd.workers.dev"
+      ]
+    },
+    {
+      "id": "google-planner",
+      "title": "Google Classroom and Calendar sync (planner)",
+      "channel": "server",
+      "summary": "A teacher signs in with Google; the site stores a session (with OAuth tokens) and a snapshot of courses and assignments.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "Google sign-in",
+        "course and assignment data"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare KV, Google APIs",
+      "destination": "/api/google/*",
+      "retention": {
+        "summary": "Sessions and snapshots expire after 30 days."
+      },
+      "deletion": {
+        "summary": "Logout deletes the session; snapshots expire."
+      },
+      "consent": "The teacher presses Connect Google.",
+      "sources": [
+        "functions/_lib/google.js",
+        "functions/api/google/daily-sync.js",
+        "functions/api/google/calendar.js",
+        "functions/api/google/classroom.js",
+        "workers/noam-school-cron.js"
+      ],
+      "hosts": [
+        "accounts.google.com",
+        "oauth2.googleapis.com",
+        "www.googleapis.com",
+        "classroom.googleapis.com"
+      ],
+      "covers": [
+        "kv-write"
+      ],
+      "kv": [
+        "NOAM_SCHOOL_KV: session:<id>, snapshot:<id>"
+      ]
+    },
+    {
+      "id": "language-guide-log",
+      "title": "Mr. Neft guide question log",
+      "channel": "server",
+      "summary": "The adult's typed question with names, emails and phone numbers replaced, the page, step, grade pick and language.",
+      "audience": [
+        "family",
+        "teacher"
+      ],
+      "dataClasses": [
+        "free text"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare KV (PLAN_DOCS)",
+      "destination": "POST /api/language-guide",
+      "retention": {
+        "summary": "90 days (KV expiry)."
+      },
+      "deletion": {
+        "summary": "No delete route; the key expires."
+      },
+      "consent": "Sent when an adult sends a question.",
+      "sources": [
+        "functions/api/language-guide/guard.js"
+      ],
+      "routes": [
+        "/api/language-guide"
+      ],
+      "covers": [
+        "kv-write"
+      ],
+      "kv": [
+        "PLAN_DOCS: lp-guide-q:<day>:<id>"
+      ]
+    },
+    {
+      "id": "downloads-r2",
+      "title": "Lesson downloads",
+      "channel": "server",
+      "summary": "Lesson download files served from an R2 bucket. Read-only at run time; no student data.",
+      "audience": [
+        "anonymous"
+      ],
+      "dataClasses": [
+        "none"
+      ],
+      "leavesDevice": false,
+      "processor": "Cloudflare R2 (DOWNLOADS)",
+      "destination": "GET /lessons/*",
+      "retention": {
+        "summary": "Files stay until replaced at build time."
+      },
+      "deletion": {
+        "summary": "Not applicable."
+      },
+      "consent": "A visitor opens a download link.",
+      "sources": [
+        "functions/lessons/[[path]].js"
+      ],
+      "r2": [
+        "DOWNLOADS (read only)"
+      ]
+    },
+    {
+      "id": "document-builders",
+      "title": "Worksheet PDF, SCORM and document builders",
+      "channel": "server",
+      "summary": "Server routes that build a file from content sent in the request. Nothing is stored.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "worksheet content"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare Workers (Browser Rendering for PDFs)",
+      "destination": "POST /api/worksheet-pdf, /api/scorm*, /api/studio/docx, /api/bcpss/export/*",
+      "retention": {
+        "summary": "Not stored by this site."
+      },
+      "deletion": {
+        "summary": "Nothing to delete."
+      },
+      "consent": "A teacher or student presses Download.",
+      "sources": [
+        "functions/api/worksheet-pdf.js",
+        "functions/api/scorm.js",
+        "bcpss-teachers/writing-lab/wl-export.js"
+      ],
+      "routes": [
+        "/api/worksheet-pdf",
+        "/api/scorm",
+        "/api/scorm-bundle",
+        "/api/studio"
+      ],
+      "caveat": "The Writing Lab download posts the saved writing once to build the file; the response is not stored and nothing is sent to an AI service."
+    },
+    {
+      "id": "config-reads",
+      "title": "Read-only configuration and owner views",
+      "channel": "server",
+      "summary": "Feature flags, entitlements, configuration and the owner's overview. They read stored data; they write none.",
+      "audience": [
+        "anonymous"
+      ],
+      "dataClasses": [
+        "none"
+      ],
+      "leavesDevice": false,
+      "processor": "Cloudflare Workers",
+      "destination": "GET /api/flags, /api/config, /api/entitlements, /api/owner, /api/curriculum",
+      "retention": {
+        "summary": "Nothing stored."
+      },
+      "deletion": {
+        "summary": "Nothing to delete."
+      },
+      "consent": "Automatic.",
+      "sources": [
+        "functions/api/flags.js",
+        "functions/api/owner/overview.js"
+      ],
+      "routes": [
+        "/api/flags",
+        "/api/entitlements",
+        "/api/owner",
+        "/api/curriculum"
+      ]
+    },
+    {
+      "id": "deploy-watch",
+      "title": "Deploy watch Worker",
+      "channel": "server",
+      "summary": "Checks the site's build status through the GitHub API. No student data.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "none"
+      ],
+      "leavesDevice": true,
+      "processor": "GitHub API",
+      "destination": "https://api.github.com",
+      "retention": {
+        "summary": "Not stored here."
+      },
+      "deletion": {
+        "summary": "Nothing to delete."
+      },
+      "consent": "Runs on the operator's own schedule.",
+      "sources": [
+        "workers/deploy-watch/worker.js"
+      ],
+      "hosts": [
+        "api.github.com"
+      ]
+    },
+    {
+      "id": "ai-tutor",
+      "title": "Tutor, hints and translate",
+      "channel": "ai",
+      "summary": "Problem text and student work (each up to 2,000 characters), up to 8 earlier messages, and for photo modes an image.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "free text",
+        "photo",
+        "answers"
+      ],
+      "leavesDevice": true,
+      "processor": "Anthropic (Claude Haiku)",
+      "destination": "POST /api/tutor",
+      "retention": {
+        "summary": "Not stored by this site."
+      },
+      "deletion": {
+        "summary": "Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show."
+      },
+      "consent": "A student presses a tutor, hint, translate or check button.",
+      "sources": [
+        "functions/api/tutor/[[path]].js",
+        "assets/ai-tutor.js"
+      ],
+      "hosts": [
+        "api.anthropic.com"
+      ],
+      "covers": [
+        "ai-call"
+      ],
+      "routes": [
+        "/api/tutor"
+      ],
+      "caveat": "No sign-in; limits are per isolate."
+    },
+    {
+      "id": "ai-reasoning",
+      "title": "Reasoning check",
+      "channel": "ai",
+      "summary": "A prompt and the student's written reasoning, with standard and language. No name field.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "free text"
+      ],
+      "leavesDevice": true,
+      "processor": "Anthropic, then Cloudflare Workers AI",
+      "destination": "POST /api/reasoning/review",
+      "retention": {
+        "summary": "Not stored by this site."
+      },
+      "deletion": {
+        "summary": "Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show."
+      },
+      "consent": "A student presses the check button.",
+      "sources": [
+        "functions/api/reasoning/[[path]].js"
+      ],
+      "hosts": [
+        "api.anthropic.com"
+      ],
+      "covers": [
+        "ai-call"
+      ],
+      "routes": [
+        "/api/reasoning"
+      ]
+    },
+    {
+      "id": "ai-teach-machine",
+      "title": "Teach the Machine",
+      "channel": "ai",
+      "summary": "The student's explanation turns.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "free text"
+      ],
+      "leavesDevice": true,
+      "processor": "Anthropic, then Cloudflare Workers AI, then a scripted character",
+      "destination": "POST /api/teach-machine",
+      "retention": {
+        "summary": "Not stored by this site."
+      },
+      "deletion": {
+        "summary": "Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show."
+      },
+      "consent": "A student sends an explanation.",
+      "sources": [
+        "functions/api/teach-machine.js"
+      ],
+      "hosts": [
+        "api.anthropic.com"
+      ],
+      "covers": [
+        "ai-call"
+      ],
+      "routes": [
+        "/api/teach-machine"
+      ]
+    },
+    {
+      "id": "ai-study-pack",
+      "title": "Study pack",
+      "channel": "ai",
+      "summary": "Pasted notes (up to 12,000 characters), an optional photo of notes, a subject hint and a question.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "free text",
+        "photo"
+      ],
+      "leavesDevice": true,
+      "processor": "Anthropic",
+      "destination": "POST /api/study-pack",
+      "retention": {
+        "summary": "Not stored by this site."
+      },
+      "deletion": {
+        "summary": "Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show."
+      },
+      "consent": "A student presses generate or ask.",
+      "sources": [
+        "functions/api/study-pack/[[path]].js",
+        "shared/study-pack/contract.mjs"
+      ],
+      "hosts": [
+        "api.anthropic.com"
+      ],
+      "covers": [
+        "ai-call"
+      ],
+      "routes": [
+        "/api/study-pack",
+        "/api/ai"
+      ]
+    },
+    {
+      "id": "ai-class-helpers",
+      "title": "Class writing second look, hints and character matcher",
+      "channel": "ai",
+      "summary": "A draft (up to 1,800 characters) and its purpose, a hint request with the attempt, or a typed question with names removed.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "free text"
+      ],
+      "leavesDevice": true,
+      "processor": "Anthropic, or Cloudflare Workers AI",
+      "destination": "POST /api/class/ai/writing, hint, character",
+      "retention": {
+        "summary": "Not stored by this site."
+      },
+      "deletion": {
+        "summary": "Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show."
+      },
+      "consent": "A student presses a button; the character matcher can also run on its own when the local match is weak.",
+      "sources": [
+        "functions/_lib/class-platform/ai.js"
+      ],
+      "hosts": [
+        "api.anthropic.com"
+      ],
+      "covers": [
+        "ai-call"
+      ],
+      "routes": [
+        "/api/class"
+      ],
+      "caveat": "Only the character route removes names; a name typed in a draft goes with the text."
+    },
+    {
+      "id": "ai-book-coach",
+      "title": "Book Studio coach",
+      "channel": "ai",
+      "summary": "The words on the page, the page prompt, the book title, headings and a picture catalogue name.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "free text"
+      ],
+      "leavesDevice": true,
+      "processor": "Anthropic, or Cloudflare Workers AI",
+      "destination": "POST /api/book-coach",
+      "retention": {
+        "summary": "Not stored by this site."
+      },
+      "deletion": {
+        "summary": "Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show."
+      },
+      "consent": "A learner presses a coach button, and the coach is off until enabled in Book settings.",
+      "sources": [
+        "functions/api/book-coach.js"
+      ],
+      "hosts": [
+        "api.anthropic.com"
+      ],
+      "covers": [
+        "ai-call"
+      ],
+      "routes": [
+        "/api/book-coach"
+      ]
+    },
+    {
+      "id": "ai-language-guide",
+      "title": "Mr. Neft guide (thelanguagepage.com)",
+      "channel": "ai",
+      "summary": "An adult's typed question, the page and step, a grade pick and up to 3 earlier turns.",
+      "audience": [
+        "family",
+        "teacher"
+      ],
+      "dataClasses": [
+        "free text"
+      ],
+      "leavesDevice": true,
+      "processor": "Google Gemini if a key is set, else Anthropic, else Cloudflare Workers AI",
+      "destination": "POST /api/language-guide",
+      "retention": {
+        "summary": "The cleaned question is kept for 90 days (see language-guide-log). The answer is not kept."
+      },
+      "deletion": {
+        "summary": "Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show."
+      },
+      "consent": "An adult sends a question.",
+      "sources": [
+        "functions/api/language-guide.js",
+        "functions/api/language-guide/insights.js",
+        "functions/_lib/model-call.js"
+      ],
+      "hosts": [
+        "api.anthropic.com",
+        "generativelanguage.googleapis.com"
+      ],
+      "covers": [
+        "ai-call"
+      ],
+      "routes": [],
+      "caveat": "Names, emails and phone numbers are replaced before storage."
+    },
+    {
+      "id": "ai-teacher-tools",
+      "title": "Teacher AI tools",
+      "channel": "ai",
+      "summary": "Teacher-written instructions or lesson text (Activity Studio, Experience Builder, plan notes, lesson generator) and, for rubric grading, up to 40 student responses a teacher submits.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "free text",
+        "student writing"
+      ],
+      "leavesDevice": true,
+      "processor": "Anthropic, or Cloudflare Workers AI (grading and the lesson generator use Anthropic only)",
+      "destination": "POST /api/studio/ai, /api/experience-compile, /api/plan-notes/annotate, /api/grade/rubric, /api/forge",
+      "retention": {
+        "summary": "Not stored, except that the lesson generator saves the lesson it makes (see forge)."
+      },
+      "deletion": {
+        "summary": "Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show."
+      },
+      "consent": "A teacher presses generate.",
+      "sources": [
+        "functions/api/studio/ai.js",
+        "functions/api/experience-compile.js",
+        "functions/api/grade/[[path]].js",
+        "functions/api/forge.js",
+        "functions/api/plan-notes/[[path]].js"
+      ],
+      "hosts": [
+        "api.anthropic.com"
+      ],
+      "covers": [
+        "ai-call"
+      ],
+      "routes": [
+        "/api/studio",
+        "/api/experience-compile",
+        "/api/grade"
+      ],
+      "caveat": "Rubric grading does not send display names."
+    },
+    {
+      "id": "ai-screener-assist",
+      "title": "Speech screener helper (one personal page)",
+      "channel": "ai",
+      "summary": "Grade, home language, tier and per-domain results as counts. No name or notes.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "screening results"
+      ],
+      "leavesDevice": true,
+      "processor": "Anthropic",
+      "destination": "POST /api/screener-assist",
+      "retention": {
+        "summary": "Not stored by this site."
+      },
+      "deletion": {
+        "summary": "Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show."
+      },
+      "consent": "The teacher presses a button.",
+      "sources": [
+        "functions/api/screener-assist/[[path]].js"
+      ],
+      "hosts": [
+        "api.anthropic.com"
+      ],
+      "covers": [
+        "ai-call"
+      ],
+      "routes": [
+        "/api/screener-assist"
+      ],
+      "caveat": "Still a child's screening result, without a name."
+    },
+    {
+      "id": "ai-daily-update",
+      "title": "Daily planner update",
+      "channel": "ai",
+      "summary": "A first name, class names, teacher names, assignment titles and notes.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "name",
+        "free text"
+      ],
+      "leavesDevice": true,
+      "processor": "OpenAI",
+      "destination": "POST /api/ai/daily-update",
+      "retention": {
+        "summary": "Not stored by this site."
+      },
+      "deletion": {
+        "summary": "Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show."
+      },
+      "consent": "No page in the repository calls it.",
+      "sources": [
+        "functions/api/ai/daily-update.js"
+      ],
+      "hosts": [
+        "api.openai.com"
+      ],
+      "covers": [
+        "ai-call"
+      ],
+      "routes": [],
+      "caveat": "No caller found; it answers 503 without a key."
+    },
+    {
+      "id": "ai-planner-apps",
+      "title": "Planner apps' AI helper",
+      "channel": "ai",
+      "summary": "Notes and questions typed into a personal planner app.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "free text"
+      ],
+      "leavesDevice": true,
+      "processor": "Anthropic and Google Gemini",
+      "destination": "POST /api/ai in the Focus School and Shai School apps",
+      "retention": {
+        "summary": "Not stored by this site."
+      },
+      "deletion": {
+        "summary": "Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show."
+      },
+      "consent": "The owner presses a button.",
+      "sources": [
+        "focus-school/functions/api/ai.js",
+        "shai-school/functions/api/ai.js"
+      ],
+      "hosts": [
+        "api.anthropic.com",
+        "generativelanguage.googleapis.com"
+      ],
+      "covers": [
+        "ai-call"
+      ],
+      "routes": [],
+      "caveat": "A Pages Functions folder inside each app; whether it is deployed separately was not checked."
+    },
+    {
+      "id": "ai-browser-speech",
+      "title": "Browser speech recognition",
+      "channel": "third-party",
+      "summary": "When a learner uses speech to text, some browsers send the voice to the browser maker's service.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "audio"
+      ],
+      "leavesDevice": true,
+      "processor": "The browser maker (for example Google in Chrome)",
+      "destination": "Inside the browser",
+      "retention": {
+        "summary": "Not kept by this site."
+      },
+      "deletion": {
+        "summary": "Nothing to delete here."
+      },
+      "consent": "A learner turns on speech to text; the lab asks for on-device recognition first.",
+      "sources": [
+        "shared/award/on-device-speech.js"
+      ],
+      "caveat": "The site cannot see or control the browser's service."
+    },
+    {
+      "id": "tp-google-fonts",
+      "title": "Google Fonts",
+      "channel": "third-party",
+      "summary": "Five pages load fonts from Google, which receives the visitor's IP address and the page address.",
+      "audience": [
+        "anonymous",
+        "student"
+      ],
+      "dataClasses": [
+        "IP address",
+        "page address"
+      ],
+      "leavesDevice": true,
+      "processor": "Google",
+      "destination": "fonts.googleapis.com, fonts.gstatic.com",
+      "retention": {
+        "summary": "Kept by that website under its own rules; this site cannot see them."
+      },
+      "deletion": {
+        "summary": "Nothing to delete on this site."
+      },
+      "consent": "Automatic when the page loads.",
+      "sources": [
+        "access-practice-lab/arcade/index.html",
+        "family-jeopardy/index.html",
+        "lessons/3-2-simulator/index.html",
+        "lessons/3-2/simulator/index.html",
+        "curriculum/monster-math-academy/assets/index-Cp34ETro.css"
+      ],
+      "hosts": [
+        "fonts.googleapis.com",
+        "fonts.gstatic.com"
+      ]
+    },
+    {
+      "id": "tp-cloudflare-analytics",
+      "title": "Cloudflare Web Analytics script (AI hub page)",
+      "channel": "third-party",
+      "summary": "A script tag with a token loads Cloudflare's analytics script on one page.",
+      "audience": [
+        "anonymous",
+        "student"
+      ],
+      "dataClasses": [
+        "IP address",
+        "page visits",
+        "timing"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare",
+      "destination": "static.cloudflareinsights.com",
+      "retention": {
+        "summary": "Kept by that website under its own rules; this site cannot see them."
+      },
+      "deletion": {
+        "summary": "Nothing to delete on this site."
+      },
+      "consent": "Automatic when the page loads.",
+      "sources": [
+        "curriculum/ai-hub/index.html"
+      ],
+      "hosts": [
+        "static.cloudflareinsights.com"
+      ],
+      "caveat": "Cloudflare may also add the same script at its edge on other pages; that cannot be checked from the code."
+    },
+    {
+      "id": "tp-qr",
+      "title": "QR code images",
+      "channel": "third-party",
+      "summary": "A QR image is requested from api.qrserver.com with the address to encode. Two apps encode a pairing link that carries a sync code.",
+      "audience": [
+        "anonymous",
+        "student"
+      ],
+      "dataClasses": [
+        "page address",
+        "sync code (planner apps)"
+      ],
+      "leavesDevice": true,
+      "processor": "api.qrserver.com",
+      "destination": "api.qrserver.com",
+      "retention": {
+        "summary": "Kept by that website under its own rules; this site cannot see them."
+      },
+      "deletion": {
+        "summary": "Nothing to delete on this site."
+      },
+      "consent": "When a teacher or the owner shows a QR code.",
+      "sources": [
+        "assets/curriculum-teacher-workflow.js",
+        "curriculum/arcade/index.html",
+        "curriculum/student-digital-mailbox/teacher/launch-kit/index.html",
+        "teacher-tools/classroom-arcade-projector/index.html",
+        "focus-school/app.js",
+        "shai-school/app.js"
+      ],
+      "hosts": [
+        "api.qrserver.com"
+      ]
+    },
+    {
+      "id": "tp-youtube",
+      "title": "YouTube videos and thumbnails",
+      "channel": "third-party",
+      "summary": "Video embeds in the AI hub and in Practice Lab books load from YouTube's privacy-enhanced domain; a book editor shows a YouTube thumbnail.",
+      "audience": [
+        "anonymous",
+        "student"
+      ],
+      "dataClasses": [
+        "IP address",
+        "page address"
+      ],
+      "leavesDevice": true,
+      "processor": "Google (YouTube)",
+      "destination": "www.youtube-nocookie.com, i.ytimg.com",
+      "retention": {
+        "summary": "Kept by that website under its own rules; this site cannot see them."
+      },
+      "deletion": {
+        "summary": "Nothing to delete on this site."
+      },
+      "consent": "Automatic when such a page or book is opened.",
+      "sources": [
+        "curriculum/ai-hub/index.html",
+        "access-practice-lab/src/book/render.js"
+      ],
+      "hosts": [
+        "www.youtube-nocookie.com",
+        "i.ytimg.com"
+      ]
+    },
+    {
+      "id": "tp-huggingface",
+      "title": "Hugging Face speech model download",
+      "channel": "third-party",
+      "summary": "The first time a learner turns on a local transcript, the browser downloads a speech model (about 60 MB). The transcript is made on the device.",
+      "audience": [
+        "anonymous",
+        "student"
+      ],
+      "dataClasses": [
+        "IP address",
+        "browser type"
+      ],
+      "leavesDevice": true,
+      "processor": "Hugging Face",
+      "destination": "huggingface.co",
+      "retention": {
+        "summary": "Kept by that website under its own rules; this site cannot see them."
+      },
+      "deletion": {
+        "summary": "Nothing to delete on this site."
+      },
+      "consent": "Only when the learner turns on local transcripts.",
+      "sources": [
+        "access-practice-lab/src/whisper/whisper-worker.js"
+      ],
+      "hosts": [
+        "huggingface.co"
+      ]
+    },
+    {
+      "id": "tp-google-sign-in",
+      "title": "Connect Google (personal planner apps)",
+      "channel": "third-party",
+      "summary": "Pressing Connect Google loads Google's sign-in script and calls Google Calendar and Gmail from the browser.",
+      "audience": [
+        "anonymous",
+        "student"
+      ],
+      "dataClasses": [
+        "Google account",
+        "calendar",
+        "email"
+      ],
+      "leavesDevice": true,
+      "processor": "Google",
+      "destination": "accounts.google.com, www.googleapis.com, gmail.googleapis.com",
+      "retention": {
+        "summary": "Kept by that website under its own rules; this site cannot see them."
+      },
+      "deletion": {
+        "summary": "Nothing to delete on this site."
+      },
+      "consent": "Only when the owner presses Connect Google.",
+      "sources": [
+        "focus-school/app.js",
+        "shai-school/app.js"
+      ],
+      "hosts": [
+        "accounts.google.com",
+        "www.googleapis.com",
+        "gmail.googleapis.com"
+      ]
+    },
+    {
+      "id": "tp-google-classroom-share",
+      "title": "Google Classroom share links",
+      "channel": "third-party",
+      "summary": "A button builds a link to Google Classroom's share page with an activity address and title. Nothing is sent until the teacher follows it.",
+      "audience": [
+        "anonymous",
+        "student"
+      ],
+      "dataClasses": [
+        "activity address"
+      ],
+      "leavesDevice": true,
+      "processor": "Google",
+      "destination": "classroom.google.com",
+      "retention": {
+        "summary": "Kept by that website under its own rules; this site cannot see them."
+      },
+      "deletion": {
+        "summary": "Nothing to delete on this site."
+      },
+      "consent": "The teacher follows the link.",
+      "sources": [
+        "access-practice-lab/src/class/join-cards.js",
+        "shared/class-platform/bcpss-assignments.js"
+      ],
+      "hosts": [
+        "classroom.google.com"
+      ]
+    },
+    {
+      "id": "tp-geogebra",
+      "title": "GeoGebra script",
+      "channel": "third-party",
+      "summary": "The Math Workbench loads GeoGebra's script when a student opens the GeoGebra tool.",
+      "audience": [
+        "anonymous",
+        "student"
+      ],
+      "dataClasses": [
+        "IP address",
+        "page address"
+      ],
+      "leavesDevice": true,
+      "processor": "GeoGebra",
+      "destination": "www.geogebra.org",
+      "retention": {
+        "summary": "Kept by that website under its own rules; this site cannot see them."
+      },
+      "deletion": {
+        "summary": "Nothing to delete on this site."
+      },
+      "consent": "Only when the GeoGebra tool is opened.",
+      "sources": [
+        "curriculum/math-workbench/index.html"
+      ],
+      "hosts": [
+        "www.geogebra.org"
+      ]
+    },
+    {
+      "id": "tp-public-data",
+      "title": "Public data in the correlation activity",
+      "channel": "third-party",
+      "summary": "A student-started fetch asks public data services (CoinGecko, World Bank, Open-Meteo, Stooq, MLB) for sample data.",
+      "audience": [
+        "anonymous",
+        "student"
+      ],
+      "dataClasses": [
+        "IP address",
+        "search terms"
+      ],
+      "leavesDevice": true,
+      "processor": "Those data services",
+      "destination": "api.coingecko.com, api.worldbank.org, geocoding-api.open-meteo.com, archive-api.open-meteo.com, stooq.com, statsapi.mlb.com",
+      "retention": {
+        "summary": "Kept by that website under its own rules; this site cannot see them."
+      },
+      "deletion": {
+        "summary": "Nothing to delete on this site."
+      },
+      "consent": "Only when the student presses fetch.",
+      "sources": [
+        "correlation-playground/index.html"
+      ],
+      "hosts": [
+        "api.coingecko.com",
+        "api.worldbank.org",
+        "geocoding-api.open-meteo.com",
+        "archive-api.open-meteo.com",
+        "stooq.com",
+        "statsapi.mlb.com"
+      ]
+    },
+    {
+      "id": "tp-haftorah-audio",
+      "title": "Haftarah audio (personal page)",
+      "channel": "third-party",
+      "summary": "A personal page plays audio from another site.",
+      "audience": [
+        "anonymous",
+        "student"
+      ],
+      "dataClasses": [
+        "IP address"
+      ],
+      "leavesDevice": true,
+      "processor": "haftorahaudio.com",
+      "destination": "haftorahaudio.com",
+      "retention": {
+        "summary": "Kept by that website under its own rules; this site cannot see them."
+      },
+      "deletion": {
+        "summary": "Nothing to delete on this site."
+      },
+      "consent": "Automatic on that page.",
+      "sources": [
+        "noam-bar-mitzvah/haftarah.html"
+      ],
+      "hosts": [
+        "haftorahaudio.com"
+      ]
+    }
+  ]
+}

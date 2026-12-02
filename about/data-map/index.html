@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Data map — Neft Classroom Platform</title>
+    <meta
+      name="description"
+      content="Every kind of data eduwonderlab.com handles, grouped by where it goes: your device, our server, an AI service, or another website. Includes how long it is kept and how to delete it."
+    />
+    <link rel="stylesheet" href="/about/styles.css" />
+    <style>
+      .toc {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 22px;
+        padding: 0;
+        margin: 0 0 12px;
+        list-style: none;
+      }
+      .toc a {
+        display: inline-block;
+        min-height: 44px;
+        line-height: 44px;
+      }
+      .dm-flow {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 4px 18px 10px;
+        margin: 0 0 16px;
+      }
+      .dm-flow h3 {
+        margin-top: 14px;
+      }
+      .dm-flow dl {
+        margin: 0;
+      }
+      .dm-row {
+        display: grid;
+        grid-template-columns: 11rem 1fr;
+        gap: 2px 16px;
+        padding: 6px 0;
+        border-top: 1px solid var(--border);
+      }
+      .dm-row dt {
+        font-weight: 700;
+        font-size: 16px;
+        color: var(--muted);
+      }
+      .dm-row dd {
+        margin: 0;
+        font-size: 17px;
+        overflow-wrap: anywhere;
+      }
+      .dm-flow code {
+        font-size: 0.9em;
+        overflow-wrap: anywhere;
+      }
+      .dm-flow details {
+        margin: 6px 0 4px;
+      }
+      .dm-flow summary {
+        cursor: pointer;
+        min-height: 44px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+      }
+      .es {
+        color: var(--muted);
+      }
+      a:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      @media (max-width: 640px) {
+        .dm-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+    <!-- mobile-access-injected:begin (shared mobile a11y — tools/inject-mobile-access.js) -->
+    <link rel="stylesheet" href="/assets/mobile-access.css" />
+    <!-- mobile-access-injected:end -->
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site">
+      <nav aria-label="About pages">
+        <a class="brand" href="/about/">Neft Classroom Platform</a>
+        <a href="/about/">About</a>
+        <a href="/about/impact.html">Impact</a>
+        <a href="/about/multilingual.html">Multilingual Learners</a>
+        <a href="/about/accessibility.html">Accessibility</a>
+        <a href="/about/privacy.html">Privacy</a>
+        <a href="/about/privacy-and-data/">Privacy and data</a>
+        <a href="/about/data-map/" aria-current="page">Data map</a>
+        <a href="/curriculum/">Curriculum Hub</a>
+      </nav>
+    </header>
+    <main id="main">
+      <h1>Data map</h1>
+      <p class="lede">
+        Every kind of data this site handles, grouped by where it goes. Each entry says what the
+        code does today, including what it does not do.
+      </p>
+      <p class="es" lang="es">
+        Resumen en español (borrador sin revisión de un hablante nativo): esta página enumera los
+        datos que maneja el sitio y los agrupa según adónde van: tu dispositivo, nuestro servidor,
+        un servicio de IA u otro sitio web. Las entradas están en inglés.
+      </p>
+      <p>
+        The page is generated from <code>data/data-map.json</code>. A check fails the build when
+        the code adds a storage write, an AI call or a request to another website that the map does
+        not list. It was last checked against the code on 2026-12-02. For the
+        plain-language summary see <a href="/about/privacy.html">Privacy</a>; for column-by-column
+        detail see <a href="/about/privacy-and-data/">Privacy and data in detail</a>.
+      </p>
+
+      <h2>Read this first</h2>
+      <div class="note">
+        <ul>
+          <li>Nothing deletes on a schedule. The only automatic sweep of class data runs when a teacher creates a new class, and it does not reach every table. Telemetry, progress and score records have no expiry.</li>
+          <li>Teachers can delete a class, a student or a roster, with a receipt, and download the same data first. Some records cannot be tied to one class or student, such as Monster Math saves, board entries, support lists, showcase entries and family meeting requests. Only the site operator can remove those, by hand.</li>
+          <li>Backups can keep a copy of a deleted record until the backup is removed.</li>
+          <li>AI companies and other websites keep what they receive under their own rules. This site cannot see or change them.</li>
+          <li>Three separate Workers run by the same operator are described from the calling code only; their storage is not in this repository.</li>
+          <li>Production settings, secrets and stored rows were not inspected for this page. Whether an AI key is switched on in production cannot be checked from the code.</li>
+        </ul>
+      </div>
+      <p>
+        This page describes behavior. It is not a legal compliance statement and it does not say
+        the site meets any law.
+      </p>
+
+      <nav aria-label="Groups on this page">
+        <ul class="toc">
+          <li><a href="#group-device">Stays on your device</a> (10)</li>
+          <li><a href="#group-server">Saved on our server</a> (47)</li>
+          <li><a href="#group-ai">Sent to an AI service</a> (11)</li>
+          <li><a href="#group-third-party">Loads from another website</a> (11)</li>
+        </ul>
+      </nav>
+
+      <section aria-labelledby="group-device">
+        <h2 id="group-device">Stays on your device</h2>
+        <p>Kept in your browser. This site's servers do not receive it unless a note says so.</p>
+        <article class="dm-flow" id="flow-dev-student-label">
+          <h3>Typed student name and class period</h3>
+          <p>A name (meant to be a first name and last initial) and a class period typed into a name box, kept in the browser so saved work has a label.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>name, class period</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>Browser storage (localStorage) (none (stays on the device) until a server flow below sends it)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. Some lessons send it to the server: see lesson-telemetry and hub-progress-worker.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Stays until the student clears this site's data or uses the clear buttons on the curriculum data page.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Browser settings, or the buttons on /curriculum/data-privacy/ (partial).</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Typed by the student. The box is free text and nothing enforces first name and initial.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Code: <code>shared/save-resume/save-resume-engine.js</code>, <code>assets/lesson-telemetry.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-dev-saved-work">
+          <h3>Saved answers and progress (Save/Resume)</h3>
+          <p>Answers, finished steps and activity state, so a student can come back later on the same device.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>answers, scores, progress</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>Browser storage (localStorage) (none (stays on the device))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>No. A few features also save to the server: see progress-save.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Stays until the student clears this site's data.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Browser settings, or the clear buttons on the curriculum data page (partial).</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Automatic once a student starts an activity. The Save/Resume engine defaults to local storage only.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Code: <code>shared/save-resume/save-resume-engine.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-dev-preferences">
+          <h3>Display, language and accessibility choices</h3>
+          <p>Text size, language, calm mode, colors and similar choices.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>preferences</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>Browser storage (localStorage) (none (stays on the device))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>No</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Stays until cleared.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Browser settings, or each tool's Reset button.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Set by the person using the page.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Code: <code>shared/save-resume/save-resume-engine.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-dev-anon-token">
+          <h3>Random per-browser token</h3>
+          <p>A random id with no name, sent as an X-Anon-Token header on some writes (Writing Lab download, live tour rooms) so the server can tell browsers apart.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>device id</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>Browser storage (localStorage), then a request header (none until sent to the server)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. Sent as a request header on the Writing Lab download and the live tour rooms.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Stays until the browser's data is cleared.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Browser settings.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Created automatically, with no consent step.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Code: <code>shared/anon-token/anon-token.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-dev-signals-optout">
+          <h3>Choice to turn activity counts off</h3>
+          <p>Whether this browser has switched anonymous activity counting off.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>preferences</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>Browser storage (localStorage) (none (stays on the device))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>No</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Stays until cleared.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Browser settings or the switch itself.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>The visitor's own choice.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Code: <code>shared/signals/client.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-dev-practice-lab">
+          <h3>Practice Lab work, drafts and kept recordings</h3>
+          <p>Practice answers, writing drafts, Passport, goals and (only if the learner presses Keep for my teacher) voice recordings, in browser storage and an on-device database.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>answers, free text, audio, progress</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>Browser storage and IndexedDB (none (stays on the device))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>No</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Kept recordings are deleted after 30 days (the newest 12 are kept). Everything else stays until cleared. <strong>Note:</strong> Joining a class or sharing a recording sends data to the class platform flows below.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Start everything fresh at the bottom of any lab page, Delete buttons in Passport, or browser settings.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Created as the learner works; recordings only on Keep for my teacher.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Code: <code>access-practice-lab/src/platform/services/storageService.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-dev-games-progress">
+          <h3>Game and activity state</h3>
+          <p>High scores, best times, expedition and arcade progress.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>scores, progress</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>Browser storage (localStorage) (none (stays on the device))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>No. Score events are also posted to the server: see game-scores.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Stays until cleared.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Browser settings.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Automatic while playing.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Code: <code>shared/save-resume/save-resume-engine.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-dev-family-homework">
+          <h3>Family homework route, language and notes</h3>
+          <p>The route a family picked, the language, an optional partner name and note, and a photo or voice memo added to the family reflection.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Families</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>preferences, name, free text, photo, audio</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>Browser storage (localStorage) (none (stays on the device))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>No</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Stays until cleared.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Browser settings.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Entered by the family. A copied homework link carries only the route and the language.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Code: <code>shared/save-resume/save-resume-engine.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-dev-teacher-keys">
+          <h3>Teacher keys saved in the browser</h3>
+          <p>The teacher key a teacher types into a tool, kept so they are not asked again. It is sent as a request header to this site's own API.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>teacher credential</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>Browser storage (localStorage), then a request header to the same site (none (stays on the device))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. Sent as an x-teacher-key header on teacher API calls.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Stays until cleared.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Browser settings or the tool's sign-out.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Typed by the teacher.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Code: <code>shared/save-resume/save-resume-engine.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-dev-wida-studio">
+          <h3>WIDA Data Studio data</h3>
+          <p>Imported ACCESS scores, rosters, studio settings and an audit log of actions (counts only, never names or scores).</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>name, scores, language level</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>Browser storage (localStorage and sessionStorage) (none (stays on the device))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>No. Act and assign sends activity links and a due date, never student data, to the class service (see class-platform-core).</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Stays until the teacher deletes it. A session-only mode writes to this tab's session storage only.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Delete a result, delete all MODEL results and settings, or Delete everything in Data and privacy.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>The teacher imports the file and confirms before anything is saved.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Code: <code>docs/wida-data-privacy.md</code></li></ul></details>
+        </article>
+      </section>
+      <section aria-labelledby="group-server">
+        <h2 id="group-server">Saved on our server</h2>
+        <p>Sent to this site's own servers (Cloudflare D1, KV, R2 and Workers) and kept there.</p>
+        <article class="dm-flow" id="flow-signal-usage">
+          <h3>Page counts, error text and page speed</h3>
+          <p>Which page was opened, how long it stayed open, device type, JavaScript error text and page speed figures. No name or id.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>page path, device type, error text, timing</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/signal/* (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>No expiry in the code. Rows are keyed by path, day and message.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>No delete route. Only the site operator can remove them, by hand.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Automatic. Skipped when the browser sends Do Not Track or Global Privacy Control.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>usage_signal</code>, <code>client_error</code>, <code>web_vital</code>, <code>family_practice_open</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/signal</code></li><li>Code: <code>functions/api/signal/[[path]].js</code>, <code>assets/nt-usage.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-signals-activity">
+          <h3>Anonymous activity counts (thelanguagepage.com)</h3>
+          <p>One added to a total when an activity is started, helped, finished or left: activity, event, how far through (in tenths) and the UTC date. No name, id or IP.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>activity counts</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/signals/event (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Daily totals older than 90 days are combined into weekly totals, when a count next arrives. Nothing is scheduled.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>A total cannot be traced to one person, so it cannot be deleted for one person.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Automatic. Skipped on Do Not Track and Global Privacy Control, on private pages, and when the visitor turns counts off.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>activity_signal</code>, <code>activity_signal_week</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/signals</code></li><li>Code: <code>functions/api/signals/event.js</code>, <code>functions/_lib/signals/store.js</code>, <code>shared/signals/client.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-family-engagement">
+          <h3>Weekly family engagement counters</h3>
+          <p>Weekly counters from closed lists of events. No name.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Families</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>activity counts</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/family-engagement (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>No expiry in the code.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>No delete route. Only the site operator can remove them, by hand.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Automatic.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>family_engagement</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/family-engagement</code></li><li>Code: <code>functions/api/family-engagement.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-class-boss">
+          <h3>Class Boss aggregate</h3>
+          <p>Hits and misses per misconception tag; the device is hashed into one of 64 buckets.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>activity counts</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/class-boss (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Weekly counters; no expiry in the code.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>No delete route. Only the site operator can remove them, by hand.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Automatic during play.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>class_boss_progress</code>, <code>class_boss_week</code>, <code>class_boss_writers</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/class-boss</code></li><li>Code: <code>functions/api/class-boss.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-progress-save">
+          <h3>Saved progress by save code</h3>
+          <p>A save code, activity, a typed student name (up to 60 characters) and section, answers and progress. Written only by a few features, such as the family share picker and the curriculum hub.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>name, class period, answers, progress</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/progress/create, /save; GET /load, /mine (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>No expiry in the code. Rate-limit rows (an IP address in a 5-minute bucket) are pruned on later writes. <strong>Note:</strong> Anyone who has a save code can load or overwrite that save; a lookup miss is rate-limited per IP.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>A teacher's roster delete (delete-roster) and class delete remove rows linked by class code, student id or save code. Other rows: the operator, by hand.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Only when a feature saves to the server. The Save/Resume engine defaults to local storage.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>student_progress</code>, <code>load_miss</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/progress</code>, <code>/api/curriculum</code></li><li>Code: <code>functions/api/progress/[[path]].js</code>, <code>assets/family-share/share-picker.js</code>, <code>assets/nt-signal.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-lesson-telemetry">
+          <h3>Lesson telemetry</h3>
+          <p>Lesson, standard, typed student name and section when known, and events such as questions tried.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>name, class period, answers, progress</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/progress/telemetry (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>No expiry in the code.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>A roster or class delete blanks the typed name on linked rows and leaves the event rows. Other rows: the operator, by hand.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Sent on page use when a name is known. It does not check Do Not Track or Global Privacy Control (only page counts do).</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>lesson_telemetry</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/class-pulse</code>, <code>/api/misconception-heatmap</code>, <code>/api/family-broadcast</code></li><li>Code: <code>functions/api/progress/[[path]].js</code>, <code>assets/lesson-telemetry.js</code>, <code>functions/api/class-pulse.js</code>, <code>functions/api/misconception-heatmap.js</code>, <code>functions/api/family-broadcast.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-family-signoff">
+          <h3>Family sign-off notes</h3>
+          <p>A parent name, a note of up to 1,000 characters, the student name and section.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Families</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>name, free text, class period</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/progress/family-signoff (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>No expiry in the code.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>A class or roster delete removes sign-offs linked by typed name and period. Others: the operator.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Sent when a family signs off a lesson.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>family_signoff</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Code: <code>functions/api/progress/[[path]].js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-insight-signal">
+          <h3>Class insight signals</h3>
+          <p>A student name from the roster, a risk tier and struggle tags, written by the teacher's insight tool.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>name, scores, learning signals</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/progress/insight (teacher key) (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>No expiry in the code.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>A roster delete (delete-roster) reaches these rows.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Written by a teacher.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>insight_signal</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Code: <code>functions/api/progress/[[path]].js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-game-scores">
+          <h3>Game score events and saved game state</h3>
+          <p>Game, standard, level, points, counts, a misconception tag and an optional save code. Saved game state is stored by game id and save code.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>scores, answers</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/scores/* (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>No expiry in the code. The all-games listing needs the teacher key and is row-capped.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>A class or student delete clears rows linked by save code. Others: the operator.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Automatic while playing. The site checks the browser's Origin and caps the body at 8 KB.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>game_scores</code>, <code>game_progress</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/scores</code></li><li>Code: <code>functions/api/scores/[[path]].js</code>, <code>games/engine3d/progress.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-monster-save">
+          <h3>Monster Math save codes</h3>
+          <p>A save code and the game state. No name, class or student id.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>answers, progress</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/monster-save/save, /load (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>No expiry in the code. <strong>Note:</strong> Codes are short and loads are not rate limited.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>No delete route. A student can clear the code on their device; the server row stays. Only the site operator can remove them, by hand.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Sent when a student saves a game.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>monster_saves</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/monster-save</code></li><li>Code: <code>functions/api/monster-save/[[path]].js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-class-roster">
+          <h3>Class roster by join code</h3>
+          <p>Each student's first name and last initial, a name-based student id and a section, set by the teacher under a join code.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>name, class period</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/roster/save (teacher key); GET /api/roster/get?code= (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Until the teacher deletes it. <strong>Note:</strong> Anyone with the join code can read the roster (rate-limited per IP).</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>DELETE /api/roster/save (teacher key), or the roster delete and export under /api/privacy/delete-roster and export-roster.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A teacher enters it.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>class_roster</code>, <code>class_roster_guard</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/roster</code></li><li>Code: <code>functions/api/roster/[[path]].js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-supports-roster">
+          <h3>Support lists by section and initials</h3>
+          <p>Section and initials stored with a WIDA level, a list of support types and lessons. A public lookup by section and initials returns only the tool names.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>initials, class period, language level, support types</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/supports/roster (teacher key); GET /api/supports/for (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Until a teacher deletes it. <strong>Note:</strong> The public lookup shows whether a guessed section and initials pair has a support bundle.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>DELETE /api/supports/roster (teacher key). A class or roster delete does not reach it.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A teacher enters it.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>supports_roster</code>, <code>supports_guard</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/supports</code></li><li>Code: <code>functions/api/supports/[[path]].js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-showcase">
+          <h3>Student showcase</h3>
+          <p>A first name and last initial, a caption, an explanation, up to three short excerpts and a consent record. Public only after a teacher approves.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>name, free text</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/showcase; PATCH and DELETE with the teacher key (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>A teacher's remove is a soft delete (state set to removed); the row stays. <strong>Note:</strong> Excerpt text is not filtered for names.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Soft delete only. A hard delete is the operator's, by hand.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A teacher approves each sample.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>showcase_items</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/showcase</code></li><li>Code: <code>functions/api/showcase.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-board">
+          <h3>Teacher board and save-code locker</h3>
+          <p>Class board content and, per board, a typed student label with a save code.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>name, free text</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/board/* (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>No expiry in the code.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>DELETE /api/board/codes (teacher key) removes locker entries.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Written by a teacher or a student pressing Post to Class Board.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>board_codes</code>, <code>board_codes_guard</code>, <code>class_board</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/board</code></li><li>Code: <code>functions/api/board/[[path]].js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-family-meeting">
+          <h3>Family meeting requests</h3>
+          <p>A guardian name, a student first name, an email address and a note. Also emailed to the teacher's school address.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Families</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>name, email, free text</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/family-connections/schedule-request (Cloudflare D1 and the family meeting email Worker (Cloudflare email service binding))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>No expiry in the code. <strong>Note:</strong> No expiry and no per-family delete.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>No delete route. Only the site operator can remove them, by hand.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A parent submits the form.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>family_meeting_scheduler_state</code>, <code>family_connections_state</code>, <code>family_connections_history</code>, <code>family_canvas_meeting_sync</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/family-connections</code></li><li>Code: <code>functions/api/family-connections/scheduler-d1.js</code>, <code>functions/api/family-connections/[[path]].js</code>, <code>functions/api/family-connections/canvas-direct.js</code>, <code>workers/family-meeting-email/worker.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-class-platform-core">
+          <h3>Class platform: classes, aliases and progress</h3>
+          <p>A class code, a teacher passcode (hashed), student aliases and key hashes, a progress document and summary per student, room answers, pairings and assignment settings.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students, Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>alias, progress, answers</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/class/* (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>A class idle for 120 days is marked expired. The rows are physically removed only when a teacher creates a new class with the site key. Nothing is scheduled. <strong>Note:</strong> Rooms and room answers last 6 hours.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>A teacher deletes one student or the whole class from the Fluency Lab teacher page, or through /api/privacy/delete-class and delete-student, with a receipt. Download first with export-class.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A student joins with the teacher's class code and an alias.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>class_platform_class</code>, <code>class_platform_student</code>, <code>class_platform_doc</code>, <code>class_platform_guard</code>, <code>class_platform_room</code>, <code>class_platform_response</code>, <code>class_platform_pairing</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/class</code>, <code>/api/privacy</code></li><li>Code: <code>functions/api/class/[[path]].js</code>, <code>functions/_lib/class-platform/store.js</code>, <code>functions/_lib/class-platform/rooms.js</code>, <code>functions/_lib/class-platform/pairs.js</code>, <code>shared/class-platform/client.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-class-platform-audio">
+          <h3>Class platform: recordings, takes and scenes</h3>
+          <p>Recordings a student chooses to share (stored as database blobs), teacher voice replies, recorded takes and scenes.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students, Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>audio, alias</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/class/audio, takes and scenes (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Recordings stop playing after 30 days. The rows are removed when a teacher next creates a class. <strong>Note:</strong> Nothing runs on a schedule.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Class or student delete, with a receipt.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A student presses Share with my teacher.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>class_platform_audio</code>, <code>class_platform_take</code>, <code>class_platform_take_reply</code>, <code>class_platform_scene</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Code: <code>functions/_lib/class-platform/audio.js</code>, <code>functions/_lib/class-platform/scenes.js</code>, <code>functions/_lib/class-platform/social-schema.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-class-platform-writing">
+          <h3>Class platform: shared writing and teacher review</h3>
+          <p>Writing a student shares with the teacher, and the teacher's rubric level and comment.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students, Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>free text, alias, scores</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/class/review (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Same as the class platform: 120 days idle, removed when a teacher next creates a class.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Class or student delete, with a receipt.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A student shares a piece.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>class_platform_work</code>, <code>class_platform_review</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Code: <code>functions/_lib/class-platform/review.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-class-platform-books">
+          <h3>Class platform: Book Studio books and pictures</h3>
+          <p>Shared books, their pages, members, JPEG pictures and teacher book supports.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students, Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>free text, photo, alias</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/class/books (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Same as the class platform: 120 days idle, removed when a teacher next creates a class.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Class delete, or student delete for owned books. Pages a student added to someone else's book stay.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A student shares a book.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>class_platform_book</code>, <code>class_platform_book_item</code>, <code>class_platform_book_member</code>, <code>class_platform_book_media</code>, <code>class_platform_book_space</code>, <code>class_platform_bassign</code>, <code>class_platform_bwork</code>, <code>class_platform_bevent</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Code: <code>functions/_lib/class-platform/books.js</code>, <code>functions/_lib/class-platform/book-schema.js</code>, <code>functions/_lib/class-platform/book-collab-schema.js</code>, <code>functions/_lib/class-platform/book-supports.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-class-platform-assignments">
+          <h3>Class platform: assignments, activities and teacher library</h3>
+          <p>Assignment status per student, teacher-made activities, wrong-answer tallies and the teacher's library.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students, Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>progress, alias, scores</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/class/astatus, activity, library, experience (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Same as the class platform: 120 days idle, removed when a teacher next creates a class.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Class delete. Student delete clears assignment status only.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Set by teachers and by students working an assignment.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>class_platform_astatus</code>, <code>class_platform_aevent</code>, <code>class_platform_activity</code>, <code>class_platform_activity_rev</code>, <code>class_platform_activity_stat</code>, <code>class_platform_experience</code>, <code>class_platform_teacher_library</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Code: <code>functions/_lib/class-platform/assign-status.js</code>, <code>functions/_lib/class-platform/assign-status-schema.js</code>, <code>functions/_lib/class-platform/activities.js</code>, <code>functions/_lib/class-platform/activity-schema.js</code>, <code>functions/_lib/class-platform/experiences.js</code>, <code>functions/_lib/class-platform/library.js</code>, <code>functions/_lib/class-platform/library-schema.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-formative">
+          <h3>Exit-ticket scores and error tags</h3>
+          <p>A rubric level per exit ticket per student and the error tags a teacher recorded.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>scores, alias</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/formative/* (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Removed with the class by a class delete or the unscheduled retention job. The 120-day sweep on class creation does not cover these tables.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Class or student delete, with a receipt.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Entered by a teacher or by the student's self-score.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>formative_score</code>, <code>formative_error</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/formative</code></li><li>Code: <code>functions/_lib/formative/store.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-privacy-receipts">
+          <h3>Deletion receipts and retention job</h3>
+          <p>A receipt for each class or student delete: an opaque id, the scope and counts. The retention job (not scheduled) deletes classes past the end of the school year plus 30 days.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>opaque id, counts</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/privacy/delete-class, delete-student, delete-roster, retention (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Receipts are kept. <strong>Note:</strong> Nothing calls the retention job; Pages Functions have no cron. A teacher or the operator must run it.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Receipts are append-only.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A teacher or the operator runs it.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>privacy_deletion_receipt</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Code: <code>functions/_lib/privacy/delete.js</code>, <code>functions/_lib/privacy/retention.js</code>, <code>functions/api/privacy/retention.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-class-data">
+          <h3>Class Investigation data</h3>
+          <p>Numbers a class contributes to an investigation; the contributor is a salted hash.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students, Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>numbers</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/class-data/* (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Expires at last activity plus 120 days; the sweep runs only when a class is created.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>POST /api/class-data/purge (teacher key). No receipt.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Anyone with the code can contribute; it is anonymous by design.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>class_data_class</code>, <code>class_data_investigation</code>, <code>class_data_entry</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/class-data</code></li><li>Code: <code>functions/api/class-data/[[path]].js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-sg-room">
+          <h3>Small-group rooms</h3>
+          <p>A room code, seat numbers, short answers and written explanations of up to 600 characters. No names.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>answers, free text</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/sg-room/* (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>4 hours; removed when a later room is opened.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>No delete route; rooms expire on their own.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Students join with a room code.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>sg_room</code>, <code>sg_room_commit</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/sg-room</code></li><li>Code: <code>functions/api/sg-room/[[path]].js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-tour-room">
+          <h3>Live tour rooms</h3>
+          <p>Room state, answers and reactions from closed lists, a hashed browser token and a hashed IP address.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students, Anyone who visits</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>answers, device id, IP address (hashed)</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/tour-room/* (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>6 hours; removed when a later room is opened.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>No delete route; rooms expire on their own.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Audience members join with a room code.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>tour_room</code>, <code>tour_seen</code>, <code>tour_answer</code>, <code>tour_react</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/tour-room</code></li><li>Code: <code>functions/api/tour-room/[[path]].js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-manip-room">
+          <h3>Shared manipulative rooms</h3>
+          <p>A room id, a two-letter author tag, a color and a position.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>initials</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/manip-room/* (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>6 hours, pruned when a later point is written.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Anyone can clear a room by its id; points also expire on their own.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Students join a room.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>manip_points</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/manip-room</code></li><li>Code: <code>functions/api/manip-room/[[path]].js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-bcpss-shared">
+          <h3>BCPSS shared plans and unit counters</h3>
+          <p>Teacher notes on shared plans (screened for personal details) and enum-only unit counters.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>free text, activity counts</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/bcpss/plans, telemetry (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>No expiry in the code.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>No delete route. Only the site operator can remove them, by hand.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Written by teachers' pages.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>bcpss_shared_plans</code>, <code>bcpss_unit_telemetry</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/bcpss</code></li><li>Code: <code>functions/_lib/bcpss/db.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-review-queue">
+          <h3>Content review and release records</h3>
+          <p>Reviewer decisions, review history and release pointers for site content. No student data.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>reviewer name, decisions</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/review/* (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Kept as history.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>No delete route.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Written by reviewers.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>review_event</code>, <code>review_state</code>, <code>content_release</code>, <code>release_pointer</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/review</code></li><li>Code: <code>functions/_lib/review/store.js</code>, <code>functions/_lib/review/release-store.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-plan-notes">
+          <h3>Lesson plan notes</h3>
+          <p>Teacher lesson-plan documents (stored in KV by hash) and the notes made on them. No student data.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>teacher documents</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/plan-notes/* (Cloudflare D1 and Cloudflare KV (PLAN_DOCS))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Until a teacher deletes it; notes are soft deleted.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>DELETE with the teacher key removes the document from KV.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Uploaded by a teacher.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>plan_doc</code>, <code>plan_note</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Key-value or object storage: PLAN_DOCS: doc/&lt;sha256&gt;</li><li>Routes: <code>/api/plan-notes</code></li><li>Code: <code>functions/api/plan-notes/[[path]].js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-osamr-board">
+          <h3>PD session board</h3>
+          <p>Posts for an adult professional-development session.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>free text</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/osamr-board (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>No expiry in the code.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>DELETE with the teacher key.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Public by design.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>osamr_board</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Code: <code>functions/api/osamr-board.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-forge">
+          <h3>Generated lessons</h3>
+          <p>A lesson configuration made by the AI lesson generator from a teacher's request, stored and served to anyone with its id.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>generated lesson</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/forge (teacher key); GET /api/forge?id= (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>No expiry in the code. <strong>Note:</strong> Anyone with the id can read it.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>No delete route. Only the site operator can remove them, by hand.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Made by a teacher.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>forged_lessons</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/forge</code></li><li>Code: <code>functions/api/forge.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-site-settings">
+          <h3>Today and warm-up settings</h3>
+          <p>Teacher-set text for today's page and the warm-up.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>teacher content</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>PUT /api/settings/today, warmup (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>No expiry in the code.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Overwritten by the next save.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Written by a teacher.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>site_settings</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/settings</code></li><li>Code: <code>functions/api/settings/today.js</code>, <code>functions/api/settings/warmup.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-pacing">
+          <h3>Pacing planner</h3>
+          <p>A teacher's pacing plan and its change log. No student data.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>teacher plans</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/pacing (Cloudflare D1)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>No expiry in the code.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>The planner's own delete.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Written by a teacher.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>pacing_meta</code>, <code>pacing_day</code>, <code>pacing_day_v2</code>, <code>pacing_op</code>, <code>pacing_change</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Routes: <code>/api/pacing</code></li><li>Code: <code>functions/_lib/pacing-schema.js</code>, <code>functions/api/pacing/[[path]].js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-results-worker">
+          <h3>Results Worker</h3>
+          <p>Results rows keyed by a student reference, with teacher and class records, in a separate D1 database behind a separate Worker.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students, Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>scores, student reference</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST https://neft-results.neftjd.workers.dev/results (Cloudflare D1 (separate Worker neft-results))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. The write key ships in the page, by design.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>No expiry in the code.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>DELETE /purge with the teacher read key. Not reached by the class delete tools.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Sent by one pre-test page and the results sync.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>results</code>, <code>classes</code>, <code>teachers</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Websites contacted: <code>neft-results.neftjd.workers.dev</code></li><li>Code: <code>results-worker/src/worker.js</code>, <code>assets/nt-sync.js</code>, <code>pre-test/unit2-review.html</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-lti-worker">
+          <h3>Canvas LTI Worker</h3>
+          <p>LTI launch records, one-time nonces and a cached key set for Canvas launches, and grade passback.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>student reference, scores</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>https://neft-lti.neftjd.workers.dev/lti/* (Cloudflare D1 and Cloudflare KV (separate Worker neft-lti))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Nonces expire; the key set is cached for an hour; launch records have no expiry in the code.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>No delete route. Only the site operator can remove them, by hand.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Only when a lesson is opened from Canvas.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Database tables: <code>launch_audit</code>, <code>nonces</code> (columns are listed in <code>docs/privacy/data-inventory.md</code>)</li><li>Key-value or object storage: KV: nonce:&lt;id&gt;, cached key set</li><li>Websites contacted: <code>neft-lti.neftjd.workers.dev</code></li><li>Code: <code>lti-worker/src/worker.js</code>, <code>engine/core/grade-emit.js</code>, <code>teacher-tools/canvas-console/index.html</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-hub-progress-worker">
+          <h3>Curriculum hub progress Worker</h3>
+          <p>A typed name and section with the lessons a student marked complete, sent to a separate Worker run by the same operator.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>name, class period, progress</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>https://neft-school-hub-api.neftjd.workers.dev (Cloudflare Worker neft-school-hub-api (code not in this repository))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. Uses a separate Worker whose storage this repository does not show.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not known: that Worker's code and storage are not in this repository.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Not known: that Worker's code and storage are not in this repository.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Sent when a student marks lessons complete.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>neft-school-hub-api.neftjd.workers.dev</code></li><li>Routes: <code>/api/admin</code>, <code>/api/messages</code>, <code>/api/me</code></li><li>Code: <code>assets/curriculum-progress-bridge.js</code>, <code>neft-school-hub/index.html</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-studios-proxy">
+          <h3>Learning Studios Worker (proxy)</h3>
+          <p>The /studios pages are proxied to a separate Worker, which also receives grading POSTs.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>answers</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>https://learning-studios.neftjd.workers.dev (Cloudflare Worker learning-studios (code not in this repository))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not known: that Worker's code and storage are not in this repository.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Not known: that Worker's code and storage are not in this repository.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Automatic on the /studios pages.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>learning-studios.neftjd.workers.dev</code></li><li>Code: <code>functions/_lib/studios-proxy.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-edupulse-gradebook">
+          <h3>EduPulse gradebook Worker</h3>
+          <p>A teacher gradebook tool talks to its own Worker.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>scores, name</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>https://edupulse-gradebook-api.neftjd.workers.dev (Cloudflare Worker edupulse-gradebook-api (code not in this repository))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not known: that Worker's storage is not in this repository.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Not known: that Worker's code and storage are not in this repository.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Used by the teacher's own gradebook page.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>edupulse-gradebook-api.neftjd.workers.dev</code></li><li>Code: <code>assets/edupulse-config.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-workbench-live">
+          <h3>Math Workbench live board</h3>
+          <p>A teacher's board broadcast to a class, and, only when a student presses Share my work, a first name, activity and board thumbnail to the teacher.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students, Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>name, free text</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>wss://workbench-live.neftjd.workers.dev (Cloudflare Durable Object (separate Worker workbench-live))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Kept in the Durable Object only; a sharer's snapshot is deleted when the sharer leaves. Whether this Worker is deployed was not checked.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Deleted when the student leaves the room.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A student opts in with Share my work.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Key-value or object storage: Durable Object storage</li><li>Websites contacted: <code>workbench-live.neftjd.workers.dev</code></li><li>Code: <code>workbench-live/src/board-room.js</code>, <code>curriculum/math-workbench/index.html</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-games-live">
+          <h3>Live game rooms (not deployed)</h3>
+          <p>A scaffolded multiplayer game Worker. Its README says it is not deployed.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>alias, scores</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>None while undeployed (Cloudflare Durable Object (separate Worker, not deployed))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not applicable while undeployed.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Not applicable while undeployed.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Not live.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Key-value or object storage: Durable Object storage</li><li>Code: <code>games-live/worker.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-planner-sync">
+          <h3>Personal planner sync (Focus School and Shai School)</h3>
+          <p>Planner state for a personal app, synced across the owner's devices by a sync code.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>planner content</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/state; wss /api/live (Cloudflare KV and Durable Objects (NOAM_SCHOOL_KV, planner sync Workers))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Sync blobs expire after 365 days and pair codes after 5 minutes. Whether the planner Workers are deployed was not checked.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>No delete route. Expiry only.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Typed sync code by the owner.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Key-value or object storage: NOAM_SCHOOL_KV: sync:&lt;code&gt;, pair:&lt;digits&gt;, Durable Object storage</li><li>Websites contacted: <code>shai-school-sync.neftjd.workers.dev</code></li><li>Routes: <code>/api/state</code>, <code>/api/live</code>, <code>/api/config</code>, <code>/api/pushup-notification</code></li><li>Code: <code>functions/api/state.js</code>, <code>focus-school/functions/api/state.js</code>, <code>shai-school/functions/api/state.js</code>, <code>focus-school/sync-worker/src/sync-room.js</code>, <code>shai-school/app.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-google-planner">
+          <h3>Google Classroom and Calendar sync (planner)</h3>
+          <p>A teacher signs in with Google; the site stores a session (with OAuth tokens) and a snapshot of courses and assignments.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>Google sign-in, course and assignment data</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>/api/google/* (Cloudflare KV, Google APIs)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Sessions and snapshots expire after 30 days.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Logout deletes the session; snapshots expire.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>The teacher presses Connect Google.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Key-value or object storage: NOAM_SCHOOL_KV: session:&lt;id&gt;, snapshot:&lt;id&gt;</li><li>Websites contacted: <code>accounts.google.com</code>, <code>oauth2.googleapis.com</code>, <code>www.googleapis.com</code>, <code>classroom.googleapis.com</code></li><li>Code: <code>functions/_lib/google.js</code>, <code>functions/api/google/daily-sync.js</code>, <code>functions/api/google/calendar.js</code>, <code>functions/api/google/classroom.js</code>, <code>workers/noam-school-cron.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-language-guide-log">
+          <h3>Mr. Neft guide question log</h3>
+          <p>The adult's typed question with names, emails and phone numbers replaced, the page, step, grade pick and language.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Families, Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>free text</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/language-guide (Cloudflare KV (PLAN_DOCS))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>90 days (KV expiry).</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>No delete route; the key expires.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Sent when an adult sends a question.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Key-value or object storage: PLAN_DOCS: lp-guide-q:&lt;day&gt;:&lt;id&gt;</li><li>Routes: <code>/api/language-guide</code></li><li>Code: <code>functions/api/language-guide/guard.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-downloads-r2">
+          <h3>Lesson downloads</h3>
+          <p>Lesson download files served from an R2 bucket. Read-only at run time; no student data.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>none</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>GET /lessons/* (Cloudflare R2 (DOWNLOADS))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>No</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Files stay until replaced at build time.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Not applicable.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A visitor opens a download link.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>File storage: DOWNLOADS (read only)</li><li>Code: <code>functions/lessons/[[path]].js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-document-builders">
+          <h3>Worksheet PDF, SCORM and document builders</h3>
+          <p>Server routes that build a file from content sent in the request. Nothing is stored.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>worksheet content</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/worksheet-pdf, /api/scorm*, /api/studio/docx, /api/bcpss/export/* (Cloudflare Workers (Browser Rendering for PDFs))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. The Writing Lab download posts the saved writing once to build the file; the response is not stored and nothing is sent to an AI service.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not stored by this site.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A teacher or student presses Download.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Routes: <code>/api/worksheet-pdf</code>, <code>/api/scorm</code>, <code>/api/scorm-bundle</code>, <code>/api/studio</code></li><li>Code: <code>functions/api/worksheet-pdf.js</code>, <code>functions/api/scorm.js</code>, <code>bcpss-teachers/writing-lab/wl-export.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-config-reads">
+          <h3>Read-only configuration and owner views</h3>
+          <p>Feature flags, entitlements, configuration and the owner's overview. They read stored data; they write none.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>none</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>GET /api/flags, /api/config, /api/entitlements, /api/owner, /api/curriculum (Cloudflare Workers)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>No</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Nothing stored.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Automatic.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Routes: <code>/api/flags</code>, <code>/api/entitlements</code>, <code>/api/owner</code>, <code>/api/curriculum</code></li><li>Code: <code>functions/api/flags.js</code>, <code>functions/api/owner/overview.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-deploy-watch">
+          <h3>Deploy watch Worker</h3>
+          <p>Checks the site's build status through the GitHub API. No student data.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>none</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>https://api.github.com (GitHub API)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not stored here.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Runs on the operator's own schedule.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.github.com</code></li><li>Code: <code>workers/deploy-watch/worker.js</code></li></ul></details>
+        </article>
+      </section>
+      <section aria-labelledby="group-ai">
+        <h2 id="group-ai">Sent to an AI service</h2>
+        <p>Text or images sent through this site's servers to an AI company so it can answer.</p>
+        <article class="dm-flow" id="flow-ai-tutor">
+          <h3>Tutor, hints and translate</h3>
+          <p>Problem text and student work (each up to 2,000 characters), up to 8 earlier messages, and for photo modes an image.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>free text, photo, answers</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/tutor (Anthropic (Claude Haiku))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. No sign-in; limits are per isolate.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not stored by this site.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A student presses a tutor, hint, translate or check button.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.anthropic.com</code></li><li>Routes: <code>/api/tutor</code></li><li>Code: <code>functions/api/tutor/[[path]].js</code>, <code>assets/ai-tutor.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-ai-reasoning">
+          <h3>Reasoning check</h3>
+          <p>A prompt and the student's written reasoning, with standard and language. No name field.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>free text</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/reasoning/review (Anthropic, then Cloudflare Workers AI)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not stored by this site.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A student presses the check button.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.anthropic.com</code></li><li>Routes: <code>/api/reasoning</code></li><li>Code: <code>functions/api/reasoning/[[path]].js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-ai-teach-machine">
+          <h3>Teach the Machine</h3>
+          <p>The student's explanation turns.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>free text</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/teach-machine (Anthropic, then Cloudflare Workers AI, then a scripted character)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not stored by this site.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A student sends an explanation.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.anthropic.com</code></li><li>Routes: <code>/api/teach-machine</code></li><li>Code: <code>functions/api/teach-machine.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-ai-study-pack">
+          <h3>Study pack</h3>
+          <p>Pasted notes (up to 12,000 characters), an optional photo of notes, a subject hint and a question.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>free text, photo</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/study-pack (Anthropic)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not stored by this site.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A student presses generate or ask.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.anthropic.com</code></li><li>Routes: <code>/api/study-pack</code>, <code>/api/ai</code></li><li>Code: <code>functions/api/study-pack/[[path]].js</code>, <code>shared/study-pack/contract.mjs</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-ai-class-helpers">
+          <h3>Class writing second look, hints and character matcher</h3>
+          <p>A draft (up to 1,800 characters) and its purpose, a hint request with the attempt, or a typed question with names removed.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>free text</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/class/ai/writing, hint, character (Anthropic, or Cloudflare Workers AI)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. Only the character route removes names; a name typed in a draft goes with the text.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not stored by this site.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A student presses a button; the character matcher can also run on its own when the local match is weak.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.anthropic.com</code></li><li>Routes: <code>/api/class</code></li><li>Code: <code>functions/_lib/class-platform/ai.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-ai-book-coach">
+          <h3>Book Studio coach</h3>
+          <p>The words on the page, the page prompt, the book title, headings and a picture catalogue name.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>free text</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/book-coach (Anthropic, or Cloudflare Workers AI)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not stored by this site.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A learner presses a coach button, and the coach is off until enabled in Book settings.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.anthropic.com</code></li><li>Routes: <code>/api/book-coach</code></li><li>Code: <code>functions/api/book-coach.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-ai-language-guide">
+          <h3>Mr. Neft guide (thelanguagepage.com)</h3>
+          <p>An adult's typed question, the page and step, a grade pick and up to 3 earlier turns.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Families, Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>free text</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/language-guide (Google Gemini if a key is set, else Anthropic, else Cloudflare Workers AI)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. Names, emails and phone numbers are replaced before storage.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>The cleaned question is kept for 90 days (see language-guide-log). The answer is not kept.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>An adult sends a question.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.anthropic.com</code>, <code>generativelanguage.googleapis.com</code></li><li>Code: <code>functions/api/language-guide.js</code>, <code>functions/api/language-guide/insights.js</code>, <code>functions/_lib/model-call.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-ai-teacher-tools">
+          <h3>Teacher AI tools</h3>
+          <p>Teacher-written instructions or lesson text (Activity Studio, Experience Builder, plan notes, lesson generator) and, for rubric grading, up to 40 student responses a teacher submits.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>free text, student writing</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/studio/ai, /api/experience-compile, /api/plan-notes/annotate, /api/grade/rubric, /api/forge (Anthropic, or Cloudflare Workers AI (grading and the lesson generator use Anthropic only))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. Rubric grading does not send display names.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not stored, except that the lesson generator saves the lesson it makes (see forge).</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A teacher presses generate.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.anthropic.com</code></li><li>Routes: <code>/api/studio</code>, <code>/api/experience-compile</code>, <code>/api/grade</code></li><li>Code: <code>functions/api/studio/ai.js</code>, <code>functions/api/experience-compile.js</code>, <code>functions/api/grade/[[path]].js</code>, <code>functions/api/forge.js</code>, <code>functions/api/plan-notes/[[path]].js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-ai-screener-assist">
+          <h3>Speech screener helper (one personal page)</h3>
+          <p>Grade, home language, tier and per-domain results as counts. No name or notes.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>screening results</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/screener-assist (Anthropic)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. Still a child's screening result, without a name.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not stored by this site.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>The teacher presses a button.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.anthropic.com</code></li><li>Routes: <code>/api/screener-assist</code></li><li>Code: <code>functions/api/screener-assist/[[path]].js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-ai-daily-update">
+          <h3>Daily planner update</h3>
+          <p>A first name, class names, teacher names, assignment titles and notes.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>name, free text</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/ai/daily-update (OpenAI)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. No caller found; it answers 503 without a key.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not stored by this site.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>No page in the repository calls it.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.openai.com</code></li><li>Code: <code>functions/api/ai/daily-update.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-ai-planner-apps">
+          <h3>Planner apps' AI helper</h3>
+          <p>Notes and questions typed into a personal planner app.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Teachers</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>free text</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>POST /api/ai in the Focus School and Shai School apps (Anthropic and Google Gemini)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. A Pages Functions folder inside each app; whether it is deployed separately was not checked.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not stored by this site.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing about the request is stored by this site, so there is nothing to delete here. The AI company has its own rules, which this site cannot show.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>The owner presses a button.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.anthropic.com</code>, <code>generativelanguage.googleapis.com</code></li><li>Code: <code>focus-school/functions/api/ai.js</code>, <code>shai-school/functions/api/ai.js</code></li></ul></details>
+        </article>
+      </section>
+      <section aria-labelledby="group-third-party">
+        <h2 id="group-third-party">Loads from another website</h2>
+        <p>Your browser contacts another company's website when you open the page or press the button.</p>
+        <article class="dm-flow" id="flow-ai-browser-speech">
+          <h3>Browser speech recognition</h3>
+          <p>When a learner uses speech to text, some browsers send the voice to the browser maker's service.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>audio</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>Inside the browser (The browser maker (for example Google in Chrome))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. The site cannot see or control the browser's service.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Not kept by this site.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete here.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>A learner turns on speech to text; the lab asks for on-device recognition first.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Code: <code>shared/award/on-device-speech.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-tp-google-fonts">
+          <h3>Google Fonts</h3>
+          <p>Five pages load fonts from Google, which receives the visitor's IP address and the page address.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>IP address, page address</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>fonts.googleapis.com, fonts.gstatic.com (Google)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Kept by that website under its own rules; this site cannot see them.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete on this site.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Automatic when the page loads.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>fonts.googleapis.com</code>, <code>fonts.gstatic.com</code></li><li>Code: <code>access-practice-lab/arcade/index.html</code>, <code>family-jeopardy/index.html</code>, <code>lessons/3-2-simulator/index.html</code>, <code>lessons/3-2/simulator/index.html</code>, <code>curriculum/monster-math-academy/assets/index-Cp34ETro.css</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-tp-cloudflare-analytics">
+          <h3>Cloudflare Web Analytics script (AI hub page)</h3>
+          <p>A script tag with a token loads Cloudflare's analytics script on one page.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>IP address, page visits, timing</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>static.cloudflareinsights.com (Cloudflare)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes. Cloudflare may also add the same script at its edge on other pages; that cannot be checked from the code.</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Kept by that website under its own rules; this site cannot see them.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete on this site.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Automatic when the page loads.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>static.cloudflareinsights.com</code></li><li>Code: <code>curriculum/ai-hub/index.html</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-tp-qr">
+          <h3>QR code images</h3>
+          <p>A QR image is requested from api.qrserver.com with the address to encode. Two apps encode a pairing link that carries a sync code.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>page address, sync code (planner apps)</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>api.qrserver.com (api.qrserver.com)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Kept by that website under its own rules; this site cannot see them.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete on this site.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>When a teacher or the owner shows a QR code.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.qrserver.com</code></li><li>Code: <code>assets/curriculum-teacher-workflow.js</code>, <code>curriculum/arcade/index.html</code>, <code>curriculum/student-digital-mailbox/teacher/launch-kit/index.html</code>, <code>teacher-tools/classroom-arcade-projector/index.html</code>, <code>focus-school/app.js</code>, <code>shai-school/app.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-tp-youtube">
+          <h3>YouTube videos and thumbnails</h3>
+          <p>Video embeds in the AI hub and in Practice Lab books load from YouTube's privacy-enhanced domain; a book editor shows a YouTube thumbnail.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>IP address, page address</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>www.youtube-nocookie.com, i.ytimg.com (Google (YouTube))</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Kept by that website under its own rules; this site cannot see them.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete on this site.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Automatic when such a page or book is opened.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>www.youtube-nocookie.com</code>, <code>i.ytimg.com</code></li><li>Code: <code>curriculum/ai-hub/index.html</code>, <code>access-practice-lab/src/book/render.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-tp-huggingface">
+          <h3>Hugging Face speech model download</h3>
+          <p>The first time a learner turns on a local transcript, the browser downloads a speech model (about 60 MB). The transcript is made on the device.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>IP address, browser type</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>huggingface.co (Hugging Face)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Kept by that website under its own rules; this site cannot see them.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete on this site.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Only when the learner turns on local transcripts.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>huggingface.co</code></li><li>Code: <code>access-practice-lab/src/whisper/whisper-worker.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-tp-google-sign-in">
+          <h3>Connect Google (personal planner apps)</h3>
+          <p>Pressing Connect Google loads Google's sign-in script and calls Google Calendar and Gmail from the browser.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>Google account, calendar, email</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>accounts.google.com, www.googleapis.com, gmail.googleapis.com (Google)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Kept by that website under its own rules; this site cannot see them.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete on this site.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Only when the owner presses Connect Google.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>accounts.google.com</code>, <code>www.googleapis.com</code>, <code>gmail.googleapis.com</code></li><li>Code: <code>focus-school/app.js</code>, <code>shai-school/app.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-tp-google-classroom-share">
+          <h3>Google Classroom share links</h3>
+          <p>A button builds a link to Google Classroom's share page with an activity address and title. Nothing is sent until the teacher follows it.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>activity address</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>classroom.google.com (Google)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Kept by that website under its own rules; this site cannot see them.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete on this site.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>The teacher follows the link.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>classroom.google.com</code></li><li>Code: <code>access-practice-lab/src/class/join-cards.js</code>, <code>shared/class-platform/bcpss-assignments.js</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-tp-geogebra">
+          <h3>GeoGebra script</h3>
+          <p>The Math Workbench loads GeoGebra's script when a student opens the GeoGebra tool.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>IP address, page address</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>www.geogebra.org (GeoGebra)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Kept by that website under its own rules; this site cannot see them.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete on this site.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Only when the GeoGebra tool is opened.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>www.geogebra.org</code></li><li>Code: <code>curriculum/math-workbench/index.html</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-tp-public-data">
+          <h3>Public data in the correlation activity</h3>
+          <p>A student-started fetch asks public data services (CoinGecko, World Bank, Open-Meteo, Stooq, MLB) for sample data.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>IP address, search terms</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>api.coingecko.com, api.worldbank.org, geocoding-api.open-meteo.com, archive-api.open-meteo.com, stooq.com, statsapi.mlb.com (Those data services)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Kept by that website under its own rules; this site cannot see them.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete on this site.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Only when the student presses fetch.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>api.coingecko.com</code>, <code>api.worldbank.org</code>, <code>geocoding-api.open-meteo.com</code>, <code>archive-api.open-meteo.com</code>, <code>stooq.com</code>, <code>statsapi.mlb.com</code></li><li>Code: <code>correlation-playground/index.html</code></li></ul></details>
+        </article>
+        <article class="dm-flow" id="flow-tp-haftorah-audio">
+          <h3>Haftarah audio (personal page)</h3>
+          <p>A personal page plays audio from another site.</p>
+          <dl><div class="dm-row"><dt>Who it is about</dt><dd>Anyone who visits, Students</dd></div><div class="dm-row"><dt>Kinds of data</dt><dd>IP address</dd></div><div class="dm-row"><dt>Where it goes</dt><dd>haftorahaudio.com (haftorahaudio.com)</dd></div><div class="dm-row"><dt>Leaves your device</dt><dd>Yes</dd></div><div class="dm-row"><dt>How long it is kept</dt><dd>Kept by that website under its own rules; this site cannot see them.</dd></div><div class="dm-row"><dt>How to delete it</dt><dd>Nothing to delete on this site.</dd></div><div class="dm-row"><dt>When it happens</dt><dd>Automatic on that page.</dd></div></dl>
+          <details><summary>Where in the code</summary><ul><li>Websites contacted: <code>haftorahaudio.com</code></li><li>Code: <code>noam-bar-mitzvah/haftarah.html</code></li></ul></details>
+        </article>
+      </section>
+    </main>
+    <footer class="site">
+      Neft Classroom Platform · Grade 6 Mathematics · Baltimore County Public Schools ·
+      <a href="/curriculum/">Curriculum Hub</a>
+    </footer>
+    <!-- mwb-injected:begin (Math Workbench launcher — tools/inject-math-workbench.js) -->
+
+    <!-- mwb-injected:end -->
+    <script src="/assets/nt-usage.js" data-nt-usage="1" defer></script>
+    <script src="/assets/math-workbench-launcher.js" defer></script>
+    <script src="/assets/formula-popup.js" defer></script>
+  </body>
+</html>
