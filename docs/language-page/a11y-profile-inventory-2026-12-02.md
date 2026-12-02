@@ -115,7 +115,7 @@ Scope notes
 | MATH / assets | neft-theme toggle | assets/neft-theme.js:29 | `neft-theme` | "light","dark" | `data-theme="light"` or `"dark"` on `<html>`: SAME attribute name as LP `data-theme` but different values and meaning | loaded by 1 /math page and 12 non-LP pages |
 | MATH | Student board text size | math/student-board/index.html:4349-4358 | `nt-board-textsize` | "0","1","2" | | |
 | MATH | Unit 4 studios theme | assets/u4-studio.js:235; inline head script in math/unit-4/*/index.html:29 | `neft_u4_theme_v1` | "light","dark" | | |
-| LANG-ADVENTURES | Mystery Club settings dialog: large text, reduce motion | language-adventures/mystery-club/engine.js:4-9, 255-279 | `language-page:mystery-studio:v1` field `settings` `{large, motion}` | bool | `body.large-text`, `body.reduce-motion`; scroll behaviour 314, 439, 881 | |
+| LANG-ADVENTURES | Mystery Club settings dialog: large text, reduce motion | language-adventures/mystery-club/engine.js:4-9, 255-279 | `language-page:mystery-studio:v1` field `settings` `{large, motion}` | bool | `body.large-text`, `body.reduce-motion`; scroll behaviour 314, 439, 881 | Not covered by the profile: pre-existing purple, see human-required H-36 |
 
 ## C. speechSynthesis / SpeechSynthesisUtterance call sites
 

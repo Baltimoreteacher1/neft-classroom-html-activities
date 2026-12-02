@@ -44,8 +44,10 @@ const MYSTERY_STUDIO_FILES = [
 const MYSTERY_STUDIO_LINK_SCRIPT =
   '<script defer src="/language-adventures/mystery-club/entry-link.js" data-language-page-story-studio-loader></script>';
 // The site-wide access profile (lp/assets/a11y-profile.*) loads first in <head> of every Language Page app page, so the
-// saved text size, spacing, font, motion, colors and voice apply before the app paints.
-const PROFILE_APPS = ["language-adventures", "language-studio"];
+// saved text size, spacing, font, motion, colors and voice apply before the app paints. language-adventures and
+// language-studio are left out on purpose: their pages still carry purple, which validate:no-purple rejects on any page we
+// change (human-required H-36). Add an app name here once it is restyled and re-run --overlay-only.
+const PROFILE_APPS = [];
 const HUB_ANCHOR = "<!-- /novel-library-hub-link -->";
 const HUB_LINKS = `<!-- adventure-apps-hub-links -->${APPS.map(
   (a) => `<li><a href="${a.mount}/">${a.label}</a></li>`,

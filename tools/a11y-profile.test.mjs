@@ -348,8 +348,8 @@ test("hand-authored pages, generated front pages and app mounts put the profile 
     readdirSync(join(ROOT, dir), { recursive: true })
       .filter((f) => f.endsWith(".html"))
       .map((f) => `${dir}/${f}`);
-  pages.push(...walk("lp"), ...walk("language-studio"), ...walk("language-adventures"));
-  assert.ok(pages.length > 250, `only ${pages.length} pages found`);
+  pages.push(...walk("lp"));
+  assert.ok(pages.length > 200, `only ${pages.length} pages found`);
   const bad = [];
   for (const page of pages) {
     const html = read(page);

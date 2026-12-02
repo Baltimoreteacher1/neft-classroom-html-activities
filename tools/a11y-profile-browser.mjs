@@ -50,7 +50,6 @@ const ROUTES = [
   { path: "/bcpss-teachers/language-studio/" },
   { path: "/family/bcpss/" },
   { path: "/learning-studios/" },
-  { path: "/language-studio/" },
 ].filter((r) => r.path.includes(only));
 
 function fileFor(urlPath) {
