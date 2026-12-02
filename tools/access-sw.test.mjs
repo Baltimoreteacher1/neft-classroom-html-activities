@@ -88,6 +88,25 @@ test("routing: what the worker serves, and what it never touches", () => {
   assert.equal(kind(sw, req(`${S}/src/main.js?v=abc123abc123`)), "immutable");
   assert.equal(kind(sw, req(`${S}/styles.css?v=abc123abc123`)), "immutable");
   assert.equal(kind(sw, req(`${S}/src/main.js`)), "fresh");
+  // Bundled chunks (tools/bundle-access-js.mjs) are content-addressed by file name, with no ?v token.
+  assert.equal(kind(sw, req(`${S}/js/boot.0123456789ab.js`)), "immutable");
+  assert.equal(kind(sw, req(`${S}/js/common-activity.abcdef012345.js`)), "immutable");
+  assert.equal(
+    kind(sw, req(`${S}/js/boot.js`)),
+    "fresh",
+    "an un-hashed chunk name is not content-addressed",
+  );
+  assert.equal(
+    kind(sw, req(`${S}/js/boot.0123456789a.js`)),
+    "fresh",
+    "a hash shorter than 12 hex is not accepted",
+  );
+  assert.equal(
+    kind(sw, req(`${S}/js/manifest-g3-5.js`)),
+    "fresh",
+    "pack manifests are network-first, not immutable",
+  );
+  assert.equal(kind(sw, req(`${S}/js/bundle.json`)), "fresh");
   assert.equal(kind(sw, req(`${S}/content/index.json`)), "fresh");
   assert.equal(kind(sw, req(`${S}/pictures/x.svg`)), "fresh");
   assert.equal(kind(sw, req("/assets/mobile-access.css")), "fresh");
@@ -294,6 +313,18 @@ test("the Pages Function marks only hashed .js/.css whose bytes match the hash a
   assert.match(await call("/access-practice-lab/src/main.js?v=2d7116"), /immutable/);
   assert.match(await call("/access-practice-lab/src/main.js?v=2d71164"), /immutable/);
   assert.match(await call("/access-practice-lab/src/main.js?v=2d711642"), /immutable/);
+  // Bundled chunks carry the hash in the file name; the same check decides immutable vs no-store.
+  assert.match(await call("/access-practice-lab/js/boot.2d711642b726.js"), /immutable/);
+  assert.equal(
+    await call("/access-practice-lab/js/boot.0123456789ab.js"),
+    "no-store",
+    "a chunk whose bytes do not match its name must never be pinned for a year",
+  );
+  assert.equal(
+    await call("/access-practice-lab/js/boot.js"),
+    "public, max-age=0, must-revalidate",
+    "an un-hashed chunk name keeps the Pages default",
+  );
   assert.equal(await call("/access-practice-lab/src/main.js?v=012345"), "no-store");
   assert.equal(await call("/access-practice-lab/src/main.js?v=01234567"), "no-store");
   assert.notEqual(

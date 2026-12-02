@@ -2888,6 +2888,10 @@ const OUTSIDE = [
   /^\/lp\/assets\/a11y-[a-z]+\.(?:js|css)$/,
 ];
 
+// Bundled chunks (tools/bundle-access-js.mjs) are named <name>.<first 12 hex of SHA-256 of their bytes>.js: the name is
+// the content address, so a saved copy can never be stale and needs no ?v token.
+const BUNDLE_CHUNK = /^\/access-practice-lab\/js\/[\w-]+\.[0-9a-f]{12}\.js$/;
+
 /** How a request is served: "shell" | "immutable" | "fresh" | "network". Pure, so it can be tested. */
 function route(request, url, origin) {
   if (request.method !== "GET" || url.origin !== origin) return "network";
@@ -2908,7 +2912,10 @@ function route(request, url, origin) {
       !/\.[a-z0-9]+$/i.test(path)
       ? "shell"
       : "network";
-  if (inScope) return url.searchParams.has("v") && /\.(js|css)$/.test(path) ? "immutable" : "fresh";
+  if (inScope)
+    return (url.searchParams.has("v") && /\.(js|css)$/.test(path)) || BUNDLE_CHUNK.test(path)
+      ? "immutable"
+      : "fresh";
   return OUTSIDE.some((re) => re.test(path)) ? "fresh" : "network";
 }
 

@@ -26,8 +26,14 @@ async function sha12(buffer) {
   return Array.from(digest.slice(0, 6), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/**
+ * Bundled lab chunks (tools/bundle-access-js.mjs) carry their hash in the file name instead of a query:
+ * /access-practice-lab/js/<name>.<first 12 hex of SHA-256 of the bytes>.js. The same check applies.
+ */
+const BUNDLE_CHUNK = /^\/access-practice-lab\/js\/[\w-]+\.([0-9a-f]{12})\.js$/;
+
 async function withImmutableCaching(url, response) {
-  const version = url.searchParams.get("v") || "";
+  const version = BUNDLE_CHUNK.exec(url.pathname)?.[1] ?? (url.searchParams.get("v") || "");
   if (!response.ok || !CONTENT_HASH.test(version) || !/\.(?:js|css)$/i.test(url.pathname))
     return response;
   const body = await response.arrayBuffer();

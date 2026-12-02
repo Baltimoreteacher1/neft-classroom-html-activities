@@ -24,7 +24,7 @@
   const RETRIES = 2;
   const DATA_PATH = /^\/access-practice-lab\/(?:content|pictures|audio)\/[\w./-]+$/;
   const CODE_PATH =
-    /^(?:\/access-practice-lab\/(?:src\/[\w./-]+\.js|[\w.-]+\.css)|\/shared\/[\w./-]+\.m?js|\/assets\/lib\/[\w.-]+\.js)$/;
+    /^(?:\/access-practice-lab\/(?:src\/[\w./-]+\.js|js\/[\w-]+\.[0-9a-f]{12}\.js|[\w.-]+\.css)|\/shared\/[\w./-]+\.m?js|\/assets\/lib\/[\w.-]+\.js)$/;
   const HEX = /^[0-9a-f]{32}$/;
 
   const json = (value) =>
