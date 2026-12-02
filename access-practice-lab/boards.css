@@ -456,3 +456,38 @@
 .cb .btn.small {
   min-height: 44px;
 }
+
+/* Print / Word / PDF strip under a lesson or skill page's heading (src/download/mount.js). */
+.dl-page {
+  display: block;
+  margin: 0.75rem 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.dl-page .dl-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.dl-page .dl-menu > p {
+  margin: 0;
+  font-weight: 700;
+}
+.dl-page .row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.dl-page .btn.small {
+  min-height: 44px;
+}
+.dl-page [role="status"] {
+  flex-basis: 100%;
+  margin: 0;
+}
+.dl-page [role="status"]:empty {
+  display: none;
+}

@@ -578,6 +578,7 @@ async function render({ keepFocus = false, scroll = false, restoreY = null } = {
   mountShell(ctx);
   mountReturnBar(ctx);
   mountCreateEntry(route);
+  mountPageDownload(root, route);
   view.mount?.(root, ctx);
   void import("./scaffold/baseline.js").then((m) => m.enable()).catch(() => {});
   void maybeHydrateBcpssLab(root);
@@ -606,6 +607,13 @@ async function render({ keepFocus = false, scroll = false, restoreY = null } = {
     if (!framed || document.hasFocus())
       (root.querySelector("[data-focus-first]") || root.querySelector("h1"))?.focus({ preventScroll: true });
   }
+}
+
+// Print, Word and PDF for every lesson and skill page (src/download/mount.js). Loaded after the page paints.
+function mountPageDownload(root, route) {
+  void import("./download/mount.js")
+    .then((m) => (app.route === route ? m.mountPageDownload(root, ctx, route) : null))
+    .catch((err) => console.warn("[download] not available", err));
 }
 
 // Project Studio: the Create button and packet chip in the header, teacher devices only (src/create/, CREATE.md).

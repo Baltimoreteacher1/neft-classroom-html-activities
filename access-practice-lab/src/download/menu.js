@@ -5,6 +5,7 @@
 //   kind "room"          source { band, domain, level, ids? }        one .zip of the room's activities (progress, Cancel)
 //   kind "speaking-task" | "writing-task"  source = the Studio task  Word + print/PDF
 //   kind "simulation"    source = the mission definition (or { id, band })  the mission handout
+//   kind "page"          source { id, title?, meta?, url? }           whatever page the learner is on (page.js reads it)
 // Student downloads never include answers; the answer-key edition exists only on the gated Teacher Hub.
 import { i18nFor } from "../i18n.js";
 import { html, icon } from "../util.js";
@@ -15,6 +16,7 @@ export const DOWNLOAD_KINDS = Object.freeze([
   "speaking-task",
   "writing-task",
   "simulation",
+  "page",
 ]);
 const SOURCES = new Map();
 
@@ -53,19 +55,25 @@ export function downloadMenuHTML(ctx, kind, source) {
       </div>
       <p class="fine" role="status" data-dl-status="${key}"></p>
     </section>`;
-  const what =
+  const heading =
     kind === "simulation"
-      ? I.T("Download the mission handout", "Descarga la hoja de la misión")
-      : I.T("Download this activity", "Descarga esta actividad");
+      ? ["Download the mission handout", "Descarga la hoja de la misión"]
+      : kind === "page"
+        ? ["Print or download this page", "Imprime o descarga esta página"]
+        : ["Download this activity", "Descarga esta actividad"];
+  const what = I.T(...heading);
   return html`<div
     class="dl-menu"
     role="group"
-    aria-label="${kind === "simulation" ? I.S("Download the mission handout", "Descarga la hoja de la misión") : I.S("Download this activity", "Descarga esta actividad")}"
+    aria-label="${I.S(...heading)}"
   >
     <p class="fine">${what}</p>
     <div class="row-actions">
       <button type="button" class="btn small" data-dl="docx" data-dl-key="${key}">
         ${icon("download")} ${I.T("Word file", "Archivo de Word")}
+      </button>
+      <button type="button" class="btn small" data-dl="pdf-file" data-dl-key="${key}">
+        ${icon("download")} ${I.T("PDF file", "Archivo PDF")}
       </button>
       <button type="button" class="btn small" data-dl="pdf" data-dl-key="${key}">
         ${icon("print")} ${I.T("Print or save as PDF", "Imprimir o guardar como PDF")}

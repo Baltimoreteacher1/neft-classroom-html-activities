@@ -8,10 +8,12 @@ import { activityHref } from "../views/room.js";
 import { Cancelled, roomZip } from "./bundle.js";
 import { toDocx } from "./docx.js";
 import { activityDocument } from "./model.js";
+import { pageDocument } from "./page.js";
 import { openPrintView, printDocumentHTML } from "./print.js";
 import { simulationDocument, studioTaskDocument } from "./studio.js";
 
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const PDF = "application/pdf";
 const running = new Map(); // key → { cancelled }
 
 const statusEl = (key) => document.querySelector(`[data-dl-status="${key}"]`);
@@ -52,6 +54,12 @@ async function buildDocument(entry, I) {
     });
   }
   const url = source.url || location.href;
+  if (kind === "page") {
+    // The page as it is now: the learner's own typed answers are kept, empty answer boxes become ruled lines.
+    const root = document.querySelector(source.selector || "#app");
+    if (!root) throw new Error("page download: no page to read");
+    return pageDocument(root, { title: source.title || document.title, meta: source.meta || "", url, lang });
+  }
   if (kind === "speaking-task" || kind === "writing-task")
     return studioTaskDocument(source, kind, { lang, url });
   if (kind === "simulation") {
@@ -161,7 +169,7 @@ async function runRoom(entry, ctx, key, I) {
   }
 }
 
-/** action: "docx" | "pdf" | "room-zip" | "cancel". */
+/** action: "docx" | "pdf-file" (a real .pdf) | "pdf" (print view) | "room-zip" | "cancel". */
 export async function runDownload(action, entry, ctx, { key, win = null } = {}) {
   const I = i18nFor(ctx);
   if (action === "cancel") {
@@ -179,6 +187,10 @@ export async function runDownload(action, entry, ctx, { key, win = null } = {}) 
     if (action === "docx") {
       saveFile(toDocx(doc), `${doc.slug}.docx`, DOCX);
       say(key, I.S("Word file downloaded.", "Archivo de Word descargado."));
+    } else if (action === "pdf-file") {
+      const { pdfBlob } = await import("./pdf.js");
+      saveFile(await pdfBlob(doc), `${doc.slug}.pdf`, PDF);
+      say(key, I.S("PDF file downloaded.", "Archivo PDF descargado."));
     } else if (action === "pdf") {
       if (win && !win.closed) openPrintView(win, doc, printUi(I));
       else printInFrame(doc, I);

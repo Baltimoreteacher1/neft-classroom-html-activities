@@ -126,7 +126,9 @@ export async function loadPdfMake() {
   if (pendingModules.has("pdfmake")) return pendingModules.get("pdfmake");
   const p = (async () => {
     const pdfMake = await loadClassicScript(entry.scriptPath, () => globalThis.pdfMake);
-    await loadClassicScript(entry.fontsPath, () => globalThis.pdfMake?.vfs || globalThis.pdfMake?.fonts);
+    // pdfmake 3.x registers the fonts through addVirtualFileSystem() and exposes no `vfs` property to wait for;
+    // the fonts file leaves its table in the global `vfs`, which is the signal that it ran.
+    await loadClassicScript(entry.fontsPath, () => globalThis.vfs?.["Roboto-Regular.ttf"]);
     return pdfMake;
   })();
   pendingModules.set("pdfmake", p);
