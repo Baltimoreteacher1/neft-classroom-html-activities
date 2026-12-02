@@ -67,9 +67,10 @@ function init() {
     stepper.hidden = true;
     nav.hidden = true;
     done.hidden = false;
-    done.innerHTML = data.items
+    const art = `<img class="at-art done-art" src="/access-practice-lab/pictures/atlas/state-complete.svg" width="360" height="260" alt="">`;
+    done.innerHTML = art + (data.items
       ? `<h2>${escapeHtml(tr("practice.done", "You finished this set."))}</h2><p class="stat">${right} / ${total}</p><p>${escapeHtml(tr("practice.firstTry", "Right on the first try. Every question you tried again counts as practice too."))}</p>`
-      : `<h2>${escapeHtml(tr("practice.done", "You finished this set."))}</h2><p>${escapeHtml(tr("practice.checkNext", "Look back at your checklist. Which part will you practice next time?"))}</p>`;
+      : `<h2>${escapeHtml(tr("practice.done", "You finished this set."))}</h2><p>${escapeHtml(tr("practice.checkNext", "Look back at your checklist. Which part will you practice next time?"))}</p>`);
     store.remove(`pos:${data.id}`);
     const again = document.createElement("button");
     again.type = "button";

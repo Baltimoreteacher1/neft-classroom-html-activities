@@ -169,7 +169,7 @@ export function storyHTML(
   { preview = false, qr = "", fromLink = false, reply = "" } = {},
 ) {
   const week = weekLabel(I, c.story.k);
-  return html`<article class="fls" data-family-story aria-labelledby="flsTitle">
+  return html`<article class="fls fam-two" data-family-story aria-labelledby="flsTitle">
     <header class="fls-hero">
       <p class="fls-eyebrow">
         ${I.T("A note from your child’s teacher", "Una nota del maestro o la maestra de su hijo o hija")}
@@ -192,6 +192,7 @@ export function storyHTML(
     <section class="fls-card fls-week" aria-labelledby="flsWeek">
       <h2 id="flsWeek"><span aria-hidden="true">📅</span> ${I.T("This week", "Esta semana")}</h2>
       <p class="fls-line">${I.TO(c.week.line)}</p>
+      <p class="fls-days" aria-hidden="true">${raw(Array.from({ length: 7 }, (_, i) => `<i${i < (Number(c.story.w) || 0) ? ' class="on"' : ""}></i>`).join(""))}</p>
       ${skillsHTML(I, c)}
     </section>
     ${celebrateHTML(I, c)} ${talkHTML(I, c, tries, preview)}

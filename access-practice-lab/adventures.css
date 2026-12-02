@@ -797,3 +797,33 @@ a.adv-node-card:focus-visible {
 #museum-evidence { scroll-margin-top: 12rem; }
 @media(max-width: 500px) { .museum-case-hotspot { font-size: .875rem; padding: .55rem .75rem; gap: .3rem; white-space: nowrap; } }
 .museum-case-hotspot svg { width: 1.2rem; height: 1.2rem; min-height: 0; max-height: none; flex: none; }
+
+/* ══ Atlas adventures ═══════════════════════════════════════════════════════════════════════════════════════════
+   Seven worlds, seven colour stories (each world already sets --adv-accent / --adv-soft / --adv-ink). The hub is a
+   harbor masthead over a field of paper cards; a world opens on its own deep ink with the mission path as a ledger. */
+.adv-hub-head { position: relative; isolation: isolate; overflow: hidden; padding: clamp(1.5rem, 4vw, 3rem); border-radius: 20px; background: var(--harbor-900); box-shadow: var(--paper-step); }
+.adv-hub-head::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("pictures/atlas/scene-home.svg") right bottom / auto 100% no-repeat; }
+.adv-hub-head::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--harbor-900) 0, var(--harbor-900) 42%, rgb(15 36 56 / .55) 62%, transparent 84%); }
+.adv-hub-head > * { max-inline-size: 36rem; }
+.adv-hub-head h1 { color: var(--on-dark); font-family: var(--font-display-atlas); font-weight: 700; font-size: var(--display-lg); line-height: 1.04; letter-spacing: -.03em; }
+.adv-hub-head .eyebrow { color: var(--on-dark-write); }
+.adv-hub-head .lead { color: var(--on-dark-muted); }
+.adv-card { border-radius: 12px; border-block-start-width: 6px; background: var(--bg-surface, #fffdf8); box-shadow: var(--paper-step); }
+a.adv-card:hover, a.adv-card:focus-visible { transform: translateY(-3px); box-shadow: var(--paper-step-hover); }
+.adv-card-title { font-family: var(--font-display-atlas); font-weight: 700; letter-spacing: -.015em; }
+.adv-world-head { border-radius: 20px; background: var(--adv-ink); box-shadow: var(--paper-step); }
+.adv-world-copy { color: var(--on-dark); }
+.adv-world-copy h1 { color: var(--on-dark); font-family: var(--font-display-atlas); font-weight: 700; font-size: var(--display-md); letter-spacing: -.025em; }
+.adv-world-copy :is(p, .eyebrow) { color: var(--on-dark-muted); }
+.adv-world-copy .eyebrow, .adv-world-copy .adv-world-progress { color: var(--on-dark); }
+.adv-world-copy .bar { background: rgb(255 255 255 / .22); }
+.adv-world-copy .bar > i { background: var(--write-bright); }
+.adv-world-copy .btn-primary { background: var(--write-bright); border-color: var(--write-bright); color: var(--harbor-900); }
+.adv-node-card { border-radius: 10px; box-shadow: var(--paper-step); }
+@media (max-width: 52rem) {
+  .adv-hub-head::before { background-position: center bottom; background-size: auto 45%; opacity: .5; }
+  .adv-hub-head::after { background: linear-gradient(180deg, var(--harbor-900) 0, var(--harbor-900) 62%, transparent 100%); }
+  .adv-hub-head > * { max-inline-size: none; }
+}
+@media (prefers-reduced-motion: reduce) { a.adv-card:hover, a.adv-card:focus-visible { transform: none; } }
+@media (forced-colors: active) { .adv-hub-head::before, .adv-hub-head::after { display: none; } .adv-hub-head, .adv-world-head { border: 1px solid CanvasText; } }

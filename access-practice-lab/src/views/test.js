@@ -512,7 +512,7 @@ function runnerHTML(ctx) {
         ${
           hasStimulus
             ? html`<div class="test-workspace has-stimulus ${hasPassage ? "has-passage" : ""}">
-                <div class="test-passage-col">${stim}</div>
+                <div class="test-passage-col" tabindex="0" role="region" aria-label="${I.S("Passage and listening", "Texto y audio")}">${stim}</div>
                 <div class="test-response-col">${response}</div>
               </div>`
             : html`<div class="test-workspace"><div class="test-response-col">${response}</div></div>`

@@ -18,6 +18,7 @@ import { MINUTES, familyPatch, getFamily } from "../family/state.js";
 import { GRADE_PICKS } from "../grade-bands.js";
 import { i18nFor, langSwitchHTML } from "../i18n.js";
 import { BASE, CORE_DOMAINS, DOMAIN_META, html, icon, storage } from "../util.js";
+import { voices } from "../family/ui.js";
 import { familyFaqHTML } from "./family-help.js";
 
 
@@ -210,7 +211,7 @@ const tipHTML = (I, tip) =>
 function quickHTML(I, choice, { set, minutes, band, gradeName }) {
   const title = I.S(`Family practice · ${gradeName[0]}`, `Práctica en familia · ${gradeName[1]}`);
   const about = set.length ? sessionMinutes(set) : minutes;
-  return html`<section class="fs-quick panel" aria-labelledby="fsQuickTitle">
+  return html`<section class="fs-quick panel fam-two" aria-labelledby="fsQuickTitle">
     <h2 id="fsQuickTitle">
       <span class="fs-step" aria-hidden="true">2</span>${I.T(choice.name[0], choice.name[1])}
     </h2>
@@ -254,7 +255,7 @@ function quickHTML(I, choice, { set, minutes, band, gradeName }) {
 }
 
 function choiceHTML(I, c) {
-  return html`<li class="fs-door is-${c.id}">
+  return html`<li class="fs-door fam-two is-${c.id}">
     <a
       class="fs-door-main"
       href="${c.id === "help" ? "#fsHelp" : c.href}"
@@ -336,18 +337,21 @@ export async function render(ctx) {
   return {
     title: I.S("Families: start here", "Familias: empiecen aquí"),
     html: html`<article class="in-page in-hub fs-page" aria-labelledby="fsTitle">
-      <div class="fs-lang">
-        <span class="fs-lang-label" aria-hidden="true">${icon("language")} Language · Idioma</span>
-        ${langSwitchHTML(I.mode, { large: true, idPrefix: "fsLang" })}
-      </div>
-      <header class="fs-head">
-        <p class="eyebrow">${icon("families")} ${I.T("For families", "Para familias")}</p>
-        <h1 id="fsTitle" tabindex="-1">
-          ${I.T("Help Your Child Learn English at Home", "Ayude a su hijo a aprender inglés en casa")}
-        </h1>
-        <p class="lead">
-          ${I.T("You do not need to speak perfect English to help. Pick a grade, then start with five minutes.", "No necesita hablar inglés perfecto para ayudar. Elija un grado y empiecen con cinco minutos.")}
-        </p>
+      <header class="fs-head fam-page">
+        <div class="fs-head-copy">
+          <p class="atlas-eyebrow"><span class="atlas-quad" aria-hidden="true"><i></i><i></i><i></i><i></i></span> ${I.T("For families", "Para familias")}</p>
+          <h1 id="fsTitle" class="atlas-display" tabindex="-1">
+            ${voices(I, "Help Your Child Learn English at Home", "Ayude a su hijo a aprender inglés en casa")}
+          </h1>
+          <p class="lead atlas-lede">
+            ${voices(I, "You do not need to speak perfect English to help. Pick a grade, then start with five minutes.", "No necesita hablar inglés perfecto para ayudar. Elija un grado y empiecen con cinco minutos.", { tag: false })}
+          </p>
+          <div class="fs-lang">
+            <span class="fs-lang-label" aria-hidden="true">${icon("language")} Language · Idioma</span>
+            ${langSwitchHTML(I.mode, { large: true, idPrefix: "fsLang" })}
+          </div>
+        </div>
+        <div class="fs-head-art" aria-hidden="true"><img src="${BASE}/pictures/atlas/scene-families.svg" alt="" width="1200" height="520" decoding="async" /></div>
       </header>
       <div class="ov-start fs-start">${pickerHTML(I, pick)} ${body}</div>
       ${familyCoPilotHTML(ctx)}

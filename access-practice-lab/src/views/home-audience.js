@@ -3,7 +3,7 @@
 // device. No names, no identity: every shortcut is a place, not a person.
 // A role door never opens a tour: the Teacher Hub and the family start page each offer the tour among other choices.
 import { readAudience } from "../audience.js";
-import { BASE, html, icon, raw, safeJson, storage } from "../util.js";
+import { BASE, CORE_DOMAINS, DOMAIN_META, html, icon, raw, safeJson, storage } from "../util.js";
 
 const BOOK_LAST_KEY = "accessPracticeLab:v1:book-last";
 // Saved resources: the Resource Finder and Teacher Hub list (any of its stored shapes) and saved teacher pathways.
@@ -17,7 +17,7 @@ function hasSavedResources(read) {
   const pathways = safeJson(read(SAVED_PATHWAYS_KEY), []);
   return Array.isArray(pathways) && pathways.some((p) => p && typeof p.id === "string");
 }
-const ART = `${BASE}/pictures`;
+const ATLAS = `${BASE}/pictures/atlas`;
 
 /**
  * The four doors, one per audience: Student, Family, Classroom Teacher, ESOL Teacher. Both teacher doors open the one
@@ -35,7 +35,7 @@ export const AUDIENCE_DOORS = Object.freeze([
       "Juega, practica, crea y sigue aprendiendo.",
     ],
     href: (grades) => `${BASE}/students${grades ? `?grades=${grades}` : ""}`,
-    art: { src: `${ART}/ds/band-35-discovery.svg`, w: 360, h: 270 },
+    art: { src: `${ATLAS}/aud-student.svg`, w: 640, h: 400 },
   },
   {
     id: "family",
@@ -45,7 +45,7 @@ export const AUDIENCE_DOORS = Object.freeze([
       "Ayude a su hijo o hija a practicar inglés en casa.",
     ],
     href: () => `${BASE}/family-start`,
-    art: { src: `${ART}/35-speaking-family-dinner.svg`, w: 640, h: 400 },
+    art: { src: `${ATLAS}/aud-family.svg`, w: 640, h: 400 },
   },
   {
     id: "teacher",
@@ -56,7 +56,7 @@ export const AUDIENCE_DOORS = Object.freeze([
       "Elija su grado, materia y unidad para abrir actividades listas.",
     ],
     href: () => "/access-teacher/classroom/",
-    art: { src: `${ART}/68-classroom-lesson.svg`, w: 640, h: 400 },
+    art: { src: `${ATLAS}/aud-teacher.svg`, w: 640, h: 400 },
   },
   {
     id: "esol",
@@ -67,7 +67,7 @@ export const AUDIENCE_DOORS = Object.freeze([
       "Materiales WIDA por dominio, actividades listas y preparación ACCESS.",
     ],
     href: () => "/access-teacher/?role=esol",
-    art: { src: `${ART}/ds/progress-growth.svg`, w: 360, h: 270 },
+    art: { src: `${ATLAS}/aud-esol-teacher.svg`, w: 640, h: 400 },
   },
 ]);
 
@@ -136,22 +136,47 @@ function shortcutsRowHTML(I, items) {
   </nav>`;
 }
 
+// Each audience keeps one colour story from the Atlas domain ramps (student teal, family coral, teacher blue, ESOL amber).
+const DOOR_TONE = { student: "d-listening", family: "d-speaking", teacher: "d-reading", esol: "d-writing" };
+const SKILL_ES = { Listening: "Escuchar", Reading: "Leer", Speaking: "Hablar", Writing: "Escribir" };
+
+/** The four skills as a quiet legend in the hero: colour + glyph + word, so the atlas colours mean something from the first screen. */
+function skillLegendHTML(I) {
+  return html`<ul class="lpa-skills" aria-label="${I.S("The four skills", "Las cuatro destrezas")}">
+    ${CORE_DOMAINS.map(
+      (d) =>
+        html`<li class="atlas-domain-tag d-${d.toLowerCase()}">${icon(DOMAIN_META[d].icon)}<span>${I.T(d, SKILL_ES[d])}</span></li>`,
+    )}
+  </ul>`;
+}
+
 /**
- * The page's one h1 and its lead. tools/sync-access-shell.mjs also writes this into index.html, so a visitor sees
- * the real heading with the first paint; both must come from here.
+ * The page's one h1 and its lead, inside the Harbor hero. tools/sync-access-shell.mjs also writes this into
+ * index.html, so a visitor sees the real heading with the first paint; both must come from here.
  */
 export function audienceHeadHTML(I) {
-  return html`<div class="lpa-head">
-      <h1 id="homeTitle" tabindex="-1">
-        ${I.T("Practice English for school, one step at a time", "Practica inglés para la escuela, paso a paso")}
-      </h1>
-      <p class="lpa-lead">
-        ${I.T("Who is here today? Choose your door.", "¿Quién está aquí hoy? Elige tu puerta.")}
-      </p>
+  return html`<div class="lpa-hero lpa-bleed atlas-band">
+      <div class="lpa-head atlas-rise">
+        <p class="atlas-eyebrow lpa-eyebrow">
+          <span class="atlas-quad" aria-hidden="true"><i></i><i></i><i></i><i></i></span
+          >${I.T("English for school · Grades K–8", "Inglés para la escuela · K–8")}
+        </p>
+        <h1 id="homeTitle" class="atlas-display" tabindex="-1">
+          ${I.T("Practice English for school,", "Practica inglés para la escuela,")} <em>${I.T("one step at a time", "paso a paso")}</em>
+        </h1>
+        <p class="lpa-lead atlas-lede">
+          ${I.T("Who is here today? Choose your door.", "¿Quién está aquí hoy? Elige tu puerta.")}
+        </p>
+        <p class="lpa-actions">
+          <a class="lpa-cta" href="#lphFront">${I.T("Choose your grade", "Elige tu grado")}${icon("arrow-right")}</a>
+        </p>
+        ${skillLegendHTML(I)}
+      </div>
+      <div class="lpa-scene" aria-hidden="true"></div>
     </div>`;
 }
 
-/** The audience section: the page's one h1, the continue row, the four doors and the search door. */
+/** The audience section: the Harbor hero with the page's one h1, the continue row, four doors (one large, three companions) and the search door. */
 export function audienceHTML(I, { grades = "", shortcuts = [] } = {}) {
   const q = grades ? `?grades=${grades}` : "";
   return html`<section class="lpa" aria-labelledby="homeTitle">
@@ -159,8 +184,8 @@ export function audienceHTML(I, { grades = "", shortcuts = [] } = {}) {
     ${shortcutsRowHTML(I, shortcuts)}
     <ul class="lpa-doors" role="list">
       ${AUDIENCE_DOORS.map(
-        (d) =>
-          html`<li>
+        (d, i) =>
+          html`<li class="lpa-door-item is-${d.id} ${DOOR_TONE[d.id]}" style="--i:${i + 1}">
             <a class="lpa-door is-${d.id}" data-audience-door="${d.id}" ${d.role ? raw(`data-door-role="${d.role}"`) : ""} href="${d.href(grades)}">
               <span class="lpa-door-art"
                 ><img
@@ -169,6 +194,7 @@ export function audienceHTML(I, { grades = "", shortcuts = [] } = {}) {
                   height="${d.art.h}"
                   alt=""
                   decoding="async"
+                  loading="${i === 0 ? "eager" : "lazy"}"
               /></span>
               <span class="lpa-door-text">
                 <strong>${I.T(d.title[0], d.title[1])}</strong>

@@ -404,3 +404,185 @@
     transition: none !important;
   }
 }
+
+/* ═══ Language Atlas · the Language Story ═══════════════════════════════════════════════════════════════════
+   A warm note, not a report: a Harbor hero with a folded corner, a seven-day ribbon, paper cards with domain stripes.
+   Bilingual mode widens the page and sets English and Español side by side (`.fam-two`, family.css). */
+.fls {
+  max-inline-size: 46rem;
+}
+.fls:has(.bi-es) {
+  max-inline-size: 72rem;
+}
+.fls-hero {
+  --fold: 34px;
+  position: relative;
+  isolation: isolate;
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  border-radius: 1rem;
+  background: var(--harbor-900);
+  color: var(--on-dark);
+  clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+  box-shadow: none;
+}
+.fls-hero::before {
+  content: "";
+  position: absolute;
+  inset-block-end: -2.5rem;
+  inset-inline-end: -1.5rem;
+  z-index: -1;
+  inline-size: 11rem;
+  block-size: 11rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--write-bright) 35%, transparent), transparent 70%);
+}
+.fls-hero::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: var(--fold);
+  block-size: var(--fold);
+  background: linear-gradient(225deg, transparent 50%, var(--paper-warm) 50%);
+}
+.fls-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--on-dark-write);
+  font-weight: 700;
+  opacity: 1;
+}
+.fls-eyebrow::before {
+  content: "";
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 0.3rem;
+  background: conic-gradient(from 90deg, var(--harbor-300) 25%, var(--listen-bright) 0 50%, var(--write-bright) 0 75%, var(--speak-bright) 0);
+}
+.fls-hero h1 {
+  font-family: var(--font-display-atlas);
+  font-size: clamp(2rem, 1.2rem + 3.2vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: var(--on-dark);
+}
+.fls-weeklabel {
+  color: var(--on-dark-muted);
+  opacity: 1;
+  font-weight: 600;
+}
+.fls .fls-hero .btn {
+  border-radius: 0.8rem;
+  font-weight: 700;
+}
+.fls .fls-hero .btn-primary {
+  background: var(--write-bright);
+  border-color: var(--write-bright);
+  color: var(--harbor-900);
+}
+.fls .fls-hero .btn:not(.btn-primary) {
+  color: var(--on-dark);
+  border-color: var(--on-dark-muted);
+}
+.fls-hero :where(.bi-es) {
+  --bi-es-color: var(--on-dark);
+}
+.fls-card {
+  border-color: var(--border-subtle);
+  border-radius: 1rem;
+  background: var(--bg-surface, #fffdf8);
+  box-shadow: var(--paper-step);
+}
+.fls-card h2 {
+  font-family: var(--font-display-atlas);
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+.fls-week {
+  border-block-start: 6px solid var(--listen-fill);
+}
+.fls-days {
+  display: flex;
+  gap: 0.45rem;
+  margin: 0;
+}
+.fls-days i {
+  flex: 1 1 0;
+  max-inline-size: 3rem;
+  block-size: 0.8rem;
+  border-radius: 999px;
+  background: var(--paper-deep);
+}
+.fls-days i.on {
+  background: linear-gradient(90deg, var(--listen-bright), var(--write-bright));
+}
+.fls-celebrate {
+  border-block-start: 6px solid var(--write-bright);
+  border-inline-start: 1px solid var(--border-subtle);
+  background: var(--paper-warm);
+}
+.fls-quote blockquote {
+  border: 0;
+  border-inline-start: 4px solid var(--write-fill);
+  border-radius: 0.3rem 0.9rem 0.9rem 0.3rem;
+  background: #fff;
+  font-family: var(--font-voice);
+  font-size: 1.4rem;
+  line-height: 1.45;
+}
+.fls-talk {
+  border-block-start: 6px solid var(--speak-fill);
+}
+.fls-talk-card {
+  border-color: color-mix(in srgb, var(--room, var(--harbor-800)) 30%, transparent);
+  border-inline-start: 4px solid var(--room, var(--harbor-800));
+  border-radius: 0.9rem;
+}
+.fls-talk-card.is-featured {
+  background: var(--room-soft);
+}
+.fls-frame {
+  border-radius: 0.6rem;
+  border-color: var(--room, var(--harbor-800));
+  background: #fff;
+  font-family: var(--font-display-atlas);
+}
+.fls-skill-tag {
+  font-family: var(--font-display-atlas);
+}
+.fls-skills li {
+  border-radius: 999px;
+  font-weight: 700;
+}
+.fls-note {
+  background: var(--paper-sky);
+}
+@media print {
+  .fam-page--story > :not(.fls) {
+    display: none !important;
+  }
+  .fls-hero {
+    clip-path: none;
+  }
+  .fls-hero::before,
+  .fls-hero::after,
+  .fls-days {
+    display: none;
+  }
+  .fls-eyebrow::before {
+    display: none;
+  }
+  .fls-hero h1,
+  .fls-eyebrow,
+  .fls-weeklabel {
+    color: #000;
+  }
+  .fls-week,
+  .fls-talk,
+  .fls-celebrate {
+    border-block-start-width: 1px;
+    background: none;
+  }
+}

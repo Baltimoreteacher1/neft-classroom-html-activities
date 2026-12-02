@@ -9,9 +9,16 @@ import { html } from "./util.mjs";
 
 export const STATUS_DATE = "November 30, 2026";
 
+export const editorialHero = () => ({
+  eyebrow: "About",
+  title: ["How we make this"],
+  size: "lg",
+  lede: "What the practice is built from, what has been checked and by whom, where AI was used, and what this site cannot tell you.",
+  mini: true,
+});
+
 export function editorial() {
-  return html`<div class="wrap prose">
-<div class="page-head"><span class="eyebrow">About</span><h1>How we make this</h1><p class="lede">What the practice is built from, what has been checked and by whom, where AI was used, and what this site cannot tell you.</p></div>
+  return html`<div class="wrap at-main at-editorial prose">
 <nav class="toc" aria-label="On this page"><ul>
 <li><a href="#methodology">Methodology</a></li>
 <li><a href="#content">How content is made</a></li>

@@ -1,7 +1,9 @@
 // Forecast Overview: per student, each domain and the reported overall level.
 import { adv, fmt1, h, pct, table, tip } from "./dom.js";
+import { forecastDumbbell } from "./charts.js";
 import { SERIES_KEYS } from "./forecast.js";
 import { chip, emptyState, heading, studentPicker } from "./view-common.js";
+import { evidenceKey } from "./domain-style.js";
 
 const history = (series) =>
   series.length
@@ -35,6 +37,37 @@ function classSummary(ws) {
     Object.entries(counts).map(([k, v]) =>
       h("li", {}, chip(k), h("strong", {}, String(v)), " student-series"),
     ),
+  );
+}
+
+/** How sure are we? A dumbbell per series that has a validated forecast; series without one are listed as withheld. */
+function rangeFigure(st, rows) {
+  const shown = rows.filter(({ n }) => n);
+  const withheld = rows.filter(({ n }) => !n).map(({ k }) => (k === "Overall" ? "Overall (reported)" : k));
+  if (!shown.length)
+    return h("p", { class: "pi-note", "data-forecast-withheld": "" }, "No forecast range is drawn: no model passed testing for this student's series.");
+  return h(
+    "figure",
+    { class: "pi-figure pi-card" },
+    h("figcaption", { class: "pi-figure-q" }, `How sure are we? Forecast ranges for ${st.name}`),
+    h("div", { class: "pi-chart-scroll", role: "region", tabindex: "0", "aria-label": `Forecast ranges for ${st.name} (scrolls sideways on narrow screens)` }, forecastDumbbell({
+      title: `Forecast ranges for ${st.name}`,
+      rows: shown.map(({ k, f, n }) => ({
+        key: k,
+        label: k === "Overall" ? "Overall" : k,
+        last: f.series.at(-1)?.level ?? null,
+        expected: n.expected,
+        lo: n.interval80[0],
+        hi: n.interval80[1],
+      })),
+    })),
+    evidenceKey({ compact: true }),
+    h(
+      "p",
+      { class: "pi-figure-reading" },
+      "Each band is where the model expects the next result to land about 8 times in 10. It is a range, not a promise, and never decides services or placement.",
+    ),
+    withheld.length ? h("p", { class: "fine" }, `No range drawn for: ${withheld.join(", ")}.`) : null,
   );
 }
 
@@ -200,6 +233,7 @@ export function renderForecastTable(ws) {
     ),
     classSummary(ws),
     studentPicker(ws),
+    rangeFigure(st, rows),
     tableNode,
     h(
       "p",

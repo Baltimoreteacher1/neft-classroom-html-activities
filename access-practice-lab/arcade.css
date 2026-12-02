@@ -6,7 +6,7 @@
    (ArcadeUI adds it only while a run is live), and without them every primary button was white on transparent. */
 .ax-root, .ax-host {
   --ax-ink: #161614; --ax-ink-2: #3a3a36; --ax-alabaster: #faf9f6; --ax-line: #d9d6cc;
-  --ax-navy: #0f1b3d; --ax-navy-2: #17294f; --ax-blue: #1f4fd8; --ax-teal: #0f766e; --ax-green: #15803d; --ax-gold: #e2a72e; --ax-coral: #c2410c;
+  --ax-navy: #0f2438; --ax-navy-2: #17324d; --ax-blue: #2b5f9e; --ax-teal: #0d7a80; --ax-green: #15803d; --ax-gold: #f2c15b; --ax-coral: #c0452a;
   --ax-font: 1;
   --ax-ui: "Plus Jakarta Sans", "Inter", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
   --ax-read-font: "Inter", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -29,7 +29,7 @@
 .ax-btn[disabled] { opacity: .5; cursor: not-allowed; }
 .ax-btn[aria-disabled="true"] { opacity: .65; }
 .ax-btn-primary { background: var(--ax-blue); border-color: var(--ax-blue); color: #fff; }
-.ax-btn-primary:hover { background: #1a43b8; }
+.ax-btn-primary:hover { background: #21487a; }
 .ax-btn-quiet { border-color: transparent; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
 .ax-btn-icon { padding: 0; width: var(--ax-tap); }
 .ax-btn-big { font-size: 1.15em; min-height: 56px; padding-inline: 2em; }
@@ -37,7 +37,7 @@
 .ax-icon-btn { min-width: 36px; min-height: 36px; border: 1px solid var(--ax-line); border-radius: 8px; background: #fff; cursor: pointer; }
 .ax-chip { display: inline-block; padding: .15em .7em; border-radius: 999px; font: 700 .78em var(--ax-ui); background: var(--ax-navy); color: #fff; }
 .ax-chip-quiet { background: #ece9de; color: var(--ax-ink); }
-.ax-dom-listening { background: #0f766e; } .ax-dom-reading { background: #1f4fd8; } .ax-dom-speaking { background: #b45309; } .ax-dom-writing { background: #15803d; }
+.ax-dom-listening { background: #0f766e; } .ax-dom-reading { background: #2b5f9e; } .ax-dom-speaking { background: #b45309; } .ax-dom-writing { background: #15803d; }
 .ax-fine { font-size: .85em; color: var(--ax-ink-2); }
 .ax-note { padding: .6em .9em; border-left: 4px solid var(--ax-gold); background: #fff7e0; border-radius: 6px; }
 .ax-es { color: #3b4a6b; font-style: italic; }
@@ -174,3 +174,19 @@
 /* print report */
 .ax-print { display: none; }
 @media print { body:has(#ax-print:not(:empty)) > *:not(#ax-print) { display: none !important; } #ax-print { display: block !important; font: 12pt/1.4 var(--ax-read-font, system-ui); color: #000; } #ax-print table { border-collapse: collapse; width: 100%; } #ax-print th, #ax-print td { border: 1px solid #000; padding: 4px 8px; text-align: left; } }
+
+/* ══ Atlas arcade launcher: the sky the run takes place in, with the settings as one paper sheet ══════════════════ */
+.ax-host:has(> .ax-launch) { padding: clamp(1rem, 4vw, 2.5rem); border-radius: 20px; background: radial-gradient(circle, rgb(255 255 255 / .65) 1px, transparent 1.5px) 0 0 / 90px 90px, radial-gradient(circle, rgb(255 255 255 / .4) 1px, transparent 1.5px) 40px 30px / 130px 130px, linear-gradient(180deg, #0a1b2c 0, #17324d 55%, #21486b 78%, #a5670a 100%); box-shadow: var(--paper-step); }
+.ax-launch { position: relative; padding: clamp(1.25rem, 3vw, 2rem); background: var(--paper); border: 1px solid var(--border-subtle, #e5dbc6); border-block-start: 8px solid var(--write-bright); border-radius: 12px; box-shadow: var(--paper-step), 0 0 0 5px rgb(15 36 56 / .35); }
+.ax-launch h1 { font: 700 var(--display-md) / 1.1 var(--font-display-atlas); letter-spacing: -.025em; }
+.ax-lead { font-family: var(--font-voice); font-size: 1.15em; line-height: 1.5; }
+.ax-fieldset { border-color: var(--border-subtle, #e5dbc6); border-radius: 10px; background: var(--bg-surface, #fffdf8); }
+.ax-fieldset legend { font-family: var(--font-display-atlas); }
+.ax-pill { border-color: var(--border-control, #7c8799); }
+.ax-pill:has(input:checked) { border-color: var(--ax-blue); background: var(--read-soft); }
+.ax-pill:has(input:checked)::after { content: "\2713"; margin-inline-start: .45rem; font-weight: 800; color: var(--read-ink); }
+.ax-launch .ax-btn-primary { background: var(--harbor-800); border-color: var(--harbor-800); }
+.ax-card { border-radius: 12px; border-block-start: 6px solid var(--write-bright); background: var(--bg-surface, #fffdf8); box-shadow: var(--paper-step); }
+.ax-card:hover { box-shadow: var(--paper-step-hover); }
+@media (prefers-reduced-motion: reduce) { .ax-card, .ax-card:hover { transition: none; transform: none; } }
+@media (forced-colors: active) { .ax-host:has(> .ax-launch) { background: Canvas; border: 1px solid CanvasText; } }

@@ -5,6 +5,7 @@
 // My plan strip at the top lists what the teacher accepted. Plan entries keep their shape
 // { status, note, at } and may add { steps } (the teacher's edited steps). Practice-evidence findings (the
 // Language Bottleneck Detector) follow below.
+import { DOMAIN_CLASS, domainIcon } from "./domain-style.js";
 import { openStorage } from "../../access-practice-lab/src/acc/storage/access-db.js";
 import { detectBottlenecks } from "./bottleneck.js";
 import { h } from "./dom.js";
@@ -243,13 +244,14 @@ function findingCard(ws, f, grade) {
   return h(
     "article",
     {
-      class: `pi-finding pi-fcard${decision.status === "rejected" ? " is-set-aside" : ""}`,
+      class: `pi-finding pi-fcard ${DOMAIN_CLASS[f.domain] || ""}${decision.status === "rejected" ? " is-set-aside" : ""}`,
       "data-finding": f.domain,
       id: `pi-finding-${f.domain}`,
     },
     h(
       "h3",
       {},
+      domainIcon(f.domain, 20),
       f.domain,
       h("span", { class: "pi-chip" }, f.basis),
       decision.status

@@ -1,5 +1,6 @@
 // Content + Language library: /content/, /content/<area>/, /content/<area>/grade-<n>/, /content/<area>/grade-<n>/<slug>/.
 import fs from "node:fs";
+import { art, sectionHead } from "./atlas.mjs";
 import { AREAS } from "./data.mjs";
 import { icon } from "./icons.mjs";
 import { ELD, esc, html, raw } from "./util.mjs";
@@ -37,29 +38,83 @@ const verifyTag = (std) =>
     ? ""
     : html` <span class="approx" title="This code has not been checked against the official source yet.">[VERIFY]</span>`;
 
-// The card heading is one level below the heading it sits under: h2 straight after a page h1, h3 under a section h2.
-function unitCard(u, level = 3) {
+const SUBJECT_ART = {
+  math: "subject-math",
+  science: "subject-science",
+  ela: "subject-ela",
+  "social-studies": "subject-social",
+};
+
+// A unit as a ledger row. The heading is one level below the heading it sits under (h2 straight after the page h1,
+// h3 under a section h2); the whole row is one link target.
+function unitCard(u, level = 3, n = 0) {
   const h = `h${level}`;
-  return html`<article class="card">
-  <span class="card-icon">${raw(icon(area(u.area).icon))}</span>
+  return html`<article class="at-row at-row--unit">
+  <span class="at-row-n" aria-hidden="true">${n ? String(n).padStart(2, "0") : `G${u.grade}`}</span>
+  <div class="at-row-main">
   ${raw(`<${h}${level === 2 ? ' class="h3"' : ""}>`)}<a class="card-link" href="${unitPath(u)}">${u.title}</a>${raw(`</${h}>`)}
   <p>${u.summary}</p>
   <div class="meta"><span class="chip">Grade ${u.grade}</span><span class="chip">${u.standard.code}</span><span class="chip teal">${u.eld}</span><span class="chip amber">${u.klu}</span></div>
+  </div>
+  <span class="at-row-go" aria-hidden="true"><span data-i18n="at.open">Open</span> →</span>
 </article>`;
 }
 
+export const contentHero = () => ({
+  size: "lg",
+  eyebrow: { t: "Content + Language", k: "nav.content" },
+  title: [
+    { t: "Lessons where the", k: "at.content.h1a" },
+    { t: "language", em: true, k: "at.content.h1b" },
+    { t: "is already mapped.", k: "at.content.h1c" },
+  ],
+  lede: {
+    t: "The content standard, the matching WIDA ELD Standard and Key Language Use, the language demands at three levels, frames for three proficiency bands, key vocabulary and a ready-to-use activity.",
+    k: "at.content.lede",
+  },
+  scene: "aud-teacher",
+});
+
+const PANEL_TONE = ["sky", "warm", "blush", "deep"];
+const STEPS = [
+  ["Standards", "the content standard and its WIDA ELD Standard and Key Language Use."],
+  ["Language demands", "at the discourse, sentence and word/phrase levels."],
+  ["Objectives", "one content objective and one language objective."],
+  ["Frames", "for levels 1–2, 3–4 and 5–6."],
+  ["Vocabulary", "with tiers, Spanish, cognates and word parts."],
+  ["An activity", "you can print, edit in the Activity Builder or turn into a game."],
+];
+
 export function contentHome(data) {
-  return html`<div class="wrap">
-<div class="page-head"><span class="eyebrow">Content + Language</span><h1 data-i18n="nav.content">Content + Language</h1>
-<p class="lede">Lessons where the language is already mapped: the content standard, the matching WIDA ELD Standard and Key Language Use, the language demands at three levels, frames for three proficiency bands, key vocabulary and a ready-to-use activity.</p></div>
-<div class="grid cols-2">${AREAS.map((a) => {
+  const grades = [...new Set(data.units.map((u) => u.grade))].sort((x, y) => x - y);
+  const span = Array.from({ length: grades.at(-1) - grades[0] + 1 }, (_, i) => grades[0] + i);
+  return html`<div class="wrap at-main">
+<section class="at-section" aria-labelledby="subjects">
+${sectionHead({ id: "subjects", eyebrow: { t: "Four subjects", k: "at.content.subjects" }, title: { t: "Choose a subject", k: "at.content.pick" } })}
+<ul class="at-subjects">${AREAS.map((a, i) => {
     const units = data.units.filter((u) => u.area === a.slug);
-    const grades = [...new Set(units.map((u) => u.grade))].sort((x, y) => x - y);
-    return html`<article class="card"><span class="card-icon">${raw(icon(a.icon))}</span><h2 class="h3"><a class="card-link" href="/content/${a.slug}/">${a.label}</a></h2>
-<p>${units.length} units · grade${grades.length > 1 ? "s" : ""} ${grades.join(", ")} · ${a.eld}</p></article>`;
-  })}</div>
-<section class="section"><h2>How a unit page is organized</h2>
-<ol class="prose"><li><strong>Standards</strong>: the content standard and its WIDA ELD Standard and Key Language Use.</li><li><strong>Language demands</strong> at the discourse, sentence and word/phrase levels.</li><li><strong>Objectives</strong>: one content objective and one language objective.</li><li><strong>Frames</strong> for levels 1–2, 3–4 and 5–6.</li><li><strong>Vocabulary</strong> with tiers, Spanish, cognates and word parts.</li><li><strong>An activity</strong> you can print, edit in the Activity Builder or turn into a game.</li></ol></section>
+    const gs = [...new Set(units.map((u) => u.grade))].sort((x, y) => x - y);
+    return html`<li class="at-subject at-subject--${PANEL_TONE[i]}">
+  ${art(SUBJECT_ART[a.slug], { cls: "at-subject-art" })}
+  <div class="at-subject-body"><h3><a class="at-stretch" href="/content/${a.slug}/">${a.label}</a></h3>
+  <p>${units.length} ${units.length === 1 ? "unit" : "units"} · grade${gs.length > 1 ? "s" : ""} ${gs.join(", ")}</p><p class="at-subject-eld">${a.eld} · ${ELD[a.eld]}</p></div>
+</li>`;
+  })}</ul></section>
+<section class="at-section" aria-labelledby="scope">
+${sectionHead({ id: "scope", eyebrow: { t: "Scope", k: "at.content.scope" }, title: { t: "Where the units are, grade by grade", k: "at.content.scopeTitle" }, lede: { t: "Each circle is a grade. A number is how many units that grade has; open it to see them.", k: "at.content.scopeLede" } })}
+<ol class="at-scope">${AREAS.map((a) => {
+    const units = data.units.filter((u) => u.area === a.slug);
+    return html`<li class="at-lane"><h3 class="at-lane-name">${a.label}</h3>
+  <ol class="at-track">${span.map((g) => {
+    const n = units.filter((u) => u.grade === g).length;
+    return n
+      ? html`<li><a class="at-stop has-units" href="/content/${a.slug}/grade-${g}/"><span class="at-stop-n">${n}</span><span class="at-stop-g">Grade ${g}</span><span class="visually-hidden">: ${n} ${n === 1 ? "unit" : "units"}</span></a></li>`
+      : html`<li><span class="at-stop"><span class="at-stop-n" aria-hidden="true">–</span><span class="at-stop-g">Grade ${g}</span><span class="visually-hidden">: no units yet</span></span></li>`;
+  })}</ol></li>`;
+  })}</ol></section>
+<section class="at-section" aria-labelledby="organized">
+${sectionHead({ id: "organized", eyebrow: { t: "Inside a unit", k: "at.content.inside" }, title: { t: "How a unit page is organized", k: "at.content.how" } })}
+<ol class="at-steps">${STEPS.map(([h, text]) => html`<li><strong>${h}</strong> <span>${text}</span></li>`)}</ol></section>
 </div>`;
 }
 
@@ -77,21 +132,37 @@ function fluencyLabBlock() {
 </section>`;
 }
 
+export const areaHero = (a) => ({
+  eyebrow: { t: "Content + Language", k: "nav.content" },
+  title: [{ t: a.label }],
+  size: "lg",
+  lede: `${ELD[a.eld]} (${a.eld}). Choose a grade.`,
+  scene: SUBJECT_ART[a.slug],
+  variant: "subject",
+});
+
 export function areaPage(data, a) {
   const units = data.units.filter((u) => u.area === a.slug);
   const grades = [...new Set(units.map((u) => u.grade))].sort((x, y) => x - y);
-  return html`<div class="wrap">
-<div class="page-head"><span class="eyebrow">Content + Language</span><h1>${a.label}</h1><p class="lede">${ELD[a.eld]} (${a.eld}). Choose a grade.</p></div>
+  return html`<div class="wrap at-main">
 ${a.slug === "math" ? fluencyLabBlock() : ""}
-${grades.map((g) => html`<section class="section"><h2><a href="/content/${a.slug}/grade-${g}/">Grade ${g}</a></h2><div class="grid cols-3">${units.filter((u) => u.grade === g).map((u) => unitCard(u))}</div></section>`)}
+${grades.map((g) => html`<section class="at-section"><h2 class="atlas-display-md"><a href="/content/${a.slug}/grade-${g}/">Grade ${g}</a></h2><div class="at-ledger at-ledger--pair">${units.filter((u) => u.grade === g).map((u) => unitCard(u))}</div></section>`)}
 </div>`;
 }
 
+export const gradeHero = (a, grade, count) => ({
+  eyebrow: a.label,
+  title: [`Grade ${grade} ${a.label.toLowerCase() === "math" ? "math" : a.label}`],
+  size: "lg",
+  lede: `${count} units with language demands mapped to ${a.eld}.`,
+  scene: SUBJECT_ART[a.slug],
+  variant: "subject",
+});
+
 export function gradePage(data, a, grade) {
   const units = data.units.filter((u) => u.area === a.slug && u.grade === grade);
-  return html`<div class="wrap">
-<div class="page-head"><span class="eyebrow">${a.label}</span><h1>Grade ${grade} ${a.label.toLowerCase() === "math" ? "math" : a.label}</h1><p class="lede">${units.length} units with language demands mapped to ${a.eld}.</p></div>
-<div class="grid cols-3">${units.map((u) => unitCard(u, 2))}</div>
+  return html`<div class="wrap at-main">
+<div class="at-ledger">${units.map((u, i) => unitCard(u, 2, i + 1))}</div>
 </div>`;
 }
 
@@ -139,14 +210,13 @@ export function unitPage(u) {
     ["L5-6", "Levels 5–6", "b3"],
   ];
   const act = u.activity;
-  return html`<div class="wrap">
+  return html`<div class="wrap at-main at-unit">
 <div class="print-only print-header"><span>${u.title} · Grade ${u.grade} ${a.label}</span><span>The Language Page</span></div>
-<div class="page-head"><span class="eyebrow">${a.label} · Grade ${u.grade}</span><h1>${u.title}</h1><p class="lede">${u.summary}</p>
-<div class="btn-row no-print">
+<div class="btn-row no-print at-toolbar">
   <a class="btn" href="/tools/game-maker/?from=${esc(u.id)}" data-make-game>${raw(icon("game"))} Make this a game</a>
   <a class="btn secondary" href="/tools/activity-builder/?from=${esc(u.id)}">${raw(icon("blocks"))} Edit the activity</a>
   <button type="button" class="btn secondary" data-print>${raw(icon("print"))} <span data-i18n="tool.print">Print</span></button>
-</div></div>
+</div>
 
 <section class="section"><h2>Standards</h2>
 <dl class="kv">
@@ -191,6 +261,16 @@ ${u.crossLinks?.length ? html`<section class="section no-print"><h2>Related prac
 <details class="accordion answer-key print-only"><summary>Answer key</summary><div class="body"><ol>${(act.problems || []).map((p) => html`<li>${p.answer}</li>`)}</ol></div></details>
 </div>`;
 }
+
+export const unitHero = (u) => ({
+  eyebrow: `${area(u.area).label} · Grade ${u.grade}`,
+  title: [u.title],
+  size: "lg",
+  lede: u.summary,
+  scene: SUBJECT_ART[u.area],
+  variant: "subject",
+  noPrint: true,
+});
 
 /** What the tools need to preload a unit (Game Maker vocabulary, Activity Builder blocks). */
 export function unitToolData(u) {

@@ -317,6 +317,7 @@ function gradeCardsHTML(I, band, available) {
     ${picks.map(
       (p) =>
         html`<button type="button" class="lph-grade-card${p.ready ? "" : " is-soon"}" data-grade-pick="${p.id}">
+          <span class="lph-grade-art" aria-hidden="true"></span>
           <span class="lph-grade-card-n" aria-hidden="true">${p.short[0]}</span>
           <span class="lph-grade-card-name">${I.T(p.name[0], p.name[1])}</span>
           ${p.ready ? "" : html`<span class="lph-step-soon">${I.T("coming soon", "próximamente")}</span>`}
@@ -332,7 +333,7 @@ function gradeCardsHTML(I, band, available) {
 export function chooseGradeHTML(I, ctx, { band, available }) {
   // Under the three audience doors this is a quiet shortcut strip, not a second hero: the Student door is the main
   // way in; a learner who already knows their grade can jump straight to it here.
-  return html`<section class="lph lph-choose" aria-labelledby="lphTitle">
+  return html`<section class="lph lph-choose lpa-bleed" aria-labelledby="lphTitle">
     <div class="lph-intro">
       <h2 class="lph-title" id="lphTitle">${I.T("Jump straight in", "Entra directamente")}</h2>
       <p class="lph-lead">

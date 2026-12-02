@@ -336,10 +336,10 @@
   border-radius: var(--radius-md);
   background: var(--bg);
 }
-.eh-domain-card.is-listening { border-top-color: #075568; }
-.eh-domain-card.is-reading { border-top-color: #2e4a94; }
-.eh-domain-card.is-speaking { border-top-color: #8a3a5c; }
-.eh-domain-card.is-writing { border-top-color: #9a4a26; }
+.eh-domain-card.is-listening { border-top-color: #0d7a80; }
+.eh-domain-card.is-reading { border-top-color: #2b5f9e; }
+.eh-domain-card.is-speaking { border-top-color: #c0452a; }
+.eh-domain-card.is-writing { border-top-color: #a5670a; }
 .eh-domain-head {
   display: flex;
   align-items: center;
@@ -358,10 +358,10 @@
   background: var(--surface-2);
   color: var(--ink);
 }
-.eh-domain-card.is-listening .eh-domain-ico { background: #e3f2f6; color: #075568; }
-.eh-domain-card.is-reading .eh-domain-ico { background: #e6ecfb; color: #2e4a94; }
-.eh-domain-card.is-speaking .eh-domain-ico { background: #f8e7ee; color: #8a3a5c; }
-.eh-domain-card.is-writing .eh-domain-ico { background: #faece5; color: #9a4a26; }
+.eh-domain-card.is-listening .eh-domain-ico { background: #d8f0ef; color: #0d7a80; }
+.eh-domain-card.is-reading .eh-domain-ico { background: #e1ecf8; color: #2b5f9e; }
+.eh-domain-card.is-speaking .eh-domain-ico { background: #fce4db; color: #c0452a; }
+.eh-domain-card.is-writing .eh-domain-ico { background: #fdf1d3; color: #a5670a; }
 .eh-domain-ico .ico {
   width: 1.2rem;
   height: 1.2rem;
@@ -890,4 +890,342 @@ body.th-body .lab-main {
 .th-teacher-paths .is-literacy {
   border: 1px solid var(--line-strong);
   background: var(--surface);
+}
+
+/* ── Teacher Edition skin (Language Atlas) ───────────────────────────────────────────────────
+   Tokens come from ds.css (atlas block). Presentation only: no id, class or data-* hook changes. The four domain
+   colours always carry a glyph and a word; the hero is an edge-to-edge Harbor band with the teachers scene. */
+.th-body {
+  --th-w: 1120px;
+  background: var(--paper);
+}
+.th-hero {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(1.6rem, 3.5vw, 2.75rem) 0 clamp(2rem, 4vw, 3.25rem);
+  color: var(--on-dark);
+  box-shadow: 0 0 0 100vmax var(--harbor-900);
+  clip-path: inset(0 -100vmax);
+  background: var(--harbor-900);
+}
+.th-hero::before {
+  content: "";
+  position: absolute;
+  inset-block-end: clamp(1.6rem, 3vw, 2.4rem);
+  inset-inline-end: 0;
+  inline-size: min(42%, 31rem);
+  aspect-ratio: 1200 / 520;
+  z-index: -1;
+  background: url("/access-practice-lab/pictures/atlas/scene-teachers.svg") no-repeat center / cover;
+  border-radius: 14px;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.28);
+}
+@media (max-width: 62rem) {
+  .th-hero::before {
+    display: none;
+  }
+}
+.th-hero > * {
+  position: relative;
+}
+.th-kicker {
+  color: var(--on-dark-listen);
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+}
+.th-hero h1 {
+  color: var(--on-dark);
+  font: 700 clamp(2.5rem, 1.35rem + 4.6vw, 4.5rem) / 1.02 var(--font-display);
+  letter-spacing: -0.035em;
+}
+.th-hero h1 em {
+  font-family: var(--font-voice);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--on-dark-write);
+}
+.th-hero .lead {
+  color: var(--on-dark-muted);
+  font-family: var(--font-voice);
+  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.3rem);
+}
+.th-hero-bar {
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: 36rem;
+}
+.th-hero .th-role-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.th-hero .th-role-pill {
+  border-color: color-mix(in srgb, var(--on-dark) 40%, transparent);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--on-dark);
+  box-shadow: none;
+}
+.th-hero .th-role-pill span {
+  color: var(--on-dark-muted);
+}
+.th-hero .th-role-pill:hover,
+.th-hero .th-role-pill.is-bcpss {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--on-dark-write);
+}
+.th-hero .th-role-pill:focus-visible,
+.th-hero a:focus-visible {
+  outline: 3px solid var(--write-bright);
+  outline-offset: 2px;
+}
+.th-hero::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -1px;
+  block-size: clamp(22px, 3vw, 40px);
+  z-index: 0;
+  pointer-events: none;
+  background: no-repeat bottom / 100% 100%
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C180 4 360 2 540 14s360 20 540 6 270-12 360-2v22z' fill='%23efe7d3'/%3E%3Cpath d='M0 40V30c200-14 400-12 600-2s400 12 560 0c100-8 180-8 280 0v12z' fill='%23f7f4ec'/%3E%3C/svg%3E");
+  transform: scaleX(1);
+  margin-inline: -100vmax;
+  inline-size: calc(100% + 200vmax);
+}
+
+/* section tabs: index tabs with the Harbor fill */
+.th-views {
+  background: var(--paper);
+  border-bottom: 2px solid var(--harbor-800);
+}
+.th-views-list [role="tab"] {
+  border-bottom: 0;
+  border-top: 4px solid transparent;
+  border-radius: 8px 8px 0 0;
+  color: var(--ink-2);
+}
+.th-views-list [role="tab"]:hover {
+  background: var(--paper-deep);
+}
+.th-views-list [role="tab"][aria-selected="true"] {
+  border-top-color: var(--write-bright);
+  background: var(--harbor-800);
+  color: var(--on-dark);
+}
+
+/* grade band: one joined segmented control */
+.band-switch {
+  border-radius: 12px;
+  border-color: var(--hairline, rgba(23, 50, 77, 0.16));
+  background: #fffdf8;
+  box-shadow: var(--paper-step);
+}
+.band-btn[aria-pressed="true"] {
+  background: var(--harbor-800);
+  color: var(--on-dark);
+}
+
+/* the three paths */
+.eh-pillars {
+  gap: 0;
+  border-block-start: 2px solid var(--harbor-800);
+}
+.eh-pillar-btn {
+  border: 0;
+  border-block-end: 1px solid rgba(23, 50, 77, 0.16);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transition: background-color var(--dur-2) var(--ease-out);
+}
+.eh-pillar-btn:hover {
+  background: var(--paper-deep);
+}
+.eh-pillar-btn.is-active {
+  background: var(--harbor-800);
+  color: var(--on-dark);
+}
+.eh-pillar-btn.is-active .eh-pillar-blurb,
+.eh-pillar-btn.is-active .eh-pillar-title {
+  color: var(--on-dark);
+}
+.eh-pillar-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* panels become open editorial spreads, not boxes */
+.eh-panel {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-inline: 0;
+}
+.eh-panel-head h2 {
+  font: 700 clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem) / 1.08 var(--font-display);
+  letter-spacing: -0.03em;
+}
+.eh-sub-label {
+  font: 700 0.78rem/1.2 var(--font);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* domain spreads: coloured spine, emblem, word */
+.eh-domain-grid {
+  gap: 0;
+  border-block-start: 2px solid var(--harbor-800);
+}
+.eh-domain-card {
+  --d: var(--listen-fill);
+  --d-soft: var(--listen-soft);
+  --d-ink: var(--listen-ink);
+  position: relative;
+  padding: 1.1rem 1.1rem 1.2rem 1.5rem;
+  border: 0;
+  border-block-end: 1px solid rgba(23, 50, 77, 0.16);
+  border-radius: 0;
+  background: transparent;
+}
+.eh-domain-card::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.9rem;
+  inset-inline-start: 0;
+  inline-size: 0.5rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--d);
+}
+.eh-domain-card.is-listening {
+  --d: var(--listen-fill);
+  --d-soft: var(--listen-soft);
+  --d-ink: var(--listen-ink);
+}
+.eh-domain-card.is-reading {
+  --d: var(--read-fill);
+  --d-soft: var(--read-soft);
+  --d-ink: var(--read-ink);
+}
+.eh-domain-card.is-speaking {
+  --d: var(--speak-fill);
+  --d-soft: var(--speak-soft);
+  --d-ink: var(--speak-ink);
+}
+.eh-domain-card.is-writing {
+  --d: var(--write-fill);
+  --d-soft: var(--write-soft);
+  --d-ink: var(--write-ink);
+}
+.eh-domain-card .eh-domain-ico {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 50% 50% 50% 8px;
+  background: var(--d-soft);
+  color: var(--d-ink);
+}
+.eh-domain-head h3 {
+  font: 700 1.5rem/1.1 var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--d-ink);
+}
+.eh-domain-blurb {
+  font: 400 1rem/1.5 var(--font-voice);
+  color: var(--ink);
+}
+.eh-domain-actions .btn-primary {
+  background: var(--d);
+  border-color: var(--d);
+  color: #fff;
+}
+.eh-domain-link {
+  color: var(--d-ink);
+}
+@media (min-width: 62rem) {
+  .eh-domain-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+}
+
+/* essentials and activity shortcuts: ledger rows */
+.eh-ess-grid,
+.eh-act-grid {
+  gap: 0 2.5rem;
+  border-block-start: 2px solid var(--harbor-800);
+}
+.eh-ess-card,
+.eh-act-card {
+  border: 0;
+  border-block-end: 1px solid rgba(23, 50, 77, 0.16);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.eh-ess-card:hover,
+.eh-act-card:hover {
+  background: var(--paper-deep);
+  transform: none;
+}
+.eh-ess-ico,
+.eh-act-ico {
+  border-radius: 50% 50% 50% 6px;
+  background: var(--read-soft);
+  color: var(--read-ink);
+}
+
+/* folds: editorial headings */
+.th-more-fold {
+  border-radius: 12px;
+  border-color: rgba(23, 50, 77, 0.16);
+  background: #fffdf8;
+  box-shadow: var(--paper-step);
+}
+.th-more-fold > summary strong {
+  font: 700 1.1rem/1.2 var(--font-display);
+}
+.th-block-head h2 {
+  font: 700 clamp(1.4rem, 1.15rem + 1vw, 1.9rem) / 1.1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.th-lib-card {
+  border-radius: 10px;
+  border-color: rgba(23, 50, 77, 0.16);
+  background: #fffdf8;
+  box-shadow: var(--paper-step);
+}
+.th-lib-ico {
+  border-radius: 50% 50% 50% 6px;
+  background: var(--read-soft);
+  color: var(--read-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .eh-pillar-btn {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .th-hero::before,
+  .th-hero::after {
+    display: none;
+  }
+}
+@media print {
+  .th-hero {
+    box-shadow: none;
+    clip-path: none;
+    background: #fff;
+    color: #000;
+  }
+  .th-hero::before,
+  .th-hero::after {
+    display: none;
+  }
+  .th-hero h1,
+  .th-hero .lead,
+  .th-kicker {
+    color: #000;
+  }
 }

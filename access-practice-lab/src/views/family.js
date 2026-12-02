@@ -51,16 +51,22 @@ export async function render(ctx) {
     lastPath = location.pathname;
     current.enter?.(ctx);
   }
-  const page = await current.render(ctx, I);
-  if (current !== hub) return page;
-  // Learning Journey: a "Continue Family Practice" card above the family home. Never blocks the page if it cannot render.
-  const cont = await continueSectionHTML(ctx, I).catch(() => "");
-  // Connected Pathways: the family conversation card for the pathway this child is on (nothing when there is none).
-  const talk = familyHubCardHTML(I);
-  const note = storyCardHTML(I);
-  const { familyCoPilotHTML } = await import("./family-copilot.js");
-  const curiosityRecap = curiosityRecapHTML(I, { band: ctx.band });
-  return { ...page, html: html`${cont}${curiosityRecap}${familyCoPilotHTML(ctx)}${note}${talk}${page.html}` };
+  let extras = null;
+  if (current === hub) {
+    // Learning Journey: a "Continue Family Practice" card (never blocks the page if it cannot render); the Connected
+    // Pathways family conversation card; the teacher's Language Story entry; the curiosity recap and Co-Pilot launcher.
+    const { familyCoPilotHTML } = await import("./family-copilot.js");
+    extras = {
+      cont: await continueSectionHTML(ctx, I).catch(() => ""),
+      talk: familyHubCardHTML(I),
+      note: storyCardHTML(I),
+      recap: curiosityRecapHTML(I, { band: ctx.band }),
+      copilot: familyCoPilotHTML(ctx),
+    };
+  }
+  const page = await current.render(ctx, I, extras);
+  const slug = ctx.route.id || "home";
+  return { ...page, html: html`<div class="fam-page fam-page--${slug}">${page.html}</div>` };
 }
 
 export const mount = (root, ctx) => current.mount?.(root, ctx);

@@ -3,13 +3,9 @@
 // validated numbers.
 import { SCALE_RESET_YEAR } from "../../access-practice-lab/src/lang/dna.js";
 import { h, s } from "./dom.js";
+import { DOMAIN_FILL, DOMAIN_INK, DOMAIN_SYMBOL, domainIcon, evidenceKey } from "./domain-style.js";
 
-export const PREDICTIVE_ECHARTS_COLORS = Object.freeze({
-  Listening: "#17324D",
-  Speaking: "#1FA6A2",
-  Reading: "#B8490F",
-  Writing: "#E0A62E",
-});
+export const PREDICTIVE_ECHARTS_COLORS = DOMAIN_FILL;
 
 export function buildPredictiveToolsUrl({ domain = "", focus = "", grade = "" } = {}) {
   const params = new URLSearchParams({ source: "predictive" });
@@ -24,12 +20,14 @@ const H = 300;
 const M = { l: 44, r: 16, t: 16, b: 46 };
 const yOf = (lv) => M.t + ((6 - lv) / 5) * (H - M.t - M.b);
 
-function frame(title, summary) {
+function frame(title, summary, { focusable = false } = {}) {
   return s(
     "svg",
     {
       viewBox: `0 0 ${W} ${H}`,
-      role: "img",
+      // Charts with keyboard-focusable points are a labelled group, because an image role makes its children
+      // presentational and would hide the points from assistive technology.
+      role: focusable ? "group" : "img",
       class: "pi-chart",
       "aria-label": `${title}. ${summary}`,
       preserveAspectRatio: "xMidYMid meet",
@@ -39,18 +37,43 @@ function frame(title, summary) {
   );
 }
 
-function levelAxis(svg) {
+function levelAxis(svg, right = M.r) {
   for (let lv = 1; lv <= 6; lv++) {
-    svg.append(s("line", { x1: M.l, x2: W - M.r, y1: yOf(lv), y2: yOf(lv), class: "pi-grid" }));
+    svg.append(s("line", { x1: M.l, x2: W - right, y1: yOf(lv), y2: yOf(lv), class: "pi-grid" }));
     svg.append(
       s("text", { x: M.l - 8, y: yOf(lv) + 4, class: "pi-axis", "text-anchor": "end" }, `${lv}.0`),
     );
   }
 }
 
+let hatchSeq = 0;
+/** A focusable data point with a text tooltip that shows on hover and keyboard focus. */
+function point({ x, y, label, kind, r = 5.5 }) {
+  const tw = Math.round(label.length * 6.6 + 16);
+  const tx = Math.min(W - tw - 4, Math.max(4, x - tw / 2));
+  const below = y < 46;
+  const ty = below ? y + 12 : y - 38;
+  return s(
+    "g",
+    { class: `pi-pt is-${kind}`, tabindex: "0", role: "img", "aria-label": label },
+    s("title", {}, label),
+    s("circle", { cx: x, cy: y, r: 14, class: "pi-pt-hit" }),
+    s("circle", { cx: x, cy: y, r, class: `pi-pt-dot is-${kind}` }),
+    s(
+      "g",
+      { class: "pi-tip-svg", "aria-hidden": "true" },
+      s("rect", { x: tx, y: ty, width: tw, height: 26, rx: 5, class: "pi-tip-bg" }),
+      s("text", { x: tx + tw / 2, y: ty + 17, "text-anchor": "middle", class: "pi-tip-text" }, label),
+    ),
+  );
+}
+
 /**
  * Longitudinal chart for one series. `years` are the x categories (oldest first). `points` [{year, level}];
  * `forecast` { year, expected, lo, hi } only when validated; `target` a level; `markers` [{year, count}].
+ * Evidence grammar: OBSERVED is a solid navy line with filled points; the MODEL ESTIMATE is a dashed teal line
+ * ending in an open ring; the FORECAST range is a hatched amber band labelled "range, not a promise". Labels sit
+ * on the marks; nothing relies on colour alone. A band is drawn only for a validated forecast.
  */
 export function growthChart({
   title,
@@ -59,22 +82,25 @@ export function growthChart({
   forecast = null,
   target = null,
   markers = [],
-  color = "#0b6e69",
 }) {
+  const right = forecast ? 136 : 92;
   const n = Math.max(years.length, 1);
-  const step = (W - M.l - M.r) / n;
+  const step = (W - M.l - right) / n;
   const xOf = (y) => M.l + step * (years.indexOf(y) + 0.5);
   const summary = [
     points.length
-      ? `Reported levels: ${points.map((p) => `${p.year} ${p.level.toFixed(1)}`).join(", ")}.`
+      ? `Observed reported levels: ${points.map((p) => `${p.year} ${p.level.toFixed(1)}`).join(", ")}.`
       : "No reported levels.",
     forecast
-      ? `Validated forecast for ${forecast.year}: ${forecast.expected.toFixed(1)}, 80% interval ${forecast.lo.toFixed(1)} to ${forecast.hi.toFixed(1)}.`
+      ? `Model estimate for ${forecast.year}: ${forecast.expected.toFixed(1)}. Forecast range, 80% interval: ${forecast.lo.toFixed(1)} to ${forecast.hi.toFixed(1)}. A range, not a promise.`
       : "No forecast is drawn.",
     target != null ? `Teacher target ${target.toFixed(1)}.` : "",
-  ].join(" ");
-  const svg = frame(title, summary);
-  levelAxis(svg);
+    markers.length ? `Practice evidence: ${markers.map((m) => `${m.year} ${m.count}`).join(", ")}.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const svg = frame(title, summary, { focusable: true });
+  levelAxis(svg, right);
   years.forEach((y) =>
     svg.append(
       s("text", { x: xOf(y), y: H - M.b + 18, class: "pi-axis", "text-anchor": "middle" }, y),
@@ -90,12 +116,12 @@ export function growthChart({
   }
   if (target != null) {
     svg.append(
-      s("line", { x1: M.l, x2: W - M.r, y1: yOf(target), y2: yOf(target), class: "pi-target" }),
+      s("line", { x1: M.l, x2: W - right, y1: yOf(target), y2: yOf(target), class: "pi-target" }),
     );
     svg.append(
       s(
         "text",
-        { x: W - M.r - 4, y: yOf(target) - 6, class: "pi-axis", "text-anchor": "end" },
+        { x: W - right - 4, y: yOf(target) - 6, class: "pi-axis pi-halo", "text-anchor": "end" },
         `Target ${target.toFixed(1)}`,
       ),
     );
@@ -105,7 +131,7 @@ export function growthChart({
     svg.append(
       s("line", {
         x1: M.l,
-        x2: W - M.r,
+        x2: W - right,
         y1: yOf(first.level),
         y2: yOf(first.level),
         class: "pi-baseline",
@@ -113,14 +139,30 @@ export function growthChart({
     );
   }
   if (forecast) {
+    const id = `pi-hatch-${++hatchSeq}`;
     const x = xOf(forecast.year);
+    const top = yOf(forecast.hi);
+    const bottom = yOf(forecast.lo);
+    svg.append(
+      s(
+        "defs",
+        {},
+        s(
+          "pattern",
+          { id, width: 7, height: 7, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" },
+          s("rect", { width: 7, height: 7, class: "pi-hatch-bg" }),
+          s("line", { x1: 0, y1: 0, x2: 0, y2: 7, class: "pi-hatch-line" }),
+        ),
+      ),
+    );
     svg.append(
       s("rect", {
-        x: x - 14,
-        width: 28,
-        y: yOf(forecast.hi),
-        height: Math.max(2, yOf(forecast.lo) - yOf(forecast.hi)),
+        x: x - 18,
+        width: 36,
+        y: top,
+        height: Math.max(2, bottom - top),
         class: "pi-band",
+        style: `fill:url(#${id})`,
       }),
     );
     const last = points.at(-1);
@@ -134,7 +176,24 @@ export function growthChart({
           class: "pi-forecast-line",
         }),
       );
-    svg.append(s("circle", { cx: x, cy: yOf(forecast.expected), r: 6, class: "pi-forecast-dot" }));
+    const gx = x + 26;
+    const yE = yOf(forecast.expected);
+    const yR = Math.min(H - M.b - 6, bottom + 18);
+    svg.append(
+      s("text", { x: gx, y: yE - 2, class: "pi-lbl pi-lbl-model" }, "Model estimate"),
+      s("text", { x: gx, y: yE + 13, class: "pi-lbl pi-lbl-model pi-lbl-val" }, forecast.expected.toFixed(1)),
+      s("text", { x: gx, y: yR, class: "pi-lbl pi-lbl-range" }, `80% range ${forecast.lo.toFixed(1)}–${forecast.hi.toFixed(1)}`),
+      s("text", { x: gx, y: yR + 14, class: "pi-lbl pi-lbl-range pi-lbl-note" }, "range, not a promise"),
+    );
+    svg.append(
+      point({
+        x,
+        y: yE,
+        kind: "model",
+        r: 6.5,
+        label: `Model estimate ${forecast.year}: ${forecast.expected.toFixed(1)} (80% range ${forecast.lo.toFixed(1)} to ${forecast.hi.toFixed(1)}; range, not a promise)`,
+      }),
+    );
   }
   // A new subpath starts at the scale reset and wherever the cut-score version changes: never one line across eras.
   const path = points
@@ -144,28 +203,112 @@ export function growthChart({
       return `${brk ? "M" : "L"}${xOf(p.year)},${yOf(p.level)}`;
     })
     .join(" ");
-  if (points.length > 1)
-    svg.append(s("path", { d: path, fill: "none", stroke: color, "stroke-width": 3 }));
+  if (points.length > 1) svg.append(s("path", { d: path, class: "pi-observed-line" }));
   points.forEach((p) =>
-    svg.append(s("circle", { cx: xOf(p.year), cy: yOf(p.level), r: 5, fill: color })),
+    svg.append(
+      point({
+        x: xOf(p.year),
+        y: yOf(p.level),
+        kind: "observed",
+        label: `Observed ${p.year}: ${p.level.toFixed(1)}`,
+      }),
+    ),
   );
+  const lastObs = points.at(-1);
+  if (lastObs) {
+    const ly = yOf(lastObs.level);
+    svg.append(
+      s(
+        "text",
+        { x: xOf(lastObs.year), y: ly < 34 ? ly + 22 : ly - 12, "text-anchor": "middle", class: "pi-lbl pi-lbl-obs" },
+        `Observed ${lastObs.level.toFixed(1)}`,
+      ),
+    );
+  }
   for (const m of markers) {
     if (!years.includes(m.year)) continue;
     const x = xOf(m.year);
     svg.append(
-      s("rect", {
-        x: x - 6,
-        y: H - M.b - 14,
-        width: 12,
-        height: 12,
-        class: "pi-marker",
-        transform: `rotate(45 ${x} ${H - M.b - 8})`,
-      }),
+      s(
+        "rect",
+        {
+          x: x - 6,
+          y: H - M.b - 14,
+          width: 12,
+          height: 12,
+          class: "pi-marker",
+          transform: `rotate(45 ${x} ${H - M.b - 8})`,
+        },
+        s("title", {}, `${m.count} practice items in ${m.year}`),
+      ),
     );
     svg.append(
       s("text", { x, y: H - 8, class: "pi-axis", "text-anchor": "middle" }, `${m.count} practice`),
     );
   }
+  return svg;
+}
+
+/**
+ * Forecast dumbbell: for each series that HAS a validated forecast, the last observed level (filled navy dot), the
+ * model estimate (open teal ring on a dashed line) and the 80% forecast range (hatched amber band). `rows`
+ * [{ key, label, last, expected, lo, hi }]. Callers pass only validated numbers; a series without them is omitted.
+ */
+export function forecastDumbbell({ title, rows }) {
+  const PW = 640;
+  const rowH = 58;
+  const PH = 46 + rows.length * rowH;
+  const L = 150;
+  const R = 24;
+  const xOf = (v) => L + ((v - 1) / 5) * (PW - L - R);
+  const id = `pi-hatch-${++hatchSeq}`;
+  const summary = rows
+    .map((r) => `${r.label}: observed ${r.last == null ? "none" : r.last.toFixed(1)}, model estimate ${r.expected.toFixed(1)}, forecast range ${r.lo.toFixed(1)} to ${r.hi.toFixed(1)}`)
+    .join("; ");
+  const svg = s(
+    "svg",
+    { viewBox: `0 0 ${PW} ${PH}`, role: "group", class: "pi-chart pi-dumbbell", "aria-label": `${title}. ${summary}. A range, not a promise.`, preserveAspectRatio: "xMidYMid meet" },
+    s("title", {}, title),
+    s("desc", {}, summary),
+    s(
+      "defs",
+      {},
+      s(
+        "pattern",
+        { id, width: 7, height: 7, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" },
+        s("rect", { width: 7, height: 7, class: "pi-hatch-bg" }),
+        s("line", { x1: 0, y1: 0, x2: 0, y2: 7, class: "pi-hatch-line" }),
+      ),
+    ),
+  );
+  for (let v = 1; v <= 6; v++) {
+    svg.append(s("line", { x1: xOf(v), x2: xOf(v), y1: 6, y2: PH - 22, class: "pi-grid" }));
+    svg.append(s("text", { x: xOf(v), y: PH - 6, class: "pi-axis", "text-anchor": "middle" }, `${v}.0`));
+  }
+  svg.append(s("text", { x: PW - R, y: 14, "text-anchor": "end", class: "pi-lbl pi-lbl-range pi-lbl-note" }, "Hatched band: range, not a promise"));
+  rows.forEach((r, i) => {
+    const y = 56 + i * rowH;
+    const ink = DOMAIN_INK[r.key] || DOMAIN_INK.Overall;
+    const icon = domainIcon(r.key, 20);
+    if (icon) svg.append(s("g", { transform: `translate(8 ${y - 10})`, style: `color:${ink}` }, icon));
+    svg.append(s("text", { x: 34, y: y + 5, class: "pi-axis pi-axis-strong pi-prof-label", style: `fill:${ink}` }, r.label));
+    svg.append(s("rect", { x: xOf(r.lo), y: y - 9, width: Math.max(6, xOf(r.hi) - xOf(r.lo)), height: 18, rx: 3, class: "pi-band", style: `fill:url(#${id})` }));
+    if (r.last != null)
+      svg.append(s("line", { x1: xOf(r.last), y1: y, x2: xOf(r.expected), y2: y, class: "pi-forecast-line" }));
+    const flip = xOf(r.lo) + 230 > PW - R;
+    svg.append(
+      s(
+        "text",
+        { x: flip ? Math.min(xOf(r.hi), PW - R) : xOf(r.lo), y: y - 16, "text-anchor": flip ? "end" : "start", class: "pi-lbl pi-lbl-range" },
+        `Model estimate ${r.expected.toFixed(1)} · range ${r.lo.toFixed(1)}–${r.hi.toFixed(1)}`,
+      ),
+    );
+    if (r.last != null)
+      svg.append(point({ x: xOf(r.last), y, kind: "observed", label: `${r.label} observed: ${r.last.toFixed(1)}` }));
+    svg.append(
+      point({ x: xOf(r.expected), y, kind: "model", r: 6.5, label: `${r.label} model estimate: ${r.expected.toFixed(1)} (80% range ${r.lo.toFixed(1)} to ${r.hi.toFixed(1)}; range, not a promise)` }),
+    );
+  });
   return svg;
 }
 
@@ -265,11 +408,12 @@ export function profileChart({ title, rows, measure = "level", colors = {} }) {
   const lo = measure === "level" ? 1 : Math.floor((Math.min(...shown.map((r) => r.value), 600) - 40) / 50) * 50;
   const hi = measure === "level" ? 6 : Math.ceil((Math.max(...shown.map((r) => r.value), 100) + 20) / 50) * 50;
   const PW = 640;
-  const rowH = 40;
+  const rowH = 46;
   const PH = 30 + rows.length * rowH;
-  const L = 120;
+  const L = 148;
   const R = 70;
   const xOf = (v) => L + ((v - lo) / (hi - lo || 1)) * (PW - L - R);
+  const colorOf = (r) => colors[r.key] || DOMAIN_FILL[r.key] || DOMAIN_FILL.Overall;
   const summary = rows
     .map((r) => `${r.label} ${r.value == null ? (r.status === "not-assessed" ? "not assessed" : "missing") : measure === "level" ? r.value.toFixed(1) : r.value}`)
     .join(", ");
@@ -286,27 +430,31 @@ export function profileChart({ title, rows, measure = "level", colors = {} }) {
   }
   rows.forEach((r, i) => {
     const y = 12 + i * rowH;
-    svg.append(s("text", { x: L - 8, y: y + 18, class: "pi-axis pi-axis-strong", "text-anchor": "end" }, r.label));
+    const ink = DOMAIN_INK[r.key] || DOMAIN_INK.Overall;
+    const icon = domainIcon(r.key, 20);
+    svg.append(s("rect", { x: L, y: y + 6, width: xOf(hi) - L, height: 26, rx: 6, class: "pi-prof-track" }));
+    if (icon) svg.append(s("g", { transform: `translate(8 ${y + 9})`, style: `color:${ink}` }, icon));
+    svg.append(s("text", { x: 34, y: y + 24, class: "pi-axis pi-axis-strong pi-prof-label", style: `fill:${ink}` }, r.label));
     if (r.value == null) {
-      svg.append(s("text", { x: L + 4, y: y + 18, class: "pi-axis" }, r.status === "not-assessed" ? "Not assessed" : "Missing"));
+      svg.append(s("text", { x: L + 10, y: y + 24, class: "pi-axis" }, r.status === "not-assessed" ? "Not assessed" : "Missing"));
       return;
     }
-    const pattern = r.status === "calculated" ? "4 3" : null;
+    const w = Math.max(4, xOf(r.value) - L);
+    const calc = r.status === "calculated";
     svg.append(
       s("rect", {
         x: L,
-        y: y + 4,
-        width: Math.max(2, xOf(r.value) - L),
-        height: 22,
-        rx: 4,
-        style: `fill:${r.status === "calculated" ? "none" : colors[r.key] || "#0b6e69"};stroke:${colors[r.key] || "#0b6e69"}`,
-        "stroke-width": 2,
-        "stroke-dasharray": pattern,
+        y: y + 6,
+        width: w,
+        height: 26,
+        rx: 6,
+        class: calc ? "pi-prof-bar is-calculated" : "pi-prof-bar",
+        style: `--bar:${colorOf(r)}`,
       }),
     );
     if (r.sem != null && measure === "scale")
-      svg.append(s("line", { x1: xOf(r.value - 1.96 * r.sem), x2: xOf(r.value + 1.96 * r.sem), y1: y + 15, y2: y + 15, class: "pi-err" }));
-    svg.append(s("text", { x: xOf(r.value) + 6, y: y + 20, class: "pi-axis pi-axis-strong" }, measure === "level" ? r.value.toFixed(1) : `${r.value}${r.status === "calculated" ? " (calc.)" : ""}`));
+      svg.append(s("line", { x1: xOf(r.value - 1.96 * r.sem), x2: xOf(r.value + 1.96 * r.sem), y1: y + 19, y2: y + 19, class: "pi-err" }));
+    svg.append(s("text", { x: L + w + 8, y: y + 25, class: "pi-axis pi-axis-strong pi-prof-val" }, measure === "level" ? r.value.toFixed(1) : `${r.value}${calc ? " (calc.)" : ""}`));
   });
   return svg;
 }
@@ -343,6 +491,7 @@ export function echartsDomainPanel({
     "section",
     { class: "pi-card pi-echarts-panel", "data-echarts-panel": "", "aria-label": title },
     host,
+    evidenceKey({ compact: true }),
     h(
       "div",
       { class: "pi-echarts-foot no-print" },
@@ -370,6 +519,23 @@ export function echartsDomainPanel({
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // Direct end labels must not sit on top of each other: nudge lines that end within ~16px of one another.
+  const endLabelShift = {};
+  if (mode === "line") {
+    const PX_PER_LEVEL = 38;
+    const ends = series
+      .map((item) => ({ name: item.name, v: [...item.data].reverse().find((x) => x != null) }))
+      .filter((e) => e.v != null)
+      .sort((a, b) => b.v - a.v);
+    let prevY = null;
+    for (const e of ends) {
+      let y = -e.v * PX_PER_LEVEL;
+      if (prevY != null && y - prevY < 16) y = prevY + 16;
+      endLabelShift[e.name] = y - -e.v * PX_PER_LEVEL;
+      prevY = y;
+    }
+  }
+
   const option =
     mode === "line"
       ? {
@@ -382,7 +548,7 @@ export function echartsDomainPanel({
           animation: !reducedMotion,
           tooltip: { trigger: "axis" },
           legend: { bottom: 0, textStyle: { color: "#24323F" } },
-          grid: { left: 44, right: 20, top: 20, bottom: 44 },
+          grid: { left: 44, right: 84, top: 20, bottom: 72 },
           xAxis: { type: "category", data: categories, axisLabel: { color: "#24323F" } },
           yAxis: {
             type: "value",
@@ -394,9 +560,17 @@ export function echartsDomainPanel({
           series: series.map((item) => ({
             name: item.name,
             type: "line",
+            labelLayout: { moveOverlap: "shiftY" },
             connectNulls: false,
-            symbol: "circle",
-            symbolSize: 7,
+            symbol: DOMAIN_SYMBOL[item.name] || "circle",
+            symbolSize: 9,
+            endLabel: {
+              show: true,
+              formatter: "{a}",
+              offset: [6, endLabelShift[item.name] || 0],
+              color: DOMAIN_INK[item.name] || "#17324D",
+              fontWeight: 700,
+            },
             lineStyle: { width: 2.5, color: PREDICTIVE_ECHARTS_COLORS[item.name] || "#17324D" },
             itemStyle: { color: PREDICTIVE_ECHARTS_COLORS[item.name] || "#17324D" },
             data: item.data,

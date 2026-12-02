@@ -145,7 +145,7 @@
 }
 .bk-page[style*="#1b2a5c"] .bk-txt[data-ph]:is(:empty, .is-empty)::before,
 .bk-page[style*="#075568"] .bk-txt[data-ph]:is(:empty, .is-empty)::before,
-.bk-page[style*="#8a3a5c"] .bk-txt[data-ph]:is(:empty, .is-empty)::before,
+.bk-page[style*="8a3a5c"] .bk-txt[data-ph]:is(:empty, .is-empty)::before,
 .bk-page[style*="#9a4a26"] .bk-txt[data-ph]:is(:empty, .is-empty)::before {
   color: color-mix(in srgb, var(--surface) 70%, transparent);
 }
@@ -3119,7 +3119,6 @@ details[open] > .bk-add-btn {
 }
 .bk-mode-card span {
   font-size: 0.92rem;
-  opacity: 0.95;
 }
 .bk-mode-card.is-story {
   background: var(--brand);
@@ -3128,7 +3127,7 @@ details[open] > .bk-add-btn {
   background: var(--teal);
 }
 .bk-mode-card.is-comic {
-  background: var(--writing);
+  background: var(--write-ink);
 }
 .bk-mode-card.is-movie {
   background: var(--right);
@@ -4163,3 +4162,79 @@ details[open] > .bk-add-btn {
   font-family: var(--font-serif);
   line-height: 1.75;
 }
+
+/* ══ Atlas publishing tool ════════════════════════════════════════════════════════════════════════════════════════
+   The editor reads as an editorial layout tool: a dark harbor app frame (title bar, chapter tabs, tool strip,
+   page filmstrip) around a pasteboard, with the page as a stack of paper and a paper inspector at the side.
+   Book pages keep the author's own colours; only the chrome changes. */
+.bk-editor { background: var(--harbor-950); border: 0; border-radius: 16px; box-shadow: var(--paper-step), 0 0 0 1px rgb(15 36 56 / .5); color: var(--text-primary, #101c2c); }
+.bk-topbar { background: var(--harbor-900); border-block-end: 1px solid rgb(255 255 255 / .12); color: var(--on-dark); }
+.bk-topbar :is(.btn, .bk-tbtn, .bk-back) { color: var(--on-dark); }
+.bk-topbar .btn:not(.btn-primary) { background: transparent; border-color: rgb(255 255 255 / .42); }
+.bk-topbar .btn:not(.btn-primary):hover { background: rgb(255 255 255 / .12); }
+.bk-topbar .btn-primary { background: var(--write-bright); border-color: var(--write-bright); color: var(--harbor-900); }
+.bk-topbar .btn-primary:hover { background: #fff; border-color: #fff; }
+.bk-topbar .bk-tbtn:hover:not(:disabled) { background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .3); }
+.bk-topbar .bk-tbtn:disabled { color: rgb(255 255 255 / .45); }
+.bk-topbar .bk-tbtn[aria-pressed="true"] { background: var(--on-dark); color: var(--harbor-900); }
+.bk-title-field input { color: var(--on-dark); font-family: var(--font-display-atlas); font-weight: 700; letter-spacing: -.015em; }
+.bk-title-field input:hover { border-color: rgb(255 255 255 / .35); }
+.bk-title-field input:focus { background: var(--harbor-800); border-color: var(--write-bright); box-shadow: 0 0 0 3px rgb(242 193 91 / .45); }
+.bk-save { color: var(--on-dark-muted); }
+.bk-save[data-state="saved"] { color: var(--on-dark-listen); }
+.bk-save[data-state="error"], .bk-save[data-state="conflict"] { color: var(--on-dark-speak); }
+.bk-topbar :is(button, a, summary):focus-visible, .bk-stages :is(button):focus-visible, .bk-addbar :is(button, summary):focus-visible, .bk-pages :is(button, summary):focus-visible { outline: 3px solid var(--write-bright); outline-offset: 2px; }
+
+.bk-collab-bar[hidden] { display: none; }
+
+/* chapter tabs: Imagine, Create, Bring it to life, Improve, Publish */
+.bk-stages { gap: .35rem; padding: .45rem .75rem 0; background: var(--harbor-800); border-block-end: 0; }
+.bk-stage-btn { color: var(--on-dark-muted); font-family: var(--font-display-atlas); font-weight: 600; border-bottom-width: 0; border-radius: 10px 10px 0 0; }
+.bk-stage-btn:hover { background: rgb(255 255 255 / .1); color: var(--on-dark); }
+.bk-stage-btn.is-on { background: var(--paper); color: var(--harbor-900); border-bottom-color: transparent; box-shadow: inset 0 3px 0 var(--write-bright); }
+.bk-stage-btn.is-on .bk-ico { color: var(--write-ink); }
+
+/* tool strip: a paper rule under the tabs, tools as labelled tiles with hairline dividers */
+.bk-addbar { gap: 0; padding: .4rem .75rem; background: var(--paper); border-block-end: 1px solid var(--border-subtle, #e5dbc6); box-shadow: 0 3px 0 rgb(15 36 56 / .18); position: relative; z-index: 1; }
+.bk-add-btn { border-radius: 8px; font-family: var(--font); font-weight: 600; color: var(--text-primary, #101c2c); }
+.bk-add-btn + .bk-add-btn, .bk-addbar > * + * { border-inline-start: 1px solid rgb(23 50 77 / .1); }
+.bk-add-btn .bk-ico { color: var(--read-fill); }
+.bk-add-btn:hover, details[open] > .bk-add-btn { background: var(--paper-deep); border-color: transparent; }
+.bk-add-btn[aria-pressed="true"] { background: var(--harbor-800); color: var(--on-dark); }
+
+/* filmstrip: pages as small sheets on a dark rail, the current one marked by an amber frame and its number */
+.bk-pages { background: var(--harbor-900); border-inline-end: 1px solid rgb(255 255 255 / .1); color: var(--on-dark); }
+.bk-panel-title { font-family: var(--font-display-atlas); }
+.bk-pages .bk-panel-title { color: var(--on-dark); }
+.bk-pages .bk-count { padding: 0 .45rem; border-radius: 999px; background: rgb(255 255 255 / .14); color: var(--on-dark); font-size: .8rem; }
+.bk-thumb { border-radius: 8px; border-width: 2px; }
+.bk-thumb:hover { background: rgb(255 255 255 / .08); }
+.bk-thumb-page { border-radius: 2px; box-shadow: 0 2px 0 rgb(0 0 0 / .45), 0 0 0 1px rgb(255 255 255 / .18); overflow: hidden; }
+.bk-thumb-n { color: var(--on-dark-muted); }
+.bk-page-item.is-current .bk-thumb { border-color: var(--write-bright); background: rgb(242 193 91 / .12); }
+.bk-page-item.is-current .bk-thumb-n { color: var(--write-bright); }
+.bk-pages :is(.bk-tbtn, .btn) { color: var(--on-dark); }
+.bk-pages .bk-tbtn:hover:not(:disabled) { background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .3); }
+.bk-pages .bk-tbtn:disabled { color: rgb(255 255 255 / .4); }
+.bk-pages .btn { background: transparent; border-color: rgb(255 255 255 / .42); }
+
+/* pasteboard: the page lies on a darker field and reads as a stack of sheets */
+.bk-stage { background: var(--harbor-700) radial-gradient(circle, rgb(255 255 255 / .06) 1px, transparent 1.5px) 0 0 / 22px 22px; }
+.bk-canvas > .bk-page { border-radius: 2px; box-shadow: 2px 2px 0 #f2ead6, 3px 3px 0 #d6c9a6, 5px 5px 0 #f2ead6, 6px 6px 0 #d6c9a6, 0 18px 0 -8px rgb(0 0 0 / .28); }
+.bk-dock { background: var(--paper); border-block-start: 3px solid var(--write-bright); }
+.bk-dock-sec h3 { font-family: var(--font-display-atlas); color: var(--harbor-800); }
+.bk-zoom { background: var(--harbor-900); border: 1px solid rgb(255 255 255 / .2); }
+.bk-zoom .bk-tbtn { color: var(--on-dark); }
+.bk-zoom .bk-tbtn:hover:not(:disabled) { background: rgb(255 255 255 / .14); }
+
+/* inspector: a paper panel; the coaching section is a card with a folded corner and a serif voice */
+.bk-inspector { background: var(--paper); border-inline-start: 1px solid rgb(15 36 56 / .4); }
+.bk-insp-head .bk-panel-title { color: var(--harbor-800); font-size: 1.1rem; }
+.bk-sec { background: var(--bg-surface, #fffdf8); border-color: var(--border-subtle, #e5dbc6); border-radius: 10px; box-shadow: var(--paper-step); }
+.bk-sec > summary { font-family: var(--font-display-atlas); font-weight: 700; color: var(--harbor-800); }
+.bk-inspector .bk-hint, .bk-inspector .bk-coach { font-family: var(--font-voice); }
+
+/* Book Studio home and create flow */
+.bk-hero { background: var(--harbor-900); }
+
+@media (forced-colors: active) { .bk-editor, .bk-topbar, .bk-stages, .bk-pages, .bk-stage { border: 1px solid CanvasText; } }

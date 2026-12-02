@@ -1,0 +1,407 @@
+/* The Language Page — "Language Atlas" visual system. SINGLE SOURCE for the shared tokens and motifs.
+   `node tools/sync-atlas.mjs` injects this file between the atlas markers in
+   access-practice-lab/ds.css (the lab) and lp/assets/site.css (the front layer). Edit it here, never in a copy.
+   Rules: no purple/violet/indigo/magenta (hue 255-335); text on any fill is checked at 4.5:1; colour is never the
+   only signal (every domain is colour + motif + icon + word). */
+
+:root {
+  /* ── Harbor: the deep ink blues used for colour-blocked bands ── */
+  --harbor-950: #0a1b2c;
+  --harbor-900: #0f2438;
+  --harbor-800: #17324d; /* brand navy */
+  --harbor-700: #21486b;
+  --harbor-300: #9fc0dc;
+
+  /* ── Paper: warm editorial neutrals ── */
+  --paper: #f7f4ec;
+  --paper-deep: #efe7d3;
+  --paper-warm: #f6e9cf;
+  --paper-sky: #e3f0f1;
+  --paper-blush: #fbe6dd;
+
+  /* ── Four language domains. fill = white text on it; ink = text on paper; soft = tint field;
+        bright = art and large shapes only (never text on paper); deep = art shadows and dark-band accents. ── */
+  --listen-fill: #0d7a80;
+  --listen-ink: #0a5f66;
+  --listen-soft: #d8f0ef;
+  --listen-bright: #1fa6a2;
+  --listen-deep: #073f46;
+  --read-fill: #2b5f9e;
+  --read-ink: #1f4a7d;
+  --read-soft: #e1ecf8;
+  --read-bright: #4c8fd6;
+  --read-deep: #14305a;
+  --speak-fill: #c0452a;
+  --speak-ink: #a63a1d;
+  --speak-soft: #fce4db;
+  --speak-bright: #f2765a;
+  --speak-deep: #6e2412;
+  --write-fill: #a5670a; /* white text 4.6:1; on amber art use navy text */
+  --write-ink: #7a5200;
+  --write-soft: #fdf1d3;
+  --write-bright: #f2c15b;
+  --write-deep: #4a3200;
+
+  /* On a dark band, use the bright tint of a domain as text (all >= 7.6:1 on --harbor-900). */
+  --on-dark: #ffffff;
+  --on-dark-muted: #c9d6e2;
+  --on-dark-listen: #7fd6d2;
+  --on-dark-read: #8fbdf0;
+  --on-dark-speak: #ff9a80;
+  --on-dark-write: #f2c15b;
+
+  /* ── Data visualisation: observed is solid, a model estimate is dashed, a forecast is a hatched band. ── */
+  --viz-observed: #17324d;
+  --viz-model: #0d7a80;
+  --viz-forecast: #b8791a;
+  --viz-band: rgba(242, 193, 91, 0.28);
+  --viz-grid: #d9d2bf;
+  --viz-1: #17324d;
+  --viz-2: #1fa6a2;
+  --viz-3: #f2765a;
+  --viz-4: #f2c15b;
+  --viz-5: #4c8fd6;
+  --viz-6: #6c7a89;
+
+  /* ── Type: display is Plus Jakarta Sans, reading prose is Source Serif 4, UI is Inter. ── */
+  --font-display-atlas: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-voice: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --display-xl: clamp(2.5rem, 1.35rem + 4.6vw, 4.75rem);
+  --display-lg: clamp(2rem, 1.2rem + 3vw, 3.5rem);
+  --display-md: clamp(1.625rem, 1.1rem + 1.8vw, 2.375rem);
+  --measure: 68ch;
+
+  /* ── Depth: a stacked-paper step, never a blur cloud. ── */
+  --paper-step: 0 3px 0 rgba(23, 50, 77, 0.1);
+  --paper-step-hover: 0 5px 0 rgba(23, 50, 77, 0.14);
+  --paper-ring: 0 0 0 1px rgba(23, 50, 77, 0.1);
+
+  /* ── Motion: short, decelerating, and only for orientation or feedback. ── */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+  --dur-3: 420ms;
+}
+
+/* Legacy aliases: every existing lab sheet reads --listening/--reading/--speaking/--writing, so they inherit the new ramps. */
+:root {
+  --listening: var(--listen-fill);
+  --listening-ink: var(--listen-ink);
+  --listening-soft: var(--listen-soft);
+  --reading: var(--read-fill);
+  --reading-ink: var(--read-ink);
+  --reading-soft: var(--read-soft);
+  --speaking: var(--speak-fill);
+  --speaking-ink: var(--speak-ink);
+  --speaking-soft: var(--speak-soft);
+  --writing: var(--write-fill);
+  --writing-ink: var(--write-ink);
+  --writing-soft: var(--write-soft);
+}
+
+/* A domain container sets one colour story; every screen inside reads these. */
+.d-listening {
+  --room: var(--listen-fill);
+  --room-ink: var(--listen-ink);
+  --room-soft: var(--listen-soft);
+  --room-bright: var(--listen-bright);
+  --room-deep: var(--listen-deep);
+  --on-dark-room: var(--on-dark-listen);
+}
+.d-reading {
+  --room: var(--read-fill);
+  --room-ink: var(--read-ink);
+  --room-soft: var(--read-soft);
+  --room-bright: var(--read-bright);
+  --room-deep: var(--read-deep);
+  --on-dark-room: var(--on-dark-read);
+}
+.d-speaking {
+  --room: var(--speak-fill);
+  --room-ink: var(--speak-ink);
+  --room-soft: var(--speak-soft);
+  --room-bright: var(--speak-bright);
+  --room-deep: var(--speak-deep);
+  --on-dark-room: var(--on-dark-speak);
+}
+.d-writing {
+  --room: var(--write-fill);
+  --room-ink: var(--write-ink);
+  --room-soft: var(--write-soft);
+  --room-bright: var(--write-bright);
+  --room-deep: var(--write-deep);
+  --on-dark-room: var(--on-dark-write);
+}
+
+/* ── Signature 1: colour-blocked Harbor band with a paper-cut edge ── */
+.atlas-band {
+  position: relative;
+  background: var(--harbor-900);
+  color: var(--on-dark);
+  isolation: isolate;
+}
+.atlas-band :where(h1, h2, h3) {
+  color: var(--on-dark);
+}
+.atlas-band :where(p, li) {
+  color: var(--on-dark-muted);
+}
+.atlas-band :where(a:not(.btn)) {
+  color: var(--on-dark-room, var(--on-dark-listen));
+}
+.atlas-band--paper {
+  background: var(--paper-deep);
+  color: var(--text-primary, #101c2c);
+}
+.atlas-band--sky {
+  background: var(--paper-sky);
+  color: var(--text-primary, #101c2c);
+}
+.atlas-band--warm {
+  background: var(--paper-warm);
+  color: var(--text-primary, #101c2c);
+}
+.atlas-band--paper :where(h1, h2, h3),
+.atlas-band--sky :where(h1, h2, h3),
+.atlas-band--warm :where(h1, h2, h3) {
+  color: var(--text-primary, #101c2c);
+}
+.atlas-band--paper :where(p, li),
+.atlas-band--sky :where(p, li),
+.atlas-band--warm :where(p, li) {
+  color: var(--text-secondary, #3f4c5e);
+}
+/* the edge is a layered wave: two offset tones, drawn as an SVG data URI so it needs no request */
+.atlas-edge {
+  position: relative;
+  block-size: clamp(28px, 4vw, 56px);
+  margin-block-start: -1px;
+  background: no-repeat bottom / 100% 100%
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 56' preserveAspectRatio='none'%3E%3Cpath d='M0 56V30C160 6 320 4 480 22s320 30 480 10 320-26 480-6v30z' fill='%23efe7d3'/%3E%3Cpath d='M0 56V42c180-18 360-16 540-4s360 14 540-4c130-8 260-6 360 4v18z' fill='%23f7f4ec'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.atlas-edge--from-band {
+  background-color: var(--harbor-900);
+}
+
+/* ── Signature 2: the folded page corner ── */
+.atlas-fold {
+  --fold: 28px;
+  position: relative;
+  clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+}
+.atlas-fold::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: var(--fold);
+  block-size: var(--fold);
+  background: linear-gradient(225deg, transparent 50%, var(--room-soft, var(--paper-deep)) 50%);
+  box-shadow: -2px 2px 0 rgba(23, 50, 77, 0.12);
+  pointer-events: none;
+}
+
+/* ── Signature 3: the four-square mark as a rule and as a bullet ── */
+.atlas-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--harbor-800);
+  margin-block: 1.25rem;
+}
+.atlas-rule::before,
+.atlas-rule::after {
+  content: "";
+  flex: 1;
+  block-size: 1px;
+  background: currentColor;
+  opacity: 0.22;
+}
+.atlas-quad {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 0.55rem);
+  gap: 0.14rem;
+  vertical-align: middle;
+}
+.atlas-quad i {
+  display: block;
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border-radius: 0.18rem;
+}
+.atlas-quad i:nth-child(1) {
+  background: var(--harbor-800);
+}
+.atlas-quad i:nth-child(2) {
+  background: var(--listen-bright);
+}
+.atlas-quad i:nth-child(3) {
+  background: var(--speak-bright);
+}
+.atlas-quad i:nth-child(4) {
+  background: var(--write-bright);
+}
+
+/* ── Signature 4: editorial display type with a serif voice word ── */
+.atlas-display {
+  font-family: var(--font-display-atlas);
+  font-weight: 700;
+  font-size: var(--display-xl);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.atlas-display-lg {
+  font-family: var(--font-display-atlas);
+  font-weight: 700;
+  font-size: var(--display-lg);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.atlas-display-md {
+  font-family: var(--font-display-atlas);
+  font-weight: 700;
+  font-size: var(--display-md);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.atlas-display em,
+.atlas-display-lg em,
+.atlas-display-md em {
+  font-family: var(--font-voice);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--room-ink, var(--listen-ink));
+}
+.atlas-band .atlas-display em,
+.atlas-band .atlas-display-lg em,
+.atlas-band .atlas-display-md em {
+  color: var(--on-dark-room, var(--on-dark-write));
+}
+.atlas-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+  color: var(--room-ink, var(--listen-ink));
+}
+.atlas-band .atlas-eyebrow {
+  color: var(--on-dark-room, var(--on-dark-listen));
+}
+.atlas-lede {
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.35rem);
+  line-height: 1.55;
+  max-inline-size: var(--measure);
+  color: var(--text-secondary, #3f4c5e);
+}
+
+/* ── Signature 5: the stacked-paper surface (replaces the generic white card) ── */
+.atlas-sheet {
+  position: relative;
+  background: var(--bg-surface, #fffdf8);
+  border: 1px solid var(--border-subtle, #e5dbc6);
+  border-radius: 12px;
+  box-shadow: var(--paper-step);
+  transition:
+    transform var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out);
+}
+a.atlas-sheet:hover,
+.atlas-sheet.is-link:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--paper-step-hover);
+  border-color: var(--room, var(--listen-fill));
+}
+.atlas-sheet--tint {
+  background: var(--room-soft, var(--paper-sky));
+  border-color: color-mix(in srgb, var(--room, #0d7a80) 24%, transparent);
+}
+.atlas-sheet--stripe {
+  border-block-start: 6px solid var(--room, var(--listen-fill));
+}
+
+/* ── Signature 6: selective grain on large colour fields only (never behind text blocks) ── */
+.atlas-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.06;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.atlas-band.atlas-grain::before {
+  mix-blend-mode: screen;
+  opacity: 0.05;
+}
+
+/* ── Domain emblem chip: colour + shape + word, never colour alone ── */
+.atlas-domain-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.2rem 0.65rem 0.2rem 0.4rem;
+  border-radius: 999px;
+  background: var(--room-soft);
+  color: var(--room-ink);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.atlas-domain-tag svg {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+}
+
+/* ── Entrance choreography: one gentle rise, staggered by --i. Opt-in, reduced-motion safe. ── */
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-rise {
+    animation: atlas-rise var(--dur-3) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  @keyframes atlas-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas-sheet,
+  a.atlas-sheet:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .atlas-sheet {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+  .atlas-fold::after {
+    display: none;
+  }
+}
+@media print {
+  .atlas-band {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .atlas-edge,
+  .atlas-grain::before {
+    display: none !important;
+  }
+}

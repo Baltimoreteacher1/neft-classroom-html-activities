@@ -1,0 +1,103 @@
+/* Teacher Studio home, "Teacher Edition" skin (Language Atlas). Loaded after studio.css; ds.css supplies the atlas
+   tokens. Presentation only: no id, class or data-* hook changes. */
+
+.st-hero {
+  position: relative;
+  isolation: isolate;
+  margin-block-end: 1.5rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem);
+  border-radius: 0;
+  background: var(--harbor-900);
+  color: var(--on-dark);
+  clip-path: polygon(0 0, calc(100% - 36px) 0, 100% 36px, 100% 100%, 0 100%);
+}
+.st-hero::before {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  z-index: -1;
+  inline-size: min(46%, 30rem);
+  aspect-ratio: 1200 / 520;
+  background: url("/access-practice-lab/pictures/atlas/scene-teachers.svg") no-repeat center / cover;
+  border-start-start-radius: 14px;
+}
+@media (max-width: 62rem) {
+  .st-hero::before {
+    display: none;
+  }
+}
+.st-hero::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: 36px;
+  block-size: 36px;
+  background: linear-gradient(225deg, transparent 50%, var(--harbor-700) 50%);
+}
+.st-hero h1,
+.st-main .st-hero h1 {
+  max-inline-size: 14ch;
+  color: var(--on-dark);
+  font: 700 clamp(2.5rem, 1.35rem + 4.6vw, 4.5rem) / 1.02 var(--font-display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.st-hero h1 em {
+  font-family: var(--font-voice);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--on-dark-write);
+}
+.st-hero .st-lede {
+  max-inline-size: 34rem;
+  color: var(--on-dark-muted);
+  font-family: var(--font-voice);
+  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.3rem);
+}
+@media (min-width: 62rem) {
+  .st-hero > * {
+    max-inline-size: 36rem;
+  }
+}
+.st-hero :where(p, span, li, label) {
+  color: var(--on-dark-muted);
+}
+.st-hero :where(a, button) {
+  color: var(--on-dark);
+}
+.st-hero :where(a, button):focus-visible {
+  outline: 3px solid var(--write-bright);
+  outline-offset: 2px;
+}
+.st-primary > * {
+  border-radius: 12px;
+  box-shadow: var(--paper-step);
+}
+.st-chip {
+  border-radius: 10px;
+  box-shadow: var(--paper-step);
+}
+@media (forced-colors: active) {
+  .st-hero::before,
+  .st-hero::after {
+    display: none;
+  }
+}
+@media print {
+  .st-hero {
+    background: #fff;
+    color: #000;
+    clip-path: none;
+  }
+  .st-hero::before,
+  .st-hero::after {
+    display: none;
+  }
+  .st-hero h1,
+  .st-hero .st-lede {
+    color: #000;
+  }
+}

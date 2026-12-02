@@ -1,0 +1,1078 @@
+/* WIDA Data Studio: Language Atlas presentation layer (access-teacher/predictive/atlas-data.css).
+   Loaded LAST. Presentation only: it restyles existing classes and adds the evidence grammar. It never touches
+   a number, a model or a gate. Tokens come from the Atlas block in /access-practice-lab/ds.css; no new palette
+   and no purple. Colour is never the only signal: every domain is colour + icon + word, and every evidence type
+   has its own line, marker and fill pattern. */
+
+.pi-body {
+  --pi-listening: var(--listen-ink);
+  --pi-listening-soft: var(--listen-soft);
+  --pi-reading: var(--read-ink);
+  --pi-reading-soft: var(--read-soft);
+  --pi-speaking: var(--speak-ink);
+  --pi-speaking-soft: var(--speak-soft);
+  --pi-writing: var(--write-ink);
+  --pi-writing-soft: var(--write-soft);
+  --pi-elev: var(--paper-step), var(--paper-ring);
+  --pi-elev-hover: var(--paper-step-hover), var(--paper-ring);
+  --pi-surface: #fffdf8;
+  background: var(--paper);
+}
+
+/* ── Header ───────────────────────────────────────────────────────────── */
+.pi-body .lab-top {
+  background: var(--harbor-900);
+  border-bottom: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.pi-body .lab-top .lab-wordmark,
+.pi-body .lab-top .lab-wordmark strong,
+.pi-body .lab-top .lab-wordmark small {
+  color: var(--on-dark);
+}
+.pi-body .lab-top .lab-wordmark small {
+  color: var(--on-dark-muted);
+}
+.pi-body .pi-nav .btn.small {
+  background: transparent;
+  color: var(--on-dark);
+  border-color: color-mix(in srgb, var(--on-dark) 45%, transparent);
+}
+.pi-body .pi-nav .btn.small:hover {
+  background: color-mix(in srgb, var(--on-dark) 14%, transparent);
+}
+.pi-body .pi-nav .btn.small:focus-visible,
+.pi-body .lab-brand:focus-visible {
+  outline: 3px solid var(--on-dark-write);
+  outline-offset: 2px;
+}
+
+/* ── Hero: a harbor band, the question list, and the teachers scene (hidden gracefully if absent) ── */
+.pi-body .pi-hero.atlas-band {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 1rem 2rem;
+  margin: 0 0 1.25rem;
+  padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1.25rem, 3.4vw, 2.5rem);
+  border: 0;
+  border-radius: 0 0 22px 22px;
+  background: var(--harbor-900);
+  color: var(--on-dark);
+  box-shadow: none;
+  overflow: hidden;
+}
+.pi-body .pi-hero.atlas-band::before {
+  inset: auto 0 0 0;
+  height: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--listen-bright) 0 25%,
+    var(--read-bright) 25% 50%,
+    var(--speak-bright) 50% 75%,
+    var(--write-bright) 75% 100%
+  );
+  opacity: 1;
+  z-index: 2;
+  mix-blend-mode: normal;
+}
+/* restrained data motif behind the (optional) scene: observed line, model estimate, hatched forecast band */
+.pi-body .pi-hero.atlas-band:not(.has-scene)::after {
+  content: "";
+  position: absolute;
+  inset-block: auto 12%;
+  block-size: 62%;
+  inset-inline-end: 3%;
+  inline-size: min(46%, 640px);
+  z-index: -1;
+  opacity: 0.55;
+  background: no-repeat center / contain
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 240'%3E%3Cdefs%3E%3Cpattern id='h' width='8' height='8' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'%3E%3Cline x1='0' y1='0' x2='0' y2='8' stroke='%23f2c15b' stroke-width='2'/%3E%3C/pattern%3E%3C/defs%3E%3Cg stroke='%23fff' stroke-opacity='.12'%3E%3Cpath d='M0 40h560M0 100h560M0 160h560M0 220h560'/%3E%3C/g%3E%3Crect x='420' y='46' width='56' height='92' rx='4' fill='url(%23h)' opacity='.75'/%3E%3Cpath d='M30 190C110 170 170 150 240 130S360 90 430 84' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M430 84L448 92' fill='none' stroke='%237fd6d2' stroke-width='5' stroke-dasharray='10 8'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='30' cy='190' r='8'/%3E%3Ccircle cx='160' cy='155' r='8'/%3E%3Ccircle cx='300' cy='112' r='8'/%3E%3Ccircle cx='430' cy='84' r='8'/%3E%3C/g%3E%3Ccircle cx='448' cy='92' r='9' fill='none' stroke='%237fd6d2' stroke-width='4'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.pi-hero-scene {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: min(54%, 760px);
+  block-size: 100%;
+  object-fit: cover;
+  object-position: left center;
+  opacity: 0.92;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent 0, #000 30%);
+}
+.pi-body .pi-hero-copy {
+  position: relative;
+  z-index: 1;
+}
+.pi-body .pi-hero .pi-hero-kicker {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--on-dark-listen);
+}
+.pi-body .pi-hero h1 {
+  font: 700 clamp(2rem, 1.3rem + 2.6vw, 3.1rem) / 1.04 var(--font-display-atlas);
+  letter-spacing: -0.03em;
+  color: var(--on-dark);
+}
+.pi-body .pi-hero h1 em {
+  font-family: var(--font-voice);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--on-dark-write);
+}
+.pi-body .pi-hero-lead {
+  color: var(--on-dark-muted);
+  font-size: 1.1rem;
+  max-width: 46ch;
+}
+.pi-hero-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--on-dark-muted);
+  font-size: 0.9rem;
+}
+.pi-hero-questions strong {
+  color: var(--on-dark);
+  margin-inline-end: 0.3rem;
+}
+.pi-body .pi-hero-meta-badges {
+  position: relative;
+  z-index: 1;
+  justify-items: start;
+  align-self: start;
+}
+@media (min-width: 821px) {
+  .pi-body .pi-hero-copy,
+  .pi-body .pi-hero-meta-badges {
+    max-inline-size: 52%;
+  }
+}
+.pi-body .pi-hero-pill {
+  background: color-mix(in srgb, var(--harbor-950) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--on-dark) 30%, transparent);
+  color: var(--on-dark);
+  font-weight: 600;
+}
+.pi-body .pi-hero-pill .pi-dot {
+  background: var(--on-dark-listen);
+}
+.pi-body .pi-domain-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: flex-start;
+}
+.pi-body .pi-domain-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.7rem 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--harbor-950);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.pi-domain-legend svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+.pi-domain-legend .is-listening {
+  color: var(--on-dark-listen);
+}
+.pi-domain-legend .is-reading {
+  color: var(--on-dark-read);
+}
+.pi-domain-legend .is-speaking {
+  color: var(--on-dark-speak);
+}
+.pi-domain-legend .is-writing {
+  color: var(--on-dark-write);
+}
+@media (max-width: 820px) {
+  .pi-body .pi-hero.atlas-band {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 0 0 16px 16px;
+  }
+  .pi-body .pi-hero-meta-badges {
+    justify-items: start;
+  }
+  .pi-body .pi-domain-legend {
+    justify-content: flex-start;
+  }
+  .pi-hero-scene,
+  .pi-body .pi-hero.atlas-band:not(.has-scene)::after {
+    display: none;
+  }
+}
+.pi-hero-scene[hidden] {
+  display: none;
+}
+
+/* ── Workspace chrome: toolbar, destination rail, section tabs ──────────────────────── */
+.pi-body .pi-main {
+  width: min(90rem, 100%);
+}
+.pi-controls {
+  align-items: center;
+}
+.pi-body .pi-seg .btn[aria-pressed="true"] {
+  background: var(--harbor-800);
+  border-color: var(--harbor-800);
+}
+.pi-body .pi-side {
+  position: sticky;
+  top: 1rem;
+  align-self: start;
+}
+.pi-body .pi-side .pi-tabs {
+  gap: 0.35rem;
+  border: 0;
+  padding: 0.5rem;
+  margin: 0;
+  background: var(--harbor-900);
+  border-radius: 14px;
+}
+.pi-body .pi-side .pi-tabs [role="tab"] {
+  border: 0;
+  background: transparent;
+  color: var(--on-dark-muted);
+  font-weight: 600;
+  border-radius: 10px;
+}
+.pi-body .pi-side .pi-tabs [role="tab"]:hover {
+  background: color-mix(in srgb, var(--on-dark) 10%, transparent);
+  color: var(--on-dark);
+}
+.pi-body .pi-side .pi-tabs [role="tab"][aria-selected="true"] {
+  background: var(--paper);
+  color: var(--harbor-900);
+  box-shadow: inset 4px 0 0 var(--write-bright);
+}
+.pi-body .pi-side .pi-tabs [role="tab"]:focus-visible {
+  outline: 3px solid var(--on-dark-write);
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  .pi-body .pi-side {
+    position: static;
+  }
+}
+.pi-body .pi-leaves {
+  border-bottom: 2px solid var(--harbor-800);
+  padding-bottom: 0;
+  margin-bottom: 1.25rem;
+}
+.pi-body .pi-leaves [role="tab"] {
+  border-radius: 10px 10px 0 0;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.pi-body .pi-leaves [role="tab"][aria-selected="true"] {
+  background: var(--pi-surface);
+  color: var(--harbor-900);
+  border-color: var(--harbor-800);
+  border-bottom-color: var(--pi-surface);
+  margin-bottom: -2px;
+  box-shadow: inset 0 4px 0 var(--write-bright);
+}
+.pi-body .pi-banner.is-demo {
+  background: var(--paper-warm);
+  border-color: color-mix(in srgb, var(--write-fill) 40%, transparent);
+  border-inline-start: 6px solid var(--write-fill);
+  border-radius: 10px;
+}
+
+/* ── Typography: an editorial hierarchy ─────────────────────────────────────────────── */
+.pi-body .pi-panel > div > h2,
+.pi-body .pi-panel h2 {
+  font: 700 clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem) / 1.1 var(--font-display-atlas);
+  letter-spacing: -0.025em;
+  color: var(--harbor-900);
+}
+.pi-body .pi-panel h3 {
+  font-family: var(--font-display-atlas);
+  letter-spacing: -0.012em;
+  color: var(--harbor-900);
+}
+.pi-body .pi-panel .lead {
+  max-width: var(--measure);
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+}
+
+/* ── Surfaces: paper sheets instead of flat white boxes ────────────────────────────── */
+.pi-body .pi-card,
+.pi-body .pi-table-wrap {
+  background: var(--pi-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: var(--paper-step);
+}
+.pi-body .pi-card .pi-card {
+  box-shadow: none;
+}
+.pi-body .pi-table thead th {
+  background: var(--paper-deep);
+  color: var(--harbor-900);
+}
+.pi-body .pi-explain {
+  border: 0;
+  border-inline-start: 5px solid var(--harbor-800);
+  border-radius: 4px 12px 12px 4px;
+  background: var(--paper-sky);
+  padding: 0.85rem 1.1rem;
+  max-width: none;
+}
+.pi-body .pi-explain-summary strong {
+  color: var(--harbor-900);
+}
+.pi-body .pi-explain > p > strong {
+  display: inline-block;
+  margin-inline-end: 0.4rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--listen-ink);
+}
+
+/* ── Today: three questions, three bands ───────────────────────────────────────────── */
+.pi-today-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .pi-today-grid {
+    grid-template-columns: minmax(0, 1.55fr) minmax(19rem, 1fr);
+  }
+}
+.pi-today-rail {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.pi-q {
+  margin: 0;
+  padding: 1.1rem 1.25rem 1.25rem;
+}
+.pi-q-head {
+  margin-bottom: 0.85rem;
+}
+.pi-q-head h3 {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.6rem);
+  line-height: 1.15;
+}
+.pi-q-promise {
+  margin: 0.3rem 0 0;
+  max-width: 60ch;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.pi-q-who {
+  border-block-start: 6px solid var(--write-bright);
+}
+.pi-q-growth {
+  border-block-start: 6px solid var(--viz-observed);
+}
+
+/* ranked, annotated action list */
+.pi-body .pi-actions {
+  counter-reset: pi-rank;
+  gap: 0;
+  border-block-start: 1px solid var(--border-subtle);
+}
+.pi-body .pi-action {
+  position: relative;
+  counter-increment: pi-rank;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  gap: 0.1rem 0.9rem;
+  padding: 0.8rem 0.25rem;
+  border: 0;
+  border-block-end: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: transparent;
+}
+.pi-body .pi-action::before {
+  content: counter(pi-rank);
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  background: var(--harbor-800);
+  color: var(--on-dark);
+  font: 700 0.95rem/1 var(--font-display-atlas);
+}
+.pi-body .pi-action[data-kind="fix-data"]::before,
+.pi-body .pi-action[data-kind="due-reminder"]::before {
+  background: var(--write-fill);
+}
+.pi-body .pi-action > * {
+  grid-column: 2;
+}
+.pi-body .pi-action .btn {
+  grid-column: 3;
+  grid-row: 1 / span 3;
+  align-self: center;
+}
+/* the "recommendation" tag: an outlined arrow label, not data */
+.pi-body .pi-action-kind {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.12rem 0.55rem 0.12rem 0.45rem;
+  border: 1.5px solid var(--harbor-800);
+  border-radius: 6px;
+  color: var(--harbor-800);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+}
+.pi-body .pi-action-kind::before {
+  content: "→";
+  font-weight: 800;
+}
+.pi-body .pi-action-text {
+  font-weight: 650;
+  font-size: 1.02rem;
+  color: var(--text-primary);
+}
+.pi-body .pi-action-why {
+  color: var(--text-secondary);
+}
+@media (max-width: 760px) {
+  .pi-body .pi-action {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+  }
+  .pi-body .pi-action .btn {
+    grid-column: 2;
+    grid-row: auto;
+    justify-self: start;
+  }
+}
+
+/* readiness ledger */
+.pi-ledger {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0 0 0.75rem;
+}
+.pi-body .pi-ledger .pi-kpi {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.1rem 0.75rem;
+  padding: 0.55rem 0;
+  border: 0;
+  border-block-end: 1px dotted var(--border-strong);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.pi-body .pi-ledger .pi-kpi-label {
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+.pi-body .pi-ledger .pi-kpi-value {
+  font: 700 1.35rem/1.1 var(--font-display-atlas);
+  color: var(--harbor-900);
+}
+.pi-body .pi-ledger .pi-kpi-note {
+  flex-basis: 100%;
+  font-size: 0.82rem;
+}
+
+/* methodological limits, stated plainly */
+.pi-callout.is-limits {
+  background: var(--paper-warm);
+  border-color: color-mix(in srgb, var(--write-fill) 35%, transparent);
+  border-inline-start: 6px solid var(--write-fill);
+  border-radius: 4px 12px 12px 4px;
+}
+.pi-callout.is-limits ul {
+  margin: 0 0 0.6rem;
+  padding-inline-start: 1.1rem;
+}
+.pi-callout.is-limits li {
+  margin-block: 0.3rem;
+  max-width: 62ch;
+}
+
+/* ── Evidence key ────────────────────────────────────────────────────────────────── */
+.pi-evkey-wrap {
+  margin: 0 0 1.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--pi-surface);
+}
+.pi-evkey-wrap > summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+.pi-evkey-wrap > summary::-webkit-details-marker {
+  display: none;
+}
+.pi-evkey-more {
+  margin-inline-start: auto;
+  color: var(--listen-ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pi-evkey-wrap[open] .pi-evkey-more::after {
+  content: " (hide)";
+}
+.pi-evkey-wrap[open] > summary {
+  border-block-end: 1px solid var(--border-subtle);
+}
+.pi-evkey-wrap > summary:focus-visible {
+  outline: 3px solid var(--focus-ring, #1d4e89);
+  outline-offset: 2px;
+}
+.pi-evkey {
+  padding: 0.75rem 1rem;
+}
+.pi-evkey.is-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin: 0.6rem 0 0.25rem;
+  padding: 0.45rem 0.7rem;
+  border-block: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--paper-deep) 35%, transparent);
+}
+.pi-evkey.is-compact.is-inline {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.pi-evkey-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.pi-evkey-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pi-evkey.is-compact .pi-evkey-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+}
+.pi-evkey-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.pi-evkey.is-compact .pi-evkey-item {
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+}
+.pi-evkey-text {
+  display: grid;
+  gap: 0.1rem;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+.pi-evkey-text strong {
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+.pi-key-sw {
+  flex: none;
+  inline-size: 44px;
+  block-size: 18px;
+  margin-block-start: 0.1rem;
+}
+.pi-sw-observed {
+  stroke: var(--viz-observed);
+  stroke-width: 3;
+}
+.pi-sw-observed-dot {
+  fill: var(--viz-observed);
+}
+.pi-sw-model {
+  stroke: var(--viz-model);
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
+.pi-sw-model-dot {
+  fill: #fffdf8;
+  stroke: var(--viz-model);
+  stroke-width: 2.5;
+}
+.pi-sw-forecast {
+  fill: #fdf1d3;
+  stroke: var(--viz-forecast);
+  stroke-width: 1.5;
+}
+.pi-sw-hatch {
+  stroke: var(--viz-forecast);
+  stroke-width: 1.5;
+  fill: none;
+}
+.pi-sw-rec {
+  fill: none;
+  stroke: var(--harbor-800);
+  stroke-width: 1.5;
+}
+.pi-sw-rec-arrow {
+  fill: none;
+  stroke: var(--harbor-800);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── Charts: the evidence grammar ──────────────────────────────────────────────────── */
+.pi-observed-line {
+  fill: none;
+  stroke: var(--viz-observed);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pi-forecast-line {
+  fill: none;
+  stroke: var(--viz-model);
+  stroke-width: 3;
+  stroke-dasharray: 7 5;
+  stroke-linecap: round;
+}
+.pi-body .pi-band {
+  stroke: var(--viz-forecast);
+  stroke-width: 1.5;
+}
+.pi-hatch-bg {
+  fill: #fdf1d3;
+}
+.pi-hatch-line {
+  stroke: var(--viz-forecast);
+  stroke-width: 2;
+}
+.pi-fan-band {
+  fill: var(--viz-forecast);
+}
+.pi-pt {
+  cursor: default;
+  outline: none;
+}
+.pi-pt-hit {
+  fill: transparent;
+  stroke: transparent;
+}
+.pi-pt-dot.is-observed {
+  fill: var(--viz-observed);
+  stroke: #fffdf8;
+  stroke-width: 1.5;
+}
+.pi-pt-dot.is-model {
+  fill: #fffdf8;
+  stroke: var(--viz-model);
+  stroke-width: 3;
+}
+.pi-pt:focus-visible .pi-pt-hit,
+.pi-pt:hover .pi-pt-hit {
+  stroke: var(--focus-ring, #1d4e89);
+  stroke-width: 3;
+}
+.pi-tip-svg {
+  display: none;
+  pointer-events: none;
+}
+.pi-pt:hover .pi-tip-svg,
+.pi-pt:focus .pi-tip-svg {
+  display: block;
+}
+.pi-tip-bg {
+  fill: var(--harbor-900);
+}
+.pi-tip-text {
+  fill: var(--on-dark);
+  font: 600 12px/1 var(--font);
+}
+.pi-lbl {
+  font: 700 12px/1 var(--font);
+  fill: var(--text-primary);
+  paint-order: stroke;
+  stroke: #fffdf8;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.pi-lbl-obs {
+  fill: var(--viz-observed);
+}
+.pi-lbl-model {
+  fill: var(--listen-ink);
+}
+.pi-lbl-val {
+  font-size: 15px;
+}
+.pi-lbl-range {
+  fill: var(--write-ink);
+}
+.pi-lbl-note {
+  font-style: italic;
+  font-weight: 600;
+  font-family: var(--font-voice);
+  font-size: 13px;
+}
+.pi-halo {
+  paint-order: stroke;
+  stroke: #fffdf8;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.pi-body .pi-baseline {
+  stroke: var(--viz-grid);
+  stroke-dasharray: 2 4;
+}
+.pi-body .pi-grid {
+  stroke: var(--viz-grid);
+  stroke-opacity: 0.6;
+}
+.pi-body .pi-chart .pi-axis {
+  fill: var(--text-secondary);
+}
+.pi-body .pi-chart .pi-axis.pi-axis-strong {
+  fill: var(--text-primary);
+}
+.pi-body .pi-chart .pi-prof-label {
+  font: 700 14px/1 var(--font-display-atlas);
+}
+.pi-body .pi-chart .pi-prof-val {
+  font: 700 16px/1 var(--font-display-atlas);
+}
+.pi-prof-track {
+  fill: var(--paper-deep);
+  opacity: 0.7;
+}
+.pi-prof-bar {
+  fill: var(--bar, var(--viz-observed));
+}
+.pi-prof-bar.is-calculated {
+  fill: none;
+  stroke: var(--bar, var(--viz-observed));
+  stroke-width: 2.5;
+  stroke-dasharray: 5 4;
+}
+.pi-dicon {
+  flex: none;
+  vertical-align: -0.2em;
+}
+
+/* domain identity on cards and chips */
+.pi-dtag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0.65rem 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: var(--room-soft);
+  color: var(--room-ink);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.pi-gcard {
+  border-block-start: 6px solid var(--room, var(--harbor-800));
+}
+.pi-gcard h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--room-ink, var(--harbor-900));
+}
+.pi-body .pi-card-head .pi-chip {
+  white-space: nowrap;
+}
+/* growth cards read at a legible size: two across, never three squeezed charts */
+.pi-body .pi-panel .pi-grid-2:has(.pi-gcard) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+
+.pi-chart-scroll {
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+.pi-chart-scroll:focus-visible {
+  outline: 3px solid var(--focus-ring, #1d4e89);
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .pi-chart-scroll > .pi-chart {
+    min-inline-size: 560px;
+  }
+}
+
+/* intervention planning: a ranked, annotated list of findings, each in its domain colour */
+.pi-fcards {
+  counter-reset: pi-fr;
+}
+.pi-body .pi-fcard {
+  counter-increment: pi-fr;
+  border-inline-start: 6px solid var(--room, var(--harbor-800));
+}
+.pi-body .pi-fcard h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--room-ink, var(--harbor-900));
+}
+.pi-body .pi-fcard h3::before {
+  content: "Priority " counter(pi-fr);
+  order: -1;
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  background: var(--harbor-800);
+  color: var(--on-dark);
+  font: 700 0.72rem/1.3 var(--font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* class dot-plot, small multiples and student picker */
+.pi-multiple {
+  border-radius: 10px;
+  box-shadow: var(--paper-step);
+}
+.pi-multiples {
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+}
+.pi-body .pi-chipbtn.is-on {
+  background: var(--harbor-800);
+  color: var(--on-dark);
+  border-color: var(--harbor-800);
+}
+.pi-body .pi-chipbtn.is-on .pi-chiplv {
+  background: var(--on-dark);
+  color: var(--harbor-900);
+}
+
+/* the domain tiles in the student overview and the kid cards */
+.pi-body .pi-dtile,
+.pi-body .pi-kidcard {
+  border-block-start: 6px solid var(--dc, var(--harbor-800));
+  border-radius: 12px;
+  box-shadow: var(--paper-step);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pi-sheet,
+  .pi-card,
+  .pi-pt * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .pi-observed-line,
+  .pi-forecast-line,
+  .pi-band {
+    stroke: CanvasText;
+  }
+  .pi-pt-dot.is-observed {
+    fill: CanvasText;
+  }
+  .pi-hatch-bg {
+    fill: Canvas;
+  }
+  .pi-hatch-line {
+    stroke: CanvasText;
+  }
+  .pi-prof-bar {
+    fill: CanvasText;
+  }
+}
+
+/* ── Reports: a printable page with a letterhead rule ── */
+.pi-body .pi-report {
+  border-block-start: 6px solid var(--harbor-800);
+  border-radius: 4px 4px 12px 12px;
+  background: var(--pi-surface);
+  box-shadow: var(--paper-step);
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.pi-body .pi-report h2 {
+  margin-block: 0.25rem 0.5rem;
+}
+.pi-body .pi-report-conf {
+  font-weight: 700;
+  color: var(--write-ink);
+}
+
+/* ── Print: clean, black-and-white safe. Evidence stays distinguishable by line style, marker and hatch. ── */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  .pi-body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+  }
+  .pi-body .lab-top,
+  .pi-body .pi-side,
+  .pi-body .pi-controls,
+  .pi-body .pi-leaves,
+  .pi-body .pi-banner,
+  .pi-body .pi-hero,
+  .pi-body .pi-evkey-wrap,
+  .pi-body .pi-strip,
+  .pi-body .pi-tour,
+  .pi-body .btn,
+  .pi-body .pi-more-menu {
+    display: none !important;
+  }
+  .pi-body .pi-layout {
+    display: block;
+  }
+  .pi-body .pi-main,
+  .pi-body .pi-content,
+  .pi-body .pi-panel {
+    max-width: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+  .pi-body .pi-card,
+  .pi-body .pi-table-wrap,
+  .pi-body .pi-explain,
+  .pi-body .pi-callout {
+    background: #fff !important;
+    box-shadow: none !important;
+    border: 1px solid #000 !important;
+    border-radius: 0 !important;
+    break-inside: avoid;
+  }
+  .pi-body .pi-card,
+  .pi-q-who,
+  .pi-q-growth,
+  .pi-gcard {
+    border-block-start: 3px solid #000 !important;
+  }
+  .pi-body .pi-panel h2,
+  .pi-body .pi-panel h3 {
+    color: #000;
+  }
+  .pi-figure,
+  .pi-chart {
+    break-inside: avoid;
+  }
+  .pi-evkey.is-compact {
+    background: #fff;
+    border-color: #000;
+  }
+  .pi-observed-line,
+  .pi-sw-observed {
+    stroke: #000;
+  }
+  .pi-forecast-line,
+  .pi-sw-model {
+    stroke: #000;
+    stroke-dasharray: 7 5;
+  }
+  .pi-pt-dot.is-observed,
+  .pi-sw-observed-dot {
+    fill: #000;
+    stroke: #fff;
+  }
+  .pi-pt-dot.is-model,
+  .pi-sw-model-dot {
+    fill: #fff;
+    stroke: #000;
+  }
+  .pi-hatch-bg,
+  .pi-sw-forecast {
+    fill: #fff;
+  }
+  .pi-hatch-line,
+  .pi-sw-hatch {
+    stroke: #000;
+    stroke-width: 1;
+  }
+  .pi-body .pi-band,
+  .pi-sw-forecast,
+  .pi-fan-band {
+    stroke: #000;
+  }
+  .pi-fan-band {
+    fill: #888;
+  }
+  .pi-prof-bar {
+    fill: #333;
+  }
+  .pi-prof-track {
+    fill: #eee;
+  }
+  .pi-lbl-model,
+  .pi-lbl-range,
+  .pi-lbl-obs {
+    fill: #000;
+  }
+  .pi-tip-svg {
+    display: none !important;
+  }
+  .pi-body .pi-table thead th {
+    background: #eee;
+    color: #000;
+  }
+  .pi-body a {
+    color: #000;
+  }
+  .pi-body .pi-report {
+    border: 0;
+    border-block-start: 3px solid #000;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  .pi-body .pi-report-conf {
+    color: #000;
+  }
+  .pi-body .pi-chip,
+  .pi-body .pi-kind {
+    background: #fff !important;
+    color: #000 !important;
+    border: 1px solid #000 !important;
+  }
+}

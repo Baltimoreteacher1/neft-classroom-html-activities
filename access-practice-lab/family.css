@@ -697,7 +697,8 @@ body.printing-quickstart #labLangBanner {
   .fam-quest .fam-cta > .btn, .fam-reminders .fam-cta > .btn { width: 100%; }
 }
 @media print {
-  body[data-lab-view="family"] #app > :not(.fam-quest) { display: none !important; }
+  body[data-lab-view="family"] #app > :not(.fam-page) { display: none !important; }
+  body[data-lab-view="family"] .fam-page--home > :not(.fam-quest) { display: none !important; }
   body[data-lab-view="family"] .fam-more, body[data-lab-view="family"] .fam-skills,
   body[data-lab-view="family"] .fam-tips, body[data-lab-view="family"] .fam-reco,
   body[data-lab-view="family"] .fam-reminders, body[data-lab-view="family"] .fam-encourage-settings { display: none !important; }
@@ -907,3 +908,1005 @@ body.printing-quickstart #labLangBanner {
 .family-today-print ol { list-style: none; padding: 0; }
 .family-today-print li { border: 1px solid var(--border-control); padding: .5rem; break-inside: avoid; }
 @media print { .family-today-print li { min-height: 4rem; } }
+
+/* ═══ Language Atlas · families ═══════════════════════════════════════════════════════════════════════════════
+   Welcoming, bilingual by design, low cognitive load. Harbor / paper / amber with the four domain colours as small
+   wayfinding marks (colour + icon + word). Everything below adds to the rules above and keeps every hook. Tokens come
+   from the Atlas block in ds.css. No new fonts, no photographs, SVG scene art only (lazy). */
+.fam-page {
+  --fam-ink: var(--text-primary, #101c2c);
+  --fam-ink-2: var(--text-secondary, #3f4c5e);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+.fam-page :where(p, li) {
+  max-inline-size: 62ch;
+}
+.fam-page :where(.fam-hero-copy, .fam-stop-copy, .fam-door-card, .fam-skill-cards, .fam-mini-stats, .fam-links, td) :where(p, li) {
+  max-inline-size: none;
+}
+.fam-page .fine {
+  font-size: 1rem;
+}
+.fam-page h2 {
+  font-family: var(--font-display-atlas);
+  letter-spacing: -0.02em;
+}
+
+/* Two voices. English and Español are equals: paired, tagged, side by side when there is room. */
+.fam-voices {
+  display: grid;
+  gap: 0.35rem 1.75rem;
+  text-align: start;
+}
+.fam-voice {
+  display: block;
+  margin: 0;
+  font-size: 1em;
+  font-weight: inherit;
+  font-style: normal;
+  line-height: inherit;
+  color: inherit;
+}
+.fam-vtag {
+  display: inline-block;
+  margin-inline-end: 0.55rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 0.35rem;
+  background: var(--harbor-800);
+  color: var(--on-dark);
+  font: 700 0.7rem/1.5 var(--font);
+  letter-spacing: 0.08em;
+  vertical-align: 0.18em;
+}
+.fam-voice-es .fam-vtag {
+  background: var(--write-bright);
+  color: var(--harbor-900);
+}
+.fam-voice-es {
+  padding-inline-start: 0.9rem;
+  border-inline-start: 3px solid var(--write-bright);
+}
+@media (min-width: 900px) {
+  .fam-voices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .fam-hero-copy .fam-voices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Running bilingual text everywhere on a family page: the Spanish voice is marked, not a grey afterthought. */
+:where(.fam-page) :where(.bi-pair:not(.fam-voices)) > .bi-es {
+  margin-block-start: 0.35em;
+  padding-inline-start: 0.7rem;
+  border-inline-start: 3px solid var(--write-bright);
+  color: var(--fam-ink);
+  font-size: 0.95em;
+}
+.fam-page :is(.btn, .band-btn, .ghost, button, summary, a.fam-door-card, .fam-journey a, .fam-subnav a, .lang-btn, .fls-skills li, .chip, .fam-quiet, .fam-how) .bi-es {
+  padding: 0;
+  border: 0;
+  color: currentColor;
+}
+.fam-page .fam-voices :where(.bi-es) {
+  font-size: 1em;
+}
+
+/* ── Hero: a warm amber panel, one primary action, scene on the right ─────────────────────────────────────── */
+.fam-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(1.25rem, 3vw, 3rem);
+  align-items: center;
+  margin-block: var(--s-4) var(--s-5);
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  border: 1px solid color-mix(in srgb, var(--write-fill) 28%, transparent);
+  border-radius: 1.25rem;
+  background: var(--paper-warm);
+  box-shadow: var(--paper-step);
+  overflow: hidden;
+}
+.fam-hero .atlas-display {
+  margin: 0.35rem 0 0.9rem;
+  font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4rem);
+  color: var(--harbor-900);
+}
+.fam-hero .atlas-lede {
+  margin: 0 0 1.25rem;
+  color: var(--fam-ink-2);
+}
+.fam-hero .atlas-eyebrow {
+  color: var(--write-ink);
+}
+.fam-hero .fam-lang {
+  margin-block: 1.25rem 1rem;
+}
+.fam-hero .fam-lang-label {
+  margin-block-end: 0.5rem;
+  font-size: 1rem;
+}
+.fam-hero .lang-switch {
+  background: #fff;
+  border: 2px solid var(--harbor-800);
+  border-radius: 0.9rem;
+  padding: 0.2rem;
+  gap: 0.2rem;
+}
+.fam-hero .lang-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  justify-content: start;
+}
+@media (max-width: 599px) {
+  .fam-hero .lang-switch {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.fam-hero .lang-switch .lang-btn {
+  min-block-size: 3rem;
+  padding-inline: 1.1rem;
+  border-radius: 0.65rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.fam-hero .lang-switch .lang-btn[aria-pressed="true"] {
+  background: var(--harbor-800);
+  color: var(--on-dark);
+}
+.fam-hero .fam-cta {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  margin-block-start: 1.25rem;
+}
+.fam-hero .btn-big {
+  min-block-size: 3.5rem;
+  padding-inline: 1.75rem;
+  border-radius: 0.9rem;
+  background: var(--harbor-800);
+  border-color: var(--harbor-800);
+  color: var(--on-dark);
+  font-size: 1.1875rem;
+  font-family: var(--font-display-atlas);
+  box-shadow: 0 4px 0 var(--harbor-950);
+  transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+}
+.fam-hero .btn-big:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--harbor-950);
+}
+.fam-hero .btn-big:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--harbor-950);
+}
+.fam-alt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fam-quiet {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--harbor-800);
+  font: 600 1rem var(--font);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+  text-decoration-color: color-mix(in srgb, var(--write-fill) 55%, transparent);
+  cursor: pointer;
+}
+.fam-quiet:hover {
+  text-decoration-color: var(--write-fill);
+}
+.fam-quiet:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 0.3rem;
+}
+.fam-hero-art {
+  align-self: center;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  background: var(--paper);
+  box-shadow: var(--paper-step), var(--paper-ring);
+}
+.fam-hero-art img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.fam-hero .fam-window {
+  margin-block-start: 1.25rem;
+  border-radius: 0.75rem;
+  background: #fff;
+  border: 1px solid var(--border-subtle);
+}
+@media (max-width: 899px) {
+  .fam-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fam-hero-art {
+    order: -1;
+    aspect-ratio: 16 / 7;
+  }
+  .fam-hero-art img {
+    object-position: center 60%;
+  }
+  .fam-hero .btn-big {
+    inline-size: 100%;
+    justify-content: center;
+  }
+}
+
+/* ── Tonight, as a path: numbered stops joined by a dashed route, each with a scene ──────────────────────── */
+.fam-path {
+  margin-block: var(--s-7);
+}
+.fam-path-head {
+  max-inline-size: 46rem;
+}
+.fam-path-head h2 {
+  margin: 0.25rem 0 0;
+}
+.fam-path-list {
+  position: relative;
+  counter-reset: stop;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  margin-block: var(--s-5);
+}
+.fam-page .fam-path-list li.fam-stop {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  background: var(--bg-surface, #fffdf8);
+  box-shadow: var(--paper-step);
+}
+.fam-path-list .fam-num {
+  position: absolute;
+  inset-block-start: 0.85rem;
+  inset-inline-start: 0.85rem;
+  z-index: 2;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border: 3px solid #fff;
+  background: var(--harbor-800);
+  font: 800 1.35rem var(--font-display-atlas);
+  box-shadow: 0 3px 0 rgba(15, 36, 56, 0.25);
+}
+.fam-path-list .fam-stop:nth-child(2) .fam-num {
+  background: var(--listen-fill);
+}
+.fam-path-list .fam-stop:nth-child(3) .fam-num {
+  background: var(--write-fill);
+}
+.fam-stop-art {
+  aspect-ratio: 8 / 5;
+  background: var(--paper-sky);
+}
+.fam-stop:nth-child(2) .fam-stop-art {
+  background: var(--paper-warm);
+}
+.fam-stop:nth-child(3) .fam-stop-art {
+  background: var(--paper-blush);
+}
+.fam-stop-art img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.fam-stop-copy {
+  padding: 1.1rem 1.25rem 1.4rem;
+}
+.fam-page .fam-stop-copy h3 {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display-atlas);
+  font-size: 1.3125rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.fam-page .fam-stop-copy p {
+  margin: 0;
+  color: var(--fam-ink-2);
+}
+@media (min-width: 900px) {
+  /* the route: a dashed line runs behind the badges and between the cards */
+  .fam-path-list::before {
+    content: "";
+    position: absolute;
+    inset-inline: 4%;
+    inset-block-start: 2.35rem;
+    border-block-start: 3px dashed color-mix(in srgb, var(--harbor-800) 35%, transparent);
+    z-index: 0;
+  }
+}
+@media (max-width: 899px) {
+  .fam-page .fam-path-list li.fam-stop {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .fam-stop-art {
+    aspect-ratio: auto;
+    min-block-size: 7.5rem;
+  }
+  .fam-path-list .fam-num {
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    font-size: 1.15rem;
+  }
+  .fam-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 420px) {
+  .fam-page .fam-path-list li.fam-stop {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+  .fam-stop-art {
+    min-block-size: 5.5rem;
+  }
+}
+
+/* ── Journey ribbon: where you are in the six-step family journey ───────────────────────────────────────── */
+.fam-journey {
+  margin-block: var(--s-5);
+  padding: 0.6rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--harbor-900);
+}
+.fam-journey ol {
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.fam-journey li {
+  flex: 0 0 auto;
+}
+.fam-journey a {
+  white-space: nowrap;
+}
+@media (min-width: 1000px) {
+  .fam-journey li {
+    flex: 1 1 0;
+  }
+}
+.fam-journey a {
+  inline-size: 100%;
+  min-block-size: 3rem;
+  padding: 0.3rem 0.9rem 0.3rem 0.4rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: transparent;
+  color: var(--on-dark-muted);
+  font-weight: 600;
+}
+.fam-journey a:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--on-dark);
+}
+.fam-journey .is-current a {
+  background: var(--write-bright);
+  color: var(--harbor-900);
+  font-weight: 800;
+}
+.fam-journey .is-done a {
+  background: transparent;
+  color: var(--on-dark);
+}
+.fam-journey .is-done .fam-j-num {
+  background: var(--on-dark-listen);
+  border-color: var(--on-dark-listen);
+  color: var(--harbor-900);
+}
+.fam-journey a:focus-visible {
+  outline-color: #fff;
+}
+@media (max-width: 40rem) {
+  .fam-journey ol {
+    display: flex;
+    grid-template-columns: none;
+  }
+  .fam-journey a {
+    inline-size: auto;
+  }
+}
+@media (max-width: 24rem) {
+  .fam-journey ol {
+    grid-template-columns: none;
+  }
+}
+
+/* ── First-visit tour card ─────────────────────────────────────────────────────────────────────────────── */
+.fam-tour-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-2) var(--s-5);
+  align-items: center;
+  margin-block: var(--s-5);
+  padding: 1.5rem 1.75rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--paper-sky);
+  box-shadow: var(--paper-step);
+}
+.fam-tour-card h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.fam-tour-card p {
+  grid-column: 1;
+  margin: 0;
+}
+.fam-tour-card .btn {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+@media (max-width: 719px) {
+  .fam-tour-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fam-tour-card .btn {
+    grid-column: 1;
+    grid-row: auto;
+    justify-content: center;
+  }
+}
+
+/* ── Four doors: quiet ledger tiles, a four-square mark as the bullet ────────────────────────────────────── */
+.fam-primary-doors {
+  gap: var(--s-4);
+}
+.fam-door-card {
+  position: relative;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-block-size: 9rem;
+  padding: 1.25rem 1.25rem 1.1rem;
+  border: 1px solid var(--border-subtle);
+  border-block-start: 5px solid var(--harbor-800);
+  border-radius: 0.9rem;
+  background: var(--bg-surface, #fffdf8);
+  box-shadow: var(--paper-step);
+  transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+.fam-door-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--paper-step-hover);
+  background: var(--bg-surface, #fffdf8);
+  border-color: var(--harbor-800);
+}
+.fam-door-card:nth-child(2) {
+  border-block-start-color: var(--read-fill);
+}
+.fam-door-card:nth-child(3) {
+  border-block-start-color: var(--speak-fill);
+}
+.fam-door-card:nth-child(4) {
+  border-block-start-color: var(--write-fill);
+}
+.fam-door-ico {
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: 0.8rem;
+  background: var(--paper-deep);
+  color: var(--harbor-800);
+}
+.fam-door-card:nth-child(2) .fam-door-ico {
+  background: var(--read-soft);
+  color: var(--read-ink);
+}
+.fam-door-card:nth-child(3) .fam-door-ico {
+  background: var(--speak-soft);
+  color: var(--speak-ink);
+}
+.fam-door-card:nth-child(4) .fam-door-ico {
+  background: var(--write-soft);
+  color: var(--write-ink);
+}
+.fam-door-card strong {
+  font-family: var(--font-display-atlas);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.fam-door-card > span:last-child > span {
+  font-size: 1rem;
+  color: var(--fam-ink-2);
+}
+@media (max-width: 899px) {
+  .fam-door-card {
+    flex-direction: row;
+    align-items: center;
+    min-block-size: 5.5rem;
+  }
+}
+
+/* ── Subnav and journey bits ─────────────────────────────────────────────────────────────────────────────── */
+.fam-subnav {
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper-deep);
+  padding: 0.35rem;
+  gap: 0.15rem;
+}
+.fam-subnav a {
+  border-radius: 999px;
+  font-size: 1rem;
+}
+.fam-subnav a:hover {
+  background: rgba(255, 255, 255, 0.7);
+}
+.fam-subnav a[aria-current="page"] {
+  background: var(--harbor-800);
+  color: var(--on-dark);
+}
+@media (max-width: 719px) {
+  .fam-subnav {
+    border-radius: 1rem;
+  }
+}
+
+/* ── Skills: four coloured doors, each with its own scene ───────────────────────────────────────────────── */
+.fam-skills .section-head h2,
+.fam-tips h2,
+.fam-more h2 {
+  font-size: var(--display-md);
+  letter-spacing: -0.02em;
+}
+.fam-skill-cards {
+  gap: var(--s-4);
+}
+.fam-skill-cards li {
+  border: 1px solid color-mix(in srgb, var(--room, var(--harbor-800)) 30%, transparent);
+  border-block-start: 6px solid var(--room, var(--harbor-800));
+  border-radius: 1rem;
+  background: var(--bg-surface, #fffdf8);
+  box-shadow: var(--paper-step);
+}
+.fam-skill-cards img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--room-soft, var(--paper-sky));
+}
+.fam-skill-cards .d-listening {
+  --room: var(--listen-fill);
+  --room-soft: var(--listen-soft);
+  --room-ink: var(--listen-ink);
+}
+.fam-skill-cards .d-reading {
+  --room: var(--read-fill);
+  --room-soft: var(--read-soft);
+  --room-ink: var(--read-ink);
+}
+.fam-skill-cards .d-speaking {
+  --room: var(--speak-fill);
+  --room-soft: var(--speak-soft);
+  --room-ink: var(--speak-ink);
+}
+.fam-skill-cards .d-writing {
+  --room: var(--write-fill);
+  --room-soft: var(--write-soft);
+  --room-ink: var(--write-ink);
+}
+.fam-skill-cards h3 {
+  font-family: var(--font-display-atlas);
+  font-size: 1.375rem;
+  color: var(--room-ink);
+  letter-spacing: -0.015em;
+}
+.fam-skill-cards .btn-room {
+  margin-block-start: var(--s-2);
+  background: var(--room);
+  border-color: var(--room);
+  color: #fff;
+  justify-self: start;
+  border-radius: 0.7rem;
+}
+.d-writing .fam-skill-cards .btn-room,
+.fam-skill-cards .d-writing .btn-room {
+  color: #fff;
+}
+@media (max-width: 1099px) {
+  .fam-skill-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 599px) {
+  .fam-skill-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fam-skill-cards li {
+    grid-template-columns: 7rem minmax(0, 1fr);
+  }
+  .fam-skill-cards img {
+    block-size: 100%;
+    aspect-ratio: auto;
+  }
+}
+
+/* ── Panels, quests, recommendation, tips: stacked paper, not generic white cards ────────────────────────── */
+.fam-page .panel {
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  background: var(--bg-surface, #fffdf8);
+  box-shadow: var(--paper-step);
+}
+.fam-reco {
+  border-inline-start: 6px solid var(--listen-fill);
+}
+.fam-reco .btn-big,
+.fam-quest .btn-primary,
+.fam-setup .btn-primary {
+  border-radius: 0.8rem;
+  background: var(--harbor-800);
+  border-color: var(--harbor-800);
+  color: var(--on-dark);
+}
+.fam-basis {
+  border-radius: 0.6rem;
+  background: var(--paper-sky);
+  color: var(--fam-ink);
+}
+.plan-preview {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+.plan-preview li {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+}
+.fam-quest {
+  background: var(--paper-warm);
+  border-color: color-mix(in srgb, var(--write-fill) 25%, transparent);
+}
+.fam-quest-roles article {
+  background: #fff;
+  border: 1px solid var(--border-subtle);
+}
+.fam-encouragement {
+  border-inline-start: 6px solid var(--write-bright);
+  border-radius: 1rem;
+}
+.fam-tip-grid li {
+  border: 0;
+  border-radius: 1rem;
+  background: var(--paper-deep);
+}
+.fam-tile {
+  border-radius: 0.8rem;
+  background: var(--harbor-800);
+  color: var(--on-dark);
+}
+.fam-mini-stats li {
+  border-radius: 0.8rem;
+  background: var(--paper-deep);
+}
+.fam-mini-stats li.d-listening strong { color: var(--listen-ink); }
+.fam-mini-stats li.d-reading strong { color: var(--read-ink); }
+.fam-mini-stats li.d-speaking strong { color: var(--speak-ink); }
+.fam-mini-stats li.d-writing strong { color: var(--write-ink); }
+.fam-links a {
+  border-radius: 0.7rem;
+  border-color: var(--border-subtle);
+  background: var(--bg-surface, #fffdf8);
+  box-shadow: var(--paper-step);
+}
+.fam-links a:hover {
+  border-color: var(--harbor-800);
+}
+
+/* ── Setup, planner, progress, help, save: one question per screen, a step ribbon, large choices ─────────── */
+.fam-setup,
+.fam-plan,
+.fam-help,
+.fam-save,
+.fam-quick,
+.fam-walk {
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+}
+.fam-setup h1,
+.fam-page .fam-plan h1,
+.fam-page .fam-help h1,
+.fam-page .fam-save h1,
+.fam-page h1#famSetupTitle {
+  font-family: var(--font-display-atlas);
+  font-size: var(--display-lg);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.fam-setup .lead {
+  font-size: 1.1875rem;
+  color: var(--fam-ink-2);
+}
+.fam-step {
+  gap: 1rem;
+}
+.fam-step .bar {
+  max-inline-size: none;
+  block-size: 0.7rem;
+  border-radius: 999px;
+  background: var(--paper-deep);
+}
+.fam-step .bar > i {
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--listen-bright), var(--write-bright));
+}
+.fam-choice-grid {
+  gap: 0.9rem;
+}
+.fam-choice {
+  min-block-size: 5rem;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--border-subtle);
+  border-radius: 0.9rem;
+  background: var(--bg-surface, #fffdf8);
+  box-shadow: var(--paper-step);
+  font-size: 1.0625rem;
+  transition: transform var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+.fam-choice strong {
+  font-family: var(--font-display-atlas);
+  font-size: 1.25rem;
+}
+.fam-choice:hover {
+  transform: translateY(-2px);
+  border-color: var(--harbor-800);
+}
+.fam-choice[aria-pressed="true"] {
+  border-color: var(--harbor-800);
+  background: var(--paper-sky);
+  box-shadow: inset 0 0 0 2px var(--harbor-800);
+}
+.fam-choice span {
+  color: var(--fam-ink-2);
+}
+.fam-page .lang-switch-large .lang-btn {
+  min-block-size: 3.25rem;
+  padding-inline: 1.25rem;
+  font-size: 1.0625rem;
+}
+.fam-summary > div {
+  border-radius: 0.8rem;
+  background: var(--paper-deep);
+}
+.fam-session {
+  border-radius: 0.9rem;
+  box-shadow: var(--paper-step);
+  border-color: var(--border-subtle);
+}
+.fam-prog-grid .panel {
+  border-block-start: 5px solid var(--harbor-800);
+}
+.fam-help-cards details {
+  border-radius: 0.9rem;
+  border-color: var(--border-subtle);
+  box-shadow: var(--paper-step);
+}
+.fam-skill-bars .bar {
+  block-size: 0.7rem;
+  border-radius: 999px;
+}
+.fam-skill-bars .bar > i {
+  border-radius: 999px;
+}
+@media (max-width: 719px) {
+  .fam-choice-4,
+  .fam-choice-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fam-choice-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fam-hero .btn-big,
+  .fam-door-card,
+  .fam-choice {
+    transition: none;
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .fam-hero,
+  .fam-path-list li.fam-stop,
+  .fam-door-card,
+  .fam-skill-cards li,
+  .fam-journey {
+    border: 2px solid CanvasText;
+    box-shadow: none;
+  }
+  .fam-journey .is-current a {
+    outline: 3px solid Highlight;
+  }
+  .fam-vtag {
+    border: 1px solid CanvasText;
+  }
+}
+@media print {
+  .fam-hero-art,
+  .fam-stop-art,
+  .fam-journey,
+  .fam-hero .fam-lang {
+    display: none !important;
+  }
+  .fam-hero {
+    background: #fff;
+    box-shadow: none;
+  }
+}
+
+/* ── Two voices inside running copy (`.fam-two`): the container decides. Narrow: "EN text" over "ES texto", each tagged.
+   Wide (container >= 40rem): English and Español side by side, equal weight. ──────────────────────────────────── */
+.fam-two {
+  container-type: inline-size;
+}
+.fam-two :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label) > .bi-pair:not(.fam-voices) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.3rem 0.6rem;
+  align-items: baseline;
+}
+.fam-two :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label) > .bi-pair:not(.fam-voices)::before,
+.fam-two :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label) > .bi-pair:not(.fam-voices) > .bi-es::before {
+  content: "EN" / "";
+  display: inline-block;
+  padding: 0.05rem 0.4rem;
+  border-radius: 0.3rem;
+  background: var(--harbor-800);
+  color: var(--on-dark);
+  font: 700 0.68rem/1.5 var(--font);
+  letter-spacing: 0.08em;
+  font-style: normal;
+  text-transform: none;
+  vertical-align: 0.1em;
+}
+.fam-two :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label) > .bi-pair:not(.fam-voices) > .bi-es {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-inline-start: 0;
+  border-inline-start: 0;
+  font-size: 1em;
+  font-weight: inherit;
+  color: inherit;
+}
+.fam-two :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label) > .bi-pair:not(.fam-voices) > .bi-es::before {
+  content: "ES" / "";
+  margin-inline-end: 0.6rem;
+  background: var(--write-bright);
+  color: var(--harbor-900);
+}
+@container (min-width: 40rem) {
+  .fam-two :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label) > .bi-pair:not(.fam-voices) {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 0.6rem;
+  }
+  .fam-two :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label) > .bi-pair:not(.fam-voices) > .bi-es {
+    grid-column: 3;
+    padding-inline-start: 1rem;
+    border-inline-start: 3px solid var(--write-bright);
+  }
+  .fam-two :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label) > .bi-pair:not(.fam-voices) > .bi-es::before {
+    display: none;
+  }
+}
+
+/* long Spanish words at 320px and large text must wrap, never push the page sideways */
+.fam-page :is(summary, .fam-choice, .fam-door-card, .fam-help-cards, .btn) :is(.bi-pair, .bi-es, strong, span) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.fam-help-cards summary > span {
+  min-inline-size: 0;
+}
+@media (max-width: 420px) {
+  .fam-setup,
+  .fam-plan,
+  .fam-help,
+  .fam-save,
+  .fam-quick,
+  .fam-walk {
+    padding: 1rem;
+  }
+}
+
+/* hero in bilingual mode: both voices must fit, so the display size steps down and the chips sit on the line */
+.fam-hero h1:has(.fam-voices),
+.fs-head h1:has(.fam-voices) {
+  font-size: clamp(1.9rem, 1rem + 2.6vw, 3rem);
+  line-height: 1.08;
+}
+.fam-hero h1 .fam-vtag,
+.fs-head h1 .fam-vtag {
+  vertical-align: middle;
+  font-size: 0.7rem;
+}
+.fam-hero h1 .fam-voice-es,
+.fs-head h1 .fam-voice-es {
+  font-family: var(--font-voice);
+  font-style: italic;
+  font-weight: 600;
+  color: var(--write-ink);
+}
+/* the journey ribbon wraps into a grid instead of hiding its last stops */
+@media (max-width: 999px) {
+  .fam-journey ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+  }
+  .fam-journey li {
+    min-inline-size: 0;
+  }
+  .fam-journey a {
+    white-space: normal;
+    inline-size: 100%;
+    line-height: 1.25;
+  }
+}
+@media (max-width: 560px) {
+  .fam-journey ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 24rem) {
+  .fam-journey ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.fam-primary-doors .fam-door-card:first-child {
+  border-block-start-color: var(--harbor-800);
+}
+.fam-hero .lang-switch,
+.fs-lang .lang-switch {
+  max-inline-size: 100%;
+}
+.fam-hero .lang-switch .lang-btn,
+.fs-lang .lang-switch .lang-btn {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+@media (max-width: 599px) {
+  .fam-hero .lang-switch,
+  .fs-lang .lang-switch {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+  .fam-hero .lang-switch .lang-btn,
+  .fs-lang .lang-switch .lang-btn {
+    padding-inline: 0.55rem;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 599px) {
+  .fam-hero .lang-switch .lang-btn,
+  .fs-lang .lang-switch .lang-btn {
+    white-space: normal;
+    line-height: 1.15;
+  }
+}

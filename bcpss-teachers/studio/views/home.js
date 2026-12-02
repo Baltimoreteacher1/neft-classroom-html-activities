@@ -171,7 +171,7 @@ export async function render({ root, shell }) {
     h(
       "section",
       { class: "st-hero" },
-      h("h1", {}, "What are you teaching today?"),
+      h("h1", {}, "What are you ", h("em", {}, "teaching"), " today?"),
       h("p", { class: "st-lede" }, "Lessons, vocabulary, activities and class supports for Baltimore City teachers, kindergarten through grade 8, in every subject."),
       contextLine(shell, prefs),
     ),

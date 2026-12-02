@@ -1,0 +1,427 @@
+/* The Language Page: mathematical visual language ("Language Atlas", MATH family).
+   Linked ONLY by thelanguagepage.com, written into math HTML by functions/_lib/language-page.js (mathAtlasHtml) together
+   with a `data-lpm="<surface>"` marker on <html>. eduwonderlab.com never links it, so its math renders exactly as before.
+   This file holds the conventions every math picture shares, as custom properties plus SVG/HTML helper classes
+   (.lpm-*), so new content inherits them. Surface rules live in lp-math-front.css and lp-math-lab.css.
+   Palette values mirror engine/design/atlas.css (tools/lp-math-atlas.test.mjs fails if they drift). No purple. */
+
+:root[data-lpm] {
+  /* Ink and paper */
+  --lpm-ink: #17324d;
+  --lpm-ink-2: #3f4c5e;
+  --lpm-paper: #f7f4ec;
+  --lpm-paper-deep: #efe7d3;
+  --lpm-surface: #fffdf8;
+  --lpm-line: #e5dbc6;
+  --lpm-grid: #d9d2bf;
+  /* Quantity coding, as drawn in access-practice-lab/pictures/atlas/math-*.svg. Each role also has a shape, so colour
+     is never the only signal: A is the first quantity or the part (teal, solid), B the second quantity or the other
+     part (amber, solid), C the whole, total or result (navy, labelled in white), X a difference or correction
+     (coral, dashed outline). Structure (axes, ticks, outlines) is always navy ink. */
+  --lpm-a: #1fa6a2;
+  --lpm-a-fill: #8fd3d1;
+  --lpm-a-soft: #d8f0ef;
+  --lpm-a-ink: #0a5f66;
+  --lpm-b: #f2c15b;
+  --lpm-b-fill: #f7da9d;
+  --lpm-b-soft: #fdf1d3;
+  --lpm-b-ink: #7a5200;
+  --lpm-c: #17324d;
+  --lpm-c-soft: #e1ecf8;
+  --lpm-c-ink: #17324d;
+  --lpm-x: #c0452a;
+  --lpm-x-soft: #fce4db;
+  --lpm-x-ink: #a63a1d;
+  /* Stroke grammar: one structural weight, one hairline, two tick lengths. */
+  --lpm-stroke: 2px;
+  --lpm-hair: 1px;
+  --lpm-tick: 10px;
+  --lpm-tick-major: 20px;
+  --lpm-dash: 2 6;
+  /* Type: numerals are Plus Jakarta tabular; words stay Inter; the voice is Source Serif italic. */
+  --lpm-font: "Inter", system-ui, sans-serif;
+  --lpm-font-num: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --lpm-font-voice: "Source Serif 4", Georgia, serif;
+  --lpm-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* Depth is a stacked-paper step, never a blur cloud. */
+  --lpm-step: 0 3px 0 rgba(23, 50, 77, 0.1);
+  --lpm-radius: 12px;
+}
+:root[data-lpm][data-band="k2"] {
+  --lpm-stroke: 3px;
+  --lpm-tick: 12px;
+  --lpm-tick-major: 24px;
+  --lpm-radius: 20px;
+}
+:root[data-lpm][data-band="68"] {
+  --lpm-stroke: 1.75px;
+  --lpm-radius: 8px;
+}
+
+/* ── Figure frame: a picture sits on quiet graph paper with a caption, never on a bare card. ── */
+.lpm-fig {
+  margin: 0;
+  padding: 0.75rem;
+  background-color: var(--lpm-surface);
+  border: 1px solid var(--lpm-line);
+  border-radius: var(--lpm-radius);
+  box-shadow: var(--lpm-step);
+}
+/* The graph paper sits behind the picture only, never behind the caption. */
+.lpm-fig > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  background-color: var(--lpm-surface);
+  background-image:
+    linear-gradient(var(--lpm-grid) var(--lpm-hair), transparent var(--lpm-hair)),
+    linear-gradient(90deg, var(--lpm-grid) var(--lpm-hair), transparent var(--lpm-hair));
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+  border-radius: calc(var(--lpm-radius) - 4px);
+}
+.lpm-fig figcaption {
+  margin-block-start: 0.6rem;
+  font: 500 0.95rem/1.45 var(--lpm-font);
+  color: var(--lpm-ink-2);
+}
+.lpm-fig figcaption b {
+  font-family: var(--lpm-font-num);
+  color: var(--lpm-ink);
+}
+
+/* ── SVG grammar. Put .lpm-svg on the <svg>; children take the roles below. ── */
+.lpm-svg {
+  fill: none;
+  stroke: var(--lpm-ink);
+  stroke-width: var(--lpm-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  font: 600 14px/1 var(--lpm-font-num);
+  font-variant-numeric: tabular-nums;
+}
+.lpm-svg text {
+  fill: var(--lpm-ink);
+  stroke: var(--lpm-surface);
+  stroke-width: 3px;
+  text-anchor: middle;
+  paint-order: stroke fill;
+}
+.lpm-svg text.lpm-label-on-c {
+  stroke: none;
+}
+.lpm-axis {
+  stroke: var(--lpm-ink);
+}
+.lpm-grid-line {
+  stroke: var(--lpm-grid);
+  stroke-width: var(--lpm-hair);
+}
+.lpm-tick {
+  stroke: var(--lpm-ink);
+  stroke-width: calc(var(--lpm-stroke) * 0.7);
+}
+.lpm-tick-major {
+  stroke-width: var(--lpm-stroke);
+}
+.lpm-svg .lpm-label-a {
+  fill: var(--lpm-a-ink);
+}
+.lpm-svg .lpm-label-b {
+  fill: var(--lpm-b-ink);
+}
+.lpm-svg .lpm-label-c {
+  fill: var(--lpm-c-ink);
+}
+.lpm-svg .lpm-label-x {
+  fill: var(--lpm-x-ink);
+}
+.lpm-svg .lpm-label-on-c {
+  fill: #fff;
+}
+/* Quantity fills, outlined in navy ink like every unit in the Atlas art: A teal, B amber, C navy, X dashed coral. */
+.lpm-a {
+  fill: var(--lpm-a-fill);
+  stroke: var(--lpm-ink);
+}
+.lpm-b {
+  fill: var(--lpm-b-fill);
+  stroke: var(--lpm-ink);
+}
+.lpm-c {
+  fill: var(--lpm-c);
+  stroke: var(--lpm-ink);
+}
+.lpm-x {
+  fill: var(--lpm-x-soft);
+  stroke: var(--lpm-x);
+  stroke-dasharray: 5 4;
+}
+.lpm-empty {
+  fill: var(--lpm-surface);
+  stroke: var(--lpm-ink);
+}
+.lpm-line-a {
+  stroke: var(--lpm-a);
+}
+.lpm-line-b {
+  stroke: var(--lpm-b-ink);
+}
+.lpm-line-c {
+  stroke: var(--lpm-c);
+}
+.lpm-line-x {
+  stroke: var(--lpm-x);
+}
+.lpm-jump {
+  stroke: var(--lpm-a-ink);
+  stroke-dasharray: var(--lpm-dash);
+}
+.lpm-point {
+  fill: var(--lpm-surface);
+  stroke: var(--lpm-ink);
+}
+.lpm-point.is-a {
+  fill: var(--lpm-a);
+}
+.lpm-point.is-b {
+  fill: var(--lpm-b);
+}
+.lpm-bracket {
+  stroke: var(--lpm-ink-2);
+  stroke-width: var(--lpm-hair);
+}
+/* Named figures set sensible defaults for the roles they use. */
+.lpm-numberline .lpm-axis {
+  stroke-width: var(--lpm-stroke);
+}
+.lpm-tape .lpm-a,
+.lpm-tape .lpm-b,
+.lpm-tape .lpm-c,
+.lpm-tape .lpm-x {
+  stroke-width: var(--lpm-stroke);
+  rx: 3px;
+}
+.lpm-frac .lpm-empty {
+  stroke-width: var(--lpm-stroke);
+}
+.lpm-coordinate .lpm-axis {
+  stroke-width: var(--lpm-stroke);
+}
+.lpm-placevalue .lpm-a,
+.lpm-placevalue .lpm-b,
+.lpm-placevalue .lpm-c {
+  stroke-width: var(--lpm-hair);
+}
+
+/* ── HTML helpers ── */
+.lpm-num {
+  font-family: var(--lpm-font-num);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1;
+}
+/* Display equation: precise, with the result marked in amber. */
+.lpm-equation {
+  display: block;
+  margin: 0.75rem 0;
+  font: 700 clamp(1.35rem, 1.1rem + 1.2vw, 2rem) / 1.2 var(--lpm-font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: var(--lpm-ink);
+}
+.lpm-equation mark {
+  background: linear-gradient(transparent 58%, var(--lpm-b) 58%);
+  color: inherit;
+  padding-inline: 0.12em;
+}
+/* Data table: ratio tables, input-output tables, frequency tables. First column is the row label. */
+.lpm-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  inline-size: 100%;
+  font: 600 1rem/1.3 var(--lpm-font-num);
+  font-variant-numeric: tabular-nums;
+  background: var(--lpm-surface);
+  border: 1px solid var(--lpm-line);
+  border-radius: var(--lpm-radius);
+  overflow: hidden;
+}
+.lpm-table caption {
+  caption-side: top;
+  text-align: start;
+  padding: 0.5rem 0.25rem;
+  font: 600 0.9rem/1.3 var(--lpm-font);
+  color: var(--lpm-ink-2);
+}
+.lpm-table th,
+.lpm-table td {
+  padding: 0.55rem 0.8rem;
+  text-align: center;
+  border-block-end: 1px solid var(--lpm-line);
+  border-inline-end: 1px solid var(--lpm-line);
+}
+.lpm-table :is(th, td):last-child {
+  border-inline-end: 0;
+}
+.lpm-table tr:last-child :is(th, td) {
+  border-block-end: 0;
+}
+.lpm-table thead th {
+  background: var(--lpm-c);
+  color: #fff;
+  font-weight: 700;
+}
+.lpm-table tbody th {
+  background: var(--lpm-c-soft);
+  color: var(--lpm-c-ink);
+  text-align: start;
+}
+.lpm-table .is-a {
+  background: var(--lpm-a-soft);
+  color: var(--lpm-a-ink);
+}
+.lpm-table .is-b {
+  background: var(--lpm-b-soft);
+  color: var(--lpm-b-ink);
+}
+/* The result cell: amber underline marks the answer in a ratio or input-output table. */
+.lpm-table .is-result {
+  background: var(--lpm-b-soft);
+  color: var(--lpm-ink);
+  box-shadow: inset 0 -3px 0 var(--lpm-b);
+}
+/* Worked example: numbered steps on a rail, the result in amber. */
+.lpm-worked {
+  counter-reset: lpm-step;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+.lpm-worked > li {
+  counter-increment: lpm-step;
+  position: relative;
+  padding-inline-start: 3rem;
+  min-block-size: 2.25rem;
+}
+.lpm-worked > li::before {
+  content: counter(lpm-step);
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 2.1rem;
+  block-size: 2.1rem;
+  border-radius: 50%;
+  background: var(--lpm-c);
+  color: #fff;
+  font: 700 0.95rem/1 var(--lpm-font-num);
+}
+.lpm-worked > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 1.02rem;
+  inset-block-start: 2.3rem;
+  inset-block-end: -0.8rem;
+  inline-size: 2px;
+  background: var(--lpm-line);
+}
+.lpm-worked > li.is-result::before {
+  background: var(--lpm-b);
+  color: var(--lpm-ink);
+  box-shadow: 0 0 0 2px var(--lpm-ink);
+}
+/* Vocabulary: the word, its Spanish twin and the meaning, as one ledger row. */
+.lpm-vocab {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.35fr) 1fr;
+  gap: 0.2rem 1.25rem;
+  padding: 0.8rem 1rem;
+  background: var(--lpm-surface);
+  border: 1px solid var(--lpm-line);
+  border-inline-start: 6px solid var(--lpm-a);
+  border-radius: 0 var(--lpm-radius) var(--lpm-radius) 0;
+}
+.lpm-vocab dt {
+  font: 700 1.1rem/1.25 var(--lpm-font-num);
+  color: var(--lpm-ink);
+}
+.lpm-vocab dt [lang="es"],
+.lpm-vocab .es {
+  display: block;
+  font: italic 600 0.98rem/1.3 var(--lpm-font-voice);
+  color: var(--lpm-a-ink);
+}
+.lpm-vocab dd {
+  margin: 0;
+  color: var(--lpm-ink-2);
+}
+/* Feedback and revision: icon + word + border, so right and "try again" never rely on colour. */
+.lpm-feedback {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 0.75rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--lpm-radius);
+  border: 2px solid var(--lpm-a);
+  background: var(--lpm-a-soft);
+  color: var(--lpm-ink);
+}
+.lpm-feedback::before {
+  content: "✓";
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+  border-radius: 50%;
+  background: var(--lpm-a);
+  color: #fff;
+  font: 800 1rem/1 var(--lpm-font-num);
+}
+.lpm-feedback.is-revise {
+  border-color: var(--lpm-b-ink);
+  border-style: dashed;
+  background: var(--lpm-b-soft);
+}
+.lpm-feedback.is-revise::before {
+  content: "↺";
+  background: var(--lpm-b-ink);
+}
+.lpm-feedback > :is(strong, b) {
+  font-family: var(--lpm-font-num);
+}
+
+@media (max-width: 520px) {
+  .lpm-vocab {
+    grid-template-columns: 1fr;
+  }
+  .lpm-table th,
+  .lpm-table td {
+    padding: 0.5rem 0.55rem;
+  }
+}
+@media (forced-colors: active) {
+  .lpm-fig,
+  .lpm-table,
+  .lpm-vocab,
+  .lpm-feedback {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+  .lpm-a,
+  .lpm-b,
+  .lpm-c {
+    fill: Canvas;
+  }
+}
+@media print {
+  .lpm-fig {
+    box-shadow: none;
+  }
+  .lpm-fig > svg {
+    background-image: none;
+  }
+}

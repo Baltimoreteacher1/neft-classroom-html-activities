@@ -7,6 +7,7 @@ import { h, s, table } from "./dom.js";
 import { median, quantile } from "./lab-stats.js";
 import { SCALE_RESET_YEAR } from "./rules.js";
 import { DOMAIN_COLORS } from "./charts2.js";
+import { evidenceKey } from "./domain-style.js";
 
 export const MIN_GROUP = 10;
 const LV_MIN = 1;
@@ -20,6 +21,7 @@ export function figure({ question, chart, reading, alt, note = null }) {
     { class: "pi-figure" },
     h("figcaption", { class: "pi-figure-q" }, question),
     chart,
+    evidenceKey({ compact: true }),
     h("p", { class: "pi-figure-reading" }, reading),
     note ? h("p", { class: "fine" }, note) : null,
     alt ? h("details", { class: "pi-more" }, h("summary", {}, "Show this as a table"), alt) : null,
@@ -186,7 +188,7 @@ export function distributionFigure({
 export function smallMultiplesFigure({
   question = "How is each student's Overall level changing?",
   series,
-  color = "#0b6e69",
+  color = "#17324d",
 }) {
   const years = [...new Set(series.flatMap((r) => r.points.map((p) => p.year)))].sort();
   const cell = (r) => {
@@ -305,36 +307,36 @@ export function fanFigure({
         width: bw,
         height: Math.max(2, y(b.lo) - y(b.hi)),
         rx: 4,
-        fill: "#0b6e69",
-        "fill-opacity": [0.14, 0.26, 0.42][i],
+        class: "pi-fan-band",
+        "fill-opacity": [0.14, 0.24, 0.4][i],
       }),
     ),
+  );
+  el.append(
+    s("text", { x: x(forecast.year) + bw / 2 + 6, y: y(bands[2].hi) - 22, "text-anchor": "end", class: "pi-lbl pi-lbl-range" }, "Forecast range:"),
+    s("text", { x: x(forecast.year) + bw / 2 + 6, y: y(bands[2].hi) - 7, "text-anchor": "end", class: "pi-lbl pi-lbl-range pi-lbl-note" }, "range, not a promise"),
   );
   if (last)
     el.append(
       s("path", {
         d: `M${x(last.year)},${y(last.value)} L${x(forecast.year)},${y(forecast.mean)}`,
-        class: "pi-target",
-        fill: "none",
-        "stroke-dasharray": "5 4",
-        stroke: "#0b6e69",
+        class: "pi-forecast-line",
       }),
     );
   let d = "";
   for (const p of history) if (p.value != null) d += `${d ? "L" : "M"}${x(p.year)},${y(p.value)} `;
-  el.append(s("path", { d, fill: "none", stroke: "#0b6e69", "stroke-width": 2.5 }));
+  el.append(s("path", { d, class: "pi-observed-line" }));
   for (const p of history)
     if (p.value != null)
-      el.append(s("circle", { cx: x(p.year), cy: y(p.value), r: 4, fill: "#0b6e69" }));
+      el.append(
+        s("circle", { cx: x(p.year), cy: y(p.value), r: 4.5, class: "pi-pt-dot is-observed" }, s("title", {}, `Observed ${p.year}: ${fmt(p.value)}`)),
+      );
   el.append(
-    s("circle", {
-      cx: x(forecast.year),
-      cy: y(forecast.mean),
-      r: 5,
-      fill: "#fff",
-      stroke: "#0b6e69",
-      "stroke-width": 2,
-    }),
+    s(
+      "circle",
+      { cx: x(forecast.year), cy: y(forecast.mean), r: 6, class: "pi-pt-dot is-model" },
+      s("title", {}, `Model estimate ${forecast.year}: ${fmt(forecast.mean)}`),
+    ),
   );
   const alt = table(
     "Forecast bands",
@@ -346,7 +348,7 @@ export function fanFigure({
   return figure({
     question,
     chart: el,
-    reading: `The dark dots are reported levels. The open circle is the validated model's estimate for ${forecast.year}, with bands for how likely it is to land there: the darkest band is the middle 50 percent, the lightest 95 percent. This is a range for planning, not a promise, and it is never used to decide services or placement.`,
+    reading: `The solid line with filled dots is observed, reported levels. The dashed line ending in an open ring is the validated model's estimate for ${forecast.year}, with hatched bands for how likely it is to land there: the darkest band is the middle 50 percent, the lightest 95 percent. This is a range for planning, not a promise, and it is never used to decide services or placement.`,
     alt,
     note: "Prediction bands include normal year-to-year variation. They are wider than a score's measurement-error band.",
   });
@@ -387,7 +389,7 @@ export function goalProgressFigure({
         x2: x(now),
         y1: 34,
         y2: 34,
-        stroke: "#0b6e69",
+        stroke: "#17324d",
         "stroke-width": 6,
         "stroke-linecap": "round",
       }),
@@ -399,11 +401,11 @@ export function goalProgressFigure({
         cy: 34,
         r: 6,
         fill: "#fff",
-        stroke: "#0b6e69",
+        stroke: "#17324d",
         "stroke-width": 2.5,
       }),
     );
-  if (now != null) el.append(s("circle", { cx: x(now), cy: 34, r: 7, fill: "#0b6e69" }));
+  if (now != null) el.append(s("circle", { cx: x(now), cy: 34, r: 7, fill: "#17324d" }));
   if (target != null)
     el.append(
       s("path", { d: `M${x(target)},22 L${x(target)},46`, stroke: "#9a4a0b", "stroke-width": 3 }),

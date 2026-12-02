@@ -578,3 +578,43 @@ kbd {
     white-space: nowrap;
   }
 }
+
+/* ══ Language Atlas: comfort sheet (LAB-ACT, 2026-12-01) ═══════════════════════════════════════════════════════
+   Presentation only: the same four-square ribbon, display heading and stacked-paper options as the practice rooms. */
+.comfort-sheet {
+  position: relative;
+  padding-block-start: calc(var(--s-5) + 8px);
+}
+.comfort-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--harbor-800, #17324d) 0 25%,
+    var(--listen-bright, #1fa6a2) 25% 50%,
+    var(--speak-bright, #f2765a) 50% 75%,
+    var(--write-bright, #f2c15b) 75%
+  );
+}
+.cm-head h2 {
+  font-family: var(--font-display-atlas, var(--font-display));
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.cm-opt,
+.cm-theme,
+.cm-size,
+.cm-switch {
+  border-radius: 12px;
+  box-shadow: var(--paper-step, 0 3px 0 rgb(23 50 77 / 10%));
+}
+.cm-group > h3,
+.cm-group > legend {
+  font-family: var(--font-display-atlas, var(--font-display));
+  letter-spacing: -0.01em;
+}
+.cm-close {
+  box-shadow: var(--paper-step, 0 3px 0 rgb(23 50 77 / 10%));
+}

@@ -37,6 +37,10 @@ export function html(strings, ...values) {
   return raw(out);
 }
 
+/** i18n helper: an element whose text is swapped by site.js when the interface language changes. */
+export const t = (key, en, tag = "span", attrs = "") =>
+  raw(`<${tag} data-i18n="${key}"${attrs ? ` ${attrs}` : ""}>${esc(en)}</${tag}>`);
+
 export const slugify = (s) =>
   String(s)
     .toLowerCase()

@@ -6,7 +6,7 @@ import { bandDomains, loadDomain, loadIndex, ordered } from "../content.js";
 import { activityStatus } from "../practice-plan.js";
 import { loadRecord } from "../store.js";
 import { i18nFor } from "../i18n.js";
-import { ART, BASE, DOMAIN_META, TIERS, bandLabel, html, icon } from "../util.js";
+import { BASE, DOMAIN_META, TIERS, bandLabel, html, icon } from "../util.js";
 import { tierFor } from "./home.js";
 import { bandLabelEs, isEarlyBand } from "../bands.js";
 import { GAMES } from "../games/registry.js";
@@ -122,8 +122,9 @@ export async function render(ctx) {
     return html`<li class="act-row is-${status}">
       <a href="${activityHref(domain, level, a.id)}">
         <span class="act-status" aria-hidden="true">${status === "done" ? icon("check") : status === "tried" ? icon("pin") : ""}</span>
+        <span class="act-glyph" aria-hidden="true">${icon(meta.icon)}</span>
         <span class="act-title">${a.title}</span>
-        <span class="act-meta">${TYPE_LABEL[a.type] ? T(TYPE_LABEL[a.type], TYPE_LABEL_ES[a.type]) : ""} · ${a.time || ""}${band === "6-8" && gradesLabel(a.grades) ? html` · ${T(...gradesLabel(a.grades))}` : ""}</span>
+        <span class="act-meta">${TYPE_LABEL[a.type] ? html`<span class="act-type">${T(TYPE_LABEL[a.type], TYPE_LABEL_ES[a.type])}</span> ` : ""}${a.time ? html`<span class="act-time">${a.time}</span> ` : ""}${band === "6-8" && gradesLabel(a.grades) ? html`<span class="act-grade">${T(...gradesLabel(a.grades))}</span>` : ""}</span>
         <span class="visually-hidden"
           >${status === "done" ? T("(done)", "(hecha)") : status === "tried" ? T("(started)", "(empezada)") : ""}</span
         >
@@ -137,10 +138,10 @@ export async function render(ctx) {
         [S("Lab", "Laboratorio"), `${BASE}/`],
         [S(meta.room, ROOM_ES[domain]), null],
       ])}
-      <section class="room-hero d-${domain.toLowerCase()}">
+      <section class="room-hero atlas-fold d-${domain.toLowerCase()}">
         <div class="room-hero-copy">
           <p class="eyebrow">${T(`${bandLabel(band)}${tier ? ` · ${tier.name} support` : ""}`, `${bandEs(band)}${tier ? ` · apoyo: ${tier.es}` : ""}`)}</p>
-          ${STUDIO_NAME[domain] ? html`<p class="room-studio">${T(...STUDIO_NAME[domain])}</p>` : ""}
+          ${STUDIO_NAME[domain] ? html`<p class="room-studio"><span class="room-studio-mark" aria-hidden="true">${icon(meta.icon)}</span>${T(...STUDIO_NAME[domain])}</p>` : ""}
           <h1 tabindex="-1">${T(meta.room, ROOM_ES[domain])}</h1>
           <p class="lead">${L.info?.headline || L.studentGoal || data.description}</p>
           ${band === "6-8" && domain !== "Model-Test" ? gradeFocusHTML(I, focus, { counts: focusCounts }) : ""}
@@ -151,7 +152,7 @@ export async function render(ctx) {
           </a>
         </div>
         <div class="room-hero-art">
-          <img src="${ART}/domain-${domain === "Model-Test" ? "reading" : domain.toLowerCase()}.svg" width="480" height="360" alt="" decoding="async" />
+          <img src="${BASE}/pictures/atlas/scene-${domain === "Model-Test" ? "reading" : domain.toLowerCase()}.svg" width="1200" height="520" alt="" decoding="async" />
           <div class="room-hero-progress">
             ${ringHTML(doneCount, list.length, { size: 64, label: S(`${doneCount} of ${list.length} done`, `${doneCount} de ${list.length} hechas`) })}
             <p><strong>${T(`${doneCount} of ${list.length}`, `${doneCount} de ${list.length}`)}</strong><span>${T("activities done at this level", "actividades hechas en este nivel")}</span></p>
@@ -164,7 +165,7 @@ export async function render(ctx) {
         ${strands.map((c) => {
           const acts = c.activityIds.map((id) => byId.get(id)).filter(Boolean);
           const n = acts.filter((a) => done.has(a.id)).length;
-          return html`<details class="strand" ${strands.length <= 2 ? "open" : ""}>
+          return html`<details class="strand" style="--done:${acts.length ? n / acts.length : 0}" ${strands.length <= 2 ? "open" : ""}>
             <summary>
               <span class="strand-title">${c.es ? T(c.title, c.es) : c.title}</span
               ><span class="strand-count">${n}/${acts.length}</span>

@@ -1,0 +1,283 @@
+// The ACCESS Guide and the About pages: an editorial, chaptered guide with a sticky chapter rail, and short
+// editorial articles. Chapter bodies are the same plain-language text as before; only their frame changed.
+import { sectionHead } from "./atlas.mjs";
+import { onPageDisclaimer } from "./practice.mjs";
+import { html, LEVEL_NAMES, raw, slugify } from "./util.mjs";
+
+const approx = () =>
+  html`<span class="approx" title="Checked against public sources on 2026-11-27, but not confirmed word for word. See Sources.">approximate</span>`;
+
+function whatIsAccess() {
+  return html`<div class="at-chapter prose">
+<h2>The four skills (domains)</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Domain</th><th scope="col">How it works online</th><th scope="col">"Up to" time ${approx()}</th></tr></thead><tbody>
+<tr><td>Listening</td><td>Students listen to academic conversations and answer questions ${approx()}. Scored by the test platform. The test adjusts to the student's answers.</td><td>65 min</td></tr>
+<tr><td>Reading</td><td>Students read academic texts and answer questions ${approx()}. Scored by the platform; adjusts to the student's answers.</td><td>60 min</td></tr>
+<tr><td>Speaking</td><td>A virtual test administrator gives tasks. Students record answers with a headset microphone. Trained raters score them. Tasks are aimed at levels 1, 3 and 5.</td><td>50 min</td></tr>
+<tr><td>Writing</td><td>Grades 1–3 write by hand; grades 4–12 type by default. Trained raters score the writing.</td><td>90 min</td></tr>
+</tbody></table></div>
+<p>The test is untimed. The times above are the most a session is planned to take; most students finish sooner, and times vary by tier.</p>
+<h2>Grade-level clusters</h2>
+<p>The online test is given in clusters: grade 1, grades 2–3, grades 4–5, grades 6–8 and grades 9–12. <strong>Grade 3 is in the 2–3 cluster.</strong> Kindergarten has its own paper test given one-on-one. Practice on this site follows the same clusters: <a href="/practice/grades-2-3/">2–3</a>, <a href="/practice/grades-4-5/">4–5</a>, <a href="/practice/grades-6-8/">6–8</a>.</p>
+<h2>Proficiency levels</h2>
+<ol>${LEVEL_NAMES.slice(1).map((n) => html`<li><strong>${n}</strong></li>`)}</ol>
+<p>Scores are reported to one decimal, from 1.0 to 6.0. The whole number is the level; the decimal shows progress inside it.</p>
+<h2>Composite scores</h2>
+<ul><li><strong>Oral language</strong>: 50% Listening + 50% Speaking</li><li><strong>Literacy</strong>: 50% Reading + 50% Writing</li><li><strong>Comprehension</strong>: 70% Reading + 30% Listening</li><li><strong>Overall</strong>: 35% Reading + 35% Writing + 15% Listening + 15% Speaking</li></ul>
+<p>WIDA computes composites from scale scores. The <a href="/tools/score-interpreter/">Score Interpreter</a> estimates them from proficiency levels.</p>
+<div class="note amber"><p><strong>2025–26 change.</strong> WIDA held a standard-setting in July 2026. Scale scores from 2025–26 are a new baseline, and WIDA advises using 2025–26 proficiency levels with caution. ${approx()}</p></div>
+<h2>Maryland</h2>
+<p>Maryland has been a WIDA member since 2011. Its exit criterion is an Overall proficiency level of 4.5 or higher on WIDA ACCESS (checked 2026-11-27). Districts apply state rules; check with your district's English learner office.</p>
+<p class="muted">Sources and the date each fact was checked are listed in the site's <a href="/about/#sources">sources note</a>.</p>
+${onPageDisclaimer()}
+</div>`;
+}
+
+function scoresGuide() {
+  const meaning = [
+    "Uses pictures, gestures and single words to understand and share simple ideas.",
+    "Uses short phrases and simple sentences about familiar topics, with support.",
+    "Uses connected sentences about school topics; errors may still affect meaning sometimes.",
+    "Uses detailed, connected language on most school topics, with occasional errors.",
+    "Uses academic language close to grade-level peers, with minor gaps in precision.",
+    "Uses English across school topics at the level the test measures; ready for grade-level work without language support.",
+  ];
+  return html`<div class="at-chapter prose">
+<h2>What each level means</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Level</th><th scope="col">In plain words (our wording)</th></tr></thead><tbody>
+${meaning.map((m, i) => html`<tr><td><strong>${i + 1} · ${LEVEL_NAMES[i + 1]}</strong></td><td>${m}</td></tr>`)}
+</tbody></table></div>
+<p>These descriptions are original summaries written for this site, not WIDA's official descriptors.</p>
+<h2>Reading the numbers</h2>
+<ul><li>A score of <strong>3.6</strong> in Reading means level 3 (Developing), more than halfway toward level 4.</li><li>Look at the <strong>lowest domain</strong>: it usually shows where to focus instruction.</li><li>Compare <strong>Oral</strong> and <strong>Literacy</strong>: a big gap often means a student talks more easily than they read and write, or the other way around.</li></ul>
+<p><a class="btn" href="/tools/score-interpreter/">Open the Score Interpreter</a></p>
+${onPageDisclaimer()}
+</div>`;
+}
+
+function testDayGuide() {
+  return html`<div class="at-chapter prose">
+<h2>Two weeks before</h2><ul><li>Check every headset and microphone with the <a href="/tools/readiness-kit/">Readiness Kit</a>.</li><li>Let students record and play back their own voice so the speaking test is not a surprise.</li><li>Walk through a practice test screen together.</li><li>Send the family letter in English and Spanish.</li></ul>
+<h2>The week of the test</h2><ul><li>Practice one short set in each skill: <a href="/practice/">Practice</a>.</li><li>Remind students the test is untimed and shows growth, not a grade.</li><li>Post the schedule and keep routines calm.</li></ul>
+<h2>On the day</h2><ul><li>Start with a 2-minute breathing or stretch break.</li><li>Tell students: try every question; it is fine if some are hard, because the test adjusts.</li><li>Celebrate effort afterward, not scores.</li></ul>
+<p><a class="btn" href="/tools/readiness-kit/">Open the Readiness Kit</a></p>
+${onPageDisclaimer()}
+</div>`;
+}
+
+function familiesGuide() {
+  const two = (en, es) =>
+    html`<div class="at-bilingual"><div class="panel" lang="en"><p class="at-lang" aria-hidden="true">English</p>${en}</div><div class="panel" lang="es"><p class="at-lang" aria-hidden="true">Español</p>${es}</div></div>`;
+  return html`<div class="at-chapter prose">
+<section class="section"><h2>What is the test? · <span lang="es">¿Qué es la prueba?</span></h2>
+${two(
+  html`<p>Every year, students who are learning English take a test called WIDA ACCESS. It checks listening, reading, speaking and writing in English for school. It is not a grade, and it does not decide if your child passes.</p>`,
+  html`<p>Cada año, los estudiantes que aprenden inglés toman una prueba llamada WIDA ACCESS. Mide cómo escuchan, leen, hablan y escriben en inglés para la escuela. No es una calificación y no decide si su hijo o hija aprueba el año.</p>`,
+)}</section>
+<section class="section"><h2>What do the scores mean? · <span lang="es">¿Qué significan los puntajes?</span></h2>
+${two(
+  html`<p>Scores go from 1 to 6. Higher numbers mean more English for school. In Maryland, a student with an Overall score of 4.5 or higher can leave English learner services. Ask the teacher what your child's scores mean.</p>`,
+  html`<p>Los puntajes van del 1 al 6. Un número más alto significa más inglés para la escuela. En Maryland, un estudiante con un puntaje general de 4.5 o más puede salir de los servicios para estudiantes de inglés. Pregunte al maestro qué significan los puntajes de su hijo o hija.</p>`,
+)}</section>
+<section class="section"><h2>How can I help at home? · <span lang="es">¿Cómo puedo ayudar en casa?</span></h2>
+${two(
+  html`<ul><li>Talk with your child every day, in your home language. Strong home language helps English.</li><li>Ask about school: "What did you learn? Why?"</li><li>Read together, in any language, for 15 minutes.</li><li>Practice together on this site. Nothing is recorded or sent.</li></ul>`,
+  html`<ul><li>Hable con su hijo o hija todos los días en su idioma. Un idioma fuerte en casa ayuda con el inglés.</li><li>Pregunte por la escuela: "¿Qué aprendiste? ¿Por qué?"</li><li>Lean juntos 15 minutos, en cualquier idioma.</li><li>Practiquen juntos en este sitio. No se graba ni se envía nada.</li></ul>`,
+)}
+<p class="btn-row section"><a class="btn" href="/practice/">Practice together · Practicar juntos</a> <a class="btn secondary" href="/access-practice-lab/family-start">Family activities · Actividades para familias</a></p></section>
+<section class="section"><h2>Questions to ask the teacher · <span lang="es">Preguntas para el maestro</span></h2>
+${two(
+  html`<ul><li>When is my child's test?</li><li>What are my child's strongest and weakest skills?</li><li>How can I help with the weakest skill?</li></ul>`,
+  html`<ul><li>¿Cuándo es la prueba de mi hijo o hija?</li><li>¿Cuáles son sus destrezas más fuertes y más débiles?</li><li>¿Cómo puedo ayudar con la destreza más débil?</li></ul>`,
+)}</section>
+<p class="muted">Spanish on this page is a draft awaiting review by a native speaker. <span lang="es">El español de esta página es un borrador pendiente de revisión.</span></p>
+${onPageDisclaimer()}
+</div>`;
+}
+
+export const CHAPTERS = [
+  {
+    key: "what-is-access",
+    href: "/access-guide/what-is-access/",
+    title: "What WIDA ACCESS is",
+    blurb:
+      "Who takes it, the four skills, grade clusters, levels 1–6 and how the online test works.",
+    lede: "WIDA ACCESS (formerly ACCESS for ELLs) is the yearly English language proficiency test that multilingual learners take in WIDA member states, including Maryland. It measures how a student uses English for school in four skills.",
+    body: whatIsAccess,
+  },
+  {
+    key: "scores",
+    href: "/access-guide/scores/",
+    title: "Reading a score report",
+    blurb: "Domain levels, composite scores and what they mean, in plain language.",
+    lede: "A score report shows a proficiency level for each skill and four composite scores. Here is what each part means, in plain language.",
+    body: scoresGuide,
+  },
+  {
+    key: "test-day",
+    href: "/access-guide/test-day/",
+    title: "Getting ready for test day",
+    blurb: "Device checks, a practice test screen and calm test-day routines.",
+    lede: "Most test-day problems are not about English. They are about headsets, nerves and not knowing the buttons. A little practice fixes all three.",
+    body: testDayGuide,
+  },
+  {
+    key: "families",
+    href: "/access-guide/families/",
+    title: "For families · Para familias",
+    blurb: "What the test is and how to help at home, in English and Spanish.",
+    lede: html`What the WIDA ACCESS test is and how you can help, in English and Spanish. <span lang="es">Qué es la prueba WIDA ACCESS y cómo puede ayudar, en inglés y en español.</span>`,
+    body: familiesGuide,
+  },
+];
+
+export const chapterHero = (ch, i) => ({
+  eyebrow: `ACCESS Guide · ${i + 1} / ${CHAPTERS.length}`,
+  title: [ch.title],
+  size: "lg",
+  lede: ch.lede,
+  mini: true,
+});
+
+export const guideHero = () => ({
+  size: "lg",
+  eyebrow: { t: "ACCESS Guide", k: "nav.guide" },
+  title: [
+    { t: "Plain-language help with the", k: "at.guide.h1a" },
+    { t: "ACCESS", em: true, k: "at.guide.h1b" },
+    { t: "test.", k: "at.guide.h1c" },
+  ],
+  lede: {
+    t: "For teachers, students and families: what the WIDA ACCESS English language proficiency test is, how to read a score report, and how to get ready.",
+    k: "at.guide.lede",
+  },
+  scene: "scene-families",
+});
+
+/** Adds ids to the h2s of a chapter and returns them, so the rail can list the sections of the page you are on. */
+function outline(bodyHtml) {
+  const items = [];
+  const out = String(bodyHtml).replace(/<h2>(.*?)<\/h2>/g, (_, inner) => {
+    const label = inner.replace(/<[^>]+>/g, "").trim();
+    const id = slugify(label).slice(0, 40) || `s${items.length}`;
+    items.push([id, label]);
+    return `<h2 id="${id}">${inner}</h2>`;
+  });
+  return { out, items };
+}
+
+/** The sticky chapter rail beside every chapter: the four chapters, and the sections of the one you are reading. */
+export function guideShell(key, bodyHtml) {
+  const { out, items } = outline(bodyHtml);
+  const i = CHAPTERS.findIndex((c) => c.key === key);
+  const prev = CHAPTERS[i - 1];
+  const next = CHAPTERS[i + 1];
+  const pager = (c, dir) =>
+    c
+      ? html`<a class="at-pager-link at-pager-${dir}" href="${c.href}"><span>${dir === "prev" ? "Previous chapter" : "Next chapter"}</span><strong>${c.title}</strong></a>`
+      : "";
+  return html`<div class="wrap at-guide">
+<nav class="at-rail" aria-label="ACCESS Guide chapters">
+  <p class="at-rail-title"><span class="atlas-quad" aria-hidden="true"><i></i><i></i><i></i><i></i></span> ACCESS Guide</p>
+  <ol class="at-rail-list">${CHAPTERS.map(
+    (c, n) =>
+      html`<li><a href="${c.href}"${c.key === key ? raw(' aria-current="page"') : ""}><span class="at-rail-n">${n + 1}</span>${c.title}</a>${
+        c.key === key && items.length
+          ? html`<ol class="at-rail-sub">${items.map(([id, label]) => html`<li><a href="#${id}">${label}</a></li>`)}</ol>`
+          : ""
+      }</li>`,
+  )}</ol>
+</nav>
+<div class="at-guide-body">
+${raw(out)}
+<nav class="at-pager no-print" aria-label="Chapters">${pager(prev, "prev")}${pager(next, "next")}</nav>
+</div>
+</div>`;
+}
+
+const TONES = ["sky", "warm", "blush", "deep"];
+export function guideHome() {
+  return html`<div class="wrap at-main">
+<section class="at-section" aria-labelledby="chapters">
+${sectionHead({ id: "chapters", eyebrow: { t: "Four chapters", k: "at.guide.chapters" }, title: { t: "Read in order, or jump to what you need", k: "at.guide.order" } })}
+<ol class="at-chapters">${CHAPTERS.map(
+    (c, i) => html`<li class="at-chapter-card at-chapter-card--${TONES[i]}">
+  <span class="at-chapter-n" aria-hidden="true">${i + 1}</span>
+  <div><h3><a class="at-stretch" href="${c.href}">${c.title}</a></h3><p>${c.blurb}</p><p class="at-go"><span data-i18n="at.read">Read chapter</span> <span aria-hidden="true">→</span></p></div>
+</li>`,
+  )}</ol></section>
+${onPageDisclaimer()}
+</div>`;
+}
+
+/* ---------- about ---------- */
+export const aboutHero = () => ({
+  size: "lg",
+  eyebrow: { t: "About", k: "nav.about" },
+  title: [
+    { t: "English for school,", k: "at.about.h1a" },
+    { t: "made with care", em: true, k: "at.about.h1b" },
+    { t: "by a teacher.", k: "at.about.h1c" },
+  ],
+  lede: {
+    t: "The Language Page helps multilingual learners use English for school, and helps their teachers plan for it.",
+    k: "at.about.lede",
+  },
+  scene: "aud-esol-teacher",
+});
+
+const sec = (title, inner, id) =>
+  html`<section class="at-art-sec"${id ? raw(` id="${id}"`) : ""}><h2>${title}</h2><div class="at-art-body">${inner}</div></section>`;
+
+export function about() {
+  return html`<div class="wrap at-main at-article">
+<ul class="at-facts">
+<li><strong data-i18n="at.about.f1">Free and private</strong><span data-i18n="at.about.f1t">No accounts and no data collection.</span></li>
+<li><strong data-i18n="at.about.f2">Original</strong><span data-i18n="at.about.f2t">Every practice item, frame and activity is written for this site.</span></li>
+<li><strong data-i18n="at.about.f3">Independent</strong><span data-i18n="at.about.f3t">Not an official WIDA product.</span></li>
+</ul>
+${sec("Mission", html`<blockquote class="at-pull"><p data-i18n="at.about.mission">Every student who is learning English deserves practice that is free, calm and respectful, and every teacher deserves tools that save time instead of adding work.</p></blockquote><p data-i18n="at.about.missionRest">The Language Page offers both, for grades 3–8, with no accounts and no data collection.</p>`)}
+${sec("Who makes it", html`<p>The site is built by a Grade 6 math and ESOL teacher in Baltimore City Public Schools and is powered by <strong>EduWonderLab</strong>. Every practice item, frame and activity is original, written for this site.</p>`)}
+${sec("What it is not", html`<p>The Language Page is not an official WIDA product and does not use WIDA test items. Practice here is modeled on the general style of the test, so students know what to expect, and aligned to the WIDA ELD Standards Framework, 2020 Edition.</p>`)}
+${sec("Sources", html`<p>Facts about WIDA ACCESS on this site were checked against WIDA's public pages and state documents on 2026-11-27. Anything not confirmed word for word is marked <span class="approx">approximate</span>, and standard codes not yet checked against the official source are marked <span class="approx">[VERIFY]</span>.</p>`, "sources")}
+${sec("Contact", html`<p>This site has no public email address or feedback form, because it collects nothing from visitors. Teachers in Baltimore City can reach the team through their ESOL office.</p>`, "contact")}
+${sec("Also on this site", html`<ul><li><a href="/access-practice-lab/">The ACCESS Practice Lab</a>: hundreds more activities and practice tests.</li><li><a href="/access-teacher/">Teacher Hub</a>: class codes, WIDA data and practice tests.</li><li><a href="/about/how-we-make-this/">How we make this</a>: methodology, review status and AI use.</li><li><a href="/access-practice-lab/method">How the Practice Lab works</a>.</li></ul>`)}
+${onPageDisclaimer()}
+</div>`;
+}
+
+export const privacyHero = () => ({
+  eyebrow: "About",
+  title: ["Privacy"],
+  size: "lg",
+  lede: "Short version: the practice pages and teacher tools on The Language Page do not collect anything about students or teachers. Everything stays on your device.",
+  mini: true,
+});
+export function privacy() {
+  return html`<div class="wrap at-main at-article">
+${sec("What we collect", html`<p><strong>Nothing about you.</strong> There are no accounts, no sign-ups, no advertising and no third-party trackers. The pages in Practice, Teacher Tools, Content + Language and the ACCESS Guide never send what you type, choose or record to any server.</p>`)}
+${sec("What stays on your device", html`<ul><li>Display settings (text size, colors, font) and your language choice.</li><li>Drafts in the teacher tools, so you can come back to them.</li><li>Speaking recordings exist only in the open page. They are never uploaded. If you want to keep one, use Download.</li></ul><p>These are stored in your browser's local storage. To remove them, clear this site's data in your browser settings.</p>`)}
+${sec("Share links", html`<p>A Game Maker share link holds the whole game inside the link itself. Nothing is stored on our server. Anyone with the link can open the game, so do not put student names in games.</p>`)}
+${sec("Scores", html`<p>The Score Interpreter works entirely in your browser. Nothing you enter is transmitted. Use initials or IDs, never full names.</p>`)}
+${sec("Children's privacy", html`<p>Because these pages collect no personal information, students can use them without an account and without sharing anything about themselves.</p>`)}
+${sec("The rest of the site", html`<p>Some other areas, such as the Teacher Hub's class features, have their own privacy notes. See the <a href="/access-practice-lab/privacy">Practice Lab privacy page</a> for those.</p>`)}
+${onPageDisclaimer()}
+</div>`;
+}
+
+export const accessibilityHero = () => ({
+  eyebrow: "About",
+  title: ["Accessibility"],
+  size: "lg",
+  lede: "We aim for WCAG 2.2 level AA on every page in Practice, Teacher Tools, Content + Language and the ACCESS Guide.",
+  mini: true,
+});
+export function accessibility() {
+  return html`<div class="wrap at-main at-article">
+${sec("Built in on every page", html`<ul><li>Full keyboard use, visible focus, skip link and clear landmarks.</li><li><strong>Display</strong> button: text size, light, dark and high-contrast colors, a reading-friendly font, roomy spacing and a line-focus ruler.</li><li>Read-aloud with the device voice: read a whole page, or turn on "tap a sentence to hear it". Choose the voice and speed.</li><li>Transcripts for every listening passage, and captions are not needed because no audio files are used.</li><li>Large touch targets, no autoplay, no flashing, and reduced motion when your device asks for it.</li><li>An English and Spanish interface.</li></ul>`)}
+${sec("How we check", html`<p>Every page is tested with automated tools (axe-core and Lighthouse) and in a real browser at phone, tablet and desktop sizes before it is published. Automated tests find only part of the problems that real users meet.</p>`)}
+${sec("Known limits", html`<ul><li>Read-aloud depends on the voices your device has. Some school devices have only one voice.</li><li>A screen-reader review by a person (NVDA and VoiceOver) has not been done yet.</li><li>Spanish interface text has not yet been reviewed by a native speaker.</li></ul>`)}
+${sec("Report a problem", html`<p>If something does not work for you, tell your teacher or school ESOL office so they can pass it on. We fix accessibility problems first.</p>`)}
+${onPageDisclaimer()}
+</div>`;
+}

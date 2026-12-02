@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en" data-lpm="demo">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Math conventions · Language Atlas</title>
+    <!-- Reference sheet for math/lp-atlas/lp-math.css. Served by a local server rooted at the repo (not shipped). -->
+    <link
+      rel="stylesheet"
+      href="/assets/fonts/inter-jetbrains-mono-plus-jakarta-sans-source-serif-4-lp.css"
+    />
+    <link rel="stylesheet" href="/math/lp-atlas/lp-math.css" />
+    <style>
+      body {
+        margin: 0;
+        background: #f7f4ec;
+        color: #17324d;
+        font:
+          400 1rem/1.5 "Inter",
+          system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 2rem 1rem 4rem;
+      }
+      h1 {
+        font:
+          700 clamp(2rem, 1.2rem + 3vw, 3rem)/1.05 "Plus Jakarta Sans",
+          sans-serif;
+        letter-spacing: -0.03em;
+        margin: 0 0 0.5rem;
+      }
+      h2 {
+        font:
+          700 1.25rem/1.2 "Plus Jakarta Sans",
+          sans-serif;
+        margin: 2rem 0 0.75rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+        gap: 1.25rem;
+      }
+      .keys {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin: 1rem 0;
+        padding: 0;
+        list-style: none;
+      }
+      .keys li {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+      }
+      .keys svg {
+        inline-size: 2.2rem;
+        block-size: 1.4rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p style="margin: 0; font-weight: 600; color: #0a5f66">Language Atlas · Math</p>
+      <h1>One stroke, one tick rule, three colours.</h1>
+      <p style="max-width: 62ch">
+        Structure is navy ink at one weight. Teal is the first quantity or part, amber the second,
+        navy the whole or result, dashed coral a difference. Every colour also has a shape or a
+        label, so none carries meaning alone.
+      </p>
+      <ul class="keys" aria-label="Colour key">
+        <li>
+          <svg class="lpm-svg" viewBox="0 0 36 22" aria-hidden="true">
+            <rect class="lpm-a" x="2" y="2" width="32" height="18" /></svg
+          >A, first quantity or part
+        </li>
+        <li>
+          <svg class="lpm-svg" viewBox="0 0 36 22" aria-hidden="true">
+            <rect class="lpm-b" x="2" y="2" width="32" height="18" /></svg
+          >B, second quantity
+        </li>
+        <li>
+          <svg class="lpm-svg" viewBox="0 0 36 22" aria-hidden="true">
+            <rect class="lpm-c" x="2" y="2" width="32" height="18" /></svg
+          >C, whole or result
+        </li>
+        <li>
+          <svg class="lpm-svg" viewBox="0 0 36 22" aria-hidden="true">
+            <rect class="lpm-x" x="2" y="2" width="32" height="18" /></svg
+          >X, difference
+        </li>
+      </ul>
+
+      <h2>Figures</h2>
+      <div class="grid">
+        <figure class="lpm-fig">
+          <svg
+            class="lpm-svg lpm-numberline"
+            viewBox="0 0 400 150"
+            role="img"
+            aria-labelledby="nl-t"
+          >
+            <title id="nl-t">Number line from 0 to 10 with a jump of 3 from 4 to 7</title>
+            <line class="lpm-axis" x1="20" y1="90" x2="380" y2="90" />
+            <g class="lpm-tick">
+              <line x1="20" y1="85" x2="20" y2="95" />
+              <line x1="56" y1="85" x2="56" y2="95" />
+              <line x1="92" y1="85" x2="92" y2="95" />
+              <line x1="128" y1="85" x2="128" y2="95" />
+              <line x1="164" y1="85" x2="164" y2="95" />
+              <line x1="200" y1="85" x2="200" y2="95" />
+              <line x1="236" y1="85" x2="236" y2="95" />
+              <line x1="272" y1="85" x2="272" y2="95" />
+              <line x1="308" y1="85" x2="308" y2="95" />
+              <line x1="344" y1="85" x2="344" y2="95" />
+              <line x1="380" y1="85" x2="380" y2="95" />
+            </g>
+            <g class="lpm-tick lpm-tick-major">
+              <line x1="20" y1="80" x2="20" y2="100" />
+              <line x1="200" y1="80" x2="200" y2="100" />
+              <line x1="380" y1="80" x2="380" y2="100" />
+            </g>
+            <text x="20" y="124">0</text>
+            <text x="200" y="124">5</text>
+            <text x="380" y="124">10</text>
+            <path class="lpm-jump" d="M164 82 C 164 40, 272 40, 272 82" />
+            <text class="lpm-label-a" x="218" y="40">+3</text>
+            <circle class="lpm-point" cx="164" cy="90" r="7" />
+            <circle class="lpm-point is-a" cx="272" cy="90" r="7" />
+          </svg>
+          <figcaption>
+            <b>Number line.</b> Major ticks every 5, minor every 1; a dashed teal jump shows the
+            change.
+          </figcaption>
+        </figure>
+        <figure class="lpm-fig">
+          <svg class="lpm-svg lpm-tape" viewBox="0 0 400 150" role="img" aria-labelledby="tp-t">
+            <title id="tp-t">Tape diagram: 3 units of A and 5 units of B make a total of 24</title>
+            <g>
+              <rect class="lpm-a" x="20" y="40" width="45" height="44" />
+              <rect class="lpm-a" x="65" y="40" width="45" height="44" />
+              <rect class="lpm-a" x="110" y="40" width="45" height="44" />
+              <rect class="lpm-b" x="155" y="40" width="45" height="44" />
+              <rect class="lpm-b" x="200" y="40" width="45" height="44" />
+              <rect class="lpm-b" x="245" y="40" width="45" height="44" />
+              <rect class="lpm-b" x="290" y="40" width="45" height="44" />
+              <rect class="lpm-b" x="335" y="40" width="45" height="44" />
+            </g>
+            <text x="42" y="68">3</text>
+            <text x="87" y="68">3</text>
+            <text x="132" y="68">3</text>
+            <text x="177" y="68">3</text>
+            <text x="222" y="68">3</text>
+            <text x="267" y="68">3</text>
+            <text x="312" y="68">3</text>
+            <text x="357" y="68">3</text>
+            <path class="lpm-bracket" d="M20 100v8h360v-8" />
+            <rect class="lpm-c" x="150" y="114" width="100" height="28" rx="6" />
+            <text class="lpm-label-on-c" x="200" y="133">total 24</text>
+          </svg>
+          <figcaption>
+            <b>Tape.</b> Equal units outlined in ink; the bracket and navy tag name the whole.
+          </figcaption>
+        </figure>
+        <figure class="lpm-fig">
+          <svg class="lpm-svg lpm-frac" viewBox="0 0 400 150" role="img" aria-labelledby="fr-t">
+            <title id="fr-t">
+              Fraction bar cut into 4 equal parts with 3 shaded: three fourths
+            </title>
+            <rect class="lpm-a" x="40" y="44" width="80" height="52" />
+            <rect class="lpm-a" x="120" y="44" width="80" height="52" />
+            <rect class="lpm-a" x="200" y="44" width="80" height="52" />
+            <rect class="lpm-empty" x="280" y="44" width="80" height="52" />
+            <text x="80" y="76">1/4</text>
+            <text x="160" y="76">1/4</text>
+            <text x="240" y="76">1/4</text>
+            <text x="320" y="76">1/4</text>
+            <text class="lpm-label-a" x="160" y="124">3/4 of the bar is shaded</text>
+          </svg>
+          <figcaption>
+            <b>Fraction bar.</b> Shaded parts are teal; the unshaded part stays paper with the same
+            outline.
+          </figcaption>
+        </figure>
+        <figure class="lpm-fig">
+          <svg
+            class="lpm-svg lpm-coordinate"
+            viewBox="0 0 400 190"
+            role="img"
+            aria-labelledby="co-t"
+          >
+            <title id="co-t">Coordinate grid with points A at 2, 3 and B at 5, 1</title>
+            <g class="lpm-grid-line">
+              <line x1="40" y1="20" x2="40" y2="160" />
+              <line x1="100" y1="20" x2="100" y2="160" />
+              <line x1="160" y1="20" x2="160" y2="160" />
+              <line x1="220" y1="20" x2="220" y2="160" />
+              <line x1="280" y1="20" x2="280" y2="160" />
+              <line x1="340" y1="20" x2="340" y2="160" />
+              <line x1="40" y1="160" x2="340" y2="160" />
+              <line x1="40" y1="120" x2="340" y2="120" />
+              <line x1="40" y1="80" x2="340" y2="80" />
+              <line x1="40" y1="40" x2="340" y2="40" />
+            </g>
+            <line class="lpm-axis" x1="40" y1="160" x2="350" y2="160" />
+            <line class="lpm-axis" x1="40" y1="160" x2="40" y2="14" />
+            <text x="40" y="180">0</text>
+            <text x="160" y="180">2</text>
+            <text x="280" y="180">4</text>
+            <path class="lpm-jump" d="M160 160V70M40 70H160" />
+            <circle class="lpm-point is-a" cx="160" cy="70" r="7" />
+            <text class="lpm-label-a" x="178" y="62">A (2, 3)</text>
+            <circle class="lpm-point is-b" cx="280" cy="130" r="7" />
+            <text class="lpm-label-b" x="310" y="122">B (4, 1)</text>
+          </svg>
+          <figcaption>
+            <b>Coordinate grid.</b> Hairline grid, ink axes, dashed leaders; points carry a letter
+            as well as a colour.
+          </figcaption>
+        </figure>
+        <figure class="lpm-fig">
+          <svg
+            class="lpm-svg lpm-placevalue"
+            viewBox="0 0 400 150"
+            role="img"
+            aria-labelledby="pv-t"
+          >
+            <title id="pv-t">Place value: 2 tens and 3 ones make 23</title>
+            <rect class="lpm-c" x="40" y="34" width="26" height="86" />
+            <rect class="lpm-c" x="76" y="34" width="26" height="86" />
+            <rect class="lpm-a" x="170" y="94" width="26" height="26" />
+            <rect class="lpm-a" x="204" y="94" width="26" height="26" />
+            <rect class="lpm-a" x="238" y="94" width="26" height="26" />
+            <text x="71" y="144">2 tens</text>
+            <text x="217" y="144">3 ones</text>
+            <text class="lpm-label-c" x="340" y="82" style="font-size: 34px">23</text>
+          </svg>
+          <figcaption>
+            <b>Place value.</b> Tens are navy rods, ones are teal cubes; the number sits beside, in
+            display numerals.
+          </figcaption>
+        </figure>
+        <div>
+          <table class="lpm-table">
+            <caption>
+              Ratio table: red beads to blue beads
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Groups</th>
+                <th scope="col">1</th>
+                <th scope="col">2</th>
+                <th scope="col">3</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Red beads</th>
+                <td class="is-a">5</td>
+                <td class="is-a">10</td>
+                <td class="is-a is-result">15</td>
+              </tr>
+              <tr>
+                <th scope="row">Blue beads</th>
+                <td class="is-b">1</td>
+                <td class="is-b">2</td>
+                <td class="is-b is-result">3</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="lpm-equation">5 : 1 = <mark>15 : 3</mark></p>
+        </div>
+      </div>
+
+      <h2>Words, steps, feedback</h2>
+      <div class="grid">
+        <ol class="lpm-worked">
+          <li><b>Name the quantities.</b> Items and cost: 3 items, 33 dollars.</li>
+          <li><b>Divide.</b> <span class="lpm-num">33 ÷ 3</span>.</li>
+          <li class="is-result">
+            <b>State the unit rate.</b> <span class="lpm-num">11</span> dollars for 1 item.
+          </li>
+        </ol>
+        <div style="display: grid; gap: 0.9rem">
+          <dl class="lpm-vocab">
+            <dt>unit rate<span lang="es">tasa unitaria</span></dt>
+            <dd>A rate with 1 as the second quantity, like 11 dollars for 1 item.</dd>
+          </dl>
+          <div class="lpm-feedback">
+            <strong>Right.</strong><span>You divided the cost by the number of items.</span>
+          </div>
+          <div class="lpm-feedback is-revise">
+            <strong>Try again.</strong><span>Check which quantity goes first in the rate.</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

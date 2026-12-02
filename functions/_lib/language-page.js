@@ -390,9 +390,49 @@ export function labSeoHtml(html, pathname) {
     .replace(NOSCRIPT_RE, summary);
 }
 
+/**
+ * The Language Page's mathematical visual language (docs/design/lp-atlas/MATH/README.md). Math pages are static files
+ * shared with eduwonderlab.com, so this is the one place the lab host adds its own presentation: a stylesheet and a
+ * `data-lpm` surface marker, written into the HTML on the way out. Other hosts never run this, so their pages are
+ * byte-identical. The stylesheet is inert without the marker; the marker names which surface the page is.
+ */
+export const MATH_ATLAS = {
+  dir: "/math/lp-atlas/",
+  // Short hash of the three sheets, in file order; functions/lp-math-atlas.test.mjs fails when it is stale.
+  version: "d77c433f",
+  fonts: "/assets/fonts/inter-jetbrains-mono-plus-jakarta-sans-source-serif-4-lp.css",
+  // The front layer already loads its own fonts; every other surface gets the Atlas font bundle.
+  sheets: {
+    front: ["lp-math.css", "lp-math-front.css"],
+    other: ["lp-math.css", "lp-math-lab.css"],
+  },
+};
+const MATH_SURFACES = [
+  [/^\/content\/math(?:\/|$)/, "front"],
+  [/^\/math\/fluency-lab\/family(?:\/|$)/, "family"],
+  [/^\/math\/fluency-lab\/lab\.html$/, "lab"],
+  [/^\/math\/fluency-lab\/(?:adults\.html|privacy\.html)?$/, "shell"],
+  [/^\/math\/fluency-lab\/(?:today|skills|progress|grade-(?:k|[1-8]))(?:\/|$)/, "shell"],
+];
+export const mathSurface = (pathname) =>
+  MATH_SURFACES.find(([re]) => re.test(pathname.toLowerCase()))?.[1] ?? null;
+
+export function mathAtlasHtml(html, pathname) {
+  const surface = mathSurface(pathname);
+  if (!surface || html.includes("data-lpm=")) return html;
+  const sheets = MATH_ATLAS.sheets[surface === "front" ? "front" : "other"];
+  const fonts = surface === "front" ? [] : [MATH_ATLAS.fonts];
+  const links = `${[...fonts, ...sheets.map((f) => `${MATH_ATLAS.dir}${f}?v=${MATH_ATLAS.version}`)]
+    .map((href) => `<link rel="stylesheet" href="${href}" />`)
+    .join("\n")}\n`;
+  return html
+    .replace(/<html(\s[^>]*)?>/i, (_, attrs = "") => `<html${attrs} data-lpm="${surface}">`)
+    .replace("</head>", `${links}</head>`);
+}
+
 export function brandLabHtml(html, pathname) {
   // Front-layer pages carry their own title, canonical and share tags (tools/lp/site/layout.mjs).
-  if (html.includes('<meta name="lp-front"')) return html;
+  if (html.includes('<meta name="lp-front"')) return mathAtlasHtml(html, pathname);
   const studio = studioFor(pathname);
   if (studio) return studioLabHtml(html, studio, pathname);
   const canonical = `https://${LANGUAGE_PAGE_HOST}${pathname}`;
@@ -420,9 +460,12 @@ export function brandLabHtml(html, pathname) {
       `$1<span>${LAB_BRAND.name}</span>`,
     );
   const described = labSeoHtml(titled, pathname);
-  return described.replace(
-    "</head>",
-    `<link rel="canonical" href="${canonical}" />\n<meta property="og:site_name" content="${LAB_BRAND.name}" />\n<meta property="og:url" content="${canonical}" />\n${shareMeta(described)}\n</head>`,
+  return mathAtlasHtml(
+    described.replace(
+      "</head>",
+      `<link rel="canonical" href="${canonical}" />\n<meta property="og:site_name" content="${LAB_BRAND.name}" />\n<meta property="og:url" content="${canonical}" />\n${shareMeta(described)}\n</head>`,
+    ),
+    pathname,
   );
 }
 

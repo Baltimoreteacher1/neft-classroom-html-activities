@@ -2,8 +2,9 @@
 // Every set page is complete without JavaScript (all items listed, printable); lp/assets/practice.js turns it into
 // the one-task-per-screen student mode, adds audio, recording, feedback, teacher view and project view.
 import fs from "node:fs";
+import { art, DOMAIN_CLASS, emblem, sectionHead, tx } from "./atlas.mjs";
 import { icon } from "./icons.mjs";
-import { DISCLAIMER, t } from "./layout.mjs";
+import { DISCLAIMER } from "./layout.mjs";
 import { CLUSTERS, DOMAINS, ELD, esc, html, PL_LABEL, raw, words } from "./util.mjs";
 
 // docs/fluency-lab-crosswalk.json: the Math Fluency Lab has no "cluster" of its own on this site, so these
@@ -30,32 +31,69 @@ export const onPageDisclaimer = () =>
 const chips = (s) =>
   html`<span class="chip">${cluster(s.cluster).label}</span><span class="chip teal">${domain(s.domain).label}</span><span class="chip" title="${ELD[s.eld]}">${s.eld}</span><span class="chip amber">${s.klu}</span><span class="chip">${s.minutes} min</span>`;
 
-// The card heading is one level below the heading it sits under: h2 straight after a page h1, h3 under a section h2.
-function setCard(s, level = 3) {
+// A set as a ledger row: the heading is one level below the heading it sits under (h2 straight after the page h1,
+// h3 under a section h2). The whole row is one link target; data-set-card/.meta are read by site.js (Done chip).
+function setCard(s, level = 3, n = 0) {
   const h = `h${level}`;
-  return html`<article class="card" data-set-card="${s.id}">
-  <span class="card-icon">${raw(icon(domain(s.domain).icon))}</span>
+  const d = domain(s.domain);
+  return html`<article class="at-row ${DOMAIN_CLASS[s.domain]}" data-set-card="${s.id}">
+  <span class="at-row-n" aria-hidden="true">${n ? String(n).padStart(2, "0") : emblem(d.slug)}</span>
+  <div class="at-row-main">
   ${raw(`<${h}${level === 2 ? ' class="h3"' : ""}>`)}<a class="card-link" href="${setPath(s)}">${s.title}</a>${raw(`</${h}>`)}
   <p>${s.summary}</p>
   <div class="meta">${chips(s)}</div>
+  </div>
+  <span class="at-row-go" aria-hidden="true"><span data-i18n="practice.start">Start</span> →</span>
 </article>`;
 }
 
+const DOMAIN_KEY = (slug) => `at.d.${slug}`;
+const dLabel = (d) => ({ t: d.label, k: DOMAIN_KEY(d.slug) });
+const dVerb = (d) => ({ t: d.verb, k: `at.dv.${d.slug}` });
+const clusterNote = (c) => ({ t: c.note, k: `at.cn.${c.slug}` });
+
+export const practiceHero = () => ({
+  eyebrow: { t: "Practice", k: "nav.practice" },
+  title: [
+    { t: "Four skills.", k: "at.practice.h1a" },
+    { t: "One step", em: true, k: "at.practice.h1b" },
+    { t: "at a time.", k: "at.practice.h1c" },
+  ],
+  lede: {
+    t: "Pick your grade, then a skill. Every set starts easy and gets harder, from proficiency levels 1–2 up to level 5. No login, and nothing you do leaves this device.",
+    k: "at.practice.lede",
+  },
+  actions: [
+    { href: "#grades", label: { t: "Choose your grade", k: "at.practice.pickGrade" } },
+    { href: "/practice/my-practice/", kind: "ghost", label: { t: "My practice", k: "mine.title" } },
+  ],
+  scene: "aud-student",
+});
+
 export function practiceHome(data) {
-  return html`<div class="wrap">
-<div class="page-head"><span class="eyebrow">Practice</span><h1 data-i18n="nav.practice">Practice</h1>
-<p class="lede">Pick your grade, then a skill. Every set starts easy and gets harder, from proficiency levels 1–2 up to level 5. No login, and nothing you do leaves this device.</p></div>
-<div class="doors">${CLUSTERS.map((c) => {
-    const n = data.practice.filter((s) => s.cluster === c.slug).length;
-    return html`<article class="card door"><span class="card-icon">${raw(icon("student"))}</span>
-  <h2><a class="card-link" href="/practice/${c.slug}/">${c.label}</a></h2><p>${c.note}</p><p class="go">${n} practice sets →</p></article>`;
-  })}</div>
-<section class="section"><h2>What the four skills look like</h2>
-<div class="grid">${DOMAINS.map((d) => html`<div class="card"><span class="card-icon">${raw(icon(d.icon))}</span><h3>${d.label}</h3><p>${d.verb}</p></div>`)}</div></section>
-<section class="section"><div class="grid cols-2">
-<article class="card"><span class="card-icon">${raw(icon("checklist"))}</span><h2 class="h3"><a class="card-link" href="/practice/my-practice/" data-i18n="mine.title">My practice</a></h2><p data-i18n="mine.cardText">See every set you finished on this device, and print it to show your teacher.</p></article>
-<article class="card"><span class="card-icon">${raw(icon("teacher"))}</span><h2 class="h3"><a class="card-link" href="/tools/playlist-maker/">Teachers: make a playlist</a></h2><p>Choose sets in the order you want and share one link or QR code. No student accounts.</p></article>
-</div></section>
+  const count = (pred) => data.practice.filter(pred).length;
+  return html`<div class="wrap at-main">
+<section class="at-section" aria-labelledby="grades">
+${sectionHead({ id: "grades", eyebrow: { t: "Step 1", k: "at.step1" }, title: { t: "Choose your grade", k: "at.practice.pickGrade" } })}
+<ol class="at-ribbon">${CLUSTERS.map((c, i) => {
+    const n = count((s) => s.cluster === c.slug);
+    return html`<li class="at-panel at-panel--${i + 1}">
+  ${art(`grade-${c.slug.replace("grades-", "")}`, { cls: "at-panel-art" })}
+  <div class="at-panel-body"><h3><a class="at-stretch" href="/practice/${c.slug}/" data-i18n="at.cl.${c.slug}">${c.label}</a></h3><p>${tx(clusterNote(c))}</p><p class="at-go"><span>${n}</span> <span data-i18n="at.sets">practice sets</span> <span aria-hidden="true">→</span></p></div>
+</li>`;
+  })}</ol></section>
+<section class="at-section" aria-labelledby="skills">
+${sectionHead({ id: "skills", eyebrow: { t: "Step 2", k: "at.step2" }, title: { t: "Then choose a skill", k: "at.practice.pickSkill" }, lede: { t: "Each grade has all four. Color, symbol and word always go together.", k: "at.practice.skillsLede" } })}
+<ul class="at-skills">${DOMAINS.map((d) => {
+    const n = count((s) => s.domain === d.slug);
+    return html`<li class="at-skill ${DOMAIN_CLASS[d.slug]}">${emblem(d.slug)}<h3>${tx(dLabel(d))}</h3><p>${tx(dVerb(d))}</p><p class="at-skill-n"><span>${n}</span> <span data-i18n="at.sets">practice sets</span></p></li>`;
+  })}</ul></section>
+<section class="at-section at-shelf-wrap" aria-label="More ways to practice">
+<ul class="at-shelf">
+<li><a class="at-shelf-row" href="/practice/my-practice/"><span><strong data-i18n="mine.title">My practice</strong><span data-i18n="mine.cardText">See every set you finished on this device, and print it to show your teacher.</span></span><span aria-hidden="true">→</span></a></li>
+<li><a class="at-shelf-row" href="/tools/playlist-maker/"><span><strong data-i18n="at.practice.playlist">Teachers: make a playlist</strong><span data-i18n="at.practice.playlistText">Choose sets in the order you want and share one link or QR code. No student accounts.</span></span><span aria-hidden="true">→</span></a></li>
+</ul>
+</section>
 <section class="section note"><p><strong>More practice:</strong> the full <a href="/access-practice-lab/">ACCESS Practice Lab</a> has hundreds more activities, practice tests and a 12-week Road to ACCESS plan.</p></section>
 <section class="section note"><p><strong>Math practice:</strong> the <a href="/math/fluency-lab/">Math Fluency Lab</a> has K-8 math practice — see the idea, try it with a model, then practice one problem at a time with help that explains. Choose a grade band below or in the Lab itself.</p></section>
 ${onPageDisclaimer()}
@@ -64,25 +102,49 @@ ${onPageDisclaimer()}
 
 const CLUSTER_BAND = { "grades-2-3": "2-3", "grades-4-5": "4-5", "grades-6-8": "6-8" };
 
+export const clusterHero = (c) => ({
+  eyebrow: { t: "Practice", k: "nav.practice" },
+  title: [
+    { t: c.label.replace("–", "\u2060–\u2060"), k: `at.cl.${c.slug}` },
+    { t: "practice", em: true, k: "at.word.practice" },
+  ],
+  lede: { t: `${c.note} Choose a skill.`, k: `at.cn2.${c.slug}` },
+  scene: `grade-${c.slug.replace("grades-", "")}`,
+});
+
 export function clusterPage(data, c) {
-  return html`<div class="wrap">
-<div class="page-head"><span class="eyebrow">Practice</span><h1>${c.label}</h1><p class="lede">${c.note} Choose a skill.</p></div>
-<div class="grid cols-2">${DOMAINS.map((d) => {
+  return html`<div class="wrap at-main">
+<ul class="at-domains">${DOMAINS.map((d) => {
     const sets = data.practice.filter((s) => s.cluster === c.slug && s.domain === d.slug);
-    return html`<article class="card"><span class="card-icon">${raw(icon(d.icon))}</span>
-  <h2 class="h3"><a class="card-link" href="/practice/${c.slug}/${d.slug}/">${d.label}</a></h2><p>${d.verb}</p>
-  <p class="go muted">${sets.length} sets: ${sets.map((s) => s.title).join(" · ")}</p></article>`;
-  })}</div>
+    return html`<li class="at-domain ${DOMAIN_CLASS[d.slug]}">
+  ${art(`scene-${d.slug}`, { cls: "at-domain-art" })}
+  <div class="at-domain-body">
+  <p class="at-domain-tag">${emblem(d.slug)}<span data-i18n="at.skill">Skill</span></p>
+  <h2><a class="at-stretch" href="/practice/${c.slug}/${d.slug}/">${tx(dLabel(d))}</a></h2><p>${tx(dVerb(d))}</p>
+  <p class="at-domain-sets"><strong>${sets.length} <span data-i18n="at.setsColon">sets:</span></strong> ${sets.map((s) => s.title).join(" · ")}</p>
+  <p class="at-go"><span data-i18n="practice.start">Start</span> <span aria-hidden="true">→</span></p></div></li>`;
+  })}</ul>
 ${fluencyNote(CLUSTER_BAND[c.slug])}
 ${onPageDisclaimer()}
 </div>`;
 }
 
+export const domainHero = (c, d) => ({
+  tone: d.slug,
+  emblem: d.slug,
+  eyebrow: c.label,
+  title: [
+    { t: d.label, k: DOMAIN_KEY(d.slug) },
+    { t: "practice", em: true, k: "at.word.practice" },
+  ],
+  lede: `${d.verb} Each set has easier and harder parts, so everyone can start.`,
+  scene: `scene-${d.slug}`,
+});
+
 export function domainPage(data, c, d) {
   const sets = data.practice.filter((s) => s.cluster === c.slug && s.domain === d.slug);
-  return html`<div class="wrap">
-<div class="page-head"><span class="eyebrow">${c.label}</span><h1>${d.label}</h1><p class="lede">${d.verb} Each set has easier and harder parts, so everyone can start.</p></div>
-<div class="grid cols-3">${sets.map((s) => setCard(s, 2))}</div>
+  return html`<div class="wrap at-main">
+<div class="at-ledger ${DOMAIN_CLASS[d.slug]}">${sets.map((s, i) => setCard(s, 2, i + 1))}</div>
 <section class="section note"><p>Want more ${d.label.toLowerCase()} practice? Try the <a href="${LAB_DOMAIN[d.slug]}">${d.label} studio</a> or the <a href="/access-practice-lab/">full Practice Lab</a>.</p></section>
 ${onPageDisclaimer()}
 </div>`;
@@ -168,7 +230,7 @@ function readingSet(set) {
   const used = new Set();
   const g = set.passage.glossary || [];
   return html`<div class="practice-shell split">
-<section class="source panel passage reading tap-hear" data-content-en aria-labelledby="passage-title">
+<section class="source panel passage reading tap-hear atlas-fold" data-content-en aria-labelledby="passage-title">
   <h2 id="passage-title" class="h3">${set.passage.title}</h2>
   <div class="btn-row no-print passage-tools"><button type="button" class="btn small secondary" data-read-passage>${raw(icon("speaker"))}<span data-i18n="practice.listenPassage">Listen to the passage</span></button><button type="button" class="btn small ghost" data-spanish-help aria-pressed="false"><span data-i18n="practice.spanishHelp">Spanish help</span></button></div>
   ${set.passage.paragraphs.map((p) => raw(`<p>${sentences(glossed(p, g, used))}</p>`))}
@@ -181,7 +243,7 @@ function readingSet(set) {
 function listeningSet(set) {
   const s = set.script;
   return html`<div class="practice-shell">
-<section class="panel listen-panel" data-content-en>
+<section class="panel listen-panel atlas-fold" data-content-en>
   <h2 class="h3">${s.title}</h2><p class="muted">${s.setting}</p>
   <div class="btn-row no-print" data-audio>
     <button type="button" class="btn" data-play>${raw(icon("play"))}<span data-i18n="practice.play">Play</span></button>
@@ -238,8 +300,6 @@ function writingSet(set) {
 }
 
 export function setPage(set, data) {
-  const c = cluster(set.cluster);
-  const d = domain(set.domain);
   const body = {
     reading: readingSet,
     listening: listeningSet,
@@ -249,18 +309,34 @@ export function setPage(set, data) {
   const siblings = data.practice.filter(
     (s) => s.cluster === set.cluster && s.domain === set.domain && s.id !== set.id,
   );
-  return html`<div class="wrap">
+  return html`<div class="wrap at-main ${DOMAIN_CLASS[set.domain]}">
 ${printHeader(set)}
-<div class="page-head"><span class="eyebrow">${c.label} · ${d.label}</span><h1>${set.title}</h1>
-<p class="lede">${set.summary}</p><div class="btn-row">${chips(set)}</div></div>
 ${modeBar(set.domain)}
 <div class="practice" data-practice="${set.domain}" data-set="${set.id}">
 ${body}
 ${set.items ? answerKey(set) : ""}
 </div>
-<section class="section no-print"><h2 data-i18n="practice.more">More practice</h2><div class="grid cols-3">${siblings.map((s) => setCard(s))}</div></section>
+<section class="at-section no-print"><h2 class="atlas-display-md" data-i18n="practice.more">More practice</h2><div class="at-ledger at-ledger--pair">${siblings.map((s) => setCard(s))}</div></section>
 ${onPageDisclaimer()}
 </div>`;
+}
+
+/** The set page header: a strip in the color of its skill, compact so the passage and questions start high. */
+export function setHero(set) {
+  const c = cluster(set.cluster);
+  const d = domain(set.domain);
+  return {
+    tone: d.slug,
+    emblem: d.slug,
+    mini: true,
+    noPrint: true,
+    eyebrow: `${c.label} · ${d.label}`,
+    title: [set.title],
+    size: "md",
+    lede: set.summary,
+    extra: chips(set),
+    scene: `scene-${d.slug}`,
+  };
 }
 
 /** Client data for a set: everything practice.js needs, including feedback text (no hidden answers in a test sense:

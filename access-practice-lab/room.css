@@ -1,28 +1,131 @@
 /* ACCESS Practice Lab — a skill room: hero with the next step, support levels, the activity list, printables. */
 
+/* Language Atlas room (2026-12): a domain-colour hero with its cut-paper scene, a support-level ladder, and the
+   activity list as a ledger. Colours come from the .d-<domain> story (atlas block in ds.css): --room, --room-ink,
+   --room-soft, --room-bright, --room-deep. */
 .room-hero {
+  --fold: 36px;
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   align-items: center;
-  gap: var(--s-5);
+  gap: var(--s-5) clamp(1.5rem, 4vw, 3rem);
   margin: 0 0 var(--s-5);
-  padding: clamp(1.25rem, 3.5vw, 2.5rem);
-  border: 1px solid color-mix(in srgb, var(--room) 25%, var(--line));
-  border-radius: var(--r-xl);
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  border: 1px solid color-mix(in srgb, var(--room) 28%, var(--border-subtle));
+  border-block-start: 8px solid var(--room);
+  border-radius: 14px;
   background: var(--room-soft);
+  box-shadow: var(--paper-step);
   overflow: hidden;
+}
+.room-hero.d-writing {
+  background:
+    linear-gradient(90deg, transparent 2.6rem, color-mix(in srgb, var(--speak-bright) 40%, transparent) 2.6rem 2.68rem, transparent 2.68rem),
+    repeating-linear-gradient(180deg, transparent 0 31px, color-mix(in srgb, var(--write-ink) 10%, transparent) 31px 32px),
+    var(--room-soft);
+}
+/* wide screens: the copy's children join the hero grid so the scene sits beside the title and the choices sit
+   under it: title and scene, then (left) grade focus and the support ladder, (right) the one next step */
+@media (min-width: 761px) {
+  .room-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(4, auto) repeat(3, auto) 1fr;
+    align-items: start;
+    column-gap: clamp(1.5rem, 4vw, 3rem);
+    row-gap: 0;
+  }
+  .room-hero-copy {
+    display: contents;
+  }
+  .room-hero-copy > :is(.eyebrow, .room-studio, h1, .lead, .btn-next, .tier-picker, .tier-picker + .fine, .listening-clue-entry) {
+    grid-column: 1;
+  }
+  .room-hero-copy > .eyebrow {
+    grid-row: 1;
+    justify-self: start;
+  }
+  .room-hero-copy > .room-studio {
+    grid-row: 2;
+  }
+  .room-hero-copy > h1 {
+    grid-row: 3;
+  }
+  .room-hero-copy > .lead {
+    grid-row: 4;
+  }
+  .room-hero-art {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: start;
+    padding-block-end: 2.75rem;
+  }
+  .room-hero-copy > .btn-next {
+    grid-row: 5;
+    margin-block-start: var(--s-2);
+  }
+  .room-hero-copy > .tier-picker {
+    grid-row: 6;
+  }
+  .room-hero-copy > .tier-picker + .fine {
+    grid-row: 7;
+  }
+  .room-hero-copy > .listening-clue-entry {
+    grid-row: 8;
+    margin: var(--s-2) 0 0;
+  }
+  .room-hero-copy > .grade-focus {
+    grid-column: 2;
+    grid-row: 5 / span 4;
+    margin-block-start: var(--s-4);
+  }
 }
 .room-hero-copy .eyebrow {
   display: inline-block;
-  padding: 0.3rem 0.9rem;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--room-ink);
+}
+.room-studio {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: var(--s-3) 0 0;
+  color: var(--room-ink);
+  font: italic 600 1.25rem/1.2 var(--font-voice);
+}
+.room-studio-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 10px;
+  background: var(--room) center / contain no-repeat;
+  color: #fff;
+}
+.room-hero.d-listening .room-studio-mark {
+  background-image: url("/access-practice-lab/pictures/atlas/emblem-listening.svg");
+}
+.room-hero.d-reading .room-studio-mark {
+  background-image: url("/access-practice-lab/pictures/atlas/emblem-reading.svg");
+}
+.room-hero.d-speaking .room-studio-mark {
+  background-image: url("/access-practice-lab/pictures/atlas/emblem-speaking.svg");
+}
+.room-hero.d-writing .room-studio-mark {
+  background-image: url("/access-practice-lab/pictures/atlas/emblem-writing.svg");
+}
+.room-studio-mark .ico {
+  display: none;
 }
 .room-hero h1 {
-  margin: var(--s-2) 0 var(--s-2);
-  font-size: clamp(2.3rem, 1.6rem + 3vw, 4rem);
-  font-weight: 650;
-  letter-spacing: -0.03em;
+  margin: var(--s-1) 0 var(--s-2);
+  font-family: var(--font-display-atlas);
+  font-size: clamp(2.4rem, 1.5rem + 3.4vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
   color: var(--room-ink);
 }
 .room-hero .lead {
@@ -31,25 +134,43 @@
 }
 .room-hero-art {
   position: relative;
+  align-self: start;
+  isolation: isolate;
+}
+.room-hero-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 14px;
+  background: var(--room-bright);
+  opacity: 0.45;
+  transform: translate(-0.55rem, 0.55rem) rotate(-1.2deg);
 }
 .room-hero-art > img {
   display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--r-lg);
-  border: 1px solid color-mix(in srgb, var(--room) 25%, transparent);
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1200 / 520;
+  border: 0;
+  border-radius: 14px;
+  background: var(--room-soft);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--room-deep) 30%, transparent);
+  object-fit: cover;
 }
 .room-hero-progress {
+  position: absolute;
+  inset-inline-start: var(--s-3);
+  inset-block-end: calc(-1 * var(--s-3));
   display: flex;
-  width: fit-content;
-  margin: var(--s-3) 0 0;
+  inline-size: fit-content;
   align-items: center;
   gap: var(--s-3);
-  padding: 0.5rem 1rem 0.5rem 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--on-brand) 95%, transparent);
-  box-shadow: var(--shadow);
+  padding: 0.45rem 1rem 0.45rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--room) 28%, var(--border-subtle));
+  border-radius: 999px;
+  background: var(--bg-surface);
+  box-shadow: var(--paper-step);
   color: var(--room-ink);
 }
 .room-hero-progress p {
@@ -65,36 +186,88 @@
   font-size: 0.8125rem;
 }
 
+/* support levels as a ladder: three rungs that rise from more support to more independence */
 .tier-picker {
+  --bar-off: color-mix(in srgb, var(--room) 24%, transparent);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-2);
-  margin: 0 0 var(--s-2);
+  gap: 0.4rem;
+  align-items: end;
+  margin: var(--s-4) 0 var(--s-2);
+  border-block-end: 4px solid var(--room);
 }
 .tier {
+  --b1: var(--room);
+  --b2: var(--bar-off);
+  --b3: var(--bar-off);
+  position: relative;
   display: grid;
+  align-content: end;
   gap: 0.1rem;
-  padding: 0.7rem 0.9rem;
-  border: 2px solid transparent;
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  min-block-size: 4.5rem;
+  padding: 0.55rem 0.8rem;
+  border: 2px solid color-mix(in srgb, var(--room) 38%, transparent);
+  border-block-end: 0;
+  border-radius: 10px 10px 0 0;
+  background: color-mix(in srgb, var(--room) 7%, var(--bg-surface));
   color: var(--ink);
   text-decoration: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+.tier:nth-child(2) {
+  --b2: var(--room);
+  min-block-size: 5.5rem;
+}
+.tier:nth-child(3) {
+  --b2: var(--room);
+  --b3: var(--room);
+  min-block-size: 6.5rem;
+}
+.tier::before {
+  content: "";
+  inline-size: 1.5rem;
+  block-size: 1.1rem;
+  margin-block-end: 0.35rem;
+  background:
+    linear-gradient(var(--b1), var(--b1)) left bottom / 0.4rem 0.35rem no-repeat,
+    linear-gradient(var(--b2), var(--b2)) center bottom / 0.4rem 0.7rem no-repeat,
+    linear-gradient(var(--b3), var(--b3)) right bottom / 0.4rem 1.1rem no-repeat;
+}
+.tier strong {
+  font-family: var(--font-display-atlas);
+  font-size: 1.0625rem;
 }
 .tier span {
   color: var(--ink-2);
   font-size: 0.875rem;
+  line-height: 1.25;
 }
 .tier:hover {
-  border-color: color-mix(in srgb, var(--room) 50%, transparent);
+  border-color: var(--room);
+  background: color-mix(in srgb, var(--room) 14%, var(--bg-surface));
 }
 .tier.is-current {
+  --b1: #fff;
+  --b2: #fff;
+  --b3: #fff;
   border-color: var(--room);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--room) 16%, transparent);
+  background: var(--room);
+  color: #fff;
 }
-.tier.is-current strong {
-  color: var(--room-ink);
+.tier.is-current:nth-child(1) {
+  --b2: rgba(255, 255, 255, 0.35);
+  --b3: rgba(255, 255, 255, 0.35);
+}
+.tier.is-current:nth-child(2) {
+  --b3: rgba(255, 255, 255, 0.35);
+}
+.tier.is-current strong,
+.tier.is-current span {
+  color: #fff;
+}
+.tier:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 .room-hero .tier-picker + .fine {
   margin: 0 0 var(--s-4);
@@ -175,54 +348,67 @@
 
 .strands {
   display: grid;
-  gap: var(--s-3);
+  gap: var(--s-4);
 }
 .strand {
   margin: 0;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  border: 1px solid color-mix(in srgb, var(--room) 24%, var(--border-subtle));
+  border-radius: 12px;
+  background: var(--bg-surface);
+  box-shadow: var(--paper-step);
 }
 .strand > summary {
   min-height: 3.75rem;
   padding: 0.8rem 3rem 0.8rem 1.25rem;
   border-radius: 0;
   justify-content: space-between;
-  font-size: 1.0625rem;
+  font-family: var(--font-display-atlas);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 .strand[open] > summary {
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid color-mix(in srgb, var(--room) 24%, var(--border-subtle));
+  background: var(--room-soft);
 }
 .strand > :not(summary) {
   margin-inline: 0;
 }
 .strand-count {
-  min-width: 3rem;
-  padding: 0.1rem 0.7rem;
+  min-width: 3.25rem;
+  padding: 0.1rem 0.6rem 0.3rem;
   border-radius: var(--radius-sm);
-  background: var(--room-soft);
   color: var(--room-ink);
+  font-family: var(--font-mono);
   font-size: 0.9375rem;
   font-weight: 700;
   text-align: center;
+}
+.strand-count::after {
+  content: "";
+  display: block;
+  block-size: 5px;
+  margin-block-start: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--room) calc(var(--done, 0) * 100%), color-mix(in srgb, var(--room) 20%, transparent) 0);
 }
 .strand-desc {
   margin: var(--s-3) var(--s-5) 0;
   color: var(--ink-2);
 }
+/* the ledger: one ruled row per activity, progress mark first, level badge and time on the right */
 .act-list {
   margin: 0;
-  padding: var(--s-2);
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
   list-style: none;
 }
 .act-row + .act-row {
-  border-top: 1px solid var(--line);
+  border-top: 1px dashed color-mix(in srgb, var(--room) 26%, var(--border-subtle));
 }
 .act-row a {
   display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  grid-template-columns: 2rem 2.25rem minmax(0, 1fr) auto;
   gap: var(--s-3);
   align-items: center;
   min-height: 3.5rem;
@@ -230,9 +416,27 @@
   border-radius: var(--radius-md);
   color: var(--ink);
   text-decoration: none;
+  transition: background-color var(--dur-1) var(--ease-out);
 }
 .act-row a:hover {
   background: var(--room-soft);
+}
+.act-row a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.act-glyph {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 8px;
+  background: var(--room-soft);
+  color: var(--room-ink);
+}
+.act-glyph .ico {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
 }
 .act-title {
   font-weight: 700;
@@ -242,7 +446,7 @@
   place-items: center;
   width: 1.75rem;
   height: 1.75rem;
-  border: 2px solid var(--line-strong);
+  border: 2px solid var(--room);
   border-radius: 50%;
   color: var(--on-brand);
 }
@@ -251,17 +455,50 @@
   height: 1rem;
 }
 .act-row.is-done .act-status {
-  border-color: var(--right);
-  background: var(--right);
+  border-color: var(--room);
+  background: var(--room);
 }
 .act-row.is-tried .act-status {
-  border-color: var(--hint);
-  color: var(--hint);
+  border-style: dashed;
+  color: var(--room-ink);
+  background: color-mix(in srgb, var(--room) 14%, transparent);
 }
 .act-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
   color: var(--ink-2);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
+}
+.act-type,
+.act-grade {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--room-soft);
+  color: var(--room-ink);
+  font-weight: 600;
   white-space: nowrap;
+}
+.act-grade {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--room) 34%, transparent);
+}
+.act-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+.act-time::before {
+  content: "";
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: linear-gradient(currentColor, currentColor) 50% 20% / 2px 35% no-repeat;
 }
 
 @media (max-width: 980px) {
@@ -286,11 +523,16 @@
 @media (max-width: 560px) {
   /* Phones lead with the task: title, then the Start button, then the choices; the illustration steps aside and
      the goals / build-a-set / print panels follow the activity list instead of preceding it. */
-  .room-hero-art > img {
-    display: none;
-  }
   .room-hero-art {
     order: 0;
+    max-width: none;
+  }
+  .room-hero-art > img {
+    aspect-ratio: 1200 / 330;
+  }
+  .room-hero-progress {
+    position: static;
+    margin-block-start: var(--s-3);
   }
   .room-hero-copy {
     display: flex;
@@ -326,9 +568,12 @@
   .act-row a {
     grid-template-columns: 1.75rem minmax(0, 1fr);
   }
+  .act-glyph {
+    display: none;
+  }
   .act-meta {
     grid-column: 2;
-    white-space: normal;
+    justify-content: flex-start;
   }
 }
 @media print {
@@ -338,34 +583,8 @@
   }
 }
 
-/* ── the four studios: each room hero wears its studio material ──────────── */
-.room-studio {
+
+.strand > .strand-desc {
   margin: var(--s-3) 0 0;
-  color: var(--room-ink);
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
-.room-hero {
-  box-shadow: var(--shadow), var(--edge-light);
-}
-.room-hero.d-listening {
-  background: var(--teal-soft);
-}
-.room-hero.d-reading {
-  background: var(--status-warning-bg);
-  border-color: var(--status-warning-border);
-}
-.room-hero.d-reading h1 {
-  font-weight: 600;
-}
-.room-hero.d-speaking {
-  background: var(--brand-soft);
-}
-.room-hero.d-writing {
-  background: linear-gradient(90deg, transparent 2.6rem, color-mix(in srgb, var(--status-warning-border) 35%, transparent) 2.6rem 2.72rem, transparent 2.72rem), repeating-linear-gradient(180deg, transparent 0 31px, color-mix(in srgb, var(--writing-ink) 8%, transparent) 31px 32px), var(--status-warning-bg);
-  border-color: var(--status-warning-border);
-}
-.room-hero-art > img {
-  border: 0;
-  box-shadow: var(--shadow-card);
+  padding-inline: var(--s-4);
 }

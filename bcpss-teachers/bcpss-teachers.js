@@ -956,9 +956,18 @@ function renderPinnedPlanBanner() {
   `;
 }
 
+const SUBJECT_SLUGS = { ELA: "ela", Math: "math", Science: "science", "Social Studies": "social" };
+/** One place that tells the stylesheet which subject spine to draw (presentation only). */
+function syncSubjectTheme() {
+  const slug = SUBJECT_SLUGS[state.subject] || "";
+  if (slug) document.body.dataset.bhSubject = slug;
+  else delete document.body.dataset.bhSubject;
+}
+
 function renderUnitStrip({ announceCount = false } = {}) {
   const strip = $("#unitStrip");
   const countEl = $("#unitsCount");
+  syncSubjectTheme();
   const total = state.units.length;
   const filtered = getFilteredUnits();
   const countText = total
@@ -998,10 +1007,11 @@ function renderUnitStrip({ announceCount = false } = {}) {
           type="button"
           class="bh-unit-card"
           data-unit-id="${esc(u.id)}"
+          data-klu="${esc(String(u.primary_klu || "").toLowerCase())}"
           aria-pressed="${active ? "true" : "false"}"
         >
           <div class="bh-unit-top">
-            <span class="bh-unit-num">Unit ${esc(u.unit_number)}</span>
+            <span class="bh-unit-num">Unit <b class="bh-unit-n">${esc(u.unit_number)}</b></span>
             ${u.primary_klu ? `<span class="bh-klu-pill ${kluClass(u.primary_klu)}">${esc(u.primary_klu)}</span>` : ""}
           </div>
           <div class="bh-unit-title">${esc(u.unit_title)}</div>
@@ -1204,6 +1214,7 @@ function renderWorkspace() {
     return;
   }
   const u = detail.unit;
+  syncSubjectTheme();
   $("#workspaceTitle").textContent = `Unit ${u.unit_number}: ${u.unit_title}`;
   $("#workspaceMeta").textContent =
     `${gradeLabel(u.grade)} · ${u.curriculum_name || curriculumFor(u.grade, u.subject)}${u.primary_klu ? ` · WIDA KLU: ${u.primary_klu}` : ""}`;

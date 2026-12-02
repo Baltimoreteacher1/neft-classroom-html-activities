@@ -142,6 +142,16 @@ export default {
     choose: "Choose This One",
     chosen: "Chosen",
   },
+  look: {
+    title: "What your child will see",
+    lead: "Every activity has the same five parts. Nothing here is a test.",
+    s1: "A picture to talk about",
+    s2: "The question. Press Listen to hear it read aloud.",
+    s3: "Words and sentence starters, if you want help",
+    s4: "Say the answer, or type it",
+    s5: "Friendly tips, never a score",
+    figure: "A drawing of a student activity with five numbered parts.",
+  },
   finish: {
     tonight: "Tonight",
     step1: "Open the activity together.",

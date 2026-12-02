@@ -9,7 +9,8 @@
   font-weight: 700;
 }
 
-/* ── hub ─────────────────────────────────────────────────────────────────── */
+/* ── hub (Language Atlas, 2026-12): a Harbor hero over the hall scene, four colour-blocked step quadrants,
+      a ledger of tasks and the support ladder ───────────────────────────────────────────────────────────── */
 .ex-hero {
   position: relative;
   isolation: isolate;
@@ -17,10 +18,11 @@
   min-height: clamp(22rem, 46vw, 34rem);
   align-items: end;
   margin-top: var(--s-2);
-  border-radius: var(--r-xl);
+  border-radius: 14px;
+  border-block-end: 6px solid var(--write-bright);
   overflow: hidden;
-  background: var(--mi-950);
-  box-shadow: var(--shadow-float);
+  background: var(--harbor-950);
+  box-shadow: var(--paper-step);
 }
 .ex-hero-art {
   position: absolute;
@@ -37,54 +39,64 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, rgb(8 14 37 / 94%) 0%, rgb(8 14 37 / 78%) 42%, transparent 75%),
-    linear-gradient(0deg, rgb(8 14 37 / 70%), transparent 45%);
+    linear-gradient(90deg, rgb(10 27 44 / 95%) 0%, rgb(10 27 44 / 80%) 42%, transparent 78%),
+    linear-gradient(0deg, rgb(10 27 44 / 70%), transparent 45%);
+}
+@media (max-width: 760px) {
+  /* the copy spans the whole card on phones: a flat Harbor wash keeps the text at AA over the hall scene */
+  .ex-hero::before {
+    background: linear-gradient(0deg, rgb(10 27 44 / 94%), rgb(10 27 44 / 88%));
+  }
 }
 .ex-hero-copy {
   max-width: 38rem;
   padding: clamp(1.5rem, 4vw, 3rem);
-  color: var(--brand-soft);
+  color: var(--on-dark-muted);
 }
 .ex-hero .ex-eyebrow {
-  color: var(--copper-200);
+  color: var(--on-dark-write);
 }
 .ex-hero h1 {
   margin: 0 0 var(--s-2);
-  color: var(--ivory);
+  color: var(--on-dark);
+  font-family: var(--font-display-atlas);
   font-size: clamp(2.2rem, 1.4rem + 2.8vw, 3.6rem);
+  font-weight: 700;
   line-height: 1.02;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
 }
 .ex-setting {
   margin: 0 0 var(--s-3);
-  color: var(--ocean-200);
+  color: var(--on-dark-listen);
   font-weight: 700;
 }
 .ex-summary {
   max-width: 50ch;
-  color: var(--brand-soft);
+  color: var(--on-dark-muted);
 }
 .ex-hero .btn-primary {
-  background: var(--surface-2);
+  background: var(--write-bright);
   border-color: transparent;
-  color: var(--mi-950);
+  box-shadow: 0 3px 0 rgb(0 0 0 / 28%);
+  color: var(--harbor-950);
+  font-family: var(--font-display-atlas);
 }
 .ex-hero .btn-primary:hover {
-  background: var(--surface);
-  color: var(--mi-950);
+  background: #f7d07f;
+  color: var(--harbor-950);
 }
 .ex-ghost-light {
   background: transparent;
-  border-color: rgb(255 255 255 / 35%);
-  color: var(--ivory);
+  border-color: rgb(255 255 255 / 40%);
+  color: var(--on-dark);
 }
 .ex-ghost-light:hover {
-  background: rgb(255 255 255 / 10%);
-  color: var(--on-brand);
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
 }
 .ex-hero :focus-visible:not([tabindex="-1"]) {
-  outline-color: var(--ivory);
-  box-shadow: 0 0 0 6px rgb(8 14 37 / 85%);
+  outline-color: #fff;
+  box-shadow: 0 0 0 6px rgb(10 27 44 / 85%);
 }
 .ex-hub-grid {
   display: grid;
@@ -95,6 +107,9 @@
 }
 .ex-hub-grid .panel {
   margin: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: var(--paper-step);
 }
 .ex-hub-side {
   display: grid;
@@ -102,7 +117,7 @@
 }
 .ex-task-list {
   display: grid;
-  gap: var(--s-2);
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -112,7 +127,7 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--s-3);
   padding: var(--s-3) 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px dashed color-mix(in srgb, var(--room) 30%, var(--border-subtle));
 }
 .ex-task-list li:first-child {
   border-top: 0;
@@ -125,15 +140,15 @@
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: var(--radius-md);
+  border-radius: 10px;
   background: var(--room);
-  color: var(--on-brand);
-  box-shadow: var(--edge-light-dark);
+  color: #fff;
+  box-shadow: 0 3px 0 var(--room-deep);
 }
 .ex-pill {
   display: inline-flex;
-  padding: 0.1rem 0.6rem;
-  border-radius: var(--radius-sm);
+  padding: 0.1rem 0.65rem;
+  border-radius: 999px;
   background: var(--room-soft);
   color: var(--room-ink);
   font-size: 0.875rem;
@@ -144,74 +159,129 @@
   gap: 0.6rem;
   margin: 0;
   padding: var(--s-4);
-  border-radius: var(--radius);
-  background: var(--sage-200);
-  color: var(--sage-900);
+  border-radius: 12px;
+  border-inline-start: 6px solid var(--listen-fill);
+  background: var(--listen-soft);
+  color: var(--listen-deep);
   font-weight: 700;
 }
 
-/* ── the four-step path ──────────────────────────────────────────────────── */
+/* ── the four-step path: four colour-blocked quadrants, one per skill ────────────────────────────────────── */
 .ex-path {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--s-2);
+  gap: var(--s-3);
   margin: var(--s-5) 0 0;
   padding: 0;
   list-style: none;
 }
 .ex-path-step a {
-  display: flex;
-  gap: 0.7rem;
-  align-items: center;
-  min-height: 3.5rem;
-  padding: 0.55rem 0.8rem;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--ink);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: space-between;
+  gap: var(--s-4);
+  min-height: 7.5rem;
+  padding: 0.9rem 1rem;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--room);
+  box-shadow: 0 4px 0 var(--room-deep);
+  color: #fff;
   text-decoration: none;
   transition:
-    border-color var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-out),
     box-shadow var(--dur-2) var(--ease-out);
 }
+.ex-path-step a::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -2.2rem;
+  inset-inline-end: -2.2rem;
+  z-index: -1;
+  inline-size: 7.5rem;
+  block-size: 7.5rem;
+  border-radius: 50%;
+  background: var(--room-bright);
+  opacity: 0.35;
+}
+.ex-path-step a::after {
+  content: "";
+  position: absolute;
+  inset-block-end: -1.6rem;
+  inset-inline-end: 1.4rem;
+  z-index: -1;
+  inline-size: 4rem;
+  block-size: 4rem;
+  border-radius: 1rem;
+  background: var(--room-deep);
+  opacity: 0.28;
+  transform: rotate(18deg);
+}
 .ex-path-step a:hover {
-  border-color: var(--room);
+  transform: translateY(-3px);
+  box-shadow: 0 7px 0 var(--room-deep);
 }
 .ex-path-n {
   display: grid;
   place-items: center;
   flex: none;
-  width: 2rem;
-  height: 2rem;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: 50%;
-  border: 2px solid var(--room);
+  background: #fff;
   color: var(--room-ink);
-  font-weight: 700;
+  font: 800 1.05rem var(--font-display-atlas);
+}
+.ex-path-glyph {
+  position: absolute;
+  inset-block-start: 0.9rem;
+  inset-inline-end: 1rem;
+  color: #fff;
+}
+.ex-path-glyph .ico {
+  inline-size: 2.2rem;
+  block-size: 2.2rem;
+}
+.ex-path-n .ico {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
 }
 .ex-path-step.is-done .ex-path-n {
-  background: var(--room);
-  color: var(--on-brand);
+  background: var(--room-deep);
+  color: #fff;
 }
 .ex-path-step.is-current a {
-  border-color: var(--room);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--room) 20%, transparent);
+  outline: 3px solid var(--harbor-800);
+  outline-offset: 3px;
 }
 .ex-path-text {
   display: grid;
   line-height: 1.25;
 }
+.ex-path-text strong {
+  font: 700 1.25rem/1.15 var(--font-display-atlas);
+  letter-spacing: -0.02em;
+}
 .ex-path-text span {
-  color: var(--ink-3);
+  color: #fff;
   font-size: 0.875rem;
+  opacity: 0.92;
+}
+.ex-path-step a:focus-visible {
+  outline: 3px solid var(--harbor-800);
+  outline-offset: 3px;
 }
 
-/* ── support choice (shared by the hub and every step) ───────────────────── */
+/* ── support choice (shared by the hub and every step): a ladder of three rungs ─────────────────────────── */
 .ex-support {
+  --rung: var(--room, var(--harbor-800));
   margin: 0;
   padding: var(--s-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
   background: var(--surface);
+  box-shadow: var(--paper-step);
 }
 .ex-support legend {
   padding: 0 0.25rem;
@@ -220,35 +290,53 @@
 .ex-support-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-2);
+  gap: 0.4rem;
+  align-items: end;
   margin: var(--s-2) 0;
+  border-block-end: 4px solid var(--rung);
 }
 .ex-support-btn {
   display: grid;
+  align-content: end;
   gap: 0.1rem;
-  min-height: var(--target);
+  min-height: 4.25rem;
   padding: 0.5rem 0.7rem;
-  border: 1.5px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  border: 2px solid color-mix(in srgb, var(--rung) 38%, transparent);
+  border-block-end: 0;
+  border-radius: 10px 10px 0 0;
+  background: color-mix(in srgb, var(--rung) 7%, var(--surface));
   color: var(--ink);
   font: 400 0.9rem/1.3 var(--font);
   text-align: start;
   cursor: pointer;
 }
+.ex-support-btn:nth-child(2) {
+  min-height: 5.25rem;
+}
+.ex-support-btn:nth-child(3) {
+  min-height: 6.25rem;
+}
 .ex-support-btn strong {
+  font-family: var(--font-display-atlas);
   font-size: 1rem;
 }
 .ex-support-btn span {
-  color: var(--ink-3);
+  color: var(--ink-2);
+}
+.ex-support-btn:hover {
+  border-color: var(--rung);
+}
+.ex-support-btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 .ex-support-btn[aria-pressed="true"] {
-  border-color: var(--sage-900);
-  background: var(--sage-200);
-  box-shadow: inset 0 0 0 1px var(--sage-900);
+  border-color: var(--rung);
+  background: var(--rung);
+  color: #fff;
 }
 .ex-support-btn[aria-pressed="true"] span {
-  color: var(--sage-900);
+  color: #fff;
 }
 .ex-support .fine {
   margin: 0;

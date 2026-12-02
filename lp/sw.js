@@ -2,9 +2,9 @@
 // Service-Worker-Allowed: /), but it only ever answers front-layer URLs; every other request (the Practice Lab, the
 // Teacher Hub, /api/...) goes to the network untouched because this worker does not call respondWith for it.
 // Pages: network first, cached copy when offline. Assets and fonts: cached copy first, refreshed in the background.
-const CACHE = "lp-front-v5";
+const CACHE = "lp-front-v6";
 const FRONT = /^\/(?:$|practice\/|tools\/|content\/|access-guide\/|about\/|search\/|styleguide\/)/;
-const ASSET = /^\/(?:lp\/assets\/|assets\/fonts\/)/;
+const ASSET = /^\/(?:lp\/assets\/|assets\/fonts\/|access-practice-lab\/pictures\/atlas\/)/;
 const PRECACHE = [
   "/",
   "/practice/",
@@ -24,6 +24,38 @@ const PRECACHE = [
   "/lp/assets/game/game.css",
   "/lp/assets/activity/runtime.js",
   "/lp/assets/activity/activity.css",
+  "/access-practice-lab/pictures/atlas/scene-home.svg",
+  "/access-practice-lab/pictures/atlas/scene-listening.svg",
+  "/access-practice-lab/pictures/atlas/scene-reading.svg",
+  "/access-practice-lab/pictures/atlas/scene-speaking.svg",
+  "/access-practice-lab/pictures/atlas/scene-writing.svg",
+  "/access-practice-lab/pictures/atlas/scene-teachers.svg",
+  "/access-practice-lab/pictures/atlas/scene-families.svg",
+  "/access-practice-lab/pictures/atlas/aud-student.svg",
+  "/access-practice-lab/pictures/atlas/aud-teacher.svg",
+  "/access-practice-lab/pictures/atlas/aud-esol-teacher.svg",
+  "/access-practice-lab/pictures/atlas/grade-2-3.svg",
+  "/access-practice-lab/pictures/atlas/grade-4-5.svg",
+  "/access-practice-lab/pictures/atlas/grade-6-8.svg",
+  "/access-practice-lab/pictures/atlas/subject-math.svg",
+  "/access-practice-lab/pictures/atlas/subject-science.svg",
+  "/access-practice-lab/pictures/atlas/subject-ela.svg",
+  "/access-practice-lab/pictures/atlas/subject-social.svg",
+  "/access-practice-lab/pictures/atlas/emblem-listening.svg",
+  "/access-practice-lab/pictures/atlas/emblem-reading.svg",
+  "/access-practice-lab/pictures/atlas/emblem-speaking.svg",
+  "/access-practice-lab/pictures/atlas/emblem-writing.svg",
+  "/access-practice-lab/pictures/atlas/state-complete.svg",
+  "/access-practice-lab/pictures/atlas/tool-game.svg",
+  "/access-practice-lab/pictures/atlas/tool-activity.svg",
+  "/access-practice-lab/pictures/atlas/tool-frames.svg",
+  "/access-practice-lab/pictures/atlas/tool-scaffold.svg",
+  "/access-practice-lab/pictures/atlas/tool-scores.svg",
+  "/access-practice-lab/pictures/atlas/tool-cards.svg",
+  "/access-practice-lab/pictures/atlas/tool-organizer.svg",
+  "/access-practice-lab/pictures/atlas/tool-readiness.svg",
+  "/access-practice-lab/pictures/atlas/tool-warmup.svg",
+  "/access-practice-lab/pictures/atlas/tool-playlist.svg",
 ];
 
 self.addEventListener("install", (event) => {

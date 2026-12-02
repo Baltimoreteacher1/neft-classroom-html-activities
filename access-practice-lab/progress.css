@@ -2086,3 +2086,291 @@
 .pass-journey-card .btn {
   align-self: flex-start;
 }
+
+/* ── Language Atlas progress surfaces (2026-12): Passport, Road to ACCESS, Growth ───────────────────────────
+   Heroes become colour blocks, stamps and stops become designed marks on a path. Every figure is a count of
+   finished practice on this device: nothing here states or implies a score or a level. */
+.pass-hero,
+.rd-hero {
+  position: relative;
+  border: 0;
+  border-radius: 14px;
+  background: var(--harbor-900);
+  box-shadow: var(--paper-step);
+  color: var(--on-dark);
+}
+.pass-hero::before,
+.rd-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(34rem 18rem at 85% 0%, rgba(31, 166, 162, 0.25), transparent 70%);
+  pointer-events: none;
+}
+.pass-hero > *,
+.rd-hero > * {
+  position: relative;
+  z-index: 1;
+}
+.pass-hero h1,
+.rd-hero h1 {
+  color: var(--on-dark);
+  font-family: var(--font-display-atlas);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.pass-hero .lead,
+.rd-hero .lead,
+.pass-hero .field > span {
+  color: var(--on-dark-muted);
+}
+.pass-hero .eyebrow,
+.rd-hero .eyebrow {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--on-dark-write);
+}
+.pass-hero .pass-art {
+  padding: 1rem;
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3);
+  transform: rotate(2.5deg);
+}
+.pass-hero a:focus-visible,
+.pass-hero button:focus-visible,
+.pass-hero summary:focus-visible,
+.pass-hero input:focus-visible,
+.rd-hero :is(a, button):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+/* stamps: three counts on perforated paper, each in one skill colour with a mark, not colour alone */
+.pass-stats > li {
+  border: 2px dashed color-mix(in srgb, var(--harbor-800) 45%, transparent);
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: 0 0 0 4px var(--paper), 0 4px 0 4px rgba(0, 0, 0, 0.22);
+  margin-block-end: 4px;
+}
+.pass-stats > li:nth-child(1) {
+  --room: var(--listen-fill);
+}
+.pass-stats > li:nth-child(2) {
+  --room: var(--speak-fill);
+}
+.pass-stats > li:nth-child(3) {
+  --room: var(--write-fill);
+}
+.pass-stats > li .pass-stat-ico {
+  border-radius: 50%;
+  background: var(--room, var(--harbor-800));
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--room, var(--harbor-800));
+}
+.pass-stats > li .pass-stat-value {
+  font-family: var(--font-display-atlas);
+  font-weight: 800;
+  color: var(--harbor-800);
+}
+.pass-stats > li .pass-stat-note,
+.pass-stats > li .pass-stat-label {
+  color: var(--text-secondary);
+}
+.pass-stats.grow-stats > li .pass-stat-ico {
+  background: var(--harbor-800);
+  box-shadow: none;
+}
+
+/* Passport journey: every country is a path of twelve stops; every third stop is a milestone (a culture card) */
+.journey-card {
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border: 1px solid color-mix(in srgb, var(--room) 26%, var(--border-subtle));
+  border-block-start: 6px solid var(--room);
+  border-radius: 12px;
+  box-shadow: var(--paper-step);
+}
+.journey-card.is-done {
+  border-width: 1px;
+  border-block-start-width: 6px;
+  background: var(--room-soft);
+}
+.journey-name strong {
+  font-family: var(--font-display-atlas);
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+.journey-name .fine {
+  color: var(--room-ink);
+  font-weight: 600;
+}
+.journey-stops {
+  grid-template-columns: repeat(6, minmax(1.75rem, 1fr));
+  gap: 0.7rem 0.6rem;
+}
+.journey-stops li {
+  position: relative;
+  overflow: visible;
+  border: 2px solid var(--room);
+  background: var(--bg-surface);
+}
+.journey-stops li:not(:nth-child(6n))::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(50% - 1px);
+  inset-inline-start: 100%;
+  inline-size: 0.6rem;
+  block-size: 2px;
+  background: color-mix(in srgb, var(--room) 45%, transparent);
+}
+.journey-stops li:nth-child(3n) {
+  border-radius: 8px;
+  box-shadow: 0 0 0 3px var(--room-soft), 0 0 0 4px var(--room);
+}
+.journey-stops a {
+  border-radius: inherit;
+  color: var(--room-ink);
+}
+.journey-stops li.on {
+  background: var(--room);
+  border-color: var(--room);
+}
+.journey-stops li.on a {
+  color: #fff;
+}
+.journey-stops li.on::after {
+  background: var(--room);
+}
+.journey-count {
+  color: var(--room-ink);
+}
+
+/* Road to ACCESS: the twelve weeks as a road with stops */
+.rd-hero .rd-summary {
+  color: var(--ink);
+}
+.rd-map {
+  gap: var(--s-4) var(--s-3);
+}
+.rd-stop-link {
+  justify-items: center;
+  padding: 0 0.25rem var(--s-3);
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: center;
+  isolation: isolate;
+}
+.rd-stop-link::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 1.2rem;
+  inset-inline: calc(-0.5 * var(--s-3)) calc(-0.5 * var(--s-3));
+  z-index: -1;
+  block-size: 0;
+  border-block-start: 4px dotted color-mix(in srgb, var(--harbor-800) 40%, transparent);
+}
+.rd-stop:nth-child(6n + 1) .rd-stop-link::before {
+  inset-inline-start: 50%;
+}
+.rd-stop:nth-child(6n) .rd-stop-link::before {
+  inset-inline-end: 50%;
+}
+.rd-stop.is-done .rd-stop-link::before {
+  border-block-start: 4px solid var(--harbor-800);
+}
+.rd-stop-link:hover {
+  background: var(--paper-sky);
+  box-shadow: none;
+}
+.rd-stop.is-done .rd-stop-link,
+.rd-stop.is-now .rd-stop-link {
+  border-top-color: transparent;
+}
+.rd-stop.is-open .rd-stop-link {
+  border: 0;
+  background: var(--paper-sky);
+  box-shadow: inset 0 0 0 2px var(--harbor-800);
+}
+.rd-node {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border: 3px solid var(--harbor-800);
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 4px var(--bg-canvas);
+  color: var(--harbor-800);
+  font-family: var(--font-display-atlas);
+  font-weight: 800;
+}
+.rd-stop.is-done .rd-node {
+  border-color: var(--harbor-800);
+  background: var(--harbor-800);
+  color: #fff;
+}
+.rd-stop.is-now .rd-node {
+  border-color: var(--harbor-800);
+  background: var(--write-bright);
+  box-shadow: 0 0 0 4px var(--bg-canvas), 0 0 0 7px var(--write-bright);
+  color: var(--harbor-950);
+}
+.rd-stop-link .rd-label {
+  justify-items: center;
+}
+.rd-stop-link .rd-label strong {
+  font-family: var(--font-display-atlas);
+}
+.rd-here {
+  position: static;
+  justify-self: center;
+  border-radius: 999px;
+  background: var(--harbor-800);
+}
+@media (max-width: 760px) {
+  .rd-map {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rd-stop:nth-child(n) .rd-stop-link::before {
+    inset-inline: calc(-0.5 * var(--s-3));
+  }
+  .rd-stop:nth-child(3n + 1) .rd-stop-link::before {
+    inset-inline-start: 50%;
+  }
+  .rd-stop:nth-child(3n) .rd-stop-link::before {
+    inset-inline-end: 50%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pass-hero .pass-art {
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .pass-hero::before,
+  .rd-hero::before,
+  .rd-stop-link::before {
+    display: none;
+  }
+  .pass-hero,
+  .rd-hero,
+  .pass-stats > li,
+  .journey-card {
+    border: 1px solid CanvasText;
+  }
+}
+@media print {
+  .pass-hero,
+  .rd-hero {
+    background: #fff;
+    color: #000;
+  }
+  .pass-hero::before,
+  .rd-hero::before {
+    display: none;
+  }
+  .pass-hero h1,
+  .rd-hero h1,
+  .pass-hero .lead,
+  .rd-hero .lead {
+    color: #000;
+  }
+}

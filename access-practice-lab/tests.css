@@ -2247,3 +2247,238 @@ button.dot:hover {
   max-width: 20rem;
   margin: var(--s-2) 0;
 }
+
+/* ══ Language Atlas: practice tests (LAB-ACT, 2026-12-01) ═════════════════════════════════════════════════════
+   Presentation only. Test-day screens stay calmer than practice (no motifs behind the question), but share the
+   stacked-paper surfaces, display type and a domain-coloured progress ribbon. Both modes stay told apart by shape
+   and words (dashed vs solid), exactly as before. */
+.test-view .test-hero,
+.test-view .report-hero {
+  position: relative;
+  isolation: isolate;
+  border-radius: 18px;
+  box-shadow: var(--paper-step, 0 3px 0 rgb(23 50 77 / 10%));
+}
+/* a navy ribbon + the four-square mark on chooser, intro and results heroes */
+.test-view .test-hero::before,
+.test-view .report-hero::before {
+  content: "";
+  position: absolute;
+  inset: -1px -1px auto -1px;
+  block-size: 8px;
+  border-radius: 18px 18px 0 0;
+  background: linear-gradient(
+    90deg,
+    var(--harbor-800, #17324d) 0 25%,
+    var(--listen-bright, #1fa6a2) 25% 50%,
+    var(--speak-bright, #f2765a) 50% 75%,
+    var(--write-bright, #f2c15b) 75%
+  );
+}
+.test-view .test-hero h1,
+.test-view .report-copy h1,
+.test-view .q-head h1 {
+  font-family: var(--font-display-atlas, var(--font-display));
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.test-view .test-hero-art,
+.test-view .report-art {
+  border-radius: 14px;
+}
+.test-view .mode-card,
+.test-view .test-card-side {
+  border-radius: 12px;
+  box-shadow: var(--paper-step, 0 3px 0 rgb(23 50 77 / 10%));
+}
+.test-view .test-facts li {
+  border-radius: 999px;
+}
+/* running: the bar carries the domain ribbon; progress is the domain colour */
+.test-view.is-running .test-bar {
+  border-top-width: 8px;
+  border-radius: 12px;
+  box-shadow: var(--paper-step, 0 3px 0 rgb(23 50 77 / 10%));
+}
+.test-view.is-running .test-progress {
+  block-size: 0.65rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--room, var(--ink)) 16%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--room, var(--ink)) 30%, transparent);
+}
+.test-view.is-running .test-progress span {
+  border-radius: inherit;
+  background: var(--room, var(--ink));
+  transition: width var(--dur-3, 420ms) var(--ease-out, ease-out);
+}
+.test-view.is-running .test-q {
+  position: relative;
+  border-radius: 14px;
+  box-shadow: var(--paper-step, 0 3px 0 rgb(23 50 77 / 10%));
+}
+.test-view.is-running .test-q .q-head h1 span {
+  color: var(--room-ink, var(--ink-2));
+}
+.test-view .dot {
+  border-radius: 10px;
+  box-shadow: 0 2px 0 rgb(23 50 77 / 10%);
+}
+.test-view .dot.is-done {
+  border-color: var(--room-ink, var(--ink));
+  background: var(--room-ink, var(--ink));
+}
+.test-view .dot.is-current {
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 6px var(--brand);
+}
+.test-view .answer-review > li,
+.test-view .review-item {
+  border-radius: 12px;
+}
+/* test passage: the same editorial page as the practice reading room, on a tinted desk */
+.test-view.is-running .test-passage-col {
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--room-soft, var(--surface-2)) 60%, var(--surface));
+}
+.test-view.is-running .test-passage-col .passage {
+  position: relative;
+  padding: clamp(1.1rem, 2.4vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: 8px 8px 12px 12px;
+  background: var(--surface);
+  box-shadow: var(--paper-step, 0 3px 0 rgb(23 50 77 / 10%));
+}
+.test-view.is-running .test-passage-col .passage::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-end: -1px;
+  inline-size: 28px;
+  block-size: 28px;
+  border-end-start-radius: 8px;
+  background: linear-gradient(225deg, var(--bg, #f7f4ec) 50%, var(--room-soft, var(--surface-2)) 50%);
+  box-shadow: -2px 2px 0 rgb(23 50 77 / 12%);
+  pointer-events: none;
+}
+.test-view.is-running .test-passage-col .passage h3 {
+  font-family: var(--font-display-atlas, var(--font-display));
+  letter-spacing: -0.02em;
+}
+.test-view.is-running .test-passage-col .passage h3::after {
+  content: "";
+  display: block;
+  inline-size: 3rem;
+  block-size: 4px;
+  margin-block-start: 0.5rem;
+  border-radius: 2px;
+  background: var(--room-bright, var(--brand));
+}
+/* answers in a test: stacked paper; selected = left bar + filled letter (never colour alone) */
+.test-view .choice {
+  border-radius: 12px;
+  box-shadow: var(--paper-step, 0 3px 0 rgb(23 50 77 / 10%));
+  overflow: hidden;
+  transition:
+    transform var(--dur-2, 220ms) var(--ease-out, ease-out),
+    box-shadow var(--dur-2, 220ms) var(--ease-out, ease-out),
+    border-color var(--dur-2, 220ms) var(--ease-out, ease-out);
+}
+.test-view .choice:hover {
+  box-shadow: var(--paper-step-hover, 0 5px 0 rgb(23 50 77 / 14%));
+  transform: translateY(-2px);
+}
+.test-view .choice:active {
+  box-shadow: 0 1px 0 rgb(23 50 77 / 14%);
+  transform: translateY(2px);
+}
+.test-view .choice.is-on {
+  border-color: var(--room, var(--brand));
+  background: var(--room-soft, var(--brand-soft));
+  box-shadow: 0 3px 0 var(--room, var(--brand));
+  transform: none;
+}
+.test-view .choice::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 0;
+  background: var(--room, var(--brand));
+}
+.test-view .choice.is-on::before {
+  inline-size: 8px;
+}
+.test-view .choice-letter {
+  border-radius: 9px;
+}
+.test-view .choice.is-right {
+  border-color: var(--right);
+  background: var(--right-soft);
+  box-shadow: 0 3px 0 var(--right);
+}
+.test-view .choice.is-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-soft);
+  box-shadow: 0 3px 0 var(--wrong);
+}
+.test-view .feedback {
+  border-radius: 6px 14px 14px 6px;
+  border-inline-start-width: 8px;
+  box-shadow: var(--paper-step, 0 3px 0 rgb(23 50 77 / 10%));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .test-view .feedback {
+    animation: act-settle var(--act-settle-dur, 360ms) var(--act-settle-ease, ease-out) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .test-view .choice,
+  .test-view .choice:hover {
+    transition: none;
+    transform: none;
+  }
+}
+/* the Atlas player is a three-column grid in practice; in a test the passage column is narrow, so it stacks */
+.test-view .test-passage-col .listen-player {
+  padding: var(--s-4);
+}
+.test-view .test-passage-col .listen-player > * {
+  grid-column: 1 / -1;
+  grid-row: auto;
+}
+.test-view .test-passage-col .listen-player .speed {
+  justify-self: start;
+}
+.test-view .test-passage-col .listen-btn {
+  justify-self: stretch;
+}
+/* chooser: each test is a sheet of paper; the first tag's domain colours the top edge */
+.test-view .test-card {
+  border-radius: 14px;
+  border-block-start: 6px solid var(--harbor-800, var(--ink));
+  box-shadow: var(--paper-step, 0 3px 0 rgb(23 50 77 / 10%));
+  transition:
+    transform var(--dur-2, 220ms) var(--ease-out, ease-out),
+    box-shadow var(--dur-2, 220ms) var(--ease-out, ease-out);
+}
+.test-view .test-card:hover {
+  box-shadow: var(--paper-step-hover, 0 5px 0 rgb(23 50 77 / 14%));
+  transform: translateY(-2px);
+}
+.test-view .test-group > h2 {
+  font-family: var(--font-display-atlas, var(--font-display));
+  letter-spacing: -0.02em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .test-view .test-card,
+  .test-view .test-card:hover {
+    transition: none;
+    transform: none;
+  }
+}
+.test-view .big-score {
+  font-family: var(--font-display-atlas, var(--font-display));
+  letter-spacing: -0.03em;
+}

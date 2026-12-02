@@ -1,0 +1,162 @@
+/* Math pages of the Language Page front layer (/content/math/**). Loaded after /lp/assets/site.css and keyed to
+   html[data-lpm="front"], so no other front page changes. It adds the mathematical conventions from lp-math.css to the
+   parts of a unit page that are about math: standards, language demands, sentence frames by level, vocabulary,
+   problems. Hero, header, footer and ledger rows belong to the front layer and are left alone. */
+
+html[data-lpm="front"] main {
+  --lpm-measure: 70ch;
+}
+html[data-lpm="front"] main h2 {
+  font-family: var(--font-display-atlas, "Plus Jakarta Sans", "Inter", system-ui, sans-serif);
+  letter-spacing: -0.02em;
+}
+/* A number-line rule under each unit section heading: ticks every 12px, a major tick every 60px. */
+html[data-lpm="front"] main .section > h2:first-child {
+  position: relative;
+  padding-block-end: 0.9rem;
+}
+html[data-lpm="front"] main .section > h2:first-child::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 14px;
+  max-inline-size: 360px;
+  background:
+    linear-gradient(var(--lpm-ink), var(--lpm-ink)) left 6px / 100% var(--lpm-stroke) no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        var(--lpm-ink) 0 var(--lpm-hair),
+        transparent var(--lpm-hair) 12px
+      )
+      left 0 / 100% 8px no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        var(--lpm-ink) 0 var(--lpm-stroke),
+        transparent var(--lpm-stroke) 60px
+      )
+      left 0 / 100% 14px no-repeat;
+  opacity: 0.55;
+}
+
+/* Standards: a ledger whose code reads as a standard. */
+html[data-lpm="front"] dl.kv dt {
+  font: 600 0.85rem/1.4 var(--lpm-font);
+  letter-spacing: 0.02em;
+  color: var(--lpm-ink-2);
+}
+html[data-lpm="front"] dl.kv dd strong:first-child {
+  display: inline-block;
+  padding: 0 0.5rem;
+  margin-inline-end: 0.35rem;
+  border-radius: 6px;
+  background: var(--lpm-b-soft);
+  box-shadow: inset 0 -3px 0 var(--lpm-b);
+  color: var(--lpm-b-ink);
+  font: 700 0.95rem/1.5 var(--lpm-font-mono);
+}
+
+/* Language demands: three columns, each topped with a tick in a quantity colour (discourse A, sentence B, word C). */
+html[data-lpm="front"] .section .grid > .band {
+  position: relative;
+  border-block-start: 0;
+  padding-block-start: 1.5rem;
+}
+html[data-lpm="front"] .section .grid > .band::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 8px;
+  border-radius: 12px 12px 0 0;
+  background: var(--lpm-a);
+}
+html[data-lpm="front"] .section .grid > .band:nth-child(2)::before {
+  background: var(--lpm-c);
+}
+html[data-lpm="front"] .section .grid > .band:nth-child(3)::before {
+  background: var(--lpm-b);
+}
+html[data-lpm="front"] .band h3 {
+  font-family: var(--lpm-font-num);
+  letter-spacing: -0.01em;
+}
+
+/* Sentence frames by level: a tape that grows with the level, so "more language" has length as well as a name. */
+html[data-lpm="front"] .band:is(.b1, .b2, .b3)::before {
+  inset-block-start: 0;
+  inline-size: auto;
+  border-radius: 12px 12px 0 0;
+  background: var(--lpm-a);
+}
+html[data-lpm="front"] .band.b1::before {
+  inset-inline-end: 66%;
+}
+html[data-lpm="front"] .band.b2::before {
+  inset-inline-end: 33%;
+  background: var(--lpm-b);
+}
+html[data-lpm="front"] .band.b3::before {
+  inset-inline-end: 0;
+  background: var(--lpm-ink);
+}
+html[data-lpm="front"] .band:is(.b1, .b2, .b3) li::marker {
+  color: var(--lpm-a-ink);
+  font-weight: 700;
+}
+
+/* Vocabulary: a precise glossary. Word in display type, tier as a number, Spanish as the voice. */
+html[data-lpm="front"] .table-wrap {
+  border: 1px solid var(--lpm-line);
+  border-radius: var(--lpm-radius);
+  box-shadow: var(--lpm-step);
+  background: var(--lpm-surface);
+}
+html[data-lpm="front"] .table-wrap table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+html[data-lpm="front"] .table-wrap thead th {
+  background: var(--lpm-c);
+  color: #fff;
+  font: 700 0.85rem/1.3 var(--lpm-font);
+  letter-spacing: 0.02em;
+}
+html[data-lpm="front"] .table-wrap tbody th,
+html[data-lpm="front"] .table-wrap tbody td:first-child {
+  font-family: var(--lpm-font-num);
+  color: var(--lpm-ink);
+}
+html[data-lpm="front"] .table-wrap tbody td:nth-child(2) {
+  font: 700 0.95rem/1 var(--lpm-font-num);
+  text-align: center;
+  color: var(--lpm-a-ink);
+}
+html[data-lpm="front"] .table-wrap td[lang="es"] {
+  font: italic 600 1rem/1.35 var(--lpm-font-voice);
+  color: var(--lpm-a-ink);
+  background: color-mix(in srgb, var(--lpm-a-soft) 55%, transparent);
+}
+html[data-lpm="front"] .table-wrap tbody tr:nth-child(even) td:not([lang="es"]) {
+  background: color-mix(in srgb, var(--lpm-paper) 70%, transparent);
+}
+
+/* Numerals in problems and activity steps are tabular, so tables of values line up. */
+html[data-lpm="front"] main :is(ol, ul, p, dd, td) {
+  font-variant-numeric: lining-nums;
+}
+html[data-lpm="front"] main details > summary {
+  font-family: var(--lpm-font-num);
+}
+
+@media (forced-colors: active) {
+  html[data-lpm="front"] main .section > h2:first-child::after,
+  html[data-lpm="front"] .section .grid > .band::before {
+    display: none;
+  }
+}
+@media print {
+  html[data-lpm="front"] main .section > h2:first-child::after {
+    display: none;
+  }
+}

@@ -508,16 +508,24 @@ body[data-lab-register="family"] main :is(.btn, .btn-primary, .btn-secondary) {
 /* ── home first screen ────────────────────────────────────────────────────
    A flat editorial panel: --bg-subtle with a hairline border, slate ink, and plain cards (video, today's mission)
    sitting on it. No gradient stage, no glow. */
-body[data-lab-view="home"] .lph {
+body[data-lab-view="home"] .lph:not(.lph-choose) {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--bg-subtle);
+  border-block-start: 0;
+  border-radius: 14px;
+  background: var(--paper-sky);
   color: var(--text-primary);
-  box-shadow: none;
+  box-shadow: var(--paper-step);
 }
-body[data-lab-view="home"] .lph > * {
+body[data-lab-view="home"] .lph:not(.lph-choose)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: 8px;
+  background: linear-gradient(90deg, var(--harbor-800) 25%, var(--listen-bright) 25% 50%, var(--speak-bright) 50% 75%, var(--write-bright) 75%);
+}
+body[data-lab-view="home"] .lph:not(.lph-choose) > * {
   position: relative;
 }
 body[data-lab-view="home"] .lph :is(.lph-title, .lph-intro > .lph-label) {
@@ -691,98 +699,6 @@ html body {
   }
 }
 
-/* ── bare home: a quiet strip under the audience doors (2026-11-17) ────────
-   With no grade chosen, the doors are the page. The grade shortcut and the four direct links sit on a light card,
-   not the navy stage (which stays the identity of a grade's own practice home). */
-body[data-lab-view="home"] .lph.lph-choose {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  grid-template-areas:
-    "intro student"
-    "intro shortcuts";
-  grid-template-rows: auto 1fr;
-  gap: var(--s-4) clamp(1rem, 3vw, 2.5rem);
-  margin-top: var(--s-5);
-  padding: clamp(1rem, 2.5vw, 1.75rem);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: none;
-}
-body[data-lab-view="home"] .lph.lph-choose::before {
-  content: none;
-}
-/* The wide home spreads .lph-intro's children over its own grid (display: contents); here the intro is one block. */
-body[data-lab-view="home"] .lph.lph-choose > .lph-intro {
-  display: block;
-  grid-area: intro;
-}
-body[data-lab-view="home"] .lph.lph-choose :is(.lph-title, .lph-label) {
-  color: var(--ink);
-}
-body[data-lab-view="home"] .lph.lph-choose .lph-title {
-  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
-  margin: 0 0 var(--s-1);
-}
-body[data-lab-view="home"] .lph.lph-choose .lph-lead {
-  color: var(--ink-2);
-  margin: 0;
-}
-body[data-lab-view="home"] .lph.lph-choose .lph-front {
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-body[data-lab-view="home"] .lph.lph-choose .lph-front > .lph-label {
-  margin: 0 0 var(--s-2);
-  font-weight: 700;
-}
-body[data-lab-view="home"] .lph.lph-choose .lph-grade-cards {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-body[data-lab-view="home"] .lph.lph-choose studio-video.sv {
-  margin: var(--s-4) 0 0;
-  max-width: 24rem;
-}
-body[data-lab-view="home"] .lph.lph-choose .lph-shortcuts {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start;
-  padding-top: var(--s-4);
-}
-@media (max-width: 760px) {
-  /* Phones: one column in task order — the grade first, then the links, then the welcome video. */
-  body[data-lab-view="home"] .lph.lph-choose {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: none;
-    grid-template-rows: none;
-  }
-  body[data-lab-view="home"] .lph.lph-choose > .lph-intro {
-    display: contents;
-  }
-  body[data-lab-view="home"] .lph.lph-choose > *,
-  body[data-lab-view="home"] .lph.lph-choose > .lph-intro > * {
-    grid-area: auto;
-  }
-  body[data-lab-view="home"] .lph.lph-choose .lph-front {
-    order: 1;
-  }
-  body[data-lab-view="home"] .lph.lph-choose .lph-shortcuts {
-    order: 2;
-  }
-  body[data-lab-view="home"] .lph.lph-choose studio-video.sv {
-    order: 3;
-    margin: 0;
-  }
-  body[data-lab-view="home"] .lph.lph-choose .lph-grade-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  body[data-lab-view="home"] .lph.lph-choose .lph-grade-card-name {
-    font-size: 0.8rem;
-    overflow-wrap: normal;
-    hyphens: none;
-  }
-}
-
 /* Touch-target floor for the header controls (design system, 2026-11-20). The compact register above is right
    for a mouse; on touch and tablet widths every header control keeps a 44px target. Fine-pointer desktop keeps
    the compact pills (they still clear WCAG 2.2 SC 2.5.8, 24px). */
@@ -802,5 +718,100 @@ body[data-lab-view="home"] .lph.lph-choose .lph-shortcuts {
   }
   html .lab-top .lab-tools > .grade-select select {
     min-height: 2.5rem;
+  }
+}
+
+/* ── Language Atlas chrome (2026-12) ───────────────────────────────────────────────────────────────────────
+   Header: the logo reads in the four atlas colours, the wordmark is the display face, and a four-colour rule
+   (navy, teal, coral, amber = the four skills) closes the bar. Footer: a Harbor band under a paper-cut wave.
+   Same links, same controls, no behaviour change. */
+.lab-top {
+  border-block-end: 3px solid transparent;
+  border-image: linear-gradient(90deg, var(--harbor-800) 0 25%, var(--listen-bright) 25% 50%, var(--speak-bright) 50% 75%, var(--write-bright) 75%) 1;
+}
+.lab-logo rect:nth-of-type(1) {
+  fill: var(--harbor-800);
+}
+.lab-logo rect:nth-of-type(2) {
+  fill: var(--listen-fill);
+}
+.lab-logo rect:nth-of-type(3) {
+  fill: var(--speak-fill);
+}
+.lab-logo rect:nth-of-type(4) {
+  fill: var(--write-fill);
+}
+.lab-wordmark strong {
+  font-family: var(--font-display-atlas);
+  font-weight: 800;
+  font-size: 1.1875rem;
+  letter-spacing: -0.025em;
+  color: var(--harbor-800);
+}
+
+.lab-footer {
+  position: relative;
+  margin-block-start: clamp(3.5rem, 7vw, 5.5rem);
+  border-block-start: 0;
+  background: var(--harbor-900);
+  color: var(--on-dark-muted);
+}
+.lab-footer::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(100% - 1px);
+  block-size: clamp(26px, 4.2vw, 54px);
+  background: no-repeat bottom / 100% 100%
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 56' preserveAspectRatio='none'%3E%3Cpath d='M0 56V30C160 6 320 4 480 22s320 30 480 10 320-26 480-6v30z' fill='%23182f48'/%3E%3Cpath d='M0 56V42c180-18 360-16 540-4s360 14 540-4c130-8 260-6 360 4v18z' fill='%230f2438'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.lab-footer :is(.footer-brand strong, .footer-links h2) {
+  color: var(--on-dark);
+}
+.lab-footer :is(.footer-brand p, .footer-legal, .footer-build) {
+  color: var(--on-dark-muted);
+}
+.lab-footer :is(.footer-links a, .footer-utility a, .footer-link-button) {
+  color: var(--on-dark-muted);
+}
+.lab-footer :is(.footer-links a, .footer-utility a, .footer-link-button):hover {
+  color: #fff;
+}
+.lab-footer :is(a, button, summary):focus-visible {
+  outline: 3px solid var(--on-dark-write);
+  outline-offset: 3px;
+}
+.lab-footer .footer-grid {
+  padding-block-end: var(--s-4);
+  border-block-end: 1px solid rgba(255, 255, 255, 0.14);
+}
+.lab-footer .footer-links h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.lab-footer .footer-links h2::before {
+  content: "";
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  border-radius: 0.2rem;
+  background: var(--on-dark-write);
+}
+.lab-footer .footer-links:nth-child(1) h2::before {
+  background: var(--on-dark-listen);
+}
+.lab-footer .footer-links:nth-child(2) h2::before {
+  background: var(--on-dark-speak);
+}
+.lab-footer .footer-links:nth-child(3) h2::before {
+  background: var(--on-dark-read);
+}
+@media (forced-colors: active) {
+  .lab-top {
+    border-image: none;
+  }
+  .lab-footer::before {
+    display: none;
   }
 }

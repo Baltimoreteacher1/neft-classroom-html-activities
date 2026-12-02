@@ -2246,3 +2246,28 @@ h3 .step-badge {
   border-color: var(--border-subtle);
   color: var(--ink);
 }
+
+/* ══ Atlas studio masthead ═════════════════════════════════════════════════════════════════════════════════════════
+   Every studio opens the same way: a deep band in its domain colour with the domain's cut-paper scene behind the
+   title. Used by the Speaking and Writing studios, Newsroom, Word Builder, the construction and conversation labs
+   and the whole-class studio. The skill-room hero (room.css) is the same pattern, owned by the room sheet. */
+.d-listening { --hero-scene: url("pictures/atlas/scene-listening.svg"); }
+.d-reading { --hero-scene: url("pictures/atlas/scene-reading.svg"); }
+.d-speaking { --hero-scene: url("pictures/atlas/scene-speaking.svg"); }
+.d-writing { --hero-scene: url("pictures/atlas/scene-writing.svg"); }
+:is(.sk-hero, .lx-hero, .vm-hero, .classroom-hero) { position: relative; isolation: isolate; overflow: hidden; min-block-size: clamp(14rem, 26vw, 19rem); padding: clamp(1.5rem, 4vw, 3rem); border: 0; border-radius: 20px; background: var(--room-deep, var(--harbor-900)); box-shadow: var(--paper-step); color: var(--on-dark); }
+:is(.sk-hero, .lx-hero, .vm-hero, .classroom-hero)::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--hero-scene, none) right bottom / auto 100% no-repeat; }
+:is(.sk-hero, .lx-hero, .vm-hero, .classroom-hero)::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--room-deep, var(--harbor-900)) 0, var(--room-deep, var(--harbor-900)) 44%, color-mix(in srgb, var(--room-deep, var(--harbor-900)) 55%, transparent) 64%, transparent 84%); }
+:is(.sk-hero, .lx-hero, .classroom-hero) > :is(div, ol):first-child { max-inline-size: 38rem; }
+:is(.sk-hero, .lx-hero, .vm-hero, .classroom-hero):is(.sk-hero, .lx-hero, .vm-hero, .classroom-hero) h1 { color: var(--on-dark); font-family: var(--font-display-atlas); font-weight: 700; font-size: var(--display-lg); line-height: 1.04; letter-spacing: -.03em; text-wrap: balance; }
+:is(.sk-hero, .lx-hero, .vm-hero, .classroom-hero):is(.sk-hero, .lx-hero, .vm-hero, .classroom-hero) :is(.lead, .classroom-lead), .vm-hero-copy > p:not(.vm-kicker) { color: var(--on-dark-muted); font-size: 1.15rem; line-height: 1.55; }
+:is(.sk-hero, .lx-hero, .vm-hero, .classroom-hero) :is(.eyebrow, .vm-kicker) { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .85rem .3rem .65rem; border-radius: 999px; background: var(--paper); color: var(--room-ink, var(--harbor-800)); font-weight: 600; }
+.classroom-hero-mark li { color: var(--text-primary, #101c2c); }
+.vm-art-caption { padding: .15rem .6rem; border-radius: 999px; background: rgb(15 36 56 / .82); color: var(--on-dark); }
+:is(.sk-hero-art, .lx-hero-art) { display: none; }
+.classroom-hero-mark { align-self: end; }
+@media (max-width: 52rem) {
+  :is(.sk-hero, .lx-hero, .vm-hero, .classroom-hero)::before { background-position: center bottom; background-size: auto 50%; opacity: .5; }
+  :is(.sk-hero, .lx-hero, .vm-hero, .classroom-hero)::after { background: linear-gradient(180deg, var(--room-deep, var(--harbor-900)) 0, var(--room-deep, var(--harbor-900)) 60%, transparent 100%); }
+}
+@media (forced-colors: active) { :is(.sk-hero, .lx-hero, .vm-hero, .classroom-hero)::before, :is(.sk-hero, .lx-hero, .vm-hero, .classroom-hero)::after { display: none; } :is(.sk-hero, .lx-hero, .vm-hero, .classroom-hero) { border: 1px solid CanvasText; } }

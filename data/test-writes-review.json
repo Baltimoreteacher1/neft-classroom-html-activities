@@ -7,6 +7,11 @@
       "reason": "Builds a fixture dist and critical-styles.json only inside mkdtempSync(join(tmpdir(), 'critical-styles-')); the bundler under test resolves every path from process.cwd(), which each test sets to that fixture root, and rmSync removes the root in finally. No repository data is changed."
     },
     {
+      "file": "tools/access-predict-docs.test.mjs",
+      "targets": "tmpdir",
+      "reason": "Writes the generated docx/xlsx fixture files only inside mkdtempSync(join(tmpdir(), 'docs-xml-')) to inspect their XML; no repository data is changed."
+    },
+    {
       "file": "tools/bundle-dist-modules.test.mjs",
       "targets": "tmpdir",
       "reason": "Writes four empty fixture files only inside mkdtempSync(join(tmpdir(), 'bundle-dist-')) and removes the directory in finally; no repository data is changed."

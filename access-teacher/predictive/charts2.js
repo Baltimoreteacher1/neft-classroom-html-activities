@@ -2,14 +2,9 @@
 // distribution, weekly activity columns and the student level ladder. Every chart is an SVG with role="img",
 // a title and a written summary; numbers are printed on the marks, so nothing depends on colour alone.
 import { s } from "./dom.js";
+import { DOMAIN_FILL } from "./domain-style.js";
 
-export const DOMAIN_COLORS = Object.freeze({
-  Listening: "#0f766e",
-  Speaking: "#c2410c",
-  Reading: "#1d4ed8",
-  Writing: "#15803d",
-  Overall: "#1e293b",
-});
+export const DOMAIN_COLORS = DOMAIN_FILL;
 /** Six level bands, light to dark (blue-teal, no violet); text colour chosen for contrast. */
 export const BAND_FILL = ["#e0f2f1", "#b2dfdb", "#80cbc4", "#26a69a", "#00897b", "#00695c"];
 export const BAND_INK = ["#0f3d3a", "#0f3d3a", "#0f3d3a", "#ffffff", "#ffffff", "#ffffff"];

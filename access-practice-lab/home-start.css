@@ -427,71 +427,349 @@
   display: none;
 }
 
-/* ── grade choice (2026-11-17) ──────────────────────────────────────────────
-   The home with no ?grades= used to show a "Choose your grade" card with nothing to press, and the ruler a column
-   away. The card now holds the choice itself: one large named button per grade group. */
+/* ── Language Atlas entry (2026-12): Harbor hero, door composition, illustrated grade ribbon ─────────────────────
+   Full-bleed bands: `.lpa-bleed::before` paints a viewport-wide field behind a column that stays inside .lab-main
+   (the page clips horizontal overflow while one is present, so 100vw never adds a scrollbar). Tokens: atlas block in ds.css. */
+body:has(.lpa-bleed) {
+  overflow-x: clip;
+}
+.lpa-bleed {
+  position: relative;
+  isolation: isolate;
+}
+.lpa-bleed::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  z-index: -1;
+  inline-size: 100vw;
+  margin-inline-start: -50vw;
+  background: var(--bleed, var(--harbor-900));
+}
+
+/* grade ribbon: five illustrated grade cards on a sky band */
+.lph.lph-choose {
+  --bleed: var(--paper-sky);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: none;
+  gap: var(--s-4) clamp(1.25rem, 4vw, 3.5rem);
+  margin: 0 0 var(--s-6);
+  padding: clamp(2rem, 5vw, 3.5rem) 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.lph-choose .lph-title {
+  max-width: 14ch;
+  font-size: var(--display-md);
+}
+.lph-choose .lph-lead {
+  margin-bottom: var(--s-4);
+}
+.lph-choose .lph-intro,
+.lph-choose .lph-student,
+.lph-choose .lph-shortcuts {
+  grid-area: auto;
+}
+.lph-choose .lph-student {
+  margin: 0;
+}
+@media (max-width: 899px) {
+  /* narrow screens keep task order: the grade first, then the four links, then the welcome video */
+  .lph-choose > .lph-intro {
+    display: contents;
+  }
+  .lph-choose .lph-front {
+    order: 1;
+  }
+  .lph-choose .lph-shortcuts {
+    order: 2;
+  }
+  .lph-choose studio-video {
+    order: 3;
+  }
+  .lph-grade-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .lph-grade-card:last-child:nth-child(odd) .lph-grade-art {
+    aspect-ratio: 16 / 6 !important;
+  }
+}
+.lph-choose .lph-front > .lph-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 var(--s-3);
+  color: var(--harbor-800);
+  font-size: 1.0625rem;
+}
+.lph-choose .lph-front > .lph-label::before {
+  content: "";
+  inline-size: 1.4rem;
+  block-size: 0.35rem;
+  border-radius: 0.2rem;
+  background: linear-gradient(90deg, var(--harbor-800) 25%, var(--listen-bright) 25% 50%, var(--speak-bright) 50% 75%, var(--write-bright) 75%);
+}
+@media (min-width: 900px) {
+  .lph.lph-choose {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    grid-template-areas:
+      "title video"
+      "lead video"
+      "ribbon ribbon"
+      "shortcuts shortcuts";
+    grid-template-rows: auto 1fr auto auto;
+  }
+  .lph-choose .lph-student {
+    grid-area: ribbon;
+  }
+  .lph-choose .lph-shortcuts {
+    grid-area: shortcuts;
+  }
+}
 .lph-grade-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
-  gap: var(--s-2);
-  margin-top: var(--s-3);
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--s-3);
+  align-items: end;
+  margin: 0;
+}
+@media (min-width: 900px) {
+  .lph-grade-cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 .lph-grade-card {
+  position: relative;
   display: grid;
+  align-content: start;
   justify-items: start;
-  gap: 0.15rem;
-  min-height: 4.25rem;
-  padding: 0.65rem 0.85rem;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
+  gap: 0.1rem;
+  overflow: hidden;
+  padding: 0 0 0.85rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  box-shadow: var(--paper-step);
   color: var(--ink);
   font: inherit;
   text-align: start;
   cursor: pointer;
+  transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+.lph-grade-card > :not(.lph-grade-art) {
+  padding-inline: 0.9rem;
 }
 .lph-grade-card:hover {
-  border-color: var(--brand);
-  background: var(--brand-soft);
+  transform: translateY(-3px);
+  border-color: var(--harbor-800);
+  box-shadow: var(--paper-step-hover);
 }
 .lph-grade-card:focus-visible {
   outline: 3px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 .lph-grade-card.is-soon {
   border-style: dashed;
-  color: var(--ink-3);
+  color: var(--ink-2);
+}
+.lph-grade-card.is-soon .lph-grade-art {
+  filter: grayscale(0.7);
+  opacity: 0.8;
+}
+.lph-grade-art {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 0.5rem;
+  background: var(--paper-sky) center / cover no-repeat;
+}
+.lph-grade-card[data-grade-pick="K"] .lph-grade-art {
+  aspect-ratio: 16 / 7;
+  background-image: url("/access-practice-lab/pictures/atlas/grade-k-1.svg");
+}
+.lph-grade-card[data-grade-pick="1"] .lph-grade-art {
+  aspect-ratio: 16 / 8;
+  background-image: url("/access-practice-lab/pictures/atlas/grade-k-1.svg");
+  background-position: 80% 40%;
+}
+.lph-grade-card[data-grade-pick="2-3"] .lph-grade-art {
+  aspect-ratio: 16 / 9;
+  background-image: url("/access-practice-lab/pictures/atlas/grade-2-3.svg");
+}
+.lph-grade-card[data-grade-pick="4-5"] .lph-grade-art {
+  aspect-ratio: 16 / 10;
+  background-image: url("/access-practice-lab/pictures/atlas/grade-4-5.svg");
+}
+.lph-grade-card[data-grade-pick="6-8"] .lph-grade-art {
+  aspect-ratio: 16 / 11;
+  background-image: url("/access-practice-lab/pictures/atlas/grade-6-8.svg");
+}
+@media (max-width: 899px) {
+  .lph-grade-card .lph-grade-art {
+    aspect-ratio: 16 / 9 !important;
+  }
 }
 .lph-grade-card-n {
-  font: 700 1.5rem/1 var(--font-display);
-  color: var(--brand-ink);
+  font: 800 1.75rem/1 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--harbor-800);
 }
 .lph-grade-card-name {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.9375rem;
+  line-height: 1.3;
+}
+.lph-choose .lph-shortcuts {
+  border-top: 0;
+  padding-top: var(--s-2);
+}
+.lph-choose .lph-shortcut {
+  border-color: color-mix(in srgb, var(--harbor-800) 24%, transparent);
+  background: var(--bg-surface);
+  box-shadow: var(--paper-step);
 }
 
-/* ── audience doors (src/views/home-audience.js) ─────────────────────────────
-   The first thing on the home: the page title, at most one row of "pick up where you left off" shortcuts, three
-   large doors (Teacher, Student, Family) and a compact search door. Each door has its own material colour so the
-   three read as distinct places; the student practice stage (.lph) follows below. */
+/* ── hero ─────────────────────────────────────────────────────────────────────────────────────────────────── */
 .lpa {
   display: grid;
-  gap: var(--s-4);
-  margin: var(--s-2) 0 var(--s-6);
+  gap: var(--s-5);
+  /* the hero starts under the header: cancel .lab-main's top padding */
+  margin: calc(-1 * clamp(2rem, 3vw, 3rem)) 0 var(--s-6);
+}
+.lpa-hero {
+  --bleed: var(--harbor-900);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-5) clamp(1.5rem, 4vw, 3.5rem);
+  margin-bottom: clamp(0.5rem, 2vw, 1.5rem);
+  padding: clamp(2.25rem, 6vw, 4.25rem) 0 clamp(3.25rem, 7vw, 5.5rem);
+}
+.lpa-hero::before {
+  background:
+    radial-gradient(60rem 28rem at 78% 18%, rgba(31, 166, 162, 0.22), transparent 70%),
+    var(--harbor-900);
+}
+.lpa-hero::after {
+  content: "";
+  position: absolute;
+  inset-block-end: -1px;
+  inset-inline-start: 50%;
+  z-index: -1;
+  inline-size: 100vw;
+  margin-inline-start: -50vw;
+  block-size: clamp(26px, 4.2vw, 54px);
+  background: no-repeat bottom / 100% 100%
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 56' preserveAspectRatio='none'%3E%3Cpath d='M0 56V34C160 8 330 6 500 24s320 30 480 10 320-26 460-6v34z' fill='%2317324d'/%3E%3Cpath d='M0 56V44c180-18 360-16 540-4s360 14 540-4c130-8 260-6 360 4v16z' fill='%23f8f4ea'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.lpa-head {
+  position: relative;
+  z-index: 1;
+}
+.lpa-eyebrow {
+  margin: 0 0 var(--s-4);
+  --on-dark-room: var(--on-dark-muted);
 }
 .lpa-head h1 {
   margin: 0;
-  max-width: 24ch;
-  font: 600 clamp(1.9rem, 1.3rem + 2.2vw, 3rem) / 1.06 var(--font-display);
-  letter-spacing: -0.02em;
-  color: var(--ink);
+  max-inline-size: 13em;
+  font-size: clamp(2.3rem, 1.3rem + 3.4vw, 4rem);
+  color: var(--on-dark);
+}
+.lpa-head h1 em {
+  display: block;
+  color: var(--on-dark-write);
 }
 .lpa-lead {
-  margin: var(--s-2) 0 0;
-  color: var(--ink-2);
-  font-size: 1.125rem;
+  margin: var(--s-4) 0 0;
+  max-inline-size: 34em;
+  color: var(--on-dark-muted);
 }
+.lpa-actions {
+  margin: var(--s-5) 0 0;
+}
+.lpa-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: 3.25rem;
+  padding: 0.6rem 1.5rem;
+  border-radius: 10px;
+  background: var(--write-bright);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
+  color: var(--harbor-950);
+  font: 700 1.0625rem/1.2 var(--font-display);
+  text-decoration: none;
+  transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+.lpa-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.28);
+}
+.lpa-cta:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28);
+}
+.atlas-band a.lpa-cta {
+  color: var(--harbor-950);
+}
+.lpa-hero a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.lpa-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: var(--s-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lpa-skills .atlas-domain-tag {
+  padding-block: 0.3rem;
+  font-size: 0.9375rem;
+}
+.lpa-skills .atlas-domain-tag .ico {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+}
+/* the layered scene: a cut-paper picture on a rotated sheet of paper */
+.lpa-scene {
+  position: relative;
+  z-index: 1;
+  inline-size: 100%;
+  aspect-ratio: 1200 / 520;
+  border-radius: 16px;
+  background: var(--harbor-700) center / cover no-repeat url("/access-practice-lab/pictures/atlas/scene-home.svg");
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+}
+.lpa-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 16px;
+  background: var(--listen-bright);
+  transform: translate(-0.7rem, 0.7rem) rotate(-1.4deg);
+  opacity: 0.55;
+}
+@media (min-width: 900px) {
+  .lpa-hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+@media (max-width: 899px) {
+  .lpa-scene::before {
+    transform: translate(-0.4rem, 0.4rem) rotate(-1deg);
+  }
+}
+
+/* ── doors: one large Student panel and three companions ───────────────────────────────────────────────────── */
 .lpa-continue {
   display: flex;
   flex-wrap: nowrap;
@@ -513,72 +791,54 @@
   gap: 0.4rem;
   min-height: 2.75rem;
   padding: 0.35rem 0.95rem;
-  border: 1px solid var(--brand);
-  border-radius: var(--radius-sm);
-  background: var(--brand-soft);
-  color: var(--brand-deep);
+  border: 1px solid var(--harbor-800);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--harbor-800);
   font-weight: 700;
   white-space: nowrap;
   text-decoration: none;
 }
 .lpa-chip:hover {
-  background: var(--surface);
+  background: var(--paper-sky);
 }
 .lpa-chip .ico {
-  width: 1.15rem;
-  height: 1.15rem;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
 }
 .lpa-doors {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--s-4);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-@media (max-width: 1119px) and (min-width: 860px) {
-  .lpa-doors {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.lpa-doors > li {
+.lpa-door-item {
   display: flex;
+  min-inline-size: 0;
+  max-inline-size: none;
 }
 .lpa-door {
-  --door: var(--ink);
-  --door-soft: var(--ocean-200);
   position: relative;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(6.5rem, 34%) minmax(0, 1fr);
   flex: 1;
+  min-inline-size: 0;
   overflow: hidden;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
+  border: 1px solid color-mix(in srgb, var(--room) 28%, var(--border-subtle));
+  border-block-start: 5px solid var(--room);
+  border-radius: 14px;
+  background: var(--room-soft);
+  box-shadow: var(--paper-step);
   color: var(--ink);
   text-decoration: none;
-  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
-}
-.lpa-door.is-student {
-  --door: var(--ink);
-  --door-soft: var(--copper-200);
-}
-.lpa-door.is-family {
-  --door: var(--ink);
-  --door-soft: var(--rose-200);
-}
-.lpa-door.is-esol {
-  --door: var(--ink);
-  --door-soft: var(--sage-200);
-}
-.lpa-ways {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-3);
+  transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
 }
 .lpa-door:hover {
-  box-shadow: var(--shadow-card);
+  transform: translateY(-3px);
+  box-shadow: var(--paper-step-hover);
+  border-color: var(--room);
 }
 .lpa-door:focus-visible,
 .lpa-search:focus-visible,
@@ -588,67 +848,153 @@
 }
 .lpa-door-art {
   display: block;
-  aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-bottom: 1px solid var(--border-strong);
-  background: var(--door-soft);
+  min-block-size: 100%;
+  background: var(--room-soft);
 }
 .lpa-door-art img {
   display: block;
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 100%;
   object-fit: cover;
+  object-position: 50% 70%;
   transition: transform 320ms var(--ease-out);
 }
-.lpa-door-go .ico {
-  width: 1.2rem;
-  height: 1.2rem;
-  transition: transform 180ms var(--ease-out);
-}
-.lpa-search:hover {
-  box-shadow: var(--shadow-card);
-}
-@media (prefers-reduced-motion: reduce) {
-  .lpa-doors > li .lpa-door { animation: none; }
-  .lpa-door:hover .lpa-door-art img,
-  .lpa-door:hover .lpa-door-go .ico { transform: none; }
+.lpa-door:hover .lpa-door-art img {
+  transform: scale(1.03);
 }
 .lpa-door-text {
   display: grid;
-  align-content: start;
+  align-content: center;
   gap: 0.35rem;
-  padding: var(--s-4) 3.75rem var(--s-5) var(--s-5);
+  padding: var(--s-3) 3.5rem var(--s-3) var(--s-4);
 }
 .lpa-door-text strong {
-  font: 700 clamp(1.3rem, 1.1rem + 0.6vw, 1.6rem) / 1.15 var(--font-display);
+  font: 700 1.2rem/1.15 var(--font-display);
+  letter-spacing: -0.015em;
   color: var(--ink);
 }
 .lpa-door-text > span {
   color: var(--ink-2);
-  font-size: 1rem;
+  font-size: 0.9375rem;
   line-height: 1.45;
 }
 .lpa-door-go {
   position: absolute;
-  right: var(--s-4);
-  bottom: var(--s-4);
+  inset-inline-end: var(--s-3);
+  inset-block-end: var(--s-3);
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid var(--border-strong);
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
   border-radius: 999px;
-  background: var(--surface);
-  color: var(--ink);
-  transition: background-color 140ms ease, color 140ms ease;
+  background: var(--room);
+  color: #fff;
+  transition: transform var(--dur-2) var(--ease-out);
 }
 .lpa-door:hover .lpa-door-go {
-  background: var(--ink);
-  color: var(--surface);
+  transform: translateX(3px);
 }
 .lpa-door-go .ico {
-  width: 1.2rem;
-  height: 1.2rem;
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+}
+/* the student panel is the Harbor block of the composition */
+.lpa-door.is-student {
+  border-color: var(--harbor-800);
+  background: var(--harbor-800);
+  color: var(--on-dark);
+}
+.lpa-door.is-student .lpa-door-text strong {
+  color: var(--on-dark);
+}
+.lpa-door.is-student .lpa-door-text > span {
+  color: var(--on-dark-muted);
+}
+.lpa-door.is-student .lpa-door-go {
+  background: var(--write-bright);
+  color: var(--harbor-950);
+}
+.lpa-door.is-student:focus-visible {
+  outline-color: var(--harbor-800);
+}
+@media (min-width: 860px) {
+  .lpa-doors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "student student"
+      "family teacher"
+      "esol esol";
+    gap: var(--s-4);
+  }
+  .lpa-door-item.is-student {
+    grid-area: student;
+  }
+  .lpa-door-item.is-family {
+    grid-area: family;
+  }
+  .lpa-door-item.is-teacher {
+    grid-area: teacher;
+  }
+  .lpa-door-item.is-esol {
+    grid-area: esol;
+  }
+  .lpa-door-item.is-family .lpa-door,
+  .lpa-door-item.is-teacher .lpa-door {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .lpa-door-item.is-family .lpa-door-art,
+  .lpa-door-item.is-teacher .lpa-door-art {
+    aspect-ratio: 16 / 10;
+    min-block-size: 0;
+  }
+  .lpa-door-item.is-student .lpa-door,
+  .lpa-door-item.is-esol .lpa-door {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+  .lpa-door-text {
+    padding: var(--s-4) 4rem var(--s-5) var(--s-5);
+  }
+  .lpa-door-text strong {
+    font-size: 1.4rem;
+  }
+  .lpa-door-text > span {
+    font-size: 1rem;
+  }
+  .lpa-door-go {
+    inset-inline-end: var(--s-4);
+    inset-block-end: var(--s-4);
+  }
+}
+@media (min-width: 1120px) {
+  .lpa-doors {
+    grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "student family teacher"
+      "student esol esol";
+  }
+  .lpa-door-item.is-student .lpa-door {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+  }
+  .lpa-door-item.is-student .lpa-door-art {
+    order: 0;
+    min-block-size: 15rem;
+  }
+  .lpa-door-item.is-student .lpa-door-text strong {
+    font-size: clamp(1.75rem, 1.3rem + 1vw, 2.2rem);
+  }
+  .lpa-door-item.is-esol .lpa-door {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+/* ── search and district doors ────────────────────────────────────────────────────────────────────────────── */
+.lpa-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
 }
 .lpa-search {
   display: inline-flex;
@@ -657,15 +1003,18 @@
   gap: 0.75rem;
   min-height: 3.25rem;
   padding: 0.55rem 1.1rem;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--harbor-800) 28%, transparent);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  box-shadow: var(--paper-step);
   color: var(--ink);
   text-decoration: none;
+  transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
 }
 .lpa-search:hover {
-  border-color: var(--brand);
-  background: var(--brand-soft);
+  transform: translateY(-2px);
+  border-color: var(--harbor-800);
+  box-shadow: var(--paper-step-hover);
 }
 .lpa-search > span {
   display: inline-flex;
@@ -673,42 +1022,18 @@
   gap: 0 0.5rem;
 }
 .lpa-search > span > span {
-  color: var(--brand-deep);
+  color: var(--harbor-800);
   font-weight: 700;
+}
+.lpa-search strong {
+  color: var(--ink-2);
+  font-weight: 600;
 }
 .lpa-search .ico {
   flex: none;
-  width: 1.2rem;
-  height: 1.2rem;
-  color: var(--brand-ink);
-}
-@media (max-width: 859px) {
-  .lpa-doors {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--s-3);
-  }
-  .lpa-door {
-    grid-template-rows: none;
-    grid-template-columns: minmax(6.5rem, 34%) minmax(0, 1fr);
-    border-top-width: 1.5px;
-    border-left: 1px solid var(--border-strong);
-  }
-  .lpa-door-art {
-    aspect-ratio: auto;
-    min-height: 100%;
-  }
-  .lpa-door-text {
-    align-content: center;
-    padding: var(--s-3) 3.25rem var(--s-3) var(--s-4);
-  }
-  .lpa-door-go {
-    top: 50%;
-    bottom: auto;
-    right: var(--s-3);
-    width: 2.25rem;
-    height: 2.25rem;
-    transform: translateY(-50%);
-  }
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  color: var(--harbor-800);
 }
 @media (max-width: 479px) {
   .lpa-continue-label {
@@ -716,12 +1041,6 @@
   }
   .lpa-lead {
     font-size: 1rem;
-  }
-  .lpa-door-text strong {
-    font-size: 1.2rem;
-  }
-  .lpa-door-text > span {
-    font-size: 0.9375rem;
   }
   .lpa-search {
     justify-self: stretch;
@@ -731,11 +1050,106 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lpa-door {
+  .lpa-door,
+  .lpa-cta,
+  .lpa-search,
+  .lph-grade-card,
+  .lpa-door-go,
+  .lpa-door-art img {
     transition: none;
   }
+  .lpa-door:hover,
+  .lpa-cta:hover,
+  .lpa-search:hover,
+  .lph-grade-card:hover,
+  .lpa-door:hover .lpa-door-go,
+  .lpa-door:hover .lpa-door-art img {
+    transform: none;
+  }
 }
-.lpa-search strong {
-  color: var(--ink-2);
-  font-weight: 600;
+@media (forced-colors: active) {
+  .lpa-hero::before,
+  .lpa-hero::after,
+  .lph-choose::before,
+  .lpa-scene::before {
+    display: none;
+  }
+  .lpa-door,
+  .lph-grade-card,
+  .lpa-cta {
+    border: 1px solid CanvasText;
+  }
+}
+@media print {
+  .lpa-hero::before,
+  .lpa-hero::after,
+  .lpa-scene,
+  .lph-choose::before {
+    display: none;
+  }
+  .lpa-head h1,
+  .lpa-lead,
+  .lpa-head h1 em {
+    color: black;
+  }
+}
+
+/* ── the four skills as colour-blocked quadrants with their emblems (home "Jump in") ─────────────────────── */
+.jump-in .jump-tile[class*="d-"] > a {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--room-deep);
+  border-radius: 14px;
+  background: var(--room);
+  box-shadow: 0 4px 0 var(--room-deep);
+  color: #fff;
+}
+.jump-in .jump-tile[class*="d-"] > a:hover {
+  background: var(--room);
+  transform: translateY(-3px);
+  box-shadow: 0 7px 0 var(--room-deep);
+}
+.jump-in .jump-tile[class*="d-"] .jump-icon {
+  display: none;
+}
+.jump-in .jump-tile[class*="d-"] > a::before {
+  content: "";
+  display: block;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  margin-block-end: 0.4rem;
+  background: center / contain no-repeat;
+}
+.jump-in .jump-tile.d-listening > a::before {
+  background-image: url("/access-practice-lab/pictures/atlas/emblem-listening.svg");
+}
+.jump-in .jump-tile.d-reading > a::before {
+  background-image: url("/access-practice-lab/pictures/atlas/emblem-reading.svg");
+}
+.jump-in .jump-tile.d-speaking > a::before {
+  background-image: url("/access-practice-lab/pictures/atlas/emblem-speaking.svg");
+}
+.jump-in .jump-tile.d-writing > a::before {
+  background-image: url("/access-practice-lab/pictures/atlas/emblem-writing.svg");
+}
+.jump-in .jump-tile[class*="d-"] :is(strong, .jump-line, .jump-meta) {
+  color: #fff;
+}
+.jump-in .jump-tile[class*="d-"] strong {
+  font-family: var(--font-display-atlas);
+  letter-spacing: -0.02em;
+}
+.jump-in .jump-tile[class*="d-"] a:focus-visible {
+  outline-color: var(--harbor-800);
+}
+@media (prefers-reduced-motion: reduce) {
+  .jump-in .jump-tile[class*="d-"] > a:hover {
+    transform: none;
+  }
+}
+.lph-choose .lph-front {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }

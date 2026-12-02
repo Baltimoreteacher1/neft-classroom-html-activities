@@ -3,15 +3,17 @@
 
 import { esc } from "./util.js";
 
-const DOMAIN_ICON = {
-  Listening: "👂",
-  Speaking: "🗣️",
-  Reading: "📖",
-  Writing: "✏️",
-  Vocabulary: "🔤",
-  Game: "🎮",
+// Drawn glyphs (one shape per domain) instead of emoji, so the mark matches the Atlas domain system on every device.
+const GLYPH_PATHS = {
+  Listening: '<path d="M6 9a6 6 0 0 1 0 6M10 6a10 10 0 0 1 0 12M14 3a14 14 0 0 1 0 18"/>',
+  Speaking: '<path d="M4 5h16v10H10l-4 4v-4H4z"/>',
+  Reading: '<path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/>',
+  Writing: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
+  Vocabulary: '<path d="M7 4h10v16l-5-4-5 4z"/>',
+  Game: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/>',
 };
-export const domainIcon = (d) => DOMAIN_ICON[d] || "⭐";
+export const domainIcon = (d) =>
+  `<svg class="cp-dom-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">${GLYPH_PATHS[d] || GLYPH_PATHS.Game}</svg>`;
 
 const clip = (s, n) => (String(s).length > n ? `${String(s).slice(0, n - 1)}…` : String(s));
 

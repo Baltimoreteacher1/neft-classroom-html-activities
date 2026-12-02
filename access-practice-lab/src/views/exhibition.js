@@ -113,6 +113,7 @@ function pathHTML(I, scenario, band, bandKey, current = "") {
           <span class="ex-path-n" aria-hidden="true"
             >${status === "done" ? icon("check") : i + 1}</span
           >
+          <span class="ex-path-glyph" aria-hidden="true">${icon(DOMAIN_META[meta.domain].icon)}</span>
           <span class="ex-path-text"
             ><strong>${I.T(meta.en, meta.es)}</strong><span>${statusLabel(I, status)}</span></span
           >

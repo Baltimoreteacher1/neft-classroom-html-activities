@@ -1,16 +1,29 @@
 // Page shell: head, header with the five-item navigation, breadcrumbs, footer with the disclaimer.
 import fs from "node:fs";
+import { heroBand } from "./atlas.mjs";
 import { icon } from "./icons.mjs";
-import { esc, html, jsonBlock, raw, SITE } from "./util.mjs";
+import { esc, html, jsonBlock, raw, SITE, t } from "./util.mjs";
 
-// The reading font's files, read from the stylesheet so a re-hashed font cannot leave a stale preload behind.
-const READ_FONTS = [
-  ...fs
-    .readFileSync(new URL("../../../lp/assets/site.css", import.meta.url), "utf8")
-    .matchAll(/url\((\/assets\/fonts\/atkinson-hyperlegible-[0-9a-f]+\.woff2)\)/g),
-].map((m) => m[1]);
-if (READ_FONTS.length !== 2)
-  throw new Error(`layout: expected 2 reading-font files in site.css, found ${READ_FONTS.length}`);
+// Latin subset files of the Atlas faces, read from the stylesheet so a re-hashed font cannot leave a stale preload.
+const CSS = fs.readFileSync(new URL("../../../lp/assets/site.css", import.meta.url), "utf8");
+function latinFace(family, style, weight) {
+  for (const [block] of CSS.matchAll(/@font-face\s*\{[^}]*\}/g)) {
+    if (!block.includes(`font-family: "${family}"`) || !block.includes(`font-style: ${style}`))
+      continue;
+    if (
+      !new RegExp(`font-weight: ${weight};`).test(block) ||
+      !/unicode-range:\s*U\+0000-00FF/.test(block)
+    )
+      continue;
+    return block.match(/url\((\/assets\/fonts\/[^)]+\.woff2)\)/)[1];
+  }
+  throw new Error(`layout: no latin ${family} ${style} ${weight} face in site.css`);
+}
+const FONT_UI = latinFace("Inter", "normal", 400);
+const FONT_DISPLAY = latinFace("Plus Jakarta Sans", "normal", 700);
+const FONT_READ = latinFace("Source Serif 4", "normal", 400);
+const FONT_VOICE = latinFace("Source Serif 4", "italic", 400);
+const preload = (f) => `<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>`;
 
 export const NAV = [
   { key: "practice", href: "/practice/", i18n: "nav.practice", label: "Practice" },
@@ -27,9 +40,7 @@ const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rec
 const FAVICON =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='17' height='17' rx='5.5' fill='%2317324d'/%3E%3Crect x='21' y='2' width='17' height='17' rx='5.5' fill='%231fa6a2'/%3E%3Crect x='2' y='21' width='17' height='17' rx='5.5' fill='%23f2765a'/%3E%3Crect x='21' y='21' width='17' height='17' rx='5.5' fill='%23f2c15b'/%3E%3C/svg%3E";
 
-/** i18n helper: an element whose text is swapped by site.js when the interface language changes. */
-export const t = (key, en, tag = "span", attrs = "") =>
-  raw(`<${tag} data-i18n="${key}"${attrs ? ` ${attrs}` : ""}>${esc(en)}</${tag}>`);
+export { t };
 
 function header(navKey) {
   return html`<header class="site-header">
@@ -172,11 +183,7 @@ export function page(p) {
   );
   // Pages that set reading text (passages, practice) preload the reading font so its late swap cannot shift the page.
   const readFont = /class="(?:[^"]* )?(?:reading|passage|out)[" ]/.test(String(p.body))
-    ? raw(
-        READ_FONTS.map(
-          (f) => `<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>`,
-        ).join("\n"),
-      )
+    ? raw(preload(FONT_READ))
     : "";
   // BreadcrumbList from the same crumbs the page renders, so the trail a crawler reads is the trail a visitor sees.
   const trail = p.crumbs?.length
@@ -219,7 +226,9 @@ ${p.noindex ? raw('<meta name="robots" content="noindex">') : ""}
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${SITE.name}: ${SITE.promise}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/assets/fonts/inter-1dc044f4.woff2" as="font" type="font/woff2" crossorigin>
+${raw(preload(FONT_UI))}
+${raw(preload(FONT_DISPLAY))}
+${raw(preload(FONT_VOICE))}
 ${readFont}
 <link rel="stylesheet" href="/lp/assets/site.css?v=${v.css}">
 <script src="/lp/assets/prefs.js?v=${v.prefs}"></script>
@@ -230,8 +239,9 @@ ${ld}
 <body${p.bodyClass ? raw(` class="${p.bodyClass}"`) : ""}>
 <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
 ${header(p.navKey)}
-${breadcrumbs(p.crumbs)}
-<main id="main" tabindex="-1">
+${p.hero ? "" : breadcrumbs(p.crumbs)}
+<main id="main" tabindex="-1"${p.hero ? raw(' class="has-hero"') : ""}>
+${p.hero ? heroBand(p.hero, breadcrumbs(p.crumbs)) : ""}
 ${raw(String(p.body))}
 </main>
 ${footer()}

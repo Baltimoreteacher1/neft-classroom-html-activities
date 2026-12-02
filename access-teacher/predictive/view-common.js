@@ -1,15 +1,10 @@
 // Pieces shared by the workspace views.
 import { h } from "./dom.js";
+import { DOMAIN_FILL } from "./domain-style.js";
 import { recordsOf } from "./records.js";
 import { STATUS_WORDS } from "./forecast.js";
 
-export const COLORS = Object.freeze({
-  Listening: "#0b6e69",
-  Speaking: "#9a4a0b",
-  Reading: "#1d4ed8",
-  Writing: "#166534",
-  Overall: "#111a3b",
-});
+export const COLORS = DOMAIN_FILL;
 
 const STATUS_TIPS = {
   validated:

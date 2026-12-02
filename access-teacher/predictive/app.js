@@ -7,6 +7,7 @@ import { CLASS_DATA_DEST, CLASS_DATA_TABS } from "./cd-tabs.js";
 import { installClassData } from "./cd-ws.js";
 import { classDataBar } from "./cd-ui.js";
 import { clear, h, s } from "./dom.js";
+import { evidenceKey } from "./domain-style.js";
 import { forecastFor, transitionsByKey, validateAll } from "./forecast.js";
 import { KEYS, loadRealStudents, loadState, read, saveState, write } from "./store.js";
 import { renderAsk } from "./view-ask.js";
@@ -412,6 +413,9 @@ function leafStrip() {
   return strip;
 }
 
+/** Screens with no chart or forecast keep the workspace clean: no evidence key there. */
+const KEY_HIDDEN = new Set(["data", "settings", "methods", "toolkit", "documents", "ask"]);
+
 function render() {
   document.body.dataset.view = ws.view;
   document.body.dataset.mode = ws.mode;
@@ -452,6 +456,7 @@ function render() {
         { class: "pi-content" },
         banner(),
         leafStrip(),
+        KEY_HIDDEN.has(tab.id) ? null : evidenceKey({ collapsible: true }),
         tab.dest === "classdata" ? classDataBar(ws, tab.id) : null,
         h(
           "section",
@@ -472,3 +477,17 @@ function render() {
 }
 
 load();
+
+// The hero scene is optional art: when it is not there yet, the page keeps its data motif instead of a broken image.
+const heroScene = document.querySelector(".pi-hero-scene");
+if (heroScene) {
+  const hero = heroScene.closest(".pi-hero");
+  const hide = () => {
+    heroScene.hidden = true;
+    hero?.classList.remove("has-scene");
+  };
+  const show = () => hero?.classList.add("has-scene");
+  heroScene.addEventListener("error", hide, { once: true });
+  heroScene.addEventListener("load", show, { once: true });
+  if (heroScene.complete) (heroScene.naturalWidth === 0 ? hide : show)();
+}

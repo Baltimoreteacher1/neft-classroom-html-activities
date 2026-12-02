@@ -82,7 +82,7 @@ function completeness(ws) {
   const withEvidence = ws.students.filter((s) => (ws.state.evidence?.[s.id] || []).length).length;
   return h(
     "div",
-    { class: "pi-kpis" },
+    { class: "pi-kpis pi-ledger" },
     kpi("Students", String(total)),
     kpi("With an ACCESS result", `${withResult} of ${total}`),
     kpi("All four domains reported", `${allDomains} of ${withResult}`, "Of those with a result"),
@@ -168,20 +168,54 @@ function recentDocs() {
     : h("p", { class: "pi-note" }, "No documents made yet.");
 }
 
+/** A question the teacher brings to the data, with the one-line promise of what the section answers. */
+const questionHead = (id, q, promise) =>
+  h("header", { class: "pi-q-head" }, h("h3", { class: "pi-h", id }, q), h("p", { class: "pi-q-promise" }, promise));
+
 export function renderToday(ws) {
   if (!ws.students.length) return emptyState(ws);
   const actions = actionsFor({ students: ws.students, state: ws.state, today: ws.today });
   return h(
     "div",
-    { class: "pi-stack", "data-view": "today" },
+    { class: "pi-stack pi-today", "data-view": "today" },
     h("h2", {}, "Today"),
-    h("section", { class: "pi-card" }, heading(3, "What to do next"), actionList(ws, actions)),
     h(
-      "section",
-      { class: "pi-card" },
-      heading(3, "Where the data stands"),
-      completeness(ws),
-      languageProfile(ws),
+      "div",
+      { class: "pi-today-grid" },
+      h(
+        "section",
+        { class: "pi-card pi-q pi-q-who", "aria-labelledby": "piQWho" },
+        questionHead("piQWho", "Who needs what next?", "Ranked by what the data supports. Each item says why it is listed and opens the student, plan or record it is about."),
+        actionList(ws, actions),
+      ),
+      h(
+        "div",
+        { class: "pi-today-rail" },
+        h(
+          "section",
+          { class: "pi-card pi-q pi-q-growth", "aria-labelledby": "piQGrowth" },
+          questionHead("piQGrowth", "Is growth on track?", "Growth can be described only where results are comparable. This is how much of the class can be read that way."),
+          completeness(ws),
+          languageProfile(ws),
+          h("button", { type: "button", class: "btn small", on: { click: () => ws.go("growth") } }, "Open Growth"),
+        ),
+        h(
+          "section",
+          { class: "pi-card pi-q pi-q-sure pi-callout is-limits", "aria-labelledby": "piQSure", "data-testid": "limitations" },
+          questionHead("piQSure", "How sure are we?", "What the data cannot support yet, stated plainly."),
+          h(
+            "ul",
+            {},
+            limitationsFor({ students: ws.students }).map((t) => h("li", {}, t)),
+          ),
+          strength(ws),
+          h(
+            "button",
+            { type: "button", class: "linkish", on: { click: () => ws.go("methods") } },
+            "Methods and sources",
+          ),
+        ),
+      ),
     ),
     h(
       "div",
@@ -197,21 +231,6 @@ export function renderToday(ws) {
           { type: "button", class: "btn small", on: { click: () => ws.go("documents") } },
           "Make a document",
         ),
-      ),
-    ),
-    h(
-      "section",
-      { class: "pi-card", "data-testid": "limitations" },
-      heading(3, "What this data cannot support yet"),
-      h(
-        "ul",
-        {},
-        limitationsFor({ students: ws.students }).map((t) => h("li", {}, t)),
-      ),
-      h(
-        "button",
-        { type: "button", class: "linkish", on: { click: () => ws.go("methods") } },
-        "Methods and sources",
       ),
     ),
   );

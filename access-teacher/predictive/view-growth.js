@@ -1,12 +1,13 @@
 // Domain Growth Lab: one longitudinal chart per domain and the reported overall level, each with a data
 // table. Forecast points and uncertainty bands appear only for validated forecasts.
 import { echartsDomainPanel, growthChart } from "./charts.js";
+import { DOMAIN_CLASS, domainIcon, evidenceKey } from "./domain-style.js";
 import { comparableSteps } from "./interpret.js";
 import { ASSESSMENTS } from "./rules.js";
 import { assessmentLabel, explain } from "./view-common.js";
 import { fmt1, h, table, tip } from "./dom.js";
 import { nextYear, SCALE_RESET_YEAR, SERIES_KEYS, schoolYearOf } from "./forecast.js";
-import { chip, COLORS, emptyState, heading, studentPicker } from "./view-common.js";
+import { chip, emptyState, heading, studentPicker } from "./view-common.js";
 
 function yearsBetween(a, b) {
   const out = [];
@@ -57,22 +58,25 @@ function domainBlock(ws, st, key) {
   });
   return h(
     "article",
-    { class: "pi-card", "aria-labelledby": `pi-g-${key}` },
+    { class: `pi-card pi-gcard ${DOMAIN_CLASS[key] || ""}`, "aria-labelledby": `pi-g-${key}` },
     h(
       "div",
       { class: "pi-card-head" },
-      h("h3", { id: `pi-g-${key}` }, key === "Overall" ? "Overall (reported)" : key),
+      h("h3", { id: `pi-g-${key}` }, domainIcon(key, 20), key === "Overall" ? "Overall (reported)" : key),
       chip(f.status),
     ),
-    growthChart({
-      title: `${key} levels for ${st.name}`,
-      years,
-      points: f.series,
-      forecast,
-      target,
-      markers,
-      color: COLORS[key],
-    }),
+    h(
+      "div",
+      { class: "pi-chart-scroll", role: "region", tabindex: "0", "aria-label": `${key} chart for ${st.name} (scrolls sideways on narrow screens)` },
+      growthChart({
+        title: `${key} levels for ${st.name}`,
+        years,
+        points: f.series,
+        forecast,
+        target,
+        markers,
+      }),
+    ),
     f.numbers ? null : h("p", { class: "fine" }, `No forecast drawn: ${f.plain}`),
     h(
       "details",
@@ -167,11 +171,12 @@ export function renderGrowth(ws) {
     h(
       "p",
       { class: "lead" },
-      "Reported levels over time. The flat line is the first reported level (baseline). Diamonds mark practice evidence from the lab in that school year. A shaded band is drawn only for a validated forecast.",
+      "Is growth on track? Solid lines are observed, reported levels. The flat line is the first reported level (baseline). Diamonds mark practice evidence from the lab in that school year. A hatched amber band, labelled as a range and not a promise, is drawn only for a validated forecast.",
     ),
     studentPicker(ws),
     changePanel(st),
     studentTrajectoryPanel(ws, st),
+    evidenceKey({ compact: true }),
     h(
       "div",
       { class: "pi-grid-2" },

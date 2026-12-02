@@ -2,9 +2,9 @@
 // filled in (so the result shows before typing); lp/assets/tools/<slug>.js wires it up. Same pattern everywhere:
 // pick -> customize -> preview live -> export.
 import fs from "node:fs";
+import { art, sectionHead } from "./atlas.mjs";
 import { icon } from "./icons.mjs";
-import { t } from "./layout.mjs";
-import { esc, html, raw } from "./util.mjs";
+import { esc, html, raw, t } from "./util.mjs";
 
 // docs/fluency-lab-crosswalk.json: the Lab's teacher resources are a different product (math/fluency-lab/, not
 // a tools.json-driven LP tool), so they get a link-out note rather than fake tool cards.
@@ -16,8 +16,49 @@ const privacyNote = () =>
   html`<p class="note no-print">${raw(icon("check"))} <span data-i18n="tool.private">Everything here runs in your browser. Nothing is sent anywhere.</span> <span class="muted" data-draft-status></span></p>`;
 const steps = (labels) =>
   html`<ol class="steps-nav no-print" aria-label="Steps">${labels.map((l) => html`<li>${l}</li>`)}</ol>`;
-const head = (tool, lede) =>
-  html`<div class="page-head"><span class="eyebrow">Teacher Tools</span><h1>${tool.title}</h1><p class="lede">${lede ?? tool.summary}</p></div>`;
+export const TOOL_LEDE = {
+  "game-maker":
+    "Paste a word list, vocabulary or questions. Pick a game style. Preview it, then download one file that runs offline, share a link, or print cards.",
+  "activity-builder":
+    "Build an interactive page from blocks. See it at phone, tablet and desktop size as you work. Export one file, an embed snippet, or a print version.",
+  "frame-generator":
+    "Choose a content area, grade, topic and Key Language Use. You get a content objective, a WIDA-aligned language objective, sentence frames in three proficiency bands and a word bank. Built from curated phrase banks, so it is instant and works offline.",
+  "scaffold-generator":
+    "Paste any task or text and choose a target level. You get chunked text, simpler directions, a glossary to pre-teach, visual-support ideas, a graphic organizer and frames, with readability numbers before and after. Rules, not AI: the same input always gives the same result.",
+  "score-interpreter":
+    "Enter the four domain proficiency levels from a WIDA ACCESS score report. See composite estimates, what each level means in plain language, next teaching moves, and a family letter in English and Spanish.",
+  "vocabulary-cards":
+    "Type or paste words. Choose Frayer-model or picture cards. Print four to a page.",
+  "graphic-organizers":
+    "Pick an organizer by Key Language Use. Fill it in on screen or print it blank.",
+  "readiness-kit":
+    "Get students and devices ready: a test-day checklist, a sound and microphone check, a practice walk-through of an online test screen, and a family letter.",
+  "warm-ups":
+    "A five-minute language warm-up for any class. Pick a type, add your topic and key words, and project it.",
+  "playlist-maker":
+    "Choose practice sets in the order you want students to do them. Share one link or QR code. Each student sees their own progress on their own device.",
+};
+const TOOL_ART = {
+  "game-maker": "tool-game",
+  "activity-builder": "tool-activity",
+  "frame-generator": "tool-frames",
+  "scaffold-generator": "tool-scaffold",
+  "score-interpreter": "tool-scores",
+  "vocabulary-cards": "tool-cards",
+  "graphic-organizers": "tool-organizer",
+  "readiness-kit": "tool-readiness",
+  "warm-ups": "tool-warmup",
+  "playlist-maker": "tool-playlist",
+};
+/** The header of a tool page: a compact Harbor band with the tool's own vignette. */
+export const toolHero = (tool) => ({
+  eyebrow: { t: "Teacher Tools", k: "nav.tools" },
+  title: [tool.title],
+  size: "lg",
+  lede: TOOL_LEDE[tool.slug] ?? tool.summary,
+  scene: TOOL_ART[tool.slug],
+  variant: "tool",
+});
 const opts = (list, selected) =>
   list.map(([v, l]) =>
     raw(`<option value="${esc(v)}"${v === selected ? " selected" : ""}>${esc(l)}</option>`),
@@ -80,7 +121,7 @@ function myClassPanel() {
   const sel = (name, label, list, i18n) =>
     html`<div class="field"><label for="mc-${name}" data-i18n="${i18n}">${label}</label><select id="mc-${name}" name="${name}"><option value="">—</option>${opts(list, "")}</select></div>`;
   return html`<section class="panel my-class" id="my-class" data-class-profile aria-labelledby="mc-title">
-<div class="my-class-head"><span class="card-icon">${raw(icon("teacher"))}</span><div><h2 class="h3" id="mc-title" data-i18n="class.title">My class</h2>
+<div class="my-class-head"><div><h2 class="h3" id="mc-title" data-i18n="class.title">My class</h2>
 <p class="muted" data-i18n="class.lede">Set it once. Every tool opens with your grade, subject, level and words already filled in.</p></div></div>
 <form autocomplete="off">
 <div class="field my-class-unit"><label for="mc-unit" data-i18n="class.unit">Start from a unit (optional)</label><select id="mc-unit" name="unit"><option value="">—</option></select></div>
@@ -96,25 +137,50 @@ ${sel("klu", "Key Language Use", KLU_OPTS, "class.klu")}
 </form></section>`;
 }
 
+export const toolsHero = () => ({
+  size: "lg",
+  eyebrow: { t: "Teacher Tools", k: "nav.tools" },
+  title: [
+    { t: "Tools that turn any lesson into", k: "at.tools.h1a" },
+    { t: "language", em: true, k: "at.tools.h1b" },
+    { t: "practice.", k: "at.tools.h1c" },
+  ],
+  lede: {
+    t: "Every tool works the same way: pick, customize, preview, export. Each one opens with an example already filled in. They work offline, save drafts on your device and never need an account.",
+    k: "at.tools.lede",
+  },
+  extra: html`<p class="kbd-hint no-print"><span data-i18n="palette.hint">Know what you want? Press</span> <kbd>Ctrl</kbd> <kbd>K</kbd> <span data-i18n="palette.hint2">to jump straight to it.</span></p>`,
+  scene: "scene-teachers",
+});
+
+// The six quick starts are a bento of colour-blocked tiles, each with the tool's own vignette in a paper window.
+const TILE_TONE = ["write", "speak", "read", "listen", "harbor", "harbor-deep"];
+
+function toolRow(tool) {
+  const art_ = TOOL_ART[tool.slug];
+  return html`<article class="at-tool-row${tool.flagship ? " is-flagship" : ""}">
+  <span class="at-tool-art">${art(art_)}</span>
+  <div class="at-tool-main"><h3 class="h3"><a class="card-link" href="/tools/${tool.slug}/">${tool.title}</a></h3><p>${tool.summary}</p>
+  <div class="meta"><span class="chip amber">${tool.minutes} min</span>${tool.outputs.map((o) => html`<span class="chip">${o}</span>`)}</div></div>
+  <span class="at-row-go" aria-hidden="true"><span data-i18n="at.open">Open</span> →</span>
+</article>`;
+}
+
 export function toolsHome(data) {
   const bySlug = Object.fromEntries(data.tools.tools.map((t) => [t.slug, t]));
-  return html`<div class="wrap">
-<div class="page-head"><span class="eyebrow">Teacher Tools</span><h1 data-i18n="nav.tools">Teacher Tools</h1>
-<p class="lede">Every tool works the same way: pick, customize, preview, export. Each one opens with an example already filled in. They work offline, save drafts on your device and never need an account.</p>
-<p class="muted kbd-hint no-print"><span data-i18n="palette.hint">Know what you want? Press</span> <kbd>Ctrl</kbd> <kbd>K</kbd> <span data-i18n="palette.hint2">to jump straight to it.</span></p></div>
-<section aria-labelledby="task-title"><h2 class="h3" id="task-title" data-i18n="task.title">What do you need right now?</h2>
-<div class="task-grid">${TASKS.map(
-    ([slug, key, label, sub]) =>
-      html`<a class="task" href="/tools/${slug}/"><span class="task-icon">${raw(icon(bySlug[slug].icon))}</span><span class="task-text"><strong data-i18n="${key}">${label}</strong><small>${sub}</small></span><span class="task-time">${bySlug[slug].minutes} min</span></a>`,
+  const flagship = data.tools.tools.find((x) => x.flagship);
+  const rest = data.tools.tools.filter((x) => x !== flagship);
+  return html`<div class="wrap at-main">
+<section class="at-section" aria-labelledby="task-title">
+${sectionHead({ id: "task-title", eyebrow: { t: "Quick starts", k: "at.tools.quick" }, title: { t: "What do you need right now?", k: "task.title" } })}
+<div class="at-bento">${TASKS.map(
+    ([slug, key, label, sub], i) =>
+      html`<a class="at-tile at-tile--${TILE_TONE[i]}" href="/tools/${slug}/"><span class="at-tile-copy"><strong data-i18n="${key}">${label}</strong><small data-i18n="${key}.sub">${sub}</small></span><span class="at-tile-time">${bySlug[slug].minutes} min</span><span class="at-tile-art">${art(TOOL_ART[slug])}</span></a>`,
   )}</div></section>
 ${myClassPanel()}
-<h2 class="h3 section" data-i18n="tools.all">All tools</h2>
-<div class="grid cols-3 tool-cards">${data.tools.tools.map(
-    (
-      tool,
-    ) => html`<article class="card${tool.flagship ? " flagship" : ""}"><span class="card-icon">${raw(icon(tool.icon))}</span><h3 class="h3"><a class="card-link" href="/tools/${tool.slug}/">${tool.title}</a></h3><p>${tool.summary}</p>
-<div class="meta"><span class="chip amber">${tool.minutes} min</span>${tool.outputs.map((o) => html`<span class="chip">${o}</span>`)}</div></article>`,
-  )}</div>
+<section class="at-section" aria-labelledby="tools-all">
+${sectionHead({ id: "tools-all", eyebrow: { t: "The workbench", k: "at.tools.bench" }, title: { t: "All tools", k: "tools.all" } })}
+<div class="at-tools">${[flagship, ...rest].map(toolRow)}</div></section>
 <section class="section note"><p><strong>Pair a unit with math fluency practice:</strong> open a Grade 6 <a href="/content/math/">Content + Language math unit</a>, then send students to that unit's own "Build fluency" links in the <a href="${FLUENCY.checkup.deepLink}">Math Fluency Lab</a>. For the Lab's own resources: <a href="${FLUENCY.teacherStudio.deepLink}">${FLUENCY.teacherStudio.label}</a>, <a href="${FLUENCY.checkup.deepLink}">${FLUENCY.checkup.label}</a>, <a href="${FLUENCY.models.deepLink}">${FLUENCY.models.label}</a>, <a href="${FLUENCY.ratioStudio.deepLink}">${FLUENCY.ratioStudio.label}</a> and <a href="${FLUENCY.mathReality.deepLink}">${FLUENCY.mathReality.label}</a>.</p></section>
 ${privacyNote()}
 </div>`;
@@ -179,9 +245,8 @@ export const GAME_EXAMPLE = {
   rows: "ratio, a comparison of two quantities, razón\nrate, a ratio that compares different units, tasa\nunit rate, a rate for one unit, tasa unitaria\nper, for each, por\nequivalent, having the same value, equivalente\ntable, rows and columns that organize numbers, tabla",
 };
 
-export function gameMakerPage(tool) {
+export function gameMakerPage(_tool) {
   return html`<div class="wrap">
-${head(tool, "Paste a word list, vocabulary or questions. Pick a game style. Preview it, then download one file that runs offline, share a link, or print cards.")}
 ${steps(["Pick a game", "Add your words", "Preview", "Export"])}
 <div class="tool-layout" data-tool="game-maker">
 <form class="panel no-print" data-gm-form autocomplete="off">
@@ -243,9 +308,8 @@ export const BLOCK_TYPES = [
   ["image", "Image with labels"],
   ["rubric", "Self-check rubric"],
 ];
-export function activityBuilderPage(tool) {
+export function activityBuilderPage(_tool) {
   return html`<div class="wrap">
-${head(tool, "Build an interactive page from blocks. See it at phone, tablet and desktop size as you work. Export one file, an embed snippet, or a print version.")}
 ${steps(["Add blocks", "Fill them in", "Check accessibility", "Export"])}
 <div class="tool-layout" data-tool="activity-builder">
 <div class="panel no-print">
@@ -271,9 +335,8 @@ ${privacyNote()}
 }
 
 /* ---------- Frame Generator ---------- */
-export function frameGeneratorPage(tool) {
+export function frameGeneratorPage(_tool) {
   return html`<div class="wrap">
-${head(tool, "Choose a content area, grade, topic and Key Language Use. You get a content objective, a WIDA-aligned language objective, sentence frames in three proficiency bands and a word bank. Built from curated phrase banks, so it is instant and works offline.")}
 <div class="tool-layout" data-tool="frame-generator">
 <form class="panel no-print" data-fg-form autocomplete="off">
   <div class="field"><label for="fg-area">Content area</label><select id="fg-area" name="area">${opts(AREA_OPTS, "science")}</select></div>
@@ -292,9 +355,8 @@ ${privacyNote()}
 /* ---------- Scaffold Generator ---------- */
 export const SCAFFOLD_EXAMPLE =
   "Directions: Read the passage about the water cycle. Determine the main idea of each paragraph and identify two details that support it. Then, utilizing evidence from the text, explain how evaporation and condensation are related. Record your answers in complete sentences.\n\nThe water cycle describes how water continuously moves between the land, the oceans and the atmosphere. When the sun heats water in oceans and lakes, the water evaporates and rises as water vapor. As the vapor rises, it cools and condenses into tiny droplets that form clouds. Eventually the droplets combine and become heavy enough to fall as precipitation, such as rain or snow. The water collects in rivers, lakes and oceans, and the cycle begins again.";
-export function scaffoldGeneratorPage(tool) {
+export function scaffoldGeneratorPage(_tool) {
   return html`<div class="wrap">
-${head(tool, "Paste any task or text and choose a target level. You get chunked text, simpler directions, a glossary to pre-teach, visual-support ideas, a graphic organizer and frames, with readability numbers before and after. Rules, not AI: the same input always gives the same result.")}
 <div class="tool-layout" data-tool="scaffold-generator">
 <form class="panel no-print" data-sg-form autocomplete="off">
   <div class="field"><label for="sg-text">Task or text</label><textarea id="sg-text" name="text" rows="14">${SCAFFOLD_EXAMPLE}</textarea></div>
@@ -308,11 +370,10 @@ ${privacyNote()}
 }
 
 /* ---------- Score Interpreter ---------- */
-export function scoreInterpreterPage(tool) {
+export function scoreInterpreterPage(_tool) {
   const domainInput = (id, label, value) =>
     html`<div class="field"><label for="si-${id}">${label}</label><input type="number" id="si-${id}" name="${id}" min="1" max="6" step="0.1" value="${value}" inputmode="decimal"></div>`;
   return html`<div class="wrap">
-${head(tool, "Enter the four domain proficiency levels from a WIDA ACCESS score report. See composite estimates, what each level means in plain language, next teaching moves, and a family letter in English and Spanish.")}
 <p class="note amber"><strong>Nothing leaves this page.</strong> All processing happens in your browser. Nothing is transmitted or stored on a server. Use initials or IDs, never full names, in the class view.</p>
 <div class="tabs" data-tabs>
 <div role="tablist" aria-label="Score views" class="no-print"><button type="button" role="tab" id="tab-one" aria-controls="panel-one" aria-selected="true">One student</button><button type="button" role="tab" id="tab-class" aria-controls="panel-class" aria-selected="false" tabindex="-1">Class view</button></div>
@@ -348,9 +409,8 @@ F.N., 1.4, 1.2, 1.5, 1.3</textarea></div>
 }
 
 /* ---------- Vocabulary Cards ---------- */
-export function vocabCardsPage(tool) {
+export function vocabCardsPage(_tool) {
   return html`<div class="wrap">
-${head(tool, "Type or paste words. Choose Frayer-model or picture cards. Print four to a page.")}
 <div class="tool-layout" data-tool="vocabulary-cards">
 <form class="panel no-print" data-vc-form autocomplete="off">
   <div class="field"><label for="vc-layout">Card style</label><select id="vc-layout" name="layout">${opts(
@@ -458,9 +518,8 @@ export const ORGANIZERS = [
     twoCol: true,
   },
 ];
-export function organizersPage(tool) {
+export function organizersPage(_tool) {
   return html`<div class="wrap">
-${head(tool, "Pick an organizer by Key Language Use. Fill it in on screen or print it blank.")}
 <div class="filter-bar no-print" role="group" aria-label="Filter by Key Language Use">${[
     "All",
     "Narrate",
@@ -508,9 +567,8 @@ export const CHECKLIST = {
     "I talk with my child every day, in any language.",
   ],
 };
-export function readinessPage(tool) {
+export function readinessPage(_tool) {
   return html`<div class="wrap">
-${head(tool, "Get students and devices ready: a test-day checklist, a sound and microphone check, a practice walk-through of an online test screen, and a family letter.")}
 <p class="note">The walk-through is an original practice screen made for this site. It is not a copy of the real test, which may look different.</p>
 <section class="section" aria-labelledby="rk-check"><h2 id="rk-check">Test-day checklist</h2><div class="grid cols-3">${Object.entries(
     CHECKLIST,
@@ -535,9 +593,8 @@ ${head(tool, "Get students and devices ready: a test-day checklist, a sound and 
 }
 
 /* ---------- Warm-Up Generator ---------- */
-export function warmupsPage(tool, data) {
+export function warmupsPage(_tool, data) {
   return html`<div class="wrap">
-${head(tool, "A five-minute language warm-up for any class. Pick a type, add your topic and key words, and project it.")}
 <div class="tool-layout" data-tool="warm-ups">
 <form class="panel no-print" data-wu-form autocomplete="off">
   <div class="field"><label for="wu-type">Warm-up type</label><select id="wu-type" name="type">${opts(
@@ -558,7 +615,7 @@ ${privacyNote()}
 }
 
 /* Practice Playlist Maker: a teacher orders practice sets; the playlist travels inside the student link. */
-export function playlistMakerPage(tool, data) {
+export function playlistMakerPage(_tool, data) {
   const groups = [];
   for (const s of data.setsIndex) {
     let g = groups.find((x) => x.c === s.c && x.d === s.d);
@@ -568,7 +625,6 @@ export function playlistMakerPage(tool, data) {
   const clusters = [...new Map(data.setsIndex.map((s) => [s.c, s.cl])).entries()];
   const domains = [...new Map(data.setsIndex.map((s) => [s.d, s.dl])).entries()];
   return html`<div class="wrap">
-${head(tool, "Choose practice sets in the order you want students to do them. Share one link or QR code. Each student sees their own progress on their own device.")}
 ${steps(["Choose sets", "Put them in order", "Share"])}
 <div class="tool-layout" data-tool="playlist-maker">
 <form class="panel no-print" data-pl-form autocomplete="off">

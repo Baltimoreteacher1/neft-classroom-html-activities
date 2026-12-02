@@ -287,3 +287,46 @@
     text-decoration: none;
   }
 }
+
+/* ═══ Language Atlas · Family journey surfaces ════════════════════════════════════════════════════════════════
+   The mission card and companion become stacked-paper sheets: a teal stripe, display type, short cards in a ledger row.
+   Still text first: no images, no new requests. */
+.jf-continue,
+.jf-companion {
+  --jf-accent: var(--listen-fill);
+  --jf-tint: var(--listen-soft);
+}
+.jf-continue {
+  border: 1px solid var(--border-subtle);
+  border-block-start: 6px solid var(--jf-accent);
+  border-radius: 1rem;
+  background: var(--bg-surface, #fffdf8);
+  box-shadow: var(--paper-step);
+}
+.jf-continue > h2,
+.jf-companion h1,
+.jf-companion h2 {
+  font-family: var(--font-display-atlas);
+  letter-spacing: -0.02em;
+}
+.jf-learner {
+  border-radius: 0.7rem;
+  background: var(--paper-deep);
+}
+.jf-activity {
+  border: 0;
+  border-inline-start: 5px solid var(--jf-accent);
+  border-radius: 0.2rem 0.8rem 0.8rem 0.2rem;
+  background: var(--listen-soft);
+}
+.jf-cards article {
+  border-radius: 0.9rem;
+  box-shadow: var(--paper-step);
+}
+.jf-continue .btn-primary,
+.jf-companion .btn-primary {
+  border-radius: 0.8rem;
+  background: var(--harbor-800);
+  border-color: var(--harbor-800);
+  color: var(--on-dark);
+}

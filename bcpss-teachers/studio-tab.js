@@ -198,6 +198,28 @@ const RESOURCE_GROUPS = [
   },
 ];
 
+// Domain glyphs (colour + shape + word, never colour alone) and the Atlas tool art used as row thumbnails.
+const ICON_PATHS = {
+  listening: '<path d="M6 9a6 6 0 0 1 0 6M10 6a10 10 0 0 1 0 12M14 3a14 14 0 0 1 0 18"/>',
+  reading: '<path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/>',
+  speaking: '<path d="M4 5h16v10H10l-4 4v-4H4z"/>',
+  writing: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
+  vocabulary: '<path d="M7 4h10v16l-5-4-5 4z"/>',
+  game: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/>',
+};
+const TOOL_ART = {
+  listening: "tool-playlist",
+  reading: "tool-organizer",
+  speaking: "tool-frames",
+  writing: "tool-scaffold",
+  vocabulary: "tool-cards",
+  game: "tool-game",
+};
+const domainIcon = (domain) =>
+  `<svg class="stt-dom-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON_PATHS[String(domain).toLowerCase()] || ICON_PATHS.game}</svg>`;
+const toolThumb = (domain) =>
+  `<img class="stt-thumb" src="/access-practice-lab/pictures/atlas/${TOOL_ART[String(domain).toLowerCase()] || "tool-activity"}.svg" alt="" width="96" height="60" loading="lazy" decoding="async" />`;
+
 const widaOf = (level, wida) => (level ? level.slice(1) : wida);
 
 /** Item maker for one assignable thing on the shelf, read from the data-* of its button or checkbox. */
@@ -305,14 +327,14 @@ function activityRow(a, i, unitId, wida, lessonById) {
   return `
     <li class="stt-row stt-row--pick stt-row--${esc(a.domain.toLowerCase())}" data-domain="${esc(a.domain)}" data-search="${esc(searchBlob)}">
       <input type="checkbox" class="stt-check" data-pick ${assignAttrs(pick)} aria-label="Select ${esc(a.title)}" />
-      <span class="stt-num" aria-hidden="true">${i + 1}</span>
+      <span class="stt-cover" aria-hidden="true"><span class="stt-num">${i + 1}</span>${toolThumb(a.domain)}</span>
       <div class="stt-main">
         <div class="stt-main__head">
           <b>${esc(a.title)}</b>
           ${kindLabel ? `<span class="stt-kind-badge">${esc(kindLabel)}</span>` : ""}
         </div>
         <span>${esc(a.mission)}</span>
-        <small>${esc(a.domain)} · ${esc(a.minutes)} min · ${esc(a.grouping)}</small>
+        <small class="stt-meta">${domainIcon(a.domain)}${esc(a.domain)} · ${esc(a.minutes)} min · ${esc(a.grouping)}</small>
         ${activityLessonLinks(a, unitId, wida, lessonById)}
       </div>
       <div class="stt-actions">
@@ -328,7 +350,8 @@ function activityRow(a, i, unitId, wida, lessonById) {
 function resourceCard(r, unitId, wida) {
   const assign = r.teacher ? "" : assignBtn("Assign", { kind: "pr", part: r.part, title: r.title });
   return `
-    <li class="stt-res${r.teacher ? " stt-res--teacher" : ""}">
+    <li class="stt-res${r.teacher ? " stt-res--teacher" : ""}" data-part="${esc(r.part)}">
+      <span class="stt-res-cover" aria-hidden="true">${esc(r.title.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</span>
       <div class="stt-res__head">
         <b>${esc(r.title)}</b>
         ${r.tag ? `<span class="stt-res__tag${r.teacher ? " is-teacher" : ""}">${esc(r.tag)}</span>` : ""}
@@ -392,11 +415,11 @@ function lessonRow(l, unitId, wida) {
   return `
     <li class="stt-row stt-row--pick">
       <input type="checkbox" class="stt-check" data-pick ${assignAttrs(pick)} aria-label="Select ${esc(l.title)}" />
-      <span class="stt-num" aria-hidden="true">${esc(l.sequence)}</span>
+      <span class="stt-cover stt-cover--lesson" aria-hidden="true"><span class="stt-num">${esc(l.sequence)}</span></span>
       <div class="stt-main">
         <b>${esc(l.title)}</b>
         <span>${esc(l.function)}</span>
-        <small>${esc(l.klu)} · ${esc(l.minutes)} min</small>
+        <small class="stt-meta">${esc(l.klu)} · ${esc(l.minutes)} min</small>
       </div>
       <div class="stt-actions">
         <a class="stt-play" href="${teacherHref}">Teach</a>
@@ -748,7 +771,7 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
             <span class="stt-kpi"><strong>${printableCount}</strong> Printables (PDF &amp; Word)</span>
             ${totalMinutes ? `<span class="stt-kpi"><strong>~${totalMinutes}</strong> min Practice</span>` : ""}
           </div>
-          <p class="stt-chips">${counts.map((c) => `<span>${esc(c.d)} · ${c.n}</span>`).join("")}</p>
+          <p class="stt-chips">${counts.map((c) => `<span data-d="${esc(String(c.d).toLowerCase())}">${domainIcon(c.d)}${esc(c.d)} · ${c.n}</span>`).join("")}</p>
           <label class="stt-say-it-back"><input type="checkbox" id="sttSayItBack" class="stt-check" ${isSayItBackEnabled() ? "checked" : ""} /> Speaking activities record and self-check before unlocking answers — off by default, your choice here is remembered on this device.</label>
           <label class="stt-say-it-back"><input type="checkbox" id="sttWhyThatsTricky" class="stt-check" ${whyThatsTricky.isEnabled() ? "checked" : ""} /> Wrong-answer hints target this unit's own tricky spots for its home languages — off by default, your choice here is remembered on this device.</label>
           <label class="stt-say-it-back"><input type="checkbox" id="sttFadingFrames" class="stt-check" ${fadingFramesFlag.isEnabled() ? "checked" : ""} /> Box Detectives' sentence frames shrink as a student succeeds, by WIDA band — off by default, your choice here is remembered on this device.</label>

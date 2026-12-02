@@ -16,7 +16,7 @@ export const TOKENS = {
   sage: ["--sage-500", "#5a9481", "light"],
   ochre: ["--accent", "#b45309", "dark"],
   coral: ["--coral", "#9a4a26", "dark"],
-  rose: ["--rose-600", "#a24f72", "dark"],
+  rose: ["--rose-600", "#C8553D", "dark"],
   sky: ["--pearl-blue", "#d5dceb", "light"],
   ink: ["--ink", "#182230", "dark"],
   paper: ["--bg", "#faf9f6", "light"],
@@ -28,7 +28,7 @@ export const TOKENS = {
   "sage-soft": ["--sage-200", "#d0e3cd", "light"],
   "copper-soft": ["--copper-200", "#f5d6a8", "light"],
   listening: ["--listening", "#075568", "dark"],
-  speaking: ["--speaking", "#8a3a5c", "dark"],
+  speaking: ["--speaking", "#8A2F2F", "dark"],
   reading: ["--reading", "#2e4a94", "dark"],
   writing: ["--writing", "#9a4a26", "dark"],
 };

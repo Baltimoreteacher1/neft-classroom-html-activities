@@ -142,6 +142,16 @@ export default {
     choose: "Elegir esta",
     chosen: "Elegida",
   },
+  look: {
+    title: "Lo que verá su hijo o hija",
+    lead: "Todas las actividades tienen estas cinco partes. Nada de esto es un examen.",
+    s1: "Una imagen para conversar",
+    s2: "La pregunta. Toquen Escuchar para oírla en voz alta.",
+    s3: "Palabras y comienzos de oración, si quieren ayuda",
+    s4: "Digan la respuesta o escríbanla",
+    s5: "Consejos amables, nunca una nota",
+    figure: "Un dibujo de una actividad con cinco partes numeradas.",
+  },
   finish: {
     tonight: "Esta noche",
     step1: "Abran la actividad juntos.",

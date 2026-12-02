@@ -2080,3 +2080,1050 @@ details.retell > :last-child {
   flex: 1 1 16rem;
   margin: 0;
 }
+
+/* ══ Language Atlas: practice environments (LAB-ACT, 2026-12-01) ═══════════════════════════════════════════════════
+   Presentation only. Each domain gets its own room through .d-<domain> (--room* tokens, atlas.css): listening is a
+   sound-arc player, reading an editorial page, speaking a bubble and a record control, writing a ruled canvas.
+   Answers are stacked paper; every state pairs an icon or shape with words, never colour alone. Motion is a single
+   gentle settle (no bounce on a miss) and is off under prefers-reduced-motion. Scoring, hints, saving and audio
+   logic live in JS and are untouched. */
+:root {
+  --act-settle-dur: 360ms;
+  --act-settle-ease: var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  --act-press-dur: 90ms;
+  --act-paper: var(--paper-step, 0 3px 0 rgb(23 50 77 / 10%));
+  --act-paper-up: var(--paper-step-hover, 0 5px 0 rgb(23 50 77 / 14%));
+  --act-radius: 14px;
+  /* Motifs are masks, so one shape takes any room colour. */
+  --motif-listening: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='black' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M66 42a26 26 0 0 1 0 36'/%3E%3Cpath d='M80 28a46 46 0 0 1 0 64'/%3E%3Cpath d='M94 14a66 66 0 0 1 0 92'/%3E%3C/g%3E%3Ccircle cx='44' cy='60' r='12'/%3E%3C/svg%3E");
+  --motif-reading: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='black' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 28c20-8 36-8 50 4 14-12 30-12 50-4v66c-20-8-36-8-50 4-14-12-30-12-50-4z'/%3E%3Cpath d='M60 32v66M24 46c8-2 16-2 24 2M24 62c8-2 16-2 24 2M72 48c8-4 16-4 24-2M72 64c8-4 16-4 24-2'/%3E%3C/g%3E%3C/svg%3E");
+  --motif-speaking: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='black' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 18h58a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10H46L26 82V64h-12a10 10 0 0 1-10-10V28a10 10 0 0 1 10-10z'/%3E%3Cpath d='M92 46h14a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10h-4v18L84 90H62a10 10 0 0 1-10-10v-6'/%3E%3C/g%3E%3C/svg%3E");
+  --motif-writing: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='black' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 92l6-22L80 18l22 22-52 52z'/%3E%3Cpath d='M70 28l22 22M28 70l22 22'/%3E%3Cpath d='M10 108h100'/%3E%3C/g%3E%3C/svg%3E");
+}
+.d-listening {
+  --motif: var(--motif-listening);
+}
+.d-reading {
+  --motif: var(--motif-reading);
+}
+.d-speaking {
+  --motif: var(--motif-speaking);
+}
+.d-writing {
+  --motif: var(--motif-writing);
+}
+/* a settle that moves only (no fade), so feedback text never passes through a low-contrast frame */
+@keyframes act-settle {
+  from {
+    transform: translateY(-6px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes act-sound-arcs {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+@keyframes act-rec-ring {
+  from {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+/* ── header: a paper sheet with a domain ribbon and the domain motif ─────── */
+.activity > .act-head {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--line);
+  border-top-width: 1px;
+  border-radius: var(--act-radius);
+  background: var(--surface);
+  box-shadow: var(--act-paper);
+}
+.activity > .act-head::before {
+  content: "";
+  position: absolute;
+  inset: -1px -1px auto -1px;
+  block-size: 8px;
+  border-radius: var(--act-radius) var(--act-radius) 0 0;
+  background: var(--room);
+}
+.activity > .act-head::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 1.25rem;
+  inset-inline-end: 1rem;
+  inline-size: clamp(5rem, 14vw, 9rem);
+  aspect-ratio: 1;
+  background: var(--room-bright);
+  opacity: 0.16;
+  -webkit-mask: var(--motif, none) center / contain no-repeat;
+  mask: var(--motif, none) center / contain no-repeat;
+  pointer-events: none;
+}
+.activity .act-head h1 {
+  font-family: var(--font-display-atlas, var(--font-display));
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.activity .act-context {
+  border-radius: 999px;
+  border-color: color-mix(in srgb, var(--room) 30%, transparent);
+}
+/* progress ribbon: where you are in the set, in the domain colour (never a score or streak) */
+.activity .act-step .bar {
+  inline-size: 8rem;
+  block-size: 0.65rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--room) 16%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--room) 30%, transparent);
+  overflow: hidden;
+}
+.activity .act-step .bar > i {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--room);
+  transition: inline-size var(--dur-3, 420ms) var(--ease-out, ease-out);
+}
+
+/* the two work panels are sheets of paper on the page */
+.activity .activity-workspace > :is(.stimulus, .response-workspace) {
+  border: 1px solid var(--line);
+  border-radius: var(--act-radius);
+  background: var(--surface);
+  box-shadow: var(--act-paper);
+}
+.activity .workbook-heading {
+  font-family: var(--font-display-atlas, var(--font-display));
+  letter-spacing: -0.01em;
+}
+.activity .workbook-heading > span[aria-hidden="true"] {
+  border-radius: 9px;
+  box-shadow: 0 2px 0 var(--room-deep, rgb(0 0 0 / 25%));
+}
+.activity .task-card {
+  border: 1px solid color-mix(in srgb, var(--room) 35%, var(--line));
+  border-block-start: 6px solid var(--room);
+  border-radius: var(--act-radius);
+  box-shadow: var(--act-paper);
+}
+.activity .task-step-n {
+  border-radius: 9px;
+}
+
+/* ── answers: stacked paper with explicit states (icon + shape + words, never colour alone) ─────── */
+.activity .choice,
+.activity .hot,
+.activity .order-row,
+.activity .sort-row {
+  border-width: 2px;
+  border-radius: 12px;
+  box-shadow: var(--act-paper);
+  transition:
+    transform var(--dur-2, 220ms) var(--ease-out, ease-out),
+    box-shadow var(--dur-2, 220ms) var(--ease-out, ease-out),
+    border-color var(--dur-2, 220ms) var(--ease-out, ease-out),
+    background-color var(--dur-2, 220ms) var(--ease-out, ease-out);
+}
+.activity .choice,
+.activity .hot {
+  min-block-size: 4rem;
+  overflow: hidden;
+}
+.activity .choice:hover,
+.activity .hot:hover {
+  border-color: var(--room);
+  background: var(--surface);
+  box-shadow: var(--act-paper-up);
+  transform: translateY(-2px);
+}
+.activity .choice:active,
+.activity .hot:active {
+  box-shadow: 0 1px 0 rgb(23 50 77 / 14%);
+  transform: translateY(2px);
+  transition-duration: var(--act-press-dur);
+}
+.activity .choice.is-on,
+.activity .hot[aria-pressed="true"] {
+  border-color: var(--room);
+  background: var(--room-soft);
+  box-shadow: 0 3px 0 var(--room);
+  transform: none;
+}
+/* selected = a solid bar down the left edge + a filled letter chip: a shape change, not only a tint */
+.activity .choice::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 0;
+  background: var(--room);
+  transition: inline-size var(--dur-2, 220ms) var(--ease-out, ease-out);
+}
+.activity .choice.is-on::before {
+  inline-size: 8px;
+}
+.activity .choice.is-right::before {
+  inline-size: 8px;
+  background: var(--right);
+}
+.activity .choice.is-wrong::before {
+  inline-size: 8px;
+  background: var(--wrong);
+}
+.activity .choice-letter {
+  border-radius: 9px;
+  border-color: var(--line-control);
+  font-family: var(--font-display-atlas, var(--font-display));
+}
+.activity .choice.is-right,
+.activity .hot.is-right,
+.activity .order-row.is-right,
+.activity .sort-row.is-right {
+  border-color: var(--right);
+  background: var(--right-soft);
+  box-shadow: 0 3px 0 var(--right);
+}
+.activity .choice.is-wrong,
+.activity .hot.is-wrong,
+.activity .order-row.is-wrong,
+.activity .sort-row.is-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-soft);
+  box-shadow: 0 3px 0 var(--wrong);
+}
+.activity .choice.is-right .choice-letter {
+  border-color: var(--right);
+  background: var(--right);
+  color: var(--on-brand);
+}
+.activity .choice.is-wrong .choice-letter {
+  border-color: var(--wrong);
+  background: var(--wrong);
+  color: var(--on-brand);
+}
+.activity .choice.is-answer {
+  border-style: dashed;
+  border-width: 3px;
+  box-shadow: none;
+}
+.activity .order-n {
+  border-radius: 9px;
+  background: var(--room);
+  color: var(--on-brand);
+  box-shadow: 0 2px 0 var(--room-deep, rgb(0 0 0 / 25%));
+}
+.activity .move {
+  border-radius: 10px;
+  box-shadow: 0 2px 0 rgb(23 50 77 / 10%);
+}
+.activity .cloze select {
+  border-radius: 10px;
+  box-shadow: 0 2px 0 var(--room);
+}
+.activity .sure-row .cat-chip {
+  border-radius: 999px;
+}
+/* Check: a domain-filled key that presses in */
+.activity .btn-check.btn-primary {
+  border-radius: 12px;
+  box-shadow: 0 4px 0 var(--room-deep, rgb(0 0 0 / 30%));
+  transition:
+    transform var(--act-press-dur) ease-out,
+    box-shadow var(--act-press-dur) ease-out,
+    background-color var(--dur-2, 220ms) ease-out;
+}
+.activity .btn-check.btn-primary:active:not([disabled]) {
+  box-shadow: 0 1px 0 var(--room-deep, rgb(0 0 0 / 30%));
+  transform: translateY(3px);
+}
+.activity .btn-check[disabled] {
+  border-style: dashed;
+  box-shadow: none;
+}
+
+/* ── feedback: right / partly / not yet / shown, each an icon + a heading + words ─────── */
+.activity .feedback {
+  border-radius: 6px 14px 14px 6px;
+  border-inline-start-width: 8px;
+  box-shadow: var(--act-paper);
+}
+.activity .feedback .fb-title {
+  font-family: var(--font-display-atlas, var(--font-display));
+  letter-spacing: -0.01em;
+}
+.activity .feedback.is-right {
+  position: relative;
+  background: var(--right-soft);
+}
+/* a settled check stamp: shape and mark, not only the green */
+.activity .feedback.is-right::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0.9rem;
+  inset-inline-end: 1rem;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+      center / 66% no-repeat,
+    var(--right);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .activity .feedback,
+  .early-player .early-feedback {
+    animation: act-settle var(--act-settle-dur) var(--act-settle-ease) both;
+  }
+}
+
+/* ── LISTENING: a sound-arc player with a waveform tray ─────── */
+.activity.d-listening .listen-player,
+.test-view.d-listening .listen-player,
+.early-player.d-listening .listen-player {
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5);
+  border-radius: 18px;
+  border-color: color-mix(in srgb, var(--room) 32%, transparent);
+  background: var(--room-soft);
+  box-shadow: var(--act-paper);
+}
+/* concentric sound arcs radiate from the play button; they pulse only while audio really plays */
+.activity.d-listening .listen-player::before,
+.test-view.d-listening .listen-player::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: repeating-radial-gradient(
+    circle at 4.6rem 3.2rem,
+    transparent 0 1.6rem,
+    color-mix(in srgb, var(--room-bright) 26%, transparent) 1.6rem 1.75rem
+  );
+  -webkit-mask: linear-gradient(90deg, #000, transparent 70%);
+  mask: linear-gradient(90deg, #000, transparent 70%);
+  transform-origin: 4.6rem 3.2rem;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .activity.d-listening .listen-player.is-playing::before {
+    animation: act-sound-arcs 1.6s ease-in-out infinite;
+  }
+}
+.activity.d-listening .listen-btn,
+.test-view.d-listening .listen-btn {
+  grid-column: 1;
+  min-block-size: 4.25rem;
+  padding: 0.4rem 1.6rem 0.4rem 0.4rem;
+  border-radius: 999px;
+  background: var(--room);
+  box-shadow: 0 4px 0 var(--room-deep);
+  transition:
+    transform var(--act-press-dur) ease-out,
+    box-shadow var(--act-press-dur) ease-out,
+    background-color var(--dur-2, 220ms) ease-out;
+}
+.activity.d-listening .listen-btn:active:not([disabled]) {
+  box-shadow: 0 1px 0 var(--room-deep);
+  transform: translateY(3px);
+}
+.activity.d-listening .listen-icon,
+.test-view.d-listening .listen-icon {
+  inline-size: 3.4rem;
+  block-size: 3.4rem;
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--room) 25%, transparent);
+}
+.activity.d-listening .listen-player [data-stop-audio] {
+  grid-column: 2;
+  align-self: center;
+}
+.activity.d-listening .speed,
+.test-view.d-listening .speed {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  margin-inline-start: 0;
+  border-radius: 999px;
+}
+.activity.d-listening .speed-btn,
+.test-view.d-listening .speed-btn {
+  border-radius: 999px;
+}
+.activity.d-listening .listen-meta,
+.test-view.d-listening .listen-meta {
+  grid-row: 2;
+  gap: var(--s-4);
+  padding: 0.6rem var(--s-4);
+  border: 1px solid color-mix(in srgb, var(--room) 24%, transparent);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.activity.d-listening .listen-bars,
+.test-view.d-listening .listen-bars {
+  flex: 1 1 auto;
+  block-size: 3.25rem;
+  gap: 3px;
+}
+.activity.d-listening .listen-bars i,
+.test-view.d-listening .listen-bars i {
+  flex: 1 1 0;
+  inline-size: auto;
+  min-inline-size: 3px;
+  max-inline-size: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--room-bright) 55%, var(--surface));
+}
+.activity.d-listening .listen-player.is-playing .listen-bars i,
+.test-view.d-listening .listen-player.is-playing .listen-bars i {
+  background: var(--room);
+}
+@media (max-width: 559px) {
+  .activity.d-listening .listen-player {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: var(--s-3) var(--s-4);
+  }
+  .activity.d-listening .speed {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: start;
+  }
+}
+
+/* ── READING: an editorial page on a tinted desk ─────── */
+.activity.d-reading .stimulus.has-passage {
+  background: color-mix(in srgb, var(--room-soft) 60%, var(--surface));
+}
+.activity.d-reading .stimulus .passage.lf-passage {
+  position: relative;
+  max-inline-size: var(--measure, 68ch);
+  margin: var(--s-4) auto;
+  padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1.1rem, 3.5vw, 2.5rem) clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 8px 8px 12px 12px;
+  background: var(--surface);
+  box-shadow: var(--act-paper);
+  font-family: var(--font-serif);
+  font-size: clamp(1.1875rem, 1.12rem + 0.25vw, 1.3125rem);
+  line-height: 1.8;
+}
+/* the folded corner (a cut triangle + the turned flap) */
+.activity.d-reading .stimulus .passage.lf-passage::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-end: -1px;
+  inline-size: 30px;
+  block-size: 30px;
+  border-end-start-radius: 8px;
+  background: linear-gradient(225deg, var(--bg, #f7f4ec) 50%, var(--room-soft) 50%);
+  box-shadow: -2px 2px 0 rgb(23 50 77 / 12%);
+  pointer-events: none;
+}
+.activity.d-reading .stimulus .passage.lf-passage h3 {
+  font-family: var(--font-display-atlas, var(--font-display));
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.activity.d-reading .stimulus .passage.lf-passage h3::after {
+  content: "";
+  display: block;
+  inline-size: 3rem;
+  block-size: 4px;
+  margin-block-start: 0.6rem;
+  border-radius: 2px;
+  background: var(--room-bright);
+}
+/* lead-in: a drop cap on the first paragraph */
+.activity.d-reading .stimulus .passage.lf-passage > p:not(.gist-prompt):first-of-type::first-letter {
+  float: inline-start;
+  margin-inline-end: 0.08em;
+  padding-block-start: 0.05em;
+  color: var(--room-ink);
+  font-family: var(--font-serif);
+  font-size: 3.2em;
+  font-weight: 700;
+  line-height: 0.82;
+}
+.activity.d-reading .stimulus .passage.lf-passage > p:not(.gist-prompt)::before {
+  color: var(--room-ink);
+  font-family: var(--font-display-atlas, var(--font-display));
+}
+/* glossary = thin dotted line; a learner's underline = thick solid line; cognates = wavy */
+.activity.d-reading .gloss-word {
+  text-decoration: underline dotted 2px var(--room-ink);
+  text-underline-offset: 0.24em;
+  cursor: help;
+  border-radius: 3px;
+}
+.activity.d-reading .gloss-word:hover,
+.activity.d-reading .gloss-word:focus-visible {
+  background: color-mix(in srgb, var(--room) 12%, transparent);
+}
+/* the question sits in the margin rail beside the page */
+.activity.d-reading .activity-workspace > .response-workspace {
+  border-inline-start: 8px solid var(--room);
+  border-radius: 6px var(--act-radius) var(--act-radius) 6px;
+}
+.activity.d-reading .reading-toolbar {
+  border: 1px solid color-mix(in srgb, var(--room) 22%, transparent);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+/* ── SPEAKING: a bubble prompt and a designed record control ─────── */
+.activity.d-speaking .stimulus .prompt {
+  position: relative;
+  margin-block: var(--s-4) var(--s-5);
+  padding: var(--s-4) var(--s-5);
+  border: 2px solid var(--room);
+  border-radius: 22px 22px 22px 6px;
+  background: var(--surface);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--room) 30%, transparent);
+}
+.activity.d-speaking .stimulus .prompt::after {
+  content: "";
+  position: absolute;
+  inset-block-end: -12px;
+  inset-inline-start: 1.6rem;
+  inline-size: 20px;
+  block-size: 20px;
+  border-inline-end: 2px solid var(--room);
+  border-block-end: 2px solid var(--room);
+  border-end-end-radius: 4px;
+  background: var(--surface);
+  transform: rotate(45deg) skew(12deg, 12deg);
+}
+.activity.d-speaking .recorder,
+.test-view.d-speaking .recorder,
+.early-player.d-speaking .recorder {
+  position: relative;
+  padding: var(--s-5);
+  border: 1px solid color-mix(in srgb, var(--room) 32%, transparent);
+  border-radius: 18px;
+  background: var(--room-soft);
+  box-shadow: var(--act-paper);
+}
+.activity.d-speaking .recorder.is-recording,
+.test-view.d-speaking .recorder.is-recording,
+.early-player.d-speaking .recorder.is-recording {
+  border: 2px solid var(--room);
+  background: var(--room-soft);
+}
+.recorder .rec-btn {
+  position: relative;
+  min-block-size: 4.25rem;
+  padding: 0.4rem 1.75rem 0.4rem 0.45rem;
+  border-radius: 999px;
+  background: var(--room, var(--wrong));
+  box-shadow: 0 4px 0 var(--room-deep, rgb(0 0 0 / 30%));
+  transition:
+    transform var(--act-press-dur) ease-out,
+    box-shadow var(--act-press-dur) ease-out;
+}
+.recorder .rec-btn:hover {
+  background: var(--room-ink, var(--wrong));
+}
+.recorder .rec-btn:active {
+  box-shadow: 0 1px 0 var(--room-deep, rgb(0 0 0 / 30%));
+  transform: translateY(3px);
+}
+/* ready: a white disc with a solid dot. recording: the dot becomes a square and a ring breathes out. saved: see .takes. */
+.recorder .rec-dot {
+  position: relative;
+  inline-size: 3.2rem;
+  block-size: 3.2rem;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--room) 25%, transparent);
+}
+.recorder .rec-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 50%;
+  background: var(--room-ink, var(--wrong));
+}
+.recorder .rec-btn.is-stop .rec-dot {
+  border-radius: 50%;
+}
+.recorder .rec-btn.is-stop .rec-dot::after {
+  border-radius: 4px;
+}
+.recorder.is-recording .rec-dot {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .recorder.is-recording .rec-dot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px solid var(--surface);
+    animation: act-rec-ring 1.4s ease-out infinite;
+  }
+}
+.recorder .rec-live {
+  flex: 1 1 14rem;
+  gap: var(--s-4);
+}
+/* the real input level, calm: one colour, a soft track */
+.recorder .rec-meter {
+  flex: 1 1 8rem;
+  max-inline-size: 16rem;
+  block-size: 1.25rem;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--room) calc(var(--lvl, 0) * 100%),
+    color-mix(in srgb, var(--room) 20%, transparent) 0
+  );
+}
+.recorder .rec-time {
+  font-variant-numeric: tabular-nums;
+}
+.recorder .takes li {
+  position: relative;
+  padding-inline-start: 2.75rem;
+  border: 1px solid color-mix(in srgb, var(--room) 28%, transparent);
+  border-radius: 12px;
+}
+.recorder .takes li::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.65rem;
+  inset-inline-start: 0.75rem;
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  background: var(--right);
+  -webkit-mask: var(--i-check) center / contain no-repeat;
+  mask: var(--i-check) center / contain no-repeat;
+}
+
+/* ── WRITING: a ruled canvas, starter chips, margin-note feedback ─────── */
+.activity.d-writing .field textarea[data-note],
+.test-view.d-writing .field textarea,
+.early-player.d-writing .field textarea {
+  min-block-size: 13rem;
+  padding: 0.5rem 1.25rem 0.5rem 3.4rem;
+  border: 2px solid var(--room);
+  border-radius: 12px;
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 2.55rem,
+      color-mix(in srgb, var(--speak-bright, #f2765a) 60%, transparent) 2.55rem 2.65rem,
+      transparent 2.65rem
+    ),
+    repeating-linear-gradient(
+      transparent 0 calc(2.1rem - 1px),
+      color-mix(in srgb, var(--room-bright) 45%, transparent) calc(2.1rem - 1px) 2.1rem
+    );
+  background-origin: padding-box, content-box;
+  background-attachment: scroll, local;
+  box-shadow: var(--act-paper);
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  line-height: 2.1rem;
+}
+.activity.d-writing .field textarea[data-note]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.activity.d-writing .writing-starters,
+.activity.d-writing .key-warmup {
+  border: 0;
+  border-inline-start: 6px solid var(--room-bright);
+  border-radius: 6px 12px 12px 6px;
+  background: var(--room-soft);
+}
+.activity.d-writing .wordbank li,
+.activity.d-writing .frames.inline li {
+  border: 1px solid color-mix(in srgb, var(--room) 40%, transparent);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--room) 25%, transparent);
+}
+.activity.d-writing .wordbank li.is-used {
+  border-color: var(--right);
+  background: var(--right-soft);
+}
+.activity.d-writing .meter-bar {
+  block-size: 0.65rem;
+  background: color-mix(in srgb, var(--room) 16%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--room) 30%, transparent);
+}
+/* revision feedback reads as a note in the margin */
+.activity.d-writing .feedback {
+  border-radius: 4px 14px 14px 4px;
+  background: color-mix(in srgb, var(--room-soft) 65%, var(--surface));
+  border-color: color-mix(in srgb, var(--room) 30%, transparent);
+  border-inline-start-color: var(--room);
+}
+.activity.d-writing .feedback.is-right {
+  background: var(--right-soft);
+  border-inline-start-color: var(--right);
+}
+.activity.d-writing .feedback .fb-lead {
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+.activity.d-writing .revision-coach-card {
+  border-inline-start: 6px solid var(--room-bright);
+  background: var(--room-soft);
+}
+
+/* ── hint, practice mode and supports: calm and clearly optional ─────── */
+.activity .practice-mode label {
+  border-radius: 999px;
+}
+.activity details.strategy,
+.activity details.helpers,
+.activity .writing-starters {
+  border: 1px solid color-mix(in srgb, var(--room) 18%, var(--line));
+}
+
+/* ── Grades 2-3 audio-first player (src/early/player.js): the same rooms, warmer and rounder ─────── */
+.early-player .early-head {
+  position: relative;
+  isolation: isolate;
+  margin-block-end: var(--s-4);
+  padding: var(--s-5) var(--s-5) var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--act-paper);
+}
+.early-player .early-head::before {
+  content: "";
+  position: absolute;
+  inset: -1px -1px auto -1px;
+  block-size: 10px;
+  border-radius: 20px 20px 0 0;
+  background: var(--room);
+}
+.early-player .early-head::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 1.25rem;
+  inset-inline-end: 1.25rem;
+  inline-size: clamp(5rem, 14vw, 8.5rem);
+  aspect-ratio: 1;
+  background: var(--room-bright);
+  opacity: 0.2;
+  -webkit-mask: var(--motif, none) center / contain no-repeat;
+  mask: var(--motif, none) center / contain no-repeat;
+  pointer-events: none;
+}
+.early-player .early-head h1 {
+  margin-block: var(--s-2);
+  font-family: var(--font-display-atlas, var(--font-display));
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.early-player .early-context {
+  inline-size: fit-content;
+  padding: 0.25rem 0.9rem 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--room-soft);
+  color: var(--room-ink);
+  font-weight: 700;
+}
+.early-player .early-guide {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--room) 28%, transparent);
+  border-radius: 20px;
+  background: var(--room-soft);
+  box-shadow: var(--act-paper);
+}
+/* the guide's speech bubble points back at the guide */
+.early-player .early-bubble {
+  position: relative;
+  border-radius: 18px 18px 18px 6px;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--room) 25%, transparent);
+}
+.early-player .early-bubble::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 1.4rem;
+  inset-inline-start: -9px;
+  inline-size: 18px;
+  block-size: 18px;
+  background: var(--acc-surface, var(--surface));
+  transform: rotate(45deg);
+  border-radius: 3px;
+}
+.early-player .early-scene svg {
+  border: 4px solid var(--surface);
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--act-paper);
+}
+.early-player .early-prompt {
+  font-family: var(--font-display-atlas, var(--font-display));
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
+  letter-spacing: -0.015em;
+}
+.early-player .early-pick {
+  border-width: 3px;
+  border-radius: 18px;
+  box-shadow: var(--act-paper);
+  transition:
+    transform var(--dur-2, 220ms) var(--ease-out, ease-out),
+    box-shadow var(--dur-2, 220ms) var(--ease-out, ease-out),
+    border-color var(--dur-2, 220ms) var(--ease-out, ease-out),
+    background-color var(--dur-2, 220ms) var(--ease-out, ease-out);
+}
+.early-player .early-pick:hover {
+  border-color: var(--room);
+  box-shadow: var(--act-paper-up);
+  transform: translateY(-2px);
+}
+.early-player .early-pick:active {
+  box-shadow: 0 1px 0 rgb(23 50 77 / 14%);
+  transform: translateY(2px);
+  transition-duration: var(--act-press-dur);
+}
+/* picked = thick room outline, a tint, and a check badge in the corner (shape + mark, not only colour) */
+.early-player .early-pick[aria-pressed="true"] {
+  border-color: var(--room);
+  background: var(--room-soft);
+  box-shadow: 0 4px 0 var(--room);
+  transform: none;
+}
+.early-player .early-pick[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0.55rem;
+  inset-inline-start: 0.55rem;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+      center / 65% no-repeat,
+    var(--room-ink);
+}
+.early-player .early-hear {
+  border-radius: 50%;
+  border-color: color-mix(in srgb, var(--room) 45%, var(--line-strong));
+  color: var(--room-ink);
+}
+.early-player .early-big.btn-primary {
+  border-radius: 16px;
+  background: var(--room);
+  border-color: var(--room);
+  box-shadow: 0 4px 0 var(--room-deep);
+  transition:
+    transform var(--act-press-dur) ease-out,
+    box-shadow var(--act-press-dur) ease-out;
+}
+.early-player .early-big.btn-primary:active:not([disabled]) {
+  box-shadow: 0 1px 0 var(--room-deep);
+  transform: translateY(3px);
+}
+.early-player .early-big.btn-primary[disabled] {
+  border-style: dashed;
+  box-shadow: none;
+}
+.early-player .early-feedback {
+  border: 1px solid transparent;
+  border-inline-start: 8px solid;
+  border-radius: 6px 16px 16px 6px;
+  box-shadow: var(--act-paper);
+}
+.early-player .early-feedback.is-right {
+  border-color: var(--right);
+  background: var(--right-soft);
+}
+.early-player .early-feedback.is-again {
+  border-color: var(--room);
+  background: var(--room-soft);
+}
+.early-player .early-talk {
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--act-paper);
+}
+.early-player .early-chip {
+  border-radius: 999px;
+  background: var(--room-soft);
+  color: var(--room-ink);
+  font-weight: 700;
+}
+.early-player.d-listening .early-guide {
+  background:
+    repeating-radial-gradient(
+      circle at 3.5rem 50%,
+      transparent 0 1.4rem,
+      color-mix(in srgb, var(--room-bright) 24%, transparent) 1.4rem 1.52rem
+    ),
+    var(--room-soft);
+}
+
+/* ── activity kit (src/activity-kit.js): the same paper, ribbon and settle ─────── */
+.ak-feedback {
+  border-radius: 6px 14px 14px 6px;
+  border-inline-start-width: 8px;
+  box-shadow: var(--act-paper);
+}
+.ak-fb-title {
+  font-family: var(--font-display-atlas, var(--font-display));
+  letter-spacing: -0.01em;
+}
+.ak-hint {
+  border-radius: 12px;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--hint) 30%, transparent);
+}
+.ak-zone-stimulus,
+.ak-directions {
+  border-radius: var(--act-radius);
+  box-shadow: var(--act-paper);
+}
+.ak-progress-bar {
+  block-size: 0.65rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--room, var(--brand)) 16%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--room, var(--brand)) 30%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ak-feedback {
+    animation: act-settle var(--act-settle-dur) var(--act-settle-ease) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .activity .choice,
+  .activity .hot,
+  .early-player .early-pick,
+  .activity .btn-check.btn-primary,
+  .activity.d-listening .listen-btn,
+  .recorder .rec-btn {
+    transition: none;
+  }
+  .activity .choice:hover,
+  .activity .hot:hover,
+  .early-player .early-pick:hover {
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .activity > .act-head::before,
+  .activity > .act-head::after,
+  .early-player .early-head::before,
+  .early-player .early-head::after {
+    display: none;
+  }
+  .activity .choice,
+  .activity .feedback,
+  .early-player .early-pick,
+  .early-player .early-feedback {
+    box-shadow: none;
+    border: 2px solid CanvasText;
+  }
+  .activity .choice.is-on,
+  .early-player .early-pick[aria-pressed="true"] {
+    border-width: 4px;
+  }
+}
+/* grades 2-3 reading: the sentences sit together on one page, set in the reading serif */
+.early-player.d-reading .early-passage {
+  position: relative;
+  gap: 0;
+  max-inline-size: 44rem;
+  margin-block: var(--s-4);
+  padding: var(--s-3) var(--s-4) var(--s-3) var(--s-5);
+  border: 1px solid var(--line);
+  border-inline-start: 8px solid var(--room);
+  border-radius: 6px 14px 14px 6px;
+  background: var(--surface);
+  box-shadow: var(--act-paper);
+}
+.early-player.d-reading .early-sentence {
+  min-block-size: 3.5rem;
+  padding: 0.5rem 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.6rem);
+  line-height: 1.55;
+}
+.early-player.d-reading .early-sentence + .early-sentence {
+  border-block-start: 1px dashed color-mix(in srgb, var(--room) 30%, transparent);
+  border-radius: 0 0 8px 8px;
+}
+.early-player.d-reading .early-sentence:hover,
+.early-player.d-reading .early-sentence:focus-visible {
+  background: color-mix(in srgb, var(--room) 10%, transparent);
+}
+.early-player .early-feedback.is-right {
+  position: relative;
+  padding-inline-end: 3.75rem;
+}
+.early-player .early-feedback.is-right::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 1rem;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  margin-block-start: -1.125rem;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+      center / 66% no-repeat,
+    var(--right);
+}
+
+/* phones: answer cards keep their text wide; the picture label shrinks, the 44px target stays */
+@media (max-width: 559px) {
+  .activity .choice {
+    gap: var(--s-2);
+    padding: 0.6rem 0.75rem;
+  }
+  .activity .choice-letter {
+    inline-size: 2rem;
+    block-size: 2rem;
+  }
+  .activity .has-pictures .choice-letter {
+    inline-size: 2rem;
+  }
+  .activity .choice .opt-visual {
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    font-size: 1.3rem;
+  }
+  .activity.d-reading .stimulus .passage.lf-passage {
+    padding-inline: 1rem;
+  }
+  .activity.d-reading .stimulus .passage.lf-passage > p:not(.gist-prompt):first-of-type::first-letter {
+    font-size: 2.6em;
+  }
+}

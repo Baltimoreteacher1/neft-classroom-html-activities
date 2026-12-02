@@ -5,7 +5,7 @@ import { canSpeak, stopSpeech, toggleSpeech } from "./audio.js";
 import { demoState, refreshRecorder, ui } from "./demo.js";
 import { analyze } from "./feedback.js";
 import * as home from "./home.js";
-import { LANGS, getLang, setLang, t } from "./i18n.js";
+import { LANGS, getLang, setLang, t, tIn } from "./i18n.js";
 import { kitData } from "./kit-data.js";
 import { cardHTML, kitHTML } from "./kit.js";
 import { byId, loadPicks } from "./picks.js";
@@ -30,11 +30,20 @@ const flow = {
 };
 
 const params = new URLSearchParams(location.search);
+const ATLAS = "/access-practice-lab/pictures/atlas";
+/** The four-square mark: the four language domains as one logo (never the only signal; it is decoration). */
+const MARK = `<svg viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect x="3" y="3" width="14" height="14" rx="4" fill="#17324d"/><rect x="19" y="3" width="14" height="14" rx="4" fill="#1fa6a2"/><rect x="3" y="19" width="14" height="14" rx="4" fill="#f2765a"/><rect x="19" y="19" width="14" height="14" rx="4" fill="#f2c15b"/></svg>`;
+const otherLang = () => (getLang() === "es" ? "en" : "es");
+/** The heading in the other language, as the quiet second voice under the first (a tagged line, never hidden text). */
+const voice2 = (path) => {
+  const code = otherLang();
+  return `<p class="voice2" lang="${code}"><span class="vtag" aria-hidden="true">${code.toUpperCase()}</span>${esc(tIn(code, path))}</p>`;
+};
 
 // ---------- screens ----------
 
 const header = (state) => `<header class="top">
-  <div class="brand"><span class="logo" aria-hidden="true">${icon("speak")}</span><span><strong>The Language Page</strong><small>${esc(t("meta.tour"))}</small></span></div>
+  <div class="brand"><span class="logo" aria-hidden="true">${MARK}</span><span><strong>The Language Page</strong><small>${esc(t("meta.tour"))}</small></span></div>
   <div class="top-actions">
     <div class="langs" role="group" aria-label="${esc(t("shell.language"))}">${LANGS.map(
       (l) =>
@@ -60,11 +69,15 @@ const listen = (text) =>
     : "";
 
 function languageGate() {
-  return `<div class="gate"><span class="logo big" aria-hidden="true">${icon("speak")}</span>
-    <h1><span lang="en">Welcome to The Language Page</span><br><span lang="es">Bienvenidos a The Language Page</span></h1>
-    <p class="lead"><span lang="en">Choose your language for the family tour.</span><br><span lang="es">Elijan su idioma para el recorrido familiar.</span></p>
-    <div class="gate-btns"><button type="button" class="btn-primary btn-big" lang="en" data-act="lang" data-v="en" data-first="1">English</button>
-    <button type="button" class="btn-primary btn-big" lang="es" data-act="lang" data-v="es" data-first="1">Español</button></div>
+  return `<div class="gate"><span class="logo big" aria-hidden="true">${MARK}</span>
+    <h1 class="gate-title"><span lang="en">Welcome to The Language Page</span><span lang="es">Bienvenidos a The Language Page</span></h1>
+    <div class="gate-art" aria-hidden="true"><img src="${ATLAS}/scene-families.svg" alt="" width="1200" height="520" decoding="async"></div>
+    <div class="gate-voices">
+      <div class="gate-voice" lang="en"><p class="lead">Choose your language for the family tour.</p>
+        <button type="button" class="btn-primary btn-big" lang="en" data-act="lang" data-v="en" data-first="1"><span class="vtag" aria-hidden="true">EN</span>English</button></div>
+      <div class="gate-voice" lang="es"><p class="lead">Elijan su idioma para el recorrido familiar.</p>
+        <button type="button" class="btn-primary btn-big" lang="es" data-act="lang" data-v="es" data-first="1"><span class="vtag" aria-hidden="true">ES</span>Español</button></div>
+    </div>
     <p class="fine"><span lang="en">You can change the language at any time.</span> <span lang="es">Pueden cambiar el idioma en cualquier momento.</span></p></div>`;
 }
 
@@ -99,7 +112,7 @@ function stageScreen(state) {
   const last = state.stage === "plan";
   const dir = t(`stage.${state.stage}.dir`);
   return `${progress(state)}<main id="stage" class="stage st-${state.stage}" tabindex="-1">
-    <div class="stage-head"><h1>${esc(t(`stage.${state.stage}.title`))}</h1>${listen(`${t(`stage.${state.stage}.title`)}. ${dir}`)}</div>
+    <div class="stage-head"><div class="stage-titles"><h1>${esc(t(`stage.${state.stage}.title`))}</h1>${voice2(`stage.${state.stage}.title`)}</div>${listen(`${t(`stage.${state.stage}.title`)}. ${dir}`)}</div>
     <p class="dir-line">${esc(dir)}</p>
     <div class="stage-body">${out.html}</div>
     ${finish ? "" : `<details class="ctx-help"><summary>${esc(t("shell.needHelp"))}</summary><p>${esc(t(`stage.${state.stage}.help`))}</p></details>`}
@@ -134,8 +147,9 @@ function finishScreen(state) {
         <p class="tag">${esc(t("finish.tonight"))}</p>
         <h2 id="tonight-h" lang="en">${esc(pick.title)}</h2>
         <p>${esc(t("plan.practices"))} ${esc(k.first.practice)} · ${esc(t("kit.about", { n: pick.minutes }))}</p>
-        <ol class="steps">${steps}</ol>
+        <ol class="steps path">${steps}</ol>
         <a class="btn-primary btn-big" href="${esc(k.first.url)}" data-launch>${esc(t("kit.start"))}</a>
+        <div class="next-art" aria-hidden="true"><img src="${ATLAS}/state-complete.svg" alt="" width="360" height="260" loading="lazy" decoding="async"></div>
       </section>
       <p class="finish-links"><button type="button" class="btn-quiet" data-act="choose-another">${esc(t("finish.another"))}</button>
         <a class="btn-quiet" href="/access-practice-lab/family">${esc(t("finish.home"))}</a></p>
@@ -147,7 +161,7 @@ function finishScreen(state) {
 
 function homeScreen(state) {
   const out = home.render({ state, picks: flow.picks });
-  return `<main id="stage" class="stage st-home" tabindex="-1"><div class="stage-head"><h1>${esc(t("home.title"))}</h1>${listen(t("home.title"))}</div>
+  return `<main id="stage" class="stage st-home" tabindex="-1"><div class="stage-head"><div class="stage-titles"><h1>${esc(t("home.title"))}</h1>${voice2("home.title")}</div>${listen(t("home.title"))}</div>
     <p class="dir-line">${esc(t("home.dir"))}</p><div class="stage-body">${out.html}</div></main>`;
 }
 

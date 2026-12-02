@@ -1,0 +1,588 @@
+/* Math Fluency Lab on the Language Page: student shell (html[data-lpm="shell"]), Family Math (="family") and the full
+   lab (="lab"). Linked only by thelanguagepage.com (functions/_lib/language-page.js, mathAtlasHtml), after the lab's own
+   sheets, so it re-points the lab's tokens and adds finish; it removes nothing and renames nothing.
+   Grade bands read the lab's own html[data-band] (k2 = concrete and illustrated, 35 = in between, 68 = editorial). */
+
+/* ══ Student shell: tokens ══ */
+html[data-lpm="shell"] {
+  --navy: #17324d;
+  --ink: #14263a;
+  --ink-2: #3f4c5e;
+  --blue: #17324d;
+  --blue-ink: #17324d;
+  --teal: #0d7a80;
+  --warm: #a63a1d;
+  --paper: #f7f4ec;
+  --surface: #fffdf8;
+  --line: #e5dbc6;
+  --line-2: #8b97a7;
+  --right: #0a5f66;
+  --right-bg: #d8f0ef;
+  --wrong: #a63a1d;
+  --wrong-bg: #fce4db;
+  --q1: #a5670a;
+  --q2: #21486b;
+  --q3: #0d7a80;
+  --r-sm: 8px;
+  --r: 12px;
+  --r-lg: 16px;
+  --shadow: var(--lpm-step);
+  --pub-teal-tint: #d8f0ef;
+  --pub-amber-tint: #fdf1d3;
+  --pub-amber-ink: #7a5200;
+  --pub-coral-ink: #a63a1d;
+  --fs-h1: clamp(1.9rem, 1.2rem + 2.4vw, 2.9rem);
+}
+/* The reading-font comfort setting keeps priority over the Atlas fonts. */
+html[data-lpm="shell"]:not([data-reading-font="1"]) {
+  --font: "Inter", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --pub-sans: "Inter", system-ui, sans-serif;
+}
+html[data-lpm="shell"][data-band="k2"] {
+  --r: 18px;
+  --r-lg: 24px;
+  --fs: 1.14rem;
+}
+html[data-lpm="shell"][data-band="68"] {
+  --r: 8px;
+  --r-lg: 10px;
+  --shadow: none;
+}
+html[data-lpm="shell"] body {
+  background: var(--paper);
+}
+html[data-lpm="shell"] :is(h1, h2, h3, .grade-num, .problem, .cv-eq, .feature-title) {
+  font-family: var(--font-display);
+}
+html[data-lpm="shell"] h1 {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+html[data-lpm="shell"] main a:not(.btn) {
+  color: #0a5f66;
+}
+html[data-lpm="shell"] :focus-visible {
+  outline-color: var(--teal);
+}
+html[data-lpm="shell"] .topbar :focus-visible {
+  outline-color: #fff;
+}
+
+/* ══ Student shell: chrome ══ */
+html[data-lpm="shell"] .topbar {
+  position: relative;
+  background: #0f2438;
+  padding-block-end: calc(var(--s3) + 4px);
+}
+/* The four-square mark, laid flat as a rule: blue, teal, coral, amber. */
+html[data-lpm="shell"] .topbar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 4px;
+  background: linear-gradient(90deg, #4c8fd6 0 25%, #1fa6a2 0 50%, #f2765a 0 75%, #f2c15b 0);
+}
+html[data-lpm="shell"] .brand-mark {
+  background: #f2c15b;
+  color: #0f2438;
+  font-family: var(--font-display);
+  font-weight: 800;
+  border-radius: 10px;
+}
+html[data-lpm="shell"] .nav-link {
+  color: #c9d6e2;
+  border-radius: 8px;
+  font-weight: 500;
+}
+html[data-lpm="shell"] .nav-link[aria-current="page"] {
+  background: rgb(255 255 255 / 10%);
+  box-shadow: inset 0 -3px 0 #f2c15b;
+  border-radius: 8px 8px 0 0;
+}
+html[data-lpm="shell"] .btn {
+  border-radius: 12px;
+  font-weight: 600;
+}
+html[data-lpm="shell"][data-band="k2"] .btn {
+  border-radius: 999px;
+}
+html[data-lpm="shell"] .btn-primary {
+  background: #17324d;
+  box-shadow: 0 3px 0 #0a1b2c;
+  transition:
+    transform var(--dur-1, 120ms) ease-out,
+    box-shadow var(--dur-1, 120ms) ease-out;
+}
+html[data-lpm="shell"] .btn-primary:hover:not(:disabled) {
+  background: #21486b;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 #0a1b2c;
+}
+html[data-lpm="shell"] .btn-primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0a1b2c;
+}
+html[data-lpm="shell"] .btn-secondary {
+  border: 2px solid #17324d;
+  color: #17324d;
+}
+html[data-lpm="shell"] .topbar .btn-quiet {
+  border-color: rgb(255 255 255 / 45%);
+  border-radius: 8px;
+}
+html[data-lpm="shell"] .eyebrow,
+html[data-lpm="shell"] .panel-kicker,
+html[data-lpm="shell"] .feature-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #0a5f66;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+html[data-lpm="shell"] .eyebrow::before,
+html[data-lpm="shell"] .panel-kicker::before {
+  content: "";
+  inline-size: 18px;
+  block-size: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #1fa6a2 50%, #f2c15b 0);
+}
+
+/* ══ Student shell: home and library ══ */
+html[data-lpm="shell"] .hero h1 {
+  font-size: clamp(2.2rem, 1.3rem + 3.6vw, 3.8rem);
+  max-inline-size: 14ch;
+  margin-block-end: var(--s4);
+  text-wrap: balance;
+}
+html[data-lpm="shell"] .hero-sub {
+  font-size: var(--fs-lead);
+  color: var(--ink-2);
+  max-inline-size: 38ch;
+}
+/* Home: the scene sits beside the headline from tablet up (decorative; a missing file leaves empty space only). */
+@media (min-width: 900px) {
+  html[data-lpm="shell"] .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    column-gap: var(--s6);
+    align-items: start;
+  }
+  html[data-lpm="shell"] .hero > :not(.hero-art) {
+    grid-column: 1;
+    justify-self: start;
+  }
+  html[data-lpm="shell"] .hero::after {
+    content: "";
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    aspect-ratio: 8 / 5;
+    border-radius: var(--r-lg);
+    background: #17324d url("/access-practice-lab/pictures/atlas/subject-math.svg") center / cover no-repeat;
+    box-shadow: var(--lpm-step);
+  }
+}
+html[data-lpm="shell"] .grade-btn {
+  border-width: 2px;
+  box-shadow: var(--lpm-step);
+  transition:
+    transform 120ms ease-out,
+    border-color 120ms ease-out;
+}
+html[data-lpm="shell"] .grade-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--teal);
+}
+html[data-lpm="shell"] .grade-btn[aria-pressed="true"] {
+  border-color: #17324d;
+  background: #d8f0ef;
+  box-shadow: inset 0 -4px 0 #f2c15b;
+}
+html[data-lpm="shell"] .grade-grid.is-compact .grade-btn {
+  box-shadow: none;
+}
+html[data-lpm="shell"] .feature,
+html[data-lpm="shell"] .panel,
+html[data-lpm="shell"] .card {
+  border: 1px solid var(--line);
+  box-shadow: var(--lpm-step);
+}
+html[data-lpm="shell"] .feature {
+  border-inline-start: 1px solid var(--line);
+  border-block-start: 6px solid var(--teal);
+}
+html[data-lpm="shell"] .card {
+  border-block-start: 5px solid var(--teal);
+  transition:
+    transform 160ms ease-out,
+    box-shadow 160ms ease-out;
+}
+html[data-lpm="shell"] .card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 rgb(23 50 77 / 14%);
+}
+html[data-lpm="shell"] .strand h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 1.3rem;
+  letter-spacing: -0.015em;
+  border-bottom: 2px solid var(--ink);
+}
+html[data-lpm="shell"] .strand h2::before {
+  content: "";
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  background:
+    linear-gradient(90deg, #17324d 45%, transparent 0 55%, #1fa6a2 0) top / 100% 45% no-repeat,
+    linear-gradient(90deg, #f2765a 45%, transparent 0 55%, #f2c15b 0) bottom / 100% 45% no-repeat;
+  border-radius: 3px;
+}
+html[data-lpm="shell"] .search input {
+  border-radius: 12px;
+  border-width: 2px;
+}
+html[data-lpm="shell"] .chip {
+  border-radius: 8px;
+}
+html[data-lpm="shell"] .chip[aria-pressed="true"] {
+  border-color: #17324d;
+  color: #17324d;
+  background: #d8f0ef;
+}
+html[data-lpm="shell"][data-band="k2"] .chip {
+  border-radius: 999px;
+  min-block-size: 48px;
+}
+
+/* ══ Student shell: skill, worked example, practice ══ */
+html[data-lpm="shell"] .skill-head {
+  padding-block-end: var(--s3);
+}
+@media (min-width: 900px) {
+  html[data-lpm="shell"] .skill-head {
+    position: relative;
+    min-block-size: 150px;
+  }
+  html[data-lpm="shell"] .skill-head::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-end: 0;
+    inline-size: 240px;
+    block-size: 150px;
+    border-radius: var(--r-lg);
+    background: #17324d url("/access-practice-lab/pictures/atlas/grade-4-5.svg") center / cover no-repeat;
+    box-shadow: var(--lpm-step);
+    pointer-events: none;
+  }
+  html[data-lpm="shell"][data-band="k2"] .skill-head::after {
+    background-image: url("/access-practice-lab/pictures/atlas/grade-k-1.svg");
+  }
+  html[data-lpm="shell"][data-band="68"] .skill-head::after {
+    background-image: url("/access-practice-lab/pictures/atlas/grade-6-8.svg");
+  }
+}
+/* The stepper is a number line: three stops joined by a rule, the current stop filled. */
+html[data-lpm="shell"] .stepper {
+  gap: 0;
+}
+html[data-lpm="shell"] .stepper li {
+  display: flex;
+  align-items: center;
+}
+html[data-lpm="shell"] .stepper li + li::before {
+  content: "";
+  inline-size: 22px;
+  block-size: 3px;
+  background: var(--line-2);
+}
+html[data-lpm="shell"] .stepper-btn {
+  border-width: 2px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+html[data-lpm="shell"][data-band="k2"] .stepper-btn {
+  border-radius: 999px;
+}
+html[data-lpm="shell"] .stepper li.is-on .stepper-btn {
+  background: #17324d;
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px #f2c15b;
+}
+html[data-lpm="shell"] .panel-lead {
+  border-inline-start: 1px solid var(--line);
+  border-block-start: 6px solid var(--teal);
+  background: linear-gradient(180deg, #e9f5f4, var(--surface) 70%);
+}
+html[data-lpm="shell"] .panel-lead .lead {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1rem + 0.7vw, 1.45rem);
+  line-height: 1.45;
+  font-weight: 500;
+}
+html[data-lpm="shell"] .problem-line {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: -0.01em;
+}
+/* Pictures sit on graph paper (lp-math.css .lpm-fig) so every model has the same ground. */
+html[data-lpm="shell"] .cv-stage,
+html[data-lpm="shell"] .sd-stage-wrap {
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(#e5dbc6 1px, transparent 1px),
+    linear-gradient(90deg, #e5dbc6 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+  border-color: var(--line);
+}
+html[data-lpm="shell"] .cv-stage svg,
+html[data-lpm="shell"] .sd-stage svg {
+  background: rgb(255 253 248 / 82%);
+  border-radius: 8px;
+}
+html[data-lpm="shell"] #app svg text:not([fill="#fff"]):not([fill="white"]):not([fill="#ffffff"]) {
+  stroke: #fffdf8;
+}
+html[data-lpm="shell"] #app svg [fill="#a3401f"] {
+  fill: #c0452a;
+}
+html[data-lpm="shell"] #app svg [stroke="#a3401f"] {
+  stroke: #c0452a;
+}
+html[data-lpm="shell"] #app svg [fill="#7a5200"] {
+  fill: #a5670a;
+}
+html[data-lpm="shell"] #app svg [fill="#f8fafc"],
+html[data-lpm="shell"] #app svg [fill="#e0f2fe"] {
+  fill: #f1ead9;
+}
+html[data-lpm="shell"] #app svg [fill="#dbeafe"] {
+  fill: #e1ecf8;
+}
+html[data-lpm="shell"] #app svg [fill="#ccfbf1"] {
+  fill: #d8f0ef;
+}
+html[data-lpm="shell"] #app svg [stroke="#cbd5e1"],
+html[data-lpm="shell"] #app svg [stroke="#e2e8f0"] {
+  stroke: #d9d2bf;
+}
+html[data-lpm="shell"] #app svg [fill="#64748b"] {
+  fill: #3f4c5e;
+}
+html[data-lpm="shell"] .cv-eq,
+html[data-lpm="shell"] .sd-eq {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+html[data-lpm="shell"] .cv-predict,
+html[data-lpm="shell"] .sd-predict,
+html[data-lpm="shell"] .sd-explain {
+  background: #e1ecf8;
+  border-inline-start: 5px solid #21486b;
+  border-radius: 0 var(--r) var(--r) 0;
+}
+html[data-lpm="shell"] .watch {
+  background: #fdf1d3;
+  border-inline-start-color: #a5670a;
+}
+html[data-lpm="shell"] .prereq {
+  background: #d8f0ef;
+}
+html[data-lpm="shell"] .problem {
+  font-size: clamp(1.7rem, 1.2rem + 2vw, 2.6rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+html[data-lpm="shell"] .answer {
+  border-width: 2px;
+  border-radius: var(--r-sm);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+html[data-lpm="shell"] .answer:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgb(13 122 128 / 28%);
+}
+html[data-lpm="shell"] .btn-choice {
+  border-width: 2px;
+  font-weight: 600;
+}
+html[data-lpm="shell"] .btn-choice.is-right,
+html[data-lpm="shell"] .btn-choice[aria-pressed="true"] {
+  border-color: #0a5f66;
+  background: #d8f0ef;
+}
+html[data-lpm="shell"] .btn-choice.is-wrong {
+  border-color: #a63a1d;
+  border-style: dashed;
+}
+html[data-lpm="shell"] .feedback.is-right,
+html[data-lpm="shell"] .feedback.is-wrong {
+  border: 2px solid var(--right);
+  border-inline-start-width: 8px;
+  border-radius: var(--r);
+}
+html[data-lpm="shell"] .feedback.is-wrong {
+  border-color: var(--wrong);
+  border-style: dashed;
+  border-inline-start-style: solid;
+}
+html[data-lpm="shell"] .rung {
+  background: var(--surface);
+  border-color: var(--line);
+}
+html[data-lpm="shell"] .rung h3,
+html[data-lpm="shell"] .rung-title {
+  color: #0a5f66;
+}
+html[data-lpm="shell"] .words,
+html[data-lpm="shell"] .say-it {
+  border-inline-start: 5px solid var(--teal);
+  border-radius: 0 var(--r) var(--r) 0;
+}
+html[data-lpm="shell"] .term dt {
+  font-family: var(--font-display);
+}
+html[data-lpm="shell"] .term-other {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-style: italic;
+  color: #0a5f66;
+}
+html[data-lpm="shell"] .lm-table th,
+html[data-lpm="shell"] .lm-table td,
+html[data-lpm="shell"] .model-fallback td,
+html[data-lpm="shell"] .model-fallback th {
+  border-color: var(--line);
+}
+html[data-lpm="shell"] .lm-table th,
+html[data-lpm="shell"] .model-fallback .ratio-model th {
+  background: #17324d;
+  color: #fff;
+}
+html[data-lpm="shell"] .lm-row-on {
+  background: #fdf1d3;
+}
+html[data-lpm="shell"] .drawer {
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 0 rgb(23 50 77 / 14%);
+}
+html[data-lpm="shell"][data-band="68"] .card,
+html[data-lpm="shell"][data-band="68"] .panel,
+html[data-lpm="shell"][data-band="68"] .feature {
+  box-shadow: none;
+  border-inline-color: #cfc2a4;
+  border-block-end-color: #cfc2a4;
+}
+html[data-lpm="shell"][data-band="68"] .stepper-btn,
+html[data-lpm="shell"][data-band="68"] .chip,
+html[data-lpm="shell"][data-band="68"] .grade-btn {
+  box-shadow: none;
+}
+
+/* ══ Family Math (family/*.html, fm2) ══ */
+html[data-lpm="family"] {
+  --fm-mist: #f7f4ec;
+  --fm-paper: #fffdf8;
+  --fm-navy: #17324d;
+  --fm-ink: #14263a;
+  --fm-muted: #3f4c5e;
+  --fm-line: #d9cfb6;
+  --fm-accent: #0d7a80;
+  --fm-mint: #0d7a80;
+  --fm-mint-soft: #d8f0ef;
+  --fm-coral: #c0452a;
+  --fm-coral-soft: #fce4db;
+  --fm-gold: #f2c15b;
+  --fm-gold-soft: #fdf1d3;
+  --fm-sky: #21486b;
+  --fm-sky-soft: #e1ecf8;
+  --fm-radius: 14px;
+  --fm-shadow: 0 3px 0 rgb(23 50 77 / 12%);
+}
+html[data-lpm="family"] body::before {
+  content: "";
+  display: block;
+  block-size: 6px;
+  background: linear-gradient(90deg, #17324d 0 25%, #1fa6a2 0 50%, #f2765a 0 75%, #f2c15b 0);
+}
+html[data-lpm="family"] :is(h1, h2, .pk-h, .hm-hero h1) {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+html[data-lpm="family"] .fm2-card,
+html[data-lpm="family"] .hm-game,
+html[data-lpm="family"] .hm-act,
+html[data-lpm="family"] .hm-skill {
+  border-color: var(--fm-line);
+}
+html[data-lpm="family"] .fm2-btn-primary {
+  box-shadow: 0 3px 0 #0a1b2c;
+}
+html[data-lpm="family"] .fm2-btn-primary:hover {
+  background: #21486b;
+}
+html[data-lpm="family"] .fm2-btn {
+  border-radius: 12px;
+}
+html[data-lpm="family"] .fm2-dot {
+  border-radius: 8px;
+}
+html[data-lpm="family"] .fm2-dot-current {
+  border-color: #17324d;
+  box-shadow: inset 0 -3px 0 #f2c15b;
+}
+html[data-lpm="family"] .fm2-prompt,
+html[data-lpm="family"] .fm2-shell-title h1 {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+html[data-lpm="family"] .rl-model {
+  background-image:
+    linear-gradient(#e5dbc6 1px, transparent 1px),
+    linear-gradient(90deg, #e5dbc6 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+html[data-lpm="family"] .rl-table th {
+  background: #e1ecf8;
+}
+html[data-lpm="family"] .rl-goal {
+  background: #fdf1d3;
+}
+
+/* ══ Full lab (lab.html): chrome only; its own pages keep their finish ══ */
+html[data-lpm="lab"] .site-header::after {
+  content: "";
+  display: block;
+  block-size: 4px;
+  background: linear-gradient(90deg, #4c8fd6 0 25%, #1fa6a2 0 50%, #f2765a 0 75%, #f2c15b 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-lpm] .btn-primary,
+  html[data-lpm] .card,
+  html[data-lpm] .grade-btn {
+    transition: none;
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  html[data-lpm="shell"] .topbar::after,
+  html[data-lpm="shell"] .eyebrow::before,
+  html[data-lpm="shell"] .strand h2::before {
+    display: none;
+  }
+}
+@media print {
+  html[data-lpm] .topbar::after,
+  html[data-lpm="family"] body::before {
+    display: none;
+  }
+}

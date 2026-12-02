@@ -1479,9 +1479,9 @@ export default {
   ),
   theme: {
     bg: "bg-museum",
-    accent: "#8a3a5c",
-    soft: "#f8e8ef",
-    ink: "#5a1e3a",
+    accent: "#8a2f2f",
+    soft: "#f9e8e4",
+    ink: "#5a1a1a",
     hero: ["char-detective", "char-amara"],
   },
   intro: P(
