@@ -11,24 +11,24 @@ function getAliasProfiles() {
   try {
     const roster = readRoster();
     const list = (roster?.students || []).filter((s) => s.alias);
-    if (list.length >= 2) {
-      return list.map((s, idx) => ({
+    if (list.length >= 2 && list.every((s) => DOMAINS.every((d) => Number.isFinite(Number(s.scores?.[d])) && Number(s.scores[d]) >= 1 && Number(s.scores[d]) <= 6))) {
+      return list.map((s) => ({
         alias: s.alias,
         band: s.band || "6-8",
         scores: {
-          Listening: Number(s.scores?.Listening) || ((idx * 2 + 3) % 5) + 1,
-          Reading: Number(s.scores?.Reading) || ((idx * 3 + 2) % 5) + 1,
-          Speaking: Number(s.scores?.Speaking) || ((idx + 4) % 5) + 1,
-          Writing: Number(s.scores?.Writing) || ((idx * 2 + 1) % 5) + 1,
+          Listening: Number(s.scores.Listening),
+          Reading: Number(s.scores.Reading),
+          Speaking: Number(s.scores.Speaking),
+          Writing: Number(s.scores.Writing),
         },
       }));
     }
   } catch {}
   return [
-    { alias: "Blue Jay", band: "6-8", scores: { Listening: 4, Reading: 3, Speaking: 5, Writing: 2 } },
-    { alias: "River Otter", band: "6-8", scores: { Listening: 3, Reading: 4, Speaking: 2, Writing: 5 } },
-    { alias: "Cedar Fox", band: "6-8", scores: { Listening: 5, Reading: 2, Speaking: 4, Writing: 3 } },
-    { alias: "Solar Finch", band: "6-8", scores: { Listening: 2, Reading: 5, Speaking: 3, Writing: 4 } },
+    { alias: "Blue Jay", band: "6-8", sample: true, scores: { Listening: 4, Reading: 3, Speaking: 5, Writing: 2 } },
+    { alias: "River Otter", band: "6-8", sample: true, scores: { Listening: 3, Reading: 4, Speaking: 2, Writing: 5 } },
+    { alias: "Cedar Fox", band: "6-8", sample: true, scores: { Listening: 5, Reading: 2, Speaking: 4, Writing: 3 } },
+    { alias: "Solar Finch", band: "6-8", sample: true, scores: { Listening: 2, Reading: 5, Speaking: 3, Writing: 4 } },
   ];
 }
 
@@ -71,6 +71,7 @@ export function buildBalancedMicroGroups(profiles, groupSize = 2) {
 export function mountConstellationMixer(container) {
   if (!container) return;
   const profiles = getAliasProfiles();
+  const isSample = profiles[0]?.sample === true;
   let groupSize = 2;
 
   const draw = () => {
@@ -78,8 +79,9 @@ export function mountConstellationMixer(container) {
     container.innerHTML = `<section class="panel no-print" style="margin:1rem 0;" aria-labelledby="cmTitle">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;">
         <div>
-          <p class="eyebrow">Zero-PII Class Insights</p>
-          <h2 id="cmTitle" style="margin:0;">WIDA Domain Constellation &amp; 1-Click Micro-Group Mixer</h2>
+          <p class="eyebrow">${isSample ? "Sample class · demonstration" : "Class grouping · saved on this device"}</p>
+          <h2 id="cmTitle" style="margin:0;">Language-domain groups</h2>
+          ${isSample ? '<p class="fine">These four animal names and scores are examples. Add at least two aliases with four domain scores in My workspace to make groups for your class.</p>' : ""}
         </div>
         <div style="display:flex;gap:.5rem;align-items:center;">
           <button type="button" class="btn small" id="cmSize2" aria-pressed="${groupSize === 2}">Pairs (2)</button>

@@ -23,7 +23,7 @@
     <!-- mobile-access-injected:end -->
   <link rel="stylesheet" href="/access-practice-lab/acc.css">
 <link rel="stylesheet" href="/access-practice-lab/acc-engine.css">
-<link rel="stylesheet" href="/access-teacher/hub.css?v=2026.11.29" />
+<link rel="stylesheet" href="/access-teacher/hub.css?v=2026.12.02-teach" />
 <script type="module" src="/access-practice-lab/src/acc/shell.js"></script>
 </head>
   <body class="th-body" data-acc-section="teacher">
@@ -160,17 +160,34 @@
         </div>
 
         <div id="view-teach" class="th-panel" role="tabpanel" aria-labelledby="tab-teach" tabindex="-1" hidden>
-          <div class="th-block-head"><h2>Teach</h2><p>Run your class: join code, check-ins, speaking groups and projector tools.</p></div>
-          <section id="liveClass" class="th-sec" aria-labelledby="liveClassTitle">
-            <h2 id="liveClassTitle" tabindex="-1">Live class: join code, assignments, quiz and voice notes</h2>
-            <div id="liveClassBody"><p class="acc-hint">Loading the class panel…</p></div>
-          </section>
-          <section id="passportCheckins" class="th-sec" aria-labelledby="checkinsTitle"></section>
+          <header class="th-teach-intro">
+            <p class="th-teach-kicker">Your classroom, ready to go</p>
+            <h2>Teach</h2>
+            <p>Start a routine, set up your projector, or open a live class. Each tool works on its own, so you can go straight to what you need today.</p>
+          </header>
+          <nav class="th-teach-jump no-print" aria-label="Jump to teaching tools">
+            <a href="#speakingGroups"><strong>Lead a small group</strong><span>Speaking routines you can use today <span aria-hidden="true">↗</span></span></a>
+            <a href="#thUtilityDock"><strong>Set up the room</strong><span>Timer, name wheel and noise meter <span aria-hidden="true">↗</span></span></a>
+            <a href="#passportCheckins"><strong>Review check-ins</strong><span>See work shared from My Passport <span aria-hidden="true">↗</span></span></a>
+            <a href="#liveClassFold"><strong>Open a live class</strong><span>Join code, assignments and voice notes <span aria-hidden="true">↗</span></span></a>
+          </nav>
+          <div class="th-block-head th-subhead"><h3>Small-group instruction</h3><p>Lead a conversation, then choose a next step from what students say.</p></div>
           <section id="speakingGroups" class="th-sec" aria-labelledby="speakingGroupsTitle"></section>
+          <section id="passportCheckins" class="th-sec" aria-labelledby="checkinsTitle"></section>
           <section id="ladderControls" class="th-sec" aria-labelledby="ladderControlsTitle"></section>
-          <div class="th-block-head th-subhead"><h3>Projector &amp; grouping tools</h3><p>Name wheel, timer, noise meter and one-click groups.</p></div>
+          <div class="th-block-head th-subhead"><h3>Projector &amp; grouping tools</h3><p>Use the timer, name wheel and grouping tools during a lesson.</p></div>
           <section id="thUtilityDock" class="th-tool no-print"></section>
-          <section id="thConstellationMixer" class="th-tool no-print"></section>
+          <details class="th-teach-live no-print">
+            <summary><span><strong>Make small groups</strong><small>Explore a sample, or use the domain scores saved in My workspace.</small></span><span class="th-teach-open" aria-hidden="true">Open tool</span></summary>
+            <section id="thConstellationMixer" class="th-tool no-print"></section>
+          </details>
+          <details id="liveClassFold" class="th-teach-live no-print">
+            <summary><span><strong>Live class</strong><small>Create or open a class to share assignments, run a quiz and send voice notes.</small></span><span class="th-teach-open" aria-hidden="true">Open tools</span></summary>
+            <section id="liveClass" class="th-sec" aria-labelledby="liveClassTitle">
+              <h3 id="liveClassTitle" tabindex="-1">Class setup and teaching tools</h3>
+              <div id="liveClassBody"><p class="acc-hint">Loading the class panel…</p></div>
+            </section>
+          </details>
         </div>
 
         <div id="view-plan" class="th-panel" role="tabpanel" aria-labelledby="tab-plan" tabindex="-1" hidden>
@@ -268,7 +285,7 @@
       import("/access-teacher/command-center.js").then((m) => m.mountCommandCenter(document.getElementById("tcCommandCenter")));
       import("/access-teacher/esol-hub.js").then((m) => m.mountEsolHub(document.getElementById("thEsolHub")));
       import("/access-teacher/utility-dock.js").then((m) => m.mountUtilityDock(document.getElementById("thUtilityDock")));
-      import("/access-teacher/constellation-mixer.js").then((m) => m.mountConstellationMixer(document.getElementById("thConstellationMixer")));
+      import("/access-teacher/constellation-mixer.js?v=2026.12.02-teach").then((m) => m.mountConstellationMixer(document.getElementById("thConstellationMixer")));
       import("/access-teacher/culture-calendar.js").then((m) => m.mountCultureCalendar(document.getElementById("thCultureCalendar")));
       import("/access-teacher/hub-home.js");
       import("/access-teacher/lab-patterns.js").then((m) => m.mountLabPatterns(document.getElementById("labPatterns")));
