@@ -382,6 +382,12 @@ const COVERAGE = [
     /^(access-practice-lab\/(src\/cycle\/|content\/cycle\/|cycle\.css$|src\/views\/learn-cycle\.js$)|tools\/(cycle\/|access-learning-cycle(\.test|-e2e)\.mjs$)|docs\/language-page\/learning-cycle\/)/,
     ["validate:learning-cycle", "test", "validate:js-syntax", "check"],
   ],
+  // LEARN ENGLISH IN EVERY CLASS (/subjects): the generated subject index, its generator, the authored subject model and
+  // the pages that show subject cards (tools/lp-subjects.test.mjs runs in `test`).
+  [
+    /^(access-practice-lab\/(content\/subjects-index\.json|src\/subjects\/|src\/views\/subjects\.js|subjects\.css)|tools\/(generate-lp-subjects|lp-subjects\.test)\.mjs)/,
+    ["validate:access-lab", "test", "validate:js-syntax", "check"],
+  ],
   // THE LANGUAGE PAGE TRUST GATES: what the host sends over the network, what its copy claims, and what its docs say
   // about the code. The network gate opens a browser; a missing one is a SKIP locally and a FAIL in CI.
   [

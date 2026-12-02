@@ -17,7 +17,7 @@ import { playlistHref, sessionMinutes, sessionOptions } from "../family/plan.js"
 import { MINUTES, familyPatch, getFamily } from "../family/state.js";
 import { GRADE_PICKS } from "../grade-bands.js";
 import { i18nFor, langSwitchHTML } from "../i18n.js";
-import { BASE, CORE_DOMAINS, DOMAIN_META, html, icon, storage } from "../util.js";
+import { BASE, CORE_DOMAINS, DOMAIN_META, ensureStylesheet, html, icon, storage } from "../util.js";
 import { voices } from "../family/ui.js";
 import { familyFaqHTML } from "./family-help.js";
 
@@ -323,12 +323,24 @@ export async function render(ctx) {
   const I = i18nFor(ctx);
   const pick = pickFrom(ctx.route?.pick);
   let body;
+  let school = "";
   if (pick) {
     const band = normalizeBand(pick) || ctx.band;
     const minutes = quickMinutes(ctx.prefs);
     const set = await quickSet(ctx, band, minutes);
     const gradeName = GRADE_PICKS.find((p) => p.id === pick).name;
     body = choicesHTML(I, familyChoices(pick), { set, minutes, band, gradeName });
+    const [{ subjectCardsHTML }] = await Promise.all([import("../subjects/cards.js"), ensureStylesheet("subjects.css")]);
+    school = html`<section class="sub-family" aria-labelledby="fsSchoolTitle">
+      <h2 id="fsSchoolTitle">${I.T("Talk about school at home", "Hablen de la escuela en casa")}</h2>
+      <p>
+        ${I.T(
+          "Pick a class. You get three questions to ask your child, in English and Spanish. You can ask them in any language your family speaks.",
+          "Elija una clase. Verá tres preguntas para hacerle a su hijo o hija, en inglés y en español. Puede hacerlas en el idioma que hablen en casa.",
+        )}
+      </p>
+      ${subjectCardsHTML(I, band, { compact: true, family: true })}
+    </section>`;
   } else {
     body = html`<p class="fine fs-wait">
       ${I.T("Choose a grade to see your choices, including a 5-minute activity and the Family Tour.", "Elija un grado para ver sus opciones, incluida una actividad de 5 minutos y el recorrido familiar.")}
@@ -354,6 +366,7 @@ export async function render(ctx) {
         <div class="fs-head-art" aria-hidden="true"><img src="${BASE}/pictures/atlas/scene-families.svg" alt="" width="1200" height="520" decoding="async" /></div>
       </header>
       <div class="ov-start fs-start">${pickerHTML(I, pick)} ${body}</div>
+      ${school}
       ${familyCoPilotHTML(ctx)}
       ${familyFaqHTML(I, pick)}
     </article>`,

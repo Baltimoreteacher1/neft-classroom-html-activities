@@ -386,6 +386,10 @@ export const ROUTES = Object.freeze({
   ),
 
   // ── excluded: student-only, family-facing or no adapter ──────────────────
+  subjects: excluded(
+    "Student and family subject pages (Learn English in every class) list existing activities; each activity page keeps its own Create disposition.",
+    { tray: false },
+  ),
   diagnostic: excluded(
     `${STUDENT_ONLY} The check-in recommends a starting point and must stay unchanged.`,
     { tray: false },

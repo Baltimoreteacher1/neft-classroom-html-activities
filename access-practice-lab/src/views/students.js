@@ -342,7 +342,8 @@ export async function render(ctx) {
       </article>`,
     };
   const skill = SKILLS.includes(route.skill) ? route.skill : "";
-  const weekStyles = ensureStylesheet("my-week.css");
+  const weekStyles = Promise.all([ensureStylesheet("my-week.css"), ensureStylesheet("subjects.css")]);
+  const { subjectCardsHTML } = await import("../subjects/cards.js");
   const pool = await practicePool({ band, prefs: ctx.prefs }, { level: route.support });
   const support = pool.levels.includes(route.support) ? route.support : "";
   const quick = pickSet(pool.atLevel, pool.isDone);
@@ -385,6 +386,11 @@ export async function render(ctx) {
       }
       ${weekHTML(I, myWeek({ bands: [band], prefs: ctx.prefs }), { pick, band })}
       ${lastItem ? transferHTML(I, lastItem.domain, lastItem.activity.title) : ""}
+      <section class="sub-row" aria-labelledby="stuClassesTitle">
+        <h2 id="stuClassesTitle">${I.T("English for my classes", "Inglés para mis clases")}</h2>
+        <p>${I.T("Words, sentence starters and practice for math, science, social studies and reading.", "Palabras, inicios de oración y práctica para matemáticas, ciencias, estudios sociales y lectura.")}</p>
+        ${subjectCardsHTML(I, band, { compact: true })}
+      </section>
       ${pool.rows.length ? smartHTML(I, { pick, band, skill, support, pool }) : ""}
       <section class="stu-library" aria-labelledby="stuLibraryTitle">
         <h2 id="stuLibraryTitle">${I.T("More ways to learn", "Más formas de aprender")}</h2>

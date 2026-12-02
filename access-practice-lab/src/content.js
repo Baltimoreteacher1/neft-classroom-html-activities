@@ -21,6 +21,8 @@ async function getJson(path) {
 }
 
 export const loadIndex = () => getJson("index.json");
+/** Subject pages (/subjects): practice, words and Math Literacy skills per band and subject (tools/generate-lp-subjects.mjs). */
+export const loadSubjects = () => getJson("subjects-index.json");
 /** Access Prep skill builders (content/prep/<slug>.json: sets keyed by "3-5" and "6-8"). */
 export const loadPrep = (slug) => getJson(`prep/${slug}.json`);
 /** TWR sets (content/twr/<band>/<strategy>.json: { sets: [3 sets] }). */

@@ -136,6 +136,12 @@ export const SITEMAP_PATHS = [
   `${LAB_BASE}/science-of-reading/subject-reading`,
   `${LAB_BASE}/vocab-curriculum`,
   `${LAB_BASE}/language-studios`,
+  // Learn English in every class (access-practice-lab/src/views/subjects.js): the hub and one page per subject.
+  `${LAB_BASE}/subjects`,
+  `${LAB_BASE}/subjects/math`,
+  `${LAB_BASE}/subjects/science`,
+  `${LAB_BASE}/subjects/social-studies`,
+  `${LAB_BASE}/subjects/ela`,
   // The video hub: a generated static page (scripts/generate-studio-videos.mjs), not an app route.
   `${LAB_BASE}/videos/`,
   // The Learning Studios app (proxied at /studios), one public page each, from access-practice-lab/src/studio-app.js.

@@ -9,6 +9,7 @@ import {
   BASE,
   CORE_DOMAINS,
   DOMAIN_META,
+  ensureStylesheet,
   formatDate,
   html,
   icon,
@@ -106,9 +107,10 @@ export async function render(ctx) {
     const open = getEngagement(ctx.prefs).activeSession;
     const practiceHref = open ? sessionHref(open) : latestModuleResume({ band, studio: loadStudio() })?.href || "";
     const shortcuts = continueShortcuts({ band, practiceHref });
+    const [{ subjectBandHTML }] = await Promise.all([import("../subjects/cards.js"), ensureStylesheet("subjects.css")]);
     return {
       title: "",
-      html: html`${audienceHTML(I, { shortcuts })}${chooseGradeHTML(I, ctx, { band, available: ctx.bands })}`,
+      html: html`${audienceHTML(I, { shortcuts })}${subjectBandHTML(I, band)}${chooseGradeHTML(I, ctx, { band, available: ctx.bands })}`,
     };
   }
   const [domains, road, shared] = await Promise.all([
@@ -274,13 +276,18 @@ export async function render(ctx) {
         >
       </section>`;
 
-  const jumpIn = await jumpInHTML(ctx, I);
+  const [jumpIn, { subjectBandHTML }] = await Promise.all([
+    jumpInHTML(ctx, I),
+    import("../subjects/cards.js"),
+    ensureStylesheet("subjects.css"),
+  ]);
   return {
     title: "",
     html: html`${audienceHTML(I, {
       grades: band,
       shortcuts: continueShortcuts({ band, practiceHref: target.kind !== "start" && !target.href.startsWith("#") ? target.href : "" }),
     })}${startHTML(I, ctx, { band, available: ctx.bands, focusCounts, target, missions, resume, dueCount: due.length })}
+      ${subjectBandHTML(I, band)}
       ${jumpIn}
       ${onLanguagePage() ? html`<details class="language-intro">
         <summary><span class="language-intro-play" aria-hidden="true">▶</span><span><strong>${I.T("Prepare for WIDA ACCESS", "Prepárate para WIDA ACCESS")}</strong><span>${I.T("See practice for grades 3–5 and 6–8 in 30 seconds", "Mira la práctica para los grados 3–5 y 6–8 en 30 segundos")}</span></span></summary>

@@ -1674,6 +1674,22 @@ export const DESTINATIONS = Object.freeze([
     ),
   },
   {
+    id: "subjects",
+    section: "practice",
+    skill: "Reading",
+    kind: "studio",
+    for: STF,
+    top: true,
+    href: "subjects",
+    icon: "classroom",
+    match: [["subjects"]],
+    title: P("Learn English in every class", "Aprende inglés en cada clase"),
+    text: P(
+      "Math, science, social studies and language arts: the words, sentence starters and practice for each class, with questions to talk about at home.",
+      "Matemáticas, ciencias, estudios sociales y artes del lenguaje: las palabras, los inicios de oración y la práctica de cada clase, con preguntas para hablar en casa.",
+    ),
+  },
+  {
     id: "learn-cycle",
     section: "practice",
     skill: "Writing",

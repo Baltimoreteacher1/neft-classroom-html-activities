@@ -142,6 +142,7 @@ const VIEW_LOADERS = {
   "practice-together": () => import("./intro/family.js"),
   "family-start": () => import("./intro/family-start.js"),
   students: () => import("./views/students.js"),
+  subjects: () => import("./views/subjects.js"),
   "session-done": () => import("./views/session-done.js"),
   "site-guide": () => import("./intro/site-guide.js"),
   privacy: () => import("./views/privacy.js"),
@@ -297,6 +298,7 @@ export function parseRoute(pathname = location.pathname, search = location.searc
       support: q.get("support") || "",
     };
   if (a === "family-start") return { ...r, view: "family-start", pick: q.get("pick") || "" };
+  if (a === "subjects") return { ...r, view: "subjects", id: b || "" };
   if (a === "students") return { ...r, view: "students", pick: q.get("pick") || "", skill: q.get("skill") || "", support: q.get("support") || "" };
   if (a === "practice-together") return { ...r, view: "practice-together", id: b || "", step: q.get("step") || "" };
   if (a === "privacy" || a === "accessibility") return { ...r, view: a };

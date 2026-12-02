@@ -25,6 +25,30 @@ export const DROP = {
  * `why` says what was wrong with the rendered words; every replacement uses only what the route itself says.
  */
 export const OVERRIDES = {
+  "/subjects/math": {
+    title: "Math: English for math class",
+    description:
+      "The words, sentence starters and practice for explaining math in English, with questions to talk about at home.",
+    why: "the heading is one word, and the first paragraph read is the frame instructions",
+  },
+  "/subjects/science": {
+    title: "Science: English for science class",
+    description:
+      "Sentence starters, science words and practice for explaining what you observe and arguing a claim with evidence, with questions to talk about at home.",
+    why: "the heading is one word",
+  },
+  "/subjects/social-studies": {
+    title: "Social Studies: English for social studies class",
+    description:
+      "Sentence starters, social studies words and practice for explaining causes and effects and using sources, with questions to talk about at home.",
+    why: "the heading is two words with no context",
+  },
+  "/subjects/ela": {
+    title: "English Language Arts: language for reading and writing class",
+    description:
+      "Sentence starters, words and practice for retelling stories and explaining a text with evidence, with questions to talk about at home.",
+    why: "the heading names the subject only",
+  },
   "/twr": {
     title: "Sentence-to-paragraph writing routines",
     why: "the heading is the acronym TWR",

@@ -1,0 +1,614 @@
+/* Learn English in every class: /subjects (src/views/subjects.js), the "My classes" row on the Student Hub, the
+   subject band on the home page and the family-start "Talk about school" section. Loaded per route with
+   ensureStylesheet, never in the shell. Colours come from ds.css; each subject borrows one existing accent and one
+   dark green for social studies (7.2:1 on white). No violet. */
+
+.sub-page,
+.sub-band,
+.sub-row,
+.sub-family {
+  --sub-math: var(--reading);
+  --sub-science: var(--listening);
+  --sub-social-studies: #2f6b3a;
+  --sub-ela: var(--writing);
+}
+.is-math {
+  --sub-accent: var(--sub-math);
+}
+.is-science {
+  --sub-accent: var(--sub-science);
+}
+.is-social-studies {
+  --sub-accent: var(--sub-social-studies);
+}
+.is-ela {
+  --sub-accent: var(--sub-ela);
+}
+
+body:has(.sub-page) {
+  background: var(--bg-canvas);
+}
+.sub-page {
+  display: grid;
+  gap: var(--s-6);
+  max-width: 60rem;
+  margin: 0 auto;
+  padding-block: clamp(1.25rem, 3vw, 2.5rem) var(--s-7);
+  color: var(--ink);
+}
+.sub-page h1,
+.sub-page h2,
+.sub-band h2,
+.sub-row h2,
+.sub-family h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.sub-page a:focus-visible,
+.sub-page summary:focus-visible,
+.sub-band a:focus-visible,
+.sub-row a:focus-visible,
+.sub-family a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.sub-page h2 {
+  margin: 0 0 var(--s-2);
+  font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.7rem);
+  line-height: 1.2;
+}
+.sub-h3 {
+  margin: var(--s-4) 0 var(--s-2);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.sub-page section {
+  min-width: 0;
+}
+
+/* Header */
+.sub-head {
+  display: grid;
+  gap: var(--s-3);
+}
+.sub-eyebrow {
+  margin: 0;
+  color: var(--ink-3);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+.sub-head h1 {
+  margin: 0;
+  font-size: clamp(2rem, 1.5rem + 2.6vw, 3.1rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.sub-head-subject h1 {
+  color: var(--sub-accent, var(--ink));
+}
+.sub-head .lead {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--ink-2);
+  font-size: 1.15rem;
+}
+.sub-grades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.sub-grade {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.sub-grade:hover {
+  border-color: var(--brand);
+}
+.sub-grade[aria-current="true"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+}
+.sub-jump {
+  margin: 0;
+}
+.sub-jump a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  color: var(--brand-ink);
+  font-weight: 700;
+}
+
+/* Subject cards (hub, home band, student row) */
+.sub-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sub-card a {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+  height: 100%;
+  min-height: 9.5rem;
+  padding: var(--s-5) var(--s-5) var(--s-6);
+  border: 1px solid var(--line);
+  border-top: 6px solid var(--sub-accent);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: var(--shadow-card);
+  transition: border-color 160ms ease;
+}
+.sub-card a:hover {
+  border-color: var(--sub-accent);
+}
+.sub-card-name {
+  font: 500 1.4rem/1.15 var(--font-display);
+  color: var(--sub-accent);
+}
+.sub-card-line {
+  color: var(--ink-2);
+}
+.sub-card-meta {
+  color: var(--ink-3);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.sub-go {
+  position: absolute;
+  inset-inline-end: var(--s-4);
+  inset-block-end: var(--s-3);
+  display: grid;
+  place-items: center;
+  color: var(--sub-accent, var(--brand));
+}
+.sub-cards.is-compact .sub-card a {
+  min-height: 6.5rem;
+  padding: var(--s-4) var(--s-4) var(--s-5);
+}
+.sub-cards.is-compact .sub-card-name {
+  font-size: 1.2rem;
+}
+
+.sub-why {
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+}
+.sub-why p {
+  margin: 0 0 var(--s-2);
+  max-width: 70ch;
+}
+
+/* The language of this class */
+.sub-lang {
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-inline-start: 6px solid var(--sub-accent);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.sub-eld {
+  margin: 0 0 var(--s-3);
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.sub-uses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sub-uses li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md, 0.6rem);
+  background: var(--brand-soft);
+  font-weight: 600;
+}
+.sub-frames {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+.sub-frame-col {
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+}
+.sub-frame-col h4 {
+  margin: 0 0 var(--s-2);
+  font-size: 1rem;
+  color: var(--sub-accent);
+}
+.sub-frame-col ul {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sub-frame {
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md, 0.6rem);
+  background: var(--surface);
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+/* Words */
+.sub-word-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sub-word {
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 600;
+}
+
+/* Practice lists and deeper places */
+.sub-items,
+.sub-deeper-list {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sub-item a,
+.sub-deeper-list a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 3.5rem;
+  padding: var(--s-3) var(--s-7) var(--s-3) var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.sub-item a:hover,
+.sub-deeper-list a:hover {
+  border-color: var(--sub-accent, var(--brand));
+}
+.sub-item .sub-go {
+  inset-block: 0;
+  inset-block-end: auto;
+  height: 100%;
+}
+.sub-item-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--sub-accent, var(--brand));
+}
+.sub-item-text {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.sub-item-text strong {
+  overflow-wrap: anywhere;
+}
+.sub-item-text span {
+  color: var(--ink-3);
+  font-size: 0.92rem;
+}
+.sub-deeper-list a {
+  display: grid;
+  gap: 0.15rem;
+  padding-inline-end: var(--s-4);
+}
+.sub-deeper-list span {
+  color: var(--ink-2);
+}
+.sub-more {
+  margin-top: var(--s-2);
+}
+.sub-more summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--brand-ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+.sub-more[open] summary {
+  margin-bottom: var(--s-2);
+}
+
+/* Math skills */
+.sub-skill-list {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sub-skill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-4);
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.sub-skill-name {
+  font-weight: 600;
+}
+.sub-skill-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+}
+.sub-skill-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--brand-ink);
+  font-weight: 700;
+}
+
+/* Talk about it at home */
+.sub-home {
+  padding: var(--s-5);
+  border-radius: var(--r-lg);
+  background: #fdf0e6;
+  border: 1px solid #ecc9ad;
+  scroll-margin-top: 6rem;
+}
+.sub-home:focus {
+  outline: none;
+}
+.sub-home:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.sub-home-head {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+}
+.sub-home-head p {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--ink-2);
+}
+.sub-home-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--writing);
+}
+.sub-home-list {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-4) 0 var(--s-3);
+  padding-inline-start: 1.4rem;
+  font-size: 1.1rem;
+}
+.sub-home-list li {
+  padding-inline-start: var(--s-1);
+}
+.sub-home-more {
+  margin: 0;
+}
+
+.sub-others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.sub-other {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--sub-accent);
+  background: var(--surface);
+  font-weight: 700;
+  text-decoration: none;
+}
+.sub-other:hover {
+  border-color: var(--sub-accent);
+}
+
+/* Home band: "Learn English in every class" under the audience doors */
+.sub-band {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2rem);
+}
+.sub-band-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.sub-band-head h2 {
+  margin: 0;
+  font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.3rem);
+  line-height: 1.1;
+}
+.sub-band-head p {
+  margin: var(--s-2) 0 0;
+  max-width: 56ch;
+  color: var(--ink-2);
+}
+.sub-band-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  color: var(--brand-ink);
+  font-weight: 700;
+}
+
+/* Student Hub row and family-start section */
+.sub-row,
+.sub-family {
+  display: grid;
+  gap: var(--s-3);
+}
+.sub-row h2,
+.sub-family h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+.sub-row p,
+.sub-family p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sub-card a {
+    transition: none;
+  }
+}
+@media print {
+  .sub-grades,
+  .sub-jump,
+  .sub-others,
+  .sub-home-more,
+  .sub-go {
+    display: none;
+  }
+  .sub-more > summary {
+    display: none;
+  }
+  .sub-card a,
+  .sub-lang {
+    box-shadow: none;
+  }
+}
+
+/* A global measure caps list items at about 65ch; subject lists use the page width. */
+.sub-page li {
+  max-width: none;
+}
+
+/* Home strip: one row under the audience doors, the same width as the door row (src/subjects/cards.js) */
+.sub-strip {
+  --sub-math: var(--reading);
+  --sub-science: var(--listening);
+  --sub-social-studies: #2f6b3a;
+  --sub-ela: var(--writing);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  margin-block: var(--s-4) var(--s-6);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.sub-strip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  color: var(--ink);
+  font-weight: 700;
+}
+.sub-strip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sub-strip-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.sub-strip-link:hover { border-color: var(--sub-accent); }
+.sub-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--sub-accent);
+}
+.sub-strip-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 44px;
+  margin-inline-start: auto;
+  color: var(--brand-ink);
+  font-weight: 700;
+}
+.sub-strip a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* Compact cards (Student Hub, family start): an even 2 x 2 grid, never three and one. */
+.sub-cards.is-compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 30rem) {
+  .sub-cards.is-compact {
+    grid-template-columns: 1fr;
+  }
+}
