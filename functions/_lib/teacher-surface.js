@@ -129,5 +129,7 @@ export function isTeacherSurface(path) {
  * The match is on the normalized path, so case, percent-encoding and ".." spellings of the same page are caught.
  */
 export function isAnswerKeyPage(input) {
-  return /^\/access-teacher\/packets\/visual-vocab-[a-z0-9-]*(?:\.html)?\/?$/.test(normalizePath(input).toLowerCase());
+  return /^\/access-teacher\/packets\/visual-vocab-[a-z0-9-]*(?:\.html)?\/?$/.test(
+    normalizePath(input).toLowerCase(),
+  );
 }

@@ -14,9 +14,9 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { crc32, inflateRawSync } from "node:zlib";
 import { join } from "node:path";
 import test from "node:test";
+import { crc32, inflateRawSync } from "node:zlib";
 import { REPO_ROOT } from "./lib/access-lab-content.mjs";
 
 const LAB = join(REPO_ROOT, "access-practice-lab");
@@ -62,7 +62,11 @@ const unxml = (s) =>
     .replace(/&apos;|&#39;/g, "'");
 const xmlText = (zip, part, tag) =>
   unxml(
-    [...(zip.get(part)?.toString("utf8") || "").matchAll(new RegExp(`<${tag}[^>]*>([^<]*)</${tag}>`, "g"))]
+    [
+      ...(zip.get(part)?.toString("utf8") || "").matchAll(
+        new RegExp(`<${tag}[^>]*>([^<]*)</${tag}>`, "g"),
+      ),
+    ]
       .map((m) => m[1])
       .join(" "),
   );
@@ -108,13 +112,16 @@ test("60 activities build, with the item counts each level promises", () => {
     const a = A.buildActivity(set, act, level);
     assert.ok(a.items.length >= 3, `${a.key}: has items`);
     assert.ok(a.directions[0] && a.directions[1], `${a.key}: directions in both languages`);
-    if (act === "read") assert.equal(a.items.length, { A: 3, B: 4, C: 5 }[level], `${a.key}: questions`);
+    if (act === "read")
+      assert.equal(a.items.length, { A: 3, B: 4, C: 5 }[level], `${a.key}: questions`);
     if (act === "match")
       for (const it of a.items) {
         assert.ok(it.options.includes(it.answer), `${a.key}: the answer is a choice`);
         assert.equal(new Set(it.options).size, it.options.length, `${a.key}: choices differ`);
       }
-    if (act === "cloze") for (const it of a.items) assert.ok(a.bank.includes(it.answer), `${a.key}: bank holds the answer`);
+    if (act === "cloze")
+      for (const it of a.items)
+        assert.ok(a.bank.includes(it.answer), `${a.key}: bank holds the answer`);
   }
 });
 
@@ -132,15 +139,26 @@ test("Word and PowerPoint files are valid ZIPs with the title and every item", a
     const pText = norm(slides.map((s) => xmlText(ppt, s, "a:t")).join(" "));
     assert.ok(wText.includes(doc.title), `${a.key}: Word has the title`);
     assert.ok(pText.includes(doc.title), `${a.key}: PowerPoint has the title`);
-    assert.ok(ppt.has("ppt/presentation.xml") && ppt.has("[Content_Types].xml"), `${a.key}: deck parts`);
+    assert.ok(
+      ppt.has("ppt/presentation.xml") && ppt.has("[Content_Types].xml"),
+      `${a.key}: deck parts`,
+    );
     for (const item of a.items)
       for (const s of visible(a, item)) {
         assert.ok(wText.includes(norm(s)), `${a.key}: Word has "${s}"`);
         assert.ok(pText.includes(norm(s)), `${a.key}: PowerPoint has "${s}"`);
       }
     const wantsPictures = D.documentImages(doc).length > 0;
-    assert.equal([...word.keys()].some((k) => k.startsWith("word/media/")), wantsPictures, `${a.key}: Word pictures match the document`);
-    assert.equal([...ppt.keys()].some((k) => k.startsWith("ppt/media/")), wantsPictures, `${a.key}: PowerPoint pictures match the document`);
+    assert.equal(
+      [...word.keys()].some((k) => k.startsWith("word/media/")),
+      wantsPictures,
+      `${a.key}: Word pictures match the document`,
+    );
+    assert.equal(
+      [...ppt.keys()].some((k) => k.startsWith("ppt/media/")),
+      wantsPictures,
+      `${a.key}: PowerPoint pictures match the document`,
+    );
     if (level === "A") assert.ok(wantsPictures, `${a.key}: the Starting version has pictures`);
     assert.ok(P.deckText(doc).includes(doc.title), `${a.key}: deckText has the title`);
   }
@@ -159,20 +177,29 @@ test("student documents hold no answers", () => {
     const a = A.buildActivity(set, act, level);
     const doc = D.studentDocument(set, act, level, { lang: "bi", url: "" });
     const text = norm(documentText(doc));
-    assert.ok(!/answer key|clave de respuestas|correct answer|respuesta correcta/i.test(text), `${a.key}: no key heading`);
+    assert.ok(
+      !/answer key|clave de respuestas|correct answer|respuesta correcta/i.test(text),
+      `${a.key}: no key heading`,
+    );
     for (const it of a.items) {
       // A reading explanation quotes the passage the student is given, so only the other activities are checked here.
       if (it.explain && a.act !== "read")
         assert.ok(!text.includes(norm(it.explain)), `${a.key}: no explanation of ${it.id}`);
     }
     for (const b of doc.blocks) {
-      assert.ok(!("answer" in b) && !("bin" in b) && !("explain" in b), `${a.key}: no answer fields on a block`);
-      if (b.t === "table") for (const r of b.rows) for (const c of r.slice(1)) assert.equal(c, "☐", `${a.key}: sort table is blank`);
+      assert.ok(
+        !("answer" in b) && !("bin" in b) && !("explain" in b),
+        `${a.key}: no answer fields on a block`,
+      );
+      if (b.t === "table")
+        for (const r of b.rows)
+          for (const c of r.slice(1)) assert.equal(c, "☐", `${a.key}: sort table is blank`);
     }
     if (a.act === "read") {
       const passage = norm(W.SET_BY_ID[set].passage.paras.join(" "));
       for (const q of W.SET_BY_ID[set].passage.questions)
-        if (!passage.includes(norm(q.why))) assert.ok(!text.includes(norm(q.why)), `${a.key}: no "why"`);
+        if (!passage.includes(norm(q.why)))
+          assert.ok(!text.includes(norm(q.why)), `${a.key}: no "why"`);
     }
   }
 });
@@ -183,16 +210,27 @@ test("the teacher key has one answer line per item, in the student's order", () 
     const key = K.answerKeyDocument(set, act, level, { lang: "en", url: "" });
     const lines = K.keyLines(set, act, level, "en");
     assert.equal(lines.length, a.items.length, `${a.key}: one line per item`);
-    lines.forEach((l, i) => assert.ok(l.startsWith(`${i + 1}. `), `${a.key}: line ${i + 1} is numbered`));
+    lines.forEach((l, i) =>
+      assert.ok(l.startsWith(`${i + 1}. `), `${a.key}: line ${i + 1} is numbered`),
+    );
     const text = documentText(key);
     assert.ok(/Answer key \(teacher only\)/.test(text), `${a.key}: key heading`);
     assert.ok(key.slug.endsWith("-answer-key"), `${a.key}: key slug`);
-    assert.ok(key.blocks.some((b) => b.t === "pagebreak"), `${a.key}: the key starts a new page`);
+    assert.ok(
+      key.blocks.some((b) => b.t === "pagebreak"),
+      `${a.key}: the key starts a new page`,
+    );
     if (act === "sort") {
       const bins = Object.fromEntries(a.bins.map((b) => [b.id, b.en]));
       a.items.forEach((c, i) => {
-        assert.ok(lines[i].includes(W.WORD_BY_ID[c.word].en), `${a.key}: sort line ${i + 1} names the card`);
-        assert.ok(lines[i].includes(`: ${bins[c.bin]}`), `${a.key}: sort line ${i + 1} names the group`);
+        assert.ok(
+          lines[i].includes(W.WORD_BY_ID[c.word].en),
+          `${a.key}: sort line ${i + 1} names the card`,
+        );
+        assert.ok(
+          lines[i].includes(`: ${bins[c.bin]}`),
+          `${a.key}: sort line ${i + 1} names the group`,
+        );
       });
     }
   }
@@ -200,18 +238,36 @@ test("the teacher key has one answer line per item, in the student's order", () 
 
 test("only the Teacher Hub (and the build-time packet generator) import the key module", () => {
   const search = (pattern, ...dirs) =>
-    spawnSync("rg", ["-l", pattern, ...dirs, "--glob", "!node_modules", "--glob", "!dist", "--glob", "!*.test.mjs", "--glob", "!*e2e.mjs", "--glob", "!access-practice-lab/{app-shell,index.html,sw.js}"], {
-      cwd: REPO_ROOT,
-      encoding: "utf8",
-    })
+    spawnSync(
+      "rg",
+      [
+        "-l",
+        pattern,
+        ...dirs,
+        "--glob",
+        "!node_modules",
+        "--glob",
+        "!dist",
+        "--glob",
+        "!*.test.mjs",
+        "--glob",
+        "!*e2e.mjs",
+        "--glob",
+        "!access-practice-lab/{app-shell,index.html,sw.js}",
+      ],
+      {
+        cwd: REPO_ROOT,
+        encoding: "utf8",
+      },
+    )
       .stdout.split("\n")
       .filter(Boolean)
       .sort();
-  assert.deepEqual(search("visual-vocab/key\\.js", "access-practice-lab", "access-teacher", "tools", "functions"), [
-    "access-teacher/visual-vocab-keys.js",
-    "tools/generate-visual-vocab-printables.mjs",
-  ]);
-  assert.deepEqual(search("from \"\\./key\\.js\"", "access-practice-lab/src/visual-vocab"), []);
+  assert.deepEqual(
+    search("visual-vocab/key\\.js", "access-practice-lab", "access-teacher", "tools", "functions"),
+    ["access-teacher/visual-vocab-keys.js", "tools/generate-visual-vocab-printables.mjs"],
+  );
+  assert.deepEqual(search('from "\\./key\\.js"', "access-practice-lab/src/visual-vocab"), []);
 });
 
 test("sorting places all cards first and checks correct/incorrect at the end", async () => {
@@ -245,8 +301,14 @@ test("sorting places all cards first and checks correct/incorrect at the end", a
   assert.equal(p.ok[a.items[0].id], undefined, "wrong card is not marked ok");
   assert.equal(p.first[a.items[0].id], 0, "first-try miss recorded");
   const midHtml = toHtml(Play.activityBody(I, a, p, ui));
-  assert.ok(midHtml.includes("is-right") && midHtml.includes("Correct"), "correct cards labeled Correct");
-  assert.ok(midHtml.includes("is-wrong") && midHtml.includes("Incorrect"), "wrong card labeled Incorrect");
+  assert.ok(
+    midHtml.includes("is-right") && midHtml.includes("Correct"),
+    "correct cards labeled Correct",
+  );
+  assert.ok(
+    midHtml.includes("is-wrong") && midHtml.includes("Incorrect"),
+    "wrong card labeled Incorrect",
+  );
 
   // Move the wrong card to the right bin and check again -> finishes.
   Play.act(I, a, p, ui, "unplace", { id: a.items[0].id });

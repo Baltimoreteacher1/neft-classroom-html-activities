@@ -41,8 +41,10 @@
       nExplainEn: "2 ones + 4 more ones = 6",
       nExplainEs: "2 unidades + 4 unidades = 6",
       result: "5x + 6",
-      tipEn: "Count blue x-tiles together, then count yellow number tiles together. Keep them separate!",
-      tipEs: "Cuenta las fichas azules de x juntas y luego las amarillas de números juntas. ¡Mantenlas separadas!",
+      tipEn:
+        "Count blue x-tiles together, then count yellow number tiles together. Keep them separate!",
+      tipEs:
+        "Cuenta las fichas azules de x juntas y luego las amarillas de números juntas. ¡Mantenlas separadas!",
     },
     {
       label: "4x + x + 3",
@@ -94,7 +96,8 @@
       for (let i = 0; i < ex.xAdd; i++) xTiles.push('<span class="ep2-tile-x">x</span>');
 
       const nTiles = [];
-      for (let i = 0; i < ex.numStart + ex.numAdd; i++) nTiles.push('<span class="ep2-tile-1">1</span>');
+      for (let i = 0; i < ex.numStart + ex.numAdd; i++)
+        nTiles.push('<span class="ep2-tile-1">1</span>');
 
       host.innerHTML = `<section class="ep2-card" aria-label="Visual Guide to Combining Like Terms">
         <span class="ep2-kicker">${bi("Picture Guide · Simple Rules", "Guía visual · Reglas simples")}</span>
@@ -164,7 +167,16 @@
   const DIST_PRESETS = [
     { label: "3(x + 4)", out: "3", t1: "x", t2: "4", m1: "3 × x", m2: "3 × 4", p1: "3x", p2: "12" },
     { label: "2(x + 5)", out: "2", t1: "x", t2: "5", m1: "2 × x", m2: "2 × 5", p1: "2x", p2: "10" },
-    { label: "4(2n + 1)", out: "4", t1: "2n", t2: "1", m1: "4 × 2n", m2: "4 × 1", p1: "8n", p2: "4" },
+    {
+      label: "4(2n + 1)",
+      out: "4",
+      t1: "2n",
+      t2: "1",
+      m1: "4 × 2n",
+      m2: "4 × 1",
+      p1: "8n",
+      p2: "4",
+    },
     { label: "5(y + 3)", out: "5", t1: "y", t2: "3", m1: "5 × y", m2: "5 × 3", p1: "5y", p2: "15" },
   ];
 
@@ -281,9 +293,15 @@
       qEn: "Are 3(x + 4) and 3x + 12 equivalent?",
       qEs: "¿Son equivalentes 3(x + 4) y 3x + 12?",
       steps: [
-        { en: "Distribute 3(x + 4): draw arrows → 3 × x = 3x and 3 × 4 = 12 → 3x + 12.", es: "Distribuye 3(x + 4): dibuja flechas → 3 × x = 3x y 3 × 4 = 12 → 3x + 12." },
+        {
+          en: "Distribute 3(x + 4): draw arrows → 3 × x = 3x and 3 × 4 = 12 → 3x + 12.",
+          es: "Distribuye 3(x + 4): dibuja flechas → 3 × x = 3x y 3 × 4 = 12 → 3x + 12.",
+        },
         { en: "Compare: 3x + 12 matches 3x + 12!", es: "Compara: ¡3x + 12 coincide con 3x + 12!" },
-        { en: "YES — Equivalent! (Check x = 2: both equal 18.)", es: "¡SÍ, son equivalentes! (Con x = 2, ambas dan 18.)" },
+        {
+          en: "YES — Equivalent! (Check x = 2: both equal 18.)",
+          es: "¡SÍ, son equivalentes! (Con x = 2, ambas dan 18.)",
+        },
       ],
     },
     {
@@ -292,9 +310,18 @@
       qEn: "Are 2(x + 4) + 3x and 5x + 8 equivalent?",
       qEs: "¿Son equivalentes 2(x + 4) + 3x y 5x + 8?",
       steps: [
-        { en: "Step 1 (Distribute): 2(x + 4) = 2x + 8. Now we have 2x + 8 + 3x.", es: "Paso 1 (Distribuye): 2(x + 4) = 2x + 8. Ahora tenemos 2x + 8 + 3x." },
-        { en: "Step 2 (Combine Like Terms): 2x + 3x = 5x, keep + 8 → 5x + 8.", es: "Paso 2 (Combina semejantes): 2x + 3x = 5x, conserva + 8 → 5x + 8." },
-        { en: "YES — Equivalent! Both simplify to 5x + 8.", es: "¡SÍ, son equivalentes! Ambas se simplifican a 5x + 8." },
+        {
+          en: "Step 1 (Distribute): 2(x + 4) = 2x + 8. Now we have 2x + 8 + 3x.",
+          es: "Paso 1 (Distribuye): 2(x + 4) = 2x + 8. Ahora tenemos 2x + 8 + 3x.",
+        },
+        {
+          en: "Step 2 (Combine Like Terms): 2x + 3x = 5x, keep + 8 → 5x + 8.",
+          es: "Paso 2 (Combina semejantes): 2x + 3x = 5x, conserva + 8 → 5x + 8.",
+        },
+        {
+          en: "YES — Equivalent! Both simplify to 5x + 8.",
+          es: "¡SÍ, son equivalentes! Ambas se simplifican a 5x + 8.",
+        },
       ],
     },
     {
@@ -303,9 +330,18 @@
       qEn: "Are 4(x + 2) and 4x + 2 equivalent?",
       qEs: "¿Son equivalentes 4(x + 2) y 4x + 2?",
       steps: [
-        { en: "Distribute 4(x + 2): 4 × x = 4x and 4 × 2 = 8 → 4x + 8.", es: "Distribuye 4(x + 2): 4 × x = 4x y 4 × 2 = 8 → 4x + 8." },
-        { en: "Compare: 4x + 8 is NOT the same as 4x + 2.", es: "Compara: 4x + 8 NO es igual a 4x + 2." },
-        { en: "NO — Not Equivalent! (At x = 2: 16 ≠ 10.)", es: "¡NO son equivalentes! (Con x = 2: 16 ≠ 10.)" },
+        {
+          en: "Distribute 4(x + 2): 4 × x = 4x and 4 × 2 = 8 → 4x + 8.",
+          es: "Distribuye 4(x + 2): 4 × x = 4x y 4 × 2 = 8 → 4x + 8.",
+        },
+        {
+          en: "Compare: 4x + 8 is NOT the same as 4x + 2.",
+          es: "Compara: 4x + 8 NO es igual a 4x + 2.",
+        },
+        {
+          en: "NO — Not Equivalent! (At x = 2: 16 ≠ 10.)",
+          es: "¡NO son equivalentes! (Con x = 2: 16 ≠ 10.)",
+        },
       ],
     },
     {
@@ -314,9 +350,18 @@
       qEn: "Are 2x + 3 and 5x equivalent?",
       qEs: "¿Son equivalentes 2x + 3 y 5x?",
       steps: [
-        { en: "2x and 3 are NOT like terms, so 2x + 3 cannot become 5x.", es: "2x y 3 NO son términos semejantes, así que 2x + 3 no puede volverse 5x." },
-        { en: "Test x = 2: 2(2) + 3 = 7, while 5(2) = 10.", es: "Prueba x = 2: 2(2) + 3 = 7, mientras que 5(2) = 10." },
-        { en: "NO — Not Equivalent! Different values at x = 2.", es: "¡NO son equivalentes! Dan valores distintos en x = 2." },
+        {
+          en: "2x and 3 are NOT like terms, so 2x + 3 cannot become 5x.",
+          es: "2x y 3 NO son términos semejantes, así que 2x + 3 no puede volverse 5x.",
+        },
+        {
+          en: "Test x = 2: 2(2) + 3 = 7, while 5(2) = 10.",
+          es: "Prueba x = 2: 2(2) + 3 = 7, mientras que 5(2) = 10.",
+        },
+        {
+          en: "NO — Not Equivalent! Different values at x = 2.",
+          es: "¡NO son equivalentes! Dan valores distintos en x = 2.",
+        },
       ],
     },
   ];
@@ -561,20 +606,117 @@
 
   const TRUTH_ROUNDS = {
     regular: [
-      { a: "3(x + 4)", b: "3x + 12", fa: (x) => 3 * (x + 4), fb: (x) => 3 * x + 12, equiv: true, whyEn: "3 · x = 3x and 3 · 4 = 12, so 3(x + 4) = 3x + 12.", whyEs: "3 · x = 3x y 3 · 4 = 12, así que 3(x + 4) = 3x + 12." },
-      { a: "4(x + 2)", b: "4x + 2", fa: (x) => 4 * (x + 2), fb: (x) => 4 * x + 2, equiv: false, whyEn: "Trap! 4 must multiply 2 as well: 4(x + 2) = 4x + 8, not 4x + 2.", whyEs: "¡Trampa! El 4 también multiplica al 2: 4(x + 2) = 4x + 8, no 4x + 2." },
-      { a: "5x + 2x + 3", b: "7x + 3", fa: (x) => 5 * x + 2 * x + 3, fb: (x) => 7 * x + 3, equiv: true, whyEn: "Combine like terms: 5x + 2x = 7x, and keep + 3.", whyEs: "Combina términos semejantes: 5x + 2x = 7x, y conserva + 3." },
-      { a: "2x + 3", b: "5x", fa: (x) => 2 * x + 3, fb: (x) => 5 * x, equiv: false, whyEn: "Trap! 2x and 3 are NOT like terms. At x = 2, 2(2) + 3 = 7 but 5(2) = 10.", whyEs: "¡Trampa! 2x y 3 NO son términos semejantes. Con x = 2, 2(2) + 3 = 7 pero 5(2) = 10." },
-      { a: "2(x + 5) + x", b: "3x + 10", fa: (x) => 2 * (x + 5) + x, fb: (x) => 3 * x + 10, equiv: true, whyEn: "Distribute: 2x + 10 + x, then combine: 2x + x = 3x → 3x + 10.", whyEs: "Distribuye: 2x + 10 + x, luego combina: 2x + x = 3x → 3x + 10." },
-      { a: "6x + 3", b: "9x", fa: (x) => 6 * x + 3, fb: (x) => 9 * x, equiv: false, whyEn: "Trap! You cannot add a plain number 3 to 6x.", whyEs: "¡Trampa! No puedes sumar el número solo 3 con 6x." },
+      {
+        a: "3(x + 4)",
+        b: "3x + 12",
+        fa: (x) => 3 * (x + 4),
+        fb: (x) => 3 * x + 12,
+        equiv: true,
+        whyEn: "3 · x = 3x and 3 · 4 = 12, so 3(x + 4) = 3x + 12.",
+        whyEs: "3 · x = 3x y 3 · 4 = 12, así que 3(x + 4) = 3x + 12.",
+      },
+      {
+        a: "4(x + 2)",
+        b: "4x + 2",
+        fa: (x) => 4 * (x + 2),
+        fb: (x) => 4 * x + 2,
+        equiv: false,
+        whyEn: "Trap! 4 must multiply 2 as well: 4(x + 2) = 4x + 8, not 4x + 2.",
+        whyEs: "¡Trampa! El 4 también multiplica al 2: 4(x + 2) = 4x + 8, no 4x + 2.",
+      },
+      {
+        a: "5x + 2x + 3",
+        b: "7x + 3",
+        fa: (x) => 5 * x + 2 * x + 3,
+        fb: (x) => 7 * x + 3,
+        equiv: true,
+        whyEn: "Combine like terms: 5x + 2x = 7x, and keep + 3.",
+        whyEs: "Combina términos semejantes: 5x + 2x = 7x, y conserva + 3.",
+      },
+      {
+        a: "2x + 3",
+        b: "5x",
+        fa: (x) => 2 * x + 3,
+        fb: (x) => 5 * x,
+        equiv: false,
+        whyEn: "Trap! 2x and 3 are NOT like terms. At x = 2, 2(2) + 3 = 7 but 5(2) = 10.",
+        whyEs:
+          "¡Trampa! 2x y 3 NO son términos semejantes. Con x = 2, 2(2) + 3 = 7 pero 5(2) = 10.",
+      },
+      {
+        a: "2(x + 5) + x",
+        b: "3x + 10",
+        fa: (x) => 2 * (x + 5) + x,
+        fb: (x) => 3 * x + 10,
+        equiv: true,
+        whyEn: "Distribute: 2x + 10 + x, then combine: 2x + x = 3x → 3x + 10.",
+        whyEs: "Distribuye: 2x + 10 + x, luego combina: 2x + x = 3x → 3x + 10.",
+      },
+      {
+        a: "6x + 3",
+        b: "9x",
+        fa: (x) => 6 * x + 3,
+        fb: (x) => 9 * x,
+        equiv: false,
+        whyEn: "Trap! You cannot add a plain number 3 to 6x.",
+        whyEs: "¡Trampa! No puedes sumar el número solo 3 con 6x.",
+      },
     ],
     challenge: [
-      { a: "2(3x + 4) + 5x", b: "11x + 8", fa: (x) => 2 * (3 * x + 4) + 5 * x, fb: (x) => 11 * x + 8, equiv: true, whyEn: "Distribute to get 6x + 8 + 5x, then combine 6x + 5x = 11x → 11x + 8.", whyEs: "Distribuye para obtener 6x + 8 + 5x y combina 6x + 5x = 11x → 11x + 8." },
-      { a: "6x − 2", b: "2 − 6x", fa: (x) => 6 * x - 2, fb: (x) => 2 - 6 * x, equiv: false, whyEn: "Trap! Subtraction is NOT commutative. At x = 2: 10 vs −10.", whyEs: "¡Trampa! La resta NO es conmutativa. Con x = 2: 10 vs −10." },
-      { a: "3(x + 4) + 2(x + 1)", b: "5x + 14", fa: (x) => 3 * (x + 4) + 2 * (x + 1), fb: (x) => 5 * x + 14, equiv: true, whyEn: "3x + 12 + 2x + 2 = 5x + 14.", whyEs: "3x + 12 + 2x + 2 = 5x + 14." },
-      { a: "4(2x + 3) + 2x", b: "10x + 3", fa: (x) => 4 * (2 * x + 3) + 2 * x, fb: (x) => 10 * x + 3, equiv: false, whyEn: "Trap! 4 × 3 = 12, not 3. The true simplified form is 10x + 12.", whyEs: "¡Trampa! 4 × 3 = 12, no 3. La forma simplificada real es 10x + 12." },
-      { a: "12x + 18", b: "6(2x + 3)", fa: (x) => 12 * x + 18, fb: (x) => 6 * (2 * x + 3), equiv: true, whyEn: "Distribute 6: 6 · 2x = 12x and 6 · 3 = 18. Equivalent!", whyEs: "Distribuye el 6: 6 · 2x = 12x y 6 · 3 = 18. ¡Equivalentes!" },
-      { a: "5(x + 2) + 3x", b: "8x + 2", fa: (x) => 5 * (x + 2) + 3 * x, fb: (x) => 8 * x + 2, equiv: false, whyEn: "Trap! 5(x + 2) = 5x + 10, so adding 3x gives 8x + 10, not 8x + 2.", whyEs: "¡Trampa! 5(x + 2) = 5x + 10, así que al sumar 3x da 8x + 10, no 8x + 2." },
+      {
+        a: "2(3x + 4) + 5x",
+        b: "11x + 8",
+        fa: (x) => 2 * (3 * x + 4) + 5 * x,
+        fb: (x) => 11 * x + 8,
+        equiv: true,
+        whyEn: "Distribute to get 6x + 8 + 5x, then combine 6x + 5x = 11x → 11x + 8.",
+        whyEs: "Distribuye para obtener 6x + 8 + 5x y combina 6x + 5x = 11x → 11x + 8.",
+      },
+      {
+        a: "6x − 2",
+        b: "2 − 6x",
+        fa: (x) => 6 * x - 2,
+        fb: (x) => 2 - 6 * x,
+        equiv: false,
+        whyEn: "Trap! Subtraction is NOT commutative. At x = 2: 10 vs −10.",
+        whyEs: "¡Trampa! La resta NO es conmutativa. Con x = 2: 10 vs −10.",
+      },
+      {
+        a: "3(x + 4) + 2(x + 1)",
+        b: "5x + 14",
+        fa: (x) => 3 * (x + 4) + 2 * (x + 1),
+        fb: (x) => 5 * x + 14,
+        equiv: true,
+        whyEn: "3x + 12 + 2x + 2 = 5x + 14.",
+        whyEs: "3x + 12 + 2x + 2 = 5x + 14.",
+      },
+      {
+        a: "4(2x + 3) + 2x",
+        b: "10x + 3",
+        fa: (x) => 4 * (2 * x + 3) + 2 * x,
+        fb: (x) => 10 * x + 3,
+        equiv: false,
+        whyEn: "Trap! 4 × 3 = 12, not 3. The true simplified form is 10x + 12.",
+        whyEs: "¡Trampa! 4 × 3 = 12, no 3. La forma simplificada real es 10x + 12.",
+      },
+      {
+        a: "12x + 18",
+        b: "6(2x + 3)",
+        fa: (x) => 12 * x + 18,
+        fb: (x) => 6 * (2 * x + 3),
+        equiv: true,
+        whyEn: "Distribute 6: 6 · 2x = 12x and 6 · 3 = 18. Equivalent!",
+        whyEs: "Distribuye el 6: 6 · 2x = 12x y 6 · 3 = 18. ¡Equivalentes!",
+      },
+      {
+        a: "5(x + 2) + 3x",
+        b: "8x + 2",
+        fa: (x) => 5 * (x + 2) + 3 * x,
+        fb: (x) => 8 * x + 2,
+        equiv: false,
+        whyEn: "Trap! 5(x + 2) = 5x + 10, so adding 3x gives 8x + 10, not 8x + 2.",
+        whyEs: "¡Trampa! 5(x + 2) = 5x + 10, así que al sumar 3x da 8x + 10, no 8x + 2.",
+      },
     ],
   };
 
@@ -1112,7 +1254,11 @@
         const r = TWIN_ROUNDS[diff][bIdx];
         const allOk = [...bPicked].every((i) => r.opts[i].ok) && bPicked.size === 2;
         if (allOk) {
-          bFeedback = { ok: true, en: `Both match! ${r.whyEn}`, es: `¡Ambas coinciden! ${r.whyEs}` };
+          bFeedback = {
+            ok: true,
+            en: `Both match! ${r.whyEn}`,
+            es: `¡Ambas coinciden! ${r.whyEs}`,
+          };
         } else {
           bFeedback = {
             ok: false,

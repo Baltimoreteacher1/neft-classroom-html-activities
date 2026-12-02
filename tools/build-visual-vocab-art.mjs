@@ -25,14 +25,21 @@ export function renderWord(id) {
   const word = WORDS.find((w) => w.id === id);
   resetIds();
   const markup = svg({ w: SIZE.w, h: SIZE.h, title: word.alt, body: draw(), grain: false });
-  const png = new Resvg(markup, { fitTo: { mode: "width", value: PNG_WIDTH }, background: "#ffffff" }).render().asPng();
+  const png = new Resvg(markup, {
+    fitTo: { mode: "width", value: PNG_WIDTH },
+    background: "#ffffff",
+  })
+    .render()
+    .asPng();
   return { markup, png: new Uint8Array(png) };
 }
 
 const missing = WORDS.filter((w) => !SCENES[w.id]).map((w) => w.id);
 const extra = Object.keys(SCENES).filter((id) => !WORDS.some((w) => w.id === id));
 if (missing.length || extra.length) {
-  console.error(`visual-vocab art: scene/word mismatch. Missing scenes: ${missing.join(", ") || "none"}. Scenes with no word: ${extra.join(", ") || "none"}.`);
+  console.error(
+    `visual-vocab art: scene/word mismatch. Missing scenes: ${missing.join(", ") || "none"}. Scenes with no word: ${extra.join(", ") || "none"}.`,
+  );
   process.exit(1);
 }
 
@@ -48,7 +55,9 @@ for (const w of WORDS) {
     if (check) {
       const same = existsSync(file) && Buffer.compare(readFileSync(file), Buffer.from(body)) === 0;
       if (!same) {
-        console.error(`stale: ${file.slice(join(here, "..").length + 1)} (run node tools/build-visual-vocab-art.mjs)`);
+        console.error(
+          `stale: ${file.slice(join(here, "..").length + 1)} (run node tools/build-visual-vocab-art.mjs)`,
+        );
         stale++;
       }
     } else writeFileSync(file, body);

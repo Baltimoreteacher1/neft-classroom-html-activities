@@ -12,15 +12,15 @@
  * BASE=<url> to point elsewhere. VV_SKIP_PLAY=1 skips the 60-activity play-through (a quicker run while developing). Exit 3 = SKIP (no Playwright) locally.
  */
 import { readFileSync } from "node:fs";
-import { openHubSections } from "./lib/access-hub.mjs";
-import { serveAccess } from "./lib/access-serve.mjs";
 import {
   ACTIVITIES,
-  VV_LEVELS,
   allActivities,
   buildActivity,
+  VV_LEVELS,
 } from "../access-practice-lab/src/visual-vocab/activities.js";
 import { SETS } from "../access-practice-lab/src/visual-vocab/words.js";
+import { openHubSections } from "./lib/access-hub.mjs";
+import { serveAccess } from "./lib/access-serve.mjs";
 
 let chromium;
 let AxeBuilder;
@@ -68,7 +68,11 @@ const unxml = (s) =>
     .replace(/&apos;|&#39;/g, "'");
 const textOf = (zip, part, tag) =>
   unxml(
-    [...(zip.get(part)?.toString("utf8") || "").matchAll(new RegExp(`<${tag}[^>]*>([^<]*)</${tag}>`, "g"))]
+    [
+      ...(zip.get(part)?.toString("utf8") || "").matchAll(
+        new RegExp(`<${tag}[^>]*>([^<]*)</${tag}>`, "g"),
+      ),
+    ]
       .map((m) => m[1])
       .join(" "),
   );
@@ -103,13 +107,17 @@ const overflow = (page) =>
 /** Forget the saved progress and level on this device, so an activity starts fresh. */
 const forget = (page) =>
   page.evaluate(() => {
-    for (const k of Object.keys(localStorage)) if (k.includes("wordlab")) localStorage.removeItem(k);
+    for (const k of Object.keys(localStorage))
+      if (k.includes("wordlab")) localStorage.removeItem(k);
   });
 
 async function open(page, sub = "", level = "B") {
   await page.goto(`${base}${LAB}${sub ? `/${sub}` : ""}`, { waitUntil: "load" });
   await page.waitForSelector(".vv");
-  const current = await page.locator('[data-sk-level][aria-checked="true"]').first().getAttribute("data-sk-level");
+  const current = await page
+    .locator('[data-sk-level][aria-checked="true"]')
+    .first()
+    .getAttribute("data-sk-level");
   if (current !== level) {
     await page.click(`[data-sk-level="${level}"]`);
     await page.waitForSelector(`[data-sk-level="${level}"][aria-checked="true"]`);
@@ -128,7 +136,8 @@ async function solve(page, a) {
   }
   for (const item of a.items) {
     if (a.act === "build" && item.write) {
-      for (let i = 0; i < item.checks.length; i++) await page.click(`[data-vv="tick"][data-i="${i}"]`);
+      for (let i = 0; i < item.checks.length; i++)
+        await page.click(`[data-vv="tick"][data-i="${i}"]`);
       await page.click('[data-vv="done-write"]');
     } else if (a.act === "build") {
       const used = new Set();
@@ -147,7 +156,10 @@ async function solve(page, a) {
 }
 
 try {
-  const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1280, height: 900 } });
+  const ctx = await browser.newContext({
+    acceptDownloads: true,
+    viewport: { width: 1280, height: 900 },
+  });
   const page = await ctx.newPage();
   watch(page);
 
@@ -157,8 +169,9 @@ try {
   await axe(page, "the hub");
   await open(page, "weather");
   ok((await page.locator(".vv-wcard").count()) === 6, "a set shows its six words");
-  const broken = await page.$$eval(".vv-wcard img", (imgs) =>
-    imgs.filter((i) => !i.complete || i.naturalWidth === 0 || !i.alt).length,
+  const broken = await page.$$eval(
+    ".vv-wcard img",
+    (imgs) => imgs.filter((i) => !i.complete || i.naturalWidth === 0 || !i.alt).length,
   );
   ok(broken === 0, "every word picture loads and has alt text");
   ok(
@@ -263,10 +276,7 @@ try {
     await popup.waitForFunction(() => document.body.innerText.length > 100);
     const printed = await popup.innerText("body");
     ok(/Visual Vocabulary/.test(printed), "PDF: the print view holds the title");
-    ok(
-      (await popup.locator("img").count()) > 0,
-      "PDF: the print view carries the pictures",
-    );
+    ok((await popup.locator("img").count()) > 0, "PDF: the print view carries the pictures");
     await popup.close();
 
     const [dlWord] = await Promise.all([
@@ -275,13 +285,19 @@ try {
     ]);
     const word = unzip(await readDownload(dlWord));
     const wText = textOf(word, "word/document.xml", "w:t");
-    ok(dlWord.suggestedFilename() === `visual-vocab-${set}-match-b.docx`, `Word: file name (${dlWord.suggestedFilename()})`);
+    ok(
+      dlWord.suggestedFilename() === `visual-vocab-${set}-match-b.docx`,
+      `Word: file name (${dlWord.suggestedFilename()})`,
+    );
     ok(/Visual Vocabulary/.test(wText), "Word: the title is in the file");
     ok(
       [...word.keys()].filter((k) => k.startsWith("word/media/")).length > 0,
       "Word: pictures are embedded",
     );
-    ok(stems.every((s) => wText.includes(s.slice(0, 18))), "Word: every question is in the file");
+    ok(
+      stems.every((s) => wText.includes(s.slice(0, 18))),
+      "Word: every question is in the file",
+    );
 
     const [dlPpt] = await Promise.all([
       page.waitForEvent("download"),
@@ -290,7 +306,10 @@ try {
     const ppt = unzip(await readDownload(dlPpt));
     const slides = [...ppt.keys()].filter((k) => /^ppt\/slides\/slide\d+\.xml$/.test(k));
     const pText = slides.map((s) => textOf(ppt, s, "a:t")).join(" ");
-    ok(dlPpt.suggestedFilename() === `visual-vocab-${set}-match-b.pptx`, `PowerPoint: file name (${dlPpt.suggestedFilename()})`);
+    ok(
+      dlPpt.suggestedFilename() === `visual-vocab-${set}-match-b.pptx`,
+      `PowerPoint: file name (${dlPpt.suggestedFilename()})`,
+    );
     ok(slides.length >= a.items.length + 1, `PowerPoint: ${slides.length} slides`);
     ok(/Visual Vocabulary/.test(pText), "PowerPoint: the title is in the deck");
     ok(
@@ -344,7 +363,10 @@ try {
 
   // Teacher Hub: the answer-key editions (Word, PowerPoint, print/PDF) exist only here.
   {
-    const tctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 900 } });
+    const tctx = await browser.newContext({
+      acceptDownloads: true,
+      viewport: { width: 1440, height: 900 },
+    });
     const t = await tctx.newPage();
     watch(t);
     await t.goto(`${base}/access-teacher/`, { waitUntil: "networkidle" });
@@ -362,7 +384,10 @@ try {
       t.waitForEvent("download"),
       t.click('#visualVocabKeys [data-vvk-go="docx"]'),
     ]);
-    ok(dlWord.suggestedFilename() === "visual-vocab-nature-sort-c-answer-key.docx", `key Word: file name (${dlWord.suggestedFilename()})`);
+    ok(
+      dlWord.suggestedFilename() === "visual-vocab-nature-sort-c-answer-key.docx",
+      `key Word: file name (${dlWord.suggestedFilename()})`,
+    );
     const wordKey = unzip(await readDownload(dlWord));
     const keyText = textOf(wordKey, "word/document.xml", "w:t");
     ok(/Answer key \(teacher only\)/.test(keyText), "key Word: the answer-key page is in the file");
@@ -380,13 +405,19 @@ try {
       .filter((k) => /^ppt\/slides\/slide\d+\.xml$/.test(k))
       .map((k) => textOf(pptKey, k, "a:t"))
       .join(" ");
-    ok(/Answer key \(teacher only\)/.test(pptKeyText), "key PowerPoint: the answer-key slides are in the deck");
+    ok(
+      /Answer key \(teacher only\)/.test(pptKeyText),
+      "key PowerPoint: the answer-key slides are in the deck",
+    );
     const [keyPop] = await Promise.all([
       t.waitForEvent("popup"),
       t.click('#visualVocabKeys [data-vvk-go="pdf"]'),
     ]);
     await keyPop.waitForFunction(() => document.body.innerText.length > 100);
-    ok(/Answer key \(teacher only\)/.test(await keyPop.innerText("body")), "key PDF: the print view holds the key");
+    ok(
+      /Answer key \(teacher only\)/.test(await keyPop.innerText("body")),
+      "key PDF: the print view holds the key",
+    );
     await keyPop.close();
     await tctx.close();
   }

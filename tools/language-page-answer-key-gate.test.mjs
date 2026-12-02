@@ -18,7 +18,9 @@ const call = (path, { host = "thelanguagepage.com", headers = {} } = {}) =>
     next: async () => new Response("<html>page</html>", { status: 200 }),
     data: {},
   });
-const basic = (pw) => ({ Authorization: `Basic ${Buffer.from(`teacher:${pw}`).toString("base64")}` });
+const basic = (pw) => ({
+  Authorization: `Basic ${Buffer.from(`teacher:${pw}`).toString("base64")}`,
+});
 
 const KEYS = [
   "/access-teacher/packets/visual-vocab-weather-match-a-key",
@@ -32,7 +34,14 @@ const KEYS = [
 
 test("the predicate matches the key pages and nothing else", () => {
   for (const p of KEYS) assert.equal(isAnswerKeyPage(p), true, p);
-  for (const p of ["/access-teacher/", "/access-teacher/packets/studio-speaking", "/access-teacher/visual-vocab-keys.js", "/access-practice-lab/wordlab/pictures", "/access-practice-lab/printables/visual-vocab-weather-match-a", "/access-teacher/packets/other/visual-vocab-x"])
+  for (const p of [
+    "/access-teacher/",
+    "/access-teacher/packets/studio-speaking",
+    "/access-teacher/visual-vocab-keys.js",
+    "/access-practice-lab/wordlab/pictures",
+    "/access-practice-lab/printables/visual-vocab-weather-match-a",
+    "/access-teacher/packets/other/visual-vocab-x",
+  ])
     assert.equal(isAnswerKeyPage(p), false, p);
 });
 
@@ -47,7 +56,14 @@ test("on the lab host, answer-key pages ask for the password and open with it", 
 });
 
 test("on the lab host, every other teacher page and every student page stays open", async () => {
-  for (const p of ["/access-teacher/", "/access-teacher/packets/studio-speaking", "/access-teacher/visual-vocab-keys.js", "/access-teacher/predictive/", "/access-practice-lab/wordlab/pictures", "/access-practice-lab/"])
+  for (const p of [
+    "/access-teacher/",
+    "/access-teacher/packets/studio-speaking",
+    "/access-teacher/visual-vocab-keys.js",
+    "/access-teacher/predictive/",
+    "/access-practice-lab/wordlab/pictures",
+    "/access-practice-lab/",
+  ])
     assert.equal((await call(p)).status, 200, p);
 });
 

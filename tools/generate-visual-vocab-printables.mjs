@@ -14,15 +14,15 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { printDocumentHTML } from "../access-practice-lab/src/download/print.js";
+import { esc } from "../access-practice-lab/src/util.js";
 import {
   ACTIVITIES,
-  VV_LEVELS,
   levelName,
+  VV_LEVELS,
 } from "../access-practice-lab/src/visual-vocab/activities.js";
 import { studentDocument } from "../access-practice-lab/src/visual-vocab/doc.js";
 import { answerKeyDocument } from "../access-practice-lab/src/visual-vocab/key.js";
 import { SETS } from "../access-practice-lab/src/visual-vocab/words.js";
-import { esc } from "../access-practice-lab/src/util.js";
 import { REPO_ROOT } from "./lib/access-lab-content.mjs";
 
 const SITE_ORIGIN = "https://thelanguagepage.com";
@@ -40,7 +40,8 @@ const UI = {
 // The print view's buttons are wired by the opener in the browser; a static page wires its own.
 const WIRE =
   '<script>document.querySelector("[data-pv-print]")?.addEventListener("click",()=>window.print());document.querySelector("[data-pv-close]")?.addEventListener("click",()=>{window.close();history.length>1&&history.back()});</script>';
-const page = (doc) => printDocumentHTML(doc, { origin: "", ui: UI }).replace("</body>", `${WIRE}</body>`);
+const page = (doc) =>
+  printDocumentHTML(doc, { origin: "", ui: UI }).replace("</body>", `${WIRE}</body>`);
 
 const name = (s, a, l) => `visual-vocab-${s}-${a}-${l.toLowerCase()}`;
 const opts = (s, a) => ({
@@ -49,14 +50,13 @@ const opts = (s, a) => ({
 });
 
 function indexHTML({ title, lead, href }) {
-  const head = VV_LEVELS.map(
-    (l) => `<th scope="col">${l} · ${esc(levelName(l)[0])}</th>`,
-  ).join("");
+  const head = VV_LEVELS.map((l) => `<th scope="col">${l} · ${esc(levelName(l)[0])}</th>`).join("");
   const sections = SETS.map(
-    (s) => `<section><h2>${esc(s.en)}</h2><table><caption>${esc(s.en)}: ${esc(lead)}</caption><thead><tr><th scope="col">Activity</th>${head}</tr></thead><tbody>${ACTIVITIES.map(
-      (a) =>
-        `<tr><th scope="row">${esc(a.en)}</th>${VV_LEVELS.map((l) => `<td><a href="${esc(href(s.id, a.id, l))}">${esc(a.en)}, ${esc(levelName(l)[0])}</a></td>`).join("")}</tr>`,
-    ).join("")}</tbody></table></section>`,
+    (s) =>
+      `<section><h2>${esc(s.en)}</h2><table><caption>${esc(s.en)}: ${esc(lead)}</caption><thead><tr><th scope="col">Activity</th>${head}</tr></thead><tbody>${ACTIVITIES.map(
+        (a) =>
+          `<tr><th scope="row">${esc(a.en)}</th>${VV_LEVELS.map((l) => `<td><a href="${esc(href(s.id, a.id, l))}">${esc(a.en)}, ${esc(levelName(l)[0])}</a></td>`).join("")}</tr>`,
+      ).join("")}</tbody></table></section>`,
   ).join("");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:60rem;margin:1.5rem auto;padding:0 1rem;color:#1b1f23}table{border-collapse:collapse;width:100%;margin:.5rem 0 1.5rem}th,td{border:1px solid #8a9199;padding:.5rem;text-align:left}a{color:#0b4f8a;display:inline-block;min-height:44px;line-height:44px}</style></head><body><main><h1>${esc(title)}</h1><p>${esc(lead)}</p>${sections}</main></body></html>`;
 }
