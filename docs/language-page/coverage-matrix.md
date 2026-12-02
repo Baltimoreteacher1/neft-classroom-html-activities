@@ -11,28 +11,28 @@ names a content area in the vocabulary. Other tags are free-text can-do statemen
 ## Coverage by band
 | Band | Activities | With a Key Language Use | With a content area | With both |
 | --- | --- | --- | --- | --- |
-| gK | 39 | 4 (10.3%) | 4 (10.3%) | 4 |
-| g1 | 63 | 6 (9.5%) | 4 (6.3%) | 4 |
-| g2-3 | 94 | 11 (11.7%) | 4 (4.3%) | 4 |
+| gK | 43 | 8 (18.6%) | 8 (18.6%) | 8 |
+| g1 | 67 | 10 (14.9%) | 8 (11.9%) | 8 |
+| g2-3 | 98 | 15 (15.3%) | 8 (8.2%) | 8 |
 | g3-5 | 302 | 268 (88.7%) | 170 (56.3%) | 170 |
 | g6-8 | 482 | 152 (31.5%) | 19 (3.9%) | 19 |
-| **All** | **980** | **441 (45%)** | **201 (20.5%)** | **201** |
+| **All** | **992** | **453 (45.7%)** | **213 (21.5%)** | **213** |
 
 ## Key Language Use balance (activities tagged, by band)
 | Band | Narrate | Inform | Explain | Argue |
 | --- | --- | --- | --- | --- |
-| gK | 0 | 4 | 0 | 0 |
-| g1 | 0 | 3 | 3 | 0 |
-| g2-3 | 1 | 1 | 9 | 0 |
+| gK | 0 | 8 | 0 | 0 |
+| g1 | 0 | 6 | 4 | 0 |
+| g2-3 | 1 | 3 | 11 | 0 |
 | g3-5 | 44 | 84 | 94 | 47 |
 | g6-8 | 13 | 40 | 76 | 25 |
 
 ## Activities by domain
 | Band | Listening | Speaking | Reading | Writing | Model-Test |
 | --- | --- | --- | --- | --- | --- |
-| gK | 10 | 10 | 10 | 9 | 0 |
-| g1 | 17 | 15 | 16 | 15 | 0 |
-| g2-3 | 24 | 23 | 24 | 23 | 0 |
+| gK | 11 | 11 | 11 | 10 | 0 |
+| g1 | 18 | 16 | 17 | 16 | 0 |
+| g2-3 | 25 | 24 | 25 | 24 | 0 |
 | g3-5 | 79 | 70 | 82 | 71 | 0 |
 | g6-8 | 122 | 114 | 78 | 117 | 51 |
 

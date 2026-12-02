@@ -453,6 +453,39 @@ const listening = {
         "Language for Social Studies",
       ],
     },
+    {
+      id: "g23-l-b-winter-clues",
+      level: "B",
+      title: "Which Season Is It?",
+      skill: "Listening for clues to name a season",
+      scene: "snow-day",
+      dir: ["Listen to the clues. Tap the season.", "Escucha las pistas. Toca la estación."],
+      script:
+        "Ben puts on a warm coat and a hat. The air is cold. Snow covers the ground. Ben builds a snowman with his sister.",
+      q: ["Which season is it?", "¿Qué estación es?"],
+      options: [
+        ["a", "summer", "☀️"],
+        ["b", "winter", "❄️"],
+        ["c", "spring", "🌷"],
+      ],
+      answer: "b",
+      vocab: [
+        v(
+          "season",
+          "one of the four parts of a year",
+          "estación: una de las cuatro partes del año",
+        ),
+        v("winter", "the coldest season of the year", "invierno: la estación más fría del año"),
+      ],
+      frame: "It is ___ because the air is cold and there is snow.",
+      correct: "It is winter. The air is cold and snow covers the ground.",
+      distractorFeedback: {
+        a: "In summer the air is hot and there is no snow. Listen for the cold and the snow.",
+        c: "In spring the weather gets warmer and flowers grow. Listen for the cold and the snow.",
+      },
+      hint: "Listen for the cold air and the snow.",
+      wida: ["Explain: use clues from a story to name the season", "Language for Science"],
+    },
   ],
 };
 
@@ -935,6 +968,41 @@ const reading = {
       hint: "Reread the last sentence.",
       wida: ["Inform: find the meaning of a map symbol in a text", "Language for Social Studies"],
     },
+    {
+      id: "g23-r-b-living-things",
+      level: "B",
+      title: "Living or Not Living?",
+      skill: "Reading to sort living and nonliving things",
+      scene: "pond-life",
+      dir: [
+        "Read about the pond. Tap the one that is not a living thing.",
+        "Lee sobre el estanque. Toca lo que no es un ser vivo.",
+      ],
+      passage: [
+        "A duck swims and eats. A frog jumps and grows. A fish swims in the water.",
+        "All of them are living things. Living things need water. They grow and change.",
+        "A rock is not a living thing. It does not grow or change.",
+      ],
+      q: ["Which one is not a living thing?", "¿Cuál no es un ser vivo?"],
+      options: [
+        ["a", "duck", "🦆"],
+        ["b", "frog", "🐸"],
+        ["c", "rock", "🪨"],
+      ],
+      answer: "c",
+      vocab: [
+        v("living thing", "something that grows and changes", "ser vivo: algo que crece y cambia"),
+        v("rock", "a hard piece of stone", "roca: pedazo duro de piedra"),
+      ],
+      frame: "A ___ is not a living thing because it does not grow.",
+      correct: "A rock is not a living thing. It does not grow or change.",
+      distractorFeedback: {
+        a: "A duck grows and changes, so it is a living thing. Reread the last sentence.",
+        b: "A frog grows and changes, so it is a living thing. Reread the last sentence.",
+      },
+      hint: "Reread the last sentence. Which one does not grow or change?",
+      wida: ["Inform: sort living and nonliving things using a text", "Language for Science"],
+    },
   ],
 };
 
@@ -1300,6 +1368,31 @@ const speaking = {
       frame: "The market helps because ___.",
       correct: "You told what people do at the market and why it helps the neighborhood.",
       wida: ["Explain: tell how a place helps a neighborhood", "Language for Social Studies"],
+    },
+    {
+      id: "g23-s-b-kite-forces",
+      level: "B",
+      taskLevel: 3,
+      title: "What Moves the Kite?",
+      skill: "Telling how a push and a pull make things move",
+      scene: "wind-kite",
+      dir: [
+        "Look at the windy day. Tell how the wind and the child move the kite. Use push or pull.",
+        "Mira el día con viento. Di cómo el viento y la niña mueven la cometa. Usa push o pull.",
+      ],
+      q: ["What moves the kite?", "¿Qué mueve la cometa?"],
+      model: [
+        "Dev, age 8",
+        "The wind pushes the kite up in the sky. The child pulls the string to hold it. The wind also pushes the tree, so it bends.",
+      ],
+      sayFor: ["I told what the wind does.", "I used push or pull.", "I told what the child does."],
+      vocab: [
+        v("force", "a push or a pull", "fuerza: un empujón o un jalón"),
+        v("wind", "air that moves", "viento: aire que se mueve"),
+      ],
+      frame: "The wind ___ the kite, and the child ___ the string.",
+      correct: "You told how the wind and the child make the kite move.",
+      wida: ["Explain: tell how a push and a pull make something move", "Language for Science"],
     },
   ],
 };
@@ -1719,6 +1812,52 @@ const writing = {
         C: "Adds a second reason after the word and.",
       },
       wida: ["Explain: tell a rule and give a reason for it", "Language for Social Studies"],
+    },
+    {
+      id: "g23-w-b-day-night",
+      level: "B",
+      title: "Day and Night Sky",
+      skill: "Writing about what we see in the sky at night and in the day",
+      scene: "night-moon",
+      dir: [
+        "Print your page. Write two sentences. Tell what we see in the sky at night and in the day.",
+        "Imprime tu página. Escribe dos oraciones. Cuenta qué vemos en el cielo de noche y de día.",
+      ],
+      q: [
+        "What do we see in the sky at night? What do we see in the day?",
+        "¿Qué vemos en el cielo de noche? ¿Qué vemos de día?",
+      ],
+      bank: ["sun", "moon", "stars", "day", "night", "bright"],
+      writeFor: ["I told what we see at night.", "I told what we see in the day."],
+      lines: 4,
+      vocab: [
+        v(
+          "moon",
+          "the round light we see in the night sky",
+          "luna: la luz redonda que vemos en el cielo de noche",
+        ),
+        v(
+          "stars",
+          "tiny bright lights in the night sky",
+          "estrellas: lucecitas brillantes en el cielo de noche",
+        ),
+      ],
+      frame: "At night we see ___. In the day we see ___.",
+      correct: "Your writing tells what we see in the sky at night and in the day.",
+      models: {
+        A: "At night I see the moon.",
+        B: "At night we see the moon and stars. In the day we see the sun.",
+        C: "At night we see the moon and stars. In the day we see the sun, and it gives us light.",
+      },
+      modelNotes: {
+        A: "One sentence about the night sky, using words from the bank.",
+        B: "Uses the frame twice: night, then day.",
+        C: "Adds a detail: the sun gives us light.",
+      },
+      wida: [
+        "Inform: write about what we see in the sky at night and in the day",
+        "Language for Science",
+      ],
     },
   ],
 };

@@ -115,6 +115,12 @@ export default {
    "level": "B",
    "answer": "a"
   },
+  "g1-r-b-sun-gives": {
+   "band": "1",
+   "domain": "Reading",
+   "level": "B",
+   "answer": "a"
+  },
   "g1-r-c-leaves-job": {
    "band": "1",
    "domain": "Reading",
@@ -192,6 +198,12 @@ export default {
    "domain": "Reading",
    "level": "B",
    "answer": "a"
+  },
+  "g23-r-b-living-things": {
+   "band": "2-3",
+   "domain": "Reading",
+   "level": "B",
+   "answer": "c"
   },
   "g23-r-b-map-key": {
    "band": "2-3",
@@ -368,6 +380,12 @@ export default {
    "answer": "c"
   },
   "gk-r-b-line-up-door": {
+   "band": "K",
+   "domain": "Reading",
+   "level": "B",
+   "answer": "a"
+  },
+  "gk-r-b-plant-water": {
    "band": "K",
    "domain": "Reading",
    "level": "B",

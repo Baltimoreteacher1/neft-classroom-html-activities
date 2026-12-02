@@ -395,6 +395,38 @@ const listening = {
       hint: "Listen for what Sam did in the hall.",
       wida: ["Inform: identify a class rule from a short story", "Language for Social Studies"],
     },
+    {
+      id: "g1-l-b-swing-push",
+      level: "B",
+      title: "Push and Pull at the Playground",
+      skill: "Listening for what a push does",
+      scene: "playground",
+      dir: [
+        "Listen to the story. Tap what makes the swing move away from Leo.",
+        "Escucha el cuento. Toca lo que hace que el columpio se aleje de Leo.",
+      ],
+      script:
+        "Leo is at the playground. He pushes the swing, and the swing moves away from him. Then Leo pulls the swing back toward him. A push moves something away. A pull moves something closer.",
+      q: ["What makes the swing move away from Leo?", "¿Qué hace que el columpio se aleje de Leo?"],
+      options: [
+        ["a", "a push", "➡️"],
+        ["b", "a pull", "⬅️"],
+        ["c", "a song", "🎵"],
+      ],
+      answer: "a",
+      vocab: [
+        v("push", "to move something away from you", "empujar: mover algo lejos de ti"),
+        v("pull", "to move something closer to you", "jalar: mover algo hacia ti"),
+      ],
+      frame: "A ___ moves the swing away.",
+      correct: "A push moves the swing away from Leo. A pull brings it closer.",
+      distractorFeedback: {
+        b: "A pull brings the swing closer. Listen for what moves it away.",
+        c: "A song does not move the swing. Listen for what Leo does with his hands.",
+      },
+      hint: "Listen for the word that means the swing moves away.",
+      wida: ["Explain: tell what a push does", "Language for Science"],
+    },
   ],
 };
 
@@ -763,6 +795,44 @@ const reading = {
         "Language for Social Studies",
       ],
     },
+    {
+      id: "g1-r-b-sun-gives",
+      level: "B",
+      title: "The Sun in the Day",
+      skill: "Reading to find what the sun gives us",
+      dir: [
+        "Read the sentences. Tap what the sun gives us.",
+        "Lee las oraciones. Toca lo que nos da el sol.",
+      ],
+      passage: [
+        "In the day, the sun is up.",
+        "The sun gives us light and heat.",
+        "At night, the sun is not in our sky. It is dark.",
+      ],
+      q: ["What does the sun give us?", "¿Qué nos da el sol?"],
+      options: [
+        ["a", "light and heat", "☀️"],
+        ["b", "rain and snow", "🌧️"],
+        ["c", "food and milk", "🥛"],
+      ],
+      answer: "a",
+      vocab: [
+        v(
+          "sun",
+          "the bright star that gives the Earth light and heat",
+          "sol: la estrella brillante que da luz y calor a la Tierra",
+        ),
+        v("heat", "what makes things warm", "calor: lo que hace que las cosas estén tibias"),
+      ],
+      frame: "The sun gives us ___ and heat.",
+      correct: "The sun gives us light and heat.",
+      distractorFeedback: {
+        b: "The text does not say the sun gives rain or snow. Read the second sentence again.",
+        c: "The text does not say the sun gives food or milk. Read the second sentence again.",
+      },
+      hint: "Read the second sentence. What does the sun give?",
+      wida: ["Inform: find what the sun gives in a short science text", "Language for Science"],
+    },
   ],
 };
 
@@ -1019,6 +1089,36 @@ const speaking = {
         "Inform: describe what a community worker does and why",
         "Language for Social Studies",
       ],
+    },
+    {
+      id: "g1-s-b-cow-needs",
+      level: "B",
+      taskLevel: 3,
+      title: "What Does the Cow Need?",
+      skill: "Telling what an animal needs to live",
+      scene: "farm-friends",
+      dir: [
+        "Look at the farm. Tell what the cow needs to live.",
+        "Mira la granja. Di qué necesita la vaca para vivir.",
+      ],
+      q: ["What does the cow need?", "¿Qué necesita la vaca?"],
+      model: ["Ben, age 6", "The cow needs food and water. The barn is its home."],
+      sayFor: ["I told one thing the cow needs.", "I used the word needs."],
+      vocab: [
+        v(
+          "need",
+          "to have to have something to live and grow",
+          "necesitar: tener que tener algo para vivir y crecer",
+        ),
+        v(
+          "barn",
+          "a building where farm animals stay",
+          "establo: edificio donde se quedan los animales de la granja",
+        ),
+      ],
+      frame: "The cow needs ___.",
+      correct: "You told what the cow needs.",
+      wida: ["Inform: tell what an animal needs", "Language for Science"],
     },
   ],
 };
@@ -1287,6 +1387,45 @@ const writing = {
         C: "Adds who is helped and why: people get well.",
       },
       wida: ["Inform: write a sentence about a community helper", "Language for Social Studies"],
+    },
+    {
+      id: "g1-w-b-senses-sentence",
+      level: "B",
+      title: "My Five Senses",
+      skill: "Writing a sentence about a sense and a body part",
+      scene: "garden",
+      dir: [
+        "Print your page. Write a sentence about what you can do with a body part.",
+        "Imprime tu página. Escribe una oración sobre lo que puedes hacer con una parte del cuerpo.",
+      ],
+      q: [
+        "What can you do with your eyes, ears or nose?",
+        "¿Qué puedes hacer con los ojos, las orejas o la nariz?",
+      ],
+      bank: ["see", "hear", "smell", "eyes", "ears", "nose"],
+      writeFor: ["I named a body part.", "I told what it does."],
+      lines: 3,
+      vocab: [
+        v(
+          "sense",
+          "a way your body learns about things",
+          "sentido: manera en que tu cuerpo conoce las cosas",
+        ),
+        v("nose", "the part of your face that smells", "nariz: parte de la cara que huele"),
+      ],
+      frame: "I ___ with my ___.",
+      correct: "Your sentence names a body part and what it does.",
+      models: {
+        A: "I see with my eyes.",
+        B: "I see the plants with my eyes.",
+        C: "I see the plants with my eyes. I hear the water with my ears.",
+      },
+      modelNotes: {
+        A: "Uses the frame with words from the word bank.",
+        B: "Adds what the child sees: the plants.",
+        C: "Two senses in two sentences, each with a body part.",
+      },
+      wida: ["Inform: write a sentence about a sense and a body part", "Language for Science"],
     },
   ],
 };

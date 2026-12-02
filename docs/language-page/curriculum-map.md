@@ -20,7 +20,7 @@ The 6–8 band includes its Model-Test items, which carry no sentence frames or 
 | 7 | 20 units, 200 words | 8 units (band 6–8) |
 | 8 | 20 units, 200 words | 8 units (band 6–8) |
 
-Phonics path: 15 units (`content/reading-path/phonics-scope.json`). Activity bank: 980 activities in five bands (K, 1, 2–3, 3–5, 6–8; bands overlap at grade 3).
+Phonics path: 15 units (`content/reading-path/phonics-scope.json`). Activity bank: 992 activities in five bands (K, 1, 2–3, 3–5, 6–8; bands overlap at grade 3).
 
 ## Thematic units
 | Band | Units | Lessons | Minutes | Units (English titles) |
@@ -31,21 +31,21 @@ Phonics path: 15 units (`content/reading-path/phonics-scope.json`). Activity ban
 ## Parity across bands (share of activities with each feature)
 | Band | Activities | Spanish directions | Sentence frames | Vocabulary | Listen-for cues (Listening only) | Picture with alt | WIDA tag | In a thematic unit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| K | 39 | 100% | 100% | 100% | 0% | 0% | 100% | 0% |
-| 1 | 63 | 100% | 100% | 100% | 0% | 0% | 100% | 0% |
-| 2–3 | 94 | 100% | 100% | 100% | 0% | 0% | 100% | 0% |
+| K | 43 | 100% | 100% | 100% | 0% | 0% | 100% | 0% |
+| 1 | 67 | 100% | 100% | 100% | 0% | 0% | 100% | 0% |
+| 2–3 | 98 | 100% | 100% | 100% | 0% | 0% | 100% | 0% |
 | 3–5 | 302 | 100% | 100% | 100% | 100% | 20.9% | 100% | 19.5% |
 | 6–8 | 482 | 100% | 96.3% | 96.3% | 96.7% | 3.7% | 100% | 11.6% |
 
 ## Differences between bands (some are by design; none is hidden)
-- Band K (39 activities) has no thematic units, so no activity in it is placed in a unit.
-- Band K: none of its 39 activities has a `picture` field with alt text (the early studios draw their own scenes).
-- Band K: none of its 10 Listening activities has listen-for cues (these bands use their own `hint` and `support` fields; whether to add cues is a curriculum decision).
-- Band 1 (63 activities) has no thematic units, so no activity in it is placed in a unit.
-- Band 1: none of its 63 activities has a `picture` field with alt text (the early studios draw their own scenes).
-- Band 1: none of its 17 Listening activities has listen-for cues (these bands use their own `hint` and `support` fields; whether to add cues is a curriculum decision).
-- Band 2–3 (94 activities) has no thematic units, so no activity in it is placed in a unit.
-- Band 2–3: none of its 94 activities has a `picture` field with alt text (the early studios draw their own scenes).
-- Band 2–3: none of its 24 Listening activities has listen-for cues (these bands use their own `hint` and `support` fields; whether to add cues is a curriculum decision).
+- Band K (43 activities) has no thematic units, so no activity in it is placed in a unit.
+- Band K: none of its 43 activities has a `picture` field with alt text (the early studios draw their own scenes).
+- Band K: none of its 11 Listening activities has listen-for cues (these bands use their own `hint` and `support` fields; whether to add cues is a curriculum decision).
+- Band 1 (67 activities) has no thematic units, so no activity in it is placed in a unit.
+- Band 1: none of its 67 activities has a `picture` field with alt text (the early studios draw their own scenes).
+- Band 1: none of its 18 Listening activities has listen-for cues (these bands use their own `hint` and `support` fields; whether to add cues is a curriculum decision).
+- Band 2–3 (98 activities) has no thematic units, so no activity in it is placed in a unit.
+- Band 2–3: none of its 98 activities has a `picture` field with alt text (the early studios draw their own scenes).
+- Band 2–3: none of its 25 Listening activities has listen-for cues (these bands use their own `hint` and `support` fields; whether to add cues is a curriculum decision).
 - Band 3–5: only 19.5% of activities are placed in a thematic unit (59 of 302); the rest are reached by browsing.
 - Band 6–8: only 11.6% of activities are placed in a thematic unit (56 of 482); the rest are reached by browsing.

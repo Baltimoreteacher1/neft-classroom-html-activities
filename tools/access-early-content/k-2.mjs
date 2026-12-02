@@ -257,6 +257,37 @@ const listening = {
         "Language for Social Studies",
       ],
     },
+    {
+      id: "gk-l-a-hear-ears",
+      level: "A",
+      title: "What Do We Hear With?",
+      skill: "Listening for a body part and what it does",
+      teacher: GROWN,
+      dir: [
+        "Listen. Point to the part of the body that hears.",
+        "Escucha. Señala la parte del cuerpo que oye.",
+      ],
+      script: "Pip hears a bell. Ding, ding! Pip hears with her ears. Ears help us hear.",
+      q: ["What do we hear with?", "¿Con qué oímos?"],
+      options: [
+        ["a", "ears", "👂"],
+        ["b", "eyes", "👀"],
+        ["c", "nose", "👃"],
+      ],
+      answer: "a",
+      vocab: [
+        v("ear", "the part of your body that hears", "oreja: parte del cuerpo con la que oyes"),
+        v("hear", "to take in sounds", "oír: recibir sonidos"),
+      ],
+      frame: "We hear with our ___.",
+      correct: "We hear with our ears.",
+      distractorFeedback: {
+        b: "Eyes help us see. Listen for what helps us hear.",
+        c: "A nose helps us smell. Listen for what helps us hear.",
+      },
+      hint: "Listen for the part of the body that hears.",
+      wida: ["Inform: name a body part by what it does", "Language for Science"],
+    },
   ],
 };
 
@@ -536,6 +567,42 @@ const reading = {
       hint: "The sign says STOP. What do you do?",
       wida: ["Inform: read a safety sign and tell what it means", "Language for Social Studies"],
     },
+    {
+      id: "gk-r-b-plant-water",
+      level: "B",
+      title: "A Plant Needs Water",
+      skill: "Reading a sentence about what a plant needs",
+      scene: "seed-water",
+      teacher: GROWN,
+      dir: [
+        "Read the sentence. Tap what the plant needs.",
+        "Lee la oración. Toca lo que necesita la planta.",
+      ],
+      passage: ["A plant needs water."],
+      q: ["What does a plant need?", "¿Qué necesita una planta?"],
+      options: [
+        ["a", "water", "💧"],
+        ["b", "a shoe", "👟"],
+        ["c", "a ball", "⚽"],
+      ],
+      answer: "a",
+      vocab: [
+        v("plant", "a living thing that grows in soil", "planta: ser vivo que crece en la tierra"),
+        v(
+          "water",
+          "the clear liquid that plants and animals need",
+          "agua: líquido claro que necesitan las plantas y los animales",
+        ),
+      ],
+      frame: "A plant needs ___.",
+      correct: "A plant needs water.",
+      distractorFeedback: {
+        b: "A shoe is not something a plant needs. Read the last word.",
+        c: "A ball is for playing. A plant does not need it. Read the last word.",
+      },
+      hint: "Point to the last word. It tells what the plant needs.",
+      wida: ["Inform: read a sentence about what a plant needs", "Language for Science"],
+    },
   ],
 };
 
@@ -744,6 +811,29 @@ const speaking = {
       correct: "You named a community helper.",
       wida: ["Inform: name a community helper in a picture", "Language for Social Studies"],
     },
+    {
+      id: "gk-s-a-fish-home",
+      level: "A",
+      taskLevel: 1,
+      title: "Where Does the Fish Live?",
+      skill: "Telling where an animal lives",
+      scene: "pond-life",
+      teacher: GROWN,
+      dir: [
+        "Look at the pond. Say where the fish lives.",
+        "Mira el estanque. Di dónde vive el pez.",
+      ],
+      q: ["Where does the fish live?", "¿Dónde vive el pez?"],
+      model: ["Omar, age 5", "In the water!"],
+      sayFor: ["I said where the fish lives.", "I looked at the picture."],
+      vocab: [
+        v("pond", "a small place with water", "estanque: lugar pequeño con agua"),
+        v("live", "to have your home in a place", "vivir: tener tu casa en un lugar"),
+      ],
+      frame: "The fish lives in the ___.",
+      correct: "You told where the fish lives.",
+      wida: ["Inform: tell where an animal lives in a picture", "Language for Science"],
+    },
   ],
 };
 
@@ -924,6 +1014,33 @@ const writing = {
       frame: "teacher",
       correct: "You drew a helper and copied a word.",
       wida: ["Inform: label a drawing of a community helper", "Language for Social Studies"],
+    },
+    {
+      id: "gk-w-a-plant-label",
+      level: "A",
+      title: "Draw a Plant",
+      skill: "Drawing a plant and copying a word for one part",
+      scene: "plant-parts",
+      teacher: GROWN,
+      dir: [
+        "Print your page. Draw a plant. Copy one word.",
+        "Imprime tu página. Dibuja una planta. Copia una palabra.",
+      ],
+      q: ["Draw a plant and copy a word.", "Dibuja una planta y copia una palabra."],
+      bank: ["leaf", "stem", "root"],
+      writeFor: ["I drew a plant.", "I copied one word."],
+      lines: 2,
+      vocab: [
+        v("leaf", "the flat green part of a plant", "hoja: parte verde y plana de una planta"),
+        v(
+          "root",
+          "the part of a plant under the ground",
+          "raíz: parte de la planta que está bajo la tierra",
+        ),
+      ],
+      frame: "leaf",
+      correct: "You drew a plant and copied a word.",
+      wida: ["Inform: label a drawing of a plant", "Language for Science"],
     },
   ],
 };
