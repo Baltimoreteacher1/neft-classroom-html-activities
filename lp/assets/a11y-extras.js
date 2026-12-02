@@ -25,15 +25,66 @@
       })[0] || null
     );
   }
+  // Recorded voice: pre-rendered clips (assets/tts/), an opt-in choice in the voice list. The player is a module, loaded
+  // only when that choice is saved; a passage with no clip is read by the device voice below, as it always was.
+  var clips = null;
+  function clipPlayer() {
+    clips =
+      clips ||
+      import("/assets/tts/clip-player.js").catch(function () {
+        return null;
+      });
+    return clips;
+  }
+  function recordedChosen(lang) {
+    var p = A.get();
+    return (lang === "es" ? p.voiceEs : p.voice) === "recorded";
+  }
+  // Start reading the player in ahead of the first tap, so the clip can begin inside it.
+  if (recordedChosen("en") || recordedChosen("es")) clipPlayer();
+  A.subscribe(function (p, changed) {
+    if (changed.indexOf("voice") > -1 || changed.indexOf("voiceEs") > -1) {
+      if (recordedChosen("en") || recordedChosen("es")) clipPlayer();
+    }
+  });
+  function stopClips() {
+    if (clips)
+      clips.then(function (m) {
+        if (m) m.stopRecorded();
+      });
+  }
+
   /**
-   * Speak one passage with the saved voice and speed. opts: lang ("en" | "es"), rate, onStart, onEnd.
+   * Speak one passage with the saved voice and speed. opts: lang ("en" | "es"), rate, onStart, onEnd, onWord.
    * Resolves when the passage ends or is stopped. Some devices never fire "end" (no voices installed, a stalled
    * engine), so a timer settles it; a button can never stay stuck on "Stop".
    */
   function speak(text, opts) {
     opts = opts || {};
-    if (!synth || !text) return Promise.resolve(false);
+    if (!text) return Promise.resolve(false);
     var lang = opts.lang === "es" ? "es" : "en";
+    if (!recordedChosen(lang)) {
+      stopClips();
+      return speakDevice(text, opts, lang);
+    }
+    return clipPlayer().then(function (m) {
+      if (!m) return speakDevice(text, opts, lang);
+      return m
+        .playClipAsync(text, {
+          lang: lang === "es" ? "es-US" : "en-US",
+          rate: opts.rate || A.get().rate,
+          onStart: opts.onStart,
+          onWord: opts.onWord,
+        })
+        .then(function (outcome) {
+          if (outcome === "missing") return speakDevice(text, opts, lang);
+          if (opts.onEnd) opts.onEnd();
+          return true;
+        });
+    });
+  }
+  function speakDevice(text, opts, lang) {
+    if (!synth) return Promise.resolve(false);
     synth.cancel();
     return new Promise(function (resolve) {
       var u = new SpeechSynthesisUtterance(text);
@@ -81,6 +132,7 @@
   A.supported = !!synth;
   A.stopSpeaking = function () {
     stopped = true;
+    stopClips();
     if (synth) synth.cancel();
   };
 

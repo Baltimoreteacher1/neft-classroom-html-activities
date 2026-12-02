@@ -1,0 +1,63 @@
+// assets/tts/clip-index.js and the committed assets/tts/clip-index.json: the player's "does this clip exist"
+// answer. A false "no" would silently turn Recorded voice off for that text; a false "yes" costs one 404.
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { buildBits, indexFrom } from "../../assets/tts/clip-index.js";
+import { INDEX_FILE } from "./build-clip-index.mjs";
+import { MANIFEST_PATH } from "./extract-tts-manifest.mjs";
+
+const doc = JSON.parse(readFileSync(INDEX_FILE, "utf8"));
+const has = indexFrom(doc);
+const manifest = JSON.parse(readFileSync(MANIFEST_PATH, "utf8"));
+const random = () => randomBytes(16).toString("hex");
+
+test("a filter built from keys has every one of them and almost nothing else", () => {
+  const keys = Array.from({ length: 5000 }, random);
+  const { bits, count, bytes } = buildBits(keys);
+  const lookup = indexFrom({
+    v: 1,
+    k: 8,
+    bits,
+    count,
+    b64: Buffer.from(bytes).toString("base64"),
+  });
+  assert.ok(keys.every(lookup), "no false negatives");
+  let wrong = 0;
+  for (let i = 0; i < 20000; i++) if (lookup(random())) wrong++;
+  assert.ok(wrong / 20000 < 0.01, `false positives ${wrong}/20000`);
+  assert.equal(lookup("not a key"), false);
+  assert.throws(() => buildBits(["nope"]), /not a clip key/);
+});
+
+test("keys whose hex digits are high (negative as signed 32-bit) are found too", () => {
+  const keys = ["ffffffffffffffff0000000000000000", "8000000180000001ffffffffffffffff"];
+  const { bits, count, bytes } = buildBits(keys);
+  const lookup = indexFrom({ v: 1, k: 8, bits, count, b64: Buffer.from(bytes).toString("base64") });
+  assert.ok(keys.every(lookup));
+});
+
+test("an unusable document is not an index", () => {
+  assert.equal(indexFrom(null), null);
+  assert.equal(indexFrom({ v: 2, k: 8, bits: 8, b64: "AA==" }), null);
+  assert.equal(indexFrom({ v: 1, k: 8, bits: 16, b64: "AA==" }), null, "length must match bits");
+});
+
+test("the committed index is well formed, small, and covers the manifest it was rendered from", () => {
+  assert.ok(has, "clip-index.json decodes");
+  assert.ok(JSON.stringify(doc).length < 120_000, "stays small enough to load on demand");
+  const keys = [
+    ...manifest.clips.map((c) => c.key),
+    ...manifest.dialogues.flatMap((d) => [d.key, ...d.turns.map((t) => t.key)]),
+  ];
+  const covered = keys.filter(has).length;
+  // Text added since the last render has no clip yet; everything rendered before is in.
+  assert.ok(
+    covered / keys.length >= 0.95,
+    `index covers ${covered} of ${keys.length} manifest keys`,
+  );
+  let wrong = 0;
+  for (let i = 0; i < 20000; i++) if (has(random())) wrong++;
+  assert.ok(wrong / 20000 < 0.01, `false positives ${wrong}/20000`);
+});

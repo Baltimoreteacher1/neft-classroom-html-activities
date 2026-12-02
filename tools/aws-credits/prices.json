@@ -1,0 +1,87 @@
+{
+  "_doc": "Unit prices for the one-time AWS credits batch (tools/aws-credits/spend-guard.mjs). Fill on the day of the run from the live pricing page or the Price List API (aws pricing get-products --region us-east-1). status 'pending' blocks every runner that needs the entry. Never use remembered prices.",
+  "region": "us-east-2",
+  "prices": {
+    "polly.neural": {
+      "unit": "character",
+      "usdPerUnit": 0.000016,
+      "status": "verified",
+      "source": "https://aws.amazon.com/polly/pricing/",
+      "date": "2026-11-27",
+      "note": "$16.00 per 1M characters; speech-marks requests billed the same"
+    },
+    "polly.generative": {
+      "unit": "character",
+      "usdPerUnit": 0.00003,
+      "status": "verified",
+      "source": "https://aws.amazon.com/polly/pricing/",
+      "date": "2026-11-27",
+      "note": "$30.00 per 1M characters; speech requests only (no speech marks). us-east-2 availability unconfirmed"
+    },
+    "polly.long-form": {
+      "unit": "character",
+      "usdPerUnit": 0.0001,
+      "status": "verified",
+      "source": "https://aws.amazon.com/polly/pricing/",
+      "date": "2026-11-27",
+      "note": "$100.00 per 1M characters. us-east-2 availability unconfirmed"
+    },
+    "polly.standard": {
+      "unit": "character",
+      "usdPerUnit": 0.000004,
+      "status": "verified",
+      "source": "https://aws.amazon.com/polly/pricing/",
+      "date": "2026-11-27",
+      "note": "$4.00 per 1M characters"
+    },
+    "textract.analyze.layout-tables": {
+      "unit": "page",
+      "usdPerUnit": 0.015,
+      "status": "pending",
+      "source": "https://aws.amazon.com/textract/pricing/",
+      "date": "2026-11-27",
+      "note": "Page shows $0.015/page (Tables, Layout included) for us-west-2 only. Confirm us-east-2 with the Price List API before W6"
+    },
+    "textract.detect-text": {
+      "unit": "page",
+      "usdPerUnit": 0.0015,
+      "status": "pending",
+      "source": "https://aws.amazon.com/textract/pricing/",
+      "date": "2026-11-27",
+      "note": "us-west-2 figure; confirm us-east-2 with the Price List API"
+    },
+    "translate.standard": {
+      "unit": "character",
+      "usdPerUnit": 0.000015,
+      "status": "verified",
+      "source": "https://aws.amazon.com/translate/pricing/",
+      "date": "2026-11-27",
+      "note": "$15.00 per 1M characters, real-time and batch"
+    },
+    "comprehend.pii": {
+      "unit": "unit100chars",
+      "usdPerUnit": 0.0001,
+      "minUnitsPerRequest": 3,
+      "status": "verified",
+      "source": "https://aws.amazon.com/comprehend/pricing/",
+      "date": "2026-11-27",
+      "note": "1 unit = 100 characters, 3-unit minimum per request (price read from the page's worked example)"
+    },
+    "bedrock.nova-lite.input": {
+      "unit": "token",
+      "usdPerUnit": null,
+      "status": "pending",
+      "source": "aws pricing get-products --service-code AmazonBedrock --region us-east-1",
+      "date": null,
+      "note": "Pricing page tables render client-side; read from the Price List API after aws login"
+    },
+    "bedrock.nova-lite.output": {
+      "unit": "token",
+      "usdPerUnit": null,
+      "status": "pending",
+      "source": "aws pricing get-products --service-code AmazonBedrock --region us-east-1",
+      "date": null,
+      "note": "As above"
+    }
+  }
+}

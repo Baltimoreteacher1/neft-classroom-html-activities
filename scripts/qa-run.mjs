@@ -276,6 +276,12 @@ const COVERAGE = [
     /^(data\/data-map\.json$|about\/data-map\/|tools\/(validate-data-map|generate-data-map-page|data-map)(\.test)?\.mjs$|tools\/lib\/data-map-scan\.mjs$)/,
     ["validate:data-map", "validate:js-syntax", "check"],
   ],
+  // RECORDED VOICE (pre-rendered Polly clips): the key/player modules, the extract/render/upload tools, the spend
+  // guard and the /audio/ Pages Function. Their tests run in `test`; no generated page depends on them.
+  [
+    /^(assets\/tts\/|tools\/(tts|aws-credits)\/|functions\/audio\/)/,
+    ["test", "validate:js-syntax", "check"],
+  ],
   // PRACTICE / FAMILY / ASSIGNMENTS (PFA): the Pages-Function-rendered /lessons/<id>/practice, /family-guide,
   // /assignment pages and /practice-hub/. Before this rule a change here fell through to the broad `functions/`
   // rule (test + data-contracts) and never ran validate:pfa; a change to the bundle builder or the gate escalated

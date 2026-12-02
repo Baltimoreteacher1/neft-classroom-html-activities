@@ -45,6 +45,9 @@ const LAB_PREFIXES = [
   `${LEARNING_STUDIOS_BASE}/`,
   `${STUDIOS_APP_BASE}/`,
   "/assets/",
+  // Pre-rendered Recorded-voice clips (functions/audio/[name].js, R2): the player fetches them from the
+  // page's own origin, so the lab host must answer instead of redirecting to eduwonderlab.com.
+  "/audio/",
   "/data/",
   "/shared/",
   "/engine/",

@@ -32,8 +32,14 @@ test("voice: saved choice applies to speak(); explicit and automatic previews wi
   try {
     const speech = await import(`../access-practice-lab/src/speech.js?voice=${Date.now()}`);
     const names = (lang) => speech.getVoiceOptions(lang).map((o) => o.id);
-    assert.deepEqual(names("en"), ["default", "google-us", "samantha", "daniel"]);
-    assert.deepEqual(names("es"), ["default", "paulina"]);
+    // Recorded voice is an opt-in entry in every picker, right after Automatic.
+    assert.deepEqual(names("en"), ["default", "recorded", "google-us", "samantha", "daniel"]);
+    assert.deepEqual(names("es"), ["default", "recorded", "paulina"]);
+
+    // Chosen but unavailable (no clip, or this runtime cannot play audio): the device voice reads it.
+    saved = { voice: "recorded", voiceEs: "", rate: 0.9 };
+    await speech.speak("Hello, recorded fallback.");
+    assert.equal(spoken.at(-1).text, "Hello, recorded fallback.");
 
     saved = { voice: "daniel", voiceEs: "paulina", rate: 0.75 };
     await speech.speak("Hello");

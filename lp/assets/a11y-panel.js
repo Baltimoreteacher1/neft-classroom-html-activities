@@ -53,6 +53,10 @@
     voice: ["Voice (English)", "Voz (inglés)"],
     voiceEs: ["Voice (Spanish)", "Voz (español)"],
     auto: ["Automatic (best on this device)", "Automática (la mejor de este dispositivo)"],
+    recorded: [
+      "Recorded voice (same on every device, standard quality)",
+      "Voz grabada (igual en todos los dispositivos, calidad estándar)",
+    ],
     rate: ["Reading speed", "Velocidad de lectura"],
     hear: ["Hear a sample", "Escuchar una muestra"],
     readPage: ["Read this page aloud", "Leer esta página en voz alta"],
@@ -126,6 +130,11 @@
     var opts =
       '<option value="">' +
       esc(t("auto")) +
+      "</option>" +
+      '<option value="recorded"' +
+      (cur === "recorded" ? " selected" : "") +
+      ">" +
+      esc(t("recorded")) +
       "</option>" +
       voices
         .map(function (v) {

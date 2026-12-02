@@ -1,3 +1,6 @@
+import { playClip } from "../../assets/tts/clip-player.js";
+import { RECORDED_VOICE } from "../../assets/tts/tts-key.js";
+
 let _cachedVoices = [];
 
 function refreshVoices() {
@@ -179,10 +182,15 @@ export function makeUtterance(text, lang = "en-US", { rate = 0.92, localOnly = f
 
 export function speakText(text, lang = "en-US") {
   if (typeof window === "undefined" || !("speechSynthesis" in window) || !text) return;
-  try {
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(makeUtterance(text, lang));
-  } catch (_) {}
+  const device = () => {
+    try {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(makeUtterance(text, lang));
+    } catch (_) {}
+  };
+  // Recorded voice (the learner's choice in the picker below): the pre-rendered clip for exactly this
+  // text; with no clip, or the choice off, the device voice speaks as it always did.
+  playClip(text, { lang, rate: 0.92, fallback: device });
 }
 
 /**
@@ -220,6 +228,10 @@ export function mountVoicePicker() {
     auto.value = "";
     auto.textContent = "Automatic (best match)";
     select.append(auto);
+    const recorded = document.createElement("option");
+    recorded.value = RECORDED_VOICE;
+    recorded.textContent = "Recorded voice (same on every device, standard quality)";
+    select.append(recorded);
     for (const v of voices) {
       const opt = document.createElement("option");
       opt.value = v.name;

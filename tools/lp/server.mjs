@@ -7,6 +7,7 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { frontHeaders, frontRoute, isFrontPath } from "../../functions/_lib/lp-front.js";
+import { onRequest as audioRoute } from "../../functions/audio/[name].js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const TYPES = {
@@ -43,9 +44,31 @@ function resolveFile(urlPath) {
   return null;
 }
 
-export function startServer({ port = 4810 } = {}) {
-  const server = http.createServer((req, res) => {
+/** An R2-like bucket over a directory of rendered clips, so /audio/ runs the real Pages Function locally. */
+function directoryBucket(dir) {
+  return {
+    async get(key) {
+      const file = path.join(dir, key.replace(/^audio\//, ""));
+      if (!fs.existsSync(file)) return null;
+      const body = fs.readFileSync(file);
+      return { body, size: body.length, httpEtag: `"${body.length}"` };
+    },
+  };
+}
+
+/** audioDir: serve /audio/<key>.(mp3|marks.json|dialogue.json) from this folder through functions/audio. */
+export function startServer({ port = 4810, audioDir = "" } = {}) {
+  const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://localhost:${port}`);
+    if (audioDir && url.pathname.startsWith("/audio/")) {
+      const out = await audioRoute({
+        request: new Request(url, { method: req.method, headers: req.headers }),
+        env: { DOWNLOADS: directoryBucket(audioDir) },
+        params: { name: url.pathname.slice("/audio/".length) },
+      });
+      res.writeHead(out.status, Object.fromEntries(out.headers));
+      return res.end(Buffer.from(await out.arrayBuffer()));
+    }
     const route = isFrontPath(url.pathname) ? frontRoute(url.pathname) : { kind: "asset" };
     if (route.kind === "redirect") {
       res.writeHead(route.status, { Location: `${route.location}${url.search}` });

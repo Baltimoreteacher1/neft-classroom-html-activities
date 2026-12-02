@@ -1,3 +1,5 @@
+import { playClipAsync, playDialogueAsync, stopRecorded } from "../../assets/tts/clip-player.js";
+import { RECORDED_VOICE } from "../../assets/tts/tts-key.js";
 import { forPlayback } from "./audio-session.js";
 
 // Read-aloud with the browser's own voices (works offline on Chromebooks).
@@ -71,6 +73,9 @@ export function getVoiceOptions(lang = "en") {
   const suitable = matching.filter((v) => QUALITY.test(v.name || ""));
   return [
     { id: "default", name: "Normal", lang: lang === "en" ? "en-US" : lang, quality: true },
+    // Recorded voice: pre-rendered Amazon Polly clips, the same on every device. An opt-in choice here,
+    // never the default; any text without a clip is read by the device voice instead.
+    { id: RECORDED_VOICE, name: "Recorded voice", lang: lang === "en" ? "en-US" : lang, quality: true },
     ...suitable.map((v) => {
       let tag = "Standard";
       if (/natural|neural/i.test(v.name)) tag = "Natural";
@@ -171,7 +176,9 @@ export function speak(
   if (!canSpeak() || !list.length) return Promise.resolve(false);
   const token = {};
   current = token;
-  const voice = pickVoice(lang, { voiceURI: chosenVoice(voiceURI, lang), persona });
+  const wantedVoice = chosenVoice(voiceURI, lang);
+  const recorded = wantedVoice === RECORDED_VOICE;
+  const voice = pickVoice(lang, { voiceURI: wantedVoice, persona });
 
   return new Promise((resolve) => {
     let i = 0;
@@ -183,18 +190,13 @@ export function speak(
       resolve(completed);
     };
     token.finish = finish;
-    const next = () => {
-      if (current !== token) return finish(false);
-      if (i >= list.length) return finish(true);
-      const text = list[i];
+    const speakDevice = (text) => {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = lang;
       if (voice) u.voice = voice;
       u.rate = rate;
       u.pitch = pitch;
       u.volume = Math.min(1, Math.max(0, Number(volume)));
-
-      onSegment?.(i, text);
 
       if (onBoundary) {
         u.onboundary = (e) => {
@@ -223,6 +225,31 @@ export function speak(
       } catch {
         finish(false);
       }
+    };
+    const next = () => {
+      if (current !== token) return finish(false);
+      if (i >= list.length) return finish(true);
+      const text = list[i];
+      onSegment?.(i, text);
+      if (!recorded) return speakDevice(text);
+      // Recorded voice: the pre-rendered clip, with its speech marks as word boundaries; a segment with
+      // no clip (or one that cannot start) is read by the device voice, then the next segment tries again.
+      const at = i;
+      playClipAsync(text, {
+        lang,
+        rate,
+        recorded: true,
+        onWord: onBoundary
+          ? (start, end) =>
+              current === token &&
+              onBoundary({ index: at, charIndex: start, charLength: end - start, name: "word" })
+          : undefined,
+      }).then((outcome) => {
+        if (current !== token || outcome === "stopped") return finish(false);
+        if (outcome === "missing") return speakDevice(text);
+        i++;
+        setTimeout(next, 280);
+      });
     };
     // iOS drops a speak() issued in the same tick as cancel(); wait a beat only when something was cancelled.
     if (busy) setTimeout(next, 60);
@@ -266,6 +293,7 @@ export function speakDialogue(
 
   const token = {};
   current = token;
+  const recorded = voiceURI === RECORDED_VOICE || (!voiceURI && defaultVoiceFor(lang) === RECORDED_VOICE);
 
   return new Promise((resolve) => {
     let i = 0;
@@ -305,7 +333,19 @@ export function speakDialogue(
         finish(false);
       }
     };
-    next();
+    if (!recorded) return next();
+    // Recorded voice: one clip per speaker turn, a different voice per speaker (timing map from the
+    // renderer). No map, or a first clip that cannot start: the device voices read it as before.
+    playDialogueAsync(list, {
+      lang,
+      rate,
+      recorded: true,
+      onTurn: (n) => onLineChange?.(n, parsed[n]),
+    }).then((outcome) => {
+      if (current !== token) return finish(false);
+      if (outcome === "missing") return next();
+      finish(outcome === "ended");
+    });
   });
 }
 
@@ -358,6 +398,7 @@ export function playRecording(urls, { rate = 1 } = {}) {
 }
 
 export function stop() {
+  stopRecorded();
   const previous = current;
   current = null;
   // Some browsers cancel silently, without dispatching end/error events.

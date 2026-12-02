@@ -1,0 +1,498 @@
+{
+  "_doc": "Content fields that access-practice-lab speech code actually speaks (call sites mapped 2026-11-27). tier: core = spoken on the main paths; optional = spoken only in some activity types (rendered only if the budget allows). transforms mirror what the speech code does before speaking; see applyTransforms in extract-tts-manifest.mjs. kind:'html' sources read blocks of generated pages (extractHtmlBlocks).",
+  "sources": [
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/vocab-academy/g*/u*.json",
+      "fields": [
+        "words[].hw",
+        "words[].def",
+        "words[].ex"
+      ],
+      "lang": "en-US",
+      "note": "lessons/kinds/card.js, views/present.js, unit/spell.js, activities/types-*.js"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/vocab-academy/g*/u*.json",
+      "fields": [
+        "words[].cloze.s"
+      ],
+      "transforms": [
+        "blank"
+      ],
+      "lang": "en-US",
+      "note": "types-meaning.js:264, questions.js:130"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/vocab-academy/g*/u*.json",
+      "fields": [
+        "passage.paras"
+      ],
+      "transforms": [
+        "join"
+      ],
+      "lang": "en-US",
+      "note": "activities/render.js:46 (paragraphs joined)"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/vocab-academy/g*/u*.json",
+      "fields": [
+        "passage.paras[]"
+      ],
+      "transforms": [
+        "sentences"
+      ],
+      "lang": "en-US",
+      "note": "types-reading.js:33 sentence stems"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/vocab-academy/g*/u*.json",
+      "fields": [
+        "passage.qs[].q",
+        "passage.qs[].choices[]"
+      ],
+      "lang": "en-US",
+      "note": "types-reading.js:88, item-ui.js:358"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/vocab-academy/g*/u*.json",
+      "fields": [
+        "words[].es.gloss"
+      ],
+      "lang": "es-US",
+      "note": "views/word.js:240 data-say-es"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/vocab-academy/g*/readings/u*.json",
+      "fields": [
+        "reading.paras[]"
+      ],
+      "transforms": [
+        "sentences"
+      ],
+      "lang": "en-US",
+      "note": "vocab-academy/reading/tts.js:38 readAlongPlan"
+    },
+    {
+      "tier": "optional",
+      "glob": "access-practice-lab/content/vocab-academy/g*/u*.json",
+      "fields": [
+        "words[].ex2",
+        "words[].misuse.s"
+      ],
+      "lang": "en-US",
+      "note": "spoken only in some listen activity types"
+    },
+    {
+      "tier": "optional",
+      "glob": "access-practice-lab/content/vocab-academy/g*/u*.json",
+      "fields": [
+        "words[].cloze2.s"
+      ],
+      "transforms": [
+        "blank"
+      ],
+      "lang": "en-US",
+      "note": "second cloze, some activity types"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/g{K,1,2-3,3-5,6-8}/*.json",
+      "fields": [
+        "levels.*.activities[].directions",
+        "levels.*.activities[].prompt"
+      ],
+      "lang": "en-US",
+      "note": "views/activity.js:630/310/886"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/g{K,1,2-3,3-5,6-8}/*.json",
+      "fields": [
+        "levels.*.activities[].script"
+      ],
+      "transforms": [
+        "join",
+        "both"
+      ],
+      "lang": "en-US",
+      "note": "activity.js:276 whole script; learning.js:124 replay segments"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/g{K,1,2-3,3-5,6-8}/*.json",
+      "fields": [
+        "levels.*.activities[].passage"
+      ],
+      "transforms": [
+        "join",
+        "sentences"
+      ],
+      "lang": "en-US",
+      "note": "components.js:221 data-say per sentence"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/g{K,1,2-3,3-5,6-8}/*.json",
+      "fields": [
+        "levels.*.activities[].vocabulary[].0",
+        "levels.*.activities[].options[].text"
+      ],
+      "lang": "en-US",
+      "note": "components.js:503, class-quiz.js:95"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/g{K,1,2-3,3-5,6-8}/*.json",
+      "fields": [
+        "levels.*.activities[].vocabulary[].2"
+      ],
+      "transforms": [
+        "beforeColon"
+      ],
+      "lang": "es-US",
+      "note": "components.js:510 Spanish gloss"
+    },
+    {
+      "tier": "optional",
+      "glob": "access-practice-lab/content/g{K,1,2-3,3-5,6-8}/*.json",
+      "fields": [
+        "levels.*.activities[].models.A",
+        "levels.*.activities[].models.B",
+        "levels.*.activities[].models.C"
+      ],
+      "lang": "en-US",
+      "note": "components.js:435 model ladder only"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/es-guide.json",
+      "fields": [
+        "activities.*.directions"
+      ],
+      "lang": "es-US",
+      "note": "activity.js:638"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/reading-room/lessons.json",
+      "fields": [
+        "lessons[].paragraphs[].text"
+      ],
+      "lang": "en-US",
+      "note": "views/reading-room.js:934"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/reading-room/adventures.json",
+      "fields": [
+        "stories[].chapters[].paragraphs[]"
+      ],
+      "lang": "en-US",
+      "note": "reading-room.js:899"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/units/g*.json",
+      "fields": [
+        "units[].texts.anchor.on",
+        "units[].texts.s1.en",
+        "units[].texts.s2.en",
+        "units[].texts.s3.en",
+        "units[].texts.s4.en",
+        "units[].vocab[].term",
+        "units[].speaking[].model.en",
+        "units[].writing[].model.en",
+        "units[].task.speak.model.en",
+        "units[].task.write.model.en"
+      ],
+      "lang": "en-US",
+      "note": "units-lesson.js:148/118, units-task.js:64"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/units/g*.json",
+      "fields": [
+        "units[].texts.*.es",
+        "units[].vocab[].es"
+      ],
+      "lang": "es-US",
+      "note": "units-lesson.js:151/171"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/warmup-{early,upper}.json",
+      "fields": [
+        "tiers.*[].w",
+        "tiers.*[].ex",
+        "tiers.*[].clip"
+      ],
+      "lang": "en-US",
+      "note": "views/warmup.js:118/121/147"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/warmup-{early,upper}.json",
+      "fields": [
+        "tiers.*[].es"
+      ],
+      "lang": "es-US",
+      "note": "views/warmup.js:124"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/talk-table.json",
+      "fields": [
+        "bands.*.*[].q.0",
+        "bands.*.*[].words[].en"
+      ],
+      "lang": "en-US",
+      "note": "views/talk-table.js:57"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/talk-table.json",
+      "fields": [
+        "bands.*.*[].q.1"
+      ],
+      "lang": "es-US",
+      "note": "views/talk-table.js:64"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/choice-boards.json",
+      "fields": [
+        "bands.*.*.squares[].task.0",
+        "bands.*.*.squares[].listen",
+        "bands.*.*.squares[].read"
+      ],
+      "lang": "en-US",
+      "note": "views/choice-boards.js:138/146/166"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/choice-boards.json",
+      "fields": [
+        "bands.*.*.squares[].frame.0"
+      ],
+      "transforms": [
+        "blank"
+      ],
+      "lang": "en-US",
+      "note": "views/choice-boards.js:179"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/missions/*.json",
+      "fields": [
+        "sources.*.text"
+      ],
+      "lang": "en-US",
+      "note": "views/missions.js:463/475"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/studio/speaking.json",
+      "fields": [
+        "tasks[].prompt",
+        "tasks[].stimulus.turns[].text",
+        "tasks[].turns[].say",
+        "tasks[].stages.guided.model"
+      ],
+      "lang": "en-US",
+      "note": "speak.js:394/433/722"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/studio/writing.json",
+      "fields": [
+        "tasks[].prompt",
+        "tasks[].sources[].text"
+      ],
+      "lang": "en-US",
+      "note": "write.js:509/813"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/bank/*.json",
+      "fields": [
+        "stimuli[].script"
+      ],
+      "lang": "en-US",
+      "note": "acc/audio/listening.js:88"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/tests/*.json",
+      "fields": [
+        "sections[].items[].script",
+        "sections[].items[].questionAudio"
+      ],
+      "lang": "en-US",
+      "note": "test.js:302"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/glossary.json",
+      "fields": [
+        "terms[].term"
+      ],
+      "lang": "en-US",
+      "note": "glossary.js:116"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/glossary.json",
+      "fields": [
+        "terms[].es"
+      ],
+      "lang": "es-US",
+      "note": "glossary.js:130"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/packs/survival-vocabulary.json",
+      "fields": [
+        "topics[].words[].en"
+      ],
+      "lang": "en-US",
+      "note": "views/packs.js:111"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/packs/survival-vocabulary.json",
+      "fields": [
+        "topics[].words[].es"
+      ],
+      "lang": "es-US",
+      "note": "views/packs.js:113"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/packs/new-arrival-school.json",
+      "fields": [
+        "phrases[].en"
+      ],
+      "lang": "en-US",
+      "note": "packs.js:111"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/reading-path/*.json",
+      "fields": [
+        "pages[].en"
+      ],
+      "lang": "en-US",
+      "note": "reading-path/view.js:215"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/reading-path/phonics-scope.json",
+      "fields": [
+        "units[].exampleWords[]"
+      ],
+      "lang": "en-US",
+      "note": "view.js:183"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/reading-path/library/texts.json",
+      "fields": [
+        "items[].turns[].en",
+        "items[].text.en"
+      ],
+      "lang": "en-US",
+      "note": "library.js:60"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/ladder/passages.json",
+      "fields": [
+        "passages[].text"
+      ],
+      "lang": "en-US",
+      "note": "views/ladder.js:254"
+    },
+    {
+      "tier": "core",
+      "glob": "access-practice-lab/content/publisher/journey.json",
+      "fields": [
+        "reading.passage[]",
+        "speaking.prompt",
+        "speaking.model"
+      ],
+      "lang": "en-US",
+      "note": "stages.js:59/70/98"
+    },
+    {
+      "tier": "core",
+      "kind": "html",
+      "glob": "lp/{content,practice,access-guide}/**/index.html",
+      "root": "main",
+      "select": "h1, h2, h3, p, li, td, th, blockquote, .q-stem, .choice, .sentence",
+      "skip": "[aria-hidden='true'], .no-read, dialog, .teacher-only",
+      "lang": "en-US",
+      "note": "thelanguagepage.com: lp/assets/site.js readableBlocks (read this page) and tap-to-hear"
+    },
+    {
+      "tier": "core",
+      "kind": "dialogue",
+      "glob": "access-practice-lab/content/bank/*.json",
+      "turns": "stimuli[].turns",
+      "lang": "en-US",
+      "note": "acc/audio/listening.js ttsPlayer -> speakDialogue"
+    },
+    {
+      "tier": "core",
+      "kind": "dialogue",
+      "glob": "access-practice-lab/content/assess/*.json",
+      "turns": "stimuli[].turns",
+      "lang": "en-US",
+      "note": "same player, assess sets"
+    },
+    {
+      "tier": "core",
+      "kind": "dialogue",
+      "glob": "access-practice-lab/content/missions/*.json",
+      "turns": "sources.*.turns",
+      "lang": "en-US",
+      "note": "views/missions.js:475 speakDialogue"
+    },
+    {
+      "tier": "core",
+      "kind": "text",
+      "lang": "en-US",
+      "glob": "lp/assets/a11y-panel.js",
+      "texts": [
+        "Hello! This is how I will read to you."
+      ],
+      "note": "lp/assets/a11y-panel.js sampleSpeech: the Hear a sample button of the access profile panel"
+    },
+    {
+      "tier": "core",
+      "kind": "text",
+      "lang": "es-US",
+      "glob": "lp/assets/a11y-panel.js",
+      "texts": [
+        "¡Hola! Así te voy a leer."
+      ],
+      "note": "lp/assets/a11y-panel.js sampleSpeech (Spanish)"
+    },
+    {
+      "tier": "core",
+      "kind": "text",
+      "lang": "en-US",
+      "glob": "engine/core/speech-voice.js",
+      "texts": [
+        "This is how the reading voice will sound."
+      ],
+      "note": "engine/core/speech-voice.js mountVoicePicker sample (lessons Tools menu)"
+    }
+  ]
+}
