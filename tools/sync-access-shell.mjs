@@ -165,6 +165,9 @@ let index = original.includes("<!-- lab-modules:begin -->")
     )
   : original.replace(entryPattern, `${block}    $&`);
 index = index.replace(entryPattern, `<script type="module" src="${imports[entryUrl]}"></script>`);
+// The old per-module <link rel="modulepreload"> block (lab-preload markers) is gone: the early script above replaced it.
+// Drop a stray copy (a merge can bring one back), or every first visit would still preload the whole chain.
+index = index.replace(/\n?    <!-- lab-preload:begin -->[\s\S]*?<!-- lab-preload:end -->/, "");
 const EARLY = /(<!-- lab-early-preload:begin -->)[\s\S]*?(<!-- lab-early-preload:end -->)/;
 if (!EARLY.test(index)) throw new Error("ACCESS shell is missing its lab-early-preload markers.");
 index = index.replace(EARLY, (_, begin, end) => `${begin}\n    ${earlyPreload}\n    ${end}`);
