@@ -1,5 +1,5 @@
 // File readers for the import wizard. Everything runs in the browser on the teacher's device: nothing is
-// uploaded, and there is no OCR or AI service. XLSX: the first worksheet of a standard Office Open XML file
+// uploaded, and there is no OCR or AI service. XLSX: every visible worksheet of a standard Office Open XML file
 // (ZIP + XML), read with the browser's own DecompressionStream. PDF: the text layer of a digitally generated
 // score report (FlateDecode streams, Tj/TJ strings); scanned PDFs have no text layer and are refused with a
 // message. Extracted values are never trusted: they go to the review step like any other import.
@@ -59,23 +59,16 @@ const colIndex = (ref) => {
   return n - 1;
 };
 
-/** First worksheet of an .xlsx file as rows of strings. Needs DOMParser (browser). */
-export async function readXlsx(buf) {
-  const zip = zipEntries(buf);
-  const text = async (name) => (zip.has(name) ? td.decode(await zip.get(name)()) : null);
-  const parse = (xml) => new DOMParser().parseFromString(xml, "application/xml");
-  const shared = [];
-  const ss = await text("xl/sharedStrings.xml");
-  if (ss)
-    for (const si of parse(ss).getElementsByTagName("si"))
-      shared.push([...si.getElementsByTagName("t")].map((t) => t.textContent).join(""));
-  const sheetName = [...zip.keys()]
-    .filter((k) => /^xl\/worksheets\/sheet\d+\.xml$/.test(k))
-    .sort()[0];
-  if (!sheetName) throw new Error("The workbook has no worksheet.");
-  const doc = parse(await text(sheetName));
+// A float written by Excel can carry binary noise (3.4000000000000004); keep what a teacher typed.
+const tidyNumber = (v) => (/^-?\d+\.\d{10,}$/.test(v) ? String(Number(Number(v).toPrecision(12))) : v);
+
+/** Rows of one worksheet document as strings; `rows.lines` holds each row's number in the sheet. */
+function sheetRows(doc, shared) {
   const rows = [];
+  const lines = [];
+  let n = 0;
   for (const r of doc.getElementsByTagName("row")) {
+    n = Number(r.getAttribute("r")) || n + 1;
     const row = [];
     for (const c of r.getElementsByTagName("c")) {
       const ref = c.getAttribute("r") || "";
@@ -86,12 +79,69 @@ export async function readXlsx(buf) {
           ? (shared[Number(v)] ?? "")
           : t === "inlineStr"
             ? [...c.getElementsByTagName("t")].map((x) => x.textContent).join("")
-            : v;
+            : tidyNumber(v);
       row[ref ? colIndex(ref) : row.length] = value;
     }
-    rows.push(Array.from(row, (x) => (x == null ? "" : String(x))));
+    const cells = Array.from(row, (x) => (x == null ? "" : String(x)));
+    if (!cells.some((x) => x.trim() !== "")) continue;
+    rows.push(cells);
+    lines.push(n);
   }
-  return rows.filter((r) => r.some((x) => x.trim() !== ""));
+  Object.defineProperty(rows, "lines", { value: lines, enumerable: false });
+  return rows;
+}
+
+const REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+
+/**
+ * Every visible worksheet of an .xlsx file: [{ name, rows }] in workbook order (rows are strings with
+ * `rows.lines` row numbers). Hidden sheets are left out. Needs DOMParser (browser, or jsdom in tests).
+ */
+export async function readXlsxSheets(buf) {
+  const zip = zipEntries(buf);
+  const text = async (name) => (zip.has(name) ? td.decode(await zip.get(name)()) : null);
+  const parse = (xml) => new DOMParser().parseFromString(xml, "application/xml");
+  const shared = [];
+  const ss = await text("xl/sharedStrings.xml");
+  if (ss)
+    for (const si of parse(ss).getElementsByTagName("si"))
+      shared.push([...si.getElementsByTagName("t")].map((t) => t.textContent).join(""));
+  let listed = [];
+  const wb = await text("xl/workbook.xml");
+  const rels = await text("xl/_rels/workbook.xml.rels");
+  if (wb && rels) {
+    const target = new Map(
+      [...parse(rels).getElementsByTagName("Relationship")].map((r) => [
+        r.getAttribute("Id"),
+        r.getAttribute("Target") || "",
+      ]),
+    );
+    listed = [...parse(wb).getElementsByTagName("sheet")]
+      .map((s) => {
+        const id = s.getAttribute("r:id") || s.getAttributeNS(REL_NS, "id");
+        const t = target.get(id) || "";
+        return {
+          name: s.getAttribute("name") || "",
+          path: t.startsWith("/") ? t.slice(1) : `xl/${t}`,
+          hidden: /hidden/i.test(s.getAttribute("state") || ""),
+        };
+      })
+      .filter((s) => !s.hidden && zip.has(s.path));
+  }
+  if (!listed.length)
+    listed = [...zip.keys()]
+      .filter((k) => /^xl\/worksheets\/sheet\d+\.xml$/.test(k))
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+      .map((path, i) => ({ name: `Sheet ${i + 1}`, path }));
+  if (!listed.length) throw new Error("The workbook has no worksheet.");
+  const out = [];
+  for (const s of listed) out.push({ name: s.name, rows: sheetRows(parse(await text(s.path)), shared) });
+  return out;
+}
+
+/** First worksheet of an .xlsx file as rows of strings. */
+export async function readXlsx(buf) {
+  return (await readXlsxSheets(buf))[0].rows;
 }
 
 function pdfString(s) {

@@ -3,21 +3,25 @@
 // import. Real mode writes ACCESS results to the Teacher Hub's own official-results store and MODEL results
 // to the studio's interim store; Synthetic demo mode never writes anything.
 import { h, table, tip } from "./dom.js";
-import { readPdfText, readXlsx, scoresFromReportText } from "./file-readers.js";
+import { readPdfText, readXlsxSheets, scoresFromReportText } from "./file-readers.js";
 import {
   applyImport,
   autoMap,
   draftsFromTable,
   isLong,
   parseTable,
-  TEMPLATE,
+  prepareTable,
+  SAMPLE as SAMPLE_CSV,
+  sheetChoices,
   undoImport,
   validateDrafts,
 } from "./import.js";
+import { issueText } from "./import-hints.js";
 import { QUALITY_WORDS, qualityReport } from "./quality.js";
 import { recordsOf, removeRow } from "./records.js";
 import { ASSESSMENTS, ASSESSMENT_TYPES, DOMAINS, SCALE_RESET_YEAR, SCORE_KEYS } from "./rules.js";
 import { audit, KEYS, loadStores, read, saveStores, write } from "./store.js";
+import { prepNotes, problemsPanel, sheetPicker, templateLinks } from "./view-import-parts.js";
 import { sectionHead } from "./view-common.js";
 
 const STEPS = [
@@ -58,7 +62,7 @@ const FIELD_LABELS = [
     [`${k}:sem`, `${k} measurement error`],
   ]),
 ];
-const SAMPLE = TEMPLATE.replace(/Student A/g, "Sample student (fictional)");
+const SAMPLE = SAMPLE_CSV;
 
 const blankDraft = (wiz) => ({
   line: 0,
@@ -88,6 +92,8 @@ const wiz = {
   verified: false,
   result: null,
   error: "",
+  notes: [],
+  sheets: null,
 };
 let pendingFiles = [];
 const resetWizard = ({ keepQueue = false } = {}) => {
@@ -105,6 +111,8 @@ const resetWizard = ({ keepQueue = false } = {}) => {
     verified: false,
     result: null,
     error: "",
+    notes: [],
+    sheets: null,
   });
 };
 
@@ -161,22 +169,38 @@ const nav = (ws, { back = true, next = null, nextLabel = "Next" } = {}) =>
     ),
   );
 
-/** Rows from a table source -> the Identify step. */
-function takeRows(ws, rows, name, type) {
-  if (!rows.length) {
-    wiz.error = "No rows were found.";
-    return ws.rerender();
+/** Rows from a table source -> the Identify step. Finds the header row and skips comment/example rows. */
+function takeRows(ws, rows, name, type, sheetName = "") {
+  const prep = prepareTable(rows);
+  if (prep.table.length < 2) {
+    wiz.error = prep.examples
+      ? "This file only has the template's example rows. Replace them with your students' results and choose the file again."
+      : "No student rows were found below the header. Check that the file has one row per student per test.";
+    ws.rerender();
+    return ws.announce(wiz.error);
   }
   Object.assign(wiz, {
-    table: rows,
-    mapping: autoMap(rows[0]),
+    table: prep.table,
+    mapping: autoMap(prep.table[0]),
     fileName: name,
     sourceType: type,
+    notes: prepNotes(prep, sheetName),
+    sheets: null,
     error: "",
     step: 1,
   });
   ws.rerender();
-  ws.announce(`Read ${rows.length - 1} data rows from ${name}. Next: identify the assessment.`);
+  ws.announce(`Read ${prep.table.length - 1} data rows from ${name}. Next: identify the assessment.`);
+}
+
+/** A workbook: use the only score sheet, or ask which one. */
+function takeWorkbook(ws, sheets, name) {
+  const c = sheetChoices(sheets);
+  if (!c.ask) return takeRows(ws, c.pick.rows, name, "xlsx", sheets.length > 1 ? c.pick.name : "");
+  wiz.sheets = { choices: c, name };
+  wiz.error = "";
+  ws.rerender();
+  ws.announce(`${c.plausible.length} sheets look like score tables. Choose which one to use.`);
 }
 
 /**
@@ -193,10 +217,10 @@ export async function importFile(ws, f, { keepQueue = false } = {}) {
   resetWizard({ keepQueue });
   if (ws.tab !== "data") ws.go("data");
   if (f.size > 5_000_000)
-    return fail("That file is larger than 5 MB. Export a smaller file.");
+    return fail("That file is larger than 5 MB. Export a smaller file, for example one class at a time.");
   try {
     const ext = f.name.toLowerCase().split(".").pop();
-    if (ext === "xlsx") return takeRows(ws, await readXlsx(await f.arrayBuffer()), f.name, "xlsx");
+    if (ext === "xlsx") return takeWorkbook(ws, await readXlsxSheets(await f.arrayBuffer()), f.name);
     if (ext === "pdf") {
       const text = await readPdfText(await f.arrayBuffer());
       if (!text)
@@ -217,7 +241,7 @@ export async function importFile(ws, f, { keepQueue = false } = {}) {
       return takeRows(ws, parseTable(await f.text()), f.name, "csv");
     fail("Choose a .csv, .tsv, .xlsx or .pdf file.");
   } catch (e) {
-    fail(`The file could not be read: ${e.message}`);
+    fail(`The file could not be read: ${e.message} Try saving it again as .csv or .xlsx, or paste the cells instead.`);
   }
 }
 
@@ -304,7 +328,10 @@ function armPageDrop(ws) {
 }
 
 function stepSource(ws) {
-  const status = wiz.error ? h("p", { class: "pi-note", role: "status" }, wiz.error) : null;
+  const status = wiz.error ? h("p", { class: "pi-note", role: "alert", "data-import-error": "" }, wiz.error) : null;
+  const picker = wiz.sheets
+    ? sheetPicker(wiz.sheets.choices, (c) => takeRows(ws, c.rows, wiz.sheets.name, "xlsx", c.name))
+    : null;
   const take = (rows, name, type) => takeRows(ws, rows, name, type);
   const paste = h("textarea", {
     id: "piPaste",
@@ -323,6 +350,7 @@ function stepSource(ws) {
     { class: "pi-stack" },
     dropZone(ws, { title: "Drop score files here", sub: "Choose several CSV, TSV, Excel or digital PDF reports. Review and save each source in turn. Files stay on this device." }),
     status,
+    picker,
     pendingFiles.length
       ? h("button", { type: "button", class: "btn ghost", on: { click: () => importFile(ws, pendingFiles.shift(), { keepQueue: true }) } }, `Skip to next file (${pendingFiles.length} remaining)`)
       : null,
@@ -397,14 +425,7 @@ function stepSource(ws) {
     h(
       "p",
       { class: "fine" },
-      h(
-        "a",
-        {
-          href: `data:text/csv;charset=utf-8,${encodeURIComponent(TEMPLATE)}`,
-          download: "wida-score-template.csv",
-        },
-        "Download the CSV template",
-      ),
+      templateLinks(ws),
       " · ",
       h(
         "button",
@@ -496,6 +517,10 @@ function stepMap(ws) {
   return h(
     "div",
     { class: "pi-stack" },
+    wiz.error ? h("p", { class: "pi-note", role: "alert" }, wiz.error) : null,
+    wiz.notes?.length
+      ? h("ul", { class: "pi-note", "data-prep-notes": "" }, wiz.notes.map((n) => h("li", {}, n)))
+      : null,
     h(
       "p",
       {},
@@ -512,8 +537,14 @@ function stepMap(ws) {
     ),
     nav(ws, {
       next: () => {
+        const stop = (msg) => ((wiz.error = msg), ws.rerender(), ws.announce(msg));
         if (!["student", "firstName", "lastName", "studentId"].some((f) => wiz.mapping.includes(f)))
-          return ((wiz.error = "Map one column to Student."), ws.announce(wiz.error));
+          return stop("Choose which column holds the student: a name, first and last name, or a student ID.");
+        if (!isLong(wiz.mapping) && !wiz.mapping.some((f) => /:(level|scale)$/.test(f)))
+          return stop(
+            "No score columns are mapped yet. Set at least one column to a level or scale score, such as Listening level.",
+          );
+        wiz.error = "";
         wiz.drafts = draftsFromTable(wiz.table, wiz.mapping, {
           assessment: wiz.assessment,
           year: wiz.year,
@@ -521,6 +552,13 @@ function stepMap(ws) {
         });
         wiz.step = 3;
         ws.rerender();
+        const p = preview(ws);
+        const bad = p.summary.error + p.summary.duplicate;
+        ws.announce(
+          bad
+            ? `Checked ${p.summary.total} rows. ${bad} need attention before they can be imported.`
+            : `Checked ${p.summary.total} rows. No problems found.`,
+        );
       },
     }),
     isLong(wiz.mapping)
@@ -539,6 +577,14 @@ const preview = (ws) =>
     stores: loadStores(),
     today: ws.today,
   });
+
+const hasSem = (r) => Object.values(r.draft?.scores || {}).some((sc) => String(sc.sem ?? "").trim() !== "");
+const semSummary = (p) => {
+  const n = p.rows.filter(hasSem).length;
+  return n
+    ? `supplied on ${n} of ${p.rows.length} rows`
+    : "not supplied. Scores will be shown without a range, and growth cannot be tested against measurement error.";
+};
 
 /** Plain-language "what we found" card: students, assessments and years, scores present, what happens next. */
 function foundSummary(p) {
@@ -567,6 +613,7 @@ function foundSummary(p) {
       h("li", {}, h("strong", {}, plural(students.size, "student")), ` in ${plural(s.total, "row")}${wiz.fileName ? ` from ${wiz.fileName}` : ""}`),
       h("li", {}, h("strong", {}, "Assessments: "), [...tests].map(([k, n]) => `${k} (${n})`).join(", ") || "none recognised"),
       h("li", {}, h("strong", {}, "Scores present: "), keys.length ? keys.join(", ") : "none yet"),
+      h("li", {}, h("strong", {}, "Margin of error (SEM): "), semSummary(p)),
       h(
         "li",
         {},
@@ -587,6 +634,7 @@ function stepValidate(ws) {
     "div",
     { class: "pi-stack" },
     foundSummary(p),
+    problemsPanel(p),
     h(
       "ul",
       { class: "pi-stats", "data-import-summary": "" },
@@ -596,7 +644,7 @@ function stepValidate(ws) {
     ),
     table(
       "Validation",
-      ["Line", "Student", "Assessment", "Status", "Problems and notes"],
+      ["Row", "Student", "Assessment", "Status", "Problems and notes"],
       p.rows.map((r) => [
         String(r.line),
         r.student || "—",
@@ -606,7 +654,7 @@ function stepValidate(ws) {
           { class: `pi-chip is-${r.status}`, "data-import-status": r.status },
           STATUS_WORDS[r.status],
         ),
-        [...r.errors, ...r.warnings].join(" ") || "—",
+        r.issues.length ? r.issues.map(issueText).join(" ") : "—",
       ]),
     ),
     nav(ws, { next: () => ((wiz.step = 4), ws.rerender()), nextLabel: "Review and correct" }),

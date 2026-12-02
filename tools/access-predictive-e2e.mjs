@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { openHubSections } from "./lib/access-hub.mjs";
 /**
  * The WIDA Data Intelligence Studio (/access-teacher/predictive/), driven in a real browser: the Teacher Hub
  * card (Open Data Studio, Try with Sample Data); real mode with no data shows no forecast numbers; the import
@@ -10,6 +9,8 @@ import { openHubSections } from "./lib/access-hub.mjs";
  * (no serious/critical) with no horizontal overflow at 1280px and 390px in both modes. Serves the source
  * tree; a missing browser is a SKIP locally and a FAIL in CI.
  */
+import { templateCsv } from "../access-teacher/predictive/import-template.js";
+import { openHubSections } from "./lib/access-hub.mjs";
 import { serveAccess } from "./lib/access-serve.mjs";
 
 let chromium;
@@ -309,6 +310,101 @@ const afterUndo = await page.evaluate(() =>
 ok(
   !afterUndo["import|Sample student (fictional)"]?.some((r) => r.year === "2025-26"),
   "undo removes what the last import added",
+);
+
+// 7b. Phase 2 import path: template downloads, friendly refusals, then the synthetic 25-student workbook
+// (two sheets, SEM on some rows) through every step, and the student card's margin of error.
+await page.click("#piImportBtn");
+const startOver = page.getByRole("button", { name: "Start over" });
+if (await startOver.count()) await startOver.first().click();
+const [xlsxDl] = await Promise.all([
+  page.waitForEvent("download"),
+  page.click('[data-template="xlsx"]'),
+]);
+ok(xlsxDl.suggestedFilename() === "wida-score-template.xlsx", "the Excel template downloads");
+const [csvDl] = await Promise.all([
+  page.waitForEvent("download"),
+  page.click('[data-template="csv"]'),
+]);
+ok(csvDl.suggestedFilename() === "wida-score-template.csv", "the CSV template downloads");
+await page.setInputFiles("#piImportFile", {
+  name: "empty.csv",
+  mimeType: "text/csv",
+  buffer: Buffer.from("student,listening_level\n"),
+});
+ok(
+  /No student rows were found/.test(await page.locator("[data-import-error]").innerText()),
+  "a file with no student rows is refused in plain words (role=alert)",
+);
+await page.setInputFiles("#piImportFile", {
+  name: "wida-score-template.csv",
+  mimeType: "text/csv",
+  buffer: Buffer.from(templateCsv()),
+});
+ok(
+  await page
+    .waitForFunction(() =>
+      /only has the template's example rows/.test(
+        document.querySelector("[data-import-error]")?.textContent || "",
+      ),
+    )
+    .then(
+      () => true,
+      () => false,
+    ),
+  "the untouched template says it only has example rows",
+);
+await page.setInputFiles("#piImportFile", "tools/fixtures/access-class-25.xlsx");
+await page.waitForSelector("[data-wizard-next]");
+await page.click("[data-wizard-next]");
+await page.click("[data-wizard-next]");
+await page.waitForSelector("[data-import-problems]");
+ok(
+  /Nothing to fix/.test(await page.locator("[data-import-problems]").innerText()),
+  "the 25-student workbook validates with nothing to fix",
+);
+ok(
+  /supplied on 51 of 75 rows/.test(await page.locator("[data-found]").innerText()),
+  "the summary says how many rows carry an SEM",
+);
+ok(
+  /75\s*results/.test(await page.locator("[data-import-summary]").innerText()),
+  "all 75 results are counted",
+);
+await page.click("[data-wizard-next]");
+await page.click("[data-wizard-next]");
+await page.check("#piVerified");
+await page.click("[data-confirm-import]");
+ok(/75 result/.test(await page.locator("[data-import-done]").innerText()), "75 results are saved");
+await tab("students");
+await page.click('[data-student="import|Student 01"]');
+ok(
+  (await page
+    .locator('[data-student-card] [data-card-score="Listening"] [data-margin="shown"]')
+    .count()) === 1 &&
+    /±/.test(await page.locator('[data-card-score="Listening"] [data-margin="shown"]').innerText()),
+  "a student with an SEM shows the score with a plus-or-minus margin",
+);
+ok(
+  (await page.locator("[data-card-growth] [data-growth-row]").count()) >= 1,
+  "the card shows growth sentences",
+);
+await page.click('[data-student="import|Student 18"]');
+ok(
+  (await page.locator('[data-student-card] [data-margin="shown"]').count()) === 0 &&
+    (await page.locator('[data-student-card] [data-margin="none"]').count()) >= 1 &&
+    /No measurement error was supplied/.test(await page.locator("[data-margin-note]").innerText()),
+  "a student without an SEM shows no range and says so",
+);
+await page.click("#piImportBtn");
+await page.click("[data-undo-import]");
+ok(
+  Object.keys(
+    await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("accessTeacher:v1:officialResults") || "{}"),
+    ),
+  ).every((k) => !k.startsWith("import|Student 0")),
+  "undo removes the 25-student import",
 );
 
 // 8. Synthetic demonstration mode.

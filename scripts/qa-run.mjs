@@ -800,6 +800,8 @@ const COVERAGE = [
       "check",
     ],
   ],
+  // WIDA Data Studio synthetic 25-student class (and its generator): read by tools/access-predictive-import.test.mjs.
+  [/^tools\/fixtures\/(?:access-class-25\.(?:csv|xlsx)|generate-access-class-25\.mjs)$/, ["test"]],
   // LANGUAGE PAGE FONT BUNDLE — the self-hosted Inter / Plus Jakarta Sans / Source Serif 4 / JetBrains Mono faces.
   [
     /^public\/assets\/fonts\/(?:inter|plus-jakarta-sans|source-serif-4|jetbrains-mono)[a-z0-9-]*\.(?:css|woff2)$/,

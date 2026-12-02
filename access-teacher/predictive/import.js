@@ -6,17 +6,18 @@
 // the prior state of each touched result so it can be undone exactly.
 import { placeRow, saveRow, validateDraft } from "./records.js";
 import { ASSESSMENTS, SCORE_KEYS } from "./rules.js";
+import { isExampleName } from "./import-template.js";
+import { issuesFor } from "./import-hints.js";
 import { IMPORT_PREFIX } from "./store.js";
 
-export const TEMPLATE = [
-  "student,grade,assessment,year,date,listening_level,listening_scale,speaking_level,speaking_scale,reading_level,reading_scale,writing_level,writing_scale,oral_level,literacy_level,comprehension_level,overall_level,overall_scale",
-  "Student A,6,ACCESS,2024-25,2025-02-10,3.4,331,2.8,312,3.1,325,2.6,309,3.1,2.9,3.2,3.0,322",
-  "Student A,6,MODEL_ONLINE,2025-26,2025-10-02,3.6,,3.0,,3.3,,2.9,,,,,3.2,",
-].join("\n");
+export { SAMPLE, TEMPLATE } from "./import-template.js";
 
 /** RFC 4180-style CSV parser: quoted fields, doubled quotes, CRLF. Returns rows of strings. */
 export function parseCSV(text, sep = ",") {
   const rows = [];
+  const lineOf = [];
+  let line = 1;
+  let rowLine = 1;
   let row = [];
   let cell = "";
   let quoted = false;
@@ -33,12 +34,28 @@ export function parseCSV(text, sep = ",") {
       if (c === "\r" && src[i + 1] === "\n") i++;
       row.push(cell);
       rows.push(row);
+      lineOf.push(rowLine);
       row = [];
       cell = "";
+      rowLine = ++line;
     } else cell += c;
+    if (quoted && c === "\n") line++;
   }
-  if (cell !== "" || row.length) (row.push(cell), rows.push(row));
-  return rows.filter((r) => r.some((x) => x.trim() !== ""));
+  if (cell !== "" || row.length) (row.push(cell), rows.push(row), lineOf.push(rowLine));
+  return keepRows(rows, lineOf);
+}
+
+/** Drop blank rows but remember each survivor's row number in the source (`rows.lines`, 1-based). */
+export function keepRows(rows, lineOf) {
+  const out = [];
+  const lines = [];
+  rows.forEach((r, i) => {
+    if (!r.some((x) => String(x ?? "").trim() !== "")) return;
+    out.push(r);
+    lines.push(lineOf?.[i] ?? i + 1);
+  });
+  Object.defineProperty(out, "lines", { value: lines, enumerable: false });
+  return out;
 }
 
 /** Pasted spreadsheet cells are tab-separated; anything else is read as CSV. */
@@ -91,6 +108,64 @@ export const autoMap = (header) => header.map((x) => fieldFor(x) || "");
 export const isLong = (mapping) =>
   mapping.includes("domain") && (mapping.includes("level") || mapping.includes("scale"));
 
+/** How many header cells in a row name a field the studio knows. */
+const knownCount = (row) => row.filter((c) => fieldFor(c)).length;
+const isComment = (r) => /^\s*#/.test(String(r[0] ?? "")) && r.slice(1).every((x) => String(x ?? "").trim() === "");
+
+/**
+ * Find the header row of a table that may start with title or instruction rows, drop comment rows (first cell
+ * starts with #) and template example rows (student starts with EXAMPLE), and keep each row's number in the
+ * file so messages can name it. Returns { table, headerRow, recognised, examples, comments, guessed }.
+ * `guessed` is true when no row looked like a header and row 1 was used, so the mapping step needs a look.
+ */
+export function prepareTable(rows) {
+  const lines = rows.lines || rows.map((_, i) => i + 1);
+  const keep = rows.map((r, i) => i).filter((i) => !isComment(rows[i]));
+  const comments = rows.length - keep.length;
+  const look = keep.slice(0, 25);
+  let best = look[0];
+  let bestScore = -1;
+  for (const i of look) {
+    const n = knownCount(rows[i]);
+    if (n > bestScore) ((best = i), (bestScore = n));
+  }
+  const guessed = bestScore < 2;
+  const start = guessed ? (keep[0] ?? 0) : best;
+  const body = keep.filter((i) => i > start);
+  const header = rows[start] || [];
+  const nameCol = header.findIndex((c) => ["student", "firstName"].includes(fieldFor(c)));
+  const kept = nameCol < 0 ? body : body.filter((i) => !isExampleName(rows[i][nameCol]));
+  const table = [header, ...kept.map((i) => rows[i])];
+  Object.defineProperty(table, "lines", {
+    value: [lines[start] ?? 1, ...kept.map((i) => lines[i] ?? i + 1)],
+    enumerable: false,
+  });
+  return {
+    table,
+    headerRow: lines[start] ?? 1,
+    recognised: knownCount(header),
+    examples: body.length - kept.length,
+    comments,
+    guessed,
+  };
+}
+
+/**
+ * Which worksheets of a workbook look like score tables. `pick` is the sheet to use without asking (the only
+ * plausible one, or the first non-empty sheet when none looks like a score table); `ask` is true when more
+ * than one sheet looks like a score table and the teacher should choose.
+ */
+export function sheetChoices(sheets) {
+  const info = sheets.map((s) => {
+    const prepared = prepareTable(s.rows);
+    const plausible = !prepared.guessed && (prepared.table.length > 1 || prepared.examples > 0);
+    return { name: s.name, rows: s.rows, prepared, plausible, dataRows: prepared.table.length - 1 };
+  });
+  const good = info.filter((i) => i.plausible);
+  const pick = good[0] || info.find((i) => i.rows.length) || info[0];
+  return { sheets: info, plausible: good, pick, ask: good.length > 1, found: good.length > 0 };
+}
+
 const ASSESSMENT_WORDS = [
   ["KINDERGARTEN_MODEL", /k(indergarten)?\s*model/],
   ["KINDERGARTEN_ACCESS", /k(indergarten)?\s*access/],
@@ -116,12 +191,17 @@ export function draftsFromTable(table, mapping, defaults = {}) {
     const i = mapping.indexOf(f);
     return i < 0 ? "" : String(r[i] ?? "").trim();
   };
-  // A name column wins; otherwise first + last name; otherwise the student ID.
+  // A name column wins; otherwise first + last name; otherwise the student ID, labelled as an ID so it is
+  // never mistaken for a name in lists, exports and documents.
   const studentName = (r) =>
-    cell(r, "student") || [cell(r, "firstName"), cell(r, "lastName")].filter(Boolean).join(" ") || cell(r, "studentId");
+    cell(r, "student") ||
+    [cell(r, "firstName"), cell(r, "lastName")].filter(Boolean).join(" ") ||
+    (cell(r, "studentId") ? `Student ID ${cell(r, "studentId")}` : "");
+  const lineAt = (i) => table.lines?.[i + 1] ?? i + 2;
   const base = (r, line) => ({
     line,
     student: studentName(r),
+    studentId: cell(r, "studentId"),
     assessment: assessmentOf(cell(r, "assessment"), defaults.assessment || "ACCESS"),
     year: cell(r, "year") || defaults.year || "",
     date: excelDate(cell(r, "date")),
@@ -136,7 +216,7 @@ export function draftsFromTable(table, mapping, defaults = {}) {
   });
   if (!isLong(mapping))
     return body.map((r, i) => {
-      const d = base(r, i + 2);
+      const d = base(r, lineAt(i));
       for (const k of SCORE_KEYS)
         d.scores[k] = {
           level: cell(r, `${k}:level`),
@@ -147,10 +227,10 @@ export function draftsFromTable(table, mapping, defaults = {}) {
     });
   const groups = new Map();
   body.forEach((r, i) => {
-    const d = base(r, i + 2);
+    const d = base(r, lineAt(i));
     const key = [d.student, d.assessment, d.year, d.date].join("\u0000");
     const g = groups.get(key) || groups.set(key, { ...d, lines: [] }).get(key);
-    g.lines.push(i + 2);
+    g.lines.push(lineAt(i));
     const rawDomain = norm(cell(r, "domain"));
     const k = KEY_RES.find(([, re]) => re.test(rawDomain))?.[0];
     if (!k) {
@@ -169,7 +249,7 @@ function matcher(roster) {
     const k = s.name.trim().toLowerCase();
     byName.set(k, byName.has(k) ? null : s);
   }
-  return (raw) => byId.get(raw) || byName.get(raw.toLowerCase()) || null;
+  return (raw, id = "") => (id && byId.get(id)) || byId.get(raw) || byName.get(raw.toLowerCase()) || null;
 }
 
 const same = (a, b) => {
@@ -195,13 +275,23 @@ export function validateDrafts(
 ) {
   const match = matcher(roster);
   const seen = new Map();
+  // One name on two different student IDs would merge two children's histories.
+  const idsByName = new Map();
+  for (const d of drafts)
+    if (d.student && d.studentId) {
+      const k = d.student.toLowerCase();
+      idsByName.set(k, (idsByName.get(k) || new Set()).add(d.studentId));
+    }
   const rows = drafts.map((d) => {
     const v = validateDraft(d, { today });
     const errors = [...v.errors];
     const warnings = [...v.warnings];
     if (!d.student) errors.push("Student is missing.");
     if (d.unknownDomains?.length) errors.push(`Unknown domain: ${d.unknownDomains.join(", ")}.`);
-    const onRoster = d.student ? match(d.student) : null;
+    const sharedIds = d.student ? idsByName.get(d.student.toLowerCase()) : null;
+    if (sharedIds?.size > 1)
+      errors.push(`Two students share the name "${d.student}" (IDs ${[...sharedIds].join(", ")}). Their results would be combined.`);
+    const onRoster = d.student ? match(d.student, d.studentId) : null;
     const studentId = onRoster ? onRoster.id : d.student ? `${IMPORT_PREFIX}${d.student}` : null;
     if (d.student && !onRoster)
       warnings.push("Not on the Teacher Hub roster: kept as imported history under this name.");
@@ -211,8 +301,13 @@ export function validateDrafts(
       const k = [studentId, v.row.assessment, v.row.year, v.row.date].join("|");
       if (seen.has(k)) {
         status = "duplicate";
-        errors.push(`Duplicate of line ${seen.get(k)} (same student, assessment, year and date).`);
-      } else seen.set(k, d.line);
+        const first = seen.get(k);
+        errors.push(
+          same(first.row, v.row)
+            ? `Same result as row ${first.line} (repeated row). Only the first is imported.`
+            : `Row ${first.line} already has a different result for the same student, assessment, year and date.`,
+        );
+      } else seen.set(k, { line: d.line, row: v.row });
     }
     if (status === "new") {
       clash = placeRow(stores, studentId, v.row).clash;
@@ -230,6 +325,7 @@ export function validateDrafts(
       status,
       errors,
       warnings,
+      issues: issuesFor({ line: d.line, student: d.student, errors, warnings }),
       row: v.row,
       draft: d,
     };

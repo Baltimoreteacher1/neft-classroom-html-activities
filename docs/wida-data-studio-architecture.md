@@ -23,7 +23,9 @@
 - `rules.js` — assessment registry, scale and cut-score versions, grade-aware proficiency-level comparability, cross-grade scale-score comparability, composite weights with sources.
 - `records.js` — canonical ScoreRecord, draft validation, save/replace/remove.
 - `import.js` — CSV/TSV parsing, header mapping, wide and long tables, validation against stores, apply, undo, CSV export.
-- `file-readers.js` — XLSX (ZIP + XML via `DecompressionStream`), PDF text layer, score-report text parser.
+- `import-template.js` / `import-hints.js` / `view-import-parts.js` — downloadable CSV and XLSX template (SEM columns, instruction lines, EXAMPLE rows that are skipped on import), plain-language fixes per validation message, template buttons, worksheet picker and the "What to fix" panel. The template XLSX uses the Document Studio's stored-ZIP writer (`doc-xlsx.js`); no library.
+- `file-readers.js` — XLSX (ZIP + XML via `DecompressionStream`, every visible sheet), PDF text layer, score-report text parser.
+- `student-card.js` / `view-student-card.js` — per-student "at a glance" card: five scores, Overall level, growth, a plain-language line for each. A margin of error shows only when the teacher supplied an SEM. Statistics come from `interpret.js` (`domainProfile`, `comparableSteps`); the single-score band reuses `scoreBand` from `stat-growth.js`, which uses the same 1.96 rule and is checked against `interpret.js` in `tools/access-predictive-import.test.mjs`.
 - `interpret.js` — profile, comparable steps, guidance bands, class summary, quartiles.
 - `scenario.js`, `concordance.js` (WIDA TR-2019-4 table), `planner.js`, `tour.js`.
 - `practice.js` — Language Page activities for a domain, level and grade band, read from `src/sitemap.js` and `src/prep/registry.js` (no second list); links carry `?grades=`.

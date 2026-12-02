@@ -24,6 +24,7 @@ import {
   studentPicker,
   subnav,
 } from "./view-common.js";
+import { studentCardPanel } from "./view-student-card.js";
 import { scoreTable } from "./view-overview.js";
 import { practicePanel, studentView } from "./view-student-extra.js";
 
@@ -225,6 +226,7 @@ function renderProfile(ws) {
       { class: "fine" },
       `${assessmentLabel(rec, ASSESSMENTS)} · ${SCALE_WORDS[rec.scaleVersion]} · ${LEVEL_WORDS[rec.levelVersion]}`,
     ),
+    studentCardPanel(st),
     subnav(
       ws,
       "measure",
