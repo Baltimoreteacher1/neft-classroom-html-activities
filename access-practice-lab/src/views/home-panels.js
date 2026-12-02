@@ -4,7 +4,7 @@ import { practiceSummary } from "../practice-report.js";
 import { activeGradeFocus, inGradeFocus } from "../grade-focus.js";
 import { estimateMinutes } from "../learning.js";
 import { loadRecord } from "../store.js";
-import { BASE, CORE_DOMAINS, DOMAIN_META, TIERS, html, icon } from "../util.js";
+import { BASE, CORE_DOMAINS, DOMAIN_META, TIERS, html, icon, tierFor } from "../util.js";
 
 // Spanish for the plan's fixed status reasons, keyed like STATUS_REASON. Reasons composed from the
 // learner's own evidence (review items, task recommendations) come from the engine and stay English.
@@ -35,10 +35,7 @@ export const reasonT = (I, reason) => {
   return key ? I.T(reason, STATUS_REASON_ES[key]) : reason;
 };
 
-export function tierFor(ctx, domain, levels) {
-  const t = ctx.prefs.tiers?.[domain];
-  return levels?.[t] ? t : levels?.A ? "A" : Object.keys(levels || {})[0];
-}
+export { tierFor };
 
 export function nextActivity(band, domain, level, allRows, focus = "") {
   // Index rows are [id, title, type, skill, minutes, grades?]; a grade focus (6-8) lists only its own activities.

@@ -321,3 +321,9 @@ export async function copyText(text) {
     return false;
   }
 }
+
+/** The level a learner sees in a domain: their saved tier when it exists, else A, else the first level. */
+export function tierFor(ctx, domain, levels) {
+  const t = ctx.prefs.tiers?.[domain];
+  return levels?.[t] ? t : levels?.A ? "A" : Object.keys(levels || {})[0];
+}
