@@ -317,7 +317,7 @@ export function pageFor({
   const partsModel = !challenge && !isPart2 && ld.focusPractice?.model === "expression-parts";
   const algExprModel =
     !challenge && isPart2 && ld.focusPracticePart2?.model === "algebraic-expressions";
-  const livingCard = !challenge && !isPart2 ? livingCardFor(id, cfg) : "";
+  const livingCard = !challenge && !isPart2 && !hasEquivPart2 ? livingCardFor(id, cfg) : "";
   // Closed in the markup: assets/studio/clarity.js opens it on a student's first visit, and it is a small chip after that.
   const missionCard = `<details class="mission-card">
         <summary><span class="world-glyph" aria-hidden="true">${world.emoji}</span><span class="mission-title">${bi("Mission", "Misión")} · ${bi(world.name, world.nameEs)}${challenge ? ` · ${bi("night shift", "turno de noche")}` : ""}</span></summary>
@@ -353,6 +353,8 @@ export function pageFor({
   };
   const ep2Slot = (/** @type {number} */ i) => {
     if (!hasEquivPart2) return "";
+    if (i === 0)
+      return `\n      <div class="ep2-host" id="ep2-liketerms-host" data-ep2="liketerms" data-mode="${mode}"></div>`;
     if (i === 1)
       return `\n      <div class="ep2-host" id="ep2-sandbox-host" data-ep2="sandbox" data-mode="${mode}"></div>`;
     if (i === 2)

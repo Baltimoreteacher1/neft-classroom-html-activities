@@ -26,136 +26,222 @@
   };
 
   /* =========================================================================
-   * 1. TAB 1 SANDBOX: Distributive Property + Combining Like Terms
+   * 0. TAB 1 VISUAL LIKE TERMS GUIDE (Simple, Visual, Kid-Friendly)
    * ========================================================================= */
-  const SANDBOX_PRESETS = [
+  const LT_EXAMPLES = [
     {
-      label: "3(x + 4)",
-      start: "3(x + 4)",
-      distMath: "3 · x + 3 · 4 = 3x + 12",
-      distNoteEn: "Multiply the outside 3 by BOTH terms inside the parentheses.",
-      distNoteEs: "Multiplica el 3 de afuera por AMBOS términos dentro del paréntesis.",
-      terms: [
-        { text: "3x", kind: "var" },
-        { text: "+ 12", kind: "num" },
-      ],
-      sortNoteEn: "3x has an x. 12 is a plain number. They are NOT like terms, so they stay separate.",
-      sortNoteEs: "3x tiene una x. 12 es un número solo. NO son términos semejantes, así que quedan aparte.",
-      finalExpr: "3x + 12",
-      checkEn: "Check with x = 2: 3(2 + 4) = 18 and 3(2) + 12 = 18. Same value!",
-      checkEs: "Comprueba con x = 2: 3(2 + 4) = 18 y 3(2) + 12 = 18. ¡El mismo valor!",
+      label: "3x + 2 + 2x + 4",
+      xStart: 3,
+      xAdd: 2,
+      xSub: 0,
+      numStart: 2,
+      numAdd: 4,
+      xExplainEn: "3 x-tiles + 2 more x-tiles = 5x",
+      xExplainEs: "3 fichas de x + 2 fichas de x = 5x",
+      nExplainEn: "2 ones + 4 more ones = 6",
+      nExplainEs: "2 unidades + 4 unidades = 6",
+      result: "5x + 6",
+      tipEn: "Count blue x-tiles together, then count yellow number tiles together. Keep them separate!",
+      tipEs: "Cuenta las fichas azules de x juntas y luego las amarillas de números juntas. ¡Mantenlas separadas!",
     },
     {
-      label: "2(x + 5) + 3x",
-      start: "2(x + 5) + 3x",
-      distMath: "2 · x + 2 · 5 + 3x = 2x + 10 + 3x",
-      distNoteEn: "Step 1: Distribute 2 into (x + 5) only. Bring down + 3x.",
-      distNoteEs: "Paso 1: Distribuye el 2 solo en (x + 5). Baja el + 3x.",
-      terms: [
-        { text: "2x", kind: "var" },
-        { text: "+ 3x", kind: "var" },
-        { text: "+ 10", kind: "num" },
-      ],
-      sortNoteEn: "Step 2: Group like terms — 2x and 3x are x-terms; 10 is a plain number.",
-      sortNoteEs: "Paso 2: Agrupa términos semejantes — 2x y 3x tienen x; 10 es un número solo.",
-      finalExpr: "5x + 10",
-      checkEn: "Check with x = 2: 2(2 + 5) + 3(2) = 14 + 6 = 20, and 5(2) + 10 = 20. Equivalent!",
-      checkEs: "Comprueba con x = 2: 2(2 + 5) + 3(2) = 14 + 6 = 20, y 5(2) + 10 = 20. ¡Equivalentes!",
+      label: "4x + x + 3",
+      xStart: 4,
+      xAdd: 1,
+      xSub: 0,
+      numStart: 3,
+      numAdd: 0,
+      xExplainEn: "A plain x means 1x! So 4x + 1x = 5x",
+      xExplainEs: "¡Una x sola significa 1x! Así que 4x + 1x = 5x",
+      nExplainEn: "3 plain ones stay + 3",
+      nExplainEs: "3 unidades solas quedan + 3",
+      result: "5x + 3",
+      tipEn: "Whenever you see a letter by itself (x), it counts as 1x.",
+      tipEs: "Cuando veas una letra sola (x), cuenta como 1x.",
     },
     {
-      label: "4(2n + 1) + 5",
-      start: "4(2n + 1) + 5",
-      distMath: "4 · 2n + 4 · 1 + 5 = 8n + 4 + 5",
-      distNoteEn: "Step 1: Multiply 4 by 2n and 4 by 1. Bring down + 5.",
-      distNoteEs: "Paso 1: Multiplica 4 por 2n y 4 por 1. Baja el + 5.",
-      terms: [
-        { text: "8n", kind: "var" },
-        { text: "+ 4", kind: "num" },
-        { text: "+ 5", kind: "num" },
-      ],
-      sortNoteEn: "Step 2: 4 and 5 are both plain numbers (like terms). 8n stays in the n-family.",
-      sortNoteEs: "Paso 2: 4 y 5 son números solos (semejantes). 8n se queda en la familia de n.",
-      finalExpr: "8n + 9",
-      checkEn: "Check with n = 3: 4(6 + 1) + 5 = 33, and 8(3) + 9 = 33. Equivalent!",
-      checkEs: "Comprueba con n = 3: 4(6 + 1) + 5 = 33, y 8(3) + 9 = 33. ¡Equivalentes!",
-    },
-    {
-      label: "3(x + 2) + 2(x + 1)",
-      start: "3(x + 2) + 2(x + 1)",
-      distMath: "3x + 6 + 2x + 2",
-      distNoteEn: "Step 1: Distribute BOTH parentheses: 3(x + 2) = 3x + 6 and 2(x + 1) = 2x + 2.",
-      distNoteEs: "Paso 1: Distribuye AMBOS paréntesis: 3(x + 2) = 3x + 6 y 2(x + 1) = 2x + 2.",
-      terms: [
-        { text: "3x", kind: "var" },
-        { text: "+ 2x", kind: "var" },
-        { text: "+ 6", kind: "num" },
-        { text: "+ 2", kind: "num" },
-      ],
-      sortNoteEn: "Step 2: Combine x-terms (3x + 2x = 5x) and plain numbers (6 + 2 = 8).",
-      sortNoteEs: "Paso 2: Combina términos con x (3x + 2x = 5x) y números solos (6 + 2 = 8).",
-      finalExpr: "5x + 8",
-      checkEn: "Check with x = 2: 3(4) + 2(3) = 18, and 5(2) + 8 = 18. Equivalent!",
-      checkEs: "Comprueba con x = 2: 3(4) + 2(3) = 18, y 5(2) + 8 = 18. ¡Equivalentes!",
+      label: "5x − 2x + 4",
+      xStart: 5,
+      xAdd: 0,
+      xSub: 2,
+      numStart: 4,
+      numAdd: 0,
+      xExplainEn: "Start with 5 x-tiles, take away 2 → 3x left",
+      xExplainEs: "Empieza con 5 fichas de x, quita 2 → quedan 3x",
+      nExplainEn: "4 plain ones stay + 4",
+      nExplainEs: "4 unidades solas quedan + 4",
+      result: "3x + 4",
+      tipEn: "Minus means take away! Cross out 2 of the x-tiles.",
+      tipEs: "¡Menos significa quitar! Tacha 2 fichas de x.",
     },
   ];
 
-  function mountSandbox(host) {
-    let presetIdx = 0;
-    let step = 0;
+  function mountLikeTermsGuide(host) {
+    let idx = 0;
 
     function render() {
-      const p = SANDBOX_PRESETS[presetIdx];
-      const presetsHtml = SANDBOX_PRESETS.map(
+      const ex = LT_EXAMPLES[idx];
+      const btns = LT_EXAMPLES.map(
+        (item, i) =>
+          `<button type="button" class="ep2-pill${i === idx ? " is-active" : ""}" data-lt="${i}">${esc(item.label)}</button>`,
+      ).join("");
+
+      const xTiles = [];
+      for (let i = 0; i < ex.xStart; i++) {
+        const gone = ex.xSub > 0 && i >= ex.xStart - ex.xSub;
+        xTiles.push(`<span class="ep2-tile-x${gone ? " ep2-tile-x--gone" : ""}">x</span>`);
+      }
+      for (let i = 0; i < ex.xAdd; i++) xTiles.push('<span class="ep2-tile-x">x</span>');
+
+      const nTiles = [];
+      for (let i = 0; i < ex.numStart + ex.numAdd; i++) nTiles.push('<span class="ep2-tile-1">1</span>');
+
+      host.innerHTML = `<section class="ep2-card" aria-label="Visual Guide to Combining Like Terms">
+        <span class="ep2-kicker">${bi("Picture Guide · Simple Rules", "Guía visual · Reglas simples")}</span>
+        <h3 class="ep2-title">${bi("Combining Like Terms = Put Matching Teams Together!", "Combinar términos semejantes = ¡Junta los que son del mismo equipo!")}</h3>
+        <p class="ep2-sub">${bi("Think of x-tiles like apples and plain numbers like bananas. Count matching things together — never mix different teams!", "Piensa en las fichas de x como manzanas y los números solos como plátanos. ¡Cuenta juntos solo los que son iguales!")}</p>
+
+        <div class="ep2-lt-strip">
+          <div class="ep2-lt-card ep2-lt-card--yes">
+            <span class="ep2-lt-tag">✓ ${bi("Can Combine", "Sí se combinan")}</span>
+            <div style="font-size:1.1rem;font-weight:800"><span class="ep2-chip ep2-chip--var">4x</span> + <span class="ep2-chip ep2-chip--var">2x</span> = <strong>6x</strong></div>
+            <p class="ep2-step-note">${bi("Both have x!", "¡Ambos tienen x!")}</p>
+          </div>
+          <div class="ep2-lt-card ep2-lt-card--yes">
+            <span class="ep2-lt-tag">✓ ${bi("Can Combine", "Sí se combinan")}</span>
+            <div style="font-size:1.1rem;font-weight:800"><span class="ep2-chip ep2-chip--num">3</span> + <span class="ep2-chip ep2-chip--num">5</span> = <strong>8</strong></div>
+            <p class="ep2-step-note">${bi("Both are plain numbers!", "¡Ambos son números solos!")}</p>
+          </div>
+          <div class="ep2-lt-card ep2-lt-card--no">
+            <span class="ep2-lt-tag">✗ ${bi("Keep Apart", "Quedan aparte")}</span>
+            <div style="font-size:1.1rem;font-weight:800"><span class="ep2-chip ep2-chip--var">4x</span> + <span class="ep2-chip ep2-chip--num">5</span></div>
+            <p class="ep2-step-note">${bi("Cannot make 9x!", "¡No se vuelve 9x!")}</p>
+          </div>
+          <div class="ep2-lt-card ep2-lt-card--no">
+            <span class="ep2-lt-tag">✗ ${bi("Keep Apart", "Quedan aparte")}</span>
+            <div style="font-size:1.1rem;font-weight:800"><span class="ep2-chip ep2-chip--var">3x</span> + <span class="ep2-chip ep2-chip--y">2y</span></div>
+            <p class="ep2-step-note">${bi("Different letters!", "¡Letras diferentes!")}</p>
+          </div>
+        </div>
+
+        <div class="ep2-sandbox-stage">
+          <div class="ep2-step-label">${bi("Tap an example to see the tiles:", "Toca un ejemplo para ver las fichas:")}</div>
+          <div class="ep2-row" style="margin:0.4rem 0 0.7rem">${btns}</div>
+          <div class="ep2-expr-big">${esc(ex.label)}</div>
+          <div class="ep2-lt-row">
+            <div class="ep2-lt-group">
+              <div class="ep2-step-label">${bi("Blue Team: x-tiles", "Equipo azul: fichas de x")}</div>
+              <div class="ep2-lt-tiles">${xTiles.join("")}</div>
+              <p class="ep2-step-note" style="font-weight:700">${bi(ex.xExplainEn, ex.xExplainEs)}</p>
+            </div>
+            <div class="ep2-lt-group">
+              <div class="ep2-step-label">${bi("Yellow Team: Plain Numbers", "Equipo amarillo: números solos")}</div>
+              <div class="ep2-lt-tiles">${nTiles.join("")}</div>
+              <p class="ep2-step-note" style="font-weight:700">${bi(ex.nExplainEn, ex.nExplainEs)}</p>
+            </div>
+          </div>
+          <div class="ep2-row" style="margin-top:0.5rem">
+            <span class="ep2-chip ep2-chip--result" style="font-size:1.2rem">${esc(ex.label)} = ${esc(ex.result)}</span>
+            <span class="ep2-step-note" style="margin:0">${bi(ex.tipEn, ex.tipEs)}</span>
+          </div>
+        </div>
+      </section>`;
+    }
+
+    host.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-lt]");
+      if (!btn) return;
+      idx = Number(btn.dataset.lt);
+      render();
+    });
+
+    render();
+  }
+
+  /* =========================================================================
+   * 1. TAB 2 VISUAL DISTRIBUTIVE PROPERTY: Draw Arrows → Multiply → Complete
+   * ========================================================================= */
+  const DIST_PRESETS = [
+    { label: "3(x + 4)", out: "3", t1: "x", t2: "4", m1: "3 × x", m2: "3 × 4", p1: "3x", p2: "12" },
+    { label: "2(x + 5)", out: "2", t1: "x", t2: "5", m1: "2 × x", m2: "2 × 5", p1: "2x", p2: "10" },
+    { label: "4(2n + 1)", out: "4", t1: "2n", t2: "1", m1: "4 × 2n", m2: "4 × 1", p1: "8n", p2: "4" },
+    { label: "5(y + 3)", out: "5", t1: "y", t2: "3", m1: "5 × y", m2: "5 × 3", p1: "5y", p2: "15" },
+  ];
+
+  function distSvg(p, showArrows) {
+    const arrows = showArrows
+      ? `<path d="M 52 44 Q 82 6 116 42" fill="none" stroke="#d97706" stroke-width="3.2" marker-end="url(#ep2-arr)"/>
+         <path d="M 58 44 Q 130 2 198 42" fill="none" stroke="#0d9488" stroke-width="3.2" marker-end="url(#ep2-arr2)"/>`
+      : "";
+    return `<svg viewBox="0 0 260 96" width="260" height="96" role="img" aria-label="${esc(p.out)} multiplies ${esc(p.t1)} and ${esc(p.t2)}" style="background:#ffffff;border-radius:12px;border:1px solid #cbd5e1;display:block;max-width:100%;height:auto">
+      <defs>
+        <marker id="ep2-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#d97706"/></marker>
+        <marker id="ep2-arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#0d9488"/></marker>
+      </defs>
+      ${arrows}
+      <rect x="28" y="46" width="44" height="36" rx="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.2"/>
+      <text x="50" y="70" text-anchor="middle" font-size="20" font-weight="800" fill="#92400e">${esc(p.out)}</text>
+      <text x="86" y="71" text-anchor="middle" font-size="26" font-weight="700" fill="#334155">(</text>
+      <rect x="98" y="46" width="46" height="36" rx="9" fill="#dbeafe" stroke="#3b82f6" stroke-width="2.2"/>
+      <text x="121" y="70" text-anchor="middle" font-size="20" font-weight="800" fill="#1e3a8a">${esc(p.t1)}</text>
+      <text x="160" y="70" text-anchor="middle" font-size="20" font-weight="800" fill="#334155">+</text>
+      <rect x="176" y="46" width="44" height="36" rx="9" fill="#ccfbf1" stroke="#14b8a6" stroke-width="2.2"/>
+      <text x="198" y="70" text-anchor="middle" font-size="20" font-weight="800" fill="#115e59">${esc(p.t2)}</text>
+      <text x="234" y="71" text-anchor="middle" font-size="26" font-weight="700" fill="#334155">)</text>
+    </svg>`;
+  }
+
+  function mountSandbox(host) {
+    let presetIdx = 0;
+    let step = 1;
+
+    function render() {
+      const p = DIST_PRESETS[presetIdx];
+      const presetsHtml = DIST_PRESETS.map(
         (pr, i) =>
           `<button type="button" class="ep2-pill${i === presetIdx ? " is-active" : ""}" data-preset="${i}">${esc(pr.label)}</button>`,
       ).join("");
 
-      const chipsHtml = p.terms
-        .map(
-          (t) =>
-            `<span class="ep2-chip ep2-chip--${t.kind === "var" ? "var" : "num"}">${esc(t.text)}</span>`,
-        )
-        .join("");
-
-      host.innerHTML = `<section class="ep2-card" aria-label="Distributive and Like Terms Sandbox">
-        <span class="ep2-kicker">${bi("Interactive Warm-Up", "Calentamiento interactivo")}</span>
-        <h3 class="ep2-title">${bi("See Both Tools Work Together: Distribute → Combine", "Mira las dos herramientas juntas: Distribuir → Combinar")}</h3>
-        <p class="ep2-sub">${bi("Pick an expression, then tap Next Step to watch how distributing and combining like terms create an equivalent expression.", "Elige una expresión y toca Siguiente paso para ver cómo distribuir y combinar términos semejantes crea una expresión equivalente.")}</p>
+      host.innerHTML = `<section class="ep2-card" aria-label="Distributive Property: Draw Arrows, Multiply, Complete">
+        <span class="ep2-kicker">${bi("Picture Guide · 3 Easy Steps", "Guía visual · 3 pasos fáciles")}</span>
+        <h3 class="ep2-title">${bi("Distributive Property: Draw Arrows → Multiply → Complete!", "Propiedad distributiva: Dibuja flechas → Multiplica → ¡Completa!")}</h3>
+        <p class="ep2-sub">${bi("Pick an expression, then tap each step to see the outside number multiply BOTH terms inside.", "Elige una expresión y toca cada paso para ver el número de afuera multiplicar AMBOS términos de adentro.")}</p>
         <div class="ep2-row" role="group" aria-label="Example expressions">${presetsHtml}</div>
         <div class="ep2-sandbox-stage">
-          <div class="ep2-step-label">${bi("Starting Expression", "Expresión inicial")}</div>
-          <div class="ep2-expr-big">${esc(p.start)}</div>
+          <div style="margin:0.25rem 0 0.85rem">${distSvg(p, step >= 1)}</div>
           <ol class="ep2-step-list">
             ${
               step >= 1
                 ? `<li class="ep2-step-item">
-                    <div class="ep2-step-label">${bi("Step 1 · Distribute", "Paso 1 · Distribuir")}</div>
-                    <div class="ep2-step-math">${esc(p.distMath)}</div>
-                    <p class="ep2-step-note">${bi(p.distNoteEn, p.distNoteEs)}</p>
+                    <div class="ep2-step-label">${bi("Step 1 · Draw Arrows", "Paso 1 · Dibuja las flechas")}</div>
+                    <p class="ep2-step-note" style="margin:0;font-weight:700">${bi(`Draw an arrow from ${p.out} to ${p.t1}, and a second arrow from ${p.out} to ${p.t2}.`, `Dibuja una flecha de ${p.out} a ${p.t1}, y otra flecha de ${p.out} a ${p.t2}.`)}</p>
                   </li>`
                 : ""
             }
             ${
               step >= 2
                 ? `<li class="ep2-step-item">
-                    <div class="ep2-step-label">${bi("Step 2 · Color-Code Like Terms", "Paso 2 · Agrupar términos semejantes")}</div>
-                    <div class="ep2-step-math">${chipsHtml}</div>
-                    <p class="ep2-step-note">${bi(p.sortNoteEn, p.sortNoteEs)}</p>
+                    <div class="ep2-step-label">${bi("Step 2 · Multiply Each Arrow", "Paso 2 · Multiplica cada flecha")}</div>
+                    <div class="ep2-step-math">
+                      <span class="ep2-chip ep2-chip--var">${esc(p.m1)}</span>
+                      <span>+</span>
+                      <span class="ep2-chip ep2-chip--y">${esc(p.m2)}</span>
+                    </div>
                   </li>`
                 : ""
             }
             ${
               step >= 3
                 ? `<li class="ep2-step-item ep2-step-item--done">
-                    <div class="ep2-step-label">${bi("Step 3 · Equivalent Simplified Expression", "Paso 3 · Expresión equivalente simplificada")}</div>
-                    <div class="ep2-step-math"><span class="ep2-chip ep2-chip--result">${esc(p.start)} = ${esc(p.finalExpr)}</span></div>
-                    <p class="ep2-step-note">${bi(p.checkEn, p.checkEs)}</p>
+                    <div class="ep2-step-label">${bi("Step 3 · Complete!", "Paso 3 · ¡Completa!")}</div>
+                    <div class="ep2-step-math"><span class="ep2-chip ep2-chip--result">${esc(p.label)} = ${esc(p.p1)} + ${esc(p.p2)}</span></div>
+                    <p class="ep2-step-note">${bi(`Don't forget the second arrow: ${p.out} × ${p.t2} = ${p.p2} (not ${p.t2})!`, `No olvides la segunda flecha: ${p.out} × ${p.t2} = ${p.p2} (¡no ${p.t2}!).`)}</p>
                   </li>`
                 : ""
             }
           </ol>
           <div class="ep2-row" style="margin-top:0.85rem">
-            <button type="button" class="ep2-btn" data-action="next"${step >= 3 ? " disabled" : ""}>${bi(step === 0 ? "Step 1: Distribute →" : step === 1 ? "Step 2: Group Like Terms →" : step === 2 ? "Step 3: Combine! →" : "All Steps Shown ✓", step === 0 ? "Paso 1: Distribuir →" : step === 1 ? "Paso 2: Agrupar semejantes →" : step === 2 ? "Paso 3: ¡Combinar! →" : "Todos los pasos ✓")}</button>
+            <button type="button" class="ep2-btn" data-action="next"${step >= 3 ? " disabled" : ""}>${bi(step === 0 ? "1. Draw Arrows →" : step === 1 ? "2. Multiply →" : step === 2 ? "3. Complete! →" : "All Steps Shown ✓", step === 0 ? "1. Dibujar flechas →" : step === 1 ? "2. Multiplicar →" : step === 2 ? "3. ¡Completar! →" : "Todos los pasos ✓")}</button>
             <button type="button" class="ep2-btn ep2-btn--quiet" data-action="all">${bi("Show All", "Mostrar todo")}</button>
             <button type="button" class="ep2-btn ep2-btn--quiet" data-action="reset">${bi("Reset", "Reiniciar")}</button>
           </div>
@@ -168,7 +254,7 @@
       if (!btn) return;
       if (btn.dataset.preset !== undefined) {
         presetIdx = Number(btn.dataset.preset);
-        step = 0;
+        step = 1;
         render();
       } else if (btn.dataset.action === "next") {
         step = Math.min(3, step + 1);
@@ -1070,6 +1156,8 @@
   }
 
   function boot() {
+    const lt = document.querySelector('[data-ep2="liketerms"]');
+    if (lt) mountLikeTermsGuide(lt);
     const sb = document.querySelector('[data-ep2="sandbox"]');
     if (sb) mountSandbox(sb);
     const tc = document.querySelector('[data-ep2="teach"]');
