@@ -295,6 +295,21 @@
       "file": "tools/tts/render-tts.test.mjs",
       "targets": "tmpdir",
       "reason": "Writes two throwaway manifest files only inside mkdtempSync(join(tmpdir(), 'tts-')) to test merging and de-duplication; no AWS call is made and no repository data is changed."
+    },
+    {
+      "file": "tools/aws-credits/packs/answer-key-blind-solve/answer-key-blind-solve.test.mjs",
+      "targets": "tmpdir",
+      "reason": "Builds a fixture content tree, output folder and run folder only under mkdtempSync(join(tmpdir(), 'akbs-')) roots, with a throwaway git repository inside the fixture (git environment cleared, so a commit hook's index is never touched); the mocked Bedrock makes no AWS call."
+    },
+    {
+      "file": "tools/aws-credits/packs/fleet-visual-qa/fleet-visual-qa.test.mjs",
+      "targets": "tmpdir",
+      "reason": "Writes fixture pages, placeholder screenshots, a manifest and the output and run folders only under mkdtempSync(join(tmpdir(), 'fvq-')) roots; the capture test serves them from there. The mocked Bedrock makes no AWS call."
+    },
+    {
+      "file": "tools/aws-credits/packs/spanish-backtranslation-qa/spanish-backtranslation-qa.test.mjs",
+      "targets": "tmpdir",
+      "reason": "Writes fixture content files, output and run folders only under mkdtempSync(join(tmpdir(), ...)) roots, with a throwaway git repository inside the fixture (git environment cleared); the mocked Bedrock makes no AWS call."
     }
   ]
 }
