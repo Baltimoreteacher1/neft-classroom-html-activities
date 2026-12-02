@@ -16,6 +16,7 @@ import { lessonsSection } from "./studio-lessons.js";
 import { mentorSection, wordWall } from "./studio-words.js";
 import { languageMovePassportFlag, languageSnapshotFlag } from "./studio-kinds/_flags.js";
 import { activityStateKey, storeGet, storeSet } from "./studio-core.js";
+import { activityFinderLessons, activityFinderOptions } from "./studio-activity-finder.js";
 import { buildSnapshotAttempt, hasEvidence } from "../../shared/bcpss/language-snapshot.mjs";
 import {
   hasStamp,
@@ -30,7 +31,6 @@ import {
   completedActivityTitles,
 } from "../../shared/bcpss/case-file.mjs";
 
-const DOMAINS = ["Listening", "Speaking", "Reading", "Writing", "Vocabulary", "Game"];
 const FORMATS = [
   ["html", "Print"],
   ["pdf", "PDF"],
@@ -235,7 +235,7 @@ function jumpNav(app) {
   const links = [
     ["#words", `Word Wall (${app.studio.vocab?.length || 0})`],
     ["#sentence", "Mentor Sentence"],
-    ["#activities", `Activities (${acts.length})`],
+    ["#activities", `Find activities (${acts.length})`],
     !app.family && app.detail?.writing ? ["#writing-lab", "Writing Lab"] : null,
     !app.family ? ["#exit", "Exit Ticket"] : null,
     !app.family ? ["#lessons", "Lessons"] : null,
@@ -569,154 +569,71 @@ function passportSection(app) {
 }
 
 function gallery(app, nextIdx) {
-  const acts = app.studio.activities.filter((_, i) => app.allowed(i + 1));
-  const counts = Object.fromEntries(
-    DOMAINS.map((d) => [d, acts.filter((a) => a.domain === d).length]),
+  const writing = app.family ? null : app.detail?.writing;
+  const lessons = activityFinderLessons(app.studio, writing);
+  const selected = { lesson: "", domain: "", type: "" };
+  const availableOptions = (lessonId, domain) => activityFinderOptions(app.studio, writing, lessonId, domain)
+    .filter((item) => !item.activity || app.allowed(item.index + 1));
+  const visibleLessons = lessons.filter((lesson) =>
+    ["Reading", "Writing"].some((domain) => availableOptions(lesson.id, domain).length),
   );
-  let filter = "All";
-  let statusFilter = "all";
-  let query = "";
   const grid = h("div", { class: "sh-gallery", id: "shGallery" });
-  const statusLine = h("p", { class: "sh-sub sh-gallery-status", role: "status" });
-
+  const statusLine = h("p", { class: "sh-sub sh-gallery-status", role: "status", "aria-live": "polite" });
+  const lessonSelect = h("select", { class: "sh-finder__select", id: "shFinderLesson", "aria-describedby": "shFinderHelp" }, h("option", { value: "" }, "Choose a lesson"));
+  const domainSelect = h("select", { class: "sh-finder__select", id: "shFinderDomain", disabled: true }, h("option", { value: "" }, "Choose reading or writing"));
+  const typeSelect = h("select", { class: "sh-finder__select", id: "shFinderType", disabled: true }, h("option", { value: "" }, "Choose an activity type"));
+  const searchInput = h("input", { type: "search", class: "sh-search__input", placeholder: "Search activities…", "aria-label": "Search the selected lesson activities", autocomplete: "off" });
   const paint = () => {
-    const q = query.trim().toLowerCase();
-    const cards = acts
-      .map((a) => {
-        const i = app.studio.activities.indexOf(a);
-        const earned = Boolean(app.progress.stars[i + 1]);
-        if (filter !== "All" && a.domain !== filter) return null;
-        if (statusFilter === "todo" && earned) return null;
-        if (statusFilter === "done" && !earned) return null;
-        if (q) {
-          const hay =
-            `${a.title} ${a.mission} ${a.domain} ${KIND_LABELS[a.kind] || ""}`.toLowerCase();
-          if (!hay.includes(q)) return null;
-        }
-        return activityCard(app, a, i, i + 1 === nextIdx, acts.indexOf(a) + 1);
-      })
-      .filter(Boolean);
-
-    if (cards.length) {
-      grid.replaceChildren(...cards);
-    } else {
-      grid.replaceChildren(
-        h(
-          "div",
-          { class: "st-card sh-empty" },
-          h("p", null, "No activities match that filter."),
-          h(
-            "button",
-            {
-              type: "button",
-              class: "st-btn st-btn--sm",
-              onclick: () => {
-                filter = "All";
-                statusFilter = "all";
-                query = "";
-                searchInput.value = "";
-                for (const c of chips) c.setAttribute("aria-pressed", String(c === chips[0]));
-                for (const s of statusBtns)
-                  s.setAttribute("aria-pressed", String(s === statusBtns[0]));
-                paint();
-              },
-            },
-            "Reset filters",
-          ),
-        ),
+    const options = availableOptions(selected.lesson, selected.domain);
+    const relevant = options.filter((item) => item.type === selected.type);
+    const query = searchInput.value.trim().toLowerCase();
+    const matches = query ? relevant.filter((item) => `${item.title} ${item.purpose || ""} ${item.activity?.mission || ""}`.toLowerCase().includes(query)) : relevant;
+    const cards = matches.map((item, n) => {
+      if (item.activity) {
+        const index = item.index;
+        return activityCard(app, item.activity, index, index + 1 === nextIdx, n + 1);
+      }
+      return h("article", { class: "sh-act sh-act--twr", "data-domain": item.domain },
+        h("div", { class: "sh-act__top" }, h("span", { class: "sh-act__icon" }, icon("writing", 24)), h("span", { class: "st-tag", "data-domain": "Writing" }, "TWR writing"), h("span", { class: "sh-act__kind" }, item.title)),
+        h("h3", null, item.title),
+        h("p", { class: "sh-act__mission" }, item.purpose),
+        h("p", { class: "sh-act__meta" }, "Unit-specific instruction · Rehearse the move, then use it in your own writing."),
+        h("div", { class: "sh-act__foot" }, h("a", { class: "st-btn st-btn--primary", href: `/bcpss-teachers/writing-lab/?unit=${encodeURIComponent(app.unitId)}&level=${encodeURIComponent(app.level)}&step=${encodeURIComponent(item.step)}` }, "Open this activity")),
       );
-    }
-    statusLine.textContent =
-      cards.length === acts.length
-        ? `Showing all ${acts.length} activities`
-        : `Showing ${cards.length} of ${acts.length} activities`;
+    });
+    grid.replaceChildren(...(cards.length ? cards : [h("div", { class: "st-card sh-empty" }, h("p", null, relevant.length ? "No activities match that search." : "Choose a lesson, then a focus and activity type to see your options."))]));
+    statusLine.textContent = relevant.length && selected.type ? `Showing ${matches.length} of ${relevant.length} activities for this lesson and focus.` : "Activities are grouped by the lesson skill they teach and the language work students will do.";
   };
-
-  const chips = ["All", ...DOMAINS.filter((d) => counts[d])].map((d) => {
-    const btn = h(
-      "button",
-      {
-        type: "button",
-        class: "st-chip sh-filter",
-        "aria-pressed": String(d === filter),
-        "data-domain": d === "All" ? null : d,
-      },
-      d === "All" ? null : icon(d, 16),
-      `${d} (${d === "All" ? acts.length : counts[d]})`,
-    );
-    btn.addEventListener("click", () => {
-      filter = d;
-      for (const c of chips) c.setAttribute("aria-pressed", String(c === btn));
-      paint();
-      announce(`${grid.children.length} activities shown.`);
-    });
-    return btn;
-  });
-
-  const statusBtns = [
-    ["all", "All"],
-    ["todo", "To do"],
-    ["done", "Completed"],
-  ].map(([val, label]) => {
-    const btn = h(
-      "button",
-      { type: "button", class: "sh-status-btn", "aria-pressed": String(val === statusFilter) },
-      label,
-    );
-    btn.addEventListener("click", () => {
-      statusFilter = val;
-      for (const s of statusBtns) s.setAttribute("aria-pressed", String(s === btn));
-      paint();
-    });
-    return btn;
-  });
-
-  const searchInput = h("input", {
-    type: "search",
-    class: "sh-search__input",
-    placeholder: "Search activities…",
-    "aria-label": "Search activities by title, skill, or domain",
-    autocomplete: "off",
-  });
-  searchInput.addEventListener("input", () => {
-    query = searchInput.value;
+  const refreshType = () => {
+    const options = availableOptions(selected.lesson, selected.domain);
+    const unique = [...new Map(options.map((item) => [item.type, item])).values()];
+    typeSelect.replaceChildren(h("option", { value: "" }, "Choose an activity type"), ...unique.map((item) => h("option", { value: item.type }, item.typeTitle)));
+    typeSelect.disabled = !selected.domain || unique.length === 0;
+    selected.type = "";
     paint();
-  });
-
+  };
+  const refreshDomain = () => {
+    const lesson = lessons.find((item) => item.id === selected.lesson);
+    const domains = ["Reading", "Writing"].filter((domain) => lesson?.[`has${domain}`] && availableOptions(selected.lesson, domain).length);
+    domainSelect.replaceChildren(h("option", { value: "" }, "Choose reading or writing"), ...domains.map((domain) => h("option", { value: domain }, domain)));
+    domainSelect.disabled = !selected.lesson || domains.length === 0;
+    selected.domain = "";
+    refreshType();
+  };
+  lessonSelect.replaceChildren(h("option", { value: "" }, "Choose a lesson"), ...visibleLessons.map((lesson) => h("option", { value: lesson.id }, `Lesson ${lesson.sequence} · ${lesson.title}`)));
+  lessonSelect.addEventListener("change", () => { selected.lesson = lessonSelect.value; refreshDomain(); });
+  domainSelect.addEventListener("change", () => { selected.domain = domainSelect.value; refreshType(); });
+  typeSelect.addEventListener("change", () => { selected.type = typeSelect.value; paint(); });
+  searchInput.addEventListener("input", paint);
   paint();
-  return h(
-    "section",
-    { class: "sh-section", id: "activities", "aria-labelledby": "shActH" },
-    h(
-      "div",
-      { class: "sh-sechead" },
-      h("p", { class: "sh-eyebrow" }, "Step 3"),
-      h("h2", { id: "shActH" }, "Interactive activities"),
-      h(
-        "p",
-        { class: "sh-sub" },
-        "Pick any activity, filter by language domain, or tap Start to go in order. Earn up to three stars on each.",
-      ),
+  return h("section", { class: "sh-section", id: "activities", "aria-labelledby": "shActH" },
+    h("div", { class: "sh-sechead" }, h("p", { class: "sh-eyebrow" }, "Find activities for your unit"), h("h2", { id: "shActH" }, "Start with a lesson"), h("p", { class: "sh-sub", id: "shFinderHelp" }, "Choose a lesson, then focus on reading or writing, then select an activity type. Writing activities teach a move, let students rehearse it, and bring it back to this unit's content.")),
+    h("div", { class: "sh-finder", "aria-label": "Find activities by lesson, language focus, and activity type" },
+      h("label", { class: "sh-finder__field", for: "shFinderLesson" }, h("span", { class: "sh-finder__step" }, "1 · Lesson"), lessonSelect),
+      h("label", { class: "sh-finder__field", for: "shFinderDomain" }, h("span", { class: "sh-finder__step" }, "2 · Focus"), domainSelect),
+      h("label", { class: "sh-finder__field", for: "shFinderType" }, h("span", { class: "sh-finder__step" }, "3 · Activity type"), typeSelect),
     ),
-    h(
-      "div",
-      { class: "sh-controls-bar" },
-      h(
-        "div",
-        { class: "sh-filters", role: "group", "aria-label": "Filter activities by skill" },
-        chips,
-      ),
-      h(
-        "div",
-        { class: "sh-controls-right" },
-        h(
-          "div",
-          { class: "sh-status-group", role: "group", "aria-label": "Filter by completion status" },
-          statusBtns,
-        ),
-        searchInput,
-      ),
-    ),
+    h("div", { class: "sh-controls-bar sh-finder__search" }, searchInput),
     statusLine,
     grid,
   );
