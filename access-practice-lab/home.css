@@ -2151,3 +2151,79 @@ body[data-lab-band="6-8"] .ll-portal .room-blurb {
   cursor: pointer;
   font-weight: 700;
 }
+
+/* A shared current connects the interactive station to the harbor illustration above. */
+.ll-scene {
+  isolation: isolate;
+}
+.ll-current {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.ll-current-halo,
+.ll-current-route,
+.ll-current-trace {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ll-current-halo {
+  stroke: #17324d;
+  stroke-width: 17;
+  opacity: 0.32;
+}
+.ll-current-route {
+  stroke: #fff;
+  stroke-width: 4;
+  opacity: 0.72;
+}
+.ll-current-trace {
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-dasharray: 2 17;
+  opacity: 0.9;
+}
+.ll-current-pulse {
+  fill: #17324d;
+  stroke: #fff;
+  stroke-width: 4;
+  opacity: 0.48;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 320ms ease, transform 320ms ease;
+}
+.ll-current-pulse.is-listening { --station-color: #2ac4b4; }
+.ll-current-pulse.is-reading { --station-color: #4c8fd6; }
+.ll-current-pulse.is-speaking { --station-color: #f2765a; }
+.ll-current-pulse.is-writing { --station-color: #f2c15b; }
+.ll-current-pulse.is-listening,
+.ll-current-pulse.is-reading,
+.ll-current-pulse.is-speaking,
+.ll-current-pulse.is-writing {
+  stroke: var(--station-color);
+}
+.ll-stage[data-station="Listening"] .ll-current-pulse.is-listening,
+.ll-stage[data-station="Reading"] .ll-current-pulse.is-reading,
+.ll-stage[data-station="Speaking"] .ll-current-pulse.is-speaking,
+.ll-stage[data-station="Writing"] .ll-current-pulse.is-writing {
+  opacity: 1;
+  transform: scale(1.35);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ll-current-trace {
+    animation: ll-current-flow 10s linear infinite;
+  }
+  @keyframes ll-current-flow {
+    to { stroke-dashoffset: -152; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ll-current-pulse {
+    transition: none;
+  }
+}

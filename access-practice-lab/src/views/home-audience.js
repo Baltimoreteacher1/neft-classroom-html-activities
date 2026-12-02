@@ -172,7 +172,9 @@ export function audienceHeadHTML(I) {
         </p>
         ${skillLegendHTML(I)}
       </div>
-      <div class="lpa-scene" aria-hidden="true"></div>
+      <div class="lpa-scene" aria-hidden="true">
+        <img class="lpa-current" src="${BASE}/pictures/atlas/language-current.svg" alt="" decoding="async" fetchpriority="high" />
+      </div>
     </div>`;
 }
 

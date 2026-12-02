@@ -11,11 +11,11 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "e43646468064";
+const BUILD_HASH = "7c6ec86e316e";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=f0ab0e",
-  "/access-practice-lab/home.css?v=9edfb6",
-  "/access-practice-lab/home-start.css?v=901ce1",
+  "/access-practice-lab/home.css?v=4414b4",
+  "/access-practice-lab/home-start.css?v=03a5c0",
   "/access-practice-lab/progress.css?v=91edc2",
   "/access-practice-lab/studios.css?v=92b3c7",
   "/access-practice-lab/journey.css?v=806a13",
@@ -110,7 +110,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/lang/adapt.js?v=61f2ee",
   "/access-practice-lab/src/lang/skill-graph.js?v=4c96a8",
   "/access-practice-lab/src/views/home-klu.js?v=c53238",
-  "/access-practice-lab/src/views/home-hero.js?v=02f818",
+  "/access-practice-lab/src/views/home-hero.js?v=c512a7",
   "/access-practice-lab/src/quick-start.js?v=724b00",
   "/access-practice-lab/src/content/exhibition.js?v=23c115",
   "/access-practice-lab/src/lang/exhibition.js?v=b6cfef",
@@ -136,7 +136,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/acc/storage/access-db.js?v=da7c39",
   "/access-practice-lab/src/home-resume.js?v=513157",
   "/access-practice-lab/src/vocab-academy/integrations/home.js?v=567090",
-  "/access-practice-lab/src/views/home-audience.js?v=d97fa4",
+  "/access-practice-lab/src/views/home-audience.js?v=4b75ec",
   "/access-practice-lab/src/sitemap-ui.js?v=08f6b5",
   "/access-practice-lab/src/platform/views/resourceHub.js?v=c07637",
   "/access-practice-lab/src/views/home-language-move.js?v=770937",
@@ -2537,6 +2537,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/pictures/atlas/grade-4-5.svg",
   "/access-practice-lab/pictures/atlas/grade-6-8.svg",
   "/access-practice-lab/pictures/atlas/grade-k-1.svg",
+  "/access-practice-lab/pictures/atlas/language-current.svg",
   "/access-practice-lab/pictures/atlas/math-coordinate.svg",
   "/access-practice-lab/pictures/atlas/math-fraction-bar.svg",
   "/access-practice-lab/pictures/atlas/math-number-line.svg",

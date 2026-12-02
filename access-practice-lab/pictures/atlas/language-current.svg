@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" fill="none">
+  <title>A flowing path connects listening, reading, speaking and writing.</title>
+  <defs>
+    <linearGradient id="current" x1="120" y1="360" x2="1080" y2="280" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2AC4B4"/>
+      <stop offset=".35" stop-color="#4C8FD6"/>
+      <stop offset=".68" stop-color="#F2765A"/>
+      <stop offset="1" stop-color="#F2C15B"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-100%" width="160%" height="300%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+    <style>
+      .current-dash { animation: current-flow 15s linear infinite; }
+      .current-traveler { offset-path: path("M120 350 C245 245 296 390 420 334 S605 261 718 339 S890 410 1000 309 S1080 285 1134 244"); animation: current-travel 12s linear infinite; }
+      .current-ring { transform-box: fill-box; transform-origin: center; animation: current-pulse 4.8s ease-in-out infinite; }
+      .current-ring:nth-of-type(2) { animation-delay: 1.2s; }
+      .current-ring:nth-of-type(3) { animation-delay: 2.4s; }
+      .current-ring:nth-of-type(4) { animation-delay: 3.6s; }
+      @keyframes current-flow { to { stroke-dashoffset: -160; } }
+      @keyframes current-travel { to { offset-distance: 100%; } }
+      @keyframes current-pulse { 0%, 72%, 100% { opacity: .34; transform: scale(.78); } 12%, 34% { opacity: .86; transform: scale(1.35); } }
+      @media (prefers-reduced-motion: reduce) {
+        .current-dash, .current-traveler, .current-ring { animation: none; }
+        .current-traveler { display: none; }
+      }
+    </style>
+  </defs>
+  <path d="M120 350 C245 245 296 390 420 334 S605 261 718 339 S890 410 1000 309 S1080 285 1134 244" stroke="url(#current)" stroke-width="28" stroke-linecap="round" opacity=".2" filter="url(#glow)"/>
+  <path d="M120 350 C245 245 296 390 420 334 S605 261 718 339 S890 410 1000 309 S1080 285 1134 244" stroke="url(#current)" stroke-width="5" stroke-linecap="round" opacity=".82"/>
+  <path class="current-dash" d="M120 350 C245 245 296 390 420 334 S605 261 718 339 S890 410 1000 309 S1080 285 1134 244" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 18"/>
+  <circle class="current-traveler" r="7" fill="#fff"/>
+  <g fill="#17324d" stroke="#fff" stroke-width="5">
+    <circle cx="120" cy="350" r="13"/>
+    <circle cx="420" cy="334" r="13"/>
+    <circle cx="718" cy="339" r="13"/>
+    <circle cx="1000" cy="309" r="13"/>
+  </g>
+  <g fill="none" stroke-width="3">
+    <circle class="current-ring" cx="120" cy="350" r="26" stroke="#2ac4b4"/>
+    <circle class="current-ring" cx="420" cy="334" r="26" stroke="#4c8fd6"/>
+    <circle class="current-ring" cx="718" cy="339" r="26" stroke="#f2765a"/>
+    <circle class="current-ring" cx="1000" cy="309" r="26" stroke="#f2c15b"/>
+  </g>
+</svg>

@@ -106,6 +106,13 @@ const PREVIEWS = {
 const state = { station: "", picks: {} };
 const en = (text) => html`<span lang="en">${text}</span>`;
 
+function rerenderStage(ctx) {
+  const keepMoreWaysOpen = document.querySelector("#more-ways")?.open;
+  return ctx.rerender().then(() => {
+    if (keepMoreWaysOpen) document.querySelector("#more-ways")?.setAttribute("open", "");
+  });
+}
+
 function feedbackHTML(I, ok, why) {
   return html`<p class="ll-preview-feedback ${ok ? "is-right" : "is-try"}" role="status">
     ${icon(ok ? "check" : "retry")}
@@ -190,6 +197,17 @@ export function heroStageHTML(I, ctx, band, suggested) {
         loading="lazy"
         decoding="async"
       />
+      <svg class="ll-current" viewBox="0 0 1200 760" aria-hidden="true" focusable="false">
+        <path class="ll-current-halo" d="M285 470 C405 452 474 330 600 330 S766 477 870 480 S980 650 1040 650" />
+        <path class="ll-current-route" d="M285 470 C405 452 474 330 600 330 S766 477 870 480 S980 650 1040 650" />
+        <path class="ll-current-trace" d="M285 470 C405 452 474 330 600 330 S766 477 870 480 S980 650 1040 650" />
+        <g class="ll-current-nodes">
+          <circle class="ll-current-pulse is-listening" cx="285" cy="470" r="20" />
+          <circle class="ll-current-pulse is-reading" cx="600" cy="330" r="20" />
+          <circle class="ll-current-pulse is-speaking" cx="870" cy="480" r="20" />
+          <circle class="ll-current-pulse is-writing" cx="1040" cy="650" r="20" />
+        </g>
+      </svg>
       ${ORDER.map((d) => html`<button type="button" class="ll-pin d-${d.toLowerCase()} ${d === station ? "is-active" : ""}" style="--x:${STATIONS[d].x}%;--y:${STATIONS[d].y}%" data-hero-station="${d}" tabindex="-1" aria-hidden="true"><span></span></button>`)}
     </figure>
     <div
@@ -218,20 +236,18 @@ export function heroClick(e, ctx) {
   const st = e.target.closest?.("[data-hero-station]");
   if (st) {
     state.station = st.dataset.heroStation;
-    ctx
-      .rerender()
-      .then(() =>
-        document
-          .querySelector(`.ll-station[data-hero-station="${state.station}"]`)
-          ?.focus({ preventScroll: true }),
-      );
+    rerenderStage(ctx).then(() =>
+      document
+        .querySelector(`.ll-station[data-hero-station="${state.station}"]`)
+        ?.focus({ preventScroll: true }),
+    );
     return true;
   }
   const pick = e.target.closest?.("[data-hero-pick]");
   if (pick) {
     const station = pick.closest(".ll-stage")?.dataset.station;
     state.picks[`${ctx.band}:${station}`] = pick.dataset.heroPick;
-    ctx.rerender();
+    rerenderStage(ctx);
     return true;
   }
   return false;
