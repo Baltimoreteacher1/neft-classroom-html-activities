@@ -39,6 +39,7 @@ function classesFor({ pathname = "/access-practice-lab/", search = "", hash = ""
 
 test("a first or English visit to plain home shows the heading", () => {
   assert.ok(classesFor({}).includes("lab-home-first"));
+  assert.ok(classesFor({ pathname: "/" }).includes("lab-home-first"));
   assert.ok(classesFor({ pathname: "/access-practice-lab" }).includes("lab-home-first"));
   assert.ok(classesFor({ prefs: '{"lang":"en","langChosen":true}' }).includes("lab-home-first"));
 });

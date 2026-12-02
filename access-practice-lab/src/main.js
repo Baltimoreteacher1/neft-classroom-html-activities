@@ -6,7 +6,7 @@
 //   /access-practice-lab/test/<id>
 // New: /tests, /road[/<week>], /family, /passport, /play?ids=…, /tools, and
 // ?grades=3-5|6-8 on any URL.
-import { brandName, brandTitle } from "./brand.js";
+import { brandName, brandTitle, onLanguagePage } from "./brand.js";
 import { installCalmFocus } from "./keep-in-view.js";
 import { micDeniedMessage, notePlay, scripts, setComponentsI18n } from "./components.js";
 import { earlyCanOpen, earlyGateHTML } from "./early/gate.js";
@@ -418,6 +418,9 @@ function resolveBand(route) {
 
 export function navigate(path, { replace = false } = {}) {
   const url = new URL(path, location.origin);
+  if (onLanguagePage() && (url.pathname === `${BASE}/` || url.pathname === BASE)) {
+    url.pathname = "/";
+  }
   if (url.pathname + url.search === location.pathname + location.search && !replace)
     return render({ keepFocus: false });
   // Remember where the learner was on this page so Back returns them there, not to the top.
@@ -840,7 +843,7 @@ function interceptLink(e) {
   }
   if (
     url.origin !== location.origin ||
-    !url.pathname.startsWith(`${BASE}/`) ||
+    (!url.pathname.startsWith(`${BASE}/`) && !(onLanguagePage() && url.pathname === "/")) ||
     /\.[a-z0-9]+$/i.test(url.pathname) ||
     isStaticPage(url.pathname)
   )

@@ -27,6 +27,7 @@ import {
   setNoTransform,
 } from "./_lib/language-page.js";
 import { onRequest } from "./_middleware.js";
+import { onRequest as indexOnRequest } from "./index.js";
 import { STUDIOS, studioPath } from "../access-practice-lab/src/studios.js";
 
 let passed = 0;
@@ -153,10 +154,8 @@ await t("Language Page library and letter short routes open their ACCESS Lab des
   });
 });
 
-await t("the root lands on the lab with a temporary redirect", () => {
-  const r = at("https://thelanguagepage.com/");
-  assert.equal(r.status, 302);
-  assert.equal(r.location, "https://thelanguagepage.com/access-practice-lab/");
+await t("the root serves the lab directly at / without redirecting to /access-practice-lab/", () => {
+  assert.deepEqual(at("https://thelanguagepage.com/"), { kind: "serve" });
   // The front layer's sections are still served here.
   for (const p of ["/practice/", "/tools/game-maker/", "/content/math/", "/access-guide/", "/about/", "/search/"])
     assert.deepEqual(at(`https://thelanguagepage.com${p}`), { kind: "serve" }, p);
@@ -312,12 +311,48 @@ await t("the middleware redirects a non-lab path on the lab host before any gate
   assert.equal(res.headers.get("cache-control"), "no-store");
 });
 
-await t("the lab root redirect is cacheable so a return visit skips the hop", async () => {
+await t("the lab root falls through to functions/index.js which serves app-shell on thelanguagepage.com only", async () => {
   const { fell, res } = await answer("https://thelanguagepage.com/");
-  assert.equal(fell, false);
-  assert.equal(res.status, 302);
-  assert.equal(res.headers.get("location"), "https://thelanguagepage.com/access-practice-lab/");
-  assert.equal(res.headers.get("cache-control"), "public, max-age=3600");
+  assert.equal(fell, true);
+  assert.equal(res.status, 200);
+
+  let fetchedPath = null;
+  const lpRes = await indexOnRequest({
+    request: new Request("https://thelanguagepage.com/"),
+    env: {
+      ASSETS: {
+        fetch: async (req) => {
+          fetchedPath = new URL(req.url).pathname;
+          return new Response("<html><title>ACCESS Practice Lab</title></head></html>", {
+            status: 200,
+            headers: { "content-type": "text/html; charset=utf-8" },
+          });
+        },
+      },
+    },
+    next: async () => new Response("wrong"),
+  });
+  assert.equal(fetchedPath, "/access-practice-lab/app-shell");
+  assert.equal(lpRes.status, 200);
+  assert.equal(lpRes.headers.get("cache-control"), "no-store");
+
+  let passedThrough = false;
+  const legacyRes = await indexOnRequest({
+    request: new Request("https://eduwonderlab.com/"),
+    env: {},
+    next: async () => {
+      passedThrough = true;
+      return new Response("eduwonderlab-home");
+    },
+  });
+  assert.equal(passedThrough, true);
+  assert.equal(await legacyRes.text(), "eduwonderlab-home");
+
+  // Both / and /access-practice-lab/ advertise https://thelanguagepage.com/ as canonical.
+  for (const p of ["/", "/access-practice-lab", "/access-practice-lab/"]) {
+    const branded = brandLabHtml("<head><title>ACCESS Practice Lab</title></head>", p);
+    assert.match(branded, /<link rel="canonical" href="https:\/\/thelanguagepage\.com\/" \/>/, p);
+  }
 });
 
 await t("lab pages on the lab host fall through to the site", async () => {

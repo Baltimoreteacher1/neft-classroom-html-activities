@@ -231,15 +231,8 @@ export function languagePageRoute(url) {
   }
   if (url.pathname === "/robots.txt") return { kind: "robots" };
   if (url.pathname === "/sitemap.xml") return { kind: "sitemap" };
-  // Joel, 2026-11-27: the lab (/access-practice-lab/) is the homepage, not the front-layer home.
-  if (url.pathname === "/")
-    return {
-      kind: "redirect",
-      status: 302,
-      location: `${url.origin}${LAB_BASE}/`,
-      // The target never changes, so browsers may cache this hop: a return visit skips a round trip.
-      cacheControl: "public, max-age=3600",
-    };
+  // Joel, 2026-12-02: the lab opens directly at "/" on thelanguagepage.com without redirecting to /access-practice-lab/.
+  if (url.pathname === "/") return { kind: "serve" };
   if (url.pathname === "/access-prep" || url.pathname === "/access-prep/")
     return {
       kind: "redirect",
@@ -451,7 +444,8 @@ export function brandLabHtml(html, pathname) {
   if (html.includes('<meta name="lp-front"')) return mathAtlasHtml(html, pathname);
   const studio = studioFor(pathname);
   if (studio) return studioLabHtml(html, studio, pathname);
-  const canonical = `https://${LANGUAGE_PAGE_HOST}${pathname}`;
+  const canonicalPath = pathname === LAB_BASE || pathname === `${LAB_BASE}/` ? "/" : pathname;
+  const canonical = `https://${LANGUAGE_PAGE_HOST}${canonicalPath}`;
   const titled = hubTitle(html)
     .replace(
       /<title>(?:ELL Lab|ACCESS Practice Lab)<\/title>/,

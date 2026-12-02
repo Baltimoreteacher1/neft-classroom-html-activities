@@ -9,8 +9,15 @@
     <script>
       // First visit: show the language banner before the first paint, so it never pushes the page down (CLS).
       try {
+        if (
+          location.hostname === "thelanguagepage.com" &&
+          /^\/access-practice-lab\/?$/.test(location.pathname) &&
+          typeof history !== "undefined"
+        ) {
+          history.replaceState(null, "", "/" + location.search + location.hash);
+        }
         var p = JSON.parse(localStorage.getItem("accessPracticeLab:v1:prefs") || "{}");
-        if (/\/access-practice-lab\/?$/.test(location.pathname)) {
+        if (/^(?:\/|\/access-practice-lab\/?)$/.test(location.pathname)) {
           if (!p.langChosen) document.documentElement.classList.add("lab-lang-pending");
           if ((!p.lang || p.lang === "en") && !location.search && !location.hash)
             document.documentElement.classList.add("lab-home-first");
@@ -1647,7 +1654,7 @@
 "/access-practice-lab/src/lang/unlocks.js":"/access-practice-lab/src/lang/unlocks.js?v=dbfd28",
 "/access-practice-lab/src/lang/word-encounters.js":"/access-practice-lab/src/lang/word-encounters.js?v=9019aa",
 "/access-practice-lab/src/learning.js":"/access-practice-lab/src/learning.js?v=8a99a6",
-"/access-practice-lab/src/main.js":"/access-practice-lab/src/main.js?v=ccb1a4",
+"/access-practice-lab/src/main.js":"/access-practice-lab/src/main.js?v=804308",
 "/access-practice-lab/src/multilingual.js":"/access-practice-lab/src/multilingual.js?v=d0b46f",
 "/access-practice-lab/src/nav.js":"/access-practice-lab/src/nav.js?v=2cd1d7",
 "/access-practice-lab/src/platform/data/platformData.js":"/access-practice-lab/src/platform/data/platformData.js?v=94df05",
@@ -1864,7 +1871,7 @@
     </footer>
 
 
-    <script type="module" src="/access-practice-lab/src/main.js?v=ccb1a4"></script>
+    <script type="module" src="/access-practice-lab/src/main.js?v=804308"></script>
     <!-- mwb-injected:begin (Math Workbench launcher — tools/inject-math-workbench.js) -->
 
     <!-- mwb-injected:end -->
