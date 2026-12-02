@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "afbde37fbc42";
+const BUILD_HASH = "1be55208b262";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=7de3bf",
   "/access-practice-lab/home.css?v=4414b4",
@@ -32,7 +32,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/recorder.js?v=9a7c91",
   "/access-practice-lab/src/audio-session.js?v=eaeeef",
   "/access-practice-lab/src/waveform.js?v=8805b0",
-  "/access-practice-lab/src/speech.js?v=7af60c",
+  "/access-practice-lab/src/speech.js?v=21d04d",
   "/access-practice-lab/src/multilingual.js?v=d0b46f",
   "/access-practice-lab/src/glossary.js?v=2dcfe2",
   "/access-practice-lab/src/evidence-ui.js?v=3b5573",
@@ -1073,8 +1073,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/mls/wordlab-terms-es.js?v=41769b",
   "/access-practice-lab/src/mls/wordlab.js?v=0f0c47",
   "/access-practice-lab/src/model-student-ui.js?v=76254c",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=056ad3",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=5bf976",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=9de7fe",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=e82eac",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4d",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0e",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc270",

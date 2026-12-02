@@ -5,6 +5,9 @@ export default {
 "band":"6-8",
 "code":[
   ["../assets/lib/zip-store.js",5774,"e62267c35e4420a814f74afaf5c85c2b"],
+  ["../assets/tts/clip-index.js",2764,"34160266b0cfbbc8a7cc31cd172fb1cf"],
+  ["../assets/tts/clip-player.js",12342,"28130671bc28b53d781d1bc1c99b6a6c"],
+  ["../assets/tts/tts-key.js",10375,"dabbba95c8f6a93fdcd6f3e3e3ba602b"],
   ["../shared/class-platform/assignment-lifecycle.js",6816,"94c586042f34a46147b3c455feac7f27"],
   ["../shared/class-platform/bcpss-assignments.js",7515,"167b91725af2ebe4999e14dd94678a69"],
   ["../shared/class-platform/client.js",15435,"5b5a4447ea337c4e13bbe2e47b8498a7"],
@@ -193,7 +196,7 @@ export default {
   ["src/sim/missions/index.js?v=4365de",1827,"4365de3281ad1116f00de98196e59d80"],
   ["src/sitemap-ui.js?v=08f6b5",3006,"08f6b58fb6f13f68a4f04e1a7c04d679"],
   ["src/sitemap.js?v=5c3d46",69847,"5c3d462015b25542bbfc2b01efff0fee"],
-  ["src/speech.js?v=7af60c",12882,"7af60cd4bd4abfb62ce87b0d280ba15a"],
+  ["src/speech.js?v=21d04d",14901,"21d04d0dbc945b78070c3f2787837b19"],
   ["src/store.js?v=c64bce",22507,"c64bcee03b8df72abb3faa3161ec781f"],
   ["src/strings.js?v=b2c343",44979,"b2c3430b7e54d152f0ab02223a2e6023"],
   ["src/stt.js?v=2ac7de",4090,"2ac7de58914c29800b51703a13e19da6"],
