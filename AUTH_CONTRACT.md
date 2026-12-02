@@ -69,8 +69,11 @@ been one since 2026-06-18. This is the single most misremembered fact about this
 system: `SITE_PASSWORD` is *the teacher password*, not a front door.
 
 - Teacher surfaces challenge with `WWW-Authenticate: Basic realm="EduWonderLab"`.
-- **Any username** plus the shared password authenticates. The username is
-  ignored.
+- The username `Neftjd` (`TEACHER_USERNAME` in the middleware, not a secret)
+  plus the shared password authenticates. Both are matched case-insensitively,
+  so `neftjd` / `NEFTJD` and any capitalisation of the password work. Any other
+  username is refused. (Changed 2026-12-02 at Joel's request; before that the
+  username was ignored.)
 - An authenticated teacher response carries `Cache-Control: private, no-store`.
 - Everything else — every lesson, game, tool, and activity — is open, anonymous,
   no prompt.

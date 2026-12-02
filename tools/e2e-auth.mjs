@@ -186,7 +186,7 @@ async function runEngine(engineName, engine, target, { authenticated }) {
   // 4. the password opens the planner, and a refresh keeps it open
   const authed = await browser.newContext({
     ignoreHTTPSErrors: true,
-    httpCredentials: { username: "teacher", password: PASSWORD },
+    httpCredentials: { username: "Neftjd", password: PASSWORD },
   });
   const p2 = await authed.newPage();
   const open = await p2.goto(`${target}/curriculum/planning/`, { waitUntil: "domcontentloaded" });
@@ -269,7 +269,7 @@ async function runEngine(engineName, engine, target, { authenticated }) {
   // 6. a wrong password is refused
   const bad = await browser.newContext({
     ignoreHTTPSErrors: true,
-    httpCredentials: { username: "teacher", password: "definitely-wrong" },
+    httpCredentials: { username: "Neftjd", password: "definitely-wrong" },
   });
   const p3 = await bad.newPage();
   const refused = await p3

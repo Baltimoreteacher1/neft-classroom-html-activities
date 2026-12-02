@@ -371,7 +371,7 @@ async function seedDemo(base, stateDir, teacherKey) {
 
 /* ---- probe ---- */
 
-const basic = (password) => `Basic ${Buffer.from(`teacher:${password}`).toString("base64")}`;
+const basic = (password) => `Basic ${Buffer.from(`Neftjd:${password}`).toString("base64")}`;
 
 /**
  * Probe a running server. Returns [{ name, ok, detail }]. `unitId` and `demoCode` come from the setup step;
@@ -592,7 +592,7 @@ async function main(argv) {
     }
     say(`ready: ${base}/bcpss-teachers/studio/#/design`);
     say(
-      `teacher pages ask for a login: any user name, password ${secrets.sitePassword} (new each run)`,
+      `teacher pages ask for a login: user name Neftjd (any capitalisation), password ${secrets.sitePassword} (new each run)`,
     );
     say(`server log: ${log}. Ctrl-C to stop.`);
     await new Promise(() => {});

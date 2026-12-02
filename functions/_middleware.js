@@ -13,8 +13,10 @@
 //   -> Settings -> Variables and Secrets -> add for Production:
 //      Name = SITE_PASSWORD   Value = <the class/teacher password>
 //
-// Teachers sign in with ANY username plus the shared password. This is a casual
-// gate to keep students/public out of teacher material, not strong security.
+// Teachers sign in as TEACHER_USERNAME plus the shared password. Both are matched
+// case-insensitively ("Neftjd", "neftjd" and "NEFTJD" all work, likewise the
+// password). This is a casual gate to keep students/public out of teacher
+// material, not strong security.
 
 import {
   brandLabResponse,
@@ -89,6 +91,16 @@ function toStudentConfig(value) {
     clean[key] = toStudentConfig(child);
   }
   return clean;
+}
+
+// The one teacher login name. Not a secret (the password is), so it lives in
+// source; the password stays in the SITE_PASSWORD environment variable.
+export const TEACHER_USERNAME = "neftjd";
+
+// Case-insensitive on purpose: teachers type this on phones and Chromebooks
+// where auto-capitalisation changes the first letter.
+function sameIgnoringCase(a, b) {
+  return a.toLowerCase() === b.toLowerCase();
 }
 
 function decodeBase64(value) {
@@ -291,8 +303,10 @@ async function handle(context) {
   const [scheme, encoded] = header.split(" ");
   if (scheme === "Basic" && encoded) {
     const decoded = decodeBase64(encoded);
-    const supplied = decoded.slice(decoded.indexOf(":") + 1);
-    if (supplied === password) {
+    const split = decoded.indexOf(":");
+    const user = split < 0 ? "" : decoded.slice(0, split);
+    const supplied = decoded.slice(split + 1);
+    if (sameIgnoringCase(user, TEACHER_USERNAME) && sameIgnoringCase(supplied, password)) {
       context.data.teacherAccessConfigured = true;
       context.data.teacherAuthorized = true;
       // Issue the receipt on the way out, so the next 24 hours of teacher

@@ -34,7 +34,7 @@ const call = (
 /** The `name=value` pair out of a Set-Cookie, ready to send back as `Cookie`. */
 const cookieFrom = (res) => (res.headers.get("set-cookie") || "").split(";")[0];
 
-const basic = (password, user = "teacher") => ({
+const basic = (password, user = "Neftjd") => ({
   Authorization: `Basic ${Buffer.from(`${user}:${password}`).toString("base64")}`,
 });
 
@@ -89,10 +89,24 @@ test("family homework stays public while its editor needs the site password", as
   }
 });
 
-test("the correct password opens it, and any username is accepted", async () => {
-  for (const user of ["teacher", "neft", ""]) {
+test("the teacher username opens it in any capitalisation", async () => {
+  for (const user of ["Neftjd", "neftjd", "NEFTJD", "nEfTjD"]) {
     const res = await call("/teacher-tools/", { headers: basic(PW, user) });
     assert.equal(res.status, 200, `username ${JSON.stringify(user)} was refused`);
+  }
+});
+
+test("the password is matched in any capitalisation", async () => {
+  for (const password of [PW.toUpperCase(), PW.toLowerCase()]) {
+    const res = await call("/teacher-tools/", { headers: basic(password) });
+    assert.equal(res.status, 200, `password ${JSON.stringify(password)} was refused`);
+  }
+});
+
+test("any other username is refused, even with the right password", async () => {
+  for (const user of ["teacher", "neft", "", "neftjd2", " neftjd"]) {
+    const res = await call("/teacher-tools/", { headers: basic(PW, user) });
+    assert.equal(res.status, 401, `username ${JSON.stringify(user)} was accepted`);
   }
 });
 

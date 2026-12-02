@@ -97,7 +97,7 @@ const DETECTORS = {
     if (mints.length > 1) {
       return "mintSessionCookie() is called from more than one place; a receipt may only be issued where SITE_PASSWORD was just verified (AUTH_CONTRACT §2a)";
     }
-    const verified = src.indexOf("supplied === password");
+    const verified = src.search(/sameIgnoringCase\(supplied,\s*password\)/);
     const minted = src.indexOf("mintSessionCookie(");
     if (verified < 0) {
       return "the SITE_PASSWORD comparison is gone from the middleware (AUTH_CONTRACT §2)";

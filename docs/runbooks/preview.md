@@ -21,7 +21,7 @@ What it builds, and why:
 | Local-only config | The worktree gets its own `wrangler.toml`: one D1 binding with a made-up id, nothing else. No KV, R2, AI, browser or service binding, so no production id is in reach. The tool also strips `CLOUDFLARE_*` variables from the child environment. |
 | Local D1 | Every `migrations/*.sql`, in order, applied to a sqlite file under `<tmp>/eduwonderlab-dev-local-state/d1`. A `_dev_local_migrations` table records what ran, so a re-run applies only new files. Never `--remote`. |
 | Demo data | One class created through the real API, with aliases `Star 1`..`Star 28` from `shared/fixtures` and a generated class code. No names, no student data. The code and teacher passcode are in `<state>/demo.json`. |
-| Teacher pages | `SITE_PASSWORD` is a random value printed at start (any user name). `TEACHER_KEY` is random per run. |
+| Teacher pages | `SITE_PASSWORD` is a random value printed at start (user name `Neftjd`, any capitalisation). `TEACHER_KEY` is random per run. |
 | Light assets | Default static root: the Studio, `shared/`, the design tokens and the shared stylesheet. The API is complete. Use `--build` when you need the full site. |
 
 Open `http://127.0.0.1:8788/bcpss-teachers/studio/#/design` for the design-system specimen.
