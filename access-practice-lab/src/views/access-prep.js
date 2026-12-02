@@ -550,6 +550,46 @@ export async function render(ctx) {
           ])}
         </nav>
 
+        <!-- Grade band: first thing on the page, above the hero, so a teacher sees it before any content (it was below the skill builders). -->
+        <section class="prep-band-selector-section" aria-labelledby="prepBandTitle" style="margin:0 0 1.5rem; padding:1.15rem 1.25rem 1.25rem; background:#ffffff; border:2px solid #142d47; border-radius:20px; box-shadow:0 6px 18px rgba(20,45,71,0.10);">
+          <div style="display:flex; flex-direction:column; gap:0.85rem;">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0.35rem 1rem;">
+              <h2 id="prepBandTitle" style="font-size:1.35rem; font-weight:800; color:#142d47; margin:0;">
+                ${I.T("Choose your grade band", "Elige la banda de grados")}
+              </h2>
+              <span style="font-size:0.95rem; color:#3d4650;">
+                ${I.T("Tap a band. Everything on this page changes to match.", "Toca una banda. Todo en esta página cambia para coincidir.")}
+              </span>
+            </div>
+
+            <div class="prep-band-pills" role="group" aria-label="${I.S("Grade band", "Banda de grados")}" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(14rem, 1fr)); gap:0.75rem;">
+              ${["3-5", "6-8"].map((b) => {
+                const on = currentBandSelection === b;
+                const meta = BAND_META[b];
+                return html`<button
+                  type="button"
+                  class="btn prep-band-btn ${on ? "btn-primary is-active" : "btn-outline"}"
+                  data-prep-band="${b}"
+                  aria-pressed="${String(on)}"
+                  style="display:flex; align-items:center; justify-content:center; gap:0.6rem; min-height:3.5rem; padding:0.75rem 1.4rem; font-size:1.15rem; font-weight:800; border-radius:14px;"
+                >
+                  ${icon(on ? "check" : b === "3-5" ? "reading" : "sparkle")}
+                  <span>${I.T(meta.label, meta.labelEs)}</span>
+                  <span class="badge" style="font-size:0.8rem; opacity:0.9;">${b === "3-5" ? "3rd · 4th · 5th" : "6th · 7th · 8th"}</span>
+                </button>`;
+              })}
+            </div>
+
+            <!-- Active Band Description Callout -->
+            <div style="background:#faf6ee; border-left:4px solid #142d47; padding:0.85rem 1.25rem; border-radius:0 12px 12px 0;">
+              <p style="margin:0; font-size:0.95rem; color:#2c3640; line-height:1.5;">
+                <strong>${I.T(activeMeta.sub, activeMeta.subEs)}:</strong>
+                ${I.T(activeMeta.tagline, activeMeta.taglineEs)}
+              </p>
+            </div>
+          </div>
+        </section>
+
         <!-- Hero Header -->
         <header class="prep-hero-panel" style="background:linear-gradient(135deg, #142d47 0%, #1e3f63 100%); color:#f5efe4; border-radius:24px; padding:2.5rem 2rem; margin-bottom:2rem; box-shadow:0 8px 32px rgba(20,45,71,0.15);">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:1.5rem;">
@@ -605,56 +645,6 @@ export async function render(ctx) {
         </header>
 
         ${skillBuildersHTML(I, currentBandSelection, duoSets, extSets)}
-
-        <!-- Grade Band Selector Tabs -->
-        <section class="prep-band-selector-section" style="margin-bottom:2rem;">
-          <div style="display:flex; flex-direction:column; gap:0.75rem;">
-            <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0.5rem;">
-              <h2 style="font-size:1.35rem; font-weight:800; color:#142d47; margin:0;">
-                ${I.T("Select Grade Band", "Selecciona la banda de grados")}
-              </h2>
-              <span style="font-size:0.85rem; color:#544d43;">
-                ${I.T("Official WIDA ACCESS Testing Clusters", "Grupos oficiales de evaluación WIDA ACCESS")}
-              </span>
-            </div>
-
-            <div class="prep-band-pills" role="tablist" style="display:flex; gap:0.75rem; flex-wrap:wrap;">
-              <button
-                type="button"
-                role="tab"
-                class="btn prep-band-btn ${currentBandSelection === "3-5" ? "btn-primary is-active" : "btn-outline"}"
-                data-prep-band="3-5"
-                aria-selected="${currentBandSelection === "3-5"}"
-                style="padding:0.75rem 1.6rem; font-size:1.1rem; font-weight:800; border-radius:14px;"
-              >
-                ${icon("reading")}
-                <span>${I.T("Grades 3–5", "Grados 3–5")}</span>
-                <span class="badge" style="margin-left:0.5rem; font-size:0.75rem; opacity:0.85;">3rd · 4th · 5th</span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                class="btn prep-band-btn ${currentBandSelection === "6-8" ? "btn-primary is-active" : "btn-outline"}"
-                data-prep-band="6-8"
-                aria-selected="${currentBandSelection === "6-8"}"
-                style="padding:0.75rem 1.6rem; font-size:1.1rem; font-weight:800; border-radius:14px;"
-              >
-                ${icon("sparkle")}
-                <span>${I.T("Grades 6–8", "Grados 6–8")}</span>
-                <span class="badge" style="margin-left:0.5rem; font-size:0.75rem; opacity:0.85;">6th · 7th · 8th</span>
-              </button>
-            </div>
-
-            <!-- Active Band Description Callout -->
-            <div style="background:#faf6ee; border-left:4px solid #142d47; padding:0.85rem 1.25rem; border-radius:0 12px 12px 0; margin-top:0.5rem;">
-              <p style="margin:0; font-size:0.95rem; color:#2c3640; line-height:1.5;">
-                <strong>${I.T(activeMeta.sub, activeMeta.subEs)}:</strong>
-                ${I.T(activeMeta.tagline, activeMeta.taglineEs)}
-              </p>
-            </div>
-          </div>
-        </section>
 
         <!-- Controls: Domain Filters & Quick Search -->
         <section class="prep-filter-bar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:2rem; padding:1rem; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-md);">
@@ -900,15 +890,13 @@ export function onClick(e, ctx) {
   }
   const bandBtn = e.target.closest("[data-prep-band]");
   if (bandBtn) {
+    // Same path as the header grade dropdown (main.js): set the grade, then navigate, so the dropdown, the URL and
+    // this page can never disagree (this used to rewrite the URL and re-render, leaving the header on the old grade).
     currentBandSelection = bandBtn.dataset.prepBand;
     inlineDuoPlaced = [];
     inlineDuoChecked = null;
-    if (typeof history !== "undefined" && typeof location !== "undefined") {
-      const url = new URL(location.href);
-      url.searchParams.set("grades", currentBandSelection);
-      history.replaceState({}, "", url.pathname + url.search + url.hash);
-    }
-    ctx.rerender();
+    ctx.setBand(currentBandSelection);
+    ctx.navigate(`${BASE}/access-prep?grades=${encodeURIComponent(currentBandSelection)}`);
     return true;
   }
 

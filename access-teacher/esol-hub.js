@@ -307,8 +307,9 @@ export function mountEsolHub(host) {
     host.innerHTML = toHtml(html`
       <div class="eh-band-bar">
         <div class="eh-band-meta">
-          <span class="eh-band-kicker">Grade band</span>
+          <span class="eh-band-kicker">Choose your grade band</span>
           <strong class="eh-band-current">${bandText}</strong>
+          <span class="eh-band-hint">Tap a grade. Every tool and activity below changes to match.</span>
         </div>
         <div class="band-switch" role="group" aria-label="Grade band for WIDA materials and activities">
           ${CONTENT_BANDS.map(

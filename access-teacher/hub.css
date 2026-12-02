@@ -1229,3 +1229,47 @@ body.th-body .lab-main {
     color: #000;
   }
 }
+
+/* Grade band bar (esol-hub.js): the one control that changes everything below it, so it reads as a control. */
+.eh-band-bar {
+  padding: 0.9rem 1.15rem;
+  border: 2px solid var(--harbor-800);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(23, 50, 77, 0.1);
+}
+.eh-band-meta {
+  display: grid;
+  gap: 0.15rem;
+}
+.eh-band-kicker {
+  font-size: 0.82rem;
+  color: var(--harbor-800);
+}
+.eh-band-current {
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+.eh-band-hint {
+  font-size: 0.92rem;
+  color: var(--ink-2, #3d4650);
+}
+.eh-band-bar .band-switch {
+  padding: 0.3rem;
+  border: 2px solid var(--harbor-800);
+  gap: 0.25rem;
+}
+.eh-band-bar .band-btn {
+  min-width: 3.4rem;
+  min-height: 3rem;
+  padding: 0.5rem 0.95rem;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.eh-band-bar .band-btn:not([aria-pressed="true"]):hover {
+  background: var(--paper-deep, #efe7d6);
+}
+.eh-band-bar .band-btn:focus-visible {
+  outline: 3px solid var(--write-bright, #c47f00);
+  outline-offset: 2px;
+}
