@@ -4,7 +4,7 @@
   "prices": {
     "polly.neural": {
       "unit": "character",
-      "usdPerUnit": 0.000016,
+      "usdPerUnit": 1.6e-05,
       "status": "verified",
       "source": "https://aws.amazon.com/polly/pricing/",
       "date": "2026-11-27",
@@ -12,7 +12,7 @@
     },
     "polly.generative": {
       "unit": "character",
-      "usdPerUnit": 0.00003,
+      "usdPerUnit": 3e-05,
       "status": "verified",
       "source": "https://aws.amazon.com/polly/pricing/",
       "date": "2026-11-27",
@@ -28,7 +28,7 @@
     },
     "polly.standard": {
       "unit": "character",
-      "usdPerUnit": 0.000004,
+      "usdPerUnit": 4e-06,
       "status": "verified",
       "source": "https://aws.amazon.com/polly/pricing/",
       "date": "2026-11-27",
@@ -52,7 +52,7 @@
     },
     "translate.standard": {
       "unit": "character",
-      "usdPerUnit": 0.000015,
+      "usdPerUnit": 1.5e-05,
       "status": "verified",
       "source": "https://aws.amazon.com/translate/pricing/",
       "date": "2026-11-27",
@@ -67,21 +67,101 @@
       "date": "2026-11-27",
       "note": "1 unit = 100 characters, 3-unit minimum per request (price read from the page's worked example)"
     },
-    "bedrock.nova-lite.input": {
+    "bedrock.haiku-4-5.batch.input": {
       "unit": "token",
-      "usdPerUnit": null,
-      "status": "pending",
-      "source": "aws pricing get-products --service-code AmazonBedrock --region us-east-1",
-      "date": null,
-      "note": "Pricing page tables render client-side; read from the Price List API after aws login"
+      "usdPerUnit": 5.5e-07,
+      "status": "verified",
+      "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json",
+      "date": "2026-12-02",
+      "note": "Claude Haiku 4.5, us-east-2 regional batch, $0.55/1M input tokens. Price List publicationDate 2026-12-01T16:41:30Z. Regional (in-region/geo) rate, 10% above the global rate; the global batch rate is lower, so this is the conservative figure. Batch = 50% of on-demand."
     },
-    "bedrock.nova-lite.output": {
+    "bedrock.haiku-4-5.batch.output": {
       "unit": "token",
-      "usdPerUnit": null,
-      "status": "pending",
-      "source": "aws pricing get-products --service-code AmazonBedrock --region us-east-1",
-      "date": null,
-      "note": "As above"
+      "usdPerUnit": 2.75e-06,
+      "status": "verified",
+      "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json",
+      "date": "2026-12-02",
+      "note": "Claude Haiku 4.5, us-east-2 regional batch, $2.75/1M output tokens. Price List publicationDate 2026-12-01T16:41:30Z. Regional (in-region/geo) rate, 10% above the global rate; the global batch rate is lower, so this is the conservative figure. Batch = 50% of on-demand."
+    },
+    "bedrock.sonnet-4-6.batch.input": {
+      "unit": "token",
+      "usdPerUnit": 1.6499999999999999e-06,
+      "status": "verified",
+      "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json",
+      "date": "2026-12-02",
+      "note": "Claude Sonnet 4.6, us-east-2 regional batch, $1.65/1M input tokens. Price List publicationDate 2026-12-01T16:41:30Z. Regional (in-region/geo) rate, 10% above the global rate; the global batch rate is lower, so this is the conservative figure. Batch = 50% of on-demand."
+    },
+    "bedrock.sonnet-4-6.batch.output": {
+      "unit": "token",
+      "usdPerUnit": 8.25e-06,
+      "status": "verified",
+      "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json",
+      "date": "2026-12-02",
+      "note": "Claude Sonnet 4.6, us-east-2 regional batch, $8.25/1M output tokens. Price List publicationDate 2026-12-01T16:41:30Z. Regional (in-region/geo) rate, 10% above the global rate; the global batch rate is lower, so this is the conservative figure. Batch = 50% of on-demand."
+    },
+    "bedrock.opus-5.batch.input": {
+      "unit": "token",
+      "usdPerUnit": 2.75e-06,
+      "status": "verified",
+      "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json",
+      "date": "2026-12-02",
+      "note": "Claude Opus 5, us-east-2 regional batch, $2.75/1M input tokens. Price List publicationDate 2026-12-01T16:41:30Z. Regional (in-region/geo) rate, 10% above the global rate; the global batch rate is lower, so this is the conservative figure. Batch = 50% of on-demand."
+    },
+    "bedrock.opus-5.batch.output": {
+      "unit": "token",
+      "usdPerUnit": 1.375e-05,
+      "status": "verified",
+      "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json",
+      "date": "2026-12-02",
+      "note": "Claude Opus 5, us-east-2 regional batch, $13.75/1M output tokens. Price List publicationDate 2026-12-01T16:41:30Z. Regional (in-region/geo) rate, 10% above the global rate; the global batch rate is lower, so this is the conservative figure. Batch = 50% of on-demand."
+    },
+    "bedrock.nova-2-lite.batch.input": {
+      "unit": "token",
+      "usdPerUnit": 1.595e-07,
+      "status": "verified",
+      "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/index.json",
+      "date": "2026-12-02",
+      "note": "Amazon Nova 2.0 Lite, us-east-2 regional batch, $0.1595/1M input tokens. Price List publicationDate 2026-12-01T17:54:12Z. Regional batch rate (USE2-Nova2.0Lite-input/output-tokens-batch, per 1K tokens 0.0001595 / 0.001342); global batch is lower."
+    },
+    "bedrock.nova-2-lite.batch.output": {
+      "unit": "token",
+      "usdPerUnit": 1.342e-06,
+      "status": "verified",
+      "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/index.json",
+      "date": "2026-12-02",
+      "note": "Amazon Nova 2.0 Lite, us-east-2 regional batch, $1.342/1M output tokens. Price List publicationDate 2026-12-01T17:54:12Z. Regional batch rate (USE2-Nova2.0Lite-input/output-tokens-batch, per 1K tokens 0.0001595 / 0.001342); global batch is lower."
+    },
+    "bedrock.titan-embed-v2.batch.input": {
+      "unit": "token",
+      "usdPerUnit": 2e-08,
+      "status": "verified",
+      "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/index.json",
+      "date": "2026-12-02",
+      "note": "Amazon Titan Text Embeddings V2, us-east-2 regional batch, $0.02/1M input tokens. Price List publicationDate 2026-12-01T17:54:12Z. The Price List publishes only the on-demand rate (USE2-TitanEmbeddingV2-Text-input-tokens, $0.00002/1K); no batch rate is published, so on-demand is used as an upper bound. Embeddings have no output tokens."
+    },
+    "rekognition.detect-text": {
+      "unit": "image",
+      "usdPerUnit": 0.001,
+      "status": "verified",
+      "source": "https://aws.amazon.com/rekognition/pricing/ and aws pricing get-products --service-code AmazonRekognition (us-east-2, USE2-Group2-ImagesProcessed, published 2026-09-11)",
+      "date": "2026-12-02",
+      "note": "DetectText: Group 2 Image API, $0.0010/image for the first 1M images per month (us-east-2 Price List API); the pricing page lists DetectText in Group 2. Free tier not assumed."
+    },
+    "rekognition.detect-moderation-labels": {
+      "unit": "image",
+      "usdPerUnit": 0.001,
+      "status": "verified",
+      "source": "https://aws.amazon.com/rekognition/pricing/ and aws pricing get-products --service-code AmazonRekognition (us-east-2, USE2-Group2-ImagesProcessed, published 2026-09-11)",
+      "date": "2026-12-02",
+      "note": "DetectModerationLabels: Group 2 Image API, $0.0010/image for the first 1M images per month (us-east-2 Price List API); the pricing page lists DetectModerationLabels in Group 2. Free tier not assumed."
+    },
+    "rekognition.detect-labels": {
+      "unit": "image",
+      "usdPerUnit": 0.001,
+      "status": "verified",
+      "source": "https://aws.amazon.com/rekognition/pricing/ and aws pricing get-products --service-code AmazonRekognition (us-east-2, USE2-Group2-ImagesProcessed, published 2026-09-11)",
+      "date": "2026-12-02",
+      "note": "DetectLabels: Group 2 Image API, $0.0010/image for the first 1M images per month (us-east-2 Price List API); the pricing page lists DetectLabels in Group 2. Free tier not assumed."
     }
   }
 }

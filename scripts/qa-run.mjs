@@ -255,6 +255,19 @@ const EXCLUSIVE = new Set([
 const UNIVERSAL = ["check"];
 const CARRIES_SCRIPT = /\.(js|mjs|cjs|html?)$/i;
 const COVERAGE = [
+  // IMAGE ALT-TEXT AUDIT (Rekognition): the inventory, classifier and report tools, their tests and the saved
+  // findings. The validator re-derives the CSV from the findings offline, so it is the check for the docs too.
+  [
+    /^(tools\/image-audit\/|tools\/validate-image-alt-audit\.mjs$|docs\/aws-credits\/image-audit-)/,
+    ["test", "validate:image-alt-audit", "validate:js-syntax", "check"],
+  ],
+  // AWS CREDITS TOOLING (Bedrock batch runner and packs): offline tests with a mocked Bedrock; nothing here calls AWS
+  // unless a human runs a pack. The packs read the real curriculum data, so they are tests, not validators. The spend
+  // guard and prices.json are not matched here: tools/tts imports them, so they fall to the RECORDED VOICE rule below.
+  [
+    /^tools\/aws-credits\/(bedrock\/|packs\/|bedrock-batch)/,
+    ["test:aws-credits", "validate:js-syntax", "check"],
+  ],
   // PRIVACY (Prompt 3): the data inventory, the never-collect scan, deletion + receipts + retention and their
   // docs. First in the table because `shared/`, `functions/api/` and `docs/` have broader rules below that would
   // otherwise claim these paths. The two validators also run inside `test` (the real-repo cases of
