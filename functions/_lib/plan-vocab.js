@@ -5634,6 +5634,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/access-teacher/review/",
+    title: "Review queue: Spanish and lesson checks — The Language Page",
+    category: "Tool",
+    unit: null,
+  },
+  {
     path: "/activity-studio/",
     title: "Neft Teacher Activity Studio",
     category: "Tool",
