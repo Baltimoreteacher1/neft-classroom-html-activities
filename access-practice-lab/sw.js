@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "418535b6f3e3";
+const BUILD_HASH = "892c54503fa6";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=f0ab0e",
   "/access-practice-lab/home.css?v=9edfb6",
@@ -165,7 +165,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/pathways.css?v=5c2bbe",
   "/access-practice-lab/lesson-builder.css?v=27d813",
   "/access-practice-lab/diagnostic.css?v=0c0091",
-  "/access-practice-lab/worlds.css?v=9e955d",
+  "/access-practice-lab/worlds.css?v=20c5de",
   "/access-practice-lab/sor-path.css?v=c22c1d",
   "/access-practice-lab/subject-reading.css?v=619bae",
   "/access-practice-lab/classroom-studio.css?v=ba1968",
@@ -532,7 +532,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/content/wordlab-depth.js?v=f82cf4",
   "/access-practice-lab/src/content/wordlab-lab.js?v=c54332",
   "/access-practice-lab/src/content/wordlab-words.js?v=a7a2a4",
-  "/access-practice-lab/src/content/world-missions.js?v=2ece6b",
+  "/access-practice-lab/src/content/world-missions.js?v=a41b34",
   "/access-practice-lab/src/content-studio/diagrams.js?v=18cd2d",
   "/access-practice-lab/src/create/build.js?v=2d035c",
   "/access-practice-lab/src/create/deck-play.js?v=f61228",
@@ -1647,7 +1647,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/wordlab-network.js?v=4cbfbe",
   "/access-practice-lab/src/views/wordlab-play.js?v=475e63",
   "/access-practice-lab/src/views/wordlab.js?v=41f1d7",
-  "/access-practice-lab/src/views/worlds.js?v=63ad6f",
+  "/access-practice-lab/src/views/worlds.js?v=aedc2b",
   "/access-practice-lab/src/views/write-from-math.js?v=04a9b0",
   "/access-practice-lab/src/views/write-level-ui.js?v=a12ffc",
   "/access-practice-lab/src/views/write.js?v=b89e7c",

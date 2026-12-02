@@ -725,6 +725,36 @@
 @media (max-width: 760px) { .cw-detail-grid { grid-template-columns: 1fr; } .cw-detail-art { order: -1; } }
 @media (prefers-reduced-motion: reduce) { .cw-card { transition: none; } .cw-card:hover { transform: none; } }
 
+/* BCPSS Math Talk: keep curriculum links visible, while the student task stays centered. */
+.wm-group { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line, #d8d5cc); }
+.wm-group-head { display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.wm-group-head h3 { margin: 0 0 .35rem; font-size: clamp(1.15rem, 2vw, 1.45rem); }
+.wm-group-head p { max-width: 62ch; margin: 0; color: var(--ink-2); line-height: 1.55; }
+.wm-alignment, .ms-alignment { display: block; color: var(--listening-ink); font-size: .9rem; font-weight: 700; line-height: 1.45; }
+.ms-alignment { margin: -.35rem 0 .75rem; padding: .65rem .8rem; border-left: 4px solid var(--teal); background: var(--teal-soft); }
+.wm-alignment { margin: .3rem 0; }
+.ms-repair { margin: 1rem 0; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--teal); border-radius: var(--radius-md); background: var(--surface, #fffdf8); }
+.ms-repair h2 { margin: .25rem 0 .75rem; }
+.ms-repair .ms-quote { margin: .8rem 0; }
+.ms-plan-label { display: block; margin: .9rem 0 .35rem; font-weight: 750; }
+.ms-repair textarea, .ms-transfer textarea { display: block; width: 100%; min-height: 5.5rem; padding: .8rem; border: 1px solid var(--line, #8d969c); border-radius: .65rem; background: var(--paper, #fff); color: var(--ink); font: inherit; line-height: 1.5; resize: vertical; }
+.ms-repair textarea:focus-visible, .ms-transfer textarea:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.ms-repair-model { margin: .8rem 0; padding: .8rem 1rem; border-radius: .7rem; background: var(--teal-soft); }
+.ms-repair-model p { margin: .35rem 0; line-height: 1.55; }
+.ms-reflection { display: grid; gap: .5rem; margin: 1rem 0; padding: .8rem 1rem; border: 1px solid var(--line, #d8d5cc); border-radius: .7rem; }
+.ms-reflection legend { padding: 0 .3rem; font-weight: 750; }
+.ms-reflection label { display: flex; align-items: start; gap: .55rem; min-height: 2.75rem; line-height: 1.45; }
+.ms-reflection input { width: 1.2rem; height: 1.2rem; margin-top: .15rem; accent-color: var(--teal); }
+.ms-transfer-answer { margin: .8rem 0; padding: .9rem 1rem; border-left: 4px solid var(--teal); background: var(--surface, #fffdf8); white-space: pre-wrap; }
+.ms-saved-plan { margin: .5rem 0; }
+.ms-saved-plan summary { min-height: 44px; padding: .5rem 0; color: var(--listening-ink); font-weight: 700; cursor: pointer; }
+.ms-saved-plan p { white-space: pre-wrap; }
+@media (max-width: 560px) {
+  .wm-group-head { display: grid; }
+  .wm-group-head .lx-pill { justify-self: start; }
+  .ms-repair .ms-actions .btn { flex: 1 1 100%; }
+}
+
 /* ══ Atlas world: a deep band in the world's domain colour, its picture in a paper mount ═════════════════════════ */
 .world-detail { border: 0; border-radius: 20px; background: var(--room-deep, var(--harbor-900)); box-shadow: var(--paper-step); color: var(--on-dark); }
 .world-detail h1 { color: var(--on-dark); font-family: var(--font-display-atlas); font-weight: 700; font-size: var(--display-lg); line-height: 1.04; letter-spacing: -.03em; }

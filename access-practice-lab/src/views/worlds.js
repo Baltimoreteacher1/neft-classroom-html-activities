@@ -9,6 +9,7 @@ import { activityStatus } from "../practice-plan.js";
 import { loadRecord } from "../store.js";
 import { BASE, DOMAIN_META, html, icon, safeJson, storage } from "../util.js";
 import { recordEvent } from "../lab/store.js";
+import { appendEntry, loadLedger, saveLedger } from "../lang/ledger.js";
 import { i18nFor, makeI18n } from "../i18n.js";
 import { activityHref } from "./room.js";
 import * as scienceLab from "./science-lab.js";
@@ -31,6 +32,10 @@ function saveMissionProgress(data) {
 }
 
 const text = (value) => String(value || "");
+const missionText = (item, key) => I.T(item?.[key] || "", item?.[`${key}Es`]);
+const missionPlain = (item, key) => I.S(item?.[key] || "", item?.[`${key}Es`]);
+const choicesFor = (mission) =>
+  mission.choices.map((choice, i) => I.T(choice, mission.choicesEs?.[i]));
 const href = (id, band) => `${BASE}/worlds/${id}?grades=${band}`;
 const domainClass = (domain) => `d-${String(domain).toLowerCase()}`;
 const glyph = (domain) => icon(DOMAIN_META[domain]?.icon || "worlds");
@@ -124,10 +129,19 @@ const missionSession = {
   showTranscript: false,
   transferDone: false,
   emptyDraft: false,
+  repairDraft: "",
+  repairPlan: "",
+  repairDone: false,
+  repairModelOpen: false,
+  transferDraft: "",
+  transferPlan: "",
+  reflection: {},
+  emptyRepair: false,
+  emptyTransfer: false,
 };
 
 function resetSession(key) {
-  Object.assign(missionSession, { key, selectedChoice: null, checked: false, draftText: "", showTranscript: false, transferDone: false, emptyDraft: false });
+  Object.assign(missionSession, { key, selectedChoice: null, checked: false, draftText: "", showTranscript: false, transferDone: false, emptyDraft: false, repairDraft: "", repairPlan: "", repairDone: false, repairModelOpen: false, transferDraft: "", transferPlan: "", reflection: {}, emptyRepair: false, emptyTransfer: false });
 }
 
 const connectedCard = (m, band, state) =>
@@ -184,11 +198,12 @@ function stimulusHTML(world, mission, def) {
   const label = def.mechanic === "dialogue" ? I.T("Message", "Mensaje") : def.mechanic === "publishing" ? I.T("Writing brief", "Instrucciones de escritura") : I.T("Source file", "Archivo de la fuente");
   return html`<figure class="ms-source">
     <figcaption>${glyph(world.domain)} ${label}</figcaption>
-    <blockquote class="ms-quote">${mission.stimulus}</blockquote>
+    <blockquote class="ms-quote">${missionText(mission, "stimulus")}</blockquote>
   </figure>`;
 }
 
 function choicesHTML(mission, def, isCorrect) {
+  const choices = choicesFor(mission);
   const order = displayOrder(mission);
   return html`<div class="choices ms-choices" role="radiogroup" aria-label="${I.S("Possible decisions", "Decisiones posibles")}">
       ${order.map((original, pos) => {
@@ -197,7 +212,7 @@ function choicesHTML(mission, def, isCorrect) {
         return html`<label class="choice ${picked && !state ? "is-on" : ""} ${state}">
           <input type="radio" name="missionChoice" value="${original}" ${picked ? "checked" : ""} ${missionSession.checked ? "disabled" : ""} data-world-choice="${original}" />
           <span class="choice-letter">${String.fromCharCode(65 + pos)}</span>
-          <span>${mission.choices[original]}</span>
+          <span>${choices[original]}</span>
         </label>`;
       })}
     </div>
@@ -205,8 +220,8 @@ function choicesHTML(mission, def, isCorrect) {
       missionSession.checked
         ? html`<div class="feedback ${isCorrect ? "is-right" : "is-hint"}" role="status">
             <p class="fb-title">${icon(isCorrect ? "check" : "bulb")} ${isCorrect ? I.T("Coherent and supported by the source.", "Coherente y respaldada por la fuente.") : I.T("Consider the evidence again.", "Piensa otra vez en la evidencia.")}</p>
-            <p>${isCorrect ? mission.feedback : I.T("Check the exact relationships in the source message before deciding.", "Revisa las relaciones exactas en el mensaje de la fuente antes de decidir.")}</p>
-            ${isCorrect && mission.frame ? frameHTML(I.T("Language frame for explaining your decision", "Estructura de oración para explicar tu decisión"), mission.frame) : ""}
+            <p>${isCorrect ? missionText(mission, "feedback") : I.T("Check the exact relationships in the source message before deciding.", "Revisa las relaciones exactas en el mensaje de la fuente antes de decidir.")}</p>
+            ${isCorrect && mission.frame ? frameHTML(I.T("Language frame for explaining your decision", "Estructura de oración para explicar tu decisión"), missionText(mission, "frame")) : ""}
             ${isCorrect ? "" : html`<button type="button" class="btn btn-primary" data-world-retry>${icon("retry")} ${I.T("Try again", "Intentar de nuevo")}</button>`}
           </div>`
         : html`<div class="ms-actions"><button type="button" class="btn btn-primary btn-domain btn-big" data-world-check ${missionSession.selectedChoice === null ? "disabled" : ""}>${I.T(`Confirm ${def.mechanic} decision`, `Confirmar decisión de ${MECHANIC_ES[def.mechanic]?.noun || def.mechanic}`)}</button></div>`
@@ -240,22 +255,57 @@ function draftHTML(mission) {
   </div>`;
 }
 
+function repairHTML(mission) {
+  const repair = mission.repair;
+  if (!repair) return "";
+  return html`<section class="ms-repair panel" aria-labelledby="msRepairTitle">
+    <p class="eyebrow">${icon("conversation")} ${I.T("Misunderstanding simulator · open response", "Simulador de malentendidos · respuesta abierta")}</p>
+    <h2 id="msRepairTitle">${I.T("Help your partner rethink the idea", "Ayuda a tu compañero a reconsiderar la idea")}</h2>
+    <blockquote class="ms-quote">${missionText(repair, "peer")}</blockquote>
+    <p>${missionText(repair, "prompt")}</p>
+    <label class="ms-plan-label" for="msRepairPlan">${I.T("Plan in any language (optional)", "Planifica en cualquier idioma (opcional)")}</label>
+    <textarea id="msRepairPlan" rows="2" maxlength="500" data-world-repair-plan placeholder="${I.S("Write a few key words here, or sketch on paper. You do not need to translate your idea.", "Escribe algunas palabras clave aquí o haz un dibujo en papel. No tienes que traducir tu idea.")}">${missionSession.repairPlan}</textarea>
+    <label class="ms-plan-label" for="msRepairResponse">${I.T("What would you say? Use your own words.", "¿Qué dirías? Usa tus propias palabras.")}</label>
+    <textarea id="msRepairResponse" rows="3" maxlength="1200" data-world-repair placeholder="${I.S("Write a reply you could say to your partner...", "Escribe una respuesta que podrías decirle a tu compañero...")}">${missionSession.repairDraft}</textarea>
+    ${missionSession.emptyRepair ? html`<p role="alert" class="feedback is-hint">${I.T("Add a sentence or a few key words before moving on.", "Añade una oración o algunas palabras clave antes de continuar.")}</p>` : ""}
+    ${missionSession.repairModelOpen ? html`<div class="ms-repair-model" role="note"><strong>${I.T("One possible way to explain it", "Una manera posible de explicarlo")}</strong><p>${missionText(repair, "model")}</p><p class="fine">${I.T("Use this as a thinking aid, then make the idea your own.", "Úsalo como apoyo para pensar y luego expresa la idea a tu manera.")}</p></div>` : ""}
+    <div class="ms-actions">
+      <button type="button" class="btn" data-world-repair-model aria-expanded="${missionSession.repairModelOpen}">${missionSession.repairModelOpen ? I.T("Hide one possible explanation", "Ocultar una explicación posible") : I.T("See one possible explanation", "Ver una explicación posible")}</button>
+      <button type="button" class="btn btn-primary btn-domain" data-world-repair-submit>${I.T("Continue to a new example", "Continuar a un ejemplo nuevo")} ${icon("arrow-right")}</button>
+    </div>
+    <p class="fine">${I.T("Your notes are saved in this browser. No translation is required, and your words are not machine-scored.", "Tus notas se guardan en este navegador. No tienes que traducir, y tus palabras no reciben una puntuación automática.")}</p>
+  </section>`;
+}
+
 function transferHTML(world, band, mission, list, idx, completed) {
   const next = list[idx + 1];
   return html`<section class="ms-transfer" aria-label="${I.S("Independent transfer", "Transferencia independiente")}">
-    <p class="eyebrow">${icon("flag")} ${I.T("Independent transfer challenge", "Reto de transferencia independiente")}</p>
+    <p class="eyebrow">${icon("flag")} ${I.T("New context · show what transfers", "Contexto nuevo · demuestra lo que transfieres")}</p>
     <h2>${I.T("Carry the skill to a new situation", "Lleva la destreza a una situación nueva")}</h2>
-    <p>${mission.independent}</p>
+    <p>${missionText(mission, "independent")}</p>
     ${
       missionSession.transferDone
-        ? html`<p class="ms-recorded" role="status">${icon("check")} ${I.T("Mission recorded on this device.", "Misión guardada en este dispositivo.")}</p><p class="ms-actions"><button type="button" class="btn" data-world-book="${world.id}:${mission.baseId}">${icon("bookmark")} ${I.T("Write the mission report in Book Studio", "Escribir el informe de la misión en Book Studio")}</button></p>`
-        : html`<div class="ms-actions"><button type="button" class="btn btn-primary btn-domain" data-world-complete="${world.id}:${mission.baseId}">${icon("check")} ${completed ? I.T("Mission completed (update progress)", "Misión completada (actualizar progreso)") : I.T("Complete mission & record transfer", "Completar la misión y guardar la transferencia")}</button></div>`
+        ? html`<p class="ms-recorded" role="status">${icon("check")} ${I.T("Response saved on this device.", "Respuesta guardada en este dispositivo.")}</p>
+            <blockquote class="ms-transfer-answer">${missionSession.transferDraft}</blockquote>
+            ${missionSession.transferPlan ? html`<details class="ms-saved-plan"><summary>${I.T("View my planning notes", "Ver mis notas para planificar")}</summary><p>${missionSession.transferPlan}</p></details>` : ""}
+            <p class="fine">${missionSession.transferPlan ? I.T("Evidence recorded as supported because you used your plan.", "La evidencia se registró como trabajo con apoyo porque usaste tu plan.") : I.T("Evidence recorded as an independent attempt.", "La evidencia se registró como un intento independiente.")}</p>
+            <p class="ms-actions"><button type="button" class="btn" data-world-new-attempt>${icon("retry")} ${I.T("Try the new-context task again", "Reintentar la tarea del contexto nuevo")}</button><button type="button" class="btn" data-world-book="${world.id}:${mission.baseId}">${icon("bookmark")} ${I.T("Add this work to Book Studio", "Añadir este trabajo a Book Studio")}</button></p>`
+        : html`<label class="ms-plan-label" for="msTransferPlan">${I.T("Plan in any language (optional)", "Planifica en cualquier idioma (opcional)")}</label>
+            <textarea id="msTransferPlan" rows="2" maxlength="500" data-world-transfer-plan placeholder="${I.S("Write a few key words here, or sketch on paper. You do not need to translate your idea.", "Escribe algunas palabras clave aquí o haz un dibujo en papel. No tienes que traducir tu idea.")}">${missionSession.transferPlan}</textarea>
+            <label class="ms-plan-label" for="msTransferResponse">${I.T("Explain your thinking in your own words", "Explica tu razonamiento con tus propias palabras")}</label>
+            <textarea id="msTransferResponse" rows="4" maxlength="1600" data-world-transfer placeholder="${I.S("Type your response or use voice typing...", "Escribe tu respuesta o usa el dictado por voz...")}">${missionSession.transferDraft}</textarea>
+            <fieldset class="ms-reflection"><legend>${I.T("Check your own communication (optional)", "Revisa tu comunicación (opcional)")}</legend>
+              <label><input type="checkbox" data-world-reflection="meaning" ${missionSession.reflection?.meaning ? "checked" : ""} /> ${I.T("I named the relationship or evidence.", "Nombré la relación o la evidencia.")}</label>
+              <label><input type="checkbox" data-world-reflection="why" ${missionSession.reflection?.why ? "checked" : ""} /> ${I.T("I explained why it supports my idea.", "Expliqué por qué respalda mi idea.")}</label>
+            </fieldset>
+            ${missionSession.emptyTransfer ? html`<p role="alert" class="feedback is-hint">${I.T("Add a sentence or a few key words before saving this attempt.", "Añade una oración o algunas palabras clave antes de guardar este intento.")}</p>` : ""}
+            <div class="ms-actions"><button type="button" class="btn btn-primary btn-domain" data-world-complete="${world.id}:${mission.baseId}">${icon("check")} ${completed ? I.T("Save another transfer attempt", "Guardar otro intento de transferencia") : I.T("Save my transfer response", "Guardar mi respuesta de transferencia")}</button></div>
+            <p class="fine">${I.T("Your response and notes are saved in this browser. The growth record stores only word count and which support you used.", "Tu respuesta y tus notas se guardan en este navegador. El registro de crecimiento guarda solo el conteo de palabras y el apoyo que usaste.")}</p>`
     }
     <div class="ms-actions">
       ${next && (completed || missionSession.transferDone) ? html`<a class="btn btn-primary" href="${BASE}/worlds/${world.id}/${next.baseId}?grades=${band}">${I.T(`Next mission: ${next.title}`, `Siguiente misión: ${next.title}`)} ${icon("arrow-right")}</a>` : ""}
       <a class="btn" href="${BASE}/worlds/${world.id}?grades=${band}">${icon("arrow-left")} ${I.T(`Return to ${world.name} board`, `Volver al tablero de ${world.name}`)}</a>
     </div>
-    <p class="fine">${I.T("Independent responses are practiced on paper or shared with a partner. Practice results are never transmitted off this device.", "Las respuestas independientes se practican en papel o se comparten con un compañero o una compañera. Los resultados de práctica nunca salen de este dispositivo.")}</p>
   </section>`;
 }
 
@@ -267,12 +317,12 @@ function missionHTML(ctx, world, mission, progress) {
   const completed = isDone(progress, band, world.id, mission.baseId);
   const isStoryWorks = world.id === "storyworks";
   const isCorrect = missionSession.checked && missionSession.selectedChoice === mission.answer;
-  const showTransfer = missionSession.checked && (isStoryWorks || isCorrect);
+  const showTransfer = missionSession.checked && (isStoryWorks || isCorrect) && (!mission.repair || missionSession.repairDone);
   return html`${crumbsHTML([
       [crumbLab(), `${BASE}/?grades=${band}`],
       [crumbWorlds(), `${BASE}/worlds?grades=${band}`],
       [world.name, `${BASE}/worlds/${world.id}?grades=${band}`],
-      [mission.title, null],
+      [missionText(mission, "title"), null],
     ], { i18n: I })}
     <article class="mission-console ${domainClass(world.domain)}">
       <header class="ms-head">
@@ -282,8 +332,9 @@ function missionHTML(ctx, world, mission, progress) {
             <span class="ms-pips" aria-hidden="true">${list.map((m, i) => html`<i class="${isDone(progress, band, world.id, m.baseId) ? "is-done" : ""} ${i === idx ? "is-here" : ""}"></i>`)}</span>
           </span>
         </div>
-        <h1 tabindex="-1">${mission.title}</h1>
-        <p class="ms-context">${mission.context}</p>
+        <h1 tabindex="-1">${missionText(mission, "title")}</h1>
+        ${mission.curriculum ? html`<p class="ms-alignment">${missionText(mission, "curriculum")}</p>` : ""}
+        <p class="ms-context">${missionText(mission, "context")}</p>
       </header>
       <div class="ms-grid">
         <section class="ms-panel ms-source-panel" aria-label="${I.S("Mission source materials", "Materiales de la fuente de la misión")}">
@@ -293,10 +344,11 @@ function missionHTML(ctx, world, mission, progress) {
         </section>
         <section class="ms-panel ms-work-panel" aria-label="${I.S("Mission investigation", "Investigación de la misión")}">
           <h2 class="workbook-heading"><span aria-hidden="true">2</span> ${isStoryWorks ? I.T("Draft and review", "Escribir y revisar") : I.T("Decide", "Decidir")}</h2>
-          <p class="ms-prompt">${mission.prompt}</p>
+          <p class="ms-prompt">${missionText(mission, "prompt")}</p>
           ${isStoryWorks ? draftHTML(mission) : choicesHTML(mission, def, isCorrect)}
         </section>
       </div>
+      ${isCorrect && mission.repair && !missionSession.repairDone ? repairHTML(mission) : ""}
       ${
         showTransfer
           ? transferHTML(world, band, mission, list, idx, completed)
@@ -310,10 +362,32 @@ function missionCard(m, idx, world, band, progress, nextIdx) {
   const status = done ? html`${icon("check")} ${I.T("Completed", "Completada")}` : idx === nextIdx ? html`${icon("flag")} ${I.T("Up next", "Sigue ahora")}` : I.T("Not started", "Sin empezar");
   return html`<a class="world-mission-card ${done ? "is-done" : ""} ${idx === nextIdx ? "is-next" : ""}" href="${BASE}/worlds/${world.id}/${m.baseId}?grades=${band}">
     <span class="wm-top"><span class="wm-status">${status}</span><span class="wm-num">${String(idx + 1).padStart(2, "0")}</span></span>
-    <strong>${text(m.title)}</strong>
-    <span class="wm-context">${text(m.context)}</span>
+    <strong>${missionText(m, "title")}</strong>
+    ${m.curriculum ? html`<span class="wm-alignment">${missionText(m, "curriculum")}</span>` : ""}
+    <span class="wm-context">${missionText(m, "context")}</span>
     <span class="wm-go">${done ? I.T("Review mission", "Repasar la misión") : I.T("Launch mission", "Empezar la misión")} ${icon("arrow-right")}</span>
   </a>`;
+}
+
+function missionGroupsHTML(list, world, band, progress, nextIdx) {
+  const groups = [
+    {
+      key: "core",
+      label: I.T("Conversation Quest · everyday situations", "Misión de conversación · situaciones cotidianas"),
+      note: I.T("Practice clear, respectful discussion moves.", "Practica formas claras y respetuosas de conversar."),
+      items: list.map((m, i) => ({ m, i })).filter(({ m }) => !m.curriculum),
+    },
+    {
+      key: "bcpss",
+      label: I.T("Baltimore City · Grade 6 Math Talk", "Baltimore City · conversación matemática de 6.º grado"),
+      note: I.T("Ten missions link language practice to the district's Grade 6 math sequence. Each includes a peer misconception and a new-context transfer.", "Diez misiones conectan la práctica del lenguaje con la secuencia distrital de matemáticas de 6.º grado. Cada una incluye una idea equivocada de un compañero y una transferencia a un contexto nuevo."),
+      items: list.map((m, i) => ({ m, i })).filter(({ m }) => Boolean(m.curriculum)),
+    },
+  ];
+  return html`${groups.filter((group) => group.items.length).map((group) => html`<section class="wm-group" aria-labelledby="wm-group-${group.key}">
+    <div class="wm-group-head"><div><h3 id="wm-group-${group.key}">${group.label}</h3><p>${group.note}</p></div><span class="lx-pill">${group.items.length} ${I.T("missions", "misiones")}</span></div>
+    <div class="world-mission-grid">${group.items.map(({ m, i }) => missionCard(m, i, world, band, progress, nextIdx))}</div>
+  </section>`)}`;
 }
 
 async function worldHTML(ctx, world, index, studio, progress) {
@@ -351,13 +425,13 @@ async function worldHTML(ctx, world, index, studio, progress) {
     <section class="panel world-missions-section">
       <div class="world-section-head">
         <div>
-          <p class="eyebrow">${I.T("Consequential missions · 8 scenarios", "Misiones con consecuencias · 8 escenarios")}</p>
+          <p class="eyebrow">${I.T(`${list.length} original scenarios`, `${list.length} escenarios originales`)}</p>
           <h2>${I.T(`${world.name} Mission Board`, `Tablero de misiones de ${world.name}`)}</h2>
           <p>${I.T("Every mission presents a real situation with observable evidence, focused language moves, and independent transfer.", "Cada misión presenta una situación real con evidencia observable, movimientos de lenguaje enfocados y transferencia independiente.")}</p>
         </div>
         <span class="lx-pill">${I.T(`${done} of ${list.length} completed`, `${done} de ${list.length} completadas`)}</span>
       </div>
-      <div class="world-mission-grid">${list.map((m, idx) => missionCard(m, idx, world, band, progress, nextIdx))}</div>
+      ${missionGroupsHTML(list, world, band, progress, nextIdx)}
     </section>
 
     <section class="world-map panel">
@@ -424,8 +498,23 @@ export async function render(ctx) {
     const mission = missionsOf(world.id, band).find((m) => m.baseId === missionId || m.id === missionId);
     if (mission) {
       const key = `${band}:${world.id}:${mission.baseId}`;
-      if (missionSession.key !== key) resetSession(key);
-      return { title: `${mission.title} · ${world.name}`, html: missionHTML(ctx, world, mission, progress) };
+      if (missionSession.key !== key) {
+        resetSession(key);
+        const saved = progress[key] || {};
+        missionSession.repairDraft = saved.repairResponse || saved.drafts?.repair || "";
+        missionSession.repairPlan = saved.repairPlan || saved.drafts?.repairPlan || "";
+        missionSession.repairDone = Boolean(saved.repairDone);
+        missionSession.transferDraft = saved.transferResponse || saved.drafts?.transfer || "";
+        missionSession.transferPlan = saved.transferPlan || saved.drafts?.transferPlan || "";
+        missionSession.reflection = saved.reflection || saved.drafts?.reflection || {};
+        missionSession.transferDone = Boolean(saved.completed);
+        if (saved.completed) {
+          missionSession.checked = true;
+          missionSession.selectedChoice = mission.answer;
+          missionSession.repairDone = true;
+        }
+      }
+      return { title: `${missionPlain(mission, "title")} · ${world.name}`, html: missionHTML(ctx, world, mission, progress) };
     }
   }
 
@@ -434,7 +523,7 @@ export async function render(ctx) {
 
 // The Science Investigation Lab lives at /worlds/science-lab but is not a fifth world tile (content/worlds.json stays at four).
 const isScienceLab = (ctx) => ctx.route?.worldId === SCIENCE_LAB;
-export const onInput = (e, ctx) => (isScienceLab(ctx) ? scienceLab.onInput(e, ctx) : undefined);
+export const onInput = (e, ctx) => (isScienceLab(ctx) ? scienceLab.onInput(e, ctx) : onWorldInput(e, ctx));
 export const unmount = () => scienceLab.unmount();
 
 export function onClick(e, ctx) {
@@ -443,6 +532,37 @@ export function onClick(e, ctx) {
 
 export function onChange(e, ctx) {
   return isScienceLab(ctx) ? scienceLab.onChange(e, ctx) : onWorldChange(e, ctx);
+}
+
+function persistMissionDraft() {
+  const [band, worldId, baseId] = missionSession.key.split(":");
+  if (!band || !worldId || !baseId) return;
+  const progress = loadMissionProgress();
+  const key = `${band}:${worldId}:${baseId}`;
+  const saved = progress[key] || {};
+  progress[key] = {
+    ...saved,
+    drafts: {
+      repair: missionSession.repairDraft,
+      repairPlan: missionSession.repairPlan,
+      transfer: missionSession.transferDraft,
+      transferPlan: missionSession.transferPlan,
+      reflection: missionSession.reflection,
+    },
+    repairDone: missionSession.repairDone,
+  };
+  saveMissionProgress(progress);
+}
+
+function onWorldInput(e) {
+  const target = e.target;
+  if (target.matches("[data-world-repair]")) missionSession.repairDraft = target.value;
+  else if (target.matches("[data-world-repair-plan]")) missionSession.repairPlan = target.value;
+  else if (target.matches("[data-world-transfer]")) missionSession.transferDraft = target.value;
+  else if (target.matches("[data-world-transfer-plan]")) missionSession.transferPlan = target.value;
+  else return undefined;
+  persistMissionDraft();
+  return true;
 }
 
 async function onWorldClick(e, ctx) {
@@ -509,6 +629,38 @@ async function onWorldClick(e, ctx) {
     return true;
   }
 
+  if (button.hasAttribute("data-world-repair-model")) {
+    missionSession.repairModelOpen = !missionSession.repairModelOpen;
+    ctx.rerender();
+    return true;
+  }
+
+  if (button.hasAttribute("data-world-repair-submit")) {
+    missionSession.repairDraft = document.querySelector("[data-world-repair]")?.value || missionSession.repairDraft;
+    missionSession.repairPlan = document.querySelector("[data-world-repair-plan]")?.value || missionSession.repairPlan;
+    missionSession.emptyRepair = missionSession.repairDraft.trim().length < 8;
+    if (!missionSession.emptyRepair) missionSession.repairDone = true;
+    persistMissionDraft();
+    ctx.rerender();
+    return true;
+  }
+
+  if (button.hasAttribute("data-world-new-attempt")) {
+    missionSession.transferDone = false;
+    missionSession.transferDraft = "";
+    missionSession.transferPlan = "";
+    missionSession.reflection = {};
+    missionSession.emptyTransfer = false;
+    const [band, worldId, baseId] = missionSession.key.split(":");
+    const progress = loadMissionProgress();
+    const saved = progress[`${band}:${worldId}:${baseId}`] || {};
+    progress[`${band}:${worldId}:${baseId}`] = { ...saved, completed: false, transferResponse: "", transferPlan: "", reflection: {} };
+    saveMissionProgress(progress);
+    persistMissionDraft();
+    ctx.rerender();
+    return true;
+  }
+
   if (button.hasAttribute("data-world-book")) {
     // The finished mission becomes a mission-report book with the learner's own conclusion (src/book/handoff.js).
     const [worldId, baseId] = button.dataset.worldBook.split(":");
@@ -517,7 +669,9 @@ async function onWorldClick(e, ctx) {
     button.disabled = true;
     const pages = [{ heading: I.S("The mission", "La misión"), text: [mission.title, mission.contentArea].filter(Boolean).join(" · "), art: "obj-map" }];
     if (missionSession.draftText?.trim()) pages.push({ heading: I.S("What I concluded and why", "Qué concluí y por qué"), text: missionSession.draftText.trim() });
-    if (mission.independent) pages.push({ heading: I.S("Carrying it further", "Llevarlo más lejos"), text: "", prompt: { en: `Transfer challenge: ${mission.independent}`, es: `Reto de transferencia: ${mission.independent}` } });
+    if (missionSession.repairDraft?.trim()) pages.push({ heading: I.S("How I repaired the misunderstanding", "Cómo aclaré el malentendido"), text: [missionSession.repairPlan, missionSession.repairDraft].filter(Boolean).join("\n\n") });
+    if (missionSession.transferDraft?.trim()) pages.push({ heading: I.S("My new-context response", "Mi respuesta en un contexto nuevo"), text: [missionSession.transferPlan, missionSession.transferDraft].filter(Boolean).join("\n\n") });
+    if (mission.independent) pages.push({ heading: I.S("Carrying it further", "Llevarlo más lejos"), text: "", prompt: { en: `Transfer challenge: ${mission.independent}`, es: `Reto de transferencia: ${mission.independentEs || mission.independent}` } });
     import("../book/handoff.js")
       .then(({ openInBookStudio }) => openInBookStudio({ source: { kind: "world", id: `${worldId}:${baseId}`, label: mission.title }, title: `${I.S("Mission report", "Informe de misión")}: ${mission.title}`.slice(0, 80), templateId: "mission-report", band: ctx.band, pages }, (url) => ctx.navigate(url)))
       .catch(() => {
@@ -528,12 +682,52 @@ async function onWorldClick(e, ctx) {
 
   if (button.hasAttribute("data-world-complete")) {
     const key = button.dataset.worldComplete;
+    missionSession.transferDraft = document.querySelector("[data-world-transfer]")?.value || missionSession.transferDraft;
+    missionSession.transferPlan = document.querySelector("[data-world-transfer-plan]")?.value || missionSession.transferPlan;
+    const checks = [...document.querySelectorAll("[data-world-reflection]")];
+    missionSession.reflection = Object.fromEntries(checks.map((input) => [input.dataset.worldReflection, input.checked]));
+    missionSession.emptyTransfer = missionSession.transferDraft.trim().length < 8;
+    if (missionSession.emptyTransfer) {
+      ctx.rerender();
+      return true;
+    }
     const progress = loadMissionProgress();
-    progress[`${ctx.band}:${key}`] = { completed: true, timestamp: Date.now() };
+    const [worldId, baseId] = key.split(":");
+    const planUsed = Boolean(missionSession.transferPlan.trim());
+    const previous = progress[`${ctx.band}:${key}`] || {};
+    progress[`${ctx.band}:${key}`] = {
+      ...previous,
+      completed: true,
+      timestamp: Date.now(),
+      repairResponse: missionSession.repairDraft,
+      repairPlan: missionSession.repairPlan,
+      repairDone: missionSession.repairDone,
+      transferResponse: missionSession.transferDraft,
+      transferPlan: missionSession.transferPlan,
+      reflection: missionSession.reflection,
+      transferStage: planUsed ? "supported" : "independent",
+    };
     saveMissionProgress(progress);
+    const mission = missionsOf(worldId, ctx.band).find((item) => item.baseId === baseId);
+    const words = missionSession.transferDraft.trim().split(/\s+/u).filter(Boolean).length;
+    const ledger = loadLedger();
+    appendEntry(ledger, {
+      src: "mission",
+      task: `${worldId}:${baseId}`,
+      attempt: `transfer-${Date.now()}`,
+      band: ctx.band,
+      domain: WORLDS.find((world) => world.id === worldId)?.domain || "Speaking",
+      use: "Explain",
+      kind: "transfer",
+      stage: planUsed ? "supported" : "independent",
+      supports: { l1: planUsed },
+      m: { words },
+    });
+    saveLedger(ledger);
     // Feed the lab's versioned store: Language World ids are the domain worlds (signal-station = Listening, ...).
-    recordEvent({ kind: "mission", gameId: `world:${key.split(":")[0]}`, gradeBand: ctx.band, scaffoldTier: "independent", ok: true });
+    recordEvent({ kind: "mission", gameId: `world:${worldId}`, gradeBand: ctx.band, scaffoldTier: planUsed ? "guided" : "independent", ok: true });
     missionSession.transferDone = true;
+    missionSession.emptyTransfer = false;
     try {
       SoundEngine.unlock();
       SoundEngine.playLevelUp();
@@ -555,6 +749,11 @@ async function onWorldChange(e, ctx) {
   }
   if (e.target.matches("[data-world-draft]")) {
     missionSession.draftText = e.target.value;
+    return true;
+  }
+  if (e.target.matches("[data-world-reflection]")) {
+    missionSession.reflection = { ...(missionSession.reflection || {}), [e.target.dataset.worldReflection]: e.target.checked };
+    persistMissionDraft();
     return true;
   }
   return false;

@@ -86,6 +86,144 @@ export const WORLD_MISSIONS = Object.fromEntries(Object.entries(defs).map(([worl
   worldId,{...world, bands:Object.fromEntries(["3-5","6-8"].map((band)=>[band,world.missions.map((r)=>adapt(r,worldId,band))]))}
 ]));
 
+// Original Baltimore City Grade 6 Math Talk missions. Each uses a different unit concept, then asks the
+// learner to repair a peer's misunderstanding and carry the language move into a fresh example.
+// These are aligned to the district sequence and standards; they are not copied assessment items.
+const bcpssMathTalk = [
+  {
+    id:"bcpss-u1-explain",baseId:"bcpss-u1-explain",band:"6-8",group:"Baltimore City · Grade 6 Math Talk",
+    title:"Pre-unit · Explain a volume model",titleEs:"Antes de la unidad · Explica un modelo de volumen",
+    context:"A partner sees two ways to show the same prism and wants to know why both give its volume.",contextEs:"Un compañero ve dos maneras de representar el mismo prisma y quiere saber por qué ambas muestran su volumen.",
+    curriculum:"2026–27 · Pre-unit · Lesson 1-4 · 5.MD.C.5",curriculumEs:"2026–27 · Antes de la unidad · Lección 1-4 · 5.MD.C.5",
+    stimulus:"A prism model has 4 layers of unit cubes. Each layer is a 2-by-3 array, so it contains 6 cubes. The model represents 24 cubic units.",stimulusEs:"Un modelo de prisma tiene 4 capas de cubos unitarios. Cada capa es un arreglo de 2 por 3, así que contiene 6 cubos. El modelo representa 24 unidades cúbicas.",
+    prompt:"Which response connects the layers to the prism's volume?",promptEs:"¿Qué respuesta conecta las capas con el volumen del prisma?",
+    choices:["There are 4 layers of 6 cubes, so 4 × 6 = 24 cubic units.","The prism has 6 faces, so its volume is 6 cubic units.","The 4 layers do not matter because each layer has 6 cubes."],choicesEs:["Hay 4 capas de 6 cubos, así que 4 × 6 = 24 unidades cúbicas.","El prisma tiene 6 caras, así que su volumen es 6 unidades cúbicas.","Las 4 capas no importan porque cada capa tiene 6 cubos."],answer:0,
+    feedback:"You connected the number of layers and cubes in each layer to the total volume.",feedbackEs:"Conectaste la cantidad de capas y los cubos de cada capa con el volumen total.",
+    independent:"A box model has 3 layers of 8 unit cubes. Explain how multiplication represents its volume in cubic units.",independentEs:"Un modelo de caja tiene 3 capas de 8 cubos unitarios. Explica cómo la multiplicación representa su volumen en unidades cúbicas.",
+    frame:"There are ___ layers with ___ cubes in each. The volume is ___ cubic units because ___.",frameEs:"Hay ___ capas con ___ cubos en cada una. El volumen es ___ unidades cúbicas porque ___ .",
+    repair:{peer:"“I counted the 6 cubes on top, so the whole prism has 6 cubic units.”",peerEs:"«Conté los 6 cubos de arriba, así que todo el prisma tiene 6 unidades cúbicas».",prompt:"Explain what one layer shows and how the other layers change the total volume.",promptEs:"Explica qué muestra una capa y cómo las otras capas cambian el volumen total.",model:"One layer contains 6 cubes. The prism has 4 layers, so 4 × 6 = 24 cubic units altogether.",modelEs:"Una capa contiene 6 cubos. El prisma tiene 4 capas, así que 4 × 6 = 24 unidades cúbicas en total."}
+  },
+  {
+    id:"bcpss-u2-data",baseId:"bcpss-u2-data",band:"6-8",group:"Baltimore City · Grade 6 Math Talk",
+    title:"Unit 2 · Choose a useful measure",titleEs:"Unidad 2 · Elige una medida útil",
+    context:"A class compares daily minutes spent reading. One day is much longer than the others.",contextEs:"Una clase compara los minutos de lectura diarios. Un día es mucho más largo que los demás.",
+    curriculum:"2026–27 · Unit 2 · Lessons 2-3 and 2-10 · 6.SP.A.2, 6.SP.B.5d",curriculumEs:"2026–27 · Unidad 2 · Lecciones 2-3 y 2-10 · 6.SP.A.2, 6.SP.B.5d",
+    stimulus:"Reading times are 12, 14, 14, 15, and 45 minutes. The 45-minute entry is real, but it is far above the other four.",stimulusEs:"Los tiempos de lectura son 12, 14, 14, 15 y 45 minutos. El dato de 45 minutos es real, pero supera mucho a los otros cuatro.",
+    prompt:"Which statement best explains why the median may describe a typical day better here?",promptEs:"¿Qué afirmación explica mejor por qué la mediana puede describir mejor un día típico?",
+    choices:["The unusually high value pulls the mean upward, while the median stays near the middle reading times.","The median is always larger than the mean.","The 45-minute value must be deleted."],choicesEs:["El valor inusualmente alto eleva el promedio, mientras que la mediana queda cerca de los tiempos centrales.","La mediana siempre es mayor que el promedio.","Hay que borrar el dato de 45 minutos."],answer:0,
+    feedback:"You used the shape of the data to explain how an unusual value affects the measures.",feedbackEs:"Usaste la forma de los datos para explicar cómo un valor inusual afecta las medidas.",
+    independent:"A new set has four quiz scores near 80 and one score of 20. Explain which measure you would compare first and why.",independentEs:"Un conjunto nuevo tiene cuatro resultados cerca de 80 y uno de 20. Explica qué medida compararías primero y por qué.",
+    frame:"The ___ is useful because the value ___ changes ___.",frameEs:"La/el ___ es útil porque el valor ___ cambia ___ .",
+    repair:{peer:"“We should remove 45 because it makes the data messy.”",peerEs:"«Debemos quitar 45 porque hace que los datos se vean desordenados».",prompt:"Explain why the data point can stay while the class chooses a measure that fits the question.",promptEs:"Explica por qué el dato puede quedarse mientras la clase elige una medida adecuada para la pregunta.",model:"Keep the real value. The median can describe the middle day without letting one unusually long day pull the mean far away.",modelEs:"Conserva el dato real. La mediana puede describir el día central sin que un día inusualmente largo aleje mucho el promedio."}
+  },
+  {
+    id:"bcpss-u3-rate",baseId:"bcpss-u3-rate",band:"6-8",group:"Baltimore City · Grade 6 Math Talk",
+    title:"Unit 3 · Compare rates fairly",titleEs:"Unidad 3 · Compara tasas de manera justa",
+    context:"Two student teams compare how quickly they can sort donated books.",contextEs:"Dos equipos comparan qué tan rápido pueden clasificar libros donados.",
+    curriculum:"2026–27 · Unit 3 · Lesson 3-2 · 6.RP.A.2",curriculumEs:"2026–27 · Unidad 3 · Lección 3-2 · 6.RP.A.2",
+    stimulus:"Team A sorts 18 books in 3 minutes. Team B sorts 24 books in 4 minutes. A fair comparison uses books per minute.",stimulusEs:"El equipo A clasifica 18 libros en 3 minutos. El equipo B clasifica 24 libros en 4 minutos. Una comparación justa usa libros por minuto.",
+    prompt:"Which conclusion is supported by the unit rates?",promptEs:"¿Qué conclusión respaldan las tasas unitarias?",
+    choices:["Both teams sort 6 books per minute, so their rates are equal.","Team B is faster because 24 is greater than 18.","Team A is faster because 3 minutes is less than 4 minutes."],choicesEs:["Ambos equipos clasifican 6 libros por minuto, así que sus tasas son iguales.","El equipo B es más rápido porque 24 es mayor que 18.","El equipo A es más rápido porque 3 minutos es menos que 4 minutos."],answer:0,
+    feedback:"You compared the same amount of time for both teams instead of comparing totals alone.",feedbackEs:"Comparaste la misma cantidad de tiempo para ambos equipos en vez de comparar solo los totales.",
+    independent:"A second pair of teams packs 30 boxes in 5 minutes and 28 boxes in 4 minutes. Explain which team has the greater rate.",independentEs:"Otro par de equipos empaca 30 cajas en 5 minutos y 28 cajas en 4 minutos. Explica qué equipo tiene la tasa mayor.",
+    frame:"For each team, I found ___ per ___. The rates are ___ because ___.",frameEs:"Para cada equipo, calculé ___ por ___. Las tasas son ___ porque ___ .",
+    repair:{peer:"“Team B must be faster because it sorted more books.”",peerEs:"«El equipo B debe ser más rápido porque clasificó más libros».",prompt:"Help your partner compare equal time intervals and explain why the totals alone are not enough.",promptEs:"Ayuda a tu compañero a comparar intervalos de tiempo iguales y explica por qué los totales no bastan.",model:"Team B sorted more books because it worked longer. Both rates are 6 books each minute, so neither team was faster.",modelEs:"El equipo B clasificó más libros porque trabajó más tiempo. Ambas tasas son 6 libros por minuto, así que ningún equipo fue más rápido."}
+  },
+  {
+    id:"bcpss-u4-percent",baseId:"bcpss-u4-percent",band:"6-8",group:"Baltimore City · Grade 6 Math Talk",
+    title:"Unit 4 · Keep the whole in view",titleEs:"Unidad 4 · Ten presente el total",
+    context:"A student council compares support for two proposals from different-sized groups.",contextEs:"Un consejo estudiantil compara el apoyo a dos propuestas de grupos de distintos tamaños.",
+    curriculum:"2026–27 · Unit 4 · Lesson 4-4 · 6.RP.A.3c",curriculumEs:"2026–27 · Unidad 4 · Lección 4-4 · 6.RP.A.3c",
+    stimulus:"Proposal A received 18 votes out of 30. Proposal B received 20 votes out of 40. Compare the percent of each group that voted yes.",stimulusEs:"La propuesta A recibió 18 votos de 30. La propuesta B recibió 20 votos de 40. Compara el porcentaje de cada grupo que votó que sí.",
+    prompt:"Which comparison uses the group size as the whole?",promptEs:"¿Qué comparación usa el tamaño del grupo como el total?",
+    choices:["A received 60% and B received 50%, so A had the larger share of support.","B had more support because 20 votes is more than 18.","The proposals are tied because both received at least 18 votes."],choicesEs:["A recibió 60% y B recibió 50%, así que A tuvo una proporción mayor de apoyo.","B tuvo más apoyo porque 20 votos es más que 18.","Las propuestas empataron porque ambas recibieron al menos 18 votos."],answer:0,
+    feedback:"You compared each part with its own whole before deciding which share was larger.",feedbackEs:"Comparaste cada parte con su propio total antes de decidir qué proporción era mayor.",
+    independent:"Two clubs collect 24 cans out of 40 and 27 cans out of 60. Explain which club collected the larger percent of its goal.",independentEs:"Dos clubes recolectan 24 latas de una meta de 40 y 27 latas de una meta de 60. Explica qué club logró un porcentaje mayor de su meta.",
+    frame:"The ___ group has ___ out of ___. That is ___%, so ___.",frameEs:"El grupo ___ tiene ___ de ___. Eso es ___%, así que ___ .",
+    repair:{peer:"“B got more yes votes, so B had more support.”",peerEs:"«B obtuvo más votos a favor, así que B tuvo más apoyo».",prompt:"Clarify the difference between a larger count and a larger percent when the groups have different sizes.",promptEs:"Aclara la diferencia entre un conteo mayor y un porcentaje mayor cuando los grupos tienen tamaños distintos.",model:"B has 20 votes, but its group has 40 people. Compare each vote count with its own group's total: 18/30 is 60%, while 20/40 is 50%.",modelEs:"B tiene 20 votos, pero su grupo tiene 40 personas. Compara cada conteo con el total de su grupo: 18/30 es 60%, mientras que 20/40 es 50%."}
+  },
+  {
+    id:"bcpss-u5-area",baseId:"bcpss-u5-area",band:"6-8",group:"Baltimore City · Grade 6 Math Talk",
+    title:"Unit 5 · Describe a surface",titleEs:"Unidad 5 · Describe una superficie",
+    context:"A partner unfolds a box net and counts the faces to estimate the wrapping paper needed.",contextEs:"Un compañero despliega la red de una caja y cuenta las caras para estimar cuánto papel se necesita.",
+    curriculum:"2026–27 · Unit 5 · Lesson 5-6 · 6.GR.4",curriculumEs:"2026–27 · Unidad 5 · Lección 5-6 · 6.GR.4",
+    stimulus:"A rectangular prism net has six rectangles. The rectangles have different side lengths, so their areas are not all equal.",stimulusEs:"La red de un prisma rectangular tiene seis rectángulos. Los rectángulos tienen distintas longitudes de lado, así que sus áreas no son todas iguales.",
+    prompt:"Which explanation connects the net to the amount of wrapping paper?",promptEs:"¿Qué explicación conecta la red con la cantidad de papel de regalo?",
+    choices:["Find the area of each rectangle and add the six face areas to get the surface area.","Multiply the number of faces by one side length.","Count six faces, so the surface area is 6 square units."],choicesEs:["Calcula el área de cada rectángulo y suma las seis áreas para hallar el área de superficie.","Multiplica el número de caras por la longitud de un lado.","Cuenta seis caras, así que el área de superficie es 6 unidades cuadradas."],answer:0,
+    feedback:"You treated surface area as the total area covering all faces, not just a face count.",feedbackEs:"Consideraste el área de superficie como el área total de todas las caras, no solo como un conteo de caras.",
+    independent:"A different prism has two 3-by-5 faces and four 3-by-2 faces. Explain how its net helps you find the surface area.",independentEs:"Otro prisma tiene dos caras de 3 por 5 y cuatro caras de 3 por 2. Explica cómo su red ayuda a hallar el área de superficie.",
+    frame:"The net has ___ faces. I find surface area by ___ because ___.",frameEs:"La red tiene ___ caras. Hallo el área de superficie al ___ porque ___ .",
+    repair:{peer:"“The box has six faces, so its surface area is 6.”",peerEs:"«La caja tiene seis caras, así que su área de superficie es 6».",prompt:"Explain what must be measured on each face before the areas can be combined.",promptEs:"Explica qué se debe medir en cada cara antes de combinar las áreas.",model:"Six is the number of faces, not the area. Find each face's area in square units and add them to cover the whole outside.",modelEs:"Seis es la cantidad de caras, no el área. Calcula el área de cada cara en unidades cuadradas y súmalas para cubrir todo el exterior."}
+  },
+  {
+    id:"bcpss-u6-equivalent",baseId:"bcpss-u6-equivalent",band:"6-8",group:"Baltimore City · Grade 6 Math Talk",
+    title:"Unit 6 · Test equivalent expressions",titleEs:"Unidad 6 · Comprueba expresiones equivalentes",
+    context:"A partner rewrites an expression to make the total number of tiles easier to see.",contextEs:"Un compañero reescribe una expresión para mostrar con más claridad el total de fichas.",
+    curriculum:"2026–27 · Unit 6 · Lesson 6-6 · 6.EE.A.4",curriculumEs:"2026–27 · Unidad 6 · Lección 6-6 · 6.EE.A.4",
+    stimulus:"A display shows 4 equal groups. Each group has x blue tiles and 3 yellow tiles. One expression is 4(x + 3).",stimulusEs:"Un tablero muestra 4 grupos iguales. Cada grupo tiene x fichas azules y 3 amarillas. Una expresión es 4(x + 3).",
+    prompt:"Which expression counts the same tiles and explains why?",promptEs:"¿Qué expresión cuenta las mismas fichas y explica por qué?",
+    choices:["4x + 12, because the 4 groups each contain x blue tiles and 3 yellow tiles.","4x + 3, because only the blue tiles repeat in all 4 groups.","x + 12, because only the yellow tiles repeat."],choicesEs:["4x + 12, porque los 4 grupos tienen x fichas azules y 3 amarillas cada uno.","4x + 3, porque solo las fichas azules se repiten en los 4 grupos.","x + 12, porque solo las fichas amarillas se repiten."],answer:0,
+    feedback:"You distributed the 4 groups to both parts inside the parentheses.",feedbackEs:"Distribuiste los 4 grupos a ambas partes dentro de los paréntesis.",
+    independent:"A new design has 5 groups of (y + 2) tiles. Write an equivalent expression and explain what each term counts.",independentEs:"Un diseño nuevo tiene 5 grupos de (y + 2) fichas. Escribe una expresión equivalente y explica qué cuenta cada término.",
+    frame:"Each of the ___ groups has ___ and ___. The equivalent expression is ___ because ___.",frameEs:"Cada uno de los ___ grupos tiene ___ y ___. La expresión equivalente es ___ porque ___ .",
+    repair:{peer:"“4(x + 3) is the same as 4x + 3 because the 4 goes first.”",peerEs:"«4(x + 3) es igual a 4x + 3 porque el 4 va primero».",prompt:"Use the groups or choose a value for x to show whether both expressions count the same amount.",promptEs:"Usa los grupos o elige un valor para x para mostrar si ambas expresiones cuentan la misma cantidad.",model:"The 4 multiplies both parts: 4x + 12. If x is 1, the grouped expression is 16, while 4x + 3 is only 7.",modelEs:"El 4 multiplica ambas partes: 4x + 12. Si x es 1, la expresión agrupada vale 16, mientras que 4x + 3 vale 7."}
+  },
+  {
+    id:"bcpss-u7-coordinate",baseId:"bcpss-u7-coordinate",band:"6-8",group:"Baltimore City · Grade 6 Math Talk",
+    title:"Unit 7 · Read a coordinate",titleEs:"Unidad 7 · Lee una coordenada",
+    context:"A student gives directions to a point on a school map using an ordered pair.",contextEs:"Un estudiante da indicaciones para llegar a un punto en el mapa escolar usando un par ordenado.",
+    curriculum:"2026–27 · Unit 7 · Lesson 7-5 · 6.NS.C.6b",curriculumEs:"2026–27 · Unidad 7 · Lección 7-5 · 6.NS.C.6b",
+    stimulus:"On a coordinate grid, point P is at (−2, 4). The horizontal axis is x and the vertical axis is y.",stimulusEs:"En un plano de coordenadas, el punto P está en (−2, 4). El eje horizontal es x y el vertical es y.",
+    prompt:"Which direction description matches point P?",promptEs:"¿Qué descripción de dirección corresponde al punto P?",
+    choices:["Move 2 units left, then 4 units up.","Move 4 units left, then 2 units up.","Move 2 units right, then 4 units down."],choicesEs:["Avanza 2 unidades a la izquierda y luego 4 hacia arriba.","Avanza 4 unidades a la izquierda y luego 2 hacia arriba.","Avanza 2 unidades a la derecha y luego 4 hacia abajo."],answer:0,
+    feedback:"You read the x-coordinate first for horizontal movement, then the y-coordinate for vertical movement.",feedbackEs:"Leíste primero la coordenada x para el movimiento horizontal y luego y para el movimiento vertical.",
+    independent:"A new point is at (3, −5). Explain the two moves from the origin and how the signs tell their directions.",independentEs:"Un punto nuevo está en (3, −5). Explica los dos movimientos desde el origen y cómo los signos indican sus direcciones.",
+    frame:"The first coordinate tells me ___. The second tells me ___. So I move ___.",frameEs:"La primera coordenada me indica ___. La segunda me indica ___. Entonces me muevo ___ .",
+    repair:{peer:"“The 4 comes first in the directions because it is the bigger number.”",peerEs:"«El 4 va primero en las direcciones porque es el número mayor».",prompt:"Clarify what each position in an ordered pair tells you, then restate the route.",promptEs:"Aclara qué indica cada posición del par ordenado y luego repite la ruta.",model:"An ordered pair is (x, y). The x-value gives horizontal movement first; the y-value gives vertical movement second.",modelEs:"Un par ordenado es (x, y). El valor de x indica primero el movimiento horizontal; el valor de y indica después el movimiento vertical."}
+  },
+  {
+    id:"bcpss-u8-balance",baseId:"bcpss-u8-balance",band:"6-8",group:"Baltimore City · Grade 6 Math Talk",
+    title:"Unit 8 · Explain an equation",titleEs:"Unidad 8 · Explica una ecuación",
+    context:"A partner sees a letter in an equation and thinks it means the answer is missing from a calculation.",contextEs:"Un compañero ve una letra en una ecuación y cree que falta la respuesta de un cálculo.",
+    curriculum:"2026–27 · Unit 8 · Lesson 8-1 · 6.EE.B.5",curriculumEs:"2026–27 · Unidad 8 · Lección 8-1 · 6.EE.B.5",
+    stimulus:"The equation n + 7 = 19 says that a number plus 7 has the same value as 19. The letter stands for a number that makes the statement true.",stimulusEs:"La ecuación n + 7 = 19 dice que un número más 7 tiene el mismo valor que 19. La letra representa un número que hace verdadera la afirmación.",
+    prompt:"Which explanation describes what a solution means?",promptEs:"¿Qué explicación describe qué significa una solución?",
+    choices:["A solution is a value for n that makes both sides equal.","A solution is any number written beside a letter.","The equal sign means the answer comes next, so the left side does not matter."],choicesEs:["Una solución es un valor de n que hace que ambos lados sean iguales.","Una solución es cualquier número escrito junto a una letra.","El signo igual indica que la respuesta viene después, así que el lado izquierdo no importa."],answer:0,
+    feedback:"You described equality as a relationship between both sides of the equation.",feedbackEs:"Describiste la igualdad como una relación entre ambos lados de la ecuación.",
+    independent:"A new equation is 3p = 21. Explain what a solution must make true and how you could check it.",independentEs:"Una ecuación nueva es 3p = 21. Explica qué debe hacer verdadera una solución y cómo podrías comprobarla.",
+    frame:"A value is a solution if ___. I can check it by ___.",frameEs:"Un valor es una solución si ___. Puedo comprobarlo al ___ .",
+    repair:{peer:"“The equal sign means I should write the answer after it.”",peerEs:"«El signo igual significa que debo escribir la respuesta después».",prompt:"Use a balance or substitution example to explain why both sides must have the same value.",promptEs:"Usa una balanza o un ejemplo de sustitución para explicar por qué ambos lados deben tener el mismo valor.",model:"An equation is a statement that two expressions have equal value. A solution makes that statement true when substituted for the variable.",modelEs:"Una ecuación afirma que dos expresiones tienen el mismo valor. Una solución hace verdadera esa afirmación al sustituir la variable."}
+  },
+  {
+    id:"bcpss-u9-relationship",baseId:"bcpss-u9-relationship",band:"6-8",group:"Baltimore City · Grade 6 Math Talk",
+    title:"Unit 9 · Describe a relationship",titleEs:"Unidad 9 · Describe una relación",
+    context:"A class studies how the number of pages read changes with reading time for one book.",contextEs:"Una clase estudia cómo cambia la cantidad de páginas leídas según el tiempo de lectura de un libro.",
+    curriculum:"2026–27 · Unit 9 · Lesson 9-2 · 6.EE.C.9",curriculumEs:"2026–27 · Unidad 9 · Lección 9-2 · 6.EE.C.9",
+    stimulus:"A graph shows reading time on the horizontal axis and pages completed on the vertical axis. The plotted points rise from left to right.",stimulusEs:"Una gráfica muestra el tiempo de lectura en el eje horizontal y las páginas completadas en el vertical. Los puntos suben de izquierda a derecha.",
+    prompt:"Which statement describes the graph without claiming more than it shows?",promptEs:"¿Qué afirmación describe la gráfica sin afirmar más de lo que muestra?",
+    choices:["In this data, more reading time is associated with more pages completed.","The graph proves every student reads at the same speed.","The graph proves reading time is the only cause of pages completed."],choicesEs:["En estos datos, más tiempo de lectura se relaciona con más páginas completadas.","La gráfica demuestra que todos los estudiantes leen a la misma velocidad.","La gráfica demuestra que el tiempo de lectura es la única causa de las páginas completadas."],answer:0,
+    feedback:"You described the visible relationship and avoided a claim the graph cannot prove.",feedbackEs:"Describiste la relación visible y evitaste una afirmación que la gráfica no puede demostrar.",
+    independent:"A different graph shows practice time and free throws made. Describe the relationship and name one conclusion the graph cannot prove by itself.",independentEs:"Otra gráfica muestra el tiempo de práctica y los tiros libres encestados. Describe la relación y nombra una conclusión que la gráfica no puede demostrar por sí sola.",
+    frame:"As ___ increases, ___ tends to ___. The graph does not show ___.",frameEs:"A medida que ___ aumenta, ___ tiende a ___. La gráfica no muestra ___ .",
+    repair:{peer:"“The graph goes up, so practice time is the only reason scores change.”",peerEs:"«La gráfica sube, así que el tiempo de práctica es la única razón por la que cambian los resultados».",prompt:"Restate what the graph shows, then name another factor or piece of evidence you would need.",promptEs:"Repite lo que muestra la gráfica y nombra otro factor o dato que necesitarías.",model:"The graph shows an association in this data. It does not establish that practice time is the only cause; other factors could matter.",modelEs:"La gráfica muestra una relación en estos datos. No demuestra que el tiempo de práctica sea la única causa; podrían influir otros factores."}
+  },
+  {
+    id:"bcpss-u10-argument",baseId:"bcpss-u10-argument",band:"6-8",group:"Baltimore City · Grade 6 Math Talk",
+    title:"Unit 10 · Strengthen an argument",titleEs:"Unidad 10 · Fortalece un argumento",
+    context:"Two students disagree about whether a claim is true for every number.",contextEs:"Dos estudiantes no están de acuerdo sobre si una afirmación es verdadera para todos los números.",
+    curriculum:"2026–27 · Unit 10 · Lesson 10-1 · Math Practice 3",curriculumEs:"2026–27 · Unidad 10 · Lección 10-1 · Práctica matemática 3",
+    stimulus:"A student claims: “Adding 5 always makes a number even.” A counterexample can test whether the word always is justified.",stimulusEs:"Un estudiante afirma: «Sumar 5 siempre convierte un número en par». Un contraejemplo puede comprobar si la palabra siempre está justificada.",
+    prompt:"Which response most clearly tests the claim?",promptEs:"¿Qué respuesta comprueba la afirmación con mayor claridad?",
+    choices:["Try 2: 2 + 5 = 7, which is odd. One counterexample shows the claim is not always true.","The claim sounds reasonable, so it must be true.","Check only a number that makes the claim work."],choicesEs:["Prueba 2: 2 + 5 = 7, que es impar. Un contraejemplo muestra que la afirmación no siempre es verdadera.","La afirmación parece razonable, así que debe ser verdadera.","Comprueba solo un número para el que la afirmación funcione."],answer:0,
+    feedback:"You tested the word always with a specific example and explained what it shows.",feedbackEs:"Comprobaste la palabra siempre con un ejemplo específico y explicaste qué demuestra.",
+    independent:"A classmate claims that multiplying any number by 2 gives an odd result. Give a counterexample and explain how it challenges the claim.",independentEs:"Un compañero afirma que multiplicar cualquier número por 2 da un resultado impar. Da un contraejemplo y explica cómo cuestiona la afirmación.",
+    frame:"The claim says ___. I tested ___ and got ___. This shows ___ .",frameEs:"La afirmación dice ___. Comprobé ___ y obtuve ___. Esto demuestra ___ .",
+    repair:{peer:"“One example worked, so the word always is proven.”",peerEs:"«Un ejemplo funcionó, así que la palabra siempre está demostrada».",prompt:"Explain why a counterexample can disprove an always-claim, while one confirming example cannot prove every case.",promptEs:"Explica por qué un contraejemplo puede refutar una afirmación que dice siempre, mientras que un ejemplo que la confirma no prueba todos los casos.",model:"One counterexample is enough to disprove an always-claim. A single example that works only shows that the claim works in that case.",modelEs:"Un solo contraejemplo basta para refutar una afirmación que dice siempre. Un ejemplo que funciona solo muestra que la afirmación funciona en ese caso."}
+  }
+];
+
+WORLD_MISSIONS["conversation-quest"].bands["6-8"].push(...bcpssMathTalk);
+
 export function getWorldMission(worldId, missionId, band) {
   const world = WORLD_MISSIONS[worldId];
   return world?.bands?.[band]?.find((m)=>m.id===missionId) || null;
