@@ -89,7 +89,9 @@ const wiz = {
   result: null,
   error: "",
 };
-const resetWizard = () =>
+let pendingFiles = [];
+const resetWizard = ({ keepQueue = false } = {}) => {
+  if (!keepQueue) pendingFiles = [];
   Object.assign(wiz, {
     step: 0,
     source: "",
@@ -104,6 +106,7 @@ const resetWizard = () =>
     result: null,
     error: "",
   });
+};
 
 function stepper() {
   return h(
@@ -180,14 +183,14 @@ function takeRows(ws, rows, name, type) {
  * Read one dropped or chosen file on this device and feed the wizard (CSV/TSV/TXT tables, Excel, PDF text).
  * Starts the wizard over, so a file dropped mid-way never mixes with an earlier source.
  */
-export async function importFile(ws, f) {
+export async function importFile(ws, f, { keepQueue = false } = {}) {
   if (!f) return;
   const fail = (msg) => {
     wiz.error = msg;
     ws.rerender();
     ws.announce(msg);
   };
-  resetWizard();
+  resetWizard({ keepQueue });
   if (ws.tab !== "data") ws.go("data");
   if (f.size > 5_000_000)
     return fail("That file is larger than 5 MB. Export a smaller file.");
@@ -218,6 +221,14 @@ export async function importFile(ws, f) {
   }
 }
 
+/** Read several sources in order. Each file keeps its own mapping, review and save decision. */
+export function importFiles(ws, files) {
+  const selected = Array.from(files || []);
+  if (!selected.length) return;
+  pendingFiles = selected.slice(1);
+  importFile(ws, selected[0], { keepQueue: true });
+}
+
 /** Open the wizard on manual entry (the welcome screen's "Type scores by hand"). */
 export function startManual(ws) {
   resetWizard();
@@ -228,7 +239,7 @@ export function startManual(ws) {
 const FILE_ACCEPT =
   ".csv,.tsv,.txt,.xlsx,.pdf,text/csv,text/tab-separated-values,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-/** A large drop target with a Choose file button. `onFile(file)` replaces the score-import default (Class data uses it). */
+/** A large drop target with a file picker. Class data may supply its own batch handler. */
 export function dropZone(
   ws,
   {
@@ -236,13 +247,20 @@ export function dropZone(
     title = "Drop your score file here",
     compact = false,
     onFile = null,
+    onFiles = null,
     accept = FILE_ACCEPT,
     sub = "CSV, TSV, Excel (.xlsx) or a digital PDF score report. Read on this device; nothing is uploaded.",
   } = {},
 ) {
-  const take = (f) => (onFile ? onFile(f) : importFile(ws, f));
-  const file = h("input", { type: "file", id, accept, class: "pi-drop-input" });
-  file.addEventListener("change", () => take(file.files?.[0]));
+  const take = (files) => {
+    const selected = Array.from(files || []);
+    if (!selected.length) return;
+    if (onFiles) return onFiles(selected);
+    if (onFile) return onFile(selected[0]);
+    return importFiles(ws, selected);
+  };
+  const file = h("input", { type: "file", id, accept, multiple: !onFile || !!onFiles, class: "pi-drop-input" });
+  file.addEventListener("change", () => (take(file.files), (file.value = "")));
   const zone = h(
     "div",
     { class: `pi-drop${compact ? " is-compact" : ""}`, "data-dropzone": "" },
@@ -250,7 +268,7 @@ export function dropZone(
     h("strong", { class: "pi-drop-title" }, title),
     h("span", { class: "pi-drop-sub" }, sub),
     file,
-    h("label", { for: id, class: "btn pi-drop-btn" }, "Choose file"),
+    h("label", { for: id, class: "btn pi-drop-btn" }, onFile && !onFiles ? "Choose file" : "Choose files"),
   );
   const over = (on) => (e) => {
     e.preventDefault();
@@ -263,7 +281,7 @@ export function dropZone(
     e.preventDefault();
     e.stopPropagation();
     zone.classList.remove("is-over");
-    take(e.dataTransfer?.files?.[0]);
+    take(e.dataTransfer?.files);
   });
   return zone;
 }
@@ -281,7 +299,7 @@ function armPageDrop(ws) {
   document.addEventListener("drop", (e) => {
     if (!onImport() || !e.dataTransfer?.files?.length) return;
     e.preventDefault();
-    importFile(pageDropWs, e.dataTransfer.files[0]);
+    importFiles(pageDropWs, e.dataTransfer.files);
   });
 }
 
@@ -303,8 +321,11 @@ function stepSource(ws) {
   return h(
     "div",
     { class: "pi-stack" },
-    dropZone(ws),
+    dropZone(ws, { title: "Drop score files here", sub: "Choose several CSV, TSV, Excel or digital PDF reports. Review and save each source in turn. Files stay on this device." }),
     status,
+    pendingFiles.length
+      ? h("button", { type: "button", class: "btn ghost", on: { click: () => importFile(ws, pendingFiles.shift(), { keepQueue: true }) } }, `Skip to next file (${pendingFiles.length} remaining)`)
+      : null,
     h("p", { class: "pi-or" }, "Or bring scores in another way"),
     h(
       "div",
@@ -791,6 +812,9 @@ function stepAnalyze(ws) {
     h(
       "div",
       { class: "pi-row" },
+      pendingFiles.length
+        ? h("button", { type: "button", class: "btn btn-primary", on: { click: () => importFile(ws, pendingFiles.shift(), { keepQueue: true }) } }, `Review next file (${pendingFiles.length} remaining)`)
+        : null,
       h(
         "button",
         {

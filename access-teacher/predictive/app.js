@@ -274,7 +274,7 @@ function welcome() {
       h(
         "div",
         { class: "pi-onboard-main", "data-welcome": "import" },
-        dropZone(ws, { id: "piWelcomeFile", title: "Drop a score file here" }),
+        dropZone(ws, { id: "piWelcomeFile", title: "Drop score files here" }),
       ),
       h(
         "div",

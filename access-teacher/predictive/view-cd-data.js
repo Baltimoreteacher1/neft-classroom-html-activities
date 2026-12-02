@@ -40,6 +40,30 @@ async function onMainFile(ws, file) {
     fail(ws, e.message);
   }
 }
+async function onMainFiles(ws, files) {
+  if (files.length === 1) return onMainFile(ws, files[0]);
+  try {
+    const combined = [];
+    for (const file of files) {
+      const rows = await readTableFile(file);
+      const fields = inferFields(Object.keys(rows[0]), rows);
+      if (!fields.student || !fields.score)
+        throw new Error(`${file.name} needs a student and a score column. No files were loaded.`);
+      for (const row of rows) combined.push({
+        "Student Name": row[fields.student] ?? "",
+        "Score (%)": row[fields.score] ?? "",
+        Standard: row[fields.standard] ?? "",
+        Assessment: row[fields.assessment] ?? "",
+        "Class/Period": row[fields.className] ?? "",
+        Date: row[fields.date] ?? "",
+        "Source file": file.name,
+      });
+    }
+    stage(ws, combined, `${files.length} files`);
+  } catch (e) {
+    fail(ws, e.message);
+  }
+}
 async function onSuppFile(ws, file) {
   if (!file) return;
   try {
@@ -136,7 +160,7 @@ function importCard(ws) {
     "cd-import",
     "Bring in assessment scores",
     h("p", { class: "cd-hint" }, "One row per score. The best columns are Student Name, Score, Standard, Assessment and Class/Period."),
-    dropZone(ws, { id: "cd-main-file", title: "Drop your class assessment file here", onFile: (f) => onMainFile(ws, f), accept: ".csv,.tsv,.txt,.xlsx", sub: "CSV, TSV or Excel (.xlsx). Read on this device; nothing is uploaded." }),
+    dropZone(ws, { id: "cd-main-file", title: "Drop class assessment files here", onFiles: (files) => onMainFiles(ws, files), accept: ".csv,.tsv,.txt,.xlsx", sub: "Choose several CSV, TSV or Excel files. Review the combined rows before using them. Nothing is uploaded." }),
     h("p", { class: "pi-or" }, "Or paste from a spreadsheet"),
     h("div", { class: "pi-field" }, h("label", { for: "cd-paste" }, "Pasted cells"), paste),
     h("button", { type: "button", class: "btn", on: { click: () => (m.paste.trim() ? stage(ws, rowsFromText(m.paste), "pasted cells") : fail(ws, "Paste some cells first, with the column names in the first row.")) } }, "Read pasted cells"),
