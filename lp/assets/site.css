@@ -4410,7 +4410,7 @@ main.has-hero {
   flex-direction: column;
   gap: 6px;
   overflow: hidden;
-  grid-column: span 5;
+  grid-column: span 4;
   border-radius: 20px;
   background: var(--paper-sky);
   box-shadow: var(--paper-step);
@@ -4420,8 +4420,6 @@ main.has-hero {
   transform: translateY(-3px);
 }
 .at-door--student {
-  grid-column: span 7;
-  grid-row: span 2;
   background: var(--paper-warm);
 }
 .at-door--plan {
@@ -4454,36 +4452,10 @@ main.has-hero {
   padding-top: var(--s2);
   color: var(--text);
 }
-.at-door:not(.at-door--student) {
-  display: grid;
-  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
-  grid-template-rows: auto auto 1fr;
-  column-gap: 0;
-}
-.at-door:not(.at-door--student) .at-door-art {
-  grid-row: 1 / -1;
-  margin: 0;
-}
-.at-door:not(.at-door--student) .at-door-art img {
-  block-size: 100%;
-  aspect-ratio: auto;
-}
-.at-door:not(.at-door--student) h2 {
-  margin-block-start: var(--s3);
-}
 @media (max-width: 52rem) {
   .at-door:nth-child(n) {
     grid-column: 1 / -1;
     grid-row: auto;
-  }
-}
-@media (max-width: 30rem) {
-  .at-door:not(.at-door--student) {
-    grid-template-columns: 1fr;
-  }
-  .at-door:not(.at-door--student) .at-door-art img {
-    aspect-ratio: 16 / 8;
-    block-size: auto;
   }
 }
 .below-doors {

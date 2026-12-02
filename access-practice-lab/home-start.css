@@ -809,6 +809,7 @@ body:has(.lpa-bleed) {
 .lpa-doors {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
   gap: var(--s-3);
   margin: 0;
   padding: 0;
@@ -918,40 +919,20 @@ body:has(.lpa-bleed) {
 .lpa-door.is-student:focus-visible {
   outline-color: var(--harbor-800);
 }
+/* Four doors, one size: a 2 x 2 grid from tablet width, one row of four on desktop. Every card stacks art over text. */
 @media (min-width: 860px) {
   .lpa-doors {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      "student student"
-      "family teacher"
-      "esol esol";
+    grid-auto-rows: 1fr;
     gap: var(--s-4);
   }
-  .lpa-door-item.is-student {
-    grid-area: student;
-  }
-  .lpa-door-item.is-family {
-    grid-area: family;
-  }
-  .lpa-door-item.is-teacher {
-    grid-area: teacher;
-  }
-  .lpa-door-item.is-esol {
-    grid-area: esol;
-  }
-  .lpa-door-item.is-family .lpa-door,
-  .lpa-door-item.is-teacher .lpa-door {
+  .lpa-door {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
   }
-  .lpa-door-item.is-family .lpa-door-art,
-  .lpa-door-item.is-teacher .lpa-door-art {
+  .lpa-door-art {
     aspect-ratio: 16 / 10;
     min-block-size: 0;
-  }
-  .lpa-door-item.is-student .lpa-door,
-  .lpa-door-item.is-esol .lpa-door {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   }
   .lpa-door-text {
     padding: var(--s-4) 4rem var(--s-5) var(--s-5);
@@ -969,24 +950,16 @@ body:has(.lpa-bleed) {
 }
 @media (min-width: 1120px) {
   .lpa-doors {
-    grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      "student family teacher"
-      "student esol esol";
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .lpa-door-item.is-student .lpa-door {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
+  .lpa-door-text {
+    padding: var(--s-4) 3.5rem var(--s-5) var(--s-4);
   }
-  .lpa-door-item.is-student .lpa-door-art {
-    order: 0;
-    min-block-size: 15rem;
+  .lpa-door-text strong {
+    font-size: 1.2rem;
   }
-  .lpa-door-item.is-student .lpa-door-text strong {
-    font-size: clamp(1.75rem, 1.3rem + 1vw, 2.2rem);
-  }
-  .lpa-door-item.is-esol .lpa-door {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  .lpa-door-text > span {
+    font-size: 0.95rem;
   }
 }
 
