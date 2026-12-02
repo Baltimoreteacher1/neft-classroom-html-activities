@@ -40,9 +40,15 @@ test("computeBoxAnswer: 500 seeded variants, including fractional edges - the tw
 test("computeBoxAnswer negative control: a deliberately broken implementation IS caught (proves the gate can fail, not just pass)", () => {
   const params = { length: 2, width: 3, height: 1.5 };
   // Simulate the bug class this gate exists to catch: a formula using the wrong pair of dims.
-  const brokenSurfaceArea = 2 * (params.length * params.width + params.length * params.height + params.width * params.width); // bug: width*width instead of width*height
+  const brokenSurfaceArea =
+    2 *
+    (params.length * params.width + params.length * params.height + params.width * params.width); // bug: width*width instead of width*height
   const realAnswer = computeBoxAnswer(params);
-  assert.notEqual(brokenSurfaceArea, realAnswer.surfaceArea, "the seeded bug really does diverge from the real answer");
+  assert.notEqual(
+    brokenSurfaceArea,
+    realAnswer.surfaceArea,
+    "the seeded bug really does diverge from the real answer",
+  );
 });
 
 test("netFaces: six real rectangles, each pair of opposite faces equal, matching the box's own dimensions", () => {

@@ -5,10 +5,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { JSDOM } from "jsdom";
+import {
+  announce,
+  makeVocabIcon,
+  rng,
+  shuffle,
+  tts,
+} from "../bcpss-teachers/language-studio/studio-core.js";
 import { fadingFramesFlag } from "../bcpss-teachers/language-studio/studio-kinds/_flags.js";
 import { fadingFrame, stemOf } from "../bcpss-teachers/language-studio/studio-kinds/_kit.js";
 import mountInfoGap from "../bcpss-teachers/language-studio/studio-kinds/info_gap.js";
-import { announce, makeVocabIcon, rng, shuffle, tts } from "../bcpss-teachers/language-studio/studio-core.js";
 
 async function withDom(fn) {
   const dom = new JSDOM("<!doctype html><body></body></html>", {
@@ -59,7 +65,11 @@ test("fadingFrame: Starter (l1_2) starts full and fades slowest", () => {
 
 test("fadingFrame: Stretch (l5_6) starts already at the stem and fades on the very next success", () => {
   const f = fadingFrame({ level: "l5_6" });
-  assert.equal(f.rung(), "stem", "Stretch needs less scaffolding from the first try, not the same full frame as Starter");
+  assert.equal(
+    f.rung(),
+    "stem",
+    "Stretch needs less scaffolding from the first try, not the same full frame as Starter",
+  );
   f.recordSuccess();
   assert.equal(f.rung(), "none");
 });
@@ -77,7 +87,11 @@ test("fadingFrame: a miss resets progress toward the NEXT rung, but never un-fad
   f.recordSuccess(); // 1 of 2 toward stem
   f.recordMiss(); // resets the streak
   f.recordSuccess();
-  assert.equal(f.rung(), "full", "the reset streak means this is only 1 of 2 again, not yet at stem");
+  assert.equal(
+    f.rung(),
+    "full",
+    "the reset streak means this is only 1 of 2 again, not yet at stem",
+  );
   f.recordSuccess();
   assert.equal(f.rung(), "stem");
   f.recordMiss(); // a miss AFTER reaching stem must not un-fade back to full
@@ -149,19 +163,32 @@ test("info_gap: Box Detectives — a correct answer fades that side's own frame,
     inputs[0].dispatchEvent(new window.Event("input"));
     root.querySelector(".ig-actions button").click();
     const afterOneCheck = frameTextFor(root, '[data-side="a"]');
-    assert.equal(afterOneCheck, before, "l3_4 needs 2 successes per rung; 1 correct need has not faded it yet");
+    assert.equal(
+      afterOneCheck,
+      before,
+      "l3_4 needs 2 successes per rung; 1 correct need has not faded it yet",
+    );
 
     // Second real success: now also get "Size" right.
     inputs[1].value = "small";
     inputs[1].dispatchEvent(new window.Event("input"));
     root.querySelector(".ig-actions button").click();
     const afterTwoChecks = frameTextFor(root, '[data-side="a"]');
-    assert.ok(!afterTwoChecks.includes("What is the ___?"), `expected the stem, not the full frame: ${afterTwoChecks}`);
-    assert.ok(afterTwoChecks.includes("What is the ___"), `expected the stem to still show: ${afterTwoChecks}`);
+    assert.ok(
+      !afterTwoChecks.includes("What is the ___?"),
+      `expected the stem, not the full frame: ${afterTwoChecks}`,
+    );
+    assert.ok(
+      afterTwoChecks.includes("What is the ___"),
+      `expected the stem to still show: ${afterTwoChecks}`,
+    );
 
     // Side B never answered anything right, so its frame must still be the full, un-faded frame.
     const sideB = frameTextFor(root, '[data-side="b"]');
-    assert.ok(sideB.includes("The ___ is ___."), "the untouched side's frame must not fade (negative control)");
+    assert.ok(
+      sideB.includes("The ___ is ___."),
+      "the untouched side's frame must not fade (negative control)",
+    );
   });
 });
 
@@ -170,7 +197,10 @@ test("info_gap negative control: a side that never gets anything right keeps its
     const root = mountBoxDetectives("l3_4");
     for (let i = 0; i < 5; i++) root.querySelector(".ig-actions button").click(); // always wrong (blank input)
     const sideA = frameTextFor(root, '[data-side="a"]');
-    assert.ok(sideA.includes("What is the ___?"), "no successes at all means no fade, however many times you check");
+    assert.ok(
+      sideA.includes("What is the ___?"),
+      "no successes at all means no fade, however many times you check",
+    );
   });
 });
 

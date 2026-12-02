@@ -92,7 +92,11 @@ test("the teacher's local toggle overrides the registry default", () => {
     setLocalOverride(false);
     assert.equal(isSayItBackEnabled(), false);
     setLocalOverride(null);
-    assert.equal(isSayItBackEnabled(), false, "clearing the override restores the registry default");
+    assert.equal(
+      isSayItBackEnabled(),
+      false,
+      "clearing the override restores the registry default",
+    );
   });
 });
 

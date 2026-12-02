@@ -4,10 +4,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { JSDOM } from "jsdom";
-import { whyThatsTricky } from "../bcpss-teachers/language-studio/studio-kinds/_flags.js";
-import { createKit } from "../bcpss-teachers/language-studio/studio-kinds/_kit.js";
-import mountCloze from "../bcpss-teachers/language-studio/studio-kinds/cloze.js";
-import mountWordSort from "../bcpss-teachers/language-studio/studio-kinds/word_sort.js";
 import {
   announce,
   makeVocabIcon,
@@ -15,11 +11,16 @@ import {
   shuffle,
   tts,
 } from "../bcpss-teachers/language-studio/studio-core.js";
+import { whyThatsTricky } from "../bcpss-teachers/language-studio/studio-kinds/_flags.js";
+import { createKit } from "../bcpss-teachers/language-studio/studio-kinds/_kit.js";
+import mountCloze from "../bcpss-teachers/language-studio/studio-kinds/cloze.js";
+import mountWordSort from "../bcpss-teachers/language-studio/studio-kinds/word_sort.js";
 
 const WATCHOUTS = [
   {
     l1_group: "Spanish speakers",
-    friction_point: "'Net' is read as 'red' (network) and 'face' as 'cara', which hides the math meaning.",
+    friction_point:
+      "'Net' is read as 'red' (network) and 'face' as 'cara', which hides the math meaning.",
     quick_fix: "Pair each word with a drawing of the net before using it in a sentence.",
   },
 ];
@@ -105,7 +106,9 @@ function mountClozeWrong(connections, vocab) {
   // l3_4's kit.hintAfter is 2: miss the same gap twice before a hint shows.
   for (let n = 0; n < 2; n++) {
     const blank = root.querySelector('[data-blank="0"]');
-    const wrongChip = [...root.querySelectorAll(".sg-chip")].find((c) => c.textContent.includes("lid"));
+    const wrongChip = [...root.querySelectorAll(".sg-chip")].find((c) =>
+      c.textContent.includes("lid"),
+    );
     wrongChip.click();
     blank.click();
     root.querySelector('[data-key="check"]').click();
@@ -118,7 +121,10 @@ test("cloze: a wrong gap whose answer matches a watchout shows the unit's real f
     const fb = mountClozeWrong({ l1_watchouts: WATCHOUTS });
     assert.ok(fb.includes("Watch out:"), `expected a watchout hint, got: ${fb}`);
     assert.ok(fb.includes("'Net' is read as 'red'"));
-    assert.ok(!fb.includes("it is a noun"), "must not also show the generic POS hint once a real watchout is found");
+    assert.ok(
+      !fb.includes("it is a noun"),
+      "must not also show the generic POS hint once a real watchout is found",
+    );
   });
 });
 
@@ -135,7 +141,11 @@ test("cloze negative control: no matching watchout data falls back to the existi
     }
     assert.ok(!fb.includes("Watch out:"), "no invented watchout");
     assert.ok(fb.includes("it is a noun"), "falls back to the real vocab part-of-speech hint");
-    assert.equal(logs.length, 0, "a real fallback (POS hint) existed, so nothing needed logging this time");
+    assert.equal(
+      logs.length,
+      0,
+      "a real fallback (POS hint) existed, so nothing needed logging this time",
+    );
   });
 });
 
@@ -179,16 +189,23 @@ function mountWordSortWrong(connections, vocab) {
 
 test("word_sort: a wrong placement whose word matches a watchout shows the unit's real friction point, not the generic vocab definition", () => {
   return withDom(() => {
-    const fb = mountWordSortWrong({ l1_watchouts: WATCHOUTS }, [{ term: "net", def: "a flat pattern" }]);
+    const fb = mountWordSortWrong({ l1_watchouts: WATCHOUTS }, [
+      { term: "net", def: "a flat pattern" },
+    ]);
     assert.ok(fb.includes("Watch out:"), `expected a watchout hint, got: ${fb}`);
     assert.ok(fb.includes("'Net' is read as 'red'"));
-    assert.ok(!fb.includes("means a flat pattern"), "must not show the generic def hint once a real watchout is found");
+    assert.ok(
+      !fb.includes("means a flat pattern"),
+      "must not show the generic def hint once a real watchout is found",
+    );
   });
 });
 
 test("word_sort negative control: no matching watchout falls back to the real vocab definition, no invention", () => {
   return withDom(() => {
-    const fb = mountWordSortWrong(null, [{ term: "net", def: "a flat pattern that folds into a box" }]);
+    const fb = mountWordSortWrong(null, [
+      { term: "net", def: "a flat pattern that folds into a box" },
+    ]);
     assert.ok(!fb.includes("Watch out:"));
     assert.ok(fb.includes("means a flat pattern"));
   });
@@ -226,7 +243,11 @@ test("flag OFF: cloze renders exactly as it did before this feature, even with a
     }
     assert.ok(!fb.includes("Watch out:"), "the flag being off must mean no watchout lookup at all");
     assert.ok(fb.includes("it is a noun"), "falls back to the pre-feature POS hint");
-    assert.equal(logs.length, 0, "no diagnostic logging either — the feature is off, not silently failing");
+    assert.equal(
+      logs.length,
+      0,
+      "no diagnostic logging either — the feature is off, not silently failing",
+    );
   });
 });
 
@@ -238,12 +259,17 @@ test("flag OFF: word_sort renders exactly as it did before this feature, even wi
     console.debug = (msg) => logs.push(msg);
     let fb;
     try {
-      fb = mountWordSortWrong({ l1_watchouts: WATCHOUTS }, [{ term: "net", def: "a flat pattern" }]);
+      fb = mountWordSortWrong({ l1_watchouts: WATCHOUTS }, [
+        { term: "net", def: "a flat pattern" },
+      ]);
     } finally {
       console.debug = origDebug;
     }
     assert.ok(!fb.includes("Watch out:"), "the flag being off must mean no watchout lookup at all");
-    assert.ok(fb.includes("means a flat pattern"), "falls back to the pre-feature vocab-definition hint");
+    assert.ok(
+      fb.includes("means a flat pattern"),
+      "falls back to the pre-feature vocab-definition hint",
+    );
     assert.equal(logs.length, 0);
   });
 });

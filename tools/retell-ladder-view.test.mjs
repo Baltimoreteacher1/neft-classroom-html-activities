@@ -57,7 +57,11 @@ test("records a retell, advances through all 3 rungs, and stores the highest run
   withMic(async () => fakeStream);
   const root = document.createElement("div");
   document.body.append(root);
-  const ladder = mountRetellLadder(root, { unitId: "g6-math-u1", itemId: "listen-1", pictureCues: [] });
+  const ladder = mountRetellLadder(root, {
+    unitId: "g6-math-u1",
+    itemId: "listen-1",
+    pictureCues: [],
+  });
 
   root.querySelector("button")?.click(); // Record
   await Promise.resolve();
@@ -65,7 +69,9 @@ test("records a retell, advances through all 3 rungs, and stores the highest run
   stopBtn.click();
   assert.equal(rungFor("g6-math-u1", "listen-1"), "retell");
 
-  const nextBtn = [...root.querySelectorAll("button")].find((b) => b.textContent === "Add the next part");
+  const nextBtn = [...root.querySelectorAll("button")].find(
+    (b) => b.textContent === "Add the next part",
+  );
   nextBtn.click();
   root.querySelector("button[type=button]")?.click();
   await Promise.resolve();
@@ -82,7 +88,9 @@ test("no-microphone device gets a text-only fallback, never a dead record button
   mountRetellLadder(root, { unitId: "g6-math-u1", itemId: "listen-2", pictureCues: [] });
   assert.ok(root.textContent.includes("This device cannot record"));
   assert.equal(root.querySelector("button[type=button].sl-btn")?.textContent, "Add the next part");
-  const nextBtn = [...root.querySelectorAll("button")].find((b) => b.textContent === "Add the next part");
+  const nextBtn = [...root.querySelectorAll("button")].find(
+    (b) => b.textContent === "Add the next part",
+  );
   nextBtn.click();
   assert.equal(rungFor("g6-math-u1", "listen-2"), "retell");
 });

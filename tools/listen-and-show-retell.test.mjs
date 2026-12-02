@@ -32,7 +32,14 @@ function makeCtx(payload) {
   };
 }
 
-const ITEMS = [{ say: "The box has six faces.", options: ["a cube", "a circle"], answer: 0, why: "A box has faces." }];
+const ITEMS = [
+  {
+    say: "The box has six faces.",
+    options: ["a cube", "a circle"],
+    answer: 0,
+    why: "A box has faces.",
+  },
+];
 
 test("flag OFF: finishing the last item calls kit.finish directly, no retell ladder appears (negative control)", () => {
   const root = document.createElement("div");
@@ -43,7 +50,9 @@ test("flag OFF: finishing the last item calls kit.finish directly, no retell lad
   // Listening gate requires "heard" first; simulate the Listen button, then the choice.
   const listenBtn = [...root.querySelectorAll("button")].find((b) => /listen/i.test(b.textContent));
   listenBtn?.click();
-  const optionBtn = [...root.querySelectorAll("button")].find((b) => b.textContent.includes("a cube"));
+  const optionBtn = [...root.querySelectorAll("button")].find((b) =>
+    b.textContent.includes("a cube"),
+  );
   optionBtn?.click();
   const nextBtn = [...root.querySelectorAll("button")].find((b) => b.textContent === "Finish");
   nextBtn?.click();

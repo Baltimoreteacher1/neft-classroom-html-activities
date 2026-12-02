@@ -26,7 +26,11 @@ test("flag off by default: no groups render even with evidence present", () => {
   const root = document.createElement("div");
   document.body.append(root);
   renderFlexibleGroups({ root, classId });
-  assert.equal(root.querySelector(".fg-groups"), null, "groups must not render while the flag is off");
+  assert.equal(
+    root.querySelector(".fg-groups"),
+    null,
+    "groups must not render while the flag is off",
+  );
   const checkbox = root.querySelector('input[type="checkbox"]');
   assert.ok(checkbox, "the one teacher-facing control must be present even when off");
   assert.equal(checkbox.checked, false);
@@ -34,8 +38,14 @@ test("flag off by default: no groups render even with evidence present", () => {
 
 test("toggling the control on renders real groups from real pasted evidence, no names anywhere", () => {
   const classId = freshClassId();
-  addClassEvidence(classId, encodeCode({ aid: "a1", items: [{ id: "i1", tags: ["listening-rung:key-words"] }] }));
-  addClassEvidence(classId, encodeCode({ aid: "a2", items: [{ id: "i2", tags: ["misconception:net-color"] }] }));
+  addClassEvidence(
+    classId,
+    encodeCode({ aid: "a1", items: [{ id: "i1", tags: ["listening-rung:key-words"] }] }),
+  );
+  addClassEvidence(
+    classId,
+    encodeCode({ aid: "a2", items: [{ id: "i2", tags: ["misconception:net-color"] }] }),
+  );
   const root = document.createElement("div");
   document.body.append(root);
   renderFlexibleGroups({ root, classId });
@@ -43,21 +53,30 @@ test("toggling the control on renders real groups from real pasted evidence, no 
   checkbox.checked = true;
   checkbox.dispatchEvent(new window.Event("change"));
   const groups = root.querySelectorAll(".fg-group");
-  assert.ok(groups.length >= 2, "at least 2 distinct groups should render from 2 distinct dominant tags");
+  assert.ok(
+    groups.length >= 2,
+    "at least 2 distinct groups should render from 2 distinct dominant tags",
+  );
   assert.ok(root.textContent.includes("#1"));
   assert.ok(root.textContent.includes("#2"));
-  assert.ok(!/[A-Z][a-z]+ [A-Z][a-z]+/.test(root.textContent), "no name-shaped text anywhere in the panel");
+  assert.ok(
+    !/[A-Z][a-z]+ [A-Z][a-z]+/.test(root.textContent),
+    "no name-shaped text anywhere in the panel",
+  );
 });
 
 test("print button opens a window and calls document.write with real station-card HTML", () => {
   const classId = freshClassId();
-  addClassEvidence(classId, encodeCode({ aid: "a1", items: [{ id: "i1", tags: ["listening-rung:key-words"] }] }));
+  addClassEvidence(
+    classId,
+    encodeCode({ aid: "a1", items: [{ id: "i1", tags: ["listening-rung:key-words"] }] }),
+  );
   const root = document.createElement("div");
   document.body.append(root);
   renderFlexibleGroups({ root, classId });
-  root.querySelector('input[type="checkbox"]').dispatchEvent(
-    Object.assign(new window.Event("change"), {}),
-  );
+  root
+    .querySelector('input[type="checkbox"]')
+    .dispatchEvent(Object.assign(new window.Event("change"), {}));
   root.querySelector('input[type="checkbox"]').checked = true;
   root.querySelector('input[type="checkbox"]').dispatchEvent(new window.Event("change"));
   let written = "";
@@ -65,7 +84,9 @@ test("print button opens a window and calls document.write with real station-car
   const realOpen = window.open;
   window.open = () => fakeWin;
   try {
-    const printBtn = [...root.querySelectorAll("button")].find((b) => b.textContent.includes("Print"));
+    const printBtn = [...root.querySelectorAll("button")].find((b) =>
+      b.textContent.includes("Print"),
+    );
     assert.ok(printBtn, "print button must exist once groups are shown");
     printBtn.click();
   } finally {
