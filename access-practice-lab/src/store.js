@@ -29,10 +29,28 @@ export const testKey = (id) => `${PREFIX}:test:${id}`;
 // ── preferences ───────────────────────────────────────────────────────────────
 // `lang` is "en" | "es" | "bi" (src/i18n.js); `langChosen` records that a person picked one, so the
 // first-visit banner shows once. `family` is the Family Setup Wizard answers (src/family/setup.js, schema v1).
-const DEFAULT_PREFS = { band: "", tiers: {}, rate: 0.9, textSize: 1, lang: "en", langChosen: false, focus: "", gradeFocus: "" };
+const DEFAULT_PREFS = { band: "", tiers: {}, lang: "en", langChosen: false, focus: "", gradeFocus: "" };
+// Text size, reading speed and the reading voices belong to the site-wide access profile (lp/assets/a11y-profile.js).
+// getPrefs() reads them from it and setPrefs() writes them back to it, so every `prefs.rate`, `prefs.textSize` and
+// `prefs.readingVoice` in the lab is a reader of the one saved choice, and none is stored in these prefs.
+const PROFILE_PREFS = ["rate", "textSize", "readingVoice", "readingVoiceEs"];
+function profilePrefs() {
+  const p = globalThis.lpA11y?.get();
+  return p
+    ? { rate: p.rate, textSize: p.size / 100, readingVoice: p.voice, readingVoiceEs: p.voiceEs }
+    : { rate: 0.9, textSize: 1, readingVoice: "", readingVoiceEs: "" };
+}
+function saveProfilePrefs(patch) {
+  const next = {};
+  if ("rate" in patch) next.rate = patch.rate;
+  if ("textSize" in patch) next.size = Math.round(Number(patch.textSize) * 100);
+  if ("readingVoice" in patch) next.voice = patch.readingVoice === "default" ? "" : String(patch.readingVoice || "");
+  if ("readingVoiceEs" in patch) next.voiceEs = patch.readingVoiceEs === "default" ? "" : String(patch.readingVoiceEs || "");
+  globalThis.lpA11y?.set(next);
+}
 export function getPrefs() {
   const saved = safeJson(storage.get(PREFS_KEY), {}) || {};
-  const prefs = { ...DEFAULT_PREFS, ...saved, tiers: { ...(saved.tiers || {}) } };
+  const prefs = { ...DEFAULT_PREFS, ...saved, ...profilePrefs(), tiers: { ...(saved.tiers || {}) } };
   // The old lab's single "pathway" (A/B/C) becomes every domain's starting tier.
   const legacyPathway = storage.get(`${PREFIX}:pathway`);
   if (legacyPathway && !saved.tiersMigrated) {
@@ -43,9 +61,11 @@ export function getPrefs() {
   return prefs;
 }
 export function setPrefs(patch) {
-  const next = { ...getPrefs(), ...patch };
-  storage.set(PREFS_KEY, JSON.stringify(next));
-  return next;
+  saveProfilePrefs(patch);
+  const kept = { ...getPrefs(), ...patch };
+  for (const key of PROFILE_PREFS) delete kept[key];
+  storage.set(PREFS_KEY, JSON.stringify(kept));
+  return { ...kept, ...profilePrefs() };
 }
 
 export const getStudentName = () => storage.get(`${PREFIX}:studentName`) || "";

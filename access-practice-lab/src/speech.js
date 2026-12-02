@@ -41,14 +41,13 @@ if (typeof window !== "undefined" && "speechSynthesis" in window) {
 const QUALITY =
   /natural|neural|google|enhanced|premium|samantha|aria|jenny|daniel|karen|moira|tessa|fiona|allison|ava|susan|zoe|serena|oliver|zira|paulina|monica|marisol|angelica|jorge|diego/i;
 
-// The learner's saved choice, set by src/voice.js on every render. speak() falls back to it whenever a caller
-// does not name a voice (or a speed) itself, so one choice reaches every read-aloud button on the site.
-let defaults = { en: "", es: "", rate: 0 };
-export function setVoiceDefaults({ en = "", es = "", rate = 0 } = {}) {
-  defaults = { en: String(en || ""), es: String(es || ""), rate: Number(rate) || 0 };
-}
-export const getVoiceDefaults = () => ({ ...defaults });
-const defaultVoiceFor = (lang) => (String(lang).toLowerCase().startsWith("es") ? defaults.es : defaults.en);
+// The learner's saved choice lives in the site-wide access profile (lp/assets/a11y-profile.js). speak() falls back to
+// it whenever a caller does not name a voice (or a speed) itself, so one choice reaches every read-aloud button.
+const saved = () => {
+  const p = globalThis.lpA11y?.get();
+  return { en: p?.voice || "", es: p?.voiceEs || "", rate: p?.rate || 0 };
+};
+const defaultVoiceFor = (lang) => (String(lang).toLowerCase().startsWith("es") ? saved().es : saved().en);
 /** A voice a caller named wins; the bare "default" and "" fall back to the learner's saved choice. */
 const chosenVoice = (voiceURI, lang) =>
   voiceURI && voiceURI !== "default" ? voiceURI : defaultVoiceFor(lang) || voiceURI;
@@ -156,7 +155,7 @@ export function speak(
   segments,
   {
     lang = "en-US",
-    rate = defaults.rate || 0.9,
+    rate = saved().rate || 0.9,
     pitch = 1.0,
     volume = 1,
     voiceURI = "",
@@ -240,7 +239,7 @@ export function speak(
  */
 export function speakDialogue(
   lines,
-  { rate = defaults.rate || 0.9, lang = "en-US", voiceURI = "", onLineChange } = {},
+  { rate = saved().rate || 0.9, lang = "en-US", voiceURI = "", onLineChange } = {},
 ) {
   stop();
   const list = (Array.isArray(lines) ? lines : [lines])
@@ -378,7 +377,7 @@ export const isSpeaking = () => current !== null;
  * Spanish (es-US first, then es-MX, es-419, es-ES) for vocabulary previews. Resolves "no-voice" without speaking
  * when the device has voices but none is Spanish, so the caller can say so instead of mispronouncing it.
  */
-export function speakSpanish(text, { rate = defaults.rate || 0.9 } = {}) {
+export function speakSpanish(text, { rate = saved().rate || 0.9 } = {}) {
   if (!voices.length) refreshVoices();
   if (spanishVoiceStatus() === "none") return Promise.resolve("no-voice");
   return speak(text, { lang: "es-US", rate });

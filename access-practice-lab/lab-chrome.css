@@ -1,0 +1,240 @@
+/* Lab chrome for the shared access profile (lp/assets/a11y-profile.css) and the keyboard shortcuts dialog.
+   The profile owns the themes, text size, spacing, font and calm motion; this file only maps its --a11y-* tokens
+   onto the lab's design tokens (ds.css), so every screen that uses a token follows along. */
+:root[data-a11y-theme] {
+  --bg: var(--a11y-bg);
+  --surface: var(--a11y-surface);
+  --surface-2: var(--a11y-surface-2);
+  --surface-3: var(--a11y-surface-3);
+  --line: var(--a11y-line);
+  --line-strong: var(--a11y-line-strong);
+  --ink: var(--a11y-text);
+  --ink-2: var(--a11y-text);
+  --ink-3: var(--a11y-muted);
+  --right: var(--a11y-success);
+  --wrong: var(--a11y-error);
+  --focus: var(--a11y-focus);
+}
+
+/* ── header button ──────────────────────────────────────────────────────── */
+.lab-comfort-btn {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.lab-tools > .top-link.lab-comfort-btn {
+  display: inline-flex;
+}
+/* Icon-only header buttons (search and comfort, below 1500px) keep a full-size touch and click target. */
+.lab-search-btn, .lab-comfort-btn {
+  justify-content: center;
+  min-width: 2.75rem;
+}
+/* ds.css hides header icons from 1200 to 1399px; these two buttons are icon-only there, so their icon stays. */
+.lab-top .lab-tools > .top-link.lab-search-btn > .ico, .lab-top .lab-tools > .top-link.lab-comfort-btn > .ico {
+  display: inline-block;
+}
+@media (max-width: 1500px) {
+  .lab-comfort-btn span {
+    display: none;
+  }
+}
+@media (max-width: 1199px) {
+  .lab-tools > .top-link.lab-comfort-btn {
+    order: 1;
+  }
+}
+/* ── dialogs: keyboard shortcuts ───────────────────────────────── */
+.shortcuts-dialog {
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+}
+.shortcuts-dialog::backdrop {
+  background: rgb(8 14 37 / 48%);
+  backdrop-filter: blur(3px);
+}
+.shortcuts-dialog {
+  width: min(38rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  border-radius: var(--r-lg);
+  overflow-y: auto;
+}
+.shortcuts-sheet {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+}
+.cm-head {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.cm-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+.cm-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: pointer;
+}
+.cm-close .ico {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.cm-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  justify-content: space-between;
+}
+/* ── reading ruler ──────────────────────────────────────────────────────── */
+@media print {
+  .go-hint {
+    display: none !important;
+  }
+}
+/* ── shortcuts ──────────────────────────────────────────────────────────── */
+.shortcuts-sheet h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--ink-3);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.sc-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+}
+.sc-go {
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--s-5);
+}
+.sc-row {
+  display: flex;
+  gap: var(--s-3);
+  align-items: center;
+}
+.sc-row dt {
+  display: flex;
+  flex: none;
+  gap: 0.3rem;
+  align-items: center;
+  min-width: 4.4rem;
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+.sc-row dd {
+  margin: 0;
+}
+kbd {
+  display: inline-block;
+  min-width: 1.6rem;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 700 0.85rem/1.4 var(--font);
+  text-align: center;
+}
+.go-hint {
+  position: fixed;
+  right: 50%;
+  bottom: var(--s-4);
+  z-index: 900;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+  align-items: center;
+  justify-content: center;
+  width: min(44rem, calc(100vw - 1.5rem));
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--brand-deep);
+  color: #fff;
+  font-size: 0.9rem;
+  transform: translateX(50%);
+  box-shadow: var(--shadow-float);
+}
+.go-hint kbd {
+  background: #fff;
+  color: var(--brand-deep);
+  border-color: #fff;
+}
+@media (max-width: 560px) {
+  .sc-go {
+    grid-template-columns: 1fr;
+  }
+}
+/* ── "Read this page" (src/read-page.js) ───────────────────────────────── */
+.lab-read-btn {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.lab-tools > .top-link.lab-read-btn {
+  display: inline-flex;
+}
+.lab-top .lab-tools > .top-link.lab-read-btn > .ico {
+  display: inline-block;
+}
+.lab-read-btn[aria-pressed="true"] {
+  background: var(--brand);
+  color: #fff;
+}
+/* Icon-only below 1500px like its neighbours; the label stays in the accessibility tree. */
+@media (max-width: 1500px) {
+  .lab-read-btn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 1199px) {
+  .lab-tools > .top-link.lab-read-btn {
+    order: 1;
+  }
+}
+/* ══ Language Atlas: comfort sheet (LAB-ACT, 2026-12-01) ═══════════════════════════════════════════════════════
+   Presentation only: the same four-square ribbon, display heading and stacked-paper options as the practice rooms. */
+.cm-head h2 {
+  font-family: var(--font-display-atlas, var(--font-display));
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.cm-close {
+  box-shadow: var(--paper-step, 0 3px 0 rgb(23 50 77 / 10%));
+}

@@ -430,12 +430,6 @@ function bind() {
       if (b.dataset.view === "preview") requestAnimationFrame(fit);
     }),
   );
-  document.querySelector("[data-mk-comfort]")?.addEventListener("click", (e) => {
-    const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
-    e.currentTarget.setAttribute("aria-pressed", String(on));
-    document.documentElement.dataset.comfortTheme = on ? "calm" : "";
-    document.documentElement.dataset.comfortMotion = on ? "calm" : "";
-  });
   new ResizeObserver(fit).observe($("mkStage"));
   document.fonts?.ready.then(() => render());
 }

@@ -21,6 +21,7 @@
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { PROFILE_TAGS, withAccessProfile } from "./lib/a11y-profile-pages.mjs";
 import { REPO_ROOT } from "./lib/curriculum-source.mjs";
 
 export const APPS = [
@@ -42,6 +43,9 @@ const MYSTERY_STUDIO_FILES = [
 ];
 const MYSTERY_STUDIO_LINK_SCRIPT =
   '<script defer src="/language-adventures/mystery-club/entry-link.js" data-language-page-story-studio-loader></script>';
+// The site-wide access profile (lp/assets/a11y-profile.*) loads first in <head> of every Language Page app page, so the
+// saved text size, spacing, font, motion, colors and voice apply before the app paints.
+const PROFILE_APPS = ["language-adventures", "language-studio"];
 const HUB_ANCHOR = "<!-- /novel-library-hub-link -->";
 const HUB_LINKS = `<!-- adventure-apps-hub-links -->${APPS.map(
   (a) => `<li><a href="${a.mount}/">${a.label}</a></li>`,
@@ -62,6 +66,14 @@ export function withHubLinks(html) {
   return html.replace(HUB_ANCHOR, `${HUB_ANCHOR}\n          ${HUB_LINKS}`);
 }
 
+function addAccessProfile(dest) {
+  for (const file of files(dest).filter((path) => path.endsWith(".html"))) {
+    const html = readFileSync(file, "utf8");
+    const updated = withAccessProfile(html);
+    if (updated !== html) writeFileSync(file, updated);
+  }
+}
+
 function publish(app, checkout) {
   const out = join(checkout, "out");
   if (!existsSync(join(out, "index.html")))
@@ -71,6 +83,7 @@ function publish(app, checkout) {
   cpSync(out, dest, { recursive: true });
   rmSync(join(dest, "404.html"), { force: true });
   if (app.name === "language-adventures") publishMysteryStudio(dest);
+  if (PROFILE_APPS.includes(app.name)) addAccessProfile(dest);
   const commit = execFileSync("git", ["-C", checkout, "rev-parse", "HEAD"], {
     encoding: "utf8",
   }).trim();
@@ -166,6 +179,11 @@ export function problems() {
       found.push(
         `${app.name}: index.html does not load its assets from ${app.mount}/_next/ (wrong basePath)`,
       );
+    if (
+      PROFILE_APPS.includes(app.name) &&
+      !readFileSync(join(dir, "index.html"), "utf8").includes(PROFILE_TAGS)
+    )
+      found.push(`${app.name}: index.html does not load the access profile (run --overlay-only)`);
     const entry = manifest.apps.find((a) => a.name === app.name);
     if (!entry) found.push(`${app.name}: not in ${MANIFEST}`);
     else if (entry.files !== all.length)
@@ -189,6 +207,7 @@ function main() {
   if (args.includes("--overlay-only")) {
     const app = APPS.find((item) => item.name === "language-adventures");
     publishMysteryStudio(join(REPO_ROOT, app.name));
+    for (const name of PROFILE_APPS) addAccessProfile(join(REPO_ROOT, name));
     refreshLanguageAdventureFileCount();
     console.log("language-adventures: mounted Mystery Club source and refreshed navigation links");
     return;

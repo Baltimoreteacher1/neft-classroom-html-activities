@@ -104,7 +104,7 @@ let walkTimer = 0;
 const motionOK = () =>
   typeof matchMedia === "function" &&
   !matchMedia("(prefers-reduced-motion: reduce)").matches &&
-  document.documentElement.dataset.comfortMotion !== "calm";
+  !document.documentElement.hasAttribute("data-a11y-motion");
 const prefsOf = (env) => env.ctx?.prefs || {};
 const playAct = (a, env) => {
   if (typeof window === "undefined") return;

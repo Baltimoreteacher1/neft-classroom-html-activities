@@ -65,7 +65,7 @@ function header(navKey, languages) {
     </nav>
     <div class="header-tools">
       <a class="icon-btn search-btn" href="/search/" aria-label="Search" data-i18n-label="header.search">${raw(icon("search"))}</a>
-      <button class="icon-btn" type="button" data-open-display aria-haspopup="dialog">${raw(icon("settings"))}<span class="label" data-i18n="header.display">Display</span></button>
+      <button class="icon-btn" type="button" data-a11y-open aria-haspopup="dialog">${raw(icon("settings"))}<span class="label" data-i18n="header.display">Display</span></button>
       ${langPicker(languages)}
       <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu aria-label="Menu" data-i18n-label="header.menu">${raw(icon("menu"))}</button>
     </div>
@@ -164,61 +164,9 @@ function footer() {
 </footer>`;
 }
 
-function displayDialog() {
-  const seg = (setting, opts) =>
-    raw(
-      `<div class="seg" role="group" data-setting="${setting}">${opts
-        .map(
-          ([value, key, label]) =>
-            `<button type="button" data-value="${value}" aria-pressed="false" data-i18n="${key}">${esc(label)}</button>`,
-        )
-        .join("")}</div>`,
-    );
-  return html`<dialog class="modal" id="display-dialog" aria-labelledby="display-title">
-  <div class="modal-head"><h2 id="display-title" data-i18n="display.title">Display and reading</h2><button type="button" class="icon-btn" data-close aria-label="Close" data-i18n-label="display.close">${raw(icon("close"))}</button></div>
-  <div class="modal-body settings-grid">
-    <div><p class="label" data-i18n="display.size">Text size</p>${seg("size", [
-      ["16", "display.size", "A−"],
-      ["18", "display.size", "A"],
-      ["21", "display.size", "A+"],
-      ["24", "display.size", "A++"],
-    ])}</div>
-    <div><p class="label" data-i18n="display.theme">Colors</p>${seg("theme", [
-      ["light", "display.light", "Light"],
-      ["dark", "display.dark", "Dark"],
-      ["contrast", "display.contrast", "High contrast"],
-    ])}</div>
-    <div><p class="label" data-i18n="display.font">Font</p>${seg("font", [
-      ["standard", "display.fontStandard", "Standard"],
-      ["readable", "display.fontReadable", "Reading-friendly"],
-    ])}</div>
-    <div><p class="label" data-i18n="display.spacing">Spacing</p>${seg("spacing", [
-      ["normal", "display.spacingNormal", "Normal"],
-      ["roomy", "display.spacingRoomy", "Roomy"],
-    ])}</div>
-    <div><p class="label" data-i18n="display.ruler">Line focus</p>${seg("ruler", [
-      ["off", "display.off", "Off"],
-      ["on", "display.on", "On"],
-    ])}</div>
-    <div><p class="label" data-i18n="display.tapHear">Tap a sentence to hear it</p>${seg(
-      "tapHear",
-      [
-        ["off", "display.off", "Off"],
-        ["on", "display.on", "On"],
-      ],
-    )}</div>
-    <div class="field"><label for="voice-select" data-i18n="display.voice">Voice</label><select id="voice-select"></select></div>
-    <div class="field"><label for="rate-range" data-i18n="display.rate">Reading speed</label><input id="rate-range" type="range" min="0.6" max="1.3" step="0.1" value="0.9"></div>
-    <div class="btn-row"><button type="button" class="btn small" data-read-page>${raw(icon("speaker"))}<span data-i18n="display.readPage">Read this page aloud</span></button><button type="button" class="btn small secondary" data-reset-display data-i18n="display.reset">Reset all</button></div>
-    <p class="muted" data-i18n="display.saved">Settings are saved on this device only.</p>
-    <p class="muted" data-draft-note hidden data-i18n="display.draftNote">Interface text in this language is a draft awaiting review by a native speaker.</p>
-  </div>
-</dialog>`;
-}
-
 /**
  * Render a full page.
- * page: { path, title, description, navKey, crumbs, body, assets: {css, prefs, site}, scripts: [src], data: {id: obj},
+ * page: { path, title, description, navKey, crumbs, body, assets: {css, profile, profileCss, site}, scripts: [src], data: {id: obj},
  *         bodyClass, jsonld, speaking, i18n (strings for client), noindex }
  */
 export function page(p) {
@@ -259,7 +207,7 @@ export function page(p) {
       .join("\n"),
   );
   return `<!doctype html>
-${html`<html lang="en" dir="ltr">
+${html`<html lang="en" dir="ltr" data-a11y-themed>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -285,8 +233,10 @@ ${raw(preload(FONT_DISPLAY))}
 ${raw(preload(FONT_VOICE))}
 ${readFont}
 ${hreflang}
+<link rel="stylesheet" href="/lp/assets/a11y-profile.css?v=${v.profileCss}">
 <link rel="stylesheet" href="/lp/assets/site.css?v=${v.css}">
 <script type="application/json" id="lp-languages">${raw(jsonBlock(languages))}</script>
+<script src="/lp/assets/a11y-profile.js?v=${v.profile}"></script>
 <script src="/lp/assets/prefs.js?v=${v.prefs}"></script>
 <script type="module" src="/lp/assets/site.js?v=${v.site}"></script>
 <script type="module" src="/shared/signals/client.js"></script>
@@ -302,8 +252,6 @@ ${p.hero ? heroBand(p.hero, breadcrumbs(p.crumbs)) : ""}
 ${raw(String(p.body))}
 </main>
 ${footer()}
-${displayDialog()}
-<div class="ruler" data-ruler-top hidden></div><div class="ruler" data-ruler-bottom hidden></div>
 <div class="toast" role="status" aria-live="polite" hidden data-toast></div>
 <script type="application/json" id="lp-i18n">${raw(jsonBlock(p.i18n))}</script>
 ${data}

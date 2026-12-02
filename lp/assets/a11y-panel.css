@@ -1,0 +1,334 @@
+/* Styles for the access profile panel (a11y-panel.js). Loaded the first time the panel opens. Colors come from the
+   --a11y-* theme tokens when a theme is on, and fall back to the classic palette otherwise. */
+.a11y-dialog {
+  --p-bg: var(--a11y-surface, #ffffff);
+  --p-bg-2: var(--a11y-surface-2, #f4f1e8);
+  --p-text: var(--a11y-text, #24323f);
+  --p-muted: var(--a11y-muted, #4f5b66);
+  --p-line: var(--a11y-line-strong, #8a8472);
+  --p-accent: var(--a11y-primary, #17324d);
+  --p-on-accent: var(--a11y-on-primary, #ffffff);
+  --p-focus: var(--a11y-focus, #0b6e6a);
+  box-sizing: border-box;
+  width: min(40rem, calc(100vw - 1rem));
+  max-height: calc(100dvh - 1rem);
+  padding: 0;
+  border: 2px solid var(--p-line);
+  border-radius: 14px;
+  background: var(--p-bg);
+  color: var(--p-text);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow: auto;
+}
+.a11y-dialog::backdrop {
+  background: rgba(10, 20, 30, 0.6);
+}
+.a11y-dialog *,
+.a11y-dialog *::before,
+.a11y-dialog *::after {
+  box-sizing: border-box;
+}
+.a11y-sheet {
+  padding: 1rem 1.25rem 1.25rem;
+  display: grid;
+  gap: 1rem;
+}
+.a11y-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.a11y-dialog .a11y-head h2 {
+  color: var(--p-text);
+  font-family: inherit;
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+.a11y-close {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 2px solid var(--p-line);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.a11y-sample {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: var(--p-bg-2);
+}
+.a11y-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.a11y-group legend {
+  padding: 0;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+.a11y-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.a11y-opt {
+  position: relative;
+  display: inline-flex;
+}
+.a11y-opt input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.a11y-opt > span:last-child,
+.a11y-size > span:first-of-type {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 2px solid var(--p-line);
+  border-radius: 10px;
+  background: var(--p-bg);
+  cursor: pointer;
+}
+.a11y-opt input:checked + span,
+.a11y-opt input:checked + .a11y-swatch + span {
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+  border-color: var(--p-accent);
+}
+.a11y-opt input:focus-visible + span,
+.a11y-opt input:focus-visible + .a11y-swatch + span {
+  outline: 3px solid var(--p-focus);
+  outline-offset: 2px;
+}
+.a11y-size input:focus-visible + span {
+  outline: 3px solid var(--p-focus);
+  outline-offset: 2px;
+}
+.a11y-a {
+  line-height: 1;
+  font-weight: 600;
+}
+.a11y-a90 {
+  font-size: 0.85rem;
+}
+.a11y-a100 {
+  font-size: 1rem;
+}
+.a11y-a115 {
+  font-size: 1.15rem;
+}
+.a11y-a130 {
+  font-size: 1.3rem;
+}
+.a11y-a150 {
+  font-size: 1.5rem;
+}
+.a11y-a175 {
+  font-size: 1.75rem;
+}
+.a11y-theme {
+  gap: 0;
+}
+.a11y-theme > .a11y-swatch {
+  display: none;
+}
+.a11y-theme[data-theme-card="dark"] input + .a11y-swatch + span {
+  background: #0f1a24;
+  color: #e9eef2;
+  border-color: #6fd6d1;
+}
+.a11y-theme[data-theme-card="paper"] input + .a11y-swatch + span {
+  background: #f3e9d2;
+  color: #2b2118;
+}
+.a11y-theme[data-theme-card="calm"] input + .a11y-swatch + span {
+  background: #e9f0f3;
+  color: #10222b;
+}
+.a11y-theme[data-theme-card="contrast"] input + .a11y-swatch + span {
+  background: #ffffff;
+  color: #000000;
+  border-color: #000000;
+}
+.a11y-theme[data-theme-card] input:checked + .a11y-swatch + span {
+  box-shadow: 0 0 0 3px var(--p-focus);
+}
+.a11y-switch {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  min-height: 2.75rem;
+  padding: 0.4rem 0;
+}
+.a11y-switch input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.15rem;
+  accent-color: var(--p-accent);
+}
+.a11y-switch input:focus-visible {
+  outline: 3px solid var(--p-focus);
+  outline-offset: 2px;
+}
+.a11y-switch small {
+  display: block;
+  color: var(--p-muted);
+}
+.a11y-voice {
+  display: grid;
+  gap: 0.75rem;
+}
+.a11y-field {
+  display: grid;
+  gap: 0.25rem;
+}
+.a11y-field select,
+.a11y-field input[type="range"] {
+  width: 100%;
+  min-height: 2.75rem;
+  font: inherit;
+  color: inherit;
+  background: var(--p-bg);
+}
+.a11y-field select {
+  border: 2px solid var(--p-line);
+  border-radius: 10px;
+  padding: 0.4rem 0.6rem;
+}
+.a11y-field select:focus-visible,
+.a11y-field input:focus-visible {
+  outline: 3px solid var(--p-focus);
+  outline-offset: 2px;
+}
+.a11y-btn {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid var(--p-accent);
+  border-radius: 10px;
+  background: var(--p-bg);
+  color: var(--p-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.a11y-btn.a11y-primary {
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+}
+.a11y-btn:focus-visible,
+.a11y-close:focus-visible {
+  outline: 3px solid var(--p-focus);
+  outline-offset: 2px;
+}
+.a11y-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+.a11y-note {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--p-muted);
+}
+.a11y-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+@media (forced-colors: active) {
+  .a11y-opt input:checked + span,
+  .a11y-opt input:checked + .a11y-swatch + span {
+    outline: 3px solid Highlight;
+  }
+}
+
+/* Loaded with the panel, the ruler or the floating button, so the sheet every page loads stays small. */
+/* ── reading ruler and tap-to-hear (a11y-extras.js) ── */
+.a11y-ruler {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147483000;
+}
+.a11y-ruler > span {
+  position: absolute;
+  inset-inline: 0;
+  background: rgba(15, 26, 36, 0.55);
+}
+.a11y-ruler > .a11y-ruler-above {
+  top: 0;
+  height: var(--a11y-ruler-top, 40vh);
+}
+.a11y-ruler > .a11y-ruler-below {
+  top: var(--a11y-ruler-bottom, 50vh);
+  bottom: 0;
+}
+.a11y-speaking {
+  background: rgba(242, 193, 91, 0.35);
+  outline: 2px solid #f2c15b;
+  border-radius: 4px;
+}
+:root[data-a11y-tap]
+  :where(main p, main li, main td, main h1, main h2, main h3, [role="main"] p, [role="main"] li) {
+  cursor: pointer;
+}
+@media print {
+  .a11y-ruler {
+    display: none;
+  }
+}
+
+/* The floating Display button, added only on a page with no Display control of its own (a11y-profile.js). */
+.a11y-fab {
+  position: fixed;
+  inset-block-end: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 2147482000;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 2px solid #17324d;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #17324d;
+  font: 700 1rem/1 system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.a11y-fab:focus-visible {
+  outline: 3px solid #0b6e6a;
+  outline-offset: 2px;
+}
+@media print {
+  .a11y-fab {
+    display: none;
+  }
+}

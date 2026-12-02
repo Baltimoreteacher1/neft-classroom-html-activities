@@ -48,6 +48,10 @@ export const PRIVACY_SECTIONS = [
         "Tus opciones: idioma, grado, tamaño del texto y comodidad de lectura.",
       ],
       [
+        "Your display and reading settings (text size, spacing, font, motion, colors, voice and speed) are saved under one name, lp:a11y, and apply on every page of the site. They stay on this device and \u201cStart everything fresh\u201d does not remove them; the Display panel has a Reset button.",
+        "Tus ajustes de pantalla y lectura (tamaño del texto, espacios, letra, movimiento, colores, voz y velocidad) se guardan con un solo nombre, lp:a11y, y valen en todas las páginas del sitio. Se quedan en este dispositivo y \u201cEmpezar todo de nuevo\u201d no los borra; el panel de pantalla tiene un botón para restablecer.",
+      ],
+      [
         "Your practice: answers, finished activities, drafts, missions, your Passport and your learning record.",
         "Tu práctica: respuestas, actividades terminadas, borradores, misiones, tu Pasaporte y tu registro de aprendizaje.",
       ],

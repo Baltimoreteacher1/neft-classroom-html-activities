@@ -395,6 +395,12 @@ const COVERAGE = [
     /^(data\/(languages|translations)\/.*|docs\/language-page\/language-(coverage|framework)\.md|functions\/(_lib\/language-(registry|coverage|review-counts)|api\/language-coverage)\.js|tools\/(lib\/language-.*|language-.*|generate-language-(registry|coverage)|validate-language-framework)\.mjs)$/,
     ["validate:language-framework", "test", "validate:js-syntax", "check"],
   ],
+  // The site-wide access profile (lp/assets/a11y-*): its unit test checks the schema, migration, contrast and that every
+  // surface loads it first in <head>; the browser sweep is `npm run verify:a11y-profile-browser` (opt-in, minutes).
+  [
+    /^(tools\/(a11y-profile(-browser)?\.(test\.)?mjs|wire-a11y-profile\.mjs|lib\/a11y-profile-pages\.mjs)|docs\/language-page\/a11y-profile[a-z0-9-]*\.md)$/,
+    ["validate:a11y-profile", "validate:js-syntax"],
+  ],
   [
     /^((language-adventures|language-studio)\/.*|data\/static-app-mounts\.json|curriculum\/index\.html|functions\/_lib\/language-page\.js|functions\/language-page-host\.test\.mjs)$/,
     ["validate:static", "validate:catalog", "test", "check"],

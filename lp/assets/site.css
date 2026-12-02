@@ -169,14 +169,6 @@
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-@font-face {
-  font-family: "Lexend";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url(/assets/fonts/lexend-da864895.woff2) format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
 
 :root {
   /* brand */
@@ -233,59 +225,37 @@
   --wrap: 72rem;
   color-scheme: light;
 }
-:root[data-theme="dark"] {
-  --bg: #0f1a24;
-  --surface: #172533;
-  --surface-2: #1c2c3c;
-  --line: #2c3f52;
-  --line-strong: #47607a;
-  --text: #e9eef2;
-  --muted: #b3c0cb;
-  --link: #6fd6d1;
-  --primary: #6fd6d1;
-  --on-primary: #0f1a24;
-  --teal-tint: #173a3c;
+/* Themes: the shared access profile (a11y-profile.css) defines the colors; this maps them onto the front layer's tokens. */
+:root[data-a11y-theme] {
+  --bg: var(--a11y-bg);
+  --surface: var(--a11y-surface);
+  --surface-2: var(--a11y-surface-2);
+  --line: var(--a11y-line);
+  --line-strong: var(--a11y-line-strong);
+  --text: var(--a11y-text);
+  --muted: var(--a11y-muted);
+  --link: var(--a11y-link);
+  --primary: var(--a11y-primary);
+  --on-primary: var(--a11y-on-primary);
+  --error: var(--a11y-error);
+  --success: var(--a11y-success);
+  --focus: var(--a11y-focus);
+  --teal-tint: var(--a11y-tint);
+  --amber-tint: var(--a11y-tint);
+  --success-tint: var(--a11y-tint);
+  --error-tint: var(--a11y-tint);
+  --shadow: none;
+}
+:root[data-a11y-theme="dark"] {
   --amber-tint: #3a3220;
-  --success: #6fd3a0;
   --success-tint: #143327;
-  --error: #ff9b8f;
   --error-tint: #3b1d1a;
-  --focus: #6fd6d1;
-  --shadow: none;
-  color-scheme: dark;
 }
-:root[data-theme="contrast"] {
-  --bg: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #ffffff;
-  --line: #000000;
-  --line-strong: #000000;
-  --text: #000000;
-  --muted: #000000;
-  --link: #00396b;
-  --primary: #000000;
-  --on-primary: #ffffff;
-  --teal-tint: #ffffff;
-  --amber-tint: #ffffff;
-  --success: #00552a;
-  --success-tint: #ffffff;
-  --error: #8a0000;
-  --error-tint: #ffffff;
-  --focus: #000000;
-  --shadow: none;
-}
-:root[data-font="readable"] {
-  --font-ui: "Lexend", system-ui, sans-serif;
-  --font-read: "Lexend", system-ui, sans-serif;
-  --font-display-atlas: "Lexend", system-ui, sans-serif;
-  --font-voice: "Lexend", system-ui, sans-serif;
-}
-:root[data-spacing="roomy"] {
+:root[data-a11y-line="roomy"] {
   --lh: 1.85;
 }
-:root[data-spacing="roomy"] body {
-  letter-spacing: 0.02em;
-  word-spacing: 0.08em;
+:root[data-a11y-line="airy"] {
+  --lh: 2.05;
 }
 
 /* base */
@@ -295,7 +265,7 @@
   box-sizing: border-box;
 }
 html {
-  font-size: var(--fs-base);
+  font-size: calc(var(--fs-base) * var(--a11y-scale, 1));
   -webkit-text-size-adjust: 100%;
 }
 body {
@@ -386,6 +356,7 @@ ol {
 
 /* header */
 .site-header {
+  container-type: inline-size;
   position: sticky;
   top: 0;
   z-index: 20;
@@ -394,6 +365,7 @@ ol {
 }
 .site-header .wrap {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s2);
   min-height: 64px;
@@ -506,7 +478,8 @@ ol {
 .menu-btn {
   display: none;
 }
-@media (max-width: 72rem) {
+/* A container query, so the menu takes over at the same point at every text size: em follows the header's own scaled font size. */
+@container (max-width: 64em) {
   .menu-btn {
     display: inline-flex;
   }
@@ -616,7 +589,7 @@ main {
   color: var(--teal-ink);
   margin-bottom: var(--s1);
 }
-:root[data-theme="dark"] .eyebrow {
+:root[data-a11y-theme="dark"] .eyebrow {
   color: var(--link);
 }
 .section {
@@ -796,8 +769,8 @@ button.chip[aria-pressed="true"] {
   background: var(--navy-2);
   border-color: var(--navy-2);
 }
-:root[data-theme="dark"] .btn:hover,
-:root[data-theme="contrast"] .btn:hover {
+:root[data-a11y-theme="dark"] .btn:hover,
+:root[data-a11y-theme="contrast"] .btn:hover {
   background: var(--primary);
   filter: brightness(1.1);
 }
@@ -865,7 +838,7 @@ textarea {
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: var(--fs-base);
+  font-size: 1rem;
 }
 textarea {
   min-height: 9rem;
@@ -1148,11 +1121,6 @@ tr:last-child td {
   color: var(--muted);
 }
 
-/* display panel */
-.settings-grid {
-  display: grid;
-  gap: var(--s2);
-}
 .seg {
   display: flex;
   flex-wrap: wrap;
@@ -1176,26 +1144,10 @@ tr:last-child td {
   border-color: var(--primary);
 }
 
-/* reading ruler (line focus) */
-.ruler {
-  position: fixed;
-  inset-inline: 0;
-  pointer-events: none;
-  background: rgba(15, 26, 36, 0.55);
-  z-index: 40;
-}
-.ruler[hidden] {
-  display: none;
-}
 .speaking-now {
   background: var(--amber-tint);
   outline: 2px solid var(--amber);
   border-radius: 4px;
-}
-:root[data-tap-hear="on"] .tap-hear p,
-:root[data-tap-hear="on"] .tap-hear li,
-:root[data-tap-hear="on"] .tap-hear .sentence {
-  cursor: pointer;
 }
 
 /* practice + student mode */
@@ -1485,7 +1437,7 @@ tr:last-child td {
 .band.b3 {
   border-top: 4px solid var(--navy);
 }
-:root[data-theme="dark"] .band.b3 {
+:root[data-a11y-theme="dark"] .band.b3 {
   border-top-color: var(--link);
 }
 .qr-box svg {
@@ -1550,8 +1502,7 @@ tr:last-child td {
   .mode-bar,
   .btn,
   .icon-btn,
-  .toast,
-  .ruler {
+  .toast {
     display: none !important; /* !important (documented): print must hide screen chrome regardless of component state */
   }
   .print-only {
@@ -1875,8 +1826,8 @@ button[data-spanish-help][aria-pressed="true"] {
   --shadow-lift: 0 2px 4px rgba(23, 50, 77, 0.06), 0 12px 32px rgba(23, 50, 77, 0.12);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-:root[data-theme="dark"],
-:root[data-theme="contrast"] {
+:root[data-a11y-theme="dark"],
+:root[data-a11y-theme="contrast"] {
   --shadow-lift: none;
 }
 .card {
@@ -2625,7 +2576,7 @@ a.atlas-sheet:hover,
 /* ===== Language Atlas: front-layer composition (FRONT). Everything below reads the Atlas tokens above. ===== */
 
 /* Dark and high-contrast themes re-map the paper and domain tints; the Atlas block above never changes. */
-:root[data-theme="dark"] {
+:root[data-a11y-theme="dark"] {
   --paper: #0f1a24;
   --paper-deep: #142636;
   --paper-warm: #26261f;
@@ -2642,7 +2593,7 @@ a.atlas-sheet:hover,
   --paper-step: 0 3px 0 rgba(0, 0, 0, 0.4);
   --paper-step-hover: 0 5px 0 rgba(0, 0, 0, 0.5);
 }
-:root[data-theme="contrast"] {
+:root[data-a11y-theme="contrast"] {
   --paper: #fff;
   --paper-deep: #fff;
   --paper-warm: #fff;
@@ -2730,7 +2681,7 @@ a.atlas-sheet:hover,
 .site-footer :focus-visible {
   outline-color: #fff;
 }
-@media (max-width: 72rem) {
+@container (max-width: 64em) {
   .nav {
     background: var(--harbor-950);
     border-bottom: 1px solid rgba(255, 255, 255, 0.14);
@@ -2765,11 +2716,11 @@ a.atlas-sheet:hover,
   border-top-color: rgba(255, 255, 255, 0.16);
   color: var(--on-dark-muted);
 }
-:root[data-theme="dark"] .atlas-edge,
-:root[data-theme="contrast"] .atlas-edge {
+:root[data-a11y-theme="dark"] .atlas-edge,
+:root[data-a11y-theme="contrast"] .atlas-edge {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 56' preserveAspectRatio='none'%3E%3Cpath d='M0 56V30C160 6 320 4 480 22s320 30 480 10 320-26 480-6v30z' fill='%23142636'/%3E%3Cpath d='M0 56V42c180-18 360-16 540-4s360 14 540-4c130-8 260-6 360 4v18z' fill='%230f1a24'/%3E%3C/svg%3E");
 }
-:root[data-theme="contrast"] .atlas-edge {
+:root[data-a11y-theme="contrast"] .atlas-edge {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 56' preserveAspectRatio='none'%3E%3Cpath d='M0 56V42c180-18 360-16 540-4s360 14 540-4c130-8 260-6 360 4v18z' fill='%23ffffff'/%3E%3C/svg%3E");
 }
 
@@ -3912,7 +3863,7 @@ main.has-hero {
 .tool-layout .preview {
   min-width: 0;
 }
-:root[data-theme="dark"] .steps-nav li::before {
+:root[data-a11y-theme="dark"] .steps-nav li::before {
   background: var(--link);
   color: var(--bg);
 }
@@ -4056,7 +4007,7 @@ main.has-hero {
   font-size: var(--fs-xs);
   font-weight: 600;
 }
-:root[data-theme="dark"] .at-stop.has-units .at-stop-n {
+:root[data-a11y-theme="dark"] .at-stop.has-units .at-stop-n {
   background: var(--link);
   border-color: var(--link);
   color: var(--bg);
@@ -4716,4 +4667,15 @@ main.has-hero {
   gap: var(--s2);
   align-items: center;
   margin-block: var(--s2);
+}
+
+/* Large text and long words reflow instead of pushing the page wide (WCAG 1.4.10; the access profile goes to 175%). */
+main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
+  overflow-wrap: anywhere;
+}
+.at-row-main,
+.at-shelf-row,
+.at-ledger,
+.at-hero-grid > * {
+  min-width: 0;
 }

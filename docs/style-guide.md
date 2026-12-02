@@ -52,6 +52,10 @@ outline; use teal-ink. Amber text on white is unreadable; use amber-ink, or put 
 | error `#b3402a` | white `#ffffff` | 5.70 | 4.5 | error text on a card |
 | navy `#17324d` | white `#ffffff` | 13.13 | 3 | focus ring on a light surface (non-text) |
 | amber `#f2c15b` | navy `#17324d` | 7.85 | 3 | focus ring on a navy surface (non-text) |
+| hcInk `#000000` | white `#ffffff` | 21.00 | 7 | text and borders in the high-contrast access theme (lp/assets/a11y-profile.css) |
+| hcLink `#00396b` | white `#ffffff` | 11.68 | 7 | links in the high-contrast access theme (lp/assets/a11y-profile.css) |
+| hcError `#8a0000` | white `#ffffff` | 10.09 | 7 | error text in the high-contrast access theme (lp/assets/a11y-profile.css) |
+| hcSuccess `#00552a` | white `#ffffff` | 9.00 | 7 | success text in the high-contrast access theme (lp/assets/a11y-profile.css) |
 
 | Never use | Ratio | Why |
 |---|---:|---|

@@ -26,13 +26,16 @@ test("voice: saved choice applies to speak(); explicit and automatic previews wi
       this.text = text;
     }
   };
+  // The saved choice is the site-wide access profile (lp/assets/a11y-profile.js); speech.js reads it on every call.
+  let saved = { voice: "", voiceEs: "", rate: 0.9 };
+  globalThis.lpA11y = { get: () => saved };
   try {
     const speech = await import(`../access-practice-lab/src/speech.js?voice=${Date.now()}`);
     const names = (lang) => speech.getVoiceOptions(lang).map((o) => o.id);
     assert.deepEqual(names("en"), ["default", "google-us", "samantha", "daniel"]);
     assert.deepEqual(names("es"), ["default", "paulina"]);
 
-    speech.setVoiceDefaults({ en: "daniel", es: "paulina", rate: 0.75 });
+    saved = { voice: "daniel", voiceEs: "paulina", rate: 0.75 };
     await speech.speak("Hello");
     assert.equal(spoken.at(-1).voice.name, "Daniel");
     assert.equal(spoken.at(-1).rate, 0.75);
@@ -49,12 +52,13 @@ test("voice: saved choice applies to speak(); explicit and automatic previews wi
     // The bare "default" a few call sites pass still defers to the saved choice, and an unset choice changes nothing.
     await speech.speak("Hello", { voiceURI: "default" });
     assert.equal(spoken.at(-1).voice.name, "Daniel");
-    speech.setVoiceDefaults({});
+    saved = { voice: "", voiceEs: "", rate: 0.9 };
     await speech.speak("Hello", { voiceURI: "default" });
     assert.equal(spoken.at(-1).voice, undefined);
     assert.equal(spoken.at(-1).rate, 0.9);
   } finally {
     delete globalThis.window;
+    delete globalThis.lpA11y;
     delete globalThis.SpeechSynthesisUtterance;
   }
 });

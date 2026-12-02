@@ -1,0 +1,164 @@
+/* Access profile hooks (lp/assets/a11y-profile.js): text size, font, spacing, motion, themes. Docs: docs/language-page/a11y-profile-2026-12-02.md. */
+
+@font-face {
+  font-family: "Lexend";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(/assets/fonts/lexend-da864895.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --a11y-scale: 1;
+  --a11y-font-friendly: "Lexend", system-ui, sans-serif;
+}
+@layer a11y {
+  :root {
+    font-size: calc(100% * var(--a11y-scale));
+  }
+}
+:root[data-a11y-size="90"] {
+  --a11y-scale: 0.9;
+}
+:root[data-a11y-size="115"] {
+  --a11y-scale: 1.15;
+}
+:root[data-a11y-size="130"] {
+  --a11y-scale: 1.3;
+}
+:root[data-a11y-size="150"] {
+  --a11y-scale: 1.5;
+}
+:root[data-a11y-size="175"] {
+  --a11y-scale: 1.75;
+}
+
+:root[data-a11y-font="friendly"] {
+  --font-ui: var(--a11y-font-friendly);
+  --font-read: var(--a11y-font-friendly);
+  --font-display-atlas: var(--a11y-font-friendly);
+  --font-voice: var(--a11y-font-friendly);
+  --font: var(--a11y-font-friendly);
+  --font-display: var(--a11y-font-friendly);
+  --font-serif: var(--a11y-font-friendly);
+}
+:root[data-a11y-font="friendly"] :where(body, button, input, select, textarea) {
+  font-family: var(--a11y-font-friendly);
+}
+
+:root[data-a11y-line="roomy"]
+  :where(p, li, dd, dt, label, td, th, blockquote, figcaption, textarea, .reading) {
+  line-height: 1.75;
+}
+:root[data-a11y-line="airy"]
+  :where(p, li, dd, dt, label, td, th, blockquote, figcaption, textarea, .reading) {
+  line-height: 2.05;
+}
+:root[data-a11y-letter="roomy"]
+  :where(p, li, dd, dt, label, td, th, blockquote, figcaption, textarea, h1, h2, h3, .reading) {
+  letter-spacing: 0.035em;
+  word-spacing: 0.1em;
+}
+:root[data-a11y-letter="airy"]
+  :where(p, li, dd, dt, label, td, th, blockquote, figcaption, textarea, h1, h2, h3, .reading) {
+  letter-spacing: 0.07em;
+  word-spacing: 0.18em;
+}
+
+:root[data-a11y-motion] *,
+:root[data-a11y-motion] *::before,
+:root[data-a11y-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-a11y-theme="dark"] {
+  --a11y-bg: #0f1a24;
+  --a11y-surface: #172533;
+  --a11y-surface-2: #1c2c3c;
+  --a11y-surface-3: #243a4e;
+  --a11y-line: #2c3f52;
+  --a11y-line-strong: #7396b8;
+  --a11y-text: #e9eef2;
+  --a11y-muted: #b3c0cb;
+  --a11y-link: #6fd6d1;
+  --a11y-primary: #6fd6d1;
+  --a11y-on-primary: #0f1a24;
+  --a11y-error: #ff9b8f;
+  --a11y-success: #6fd3a0;
+  --a11y-focus: #6fd6d1;
+  --a11y-tint: #173a3c;
+  color-scheme: dark;
+}
+:root[data-a11y-theme="paper"] {
+  --a11y-bg: #f3e9d2;
+  --a11y-surface: #fbf5e6;
+  --a11y-surface-2: #f1e6cd;
+  --a11y-surface-3: #e8dbbd;
+  --a11y-line: #dccfae;
+  --a11y-line-strong: #7a6638;
+  --a11y-text: #2b2118;
+  --a11y-muted: #54442f;
+  --a11y-link: #0b5a56;
+  --a11y-primary: #3d2f20;
+  --a11y-on-primary: #fbf5e6;
+  --a11y-error: #9c2a14;
+  --a11y-success: #1b6b40;
+  --a11y-focus: #0b5a56;
+  --a11y-tint: #e8dbbd;
+}
+:root[data-a11y-theme="calm"] {
+  --a11y-bg: #e9f0f3;
+  --a11y-surface: #f6fafb;
+  --a11y-surface-2: #e3edf1;
+  --a11y-surface-3: #d6e4ea;
+  --a11y-line: #cbdbe2;
+  --a11y-line-strong: #587a89;
+  --a11y-text: #10222b;
+  --a11y-muted: #455d6a;
+  --a11y-link: #0b5f66;
+  --a11y-primary: #17324d;
+  --a11y-on-primary: #ffffff;
+  --a11y-error: #a3261a;
+  --a11y-success: #17683f;
+  --a11y-focus: #0b5f66;
+  --a11y-tint: #d6e4ea;
+}
+:root[data-a11y-theme="contrast"] {
+  --a11y-bg: #ffffff;
+  --a11y-surface: #ffffff;
+  --a11y-surface-2: #ffffff;
+  --a11y-surface-3: #ffffff;
+  --a11y-line: #000000;
+  --a11y-line-strong: #000000;
+  --a11y-text: #000000;
+  --a11y-muted: #000000;
+  --a11y-link: #00396b;
+  --a11y-primary: #000000;
+  --a11y-on-primary: #ffffff;
+  --a11y-error: #8a0000;
+  --a11y-success: #00552a;
+  --a11y-focus: #000000;
+  --a11y-tint: #ffffff;
+}
+:root[data-a11y-theme][data-a11y-themed] body {
+  background: var(--a11y-bg);
+  color: var(--a11y-text);
+}
+:where(:root[data-a11y-theme][data-a11y-themed] a:not([class])) {
+  color: var(--a11y-link);
+}
+:root[data-a11y-theme="contrast"] :where(a:not(.btn)) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+:root[data-a11y-theme="contrast"] :focus-visible {
+  outline: 3px solid #000;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #fff;
+}

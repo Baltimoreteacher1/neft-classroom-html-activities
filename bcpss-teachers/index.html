@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="en">
-  <head>
+<html lang="en" data-a11y-themed>
+  <head><link rel="stylesheet" href="/lp/assets/a11y-profile.css"><script src="/lp/assets/a11y-profile.js"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BCPSS K–8 Curriculum &amp; Language Bridge — The Language Page</title>
@@ -53,86 +53,19 @@
             <span aria-current="page">BCPSS Teachers</span>
           </nav>
 
-          <details class="bh-comfort-disclosure" id="comfortDisclosure">
-            <summary class="bh-btn bh-btn-ghost bh-btn-sm">
-              <span aria-hidden="true">Aa</span>
-              <span>Display</span>
-            </summary>
-            <div class="bh-comfort-popover" role="group" aria-label="Reading comfort and display options">
-              <p class="bh-comfort-popover-title">Reading Comfort</p>
-              <button
-                type="button"
-                class="bh-comfort-btn"
-                id="toggleLargeTextBtn"
-                data-comfort="largeText"
-                aria-pressed="false"
-              >
-                <span aria-hidden="true">A+</span>
-                <span>Larger Text</span>
-              </button>
-              <button
-                type="button"
-                class="bh-comfort-btn"
-                id="toggleHighContrastBtn"
-                data-comfort="highContrast"
-                aria-pressed="false"
-              >
-                <span>High Contrast</span>
-              </button>
-              <button
-                type="button"
-                class="bh-comfort-btn"
-                id="toggleRoomySpacingBtn"
-                data-comfort="roomySpacing"
-                aria-pressed="false"
-              >
-                <span>Roomy Spacing</span>
-              </button>
-              <button
-                type="button"
-                class="bh-comfort-btn"
-                id="toggleWarmPaperBtn"
-                data-comfort="warmPaper"
-                aria-pressed="false"
-              >
-                <span>Warm Paper</span>
-              </button>
-              <button
-                type="button"
-                class="bh-comfort-btn"
-                id="toggleReadingRulerBtn"
-                data-comfort="readingRuler"
-                aria-pressed="false"
-              >
-                <span>Reading Ruler</span>
-              </button>
-              <button
-                type="button"
-                class="bh-comfort-btn"
-                id="toggleCalmMotionBtn"
-                data-comfort="calmMotion"
-                aria-pressed="false"
-              >
-                <span>Calm Motion</span>
-              </button>
-              <button
-                type="button"
-                class="bh-comfort-btn"
-                id="toggleLowBandwidthBtn"
-                data-comfort="lowBandwidth"
-                aria-pressed="false"
-              >
-                <span>Low-Bandwidth</span>
-              </button>
-              <button
-                type="button"
-                class="bh-comfort-btn bh-comfort-reset"
-                id="resetComfortBtn"
-              >
-                <span>Reset Display</span>
-              </button>
-            </div>
-          </details>
+          <button type="button" class="bh-btn bh-btn-ghost bh-btn-sm" data-a11y-open aria-haspopup="dialog">
+            <span aria-hidden="true">Aa</span>
+            <span>Display</span>
+          </button>
+          <button
+            type="button"
+            class="bh-btn bh-btn-ghost bh-btn-sm"
+            id="toggleLowBandwidthBtn"
+            data-comfort="lowBandwidth"
+            aria-pressed="false"
+          >
+            <span>Low-Bandwidth</span>
+          </button>
         </div>
 
         <div id="bhOfflineBanner" class="bh-offline-banner no-print" role="status" hidden>

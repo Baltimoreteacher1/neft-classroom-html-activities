@@ -15,7 +15,7 @@ export const resetUi = () => syncUi("");
 
 export const bi = (I, p) => (p ? I.T(p.en, p.es) : "");
 export const bs = (I, p) => (p ? I.S(p.en, p.es) : "");
-export const calm = () => typeof document !== "undefined" && (document.documentElement.dataset.comfortMotion === "calm" || globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+export const calm = () => typeof document !== "undefined" && (document.documentElement.hasAttribute("data-a11y-motion") || globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
 /** Character lines are one source of truth, so every character behaves the same way in every mission. */
 export const coachLine = (env, kind) => env.character.lines[kind];

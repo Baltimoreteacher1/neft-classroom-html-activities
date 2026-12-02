@@ -20,7 +20,7 @@ export function createSpeaker() {
     try {
       stop();
       const u = new Utter(spokenText(text));
-      u.rate = 0.9;
+      u.rate = globalThis.lpA11y?.get().rate || 0.9; // the saved site-wide reading speed
       u.onend = () => onEnd?.();
       u.onerror = () => onEnd?.();
       synth.speak(u);

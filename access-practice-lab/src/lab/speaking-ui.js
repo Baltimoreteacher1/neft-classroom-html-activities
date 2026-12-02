@@ -23,7 +23,7 @@ export function planWait(env = {}) {
   const doc = typeof document !== "undefined" ? document.documentElement : null;
   const calm =
     (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) ||
-    doc?.dataset?.comfortMotion === "calm";
+    doc?.hasAttribute("data-a11y-motion");
   return calm ? 0 : PLAN_MIN_MS;
 }
 

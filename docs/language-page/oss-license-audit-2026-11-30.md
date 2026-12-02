@@ -93,3 +93,12 @@ No additional candidate from that source inventory is an installed dependency so
 ## Verification boundary
 
 This document combines lockfile metadata, repository path inspection, local notice files, and shallow-clone source indicators. It does not certify legal compliance, license compatibility, security, commercial use, complete attribution, bundle inclusion/exclusion, or the absence of remote requests. A qualified review should resolve the identified uncertainties before a public/commercial redistribution decision.
+
+## Fonts used by the site-wide access profile (added 2026-12-02)
+
+| Font | License | Files | Use | Notes |
+| --- | --- | --- | --- | --- |
+| Lexend (variable, weights 400-600) | SIL Open Font License 1.1 (Lexend Project Authors; upstream `googlefonts/lexend`) | `public/assets/fonts/lexend-da864895.woff2` (Latin subset, 39.7 KB), declared once in `lp/assets/a11y-profile.css` | The "Reading-friendly (Lexend)" font choice in the access profile (`lp/assets/a11y-profile.js`) on every Language Page surface | Self-hosted; no third-party font request. The browser downloads the file only when a visitor picks the font. The wording claims only that some readers find it easier to read; research on dyslexia-specific fonts is mixed, and the site makes no treatment claim. The OFL text and copyright line must travel with any redistribution of the font file; they are not yet checked in beside it (follow-up below). |
+| Atkinson Hyperlegible | SIL Open Font License 1.1 (Braille Institute) | `public/assets/fonts/atkinson-hyperlegible-*.woff2` | Already used by the Family Math Studio and the lab's offline cache; not part of the profile | Listed so the two reading fonts are audited together. |
+
+Follow-up (not done here): add `OFL.txt` with the upstream copyright lines for Lexend and Atkinson Hyperlegible beside `public/assets/fonts/`, per the OFL redistribution terms. This audit gives no legal determination.

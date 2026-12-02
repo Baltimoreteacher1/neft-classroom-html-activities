@@ -72,6 +72,13 @@ export function studioTitleGuard(hostname) {
   return `<script>(function(){var T=${json};function f(){var t=T[location.pathname.replace(/\\/+$/,"")||"/"];if(t&&document.title!==t)document.title=t}f();new MutationObserver(f).observe(document.head,{childList:true,subtree:true,characterData:true})})()</script>`;
 }
 
+/**
+ * The site-wide access profile (text size, spacing, font, motion, colors, voice), loaded first in <head> so the saved
+ * choices apply before the app paints. Same files every other surface loads (lp/assets/a11y-profile.*).
+ */
+export const PROFILE_TAGS =
+  '<link rel="stylesheet" href="/lp/assets/a11y-profile.css"><script src="/lp/assets/a11y-profile.js"></script>';
+
 export function studioPageTitle(html, pathname, hostname) {
   const key = trimPath(pathname);
   const page = STUDIO_APP_PAGES.find((p) => p.path === key);
@@ -85,9 +92,10 @@ export function studioPageTitle(html, pathname, hostname) {
         (_, a) => `${a}"${title}"`,
       );
   }
-  return out.includes("</head>")
-    ? out.replace("</head>", () => `${studioTitleGuard(hostname)}</head>`)
-    : out;
+  if (!out.includes("</head>")) return out;
+  return out
+    .replace(/<head(\s[^>]*)?>/, (open) => `${open}${PROFILE_TAGS}`)
+    .replace("</head>", () => `${studioTitleGuard(hostname)}</head>`);
 }
 
 export async function proxyStudios(request, url, upstreamFetch = fetch) {

@@ -84,10 +84,7 @@ export function applyRehearsal(ctx) {
   if (typeof document === "undefined" || !document.querySelector) return;
   const p = rehearsalPrefs();
   if (p.magnify)
-    document.documentElement?.style.setProperty(
-      "--lab-scale",
-      String(Math.max(Number(ctx?.prefs?.textSize) || 1, MAGNIFY)),
-    );
+    document.documentElement?.style.setProperty("--lab-scale", String(MAGNIFY));
   const band = document.querySelector("[data-rh-reader]");
   if (!p.reader || !band) return;
   const place = (y) => {

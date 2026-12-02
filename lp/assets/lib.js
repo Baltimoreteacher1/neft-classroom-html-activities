@@ -70,59 +70,26 @@ export function toast(message) {
 }
 
 /* ---------- speech ---------- */
+// Read-aloud is one implementation, in the shared access profile (a11y-extras.js), so every page uses the saved
+// voice and speed. This keeps the front layer's call shape.
+const profile = () => window.lpA11y.loadExtras().then(() => window.lpA11y);
 export const speech = {
-  supported: typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window,
-  voices() {
-    if (!this.supported) return [];
-    return speechSynthesis.getVoices().filter((v) => /^en(-|_|$)/i.test(v.lang));
-  },
-  pickVoice() {
-    const wanted = store.get("voice");
-    const list = this.voices();
-    return list.find((v) => v.name === wanted) || list.find((v) => /en-US/i.test(v.lang)) || list[0] || null;
-  },
-  rate() {
-    return Number(store.get("rate", 0.9)) || 0.9;
-  },
-  /** Speak text; resolves when finished or stopped. onBoundary gets charIndex for highlighting. */
-  speak(text, { rate, onStart, onEnd } = {}) {
-    if (!this.supported || !text) return Promise.resolve(false);
-    speechSynthesis.cancel();
-    return new Promise((resolve) => {
-      const u = new SpeechSynthesisUtterance(text);
-      const voice = this.pickVoice();
-      if (voice) u.voice = voice;
-      u.lang = voice?.lang || "en-US";
-      u.rate = rate || this.rate();
-      let settled = false;
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(watchdog);
-        onEnd?.();
-        resolve(true);
-      };
-      // Some devices never fire onend (no voices installed, a stalled engine). Never leave a button stuck on "Stop".
-      const words = String(text).split(/\s+/).length;
-      const watchdog = setTimeout(finish, ((words / 2.3) * 1000) / (u.rate || 1) + 3000);
-      u.onstart = () => onStart?.();
-      u.onend = u.onerror = finish;
-      speechSynthesis.speak(u);
-    });
+  supported:
+    typeof window !== "undefined" &&
+    "speechSynthesis" in window &&
+    "SpeechSynthesisUtterance" in window,
+  /** Speak text; resolves when finished or stopped. opts: lang, rate, onStart, onEnd. */
+  async speak(text, opts = {}) {
+    if (!this.supported || !text) return false;
+    return (await profile()).speak(text, opts);
   },
   /** Speak a list of chunks in order (keeps long passages from being cut off by some engines). */
   async speakChunks(chunks, opts = {}) {
-    this._stop = false;
-    for (const chunk of chunks) {
-      if (this._stop) break;
-      opts.onChunk?.(chunk);
-      await this.speak(chunk.text ?? chunk, opts);
-    }
-    opts.onDone?.();
+    if (!this.supported) return;
+    return (await profile()).speakChunks(chunks, opts);
   },
   stop() {
-    this._stop = true;
-    if (this.supported) speechSynthesis.cancel();
+    if (this.supported) window.lpA11y.stopSpeaking?.();
   },
 };
 

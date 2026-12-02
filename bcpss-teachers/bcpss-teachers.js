@@ -32,7 +32,7 @@ import {
 const GRADES = ["K", "1", "2", "3", "4", "5", "6", "7", "8"];
 const SUBJECTS = ["ELA", "Math", "Science", "Social Studies"];
 const KLU_FILTERS = ["All", "Narrate", "Inform", "Explain", "Argue"];
-const COMFORT_STORAGE_KEY = "bcpssTeachers:v1:comfort";
+const COMFORT_STORAGE_KEY = "bcpssTeachers:v1:comfort"; // now holds {lowBandwidth} only; older display flags migrate into lp:a11y
 const WIDA_TIERS = [
   { key: "1_2", label: "Levels 1–2", short: "Entering / Emerging" },
   { key: "3_4", label: "Levels 3–4", short: "Developing / Expanding" },
@@ -83,15 +83,7 @@ const state = {
   selectorCollapsed: false,
   overviewMissing: [], // content areas that failed to load in the grade overview
   projectionMode: false,
-  comfort: {
-    largeText: false,
-    highContrast: false,
-    roomySpacing: false,
-    warmPaper: false,
-    readingRuler: false,
-    calmMotion: false,
-    lowBandwidth: false,
-  },
+  comfort: { lowBandwidth: false },
 };
 
 // Anonymous, FERPA-safe telemetry (zero PII; fire-and-forget)
@@ -157,143 +149,33 @@ function announce(msg) {
   });
 }
 
-let bhRulerEl = null;
-const BH_RULER_HEIGHT = 64;
-
-function positionReadingRuler(y) {
-  if (!bhRulerEl) return;
-  const top = Math.max(0, Math.min(window.innerHeight - BH_RULER_HEIGHT, y - BH_RULER_HEIGHT / 2));
-  bhRulerEl.style.setProperty("--bh-ruler-top", `${top}px`);
-  bhRulerEl.style.setProperty("--bh-ruler-bottom", `${top + BH_RULER_HEIGHT}px`);
-}
-const onRulerPointer = (e) => positionReadingRuler(e.clientY);
-const onRulerTouch = (e) => {
-  if (e.touches?.[0]) positionReadingRuler(e.touches[0].clientY);
-};
-const onRulerFocus = (e) => {
-  const el = e.target;
-  if (!(el instanceof Element) || el.closest(".bh-comfort-popover")) return;
-  const box = el.getBoundingClientRect();
-  if (box.height) positionReadingRuler(box.top + Math.min(box.height / 2, 60));
-};
-
-function syncReadingRuler(enabled) {
-  if (enabled && !bhRulerEl) {
-    bhRulerEl = document.createElement("div");
-    bhRulerEl.id = "bhReadingRuler";
-    bhRulerEl.className = "bh-reading-ruler no-print";
-    bhRulerEl.setAttribute("aria-hidden", "true");
-    bhRulerEl.innerHTML =
-      '<span class="bh-ruler-above"></span><span class="bh-ruler-below"></span>';
-    document.body.append(bhRulerEl);
-    positionReadingRuler(window.innerHeight * 0.4);
-    window.addEventListener("pointermove", onRulerPointer, { passive: true });
-    window.addEventListener("touchmove", onRulerTouch, { passive: true });
-    document.addEventListener("focusin", onRulerFocus);
-  } else if (!enabled && bhRulerEl) {
-    bhRulerEl.remove();
-    bhRulerEl = null;
-    window.removeEventListener("pointermove", onRulerPointer);
-    window.removeEventListener("touchmove", onRulerTouch);
-    document.removeEventListener("focusin", onRulerFocus);
-  }
+// Low-bandwidth mode is a data-saving choice, not an access setting, so it keeps its own key. Text size, spacing,
+// colors, motion and the reading ruler are in the shared access profile (lp/assets/a11y-profile.js, Display button).
+function applyLowBandwidth() {
+  const on = Boolean(state.comfort.lowBandwidth);
+  document.body.classList.toggle("is-low-bandwidth", on);
+  $("#toggleLowBandwidthBtn")?.setAttribute("aria-pressed", on ? "true" : "false");
 }
 
-function applyComfortPrefs() {
-  const {
-    largeText,
-    highContrast,
-    roomySpacing,
-    warmPaper,
-    readingRuler,
-    calmMotion,
-    lowBandwidth,
-  } = state.comfort;
-  document.documentElement.classList.toggle("is-large-text", Boolean(largeText));
-  document.body.classList.toggle("is-large-text", Boolean(largeText));
-  document.body.classList.toggle("is-high-contrast", Boolean(highContrast));
-  document.body.classList.toggle("is-roomy-spacing", Boolean(roomySpacing));
-  document.body.classList.toggle("is-warm-paper", Boolean(warmPaper));
-  document.body.classList.toggle("is-calm-motion", Boolean(calmMotion));
-  document.body.classList.toggle("is-low-bandwidth", Boolean(lowBandwidth));
-  syncReadingRuler(Boolean(readingRuler));
-
-  const btnMap = {
-    largeText: "#toggleLargeTextBtn",
-    highContrast: "#toggleHighContrastBtn",
-    roomySpacing: "#toggleRoomySpacingBtn",
-    warmPaper: "#toggleWarmPaperBtn",
-    readingRuler: "#toggleReadingRulerBtn",
-    calmMotion: "#toggleCalmMotionBtn",
-    lowBandwidth: "#toggleLowBandwidthBtn",
-  };
-  for (const [k, sel] of Object.entries(btnMap)) {
-    const btn = $(sel);
-    if (btn) btn.setAttribute("aria-pressed", state.comfort[k] ? "true" : "false");
-  }
-}
-
-function loadComfortPrefs() {
+function loadLowBandwidth() {
   try {
-    const raw = window.localStorage.getItem(COMFORT_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object") {
-        state.comfort = {
-          largeText: Boolean(parsed.largeText),
-          highContrast: Boolean(parsed.highContrast),
-          roomySpacing: Boolean(parsed.roomySpacing),
-          warmPaper: Boolean(parsed.warmPaper),
-          readingRuler: Boolean(parsed.readingRuler),
-          calmMotion: Boolean(parsed.calmMotion),
-          lowBandwidth: Boolean(parsed.lowBandwidth),
-        };
-      }
-    }
+    const parsed = JSON.parse(window.localStorage.getItem(COMFORT_STORAGE_KEY) || "null");
+    state.comfort = { lowBandwidth: Boolean(parsed?.lowBandwidth) };
   } catch {
     // Ignore storage access errors in restricted browsing modes
   }
-  applyComfortPrefs();
+  applyLowBandwidth();
 }
 
-function saveComfortPrefs() {
+function toggleLowBandwidth() {
+  state.comfort.lowBandwidth = !state.comfort.lowBandwidth;
+  applyLowBandwidth();
   try {
     window.localStorage.setItem(COMFORT_STORAGE_KEY, JSON.stringify(state.comfort));
   } catch {
     // Ignore storage write errors
   }
-}
-
-function resetComfortPrefs() {
-  state.comfort = {
-    largeText: false,
-    highContrast: false,
-    roomySpacing: false,
-    warmPaper: false,
-    readingRuler: false,
-    calmMotion: false,
-    lowBandwidth: false,
-  };
-  applyComfortPrefs();
-  saveComfortPrefs();
-  announce("Display preferences reset to defaults.");
-}
-
-function toggleComfortPref(key) {
-  if (!(key in state.comfort)) return;
-  state.comfort[key] = !state.comfort[key];
-  applyComfortPrefs();
-  saveComfortPrefs();
-  const labels = {
-    largeText: "Larger text",
-    highContrast: "High contrast",
-    roomySpacing: "Roomy spacing",
-    warmPaper: "Warm paper",
-    readingRuler: "Reading ruler",
-    calmMotion: "Calm motion",
-    lowBandwidth: "Low-bandwidth mode",
-  };
-  announce(`${labels[key]} ${state.comfort[key] ? "enabled" : "disabled"}.`);
+  announce(`Low-bandwidth mode ${state.comfort.lowBandwidth ? "enabled" : "disabled"}.`);
 }
 
 function curriculumFor(grade, subject) {
@@ -1914,16 +1796,7 @@ function bindEvents() {
     });
   });
 
-  // Reading Comfort & Display Popover
-  $(".bh-comfort-popover")?.addEventListener("click", (e) => {
-    if (e.target.closest("#resetComfortBtn")) {
-      resetComfortPrefs();
-      return;
-    }
-    const btn = e.target.closest("[data-comfort]");
-    if (!btn) return;
-    toggleComfortPref(btn.dataset.comfort);
-  });
+  $("#toggleLowBandwidthBtn")?.addEventListener("click", toggleLowBandwidth);
 
   // Compact Active Unit Summary Bar: Change Unit toggle + Quick WIDA switcher
   $("#changeUnitToggleBtn")?.addEventListener("click", () => {
@@ -2287,7 +2160,7 @@ function bindEvents() {
 // ── Boot ────────────────────────────────────────────────────────────────────
 
 async function init() {
-  loadComfortPrefs();
+  loadLowBandwidth();
   bindEvents();
 
   // Check if URL is /bcpss-teachers/plan/{id}

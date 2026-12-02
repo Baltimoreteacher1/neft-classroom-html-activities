@@ -216,7 +216,7 @@ async function axeRun(urls, { themes = ["light"] } = {}) {
     const pg = await ctx.newPage();
     await pg.addInitScript((t) => {
       try {
-        localStorage.setItem("lp:display", JSON.stringify({ theme: t }));
+        localStorage.setItem("lp:a11y", JSON.stringify({ v: 1, theme: t }));
       } catch {}
     }, theme);
     for (const u of urls) {

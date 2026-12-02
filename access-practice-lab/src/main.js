@@ -486,7 +486,7 @@ async function render({ keepFocus = false, scroll = false, restoreY = null } = {
   }
   // Restore/import/clear actions may replace preferences outside this module.
   app.prefs = getPrefs();
-  document.documentElement.style.setProperty("--lab-scale", String(app.prefs.textSize || 1));
+  document.documentElement.style.setProperty("--lab-scale", "1");
   // ?lang= and ?support= make any link a complete starting point; they are remembered like ?grades= is, so a
   // refresh (or a link without them) keeps the learner's choice. Game support is read again in views/games.js.
   {
@@ -799,13 +799,12 @@ async function common(e) {
   if (t.closest("[data-print]")) return (window.print(), true);
   const size = t.closest("[data-text-size]");
   if (size) {
-    const next = Math.min(
-      1.4,
-      Math.max(0.9, (app.prefs.textSize || 1) + Number(size.dataset.textSize)),
-    );
-    ctx.setPrefs({ textSize: next });
-    document.documentElement.style.setProperty("--lab-scale", String(next));
-    announce(i18nFor(ctx).S(`Text size ${Math.round(next * 100)}%`, `Tamaño del texto ${Math.round(next * 100)}%`));
+    // One text size for the whole site: the shared access profile (lp/assets/a11y-profile.js) steps through its sizes.
+    const steps = window.lpA11y.SCHEMA.size.values;
+    const at = steps.indexOf(window.lpA11y.get().size);
+    const next = steps[Math.min(steps.length - 1, Math.max(0, at + Math.sign(Number(size.dataset.textSize))))];
+    window.lpA11y.set({ size: next });
+    announce(i18nFor(ctx).S(`Text size ${next}%`, `Tamaño del texto ${next}%`));
     return true;
   }
   return false;
@@ -959,7 +958,7 @@ async function leaveStaleShell() {
 async function boot() {
   if (await leaveStaleShell()) return;
   initStartFresh();
-  document.documentElement.style.setProperty("--lab-scale", String(app.prefs.textSize || 1));
+  document.documentElement.style.setProperty("--lab-scale", "1");
   try {
     await loadIndex();
     app.bands = await availableBands();

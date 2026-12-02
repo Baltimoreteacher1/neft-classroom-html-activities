@@ -5,7 +5,6 @@ import { lessonKeep, lessonRoute, renderLessonPage } from "./studio-lessons.js";
 import { objectiveFor, recapFor } from "./studio-objective.js";
 import { howToBlock, readAloud, winExtras } from "./studio-enhance.js";
 import { lessonChips } from "./studio-lesson-links.js";
-import { initReadable } from "./studio-readable.js";
 import { lookForsCardFlag } from "./studio-kinds/_flags.js";
 import { buildLookFors } from "../../shared/bcpss/look-fors.mjs";
 import {
@@ -57,7 +56,6 @@ const KINDS = new Set([
   "paragraph_builder",
   "mission_escape",
 ]);
-initReadable(document.getElementById("stReadable"));
 const main = document.getElementById("stMain");
 const levelHost = document.getElementById("stLevel");
 const fx = document.getElementById("stFx");

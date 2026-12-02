@@ -76,6 +76,7 @@ Counts say what happened, not why.
 - Your choices: language, grade, text size and reading comfort.
 - Your practice: answers, finished activities, drafts, missions, your Passport and your learning record.
 - The browser keeps these under names that start with “accessPracticeLab”, plus an on-device database for practice tests (ACCESS_Lab_DB).
+- Your display and reading settings (text size, spacing, font, motion, colors, ruler, voice and speed) are saved under one name, `lp:a11y`, and apply on every page of the site. They stay on this device, hold nothing about you, and are not removed by “Start everything fresh”. The Display panel has a “Reset all” button, and clearing the site’s data in your browser removes them.
 - When you write about a math problem, the link to the writing page carries only the skill, the problem number and your short answer. The problem is rebuilt on this device, and your writing is saved here like any other draft.
 - On a shared device, export your work from Passport before someone else uses the lab.
 
@@ -144,6 +145,7 @@ Counts say what happened, not why.
 - Tus opciones: idioma, grado, tamaño del texto y comodidad de lectura.
 - Tu práctica: respuestas, actividades terminadas, borradores, misiones, tu Pasaporte y tu registro de aprendizaje.
 - El navegador los guarda con nombres que empiezan con “accessPracticeLab”, además de una base de datos en el dispositivo para las pruebas de práctica (ACCESS_Lab_DB).
+- Tus ajustes de pantalla y lectura (tamaño del texto, espacios, letra, movimiento, colores, regla, voz y velocidad) se guardan con un solo nombre, `lp:a11y`, y valen en todas las páginas del sitio. Se quedan en este dispositivo, no dicen nada sobre ti y “Empezar todo de nuevo” no los borra. El panel de pantalla tiene el botón “Restablecer todo”. (Texto en español: borrador automático, sin revisar.)
 - Cuando escribes sobre un problema de matemáticas, el enlace a la página de escritura lleva solo la destreza, el número del problema y tu respuesta corta. El problema se vuelve a crear en este dispositivo y tu escritura se guarda aquí como cualquier otro borrador.
 - En un dispositivo compartido, exporta tu trabajo desde el Pasaporte antes de que otra persona use el laboratorio.
 

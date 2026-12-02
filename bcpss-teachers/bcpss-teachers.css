@@ -189,6 +189,33 @@
   --radius-md: 10px;
   --radius-lg: 14px;
 }
+/* Themes: the shared access profile (lp/assets/a11y-profile.css) owns the colors; this maps them onto the hub's tokens. */
+:root[data-a11y-theme] {
+  --bg-canvas: var(--a11y-bg);
+  --bg-surface: var(--a11y-surface);
+  --bg-subtle: var(--a11y-surface-2);
+  --bg-interactive-hover: var(--a11y-surface-3);
+  --text-primary: var(--a11y-text);
+  --text-secondary: var(--a11y-muted);
+  --text-tertiary: var(--a11y-muted);
+  --brand-primary: var(--a11y-primary);
+  --brand-primary-hover: var(--a11y-primary);
+  --brand-accent: var(--a11y-link);
+  --border-subtle: var(--a11y-line);
+  --border-strong: var(--a11y-line-strong);
+  --border-control: var(--a11y-line-strong);
+  --focus: var(--a11y-focus);
+  --ocean-200: var(--a11y-tint);
+  --sage-200: var(--a11y-tint);
+  --copper-200: var(--a11y-tint);
+  --rose-200: var(--a11y-tint);
+  --cognate-bg: var(--a11y-tint);
+  --cognate-ink: var(--a11y-text);
+  --cognate-border: var(--a11y-line-strong);
+  --trap-bg: var(--a11y-tint);
+  --trap-ink: var(--a11y-text);
+  --trap-border: var(--a11y-line-strong);
+}
 
 *,
 *::before,
@@ -203,7 +230,7 @@ html {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
-  font-size: 16px;
+  font-size: calc(16px * var(--a11y-scale, 1));
   line-height: 1.6;
   color-scheme: light;
   overflow-x: clip;
@@ -2759,145 +2786,7 @@ body.is-projection-mode .studio-flashcard-term {
   width: 100%;
 }
 
-/* ── Reading Comfort & Accessibility Bar ─────────────────────────────────── */
-.bh-comfort-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 0.9rem;
-  margin-top: 0.95rem;
-  padding-top: 0.8rem;
-  border-top: 1px solid var(--border-subtle);
-}
-.bh-comfort-label {
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--ink-3);
-}
-.bh-comfort-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem;
-}
-.bh-comfort-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 2.35rem;
-  padding: 0.3rem 0.78rem;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink);
-  font: 700 0.84rem/1.2 var(--font);
-  cursor: pointer;
-  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
-}
-.bh-comfort-btn:hover {
-  background: var(--bg);
-  border-color: var(--ink);
-}
-.bh-comfort-btn[aria-pressed="true"] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--surface);
-}
-
-/* Comfort Modes */
-html.is-large-text {
-  font-size: 18.5px;
-}
-body.is-large-text {
-  font-size: 1rem;
-}
-body.is-high-contrast {
-  --ink: #000000;
-  --ink-2: #111111;
-  --ink-3: #1f1f1f;
-  --bg: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #efefef;
-  --surface-3: #bdbdbd;
-  --ocean-900: #003b4c;
-  --ocean-200: #d6f3ef;
-  --sage-900: #0f3d2d;
-  --sage-200: #d4edd4;
-  --copper-900: #66290b;
-  --copper-200: #ffe1b5;
-  --rose-900: #6e2412;
-  --rose-200: #fce4db;
-  --focus: #004d40;
-  --border-subtle: #6b6b6b;
-  --border-strong: #000000;
-  --border-control: #000000;
-  --brand: #003b4c;
-  --brand-hover: #002a38;
-  background: #ffffff;
-  color: #000000;
-}
-body.is-high-contrast .bh-controls-card,
-body.is-high-contrast .bh-workspace,
-body.is-high-contrast .bh-unit-card,
-body.is-high-contrast .bh-activity-card,
-body.is-high-contrast .bh-blueprint-card,
-body.is-high-contrast .bh-subpanel,
-body.is-high-contrast .bh-dialog,
-body.is-high-contrast .bh-btn,
-body.is-high-contrast .bh-grade-pill,
-body.is-high-contrast .bh-subject-pill,
-body.is-high-contrast .bh-klu-filter-pill,
-body.is-high-contrast .bh-search-input {
-  border-width: 2px;
-  border-color: #000000;
-}
-body.is-high-contrast :focus-visible {
-  outline: 4px solid #000000;
-  outline-offset: 2px;
-}
-
-body.is-roomy-spacing {
-  line-height: 1.75;
-  letter-spacing: 0.015em;
-  word-spacing: 0.045em;
-}
-body.is-roomy-spacing .bh-main {
-  gap: 1.85rem;
-}
-body.is-roomy-spacing .bh-unit-strip,
-body.is-roomy-spacing .bh-activities-grid {
-  gap: 1.3rem;
-}
-body.is-roomy-spacing .bh-unit-card,
-body.is-roomy-spacing .bh-activity-card,
-body.is-roomy-spacing .bh-blueprint-card,
-body.is-roomy-spacing .bh-subpanel {
-  padding: 1.35rem 1.45rem;
-}
-body.is-roomy-spacing .bh-student-prompt-box,
-body.is-roomy-spacing .bh-frame-list li,
-body.is-roomy-spacing .bh-activity-block p {
-  line-height: 1.78;
-}
-
-body.is-warm-paper {
-  --bg: #f6efe2;
-  --surface: #fcf8f0;
-  --surface-2: #efe6d5;
-  --surface-3: #e3d6be;
-  --ink: #2b2116;
-  --ink-2: #473928;
-  --ink-3: #63513c;
-  background: #f6efe2;
-  color: #2b2116;
-}
-
-body.is-calm-motion *,
-body.is-calm-motion *::before,
-body.is-calm-motion *::after,
+/* Low-bandwidth mode (data saving). Display and reading settings are the shared access profile. */
 body.is-low-bandwidth *,
 body.is-low-bandwidth *::before,
 body.is-low-bandwidth *::after {
@@ -2913,38 +2802,7 @@ body.is-low-bandwidth .bh-subpanel {
   box-shadow: none;
 }
 
-.bh-comfort-reset {
-  margin-top: 0.25rem;
-  border-top: 1px solid var(--border-subtle);
-  padding-top: 0.45rem;
-  font-weight: 600;
-}
-
-.bh-reading-ruler {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 900;
-}
-.bh-reading-ruler .bh-ruler-above,
-.bh-reading-ruler .bh-ruler-below {
-  position: fixed;
-  left: 0;
-  right: 0;
-  background: rgba(15, 23, 42, 0.28);
-}
-.bh-reading-ruler .bh-ruler-above {
-  top: 0;
-  height: var(--bh-ruler-top, 35vh);
-  border-bottom: 2px solid #0f766e;
-}
-.bh-reading-ruler .bh-ruler-below {
-  top: var(--bh-ruler-bottom, calc(35vh + 64px));
-  bottom: 0;
-  border-top: 2px solid #0f766e;
-}
 @media print {
-  .bh-reading-ruler,
   .bh-offline-banner {
     display: none !important;
   }
@@ -3610,44 +3468,6 @@ body.is-low-bandwidth .bh-subpanel {
   justify-content: space-between;
   gap: 0.5rem 1rem;
   margin-bottom: 0.4rem;
-}
-
-/* Compact Reading Comfort Disclosure */
-.bh-comfort-disclosure {
-  position: relative;
-}
-.bh-comfort-disclosure > summary {
-  list-style: none;
-  cursor: pointer;
-}
-.bh-comfort-disclosure > summary::-webkit-details-marker {
-  display: none;
-}
-.bh-comfort-popover {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 0.4rem);
-  z-index: 60;
-  min-width: 14rem;
-  padding: 0.75rem;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-elevated);
-  display: grid;
-  gap: 0.45rem;
-}
-.bh-comfort-popover-title {
-  margin: 0 0 0.15rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-tertiary);
-}
-.bh-comfort-popover .bh-comfort-btn {
-  width: 100%;
-  justify-content: flex-start;
 }
 
 /* Compact Active Unit Summary Bar & Collapsible Selector */

@@ -19,6 +19,8 @@ const data = loadData(ROOT);
 const assetPath = (f) => path.join(OUT, "assets", f);
 const assets = {
   css: hashFile(assetPath("site.css")),
+  profile: hashFile(assetPath("a11y-profile.js")),
+  profileCss: hashFile(assetPath("a11y-profile.css")),
   prefs: hashFile(assetPath("prefs.js")),
   site: hashFile(assetPath("site.js")),
   lib: hashFile(assetPath("lib.js")),
