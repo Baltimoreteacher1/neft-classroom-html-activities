@@ -262,7 +262,7 @@ function buildInfoGap(vocab, frame) {
 
 // ── Sentence Ladder ───────────────────────────────────────────────────────────
 
-function buildLadder(klu, unit, vocab, scaffolds) {
+function buildLadder(klu, _unit, vocab, scaffolds) {
   const rungs = LADDER_BY_KLU[klu] || LADDER_BY_KLU.Explain;
   const gate = { "1_2": 2, "3_4": 3, "5_6": 4 };
   return {

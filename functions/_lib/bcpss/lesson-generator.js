@@ -5,7 +5,7 @@
 import * as B from "./lesson-builders.js";
 
 const SUBJ = { ELA: "ELA", Math: "Math", Science: "Science", "Social Studies": "SocialStudies" };
-const SLUG = { ELA: "ela", Math: "math", Science: "sci", "Social Studies": "ss" };
+const _SLUG = { ELA: "ela", Math: "math", Science: "sci", "Social Studies": "ss" };
 const q = (t) => `“${t}”`;
 const lc1 = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 const band = (g) =>

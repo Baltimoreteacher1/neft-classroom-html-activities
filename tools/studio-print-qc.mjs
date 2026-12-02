@@ -143,7 +143,7 @@ function measure({ floors, band }) {
   for (const img of document.images)
     if (!img.complete || img.naturalWidth === 0)
       add("image", `image failed to load: ${img.src.slice(0, 60)}`);
-  for (const f of document.querySelectorAll("[data-visual-failed]"))
+  for (const _f of document.querySelectorAll("[data-visual-failed]"))
     add("image", "a visual failed to render");
   for (const s of document.querySelectorAll(".st-x-visual svg")) {
     const r = s.getBoundingClientRect();

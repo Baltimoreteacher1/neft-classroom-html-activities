@@ -42,7 +42,7 @@ export function backgroundBundle() {
 
 export const hasBackground = (pageId) => Boolean(backgroundData()[baseLessonOf(pageId)]);
 
-const bi = (en, es) =>
+const _bi = (en, es) =>
   `<span class="lang-en">${en}</span><span class="lang-es" lang="es">${es}</span>`;
 
 /** The runtime, with the content bundle's hashed path baked in. */

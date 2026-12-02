@@ -36,7 +36,10 @@ test("content-studio.json has 18 cross-curricular 3-level units with bespoke non
     for (const lvl of ["support", "steady", "stretch"]) {
       const tier = u.levels?.[lvl];
       assert.ok(tier && tier.text && tier.text.length >= 40, `${u.id}: ${lvl} text`);
-      assert.ok(tier.kluFeatures && Array.isArray(tier.kluFeatures.discourse), `${u.id}: ${lvl} KLU features`);
+      assert.ok(
+        tier.kluFeatures && Array.isArray(tier.kluFeatures.discourse),
+        `${u.id}: ${lvl} KLU features`,
+      );
     }
 
     assert.ok(Array.isArray(u.vocab) && u.vocab.length >= 4, `${u.id}: at least 4 vocab words`);
@@ -75,7 +78,10 @@ test("can-do.json covers all 4 bands x 4 domains with bilingual milestones and s
   }
   assert.ok(data.reviewDeck.length >= 20, "at least 20 spaced review cards");
   for (const c of data.reviewDeck) {
-    assert.ok(c.word && c.es && c.def?.en && c.def?.es && c.cloze.includes("___"), `${c.id}: valid review card`);
+    assert.ok(
+      c.word && c.es && c.def?.en && c.def?.es && c.cloze.includes("___"),
+      `${c.id}: valid review card`,
+    );
   }
 });
 
@@ -102,10 +108,22 @@ test("new stylesheets contain zero purple hex values", () => {
 });
 
 test("JSDOM renders Can Do Compass, Family Toolkit, and Content Studio cleanly", async () => {
-  const win = new JSDOM("<head></head><body><main id='app'></main><div id='labLive'></div></body>", {
-    url: "https://thelanguagepage.com/access-practice-lab/can-do?grades=3-5",
-  }).window;
-  for (const key of ["window", "document", "localStorage", "location", "history", "navigator", "HTMLElement", "Node"]) {
+  const win = new JSDOM(
+    "<head></head><body><main id='app'></main><div id='labLive'></div></body>",
+    {
+      url: "https://thelanguagepage.com/access-practice-lab/can-do?grades=3-5",
+    },
+  ).window;
+  for (const key of [
+    "window",
+    "document",
+    "localStorage",
+    "location",
+    "history",
+    "navigator",
+    "HTMLElement",
+    "Node",
+  ]) {
     Object.defineProperty(globalThis, key, { value: win[key], configurable: true, writable: true });
   }
   globalThis.fetch = async (url) => ({
@@ -120,13 +138,24 @@ test("JSDOM renders Can Do Compass, Family Toolkit, and Content Studio cleanly",
   const toolkit = await import(new URL("src/family/toolkit.js", LAB));
   const contentStudio = await import(new URL("src/views/content-studio.js", LAB));
 
-  const ctx = { band: "3-5", prefs: { lang: "en" }, route: { view: "can-do", id: "" }, rerender() {} };
+  const ctx = {
+    band: "3-5",
+    prefs: { lang: "en" },
+    route: { view: "can-do", id: "" },
+    rerender() {},
+  };
   const cdRes = await canDo.render(ctx);
   assert.ok(toHtml(cdRes.html).includes("My Can Do Compass"), "Can Do Compass rendered");
 
   const ftHtml = toHtml(await toolkit.familyToolkitHTML(makeI18n("bi"), "3-5"));
-  assert.ok(ftHtml.includes("Kitchen-Table Talk Cards") && ftHtml.includes("Tarjetas de conversación"), "Bilingual Family Toolkit rendered");
+  assert.ok(
+    ftHtml.includes("Kitchen-Table Talk Cards") && ftHtml.includes("Tarjetas de conversación"),
+    "Bilingual Family Toolkit rendered",
+  );
 
   const csHub = await contentStudio.render({ ...ctx, route: { view: "content-studio", id: "" } });
-  assert.ok(toHtml(csHub.html).includes("data-cs-"), "Content Studio hub rendered with interactive controls");
+  assert.ok(
+    toHtml(csHub.html).includes("data-cs-"),
+    "Content Studio hub rendered with interactive controls",
+  );
 });

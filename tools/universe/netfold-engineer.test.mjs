@@ -115,7 +115,7 @@ function play(index) {
   assert.deepEqual([o.ok, o.key], [false, "netOverlap"], "the strip of six overlaps itself");
   o = g.build(0, { choice: 2 });
   assert.equal(o.ok, false);
-  for (const [i, r] of LEVELS[0].rooms.entries())
+  for (const [i, _r] of LEVELS[0].rooms.entries())
     assert.equal(g.build(i, { choice: answerOf(g.w().rooms[i]) }).ok, true);
 }
 {

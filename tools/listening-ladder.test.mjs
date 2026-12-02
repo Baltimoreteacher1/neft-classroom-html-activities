@@ -9,7 +9,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { JSDOM } from "jsdom";
 import { listeningLadderFlag } from "../bcpss-teachers/language-studio/studio-kinds/_flags.js";
-import { keyWordsOf, listeningLadder, transcriptToggle } from "../bcpss-teachers/language-studio/studio-kinds/_listen.js";
+import {
+  keyWordsOf,
+  listeningLadder,
+  transcriptToggle,
+} from "../bcpss-teachers/language-studio/studio-kinds/_listen.js";
 import mountListenAndShow from "../bcpss-teachers/language-studio/studio-kinds/listen_and_show.js";
 
 class FakeUtterance {
@@ -71,7 +75,11 @@ test("listeningLadder: starts at rung 0 (audio only) for a mid-band student with
   return withDom(() => {
     const root = document.createElement("div");
     root.append(document.createElement("div"));
-    const ladder = listeningLadder({ text: "The net is a flat pattern.", level: "l3_4", available: true });
+    const ladder = listeningLadder({
+      text: "The net is a flat pattern.",
+      level: "l3_4",
+      available: true,
+    });
     assert.equal(ladder.rung(), "audio");
     assert.equal(ladder.caption.hidden, true, "nothing shown yet at rung 0");
   });
@@ -79,7 +87,11 @@ test("listeningLadder: starts at rung 0 (audio only) for a mid-band student with
 
 test("listeningLadder: taps advance the rung, and it tracks the HIGHEST rung reached, never regressing", () => {
   return withDom(() => {
-    const ladder = listeningLadder({ text: "The net is a flat pattern.", level: "l3_4", available: true });
+    const ladder = listeningLadder({
+      text: "The net is a flat pattern.",
+      level: "l3_4",
+      available: true,
+    });
     const more = ladder.el.querySelector('[data-key="ladder-more"]');
     more.click();
     assert.equal(ladder.rung(), "keywords");
@@ -93,7 +105,11 @@ test("listeningLadder: taps advance the rung, and it tracks the HIGHEST rung rea
 
 test("listeningLadder negative control: no speech on the device starts at the full transcript, not rung 0 (never leaves a student with nothing)", () => {
   return withDom(() => {
-    const ladder = listeningLadder({ text: "The net is a flat pattern.", level: "l3_4", available: false });
+    const ladder = listeningLadder({
+      text: "The net is a flat pattern.",
+      level: "l3_4",
+      available: false,
+    });
     assert.equal(ladder.rung(), "transcript");
     assert.equal(ladder.caption.hidden, false);
   });
@@ -101,7 +117,11 @@ test("listeningLadder negative control: no speech on the device starts at the fu
 
 test("listeningLadder negative control: Starter (l1_2) starts at the full transcript too, by design (not a support to delay for the least-ready band)", () => {
   return withDom(() => {
-    const ladder = listeningLadder({ text: "The net is a flat pattern.", level: "l1_2", available: true });
+    const ladder = listeningLadder({
+      text: "The net is a flat pattern.",
+      level: "l1_2",
+      available: true,
+    });
     assert.equal(ladder.rung(), "transcript");
   });
 });
@@ -114,8 +134,18 @@ function mountLab() {
       transcript: "toggle",
       prompt: "Listen. Then tap what the sentence is about.",
       items: [
-        { say: "The net folds into a box.", options: ["A net", "A ball"], answer: 0, why: "A net is a flat shape that folds up." },
-        { say: "The volume tells you how much it holds.", options: ["Volume", "Perimeter"], answer: 0, why: "Volume is how much space is inside." },
+        {
+          say: "The net folds into a box.",
+          options: ["A net", "A ball"],
+          answer: 0,
+          why: "A net is a flat shape that folds up.",
+        },
+        {
+          say: "The volume tells you how much it holds.",
+          options: ["Volume", "Perimeter"],
+          answer: 0,
+          why: "Volume is how much space is inside.",
+        },
       ],
     },
     loadState: () => state.saved,
@@ -155,7 +185,11 @@ test("flag OFF: listen_and_show renders exactly as it did before this feature â€
     const { root, state } = mountLab();
     // The old toggle's control is "Show/Hide transcript" (data-key="transcript"), not the ladder's
     // "More support" button, and there is no middle "key words" rung to ask for at all.
-    assert.equal(root.querySelector('[data-key="ladder-more"]'), null, "the ladder control must not exist");
+    assert.equal(
+      root.querySelector('[data-key="ladder-more"]'),
+      null,
+      "the ladder control must not exist",
+    );
     const toggleBtn = root.querySelector('[data-key="transcript"]');
     assert.ok(toggleBtn, "the pre-feature transcript toggle must still be there");
     root.querySelector(".sl-listen__go").click();
@@ -168,7 +202,11 @@ test("flag OFF: listen_and_show renders exactly as it did before this feature â€
 
 test("listeningLadder vs. the pre-feature transcriptToggle: the flag-off control is the real, unmodified old function, not a reimplementation", () => {
   return withDom(() => {
-    const el = transcriptToggle({ text: "The net is a flat pattern.", level: "l3_4", available: true }).el;
+    const el = transcriptToggle({
+      text: "The net is a flat pattern.",
+      level: "l3_4",
+      available: true,
+    }).el;
     assert.equal(el.querySelector('[data-key="transcript"]')?.textContent, "Show transcript");
   });
 });

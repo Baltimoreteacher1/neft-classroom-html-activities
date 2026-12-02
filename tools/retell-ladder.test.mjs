@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   allRungsForUnit,
+  RUNGS,
   recordRung,
   retellLadderEnabled,
-  RUNGS,
   rungFor,
 } from "../shared/bcpss/retell-ladder.mjs";
 
@@ -66,8 +66,5 @@ test("allRungsForUnit: the documented shape a future Language Snapshot would rea
   const rows = allRungsForUnit("g6-math-u1", store);
   assert.equal(rows.length, 2);
   assert.ok(rows.every((r) => typeof r.reachedAt === "number"));
-  assert.deepEqual(
-    rows.map((r) => r.itemId).sort(),
-    ["listen-1", "listen-2"],
-  );
+  assert.deepEqual(rows.map((r) => r.itemId).sort(), ["listen-1", "listen-2"]);
 });

@@ -6,8 +6,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { JSDOM } from "jsdom";
 import { cognateLensFlag } from "../bcpss-teachers/language-studio/studio-kinds/_flags.js";
-import { falseCognateNote } from "../bcpss-teachers/vocab-studio.js";
 import { renderVocabReader } from "../bcpss-teachers/vocab-reader.js";
+import { falseCognateNote } from "../bcpss-teachers/vocab-studio.js";
 
 async function withDom(fn) {
   const dom = new JSDOM("<!doctype html><body></body></html>", {
@@ -111,7 +111,12 @@ test("flag ON, a term with no false-friend data: no note shown, nothing invented
       const unit = { id: "g6-math-u1" };
       renderVocabReader(container, {
         unit,
-        reading: { genre: "s", title: "t", texts: { "3_4": "The triangle is here." }, questions: [] },
+        reading: {
+          genre: "s",
+          title: "t",
+          texts: { "3_4": "The triangle is here." },
+          questions: [],
+        },
         vocab: [{ term: "triangle", def: "a 3-sided shape" }],
         wida: "3_4",
         l1Watchouts: [],

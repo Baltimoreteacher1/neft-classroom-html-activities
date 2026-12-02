@@ -26,7 +26,7 @@ const q = (s) => {
   return w.length > 7 ? `“${w.slice(0, 7).join(" ")}…”` : `“${w.join(" ")}”`;
 };
 const words = (s) => String(s).match(/[A-Za-z][A-Za-z'-]+/g) || [];
-const lc1 = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+const _lc1 = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 const longWords = (strings, n) => {
   const seen = new Map();
   for (const w of strings.flatMap(words))

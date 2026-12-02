@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dueCard, loadDeck, recordReview, saveDeck, WORD_RETURN_KEY } from "../shared/bcpss/word-return.mjs";
 import { wordReturnFlag } from "../bcpss-teachers/language-studio/studio-kinds/_flags.js";
+import {
+  dueCard,
+  loadDeck,
+  recordReview,
+  saveDeck,
+  WORD_RETURN_KEY,
+} from "../shared/bcpss/word-return.mjs";
 
 function fakeStore() {
   const data = new Map();
@@ -20,7 +26,12 @@ test("loadDeck: empty/missing/corrupt storage all return an empty deck, never th
 });
 
 test("recordReview: first review of a term creates a box-1 card with its definition stored once", () => {
-  const deck = recordReview({ cards: [] }, { term: "net", unitId: "g6-math-u1", def: "a flat pattern" }, "hit", 10);
+  const deck = recordReview(
+    { cards: [] },
+    { term: "net", unitId: "g6-math-u1", def: "a flat pattern" },
+    "hit",
+    10,
+  );
   assert.equal(deck.cards.length, 1);
   assert.equal(deck.cards[0].box, 2, "a hit on a brand-new box-1 card moves it to box 2");
   assert.equal(deck.cards[0].def, "a flat pattern");
@@ -43,12 +54,22 @@ test("recordReview: the same term in two different units is two separate cards (
 });
 
 test("dueCard: nothing due yet returns null, never invents a card", () => {
-  const deck = recordReview({ cards: [] }, { term: "net", unitId: "g6-math-u1", def: "x" }, "hit", 10);
+  const deck = recordReview(
+    { cards: [] },
+    { term: "net", unitId: "g6-math-u1", def: "x" },
+    "hit",
+    10,
+  );
   assert.equal(dueCard(deck, 10), null); // box 2 is due at day 11, not day 10
 });
 
 test("dueCard: a card due today surfaces across grades, carrying its stored definition", () => {
-  const deck = recordReview({ cards: [] }, { term: "net", unitId: "g6-math-u1", def: "a flat pattern" }, "hit", 1);
+  const deck = recordReview(
+    { cards: [] },
+    { term: "net", unitId: "g6-math-u1", def: "a flat pattern" },
+    "hit",
+    1,
+  );
   const found = dueCard(deck, 3); // box 2's interval is 2 days: due day 3
   assert.ok(found);
   assert.equal(found.term, "net");
@@ -57,7 +78,12 @@ test("dueCard: a card due today surfaces across grades, carrying its stored defi
 
 test("roundtrip through saveDeck/loadDeck preserves cards exactly", () => {
   const store = fakeStore();
-  const deck = recordReview({ cards: [] }, { term: "net", unitId: "g6-math-u1", def: "x" }, "hit", 1);
+  const deck = recordReview(
+    { cards: [] },
+    { term: "net", unitId: "g6-math-u1", def: "x" },
+    "hit",
+    1,
+  );
   saveDeck(store, deck);
   assert.deepEqual(loadDeck(store), deck);
 });

@@ -231,7 +231,7 @@ test("picture-sort: success text never says 'A apple' or 'A umbrella'", async ()
   });
   const { root } = await mountEngine(a);
   press(root, "Let's start");
-  for (const it of items) {
+  for (const _it of items) {
     const word = root.querySelector(".st-es-itemcard .st-es-word").textContent;
     root.querySelector('[data-drop="things"]').click();
     const fb = root.querySelector(".st-es-fb").textContent;
@@ -320,7 +320,7 @@ test("visual-match: activity.speechLang is the language cards and terms are read
     const root = freshRoot();
     const ctx = createContext({ root, activity: a, tier: "dev", onDone() {} });
     const langs = [];
-    ctx.speak = (t, o) => (langs.push(o?.lang), Promise.resolve(true));
+    ctx.speak = (_t, o) => (langs.push(o?.lang), Promise.resolve(true));
     await (await mod("engines/visual-match.js")).default.mount(ctx);
     await tick(5);
     press(root, "Start matching");

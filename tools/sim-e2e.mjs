@@ -124,7 +124,7 @@ async function travel(page, scene) {
   await page.waitForSelector(`[data-sim-go="${scene}"]`);
   await page.click(`[data-sim-go="${scene}"]`);
   await page.waitForFunction(
-    (s) =>
+    (_s) =>
       !document.querySelector(".sim-stage.is-map") && document.querySelector(`[data-sim-player]`),
     scene,
   );

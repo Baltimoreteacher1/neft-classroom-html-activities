@@ -75,7 +75,7 @@ if (noContent.length)
   );
 
 const { GAMES, defaultGameFor } = await import(pathToFileURL(join(LAB, "src/mls/games.js")).href);
-const { FAMILIES, generate } = await import(pathToFileURL(join(LAB, "src/mls/families.js")).href);
+const { FAMILIES } = await import(pathToFileURL(join(LAB, "src/mls/families.js")).href);
 const gameIds = Object.keys(GAMES);
 const hasFamily = (s) => Boolean(FAMILIES[s.familyId]);
 const missingFamilies = [...new Set(skills.filter((s) => !hasFamily(s)).map((s) => s.familyId))];
@@ -186,7 +186,7 @@ const CHROME =
   ".ml-gm-how, .ml-gm-note, .ml-gm-bar, .ml-gm-prefs, .ml-gm-roundhead, .ml-gm-done, .ml-gm-fb, .ml-gm-levelnote, .ml-gm-endlist, .ml-gm-endbtns, .ml-gm-worked, .ml-gm-promptrow .btn";
 const TIMER_WORDS =
   /\b(timer|countdown|stopwatch|seconds? left|time left|time remaining|hurry|speed bonus|leaderboard|high score|coins?|streak|avatar)\b/i;
-const BANDS = ["1-2", "3-4", "5-6"];
+const _BANDS = ["1-2", "3-4", "5-6"];
 const COMBOS = [
   ["1-2", 1],
   ["3-4", 2],

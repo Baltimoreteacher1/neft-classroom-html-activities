@@ -79,7 +79,7 @@ async function setupWl(level = "l3_4") {
 
 test("stepMentor: renders the real mentor sentence and all four chunks with a category row each", async () => {
   await withDom(async () => {
-    const wl = await setupWl();
+    const _wl = await setupWl();
     const { stepMentor } = await import("../bcpss-teachers/writing-lab/wl-steps-f.js");
     const root = document.createElement("div");
     stepMentor(root);
@@ -92,7 +92,7 @@ test("stepMentor: renders the real mentor sentence and all four chunks with a ca
 
 test("stepMentor: tapping the right category for a chunk marks it correct and updates feedback", async () => {
   await withDom(async () => {
-    const wl = await setupWl();
+    const _wl = await setupWl();
     const { stepMentor } = await import("../bcpss-teachers/writing-lab/wl-steps-f.js");
     const root = document.createElement("div");
     stepMentor(root);
@@ -109,7 +109,7 @@ test("stepMentor: tapping the right category for a chunk marks it correct and up
 
 test("stepMentor: tapping the wrong category marks it wrong, not silently accepted", async () => {
   await withDom(async () => {
-    const wl = await setupWl();
+    const _wl = await setupWl();
     const { stepMentor } = await import("../bcpss-teachers/writing-lab/wl-steps-f.js");
     const root = document.createElement("div");
     stepMentor(root);
@@ -125,7 +125,7 @@ test("stepMentor: tapping the wrong category marks it wrong, not silently accept
 
 test("stepMentor: the parallel-sentence box rejects a near-copy of the mentor sentence, in the real UI", async () => {
   await withDom(async () => {
-    const wl = await setupWl();
+    const _wl = await setupWl();
     const { stepMentor } = await import("../bcpss-teachers/writing-lab/wl-steps-f.js");
     const root = document.createElement("div");
     stepMentor(root);
@@ -142,7 +142,7 @@ test("stepMentor: the parallel-sentence box rejects a near-copy of the mentor se
 
 test("stepGym (Core, starts at combine): the real combine box checks against this unit's connectors", async () => {
   await withDom(async () => {
-    const wl = await setupWl("l3_4");
+    const _wl = await setupWl("l3_4");
     const { stepGym } = await import("../bcpss-teachers/writing-lab/wl-steps-f.js");
     const root = document.createElement("div");
     stepGym(root);
@@ -157,7 +157,7 @@ test("stepGym (Core, starts at combine): the real combine box checks against thi
 
 test("stepGym (Stretch, starts past combine): shows a real seeded starting sentence, not a blank combine box", async () => {
   await withDom(async () => {
-    const wl = await setupWl("l5_6");
+    const _wl = await setupWl("l5_6");
     const { stepGym } = await import("../bcpss-teachers/writing-lab/wl-steps-f.js");
     const root = document.createElement("div");
     stepGym(root);

@@ -111,7 +111,7 @@ function play(index) {
 // Level 1: deliveries, with the two classic slips.
 {
   const g = play(0);
-  const { act, last, w } = g;
+  const { act, last } = g;
   const go = (p) => act({ type: "travel", x: p.x, y: p.y });
   go(P(2, 3));
   act({ type: "deliver", at: P(2, 3) });

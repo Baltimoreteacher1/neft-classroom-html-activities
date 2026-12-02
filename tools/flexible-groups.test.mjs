@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import registry from "../shared/flags/registry.js";
 import {
   dominantTag,
   moveSeat,
@@ -8,6 +7,7 @@ import {
   stationCardsHtml,
   suggestGroups,
 } from "../shared/bcpss/flexible-groups.mjs";
+import registry from "../shared/flags/registry.js";
 
 test("flag: bcpss_flexible_groups ships dark (default false)", () => {
   const flag = registry.flags.find((f) => f.key === "bcpss_flexible_groups");
@@ -70,7 +70,10 @@ test("suggestGroups: seats are numbered by paste order only, never a name or sto
   const attempts = [{ items: [] }, { items: [] }];
   const groups = suggestGroups(attempts);
   const allSeats = groups.flatMap((g) => g.seats);
-  assert.deepEqual([...allSeats].sort((a, b) => a - b), [1, 2]);
+  assert.deepEqual(
+    [...allSeats].sort((a, b) => a - b),
+    [1, 2],
+  );
   for (const g of groups) assert.ok(!("name" in g));
 });
 
@@ -99,7 +102,7 @@ test("stationCardsHtml: one card per group, seats shown, never a script or exter
 });
 
 test("stationCardsHtml: user-supplied reason text is escaped (XSS negative control)", () => {
-  const html = stationCardsHtml([{ reason: '<img src=x onerror=alert(1)>', seats: [1] }], "Unit");
+  const html = stationCardsHtml([{ reason: "<img src=x onerror=alert(1)>", seats: [1] }], "Unit");
   assert.doesNotMatch(html, /<img/);
   assert.match(html, /&lt;img/);
 });

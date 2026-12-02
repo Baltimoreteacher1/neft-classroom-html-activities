@@ -28,7 +28,7 @@ const { ordered } = await import(join(LAB, "src/content.js"));
 const { correctAnswerText } = await import(join(LAB, "src/grade.js"));
 const { toHtml } = await import(join(LAB, "src/util.js"));
 const { missionById, MISSION_IDS } = await import(join(LAB, "src/sim/missions/index.js"));
-const { initialOrder } = await import(join(LAB, "src/items.js"));
+await import(join(LAB, "src/items.js"));
 const { sceneAlt } = await import(join(LAB, "src/early/scenes.js"));
 
 const parser = new new JSDOM("").window.DOMParser();

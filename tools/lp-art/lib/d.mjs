@@ -864,7 +864,7 @@ export function tray(x, y, w = 50, { seed = 1 } = {}) {
 }
 
 /** Bed seen from the side; mattress top at y - 52 (ground at y). Headboard on the left. */
-export function bed(x, y, w = 150, { blanket = P.teal } = {}) {
+export function bed(x, y, w = 150) {
   return g(
     contact(x + w / 2, y, w * 0.55, 5, 0.18) +
       rrect(x, y - 96, 14, 96, 4, P.woodDark) +

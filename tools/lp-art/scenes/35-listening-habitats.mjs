@@ -22,7 +22,7 @@ import {
 } from "../../../access-practice-lab/src/art/kit.js";
 import { cactus, lilyPad, reeds, rock } from "../lib/a.mjs";
 
-const f = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+const _f = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
 function desert(x, y, w, h) {
   let s = rect(

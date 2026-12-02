@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
-import registry from "../shared/flags/registry.js";
 import {
   buildCaseFile,
   caseFileEnabled,
   completedActivityTitles,
   setLocalOverride,
 } from "../shared/bcpss/case-file.mjs";
+import registry from "../shared/flags/registry.js";
 
 const dom = new JSDOM("<!doctype html><html><body></body></html>", { url: "http://localhost/" });
 globalThis.window = dom.window;
@@ -19,11 +19,19 @@ test("flag: bcpss_case_file ships dark (default false)", () => {
 
 const LESSON_ARC = [
   { phase: "Launch", focus: "Hook with a mystery word", activities: ["Mystery Math Word"] },
-  { phase: "Build words", focus: "Vocabulary", activities: ["Word Match Showdown", "Flat, Solid, or Measure?"] },
+  {
+    phase: "Build words",
+    focus: "Vocabulary",
+    activities: ["Word Match Showdown", "Flat, Solid, or Measure?"],
+  },
 ];
 
 test("completedActivityTitles: only real, actually-starred activity titles come back", () => {
-  const activities = [{ title: "Mystery Math Word" }, { title: "Word Match Showdown" }, { title: "Other" }];
+  const activities = [
+    { title: "Mystery Math Word" },
+    { title: "Word Match Showdown" },
+    { title: "Other" },
+  ];
   const titles = completedActivityTitles(activities, { 1: 3, 3: 0 });
   assert.deepEqual(titles, ["Mystery Math Word"]);
 });

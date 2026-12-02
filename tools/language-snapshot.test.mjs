@@ -6,7 +6,9 @@ test("buildSnapshotAttempt: a listening activity's rungsNeeded becomes a tagged 
   const attempt = buildSnapshotAttempt({
     unitId: "g6-math-u1",
     wida: "l3_4",
-    activities: [{ index: 1, kind: "listen_and_show", domain: "Listening", state: { rungsNeeded: [0, 1] } }],
+    activities: [
+      { index: 1, kind: "listen_and_show", domain: "Listening", state: { rungsNeeded: [0, 1] } },
+    ],
   });
   assert.equal(attempt.aid, "g6-math-u1");
   assert.equal(attempt.tier, "l3_4");
@@ -22,7 +24,12 @@ test("buildSnapshotAttempt: fadeRungs and misconceptions each become their own t
     wida: "l5_6",
     activities: [
       { index: 1, kind: "info_gap", domain: "Speaking", state: { fadeRungs: ["stem", "full"] } },
-      { index: 2, kind: "cloze", domain: "Vocabulary", state: { misconceptions: ["net sounds like red in Spanish"] } },
+      {
+        index: 2,
+        kind: "cloze",
+        domain: "Vocabulary",
+        state: { misconceptions: ["net sounds like red in Spanish"] },
+      },
     ],
   });
   const allTags = attempt.items.flatMap((i) => i.tags);

@@ -9,7 +9,7 @@
  */
 import { startRun } from "./lib/lab-e2e.mjs";
 
-const { page, context, ok, go, axe, overflow, finish } = await startRun("teacher-links-e2e");
+const { page, ok, go, axe, overflow, finish } = await startRun("teacher-links-e2e");
 const text = () => page.locator("#app").innerText();
 const shares = [];
 await page.route("**/api/class/review/share", async (route) => {

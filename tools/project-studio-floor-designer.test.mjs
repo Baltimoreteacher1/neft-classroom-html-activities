@@ -18,7 +18,7 @@ import { PROJECTS } from "../curriculum/projects/studio/projects.mjs";
 
 const room = roomOf({ a: 6, b: 4, c: 3, d: 2, f: 2, g: 1, h: 1.5 });
 let n = 0;
-const test = (name, fn) => {
+const test = (_name, fn) => {
   fn();
   n++;
 };

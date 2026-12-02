@@ -34,7 +34,7 @@ const GIRL = {
 };
 const pack = (s) => backpackShape(P.green, s);
 
-const p1 = (x, y, w, h) =>
+const p1 = (x, y, w, _h) =>
   sky(640, 400) +
   cloud(x + 140, y + 60, 0.55) +
   hills(640, y + 210, { seed: 2 }) +

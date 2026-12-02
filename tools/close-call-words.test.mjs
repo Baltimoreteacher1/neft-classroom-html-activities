@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  closeCallWordsEnabled,
   CLOSE_CALL_SETS,
+  closeCallWordsEnabled,
   scoreChoice,
   visibleCloseCallSets,
 } from "../shared/bcpss/close-call-words.mjs";

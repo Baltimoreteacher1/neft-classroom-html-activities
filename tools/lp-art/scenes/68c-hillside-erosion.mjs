@@ -19,7 +19,7 @@ import { stump } from "../lib/f.mjs";
 // clear. RIGHT: only tree stumps and bare brown soil, cut by deep grooves (gullies) where mud washed down into the
 // river, turning that part of the river brown.
 const soil = "#a8713f";
-const mud = "#9c6b3c";
+const _mud = "#9c6b3c";
 
 const leftHill = "M0 330 L0 172 C70 128 180 122 262 170 C296 190 318 236 330 330Z";
 const rightHill = "M318 330 C330 250 352 206 394 182 C470 140 572 136 640 168 V330Z";

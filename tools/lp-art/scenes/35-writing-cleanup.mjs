@@ -91,5 +91,5 @@ export default {
   h: 400,
   title:
     "Three panels: 1) a park with trash on the grass, 2) neighbors wearing gloves pick up the trash and put it in bags, 3) the clean park has new flowers and the neighbors smile.",
-  draw: () => panels(640, 400, 3, (i, x, y, w, h) => [p1, p2, p3][i](x, y, w)),
+  draw: () => panels(640, 400, 3, (i, x, y, w, _h) => [p1, p2, p3][i](x, y, w)),
 };

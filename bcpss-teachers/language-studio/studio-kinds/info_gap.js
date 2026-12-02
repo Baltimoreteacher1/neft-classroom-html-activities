@@ -204,7 +204,7 @@ export default function mount(root, ctx) {
       // checked, per side. A no-op write when Fading Frames is off (fader is noFade, rung is always
       // "full", so saving it changes nothing about the feature's behavior).
       if (fadingFramesFlag.isEnabled()) {
-        const fadeRungs = [...(saved.fadeRungs || []), fader.rung()];
+        const fadeRungs = [...(saved.fadeRungs || []), faders[idx].rung()];
         ctx.saveState({ answers, fadeRungs });
       }
     });

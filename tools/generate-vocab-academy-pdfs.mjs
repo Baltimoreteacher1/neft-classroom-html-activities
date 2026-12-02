@@ -121,7 +121,7 @@ export async function openBrowser() {
 }
 
 /** Render one standalone HTML string to a tagged PDF buffer (line numbers measured at the real 7in text width). */
-export async function htmlToPdf(browser, doc, { png = false } = {}) {
+export async function htmlToPdf(browser, doc) {
   const page = await browser.newPage({ viewport: { width: 672, height: 912 } });
   try {
     await page.emulateMedia({ media: "print" });

@@ -13,14 +13,18 @@ import { JSDOM } from "jsdom";
 import { REPO_ROOT } from "./lib/access-lab-content.mjs";
 
 const LAB = join(REPO_ROOT, "access-practice-lab");
-const dom = new JSDOM("<!doctype html><body></body>", { url: "https://thelanguagepage.com/access-practice-lab/twr" });
+const dom = new JSDOM("<!doctype html><body></body>", {
+  url: "https://thelanguagepage.com/access-practice-lab/twr",
+});
 Object.assign(globalThis, { window: dom.window, document: dom.window.document });
 const { pageDocument } = await import(join(LAB, "src/download/page.js"));
 const { toDocx } = await import(join(LAB, "src/download/docx.js"));
 const { toPdfDefinition } = await import(join(LAB, "src/download/pdf.js"));
 const { printDocumentHTML } = await import(join(LAB, "src/download/print.js"));
 const MENU = await import(join(LAB, "src/download/menu.js"));
-const { mountPageDownload, pageDownloadEligible } = await import(join(LAB, "src/download/mount.js"));
+const { mountPageDownload, pageDownloadEligible } = await import(
+  join(LAB, "src/download/mount.js")
+);
 const { documentText } = await import(join(LAB, "src/download/model.js"));
 const { toHtml } = await import(join(LAB, "src/util.js"));
 
@@ -55,36 +59,71 @@ const LESSON = `
   </section>`;
 
 test("page reader: keeps what the learner sees, leaves out controls, feedback, answers and hidden regions", () => {
-  const doc = pageDocument(page(LESSON), { meta: "Grades 3–5 · The Language Page", url: "https://thelanguagepage.com/access-practice-lab/twr", lang: "en" });
+  const doc = pageDocument(page(LESSON), {
+    meta: "Grades 3–5 · The Language Page",
+    url: "https://thelanguagepage.com/access-practice-lab/twr",
+    lang: "en",
+  });
   const text = documentText(doc);
   assert.equal(doc.title, "Because, But, So");
   assert.equal(doc.slug, "because-but-so");
-  for (const keep of ["Practice", "Finish the sentence", "Because gives a reason", "Write your own sentence", "I like pizza, but I ate salad.", "Connectors", "reason", "I used a capital letter", "cat", "sat"])
+  for (const keep of [
+    "Practice",
+    "Finish the sentence",
+    "Because gives a reason",
+    "Write your own sentence",
+    "I like pizza, but I ate salad.",
+    "Connectors",
+    "reason",
+    "I used a capital letter",
+    "cat",
+    "sat",
+  ])
     assert.ok(text.includes(keep), `kept: ${keep}`);
-  for (const drop of ["Check my answer", "Correct!", "Model answer", "Secret hidden", "decorative icon", "Home", "Print or download this page", "Start"])
+  for (const drop of [
+    "Check my answer",
+    "Correct!",
+    "Model answer",
+    "Secret hidden",
+    "decorative icon",
+    "Home",
+    "Print or download this page",
+    "Start",
+  ])
     assert.ok(!text.includes(drop), `left out: ${drop}`);
   // The title is written once, not again as a heading.
   assert.equal(doc.blocks.filter((b) => b.t === "h" && b.text === "Because, But, So").length, 0);
   // An empty answer box is ruled lines; a typed answer is kept as text.
   const labelIdx = doc.blocks.findIndex((b) => b.text === "Write your own sentence");
   assert.deepEqual(doc.blocks[labelIdx + 1], { t: "lines", n: 3 });
-  assert.ok(doc.blocks.some((b) => b.t === "table" && b.headers?.[0] === "Word" && b.rows.length === 2));
+  assert.ok(
+    doc.blocks.some((b) => b.t === "table" && b.headers?.[0] === "Word" && b.rows.length === 2),
+  );
   assert.ok(doc.blocks.some((b) => b.text?.startsWith("☒")));
 });
 
 test("page reader: refuses an empty page", () => {
-  assert.throws(() => pageDocument(page("<div hidden>nothing</div><h1>Empty</h1>")), /nothing printable/);
+  assert.throws(
+    () => pageDocument(page("<div hidden>nothing</div><h1>Empty</h1>")),
+    /nothing printable/,
+  );
 });
 
 test("the document builds a valid .docx, a pdf definition and a print view", () => {
-  const doc = pageDocument(page(LESSON), { url: "https://thelanguagepage.com/access-practice-lab/twr", lang: "es" });
+  const doc = pageDocument(page(LESSON), {
+    url: "https://thelanguagepage.com/access-practice-lab/twr",
+    lang: "es",
+  });
   const zip = toDocx(doc);
   assert.equal(String.fromCharCode(zip[0], zip[1]), "PK");
   const pdf = toPdfDefinition(doc);
   assert.equal(pdf.pageSize, "LETTER");
   assert.ok(pdf.content.length > 8);
   const flat = JSON.stringify(pdf.content);
-  assert.ok(flat.includes("Because gives a reason") && flat.includes("[x]"), "check boxes written in plain characters");
+  assert.ok(
+    flat.includes("Because gives a reason") && flat.includes("[x]"),
+    "check boxes written in plain characters",
+  );
   assert.ok(!/☐|☒|●|○/.test(flat), "no glyphs the PDF font lacks");
   const html = printDocumentHTML(doc, { origin: "https://thelanguagepage.com" });
   assert.match(html, /<h1 lang="en">Because, But, So<\/h1>/);
@@ -93,14 +132,27 @@ test("the document builds a valid .docx, a pdf definition and a print view", () 
 
 test("pdf writer covers every block the model can hold", () => {
   const doc = {
-    title: "All blocks", meta: "m", slug: "all", lang: "en", labels: { name: "Name", date: "Date", scan: "Scan" },
+    title: "All blocks",
+    meta: "m",
+    slug: "all",
+    lang: "en",
+    labels: { name: "Name", date: "Date", scan: "Scan" },
     blocks: [
-      { t: "h", text: "H" }, { t: "label", text: "L" }, { t: "note", text: "N" }, { t: "p", text: "P", strong: true },
-      { t: "script", label: "S", lines: ["a"] }, { t: "passage", title: "T", paras: ["p"] }, { t: "picture", alt: "pic", altLabel: "Picture" },
+      { t: "h", text: "H" },
+      { t: "label", text: "L" },
+      { t: "note", text: "N" },
+      { t: "p", text: "P", strong: true },
+      { t: "script", label: "S", lines: ["a"] },
+      { t: "passage", title: "T", paras: ["p"] },
+      { t: "picture", alt: "pic", altLabel: "Picture" },
       { t: "table", caption: "c", headers: ["a", "b"], rows: [["1", "2"], ["3"]] },
-      { t: "choices", items: [{ mark: "○", letter: "A", text: "x", visual: "" }] }, { t: "list", items: ["i"], box: "☐" },
-      { t: "lines", n: 2 }, { t: "help", title: "Help", note: "n", blocks: [{ t: "p", text: "inner" }] },
-      { t: "link", label: "Online", url: "https://example.org" }, { t: "pagebreak" }, { t: "honest", text: "Practice only." },
+      { t: "choices", items: [{ mark: "○", letter: "A", text: "x", visual: "" }] },
+      { t: "list", items: ["i"], box: "☐" },
+      { t: "lines", n: 2 },
+      { t: "help", title: "Help", note: "n", blocks: [{ t: "p", text: "inner" }] },
+      { t: "link", label: "Online", url: "https://example.org" },
+      { t: "pagebreak" },
+      { t: "honest", text: "Practice only." },
     ],
   };
   assert.ok(toPdfDefinition(doc).content.length > 15);
@@ -111,13 +163,17 @@ test("menu: the page kind offers Word, PDF file and Print", () => {
   const out = toHtml(MENU.downloadMenuHTML({ prefs: {}, route: {} }, "page", { id: "twr" }));
   for (const a of ["docx", "pdf-file", "pdf"]) assert.match(out, new RegExp(`data-dl="${a}"`));
   assert.match(out, /Print or download this page/);
-  const es = toHtml(MENU.downloadMenuHTML({ prefs: { lang: "es" }, route: {} }, "page", { id: "twr" }));
+  const es = toHtml(
+    MENU.downloadMenuHTML({ prefs: { lang: "es" }, route: {} }, "page", { id: "twr" }),
+  );
   assert.match(es, /Archivo PDF/);
 });
 
 test("mount: one strip under the hero; none when the page has downloads or is not a lesson page", () => {
   const ctx = { band: "3-5", prefs: {}, route: {} };
-  const root = page(LESSON.replace('<div class="dl-page"><p>Print or download this page</p></div>', ""));
+  const root = page(
+    LESSON.replace('<div class="dl-page"><p>Print or download this page</p></div>', ""),
+  );
   const strip = mountPageDownload(root, ctx, { view: "twr" });
   assert.ok(strip && root.querySelectorAll(".dl-page").length === 1);
   assert.equal(root.querySelector("header").nextElementSibling, strip, "right after the hero");
@@ -127,6 +183,20 @@ test("mount: one strip under the hero; none when the page has downloads or is no
   assert.equal(root.querySelectorAll(".dl-page").length, 1);
   const own = page(`${LESSON}<div class="dl-menu"></div>`);
   assert.equal(mountPageDownload(own, ctx, { view: "activity" }), null);
-  for (const view of ["home", "search", "passport", "games", "test", "class", "family", "speak"]) assert.equal(pageDownloadEligible({ view }), false, view);
-  for (const view of ["twr", "sentences", "newsroom", "evidence", "construction", "language-labs", "scaffold", "learn", "units", "write", "early"]) assert.equal(pageDownloadEligible({ view }), true, view);
+  for (const view of ["home", "search", "passport", "games", "test", "class", "family", "speak"])
+    assert.equal(pageDownloadEligible({ view }), false, view);
+  for (const view of [
+    "twr",
+    "sentences",
+    "newsroom",
+    "evidence",
+    "construction",
+    "language-labs",
+    "scaffold",
+    "learn",
+    "units",
+    "write",
+    "early",
+  ])
+    assert.equal(pageDownloadEligible({ view }), true, view);
 });

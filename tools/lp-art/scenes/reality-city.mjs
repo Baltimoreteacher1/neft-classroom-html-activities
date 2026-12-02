@@ -37,7 +37,7 @@ import {
 
 // Future City: a green skyline (wind turbines, solar roofs, park) and a planning card with data for the council.
 function turbine(x, y, h, o = 1) {
-  const c = haze("#ffffff", 0.0);
+  const _c = haze("#ffffff", 0.0);
   let s = path(`M${x - 3} ${y} L${x - 1.4} ${y - h} H${x + 1.4} L${x + 3} ${y}Z`, "#f3f6f9");
   const hub = [x, y - h];
   [-90, 30, 150].forEach((a) => {

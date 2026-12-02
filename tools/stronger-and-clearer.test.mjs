@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { strongerAndClearerFlag as stronger } from "../bcpss-teachers/language-studio/studio-kinds/_flags.js";
 import {
   completeSentenceCount,
   mlr1Delta,
   partnerProtocolFor,
 } from "../bcpss-teachers/writing-lab/wl-mlr1.js";
-import { strongerAndClearerFlag as stronger } from "../bcpss-teachers/language-studio/studio-kinds/_flags.js";
 
 test("completeSentenceCount: counts only sentences with a capital start and an end mark", () => {
   assert.equal(completeSentenceCount("I decomposed the shape. It has six faces."), 2);

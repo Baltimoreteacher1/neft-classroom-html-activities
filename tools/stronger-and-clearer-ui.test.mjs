@@ -51,7 +51,8 @@ test("flag ON, no draft 1 snapshot yet: renders nothing (nothing to compare agai
 
 test("flag ON with a real draft 1 and protocol: renders the protocol, the side-by-side, and live-updating counts", () => {
   setUp();
-  let now = "I decomposed the net into six rectangles because each face is flat. The area is the sum.";
+  let now =
+    "I decomposed the net into six rectangles because each face is flat. The area is the sum.";
   const panel = mlr1Panel(() => now, { stronger_and_clearer: true });
   assert.ok(panel.el, "panel must render when flag is on and a first draft exists");
   const html = panel.el.outerHTML;
@@ -65,7 +66,11 @@ test("flag ON with a real draft 1 and protocol: renders the protocol, the side-b
   now = "I did it.";
   panel.update();
   const after = panel.el.outerHTML;
-  assert.match(after, /Reason words.*0 word/, "reverting the text back to draft 1's shape should zero the delta");
+  assert.match(
+    after,
+    /Reason words.*0 word/,
+    "reverting the text back to draft 1's shape should zero the delta",
+  );
 });
 
 test("flag ON, unit with no authored protocol: says so plainly, invents nothing", () => {

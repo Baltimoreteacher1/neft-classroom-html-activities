@@ -42,7 +42,7 @@ function route(a, b) {
   return pts;
 }
 
-export async function drive({ host, u, fail, axe }) {
+export async function drive({ u, fail, axe }) {
   await u(`window.driveRoute = ${DRIVE}`);
   let at = { x: 0, y: 0 };
   const go = async (p) => {

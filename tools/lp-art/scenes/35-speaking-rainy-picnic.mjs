@@ -54,7 +54,7 @@ const BOY = {
 
 const basketItem = picnicBasket(0.9);
 
-const p1 = (x, y, w, h) =>
+const p1 = (x, y, w, _h) =>
   sky(640, 400) +
   sun(x + w - 40, y + 64, 22) +
   cloud(x + 70, y + 70, 0.5) +

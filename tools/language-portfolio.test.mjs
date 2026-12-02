@@ -41,7 +41,12 @@ test("adoptGoal negative control: no language field, or no unitId, adopts nothin
 test("recordDraft: stores the student's own text verbatim for both fields", () => {
   const store = fakeStore();
   recordDraft("g6-math-u1", "bestSentence", "I decomposed the net into six rectangles.", store);
-  recordDraft("g6-math-u1", "revisedDraft", "I decomposed the net into six rectangles because each face is flat.", store);
+  recordDraft(
+    "g6-math-u1",
+    "revisedDraft",
+    "I decomposed the net into six rectangles because each face is flat.",
+    store,
+  );
   const p = portfolioFor("g6-math-u1", store);
   assert.equal(p.bestSentence, "I decomposed the net into six rectangles.");
   assert.ok(p.revisedDraft.includes("because"));
@@ -66,7 +71,10 @@ test("growthAcrossUnits: only units with an adopted goal appear, oldest first", 
   all["g6-math-u2"].adoptedAt = 2;
   store.setItem("bcpss:language-portfolio:v1", JSON.stringify(all));
   const rows = growthAcrossUnits(store);
-  assert.deepEqual(rows.map((r) => r.unitId), ["g6-math-u1", "g6-math-u2"]);
+  assert.deepEqual(
+    rows.map((r) => r.unitId),
+    ["g6-math-u1", "g6-math-u2"],
+  );
 });
 
 test("portfolioPrintHtml: renders one real page naming the real unit title and goal, placeholders when empty", () => {
