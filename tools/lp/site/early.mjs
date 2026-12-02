@@ -8,7 +8,8 @@ const pathways = [
     grade: "Kindergarten",
     gradeEs: "Kínder",
     note: "Start with a story, a sound, or a picture. An adult can read every direction aloud.",
-    noteEs: "Empieza con un cuento, un sonido o un dibujo. Un adulto puede leer cada instrucción en voz alta.",
+    noteEs:
+      "Empieza con un cuento, un sonido o un dibujo. Un adulto puede leer cada instrucción en voz alta.",
     href: "/access-practice-lab/early?grades=K",
     start: "Open Kindergarten practice",
     startEs: "Abrir la práctica de kínder",
@@ -17,7 +18,8 @@ const pathways = [
     grade: "Grade 1",
     gradeEs: "1.º grado",
     note: "Listen, read a short line, and share an idea. Choose a little help or try on your own.",
-    noteEs: "Escucha, lee una oración corta y comparte una idea. Elige un poco de ayuda o inténtalo por tu cuenta.",
+    noteEs:
+      "Escucha, lee una oración corta y comparte una idea. Elige un poco de ayuda o inténtalo por tu cuenta.",
     href: "/access-practice-lab/early?grades=1",
     start: "Open Grade 1 practice",
     startEs: "Abrir la práctica de 1.º grado",
@@ -26,7 +28,8 @@ const pathways = [
     grade: "Grades 2–3",
     gradeEs: "Grados 2–3",
     note: "Try six guided lessons in listening, speaking, reading, writing, vocabulary, and language purposes.",
-    noteEs: "Prueba seis lecciones guiadas de escuchar, hablar, leer, escribir, vocabulario y propósitos del lenguaje.",
+    noteEs:
+      "Prueba seis lecciones guiadas de escuchar, hablar, leer, escribir, vocabulario y propósitos del lenguaje.",
     href: "/access-practice-lab/learn?grades=2-3",
     start: "Open the Grades 2–3 Learn Hub",
     startEs: "Abrir el centro de aprendizaje de 2.º–3.º",
@@ -34,12 +37,36 @@ const pathways = [
 ];
 
 const activities = [
-  ["Story Time", "Hear a short story, follow along, and tell what happened first, next, and last.", "/access-practice-lab/early/story?grades=K"],
-  ["Letters & Sounds", "Explore letter sounds and a step-by-step phonics path with audio support.", "/access-practice-lab/early/phonics?grades=K"],
-  ["Rhyme & Word Play", "Listen for rhymes, notice word parts, and grow a useful school-word collection.", "/access-practice-lab/early/rhyme?grades=1"],
-  ["Picture to Sentence", "Draw, say an idea, build a sentence, and write it when ready.", "/access-practice-lab/early/picture-writing?grades=1"],
-  ["Words for School", "Hear and practice high-use words with short examples and friendly review.", "/access-practice-lab/early/words?grades=1"],
-  ["Wonder Worlds", "Explore science, math, community, and the arts through short language missions.", "/access-practice-lab/early/discover?grades=2-3"],
+  [
+    "Story Time",
+    "Hear a short story, follow along, and tell what happened first, next, and last.",
+    "/access-practice-lab/early/story?grades=K",
+  ],
+  [
+    "Letters & Sounds",
+    "Explore letter sounds and a step-by-step phonics path with audio support.",
+    "/access-practice-lab/early/phonics?grades=K",
+  ],
+  [
+    "Rhyme & Word Play",
+    "Listen for rhymes, notice word parts, and grow a useful school-word collection.",
+    "/access-practice-lab/early/rhyme?grades=1",
+  ],
+  [
+    "Picture to Sentence",
+    "Draw, say an idea, build a sentence, and write it when ready.",
+    "/access-practice-lab/early/picture-writing?grades=1",
+  ],
+  [
+    "Words for School",
+    "Hear and practice high-use words with short examples and friendly review.",
+    "/access-practice-lab/early/words?grades=1",
+  ],
+  [
+    "Wonder Worlds",
+    "Explore science, math, community, and the arts through short language missions.",
+    "/access-practice-lab/early/discover?grades=2-3",
+  ],
 ];
 
 export const earlyHero = () => ({
@@ -54,7 +81,11 @@ export const earlyHero = () => ({
   },
   actions: [
     { href: "#choose-grade", label: { t: "Choose a grade", k: "early.choose" } },
-    { href: "/access-practice-lab/family-start?grades=K", kind: "ghost", label: { t: "Practice with a grown-up", k: "early.family" } },
+    {
+      href: "/access-practice-lab/family-start?grades=K",
+      kind: "ghost",
+      label: { t: "Practice with a grown-up", k: "early.family" },
+    },
   ],
   scene: "aud-student",
 });
