@@ -42,27 +42,27 @@
 
 /* The writing surface stays a real textarea: comfortable reading, native editing,
    intact draft recovery, and a reversible view preference without changing supports. */
-.write-studio .act-head { padding: clamp(1.4rem, 3vw, 2.5rem); background: var(--bg-subtle); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
-.write-studio .act-head h1 { max-width: 27ch; line-height: 1.16; font-size: clamp(1.9rem, 3vw, 2.85rem); }
-.write-studio .task-brief { border-top: 1px solid var(--border-strong); padding-top: 1rem; }
-.write-studio .studio-cols.is-write { gap: 1.75rem; align-items: start; }
-.write-studio .editor-panel { padding: clamp(1rem, 2.5vw, 1.75rem); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); }
-.writing-workspace-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+.write-studio .act-head { padding: clamp(0.85rem, 1.8vw, 1.2rem) clamp(1rem, 2vw, 1.45rem); background: var(--bg-subtle); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+.write-studio .act-head h1 { max-width: 34ch; line-height: 1.18; font-size: clamp(1.35rem, 2.2vw, 1.85rem); margin: 0.25rem 0 0.45rem; }
+.write-studio .task-brief { border-top: 1px solid var(--border-strong); padding-top: 0.65rem; margin-top: 0.55rem; gap: 0.75rem; }
+.write-studio .studio-cols.is-write { gap: 1.25rem; align-items: start; }
+.write-studio .editor-panel { padding: clamp(0.85rem, 1.8vw, 1.15rem); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); }
+.writing-workspace-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .65rem; }
 .writing-workspace-head h3 { margin: 0; }
-.write-studio .paper { margin-block: 1rem; border: 1px solid var(--border-strong); border-radius: 9px; overflow: hidden; background: var(--surface); }
-.write-studio .paper-head { display: flex; flex-wrap: wrap; gap: .35rem 1rem; justify-content: space-between; padding: 1rem; background: var(--bg-subtle); border-bottom: 1px solid var(--border-strong); color: var(--teal); }
-.write-studio #wrt-draft { display: block; width: 100%; min-height: 24rem; padding: 1.3rem; border: 0; border-radius: 0; background: var(--surface); font-family: var(--font); font-size: 1.125rem; line-height: 1.9; color: var(--ink); resize: vertical; }
+.write-studio .paper { margin-block: .5rem; border: 1px solid var(--border-strong); border-radius: 9px; overflow: hidden; background: var(--surface); }
+.write-studio .paper-head { display: flex; flex-wrap: wrap; gap: .25rem .85rem; justify-content: space-between; padding: .55rem .85rem; background: var(--bg-subtle); border-bottom: 1px solid var(--border-strong); color: var(--teal); font-size: .95rem; }
+.write-studio #wrt-draft { display: block; width: 100%; min-height: 13.5rem; padding: .9rem 1.05rem; border: 0; border-radius: 0; background: var(--surface); font-family: var(--font); font-size: 1.0625rem; line-height: 1.7; color: var(--ink); resize: vertical; }
 .write-studio #wrt-draft:focus-visible { outline: 3px solid var(--teal); outline-offset: -3px; box-shadow: none; }
 .write-studio .meter-bar { height: .35rem; background: var(--bg-interactive-hover); }
 .write-studio .meter-bar > span { background: var(--teal); }
 .write-studio .organizer, .write-studio .sources { border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: none; background: var(--surface); }
-.write-studio .slot textarea { background: var(--bg-subtle); line-height: 1.7; }
-.write-studio .draft-history .diff { padding: 1.25rem; background: var(--bg-canvas); border: 1px solid var(--border-strong); border-radius: 10px; line-height: 1.9; }
+.write-studio .slot textarea { background: var(--bg-subtle); line-height: 1.55; }
+.write-studio .draft-history .diff { padding: 1.1rem; background: var(--bg-canvas); border: 1px solid var(--border-strong); border-radius: 10px; line-height: 1.8; }
 .write-studio .diff ins { background: var(--teal-soft); color: var(--right); text-decoration: underline; text-decoration-style: double; text-underline-offset: 3px; }
 .write-studio .diff del { background: var(--bg-subtle); color: var(--wrong); text-decoration: line-through; }
 .write-studio.is-focused .studio-cols.is-write { display: block; max-width: 54rem; margin-inline: auto; }
 .write-studio.is-focused .studio-cols.is-write > .studio-col:first-child { display: none; }
-.write-studio.is-focused #wrt-draft { min-height: 32rem; }
+.write-studio.is-focused #wrt-draft { min-height: 24rem; }
 .cv button:focus-visible, .cv a:focus-visible, .write-studio button:focus-visible { outline: 3px solid var(--teal); outline-offset: 4px; }
 @media (min-width: 1060px) { .cv .cv-dialogue { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); } }
 @media (max-width: 600px) {

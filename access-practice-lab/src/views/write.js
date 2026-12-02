@@ -46,7 +46,7 @@ import { earlyMathPage, mathEvidenceHTML, mathTask } from "./write-from-math.js"
  * the first 12 hex of the file's sha256 (tools/access-writing-plus.test.mjs fails when it is stale), so a returning
  * learner never gets new markup with an old cached sheet.
  */
-export const WRITE_STYLES_VERSION = "1ce9eaeb3011";
+export const WRITE_STYLES_VERSION = "b521d99382cf";
 let sheet = null;
 function ensureStyles() {
   if (typeof document === "undefined") return Promise.resolve();
@@ -74,6 +74,18 @@ let S = null;
 let I = makeI18n("en"); // set at the top of render(); helpers and handlers below read it
 const bandEs = (band) => `Grados ${band.replace("-", "–")}`;
 const focusedTasks = new Set();
+const refTabs = new Map(); // task id → "sources" | "plan" | "evidence"
+function switchRefTab(taskId, tab) {
+  if (!["sources", "plan", "evidence"].includes(tab)) return;
+  refTabs.set(taskId, tab);
+  document.querySelectorAll("[data-ref-tab]").forEach((btn) => {
+    btn.setAttribute("aria-selected", String(btn.dataset.refTab === tab));
+  });
+  for (const name of ["sources", "plan", "evidence"]) {
+    const panel = document.getElementById(`wrt-ref-${name}`);
+    if (panel) panel.hidden = name !== tab;
+  }
+}
 const chosen = new Map(); // task id → stage picked before the first attempt
 const save = () => {
   if (S?.state) S.state.updatedAt = new Date().toISOString();
@@ -530,6 +542,12 @@ export async function render(ctx) {
   const nextTransfer = S.state.finishedAt && S.state.versions.length >= 2
     ? nextWritingTransfer((await loadWritingTasks()).tasks, task, S.studio, ctx.band)
     : null;
+  const evSentHTML = await evidenceSentencesHTML(I, task, { independent: S.stage === "independent" });
+  const hasEvSent = Boolean(String(evSentHTML || "").trim());
+  let activeRef = refTabs.get(task.id) || "sources";
+  if (activeRef === "evidence" && !hasEvSent) activeRef = "sources";
+  const evCount = (S.state.evidence || []).length;
+  const planFilled = task.organizer.filter((slot) => (S.state.organizer[slot.id] || "").trim()).length;
   return {
     title: task.title,
     html: html`${crumbsHTML([[I.S("Lab", "Laboratorio"), `${BASE}/?grades=${ctx.band}`], mission ? [mission.title, `${BASE}/missions/${mission.id}?grades=${ctx.band}`] : [I.S("Writing Studio", "Estudio de escritura"), `${BASE}/write?grades=${ctx.band}`], [task.title, null]])}${pathwayBannerHTML(ctx)}
@@ -556,22 +574,32 @@ export async function render(ctx) {
         ${stepperHTML(stepsFor(S.state, text, analyzed), { label: I.S("Writing steps", "Pasos de escritura") })}
         ${S.state.versions.length ? stageLockedHTML(S.stage) : stagePickerHTML(S.stage, sug)}
         <div class="studio-cols is-write">
-          <div class="studio-col">${sourcesHTML(task, S.state)}
-            <section class="panel organizer" id="wrt-plan">
-              <h3><span class="step-badge">2</span> ${I.T("Plan", "Planear")}</h3>
-              <p class="step-how">${I.T("Write short notes in each box. They do not need to be full sentences. You can plan in any language you know.", "Escribe notas cortas en cada casilla. No tienen que ser oraciones completas. Puedes planear en cualquier idioma que sepas.")}</p>
-              ${planMapHTML(I, task, S.state)}
-              <div class="slot-grid">
-                ${task.organizer.map((slot, i) => html`<label class="field slot"><span><b class="slot-n">${i + 1}</b>${slot.label}</span><textarea rows="2" data-org="${slot.id}" ${S.stage === "independent" ? "" : html`placeholder="${S.fx.hints[slot.id] || slot.hint}"`} ${IGN}>${S.state.organizer[slot.id] || ""}</textarea></label>`)}
+          <div class="studio-col wrt-ref-pane">
+            <div class="wrt-ref-tabs no-print" role="tablist" aria-label="${I.S("Sources and planning", "Fuentes y plan")}">
+              <button type="button" class="wrt-ref-tab" role="tab" id="wrt-tab-sources" data-ref-tab="sources" aria-controls="wrt-ref-sources" aria-selected="${activeRef === "sources"}">${icon("reading")} <span>${I.T("Sources", "Fuentes")}</span>${evCount ? html`<span class="wrt-tab-badge" data-ev-badge>${evCount}</span>` : ""}</button>
+              <button type="button" class="wrt-ref-tab" role="tab" id="wrt-tab-plan" data-ref-tab="plan" aria-controls="wrt-ref-plan" aria-selected="${activeRef === "plan"}">${icon("list")} <span>${I.T("Plan", "Planear")}</span><span class="wrt-tab-badge" data-plan-badge>${planFilled}/${task.organizer.length}</span></button>
+              ${hasEvSent ? html`<button type="button" class="wrt-ref-tab" role="tab" id="wrt-tab-evidence" data-ref-tab="evidence" aria-controls="wrt-ref-evidence" aria-selected="${activeRef === "evidence"}">${icon("evidence")} <span>${I.T("Evidence", "Evidencia")}</span></button>` : ""}
+            </div>
+            <div class="wrt-ref-body">
+              <div class="wrt-ref-panel" id="wrt-ref-sources" role="tabpanel" aria-labelledby="wrt-tab-sources" ${activeRef === "sources" ? "" : raw("hidden")}>${sourcesHTML(task, S.state)}</div>
+              <div class="wrt-ref-panel" id="wrt-ref-plan" role="tabpanel" aria-labelledby="wrt-tab-plan" ${activeRef === "plan" ? "" : raw("hidden")}>
+                <section class="panel organizer" id="wrt-plan">
+                  <h3><span class="step-badge">2</span> ${I.T("Plan", "Planear")}</h3>
+                  <p class="step-how">${I.T("Write short notes in each box. They do not need to be full sentences. You can plan in any language you know.", "Escribe notas cortas en cada casilla. No tienen que ser oraciones completas. Puedes planear en cualquier idioma que sepas.")}</p>
+                  ${planMapHTML(I, task, S.state)}
+                  <div class="slot-grid">
+                    ${task.organizer.map((slot, i) => html`<label class="field slot"><span><b class="slot-n">${i + 1}</b>${slot.label}</span><textarea rows="2" data-org="${slot.id}" ${S.stage === "independent" ? "" : html`placeholder="${S.fx.hints[slot.id] || slot.hint}"`} ${IGN}>${S.state.organizer[slot.id] || ""}</textarea></label>`)}
+                  </div>
+                </section>
               </div>
-            </section>
-            ${await evidenceSentencesHTML(I, task, { independent: S.stage === "independent" })}
+              ${hasEvSent ? html`<div class="wrt-ref-panel" id="wrt-ref-evidence" role="tabpanel" aria-labelledby="wrt-tab-evidence" ${activeRef === "evidence" ? "" : raw("hidden")}>${evSentHTML}</div>` : ""}
+            </div>
           </div>
-          <div class="studio-col">
+          <div class="studio-col wrt-desk-col">
 
             <section class="panel editor-panel" id="wrt-write">
               <div class="writing-workspace-head"><h3><span class="step-badge">3</span> ${I.T("Write", "Escribir")}</h3><button type="button" class="btn small" data-writing-focus aria-pressed="${focusedTasks.has(task.id)}">${focusedTasks.has(task.id) ? I.T("Show sources & plan", "Mostrar fuentes y plan") : I.T("Focus on writing", "Enfocarme en escribir")}</button></div>
-              <label class="field paper"><span class="paper-head">${I.T("Your writing", "Tu escritura")} <span class="fine">${I.T("Saved on this device as you type", "Se guarda en este dispositivo mientras escribes")}<span class="saved-stamp" data-saved-stamp role="status"></span></span></span><textarea id="wrt-draft" rows="${task.expected.paragraphs > 1 ? 16 : 11}" spellcheck="false" placeholder="${I.S("Write here. You can change it as many times as you like.", "Escribe aquí. Puedes cambiarlo todas las veces que quieras.")}" data-draft ${IGN}>
+              <label class="field paper"><span class="paper-head">${I.T("Your writing", "Tu escritura")} <span class="fine">${I.T("Saved on this device as you type", "Se guarda en este dispositivo mientras escribes")}<span class="saved-stamp" data-saved-stamp role="status"></span></span></span><textarea id="wrt-draft" rows="${task.expected.paragraphs > 1 ? 10 : 8}" spellcheck="false" placeholder="${I.S("Write here. You can change it as many times as you like.", "Escribe aquí. Puedes cambiarlo todas las veces que quieras.")}" data-draft ${IGN}>
 ${text}</textarea></label>
               <p class="meter ${wordCount(text) >= goalMin ? "is-met" : ""}"><span class="meter-bar"><span style="width:${Math.min(100, Math.round((wordCount(text) / goalMin) * 100))}%"></span></span><span class="meter-line"><span data-meter>${meterText(wordCount(text), goalMin, task.expected.maxWords)}</span>${statsLineHTML(I, text)}${cheerHTML(I, wordCount(text), goalMin)}</span></p>
               ${goalRowHTML(I, task, S.state, S.stage, text)}
@@ -583,8 +611,8 @@ ${text}</textarea></label>
                 <button type="button" class="ghost" data-read-draft>${icon("volume")} ${I.T("Read my writing to me", "Leer mi escritura en voz alta")}</button>
               </div>
             </section>
-            ${conferenceHTML(I, S.state, Boolean(text.trim()))}
             ${plan && S.stage === plan.stage ? levelSupportsHTML(I, task, plan) : supportsHTML(task)}
+            ${conferenceHTML(I, S.state, Boolean(text.trim()))}
             ${disclosure(
               "wrt-tools",
               html`${icon("tools")} ${I.T("More language tools", "Más herramientas de lenguaje")}`,
@@ -703,6 +731,11 @@ export function onInput(e, ctx) {
   } else if (t.matches("[data-org]")) {
     S.state.organizer[t.dataset.org] = t.value;
     onPlanTyped(t.dataset.org, t.value);
+    const badge = document.querySelector("[data-plan-badge]");
+    if (badge) {
+      const filled = S.task.organizer.filter((slot) => (S.state.organizer[slot.id] || "").trim()).length;
+      badge.textContent = `${filled}/${S.task.organizer.length}`;
+    }
     save();
   } else if (t.matches("[data-reflection]")) {
     S.state.reflection = t.value;
@@ -736,8 +769,9 @@ export function onChange(e, ctx) {
     S.state.checks[t.dataset.selfCheckItem] = t.checked;
     const items = checksFor(S.task, S.stage);
     const n = items.filter(([id]) => S.state.checks[id]).length;
-    const count = document.querySelector("[data-check-count]");
-    if (count) count.textContent = I.S(`${n} of ${items.length}`, `${n} de ${items.length}`);
+    document.querySelectorAll("[data-check-count]").forEach((count) => {
+      count.textContent = I.S(`${n} of ${items.length}`, `${n} de ${items.length}`);
+    });
     save();
     return;
   }
@@ -794,6 +828,22 @@ export async function onClick(e, ctx) {
   if (t.closest("[data-copy-writing]")) {
     copyOut(S.state.versions.at(-1)?.text || "");
     return true;
+  }
+  const refTab = t.closest("[data-ref-tab]");
+  if (refTab) {
+    switchRefTab(S.task.id, refTab.dataset.refTab);
+    return true;
+  }
+  const jumpRef = t.closest('a[href="#wrt-sources"], a[href="#wrt-plan"]');
+  if (jumpRef) {
+    const target = jumpRef.getAttribute("href") === "#wrt-plan" ? "plan" : "sources";
+    if (focusedTasks.has(S.task.id)) {
+      focusedTasks.delete(S.task.id);
+      refTabs.set(S.task.id, target);
+      ctx.rerender();
+    } else {
+      switchRefTab(S.task.id, target);
+    }
   }
   if (t.closest("[data-writing-focus]")) {
     if (focusedTasks.has(S.task.id)) focusedTasks.delete(S.task.id);
@@ -1228,13 +1278,16 @@ export function checklistHTML(I, task, state, stage) {
   const items = checksFor(task, stage);
   const on = state.checks || {};
   const n = items.filter(([id]) => on[id]).length;
-  return html`<fieldset class="self-check" data-self-check>
-    <legend>${icon("check")} ${I.T("Check your writing", "Revisa tu escritura")} <span class="fine" data-check-count>${I.T(`${n} of ${items.length}`, `${n} de ${items.length}`)}</span></legend>
-    <ul>
-      ${items.map(([id, en, es]) => html`<li><label><input type="checkbox" data-self-check-item="${id}" ${on[id] ? raw("checked") : ""} ${IGN} /> <span>${I.T(en, es)}</span></label></li>`)}
-    </ul>
-    <p class="fine">${I.T("Tick what you did. Then press Get feedback.", "Marca lo que hiciste. Después presiona Obtener comentarios.")}</p>
-  </fieldset>`;
+  return html`<details class="self-check-fold">
+    <summary>${icon("check")} <span>${I.T("Check your writing", "Revisa tu escritura")}</span> <span class="fine" data-check-count>${I.T(`${n} of ${items.length}`, `${n} de ${items.length}`)}</span></summary>
+    <fieldset class="self-check" data-self-check>
+      <legend class="visually-hidden">${I.T("Check your writing", "Revisa tu escritura")}</legend>
+      <ul>
+        ${items.map(([id, en, es]) => html`<li><label><input type="checkbox" data-self-check-item="${id}" ${on[id] ? raw("checked") : ""} ${IGN} /> <span>${I.T(en, es)}</span></label></li>`)}
+      </ul>
+      <p class="fine">${I.T("Tick what you did. Then press Get feedback.", "Marca lo que hiciste. Después presiona Obtener comentarios.")}</p>
+    </fieldset>
+  </details>`;
 }
 
 export function statsLineHTML(I, text) {

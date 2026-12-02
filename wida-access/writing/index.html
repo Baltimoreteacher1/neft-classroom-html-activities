@@ -822,6 +822,96 @@
         }
       }
 
+      /* ── Compact student-friendly desk layout ── */
+      .hero.compact-hero {
+        padding: 1rem 1.35rem;
+        margin-bottom: 1rem;
+      }
+      .hero.compact-hero h1 {
+        font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+        margin-bottom: 0.35rem;
+      }
+      .hero.compact-hero p {
+        font-size: 0.94rem;
+        margin-bottom: 0.45rem;
+      }
+      .studio-shell {
+        gap: 1rem;
+        align-items: start;
+      }
+      .canvas-layout {
+        gap: 1rem;
+        align-items: start;
+      }
+      .canvas-layout > .glass-panel {
+        padding: 1rem;
+        gap: 0.75rem;
+      }
+      .panel-meta {
+        padding-bottom: 0.5rem;
+        margin-bottom: 0.25rem;
+      }
+      .checklist-card {
+        padding: 0.7rem 0.85rem;
+      }
+      .checklist-grid {
+        gap: 0.4rem;
+        margin-top: 0.45rem;
+      }
+      .checklist-item {
+        padding: 0.35rem 0.55rem;
+        font-size: 0.82rem;
+      }
+      .speaking-sim-box {
+        padding: 0.75rem 0.9rem;
+        gap: 0.55rem;
+      }
+      .sim-prompt-box {
+        padding: 0.7rem 0.85rem;
+        font-size: 0.92rem;
+        line-height: 1.45;
+      }
+      .rehearsal-card {
+        padding: 0.85rem;
+        gap: 0.55rem;
+      }
+      .rehearsal-card textarea,
+      #essayInput {
+        min-height: 165px;
+        max-height: 360px;
+      }
+      .scaffold-card {
+        padding: 0.75rem 0.85rem;
+        gap: 0.5rem;
+      }
+      .rubric-box {
+        padding: 0.8rem 0.9rem;
+      }
+      @media (min-width: 1081px) {
+        .sidebar-wrapper {
+          max-height: calc(100vh - 2rem);
+          overflow-y: auto;
+          overscroll-behavior: contain;
+        }
+        .canvas-layout > .glass-panel:first-child {
+          position: sticky;
+          top: 1rem;
+          max-height: calc(100vh - 2rem);
+          overflow-y: auto;
+          overscroll-behavior: contain;
+        }
+        .canvas-layout > .glass-panel:last-child .scaffold-card {
+          max-height: 12.5rem;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+        }
+        .canvas-layout > .glass-panel:last-child .rubric-box {
+          max-height: 18rem;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+        }
+      }
+
       /* ════════════════════════════════════════════════════
          WRITING PRACTICE SUITE  (namespaced .ps-*)
          Self-contained skill-builder activities. Additive —
