@@ -35,7 +35,6 @@ The feature behind each was built so it works without the decision (local-only, 
 - The family meeting scheduler holds guardian names and emails in one JSON row with no per-family delete and no retention. Options: (a) add an expiry that drops requests older than 90 days (a handler change, no migration); (b) add a teacher-key `DELETE` for one request; (c) both. Recommendation: (c).
 - `showcase_items` deletes are soft (`state='removed'`), so a removed student submission stays in the table. Recommendation: hard delete on teacher remove.
 - Receipts for roster deletions are recorded as class-scope receipts under the roster code, because `privacy_deletion_receipt.scope_type` only allows `class` and `student` and a migration was out of scope. Optional: a migration adding `roster` as a scope type.
-||||||| parent of 383eb55f2b (feat(practice): next-step tile, repeat-mistake nudge and 5-minutes-tonight family card)
 ## D-P3a. Release Scaffold Studio to students (not flipped)
 - State: `access-practice-lab/content/scaffold/release.json` still has `studentRelease: false`. Its two pilot units need human content approval first (`tools/validate-scaffold-content.mjs` fails the build on unapproved content). Phase 3 did not change the flag.
 - Deferred with it: fading scaffolds in item practice (audit D-a). `suggestStep` in `scaffold/fading.js` has no caller and the Studio is the place it belongs, so building a second fading path now would leave two. The Quest ladder already fades for students today.
@@ -51,7 +50,6 @@ The feature behind each was built so it works without the decision (local-only, 
 ## D-P3c. Spanish drafts added in Phase 3
 - State: Spanish headings and labels on the "Your next step" tile (`class/next-step-ui.js`) and the "5 minutes tonight" card (`family/tonight.js`) are a machine-assisted draft with an `ES-REVIEW` marker. The card's talk prompt, sentence start and Spanish activity title are existing authored text (Talk Table, `es-guide.json`), which carry their own "needs native review" notes.
 - Recommendation: add both files to the next native-speaker review pass.
-||||||| parent of 28fcec6ab3 (feat(wida-studio): reports family (progress, class summary, family conference EN/ES, EL committee))
 ## D-P2C-1. Tagged PDF files from the Document Studio
 - State: the Studio now downloads a real PDF built on the device with the vendored pdfmake 0.2.20 (`doc-pdf.js`). pdfmake 0.2 writes no structure tags, so that file has selectable text, a set language and title, repeating table header rows and no orphan headings, but screen readers get no heading or table roles. The "Print or save tagged PDF" button (browser print) is the route to a tagged file, and the UI says so. Whether a given browser tags its print-to-PDF output was not checked here.
 - Options: (a) keep as is; (b) replace the vendored pdfmake with a release that writes tags (pdfmake 0.3 line) and turn tagging on, then re-run the PDF checks in `tools/access-predict-reports.test.mjs` plus a PDF/UA checker; (c) drop the downloadable PDF and keep only print.
@@ -61,7 +59,6 @@ The feature behind each was built so it works without the decision (local-only, 
 - State: the Spanish in `doc-strings-report.js` and the family sections is written for adults in the "ustedes" register of `docs/family-homework-v3/es-style-guide.md`. No native speaker has read it. Documents carry `meta.esReview: "needs_review"` and the Studio shows a notice when Spanish is selected.
 - Options: (a) a bilingual colleague reads the strings in `doc-strings-report.js` and the family sentences in `doc-strings.js` before use with families; (b) use the existing `npm run export:family-spanish-review` reviewer flow if it can take these strings.
 - Recommendation: (a) before the sheet goes home. Nothing in the product claims review.
-||||||| parent of e19cb9031f (feat(wida-studio): act and assign, recommendations, class assignment and lesson kit)
 ## D-ACT-1. Group-targeted assignment needs an audience field
 - State: the class contract (`shared/class-platform/contract.js`, `validateSettings`) stores assignments class-wide. There is no audience, group or student field on an assignment. The only per-student setting is `support` (A/B/C starting stage per domain), which is a new fact about each student held on the class server.
 - What shipped: the Act view assigns to the whole class and says so in the confirmation. Group kits are printed or shared separately; the teacher tells the group which activities are theirs.
