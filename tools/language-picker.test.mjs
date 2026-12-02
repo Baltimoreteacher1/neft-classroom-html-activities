@@ -55,7 +55,7 @@ test("the page embeds exactly the live languages, ahead of prefs.js", () => {
     ["es"],
   );
   assert.ok(html.indexOf('id="lp-languages"') < html.indexOf("prefs.js"));
-  assert.match(html, /<html lang="en" dir="ltr">/);
+  assert.match(html, /<html lang="en" dir="ltr"[ >]/);
 });
 
 test("hreflang links list English, each live language and x-default; noindex pages list none", () => {

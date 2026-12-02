@@ -159,6 +159,7 @@ function footer() {
       ])}
     </div>
     <p class="signals-line">${signalsToggle()} <a href="/about/privacy/#activity-counts" data-i18n="footer.counts">How activity is counted</a></p>
+    <p class="muted" data-draft-note hidden data-i18n="display.draftNote">Interface text in this language is a draft awaiting review by a native speaker.</p>
     <p class="disclaimer" data-disclaimer><span data-i18n="disclaimer">${DISCLAIMER}</span> <span data-i18n="footer.powered">Powered by EduWonderLab</span>.</p>
   </div>
 </footer>`;
@@ -235,8 +236,8 @@ ${readFont}
 ${hreflang}
 <link rel="stylesheet" href="/lp/assets/a11y-profile.css?v=${v.profileCss}">
 <link rel="stylesheet" href="/lp/assets/site.css?v=${v.css}">
-<script type="application/json" id="lp-languages">${raw(jsonBlock(languages))}</script>
 <script src="/lp/assets/a11y-profile.js?v=${v.profile}"></script>
+<script type="application/json" id="lp-languages">${raw(jsonBlock(languages))}</script>
 <script src="/lp/assets/prefs.js?v=${v.prefs}"></script>
 <script type="module" src="/lp/assets/site.js?v=${v.site}"></script>
 <script type="module" src="/shared/signals/client.js"></script>
