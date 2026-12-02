@@ -1,10 +1,11 @@
 // Small-sample, distribution-free analyses for ACCESS proficiency levels. These routines never mix
 // assessment versions and keep student-level pairs intact. The sign test is exact under independent
 // students; ties are reported and excluded from its test statistic.
-import { ASSESSMENTS, levelComparable } from "./rules.js";
+import { ASSESSMENTS, levelComparable, scaleComparable } from "./rules.js";
 import { recordsOf } from "./records.js";
 
 const round = (n, places = 3) => Number(n.toFixed(places));
+const hasScale = (rec) => ["Listening", "Speaking", "Reading", "Writing"].some((d) => Number.isFinite(rec.domains?.[d]?.scale));
 
 export function describe(values) {
   const a = values.filter(Number.isFinite).sort((x, y) => x - y);
@@ -77,26 +78,41 @@ export function consecutiveYearStudents(students) {
   return n;
 }
 
-/** Adjacent-year official pairs on the same assessment and level scale only. */
-export function adjacentYearPairs(students) {
+/**
+ * Adjacent-year official pairs on the same assessment. measure "level" (default) keeps the strict rule that
+ * proficiency levels are only compared at the same tested grade. measure "scale" pairs students across grades
+ * because WIDA's scale scores sit on one vertical scale within a scale version (the 2025-26 reset still separates
+ * eras), and only when both results carry a reported scale score for at least one domain.
+ */
+export function adjacentYearPairs(students, { measure = "level" } = {}) {
+  const scale = measure === "scale";
   const pairs = new Map();
   for (const student of students) {
     const rows = recordsOf(student).filter((r) => ASSESSMENTS[r.assessmentType]?.kind === "annual");
     for (const to of rows) {
       const fromYear = rows.find((r) => r.assessmentType === to.assessmentType && nextSchoolYear(r.academicYear) === to.academicYear);
-      if (!fromYear || !levelComparable(fromYear, to)) continue;
-      const key = `${to.assessmentType}|${fromYear.academicYear}|${to.academicYear}|${to.grade}`;
+      if (!fromYear) continue;
+      if (scale ? !(scaleComparable(fromYear, to) && hasScale(fromYear) && hasScale(to)) : !levelComparable(fromYear, to)) continue;
+      const key = scale ? `${to.assessmentType}|${fromYear.academicYear}|${to.academicYear}|scale` : `${to.assessmentType}|${fromYear.academicYear}|${to.academicYear}|${to.grade}`;
       if (!pairs.has(key))
         pairs.set(key, {
           key,
           type: to.assessmentType,
           from: fromYear.academicYear,
           to: to.academicYear,
-          grade: to.grade,
+          grade: scale ? null : to.grade,
+          measure: scale ? "scale" : "level",
+          unit: scale ? "scale points" : "levels",
           rows: [],
         });
       pairs.get(key).rows.push({ student, from: fromYear, to });
     }
   }
   return [...pairs.values()].sort((a, b) => b.to.localeCompare(a.to) || b.rows.length - a.rows.length);
+}
+
+/** The pairs the Deeper tools use: scale-score pairs when any exist, otherwise same-grade level pairs. */
+export function bestYearPairs(students) {
+  const scale = adjacentYearPairs(students, { measure: "scale" });
+  return scale.length ? scale : adjacentYearPairs(students);
 }

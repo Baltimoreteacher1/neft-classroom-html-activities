@@ -2,6 +2,7 @@
 // keyboard-accessible sections plus Import data (opened from the header), and the shared context every view
 // reads. `?demo=1` opens the synthetic demo and `?tab=<id>` a section, so the Teacher Hub can link straight in.
 import { domainEvidence } from "./bottleneck.js";
+import { seedDemoState } from "./demo-seed.js";
 import { demoClass, demoTrainingCohort } from "./demo.js";
 import { CLASS_DATA_DEST, CLASS_DATA_TABS } from "./cd-tabs.js";
 import { installClassData } from "./cd-ws.js";
@@ -144,6 +145,7 @@ function load() {
     Object.assign(ws, { students, byKey, validations: validateAll(byKey), today: new Date() });
   }
   ws.state = loadState(ws.mode);
+  if (ws.mode === "demo") ws.state = seedDemoState(ws.state, ws.students, ws.today);
   installClassData(ws);
   if (!ws.students.some((s) => s.id === ws.selected)) ws.selected = ws.students[0]?.id || null;
   const fc = new Map();

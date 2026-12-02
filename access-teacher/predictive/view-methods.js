@@ -4,6 +4,7 @@
 // registries (source-registry.js, rules.js, cut-tables.js); nothing here is generated or estimated.
 import { CUT_STATUS } from "./cut-tables.js";
 import { h, table } from "./dom.js";
+import { EXPLAINERS, explainButton } from "./explainers.js";
 import { eligibilityTable, summaryFromValidation } from "./model-eligibility.js";
 import { NEW_CUTS_YEAR, RULES_VERSION, SCALE_RESET_YEAR } from "./rules.js";
 import { READ_DEPTH, SOURCE_REGISTRY, SOURCE_REGISTRY_VERSION } from "./source-registry.js";
@@ -126,6 +127,13 @@ export function renderMethods(ws) {
         "You do not pick a statistical method. The Studio shows the strongest analysis the evidence supports and says why it stopped there.",
       ),
       table("The four analysis modes", ["Mode", "What it needs", "What you get"], MODES),
+    ),
+    h(
+      "section",
+      { class: "pi-card", "data-testid": "explainer-guide" },
+      heading(3, "Plain-language guides to the statistics"),
+      h("p", { class: "fine" }, "Each one opens a short picture and explanation. The same buttons appear next to the results they explain."),
+      h("div", { class: "pi-ex-row" }, Object.entries(EXPLAINERS).map(([id, e]) => explainButton(id, { label: e.title }))),
     ),
     h(
       "section",

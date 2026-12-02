@@ -1,4 +1,5 @@
 // Forecast Overview: per student, each domain and the reported overall level.
+import { explainButton } from "./explainers.js";
 import { adv, fmt1, h, pct, table, tip } from "./dom.js";
 import { forecastDumbbell } from "./charts.js";
 import { SERIES_KEYS } from "./forecast.js";
@@ -226,6 +227,7 @@ export function renderForecastTable(ws) {
         "A forecast is the level a model expects next year, with a range it is 80% likely to fall in. It is shown only when the model was tested on students it never saw and passed.",
       ),
     ),
+    h("div", { class: "pi-ex-row" }, explainButton("next-year-range", { label: "How to read the ranges" }), explainButton("margin-of-error", { label: "Margin of error vs forecast range" })),
     h(
       "p",
       { class: "lead" },

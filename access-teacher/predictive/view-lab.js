@@ -2,7 +2,8 @@
 // what to try, how sure to be). A card grid opens one tool at a time. The maths lives in lab-stats.js and lab-model.js;
 // this file only draws it. Data stays on this device and every result is exploratory: it describes this class and
 // never says why a score moved.
-import { adjacentYearPairs, consecutiveYearStudents } from "./analysis.js";
+import { explainButton } from "./explainers.js";
+import { adjacentYearPairs, bestYearPairs, consecutiveYearStudents } from "./analysis.js";
 import { h, table } from "./dom.js";
 import { classSummary } from "./interpret.js";
 import {
@@ -21,7 +22,8 @@ import { emptyState, heading } from "./view-common.js";
 const cohortKey = (g) => `${g.type}|${g.year}|${g.levelVersion}|${g.grade ?? "unrecorded"}`;
 const cohortText = (g) =>
   `${g.type.replaceAll("_", " ")} · ${g.year} · grade ${g.grade ?? "not recorded"} · ${g.records.length} students`;
-const pct = (v) => `${Math.max(0, Math.min(100, ((v - 1) / 5) * 100)).toFixed(1)}%`;
+const pct = (v, lo = 1, hi = 6) => `${Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100)).toFixed(1)}%`;
+const shown = (v, m) => (m === "scale" ? String(Math.round(v)) : v.toFixed(1));
 
 const TOOLS = [
   {
@@ -228,6 +230,8 @@ function unusualView(ws, cohort) {
   ];
 }
 
+const LAB_EXPLAINER = { groups: "look-alike", together: "move-together", unusual: "unusual-skill", speed: "growth-speed", project: "next-year-range", compare: "group-gap" };
+
 function speedView(ws, pair, domain) {
   const m = speedModel(pair, domain);
   const max = m.ok ? Math.max(1, ...m.rows.map((r) => Math.abs(r.change))) : 1;
@@ -239,8 +243,10 @@ function speedView(ws, pair, domain) {
     );
   return [
     answer(m, [
-      "For each student we take this year's level minus last year's. 'Usual' is the middle change in your class. Students far above or below the middle, compared with how much the class normally varies, are called faster or slower.",
-      "Behind the scenes: robust z-scores on matched year-to-year changes within one assessment and level scale.",
+      (pair.measure === "scale"
+        ? "For each student we take this year's scale score minus last year's. Scale scores sit on one scale across grades, so a student moving up a grade is still comparable. 'Usual' is the middle change in your class."
+        : "For each student we take this year's level minus last year's. 'Usual' is the middle change in your class.") + " Students far above or below the middle, compared with how much the class normally varies, are called faster or slower.",
+      `Behind the scenes: robust z-scores on matched year-to-year changes in ${pair.measure === "scale" ? "scale scores" : "levels"} within one assessment and scale version.`,
     ]),
     m.ok
       ? h(
@@ -252,7 +258,7 @@ function speedView(ws, pair, domain) {
             ["Student", "Change", "", "Compared with the class"],
             m.rows.map((r) => [
               r.name,
-              `${r.change > 0 ? "+" : ""}${r.change.toFixed(1)}`,
+              `${r.change > 0 ? "+" : ""}${shown(r.change, m.measure)}`,
               bar(r),
               r.band,
             ]),
@@ -262,25 +268,26 @@ function speedView(ws, pair, domain) {
   ];
 }
 
-function projectView(ws, domain) {
-  const m = projectionModel(ws.students, domain);
+function projectView(ws, domain, measure) {
+  const m = projectionModel(ws.students, domain, measure);
+  const fmt = (v) => shown(v, measure);
   const range = (r) =>
     h(
       "span",
       {
         class: "pi-lab-range",
         role: "img",
-        "aria-label": `${r.lo.toFixed(1)} to ${r.hi.toFixed(1)}`,
+        "aria-label": `${fmt(r.lo)} to ${fmt(r.hi)}`,
       },
       h("span", {
         class: "pi-lab-span",
-        style: `left:${pct(r.lo)};width:calc(${pct(r.hi)} - ${pct(r.lo)})`,
+        style: `left:${pct(r.lo, m.lo0, m.hi0)};width:calc(${pct(r.hi, m.lo0, m.hi0)} - ${pct(r.lo, m.lo0, m.hi0)})`,
       }),
-      h("span", { class: "pi-lab-dot", style: `left:${pct(r.predicted)}` }),
+      h("span", { class: "pi-lab-dot", style: `left:${pct(r.predicted, m.lo0, m.hi0)}` }),
     );
   return [
     answer(m, [
-      "We looked at every student in your class who has results in two school years in a row, and drew the straight line that best links last year's level to this year's. We then used that line to project forward.",
+      `We looked at every student in your class who has results in two school years in a row, and drew the straight line that best links last year's ${measure === "scale" ? "scale score" : "level"} to this year's. We then used that line to project forward.`,
       "To set the range honestly we left each student out in turn, predicted them from everyone else, and measured how far off we were. About 8 in 10 students should land inside the range.",
       "Behind the scenes: least-squares line with leave-one-out split-conformal prediction intervals, compared with the 'no change' baseline.",
     ]),
@@ -291,12 +298,12 @@ function projectView(ws, domain) {
           h("h3", {}, `${domain} projection`),
           table(
             `${domain} projection for next year`,
-            ["Student", "Now", "Next year", "Likely range (1 to 6)", ""],
+            ["Student", "Now", "Next year", `Likely range (${measure === "scale" ? "scale points" : "1 to 6"})`, ""],
             m.rows.map((r) => [
               r.name,
-              r.now.toFixed(1),
-              `${r.predicted.toFixed(1)} (${r.year})`,
-              `${r.lo.toFixed(1)} to ${r.hi.toFixed(1)}`,
+              fmt(r.now),
+              `${fmt(r.predicted)} (${r.year})`,
+              `${fmt(r.lo)} to ${fmt(r.hi)}`,
               range(r),
             ]),
           ),
@@ -365,7 +372,8 @@ export function renderLab(ws) {
   const cohorts = classSummary(ws.students).groups.filter(
     (g) => ASSESSMENTS[g.type]?.kind === "annual",
   );
-  const pairs = adjacentYearPairs(ws.students);
+  const pairs = bestYearPairs(ws.students);
+  const projMeasure = adjacentYearPairs(ws.students, { measure: "scale" }).length ? "scale" : "level";
   const head = [
     heading(2, "Deeper tools"),
     h(
@@ -413,6 +421,7 @@ export function renderLab(ws) {
     back,
     h("h3", { class: "pi-lab-title" }, open.title),
     h("p", { class: "pi-lab-ask" }, open.ask),
+    LAB_EXPLAINER[open.id] ? explainButton(LAB_EXPLAINER[open.id], { label: "What does this mean?" }) : null,
   );
   const controls = [];
   let body;
@@ -484,7 +493,7 @@ export function renderLab(ws) {
         (v) => ((ws.sub.labDomain = v), ws.rerender()),
       ),
     );
-    body = projectView(ws, domain);
+    body = projectView(ws, domain, projMeasure);
   }
   queueMicrotask(() => {
     const id = ws.sub.labFocus;

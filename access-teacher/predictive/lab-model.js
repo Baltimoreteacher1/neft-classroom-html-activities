@@ -18,7 +18,9 @@ import { recordsOf } from "./records.js";
 import { ASSESSMENTS, DOMAINS } from "./rules.js";
 
 export const nameOf = (st) => st.name || st.alias || st.id;
-const level = (rec, d) => rec.domains[d].level;
+const level = (rec, d, m = "level") => (m === "scale" ? rec.domains[d].scale : rec.domains[d].level);
+const unitOf = (m) => (m === "scale" ? "scale points" : "levels");
+const amount = (n, m) => (m === "scale" ? String(Math.round(n)) : round(n, 1).toFixed(1));
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const lvl = (n) => round(n, 1).toFixed(1);
 const list = (a) =>
@@ -204,7 +206,7 @@ export function speedModel(pair, domain) {
   const changes = pair.rows
     .map(({ student, from, to }) => ({
       name: nameOf(student),
-      change: level(to, domain) - level(from, domain),
+      change: level(to, domain, pair.measure) - level(from, domain, pair.measure),
     }))
     .filter((r) => Number.isFinite(r.change));
   if (changes.length < 6) return tooFew(6, changes.length, "scores in both years");
@@ -212,7 +214,7 @@ export function speedModel(pair, domain) {
   const rows = changes
     .map((c, i) => ({
       ...c,
-      change: round(c.change, 1),
+      change: round(c.change, pair.measure === "scale" ? 0 : 1),
       band: GROWTH_BANDS.find(([cut]) => z[i] >= cut)[1],
       z: round(z[i], 1),
     }))
@@ -224,10 +226,12 @@ export function speedModel(pair, domain) {
     n: rows.length,
     typical: round(center, 1),
     spread: round(scale, 1),
+    measure: pair.measure,
+    unit: unitOf(pair.measure),
     rows,
     slower,
     faster,
-    headline: `The usual ${domain} change was ${center >= 0 ? "+" : ""}${lvl(center)} levels from ${pair.from} to ${pair.to}.`,
+    headline: `The usual ${domain} change was ${center >= 0 ? "+" : ""}${amount(center, pair.measure)} ${unitOf(pair.measure)} from ${pair.from} to ${pair.to}.`,
     plain: scale
       ? `${plural(faster.length, "student")} grew faster than usual and ${plural(slower.length, "student")} grew slower. "Usual" means the middle of this class, not a state or national target.`
       : "Everyone changed by about the same amount, so no one stands out.",
@@ -239,14 +243,15 @@ export function speedModel(pair, domain) {
 }
 
 // 5. Next-year projection ----------------------------------------------------------------------------------------
-export function projectionModel(students, domain) {
-  const pairs = adjacentYearPairs(students);
+export function projectionModel(students, domain, measure = "level") {
+  const pairs = adjacentYearPairs(students, { measure });
+  const [lo0, hi0] = measure === "scale" ? [100, 600] : [1, 6];
   const xs = [];
   const ys = [];
   for (const p of pairs)
     for (const { from, to } of p.rows) {
-      const a = level(from, domain);
-      const b = level(to, domain);
+      const a = level(from, domain, measure);
+      const b = level(to, domain, measure);
       if (Number.isFinite(a) && Number.isFinite(b)) (xs.push(a), ys.push(b));
     }
   const line = projectionLine(xs, ys);
@@ -261,12 +266,13 @@ export function projectionModel(students, domain) {
       };
     return tooFew(6, xs.length, "scores in two school years in a row");
   }
-  const clamp = (v) => Math.min(6, Math.max(1, v));
+  const clamp = (v) => Math.min(hi0, Math.max(lo0, v));
+  const dp = measure === "scale" ? 0 : 1;
   const rows = [];
   for (const st of students) {
     const annual = recordsOf(st).filter((r) => ASSESSMENTS[r.assessmentType]?.kind === "annual");
     const last = annual.at(-1);
-    if (!last || !Number.isFinite(level(last, domain))) continue;
+    if (!last || !Number.isFinite(level(last, domain, measure))) continue;
     if (
       annual.some(
         (r) =>
@@ -275,15 +281,15 @@ export function projectionModel(students, domain) {
       )
     )
       continue;
-    const now = level(last, domain);
+    const now = level(last, domain, measure);
     const guess = line.predict(now);
     rows.push({
       name: nameOf(st),
       year: nextSchoolYear(last.academicYear),
-      now: round(now, 1),
-      predicted: round(clamp(guess), 1),
-      lo: round(clamp(guess - line.half), 1),
-      hi: round(clamp(guess + line.half), 1),
+      now: round(now, dp),
+      predicted: round(clamp(guess), dp),
+      lo: round(clamp(guess - line.half), dp),
+      hi: round(clamp(guess + line.half), dp),
     });
   }
   rows.sort((a, b) => a.predicted - b.predicted || a.name.localeCompare(b.name));
@@ -291,15 +297,19 @@ export function projectionModel(students, domain) {
   return {
     ok: true,
     n: line.n,
-    half: round(line.half, 1),
-    typicalMiss: round(line.typicalMiss, 2),
-    naiveMiss: round(line.naiveMiss, 2),
+    half: round(line.half, dp),
+    typicalMiss: round(line.typicalMiss, measure === "scale" ? 1 : 2),
+    naiveMiss: round(line.naiveMiss, measure === "scale" ? 1 : 2),
+    measure,
+    unit: unitOf(measure),
+    lo0,
+    hi0,
     better,
     rows,
     headline: rows.length
       ? `${plural(rows.length, "student")} ${rows.length === 1 ? "has" : "have"} a ${domain} projection for next year.`
       : "Everyone with a result already has the next year's result too.",
-    plain: `This looks at how ${line.n} past year-to-year steps in your class turned out, then projects forward. About 8 in 10 students should land inside the range shown. Typical miss: ${lvl(line.typicalMiss)} levels.`,
+    plain: `This looks at how ${line.n} past year-to-year steps in your class turned out, then projects forward. About 8 in 10 students should land inside the range shown. Typical miss: ${amount(line.typicalMiss, measure)} ${unitOf(measure)}.`,
     act: "Use the low end of the range to spot students who may need support early, and the range as a conversation starter, never as a promise.",
     sure: better
       ? "Reasonably sure of the range: it beat simply assuming no change when we tested it on your own students."
@@ -312,7 +322,7 @@ export function compareModel(pair, domain, picked) {
   const all = pair.rows
     .map(({ student, from, to }) => ({
       name: nameOf(student),
-      change: level(to, domain) - level(from, domain),
+      change: level(to, domain, pair.measure) - level(from, domain, pair.measure),
     }))
     .filter((r) => Number.isFinite(r.change));
   const chosen = new Set(picked);
@@ -339,7 +349,9 @@ export function compareModel(pair, domain, picked) {
     exact: t.exact,
     delta: round(t.delta, 2),
     clear,
-    headline: `The group grew ${lvl(Math.abs(t.diff))} levels ${more ? "more" : "less"} than the others, on average.`,
+    measure: pair.measure,
+    unit: unitOf(pair.measure),
+    headline: `The group grew ${amount(Math.abs(t.diff), pair.measure)} ${unitOf(pair.measure)} ${more ? "more" : "less"} than the others, on average.`,
     plain: clear
       ? `A gap this big showed up in ${per100} of 100 random shuffles of the class, so it is probably not luck.`
       : `A gap this big showed up in ${per100} of 100 random shuffles of the class, so it could easily be luck.`,

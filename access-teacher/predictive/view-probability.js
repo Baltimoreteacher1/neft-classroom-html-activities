@@ -1,5 +1,6 @@
 // ACCESS Probability Center: teacher-defined targets (planning goals, stored on this device and kept
 // separate from official criteria), a target attainment matrix, and the recorded exit criterion.
+import { explainButton } from "./explainers.js";
 import { parseLevel } from "../../access-practice-lab/src/lang/official-scores.js";
 import { meetsCriterion, policyFor } from "../../access-practice-lab/src/predict/policy.js";
 import { fmt1, h, pct, table, tip } from "./dom.js";
@@ -194,6 +195,7 @@ export function renderProbability(ws) {
     ),
     targetsForm(ws),
     h("h3", {}, "Target attainment matrix"),
+    explainButton("chance-of-target", { label: "What is the chance?" }),
     matrix(ws),
     exitCard(ws),
   );

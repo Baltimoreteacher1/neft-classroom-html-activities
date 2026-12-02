@@ -1,6 +1,7 @@
 // Validation Center: what the engine's held-out validation found for each series and scale era, the
 // model registry (implemented and not implemented), and the criteria a model must meet. With a single
 // class this will usually say "insufficient data" — that is the correct answer, not a malfunction.
+import { explainButton } from "./explainers.js";
 import { MODEL_REGISTRY, MODELS_VERSION } from "../../access-practice-lab/src/predict/models.js";
 import {
   VALIDATION_CONFIG,
@@ -127,6 +128,7 @@ export function renderValidation(ws) {
     h("div", { class: "pi-field" }, h("label", { for: "pi-val-key" }, "Series"), keySel),
     out,
     h("h3", {}, "Criteria a model must meet"),
+    h("div", { class: "pi-ex-row" }, explainButton("forecast-checked", { label: "Do forecasts come true?" }), explainButton("beats-guess", { label: "Beating a simple guess" })),
     h(
       "ul",
       {},

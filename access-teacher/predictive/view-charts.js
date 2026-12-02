@@ -2,6 +2,7 @@
 // students on the same report version), how is each student trending (lines never cross the scale reset),
 // where might a student land (only when a model passed validation), and how far a goal is. Missing values are
 // shown as gaps. Groups under ten are not drawn.
+import { explainButton } from "./explainers.js";
 import { distributionFigure, fanFigure, goalProgressFigure, MIN_GROUP, smallMultiplesFigure } from "./charts3.js";
 import { h } from "./dom.js";
 import { classSummary } from "./interpret.js";
@@ -29,6 +30,7 @@ function distribution(ws) {
     "section",
     { class: "pi-card" },
     heading(3, "Class spread"),
+    explainButton("middle-half"),
     h("label", { for: "piChartGroup" }, "Report version to chart: "),
     sel,
     distributionFigure({ groups }),
@@ -60,6 +62,7 @@ function fan(ws) {
     "section",
     { class: "pi-card", "data-testid": "fan-card" },
     heading(3, `Where might ${st.name}'s Overall level land?`),
+    explainButton("next-year-range"),
     f.status === "validated" && f.numbers
       ? fanFigure({ history, forecast: { year: f.targetYear, mean: f.numbers.expected, sd: f.numbers.sd } })
       : h("p", { class: "pi-note", role: "note", "data-testid": "no-fan" }, `No forecast is drawn. ${f.plain || "There is not enough comparable past data to test a model."}`),

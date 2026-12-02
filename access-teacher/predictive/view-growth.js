@@ -1,5 +1,6 @@
 // Domain Growth Lab: one longitudinal chart per domain and the reported overall level, each with a data
 // table. Forecast points and uncertainty bands appear only for validated forecasts.
+import { explainButton } from "./explainers.js";
 import { echartsDomainPanel, growthChart } from "./charts.js";
 import { DOMAIN_CLASS, domainIcon, evidenceKey } from "./domain-style.js";
 import { comparableSteps } from "./interpret.js";
@@ -202,6 +203,7 @@ function changePanel(st) {
     "section",
     { "aria-labelledby": "piChangeT" },
     h("h3", { id: "piChangeT" }, `Change: ${assessmentLabel(last.from, ASSESSMENTS)} to ${assessmentLabel(last.to, ASSESSMENTS)}`),
+    h("div", { class: "pi-ex-row" }, explainButton("real-change", { label: "Is this change real?" }), explainButton("margin-of-error", { label: "What is a margin of error?" })),
     last.levelsComparable || last.scalesComparable
       ? table(
           "Observed change between comparable results",

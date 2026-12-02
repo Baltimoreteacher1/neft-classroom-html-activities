@@ -1,7 +1,8 @@
 // Teacher-facing statistical tools. Summaries use one reported cohort; comparisons preserve matched
 // student pairs and only join adjacent official results on the same proficiency scale.
+import { explainButton } from "./explainers.js";
 import { classSummary } from "./interpret.js";
-import { adjacentYearPairs, consecutiveYearStudents, describe, pairedSummary } from "./analysis.js";
+import { bestYearPairs, consecutiveYearStudents, describe, pairedSummary } from "./analysis.js";
 import { ASSESSMENTS, DOMAINS } from "./rules.js";
 import { h, table } from "./dom.js";
 import { emptyState, heading } from "./view-common.js";
@@ -68,6 +69,7 @@ function distributionPanel(ws, cohorts) {
   });
   return h("section", { class: "pi-card", "aria-labelledby": "piAnalysisDistribution" },
     h("h3", { id: "piAnalysisDistribution" }, "Describe one comparable cohort"),
+    explainButton("middle-half"),
     h("p", { class: "fine" }, "This view uses the same assessment, report year, cut-score version and tested grade for every student. It reports each student's latest official result in that cohort."),
     selectField("piAnalysisCohort", "Cohort", choices, current, (v) => { ws.sub.analysisCohort = v; ws.rerender(); }),
     table("Descriptive statistics for reported proficiency levels", ["Score", "n", "Median", "Middle half (Q1–Q3)", "Range", "Mean*", "SD*", "Missing"], rows),
@@ -86,6 +88,7 @@ function comparisonPanel(ws, cohorts) {
   const summary = pairedSummary(diffs);
   return h("section", { class: "pi-card", "aria-labelledby": "piAnalysisCompare" },
     h("h3", { id: "piAnalysisCompare" }, "Compare two domains within students"),
+    explainButton("paired-difference"),
     h("p", { class: "fine" }, "Every difference is paired within one student's same report. Positive means the first domain is higher."),
     h("div", { class: "pi-analysis-controls" },
       selectField("piAnalysisA", "First domain", DOMAINS.map((d) => [d, d]), a, (v) => { ws.sub.analysisA = v; ws.rerender(); }),
@@ -98,25 +101,27 @@ function comparisonPanel(ws, cohorts) {
 }
 
 function growthPanel(ws) {
-  const pairs = adjacentYearPairs(ws.students);
+  const pairs = bestYearPairs(ws.students);
   if (!pairs.length) {
     const n = consecutiveYearStudents(ws.students);
     return h("section", { class: "pi-card", "data-growth-refusal": "true" }, h("h3", {}, "Year-to-year change"), h("p", { class: "pi-note" }, n ? `${n} student${n === 1 ? " has" : "s have"} results in consecutive years, but at different tested grades. WIDA proficiency levels are grade-specific, so level change across grades is not computed here. Growth, under the Growth destination, compares scale scores on the same scale and shows the margin of error.` : "No adjacent-year official score pairs with a matching tested grade and score version are available yet."));
   }
-  const choices = pairs.map((p) => [p.key, `${p.type.replaceAll("_", " ")} · grade ${p.grade} · ${p.from} to ${p.to} · ${p.rows.length} students`]);
+  const choices = pairs.map((p) => [p.key, `${p.type.replaceAll("_", " ")} · ${p.measure === "scale" ? "scale scores" : `grade ${p.grade}`} · ${p.from} to ${p.to} · ${p.rows.length} students`]);
   const pairKey = choices.some(([v]) => v === ws.sub.analysisYears) ? ws.sub.analysisYears : choices[0][0];
   const pair = pairs.find((p) => p.key === pairKey);
   const domain = DOMAINS.includes(ws.sub.analysisGrowthDomain) ? ws.sub.analysisGrowthDomain : "Reading";
-  const diffs = pair.rows.map(({ from, to }) => to.domains[domain].level - from.domains[domain].level).filter(Number.isFinite);
+  const mk = pair.measure === "scale" ? "scale" : "level";
+  const diffs = pair.rows.map(({ from, to }) => to.domains[domain][mk] - from.domains[domain][mk]).filter(Number.isFinite);
   const summary = pairedSummary(diffs);
   return h("section", { class: "pi-card", "aria-labelledby": "piAnalysisGrowth" },
     h("h3", { id: "piAnalysisGrowth" }, "Check year-to-year change"),
-    h("p", { class: "fine" }, "The same students are compared across adjacent school years. Only identical assessment and proficiency-score versions are eligible."),
+    h("div", { class: "pi-ex-row" }, explainButton("paired-difference"), explainButton("margin-of-error", { label: "Margin of error" })),
+    h("p", { class: "fine" }, pair.measure === "scale" ? "The same students are compared across adjacent school years using scale scores, which sit on one scale across grades. Only results on the same scale version are eligible, so the 2025-26 reset is never crossed." : "The same students are compared across adjacent school years. Only identical assessment and proficiency-score versions are eligible."),
     h("div", { class: "pi-analysis-controls" },
       selectField("piAnalysisYears", "Year pair", choices, pairKey, (v) => { ws.sub.analysisYears = v; ws.rerender(); }),
       selectField("piAnalysisGrowthDomain", "Domain", DOMAINS.map((d) => [d, d]), domain, (v) => { ws.sub.analysisGrowthDomain = v; ws.rerender(); }),
     ),
-    resultCard({ id: "piAnalysisGrowthResult", title: `${domain}: ${pair.from} to ${pair.to}`, summary, context: `${summary?.n + (summary?.ties || 0) || 0} students with both years. Difference = later level − earlier level; positive means an increase.` }),
+    resultCard({ id: "piAnalysisGrowthResult", title: `${domain}: ${pair.from} to ${pair.to}`, summary, context: `${summary?.n + (summary?.ties || 0) || 0} students with both years. Difference = later ${pair.measure === "scale" ? "scale score" : "level"} − earlier; positive means an increase.` }),
     h("p", { class: "fine" }, "This shows whether change tended to go in one direction in this class. It cannot tell whether instruction caused the change; annual scores also contain measurement error and year-to-year differences in testing conditions."),
   );
 }
