@@ -372,7 +372,13 @@ const COVERAGE = [
   // Lighthouse, network, exports and visual checks before a ship.
   [
     /^(lp\/.*|tools\/lp\/.*|docs\/lp\/.*|functions\/_lib\/lp-(front|routes)\.js)$/,
-    ["validate:lp", "validate:js-syntax", "check"],
+    ["validate:lp", "validate:language-framework", "validate:js-syntax", "check"],
+  ],
+  // The home-language framework: registry, compiled modules, translator bundles, coverage report and its gate. Tests run in
+  // npm test; the right-to-left browser test (language-rtl.browser.test.mjs) is part of it and exits 3 when no browser exists.
+  [
+    /^(data\/(languages|translations)\/.*|docs\/language-page\/language-(coverage|framework)\.md|functions\/(_lib\/language-(registry|coverage|review-counts)|api\/language-coverage)\.js|tools\/(lib\/language-.*|language-.*|generate-language-(registry|coverage)|validate-language-framework)\.mjs)$/,
+    ["validate:language-framework", "test", "validate:js-syntax", "check"],
   ],
   [
     /^((language-adventures|language-studio)\/.*|data\/static-app-mounts\.json|curriculum\/index\.html|functions\/_lib\/language-page\.js|functions\/language-page-host\.test\.mjs)$/,

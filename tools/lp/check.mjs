@@ -522,10 +522,10 @@ gate(
   }),
 );
 
-/* G-12 i18n: every interface key used on a page or in a script exists in English and Spanish. */
+/* G-12 i18n: every interface key used on a page or in a script exists in English and in every live language (data/languages/registry.json). */
 gate(
   "G-12",
-  "i18n: no missing English or Spanish interface strings",
+  "i18n: no missing English or live-language interface strings",
   () =>
     S.i18nCheck(
       pages.map((p) => p.html),
@@ -533,12 +533,14 @@ gate(
         fs.readFileSync(f, "utf8"),
       ),
       data.i18n.strings,
+      ["en", ...data.languages.map((l) => l.code)],
     ),
   () =>
     S.i18nCheck(
       [fs.readFileSync(path.join(FIX, "missing-i18n.html"), "utf8")],
       [],
       data.i18n.strings,
+      ["en", ...data.languages.map((l) => l.code)],
     ),
 );
 

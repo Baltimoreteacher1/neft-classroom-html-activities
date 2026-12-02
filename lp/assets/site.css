@@ -474,6 +474,31 @@ ol {
 .icon-btn:hover {
   background: var(--surface-2);
 }
+/* Language picker, shown when more than one language besides English is live. Logical properties keep it right in RTL. */
+.lang-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: 10px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.lang-picker svg {
+  width: 20px;
+  height: 20px;
+}
+.lang-picker select {
+  width: auto;
+  min-height: 42px;
+  padding-block: 0;
+  padding-inline: 6px;
+  border: 0;
+  background: transparent;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
 .icon-btn svg {
   width: 20px;
   height: 20px;
@@ -520,6 +545,25 @@ ol {
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+  }
+  /* The language select keeps its visible name (it is the only label) but drops the globe and caps its width. */
+  .lang-picker {
+    padding-inline: 2px;
+  }
+  .lang-picker svg {
+    display: none;
+  }
+  .lang-picker select {
+    max-width: 5.5rem;
+    text-overflow: ellipsis;
+  }
+  /* With two or more languages the header can run out of room; the site name gives way before anything overflows. */
+  .brand {
+    min-width: 0;
+  }
+  .brand > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
@@ -942,8 +986,10 @@ dialog.modal::backdrop {
 .toast {
   position: fixed;
   inset-block-end: var(--s3);
-  inset-inline-start: 50%;
-  transform: translateX(-50%);
+  /* Centred with auto margins, not left:50% + translateX(-50%), so it is centred in both reading directions. */
+  inset-inline: 0;
+  margin-inline: auto;
+  width: fit-content;
   background: var(--text);
   color: var(--bg);
   padding: 12px 20px;
@@ -2667,6 +2713,18 @@ a.atlas-sheet:hover,
 .site-header .icon-btn:hover {
   background: rgba(255, 255, 255, 0.14);
 }
+.site-header .lang-picker {
+  background: transparent;
+  color: var(--on-dark);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+.site-header .lang-picker select {
+  color: var(--on-dark);
+}
+.site-header .lang-picker option {
+  background: var(--surface);
+  color: var(--text);
+}
 .site-header :focus-visible,
 .atlas-band :focus-visible,
 .site-footer :focus-visible {
@@ -3481,7 +3539,7 @@ main.has-hero {
   background: var(--success-tint);
 }
 .feedback.right::before {
-  content: "Correct";
+  content: var(--badge-right, "Correct");
   background: var(--success);
   color: #fff;
 }
@@ -3490,15 +3548,9 @@ main.has-hero {
   border-color: var(--write-fill);
 }
 .feedback.wrong::before {
-  content: "Hint";
+  content: var(--badge-wrong, "Hint");
   background: var(--write-fill);
   color: #fff;
-}
-:root[data-ui-lang="es"] .feedback.right::before {
-  content: "Correcto";
-}
-:root[data-ui-lang="es"] .feedback.wrong::before {
-  content: "Pista";
 }
 .step-nav .btn:not(.secondary) {
   background: var(--room, var(--primary));

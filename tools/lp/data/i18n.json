@@ -1,15 +1,5 @@
 {
-  "$comment": "Interface strings for the front layer. Every data-i18n key in a generated page must exist in every language (gate G-12). Spanish is a draft awaiting native-speaker review. Practice content stays in English on purpose: students are practicing English.",
-  "languages": {
-    "en": {
-      "name": "English",
-      "dir": "ltr"
-    },
-    "es": {
-      "name": "Español",
-      "dir": "ltr"
-    }
-  },
+  "$comment": "Interface strings for the front layer, written in English with one entry per live language. Which languages exist, their direction and whether they are live comes from data/languages/registry.json, not from this file. Every data-i18n key in a generated page must exist in every live language (gate G-12). Spanish lives here; any later language lives in data/translations/<code>/ui.json and is merged in at build. All non-English text is a draft awaiting native-speaker review. Practice content stays in English on purpose: students are practicing English.",
   "strings": {
     "skip": {
       "en": "Skip to main content",
@@ -54,6 +44,10 @@
     "header.lang": {
       "en": "Español",
       "es": "English"
+    },
+    "header.langLabel": {
+      "en": "Language",
+      "es": "Idioma"
     },
     "brand.tagline": {
       "en": "English for school, in your language",
@@ -287,9 +281,17 @@
       "en": "Reset all",
       "es": "Restablecer todo"
     },
-    "display.esNote": {
-      "en": "Spanish interface text is a draft awaiting review by a native speaker.",
+    "display.draftNote": {
+      "en": "Interface text in this language is a draft awaiting review by a native speaker.",
       "es": "El texto en español es un borrador pendiente de revisión por un hablante nativo."
+    },
+    "practice.badgeRight": {
+      "en": "Correct",
+      "es": "Correcto"
+    },
+    "practice.badgeWrong": {
+      "en": "Hint",
+      "es": "Pista"
     },
     "display.saved": {
       "en": "Settings are saved on this device only.",

@@ -1,5 +1,6 @@
 // Page shell: head, header with the five-item navigation, breadcrumbs, footer with the disclaimer.
 import fs from "node:fs";
+import { alternates } from "../../../lp/assets/lang.js";
 import { heroBand } from "./atlas.mjs";
 import { icon } from "./icons.mjs";
 import { esc, html, jsonBlock, raw, SITE, t } from "./util.mjs";
@@ -42,7 +43,20 @@ const FAVICON =
 
 export { t };
 
-function header(navKey) {
+/**
+ * The language control. One live language besides English: the original one-button toggle. Two or more: a labelled select.
+ * None: nothing. The list comes from the registry (page.languages), so this function names no language.
+ */
+function langPicker(languages) {
+  if (!languages.length) return "";
+  if (languages.length === 1) {
+    const [l] = languages;
+    return html`<button class="icon-btn" type="button" data-lang-toggle lang="${l.code}">${raw(icon("lang"))}<span class="label" data-i18n="header.lang">${l.endonym}</span></button>`;
+  }
+  return html`<div class="lang-picker">${raw(icon("lang"))}<label class="visually-hidden" for="lang-select" data-i18n="header.langLabel">Language</label><select id="lang-select" data-lang-select><option value="en" lang="en">English</option>${languages.map((l) => html`<option value="${l.code}" lang="${l.code}">${l.endonym}</option>`)}</select></div>`;
+}
+
+function header(navKey, languages) {
   return html`<header class="site-header">
   <div class="wrap">
     <a class="brand" href="/">${raw(LOGO)}<span>${SITE.name}<small data-i18n="brand.tagline">${SITE.promise}</small></span></a>
@@ -52,7 +66,7 @@ function header(navKey) {
     <div class="header-tools">
       <a class="icon-btn search-btn" href="/search/" aria-label="Search" data-i18n-label="header.search">${raw(icon("search"))}</a>
       <button class="icon-btn" type="button" data-open-display aria-haspopup="dialog">${raw(icon("settings"))}<span class="label" data-i18n="header.display">Display</span></button>
-      <button class="icon-btn" type="button" data-lang-toggle lang="es">${raw(icon("lang"))}<span class="label" data-i18n="header.lang">Español</span></button>
+      ${langPicker(languages)}
       <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu aria-label="Menu" data-i18n-label="header.menu">${raw(icon("menu"))}</button>
     </div>
   </div>
@@ -164,7 +178,7 @@ function displayDialog() {
     <div class="field"><label for="rate-range" data-i18n="display.rate">Reading speed</label><input id="rate-range" type="range" min="0.6" max="1.3" step="0.1" value="0.9"></div>
     <div class="btn-row"><button type="button" class="btn small" data-read-page>${raw(icon("speaker"))}<span data-i18n="display.readPage">Read this page aloud</span></button><button type="button" class="btn small secondary" data-reset-display data-i18n="display.reset">Reset all</button></div>
     <p class="muted" data-i18n="display.saved">Settings are saved on this device only.</p>
-    <p class="muted" data-es-note hidden data-i18n="display.esNote">Spanish interface text is a draft awaiting review by a native speaker.</p>
+    <p class="muted" data-draft-note hidden data-i18n="display.draftNote">Interface text in this language is a draft awaiting review by a native speaker.</p>
   </div>
 </dialog>`;
 }
@@ -176,6 +190,12 @@ function displayDialog() {
  */
 export function page(p) {
   const canonical = `${SITE.origin}${p.path}`;
+  const languages = p.languages ?? [];
+  const hreflang = p.noindex
+    ? ""
+    : alternates(languages, p.path, SITE.origin).map((a) =>
+        raw(`<link rel="alternate" hreflang="${esc(a.hreflang)}" href="${esc(a.href)}">`),
+      );
   const title = p.path === "/" ? `${SITE.name} · ${SITE.promise}` : `${p.title} · ${SITE.name}`;
   const v = p.assets;
   const scripts = (p.scripts || []).map((s) => raw(`<script type="module" src="${s}"></script>`));
@@ -231,7 +251,9 @@ ${raw(preload(FONT_UI))}
 ${raw(preload(FONT_DISPLAY))}
 ${raw(preload(FONT_VOICE))}
 ${readFont}
+${hreflang}
 <link rel="stylesheet" href="/lp/assets/site.css?v=${v.css}">
+<script type="application/json" id="lp-languages">${raw(jsonBlock(languages))}</script>
 <script src="/lp/assets/prefs.js?v=${v.prefs}"></script>
 <script type="module" src="/lp/assets/site.js?v=${v.site}"></script>
 ${scripts}
@@ -239,7 +261,7 @@ ${ld}
 </head>
 <body${p.bodyClass ? raw(` class="${p.bodyClass}"`) : ""}>
 <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
-${header(p.navKey)}
+${header(p.navKey, languages)}
 ${p.hero ? "" : breadcrumbs(p.crumbs)}
 <main id="main" tabindex="-1"${p.hero ? raw(' class="has-hero"') : ""}>
 ${p.hero ? heroBand(p.hero, breadcrumbs(p.crumbs)) : ""}

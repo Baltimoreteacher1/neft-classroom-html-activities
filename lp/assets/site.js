@@ -1,5 +1,6 @@
 // Site chrome for every front-layer page: mobile menu, Display panel (text size, colors, font, spacing,
-// line focus, tap-to-hear, voice), English/Spanish interface, read-aloud, and the offline service worker.
+// line focus, tap-to-hear, voice), interface language (English plus the live languages), read-aloud, and the offline service worker.
+import { SOURCE, documentState, nextLang, parseLanguages, resolveLang } from "./lang.js";
 import { $, $$, readJson, speech, store, toast, tr, uiLang } from "./lib.js";
 
 const root = document.documentElement;
@@ -21,53 +22,66 @@ document.addEventListener("keydown", (e) => {
 });
 
 /* ---------- interface language ---------- */
+// Which languages exist, and which way they read, comes from the registry through #lp-languages. This block names none.
 const strings = readJson("lp-i18n") || {};
+const languages = parseLanguages(readJson("lp-languages"));
 const english = new Map();
-function applyLang(lang) {
+const text = (entry, lang) => (lang !== SOURCE && entry?.[lang] ? entry[lang] : undefined);
+function applyLang(requested) {
+  const { lang, dir, uiLang: attr } = documentState(requested, languages);
   for (const el of $$("[data-i18n]")) {
     const key = el.getAttribute("data-i18n");
     if (!english.has(el)) english.set(el, el.textContent);
     const s = strings[key];
-    el.textContent = lang === "es" && s?.es ? s.es : (english.get(el) ?? s?.en ?? el.textContent);
+    el.textContent = text(s, lang) ?? english.get(el) ?? s?.en ?? el.textContent;
   }
   for (const el of $$("[data-i18n-label]")) {
     const s = strings[el.getAttribute("data-i18n-label")];
     if (!el.dataset.enLabel) el.dataset.enLabel = el.getAttribute("aria-label") || "";
-    el.setAttribute("aria-label", lang === "es" && s?.es ? s.es : el.dataset.enLabel);
+    el.setAttribute("aria-label", text(s, lang) ?? el.dataset.enLabel);
   }
   for (const el of $$("[data-i18n-placeholder]")) {
     const s = strings[el.getAttribute("data-i18n-placeholder")];
     if (!el.dataset.enPh) el.dataset.enPh = el.getAttribute("placeholder") || "";
-    el.setAttribute("placeholder", lang === "es" && s?.es ? s.es : el.dataset.enPh);
+    el.setAttribute("placeholder", text(s, lang) ?? el.dataset.enPh);
   }
   root.lang = lang;
-  // Right-to-left interface languages (Arabic, Dari, Pashto, Urdu) flip the layout (the design system uses logical properties for it).
-  root.dir = ["ar", "fa", "prs", "ps", "ur"].includes(lang) ? "rtl" : "ltr";
-  if (lang === "es") root.setAttribute("data-ui-lang", "es");
+  root.dir = dir;
+  if (attr) root.setAttribute("data-ui-lang", attr);
   else root.removeAttribute("data-ui-lang");
+  // Feedback badges are CSS content; the registry-driven text arrives through custom properties (CSSOM, so CSP-safe).
+  for (const [prop, key] of [["--badge-right", "practice.badgeRight"], ["--badge-wrong", "practice.badgeWrong"]]) {
+    const badge = attr ? tr(key, "") : "";
+    if (badge) root.style.setProperty(prop, JSON.stringify(badge));
+    else root.style.removeProperty(prop);
+  }
   const toggle = $("[data-lang-toggle]");
-  if (toggle) toggle.lang = lang === "es" ? "en" : "es";
-  for (const n of $$("[data-es-note]")) n.hidden = lang !== "es";
+  if (toggle) toggle.lang = nextLang(lang, languages);
+  const picker = $("[data-lang-select]");
+  if (picker) picker.value = lang;
+  for (const n of $$("[data-draft-note]")) n.hidden = lang === SOURCE;
   // Practice content is English on purpose; mark it so screen readers keep the English voice.
   for (const el of $$("[data-content-en]")) el.lang = "en";
-  // Math Fluency Lab deep links (same site, math/fluency-lab/lab.html) open in the Lab's own Spanish mode
-  // (confirmed app.js param: ?lang=es|en) while this page's interface is in Spanish, and drop back to English
-  // chrome's default (the Lab's own saved language) otherwise. Only lab.html reads this param; other Lab pages
-  // (family/, ratio-studio/, reality/) do not, so they are left alone.
+  // Math Fluency Lab deep links (same site, math/fluency-lab/lab.html) open in the Lab's own mode for this language when the
+  // registry lists the lab as a surface for it (confirmed app.js param: ?lang=<code>), and drop back to the Lab's default
+  // otherwise. Only lab.html reads this param; other Lab pages (family/, ratio-studio/, reality/) are left alone.
+  const labLang = languages.find((l) => l.code === lang)?.surfaces?.includes("fluency-lab");
   for (const a of $$('a[href*="/math/fluency-lab/lab.html"]')) {
     const url = new URL(a.getAttribute("href"), location.origin);
-    if (lang === "es") url.searchParams.set("lang", "es");
+    if (labLang) url.searchParams.set("lang", lang);
     else url.searchParams.delete("lang");
     a.setAttribute("href", `${url.pathname}${url.search}${url.hash}`);
   }
-  document.dispatchEvent(new CustomEvent("lp:lang", { detail: { lang } }));
+  document.dispatchEvent(new CustomEvent("lp:lang", { detail: { lang, dir } }));
 }
-$("[data-lang-toggle]")?.addEventListener("click", () => {
-  const next = uiLang() === "es" ? "en" : "es";
-  store.set("lang", next);
-  applyLang(next);
-});
-if (uiLang() === "es") applyLang("es");
+function setLang(requested) {
+  const lang = resolveLang(requested, languages);
+  store.set("lang", lang);
+  applyLang(lang);
+}
+$("[data-lang-toggle]")?.addEventListener("click", () => setLang(nextLang(uiLang(), languages)));
+$("[data-lang-select]")?.addEventListener("change", (e) => setLang(e.target.value));
+if (resolveLang(uiLang(), languages) !== SOURCE) applyLang(uiLang());
 
 /* ---------- display panel ---------- */
 const DEFAULTS = {

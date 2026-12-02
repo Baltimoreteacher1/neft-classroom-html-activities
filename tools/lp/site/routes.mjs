@@ -1,5 +1,6 @@
 // Every route of the front layer, rendered. Returns pages, the client search index and the route list.
 
+import { pickerEntries } from "../../lib/language-registry.mjs";
 import { art } from "./atlas.mjs";
 import {
   areaHero,
@@ -147,11 +148,12 @@ function searchPage() {
 /* ---------- assemble ---------- */
 export function renderAll(data, assets) {
   const i18n = data.i18n.strings;
+  const languages = pickerEntries(data.languages);
   const pages = [];
   const routes = [];
   const searchIndex = [];
   const add = (p) => {
-    const htmlText = page({ ...p, assets, i18n });
+    const htmlText = page({ ...p, assets, i18n, languages });
     pages.push({ path: p.path, html: htmlText });
     routes.push({ path: p.path, title: p.title, noindex: !!p.noindex, mic: !!p.mic });
   };

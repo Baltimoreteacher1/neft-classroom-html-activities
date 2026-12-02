@@ -45,8 +45,9 @@ export function readJson(id) {
 
 /* ---------- interface language ---------- */
 let dict = null;
+/** The interface language: the code on <html data-ui-lang>, or English when none is set. site.js only sets live codes. */
 export function uiLang() {
-  return document.documentElement.getAttribute("data-ui-lang") === "es" ? "es" : "en";
+  return document.documentElement.getAttribute("data-ui-lang") || "en";
 }
 export function tr(key, fallback = "") {
   dict ||= readJson("lp-i18n") || {};

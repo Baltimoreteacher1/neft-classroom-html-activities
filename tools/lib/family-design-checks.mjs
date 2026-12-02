@@ -88,6 +88,27 @@ export function undocumentedImportant(css) {
 const PHYSICAL =
   /^(margin-(left|right|top|bottom)|padding-(left|right|top|bottom)|(left|right|top|bottom)|border-(left|right|top|bottom)(-[a-z]+)?|float|clear|width|height|min-width|max-width|min-height|max-height|overflow-[xy]|scroll-margin-(left|right|top|bottom)|scroll-padding-(left|right|top|bottom))$/;
 
+const DIRECTIONAL =
+  /^(margin-(left|right)|padding-(left|right)|(left|right)|border-(left|right)(-[a-z]+)?|border-(top|bottom)-(left|right)-radius|scroll-margin-(left|right)|scroll-padding-(left|right))$/;
+
+/**
+ * Properties whose meaning flips between left-to-right and right-to-left, where a logical property exists
+ * (margin-inline-start, inset-inline-end, border-start-start-radius, ...). Narrower than physicalProps: width, height and
+ * top/bottom do not flip, so they are not reported. float, clear and text-align are reported only with a left or right
+ * value. A right-to-left language is only safe on a sheet that returns [].
+ */
+export function directionalProps(css) {
+  const bad = [];
+  // A rule's last declaration may omit its semicolon (minified CSS); close every block so none is skipped.
+  for (const [prop, value] of declarations(css.replace(/\}/g, ";}"))) {
+    const zeroReset = /^(margin|padding)-/.test(prop) && /^0(px)?$/.test(value);
+    if (DIRECTIONAL.test(prop) && !zeroReset) bad.push(`${prop}: ${value}`);
+    if (/^(float|clear|text-align)$/.test(prop) && /^(left|right)$/.test(value))
+      bad.push(`${prop}: ${value}`);
+  }
+  return bad;
+}
+
 /** Physical properties where a logical one exists (the brief asks for logical properties). */
 export function physicalProps(css) {
   const bad = [];

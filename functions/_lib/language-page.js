@@ -15,8 +15,10 @@
 
 import { STUDIO_APP_PAGES } from "../../access-practice-lab/src/studio-app.js";
 import { STUDIOS, studioFor, studioPath } from "../../access-practice-lab/src/studios.js";
+import { alternates } from "../../lp/assets/lang.js";
 import { LAB_SEO } from "./language-page-lab-seo.js";
 import { studioLabHtml } from "./language-page-studios.js";
+import { LIVE_LANGUAGES } from "./language-registry.js";
 import { isFrontPath } from "./lp-front.js";
 import { LP_SITEMAP } from "./lp-routes.js";
 
@@ -527,9 +529,22 @@ export function robotsTxt() {
   return `User-agent: *\nAllow: /\n\nSitemap: https://${LANGUAGE_PAGE_HOST}/sitemap.xml\n`;
 }
 
+const LP_FRONT = new Set(LP_SITEMAP);
+
+/**
+ * The sitemap. Front-layer pages switch interface language in place, so each lists its live-language alternates
+ * (hreflang, from data/languages/registry.json). Draft and planned languages are not in LIVE_LANGUAGES, so never appear.
+ */
 export function sitemapXml() {
-  const urls = SITEMAP_PATHS.map(
-    (path) => `  <url><loc>https://${LANGUAGE_PAGE_HOST}${path}</loc></url>`,
-  ).join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+  const origin = `https://${LANGUAGE_PAGE_HOST}`;
+  const urls = SITEMAP_PATHS.map((path) => {
+    const alts = LP_FRONT.has(path)
+      ? alternates(LIVE_LANGUAGES, path, origin).map(
+          (a) =>
+            `<xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${a.href.replaceAll("&", "&amp;")}"/>`,
+        )
+      : [];
+    return `  <url><loc>${origin}${path}</loc>${alts.join("")}</url>`;
+  }).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
 }

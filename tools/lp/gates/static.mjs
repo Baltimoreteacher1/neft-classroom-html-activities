@@ -475,7 +475,7 @@ export function disclaimerCheck(html, pagePath) {
 }
 
 /* ---------- G-12 i18n ---------- */
-export function i18nCheck(htmlFiles, jsFiles, strings) {
+export function i18nCheck(htmlFiles, jsFiles, strings, languages = ["en", "es"]) {
   const errs = [];
   const used = new Set();
   for (const h of htmlFiles)
@@ -485,7 +485,7 @@ export function i18nCheck(htmlFiles, jsFiles, strings) {
     const s = strings[k];
     if (!s) errs.push(`missing key "${k}"`);
     else
-      for (const lang of ["en", "es"])
+      for (const lang of languages)
         if (!s[lang]?.trim()) errs.push(`key "${k}" has no ${lang} text`);
   }
   return { errs, count: used.size };

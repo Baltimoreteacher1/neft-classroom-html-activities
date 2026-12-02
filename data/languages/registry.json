@@ -1,0 +1,40 @@
+{
+  "$comment": [
+    "Home-language registry: the single source of truth for which languages the Language Page knows, their metadata, and whether a learner can reach them.",
+    "Edit this file, then run: node tools/generate-language-registry.mjs (writes functions/_lib/language-registry.js) and node tools/lp/build-site.mjs.",
+    "status: live = reachable by default (picker, hreflang, sitemap); draft = being translated, NOT reachable; planned = named only. A language becomes live only when the gate in tools/validate-language-framework.mjs passes.",
+    "Only Spanish has home-language data behind it. Do not add a language here without home-language data from the school (docs/language-page/human-required.md H-31).",
+    "Machine-drafted text is never marked reviewed here. Review state lives in the review system (review_state, dimension 'translation')."
+  ],
+  "source": {
+    "code": "en",
+    "endonym": "English",
+    "englishName": "English",
+    "direction": "ltr",
+    "script": "Latn"
+  },
+  "languages": [
+    {
+      "code": "es",
+      "endonym": "Español",
+      "englishName": "Spanish",
+      "direction": "ltr",
+      "script": "Latn",
+      "fontStack": ["Inter", "system-ui", "sans-serif"],
+      "fontFallback": "The interface faces cover every Spanish letter; system-ui is the fallback.",
+      "plural": {
+        "categories": ["one", "many", "other"],
+        "note": "CLDR: 1 is one; 1,000,000 and up in exact millions is many; the rest is other. Interface strings avoid counting nouns where they can."
+      },
+      "status": "live",
+      "evidence": "Spanish is the one home language with data behind it: the Spanish interface, directions, feedback and family glossary already ship, and the program audit (award-panel-audit-2026-11-24.md, E2) records that the home-language support that exists is Spanish only.",
+      "review": {
+        "dimension": "translation",
+        "reviewerRole": "language",
+        "minReviewers": 1,
+        "who": "A bilingual teacher or native speaker of the language"
+      },
+      "surfaces": ["lp-ui", "directions", "feedback", "glossary", "fluency-lab"]
+    }
+  ]
+}

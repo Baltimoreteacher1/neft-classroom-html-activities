@@ -1,6 +1,8 @@
 // Loads every content file for the front layer. Shape is validated by tools/lp/check.mjs (G-07), not here.
 import fs from "node:fs";
 import path from "node:path";
+import { importedStrings } from "../../lib/language-catalog.mjs";
+import { liveLanguages, loadRegistry } from "../../lib/language-registry.mjs";
 import { CLUSTERS, DOMAINS } from "./util.mjs";
 
 const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
@@ -12,9 +14,28 @@ export const AREAS = [
   { slug: "social-studies", label: "Social Studies", eld: "ELD-SS", icon: "globe" },
 ];
 
+/**
+ * Fill interface strings for one language from its imported file (data/translations/<code>/ui.json). A string that already
+ * carries text in i18n.json (Spanish) is never overwritten. Returns the number of strings added.
+ */
+export function mergeImportedUi(strings, code, imported) {
+  let added = 0;
+  for (const [id, v] of imported) {
+    const key = id.replace(/^ui:/, "");
+    if (strings[key] && !strings[key][code]) {
+      strings[key][code] = v.text;
+      added++;
+    }
+  }
+  return added;
+}
+
 export function loadData(root) {
   const base = path.join(root, "tools/lp/data");
   const i18n = readJson(path.join(base, "i18n.json"));
+  const languages = liveLanguages(loadRegistry(root));
+  for (const l of languages)
+    mergeImportedUi(i18n.strings, l.code, importedStrings(root, l.code, "ui"));
   const practice = [];
   for (const c of CLUSTERS)
     for (const d of DOMAINS) {
@@ -42,5 +63,5 @@ export function loadData(root) {
   const tools = readJson(path.join(base, "tools.json"));
   const banks = readJson(path.join(base, "phrase-banks.json"));
   const updates = readJson(path.join(base, "updates.json"));
-  return { i18n, practice, units, tools, banks, updates };
+  return { i18n, languages, practice, units, tools, banks, updates };
 }
