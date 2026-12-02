@@ -100,7 +100,7 @@ test("attrs: data-speak / data-say / data-say-es with their own lang; templates 
 test("slides: the deck's symbol strip is applied, as the deck's speakText does", () => {
   const got = extractAttrs(
     '<button data-speak="🎯 Goal: find the rate">',
-    "lessons/1-1/slides.html",
+    "deck-fixture/slides.html",
   );
   assert.equal(got[0].text, "Goal: find the rate");
   assert.equal(slideSpokenText("✓ done"), "done");
@@ -190,7 +190,7 @@ test("privacy and scope exclusions are on record", () => {
   ])
     assert.doesNotMatch(p, PRIVACY_EXCLUDE);
   assert.match("personal/first-grade-math/index.html", SCOPE_EXCLUDE);
-  assert.doesNotMatch("lessons/1-1/slides.html", SCOPE_EXCLUDE);
+  assert.doesNotMatch("deck-fixture/slides.html", SCOPE_EXCLUDE);
   assert.ok(decodeEntities("&#39;&#x41;") === "'A");
 });
 

@@ -47,7 +47,7 @@ test("speech: voice options and personas resolve correctly across system configu
   assert.ok(defaultVoice === null || typeof defaultVoice === "object");
 });
 
-test("speech: the reading picker keeps Normal and suitable English voices only", async () => {
+test("speech: the reading picker keeps Normal, the opt-in Recorded voice and suitable English voices only", async () => {
   const systemVoices = [
     { name: "Alex", lang: "en-US", voiceURI: "alex" },
     { name: "Zarvox", lang: "en-US", voiceURI: "zarvox" },
@@ -65,7 +65,7 @@ test("speech: the reading picker keeps Normal and suitable English voices only",
     const options = speech.getVoiceOptions("en");
     assert.deepEqual(
       options.map((voice) => voice.id),
-      ["default", "google-us"],
+      ["default", "recorded", "google-us"],
     );
     assert.equal(options[0].name, "Normal");
     assert.equal(speech.pickVoice("en-US", { voiceURI: "default" }), null);

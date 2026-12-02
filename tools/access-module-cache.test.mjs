@@ -82,10 +82,12 @@ test("relative dependency URLs resolve through the map to a single versioned mod
       const importer = new URL(imports[prefix + file], origin);
       const normalized = new URL(specifier, importer);
       // /shared/, /engine/, /math/ and /assets/lib/ modules are shared implementations used by several apps
-      // (Book Studio's exports use the one zip writer, assets/lib/zip-store.js). They sit outside the versioned lab
+      // (Book Studio's exports use the one zip writer, assets/lib/zip-store.js; read-aloud uses the one clip player,
+      // assets/tts/clip-player.js, shared with the Language Page and the lessons). They sit outside the versioned lab
       // map and are served with revalidating cache headers (_headers: /assets/* must-revalidate).
       if (
         normalized.pathname.startsWith("/assets/lib/") ||
+        normalized.pathname.startsWith("/assets/tts/") ||
         normalized.pathname.startsWith("/shared/") ||
         normalized.pathname.startsWith("/engine/") ||
         normalized.pathname.startsWith("/math/")
