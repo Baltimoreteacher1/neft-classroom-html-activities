@@ -49,6 +49,13 @@ a { color: var(--navy); text-underline-offset: 3px; }
 
 /* language: one visible at a time; the other is hidden from the accessibility tree too */
 html[lang="es"] .lang-en, html[lang="en"] .lang-es { display: none !important; }
+/* both stacked: English first, Spanish beneath in a quieter tone. SVG text keeps English only (two tspans would overprint). */
+html[data-both] .lang-en, html[data-both] .lang-es { display: block !important; }
+html[data-both] .lang-es { font-size: 0.94em; margin-top: 0.2em; padding-inline-start: 0.6em; border-inline-start: 3px solid currentColor; }
+html[data-both] span.lang-en, html[data-both] span.lang-es { display: block !important; }
+html[data-both] tspan.lang-es { display: none !important; }
+html[data-both] tspan.lang-en { display: inline !important; }
+html[data-both] .sr .lang-en, html[data-both] .sr .lang-es, html[data-both] .tool .lang-en, html[data-both] .tool .lang-es { display: inline !important; margin: 0; font-size: inherit; padding: 0; border: 0; }
 .ill { display: block; width: 100%; height: auto; }
 .ill-guide { max-width: 160px; margin-inline: auto; }
 .ico { width: 1.2em; height: 1.2em; flex: none; vertical-align: -0.2em; }
@@ -652,3 +659,22 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 }
 .no-js .studio-intro { display: none; }
 #studio-gallery-heading { scroll-margin-top: 112px; }
+
+/* family hub: first-visit language choice, "This week" card, lesson picker */
+.lang-choice, .this-week { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: clamp(16px, 3vw, 28px); margin-top: var(--s3); }
+.lang-choice { border-color: var(--navy); }
+.lc-buttons { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s2) 0; }
+.lc-buttons .btn { min-height: 64px; font-size: 1.25rem; flex: 1 1 200px; }
+.this-week h2 { margin: .1em 0 var(--s2); }
+.week-actions { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.week-act { display: flex; align-items: center; gap: var(--s2); min-height: 72px; padding: 14px 16px; border-radius: 14px; border: 2px solid var(--line); background: var(--paper, #f7f4ec); color: var(--navy); text-decoration: none; }
+.week-act.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+.week-act:hover { transform: translateY(-1px); }
+.week-act-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.7); color: var(--navy); }
+.week-act-text { display: grid; gap: 2px; }
+.week-act-text strong { font-size: 1.08rem; }
+.week-act-text span span { font-size: .88rem; opacity: .85; }
+.picker-row { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.picker-row select { min-height: 44px; font: inherit; padding: 6px 10px; border: 2px solid var(--line); border-radius: 10px; background: #fff; max-width: 100%; }
+.picker-row label { font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .week-act:hover { transform: none; } }

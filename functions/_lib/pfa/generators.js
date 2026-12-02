@@ -703,7 +703,7 @@ G.ratioTable = (r, mode = "table") => {
     { en: ["cups of rice", "cups of water"], es: ["tazas de arroz", "tazas de agua"] },
     {
       en: ["scoops of mix", "cups of lemonade"],
-      es: ["cucharadas de mezcla", "tazas de limonada"],
+      es: ["medidas de mezcla", "tazas de limonada"],
     },
   ]);
   const visual =

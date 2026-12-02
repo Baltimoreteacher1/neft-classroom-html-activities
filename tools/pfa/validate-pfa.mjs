@@ -122,7 +122,9 @@ export function mathErrors(p, cfgItems) {
 }
 
 // Marks must sit where their value says, using the SVG's own declared scale.
-export function visualErrors(svg) {
+// `after` is the markup right after the SVG: its accessible name is a hidden span that must carry
+// BOTH languages (aria-labelledby reads the visible one), so Spanish mode never announces English.
+export function visualErrors(svg, after = "") {
   const e = [];
   const sc = svg.match(/data-scale="([^"]+)"/);
   if (sc) {
@@ -145,7 +147,9 @@ export function visualErrors(svg) {
       }
     }
   }
-  if (!/<title[^>]*>[^<]+<\/title>/.test(svg)) e.push("svg has no <title>");
+  const id = svg.match(/aria-labelledby="([^"]+)"/)?.[1];
+  const name = id && after.match(new RegExp(`^<span class="sr" id="${id}"><span class="lang-en" lang="en">([^<]+)</span><span class="lang-es" lang="es">([^<]+)</span></span>`));
+  if (!name) e.push("svg has no bilingual accessible name (EN + ES label span)");
   return e;
 }
 
@@ -303,8 +307,16 @@ control(
 control(
   "visual: misplaced mark",
   visualErrors(
-    '<svg data-scale="30,610,0,10"><title>t</title><circle class="mv-pt" cx="99" cy="60" r="8" data-v="5"/></svg>',
+    '<svg data-scale="30,610,0,10" aria-labelledby="a"><circle class="mv-pt" cx="99" cy="60" r="8" data-v="5"/></svg>',
+    '<span class="sr" id="a"><span class="lang-en" lang="en">t</span><span class="lang-es" lang="es">t</span></span>',
   ).length > 0,
+);
+control(
+  "visual: English-only accessible name",
+  visualErrors(
+    '<svg aria-labelledby="a"><circle class="mv-pt" cx="5" cy="5" r="1"/></svg>',
+    '<span class="sr" id="a"><span class="lang-en" lang="en">Table</span></span>',
+  ).some((x) => x.includes("bilingual")),
 );
 control(
   "feedback-es: dropped number",
@@ -515,9 +527,11 @@ for (const L of MAP.lessons) {
         fail(8, `${id} ${kind}: font ${ff[1]} not self-hosted`);
     if (/<img[^>]+class="[^"]*mv/.test(html) || /<img[^>]+\.(png|jpe?g|webp|gif)/.test(html))
       fail(13, `${id} ${kind}: raster image in a practice page`);
-    for (const svg of html.matchAll(/<svg class="mv"[\s\S]*?<\/svg>/g)) {
+    const rendered = html.replace(/<script type="module">[\s\S]*?<\/script>/, "");
+    for (const svg of rendered.matchAll(/<svg class="mv"[\s\S]*?<\/svg>/g)) {
       bump("visuals checked");
-      for (const e of visualErrors(svg[0])) fail(13, `${id} ${kind}: ${e}`);
+      const after = rendered.slice(svg.index + svg[0].length, svg.index + svg[0].length + 600);
+      for (const e of visualErrors(svg[0], after)) fail(13, `${id} ${kind}: ${e}`);
     }
     const markup = html
       .replace(/<style>[\s\S]*?<\/style>/, "")

@@ -12,6 +12,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { calendarRows } from "./calendar.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const LIB = join(ROOT, "functions/_lib/pfa");
@@ -43,7 +44,15 @@ function modules(files) {
 // Concatenate the shared modules into one module-scoped script: drop import lines and `export`.
 export function clientJs(lite = false) {
   const files = lite
-    ? ["strings.js", "problem-view.js", "insight-code.js", "client-runtime.js", "client-premium.js"]
+    ? [
+        "strings.js",
+        "problem-view.js",
+        "insight-code.js",
+        "this-week.js",
+        "client-runtime.js",
+        "client-premium.js",
+        "client-home.js",
+      ]
     : [
         "generators.js",
         "math-visuals.js",
@@ -102,6 +111,7 @@ function data() {
   // data/pacing-unit-ranges.json, then lesson number), for spiral review.
   const pacing = JSON.parse(read("data/pacing-unit-ranges.json"));
   const unitOrder = pacing.units.map((u) => u.curriculumUnit).filter((u) => Number.isInteger(u));
+  map.calendar = calendarRows(JSON.parse(read("data/pacing-baseline-2026-27.json")));
   map.sequence = unitOrder.flatMap((u) =>
     map.lessons
       .filter((L) => L.unit === u)

@@ -21,6 +21,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { applyGlossary, loadGlossary } from "./glossary.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const CHECK = process.argv.includes("--check");
@@ -169,6 +170,7 @@ const wordy = (s) =>
 const validTag = (t) => (t && taxonomy[t] ? t : null);
 
 const stats = {
+  glossaryRewrites: 0,
   orphanTagsDropped: 0,
   itemsSkippedNoSpanish: 0,
   whyEsFromTaxonomy: 0,
@@ -651,8 +653,12 @@ for (const lesson of manifest.lessons) {
   const cfg = read(`lessons/${lesson.id}/config.json`);
   const sidecarPath = `data/family-homework-notes/${lesson.id}.json`;
   const sidecar = existsSync(join(ROOT, sidecarPath)) ? read(sidecarPath) : {};
-  out.set(`data/practice/${lesson.id}.json`, compilePractice(lesson, cfg));
-  out.set(`data/family/${lesson.id}.json`, compileFamily(lesson, cfg, sidecar));
+  const terms = loadGlossary(ROOT, lesson.id);
+  const practice = compilePractice(lesson, cfg);
+  const family = compileFamily(lesson, cfg, sidecar);
+  stats.glossaryRewrites += applyGlossary(practice, terms) + applyGlossary(family, terms);
+  out.set(`data/practice/${lesson.id}.json`, practice);
+  out.set(`data/family/${lesson.id}.json`, family);
   map.lessons.push({
     id: lesson.id,
     unit: lesson.unit,

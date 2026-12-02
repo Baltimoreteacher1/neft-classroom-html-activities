@@ -96,7 +96,7 @@ function shell({
   noindex = false,
   model,
 }) {
-  const pre = `(function(){var d=document.documentElement;try{var l=JSON.parse(localStorage.getItem("ewl_pfa_lang"));var q=new URLSearchParams(location.search).get("lang");l=q==="es"||q==="en"?q:l;if(l==="es"||l==="en")d.lang=l;var s=JSON.parse(localStorage.getItem("ewl_pfa_size"));if(s===1)d.classList.add("text-lg");if(s===2)d.classList.add("text-xl");if(JSON.parse(localStorage.getItem("ewl_pfa_motion")))d.classList.add("reduce-motion")}catch(e){}d.classList.add("js");d.classList.remove("no-js")})();`;
+  const pre = `(function(){var d=document.documentElement;try{var l=JSON.parse(localStorage.getItem("ewl_pfa_lang"));var q=new URLSearchParams(location.search).get("lang");l=q==="es"||q==="en"||q==="both"?q:l;if(l==="es"||l==="en")d.lang=l;if(l==="both")d.setAttribute("data-both","");var s=JSON.parse(localStorage.getItem("ewl_pfa_size"));if(s===1)d.classList.add("text-lg");if(s===2)d.classList.add("text-xl");if(JSON.parse(localStorage.getItem("ewl_pfa_motion")))d.classList.add("reduce-motion")}catch(e){}d.classList.add("js");d.classList.remove("no-js")})();`;
   return `<!doctype html>
 <html lang="${lang}" class="no-js" data-page="${page}">
 <head>
@@ -125,7 +125,7 @@ ${data ? `<script type="application/json" id="pfa-data">${JSON.stringify(data).r
 
 function topBar(homeHref = "/curriculum/units/") {
   return `<header class="bar"><div class="bar-in"><a class="brand" href="${homeHref}" aria-label="EduWonderLab">${icon("home")} <span>EduWonderLab</span></a>
-<div class="seg" role="group" aria-label="${UI.language.en} / ${UI.language.es}"><button class="tool" type="button" data-set-lang="en" lang="en" aria-pressed="true">English</button><button class="tool" type="button" data-set-lang="es" lang="es" aria-pressed="false">Español</button></div>
+<div class="seg" role="group" aria-label="${UI.language.en} / ${UI.language.es}"><button class="tool" type="button" data-set-lang="en" lang="en" aria-pressed="true">English</button><button class="tool" type="button" data-set-lang="es" lang="es" aria-pressed="false">Español</button><button class="tool" type="button" data-set-lang="both" aria-pressed="false" aria-label="${UI.langBoth.en} / ${UI.langBoth.es}">EN + ES</button></div>
 <button class="tool" type="button" data-act="text-size" aria-pressed="false">${icon("text")}<span class="sr">${bi("textSize")}</span></button>
 <button class="tool" type="button" data-act="motion" aria-pressed="false">${icon("motion")}<span class="lbl-wide">${bi("reduceMotion")}</span></button>
 <button class="tool" type="button" data-act="print">${icon("print")}<span class="sr">${bi("print")}</span></button>
@@ -135,7 +135,7 @@ function topBar(homeHref = "/curriculum/units/") {
 function player(ref, id, { narrateLabel = "listen" } = {}) {
   if (!ref?.steps?.length) return "";
   const vis = ref.visual
-    ? `<div class="player-figure">${renderVisual({ ...ref.visual, alt: ref.vizAlt?.en || ref.visual.alt })}</div>`
+    ? `<div class="player-figure">${renderVisual({ ...ref.visual, alt: ref.vizAlt || ref.visual.alt })}</div>`
     : "";
   const steps = `<ol class="steps">${ref.steps.map((s) => `<li>${biMath(s)}</li>`).join("")}</ol>`;
   const pips = `<div class="pips no-print" role="group" aria-label="${UI.stepOf.en.replace(/ \{.*$/, "")}">${ref.steps.map((_, k) => `<button class="pip" type="button" data-player="pip" data-k="${k + 1}"><span class="sr">${bi("goStep", "span", { k: k + 1 })}</span></button>`).join("")}</div>`;
@@ -443,7 +443,7 @@ ${familyPlan()}
 <section class="section" aria-labelledby="how-h"><h2 id="how-h">${icon("play")}${bi("famHow")}</h2>${player(d.refresher, "family-example")}${doDont}</section>
 ${model ? renderModelStudio(model, true) : ""}
 <section class="section" aria-labelledby="words-h"><h2 id="words-h">${icon("lang")}${bi("famWords")}</h2>${words}</section>
-<section class="section try-section" aria-labelledby="try-h"><h2 id="try-h">${icon("family")}${bi("famTry")}</h2><p class="tried-meter no-print" aria-live="polite" hidden></p>${tryIt}<p class="print-only fam-answers"><strong>${bi({ en: "Answers for the grown-up:", es: "Respuestas para el adulto:" })}</strong> ${f.tryIt.map((q, i) => `${i + 1}) ${biMath(q.answer)}`).join(" · ")}</p></section>
+<section class="section try-section" id="try" aria-labelledby="try-h"><h2 id="try-h">${icon("family")}${bi("famTry")}</h2><p class="tried-meter no-print" aria-live="polite" hidden></p>${tryIt}<p class="print-only fam-answers"><strong>${bi({ en: "Answers for the grown-up:", es: "Respuestas para el adulto:" })}</strong> ${f.tryIt.map((q, i) => `${i + 1}) ${biMath(q.answer)}`).join(" · ")}</p></section>
 <section class="section" aria-labelledby="talk-h"><h2 id="talk-h">${icon("explain")}${bi("famTalk")}</h2><p class="tier-note">${bi("famTalkNote")}</p><ul class="talk" data-deck>${f.conversation.map((c) => `<li>${icon("explain")}<span>${biMath(c)}</span></li>`).join("")}</ul></section>
 <section class="section" aria-labelledby="stuck-h"><h2 id="stuck-h">${icon("hint")}${bi("famStuck")}</h2><ol>${f.stuck.map((s) => `<li>${biMath(s)}</li>`).join("")}</ol>
 <div class="row no-print"><a class="btn primary" href="/lessons/${id}/practice">${icon("pencil")}<span>${bi("famPractice")}</span></a><button class="btn quiet" type="button" data-act="print">${icon("print")}<span>${bi("famPrint")}</span></button><a class="btn quiet" href="/practice-hub/family/unit-${f.unit}">${icon("family")}<span>${bi("familyHub")}</span></a></div></section>
@@ -738,14 +738,20 @@ export function renderFamilyIndex() {
         `<article class="section unit-card"><div class="unit-card-art">${unitArt(u.number)}</div><div><p class="eyebrow">${bi("unit")} ${u.number}</p><h2>${bi(unitTitle(u))}</h2>${unitMeter(u.lessons.filter((lid) => FAMILY[lid]))}<div class="row"><a class="btn primary" href="${u.familyHub}">${icon("family")}<span>${bi("famHubTitle", "span", { n: u.number })}</span></a><a class="btn quiet" href="${u.familyHub}/letter">${icon("print")}<span>${bi("famLetter")}</span></a></div></div></article>`,
     )
     .join("");
-  const body = `${topBar("/curriculum/")}<main id="main"><section class="hero" aria-labelledby="title"><div><p class="eyebrow">${bi("forFamilies")}</p><h1 id="title">${bi({ en: "Family practice at home", es: "Práctica en familia en casa" })}</h1><p class="goal">${bi("famOptional")}</p><p>${bi("famHubHowBody")}</p><p class="no-print"><a class="btn quiet" href="#studio-gallery-heading">${bi(STUDIO_COPY.explore)}</a></p></div><div>${scene("home")}</div></section><div class="unit-grid">${cards}</div>${renderModelGallery()}</main>`;
+  const body = `${topBar("/curriculum/")}<main id="main"><section id="lang-choice" class="lang-choice no-print" hidden aria-labelledby="lc-h"><h2 id="lc-h">${bi("langChoiceTitle")}</h2><div class="lc-buttons"><button type="button" class="btn primary" data-set-lang="en" lang="en">English</button><button type="button" class="btn primary" data-set-lang="es" lang="es">Español</button><button type="button" class="btn" data-set-lang="both">${bi("langChoiceBoth")}</button></div><p class="tier-note">${bi("langChoiceNote")}</p></section>
+<section id="this-week" class="this-week no-print" hidden tabindex="-1"></section><section class="hero" aria-labelledby="title"><div><p class="eyebrow">${bi("forFamilies")}</p><h1 id="title">${bi({ en: "Family practice at home", es: "Práctica en familia en casa" })}</h1><p class="goal">${bi("famOptional")}</p><p>${bi("famHubHowBody")}</p><p class="no-print"><a class="btn quiet" href="#studio-gallery-heading">${bi(STUDIO_COPY.explore)}</a></p></div><div>${scene("home")}</div></section>
+<section class="section no-print" aria-labelledby="another-h"><h2 id="another-h">${bi("anotherLesson")}</h2><div id="another-lesson"></div></section>
+<div class="unit-grid">${cards}</div>${renderModelGallery()}</main>`;
+  const titles = Object.fromEntries(
+    MAP.lessons.filter((l) => FAMILY[l.id]).map((l) => [l.id, { ...(FAMILY[l.id].title), u: l.unit }]),
+  );
   return shell({
     title: "Family practice at home · EduWonderLab",
     description: "Bilingual family pages for every Grade 6 math unit, with printable unit letters.",
     body,
     page: "pfa-family-index",
     canonical: "/practice-hub/family/",
-    data: { lessonId: "families", problems: {} },
+    data: { lessonId: "families", problems: {}, calendar: MAP.calendar, titles },
   });
 }
 

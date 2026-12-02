@@ -46,8 +46,16 @@ const reduced = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---- preferences ---------------------------------------------------------------------------
+// l is "en", "es" or "both" (both stacked: English first, Spanish beneath). The document language
+// stays the last single language, because every string carries its own lang attribute.
 function setLang(l) {
-  root.lang = l;
+  if (l === "both") {
+    root.setAttribute("data-both", "");
+    if (root.lang !== "es") root.lang = "en";
+  } else {
+    root.removeAttribute("data-both");
+    root.lang = l;
+  }
   storage.set("ewl_pfa_lang", l);
   for (const b of doc.querySelectorAll("[data-set-lang]"))
     b.setAttribute("aria-pressed", String(b.dataset.setLang === l));
@@ -816,11 +824,9 @@ function boot() {
   root.classList.add("js");
   const params = new URLSearchParams(location.search);
   setLang(
-    params.get("lang") === "es"
-      ? "es"
-      : params.get("lang") === "en"
-        ? "en"
-        : storage.get("ewl_pfa_lang", root.lang || "en"),
+    ["es", "en", "both"].includes(params.get("lang"))
+      ? params.get("lang")
+      : storage.get("ewl_pfa_lang", root.lang || "en"),
   );
   setSize(storage.get("ewl_pfa_size", 0));
   setMotion(!!storage.get("ewl_pfa_motion", false));

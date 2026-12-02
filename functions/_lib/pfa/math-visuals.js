@@ -29,14 +29,34 @@ function tx(label, x, y, attrs = "") {
   }
   return `<text x="${x}" y="${y}" ${attrs}>${fmt(label)}</text>`;
 }
+const lbl = (label, lang) =>
+  label && typeof label === "object" ? (label[lang] ?? label.en) : String(label ?? "");
 const plain = (label) => (label && typeof label === "object" ? label.en : String(label ?? ""));
 
 let uid = 0;
+// The accessible name is a visually hidden pair of language spans next to the SVG. aria-labelledby
+// reads only the visible language, because the hidden one is display:none and not itself referenced.
+// `title` is {en, es} (an English-only string is used for both; it is a name, not a sentence).
 function frame(w, h, title, body, extra = "") {
   uid += 1;
   const id = `mv${uid}`;
-  return `<svg class="mv" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="${id}t" ${extra} xmlns="http://www.w3.org/2000/svg"><title id="${id}t">${esc(title)}</title>${body}</svg>`;
+  const t = typeof title === "string" ? { en: title, es: title } : title;
+  return `<svg class="mv" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="${id}t" ${extra} xmlns="http://www.w3.org/2000/svg">${body}</svg><span class="sr" id="${id}t"><span class="lang-en" lang="en">${esc(t.en)}</span><span class="lang-es" lang="es">${esc(t.es ?? t.en)}</span></span>`;
 }
+// Alt text: an authored {en, es} wins; an English-only authored string replaces the English only.
+const A = (s, en, es) => ({
+  en: (typeof s.alt === "string" ? s.alt : s.alt?.en) || en,
+  es: s.alt?.es || es,
+});
+const SHAPE_ES = {
+  rect: "rectángulo",
+  rectangle: "rectángulo",
+  parallelogram: "paralelogramo",
+  triangle: "triángulo",
+  trapezoid: "trapecio",
+  square: "cuadrado",
+  composite: "figura compuesta",
+};
 
 function linear(v0, v1, x0, x1) {
   return (v) => x0 + ((v - v0) / (v1 - v0)) * (x1 - x0);
@@ -102,8 +122,15 @@ R.tape = (s) => {
   return frame(
     W,
     H,
-    s.alt ||
-      `Tape diagram: ${rows.map((r) => r.parts.map((p) => plain(p.l) || p.v).join(" + ")).join("; ")}`,
+    (() => {
+      const txt = (lang) =>
+        rows
+          .map((r) =>
+            r.parts.map((p) => (p.l && typeof p.l === "object" ? (p.l[lang] ?? p.l.en) : plain(p.l)) || p.v).join(" + "),
+          )
+          .join("; ");
+      return A(s, `Tape diagram: ${txt("en")}`, `Diagrama de cinta: ${txt("es")}`);
+    })(),
     body,
     `data-scale="${left},${left + width},0,${maxTotal}"`,
   );
@@ -136,8 +163,11 @@ R.numberLine = (s) => {
   return frame(
     W,
     100,
-    s.alt ||
+    A(
+      s,
       `Number line from ${min} to ${max}${(s.marks || []).length ? `, marked at ${s.marks.map((m) => m.v).join(", ")}` : ""}`,
+      `Recta numérica de ${min} a ${max}${(s.marks || []).length ? `, con marcas en ${s.marks.map((m) => m.v).join(", ")}` : ""}`,
+    ),
     body,
     `data-scale="30,${W - 30},${min},${max}"`,
   );
@@ -159,8 +189,11 @@ R.dnl = (s) => {
   return frame(
     W,
     146,
-    s.alt ||
+    A(
+      s,
       `Double number line: ${plain(s.top.label)} ${top.join(", ")}; ${plain(s.bottom.label)} ${bot.join(", ")}`,
+      `Recta numérica doble: ${lbl(s.top.label, "es")} ${top.join(", ")}; ${lbl(s.bottom.label, "es")} ${bot.join(", ")}`,
+    ),
     body,
   );
 };
@@ -186,7 +219,11 @@ R.table = (s) => {
   return frame(
     W,
     20 + (rows.length + 1) * rh,
-    s.alt || `Table: ${headers.map(plain).join(", ")}; ${rows.map((r) => r.join(" ")).join("; ")}`,
+    A(
+      s,
+      `Table: ${headers.map(plain).join(", ")}; ${rows.map((r) => r.join(" ")).join("; ")}`,
+      `Tabla: ${headers.map((x) => lbl(x, "es")).join(", ")}; ${rows.map((r) => r.join(" ")).join("; ")}`,
+    ),
     body,
   );
 };
@@ -225,8 +262,11 @@ R.coord = (s) => {
   return frame(
     W,
     H,
-    s.alt ||
+    A(
+      s,
       `Coordinate plane${pts.length ? ` with ${pts.map((p) => `(${p.x}, ${p.y})`).join(", ")}` : ""}`,
+      `Plano de coordenadas${pts.length ? ` con ${pts.map((p) => `(${p.x}, ${p.y})`).join(", ")}` : ""}`,
+    ),
     body,
     `data-scale="40,${W - 20},${xmin},${xmax}" data-yscale="${H - 40},20,${ymin},${ymax}"`,
   );
@@ -256,7 +296,7 @@ R.dots = (s) => {
   return frame(
     W,
     base + 60,
-    s.alt || `Dot plot of ${vals.join(", ")}`,
+    A(s, `Dot plot of ${vals.join(", ")}`, `Diagrama de puntos de ${vals.join(", ")}`),
     body,
     `data-scale="30,${W - 30},${min},${max}"`,
   );
@@ -281,7 +321,11 @@ R.hist = (s) => {
   return frame(
     W,
     H,
-    s.alt || `Histogram: ${bins.map((b) => `${b.lo}–${b.hi}: ${b.count}`).join(", ")}`,
+    A(
+      s,
+      `Histogram: ${bins.map((b) => `${b.lo}–${b.hi}: ${b.count}`).join(", ")}`,
+      `Histograma: ${bins.map((b) => `${b.lo}–${b.hi}: ${b.count}`).join(", ")}`,
+    ),
     body,
     `data-yscale="${H - 60},30,0,${maxC}"`,
   );
@@ -300,8 +344,11 @@ R.box = (s) => {
   return frame(
     W,
     186,
-    s.alt ||
+    A(
+      s,
       `Box plot: minimum ${s.min}, Q1 ${s.q1}, median ${s.med}, Q3 ${s.q3}, maximum ${s.max}`,
+      `Diagrama de caja: mínimo ${s.min}, Q1 ${s.q1}, mediana ${s.med}, Q3 ${s.q3}, máximo ${s.max}`,
+    ),
     body,
     `data-scale="30,${W - 30},${lo},${hi}"`,
   );
@@ -349,8 +396,11 @@ R.area = (s) => {
   return frame(
     W,
     H,
-    s.alt ||
+    A(
+      s,
       `${s.shape} with base ${s.base} and height ${s.height}${s.top ? `, top ${s.top}` : ""}${s.roof ? `, triangle height ${s.roof}` : ""}`,
+      `${SHAPE_ES[s.shape] ?? s.shape} con base ${s.base} y altura ${s.height}${s.top ? `, lado superior ${s.top}` : ""}${s.roof ? `, altura del triángulo ${s.roof}` : ""}`,
+    ),
     body,
     `data-unit="${scale}"`,
   );
@@ -384,7 +434,11 @@ R.polygon = (s) => {
   const mid = [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2];
   let body = `<polygon class="mv-shape mv-step" data-step="1" points="${pts.map((p) => p.join(",")).join(" ")}"/>`;
   body += `<g class="mv-step" data-step="2">${pts.map((p) => `<line class="mv-grid" x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}"/>`).join("")}<line class="mv-height" x1="${cx}" y1="${cy}" x2="${mid[0]}" y2="${mid[1]}"/>${tx(`a = ${s.a}`, cx + 6, cy - 40, 'class="mv-num"')}${tx(`s = ${s.s}`, mid[0] + 18, mid[1] - 8, 'class="mv-num"')}</g>`;
-  return frame(W, H, s.alt || `Regular polygon with ${s.n} sides of ${s.s}, apothem ${s.a}`, body);
+  return frame(W, H, A(
+      s,
+      `Regular polygon with ${s.n} sides of ${s.s}, apothem ${s.a}`,
+      `Polígono regular de ${s.n} lados de ${s.s}, apotema ${s.a}`,
+    ), body);
 };
 
 R.prism = (s) => {
@@ -400,7 +454,7 @@ R.prism = (s) => {
   const t = `M${x0},${y0 - Ht} l${D},${-D} h${L} l${-D},${D} Z`;
   const r = `M${x0 + L},${y0} l${D},${-D} v${-Ht} l${-D},${D} Z`;
   const body = `<path class="mv-face mv-step" data-step="1" d="${f}"/><path class="mv-face2 mv-step" data-step="2" d="${t}"/><path class="mv-face3 mv-step" data-step="3" d="${r}"/>${tx(`${s.l}${s.unit ? ` ${s.unit}` : ""}`, x0 + L / 2, y0 + 26, 'class="mv-num" text-anchor="middle"')}${tx(`${s.h}`, x0 - 12, y0 - Ht / 2, 'class="mv-num" text-anchor="end"')}${tx(`${s.w}`, x0 + L + D / 2 + 14, y0 - D / 2 + 4, 'class="mv-num"')}`;
-  return frame(W, H, s.alt || `Rectangular prism ${s.l} by ${s.w} by ${s.h}`, body);
+  return frame(W, H, A(s, `Rectangular prism ${s.l} by ${s.w} by ${s.h}`, `Prisma rectangular de ${s.l} por ${s.w} por ${s.h}`), body);
 };
 
 R.net = (s) => {
@@ -416,7 +470,10 @@ R.net = (s) => {
     return frame(
       W,
       H,
-      `Net of a square pyramid: base ${s.s} by ${s.s}, four triangles with height ${s.sl}`,
+      {
+        en: `Net of a square pyramid: base ${s.s} by ${s.s}, four triangles with height ${s.sl}`,
+        es: `Desarrollo de una pirámide cuadrada: base de ${s.s} por ${s.s}, cuatro triángulos de altura ${s.sl}`,
+      },
       body,
     );
   }
@@ -446,7 +503,10 @@ R.net = (s) => {
     tx(`${s.l}`, x0 + w + l / 2, y0 + h / 2 + 6, 'class="mv-num" text-anchor="middle"') +
     tx(`${s.w}`, x0 + w / 2, y0 + h / 2 + 6, 'class="mv-num" text-anchor="middle"') +
     tx(`${s.h}`, x0 + w + l + w / 2, y0 + h / 2 + 6, 'class="mv-num" text-anchor="middle"');
-  return frame(W, H, `Net of a rectangular prism ${s.l} by ${s.w} by ${s.h}: six rectangles`, body);
+  return frame(W, H, {
+      en: `Net of a rectangular prism ${s.l} by ${s.w} by ${s.h}: six rectangles`,
+      es: `Desarrollo de un prisma rectangular de ${s.l} por ${s.w} por ${s.h}: seis rectángulos`,
+    }, body);
 };
 
 R.grid100 = (s) => {
@@ -460,7 +520,10 @@ R.grid100 = (s) => {
   return frame(
     10 * c + 20,
     10 * c + 20,
-    `Hundred grid with ${s.shaded} of 100 squares shaded`,
+    {
+      en: `Hundred grid with ${s.shaded} of 100 squares shaded`,
+      es: `Cuadrícula de cien con ${s.shaded} de 100 cuadrados sombreados`,
+    },
     body,
     `data-v="${s.shaded}"`,
   );
@@ -484,7 +547,10 @@ R.bars = (s) => {
   return frame(
     W,
     20 + wholes * (rowH + 10),
-    `${whole} whole${whole === 1 ? "" : "s"} split into pieces of 1/${d}${s.n > 1 ? `, grouped by ${s.n}` : ""}`,
+    {
+      en: `${whole} whole${whole === 1 ? "" : "s"} split into pieces of 1/${d}${s.n > 1 ? `, grouped by ${s.n}` : ""}`,
+      es: `${whole} ${whole === 1 ? "entero dividido" : "enteros divididos"} en partes de 1/${d}${s.n > 1 ? `, agrupadas de ${s.n} en ${s.n}` : ""}`,
+    },
     body,
   );
 };
@@ -495,7 +561,7 @@ R.bar1 = (s) => {
   for (let i = 0; i < s.d; i++)
     body += `<rect class="mv-part mv-step${i < s.n ? " is-shaded" : ""}" data-step="${i + 1}" x="${10 + i * pw}" y="10" width="${pw - 2}" height="50" rx="4"/>`;
   if (s.label) body += tx(`${s.n}/${s.d}`, W / 2, 86, 'class="mv-num" text-anchor="middle"');
-  return frame(W, 96, s.alt || `Fraction bar: ${s.n} of ${s.d} parts shaded`, body);
+  return frame(W, 96, A(s, `Fraction bar: ${s.n} of ${s.d} parts shaded`, `Barra de fracciones: ${s.n} de ${s.d} partes sombreadas`), body);
 };
 
 R.areaModel = (s) => {
@@ -507,7 +573,10 @@ R.areaModel = (s) => {
   return frame(
     W,
     H,
-    `Area model: ${s.factor} times (${s.terms.join(" + ")}) = ${s.products.join(" + ")}`,
+    {
+      en: `Area model: ${s.factor} times (${s.terms.join(" + ")}) = ${s.products.join(" + ")}`,
+      es: `Modelo de área: ${s.factor} por (${s.terms.join(" + ")}) = ${s.products.join(" + ")}`,
+    },
     body,
   );
 };
@@ -516,7 +585,7 @@ R.balance = (s) => {
   const W = 520;
   const H = 220;
   const body = `<path class="mv-axis" d="M260,190 L240,215 h40 Z"/><line class="mv-axis" x1="260" y1="60" x2="260" y2="190"/><line class="mv-beam mv-step" data-step="1" x1="80" y1="60" x2="440" y2="60"/><g class="mv-step" data-step="2"><rect class="mv-pan" x="40" y="90" width="160" height="60" rx="10"/>${tx(s.left, 120, 128, 'class="mv-in" text-anchor="middle"')}<rect class="mv-pan" x="320" y="90" width="160" height="60" rx="10"/>${tx(s.right, 400, 128, 'class="mv-in" text-anchor="middle"')}</g><line class="mv-grid" x1="120" y1="60" x2="120" y2="90"/><line class="mv-grid" x1="400" y1="60" x2="400" y2="90"/>`;
-  return frame(W, H, `Balance: ${s.left} = ${s.right}`, body);
+  return frame(W, H, { en: `Balance: ${s.left} = ${s.right}`, es: `Balanza: ${s.left} = ${s.right}` }, body);
 };
 
 export const VISUAL_TYPES = Object.keys(R);

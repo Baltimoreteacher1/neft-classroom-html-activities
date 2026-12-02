@@ -160,7 +160,7 @@ export function familyPlan() {
     (s, k) =>
       `<li class="plan-step" data-k="${k}"><a class="plan-ico" href="#${s.target}">${svg(56, 56, PLAN_ART[s.key], "plan-art")}<span class="sr">${bi("planGo")}: </span></a><span class="plan-label">${bi(s.label)}</span><button class="btn quiet plan-done" type="button" data-act="plan" data-k="${k}" aria-pressed="false">${svg(24, 24, `<path d="${CHECK}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`, "ico")}<span>${bi("planDone")}</span><span class="sr">: ${bi(s.label)}</span></button></li>`,
   ).join("");
-  return `<section class="section fam-plan no-print" aria-labelledby="plan-h"><div class="plan-garden">${plant()}</div><div class="plan-main"><h2 id="plan-h">${bi("planTitle")}</h2><p class="tier-note">${bi("planNote")}</p><ol class="plan-steps">${steps}</ol><p class="plan-meter" aria-live="polite"></p></div></section>`;
+  return `<section class="section fam-plan no-print" id="tonight" aria-labelledby="plan-h"><div class="plan-garden">${plant()}</div><div class="plan-main"><h2 id="plan-h">${bi("planTitle")}</h2><p class="tier-note">${bi("planNote")}</p><ol class="plan-steps">${steps}</ol><p class="plan-meter" aria-live="polite"></p></div></section>`;
 }
 
 // ---------------------------------------------------------------------------------------------
