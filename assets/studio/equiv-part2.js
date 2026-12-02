@@ -1127,6 +1127,48 @@
     render();
   }
 
+  function wireAutoAdvance() {
+    const bus = window.StudioBus;
+    const api = window.StudioRT?.api;
+    if (!bus?.on || !api) return;
+    let pending = null;
+    const cancel = () => {
+      if (pending) {
+        clearTimeout(pending);
+        pending = null;
+      }
+    };
+    bus.on("section", cancel);
+    bus.on("reroll", cancel);
+    bus.on("solved", ({ tab, itemId, redeem }) => {
+      cancel();
+      if (redeem || !tab || tab < 1 || tab > 5) return;
+      const startIdx = api.state.idx[tab];
+      const sec = api.sections?.[tab - 1];
+      if (!sec) return;
+      const isLast = startIdx >= sec.items.length - 1;
+      pending = setTimeout(() => {
+        pending = null;
+        if (api.state.activeTab !== tab || api.state.idx[tab] !== startIdx) return;
+        const stage = document.getElementById(`stage-${tab}`);
+        if (!stage) return;
+        // Only auto-advance if the item is still solved and next-btn is present (not waiting on a why-chip).
+        const nextBtn = stage.querySelector(".next-btn");
+        if (!nextBtn) return;
+        const y = window.scrollY;
+        if (!isLast) {
+          api.state.idx[tab] += 1;
+          api.render(tab);
+          window.scrollTo(0, y);
+        } else if (tab < 5) {
+          api.selectTab(tab + 1);
+          const nextPanel = document.getElementById(`panel-${tab + 1}`);
+          nextPanel?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 950);
+    });
+  }
+
   function boot() {
     const lt = document.querySelector('[data-ep2="liketerms"]');
     if (lt) mountLikeTermsGuide(lt);
@@ -1136,6 +1178,7 @@
     if (tc) mountTeachDeck(tc);
     const gm = document.querySelector('[data-ep2="games"]');
     if (gm) mountGamesArcade(gm);
+    wireAutoAdvance();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
