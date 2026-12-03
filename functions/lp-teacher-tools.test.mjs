@@ -43,14 +43,35 @@ const EXCLUDED_PATHS = [
   "/blood-on-the-river/",
 ];
 
-await t("the catalog is the eduwonderlab.com directory minus the excluded tools", () => {
+// Grade 6 math tools Joel asked to remove (2026-12-03): tied to Reveal Math lessons, MCAP/MSDE math standards, the
+// Math Workbench or math practice evidence. They stay on eduwonderlab.com and are not listed or served here.
+const GRADE6_MATH_SLUGS = [
+  "do-now-generator", "lesson-materials", "activity-guides", "class-board", "class-pulse", "growth-tracker",
+  "data-studio", "standards-heatmap", "curriculum-dashboard", "workbench-impact", "mastery", "misconception-heatmap",
+  "small-group-rotation", "tomorrow-groups", "evidence-groups", "intervention-radar", "insight-brief", "post-forms",
+  "standards-shift-studio", "tiered-differentiation-builder", "sub-plans", "resource-finder", "family-engagement",
+  "parent-updates", "gradebook", "family-connections", "canvas-console",
+];
+
+await t("the catalog is the eduwonderlab.com directory minus the excluded and the Grade 6 math tools", () => {
   const index = read("../teacher-tools/index.html");
   const cards = [...index.matchAll(/<a\s+class="tool-card"\s+href="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(cards.length, 47, "the eduwonderlab.com directory changed: review the catalog");
   const kept = cards.filter((h) => !EXCLUDED_PATHS.includes(h));
   assert.equal(kept.length, 42);
-  const catalogPaths = TEACHER_TOOLS.map((x) => x.path);
-  assert.deepEqual([...catalogPaths].sort(), [...kept].sort());
+  const slugOf = (h) => h.replace(/^\/teacher-tools\//, "").replace(/\/$/, "");
+  const outsideTeacherTools = {
+    "/math/student-board/": "class-board",
+    "/curriculum/study-pack/": "study-pack",
+    "/math/student-tracker/": "growth-tracker",
+    "/math/statistics/data-studio/": "data-studio",
+    "/curriculum/family-connections/teacher/": "family-connections",
+  };
+  const slugs = kept.map((h) => outsideTeacherTools[h] || slugOf(h));
+  const wanted = slugs.filter((s) => !GRADE6_MATH_SLUGS.includes(s));
+  assert.equal(GRADE6_MATH_SLUGS.length, 27);
+  assert.equal(wanted.length, 15, "the directory changed: review which new tools are Grade 6 math");
+  assert.deepEqual(TEACHER_TOOLS.map((x) => x.slug).sort(), [...wanted].sort());
   assert.equal(new Set(TEACHER_TOOLS.map((x) => x.slug)).size, TEACHER_TOOLS.length, "duplicate slug");
 });
 
@@ -63,6 +84,15 @@ await t("excluded tools never appear in the catalog, the routes or the tab", () 
   }
   const tab = read("../access-teacher/tools-directory.js") + read("../access-teacher/tools-catalog.js");
   assert.ok(!/NeftOS Command Center|Browse classroom-ready/.test(tab.replace(/\/\/.*$/gm, "")));
+});
+
+await t("no Grade 6 math tool is listed or served", () => {
+  for (const slug of GRADE6_MATH_SLUGS) {
+    assert.ok(!TEACHER_TOOLS.some((x) => x.slug === slug), slug);
+    assert.ok(!isLpToolPath(`/teacher-tools/${slug}/`), slug);
+    const r = at(`https://thelanguagepage.com/teacher-tools/${slug}/`);
+    assert.equal(r.kind === "serve", false, slug);
+  }
 });
 
 await t("every tool has a known group, a blurb, and a home of lp or edu", () => {

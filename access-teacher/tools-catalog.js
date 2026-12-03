@@ -1,6 +1,6 @@
 // Teacher tools on The Language Page: the one list the Teacher Hub "Teacher tools" tab (tools-directory.js) and the
 // thelanguagepage.com router (functions/_lib/language-page.js) both read, so what the tab offers and what the host
-// serves cannot drift. tools/teacher-tools-catalog.test.mjs pins it against the eduwonderlab.com directory.
+// serves cannot drift. functions/lp-teacher-tools.test.mjs pins it against the eduwonderlab.com directory.
 //
 // Each tool has one of two homes:
 //   "lp"   the page is served on thelanguagepage.com at /teacher-tools/<slug>/. These tools keep their data in the
@@ -10,7 +10,10 @@
 //          this open host (Joel can change that later; it is a student-records decision, not a code gap).
 //
 // Left out on purpose (Joel, 2026-12-03): NeftOS Command Center, and the "Browse classroom-ready resources" group
-// (Math Section, ESOL Section, Math Workbench, Blood on the River).
+// (Math Section, ESOL Section, Math Workbench, Blood on the River). Later the same day Joel also asked to drop the
+// Grade 6 math tools: everything tied to the Reveal Math lessons, MCAP/MSDE math standards, the Math Workbench or
+// math practice evidence (27 tools, listed in functions/lp-teacher-tools.test.mjs). A tool goes back in only if it
+// is useful without Grade 6 math content.
 
 export const TOOL_GROUPS = [
   {
@@ -58,43 +61,11 @@ export const TEACHER_TOOLS = [
   ),
   t(
     "plan",
-    "tiered-differentiation-builder",
-    "lp",
-    "Tiered Differentiation Builder",
-    "Build three-tier task cards and graphic organizers for one task in a few clicks.",
-    { keywords: "small group scaffold organizer" },
-  ),
-  t(
-    "plan",
-    "standards-shift-studio",
-    "lp",
-    "Standards Shift Studio",
-    "When standards or pacing change, see which lessons and resources the change touches.",
-    { keywords: "msde pacing scope sequence" },
-  ),
-  t(
-    "plan",
     "playlist-builder",
     "lp",
     "Assignment & Playlist Builder",
     "Sequence lessons, games and practice into one student assignment or choice board.",
     { keywords: "choice board assignment" },
-  ),
-  t(
-    "plan",
-    "sub-plans",
-    "lp",
-    "Sub Plans",
-    "Build a substitute-ready absence packet: pick each period's lesson and the packet fills in.",
-    { keywords: "substitute absence packet" },
-  ),
-  t(
-    "plan",
-    "do-now-generator",
-    "edu",
-    "Do Now & Warm-up Generator",
-    "Build a standards-aligned warm-up or bell ringer, with spiral review pulled from earlier lessons.",
-    { keywords: "bell ringer warm up spiral", note: "Posts to the Class Board on EduWonderLab." },
   ),
   t(
     "plan",
@@ -121,56 +92,6 @@ export const TEACHER_TOOLS = [
     "Launch Mode",
     "Open a lesson, game or activity in a clean full-screen view for the projector.",
     { keywords: "present projector full screen" },
-  ),
-  t(
-    "teach",
-    "lesson-materials",
-    "lp",
-    "Teacher Materials by Lesson",
-    "Pick a lesson for its teaching notes, editable files and publisher documents.",
-    { keywords: "notes files answer keys" },
-  ),
-  t(
-    "teach",
-    "activity-guides",
-    "lp",
-    "Teacher Activity Guides",
-    "Short facilitation notes for each activity: how to launch it and what to watch for.",
-    { keywords: "facilitation notes" },
-  ),
-  t(
-    "teach",
-    "intervention-radar",
-    "edu",
-    "Intervention Radar",
-    "Who is stuck right now, and on what: live struggle, misconception and low-score signals.",
-    { keywords: "struggle live", note: "Reads class records on EduWonderLab (teacher key)." },
-  ),
-  t(
-    "teach",
-    "class-board",
-    "edu",
-    "The Class Board",
-    "A live daily board students see and you edit: targets, groups, vocabulary and links.",
-    { path: "/math/student-board/", keywords: "projector board targets" },
-  ),
-
-  // Read the evidence
-  t(
-    "data",
-    "class-pulse",
-    "lp",
-    "Class Pulse",
-    "Turn anonymous practice codes into a pull list, a misconception heat map and a printable hinge question.",
-    { keywords: "hinge heat map pull list" },
-  ),
-  t(
-    "data",
-    "resource-finder",
-    "lp",
-    "Resource Finder",
-    "Pick a standard and see every resource built for it.",
-    { keywords: "standard search" },
   ),
   t(
     "data",
@@ -221,120 +142,6 @@ export const TEACHER_TOOLS = [
     { keywords: "rubric writing feedback", note: "Uses the grading service on EduWonderLab." },
   ),
   t(
-    "data",
-    "insight-brief",
-    "edu",
-    "Insight Brief",
-    "One click turns live lesson work into a class brief with priority actions.",
-    { keywords: "dashboard brief" },
-  ),
-  t(
-    "data",
-    "evidence-groups",
-    "edu",
-    "Groups from Evidence",
-    "Small groups built from the errors students actually made.",
-    { keywords: "misconception groups" },
-  ),
-  t(
-    "data",
-    "tomorrow-groups",
-    "edu",
-    "Tomorrow's Groups",
-    "For the next lesson: who to pull into small group or catch-up, and what to say.",
-    { keywords: "small group catch up" },
-  ),
-  t(
-    "data",
-    "mastery",
-    "edu",
-    "Mastery Dashboard",
-    "Per-student mastery from the interactive lessons: attempts, accuracy and hints.",
-    { keywords: "accuracy attempts hints" },
-  ),
-  t(
-    "data",
-    "small-group-rotation",
-    "edu",
-    "Small-Group Rotation Console",
-    "Launch the right variant for each group from one place.",
-    { keywords: "rotation stations" },
-  ),
-  t(
-    "data",
-    "misconception-heatmap",
-    "edu",
-    "Misconception Heatmap",
-    "Which lessons students are missing most, and which misconceptions drive it.",
-    { keywords: "errors heat map" },
-  ),
-  t(
-    "data",
-    "workbench-impact",
-    "edu",
-    "Workbench Impact",
-    "How the Math Workbench is landing: hand-ins, students and per-section use.",
-    { keywords: "usage workbench" },
-  ),
-  t(
-    "data",
-    "family-engagement",
-    "edu",
-    "Family Engagement",
-    "Which practice routes families pick and which tabs they finish, by week.",
-    { keywords: "families usage language device" },
-  ),
-  t(
-    "data",
-    "growth-tracker",
-    "edu",
-    "Student Growth Tracker",
-    "Mastery, growth trend, projection and risk for each student from completed work.",
-    { path: "/math/student-tracker/", keywords: "growth risk projection" },
-  ),
-  t(
-    "data",
-    "data-studio",
-    "edu",
-    "Data Studio (math)",
-    "Build charts, sort spreadsheet-style data and compare groups. The Language Page has its own Class data view under WIDA data.",
-    { path: "/math/statistics/data-studio/", keywords: "charts statistics spreadsheet" },
-  ),
-  t(
-    "data",
-    "standards-heatmap",
-    "edu",
-    "Standards Heatmap",
-    "A color grid of strengths and gaps across the standards.",
-    { keywords: "mcap grid gaps" },
-  ),
-  t(
-    "data",
-    "curriculum-dashboard",
-    "edu",
-    "Curriculum Progress",
-    "Track pacing and completion across units and lessons.",
-    { keywords: "pacing completion" },
-  ),
-  t(
-    "data",
-    "gradebook",
-    "edu",
-    "Gradebook & Save Codes",
-    "Look up a student's save code, see finished work and record grades.",
-    { keywords: "grades codes scores" },
-  ),
-  t(
-    "data",
-    "parent-updates",
-    "edu",
-    "Parent Updates",
-    "Turn gradebook data into bilingual (English and Spanish) family progress notes.",
-    { keywords: "bilingual spanish notes" },
-  ),
-
-  // Families
-  t(
     "family",
     "parent-contact-log",
     "lp",
@@ -343,42 +150,12 @@ export const TEACHER_TOOLS = [
     { keywords: "communication log documentation" },
   ),
   t(
-    "family",
-    "family-connections",
-    "edu",
-    "Family Connections",
-    "Post the week, edit family homework, preview and publish for families.",
-    {
-      path: "/curriculum/family-connections/teacher/",
-      keywords: "homework publish weekly",
-      note: "Publishing stays behind the teacher password on EduWonderLab.",
-    },
-  ),
-
-  // Canvas & publishing
-  t(
     "publish",
     "unit-plan-builder",
     "lp",
     "Unit Plan Builder for Canvas",
     "Fill in a form and download a Canvas-ready file with dated pages and assignments.",
     { keywords: "canvas import unit plan" },
-  ),
-  t(
-    "publish",
-    "post-forms",
-    "lp",
-    "Post to Google Forms",
-    "Push a quiz into Google Forms: post a new form or edit an existing one.",
-    { keywords: "quiz forms google" },
-  ),
-  t(
-    "publish",
-    "canvas-console",
-    "edu",
-    "Canvas Console",
-    "The front door for Canvas: SCORM packages, quiz and cartridge builders, and grade sync.",
-    { keywords: "scorm lti cartridge" },
   ),
   t(
     "publish",
