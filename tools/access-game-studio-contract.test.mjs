@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { JSDOM } from "jsdom";
 import { rng } from "../access-practice-lab/src/games/engine.js";
 import { GAMES } from "../access-practice-lab/src/games/registry.js";
 import { normalize } from "../access-practice-lab/src/lang/share.js";
+import { rawText } from "../access-practice-lab/src/util.js";
 
 // Deterministic contract-level playthrough: every registry game is initialized with its real authored
 // content, receives a deliberate miss, a revision, and correct responses until its module reports done.
@@ -72,6 +74,25 @@ for (const def of GAMES) {
       };
       const state = mod.init(env);
       assert.equal(mod.done(state), false, `${def.id}/${band}/${support} starts unfinished`);
+      if (def.id === "mystery-word" && support === "A") {
+        const { document } = new JSDOM(rawText(mod.view(state, env))).window;
+        const list = document.querySelector(
+          'ul[aria-label="Words you can use to solve this case"]',
+        );
+        assert.ok(list, `${def.id}/${band} exposes an accessible word list`);
+        assert.deepEqual(
+          [...list.querySelectorAll("li")].map((item) => item.textContent),
+          content.bands[band].words.map(({ word }) => word.toLowerCase()),
+          `${def.id}/${band} displays every vocabulary term`,
+        );
+        assert.equal(
+          [...list.querySelectorAll("li")].filter(
+            (item) => item.textContent === state.rounds[0].word.toLowerCase(),
+          ).length,
+          1,
+          `${def.id}/${band} does not mark the current answer`,
+        );
+      }
       // A complete correct-plan loop proves every module advances and persists state serializably.
       let guard = 0;
       let wrongTries = 0;

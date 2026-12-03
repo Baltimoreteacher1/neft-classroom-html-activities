@@ -134,6 +134,7 @@ function press(r, k, s, env) {
 function caseCard(r, s, env) {
   const I = env.I;
   const len = r.word.length;
+  const vocabulary = (bandOf(env).words || []).map((word) => word.word);
   const showPic = s.band === "3-5" && env.sup.visuals !== false && r.pic && PICS.includes(r.pic);
   const slots = Array.from({ length: len }, (_, i) => {
     const known = r.hintPos === i && r.rs.h >= 2;
@@ -170,6 +171,12 @@ function caseCard(r, s, env) {
         ${audioBtn(`${r.clue.en} ${r.context.en.replace("___", "blank")}`, I, I.S("Hear the clues", "Escuchar las pistas"))}
       </div>
     </div>
+    <section class="mw-study" aria-labelledby="mw-word-bank-title">
+      <h3 id="mw-word-bank-title" class="mw-mean"><span class="mw-tag">${I.T("Vocabulary word list", "Lista de vocabulario")}</span></h3>
+      <ul class="mw-parts" lang="en" aria-label="${I.S("Words you can use to solve this case", "Palabras que puedes usar para resolver este caso")}">
+        ${vocabulary.map((word) => html`<li><span class="mw-part">${word.toLowerCase()}</span></li>`)}
+      </ul>
+    </section>
     <div class="mw-length">
       <span class="mw-tag">${I.T(`${len} letters`, `${len} letras`)}</span>
       <ol class="mw-slots" aria-hidden="true">

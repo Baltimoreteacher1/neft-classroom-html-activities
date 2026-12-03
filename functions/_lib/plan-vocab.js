@@ -6534,6 +6534,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/about/data-map/",
+    title: "Data map — Neft Classroom Platform",
+    category: "Practice",
+    unit: null,
+  },
+  {
     path: "/about/privacy-and-data/",
     title: "Privacy and Data Practices — Neft Classroom Platform",
     category: "Practice",
