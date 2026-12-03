@@ -132,9 +132,14 @@
 
 /* A vocabulary word inside running text */
 .wp-word--inline {
-  display: inline;
+  /* inline-block, not inline: an inline button's box is only one line of text tall (21px), under the
+     24px minimum target (WCAG 2.2 SC 2.5.8). min-height makes the real target 24px at any font size. */
+  display: inline-block;
+  min-height: 24px;
+  box-sizing: border-box;
+  vertical-align: baseline;
   margin: 0;
-  padding: 0 0.05em;
+  padding: 0 0.15em;
   border: 0;
   border-bottom: 2px dotted currentColor;
   border-radius: 2px;

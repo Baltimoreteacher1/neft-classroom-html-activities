@@ -226,6 +226,7 @@ export const closeWordPopup = () => current?.close({ restoreFocus: false });
 
 // ---------- buttons ----------
 function makeButton(entry, label, className, band) {
+  ensureStyles(); // the buttons are styled from the moment they exist, not from the first popup
   const btn = el("button", {
     type: "button",
     class: `wp-word${className ? ` ${className}` : ""}`,
