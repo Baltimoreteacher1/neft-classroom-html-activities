@@ -162,10 +162,10 @@ export function audienceHeadHTML(I) {
           >${I.T("English for school · Grades K–8", "Inglés para la escuela · K–8")}
         </p>
         <h1 id="homeTitle" class="atlas-display" tabindex="-1">
-          ${I.T("Practice English for school,", "Practica inglés para la escuela,")} <em>${I.T("one step at a time", "paso a paso")}</em>
+          ${I.T("Clear, helpful English practice", "Práctica clara y útil de inglés")} <em>${I.T("for every grade.", "para todos los grados.")}</em>
         </h1>
         <p class="lpa-lead atlas-lede">
-          ${I.T("Who is here today? Choose your door.", "¿Quién está aquí hoy? Elige tu puerta.")}
+          ${I.T("Practice listening, reading, speaking, and writing at your grade level.", "Practica escuchar, leer, hablar y escribir a tu nivel.")}
         </p>
         <p class="lpa-actions">
           <a class="lpa-cta" href="#lphFront">${I.T("Choose your grade", "Elige tu grado")}${icon("arrow-right")}</a>
