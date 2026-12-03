@@ -169,6 +169,18 @@ test("menu: the page kind offers Word, PDF file and Print", () => {
   assert.match(es, /Archivo PDF/);
 });
 
+test("mount: the strip goes after the whole hero, never inside a hero column", () => {
+  const ctx = { band: "6-8", prefs: {}, route: {} };
+  const root = page(
+    `<header class="sk-hero"><div class="sk-hero-copy"><h1>Word Lab</h1><p>Words.</p></div>
+      <div class="sk-hero-art"></div></header><section><h2>Words</h2></section>`,
+  );
+  const strip = mountPageDownload(root, ctx, { view: "wordlab" });
+  assert.ok(strip);
+  assert.equal(strip.parentElement, root, "a child of the page, not of the hero grid");
+  assert.equal(root.querySelector("header").nextElementSibling, strip, "right after the hero");
+});
+
 test("mount: one strip under the hero; none when the page has downloads or is not a lesson page", () => {
   const ctx = { band: "3-5", prefs: {}, route: {} };
   const root = page(

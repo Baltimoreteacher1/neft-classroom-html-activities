@@ -24,10 +24,20 @@ export const pageDownloadEligible = (route) => Boolean(route?.view) && !NOT_PAGE
 function anchorFor(root) {
   const h1 = root.querySelector("h1");
   if (!h1) return null;
-  const hero = h1.closest("header, [class*='hero'], [class*='-head']");
-  if (hero && hero !== root && root.contains(hero)) return hero;
+  // The OUTERMOST hero block under root: the nearest match can be an inner column (".sk-hero-copy"), and a strip
+  // inserted there lands inside the hero's grid and paints over its art.
+  const HERO = "header, [class*='hero'], [class*='-head']";
+  let hero = null;
+  for (
+    let el = h1.closest(HERO);
+    el && el !== root && root.contains(el);
+    el = el.parentElement?.closest(HERO)
+  )
+    hero = el;
+  if (hero) return hero;
   let el = h1;
-  while (el.parentElement && el.parentElement !== root && el.parentElement.children.length < 2) el = el.parentElement;
+  while (el.parentElement && el.parentElement !== root && el.parentElement.children.length < 2)
+    el = el.parentElement;
   return el;
 }
 
