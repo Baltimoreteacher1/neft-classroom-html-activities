@@ -40,13 +40,14 @@ import { cancelDictation, dictationControlsHTML, toggleDictation } from "../dict
 import { levelPlan, parseLevel } from "../lang/write-level.js";
 import { levelBannerHTML, levelSheetHTML, levelsGlanceHTML, levelSupportsHTML, teacherLevelsHTML } from "./write-level-ui.js";
 import { earlyMathPage, mathEvidenceHTML, mathTask } from "./write-from-math.js";
+import { workbenchHTML, onWorkbenchInput, onWorkbenchClick, refreshWorkbench } from "./write-workbench.js";
 
 /**
  * write-studio.css loads here, on /write only, so the lab shell does not carry it on every other page. The version is
  * the first 12 hex of the file's sha256 (tools/access-writing-plus.test.mjs fails when it is stale), so a returning
  * learner never gets new markup with an old cached sheet.
  */
-export const WRITE_STYLES_VERSION = "b521d99382cf";
+export const WRITE_STYLES_VERSION = "a462926d3dd0";
 let sheet = null;
 function ensureStyles() {
   if (typeof document === "undefined") return Promise.resolve();
@@ -215,6 +216,12 @@ async function chooserHTML(ctx, index, entries) {
     });
   };
   const next = recs[0];
+  const revisionTasks = tasks.filter((task) => {
+    const work = S.studio.writing[task.id];
+    return !task.transfer && (work?.stage !== "independent" || work.versions?.length);
+  });
+  const reviseTask = resumeTask(S.studio, revisionTasks)?.task ||
+    recs.find((r) => revisionTasks.includes(r.task))?.task || revisionTasks[0];
   const anyStarted = studioStats(S.studio, tasks.map((t) => t.id)).started > 0;
   return html`${crumbsHTML([
       [I.S("Lab", "Laboratorio"), `${BASE}/?grades=${ctx.band}`],
@@ -232,7 +239,7 @@ async function chooserHTML(ctx, index, entries) {
     })}
     ${
       tasks.length
-        ? html`${teacherChooserHTML(I, ctx, tasks)}${myWritingHTML(I, ctx, tasks, S.studio)}${extrasRowHTML(I, ctx, tasks, S.studio)}${badgesHTML(I, S.studio, [...full.values()])}${filterBarHTML(I, tasks, anyStarted)}${jumpNavHTML(forms.map((f) => [`wrt-${f}`, formName(f)]), I.S("Jump to a kind of writing task", "Ir a un tipo de tarea de escritura"))}
+        ? html`${teacherChooserHTML(I, ctx, tasks)}${myWritingHTML(I, ctx, tasks, S.studio)}${!isEarlyBand(ctx.band) && reviseTask ? html`<section class="wrt-revision-invite panel"><div><p class="eyebrow">${I.T("Try a writer’s move", "Prueba una estrategia de escritor")}</p><h2>${I.T("Make one sentence clearer", "Haz más clara una oración")}</h2><p>${I.T("Choose a sentence from your draft. Add a detail, explain why, connect ideas or choose precise words. Compare your versions before you apply the change.", "Elige una oración de tu borrador. Añade un detalle, explica por qué, conecta ideas o elige palabras precisas. Compara tus versiones antes de aplicar el cambio.")}</p></div><a class="btn btn-primary" href="${BASE}/write/${reviseTask.id}?grades=${ctx.band}#wrt-workbench">${I.T("Open the sentence workbench", "Abrir el taller de oraciones")}${icon("arrow-right")}</a></section>` : ""}${extrasRowHTML(I, ctx, tasks, S.studio)}${badgesHTML(I, S.studio, [...full.values()])}${filterBarHTML(I, tasks, anyStarted)}${jumpNavHTML(forms.map((f) => [`wrt-${f}`, formName(f)]), I.S("Jump to a kind of writing task", "Ir a un tipo de tarea de escritura"))}
           ${
             recs.length
               ? html`<section class="task-group is-next" aria-labelledby="wrt-next-h">
@@ -605,6 +612,7 @@ ${text}</textarea></label>
               ${goalRowHTML(I, task, S.state, S.stage, text)}
               ${topicWordsHTML(I, task, text, S.stage)}
               ${helpToolsHTML(I, task, S.state, S.stage, text, analyzed)}
+              ${!isEarlyBand(ctx.band) ? workbenchHTML(I, S.state, S.stage, Boolean(S.state.versions.length)) : ""}
               ${checklistHTML(I, task, S.state, S.stage)}
               <div class="row-actions">
                 <button type="button" class="btn btn-primary" data-feedback ${wordCount(text) < 4 ? raw("disabled") : ""}>${icon("sparkle")} ${I.T("Get feedback", "Obtener comentarios")}</button>
@@ -711,6 +719,7 @@ function feedback(ctx) {
 export function onInput(e, ctx) {
   if (onPlusFilter(e, I)) return;
   if (S?.studio && onMoreInput(e, I, S.studio, S.task ? S.state : null, S.task ? save : () => saveStudio(S.studio))) return;
+  if (S?.task && onWorkbenchInput(e, I, S.state, save)) return;
   if (onLoopInput(e)) return;
   import("../lang/echo-self.js").then((m) => m.onEchoSelfInput(e, ctx));
   if (!S?.task) return;
@@ -728,6 +737,7 @@ export function onInput(e, ctx) {
     if (b) b.disabled = n < 4;
     save();
     onDraftTyped(I, S.task, t.value);
+    refreshWorkbench(I, S.state);
   } else if (t.matches("[data-org]")) {
     S.state.organizer[t.dataset.org] = t.value;
     onPlanTyped(t.dataset.org, t.value);
@@ -746,6 +756,7 @@ export function onInput(e, ctx) {
 }
 
 export function onChange(e, ctx) {
+  if (S?.task && onWorkbenchInput(e, I, S.state, save)) return;
   if (onPlusFilter(e, I)) return;
   const t = e.target;
   if (t.matches("[data-goal]") && S?.task) {
@@ -808,6 +819,7 @@ export async function onClick(e, ctx) {
   }
   if (onLoopClick(e, ctx)) return true;
   if (!S.task) return false;
+  if (onWorkbenchClick(e, I, S.state, save)) return true;
   if (onHelpClick(e, ctx, I, S.task, S.state)) return true;
   const ins = t.closest("[data-insert]");
   if (ins) {
@@ -1005,6 +1017,10 @@ function copyOut(text) {
 }
 
 export function mount(root) {
+  if (location.hash === "#wrt-workbench") {
+    const panel = root.querySelector("[data-workbench]");
+    if (panel) panel.open = true;
+  }
   trackDisclosures(root);
   applyFilter(root, I);
   for (const d of root.querySelectorAll("details[data-model]"))

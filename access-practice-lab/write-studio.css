@@ -1823,3 +1823,85 @@
     overflow: visible;
   }
 }
+
+/* Sentence revision stays beside the learner's draft and uses native controls. */
+.wrt-revision-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  border-inline-start: 5px solid #1fa6a2;
+  background: #f7f4ec;
+  color: #17324d;
+}
+.wrt-revision-invite > div { flex: 1 1 24rem; }
+.wrt-revision-invite h2 { margin: 0.25rem 0 0.5rem; }
+.wrt-revision-invite p { max-width: 64ch; }
+.wrt-revision-invite > a { white-space: normal; text-align: center; }
+.wrt-workbench {
+  margin-block: 1rem;
+  border: 1px solid #678080;
+  border-radius: 0.8rem;
+  background: #fffef9;
+  color: #24323f;
+  min-width: 0;
+}
+.wrt-workbench > summary {
+  padding: 1rem;
+  min-height: 48px;
+  cursor: pointer;
+  color: #17324d;
+  font-weight: 750;
+  background: #edf5f3;
+  border-radius: 0.8rem;
+}
+.wrt-workbench[open] > summary { border-radius: 0.8rem 0.8rem 0 0; }
+.wrt-workbench-body { padding: 0.25rem 1rem 1rem; }
+.wrt-workbench .field { margin-block: 1rem; }
+.wrt-workbench :is(select, textarea) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 48px;
+  border: 1px solid #678080;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #24323f;
+  font: inherit;
+  font-size: 1rem;
+  padding: 0.65rem;
+}
+.wrt-workbench textarea { resize: vertical; line-height: 1.6; }
+.wrt-workbench :is(button, summary, select, textarea):focus-visible {
+  outline: 3px solid #17324d;
+  outline-offset: 3px;
+}
+.wrt-workbench-hint {
+  padding: 0.85rem;
+  border-inline-start: 4px solid #1fa6a2;
+  background: #edf5f3;
+  line-height: 1.6;
+}
+.wrt-workbench-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.wrt-workbench-compare > div {
+  padding: 0.85rem;
+  border: 1px solid #b7c6c2;
+  border-radius: 0.5rem;
+  background: #f7f4ec;
+}
+.wrt-workbench-compare > div:last-child { background: #edf5f3; }
+.wrt-workbench-compare h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+.wrt-workbench blockquote { margin: 0; padding: 0; border: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.wrt-workbench-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+.wrt-workbench-actions .btn { min-height: 48px; white-space: normal; }
+.wrt-workbench-example { margin-block: 1rem; }
+.wrt-workbench-example summary { min-height: 44px; padding-block: 0.7rem; cursor: pointer; font-weight: 650; }
+@media (max-width: 580px) {
+  .wrt-workbench-compare { grid-template-columns: 1fr; }
+  .wrt-workbench-actions > button { flex: 1 1 100%; }
+}
+@media print { .wrt-workbench, .wrt-revision-invite { display: none !important; } }
