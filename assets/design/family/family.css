@@ -2661,6 +2661,22 @@
   .hw-hook.fm-hook[data-variant="price-tag"]::after {
     inset-inline-end: var(--fm-space-2);
   }
+  /* Phone: the decorative pin and price-tag eyelet no longer take a column of the hook text, so a long
+     problem wraps into fewer lines and Start stays inside the first screen. */
+  @media (max-width: 30rem) {
+    .hw-hook.fm-hook[data-variant="map-pin"] {
+      padding-inline-start: var(--fm-space-4);
+    }
+    .hw-hook.fm-hook[data-variant="map-pin"]::before {
+      display: none;
+    }
+    .hw-hook.fm-hook[data-variant="price-tag"] {
+      padding-inline-end: var(--fm-space-5);
+    }
+    .hw-hook .fm-hook__text {
+      margin-block: 0;
+    }
+  }
   .hw-hero .fm-seg > button {
     padding-inline: var(--fm-space-2);
     font-size: var(--fm-fs-sm);
