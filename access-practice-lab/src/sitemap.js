@@ -298,6 +298,12 @@ export const DESTINATIONS = Object.freeze([
     text: P("Offline same-device role cards, turn prompts and a printable listening checklist.", "Tarjetas de roles sin conexión, consignas por turno y lista de escucha imprimible."),
   },
   {
+    id: "daily-discovery", section: "play", skill: "Mixed", kind: "game", for: STF,
+    top: true, href: "daily-discovery", icon: "sparkle", match: [["daily-discovery"]],
+    title: P("Daily Discovery", "Descubrimiento del día"),
+    text: P("Start with a word puzzle, read an original short story, then save and revisit words in context.", "Empieza con un juego de palabras, lee un cuento original y guarda palabras para repasarlas en contexto."),
+  },
+  {
     id: "language-museum", section: "play", skill: "Mixed", kind: "world", for: STF,
     top: true, href: "museum", icon: "worlds", match: [["museum"]],
     title: P("The Language Museum", "El Museo del Lenguaje"),

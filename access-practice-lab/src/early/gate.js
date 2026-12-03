@@ -61,6 +61,7 @@ export const EARLY_VIEWS = new Set([
   "museum",
   // Activity Studio is a builder for adults. K-2 starters lead its home for an early band (src/views/activity-studio.js).
   "activity-studio",
+  "daily-discovery",
 ]);
 
 /**

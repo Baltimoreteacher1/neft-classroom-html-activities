@@ -25,6 +25,11 @@ export const LEARNING_AREAS = Object.freeze([
 
 export const HOME_CARDS = [
   {
+    id: "daily-discovery", group: "explore", featured: true, href: "daily-discovery", icon: "sparkle",
+    title: ["Daily Discovery", "Descubrimiento del día"],
+    text: ["Link words, discover a short story, and keep new vocabulary for another visit.", "Relaciona palabras, descubre un cuento corto y guarda vocabulario para otra visita."],
+  },
+  {
     id: "language-museum", group: "explore", featured: true, href: "museum", icon: "worlds",
     title: ["The Language Museum", "El Museo del Lenguaje"],
     text: ["Investigate clues, build sentences, listen for details, and experiment with word parts.", "Investiga pistas, construye oraciones, escucha detalles y experimenta con partes de palabras."],

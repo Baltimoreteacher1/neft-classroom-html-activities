@@ -158,6 +158,7 @@ const VIEW_LOADERS = {
   adventures: () => import("./views/adventures.js"),
   curiosity: () => import("./views/curiosity.js"),
   museum: () => import("./views/museum.js"),
+  "daily-discovery": () => import("./views/daily-discovery.js"),
   "language-games": () => import("./views/language-games.js"),
   // Part 2 (docs/part2-integration-map.md): simulations, the experience compiler, the time machine, pathways.
   simulations: () => import("./views/simulations.js"),
@@ -327,7 +328,8 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "warmup") return { ...r, view: "warmup", id: b || "", date: q.get("date") || "" };
   if (a === "search") return { ...r, view: "search", id: b || "", q: q.get("q") || "", kind: q.get("kind") || "", all: q.get("all") || "" };
   if (a === "adventures") return { ...r, view: "adventures", id: b || "", worldId: b || "", missionId: c || "", scene: q.get("scene") || "" };
-  if (a === "museum") return { ...r, grades: q.has("choose") ? "" : r.grades, view: "museum", id: b || "" };
+  if (a === "daily-discovery") return { ...r, grades: q.has("choose") && !q.get("grades") ? "" : r.grades, view: "daily-discovery", id: b || "" };
+  if (a === "museum") return { ...r, grades: q.has("choose") && !q.get("grades") ? "" : r.grades, view: "museum", id: b || "" };
   if (a === "curiosity") return { ...r, view: "curiosity", id: b || "", sub: c || "", q: Object.fromEntries(q) };
   if (a === "book-studio") return { ...r, view: "book-studio", id: b || "", sub: c || "" };
   if (a === "portfolio") return { ...r, view: "portfolio", id: b || "", mode: q.get("view") || "" };
@@ -589,7 +591,7 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
     const url = new URL(link.href, location.href);
     if (url.origin !== location.origin || !url.pathname.startsWith(`${BASE}/`) || /\.[a-z0-9]+$/i.test(url.pathname) || isStaticPage(url.pathname)) continue;
     // The home link stays bare so returning home always opens the grade chooser.
-    if (!url.searchParams.has("grades") && url.pathname !== `${BASE}/`) url.searchParams.set("grades", app.band);
+    if (!url.searchParams.has("grades") && !url.searchParams.has("choose") && url.pathname !== `${BASE}/`) url.searchParams.set("grades", app.band);
     const mode = new URLSearchParams(location.search).get("mode");
     if (mode && !url.searchParams.has("mode")) url.searchParams.set("mode", mode);
     link.href = url.pathname + url.search + url.hash;
