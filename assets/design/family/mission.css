@@ -51,17 +51,20 @@
   }
   .hw-time-choice {
     min-block-size: var(--fm-target-min);
+    padding-inline: var(--fm-space-2);
     border: 1px solid var(--fm-border-strong);
     border-radius: var(--fm-radius-md);
     background: var(--fm-raised);
     color: var(--fm-text);
     font: inherit;
-    font-weight: var(--fm-fw-semibold);
+    font-weight: var(--fm-fw-bold);
+    white-space: nowrap;
     cursor: pointer;
   }
   .hw-time-choice.is-selected {
     border: 2px solid var(--fm-accent-ink);
     background: var(--fm-accent-tint);
+    color: var(--fm-primary);
   }
   .hw-time-choice:focus-visible {
     outline: 3px solid var(--fm-highlight);
@@ -82,7 +85,7 @@
     .hw-time-options {
       grid-column: 2;
       grid-row: 1 / span 2;
-      inline-size: 13rem;
+      min-inline-size: 14.5rem;
     }
   }
   .hw-explore-more-btn {

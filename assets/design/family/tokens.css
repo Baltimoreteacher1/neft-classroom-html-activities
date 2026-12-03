@@ -13,9 +13,10 @@
 
 /* Shared Family Math Studio navigation. */
 @layer components{
-.family-shell{display:flex;align-items:center;min-height:44px;overflow-x:auto;background:var(--fm-family-surface)}
-.family-shell>a,.family-shell>button{min-height:44px;padding:.25rem;border:1px solid var(--fm-border-strong);border-radius:.5rem;background:var(--fm-raised);color:var(--fm-primary);font:inherit;white-space:nowrap}
-.family-shell [aria-current=page],.family-shell [aria-pressed=true]{background:var(--fm-primary);color:var(--fm-on-primary)}
+.family-shell{display:flex;align-items:center;gap:var(--fm-space-2);block-size:3rem;padding-block:0;padding-inline:var(--fm-space-3);overflow-x:auto;background:var(--fm-inverse);border-block-end:2px solid var(--fm-highlight);color:var(--fm-text-inverse)}
+.family-shell>a,.family-shell>button{display:inline-flex;align-items:center;justify-content:center;min-block-size:var(--fm-target-min);padding-block:0;padding-inline:var(--fm-space-3);border:var(--fm-line) solid var(--fm-border-strong);border-radius:var(--fm-radius-pill);background:transparent;color:var(--fm-text-inverse);font:inherit;font-weight:var(--fm-fw-bold);text-decoration:none;white-space:nowrap}
+.family-shell [aria-current=page],.family-shell [aria-pressed=true]{background:var(--fm-highlight);border-color:var(--fm-highlight);color:var(--fm-on-highlight)}
+.family-shell>button[data-family-language=en]{margin-inline-start:auto}
 }
 @font-face {
   font-family: "Nunito";

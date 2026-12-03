@@ -79,6 +79,7 @@
     .fm-hero {
       background-image: linear-gradient(180deg, var(--fm-lit), transparent 42%);
       border: var(--fm-line) solid var(--fm-lip);
+      border-block-start: 4px solid var(--unit-accent);
       box-shadow: var(--fm-shadow-float);
     }
     .hw-hero .fm-hero__art {
@@ -211,10 +212,92 @@
     .fm-dot[data-state="current"] {
       box-shadow: var(--fm-shadow-raised);
     }
+
+    /* ── Publisher polish across all 166 lesson pages: journey rail, problem cards, choices, vocab ── */
+    .fm-hook {
+      border-inline-start: 4px solid var(--unit-accent);
+      background-image: linear-gradient(145deg, var(--unit-accent-tint), var(--fm-raised) 58%);
+    }
+    .hw-hero-bigidea {
+      padding: var(--fm-space-3) var(--fm-space-4);
+      border: var(--fm-line) solid var(--fm-lip);
+      border-inline-start: 4px solid var(--unit-accent);
+      border-radius: var(--fm-radius-md);
+      background: var(--fm-raised);
+      box-shadow: var(--fm-shadow-raised);
+    }
+    .hw-session-banner,
+    .hw-weekly-sheet {
+      border: var(--fm-line) solid var(--fm-lip);
+      border-radius: var(--fm-radius-md);
+      box-shadow: var(--fm-shadow-raised);
+    }
+    .homework-tab-btn {
+      box-shadow: var(--fm-shadow-raised);
+      transition:
+        transform var(--fm-dur-2) var(--fm-ease),
+        box-shadow var(--fm-dur-2) var(--fm-ease);
+    }
+    .homework-tab-btn.is-active {
+      border-color: var(--unit-accent);
+      background: var(--unit-accent-tint);
+      box-shadow: var(--fm-shadow-float);
+    }
+    .hw-fun-btn {
+      border-color: var(--fm-highlight);
+      background: var(--fm-highlight);
+      color: var(--fm-on-highlight);
+      box-shadow: var(--fm-shadow-key);
+    }
+    .hw-intelligence-card,
+    .fam-game-card,
+    .cga-problem {
+      border: var(--fm-line) solid var(--fm-lip);
+      border-inline-start: 4px solid var(--unit-accent);
+      border-radius: var(--fm-radius-lg);
+      box-shadow: var(--fm-shadow-raised);
+    }
+    .hw-time-choice,
+    .fm-th-choices button,
+    .cga-choice,
+    .powerup-choice-btn {
+      box-shadow: var(--fm-shadow-raised);
+      transition:
+        transform var(--fm-dur-2) var(--fm-ease),
+        box-shadow var(--fm-dur-2) var(--fm-ease);
+    }
+    .hw-time-choice.is-selected {
+      box-shadow: var(--fm-shadow-press);
+    }
+    .hw-word-bridge,
+    .lb-bridge {
+      inline-size: 100%;
+      max-inline-size: none;
+    }
+    @media (hover: hover) {
+      .homework-tab-btn:hover,
+      .hw-time-choice:hover,
+      .fm-th-choices button:hover,
+      .cga-choice:hover,
+      .powerup-choice-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--fm-shadow-float);
+      }
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .fm-route,
-    .fm-route:hover {
+    .fm-route:hover,
+    .homework-tab-btn,
+    .homework-tab-btn:hover,
+    .hw-time-choice,
+    .hw-time-choice:hover,
+    .fm-th-choices button,
+    .fm-th-choices button:hover,
+    .cga-choice,
+    .cga-choice:hover,
+    .powerup-choice-btn,
+    .powerup-choice-btn:hover {
       transform: none;
       transition: none;
     }
