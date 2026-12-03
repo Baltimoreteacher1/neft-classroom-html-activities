@@ -3,14 +3,15 @@
    Rules this file keeps: nothing leaves the device, no timer, no streak loss, a miss never scolds, motion respects the
    reader's reduced-motion setting, every control is a real button, every drawing is aria-hidden with the text beside it. */
 var cfgEl = document.getElementById("hw_v4_cfg");
-if (!cfgEl || window.__hwV4) return;
-window.__hwV4 = true;
-var CFG;
+var CFG = null;
 try {
   CFG = JSON.parse(cfgEl.textContent);
 } catch (e) {
-  return;
+  /* no config on this page: the layer stays off */
 }
+/* No top-level return: this file must parse on its own (validate:js-syntax). When off, only inert declarations run. */
+var V4_ON = Boolean(CFG && !window.__hwV4);
+if (V4_ON) window.__hwV4 = true;
 var D = document;
 var B = D.body;
 var KEY = "ewl_fs4_v1";
@@ -909,5 +910,7 @@ function boot() {
   say("hello");
   window.setTimeout(baseline, 1400);
 }
-if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", boot, { once: true });
-else boot();
+if (V4_ON) {
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", boot, { once: true });
+  else boot();
+}
