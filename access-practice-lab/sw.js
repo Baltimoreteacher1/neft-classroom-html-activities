@@ -11,9 +11,9 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "8894acb7ea08";
+const BUILD_HASH = "50aeb276e91a";
 const PRECACHE_CORE = [
-  "/access-practice-lab/ds.css?v=7de3bf",
+  "/access-practice-lab/ds.css?v=18bc0e",
   "/access-practice-lab/home.css?v=4414b4",
   "/access-practice-lab/home-start.css?v=371030",
   "/access-practice-lab/progress.css?v=91edc2",
@@ -177,7 +177,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/site-guide.css?v=2cf2b7",
   "/access-practice-lab/intro-tour.css?v=adf9a0",
   "/access-practice-lab/students.css?v=bfa9e9",
-  "/access-practice-lab/family-hub.css?v=98c0d9",
+  "/access-practice-lab/family-hub.css?v=3dfaad",
   "/access-practice-lab/readiness-plan.css?v=bd821a",
   "/access-practice-lab/finder.css?v=3c0c92",
   "/access-practice-lab/guided.css?v=d0ca00",
@@ -185,11 +185,11 @@ const PRECACHE_MORE = [
   "/access-practice-lab/voice.css?v=9ec036",
   "/access-practice-lab/activity.css?v=889635",
   "/access-practice-lab/lesson-frame.css?v=881528",
-  "/access-practice-lab/room.css?v=cc622f",
+  "/access-practice-lab/room.css?v=eca704",
   "/access-practice-lab/tests.css?v=60cdd1",
   "/access-practice-lab/family.css?v=7a6cfc",
   "/access-practice-lab/family-story.css?v=e87a55",
-  "/access-practice-lab/exhibition.css?v=6934b7",
+  "/access-practice-lab/exhibition.css?v=4021ad",
   "/access-practice-lab/science-lab.css?v=174130",
   "/access-practice-lab/science-lab-scenes.css?v=373a44",
   "/access-practice-lab/science-lab-steps.css?v=a868eb",
