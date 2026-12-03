@@ -39,6 +39,13 @@ Tests: `node --test tools/sim-engine.test.mjs`, `node tools/sim-e2e.mjs [--shots
 6. Saves: `accessPracticeLab:v1:sim = { [missionId]: State }`, written after every accepted action. A save from
    another mission version starts fresh.
 
+### The City That Stopped Talking by grade
+
+The public URL stays `/simulations/city-that-stopped-talking?grades=<band>`. Kindergarten, Grade 1, and Grades 2–3
+open a short version with two clues, a decision, and a spoken or typed explanation. Kindergarten directions invite
+an adult to read and type with the learner. Grades 4–5 and 6–8 keep the original five-act investigation. The
+early versions use separate mission ids for their local saves, so changing bands preserves each learner's progress.
+
 ## Mission definition (`lp-sim/1`)
 
 The documented shape in `docs/part2-integration-map.md` is implemented exactly. Text is always `[English, Spanish]`.

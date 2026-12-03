@@ -266,6 +266,21 @@ export function extrasFor(band) {
       blurbEs: "12 actividades cortas para hablar y jugar en casa en inglés y español.",
     },
   );
+  list.push({
+    id: "city-simulation",
+    href: "simulations/city-that-stopped-talking",
+    icon: "worlds",
+    tag: "Look · Choose · Tell",
+    tagEs: "Mira · Elige · Cuenta",
+    title: "The City That Stopped Talking",
+    es: "La ciudad que dejó de hablar",
+    blurb: band === "K"
+      ? "Explore the square with a grown-up, find two clues, and tell how neighbors can share news."
+      : "Find two clues in City Square, choose how to help, and explain your idea.",
+    blurbEs: band === "K"
+      ? "Explora la plaza con un adulto, encuentra dos pistas y cuenta cómo pueden compartir noticias los vecinos."
+      : "Encuentra dos pistas en la plaza, elige cómo ayudar y explica tu idea.",
+  });
   return list;
 }
 

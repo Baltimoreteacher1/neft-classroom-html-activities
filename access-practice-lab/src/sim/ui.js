@@ -61,7 +61,7 @@ export function createSession(
   };
 }
 
-const bandOf = (band) => (band === "3-5" ? "3-5" : "6-8");
+const bandOf = (band) => (["K", "1", "2-3", "3-5"].includes(band) ? "3-5" : "6-8");
 
 /** What a hotspot does, as a glyph name, and whether it is already done. */
 function hotspotKind(def, state, h) {

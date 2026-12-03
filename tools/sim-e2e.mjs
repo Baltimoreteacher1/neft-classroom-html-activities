@@ -108,10 +108,10 @@ const shot = async (page, name) => {
 };
 
 // ── player helpers ───────────────────────────────────────────────────────────
-const saved = (page) =>
+const saved = (page, mission = MISSION) =>
   page.evaluate(
     (id) => JSON.parse(localStorage.getItem("accessPracticeLab:v1:sim") || "{}")[id] || null,
-    MISSION,
+    mission,
   );
 const panelText = (page) => page.locator(".sim-panel").innerText();
 async function hot(page, id) {
@@ -203,7 +203,9 @@ try {
   ok((await page.locator(".sim-card .sim-art").count()) >= 1, "the mission card has its scene art");
   await page.click(".sim-teach summary");
   ok(
-    (await page.locator("#simAssignLink").innerText()).endsWith(`/simulations/${MISSION}`),
+    (await page.locator("#simAssignLink").innerText()).endsWith(
+      `/simulations/${MISSION}?grades=6-8`,
+    ),
     "the teacher fold gives the assignable link",
   );
   await axe(page, ".sim-hub", "hub");
@@ -636,6 +638,56 @@ try {
     "Adventure Worlds links to the simulations",
   );
   await contextC.close();
+
+  // The linked mission has an age-appropriate path for every early grade band.
+  for (const band of ["K", "1", "2-3"]) {
+    const mission = `city-that-stopped-talking-early-${band.toLowerCase()}`;
+    const early = await browser.newContext({ viewport: { width: 375, height: 760 } });
+    const ep = await early.newPage();
+    watch(ep);
+    await ep.goto(`${origin}${LAB}/early?grades=${band}`);
+    await ep.waitForSelector(`a[href*="/simulations/${MISSION}"]`);
+    await ep.click(`a[href*="/simulations/${MISSION}"]`);
+    await ep.waitForSelector("[data-sim-player]");
+    ok(
+      new URL(ep.url()).searchParams.get("grades") === band,
+      `${band}: the early hub opens its own mission`,
+    );
+    ok(
+      (await ep.locator(".sim-stage .sim-hot").count()) === 3,
+      `${band}: the short city investigation opens with three choices`,
+    );
+    await axe(ep, "[data-sim-player]", `${band} mission`);
+    await shot(ep, `early-${band}-375`);
+    await hot(ep, "announcement");
+    await ep.reload();
+    await ep.waitForSelector("[data-sim-player]");
+    ok(
+      Boolean((await saved(ep, mission))?.evidence?.announcement),
+      `${band}: the first clue survives a reload`,
+    );
+    await hot(ep, "board");
+    await decide(ep, "choice", "use-board", ["announcement"], { confirm: true });
+    await write(
+      ep,
+      "tell",
+      "tell-why",
+      "The phone message did not arrive, so neighbors can use the board.",
+    );
+    ok(
+      (await saved(ep, mission))?.complete === true,
+      `${band}: the learner can finish the mission`,
+    );
+    ok(
+      (await saved(ep, mission))?.outcome === "neighbors-share",
+      `${band}: the choice leads to a story outcome`,
+    );
+    const overflow = await ep.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    ok(overflow <= 1, `${band}: the page fits a 375px screen`);
+    await early.close();
+  }
 
   // ── Phone, 375px ───────────────────────────────────────────────────────────
   const phone = await browser.newContext({

@@ -42,7 +42,7 @@ let live = { key: "", session: null };
 let view = { restart: false, shared: null, busy: false };
 const remote = new Map(); // compiled experiences fetched this visit: id → { def } | { error }
 
-const bandOf = (band) => (band === "3-5" ? "3-5" : "6-8");
+const bandOf = (band) => (["K", "1", "2-3", "3-5"].includes(band) ? band : "6-8");
 const urlOf = (id, band, tail = "") => `${BASE}/simulations/${id}${tail}?grades=${band}`;
 const T = (I, pair) => I.T(pair[0], pair[1]);
 
@@ -74,7 +74,7 @@ async function resolve(ctx) {
   const check = validateMission(found.def);
   if (!check.ok) return { band, error: "invalid", errors: check.errors, compiled };
   const def = found.def;
-  const path = compiled ? `x/${sub}` : def.id;
+  const path = compiled ? `x/${sub}` : id;
   const key = `${path}|${band}`;
   if (live.key !== key) {
     stopPlayer(live.session);
@@ -141,7 +141,7 @@ function card(I, def, href, state, tag = "") {
 
 function forTeachers(I, band) {
   const def = missionById(FLAGSHIP_ID, band);
-  const link = `${BASE}/simulations/${FLAGSHIP_ID}`;
+  const link = urlOf(FLAGSHIP_ID, band);
   return html`<details class="sim-fold sim-teach panel">
     <summary>${I.T("For teachers", "Para docentes")}</summary>
     <p>
@@ -156,10 +156,14 @@ function forTeachers(I, band) {
     <h3 class="sim-sub">${I.T("What comes back", "Lo que regresa")}</h3>
     <ul class="sim-list">
       <li>
-        ${I.T("A mission evidence report in the class review list, sent only when the learner presses Share: the path taken, the evidence collected, the people questioned, the comparison, the decision with the evidence cited, the story outcome, and the learner's spoken explanation, written recommendation, revision and new-problem response.", "Un informe de evidencia en la lista de revisión de la clase, que se envía solo cuando el estudiante presiona Compartir: el recorrido, la evidencia reunida, las personas consultadas, la comparación, la decisión con la evidencia citada, el desenlace de la historia, y la explicación oral, la recomendación escrita, la revisión y la respuesta al problema nuevo.")}
+        ${["K", "1", "2-3"].includes(band)
+          ? I.T("The learner looks at two clues, chooses how neighbors can share news, then gives a short spoken or typed reason. A grown-up can read and type with a kindergarten learner. The report is shared only when the learner presses Share.", "El estudiante observa dos pistas, elige cómo los vecinos pueden compartir noticias y luego da una razón breve oral o escrita. Un adulto puede leer y escribir con un estudiante de kínder. El informe se comparte solo cuando el estudiante presiona Compartir.")
+          : I.T("A mission evidence report in the class review list, sent only when the learner presses Share: the path taken, the evidence collected, the people questioned, the comparison, the decision with the evidence cited, the story outcome, and the learner's spoken explanation, written recommendation, revision and new-problem response.", "Un informe de evidencia en la lista de revisión de la clase, que se envía solo cuando el estudiante presiona Compartir: el recorrido, la evidencia reunida, las personas consultadas, la comparación, la decisión con la evidencia citada, el desenlace de la historia, y la explicación oral, la recomendación escrita, la revisión y la respuesta al problema nuevo.")}
       </li>
       <li>
-        ${I.T("Each piece of language is labelled: on my own, with supports, a revision after feedback, or the new problem done with help closed. Speech turned into words is marked, because recognition can be wrong.", "Cada texto lleva su etiqueta: sin ayuda, con apoyos, una revisión después de los comentarios, o el problema nuevo hecho con los apoyos cerrados. La voz convertida en palabras se marca, porque el reconocimiento puede equivocarse.")}
+        ${["K", "1", "2-3"].includes(band)
+          ? I.T("The report labels work done with supports. Speech turned into words is marked, because recognition can be wrong.", "El informe indica el trabajo hecho con apoyos. La voz convertida en palabras se marca porque el reconocimiento puede equivocarse.")
+          : I.T("Each piece of language is labelled: on my own, with supports, a revision after feedback, or the new problem done with help closed. Speech turned into words is marked, because recognition can be wrong.", "Cada texto lleva su etiqueta: sin ayuda, con apoyos, una revisión después de los comentarios, o el problema nuevo hecho con los apoyos cerrados. La voz convertida en palabras se marca, porque el reconocimiento puede equivocarse.")}
       </li>
       <li>
         ${I.T("The outcome is a consequence in the story. It is not a grade, a score or a language level, and nothing here is an official WIDA or ACCESS result.", "El desenlace es una consecuencia dentro de la historia. No es una calificación, un puntaje ni un nivel de idioma, y nada aquí es un resultado oficial de WIDA o ACCESS.")}
@@ -181,7 +185,8 @@ function forTeachers(I, band) {
 
 function hubHTML(I, band) {
   const saves = loadSaves();
-  const made = localExperiences().filter((x) => validateMission(x.def).ok);
+  const early = ["K", "1", "2-3"].includes(band);
+  const made = early ? [] : localExperiences().filter((x) => validateMission(x.def).ok);
   return html`<section class="sim-hub">
     <header class="sim-hub-head">
       <p class="eyebrow">
@@ -193,9 +198,9 @@ function hubHTML(I, band) {
       </p>
     </header>
     <ul class="sim-cards">
-      ${listMissions(band).map((def) => card(I, def, urlOf(def.id, band), saves[def.id]))}
+      ${listMissions(band).map((def) => card(I, def, urlOf(FLAGSHIP_ID, band), saves[def.id]))}
       ${made.map((x) => card(I, x.def, urlOf(`x/${x.id}`, band), saves[x.def.id], I.T("Made by your teacher", "Hecha por tu docente")))}
-      ${consequenceCard(I, band)}
+      ${early ? "" : consequenceCard(I, band)}
     </ul>
     ${forTeachers(I, band)}
   </section>`;
