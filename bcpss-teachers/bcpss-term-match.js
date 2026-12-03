@@ -10,3 +10,10 @@ export function termRegex(term, flags = "gi") {
   const head = parts.length ? `${parts.join("\\s+")}\\s+` : "";
   return new RegExp(`\\b${head}${last}(?:s|es|ed|d|ing|ly)?\\b`, flags);
 }
+
+/** Stable id for a term ("absolute value" -> "absolute-value"): the key of the term bank and the picture map. */
+export const termSlug = (term) =>
+  String(term)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");

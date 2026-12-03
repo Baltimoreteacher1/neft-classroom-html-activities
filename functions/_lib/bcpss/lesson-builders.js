@@ -82,12 +82,13 @@ export function mentorFor(studio, focus, seq) {
 }
 
 // ── Activity builders ────────────────────────────────────────────────────────
+/** cards: [{ prompt, answer, icon?, def?, example? }]; `def` and `example` feed the word popup. */
 export function flashRetrieval(cards, title) {
   return {
     kind: "flash_retrieval",
     domain: "Vocabulary",
     title,
-    mission: `Read each question, say your answer out loud, then flip the card to check ${cards.length} words.`,
+    mission: `Tap each word to see its picture and meaning. Then press Quiz me, say each answer out loud, and flip the card to check ${cards.length} words.`,
     grouping: "Partners",
     minutes: 4,
     tip: "Partners quiz each other; wrong answers are just 'not yet' and go back in the pile.",

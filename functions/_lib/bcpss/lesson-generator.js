@@ -198,6 +198,8 @@ function buildLesson({ unit, studio, klu, seq, kind, focus, review }) {
   const cards = pool.slice(0, 4).map((v) => ({
     prompt: `Which word means: ${lc1(v.def).replace(/[.!?]+$/, "")}?`,
     answer: v.term,
+    def: v.def,
+    ...(v.example ? { example: v.example } : {}),
     ...(v.icon ? { icon: v.icon } : {}),
   }));
   const warm = B.flashRetrieval(cards, "Word Flip");

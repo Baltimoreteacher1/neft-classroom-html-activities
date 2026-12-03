@@ -380,7 +380,10 @@ test("student view: no teacher text, resume, Spanish help, device-only storage",
     // The one read outside /api/bcpss is the aggregate review badge for the unit (no student field, no key).
     requested.every(
       (u) =>
-        (u.startsWith("/api/bcpss/") || /^\/api\/review\/summary\?unit=[a-z0-9-]+$/.test(u)) &&
+        (u.startsWith("/api/bcpss/") ||
+          /^\/api\/review\/summary\?unit=[a-z0-9-]+$/.test(u) ||
+          // Word popup: two static, read-only word files (term definitions and pictures); no student field.
+          /\/shared\/bcpss\/term-(defs|pictures)\.json$/.test(u)) &&
         !/stars|rating|progress/.test(u),
     ),
     "no student data sent to a server",

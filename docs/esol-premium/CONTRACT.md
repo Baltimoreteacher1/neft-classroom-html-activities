@@ -37,8 +37,12 @@ All items are plain strings; `icon` is a single emoji or an id from `bcpss-teach
 from its payload alone in four ways: digital play, print twin, projector mode (large type, one item at a time) and answer key.
 
 ```jsonc
-// flash_retrieval — spaced retrieval, self-check (no scoring pressure)
-{ "cards": [ { "prompt": "What does 'ratio' mean?", "answer": "A comparison of two amounts.", "icon": "⚖️" } ] }          // 3-6 cards
+// flash_retrieval — "Word Flip": all words in one vertical list; tap a word for a popup with a picture and a simple definition
+// (shared/bcpss/word-popup.js). "Quiz me" runs the spaced-retrieval self-check on the same cards (no scoring pressure).
+// Optional per card: `def` (simple definition) and `example` (sentence) feed the popup. Without `def`, the player reads the card back:
+// "Which word means: <def>?" -> answer is the word; "What is a <word>?" -> answer is the meaning; other questions stand in for the word.
+{ "cards": [ { "prompt": "Which word means: a comparison of two amounts?", "answer": "ratio", "def": "A comparison of two amounts.",
+               "example": "The ratio of red beads to blue beads is 3 to 5.", "icon": "⚖️" } ] }                               // 3-6 cards
 
 // listen_and_show — hear a sentence, tap what it describes (audio first; text shown after the first listen)
 { "items": [ { "say": "The ratio of red beads to blue beads is 3 to 5.",

@@ -21,6 +21,7 @@ function mcq(items, add, ctx, min, max) {
 const PAYLOAD = {
   flash_retrieval: (p, add, c) => {
     if (!isArr(p.cards, 3, 6) || !p.cards.every((x) => isStr(x.prompt, 8) && isStr(x.answer))) add(`${c}: 3-6 cards {prompt, answer}`);
+    for (const x of p.cards || []) for (const k of ["def", "example"]) if (x[k] != null && !isStr(x[k], 3)) add(`${c}: card ${k} must be text`);
   },
   listen_and_show: (p, add, c) => {
     mcq(p.items, add, c, 3, 5);

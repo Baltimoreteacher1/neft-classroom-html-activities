@@ -193,10 +193,46 @@ for (const kind of NEW_KINDS) {
 }
 
 // ---------- play-throughs ----------
-test("flash_retrieval: answer stays hidden until Show answer; Not yet returns the card once; finishes", async () => {
+test("flash_retrieval: every word is in one vertical list; a tap opens the popup with the meaning; Done finishes", async () => {
+  const entry = real.flash_retrieval[0];
+  const { cards } = entry.activity.payload;
+  await mountKind("flash_retrieval", entry);
+  const rows = $$(".sl-wordlist li > button");
+  assert.equal(rows.length, cards.length, "one row per card, all visible at once");
+  assert.equal($$(".sl-wordlist li").length, cards.length, "one word per row");
+  assert.equal($("#slAnswer"), null, "the quiz is not showing");
+  assertAccessible("word list");
+  const first = rows[0];
+  const { wordOf } = await import("../bcpss-teachers/language-studio/studio-kinds/flash_retrieval.js");
+  const word = wordOf(cards[0]);
+  assert.equal(first.querySelector(".sl-wordrow__icon") ? first.textContent.replace(first.querySelector(".sl-wordrow__icon").textContent, "") : first.textContent, word.term, "the row shows the word");
+  press(first);
+  const dialog = document.querySelector('[role="dialog"]');
+  assert.ok(dialog, "popup opens");
+  assert.equal(dialog.querySelector(".wp-term").textContent, word.term);
+  assert.ok(dialog.querySelector(".wp-def").textContent.length > 5, "simple definition shown");
+  assert.ok(dialog.querySelector('[role="img"]'), "picture shown");
+  press(dialog.querySelector(".wp-close"));
+  assert.equal(document.querySelector('[role="dialog"]'), null, "closed");
+  assert.equal(document.activeElement, first, "focus returns to the word");
+  press(key("done"));
+  assert.equal(done.length, 1);
+});
+
+test("flash_retrieval: old prompt/answer cards are read back as word + meaning", async () => {
+  const { wordOf } = await import("../bcpss-teachers/language-studio/studio-kinds/flash_retrieval.js");
+  assert.deepEqual(wordOf({ prompt: "Which word means: a push or a pull?", answer: "force", icon: "x" }), { term: "force", def: "a push or a pull", example: "", icon: "" });
+  assert.deepEqual(wordOf({ prompt: "What is a habitat?", answer: "The place where it lives.", icon: "🏠" }), { term: "habitat", def: "The place where it lives.", example: "", icon: "🏠" });
+  assert.equal(wordOf({ prompt: "Which word?", answer: "ratio", def: "A comparison.", example: "3 to 5." }).example, "3 to 5.");
+  assert.equal(wordOf({ prompt: "What does it mean to compare two amounts?", answer: "Look at both." }).term, "to compare two amounts");
+  assert.equal(wordOf({ prompt: "How do animals stay safe?", answer: "They hide." }).term, "How do animals stay safe?");
+});
+
+test("flash_retrieval: Quiz me keeps the answer hidden until Show answer; Not yet returns the card once; finishes", async () => {
   const entry = real.flash_retrieval[0];
   const n = entry.activity.payload.cards.length;
   await mountKind("flash_retrieval", entry);
+  press(key("quiz"));
   assert.equal($("#slAnswer").hidden, true, "answer hidden before the attempt");
   assert.equal(
     $("[data-key=got]").closest("[hidden]") !== null,
