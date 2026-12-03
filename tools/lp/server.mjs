@@ -27,6 +27,7 @@ const MOUNTS = [
   ["/assets/fonts/", "public/assets/fonts/"],
   ["/assets/", "assets/"],
   ["/shared/", "shared/"],
+  ["/bcpss-teachers/", "bcpss-teachers/"], // the word popup imports its term matcher and speech helper from here
   ["/access-practice-lab/pictures/", "access-practice-lab/pictures/"],
   // Negative-control fixtures for tools/lp/check.mjs. Local server only; production never serves this path.
   ["/__fixtures/", "tools/lp/fixtures/"],
