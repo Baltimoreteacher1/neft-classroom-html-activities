@@ -7,7 +7,7 @@ import { bandLabel, bandLabelEs } from "../bands.js";
 import { bandRows, loadGlossary, loadTalkTable } from "../content.js";
 import { crumbsHTML } from "../components.js";
 import { i18nFor, makeI18n } from "../i18n.js";
-import { BASE, DOMAIN_META, TIERS, html, icon, storage } from "../util.js";
+import { BASE, DOMAIN_META, TIERS, ensureStylesheet, html, icon, storage } from "../util.js";
 import { activityHref } from "./room.js";
 import { printLessonPlan } from "../lesson-builder/print.js";
 import { buildLessonPack, downloadLessonPack } from "../lesson-builder/pack.js";
@@ -473,6 +473,7 @@ ${lesson.objectives.language}</textarea>
 
 // ── view ──────────────────────────────────────────────────────────────────────
 export async function render(ctx) {
+  await ensureStylesheet("lesson-builder.css");
   I = i18nFor(ctx);
   if (state.search !== location.search) {
     state.search = location.search;

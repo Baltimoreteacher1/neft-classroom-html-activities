@@ -42,7 +42,7 @@ import {
 } from "../timemachine/ui-more.js";
 import { speakingPairHTML } from "../timemachine/ui-speaking.js";
 import { TABS, emptyHTML, headHTML, pairListHTML, writingPairHTML } from "../timemachine/ui.js";
-import { BASE, announce, html } from "../util.js";
+import { BASE, announce, ensureStylesheet, html } from "../util.js";
 
 const MAX_AGE_MS = 30 * 864e5; // the same 30 days audio-store.js keeps a recording
 const freshChallenge = (key = "") => ({
@@ -119,6 +119,7 @@ function challengeSection(I, ctx, model) {
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("time-machine.css");
   const I = i18nFor(ctx);
   const band = ctx.band;
   const tab = tabOf(ctx);

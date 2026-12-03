@@ -31,7 +31,7 @@ import { lengthMeterHTML, modelStudentHTML, playModelStudent } from "../model-st
 import { clear as clearTake, isRecording, stop as stopRecording, takesFor } from "../recorder.js";
 import { stop as stopSpeech } from "../speech.js";
 import { clearTestRecord, getStudentName, loadTestRecord, saveErrorReflection, saveTestRecord } from "../store.js";
-import { ART, BASE, DOMAIN_META, announce, asList, html, icon, raw, toHtml } from "../util.js";
+import { ART, BASE, DOMAIN_META, announce, asList, ensureStylesheet, html, icon, raw, toHtml } from "../util.js";
 import {
   applyRehearsal,
   onRehearsalClick,
@@ -588,6 +588,7 @@ function resultsHTML() {
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("tests.css");
   I = i18nFor(ctx);
   speechRate = ctx.prefs?.rate || 0.9;
   setComponentsI18n(I);

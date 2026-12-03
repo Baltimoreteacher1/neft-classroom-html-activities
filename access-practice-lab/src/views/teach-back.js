@@ -15,7 +15,7 @@ import { ACADEMIC } from "../lang/lexicon.js";
 import { noteWords, trackedWordsIn } from "../lang/word-encounters.js";
 import { learnHTML, pickHTML, planHTML, stepperHTML } from "../teachback/ui.js";
 import { doneHTML, feedbackHTML, ownHTML, teachHTML } from "../teachback/ui-teach.js";
-import { BASE, announce, copyText, html, icon } from "../util.js";
+import { BASE, announce, copyText, ensureStylesheet, html, icon } from "../util.js";
 
 const ui = { state: null, linked: "", share: "", showPick: false, recording: false, micError: false, audioUrl: "", audioFor: "", error: "" };
 
@@ -56,6 +56,7 @@ function nextIdeas(band, s) {
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("teach-back.css");
   const I = i18nFor(ctx);
   ui.state = store.load();
   let s = sess();

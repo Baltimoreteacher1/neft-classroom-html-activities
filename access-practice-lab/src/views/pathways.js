@@ -44,7 +44,7 @@ import {
 import { priorityObjective, recommend } from "../pathways/recommend.js";
 import { builderHTML } from "../pathways/ui-build.js";
 import { hubHTML, notFoundHTML, runnerHTML } from "../pathways/ui.js";
-import { announce, html } from "../util.js";
+import { announce, ensureStylesheet, html } from "../util.js";
 
 const fresh = () => ({
   at: "",
@@ -183,6 +183,7 @@ async function hubModel(ctx) {
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("pathways.css");
   const I = i18nFor(ctx);
   const here = `${location.pathname}${location.search}`;
   if (ui.at !== here) ui = { ...fresh(), at: here };

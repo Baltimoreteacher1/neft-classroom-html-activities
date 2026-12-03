@@ -5,7 +5,7 @@ import { ACADEMIC_BANDS } from "../bands.js";
 import { loadIndex, loadShared } from "../content.js";
 import { loadTestRecord } from "../store.js";
 import { i18nFor } from "../i18n.js";
-import { ART, BASE, CORE_DOMAINS, html, icon } from "../util.js";
+import { ART, BASE, CORE_DOMAINS, ensureStylesheet, html, icon } from "../util.js";
 import { benchmarkPanelHTML, onBenchmarkClick } from "./benchmark-panel.js";
 import { domainChipHTML, domainName } from "./test-report.js";
 import { gradesText, modeText, rich, testStrategiesHTML } from "./test-modes.js";
@@ -71,6 +71,7 @@ const modeCompareHTML = (I) => html`<section class="mode-compare" aria-labelledb
 </section>`;
 
 export async function render(ctx) {
+  await ensureStylesheet("tests.css");
   const I = i18nFor(ctx);
   const [index, shared] = await Promise.all([loadIndex(), loadShared().catch(() => ({}))]);
   const tests = index.tests.filter((t) => t.band === ctx.band);

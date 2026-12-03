@@ -10,7 +10,7 @@ import { load, save } from "../claimcheck/store.js";
 import { i18nFor } from "../i18n.js";
 import { inClass, shareWithClass } from "../intel/share.js";
 import { appendEntry, loadLedger, saveLedger } from "../lang/ledger.js";
-import { BASE, announce, html, icon } from "../util.js";
+import { BASE, announce, ensureStylesheet, html, icon } from "../util.js";
 
 const ui = { msg: null, share: "" };
 const currentId = (ctx) => ctx.route?.id || "";
@@ -45,6 +45,7 @@ function caseBody(I, c, data) {
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("claim-check.css");
   const I = i18nFor(ctx);
   const title = I.S("Misconception Detective", "Detective de ideas equivocadas");
   const crumbs = (...more) => crumbsHTML([[I.S("Lab", "Laboratorio"), `${BASE}/?grades=${ctx.band}`], more.length ? [title, listHref(ctx.band)] : [title, null], ...more]);

@@ -51,7 +51,7 @@ import { ART_IDS, LOOKS } from "../sim/art.js";
 import { lineFor, matchTopic } from "../sim/characters.js";
 import { evidenceOf } from "../sim/schema.js";
 import { speak } from "../speech.js";
-import { BASE, announce, html } from "../util.js";
+import { BASE, announce, ensureStylesheet, html } from "../util.js";
 
 const ASSETS = { art: [...ART_IDS], looks: Object.keys(LOOKS) };
 const MAX_UNDO = 20;
@@ -163,6 +163,7 @@ async function previewStepHTML(ctx, I, tab) {
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("experience-builder.css");
   const I = i18nFor(ctx);
   const { id, sub, tab } = ctx.route;
   const title = I.S("Experience Builder", "Creador de experiencias");

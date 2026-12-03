@@ -2,7 +2,7 @@
 // it does not estimate a WIDA level or determine proficiency.
 import { crumbsHTML } from "../components.js";
 import { i18nFor } from "../i18n.js";
-import { ART, BASE, DOMAIN_META, html, icon, safeJson, storage } from "../util.js";
+import { ART, BASE, DOMAIN_META, ensureStylesheet, html, icon, safeJson, storage } from "../util.js";
 
 const KEY = "accessPracticeLab:v1:diagnostic";
 const items = {
@@ -72,6 +72,7 @@ function reflectionHTML(I, d, band, session) {
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("diagnostic.css");
   const I = i18nFor(ctx);
   const domain = DOMAINS.includes(ctx.route.domain) ? ctx.route.domain : "";
   const band = ctx.band;

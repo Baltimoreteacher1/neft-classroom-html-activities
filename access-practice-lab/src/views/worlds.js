@@ -7,7 +7,7 @@ import { WORLD_MISSIONS } from "../content/world-missions.js";
 import { loadStudio } from "../lang/studio.js";
 import { activityStatus } from "../practice-plan.js";
 import { loadRecord } from "../store.js";
-import { BASE, DOMAIN_META, html, icon, safeJson, storage } from "../util.js";
+import { BASE, DOMAIN_META, ensureStylesheet, html, icon, safeJson, storage } from "../util.js";
 import { recordEvent } from "../lab/store.js";
 import { appendEntry, loadLedger, saveLedger } from "../lang/ledger.js";
 import { i18nFor, makeI18n } from "../i18n.js";
@@ -478,6 +478,7 @@ async function worldHTML(ctx, world, index, studio, progress) {
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("worlds.css");
   I = i18nFor(ctx);
   if (!WORLDS.length) WORLDS = (await loadWorlds()).worlds || [];
   const band = ctx.band;
