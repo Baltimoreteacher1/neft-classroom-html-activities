@@ -4,6 +4,7 @@ import path from "node:path";
 import { importedStrings } from "../../lib/language-catalog.mjs";
 import { liveLanguages, loadRegistry } from "../../lib/language-registry.mjs";
 import { CLUSTERS, DOMAINS } from "./util.mjs";
+import { loadTermPictures } from "./words.mjs";
 
 const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 
@@ -63,5 +64,14 @@ export function loadData(root) {
   const tools = readJson(path.join(base, "tools.json"));
   const banks = readJson(path.join(base, "phrase-banks.json"));
   const updates = readJson(path.join(base, "updates.json"));
-  return { i18n, languages, practice, units, tools, banks, updates };
+  return {
+    i18n,
+    languages,
+    practice,
+    units,
+    tools,
+    banks,
+    updates,
+    pictures: loadTermPictures(root),
+  };
 }

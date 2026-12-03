@@ -1,6 +1,6 @@
 // Practice engine for every set page. The page is complete without this script (all items listed, printable);
 // this adds: student mode (one item per screen, progress, calm feedback), teacher view (answer key and notes),
-// project view, listening audio (device voice), glossary popovers, local-only speaking recorder, writing helpers.
+// project view, listening audio (device voice), local-only speaking recorder, writing helpers.
 import { $, $$, download, escapeHtml, readJson, speech, store, toast, tr } from "./lib.js";
 
 const root = document.documentElement;
@@ -243,54 +243,6 @@ function init() {
       store.set("spanishHelp", on);
       if (on) visit.hint();
       apply(on);
-    });
-  }
-
-  /* ---------- glossary popover (reading) ---------- */
-  if (data.glossary) {
-    const gloss = new Map(data.glossary.map((g) => [g.term.toLowerCase(), g]));
-    let pop = null;
-    let opener = null;
-    const close = () => {
-      pop?.remove();
-      pop = null;
-      opener?.setAttribute("aria-expanded", "false");
-    };
-    app.addEventListener("click", (e) => {
-      const term = e.target.closest(".term");
-      if (!term) return;
-      e.stopPropagation();
-      close();
-      const g = gloss.get(term.dataset.term.toLowerCase());
-      if (!g) return;
-      visit.hint();
-      opener = term;
-      term.setAttribute("aria-expanded", "true");
-      pop = document.createElement("div");
-      pop.className = "gloss-pop";
-      pop.setAttribute("role", "dialog");
-      pop.setAttribute("aria-label", g.term);
-      const es = app.classList.contains("show-es") ? `<p lang="es" class="muted">${escapeHtml(g.es)}: ${escapeHtml(g.esDefinition)}</p>` : "";
-      pop.innerHTML = `<p><strong>${escapeHtml(g.term)}</strong>: ${escapeHtml(g.definition)}</p>${es}<div class="btn-row"><button type="button" class="btn small ghost" data-gloss-say>${escapeHtml(tr("read.listen", "Listen"))}</button><button type="button" class="btn small secondary" data-gloss-close>${escapeHtml(tr("display.close", "Close"))}</button></div>`;
-      document.body.append(pop);
-      const r = term.getBoundingClientRect();
-      pop.style.top = `${window.scrollY + r.bottom + 6}px`;
-      pop.style.left = `${Math.max(8, Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - pop.offsetWidth - 8))}px`;
-      $("[data-gloss-say]", pop).addEventListener("click", () => speech.speak(`${g.term}. ${g.definition}`));
-      $("[data-gloss-close]", pop).addEventListener("click", () => {
-        close();
-        term.focus();
-      });
-      $("[data-gloss-say]", pop).focus();
-    });
-    document.addEventListener("click", (e) => {
-      if (pop && !pop.contains(e.target)) close();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && pop) {
-        close();
-        opener?.focus();
-      }
     });
   }
 

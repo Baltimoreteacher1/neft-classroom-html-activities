@@ -201,6 +201,12 @@ const scriptsRan = new Promise((r) =>
 if ($("[data-tool]") || $("[data-class-profile]"))
   import("./class-profile.js").then((m) => m.start?.(draftAtLoad, scriptsRan));
 
+/* ---------- vocabulary popups: a page that lists its own words makes them clickable (picture + meaning) ---------- */
+if ($("#lp-words"))
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() =>
+    import("./words.js").then((m) => m.start()).catch(() => {}),
+  );
+
 /* ---------- offline: cache the front layer after the first visit ---------- */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("/lp/sw.js", { scope: "/" }).catch(() => {});

@@ -52,6 +52,15 @@ Reading: `passage`. Listening: `script`. Both: `items` (exactly 6: two `"1-2"`, 
 - Passage length: grades 2-3: 120-200 words; 4-5: 200-320; 6-8: 300-450. 3-6 paragraphs. Every glossary `term` appears
   in the passage text (case-insensitive). 3-6 glossary entries. Spanish is a scaffold for families and newcomers; keep it simple.
 
+### Word popups (every page that lists its words)
+
+Each glossary or unit `vocabulary` term becomes a click-a-word popup (picture + simple definition, Spanish when given).
+- Listening: `script.glossary`, 3-6 entries, every term used in the script lines. Speaking and writing: a set-level
+  `glossary`, 3-5 entries, every term used in a task `prompt`, `support` or `frames`. Same entry shape as reading.
+- The glossary must not define the word a listening item asks about (popups are off inside the questions).
+- Every term needs a picture: `shared/bcpss/term-pictures.json` (BCPSS term bank) or `tools/lp/data/term-pictures.json`
+  (`{ "<slug>": { "emoji": "...", "alt": "..." } }`, slug = `termSlug(term)`). A term with no picture fails the build.
+
 ```json
 "script": {
   "title": "Planning the Science Fair",

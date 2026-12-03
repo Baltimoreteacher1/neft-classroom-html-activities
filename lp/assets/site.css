@@ -1168,27 +1168,6 @@ tr:last-child td {
 .passage p {
   max-width: 40rem;
 }
-.term {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  border-bottom: 2px dotted var(--teal-ink);
-  padding: 0;
-  cursor: pointer;
-}
-.gloss-pop {
-  position: absolute;
-  z-index: 30;
-  max-width: 20rem;
-  padding: var(--s2);
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
-  font-family: var(--font-ui);
-  font-size: var(--fs-sm);
-}
 .practice-shell {
   display: grid;
   gap: var(--s3);
@@ -1812,8 +1791,7 @@ button[data-spanish-help][aria-pressed="true"] {
   .stepper,
   .done-card,
   .feedback,
-  .recorder,
-  .gloss-pop {
+  .recorder {
     display: none !important; /* !important (documented): interactive-only parts never print */
   }
   details.accordion:not(.answer-key) > .body {
@@ -3367,9 +3345,6 @@ main.has-hero {
   .reading {
     font-size: 1.1rem;
   }
-}
-.term {
-  border-bottom-color: var(--room-ink, var(--teal-ink));
 }
 .stepper .progress {
   block-size: 12px;

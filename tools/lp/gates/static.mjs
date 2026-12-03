@@ -104,6 +104,28 @@ function checkVisual(v, where, errs) {
   } else errs.push(`${where}: unknown visual type "${v.type}"`);
 }
 
+/** Speaking and writing sets carry a set-level glossary; its words come from the task prompts, supports and frames. */
+function checkTaskGlossary(set, errs) {
+  const text = (set.tasks || [])
+    .flatMap((t) => [t.prompt, t.support, ...(t.frames || [])])
+    .filter(Boolean)
+    .join(" ");
+  checkGlossary(set.id, set.glossary, text, [3, 5], "a task prompt, support or frame", errs);
+}
+
+/** A word list that powers the click-a-word popups: complete entries, every term used in the page's own text. */
+function checkGlossary(id, glossary, textIn, [lo, hi], where, errs) {
+  if (!(glossary?.length >= lo && glossary.length <= hi))
+    errs.push(`${id}: glossary needs ${lo}-${hi} entries`);
+  const text = textIn.toLowerCase();
+  for (const g of glossary || []) {
+    for (const f of ["term", "definition", "es", "esDefinition"])
+      if (!g[f]?.trim()) errs.push(`${id}: glossary "${g.term}" missing ${f}`);
+    if (g.term && !text.includes(g.term.toLowerCase()))
+      errs.push(`${id}: glossary term "${g.term}" is not in ${where}`);
+  }
+}
+
 export function validateSet(set, errs) {
   const id = set.id || "(no id)";
   for (const f of ["id", "slug", "title", "summary", "eld", "klu", "contentArea", "minutes"])
@@ -126,15 +148,7 @@ export function validateSet(set, errs) {
         const [lo, hi] = RANGES.passage[set.cluster];
         if (n < lo * 0.9 || n > hi * 1.1)
           errs.push(`${id}: passage has ${n} words (target ${lo}-${hi})`);
-        if (!(p.glossary?.length >= 3 && p.glossary.length <= 6))
-          errs.push(`${id}: glossary needs 3-6 entries`);
-        const text = p.paragraphs.join(" ").toLowerCase();
-        for (const g of p.glossary || []) {
-          for (const f of ["term", "definition", "es", "esDefinition"])
-            if (!g[f]?.trim()) errs.push(`${id}: glossary "${g.term}" missing ${f}`);
-          if (g.term && !text.includes(g.term.toLowerCase()))
-            errs.push(`${id}: glossary term "${g.term}" is not in the passage`);
-        }
+        checkGlossary(id, p.glossary, p.paragraphs.join(" "), [3, 6], "the passage", errs);
       }
     } else {
       const s = set.script;
@@ -147,6 +161,14 @@ export function validateSet(set, errs) {
         for (const l of s.lines)
           if (!l.speaker?.trim() || !l.text?.trim())
             errs.push(`${id}: script line missing speaker or text`);
+        checkGlossary(
+          id,
+          s.glossary,
+          s.lines.map((l) => l.text).join(" "),
+          [3, 6],
+          "the script",
+          errs,
+        );
       }
     }
     const items = set.items || [];
@@ -201,7 +223,12 @@ export function validateSet(set, errs) {
       // The glossary must not define the very word an item asks about (it hands the student the answer).
       const asked = (/what does (?:the word )?["“']?([a-z-]+)["”']? mean/i.exec(it.stem) ||
         /["“]([a-z-]+)["”]/i.exec(it.stem))?.[1];
-      if (asked && set.passage?.glossary?.some((g) => g.term.toLowerCase() === asked.toLowerCase()))
+      if (
+        asked &&
+        (set.passage?.glossary || set.script?.glossary)?.some(
+          (g) => g.term.toLowerCase() === asked.toLowerCase(),
+        )
+      )
         errs.push(`${where}: the glossary defines "${asked}", which this item asks about`);
       checkVisual(it.visual, where, errs);
     });
@@ -232,6 +259,7 @@ export function validateSet(set, errs) {
         errs.push(`${where}: checklist needs 3-4 entries`);
       checkVisual(t.visual, where, errs);
     });
+    checkTaskGlossary(set, errs);
   } else if (d === "writing") {
     const tasks = set.tasks || [];
     if (tasks.length !== 2) errs.push(`${id}: writing needs exactly 2 tasks`);
@@ -263,6 +291,7 @@ export function validateSet(set, errs) {
       for (const dim of ["Discourse", "Sentence", "Word/Phrase"])
         if (!dims.has(dim)) errs.push(`${where}: checklist misses the ${dim} dimension`);
     });
+    checkTaskGlossary(set, errs);
   } else errs.push(`${id}: unknown domain "${d}"`);
 }
 

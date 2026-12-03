@@ -1,7 +1,7 @@
 // Word popup: one accessible dialog that shows a vocabulary word with a picture and a simple definition.
 // Browser ES module. Load shared/bcpss/word-popup.css on the page (this module also adds the link if it is missing).
 //
-//   openWordPopup({ term, def, emoji, image, alt, example, anchor, large }) -> { close, update }
+//   openWordPopup({ term, def, emoji, image, alt, example, es, esDef, anchor, large }) -> { close, update }
 //   wordButton({ term, def, emoji, image, alt, example, className, large })  -> <button> that opens the popup
 //   attachWordPopups(root, entries, { band, observe }) -> disconnect()       wraps vocabulary words in running text
 //   attachUnitWordPopups(root, { unitId, grade }) -> Promise<disconnect()>   the unit's own vocabulary, any page
@@ -103,13 +103,24 @@ function pictureNode({ image, emoji, alt, term }) {
   return tile;
 }
 
-export function openWordPopup({ term, def, emoji, image, alt, example, anchor, large } = {}) {
+export function openWordPopup({
+  term,
+  def,
+  emoji,
+  image,
+  alt,
+  example,
+  es,
+  esDef,
+  anchor,
+  large,
+} = {}) {
   if (!term) return null;
   ensureStyles();
   const opener = anchor || document.activeElement;
   current?.close({ restoreFocus: false });
   const id = ++uid;
-  const fields = { term, def, emoji, image, alt, example };
+  const fields = { term, def, emoji, image, alt, example, es, esDef };
 
   const overlay = el("div", { class: "wp-overlay", "data-no-wordpop": "" });
   const dialog = el("div", {
@@ -146,9 +157,25 @@ export function openWordPopup({ term, def, emoji, image, alt, example, anchor, l
       );
       kids.push(listen);
     }
-    if (fields.def) kids.push(el("p", { class: "wp-def", id: `wpDef${id}`, text: fields.def[0].toUpperCase() + fields.def.slice(1) }));
+    if (fields.def)
+      kids.push(
+        el("p", {
+          class: "wp-def",
+          id: `wpDef${id}`,
+          text: fields.def[0].toUpperCase() + fields.def.slice(1),
+        }),
+      );
     if (fields.example)
       kids.push(el("p", { class: "wp-example" }, el("b", { text: "Example: " }), fields.example));
+    if (fields.es)
+      kids.push(
+        el(
+          "p",
+          { class: "wp-es", lang: "es" },
+          el("b", { text: fields.es }),
+          fields.esDef ? `: ${fields.esDef}` : "",
+        ),
+      );
     body.replaceChildren(...kids);
     if (fields.def) dialog.setAttribute("aria-describedby", `wpDef${id}`);
     else dialog.removeAttribute("aria-describedby");
@@ -338,7 +365,12 @@ export async function attachUnitWordPopups(root, { unitId, grade } = {}) {
     .filter(([, t]) => t.units?.includes(unitId))
     .map(([id, t]) => {
       const pic = pics[id] || {};
-      return { term: t.term, def: defFor(t.defs, band), emoji: emojiOf(pic.emoji), alt: pic.alt || "" };
+      return {
+        term: t.term,
+        def: defFor(t.defs, band),
+        emoji: emojiOf(pic.emoji),
+        alt: pic.alt || "",
+      };
     })
     .filter((e) => e.def);
   return attachWordPopups(root, entries, { band });

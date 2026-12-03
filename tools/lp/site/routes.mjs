@@ -50,6 +50,7 @@ import {
 import { signalsReportHero, signalsReportPage } from "./signals-page.mjs";
 import { styleguide, styleguideHero } from "./styleguide.mjs";
 import * as tp from "./tools-pages.mjs";
+import { setGlossary, wordEntries } from "./words.mjs";
 import { CLUSTERS, DOMAINS, ELD, html, SITE } from "./util.mjs";
 
 const TOOL_RENDER = {
@@ -294,7 +295,10 @@ export function renderAll(data, assets) {
       hero: setHero(s),
       body: setPage(s, data),
       scripts: ["/lp/assets/practice.js"],
-      data: { "set-data": setClientData(s) },
+      data: {
+        "set-data": setClientData(s),
+        "lp-words": wordEntries(setGlossary(s), data.pictures, s.id),
+      },
       mic: s.domain === "speaking",
       jsonld: {
         "@context": "https://schema.org",
@@ -440,6 +444,7 @@ export function renderAll(data, assets) {
       ],
       hero: unitHero(u),
       body: unitPage(u),
+      data: { "lp-words": wordEntries(u.vocabulary, data.pictures, u.id) },
       jsonld: {
         "@context": "https://schema.org",
         "@type": "LearningResource",

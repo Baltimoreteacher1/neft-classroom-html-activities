@@ -164,22 +164,6 @@ function visual(v, iconFn = icon) {
   return "";
 }
 
-/** Wrap glossary terms in the passage text with buttons (first occurrence per paragraph-set). */
-function glossed(text, glossary, used) {
-  let out = esc(text);
-  for (const g of glossary) {
-    if (used.has(g.term.toLowerCase())) continue;
-    const re = new RegExp(`\\b(${g.term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})\\b`, "i");
-    if (re.test(out)) {
-      out = out.replace(
-        re,
-        `<button type="button" class="term" data-term="${esc(g.term)}">$1</button>`,
-      );
-      used.add(g.term.toLowerCase());
-    }
-  }
-  return out;
-}
 const sentences = (htmlText) =>
   htmlText
     .split(/(?<=[.!?])\s+(?=[A-Z"“])/)
@@ -201,7 +185,7 @@ function itemCard(item, n, total) {
 }
 
 function answerKey(set) {
-  return html`<section class="teacher-only answer-key" data-teacher hidden>
+  return html`<section class="teacher-only answer-key" data-teacher data-no-wordpop hidden>
 <h2>Answer key and rationale</h2>
 <div class="table-wrap"><table><thead><tr><th scope="col">#</th><th scope="col">Level · ELD · KLU</th><th scope="col">Answer</th><th scope="col">Why the other choices are wrong</th></tr></thead><tbody>
 ${set.items.map((it, i) => {
@@ -229,16 +213,15 @@ function printHeader(set) {
 }
 
 function readingSet(set) {
-  const used = new Set();
   const g = set.passage.glossary || [];
   return html`<div class="practice-shell split">
 <section class="source panel passage reading tap-hear atlas-fold" data-content-en aria-labelledby="passage-title">
   <h2 id="passage-title" class="h3">${set.passage.title}</h2>
   <div class="btn-row no-print passage-tools"><button type="button" class="btn small secondary" data-read-passage>${raw(icon("speaker"))}<span data-i18n="practice.listenPassage">Listen to the passage</span></button><button type="button" class="btn small ghost" data-spanish-help aria-pressed="false"><span data-i18n="practice.spanishHelp">Spanish help</span></button></div>
-  ${set.passage.paragraphs.map((p) => raw(`<p>${sentences(glossed(p, g, used))}</p>`))}
+  ${set.passage.paragraphs.map((p) => raw(`<p>${sentences(esc(p))}</p>`))}
   <details class="accordion no-print"><summary><span data-i18n="practice.wordHelp">Word help</span></summary><div class="body"><dl class="kv">${g.map((x) => html`<dt>${x.term}</dt><dd>${x.definition} <span class="muted" lang="es" data-es-gloss>(${x.es}: ${x.esDefinition})</span></dd>`)}</dl></div></details>
 </section>
-<div class="q-col"><ol class="items" data-content-en aria-label="Questions">${set.items.map((it, i) => itemCard(it, i + 1, set.items.length))}</ol></div>
+<div class="q-col"><ol class="items" data-content-en data-no-wordpop aria-label="Questions">${set.items.map((it, i) => itemCard(it, i + 1, set.items.length))}</ol></div>
 </div>`;
 }
 
@@ -257,7 +240,7 @@ function listeningSet(set) {
   ${s.lines.map((l) => html`<p><strong>${l.speaker}:</strong> <span class="line">${l.text}</span></p>`)}
   </div></details>
 </section>
-<div class="q-col"><ol class="items" data-content-en aria-label="Questions">${set.items.map((it, i) => itemCard(it, i + 1, set.items.length))}</ol></div>
+<div class="q-col"><ol class="items" data-content-en data-no-wordpop aria-label="Questions">${set.items.map((it, i) => itemCard(it, i + 1, set.items.length))}</ol></div>
 </div>`;
 }
 
@@ -353,7 +336,6 @@ export function setClientData(set) {
       choices: it.choices.map((c) => ({ correct: !!c.correct, why: c.why })),
     })),
     script: set.script?.lines,
-    glossary: set.passage?.glossary,
   };
 }
 
