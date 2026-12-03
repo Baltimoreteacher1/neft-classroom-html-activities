@@ -255,6 +255,11 @@ const EXCLUSIVE = new Set([
 const UNIVERSAL = ["check"];
 const CARRIES_SCRIPT = /\.(js|mjs|cjs|html?)$/i;
 const COVERAGE = [
+  // MATH MUSEUM: the optional gallery inside practice studios, learning labs and family pages, and its two checks.
+  [
+    /^(assets\/math-museum\/|tools\/(math-museum\.test|verify-math-museum-browser)\.mjs$)/,
+    ["validate:math-museum", "validate:math-museum-browser", "validate:js-syntax", "check"],
+  ],
   // IMAGE ALT-TEXT AUDIT (Rekognition): the inventory, classifier and report tools, their tests and the saved
   // findings. The validator re-derives the CSV from the findings offline, so it is the check for the docs too.
   [
@@ -910,6 +915,8 @@ const COVERAGE = [
   [
     /^(assets\/studio(-act|-gen)?\/|assets\/studio-(comfort\.js|polish\.css)|assets\/studio-viz[^/]*\.js|assets\/u4-(studio|adaptive-investigation)[^/]*\.(js|css)|curriculum\/learning-labs\/shared\/models\/|data\/practice-studio\/|math\/practice-studio\/|scripts\/(generate-practice-studios|generate-practice-skill-graph)\.mjs|scripts\/lib\/practice-studio-[^/]+\.mjs|tools\/lib\/studio-boot\.mjs|tools\/(studio-[^/]+\.test\.mjs|verify-studio-(guess|layout|linked-models|pathways)-browser\.mjs))$/,
     [
+      "validate:math-museum",
+      "validate:math-museum-browser",
       "test",
       "validate:practice-studio-data",
       "validate:studio-answer-bias",
@@ -1036,6 +1043,8 @@ const COVERAGE = [
   [
     /^(assets\/studio\/curiosity[^/]*|data\/practice-studio\/curiosity\.json|scripts\/lib\/curiosity-content\.mjs|curriculum\/family-connections\/math-studio\/[^/]+|tools\/(?:verify-studio-curiosity-browser|studio-curiosity\.test|scorm\/verify-curiosity-passback-browser)\.mjs)$/,
     [
+      "validate:math-museum",
+      "validate:math-museum-browser",
       "test",
       "test:algebra",
       "validate:studio-curiosity-browser",
@@ -1718,6 +1727,8 @@ const COVERAGE = [
   [
     /^(curriculum\/learning-labs\/|data\/learning-labs\.json$|tools\/(learning-labs\/|generate-learning-labs\.mjs$|learning-labs(-lens|-bridge)?\.test\.mjs$|verify-learning-labs(-bridge)?-browser\.mjs$))/,
     [
+      "validate:math-museum",
+      "validate:math-museum-browser",
       "validate:learning-labs",
       "validate:learning-labs-browser",
       // The practice studios import the lab modules at runtime (docs/specs/practice-studio-v2.md section 10).
@@ -1820,6 +1831,8 @@ const COVERAGE = [
   [
     /^(assets\/family-studio\/(index|language-bridge|language-logic)\.mjs|assets\/family-studio\/studio\.css|tools\/family-language-bridge\.test\.mjs|docs\/family-homework-v3\/language-bridge\.md)$/,
     [
+      "validate:math-museum",
+      "validate:math-museum-browser",
       "test",
       "validate:js-syntax",
       "validate:family-body-tokens",

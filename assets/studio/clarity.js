@@ -276,11 +276,43 @@
     });
   }
 
+  /* ---- Math Museum invitation ------------------------------------------------------------------------------------- */
+  /** A collapsed invitation inside the studio; the gallery code loads only when the student opens it. Follows the studio's language switch. */
+  function initMuseum() {
+    if (new URLSearchParams(location.search).get("embed") === "1") return;
+    const main = document.querySelector("main.main-container, main");
+    if (!main) return;
+    const lesson = /\/(\d{1,2}-\d{1,2})(?:[-/]|$)/.exec(location.pathname)?.[1] || "";
+    const start = () => {
+      import("/assets/math-museum/entry.mjs")
+        .then(({ mountMathMuseum }) => {
+          // Appended after the last panel, below the practice: an idle-time insert above it would push the content down.
+          const api = mountMathMuseum(main, {
+            lesson,
+            lang: lang() ? "es" : "en",
+            where: "practice",
+          });
+          if (!api) return;
+          new MutationObserver(() => api.setLanguage(lang() ? "es" : "en")).observe(document.body, {
+            attributes: true,
+            attributeFilter: ["class"],
+          });
+        })
+        .catch(() => {
+          /* the museum is optional; practice never depends on it */
+        });
+    };
+    if ("requestIdleCallback" in window)
+      /** @type {any} */ (window).requestIdleCallback(start, { timeout: 3000 });
+    else setTimeout(start, 1500);
+  }
+
   function init() {
     initMenu();
     initMission();
     initFocusLayout();
     initVocabSay();
+    initMuseum();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

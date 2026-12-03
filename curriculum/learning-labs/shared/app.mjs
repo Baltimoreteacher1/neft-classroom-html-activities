@@ -207,11 +207,20 @@ function showTab(id, nav = 'push') {
   root.querySelectorAll('[data-tab]').forEach((button) => { const selected = button.dataset.tab === id; button.setAttribute('aria-selected', String(selected)); button.tabIndex = selected ? 0 : -1; });
   const host = document.getElementById(`panel-${id}`);
   if (id === 'brief') brief(host); else if (id === 'games') games(host); else ({ learn, investigate, practice, create })[id](ctx, host);
+  if (id === 'learn') mountMuseum(host);
   const i = tabs.findIndex((t) => t[0] === id);
   document.getElementById('previous').disabled = i === 0;
   document.getElementById('next').disabled = i === tabs.length - 1;
   document.getElementById('activity-position').textContent = `Activity ${i + 1} of ${tabs.length}: ${tabs[i][1]}`;
   save(); refreshProgress();
+}
+// An optional, collapsed math-museum exhibit for the lab's first unit; follows the Learn step's English/Spanish switch.
+function mountMuseum(host) {
+  import('/assets/math-museum/entry.mjs').then(({ mountMathMuseum }) => {
+    if (!host.isConnected) return;
+    const api = mountMathMuseum(host, { lesson: lab.lessons[0]?.id, unit: lab.unit, lang: state.lang, where: 'lab' });
+    if (api) host.addEventListener('click', (event) => { if (event.target.closest?.('[data-lang]')) api.setLanguage(state.lang); });
+  }).catch(() => { /* the museum is optional; the lab never depends on it */ });
 }
 function brief(host) {
   const o = overview(lab, state), started = o.done > 0 || o.items.some((i) => i.status === 'started');

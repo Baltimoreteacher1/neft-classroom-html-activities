@@ -59,6 +59,8 @@ const MODES = [
 
 let sheet = null;
 let opener = null;
+let museum = null;
+let renderToken = 0;
 const ctx = {
   id: lessonId(),
   lang: langMode,
@@ -103,11 +105,30 @@ function shell() {
   });
   sheet.addEventListener("close", () => {
     window.hwVoice?.stop?.();
+    stopMuseum();
     document.body.classList.remove("fs-open");
     opener?.focus?.();
   });
   document.body.appendChild(sheet);
   return sheet;
+}
+
+/* The optional math-museum exhibit in Play: ends its narration and drops stale mounts when the sheet re-renders or closes. */
+function stopMuseum() {
+  renderToken += 1;
+  museum?.stop?.();
+  museum = null;
+}
+
+function mountMuseum(body, token) {
+  import("../math-museum/entry.mjs")
+    .then(({ mountMathMuseum }) => {
+      if (token !== renderToken || !sheet?.open) return;
+      museum = mountMathMuseum(body, { lesson: lessonId(), lang: langMode(), where: "family" });
+    })
+    .catch(() => {
+      /* the museum is optional; Play never depends on it */
+    });
 }
 
 function setMode(mode) {
@@ -120,6 +141,8 @@ function setMode(mode) {
 }
 
 async function render(mode, chapter) {
+  stopMuseum();
+  const token = renderToken;
   setMode(mode);
   const body = sheet.querySelector("[data-fs-body]");
   const chips = sheet.querySelector(".fs-chips");
@@ -136,6 +159,7 @@ async function render(mode, chapter) {
     body.innerHTML = `<p>${bi("This lesson's family notes are not available right now. The practice steps still work.", "Los apuntes de esta lección no están disponibles ahora. Los pasos de práctica sí funcionan.")}</p>`;
   }
   for (const p of parts) body.appendChild(p);
+  if (mode === "play" && token === renderToken) mountMuseum(body, token);
   if (mode === "understand") {
     const done = el(
       "div",
