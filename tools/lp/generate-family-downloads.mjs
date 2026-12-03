@@ -23,11 +23,16 @@ import {
   TextRun,
   WidthType,
 } from "docx";
+import { renderDocx, renderHtml } from "./family-kit-render.mjs";
+import { buildKits } from "./family-kits.mjs";
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const DATA = JSON.parse(
   fs.readFileSync(path.join(ROOT, "tools/lp/data/family-resources.json"), "utf8"),
+);
+const TOOLKITS = JSON.parse(
+  fs.readFileSync(path.join(ROOT, "tools/lp/data/family-toolkits.json"), "utf8"),
 );
 const OUT_DIR = path.join(ROOT, "lp/assets/downloads");
 fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -885,7 +890,9 @@ async function main() {
   for (const g of DATA.grades) {
     docxFiles.push(await buildDocx(g));
   }
-  console.log(`docx: generated ${docxFiles.length} files in lp/assets/downloads/`);
+  const kits = buildKits(DATA, TOOLKITS);
+  for (const k of kits) fs.writeFileSync(path.join(OUT_DIR, `${k.id}.docx`), await renderDocx(k));
+  console.log(`docx: generated ${docxFiles.length + kits.length} files in lp/assets/downloads/`);
 
   // Render crisp, exact-layout PDFs using Playwright Chromium (fallback to soffice if unavailable)
   let chromium = null;
@@ -910,9 +917,22 @@ async function main() {
           format: "Letter",
           printBackground: true,
           preferCSSPageSize: true,
+          tagged: true,
         });
       }
-      console.log(`pdf: generated ${DATA.grades.length} files in lp/assets/downloads/`);
+      for (const k of kits) {
+        await page.setContent(renderHtml(k), { waitUntil: "load" });
+        await page.pdf({
+          path: path.join(OUT_DIR, `${k.id}.pdf`),
+          format: "Letter",
+          printBackground: true,
+          preferCSSPageSize: true,
+          tagged: true,
+        });
+      }
+      console.log(
+        `pdf: generated ${DATA.grades.length + kits.length} files in lp/assets/downloads/`,
+      );
     } finally {
       await browser.close();
     }

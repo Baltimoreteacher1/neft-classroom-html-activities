@@ -3,6 +3,7 @@
 // Supports interactive HTML use on any device, print-to-PDF, and direct .pdf + .docx downloads per grade band.
 // All interactive logic lives in lp/assets/family-resources.js (CSP script-src 'self', zero inline JS/CSS).
 import { art } from "./atlas.mjs";
+import { icon } from "./icons.mjs";
 import { onPageDisclaimer } from "./practice.mjs";
 import { html, raw } from "./util.mjs";
 
@@ -103,6 +104,50 @@ export function familyResourcesPage(data) {
   return html`<div class="wrap at-main fr-root" data-fr-page="hub" data-fr-view="en" data-fr-active-grade="k-1" data-fr-shelf="learn">
   ${gradeCardGrid(fr.grades, "hub")}
 
+  <section class="fr-quick-starts" aria-labelledby="fr-quick-starts-title">
+    <div class="fr-quick-starts-heading">
+      <div>
+        <h2 id="fr-quick-starts-title">${bi("Where would you like to start?", "¿Por dónde le gustaría empezar?")}</h2>
+        <p>${bi("Choose one small step. You can come back to the rest later.", "Elija un paso pequeño. Puede volver a lo demás después.")}</p>
+      </div>
+      <span class="fr-quick-starts-note">${bi("Free · No account · Your language", "Gratis · Sin cuenta · En su idioma")}</span>
+    </div>
+    <div class="fr-quick-start-grid">
+      <a class="fr-start-card fr-start-card--meeting" href="/access-guide/families/conference-guide/?grade=k-1" data-fr-conference-link>
+        <span class="fr-start-icon">${raw(icon("teacher", { cls: "fr-start-glyph" }))}</span>
+        <span class="fr-start-copy">
+          <strong>${bi("Prepare for a school meeting", "Prepárese para una reunión escolar")}</strong>
+          <span>${bi("Choose questions and keep private notes on your device.", "Elija preguntas y guarde notas privadas en su dispositivo.")}</span>
+          <span class="fr-start-action">${bi("Open the conference planner", "Abrir el planificador de reuniones")}</span>
+        </span>
+      </a>
+      <a class="fr-start-card fr-start-card--practice" href="/access-practice-lab/family-start?pick=K&grades=K" data-fr-lab-link>
+        <span class="fr-start-icon">${raw(icon("practice", { cls: "fr-start-glyph" }))}</span>
+        <span class="fr-start-copy">
+          <strong>${bi("Practice something together", "Practiquen algo juntos")}</strong>
+          <span>${bi("Find a short activity matched to your child's grade.", "Encuentre una actividad breve para el grado de su hijo o hija.")}</span>
+          <span class="fr-start-action">${bi("Choose an activity", "Elegir una actividad")}</span>
+        </span>
+      </a>
+      <button class="fr-start-card fr-start-card--routine" type="button" data-fr-open-shelf="routines">
+        <span class="fr-start-icon">${raw(icon("sunrise", { cls: "fr-start-glyph" }))}</span>
+        <span class="fr-start-copy">
+          <strong>${bi("Make tonight a little easier", "Haga que esta noche sea más sencilla")}</strong>
+          <span>${bi("Try a flexible home routine. No timers or pressure.", "Pruebe una rutina flexible en casa, sin cronómetros ni presión.")}</span>
+          <span class="fr-start-action">${bi("See the home routine", "Ver la rutina para casa")}</span>
+        </span>
+      </button>
+      <button class="fr-start-card fr-start-card--print" type="button" data-fr-open-shelf="printables">
+        <span class="fr-start-icon">${raw(icon("print", { cls: "fr-start-glyph" }))}</span>
+        <span class="fr-start-copy">
+          <strong>${bi("Get a guide to keep", "Lleve una guía consigo")}</strong>
+          <span>${bi("Find a printable guide for your child's grade or your next meeting.", "Busque una guía para el grado de su hijo o hija o para su próxima reunión.")}</span>
+          <span class="fr-start-action">${bi("Browse family guides", "Ver las guías para familias")}</span>
+        </span>
+      </button>
+    </div>
+  </section>
+
   <section class="fr-feature" aria-labelledby="fr-spot-title">
     <div class="fr-feature-art" aria-hidden="true">${art("aud-family", { cls: "fr-feature-svg", eager: true })}</div>
     <div class="fr-feature-body">
@@ -160,6 +205,11 @@ export function familyResourcesPage(data) {
         <span class="fr-tab-num" aria-hidden="true">04</span>
         <strong>${bi("School Terms & Rights", "Términos y derechos")}</strong>
         <span class="fr-tab-sub">${bi("Plain glossary & free interpreter", "Glosario e intérprete gratis")}</span>
+      </button>
+      <button type="button" role="tab" class="fr-shelf-tab" id="tab-printables" aria-controls="panel-printables" aria-selected="false" data-fr-shelf-btn="printables">
+        <span class="fr-tab-num" aria-hidden="true">05</span>
+        <strong>${bi("Take-Home Printables", "Guías para llevar a casa")}</strong>
+        <span class="fr-tab-sub">${bi("Grade guides, routines & ready-to-send letters", "Guías por grado, rutinas y cartas listas")}</span>
       </button>
     </div>
 
@@ -306,6 +356,79 @@ export function familyResourcesPage(data) {
         <div class="fr-btn-row">
           <a class="btn secondary" href="/access-guide/scores/">${bi("How to read WIDA ACCESS scores", "Cómo leer los puntajes WIDA ACCESS")}</a>
           <a class="btn secondary" href="/access-guide/families/">${bi("WIDA ACCESS family guide", "Guía familiar sobre WIDA ACCESS")}</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="fr-shelf-panel fr-printables" id="panel-printables" role="tabpanel" aria-labelledby="tab-printables" data-fr-shelf-panel="printables" hidden>
+      <div class="fr-printables-intro">
+        <div>
+          <p class="fr-step-tag">${bi("Keep or share", "Guarde o comparta")}</p>
+          <h3>${bi("Useful guides, ready when you need them", "Guías útiles, listas cuando las necesite")}</h3>
+          <p>${bi("Choose a print-ready PDF or an editable Word file. These are free to use at home and do not require an account.", "Elija un PDF listo para imprimir o un archivo Word editable. Son gratis para usar en casa y no requieren una cuenta.")}</p>
+        </div>
+        <span class="fr-printables-stamp" aria-hidden="true">PDF<br>DOCX</span>
+      </div>
+
+      ${fr.grades.map(
+        (
+          g,
+          idx,
+        ) => html`<div class="fr-grade-panel" data-fr-grade-panel="${g.id}"${idx > 0 ? raw(" hidden") : ""}>
+          <h4 class="fr-printables-grade">${bi("For", "Para")} ${biObj(g.label)}</h4>
+          <div class="fr-card-grid fr-card-grid--2">
+            <article class="fr-card fr-printable-card fr-card--teal">
+              <span class="fr-printable-icon">${raw(icon("book", { cls: "fr-printable-glyph" }))}</span>
+              <h3>${bi("Grade Guide for Families", "Guía del grado para familias")}</h3>
+              <p>${bi("See what your child is learning, ways to help at home, useful math moves, matching English–Spanish words, and sentence starters.", "Vea qué aprende su hijo o hija, cómo apoyarle en casa, estrategias de matemáticas, palabras parecidas en inglés y español e inicios de oración.")}</p>
+              <div class="fr-btn-row fr-btn-row--sm">
+                <a class="btn btn-primary btn-sm" href="/lp/assets/downloads/grade-guide-${g.id}.pdf" download>${bi("PDF to print", "PDF para imprimir")}</a>
+                <a class="btn secondary btn-sm" href="/lp/assets/downloads/grade-guide-${g.id}.docx" download>${bi("Editable Word", "Word editable")}</a>
+              </div>
+            </article>
+            <article class="fr-card fr-printable-card fr-card--warm">
+              <span class="fr-printable-icon fr-printable-icon--warm">${raw(icon("sunrise", { cls: "fr-printable-glyph" }))}</span>
+              <h3>${bi("Calm Home Routine Kit", "Kit de rutinas tranquilas en casa")}</h3>
+              <p>${bi("A flexible routine, a simple week plan, conversation prompts, and homework questions that help without giving answers. No timers or pressure.", "Una rutina flexible, un plan semanal sencillo, ideas para conversar y preguntas para apoyar la tarea sin dar las respuestas. Sin cronómetros ni presión.")}</p>
+              <div class="fr-btn-row fr-btn-row--sm">
+                <a class="btn btn-primary btn-sm" href="/lp/assets/downloads/home-routine-${g.id}.pdf" download>${bi("PDF to print", "PDF para imprimir")}</a>
+                <a class="btn secondary btn-sm" href="/lp/assets/downloads/home-routine-${g.id}.docx" download>${bi("Editable Word", "Word editable")}</a>
+              </div>
+            </article>
+          </div>
+        </div>`,
+      )}
+
+      <div class="fr-subblock fr-all-family-guides">
+        <h4>${bi("Helpful at every grade", "Útiles en todos los grados")}</h4>
+        <div class="fr-card-grid fr-card-grid--3">
+          <article class="fr-card fr-printable-card fr-card--navy">
+            <span class="fr-printable-icon fr-printable-icon--navy">${raw(icon("score", { cls: "fr-printable-glyph" }))}</span>
+            <h3>${bi("Understand an ACCESS score", "Entender un puntaje ACCESS")}</h3>
+            <p>${bi("A plain-language guide to the six English-development levels, the four skills, and helpful questions for the school.", "Una guía clara de los seis niveles de desarrollo del inglés, las cuatro destrezas y preguntas útiles para la escuela.")}</p>
+            <div class="fr-btn-row fr-btn-row--sm">
+              <a class="btn btn-primary btn-sm" href="/lp/assets/downloads/score-decoder.pdf" download>${bi("PDF to print", "PDF para imprimir")}</a>
+              <a class="btn secondary btn-sm" href="/lp/assets/downloads/score-decoder.docx" download>${bi("Editable Word", "Word editable")}</a>
+            </div>
+          </article>
+          <article class="fr-card fr-printable-card fr-card--warm">
+            <span class="fr-printable-icon fr-printable-icon--warm">${raw(icon("guide", { cls: "fr-printable-glyph" }))}</span>
+            <h3>${bi("School Terms & Family Rights", "Términos escolares y derechos")}</h3>
+            <p>${bi("A family-friendly glossary, clear explanations of school supports, and a reminder about free interpretation.", "Un glosario para familias, explicaciones claras de los apoyos escolares y un recordatorio sobre la interpretación gratuita.")}</p>
+            <div class="fr-btn-row fr-btn-row--sm">
+              <a class="btn btn-primary btn-sm" href="/lp/assets/downloads/school-terms-rights.pdf" download>${bi("PDF to print", "PDF para imprimir")}</a>
+              <a class="btn secondary btn-sm" href="/lp/assets/downloads/school-terms-rights.docx" download>${bi("Editable Word", "Word editable")}</a>
+            </div>
+          </article>
+          <article class="fr-card fr-printable-card fr-card--coral">
+            <span class="fr-printable-icon fr-printable-icon--coral">${raw(icon("cards", { cls: "fr-printable-glyph" }))}</span>
+            <h3>${bi("Letters & Messages to School", "Cartas y mensajes para la escuela")}</h3>
+            <p>${bi("Ready-to-personalize English and Spanish messages for interpreter requests, meetings, extra support, and more.", "Mensajes en inglés y español para personalizar: pedir intérprete, reuniones, apoyo adicional y más.")}</p>
+            <div class="fr-btn-row fr-btn-row--sm">
+              <a class="btn btn-primary btn-sm" href="/lp/assets/downloads/teacher-letters.pdf" download>${bi("PDF to print", "PDF para imprimir")}</a>
+              <a class="btn secondary btn-sm" href="/lp/assets/downloads/teacher-letters.docx" download>${bi("Editable Word", "Word editable")}</a>
+            </div>
+          </article>
         </div>
       </div>
     </div>

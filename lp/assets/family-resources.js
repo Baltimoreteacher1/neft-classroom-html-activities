@@ -143,11 +143,29 @@ if (root) {
     for (const btn of $$("[data-fr-shelf-btn]", root)) {
       const on = btn.dataset.frShelfBtn === shelfId;
       btn.setAttribute("aria-selected", String(on));
+      btn.tabIndex = on ? 0 : -1;
     }
     for (const panel of $$("[data-fr-shelf-panel]", root)) {
       panel.hidden = panel.dataset.frShelfPanel !== shelfId;
     }
   }
+
+  root.addEventListener("keydown", (e) => {
+    const current = e.target.closest("[data-fr-shelf-btn]");
+    if (!current || !root.contains(current)) return;
+    const tabs = $$("[data-fr-shelf-btn]", root);
+    const index = tabs.indexOf(current);
+    if (index < 0) return;
+    let next = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") next = tabs[(index + 1) % tabs.length];
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = tabs[(index - 1 + tabs.length) % tabs.length];
+    if (e.key === "Home") next = tabs[0];
+    if (e.key === "End") next = tabs[tabs.length - 1];
+    if (!next) return;
+    e.preventDefault();
+    setShelf(next.dataset.frShelfBtn);
+    next.focus();
+  });
 
   function setStep(step) {
     const s = ["1", "2", "3"].includes(String(step)) ? String(step) : "1";
@@ -245,6 +263,14 @@ if (root) {
   }
 
   root.addEventListener("click", async (e) => {
+    const openShelfBtn = e.target.closest("[data-fr-open-shelf]");
+    if (openShelfBtn) {
+      const shelfId = openShelfBtn.dataset.frOpenShelf;
+      setShelf(shelfId);
+      $(".fr-shelves", root)?.scrollIntoView({ block: "start" });
+      $(`[data-fr-shelf-btn="${shelfId}"]`, root)?.focus({ preventScroll: true });
+      return;
+    }
     const gradeBtn = e.target.closest("[data-fr-grade]");
     if (gradeBtn) {
       setGrade(gradeBtn.dataset.frGrade);
@@ -359,5 +385,6 @@ if (root) {
 
   setGrade(initialGrade, false);
   setMode(initialMode, false);
+  if (!isConference) setShelf(root.dataset.frShelf || "learn");
   restoreConferenceForm();
 }
