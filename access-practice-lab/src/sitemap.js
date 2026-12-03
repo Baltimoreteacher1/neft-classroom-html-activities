@@ -298,6 +298,12 @@ export const DESTINATIONS = Object.freeze([
     text: P("Offline same-device role cards, turn prompts and a printable listening checklist.", "Tarjetas de roles sin conexión, consignas por turno y lista de escucha imprimible."),
   },
   {
+    id: "language-museum", section: "play", skill: "Mixed", kind: "world", for: STF,
+    top: true, href: "museum", icon: "worlds", match: [["museum"]],
+    title: P("The Language Museum", "El Museo del Lenguaje"),
+    text: P("Four illustrated rooms: clues, sentence building, listening, and word parts. Keep a field notebook as you explore.", "Cuatro salas ilustradas: pistas, oraciones, escucha y partes de palabras. Guarda un cuaderno de campo mientras exploras."),
+  },
+  {
     id: "curiosity",
     section: "play",
     skill: "Mixed",

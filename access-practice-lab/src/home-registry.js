@@ -24,6 +24,11 @@ export const LEARNING_AREAS = Object.freeze([
 ]);
 
 export const HOME_CARDS = [
+  {
+    id: "language-museum", group: "explore", featured: true, href: "museum", icon: "worlds",
+    title: ["The Language Museum", "El Museo del Lenguaje"],
+    text: ["Investigate clues, build sentences, listen for details, and experiment with word parts.", "Investiga pistas, construye oraciones, escucha detalles y experimenta con partes de palabras."],
+  },
   // ── start: next to the Continue card ───────────────────────────────────────
   {
     id: "path",

@@ -4,7 +4,7 @@
 import { art } from "./atlas.mjs";
 import { icon } from "./icons.mjs";
 import { onPageDisclaimer } from "./practice.mjs";
-import { html, raw } from "./util.mjs";
+import { hashFile, html, raw } from "./util.mjs";
 
 const bi = (en, es) =>
   html`<span class="fr-bi"><span class="fr-en" lang="en">${en}</span><span class="fr-es" lang="es">${es}</span></span>`;
@@ -83,10 +83,44 @@ export function gradeCardGrid(grades, idPrefix) {
   </section>`;
 }
 
+function familyPathwaysHTML(fr) {
+  const assets = ["css", "js", "svg"].map((ext) =>
+    hashFile(new URL(`../../../lp/assets/family-pathways.${ext}`, import.meta.url)),
+  );
+  return html`<link rel="stylesheet" href="/lp/assets/family-pathways.css?v=${assets[0]}">
+  <section class="fp-workshop" aria-labelledby="fp-title" data-family-pathways>
+    <div class="fp-intro"><div class="fp-intro-copy"><p class="fp-label">${bi("A little time together", "Un ratito juntos")}</p><h2 id="fp-title">${bi("One idea for today. A place to keep it.", "Una idea para hoy. Un lugar para guardarla.")}</h2><p>${bi("You do not need to teach a lesson. Choose a way to connect, try something together, or find the question you want to ask at school.", "No necesita dar una lección. Elija una forma de conectar, prueben algo juntos o encuentre la pregunta que quiere hacer en la escuela.")}</p><p class="fp-intro-note">${bi("Use the language your family knows best. You can stop after one idea.", "Usen el idioma que mejor conoce su familia. Pueden parar después de una idea.")}</p></div><img src="/lp/assets/family-pathways.svg?v=${assets[2]}" width="720" height="520" loading="lazy" alt=""/></div>
+    <div class="fp-controls" role="group" aria-label="Choose a family moment / Elija un momento en familia">
+      <button type="button" data-fp-kind="connect" aria-pressed="true">${raw(icon("book", { cls: "fp-icon" }))}${bi("Start a conversation", "Empezar una conversación")}</button>
+      <button type="button" data-fp-kind="try" aria-pressed="false">${raw(icon("practice", { cls: "fp-icon" }))}${bi("Try something together", "Probar algo juntos")}</button>
+      <button type="button" data-fp-kind="ask" aria-pressed="false">${raw(icon("teacher", { cls: "fp-icon" }))}${bi("Find a school question", "Buscar una pregunta para la escuela")}</button>
+    </div>
+    <div class="fp-desk">
+      <div class="fp-idea-space">
+        ${fr.grades.map(
+          (
+            g,
+            n,
+          ) => html`<div class="fp-grade" data-fr-grade-panel="${g.id}"${n ? raw(" hidden") : ""}>
+          <p class="fp-grade-label">${biObj(g.label)}</p>
+          <div class="fp-idea" data-fp-panel="connect"><h3>${bi("Let your child lead the story", "Deje que su hijo o hija cuente la historia")}</h3><p class="fp-prompt" data-fp-prompt>${bi(g.readingPrompts[0].en, g.readingPrompts[0].es)}</p><details><summary>${bi("A gentle follow-up", "Una pregunta para seguir")}</summary><p>${bi(g.readingPrompts[1].en, g.readingPrompts[1].es)}</p></details></div>
+          <div class="fp-idea" data-fp-panel="try" hidden><label for="fp-subject-${g.id}">${bi("Choose a subject", "Elija una materia")}</label><select id="fp-subject-${g.id}" data-fp-subject>${g.subjects.map((s, i) => html`<option value="${i}">${s.name.en} / ${s.name.es}</option>`)}</select>${g.subjects.map((s, i) => html`<div class="fp-subject-idea" data-fp-subject-idea="${i}"${i ? raw(" hidden") : ""}><h3>${biObj(s.name)}</h3><p class="fp-prompt" data-fp-prompt>${biObj(s.atHome)}</p><details><summary>${bi("Connect it to school", "Relacionarlo con la escuela")}</summary><p>${biObj(s.focus)}</p></details></div>`)}</div>
+          <div class="fp-idea" data-fp-panel="ask" hidden><h3>${bi("Bring one question that matters to you", "Lleve una pregunta importante para usted")}</h3><p class="fp-prompt" data-fp-prompt>${biObj(g.subjects[0].questions[0])}</p><p>${bi("This can be the start of a conversation. The Conference Kit helps you choose more questions and make a plan.", "Puede ser el inicio de una conversación. El Kit para conferencias le ayuda a elegir más preguntas y hacer un plan.")}</p><a class="fp-text-link" href="/access-guide/families/conference-guide/?grade=${g.id}">${bi("Prepare for the conference", "Prepararse para la conferencia")}</a></div>
+        </div>`,
+        )}
+        <div class="fp-actions"><button type="button" class="btn btn-primary" data-fp-save>${bi("Keep this idea", "Guardar esta idea")}</button><p class="fp-status" data-fp-status role="status" aria-live="polite"></p></div>
+      </div>
+      <aside class="fp-pocket" aria-labelledby="fp-pocket-title"><span class="fp-pocket-tab" aria-hidden="true"></span><h3 id="fp-pocket-title">${bi("Your family pocket", "Su bolsillo familiar")}</h3><p>${bi("Keep a few ideas for the grade you selected. They stay on this device.", "Guarde algunas ideas para el grado que eligió. Quedan en este dispositivo.")}</p><ul class="fp-saved-list" data-fp-saved-list></ul><p class="fp-empty" data-fp-empty>${bi("An idea you save will appear here.", "Aquí aparecerá una idea que guarde.")}</p><button type="button" class="btn secondary" data-fp-download>${bi("Download my ideas", "Descargar mis ideas")}</button></aside>
+    </div>
+    <p class="fp-storage" data-fp-storage>${bi("No account needed. Download your ideas if you want to keep a copy elsewhere.", "No necesita cuenta. Descargue sus ideas si quiere guardar una copia en otro lugar.")}</p>
+  </section><script type="module" src="/lp/assets/family-pathways.js?v=${assets[1]}"></script>`;
+}
+
 export function familyResourcesPage(data) {
   const fr = data.familyResources;
   return html`<div class="wrap at-main fr-root" data-fr-page="hub" data-fr-view="en" data-fr-active-grade="k-1" data-fr-shelf="learn">
   ${gradeCardGrid(fr.grades, "hub")}
+  ${familyPathwaysHTML(fr)}
 
   <section class="fr-quick-starts" aria-labelledby="fr-quick-starts-title">
     <div class="fr-quick-starts-heading">

@@ -53,6 +53,7 @@ import { audienceHTML, continueShortcuts } from "./home-audience.js";
 import { sectionTilesHTML } from "../sitemap-ui.js";
 import { onLanguagePage } from "../brand.js";
 import { resourceHubStripHTML } from "../platform/views/resourceHub.js";
+import { museumEntryHTML } from "./museum-entry.js";
 import { languageMoveHTML, mountLanguageMove } from "./home-language-move.js";
 
 const reviewHref = (item, plan, band, ctx) => {
@@ -102,6 +103,7 @@ function reviewHTML(I, due, plan, band, ctx) {
 
 export async function render(ctx) {
   const I = i18nFor(ctx);
+  await ensureStylesheet("museum-entry.css");
   const band = ctx.band;
   // Home without ?grades= never picks a grade on its own (Joel 2026-11-17): the learner chooses each time.
   if (!ctx.route.grades) {
@@ -112,7 +114,7 @@ export async function render(ctx) {
     const [{ subjectBandHTML }] = await Promise.all([import("../subjects/cards.js"), ensureStylesheet("subjects.css")]);
     return {
       title: "",
-      html: html`${audienceHTML(I, { shortcuts })}${subjectBandHTML(I, band)}${chooseGradeHTML(I, ctx, { band, available: ctx.bands })}`,
+      html: html`${audienceHTML(I, { shortcuts })}${subjectBandHTML(I, band)}${chooseGradeHTML(I, ctx, { band, available: ctx.bands })}${museumEntryHTML(I)}`,
     };
   }
   const [domains, road, shared] = await Promise.all([
@@ -294,6 +296,7 @@ export async function render(ctx) {
       grades: band,
       shortcuts: continueShortcuts({ band, practiceHref: target.kind !== "start" && !target.href.startsWith("#") ? target.href : "" }),
     })}${startHTML(I, ctx, { band, available: ctx.bands, focusCounts, target, missions, resume, dueCount: due.length, nextStep })}
+      ${museumEntryHTML(I, band)}
       ${languageMoveHTML(I, band)}
       ${subjectBandHTML(I, band)}
       ${jumpIn}

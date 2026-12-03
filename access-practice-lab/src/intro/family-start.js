@@ -285,6 +285,17 @@ function choiceHTML(I, c) {
   </li>`;
 }
 
+function familyNextHTML(I, pick) {
+  const familyGrade = ["K", "1"].includes(pick) ? "k-1" : pick === "3-5" ? "4-5" : pick;
+  const gradeQuery = familyGrade ? `?grade=${encodeURIComponent(familyGrade)}` : "";
+  const museumQuery = pick ? `?grades=${encodeURIComponent(pick)}` : "?choose=1";
+  return html`<section class="fs-next" aria-labelledby="familyNextTitle"><div class="fs-next-heading"><h2 id="familyNextTitle">${I.T("What would help your family today?", "¿Qué le ayudaría a su familia hoy?")}</h2><p>${I.T("You know your child. Start with what matters to you.", "Usted conoce a su hijo o hija. Empiece con lo que le importa.")}</p></div><div class="fs-next-doors">
+    <a class="fs-next-door fs-next-conference" href="/access-guide/families/conference-guide/${gradeQuery}"><span class="fs-next-symbol" aria-hidden="true">${icon("speaking")}</span><div><h3>${I.T("Get ready for a school meeting", "Prepárese para una reunión escolar")}</h3><p>${I.T("Choose your questions, make an agenda, and leave with a next step.", "Elija sus preguntas, prepare una agenda y salga con un próximo paso.")}</p><span class="fs-next-action">${I.T("Open the conference kit", "Abrir el kit para conferencias")}</span></div></a>
+    <a class="fs-next-door" href="/access-guide/families/resources/${gradeQuery}"><span class="fs-next-symbol" aria-hidden="true">${icon("families")}</span><div><h3>${I.T("Find a little help for today", "Encuentre un poco de ayuda para hoy")}</h3><p>${I.T("Find a home routine, a conversation starter, or a resource for your child's grade.", "Encuentre una rutina, una pregunta para conversar o un recurso para el grado de su hijo o hija.")}</p><span class="fs-next-action">${I.T("Explore family resources", "Explorar recursos para familias")}</span></div></a>
+    <a class="fs-next-door" href="${BASE}/museum${museumQuery}"><span class="fs-next-symbol" aria-hidden="true">${icon("worlds")}</span><div><h3>${I.T("Discover something together", "Descubran algo juntos")}</h3><p>${I.T("Visit the Language Museum. One person tries; the other asks, What helped you decide?", "Visiten el Museo del Lenguaje. Una persona lo intenta; la otra pregunta: ¿Qué te ayudó a decidir?")}</p><span class="fs-next-action">${I.T("Visit the museum", "Visitar el museo")}</span></div></a>
+  </div></section>`;
+}
+
 function choicesHTML(I, choices, quick) {
   const [first, ...rest] = choices;
   const main = rest.filter((c) => !["tour", "corner"].includes(c.id));
@@ -367,12 +378,13 @@ export async function render(ctx) {
           </div>
           <p class="fs-resources-cta">
             <a class="btn btn-primary" href="/access-guide/families/resources/${pick ? `?grade=${encodeURIComponent(pick)}` : ""}" data-family-start="resources-top"
-              >${icon("families")} ${I.T("Family Resources (Conference Guide & More)", "Recursos para familias (Guía de conferencia y más)")}</a
+              >${icon("families")} ${I.T("Family resources", "Recursos para familias")}</a
             >
           </p>
         </div>
         <div class="fs-head-art" aria-hidden="true"><img src="${BASE}/pictures/atlas/scene-families.svg" alt="" width="1200" height="520" decoding="async" /></div>
       </header>
+      ${familyNextHTML(I, pick)}
       <div class="ov-start fs-start">${pickerHTML(I, pick)} ${body}</div>
       ${school}
       ${familyCoPilotHTML(ctx)}

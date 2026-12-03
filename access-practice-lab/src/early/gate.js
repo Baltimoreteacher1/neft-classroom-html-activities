@@ -58,6 +58,7 @@ export const EARLY_VIEWS = new Set([
   "vocab-academy",
   // Curiosity Practice Loop covers Kindergarten (Picture Discovery), Grades 1-2 (Discovery Adventures), Grades 3-5 (Investigation Studio), and Grades 6-8.
   "curiosity",
+  "museum",
 ]);
 
 /**
