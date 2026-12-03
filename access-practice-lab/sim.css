@@ -293,6 +293,31 @@
   border-radius: var(--radius);
   background: var(--surface-2);
 }
+.sim-spatial__viewport {
+  overflow: hidden;
+  isolation: isolate;
+}
+.sim-spatial__scene {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: top left;
+  transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+.sim-spatial__scene > .sim-art {
+  position: absolute;
+  inset: 0;
+}
+.sim-spatial__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.sim-spatial__controls button {
+  min-height: 44px;
+}
 .sim-stage.is-arriving {
   animation: sim-arrive var(--dur-3) var(--ease-out);
 }
@@ -306,6 +331,7 @@
 }
 .sim-hot {
   position: absolute;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: 2.75rem;
@@ -318,6 +344,7 @@
   color: var(--brand-ink);
   box-shadow: var(--shadow-card);
   cursor: pointer;
+  pointer-events: auto;
 }
 .sim-hot:hover {
   background: var(--brand-soft);
@@ -776,6 +803,9 @@ blockquote.sim-ev-body,
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sim-spatial__scene {
+    transition: none;
+  }
   .sim-stage.is-arriving {
     animation: none;
   }

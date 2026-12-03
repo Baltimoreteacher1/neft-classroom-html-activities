@@ -84,6 +84,14 @@ fallback) · `clarify { character, topic }` · `help { task, kind: "bank" | "fra
 `compare { task, pair, relation, stronger, reason }` · `decide { task, option, cited[], reason? }` ·
 `submit { task, text, source: "typed" | "transcript", loopId? }`.
 
+### Spatial scene view
+
+`src/sim/spatial.js` defines deterministic `lp-view/1` camera state in normalized scene coordinates. The current
+SVG player uses it for a brief focus zoom when a learner opens a hotspot, plus zoom in/out and reset controls. Camera
+state lives only in `ui-state.js`; it never enters mission saves or evidence. The illustrated scene and labelled
+hotspot buttons transform together, while the text hotspot list remains available for keyboard and screen-reader
+navigation when a target is outside the cropped view. Reduced-motion settings disable the camera transition.
+
 ## Authoring a mission
 
 1. Copy the shape of `src/sim/missions/city-that-stopped-talking.js` (meta, acts, scenes, map) and split people,

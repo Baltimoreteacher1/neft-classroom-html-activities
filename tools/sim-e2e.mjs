@@ -115,7 +115,19 @@ const saved = (page) =>
   );
 const panelText = (page) => page.locator(".sim-panel").innerText();
 async function hot(page, id) {
-  await page.click(`.sim-stage [data-sim-hot="${id}"]`);
+  const stageHot = page.locator(`.sim-stage [data-sim-hot="${id}"]`);
+  const box = await stageHot.boundingBox();
+  const stage = await page.locator(".sim-stage").boundingBox();
+  const inStage =
+    box &&
+    stage &&
+    box.x >= stage.x &&
+    box.y >= stage.y &&
+    box.x + box.width <= stage.x + stage.width &&
+    box.y + box.height <= stage.y + stage.height;
+  await page.click(
+    inStage ? `.sim-stage [data-sim-hot="${id}"]` : `.sim-hotlist [data-sim-hot="${id}"]`,
+  );
   await page.waitForSelector("#simPanelH");
   await settle(page);
 }
@@ -124,9 +136,8 @@ async function travel(page, scene) {
   await page.waitForSelector(`[data-sim-go="${scene}"]`);
   await page.click(`[data-sim-go="${scene}"]`);
   await page.waitForFunction(
-    (s) =>
+    () =>
       !document.querySelector(".sim-stage.is-map") && document.querySelector(`[data-sim-player]`),
-    scene,
   );
   await settle(page);
 }
@@ -274,6 +285,15 @@ try {
   ok(
     Boolean((await saved(page)).evidence["notice-board"]),
     "the list under the picture opens the same evidence",
+  );
+  ok(
+    (await page.locator(".sim-spatial__scene").getAttribute("data-sim-zoom")) === "2",
+    "opening a place brings its art into a focused view",
+  );
+  await page.click('[data-sim-spatial="reset"]');
+  ok(
+    (await page.locator(".sim-spatial__scene").getAttribute("data-sim-zoom")) === "1",
+    "the view can return to the full scene",
   );
 
   // Dialogue: a suggested question, a clarification, a typed question, an off-topic question.

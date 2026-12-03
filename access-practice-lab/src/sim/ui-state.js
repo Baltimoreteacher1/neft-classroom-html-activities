@@ -4,6 +4,7 @@
 export const freshUi = (preview = false) => ({
   preview, // an embedded preview: nothing is written to the loop store or the ledger
   view: "scene", // "scene" | "map"
+  camera: null, // transient, scene-local camera; never saved as mission progress
   panel: null, // { kind: "evidence" | "character" | "task" | "journal" | "outcome" | "complete", id? }
   listen: { played: false, transcript: false },
   drafts: {}, // text being typed, by task id (and "reason:<taskId>")

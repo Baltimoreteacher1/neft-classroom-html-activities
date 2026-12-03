@@ -34,6 +34,7 @@ import {
   journalPanel,
 } from "./ui-panels.js";
 import { freshUi } from "./ui-state.js";
+import { createViewState } from "./spatial.js";
 
 export { onPlayerChange, onPlayerClick, onPlayerInput, stopPlayer } from "./ui-actions.js";
 
@@ -83,12 +84,15 @@ function hotspotKind(def, state, h) {
 function sceneHTML(I, def, state, ui) {
   const scene = sceneOf(def, state.scene);
   const spots = hotspotsOf(def, state);
+  const camera = ui.camera?.scene === scene.id ? ui.camera : createViewState(scene.id);
+  const transform = `translate(${50 - camera.zoom * camera.center.x * 100}%, ${50 - camera.zoom * camera.center.y * 100}%) scale(${camera.zoom})`;
   const people = spots
     .filter((h) => h.opens.character)
     .map((h) => ({ x: h.x, y: h.y, look: characterOf(def, h.opens.character).look }));
   return html`<section class="sim-scene" aria-labelledby="simSceneH">
     <h2 id="simSceneH" class="sim-scene-title" tabindex="-1">${T(I, scene.title)}</h2>
-    <div class="sim-stage ${ui.arriving ? "is-arriving" : ""}">
+    <div class="sim-stage sim-spatial__viewport ${ui.arriving ? "is-arriving" : ""}">
+      <div class="sim-spatial__scene" data-sim-camera="${camera.scene}" data-sim-zoom="${camera.zoom}" style="transform:${transform}">
       ${raw(sceneSVG(scene.art, people))}
       ${spots.map((h) => {
         const k = hotspotKind(def, state, h);
@@ -105,6 +109,12 @@ function sceneHTML(I, def, state, ui) {
           >
         </button>`;
       })}
+      </div>
+    </div>
+    <div class="sim-spatial__controls" role="group" aria-label="${I.S("Scene view", "Vista de la escena")}">
+      <button type="button" class="btn small" data-sim-spatial="in" aria-label="${I.S("Zoom in", "Acercar")}" ${camera.zoom >= 4 ? raw('disabled') : ""}>${I.T("Zoom in", "Acercar")}</button>
+      <button type="button" class="btn small" data-sim-spatial="out" aria-label="${I.S("Zoom out", "Alejar")}" ${camera.zoom <= 1 ? raw('disabled') : ""}>${I.T("Zoom out", "Alejar")}</button>
+      <button type="button" class="btn small" data-sim-spatial="reset">${I.T("Reset view", "Restablecer vista")}</button>
     </div>
     <p class="sim-desc">${T(I, scene.description)}</p>
     <h3 class="sim-sub" id="simHereH">${I.T("In this place", "En este lugar")}</h3>

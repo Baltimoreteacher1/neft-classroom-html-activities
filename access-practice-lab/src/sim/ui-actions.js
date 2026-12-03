@@ -13,6 +13,7 @@ import { feedbackOn, recordLanguage, shareReport } from "./evidence.js";
 import { DEFAULT_MIN_WORDS, act, hotspotsOf, openTopics } from "./runtime.js";
 import { LANGUAGE_TASKS, OPEN_ACTION, characterOf, evidenceOf, sceneOf, taskOf } from "./schema.js";
 import { recKey } from "./ui-state.js";
+import { createViewState } from "./spatial.js";
 
 const ERRORS = {
   "scene-locked": [
@@ -133,6 +134,7 @@ function move(session, ctx, sceneId) {
   const title = sceneOf(session.def, sceneId).title;
   openPanel(session, null);
   session.ui.view = "scene";
+  session.ui.camera = createViewState(sceneId);
   session.ui.arriving = true;
   say(ctx, [`You are at ${title[0]}.`, `Estás en ${title[1]}.`]);
   show(ctx, "#simSceneH");
@@ -156,6 +158,8 @@ function hotspot(session, ctx, id) {
     if (!state.evidence[e.id] && e.kind !== "audio")
       apply(session, ctx, { type: OPEN_ACTION[e.kind], evidence: e.id });
   }
+  if (session.ui.view === "scene")
+    session.ui.camera = createViewState(state.scene, { center: { x: h.x / 100, y: h.y / 100 }, zoom: 2 });
   return show(ctx);
 }
 
@@ -404,7 +408,14 @@ export function onPlayerClick(e, ctx, session) {
   }
   if ((el = hit("data-sim-view"))) {
     ui.view = el.dataset.simView === "map" ? "map" : "scene";
+    if (ui.view === "scene") ui.camera = createViewState(session.state.scene);
     return show(ctx, "#simSceneH");
+  }
+  if ((el = hit("data-sim-spatial"))) {
+    const camera = ui.camera?.scene === session.state.scene ? ui.camera : createViewState(session.state.scene);
+    const zoom = el.dataset.simSpatial === "in" ? Math.min(4, camera.zoom * 1.5) : el.dataset.simSpatial === "out" ? Math.max(1, camera.zoom / 1.5) : 1;
+    ui.camera = createViewState(session.state.scene, { center: zoom === 1 ? undefined : camera.center, zoom });
+    return show(ctx, "[data-sim-spatial=\"reset\"]");
   }
   if (hit("data-sim-journal")) {
     openPanel(session, ui.panel?.kind === "journal" ? null : { kind: "journal" });
