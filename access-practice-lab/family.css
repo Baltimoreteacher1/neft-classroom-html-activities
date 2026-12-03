@@ -1923,3 +1923,28 @@ body.printing-quickstart #labLangBanner {
 .fam-tonight-steps p { margin: 0 0 .5rem; }
 .fam-tonight-q { font-size: 1.15rem; font-weight: 650; }
 .fam-tonight a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* A shared English prompt with Spanish conversation questions for families. */
+.family-conversation {
+  margin-block: 1.25rem;
+  border: 1px solid var(--border-subtle);
+}
+.family-conversation-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.family-conversation-head h2 { margin: 0 0 .4rem; }
+.family-conversation-head p { max-width: 60ch; margin: 0; }
+.family-conversation-prompts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.family-conversation-prompts .card { border: 1px solid var(--border-subtle); }
+.family-conversation-prompts .card[lang="es"] { background: var(--paper-sky); }
+.family-conversation-prompts h3 { margin-top: 0; }
+.family-conversation-prompts ul { margin: .3rem 0 1rem; padding-inline-start: 1.3rem; }

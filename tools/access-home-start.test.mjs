@@ -311,10 +311,10 @@ test("audience doors: Student, Family, Classroom and ESOL Teacher, then search a
         assert.deepEqual(
           doors.map((a) => a.querySelector("strong").textContent.trim()),
           [
-            "I’m a Student",
-            "I’m a Family Member",
-            "I’m a Classroom Teacher",
-            "I’m an ESOL Teacher",
+            "Students",
+            "Families",
+            "Classroom teachers",
+            "ESOL teachers",
           ],
         );
         const href = (id) => doc.querySelector(`[data-audience-door="${id}"]`).getAttribute("href");
@@ -330,8 +330,7 @@ test("audience doors: Student, Family, Classroom and ESOL Teacher, then search a
         assert.match(href("search"), /^\/access-practice-lab\/search/);
         for (const a of doc.querySelectorAll(".lpa a"))
           assert.doesNotMatch(a.getAttribute("href"), /tour/, "no audience door opens a tour");
-        for (const img of doc.querySelectorAll(".lpa-door img"))
-          assert.equal(img.getAttribute("alt"), "", "door art is decorative");
+        assert.equal(doc.querySelectorAll(".lpa-door img").length, 0, "audience links stay text first");
       }
     }
   } finally {
@@ -469,11 +468,11 @@ test("Spanish: every new start-screen and registry string is in Spanish, bilingu
     "Search all resources",
   ])
     assert.ok(!lphEs.includes(en), `Spanish start screen has no "${en}"`);
-  assert.match(lphEs, /Practica inglés para la escuela/);
+  assert.match(lphEs, /Practica el inglés que usas en clase/);
   for (const es1 of [
-    "Soy docente",
-    "Soy estudiante",
-    "Soy de la familia",
+    "Docentes de aula",
+    "Estudiantes",
+    "Familias",
     "Buscar en todos los recursos",
   ])
     assert.ok(lphEs.includes(es1), es1);
@@ -665,6 +664,7 @@ test("bare home never pre-picks a grade; choosing one opens that grade's home", 
   const ctx = ctxFor("6-8", "en", { gradePick: "6-8" }, "");
   const doc = dom((await home.render(ctx)).html);
   assert.equal(doc.querySelectorAll("h1").length, 1);
+  assert.ok(doc.querySelector(".lph-choose[data-no-studio-video]"), "the grade choice stays ahead of the separate video tour");
   const steps = [...doc.querySelectorAll("button[data-grade-pick]")];
   assert.ok(steps.length > 1, "the grade ruler is shown");
   assert.equal(

@@ -3,7 +3,7 @@
 // device. No names, no identity: every shortcut is a place, not a person.
 // A role door never opens a tour: the Teacher Hub and the family start page each offer the tour among other choices.
 import { readAudience } from "../audience.js";
-import { BASE, CORE_DOMAINS, DOMAIN_META, html, icon, raw, safeJson, storage } from "../util.js";
+import { BASE, html, icon, raw, safeJson, storage } from "../util.js";
 
 const BOOK_LAST_KEY = "accessPracticeLab:v1:book-last";
 // Saved resources: the Resource Finder and Teacher Hub list (any of its stored shapes) and saved teacher pathways.
@@ -29,20 +29,20 @@ const ATLAS = `${BASE}/pictures/atlas`;
 export const AUDIENCE_DOORS = Object.freeze([
   {
     id: "student",
-    title: ["I’m a Student", "Soy estudiante"],
+    title: ["Students", "Estudiantes"],
     text: [
-      "Play, practice, create, and keep learning.",
-      "Juega, practica, crea y sigue aprendiendo.",
+      "Listen, read, speak and write at your grade level.",
+      "Escucha, lee, habla y escribe según tu grado.",
     ],
     href: (grades) => `${BASE}/students${grades ? `?grades=${grades}` : ""}`,
     art: { src: `${ATLAS}/aud-student.svg`, w: 640, h: 400 },
   },
   {
     id: "family",
-    title: ["I’m a Family Member", "Soy de la familia"],
+    title: ["Families", "Familias"],
     text: [
-      "Help your child practice English at home.",
-      "Ayude a su hijo o hija a practicar inglés en casa.",
+      "Practice together with questions in English and Spanish.",
+      "Practiquen juntos con preguntas en inglés y español.",
     ],
     href: () => `${BASE}/family-start`,
     art: { src: `${ATLAS}/aud-family.svg`, w: 640, h: 400 },
@@ -50,7 +50,7 @@ export const AUDIENCE_DOORS = Object.freeze([
   {
     id: "teacher",
     role: "classroom",
-    title: ["I’m a Classroom Teacher", "Soy docente de aula"],
+    title: ["Classroom teachers", "Docentes de aula"],
     text: [
       "Pick your grade, subject, and unit to open ready activities.",
       "Elija su grado, materia y unidad para abrir actividades listas.",
@@ -61,7 +61,7 @@ export const AUDIENCE_DOORS = Object.freeze([
   {
     id: "esol",
     role: "esol",
-    title: ["I’m an ESOL Teacher", "Soy docente de ESOL"],
+    title: ["ESOL teachers", "Docentes de ESOL"],
     text: [
       "WIDA materials by domain, ready activities, and ACCESS prep.",
       "Materiales WIDA por dominio, actividades listas y preparación ACCESS.",
@@ -138,18 +138,6 @@ function shortcutsRowHTML(I, items) {
 
 // Each audience keeps one colour story from the Atlas domain ramps (student teal, family coral, teacher blue, ESOL amber).
 const DOOR_TONE = { student: "d-listening", family: "d-speaking", teacher: "d-reading", esol: "d-writing" };
-const SKILL_ES = { Listening: "Escuchar", Reading: "Leer", Speaking: "Hablar", Writing: "Escribir" };
-
-/** The four skills as a quiet legend in the hero: colour + glyph + word, so the atlas colours mean something from the first screen. */
-function skillLegendHTML(I) {
-  return html`<ul class="lpa-skills" aria-label="${I.S("The four skills", "Las cuatro destrezas")}">
-    ${CORE_DOMAINS.map(
-      (d) =>
-        html`<li class="atlas-domain-tag d-${d.toLowerCase()}">${icon(DOMAIN_META[d].icon)}<span>${I.T(d, SKILL_ES[d])}</span></li>`,
-    )}
-  </ul>`;
-}
-
 /**
  * The page's one h1 and its lead, inside the Harbor hero. tools/sync-access-shell.mjs also writes this into
  * index.html, so a visitor sees the real heading with the first paint; both must come from here.
@@ -159,21 +147,17 @@ export function audienceHeadHTML(I) {
       <div class="lpa-head atlas-rise">
         <p class="atlas-eyebrow lpa-eyebrow">
           <span class="atlas-quad" aria-hidden="true"><i></i><i></i><i></i><i></i></span
-          >${I.T("English for school · Grades K–8", "Inglés para la escuela · K–8")}
+          >${I.T("English practice · Kindergarten through grade 8", "Práctica de inglés · De kínder a octavo grado")}
         </p>
         <h1 id="homeTitle" class="atlas-display" tabindex="-1">
-          ${I.T("Practice English for school,", "Practica inglés para la escuela,")} <em>${I.T("one step at a time", "paso a paso")}</em>
+          ${I.T("Practice the English you use in class.", "Practica el inglés que usas en clase.")}
         </h1>
         <p class="lpa-lead atlas-lede">
-          ${I.T("Who is here today? Choose your door.", "¿Quién está aquí hoy? Elige tu puerta.")}
+          ${I.T("Listen to directions, find evidence as you read, explain ideas aloud, and revise your writing.", "Escucha instrucciones, encuentra pruebas al leer, explica ideas en voz alta y revisa lo que escribes.")}
         </p>
         <p class="lpa-actions">
-          <a class="lpa-cta" href="#lphFront">${I.T("Choose your grade", "Elige tu grado")}${icon("arrow-right")}</a>
+          <a class="lpa-cta" href="${BASE}/students">${I.T("Start practicing", "Empieza a practicar")}</a>
         </p>
-        ${skillLegendHTML(I)}
-      </div>
-      <div class="lpa-scene" aria-hidden="true">
-        <img class="lpa-current" src="${BASE}/pictures/atlas/language-current.svg" alt="" decoding="async" fetchpriority="high" />
       </div>
     </div>`;
 }
@@ -189,20 +173,10 @@ export function audienceHTML(I, { grades = "", shortcuts = [] } = {}) {
         (d, i) =>
           html`<li class="lpa-door-item is-${d.id} ${DOOR_TONE[d.id]}" style="--i:${i + 1}">
             <a class="lpa-door is-${d.id}" data-audience-door="${d.id}" ${d.role ? raw(`data-door-role="${d.role}"`) : ""} href="${d.href(grades)}">
-              <span class="lpa-door-art"
-                ><img
-                  src="${d.art.src}"
-                  width="${d.art.w}"
-                  height="${d.art.h}"
-                  alt=""
-                  decoding="async"
-                  loading="${i === 0 ? "eager" : "lazy"}"
-              /></span>
               <span class="lpa-door-text">
                 <strong>${I.T(d.title[0], d.title[1])}</strong>
                 <span>${I.T(d.text[0], d.text[1])}</span>
               </span>
-              <span class="lpa-door-go" aria-hidden="true">${icon("arrow-right")}</span>
             </a>
           </li>`,
       )}

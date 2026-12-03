@@ -81,8 +81,8 @@ export const METHOD_SECTIONS = [
         "Todavía no se ha hecho ningún estudio de avances de aprendizaje. Hasta que se haga, el laboratorio no dice que funciona.",
       ],
       [
-        "The Spanish and the WIDA labels were written by the authors and have not had an outside review yet.",
-        "El español y las etiquetas de WIDA los escribieron los autores y todavía no han tenido una revisión externa.",
+        "Spanish text was machine-drafted and has not been fully reviewed by a bilingual educator. WIDA labels were assigned by the authors and still need review by a WIDA-trained teacher.",
+        "El texto en español se redactó con ayuda automática y aún no cuenta con una revisión completa de un educador bilingüe. Los autores asignaron las etiquetas de WIDA, que aún requieren la revisión de un docente capacitado en WIDA.",
       ],
       [
         "Listening items are read aloud by your device’s voice. Recorded human voices with captions are planned and not made yet.",

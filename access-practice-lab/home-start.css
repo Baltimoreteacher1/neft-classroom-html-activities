@@ -448,125 +448,54 @@ body:has(.lpa-bleed) {
   background: var(--bleed, var(--harbor-900));
 }
 
-/* grade ribbon: five illustrated grade cards on a sky band */
+/* Grade choice is a short list of buttons, not another illustrated navigation wall. */
 .lph.lph-choose {
   --bleed: var(--paper-sky);
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: none;
-  gap: var(--s-4) clamp(1.25rem, 4vw, 3.5rem);
+  gap: var(--s-4);
   margin: 0 0 var(--s-6);
-  padding: clamp(2rem, 5vw, 3.5rem) 0;
+  padding: clamp(1.5rem, 4vw, 2.75rem) 0;
   border: 0;
   border-radius: 0;
   background: none;
   box-shadow: none;
 }
 .lph-choose .lph-title {
-  max-width: 14ch;
-  font-size: var(--display-md);
+  font-size: clamp(1.8rem, 2.7vw, 2.5rem);
 }
 .lph-choose .lph-lead {
-  margin-bottom: var(--s-4);
-}
-.lph-choose .lph-intro,
-.lph-choose .lph-student,
-.lph-choose .lph-shortcuts {
-  grid-area: auto;
-}
-.lph-choose .lph-student {
-  margin: 0;
-}
-@media (max-width: 899px) {
-  /* narrow screens keep task order: the grade first, then the four links, then the welcome video */
-  .lph-choose > .lph-intro {
-    display: contents;
-  }
-  .lph-choose .lph-front {
-    order: 1;
-  }
-  .lph-choose .lph-shortcuts {
-    order: 2;
-  }
-  .lph-choose studio-video {
-    order: 3;
-  }
-  .lph-grade-card:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-  .lph-grade-card:last-child:nth-child(odd) .lph-grade-art {
-    aspect-ratio: 16 / 6 !important;
-  }
+  margin-bottom: 0;
+  max-width: 54ch;
 }
 .lph-choose .lph-front > .lph-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
+  display: block;
   margin: 0 0 var(--s-3);
   color: var(--harbor-800);
-  font-size: 1.0625rem;
-}
-.lph-choose .lph-front > .lph-label::before {
-  content: "";
-  inline-size: 1.4rem;
-  block-size: 0.35rem;
-  border-radius: 0.2rem;
-  background: linear-gradient(90deg, var(--harbor-800) 25%, var(--listen-bright) 25% 50%, var(--speak-bright) 50% 75%, var(--write-bright) 75%);
-}
-@media (min-width: 900px) {
-  .lph.lph-choose {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-    grid-template-areas:
-      "title video"
-      "lead video"
-      "ribbon ribbon"
-      "shortcuts shortcuts";
-    grid-template-rows: auto 1fr auto auto;
-  }
-  .lph-choose .lph-student {
-    grid-area: ribbon;
-  }
-  .lph-choose .lph-shortcuts {
-    grid-area: shortcuts;
-  }
+  font-size: 1rem;
 }
 .lph-grade-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-  gap: var(--s-3);
-  align-items: end;
-  margin: 0;
-}
-@media (min-width: 900px) {
-  .lph-grade-cards {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
 }
 .lph-grade-card {
-  position: relative;
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 0.1rem;
-  overflow: hidden;
-  padding: 0 0 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 4rem;
+  padding: .75rem .9rem;
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--bg-surface);
-  box-shadow: var(--paper-step);
+  box-shadow: none;
   color: var(--ink);
   font: inherit;
   text-align: start;
   cursor: pointer;
-  transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
-}
-.lph-grade-card > :not(.lph-grade-art) {
-  padding-inline: 0.9rem;
 }
 .lph-grade-card:hover {
-  transform: translateY(-3px);
   border-color: var(--harbor-800);
-  box-shadow: var(--paper-step-hover);
+  background: #fff;
 }
 .lph-grade-card:focus-visible {
   outline: 3px solid var(--focus);
@@ -576,144 +505,95 @@ body:has(.lpa-bleed) {
   border-style: dashed;
   color: var(--ink-2);
 }
-.lph-grade-card.is-soon .lph-grade-art {
-  filter: grayscale(0.7);
-  opacity: 0.8;
-}
 .lph-grade-art {
-  display: block;
-  inline-size: 100%;
-  aspect-ratio: 16 / 10;
-  margin-bottom: 0.5rem;
-  background: var(--paper-sky) center / cover no-repeat;
-}
-.lph-grade-card[data-grade-pick="K"] .lph-grade-art {
-  aspect-ratio: 16 / 7;
-  background-image: url("/access-practice-lab/pictures/atlas/grade-k-1.svg");
-}
-.lph-grade-card[data-grade-pick="1"] .lph-grade-art {
-  aspect-ratio: 16 / 8;
-  background-image: url("/access-practice-lab/pictures/atlas/grade-k-1.svg");
-  background-position: 80% 40%;
-}
-.lph-grade-card[data-grade-pick="2-3"] .lph-grade-art {
-  aspect-ratio: 16 / 9;
-  background-image: url("/access-practice-lab/pictures/atlas/grade-2-3.svg");
-}
-.lph-grade-card[data-grade-pick="4-5"] .lph-grade-art {
-  aspect-ratio: 16 / 10;
-  background-image: url("/access-practice-lab/pictures/atlas/grade-4-5.svg");
-}
-.lph-grade-card[data-grade-pick="6-8"] .lph-grade-art {
-  aspect-ratio: 16 / 11;
-  background-image: url("/access-practice-lab/pictures/atlas/grade-6-8.svg");
-}
-@media (max-width: 899px) {
-  .lph-grade-card .lph-grade-art {
-    aspect-ratio: 16 / 9 !important;
-  }
+  display: none;
 }
 .lph-grade-card-n {
-  font: 800 1.75rem/1 var(--font-display);
-  letter-spacing: -0.03em;
+  flex: none;
+  min-width: 2.4rem;
+  font: 800 1.6rem/1 var(--font-display);
   color: var(--harbor-800);
 }
 .lph-grade-card-name {
+  font-size: 1rem;
   font-weight: 600;
-  font-size: 0.9375rem;
-  line-height: 1.3;
+  line-height: 1.25;
 }
+.lph-grade-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.lph-choose .lph-intro { order: 0; }
+.lph-choose .lph-student { order: 1; }
+.lph-choose .lph-shortcuts { order: 2; }
+.lph-choose studio-video { order: 3; }
 .lph-choose .lph-shortcuts {
-  border-top: 0;
-  padding-top: var(--s-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--s-4);
 }
 .lph-choose .lph-shortcut {
-  border-color: color-mix(in srgb, var(--harbor-800) 24%, transparent);
-  background: var(--bg-surface);
-  box-shadow: var(--paper-step);
+  min-height: 2.75rem;
+  padding: .25rem 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }
-
-/* ── hero ─────────────────────────────────────────────────────────────────────────────────────────────────── */
+@media (min-width: 900px) {
+  .lph.lph-choose {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lph-grade-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .lph-grade-card { display: grid; align-content: center; min-height: 5rem; }
+  .lph-grade-card:last-child:nth-child(odd) { grid-column: auto; }
+}
+/* A direct introduction makes the first action visible on a phone. */
 .lpa {
   display: grid;
-  gap: var(--s-5);
-  /* the hero starts under the header: cancel .lab-main's top padding */
-  margin: calc(-1 * clamp(2rem, 3vw, 3rem)) 0 var(--s-6);
+  gap: var(--s-4);
+  margin: calc(-1 * clamp(2rem, 3vw, 3rem)) 0 var(--s-5);
 }
 .lpa-hero {
   --bleed: var(--harbor-900);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: var(--s-5) clamp(1.5rem, 4vw, 3.5rem);
-  margin-bottom: clamp(0.5rem, 2vw, 1.5rem);
-  padding: clamp(2.25rem, 6vw, 4.25rem) 0 clamp(3.25rem, 7vw, 5.5rem);
+  padding: clamp(1.75rem, 4vw, 3rem) 0;
 }
 .lpa-hero::before {
-  background:
-    radial-gradient(60rem 28rem at 78% 18%, rgba(31, 166, 162, 0.22), transparent 70%),
-    var(--harbor-900);
-}
-.lpa-hero::after {
-  content: "";
-  position: absolute;
-  inset-block-end: -1px;
-  inset-inline-start: 50%;
-  z-index: -1;
-  inline-size: 100vw;
-  margin-inline-start: -50vw;
-  block-size: clamp(26px, 4.2vw, 54px);
-  background: no-repeat bottom / 100% 100%
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 56' preserveAspectRatio='none'%3E%3Cpath d='M0 56V34C160 8 330 6 500 24s320 30 480 10 320-26 460-6v34z' fill='%2317324d'/%3E%3Cpath d='M0 56V44c180-18 360-16 540-4s360 14 540-4c130-8 260-6 360 4v16z' fill='%23f8f4ea'/%3E%3C/svg%3E");
-  pointer-events: none;
-}
-.lpa-head {
-  position: relative;
-  z-index: 1;
+  background: var(--harbor-900);
 }
 .lpa-eyebrow {
-  margin: 0 0 var(--s-4);
+  margin: 0 0 var(--s-3);
   --on-dark-room: var(--on-dark-muted);
 }
 .lpa-head h1 {
+  max-width: 20ch;
   margin: 0;
-  max-inline-size: 13em;
-  font-size: clamp(2.3rem, 1.3rem + 3.4vw, 4rem);
   color: var(--on-dark);
-}
-.lpa-head h1 em {
-  display: block;
-  color: var(--on-dark-write);
+  font-size: clamp(2.2rem, 4.5vw, 4.25rem);
+  line-height: 1.05;
 }
 .lpa-lead {
-  margin: var(--s-4) 0 0;
-  max-inline-size: 34em;
+  max-width: 57ch;
+  margin: var(--s-3) 0 0;
   color: var(--on-dark-muted);
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  line-height: 1.5;
 }
 .lpa-actions {
-  margin: var(--s-5) 0 0;
+  margin: var(--s-4) 0 0;
 }
 .lpa-cta {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  min-block-size: 3.25rem;
-  padding: 0.6rem 1.5rem;
-  border-radius: 10px;
+  min-height: 3rem;
+  padding: .65rem 1.25rem;
+  border-radius: 7px;
   background: var(--write-bright);
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
   color: var(--harbor-950);
-  font: 700 1.0625rem/1.2 var(--font-display);
+  font-weight: 700;
   text-decoration: none;
-  transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
-}
-.lpa-cta:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.28);
-}
-.lpa-cta:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28);
 }
 .atlas-band a.lpa-cta {
   color: var(--harbor-950);
@@ -722,324 +602,82 @@ body:has(.lpa-bleed) {
   outline: 3px solid #fff;
   outline-offset: 3px;
 }
-.lpa-skills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-  margin: var(--s-5) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.lpa-skills .atlas-domain-tag {
-  padding-block: 0.3rem;
-  font-size: 0.9375rem;
-}
-.lpa-skills .atlas-domain-tag .ico {
-  inline-size: 1.15rem;
-  block-size: 1.15rem;
-}
-/* the layered scene: a cut-paper picture on a rotated sheet of paper */
-.lpa-scene {
-  position: relative;
-  z-index: 1;
-  inline-size: 100%;
-  aspect-ratio: 1200 / 520;
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--harbor-700) center / cover no-repeat url("/access-practice-lab/pictures/atlas/scene-home.svg");
-  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
-}
-.lpa-scene::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border: 1px solid rgb(255 255 255 / 24%);
-  border-radius: inherit;
-  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 13%) 48%, transparent 64%);
-  background-size: 220% 100%;
-  pointer-events: none;
-}
-.lpa-scene::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 16px;
-  background: var(--listen-bright);
-  transform: translate(-0.7rem, 0.7rem) rotate(-1.4deg);
-  opacity: 0.55;
-}
-.lpa-current {
-  position: absolute;
-  inset: 0;
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .lpa-head {
-    animation: atlas-rise 650ms var(--ease-out) backwards;
-  }
-  .lpa-scene {
-    animation: atlas-scene-enter 780ms var(--ease-out) 100ms backwards;
-  }
-  .lpa-scene::after {
-    animation: atlas-light-pass 1100ms ease-out 550ms backwards;
-  }
-  .lpa-door-item {
-    animation: atlas-rise 560ms var(--ease-out) backwards;
-    animation-delay: calc(160ms + 80ms * var(--door-order, 0));
-  }
-  .lpa-door-item:nth-child(1) { --door-order: 0; }
-  .lpa-door-item:nth-child(2) { --door-order: 1; }
-  .lpa-door-item:nth-child(3) { --door-order: 2; }
-  .lpa-door-item:nth-child(4) { --door-order: 3; }
-  .lph-grade-card .lph-grade-art {
-    transition: transform 400ms var(--ease-out);
-  }
-  .lph-grade-card:hover .lph-grade-art,
-  .lph-grade-card:focus-visible .lph-grade-art {
-    transform: scale(1.04);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .lpa-skills li {
-    animation: current-skill-arrive 460ms var(--ease-out) both;
-    animation-delay: calc(var(--skill-order, 0) * 130ms + 180ms);
-  }
-  .lpa-skills li:nth-child(1) { --skill-order: 0; }
-  .lpa-skills li:nth-child(2) { --skill-order: 1; }
-  .lpa-skills li:nth-child(3) { --skill-order: 2; }
-  .lpa-skills li:nth-child(4) { --skill-order: 3; }
-  @keyframes current-skill-arrive {
-    from { opacity: 0.35; transform: translateY(5px) scale(0.96); }
-    to { opacity: 1; transform: none; }
-  }
-  .lpa-door::before {
-    content: "";
-    position: absolute;
-    z-index: 2;
-    inset-block-start: 2px;
-    inset-inline: 0;
-    block-size: 3px;
-    background: linear-gradient(90deg, transparent, var(--room), transparent);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 420ms var(--ease-out);
-    pointer-events: none;
-  }
-  .lpa-door:hover::before,
-  .lpa-door:focus-visible::before {
-    transform: scaleX(1);
-  }
-}
-@media (min-width: 900px) {
-  .lpa-hero {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  }
-}
-@media (max-width: 899px) {
-  .lpa-scene::before {
-    transform: translate(-0.4rem, 0.4rem) rotate(-1deg);
-  }
-}
-
-/* ── doors: one large Student panel and three companions ───────────────────────────────────────────────────── */
+/* One strong student route, followed by quieter routes for adults. */
 .lpa-continue {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s-2);
-  overflow-x: auto;
-  padding-block: 0.2rem;
-  scrollbar-width: thin;
 }
 .lpa-continue-label {
-  flex: none;
   color: var(--ink-2);
   font-weight: 700;
 }
 .lpa-chip {
   display: inline-flex;
-  flex: none;
   align-items: center;
-  gap: 0.4rem;
+  gap: .4rem;
   min-height: 2.75rem;
-  padding: 0.35rem 0.95rem;
+  padding: .35rem .9rem;
   border: 1px solid var(--harbor-800);
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--bg-surface);
   color: var(--harbor-800);
   font-weight: 700;
-  white-space: nowrap;
   text-decoration: none;
 }
-.lpa-chip:hover {
-  background: var(--paper-sky);
-}
-.lpa-chip .ico {
-  inline-size: 1.15rem;
-  block-size: 1.15rem;
-}
+.lpa-chip:hover { background: var(--paper-sky); }
+.lpa-chip .ico { inline-size: 1.15rem; block-size: 1.15rem; }
 .lpa-doors {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-auto-rows: 1fr;
-  gap: var(--s-3);
+  gap: .65rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.lpa-door-item {
-  display: flex;
-  min-inline-size: 0;
-  max-inline-size: none;
-}
+.lpa-door-item { min-width: 0; }
 .lpa-door {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(6.5rem, 34%) minmax(0, 1fr);
-  flex: 1;
-  min-inline-size: 0;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--room) 28%, var(--border-subtle));
-  border-block-start: 5px solid var(--room);
-  border-radius: 14px;
-  background: var(--room-soft);
-  box-shadow: var(--paper-step);
+  display: block;
+  min-height: 5.25rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-surface);
   color: var(--ink);
   text-decoration: none;
-  transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
 }
-.lpa-door:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--paper-step-hover);
-  border-color: var(--room);
-}
+.lpa-door:hover { border-color: var(--harbor-800); background: #fff; }
 .lpa-door:focus-visible,
 .lpa-search:focus-visible,
 .lpa-chip:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
-.lpa-door-art {
-  display: block;
-  overflow: hidden;
-  min-block-size: 100%;
-  background: var(--room-soft);
-}
-.lpa-door-art img {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  object-position: 50% 70%;
-  transition: transform 320ms var(--ease-out);
-}
-.lpa-door:hover .lpa-door-art img {
-  transform: scale(1.03);
-}
-.lpa-door-text {
-  display: grid;
-  align-content: center;
-  gap: 0.35rem;
-  padding: var(--s-3) 3.5rem var(--s-3) var(--s-4);
-}
+.lpa-door-text { display: grid; gap: .25rem; }
 .lpa-door-text strong {
-  font: 700 1.2rem/1.15 var(--font-display);
-  letter-spacing: -0.015em;
+  font: 700 1.2rem/1.2 var(--font-display);
   color: var(--ink);
 }
 .lpa-door-text > span {
   color: var(--ink-2);
-  font-size: 0.9375rem;
-  line-height: 1.45;
+  font-size: 1rem;
+  line-height: 1.4;
 }
-.lpa-door-go {
-  position: absolute;
-  inset-inline-end: var(--s-3);
-  inset-block-end: var(--s-3);
-  display: grid;
-  place-items: center;
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
-  border-radius: 999px;
-  background: var(--room);
-  color: #fff;
-  transition: transform var(--dur-2) var(--ease-out);
-}
-.lpa-door:hover .lpa-door-go {
-  transform: translateX(3px);
-}
-.lpa-door-go .ico {
-  inline-size: 1.2rem;
-  block-size: 1.2rem;
-}
-/* the student panel is the Harbor block of the composition */
 .lpa-door.is-student {
   border-color: var(--harbor-800);
   background: var(--harbor-800);
   color: var(--on-dark);
 }
-.lpa-door.is-student .lpa-door-text strong {
-  color: var(--on-dark);
+.lpa-door.is-student:hover { background: var(--harbor-900); }
+.lpa-door.is-student .lpa-door-text strong { color: var(--on-dark); }
+.lpa-door.is-student .lpa-door-text > span { color: var(--on-dark-muted); }
+@media (min-width: 800px) {
+  .lpa-doors { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lpa-door-item.is-student { grid-column: 1 / -1; }
+  .lpa-door.is-student { min-height: 6.5rem; }
+  .lpa-door.is-student .lpa-door-text strong { font-size: 1.5rem; }
 }
-.lpa-door.is-student .lpa-door-text > span {
-  color: var(--on-dark-muted);
-}
-.lpa-door.is-student .lpa-door-go {
-  background: var(--write-bright);
-  color: var(--harbor-950);
-}
-.lpa-door.is-student:focus-visible {
-  outline-color: var(--harbor-800);
-}
-/* Four doors, one size: a 2 x 2 grid from tablet width, one row of four on desktop. Every card stacks art over text. */
-@media (min-width: 860px) {
-  .lpa-doors {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 1fr;
-    gap: var(--s-4);
-  }
-  .lpa-door {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-  }
-  .lpa-door-art {
-    aspect-ratio: 16 / 10;
-    min-block-size: 0;
-  }
-  .lpa-door-text {
-    padding: var(--s-4) 4rem var(--s-5) var(--s-5);
-  }
-  .lpa-door-text strong {
-    font-size: 1.4rem;
-  }
-  .lpa-door-text > span {
-    font-size: 1rem;
-  }
-  .lpa-door-go {
-    inset-inline-end: var(--s-4);
-    inset-block-end: var(--s-4);
-  }
-}
-@media (min-width: 1120px) {
-  .lpa-doors {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .lpa-door-text {
-    padding: var(--s-4) 3.5rem var(--s-5) var(--s-4);
-  }
-  .lpa-door-text strong {
-    font-size: 1.2rem;
-  }
-  .lpa-door-text > span {
-    font-size: 0.95rem;
-  }
-}
-
 /* ── search and district doors ────────────────────────────────────────────────────────────────────────────── */
 .lpa-ways {
   display: flex;
