@@ -513,14 +513,14 @@
 }
 .hw-v4-bubble {
   position: fixed;
-  inset-block-start: 6.75rem;
-  inset-inline-end: 0.75rem;
-  max-inline-size: min(16rem, calc(100vw - 1.5rem));
-  padding: var(--fm-space-2) var(--fm-space-3);
-  border: 1.5px solid var(--unit-accent, var(--fm-border-strong));
-  border-radius: var(--fm-radius-md);
-  background: var(--fm-raised);
-  color: var(--fm-text);
+  inset-block-end: 1.25rem;
+  inset-inline-end: 1.25rem;
+  max-inline-size: min(17.5rem, calc(100vw - 2.5rem));
+  padding: var(--fm-space-2) var(--fm-space-4);
+  border: 1.5px solid var(--unit-accent, var(--fm-accent));
+  border-radius: var(--fm-radius-pill);
+  background: var(--fm-inverse);
+  color: var(--fm-text-inverse);
   font-size: var(--fm-fs-sm);
   font-weight: 700;
   text-align: start;
@@ -1132,7 +1132,219 @@
   }
 }
 
+/* ---- Studio 4.5 Publisher-Grade Polish Layer (all 166 /lessons/*/homework.html) ---- */
+@media screen {
+  /* 1. Top Family Math shell: high-contrast deep-navy bar with sunlit gold active tab */
+  nav.family-shell {
+    display: flex;
+    align-items: center;
+    gap: var(--fm-space-2);
+    min-block-size: 3.35rem;
+    padding-block: 0.45rem;
+    padding-inline: max(var(--fm-space-3), calc((100vw - 68rem) / 2));
+    background: var(--fm-inverse);
+    border-block-end: 3px solid var(--fm-highlight);
+    box-shadow: var(--fm-shadow-raised);
+    overflow-x: auto;
+  }
+  nav.family-shell > a,
+  nav.family-shell > button,
+  html body nav.family-shell > a:not([aria-current="page"]),
+  html body nav.family-shell > button:not([aria-pressed="true"]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.75rem;
+    padding-block: 0.35rem;
+    padding-inline: 0.95rem;
+    border: 1.5px solid color-mix(in srgb, var(--fm-text-inverse) 36%, transparent);
+    border-radius: var(--fm-radius-pill);
+    background: color-mix(in srgb, var(--fm-text-inverse) 12%, transparent);
+    color: var(--fm-text-inverse);
+    font-family: var(--fm-font-text);
+    font-size: var(--fm-fs-sm);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform var(--fm-dur-1) var(--fm-ease);
+  }
+  nav.family-shell > a:hover,
+  nav.family-shell > button:hover {
+    background: color-mix(in srgb, var(--fm-text-inverse) 22%, transparent);
+    border-color: color-mix(in srgb, var(--fm-text-inverse) 65%, transparent);
+    color: var(--fm-text-inverse);
+    transform: translateY(-1px);
+  }
+  html body nav.family-shell > a[aria-current="page"],
+  html body nav.family-shell > button[aria-pressed="true"] {
+    background: var(--fm-highlight);
+    border-color: var(--fm-highlight);
+    color: var(--fm-on-highlight);
+    font-weight: 800;
+  }
+  nav.family-shell > button[data-family-language="en"] {
+    margin-inline-start: auto;
+  }
+
+  /* 2. Hero primary CTA & single-line time selector pills */
+  .hw-mission-start .hw-tonight-time {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fm-space-2);
+    padding: var(--fm-space-3);
+  }
+  .hw-mission-start .hw-time-options {
+    grid-column: 1;
+    grid-row: auto;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--fm-space-2);
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+  .hw-mission-start .hw-time-choice {
+    flex: 1 1 auto;
+    min-inline-size: 4.6rem;
+    padding-inline: 0.85rem;
+    border: 1.5px solid var(--fm-lip, var(--fm-border-strong));
+    border-radius: var(--fm-radius-pill);
+    background: var(--fm-raised);
+    color: var(--fm-text);
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: var(--fm-shadow-raised);
+    transition: transform var(--fm-dur-1) var(--fm-ease);
+  }
+  .hw-mission-start .hw-time-choice:hover {
+    transform: translateY(-1px);
+    border-color: var(--unit-accent, var(--fm-accent-ink));
+  }
+  .hw-mission-start .hw-time-choice.is-selected {
+    border: 2px solid var(--unit-accent-ink, var(--fm-accent-ink));
+    background: var(--unit-accent-tint, var(--fm-accent-tint));
+    color: var(--fm-primary);
+  }
+  .hw-mission-start .fm-btn--primary,
+  .fm-btn--primary.fm-btn--lg {
+    background: var(--fm-highlight);
+    color: var(--fm-on-highlight);
+    border: 2px solid var(--fm-key-edge, var(--fm-primary));
+    border-radius: var(--fm-radius-lg);
+    box-shadow: var(--fm-shadow-key, var(--fm-shadow-raised));
+    font-weight: 800;
+    transition: transform var(--fm-dur-1) var(--fm-ease);
+  }
+  .hw-mission-start .fm-btn--primary:hover,
+  .fm-btn--primary.fm-btn--lg:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--fm-shadow-float);
+  }
+  .hw-mission-start .fm-btn--primary:active,
+  .fm-btn--primary.fm-btn--lg:active {
+    transform: translateY(2px);
+    box-shadow: var(--fm-shadow-press);
+  }
+
+  /* 3. Refined ceramic cards across Discover, Build, Practice, Improve, Celebrate */
+  .hw-word-bridge,
+  .hw-learn-card,
+  .hw-concept-card,
+  .hw-guided-card,
+  .hw-problem-card,
+  .problem-card {
+    inline-size: 100%;
+    max-inline-size: none;
+    border: 1px solid var(--fm-lip, var(--fm-border));
+    border-radius: var(--fm-radius-lg);
+    box-shadow: var(--fm-shadow-raised);
+  }
+  .hw-problem-card,
+  .problem-card {
+    border-inline-start: 4px solid var(--unit-accent, var(--fm-accent));
+  }
+  .hw-guided-check,
+  .hw-optional-learning {
+    margin-block-start: var(--fm-space-4);
+  }
+
+  /* 4. Answer choice tiles: soft ceramic keycaps with crisp lift & clear feedback */
+  label:has(> .choice-text),
+  button:has(> .choice-text),
+  .choice-option,
+  .mc-option {
+    border: 1.5px solid var(--fm-lip, var(--fm-border-strong));
+    border-radius: var(--fm-radius-md);
+    background: var(--fm-raised);
+    box-shadow: var(--fm-shadow-raised);
+    transition: transform var(--fm-dur-1) var(--fm-ease);
+  }
+  label:has(> .choice-text):hover,
+  button:has(> .choice-text):hover,
+  .choice-option:hover,
+  .mc-option:hover {
+    transform: translateY(-2px);
+    border-color: var(--unit-accent, var(--fm-accent-ink));
+    box-shadow: var(--fm-shadow-float);
+  }
+  label:has(> input:checked),
+  .choice-option.is-selected,
+  .mc-option.is-selected {
+    border: 2px solid var(--unit-accent-ink, var(--fm-accent-ink));
+    background: var(--unit-accent-tint, var(--fm-accent-tint));
+  }
+
+  /* 5. Interactive Vocabulary & Flip Pairs polish */
+  .hw-vocab-card,
+  .vocab-card,
+  .hw-v4-fc .fc-f,
+  .hw-v4-fc .fc-b {
+    border: 1.5px solid var(--fm-lip, var(--fm-border-strong));
+    border-radius: var(--fm-radius-md);
+    box-shadow: var(--fm-shadow-raised);
+  }
+  .hw-vocab-card,
+  .vocab-card {
+    border-block-start: 4px solid var(--unit-accent, var(--fm-accent));
+  }
+
+  /* 6. Studio Buddy 4.0 action buttons & Celebrate stats */
+  .hw-v4-card .hw-v4-actions .fm-btn {
+    border: 1.5px solid var(--fm-lip, var(--fm-border-strong));
+    border-radius: var(--fm-radius-pill);
+    padding-inline: 1rem;
+    font-weight: 700;
+    transition: transform var(--fm-dur-1) var(--fm-ease);
+  }
+  .hw-v4-card .hw-v4-actions .fm-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--fm-shadow-float);
+  }
+  .hw-adaptive-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fm-space-2);
+    align-items: center;
+  }
+  .hw-v4-tabs {
+    flex-wrap: wrap;
+  }
+  .hw-stop-footer,
+  .hw-stop-bar,
+  .hw-stop-next {
+    position: relative;
+    z-index: 4;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  nav.family-shell > a:hover,
+  nav.family-shell > button:hover,
+  .hw-mission-start .hw-time-choice:hover,
+  .hw-mission-start .fm-btn--primary:hover,
+  label:has(> .choice-text):hover,
+  button:has(> .choice-text):hover,
+  .hw-v4-card .hw-v4-actions .fm-btn:hover,
   .hw-v4-buddy,
   .hw-v4-buddy *,
   .hw-v4-cube,
@@ -1144,6 +1356,7 @@
   .hw-v4-fx .p {
     animation: none;
     transition: none;
+    transform: none;
   }
 }
 @media print {
