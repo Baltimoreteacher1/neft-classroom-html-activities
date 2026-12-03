@@ -26,7 +26,7 @@
 
 <link rel="alternate" hreflang="en" href="https://thelanguagepage.com/access-guide/families/conference-guide/"><link rel="alternate" hreflang="es" href="https://thelanguagepage.com/access-guide/families/conference-guide/?lang=es"><link rel="alternate" hreflang="x-default" href="https://thelanguagepage.com/access-guide/families/conference-guide/">
 <link rel="stylesheet" href="/lp/assets/a11y-profile.css?v=5943ef8f">
-<link rel="stylesheet" href="/lp/assets/site.css?v=4cfddcbe">
+<link rel="stylesheet" href="/lp/assets/site.css?v=bac4754b">
 <script src="/lp/assets/a11y-profile.js?v=19c413a0"></script>
 <script type="application/json" id="lp-languages">[{"code":"es","endonym":"Español","englishName":"Spanish","direction":"ltr","fontStack":["Inter","system-ui","sans-serif"],"surfaces":["lp-ui","directions","feedback","glossary","fluency-lab"]}]</script>
 <script src="/lp/assets/prefs.js?v=ed9ee64d"></script>
@@ -58,9 +58,9 @@
     <nav class="breadcrumb wrap" aria-label="Breadcrumb" data-i18n-label="crumb.label"><ol><li><a href="/" data-i18n="crumb.home">Home</a></li><li><a href="/access-guide/" data-i18n="nav.guide">ACCESS Guide</a></li><li><a href="/access-guide/families/">For families</a></li><li><a href="/access-guide/families/resources/" data-i18n="fr.crumb">Family Resources</a></li><li><span aria-current="page" data-i18n="fr.conf.crumb">Conference Support Sheet</span></li></ol></nav>
     <div class="at-hero-grid">
       <div class="at-hero-copy atlas-rise">
-        <p class="atlas-eyebrow at-eyebrow"><span class="atlas-quad" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-i18n="fr.conf.eyebrow">Family Resources · Printable &amp; Phone-Ready</span></p>
+        <p class="atlas-eyebrow at-eyebrow"><span class="atlas-quad" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-i18n="fr.conf.eyebrow">Family Resources · Interactive HTML, PDF &amp; Word</span></p>
         <h1 class="atlas-display-lg at-h1"><span data-i18n="fr.conf.h1a">Family–Teacher</span> <em data-i18n="fr.conf.h1b">Conference</em> <span data-i18n="fr.conf.h1c">Reference Sheet.</span></h1>
-        <p class="at-lede"><span data-i18n="fr.conf.lede">Pick your child&#39;s grade, check the questions you want to ask by subject, add your own notes, and print or bring it on your phone. Everything stays private on your device.</span></p>
+        <p class="at-lede"><span data-i18n="fr.conf.lede">Pick your child&#39;s grade, tap the questions you want to ask, and bring it on your phone — or download a print-ready PDF or editable Word (.docx) sheet. Private on your device.</span></p>
         
         
       </div>
@@ -69,48 +69,93 @@
   </div>
   <div class="atlas-edge atlas-edge--from-band" aria-hidden="true"></div>
 </section>
-<div class="wrap at-main fr-root fr-conf-root" data-fr-page="conference" data-fr-view="bilingual" data-fr-active-grade="k-1" data-fr-filter="all">
+<div class="wrap at-main fr-root fr-conf-root" data-fr-page="conference" data-fr-view="en" data-fr-active-grade="k-1" data-fr-filter="all" data-fr-step="1" data-fr-layout="guided">
   <div class="fr-conf-top no-print">
     <a class="fr-back-link" href="/access-guide/families/resources/" data-fr-hub-link>← <span class="fr-bi"><span class="fr-en" lang="en">Back to Family Resources</span><span class="fr-es" lang="es">Volver a Recursos para familias</span></span></a>
-    <p class="fr-privacy-pill"><span class="fr-bi"><span class="fr-en" lang="en">Private: everything you type stays on your device only.</span><span class="fr-es" lang="es">Privado: todo lo que escriba se queda solo en su dispositivo.</span></span></p>
+    <p class="fr-privacy-pill"><span class="fr-bi"><span class="fr-en" lang="en">100% Private — saved only on your device</span><span class="fr-es" lang="es">100 % Privado — guardado solo en su dispositivo</span></span></p>
   </div>
 
-  <section class="fr-toolbar fr-toolbar--conf no-print" aria-label="Conference sheet controls">
-    <div class="fr-control-group" role="group" aria-labelledby="conf-grade-label">
-    <p class="fr-control-label" id="conf-grade-label"><span class="fr-bi"><span class="fr-en" lang="en">1. Choose your child&#39;s grade</span><span class="fr-es" lang="es">1. Elija el grado de su hijo o hija</span></span></p>
-    <div class="fr-pill-row">
-      <button type="button" class="fr-pill" data-fr-grade="k-1" aria-pressed="true">
-            <strong>K–1</strong>
-            <span class="fr-pill-sub"><span class="fr-bi"><span class="fr-en" lang="en">Kindergarten – Grade 1</span><span class="fr-es" lang="es">Kínder – 1.º grado</span></span></span>
-          </button><button type="button" class="fr-pill" data-fr-grade="2-3" aria-pressed="false">
-            <strong>Grades 2–3</strong>
-            <span class="fr-pill-sub"><span class="fr-bi"><span class="fr-en" lang="en">Grades 2 – 3</span><span class="fr-es" lang="es">Grados 2.º – 3.º</span></span></span>
-          </button><button type="button" class="fr-pill" data-fr-grade="4-5" aria-pressed="false">
-            <strong>Grades 4–5</strong>
-            <span class="fr-pill-sub"><span class="fr-bi"><span class="fr-en" lang="en">Grades 4 – 5</span><span class="fr-es" lang="es">Grados 4.º – 5.º</span></span></span>
-          </button><button type="button" class="fr-pill" data-fr-grade="6-8" aria-pressed="false">
-            <strong>Grades 6–8</strong>
-            <span class="fr-pill-sub"><span class="fr-bi"><span class="fr-en" lang="en">Grades 6 – 8 (Middle School)</span><span class="fr-es" lang="es">Grados 6.º – 8.º (Escuela Secundaria)</span></span></span>
+  <section class="fr-grade-strip no-print" aria-labelledby="conf-grade-h">
+    <div class="fr-strip-head">
+      <div>
+        <p class="fr-step-tag"><span class="fr-bi"><span class="fr-en" lang="en">Step 1</span><span class="fr-es" lang="es">Paso 1</span></span></p>
+        <h2 id="conf-grade-h"><span class="fr-bi"><span class="fr-en" lang="en">Choose your child&#39;s grade</span><span class="fr-es" lang="es">Elija el grado de su hijo o hija</span></span></h2>
+      </div>
+      <div class="fr-lang-bar no-print" role="group" aria-labelledby="conf-lang-label">
+    <span class="fr-lang-title" id="conf-lang-label"><span class="fr-bi"><span class="fr-en" lang="en">Reading language:</span><span class="fr-es" lang="es">Idioma:</span></span></span>
+    <div class="fr-seg">
+      <button type="button" class="fr-seg-btn" data-fr-mode="en" aria-pressed="true">English</button><button type="button" class="fr-seg-btn" data-fr-mode="es" aria-pressed="false">Español</button><button type="button" class="fr-seg-btn" data-fr-mode="bilingual" aria-pressed="false">Both · Ambos</button>
+    </div>
+  </div>
+    </div>
+    <div class="fr-grade-cards" role="group" aria-labelledby="conf-grade-h">
+      <button type="button" class="fr-grade-card" data-fr-grade="k-1" aria-pressed="true">
+            <span class="fr-grade-art" aria-hidden="true"><img class="at-art fr-grade-svg" src="/access-practice-lab/pictures/atlas/grade-k-1.svg" width="640" height="400" alt="" loading="lazy" decoding="async"></span>
+            <span class="fr-grade-meta">
+              <strong class="fr-grade-short">K–1</strong>
+              <span class="fr-grade-name"><span class="fr-bi"><span class="fr-en" lang="en">Kindergarten – Grade 1</span><span class="fr-es" lang="es">Kínder – 1.º grado</span></span></span>
+            </span>
+          </button><button type="button" class="fr-grade-card" data-fr-grade="2-3" aria-pressed="false">
+            <span class="fr-grade-art" aria-hidden="true"><img class="at-art fr-grade-svg" src="/access-practice-lab/pictures/atlas/grade-2-3.svg" width="640" height="400" alt="" loading="lazy" decoding="async"></span>
+            <span class="fr-grade-meta">
+              <strong class="fr-grade-short">Grades 2–3</strong>
+              <span class="fr-grade-name"><span class="fr-bi"><span class="fr-en" lang="en">Grades 2 – 3</span><span class="fr-es" lang="es">Grados 2.º – 3.º</span></span></span>
+            </span>
+          </button><button type="button" class="fr-grade-card" data-fr-grade="4-5" aria-pressed="false">
+            <span class="fr-grade-art" aria-hidden="true"><img class="at-art fr-grade-svg" src="/access-practice-lab/pictures/atlas/grade-4-5.svg" width="640" height="400" alt="" loading="lazy" decoding="async"></span>
+            <span class="fr-grade-meta">
+              <strong class="fr-grade-short">Grades 4–5</strong>
+              <span class="fr-grade-name"><span class="fr-bi"><span class="fr-en" lang="en">Grades 4 – 5</span><span class="fr-es" lang="es">Grados 4.º – 5.º</span></span></span>
+            </span>
+          </button><button type="button" class="fr-grade-card" data-fr-grade="6-8" aria-pressed="false">
+            <span class="fr-grade-art" aria-hidden="true"><img class="at-art fr-grade-svg" src="/access-practice-lab/pictures/atlas/grade-6-8.svg" width="640" height="400" alt="" loading="lazy" decoding="async"></span>
+            <span class="fr-grade-meta">
+              <strong class="fr-grade-short">Grades 6–8</strong>
+              <span class="fr-grade-name"><span class="fr-bi"><span class="fr-en" lang="en">Grades 6 – 8 (Middle School)</span><span class="fr-es" lang="es">Grados 6.º – 8.º (Escuela Secundaria)</span></span></span>
+            </span>
           </button>
     </div>
-  </div>
-    <div class="fr-control-group" role="group" aria-labelledby="conf-lang-label">
-    <p class="fr-control-label" id="conf-lang-label"><span class="fr-bi"><span class="fr-en" lang="en">2. Choose reading view</span><span class="fr-es" lang="es">2. Elija cómo leerlo</span></span></p>
-    <div class="fr-pill-row fr-pill-row--compact">
-      <button type="button" class="fr-pill fr-pill--sm" data-fr-mode="en" aria-pressed="false">English</button><button type="button" class="fr-pill fr-pill--sm" data-fr-mode="es" aria-pressed="false">Español</button><button type="button" class="fr-pill fr-pill--sm" data-fr-mode="bilingual" aria-pressed="true">English + Español</button>
+  </section>
+
+  <section class="fr-download-bar no-print" aria-label="Download and view options">
+    <div class="fr-dl-group">
+      <button type="button" class="btn btn-primary" data-print><span class="fr-bi"><span class="fr-en" lang="en">Print / Save My Filled Sheet (PDF)</span><span class="fr-es" lang="es">Imprimir / Guardar mi hoja llena (PDF)</span></span></button>
+      <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.pdf" download data-fr-pdf-link>
+        <span class="fr-dl-tag">PDF</span>
+        <span><span class="fr-bi"><span class="fr-en" lang="en">Download Blank PDF</span><span class="fr-es" lang="es">Descargar PDF</span></span></span>
+      </a>
+      <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.docx" download data-fr-docx-link>
+        <span class="fr-dl-tag fr-dl-tag--doc">DOCX</span>
+        <span><span class="fr-bi"><span class="fr-en" lang="en">Download Word (.docx)</span><span class="fr-es" lang="es">Descargar Word (.docx)</span></span></span>
+      </a>
     </div>
-  </div>
-    <div class="fr-conf-actions">
-      <div class="fr-filter-toggle" role="group" aria-label="Question print filter">
-        <button type="button" class="fr-pill fr-pill--sm" data-fr-filter-btn="all" aria-pressed="true"><span class="fr-bi"><span class="fr-en" lang="en">Show all questions</span><span class="fr-es" lang="es">Mostrar todas</span></span></button>
-        <button type="button" class="fr-pill fr-pill--sm" data-fr-filter-btn="checked" aria-pressed="false"><span class="fr-bi"><span class="fr-en" lang="en">Only checked</span><span class="fr-es" lang="es">Solo marcadas</span></span> (<span data-fr-checked-count>0</span>)</button>
+    <div class="fr-view-toggles">
+      <div class="fr-seg" role="group" aria-label="Layout mode">
+        <button type="button" class="fr-seg-btn" data-fr-layout-btn="guided" aria-pressed="true"><span class="fr-bi"><span class="fr-en" lang="en">Guided Steps</span><span class="fr-es" lang="es">Paso a paso</span></span></button>
+        <button type="button" class="fr-seg-btn" data-fr-layout-btn="full" aria-pressed="false"><span class="fr-bi"><span class="fr-en" lang="en">Full Sheet</span><span class="fr-es" lang="es">Hoja completa</span></span></button>
       </div>
-      <div class="fr-btn-row fr-btn-row--sm">
-        <button type="button" class="btn btn-primary" data-print><span class="fr-bi"><span class="fr-en" lang="en">Print / Save PDF</span><span class="fr-es" lang="es">Imprimir / Guardar PDF</span></span></button>
-        <button type="button" class="btn secondary" data-fr-clear><span class="fr-bi"><span class="fr-en" lang="en">Clear form</span><span class="fr-es" lang="es">Borrar formulario</span></span></button>
+      <div class="fr-seg" role="group" aria-label="Question filter">
+        <button type="button" class="fr-seg-btn" data-fr-filter-btn="all" aria-pressed="true"><span class="fr-bi"><span class="fr-en" lang="en">All questions</span><span class="fr-es" lang="es">Todas</span></span></button>
+        <button type="button" class="fr-seg-btn" data-fr-filter-btn="checked" aria-pressed="false"><span class="fr-bi"><span class="fr-en" lang="en">Picked</span><span class="fr-es" lang="es">Elegidas</span></span> (<span data-fr-checked-count>0</span>)</button>
       </div>
+      <button type="button" class="btn secondary btn-sm" data-fr-clear><span class="fr-bi"><span class="fr-en" lang="en">Reset</span><span class="fr-es" lang="es">Reiniciar</span></span></button>
     </div>
   </section>
+
+  <nav class="fr-stepper no-print" aria-label="Conference builder steps">
+    <button type="button" class="fr-stepper-btn" data-fr-step-btn="1" aria-current="step">
+      <span class="fr-stepper-num">1</span>
+      <span><span class="fr-bi"><span class="fr-en" lang="en">About My Child</span><span class="fr-es" lang="es">Sobre mi hijo(a)</span></span></span>
+    </button>
+    <button type="button" class="fr-stepper-btn" data-fr-step-btn="2" aria-current="false">
+      <span class="fr-stepper-num">2</span>
+      <span><span class="fr-bi"><span class="fr-en" lang="en">Pick Questions</span><span class="fr-es" lang="es">Elegir preguntas</span></span> (<span data-fr-checked-count-2>0</span>)</span>
+    </button>
+    <button type="button" class="fr-stepper-btn" data-fr-step-btn="3" aria-current="false">
+      <span class="fr-stepper-num">3</span>
+      <span><span class="fr-bi"><span class="fr-en" lang="en">Next Steps &amp; Bring</span><span class="fr-es" lang="es">Plan y llevar</span></span></span>
+    </button>
+  </nav>
 
   <article class="fr-sheet" aria-labelledby="fr-sheet-title">
     <header class="fr-sheet-head">
@@ -121,772 +166,785 @@
       <div class="fr-sheet-grade-badge" data-fr-sheet-grade>K–1 · Kindergarten – Grade 1</div>
     </header>
 
-    <section class="fr-sheet-block" aria-labelledby="fr-meta-h">
-      <h3 id="fr-meta-h"><span class="fr-bi"><span class="fr-en" lang="en">Conference Details</span><span class="fr-es" lang="es">Datos de la conferencia</span></span></h3>
-      <div class="fr-form-grid">
-        <div class="fr-field">
-          <label for="fr-child"><span class="fr-bi"><span class="fr-en" lang="en">Child&#39;s first name or nickname (optional)</span><span class="fr-es" lang="es">Nombre o apodo de su hijo(a) (opcional)</span></span></label>
-          <input type="text" id="fr-child" data-fr-field="child" autocomplete="off">
-        </div>
-        <div class="fr-field">
-          <label for="fr-teacher"><span class="fr-bi"><span class="fr-en" lang="en">Teacher(s)</span><span class="fr-es" lang="es">Maestro(s)</span></span></label>
-          <input type="text" id="fr-teacher" data-fr-field="teacher" autocomplete="off">
-        </div>
-        <div class="fr-field">
-          <label for="fr-date"><span class="fr-bi"><span class="fr-en" lang="en">Date &amp; time</span><span class="fr-es" lang="es">Fecha y hora</span></span></label>
-          <input type="text" id="fr-date" data-fr-field="date" autocomplete="off">
-        </div>
-        <div class="fr-field">
-          <label for="fr-interpreter"><span class="fr-bi"><span class="fr-en" lang="en">Interpreter needed? (Language)</span><span class="fr-es" lang="es">¿Necesita intérprete? (Idioma)</span></span></label>
-          <input type="text" id="fr-interpreter" data-fr-field="interpreter" autocomplete="off">
-        </div>
-      </div>
-    </section>
-
-    <section class="fr-sheet-block" aria-labelledby="fr-about-h">
-      <h3 id="fr-about-h"><span class="fr-bi"><span class="fr-en" lang="en">About My Child (What I Want the Teacher to Know)</span><span class="fr-es" lang="es">Sobre mi hijo o hija (Lo que quiero que el maestro sepa)</span></span></h3>
-      <p class="fr-hint no-print"><span class="fr-bi"><span class="fr-en" lang="en">Tap any strengths that describe your child — they will appear highlighted on your printed sheet.</span><span class="fr-es" lang="es">Toque las fortalezas que describen a su hijo o hija; aparecerán marcadas en su hoja impresa.</span></span></p>
-      <div class="fr-chip-grid" role="group" aria-label="Child strengths">
-        <label class="fr-check-chip">
-            <input type="checkbox" data-fr-strength="curious">
-            <span><span class="fr-bi"><span class="fr-en" lang="en">Curious and asks great questions</span><span class="fr-es" lang="es">Curioso(a) y hace buenas preguntas</span></span></span>
-          </label><label class="fr-check-chip">
-            <input type="checkbox" data-fr-strength="kind">
-            <span><span class="fr-bi"><span class="fr-en" lang="en">Kind and helpful to others</span><span class="fr-es" lang="es">Amable y servicial con los demás</span></span></span>
-          </label><label class="fr-check-chip">
-            <input type="checkbox" data-fr-strength="creative">
-            <span><span class="fr-bi"><span class="fr-en" lang="en">Creative (drawing, building, music)</span><span class="fr-es" lang="es">Creativo(a) (dibujar, construir, música)</span></span></span>
-          </label><label class="fr-check-chip">
-            <input type="checkbox" data-fr-strength="home-lang">
-            <span><span class="fr-bi"><span class="fr-en" lang="en">Strong speaker/reader in our home language</span><span class="fr-es" lang="es">Habla o lee muy bien en nuestro idioma del hogar</span></span></span>
-          </label><label class="fr-check-chip">
-            <input type="checkbox" data-fr-strength="persistent">
-            <span><span class="fr-bi"><span class="fr-en" lang="en">Keeps trying when work is challenging</span><span class="fr-es" lang="es">Sigue intentando cuando algo es retador</span></span></span>
-          </label><label class="fr-check-chip">
-            <input type="checkbox" data-fr-strength="math-puzzles">
-            <span><span class="fr-bi"><span class="fr-en" lang="en">Enjoys numbers, patterns, or puzzles</span><span class="fr-es" lang="es">Disfruta los números, patrones o acertijos</span></span></span>
-          </label><label class="fr-check-chip">
-            <input type="checkbox" data-fr-strength="stories">
-            <span><span class="fr-bi"><span class="fr-en" lang="en">Loves stories and talking about ideas</span><span class="fr-es" lang="es">Le encantan los cuentos y conversar sobre ideas</span></span></span>
-          </label><label class="fr-check-chip">
-            <input type="checkbox" data-fr-strength="small-group">
-            <span><span class="fr-bi"><span class="fr-en" lang="en">Shines in small groups or 1-on-1</span><span class="fr-es" lang="es">Brilla en grupos pequeños o uno a uno</span></span></span>
-          </label><label class="fr-check-chip">
-            <input type="checkbox" data-fr-strength="active">
-            <span><span class="fr-bi"><span class="fr-en" lang="en">Learns best by moving and doing</span><span class="fr-es" lang="es">Aprende mejor moviéndose y haciendo</span></span></span>
-          </label><label class="fr-check-chip">
-            <input type="checkbox" data-fr-strength="thoughtful">
-            <span><span class="fr-bi"><span class="fr-en" lang="en">Quiet observer who thinks deeply</span><span class="fr-es" lang="es">Observador(a) tranquilo(a) que piensa a profundidad</span></span></span>
-          </label>
-      </div>
-      <div class="fr-form-grid fr-form-grid--2">
-        <div class="fr-field">
-          <label for="fr-home-works"><span class="fr-bi"><span class="fr-en" lang="en">What works well at home / interests</span><span class="fr-es" lang="es">Qué funciona bien en casa / intereses</span></span></label>
-          <textarea id="fr-home-works" rows="2" data-fr-field="homeWorks"></textarea>
-        </div>
-        <div class="fr-field">
-          <label for="fr-top-goal"><span class="fr-bi"><span class="fr-en" lang="en">My #1 goal or question for this conference</span><span class="fr-es" lang="es">Mi meta o pregunta #1 para esta conferencia</span></span></label>
-          <textarea id="fr-top-goal" rows="2" data-fr-field="topGoal"></textarea>
-        </div>
-      </div>
-    </section>
-
-    <section class="fr-sheet-block" aria-labelledby="fr-subj-h">
-      <h3 id="fr-subj-h"><span class="fr-bi"><span class="fr-en" lang="en">Subject-by-Subject Questions &amp; Notes</span><span class="fr-es" lang="es">Preguntas y notas por materia</span></span></h3>
-      <p class="fr-hint no-print"><span class="fr-bi"><span class="fr-en" lang="en">Check the questions you most want to ask. You can print all questions or switch to &#39;Only checked&#39; above for a shorter sheet.</span><span class="fr-es" lang="es">Marque las preguntas que más le interesa hacer. Puede imprimir todas o elegir «Solo marcadas» arriba para una hoja más corta.</span></span></p>
-
-      <div class="fr-grade-panel" data-fr-grade-panel="k-1">
-          <div class="fr-subj-list">
-            <section class="fr-subj-card" data-fr-subject="k-1-ela">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Reading &amp; Writing (ELA)</span><span class="fr-es" lang="es">Lectura y Escritura (ELA)</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Learning letter sounds, blending simple words, listening to stories, and drawing or writing short sentences.</span><span class="fr-es" lang="es">Aprender los sonidos de las letras, unir palabras sencillas, escuchar cuentos y dibujar o escribir oraciones cortas.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="k1-ela-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Which letter sounds or early reading skills does my child know well, and which ones are they still practicing?</span><span class="fr-es" lang="es">¿Qué sonidos de letras o destrezas iniciales de lectura domina mi hijo o hija, y cuáles sigue practicando?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="k1-ela-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Can my child retell a story they heard in class? What helps them remember the beginning, middle, and end?</span><span class="fr-es" lang="es">¿Puede mi hijo o hija volver a contar un cuento que escuchó en clase? ¿Qué le ayuda a recordar el inicio, el desarrollo y el final?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="k1-ela-3">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How is my child doing with drawing and writing simple words or sentences?</span><span class="fr-es" lang="es">¿Cómo le va a mi hijo o hija dibujando y escribiendo palabras u oraciones sencillas?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-k-1-ela"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-k-1-ela" rows="2" data-fr-field="note-k-1-ela"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="k-1-math">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Math</span><span class="fr-es" lang="es">Matemáticas</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Counting accurately, comparing numbers, adding and subtracting within 10 or 20, and naming shapes.</span><span class="fr-es" lang="es">Contar con precisión, comparar números, sumar y restar hasta 10 o 20 y nombrar figuras geométricas.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="k1-math-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Is my child comfortable counting, recognizing numbers, and adding or subtracting small amounts?</span><span class="fr-es" lang="es">¿Se siente cómodo mi hijo o hija contando, reconociendo números y sumando o restando cantidades pequeñas?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="k1-math-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Does my child use fingers, drawings, or blocks to solve problems? What tools help them most?</span><span class="fr-es" lang="es">¿Usa mi hijo o hija los dedos, dibujos o bloques para resolver problemas? ¿Qué materiales le ayudan más?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="k1-math-3">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What is one playful 5-minute math activity we can do at home without worksheets?</span><span class="fr-es" lang="es">¿Cuál es una actividad divertida de matemáticas de 5 minutos que podemos hacer en casa sin hojas de trabajo?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-k-1-math"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-k-1-math" rows="2" data-fr-field="note-k-1-math"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="k-1-science">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Science &amp; Discovery</span><span class="fr-es" lang="es">Ciencias y Descubrimiento</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Observing weather, plants, animals, light, sound, and asking &quot;Why?&quot; and &quot;What do you notice?&quot;</span><span class="fr-es" lang="es">Observar el clima, las plantas, los animales, la luz y el sonido, y preguntar «¿Por qué?» y «¿Qué observas?»</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="k1-sci-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What science topics is the class exploring this quarter, and does my child enjoy hands-on activities?</span><span class="fr-es" lang="es">¿Qué temas de ciencias está explorando la clase este trimestre y disfruta mi hijo o hija las actividades prácticas?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="k1-sci-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Are there key science words we can talk about in our home language before a new unit starts?</span><span class="fr-es" lang="es">¿Hay palabras clave de ciencias de las que podamos hablar en nuestro idioma antes de empezar una unidad nueva?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-k-1-science"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-k-1-science" rows="2" data-fr-field="note-k-1-science"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="k-1-social">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Social Studies &amp; Community</span><span class="fr-es" lang="es">Estudios Sociales y Comunidad</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Learning about family, school rules, neighborhood helpers, maps, and being a kind community member.</span><span class="fr-es" lang="es">Aprender sobre la familia, las reglas de la escuela, los ayudantes de la comunidad, mapas y cómo ser un buen compañero.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="k1-ss-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How is my child learning classroom routines, taking turns, and working with classmates?</span><span class="fr-es" lang="es">¿Cómo está aprendiendo mi hijo o hija las rutinas del aula, a esperar su turno y a trabajar con sus compañeros?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="k1-ss-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Are there ways our family&#39;s culture, stories, or language can connect to what the class is studying?</span><span class="fr-es" lang="es">¿Hay maneras de conectar la cultura, las historias o el idioma de nuestra familia con lo que estudia la clase?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-k-1-social"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-k-1-social" rows="2" data-fr-field="note-k-1-social"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="k-1-esol">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">English Language Development (ESOL)</span><span class="fr-es" lang="es">Desarrollo del Inglés (ESOL)</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Understanding classroom directions, naming objects and actions, and moving from single words to short sentences.</span><span class="fr-es" lang="es">Entender instrucciones del aula, nombrar objetos y acciones, y pasar de palabras sueltas a oraciones cortas.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="k1-esol-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How does my child communicate in class right now (gestures, words, short phrases, or sentences)?</span><span class="fr-es" lang="es">¿Cómo se comunica mi hijo o hija en clase ahora mismo (con gestos, palabras, frases cortas u oraciones)?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="k1-esol-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What English language supports (pictures, extra wait time, small-group practice) does my child receive during the day?</span><span class="fr-es" lang="es">¿Qué apoyos de inglés (imágenes, más tiempo para responder, práctica en grupo pequeño) recibe mi hijo o hija durante el día?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="k1-esol-3">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">When is the WIDA ACCESS test for Kindergarten or Grade 1, and what will it look like for my child?</span><span class="fr-es" lang="es">¿Cuándo es la prueba WIDA ACCESS para Kínder o 1.º grado, y cómo será para mi hijo o hija?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-k-1-esol"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-k-1-esol" rows="2" data-fr-field="note-k-1-esol"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="k-1-sel">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Well-Being, Friendships &amp; Routines</span><span class="fr-es" lang="es">Bienestar, Amistades y Rutinas</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Feeling safe, making friends, asking for help, and handling big feelings at school.</span><span class="fr-es" lang="es">Sentirse seguro, hacer amigos, pedir ayuda y manejar emociones grandes en la escuela.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="k1-sel-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Does my child seem happy, comfortable, and included during class, lunch, and recess?</span><span class="fr-es" lang="es">¿Parece mi hijo o hija feliz, cómodo e incluido durante la clase, el almuerzo y el recreo?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="k1-sel-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How does my child let you know when they are confused, tired, or need help?</span><span class="fr-es" lang="es">¿Cómo le hace saber mi hijo o hija cuando está confundido, cansado o necesita ayuda?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="k1-sel-3">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What are my child&#39;s biggest strengths that you notice every day?</span><span class="fr-es" lang="es">¿Cuáles son las mayores fortalezas de mi hijo o hija que usted nota cada día?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-k-1-sel"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-k-1-sel" rows="2" data-fr-field="note-k-1-sel"></textarea>
-                </div>
-              </section>
+    <div class="fr-step-pane" data-fr-step-pane="1">
+      <section class="fr-sheet-block" aria-labelledby="fr-meta-h">
+        <h3 id="fr-meta-h"><span class="fr-bi"><span class="fr-en" lang="en">Conference Details</span><span class="fr-es" lang="es">Datos de la conferencia</span></span></h3>
+        <div class="fr-form-grid">
+          <div class="fr-field">
+            <label for="fr-child"><span class="fr-bi"><span class="fr-en" lang="en">Child&#39;s first name or nickname (optional)</span><span class="fr-es" lang="es">Nombre o apodo (opcional)</span></span></label>
+            <input type="text" id="fr-child" data-fr-field="child" autocomplete="off">
           </div>
-        </div><div class="fr-grade-panel" data-fr-grade-panel="2-3" hidden>
-          <div class="fr-subj-list">
-            <section class="fr-subj-card" data-fr-subject="2-3-ela">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Reading &amp; Writing (ELA)</span><span class="fr-es" lang="es">Lectura y Escritura (ELA)</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Reading longer stories and nonfiction smoothly, finding main ideas and details, and writing organized paragraphs.</span><span class="fr-es" lang="es">Leer cuentos más largos y textos informativos con fluidez, encontrar ideas principales y detalles, y escribir párrafos organizados.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="23-ela-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Is my child reading smoothly and understanding what they read, or is one of those harder right now?</span><span class="fr-es" lang="es">¿Está leyendo mi hijo o hija con fluidez y comprendiendo lo que lee, o alguna de esas partes le cuesta más ahora?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="23-ela-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Can I see a recent sample of my child&#39;s writing so I know what grade-level writing looks like?</span><span class="fr-es" lang="es">¿Puedo ver una muestra reciente de la escritura de mi hijo o hija para saber cómo se ve la escritura esperada para este grado?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="23-ela-3">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What kinds of books or topics would help my child enjoy reading at home?</span><span class="fr-es" lang="es">¿Qué tipos de libros o temas ayudarían a mi hijo o hija a disfrutar la lectura en casa?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-2-3-ela"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-2-3-ela" rows="2" data-fr-field="note-2-3-ela"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="2-3-math">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Math</span><span class="fr-es" lang="es">Matemáticas</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Place value to 1,000, multi-digit addition and subtraction, multiplication and division concepts, and intro fractions.</span><span class="fr-es" lang="es">Valor posicional hasta 1,000, sumas y restas de varios dígitos, conceptos de multiplicación y división, e introducción a fracciones.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="23-math-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Does my child understand how numbers work (place value, multiplication, fractions), and where do they get stuck?</span><span class="fr-es" lang="es">¿Comprende mi hijo o hija cómo funcionan los números (valor posicional, multiplicación, fracciones), y dónde se atora?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="23-math-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Are word problems harder because of the math or because of the English wording?</span><span class="fr-es" lang="es">¿Los problemas verbales le resultan más difíciles por las matemáticas o por el vocabulario en inglés?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="23-math-3">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Could you show me the strategy the class uses so I don&#39;t accidentally confuse my child at home?</span><span class="fr-es" lang="es">¿Podría mostrarme la estrategia que usan en clase para no confundir a mi hijo o hija al ayudarle en casa?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-2-3-math"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-2-3-math" rows="2" data-fr-field="note-2-3-math"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="2-3-science">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Science</span><span class="fr-es" lang="es">Ciencias</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Life cycles, habitats, matter, forces, weather patterns, and explaining observations with evidence.</span><span class="fr-es" lang="es">Ciclos de vida, hábitats, materia, fuerzas, patrones del clima y explicar observaciones con evidencia.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="23-sci-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How does my child participate in science investigations and explain what they observed?</span><span class="fr-es" lang="es">¿Cómo participa mi hijo o hija en las investigaciones de ciencias y cómo explica lo que observó?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="23-sci-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Can you share the vocabulary list for upcoming science units so we can preview the ideas at home?</span><span class="fr-es" lang="es">¿Puede compartir la lista de vocabulario de las próximas unidades de ciencias para repasar las ideas en casa?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-2-3-science"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-2-3-science" rows="2" data-fr-field="note-2-3-science"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="2-3-social">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Social Studies</span><span class="fr-es" lang="es">Estudios Sociales</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Local communities, geography and maps, traditions, goods and services, and how communities change over time.</span><span class="fr-es" lang="es">Comunidades locales, geografía y mapas, tradiciones, bienes y servicios, y cómo cambian las comunidades con el tiempo.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="23-ss-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How is my child doing with reading nonfiction texts, maps, and timelines in social studies?</span><span class="fr-es" lang="es">¿Cómo le va a mi hijo o hija leyendo textos informativos, mapas y líneas de tiempo en estudios sociales?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="23-ss-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Are there upcoming projects we should know about early so we can plan at home?</span><span class="fr-es" lang="es">¿Hay proyectos próximos que debamos conocer con anticipación para organizarnos en casa?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-2-3-social"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-2-3-social" rows="2" data-fr-field="note-2-3-social"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="2-3-esol">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">English Language Development (ESOL)</span><span class="fr-es" lang="es">Desarrollo del Inglés (ESOL)</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Growing academic vocabulary across subjects, speaking in complete sentences, and writing by hand on the Grades 2–3 WIDA ACCESS test.</span><span class="fr-es" lang="es">Ampliar el vocabulario académico en todas las materias, hablar en oraciones completas y escribir a mano en la prueba WIDA ACCESS de 2.º–3.º.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="23-esol-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Across listening, speaking, reading, and writing, which English skill is strongest and which needs the most practice?</span><span class="fr-es" lang="es">Entre escuchar, hablar, leer y escribir, ¿qué destreza en inglés es la más fuerte y cuál necesita más práctica?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="23-esol-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What classroom supports (word banks, sentence starters, visuals, partner talk) help my child participate?</span><span class="fr-es" lang="es">¿Qué apoyos en el aula (bancos de palabras, inicios de oraciones, imágenes, trabajo en pareja) ayudan a participar a mi hijo o hija?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="23-esol-3">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">When is the WIDA ACCESS test, and how can we help my child feel calm and ready?</span><span class="fr-es" lang="es">¿Cuándo es la prueba WIDA ACCESS y cómo podemos ayudar a mi hijo o hija a sentirse tranquilo y preparado?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-2-3-esol"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-2-3-esol" rows="2" data-fr-field="note-2-3-esol"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="2-3-sel">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Habits, Friendships &amp; Confidence</span><span class="fr-es" lang="es">Hábitos, Amistades y Confianza</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Working independently for short stretches, solving disagreements kindly, and staying confident when work gets harder.</span><span class="fr-es" lang="es">Trabajar de forma independiente por ratos cortos, resolver desacuerdos con amabilidad y mantener la confianza cuando el trabajo se vuelve más difícil.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="23-sel-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How does my child handle frustration when an assignment feels tricky?</span><span class="fr-es" lang="es">¿Cómo maneja mi hijo o hija la frustración cuando una tarea se siente difícil?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="23-sel-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Does my child have friends they enjoy working and playing with?</span><span class="fr-es" lang="es">¿Tiene mi hijo o hija amigos con quienes disfruta trabajar y jugar?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="23-sel-3">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Is there anything happening at school that you think I should know about to support them at home?</span><span class="fr-es" lang="es">¿Hay algo que esté pasando en la escuela que cree que debo saber para apoyarle mejor en casa?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-2-3-sel"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-2-3-sel" rows="2" data-fr-field="note-2-3-sel"></textarea>
-                </div>
-              </section>
+          <div class="fr-field">
+            <label for="fr-teacher"><span class="fr-bi"><span class="fr-en" lang="en">Teacher(s)</span><span class="fr-es" lang="es">Maestro(s)</span></span></label>
+            <input type="text" id="fr-teacher" data-fr-field="teacher" autocomplete="off">
           </div>
-        </div><div class="fr-grade-panel" data-fr-grade-panel="4-5" hidden>
-          <div class="fr-subj-list">
-            <section class="fr-subj-card" data-fr-subject="4-5-ela">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Reading &amp; Writing (ELA)</span><span class="fr-es" lang="es">Lectura y Escritura (ELA)</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Analyzing themes and nonfiction structure, citing evidence from texts, and typing multi-paragraph opinion and informational essays.</span><span class="fr-es" lang="es">Analizar temas y textos informativos, citar evidencia del texto y escribir en teclado ensayos de varios párrafos de opinión e información.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="45-ela-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How well is my child understanding grade-level nonfiction and chapter books, and citing evidence from the text?</span><span class="fr-es" lang="es">¿Qué tan bien está comprendiendo mi hijo o hija los textos informativos y libros de capítulos del grado, y citando evidencia del texto?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="45-ela-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How is my child doing with organizing multi-paragraph writing and typing responses on a computer?</span><span class="fr-es" lang="es">¿Cómo le va a mi hijo o hija organizando textos de varios párrafos y escribiendo respuestas en computadora?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="45-ela-3">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What is one specific reading or writing skill that would make the biggest difference before middle school?</span><span class="fr-es" lang="es">¿Cuál es una destreza específica de lectura o escritura que haría la mayor diferencia antes de la escuela secundaria?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-4-5-ela"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-4-5-ela" rows="2" data-fr-field="note-4-5-ela"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="4-5-math">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Math</span><span class="fr-es" lang="es">Matemáticas</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Multi-digit multiplication and division, equivalent fractions, adding/multiplying fractions, decimals, and volume.</span><span class="fr-es" lang="es">Multiplicación y división de varios dígitos, fracciones equivalentes, suma y multiplicación de fracciones, decimales y volumen.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="45-math-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How comfortable is my child with fractions, decimals, and multi-step word problems?</span><span class="fr-es" lang="es">¿Qué tan cómodo se siente mi hijo o hija con las fracciones, los decimales y los problemas de varios pasos?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="45-math-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Does my child explain their mathematical thinking clearly in words or diagrams?</span><span class="fr-es" lang="es">¿Explica mi hijo o hija su pensamiento matemático con claridad usando palabras o diagramas?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="45-math-3">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Is my child getting extra support or extra challenge in math when they need it?</span><span class="fr-es" lang="es">¿Está recibiendo mi hijo o hija apoyo adicional o un reto mayor en matemáticas cuando lo necesita?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-4-5-math"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-4-5-math" rows="2" data-fr-field="note-4-5-math"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="4-5-science">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Science</span><span class="fr-es" lang="es">Ciencias</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Energy, ecosystems, Earth systems, matter and mixtures, and writing Claim–Evidence–Reasoning explanations.</span><span class="fr-es" lang="es">Energía, ecosistemas, sistemas de la Tierra, materia y mezclas, y escribir explicaciones con Afirmación, Evidencia y Razonamiento.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="45-sci-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How is my child doing with science vocabulary and explaining cause-and-effect in experiments?</span><span class="fr-es" lang="es">¿Cómo le va a mi hijo o hija con el vocabulario de ciencias y al explicar causa y efecto en los experimentos?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="45-sci-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What supports help my child read science diagrams, charts, and lab directions?</span><span class="fr-es" lang="es">¿Qué apoyos ayudan a mi hijo o hija a leer diagramas científicos, tablas e instrucciones de laboratorio?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-4-5-science"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-4-5-science" rows="2" data-fr-field="note-4-5-science"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="4-5-social">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Social Studies</span><span class="fr-es" lang="es">Estudios Sociales</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">State and U.S. history, primary sources, civics, geography, and comparing different perspectives.</span><span class="fr-es" lang="es">Historia estatal y de EE. UU., fuentes primarias, educación cívica, geografía y comparación de diferentes perspectivas.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="45-ss-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Is my child able to understand the reading level of social studies texts, or do they need visual or vocabulary support?</span><span class="fr-es" lang="es">¿Puede mi hijo o hija entender el nivel de lectura de los textos de estudios sociales, o necesita apoyo visual o de vocabulario?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="45-ss-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How does my child contribute to class discussions and group projects?</span><span class="fr-es" lang="es">¿Cómo contribuye mi hijo o hija en las conversaciones de clase y en los proyectos grupales?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-4-5-social"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-4-5-social" rows="2" data-fr-field="note-4-5-social"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="4-5-esol">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">English Language Development (ESOL)</span><span class="fr-es" lang="es">Desarrollo del Inglés (ESOL)</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Academic English for explaining and arguing with evidence, plus typing on the online WIDA ACCESS writing test (Grades 4–5).</span><span class="fr-es" lang="es">Inglés académico para explicar y argumentar con evidencia, además de escribir en teclado en la prueba en línea WIDA ACCESS (4.º–5.º).</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="45-esol-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What were my child&#39;s last WIDA ACCESS scores in Listening, Reading, Speaking, and Writing, and what is our growth goal this year?</span><span class="fr-es" lang="es">¿Cuáles fueron los últimos puntajes WIDA ACCESS de mi hijo o hija en Escuchar, Leer, Hablar y Escribir, y cuál es nuestra meta de crecimiento este año?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="45-esol-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Since Grade 4–5 students type their WIDA ACCESS writing, does my child need extra typing practice?</span><span class="fr-es" lang="es">Como los estudiantes de 4.º–5.º escriben en teclado en WIDA ACCESS, ¿necesita mi hijo o hija más práctica de mecanografía?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="45-esol-3">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What testing accommodations or classroom scaffolds are in place for my child?</span><span class="fr-es" lang="es">¿Qué adaptaciones para pruebas o apoyos en clase están activos para mi hijo o hija?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-4-5-esol"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-4-5-esol" rows="2" data-fr-field="note-4-5-esol"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="4-5-sel">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Organization, Friendships &amp; Middle-School Readiness</span><span class="fr-es" lang="es">Organización, Amistades y Preparación para Secundaria</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Managing multi-day assignments, advocating for oneself, navigating peer friendships, and preparing for middle school.</span><span class="fr-es" lang="es">Organizar tareas de varios días, pedir ayuda por sí mismo, manejar amistades y prepararse para la escuela secundaria.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="45-sel-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How is my child doing with turning in work on time and keeping materials organized?</span><span class="fr-es" lang="es">¿Cómo le va a mi hijo o hija entregando tareas a tiempo y manteniendo organizados sus materiales?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="45-sel-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Does my child speak up and ask for help when something in class isn&#39;t clear?</span><span class="fr-es" lang="es">¿Se anima mi hijo o hija a pedir ayuda cuando algo en clase no queda claro?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="45-sel-3">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What habits will help my child have a smooth transition to the next grade or middle school?</span><span class="fr-es" lang="es">¿Qué hábitos ayudarán a mi hijo o hija a tener una transición tranquila al siguiente grado o a la secundaria?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-4-5-sel"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-4-5-sel" rows="2" data-fr-field="note-4-5-sel"></textarea>
-                </div>
-              </section>
+          <div class="fr-field">
+            <label for="fr-date"><span class="fr-bi"><span class="fr-en" lang="en">Date &amp; time</span><span class="fr-es" lang="es">Fecha y hora</span></span></label>
+            <input type="text" id="fr-date" data-fr-field="date" autocomplete="off">
           </div>
-        </div><div class="fr-grade-panel" data-fr-grade-panel="6-8" hidden>
-          <div class="fr-subj-list">
-            <section class="fr-subj-card" data-fr-subject="6-8-ela">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">English Language Arts (ELA)</span><span class="fr-es" lang="es">Lengua y Literatura (ELA)</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Analyzing complex fiction and nonfiction, comparing arguments, evaluating evidence, and writing clear analytical and argumentative essays.</span><span class="fr-es" lang="es">Analizar ficción y textos informativos complejos, comparar argumentos, evaluar evidencia y escribir ensayos claros de análisis y argumentación.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="68-ela-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Is my student meeting grade-level expectations in reading comprehension and essay writing, and can I see a graded rubric or work sample?</span><span class="fr-es" lang="es">¿Está cumpliendo mi estudiante con las expectativas del grado en comprensión lectora y redacción de ensayos? ¿Puedo ver una rúbrica o muestra de trabajo?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="68-ela-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What is the best way for my student to revise writing or redo assignments to improve their learning?</span><span class="fr-es" lang="es">¿Cuál es la mejor manera para que mi estudiante revise sus escritos o vuelva a hacer tareas para mejorar su aprendizaje?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="68-ela-3">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What specific reading or writing skill will matter most for high school readiness?</span><span class="fr-es" lang="es">¿Qué destreza específica de lectura o escritura será más importante para estar listo para la escuela preparatoria?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-6-8-ela"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-6-8-ela" rows="2" data-fr-field="note-6-8-ela"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="6-8-math">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Math</span><span class="fr-es" lang="es">Matemáticas</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Ratios and percents, rational numbers, expressions and equations, functions, geometry, and statistics.</span><span class="fr-es" lang="es">Razones y porcentajes, números racionales, expresiones y ecuaciones, funciones, geometría y estadística.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="68-math-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Which math concepts from this year has my student mastered, and which foundational gaps should we focus on?</span><span class="fr-es" lang="es">¿Qué conceptos de matemáticas de este año domina mi estudiante y en qué bases pendientes debemos enfocarnos?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="68-math-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">When my student gets stuck on homework, where can they get help (office hours, tutoring, worked examples, online practice)?</span><span class="fr-es" lang="es">Cuando mi estudiante se atora con la tarea, ¿dónde puede recibir ayuda (horas de apoyo, tutoría, ejemplos resueltos, práctica en línea)?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="68-math-3">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What math pathway or course placement is my student on track for next year / high school?</span><span class="fr-es" lang="es">¿En qué ruta o curso de matemáticas está encaminado mi estudiante para el próximo año o la preparatoria?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-6-8-math"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-6-8-math" rows="2" data-fr-field="note-6-8-math"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="6-8-science">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Science</span><span class="fr-es" lang="es">Ciencias</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Analyzing data and graphs, designing investigations, modeling systems (cells, forces, Earth, chemistry), and writing lab explanations.</span><span class="fr-es" lang="es">Analizar datos y gráficas, diseñar investigaciones, modelar sistemas (células, fuerzas, Tierra, química) y escribir explicaciones de laboratorio.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="68-sci-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How is my student doing with reading graphs, labs, and writing scientific explanations?</span><span class="fr-es" lang="es">¿Cómo le va a mi estudiante leyendo gráficas, haciendo laboratorios y escribiendo explicaciones científicas?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="68-sci-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Are class notes, slides, or vocabulary guides posted online so my student can review before quizzes?</span><span class="fr-es" lang="es">¿Se publican en línea los apuntes, presentaciones o guías de vocabulario para que mi estudiante repase antes de las pruebas?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-6-8-science"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-6-8-science" rows="2" data-fr-field="note-6-8-science"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="6-8-social">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Social Studies / History</span><span class="fr-es" lang="es">Estudios Sociales / Historia</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Evaluating primary and secondary sources, geography, civics, world and U.S. history, and supporting claims with historical evidence.</span><span class="fr-es" lang="es">Evaluar fuentes primarias y secundarias, geografía, educación cívica, historia mundial y de EE. UU., y respaldar argumentos con evidencia histórica.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="68-ss-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How is my student doing with reading dense historical texts and writing document-based responses?</span><span class="fr-es" lang="es">¿Cómo le va a mi estudiante leyendo textos históricos complejos y escribiendo respuestas basadas en documentos?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="68-ss-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What study strategies work best for preparing for tests and projects in this class?</span><span class="fr-es" lang="es">¿Qué estrategias de estudio funcionan mejor para prepararse para exámenes y proyectos en esta clase?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-6-8-social"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-6-8-social" rows="2" data-fr-field="note-6-8-social"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="6-8-esol">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">English Language Development (ESOL / WIDA)</span><span class="fr-es" lang="es">Desarrollo del Inglés (ESOL / WIDA)</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Using precise academic English across multiple teachers&#39; classes and reaching state WIDA ACCESS exit criteria (4.5 Overall in Maryland).</span><span class="fr-es" lang="es">Usar inglés académico preciso en las clases de varios maestros y avanzar hacia el criterio estatal de salida de WIDA ACCESS (4.5 general en Maryland).</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="68-esol-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What are my student&#39;s current WIDA ACCESS domain scores, and how close are they to meeting the exit criteria?</span><span class="fr-es" lang="es">¿Cuáles son los puntajes actuales de mi estudiante por destreza en WIDA ACCESS y qué tan cerca está de cumplir el criterio de salida?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="68-esol-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How do the ESOL teacher and core subject teachers (math, science, ELA, social studies) coordinate supports?</span><span class="fr-es" lang="es">¿Cómo coordinan los apoyos el maestro de ESOL y los maestros de matemáticas, ciencias, ELA y estudios sociales?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="68-esol-3">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Does my student have access to language accommodations on state and classroom tests (such as bilingual word-to-word glossary or extended time)?</span><span class="fr-es" lang="es">¿Tiene mi estudiante acceso a adaptaciones lingüísticas en pruebas estatales y de clase (como glosario bilingüe palabra por palabra o tiempo adicional)?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-6-8-esol"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-6-8-esol" rows="2" data-fr-field="note-6-8-esol"></textarea>
-                </div>
-              </section><section class="fr-subj-card" data-fr-subject="6-8-sel">
-                <div class="fr-subj-head">
-                  <h4><span class="fr-bi"><span class="fr-en" lang="en">Attendance, Independence &amp; High-School Planning</span><span class="fr-es" lang="es">Asistencia, Independencia y Planificación para Preparatoria</span></span></h4>
-                  <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Daily attendance, checking grades, self-advocacy with multiple teachers, healthy friendships, and exploring high school programs.</span><span class="fr-es" lang="es">Asistencia diaria, revisión de calificaciones, pedir ayuda a varios maestros, amistades saludables y explorar programas de preparatoria.</span></span></p>
-                </div>
-                <ul class="fr-q-list">
-                  <li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="68-sel-1">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How is my student&#39;s attendance, focus, and assignment completion across classes?</span><span class="fr-es" lang="es">¿Cómo está la asistencia, la concentración y la entrega de tareas de mi estudiante en sus clases?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="68-sel-2">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Who is a trusted adult at school my student can go to if they feel stressed or need help?</span><span class="fr-es" lang="es">¿Quién es un adulto de confianza en la escuela al que mi estudiante puede acudir si se siente estresado o necesita ayuda?</span></span></span>
-                      </label>
-                    </li><li class="fr-q-item" data-fr-q-item>
-                      <label class="fr-q-label">
-                        <input type="checkbox" data-fr-q="68-sel-3">
-                        <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What clubs, sports, tutoring, or high-school preparation opportunities would be a great fit for my student?</span><span class="fr-es" lang="es">¿Qué clubes, deportes, tutorías u oportunidades de preparación para la preparatoria serían una buena opción para mi estudiante?</span></span></span>
-                      </label>
-                    </li>
-                </ul>
-                <div class="fr-notes-row">
-                  <label for="fr-note-6-8-sel"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
-                  <textarea id="fr-note-6-8-sel" rows="2" data-fr-field="note-6-8-sel"></textarea>
-                </div>
-              </section>
+          <div class="fr-field">
+            <label for="fr-interpreter"><span class="fr-bi"><span class="fr-en" lang="en">Free interpreter needed? (Language)</span><span class="fr-es" lang="es">¿Necesita intérprete gratuito? (Idioma)</span></span></label>
+            <input type="text" id="fr-interpreter" data-fr-field="interpreter" autocomplete="off">
           </div>
         </div>
-    </section>
+      </section>
 
-    <section class="fr-sheet-block" aria-labelledby="fr-next-h">
-      <h3 id="fr-next-h"><span class="fr-bi"><span class="fr-en" lang="en">Our Next-Step Plan (Fill Out Together Before Leaving)</span><span class="fr-es" lang="es">Nuestro plan de próximos pasos (Llenar juntos antes de salir)</span></span></h3>
-      <div class="fr-form-grid fr-form-grid--2">
-        <div class="fr-field">
-          <label for="fr-plan-school"><span class="fr-bi"><span class="fr-en" lang="en">1 thing the school / teacher will do</span><span class="fr-es" lang="es">1 cosa que hará la escuela o el maestro</span></span></label>
-          <textarea id="fr-plan-school" rows="2" data-fr-field="planSchool"></textarea>
+      <section class="fr-sheet-block" aria-labelledby="fr-about-h">
+        <h3 id="fr-about-h"><span class="fr-bi"><span class="fr-en" lang="en">About My Child (Share What Makes Them Shine)</span><span class="fr-es" lang="es">Sobre mi hijo o hija (Comparta sus fortalezas)</span></span></h3>
+        <p class="fr-hint no-print"><span class="fr-bi"><span class="fr-en" lang="en">Tap any strengths that fit your child — they highlight automatically on your sheet.</span><span class="fr-es" lang="es">Toque las fortalezas que describen a su hijo o hija; se marcarán automáticamente en su hoja.</span></span></p>
+        <div class="fr-chip-grid" role="group" aria-label="Child strengths">
+          <label class="fr-check-chip">
+              <input type="checkbox" data-fr-strength="curious">
+              <span><span class="fr-bi"><span class="fr-en" lang="en">Curious and asks great questions</span><span class="fr-es" lang="es">Curioso(a) y hace buenas preguntas</span></span></span>
+            </label><label class="fr-check-chip">
+              <input type="checkbox" data-fr-strength="kind">
+              <span><span class="fr-bi"><span class="fr-en" lang="en">Kind and helpful to others</span><span class="fr-es" lang="es">Amable y servicial con los demás</span></span></span>
+            </label><label class="fr-check-chip">
+              <input type="checkbox" data-fr-strength="creative">
+              <span><span class="fr-bi"><span class="fr-en" lang="en">Creative (drawing, building, music)</span><span class="fr-es" lang="es">Creativo(a) (dibujar, construir, música)</span></span></span>
+            </label><label class="fr-check-chip">
+              <input type="checkbox" data-fr-strength="home-lang">
+              <span><span class="fr-bi"><span class="fr-en" lang="en">Strong speaker/reader in our home language</span><span class="fr-es" lang="es">Habla o lee muy bien en nuestro idioma del hogar</span></span></span>
+            </label><label class="fr-check-chip">
+              <input type="checkbox" data-fr-strength="persistent">
+              <span><span class="fr-bi"><span class="fr-en" lang="en">Keeps trying when work is challenging</span><span class="fr-es" lang="es">Sigue intentando cuando algo es retador</span></span></span>
+            </label><label class="fr-check-chip">
+              <input type="checkbox" data-fr-strength="math-puzzles">
+              <span><span class="fr-bi"><span class="fr-en" lang="en">Enjoys numbers, patterns, or puzzles</span><span class="fr-es" lang="es">Disfruta los números, patrones o acertijos</span></span></span>
+            </label><label class="fr-check-chip">
+              <input type="checkbox" data-fr-strength="stories">
+              <span><span class="fr-bi"><span class="fr-en" lang="en">Loves stories and talking about ideas</span><span class="fr-es" lang="es">Le encantan los cuentos y conversar sobre ideas</span></span></span>
+            </label><label class="fr-check-chip">
+              <input type="checkbox" data-fr-strength="small-group">
+              <span><span class="fr-bi"><span class="fr-en" lang="en">Shines in small groups or 1-on-1</span><span class="fr-es" lang="es">Brilla en grupos pequeños o uno a uno</span></span></span>
+            </label><label class="fr-check-chip">
+              <input type="checkbox" data-fr-strength="active">
+              <span><span class="fr-bi"><span class="fr-en" lang="en">Learns best by moving and doing</span><span class="fr-es" lang="es">Aprende mejor moviéndose y haciendo</span></span></span>
+            </label><label class="fr-check-chip">
+              <input type="checkbox" data-fr-strength="thoughtful">
+              <span><span class="fr-bi"><span class="fr-en" lang="en">Quiet observer who thinks deeply</span><span class="fr-es" lang="es">Observador(a) tranquilo(a) que piensa a profundidad</span></span></span>
+            </label>
         </div>
-        <div class="fr-field">
-          <label for="fr-plan-home"><span class="fr-bi"><span class="fr-en" lang="en">1 simple thing we will try at home (10 min)</span><span class="fr-es" lang="es">1 cosa sencilla que probaremos en casa (10 min)</span></span></label>
-          <textarea id="fr-plan-home" rows="2" data-fr-field="planHome"></textarea>
+        <div class="fr-form-grid">
+          <div class="fr-field">
+            <label for="fr-home-works"><span class="fr-bi"><span class="fr-en" lang="en">What works well at home / interests</span><span class="fr-es" lang="es">Qué funciona bien en casa / intereses</span></span></label>
+            <textarea id="fr-home-works" rows="2" data-fr-field="homeWorks"></textarea>
+          </div>
+          <div class="fr-field">
+            <label for="fr-top-goal"><span class="fr-bi"><span class="fr-en" lang="en">My #1 goal or question today</span><span class="fr-es" lang="es">Mi meta o pregunta #1 hoy</span></span></label>
+            <textarea id="fr-top-goal" rows="2" data-fr-field="topGoal"></textarea>
+          </div>
         </div>
-        <div class="fr-field">
-          <label for="fr-plan-contact"><span class="fr-bi"><span class="fr-en" lang="en">Best way to stay in touch (app, text, phone, email)</span><span class="fr-es" lang="es">Mejor forma de comunicarnos (app, texto, teléfono, correo)</span></span></label>
-          <input type="text" id="fr-plan-contact" data-fr-field="planContact" autocomplete="off">
-        </div>
-        <div class="fr-field">
-          <label for="fr-plan-followup"><span class="fr-bi"><span class="fr-en" lang="en">Follow-up check-in date</span><span class="fr-es" lang="es">Fecha de seguimiento</span></span></label>
-          <input type="text" id="fr-plan-followup" data-fr-field="planFollowup" autocomplete="off">
-        </div>
+      </section>
+      <div class="fr-step-nav no-print">
+        <button type="button" class="btn btn-primary" data-fr-step-btn="2"><span class="fr-bi"><span class="fr-en" lang="en">Next: Pick Subject Questions</span><span class="fr-es" lang="es">Siguiente: Elegir preguntas</span></span> →</button>
       </div>
-    </section>
+    </div>
 
-    <section class="fr-sheet-block fr-sheet-block--ref" aria-labelledby="fr-ref-h">
-      <h3 id="fr-ref-h"><span class="fr-bi"><span class="fr-en" lang="en">Quick Reference During the Meeting</span><span class="fr-es" lang="es">Referencia rápida durante la reunión</span></span></h3>
-      <div class="fr-two-col">
-        <div>
-          <h4><span class="fr-bi"><span class="fr-en" lang="en">Helpful phrases you can read or point to</span><span class="fr-es" lang="es">Frases útiles que puede leer o señalar</span></span></h4>
-          <ul class="fr-ref-list">
-            <li><span class="fr-bi"><span class="fr-en" lang="en">Could you show me an example of my child&#39;s recent classwork?</span><span class="fr-es" lang="es">¿Podría mostrarme un ejemplo reciente del trabajo de mi hijo o hija en clase?</span></span></li><li><span class="fr-bi"><span class="fr-en" lang="en">Could you explain that term in plain language without abbreviations?</span><span class="fr-es" lang="es">¿Podría explicar ese término en palabras sencillas, sin abreviaturas?</span></span></li><li><span class="fr-bi"><span class="fr-en" lang="en">We would like a free interpreter for our meetings and translated notices when possible.</span><span class="fr-es" lang="es">Nos gustaría contar con un intérprete gratuito en las reuniones y avisos traducidos cuando sea posible.</span></span></li><li><span class="fr-bi"><span class="fr-en" lang="en">What is one simple thing we can practice at home for 10 minutes a day?</span><span class="fr-es" lang="es">¿Cuál es una cosa sencilla que podemos practicar en casa 10 minutos al día?</span></span></li><li><span class="fr-bi"><span class="fr-en" lang="en">What is the best way for us to stay in touch during the year?</span><span class="fr-es" lang="es">¿Cuál es la mejor manera de mantenernos en contacto durante el año?</span></span></li>
-          </ul>
-        </div>
-        <div>
-          <h4><span class="fr-bi"><span class="fr-en" lang="en">What to bring checklist</span><span class="fr-es" lang="es">Lista de qué llevar</span></span></h4>
-          <ul class="fr-bring-list">
-            <li>
-                <label class="fr-q-label">
-                  <input type="checkbox" data-fr-bring="b-0">
-                  <span><span class="fr-bi"><span class="fr-en" lang="en">This conference sheet (with your checked questions and notes)</span><span class="fr-es" lang="es">Esta hoja de conferencia (con sus preguntas marcadas y notas)</span></span></span>
-                </label>
-              </li><li>
-                <label class="fr-q-label">
-                  <input type="checkbox" data-fr-bring="b-1">
-                  <span><span class="fr-bi"><span class="fr-en" lang="en">A pen and your calendar (to schedule any follow-up)</span><span class="fr-es" lang="es">Un bolígrafo y su calendario (para acordar seguimiento)</span></span></span>
-                </label>
-              </li><li>
-                <label class="fr-q-label">
-                  <input type="checkbox" data-fr-bring="b-2">
-                  <span><span class="fr-bi"><span class="fr-en" lang="en">Any recent report card, WIDA score report, or homework that felt confusing</span><span class="fr-es" lang="es">Cualquier boleta reciente, reporte WIDA o tarea que haya parecido confusa</span></span></span>
-                </label>
-              </li><li>
-                <label class="fr-q-label">
-                  <input type="checkbox" data-fr-bring="b-3">
-                  <span><span class="fr-bi"><span class="fr-en" lang="en">One thing your child wanted you to share or ask their teacher</span><span class="fr-es" lang="es">Algo que su hijo o hija quiso que usted compartiera o preguntara al maestro</span></span></span>
-                </label>
-              </li>
-          </ul>
-        </div>
+    <div class="fr-step-pane" data-fr-step-pane="2">
+      <section class="fr-sheet-block" aria-labelledby="fr-subj-h">
+        <h3 id="fr-subj-h"><span class="fr-bi"><span class="fr-en" lang="en">Subject-by-Subject Questions &amp; Notes</span><span class="fr-es" lang="es">Preguntas y notas por materia</span></span></h3>
+        <p class="fr-hint no-print"><span class="fr-bi"><span class="fr-en" lang="en">Tip: Pick 3–5 questions that matter most to you today — you never need to ask them all! Switch to &#39;Picked&#39; above to make a short 1-page sheet.</span><span class="fr-es" lang="es">Consejo: Elija 3 a 5 preguntas que más le importen hoy. Cambie a «Elegidas» arriba para una hoja corta de 1 página.</span></span></p>
+
+        <div class="fr-grade-panel" data-fr-grade-panel="k-1">
+            <div class="fr-subj-list">
+              <section class="fr-subj-card fr-subj-card--teal" data-fr-subject="k-1-ela">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Reading &amp; Writing (ELA)</span><span class="fr-es" lang="es">Lectura y Escritura (ELA)</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Learning letter sounds, blending simple words, listening to stories, and drawing or writing short sentences.</span><span class="fr-es" lang="es">Aprender los sonidos de las letras, unir palabras sencillas, escuchar cuentos y dibujar o escribir oraciones cortas.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="k1-ela-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Which letter sounds or early reading skills does my child know well, and which ones are they still practicing?</span><span class="fr-es" lang="es">¿Qué sonidos de letras o destrezas iniciales de lectura domina mi hijo o hija, y cuáles sigue practicando?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="k1-ela-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Can my child retell a story they heard in class? What helps them remember the beginning, middle, and end?</span><span class="fr-es" lang="es">¿Puede mi hijo o hija volver a contar un cuento que escuchó en clase? ¿Qué le ayuda a recordar el inicio, el desarrollo y el final?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="k1-ela-3">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How is my child doing with drawing and writing simple words or sentences?</span><span class="fr-es" lang="es">¿Cómo le va a mi hijo o hija dibujando y escribiendo palabras u oraciones sencillas?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-k-1-ela"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-k-1-ela" rows="2" data-fr-field="note-k-1-ela"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--navy" data-fr-subject="k-1-math">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Math</span><span class="fr-es" lang="es">Matemáticas</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Counting accurately, comparing numbers, adding and subtracting within 10 or 20, and naming shapes.</span><span class="fr-es" lang="es">Contar con precisión, comparar números, sumar y restar hasta 10 o 20 y nombrar figuras geométricas.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="k1-math-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Is my child comfortable counting, recognizing numbers, and adding or subtracting small amounts?</span><span class="fr-es" lang="es">¿Se siente cómodo mi hijo o hija contando, reconociendo números y sumando o restando cantidades pequeñas?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="k1-math-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Does my child use fingers, drawings, or blocks to solve problems? What tools help them most?</span><span class="fr-es" lang="es">¿Usa mi hijo o hija los dedos, dibujos o bloques para resolver problemas? ¿Qué materiales le ayudan más?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="k1-math-3">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What is one playful 5-minute math activity we can do at home without worksheets?</span><span class="fr-es" lang="es">¿Cuál es una actividad divertida de matemáticas de 5 minutos que podemos hacer en casa sin hojas de trabajo?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-k-1-math"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-k-1-math" rows="2" data-fr-field="note-k-1-math"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--green" data-fr-subject="k-1-science">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Science &amp; Discovery</span><span class="fr-es" lang="es">Ciencias y Descubrimiento</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Observing weather, plants, animals, light, sound, and asking &quot;Why?&quot; and &quot;What do you notice?&quot;</span><span class="fr-es" lang="es">Observar el clima, las plantas, los animales, la luz y el sonido, y preguntar «¿Por qué?» y «¿Qué observas?»</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="k1-sci-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What science topics is the class exploring this quarter, and does my child enjoy hands-on activities?</span><span class="fr-es" lang="es">¿Qué temas de ciencias está explorando la clase este trimestre y disfruta mi hijo o hija las actividades prácticas?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="k1-sci-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Are there key science words we can talk about in our home language before a new unit starts?</span><span class="fr-es" lang="es">¿Hay palabras clave de ciencias de las que podamos hablar en nuestro idioma antes de empezar una unidad nueva?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-k-1-science"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-k-1-science" rows="2" data-fr-field="note-k-1-science"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--amber" data-fr-subject="k-1-social">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Social Studies &amp; Community</span><span class="fr-es" lang="es">Estudios Sociales y Comunidad</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Learning about family, school rules, neighborhood helpers, maps, and being a kind community member.</span><span class="fr-es" lang="es">Aprender sobre la familia, las reglas de la escuela, los ayudantes de la comunidad, mapas y cómo ser un buen compañero.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="k1-ss-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How is my child learning classroom routines, taking turns, and working with classmates?</span><span class="fr-es" lang="es">¿Cómo está aprendiendo mi hijo o hija las rutinas del aula, a esperar su turno y a trabajar con sus compañeros?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="k1-ss-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Are there ways our family&#39;s culture, stories, or language can connect to what the class is studying?</span><span class="fr-es" lang="es">¿Hay maneras de conectar la cultura, las historias o el idioma de nuestra familia con lo que estudia la clase?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-k-1-social"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-k-1-social" rows="2" data-fr-field="note-k-1-social"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--teal" data-fr-subject="k-1-esol">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">English Language Development (ESOL)</span><span class="fr-es" lang="es">Desarrollo del Inglés (ESOL)</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Understanding classroom directions, naming objects and actions, and moving from single words to short sentences.</span><span class="fr-es" lang="es">Entender instrucciones del aula, nombrar objetos y acciones, y pasar de palabras sueltas a oraciones cortas.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="k1-esol-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How does my child communicate in class right now (gestures, words, short phrases, or sentences)?</span><span class="fr-es" lang="es">¿Cómo se comunica mi hijo o hija en clase ahora mismo (con gestos, palabras, frases cortas u oraciones)?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="k1-esol-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What English language supports (pictures, extra wait time, small-group practice) does my child receive during the day?</span><span class="fr-es" lang="es">¿Qué apoyos de inglés (imágenes, más tiempo para responder, práctica en grupo pequeño) recibe mi hijo o hija durante el día?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="k1-esol-3">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">When is the WIDA ACCESS test for Kindergarten or Grade 1, and what will it look like for my child?</span><span class="fr-es" lang="es">¿Cuándo es la prueba WIDA ACCESS para Kínder o 1.º grado, y cómo será para mi hijo o hija?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-k-1-esol"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-k-1-esol" rows="2" data-fr-field="note-k-1-esol"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--coral" data-fr-subject="k-1-sel">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Well-Being, Friendships &amp; Routines</span><span class="fr-es" lang="es">Bienestar, Amistades y Rutinas</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Feeling safe, making friends, asking for help, and handling big feelings at school.</span><span class="fr-es" lang="es">Sentirse seguro, hacer amigos, pedir ayuda y manejar emociones grandes en la escuela.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="k1-sel-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Does my child seem happy, comfortable, and included during class, lunch, and recess?</span><span class="fr-es" lang="es">¿Parece mi hijo o hija feliz, cómodo e incluido durante la clase, el almuerzo y el recreo?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="k1-sel-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How does my child let you know when they are confused, tired, or need help?</span><span class="fr-es" lang="es">¿Cómo le hace saber mi hijo o hija cuando está confundido, cansado o necesita ayuda?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="k1-sel-3">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What are my child&#39;s biggest strengths that you notice every day?</span><span class="fr-es" lang="es">¿Cuáles son las mayores fortalezas de mi hijo o hija que usted nota cada día?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-k-1-sel"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-k-1-sel" rows="2" data-fr-field="note-k-1-sel"></textarea>
+                  </div>
+                </section>
+            </div>
+          </div><div class="fr-grade-panel" data-fr-grade-panel="2-3" hidden>
+            <div class="fr-subj-list">
+              <section class="fr-subj-card fr-subj-card--teal" data-fr-subject="2-3-ela">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Reading &amp; Writing (ELA)</span><span class="fr-es" lang="es">Lectura y Escritura (ELA)</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Reading longer stories and nonfiction smoothly, finding main ideas and details, and writing organized paragraphs.</span><span class="fr-es" lang="es">Leer cuentos más largos y textos informativos con fluidez, encontrar ideas principales y detalles, y escribir párrafos organizados.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="23-ela-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Is my child reading smoothly and understanding what they read, or is one of those harder right now?</span><span class="fr-es" lang="es">¿Está leyendo mi hijo o hija con fluidez y comprendiendo lo que lee, o alguna de esas partes le cuesta más ahora?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="23-ela-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Can I see a recent sample of my child&#39;s writing so I know what grade-level writing looks like?</span><span class="fr-es" lang="es">¿Puedo ver una muestra reciente de la escritura de mi hijo o hija para saber cómo se ve la escritura esperada para este grado?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="23-ela-3">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What kinds of books or topics would help my child enjoy reading at home?</span><span class="fr-es" lang="es">¿Qué tipos de libros o temas ayudarían a mi hijo o hija a disfrutar la lectura en casa?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-2-3-ela"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-2-3-ela" rows="2" data-fr-field="note-2-3-ela"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--navy" data-fr-subject="2-3-math">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Math</span><span class="fr-es" lang="es">Matemáticas</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Place value to 1,000, multi-digit addition and subtraction, multiplication and division concepts, and intro fractions.</span><span class="fr-es" lang="es">Valor posicional hasta 1,000, sumas y restas de varios dígitos, conceptos de multiplicación y división, e introducción a fracciones.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="23-math-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Does my child understand how numbers work (place value, multiplication, fractions), and where do they get stuck?</span><span class="fr-es" lang="es">¿Comprende mi hijo o hija cómo funcionan los números (valor posicional, multiplicación, fracciones), y dónde se atora?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="23-math-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Are word problems harder because of the math or because of the English wording?</span><span class="fr-es" lang="es">¿Los problemas verbales le resultan más difíciles por las matemáticas o por el vocabulario en inglés?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="23-math-3">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Could you show me the strategy the class uses so I don&#39;t accidentally confuse my child at home?</span><span class="fr-es" lang="es">¿Podría mostrarme la estrategia que usan en clase para no confundir a mi hijo o hija al ayudarle en casa?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-2-3-math"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-2-3-math" rows="2" data-fr-field="note-2-3-math"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--green" data-fr-subject="2-3-science">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Science</span><span class="fr-es" lang="es">Ciencias</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Life cycles, habitats, matter, forces, weather patterns, and explaining observations with evidence.</span><span class="fr-es" lang="es">Ciclos de vida, hábitats, materia, fuerzas, patrones del clima y explicar observaciones con evidencia.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="23-sci-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How does my child participate in science investigations and explain what they observed?</span><span class="fr-es" lang="es">¿Cómo participa mi hijo o hija en las investigaciones de ciencias y cómo explica lo que observó?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="23-sci-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Can you share the vocabulary list for upcoming science units so we can preview the ideas at home?</span><span class="fr-es" lang="es">¿Puede compartir la lista de vocabulario de las próximas unidades de ciencias para repasar las ideas en casa?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-2-3-science"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-2-3-science" rows="2" data-fr-field="note-2-3-science"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--amber" data-fr-subject="2-3-social">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Social Studies</span><span class="fr-es" lang="es">Estudios Sociales</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Local communities, geography and maps, traditions, goods and services, and how communities change over time.</span><span class="fr-es" lang="es">Comunidades locales, geografía y mapas, tradiciones, bienes y servicios, y cómo cambian las comunidades con el tiempo.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="23-ss-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How is my child doing with reading nonfiction texts, maps, and timelines in social studies?</span><span class="fr-es" lang="es">¿Cómo le va a mi hijo o hija leyendo textos informativos, mapas y líneas de tiempo en estudios sociales?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="23-ss-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Are there upcoming projects we should know about early so we can plan at home?</span><span class="fr-es" lang="es">¿Hay proyectos próximos que debamos conocer con anticipación para organizarnos en casa?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-2-3-social"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-2-3-social" rows="2" data-fr-field="note-2-3-social"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--teal" data-fr-subject="2-3-esol">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">English Language Development (ESOL)</span><span class="fr-es" lang="es">Desarrollo del Inglés (ESOL)</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Growing academic vocabulary across subjects, speaking in complete sentences, and writing by hand on the Grades 2–3 WIDA ACCESS test.</span><span class="fr-es" lang="es">Ampliar el vocabulario académico en todas las materias, hablar en oraciones completas y escribir a mano en la prueba WIDA ACCESS de 2.º–3.º.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="23-esol-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Across listening, speaking, reading, and writing, which English skill is strongest and which needs the most practice?</span><span class="fr-es" lang="es">Entre escuchar, hablar, leer y escribir, ¿qué destreza en inglés es la más fuerte y cuál necesita más práctica?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="23-esol-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What classroom supports (word banks, sentence starters, visuals, partner talk) help my child participate?</span><span class="fr-es" lang="es">¿Qué apoyos en el aula (bancos de palabras, inicios de oraciones, imágenes, trabajo en pareja) ayudan a participar a mi hijo o hija?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="23-esol-3">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">When is the WIDA ACCESS test, and how can we help my child feel calm and ready?</span><span class="fr-es" lang="es">¿Cuándo es la prueba WIDA ACCESS y cómo podemos ayudar a mi hijo o hija a sentirse tranquilo y preparado?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-2-3-esol"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-2-3-esol" rows="2" data-fr-field="note-2-3-esol"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--coral" data-fr-subject="2-3-sel">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Habits, Friendships &amp; Confidence</span><span class="fr-es" lang="es">Hábitos, Amistades y Confianza</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Working independently for short stretches, solving disagreements kindly, and staying confident when work gets harder.</span><span class="fr-es" lang="es">Trabajar de forma independiente por ratos cortos, resolver desacuerdos con amabilidad y mantener la confianza cuando el trabajo se vuelve más difícil.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="23-sel-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How does my child handle frustration when an assignment feels tricky?</span><span class="fr-es" lang="es">¿Cómo maneja mi hijo o hija la frustración cuando una tarea se siente difícil?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="23-sel-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Does my child have friends they enjoy working and playing with?</span><span class="fr-es" lang="es">¿Tiene mi hijo o hija amigos con quienes disfruta trabajar y jugar?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="23-sel-3">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Is there anything happening at school that you think I should know about to support them at home?</span><span class="fr-es" lang="es">¿Hay algo que esté pasando en la escuela que cree que debo saber para apoyarle mejor en casa?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-2-3-sel"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-2-3-sel" rows="2" data-fr-field="note-2-3-sel"></textarea>
+                  </div>
+                </section>
+            </div>
+          </div><div class="fr-grade-panel" data-fr-grade-panel="4-5" hidden>
+            <div class="fr-subj-list">
+              <section class="fr-subj-card fr-subj-card--teal" data-fr-subject="4-5-ela">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Reading &amp; Writing (ELA)</span><span class="fr-es" lang="es">Lectura y Escritura (ELA)</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Analyzing themes and nonfiction structure, citing evidence from texts, and typing multi-paragraph opinion and informational essays.</span><span class="fr-es" lang="es">Analizar temas y textos informativos, citar evidencia del texto y escribir en teclado ensayos de varios párrafos de opinión e información.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="45-ela-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How well is my child understanding grade-level nonfiction and chapter books, and citing evidence from the text?</span><span class="fr-es" lang="es">¿Qué tan bien está comprendiendo mi hijo o hija los textos informativos y libros de capítulos del grado, y citando evidencia del texto?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="45-ela-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How is my child doing with organizing multi-paragraph writing and typing responses on a computer?</span><span class="fr-es" lang="es">¿Cómo le va a mi hijo o hija organizando textos de varios párrafos y escribiendo respuestas en computadora?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="45-ela-3">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What is one specific reading or writing skill that would make the biggest difference before middle school?</span><span class="fr-es" lang="es">¿Cuál es una destreza específica de lectura o escritura que haría la mayor diferencia antes de la escuela secundaria?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-4-5-ela"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-4-5-ela" rows="2" data-fr-field="note-4-5-ela"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--navy" data-fr-subject="4-5-math">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Math</span><span class="fr-es" lang="es">Matemáticas</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Multi-digit multiplication and division, equivalent fractions, adding/multiplying fractions, decimals, and volume.</span><span class="fr-es" lang="es">Multiplicación y división de varios dígitos, fracciones equivalentes, suma y multiplicación de fracciones, decimales y volumen.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="45-math-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How comfortable is my child with fractions, decimals, and multi-step word problems?</span><span class="fr-es" lang="es">¿Qué tan cómodo se siente mi hijo o hija con las fracciones, los decimales y los problemas de varios pasos?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="45-math-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Does my child explain their mathematical thinking clearly in words or diagrams?</span><span class="fr-es" lang="es">¿Explica mi hijo o hija su pensamiento matemático con claridad usando palabras o diagramas?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="45-math-3">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Is my child getting extra support or extra challenge in math when they need it?</span><span class="fr-es" lang="es">¿Está recibiendo mi hijo o hija apoyo adicional o un reto mayor en matemáticas cuando lo necesita?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-4-5-math"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-4-5-math" rows="2" data-fr-field="note-4-5-math"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--green" data-fr-subject="4-5-science">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Science</span><span class="fr-es" lang="es">Ciencias</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Energy, ecosystems, Earth systems, matter and mixtures, and writing Claim–Evidence–Reasoning explanations.</span><span class="fr-es" lang="es">Energía, ecosistemas, sistemas de la Tierra, materia y mezclas, y escribir explicaciones con Afirmación, Evidencia y Razonamiento.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="45-sci-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How is my child doing with science vocabulary and explaining cause-and-effect in experiments?</span><span class="fr-es" lang="es">¿Cómo le va a mi hijo o hija con el vocabulario de ciencias y al explicar causa y efecto en los experimentos?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="45-sci-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What supports help my child read science diagrams, charts, and lab directions?</span><span class="fr-es" lang="es">¿Qué apoyos ayudan a mi hijo o hija a leer diagramas científicos, tablas e instrucciones de laboratorio?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-4-5-science"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-4-5-science" rows="2" data-fr-field="note-4-5-science"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--amber" data-fr-subject="4-5-social">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Social Studies</span><span class="fr-es" lang="es">Estudios Sociales</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">State and U.S. history, primary sources, civics, geography, and comparing different perspectives.</span><span class="fr-es" lang="es">Historia estatal y de EE. UU., fuentes primarias, educación cívica, geografía y comparación de diferentes perspectivas.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="45-ss-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Is my child able to understand the reading level of social studies texts, or do they need visual or vocabulary support?</span><span class="fr-es" lang="es">¿Puede mi hijo o hija entender el nivel de lectura de los textos de estudios sociales, o necesita apoyo visual o de vocabulario?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="45-ss-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How does my child contribute to class discussions and group projects?</span><span class="fr-es" lang="es">¿Cómo contribuye mi hijo o hija en las conversaciones de clase y en los proyectos grupales?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-4-5-social"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-4-5-social" rows="2" data-fr-field="note-4-5-social"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--teal" data-fr-subject="4-5-esol">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">English Language Development (ESOL)</span><span class="fr-es" lang="es">Desarrollo del Inglés (ESOL)</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Academic English for explaining and arguing with evidence, plus typing on the online WIDA ACCESS writing test (Grades 4–5).</span><span class="fr-es" lang="es">Inglés académico para explicar y argumentar con evidencia, además de escribir en teclado en la prueba en línea WIDA ACCESS (4.º–5.º).</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="45-esol-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What were my child&#39;s last WIDA ACCESS scores in Listening, Reading, Speaking, and Writing, and what is our growth goal this year?</span><span class="fr-es" lang="es">¿Cuáles fueron los últimos puntajes WIDA ACCESS de mi hijo o hija en Escuchar, Leer, Hablar y Escribir, y cuál es nuestra meta de crecimiento este año?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="45-esol-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Since Grade 4–5 students type their WIDA ACCESS writing, does my child need extra typing practice?</span><span class="fr-es" lang="es">Como los estudiantes de 4.º–5.º escriben en teclado en WIDA ACCESS, ¿necesita mi hijo o hija más práctica de mecanografía?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="45-esol-3">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What testing accommodations or classroom scaffolds are in place for my child?</span><span class="fr-es" lang="es">¿Qué adaptaciones para pruebas o apoyos en clase están activos para mi hijo o hija?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-4-5-esol"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-4-5-esol" rows="2" data-fr-field="note-4-5-esol"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--coral" data-fr-subject="4-5-sel">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Organization, Friendships &amp; Middle-School Readiness</span><span class="fr-es" lang="es">Organización, Amistades y Preparación para Secundaria</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Managing multi-day assignments, advocating for oneself, navigating peer friendships, and preparing for middle school.</span><span class="fr-es" lang="es">Organizar tareas de varios días, pedir ayuda por sí mismo, manejar amistades y prepararse para la escuela secundaria.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="45-sel-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How is my child doing with turning in work on time and keeping materials organized?</span><span class="fr-es" lang="es">¿Cómo le va a mi hijo o hija entregando tareas a tiempo y manteniendo organizados sus materiales?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="45-sel-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Does my child speak up and ask for help when something in class isn&#39;t clear?</span><span class="fr-es" lang="es">¿Se anima mi hijo o hija a pedir ayuda cuando algo en clase no queda claro?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="45-sel-3">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What habits will help my child have a smooth transition to the next grade or middle school?</span><span class="fr-es" lang="es">¿Qué hábitos ayudarán a mi hijo o hija a tener una transición tranquila al siguiente grado o a la secundaria?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-4-5-sel"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-4-5-sel" rows="2" data-fr-field="note-4-5-sel"></textarea>
+                  </div>
+                </section>
+            </div>
+          </div><div class="fr-grade-panel" data-fr-grade-panel="6-8" hidden>
+            <div class="fr-subj-list">
+              <section class="fr-subj-card fr-subj-card--teal" data-fr-subject="6-8-ela">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">English Language Arts (ELA)</span><span class="fr-es" lang="es">Lengua y Literatura (ELA)</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Analyzing complex fiction and nonfiction, comparing arguments, evaluating evidence, and writing clear analytical and argumentative essays.</span><span class="fr-es" lang="es">Analizar ficción y textos informativos complejos, comparar argumentos, evaluar evidencia y escribir ensayos claros de análisis y argumentación.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="68-ela-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Is my student meeting grade-level expectations in reading comprehension and essay writing, and can I see a graded rubric or work sample?</span><span class="fr-es" lang="es">¿Está cumpliendo mi estudiante con las expectativas del grado en comprensión lectora y redacción de ensayos? ¿Puedo ver una rúbrica o muestra de trabajo?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="68-ela-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What is the best way for my student to revise writing or redo assignments to improve their learning?</span><span class="fr-es" lang="es">¿Cuál es la mejor manera para que mi estudiante revise sus escritos o vuelva a hacer tareas para mejorar su aprendizaje?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="68-ela-3">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What specific reading or writing skill will matter most for high school readiness?</span><span class="fr-es" lang="es">¿Qué destreza específica de lectura o escritura será más importante para estar listo para la escuela preparatoria?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-6-8-ela"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-6-8-ela" rows="2" data-fr-field="note-6-8-ela"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--navy" data-fr-subject="6-8-math">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Math</span><span class="fr-es" lang="es">Matemáticas</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Ratios and percents, rational numbers, expressions and equations, functions, geometry, and statistics.</span><span class="fr-es" lang="es">Razones y porcentajes, números racionales, expresiones y ecuaciones, funciones, geometría y estadística.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="68-math-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Which math concepts from this year has my student mastered, and which foundational gaps should we focus on?</span><span class="fr-es" lang="es">¿Qué conceptos de matemáticas de este año domina mi estudiante y en qué bases pendientes debemos enfocarnos?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="68-math-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">When my student gets stuck on homework, where can they get help (office hours, tutoring, worked examples, online practice)?</span><span class="fr-es" lang="es">Cuando mi estudiante se atora con la tarea, ¿dónde puede recibir ayuda (horas de apoyo, tutoría, ejemplos resueltos, práctica en línea)?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="68-math-3">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What math pathway or course placement is my student on track for next year / high school?</span><span class="fr-es" lang="es">¿En qué ruta o curso de matemáticas está encaminado mi estudiante para el próximo año o la preparatoria?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-6-8-math"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-6-8-math" rows="2" data-fr-field="note-6-8-math"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--green" data-fr-subject="6-8-science">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Science</span><span class="fr-es" lang="es">Ciencias</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Analyzing data and graphs, designing investigations, modeling systems (cells, forces, Earth, chemistry), and writing lab explanations.</span><span class="fr-es" lang="es">Analizar datos y gráficas, diseñar investigaciones, modelar sistemas (células, fuerzas, Tierra, química) y escribir explicaciones de laboratorio.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="68-sci-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How is my student doing with reading graphs, labs, and writing scientific explanations?</span><span class="fr-es" lang="es">¿Cómo le va a mi estudiante leyendo gráficas, haciendo laboratorios y escribiendo explicaciones científicas?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="68-sci-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Are class notes, slides, or vocabulary guides posted online so my student can review before quizzes?</span><span class="fr-es" lang="es">¿Se publican en línea los apuntes, presentaciones o guías de vocabulario para que mi estudiante repase antes de las pruebas?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-6-8-science"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-6-8-science" rows="2" data-fr-field="note-6-8-science"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--amber" data-fr-subject="6-8-social">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Social Studies / History</span><span class="fr-es" lang="es">Estudios Sociales / Historia</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Evaluating primary and secondary sources, geography, civics, world and U.S. history, and supporting claims with historical evidence.</span><span class="fr-es" lang="es">Evaluar fuentes primarias y secundarias, geografía, educación cívica, historia mundial y de EE. UU., y respaldar argumentos con evidencia histórica.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="68-ss-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How is my student doing with reading dense historical texts and writing document-based responses?</span><span class="fr-es" lang="es">¿Cómo le va a mi estudiante leyendo textos históricos complejos y escribiendo respuestas basadas en documentos?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="68-ss-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What study strategies work best for preparing for tests and projects in this class?</span><span class="fr-es" lang="es">¿Qué estrategias de estudio funcionan mejor para prepararse para exámenes y proyectos en esta clase?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-6-8-social"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-6-8-social" rows="2" data-fr-field="note-6-8-social"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--teal" data-fr-subject="6-8-esol">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">English Language Development (ESOL / WIDA)</span><span class="fr-es" lang="es">Desarrollo del Inglés (ESOL / WIDA)</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Using precise academic English across multiple teachers&#39; classes and reaching state WIDA ACCESS exit criteria (4.5 Overall in Maryland).</span><span class="fr-es" lang="es">Usar inglés académico preciso en las clases de varios maestros y avanzar hacia el criterio estatal de salida de WIDA ACCESS (4.5 general en Maryland).</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="68-esol-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What are my student&#39;s current WIDA ACCESS domain scores, and how close are they to meeting the exit criteria?</span><span class="fr-es" lang="es">¿Cuáles son los puntajes actuales de mi estudiante por destreza en WIDA ACCESS y qué tan cerca está de cumplir el criterio de salida?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="68-esol-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How do the ESOL teacher and core subject teachers (math, science, ELA, social studies) coordinate supports?</span><span class="fr-es" lang="es">¿Cómo coordinan los apoyos el maestro de ESOL y los maestros de matemáticas, ciencias, ELA y estudios sociales?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="68-esol-3">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Does my student have access to language accommodations on state and classroom tests (such as bilingual word-to-word glossary or extended time)?</span><span class="fr-es" lang="es">¿Tiene mi estudiante acceso a adaptaciones lingüísticas en pruebas estatales y de clase (como glosario bilingüe palabra por palabra o tiempo adicional)?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-6-8-esol"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-6-8-esol" rows="2" data-fr-field="note-6-8-esol"></textarea>
+                  </div>
+                </section><section class="fr-subj-card fr-subj-card--coral" data-fr-subject="6-8-sel">
+                  <div class="fr-subj-head">
+                    <h4><span class="fr-bi"><span class="fr-en" lang="en">Attendance, Independence &amp; High-School Planning</span><span class="fr-es" lang="es">Asistencia, Independencia y Planificación para Preparatoria</span></span></h4>
+                    <p class="fr-subj-focus"><span class="fr-bi"><span class="fr-en" lang="en">Daily attendance, checking grades, self-advocacy with multiple teachers, healthy friendships, and exploring high school programs.</span><span class="fr-es" lang="es">Asistencia diaria, revisión de calificaciones, pedir ayuda a varios maestros, amistades saludables y explorar programas de preparatoria.</span></span></p>
+                  </div>
+                  <ul class="fr-q-list">
+                    <li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="68-sel-1">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">How is my student&#39;s attendance, focus, and assignment completion across classes?</span><span class="fr-es" lang="es">¿Cómo está la asistencia, la concentración y la entrega de tareas de mi estudiante en sus clases?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="68-sel-2">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">Who is a trusted adult at school my student can go to if they feel stressed or need help?</span><span class="fr-es" lang="es">¿Quién es un adulto de confianza en la escuela al que mi estudiante puede acudir si se siente estresado o necesita ayuda?</span></span></span>
+                        </label>
+                      </li><li class="fr-q-item" data-fr-q-item>
+                        <label class="fr-q-label">
+                          <input type="checkbox" data-fr-q="68-sel-3">
+                          <span class="fr-q-text"><span class="fr-bi"><span class="fr-en" lang="en">What clubs, sports, tutoring, or high-school preparation opportunities would be a great fit for my student?</span><span class="fr-es" lang="es">¿Qué clubes, deportes, tutorías u oportunidades de preparación para la preparatoria serían una buena opción para mi estudiante?</span></span></span>
+                        </label>
+                      </li>
+                  </ul>
+                  <div class="fr-notes-row">
+                    <label for="fr-note-6-8-sel"><span class="fr-bi"><span class="fr-en" lang="en">Teacher&#39;s answer / my notes:</span><span class="fr-es" lang="es">Respuesta del maestro / mis notas:</span></span></label>
+                    <textarea id="fr-note-6-8-sel" rows="2" data-fr-field="note-6-8-sel"></textarea>
+                  </div>
+                </section>
+            </div>
+          </div>
+      </section>
+      <div class="fr-step-nav no-print">
+        <button type="button" class="btn secondary" data-fr-step-btn="1">← <span class="fr-bi"><span class="fr-en" lang="en">Back: About My Child</span><span class="fr-es" lang="es">Atrás: Sobre mi hijo(a)</span></span></button>
+        <button type="button" class="btn btn-primary" data-fr-step-btn="3"><span class="fr-bi"><span class="fr-en" lang="en">Next: Next Steps &amp; Print/Download</span><span class="fr-es" lang="es">Siguiente: Plan e imprimir</span></span> →</button>
       </div>
-    </section>
+    </div>
+
+    <div class="fr-step-pane" data-fr-step-pane="3">
+      <section class="fr-sheet-block" aria-labelledby="fr-next-h">
+        <h3 id="fr-next-h"><span class="fr-bi"><span class="fr-en" lang="en">Our Next-Step Plan (Fill Out Together Before Leaving)</span><span class="fr-es" lang="es">Nuestro plan de próximos pasos (Llenar juntos antes de salir)</span></span></h3>
+        <div class="fr-form-grid">
+          <div class="fr-field">
+            <label for="fr-plan-school"><span class="fr-bi"><span class="fr-en" lang="en">1 thing the school / teacher will do</span><span class="fr-es" lang="es">1 cosa que hará la escuela o el maestro</span></span></label>
+            <textarea id="fr-plan-school" rows="2" data-fr-field="planSchool"></textarea>
+          </div>
+          <div class="fr-field">
+            <label for="fr-plan-home"><span class="fr-bi"><span class="fr-en" lang="en">1 simple thing we&#39;ll try at home (10 min)</span><span class="fr-es" lang="es">1 cosa sencilla que probaremos en casa (10 min)</span></span></label>
+            <textarea id="fr-plan-home" rows="2" data-fr-field="planHome"></textarea>
+          </div>
+          <div class="fr-field">
+            <label for="fr-plan-contact"><span class="fr-bi"><span class="fr-en" lang="en">Best way to stay in touch (app, text, phone, email)</span><span class="fr-es" lang="es">Mejor forma de comunicarnos (app, texto, teléfono, correo)</span></span></label>
+            <input type="text" id="fr-plan-contact" data-fr-field="planContact" autocomplete="off">
+          </div>
+          <div class="fr-field">
+            <label for="fr-plan-followup"><span class="fr-bi"><span class="fr-en" lang="en">Follow-up check-in date</span><span class="fr-es" lang="es">Fecha de seguimiento</span></span></label>
+            <input type="text" id="fr-plan-followup" data-fr-field="planFollowup" autocomplete="off">
+          </div>
+        </div>
+      </section>
+
+      <section class="fr-sheet-block fr-sheet-block--ref" aria-labelledby="fr-ref-h">
+        <h3 id="fr-ref-h"><span class="fr-bi"><span class="fr-en" lang="en">Quick Reference During the Meeting</span><span class="fr-es" lang="es">Referencia rápida durante la reunión</span></span></h3>
+        <div class="fr-two-col">
+          <div class="fr-ref-box fr-ref-box--teal">
+            <h4><span class="fr-bi"><span class="fr-en" lang="en">Helpful phrases you can read or point to</span><span class="fr-es" lang="es">Frases útiles que puede leer o señalar</span></span></h4>
+            <ul class="fr-ref-list">
+              <li><span class="fr-bi"><span class="fr-en" lang="en">Could you show me an example of my child&#39;s recent classwork?</span><span class="fr-es" lang="es">¿Podría mostrarme un ejemplo reciente del trabajo de mi hijo o hija en clase?</span></span></li><li><span class="fr-bi"><span class="fr-en" lang="en">Could you explain that term in plain language without abbreviations?</span><span class="fr-es" lang="es">¿Podría explicar ese término en palabras sencillas, sin abreviaturas?</span></span></li><li><span class="fr-bi"><span class="fr-en" lang="en">We would like a free interpreter for our meetings and translated notices when possible.</span><span class="fr-es" lang="es">Nos gustaría contar con un intérprete gratuito en las reuniones y avisos traducidos cuando sea posible.</span></span></li><li><span class="fr-bi"><span class="fr-en" lang="en">What is one simple thing we can practice at home for 10 minutes a day?</span><span class="fr-es" lang="es">¿Cuál es una cosa sencilla que podemos practicar en casa 10 minutos al día?</span></span></li><li><span class="fr-bi"><span class="fr-en" lang="en">What is the best way for us to stay in touch during the year?</span><span class="fr-es" lang="es">¿Cuál es la mejor manera de mantenernos en contacto durante el año?</span></span></li>
+            </ul>
+          </div>
+          <div class="fr-ref-box fr-ref-box--amber">
+            <h4><span class="fr-bi"><span class="fr-en" lang="en">What to bring checklist</span><span class="fr-es" lang="es">Lista de qué llevar</span></span></h4>
+            <ul class="fr-bring-list">
+              <li>
+                  <label class="fr-q-label">
+                    <input type="checkbox" data-fr-bring="b-0">
+                    <span><span class="fr-bi"><span class="fr-en" lang="en">This conference sheet (with your checked questions and notes)</span><span class="fr-es" lang="es">Esta hoja de conferencia (con sus preguntas marcadas y notas)</span></span></span>
+                  </label>
+                </li><li>
+                  <label class="fr-q-label">
+                    <input type="checkbox" data-fr-bring="b-1">
+                    <span><span class="fr-bi"><span class="fr-en" lang="en">A pen and your calendar (to schedule any follow-up)</span><span class="fr-es" lang="es">Un bolígrafo y su calendario (para acordar seguimiento)</span></span></span>
+                  </label>
+                </li><li>
+                  <label class="fr-q-label">
+                    <input type="checkbox" data-fr-bring="b-2">
+                    <span><span class="fr-bi"><span class="fr-en" lang="en">Any recent report card, WIDA score report, or homework that felt confusing</span><span class="fr-es" lang="es">Cualquier boleta reciente, reporte WIDA o tarea que haya parecido confusa</span></span></span>
+                  </label>
+                </li><li>
+                  <label class="fr-q-label">
+                    <input type="checkbox" data-fr-bring="b-3">
+                    <span><span class="fr-bi"><span class="fr-en" lang="en">One thing your child wanted you to share or ask their teacher</span><span class="fr-es" lang="es">Algo que su hijo o hija quiso que usted compartiera o preguntara al maestro</span></span></span>
+                  </label>
+                </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <div class="fr-step-nav no-print">
+        <button type="button" class="btn secondary" data-fr-step-btn="2">← <span class="fr-bi"><span class="fr-en" lang="en">Back: Questions</span><span class="fr-es" lang="es">Atrás: Preguntas</span></span></button>
+        <button type="button" class="btn btn-primary" data-print><span class="fr-bi"><span class="fr-en" lang="en">Print / Save My Filled Sheet (PDF)</span><span class="fr-es" lang="es">Imprimir / Guardar mi hoja llena (PDF)</span></span></button>
+        <button type="button" class="btn secondary" data-fr-layout-btn="full"><span class="fr-bi"><span class="fr-en" lang="en">View Full Sheet on Phone</span><span class="fr-es" lang="es">Ver hoja completa en teléfono</span></span></button>
+      </div>
+    </div>
   </article>
-
-  <div class="fr-bottom-actions no-print">
-    <button type="button" class="btn btn-primary" data-print><span class="fr-bi"><span class="fr-en" lang="en">Print / Save PDF</span><span class="fr-es" lang="es">Imprimir / Guardar PDF</span></span></button>
-    <a class="btn secondary" href="/access-guide/families/resources/" data-fr-hub-link><span class="fr-bi"><span class="fr-en" lang="en">Explore all Family Resources</span><span class="fr-es" lang="es">Ver todos los Recursos para familias</span></span></a>
-  </div>
 
   <p class="muted fr-draft-note no-print"><span class="fr-bi"><span class="fr-en" lang="en">Spanish on this page is a draft awaiting review by a native speaker.</span><span class="fr-es" lang="es">El español de esta página es un borrador pendiente de revisión por un hablante nativo.</span></span></p>
   <p class="disclaimer on-page" data-disclaimer><span data-i18n="disclaimer">The Language Page offers original practice inspired by the WIDA ELD Standards Framework. It is not affiliated with, endorsed by, or sponsored by WIDA or the WIDA Consortium. WIDA and WIDA ACCESS (formerly ACCESS for ELLs) are trademarks of the Board of Regents of the University of Wisconsin System.</span></p>

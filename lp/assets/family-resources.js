@@ -1,24 +1,28 @@
 // Interactive controls for Family Resources Hub and Family–Teacher Conference Reference Sheet.
 // Everything stays strictly on-device (localStorage via store). Zero network calls, zero native dialogs.
-import { $, $$, store, toast, tr } from "./lib.js";
+import { $, $$, store, toast, tr, uiLang } from "./lib.js";
 
 const GRADE_META = {
   "k-1": {
+    short: "K–1",
     badge: "K–1 · Kindergarten – Grade 1 · Kínder – 1.º",
     practiceHref: "/practice/early-primary/",
     labBand: "K",
   },
   "2-3": {
+    short: "Grades 2–3",
     badge: "Grades 2–3 · Grados 2.º–3.º",
     practiceHref: "/practice/grades-2-3/",
     labBand: "2-3",
   },
   "4-5": {
+    short: "Grades 4–5",
     badge: "Grades 4–5 · Grados 4.º–5.º",
     practiceHref: "/practice/grades-4-5/",
     labBand: "4-5",
   },
   "6-8": {
+    short: "Grades 6–8",
     badge: "Grades 6–8 · Grados 6.º–8.º",
     practiceHref: "/practice/grades-6-8/",
     labBand: "6-8",
@@ -37,6 +41,22 @@ function normalizeGrade(raw) {
   if (v === "4" || v === "5" || v === "4-5" || v === "grades-4-5") return "4-5";
   if (v === "6" || v === "7" || v === "8" || v === "6-8" || v === "grades-6-8") return "6-8";
   return null;
+}
+
+async function copyString(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.className = "visually-hidden";
+    document.body.append(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+  toast(tr("fr.copied", "Copied to clipboard."));
 }
 
 const root = $(".fr-root");
@@ -64,6 +84,12 @@ if (root) {
     for (const a of $$("[data-fr-conference-link]")) {
       a.setAttribute("href", `/access-guide/families/conference-guide/?grade=${grade}`);
     }
+    for (const a of $$("[data-fr-pdf-link]")) {
+      a.setAttribute("href", `/lp/assets/downloads/conference-guide-${grade}.pdf`);
+    }
+    for (const a of $$("[data-fr-docx-link]")) {
+      a.setAttribute("href", `/lp/assets/downloads/conference-guide-${grade}.docx`);
+    }
     for (const a of $$("[data-fr-hub-link]")) {
       a.setAttribute("href", `/access-guide/families/resources/?grade=${grade}`);
     }
@@ -72,6 +98,9 @@ if (root) {
     }
     for (const a of $$("[data-fr-lab-link]")) {
       a.setAttribute("href", `/access-practice-lab/family-start?pick=${meta.labBand}&grades=${meta.labBand}`);
+    }
+    for (const el of $$("[data-fr-active-label]", root)) {
+      el.textContent = meta.short;
     }
     const badge = $("[data-fr-sheet-grade]", root);
     if (badge) badge.textContent = meta.badge;
@@ -94,19 +123,48 @@ if (root) {
         url.searchParams.set("grade", g);
         history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
       } catch {
-        // ignore history errors in restricted frames
+        // ignore restricted history
       }
     }
     if (isConference) updateCheckedState();
   }
 
   function setMode(mode, persist = true) {
-    const m = ["en", "es", "bilingual"].includes(mode) ? mode : "bilingual";
+    const m = ["en", "es", "bilingual"].includes(mode) ? mode : "en";
     root.dataset.frView = m;
     for (const btn of $$("[data-fr-mode]", root)) {
       btn.setAttribute("aria-pressed", String(btn.dataset.frMode === m));
     }
     if (persist) store.set(MODE_KEY, m);
+  }
+
+  function setShelf(shelfId) {
+    root.dataset.frShelf = shelfId;
+    for (const btn of $$("[data-fr-shelf-btn]", root)) {
+      const on = btn.dataset.frShelfBtn === shelfId;
+      btn.setAttribute("aria-selected", String(on));
+    }
+    for (const panel of $$("[data-fr-shelf-panel]", root)) {
+      panel.hidden = panel.dataset.frShelfPanel !== shelfId;
+    }
+  }
+
+  function setStep(step) {
+    const s = ["1", "2", "3"].includes(String(step)) ? String(step) : "1";
+    root.dataset.frStep = s;
+    for (const btn of $$(".fr-stepper [data-fr-step-btn]", root)) {
+      btn.setAttribute("aria-current", btn.dataset.frStepBtn === s ? "step" : "false");
+    }
+    const sheet = $(".fr-sheet", root);
+    if (sheet) sheet.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function setLayout(layout) {
+    const l = layout === "full" ? "full" : "guided";
+    root.dataset.frLayout = l;
+    for (const btn of $$("[data-fr-layout-btn]", root)) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.frLayoutBtn === l));
+    }
   }
 
   function updateCheckedState() {
@@ -127,8 +185,9 @@ if (root) {
         subj.classList.toggle("has-checked", anyChecked || hasNote);
       }
     }
-    const counter = $("[data-fr-checked-count]", root);
-    if (counter) counter.textContent = String(count);
+    for (const counter of $$("[data-fr-checked-count], [data-fr-checked-count-2]", root)) {
+      counter.textContent = String(count);
+    }
   }
 
   function setFilter(mode) {
@@ -137,6 +196,30 @@ if (root) {
     for (const btn of $$("[data-fr-filter-btn]", root)) {
       btn.setAttribute("aria-pressed", String(btn.dataset.frFilterBtn === f));
     }
+  }
+
+  function updateMessageTemplates() {
+    const teacher = $("[data-fr-msg-var='teacher']", root)?.value.trim() || "";
+    const child = $("[data-fr-msg-var='child']", root)?.value.trim() || "";
+    for (const p of $$("[data-fr-msg-tpl-en]", root)) {
+      let text = p.dataset.frMsgTplEn || "";
+      if (teacher) text = text.replaceAll("[Teacher Name]", teacher);
+      if (child) text = text.replaceAll("[Child's Name]", child);
+      p.textContent = text;
+    }
+    for (const p of $$("[data-fr-msg-tpl-es]", root)) {
+      let text = p.dataset.frMsgTplEs || "";
+      if (teacher) text = text.replaceAll("[Nombre del maestro]", teacher);
+      if (child) text = text.replaceAll("[Nombre del estudiante]", child);
+      p.textContent = text;
+    }
+  }
+
+  function updateRoutineDone(gradeId) {
+    const boxes = $$(`[data-fr-routine^="${gradeId}-"]`, root);
+    const allChecked = boxes.length > 0 && boxes.every((b) => b.checked);
+    const doneEl = $(`[data-fr-routine-done="${gradeId}"]`, root);
+    if (doneEl) doneEl.hidden = !allChecked;
   }
 
   function restoreConferenceForm() {
@@ -161,7 +244,6 @@ if (root) {
     updateCheckedState();
   }
 
-  // Event delegation
   root.addEventListener("click", async (e) => {
     const gradeBtn = e.target.closest("[data-fr-grade]");
     if (gradeBtn) {
@@ -173,28 +255,33 @@ if (root) {
       setMode(modeBtn.dataset.frMode);
       return;
     }
+    const shelfBtn = e.target.closest("[data-fr-shelf-btn]");
+    if (shelfBtn) {
+      setShelf(shelfBtn.dataset.frShelfBtn);
+      return;
+    }
+    const stepBtn = e.target.closest("[data-fr-step-btn]");
+    if (stepBtn && isConference) {
+      setLayout("guided");
+      setStep(stepBtn.dataset.frStepBtn);
+      return;
+    }
+    const layoutBtn = e.target.closest("[data-fr-layout-btn]");
+    if (layoutBtn && isConference) {
+      setLayout(layoutBtn.dataset.frLayoutBtn);
+      return;
+    }
     const filterBtn = e.target.closest("[data-fr-filter-btn]");
-    if (filterBtn) {
+    if (filterBtn && isConference) {
       setFilter(filterBtn.dataset.frFilterBtn);
       return;
     }
-    const copyBtn = e.target.closest("[data-fr-copy]");
-    if (copyBtn) {
-      const text = copyBtn.dataset.frCopy || "";
-      try {
-        await navigator.clipboard.writeText(text);
-        toast(tr("fr.copied", "Copied to clipboard."));
-      } catch {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.setAttribute("readonly", "");
-        ta.className = "visually-hidden";
-        document.body.append(ta);
-        ta.select();
-        document.execCommand("copy");
-        ta.remove();
-        toast(tr("fr.copied", "Copied to clipboard."));
-      }
+    const copyCardBtn = e.target.closest("[data-fr-copy-card]");
+    if (copyCardBtn) {
+      const card = copyCardBtn.closest(".fr-msg-card");
+      const lang = copyCardBtn.dataset.frCopyCard;
+      const target = card?.querySelector(lang === "es" ? "[data-fr-msg-tpl-es]" : "[data-fr-msg-tpl-en]");
+      if (target) await copyString(target.textContent || "");
       return;
     }
     const clearBtn = e.target.closest("[data-fr-clear]");
@@ -212,52 +299,63 @@ if (root) {
     }
   });
 
-  if (isConference) {
-    root.addEventListener("input", (e) => {
-      const field = e.target.closest("[data-fr-field]");
-      if (!field) return;
+  root.addEventListener("input", (e) => {
+    if (e.target.closest("[data-fr-msg-var]")) {
+      updateMessageTemplates();
+      return;
+    }
+    const field = e.target.closest("[data-fr-field]");
+    if (field && isConference) {
       draft.fields[field.dataset.frField] = field.value;
       saveDraft();
       updateCheckedState();
-    });
-    root.addEventListener("change", (e) => {
-      const sCb = e.target.closest("[data-fr-strength]");
-      if (sCb) {
-        sCb.closest(".fr-check-chip")?.classList.toggle("is-checked", sCb.checked);
-        draft.strengths = $$("[data-fr-strength]:checked", root).map((c) => c.dataset.frStrength);
-        saveDraft();
-        return;
-      }
-      const qCb = e.target.closest("[data-fr-q]");
-      if (qCb) {
-        draft.questions = $$("[data-fr-q]:checked", root).map((c) => c.dataset.frQ);
-        saveDraft();
-        updateCheckedState();
-        return;
-      }
-      const bCb = e.target.closest("[data-fr-bring]");
-      if (bCb) {
-        draft.bring = $$("[data-fr-bring]:checked", root).map((c) => c.dataset.frBring);
-        saveDraft();
-      }
-    });
-  }
+    }
+  });
 
-  // Sync if user toggles top-bar site language and hasn't locked bilingual mode explicitly
+  root.addEventListener("change", (e) => {
+    const routineCb = e.target.closest("[data-fr-routine]");
+    if (routineCb) {
+      routineCb.closest(".fr-step-check")?.classList.toggle("is-checked", routineCb.checked);
+      const gradeId = routineCb.dataset.frRoutine.replace(/-\d+$/, "");
+      updateRoutineDone(gradeId);
+      return;
+    }
+    if (!isConference) return;
+    const sCb = e.target.closest("[data-fr-strength]");
+    if (sCb) {
+      sCb.closest(".fr-check-chip")?.classList.toggle("is-checked", sCb.checked);
+      draft.strengths = $$("[data-fr-strength]:checked", root).map((c) => c.dataset.frStrength);
+      saveDraft();
+      return;
+    }
+    const qCb = e.target.closest("[data-fr-q]");
+    if (qCb) {
+      draft.questions = $$("[data-fr-q]:checked", root).map((c) => c.dataset.frQ);
+      saveDraft();
+      updateCheckedState();
+      return;
+    }
+    const bCb = e.target.closest("[data-fr-bring]");
+    if (bCb) {
+      draft.bring = $$("[data-fr-bring]:checked", root).map((c) => c.dataset.frBring);
+      saveDraft();
+    }
+  });
+
   document.addEventListener("lp:lang", (e) => {
     const lang = e.detail?.lang;
     if (lang === "es" && root.dataset.frView === "en") setMode("es", false);
     if (lang === "en" && root.dataset.frView === "es") setMode("en", false);
   });
 
-  // Initial state from URL ?grade= or saved preference
   const params = new URLSearchParams(location.search);
   const initialGrade =
     normalizeGrade(params.get("grade") || params.get("grades")) ||
     normalizeGrade(store.get(GRADE_KEY, null)) ||
     "k-1";
   const savedMode = store.get(MODE_KEY, null);
-  const initialMode = savedMode || "bilingual";
+  const siteLang = uiLang();
+  const initialMode = savedMode || (siteLang === "es" ? "es" : "en");
 
   setGrade(initialGrade, false);
   setMode(initialMode, false);
