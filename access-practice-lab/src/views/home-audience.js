@@ -79,6 +79,14 @@ export const DISTRICT_DOOR = Object.freeze({
   href: "/bcpss-teachers",
 });
 
+/** The guided tour: last in the row beside search and the district door. Not an audience, so no data-audience-door. */
+export const TOUR_LINK = Object.freeze({
+  id: "tour",
+  title: ["Take the tour", "Haz el recorrido"],
+  text: ["A guided walk through the site", "Un recorrido guiado por el sitio"],
+  href: "/tour/",
+});
+
 /**
  * Up to four shortcuts, each only when its state really exists on this device:
  * practice to continue (`practiceHref`), the hub this device last entered, the last Book Studio book, saved
@@ -218,6 +226,12 @@ export function audienceHTML(I, { grades = "", shortcuts = [] } = {}) {
         >${icon("classroom")}<span
           ><strong>${I.T(...DISTRICT_DOOR.title)}</strong>
           <span>${I.T(...DISTRICT_DOOR.text)}</span></span
+        >${icon("arrow-right", "lpa-search-go")}</a
+      >
+      <a class="lpa-search lpa-tour" href="${TOUR_LINK.href}"
+        >${icon("road")}<span
+          ><strong>${I.T(...TOUR_LINK.title)}</strong>
+          <span>${I.T(...TOUR_LINK.text)}</span></span
         >${icon("arrow-right", "lpa-search-go")}</a
       >
     </div>

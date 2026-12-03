@@ -328,8 +328,14 @@ test("audience doors: Student, Family, Classroom and ESOL Teacher, then search a
         assert.equal(href("family"), "/access-practice-lab/family-start");
         assert.equal(href("bcpss"), "/bcpss-teachers");
         assert.match(href("search"), /^\/access-practice-lab\/search/);
-        for (const a of doc.querySelectorAll(".lpa a"))
+        // Only the doors are bound by the decision. Joel asked for a separate "Take the tour" card at the end of the
+        // row under the doors (2026-12-03): it is not an audience, so it carries no data-audience-door.
+        for (const a of doc.querySelectorAll(".lpa-doors a, [data-audience-door]"))
           assert.doesNotMatch(a.getAttribute("href"), /tour/, "no audience door opens a tour");
+        const ways = [...doc.querySelectorAll(".lpa-ways > a")];
+        assert.equal(ways.length, 3, "search, the district link, then the tour");
+        assert.equal(ways[2].getAttribute("href"), "/tour/");
+        assert.equal(ways[2].hasAttribute("data-audience-door"), false, "the tour is not an audience");
         for (const img of doc.querySelectorAll(".lpa-door img"))
           assert.equal(img.getAttribute("alt"), "", "door art is decorative");
       }

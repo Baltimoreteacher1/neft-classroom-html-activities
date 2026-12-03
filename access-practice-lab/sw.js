@@ -11,11 +11,11 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "9b6f189b2f49";
+const BUILD_HASH = "e5198a234958";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=18bc0e",
   "/access-practice-lab/home.css?v=4414b4",
-  "/access-practice-lab/home-start.css?v=a5d90f",
+  "/access-practice-lab/home-start.css?v=1cc0e7",
   "/access-practice-lab/progress.css?v=91edc2",
   "/access-practice-lab/journey.css?v=806a13",
   "/access-practice-lab/acc.css?v=e5cd38",
@@ -136,7 +136,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/acc/storage/access-db.js?v=da7c39",
   "/access-practice-lab/src/home-resume.js?v=513157",
   "/access-practice-lab/src/vocab-academy/integrations/home.js?v=567090",
-  "/access-practice-lab/src/views/home-audience.js?v=17ffa0",
+  "/access-practice-lab/src/views/home-audience.js?v=b8c245",
   "/access-practice-lab/src/sitemap-ui.js?v=08f6b5",
   "/access-practice-lab/src/platform/views/resourceHub.js?v=c07637",
   "/access-practice-lab/src/views/home-language-move.js?v=770937",
@@ -603,7 +603,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/download/labels.js?v=7f406f",
   "/access-practice-lab/src/download/menu.js?v=00cecc",
   "/access-practice-lab/src/download/model.js?v=1bd1a8",
-  "/access-practice-lab/src/download/mount.js?v=1a1d87",
+  "/access-practice-lab/src/download/mount.js?v=b57f4e",
   "/access-practice-lab/src/download/page.js?v=693c1e",
   "/access-practice-lab/src/download/pdf.js?v=470140",
   "/access-practice-lab/src/download/print.js?v=16aed6",
