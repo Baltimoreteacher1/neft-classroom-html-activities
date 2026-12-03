@@ -309,6 +309,9 @@ function choicesHTML(I, choices, quick) {
       </div>
       <p class="fs-finder"><a href="${BASE}/search?for=family&grades=${quick.band}">${I.T("Browse all family-friendly resources", "Ver todos los recursos para familias")} ${icon("arrow-right")}</a></p>
       <p class="fs-more">
+        <a class="btn btn-primary" href="/access-guide/families/resources/?grade=${encodeURIComponent(quick.band)}" data-family-start="resources"
+          >${icon("families")} ${I.T("Family Resources & Conference Guide", "Recursos para familias y guía de conferencia")}</a
+        >
         <a class="btn btn-secondary" href="${tour.href}" data-family-start="tour"
           >${icon(tour.icon)} ${I.T(tour.name[0], tour.name[1])}</a
         >
@@ -362,6 +365,11 @@ export async function render(ctx) {
             <span class="fs-lang-label" aria-hidden="true">${icon("language")} Language · Idioma</span>
             ${langSwitchHTML(I.mode, { large: true, idPrefix: "fsLang" })}
           </div>
+          <p class="fs-resources-cta">
+            <a class="btn btn-primary" href="/access-guide/families/resources/${pick ? `?grade=${encodeURIComponent(pick)}` : ""}" data-family-start="resources-top"
+              >${icon("families")} ${I.T("Family Resources (Conference Guide & More)", "Recursos para familias (Guía de conferencia y más)")}</a
+            >
+          </p>
         </div>
         <div class="fs-head-art" aria-hidden="true"><img src="${BASE}/pictures/atlas/scene-families.svg" alt="" width="1200" height="520" decoding="async" /></div>
       </header>

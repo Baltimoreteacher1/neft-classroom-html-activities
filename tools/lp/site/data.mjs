@@ -64,6 +64,7 @@ export function loadData(root) {
   const tools = readJson(path.join(base, "tools.json"));
   const banks = readJson(path.join(base, "phrase-banks.json"));
   const updates = readJson(path.join(base, "updates.json"));
+  const familyResources = readJson(path.join(base, "family-resources.json"));
   return {
     i18n,
     languages,
@@ -72,6 +73,7 @@ export function loadData(root) {
     tools,
     banks,
     updates,
+    familyResources,
     pictures: loadTermPictures(root),
   };
 }

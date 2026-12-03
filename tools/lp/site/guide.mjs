@@ -70,6 +70,11 @@ function familiesGuide() {
   const two = (en, es) =>
     html`<div class="at-bilingual"><div class="panel" lang="en"><p class="at-lang" aria-hidden="true">English</p>${en}</div><div class="panel" lang="es"><p class="at-lang" aria-hidden="true">Español</p>${es}</div></div>`;
   return html`<div class="at-chapter prose">
+<section class="section note" aria-labelledby="family-resources-cta">
+<h2 id="family-resources-cta">Family Resources · <span lang="es">Recursos para familias</span></h2>
+<p>Grade-level conference sheets, what your child learns by subject, calm home routines, ready-to-send teacher messages, and your rights as a multilingual family. <span lang="es">Hojas de conferencia por grado, qué aprende su hijo o hija por materia, rutinas en casa, mensajes listos para el maestro y sus derechos.</span></p>
+<p class="btn-row"><a class="btn btn-primary" href="/access-guide/families/resources/">Family Resources · Recursos para familias</a> <a class="btn secondary" href="/access-guide/families/conference-guide/">Conference Reference Sheet · Hoja de conferencia</a></p>
+</section>
 <section class="section"><h2>What is the test? · <span lang="es">¿Qué es la prueba?</span></h2>
 ${two(
   html`<p>Every year, students who are learning English take a test called WIDA ACCESS. It checks listening, reading, speaking and writing in English for school. It is not a grade, and it does not decide if your child passes.</p>`,
@@ -85,12 +90,13 @@ ${two(
   html`<ul><li>Talk with your child every day, in your home language. Strong home language helps English.</li><li>Ask about school: "What did you learn? Why?"</li><li>Read together, in any language, for 15 minutes.</li><li>Practice together on this site. Nothing is recorded or sent.</li></ul>`,
   html`<ul><li>Hable con su hijo o hija todos los días en su idioma. Un idioma fuerte en casa ayuda con el inglés.</li><li>Pregunte por la escuela: "¿Qué aprendiste? ¿Por qué?"</li><li>Lean juntos 15 minutos, en cualquier idioma.</li><li>Practiquen juntos en este sitio. No se graba ni se envía nada.</li></ul>`,
 )}
-<p class="btn-row section"><a class="btn" href="/practice/">Practice together · Practicar juntos</a> <a class="btn secondary" href="/access-practice-lab/family-start">Family activities · Actividades para familias</a></p></section>
+<p class="btn-row section"><a class="btn" href="/practice/">Practice together · Practicar juntos</a> <a class="btn secondary" href="/access-guide/families/resources/">Family Resources · Recursos para familias</a> <a class="btn secondary" href="/access-practice-lab/family-start">Family activities · Actividades para familias</a></p></section>
 <section class="section"><h2>Questions to ask the teacher · <span lang="es">Preguntas para el maestro</span></h2>
 ${two(
   html`<ul><li>When is my child's test?</li><li>What are my child's strongest and weakest skills?</li><li>How can I help with the weakest skill?</li></ul>`,
   html`<ul><li>¿Cuándo es la prueba de mi hijo o hija?</li><li>¿Cuáles son sus destrezas más fuertes y más débiles?</li><li>¿Cómo puedo ayudar con la destreza más débil?</li></ul>`,
-)}</section>
+)}
+<p class="btn-row section"><a class="btn btn-primary" href="/access-guide/families/conference-guide/">Open printable Family–Teacher Conference Sheet · Abrir hoja para conferencias</a></p></section>
 <p class="muted">Spanish on this page is a draft awaiting review by a native speaker. <span lang="es">El español de esta página es un borrador pendiente de revisión.</span></p>
 ${onPageDisclaimer()}
 </div>`;

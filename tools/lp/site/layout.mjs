@@ -146,6 +146,7 @@ function footer() {
         ],
       ])}
       ${col("footer.families", "Families", [
+        ["/access-guide/families/resources/", "Family Resources", "footer.familyResources"],
         ["/access-guide/families/", "Guide for families", "footer.familyGuide"],
         ["/access-practice-lab/family-start", "Practice together", "footer.familyPractice"],
         ["/math/fluency-lab/family/", "Practice math together (K–8)", "footer.fluencyFamily"],
