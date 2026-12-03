@@ -363,6 +363,28 @@ export const UI = {
   },
   mapDone: { en: "done together", es: "hecha juntos" },
   mapNotYet: { en: "not yet", es: "todavía no" },
+  lessonsCount: { en: "{n} lessons", es: "{n} lecciones" },
+  pickPractice: { en: "Open practice", es: "Abrir práctica" },
+  lessonDonePill: { en: "Done together", es: "Hecha juntos" },
+  jumpLabel: { en: "Jump to a section", es: "Ir a una sección" },
+  jumpPlan: { en: "Tonight's plan", es: "Plan de hoy" },
+  jumpIdea: { en: "Big idea", es: "Idea clave" },
+  jumpExample: { en: "Example", es: "Ejemplo" },
+  jumpModel: { en: "Model", es: "Modelo" },
+  jumpWords: { en: "Words", es: "Palabras" },
+  jumpTry: { en: "Try together", es: "Intentar juntos" },
+  jumpTalk: { en: "Talk cards", es: "Conversar" },
+  vocabQuiz: { en: "Flashcard practice", es: "Práctica con tarjetas" },
+  vocabShowAll: { en: "Show all meanings", es: "Ver todos los significados" },
+  vocabQuizPrompt: {
+    en: "Say the meaning out loud first, then tap to check.",
+    es: "Digan el significado en voz alta y luego toquen para comprobar.",
+  },
+  vocabReveal: { en: "Show meaning", es: "Ver significado" },
+  vocabHide: { en: "Hide meaning", es: "Ocultar significado" },
+  vocabGotIt: { en: "Got it", es: "Lo sabemos" },
+  vocabMastered: { en: "{done} of {n} words practiced", es: "{done} de {n} palabras practicadas" },
+  vocabAllDone: { en: "Every word practiced!", es: "¡Todas las palabras practicadas!" },
 };
 
 export function t(key, lang, vars = {}) {

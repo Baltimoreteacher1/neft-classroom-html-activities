@@ -7,15 +7,22 @@
 
 const C = {
   navy: "#17324D",
+  navySoft: "#284B6E",
   teal: "#1FA6A2",
+  tealDeep: "#137673",
   tealSoft: "#BFE6E4",
   amber: "#F2C15B",
+  amberDeep: "#D89B2B",
   amberSoft: "#FBE7B5",
   paper: "#F7F4EC",
+  cream: "#FDFBF5",
   ink: "#24323F",
   wood: "#B9824F",
-  sky: "#DCEFF0",
-  grass: "#8CC9A0",
+  woodDark: "#8F5D33",
+  sky: "#D9ECEE",
+  skyWarm: "#F7E5C4",
+  grass: "#7BBF96",
+  grassDeep: "#4E946B",
   brick: "#C9785B",
   skins: ["#8D5524", "#C68642", "#E0AC69", "#5C3A21", "#F1C27D"],
 };
@@ -23,9 +30,15 @@ const C = {
 const svg = (w, h, title, body, cls = "ill") =>
   `<svg class="${cls}" viewBox="0 0 ${w} ${h}" ${title ? `role="img" aria-label="${title.replace(/"/g, "&quot;")}"` : 'aria-hidden="true" focusable="false"'} xmlns="http://www.w3.org/2000/svg">${title ? `<title>${title}</title>` : ""}${body}</svg>`;
 
-// A person, seated or standing, from simple rounded shapes.
-function person(x, y, skin, shirt, s = 1, hair = C.navy) {
-  return `<g class="ps"><g transform="translate(${x} ${y}) scale(${s})"><rect x="-16" y="0" width="32" height="44" rx="14" fill="${shirt}"/><circle cx="0" cy="-14" r="14" fill="${skin}"/><path d="M-14,-16 a14,14 0 0 1 28,0 q-14,-10 -28,0z" fill="${hair}"/><circle cx="-5" cy="-14" r="1.8" fill="${C.ink}"/><circle cx="5" cy="-14" r="1.8" fill="${C.ink}"/><path d="M-5,-8 q5,4 10,0" stroke="${C.ink}" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></g>`;
+// An expressive editorial storybook person with collar, sleeves, warm cheeks, and varied hair.
+function person(x, y, skin, shirt, s = 1, hair = C.navy, style = 0) {
+  const hairPath =
+    style === 1
+      ? `<circle cx="0" cy="-16" r="16" fill="${hair}"/><circle cx="-12" cy="-10" r="6" fill="${hair}"/><circle cx="12" cy="-10" r="6" fill="${hair}"/>`
+      : style === 2
+        ? `<path d="M-15,-14 a15,15 0 0 1 30,0 v10 q-6,-4 -15,-4 q-9,0 -15,4 z" fill="${hair}"/><circle cx="0" cy="-28" r="6" fill="${hair}"/>`
+        : `<path d="M-15,-15 a15,15 0 0 1 30,0 q-15,-9 -30,0 z" fill="${hair}"/>`;
+  return `<g class="ps"><g transform="translate(${x} ${y}) scale(${s})">${hairPath}<path d="M-18,12 q0,-14 18,-14 q18,0 18,14 v30 h-36 z" fill="${shirt}"/><path d="M-7,-1 q7,6 14,0" fill="none" stroke="${C.cream}" stroke-width="2.2" stroke-linecap="round"/><rect x="-4" y="-6" width="8" height="7" rx="3" fill="${skin}"/><circle cx="0" cy="-15" r="13.5" fill="${skin}"/><path d="M-13.5,-17 a13.5,13.5 0 0 1 27,0 q-13,-8 -27,0 z" fill="${hair}"/><circle cx="-7.5" cy="-11" r="2.2" fill="${C.brick}" opacity=".35"/><circle cx="7.5" cy="-11" r="2.2" fill="${C.brick}" opacity=".35"/><circle cx="-4.8" cy="-14.5" r="1.7" fill="${C.ink}"/><circle cx="4.8" cy="-14.5" r="1.7" fill="${C.ink}"/><path d="M-4.5,-9 q4.5,4.2 9,0" stroke="${C.ink}" stroke-width="1.7" fill="none" stroke-linecap="round"/></g></g>`;
 }
 
 const SCENES = {
@@ -33,49 +46,49 @@ const SCENES = {
     en: "A family cooking together in a kitchen",
     es: "Una familia cocinando junta en la cocina",
     body: () =>
-      `<rect width="320" height="160" fill="${C.paper}"/><rect y="104" width="320" height="56" fill="${C.wood}"/><rect x="20" y="24" width="70" height="50" rx="8" fill="${C.sky}"/><rect x="200" y="70" width="90" height="34" rx="6" fill="${C.teal}"/><circle cx="225" cy="70" r="10" fill="${C.navy}"/><circle cx="262" cy="70" r="10" fill="${C.navy}"/><rect x="130" y="84" width="46" height="20" rx="6" fill="${C.amber}"/>${person(120, 60, C.skins[0], C.navy)}${person(170, 66, C.skins[2], C.teal, 0.8)}`,
+      `<rect width="320" height="160" fill="${C.cream}"/><rect width="320" height="106" fill="${C.paper}"/><path d="M0 36h320M0 70h320" stroke="${C.amberSoft}" stroke-width="1.2"/><rect x="18" y="16" width="76" height="58" rx="8" fill="${C.sky}" stroke="${C.wood}" stroke-width="3"/><path d="M56 16v58M18 45h76" stroke="${C.cream}" stroke-width="2.5"/><circle cx="74" cy="30" r="8" fill="${C.amber}" opacity=".9"/><rect x="196" y="64" width="102" height="42" rx="8" fill="${C.teal}"/><rect x="206" y="74" width="82" height="22" rx="4" fill="${C.tealDeep}" opacity=".35"/><circle cx="226" cy="64" r="11" fill="${C.navy}"/><circle cx="268" cy="64" r="11" fill="${C.navy}"/><rect x="256" y="42" width="24" height="22" rx="4" fill="${C.amber}"/><path d="M262 36q3-5 0-9M272 36q3-5 0-9" stroke="${C.tealSoft}" stroke-width="2" fill="none" stroke-linecap="round"/>${person(118, 66, C.skins[0], C.navy, 0.96, C.ink, 2)}${person(172, 74, C.skins[2], C.teal, 0.78, C.navy, 1)}<rect y="106" width="320" height="10" fill="${C.woodDark}"/><rect y="116" width="320" height="44" fill="${C.wood}"/><rect x="122" y="88" width="52" height="18" rx="6" fill="${C.amber}" stroke="${C.navy}" stroke-width="1.6"/><path d="M132 97h32" stroke="${C.cream}" stroke-width="2" stroke-linecap="round"/>`,
   },
   store: {
     en: "A corner store counter with prices",
     es: "El mostrador de una tienda de la esquina con precios",
     body: () =>
-      `<rect width="320" height="160" fill="${C.paper}"/><rect x="0" y="0" width="320" height="26" fill="${C.teal}"/><path d="M0,26 h320 l-10,14 h-300z" fill="${C.amber}"/><rect x="24" y="50" width="120" height="70" rx="6" fill="${C.tealSoft}"/>${[0, 1, 2].map((i) => `<rect x="${34 + i * 36}" y="${60}" width="26" height="24" rx="4" fill="${[C.amber, C.brick, C.navy][i]}"/><rect x="${34 + i * 36}" y="${90}" width="26" height="22" rx="4" fill="${[C.navy, C.amber, C.brick][i]}"/>`).join("")}<rect x="170" y="98" width="140" height="62" fill="${C.wood}"/><rect x="236" y="70" width="44" height="28" rx="4" fill="${C.navy}"/><rect x="242" y="76" width="32" height="12" rx="2" fill="${C.teal}"/>${person(200, 64, C.skins[3], C.amber)}`,
+      `<rect width="320" height="160" fill="${C.cream}"/><rect width="320" height="24" fill="${C.tealDeep}"/><path d="M0 24h320l-8 14H8z" fill="${C.amber}"/><g opacity=".28">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<rect x="${12 + i * 44}" y="24" width="22" height="14" fill="${C.brick}"/>`).join("")}</g><rect x="20" y="48" width="128" height="72" rx="8" fill="${C.tealSoft}" stroke="${C.tealDeep}" stroke-width="1.5"/>${[0, 1, 2].map((i) => `<rect x="${30 + i * 38}" y="58" width="28" height="24" rx="5" fill="${[C.amber, C.brick, C.navy][i]}"/><rect x="${30 + i * 38}" y="88" width="28" height="24" rx="5" fill="${[C.navy, C.amber, C.teal][i]}"/>`).join("")}${person(202, 68, C.skins[3], C.amber, 0.94, C.ink, 1)}<rect x="164" y="102" width="156" height="10" fill="${C.woodDark}"/><rect x="164" y="112" width="156" height="48" fill="${C.wood}"/><rect x="234" y="72" width="52" height="30" rx="6" fill="${C.navy}"/><rect x="242" y="78" width="36" height="13" rx="3" fill="${C.tealSoft}"/><text x="260" y="88" fill="${C.navy}" font-size="9" font-weight="700" font-family="sans-serif" text-anchor="middle">$4.50</text>`,
   },
   bus: {
     en: "A city bus at a stop",
     es: "Un autobús de la ciudad en una parada",
     body: () =>
-      `<rect width="320" height="160" fill="${C.sky}"/><rect y="124" width="320" height="36" fill="#9FA9B0"/><rect x="40" y="52" width="210" height="72" rx="14" fill="${C.teal}"/><rect x="40" y="98" width="210" height="10" fill="${C.amber}"/>${[0, 1, 2, 3].map((i) => `<rect x="${56 + i * 46}" y="62" width="36" height="28" rx="4" fill="${C.paper}"/>`).join("")}<circle cx="80" cy="126" r="13" fill="${C.navy}"/><circle cx="212" cy="126" r="13" fill="${C.navy}"/><rect x="276" y="40" width="6" height="84" fill="${C.navy}"/><rect x="262" y="34" width="34" height="22" rx="4" fill="${C.amber}"/>${person(296, 86, C.skins[1], C.navy, 0.8)}`,
+      `<rect width="320" height="160" fill="${C.sky}"/><circle cx="52" cy="30" r="14" fill="${C.amberSoft}"/><rect x="18" y="44" width="44" height="80" rx="4" fill="${C.tealSoft}"/><rect x="74" y="34" width="56" height="90" rx="4" fill="${C.paper}"/><rect x="210" y="40" width="52" height="84" rx="4" fill="${C.tealSoft}"/><rect y="124" width="320" height="36" fill="#8C99A3"/><path d="M16 142h38M86 142h38M156 142h38M226 142h38" stroke="${C.amber}" stroke-width="3" stroke-linecap="round"/><rect x="36" y="54" width="214" height="70" rx="14" fill="${C.teal}" stroke="${C.navy}" stroke-width="2"/><rect x="36" y="98" width="214" height="11" fill="${C.amber}"/>${[0, 1, 2, 3].map((i) => `<rect x="${52 + i * 47}" y="64" width="38" height="27" rx="5" fill="${C.cream}"/>`).join("")}<circle cx="80" cy="126" r="14" fill="${C.navy}"/><circle cx="80" cy="126" r="6" fill="${C.paper}"/><circle cx="212" cy="126" r="14" fill="${C.navy}"/><circle cx="212" cy="126" r="6" fill="${C.paper}"/><rect x="276" y="40" width="6" height="84" fill="${C.navy}"/><rect x="262" y="34" width="34" height="22" rx="5" fill="${C.amber}" stroke="${C.navy}" stroke-width="1.5"/>${person(296, 86, C.skins[1], C.navy, 0.78, C.ink, 0)}`,
   },
   ballfield: {
     en: "A baseball field with a scoreboard",
     es: "Un campo de béisbol con un marcador",
     body: () =>
-      `<rect width="320" height="160" fill="${C.sky}"/><path d="M0,160 L160,70 L320,160z" fill="${C.grass}"/><path d="M110,160 L160,118 L210,160z" fill="${C.wood}"/><rect x="200" y="14" width="100" height="50" rx="6" fill="${C.navy}"/><text x="250" y="46" fill="${C.amber}" font-size="22" font-family="sans-serif" text-anchor="middle">7 – 4</text>${person(70, 112, C.skins[4], C.teal, 0.8)}<circle cx="160" cy="118" r="5" fill="${C.paper}"/>`,
+      `<rect width="320" height="160" fill="${C.sky}"/><circle cx="62" cy="34" r="16" fill="${C.amberSoft}"/><path d="M0 160L160 66L320 160z" fill="${C.grass}"/><path d="M0 160L160 88L320 160z" fill="${C.grassDeep}" opacity=".22"/><path d="M108 160L160 114L212 160z" fill="${C.wood}"/><path d="M120 160L160 124L200 160" fill="none" stroke="${C.cream}" stroke-width="2.2"/><rect x="196" y="14" width="108" height="54" rx="8" fill="${C.navy}" stroke="${C.amber}" stroke-width="2"/><text x="250" y="31" fill="${C.tealSoft}" font-size="8.5" font-weight="700" font-family="sans-serif" text-anchor="middle">HOME · GUEST</text><text x="250" y="54" fill="${C.amber}" font-size="22" font-weight="700" font-family="sans-serif" text-anchor="middle">7 – 4</text>${person(74, 112, C.skins[4], C.teal, 0.8, C.navy, 0)}<circle cx="160" cy="116" r="5" fill="${C.cream}" stroke="${C.brick}" stroke-width="1.2"/>`,
   },
   park: {
     en: "A city park with trees and a path",
     es: "Un parque de la ciudad con árboles y un camino",
     body: () =>
-      `<rect width="320" height="160" fill="${C.sky}"/><rect y="110" width="320" height="50" fill="${C.grass}"/><path d="M120,160 q40,-40 140,-50" stroke="${C.amberSoft}" stroke-width="18" fill="none"/>${[40, 230, 290].map((x) => `<rect x="${x - 4}" y="80" width="8" height="34" fill="${C.wood}"/><circle cx="${x}" cy="72" r="24" fill="${C.teal}"/>`).join("")}<rect x="140" y="20" width="70" height="40" rx="20" fill="${C.amber}"/>${person(110, 100, C.skins[0], C.amber, 0.8)}${person(150, 104, C.skins[2], C.navy, 0.6)}`,
+      `<rect width="320" height="160" fill="${C.sky}"/><circle cx="176" cy="36" r="20" fill="${C.amber}" opacity=".85"/><path d="M0 112q80-18 160-6t160-4v58H0z" fill="${C.grass}"/><path d="M114 160q44-40 154-50" stroke="${C.amberSoft}" stroke-width="20" fill="none" stroke-linecap="round"/>${[42, 232, 288].map((x, idx) => `<rect x="${x - 4}" y="78" width="8" height="36" rx="2" fill="${C.woodDark}"/><circle cx="${x}" cy="68" r="${idx === 1 ? 26 : 22}" fill="${idx === 1 ? C.teal : C.grassDeep}"/><circle cx="${x - 8}" cy="62" r="10" fill="${C.tealSoft}" opacity=".28"/>`).join("")}${person(110, 100, C.skins[0], C.amber, 0.82, C.ink, 2)}${person(152, 104, C.skins[2], C.navy, 0.66, C.ink, 1)}`,
   },
   harbor: {
     en: "A harbor with a water taxi",
     es: "Un puerto con un taxi acuático",
     body: () =>
-      `<rect width="320" height="160" fill="${C.sky}"/><rect y="100" width="320" height="60" fill="${C.teal}"/>${[0, 1, 2].map((i) => `<path d="M${i * 120},120 q30,-8 60,0 t60,0" stroke="${C.tealSoft}" stroke-width="4" fill="none"/>`).join("")}<path d="M90,96 h120 l-14,22 h-92z" fill="${C.paper}"/><rect x="118" y="78" width="64" height="20" rx="4" fill="${C.navy}"/><rect x="0" y="40" width="40" height="60" fill="${C.brick}"/><rect x="40" y="56" width="30" height="44" fill="${C.amber}"/><rect x="250" y="30" width="50" height="70" fill="${C.navy}"/>`,
+      `<rect width="320" height="160" fill="${C.skyWarm}"/><rect width="320" height="100" fill="${C.sky}" opacity=".78"/><rect x="0" y="40" width="44" height="60" fill="${C.brick}"/><rect x="44" y="54" width="32" height="46" fill="${C.amber}"/><rect x="246" y="28" width="54" height="72" fill="${C.navy}"/><rect x="256" y="40" width="10" height="12" rx="2" fill="${C.amberSoft}"/><rect x="274" y="40" width="10" height="12" rx="2" fill="${C.amberSoft}"/><rect y="100" width="320" height="60" fill="${C.tealDeep}"/><rect y="100" width="320" height="18" fill="${C.teal}"/>${[0, 1, 2].map((i) => `<path d="M${i * 120} 124q30-7 60 0t60 0M${i * 120 + 20} 142q30-6 60 0t60 0" stroke="${C.tealSoft}" stroke-width="3" fill="none" opacity=".65"/>`).join("")}<path d="M88 96h128l-16 22H104z" fill="${C.cream}" stroke="${C.navy}" stroke-width="1.8"/><rect x="116" y="76" width="68" height="20" rx="5" fill="${C.navy}"/><rect x="124" y="81" width="18" height="10" rx="2" fill="${C.amber}"/><rect x="150" y="81" width="24" height="10" rx="2" fill="${C.tealSoft}"/>`,
   },
   classroom: {
     en: "A classroom table with notebooks",
     es: "Una mesa del salón con cuadernos",
     body: () =>
-      `<rect width="320" height="160" fill="${C.paper}"/><rect x="30" y="16" width="160" height="70" rx="6" fill="${C.navy}"/><text x="110" y="58" fill="${C.paper}" font-size="22" font-family="sans-serif" text-anchor="middle">3x + 2x</text><rect y="116" width="320" height="44" fill="${C.wood}"/><rect x="200" y="100" width="54" height="16" rx="2" fill="${C.teal}"/><rect x="258" y="104" width="44" height="12" rx="2" fill="${C.amber}"/>${person(230, 70, C.skins[3], C.teal, 0.8)}`,
+      `<rect width="320" height="160" fill="${C.paper}"/><rect x="24" y="14" width="172" height="76" rx="8" fill="${C.navy}" stroke="${C.wood}" stroke-width="4"/><text x="110" y="48" fill="${C.amber}" font-size="13" font-weight="700" font-family="sans-serif" text-anchor="middle">Grade 6 Math</text><text x="110" y="72" fill="${C.cream}" font-size="22" font-weight="700" font-family="sans-serif" text-anchor="middle">3x + 2x = 5x</text>${person(236, 72, C.skins[3], C.teal, 0.84, C.ink, 1)}<rect y="114" width="320" height="10" fill="${C.woodDark}"/><rect y="124" width="320" height="36" fill="${C.wood}"/><rect x="194" y="98" width="56" height="16" rx="3" fill="${C.tealDeep}"/><rect x="200" y="102" width="44" height="8" rx="2" fill="${C.cream}"/><rect x="256" y="102" width="46" height="12" rx="3" fill="${C.amber}"/>`,
   },
   home: {
     en: "A family at a kitchen table doing homework together",
     es: "Una familia en la mesa haciendo la tarea junta",
     body: () =>
-      `<rect width="320" height="160" fill="${C.amberSoft}"/><rect x="220" y="20" width="70" height="56" rx="6" fill="${C.sky}"/><rect y="112" width="320" height="48" fill="${C.wood}"/><rect x="120" y="100" width="80" height="12" rx="2" fill="${C.paper}"/>${person(90, 70, C.skins[1], C.navy)}${person(160, 76, C.skins[0], C.teal, 0.75)}${person(232, 72, C.skins[2], C.amber, 0.9, "#5C3A21")}`,
+      `<rect width="320" height="160" fill="${C.amberSoft}"/><rect width="320" height="114" fill="${C.skyWarm}"/><path d="M160 0l74 114H86z" fill="${C.cream}" opacity=".32"/><rect x="22" y="16" width="58" height="54" rx="7" fill="${C.paper}" stroke="${C.wood}" stroke-width="2.5"/><rect x="30" y="26" width="12" height="32" rx="2" fill="${C.teal}"/><rect x="44" y="30" width="10" height="28" rx="2" fill="${C.brick}"/><rect x="56" y="24" width="12" height="34" rx="2" fill="${C.navy}"/><rect x="224" y="16" width="76" height="58" rx="8" fill="${C.sky}" stroke="${C.wood}" stroke-width="3"/><path d="M262 16v58M224 45h76" stroke="${C.cream}" stroke-width="2.5"/><circle cx="280" cy="30" r="8" fill="${C.amber}"/><path d="M160 0v14" stroke="${C.navy}" stroke-width="2.5"/><path d="M138 28h44l-8-14h-28z" fill="${C.tealDeep}"/><ellipse cx="160" cy="29" rx="16" ry="3.5" fill="${C.amber}"/>${person(92, 74, C.skins[1], C.navy, 0.96, C.ink, 2)}${person(160, 82, C.skins[0], C.teal, 0.78, C.ink, 1)}${person(230, 76, C.skins[2], C.brick, 0.9, "#5C3A21", 0)}<rect y="114" width="320" height="10" fill="${C.woodDark}"/><rect y="124" width="320" height="36" fill="${C.wood}"/><rect x="116" y="100" width="88" height="14" rx="4" fill="${C.cream}" stroke="${C.navy}" stroke-width="1.6"/><path d="M160 100v14M126 107h24M170 107h24" stroke="${C.tealDeep}" stroke-width="1.8" stroke-linecap="round"/><rect x="52" y="96" width="18" height="18" rx="4" fill="${C.amber}" stroke="${C.navy}" stroke-width="1.5"/><path d="M70 101q6 0 6 5t-6 5" fill="none" stroke="${C.navy}" stroke-width="1.6"/>`,
   },
 };
 
@@ -148,7 +161,7 @@ export function unitArt(n, title = null) {
     320,
     160,
     title,
-    `${sc.body()}<g transform="translate(0 0)"><rect x="236" y="8" width="76" height="72" rx="16" fill="${C.paper}" opacity=".92"/><g class="motif">${(UNIT_MOTIF[n] || UNIT_MOTIF[10])(274)}</g></g>`,
+    `${sc.body()}<g transform="translate(0 0)"><rect x="234" y="8" width="78" height="74" rx="18" fill="${C.cream}" stroke="${C.navy}" stroke-width="2" opacity=".96"/><g class="motif">${(UNIT_MOTIF[n] || UNIT_MOTIF[10])(273)}</g></g>`,
     "ill ill-unit",
   );
 }
@@ -211,6 +224,9 @@ const ICON = {
   warm: "M12 20a6 6 0 01-6-6c0-4 6-10 6-10s6 6 6 10a6 6 0 01-6 6z",
   build: "M4 20h16M6 20v-6h4v6M10 20V9h4v11M14 20v-8h4v8",
   stretch: "M4 18l6-8 4 4 6-10M14 4h6v6",
+  cards:
+    "M4 7a2 2 0 012-2h9a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2zM17 9h1a2 2 0 012 2v8a2 2 0 01-2 2h-8a2 2 0 01-2-2v-1",
+  compass: "M12 21a9 9 0 100-18 9 9 0 000 18zM16 8l-2 6-6 2 2-6z",
 };
 export function icon(name, cls = "") {
   const d = ICON[name] || ICON.star;

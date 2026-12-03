@@ -371,6 +371,81 @@ function paintUnitPaths() {
     const done = lids.filter(lessonDone).length;
     m.innerHTML = `<span class="map-bar" aria-hidden="true"><span style="transform:scaleX(${lids.length ? done / lids.length : 0})"></span></span>${bi("mapMeter", "span", { done, n: lids.length })}`;
   }
+  for (const pill of pdoc.querySelectorAll("[data-lesson-done]")) {
+    pill.hidden = !lessonDone(pill.dataset.lessonDone);
+  }
+}
+
+// ---- interactive vocabulary flashcard studio -------------------------------------------------------
+function initVocabQuiz() {
+  const deck = pdoc.querySelector("[data-vocab-deck]");
+  if (!deck) return;
+  const words = [...deck.querySelectorAll(".word[data-word-idx]")];
+  if (!words.length) return;
+  const VKEY = `ewl_pfa_${RT.LESSON}_vocab`;
+  const saved = RT.storage.get(VKEY, null);
+  const mastered = new Set(Array.isArray(saved) ? saved : []);
+  const bar = deck.previousElementSibling;
+  const modeBtn = bar?.querySelector("[data-vocab-mode]");
+  const meter = bar?.querySelector("[data-vocab-meter]");
+  let quizOn = false;
+
+  function paintVocab(celebrate = false) {
+    deck.classList.toggle("is-quiz", quizOn);
+    if (modeBtn) {
+      modeBtn.setAttribute("aria-pressed", String(quizOn));
+      const lbl = modeBtn.querySelector(".lbl");
+      if (lbl) lbl.innerHTML = bi(quizOn ? "vocabShowAll" : "vocabQuiz");
+    }
+    words.forEach((card, idx) => {
+      const got = mastered.has(idx);
+      card.classList.toggle("is-mastered", got);
+      const gotBtn = card.querySelector("[data-vocab-got]");
+      if (gotBtn) gotBtn.setAttribute("aria-pressed", String(got));
+      const flipBtn = card.querySelector("[data-vocab-flip]");
+      if (flipBtn) {
+        flipBtn.hidden = !quizOn;
+        const rev = card.classList.contains("is-revealed");
+        const lbl = flipBtn.querySelector(".lbl");
+        if (lbl) lbl.innerHTML = bi(rev ? "vocabHide" : "vocabReveal");
+      }
+    });
+    if (meter) {
+      const done = mastered.size;
+      const all = done === words.length;
+      meter.innerHTML = all
+        ? bi("vocabAllDone")
+        : bi("vocabMastered", "span", { done, n: words.length });
+      if (all && celebrate && !RT.reduced()) RT.confetti(deck.closest(".section") || deck);
+    }
+  }
+
+  modeBtn?.addEventListener("click", () => {
+    quizOn = !quizOn;
+    if (quizOn) words.forEach((c) => c.classList.remove("is-revealed"));
+    paintVocab();
+  });
+
+  deck.addEventListener("click", (e) => {
+    const flip = e.target.closest("[data-vocab-flip]");
+    if (flip) {
+      const card = flip.closest(".word");
+      card.classList.toggle("is-revealed");
+      paintVocab();
+      return;
+    }
+    const got = e.target.closest("[data-vocab-got]");
+    if (got) {
+      const idx = Number(got.dataset.vocabGot);
+      const added = !mastered.has(idx);
+      if (added) mastered.add(idx);
+      else mastered.delete(idx);
+      RT.storage.set(VKEY, [...mastered]);
+      paintVocab(added);
+    }
+  });
+
+  paintVocab();
 }
 
 // ---- boot ------------------------------------------------------------------------------------------
@@ -388,6 +463,7 @@ function premiumBoot() {
   });
   paintPlan();
   paintTried();
+  initVocabQuiz();
   for (const ul of pdoc.querySelectorAll("ul[data-deck]")) initDeck(ul);
   paintUnitPaths();
   pdoc.addEventListener("animationend", (e) => {

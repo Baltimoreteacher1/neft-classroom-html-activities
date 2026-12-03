@@ -63,10 +63,15 @@ function hmRenderPicker(d) {
     .map(Number)
     .sort((a, b) => a - b);
   const unitSel = `<label for="pick-unit">${bi("pickUnit")}</label><select id="pick-unit"></select>`;
-  host.innerHTML = `<div class="picker-row">${unitSel}<label for="pick-lesson">${bi("pickLesson")}</label><select id="pick-lesson"></select><a class="btn primary" id="pick-go" href="#">${bi("pickGo")}</a></div>`;
+  host.innerHTML = `<div class="picker-row">${unitSel}<label for="pick-lesson">${bi("pickLesson")}</label><select id="pick-lesson"></select><a class="btn primary" id="pick-go" href="#">${bi("pickGo")}</a><a class="btn quiet" id="pick-practice" href="#">${bi("pickPractice")}</a></div>`;
   const uSel = host.querySelector("#pick-unit");
   const lSel = host.querySelector("#pick-lesson");
   const go = host.querySelector("#pick-go");
+  const goPractice = host.querySelector("#pick-practice");
+  const syncLinks = () => {
+    go.href = hmHref(lSel.value);
+    goPractice.href = `/lessons/${h(lSel.value)}/practice`;
+  };
   const fill = () => {
     const keep = uSel.value || String(units[0]);
     const word = runtime.lang() === "es" ? "Unidad" : "Unit";
@@ -77,10 +82,10 @@ function hmRenderPicker(d) {
         ([id, t]) => `<option value="${h(id)}">${h(id)} · ${h(t[runtime.lang()] ?? t.en)}</option>`,
       )
       .join("");
-    go.href = hmHref(lSel.value);
+    syncLinks();
   };
   uSel.addEventListener("change", fill);
-  lSel.addEventListener("change", () => (go.href = hmHref(lSel.value)));
+  lSel.addEventListener("change", syncLinks);
   hdoc.addEventListener("click", (e) => e.target.closest("[data-set-lang]") && fill());
   fill();
 }
