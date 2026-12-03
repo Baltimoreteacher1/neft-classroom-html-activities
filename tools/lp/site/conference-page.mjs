@@ -67,7 +67,7 @@ const stepper = () => html`<nav class="fr-stepper no-print" aria-label="Conferen
   ${STEPS.map(
     (s) => html`<button type="button" class="fr-stepper-btn" data-fr-step-btn="${s.n}" aria-current="${s.n === 1 ? "step" : "false"}">
       <span class="fr-stepper-ico" aria-hidden="true">${ico(s.icon, "fr-ico")}</span>
-      <span class="fr-stepper-label"><span class="fr-stepper-num">${s.n}</span>${bi(s.label)}${s.counter ? html` <span class="fr-count">(<span ${raw(s.counter)}>0</span>)</span>` : ""}</span>
+      <span class="fr-stepper-label">${bi(s.label)}${s.counter ? html` <span class="fr-count">(<span ${raw(s.counter)}>0</span>)</span>` : ""}</span>
     </button>`,
   )}
 </nav>`;

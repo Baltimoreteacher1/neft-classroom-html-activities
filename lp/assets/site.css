@@ -5692,21 +5692,6 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
 .fr-stepper-label {
   display: block;
 }
-.fr-stepper-num {
-  display: inline-grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  margin-right: 0.45rem;
-  border-radius: 50%;
-  background: var(--teal-tint);
-  color: var(--navy);
-  font-size: var(--fs-xs);
-  font-weight: 800;
-}
-.fr-stepper-btn[aria-current="step"] .fr-stepper-num {
-  background: var(--amber);
-}
 .fr-conf-root[data-fr-step="1"]
   [data-fr-step-pane]:not([data-fr-step-pane="1"]),
 .fr-conf-root[data-fr-step="2"]
@@ -6004,7 +5989,16 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
   color: var(--teal-ink);
 }
 .fr-talk-done {
-  display: none;
+  grid-column: 2;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+.fr-talk-card.is-done .fr-talk-done {
+  color: var(--teal-ink);
+}
+.fr-talk-card.is-done .fr-talk-done::before {
+  content: "✓ ";
 }
 .fr-child-card {
   display: grid;
