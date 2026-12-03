@@ -19,6 +19,25 @@ function powerPicture(a, b, c, result, lang, width) {
   return svg(body, `${result.equation}. ${result.note}`, `0 0 ${width} ${height}`);
 }
 
+/** A semantic value table paired with the ratio-railway graph; both are derived from one model state. */
+function linkedRatioTable(model, values, lang) {
+  if (model.kind !== 'growth' || model.mode !== 'ratio-graph') return '';
+  const [rate, start, activeX] = values;
+  const maxX = Math.max(6, activeX);
+  const spanish = lang === 'es';
+  const caption = spanish
+    ? 'La tabla y la gráfica muestran la misma relación.'
+    : 'The table and graph show the same relationship.';
+  const xLabel = spanish ? 'Vagones (x)' : 'Carriages (x)';
+  const yLabel = spanish ? 'Pasajeros (y)' : 'Passengers (y)';
+  const activeLabel = spanish ? 'vagones seleccionados' : 'selected carriages';
+  const rows = Array.from({ length: maxX + 1 }, (_, x) => {
+    const active = x === activeX;
+    return `<tr${active ? ' class="is-current"' : ''}${active ? ' aria-current="true"' : ''}><th scope="row">${x}</th><td>${rate * x + start}</td>${active ? `<td class="table-state">${activeLabel}</td>` : '<td></td>'}</tr>`;
+  }).join('');
+  return `<table class="linked-ratio-table"${spanish ? ' lang="es"' : ''}><caption>${caption}</caption><thead><tr><th scope="col">${xLabel}</th><th scope="col">${yLabel}</th><th scope="col"><span class="visually-hidden">${spanish ? 'Estado' : 'State'}</span></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
 export function visual(model, values, result, lang = 'en', width = 400) {
   const plug = registered(model);
   if (plug) return svg(plug.visual(values, result, model), `${result.equation}. ${result.note}`, plug.viewBox || '0 0 600 300');
@@ -118,6 +137,7 @@ export function visual(model, values, result, lang = 'en', width = 400) {
       body += text(300, 288, 'Square-pyramid net · 1 square + 4 triangles');
       return svg(body, `${result.equation}. ${result.note}`);
     }
+
     // Net is proportional: the central row alternates L×H and W×H faces.
     const scale = Math.min(500 / (2 * a + 2 * b), 225 / (c + 2 * b));
     const left = (600 - (2 * a + 2 * b) * scale) / 2, top = 24 + b * scale;
@@ -179,7 +199,7 @@ export function mountModel(host, model, { initial = model.values, free = null, o
   const nameEs = (field, i) => labels?.controls?.[i]?.es || field.labelEs || esLabel(field.label);
   const labelHtml = (field, i) => `${esc(nameEn(field, i))}${spanish() && nameEs(field, i) ? `<span class="es-line" lang="es">${esc(nameEs(field, i))}</span>` : ''}`;
   const lockedNote = free !== null ? `<p class="model-locked" id="${prefix}-locked">${esc(`Only “${nameEn(fields[free], free)}” can change in this task.`)}${spanish() ? `<span class="es-line" lang="es">${esc(`En esta tarea solo puede cambiar “${nameEs(fields[free], free) || nameEn(fields[free], free)}”.`)}</span>` : ''}</p>` : '';
-  host.innerHTML = `<div class="model-workspace"><div class="model-picture"></div><div class="model-controls">${lockedNote}${fields.map((field, i) => field.label === 'Unused' ? '' : `<label for="${prefix}-${i}">${labelHtml(field, i)}<input id="${prefix}-${i}" data-control="${i}" type="number" min="${field.min}" max="${field.max}" step="${field.step}" value="${values[i]}" ${field.min === field.max || free !== null && free !== i ? `readonly aria-describedby="${prefix}-locked"` : ''}></label>`).join('')}${model.kind === 'inequality' ? `<label for="${prefix}-symbol">Rule<select id="${prefix}-symbol" data-symbol><option value=">=">At least (≥)</option><option value=">">More than (&gt;)</option><option value="<=">At most (≤)</option><option value="<">Less than (&lt;)</option></select></label>` : ''}<button type="button" class="quiet" data-reset>${spanish() ? 'Reset model<span class="es-line" lang="es">Reiniciar el modelo</span>' : 'Reset model'}</button></div></div><p class="model-error" id="${prefix}-err" role="status"></p><div class="model-readout" aria-live="polite" aria-atomic="true"></div>`;
+  host.innerHTML = `<div class="model-workspace"><div class="model-picture"></div><div class="model-controls">${lockedNote}${fields.map((field, i) => field.label === 'Unused' ? '' : `<label for="${prefix}-${i}">${labelHtml(field, i)}<input id="${prefix}-${i}" data-control="${i}" type="number" min="${field.min}" max="${field.max}" step="${field.step}" value="${values[i]}" ${field.min === field.max || free !== null && free !== i ? `readonly aria-describedby="${prefix}-locked"` : ''}></label>`).join('')}${model.kind === 'inequality' ? `<label for="${prefix}-symbol">Rule<select id="${prefix}-symbol" data-symbol><option value=">=">At least (≥)</option><option value=">">More than (&gt;)</option><option value="<=">At most (≤)</option><option value="<">Less than (&lt;)</option></select></label>` : ''}<button type="button" class="quiet" data-reset>${spanish() ? 'Reset model<span class="es-line" lang="es">Reiniciar el modelo</span>' : 'Reset model'}</button></div></div><p class="model-error" id="${prefix}-err" role="status"></p><div class="model-readout" aria-live="polite" aria-atomic="true"></div><div class="model-table-slot"></div>`;
   const lensView = lens ? mountLens(host, model, { lang, prefix: `${prefix}-lens` }) : null;
   let shown = null;
   // a lesson-specific motion figure (shared/motion/figures) rides under the picture, drawn from the same values; loaded only where one exists
@@ -195,6 +215,7 @@ export function mountModel(host, model, { initial = model.values, free = null, o
     picture.innerHTML = visual(model, values, r, spanish() ? 'es' : 'en', drawWidth(picture));
     if (model.kind === 'power') { enterLatest(picture, shown, values); shown = [...values]; }
     host.querySelector('.model-readout').innerHTML = `<strong>${esc(r.equation)}</strong><p>${esc(r.note)}</p>`;
+    host.querySelector('.model-table-slot').innerHTML = linkedRatioTable(model, values, lang());
     figureView?.update({ values: [...values], lang: spanish() ? 'es' : 'en' });
     lensView?.update([...values], r);
     onChange([...values], r); return r;
