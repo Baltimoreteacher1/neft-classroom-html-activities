@@ -3,7 +3,9 @@
 // place that says which hostnames those are and which paths the lab host serves.
 //
 // Everything outside the lab's own surface (lessons, curriculum, teacher tools) lives on eduwonderlab.com, so
-// the lab host redirects it there instead of serving a duplicate of the whole site. The Teacher Hub (/access-teacher/)
+// the lab host redirects it there instead of serving a duplicate of the whole site. The one exception is the
+// teacher tools that keep their data in the browser: access-teacher/tools-catalog.js names them, the Teacher Hub's
+// "Teacher tools" tab lists them, and only those exact folders are served here (Joel, 2026-12-03). The Teacher Hub (/access-teacher/)
 // IS served here, with no password (LAB_HOST_OPEN), so a teacher can run a class on thelanguagepage.com: its Class panel is
 // backed by /api/class, which lives on this origin next to the students' progress. Its browser-local panels (rosters
 // and typed scores) are per origin, as before. The WIDA Data Studio (/access-teacher/predictive/) is served here
@@ -13,6 +15,7 @@
 // here. Student progress lives in each origin's localStorage and does not cross origins, so the old origin must
 // keep serving the lab until students have moved their progress (docs/language-page-migration.md).
 
+import { isLpToolPath } from "../../access-teacher/tools-catalog.js";
 import { STUDIO_APP_PAGES } from "../../access-practice-lab/src/studio-app.js";
 import { STUDIOS, studioFor, studioPath } from "../../access-practice-lab/src/studios.js";
 import { alternates } from "../../lp/assets/lang.js";
@@ -217,6 +220,9 @@ const servesOnLabHost = (pathname) => {
     // The front layer's clean URLs, answered by functions/_lib/lp-front.js on this host only.
     isFrontPath(p) ||
     isHubPath(p) ||
+    // Only the catalog's "lp" tools; every other /teacher-tools/ path (NeftOS, dashboards, key-gated tools) still
+    // goes to eduwonderlab.com. LAB_HOST_OPEN would otherwise make an unlisted teacher page public here.
+    isLpToolPath(p) ||
     Boolean(studioFor(p))
   );
 };
@@ -446,7 +452,20 @@ export function mathAtlasHtml(html, pathname) {
     .replace("</head>", `${links}</head>`);
 }
 
+/**
+ * A teacher tool served here gets one script that adds a "Back to Teacher Hub" bar and points its links at the
+ * Teacher Hub or at eduwonderlab.com where a tool lives there (assets/lp-tool-bridge.js). Other hosts never run this.
+ */
+export function toolBridgeHtml(html, pathname) {
+  if (!isLpToolPath(pathname) || html.includes("lp-tool-bridge")) return html;
+  const tag = `<script type="module" src="/assets/lp-tool-bridge.js?v=${TOOL_BRIDGE_VERSION}"></script>\n`;
+  return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${tag}</body>`) : `${html}\n${tag}`;
+}
+/** Short sha256 of assets/lp-tool-bridge.js; functions/lp-teacher-tools.test.mjs fails when it is stale. */
+export const TOOL_BRIDGE_VERSION = "30d7757c";
+
 export function brandLabHtml(html, pathname) {
+  if (isLpToolPath(pathname)) return toolBridgeHtml(html, pathname);
   // Front-layer pages carry their own title, canonical and share tags (tools/lp/site/layout.mjs).
   if (html.includes('<meta name="lp-front"')) return mathAtlasHtml(html, pathname);
   const studio = studioFor(pathname);

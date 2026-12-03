@@ -1394,3 +1394,116 @@ body.th-body .lab-main {
 #thUtilityDock details:not([open]) #udWheelGroup text {
   display: none;
 }
+
+/* ── Teacher tools tab (tools-directory.js, tools-catalog.js) ──────────────────────────────────────────── */
+.tt-wrap {
+  display: grid;
+  gap: var(--s-4, 1rem);
+}
+.tt-filter {
+  display: grid;
+  gap: 0.6rem;
+}
+.tt-filter input[type="search"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.tt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.tt-chip {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--line-control);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.tt-chip[aria-pressed="true"] {
+  border-color: var(--brand-deep);
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-weight: 700;
+}
+.tt-chip:focus-visible,
+.tt-card .btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.tt-group h3 {
+  margin: 0.4rem 0 0.1rem;
+  font: 500 1.35rem/1.2 var(--font-display);
+}
+.tt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.75rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.tt-card h4 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+.tt-card p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.93rem;
+  line-height: 1.45;
+}
+.tt-card .tt-note {
+  color: var(--ink-3);
+  font-size: 0.85rem;
+}
+.tt-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto !important;
+  padding-top: 0.5rem;
+}
+.tt-badge {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.tt-badge.is-here {
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+.tt-badge.is-edu {
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+.tt-privacy {
+  max-width: 62ch;
+}
+@media print {
+  .tt-filter {
+    display: none;
+  }
+}

@@ -1,8 +1,8 @@
 // Teacher Hub views (access-teacher/teacher-navigation.js).
-// The hub is one workspace with six views (Start, Teach, Plan & assign, Review, Resources, My workspace). Only one
+// The hub is one workspace with seven views (Start, Teach, Plan & assign, Review, Resources, My workspace, Teacher tools). Only one
 // view is on screen at a time. Any link to a section (#liveClass, #activities, #familyTrip …) opens the view that
 // holds it, unfolds the section and scrolls to it. Sections render after load, so unknown targets are awaited.
-const VIEWS = ["start", "teach", "plan", "review", "resources", "workspace"];
+const VIEWS = ["start", "teach", "plan", "review", "resources", "workspace", "tools"];
 // Hashes from the earlier four-group layout keep working.
 const LEGACY = {
   "task-teach": "teach",

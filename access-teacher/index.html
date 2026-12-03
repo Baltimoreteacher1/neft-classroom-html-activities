@@ -23,7 +23,7 @@
     <!-- mobile-access-injected:end -->
   <link rel="stylesheet" href="/access-practice-lab/acc.css">
 <link rel="stylesheet" href="/access-practice-lab/acc-engine.css">
-<link rel="stylesheet" href="/access-teacher/hub.css?v=2026.12.02-teach" />
+<link rel="stylesheet" href="/access-teacher/hub.css?v=2026.12.03-tools" />
 <script type="module" src="/access-practice-lab/src/acc/shell.js"></script>
 </head>
   <body class="th-body" data-acc-section="teacher">
@@ -96,6 +96,7 @@
           <button type="button" role="tab" id="tab-review" aria-controls="view-review" data-view="review">Review</button>
           <button type="button" role="tab" id="tab-resources" aria-controls="view-resources" data-view="resources">Resources</button>
           <button type="button" role="tab" id="tab-workspace" aria-controls="view-workspace" data-view="workspace">My workspace</button>
+          <button type="button" role="tab" id="tab-tools" aria-controls="view-tools" data-view="tools">Teacher tools</button>
         </div>
       </nav>
 
@@ -261,13 +262,18 @@
           <div class="th-block-head"><h2>My workspace</h2><p>Quick classroom tools, plus what you have saved on this device.</p></div>
           <div id="thHome" class="th-home no-print"></div>
         </div>
+
+        <div id="view-tools" class="th-panel" role="tabpanel" aria-labelledby="tab-tools" tabindex="-1" hidden>
+          <div class="th-block-head"><h2>Teacher tools</h2><p>Plan, teach, read the evidence and publish, from one list.</p></div>
+          <div id="thTools" class="tt-wrap"></div>
+        </div>
       </main>
     </div>
     <div id="labToast" class="toast" hidden></div>
     <div id="labLive" class="visually-hidden" aria-live="polite"></div>
     <script type="module" src="/access-teacher/teacher.js?v=2026.11.18"></script>
     <script type="module" src="/access-teacher/evidence.js?v=2026.11.16"></script>
-    <script type="module" src="/access-teacher/teacher-navigation.js?v=2026.11.22"></script>
+    <script type="module" src="/access-teacher/teacher-navigation.js?v=2026.12.03"></script>
     <script type="module" src="/access-teacher/passport-checkins.js?v=2026.11.17"></script>
     <script type="module" src="/access-teacher/speaking-groups.js?v=2026.11.06"></script>
     <script type="module" src="/access-teacher/hub-folds.js?v=2026.11.22"></script>
@@ -294,6 +300,7 @@
       import("/access-teacher/constellation-mixer.js?v=2026.12.02-teach").then((m) => m.mountConstellationMixer(document.getElementById("thConstellationMixer")));
       import("/access-teacher/culture-calendar.js").then((m) => m.mountCultureCalendar(document.getElementById("thCultureCalendar")));
       import("/access-teacher/hub-home.js");
+      import("/access-teacher/tools-directory.js");
       import("/access-teacher/lab-patterns.js").then((m) => m.mountLabPatterns(document.getElementById("labPatterns")));
       import("/access-teacher/hub-role.js").then((m) => m.mountHubRole(document));
     </script>
