@@ -1,3 +1,5 @@
+// biome-ignore-all lint/correctness/noUndeclaredVariables: core and play are joined into one function scope by homework-v4.mjs, so each file uses the other's names
+// biome-ignore-all lint/correctness/noUnusedVariables: functions defined here are called from the sibling file in the same scope
 /* Family Math Studio 4.0, part 1 of 2: the Studio Buddy, reactions, trophy cubes and the sheet.
    Concatenated with homework-v4.play.js inside ONE function scope by scripts/lib/homework-v4.mjs, so names are shared.
    Rules this file keeps: nothing leaves the device, no timer, no streak loss, a miss never scolds, motion respects the
@@ -212,7 +214,7 @@ function say(group) {
       bub.hidden = true;
     }, 3400);
   }
-  if (group === 'done') announce(m[0], m[1]);
+  if (group === "done") announce(m[0], m[1]);
 }
 function refresh() {
   var snap = snapshot();
@@ -250,7 +252,10 @@ fx.className = "hw-v4-fx";
 fx.setAttribute("aria-hidden", "true");
 function burst(el, count) {
   if (reduced() || !el) return;
-  var host = dlg && dlg.open ? dlg : B; /* a modal sheet sits in the top layer, so the burst must live inside it */
+  var host =
+    dlg && dlg.open
+      ? dlg
+      : B; /* a modal sheet sits in the top layer, so the burst must live inside it */
   if (fx.parentNode !== host) host.appendChild(fx);
   var r = el.getBoundingClientRect();
   var cx = r.left + r.width / 2;

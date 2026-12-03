@@ -1,3 +1,5 @@
+// biome-ignore-all lint/correctness/noUndeclaredVariables: core and play are joined into one function scope by homework-v4.mjs, so each file uses the other's names
+// biome-ignore-all lint/correctness/noUnusedVariables: functions defined here are called from the sibling file in the same scope
 /* Family Math Studio 4.0, part 2 of 2: Flip Pairs, the Calm minute, and the Family tab (weekly recap, calendar reminder).
    Shares one function scope with homework-v4.core.js (see scripts/lib/homework-v4.mjs). Nothing here is timed against the
    child: the only clock is the breathing guide, and it can be stopped at any moment. */

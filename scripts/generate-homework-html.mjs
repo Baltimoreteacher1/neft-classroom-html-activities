@@ -114,9 +114,9 @@ import {
 import { renderStudioButtons, STUDIO_JS } from "./lib/homework-studio.mjs";
 import { STUDIO_PLUS_JS } from "./lib/homework-studio-plus-js.mjs";
 import { TONIGHT_BOOT_JS, tonightFiles } from "./lib/homework-tonight.mjs";
-import { v4Files, v4Tags } from "./lib/homework-v4.mjs";
 import { renderPrintFooter, renderProblemAsk } from "./lib/homework-v3-learn.mjs";
 import { V3_LEARN_JS } from "./lib/homework-v3-learn-assets.mjs";
+import { v4Files, v4Tags } from "./lib/homework-v4.mjs";
 import { VOICE_JS } from "./lib/homework-voice.mjs";
 import { workedExampleFor } from "./lib/homework-worked-example.mjs";
 import { ROLE_LABELS, selectYourTurn } from "./lib/homework-your-turn.mjs";
