@@ -141,6 +141,19 @@ await t("www redirects to the apex with 308, keeping path and query", () => {
   });
 });
 
+await t("teacher-only math pages leave for the protected classroom host", async () => {
+  const path = "/math/unit-1/projects/answer-key/";
+  assert.deepEqual(at(`https://thelanguagepage.com${path}`), {
+    kind: "redirect",
+    status: 308,
+    location: `https://eduwonderlab.com${path}`,
+  });
+  const { res } = await answer(`https://thelanguagepage.com${path}`);
+  assert.equal(res.status, 308);
+  assert.equal(res.headers.get("location"), `https://eduwonderlab.com${path}`);
+  assert.deepEqual(at("https://thelanguagepage.com/math/student-board/"), { kind: "serve" });
+});
+
 await t("Language Page library and letter short routes open their ACCESS Lab destinations", () => {
   assert.deepEqual(at("https://thelanguagepage.com/library?grades=6-8"), {
     kind: "redirect",

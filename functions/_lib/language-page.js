@@ -21,6 +21,7 @@ import { studioLabHtml } from "./language-page-studios.js";
 import { LIVE_LANGUAGES } from "./language-registry.js";
 import { isFrontPath } from "./lp-front.js";
 import { LP_SITEMAP } from "./lp-routes.js";
+import { isTeacherSurface } from "./teacher-surface.js";
 
 export const LANGUAGE_PAGE_HOST = "thelanguagepage.com";
 export const LEGACY_HOST = "eduwonderlab.com";
@@ -207,6 +208,9 @@ export const isLanguagePageHost = (hostname) =>
 
 const servesOnLabHost = (pathname) => {
   const p = pathname.toLowerCase();
+  // /math/ is shared for student assets, but teacher pages there belong on the
+  // password-protected classroom host, including project answer keys.
+  if (p.startsWith("/math/") && isTeacherSurface(p)) return false;
   return (
     LAB_EXACT.has(p) ||
     LAB_PREFIXES.some((prefix) => p.startsWith(prefix)) ||
