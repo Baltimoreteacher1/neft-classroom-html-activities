@@ -532,16 +532,16 @@ body.reader{overflow:auto}
 <!-- 3 -->
 <section class="st" id="s3" aria-label="Four domains">
   <div class="lbl">What is inside</div>
-  <h2>933 activities, four language domains, five grade bands.</h2>
+  <h2>1,004 activities, four language domains, five grade bands.</h2>
   <div class="row">
-    <div class="orbit"><svg id="orbit" viewBox="0 0 640 640" role="img" aria-label="Activities by domain: Listening 238, Speaking 219, Reading 203, Writing 222, practice tests 51."></svg></div>
+    <div class="orbit"><svg id="orbit" viewBox="0 0 640 640" role="img" aria-label="Activities by domain: Listening 258, Speaking 238, Reading 216, Writing 241, practice tests 51."></svg></div>
     <div class="bands">
       <div id="bands"></div>
       <div class="legend" id="legend"></div>
       <p style="font-size:20px;color:var(--muted)">Tap a domain to see where its activities sit. The core bank grows with the grade bands it serves.</p>
     </div>
   </div>
-  <p class="src">Counted from the activity bank (access-practice-lab/content), 24 November 2026.</p>
+  <p class="src">Counted from the activity bank (access-practice-lab/content), 3 December 2026.</p>
 </section>
 
 <!-- 4 -->
@@ -640,7 +640,7 @@ body.reader{overflow:auto}
       <div class="cover"><b>Passport</b><span>The Language Page</span></div>
     </div>
     <div class="facts">
-      <div class="fact" data-b="1"><i>✓</i><p>Stamps show how much a learner practised, saved on their own device.</p></div>
+      <div class="fact" data-b="1"><i>✓</i><p>Stamps show how much a learner practiced, saved on their own device.</p></div>
       <div class="fact" data-b="1"><i>↗</i><p>A Growth Map shows what writing, speaking and missions reveal, and suggests next steps.</p></div>
       <div class="fact" data-b="1"><i>✉</i><p>A one-page letter for home in English, Spanish or both, with no level and no score.</p></div>
       <div class="notscore" data-b="2">Stamps are not an ACCESS score or a WIDA level.</div>
@@ -715,11 +715,11 @@ body.reader{overflow:auto}
       <circle id="sent" cx="0" cy="0" r="18" fill="#E07A5F" opacity="0"/>
     </svg></div>
     <div class="plist">
-      <div><i>1</i><p>No account is needed to practice.</p></div>
-      <div data-b="1"><i>2</i><p>No ads. No third-party analytics or trackers.</p></div>
+      <div><i>1</i><p>No account is needed to practice. Work saves on this device unless a learner joins a class with a teacher’s code.</p></div>
+      <div data-b="1"><i>2</i><p>No ads. No third-party analytics or trackers. The site adds up anonymous activity counts with no name or id.</p></div>
       <div data-b="2"><i>3</i><p>A recording leaves the device only when the learner chooses to send it.</p></div>
       <button class="btn amber" id="send" data-b="2" style="align-self:flex-start">Send one recording to the teacher</button>
-      <p class="src" style="margin-top:8px">Checked on the live site: a network test of 79 pages passed on 25 November 2026.</p>
+      <p class="src" style="margin-top:8px">Checked on the live site: a network test of 267 pages passed on 3 December 2026.</p>
     </div>
   </div>
 </section>
@@ -729,7 +729,7 @@ body.reader{overflow:auto}
   <div class="lbl">By the numbers</div>
   <h2>Built, counted and checked.</h2>
   <div class="nums" id="nums"></div>
-  <p class="src">Measured from the repository on 24–25 November 2026. Counts of content, not results.</p>
+  <p class="src">Measured from the repository on 3 December 2026. Counts of content, not results.</p>
 </section>
 
 <!-- 14 -->
@@ -1080,14 +1080,14 @@ const HOOKS = [];
 // 3 orbit and bands
 {
   const DOM = [["Listening", "var(--listen)", "#075568"], ["Speaking", "var(--speak)", "#E07A5F"], ["Reading", "var(--read)", "#2E4A94"], ["Writing", "var(--write)", "#9A4A26"], ["Practice tests", "var(--tests)", "#6F7F8C"]];
-  const BANDS = [["K", [9, 9, 9, 8, 0]], ["Grade 1", [16, 14, 15, 14, 0]], ["Grades 2–3", [23, 22, 23, 22, 0]], ["Grades 3–5", [75, 66, 78, 67, 0]], ["Grades 6–8", [115, 108, 78, 111, 51]]];
+  const BANDS = [["K", [12, 12, 12, 11, 0]], ["Grade 1", [19, 17, 18, 17, 0]], ["Grades 2–3", [26, 25, 26, 25, 0]], ["Grades 3–5", [79, 70, 82, 71, 0]], ["Grades 6–8", [122, 114, 78, 117, 51]]];
   const tot = DOM.map((_, d) => BANDS.reduce((a, b) => a + b[1][d], 0));
-  const max = 463;
+  const max = 482;
   $("#bands").innerHTML = BANDS.map(([nm, v]) => `<div class="band"><span class="nm">${nm.replace("Grades ", "").replace("Grade ", "G")}</span><div class="track">${v.map((x, d) => x ? `<i class="seg" data-d="${d}" style="width:${x / max * 100}%;background:${DOM[d][1]}" title="${DOM[d][0]}: ${x}"></i>` : "").join("")}</div><span class="v">${v.reduce((a, b) => a + b, 0)}</span></div>`).join("");
   $("#legend").innerHTML = DOM.map((d, i) => `<button aria-pressed="false" data-d="${i}"><i style="background:${d[1]}"></i>${d[0]} · ${tot[i]}</button>`).join("");
   const svg = $("#orbit");
   svg.innerHTML = `<circle cx="320" cy="320" r="250" fill="none" stroke="#E4DCCB" stroke-width="3" stroke-dasharray="4 10"/><circle cx="320" cy="320" r="160" fill="none" stroke="#E4DCCB" stroke-width="3" stroke-dasharray="4 10"/>
-    <circle cx="320" cy="320" r="104" fill="#17324D"/><text x="320" y="330" text-anchor="middle" font-family="Fraunces,serif" font-weight="800" font-size="62" fill="#fff">933</text><text x="320" y="368" text-anchor="middle" font-family="Atkinson Hyperlegible" font-weight="700" font-size="20" fill="#F2C15B">activities</text>` +
+    <circle cx="320" cy="320" r="104" fill="#17324D"/><text x="320" y="330" text-anchor="middle" font-family="Fraunces,serif" font-weight="800" font-size="56" fill="#fff">1,004</text><text x="320" y="368" text-anchor="middle" font-family="Atkinson Hyperlegible" font-weight="700" font-size="20" fill="#F2C15B">activities</text>` +
     DOM.map((d, i) => `<g class="planet" data-d="${i}" tabindex="0" role="button" aria-label="${d[0]}: ${tot[i]}"><circle r="${28 + tot[i] / 9}" fill="${d[2]}"/><text y="-2">${i === 4 ? "Tests" : d[0]}</text><text y="20">${tot[i]}</text></g>`).join("");
   let sel = -1, raf = 0, a0 = 0;
   const choose = d => {
@@ -1315,7 +1315,7 @@ const HOOKS = [];
 }
 // 13 numbers
 {
-  const N = [[933, "core practice activities, K–8", "var(--navy)"], [1432, "vocabulary words with Spanish glosses", "var(--teal)"], [774, "sentence-level practice items", "var(--amber)"], [234, "listening scripts", "var(--listen)"],
+  const N = [[1004, "activities and practice-test items, K–8", "var(--navy)"], [1432, "vocabulary words with Spanish glosses", "var(--teal)"], [810, "sentence-level practice items", "var(--amber)"], [254, "listening scripts", "var(--listen)"],
     [34, "Speaking Studio tasks", "var(--speak)"], [22, "Writing Studio tasks", "var(--write)"], [5, "grade bands, Kindergarten to grade 8", "var(--read)"], [3, "levels of support on every studio task", "var(--teal-ink)"]];
   $("#nums").innerHTML = N.map(n => `<div class="num" style="--c:${n[2]}"><b data-v="${n[0]}">0</b><span>${n[1]}</span></div>`).join("");
   const fmt = v => v.toLocaleString("en-US");
@@ -1333,9 +1333,9 @@ const HOOKS = [];
 }
 // 14 road ahead
 {
-  const T = [["Recorded human voices", "for the 234 listening scripts. Today the listening uses synthesized speech."],
+  const T = [["Recorded human voices", "for the 254 listening scripts. Today the listening uses synthesized speech."],
     ["Spanish review", "by a bilingual reviewer. Until then the Spanish is labelled machine-drafted."],
-    ["Content tags checked", "by a WIDA-trained reviewer; 42% of activities carry a Key Language Use tag today."],
+    ["Content tags checked", "by a WIDA-trained reviewer; 46% of activities carry a Key Language Use tag today."],
     ["Usability sessions", "with students, teachers and families, using the written protocol."],
     ["A pilot", "planned before any claim about results is made."]];
   $("#todo").innerHTML = T.map((t, i) => `<div data-b="1" style="transition-delay:${i * .18}s"><i>${i + 1}</i><p><b>${t[0]}</b> ${t[1]}</p></div>`).join("");

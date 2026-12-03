@@ -32,4 +32,4 @@ id it made for itself, used to let it change its answer and to count who is pres
 stored as a hash. A room and everything in it is deleted 6 hours after it opens. Without the D1 binding the room
 API answers 503 and the tour runs as a plain presentation.
 
-Screenshots in `tour/shots/` were taken from the live site on 2026-11-26.
+Screenshots in `tour/shots/` were taken from the live site on 2026-12-03.
