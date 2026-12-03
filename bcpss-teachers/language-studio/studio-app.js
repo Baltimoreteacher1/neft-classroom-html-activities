@@ -105,8 +105,8 @@ function urlFor(index, keep = null) {
 }
 export function go(index, { replace = false } = {}) {
   const url = urlFor(index);
-  if (replace) history.replaceState(null, "", url);
-  else history.pushState({ studio: true }, "", url); // marks entries this page added; Back pops these first
+  if (replace) history.replaceState(history.state, "", url);
+  else history.pushState({ studio: true, depth: (history.state?.depth || 0) + 1 }, "", url); // marks entries this page added; depth = how many to pop to leave the studio
   route();
   if (!replace) window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
 }
@@ -116,7 +116,7 @@ function setLevel(level) {
   if (!LEVELS.includes(level) || level === app.level) return;
   app.level = level;
   app.progress = saveProgress(app.unitId, { level });
-  history.replaceState(null, "", urlFor(currentIndex(), lessonKeep()));
+  history.replaceState(history.state, "", urlFor(currentIndex(), lessonKeep()));
   renderLevelSwitch();
   announce(`${LEVEL_INFO[level].name} level selected.`);
   route();
@@ -638,22 +638,29 @@ async function boot() {
     // Fallback only (no previous page): the teacher page reopened on this unit, not the empty grade picker.
     back.href = `/bcpss-teachers/?unit=${encodeURIComponent(app.unitId)}&tab=studio`;
   }
-  // Back = the page the student came from. Inside the studio that pops the activity/home entries; from another
-  // page it goes back there. The teacher index is the exception: it forgets the unit, so use the unit link instead.
-  const cameFrom = (() => {
+  // Back = the page the teacher came from, with its view intact (the teacher index keeps grade, subject, unit,
+  // tab and lesson in its URL). Every studio step pushed one history entry, so leaving takes depth + 1 steps back;
+  // with no usable referrer (direct link, new tab) the fallback href above opens the unit instead.
+  const returnTo = (() => {
     try {
       const ref = new URL(document.referrer);
-      return ref.origin === location.origin && !/^\/bcpss-teachers\/?$/.test(ref.pathname)
-        ? ref
+      return ref.origin === location.origin && !ref.pathname.startsWith(location.pathname)
+        ? ref.pathname + ref.search
         : null;
     } catch {
       return null;
     }
   })();
   back.addEventListener("click", (e) => {
-    if (!history.state?.studio && !(cameFrom && history.length > 1)) return;
+    if (!returnTo || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    history.back();
+    const steps = (history.state?.depth || 0) + 1;
+    if (history.length <= steps) return location.assign(returnTo);
+    history.go(-steps);
+    // history.go is a no-op if entries were trimmed; still leave the studio.
+    setTimeout(() => {
+      if (location.pathname.startsWith("/bcpss-teachers/language-studio")) location.assign(returnTo);
+    }, 700);
   });
   Object.assign(app, {
     detail,
