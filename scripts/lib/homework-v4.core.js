@@ -199,13 +199,13 @@ var SAY = {
   back: [["Welcome back! Ready for more?", "¡Bienvenido de nuevo! ¿Listo para más?"]],
 };
 var sayN = 0;
-function say(group) {
+function say(group, quiet) {
   var list = SAY[group];
   var m = list[sayN++ % list.length];
   Array.prototype.forEach.call(D.querySelectorAll("[data-v4-say]"), function (el) {
     el.innerHTML = bi(esc(m[0]), esc(m[1]));
   });
-  var bub = D.querySelector(".hw-v4-bubble");
+  var bub = quiet ? null : D.querySelector(".hw-v4-bubble");
   if (bub) {
     bub.innerHTML = bi(esc(m[0]), esc(m[1]));
     bub.hidden = false;
@@ -912,7 +912,7 @@ function boot() {
   buildMoreEntries();
   refresh();
   watchProblems();
-  say("hello");
+  say("hello", true); /* the buddy card already shows the greeting; a toast would sit on the Start button on a phone */
   window.setTimeout(baseline, 1400);
 }
 if (V4_ON) {

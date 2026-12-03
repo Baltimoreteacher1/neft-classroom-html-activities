@@ -1616,6 +1616,14 @@
     gap: var(--fm-space-1);
     margin-inline-start: auto;
   }
+  /* Below this width the tools always take their own row. Left to the flex wrap, the row only wrapped
+     once the web font arrived and widened the wordmark, so the whole hero jumped down after first paint. */
+  @container topbar (max-width: 46rem) {
+    .fm-topbar__tools {
+      flex: 1 1 100%;
+      justify-content: flex-end;
+    }
+  }
   .fm-topbar__tools .fm-btn--icon {
     --btn-edge: var(--fm-border-strong);
   }
