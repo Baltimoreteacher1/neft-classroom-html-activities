@@ -336,11 +336,11 @@ function gradeCardsHTML(I, band, available) {
 export function chooseGradeHTML(I, ctx, { band, available }) {
   // Under the three audience doors this is a quiet shortcut strip, not a second hero: the Student door is the main
   // way in; a learner who already knows their grade can jump straight to it here.
-  return html`<section class="lph lph-choose lpa-bleed" aria-labelledby="lphTitle" data-no-studio-video>
+  return html`<section class="lph lph-choose lpa-bleed" aria-labelledby="lphTitle">
     <div class="lph-intro">
-      <h2 class="lph-title" id="lphTitle">${I.T("Practice by grade", "Práctica por grado")}</h2>
+      <h2 class="lph-title" id="lphTitle">${I.T("Jump straight in", "Entra directamente")}</h2>
       <p class="lph-lead">
-        ${I.T("Choose a grade to see its activities. Your work saves on this device.", "Elige un grado para ver sus actividades. Tu trabajo se guarda en este dispositivo.")}
+        ${I.T("Pick a grade to open practice, missions and saved work. No timers. Work saves on this device.", "Elige un grado para abrir la práctica, las misiones y el trabajo guardado. Sin cronómetros. El trabajo se guarda en este dispositivo.")}
       </p>
     </div>
     <div class="lph-student lph-front" id="lphFront" data-focus-first tabindex="-1">
