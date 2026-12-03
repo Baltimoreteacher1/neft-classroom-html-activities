@@ -1,6 +1,5 @@
-// Publisher-grade Family Resources Hub (/access-guide/families/resources/) and
-// Interactive Family–Teacher Conference Prep & Bring-Along Sheet (/access-guide/families/conference-guide/).
-// Supports interactive HTML use on any device, print-to-PDF, and direct .pdf + .docx downloads per grade band.
+// Publisher-grade Family Resources Hub (/access-guide/families/resources/). The Conference Kit page lives in
+// conference-page.mjs; both share the grade picker and language bar below.
 // All interactive logic lives in lp/assets/family-resources.js (CSP script-src 'self', zero inline JS/CSS).
 import { art } from "./atlas.mjs";
 import { icon } from "./icons.mjs";
@@ -43,21 +42,6 @@ export const familyResourcesHero = () => ({
   scene: "scene-families",
 });
 
-export const conferenceGuideHero = () => ({
-  size: "lg",
-  eyebrow: { t: "Family Resources · Interactive HTML, PDF & Word", k: "fr.conf.eyebrow" },
-  title: [
-    { t: "Family–Teacher", k: "fr.conf.h1a" },
-    { t: "Conference", em: true, k: "fr.conf.h1b" },
-    { t: "Reference Sheet.", k: "fr.conf.h1c" },
-  ],
-  lede: {
-    t: "Pick your child's grade, tap the questions you want to ask, and bring it on your phone — or download a print-ready PDF or editable Word (.docx) sheet. Private on your device.",
-    k: "fr.conf.lede",
-  },
-  mini: true,
-});
-
 function langBar(idPrefix) {
   const modes = [
     { id: "en", label: "English" },
@@ -75,7 +59,7 @@ function langBar(idPrefix) {
   </div>`;
 }
 
-function gradeCardGrid(grades, idPrefix) {
+export function gradeCardGrid(grades, idPrefix) {
   return html`<section class="fr-grade-strip no-print" aria-labelledby="${idPrefix}-grade-h">
     <div class="fr-strip-head">
       <div>
@@ -118,7 +102,7 @@ export function familyResourcesPage(data) {
         <span class="fr-start-copy">
           <strong>${bi("Prepare for a school meeting", "Prepárese para una reunión escolar")}</strong>
           <span>${bi("Choose questions and keep private notes on your device.", "Elija preguntas y guarde notas privadas en su dispositivo.")}</span>
-          <span class="fr-start-action">${bi("Open the conference planner", "Abrir el planificador de reuniones")}</span>
+          <span class="fr-start-action">${bi("Open the Conference Kit", "Abrir el Kit para conferencias")}</span>
         </span>
       </a>
       <a class="fr-start-card fr-start-card--practice" href="/access-practice-lab/family-start?pick=K&grades=K" data-fr-lab-link>
@@ -154,12 +138,12 @@ export function familyResourcesPage(data) {
       <p class="fr-kicker-pill">${bi("Featured Family Support · Updated for", "Apoyo destacado · Listo para")} <strong data-fr-active-label>K–1</strong></p>
       <h2 id="fr-spot-title">${bi("Family–Teacher Conference Kit", "Kit para Conferencia Familia–Maestro")}</h2>
       <p class="fr-feature-lead">${bi(
-        "Walk into your next school conference feeling calm, heard, and prepared. Pick your questions by subject, add private notes on your phone, or grab a ready-to-print sheet.",
-        "Llegue a su próxima conferencia escolar con tranquilidad y preparación. Elija preguntas por materia, agregue notas en su teléfono o descargue una hoja lista para imprimir.",
+        "Walk into your next school conference feeling calm, heard, and prepared. See the steps in pictures, pick your questions, and talk with your child before and after.",
+        "Llegue a su próxima conferencia escolar con tranquilidad y preparación. Vea los pasos en imágenes, elija sus preguntas y converse con su hijo o hija antes y después.",
       )}</p>
       <div class="fr-format-row">
         <a class="btn btn-primary fr-cta-main" href="/access-guide/families/conference-guide/?grade=k-1" data-fr-conference-link>
-          <span>${bi("Open Interactive Form (On Your Device)", "Abrir formulario interactivo (en su dispositivo)")}</span>
+          <span>${bi("Open the Conference Kit", "Abrir el Kit para conferencias")}</span>
           <span aria-hidden="true">→</span>
         </a>
         <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.pdf" download data-fr-pdf-link>
@@ -172,8 +156,8 @@ export function familyResourcesPage(data) {
         </a>
       </div>
       <p class="fr-trust-line">${bi(
-        "✓ Free & private — nothing leaves your device · Includes Reading, Math, Science, Social Studies, ESOL & Well-Being",
-        "✓ Gratis y privado — nada sale de su dispositivo · Incluye Lectura, Matemáticas, Ciencias, Estudios Sociales, ESOL y Bienestar",
+        "Free and private: nothing leaves your device. Includes picture steps, questions for the teacher, and grade-level questions to ask your child.",
+        "Gratis y privado: nada sale de su dispositivo. Incluye pasos con imágenes, preguntas para el maestro y preguntas por grado para hacer a su hijo o hija.",
       )}</p>
     </div>
   </section>
@@ -239,7 +223,7 @@ export function familyResourcesPage(data) {
             )}
           </div>
           <div class="fr-panel-foot">
-            <a class="btn btn-primary" href="/access-guide/families/conference-guide/?grade=${g.id}">${bi(`Build my ${g.short} Conference Sheet`, `Armar mi hoja de conferencia (${g.short})`)} <span aria-hidden="true">→</span></a>
+            <a class="btn btn-primary" href="/access-guide/families/conference-guide/?grade=${g.id}">${bi(`Open my ${g.short} Conference Kit`, `Abrir mi Kit para conferencias (${g.short})`)} <span aria-hidden="true">→</span></a>
             <a class="btn secondary" href="/lp/assets/downloads/conference-guide-${g.id}.pdf" download>${bi(`Download ${g.short} PDF`, `Descargar PDF (${g.short})`)}</a>
             <a class="btn secondary" href="/lp/assets/downloads/conference-guide-${g.id}.docx" download>${bi(`Download ${g.short} Word`, `Descargar Word (${g.short})`)}</a>
           </div>
@@ -447,223 +431,6 @@ export function familyResourcesPage(data) {
   </section>
 
   <p class="muted fr-draft-note">${bi(
-    "Spanish on this page is a draft awaiting review by a native speaker.",
-    "El español de esta página es un borrador pendiente de revisión por un hablante nativo.",
-  )}</p>
-  ${onPageDisclaimer()}
-</div>`;
-}
-
-export function conferenceGuidePage(data) {
-  const fr = data.familyResources;
-  return html`<div class="wrap at-main fr-root fr-conf-root" data-fr-page="conference" data-fr-view="en" data-fr-active-grade="k-1" data-fr-filter="all" data-fr-step="1" data-fr-layout="guided">
-  <div class="fr-conf-top no-print">
-    <a class="fr-back-link" href="/access-guide/families/resources/" data-fr-hub-link>← ${bi("Back to Family Resources", "Volver a Recursos para familias")}</a>
-    <p class="fr-privacy-pill">${bi("100% Private — saved only on your device", "100 % Privado — guardado solo en su dispositivo")}</p>
-  </div>
-
-  ${gradeCardGrid(fr.grades, "conf")}
-
-  <section class="fr-download-bar no-print" aria-label="Download and view options">
-    <div class="fr-dl-group">
-      <button type="button" class="btn btn-primary" data-print>${bi("Print / Save My Filled Sheet (PDF)", "Imprimir / Guardar mi hoja llena (PDF)")}</button>
-      <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.pdf" download data-fr-pdf-link>
-        <span class="fr-dl-tag">PDF</span>
-        <span>${bi("Download Blank PDF", "Descargar PDF")}</span>
-      </a>
-      <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.docx" download data-fr-docx-link>
-        <span class="fr-dl-tag fr-dl-tag--doc">DOCX</span>
-        <span>${bi("Download Word (.docx)", "Descargar Word (.docx)")}</span>
-      </a>
-    </div>
-    <div class="fr-view-toggles">
-      <div class="fr-seg" role="group" aria-label="Layout mode">
-        <button type="button" class="fr-seg-btn" data-fr-layout-btn="guided" aria-pressed="true">${bi("Guided Steps", "Paso a paso")}</button>
-        <button type="button" class="fr-seg-btn" data-fr-layout-btn="full" aria-pressed="false">${bi("Full Sheet", "Hoja completa")}</button>
-      </div>
-      <div class="fr-seg" role="group" aria-label="Question filter">
-        <button type="button" class="fr-seg-btn" data-fr-filter-btn="all" aria-pressed="true">${bi("All questions", "Todas")}</button>
-        <button type="button" class="fr-seg-btn" data-fr-filter-btn="checked" aria-pressed="false">${bi("Picked", "Elegidas")} (<span data-fr-checked-count>0</span>)</button>
-      </div>
-      <button type="button" class="btn secondary btn-sm" data-fr-clear>${bi("Reset", "Reiniciar")}</button>
-    </div>
-  </section>
-
-  <nav class="fr-stepper no-print" aria-label="Conference builder steps">
-    <button type="button" class="fr-stepper-btn" data-fr-step-btn="1" aria-current="step">
-      <span class="fr-stepper-num">1</span>
-      <span>${bi("About My Child", "Sobre mi hijo(a)")}</span>
-    </button>
-    <button type="button" class="fr-stepper-btn" data-fr-step-btn="2" aria-current="false">
-      <span class="fr-stepper-num">2</span>
-      <span>${bi("Pick Questions", "Elegir preguntas")} (<span data-fr-checked-count-2>0</span>)</span>
-    </button>
-    <button type="button" class="fr-stepper-btn" data-fr-step-btn="3" aria-current="false">
-      <span class="fr-stepper-num">3</span>
-      <span>${bi("Next Steps & Bring", "Plan y llevar")}</span>
-    </button>
-  </nav>
-
-  <article class="fr-sheet" aria-labelledby="fr-sheet-title">
-    <header class="fr-sheet-head">
-      <div>
-        <p class="fr-sheet-kicker">The Language Page · ${bi("Family–Teacher Conference Reference Sheet", "Hoja de Referencia para Conferencia Familia–Maestro")}</p>
-        <h2 id="fr-sheet-title">${bi("My Conference Prep & Bring-Along Sheet", "Mi hoja de preparación para la conferencia")}</h2>
-      </div>
-      <div class="fr-sheet-grade-badge" data-fr-sheet-grade>K–1 · Kindergarten – Grade 1</div>
-    </header>
-
-    <div class="fr-step-pane" data-fr-step-pane="1">
-      <section class="fr-sheet-block" aria-labelledby="fr-meta-h">
-        <h3 id="fr-meta-h">${bi("Conference Details", "Datos de la conferencia")}</h3>
-        <div class="fr-form-grid">
-          <div class="fr-field">
-            <label for="fr-child">${bi("Child's first name or nickname (optional)", "Nombre o apodo (opcional)")}</label>
-            <input type="text" id="fr-child" data-fr-field="child" autocomplete="off">
-          </div>
-          <div class="fr-field">
-            <label for="fr-teacher">${bi("Teacher(s)", "Maestro(s)")}</label>
-            <input type="text" id="fr-teacher" data-fr-field="teacher" autocomplete="off">
-          </div>
-          <div class="fr-field">
-            <label for="fr-date">${bi("Date & time", "Fecha y hora")}</label>
-            <input type="text" id="fr-date" data-fr-field="date" autocomplete="off">
-          </div>
-          <div class="fr-field">
-            <label for="fr-interpreter">${bi("Free interpreter needed? (Language)", "¿Necesita intérprete gratuito? (Idioma)")}</label>
-            <input type="text" id="fr-interpreter" data-fr-field="interpreter" autocomplete="off">
-          </div>
-        </div>
-      </section>
-
-      <section class="fr-sheet-block" aria-labelledby="fr-about-h">
-        <h3 id="fr-about-h">${bi("About My Child (Share What Makes Them Shine)", "Sobre mi hijo o hija (Comparta sus fortalezas)")}</h3>
-        <p class="fr-hint no-print">${bi("Tap any strengths that fit your child — they highlight automatically on your sheet.", "Toque las fortalezas que describen a su hijo o hija; se marcarán automáticamente en su hoja.")}</p>
-        <div class="fr-chip-grid" role="group" aria-label="Child strengths">
-          ${fr.strengthChips.map(
-            (c) => html`<label class="fr-check-chip">
-              <input type="checkbox" data-fr-strength="${c.id}">
-              <span>${bi(c.en, c.es)}</span>
-            </label>`,
-          )}
-        </div>
-        <div class="fr-form-grid">
-          <div class="fr-field">
-            <label for="fr-home-works">${bi("What works well at home / interests", "Qué funciona bien en casa / intereses")}</label>
-            <textarea id="fr-home-works" rows="2" data-fr-field="homeWorks"></textarea>
-          </div>
-          <div class="fr-field">
-            <label for="fr-top-goal">${bi("My #1 goal or question today", "Mi meta o pregunta #1 hoy")}</label>
-            <textarea id="fr-top-goal" rows="2" data-fr-field="topGoal"></textarea>
-          </div>
-        </div>
-      </section>
-      <div class="fr-step-nav no-print">
-        <button type="button" class="btn btn-primary" data-fr-step-btn="2">${bi("Next: Pick Subject Questions", "Siguiente: Elegir preguntas")} →</button>
-      </div>
-    </div>
-
-    <div class="fr-step-pane" data-fr-step-pane="2">
-      <section class="fr-sheet-block" aria-labelledby="fr-subj-h">
-        <h3 id="fr-subj-h">${bi("Subject-by-Subject Questions & Notes", "Preguntas y notas por materia")}</h3>
-        <p class="fr-hint no-print">${bi("Tip: Pick 3–5 questions that matter most to you today — you never need to ask them all! Switch to 'Picked' above to make a short 1-page sheet.", "Consejo: Elija 3 a 5 preguntas que más le importen hoy. Cambie a «Elegidas» arriba para una hoja corta de 1 página.")}</p>
-
-        ${fr.grades.map(
-          (
-            g,
-            idx,
-          ) => html`<div class="fr-grade-panel" data-fr-grade-panel="${g.id}"${idx > 0 ? raw(" hidden") : ""}>
-            <div class="fr-subj-list">
-              ${g.subjects.map(
-                (
-                  s,
-                ) => html`<section class="fr-subj-card fr-subj-card--${SUBJ_TONE[s.id] || "teal"}" data-fr-subject="${g.id}-${s.id}">
-                  <div class="fr-subj-head">
-                    <h4>${biObj(s.name)}</h4>
-                    <p class="fr-subj-focus">${biObj(s.focus)}</p>
-                  </div>
-                  <ul class="fr-q-list">
-                    ${s.questions.map(
-                      (q) => html`<li class="fr-q-item" data-fr-q-item>
-                        <label class="fr-q-label">
-                          <input type="checkbox" data-fr-q="${q.id}">
-                          <span class="fr-q-text">${bi(q.en, q.es)}</span>
-                        </label>
-                      </li>`,
-                    )}
-                  </ul>
-                  <div class="fr-notes-row">
-                    <label for="fr-note-${g.id}-${s.id}">${bi("Teacher's answer / my notes:", "Respuesta del maestro / mis notas:")}</label>
-                    <textarea id="fr-note-${g.id}-${s.id}" rows="2" data-fr-field="note-${g.id}-${s.id}"></textarea>
-                  </div>
-                </section>`,
-              )}
-            </div>
-          </div>`,
-        )}
-      </section>
-      <div class="fr-step-nav no-print">
-        <button type="button" class="btn secondary" data-fr-step-btn="1">← ${bi("Back: About My Child", "Atrás: Sobre mi hijo(a)")}</button>
-        <button type="button" class="btn btn-primary" data-fr-step-btn="3">${bi("Next: Next Steps & Print/Download", "Siguiente: Plan e imprimir")} →</button>
-      </div>
-    </div>
-
-    <div class="fr-step-pane" data-fr-step-pane="3">
-      <section class="fr-sheet-block" aria-labelledby="fr-next-h">
-        <h3 id="fr-next-h">${bi("Our Next-Step Plan (Fill Out Together Before Leaving)", "Nuestro plan de próximos pasos (Llenar juntos antes de salir)")}</h3>
-        <div class="fr-form-grid">
-          <div class="fr-field">
-            <label for="fr-plan-school">${bi("1 thing the school / teacher will do", "1 cosa que hará la escuela o el maestro")}</label>
-            <textarea id="fr-plan-school" rows="2" data-fr-field="planSchool"></textarea>
-          </div>
-          <div class="fr-field">
-            <label for="fr-plan-home">${bi("1 simple thing we'll try at home (10 min)", "1 cosa sencilla que probaremos en casa (10 min)")}</label>
-            <textarea id="fr-plan-home" rows="2" data-fr-field="planHome"></textarea>
-          </div>
-          <div class="fr-field">
-            <label for="fr-plan-contact">${bi("Best way to stay in touch (app, text, phone, email)", "Mejor forma de comunicarnos (app, texto, teléfono, correo)")}</label>
-            <input type="text" id="fr-plan-contact" data-fr-field="planContact" autocomplete="off">
-          </div>
-          <div class="fr-field">
-            <label for="fr-plan-followup">${bi("Follow-up check-in date", "Fecha de seguimiento")}</label>
-            <input type="text" id="fr-plan-followup" data-fr-field="planFollowup" autocomplete="off">
-          </div>
-        </div>
-      </section>
-
-      <section class="fr-sheet-block fr-sheet-block--ref" aria-labelledby="fr-ref-h">
-        <h3 id="fr-ref-h">${bi("Quick Reference During the Meeting", "Referencia rápida durante la reunión")}</h3>
-        <div class="fr-two-col">
-          <div class="fr-ref-box fr-ref-box--teal">
-            <h4>${bi("Helpful phrases you can read or point to", "Frases útiles que puede leer o señalar")}</h4>
-            <ul class="fr-ref-list">
-              ${fr.conferencePhrases.map((p) => html`<li>${bi(p.en, p.es)}</li>`)}
-            </ul>
-          </div>
-          <div class="fr-ref-box fr-ref-box--amber">
-            <h4>${bi("What to bring checklist", "Lista de qué llevar")}</h4>
-            <ul class="fr-bring-list">
-              ${fr.bringChecklist.map(
-                (b, i) => html`<li>
-                  <label class="fr-q-label">
-                    <input type="checkbox" data-fr-bring="b-${i}">
-                    <span>${bi(b.en, b.es)}</span>
-                  </label>
-                </li>`,
-              )}
-            </ul>
-          </div>
-        </div>
-      </section>
-      <div class="fr-step-nav no-print">
-        <button type="button" class="btn secondary" data-fr-step-btn="2">← ${bi("Back: Questions", "Atrás: Preguntas")}</button>
-        <button type="button" class="btn btn-primary" data-print>${bi("Print / Save My Filled Sheet (PDF)", "Imprimir / Guardar mi hoja llena (PDF)")}</button>
-        <button type="button" class="btn secondary" data-fr-layout-btn="full">${bi("View Full Sheet on Phone", "Ver hoja completa en teléfono")}</button>
-      </div>
-    </div>
-  </article>
-
-  <p class="muted fr-draft-note no-print">${bi(
     "Spanish on this page is a draft awaiting review by a native speaker.",
     "El español de esta página es un borrador pendiente de revisión por un hablante nativo.",
   )}</p>
