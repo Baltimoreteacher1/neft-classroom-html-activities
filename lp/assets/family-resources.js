@@ -1,4 +1,4 @@
-// Interactive controls for Family Resources Hub and Family–Teacher Conference Reference Sheet.
+// Interactive controls for the Family Resources Hub and the Family–Teacher Conference Kit.
 // Everything stays strictly on-device (localStorage via store). Zero network calls, zero native dialogs.
 import { $, $$, store, toast, tr, uiLang } from "./lib.js";
 
@@ -70,11 +70,17 @@ if (root) {
         strengths: [],
         questions: [],
         bring: [],
+        talk: [],
+        feelings: {},
       }
     );
   }
 
   let draft = isConference ? loadDraft() : null;
+  if (draft) {
+    draft.talk ||= [];
+    draft.feelings ||= {};
+  }
   const saveDraft = () => {
     if (isConference && draft) store.set(DRAFT_KEY, draft);
   };
@@ -168,7 +174,7 @@ if (root) {
   });
 
   function setStep(step) {
-    const s = ["1", "2", "3"].includes(String(step)) ? String(step) : "1";
+    const s = ["1", "2", "3", "4"].includes(String(step)) ? String(step) : "1";
     root.dataset.frStep = s;
     for (const btn of $$(".fr-stepper [data-fr-step-btn]", root)) {
       btn.setAttribute("aria-current", btn.dataset.frStepBtn === s ? "step" : "false");
@@ -177,17 +183,9 @@ if (root) {
     if (sheet) sheet.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function setLayout(layout) {
-    const l = layout === "full" ? "full" : "guided";
-    root.dataset.frLayout = l;
-    for (const btn of $$("[data-fr-layout-btn]", root)) {
-      btn.setAttribute("aria-pressed", String(btn.dataset.frLayoutBtn === l));
-    }
-  }
-
   function updateCheckedState() {
     if (!isConference) return;
-    const activePanel = $(`[data-fr-grade-panel="${root.dataset.frActiveGrade}"]`, root);
+    const activePanel = $(`[data-fr-step-pane="2"] [data-fr-grade-panel="${root.dataset.frActiveGrade}"]`, root);
     let count = 0;
     if (activePanel) {
       for (const item of $$("[data-fr-q-item]", activePanel)) {
@@ -203,16 +201,16 @@ if (root) {
         subj.classList.toggle("has-checked", anyChecked || hasNote);
       }
     }
-    for (const counter of $$("[data-fr-checked-count], [data-fr-checked-count-2]", root)) {
+    for (const counter of $$("[data-fr-checked-count]", root)) {
       counter.textContent = String(count);
     }
-  }
-
-  function setFilter(mode) {
-    const f = mode === "checked" ? "checked" : "all";
-    root.dataset.frFilter = f;
-    for (const btn of $$("[data-fr-filter-btn]", root)) {
-      btn.setAttribute("aria-pressed", String(btn.dataset.frFilterBtn === f));
+    const activeTalk = $(`[data-fr-step-pane="3"] [data-fr-grade-panel="${root.dataset.frActiveGrade}"]`, root);
+    const talkDone = activeTalk ? $$("[data-fr-talk]:checked", activeTalk).length : 0;
+    for (const counter of $$("[data-fr-talk-count]", root)) {
+      counter.textContent = String(talkDone);
+    }
+    for (const card of $$(".fr-talk-card", root)) {
+      card.classList.toggle("is-done", Boolean($("input[data-fr-talk]", card)?.checked));
     }
   }
 
@@ -255,6 +253,13 @@ if (root) {
     for (const cb of $$("[data-fr-q]", root)) {
       cb.checked = qSet.has(cb.dataset.frQ);
     }
+    const talkSet = new Set(draft.talk || []);
+    for (const cb of $$("[data-fr-talk]", root)) {
+      cb.checked = talkSet.has(cb.dataset.frTalk);
+    }
+    for (const rb of $$("[data-fr-feeling]", root)) {
+      rb.checked = draft.feelings?.[rb.dataset.frFeeling] === rb.value;
+    }
     const bringSet = new Set(draft.bring || []);
     for (const cb of $$("[data-fr-bring]", root)) {
       cb.checked = bringSet.has(cb.dataset.frBring);
@@ -288,18 +293,7 @@ if (root) {
     }
     const stepBtn = e.target.closest("[data-fr-step-btn]");
     if (stepBtn && isConference) {
-      setLayout("guided");
       setStep(stepBtn.dataset.frStepBtn);
-      return;
-    }
-    const layoutBtn = e.target.closest("[data-fr-layout-btn]");
-    if (layoutBtn && isConference) {
-      setLayout(layoutBtn.dataset.frLayoutBtn);
-      return;
-    }
-    const filterBtn = e.target.closest("[data-fr-filter-btn]");
-    if (filterBtn && isConference) {
-      setFilter(filterBtn.dataset.frFilterBtn);
       return;
     }
     const copyCardBtn = e.target.closest("[data-fr-copy-card]");
@@ -312,14 +306,13 @@ if (root) {
     }
     const clearBtn = e.target.closest("[data-fr-clear]");
     if (clearBtn && isConference) {
-      draft = { fields: {}, strengths: [], questions: [], bring: [] };
+      draft = { fields: {}, strengths: [], questions: [], bring: [], talk: [], feelings: {} };
       store.remove(DRAFT_KEY);
       for (const el of $$("[data-fr-field]", root)) el.value = "";
-      for (const cb of $$("input[type='checkbox']", root)) {
+      for (const cb of $$("input[type='checkbox'], input[type='radio']", root)) {
         cb.checked = false;
         cb.closest(".fr-check-chip")?.classList.remove("is-checked");
       }
-      setFilter("all");
       updateCheckedState();
       toast(tr("fr.cleared", "Form cleared on this device."));
     }
@@ -359,6 +352,19 @@ if (root) {
       draft.questions = $$("[data-fr-q]:checked", root).map((c) => c.dataset.frQ);
       saveDraft();
       updateCheckedState();
+      return;
+    }
+    const tCb = e.target.closest("[data-fr-talk]");
+    if (tCb) {
+      draft.talk = $$("[data-fr-talk]:checked", root).map((c) => c.dataset.frTalk);
+      saveDraft();
+      updateCheckedState();
+      return;
+    }
+    const fRb = e.target.closest("[data-fr-feeling]");
+    if (fRb) {
+      draft.feelings[fRb.dataset.frFeeling] = fRb.value;
+      saveDraft();
       return;
     }
     const bCb = e.target.closest("[data-fr-bring]");

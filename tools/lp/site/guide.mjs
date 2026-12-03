@@ -72,8 +72,8 @@ function familiesGuide() {
   return html`<div class="at-chapter prose">
 <section class="section note" aria-labelledby="family-resources-cta">
 <h2 id="family-resources-cta">Family Resources · <span lang="es">Recursos para familias</span></h2>
-<p>Grade-level conference sheets, what your child learns by subject, calm home routines, ready-to-send teacher messages, and your rights as a multilingual family. <span lang="es">Hojas de conferencia por grado, qué aprende su hijo o hija por materia, rutinas en casa, mensajes listos para el maestro y sus derechos.</span></p>
-<p class="btn-row"><a class="btn btn-primary" href="/access-guide/families/resources/">Family Resources · Recursos para familias</a> <a class="btn secondary" href="/access-guide/families/conference-guide/">Conference Reference Sheet · Hoja de conferencia</a></p>
+<p>The Family–Teacher Conference Kit, grade-level conference questions, what your child learns by subject, calm home routines, ready-to-send teacher messages, and your rights as a multilingual family. <span lang="es">El Kit para conferencias, preguntas por grado, qué aprende su hijo o hija por materia, rutinas en casa, mensajes listos para el maestro y sus derechos.</span></p>
+<p class="btn-row"><a class="btn btn-primary" href="/access-guide/families/resources/">Family Resources · Recursos para familias</a> <a class="btn secondary" href="/access-guide/families/conference-guide/">Conference Kit · Kit para conferencias</a></p>
 </section>
 <section class="section"><h2>What is the test? · <span lang="es">¿Qué es la prueba?</span></h2>
 ${two(
@@ -96,7 +96,7 @@ ${two(
   html`<ul><li>When is my child's test?</li><li>What are my child's strongest and weakest skills?</li><li>How can I help with the weakest skill?</li></ul>`,
   html`<ul><li>¿Cuándo es la prueba de mi hijo o hija?</li><li>¿Cuáles son sus destrezas más fuertes y más débiles?</li><li>¿Cómo puedo ayudar con la destreza más débil?</li></ul>`,
 )}
-<p class="btn-row section"><a class="btn btn-primary" href="/access-guide/families/conference-guide/">Open printable Family–Teacher Conference Sheet · Abrir hoja para conferencias</a></p></section>
+<p class="btn-row section"><a class="btn btn-primary" href="/access-guide/families/conference-guide/">Open the Family–Teacher Conference Kit · Abrir el Kit para conferencias</a></p></section>
 <p class="muted">Spanish on this page is a draft awaiting review by a native speaker. <span lang="es">El español de esta página es un borrador pendiente de revisión.</span></p>
 ${onPageDisclaimer()}
 </div>`;

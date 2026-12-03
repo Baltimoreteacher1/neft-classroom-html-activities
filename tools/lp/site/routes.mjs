@@ -17,12 +17,8 @@ import {
 import { AREAS } from "./data.mjs";
 import { earlyHero, earlyPage } from "./early.mjs";
 import { editorial, editorialHero } from "./editorial.mjs";
-import {
-  conferenceGuideHero,
-  conferenceGuidePage,
-  familyResourcesHero,
-  familyResourcesPage,
-} from "./family-resources.mjs";
+import { conferenceGuideHero, conferenceGuidePage } from "./conference-page.mjs";
+import { familyResourcesHero, familyResourcesPage } from "./family-resources.mjs";
 import {
   about,
   aboutHero,
@@ -549,16 +545,16 @@ export function renderAll(data, assets) {
 
   add({
     path: "/access-guide/families/conference-guide/",
-    title: "Family–Teacher Conference Reference Sheet · Guía de conferencia",
+    title: "Family–Teacher Conference Kit · Kit para la conferencia",
     description:
-      "Interactive, printable grade-level family-teacher conference reference sheet (K–1, 2–3, 4–5, 6–8) in English, Spanish, or side-by-side bilingual view. Private on your device.",
+      "Family–teacher conference kit for K–8 families: four easy steps, pictures, questions for the teacher, and grade-level questions to talk through with your child. English, Spanish, or both. Phone, print, or Word. Private on your device.",
     navKey: "guide",
     crumbs: [
       crumb("ACCESS Guide", "/access-guide/"),
       crumb("For families", "/access-guide/families/"),
       { label: "Family Resources", href: "/access-guide/families/resources/", i18n: "fr.crumb" },
       {
-        label: "Conference Support Sheet",
+        label: "Conference Kit",
         href: "/access-guide/families/conference-guide/",
         i18n: "fr.conf.crumb",
       },
@@ -569,9 +565,9 @@ export function renderAll(data, assets) {
   });
   searchIndex.push({
     k: "guide",
-    t: "Family–Teacher Conference Reference Sheet",
+    t: "Family–Teacher Conference Kit",
     u: "/access-guide/families/conference-guide/",
-    d: "Printable, grade-level form families can bring to teacher conferences with subject questions, interpreter rights, and notes.",
+    d: "Pictures, questions for the teacher, grade-level questions to talk through with your child, and a plan to bring to a conference. Phone, PDF, or Word.",
   });
 
   // About
