@@ -98,7 +98,7 @@
 .sb-all:hover {
   text-decoration: underline;
 }
-@media (max-width: 720px) {
+@media (max-width: 960px) {
   .sb-inner {
     flex-wrap: wrap;
     gap: 0 var(--s-2);
@@ -122,6 +122,19 @@
   .sb-links {
     order: 3;
     flex-basis: 100%;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    scroll-snap-type: none;
+    mask-image: none;
+  }
+  .sb-links li {
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+  .sb-links a {
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.3;
   }
 }
 
