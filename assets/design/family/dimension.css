@@ -233,21 +233,30 @@
       box-shadow: var(--fm-shadow-raised);
     }
     .homework-tab-btn {
-      box-shadow: var(--fm-shadow-raised);
+      box-shadow: none;
       transition:
-        transform var(--fm-dur-2) var(--fm-ease),
-        box-shadow var(--fm-dur-2) var(--fm-ease);
+        border-color var(--fm-dur-2) var(--fm-ease),
+        background-color var(--fm-dur-2) var(--fm-ease);
     }
     .homework-tab-btn.is-active {
-      border-color: var(--unit-accent);
-      background: var(--unit-accent-tint);
-      box-shadow: var(--fm-shadow-float);
+      border-color: var(--fm-accent-ink);
+      background: var(--fm-accent-tint);
+      box-shadow: none;
     }
     .hw-fun-btn {
       border-color: var(--fm-highlight);
       background: var(--fm-highlight);
       color: var(--fm-on-highlight);
       box-shadow: var(--fm-shadow-key);
+    }
+    .homework-tab-chrome .homework-tab-extra.hw-fun-btn {
+      border-color: var(--fm-border);
+      background: transparent;
+      color: var(--fm-text);
+      box-shadow: none;
+    }
+    .homework-tab-chrome .homework-tab-extra.hw-fun-btn:hover {
+      border-color: var(--fm-accent-ink);
     }
     .hw-intelligence-card,
     .fam-game-card,
@@ -275,7 +284,9 @@
       max-inline-size: none;
     }
     @media (hover: hover) {
-      .homework-tab-btn:hover,
+      .homework-tab-btn:hover {
+        border-color: var(--fm-accent-ink);
+      }
       .hw-time-choice:hover,
       .fm-th-choices button:hover,
       .cga-choice:hover,

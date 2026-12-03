@@ -61,25 +61,57 @@ body.lang-mode-es .welcome-title-en {
 }
 .hw-utility-controls {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.hw-utility-controls .hw-stuck-fab,
+.hw-utility-controls #nsr-launcher,
+.hw-utility-controls #nsr-workbench,
+.hw-utility-controls .ls-launcher {
+  border-radius: var(--fm-radius-md);
+  border: 2px solid var(--fm-border);
+  background: transparent;
+  color: var(--fm-text);
+  box-shadow: none;
+  filter: none;
+  font-size: var(--fm-fs-sm);
+  font-weight: var(--fm-fw-semibold);
+}
+.hw-utility-controls .hw-stuck-fab .lang-en,
+.hw-utility-controls .hw-stuck-fab .lang-es {
+  font-size: inherit;
+}
+.hw-utility-controls .hw-stuck-fab:hover,
+.hw-utility-controls #nsr-launcher:hover,
+.hw-utility-controls #nsr-workbench:hover,
+.hw-utility-controls .ls-launcher:hover {
+  border-color: var(--fm-accent-ink);
+  filter: none;
 }
 .hw-utility-controls .hw-stuck-fab {
   position: static;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  text-align: left;
   margin: 0;
-  box-shadow: none;
   min-height: 44px;
 }
 .hw-utility-controls #nsr-root {
   position: static !important;
   inset: auto !important;
   margin: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .hw-utility-controls #nsr-launcher,
 .hw-utility-controls #nsr-workbench {
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: 100%;
   min-height: 44px;
-  font-size: 14px;
 }
 .hw-utility-controls #nsr-panel {
   position: fixed;

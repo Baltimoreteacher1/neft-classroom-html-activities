@@ -5609,9 +5609,9 @@ body.mathpad-open #nsr-root {
   position: relative;
   z-index: 5;
   background: var(--fm-raised);
-  border: 1px solid var(--fm-info-ink);
+  border: var(--fm-line) solid var(--fm-border);
   border-radius: var(--fm-radius-md);
-  box-shadow: var(--fm-shadow-raised);
+  box-shadow: none;
 }
 .homework-tab-bar {
   display: grid;
@@ -8058,12 +8058,12 @@ body.no-speech .hw-listen-bar, body.no-speech .hw-listen, body.no-speech .btn-re
   z-index: 40;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px 12px;
+  gap: 10px;
+  padding: 16px 14px;
   background: var(--fm-raised);
-  border: 1px solid var(--fm-highlight);
+  border: var(--fm-line) solid var(--fm-border);
   border-radius: var(--fm-radius-md);
-  box-shadow: var(--fm-shadow-raised);
+  box-shadow: none;
 }
 .homework-tab-chrome::before {
   content: "TONIGHT'S PATH";
@@ -8071,24 +8071,26 @@ body.no-speech .hw-listen-bar, body.no-speech .hw-listen, body.no-speech .btn-re
   font-family: var(--fm-font-display);
   font-size: var(--fm-fs-xs);
   font-weight: var(--fm-fw-bold);
-  color: var(--fm-info-ink);
-  padding: 2px 8px 6px;
-  border-bottom: 1px solid var(--fm-highlight);
-  margin-bottom: 4px;
+  letter-spacing: 0.08em;
+  color: var(--fm-text-muted);
+  padding: 0 4px 10px;
+  border-bottom: 1px solid var(--fm-border);
+  margin-bottom: 2px;
 }
 body.lang-mode-es .homework-tab-chrome::before {
   content: "RUTA DE HOY";
 }
 .hw-tab-meta-row {
   order: 10;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--fm-highlight);
+  display: block;
+  margin-top: 4px;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--fm-border);
 }
 .homework-tab-bar {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   padding: 0;
   background: transparent;
 }
@@ -8097,10 +8099,10 @@ body.lang-mode-es .homework-tab-chrome::before {
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  gap: 10px;
-  min-height: 46px;
+  gap: 12px;
+  min-height: 48px;
   padding: 8px 12px;
-  border: 1.5px solid transparent;
+  border: var(--fm-line) solid var(--fm-border);
   border-radius: var(--fm-radius-md);
   background: transparent;
   text-align: left;
@@ -8108,35 +8110,39 @@ body.lang-mode-es .homework-tab-chrome::before {
   box-sizing: border-box;
 }
 .homework-tab-btn.is-active {
-  background: var(--fm-highlight-tint);
-  border-color: var(--fm-highlight);
+  background: var(--fm-accent-tint);
+  border-color: var(--fm-accent-ink);
   color: var(--fm-text);
-  box-shadow: var(--fm-shadow-raised);
+  box-shadow: none;
 }
 .homework-tab-btn .tab-step {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
+  border: var(--fm-line) solid var(--fm-border-strong);
   border-radius: var(--fm-radius-pill);
-  background: var(--fm-highlight-tint);
+  background: transparent;
   color: var(--fm-text);
   font-size: var(--fm-fs-xs);
   font-weight: var(--fm-fw-bold);
   flex-shrink: 0;
 }
 .homework-tab-btn.is-active .tab-step {
-  background: var(--fm-highlight-ink);
+  background: var(--fm-accent-ink);
+  border-color: var(--fm-accent-ink);
   color: var(--fm-on-primary);
 }
 .homework-tab-btn.is-done .tab-step {
-  background: var(--fm-success);
-  color: var(--fm-on-success);
+  background: var(--fm-accent-ink);
+  border-color: var(--fm-accent-ink);
+  color: var(--fm-on-primary);
+  font-size: 0;
 }
 .homework-tab-btn.is-done .tab-step::after {
   content: "✓";
-  font-size: var(--fm-fs-xs);
+  font-size: var(--fm-fs-sm);
 }
 .homework-tab-btn .tab-icon {
   display: inline-block;
@@ -8148,12 +8154,13 @@ body.lang-mode-es .homework-tab-chrome::before {
   flex: 1;
   min-width: 0;
   text-align: left;
-  font-size: var(--fm-fs-xs);
-  font-weight: var(--fm-fw-bold);
+  font-size: var(--fm-fs-sm);
+  font-weight: var(--fm-fw-semibold);
   color: inherit;
 }
 .homework-tab-btn .tab-en, .homework-tab-btn .tab-es {
   display: block;
+  font-size: inherit;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -8174,9 +8181,9 @@ body:not(.lang-mode-es) .homework-tab-btn .tab-es {
   padding: 8px 12px;
   margin-left: 0;
   margin-top: 6px;
-  border: 1.5px dashed var(--fm-highlight);
+  border: var(--fm-line) dashed var(--fm-border);
   border-radius: var(--fm-radius-md);
-  background: var(--fm-highlight-tint);
+  background: transparent;
   width: 100%;
   box-sizing: border-box;
 }
@@ -8186,10 +8193,10 @@ body:not(.lang-mode-es) .homework-tab-btn .tab-es {
 .homework-tab-extra .tab-extra-blurb {
   display: none;
 }
-.homework-tab-extra .tab-label {
+.homework-tab-extra .tab-label, .homework-tab-extra .tab-en, .homework-tab-extra .tab-es {
   text-align: left;
-  font-size: var(--fm-fs-xs);
-  font-weight: var(--fm-fw-bold);
+  font-size: var(--fm-fs-sm);
+  font-weight: var(--fm-fw-semibold);
 }
 .homework-tab-track {
   order: -1;
