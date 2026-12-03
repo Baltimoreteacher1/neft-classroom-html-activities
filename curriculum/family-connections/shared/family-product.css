@@ -1,26 +1,465 @@
-html{background:var(--fm-family-surface);color:var(--fm-text);font-family:"Nunito",system-ui,sans-serif;color-scheme:light}
-body,.fp-surface{background:var(--fm-family-surface);color:var(--fm-text)}
-h1,h2,h3{font-family:"Baloo 2","Nunito",system-ui,sans-serif;color:var(--fm-primary)}
-.curriculum-product>.ewl-course-nav,.curriculum-product>.lang-bar,.math-studio-page>.top{display:none!important}
-.family-replay,.tonight-hub{margin:1.25rem 0;padding:1.25rem;border:1px solid var(--fm-border-strong);border-radius:1rem;background:var(--fm-raised);color:var(--fm-text)}
-.family-replay h2,.tonight-hub h2{margin-top:0;color:var(--fm-primary);font-family:"Baloo 2","Nunito",sans-serif}
-.family-replay ul{display:flex;flex-wrap:wrap;gap:.5rem;padding:0;list-style:none}
-.family-replay li,.tonight-night{min-height:44px;padding:.55rem .8rem;border:1px solid var(--fm-border-strong);border-radius:.65rem;background:var(--fm-sunken)}
-.tonight-practice{padding:clamp(1.25rem,4vw,2rem);border-left:.45rem solid var(--fm-accent)}
-.tonight-hub a,.tonight-hub button{min-height:44px}
-.tonight-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
-.tonight-actions a,.tonight-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.6rem 1rem;border:1px solid var(--fm-primary);border-radius:.6rem;background:var(--fm-primary);color:var(--fm-on-primary);font:700 1rem "Nunito",sans-serif;text-decoration:none;cursor:pointer}
-.tonight-actions .secondary{background:var(--fm-raised);color:var(--fm-primary)}
-.tonight-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem;margin-top:1rem}
-.tonight-progress label{display:flex;align-items:center;justify-content:center;gap:.35rem;min-height:48px;border:1px solid var(--fm-border-strong);border-radius:.6rem;background:var(--fm-raised)}
-.tonight-progress input{width:1.25rem;height:1.25rem;accent-color:var(--fm-accent-ink)}
-.wp-main{max-width:68rem}.wp-controls,.wp-progress{background:var(--fm-raised);color:var(--fm-text);border-color:var(--fm-border-strong)}
-.wp-row select,.wp-btn,.wp-progress,.wp-sheetwrap .ws-sheet{border-radius:.75rem}
-.wp-btn{min-height:48px;border:1px solid var(--fm-primary);background:var(--fm-raised);color:var(--fm-primary)}
-.wp-primary{background:var(--fm-primary);color:var(--fm-on-primary)}
-.wp-sheetwrap .ws-sheet{background:#fff;color:#24323f;border:1px solid var(--fm-border-strong)}
-.ws-check{min-width:44px;min-height:44px;accent-color:var(--fm-accent-ink)}
-.wp-dots{gap:.6rem}.wp-dot{width:1.2rem;height:1.2rem}
-.wp-progress[data-met=true]{background:var(--fm-raised);color:var(--fm-text);border-color:var(--fm-border-strong)}
-@media(max-width:640px){.tonight-progress{grid-template-columns:1fr 1fr}.tonight-progress label:last-child{grid-column:1/-1}}
-@media print{.family-shell,.family-replay{display:none!important}}
+/* Shared publisher-grade styling for /curriculum/family-connections/ (Tonight, This Week, Math Studio). */
+@import url('/assets/fonts/fraunces-87aa83.css');
+
+html {
+  background: radial-gradient(circle at 12% 0%, #fffbf2 0%, var(--fm-family-surface, #f6f2e9) 46%, #efe9db 100%);
+  color: var(--fm-text, #22303c);
+  font-family: "Nunito", "Atkinson Hyperlegible", system-ui, sans-serif;
+  color-scheme: light;
+}
+body, .fp-surface {
+  background: transparent;
+  color: var(--fm-text, #22303c);
+}
+h1, h2, h3 {
+  font-family: "Fraunces", "Baloo 2", Georgia, serif;
+  color: var(--fm-primary, #17324d);
+  letter-spacing: -0.02em;
+}
+.curriculum-product > .ewl-course-nav,
+.curriculum-product > .lang-bar,
+.math-studio-page > .top {
+  display: none !important;
+}
+
+/* Flagship sticky Family Math Studio top navigation */
+.family-shell {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px max(16px, calc((100vw - 1040px) / 2));
+  background: linear-gradient(180deg, #1b3b5c 0%, #0f2439 100%);
+  border-bottom: 3px solid #f2c15b;
+  box-shadow: 0 4px 16px rgba(15, 36, 57, 0.18);
+  overflow-x: auto;
+}
+.family-shell > a,
+.family-shell > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font: 700 0.92rem "Nunito", system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+.family-shell > a:hover,
+.family-shell > button:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.55);
+  transform: translateY(-1px);
+}
+.family-shell [aria-current="page"],
+.family-shell [aria-pressed="true"] {
+  background: #f2c15b;
+  border-color: #f2c15b;
+  color: #0f2439;
+  font-weight: 800;
+}
+.family-shell > button[data-family-language="en"] {
+  margin-left: auto;
+}
+
+/* Tonight's Practice flagship spotlight */
+.tonight-hub {
+  margin: 1.5rem 0;
+  padding: 0;
+  border: 1.5px solid #d9d1bf;
+  border-top: 5px solid #1fa6a2;
+  border-radius: 22px;
+  background: linear-gradient(155deg, #ffffff 0%, #f3faf9 64%, #fef7e4 100%);
+  color: var(--fm-text, #22303c);
+  box-shadow: 0 12px 32px rgba(23, 50, 77, 0.09), 0 2px 6px rgba(23, 50, 77, 0.04);
+  overflow: hidden;
+}
+.tonight-practice {
+  padding: clamp(1.4rem, 3.8vw, 2.25rem);
+  border-left: 0;
+}
+.tonight-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #e3f4f3;
+  color: #137673;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tonight-hub h2 {
+  margin: 0 0 8px;
+  color: #17324d;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(1.5rem, 3.2vw, 2.15rem);
+  line-height: 1.15;
+}
+.tonight-sub {
+  margin: 0 0 16px;
+  color: #4b5a66;
+  font-size: 1rem;
+  max-width: 62ch;
+}
+.tonight-hub a,
+.tonight-hub button {
+  min-height: 46px;
+}
+.tonight-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 18px 0 22px;
+}
+.tonight-actions a,
+.tonight-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 2px solid #17324d;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #1d3f61 0%, #17324d 100%);
+  color: #ffffff;
+  font: 800 0.96rem "Nunito", system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(23, 50, 77, 0.14);
+  transition: transform 0.14s ease;
+}
+.tonight-actions a:hover,
+.tonight-actions button:hover {
+  transform: translateY(-2px);
+}
+.tonight-actions .secondary {
+  background: #ffffff;
+  color: #17324d;
+  border-color: #c8bfa9;
+  box-shadow: 0 2px 6px rgba(23, 50, 77, 0.05);
+}
+.tonight-actions .secondary:hover {
+  border-color: #17324d;
+  background: #f7f4ec;
+}
+
+/* Tonight's Skill & Interactive Vocabulary Peek */
+.tonight-vocab {
+  margin: 16px 0 20px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid #dfd8c8;
+}
+.tonight-vocab-head {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #137673;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tonight-vocab-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tonight-vocab-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #b5dedc;
+  background: #e3f4f3;
+  color: #0f4c49;
+  font: 700 0.9rem "Nunito", system-ui, sans-serif;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+.tonight-vocab-chip:hover {
+  transform: translateY(-1px);
+}
+.tonight-vocab-chip[aria-pressed="true"] {
+  background: #17324d;
+  border-color: #17324d;
+  color: #ffffff;
+}
+.tonight-vocab-def {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fef6e4;
+  border-left: 4px solid #c98c24;
+  color: #22303c;
+  font-size: 0.94rem;
+}
+
+/* Weekly rhythm tracker */
+.tonight-rhythm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 20px 0 10px;
+}
+.tonight-rhythm-head h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.tonight-rhythm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fef6e4;
+  border: 1px solid #e7c268;
+  color: #6b4e11;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.tonight-rhythm-badge.is-strong {
+  background: #e4f4ec;
+  border-color: #0f7c4a;
+  color: #0f7c4a;
+}
+.tonight-progress {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.tonight-progress label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 8px 10px;
+  border: 1.5px solid #d5cebd;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #17324d;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(23, 50, 77, 0.04);
+  transition: transform 0.14s ease;
+}
+.tonight-progress label:hover {
+  transform: translateY(-2px);
+  border-color: #1fa6a2;
+}
+.tonight-progress label.is-today {
+  border-color: #c98c24;
+  background: #fef6e4;
+}
+.tonight-progress label.is-checked {
+  border-color: #0f7c4a;
+  background: #e4f4ec;
+  color: #0f5c37;
+}
+.tonight-progress input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: #0f7c4a;
+}
+
+/* Kitchen-table conversation spark */
+.tonight-spark {
+  margin-top: 20px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: #17324d;
+  color: #ffffff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+.tonight-spark-copy {
+  flex: 1 1 280px;
+}
+.tonight-spark-label {
+  margin: 0 0 4px;
+  color: #f2c15b;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.tonight-spark-q {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.12rem;
+  line-height: 1.35;
+  color: #ffffff;
+}
+.tonight-spark-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid #f2c15b;
+  background: rgba(242, 193, 91, 0.14);
+  color: #f2c15b;
+  font: 800 0.88rem "Nunito", system-ui, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tonight-spark-btn:hover {
+  background: #f2c15b;
+  color: #0f2439;
+}
+
+/* Weekly Replay keepsake + Week at a Glance spotlight */
+.family-replay,
+.family-week-extras {
+  margin: 1.5rem 0;
+  padding: clamp(1.2rem, 3vw, 1.75rem);
+  border: 1px solid #dfd8c8;
+  border-radius: 20px;
+  background: #ffffff;
+  color: var(--fm-text, #22303c);
+  box-shadow: 0 6px 20px rgba(23, 50, 77, 0.06);
+}
+.family-replay {
+  border-left: 5px solid #f2c15b;
+}
+.family-week-extras {
+  background: linear-gradient(145deg, #ffffff 0%, #f3faf9 100%);
+  border-left: 5px solid #17324d;
+}
+.family-replay h2,
+.family-week-extras h2 {
+  margin-top: 0;
+  margin-bottom: 6px;
+  color: #17324d;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(1.25rem, 2.4vw, 1.55rem);
+}
+.family-replay ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 14px 0 0;
+  list-style: none;
+}
+.family-replay li,
+.tonight-night {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #e6d7b0;
+  border-radius: 12px;
+  background: #fef6e4;
+  color: #17324d;
+  font-weight: 700;
+}
+
+/* Weekly sheet screen styling */
+.wp-main {
+  max-width: 68rem;
+}
+.wp-controls,
+.wp-progress {
+  background: #ffffff;
+  color: #22303c;
+  border: 1px solid #dfd8c8;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(23, 50, 77, 0.07);
+}
+.wp-controls {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-top: 5px solid #1fa6a2;
+  margin-bottom: 1.5rem;
+}
+.wp-row select,
+.wp-btn,
+.wp-progress,
+.wp-sheetwrap .ws-sheet {
+  border-radius: 14px;
+}
+.wp-btn {
+  min-height: 48px;
+  border: 2px solid #17324d;
+  background: #ffffff;
+  color: #17324d;
+  box-shadow: 0 2px 6px rgba(23, 50, 77, 0.06);
+  transition: transform 0.14s ease;
+}
+.wp-btn:hover {
+  transform: translateY(-1px);
+  background: #f7f4ec;
+}
+.wp-primary {
+  background: #17324d;
+  color: #ffffff;
+}
+.wp-primary:hover {
+  background: #0f2439;
+}
+.wp-sheetwrap .ws-sheet {
+  background: #ffffff;
+  color: #24323f;
+  border: 1px solid #d9d1bf;
+  box-shadow: 0 12px 32px rgba(23, 50, 77, 0.1);
+}
+.ws-check {
+  min-width: 44px;
+  min-height: 44px;
+  accent-color: #137673;
+}
+.wp-dots {
+  gap: 0.6rem;
+}
+.wp-dot {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.wp-progress[data-met="true"] {
+  background: #e4f4ec;
+  color: #0f5c37;
+  border-color: #0f7c4a;
+}
+
+@media (max-width: 640px) {
+  .tonight-progress {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tonight-progress label:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .family-shell > a:hover,
+  .family-shell > button:hover,
+  .tonight-actions a:hover,
+  .tonight-actions button:hover,
+  .tonight-progress label:hover,
+  .tonight-vocab-chip:hover,
+  .wp-btn:hover {
+    transform: none;
+  }
+}
+@media print {
+  .family-shell,
+  .family-replay,
+  .tonight-spark {
+    display: none !important;
+  }
+}

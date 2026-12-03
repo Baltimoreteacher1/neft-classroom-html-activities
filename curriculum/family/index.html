@@ -13,90 +13,117 @@
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/assets/favicon.svg" />
     <link rel="stylesheet" href="/assets/fonts/hub-curriculum.css" />
+    <link rel="stylesheet" href="/assets/fonts/fraunces-87aa83.css" />
     <link rel="stylesheet" href="/assets/curriculum-shell.css" />
     <style>
       :root {
-        --fam-navy: #102a45;
-        --fam-teal: #0f766e;
-        --fam-teal-light: #e6f6f4;
-        --fam-bg: #fbfaf7;
-        --fam-border: #e2ded5;
-        --fam-muted: #536471;
-        --fam-ink: #17202a;
+        --fam-navy: #17324d;
+        --fam-navy-deep: #0f2439;
+        --fam-teal: #137673;
+        --fam-teal-bright: #1fa6a2;
+        --fam-teal-light: #e3f4f3;
+        --fam-amber: #f2c15b;
+        --fam-amber-soft: #fef6e4;
+        --fam-bg: #f6f2e9;
+        --fam-border: #dfd8c8;
+        --fam-muted: #4b5a66;
+        --fam-ink: #22303c;
+        --fam-display: "Fraunces", Georgia, serif;
       }
       body {
         margin: 0;
-        background-color: var(--fam-bg);
+        background: radial-gradient(circle at 12% 0%, #fffbf2 0%, var(--fam-bg) 46%, #efe9db 100%);
         color: var(--fam-ink);
         font-family: "Nunito", "Atkinson Hyperlegible", system-ui, sans-serif;
-        line-height: 1.5;
+        line-height: 1.56;
+      }
+      .ewl-skip {
+        position: absolute;
+        left: 16px;
+        top: -100px;
+        z-index: 50;
+        padding: 10px 16px;
+        border-radius: 10px;
+        background: var(--fam-navy);
+        color: #ffffff;
+        font-weight: 800;
+        text-decoration: none;
+      }
+      .ewl-skip:focus {
+        top: 10px;
       }
       .fam-container {
-        max-width: 1360px;
+        max-width: 1200px;
         margin: 0 auto;
-        padding: 32px 16px 80px;
+        padding: 32px 20px 84px;
       }
       .fam-hero {
-        background: linear-gradient(135deg, #ffffff 0%, var(--fam-teal-light) 100%);
+        background: linear-gradient(155deg, #ffffff 0%, #f3faf9 65%, var(--fam-amber-soft) 100%);
         border: 1px solid var(--fam-border);
-        border-radius: 16px;
-        padding: clamp(24px, 4vw, 40px);
-        margin-bottom: 32px;
-        box-shadow: 0 4px 16px rgba(10, 31, 51, 0.05);
+        border-top: 5px solid var(--fam-teal-bright);
+        border-radius: 22px;
+        padding: clamp(24px, 4vw, 42px);
+        margin-bottom: 28px;
+        box-shadow: 0 12px 32px rgba(23, 50, 77, 0.08), 0 2px 6px rgba(23, 50, 77, 0.04);
       }
       .fam-hero h1 {
         margin: 0 0 12px;
-        font-size: clamp(1.8rem, 3.5vw, 2.4rem);
-        font-weight: 900;
+        font-family: var(--fam-display);
+        font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
         color: var(--fam-navy);
       }
       .fam-hero p {
         margin: 0;
-        font-size: 1.05rem;
-        max-width: 74ch;
+        font-size: 1.06rem;
+        max-width: 72ch;
         color: #334155;
       }
       .fam-connections-banner {
-        background: #ffffff;
-        border: 2px solid var(--fam-teal);
-        border-radius: 12px;
-        padding: 20px 24px;
-        margin-bottom: 36px;
+        background: linear-gradient(145deg, #1b3b5c 0%, var(--fam-navy-deep) 100%);
+        border: 1.5px solid var(--fam-navy-deep);
+        border-radius: 20px;
+        padding: 24px 28px;
+        margin-bottom: 32px;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
-        box-shadow: 0 4px 12px rgba(15, 118, 110, 0.1);
+        gap: 18px;
+        box-shadow: 0 12px 28px rgba(15, 36, 57, 0.16);
+        color: #ffffff;
       }
       .fam-connections-banner h2 {
         margin: 0 0 6px;
-        font-size: 1.25rem;
-        font-weight: 900;
-        color: var(--fam-navy);
+        font-family: var(--fam-display);
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #ffffff;
       }
       .fam-connections-banner p {
         margin: 0;
-        font-size: 0.92rem;
-        color: #475569;
+        font-size: 0.95rem;
+        color: #dbe8f0;
         max-width: 65ch;
       }
       .fam-banner-btn {
-        background-color: var(--fam-teal);
-        color: #ffffff;
+        background: var(--fam-amber);
+        color: var(--fam-navy-deep);
         font-weight: 800;
-        font-size: 0.9rem;
-        padding: 10px 20px;
-        border-radius: 8px;
+        font-size: 0.94rem;
+        padding: 12px 22px;
+        border-radius: 12px;
         text-decoration: none;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        min-height: 44px;
+        gap: 8px;
+        min-height: 46px;
         white-space: nowrap;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
       }
       .fam-banner-btn:hover {
-        background-color: #0b5c56;
+        background: #eab443;
       }
       .fam-units-list {
         display: flex;
@@ -282,30 +309,36 @@
 
     <main id="main-content" class="fam-container">
       <section class="fam-hero">
-        <h1 data-shell-i18n="familyHeroTitle">Family &amp; Community Learning Portal</h1>
-        <p data-shell-i18n="familyHeroSubtitle">
-          Welcome families! Here you will find bilingual overviews of every Grade 6 math unit, family homework guides, and guiding questions to support your student’s mathematical thinking at home.
+        <h1>Family &amp; Community Math Practice</h1>
+        <p>
+          Welcome families! Explore bilingual overviews of every Grade 6 math unit, interactive family practice guides, key vocabulary, and 3-minute kitchen-table challenges to support your student’s mathematical thinking at home.
         </p>
       </section>
 
       <section class="fam-connections-banner">
         <div>
-          <h2>Daily Classroom Connections &amp; Digital Mailbox</h2>
+          <h2>Tonight’s Practice &amp; Weekly Family Hub</h2>
           <p>
-            Stay updated with daily learning broadcasts, view your student's math portfolio, and celebrate achievements together.
+            Jump straight into tonight’s optional family practice, printable weekly sheets, interactive Math Studio, and weekly updates.
           </p>
         </div>
-        <a href="/curriculum/family-connections/" class="fam-banner-btn">
-          <span>Open Family Connections</span>
-          <span aria-hidden="true">→</span>
-        </a>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <a href="/curriculum/family-connections/" class="fam-banner-btn">
+            <span>Open Family Connections</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a href="/practice-hub/family/" class="fam-banner-btn" style="background:#ffffff;color:#0f2439;">
+            <span>Family Practice by Unit</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
       </section>
 
       <section class="fam-mesh-hub" id="family-physics-mesh" aria-labelledby="fam-mesh-title">
         <div class="fam-mesh-header">
           <div>
-            <h2 id="fam-mesh-title" style="margin:0 0 4px;font-size:1.3rem;font-weight:900;color:var(--fam-navy);">
-              2-Player Household Co-Op Sandboxes (FamilyPhysicsMesh)
+            <h2 id="fam-mesh-title" style="margin:0 0 4px;font-family:var(--fam-display);font-size:1.4rem;font-weight:700;color:var(--fam-navy);">
+              2-Player Kitchen-Table Math Challenges
             </h2>
             <p style="margin:0;font-size:0.92rem;color:#334155;">
               Quick 3-minute side-by-side table challenges for Caregiver (Player 1) and Student (Player 2) — plain language, zero jargon.
