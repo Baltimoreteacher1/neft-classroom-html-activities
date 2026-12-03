@@ -15,6 +15,7 @@ import {
   writeImport,
 } from "./lib/language-bundle.mjs";
 import { CORPORA } from "./lib/language-catalog.mjs";
+import { skipExit } from "./lib/skip-exit.mjs";
 import { loadRegistry } from "./lib/language-registry.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -57,7 +58,14 @@ if (cmd === "export") {
   );
   if (res.rejected.length && !flag("partial"))
     fail("nothing written: fix the rejected rows or pass --partial");
-  if (flag("dry-run") || !res.accepted.length) process.exit(0);
+  if (!res.accepted.length)
+    process.exit(
+      skipExit(
+        "no translated rows were accepted, so nothing was imported",
+        "Fill in the translations in the bundle file and run the import again.",
+      ),
+    );
+  if (flag("dry-run")) process.exit(0);
   const written = writeImport(ROOT, code, res.accepted, {
     importedOn: new Date().toISOString().slice(0, 10),
   });

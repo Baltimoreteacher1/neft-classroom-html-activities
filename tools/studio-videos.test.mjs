@@ -20,6 +20,7 @@ import {
   withBlocks,
   withoutBlock,
 } from "../scripts/generate-studio-videos.mjs";
+import { withAccessProfile } from "./lib/a11y-profile-pages.mjs";
 import { locateAnchor } from "./lib/studio-video-anchor.mjs";
 import {
   assetPaths,
@@ -267,7 +268,9 @@ test("each hub lists only its own brand's videos", () => {
   const entries = m.videos.map((v) => hydrate(ROOT, v));
   for (const brandId of Object.keys(BRANDS)) {
     const html = read(BRANDS[brandId].hubFile);
-    assert.equal(html, hubHtml(brandId, videosFor({ videos: entries }, brandId)));
+    // The generator adds the site-wide access profile to the Language Page hub only.
+    const expected = hubHtml(brandId, videosFor({ videos: entries }, brandId));
+    assert.equal(html, brandId === "languagepage" ? withAccessProfile(expected) : expected);
     for (const v of m.videos)
       assert.equal(html.includes(`data-id="${v.id}"`), v.brand === brandId, `${brandId} / ${v.id}`);
     assert.match(html, new RegExp(`data-brand="${brandId}"`));
