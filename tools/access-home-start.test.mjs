@@ -211,7 +211,7 @@ test("registry: unique ids, known groups, both languages, real icons, routes tha
 
 test("new literacy pathways are discoverable from home", async () => {
   const expected = [
-    ["science-of-reading-path", "science-of-reading/path"],
+    ["science-of-reading-path", "science-of-reading"],
     ["vocabulary-investigations", "vocab-curriculum"],
     ["subject-reading", "subject-reading"],
   ];

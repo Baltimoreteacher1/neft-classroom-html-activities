@@ -448,13 +448,14 @@ export const HOME_CARDS = [
   {
     id: "science-of-reading-path",
     group: "explore",
+    featured: true,
     learningArea: "phonics",
-    href: "science-of-reading/path",
+    href: "science-of-reading",
     icon: "reading",
-    title: ["Decoding and connected reading", "Decodificación y lectura conectada"],
+    title: ["Science of Reading Studio", "Estudio de la ciencia de la lectura"],
     text: [
-      "Three levels of phonics: learn a pattern, build, sort, spell, then read connected text.",
-      "Tres niveles de fonética: aprende un patrón, construye, clasifica, deletrea y luego lee un texto conectado.",
+      "Teacher-ready lessons, a phonics path, and practice tools for word reading and comprehension.",
+      "Lecciones para docentes, una ruta de fonética y herramientas para practicar la lectura y la comprensión.",
     ],
   },
   {

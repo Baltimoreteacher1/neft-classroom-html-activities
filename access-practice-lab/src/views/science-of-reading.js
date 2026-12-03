@@ -21,31 +21,31 @@ const icon = (name) => {
 export const SVR_PROFILES = [
   {
     id: "typical",
-    label: "Skilled Reader",
+    label: "Strength in both areas (example)",
     d: 90,
     lc: 90,
-    desc: "Strong word recognition and strong language comprehension produce effortless, fluent reading with deep text understanding.",
+    desc: "An illustration of stronger word recognition and language comprehension working together. This is not a student score.",
   },
   {
     id: "dyslexia",
-    label: "Dyslexic Profile",
+    label: "Word-reading support (example)",
     d: 25,
     lc: 85,
-    desc: "Specific decoding weakness paired with average or high oral language comprehension. Needs explicit, systematic phonics & orthographic mapping.",
+    desc: "An illustration of stronger oral language alongside a need for explicit, systematic support with decoding and word recognition. It does not identify dyslexia.",
   },
   {
     id: "hyperlexia",
-    label: "Hyperlexic Profile",
+    label: "Language-comprehension support (example)",
     d: 90,
     lc: 25,
-    desc: "Accurate, rapid word recognition paired with significant deficits in oral language comprehension, vocabulary, and linguistic inference.",
+    desc: "An illustration of accurate word reading alongside a need to build vocabulary, knowledge, oral language, and comprehension. It is not a diagnosis.",
   },
   {
     id: "mixed",
-    label: "Mixed Reading Difficulty",
+    label: "Support across both areas (example)",
     d: 30,
     lc: 35,
-    desc: "Both decoding and language comprehension are depressed. Needs simultaneous, dual-track intervention across foundational phonics and rich oral language.",
+    desc: "An illustration of a reader who may benefit from support in word recognition and language comprehension. Use assessment evidence to plan instruction.",
   },
 ];
 
@@ -154,47 +154,56 @@ export const CONSONANT_CATEGORIES = [
     manner: "Stops (Plosives)",
     desc: "Airflow is completely blocked and then released with a puff of sound.",
     pairs: [
-      { unvoiced: "/p/ (unvoiced)", voiced: "/b/ (voiced)" },
-      { unvoiced: "/t/ (unvoiced)", voiced: "/d/ (voiced)" },
-      { unvoiced: "/k/ (unvoiced)", voiced: "/g/ (voiced)" },
+      { unvoiced: "/p/ · pat", voiced: "/b/ · bat", place: "both lips" },
+      { unvoiced: "/t/ · ten", voiced: "/d/ · den", place: "tongue tip" },
+      { unvoiced: "/k/ · coat", voiced: "/g/ · goat", place: "back of tongue" },
     ],
   },
   {
     manner: "Nasals",
-    desc: "Air passes continuously through the nose; mouth is closed. (All voiced)",
-    pairs: [
-      { unvoiced: "/m/ (bilabial)", voiced: "map, drum" },
-      { unvoiced: "/n/ (alveolar)", voiced: "nest, pen" },
-      { unvoiced: "/ng/ (velar)", voiced: "sing, ring" },
+    desc: "The mouth is closed or narrowed, and air flows through the nose. These consonants are voiced.",
+    sounds: [
+      { sound: "/m/", example: "map", place: "both lips" },
+      { sound: "/n/", example: "nest", place: "tongue tip" },
+      { sound: "/ŋ/", example: "sing", place: "back of tongue" },
     ],
   },
   {
     manner: "Fricatives",
     desc: "Air is forced through a narrow constriction, creating friction/hiss.",
     pairs: [
-      { unvoiced: "/f/ (fan)", voiced: "/v/ (van)" },
-      { unvoiced: "/th/ unvoiced (thumb)", voiced: "/th/ voiced (feather)" },
-      { unvoiced: "/s/ (sun)", voiced: "/z/ (zebra)" },
-      { unvoiced: "/sh/ (ship)", voiced: "/zh/ (measure)" },
-      { unvoiced: "/h/ (hat - unvoiced only)", voiced: "glottal whisper" },
+      { unvoiced: "/f/ · fan", voiced: "/v/ · van", place: "top teeth and lower lip" },
+      { unvoiced: "/θ/ · thumb", voiced: "/ð/ · this", place: "tongue between teeth" },
+      { unvoiced: "/s/ · sip", voiced: "/z/ · zip", place: "tongue near tooth ridge" },
+      { unvoiced: "/ʃ/ · ship", voiced: "/ʒ/ · measure", place: "tongue farther back" },
     ],
+    sounds: [{ sound: "/h/", example: "hat", place: "open throat; no voicing" }],
   },
   {
     manner: "Affricates",
     desc: "A stop immediately followed by a fricative.",
     pairs: [
-      { unvoiced: "/ch/ (chin - unvoiced)", voiced: "/j/ (jump - voiced)" },
+      { unvoiced: "/tʃ/ · chin", voiced: "/dʒ/ · jam", place: "tongue at tooth ridge" },
     ],
   },
   {
-    manner: "Glides & Liquids",
-    desc: "Vowel-like airflow through oral cavity. (All voiced)",
-    pairs: [
-      { unvoiced: "/w/ (wind)", voiced: "/wh/ (whisper)" },
-      { unvoiced: "/y/ (yellow)", voiced: "palatal glide" },
-      { unvoiced: "/l/ (liquid - lip)", voiced: "/r/ (liquid - red)" },
+    manner: "Glides and liquids",
+    desc: "Air moves smoothly through the mouth. These consonants are voiced; /l/ and /r/ are liquids, while /w/ and /y/ are glides.",
+    sounds: [
+      { sound: "/w/", example: "wet", place: "lips round" },
+      { sound: "/y/", example: "yes", place: "tongue high in the mouth" },
+      { sound: "/l/", example: "lip", place: "tongue tip at tooth ridge" },
+      { sound: "/r/", example: "red", place: "tongue shape varies by speaker" },
     ],
   },
+];
+
+export const SOUND_CHECKS = [
+  { word: "fan", choices: ["/f/", "/v/", "/m/"], answer: 0, note: "fan begins with /f/. Feel air at your top teeth and lower lip; your vocal folds do not vibrate." },
+  { word: "zip", choices: ["/s/", "/z/", "/t/"], answer: 1, note: "zip begins with /z/. It shares a mouth position with /s/, but /z/ is voiced." },
+  { word: "ship", choices: ["/s/", "/ʃ/", "/tʃ/"], answer: 1, note: "ship begins with /ʃ/. The tongue is farther back than it is for /s/." },
+  { word: "map", choices: ["/n/", "/m/", "/b/"], answer: 1, note: "map begins with /m/. Your lips close and air flows through your nose." },
+  { word: "jam", choices: ["/dʒ/", "/ʃ/", "/y/"], answer: 0, note: "jam begins with /dʒ/, an affricate that starts with a stop and releases into friction." },
 ];
 
 // --- 4. Orthographic Mapping / Heart Words Database ---
@@ -287,19 +296,19 @@ export const MAPPING_WORDS = {
 
 // --- 5. The 6 Syllable Types & Syllable Division Chopper ---
 export const SYLLABLE_TYPES = [
-  { id: "closed", code: "C", name: "Closed Syllable", rule: "One vowel followed by one or more consonants. The vowel is short (ă, ĕ, ĭ, ŏ, ŭ).", examples: ["cat", "nap-kin", "pic-nic", "sub-mit"] },
+  { id: "closed", code: "C", name: "Closed syllable", rule: "A vowel followed by one or more consonants is usually short (ă, ĕ, ĭ, ŏ, ŭ). Some words, such as wild and find, are exceptions.", examples: ["cat", "nap-kin", "pic-nic", "sub-mit"] },
+  { id: "cle", code: "L", name: "Consonant-le", rule: "At the end of a multisyllabic word, consonant + le often forms the final syllable. The e is silent; the l forms the syllable with the consonant.", examples: ["can-dle", "bub-ble", "pur-ple", "sta-ble"] },
   { id: "open", code: "O", name: "Open Syllable", rule: "Ends in a single vowel. The vowel is long and says its name (ā, ē, ī, ō, ū).", examples: ["me", "ti-ger", "ro-bot", "mu-sic"] },
-  { id: "vce", code: "V", name: "Vowel-Consonant-e (Magic E)", rule: "Contains a vowel, a consonant, and a silent e that signals the vowel to be long.", examples: ["cake", "rep-tile", "in-flate", "hope"] },
-  { id: "vteam", code: "E", name: "Vowel Team", rule: "Two vowels working together to make one sound (e.g. ai, ea, oa, ou, oi).", examples: ["rain", "boat", "sail-or", "lead-er"] },
-  { id: "rctrl", code: "R", name: "R-Controlled (Vowel-r)", rule: "A vowel followed by 'r'. The 'r' controls and alters the vowel sound (ar, er, ir, or, ur).", examples: ["bird", "doc-tor", "cir-cus", "per-son"] },
-  { id: "cle", code: "L", name: "Consonant-le", rule: "Found at the end of multisyllabic words with a consonant + 'le' (silent e).", examples: ["can-dle", "bub-ble", "pur-ple", "sta-ble"] },
+  { id: "vce", code: "V", name: "Vowel-consonant-e", rule: "A final e often marks a long vowel (ā, ē, ī, ō, ū), as in cake. Check exceptions such as have, give, and love.", examples: ["cake", "rep-tile", "in-flate", "hope"] },
+  { id: "vteam", code: "E", name: "Vowel team", rule: "Two or more letters spell a vowel pattern. Some teams represent one vowel sound; the sound depends on the spelling and word.", examples: ["rain", "boat", "sail-or", "sea-son"] },
+  { id: "rctrl", code: "R", name: "R-controlled", rule: "A vowel spelling followed by r represents a sound shaped by the r (ar, er, ir, or, ur). Pronunciations vary by dialect.", examples: ["bird", "doc-tor", "cir-cus", "per-son"] },
 ];
 
 export const CHOPPER_WORDS = [
   { word: "rabbit", parts: ["rab", "bit"], splitIndex: 3, rule: "VCCV (Rabbit Rule)", explain: "Divide between the two consonants: rab | bit" },
   { word: "napkin", parts: ["nap", "kin"], splitIndex: 3, rule: "VCCV (Rabbit Rule)", explain: "Divide between two consonants: nap | kin" },
-  { word: "tiger", parts: ["ti", "ger"], splitIndex: 2, rule: "VCV (Tiger Rule - 75%)", explain: "Divide after the first vowel to make it open & long: ti | ger" },
-  { word: "camel", parts: ["cam", "el"], splitIndex: 3, rule: "VCV (Camel Rule - 25%)", explain: "Divide after the consonant to keep the first vowel closed & short: cam | el" },
+  { word: "tiger", parts: ["ti", "ger"], splitIndex: 2, rule: "VCV · try the open first syllable", explain: "ti is open in this word: ti | ger. Say the parts and check that the whole word sounds right." },
+  { word: "camel", parts: ["cam", "el"], splitIndex: 3, rule: "VCV · try the closed first syllable", explain: "cam is closed in this word: cam | el. Say the parts and check that the whole word sounds right." },
   { word: "lion", parts: ["li", "on"], splitIndex: 2, rule: "VV (Lion Rule)", explain: "Two adjacent vowels that do not form a team divide: li | on" },
   { word: "candle", parts: ["can", "dle"], splitIndex: 3, rule: "Consonant-le (Turtle Rule)", explain: "Count back 3 letters from the end for consonant + -le: can | dle" },
 ];
@@ -358,12 +367,16 @@ let state = {
   wordGameIndex: 0,
   wordGameCorrect: 0,
   wordGameChoice: null,
+  wordGameMissed: false,
   activePractice: "words",
   textGameIndex: 0,
   textGameCorrect: 0,
   textGameChoice: null,
+  textGameMissed: false,
   braidTightness: 75,
   mappedWord: "said",
+  soundCheckIndex: 0,
+  soundCheckChoice: null,
   chopperIdx: 0,
   chopperGuess: null,
   chopperResult: null,
@@ -491,6 +504,8 @@ export async function render(ctx = {}) {
   const lessonTitle = gradeBand === "3-5" ? "Break big words into meaningful parts" : "Use word parts to unlock academic meaning";
   const mappedObj = MAPPING_WORDS[state.mappedWord] || MAPPING_WORDS.said;
   const currentChop = CHOPPER_WORDS[state.chopperIdx];
+  const currentSoundCheck = SOUND_CHECKS[state.soundCheckIndex] || SOUND_CHECKS[0];
+  const soundCheckCorrect = state.soundCheckChoice === currentSoundCheck.answer;
 
   // SVR Calculated Product
   const svrProduct = Math.round((state.svrD / 100) * (state.svrLC / 100) * 100);
@@ -510,9 +525,13 @@ export async function render(ctx = {}) {
           <div class="sor-kicker">${icon("reading")} ${gradeLabel} · Learn, practice, and teach</div>
           <h1>Science of Reading Studio</h1>
           <p class="sor-lead">
-            Explicit word study, meaningful reading, and short practice games built around how reading works. Start with a ready-to-use lesson, then explore the tools behind it.
+            Research-informed tools for teaching word reading and language comprehension together. Find a teacher-ready lesson, a step-by-step phonics path, and interactive tools for students.
           </p>
-          <a class="sor-primary-button" href="${BASE}/science-of-reading/path?grades=${gradeBand}">Open the Phonics Path, Levels 1 to 3 ${icon("arrow-right")}</a>
+          <div class="sor-hero-actions" aria-label="Choose where to start">
+            <button class="sor-primary-button" type="button" data-sor-tab="lesson" data-sor-focus="sor-teacher-plan-title">For teachers: plan a lesson ${icon("arrow-right")}</button>
+            <a class="sor-secondary-button" href="${BASE}/science-of-reading/path?grades=${gradeBand}">For students: start the Phonics Path ${icon("arrow-right")}</a>
+          </div>
+          <p class="sor-scope-note">Choose instruction by the learner’s current needs, not age alone. This studio supports classroom teaching; it is not a screener, diagnostic, or complete literacy curriculum.</p>
         </div>
         <div class="sor-evidence-badge">
           ${icon("bulb")} <span>Teach it · Try it · Use it in text</span>
@@ -540,6 +559,28 @@ export async function render(ctx = {}) {
               <a href="${BASE}/science-of-reading?grades=3-5" class="${gradeBand === "3-5" ? "active" : ""}" ${gradeBand === "3-5" ? 'aria-current="page"' : ""}>Grades 3–5</a>
               <a href="${BASE}/science-of-reading?grades=6-8" class="${gradeBand === "6-8" ? "active" : ""}" ${gradeBand === "6-8" ? 'aria-current="page"' : ""}>Grades 6–8</a>
             </div>
+            <section class="sor-classroom-guide" id="sor-teacher-plan" aria-labelledby="sor-teacher-plan-title">
+              <div class="sor-classroom-guide-heading">
+                <span class="sor-kicker">TEACHER QUICK GUIDE · ABOUT 15 MINUTES</span>
+                <h2 id="sor-teacher-plan-title" tabindex="-1">Teach one useful move, then connect it to meaning</h2>
+                <p>Use the lesson below as a model. Keep the target clear, give students a supported try, then listen for how they explain the word.</p>
+              </div>
+              <ol class="sor-classroom-steps">
+                <li><strong>Set one target</strong><span>Name the word pattern or word part students will notice and use.</span></li>
+                <li><strong>Model and rehearse</strong><span>Think aloud. Invite students to say, build, read, and spell with feedback.</span></li>
+                <li><strong>Read for meaning</strong><span>Use connected text. Ask students to point to the clue that supports their idea.</span></li>
+                <li><strong>Choose a next step</strong><span>Note what students can do independently and what needs another model.</span></li>
+              </ol>
+              <p class="sor-multilingual-note"><strong>For multilingual learners:</strong> welcome oral rehearsal, home-language knowledge, and useful cognate connections. Check that a word relationship is accurate; languages do not map onto English in the same way.</p>
+            </section>
+            <section class="sor-student-guide" id="sor-student-start" aria-labelledby="sor-student-start-title">
+              <div>
+                <span class="sor-kicker">STUDENT START HERE</span>
+                <h2 id="sor-student-start-title">Learn it. Try it. Use it in a text.</h2>
+                <p>Go at your own pace. You can hear a word, build it, read and spell it, then try the pattern in a short passage. Your practice stays on this device.</p>
+              </div>
+              <a class="sor-primary-button" href="${BASE}/science-of-reading/path?grades=${gradeBand}">Choose a Phonics Path lesson ${icon("arrow-right")}</a>
+            </section>
             <div class="sor-lesson-heading">
               <div><span class="sor-kicker">READY-TO-TEACH · 15 MINUTES · ${gradeLabel.toUpperCase()}</span><h2 id="sor-lesson-title">${lessonTitle}</h2>
                 <p>Explicitly teach a useful word part, model how to read it, and apply it in a short informational passage.</p></div>
@@ -578,20 +619,22 @@ export async function render(ctx = {}) {
                   <div class="sor-progress-track" role="progressbar" aria-label="Activity progress" aria-valuemin="0" aria-valuemax="${activeQuiz.length}" aria-valuenow="${activeQuizIndex}"><span style="width:${activeQuizIndex / activeQuiz.length * 100}%"></span></div>
                   ${state.activePractice === "words" ? `<div class="sor-game-wordline"><strong>${esc(activeQuestion.word)}</strong><span>${esc(activeQuestion.parts)}</span></div>` : `<div class="sor-game-wordline"><strong>Read · Think · Prove</strong><span>Use the passage above</span></div>`}
                   <h3 class="sor-game-question">${esc(activeQuestion.question)}</h3>
-                  <div class="sor-answer-grid">${activeQuestion.choices.map((choice, index) => `<button type="button" class="sor-answer ${activeQuizChoice === index ? (activeIsCorrect ? "is-correct" : "is-wrong") : ""} ${activeQuizChoice !== null && index === activeQuestion.answer ? "show-correct" : ""}" data-practice-answer="${index}" ${activeQuizChoice !== null ? "disabled" : ""}>${esc(choice)}</button>`).join("")}</div>
-                  ${activeQuizChoice !== null ? `<div class="sor-answer-feedback ${activeIsCorrect ? "positive" : "coaching"}" role="status"><strong>${activeIsCorrect ? "That fits." : "Let’s look at the clue."}</strong> ${esc(activeQuestion.feedback)}<button type="button" class="sor-primary-button" id="nextPracticeQuestion">${activeQuizIndex === activeQuiz.length - 1 ? "See results" : "Next question"} ${icon("arrow-right")}</button></div>` : `<p class="sor-game-hint">${state.activePractice === "words" ? `Hint: Start with <strong>${esc(activeQuestion.parts.split(" + ").slice(-1)[0])}</strong>, then use the prefix or suffix.` : "Hint: Reread the passage and point to the sentence that supports your answer."}</p>`}
+                  <div class="sor-answer-grid">${activeQuestion.choices.map((choice, index) => `<button type="button" class="sor-answer ${activeQuizChoice === index ? (activeIsCorrect ? "is-correct" : "is-wrong") : ""}" data-practice-answer="${index}" ${activeQuizChoice === index ? "disabled" : ""}>${esc(choice)}</button>`).join("")}</div>
+                  ${activeQuizChoice !== null ? `<div class="sor-answer-feedback ${activeIsCorrect ? "positive" : "coaching"}" role="status" tabindex="-1" data-practice-feedback><strong>${activeIsCorrect ? "That fits." : "Try another choice."}</strong> ${activeIsCorrect ? esc(activeQuestion.feedback) : state.activePractice === "words" ? "Look at each meaningful part, then blend and check the whole word." : "Reread the passage and point to the sentence that supports your answer."}${activeIsCorrect ? `<button type="button" class="sor-primary-button" id="nextPracticeQuestion">${activeQuizIndex === activeQuiz.length - 1 ? "See results" : "Next question"} ${icon("arrow-right")}</button>` : ""}</div>` : `<p class="sor-game-hint">${state.activePractice === "words" ? `Hint: Start with <strong>${esc(activeQuestion.parts.split(" + ").slice(-1)[0])}</strong>, then use the prefix or suffix.` : "Hint: Reread the passage and point to the sentence that supports your answer."}</p>`}
                 </div>
               `}
               <p class="sor-privacy-note">No student name, recording, or response is collected or sent.</p>
             </div>
             <div class="sor-activity-library" aria-labelledby="sor-more-activities">
-              <div class="sor-section-banner"><h3 id="sor-more-activities">More Science of Reading activities</h3><p>Practice the same skills in a different way. Each activity has a clear model, try-it turn, and feedback.</p></div>
+              <div class="sor-section-banner"><h3 id="sor-more-activities">Choose a next step</h3><p>Reading grows through connected areas. Pick one focus, practice it, and return to meaningful text.</p></div>
               <div class="sor-activity-cards">
-                <button type="button" data-sor-tab="syllables"><span class="sor-activity-icon">${icon("construction")}</span><strong>Syllable Chopper</strong><small>Divide longer words. Test a cut and see the syllable rule.</small><span>Open Syllable Lab →</span></button>
-                <button type="button" data-sor-tab="mapping"><span class="sor-activity-icon">${icon("star")}</span><strong>Sound-to-Print Mapper</strong><small>Match phonemes to graphemes and notice the heart part.</small><span>Open mapping →</span></button>
-                <button type="button" data-sor-tab="soundwall"><span class="sor-activity-icon">${icon("speaking")}</span><strong>Sound Wall Explorer</strong><small>Compare mouth positions and hear example words.</small><span>Open Sound Wall →</span></button>
-                <button type="button" data-sor-tab="rope"><span class="sor-activity-icon">${icon("growth")}</span><strong>Reading Rope Model</strong><small>Adjust strands and see how word reading and language work together.</small><span>Open Reading Rope →</span></button>
+                <button type="button" data-sor-tab="soundwall"><span class="sor-activity-icon">${icon("speaking")}</span><strong>Speech sounds and spellings</strong><small>Listen to sounds, notice how they are made, and connect them to letters.</small><span>Explore the Sound Wall</span></button>
+                <a href="${BASE}/science-of-reading/path?grades=${gradeBand}"><span class="sor-activity-icon">${icon("reading")}</span><strong>Decoding and spelling</strong><small>Move from an explicit model to building, reading, spelling, and connected text.</small><span>Open the Phonics Path</span></a>
+                <a href="${BASE}/reading-room?grades=${gradeBand}"><span class="sor-activity-icon">${icon("reading")}</span><strong>Fluency and connected text</strong><small>Read a text, return to it, and build accuracy, phrasing, and understanding.</small><span>Open the Reading Room</span></a>
+                <button type="button" data-sor-tab="morphology"><span class="sor-activity-icon">${icon("words")}</span><strong>Vocabulary and word parts</strong><small>Explore how meaningful parts can help unlock and check a word’s meaning.</small><span>Open Word Parts</span></button>
+                <button type="button" data-sor-tab="rope"><span class="sor-activity-icon">${icon("growth")}</span><strong>Language and comprehension</strong><small>Explore how vocabulary, knowledge, language, and word reading work together.</small><span>Explore the Reading Rope</span></button>
               </div>
+              <p class="sor-research-note"><strong>Instructional grounding:</strong> The <a href="https://ies.ed.gov/ncee/wwc/PracticeGuide/21/Published" target="_blank" rel="noopener noreferrer">IES foundational skills practice guide</a> includes speech-sound awareness linked to letters, decoding and word parts, academic language, and daily connected-text reading. The <a href="https://compass.thereadingleague.org/resources/what-is-meant-by-the-term-science-of-reading/" target="_blank" rel="noopener noreferrer">Reading League’s definition</a> describes the Science of Reading as a body of evidence across disciplines, not a single program. The Phonics Path is one practice sequence; it does not replace core instruction, screening, or diagnostic assessment.</p>
             </div>
           </section>
         ` : ""}
@@ -658,7 +701,7 @@ export async function render(ctx = {}) {
           <div class="sor-panel-section">
             <div class="sor-section-banner">
               <h3>The Simple View of Reading (Gough &amp; Tunmer, 1986)</h3>
-              <p>Reading Comprehension (RC) is the <em>mathematical product</em> of Decoding (D) and Language Comprehension (LC). Neither skill alone is sufficient. If either equals zero, reading comprehension is zero.</p>
+              <p>The model describes reading comprehension as the product of word recognition and language comprehension. It can help teams ask which area to examine; it cannot explain every reader or replace assessment.</p>
             </div>
 
             <div class="svr-formula-hero">
@@ -666,13 +709,13 @@ export async function render(ctx = {}) {
                 Reading Comprehension = <span>Decoding</span> × <span>Language Comprehension</span>
               </div>
               <p class="svr-formula-lead">
-                RC = D × LC &nbsp;·&nbsp; A multiplication equation that explains every reader profile and intervention target.
+                RC = D × LC &nbsp;·&nbsp; A conceptual model: both accurate word reading and language comprehension matter.
               </p>
             </div>
 
             <!-- Archetype Profile Presets -->
             <div class="svr-profiles-section">
-              <div class="svr-profiles-title">Select a Reader Archetype to Test the Formula:</div>
+              <div class="svr-profiles-title">Explore an illustrative pattern (not a student profile):</div>
               <div class="svr-profiles-grid">
                 ${SVR_PROFILES.map((p) => `
                   <button type="button" class="svr-profile-card ${p.id === state.svrActiveProfile ? "active" : ""}" data-svr-profile="${p.id}">
@@ -691,31 +734,32 @@ export async function render(ctx = {}) {
             <div class="svr-calc-card">
               <div class="svr-calc-grid">
                 <div class="svr-input-group">
-                  <label for="inputD">Decoding (D): <span id="valD">${state.svrD}%</span></label>
+                  <label for="inputD">Word recognition (example value): <span id="valD">${state.svrD}%</span></label>
                   <input type="range" min="0" max="100" value="${state.svrD}" id="inputD" aria-label="Decoding percentage"/>
                   <small>Phonics, word identification, accuracy &amp; automaticity</small>
                 </div>
                 <div class="svr-math-op">×</div>
                 <div class="svr-input-group">
-                  <label for="inputLC">Language Comprehension (LC): <span id="valLC">${state.svrLC}%</span></label>
+                  <label for="inputLC">Language comprehension (example value): <span id="valLC">${state.svrLC}%</span></label>
                   <input type="range" min="0" max="100" value="${state.svrLC}" id="inputLC" aria-label="Language comprehension percentage"/>
                   <small>Vocabulary, background knowledge, syntax &amp; inference</small>
                 </div>
                 <div class="svr-math-op">=</div>
                 <div class="svr-result-box">
-                  <span class="svr-result-label">Reading Comprehension (RC)</span>
+                  <span class="svr-result-label">Illustrative combined value</span>
                   <div class="svr-result-val" id="valRC">${svrProduct}%</div>
                   <span class="svr-result-status" id="valRCStatus">
-                    ${svrProduct >= 70 ? "Proficient Comprehension" : svrProduct >= 40 ? "Developing / Fragile" : "Severe Comprehension Deficit"}
+                    ${svrProduct >= 70 ? "Stronger in this example" : svrProduct >= 40 ? "Mixed pattern in this example" : "More support shown in this example"}
                   </span>
                 </div>
               </div>
             </div>
+            <p class="sor-scope-note" role="note">The slider percentages are made-up values for this illustration. They are not assessment results, reading levels, disability indicators, or a basis for placement. Use a validated assessment and qualified team when making decisions about a learner.</p>
 
             <!-- Ehri's 4 Phases Section -->
             <div class="sor-ehri-section">
               <h4 class="sor-section-header">Dr. Linnea Ehri’s 4 Phases of Word Reading Development</h4>
-              <p class="sor-section-sub">How the human brain shifts from visual guessing to automatic sight-word recognition through orthographic mapping:</p>
+              <p class="sor-section-sub">Ehri’s phases describe how connections among spellings, pronunciations, and meanings develop. They are a research model, not a rigid age ladder or a student placement test.</p>
               <div class="sor-ehri-grid">
                 ${EHRI_PHASES.map((ph) => `
                   <div class="ehri-card">
@@ -735,12 +779,12 @@ export async function render(ctx = {}) {
           <div class="sor-panel-section">
             <div class="sor-section-banner">
               <h3>Speech-to-Print Sound Wall &amp; Vowel Valley</h3>
-              <p>Traditional A–Z word walls organize by spelling, confusing learners because 26 letters make 44 unique speech sounds. A Sound Wall organizes from the <em>mouth to print</em> based on articulatory gestures and phoneme placement.</p>
+              <p>Start with the sound a learner hears and says, notice how the mouth makes it, then connect it to common spellings. A Sound Wall is one support within explicit reading instruction. It works alongside print-based word walls and meaningful text.</p>
             </div>
 
             <div class="sor-section-banner" style="border:none;margin-bottom:1rem;padding:0">
               <h4 style="font-family:'Fraunces',Georgia,serif;font-size:1.25rem;color:var(--brand);margin:0 0 0.5rem">The Vowel Valley (Front Smile to Low Open to Back Round)</h4>
-              <p style="font-size:0.9375rem;color:var(--ink-2)">Notice how the jaw drops as you move down the front of the valley, and lips round as you ascend the back:</p>
+              <p style="font-size:0.9375rem;color:var(--ink-2)">The mouth drawings and word examples are approximations. Vowel sounds vary across English dialects; use the pronunciation your students hear in their community and compare patterns without calling one accent incorrect.</p>
             </div>
 
             <div class="sor-vowel-valley-grid">
@@ -750,14 +794,14 @@ export async function render(ctx = {}) {
                   ${renderMouthShapeSvg(v.shape)}
                   <strong class="vowel-keyword">${esc(v.example)}</strong>
                   <span class="vowel-position">${esc(v.mouth)}</span>
-                  <button type="button" class="sor-audio-btn" data-say="${esc(v.example)}">${icon("volume")} Hear</button>
+                  <button type="button" class="sor-audio-btn" data-say="${esc(v.example)}" aria-label="Hear the example word ${esc(v.example)}">${icon("volume")} Hear example</button>
                 </div>
               `).join("")}
             </div>
 
             <div class="sor-section-banner" style="border:none;margin:2rem 0 1rem;padding:0">
-              <h4 style="font-family:'Fraunces',Georgia,serif;font-size:1.25rem;color:var(--brand);margin:0 0 0.5rem">Consonant Articulation Matrix (Manner &amp; Voicing Pairs)</h4>
-              <p style="font-size:0.9375rem;color:var(--ink-2)">Touch your vocal cords to feel the vibration between unvoiced and voiced pairs:</p>
+              <h4 style="font-family:'Fraunces',Georgia,serif;font-size:1.25rem;color:var(--brand);margin:0 0 0.5rem">Consonant sounds: manner, voicing, and mouth position</h4>
+              <p style="font-size:0.9375rem;color:var(--ink-2)">For a voiced/unvoiced pair, say both sounds and notice the throat vibration. The other groups show sounds that share a manner or place; they are not all voiced/unvoiced pairs.</p>
             </div>
 
             <div class="sor-consonants-grid">
@@ -766,17 +810,37 @@ export async function render(ctx = {}) {
                   <h5>${esc(cat.manner)}</h5>
                   <p>${esc(cat.desc)}</p>
                   <div class="consonant-pairs-list">
-                    ${cat.pairs.map((p) => `
+                    ${(cat.pairs || []).map((p) => `
                       <div class="consonant-row">
                         <span class="badge-unvoiced">${esc(p.unvoiced)}</span>
                         <span style="color:#94a3b8;font-size:0.75rem;font-weight:700">vs</span>
                         <span class="badge-voiced">${esc(p.voiced)}</span>
+                        <small>${esc(p.place)}</small>
+                      </div>
+                    `).join("")}
+                    ${(cat.sounds || []).map((item) => `
+                      <div class="consonant-single">
+                        <strong>${esc(item.sound)}</strong><span>${esc(item.example)}</span><small>${esc(item.place)}</small>
                       </div>
                     `).join("")}
                   </div>
                 </div>
               `).join("")}
             </div>
+
+            <section class="sor-sound-check" aria-labelledby="sor-sound-check-title">
+              <div>
+                <span class="sor-kicker">LISTEN · SAY · NOTICE</span>
+                <h4 id="sor-sound-check-title">Sound Spotlight</h4>
+                <p id="sor-sound-check-prompt" tabindex="-1">Say <strong>${esc(currentSoundCheck.word)}</strong> slowly. Which first sound do you hear?</p>
+                <button type="button" class="sor-secondary-button" data-say="${esc(currentSoundCheck.word)}" aria-label="Hear ${esc(currentSoundCheck.word)}">${icon("volume")} Hear the word</button>
+              </div>
+              <div class="sor-sound-check-choices" role="group" aria-label="Choose the first sound in ${esc(currentSoundCheck.word)}">
+                ${currentSoundCheck.choices.map((choice, index) => `<button type="button" data-sor-sound-choice="${index}" aria-pressed="${state.soundCheckChoice === index}">${esc(choice)}</button>`).join("")}
+              </div>
+              ${state.soundCheckChoice === null ? `<p class="sor-sound-check-hint">Listen for the speech sound, not the letter name.</p>` : `<p class="sor-sound-check-feedback" id="sor-sound-check-feedback" role="status" tabindex="-1"><strong>${soundCheckCorrect ? "That is the first sound." : "Try the word again."}</strong> ${soundCheckCorrect ? esc(currentSoundCheck.note) : "Say the word slowly and listen to its first sound. You can choose again."}</p>`}
+              ${soundCheckCorrect ? `<button type="button" class="sor-primary-button" data-sor-sound-next>${state.soundCheckIndex === SOUND_CHECKS.length - 1 ? "Try the first word again" : "Next word"} ${icon("arrow-right")}</button>` : ""}
+            </section>
           </div>
         ` : ""}
 
@@ -785,13 +849,13 @@ export async function render(ctx = {}) {
           <div class="sor-panel-section">
             <div class="sor-section-banner">
               <h3>Orthographic Mapping &amp; Heart Word Studio</h3>
-              <p>Orthographic mapping (Kilpatrick, 2015) is the cognitive process by which our brains bond phonemes (sounds) to graphemes (letters), anchoring words permanently in visual memory for instant retrieval. Words with irregular letters are taught as <strong>Heart Words</strong>: learn the tricky part by heart!</p>
+              <p>Orthographic mapping is the learning process that connects a word’s pronunciation, spelling, and meaning. Students attend to the sounds and the letters that represent them; repeated accurate reading helps familiar words become more automatic. For a word with an unexpected spelling, map the parts that fit and teach the part that needs extra attention.</p>
             </div>
 
             <div class="sor-mapping-controls">
-              <span style="font-weight:700;font-size:0.9375rem;color:var(--ink)">Select Word:</span>
+                <span style="font-weight:700;font-size:0.9375rem;color:var(--ink)">Choose a word to map:</span>
               ${Object.keys(MAPPING_WORDS).map((k) => `
-                <button type="button" class="word-picker-btn ${k === state.mappedWord ? "active" : ""} ${MAPPING_WORDS[k].hearts.length ? "is-heart" : ""}" data-sor-map-word="${k}">
+                <button type="button" class="word-picker-btn ${k === state.mappedWord ? "active" : ""} ${MAPPING_WORDS[k].hearts.length ? "is-heart" : ""}" data-sor-map-word="${k}" aria-pressed="${k === state.mappedWord}">
                   ${k} ${MAPPING_WORDS[k].hearts.length ? `${icon("star")}` : ""}
                 </button>
               `).join("")}
@@ -800,7 +864,7 @@ export async function render(ctx = {}) {
             <div class="sor-mapping-workbench">
               <div class="workbench-word-hero">${esc(mappedObj.word.toUpperCase())}</div>
               <div class="workbench-instruction">
-                Word contains <strong>${mappedObj.sounds.length} phonemes</strong> mapped across <strong>${mappedObj.letters.length} grapheme units</strong>. Tap a sound chip to isolate each phoneme:
+                Say the word slowly and move from left to right. It has <strong>${mappedObj.sounds.length} speech sounds</strong> and <strong>${mappedObj.letters.length} spelling units</strong>. One sound can use more than one letter.
               </div>
 
               <!-- Elkonin Sound Boxes -->
@@ -810,9 +874,7 @@ export async function render(ctx = {}) {
                   const letter = mappedObj.letters[idx];
                   return `
                     <div class="elkonin-box-unit">
-                      <div class="sound-chip" title="Tap sound" data-say="${esc(mappedObj.word)}">
-                        <span>●</span>
-                      </div>
+                      <button type="button" class="sound-chip" data-say="${esc(mappedObj.word)}" aria-label="Hear the whole word ${esc(mappedObj.word)}"><span aria-hidden="true">●</span></button>
                       <div class="elkonin-box ${isHeart ? "has-heart" : ""}">
                         ${isHeart ? `<span class="heart-marker" title="Learn this part by heart!">${icon("star")}</span>` : ""}
                         <span class="grapheme-letter">${esc(letter)}</span>
@@ -837,7 +899,7 @@ export async function render(ctx = {}) {
           <div class="sor-panel-section">
             <div class="sor-section-banner">
               <h3>The 6 Syllable Types (CLOVER) &amp; Division Chopper</h3>
-              <p>Recognizing syllable patterns enables automatic multisyllabic decoding. Every English syllable contains exactly one vowel sound. Use the mnemonic <strong>CLOVER</strong> to identify syllable structures:</p>
+              <p>Use spelling patterns to make a first try at a longer word. The six types spell <strong>CLOVER</strong>: closed, consonant-le, open, vowel-consonant-e, vowel team, and r-controlled. A division pattern is a clue; check the spoken word and its meaning.</p>
             </div>
 
             <div class="sor-syllables-grid">
@@ -854,12 +916,13 @@ export async function render(ctx = {}) {
                 </div>
               `).join("")}
             </div>
+            <p class="sor-scope-note">A word can contain more than one syllable type. Hyphens in the examples show a possible syllable break. Some spelling patterns have exceptions, and spoken pronunciations vary.</p>
 
             <!-- Syllable Division Chopper Interactive -->
             <div class="sor-chopper-box">
               <h4>Syllable Division Chopper Workbench</h4>
               <p style="margin:0 0 1rem;font-size:0.9375rem;color:#78350f">
-                Identify the vowel-consonant structure and select the divider button where the word splits into syllables:
+                Study the vowels and consonants, choose a possible split, then say the word parts. Use the pattern to test a reading, not as a rule that fits every word:
               </p>
 
               <div class="chopper-word-display">
@@ -875,7 +938,7 @@ export async function render(ctx = {}) {
                 ${state.chopperResult === "correct" ? `
                   <span style="color:#065f46">${icon("check")} <strong>Perfect division!</strong> ${esc(currentChop.parts.join(" · "))} &nbsp;·&nbsp; Rule: ${esc(currentChop.rule)} (${esc(currentChop.explain)})</span>
                 ` : state.chopperResult === "wrong" ? `
-                  <span style="color:#b91c1c">${icon("x")} <strong>Try again!</strong> Look at the vowels and count the consonants between them.</span>
+                  <span style="color:#b91c1c">${icon("x")} <strong>Try another split.</strong> Look at the vowel spellings and the pattern you are practicing. Then say both parts.</span>
                 ` : `
                   <span style="color:#92400e">Where should you split <strong>${esc(currentChop.word)}</strong>?</span>
                 `}
@@ -922,11 +985,31 @@ export function mount(root, ctx) {
   if (ctx.route?.id === "lesson") return mountReadingLesson(root, ctx);
   if (ctx.route?.id === "path") return;
 
+  root.querySelectorAll("[data-sor-sound-choice]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.soundCheckChoice = Number(button.dataset.sorSoundChoice);
+      ctx.rerender();
+      requestAnimationFrame(() => root.querySelector("#sor-sound-check-feedback")?.focus());
+    });
+  });
+  root.querySelector("[data-sor-sound-next]")?.addEventListener("click", () => {
+    state.soundCheckIndex = (state.soundCheckIndex + 1) % SOUND_CHECKS.length;
+    state.soundCheckChoice = null;
+    ctx.rerender();
+    requestAnimationFrame(() => root.querySelector("#sor-sound-check-prompt")?.focus());
+  });
+
   // Tab switching
   root.querySelectorAll("[data-sor-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.tab = btn.dataset.sorTab;
       ctx.rerender();
+      requestAnimationFrame(() => {
+        const destination = btn.dataset.sorFocus
+          ? root.querySelector(`#${btn.dataset.sorFocus}`)
+          : root.querySelector(`#sor-tab-${state.tab}`);
+        destination?.focus();
+      });
     });
   });
 
@@ -947,14 +1030,15 @@ export function mount(root, ctx) {
 
   const resetPractice = (mode = state.activePractice) => {
     if (mode === "words") {
-      state.wordGameIndex = 0; state.wordGameCorrect = 0; state.wordGameChoice = null;
+      state.wordGameIndex = 0; state.wordGameCorrect = 0; state.wordGameChoice = null; state.wordGameMissed = false;
     } else {
-      state.textGameIndex = 0; state.textGameCorrect = 0; state.textGameChoice = null;
+      state.textGameIndex = 0; state.textGameCorrect = 0; state.textGameChoice = null; state.textGameMissed = false;
     }
   };
   root.querySelectorAll("[data-sor-practice]").forEach((button) => button.addEventListener("click", () => {
     state.activePractice = button.dataset.sorPractice;
     ctx.rerender();
+    requestAnimationFrame(() => root.querySelector("[data-practice-answer]")?.focus());
   }));
   root.querySelectorAll("[data-practice-answer]").forEach((button) => button.addEventListener("click", () => {
     const isWords = state.activePractice === "words";
@@ -964,14 +1048,24 @@ export function mount(root, ctx) {
     const question = quiz[index];
     if (!question) return;
     const answer = Number(button.dataset.practiceAnswer);
-    if (isWords) { state.wordGameChoice = answer; if (answer === question.answer) state.wordGameCorrect++; }
-    else { state.textGameChoice = answer; if (answer === question.answer) state.textGameCorrect++; }
+    const missed = isWords ? state.wordGameMissed : state.textGameMissed;
+    if (isWords) {
+      state.wordGameChoice = answer;
+      if (answer === question.answer && !missed) state.wordGameCorrect++;
+      if (answer !== question.answer) state.wordGameMissed = true;
+    } else {
+      state.textGameChoice = answer;
+      if (answer === question.answer && !missed) state.textGameCorrect++;
+      if (answer !== question.answer) state.textGameMissed = true;
+    }
     ctx.rerender();
+    requestAnimationFrame(() => root.querySelector("[data-practice-feedback]")?.focus());
   }));
   root.querySelector("#nextPracticeQuestion")?.addEventListener("click", () => {
-    if (state.activePractice === "words") { state.wordGameIndex++; state.wordGameChoice = null; }
-    else { state.textGameIndex++; state.textGameChoice = null; }
+    if (state.activePractice === "words") { state.wordGameIndex++; state.wordGameChoice = null; state.wordGameMissed = false; }
+    else { state.textGameIndex++; state.textGameChoice = null; state.textGameMissed = false; }
     ctx.rerender();
+    requestAnimationFrame(() => root.querySelector("[data-practice-answer]")?.focus());
   });
   root.querySelector("#resetPracticeGame")?.addEventListener("click", () => {
     resetPractice(); ctx.rerender();
@@ -1011,10 +1105,10 @@ export function mount(root, ctx) {
     if (valRC) valRC.textContent = `${prod}%`;
     if (valRCStatus) {
       valRCStatus.textContent = prod >= 70
-        ? "Proficient Comprehension"
+          ? "Stronger in this example"
         : prod >= 40
-          ? "Developing / Fragile"
-          : "Severe Comprehension Deficit";
+          ? "Mixed pattern in this example"
+          : "More support shown in this example";
     }
   };
   inputD?.addEventListener("input", () => {
