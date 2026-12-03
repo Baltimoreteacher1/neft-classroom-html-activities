@@ -178,9 +178,7 @@
   block-size: 0.19em;
   border-radius: 50%;
   background: var(--ink);
-  transition:
-    block-size var(--fm-dur-1),
-    border-radius var(--fm-dur-1);
+  transition: block-size var(--fm-dur-1);
   animation: hw-v4-blink 5.2s infinite;
 }
 .hw-v4-face .e1 {
@@ -221,7 +219,7 @@
   block-size: 0.04em;
   inset-block-start: 28%;
   animation: none;
-  border-radius: 0.1em;
+  border-radius: var(--fm-radius-xs);
 }
 .hw-v4-buddy[data-mood="sleep"] .m {
   block-size: 0.02em;
@@ -235,7 +233,7 @@
   block-size: 0.1em;
   inline-size: 0.18em;
   border-block-start: 0.05em solid var(--ink);
-  border-radius: 0.2em 0.2em 0 0;
+  border-radius: var(--fm-radius-xs) var(--fm-radius-xs) 0 0;
   animation: none;
 }
 .hw-v4-buddy[data-mood="happy"] .m,
@@ -266,7 +264,7 @@
   block-size: 0.07em;
   inline-size: 0.17em;
   border-block-end: 0.05em solid var(--ink);
-  border-radius: 0 0 0.2em 0.2em;
+  border-radius: 0 0 var(--fm-radius-xs) var(--fm-radius-xs);
   animation: none;
 }
 
@@ -334,7 +332,7 @@
   inset-block-start: -0.12em;
   block-size: 0.14em;
   background: var(--fm-m-whole, var(--fm-accent));
-  border-radius: 0.2em 0.2em 0 0;
+  border-radius: var(--fm-radius-xs) var(--fm-radius-xs) 0 0;
 }
 .hw-v4-buddy .a-prop::after {
   content: "";
@@ -545,7 +543,7 @@
   inline-size: 0.6rem;
   block-size: 0.6rem;
   margin: -0.3rem 0 0 -0.3rem;
-  border-radius: 0.15rem;
+  border-radius: var(--fm-radius-xs);
   animation: hw-v4-burst 1.25s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
 }
 .hw-v4-fx .c0 {

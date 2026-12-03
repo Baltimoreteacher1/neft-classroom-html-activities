@@ -150,6 +150,14 @@
     color: var(--fm-accent-ink);
   }
   @media (max-width: 40rem) {
+    .homework-tab-bar .homework-tab-btn.is-active,
+    .homework-tab-bar .homework-tab-btn.is-active .tab-label,
+    .homework-tab-bar .homework-tab-btn.is-active .tab-en,
+    .homework-tab-bar .homework-tab-btn.is-active .tab-es {
+      overflow: visible;
+      text-overflow: clip;
+      max-width: none;
+    }
     .homework-tab-bar .homework-tab-btn:not(.is-active) .tab-label {
       /* the current step is named; the others are numbers and still carry an accessible name */
       position: absolute;

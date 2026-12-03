@@ -8135,13 +8135,18 @@ body.lang-mode-es .homework-tab-chrome::before {
   color: var(--fm-on-primary);
 }
 .homework-tab-btn.is-done .tab-step {
+  position: relative;
   background: var(--fm-accent-ink);
   border-color: var(--fm-accent-ink);
-  color: var(--fm-on-primary);
-  font-size: 0;
+  color: transparent;
 }
 .homework-tab-btn.is-done .tab-step::after {
   content: "✓";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--fm-on-primary);
   font-size: var(--fm-fs-sm);
 }
 .homework-tab-btn .tab-icon {
