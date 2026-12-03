@@ -38,7 +38,7 @@ for (const id of STUDIO_UNIT_IDS) {
 // The browser copy the word popup reads must match the bank.
 const lite = JSON.parse(readFileSync(path.join(root, "shared/bcpss/term-defs.json"), "utf8"));
 for (const t of TERMS)
-  if (JSON.stringify(lite[t.id]) !== JSON.stringify({ term: t.term, defs: t.defs }))
+  if (JSON.stringify(lite[t.id]) !== JSON.stringify({ term: t.term, defs: t.defs, units: t.units }))
     add(`${t.id}: shared/bcpss/term-defs.json is stale (run node tools/build-bcpss-terms.mjs)`);
 if (Object.keys(lite).length !== TERMS.length) add("shared/bcpss/term-defs.json has a different number of terms than the bank");
 console.log(

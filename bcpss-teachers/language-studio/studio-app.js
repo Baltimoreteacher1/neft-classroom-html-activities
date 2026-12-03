@@ -28,6 +28,26 @@ import {
   tts,
 } from "./studio-core.js";
 
+// Activities where the vocabulary word is the thing being tested: no word popups inside them.
+const TESTS_WORDS = new Set([
+  "quiz",
+  "cloze",
+  "match",
+  "word_sort",
+  "exit_check",
+  "unscramble",
+  "clue_game",
+  "error_analysis",
+  "listen_and_show",
+  "say_it_back",
+  "mission_escape",
+  "dictogloss",
+  "cognate_detective",
+  "morph_lab",
+  "point_and_say",
+  "sequence",
+]);
+
 const KINDS = new Set([
   "word_sort",
   "match",
@@ -526,6 +546,7 @@ async function showActivity(index) {
   );
 
   const root = h("div", { class: "st-kind", "data-kind": activity.kind });
+  if (TESTS_WORDS.has(activity.kind)) root.dataset.noWordpop = "";
   stage.append(root);
   let finished = false;
   const ctx = makeCtx(index, activity, root, (result) => {
@@ -674,6 +695,11 @@ async function boot() {
   });
   document.documentElement.dataset.band = app.band;
   app.progress = loadProgress(app.unitId);
+  // Vocabulary words in the studio's own text open a picture and a simple definition. Activities that test the
+  // words mark themselves data-no-wordpop (see startKind), so the popup never hands out an answer.
+  import("../../shared/bcpss/word-popup.js")
+    .then(({ attachUnitWordPopups }) => attachUnitWordPopups(main, { unitId: app.unitId }))
+    .catch(() => {});
   const wanted = params.get("level");
   app.level = LEVELS.includes(wanted)
     ? wanted

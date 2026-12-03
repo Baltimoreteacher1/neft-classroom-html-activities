@@ -85,10 +85,17 @@ function showDirectory() {
   });
 }
 
+let stopWordPopups = () => {};
 function showGuide() {
   state.done = (db.get(doneKey(state.unitId), []) || []).filter(Number.isInteger);
   state.planDone = (db.get(planKey(state.unitId, state.week), []) || []).filter((id) => typeof id === "string");
   root().innerHTML = guideHtml(state.guide, state, unitUrl);
+  stopWordPopups();
+  const unitId = state.unitId;
+  import("/shared/bcpss/word-popup.js")
+    .then(({ attachUnitWordPopups }) => attachUnitWordPopups(root(), { unitId }))
+    .then((stop) => (state.unitId === unitId ? (stopWordPopups = stop) : stop()))
+    .catch(() => {});
   const share = root().querySelector("[data-share]");
   if (share && navigator.share) share.hidden = false;
   const text = `${state.guide.unit.title} · ${C.brand.en} / ${C.brand.es}`;

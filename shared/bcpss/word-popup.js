@@ -4,6 +4,7 @@
 //   openWordPopup({ term, def, emoji, image, alt, example, anchor, large }) -> { close, update }
 //   wordButton({ term, def, emoji, image, alt, example, className, large })  -> <button> that opens the popup
 //   attachWordPopups(root, entries, { band, observe }) -> disconnect()       wraps vocabulary words in running text
+//   attachUnitWordPopups(root, { unitId, grade }) -> Promise<disconnect()>   the unit's own vocabulary, any page
 //   termEntryFor(termOrId, band) -> Promise<{ term, def, emoji, alt } | null>
 //
 // The term bank (shared/bcpss/term-defs.json, built by tools/build-bcpss-terms.mjs) and the picture map
@@ -317,4 +318,28 @@ export function attachWordPopups(root, entries, { band, observe = true } = {}) {
     made.clear();
     root.normalize();
   };
+}
+
+/** The reading band a grade belongs to (K-2, 3-5, 6-8); unknown grades get the simplest definitions. */
+export const bandForGrade = (grade) => {
+  const n = String(grade).toUpperCase() === "K" ? 0 : Number.parseInt(grade, 10);
+  return Number.isNaN(n) ? "K-2" : n <= 2 ? "K-2" : n <= 5 ? "3-5" : "6-8";
+};
+
+/**
+ * Make every vocabulary word of one unit clickable inside `root`: a picture and a simple definition for the
+ * unit's grade band. One call per page; pages that switch units call the returned disconnect first.
+ */
+export async function attachUnitWordPopups(root, { unitId, grade } = {}) {
+  if (!root || !unitId) return () => {};
+  const band = bandForGrade(grade ?? unitId.match(/^g(k|\d+)-/i)?.[1]);
+  const [terms, pics] = await Promise.all([loadJson(DEFS_URL), loadJson(PICS_URL)]);
+  const entries = Object.entries(terms)
+    .filter(([, t]) => t.units?.includes(unitId))
+    .map(([id, t]) => {
+      const pic = pics[id] || {};
+      return { term: t.term, def: defFor(t.defs, band), emoji: emojiOf(pic.emoji), alt: pic.alt || "" };
+    })
+    .filter((e) => e.def);
+  return attachWordPopups(root, entries, { band });
 }

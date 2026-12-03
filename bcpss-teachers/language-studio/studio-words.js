@@ -88,6 +88,7 @@ function wordCard(v, band) {
     "article",
     {
       class: "sh-wc",
+      "data-no-wordpop": "",
       "data-band": band,
       "data-tier": v.tier === 3 ? "unit" : "power",
       "aria-label": `Word card: ${v.term}`,

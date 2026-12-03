@@ -436,6 +436,28 @@ function syncUrl() {
     state.tab === "family" && state.familySubview === "deconstruct" ? "deconstruct" : state.tab,
   );
   history.replaceState(null, "", url.pathname + url.search);
+  syncWordPopups();
+}
+
+// Every vocabulary word of the open unit becomes a button with a picture and a simple definition.
+let wordPopupKey = "";
+let stopWordPopups = () => {};
+function syncWordPopups() {
+  const key = state.unitId ? `${state.unitId}|${state.grade}` : "";
+  if (key === wordPopupKey) return;
+  wordPopupKey = key;
+  stopWordPopups();
+  stopWordPopups = () => {};
+  if (!key) return;
+  import("../shared/bcpss/word-popup.js")
+    .then(({ attachUnitWordPopups }) =>
+      attachUnitWordPopups($("#mainContent"), { unitId: state.unitId, grade: state.grade }),
+    )
+    .then((stop) => {
+      if (wordPopupKey === key) stopWordPopups = stop;
+      else stop();
+    })
+    .catch(() => {});
 }
 
 function savedLessonContext() {
