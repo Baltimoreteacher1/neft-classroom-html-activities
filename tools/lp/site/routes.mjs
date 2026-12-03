@@ -50,8 +50,8 @@ import {
 import { signalsReportHero, signalsReportPage } from "./signals-page.mjs";
 import { styleguide, styleguideHero } from "./styleguide.mjs";
 import * as tp from "./tools-pages.mjs";
-import { setGlossary, wordEntries } from "./words.mjs";
 import { CLUSTERS, DOMAINS, ELD, html, SITE } from "./util.mjs";
+import { setGlossary, wordEntries } from "./words.mjs";
 
 const TOOL_RENDER = {
   "game-maker": tp.gameMakerPage,

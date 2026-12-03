@@ -442,6 +442,8 @@ ok(
   "tapping a sentence frame adds it to the draft with its first blank selected",
 );
 await page.locator("[data-draft]").fill("");
+// The plan boxes live in the Plan tab of the reference pane (hidden until it is chosen).
+await page.locator("#wrt-tab-plan").click();
 await page.locator("[data-org]").first().fill("the canal helped towns grow");
 ok(
   (await page.locator(".plan-map li.is-filled").count()) === 1,

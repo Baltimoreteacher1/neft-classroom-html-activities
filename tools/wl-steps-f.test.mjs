@@ -79,7 +79,7 @@ async function setupWl(level = "l3_4") {
 
 test("stepMentor: renders the real mentor sentence and all four chunks with a category row each", async () => {
   await withDom(async () => {
-    const wl = await setupWl();
+    await setupWl();
     const { stepMentor } = await import("../bcpss-teachers/writing-lab/wl-steps-f.js");
     const root = document.createElement("div");
     stepMentor(root);
@@ -92,7 +92,7 @@ test("stepMentor: renders the real mentor sentence and all four chunks with a ca
 
 test("stepMentor: tapping the right category for a chunk marks it correct and updates feedback", async () => {
   await withDom(async () => {
-    const wl = await setupWl();
+    await setupWl();
     const { stepMentor } = await import("../bcpss-teachers/writing-lab/wl-steps-f.js");
     const root = document.createElement("div");
     stepMentor(root);
@@ -109,7 +109,7 @@ test("stepMentor: tapping the right category for a chunk marks it correct and up
 
 test("stepMentor: tapping the wrong category marks it wrong, not silently accepted", async () => {
   await withDom(async () => {
-    const wl = await setupWl();
+    await setupWl();
     const { stepMentor } = await import("../bcpss-teachers/writing-lab/wl-steps-f.js");
     const root = document.createElement("div");
     stepMentor(root);
@@ -125,7 +125,7 @@ test("stepMentor: tapping the wrong category marks it wrong, not silently accept
 
 test("stepMentor: the parallel-sentence box rejects a near-copy of the mentor sentence, in the real UI", async () => {
   await withDom(async () => {
-    const wl = await setupWl();
+    await setupWl();
     const { stepMentor } = await import("../bcpss-teachers/writing-lab/wl-steps-f.js");
     const root = document.createElement("div");
     stepMentor(root);
@@ -142,7 +142,7 @@ test("stepMentor: the parallel-sentence box rejects a near-copy of the mentor se
 
 test("stepGym (Core, starts at combine): the real combine box checks against this unit's connectors", async () => {
   await withDom(async () => {
-    const wl = await setupWl("l3_4");
+    await setupWl("l3_4");
     const { stepGym } = await import("../bcpss-teachers/writing-lab/wl-steps-f.js");
     const root = document.createElement("div");
     stepGym(root);
@@ -157,7 +157,7 @@ test("stepGym (Core, starts at combine): the real combine box checks against thi
 
 test("stepGym (Stretch, starts past combine): shows a real seeded starting sentence, not a blank combine box", async () => {
   await withDom(async () => {
-    const wl = await setupWl("l5_6");
+    await setupWl("l5_6");
     const { stepGym } = await import("../bcpss-teachers/writing-lab/wl-steps-f.js");
     const root = document.createElement("div");
     stepGym(root);
@@ -171,16 +171,18 @@ test("stepGym (Stretch, starts past combine): shows a real seeded starting sente
   });
 });
 
-test("mentorSentenceLabEnabled / sentenceGymEnabled: both ship dark (registry default false)", async () => {
+test("mentorSentenceLabEnabled / sentenceGymEnabled: both ship on (registry default true, per the 13-flag switch-on)", async () => {
   const { mentorSentenceLabEnabled } = await import(
     "../bcpss-teachers/writing-lab/wl-mentor-sentence.js"
   );
   const { sentenceGymEnabled } = await import("../bcpss-teachers/writing-lab/wl-sentence-gym.js");
-  assert.equal(mentorSentenceLabEnabled(), false);
-  assert.equal(sentenceGymEnabled(), false);
+  assert.equal(mentorSentenceLabEnabled(), true);
+  assert.equal(sentenceGymEnabled(), true);
+  assert.equal(mentorSentenceLabEnabled(false), false, "a teacher can turn it off for one device");
+  assert.equal(sentenceGymEnabled(false), false, "a teacher can turn it off for one device");
 });
 
-test("negative control: with both flags off, the Writing Lab step filter excludes mentor/gym — same step count and order as before this feature", async () => {
+test("negative control: with both flags turned off, the Writing Lab step filter excludes mentor/gym — same step count and order as before this feature", async () => {
   // Mirrors wl-app.js's real steps() predicate without needing to boot the full app module (which
   // queries #wlMain/#wlLevel at import time); this is the same decision wl-app.js's filter makes.
   const { mentorSentenceLabEnabled } = await import(
@@ -200,8 +202,8 @@ test("negative control: with both flags off, the Writing Lab step filter exclude
     "plan",
   ];
   const filtered = STEPS.filter((key) => {
-    if (key === "mentor") return mentorSentenceLabEnabled();
-    if (key === "gym") return sentenceGymEnabled();
+    if (key === "mentor") return mentorSentenceLabEnabled(false);
+    if (key === "gym") return sentenceGymEnabled(false);
     return true;
   });
   assert.deepEqual(filtered, [

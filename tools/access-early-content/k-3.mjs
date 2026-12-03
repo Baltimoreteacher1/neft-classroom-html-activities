@@ -16,10 +16,7 @@ const listening = {
       title: "Which Is Big?",
       skill: "Listening for a size word",
       teacher: GROWN,
-      dir: [
-        "Listen. Point to the big one.",
-        "Escucha. Señala el grande.",
-      ],
+      dir: ["Listen. Point to the big one.", "Escucha. Señala el grande."],
       script:
         "Pip sees an elephant and an ant. The elephant is big. The ant is small. Point to the big one.",
       q: ["Which one is big?", "¿Cuál es el grande?"],
@@ -40,7 +37,10 @@ const listening = {
         c: "Pip does not see a bird. Listen to the two animals.",
       },
       hint: "Listen for the word big.",
-      wida: ["Inform: identify the bigger of two things from oral input", "Language for Mathematics"],
+      wida: [
+        "Inform: identify the bigger of two things from oral input",
+        "Language for Mathematics",
+      ],
     },
   ],
 };
@@ -68,7 +68,11 @@ const reading = {
       answer: "b",
       vocab: [
         v("three", "the number 3", "tres: el número 3"),
-        v("star", "a shiny point of light in the night sky", "estrella: punto brillante en el cielo de noche"),
+        v(
+          "star",
+          "a shiny point of light in the night sky",
+          "estrella: punto brillante en el cielo de noche",
+        ),
       ],
       frame: "I see ___ stars.",
       correct: "I see three stars.",
@@ -129,7 +133,11 @@ const writing = {
       writeFor: ["I wrote a number word.", "I counted my stars."],
       lines: 2,
       vocab: [
-        v("count", "to say numbers in order for things", "contar: decir los números en orden para las cosas"),
+        v(
+          "count",
+          "to say numbers in order for things",
+          "contar: decir los números en orden para las cosas",
+        ),
         v("draw", "to make a picture with a pencil", "dibujar: hacer un dibujo con un lápiz"),
       ],
       frame: "I have ___ stars.",

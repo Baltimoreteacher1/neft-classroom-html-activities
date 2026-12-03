@@ -203,9 +203,17 @@ test("flash_retrieval: every word is in one vertical list; a tap opens the popup
   assert.equal($("#slAnswer"), null, "the quiz is not showing");
   assertAccessible("word list");
   const first = rows[0];
-  const { wordOf } = await import("../bcpss-teachers/language-studio/studio-kinds/flash_retrieval.js");
+  const { wordOf } = await import(
+    "../bcpss-teachers/language-studio/studio-kinds/flash_retrieval.js"
+  );
   const word = wordOf(cards[0]);
-  assert.equal(first.querySelector(".sl-wordrow__icon") ? first.textContent.replace(first.querySelector(".sl-wordrow__icon").textContent, "") : first.textContent, word.term, "the row shows the word");
+  assert.equal(
+    first.querySelector(".sl-wordrow__icon")
+      ? first.textContent.replace(first.querySelector(".sl-wordrow__icon").textContent, "")
+      : first.textContent,
+    word.term,
+    "the row shows the word",
+  );
   press(first);
   const dialog = document.querySelector('[role="dialog"]');
   assert.ok(dialog, "popup opens");
@@ -220,12 +228,30 @@ test("flash_retrieval: every word is in one vertical list; a tap opens the popup
 });
 
 test("flash_retrieval: old prompt/answer cards are read back as word + meaning", async () => {
-  const { wordOf } = await import("../bcpss-teachers/language-studio/studio-kinds/flash_retrieval.js");
-  assert.deepEqual(wordOf({ prompt: "Which word means: a push or a pull?", answer: "force", icon: "x" }), { term: "force", def: "a push or a pull", example: "", icon: "" });
-  assert.deepEqual(wordOf({ prompt: "What is a habitat?", answer: "The place where it lives.", icon: "🏠" }), { term: "habitat", def: "The place where it lives.", example: "", icon: "🏠" });
-  assert.equal(wordOf({ prompt: "Which word?", answer: "ratio", def: "A comparison.", example: "3 to 5." }).example, "3 to 5.");
-  assert.equal(wordOf({ prompt: "What does it mean to compare two amounts?", answer: "Look at both." }).term, "to compare two amounts");
-  assert.equal(wordOf({ prompt: "How do animals stay safe?", answer: "They hide." }).term, "How do animals stay safe?");
+  const { wordOf } = await import(
+    "../bcpss-teachers/language-studio/studio-kinds/flash_retrieval.js"
+  );
+  assert.deepEqual(
+    wordOf({ prompt: "Which word means: a push or a pull?", answer: "force", icon: "x" }),
+    { term: "force", def: "a push or a pull", example: "", icon: "" },
+  );
+  assert.deepEqual(
+    wordOf({ prompt: "What is a habitat?", answer: "The place where it lives.", icon: "🏠" }),
+    { term: "habitat", def: "The place where it lives.", example: "", icon: "🏠" },
+  );
+  assert.equal(
+    wordOf({ prompt: "Which word?", answer: "ratio", def: "A comparison.", example: "3 to 5." })
+      .example,
+    "3 to 5.",
+  );
+  assert.equal(
+    wordOf({ prompt: "What does it mean to compare two amounts?", answer: "Look at both." }).term,
+    "to compare two amounts",
+  );
+  assert.equal(
+    wordOf({ prompt: "How do animals stay safe?", answer: "They hide." }).term,
+    "How do animals stay safe?",
+  );
 });
 
 test("flash_retrieval: Quiz me keeps the answer hidden until Show answer; Not yet returns the card once; finishes", async () => {

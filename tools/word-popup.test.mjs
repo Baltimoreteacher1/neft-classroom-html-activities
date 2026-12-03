@@ -4,12 +4,22 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
 
-const dom = new JSDOM('<!doctype html><html lang="en"><head></head><body></body></html>', { url: "https://example.test/", pretendToBeVisual: true });
+const dom = new JSDOM('<!doctype html><html lang="en"><head></head><body></body></html>', {
+  url: "https://example.test/",
+  pretendToBeVisual: true,
+});
 const { window } = dom;
 for (const k of ["window", "document", "Node", "NodeFilter", "HTMLElement", "MutationObserver"])
-  Object.defineProperty(globalThis, k, { value: k === "window" ? window : window[k], configurable: true, writable: true });
+  Object.defineProperty(globalThis, k, {
+    value: k === "window" ? window : window[k],
+    configurable: true,
+    writable: true,
+  });
 
-const BANK = { ratio: { term: "ratio", defs: { "6-8": "a comparison of two amounts" } }, rate: { term: "rate", defs: { "3-5": "how fast", "6-8": "a comparison with different units" } } };
+const BANK = {
+  ratio: { term: "ratio", defs: { "6-8": "a comparison of two amounts" } },
+  rate: { term: "rate", defs: { "3-5": "how fast", "6-8": "a comparison with different units" } },
+};
 const PICS = { ratio: { emoji: "⚖️", alt: "A balance scale" } };
 const fetched = [];
 globalThis.fetch = async (url) => {
@@ -19,9 +29,14 @@ globalThis.fetch = async (url) => {
   return body ? { ok: true, json: async () => body } : { ok: false, status: 404 };
 };
 
-const { openWordPopup, wordButton, attachWordPopups, termEntryFor, closeWordPopup } = await import("../shared/bcpss/word-popup.js");
+const { openWordPopup, wordButton, attachWordPopups, termEntryFor, closeWordPopup } = await import(
+  "../shared/bcpss/word-popup.js"
+);
 const dialogs = () => document.querySelectorAll('[role="dialog"]');
-const esc = (el) => el.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+const esc = (el) =>
+  el.dispatchEvent(
+    new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+  );
 const reset = () => {
   closeWordPopup();
   document.body.replaceChildren();
@@ -35,7 +50,10 @@ test("openWordPopup: labelled dialog, focus moves in, Escape closes and focus re
   const d = document.querySelector('[role="dialog"]');
   assert.equal(d.getAttribute("aria-modal"), "true");
   assert.equal(document.getElementById(d.getAttribute("aria-labelledby")).textContent, "ratio");
-  assert.equal(document.getElementById(d.getAttribute("aria-describedby")).textContent, "A comparison.");
+  assert.equal(
+    document.getElementById(d.getAttribute("aria-describedby")).textContent,
+    "A comparison.",
+  );
   assert.ok(d.contains(document.activeElement), "focus is inside");
   assert.match(d.textContent, /Example: 3 to 5\./);
   assert.equal(d.querySelector('[role="img"]').textContent, "⚖️");
@@ -82,27 +100,52 @@ test("wordButton: a native button showing the term; pressing it opens the popup 
   assert.equal(btn.textContent, "ratio");
   btn.click();
   await new Promise((r) => setTimeout(r, 0));
-  assert.equal(document.querySelector(".wp-def").textContent, "A comparison of two amounts", "capitalized for display");
+  assert.equal(
+    document.querySelector(".wp-def").textContent,
+    "A comparison of two amounts",
+    "capitalized for display",
+  );
   assert.equal(document.querySelector(".wp-pic").textContent, "⚖️");
   reset();
 });
 
 test("termEntryFor: band-appropriate definition, picture map optional, unknown term is null, files fetched once", async () => {
-  assert.deepEqual(await termEntryFor("ratio", "6-8"), { term: "ratio", def: "a comparison of two amounts", emoji: "⚖️", alt: "A balance scale" });
+  assert.deepEqual(await termEntryFor("ratio", "6-8"), {
+    term: "ratio",
+    def: "a comparison of two amounts",
+    emoji: "⚖️",
+    alt: "A balance scale",
+  });
   assert.equal((await termEntryFor("rate", "3-5")).def, "how fast");
   assert.equal((await termEntryFor("rate", "K-2")).def, "how fast", "nearest band");
   assert.equal((await termEntryFor("Rate")).emoji, "");
   assert.equal(await termEntryFor("nonsense"), null);
-  assert.deepEqual([...fetched].sort(), ["term-defs.json", "term-pictures.json"], "each file is fetched once for the whole page");
+  assert.deepEqual(
+    [...fetched].sort(),
+    ["term-defs.json", "term-pictures.json"],
+    "each file is fetched once for the whole page",
+  );
 });
 
 test("attachWordPopups: first whole-word match per block, inflections, skips buttons and links, cleanup restores the text", async () => {
-  document.body.innerHTML = '<div id="r"><p>A ratio compares. The ratios are equal, and a ratio again. Strat is not rate-less.</p><p>Another ratio here. <a href="#">ratio link</a> <button>ratio btn</button></p></div>';
+  document.body.innerHTML =
+    '<div id="r"><p>A ratio compares. The ratios are equal, and a ratio again. Strat is not rate-less.</p><p>Another ratio here. <a href="#">ratio link</a> <button>ratio btn</button></p></div>';
   const root = document.getElementById("r");
   const before = root.textContent;
-  const off = attachWordPopups(root, [{ term: "ratio", def: "d" }, { term: "rate", def: "r" }], { observe: false });
+  const off = attachWordPopups(
+    root,
+    [
+      { term: "ratio", def: "d" },
+      { term: "rate", def: "r" },
+    ],
+    { observe: false },
+  );
   const words = [...root.querySelectorAll("[data-wordpop]")];
-  assert.deepEqual(words.map((w) => w.textContent), ["ratio", "rate", "ratio"], "ratio once per paragraph; 'Strat' is not 'rate'");
+  assert.deepEqual(
+    words.map((w) => w.textContent),
+    ["ratio", "rate", "ratio"],
+    "ratio once per paragraph; 'Strat' is not 'rate'",
+  );
   assert.equal(root.querySelectorAll("a [data-wordpop], button [data-wordpop]").length, 0);
   assert.equal(root.textContent, before, "text is unchanged");
   words[0].click();

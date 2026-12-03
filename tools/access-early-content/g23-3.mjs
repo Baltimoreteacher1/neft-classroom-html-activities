@@ -29,8 +29,16 @@ const listening = {
       ],
       answer: "b",
       vocab: [
-        v("vote", "to choose by saying or marking your pick", "votar: elegir diciendo o marcando tu opción"),
-        v("difference", "how many more or fewer one number is than another", "diferencia: cuánto más o menos es un número que otro"),
+        v(
+          "vote",
+          "to choose by saying or marking your pick",
+          "votar: elegir diciendo o marcando tu opción",
+        ),
+        v(
+          "difference",
+          "how many more or fewer one number is than another",
+          "diferencia: cuánto más o menos es un número que otro",
+        ),
       ],
       frame: "The rabbit got ___ more votes than the turtle.",
       correct: "Seven minus three is four. The rabbit got 4 more votes than the turtle.",
@@ -52,10 +60,7 @@ const reading = {
       level: "B",
       title: "Reading a Clock",
       skill: "Reading a time from a short text",
-      dir: [
-        "Read the text. Tap the time on the clock.",
-        "Lee el texto. Toca la hora del reloj.",
-      ],
+      dir: ["Read the text. Tap the time on the clock.", "Lee el texto. Toca la hora del reloj."],
       passage: [
         "Mia looks at the clock. Class starts at 3 o'clock.",
         "The short hand points to the 3. The long hand points to the 12.",
@@ -69,8 +74,16 @@ const reading = {
       ],
       answer: "b",
       vocab: [
-        v("o'clock", "a word for the exact hour on a clock", "en punto: palabra para la hora exacta en un reloj"),
-        v("hand", "the long or short pointer on a clock", "manecilla: la aguja larga o corta de un reloj"),
+        v(
+          "o'clock",
+          "a word for the exact hour on a clock",
+          "en punto: palabra para la hora exacta en un reloj",
+        ),
+        v(
+          "hand",
+          "the long or short pointer on a clock",
+          "manecilla: la aguja larga o corta de un reloj",
+        ),
       ],
       frame: "The clock shows ___ o'clock.",
       correct: "The short hand points to 3 and the long hand points to 12. It is 3 o'clock.",
@@ -146,7 +159,11 @@ const writing = {
       ],
       lines: 5,
       vocab: [
-        v("left", "what is still there after some are taken away", "quedan: lo que sigue ahí después de quitar algunos"),
+        v(
+          "left",
+          "what is still there after some are taken away",
+          "quedan: lo que sigue ahí después de quitar algunos",
+        ),
         v("take away", "to subtract; to make fewer", "quitar: restar; dejar menos"),
       ],
       frame: "First, Mia had ___. Then she gave away ___. So she has ___ left.",

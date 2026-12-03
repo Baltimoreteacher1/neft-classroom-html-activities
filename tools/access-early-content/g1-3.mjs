@@ -68,7 +68,11 @@ const reading = {
       answer: "a",
       vocab: [
         v("taller", "more tall than another", "más alto: con más altura que otro"),
-        v("tallest", "more tall than all the others", "el más alto: con más altura que todos los demás"),
+        v(
+          "tallest",
+          "more tall than all the others",
+          "el más alto: con más altura que todos los demás",
+        ),
       ],
       frame: "___ is the tallest.",
       correct: "Leo is taller than Ana, and Ana is taller than Mia. Leo is the tallest.",
@@ -133,7 +137,11 @@ const writing = {
       writeFor: ["I told about two groups.", "I told how many in all."],
       lines: 4,
       vocab: [
-        v("in all", "the total when you put groups together", "en total: la cantidad cuando juntas grupos"),
+        v(
+          "in all",
+          "the total when you put groups together",
+          "en total: la cantidad cuando juntas grupos",
+        ),
         v("altogether", "all of them counted together", "juntos: todos contados a la vez"),
       ],
       frame: "I have ___ and ___ more. In all I have ___.",

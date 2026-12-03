@@ -17,9 +17,21 @@ import { CONTENT_DIR } from "./lib/access-lab-content.mjs";
 // Each band's specs live in the first pass (k.mjs ...) and the publisher content pass (k-2.mjs ...); the builder
 // merges their activities per domain and takes level goals from whichever file defines them.
 const SPEC_BANDS = {
-  K: ["./access-early-content/k.mjs", "./access-early-content/k-2.mjs", "./access-early-content/k-3.mjs"],
-  1: ["./access-early-content/g1.mjs", "./access-early-content/g1-2.mjs", "./access-early-content/g1-3.mjs"],
-  "2-3": ["./access-early-content/g23.mjs", "./access-early-content/g23-2.mjs", "./access-early-content/g23-3.mjs"],
+  K: [
+    "./access-early-content/k.mjs",
+    "./access-early-content/k-2.mjs",
+    "./access-early-content/k-3.mjs",
+  ],
+  1: [
+    "./access-early-content/g1.mjs",
+    "./access-early-content/g1-2.mjs",
+    "./access-early-content/g1-3.mjs",
+  ],
+  "2-3": [
+    "./access-early-content/g23.mjs",
+    "./access-early-content/g23-2.mjs",
+    "./access-early-content/g23-3.mjs",
+  ],
 };
 
 /** The merged specs of one band: { domains: { <Domain>: { description, goals, activities } } }. */
