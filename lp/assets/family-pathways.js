@@ -53,10 +53,38 @@ if (workshop) {
     }
     return group.querySelector("[data-fp-prompt]");
   };
-  workshop.addEventListener("click", (event) => {
+  async function copyCurrentIdea() {
+    const prompt = activePrompt();
+    if (!prompt) return;
+    const en = prompt.querySelector(".fr-en")?.textContent.trim() || "";
+    const es = prompt.querySelector(".fr-es")?.textContent.trim() || "";
+    const content = language() === "es" ? es : language() === "bilingual" ? `${en}\n${es}` : en;
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(content);
+    } catch {
+      const field = document.createElement("textarea");
+      field.value = content;
+      field.setAttribute("readonly", "");
+      field.className = "visually-hidden";
+      document.body.append(field);
+      field.select();
+      let copied = false;
+      try { copied = document.execCommand("copy"); } catch { /* Clipboard may be blocked. */ }
+      field.remove();
+      if (!copied) {
+        status("Copy is unavailable here. You can select the idea text.", "No se puede copiar aquí. Puede seleccionar el texto de la idea.");
+        return;
+      }
+    }
+    status("Idea copied. Paste it wherever you want to keep it.", "Idea copiada. Péguela donde quiera guardarla.");
+  }
+
+  workshop.addEventListener("click", async (event) => {
     const button = event.target.closest("button");
     if (!button) return;
     if (button.hasAttribute("data-fp-kind")) { setKind(button.dataset.fpKind); return; }
+    if (button.hasAttribute("data-fp-copy")) { await copyCurrentIdea(); return; }
     if (button.hasAttribute("data-fp-save")) {
       const prompt = activePrompt();
       const en = prompt.querySelector(".fr-en").textContent.trim();

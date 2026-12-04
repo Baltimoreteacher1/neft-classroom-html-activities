@@ -912,7 +912,10 @@ function boot() {
   buildMoreEntries();
   refresh();
   watchProblems();
-  say("hello", true); /* the buddy card already shows the greeting; a toast would sit on the Start button on a phone */
+  say(
+    "hello",
+    true,
+  ); /* the buddy card already shows the greeting; a toast would sit on the Start button on a phone */
   window.setTimeout(baseline, 1400);
 }
 if (V4_ON) {

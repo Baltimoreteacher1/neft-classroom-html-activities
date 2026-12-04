@@ -15,9 +15,9 @@
 // here. Student progress lives in each origin's localStorage and does not cross origins, so the old origin must
 // keep serving the lab until students have moved their progress (docs/language-page-migration.md).
 
-import { isLpToolPath } from "../../access-teacher/tools-catalog.js";
 import { STUDIO_APP_PAGES } from "../../access-practice-lab/src/studio-app.js";
 import { STUDIOS, studioFor, studioPath } from "../../access-practice-lab/src/studios.js";
+import { isLpToolPath } from "../../access-teacher/tools-catalog.js";
 import { alternates } from "../../lp/assets/lang.js";
 import { LAB_SEO } from "./language-page-lab-seo.js";
 import { studioLabHtml } from "./language-page-studios.js";
