@@ -96,7 +96,7 @@ function renderSettings() {
   $("lessonText").textContent = `Include ${lessonCount} lesson results that activities saved on this device`;
   $("exampleRow").hidden = view !== "example";
   $("serverNote").innerHTML = onLanguagePage
-    ? "Live results from a classroom results server are available on eduwonderlab.com only."
+    ? "Server results are not available on this site. Paste scores or import a file instead."
     : `Results server connected? <a href="./server-debrief.html">Open server results</a> (advanced).`;
 }
 

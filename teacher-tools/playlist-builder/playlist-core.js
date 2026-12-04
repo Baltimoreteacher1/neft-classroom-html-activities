@@ -2,7 +2,6 @@
 // A playlist payload is { v, title, note, date, items: [catalog ids], mode?, pick?, g? } and travels in the link after #p=.
 
 export const LP_ORIGIN = "https://thelanguagepage.com";
-export const EDU_ORIGIN = "https://eduwonderlab.com";
 export const LP_HOST = /(^|\.)thelanguagepage\.com$/;
 export const DEFAULT_MINUTES = 15;
 export const SKILLS = ["listening", "reading", "speaking", "writing"];
@@ -86,8 +85,7 @@ export function timeText(items) {
 
 export function resolveHref(item, hostname) {
   const onLp = LP_HOST.test(hostname || "");
-  if (item.site === "lp") return onLp ? item.href : `${LP_ORIGIN}${item.href}`;
-  return onLp ? `${EDU_ORIGIN}${item.href}` : item.href;
+  return onLp ? item.href : `${LP_ORIGIN}${item.href}`;
 }
 
 export function facetValues(items, key) {

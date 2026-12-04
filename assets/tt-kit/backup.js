@@ -1,5 +1,5 @@
 // Teacher-tools backup (assets/tt-kit/backup.js): every tool keeps its work in this browser, and each site
-// (thelanguagepage.com, eduwonderlab.com) has its own storage. This exports the tools' saved work to one file and
+// (each website) has its own storage. This exports the tools' saved work to one file and
 // restores it, so work moves between devices and sites. Secrets (teacher keys, tokens) are never exported.
 export const BACKUP_FORMAT = "teacher-tools-backup";
 const REGISTRY_KEY = "ttkit:v1:registry";

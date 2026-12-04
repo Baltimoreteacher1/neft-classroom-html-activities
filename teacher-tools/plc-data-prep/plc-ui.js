@@ -239,7 +239,7 @@ function applyScores() {
 
 function setupImport() {
   $("importRow").innerHTML = onLanguagePage
-    ? "Importing from the eduwonderlab.com gradebook is not available on this site. Paste or upload a CSV instead."
+    ? "Importing from a gradebook is not available on this site. Paste or upload a CSV instead."
     : `<button type="button" class="tt-btn" data-act="import">Import from the gradebook</button> Teacher key needed.`;
 }
 

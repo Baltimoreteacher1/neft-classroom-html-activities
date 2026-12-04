@@ -29,15 +29,16 @@ const catalog = JSON.parse(readFileSync(join(here, "catalog.json"), "utf8"));
 const byId = new Map(catalog.items.map((i) => [i.id, i]));
 
 // catalog invariants
-assert.ok(catalog.items.length >= 40, "catalog has language items");
+assert.ok(catalog.items.length >= 30, "catalog has language items");
 assert.equal(byId.size, catalog.items.length, "ids are unique");
 for (const id of STARTER.items) assert.ok(byId.has(id), `starter item exists: ${id}`);
 for (const it of catalog.items) {
   assert.ok(!/reveal|\b6\.(NOS|RP|AT|GR|DS)\b/i.test(JSON.stringify(it)), `no Grade 6 math content: ${it.id}`);
-  assert.ok(it.href.startsWith("/") && ["lp", "edu"].includes(it.site), `href/site: ${it.id}`);
+  assert.ok(it.href.startsWith("/") && !("site" in it), `href: ${it.id}`);
   assert.ok(!/^(moved|redirecting)/i.test(it.title), `no redirect stub titles: ${it.id}`);
 }
-assert.ok(!catalog.items.some((i) => i.topic === "Math" && i.grade === "6-8"), "no Grade 6-8 math practice sets");
+assert.ok(!catalog.items.some((i) => i.topic === "Math"), "no math activities: the catalog is general");
+assert.ok(!/eduwonderlab/i.test(JSON.stringify(catalog)), "catalog never points off thelanguagepage.com");
 
 // link encoding
 const payload = { v: 1, title: "Lunes: ¿Qué tal? 你好", note: "n", date: "2026-12-07", items: ["a", "b"] };
@@ -74,10 +75,9 @@ assert.equal(moveItem(same, 0, -1), same, "no move at the edge");
 const starter = STARTER.items.map((id) => byId.get(id));
 assert.match(timeText(starter), /^\d+ min$/);
 assert.match(timeText([{ minutes: 0 }]), /^about /);
-assert.equal(resolveHref({ site: "lp", href: "/x/" }, "eduwonderlab.com"), "https://thelanguagepage.com/x/");
-assert.equal(resolveHref({ site: "lp", href: "/x/" }, "thelanguagepage.com"), "/x/");
-assert.equal(resolveHref({ site: "edu", href: "/y/" }, "www.thelanguagepage.com"), "https://eduwonderlab.com/y/");
-assert.equal(resolveHref({ site: "edu", href: "/y/" }, "eduwonderlab.com"), "/y/");
+assert.equal(resolveHref({ href: "/x/" }, "localhost"), "https://thelanguagepage.com/x/");
+assert.equal(resolveHref({ href: "/x/" }, "thelanguagepage.com"), "/x/");
+assert.equal(resolveHref({ href: "/y/" }, "www.thelanguagepage.com"), "/y/");
 
 // roster-aware note
 assert.equal(bandOfWida(0), "");
@@ -94,7 +94,7 @@ assert.match(note, /Everyone else: Cy\nLink: L$/m);
 assert.equal(payloadOf({ ...draft, mode: "choice", pick: 2 }, "3-4").g, "3-4");
 
 // csv escaping
-const csv = playlistToCsv([{ title: 'Say "hi", now', kind: "Practice set", site: "lp", href: "/p/", minutes: 10 }], "thelanguagepage.com");
+const csv = playlistToCsv([{ title: 'Say "hi", now', kind: "Practice set", href: "/p/", minutes: 10 }], "thelanguagepage.com");
 assert.match(csv, /"Say ""hi"", now"/);
 
 // library

@@ -1,4 +1,4 @@
-// PLC Data Prep: optional import from the eduwonderlab.com gradebook. The /api route exists only on that site,
+// PLC Data Prep: optional import from a gradebook. The /api route is not mounted on thelanguagepage.com,
 // so the page loads this file only there and only when the teacher clicks Import.
 import { blankAssessment } from "./plc-store.js";
 

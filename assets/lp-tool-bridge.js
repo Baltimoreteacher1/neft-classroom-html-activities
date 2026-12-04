@@ -1,21 +1,14 @@
 // Teacher tools on The Language Page (served from /teacher-tools/<slug>/ on thelanguagepage.com only; the host adds
 // this script on the way out, functions/_lib/language-page.js toolBridgeHtml). It does three things and nothing else:
 //   1. a slim "Back to Teacher Hub" bar at the top of the page;
-//   2. links that pointed at the eduwonderlab.com directory now point at the Teacher Hub's "Teacher tools" tab;
-//   3. links to a tool that lives on eduwonderlab.com open there, so no link ends in a redirect that cannot sign in;
-//   4. the tool is added to the hub's "Recent" shelf (this browser only).
+//   2. links to the tools directory point at the Teacher Hub's "Teacher tools" tab;
+//   3. the tool is added to the hub's "Recent" shelf (this browser only).
 // The catalog (access-teacher/tools-catalog.js) is the single list; nothing here repeats it.
-import {
-  EDU_ORIGIN,
-  isLpToolPath,
-  TEACHER_TOOLS,
-  toolForPath,
-} from "/access-teacher/tools-catalog.js";
+import { toolForPath } from "/access-teacher/tools-catalog.js";
 import { recordOpen } from "/access-teacher/tools-shelf.js";
 
 const HUB = "/access-teacher/#view-tools";
 const DIRECTORY = /^\/teacher-tools\/?$/i;
-const EDU_PATHS = TEACHER_TOOLS.filter((t) => t.home === "edu").map((t) => t.path.toLowerCase());
 
 function addBar() {
   if (document.getElementById("lp-tool-bar")) return;
@@ -46,15 +39,7 @@ function retarget(a) {
     return;
   }
   if (url.origin !== location.origin || a.closest("#lp-tool-bar")) return;
-  if (DIRECTORY.test(url.pathname) || url.pathname === "/") {
-    a.setAttribute("href", HUB);
-    return;
-  }
-  const lower = url.pathname.toLowerCase();
-  if (!isLpToolPath(lower) && EDU_PATHS.some((p) => lower.startsWith(p))) {
-    a.setAttribute("href", `${EDU_ORIGIN}${url.pathname}${url.search}${url.hash}`);
-    a.setAttribute("rel", "noopener");
-  }
+  if (DIRECTORY.test(url.pathname) || url.pathname === "/") a.setAttribute("href", HUB);
 }
 
 function start() {

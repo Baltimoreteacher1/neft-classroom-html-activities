@@ -187,9 +187,6 @@ export function startBuilder(catalog) {
                   text: "Open to look ↗",
                   "aria-label": `Open ${it.title} in a new tab`,
                 }),
-                it.site === "edu" &&
-                  host.endsWith("thelanguagepage.com") &&
-                  h("span", { class: "tt-note", text: " Opens on eduwonderlab.com." }),
               ]),
               h("button", {
                 class: `tt-btn${on ? "" : " is-primary"}`,
@@ -526,7 +523,7 @@ export function startBuilder(catalog) {
   if (dropped) {
     const note = $("droppedNote");
     note.hidden = false;
-    note.textContent = `${plural(dropped, "activity", "activities")} from your earlier playlist ${dropped === 1 ? "is" : "are"} no longer in the catalog (the Grade 6 math activities were removed) and ${dropped === 1 ? "was" : "were"} taken out.`;
+    note.textContent = `${plural(dropped, "activity", "activities")} from your earlier playlist ${dropped === 1 ? "is" : "are"} no longer in the catalog (the activity list was updated) and ${dropped === 1 ? "was" : "were"} taken out.`;
   }
   renderCatalog();
   renderPlaylist();

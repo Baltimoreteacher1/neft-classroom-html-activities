@@ -108,11 +108,11 @@
     ],
     [
       /calculator|number line|manipulative|tool|chart|reference/i,
-      "Approved tools: calculator, number line, and the anchor chart stay available; their use is expected, not a reward.",
+      "Approved tools: the tools and anchor chart on the student's plan stay available; their use is expected, not a reward.",
     ],
     [
       /scribe|speech.?to.?text|typ(?:e|ing)|writing (?:support|difficult)/i,
-      "Scribe / speech-to-text: accept oral or typed responses for the writing task; grade the math reasoning, not handwriting.",
+      "Scribe / speech-to-text: accept oral or typed responses for the writing task; grade the thinking, not the handwriting.",
     ],
     [
       /graphic organizer|template|sentence (?:frame|starter|stem)/i,
@@ -212,8 +212,8 @@
     const inferred = [];
     const note = (k) => inferred.push(k);
 
-    const grade = clean(fields.grade) || clean(map.grade) || "6";
-    const course = clean(fields.course) || clean(map.course) || "Mathematics";
+    const grade = clean(fields.grade) || clean(map.grade) || "";
+    const course = clean(fields.course) || clean(map.course) || "Your course";
     const length = clean(fields.length) || "45–60 minutes";
     const date = clean(fields.date) || clean(map.date) || "";
     const topic = clean(fields.topic) || clean(map.title) || content.topicLabel;
@@ -237,7 +237,7 @@
       standards = [
         {
           code: "",
-          desc: `Add the Grade ${grade} ${content.topicLabel} standard this lesson addresses.`,
+          desc: `Add the ${grade ? `${/grade/i.test(grade) ? grade : `Grade ${grade}`} ` : ""}${content.topicLabel} standard this lesson addresses.`,
         },
       ];
     }
@@ -309,7 +309,7 @@
     // ---------- Section 2: Teacher Snapshot ----------
     const snapshot = {
       learning: `Students learn to ${clean(topic).toLowerCase()} (${content.topicLabel}).`,
-      why: `Builds toward later Grade ${grade} work and shows up in real life — math as useful, not just procedural.`,
+      why: `Builds toward later ${grade ? `${/grade/i.test(grade) ? grade : `Grade ${grade}`} ` : ""}work and shows up in real life, so the learning is useful and not just procedural.`,
       byEnd: firstSentence(objective) || objective,
       misconceptions: content.misconceptions.map((m) => m.error),
       lookFors: [
@@ -366,7 +366,7 @@
     const collaborative = {
       studentDirections: content.collabTask,
       teacherDirections:
-        "A/B partners; 6–8 min timer; monitor math talk. Each pair turns in ONE shared answer.",
+        "A/B partners; 6–8 min timer; monitor academic talk. Each pair turns in ONE shared answer.",
       accountability:
         "Both partners must be able to explain it; cold-call one partner from two pairs.",
       discussionPrompts: [
@@ -506,7 +506,7 @@
       header: {
         title,
         date,
-        grade: /grade/i.test(grade) ? grade : `Grade ${grade}`,
+        grade: !grade || /grade/i.test(grade) ? grade : `Grade ${grade}`,
         course,
         unit: clean(fields.unit) || clean(fields.topic) || content.topicLabel,
         standards,

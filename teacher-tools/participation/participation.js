@@ -1,5 +1,5 @@
 // Who Have I Heard From? Page wiring. Tallies live in this browser's localStorage and nowhere else:
-// the only network call is the optional, read-only roster fetch by class code (eduwonderlab.com only).
+// the only network call is the optional, read-only roster fetch by class code (not offered on thelanguagepage.com).
 import { registerKeys } from "/assets/tt-kit/backup.js";
 import { activeClass, onRoster, parseRosterText, studentsToText } from "/assets/tt-kit/roster.js";
 import {
@@ -299,7 +299,7 @@ function renderSetup() {
   $("codeBlock").hidden = false;
   $("codeRow").hidden = IS_LP;
   $("codeNote").innerHTML = IS_LP
-    ? "Loading a class by roster code only works on eduwonderlab.com. Here, use your class list, the example, or paste names."
+    ? "Loading a class by roster code is not available on this site. Use your class list, the example, or paste names."
     : 'Codes come from <a href="/teacher-tools/class-roster/">Class Roster</a>.';
   const cls = state.kit;
   $("useClassBtn").disabled = !cls?.students.length;

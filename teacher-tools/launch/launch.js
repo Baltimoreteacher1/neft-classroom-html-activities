@@ -325,7 +325,7 @@ document.addEventListener("keydown", (e) => {
 async function init() {
   state.store = loadStore();
   render();
-  // The lesson list is the Reveal Math manifest: not offered on The Language Page. Pasting a link still works.
+  // No lesson list is offered on The Language Page. Pasting a link still works.
   if (/(^|\.)thelanguagepage\.com$/.test(location.hostname)) {
     document.querySelector('[aria-labelledby="launch-pick-title"]').style.display = "none";
     return;

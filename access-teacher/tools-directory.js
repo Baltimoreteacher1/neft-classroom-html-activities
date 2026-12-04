@@ -1,10 +1,9 @@
-// Teacher Hub "Teacher tools" tab (access-teacher/tools-directory.js): the planning, teaching, data and family tools,
-// listed from the one catalog (tools-catalog.js). A tool marked "Opens here" is served on thelanguagepage.com; the rest
-// open on eduwonderlab.com because they read class or student records kept there. The tab adds a class strip, task
-// starters, and a personal shelf (starred and recent tools).
+// Teacher Hub "Teacher tools" tab (access-teacher/tools-directory.js): general planning, teaching, data and family
+// tools, listed from the one catalog (tools-catalog.js). Every tool opens on thelanguagepage.com. The tab adds a class
+// strip, task starters, and a personal shelf (starred and recent tools).
 import { html, toHtml } from "/access-practice-lab/src/util.js";
 import { readRoster, activeClass } from "/assets/tt-kit/roster.js";
-import { TASK_STARTERS, TEACHER_TOOLS, TOOL_GROUPS, toolHref } from "/access-teacher/tools-catalog.js";
+import { TASK_STARTERS, TEACHER_TOOLS, TOOL_GROUPS } from "/access-teacher/tools-catalog.js";
 import { favorites, isFavorite, recents, recordOpen, toggleFavorite } from "/access-teacher/tools-shelf.js";
 
 const host = document.getElementById("thTools");
@@ -12,25 +11,17 @@ const state = { q: "", filter: "all" };
 const FILTERS = [
   { id: "all", label: "All tools" },
   ...TOOL_GROUPS.map((g) => ({ id: g.id, label: g.label })),
-  { id: "here", label: "Opens here" },
-  { id: "edu", label: "Opens on EduWonderLab" },
 ];
 
 const bySlug = (slug) => TEACHER_TOOLS.find((t) => t.slug === slug);
-const haystack = (t) => `${t.title} ${t.blurb} ${t.keywords} ${t.note}`.toLowerCase();
+const haystack = (t) => `${t.title} ${t.blurb} ${t.keywords}`.toLowerCase();
 const matches = (t) => {
   const f = state.filter;
-  if (f === "here" && t.home !== "lp") return false;
-  if (f === "edu" && t.home !== "edu") return false;
   if (TOOL_GROUPS.some((g) => g.id === f) && t.group !== f) return false;
   return state.q.split(/\s+/).filter(Boolean).every((w) => haystack(t).includes(w));
 };
 
-const openAttrs = (t) => (t.home === "lp" ? "" : 'target="_blank" rel="noopener"');
-const openLabel = (t) => `Open ${t.title}${t.home === "lp" ? "" : " on EduWonderLab (new tab)"}`;
-
 const card = (t) => {
-  const here = t.home === "lp";
   const starred = isFavorite(t.slug);
   return html`<li class="ttd-card">
     <div class="ttd-card-top">
@@ -38,16 +29,15 @@ const card = (t) => {
       <button type="button" class="ttd-star" data-tt-star="${t.slug}" aria-pressed="${starred}" aria-label="Pin ${t.title} to your shelf" title="${starred ? "Remove from your shelf" : "Pin to your shelf"}">${starred ? "★" : "☆"}</button>
     </div>
     <p>${t.blurb}</p>
-    ${t.note ? html`<p class="ttd-note">${t.note}</p>` : ""}
     <p class="ttd-foot">
-      <span class="ttd-badge ${here ? "is-here" : "is-edu"}">${here ? "Opens here" : "Opens on EduWonderLab · sign in"}</span>
-      <a class="btn small" data-tt-open="${t.slug}" href="${toolHref(t)}" ${openAttrs(t)} aria-label="${openLabel(t)}">Open</a>
+      <span class="ttd-badge">Saves on this device</span>
+      <a class="btn small" data-tt-open="${t.slug}" href="${t.path}" aria-label="Open ${t.title}">Open</a>
     </p>
   </li>`;
 };
 
 const shelfLink = (t) =>
-  html`<a class="ttd-shelf-link" data-tt-open="${t.slug}" href="${toolHref(t)}" ${openAttrs(t)}>${t.title}</a>`;
+  html`<a class="ttd-shelf-link" data-tt-open="${t.slug}" href="${t.path}">${t.title}</a>`;
 
 function classStrip() {
   const c = activeClass(readRoster());
@@ -68,7 +58,7 @@ function starters() {
   return html`<section class="ttd-starters no-print" aria-labelledby="tt-starters-h">
     <h3 id="tt-starters-h">What do you need to do?</h3>
     <ul class="ttd-start-grid" role="list">${items.map(
-      ({ s, t }) => html`<li><a class="ttd-start" data-tt-open="${t.slug}" href="${toolHref(t)}" ${openAttrs(t)}><strong>${s.label}</strong><span>${t.title}</span></a></li>`,
+      ({ s, t }) => html`<li><a class="ttd-start" data-tt-open="${t.slug}" href="${t.path}"><strong>${s.label}</strong><span>${t.title}</span></a></li>`,
     )}</ul>
   </section>`;
 }
@@ -110,7 +100,7 @@ function render() {
       </section>`,
     )}
     ${shown.length ? "" : html`<p class="th-ws-empty">No tool matches. Try a broader word such as “groups”, “plan” or “family”.</p>`}
-    <p class="fine ttd-privacy">Tools that open here keep what you type in this browser, on this device. Saved work from eduwonderlab.com does not carry over, because each site has its own browser storage. Use Back up &amp; restore to move it.</p>`);
+    <p class="fine ttd-privacy">These tools keep what you type in this browser, on this device, and nothing is sent anywhere. Use Back up &amp; restore to move your work to another computer.</p>`);
 }
 
 host?.addEventListener("input", (e) => {

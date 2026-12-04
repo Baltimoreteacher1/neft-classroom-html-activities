@@ -38,7 +38,6 @@
     outputCard: $("outputCard"),
     lessonOutput: $("lessonOutput"),
     printBtn: $("printBtn"),
-    reshuffleBtn: $("reshuffleBtn"),
     downloadDocxBtn: $("downloadDocxBtn"),
     downloadDocBtn: $("downloadDocBtn"),
     downloadMdBtn: $("downloadMdBtn"),
@@ -78,7 +77,6 @@
   let uploadedExtract = null; // { text, name, kind }
   let lessonSegments = null; // [{label, text}] when an upload holds 2+ lessons
   let lastPlan = null;
-  let reshuffleNonce = 0; // bumped by "Reshuffle numbers" to vary the seeded problem numbers
 
   /* ===================== THEME ===================== */
   function initTheme() {
@@ -1457,7 +1455,7 @@
     await tick();
     let plan;
     try {
-      const content = window.LPGContent.build(map, fields, reshuffleNonce);
+      const content = window.LPGContent.build(map, fields);
       plan = window.LPGModel.build(map, fields, content);
     } catch (e) {
       setStage("build", "fail");
@@ -1511,23 +1509,14 @@
     if (plan.meta.generic) {
       notices.push({
         kind: "warn",
-        text: /math/i.test(fields.course || "")
-          ? "No built-in math domain was detected, so the practice problems are scaffolds to fill from your source. Add a standard or a math topic for a fully worked problem set."
-          : "This plan follows your notes. The practice items are starting points: check them against your source and fill in anything missing.",
+        text: "This plan follows your notes. The practice items are starting points: check them against your source and fill in anything missing.",
       });
     }
     const st = plan.header.standards;
-    if (st.length === 1 && !st[0].code && /^Add the Grade/.test(st[0].desc)) {
+    if (st.length === 1 && !st[0].code && /^Add the /.test(st[0].desc)) {
       notices.push({
         kind: "warn",
         text: "No standard was given — Section 1 contains a placeholder to fill in before you share this plan.",
-      });
-    }
-    const gradeDigits = String(fields.grade || "").match(/\d+/);
-    if (gradeDigits && gradeDigits[0] !== "6" && /math/i.test(fields.course || "")) {
-      notices.push({
-        kind: "warn",
-        text: `The built-in problem library is Grade 6 — double-check that the practice numbers fit Grade ${gradeDigits[0]}.`,
       });
     }
     return notices;
@@ -1699,7 +1688,6 @@ Exit ticket: Write two sentences about your story. Use first and finally.`;
       els.fWida.value = "Level 2 (Emerging)";
       uploadedExtract = null;
       lessonSegments = null;
-      reshuffleNonce = 0;
       els.fileStatus.className = "file-status";
       els.fileStatus.textContent = "";
     });
@@ -1716,7 +1704,6 @@ Exit ticket: Write two sentences about your story. Use first and finally.`;
       setDefaultDate();
       uploadedExtract = null;
       lessonSegments = null;
-      reshuffleNonce = 0;
       lastPlan = null;
       els.fileInput.value = "";
       els.fileStatus.className = "file-status";
@@ -1728,11 +1715,6 @@ Exit ticket: Write two sentences about your story. Use first and finally.`;
       setExportStatus("");
     });
 
-    els.reshuffleBtn.addEventListener("click", () => {
-      if (!lastPlan) return;
-      reshuffleNonce++;
-      generate();
-    });
 
     els.fileInput.addEventListener("change", (e) => {
       const f = e.target.files && e.target.files[0];

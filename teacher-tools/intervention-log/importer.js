@@ -61,7 +61,7 @@ export function openImport() {
   $("i_text").focus();
 }
 
-/** The Radar import needs /api, which exists only on eduwonderlab.com. */
+/** The Radar import needs /api, which is not mounted on thelanguagepage.com. */
 export function setupRadar({ slot, getRecords, onSeed, say }) {
   if (isLanguagePage()) {
     slot.innerHTML =

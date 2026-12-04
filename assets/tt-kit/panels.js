@@ -1,5 +1,5 @@
 // Dialog panels for the teacher-tools dock (assets/tt-kit/panels.js): class list, backup and restore, jump to a tool.
-import { TEACHER_TOOLS, toolHref } from "/access-teacher/tools-catalog.js";
+import { TEACHER_TOOLS } from "/access-teacher/tools-catalog.js";
 import { downloadBackup, inspectBackup, restoreBackup } from "./backup.js";
 import {
   activeClass,
@@ -147,7 +147,7 @@ export const jumpPanel = {
         ? shown
             .map(
               (t) =>
-                `<li><a href="${esc(toolHref(t))}"><strong>${esc(t.title)}</strong><small>${esc(t.blurb)}</small></a></li>`,
+                `<li><a href="${esc(t.path)}"><strong>${esc(t.title)}</strong><small>${esc(t.blurb)}</small></a></li>`,
             )
             .join("")
         : `<li class="tt-empty">No tool matches.</li>`;

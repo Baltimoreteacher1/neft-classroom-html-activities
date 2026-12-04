@@ -64,12 +64,12 @@
         : "the lesson vocabulary";
     return {
       "TEACH 1": `During the mini-lesson, students name where ${topic} shows up in their own lives (shopping, sports, games) and connect it to the Essential Question in their own words — charted, not teacher-supplied.`,
-      "TEACH 2": `Independent practice opens with a strategy menu (model / table / equation); each student states which strategy fits them today and why, then works the grade-level set — choice of pathway, not of rigor.`,
+      "TEACH 2": `Independent practice opens with a strategy menu (model / table / written explanation); each student states which strategy fits them today and why, then works the grade-level set — choice of pathway, not of rigor.`,
       "TEACH 3": `In guided practice, the asker role rotates to students: after each problem a student poses the next "why" question ("Why that step? What's the evidence?") and the class holds the answerer to evidence, not agreement.`,
       "TEACH 4": `Do Now and CFU results are used live: students who show mastery become peer explainers, and every returned exit ticket tomorrow gets a correct-clarify-redo minute — feedback students act on, not just receive.`,
       "TEACH 5": `The partner task runs on student-owned roles (explainer / checker) with ${vocab} required in the talk; the teacher listens in and logs vocabulary use instead of leading the exchange.`,
       "TEACH 6": `The class norms chart (created with students) is referenced at each transition; timers and hand-signals carry the moves between phases so no learning minutes are lost to directions.`,
-      "TEACH 7": `Error analysis is framed as "brave math": the class affirms risk-taking ("thank you for showing that thinking"), and disagreeing with a shared answer is explicitly invited and practiced.`,
+      "TEACH 7": `Error analysis is framed as "brave thinking": the class affirms risk-taking ("thank you for showing that thinking"), and disagreeing with a shared answer is explicitly invited and practiced.`,
     };
   }
 

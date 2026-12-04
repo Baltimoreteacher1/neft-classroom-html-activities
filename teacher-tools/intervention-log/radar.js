@@ -1,5 +1,5 @@
 // Intervention Log: optional import of flagged students from Intervention Radar.
-// The /api route exists only on eduwonderlab.com. On thelanguagepage.com the page hides the button and says so.
+// The /api route is not mounted on thelanguagepage.com. On thelanguagepage.com the page hides the button and says so.
 // The request only reads; nothing from this tool is sent to the server.
 import { normalizeRecord, sameName, uid as makeUid, isoDate } from "./model.js";
 
