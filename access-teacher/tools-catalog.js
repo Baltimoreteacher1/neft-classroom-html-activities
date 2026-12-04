@@ -35,6 +35,16 @@ export const TOOL_GROUPS = [
   { id: "publish", label: "Canvas & publishing", lead: "Send work out to students." },
 ];
 
+/** "What do you need to do?" shortcuts on the Teacher tools tab: a plain task, and the tool that does it. */
+export const TASK_STARTERS = [
+  { label: "Plan a lesson", slug: "lesson-plan-generator" },
+  { label: "Make groups from a quick check", slug: "live-snapshot" },
+  { label: "Pick who talks next", slug: "participation" },
+  { label: "Log a family contact", slug: "parent-contact-log" },
+  { label: "Track a student's progress", slug: "intervention-log" },
+  { label: "Prepare for a data meeting", slug: "plc-data-prep" },
+];
+
 export const EDU_ORIGIN = "https://eduwonderlab.com";
 
 /** slug is the folder under /teacher-tools/; `path` is set only where the tool lives somewhere else. */

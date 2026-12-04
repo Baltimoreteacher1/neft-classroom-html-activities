@@ -464,7 +464,7 @@ export function toolBridgeHtml(html, pathname) {
   return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${tag}</body>`) : `${html}\n${tag}`;
 }
 /** Short sha256 of assets/lp-tool-bridge.js; functions/lp-teacher-tools.test.mjs fails when it is stale. */
-export const TOOL_BRIDGE_VERSION = "30d7757c";
+export const TOOL_BRIDGE_VERSION = "2ec4ebc2";
 
 export function brandLabHtml(html, pathname) {
   if (isLpToolPath(pathname)) return toolBridgeHtml(html, pathname);

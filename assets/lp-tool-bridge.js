@@ -2,9 +2,16 @@
 // this script on the way out, functions/_lib/language-page.js toolBridgeHtml). It does three things and nothing else:
 //   1. a slim "Back to Teacher Hub" bar at the top of the page;
 //   2. links that pointed at the eduwonderlab.com directory now point at the Teacher Hub's "Teacher tools" tab;
-//   3. links to a tool that lives on eduwonderlab.com open there, so no link ends in a redirect that cannot sign in.
+//   3. links to a tool that lives on eduwonderlab.com open there, so no link ends in a redirect that cannot sign in;
+//   4. the tool is added to the hub's "Recent" shelf (this browser only).
 // The catalog (access-teacher/tools-catalog.js) is the single list; nothing here repeats it.
-import { EDU_ORIGIN, isLpToolPath, TEACHER_TOOLS } from "/access-teacher/tools-catalog.js";
+import {
+  EDU_ORIGIN,
+  isLpToolPath,
+  TEACHER_TOOLS,
+  toolForPath,
+} from "/access-teacher/tools-catalog.js";
+import { recordOpen } from "/access-teacher/tools-shelf.js";
 
 const HUB = "/access-teacher/#view-tools";
 const DIRECTORY = /^\/teacher-tools\/?$/i;
@@ -52,6 +59,8 @@ function retarget(a) {
 
 function start() {
   addBar();
+  const here = toolForPath(location.pathname);
+  if (here) recordOpen(here.slug);
   document.querySelectorAll("a[href]").forEach(retarget);
 }
 

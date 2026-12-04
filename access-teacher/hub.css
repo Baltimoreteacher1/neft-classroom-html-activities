@@ -1507,3 +1507,103 @@ body.th-body .lab-main {
     display: none;
   }
 }
+
+/* Teacher tools tab: class strip, task starters, shelf, star (tools-directory.js, tools-shelf.js) */
+.tt-class {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--teal-soft);
+}
+.tt-class p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+.tt-class-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.tt-starters h3,
+.tt-shelf h3 {
+  margin: 0 0 0.4rem;
+  font: 500 1.35rem/1.2 var(--font-display);
+}
+.tt-start-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tt-start {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-height: 44px;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.tt-start span {
+  color: var(--ink-3);
+  font-size: 0.84rem;
+}
+.tt-start:hover,
+.tt-start:focus-visible {
+  border-color: var(--brand-deep);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus);
+}
+.tt-shelf p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin: 0.25rem 0;
+}
+.tt-shelf-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--line-control);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--brand-deep);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.tt-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.tt-star {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -0.5rem -0.6rem 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--brand-deep);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+.tt-star:focus-visible,
+.tt-shelf-link:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
