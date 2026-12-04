@@ -22,7 +22,8 @@ const face = (fill, mouth, extra = "") =>
   line(mouth, NAVY, 4) +
   extra;
 
-const STAR = "M48 18l8.5 18.2 19.8 2.4-14.7 13.6 3.9 19.6L48 62.4 30.5 71.8l3.9-19.6L19.7 38.6l19.8-2.4z";
+const STAR =
+  "M48 18l8.5 18.2 19.8 2.4-14.7 13.6 3.9 19.6L48 62.4 30.5 71.8l3.9-19.6L19.7 38.6l19.8-2.4z";
 
 export const ART = {
   // Subjects
@@ -91,7 +92,11 @@ export const ART = {
     `<path d="M48 73C36 65 30 59 30 53c0-4 3-7 7-7 4 0 8 2 11 6 3-4 7-6 11-6 4 0 7 3 7 7 0 6-6 12-18 20z" fill="${CORAL}" stroke="${NAVY}" stroke-width="2.5" stroke-linejoin="round"/>`,
 
   // Feelings, from happiest to "need help"
-  "face-great": face(TEAL, "M30 56c4 14 32 14 36 0z", `<path d="M30 56c4 14 32 14 36 0z" fill="${CREAM}" stroke="${NAVY}" stroke-width="3" stroke-linejoin="round"/>`),
+  "face-great": face(
+    TEAL,
+    "M30 56c4 14 32 14 36 0z",
+    `<path d="M30 56c4 14 32 14 36 0z" fill="${CREAM}" stroke="${NAVY}" stroke-width="3" stroke-linejoin="round"/>`,
+  ),
   "face-good": face("#8fd8d3", "M32 57c5 9 27 9 32 0"),
   "face-ok": face(AMBER, "M34 62h28"),
   "face-tricky": face("#f6a68f", "M33 65c5-8 25-8 30 0"),
@@ -127,7 +132,9 @@ export const ART = {
     `<path d="M48 48C48 34 38 26 24 26c0 14 10 22 24 22z" fill="${TEAL}" stroke="${NAVY}" stroke-width="3" stroke-linejoin="round"/>` +
     `<path d="M48 42c0-12 9-19 22-19 0 12-9 19-22 19z" fill="${AMBER}" stroke="${NAVY}" stroke-width="3" stroke-linejoin="round"/>` +
     `<path d="M30 78h36l-4-10H34z" fill="${CORAL}" stroke="${NAVY}" stroke-width="3" stroke-linejoin="round"/>`,
-  star: disc(SUN) + `<path d="${STAR}" fill="${AMBER}" stroke="${NAVY}" stroke-width="3.5" stroke-linejoin="round" transform="translate(0 2)"/>`,
+  star:
+    disc(SUN) +
+    `<path d="${STAR}" fill="${AMBER}" stroke="${NAVY}" stroke-width="3.5" stroke-linejoin="round" transform="translate(0 2)"/>`,
   hand:
     disc(SKY) +
     `<path d="M32 78V50l-6-8c-2-3 2-7 5-4l7 8V26a4 4 0 0 1 8 0v16V22a4 4 0 0 1 8 0v20V26a4 4 0 0 1 8 0v18V34a4 4 0 0 1 8 0v26c0 12-8 20-20 20z" fill="${AMBER}" stroke="${NAVY}" stroke-width="3" stroke-linejoin="round"/>`,
@@ -139,6 +146,8 @@ export const FACE_IDS = ["great", "good", "ok", "tricky", "help"];
 export function svg(name, { size = 96, cls = "", title = "" } = {}) {
   const inner = ART[name];
   if (!inner) throw new Error(`conference-art: no picture named "${name}"`);
-  const a11y = title ? `role="img" aria-label="${title.replace(/"/g, "&quot;")}"` : 'aria-hidden="true" focusable="false"';
+  const a11y = title
+    ? `role="img" aria-label="${title.replace(/"/g, "&quot;")}"`
+    : 'aria-hidden="true" focusable="false"';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="${size}" height="${size}"${cls ? ` class="${cls}"` : ""} ${a11y}>${inner}</svg>`;
 }

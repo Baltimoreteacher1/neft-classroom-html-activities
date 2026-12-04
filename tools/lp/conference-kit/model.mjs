@@ -22,7 +22,8 @@ export function picturesFor(model) {
 }
 
 const bi = (o, where) => {
-  if (!o || !o.en?.trim() || !o.es?.trim()) throw new Error(`conference kit: missing en/es at ${where}`);
+  if (!o || !o.en?.trim() || !o.es?.trim())
+    throw new Error(`conference kit: missing en/es at ${where}`);
   return { en: o.en, es: o.es };
 };
 
@@ -44,7 +45,8 @@ function buildModel(fr, kit, g) {
 
   const subjects = g.subjects.map((s) => {
     const label = kit.subjectLabels[s.id];
-    if (!label || !ART[s.id]) throw new Error(`conference kit: no label or picture for subject ${s.id}`);
+    if (!label || !ART[s.id])
+      throw new Error(`conference kit: no label or picture for subject ${s.id}`);
     return {
       id: s.id,
       name: bi(label, `subjectLabels.${s.id}`),
@@ -55,7 +57,8 @@ function buildModel(fr, kit, g) {
 
   const ids = subjects.map((s) => s.id);
   const talkSubjects = talk.subjects.map((t) => {
-    if (!ids.includes(t.subject)) throw new Error(`conference kit: talk subject ${t.subject} not in ${g.id}`);
+    if (!ids.includes(t.subject))
+      throw new Error(`conference kit: talk subject ${t.subject} not in ${g.id}`);
     return {
       subject: t.subject,
       ask: bi(t.ask, `talk.${g.id}.${t.subject}.ask`),
@@ -63,25 +66,34 @@ function buildModel(fr, kit, g) {
     };
   });
   if (talkSubjects.length !== subjects.length) {
-    throw new Error(`conference kit: ${g.id} talk covers ${talkSubjects.length} of ${subjects.length} subjects`);
+    throw new Error(
+      `conference kit: ${g.id} talk covers ${talkSubjects.length} of ${subjects.length} subjects`,
+    );
   }
   const moment = (list, where) =>
     list.map((q, i) => {
-      if (!ART[q.icon]) throw new Error(`conference kit: unknown icon "${q.icon}" in ${where}[${i}]`);
+      if (!ART[q.icon])
+        throw new Error(`conference kit: unknown icon "${q.icon}" in ${where}[${i}]`);
       return {
         icon: q.icon,
         ask: bi(q.ask, `${where}[${i}].ask`),
         try: q.try ? bi(q.try, `${where}[${i}].try`) : null,
       };
     });
-  for (const f of kit.flow) if (!ART[f.icon]) throw new Error(`conference kit: unknown flow icon ${f.icon}`);
+  for (const f of kit.flow)
+    if (!ART[f.icon]) throw new Error(`conference kit: unknown flow icon ${f.icon}`);
 
   return {
     id: `conference-guide-${g.id}`,
     grade: { id: g.id, short: g.short, label: bi(g.label, `${g.id}.label`) },
     // Early grades get larger type, fewer words per line and picture cues; upper grades get more reflective prompts.
     early: g.id === "k-1" || g.id === "2-3",
-    flow: kit.flow.map((f) => ({ id: f.id, icon: f.icon, title: bi(f.title, f.id), text: bi(f.text, f.id) })),
+    flow: kit.flow.map((f) => ({
+      id: f.id,
+      icon: f.icon,
+      title: bi(f.title, f.id),
+      text: bi(f.text, f.id),
+    })),
     feelings: kit.feelings.map((f) => ({ id: f.id, ...bi(f, `feelings.${f.id}`) })),
     subjects,
     talk: {
@@ -90,7 +102,9 @@ function buildModel(fr, kit, g) {
       subjects: talkSubjects,
       after: moment(talk.after, `talk.${g.id}.after`),
     },
-    labels: Object.fromEntries(Object.entries(kit.talkLabels).map(([k, v]) => [k, bi(v, `talkLabels.${k}`)])),
+    labels: Object.fromEntries(
+      Object.entries(kit.talkLabels).map(([k, v]) => [k, bi(v, `talkLabels.${k}`)]),
+    ),
     child: {
       title: bi(child.title, `childPage.${g.id}.title`),
       intro: bi(child.intro, `childPage.${g.id}.intro`),

@@ -1,7 +1,9 @@
 // Every route of the front layer, rendered. Returns pages, the client search index and the route list.
 
 import { pickerEntries } from "../../lib/language-registry.mjs";
+import { aiSupportClientData, aiSupportHero, aiSupportPage } from "./ai-support-page.mjs";
 import { art } from "./atlas.mjs";
+import { conferenceGuideHero, conferenceGuidePage } from "./conference-page.mjs";
 import {
   areaHero,
   areaPage,
@@ -17,8 +19,6 @@ import {
 import { AREAS } from "./data.mjs";
 import { earlyHero, earlyPage } from "./early.mjs";
 import { editorial, editorialHero } from "./editorial.mjs";
-import { conferenceGuideHero, conferenceGuidePage } from "./conference-page.mjs";
-import { aiSupportClientData, aiSupportHero, aiSupportPage } from "./ai-support-page.mjs";
 import { familyResourcesHero, familyResourcesPage } from "./family-resources.mjs";
 import {
   about,

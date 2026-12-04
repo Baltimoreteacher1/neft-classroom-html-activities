@@ -15,8 +15,8 @@ import {
   writeImport,
 } from "./lib/language-bundle.mjs";
 import { CORPORA } from "./lib/language-catalog.mjs";
-import { skipExit } from "./lib/skip-exit.mjs";
 import { loadRegistry } from "./lib/language-registry.mjs";
+import { skipExit } from "./lib/skip-exit.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const [, , cmd, code, file, ...rest] = process.argv;

@@ -99,7 +99,8 @@ body.early .box{width:18px;height:18px;border-width:2.2px;border-radius:4px;marg
 export function renderConferenceHtml(m, { pic, gradeArt }) {
   const flow = m.flow
     .map(
-      (f, i) => `<div class="step"><span class="n">${i + 1}</span>${pic(f.icon)}<b>${both(f.title)}</b><div class="t">${both(f.text)}</div></div>`,
+      (f, i) =>
+        `<div class="step"><span class="n">${i + 1}</span>${pic(f.icon)}<b>${both(f.title)}</b><div class="t">${both(f.text)}</div></div>`,
     )
     .join("");
 
@@ -124,9 +125,12 @@ export function renderConferenceHtml(m, { pic, gradeArt }) {
   const moments = (list) =>
     `<div class="moments${list.length % 2 ? " one" : ""}">${list
       .map(
-        (q) => `<div class="moment">${pic(q.icon)}<div><div class="ask">${both(q.ask)}</div>${
-          q.try ? `<div class="try">${esc(m.labels.try.en)} <span style="font-weight:500;color:#1f2d3a">${esc(q.try.en)}</span><span class="es">${esc(m.labels.try.es)} ${esc(q.try.es)}</span></div>` : ""
-        }</div></div>`,
+        (q) =>
+          `<div class="moment">${pic(q.icon)}<div><div class="ask">${both(q.ask)}</div>${
+            q.try
+              ? `<div class="try">${esc(m.labels.try.en)} <span style="font-weight:500;color:#1f2d3a">${esc(q.try.en)}</span><span class="es">${esc(m.labels.try.es)} ${esc(q.try.es)}</span></div>`
+              : ""
+          }</div></div>`,
       )
       .join("")}</div>`;
 
@@ -138,14 +142,20 @@ export function renderConferenceHtml(m, { pic, gradeArt }) {
 
   const feelRow = (ring) =>
     `<div class="feel">${m.feelings
-      .map((f) => `<div>${ring ? `<div class="ring">${pic(`face-${f.id}`)}</div>` : pic(`face-${f.id}`)}<b>${esc(f.en)}</b><span class="es">${esc(f.es)}</span></div>`)
+      .map(
+        (f) =>
+          `<div>${ring ? `<div class="ring">${pic(`face-${f.id}`)}</div>` : pic(`face-${f.id}`)}<b>${esc(f.en)}</b><span class="es">${esc(f.es)}</span></div>`,
+      )
       .join("")}</div>`;
 
   const childBody = m.child.draw
     ? `<div class="h3">${both(m.child.draw)}</div><div class="draw">${pic("pencil")}</div>`
     : "";
   const starters = m.child.starters
-    .map((s) => `<div class="starter"><div class="lbl">${esc(s.en)} <span class="es" style="display:inline;font-weight:500">${esc(s.es)}</span></div><div class="wr"></div></div>`)
+    .map(
+      (s) =>
+        `<div class="starter"><div class="lbl">${esc(s.en)} <span class="es" style="display:inline;font-weight:500">${esc(s.es)}</span></div><div class="wr"></div></div>`,
+    )
     .join("");
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(m.title.en)} · ${esc(m.grade.short)}</title><style>${CSS}</style></head>

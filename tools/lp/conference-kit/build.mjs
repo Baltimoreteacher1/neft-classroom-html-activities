@@ -5,18 +5,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { svg } from "../site/conference-art.mjs";
 import { renderConferenceDocx } from "./docx.mjs";
-import {
-  ATLAS_DIR,
-  buildConferenceModels,
-  loadConferenceData,
-  picturesFor,
-} from "./model.mjs";
+import { ATLAS_DIR, buildConferenceModels, loadConferenceData, picturesFor } from "./model.mjs";
 import { renderConferenceHtml } from "./pdf.mjs";
 
 const FOOTER = `<div style="width:100%;font-size:8px;color:#4f5b66;text-align:center;padding-bottom:0.3in;font-family:-apple-system,Helvetica,Arial,sans-serif">thelanguagepage.com · Family–Teacher Conference Kit · Kit para la conferencia · Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>`;
 
-const dataUri = (file) =>
-  `data:image/svg+xml;base64,${fs.readFileSync(file).toString("base64")}`;
+const dataUri = (file) => `data:image/svg+xml;base64,${fs.readFileSync(file).toString("base64")}`;
 
 /** PNG bytes of one picture, drawn by the same browser that prints the PDF. */
 async function rasterize(page, markup, width, height) {
@@ -24,7 +18,11 @@ async function rasterize(page, markup, width, height) {
   await page.setContent(
     `<!doctype html><body style="margin:0;background:transparent">${markup}</body>`,
   );
-  return page.screenshot({ type: "png", omitBackground: true, clip: { x: 0, y: 0, width, height } });
+  return page.screenshot({
+    type: "png",
+    omitBackground: true,
+    clip: { x: 0, y: 0, width, height },
+  });
 }
 
 export async function buildConferenceKits({ browser, outDir }) {
