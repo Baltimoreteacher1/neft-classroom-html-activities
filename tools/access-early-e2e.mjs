@@ -111,13 +111,21 @@ for (const width of [390, 1366]) {
     fail(`${width} /early offers unsupported grade bands: ${earlyBands.join(", ")}`);
   if (new URL(page.url()).searchParams.get("grades") !== "2-3")
     fail(`${width} /early did not redirect an unsupported grade selection to Grades 2–3`);
-  for (const path of ["/tests", "/road", "/reality", "/learn"]) {
+  // Rooms written for grades 3-8 offer only those bands; /learn also has its own Grades 2-3 Learn Hub
+  // (LEARN_BANDS in src/views/learn.js, opened to 2-3 by earlyCanOpen in src/early/gate.js).
+  const ROOM_BANDS = {
+    "/tests": ["3-5", "6-8"],
+    "/road": ["3-5", "6-8"],
+    "/reality": ["3-5", "6-8"],
+    "/learn": ["2-3", "3-5", "6-8"],
+  };
+  for (const [path, expected] of Object.entries(ROOM_BANDS)) {
     await page.goto(`${BASE}/access-practice-lab${path}?grades=6-8`, { waitUntil: "load" });
     await page.waitForSelector("#app [data-set-band]", { timeout: 20000 });
     const offered = await page
       .locator("[data-set-band]")
       .evaluateAll((els) => els.map((el) => el.dataset.setBand));
-    if (JSON.stringify(offered) !== JSON.stringify(["3-5", "6-8"]))
+    if (JSON.stringify(offered) !== JSON.stringify(expected))
       fail(`${width} ${path} offers grade bands without activities: ${offered.join(", ")}`);
   }
   // A miss keeps every choice and never shows the answer; the right pick then succeeds.
