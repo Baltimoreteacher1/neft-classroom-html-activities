@@ -27,6 +27,23 @@ export function orderLibrary(list, order) {
 
 export function applyRole(doc, roleId = readTeacherRole()) {
   const role = TEACHER_ROLES.find((r) => r.id === roleId) || TEACHER_ROLES[0];
+  if (doc.body) doc.body.dataset.teacherRole = role.id;
+  const heroTitle = doc.getElementById("thTitle");
+  if (heroTitle) {
+    heroTitle.replaceChildren(doc.createTextNode(role.id === "esol" ? "ESOL Teacher " : "Teacher "));
+    const emphasis = doc.createElement("em");
+    emphasis.textContent = "Hub";
+    heroTitle.append(emphasis);
+  }
+  const brandRole = doc.getElementById("thBrandRole");
+  if (brandRole) brandRole.textContent = role.id === "esol" ? "ESOL Teacher Hub" : "Teacher Hub";
+  const heroLead = doc.getElementById("thLead");
+  if (heroLead) {
+    heroLead.textContent =
+      role.id === "esol"
+        ? "Find ACCESS practice, classroom activities, and WIDA class tools."
+        : "Choose ACCESS Prep by domain, classroom activities, or WIDA data tools.";
+  }
   const section = doc.getElementById("thLibrary");
   const list = section?.querySelector(".th-lib-grid");
   if (!list) return [];

@@ -23,7 +23,7 @@
     <!-- mobile-access-injected:end -->
   <link rel="stylesheet" href="/access-practice-lab/acc.css">
 <link rel="stylesheet" href="/access-practice-lab/acc-engine.css">
-<link rel="stylesheet" href="/access-teacher/hub.css?v=2026.12.04-tools2" />
+    <link rel="stylesheet" href="/access-teacher/hub.css?v=2026.12.04-nav" />
 <script type="module" src="/access-practice-lab/src/acc/shell.js"></script>
 </head>
   <body class="th-body" data-acc-section="teacher">
@@ -36,7 +36,7 @@
             <rect x="21" y="2" width="17" height="17" rx="5.5" fill="#2E4A94" />
             <rect x="2" y="21" width="17" height="17" rx="5.5" fill="#C0452A" />
             <rect x="21" y="21" width="17" height="17" rx="5.5" fill="#9A4A26" /></svg></span
-        ><span class="lab-wordmark"><strong>ACCESS Practice Lab</strong><small>Teacher Hub</small></span
+        ><span class="lab-wordmark"><strong>ACCESS Practice Lab</strong><small id="thBrandRole">Teacher Hub</small></span
         ></a
       >
       <nav class="th-tools" aria-label="Teacher tools">
@@ -51,14 +51,10 @@
             <use href="/access-practice-lab/pictures/ui-icons.svg#external"></use></svg
         ></a>
       </nav>
-      <nav class="th-sitenav" aria-label="Site">
-        <a href="/access-practice-lab/">Home</a>
-        <a href="/access-teacher/" aria-current="page">Teachers</a>
+      <nav class="th-sitenav" aria-label="Other site areas">
         <a href="/access-teacher/predictive/">WIDA Data</a>
         <a href="/access-practice-lab/students">Students</a>
         <a href="/access-practice-lab/family-start">Families</a>
-        <a href="/access-practice-lab/search?for=teacher">Find Resources</a>
-        <a href="/access-practice-lab/site-guide">Help</a>
       </nav>
     </header>
 
@@ -66,7 +62,7 @@
       <section class="th-hero" aria-labelledby="thTitle">
         <p class="th-kicker">The Language Page · ESOL &amp; Teacher Hub</p>
         <h1 id="thTitle" tabindex="-1">Teacher <em>Hub</em></h1>
-        <p class="lead">Choose ACCESS Prep by domain, classroom activities, or WIDA data tools.</p>
+        <p class="lead" id="thLead">Choose ACCESS Prep by domain, classroom activities, or WIDA data tools.</p>
         <div class="th-hero-bar no-print">
           <form class="th-search" role="search" action="/access-practice-lab/search" method="get">
             <input type="hidden" name="for" value="teacher" />
@@ -92,11 +88,11 @@
         <div class="th-views-list" role="tablist" aria-label="Teacher Hub sections">
           <button type="button" role="tab" id="tab-start" aria-controls="view-start" data-view="start">Start</button>
           <button type="button" role="tab" id="tab-teach" aria-controls="view-teach" data-view="teach">Teach</button>
-          <button type="button" role="tab" id="tab-plan" aria-controls="view-plan" data-view="plan">Plan &amp; assign</button>
+          <button type="button" role="tab" id="tab-plan" aria-controls="view-plan" data-view="plan">Plan</button>
           <button type="button" role="tab" id="tab-review" aria-controls="view-review" data-view="review">Review</button>
-          <button type="button" role="tab" id="tab-resources" aria-controls="view-resources" data-view="resources">Resources</button>
-          <button type="button" role="tab" id="tab-workspace" aria-controls="view-workspace" data-view="workspace">My workspace</button>
-          <button type="button" role="tab" id="tab-tools" aria-controls="view-tools" data-view="tools">Teacher tools</button>
+          <button type="button" role="tab" id="tab-resources" aria-controls="view-resources" data-view="resources">Find</button>
+          <button type="button" role="tab" id="tab-workspace" aria-controls="view-workspace" data-view="workspace">My class</button>
+          <button type="button" role="tab" id="tab-tools" aria-controls="view-tools" data-view="tools">Tools</button>
         </div>
       </nav>
 
@@ -123,7 +119,7 @@
                   <h2 id="thLibraryTitle" tabindex="-1">Go straight to</h2>
                   <p id="thLibraryLead">The resources teachers open most.</p>
                 </div>
-                <ul class="th-lib-grid" role="list">
+                <ul class="th-lib-grid">
                   <li data-lib-id="activities"><a class="th-lib-card" href="#activities" data-lib-target="activities">
                     <span class="th-lib-ico" aria-hidden="true"><svg class="ico" focusable="false"><use href="/access-practice-lab/pictures/ui-icons.svg#grid"></use></svg></span>
                     <span class="th-lib-text"><strong>Activities &amp; answer keys</strong><span>Filter by skill and level, build a playlist.</span></span></a></li>

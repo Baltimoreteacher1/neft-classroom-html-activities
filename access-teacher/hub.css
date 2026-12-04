@@ -155,6 +155,20 @@
   outline-offset: 2px;
 }
 
+/* The ESOL entry already identifies the current workspace; keep the other teacher paths available but quieter. */
+.th-body[data-teacher-role="esol"] .th-role-switch {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), max-content));
+  gap: var(--s-2);
+  margin-top: 0.65rem;
+}
+.th-body[data-teacher-role="esol"] .th-role-pill {
+  gap: 0.1rem;
+  padding: 0.55rem 0.8rem;
+}
+.th-body[data-teacher-role="esol"] .th-role-pill span {
+  font-size: 0.82rem;
+}
+
 /* ── ESOL Hub: 3-Pillar Workspace + ACCESS Prep 4 Domains ─────────────── */
 .th-esol-hub {
   display: grid;
@@ -450,6 +464,44 @@
   display: grid;
   gap: var(--s-2);
 }
+.eh-essentials > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  cursor: pointer;
+  list-style: none;
+}
+.eh-essentials > summary::-webkit-details-marker {
+  display: none;
+}
+.eh-essentials > summary::after {
+  content: "+";
+  margin-inline-start: auto;
+  color: var(--brand-ink);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.eh-essentials[open] > summary::after {
+  content: "−";
+}
+.eh-essentials > summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.eh-essentials > summary strong {
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+.eh-essentials > summary span {
+  color: var(--ink-2);
+  font-size: 0.85rem;
+}
 .eh-sub-label {
   margin: 0;
   font-size: 0.85rem;
@@ -566,6 +618,9 @@
   outline: 2px solid var(--focus);
   outline-offset: -2px;
   border-radius: var(--radius-sm);
+}
+.th-views-list [role="tab"] {
+  padding-inline: 0.85rem;
 }
 
 /* ── panels ────────────────────────────────────────────────────────────── */

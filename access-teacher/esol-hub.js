@@ -394,8 +394,11 @@ export function mountEsolHub(host) {
           )}
         </div>
 
-        <div class="eh-essentials" aria-label="More ACCESS prep tools">
-          <p class="eh-sub-label">More ACCESS Prep Tools</p>
+        <details class="eh-essentials">
+          <summary>
+            <strong>More ACCESS prep</strong>
+            <span>Tests, weekly practice, packets, and data tools</span>
+          </summary>
           <ul class="eh-ess-grid" role="list">
             ${essentials.map(
               (item) => html`<li>
@@ -409,7 +412,7 @@ export function mountEsolHub(host) {
               </li>`,
             )}
           </ul>
-        </div>
+        </details>
       </section>
 
       <section
