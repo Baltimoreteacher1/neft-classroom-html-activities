@@ -424,8 +424,8 @@ export const DESTINATIONS = Object.freeze([
     href: "packs/survival-vocabulary",
     icon: "words",
     match: [["packs", "survival-vocabulary"]],
-    title: P("Survival vocabulary", "Vocabulario esencial"),
-    text: P("Practice 144 school and community words in English and Spanish.", "Practica 144 palabras escolares y comunitarias en inglés y español."),
+    title: P("Newcomer Vocabulary", "Vocabulario para estudiantes recién llegados"),
+    text: P("Practice 144 illustrated words through short school and community missions, picture cards, and audio.", "Practica 144 palabras ilustradas con misiones breves, tarjetas e imágenes de la escuela y la comunidad."),
   },
   {
     id: "arena",

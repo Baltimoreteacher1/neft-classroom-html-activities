@@ -103,7 +103,7 @@ async function survival(ref, fetchJson) {
   ];
   return {
     activity: activity({
-      title: `Survival vocabulary: ${title}`,
+      title: `Newcomer vocabulary: ${title}`,
       description: `${words.length} words in English and Spanish`,
       objective: `Learn and match everyday English words for ${title.toLowerCase()} with their Spanish.`,
       blocks,
@@ -253,7 +253,7 @@ export default {
     const pack = await fetchJson(`${BASE}/survival-vocabulary.json`);
     const topics = list(pack?.topics).map((x) => ({
       id: `${SURVIVAL}${x.id}`,
-      title: `Survival vocabulary: ${text(x.title?.en)}`,
+      title: `Newcomer vocabulary: ${text(x.title?.en)}`,
       grade: "",
       subject: "",
       domain: "Vocabulary",

@@ -30,8 +30,8 @@ const axe = async () => {
 try {
   await go("/access-practice-lab/packs");
   await page.getByRole("heading", { name: "Newcomer resources" }).waitFor();
-  await page.getByRole("link", { name: /Survival vocabulary/ }).click();
-  await page.getByRole("heading", { name: "Survival vocabulary" }).waitFor();
+  await page.getByRole("link", { name: /Newcomer Vocabulary/ }).click();
+  await page.getByRole("heading", { name: "Newcomer Vocabulary" }).waitFor();
   assert.equal(await page.locator(".lp-pack-words article").count(), 12);
   await page.goto(`${base}/access-practice-lab/packs/all-about-me`);
   await page.locator('[data-about-me-field="name-card:0"]').fill("A. Example");

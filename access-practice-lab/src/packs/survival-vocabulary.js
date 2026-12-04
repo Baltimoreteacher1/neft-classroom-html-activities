@@ -1,4 +1,4 @@
-// Original LP-authored bilingual newcomer vocabulary; each entry carries its own small Unicode pictogram source.
+// Illustrated, bilingual vocabulary for new arrivals; each entry carries its own small Unicode pictogram source.
 export const SURVIVAL_TOPICS = [
   { id: "school", title: ["School", "La escuela"], color: "#126b74", words: [["school","escuela","🏫"],["teacher","docente","🧑‍🏫"],["student","estudiante","🧑‍🎓"],["classroom","salón","🏫"],["lesson","lección","📖"],["book","libro","📘"],["pencil","lápiz","✏️"],["paper","papel","📄"],["desk","pupitre","🪑"],["chair","silla","🪑"],["board","pizarra","🧑‍🏫"],["backpack","mochila","🎒"]] },
   { id: "classroom-objects", title: ["Classroom objects", "Objetos del salón"], color: "#476c39", words: [["marker","marcador","🖊️"],["crayon","crayón","🖍️"],["ruler","regla","📏"],["scissors","tijeras","✂️"],["glue","pegamento","🧴"],["eraser","borrador","🧽"],["notebook","cuaderno","📓"],["folder","carpeta","📁"],["computer","computadora","💻"],["screen","pantalla","🖥️"],["clock","reloj","🕒"],["map","mapa","🗺️"]] },

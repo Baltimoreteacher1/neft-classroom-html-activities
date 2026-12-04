@@ -33,14 +33,14 @@ const items = SURVIVAL_TOPICS.map((topic) => ({
 const wordCount = items.reduce((n, topic) => n + topic.words.length, 0);
 if (items.length !== 12 || items.some((topic) => topic.words.length !== 12) || wordCount !== 144)
   throw new Error(
-    `Survival vocabulary must have 12 topics × 12 words; found ${items.length} topics and ${wordCount} words.`,
+    `Newcomer Vocabulary must have 12 topics × 12 words; found ${items.length} topics and ${wordCount} words.`,
   );
 
 const pack = {
   schema: "lp-survival-pack/1",
   reviewStatus: "automated-checks-only",
   id: "survival-vocabulary",
-  title: { en: "Survival vocabulary", es: "Vocabulario esencial" },
+  title: { en: "Newcomer Vocabulary", es: "Vocabulario para estudiantes recién llegados" },
   topics: items,
   outputs: ["flashcards-6-up", "word-wall", "labels-en-es", "matching-game", "bingo"],
 };

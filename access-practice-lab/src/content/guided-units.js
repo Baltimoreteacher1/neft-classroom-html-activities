@@ -6,10 +6,10 @@ export const GUIDED_UNITS = [
     id: "newcomer-survival",
     domain: "Listening",
     bands: ["3-5", "6-8"],
-    title: ["Newcomer Survival", "Supervivencia para recién llegados"], // ES-REVIEW
+    title: ["Newcomer English: First Steps", "Inglés para empezar en la escuela"], // ES-REVIEW
     summary: ["Essential school, feelings, and classroom talk from warm-up to speaking.", "Vocabulario esencial de la escuela, sentimientos y conversación en clase."], // ES-REVIEW
     steps: [
-      { kind: "Audio / Warm-up", path: "packs/survival-vocabulary", label: ["Survival Vocabulary Warm-up", "Calentamiento de vocabulario"] },
+      { kind: "Audio / Warm-up", path: "packs/survival-vocabulary", label: ["Newcomer Vocabulary Warm-up", "Vocabulario para comenzar"] },
       { kind: "Mini-Lesson / Board", path: "communication", label: ["Visual Communication & Scenarios", "Comunicación visual y situaciones"] },
       { kind: "Interactive Sheet", path: "library", query: "q=school&sheet=1", label: ["Interactive School Sheet", "Hoja interactiva escolar"] },
       { kind: "Speaking Studio", path: "speak", label: ["Say It in Speaking Studio", "Dilo en el Estudio oral"] },
