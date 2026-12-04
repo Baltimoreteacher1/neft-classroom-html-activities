@@ -2,6 +2,7 @@
 // targeted feedback, revision, evidence collection and a portfolio. Feedback describes what is on the
 // page (see lang/analyze.js); it never scores, and it is withheld from "on my own" attempts until the
 // learner submits a draft. The learner's first draft is always kept so growth is visible.
+import { deskInviteHTML, renderDesk, onDeskInput, onDeskChange, onDeskClick } from "../writing-desk/view.js";
 import { keepInView } from "../keep-in-view.js";
 import { downloadMenuHTML, onDownloadClick } from "../download/menu.js";
 import { pathwayBannerHTML, pathwayContext } from "../pathways/banner.js";
@@ -31,7 +32,7 @@ import {
   taskCardHTML,
   trackDisclosures,
 } from "../studio-ui.js";
-import { ART, BASE, announce, esc, formatDate, html, icon, raw, storage, toHtml, todayISO, wordCount } from "../util.js";
+import { ART, BASE, ensureStylesheet, announce, esc, formatDate, html, icon, raw, storage, toHtml, todayISO, wordCount } from "../util.js";
 import { readAudience } from "../audience.js";
 import { isEarlyBand } from "../bands.js";
 import { pictureWritingLinkHTML } from "../early/gate.js";
@@ -237,6 +238,7 @@ async function chooserHTML(ctx, index, entries) {
       loop: [I.T("Read", "Leer"), I.T("Plan", "Planear"), I.T("Write", "Escribir"), I.T("Feedback", "Comentarios"), I.T("Revise", "Revisar")],
       cta: html`<div class="hero-actions">${next ? html`<a class="btn btn-primary btn-big btn-next" href="${BASE}/write/${next.task.id}?grades=${ctx.band}"><span class="btn-kicker">${I.T("Try next", "Prueba la siguiente")}</span><span class="next-title">${next.task.title}</span>${icon("arrow-right")}</a>` : ""}<a class="btn" href="${BASE}/write?tab=portfolio&grades=${ctx.band}">${icon("bookmark")} ${I.T("My writing portfolio", "Mi portafolio de escritura")}</a></div>`,
     })}
+    ${!isEarlyBand(ctx.band) ? deskInviteHTML(I, ctx, "write") : ""}
     ${
       tasks.length
         ? html`${teacherChooserHTML(I, ctx, tasks)}${myWritingHTML(I, ctx, tasks, S.studio)}${!isEarlyBand(ctx.band) && reviseTask ? html`<section class="wrt-revision-invite panel"><div><p class="eyebrow">${I.T("Try a writer’s move", "Prueba una estrategia de escritor")}</p><h2>${I.T("Make one sentence clearer", "Haz más clara una oración")}</h2><p>${I.T("Choose a sentence from your draft. Add a detail, explain why, connect ideas or choose precise words. Compare your versions before you apply the change.", "Elige una oración de tu borrador. Añade un detalle, explica por qué, conecta ideas o elige palabras precisas. Compara tus versiones antes de aplicar el cambio.")}</p></div><a class="btn btn-primary" href="${BASE}/write/${reviseTask.id}?grades=${ctx.band}#wrt-workbench">${I.T("Open the sentence workbench", "Abrir el taller de oraciones")}${icon("arrow-right")}</a></section>` : ""}${extrasRowHTML(I, ctx, tasks, S.studio)}${badgesHTML(I, S.studio, [...full.values()])}${filterBarHTML(I, tasks, anyStarted)}${jumpNavHTML(forms.map((f) => [`wrt-${f}`, formName(f)]), I.S("Jump to a kind of writing task", "Ir a un tipo de tarea de escritura"))}
@@ -418,12 +420,13 @@ function stepsFor(state, text, analyzed) {
 
 export async function render(ctx) {
   I = i18nFor(ctx);
-  await ensureStyles();
+  await Promise.all([ensureStyles(), ensureStylesheet("conversation-writing.css")]);
   const index = await loadStudioIndex();
   S = { ...(S || {}), band: ctx.band, studio: loadStudio(), ledger: loadLedger() };
   S.allTasks = (await loadWritingTasks()).tasks;
   const q = new URLSearchParams(location.search);
   const id = ctx.route.id;
+  if (!id && q.get("tab") === "desk") { S.task = null; return renderDesk(ctx, I, "write"); }
   if (!id && q.get("tab") === "portfolio")
     return {
       title: I.S("Writing portfolio", "Portafolio de escritura"),
@@ -613,6 +616,7 @@ ${text}</textarea></label>
               ${topicWordsHTML(I, task, text, S.stage)}
               ${helpToolsHTML(I, task, S.state, S.stage, text, analyzed)}
               ${!isEarlyBand(ctx.band) ? workbenchHTML(I, S.state, S.stage, Boolean(S.state.versions.length)) : ""}
+              ${!isEarlyBand(ctx.band) && (S.stage !== "independent" || S.state.versions.length) ? html`<p class="no-print"><a class="btn" href="${BASE}/write?tab=desk&grades=${ctx.band}&task=${task.id}&move=paragraph">${I.T("Plan with this task’s source", "Planear con la fuente de esta tarea")}</a></p>` : ""}
               ${checklistHTML(I, task, S.state, S.stage)}
               <div class="row-actions">
                 <button type="button" class="btn btn-primary" data-feedback ${wordCount(text) < 4 ? raw("disabled") : ""}>${icon("sparkle")} ${I.T("Get feedback", "Obtener comentarios")}</button>
@@ -717,6 +721,7 @@ function feedback(ctx) {
 }
 
 export function onInput(e, ctx) {
+  if (onDeskInput(e)) return;
   if (onPlusFilter(e, I)) return;
   if (S?.studio && onMoreInput(e, I, S.studio, S.task ? S.state : null, S.task ? save : () => saveStudio(S.studio))) return;
   if (S?.task && onWorkbenchInput(e, I, S.state, save)) return;
@@ -756,6 +761,7 @@ export function onInput(e, ctx) {
 }
 
 export function onChange(e, ctx) {
+  if (onDeskChange(e, ctx)) return true;
   if (S?.task && onWorkbenchInput(e, I, S.state, save)) return;
   if (onPlusFilter(e, I)) return;
   const t = e.target;
@@ -794,6 +800,7 @@ export function onChange(e, ctx) {
 }
 
 export async function onClick(e, ctx) {
+  if (onDeskClick(e, ctx)) return true;
   const [{ onRegisterDialClick }, { onCohesionXrayClick }, { onEchoSelfClick }] = await Promise.all([
     import("../lang/register-dial.js"),
     import("../lang/cohesion-xray.js"),

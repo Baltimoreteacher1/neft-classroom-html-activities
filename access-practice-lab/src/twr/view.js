@@ -220,6 +220,7 @@ function finishHTML(I, set, st, band, strat) {
         </button>
       </p>
     </div>
+    ${!["K", "1"].includes(band) ? html`<section class="panel"><h3>${I.T("Use this move in your own writing", "Usa esta estrategia en tu escritura")}</h3><p>${I.T("Choose a short source, collect evidence and build a paragraph at your writing desk.", "Elige una fuente breve, reúne evidencia y construye un párrafo en tu mesa de escritura.")}</p><a class="btn" href="${BASE}/twr?desk=1&grades=${BAND_INFO[band]?.picker || band}&move=${({ "because-but-so": "because", expand: "expand", combine: "combine" })[strat.slug] || "paragraph"}">${I.T("Open my writing desk", "Abrir mi mesa de escritura")}</a></section>` : ""}
     ${familyTeacherHTML(I, set)}`;
 }
 

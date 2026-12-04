@@ -406,6 +406,7 @@ export function composeLesson(I, parts) {
           ${steps.map((s) => html`<li><button type="button" class="un-stepchip ${s.done ? "is-done" : ""}" data-u-jump="${s.id}" aria-label="${I.S(`Go to step ${s.index + 1}`, `Ir al paso ${s.index + 1}`)}${s.done ? I.S(", finished", ", terminado") : ""}">${s.done ? icon("check") : s.index + 1}</button></li>`)}
         </ol>
       </nav>
+      ${lesson.steps.some((step) => step.t === "read" && unit.texts?.[step.text]) ? html`<p class="no-print"><a class="btn" href="${BASE}/write?tab=desk&grades=${band}&lesson=${unit.id}:${lesson.id}&move=paragraph">${I.T("Write with this lesson’s source", "Escribir con la fuente de esta lección")}</a></p>` : ""}
       <section class="panel un-warm" aria-labelledby="unWarm">
         <h2 id="unWarm">
           ${icon("conversation")} ${I.T("Warm up: talk first", "Para empezar: conversa primero")}

@@ -195,7 +195,7 @@ export default {
   ["src/views/retell.js?v=fea821",3643,"fea8213c58cfb5f71cff078e9a5fdafe"],
   ["src/views/room.js?v=bdf819",12137,"bdf81919b05157342d28003999dbdc0c"],
   ["src/views/units-common.js?v=0cdeb3",5066,"0cdeb3a208c15256bd738714cdcb42d3"],
-  ["src/views/units-lesson.js?v=b28cf6",21521,"b28cf647ead49cbc5a0c5857f54bcc50"],
+  ["src/views/units-lesson.js?v=060d14",21838,"060d14daaafc42a566e395d6f8a1f470"],
   ["src/views/units-map.js?v=dd35f5",7035,"dd35f5c632259eb7ba7c51a0537e213e"],
   ["src/views/units-plan.js?v=4edadc",14526,"4edadc09a1dfc282d304e4917f7c6c85"],
   ["src/views/units-task.js?v=917d7a",12917,"917d7ab9d5066ee822f3baa82d5b9cc4"],

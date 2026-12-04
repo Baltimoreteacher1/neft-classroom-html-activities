@@ -1,3 +1,4 @@
+import { deskInviteHTML, renderDesk, onDeskInput, onDeskChange, onDeskClick } from "../writing-desk/view.js";
 // TWR: /twr (the hub), /twr/<strategy> (its three sets) and /twr/<strategy>/<set> (the player, src/twr/view.js).
 // The hub reads no content: set ids are derived (registry setIdFor), so it opens instantly and shows real progress.
 // One obvious next step on every screen: the hub leads with "Start here", the strategy page with "Start".
@@ -171,6 +172,7 @@ function hubHTML(I, band) {
         </p>
       </header>
       ${startCardHTML(I, band)}
+      ${!["K", "1"].includes(band) ? deskInviteHTML(I, { band }, "twr") : ""}
       ${STAGES.map((st, n) => {
         const inStage = list.filter((s) => s.stage === st.id);
         if (!inStage.length) return "";
@@ -242,6 +244,7 @@ export async function render(ctx) {
   await ensureStylesheet("twr.css");
   const I = i18nFor(ctx);
   const band = TWR_BANDS.includes(ctx.band) ? ctx.band : "3-5";
+  if (new URLSearchParams(location.search).get("desk") === "1") { player?.unmount(); return renderDesk(ctx, I, "twr"); }
   const slug = ctx.route?.id;
   const title = I.S("TWR · The Language Page", "TWR · The Language Page");
   if (isStrategy(slug) && STRATEGIES[slug].bands.includes(band)) {
@@ -261,7 +264,7 @@ export async function render(ctx) {
   return { title, html: hubHTML(I, band) };
 }
 
-export const onClick = (e, ctx) => (player ? player.onClick(e, ctx) : false);
-export const onChange = (e, ctx) => player?.onChange(e, ctx);
-export const onInput = (e, ctx) => (player ? player.onInput(e, ctx) : false);
+export const onClick = (e, ctx) => onDeskClick(e, ctx) || (player ? player.onClick(e, ctx) : false);
+export const onChange = (e, ctx) => onDeskChange(e, ctx) || player?.onChange(e, ctx);
+export const onInput = (e, ctx) => onDeskInput(e) || (player ? player.onInput(e, ctx) : false);
 export const unmount = () => player?.unmount();

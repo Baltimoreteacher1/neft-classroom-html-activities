@@ -4,7 +4,7 @@ import { crumbsHTML, recorderHTML } from "../components.js";
 import { i18nFor, makeI18n } from "../i18n.js";
 import { isRecording } from "../recorder.js";
 import { speak, stop as stopSpeech } from "../speech.js";
-import { ART, BASE, announce, html, icon, raw, safeJson, storage } from "../util.js";
+import { ART, BASE, ensureStylesheet, announce, html, icon, raw, safeJson, storage } from "../util.js";
 
 const CONV_KEY = "accessPracticeLab:v1:conversation";
 let playback = null;
@@ -254,6 +254,7 @@ function turnHTML(scenario, turn, turnIdx, chosen) {
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("conversation-writing.css");
   I = i18nFor(ctx);
   const scenario = scenarioOf(ctx.route.scenarioId || "ecosystem-debate");
   const saved = loadSaved();

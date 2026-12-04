@@ -1,0 +1,325 @@
+/* Route-local writing notebook. Uses the lab's fonts and classroom palette. */
+.writing-desk {
+  --wd-navy: #17324d;
+  --wd-teal: #075f61;
+  --wd-paper: #f7f4ec;
+  --wd-ink: #24323f;
+  max-width: 1180px;
+  margin: 0 auto 3rem;
+  color: var(--wd-ink);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.writing-desk * {
+  box-sizing: border-box;
+}
+.wd-header {
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background: var(--wd-navy);
+  color: #fff;
+  border-radius: 1.25rem 1.25rem 0 0;
+  border-bottom: 6px solid #f2c15b;
+}
+.wd-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+.wd-header nav a {
+  color: #fff;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-underline-offset: 0.25em;
+}
+.writing-desk .wd-header h1 {
+  color: #fff;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.12;
+  margin: 0.5rem 0 1rem;
+  letter-spacing: -0.035em;
+}
+.wd-header p {
+  max-width: 65ch;
+}
+.wd-kicker {
+  font-weight: 700;
+}
+.wd-privacy {
+  border-top: 1px solid #6d8296;
+  padding-top: 1rem;
+}
+.wd-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background: #e2f1ee;
+}
+.wd-controls label {
+  display: grid;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+.wd-controls select {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0.65rem;
+  border: 1px solid #698383;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--wd-ink);
+  font: inherit;
+}
+.wd-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  border: 1px solid #c9d2d6;
+  border-top: 0;
+}
+.wd-source,
+.wd-plan {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  min-width: 0;
+}
+.wd-source {
+  background: var(--wd-paper);
+  border-right: 1px solid #c9d2d6;
+}
+.wd-plan {
+  background: #fff;
+}
+.writing-desk h2 {
+  color: var(--wd-navy);
+  font-size: 1.6rem;
+  line-height: 1.25;
+  margin: 0.25rem 0 1rem;
+}
+.writing-desk h3 {
+  font-size: 1.15rem;
+}
+.wd-step {
+  color: var(--wd-teal);
+  font-weight: 750;
+  margin: 0 0 0.5rem;
+}
+.writing-desk blockquote {
+  margin: 1.25rem 0;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--wd-teal);
+  background: #fff;
+  line-height: 1.85;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+.wd-caption {
+  font-size: 1rem;
+  color: #425565;
+}
+.wd-wordbank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.wd-wordbank span {
+  border: 1px solid #9aafad;
+  background: #fff;
+  padding: 0.2rem 0.7rem;
+  border-radius: 2rem;
+}
+.wd-talk {
+  border-top: 2px solid #dec28a;
+  padding-top: 1rem;
+}
+.writing-desk summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0.6rem 0;
+  font-weight: 700;
+}
+.wd-support {
+  padding: 0.25rem 1rem;
+  margin-bottom: 1.5rem;
+  background: #eaf3f2;
+  border-radius: 0.5rem;
+}
+.wd-support blockquote {
+  font-style: normal;
+}
+.wd-fields {
+  display: grid;
+  gap: 1.25rem;
+}
+.wd-field {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  font-weight: 650;
+}
+.wd-field textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  min-width: 0;
+  min-height: 90px;
+  padding: 0.9rem 1rem;
+  border: 1px solid #81939f;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--wd-ink);
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.7;
+}
+.wd-field textarea:focus-visible,
+.writing-desk :is(a, button, summary, select):focus-visible {
+  outline: 3px solid #075f61;
+  outline-offset: 4px;
+}
+.wd-header a:focus-visible {
+  outline-color: #f2c15b;
+}
+.writing-desk .btn {
+  min-height: 48px;
+  white-space: normal;
+  text-align: center;
+  font-size: 1rem;
+}
+.wd-draft {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid #c9d2d6;
+  border-top: 5px solid var(--wd-teal);
+  background: #fff;
+}
+.wd-draft textarea {
+  min-height: 300px;
+}
+.wd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.wd-save {
+  color: #375e53;
+}
+.wd-review {
+  background: #edf5f3;
+  padding: 1rem 1.5rem;
+  border-left: 4px solid var(--wd-teal);
+}
+.wd-review[hidden] {
+  display: none;
+}
+.wd-notes {
+  padding-left: 1.25rem;
+}
+.wd-notes li {
+  margin: 0.6rem 0;
+}
+.wd-history {
+  padding-left: 1.25rem;
+}
+.wd-preserve {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--wd-paper);
+  padding: 1.25rem;
+}
+.wd-versions {
+  margin-top: 1.5rem;
+  border-top: 1px solid #c9d2d6;
+  padding-top: 0.5rem;
+}
+.wd-footer {
+  padding: 2rem;
+  background: #e2f1ee;
+}
+.wd-footer p {
+  max-width: 70ch;
+}
+.wd-print-copy {
+  display: none;
+}
+@media (max-width: 720px) {
+  .wd-controls,
+  .wd-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wd-source {
+    border-right: 0;
+    border-bottom: 1px solid #c9d2d6;
+  }
+  .wd-actions > * {
+    flex: 1 1 100%;
+  }
+  .wd-header {
+    border-radius: 0.75rem 0.75rem 0 0;
+  }
+  .writing-desk {
+    overflow-wrap: anywhere;
+  }
+  .wd-controls {
+    gap: 1rem;
+  }
+}
+@media print {
+  body:has([data-writing-desk]) * {
+    visibility: hidden;
+  }
+  body:has([data-writing-desk]) .wd-print-copy,
+  body:has([data-writing-desk]) .wd-print-copy * {
+    visibility: visible;
+  }
+  .writing-desk {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    max-width: none;
+  }
+  .writing-desk > *:not(.wd-print-copy) {
+    display: none !important;
+  }
+  .wd-print-copy {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #000;
+    font-size: 12pt;
+    line-height: 1.6;
+  }
+  .wd-print-copy p {
+    break-inside: auto;
+    margin: 0 0 1rem;
+  }
+}
+
+.wd-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+}
+.wd-compare section {
+  min-width: 0;
+}
+.wd-source li {
+  margin-bottom: 0.75rem;
+}
+.wd-source li .btn {
+  display: block;
+  margin-top: 0.3rem;
+  min-height: 44px;
+  padding: 0.3rem 0.75rem;
+}
+.wd-source .wd-field {
+  margin-top: 1.25rem;
+}
+@media (max-width: 720px) {
+  .wd-compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.wd-source blockquote{white-space:pre-line}.wd-connections{padding:2rem;background:#fff;border:1px solid #c9d2d6}.wd-connections a{min-height:44px}.wd-connections ul{padding-left:1.25rem}.wd-connections li{margin:1rem 0}
+
+.wd-connection-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem 1.5rem;padding:0!important;list-style:none}.wd-connection-list li{border-top:2px solid #c9d2d6;padding-top:1rem;min-width:0}.wd-connection-list h4{font-size:1.1rem;margin:.25rem 0}.wd-connection-list .wd-actions{align-items:stretch}.wd-connection-list .btn{flex:1 1 13rem}@media(max-width:720px){.wd-connection-list{grid-template-columns:minmax(0,1fr)}}
