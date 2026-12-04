@@ -39,7 +39,7 @@ const stageT = (I, st) => I.T(...(STAGE[st] || STAGE.supported));
 function taskHref(kind, band) {
   if (TOOLS[kind]) return scaffoldHref(kind, band);
   if (kind === "checkpoint") return `${BASE}/diagnostic?grades=${band}`;
-  return `${BASE}/write?grades=${band}`;
+  return `${BASE}/write/start?grades=${band}`;
 }
 function nodeHref(id, band) {
   return NODE_TOOL[id] ? scaffoldHref(NODE_TOOL[id], band) : `${BASE}/reading-room?grades=${band}`;

@@ -530,7 +530,7 @@ const TRACKS = [
     title: ["Writing Coach & Revision Lab", "Entrenador de escritura y revisión"],
     klu: "Argue",
     eld: "ELD-LA & ELD-SS · Claim, Evidence, Reasoning",
-    studioHref: (band) => `${BASE}/write?grades=${band}`,
+    studioHref: (band) => `${BASE}/write/start?grades=${band}`,
     deepHref: (band) => `${BASE}/construction?grades=${band}`,
     deepLabel: ["Sentence Construction Lab", "Laboratorio de construcción de oraciones"],
     lessons: {

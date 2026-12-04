@@ -43,10 +43,10 @@ export const QUICK_TASKS = [
     id: "writing",
     icon: "writing",
     want: "Find a writing activity",
-    text: "Open the Activity library, choose Writing, or go straight to the Writing Studio for longer tasks.",
+    text: "Choose TWR for sentence-level practice or the Writing Lab for longer source-based tasks.",
     links: [
-      { label: "Activity library", route: dest("library") },
-      { label: "Writing Studio", route: dest("write") },
+      { label: "TWR", route: dest("twr") },
+      { label: "Writing Lab", route: `${SITE.base}/write` },
     ],
   },
   {

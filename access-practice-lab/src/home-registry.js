@@ -419,9 +419,9 @@ export const HOME_CARDS = [
     id: "write",
     group: "explore",
     featured: true,
-    href: "write",
+    href: "write/start",
     icon: "writing",
-    title: ["Writing Studio", "Estudio de escritura"],
+    title: ["Writing options", "Opciones de escritura"],
     text: [
       "Use sources, draft, get feedback, revise.",
       "Usa fuentes, escribe, recibe comentarios y revisa.",

@@ -18,7 +18,10 @@ const NOT_PAGES = new Set(
   ).split(" "),
 );
 
-export const pageDownloadEligible = (route) => Boolean(route?.view) && !NOT_PAGES.has(route.view);
+export const pageDownloadEligible = (route) =>
+  Boolean(route?.view) &&
+  !NOT_PAGES.has(route.view) &&
+  !(route.view === "write" && route.id === "start");
 
 /** The block after which the strip goes: the hero/header holding the h1, else the h1's first crowded ancestor. */
 function anchorFor(root) {

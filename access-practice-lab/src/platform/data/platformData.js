@@ -480,7 +480,7 @@ export const RESOURCE_LIBRARY = [
   { id: "legacy-listening", pillar: "Practice", title: "Listening Room", outcome: "Follow classroom directions and catch key details.", grade: "Grades K–8", domain: "Listening", route: "Listening", isNew: false },
   { id: "legacy-reading", pillar: "Practice", title: "Reading Room", outcome: "Read short passages, find evidence & main ideas.", grade: "Grades K–8", domain: "Reading", route: "Reading", isNew: false },
   { id: "legacy-speaking", pillar: "Practice", title: "Speaking Studio", outcome: "Plan, record, and listen back to academic prompts.", grade: "Grades K–8", domain: "Speaking", route: "speak", isNew: false },
-  { id: "legacy-writing", pillar: "Practice", title: "Writing Studio", outcome: "Draft and revise structured responses with feedback.", grade: "Grades K–8", domain: "Writing", route: "write", isNew: false },
+  { id: "legacy-writing", pillar: "Practice", title: "Writing Lab", outcome: "Draft and revise structured responses with feedback.", grade: "Grades K–8", domain: "Writing", route: "write/start", isNew: false },
   { id: "legacy-detective", pillar: "Practice", title: "Language Error Detective", outcome: "Spot and revise 25 recurring academic language patterns.", grade: "Grades 3–8", domain: "Writing", route: "detective", isNew: false },
   { id: "legacy-tests", pillar: "Practice", title: "Practice Tests", outcome: "Rehearse full multi-domain ACCESS-style test sets.", grade: "Grades K–8", domain: "Assessment", route: "tests", isNew: false },
   { id: "legacy-road", pillar: "Prepare", title: "Road to ACCESS", outcome: "12-week sequenced classroom preparation roadmap.", grade: "Grades K–8", domain: "Planning", route: "road", isNew: false },

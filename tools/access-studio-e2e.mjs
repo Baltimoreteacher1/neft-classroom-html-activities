@@ -127,6 +127,30 @@ const store = (key) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) |
 const bodyText = () => page.locator("body").innerText();
 
 // ── Optional diagnostics, teacher launch, and the four language worlds ───────
+await go(`${BASE}/write/start?grades=6-8`);
+ok(
+  (await page.locator(".dl-page").count()) === 0,
+  "writing options screen has no unrelated print controls above its choices",
+);
+ok(
+  (await page.getByRole("heading", { name: "Choose a writing space" }).count()) === 1 &&
+    (await page.getByRole("link", { name: /Open TWR/ }).getAttribute("href")) ===
+      `${BASE}/twr?grades=6-8` &&
+    (await page.getByRole("link", { name: /Open Writing Lab/ }).getAttribute("href")) ===
+      `${BASE}/write?grades=6-8`,
+  "writing entry offers separate TWR and Writing Lab destinations",
+);
+await page.getByRole("link", { name: /Open TWR/ }).click();
+await page.getByRole("heading", { name: "TWR", exact: true }).waitFor();
+ok(new URL(page.url()).pathname === `${BASE}/twr`, "TWR choice opens the TWR experience");
+await go(`${BASE}/write/start?grades=6-8`);
+await page.getByRole("link", { name: /Open Writing Lab/ }).click();
+await page.getByRole("heading", { name: "Writing Lab", exact: true }).waitFor();
+ok(
+  new URL(page.url()).pathname === `${BASE}/write`,
+  "Writing Lab choice opens the existing writing lab",
+);
+
 await go(`${BASE}/diagnostic/Listening`);
 await page.locator('input[name="diagnosticAnswer"][value="0"]').check();
 await page.locator("[data-diagnostic-answer]").click();

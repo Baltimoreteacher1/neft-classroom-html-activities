@@ -42,8 +42,8 @@ export function challengePickHTML(I, band, items) {
               ${I.T("There is no saved work with a language goal yet.", "Todavía no hay trabajo guardado con una meta de lenguaje.")}
             </p>
             <p class="row-actions">
-              <a class="btn btn-primary" href="${BASE}/write?grades=${band}"
-                >${I.T("Do a first writing task", "Hacer una primera tarea de escritura")}</a
+              <a class="btn btn-primary" href="${BASE}/write/start?grades=${band}"
+                >${I.T("Choose a writing space", "Elige un espacio de escritura")}</a
               >
             </p>`
     }
@@ -186,8 +186,8 @@ export function evidenceHTML(I, band, ev, reflections) {
         ${I.T("There is not enough to compare yet. This page needs two pieces of work on the same task, or on the same language goal in a new context.", "Todavía no hay suficiente para comparar. Esta página necesita dos trabajos de la misma tarea, o de la misma meta de lenguaje en un contexto nuevo.")}
       </p>
       <p class="row-actions no-print">
-        <a class="btn btn-primary" href="${BASE}/write?grades=${band}"
-          >${I.T("Do a first writing task", "Hacer una primera tarea de escritura")}</a
+        <a class="btn btn-primary" href="${BASE}/write/start?grades=${band}"
+          >${I.T("Choose a writing space", "Elige un espacio de escritura")}</a
         >
       </p>
     </section>`;

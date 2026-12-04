@@ -105,7 +105,7 @@ export const ACTIVITY_GUIDE = [
   {
     id: "paragraph",
     why: "Reading the sources and planning first gives students something to say. Feedback that points at their own sentences leads to one specific revision instead of a rewrite.",
-    open: "Share the link. Students can also open the More menu, choose Writing Studio, then “Should School Start Later?”",
+    open: "Share the link. Students can also open the More menu, choose Writing options, select Writing Lab, then “Should School Start Later?”",
     steps: [
       "Read: the Student Council Notes and the Student Sleep Survey. “Read aloud” reads a source to you.",
       "Choose your help: “With frames and words,” “With a word bank,” or “On my own.” Tap a sentence to add it to your evidence notebook.",

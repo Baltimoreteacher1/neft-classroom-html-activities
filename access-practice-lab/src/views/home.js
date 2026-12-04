@@ -61,7 +61,7 @@ const reviewHref = (item, plan, band, ctx) => {
   if (row) return `${BASE}/${row.domain}/${row.level}/${row.id}?grades=${band}`;
   if (item.kind === "pattern") return `${BASE}/detective/${item.id}?grades=${band}`;
   if (item.domain === "Speaking") return `${BASE}/speak?grades=${band}`;
-  if (item.domain === "Writing") return `${BASE}/write?grades=${band}`;
+  if (item.domain === "Writing") return `${BASE}/write/start?grades=${band}`;
   return `${BASE}/${item.domain}/${ctx.prefs.tiers?.[item.domain] || "A"}?grades=${band}`;
 };
 

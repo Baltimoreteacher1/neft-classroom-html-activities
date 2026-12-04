@@ -319,7 +319,7 @@ export async function render(ctx) {
           <p class="fine">
             ${I.T("My best writing: pieces I revised first, then my newest. I can keep the ones I choose.", "Mi mejor escritura: primero lo que revisé y luego lo más nuevo. Puedo mantener lo que elija.")}
           </p>
-          ${p.showcase.length ? html`<div class="pf-samples">${p.showcase.map((s) => sampleCard(I, s, { pinned: pins.has(s.key), pinnable: true }))}</div>` : empty(I, I.T("Your showcase fills up as you write.", "Tu muestra se llena a medida que escribes."), `${BASE}/write`, I.T("Open the Writing Studio", "Abrir el Estudio de escritura"))}
+          ${p.showcase.length ? html`<div class="pf-samples">${p.showcase.map((s) => sampleCard(I, s, { pinned: pins.has(s.key), pinnable: true }))}</div>` : empty(I, I.T("Your showcase fills up as you write.", "Tu muestra se llena a medida que escribes."), `${BASE}/write/start`, I.T("Choose a writing space", "Elige un espacio de escritura"))}
           ${
             p.samples.length > p.showcase.length
               ? html`<details class="pf-more no-print">

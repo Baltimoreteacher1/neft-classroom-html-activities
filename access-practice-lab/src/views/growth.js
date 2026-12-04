@@ -182,7 +182,7 @@ export async function render(ctx) {
   );
   const dims = ["Discourse", "Sentence", "Word/Phrase"];
   const sp = p.speaking;
-  const studioLinks = html`<a class="btn" href="${BASE}/write?grades=${band}">${icon("writing")} ${T("Writing Studio", "Estudio de escritura")}</a><a class="btn" href="${BASE}/speak?grades=${band}">${icon("speaking")} ${T("Speaking Studio", "Estudio de expresión oral")}</a><a class="btn" href="${BASE}/missions?grades=${band}">${icon("mission")} ${T("Missions", "Misiones")}</a>`;
+  const studioLinks = html`<a class="btn" href="${BASE}/write/start?grades=${band}">${icon("writing")} ${T("Writing options", "Opciones de escritura")}</a><a class="btn" href="${BASE}/speak?grades=${band}">${icon("speaking")} ${T("Speaking Studio", "Estudio de expresión oral")}</a><a class="btn" href="${BASE}/missions?grades=${band}">${icon("mission")} ${T("Missions", "Misiones")}</a>`;
   return {
     title: S("Language Growth Map", "Mapa de crecimiento del lenguaje"),
     html: html`${crumbsHTML([

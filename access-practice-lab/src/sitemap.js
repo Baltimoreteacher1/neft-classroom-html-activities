@@ -579,9 +579,9 @@ export const DESTINATIONS = Object.freeze([
     kind: "studio",
     for: ST,
     top: true,
-    href: "write",
+    href: "write/start",
     icon: "writing",
-    title: P("Writing Studio", "Estudio de escritura"),
+    title: P("Writing options", "Opciones de escritura"),
     text: P(
       "Draft, get feedback that quotes your words, revise and keep a portfolio.",
       "Escribe, recibe comentarios que citan tus palabras, revisa y guarda un portafolio.",

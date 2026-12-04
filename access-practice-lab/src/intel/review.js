@@ -12,7 +12,7 @@ export const DECISIONS = Object.freeze(["accept", "replace", "again"]);
 /** Lab routes a teacher may recommend as the next activity (no base). Kept short: it rides inside the comment. */
 export const NEXT_ROUTES = Object.freeze([
   { route: "/speak", label: ["Speaking Studio", "Estudio de expresión oral"] },
-  { route: "/write", label: ["Writing Studio", "Estudio de escritura"] },
+  { route: "/write/start", label: ["Writing options", "Opciones de escritura"] },
   { route: "/sentences", label: ["Sentence practice", "Práctica de oraciones"] },
   { route: "/evidence", label: ["Evidence practice", "Práctica con evidencia"] },
   { route: "/conversation", label: ["Conversation practice", "Práctica de conversación"] },

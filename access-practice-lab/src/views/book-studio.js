@@ -482,7 +482,7 @@ async function renderHome(box, ctx, I) {
     <section class="bk-from" aria-labelledby="bkFromH">
       <h2 id="bkFromH">${esc(I.S("Turn your practice into a book", "Convierte tu práctica en un libro"))}</h2>
       <ul class="bk-from-grid">
-        <li><a href="${BASE}/write?grades=${ctx.band}">${bkIcon("text")}<strong>${esc(I.S("Writing Studio", "Estudio de escritura"))}</strong><span>${esc(I.S("Finish a piece, then press “Add to my book”.", "Termina un texto y presiona “Agregar a mi libro”."))}</span></a></li>
+        <li><a href="${BASE}/write/start?grades=${ctx.band}">${bkIcon("text")}<strong>${esc(I.S("Choose a writing space", "Elige un espacio de escritura"))}</strong><span>${esc(I.S("Choose TWR or the Writing Lab, then finish a piece and press “Add to my book”.", "Elige TWR o el Laboratorio de escritura, termina un texto y presiona “Agregar a mi libro”."))}</span></a></li>
         <li><a href="${BASE}/scenarios?grades=${ctx.band}">${bkIcon("bubble")}<strong>${esc(I.S("Conversations", "Conversaciones"))}</strong><span>${esc(I.S("Finish a scene and turn the dialogue into a comic.", "Termina una escena y convierte el diálogo en un cómic."))}</span></a></li>
         <li><a href="${BASE}/book-studio/new?template=vocabulary-picture-book">${bkIcon("sticker")}<strong>${esc(I.S("My words", "Mis palabras"))}</strong><span>${esc(I.S("Make a picture dictionary of words you are learning.", "Haz un diccionario ilustrado con palabras que estás aprendiendo."))}</span></a></li>
         <li><a href="${BASE}/worlds?grades=${ctx.band}">${bkIcon("book")}<strong>${esc(I.S("Language Worlds", "Mundos del lenguaje"))}</strong><span>${esc(I.S("Complete a mission and write the mission report.", "Completa una misión y escribe el informe."))}</span></a></li>

@@ -109,7 +109,7 @@ function routeHTML(state, packs) {
           </p>`
     }
     <div class="gm-actions">
-      <a class="btn" href="${BASE}/write">${I.T("Writing Studio", "Estudio de escritura")}</a>
+      <a class="btn" href="${BASE}/write/start">${I.T("Writing options", "Opciones de escritura")}</a>
       <button type="button" class="btn" data-gc-restart>
         ${I.T("Take the check-in again", "Repetir el chequeo")}
       </button>

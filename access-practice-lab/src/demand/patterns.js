@@ -297,9 +297,9 @@ export const LIMITS = [
 export const PRACTICE = {
   compare: [["sentences", "Sentence Lab", "Laboratorio de oraciones"], ["speak", "Speaking Studio", "Estudio de habla"]],
   argue: [["arena", "Argument Arena", "Arena de argumentos"], ["evidence", "Evidence Builder", "Constructor de evidencia"]],
-  explain: [["speak", "Speaking Studio", "Estudio de habla"], ["write", "Writing Studio", "Estudio de escritura"]],
-  summarize: [["write", "Writing Studio", "Estudio de escritura"], ["sentences", "Sentence Lab", "Laboratorio de oraciones"]],
-  sequence: [["write", "Writing Studio", "Estudio de escritura"], ["speak", "Speaking Studio", "Estudio de habla"]],
+  explain: [["speak", "Speaking Studio", "Estudio de habla"], ["write", "Writing options", "Opciones de escritura"]],
+  summarize: [["write", "Writing options", "Opciones de escritura"], ["sentences", "Sentence Lab", "Laboratorio de oraciones"]],
+  sequence: [["write", "Writing options", "Opciones de escritura"], ["speak", "Speaking Studio", "Estudio de habla"]],
   describe: [["wordlab", "Word Lab", "Laboratorio de palabras"], ["speak", "Speaking Studio", "Estudio de habla"]],
 };
 export const WORDS_PRACTICE = ["wordlab", "Word Lab", "Laboratorio de palabras"];

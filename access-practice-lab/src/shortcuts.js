@@ -10,7 +10,7 @@ export const GO_KEYS = [
   ["j", "journey/map", "My Journey Map", "Mi mapa del viaje"],
   ["w", "warmup", "Daily Warm-Up", "Calentamiento diario"],
   ["s", "speak", "Speaking Studio", "Estudio de habla"],
-  ["e", "write", "Writing Studio", "Estudio de escritura"],
+  ["e", "write/start", "Writing options", "Opciones de escritura"],
   ["r", "reading-room", "Reading Room", "Sala de lectura"],
   ["i", "reader", "Immersive Reader", "Lector inmersivo"],
   ["v", "vocabulary", "Vocabulary", "Vocabulario"],

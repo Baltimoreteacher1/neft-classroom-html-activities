@@ -22,8 +22,8 @@ const dl = (name, text, type = "text/plain") => {
 };
 const FOLLOW = {
   Argue: ["arena", "Argument Arena", "Arena de argumentos"], Counter: ["arena", "Argument Arena", "Arena de argumentos"], Narrate: ["mentor", "Mentor Text Explorer", "Explorador de textos modelo"], Describe: ["scenes", "Student-made scenes", "Escenas hechas por estudiantes"],
-  Define: ["wordlab", "Word Lab", "Laboratorio de palabras"], Inform: ["newsroom", "Newsroom", "Sala de redacción"], Evaluate: ["newsroom", "Newsroom", "Sala de redacción"], Explain: ["write", "Writing Studio", "Estudio de escritura"],
-  Sequence: ["sentences", "Sentence Lab", "Laboratorio de oraciones"], Compare: ["write", "Writing Studio", "Estudio de escritura"], Question: ["detective", "Error Detective", "Detective de errores"], Infer: ["detective", "Error Detective", "Detective de errores"], Negotiate: ["scenarios", "Real-Life Scenarios", "Escenas de la vida real"],
+  Define: ["wordlab", "Word Lab", "Laboratorio de palabras"], Inform: ["newsroom", "Newsroom", "Sala de redacción"], Evaluate: ["newsroom", "Newsroom", "Sala de redacción"], Explain: ["write/start", "Writing options", "Opciones de escritura"],
+  Sequence: ["sentences", "Sentence Lab", "Laboratorio de oraciones"], Compare: ["write/start", "Writing options", "Opciones de escritura"], Question: ["detective", "Error Detective", "Detective de errores"], Infer: ["detective", "Error Detective", "Detective de errores"], Negotiate: ["scenarios", "Real-Life Scenarios", "Escenas de la vida real"],
 };
 
 // ── Teacher Mission Hub ──────────────────────────────────────────────────────────────────────────────────────────

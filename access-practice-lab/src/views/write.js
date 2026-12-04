@@ -226,13 +226,13 @@ async function chooserHTML(ctx, index, entries) {
   const anyStarted = studioStats(S.studio, tasks.map((t) => t.id)).started > 0;
   return html`${crumbsHTML([
       [I.S("Lab", "Laboratorio"), `${BASE}/?grades=${ctx.band}`],
-      [I.S("Writing Studio", "Estudio de escritura"), null],
+      [I.S("Writing Lab", "Laboratorio de escritura"), null],
     ])}
     <div class="d-writing">
     ${chooserHeroHTML({
       domain: "d-writing",
       eyebrow: I.T(`Grades ${ctx.band.replace("-", "–")} · ${tasks.length} writing tasks`, `${bandEs(ctx.band)} · ${tasks.length} tareas de escritura`),
-      title: I.T("Writing Studio", "Estudio de escritura"),
+      title: I.T("Writing Lab", "Laboratorio de escritura"),
       lead: I.T("Read, plan and write. Get feedback that helps, then make your writing even better. We keep your first draft so you can see how much you grow.", "Lee, planea y escribe. Recibe comentarios que ayudan y mejora tu escritura. Guardamos tu primer borrador para que veas cuánto creces."),
       art: `${ART}/domain-writing.svg`,
       loop: [I.T("Read", "Leer"), I.T("Plan", "Planear"), I.T("Write", "Escribir"), I.T("Feedback", "Comentarios"), I.T("Revise", "Revisar")],
@@ -420,12 +420,43 @@ function stepsFor(state, text, analyzed) {
 
 export async function render(ctx) {
   I = i18nFor(ctx);
-  await Promise.all([ensureStyles(), ensureStylesheet("conversation-writing.css")]);
   const index = await loadStudioIndex();
   S = { ...(S || {}), band: ctx.band, studio: loadStudio(), ledger: loadLedger() };
   S.allTasks = (await loadWritingTasks()).tasks;
   const q = new URLSearchParams(location.search);
   const id = ctx.route.id;
+  if (id === "start") {
+    S.task = null;
+    return {
+      title: I.S("Choose a writing space", "Elige un espacio de escritura"),
+      html: html`${crumbsHTML([
+        [I.S("Lab", "Laboratorio"), `${BASE}/?grades=${ctx.band}`],
+        [I.S("Writing", "Escritura"), null],
+      ])}
+      <section class="d-writing" aria-labelledby="writingChoiceTitle">
+        <header class="wrt-entry-head">
+          <p class="eyebrow">${icon("writing")} ${I.T("Writing", "Escritura")}</p>
+          <h1 id="writingChoiceTitle" tabindex="-1">${I.T("Choose a writing space", "Elige un espacio de escritura")}</h1>
+          <p class="lead">${I.T("Choose the kind of writing practice you want today.", "Elige el tipo de práctica de escritura que quieres hacer hoy.")}</p>
+        </header>
+        <div class="task-grid wrt-entry-choices" role="group" aria-label="${I.S("Writing options", "Opciones de escritura")}">
+          <article class="card">
+            <p class="eyebrow">${icon("writing")} ${I.T("The Writing Revolution", "The Writing Revolution")}</p>
+            <h2>TWR</h2>
+            <p>${I.T("Learn a sentence strategy, practice it, then write.", "Aprende una estrategia para escribir oraciones, practícala y luego escribe.")}</p>
+            <a class="btn btn-primary btn-big" href="${BASE}/twr?grades=${ctx.band}">${I.T("Open TWR", "Abrir TWR")} ${icon("arrow-right")}</a>
+          </article>
+          <article class="card">
+            <p class="eyebrow">${icon("writing")} ${I.T("Plan, draft and revise", "Planea, escribe y revisa")}</p>
+            <h2>${I.T("Writing Lab", "Laboratorio de escritura")}</h2>
+            <p>${I.T("Use guided tasks, sources, feedback and your writing portfolio.", "Usa tareas guiadas, fuentes, comentarios y tu portafolio de escritura.")}</p>
+            <a class="btn btn-primary btn-big" href="${BASE}/write?grades=${ctx.band}">${I.T("Open Writing Lab", "Abrir el Laboratorio de escritura")} ${icon("arrow-right")}</a>
+          </article>
+        </div>
+      </section>`,
+    };
+  }
+  await Promise.all([ensureStyles(), ensureStylesheet("conversation-writing.css")]);
   if (!id && q.get("tab") === "desk") { S.task = null; return renderDesk(ctx, I, "write"); }
   if (!id && q.get("tab") === "portfolio")
     return {
@@ -454,7 +485,7 @@ export async function render(ctx) {
   }
   if (!id) {
     S.task = null;
-    return { title: I.S("Writing Studio", "Estudio de escritura"), html: await chooserHTML(ctx, index, S.ledger.entries) };
+    return { title: I.S("Writing Lab", "Laboratorio de escritura"), html: await chooserHTML(ctx, index, S.ledger.entries) };
   }
   const found = await findTask(id, q.get("from"));
   if (!found)

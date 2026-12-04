@@ -211,4 +211,14 @@ test("mount: one strip under the hero; none when the page has downloads or is no
     "early",
   ])
     assert.equal(pageDownloadEligible({ view }), true, view);
+  assert.equal(
+    pageDownloadEligible({ view: "write", id: "start" }),
+    false,
+    "writing choices are navigation, not a printable lesson",
+  );
+  assert.equal(
+    pageDownloadEligible({ view: "write" }),
+    true,
+    "Writing Lab keeps its page download strip",
+  );
 });
