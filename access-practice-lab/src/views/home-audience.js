@@ -31,8 +31,8 @@ export const AUDIENCE_DOORS = Object.freeze([
     id: "student",
     title: ["I’m a Student", "Soy estudiante"],
     text: [
-      "Play, practice, create, and keep learning.",
-      "Juega, practica, crea y sigue aprendiendo.",
+      "Choose a grade. Start short practice, use hints, and return to saved work.",
+      "Elige tu grado. Practica en sesiones cortas, usa pistas y vuelve a tu trabajo guardado.",
     ],
     href: (grades) => `${BASE}/students${grades ? `?grades=${grades}` : ""}`,
     art: { src: `${ATLAS}/aud-student.svg`, w: 640, h: 400 },
@@ -41,8 +41,8 @@ export const AUDIENCE_DOORS = Object.freeze([
     id: "family",
     title: ["I’m a Family Member", "Soy de la familia"],
     text: [
-      "Help your child practice English at home.",
-      "Ayude a su hijo o hija a practicar inglés en casa.",
+      "Find simple ways to practice at home. No account is needed; activities are in English and Spanish.",
+      "Encuentre ideas sencillas para practicar en casa. No necesita una cuenta; hay actividades en inglés y español.",
     ],
     href: () => `${BASE}/family-start`,
     art: { src: `${ATLAS}/aud-family.svg`, w: 640, h: 400 },
@@ -52,8 +52,8 @@ export const AUDIENCE_DOORS = Object.freeze([
     role: "classroom",
     title: ["I’m a Classroom Teacher", "Soy docente de aula"],
     text: [
-      "Pick your grade, subject, and unit to open ready activities.",
-      "Elija su grado, materia y unidad para abrir actividades listas.",
+      "Find ready lessons, share practice, and see what your class can learn next.",
+      "Encuentre lecciones listas, comparta prácticas y vea qué puede aprender su clase después.",
     ],
     href: () => "/access-teacher/classroom/",
     art: { src: `${ATLAS}/aud-teacher.svg`, w: 640, h: 400 },
@@ -63,8 +63,8 @@ export const AUDIENCE_DOORS = Object.freeze([
     role: "esol",
     title: ["I’m an ESOL Teacher", "Soy docente de ESOL"],
     text: [
-      "WIDA materials by domain, ready activities, and ACCESS prep.",
-      "Materiales WIDA por dominio, actividades listas y preparación ACCESS.",
+      "Find WIDA materials by skill, classroom activities, and ACCESS practice.",
+      "Encuentre materiales WIDA por destreza, actividades y práctica para ACCESS.",
     ],
     href: () => "/access-teacher/?role=esol",
     art: { src: `${ATLAS}/aud-esol-teacher.svg`, w: 640, h: 400 },

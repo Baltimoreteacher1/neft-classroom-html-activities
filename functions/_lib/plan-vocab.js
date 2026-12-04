@@ -6211,7 +6211,7 @@ export const ACTIVITIES = [
   },
   {
     path: "/teacher-tools/canvas-command-center/",
-    title: "Canvas + EduWonderLab Command Center",
+    title: "Canvas + The Language Page Command Center",
     category: "Tool",
     unit: null,
   },
@@ -6312,6 +6312,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/teacher-tools/group-maker/",
+    title: "Group & Seating Maker",
+    category: "Tool",
+    unit: null,
+  },
+  {
     path: "/teacher-tools/insight-brief/",
     title: "Insight Brief",
     category: "Tool",
@@ -6385,7 +6391,7 @@ export const ACTIVITIES = [
   },
   {
     path: "/teacher-tools/owner-dashboard/",
-    title: "Owner Dashboard",
+    title: "Owner Dashboard — The Language Page",
     category: "Tool",
     unit: null,
   },
@@ -6444,8 +6450,20 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/teacher-tools/room-timer/",
+    title: "Classroom Timer",
+    category: "Tool",
+    unit: null,
+  },
+  {
     path: "/teacher-tools/scorm-builder/",
     title: "SCORM Builder",
+    category: "Tool",
+    unit: null,
+  },
+  {
+    path: "/teacher-tools/sentence-frames/",
+    title: "Sentence Frame Builder",
     category: "Tool",
     unit: null,
   },

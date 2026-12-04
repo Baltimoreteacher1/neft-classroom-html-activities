@@ -35,7 +35,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
 const DRY = process.argv.includes("--dry-run");
 
-const BEGIN = "<!-- nt-chrome-injected:begin (shared page chrome — tools/inject-nt-chrome.js) -->";
+const BEGIN = "<!-- nt-chrome-injected:begin -->";
 const END = "<!-- nt-chrome-injected:end -->";
 const TAG = '<script src="/assets/nt-chrome.js" defer></script>';
 

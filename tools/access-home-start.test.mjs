@@ -495,7 +495,7 @@ test("Spanish: every new start-screen and registry string is in Spanish, bilingu
     .join(" ")
     .replace(/\s+/g, " ");
   for (const en of [
-    "Practice English for school",
+    "Clear, helpful English practice",
     "My grade",
     "Language for directions",
     "Or pick a skill",
@@ -511,11 +511,14 @@ test("Spanish: every new start-screen and registry string is in Spanish, bilingu
     "Search all resources",
   ])
     assert.ok(!lphEs.includes(en), `Spanish start screen has no "${en}"`);
-  assert.match(lphEs, /Practica inglés para la escuela/);
+  assert.match(lphEs, /Práctica clara y útil de inglés/);
   for (const es1 of [
     "Soy docente",
     "Soy estudiante",
     "Soy de la familia",
+    "No necesita una cuenta",
+    "Encuentre lecciones listas",
+    "Encuentre materiales WIDA por destreza",
     "Buscar en todos los recursos",
   ])
     assert.ok(lphEs.includes(es1), es1);
