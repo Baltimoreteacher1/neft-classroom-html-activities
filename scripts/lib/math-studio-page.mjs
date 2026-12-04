@@ -584,10 +584,10 @@ ${stageBar(L.id, firstStage, { inPage: true, label: `Lesson ${L.id}` })}
     ${understand(L)}
   </section>
   <section class="ms-stage" id="practice" data-stage="practice" aria-labelledby="h-practice">
-    ${stageHead(stageNum("practice"), total, "practice", "Practice", "Practica", "Choose Regular or Challenge. Hints come one step at a time; you get a new question after a worked example.", "Elige Regular o Reto. Las pistas llegan paso a paso; después de un ejemplo resuelto recibes una pregunta nueva.")}
+    ${stageHead(stageNum("practice"), total, "practice", "Practice", "Practica", "Choose full lesson practice or try a few questions with the model below.", "Elige la práctica completa de la lección o prueba unas preguntas con el modelo de abajo.")}
     <aside class="ms-full">
-      <h3>${bi("Practice HTML in this lesson", "Práctica HTML en esta lección")}</h3>
-      <p class="ms-muted">${bi("Open the full practice here. Your existing practice progress stays available on this device.", "Abre la práctica completa aquí. Tu progreso anterior sigue disponible en este dispositivo.")}</p>
+      <h3>${bi("Full lesson practice", "Práctica completa de la lección")}</h3>
+      <p class="ms-muted">${bi("Choose regular or challenge practice. Your work stays on this device when saving is available.", "Elige práctica regular o de reto. Tu trabajo se guarda en este dispositivo cuando se puede guardar.")}</p>
       <div class="ms-row">
         <button type="button" class="ms-btn ms-btn--quiet" data-ms-embed="${esc(L.practice.urls.regular)}">${bi("Open regular practice", "Abrir práctica regular")}</button>
 ${L.id === "6-5" ? `        <button type="button" class="ms-btn ms-btn--quiet" data-ms-embed="/math/practice-studio/6-5/part-2/">${bi("Part II: Algebraic Expressions", "Parte II: Expresiones algebraicas")}</button>` : ""}
