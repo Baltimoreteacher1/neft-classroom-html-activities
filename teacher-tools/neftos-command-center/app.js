@@ -17,9 +17,9 @@
       id: 'ready-lp',
       tag: 'Lesson Plan',
       title: 'Ready + Date Lesson Plan',
-      description: 'Runs your locked Ready lesson-plan workflow with source fidelity and the EduWonderLab QA Harness.',
+      description: 'Runs your locked Ready lesson-plan workflow with source fidelity and The Language Page QA Harness.',
       placeholder: 'Paste date, lesson title, source file, and any must-keep constraints.',
-      template: context => `Ready ${context || '[DATE]'}\n\nUse the uploaded/source lesson as the source of truth. Apply the full EduWonderLab Ready Lesson Plan workflow and QA Harness: extract source fingerprint, map lesson flow, build teacher-ready plan, audit for standards/objectives/task alignment, repair issues, and output the final polished lesson plan. Objectives must use student-friendly “I can…” language.`
+      template: context => `Ready ${context || '[DATE]'}\n\nUse the uploaded/source lesson as the source of truth. Apply the full Ready lesson-plan workflow with The Language Page QA Harness: extract source fingerprint, map lesson flow, build teacher-ready plan, audit for standards/objectives/task alignment, repair issues, and output the final polished lesson plan. Objectives must use student-friendly “I can…” language.`
     },
     {
       id: 'student-notebook',
@@ -79,7 +79,7 @@
     settings: { highContrast: false, compact: false },
     qa: {},
     tasks: [
-      { id: uid(), title: 'Run Ready lesson-plan workflow on next source deck', stream: 'ready', mode: 'school', priority: 'high', impact: 5, effort: 2, status: 'todo', due: '', notes: 'Use source slides as truth; apply EduWonderLab QA Harness.' },
+      { id: uid(), title: 'Run Ready lesson-plan workflow on next source deck', stream: 'ready', mode: 'school', priority: 'high', impact: 5, effort: 2, status: 'todo', due: '', notes: 'Use source slides as truth; apply The Language Page QA Harness.' },
       { id: uid(), title: 'Turn strongest student activity into reusable template', stream: 'apps', mode: 'technical', priority: 'high', impact: 5, effort: 3, status: 'doing', due: '', notes: 'Preserve working features; add accessibility, localStorage, QA, and deploy checks.' },
       { id: uid(), title: 'Create Noam 15-minute Hebrew practice routine', stream: 'noam', mode: 'personal', priority: 'medium', impact: 4, effort: 1, status: 'todo', due: '', notes: 'Small wins, reading-first, record/playback where useful.' },
       { id: uid(), title: 'Check GitHub / Cloudflare link visibility after deploy', stream: 'deploy', mode: 'technical', priority: 'medium', impact: 4, effort: 1, status: 'blocked', due: '', notes: 'Confirm route, homepage card, Teacher Tools card, and mobile rendering.' }
@@ -411,7 +411,7 @@
   }
 
   function buildQaReport() {
-    return `EduWonderLab QA Harness Report\nReady Score: ${document.querySelector('[data-qa-score]').textContent}\n\n${QA_CHECKS.map(([id, title, detail]) => `${state.qa[id] ? 'PASS' : 'TODO'} — ${title}: ${detail}`).join('\n')}`;
+    return `The Language Page QA Harness Report\nReady Score: ${document.querySelector('[data-qa-score]').textContent}\n\n${QA_CHECKS.map(([id, title, detail]) => `${state.qa[id] ? 'PASS' : 'TODO'} — ${title}: ${detail}`).join('\n')}`;
   }
 
   function copyWorkflow(id) {
@@ -727,7 +727,7 @@
       "2. Vocabulary Word Wall: Define required target words and provide Spanish/Arabic/Vietnamese multilingual column translations.\n" +
       "3. Classroom Sequence: Detailed outline of 'Notice and Wonder' Do-Now, direct instruction using visual SVG models, small-group practice worksheets, and independent reflection.\n" +
       "4. Exit Assessment Ticket: Design a clean exit ticket aligned to the objective to check student understanding.\n\n" +
-      "Execute this plan with zero placeholders, complete and publication-ready, matching the EduWonderLab QA Harness standards.";
+      "Execute this plan with zero placeholders, complete and publication-ready, matching The Language Page QA Harness standards.";
       
     document.getElementById('lpOutputPrompt').value = prompt;
     toast("Lesson plan prompt compiled!");

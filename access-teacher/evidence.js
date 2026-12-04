@@ -632,7 +632,7 @@ function lessonPanel() {
 
 function contentReviewTab() {
   const drafts = T.lessons.filter((l) => l.status !== "approved");
-  return html`<h3>Original-content provenance review</h3><p>Lesson drafts use an EduWonderLab template and ask the teacher to supply original classroom materials. Nothing is generated or assigned to students automatically.</p>${drafts.length ? html`<ul>${drafts.map((l) => html`<li><button type="button" class="ghost" data-select-lesson="${l.id}">${l.groupNeed}</button> · ${l.provenance.sourceDescription} · ${l.provenance.approvedForStudents ? "approved" : "awaiting teacher review"}</li>`)}</ul>` : html`<p>No lesson drafts are waiting for review.</p>`}${lessonPanel()}`;
+  return html`<h3>Original-content provenance review</h3><p>Lesson drafts use a standard lesson template and ask the teacher to supply original classroom materials. Nothing is generated or assigned to students automatically.</p>${drafts.length ? html`<ul>${drafts.map((l) => html`<li><button type="button" class="ghost" data-select-lesson="${l.id}">${l.groupNeed}</button> · ${l.provenance.sourceDescription} · ${l.provenance.approvedForStudents ? "approved" : "awaiting teacher review"}</li>`)}</ul>` : html`<p>No lesson drafts are waiting for review.</p>`}${lessonPanel()}`;
 }
 
 function samplesTab(rows) {

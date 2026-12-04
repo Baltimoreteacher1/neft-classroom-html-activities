@@ -55,7 +55,7 @@ export function parseCSV(text) {
 // ---------- project file ----------
 export const PROJECT_KIND = "wida-class-data-project";
 export const PROJECT_VERSION = 1;
-const LEGACY_APP = "Data Studio Master"; // the original eduwonderlab Data Studio saved { app, rawRows, extraRows, ... }
+const LEGACY_APP = "Data Studio Master"; // legacy Data Studio files saved { app, rawRows, extraRows, ... }
 const MAX_BYTES = 40 * 1024 * 1024;
 
 export function buildProject(cd, now = new Date().toISOString()) {

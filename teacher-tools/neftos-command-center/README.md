@@ -55,7 +55,7 @@ This was chosen over narrower alternatives because the highest-leverage problem 
   - Apps Script preflight audits
   - GitHub to Cloudflare deployment checks
   - Noam/family learning sprints
-- EduWonderLab QA Harness checklist and score
+- The Language Page QA Harness checklist and score
 - Fast-link launchpad for frequently used hubs and tools
 - Local JSON backup and restore
 - High-contrast and compact modes

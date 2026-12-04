@@ -7,7 +7,6 @@ const label = (value, fallback = "") =>
 export function normalizeFluencyReport(report) {
   if (
     !report ||
-    report.app !== "EduWonderLab Fluency Lab" ||
     report.kind !== "class-report" ||
     report.version !== 1 ||
     !report.totals ||

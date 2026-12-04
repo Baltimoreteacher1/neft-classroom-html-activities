@@ -1,4 +1,4 @@
-// Sample class data (fictional students, deterministic). Same shape the original eduwonderlab Data Studio demo used:
+// Sample class data (fictional students, deterministic). Same shape as the original Data Studio demo:
 // four unit checks across four standards, two class periods, plus supplemental attendance and support fields.
 import { clamp } from "./cd-core.js";
 

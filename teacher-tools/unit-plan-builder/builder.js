@@ -73,9 +73,9 @@
       field(
         n,
         "links",
-        "eduwonderlab link(s)",
+        "The Language Page link(s)",
         "text",
-        "https://eduwonderlab.com/curriculum/",
+        "https://thelanguagepage.com/curriculum/",
       ) +
       field(n, "points", "Exit-ticket points", "number", "10") +
       "</div>" +

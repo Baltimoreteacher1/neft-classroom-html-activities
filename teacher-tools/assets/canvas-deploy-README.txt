@@ -1,4 +1,4 @@
-# EduWonderLab → Canvas Deploy
+# The Language Page → Canvas Deploy
 
 Turn one **Unit Plan** file into a fully dated unit in Canvas — pages, assignments,
 announcements, and a module — without a Canvas API token.
@@ -22,7 +22,7 @@ on schedule day by day.
 
 ## What gets created
 - A **Module** with a "Lock Until" unlock date.
-- A **Page** per lesson (objectives + your eduwonderlab.com link + room for files/game).
+- A **Page** per lesson (objectives, your thelanguagepage.com link, and room for files or a game).
 - A gradable **Assignment** per lesson with Available-from / Due / Until dates.
 - A scheduled **Announcement** that auto-posts on the lesson morning.
 

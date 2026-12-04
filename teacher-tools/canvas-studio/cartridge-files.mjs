@@ -1,6 +1,6 @@
 /**
  * cartridge-files.mjs — the single source of truth for the Common Cartridge
- * file tree the EduWonderLab library export ships, plus a dependency-free ZIP
+ * file tree included in the library export, plus a dependency-free ZIP
  * writer. PURE and ISOMORPHIC: no Node built-ins, no DOM — it runs identically
  * in Node (build-library-cartridge.mjs writes the files to disk, zips with the
  * system `zip`, and self-validates) and in the browser (Canvas Studio builds the
@@ -124,7 +124,7 @@ export function buildModulesFromItems(items, moduleDefs = []) {
  * @param {string} opts.site     base site for relative urls
  * @returns {{ files:[{path,content}], sidecar:Array, itemCount:number, moduleCount:number }}
  */
-export function buildCartridgeFiles({ modules, mode = "link", site = "https://eduwonderlab.com" }) {
+export function buildCartridgeFiles({ modules, mode = "link", site = "https://thelanguagepage.com" }) {
   const SITE = String(site).replace(/\/$/, "");
   const MODE = mode === "graded" ? "graded" : "link";
   const files = [];
@@ -206,7 +206,7 @@ ${moduleMeta
 
   files.push({
     path: "course_settings/canvas_export.txt",
-    content: "Canvas Common Cartridge export — EduWonderLab library (modules of live activities).\n",
+    content: "Canvas Common Cartridge export — The Language Page library (modules of live activities).\n",
   });
 
   /* ---------- manifest ---------- */
