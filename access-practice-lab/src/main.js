@@ -418,17 +418,24 @@ function resolveBand(route) {
   return app.bands.includes("6-8") ? "6-8" : app.bands[0];
 }
 
-export function navigate(path, { replace = false } = {}) {
+// `replace` rewrites the current history entry (a mode change on the same page: grade, language, support level).
+// `inPlace` re-renders the same page without the loading blank, the scroll to the top or the entrance animation;
+// it is for changes the learner makes on the page they are reading, never for moving to another page.
+export function navigate(path, { replace = false, inPlace = false } = {}) {
   const url = new URL(path, location.origin);
   if (onLanguagePage() && (url.pathname === `${BASE}/` || url.pathname === BASE)) {
     url.pathname = "/";
   }
-  if (url.pathname + url.search === location.pathname + location.search && !replace)
-    return render({ keepFocus: false });
+  const here = location.pathname + location.search;
+  const target = url.pathname + url.search;
+  if (target === here && !replace) return render({ keepFocus: false });
+  // A link to the page the learner just came from (Back to hub, breadcrumb, Home) is Back, not a new page.
+  // Pushing it would stack A > B > A, so Back would bounce between the two and never leave them.
+  if (!replace && !url.hash && history.state?.from === target && history.length > 1) return history.back();
   // Remember where the learner was on this page so Back returns them there, not to the top.
   if (!replace) history.replaceState({ ...history.state, scrollY: window.scrollY }, "");
-  history[replace ? "replaceState" : "pushState"]({}, "", url.pathname + url.search + url.hash);
-  return render({ keepFocus: false, scroll: true });
+  history[replace ? "replaceState" : "pushState"](replace ? { ...history.state } : { from: here }, "", target + url.hash);
+  return inPlace ? render({ keepFocus: true, inPlace: true }) : render({ keepFocus: false, scroll: true });
 }
 
 function focusKey(el) {
@@ -474,7 +481,7 @@ function focusKey(el) {
   return null;
 }
 
-async function render({ keepFocus = false, scroll = false, restoreY = null } = {}) {
+async function render({ keepFocus = false, scroll = false, restoreY = null, inPlace = false } = {}) {
   const token = ++app.rendering;
   const route = parseRoute();
   // The old Practice Together walkthrough is retired: every family entry point opens the one Family Tour.
@@ -527,7 +534,8 @@ async function render({ keepFocus = false, scroll = false, restoreY = null } = {
   // A lazy route can take more than one frame on a cold cache. Remove the previous screen
   // immediately so assistive technology and automation never mistake stale content for the
   // destination, and expose a small, deterministic loading state until the view is ready.
-  if (routeChanged && app.rendered) {
+  const swapPage = routeChanged && app.rendered && !inPlace;
+  if (swapPage) {
     // Go to the top before the old screen is swapped out, so the page never collapses under a scrolled
     // window and then jumps a second time when the new screen arrives.
     if (scroll && restoreY == null) window.scrollTo({ top: 0, behavior: "instant" });
@@ -567,7 +575,7 @@ async function render({ keepFocus = false, scroll = false, restoreY = null } = {
   void mountStudioVideo(root, location.pathname, () => token === app.rendering);
   syncPresent();
   // Orientation on navigation only: the new screen settles in place (reduced motion turns this off).
-  if (routeChanged && app.rendered) {
+  if (swapPage) {
     root.classList.remove("is-entering");
     void root.offsetWidth;
     root.classList.add("is-entering");
@@ -601,6 +609,7 @@ async function render({ keepFocus = false, scroll = false, restoreY = null } = {
   applyFolds(root);
   if (fk) {
     const target = root.querySelector(fk)
+      || (inPlace ? document.querySelector(fk) : null)
       || root.querySelector(".feedback, .saved-note")
       || root.querySelector("[data-check]")
       || root.querySelector("h1");
@@ -738,7 +747,7 @@ async function common(e) {
     ctx.setBand(band.dataset.setBand);
     const url = new URL(location.href);
     url.searchParams.set("grades", app.band);
-    navigate(url.pathname + url.search, { replace: true });
+    navigate(url.pathname + url.search, { replace: true, inPlace: true });
     return true;
   }
   const recStart = t.closest("[data-rec-start]");
@@ -873,7 +882,10 @@ document.addEventListener("change", (e) => {
     const from = parseRoute();
     if (!next || (next === app.band && !(from.view === "home" && !from.grades))) return;
     ctx.setBand(next);
-    navigate(gradeSwitchTarget(from, app.band, { canOpen: (r) => !isEarlyBand(app.band) || earlyCanOpen(r), currentSearch: location.search }));
+    const to = gradeSwitchTarget(from, app.band, { canOpen: (r) => !isEarlyBand(app.band) || earlyCanOpen(r), currentSearch: location.search });
+    // Same page, other grade: change it in place (no new history entry, no jump). Another page is a real move.
+    const samePage = new URL(to, location.origin).pathname === location.pathname;
+    navigate(to, samePage ? { replace: true, inPlace: true } : {});
     return;
   }
   if (app.view?.onMissionEvent?.(e.target, ctx) === true) { render({ keepFocus: true }); return; }

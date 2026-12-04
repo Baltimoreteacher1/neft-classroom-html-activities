@@ -1642,7 +1642,8 @@ export function onClick(e, ctx) {
   if (e.target.closest("[data-ml-fnext]") && fam.current) {
     const u = new URL(location.href);
     u.searchParams.set("n", String((fam.current.n || 1) + 1));
-    history.pushState({}, "", u);
+    // The next problem is the same page: one entry for the whole run, so Back leaves it instead of replaying it.
+    history.replaceState(history.state, "", u);
     ctx.rerender();
     return true;
   }
@@ -1694,8 +1695,8 @@ export function onSubmit(e, ctx) {
   if (form.matches("[data-ml-filter]")) {
     e.preventDefault();
     const d = new FormData(form);
-    history.pushState(
-      {},
+    history.replaceState(
+      history.state,
       "",
       mh("search", {
         q: param("q"),

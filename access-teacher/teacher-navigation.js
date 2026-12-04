@@ -65,7 +65,8 @@ function go(id, { updateHash = true } = {}) {
   show(view);
   const el = document.getElementById(id);
   const isView = !el || el.classList.contains("th-panel");
-  if (updateHash && location.hash.slice(1) !== id) history.pushState(null, "", `#${id}`);
+  // Switching tabs is not a new page: replace the entry so Back leaves the Teacher Hub instead of stepping through tabs.
+  if (updateHash && location.hash.slice(1) !== id) history.replaceState(null, "", `#${id}`);
   if (isView) {
     scrollToView(view);
     return true;

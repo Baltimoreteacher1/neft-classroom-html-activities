@@ -101,6 +101,14 @@ ${onPageDisclaimer()}
 </div>`;
 }
 
+/** The grade-band strip on every practice page: the same three bands, in the same place, as plain links. Switching
+ * keeps the skill (and falls back to the band's page when a skill is not set), so the choice is one click on any page. */
+const bandNav = (current, skill = "") =>
+  html`<nav class="band-nav no-print" aria-label="Grade band" data-i18n-label="at.bandNav.nav"><span class="band-nav-label" data-i18n="at.bandNav.label">Grade</span><ul>${CLUSTERS.map(
+    (c) =>
+      html`<li><a href="/practice/${c.slug}/${skill ? `${skill}/` : ""}" data-i18n="at.cl.${c.slug}" ${c.slug === current ? raw('aria-current="page"') : ""}>${c.label}</a></li>`,
+  )}</ul></nav>`;
+
 const CLUSTER_BAND = { "grades-2-3": "2-3", "grades-4-5": "4-5", "grades-6-8": "6-8" };
 
 export const clusterHero = (c) => ({
@@ -115,6 +123,7 @@ export const clusterHero = (c) => ({
 
 export function clusterPage(data, c) {
   return html`<div class="wrap at-main">
+${bandNav(c.slug)}
 ${c.slug === "grades-2-3" ? html`<section class="section note"><p><strong data-i18n="early.grade3Note">These four-skill practice sets are written for Grade 3. Grade 2 learners can start with the short, picture-supported activities in the Early Language Path.</strong></p><p><a href="/practice/early-primary/" data-i18n="early.grade2Cta">Choose a Grade 2 starting point</a></p></section>` : ""}
 <ul class="at-domains">${DOMAINS.map((d) => {
     const sets = data.practice.filter((s) => s.cluster === c.slug && s.domain === d.slug);
@@ -146,6 +155,7 @@ export const domainHero = (c, d) => ({
 export function domainPage(data, c, d) {
   const sets = data.practice.filter((s) => s.cluster === c.slug && s.domain === d.slug);
   return html`<div class="wrap at-main">
+${bandNav(c.slug, d.slug)}
 <div class="at-ledger ${DOMAIN_CLASS[d.slug]}">${sets.map((s, i) => setCard(s, 2, i + 1))}</div>
 <section class="section note"><p>Want more ${d.label.toLowerCase()} practice? Try the <a href="${LAB_DOMAIN[d.slug]}">${d.label} studio</a> or the <a href="/access-practice-lab/">full Practice Lab</a>.</p></section>
 ${onPageDisclaimer()}
@@ -295,6 +305,7 @@ export function setPage(set, data) {
     (s) => s.cluster === set.cluster && s.domain === set.domain && s.id !== set.id,
   );
   return html`<div class="wrap at-main ${DOMAIN_CLASS[set.domain]}">
+${bandNav(set.cluster, set.domain)}
 ${printHeader(set)}
 ${modeBar(set.domain)}
 <div class="practice" data-practice="${set.domain}" data-set="${set.id}">

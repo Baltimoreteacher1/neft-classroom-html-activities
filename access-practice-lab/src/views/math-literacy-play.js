@@ -183,10 +183,8 @@ function start(root) {
 export function mount(root, ctx) {
   if (!pending || !root.querySelector("[data-ml-stage]")) return;
   // A game's "Back" returns to the skill it was launched from.
-  pending.opts.onBack = () => {
-    history.pushState({}, "", pending.backTo);
-    ctx.rerender();
-  };
+  // Navigate (not pushState): a skill that is the previous page is reached with Back, so Back never bounces.
+  pending.opts.onBack = () => ctx.navigate(pending.backTo);
   // Opt-in: an engine that derives its OWN effective seed per round (e.g. trap-hunter's
   // seed*101+round) can call this when it shows a new problem, so the write-card -- built
   // once from pending.opts.seed before the engine ever mounts -- can catch up to what the
@@ -209,7 +207,8 @@ export function mount(root, ctx) {
     if (d.get("game")) {
       u.pathname = u.pathname.replace(/[^/]+$/, d.get("game"));
     }
-    history.pushState({}, "", u);
+    // Settings for the game on screen change this page; they are not a new page.
+    history.replaceState(history.state, "", u);
     ctx.rerender();
   });
 }

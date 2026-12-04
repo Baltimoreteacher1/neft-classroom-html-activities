@@ -360,7 +360,7 @@ export function onChange(e, ctx) {
   const k = el.dataset.mlb;
   if (k === "retype") {
     if (!el.value) return true;
-    history.pushState({}, "", urlFor(`${location.pathname.replace(/\/[^/]+$/, "")}/${el.value}`, { ...cur.opts, variant: "" }));
+    history.replaceState(history.state, "", urlFor(`${location.pathname.replace(/\/[^/]+$/, "")}/${el.value}`, { ...cur.opts, variant: "" }));
     ctx.rerender();
     return true;
   }
