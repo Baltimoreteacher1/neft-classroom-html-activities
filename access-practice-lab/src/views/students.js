@@ -12,15 +12,26 @@ import { bandDomains, findActivity, loadStudioIndex } from "../content.js";
 import { getEngagement, myWeek, saveEngagement } from "../engagement.js";
 import { activeGradeFocus } from "../grade-focus.js";
 import { GRADE_PICKS, currentPick, resolvePick } from "../grade-bands.js";
-import { ACCESS_LAB_FLAGS } from "../lang/feature-flags.js";
 import { latestModuleResume } from "../home-resume.js";
 import { i18nFor } from "../i18n.js";
 import { loadStudio } from "../lang/studio.js";
 import { jumpSetAttrs, pickSet, practicePool } from "../quick-start.js";
 import { loadRecord, needsReview } from "../store.js";
-import { DEST_BY_ID, SECTION_BY_ID } from "../sitemap.js";
 import { BASE, CORE_DOMAINS, DOMAIN_META, TIERS, ensureStylesheet, html, icon, raw } from "../util.js";
 import { continueTarget, recentRoom } from "./home-start.js";
+import {
+  backHTML,
+  crumbsFor,
+  doorHTML,
+  doors,
+  gradePickerHTML,
+  hubUrl,
+  previewHTML,
+  stepFor,
+  stepsHTML,
+} from "./students-nav.js";
+
+export { doors };
 
 const SKILLS = [...CORE_DOMAINS, "mix"];
 const SUPPORT_LABEL = {
@@ -39,54 +50,13 @@ export function pickFrom(value) {
   return GRADE_PICKS.find((p) => p.content.includes(value))?.id || "";
 }
 
-const sectionHref = (id, band) => (SECTION_BY_ID[id] ? `${BASE}/explore/${id}?grades=${band}` : "");
-const destHref = (id, band) => {
-  const d = DEST_BY_ID[id];
-  if (!d) return "";
-  return d.href.startsWith("/")
-    ? d.href
-    : `${BASE}/${d.href}${d.href.includes("?") ? "&" : "?"}grades=${band}`;
-};
-
-/** The ways in, each into a place that already exists. */
-export const doors = (band) =>
-  [
-    {
-      id: "play",
-      icon: "play",
-      href: sectionHref("play", band),
-      name: ["Play a game", "Jugar un juego"],
-      line: ["Word games and worlds.", "Juegos de palabras y mundos."],
-    },
-    {
-      id: "practice",
-      icon: "reading",
-      href: sectionHref("practice", band),
-      name: ["Practice English", "Practicar inglés"],
-      line: ["All the practice rooms.", "Todas las salas de práctica."],
-    },
-    {
-      id: "story",
-      icon: "library",
-      href: destHref("reading-path", band),
-      name: ["Explore a story", "Explorar un cuento"],
-      line: ["Read a picture story.", "Lee un cuento con dibujos."],
-    },
-    {
-      id: "book",
-      icon: "writing",
-      href: destHref("book-studio", band),
-      name: ["Create a book", "Crear un libro"],
-      line: ["Write and draw your own.", "Escribe y dibuja el tuyo."],
-    },
-    {
-      id: "progress",
-      icon: "passport",
-      href: sectionHref("progress", band),
-      name: ["My progress", "Mi progreso"],
-      line: ["Your Passport and stamps.", "Tu pasaporte y tus sellos."],
-    },
-  ].filter((d) => d.href && (d.id !== "story" || ACCESS_LAB_FLAGS.readingPathEnabled));
+const FIND_DOOR = (band) => ({
+  id: "find",
+  icon: "search",
+  href: `${BASE}/search?for=student&grades=${band}`,
+  name: ["Find all activities", "Buscar todas las actividades"],
+  line: ["Search every activity.", "Busca todas las actividades."],
+});
 
 const MORE_PLACES = [
   {
@@ -118,45 +88,6 @@ export function transferHTML(I, domain, title = "") {
     </div>
     <a class="btn btn-primary" href="${place.href}" data-transfer-step>${I.T(...place.name)} ${icon("arrow-right")}</a>
   </section>`;
-}
-
-const hubUrl = (pick, band, extra = {}) =>
-  `${BASE}/students?${new URLSearchParams({ pick, grades: band, ...extra })}`;
-
-function pickerHTML(I, chosen) {
-  return html`<section class="stu-step stu-grade" aria-labelledby="stuGradeLabel">
-    <h2 class="stu-step-title" id="stuGradeLabel">
-      ${I.T("First, what grade are you in?", "Primero, ¿en qué grado estás?")}
-    </h2>
-    <div class="tb-picker-btns stu-grade-btns">
-      ${GRADE_PICKS.map((p) => {
-        const band = p.content[0];
-        const href = isEarlyBand(band)
-          ? `${BASE}/early?grades=${band}`
-          : `${BASE}/students?pick=${p.id}&grades=${band}`;
-        return html`<a
-          class="tb-pick"
-          href="${href}"
-          data-student-grade="${p.id}"
-          aria-current="${p.id === chosen ? "true" : "false"}"
-          ><span class="tb-pick-short">${p.short[0]}</span
-          ><span class="tb-pick-name">${I.T(p.name[0], p.name[1])}</span></a
-        >`;
-      })}
-    </div>
-  </section>`;
-}
-
-function doorHTML(I, d, extra = "") {
-  return html`<li class="stu-door is-${d.id}">
-    <a href="${d.href}" data-student-door="${d.id}">
-      <span class="stu-door-ico" aria-hidden="true">${icon(d.icon || "arrow-right")}</span>
-      <span class="stu-door-text"
-        ><strong>${I.T(...d.name)}</strong><span>${extra || I.T(...d.line)}</span></span
-      >
-      <span class="stu-go" aria-hidden="true">${icon("chevron-right")}</span>
-    </a>
-  </li>`;
 }
 
 /** Real unfinished work on this device for the band, or null (never a made-up "continue"). */
@@ -322,6 +253,8 @@ export async function render(ctx) {
     : fromUrl || (ctx.prefs.gradePick ? currentPick(ctx.band, ctx.prefs.gradePick, ctx.bands) : "");
   if (fromUrl && fromUrl !== ctx.prefs.gradePick) ctx.setPrefs({ gradePick: fromUrl });
   const band = pick ? resolvePick(pick, ctx.bands).band : "";
+  const skill = SKILLS.includes(route.skill) ? route.skill : "";
+  const gradeName = GRADE_PICKS.find((p) => p.id === pick)?.name || ["", ""];
   const head = html`<header class="stu-head">
     <h1 id="stuTitle" tabindex="-1">
       ${I.T("What do you want to do today?", "¿Qué quieres hacer hoy?")}
@@ -336,12 +269,14 @@ export async function render(ctx) {
     return {
       title,
       html: html`<article class="stu-page" aria-labelledby="stuTitle">
+        ${crumbsFor(I, { pick, band, gradeName })}
+        ${stepsHTML(I, 1)}
         ${head}
         ${band ? html`<p class="lead"><a class="btn btn-primary btn-big" href="${studentHubHref(band)}" data-student-early>${I.T("Open your practice", "Abre tu práctica")} ${icon("arrow-right")}</a></p>` : ""}
-        ${pickerHTML(I, pick)}
+        ${gradePickerHTML(I, pick)}
+        ${previewHTML(I)}
       </article>`,
     };
-  const skill = SKILLS.includes(route.skill) ? route.skill : "";
   const weekStyles = Promise.all([ensureStylesheet("my-week.css"), ensureStylesheet("subjects.css")]);
   const { subjectCardsHTML } = await import("../subjects/cards.js");
   const pool = await practicePool({ band, prefs: ctx.prefs }, { level: route.support });
@@ -356,49 +291,55 @@ export async function render(ctx) {
     const result = loadRecord(item.band, item.domain, item.level).results?.[item.activity.id];
     return result?.date && Date.parse(result.date) >= Date.parse(last.started) && !needsReview(result);
   });
-  const gradeName = GRADE_PICKS.find((p) => p.id === pick)?.name || ["", ""];
+  const step = stepFor({ band, skill, support });
+  const skillLabel =
+    skill && skill !== "mix"
+      ? I.S(DOMAIN_META[skill].name, DOMAIN_META[skill].es)
+      : I.S("All four skills", "Las cuatro destrezas");
   await weekStyles;
+  const nowBlock = resume
+      ? html`<section class="stu-now" aria-label="${I.S("Start here", "Empieza aquí")}">
+          <a class="stu-now-main" href="${resume.href}" data-student-door="continue">
+            <span class="stu-now-text"><strong>${I.T("Continue where I left off", "Seguir donde lo dejé")}</strong><span>${resume.title}</span></span>
+            <span class="stu-now-go" aria-hidden="true">${icon("arrow-right")}</span>
+          </a>
+          ${quick.length ? html`<a class="btn stu-quick" ${jumpSetAttrs(band, quick, I.S("Quick practice · all four skills", "Práctica rápida · las cuatro destrezas"))} data-student-quick>${icon("play")} ${I.T("Start something new", "Empezar algo nuevo")}</a>` : ""}
+        </section>`
+      : quick.length
+        ? html`<section class="stu-now" aria-label="${I.S("Start here", "Empieza aquí")}">
+            <a class="stu-now-main" ${jumpSetAttrs(band, quick, I.S("Quick practice · all four skills", "Práctica rápida · las cuatro destrezas"))} data-student-quick>
+              <span class="stu-now-text"><strong>${I.T("Start practicing", "Empezar a practicar")}</strong><span>${I.T("5 short activities. All four skills.", "5 actividades cortas. Las cuatro destrezas.")}</span></span>
+              <span class="stu-now-go" aria-hidden="true">${icon("play")}</span>
+            </a>
+          </section>`
+        : "";
+  const smartBlock = pool.rows.length ? smartHTML(I, { pick, band, skill, support, pool }) : "";
   return {
     title,
     html: html`<article class="stu-page" aria-labelledby="stuTitle">
+      ${crumbsFor(I, { pick, band, gradeName, skill, support, skillLabel })}
+      <div class="stu-top">
+        ${stepsHTML(I, step)}
+        <p class="stu-grade-now">${I.T(gradeName[0], gradeName[1])}</p>
+      </div>
       ${head}
-      <p class="stu-grade-now">
-        ${I.T(gradeName[0], gradeName[1])} ·
-        <a href="${BASE}/students?pick=choose&grades=${band}">${I.T("Change grade", "Cambiar grado")}</a>
-      </p>
-      ${
-        resume
-          ? html`<section class="stu-now" aria-label="${I.S("Start here", "Empieza aquí")}">
-              <a class="stu-now-main" href="${resume.href}" data-student-door="continue">
-                <span class="stu-now-text"><strong>${I.T("Continue where I left off", "Seguir donde lo dejé")}</strong><span>${resume.title}</span></span>
-                <span class="stu-now-go" aria-hidden="true">${icon("arrow-right")}</span>
-              </a>
-              ${quick.length ? html`<a class="btn stu-quick" ${jumpSetAttrs(band, quick, I.S("Quick practice · all four skills", "Práctica rápida · las cuatro destrezas"))} data-student-quick>${icon("play")} ${I.T("Start something new", "Empezar algo nuevo")}</a>` : ""}
-            </section>`
-          : quick.length
-            ? html`<section class="stu-now" aria-label="${I.S("Start here", "Empieza aquí")}">
-                <a class="stu-now-main" ${jumpSetAttrs(band, quick, I.S("Quick practice · all four skills", "Práctica rápida · las cuatro destrezas"))} data-student-quick>
-                  <span class="stu-now-text"><strong>${I.T("Start practicing", "Empezar a practicar")}</strong><span>${I.T("5 short activities. All four skills.", "5 actividades cortas. Las cuatro destrezas.")}</span></span>
-                  <span class="stu-now-go" aria-hidden="true">${icon("play")}</span>
-                </a>
-              </section>`
-            : ""
-      }
-      ${weekHTML(I, myWeek({ bands: [band], prefs: ctx.prefs }), { pick, band })}
+      ${backHTML(I, { pick, band, skill, support })}
+      ${step === 3 ? smartBlock : ""}
+      ${nowBlock}
       ${lastItem ? transferHTML(I, lastItem.domain, lastItem.activity.title) : ""}
+      ${step === 3 ? "" : smartBlock}
+      <section class="stu-library" aria-labelledby="stuLibraryTitle">
+        <h2 id="stuLibraryTitle">${I.T("More ways to learn", "Más formas de aprender")}</h2>
+        <ul class="stu-doors" role="list">
+          ${[...doors(band), FIND_DOOR(band)].map((d) => doorHTML(I, d))}
+        </ul>
+      </section>
       <section class="sub-row" aria-labelledby="stuClassesTitle">
         <h2 id="stuClassesTitle">${I.T("English for my classes", "Inglés para mis clases")}</h2>
         <p>${I.T("Words, sentence starters and practice for math, science, social studies and reading.", "Palabras, inicios de oración y práctica para matemáticas, ciencias, estudios sociales y lectura.")}</p>
         ${subjectCardsHTML(I, band, { compact: true })}
       </section>
-      ${pool.rows.length ? smartHTML(I, { pick, band, skill, support, pool }) : ""}
-      <section class="stu-library" aria-labelledby="stuLibraryTitle">
-        <h2 id="stuLibraryTitle">${I.T("More ways to learn", "Más formas de aprender")}</h2>
-        <ul class="stu-doors" role="list">
-          ${doors(band).map((d) => doorHTML(I, d))}
-        </ul>
-        <a class="stu-all" href="${BASE}/search?for=student&grades=${band}">${I.T("Find all activities", "Buscar todas las actividades")} ${icon("arrow-right")}</a>
-      </section>
+      ${weekHTML(I, myWeek({ bands: [band], prefs: ctx.prefs }), { pick, band })}
       <details class="stu-more">
         <summary id="stuMoreTitle">${I.T("Explore more of The Language Page", "Explora más de The Language Page")}</summary>
         <ul class="stu-more-links" role="list">${MORE_PLACES.map((place) => html`<li><a href="${place.href}" data-student-place="${place.id}"><strong>${I.T(...place.name)}</strong><span>${I.T(...place.line)}</span></a></li>`)}</ul>

@@ -44,31 +44,39 @@ function lessonCard(lesson, all, band) {
     : s.phase !== "model"
       ? "Continue lesson"
       : "Start lesson";
-  return html`<article class="sor2-path-card ${s.doneAt ? "is-done" : ""}">
-    <span class="eyebrow">Lesson ${lesson.n}</span>
-    <h4>${lesson.title}</h4>
-    <p>${lesson.objective}</p>
-    <p class="fine">${status(s)}</p>
-    <a class="btn btn-primary" href="${lessonHref(lesson.id, band)}"
+  const state = s.doneAt ? "is-done" : s.phase !== "model" ? "is-started" : "";
+  return html`<article class="sor2-path-card ${state}">
+    <span class="sor2-num" aria-hidden="true">${s.doneAt ? icon("check") : lesson.n}</span>
+    <div class="sor2-path-body">
+      <span class="eyebrow">Lesson ${lesson.n}</span>
+      <h4>${lesson.title}</h4>
+      <p class="sor2-path-goal">${lesson.objective}</p>
+      <p class="fine">${status(s)}</p>
+    </div>
+    <a class="btn ${s.doneAt ? "" : "btn-primary"}" href="${lessonHref(lesson.id, band)}"
       >${verb} ${icon("arrow-right")}</a
     >
   </article>`;
 }
 
-function unitSection(unit, all, band) {
+/** A unit opens when it holds the lesson to do next; the rest stay closed so the path fits on a few screens. */
+function unitSection(unit, all, band, openId) {
   const done = unit.lessons.filter((l) => stateFor(all, l.id).doneAt).length;
-  return html`<section class="sor2-unit" id="${unit.id}" aria-labelledby="${unit.id}-h">
-    <header>
-      <h3 id="${unit.id}-h">${unit.title}</h3>
-      <p>${unit.summary}</p>
-      <ul class="sor2-skills" aria-label="Skills in this unit">
-        ${unit.skills.map((skill) => html`<li>${skill}</li>`)}
-      </ul>
-      <p class="fine">${done} of ${unit.lessons.length} lessons complete</p>
+  const isOpen = unit.lessons.some((l) => l.id === openId);
+  return html`<details class="sor2-unit ${done === unit.lessons.length ? "is-done" : ""}" id="${unit.id}" ${isOpen ? "open" : ""}>
+    <summary>
+      <span class="sor2-unit-title">
+        <h3 id="${unit.id}-h">${unit.title}</h3>
+        <span class="sor2-unit-count">${done} of ${unit.lessons.length} lessons complete</span>
+      </span>
       ${meter(done, unit.lessons.length, unit.title)}
-    </header>
+    </summary>
+    <p>${unit.summary}</p>
+    <ul class="sor2-skills" aria-label="Skills in this unit">
+      ${unit.skills.map((skill) => html`<li>${skill}</li>`)}
+    </ul>
     <div class="sor2-path">${unit.lessons.map((lesson) => lessonCard(lesson, all, band))}</div>
-  </section>`;
+  </details>`;
 }
 
 function scopeTable() {
@@ -145,7 +153,7 @@ export function readingPathHTML(ctx) {
           >
             <h2 id="level-${level.level}-h">${level.title} <small>${level.grade}</small></h2>
             <p class="lead">${level.blurb}</p>
-            ${unitsOf(level).map((unit) => unitSection(unit, all, band))}
+            ${unitsOf(level).map((unit) => unitSection(unit, all, band, resume?.id))}
           </section>`,
       )}
       ${scopeTable()}

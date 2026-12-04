@@ -9,12 +9,18 @@ import * as rhyme from "./rhyme.js";
 import * as sentences from "./sentences.js";
 import * as sightWords from "./sight-words.js";
 import * as story from "./story.js";
+import * as swap from "./swap.js";
 import * as words from "./words.js";
 
 export const PAGES = {
   story,
   phonics,
-  progression: { render: phonicsProgression.renderProgression, onClick: phonicsProgression.onProgressionClick },
+  progression: {
+    render: phonicsProgression.renderProgression,
+    onClick: phonicsProgression.onProgressionClick,
+    unmount: phonicsProgression.unmountProgression,
+  },
+  swap,
   words,
   rhyme,
   "sight-words": sightWords,

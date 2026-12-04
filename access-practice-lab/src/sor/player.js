@@ -3,6 +3,7 @@
 import { appendEntry, loadLedger, saveLedger } from "../lang/ledger.js";
 import { speak, stop as stopSpeech } from "../speech.js";
 import { BASE, html, icon, safeJson, storage } from "../util.js";
+import { kindOf } from "../early/ph-ui.js";
 import { READING_LESSONS, lessonById, phasesFor } from "./sequence.js";
 
 const KEY = "accessPracticeLab:v1:sor";
@@ -92,7 +93,7 @@ const pathHref = (band) => `${BASE}/science-of-reading/path?grades=${band}`;
 const shown = (unit) => unit.replace("_", "…");
 const unitHTML = (item) =>
   html`<div class="sor2-boxes" aria-label="${item.units.length} sound or word-part boxes">
-    ${item.units.map((unit, i) => html`<span class="sor2-box"><b>${shown(unit)}</b><small>${item.sounds[i]}</small></span>`)}
+    ${item.units.map((unit, i) => html`<span class="sor2-box is-${kindOf(unit)}"><b>${shown(unit)}</b><small>${item.sounds[i]}</small></span>`)}
   </div>`;
 const blankBoxes = (item) =>
   html`<div class="sor2-boxes">
@@ -113,7 +114,7 @@ const plain = (s) =>
 
 function cardsHTML(lesson) {
   return html`<ul class="sor2-cards" aria-label="Sounds and patterns in this lesson">
-    ${lesson.cards.map((c) => html`<li class="sor2-card"><span class="sor2-pic" aria-hidden="true">${c.pic}</span><b class="sor2-g">${shown(c.g)}</b><span class="sor2-sound">${c.sound}</span><span class="sor2-key">${c.key}</span><button type="button" class="sor2-mini" data-sor-say="${c.key}" aria-label="Hear ${c.key}">${icon("volume")}</button></li>`)}
+    ${lesson.cards.map((c) => html`<li class="sor2-card"><span class="sor2-pic" aria-hidden="true">${c.pic}</span><b class="sor2-g is-${kindOf(c.g)}">${shown(c.g)}</b><span class="sor2-sound">${c.sound}</span><span class="sor2-key">${c.key}</span><button type="button" class="sor2-mini" data-sor-say="${c.key}" aria-label="Hear ${c.key}">${icon("volume")}</button></li>`)}
   </ul>`;
 }
 
@@ -227,10 +228,10 @@ export function readingLessonHTML(ctx, id) {
                 ${hearButton(lesson.build.word, "Hear the word")}
               </p>
               <div class="sor2-boxes">
-                ${lesson.build.units.map((_, i) => html`<span class="sor2-box">${s.placed[i]?.split(":")[1] ? shown(s.placed[i].split(":")[1]) : "?"}</span>`)}
+                ${lesson.build.units.map((_, i) => html`<span class="sor2-box ${s.placed[i] ? `is-filled is-${kindOf(s.placed[i].split(":")[1])}` : ""}">${s.placed[i]?.split(":")[1] ? shown(s.placed[i].split(":")[1]) : "?"}</span>`)}
               </div>
               <div class="sor2-tiles" role="group" aria-label="Grapheme tiles">
-                ${lesson.build.tiles.map((tile, i) => html`<button type="button" data-sor-tile="${tile}" data-sor-tile-index="${i}" ${s.placed.includes(`${i}:${tile}`) ? "disabled" : ""}>${shown(tile)}</button>`)}
+                ${lesson.build.tiles.map((tile, i) => html`<button type="button" class="is-${kindOf(tile)}" data-sor-tile="${tile}" data-sor-tile-index="${i}" ${s.placed.includes(`${i}:${tile}`) ? "disabled" : ""}>${shown(tile)}</button>`)}
               </div>
               <div class="sor2-actions">
                 <button class="btn" data-sor-undo>Remove last tile</button

@@ -9,8 +9,8 @@ body:has(.stu-page) { background: var(--bg-canvas); }
   --stu-speaking: var(--speaking);
   --stu-writing: var(--writing);
   display: grid;
-  gap: var(--s-6);
-  max-width: 46rem;
+  gap: var(--s-5);
+  max-width: 64rem;
   margin: 0 auto;
   padding-block: clamp(1.5rem, 4vw, 3rem) var(--s-7);
   color: var(--ink);
@@ -18,21 +18,62 @@ body:has(.stu-page) { background: var(--bg-canvas); }
 .stu-page h1,
 .stu-page h2 { font-family: var(--font-display); font-weight: 500; color: var(--ink); letter-spacing: -0.01em; }
 .stu-page a:focus-visible,
-.stu-page summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.stu-page summary:focus-visible,
+.stu-page button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 /* Header: one question, the grade, nothing else */
+.stu-page .crumbs { margin: 0; }
 .stu-head { display: grid; gap: var(--s-2); }
 .stu-head h1 { margin: 0; font-size: clamp(2rem, 1.5rem + 2.6vw, 3rem); line-height: 1.1; letter-spacing: -0.02em; }
 .stu-head .lead { margin: 0; max-width: 40ch; color: var(--ink-2); font-size: 1.15rem; }
-.stu-grade-now { margin: calc(var(--s-4) * -1) 0 0; color: var(--ink-3); font-weight: 600; }
-.stu-grade-now a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand-ink); font-weight: 700; }
+.stu-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-5); }
+.stu-grade-now { margin: 0; padding: 0.3rem 0.85rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--brand-soft); color: var(--brand-ink); font-weight: 700; }
+.stu-back { display: inline-flex; align-items: center; gap: 0.4rem; justify-self: start; min-height: 44px; margin-block: calc(var(--s-2) * -1) 0; color: var(--brand-ink); font-weight: 700; text-decoration: none; }
+.stu-back:hover { text-decoration: underline; }
 
-/* Grade picker (first visit) */
-.stu-step-title { margin: 0 0 var(--s-3); font-size: 1.35rem; line-height: 1.2; }
-.stu-grade-btns .tb-pick { min-height: 5.5rem; text-decoration: none; border-radius: var(--r-lg); border: 1px solid var(--line-strong); background: var(--surface); box-shadow: none; }
-.stu-grade-btns .tb-pick:hover { border-color: var(--brand); }
-.stu-grade-btns .tb-pick[aria-current="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
-.stu-grade-btns .tb-pick[aria-current="true"] .tb-pick-name { color: var(--on-brand); }
+/* Three steps: Grade, Pick, Start */
+.stu-steps { gap: var(--s-2) var(--s-3); }
+.stu-steps > li { gap: 0.5rem; font-size: 1rem; }
+.stu-steps > li + li::before { content: ""; width: 1.75rem; height: 2px; margin-inline-end: var(--s-1); background: var(--line-strong); }
+.stu-steps > li.is-done + li::before,
+.stu-steps > li.is-current::before { background: var(--brand); }
+.stu-steps .lp-step-num { inline-size: 2rem; block-size: 2rem; font-size: 0.9rem; }
+
+/* Grade picker (step 1): one picture card per grade */
+.stu-step-title { margin: 0 0 var(--s-3); font-size: 1.5rem; line-height: 1.2; }
+.stu-grade-btns { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+.stu-grade-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+.stu-grade-card img { display: block; width: 100%; aspect-ratio: 8 / 5; object-fit: cover; background: var(--surface-2); }
+.stu-grade-text { display: grid; gap: 0.1rem; justify-items: center; padding: var(--s-3) var(--s-2); text-align: center; }
+.stu-grade-text strong { font: 600 1.9rem/1 var(--font-display); }
+.stu-grade-text span { color: var(--ink-2); font-size: 0.95rem; font-weight: 600; }
+.stu-grade-card:hover { border-color: var(--brand); transform: translateY(-2px); }
+.stu-grade-card[aria-current="true"] { border-color: var(--brand); background: var(--brand-soft); }
+
+/* "What you can do here": fills the grade step with what is inside */
+.stu-preview { display: grid; gap: var(--s-3); padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.stu-preview h2 { margin: 0; font-size: 1.35rem; }
+.stu-preview > p { margin: 0; max-width: 56ch; color: var(--ink-2); }
+.stu-preview-skills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+.stu-preview-skills li { --c: var(--ink-2); display: grid; gap: 0.2rem; align-content: start; padding: var(--s-3); border-radius: var(--radius-md); background: color-mix(in srgb, var(--c) 7%, var(--surface)); }
+.stu-preview-skills .is-Listening { --c: var(--stu-listening); }
+.stu-preview-skills .is-Reading { --c: var(--stu-reading); }
+.stu-preview-skills .is-Speaking { --c: var(--stu-speaking); }
+.stu-preview-skills .is-Writing { --c: var(--stu-writing); }
+.stu-preview-ico { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--c); color: var(--on-brand); }
+.stu-preview-skills strong { font: 500 1.2rem/1.2 var(--font-display); }
+.stu-preview-skills li > span:last-child { color: var(--ink-2); font-size: 0.95rem; }
 
 /* The one thing to do next */
 .stu-now { display: grid; gap: var(--s-3); }
@@ -41,7 +82,7 @@ body:has(.stu-page) { background: var(--bg-canvas); }
   align-items: center;
   justify-content: space-between;
   gap: var(--s-4);
-  min-height: 5rem;
+  min-height: 6rem;
   padding: var(--s-4) var(--s-5);
   border-radius: var(--r-lg);
   background: var(--brand);
@@ -66,7 +107,7 @@ body:has(.stu-page) { background: var(--bg-canvas); }
 .stu-transfer .btn { min-height: 3rem; }
 
 /* Practice a skill */
-.stu-smart { display: grid; gap: var(--s-4); scroll-margin-top: 84px; }
+.stu-smart { display: grid; gap: var(--s-4); scroll-margin-top: 84px; padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
 .stu-smart h2, .stu-library h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
 .stu-q { display: grid; gap: var(--s-3); }
 .stu-q-label { margin: 0; color: var(--ink-2); font-size: 1.05rem; font-weight: 600; }
@@ -79,6 +120,7 @@ body:has(.stu-page) { background: var(--bg-canvas); }
   min-height: 7rem;
   padding: var(--s-4);
   border: 1px solid var(--line);
+  border-top: 4px solid var(--c);
   border-radius: var(--r-lg);
   background: var(--surface);
   color: var(--ink);
@@ -118,19 +160,23 @@ body:has(.stu-page) { background: var(--bg-canvas); }
 .stu-page .btn-primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
 .stu-page .btn-primary:hover { background: var(--brand-ink); border-color: var(--brand-ink); }
 
-/* More ways to learn: plain rows, one line each */
+/* More ways to learn: coloured door cards */
 .stu-library { display: grid; gap: var(--s-3); }
-.stu-doors { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
-.stu-door + .stu-door { border-top: 1px solid var(--line); }
-.stu-door a { display: flex; align-items: center; gap: var(--s-3); min-height: 4.25rem; padding: var(--s-3) var(--s-4); color: var(--ink); text-decoration: none; transition: background-color 160ms ease; }
-.stu-door a:hover { background: var(--surface-2); }
-.stu-door a:focus-visible { outline-offset: -3px; }
-.stu-door-ico { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--brand-soft); color: var(--brand-ink); }
+.stu-doors { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+.stu-door { --c: var(--brand); }
+.stu-door.is-play { --c: var(--accent); }
+.stu-door.is-practice { --c: var(--stu-reading); }
+.stu-door.is-story { --c: var(--stu-listening); }
+.stu-door.is-book { --c: var(--stu-writing); }
+.stu-door.is-find { --c: var(--ink-2); }
+.stu-door a { display: flex; align-items: center; gap: var(--s-3); height: 100%; min-height: 5.5rem; padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color 160ms ease, transform 160ms ease; }
+.stu-door a:hover { border-color: var(--c); transform: translateY(-2px); }
+.stu-door-ico { display: grid; place-items: center; flex: none; width: 3.25rem; height: 3.25rem; border-radius: var(--radius-md); background: var(--c); color: var(--on-brand); }
+.stu-door-ico .ico { width: 1.6rem; height: 1.6rem; }
 .stu-door-text { display: grid; gap: 0.1rem; min-width: 0; flex: 1; }
-.stu-door-text strong { font: 500 1.2rem/1.2 var(--font-display); }
+.stu-door-text strong { font: 500 1.25rem/1.2 var(--font-display); }
 .stu-door-text span { color: var(--ink-3); }
 .stu-go { flex: none; color: var(--ink-3); }
-.stu-all { display: inline-flex; align-items: center; gap: 0.4rem; justify-self: start; min-height: 44px; color: var(--brand-ink); font-weight: 700; }
 
 /* Everything else, tucked away */
 .stu-more summary { display: flex; align-items: center; min-height: 44px; color: var(--ink-2); font-weight: 700; cursor: pointer; }
@@ -144,12 +190,17 @@ body:has(.stu-page) { background: var(--bg-canvas); }
   .stu-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stu-more-links { grid-template-columns: minmax(0, 1fr); }
   .stu-grade-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stu-grade-btns li:last-child { grid-column: 1 / -1; }
+  .stu-preview, .stu-smart { padding: var(--s-4); }
+  .stu-preview-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stu-steps > li + li::before { width: 0.75rem; }
   .stu-start, .stu-quick { width: 100%; justify-content: center; }
   .stu-chip { flex: 1 1 9rem; }
   .stu-now-main { padding: var(--s-4); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .stu-now-main, .stu-skill, .stu-door a { transition: none; }
+  .stu-now-main, .stu-skill, .stu-door a, .stu-grade-card { transition: none; }
+  .stu-door a:hover, .stu-grade-card:hover { transform: none; }
 }
 
 /* ---------- "You finished!" ---------- */

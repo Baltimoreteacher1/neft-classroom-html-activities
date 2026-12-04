@@ -94,7 +94,7 @@ export async function practicePool(ctx, { level: want = "" } = {}) {
 }
 
 /** The Jump in panel. `ctx` supplies band and prefs; returns "" when the band has no activities. */
-export async function jumpInHTML(ctx, I, { heading = true } = {}) {
+export async function jumpInHTML(ctx, I, { heading = true, extraTiles = "" } = {}) {
   const { band, rows, levels, level, atLevel, isDone } = await practicePool(ctx);
   if (!rows.length) return "";
   const early = isEarlyBand(band);
@@ -173,6 +173,7 @@ export async function jumpInHTML(ctx, I, { heading = true } = {}) {
           ${early ? html`<button type="button" class="jump-hear" data-say="${c.early[0]}" aria-label="${I.S(`Hear: ${c.early[0]}`, `Escuchar: ${c.early[0]}`)}">${icon("volume")}</button>` : ""}
         </li>`;
       })}
+      ${extraTiles}
     </ul>
     ${early ? "" : html`<p class="jump-more"><a href="${BASE}/library?grades=${band}">${I.T("Choose exact activities instead", "Elegir actividades exactas")} ${icon("arrow-right")}</a></p>`}
   </section>`;

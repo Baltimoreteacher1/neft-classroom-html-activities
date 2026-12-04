@@ -55,6 +55,24 @@ test("student start joins practice, adventures and studios, with a saved-work tr
     "/studios/language",
   );
   assert.equal(page.querySelectorAll("[data-student-place]").length, 2);
+  assert.equal(page.querySelectorAll(".stu-steps li").length, 3, "three steps: Grade, Pick, Start");
+  assert.equal(
+    page.querySelector(".stu-steps .is-current").textContent.replace(/\s+/g, " ").trim(),
+    "2 Pick",
+  );
+  assert.ok(page.querySelector("[data-student-back]"), "Back to the grade step");
+  assert.ok(page.querySelector(".crumbs"), "breadcrumb");
+  assert.ok(page.querySelectorAll(".stu-door").length >= 5, "doors");
+  assert.ok(page.querySelector("[data-student-quick]"), "one prominent Start practicing");
+  const chooser = dom(
+    (await students.render({ ...ctx, route: { view: "students", pick: "choose" } })).html,
+  );
+  assert.equal(chooser.querySelectorAll("[data-student-grade]").length, 5);
+  assert.ok(chooser.querySelector(".stu-preview"), "the grade step shows what is inside");
+  assert.equal(
+    chooser.querySelector(".stu-steps .is-current").textContent.replace(/\s+/g, " ").trim(),
+    "1 Grade",
+  );
   assert.equal(students.transferStep("Reading").href, "/language-adventures/");
   assert.equal(students.transferStep("Writing").href, "/studios/language");
   const I = makeI18n("es", "es");
@@ -335,7 +353,11 @@ test("audience doors: Student, Family, Classroom and ESOL Teacher, then search a
         const ways = [...doc.querySelectorAll(".lpa-ways > a")];
         assert.equal(ways.length, 3, "search, the district link, then the tour");
         assert.equal(ways[2].getAttribute("href"), "/tour/");
-        assert.equal(ways[2].hasAttribute("data-audience-door"), false, "the tour is not an audience");
+        assert.equal(
+          ways[2].hasAttribute("data-audience-door"),
+          false,
+          "the tour is not an audience",
+        );
         for (const img of doc.querySelectorAll(".lpa-door img"))
           assert.equal(img.getAttribute("alt"), "", "door art is decorative");
       }

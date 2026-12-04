@@ -136,6 +136,56 @@ test("every K–3 activity passes the early-band rules and has spoken Spanish di
         }
 });
 
+test("early home: one start path, a quick-jump bar to every section, and every page in exactly one group", async () => {
+  const { HOME_GROUPS } = await import("../access-practice-lab/src/views/early-hub-data.js");
+  for (const band of ["K", "1", "2-3"]) {
+    const ids = hub.extrasFor(band).map((x) => x.id);
+    const grouped = HOME_GROUPS.flatMap((g) => g.ids);
+    for (const id of ids)
+      assert.equal(
+        grouped.filter((g) => g === id).length,
+        1,
+        `${band}: ${id} is in exactly one group`,
+      );
+    const { root, draw } = ctxFor(band);
+    await draw();
+    const jumps = [...root.querySelectorAll("[data-ehub-jump]")].map((a) => a.dataset.ehubJump);
+    assert.ok(jumps.length >= 8, `${band}: quick-jump bar`);
+    for (const id of jumps) {
+      const target = root.querySelector(`#${id}`);
+      assert.ok(target, `${band}: quick-jump target #${id} exists`);
+      assert.ok(
+        target.getAttribute("tabindex") === "-1" || target.tagName === "SUMMARY",
+        `${id} can take focus when jumped to`,
+      );
+    }
+    assert.equal(root.querySelectorAll("h1").length, 1, `${band}: one h1`);
+    // Nothing the old hub listed is gone: every extra page is still linked.
+    for (const x of hub.extrasFor(band))
+      assert.ok(
+        root.querySelector(`a[href*="/${x.href || `early/${x.id}`}?grades="]`),
+        `${band}: ${x.id} still linked`,
+      );
+    // Phonics is a first-class door and a section with its own pages.
+    for (const p of ["phonics", "progression", "rhyme", "sight-words", "words"])
+      assert.ok(root.querySelector(`.ehub-group a[href*="/early/${p}?"]`), `${band}: ${p}`);
+    assert.ok(root.querySelector(".ehub-door.is-phonics a"), `${band}: Phonics door in Start here`);
+    assert.ok(
+      root.querySelector(".ehub-start .jump-mixed [data-jump-set]"),
+      `${band}: Play a mix starts a set`,
+    );
+    assert.ok(
+      root.querySelector("[data-early-welcome]") && root.querySelector(".ehub-hear[data-say]"),
+      `${band}: spoken audio kept`,
+    );
+    assert.equal(
+      root.querySelectorAll(".ehub-prog-tiles li").length,
+      5,
+      `${band}: My progress tiles`,
+    );
+  }
+});
+
 test("early home: band switch offers only supported early bands, audio-first setting, skills and extras", async () => {
   const { root, draw, click, ctx } = ctxFor("K");
   await draw();

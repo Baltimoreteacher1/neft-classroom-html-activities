@@ -487,6 +487,7 @@ function renderMouthShapeSvg(shape) {
 
 export async function render(ctx = {}) {
   await ensureStylesheet("science-of-reading.css");
+  if (ctx.route?.id === "path" || ctx.route?.id === "lesson") await ensureStylesheet("phonics-studio.css");
   if (ctx.route?.id === "path") return readingPathHTML(ctx);
   if (ctx.route?.id === "lesson") return readingLessonHTML(ctx, ctx.route.lessonId) || readingPathHTML(ctx);
   const currentTab = state.tab;

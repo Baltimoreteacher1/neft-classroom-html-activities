@@ -62,6 +62,18 @@ export const LAB_SEO = {
     description:
       "Hear the word and its sounds. Tap the tiles in order to build it. Every word you build grows a plant. Fill the garden to win.",
   },
+  "/early/progression": {
+    title: "Phonics Word-Builder",
+    h1: "Phonics Word-Builder",
+    description:
+      "Build words block by block through three levels: short vowels, digraphs and blends, silent e and vowel teams. Hear every sound, no timers.",
+  },
+  "/early/swap": {
+    title: "Sound Swap",
+    h1: "Sound Swap",
+    description:
+      "Change one sound to make a new word: hat, cat, cap, map, mop. Hear the new word, tap the sound that changes, then pick the block that fits.",
+  },
   "/early/rhyme": {
     title: "Rhyme & Rhythm Pond",
     h1: "Rhyme & Rhythm Pond",
