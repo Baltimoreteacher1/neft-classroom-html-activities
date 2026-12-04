@@ -48,7 +48,7 @@ import { workbenchHTML, onWorkbenchInput, onWorkbenchClick, refreshWorkbench } f
  * the first 12 hex of the file's sha256 (tools/access-writing-plus.test.mjs fails when it is stale), so a returning
  * learner never gets new markup with an old cached sheet.
  */
-export const WRITE_STYLES_VERSION = "a462926d3dd0";
+export const WRITE_STYLES_VERSION = "97db2b074c8f";
 let sheet = null;
 function ensureStyles() {
   if (typeof document === "undefined") return Promise.resolve();
@@ -216,7 +216,6 @@ async function chooserHTML(ctx, index, entries) {
       why,
     });
   };
-  const next = recs[0];
   const revisionTasks = tasks.filter((task) => {
     const work = S.studio.writing[task.id];
     return !task.transfer && (work?.stage !== "independent" || work.versions?.length);
@@ -233,15 +232,14 @@ async function chooserHTML(ctx, index, entries) {
       domain: "d-writing",
       eyebrow: I.T(`Grades ${ctx.band.replace("-", "–")} · ${tasks.length} writing tasks`, `${bandEs(ctx.band)} · ${tasks.length} tareas de escritura`),
       title: I.T("Writing Lab", "Laboratorio de escritura"),
-      lead: I.T("Read, plan and write. Get feedback that helps, then make your writing even better. We keep your first draft so you can see how much you grow.", "Lee, planea y escribe. Recibe comentarios que ayudan y mejora tu escritura. Guardamos tu primer borrador para que veas cuánto creces."),
+      lead: I.T("Choose a topic, use sources if they help, then draft and revise at your own pace.", "Elige un tema, consulta las fuentes que te sirvan y escribe y revisa a tu ritmo."),
       art: `${ART}/domain-writing.svg`,
       loop: [I.T("Read", "Leer"), I.T("Plan", "Planear"), I.T("Write", "Escribir"), I.T("Feedback", "Comentarios"), I.T("Revise", "Revisar")],
-      cta: html`<div class="hero-actions">${next ? html`<a class="btn btn-primary btn-big btn-next" href="${BASE}/write/${next.task.id}?grades=${ctx.band}"><span class="btn-kicker">${I.T("Try next", "Prueba la siguiente")}</span><span class="next-title">${next.task.title}</span>${icon("arrow-right")}</a>` : ""}<a class="btn" href="${BASE}/write?tab=portfolio&grades=${ctx.band}">${icon("bookmark")} ${I.T("My writing portfolio", "Mi portafolio de escritura")}</a></div>`,
+      cta: html`<div class="hero-actions"><a class="btn btn-primary btn-big" href="#wrt-task-list">${icon("search")} ${I.T("Find a writing task", "Buscar una tarea de escritura")}</a><a class="btn" href="${BASE}/write?tab=portfolio&grades=${ctx.band}">${icon("bookmark")} ${I.T("My writing portfolio", "Mi portafolio de escritura")}</a></div>`,
     })}
-    ${!isEarlyBand(ctx.band) ? deskInviteHTML(I, ctx, "write") : ""}
     ${
       tasks.length
-        ? html`${teacherChooserHTML(I, ctx, tasks)}${myWritingHTML(I, ctx, tasks, S.studio)}${!isEarlyBand(ctx.band) && reviseTask ? html`<section class="wrt-revision-invite panel"><div><p class="eyebrow">${I.T("Try a writer’s move", "Prueba una estrategia de escritor")}</p><h2>${I.T("Make one sentence clearer", "Haz más clara una oración")}</h2><p>${I.T("Choose a sentence from your draft. Add a detail, explain why, connect ideas or choose precise words. Compare your versions before you apply the change.", "Elige una oración de tu borrador. Añade un detalle, explica por qué, conecta ideas o elige palabras precisas. Compara tus versiones antes de aplicar el cambio.")}</p></div><a class="btn btn-primary" href="${BASE}/write/${reviseTask.id}?grades=${ctx.band}#wrt-workbench">${I.T("Open the sentence workbench", "Abrir el taller de oraciones")}${icon("arrow-right")}</a></section>` : ""}${extrasRowHTML(I, ctx, tasks, S.studio)}${badgesHTML(I, S.studio, [...full.values()])}${filterBarHTML(I, tasks, anyStarted)}${jumpNavHTML(forms.map((f) => [`wrt-${f}`, formName(f)]), I.S("Jump to a kind of writing task", "Ir a un tipo de tarea de escritura"))}
+        ? html`${myWritingHTML(I, ctx, tasks, S.studio)}<section class="wrt-task-browser" id="wrt-task-list" aria-labelledby="wrt-task-list-title"><header class="wrt-task-browser-head"><p class="eyebrow">${icon("search")} ${I.T("Find your next piece", "Encuentra tu próximo texto")}</p><h2 id="wrt-task-list-title">${I.T("Choose a writing task", "Elige una tarea de escritura")}</h2><p>${I.T("Browse by type, or filter by subject and purpose.", "Explora por tipo o filtra por materia y propósito.")}</p></header>${filterBarHTML(I, tasks, anyStarted)}${jumpNavHTML(forms.map((f) => [`wrt-${f}`, formName(f)]), I.S("Jump to a kind of writing task", "Ir a un tipo de tarea de escritura"))}
           ${
             recs.length
               ? html`<section class="task-group is-next" aria-labelledby="wrt-next-h">
@@ -256,7 +254,7 @@ async function chooserHTML(ctx, index, entries) {
                 <header><h2 id="wrt-${f}-h">${icon(formIcon(f))} ${formName(f)}</h2><p class="fine">${FORM_META[f] ? I.T(FORM_META[f][1], FORM_META[f][2]) : ""}</p></header>
                 <div class="task-grid">${tasks.filter((t) => t.form === f).map((t) => card(t))}</div>
               </section>`,
-          )}`
+          )}</section>${extrasRowHTML(I, ctx, tasks, S.studio)}${!isEarlyBand(ctx.band) && reviseTask ? html`<section class="wrt-revision-invite panel"><div><p class="eyebrow">${I.T("Try a writer’s move", "Prueba una estrategia de escritor")}</p><h2>${I.T("Make one sentence clearer", "Haz más clara una oración")}</h2><p>${I.T("Choose a sentence from your draft. Add a detail, explain why, connect ideas or choose precise words. Compare your versions before you apply the change.", "Elige una oración de tu borrador. Añade un detalle, explica por qué, conecta ideas o elige palabras precisas. Compara tus versiones antes de aplicar el cambio.")}</p></div><a class="btn btn-primary" href="${BASE}/write/${reviseTask.id}?grades=${ctx.band}#wrt-workbench">${I.T("Open the sentence workbench", "Abrir el taller de oraciones")}${icon("arrow-right")}</a></section>` : ""}${!isEarlyBand(ctx.band) ? deskInviteHTML(I, ctx, "write") : ""}${teacherChooserHTML(I, ctx, tasks)}${badgesHTML(I, S.studio, [...full.values()])}`
         : html`<section class="panel empty-state"><img src="${ART}/empty.svg" alt="" width="480" height="300" /><h2>${I.T("No writing tasks for this grade band yet", "Aún no hay tareas de escritura para este grupo de grados")}</h2><p>${I.T("Switch grade band from the menu, or open the quick Writing practice room.", "Cambia el grupo de grados desde el menú, o abre la sala rápida de práctica de escribir.")}</p><a class="btn" href="${BASE}/Writing/A?grades=${ctx.band}">${I.T("Writing practice room", "Sala de práctica de escribir")}</a></section>`
     }
     <p class="no-print"><a class="btn" href="${BASE}/printables/studio-writing" target="_blank" rel="noopener">${icon("print")} ${I.T("Print writing task cards", "Imprimir tarjetas de tareas de escritura")}</a></p>
@@ -433,18 +431,18 @@ export async function render(ctx) {
         [I.S("Lab", "Laboratorio"), `${BASE}/?grades=${ctx.band}`],
         [I.S("Writing", "Escritura"), null],
       ])}
-      <section class="d-writing" aria-labelledby="writingChoiceTitle">
+      <section class="d-writing wrt-space-picker" aria-labelledby="writingChoiceTitle">
         <header class="wrt-entry-head">
-          <p class="eyebrow">${icon("writing")} ${I.T("Writing", "Escritura")}</p>
-          <h1 id="writingChoiceTitle" tabindex="-1">${I.T("Choose a writing space", "Elige un espacio de escritura")}</h1>
-          <p class="lead">${I.T("Choose the kind of writing practice you want today.", "Elige el tipo de práctica de escritura que quieres hacer hoy.")}</p>
+          <p class="eyebrow">${icon("writing")} ${I.T("Writing practice", "Práctica de escritura")}</p>
+          <h1 id="writingChoiceTitle" tabindex="-1">${I.T("What would you like to work on?", "¿En qué te gustaría trabajar?")}</h1>
+          <p class="lead">${I.T("Build a strong sentence, or plan and revise a longer piece.", "Fortalece una oración o planea y revisa un texto más largo.")}</p>
         </header>
         <div class="task-grid wrt-entry-choices" role="group" aria-label="${I.S("Writing options", "Opciones de escritura")}">
           <article class="card">
-            <p class="eyebrow">${icon("writing")} ${I.T("The Writing Revolution", "The Writing Revolution")}</p>
-            <h2>TWR</h2>
-            <p>${I.T("Learn a sentence strategy, practice it, then write.", "Aprende una estrategia para escribir oraciones, practícala y luego escribe.")}</p>
-            <a class="btn btn-primary btn-big" href="${BASE}/twr?grades=${ctx.band}">${I.T("Open TWR", "Abrir TWR")} ${icon("arrow-right")}</a>
+            <p class="eyebrow">${icon("writing")} ${I.T("Sentence practice", "Práctica de oraciones")}</p>
+            <h2>The Writing Revolution</h2>
+            <p>${I.T("Practice one clear sentence strategy at a time.", "Practica una estrategia para escribir oraciones claras, paso a paso.")}</p>
+            <a class="btn btn-primary btn-big" href="${BASE}/twr?grades=${ctx.band}">${I.T("Open sentence practice", "Abrir la práctica de oraciones")} ${icon("arrow-right")}</a>
           </article>
           <article class="card">
             <p class="eyebrow">${icon("writing")} ${I.T("Plan, draft and revise", "Planea, escribe y revisa")}</p>

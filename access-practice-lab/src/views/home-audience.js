@@ -170,15 +170,11 @@ export function audienceHeadHTML(I) {
           >${I.T("English for school · Grades K–8", "Inglés para la escuela · K–8")}
         </p>
         <h1 id="homeTitle" class="atlas-display" tabindex="-1">
-          ${I.T("Clear, helpful English practice", "Práctica clara y útil de inglés")} <em>${I.T("for every grade.", "para todos los grados.")}</em>
+          ${I.T("Where would you like to begin?", "¿Por dónde te gustaría empezar?")}
         </h1>
         <p class="lpa-lead atlas-lede">
-          ${I.T("Practice listening, reading, speaking, and writing at your grade level.", "Practica escuchar, leer, hablar y escribir a tu nivel.")}
+          ${I.T("Practice English for school. Choose the role that fits you and we’ll point you to the right place.", "Practica inglés para la escuela. Elige la opción que mejor te describe y te mostraremos por dónde empezar.")}
         </p>
-        <p class="lpa-actions">
-          <a class="lpa-cta" href="#lphFront">${I.T("Choose your grade", "Elige tu grado")}${icon("arrow-right")}</a>
-        </p>
-        ${skillLegendHTML(I)}
       </div>
       <div class="lpa-scene" aria-hidden="true">
         <img class="lpa-current" src="${BASE}/pictures/atlas/language-current.svg" alt="" decoding="async" fetchpriority="high" />
@@ -186,12 +182,11 @@ export function audienceHeadHTML(I) {
     </div>`;
 }
 
-/** The audience section: the Harbor hero with the page's one h1, the continue row, four doors (one large, three companions) and the search door. */
+/** The audience section leads with the four role doors. Search, district and return links follow them. */
 export function audienceHTML(I, { grades = "", shortcuts = [] } = {}) {
   const q = grades ? `?grades=${grades}` : "";
   return html`<section class="lpa" aria-labelledby="homeTitle">
     ${audienceHeadHTML(I)}
-    ${shortcutsRowHTML(I, shortcuts)}
     <ul class="lpa-doors" role="list">
       ${AUDIENCE_DOORS.map(
         (d, i) =>
@@ -215,6 +210,8 @@ export function audienceHTML(I, { grades = "", shortcuts = [] } = {}) {
           </li>`,
       )}
     </ul>
+    <div class="lpa-skill-legend">${skillLegendHTML(I)}</div>
+    ${shortcutsRowHTML(I, shortcuts)}
     <div class="lpa-ways">
       <a class="lpa-search" data-audience-door="search" href="${BASE}/search${q}"
         >${icon("search")}<span

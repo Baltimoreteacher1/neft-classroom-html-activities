@@ -326,6 +326,20 @@ test("audience doors: Student, Family, Classroom and ESOL Teacher, then search a
         dom((await home.render(ctxFor("6-8", "en", {}, ""))).html),
       ]) {
         const doors = [...doc.querySelectorAll(".lpa-doors .lpa-door")];
+        assert.match(
+          doc.getElementById("homeTitle").textContent,
+          /Where would you like to begin\?/,
+        );
+        assert.ok(
+          doc.body.innerHTML.indexOf('class="lpa-doors"') <
+            doc.body.innerHTML.indexOf('id="lphFront"'),
+          "the four role doors appear before the grade chooser",
+        );
+        assert.equal(
+          doc.querySelector('.lpa-hero a[href="#lphFront"]'),
+          null,
+          "the hero does not send visitors to grade selection",
+        );
         assert.deepEqual(
           doors.map((a) => a.querySelector("strong").textContent.trim()),
           [

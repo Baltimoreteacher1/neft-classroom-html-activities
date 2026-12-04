@@ -3,6 +3,99 @@
 /* ── Writing Studio: my writing, find a task, self-check, insert chips, teacher notes ─────────────
    Counts and the writer's own checks only; nothing here is a score. 44px targets, token colours,
    transitions stop under prefers-reduced-motion (ds.css). */
+
+/* Clear route choices and task discovery across Writing Lab entry pages. */
+.wrt-space-picker {
+  max-width: 72rem;
+  margin-inline: auto;
+}
+.wrt-space-picker .wrt-entry-head {
+  max-width: 48rem;
+  margin: 0 auto var(--s-4);
+  text-align: center;
+}
+.wrt-entry-choices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+.wrt-entry-choices > .card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  min-height: 17rem;
+  padding: clamp(1.25rem, 2.2vw, 2rem);
+  border: 1px solid var(--line-strong);
+  border-top: 5px solid var(--room);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.wrt-entry-choices > .card:nth-child(2) {
+  background: color-mix(in srgb, var(--room) 5%, var(--surface));
+}
+.wrt-entry-choices .eyebrow,
+.wrt-entry-choices h2,
+.wrt-entry-choices p {
+  margin-block: 0;
+}
+.wrt-entry-choices h2 {
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
+  line-height: 1.2;
+}
+.wrt-entry-choices .btn {
+  margin-top: auto;
+}
+.wrt-task-browser {
+  margin-block: var(--s-5);
+}
+.wrt-task-browser-head {
+  max-width: 48rem;
+  margin-bottom: var(--s-3);
+}
+.wrt-task-browser-head .eyebrow {
+  margin: 0 0 var(--s-1);
+}
+.wrt-task-browser-head h2 {
+  margin: 0;
+  color: var(--room-ink);
+  font-size: clamp(1.6rem, 1.2rem + 1.25vw, 2.15rem);
+  line-height: 1.15;
+}
+.wrt-task-browser-head > p:last-child {
+  margin: var(--s-1) 0 0;
+  color: var(--ink-2);
+}
+.wrt-task-browser .find-task {
+  border-color: color-mix(in srgb, var(--room) 28%, var(--line));
+  box-shadow: var(--paper-step);
+}
+.wrt-task-browser .studio-jump {
+  margin-block: var(--s-3) var(--s-4);
+}
+.wrt-task-browser .task-group {
+  scroll-margin-top: 5rem;
+}
+.write-studio .act-head {
+  box-shadow: var(--paper-step);
+}
+.write-studio .act-head h1 {
+  max-width: 24ch;
+  font-size: clamp(1.75rem, 1.4rem + 2vw, 2.75rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+@media (max-width: 700px) {
+  .wrt-entry-choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wrt-entry-choices > .card {
+    min-height: 0;
+  }
+  .wrt-task-browser .find-task {
+    padding: var(--s-3);
+  }
+}
 .writer-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

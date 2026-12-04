@@ -636,7 +636,7 @@ body:has(.lpa-bleed) {
 /* ── hero ─────────────────────────────────────────────────────────────────────────────────────────────────── */
 .lpa {
   display: grid;
-  gap: var(--s-5);
+  gap: var(--s-4);
   /* the hero starts under the header: cancel .lab-main's top padding */
   margin: calc(-1 * clamp(2rem, 3vw, 3rem)) 0 var(--s-6);
 }
@@ -645,9 +645,9 @@ body:has(.lpa-bleed) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: var(--s-5) clamp(1.5rem, 4vw, 3.5rem);
-  margin-bottom: clamp(0.5rem, 2vw, 1.5rem);
-  padding: clamp(2.25rem, 6vw, 4.25rem) 0 clamp(3.25rem, 7vw, 5.5rem);
+  gap: var(--s-4) clamp(1.5rem, 4vw, 3.5rem);
+  margin-bottom: 0;
+  padding: clamp(1.25rem, 2.8vw, 2rem) 0 clamp(2.25rem, 4vw, 3rem);
 }
 .lpa-hero::before {
   background:
@@ -672,13 +672,14 @@ body:has(.lpa-bleed) {
   z-index: 1;
 }
 .lpa-eyebrow {
-  margin: 0 0 var(--s-4);
+  margin: 0 0 var(--s-2);
   --on-dark-room: var(--on-dark-muted);
 }
 .lpa-head h1 {
   margin: 0;
-  max-inline-size: 13em;
-  font-size: clamp(2.3rem, 1.3rem + 3.4vw, 4rem);
+  max-inline-size: 15em;
+  font-size: clamp(2.2rem, 1.35rem + 2.8vw, 3.5rem);
+  line-height: 1.06;
   color: var(--on-dark);
 }
 .lpa-head h1 em {
@@ -686,7 +687,7 @@ body:has(.lpa-bleed) {
   color: var(--on-dark-write);
 }
 .lpa-lead {
-  margin: var(--s-4) 0 0;
+  margin: var(--s-2) 0 0;
   max-inline-size: 34em;
   color: var(--on-dark-muted);
 }
@@ -726,7 +727,7 @@ body:has(.lpa-bleed) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-2);
-  margin: var(--s-5) 0 0;
+  margin: var(--s-3) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -744,6 +745,7 @@ body:has(.lpa-bleed) {
   z-index: 1;
   inline-size: 100%;
   aspect-ratio: 1200 / 520;
+  max-block-size: 14rem;
   overflow: hidden;
   border-radius: 16px;
   background: var(--harbor-700) center / cover no-repeat url("/access-practice-lab/pictures/atlas/scene-home.svg");
@@ -1100,6 +1102,49 @@ body:has(.lpa-bleed) {
   }
   .lpa-ways > .lpa-search {
     flex: 1 1 100%;
+  }
+}
+@media (max-width: 640px) {
+  .lpa-scene {
+    display: none;
+  }
+  .lpa-hero {
+    padding-block: 1rem 1.4rem;
+  }
+  .lpa-hero::after {
+    display: none;
+  }
+  .lpa-doors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-2);
+  }
+  .lpa-door {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .lpa-door-art {
+    display: none;
+  }
+  .lpa-door-text {
+    align-content: start;
+    gap: 0.2rem;
+    padding: 0.75rem 2.5rem 0.75rem 0.85rem;
+  }
+  .lpa-door-text strong {
+    font-size: 1rem;
+  }
+  .lpa-door-text > span {
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  .lpa-door-go {
+    inset-inline-end: 0.6rem;
+    inset-block-end: 0.65rem;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+  }
+  .lpa-skill-legend {
+    grid-row: 3;
   }
 }
 @media (prefers-reduced-motion: reduce) {
