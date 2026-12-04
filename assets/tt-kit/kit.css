@@ -1,0 +1,315 @@
+/* Teacher-tools kit styles (assets/tt-kit/kit.css): shared tokens and parts so every tool looks and behaves alike.
+   Tools adopt it with <link rel="stylesheet" href="/assets/tt-kit/kit.css"> and use the tt-* classes below. */
+:root {
+  --tt-ink: #17233a;
+  --tt-ink-2: #44546a;
+  --tt-line: #d5dde6;
+  --tt-bg: #f5f7fa;
+  --tt-surface: #fff;
+  --tt-brand: #0f5c63;
+  --tt-brand-deep: #0a4348;
+  --tt-brand-soft: #e3f2f1;
+  --tt-warn: #8a4b00;
+  --tt-warn-soft: #fff3df;
+  --tt-bad: #a3262e;
+  --tt-bad-soft: #fde8ea;
+  --tt-good: #1d6b3f;
+  --tt-good-soft: #e4f4ea;
+  --tt-focus: #1a56c4;
+  --tt-radius: 12px;
+  --tt-shadow: 0 1px 2px rgba(20, 35, 58, 0.06), 0 6px 18px rgba(20, 35, 58, 0.07);
+  --tt-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.tt-page {
+  margin: 0;
+  background: var(--tt-bg);
+  color: var(--tt-ink);
+  font: 16px/1.5 var(--tt-font);
+}
+.tt-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.25rem clamp(0.75rem, 3vw, 1.5rem) 5rem;
+}
+.tt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin: 0 0 1rem;
+}
+.tt-head h1 {
+  margin: 0;
+  font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem);
+  line-height: 1.15;
+}
+.tt-head p {
+  margin: 0.25rem 0 0;
+  max-width: 60ch;
+  color: var(--tt-ink-2);
+}
+.tt-card {
+  background: var(--tt-surface);
+  border: 1px solid var(--tt-line);
+  border-radius: var(--tt-radius);
+  padding: 1rem 1.1rem;
+  box-shadow: var(--tt-shadow);
+}
+.tt-card + .tt-card {
+  margin-top: 1rem;
+}
+.tt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--tt-line);
+  border-radius: 10px;
+  background: var(--tt-surface);
+  color: var(--tt-ink);
+  font: 600 0.95rem/1 var(--tt-font);
+  cursor: pointer;
+  text-decoration: none;
+}
+.tt-btn:hover {
+  border-color: var(--tt-brand);
+}
+.tt-btn.is-primary {
+  background: var(--tt-brand);
+  border-color: var(--tt-brand);
+  color: #fff;
+}
+.tt-btn.is-primary:hover {
+  background: var(--tt-brand-deep);
+}
+.tt-btn.is-quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--tt-brand-deep);
+}
+.tt-btn.is-danger {
+  color: var(--tt-bad);
+}
+.tt-btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.tt-btn:focus-visible,
+.tt-field:focus-visible,
+.tt-chip:focus-visible {
+  outline: 3px solid var(--tt-focus);
+  outline-offset: 2px;
+}
+.tt-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #9fb0c2;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--tt-ink);
+  font: inherit;
+}
+textarea.tt-field {
+  min-height: 7rem;
+  resize: vertical;
+}
+.tt-label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.tt-label small {
+  color: var(--tt-ink-2);
+  font-weight: 400;
+}
+.tt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tt-chip {
+  min-height: 36px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--tt-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tt-ink);
+  font: 600 0.88rem var(--tt-font);
+  cursor: pointer;
+}
+.tt-chip[aria-pressed="true"] {
+  border-color: var(--tt-brand-deep);
+  background: var(--tt-brand-soft);
+  color: var(--tt-brand-deep);
+}
+.tt-pill {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--tt-brand-soft);
+  color: var(--tt-brand-deep);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.tt-pill.is-warn {
+  background: var(--tt-warn-soft);
+  color: var(--tt-warn);
+}
+.tt-pill.is-bad {
+  background: var(--tt-bad-soft);
+  color: var(--tt-bad);
+}
+.tt-pill.is-good {
+  background: var(--tt-good-soft);
+  color: var(--tt-good);
+}
+.tt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+.tt-table th,
+.tt-table td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--tt-line);
+  text-align: left;
+  vertical-align: top;
+}
+.tt-table th {
+  background: #eef2f6;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+}
+.tt-empty {
+  padding: 1.5rem 1rem;
+  border: 1px dashed #9fb0c2;
+  border-radius: var(--tt-radius);
+  color: var(--tt-ink-2);
+  text-align: center;
+}
+.tt-note {
+  margin: 0;
+  color: var(--tt-ink-2);
+  font-size: 0.88rem;
+}
+.tt-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Floating dock + dialog (shell.js) */
+#tt-dock {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 50;
+  display: flex;
+  gap: 0.5rem;
+}
+#tt-dock .tt-btn {
+  box-shadow: var(--tt-shadow);
+}
+.tt-dialog {
+  width: min(44rem, calc(100vw - 1.5rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: 1px solid var(--tt-line);
+  border-radius: 16px;
+  background: var(--tt-surface);
+  color: var(--tt-ink);
+  box-shadow: 0 20px 60px rgba(10, 20, 40, 0.35);
+}
+.tt-dialog::backdrop {
+  background: rgba(10, 20, 40, 0.45);
+}
+.tt-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--tt-line);
+}
+.tt-dialog-head h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.tt-dialog-body {
+  display: grid;
+  gap: 0.9rem;
+  max-height: calc(100vh - 9rem);
+  padding: 1rem;
+  overflow: auto;
+}
+.tt-tabs {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.5rem 1rem 0;
+}
+.tt-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 5rem;
+  z-index: 60;
+  max-width: min(32rem, calc(100vw - 2rem));
+  padding: 0.65rem 1rem;
+  border-radius: 10px;
+  background: #17233a;
+  color: #fff;
+  font-size: 0.92rem;
+  transform: translateX(-50%);
+}
+.tt-jump-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tt-jump-list a {
+  display: block;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--tt-line);
+  border-radius: 10px;
+  color: var(--tt-ink);
+  text-decoration: none;
+}
+.tt-jump-list a:hover,
+.tt-jump-list a:focus-visible {
+  border-color: var(--tt-brand);
+  background: var(--tt-brand-soft);
+  outline: none;
+}
+.tt-jump-list small {
+  display: block;
+  color: var(--tt-ink-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+@media print {
+  #tt-dock,
+  .tt-toast,
+  .tt-dialog,
+  .tt-noprint {
+    display: none !important;
+  }
+  .tt-card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
