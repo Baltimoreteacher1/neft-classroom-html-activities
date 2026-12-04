@@ -60,7 +60,7 @@ export function langBar(idPrefix) {
 }
 
 export function gradeCardGrid(grades, idPrefix) {
-  return html`<section class="fr-grade-strip no-print" aria-labelledby="${idPrefix}-grade-h">
+  return html`<section class="fr-grade-strip no-print" aria-labelledby="${idPrefix}-grade-h" data-luma-target="fr-grade">
     <div class="fr-strip-head">
       <div>
         <p class="fr-step-tag">${bi("Step 1", "Paso 1")}</p>
@@ -211,7 +211,7 @@ export function familyResourcesPage(data) {
         <h2 id="fr-shelf-h">${bi("Pick what you need today", "Elija lo que necesita hoy")}</h2>
       </div>
     </div>
-    <div class="fr-shelf-tabs" role="tablist" aria-label="Family resource categories">
+    <div class="fr-shelf-tabs" role="tablist" data-luma-target="fr-tabs" aria-label="Family resource categories">
       <button type="button" role="tab" class="fr-shelf-tab" id="tab-learn" aria-controls="panel-learn" aria-selected="true" data-fr-shelf-btn="learn">
         <span class="fr-tab-num" aria-hidden="true">01</span>
         <strong>${bi("What My Child Learns", "Qué aprende mi hijo(a)")}</strong>
@@ -222,12 +222,12 @@ export function familyResourcesPage(data) {
         <strong>${bi("10-Min Home Helpers", "Ayudas de 10 min")}</strong>
         <span class="fr-tab-sub">${bi("Interactive routine & reading", "Rutina interactiva y lectura")}</span>
       </button>
-      <button type="button" role="tab" class="fr-shelf-tab" id="tab-messages" aria-controls="panel-messages" aria-selected="false" data-fr-shelf-btn="messages">
+      <button type="button" role="tab" class="fr-shelf-tab" id="tab-messages" data-luma-target="fr-messages" aria-controls="panel-messages" aria-selected="false" data-fr-shelf-btn="messages">
         <span class="fr-tab-num" aria-hidden="true">03</span>
         <strong>${bi("Message the Teacher", "Mensajes al maestro")}</strong>
         <span class="fr-tab-sub">${bi("Auto-filled templates to copy", "Plantillas listas para copiar")}</span>
       </button>
-      <button type="button" role="tab" class="fr-shelf-tab" id="tab-rights" aria-controls="panel-rights" aria-selected="false" data-fr-shelf-btn="rights">
+      <button type="button" role="tab" class="fr-shelf-tab" id="tab-rights" data-luma-target="fr-rights" aria-controls="panel-rights" aria-selected="false" data-fr-shelf-btn="rights">
         <span class="fr-tab-num" aria-hidden="true">04</span>
         <strong>${bi("School Terms & Rights", "Términos y derechos")}</strong>
         <span class="fr-tab-sub">${bi("Plain glossary & free interpreter", "Glosario e intérprete gratis")}</span>
@@ -462,7 +462,7 @@ export function familyResourcesPage(data) {
 
   <section class="fr-practice-band" aria-labelledby="fr-practice-h">
     <div>
-      <h2 id="fr-practice-h">${bi("Free 5-minute practice you can do together", "Práctica gratuita de 5 minutos para hacer juntos")}</h2>
+      <h2 id="fr-practice-h" data-luma-target="fr-practice">${bi("Free 5-minute practice you can do together", "Práctica gratuita de 5 minutos para hacer juntos")}</h2>
       <p>${bi("No accounts, no logins, no timers — just calm practice matched to your child's grade.", "Sin cuentas, sin contraseñas, sin cronómetros: solo práctica tranquila para el grado de su hijo o hija.")}</p>
     </div>
     <div class="fr-btn-row">

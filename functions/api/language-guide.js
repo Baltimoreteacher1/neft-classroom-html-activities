@@ -21,13 +21,17 @@
  * Log (Joel, 2026-11-11): the question, with names, emails and phone numbers replaced, plus page, step, grade choice,
  * language, whether the model answered and the time, is kept 90 days in PLAN_DOCS under lp-guide-q:<date>:<id>.
  * Nothing else (no IP, no history, no answer). Read back by GET /api/language-guide/questions (teacher key).
+ *
+ * page "luma": Luma, the family guide (lp/assets/luma). Same caps, log and providers; its own persona and family
+ * facts (functions/_lib/luma-guide.js), and the question is redacted and screened for sensitive topics on the server.
  * ============================================================================= */
 import { GUIDE_RULES, guideContext } from "../../access-practice-lab/src/intro/guide-knowledge.js";
 import { badRequest, handler, json } from "../_lib/http.js";
+import { lumaHistory, lumaReply, lumaSystem, lumaTurn } from "../_lib/luma-guide.js";
 import { callModel } from "../_lib/model-call.js";
 import { limitedResponse, logQuestion, overCap } from "./language-guide/guard.js";
 
-const PAGES = new Set(["tour", "start", "family", "site-guide"]);
+const PAGES = new Set(["tour", "start", "family", "site-guide", "luma"]);
 const PICKS = new Set(["K", "1", "2-3", "4-5", "6-8"]);
 const clip = (v, n) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
 
@@ -36,37 +40,50 @@ export const onRequest = handler({
   rateLimit: { max: 12, windowMs: 60_000 },
   maxBodyBytes: 16_000,
   async handle({ request, env, body, waitUntil }) {
-    const question = clip(body?.question, 400);
-    if (question.length < 2) return badRequest("question is required");
     const page = PAGES.has(body?.page) ? body.page : "tour";
+    // Luma (lp/assets/luma, the family guide) redacts on the server too and refuses sensitive topics before any
+    // model call; its question then flows through the same caps as Mr. Neft's but is never written to the question
+    // log (Luma promises families that nothing they type is kept).
+    const luma = page === "luma" ? lumaTurn(body?.question) : null;
+    if (luma?.refuse) return { ok: true, answer: luma.refuse, source: "reviewed" };
+    const question = luma ? luma.question : clip(body?.question, 400);
+    if (question.length < 2) return badRequest("question is required");
     const pick = PICKS.has(body?.grades) ? body.grades : "6-8";
     const lang = body?.lang === "es" ? "es" : "en";
-    const step = clip(body?.step, 60);
-    const history = (Array.isArray(body?.history) ? body.history : [])
-      .slice(-3)
-      .map((t) => ({ q: clip(t?.q, 400), a: clip(t?.a, 700) }))
-      .filter((t) => t.q && t.a);
+    const step = luma ? "" : clip(body?.step, 60);
+    const history = luma
+      ? lumaHistory(body?.history).map((q) => ({ q, a: "" }))
+      : (Array.isArray(body?.history) ? body.history : [])
+          .slice(-3)
+          .map((t) => ({ q: clip(t?.q, 400), a: clip(t?.a, 700) }))
+          .filter((t) => t.q && t.a);
 
-    const system = `${GUIDE_RULES}\n\nFACTS:\n${guideContext({ pick, page, step })}`;
+    const facts = guideContext({ pick, page, step });
+    const system = luma ? lumaSystem(facts) : `${GUIDE_RULES}\n\nFACTS:\n${facts}`;
     const earlier = history
-      .map((t) => `Earlier question: ${t.q}\nYour earlier answer: ${t.a}`)
+      .map((t) =>
+        t.a ? `Earlier question: ${t.q}\nYour earlier answer: ${t.a}` : `Earlier question: ${t.q}`,
+      )
       .join("\n\n");
     const user = `${earlier ? `${earlier}\n\n` : ""}Language: ${lang}\nQuestion: ${question}`;
 
     if (await overCap(request)) return limitedResponse();
 
     const reply = await callModel(env, { system, user, maxTokens: 320, allowGemini: true });
-    const logged = logQuestion(env, {
-      question,
-      page,
-      step,
-      grades: PICKS.has(body?.grades) ? body.grades : "",
-      lang,
-      answered: Boolean(reply),
-    });
-    if (typeof waitUntil === "function") waitUntil(logged);
-    else await logged;
+    if (!luma) {
+      const logged = logQuestion(env, {
+        question,
+        page,
+        step,
+        grades: PICKS.has(body?.grades) ? body.grades : "",
+        lang,
+        answered: Boolean(reply),
+      });
+      if (typeof waitUntil === "function") waitUntil(logged);
+      else await logged;
+    }
     if (!reply) return json({ ok: false, offline: true }, 503);
-    return { ok: true, answer: reply.text.slice(0, 1200), source: reply.source };
+    const answer = luma ? lumaReply(reply.text) : reply.text;
+    return { ok: true, answer: answer.slice(0, 1200), source: reply.source };
   },
 });

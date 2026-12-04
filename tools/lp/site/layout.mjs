@@ -64,7 +64,7 @@ function header(navKey, languages) {
       <ul>${NAV.map((n) => raw(`<li><a href="${n.href}"${n.key === navKey ? ' aria-current="true"' : ""} data-i18n="${n.i18n}">${esc(n.label)}</a></li>`))}<li class="nav-search"><a href="/search/" data-i18n="header.search">Search</a></li></ul>
     </nav>
     <div class="header-tools">
-      <a class="icon-btn search-btn" href="/search/" aria-label="Search" data-i18n-label="header.search">${raw(icon("search"))}</a>
+      <a class="icon-btn search-btn" href="/search/" data-luma-target="header-search" aria-label="Search" data-i18n-label="header.search">${raw(icon("search"))}</a>
       <button class="icon-btn" type="button" data-a11y-open aria-haspopup="dialog">${raw(icon("settings"))}<span class="label" data-i18n="header.display">Display</span></button>
       ${langPicker(languages)}
       <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu aria-label="Menu" data-i18n-label="header.menu">${raw(icon("menu"))}</button>
@@ -167,7 +167,7 @@ function footer() {
 
 /**
  * Render a full page.
- * page: { path, title, description, navKey, crumbs, body, assets: {css, profile, profileCss, site}, scripts: [src], data: {id: obj},
+ * page: { path, title, description, navKey, crumbs, body, assets: {css, profile, profileCss, site}, scripts: [src], styles: [href], data: {id: obj},
  *         bodyClass, jsonld, speaking, i18n (strings for client), noindex }
  */
 export function page(p) {
@@ -181,6 +181,7 @@ export function page(p) {
   const title = p.path === "/" ? `${SITE.name} · ${SITE.promise}` : `${p.title} · ${SITE.name}`;
   const v = p.assets;
   const scripts = (p.scripts || []).map((s) => raw(`<script type="module" src="${s}"></script>`));
+  const styles = (p.styles || []).map((s) => raw(`<link rel="stylesheet" href="${s}">`));
   const data = Object.entries(p.data || {}).map(([id, obj]) =>
     raw(`<script type="application/json" id="${id}">${jsonBlock(obj)}</script>`),
   );
@@ -237,6 +238,7 @@ ${hreflang}
 <link rel="stylesheet" href="/lp/assets/a11y-profile.css?v=${v.profileCss}">
 <link rel="stylesheet" href="/lp/assets/site.css?v=${v.css}">
 <script src="/lp/assets/a11y-profile.js?v=${v.profile}"></script>
+${styles}
 <script type="application/json" id="lp-languages">${raw(jsonBlock(languages))}</script>
 <script src="/lp/assets/prefs.js?v=${v.prefs}"></script>
 <script type="module" src="/lp/assets/site.js?v=${v.site}"></script>

@@ -1,0 +1,168 @@
+// Luma entry point, loaded on the family pages. Small on purpose: it draws the launcher (and, on the Families
+// page, the welcome with the four starting choices) and loads the full panel only when a family opens Luma.
+// Never opens by itself on a first visit and never plays sound. After a family closes Luma, it stays closed on
+// later pages; it reopens across a page change only when Luma itself took the family there.
+import { mountAvatar } from "./avatar.js";
+import { PREFS_KEY, pick, sanitizePrefs } from "./contract.js";
+import { STARTS } from "./knowledge.js";
+import { el, S, t, put } from "./ui.js";
+
+const prefs = (() => {
+  try {
+    return sanitizePrefs(JSON.parse(localStorage.getItem(PREFS_KEY) || "{}"));
+  } catch {
+    return sanitizePrefs({});
+  }
+})();
+const lang = () => {
+  if (prefs.lang) return prefs.lang;
+  return document.documentElement.getAttribute("data-ui-lang") === "es" ? "es" : "en";
+};
+
+let launcher = null;
+let loading = null;
+async function open(opts = {}) {
+  loading ||= import("./panel.js");
+  const { openLuma } = await loading;
+  const p = openLuma({ opener: launcher, ...opts });
+  if (launcher) launcher.hidden = true;
+  return p;
+}
+
+function makeLauncher() {
+  launcher = el(
+    "button.luma-launcher",
+    {
+      type: "button",
+      "aria-haspopup": "dialog",
+      on: { click: () => open({ opener: launcher }) },
+    },
+    el("span.luma-launcher-face", { "aria-hidden": "true" }),
+    el("span.luma-launcher-text"),
+  );
+  document.body.append(launcher);
+  mountAvatar(launcher.querySelector(".luma-launcher-face"), {
+    size: 44,
+    title: "",
+    motion: "reduced",
+  });
+  launcher.querySelector("svg")?.setAttribute("aria-hidden", "true");
+  const label = () => {
+    launcher.querySelector(".luma-launcher-text").textContent = t("open", lang());
+    launcher.setAttribute("aria-label", t("openLong", lang()));
+  };
+  label();
+  document.addEventListener("lp:lang", label);
+  document.addEventListener("luma:closed", () => {
+    launcher.hidden = false;
+    launcher.focus();
+  });
+  document.addEventListener("luma:minimized", () => {
+    launcher.hidden = false;
+  });
+}
+
+/** The welcome on the Families page: a large live Luma, one line, the four choices and a question box. */
+function mountHome(host) {
+  const figure = el("div.luma-home-figure");
+  const words = el("div.luma-home-words");
+  const choices = el("div.luma-home-choices", { role: "group" });
+  const q = el("input.luma-input", {
+    type: "text",
+    id: "luma-home-q",
+    maxlength: "400",
+    autocomplete: "off",
+  });
+  const qLabel = el("label.luma-sr", { for: "luma-home-q" });
+  const go = el("button.luma-btn.luma-primary", { type: "submit" });
+  const form = el(
+    "form.luma-home-ask",
+    {
+      role: "search",
+      on: {
+        submit: (e) => {
+          e.preventDefault();
+          if (q.value.trim()) open({ ask: q.value.trim(), opener: go }).then(() => (q.value = ""));
+        },
+      },
+    },
+    qLabel,
+    q,
+    go,
+  );
+  put(host, figure, el("div.luma-home-main", {}, words, choices, form));
+  host.classList.add("luma-home");
+  const avatar = mountAvatar(figure, { size: 168, title: "Luma", motion: prefs.motion });
+  const draw = () => {
+    const l = lang();
+    put(words, 
+      el("h2.luma-home-title", {
+        id: "luma-home-title",
+        text: l === "es" ? "Conozca a Luma, su guía para familias" : "Meet Luma, your family guide",
+      }),
+      el("p", { lang: l, text: pick(S.welcome, l) }),
+    );
+    host.setAttribute("aria-labelledby", "luma-home-title");
+    put(choices, 
+      ...STARTS.map((s) =>
+        el(
+          "button.luma-home-choice",
+          {
+            type: "button",
+            "data-start": s.id,
+            on: { click: (e) => open({ start: s.id, opener: e.currentTarget }) },
+          },
+          el("span.luma-home-icon", { "data-icon": s.icon, "aria-hidden": "true" }),
+          pick(s.label, l),
+        ),
+      ),
+    );
+    q.placeholder = t("type", l);
+    qLabel.textContent = t("typeLabel", l);
+    go.textContent = t("send", l);
+  };
+  draw();
+  document.addEventListener("lp:lang", draw);
+  // A friendly wave the first time only; after that Luma simply waits.
+  if (!prefs.seenIntro) {
+    avatar.set("greeting");
+    setTimeout(() => avatar.set("idle"), 2400);
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ ...prefs, seenIntro: true }));
+    } catch {}
+  }
+  for (const b of choices.querySelectorAll("button")) {
+    b.addEventListener("pointerenter", () => avatar.set("pointing"));
+    b.addEventListener("focus", () => {
+      avatar.set("pointing");
+      const r = b.getBoundingClientRect();
+      avatar.look(r.left + r.width / 2, r.top + r.height / 2);
+    });
+    b.addEventListener("pointerleave", () => avatar.set("idle"));
+  }
+}
+
+function boot() {
+  const full = document.querySelector("[data-luma-full]");
+  if (full) {
+    open({ full: true, host: full });
+    return;
+  }
+  makeLauncher();
+  const home = document.querySelector("[data-luma-home]");
+  if (home) {
+    mountHome(home);
+    // The welcome already offers everything the launcher does: tuck the launcher away while it is on screen.
+    new IntersectionObserver(([e]) => launcher.classList.toggle("is-tucked", e.isIntersecting), { threshold: 0.25 }).observe(home);
+  }
+  // Luma opened the page the family is on (a "Go there" from the panel): keep the conversation going here.
+  let reopen = false;
+  try {
+    reopen = sessionStorage.getItem("luma:open") === "1";
+    sessionStorage.removeItem("luma:open"); // one page change only; a plain link later does not reopen Luma
+  } catch {}
+  if (reopen && !prefs.dismissed) open({ resumed: true });
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+else boot();

@@ -28,11 +28,12 @@
 <link rel="stylesheet" href="/lp/assets/a11y-profile.css?v=5943ef8f">
 <link rel="stylesheet" href="/lp/assets/site.css?v=62ad0946">
 <script src="/lp/assets/a11y-profile.js?v=19c413a0"></script>
+<link rel="stylesheet" href="/lp/assets/luma/luma.css?v=3d1438f6">
 <script type="application/json" id="lp-languages">[{"code":"es","endonym":"Español","englishName":"Spanish","direction":"ltr","fontStack":["Inter","system-ui","sans-serif"],"surfaces":["lp-ui","directions","feedback","glossary","fluency-lab"]}]</script>
 <script src="/lp/assets/prefs.js?v=ed9ee64d"></script>
 <script type="module" src="/lp/assets/site.js?v=d446fb12"></script>
 <script type="module" src="/shared/signals/client.js"></script>
-
+<script type="module" src="/lp/assets/luma/luma.js?v=3d1438f6"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://thelanguagepage.com/"},{"@type":"ListItem","position":2,"name":"ACCESS Guide","item":"https://thelanguagepage.com/access-guide/"},{"@type":"ListItem","position":3,"name":"For families · Para familias","item":"https://thelanguagepage.com/access-guide/families/"}]}</script>
 </head>
 <body>
@@ -44,7 +45,7 @@
       <ul><li><a href="/practice/" data-i18n="nav.practice">Practice</a></li><li><a href="/tools/" data-i18n="nav.tools">Teacher Tools</a></li><li><a href="/content/" data-i18n="nav.content">Content + Language</a></li><li><a href="/access-guide/" aria-current="true" data-i18n="nav.guide">ACCESS Guide</a></li><li><a href="/about/" data-i18n="nav.about">About</a></li><li class="nav-search"><a href="/search/" data-i18n="header.search">Search</a></li></ul>
     </nav>
     <div class="header-tools">
-      <a class="icon-btn search-btn" href="/search/" aria-label="Search" data-i18n-label="header.search"><svg class="" aria-hidden="true" focusable="false" width="24" height="24"><use href="/lp/assets/icons.svg#i-search"/></svg></a>
+      <a class="icon-btn search-btn" href="/search/" data-luma-target="header-search" aria-label="Search" data-i18n-label="header.search"><svg class="" aria-hidden="true" focusable="false" width="24" height="24"><use href="/lp/assets/icons.svg#i-search"/></svg></a>
       <button class="icon-btn" type="button" data-a11y-open aria-haspopup="dialog"><svg class="" aria-hidden="true" focusable="false" width="24" height="24"><use href="/lp/assets/icons.svg#i-settings"/></svg><span class="label" data-i18n="header.display">Display</span></button>
       <button class="icon-btn" type="button" data-lang-toggle lang="es"><svg class="" aria-hidden="true" focusable="false" width="24" height="24"><use href="/lp/assets/icons.svg#i-lang"/></svg><span class="label" data-i18n="header.lang">Español</span></button>
       <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu aria-label="Menu" data-i18n-label="header.menu"><svg class="" aria-hidden="true" focusable="false" width="24" height="24"><use href="/lp/assets/icons.svg#i-menu"/></svg></button>
@@ -76,19 +77,20 @@
 </nav>
 <div class="at-guide-body">
 <div class="at-chapter prose">
-<section class="section note" aria-labelledby="family-resources-cta">
+<section class="luma-home-slot" data-luma-home aria-label="Luma, your family guide · Luma, su guía para familias"><p><a href="/access-guide/families/luma/">Luma, your family guide · <span lang="es">Luma, su guía para familias</span></a></p></section>
+<section class="section note" aria-labelledby="family-resources-cta" data-luma-target="families-resources">
 <h2 id="family-resources-cta">Family Resources · <span lang="es">Recursos para familias</span></h2>
 <p>The Family–Teacher Conference Kit, grade-level conference questions, what your child learns by subject, calm home routines, ready-to-send teacher messages, and your rights as a multilingual family. <span lang="es">El Kit para conferencias, preguntas por grado, qué aprende su hijo o hija por materia, rutinas en casa, mensajes listos para el maestro y sus derechos.</span></p>
 <p class="btn-row"><a class="btn btn-primary" href="/access-guide/families/resources/">Family Resources · Recursos para familias</a> <a class="btn secondary" href="/access-guide/families/conference-guide/">Conference Kit · Kit para conferencias</a> <a class="btn secondary" href="/access-guide/families/ai-help/">Supporting your student with AI · Apoyar a su estudiante con IA</a></p>
 </section>
-<section class="section"><h2 id="what-is-the-test-que-es-la-prueba">What is the test? · <span lang="es">¿Qué es la prueba?</span></h2>
+<section class="section" data-luma-target="families-what"><h2 id="what-is-the-test-que-es-la-prueba">What is the test? · <span lang="es">¿Qué es la prueba?</span></h2>
 <div class="at-bilingual"><div class="panel" lang="en"><p class="at-lang" aria-hidden="true">English</p><p>Every year, students who are learning English take a test called WIDA ACCESS. It checks listening, reading, speaking and writing in English for school. It is not a grade, and it does not decide if your child passes.</p></div><div class="panel" lang="es"><p class="at-lang" aria-hidden="true">Español</p><p>Cada año, los estudiantes que aprenden inglés toman una prueba llamada WIDA ACCESS. Mide cómo escuchan, leen, hablan y escriben en inglés para la escuela. No es una calificación y no decide si su hijo o hija aprueba el año.</p></div></div></section>
 <section class="section"><h2 id="what-do-the-scores-mean-que-significan-l">What do the scores mean? · <span lang="es">¿Qué significan los puntajes?</span></h2>
 <div class="at-bilingual"><div class="panel" lang="en"><p class="at-lang" aria-hidden="true">English</p><p>Scores go from 1 to 6. Higher numbers mean more English for school. In Maryland, a student with an Overall score of 4.5 or higher can leave English learner services. Ask the teacher what your child's scores mean.</p></div><div class="panel" lang="es"><p class="at-lang" aria-hidden="true">Español</p><p>Los puntajes van del 1 al 6. Un número más alto significa más inglés para la escuela. En Maryland, un estudiante con un puntaje general de 4.5 o más puede salir de los servicios para estudiantes de inglés. Pregunte al maestro qué significan los puntajes de su hijo o hija.</p></div></div></section>
-<section class="section"><h2 id="how-can-i-help-at-home-como-puedo-ayudar">How can I help at home? · <span lang="es">¿Cómo puedo ayudar en casa?</span></h2>
+<section class="section" data-luma-target="families-help"><h2 id="how-can-i-help-at-home-como-puedo-ayudar">How can I help at home? · <span lang="es">¿Cómo puedo ayudar en casa?</span></h2>
 <div class="at-bilingual"><div class="panel" lang="en"><p class="at-lang" aria-hidden="true">English</p><ul><li>Talk with your child every day, in your home language. Strong home language helps English.</li><li>Ask about school: "What did you learn? Why?"</li><li>Read together, in any language, for 15 minutes.</li><li>Practice together on this site. Nothing is recorded or sent.</li></ul></div><div class="panel" lang="es"><p class="at-lang" aria-hidden="true">Español</p><ul><li>Hable con su hijo o hija todos los días en su idioma. Un idioma fuerte en casa ayuda con el inglés.</li><li>Pregunte por la escuela: "¿Qué aprendiste? ¿Por qué?"</li><li>Lean juntos 15 minutos, en cualquier idioma.</li><li>Practiquen juntos en este sitio. No se graba ni se envía nada.</li></ul></div></div>
 <p class="btn-row section"><a class="btn" href="/practice/">Practice together · Practicar juntos</a> <a class="btn secondary" href="/access-guide/families/resources/">Family Resources · Recursos para familias</a> <a class="btn secondary" href="/access-practice-lab/family-start">Family activities · Actividades para familias</a></p></section>
-<section class="section"><h2 id="questions-to-ask-the-teacher-preguntas-p">Questions to ask the teacher · <span lang="es">Preguntas para el maestro</span></h2>
+<section class="section" data-luma-target="families-teacher-questions"><h2 id="questions-to-ask-the-teacher-preguntas-p">Questions to ask the teacher · <span lang="es">Preguntas para el maestro</span></h2>
 <div class="at-bilingual"><div class="panel" lang="en"><p class="at-lang" aria-hidden="true">English</p><ul><li>When is my child's test?</li><li>What are my child's strongest and weakest skills?</li><li>How can I help with the weakest skill?</li></ul></div><div class="panel" lang="es"><p class="at-lang" aria-hidden="true">Español</p><ul><li>¿Cuándo es la prueba de mi hijo o hija?</li><li>¿Cuáles son sus destrezas más fuertes y más débiles?</li><li>¿Cómo puedo ayudar con la destreza más débil?</li></ul></div></div>
 <p class="btn-row section"><a class="btn btn-primary" href="/access-guide/families/conference-guide/">Open the Family–Teacher Conference Kit · Abrir el Kit para conferencias</a></p></section>
 <p class="muted">Spanish on this page is a draft awaiting review by a native speaker. <span lang="es">El español de esta página es un borrador pendiente de revisión.</span></p>

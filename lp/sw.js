@@ -2,7 +2,7 @@
 // Service-Worker-Allowed: /), but it only ever answers front-layer URLs; every other request (the Practice Lab, the
 // Teacher Hub, /api/...) goes to the network untouched because this worker does not call respondWith for it.
 // Pages: network first, cached copy when offline. Assets and fonts: cached copy first, refreshed in the background.
-const CACHE = "lp-front-v9";
+const CACHE = "lp-front-v10";
 const FRONT = /^\/(?:$|practice\/|tools\/|content\/|access-guide\/|about\/|search\/|styleguide\/)/;
 const ASSET = /^\/(?:lp\/assets\/|assets\/fonts\/|access-practice-lab\/pictures\/atlas\/)/;
 const PRECACHE = [
@@ -26,6 +26,25 @@ const PRECACHE = [
   "/lp/assets/palette.js",
   "/lp/assets/class-profile.js",
   "/lp/assets/icons.svg",
+  "/lp/assets/luma/luma.js",
+  "/lp/assets/luma/luma.css",
+  "/lp/assets/luma/panel.js",
+  "/lp/assets/luma/avatar.js",
+  "/lp/assets/luma/contract.js",
+  "/lp/assets/luma/knowledge.js",
+  "/lp/assets/luma/ui.js",
+  "/lp/assets/luma/voice.js",
+  "/lp/assets/luma/actions.js",
+  "/lp/assets/luma/canvas.js",
+  "/lp/assets/luma/canvas-art.js",
+  "/lp/assets/luma/lessons.js",
+  "/lp/assets/luma/studio.js",
+  "/lp/assets/luma/scenarios.js",
+  "/lp/assets/luma/together.js",
+  "/lp/assets/luma/activities.js",
+  "/lp/assets/luma/school.js",
+  "/lp/assets/luma/settings.js",
+  "/access-guide/families/luma/",
   "/lp/assets/game/runtime.js",
   "/lp/assets/game/game.css",
   "/lp/assets/activity/runtime.js",

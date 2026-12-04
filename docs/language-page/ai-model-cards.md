@@ -56,7 +56,11 @@ covered by a card here.
   back only with the teacher key.
 - **Limits:** the answer is free text and is not checked beyond the prompt; name scrubbing is pattern-based and can miss; the question
   is sent to Google when Gemini is bound.
-- **Tests:** `tools/access-intro-guide-ai.test.mjs`, `tools/access-guide-insights.test.mjs`.
+- **Luma (`page: "luma"`, the family guide):** same endpoint, caps and providers, with Luma's persona
+  (`functions/_lib/luma-guide.js`). The server redacts again, and urgent, sensitive, child-record and rule-changing questions
+  get a reviewed answer with **no model call**. Luma questions are **never written to the question log**. Luma only calls the model
+  when none of its reviewed answers fits; the model never picks a navigation action. See `docs/language-page/LUMA.md`.
+- **Tests:** `tools/access-intro-guide-ai.test.mjs`, `tools/access-guide-insights.test.mjs`, `tools/luma.test.mjs`.
 
 ### `/api/language-guide/insights` — themes in what teachers ask
 - **Who calls it:** the site owner or a teacher holding the teacher key (`GET`).

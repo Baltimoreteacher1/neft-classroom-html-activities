@@ -34,6 +34,7 @@ import {
   privacyHero,
 } from "./guide.mjs";
 import { page } from "./layout.mjs";
+import { LUMA_ASSETS, lumaPage } from "./luma-page.mjs";
 import {
   clusterHero,
   clusterPage,
@@ -517,6 +518,7 @@ export function renderAll(data, assets) {
       crumbs: [crumb("ACCESS Guide", "/access-guide/"), crumb(ch.title, ch.href)],
       hero: chapterHero(ch, i),
       body: guideShell(ch.key, ch.body()),
+      ...(ch.key === "families" ? LUMA_ASSETS : {}),
     });
     searchIndex.push({ k: "guide", t: ch.title, u: ch.href, d: chapterDescription[ch.key] });
   }
@@ -535,7 +537,8 @@ export function renderAll(data, assets) {
     ],
     hero: familyResourcesHero(),
     body: familyResourcesPage(data),
-    scripts: ["/lp/assets/family-resources.js"],
+    scripts: ["/lp/assets/family-resources.js", ...LUMA_ASSETS.scripts],
+    styles: LUMA_ASSETS.styles,
   });
   searchIndex.push({
     k: "guide",
@@ -562,7 +565,8 @@ export function renderAll(data, assets) {
     ],
     hero: conferenceGuideHero(),
     body: conferenceGuidePage(data),
-    scripts: ["/lp/assets/family-resources.js"],
+    scripts: ["/lp/assets/family-resources.js", ...LUMA_ASSETS.scripts],
+    styles: LUMA_ASSETS.styles,
   });
   searchIndex.push({
     k: "guide",
@@ -590,7 +594,30 @@ export function renderAll(data, assets) {
     hero: aiSupportHero(),
     body: aiSupportPage(data.aiSupport),
     data: { "ai-data": aiSupportClientData(data.aiSupport) },
-    scripts: ["/lp/assets/family-resources.js", "/lp/assets/ai-support.js"],
+    scripts: ["/lp/assets/family-resources.js", "/lp/assets/ai-support.js", ...LUMA_ASSETS.scripts],
+    styles: LUMA_ASSETS.styles,
+  });
+
+  // Luma, the family guide, on its own page: the immersive full-screen view (lp/assets/luma, docs in LUMA.md).
+  add({
+    path: "/access-guide/families/luma/",
+    title: "Luma, your family guide · Luma, su guía para familias",
+    description:
+      "Luma is a free family guide for The Language Page: ask in English or Spanish, get help supporting your child, practice English for school and daily life, and understand ESOL and the WIDA ACCESS test. No account, and your settings stay on your device.",
+    navKey: "guide",
+    crumbs: [
+      crumb("ACCESS Guide", "/access-guide/"),
+      crumb("For families", "/access-guide/families/"),
+      { label: "Luma", href: "/access-guide/families/luma/" },
+    ],
+    body: lumaPage(),
+    ...LUMA_ASSETS,
+  });
+  searchIndex.push({
+    k: "guide",
+    t: "Luma, your family guide",
+    u: "/access-guide/families/luma/",
+    d: "Ask Luma in English or Spanish: help your child, practice English for real life, and understand school, ESOL and WIDA ACCESS.",
   });
   searchIndex.push({
     k: "guide",
@@ -623,7 +650,7 @@ export function renderAll(data, assets) {
     path: "/about/privacy/",
     title: "Privacy",
     description:
-      "No accounts. The Language Page keeps anonymous counts of how activities are used, which you can turn off. What you type stays on your device.",
+      "No accounts. The Language Page keeps anonymous counts of how activities are used, which you can turn off. Apart from questions to the guides, what you type stays on your device.",
     navKey: "about",
     crumbs: [crumb("About", "/about/"), crumb("Privacy", "/about/privacy/")],
     hero: privacyHero(),
@@ -649,7 +676,7 @@ export function renderAll(data, assets) {
       k: "guide",
       t: "Privacy",
       u: "/about/privacy/",
-      d: "No accounts. Anonymous activity counts you can turn off. What you type stays on your device.",
+      d: "No accounts. Anonymous activity counts you can turn off. Apart from questions to the guides, what you type stays on your device.",
     },
     {
       k: "guide",

@@ -70,12 +70,13 @@ function familiesGuide() {
   const two = (en, es) =>
     html`<div class="at-bilingual"><div class="panel" lang="en"><p class="at-lang" aria-hidden="true">English</p>${en}</div><div class="panel" lang="es"><p class="at-lang" aria-hidden="true">Español</p>${es}</div></div>`;
   return html`<div class="at-chapter prose">
-<section class="section note" aria-labelledby="family-resources-cta">
+<section class="luma-home-slot" data-luma-home aria-label="Luma, your family guide · Luma, su guía para familias"><p><a href="/access-guide/families/luma/">Luma, your family guide · <span lang="es">Luma, su guía para familias</span></a></p></section>
+<section class="section note" aria-labelledby="family-resources-cta" data-luma-target="families-resources">
 <h2 id="family-resources-cta">Family Resources · <span lang="es">Recursos para familias</span></h2>
 <p>The Family–Teacher Conference Kit, grade-level conference questions, what your child learns by subject, calm home routines, ready-to-send teacher messages, and your rights as a multilingual family. <span lang="es">El Kit para conferencias, preguntas por grado, qué aprende su hijo o hija por materia, rutinas en casa, mensajes listos para el maestro y sus derechos.</span></p>
 <p class="btn-row"><a class="btn btn-primary" href="/access-guide/families/resources/">Family Resources · Recursos para familias</a> <a class="btn secondary" href="/access-guide/families/conference-guide/">Conference Kit · Kit para conferencias</a> <a class="btn secondary" href="/access-guide/families/ai-help/">Supporting your student with AI · Apoyar a su estudiante con IA</a></p>
 </section>
-<section class="section"><h2>What is the test? · <span lang="es">¿Qué es la prueba?</span></h2>
+<section class="section" data-luma-target="families-what"><h2>What is the test? · <span lang="es">¿Qué es la prueba?</span></h2>
 ${two(
   html`<p>Every year, students who are learning English take a test called WIDA ACCESS. It checks listening, reading, speaking and writing in English for school. It is not a grade, and it does not decide if your child passes.</p>`,
   html`<p>Cada año, los estudiantes que aprenden inglés toman una prueba llamada WIDA ACCESS. Mide cómo escuchan, leen, hablan y escriben en inglés para la escuela. No es una calificación y no decide si su hijo o hija aprueba el año.</p>`,
@@ -85,13 +86,13 @@ ${two(
   html`<p>Scores go from 1 to 6. Higher numbers mean more English for school. In Maryland, a student with an Overall score of 4.5 or higher can leave English learner services. Ask the teacher what your child's scores mean.</p>`,
   html`<p>Los puntajes van del 1 al 6. Un número más alto significa más inglés para la escuela. En Maryland, un estudiante con un puntaje general de 4.5 o más puede salir de los servicios para estudiantes de inglés. Pregunte al maestro qué significan los puntajes de su hijo o hija.</p>`,
 )}</section>
-<section class="section"><h2>How can I help at home? · <span lang="es">¿Cómo puedo ayudar en casa?</span></h2>
+<section class="section" data-luma-target="families-help"><h2>How can I help at home? · <span lang="es">¿Cómo puedo ayudar en casa?</span></h2>
 ${two(
   html`<ul><li>Talk with your child every day, in your home language. Strong home language helps English.</li><li>Ask about school: "What did you learn? Why?"</li><li>Read together, in any language, for 15 minutes.</li><li>Practice together on this site. Nothing is recorded or sent.</li></ul>`,
   html`<ul><li>Hable con su hijo o hija todos los días en su idioma. Un idioma fuerte en casa ayuda con el inglés.</li><li>Pregunte por la escuela: "¿Qué aprendiste? ¿Por qué?"</li><li>Lean juntos 15 minutos, en cualquier idioma.</li><li>Practiquen juntos en este sitio. No se graba ni se envía nada.</li></ul>`,
 )}
 <p class="btn-row section"><a class="btn" href="/practice/">Practice together · Practicar juntos</a> <a class="btn secondary" href="/access-guide/families/resources/">Family Resources · Recursos para familias</a> <a class="btn secondary" href="/access-practice-lab/family-start">Family activities · Actividades para familias</a></p></section>
-<section class="section"><h2>Questions to ask the teacher · <span lang="es">Preguntas para el maestro</span></h2>
+<section class="section" data-luma-target="families-teacher-questions"><h2>Questions to ask the teacher · <span lang="es">Preguntas para el maestro</span></h2>
 ${two(
   html`<ul><li>When is my child's test?</li><li>What are my child's strongest and weakest skills?</li><li>How can I help with the weakest skill?</li></ul>`,
   html`<ul><li>¿Cuándo es la prueba de mi hijo o hija?</li><li>¿Cuáles son sus destrezas más fuertes y más débiles?</li><li>¿Cómo puedo ayudar con la destreza más débil?</li></ul>`,
@@ -255,12 +256,12 @@ export const privacyHero = () => ({
   eyebrow: "About",
   title: ["Privacy"],
   size: "lg",
-  lede: "Short version: no accounts, and nothing that names a student or a teacher. The site adds up anonymous counts of how practice is used. What you type, choose or record stays on your device.",
+  lede: "Short version: no accounts, and nothing that names a student or a teacher. The site adds up anonymous counts of how practice is used. Apart from questions you send to the two guides, what you type, choose or record stays on your device.",
   mini: true,
 });
 export function privacy() {
   return html`<div class="wrap at-main at-article">
-${sec("What we collect", html`<p><strong>No accounts and no names.</strong> There are no accounts, no sign-ups, no advertising and no third-party trackers that we added. Cloudflare, our host, counts visits. The pages in Practice, Teacher Tools, Content + Language and the ACCESS Guide do not send what you type, choose or record to any server, with two exceptions: a question you send to the Mr. Neft guide, which is kept for 90 days with names, emails and phone numbers replaced, and the teacher key you type into the Activity Signals tool. Apart from that, the site counts how activities are used, as anonymous totals. See Activity counts below.</p>`)}
+${sec("What we collect", html`<p><strong>No accounts and no names.</strong> There are no accounts, no sign-ups, no advertising and no third-party trackers that we added. Cloudflare, our host, counts visits. The pages in Practice, Teacher Tools, Content + Language and the ACCESS Guide do not send what you type, choose or record to any server, with three exceptions: a question you send to the Mr. Neft guide, which is kept for 90 days with names, emails and phone numbers replaced; a question the Luma family guide cannot answer from its own reviewed answers, which is sent to an AI service (Google Gemini, Anthropic Claude or Cloudflare Workers AI) with emails, numbers and names removed, and is not kept by this site; and the teacher key you type into the Activity Signals tool. Luma's settings stay on your device, and it never records your voice. Apart from that, the site counts how activities are used, as anonymous totals. See Activity counts below.</p>`)}
 ${sec(
   "Activity counts",
   html`<p>When you start, ask for help with, finish or leave a practice activity, the page adds one to a total for that activity. We use the totals to find activities that are too hard, too easy or confusing, and to fix them.</p>

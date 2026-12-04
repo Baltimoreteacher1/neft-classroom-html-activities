@@ -412,6 +412,13 @@ const COVERAGE = [
       "check",
     ],
   ],
+  // Luma, the family guide (lp/assets/luma, docs/language-page/LUMA.md): the front-layer gates its pages ride on.
+  // Its own suites run by hand before a ship (node --test tools/luma.test.mjs; node tools/luma-e2e.mjs) and the unit
+  // suite runs in npm test; give them npm scripts here once the full gate is green on main.
+  [
+    /^(lp\/assets\/luma\/.*|tools\/luma(-e2e|\.test)\.mjs|tools\/luma-eval(-holdout|-safety)?\.json|functions\/api\/language-guide\.js|functions\/_lib\/luma-guide\.js|tools\/lp\/site\/luma-page\.mjs|docs\/language-page\/LUMA\.md)$/,
+    ["validate:lp", "validate:js-syntax", "check"],
+  ],
   // The Language Page front layer (thelanguagepage.com): generated pages in lp/, their generator, data and gates in
   // tools/lp/, and the generated route table. validate:lp is the browser-free half of check:lp (links, URL
   // preservation, no purple, content, math, privacy, disclaimer, i18n, freshness); `npm run check:lp` adds axe,
