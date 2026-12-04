@@ -102,6 +102,7 @@ function itemHTML(r) {
       <a class="ghost small" style="margin-left:.4rem;" href="${activityHref(r.domain, r.level, r.id)}?grades=${band}&sheet=1">${I.T("Interactive Sheet", "Hoja interactiva")}</a> <!-- ES-REVIEW -->
       ${isTeacher ? html`<button type="button" class="ghost small" data-assign-one="${r.id}">${I.T("+ Class Assignment", "+ Tarea de clase")}</button>` : ""} <!-- ES-REVIEW -->
     </div>
+    <a class="btn small" href="${BASE}/teacher-experience/${encodeURIComponent(r.id)}?grades=${band}&domain=${r.domain}" aria-label="${I.S(`Teacher experience for ${r.title}`, `Experiencia docente para ${r.title}`)}">${I.T("Teach + create", "Enseñar + crear")}</a>
     <button type="button" class="btn small library-add" data-pick="${r.id}" aria-pressed="${on}" aria-label="${on ? I.S(`Remove ${r.title} from practice set`, `Quitar ${r.title} del conjunto de práctica`) : I.S(`Add ${r.title} to practice set`, `Agregar ${r.title} al conjunto de práctica`)}">${icon(on ? "check" : "bookmark")} ${on ? I.T("Added", "Agregada") : I.T("Add", "Agregar")}</button>
   </li>`;
 }

@@ -74,6 +74,7 @@ const VIEW_LOADERS = {
   packs: () => import("./views/packs.js"),
   room: () => import("./views/room.js"),
   activity: () => import("./views/activity.js"),
+  "teacher-experience": () => import("./views/teacher-experience.js"),
   "listen-for-clue": () => import("./views/listen-for-clue.js"),
   test: () => import("./views/test.js"),
   tests: () => import("./views/tests.js"),
@@ -255,6 +256,7 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "language-games") return { ...r, view: a, id: b || "", chapter: c || "" };
   // /simulations/<mission>[/<part>], /experience-builder[/<id>], /time-machine[/<tab>], /pathways/<id>[/<stage>]
   // /activity-studio[/new|/mine|/sample|/<id>] (the teacher studio) and /do/<id> (a published student activity).
+  if (a === "teacher-experience") return { ...r, view: a, id: b || "" };
   if (a === "activity-studio" || a === "do")
     return { ...r, view: a, id: b || "", sub: c || "", q: Object.fromEntries(q) };
   if (["simulations", "experience-builder", "time-machine", "pathways"].includes(a))

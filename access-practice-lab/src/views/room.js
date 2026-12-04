@@ -119,7 +119,7 @@ export async function render(ctx) {
     const savedStatus = activityStatus(record, a.id);
     const status = savedStatus === "done" ? "done" : savedStatus === "new" ? "new" : "tried";
     return html`<li class="act-row is-${status}">
-      <a href="${activityHref(domain, level, a.id)}">
+      <a class="act-main-link" href="${activityHref(domain, level, a.id)}">
         <span class="act-status" aria-hidden="true">${status === "done" ? icon("check") : status === "tried" ? icon("pin") : ""}</span>
         <span class="act-glyph" aria-hidden="true">${icon(meta.icon)}</span>
         <span class="act-title">${a.title}</span>
@@ -128,6 +128,7 @@ export async function render(ctx) {
           >${status === "done" ? T("(done)", "(hecha)") : status === "tried" ? T("(started)", "(empezada)") : ""}</span
         >
       </a>
+      <a class="teacher-experience-link" href="${BASE}/teacher-experience/${encodeURIComponent(a.id)}?grades=${band}&domain=${domain}" aria-label="${S(`Teacher experience for ${a.title}`, `Experiencia docente para ${a.title}`)}">${T("Teach + create", "Enseñar + crear")} <span aria-hidden="true">↗</span></a>
     </li>`;
   };
 

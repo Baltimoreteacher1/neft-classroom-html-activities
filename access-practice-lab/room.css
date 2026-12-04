@@ -423,7 +423,7 @@
 .act-row + .act-row {
   border-top: 1px dashed color-mix(in srgb, var(--room) 26%, var(--border-subtle));
 }
-.act-row a {
+.act-row .act-main-link {
   display: grid;
   grid-template-columns: 2rem 2.25rem minmax(0, 1fr) auto;
   gap: var(--s-3);
@@ -435,10 +435,10 @@
   text-decoration: none;
   transition: background-color var(--dur-1) var(--ease-out);
 }
-.act-row a:hover {
+.act-row .act-main-link:hover {
   background: var(--room-soft);
 }
-.act-row a:focus-visible {
+.act-row .act-main-link:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: -3px;
 }
@@ -582,7 +582,7 @@
   .tier-picker .tier span {
     font-size: 0.75rem;
   }
-  .act-row a {
+  .act-row .act-main-link {
     grid-template-columns: 1.75rem minmax(0, 1fr);
   }
   .act-glyph {
@@ -605,3 +605,9 @@
   margin: var(--s-3) 0 0;
   padding-inline: var(--s-4);
 }
+
+.act-row { display: flex; align-items: center; gap: .35rem; }
+.act-row .act-main-link { flex: 1; min-width: 0; }
+.act-row .teacher-experience-link { flex: 0 0 auto; padding: .65rem .8rem; border: 1px solid #a4a0cb; border-radius: .7rem; color: #373064; background: #f5f2ff; font-weight: 700; font-size: .875rem; text-decoration: none; }
+.act-row .teacher-experience-link:focus-visible { outline: 3px solid #5c48aa; outline-offset: 2px; }
+@media (max-width: 500px) { .act-row { flex-wrap: wrap; padding-bottom: .5rem; } .act-row .act-main-link { flex-basis: 100%; } .act-row .teacher-experience-link { margin-left: auto; } }

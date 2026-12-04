@@ -371,6 +371,7 @@ export const ROUTES = Object.freeze({
   "book-studio": workspace(
     "Book Studio has its own creation workflow; Create does not add a second one.",
   ),
+  "teacher-experience": workspace("Teacher experience offers its own creation tools."),
   "experience-builder": workspace("Experience Builder has its own authoring workflow."),
   "lesson-builder": workspace("The Lesson Builder has its own resource studio and planner."),
   pathways: workspace("Pathways has its own builder."),
