@@ -46,6 +46,32 @@ for (const unit of units) {
   unit.querySelector('[data-unit-progress]').textContent = parts.join(' · ');
 }
 
+// Mission picker: the recommendation comes from the existing catalog and local progress.
+const missionHost = document.getElementById('labs-spotlight');
+if (missionHost && cards.length) {
+  const panel = document.createElement('section');
+  panel.className = 'mission-control';
+  panel.setAttribute('aria-labelledby', 'mission-control-title');
+  panel.innerHTML = `<div class="mission-control-copy"><p class="mission-control-kicker">YOUR MATH ADVENTURE</p><h2 id="mission-control-title">Find your next mission</h2><p>Explore a lab, test a model, and make your thinking visible.</p><div class="mission-stats" aria-label="Your lab progress"><span><strong data-mission-started>0</strong> in progress</span><span><strong data-mission-finished>0</strong> finished</span><span><strong>${cards.length}</strong> labs to explore</span></div><div class="mission-choice" aria-live="polite"><span class="mission-choice-icon" aria-hidden="true"></span><div><span data-mission-label></span><strong data-mission-name></strong><span data-mission-lessons></span></div></div><div class="mission-actions"><a class="mission-launch" data-mission-link>Open this lab <span aria-hidden="true">→</span></a><button type="button" data-mission-next>Show another lab</button></div><p class="mission-privacy">Your progress stays in this browser on this device.</p></div><div class="mission-orbit" aria-hidden="true"><span class="orbit-ring orbit-ring-one"></span><span class="orbit-ring orbit-ring-two"></span><span class="orbit-core">✦</span><span class="orbit-token token-one">π</span><span class="orbit-token token-two">÷</span><span class="orbit-token token-three">∑</span><span class="orbit-token token-four">△</span></div>`;
+  missionHost.before(panel);
+  const started = cards.filter((card) => progress.get(card).status === 'started').sort((a, b) => (progress.get(b).savedAt || 0) - (progress.get(a).savedAt || 0));
+  const candidates = [...started, ...cards.filter((card) => !started.includes(card))];
+  let selected = 0;
+  panel.querySelector('[data-mission-started]').textContent = started.length;
+  panel.querySelector('[data-mission-finished]').textContent = cards.filter((card) => progress.get(card).status === 'done').length;
+  function showMission() {
+    const card = candidates[selected];
+    const link = card.querySelector('.card-link');
+    panel.querySelector('[data-mission-label]').textContent = progress.get(card).status === 'started' ? 'PICK UP WHERE YOU LEFT OFF' : 'TRY THIS LAB';
+    panel.querySelector('[data-mission-name]').textContent = link.textContent;
+    panel.querySelector('[data-mission-lessons]').textContent = card.querySelector('.lesson-label').textContent;
+    panel.querySelector('.mission-choice-icon').textContent = card.querySelector('.lab-card-glyph').textContent;
+    panel.querySelector('[data-mission-link]').href = link.href;
+  }
+  panel.querySelector('[data-mission-next]').addEventListener('click', () => { selected = (selected + 1) % candidates.length; showMission(); });
+  showMission();
+}
+
 // ---- Lab passport: one stamp per finished lab, shown above the unit list ----
 const earned = cards.filter((c) => progress.get(c).status === 'done' || progress.get(c).stamped);
 const passportHost = document.getElementById('labs-spotlight');

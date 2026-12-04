@@ -57,6 +57,20 @@ mountBackground({
 if (new URLSearchParams(location.search).get('background') === '1') $('#ms-bg-open')?.click();
 
 
+// A live route map reflects visited stages; it never labels a visit as mastery.
+const routeMap = document.createElement('section');
+routeMap.className = 'ms-route-map';
+routeMap.setAttribute('aria-label', 'Lesson route / Ruta de la lección');
+routeMap.innerHTML = `<div class="ms-route-intro"><div><span class="ms-route-eyebrow">${bi('YOUR LEARNING ROUTE', 'TU RUTA DE APRENDIZAJE')}</span><h2>${bi('Choose your next stop', 'Elige tu próxima parada')}</h2></div><span class="ms-route-count"></span></div><div class="ms-route-stops">${PAGE_STAGES.map((stage, i) => `<button type="button" data-goto="${stage}" data-route-stop="${stage}"><span class="ms-route-number" aria-hidden="true">${i + 1}</span><span>${bi(...STAGE_NAMES[stage])}</span></button>`).join('')}</div><p>${bi('Visit the stages in any order. Your work is saved on this device when browser storage is available.', 'Visita las etapas en el orden que quieras. Tu trabajo se guarda en este dispositivo cuando el almacenamiento del navegador está disponible.')}</p>`;
+$('#ms-resume').after(routeMap);
+function updateRoute(stage) {
+  routeMap.querySelector('.ms-route-count').innerHTML = bi(`${state.visited.filter((s) => PAGE_STAGES.includes(s)).length} of ${PAGE_STAGES.length} visited`, `${state.visited.filter((s) => PAGE_STAGES.includes(s)).length} de ${PAGE_STAGES.length} visitadas`);
+  routeMap.querySelectorAll('[data-route-stop]').forEach((button) => {
+    button.classList.toggle('is-visited', state.visited.includes(button.dataset.routeStop));
+    if (button.dataset.routeStop === stage) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
+  });
+}
+
 // ---- Stages ----
 function setStage(stage, { focus = true } = {}) {
   if (!PAGE_STAGES.includes(stage)) stage = DEFAULT_STAGE;
@@ -67,6 +81,7 @@ function setStage(stage, { focus = true } = {}) {
     if (a.dataset.stageLink === stage) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
     a.closest('li').dataset.visited = String(state.visited.includes(a.dataset.stageLink));
   });
+  updateRoute(stage);
   if (focus) $(`#h-${stage}`)?.focus({ preventScroll: true });
   if (focus) $('.ms-stagebar').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   save();
@@ -458,7 +473,7 @@ function renderRunner() {
   state.practice.current[level] = current.id;
   const host = $('#ms-runner');
   const done = items.filter((it) => recs[it.id]?.result).length;
-  host.innerHTML = `<div class="ms-dots" role="group" aria-label="${level === 'challenge' ? 'Challenge' : 'Regular'} questions">${items
+  host.innerHTML = `<div class="ms-practice-journey"><div class="ms-practice-journey__title"><strong>${bi('Your practice journey', 'Tu ruta de práctica')}</strong><span class="ms-journey-count">${counter(done, items.length)}</span></div><div class="ms-journey-meter" aria-hidden="true"><span style="width:${items.length ? 100 * done / items.length : 0}%"></span></div><p>${bi('Use a hint or the model whenever you need one.', 'Usa una pista o el modelo cuando lo necesites.')}</p></div><div class="ms-dots" role="group" aria-label="${level === 'challenge' ? 'Challenge' : 'Regular'} questions">${items
     .map((it, i) => `<button type="button" class="ms-dot" data-jump="${esc(it.id)}" data-result="${recs[it.id]?.result || (recs[it.id]?.attempts ? 'trying' : 'new')}"${it.id === current.id ? ' aria-current="true"' : ''} aria-label="Question ${i + 1}${recs[it.id]?.result ? `, ${recs[it.id].result}` : ''}">${i + 1}</button>`)
     .join('')}<span class="ms-dots__count">${counter(done, items.length)}</span></div><div class="ms-card-host"></div>`;
   $$('[data-jump]', host).forEach((b) => b.addEventListener('click', () => { state.practice.current[level] = b.dataset.jump; renderRunner(); save(); }));
@@ -483,7 +498,12 @@ function updateDots() {
   $$('#ms-runner [data-jump]').forEach((b) => { b.dataset.result = recs[b.dataset.jump]?.result || (recs[b.dataset.jump]?.attempts ? 'trying' : 'new'); });
   const items = L.practice[state.practice.level];
   const c = $('#ms-runner .ms-dots__count');
-  if (c) c.innerHTML = counter(items.filter((it) => recs[it.id]?.result).length, items.length);
+  const done = items.filter((it) => recs[it.id]?.result).length;
+  if (c) c.innerHTML = counter(done, items.length);
+  const journeyCount = $('#ms-runner .ms-journey-count');
+  if (journeyCount) journeyCount.innerHTML = counter(done, items.length);
+  const meter = $('#ms-runner .ms-journey-meter span');
+  if (meter) meter.style.width = `${items.length ? 100 * done / items.length : 0}%`;
 }
 function finishLevel(level) {
   const e = evidence(state, L)[level];

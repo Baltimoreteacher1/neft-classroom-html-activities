@@ -585,21 +585,13 @@ ${stageBar(L.id, firstStage, { inPage: true, label: `Lesson ${L.id}` })}
   </section>
   <section class="ms-stage" id="practice" data-stage="practice" aria-labelledby="h-practice">
     ${stageHead(stageNum("practice"), total, "practice", "Practice", "Practica", "Choose Regular or Challenge. Hints come one step at a time; you get a new question after a worked example.", "Elige Regular o Reto. Las pistas llegan paso a paso; después de un ejemplo resuelto recibes una pregunta nueva.")}
-    <div class="ms-levels" role="tablist" aria-label="Practice level">
-      <button type="button" role="tab" id="tab-regular" aria-controls="ms-runner" aria-selected="true" data-level="regular"><strong>${bi("Regular", "Regular")}</strong><span>${bi("Core lesson questions", "Preguntas centrales")}</span></button>
-      <button type="button" role="tab" id="tab-challenge" aria-controls="ms-runner" aria-selected="false" data-level="challenge"><strong>${bi("Challenge", "Reto")}</strong><span>${bi("Reasoning, transfer and error analysis", "Razonamiento, transferencia y análisis de errores")}</span></button>
-    </div>
-    <div class="ms-practice-layout" id="ms-practice-layout">
-      <div id="ms-runner" class="ms-runner" role="tabpanel" aria-labelledby="tab-regular"><p class="ms-muted">Loading practice…</p></div>
-      ${visualBench("practice", "Interactive visual model & lesson diagram", "Modelo visual interactivo y diagrama de la lección", { fig: L.understand.workedFigure })}
-    </div>
     <aside class="ms-full">
-      <h3>${bi("Full practice studios", "Estudios de práctica completos")}</h3>
-      <p class="ms-muted">${bi("Five sections of practice with hands-on activities, fresh problems and your saved progress — open them right here or in a new view.", "Cinco secciones de práctica con actividades, problemas nuevos y tu progreso guardado: ábrelas aquí mismo o en otra vista.")}</p>
+      <h3>${bi("Practice HTML in this lesson", "Práctica HTML en esta lección")}</h3>
+      <p class="ms-muted">${bi("Open the full practice here. Your existing practice progress stays available on this device.", "Abre la práctica completa aquí. Tu progreso anterior sigue disponible en este dispositivo.")}</p>
       <div class="ms-row">
-        <button type="button" class="ms-btn ms-btn--quiet" data-ms-embed="${esc(L.practice.urls.regular)}">${bi("Regular Practice Studio", "Estudio de práctica Regular")}</button>
-        ${L.id === "6-5" ? `<button type="button" class="ms-btn ms-btn--quiet" data-ms-embed="/math/practice-studio/6-5/part-2/">${bi("Part II: Algebraic Expressions", "Parte II: Expresiones algebraicas")}</button>` : ""}
-        <button type="button" class="ms-btn ms-btn--quiet" data-ms-embed="${esc(L.practice.urls.challenge)}">${bi("Challenge Practice Studio", "Estudio de práctica de Reto")}</button>
+        <button type="button" class="ms-btn ms-btn--quiet" data-ms-embed="${esc(L.practice.urls.regular)}">${bi("Open regular practice", "Abrir práctica regular")}</button>
+${L.id === "6-5" ? `        <button type="button" class="ms-btn ms-btn--quiet" data-ms-embed="/math/practice-studio/6-5/part-2/">${bi("Part II: Algebraic Expressions", "Parte II: Expresiones algebraicas")}</button>` : ""}
+        <button type="button" class="ms-btn ms-btn--quiet" data-ms-embed="${esc(L.practice.urls.challenge)}">${bi("Open challenge practice", "Abrir práctica de reto")}</button>
       </div>
       <div class="ms-embed-wrap" id="ms-embed-wrap" hidden>
         <div class="ms-embed-bar">
@@ -608,8 +600,17 @@ ${stageBar(L.id, firstStage, { inPage: true, label: `Lesson ${L.id}` })}
         </div>
         <iframe class="ms-studio-embed" id="ms-embed-frame" title="Full practice studio" loading="lazy"></iframe>
       </div>
-      <noscript><div class="ms-row"><a class="ms-btn ms-btn--quiet" href="${esc(L.practice.urls.regular)}">${bi("Open Regular Practice Studio", "Abrir el estudio de práctica Regular")}</a>${L.id === "6-5" ? `<a class="ms-btn ms-btn--quiet" href="/math/practice-studio/6-5/part-2/">${bi("Open Part II: Algebraic Expressions", "Abrir Parte II: Expresiones algebraicas")}</a>` : ""}<a class="ms-btn ms-btn--quiet" href="${esc(L.practice.urls.challenge)}">${bi("Open Challenge Practice Studio", "Abrir el estudio de práctica de Reto")}</a></div></noscript>
+      <noscript><div class="ms-row"><a class="ms-btn ms-btn--quiet" href="${esc(L.practice.urls.regular)}">${bi("Open regular practice", "Abrir el estudio de práctica Regular")}</a>${L.id === "6-5" ? `<a class="ms-btn ms-btn--quiet" href="/math/practice-studio/6-5/part-2/">${bi("Open Part II: Algebraic Expressions", "Abrir Parte II: Expresiones algebraicas")}</a>` : ""}<a class="ms-btn ms-btn--quiet" href="${esc(L.practice.urls.challenge)}">${bi("Open challenge practice", "Abrir el estudio de práctica de Reto")}</a></div></noscript>
     </aside>
+    <h3 class="ms-quick-title">${bi("Quick practice with the model", "Práctica rápida con el modelo")}</h3>
+    <div class="ms-levels" role="tablist" aria-label="Practice level">
+      <button type="button" role="tab" id="tab-regular" aria-controls="ms-runner" aria-selected="true" data-level="regular"><strong>${bi("Regular", "Regular")}</strong><span>${bi("Core lesson questions", "Preguntas centrales")}</span></button>
+      <button type="button" role="tab" id="tab-challenge" aria-controls="ms-runner" aria-selected="false" data-level="challenge"><strong>${bi("Challenge", "Reto")}</strong><span>${bi("Reasoning, transfer and error analysis", "Razonamiento, transferencia y análisis de errores")}</span></button>
+    </div>
+    <div class="ms-practice-layout" id="ms-practice-layout">
+      <div id="ms-runner" class="ms-runner" role="tabpanel" aria-labelledby="tab-regular"><p class="ms-muted">Loading practice…</p></div>
+      ${visualBench("practice", "Interactive visual model & lesson diagram", "Modelo visual interactivo y diagrama de la lección", { fig: L.understand.workedFigure })}
+    </div>
   </section>
   <section class="ms-stage" id="apply" data-stage="apply" aria-labelledby="h-apply">
     ${stageHead(stageNum("apply"), total, "apply", "Apply", "Aplica", "Use the idea in a real situation. Write your reasoning, then compare it with a sample.", "Usa la idea en una situación real. Escribe tu razonamiento y compáralo con un ejemplo.")}
