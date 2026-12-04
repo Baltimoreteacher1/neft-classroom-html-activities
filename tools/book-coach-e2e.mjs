@@ -146,7 +146,7 @@ async function newBook(page, title) {
   await page.goto(`${origin}${LAB}/book-studio/new?template=personal-narrative&grades=6-8`);
   await page.fill('input[name="title"]', title);
   await page.fill('input[name="author"]', "Ana Secret");
-  await page.click('form[data-create] button[type="submit"]');
+  await page.click('form[data-bk-create] button[type="submit"]');
   await page.waitForSelector("[data-bk-editor] .bk-canvas .bk-page", { timeout: 15000 });
 }
 const pageText = (page) =>

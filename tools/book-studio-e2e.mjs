@@ -170,7 +170,7 @@ try {
   await page.goto(`${origin}${LAB}/book-studio/new?template=personal-narrative&grades=6-8`);
   await page.fill('input[name="title"]', "The Day I Spoke Up");
   await page.fill('input[name="author"]', "Ana");
-  await page.click('form[data-create] button[type="submit"]');
+  await page.click('form[data-bk-create] button[type="submit"]');
   await page.waitForSelector("[data-bk-editor] .bk-canvas .bk-page", { timeout: 15000 });
   ok(/\/book-studio\/edit\/b/.test(page.url()), "creating a book opens the editor on its own URL");
   const bookUrl = page.url();
@@ -574,7 +574,7 @@ try {
     );
     await p2.goto(`${origin}${LAB}/book-studio/new?kind=comic`);
     await p2.fill('input[name="title"]', "Phone Comic");
-    await p2.click('form[data-create] button[type="submit"]');
+    await p2.click('form[data-bk-create] button[type="submit"]');
     await p2.waitForSelector("[data-bk-editor] .bk-canvas .bk-page");
     const overflow = await p2.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
@@ -610,7 +610,7 @@ try {
   });
   await p3.goto(`${origin}${LAB}/book-studio/new?kind=audio`);
   await p3.fill('input[name="title"]', "Denied");
-  await p3.click('form[data-create] button[type="submit"]');
+  await p3.click('form[data-bk-create] button[type="submit"]');
   await p3.waitForSelector("[data-bk-editor] .bk-canvas .bk-page");
   await p3.click('.bk-page-item [data-bk-page="1"]');
   await p3.click(".bk-canvas .bk-t-audio");

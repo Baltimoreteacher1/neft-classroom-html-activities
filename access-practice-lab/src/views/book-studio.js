@@ -677,7 +677,7 @@ async function renderCreate(box, ctx, I) {
       `<label class="bk-kind"><input type="radio" name="bk-kind" value="${k.id}" ${!tpl && k.id === kind ? "checked" : ""} /><span class="bk-kind-shape is-${k.format} is-${k.id}" aria-hidden="true">${bkIcon(KIND_ICON[k.id] || "book")}</span><span>${esc(k[lang])}</span></label>`,
   ).join("");
   box.innerHTML = `<section class="bk-create"><h1 tabindex="-1">${esc(I.S("Create a book", "Crear un libro"))}</h1>
-    <form class="bk-create-form" data-create>
+    <form class="bk-create-form" data-bk-create>
       ${
         tpl
           ? `<div class="bk-create-tpl"><span class="bk-thumb-page" aria-hidden="true">${(() => {
@@ -692,13 +692,13 @@ async function renderCreate(box, ctx, I) {
       <div class="row-actions"><button type="submit" class="btn btn-primary btn-big">${bkIcon("book")} ${esc(I.S("Create and open the editor", "Crear y abrir el editor"))}</button></div>
     </form></section>`;
   box.querySelector("h1").focus({ preventScroll: true });
-  box.querySelector("[data-create]").addEventListener("change", (e) => {
+  box.querySelector("[data-bk-create]").addEventListener("change", (e) => {
     if (!e.target.matches('[name="bk-mode"]')) return;
     const k = CREATION_MODES.find((m) => m.id === e.target.value)?.kind;
     const radio = box.querySelector(`[name="bk-kind"][value="${k}"]`);
     if (radio) radio.checked = true;
   });
-  box.querySelector("[data-create]").addEventListener("submit", async (e) => {
+  box.querySelector("[data-bk-create]").addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
     const title =

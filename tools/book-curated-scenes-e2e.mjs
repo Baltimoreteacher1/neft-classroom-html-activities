@@ -19,7 +19,7 @@ try {
     `${base}/access-practice-lab/book-studio/new?template=personal-narrative&grades=6-8`,
   );
   await page.fill('input[name="title"]', "Museum field journal");
-  await page.locator('form[data-create] button[type="submit"]').click();
+  await page.locator('form[data-bk-create] button[type="submit"]').click();
   await page.waitForSelector("[data-bk-editor]");
   const id = new URL(page.url()).pathname.split("/").pop();
   await page.locator('.bk-addbar > [data-bk-add="art"]').click();

@@ -215,7 +215,7 @@ try {
   await A.page.goto(`${origin}${LAB}/book-studio/new?template=personal-narrative&grades=6-8`);
   await A.page.fill('input[name="title"]', "Our Field Trip");
   await A.page.fill('input[name="author"]', "Ana and Ben");
-  await A.page.click('form[data-create] button[type="submit"]');
+  await A.page.click('form[data-bk-create] button[type="submit"]');
   await A.page.waitForSelector("[data-bk-editor] .bk-canvas .bk-page", { timeout: 15000 });
   await A.page.click('[data-bk-act="share"]');
   await A.page.waitForSelector('[data-bk-dlg="collab-share"]');

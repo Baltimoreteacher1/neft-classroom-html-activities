@@ -115,9 +115,9 @@ try {
   );
   if (SHOTS) await page.screenshot({ path: join(SHOTS, "home-modes.png") });
   await page.locator(".bk-mode-card.is-adventure").click();
-  await page.waitForSelector("[data-create]");
+  await page.waitForSelector("[data-bk-create]");
   await page.fill('input[name="title"]', "The Hidden Door");
-  await page.locator("[data-create] button[type=submit]").click();
+  await page.locator("[data-bk-create] button[type=submit]").click();
   await page.waitForSelector("[data-bk-editor] .bk-canvas .bk-page", { timeout: 15000 });
   const id = bookIdOf(page);
   ok(!!id, "the editor opens for the new adventure");
