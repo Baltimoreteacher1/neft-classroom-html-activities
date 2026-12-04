@@ -518,7 +518,7 @@ function buildDialogueStudio(ctx) {
             </p>
           </div>
           <div class="tlp-actions-row">
-            <a class="tlp-btn tlp-btn-ghost" href="${BASE}/">← Back to Hub</a>
+            <a class="tlp-btn tlp-btn-ghost" href="${BASE}/?grades=${ctx.band}">← Back to Hub</a>
           </div>
         </header>
 

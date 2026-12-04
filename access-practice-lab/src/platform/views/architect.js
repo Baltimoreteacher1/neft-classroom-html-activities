@@ -263,7 +263,7 @@ export async function render(ctx) {
           : ""}
 
         <p style="margin-top:1.25rem">
-          <a class="tlp-btn tlp-btn-ghost" href="${BASE}/">← Back to ELL Lab Hub</a>
+          <a class="tlp-btn tlp-btn-ghost" href="${BASE}/?grades=${ctx.band}">← Back to ELL Lab Hub</a>
         </p>
       </section>
     `,

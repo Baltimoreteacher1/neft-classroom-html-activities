@@ -419,6 +419,14 @@ test("navigation: the journey and adult tools stay in the menu; the journey coun
     ["teachers", "students", "families", "find", "help"],
   );
   assert.equal(links[0].icon, "teacher");
+  assert.equal(
+    links.find((link) => link.id === "families").href,
+    "/access-practice-lab/family-start?pick=6-8&grades=6-8",
+  );
+  assert.equal(
+    primaryLinks("3-5", T).find((link) => link.id === "families").href,
+    "/access-practice-lab/family-start?pick=4-5&grades=3-5",
+  );
   const I = makeI18n("en", "en");
   const nav = dom(navHTML({ band: "6-8", route: { view: "journey" } }, I));
   const current = nav.querySelector('a[aria-current="page"]');

@@ -9,6 +9,7 @@ import { syncAudience } from "./audience.js";
 import { registerFor } from "./register.js";
 import { DESTINATIONS, SECTIONS, SKILLS, inBand, locate } from "./sitemap.js";
 import { familyTourHost } from "./family-tour-host.js";
+import { GRADE_PICKS } from "./grade-bands.js";
 import { BASE, html, icon, raw } from "./util.js";
 import { gradeSelectHTML } from "./wayfinding.js";
 
@@ -57,10 +58,14 @@ export function currentTop(route = {}) {
  */
 export function primaryLinks(band, T) {
   const q = band ? `?grades=${band}` : "";
+  const familyPick = GRADE_PICKS.find((pick) => pick.content.includes(band))?.id;
+  const familyHref = familyPick
+    ? `${BASE}/family-start?pick=${familyPick}${band ? `&grades=${band}` : ""}`
+    : `${BASE}/family-start${q}`;
   return [
     { id: "teachers", icon: "teacher", label: T("Teachers", "Docentes"), href: "/access-teacher/" },
     { id: "students", icon: "reading", label: T("Students", "Estudiantes"), href: `${BASE}/students${q}` },
-    { id: "families", icon: "families", label: T("Families", "Familias"), href: `${BASE}/family-start` },
+    { id: "families", icon: "families", label: T("Families", "Familias"), href: familyHref },
     { id: "find", icon: "search", label: T("Find Resources", "Buscar recursos"), href: `${BASE}/search${q}` },
     { id: "help", icon: "help", label: T("Help", "Ayuda"), href: `${BASE}/site-guide${q}` },
   ];
