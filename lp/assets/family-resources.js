@@ -267,6 +267,116 @@ if (root) {
     updateCheckedState();
   }
 
+  function hasLocalStorage() {
+    try {
+      const key = "lp:conference-storage-check";
+      localStorage.setItem(key, "1");
+      localStorage.removeItem(key);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  const localDraftsAvailable = hasLocalStorage();
+  function setSaveMessage(enText, esText) {
+    const status = $(`[data-fr-save-status]`, root);
+    if (!status) return;
+    const en = $(".fr-en", status);
+    const es = $(".fr-es", status);
+    if (en) en.textContent = enText;
+    if (es) es.textContent = esText;
+  }
+
+  function updateSaveStatus() {
+    if (localDraftsAvailable) {
+      setSaveMessage("Saved on this device in this browser. Nothing is sent to the site.", "Guardado en este dispositivo y navegador. No se envía al sitio.");
+    } else {
+      setSaveMessage("Your answers stay on this page while it is open. Your browser is blocking saved drafts.", "Sus respuestas permanecen en esta página mientras esté abierta. Su navegador bloquea los borradores guardados.");
+    }
+  }
+
+  function visibleText(el) {
+    if (!el) return "";
+    const clone = el.cloneNode(true);
+    if (root.dataset.frView === "en") clone.querySelectorAll(".fr-es").forEach((node) => node.remove());
+    if (root.dataset.frView === "es") clone.querySelectorAll(".fr-en").forEach((node) => node.remove());
+    return (clone.innerText || clone.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  function collectConferenceData() {
+    const grade = root.dataset.frActiveGrade;
+    const details = [];
+    const plan = [];
+    for (const field of $$('[data-fr-field]', root)) {
+      const value = field.value.trim();
+      if (!value) continue;
+      const key = field.dataset.frField;
+      if ((key.startsWith("note-") || key.startsWith("child-")) && !key.startsWith(`note-${grade}-`) && !key.startsWith(`child-${grade}-`)) continue;
+      const subject = field.closest(".fr-subj-card");
+      const fieldLabel = subject
+        ? `${visibleText($("h4", subject))} — ${visibleText($("label", field.parentElement))}`
+        : visibleText($(`label[for="${field.id}"]`, root)) || key;
+      const item = { label: fieldLabel, value };
+      if (key.startsWith("plan") || key === "meetingNotes") plan.push(item);
+      else details.push(item);
+    }
+
+    const strengthItems = $$('[data-fr-strength]:checked', root).map((input) => ({
+      label: visibleText(input.closest(".fr-check-chip")),
+      value: "✓",
+    }));
+    if (strengthItems.length) {
+      details.push({ label: "What makes my child shine", value: strengthItems.map((item) => item.label).join("; ") });
+    }
+
+    const questionPanel = $(`[data-fr-step-pane="2"] [data-fr-grade-panel="${grade}"]`, root);
+    const questions = [];
+    for (const input of $$('[data-fr-q]:checked', questionPanel || root)) {
+      const label = visibleText($(".fr-q-text", input.closest("label")));
+      if (label) questions.push({ label, value: "" });
+    }
+    for (const subject of $$("[data-fr-subject]", questionPanel || root)) {
+      const answer = $("textarea", subject)?.value.trim();
+      if (answer) questions.push({ label: `${visibleText($("h4", subject))} — teacher's answer / my notes`, value: answer });
+    }
+
+    const talkPanel = $(`[data-fr-step-pane="3"] [data-fr-grade-panel="${grade}"]`, root);
+    const talk = [];
+    for (const input of $$('[data-fr-talk]:checked', talkPanel || root)) {
+      const label = visibleText($(".fr-talk-ask", input.closest("label")));
+      if (label) talk.push({ label, value: "✓" });
+    }
+    const feeling = $("[data-fr-feeling]:checked", talkPanel || root);
+    if (feeling) talk.push({ label: "How my child feels about school", value: visibleText(feeling.closest("label")) });
+
+    for (const input of $$('[data-fr-bring]:checked', root)) {
+      const label = visibleText(input.closest("label"));
+      if (label) plan.push({ label: "What we will bring", value: label });
+    }
+
+    const gradeLabel = (GRADE_META[grade] || GRADE_META["k-1"]).short;
+    const sectionTitles = root.dataset.frView === "es"
+      ? ["Datos de la conferencia y notas familiares", "Preguntas para el maestro", "Conversar con mi hijo(a)", "Nuestro plan"]
+      : ["Conference details and family notes", "Questions for the teacher", "Talk with my child", "Our plan"];
+    return {
+      title: root.dataset.frView === "es" ? `Kit para la conferencia — ${gradeLabel}` : `Family–Teacher Conference Kit — ${gradeLabel}`,
+      sections: [
+        { title: sectionTitles[0], lines: details },
+        { title: sectionTitles[1], lines: questions },
+        { title: sectionTitles[2], lines: talk },
+        { title: sectionTitles[3], lines: plan },
+      ],
+    };
+  }
+
+  function conferenceEmailBody(data) {
+    return data.sections
+      .filter((section) => section.lines.length)
+      .map((section) => `${section.title}\n${section.lines.map((line) => line.value ? `• ${line.label}: ${line.value}` : `• ${line.label}`).join("\n")}`)
+      .join("\n\n");
+  }
+
   root.addEventListener("click", async (e) => {
     const openShelfBtn = e.target.closest("[data-fr-open-shelf]");
     if (openShelfBtn) {
@@ -296,6 +406,55 @@ if (root) {
       setStep(stepBtn.dataset.frStepBtn);
       return;
     }
+    const onlineBtn = e.target.closest("[data-fr-open-online]");
+    if (onlineBtn && isConference) {
+      e.preventDefault();
+      setStep("1");
+      $("#fr-sheet-title", root)?.focus({ preventScroll: true });
+      return;
+    }
+    const docxBtn = e.target.closest("[data-fr-export-docx]");
+    if (docxBtn && isConference) {
+      docxBtn.disabled = true;
+      docxBtn.setAttribute("aria-busy", "true");
+      setSaveMessage("Preparing your Word file…", "Preparando el archivo de Word…");
+      let exportSucceeded = false;
+      try {
+        const exporter = await import("./conference-docx-export.bundle.js");
+        const blob = await exporter.makeConferenceDocx(collectConferenceData());
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `family-conference-${root.dataset.frActiveGrade}-completed.docx`;
+        link.className = "visually-hidden";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        exportSucceeded = true;
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (error) {
+        console.error("Conference Word export failed", error);
+        setSaveMessage("The Word file could not be created. Please try again.", "No se pudo crear el archivo de Word. Inténtelo de nuevo.");
+        toast(root.dataset.frView === "es" ? "No se pudo crear el archivo de Word. Inténtelo de nuevo." : "The Word file could not be created. Please try again.");
+      } finally {
+        docxBtn.disabled = false;
+        docxBtn.removeAttribute("aria-busy");
+        if (exportSucceeded) {
+          setSaveMessage("Your Word file is ready. Your answers remain saved on this device.", "El archivo de Word está listo. Sus respuestas siguen guardadas en este dispositivo.");
+        }
+      }
+      return;
+    }
+    const emailBtn = e.target.closest("[data-fr-email-submit]");
+    if (emailBtn && isConference) {
+      const form = emailBtn.closest("[data-fr-email-form]");
+      const email = $("#fr-email-self", form);
+      if (!email?.reportValidity()) return;
+      const data = collectConferenceData();
+      const body = conferenceEmailBody(data) || "I am getting ready for a family–teacher conference.";
+      window.location.href = `mailto:${encodeURIComponent(email.value.trim())}?subject=${encodeURIComponent(data.title)}&body=${encodeURIComponent(body)}`;
+      return;
+    }
     const copyCardBtn = e.target.closest("[data-fr-copy-card]");
     if (copyCardBtn) {
       const card = copyCardBtn.closest(".fr-msg-card");
@@ -314,6 +473,7 @@ if (root) {
         cb.closest(".fr-check-chip")?.classList.remove("is-checked");
       }
       updateCheckedState();
+      updateSaveStatus();
       toast(tr("fr.cleared", "Form cleared on this device."));
     }
   });
@@ -328,7 +488,14 @@ if (root) {
       draft.fields[field.dataset.frField] = field.value;
       saveDraft();
       updateCheckedState();
+      updateSaveStatus();
     }
+  });
+
+  root.addEventListener("keydown", (e) => {
+    if (e.target.id !== "fr-email-self" || e.key !== "Enter") return;
+    e.preventDefault();
+    $("[data-fr-email-submit]", root)?.click();
   });
 
   root.addEventListener("change", (e) => {
@@ -345,6 +512,7 @@ if (root) {
       sCb.closest(".fr-check-chip")?.classList.toggle("is-checked", sCb.checked);
       draft.strengths = $$("[data-fr-strength]:checked", root).map((c) => c.dataset.frStrength);
       saveDraft();
+      updateSaveStatus();
       return;
     }
     const qCb = e.target.closest("[data-fr-q]");
@@ -352,6 +520,7 @@ if (root) {
       draft.questions = $$("[data-fr-q]:checked", root).map((c) => c.dataset.frQ);
       saveDraft();
       updateCheckedState();
+      updateSaveStatus();
       return;
     }
     const tCb = e.target.closest("[data-fr-talk]");
@@ -359,18 +528,21 @@ if (root) {
       draft.talk = $$("[data-fr-talk]:checked", root).map((c) => c.dataset.frTalk);
       saveDraft();
       updateCheckedState();
+      updateSaveStatus();
       return;
     }
     const fRb = e.target.closest("[data-fr-feeling]");
     if (fRb) {
       draft.feelings[fRb.dataset.frFeeling] = fRb.value;
       saveDraft();
+      updateSaveStatus();
       return;
     }
     const bCb = e.target.closest("[data-fr-bring]");
     if (bCb) {
       draft.bring = $$("[data-fr-bring]:checked", root).map((c) => c.dataset.frBring);
       saveDraft();
+      updateSaveStatus();
     }
   });
 
@@ -393,4 +565,5 @@ if (root) {
   setMode(initialMode, false);
   if (!isConference) setShelf(root.dataset.frShelf || "learn");
   restoreConferenceForm();
+  if (isConference) updateSaveStatus();
 }

@@ -26,7 +26,7 @@
 
 <link rel="alternate" hreflang="en" href="https://thelanguagepage.com/access-guide/families/conference-guide/"><link rel="alternate" hreflang="es" href="https://thelanguagepage.com/access-guide/families/conference-guide/?lang=es"><link rel="alternate" hreflang="x-default" href="https://thelanguagepage.com/access-guide/families/conference-guide/">
 <link rel="stylesheet" href="/lp/assets/a11y-profile.css?v=5943ef8f">
-<link rel="stylesheet" href="/lp/assets/site.css?v=11a3d6b2">
+<link rel="stylesheet" href="/lp/assets/site.css?v=3c661bbb">
 <script src="/lp/assets/a11y-profile.js?v=19c413a0"></script>
 <script type="application/json" id="lp-languages">[{"code":"es","endonym":"Español","englishName":"Spanish","direction":"ltr","fontStack":["Inter","system-ui","sans-serif"],"surfaces":["lp-ui","directions","feedback","glossary","fluency-lab"]}]</script>
 <script src="/lp/assets/prefs.js?v=ed9ee64d"></script>
@@ -145,13 +145,32 @@
   <section class="fr-take no-print" aria-labelledby="fr-take-h">
   <div>
     <h2 id="fr-take-h"><span class="fr-bi"><span class="fr-en" lang="en">Take it with you</span><span class="fr-es" lang="es">Llévelo consigo</span></span></h2>
-    <p class="fr-hint"><span class="fr-bi"><span class="fr-en" lang="en">Fill it in here and print your copy, or download a blank one.</span><span class="fr-es" lang="es">Llénelo aquí e imprima su copia, o descargue una en blanco.</span></span></p>
+    <p class="fr-hint"><span class="fr-bi"><span class="fr-en" lang="en">Fill it in online, print or save a PDF, or download a blank copy.</span><span class="fr-es" lang="es">Llénelo en línea, imprímalo o guárdelo como PDF, o descargue una copia en blanco.</span></span></p>
   </div>
   <div class="fr-take-actions">
+    <a class="btn fr-online-btn" href="#fr-sheet-title" data-fr-open-online><span class="fr-online-mark" aria-hidden="true">✎</span><span><span class="fr-bi"><span class="fr-en" lang="en">Fill it in online</span><span class="fr-es" lang="es">Llenar en línea</span></span></span></a>
     <button type="button" class="btn btn-primary" data-print><span class="fr-bi"><span class="fr-en" lang="en">Print my sheet</span><span class="fr-es" lang="es">Imprimir mi hoja</span></span></button>
-    <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.pdf" download data-fr-pdf-link><span class="fr-dl-tag">PDF</span><span><span class="fr-bi"><span class="fr-en" lang="en">Blank PDF</span><span class="fr-es" lang="es">PDF en blanco</span></span></span></a>
-    <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.docx" download data-fr-docx-link><span class="fr-dl-tag fr-dl-tag--doc">DOCX</span><span><span class="fr-bi"><span class="fr-en" lang="en">Word (.docx)</span><span class="fr-es" lang="es">Word (.docx)</span></span></span></a>
+    <button type="button" class="btn secondary" data-fr-export-docx><span class="fr-bi"><span class="fr-en" lang="en">Download completed Word (.docx)</span><span class="fr-es" lang="es">Descargar Word completado (.docx)</span></span></button>
     <button type="button" class="btn secondary btn-sm" data-fr-clear><span class="fr-bi"><span class="fr-en" lang="en">Start over</span><span class="fr-es" lang="es">Empezar de nuevo</span></span></button>
+    <details class="fr-blank-downloads no-print">
+      <summary><span class="fr-bi"><span class="fr-en" lang="en">Blank copies</span><span class="fr-es" lang="es">Copias en blanco</span></span></summary>
+      <div class="fr-blank-links">
+        <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.pdf" download data-fr-pdf-link><span class="fr-dl-tag">PDF</span><span><span class="fr-bi"><span class="fr-en" lang="en">Blank PDF</span><span class="fr-es" lang="es">PDF en blanco</span></span></span></a>
+        <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.docx" download data-fr-docx-link><span class="fr-dl-tag fr-dl-tag--doc">DOCX</span><span><span class="fr-bi"><span class="fr-en" lang="en">Blank Word file</span><span class="fr-es" lang="es">Archivo Word en blanco</span></span></span></a>
+      </div>
+    </details>
+  </div>
+  <p class="fr-hint fr-pdf-help"><span class="fr-bi"><span class="fr-en" lang="en">To download a filled PDF, choose “Save as PDF” in the print window.</span><span class="fr-es" lang="es">Para descargar un PDF completado, elija “Guardar como PDF” en la ventana de impresión.</span></span></p>
+  <div class="fr-online-tools">
+    <p class="fr-save-status" role="status" aria-live="polite" data-fr-save-status><span class="fr-bi"><span class="fr-en" lang="en">Your answers stay in this browser while you work. Nothing is sent to the site.</span><span class="fr-es" lang="es">Sus respuestas permanecen en este navegador mientras trabaja. No se envían al sitio.</span></span></p>
+    <details class="fr-email-details no-print">
+      <summary><span class="fr-bi"><span class="fr-en" lang="en">Email a copy to yourself</span><span class="fr-es" lang="es">Envíese una copia por correo</span></span></summary>
+      <div class="fr-email-form" data-fr-email-form role="group" aria-labelledby="fr-email-self-label">
+        <label id="fr-email-self-label" for="fr-email-self"><span class="fr-bi"><span class="fr-en" lang="en">Your email address</span><span class="fr-es" lang="es">Su dirección de correo</span></span></label>
+        <div class="fr-email-row"><input id="fr-email-self" type="email" autocomplete="email" placeholder="you@example.com" required><button type="button" class="btn secondary" data-fr-email-submit><span class="fr-bi"><span class="fr-en" lang="en">Open email draft</span><span class="fr-es" lang="es">Preparar correo</span></span></button></div>
+        <p class="fr-hint"><span class="fr-bi"><span class="fr-en" lang="en">Your email app opens with your answers. Review the message and send it there; this site does not send or store email.</span><span class="fr-es" lang="es">Su aplicación de correo abrirá un mensaje con sus respuestas. Revíselo y envíelo allí; este sitio no envía ni guarda correos.</span></span></p>
+      </div>
+    </details>
   </div>
 </section>
   <section class="fr-conference-desk" data-conference-desk aria-labelledby="cd-title">
@@ -183,7 +202,7 @@
     <header class="fr-sheet-head">
       <div>
         <p class="fr-sheet-kicker">The Language Page · <span class="fr-bi"><span class="fr-en" lang="en">Family–Teacher Conference Kit</span><span class="fr-es" lang="es">Kit para la conferencia familia–maestro</span></span></p>
-        <h2 id="fr-sheet-title"><span class="fr-bi"><span class="fr-en" lang="en">My conference kit</span><span class="fr-es" lang="es">Mi kit para la conferencia</span></span></h2>
+        <h2 id="fr-sheet-title" tabindex="-1"><span class="fr-bi"><span class="fr-en" lang="en">My conference kit</span><span class="fr-es" lang="es">Mi kit para la conferencia</span></span></h2>
       </div>
       <div class="fr-sheet-grade-badge" data-fr-sheet-grade>K–1 · Kindergarten – Grade 1</div>
     </header>
@@ -1226,6 +1245,10 @@
           <div class="fr-field">
   <label for="fr-plan-followup"><span class="fr-bi"><span class="fr-en" lang="en">Follow-up date</span><span class="fr-es" lang="es">Fecha de seguimiento</span></span></label>
   <input type="text" id="fr-plan-followup" data-fr-field="planFollowup" autocomplete="off">
+</div>
+          <div class="fr-field">
+  <label for="fr-meeting-notes"><span class="fr-bi"><span class="fr-en" lang="en">Notes from our meeting (optional)</span><span class="fr-es" lang="es">Notas de nuestra reunión (opcional)</span></span></label>
+  <textarea id="fr-meeting-notes" rows="4" data-fr-field="meetingNotes"></textarea>
 </div>
         </div>
       </section>

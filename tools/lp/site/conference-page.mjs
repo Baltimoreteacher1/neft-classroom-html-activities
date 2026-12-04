@@ -12,7 +12,14 @@ import { hashFile, html, raw } from "./util.mjs";
 const bi = (o) =>
   html`<span class="fr-bi"><span class="fr-en" lang="en">${o.en}</span><span class="fr-es" lang="es">${o.es}</span></span>`;
 const ico = (name, cls = "fr-ico") => raw(svg(name, { size: 64, cls }));
-const SUBJ_TONE = { ela: "coral", math: "navy", science: "teal", social: "amber", esol: "teal", sel: "coral" };
+const SUBJ_TONE = {
+  ela: "coral",
+  math: "navy",
+  science: "teal",
+  social: "amber",
+  esol: "teal",
+  sel: "coral",
+};
 
 export const conferenceGuideHero = () => ({
   size: "lg",
@@ -46,13 +53,32 @@ const flowStrip = (m) => html`<section class="fr-flow-wrap no-print" aria-labell
 const takeWithYou = () => html`<section class="fr-take no-print" aria-labelledby="fr-take-h">
   <div>
     <h2 id="fr-take-h">${bi({ en: "Take it with you", es: "Llévelo consigo" })}</h2>
-    <p class="fr-hint">${bi({ en: "Fill it in here and print your copy, or download a blank one.", es: "Llénelo aquí e imprima su copia, o descargue una en blanco." })}</p>
+    <p class="fr-hint">${bi({ en: "Fill it in online, print or save a PDF, or download a blank copy.", es: "Llénelo en línea, imprímalo o guárdelo como PDF, o descargue una copia en blanco." })}</p>
   </div>
   <div class="fr-take-actions">
+    <a class="btn fr-online-btn" href="#fr-sheet-title" data-fr-open-online><span class="fr-online-mark" aria-hidden="true">✎</span><span>${bi({ en: "Fill it in online", es: "Llenar en línea" })}</span></a>
     <button type="button" class="btn btn-primary" data-print>${bi({ en: "Print my sheet", es: "Imprimir mi hoja" })}</button>
-    <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.pdf" download data-fr-pdf-link><span class="fr-dl-tag">PDF</span><span>${bi({ en: "Blank PDF", es: "PDF en blanco" })}</span></a>
-    <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.docx" download data-fr-docx-link><span class="fr-dl-tag fr-dl-tag--doc">DOCX</span><span>${bi({ en: "Word (.docx)", es: "Word (.docx)" })}</span></a>
+    <button type="button" class="btn secondary" data-fr-export-docx>${bi({ en: "Download completed Word (.docx)", es: "Descargar Word completado (.docx)" })}</button>
     <button type="button" class="btn secondary btn-sm" data-fr-clear>${bi({ en: "Start over", es: "Empezar de nuevo" })}</button>
+    <details class="fr-blank-downloads no-print">
+      <summary>${bi({ en: "Blank copies", es: "Copias en blanco" })}</summary>
+      <div class="fr-blank-links">
+        <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.pdf" download data-fr-pdf-link><span class="fr-dl-tag">PDF</span><span>${bi({ en: "Blank PDF", es: "PDF en blanco" })}</span></a>
+        <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.docx" download data-fr-docx-link><span class="fr-dl-tag fr-dl-tag--doc">DOCX</span><span>${bi({ en: "Blank Word file", es: "Archivo Word en blanco" })}</span></a>
+      </div>
+    </details>
+  </div>
+  <p class="fr-hint fr-pdf-help">${bi({ en: "To download a filled PDF, choose “Save as PDF” in the print window.", es: "Para descargar un PDF completado, elija “Guardar como PDF” en la ventana de impresión." })}</p>
+  <div class="fr-online-tools">
+    <p class="fr-save-status" role="status" aria-live="polite" data-fr-save-status>${bi({ en: "Your answers stay in this browser while you work. Nothing is sent to the site.", es: "Sus respuestas permanecen en este navegador mientras trabaja. No se envían al sitio." })}</p>
+    <details class="fr-email-details no-print">
+      <summary>${bi({ en: "Email a copy to yourself", es: "Envíese una copia por correo" })}</summary>
+      <div class="fr-email-form" data-fr-email-form role="group" aria-labelledby="fr-email-self-label">
+        <label id="fr-email-self-label" for="fr-email-self">${bi({ en: "Your email address", es: "Su dirección de correo" })}</label>
+        <div class="fr-email-row"><input id="fr-email-self" type="email" autocomplete="email" placeholder="you@example.com" required><button type="button" class="btn secondary" data-fr-email-submit>${bi({ en: "Open email draft", es: "Preparar correo" })}</button></div>
+        <p class="fr-hint">${bi({ en: "Your email app opens with your answers. Review the message and send it there; this site does not send or store email.", es: "Su aplicación de correo abrirá un mensaje con sus respuestas. Revíselo y envíelo allí; este sitio no envía ni guarda correos." })}</p>
+      </div>
+    </details>
   </div>
 </section>`;
 
@@ -70,14 +96,26 @@ const meetingDesk = () => html`<section class="fr-conference-desk" data-conferen
 
 const STEPS = [
   { n: 1, icon: "ready", label: { en: "About my child", es: "Mi hijo(a)" } },
-  { n: 2, icon: "share", label: { en: "Ask the teacher", es: "Preguntar" }, counter: "data-fr-checked-count" },
-  { n: 3, icon: "faces", label: { en: "Talk with my child", es: "Conversar" }, counter: "data-fr-talk-count" },
+  {
+    n: 2,
+    icon: "share",
+    label: { en: "Ask the teacher", es: "Preguntar" },
+    counter: "data-fr-checked-count",
+  },
+  {
+    n: 3,
+    icon: "faces",
+    label: { en: "Talk with my child", es: "Conversar" },
+    counter: "data-fr-talk-count",
+  },
   { n: 4, icon: "plan", label: { en: "Our plan", es: "Nuestro plan" } },
 ];
 
 const stepper = () => html`<nav class="fr-stepper no-print" aria-label="Conference kit steps">
   ${STEPS.map(
-    (s) => html`<button type="button" class="fr-stepper-btn" data-fr-step-btn="${s.n}" aria-current="${s.n === 1 ? "step" : "false"}">
+    (
+      s,
+    ) => html`<button type="button" class="fr-stepper-btn" data-fr-step-btn="${s.n}" aria-current="${s.n === 1 ? "step" : "false"}">
       <span class="fr-stepper-ico" aria-hidden="true">${ico(s.icon, "fr-ico")}</span>
       <span class="fr-stepper-label">${bi(s.label)}${s.counter ? html` <span class="fr-count">(<span ${raw(s.counter)}>0</span>)</span>` : ""}</span>
     </button>`,
@@ -94,7 +132,10 @@ const stepNav = (back, next) => html`<div class="fr-step-nav no-print">
   ${next ? html`<button type="button" class="btn btn-primary" data-fr-step-btn="${next.n}">${bi(next.label)} →</button>` : ""}
 </div>`;
 
-const subjectCard = (g, s) => html`<section class="fr-subj-card fr-subj-card--${SUBJ_TONE[s.id] || "teal"}" data-fr-subject="${g}-${s.id}">
+const subjectCard = (
+  g,
+  s,
+) => html`<section class="fr-subj-card fr-subj-card--${SUBJ_TONE[s.id] || "teal"}" data-fr-subject="${g}-${s.id}">
   <div class="fr-subj-head">
     ${ico(s.id, "fr-ico fr-ico--lg")}
     <div><h4>${bi(s.name)}</h4><p class="fr-subj-focus">${bi(s.focus)}</p></div>
@@ -136,13 +177,16 @@ const talkSubject = (m, t) => {
   </label></li>`;
 };
 
-const childPage = (m) => html`<section class="fr-child-card" aria-labelledby="fr-child-${m.grade.id}">
+const childPage = (
+  m,
+) => html`<section class="fr-child-card" aria-labelledby="fr-child-${m.grade.id}">
   <div class="fr-child-head">${ico("star", "fr-ico fr-ico--lg")}<div><h3 id="fr-child-${m.grade.id}">${bi(m.child.title)}</h3><p class="fr-hint">${bi(m.child.intro)}</p></div></div>
   <fieldset class="fr-feelings">
     <legend>${bi(m.child.feelingAsk)}</legend>
     <div class="fr-feel-row">
       ${m.feelings.map(
-        (f) => html`<label class="fr-feel"><input type="radio" name="fr-feel-${m.grade.id}" value="${f.id}" data-fr-feeling="${m.grade.id}"><span class="fr-feel-face">${ico(`face-${f.id}`, "fr-ico fr-ico--face")}</span><span class="fr-feel-text">${bi(f)}</span></label>`,
+        (f) =>
+          html`<label class="fr-feel"><input type="radio" name="fr-feel-${m.grade.id}" value="${f.id}" data-fr-feeling="${m.grade.id}"><span class="fr-feel-face">${ico(`face-${f.id}`, "fr-ico fr-ico--face")}</span><span class="fr-feel-text">${bi(f)}</span></label>`,
       )}
     </div>
   </fieldset>
@@ -154,7 +198,10 @@ export function conferenceGuidePage(data) {
   const models = buildConferenceModels({ fr: data.familyResources, kit: data.conferenceKit });
   const first = models[0];
   const panels = (render) =>
-    models.map((m, idx) => html`<div class="fr-grade-panel" data-fr-grade-panel="${m.grade.id}"${idx > 0 ? raw(" hidden") : ""}>${render(m)}</div>`);
+    models.map(
+      (m, idx) =>
+        html`<div class="fr-grade-panel" data-fr-grade-panel="${m.grade.id}"${idx > 0 ? raw(" hidden") : ""}>${render(m)}</div>`,
+    );
 
   const plannerCss = hashFile(new URL("../../../lp/assets/conference-planner.css", import.meta.url));
   const plannerJs = hashFile(new URL("../../../lp/assets/conference-planner.js", import.meta.url));
@@ -174,7 +221,7 @@ export function conferenceGuidePage(data) {
     <header class="fr-sheet-head">
       <div>
         <p class="fr-sheet-kicker">The Language Page · ${bi(first.title)}</p>
-        <h2 id="fr-sheet-title">${bi({ en: "My conference kit", es: "Mi kit para la conferencia" })}</h2>
+        <h2 id="fr-sheet-title" tabindex="-1">${bi({ en: "My conference kit", es: "Mi kit para la conferencia" })}</h2>
       </div>
       <div class="fr-sheet-grade-badge" data-fr-sheet-grade>K–1 · Kindergarten – Grade 1</div>
     </header>
@@ -237,6 +284,7 @@ export function conferenceGuidePage(data) {
           ${field("fr-plan-home", "planHome", "1 simple thing we will try at home (10 min)", "1 cosa sencilla que probaremos en casa (10 min)", { area: true })}
           ${field("fr-plan-contact", "planContact", "Best way to stay in touch (app, text, phone, email)", "Mejor forma de comunicarnos (app, texto, teléfono, correo)")}
           ${field("fr-plan-followup", "planFollowup", "Follow-up date", "Fecha de seguimiento")}
+          ${field("fr-meeting-notes", "meetingNotes", "Notes from our meeting (optional)", "Notas de nuestra reunión (opcional)", { area: true, rows: 4 })}
         </div>
       </section>
       <section class="fr-sheet-block fr-sheet-block--ref" aria-labelledby="fr-ref-h">

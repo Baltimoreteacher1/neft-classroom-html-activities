@@ -4815,7 +4815,7 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   box-shadow: var(--shadow);
   transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
@@ -5017,7 +5017,7 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  text-align: left;
+  text-align: start;
   text-decoration: none;
   cursor: pointer;
   box-shadow: var(--shadow);
@@ -5140,7 +5140,7 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease;
 }
@@ -5304,7 +5304,7 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
 .fr-grade-callout {
   padding: var(--s2) var(--s3);
   background: var(--amber-tint);
-  border-left: 5px solid var(--amber);
+  border-inline-start: 5px solid var(--amber);
   border-radius: var(--radius-sm);
 }
 .fr-grade-callout p {
@@ -5383,7 +5383,7 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
 }
 .fr-details ul {
   margin: var(--s1) 0 var(--s1);
-  padding-left: 1.2rem;
+  padding-inline-start: 1.2rem;
   display: grid;
   gap: var(--s1);
   font-size: var(--fs-sm);
@@ -5650,7 +5650,7 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
 .fr-flow-n {
   position: absolute;
   top: 0.55rem;
-  left: 0.6rem;
+  inset-inline-start: 0.6rem;
   display: grid;
   place-items: center;
   width: 26px;
@@ -5689,6 +5689,121 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
   align-items: center;
   gap: var(--s1);
 }
+.fr-online-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 48px;
+  padding-inline: 1rem;
+  border: 2px solid var(--teal-ink);
+  border-radius: var(--radius-sm);
+  background: var(--teal-ink);
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+}
+.fr-online-btn:hover {
+  background: var(--navy);
+  border-color: var(--navy);
+}
+.fr-online-btn:focus-visible,
+.fr-email-details summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.fr-online-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--teal-ink);
+  font-size: 1.05rem;
+}
+.fr-pdf-help {
+  flex-basis: 100%;
+}
+.fr-blank-downloads {
+  flex-basis: 100%;
+}
+.fr-blank-downloads summary {
+  width: fit-content;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--teal-ink);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  cursor: pointer;
+}
+.fr-blank-downloads summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.fr-blank-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  padding-top: var(--s1);
+}
+.fr-online-tools {
+  flex-basis: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.75fr);
+  align-items: start;
+  gap: var(--s2);
+  padding-top: var(--s2);
+  border-top: 1px solid var(--line);
+}
+.fr-save-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.fr-email-details summary {
+  width: fit-content;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--teal-ink);
+  font-weight: 800;
+  cursor: pointer;
+}
+.fr-email-form {
+  display: grid;
+  gap: var(--s1);
+  padding-top: var(--s1);
+}
+.fr-email-form > label {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.fr-email-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+.fr-email-row input {
+  min-width: 12rem;
+  min-height: 44px;
+  flex: 1 1 12rem;
+  padding: 0.55rem 0.7rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+}
+.fr-email-row input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+@media (max-width: 44rem) {
+  .fr-online-tools {
+    grid-template-columns: 1fr;
+  }
+}
 
 .fr-stepper {
   display: grid;
@@ -5713,7 +5828,7 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
   font: inherit;
   font-size: var(--fs-sm);
   font-weight: 700;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .fr-stepper-btn .fr-ico {
@@ -5866,8 +5981,8 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
   cursor: pointer;
 }
 .fr-check-chip input {
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   accent-color: var(--teal-ink);
   flex-shrink: 0;
 }
@@ -5887,18 +6002,18 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
   gap: var(--s2);
   padding: var(--s3);
   border: 1px solid var(--line);
-  border-left: 5px solid var(--teal-ink);
+  border-inline-start: 5px solid var(--teal-ink);
   border-radius: var(--radius);
   background: var(--surface-2);
 }
 .fr-subj-card--navy {
-  border-left-color: var(--navy);
+  border-inline-start-color: var(--navy);
 }
 .fr-subj-card--amber {
-  border-left-color: var(--amber);
+  border-inline-start-color: var(--amber);
 }
 .fr-subj-card--coral {
-  border-left-color: var(--coral);
+  border-inline-start-color: var(--coral);
 }
 .fr-subj-head {
   display: flex;
@@ -5987,7 +6102,7 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
 .fr-talk-card input {
   position: absolute;
   top: 0.9rem;
-  right: 0.9rem;
+  inset-inline-end: 0.9rem;
   width: 24px;
   height: 24px;
   accent-color: var(--teal-ink);
@@ -6132,7 +6247,7 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
 }
 .fr-ref-list {
   margin: 0;
-  padding-left: 1.2rem;
+  padding-inline-start: 1.2rem;
   display: grid;
   gap: var(--s1);
   font-size: var(--fs-sm);
