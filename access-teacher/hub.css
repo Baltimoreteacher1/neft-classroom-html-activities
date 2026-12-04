@@ -1396,15 +1396,15 @@ body.th-body .lab-main {
 }
 
 /* ── Teacher tools tab (tools-directory.js, tools-catalog.js) ──────────────────────────────────────────── */
-.tt-wrap {
+.ttd-wrap {
   display: grid;
   gap: var(--s-4, 1rem);
 }
-.tt-filter {
+.ttd-filter {
   display: grid;
   gap: 0.6rem;
 }
-.tt-filter input[type="search"] {
+.ttd-filter input[type="search"] {
   width: 100%;
   min-height: 44px;
   padding: 0.5rem 0.9rem;
@@ -1414,12 +1414,12 @@ body.th-body .lab-main {
   color: var(--ink);
   font: inherit;
 }
-.tt-chips {
+.ttd-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
 }
-.tt-chip {
+.ttd-chip {
   min-height: 44px;
   padding: 0 0.9rem;
   border: 1px solid var(--line-control);
@@ -1430,22 +1430,22 @@ body.th-body .lab-main {
   font-size: 0.9rem;
   cursor: pointer;
 }
-.tt-chip[aria-pressed="true"] {
+.ttd-chip[aria-pressed="true"] {
   border-color: var(--brand-deep);
   background: var(--brand-soft);
   color: var(--brand-deep);
   font-weight: 700;
 }
-.tt-chip:focus-visible,
-.tt-card .btn:focus-visible {
+.ttd-chip:focus-visible,
+.ttd-card .btn:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
-.tt-group h3 {
+.ttd-group h3 {
   margin: 0.4rem 0 0.1rem;
   font: 500 1.35rem/1.2 var(--font-display);
 }
-.tt-grid {
+.ttd-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
   gap: 0.75rem;
@@ -1453,7 +1453,7 @@ body.th-body .lab-main {
   padding: 0;
   list-style: none;
 }
-.tt-card {
+.ttd-card {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -1462,21 +1462,21 @@ body.th-body .lab-main {
   border-radius: var(--radius);
   background: var(--surface);
 }
-.tt-card h4 {
+.ttd-card h4 {
   margin: 0;
   font-size: 1.02rem;
 }
-.tt-card p {
+.ttd-card p {
   margin: 0;
   color: var(--ink-2);
   font-size: 0.93rem;
   line-height: 1.45;
 }
-.tt-card .tt-note {
+.ttd-card .ttd-note {
   color: var(--ink-3);
   font-size: 0.85rem;
 }
-.tt-foot {
+.ttd-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1485,31 +1485,31 @@ body.th-body .lab-main {
   margin-top: auto !important;
   padding-top: 0.5rem;
 }
-.tt-badge {
+.ttd-badge {
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 700;
 }
-.tt-badge.is-here {
+.ttd-badge.is-here {
   background: var(--teal-soft);
   color: var(--teal);
 }
-.tt-badge.is-edu {
+.ttd-badge.is-edu {
   background: var(--surface-2);
   color: var(--ink-2);
 }
-.tt-privacy {
+.ttd-privacy {
   max-width: 62ch;
 }
 @media print {
-  .tt-filter {
+  .ttd-filter {
     display: none;
   }
 }
 
 /* Teacher tools tab: class strip, task starters, shelf, star (tools-directory.js, tools-shelf.js) */
-.tt-class {
+.ttd-class {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1520,22 +1520,22 @@ body.th-body .lab-main {
   border-radius: var(--radius);
   background: var(--teal-soft);
 }
-.tt-class p {
+.ttd-class p {
   margin: 0;
   color: var(--ink);
   font-size: 0.95rem;
 }
-.tt-class-actions {
+.ttd-class-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
 }
-.tt-starters h3,
-.tt-shelf h3 {
+.ttd-starters h3,
+.ttd-shelf h3 {
   margin: 0 0 0.4rem;
   font: 500 1.35rem/1.2 var(--font-display);
 }
-.tt-start-grid {
+.ttd-start-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
   gap: 0.6rem;
@@ -1543,7 +1543,7 @@ body.th-body .lab-main {
   padding: 0;
   list-style: none;
 }
-.tt-start {
+.ttd-start {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
@@ -1555,24 +1555,24 @@ body.th-body .lab-main {
   color: var(--ink);
   text-decoration: none;
 }
-.tt-start span {
+.ttd-start span {
   color: var(--ink-3);
   font-size: 0.84rem;
 }
-.tt-start:hover,
-.tt-start:focus-visible {
+.ttd-start:hover,
+.ttd-start:focus-visible {
   border-color: var(--brand-deep);
   outline: none;
   box-shadow: 0 0 0 3px var(--focus);
 }
-.tt-shelf p {
+.ttd-shelf p {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem 0.6rem;
   margin: 0.25rem 0;
 }
-.tt-shelf-link {
+.ttd-shelf-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -1585,13 +1585,13 @@ body.th-body .lab-main {
   font-weight: 600;
   text-decoration: none;
 }
-.tt-card-top {
+.ttd-card-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.5rem;
 }
-.tt-star {
+.ttd-star {
   flex: none;
   min-width: 44px;
   min-height: 44px;
@@ -1602,8 +1602,8 @@ body.th-body .lab-main {
   font-size: 1.3rem;
   cursor: pointer;
 }
-.tt-star:focus-visible,
-.tt-shelf-link:focus-visible {
+.ttd-star:focus-visible,
+.ttd-shelf-link:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }

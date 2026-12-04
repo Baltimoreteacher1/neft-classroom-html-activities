@@ -32,31 +32,31 @@ const openLabel = (t) => `Open ${t.title}${t.home === "lp" ? "" : " on EduWonder
 const card = (t) => {
   const here = t.home === "lp";
   const starred = isFavorite(t.slug);
-  return html`<li class="tt-card">
-    <div class="tt-card-top">
+  return html`<li class="ttd-card">
+    <div class="ttd-card-top">
       <h4>${t.title}</h4>
-      <button type="button" class="tt-star" data-tt-star="${t.slug}" aria-pressed="${starred}" aria-label="Pin ${t.title} to your shelf" title="${starred ? "Remove from your shelf" : "Pin to your shelf"}">${starred ? "★" : "☆"}</button>
+      <button type="button" class="ttd-star" data-tt-star="${t.slug}" aria-pressed="${starred}" aria-label="Pin ${t.title} to your shelf" title="${starred ? "Remove from your shelf" : "Pin to your shelf"}">${starred ? "★" : "☆"}</button>
     </div>
     <p>${t.blurb}</p>
-    ${t.note ? html`<p class="tt-note">${t.note}</p>` : ""}
-    <p class="tt-foot">
-      <span class="tt-badge ${here ? "is-here" : "is-edu"}">${here ? "Opens here" : "Opens on EduWonderLab · sign in"}</span>
+    ${t.note ? html`<p class="ttd-note">${t.note}</p>` : ""}
+    <p class="ttd-foot">
+      <span class="ttd-badge ${here ? "is-here" : "is-edu"}">${here ? "Opens here" : "Opens on EduWonderLab · sign in"}</span>
       <a class="btn small" data-tt-open="${t.slug}" href="${toolHref(t)}" ${openAttrs(t)} aria-label="${openLabel(t)}">Open</a>
     </p>
   </li>`;
 };
 
 const shelfLink = (t) =>
-  html`<a class="tt-shelf-link" data-tt-open="${t.slug}" href="${toolHref(t)}" ${openAttrs(t)}>${t.title}</a>`;
+  html`<a class="ttd-shelf-link" data-tt-open="${t.slug}" href="${toolHref(t)}" ${openAttrs(t)}>${t.title}</a>`;
 
 function classStrip() {
   const c = activeClass(readRoster());
   const text = c
     ? `${c.name}: ${c.students.length} student${c.students.length === 1 ? "" : "s"}. Your tools can use this list.`
     : "Add your class list once and every tool on this site can use it. It stays in this browser.";
-  return html`<div class="tt-class no-print">
+  return html`<div class="ttd-class no-print">
     <p><strong>${c ? "Your class" : "Start here"}</strong> ${text}</p>
-    <div class="tt-class-actions">
+    <div class="ttd-class-actions">
       <button type="button" class="btn small" data-tt-open-kit="class">${c ? "Edit class list" : "Add my class"}</button>
       <button type="button" class="btn small" data-tt-open-kit="backup">Back up &amp; restore</button>
     </div>
@@ -65,10 +65,10 @@ function classStrip() {
 
 function starters() {
   const items = TASK_STARTERS.map((s) => ({ s, t: bySlug(s.slug) })).filter((x) => x.t);
-  return html`<section class="tt-starters no-print" aria-labelledby="tt-starters-h">
+  return html`<section class="ttd-starters no-print" aria-labelledby="tt-starters-h">
     <h3 id="tt-starters-h">What do you need to do?</h3>
-    <ul class="tt-start-grid" role="list">${items.map(
-      ({ s, t }) => html`<li><a class="tt-start" data-tt-open="${t.slug}" href="${toolHref(t)}" ${openAttrs(t)}><strong>${s.label}</strong><span>${t.title}</span></a></li>`,
+    <ul class="ttd-start-grid" role="list">${items.map(
+      ({ s, t }) => html`<li><a class="ttd-start" data-tt-open="${t.slug}" href="${toolHref(t)}" ${openAttrs(t)}><strong>${s.label}</strong><span>${t.title}</span></a></li>`,
     )}</ul>
   </section>`;
 }
@@ -77,7 +77,7 @@ function shelf() {
   const favs = favorites().map(bySlug).filter(Boolean);
   const rec = recents().map(bySlug).filter((t) => t && !favs.includes(t));
   if (!favs.length && !rec.length) return "";
-  return html`<section class="tt-shelf no-print" aria-labelledby="tt-shelf-h">
+  return html`<section class="ttd-shelf no-print" aria-labelledby="tt-shelf-h">
     <h3 id="tt-shelf-h">Your shelf</h3>
     ${favs.length ? html`<p><span class="fine">Pinned</span> ${favs.map(shelfLink)}</p>` : ""}
     ${rec.length ? html`<p><span class="fine">Recent</span> ${rec.map(shelfLink)}</p>` : ""}
@@ -94,23 +94,23 @@ function render() {
     ${classStrip()}
     ${browsing ? starters() : ""}
     ${browsing ? shelf() : ""}
-    <form class="tt-filter no-print" role="search" aria-label="Find a teacher tool">
+    <form class="ttd-filter no-print" role="search" aria-label="Find a teacher tool">
       <label class="visually-hidden" for="ttSearch">Search teacher tools</label>
       <input id="ttSearch" type="search" value="${state.q}" placeholder="Search by task: groups, timer, sentence frames, family, WIDA…" autocomplete="off" />
-      <div class="tt-chips" role="group" aria-label="Filter teacher tools">
-        ${FILTERS.map((f) => html`<button type="button" class="tt-chip" data-tt-filter="${f.id}" aria-pressed="${state.filter === f.id}">${f.label}</button>`)}
+      <div class="ttd-chips" role="group" aria-label="Filter teacher tools">
+        ${FILTERS.map((f) => html`<button type="button" class="ttd-chip" data-tt-filter="${f.id}" aria-pressed="${state.filter === f.id}">${f.label}</button>`)}
       </div>
     </form>
     <p class="fine" role="status" id="ttStatus">${shown.length} of ${TEACHER_TOOLS.length} tools</p>
     ${groups.map(
-      ({ g, tools }) => html`<section class="tt-group" aria-labelledby="tt-${g.id}">
+      ({ g, tools }) => html`<section class="ttd-group" aria-labelledby="tt-${g.id}">
         <h3 id="tt-${g.id}">${g.label}</h3>
         <p class="fine">${g.lead}</p>
-        <ul class="tt-grid" role="list">${tools.map(card)}</ul>
+        <ul class="ttd-grid" role="list">${tools.map(card)}</ul>
       </section>`,
     )}
     ${shown.length ? "" : html`<p class="th-ws-empty">No tool matches. Try a broader word such as “groups”, “plan” or “family”.</p>`}
-    <p class="fine tt-privacy">Tools that open here keep what you type in this browser, on this device. Saved work from eduwonderlab.com does not carry over, because each site has its own browser storage. Use Back up &amp; restore to move it.</p>`);
+    <p class="fine ttd-privacy">Tools that open here keep what you type in this browser, on this device. Saved work from eduwonderlab.com does not carry over, because each site has its own browser storage. Use Back up &amp; restore to move it.</p>`);
 }
 
 host?.addEventListener("input", (e) => {

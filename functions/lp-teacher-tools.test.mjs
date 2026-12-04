@@ -8,7 +8,7 @@
  * (3) the Teacher Hub has the tab and the script that renders it; (4) the bridge script is added to served tools only.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { brandLabHtml, languagePageRoute, TOOL_BRIDGE_VERSION } from "./_lib/language-page.js";
 import {
@@ -117,13 +117,28 @@ const OPTIONAL_API = {
   participation: ["/api/roster/get"],
 };
 
-await t("every lp tool folder exists, and its only server calls are the listed optional imports", () => {
+/** Every shipped script and page in a tool folder (the tools are split into modules), without vendored code and tests. */
+const toolSources = (slug) => {
+  const dir = new URL(`../teacher-tools/${slug}/`, import.meta.url);
+  const out = [];
+  const walk = (d, rel = "") => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      if (e.isDirectory()) {
+        if (e.name !== "vendor") walk(new URL(`${e.name}/`, d), `${rel}${e.name}/`);
+      } else if (/\.(html|js|mjs)$/.test(e.name) && !/\.test\.mjs$/.test(e.name)) out.push(`${rel}${e.name}`);
+    }
+  };
+  walk(dir);
+  return out.map((f) => ({ f, text: readFileSync(new URL(f, dir), "utf8") }));
+};
+
+await t("every lp tool folder exists, and its only server calls (in any of its files) are the listed optional imports", () => {
   for (const slug of LP_TOOL_SLUGS) {
-    const page = read(`../teacher-tools/${slug}/index.html`);
-    assert.ok(page.length > 500, slug);
-    const calls = [...page.matchAll(/["'`](\/api\/[a-zA-Z0-9/_-]+)/g)].map((m) => m[1]);
-    for (const call of calls)
-      assert.ok((OPTIONAL_API[slug] || []).includes(call), `${slug} calls ${call}`);
+    assert.ok(read(`../teacher-tools/${slug}/index.html`).length > 500, slug);
+    for (const { f, text } of toolSources(slug)) {
+      const calls = [...text.matchAll(/["'`](\/api\/[a-zA-Z0-9/_-]+)/g)].map((m) => m[1]);
+      for (const call of calls) assert.ok((OPTIONAL_API[slug] || []).includes(call), `${slug}/${f} calls ${call}`);
+    }
   }
 });
 
