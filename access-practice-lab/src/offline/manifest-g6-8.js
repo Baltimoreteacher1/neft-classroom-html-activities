@@ -170,7 +170,7 @@ export default {
   ["src/sim/missions/city-that-stopped-talking-tasks.js?v=16c605",16172,"16c6059fc718b6fa3cf9cf83c1242766"],
   ["src/sim/missions/city-that-stopped-talking.js?v=d3a6ab",15514,"d3a6ab8ede13d70d87095b580b73b90d"],
   ["src/sim/missions/index.js?v=1f8631",2018,"1f8631e219f662acbe53626ceda71700"],
-  ["src/sitemap.js?v=ad8f76",70891,"ad8f76731c0373cf4d7a91877011625c"],
+  ["src/sitemap.js?v=148165",70909,"1481651a6b0bc134797e20209339315e"],
   ["src/speech.js?v=21d04d",14901,"21d04d0dbc945b78070c3f2787837b19"],
   ["src/store.js?v=c64bce",22507,"c64bcee03b8df72abb3faa3161ec781f"],
   ["src/strings.js?v=b2c343",44979,"b2c3430b7e54d152f0ab02223a2e6023"],
