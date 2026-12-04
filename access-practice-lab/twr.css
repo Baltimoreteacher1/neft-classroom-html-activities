@@ -464,3 +464,57 @@
   font-family: var(--font-serif);
   line-height: 1.75;
 }
+
+.twr-lesson-connections {
+  margin-top: var(--s-5);
+  padding: var(--s-4);
+}
+.twr-lesson-connections h2 {
+  margin: 0 0 var(--s-2);
+  color: var(--ink);
+  font-size: 1.4rem;
+}
+.twr-lesson-connections > p:not(.twr-eyebrow) {
+  max-width: 52rem;
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+.twr-lesson-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--s-3);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.twr-lesson-options li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.twr-lesson-options h3 {
+  margin: 0 0 var(--s-2);
+  color: var(--ink);
+  font-size: 1.1rem;
+}
+.twr-lesson-options p {
+  margin: 0 0 var(--s-2);
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.twr-lesson-options .twr-lesson-unit {
+  margin-bottom: var(--s-1);
+  color: var(--writing-ink);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+@media (max-width: 599px) {
+  .twr-lesson-options .btn {
+    width: 100%;
+  }
+}

@@ -150,6 +150,23 @@ ok(
   new URL(page.url()).pathname === `${BASE}/write`,
   "Writing Lab choice opens the existing writing lab",
 );
+await go(`${BASE}/twr/because-but-so?grades=6-8`);
+const lessonConnection = page.locator('a[href*="energy-inventions%3A2"]');
+ok(
+  (await page.getByRole("heading", { name: "Try this TWR strategy with a lesson" }).count()) ===
+    1 &&
+    (await lessonConnection.count()) === 1 &&
+    /Use this lesson with Because/.test(await lessonConnection.innerText()),
+  "TWR strategy page offers a matching course lesson as an optional connection",
+);
+await lessonConnection.click();
+await page.getByRole("heading", { name: "My writing desk" }).waitFor();
+ok(
+  (await page.locator("#wd-source-choice").inputValue()) === "lesson:energy-inventions:2" &&
+    (await page.locator("#wd-move-choice").inputValue()) === "because" &&
+    /Putting Nature to Work/.test(await bodyText()),
+  "TWR lesson connection opens the matching source with the selected move",
+);
 
 await go(`${BASE}/diagnostic/Listening`);
 await page.locator('input[name="diagnosticAnswer"][value="0"]').check();

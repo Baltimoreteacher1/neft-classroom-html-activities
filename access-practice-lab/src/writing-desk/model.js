@@ -137,6 +137,26 @@ export const MOVES = [
       "Birds visited the garden. Birds ate seeds there. → Birds visited the garden and ate seeds there.",
   },
   {
+    id: "transitions",
+    title: ["Use signal words", "Usar palabras señal"],
+    purpose: [
+      "Show order, addition, contrast or a result so readers can follow your ideas.",
+      "Muestra el orden, una idea adicional, un contraste o un resultado para que el lector pueda seguir tus ideas.",
+    ],
+    fields: [
+      ["first", "First: what happened at the start?", "Primero: ¿qué pasó al inicio?"],
+      ["also", "Also: what else happened or matters?", "También: ¿qué más pasó o importa?"],
+      ["however", "However: what changed or was different?", "Sin embargo: ¿qué cambió o fue diferente?"],
+      ["result", "As a result: what happened next?", "Como resultado: ¿qué pasó después?"],
+    ],
+    hints: [
+      "Use only the signals your source supports. Write a short idea after each signal word, then read the lines to check that they show the relationship you mean.",
+      "Usa solo las señales que apoya tu fuente. Escribe una idea breve después de cada palabra y luego lee las líneas para comprobar que muestran la relación que quieres.",
+    ],
+    example:
+      "First, the team tested the short ramp. Also, they tried the long ramp. However, only one ramp fit the space. As a result, the class chose the short ramp.",
+  },
+  {
     id: "paragraph",
     title: ["Plan a paragraph", "Planear un párrafo"],
     purpose: [
@@ -166,7 +186,7 @@ export function selection(search) {
   const q = new URLSearchParams(search);
   return {
     topic: TOPICS.find((t) => t.id === q.get("topic")) || TOPICS[0],
-    move: MOVES.find((m) => m.id === q.get("move")) || MOVES[3],
+    move: MOVES.find((m) => m.id === q.get("move")) || MOVES.find((m) => m.id === "paragraph"),
   };
 }
 export function initialPlan(topic) {
@@ -193,6 +213,16 @@ export function planText(move, fields) {
       .join("\n");
   if (move.id === "expand") return clean(fields.expanded);
   if (move.id === "combine") return clean(fields.combined);
+  if (move.id === "transitions")
+    return [
+      ["first", "First"],
+      ["also", "Also"],
+      ["however", "However"],
+      ["result", "As a result"],
+    ]
+      .filter(([key]) => clean(fields[key]))
+      .map(([key, signal]) => `${signal}, ${clean(fields[key]).replace(/^[,\s]+/, "")}`)
+      .join("\n");
   return ["topic", "detail1", "detail2", "reason", "closing"]
     .map((k) => clean(fields[k]))
     .filter(Boolean)

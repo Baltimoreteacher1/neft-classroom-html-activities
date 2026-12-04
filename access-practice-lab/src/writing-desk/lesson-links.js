@@ -2,6 +2,7 @@
 import { loadUnits, loadWritingTasks } from "../content.js";
 import { BAND_INFO } from "../bands.js";
 import { BASE, html } from "../util.js";
+import { MOVES } from "./model.js";
 
 const courseBands = new Set(["3-5", "6-8"]);
 const pair = (value, fallback = "") =>
@@ -13,15 +14,21 @@ const taskHref = (band, id) => `${BASE}/write/${encodeURIComponent(id)}?grades=$
 const lessonHref = (band, unit, lesson) =>
   `${BASE}/units/${encodeURIComponent(unit)}/${encodeURIComponent(lesson)}?grades=${gradeQuery(band)}`;
 
+async function unitsFor(band) {
+  if (!courseBands.has(band)) return [];
+  const course = await loadUnits(band).catch(() => null);
+  return course?.units || [];
+}
+
 async function contentFor(band) {
   if (!courseBands.has(band)) return { tasks: [], units: [] };
   const [writing, course] = await Promise.all([
     loadWritingTasks().catch(() => null),
-    loadUnits(band).catch(() => null),
+    unitsFor(band),
   ]);
   return {
     tasks: (writing?.tasks || []).filter((task) => task.band === band),
-    units: course?.units || [],
+    units: course,
   };
 }
 
@@ -142,6 +149,109 @@ const topicKeywords = {
   garden: ["garden", "soil", "mulch", "plants", "water"],
   library: ["community", "school", "reading", "books", "voices"],
 };
+const TWR_LESSON_MATCHES = {
+  "because-but-so": { move: "because", cues: ["cause", "effect", "reason", "result", "why", "cycle"] },
+  expand: { move: "expand", cues: ["describe", "details", "parts", "character", "setting", "name what"] },
+  conjunctions: { move: "because", cues: ["cause", "effect", "connect", "connection", "relationship"] },
+  combine: { move: "combine", cues: ["compare", "connect", "connection", "relationship", "system"] },
+  transitions: { move: "transitions", cues: ["order", "sequence", "steps", "first", "next", "in order", "cycle", "cause", "effect"] },
+  "paragraph-parts": { move: "paragraph", cues: ["paragraph", "topic sentence", "details", "evidence", "claim"] },
+  outline: { move: "paragraph", cues: ["plan", "paragraph", "steps", "project", "outline"] },
+  thesis: { move: "paragraph", cues: ["claim", "evidence", "argue", "argument", "petition", "recommend", "proposal"] },
+};
+const textForLesson = (unit, lesson) =>
+  `${pair(unit.title)[0]} ${pair(lesson.title)[0]} ${pair(lesson.goal)[0]}`.toLowerCase();
+const hasReadableSource = (unit, lesson) =>
+  lesson.steps?.some((step) => {
+    if (step.t !== "read") return false;
+    const text = unit.texts?.[step.text];
+    const source = String(text?.on || text?.en || "");
+    return source.split(/\n\s*\n/).some((paragraph) => paragraph.trim());
+  });
+
+/** Rank only lessons with a real reading source, using each lesson's stated goal and title. */
+export function rankTwrLessonConnections(units, strategySlug) {
+  const match = TWR_LESSON_MATCHES[strategySlug];
+  if (!match) return [];
+  return (units || [])
+    .flatMap((unit) =>
+      (unit.lessons || []).map((lesson) => ({ unit, lesson, text: textForLesson(unit, lesson) })),
+    )
+    .filter(({ unit, lesson }) => hasReadableSource(unit, lesson))
+    .map((choice, index) => ({
+      ...choice,
+      index,
+      score: match.cues.reduce((n, cue) => n + Number(choice.text.includes(cue)), 0),
+    }))
+    .filter((choice) => choice.score >= 2)
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .filter((choice, index, all) => all.findIndex((other) => other.unit.id === choice.unit.id) === index)
+    .slice(0, 3);
+}
+
+export function twrLessonHref(band, unit, lesson, move) {
+  const query = new URLSearchParams({
+    grades: gradeQuery(band),
+    desk: "1",
+    lesson: `${unit.id}:${lesson.id}`,
+    move,
+  });
+  return `${BASE}/twr?${query}`;
+}
+
+/** A strategy page can offer a few transparent, optional links into matching course sources. */
+export async function twrLessonConnectionsHTML(I, band, strategy) {
+  if (!courseBands.has(band)) return html``;
+  const units = await unitsFor(band);
+  const choices = rankTwrLessonConnections(units, strategy.slug);
+  if (!choices.length) return html``;
+  const move = TWR_LESSON_MATCHES[strategy.slug]?.move;
+  return html`<section class="panel twr-lesson-connections" aria-labelledby="twrLessonConnectionsH">
+    <p class="twr-eyebrow">${I.T("Optional course connections", "Conexiones opcionales con el curso")}</p>
+    <h2 id="twrLessonConnectionsH">${I.T("Try this TWR strategy with a lesson", "Prueba esta estrategia de TWR con una lección")}</h2>
+    <p>${I.T("Choose a lesson you are studying. Its reading opens on your writing desk with a related writing move selected.", "Elige una lección que estás estudiando. Su lectura se abre en tu mesa de escritura con una estrategia de escritura relacionada seleccionada.")}</p>
+    <ul class="twr-lesson-options">${choices.map(({ unit, lesson }) => html`<li>
+      <div><p class="twr-lesson-unit">${I.T(...pair(unit.title))}</p><h3>${I.T(...pair(lesson.title))}</h3><p>${I.T(...pair(lesson.goal))}</p></div>
+      <a class="btn" href="${twrLessonHref(band, unit, lesson, move)}">${I.T("Use this lesson with", "Usar esta lección con")} ${I.T(...MOVES.find((item) => item.id === move).title)}</a>
+    </li>`)}</ul>
+  </section>`;
+}
+
+/** Course lesson pages expose only strategy connections supported by that lesson's source and goal. */
+export function lessonTwrOptionsHTML(I, band, unit, lesson) {
+  if (!courseBands.has(band)) return html``;
+  const strategies = Object.keys(TWR_LESSON_MATCHES)
+    .map((slug, index) => ({
+      slug,
+      index,
+      move: TWR_LESSON_MATCHES[slug].move,
+      score: rankTwrLessonConnections([{ ...unit, lessons: [lesson] }], slug)[0]?.score || 0,
+    }))
+    .filter((choice) => choice.score > 0)
+    .sort((a, b) => b.score - a.score || a.index - b.index);
+  const best = strategies[0];
+  if (!best) return html``;
+  const titles = {
+    "because-but-so": ["Because · But · So", "Porque · Pero · Así que"],
+    expand: ["Expand", "Ampliar"],
+    conjunctions: ["Conjunctions", "Conjunciones"],
+    combine: ["Combine", "Combinar"],
+    transitions: ["Transitions", "Transiciones"],
+    "paragraph-parts": ["Paragraph Parts", "Partes del párrafo"],
+    outline: ["Outline", "Esquema"],
+    thesis: ["Thesis", "Tesis"],
+  };
+  return html`<section class="panel twr-lesson-connections" aria-labelledby="lessonTwrConnectionsH">
+    <p class="twr-eyebrow">${I.T("Optional TWR connections", "Conexiones opcionales de TWR")}</p>
+    <h2 id="lessonTwrConnectionsH">${I.T("Connect this lesson to TWR", "Conecta esta lección con TWR")}</h2>
+    <p>${I.T("Choose a related writing move and use this lesson’s reading as your source.", "Elige una estrategia de escritura relacionada y usa la lectura de esta lección como fuente.")}</p>
+    <ul class="twr-lesson-options"><li>
+      <div><h3>${I.T(...titles[best.slug])}</h3><p>${I.T("Practice this move with the lesson source on your writing desk.", "Practica esta estrategia con la fuente de la lección en tu mesa de escritura.")}</p></div>
+      <a class="btn" href="${twrLessonHref(band, unit, lesson, best.move)}">${I.T("Open in TWR", "Abrir en TWR")} · ${I.T(...MOVES.find((item) => item.id === best.move).title)}</a>
+    </li></ul>
+  </section>`;
+}
+
 const words = (text) =>
   new Set(
     String(text)

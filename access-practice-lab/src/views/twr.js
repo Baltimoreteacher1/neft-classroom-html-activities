@@ -5,6 +5,7 @@ import { deskInviteHTML, renderDesk, onDeskInput, onDeskChange, onDeskClick } fr
 import { BAND_INFO } from "../bands.js";
 import { crumbsHTML } from "../components.js";
 import { i18nFor } from "../i18n.js";
+import { twrLessonConnectionsHTML } from "../writing-desk/lesson-links.js";
 import { isDone } from "../twr/model.js";
 import {
   SETS_PER_STRATEGY,
@@ -192,7 +193,7 @@ function hubHTML(I, band) {
     </div>`;
 }
 
-function strategyHTML(I, band, strat, sets) {
+function strategyHTML(I, band, strat, sets, lessonConnections) {
   const all = sets.length;
   const next = sets.find((s) => !isDone(s.id)) || sets[0];
   const n = sets.filter((s) => isDone(s.id)).length;
@@ -237,7 +238,8 @@ function strategyHTML(I, band, strat, sets) {
           </li>`;
         })}
       </ul>
-    </section>`;
+    </section>
+    ${lessonConnections}`;
 }
 
 export async function render(ctx) {
@@ -255,9 +257,10 @@ export async function render(ctx) {
     }
     player.unmount();
     const sets = await player.setsFor(slug, band);
+    const lessonConnections = await twrLessonConnectionsHTML(I, band, STRATEGIES[slug]);
     return {
       title: `${I.S(STRATEGIES[slug].title[0], STRATEGIES[slug].title[1])} · TWR`,
-      html: strategyHTML(I, band, STRATEGIES[slug], sets),
+      html: strategyHTML(I, band, STRATEGIES[slug], sets, lessonConnections),
     };
   }
   player?.unmount();

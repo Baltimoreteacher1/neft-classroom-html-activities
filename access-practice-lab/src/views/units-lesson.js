@@ -13,6 +13,7 @@ import {
   TEXT_LEVELS,
 } from "../lang/units.js";
 import { disclosure } from "../studio-ui.js";
+import { lessonTwrOptionsHTML } from "../writing-desk/lesson-links.js";
 import {
   DOMAIN_ICON,
   LEVEL_NAME,
@@ -407,6 +408,7 @@ export function composeLesson(I, parts) {
         </ol>
       </nav>
       ${lesson.steps.some((step) => step.t === "read" && unit.texts?.[step.text]) ? html`<p class="no-print"><a class="btn" href="${BASE}/write?tab=desk&grades=${band}&lesson=${unit.id}:${lesson.id}&move=paragraph">${I.T("Write with this lesson’s source", "Escribir con la fuente de esta lección")}</a></p>` : ""}
+      ${parts.twrOptions || ""}
       <section class="panel un-warm" aria-labelledby="unWarm">
         <h2 id="unWarm">
           ${icon("conversation")} ${I.T("Warm up: talk first", "Para empezar: conversa primero")}
@@ -445,16 +447,18 @@ export function composeLesson(I, parts) {
     </article>`;
 }
 
-export function render(_ctx, I, session, unit, sub) {
+export async function render(_ctx, I, session, unit, sub) {
   if (sub === "task")
     return {
       title: `${I.pick(unit.task.title)} · ${I.pick(unit.title)}`,
       html: taskPageHTML(I, session, unit),
     };
   const lesson = unit.lessons.find((l) => l.id === sub);
+  const parts = lessonParts(I, session, unit, lesson);
+  parts.twrOptions = lessonTwrOptionsHTML(I, parts.band, unit, lesson);
   return {
     title: `${I.pick(lesson.title)} · ${I.pick(unit.title)}`,
-    html: composeLesson(I, lessonParts(I, session, unit, lesson)),
+    html: composeLesson(I, parts),
   };
 }
 
