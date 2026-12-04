@@ -161,7 +161,9 @@ function boot() {
     reopen = sessionStorage.getItem("luma:open") === "1";
     sessionStorage.removeItem("luma:open"); // one page change only; a plain link later does not reopen Luma
   } catch {}
-  if (reopen && !prefs.dismissed) open({ resumed: true });
+  // On the families page Luma greets every family as the page opens (Joel, 2026-12-04), silently and without taking
+  // focus. A family that closes it is not greeted again (prefs.dismissed) until they open Luma themselves.
+  if ((reopen || home) && !prefs.dismissed) open({ resumed: true });
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

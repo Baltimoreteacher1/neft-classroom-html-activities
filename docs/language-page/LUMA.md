@@ -20,7 +20,7 @@ Luma is the family guide on thelanguagepage.com. Families meet it in a welcome c
 | Server                             | `functions/api/language-guide.js` with `page: "luma"`, persona in `functions/_lib/luma-guide.js`                         |
 | Generator                          | `tools/lp/site/luma-page.mjs`, `routes.mjs`, `guide.mjs`, `family-resources.mjs`, `layout.mjs` (target attributes)               |
 
-Luma loads only on the family pages it is attached to. It never appears on practice, assessment or student activity pages, never opens by itself and never plays sound until the family asks.
+Luma loads only on the family pages it is attached to. It never appears on practice, assessment or student activity pages. On the families page its panel opens with a greeting as the page loads (silently, without taking keyboard focus); a family that closes it is not greeted again until they open Luma themselves. On other family pages it waits behind the "Ask Luma" button. It never plays sound until the family asks.
 
 ## How a question is answered
 

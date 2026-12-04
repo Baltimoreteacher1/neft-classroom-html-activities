@@ -78,12 +78,30 @@ const open = async (page, path = "/access-guide/families/") => {
 };
 /** Open Luma from the launcher (scrolls past the welcome first, where the launcher tucks itself away). */
 const openPanel = async (page) => {
+  // On the families page Luma has already opened itself; elsewhere it waits behind the launcher.
+  if (
+    await page
+      .locator("[data-luma-panel]:not([hidden]) #luma-q")
+      .isVisible()
+      .catch(() => false)
+  )
+    return;
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await page.waitForSelector(".luma-launcher:not(.is-tucked)");
   await page.click(".luma-launcher");
   await page.waitForSelector("#luma-q");
 };
 const panel = (page) => page.locator("[data-luma-panel]");
+/** Use a welcome-card choice. On the families page Luma has opened itself over the card: minimize it first, as a
+ *  family would, then tap the card. */
+const startFrom = async (page, id) => {
+  await page.waitForSelector("[data-luma-panel]:not([hidden])", { timeout: 5000 }).catch(() => {});
+  const min = page.locator(
+    '[data-luma-panel]:not([hidden]):not(.is-min) button[aria-label^="Minimi"]',
+  );
+  if (await min.isVisible().catch(() => false)) await min.click();
+  await page.click(`[data-start="${id}"]`);
+};
 const ask = async (page, q) => {
   await page.fill("#luma-q", q);
   await page.press("#luma-q", "Enter");
@@ -100,7 +118,7 @@ await session(
       "J1 welcome is in Spanish",
       (await page.locator(".luma-home-title").textContent()).includes("Conozca a Luma"),
     );
-    await page.click('[data-start="help-child"]');
+    await startFrom(page, "help-child");
     await panel(page).waitFor();
     check(
       "J1 panel answers in Spanish",
@@ -187,7 +205,7 @@ await session("J2-continuity", {}, async (page) => {
 /* J4: adult English role-play, revision, independent turn, transfer */
 await session("J4-teacher-meeting", {}, async (page) => {
   await open(page);
-  await page.click('[data-start="learn-english"]');
+  await startFrom(page, "learn-english");
   await page.locator(".luma-choice").first().waitFor();
   await page.getByRole("button", { name: "I can have everyday conversations" }).click();
   await page
@@ -310,7 +328,7 @@ await session("J9-reduced-motion", { reduced: true }, async (page) => {
     () => document.querySelector(".luma-home-figure").getAnimations({ subtree: true }).length,
   );
   check("J9 avatar does not animate", moving === 0, String(moving));
-  await page.click('[data-start="school"]');
+  await startFrom(page, "school");
   check("J9 full function", (await lastLuma(page).textContent()).length > 20);
 });
 
@@ -537,6 +555,30 @@ await session("J16-urgent", {}, async (page, { calls }) => {
   check("J16 nothing sent", calls.length === 0);
 });
 
+/* J17: the families page greets on open, without taking focus; closed stays closed on the next visit */
+await session("J17-greets-on-open", {}, async (page) => {
+  await open(page);
+  const shown = await page
+    .waitForSelector("[data-luma-panel]:not([hidden]) #luma-q", { timeout: 8000 })
+    .then(
+      () => true,
+      () => false,
+    );
+  check("J17 Luma opens with the families page", shown);
+  check(
+    "J17 focus stays on the page",
+    !(await page.evaluate(() => Boolean(document.activeElement?.closest("[data-luma-panel]")))),
+  );
+  await page.click('[data-luma-panel] button[aria-label^="Close Luma"]');
+  await page.reload();
+  await page.waitForSelector(".luma-launcher", { state: "attached" });
+  await page.waitForTimeout(600);
+  check(
+    "J17 closed stays closed",
+    !(await page.locator("[data-luma-panel]:not([hidden])").count()),
+  );
+});
+
 /* Accessibility, layout, full page */
 for (const [w, h] of [
   [320, 640],
@@ -546,7 +588,7 @@ for (const [w, h] of [
 ]) {
   await session(`layout-${w}`, { viewport: { width: w, height: h } }, async (page) => {
     await open(page);
-    await page.click('[data-start="explore"]');
+    await startFrom(page, "explore");
     await page.waitForSelector("[data-luma-panel]:not([hidden])");
     const over = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
@@ -570,7 +612,7 @@ for (const path of ["/access-guide/families/", "/access-guide/families/luma/"]) 
     await page.goto(`${base}${path}`);
     await page.waitForSelector(".luma-launcher, [data-luma-panel]", { state: "attached" });
     if (path.endsWith("/families/")) {
-      await page.click('[data-start="school"]');
+      await startFrom(page, "school");
       await page.waitForSelector("[data-luma-panel]:not([hidden])");
     }
     await page.addScriptTag({ content: axeSource });
