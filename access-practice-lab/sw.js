@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "eb013fae41cc";
+const BUILD_HASH = "b14992758648";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=18bc0e",
   "/access-practice-lab/home.css?v=4414b4",
@@ -50,7 +50,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/early/gate.js?v=9179c6",
   "/access-practice-lab/src/wayfinding.js?v=3c802b",
   "/access-practice-lab/src/grade-bands.js?v=f68093",
-  "/access-practice-lab/src/sitemap.js?v=148165",
+  "/access-practice-lab/src/sitemap.js?v=ad8f76",
   "/access-practice-lab/src/studio-app.js?v=bc50c5",
   "/access-practice-lab/src/grade-focus-ui.js?v=b66ae8",
   "/access-practice-lab/src/content.js?v=024a02",
@@ -1000,6 +1000,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/lang/wordlab.js?v=dfb5fb",
   "/access-practice-lab/src/lang/write-level.js?v=95d884",
   "/access-practice-lab/src/lesson-builder/assemble.js?v=97c7e2",
+  "/access-practice-lab/src/lesson-builder/level-check.js?v=91f545",
   "/access-practice-lab/src/lesson-builder/pack.js?v=90731e",
   "/access-practice-lab/src/lesson-builder/print.js?v=c9e11c",
   "/access-practice-lab/src/lesson-builder/rules.js?v=cbad74",
@@ -1099,8 +1100,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/mls/wordlab-terms-es.js?v=41769b",
   "/access-practice-lab/src/mls/wordlab.js?v=0f0c47",
   "/access-practice-lab/src/model-student-ui.js?v=76254c",
-  "/access-practice-lab/src/offline/manifest-g3-5.js?v=3f1d85",
-  "/access-practice-lab/src/offline/manifest-g6-8.js?v=209e5b",
+  "/access-practice-lab/src/offline/manifest-g3-5.js?v=d78004",
+  "/access-practice-lab/src/offline/manifest-g6-8.js?v=989198",
   "/access-practice-lab/src/offline/pack-client.js?v=2faa4d",
   "/access-practice-lab/src/offline/pack-core.js?v=3eff0e",
   "/access-practice-lab/src/offline/pack-ui.js?v=3dc270",
@@ -1572,7 +1573,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/learn-cycle.js?v=091966",
   "/access-practice-lab/src/views/learn.js?v=ac0e7f",
   "/access-practice-lab/src/views/lens.js?v=ea9d4c",
-  "/access-practice-lab/src/views/lesson-builder.js?v=84de37",
+  "/access-practice-lab/src/views/lesson-builder.js?v=2759ba",
   "/access-practice-lab/src/views/library.js?v=cdcf8a",
   "/access-practice-lab/src/views/lingua.js?v=bc7c20",
   "/access-practice-lab/src/views/listen-for-clue.js?v=5cb6c6",

@@ -845,6 +845,13 @@ const COVERAGE = [
     /^public\/assets\/fonts\/(?:inter|plus-jakarta-sans|source-serif-4|jetbrains-mono)[a-z0-9-]*\.(?:css|woff2)$/,
     ["validate:self-hosted-fonts", "validate:css-integrity"],
   ],
+  // LESSON BUILDER LEVEL CHECK (access-practice-lab/src/lesson-builder/level-check.js): the teacher's optional reading-level
+  // panel. The jsdom test runs in `test:lesson-builder-level`; the Chromium walk (`npm run e2e:lesson-builder-level`) needs a
+  // browser, so run it by hand before shipping a change here. Edits to views/lesson-builder.js itself keep the broad rule.
+  [
+    /^(access-practice-lab\/src\/lesson-builder\/level-check\.js$|tools\/lesson-builder-level(-e2e)?(\.test)?\.mjs$)/,
+    ["test:lesson-builder-level", "validate:js-syntax", "validate:no-purple", "check"],
+  ],
   // LEVEL ENGINE, UTTERANCE BANKS, LANGUAGE REGISTRY AND SHARED UI PIECES (access-practice-lab/src/level/, src/ui/shared/): pure
   // modules plus authored JSON. Their unit tests (tools/level-engine.test.mjs, tools/shared-ui.test.mjs) run inside `test`, which
   // also proves the generated modules are fresh. Listed before the broad lab rule so a change here does not pay for the ~35 minute

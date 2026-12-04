@@ -9,6 +9,7 @@ import { crumbsHTML } from "../components.js";
 import { i18nFor, makeI18n } from "../i18n.js";
 import { BASE, DOMAIN_META, TIERS, ensureStylesheet, html, icon, storage } from "../util.js";
 import { activityHref } from "./room.js";
+import { levelCheckClick, levelCheckHTML } from "../lesson-builder/level-check.js";
 import { printLessonPlan } from "../lesson-builder/print.js";
 import { buildLessonPack, downloadLessonPack } from "../lesson-builder/pack.js";
 import { QUICK_STARTS, assembleWeek, homeTalkCards, quickStart } from "../lesson-builder/week.js";
@@ -360,6 +361,7 @@ ${phase.teacher}</textarea>
       >
 ${phase.student}</textarea>
     </label>
+    ${levelCheckHTML(I, i)}
     ${
       ["opening", "guided", "task", "exit", "vocabulary"].includes(phase.key)
         ? html`<div class="lb-supports" lang="en">
@@ -588,6 +590,8 @@ export async function onClick(e, ctx) {
   const t = e.target.closest("button, a");
   if (!t) return false;
   const lesson = state.lesson;
+  if (t.matches("[data-lb-level-check], [data-lb-level-simpler], [data-lb-level-use]"))
+    return levelCheckClick(t, I, lesson?.phases ?? []);
   if (t.matches("[data-lb-quick]")) {
     const settings = quickStart(t.dataset.lbQuick, state.settings.band);
     if (!settings) return true;
