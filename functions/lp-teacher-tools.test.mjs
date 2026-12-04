@@ -53,6 +53,9 @@ const GRADE6_MATH_SLUGS = [
   "parent-updates", "gradebook", "family-connections", "canvas-console",
 ];
 
+// Tools built for The Language Page (2026-12-04): served here, not listed in the eduwonderlab.com directory.
+const LP_ONLY_SLUGS = ["room-timer", "group-maker", "sentence-frames"];
+
 await t("the catalog is the eduwonderlab.com directory minus the excluded and the Grade 6 math tools", () => {
   const index = read("../teacher-tools/index.html");
   const cards = [...index.matchAll(/<a\s+class="tool-card"\s+href="([^"]+)"/g)].map((m) => m[1]);
@@ -71,7 +74,8 @@ await t("the catalog is the eduwonderlab.com directory minus the excluded and th
   const wanted = slugs.filter((s) => !GRADE6_MATH_SLUGS.includes(s));
   assert.equal(GRADE6_MATH_SLUGS.length, 27);
   assert.equal(wanted.length, 15, "the directory changed: review which new tools are Grade 6 math");
-  assert.deepEqual(TEACHER_TOOLS.map((x) => x.slug).sort(), [...wanted].sort());
+  assert.deepEqual(TEACHER_TOOLS.map((x) => x.slug).sort(), [...wanted, ...LP_ONLY_SLUGS].sort());
+  for (const slug of LP_ONLY_SLUGS) assert.equal(TEACHER_TOOLS.find((x) => x.slug === slug)?.home, "lp", slug);
   assert.equal(new Set(TEACHER_TOOLS.map((x) => x.slug)).size, TEACHER_TOOLS.length, "duplicate slug");
 });
 

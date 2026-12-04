@@ -76,10 +76,10 @@
       Mike: "ML",
     };
     const standards = [
-      ["6.GR.A.1", "Find area of polygons", 0],
-      ["6.GR.A.2", "Find volume of rectangular prisms", -4],
-      ["6.GR.A.4", "Use nets and surface area", -8],
-      ["6.DS.A.1", "Recognize statistical questions", 5],
+      ["ELD.LIS", "Listen for main ideas and details", 0],
+      ["ELD.SPK", "Speak in complete sentences", -4],
+      ["ELD.RDG", "Read for evidence", -8],
+      ["ELD.WRT", "Write with details and time-order words", 5],
     ];
     const weeks = [
       "2026-10-06",
@@ -118,7 +118,7 @@
       });
     });
     return {
-      class: { id: "C1", name: "Sample class · Period 1 Math", grade: "Grade 6" },
+      class: { id: "C1", name: "Sample class · Period 1 ESOL", grade: "Grades 4-5" },
       students,
       standards: standards.map(([code, desc]) => ({ code, desc })),
       evidence,

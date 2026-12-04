@@ -21,6 +21,30 @@
     entry: { student: "", standard: "", max: 10, date: "", assessment: "" },
   };
 
+  /* Adds the active class from the shared roster (Class & tools). WIDA level 1-6 becomes the ML tag. */
+  async function useMyClass() {
+    let cls = null;
+    try {
+      cls = (await import("/assets/tt-kit/roster.js")).activeClass();
+    } catch (_) {}
+    if (!cls?.students.length)
+      return NFE.toast('No class list yet. Open "Class & tools" (bottom right) and add your students.');
+    const have = new Set(store.state.students.map((x) => x.name.toLowerCase()));
+    const fresh = cls.students.filter((x) => !have.has(x.name.toLowerCase()));
+    if (!fresh.length) return NFE.toast("Everyone in that class is already listed.");
+    store.mutate(
+      (s) => {
+        if (s.sample) store.leaveSample();
+        fresh.forEach((x) => {
+          const tags = x.wida ? (x.wida === 1 ? "ML,Newcomer" : "ML") : "";
+          s.students.push({ id: nextId(), name: x.name, tags });
+        });
+      },
+      { undoable: true },
+    );
+    NFE.toast(`Added ${fmt.plural(fresh.length, "student")} from ${cls.name}.`);
+  }
+
   const nextId = () => {
     const n = store.state.students.map((s) => Number(/^S(\d+)$/.exec(s.id)?.[1] || 0));
     return `S${String(Math.max(0, ...n) + 1).padStart(3, "0")}`;
@@ -127,15 +151,16 @@
   function setupTab() {
     const s = store.state;
     return `${sampleBanner()}
-      <section class="card"><h2>Class</h2><div class="two"><label class="field"><span class="ctl-name">Class name</span><input id="c-name" value="${esc(s.class.name)}"></label><label class="field"><span class="ctl-name">Grade or course</span><input id="c-grade" value="${esc(s.class.grade)}" placeholder="Grade 6 Math"></label></div></section>
+      <section class="card"><h2>Class</h2><div class="two"><label class="field"><span class="ctl-name">Class name</span><input id="c-name" value="${esc(s.class.name)}"></label><label class="field"><span class="ctl-name">Grade or course</span><input id="c-grade" value="${esc(s.class.grade)}" placeholder="Grade 4 ESOL"></label></div></section>
       <div class="grid g2">
         <section class="card"><h2>Students</h2><p class="muted small-note">Use IDs or first names with an initial to protect privacy. Tags like ML, IEP or Newcomer power the fairness check and never appear in exports unless you choose.</p>
           <div class="table-wrap short"><table class="plain"><thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Tags</th><th scope="col"><span class="sr">Remove</span></th></tr></thead><tbody>${s.students.map((x, i) => `<tr><td>${esc(x.id)}</td><td><input data-edit="students.${i}.name" value="${esc(x.name)}" aria-label="Name for ${esc(x.id)}"></td><td><input data-edit="students.${i}.tags" value="${esc(x.tags)}" aria-label="Tags for ${esc(x.name)}"></td><td><button class="btn small" type="button" data-del-student="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">${NFE.icon("trash", 14)}</button></td></tr>`).join("")}</tbody></table></div>
           <form id="add-student" class="inline-form"><label class="field"><span class="ctl-name">New student</span><input id="n-name" placeholder="Name" required></label><label class="field"><span class="ctl-name">Tags</span><input id="n-tags" placeholder="ML, IEP"></label><button class="btn primary" type="submit">${NFE.icon("plus", 16)}Add</button></form>
+          <div class="btn-row"><button class="btn" id="roster-class" type="button">Use my class from Class &amp; tools</button></div>
           <details class="how"><summary>${NFE.icon("data", 16)}Paste a roster</summary><div class="how-body"><label class="field"><span class="ctl-name">One student per line, optional tags after a comma</span><textarea id="roster" placeholder="Maya R., ML&#10;Jordan T."></textarea></label><button class="btn" id="roster-go" type="button">Add these students</button></div></details></section>
         <section class="card"><h2>Standards</h2>
           <div class="table-wrap short"><table class="plain"><thead><tr><th scope="col">Code</th><th scope="col">What it covers</th><th scope="col"><span class="sr">Remove</span></th></tr></thead><tbody>${s.standards.map((x, i) => `<tr><td>${esc(x.code)}</td><td><input data-edit="standards.${i}.desc" value="${esc(x.desc)}" aria-label="Description for ${esc(x.code)}"></td><td><button class="btn small" type="button" data-del-standard="${esc(x.code)}" aria-label="Remove ${esc(x.code)}">${NFE.icon("trash", 14)}</button></td></tr>`).join("")}</tbody></table></div>
-          <form id="add-standard" class="inline-form"><label class="field"><span class="ctl-name">Code</span><input id="n-code" placeholder="6.GR.A.1" required></label><label class="field"><span class="ctl-name">What it covers</span><input id="n-desc" placeholder="Find area of polygons"></label><button class="btn primary" type="submit">${NFE.icon("plus", 16)}Add</button></form></section>
+          <form id="add-standard" class="inline-form"><label class="field"><span class="ctl-name">Code</span><input id="n-code" placeholder="ELD.RDG" required></label><label class="field"><span class="ctl-name">What it covers</span><input id="n-desc" placeholder="Read for evidence"></label><button class="btn primary" type="submit">${NFE.icon("plus", 16)}Add</button></form></section>
       </div>`;
   }
 
@@ -295,6 +320,7 @@
           NFE.views.data.mount(root);
           return NFE.toast("Import finished.", { action: "Undo", onAction: () => store.undo() });
         }
+        if (e.target.closest("#roster-class")) return useMyClass();
         if (e.target.closest("#roster-go")) {
           const lines = NFE.$("#roster", root)
             .value.split(/\r?\n/)

@@ -20,11 +20,15 @@
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { heard, pickStudent, weekKey } from "../teacher-tools/participation/participation-model.js";
 
-const page = readFileSync(
-  new URL("../teacher-tools/participation/index.html", import.meta.url),
-  "utf8",
-);
+// The page is index.html plus the modules beside it (script type="module"), so every source check reads all of them.
+const dir = "../teacher-tools/participation/";
+const read = (f) => readFileSync(new URL(dir + f, import.meta.url), "utf8");
+const model = read("participation-model.js");
+const page = ["index.html", "participation.js", "participation-view.js", "participation-model.js"]
+  .map(read)
+  .join("\n");
 
 let checks = 0;
 
@@ -48,97 +52,91 @@ let checks = 0;
   checks += 1;
   assert.equal(/method:\s*["']PUT/i.test(page), false, "nor PUT");
   checks += 1;
-  assert.equal(/sendBeacon/i.test(page), false, "nor beacon it out on unload");
+  assert.equal(
+    /sendBeacon|XMLHttpRequest|WebSocket/i.test(page),
+    false,
+    "nor beacon, XHR or socket it out",
+  );
 
   checks += 1;
   assert.ok(
-    /no participation data is ever\s*\n?\s*sent anywhere/i.test(page.replace(/\s+/g, " ")) ||
-      /no participation data is ever sent anywhere/i.test(page.replace(/\s+/g, " ")),
+    /no participation data is ever sent anywhere/i.test(page.replace(/\s+/g, " ")),
     "and the page states the promise to the teacher",
   );
   checks += 1;
   assert.ok(/localStorage/.test(page), "the tally is kept in localStorage");
+  checks += 1;
+  assert.ok(
+    /thelanguagepage\\\.com/.test(page),
+    "the roster-code import is switched off on thelanguagepage.com, where the endpoint does not exist",
+  );
 }
 
 // ── 2. The picker draws only from the least-heard-from ─────────────────────
 {
-  const start = page.indexOf('$("pickBtn").addEventListener');
   checks += 1;
-  assert.ok(start > 0, "the picker exists");
-  const picker = page.slice(start, page.indexOf('$("pickCountBtn")', start));
-
-  checks += 1;
-  assert.ok(/Math\.min\.apply/.test(picker), "it computes the minimum heard-from count");
+  assert.ok(/Math\.min\(/.test(model), "the picker computes the minimum heard-from count");
   checks += 1;
   assert.ok(
-    /heardCount\(s\.id\) === min/.test(picker),
+    /heardOf\(s\.id\) === min/.test(model),
     "and restricts the pool to students at that minimum",
   );
-  checks += 1;
-  assert.ok(/Math\.random\(\)/.test(picker), "then picks at random WITHIN that pool");
 
-  // The failure mode: randomising over the whole roster.
+  const students = ["a", "b", "c", "d"].map((id) => ({ id, name: id }));
+  const counts = { a: 5, b: 0, c: 1, d: 0 };
+  const draws = new Set();
+  for (let i = 0; i < 100; i++) {
+    const s = pickStudent({
+      mode: "least",
+      students,
+      heardOf: (id) => counts[id],
+      rng: () => i / 100,
+    });
+    draws.add(s.id);
+  }
+  checks += 1;
+  assert.deepEqual(
+    [...draws].sort(),
+    ["b", "d"],
+    "with a=5, b=0, c=1, d=0 only the silent students can come up",
+  );
   checks += 1;
   assert.equal(
-    /roster\.students\[Math\.floor\(Math\.random/.test(picker),
+    /students\[Math\.floor\(Math\.random/.test(page),
     false,
     "it must NOT pick uniformly across the whole class — that reproduces the bias it exists to fix",
   );
 }
 
-// ── 3. Behavioural simulation of the tally + picker ────────────────────────
-//
-// The logic is inline in a classic script, so the two functions that decide
-// fairness are lifted out and exercised directly rather than re-implemented
-// here (a re-implementation would let the page drift while this stayed green).
+// ── 3. The tally ───────────────────────────────────────────────────────────
 {
-  const heardSrc = page.slice(
-    page.indexOf("function heardCount("),
-    page.indexOf("function lastLabel("),
-  );
-  checks += 1;
-  assert.ok(heardSrc.includes("spoke"), "heardCount counts speaking");
-  checks += 1;
-  assert.ok(heardSrc.includes("wrote"), "and writing");
-
   const store = { w: { a: { spoke: 3, wrote: 1 }, b: { spoke: 0, wrote: 0 }, c: { spoke: 1 } } };
-  const heardCount = new Function("store", "week", `${heardSrc}; return heardCount;`)(store, "w");
-
   checks += 1;
-  assert.equal(heardCount("a"), 4, "spoken and written both count toward being heard from");
+  assert.equal(heard(store, "w", "a"), 4, "spoken and written both count toward being heard from");
   checks += 1;
-  assert.equal(heardCount("b"), 0, "a silent student counts zero");
+  assert.equal(heard(store, "w", "b"), 0, "a silent student counts zero");
   checks += 1;
-  assert.equal(heardCount("c"), 1, "a partial record still counts");
+  assert.equal(heard(store, "w", "c"), 1, "a partial record still counts");
   checks += 1;
-  assert.equal(heardCount("zzz"), 0, "an unknown student is zero, not a crash");
-
-  // The pool the picker would draw from.
-  const students = ["a", "b", "c"];
-  const min = Math.min(...students.map(heardCount));
-  const pool = students.filter((s) => heardCount(s) === min);
-  checks += 1;
-  assert.deepEqual(pool, ["b"], "with a=4, b=0, c=1 the picker can only choose the silent student");
+  assert.equal(heard(store, "w", "zzz"), 0, "an unknown student is zero, not a crash");
 }
 
 // ── 4. Week boundary ───────────────────────────────────────────────────────
 {
-  const weekSrc = page.slice(page.indexOf("function weekKey("), page.indexOf("function readJson("));
-  const weekKey = new Function(`${weekSrc}; return weekKey;`)();
   checks += 1;
   assert.equal(
-    weekKey("2026-07-30T10:00:00Z"),
-    weekKey("2026-07-27T08:00:00Z"),
+    weekKey("2026-07-30T10:00:00"),
+    weekKey("2026-07-27T08:00:00"),
     "Thursday and the Monday before it fall in the same week",
   );
   checks += 1;
   assert.notEqual(
-    weekKey("2026-07-30T10:00:00Z"),
-    weekKey("2026-07-24T08:00:00Z"),
+    weekKey("2026-07-30T10:00:00"),
+    weekKey("2026-07-24T08:00:00"),
     "the previous Friday is a different week",
   );
   checks += 1;
-  assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(weekKey("2026-07-30T10:00:00Z")), "the key is a plain date");
+  assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(weekKey("2026-07-30T10:00:00")), "the key is a plain date");
 }
 
 // ── 5. Non-deficit framing ─────────────────────────────────────────────────

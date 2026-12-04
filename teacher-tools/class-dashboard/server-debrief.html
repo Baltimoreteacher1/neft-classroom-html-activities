@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Class Dashboard · Server Results (live)</title>
+    <title>Server results · Class Dashboard</title>
     <style>
       :root {
         --bg: #0a1228;
@@ -15,6 +15,9 @@
       }
       * {
         box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
       }
       body {
         margin: 0;
@@ -117,25 +120,29 @@
         in <a href="./index.html">the main dashboard</a> when there's no server.
       </p>
 
-      <div class="row">
+      <p id="lpNote" class="note" hidden>
+        This page reads a classroom results server, which is not available on thelanguagepage.com.
+        Use the <a href="./index.html">class dashboard</a> instead.
+      </p>
+      <div class="row" id="controls">
         <div>
           <label>Worker endpoint</label
           ><input id="endpoint" value="http://localhost:8787" size="34" />
         </div>
         <div>
-          <label>teacher_id</label><input id="teacher" value="neft" size="8" />
+          <label>teacher_id</label><input id="teacher" size="8" placeholder="teacher id" />
         </div>
         <div>
           <label>class_code</label
-          ><input id="class" value="P3-MATH" size="10" />
+          ><input id="class" size="10" placeholder="class code" />
         </div>
         <div>
           <label>standard (optional)</label
-          ><input id="standard" value="6.NOS.1" size="8" />
+          ><input id="standard" size="10" placeholder="optional" />
         </div>
         <div>
           <label>read key</label
-          ><input id="readkey" value="READKEY" size="12" />
+          ><input id="readkey" type="password" size="12" autocomplete="off" />
         </div>
         <button id="load">Load</button>
       </div>
@@ -223,6 +230,11 @@
         $("table").innerHTML = h + "</tbody></table>";
       }
       $("load").addEventListener("click", load);
+      if (/(^|\.)thelanguagepage\.com$/.test(location.hostname)) {
+        $("lpNote").hidden = false;
+        $("controls").hidden = true;
+        $("status").hidden = true;
+      }
     </script>
   <script src="/assets/nt-usage.js" data-nt-usage="1" defer></script>
     <script src="/assets/math-workbench-launcher.js" defer></script>

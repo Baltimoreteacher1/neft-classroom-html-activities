@@ -43,7 +43,15 @@ export function normalizeRoster(raw) {
   return { v: 1, activeId, classes };
 }
 
-export function readRoster(storage = globalThis.localStorage) {
+const defaultStorage = () => {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return null;
+  }
+};
+
+export function readRoster(storage = defaultStorage()) {
   try {
     return normalizeRoster(JSON.parse(storage.getItem(ROSTER_KEY) || "null"));
   } catch {
@@ -52,7 +60,7 @@ export function readRoster(storage = globalThis.localStorage) {
 }
 
 /** Saves and tells every open tool on this page. Returns false when storage is blocked or full. */
-export function writeRoster(roster, storage = globalThis.localStorage) {
+export function writeRoster(roster, storage = defaultStorage()) {
   const next = normalizeRoster(roster);
   try {
     storage.setItem(ROSTER_KEY, JSON.stringify(next));

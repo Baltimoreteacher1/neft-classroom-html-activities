@@ -2,262 +2,153 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Neft Teacher Class Dashboard &amp; Gradebook</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Class Dashboard · Neft Teacher</title>
     <meta
       name="description"
-      content="Local-first teacher gradebook: an at-a-glance view of student lesson results saved on this device, with mastery bands, reteach flags, and CSV export."
+      content="See your class at a glance from your roster and the scores and talk counts you type or paste: who is missing work, who needs a check-in, results by WIDA level and home language, and trends. Stays in this browser."
     />
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="/assets/tt-kit/kit.css" />
+    <link rel="stylesheet" href="./cd.css" />
     <!-- mobile-access-injected:begin (shared mobile a11y — tools/inject-mobile-access.js) -->
-  <link rel="stylesheet" href="/assets/mobile-access.css">
-  <!-- mobile-access-injected:end -->
-</head>
-  <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <div class="app" id="app">
-      <aside class="sidebar" aria-label="Class Dashboard navigation">
-        <div class="brand">
-          <span class="badge info">Local-first</span>
-          <h1>Neft Teacher Class Dashboard</h1>
-          <p>One at-a-glance view of the results your lessons already save.</p>
+    <link rel="stylesheet" href="/assets/mobile-access.css" />
+    <!-- mobile-access-injected:end -->
+  </head>
+  <body class="tt-page">
+    <main class="tt-main" id="main">
+      <header class="tt-head tt-noprint">
+        <div>
+          <h1>Class dashboard</h1>
+          <p>
+            Your class at a glance, from the scores and talk counts you type or paste. It flags
+            missing work, low scores and students with no recent data, and breaks results down by
+            WIDA level and home language. Everything stays in this browser.
+          </p>
         </div>
-        <nav class="nav" role="tablist" aria-label="Dashboard views">
-          <button
-            class="active"
-            data-tab="grid"
-            type="button"
-            role="tab"
-            id="tab-grid"
-            aria-controls="grid"
-            aria-selected="true"
-          >
-            Gradebook Grid
-          </button>
-          <button
-            data-tab="students"
-            type="button"
-            role="tab"
-            id="tab-students"
-            aria-controls="students"
-            aria-selected="false"
-          >
-            By Student
-          </button>
-          <button
-            data-tab="standards"
-            type="button"
-            role="tab"
-            id="tab-standards"
-            aria-controls="standards"
-            aria-selected="false"
-          >
-            By Standard
-          </button>
-          <button
-            data-tab="reteach"
-            type="button"
-            role="tab"
-            id="tab-reteach"
-            aria-controls="reteach"
-            aria-selected="false"
-          >
-            Who to Pull
-          </button>
-          <button
-            data-tab="about"
-            type="button"
-            role="tab"
-            id="tab-about"
-            aria-controls="about"
-            aria-selected="false"
-          >
-            About &amp; Privacy
-          </button>
+        <div class="tt-row">
+          <label class="tt-label cd-pick" for="classPick">Class
+            <select class="tt-field" id="classPick"></select>
+          </label>
+          <button type="button" class="tt-btn is-primary" data-act="print">Print overview</button>
+          <button type="button" class="tt-btn" data-act="csv">Download CSV</button>
+        </div>
+      </header>
+
+      <div id="msg" class="cd-msg tt-noprint" role="status" aria-live="polite"></div>
+
+      <div class="cd-printhead print-only" id="printHead"></div>
+
+      <section id="emptyBox" class="tt-card tt-noprint" aria-labelledby="emptyTitle" hidden>
+        <h2 id="emptyTitle">Start here</h2>
+        <ol class="cd-steps">
+          <li>Load your class list, or paste a score sheet from a spreadsheet.</li>
+          <li>Add an assignment and type scores, or log talk counts during class.</li>
+          <li>Come back to see who to check in with, and how each language group is doing.</li>
+        </ol>
+        <div class="tt-row">
+          <button type="button" class="tt-btn is-primary" data-act="example">Try an example class</button>
+          <button type="button" class="tt-btn" data-act="useClass">Use my class list</button>
+          <button type="button" class="tt-btn" data-act="goPaste">Paste a score sheet</button>
+        </div>
+        <p class="tt-note">
+          The example is a language class with WIDA levels, home languages, six assignments and talk
+          counts. You can remove it at any time.
+        </p>
+      </section>
+
+      <div id="views" hidden>
+        <nav class="cd-tabs tt-noprint" aria-label="Views" id="tabs">
+          <button type="button" class="tt-chip" data-tab="overview" aria-pressed="true">Overview</button>
+          <button type="button" class="tt-chip" data-tab="scores" aria-pressed="false">Scores</button>
+          <button type="button" class="tt-chip" data-tab="talk" aria-pressed="false">Talk counts</button>
+          <button type="button" class="tt-chip" data-tab="who" aria-pressed="false">Who to check</button>
+          <button type="button" class="tt-chip" data-tab="groups" aria-pressed="false">Languages</button>
+          <button type="button" class="tt-chip" data-tab="trends" aria-pressed="false">Trends</button>
         </nav>
-        <div class="sidebar-foot">
-          v1.0 · reads <code>rma_gradebook</code> on this device
-        </div>
-      </aside>
 
-      <main class="main" id="main">
-        <header class="topbar">
-          <div>
-            <h2 id="pageTitle">Gradebook Grid</h2>
-            <p id="pageSubtitle">
-              Students down the side, lessons or standards across the top.
+        <section class="cd-panel tt-card" id="p-overview" data-print aria-label="Overview">
+          <h2>Overview</h2>
+          <div class="cd-stats" id="statsBox"></div>
+          <h3>Who to check first</h3>
+          <div id="topFlags"></div>
+          <details class="cd-settings tt-noprint">
+            <summary>Settings and shortcuts</summary>
+            <div class="cd-setrow">
+              <label class="tt-label" for="setLow">Low-score line (percent)<input class="tt-field cd-num-in" id="setLow" type="number" min="1" max="100" step="1" /></label>
+              <label class="tt-label" for="setStale">No recent data after (days)<input class="tt-field cd-num-in" id="setStale" type="number" min="1" max="120" step="1" /></label>
+              <label class="cd-check" id="lessonWrap" hidden><input type="checkbox" id="setLessons" /> <span id="lessonText"></span></label>
+            </div>
+            <p class="tt-note">
+              Alt+1 to Alt+6 switch views · Alt+N new assignment · Alt+P print · Ctrl or Cmd+K find
+              another tool.
             </p>
-          </div>
-          <div class="top-actions">
-            <span class="badge neutral" id="countBadge">0 results</span>
-            <span class="badge neutral" id="saveBadge">On this device</span>
-            <button class="btn" id="refreshBtn" type="button">Refresh</button>
-            <button class="btn" id="exportBtn" type="button">Export CSV</button>
-            <button class="btn" id="themeBtn" type="button">Theme</button>
-          </div>
-        </header>
-
-        <section class="body">
-          <!-- Shared filter bar -->
-          <div class="card filters" id="filterBar">
-            <div class="filter-grid">
-              <label class="field">
-                Search student
-                <input
-                  type="search"
-                  id="searchInput"
-                  placeholder="Name, ID, or initials…"
-                  autocomplete="off"
-                />
-              </label>
-              <label class="field">
-                Period
-                <select id="periodFilter"></select>
-              </label>
-              <label class="field">
-                Standard
-                <select id="standardFilter"></select>
-              </label>
-              <label class="field">
-                Group columns by
-                <select id="groupBy">
-                  <option value="lesson">Lesson</option>
-                  <option value="standard">Standard</option>
-                </select>
-              </label>
-            </div>
-          </div>
-
-          <!-- Empty state (shown when no data) -->
-          <div class="empty-state" id="emptyState" hidden>
-            <strong>No saved results yet.</strong>
-            <p class="muted" id="emptyMsg"></p>
-            <ol class="how">
-              <li>Open any lesson and have a student complete it.</li>
-              <li>
-                On the completion screen the lesson saves a result to this
-                browser (the <code>rma_gradebook</code> key in localStorage).
-              </li>
-              <li>Come back here and press <strong>Refresh</strong>.</li>
-            </ol>
-            <p class="muted small">
-              Results are stored per device and per browser. Open this dashboard
-              on the same device students used.
-            </p>
-          </div>
-
-          <!-- GRID VIEW -->
-          <section
-            id="grid"
-            class="screen active"
-            role="tabpanel"
-            aria-labelledby="tab-grid"
-          >
-            <div class="legend" aria-hidden="false">
-              <span class="muted small">Mastery bands:</span>
-              <span class="badge ok"
-                ><span class="cue">●</span> Strong ≥85</span
-              >
-              <span class="badge info"
-                ><span class="cue">●</span> Likely Ready ≥70</span
-              >
-              <span class="badge warn"
-                ><span class="cue">●</span> Approaching ≥60</span
-              >
-              <span class="badge bad"
-                ><span class="cue">●</span> Needs Reteach &lt;60</span
-              >
-            </div>
-            <div class="table-wrap" id="gridWrap"></div>
-          </section>
-
-          <!-- BY STUDENT -->
-          <section
-            id="students"
-            class="screen"
-            role="tabpanel"
-            aria-labelledby="tab-students"
-            hidden
-          >
-            <div id="studentList" class="grid g2"></div>
-          </section>
-
-          <!-- BY STANDARD -->
-          <section
-            id="standards"
-            class="screen"
-            role="tabpanel"
-            aria-labelledby="tab-standards"
-            hidden
-          >
-            <div class="table-wrap" id="standardWrap"></div>
-          </section>
-
-          <!-- WHO TO PULL -->
-          <section
-            id="reteach"
-            class="screen"
-            role="tabpanel"
-            aria-labelledby="tab-reteach"
-            hidden
-          >
-            <div class="notice">
-              These students scored <strong>Approaching</strong> or
-              <strong>Needs Reteach</strong> on at least one result. Pull them
-              for targeted support.
-            </div>
-            <div id="reteachList"></div>
-          </section>
-
-          <!-- ABOUT -->
-          <section
-            id="about"
-            class="screen"
-            role="tabpanel"
-            aria-labelledby="tab-about"
-            hidden
-          >
-            <div class="card">
-              <h3>What this is</h3>
-              <p>
-                A read-only, at-a-glance gradebook for the results your lessons
-                save automatically. It reads the <code>rma_gradebook</code>
-                array from this browser's localStorage and summarizes it three
-                ways: a gradebook grid, a per-student card, and a per-standard
-                class view.
-              </p>
-              <h3>Privacy</h3>
-              <p class="notice privacy">
-                Everything is local-first. Nothing leaves this browser — no
-                network calls, no accounts. Data lives on
-                <strong>this device, in this browser</strong> only. For student
-                privacy, prefer student IDs or initials over full names when
-                students type their name into a lesson.
-              </p>
-              <h3>Need deeper analysis?</h3>
-              <p>
-                This dashboard is a quick view, not a forecasting tool. For
-                readiness forecasts, flexible small-group planning, and
-                printable reports, use the
-                <a class="btn" href="../forecast-engine/"
-                  >Neft Learning Forecast Engine →</a
-                >
-              </p>
-              <p class="muted small">
-                Tip: the lesson completion screen exports a CSV that imports
-                directly into the Forecast Engine.
-              </p>
-            </div>
-          </section>
+            <p class="tt-note" id="serverNote"></p>
+            <div class="tt-row" id="exampleRow" hidden><button type="button" class="tt-btn is-danger" data-act="removeExample">Remove the example class</button></div>
+          </details>
         </section>
-      </main>
-    </div>
-    <script src="./app.js"></script>
-      <script src="/assets/nt-page-enhance.js" defer></script>
-    <script src="/assets/math-workbench-launcher.js" defer></script>
-  <script src="/assets/formula-popup.js" defer></script>
-  <!-- nt-chrome-injected:begin (shared page chrome — tools/inject-nt-chrome.js) -->
-  <script src="/assets/nt-chrome.js" defer></script>
-  <!-- nt-chrome-injected:end -->
-</body>
+
+        <section class="cd-panel tt-card" id="p-scores" aria-label="Scores" hidden>
+          <h2>Scores</h2>
+          <h3>Assignments</h3>
+          <div class="cd-newrow">
+            <label class="tt-label" for="newLabel">Name<input class="tt-field" id="newLabel" maxlength="60" placeholder="Listening quiz" /></label>
+            <label class="tt-label" for="newDate">Date<input class="tt-field" id="newDate" type="date" /></label>
+            <label class="tt-label" for="newMax">Points possible<input class="tt-field cd-num-in" id="newMax" type="number" min="1" step="any" value="10" /></label>
+            <button type="button" class="tt-btn is-primary" data-act="addAssignment">Add assignment</button>
+          </div>
+          <div id="asBox"></div>
+          <div id="namesWrap" hidden>
+            <label class="tt-label" for="namesBox">Students in this class
+              <small>One per line. Optional columns after the name: WIDA level (1-6), home language. Names in a pasted score sheet are added too.</small>
+              <textarea class="tt-field" id="namesBox" rows="4" placeholder="Maria Lopez, 2, Spanish"></textarea>
+            </label>
+            <div class="tt-row"><button type="button" class="tt-btn" data-act="saveNames">Save students</button></div>
+          </div>
+          <h3>Paste or upload a score sheet</h3>
+          <label class="tt-label" for="fPaste">Score sheet
+            <small>First column is the student name. Each other column is one assignment. Add a "Points possible" row if you have one. Blank means no score yet.</small>
+            <textarea class="tt-field cd-paste" id="fPaste" spellcheck="false" placeholder="Student&#9;Quiz 1&#9;Quiz 2&#10;Ana Lopez&#9;8&#9;7"></textarea>
+          </label>
+          <div class="tt-row">
+            <button type="button" class="tt-btn is-primary" data-act="paste">Add these scores</button>
+            <label class="tt-btn" for="fFile">Upload a CSV or TSV</label>
+            <input id="fFile" class="tt-sr" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" />
+            <span class="tt-note">New assignments get the date above.</span>
+          </div>
+          <h3>Score grid</h3>
+          <div id="gridBox"></div>
+        </section>
+
+        <section class="cd-panel tt-card" id="p-talk" aria-label="Talk counts" hidden>
+          <h2>Talk counts</h2>
+          <p class="tt-note">Tap + each time a student contributes, for one day. Counts feed the flags and the Languages view.</p>
+          <label class="tt-label cd-pick" for="talkDate">Day<input class="tt-field" id="talkDate" type="date" /></label>
+          <div id="talkBox"></div>
+        </section>
+
+        <section class="cd-panel tt-card" id="p-who" data-print aria-label="Who to check" hidden>
+          <h2>Who to check</h2>
+          <p class="tt-note">Students with missing work, low scores, a drop in recent scores, or no recent data.</p>
+          <div id="flagBox"></div>
+          <div class="tt-row tt-noprint"><button type="button" class="tt-btn" data-act="copyFlags">Copy check-in list</button></div>
+        </section>
+
+        <section class="cd-panel tt-card" id="p-groups" data-print aria-label="Languages" hidden>
+          <h2>WIDA levels and home languages</h2>
+          <div id="groupBox"></div>
+        </section>
+
+        <section class="cd-panel tt-card" id="p-trends" data-print aria-label="Trends" hidden>
+          <h2>Trends</h2>
+          <div id="trendBox"></div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="./cd-ui.js"></script>
+    <script type="module" src="/assets/tt-kit/shell.js"></script>
+    <script src="/assets/nt-usage.js" data-nt-usage="1" defer></script>
+    <!-- nt-chrome-injected:begin (shared page chrome — tools/inject-nt-chrome.js) -->
+    <script src="/assets/nt-chrome.js" defer></script>
+    <!-- nt-chrome-injected:end -->
+  </body>
 </html>

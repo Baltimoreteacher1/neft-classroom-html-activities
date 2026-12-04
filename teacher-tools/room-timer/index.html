@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Classroom Timer</title>
+    <meta
+      name="description"
+      content="A big projector-ready timer for the classroom: countdown, stopwatch, step-by-step agenda, and station rotations with the rotation order shown."
+    />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/assets/favicon.svg" />
+    <link rel="stylesheet" href="/assets/tt-kit/kit.css" />
+    <link rel="stylesheet" href="./room-timer.css" />
+  </head>
+  <body class="tt-page">
+    <main class="tt-main" id="main">
+      <header class="tt-head tt-noprint">
+        <div>
+          <h1>Classroom Timer</h1>
+          <p>One click to set a timer, one click to start. Press Space to start and pause.</p>
+        </div>
+        <button type="button" class="tt-btn is-quiet" id="help-toggle" aria-expanded="false" aria-controls="help">How it works</button>
+      </header>
+
+      <section class="tt-card tt-noprint" id="help" hidden aria-label="How it works">
+        <ol class="rt-steps">
+          <li><strong>Pick a mode:</strong> countdown for one task, stopwatch to time up, agenda for a lesson in steps, stations for a rotation.</li>
+          <li><strong>Choose a preset or type your own time.</strong> The timer stays paused until you start it.</li>
+          <li><strong>Press Start or Space.</strong> Use Full screen to show it on the projector. The controls stay on the screen.</li>
+          <li><strong>Add or remove a minute</strong> with + and - if the class needs more or less time.</li>
+        </ol>
+        <p class="tt-note">
+          The timer works offline. A soft chime plays at the end of each step if sound is on. Nothing flashes, and
+          motion is off if your device asks for less motion.
+        </p>
+        <button type="button" class="tt-btn" id="help-close">Got it</button>
+      </section>
+
+      <section class="rt-stage" id="stage" data-theme="calm" data-size="l" data-state="idle" aria-label="Timer">
+        <p class="rt-label" id="label"></p>
+        <div class="rt-clock" id="clock" role="timer" aria-live="off">0:00</div>
+        <div class="rt-bar" aria-hidden="true"><div class="rt-fill" id="fill"></div></div>
+        <p class="rt-next" id="next"></p>
+        <div class="rt-rotation" id="rotation" hidden></div>
+        <div class="rt-controls tt-noprint">
+          <button type="button" class="tt-btn rt-start" id="toggle">Start</button>
+          <button type="button" class="tt-btn" id="reset">Reset</button>
+          <button type="button" class="tt-btn" id="minus" aria-label="Remove one minute">- 1 min</button>
+          <button type="button" class="tt-btn" id="plus" aria-label="Add one minute">+ 1 min</button>
+          <button type="button" class="tt-btn" id="skip" hidden>Next step</button>
+          <button type="button" class="tt-btn" id="sound" aria-pressed="true">Sound on</button>
+          <button type="button" class="tt-btn" id="full">Full screen</button>
+        </div>
+        <p class="tt-sr" id="announce" aria-live="polite"></p>
+      </section>
+
+      <section class="tt-card tt-noprint" aria-labelledby="h-mode">
+        <h2 id="h-mode">Set up</h2>
+        <div class="rt-choices" role="radiogroup" aria-labelledby="h-mode" id="mode-choices"></div>
+
+        <div id="panel-down">
+          <div class="rt-choices" id="presets" role="group" aria-label="Preset routines"></div>
+          <label class="tt-label rt-small">Or type minutes
+            <input class="tt-field" id="minutes" type="number" min="0.5" max="360" step="0.5" inputmode="decimal" />
+          </label>
+        </div>
+
+        <div id="panel-up" hidden><p class="tt-note">The stopwatch counts up from 0:00. Press Start when you are ready.</p></div>
+
+        <div id="panel-agenda" hidden>
+          <label class="tt-label">One step per line: minutes, then the name
+            <small>Examples: "5 Do Now" or "2:30 Share out". The timer moves to the next step by itself.</small>
+            <textarea class="tt-field" id="agenda-text" rows="6"></textarea>
+          </label>
+          <p class="tt-note" id="agenda-errors" role="status"></p>
+          <ol class="rt-agenda" id="agenda-list"></ol>
+          <button type="button" class="tt-btn" id="agenda-example">Use an example agenda</button>
+        </div>
+
+        <div id="panel-stations" hidden>
+          <div class="tt-row rt-fields">
+            <label class="tt-label rt-small">Stations (and groups)
+              <input class="tt-field" id="st-n" type="number" min="2" max="10" inputmode="numeric" />
+            </label>
+            <label class="tt-label rt-small">Minutes at each
+              <input class="tt-field" id="st-min" type="number" min="1" max="60" inputmode="numeric" />
+            </label>
+            <label class="tt-label rt-small">Seconds to switch
+              <input class="tt-field" id="st-sw" type="number" min="0" max="300" step="15" inputmode="numeric" />
+            </label>
+          </div>
+          <label class="tt-label">Station names (optional, separated by commas)
+            <input class="tt-field" id="st-names" autocomplete="off" placeholder="Read, Write, Listen, Speak" />
+          </label>
+          <p class="tt-note">Group A starts at station 1, group B at station 2, and so on. Every round each group moves one station ahead.</p>
+          <button type="button" class="tt-btn" id="st-print">Print the rotation chart</button>
+        </div>
+      </section>
+
+      <section class="tt-card tt-noprint" aria-labelledby="h-look">
+        <h2 id="h-look">Look</h2>
+        <div class="tt-row">
+          <label class="tt-label rt-small">Color
+            <select class="tt-field" id="theme">
+              <option value="calm">Calm teal (dark)</option>
+              <option value="light">Light</option>
+              <option value="board">Chalkboard green</option>
+              <option value="contrast">High contrast</option>
+            </select>
+          </label>
+          <label class="tt-label rt-small">Size
+            <select class="tt-field" id="size">
+              <option value="m">Medium</option>
+              <option value="l">Large</option>
+              <option value="xl">Extra large</option>
+            </select>
+          </label>
+        </div>
+        <p class="tt-note" id="wake-note"></p>
+      </section>
+
+      <details class="tt-card tt-noprint">
+        <summary>Keyboard shortcuts</summary>
+        <ul class="rt-keys">
+          <li><kbd>Space</kbd> start or pause</li>
+          <li><kbd>R</kbd> reset</li>
+          <li><kbd>+</kbd> and <kbd>-</kbd> add or remove a minute</li>
+          <li><kbd>N</kbd> next step (agenda and stations)</li>
+          <li><kbd>F</kbd> full screen, <kbd>Esc</kbd> to leave</li>
+          <li><kbd>M</kbd> sound on or off</li>
+        </ul>
+        <p class="tt-note">Shortcuts pause while you are typing in a box.</p>
+      </details>
+    </main>
+    <script type="module" src="/assets/tt-kit/shell.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

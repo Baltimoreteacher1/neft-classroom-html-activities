@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Group &amp; Seating Maker</title>
+    <meta
+      name="description"
+      content="Make pairs and groups from your class list by WIDA level or home language, keep students apart or together, then arrange a seating chart to print or project."
+    />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/assets/favicon.svg" />
+    <link rel="stylesheet" href="/assets/tt-kit/kit.css" />
+    <link rel="stylesheet" href="./group-maker.css" />
+  </head>
+  <body class="tt-page">
+    <main class="tt-main" id="main">
+      <header class="tt-head tt-noprint">
+        <div>
+          <h1>Group &amp; Seating Maker</h1>
+          <p>Make pairs or groups from your class list, fix the ones you want to change, then seat everyone.</p>
+        </div>
+        <div class="tt-row">
+          <button type="button" class="tt-btn" id="example">Try an example class</button>
+          <button type="button" class="tt-btn is-quiet" id="help-toggle" aria-expanded="false" aria-controls="help">How it works</button>
+        </div>
+      </header>
+
+      <section class="tt-card tt-noprint" id="help" hidden aria-label="How it works">
+        <ol class="gm-steps">
+          <li><strong>Add your students.</strong> Use the class from Class &amp; tools, or paste a list. WIDA level and home language help the strategies.</li>
+          <li><strong>Pick a strategy and a size.</strong> Groups are made right away. Choose Make new groups to reshuffle.</li>
+          <li><strong>Pin or move students</strong> you want in a certain place. Pinned students stay put when you reshuffle.</li>
+          <li><strong>Add rules</strong> to keep two students apart or together. The tool tells you if a rule cannot be met.</li>
+          <li><strong>Seat the class</strong> with a preset, then print it or show it on the projector. Levels and languages are hidden there unless you turn them on.</li>
+        </ol>
+        <p class="tt-note">Names, levels, and languages stay in this browser. Nothing is sent anywhere.</p>
+        <button type="button" class="tt-btn" id="help-close">Got it</button>
+      </section>
+
+      <div class="gm-grid">
+        <div class="gm-setup tt-noprint">
+          <section class="tt-card" aria-labelledby="h-students">
+            <h2 id="h-students">1. Students</h2>
+            <div class="gm-choices" role="radiogroup" aria-labelledby="h-students" id="source-choices"></div>
+            <div id="source-class"></div>
+            <label class="tt-label" id="source-manual" hidden>One student per line
+              <small>Optional columns after a comma: WIDA level (1-6), home language, note.</small>
+              <textarea class="tt-field" id="manual-text" rows="8" placeholder="Amira, 2, Arabic&#10;Diego, 4, Spanish&#10;Mei, 3, Mandarin"></textarea>
+            </label>
+            <p class="tt-note" id="student-count" aria-live="polite"></p>
+          </section>
+
+          <section class="tt-card" aria-labelledby="h-make">
+            <h2 id="h-make">2. Groups</h2>
+            <div class="gm-choices" role="radiogroup" aria-labelledby="h-make" id="strategy-choices"></div>
+            <p class="tt-note" id="strategy-note"></p>
+            <div class="tt-row gm-sizes">
+              <label class="tt-label">Group size
+                <select class="tt-field" id="size"></select>
+              </label>
+              <label class="tt-label">or number of groups
+                <input class="tt-field" id="count" type="number" min="0" max="40" inputmode="numeric" placeholder="auto" />
+              </label>
+            </div>
+            <div class="tt-row">
+              <button type="button" class="tt-btn is-primary" id="make">Make new groups</button>
+              <button type="button" class="tt-btn" id="clear-pins">Clear pins</button>
+            </div>
+          </section>
+
+          <section class="tt-card" aria-labelledby="h-rules">
+            <h2 id="h-rules">3. Rules</h2>
+            <fieldset class="gm-rule">
+              <legend>Keep apart</legend>
+              <div class="tt-row">
+                <select class="tt-field" id="apart-a" aria-label="First student to keep apart"></select>
+                <select class="tt-field" id="apart-b" aria-label="Second student to keep apart"></select>
+                <button type="button" class="tt-btn" id="apart-add">Add</button>
+              </div>
+              <ul class="gm-pairs" id="apart-list"></ul>
+            </fieldset>
+            <fieldset class="gm-rule">
+              <legend>Keep together</legend>
+              <div class="tt-row">
+                <select class="tt-field" id="together-a" aria-label="First student to keep together"></select>
+                <select class="tt-field" id="together-b" aria-label="Second student to keep together"></select>
+                <button type="button" class="tt-btn" id="together-add">Add</button>
+              </div>
+              <ul class="gm-pairs" id="together-list"></ul>
+            </fieldset>
+          </section>
+        </div>
+
+        <div class="gm-output-col">
+          <div class="tt-card tt-noprint gm-bar">
+            <div class="gm-choices" role="radiogroup" aria-label="View" id="view-choices"></div>
+            <div class="tt-row">
+              <button type="button" class="tt-btn" id="project">Projector view</button>
+              <button type="button" class="tt-btn" id="print">Print</button>
+            </div>
+            <div class="gm-toggles">
+              <label><input type="checkbox" id="show-meta" /> Show levels and languages on this screen</label>
+              <label><input type="checkbox" id="print-meta" /> Include them on the projector and in print</label>
+            </div>
+          </div>
+
+          <div id="messages" class="gm-messages tt-noprint" aria-live="polite"></div>
+
+          <section id="output" class="gm-output" aria-label="Arrangement">
+            <div class="gm-projector-bar tt-noprint">
+              <button type="button" class="tt-btn" id="project-exit">Exit projector view (Esc)</button>
+            </div>
+            <div id="groups-view"></div>
+            <div id="seats-view" hidden></div>
+          </section>
+
+          <section class="tt-card tt-noprint" aria-labelledby="h-saved">
+            <h2 id="h-saved">Saved arrangements</h2>
+            <div class="tt-row gm-save-row">
+              <label class="tt-label">Name
+                <input class="tt-field" id="save-name" maxlength="80" autocomplete="off" placeholder="Example: Period 3, week of Dec 8" />
+              </label>
+              <button type="button" class="tt-btn" id="save">Save this arrangement</button>
+            </div>
+            <div id="saved"></div>
+            <p class="tt-note" id="storage-note" hidden>This browser is blocking saved data. Your work will be lost when you close the page.</p>
+          </section>
+
+          <details class="tt-card tt-noprint">
+            <summary>Shortcuts</summary>
+            <p class="tt-note">
+              G makes new groups when you are not typing. Esc leaves the projector view. In the seating chart, press a
+              seat, then another seat, to swap them. Ctrl or Cmd + K finds another tool.
+            </p>
+          </details>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/assets/tt-kit/shell.js"></script>
+    <script type="module" src="./ui.js"></script>
+  </body>
+</html>

@@ -5,410 +5,168 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Build a Canvas-ready Unit Plan file from a simple form — set the course, add your lessons, and download a deploy file."
+      content="Build a Canvas-ready Unit Plan file in three steps: the course, the lessons, then review and download. Autosaves in this browser."
     />
     <title>Unit Plan Builder | Deploy to Canvas | Neft Teacher</title>
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/assets/shared.css" />
-    <link rel="stylesheet" href="/assets/tools.css" />
-    <style>
-      .upb-shell {
-        max-width: 920px;
-        margin: 0 auto;
-        padding: clamp(18px, 4vw, 36px);
-      }
-      .upb-card {
-        background: #fff;
-        border: 1px solid var(--tools-line, #e2e8f0);
-        border-radius: 14px;
-        box-shadow: 0 10px 26px rgba(23, 32, 42, 0.07);
-        padding: clamp(16px, 3vw, 24px);
-        margin: 0 0 18px;
-      }
-      .upb-card > h2 {
-        margin: 0 0 4px;
-        color: var(--navy, #15487f);
-        font-family: "Outfit", system-ui, sans-serif;
-      }
-      .upb-card > .upb-hint {
-        margin: 0 0 16px;
-        color: var(--tools-muted, #5a6a7a);
-        font-size: 0.92rem;
-      }
-      .upb-field {
-        display: grid;
-        gap: 6px;
-        margin: 0 0 14px;
-      }
-      .upb-grid2 {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 14px;
-      }
-      .upb-field label {
-        font-weight: 700;
-        color: var(--tools-ink, #1f2933);
-        font-size: 0.92rem;
-      }
-      .upb-field .upb-sub {
-        font-weight: 500;
-        color: var(--tools-muted, #5a6a7a);
-        font-size: 0.82rem;
-      }
-      .upb-field input,
-      .upb-field select,
-      .upb-field textarea {
-        width: 100%;
-        padding: 10px 12px;
-        border: 1px solid var(--tools-line, #cbd5e1);
-        border-radius: 9px;
-        font: inherit;
-        background: #fff;
-        box-sizing: border-box;
-      }
-      .upb-field textarea {
-        min-height: 70px;
-        resize: vertical;
-      }
-      .upb-field input:focus-visible,
-      .upb-field select:focus-visible,
-      .upb-field textarea:focus-visible {
-        outline: 3px solid rgba(15, 118, 110, 0.35);
-        outline-offset: 2px;
-      }
-      .upb-lesson {
-        border: 1px solid var(--tools-line, #e2e8f0);
-        border-radius: 12px;
-        padding: 16px;
-        margin: 0 0 14px;
-        background: #f8fafc;
-      }
-      .upb-lesson-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin: 0 0 12px;
-      }
-      .upb-lesson-head h3 {
-        margin: 0;
-        font-size: 1rem;
-        color: var(--navy, #15487f);
-      }
-      .upb-btn {
-        appearance: none;
-        cursor: pointer;
-        border-radius: 10px;
-        font-weight: 800;
-        font-size: 0.95rem;
-        padding: 11px 18px;
-        border: 1px solid transparent;
-        min-height: 44px;
-      }
-      .upb-btn.solid {
-        background: var(--tools-teal, #0f766e);
-        color: #fff;
-      }
-      .upb-btn.solid:hover {
-        background: #0c5e57;
-      }
-      .upb-btn.outline {
-        background: #fff;
-        border-color: var(--tools-teal, #0f766e);
-        color: var(--tools-teal-dark, #0c5e57);
-      }
-      .upb-btn.ghost {
-        background: transparent;
-        color: var(--tools-muted, #5a6a7a);
-        border-color: var(--tools-line, #cbd5e1);
-        padding: 7px 12px;
-        min-height: 0;
-        font-size: 0.85rem;
-      }
-      .upb-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        align-items: center;
-      }
-      .upb-error {
-        color: #b42318;
-        font-weight: 600;
-        font-size: 0.85rem;
-      }
-      .upb-status {
-        margin: 12px 0 0;
-        font-weight: 700;
-        color: var(--tools-teal-dark, #0c5e57);
-      }
-      .upb-preview-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 0.85rem;
-      }
-      .upb-preview-table th,
-      .upb-preview-table td {
-        text-align: left;
-        padding: 7px 9px;
-        border-bottom: 1px solid var(--tools-line, #e2e8f0);
-        vertical-align: top;
-      }
-      .upb-preview-table th {
-        color: var(--tools-muted, #5a6a7a);
-        text-transform: uppercase;
-        font-size: 0.72rem;
-        letter-spacing: 0.03em;
-      }
-      .upb-pill {
-        display: inline-block;
-        padding: 2px 8px;
-        border-radius: 999px;
-        font-size: 0.72rem;
-        font-weight: 800;
-        background: #e0f2fe;
-        color: #075985;
-      }
-      .upb-pill.module {
-        background: #fef3c7;
-        color: #7c4a03;
-      }
-      .upb-pill.assignment {
-        background: #dcfce7;
-        color: #166534;
-      }
-      .upb-pill.announcement {
-        background: #ede9fe;
-        color: #5b21b6;
-      }
-      .upb-next {
-        background: #f0fdfa;
-        border: 1px solid rgba(15, 118, 110, 0.25);
-        border-radius: 12px;
-        padding: 16px 18px;
-      }
-      .upb-next ol {
-        margin: 8px 0 0;
-        padding-left: 20px;
-      }
-      .upb-next li {
-        margin: 6px 0;
-      }
-    </style>
-    <!-- mobile-access-injected:begin (shared mobile a11y — tools/inject-mobile-access.js) -->
-  <link rel="stylesheet" href="/assets/mobile-access.css">
-  <!-- mobile-access-injected:end -->
-</head>
-  <body class="tools-page">
-    <a class="skip-link" href="#upb-main">Skip to the builder</a>
-    <main id="upb-main" class="upb-shell">
-      <nav class="breadcrumb tools-breadcrumb" aria-label="Breadcrumb">
-        <ol>
-          <li><a href="/">Neft Hub</a></li>
-          <li><a href="/teacher-tools/">Professional</a></li>
-          <li><span aria-current="page">Unit Plan Builder</span></li>
-        </ol>
-      </nav>
-
-      <header style="margin: 0 0 18px">
-        <p class="eyebrow" style="color: var(--tools-teal, #0f766e)">
-          Deploy to Canvas
-        </p>
-        <h1 style="margin: 4px 0; color: var(--tools-ink, #1f2933)">
-          Unit Plan Builder
-        </h1>
-        <p style="color: var(--tools-muted, #5a6a7a); max-width: 60ch">
-          Fill this out once per unit, then download a Canvas-ready file. The
-          file becomes dated pages, assignments, announcements, and a module in
-          your Canvas course — no Excel and no API token needed.
-        </p>
+    <link rel="stylesheet" href="/assets/tt-kit/kit.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body class="tt-page">
+    <main class="tt-main" id="main">
+      <header class="tt-head tt-noprint">
+        <div>
+          <h1>Unit Plan Builder</h1>
+          <p>
+            Fill in a unit once, check the preview, and download a file that becomes dated pages,
+            assignments, announcements, and a module in your Canvas course. No Excel and no API token.
+          </p>
+        </div>
+        <div class="tt-row">
+          <button type="button" class="tt-btn" id="upb-example">Try an example unit</button>
+          <button type="button" class="tt-btn is-quiet is-danger" id="upb-reset">Start over</button>
+        </div>
       </header>
 
+      <p class="tt-note upb-resume tt-noprint" id="upb-resume" role="status" hidden></p>
+
+      <nav class="upb-steps tt-noprint" aria-label="Steps">
+        <ol id="upb-steps">
+          <li><button type="button" data-step="0"><span>1</span> Course and unit</button></li>
+          <li><button type="button" data-step="1"><span>2</span> Lessons</button></li>
+          <li><button type="button" data-step="2"><span>3</span> Review and download</button></li>
+        </ol>
+        <div class="upb-bar" role="progressbar" aria-valuemin="1" aria-valuemax="3" id="upb-progress" aria-label="Progress">
+          <div id="upb-progress-fill"></div>
+        </div>
+        <p class="tt-note" id="upb-save" role="status" aria-live="polite"></p>
+      </nav>
+
       <form id="upb-form" novalidate>
-        <!-- Unit setup -->
-        <section class="upb-card" aria-labelledby="upb-setup-title">
-          <h2 id="upb-setup-title">1 · Unit setup</h2>
-          <p class="upb-hint">
-            Tells Canvas which course to deploy into and the default dates.
-          </p>
-
-          <div class="upb-field">
-            <label for="course_url"
-              >Canvas course URL
-              <span class="upb-sub"
-                >— open your course in Canvas and copy the web address (e.g.
-                https://bcpss.instructure.com/courses/37159)</span
-              ></label
-            >
-            <input
-              id="course_url"
-              name="course_url"
-              type="url"
-              inputmode="url"
-              placeholder="https://bcpss.instructure.com/courses/00000"
-              autocomplete="off"
-            />
-            <span class="upb-error" data-error-for="course_url" hidden></span>
-          </div>
-
-          <div class="upb-field">
-            <label for="module_name"
-              >Module / unit name
-              <span class="upb-sub"
-                >— e.g. "Unit 1 — Ratios &amp; Rates"</span
-              ></label
-            >
-            <input
-              id="module_name"
-              name="module_name"
-              type="text"
-              placeholder="Unit 1 — Ratios &amp; Rates"
-            />
-            <span class="upb-error" data-error-for="module_name" hidden></span>
-          </div>
-
-          <div class="upb-grid2">
-            <div class="upb-field">
-              <label for="module_unlock"
-                >Module unlock date
-                <span class="upb-sub">— when the unit opens</span></label
-              >
-              <input id="module_unlock" name="module_unlock" type="date" />
-            </div>
-            <div class="upb-field">
-              <label for="publish"
-                >Publish now?
-                <span class="upb-sub">— No = save as drafts</span></label
-              >
-              <select id="publish" name="publish">
-                <option value="Yes" selected>Yes — publish</option>
-                <option value="No">No — keep as drafts</option>
+        <section class="tt-card upb-step" id="step-0" aria-labelledby="h-0">
+          <h2 id="h-0">1. Course and unit</h2>
+          <p class="tt-note">Tells Canvas which course to use and when things open and close.</p>
+          <div class="upb-grid">
+            <label class="tt-label upb-wide">Canvas course address
+              <small>Open your course in Canvas and copy the address from the browser bar. It looks like https://yourschool.instructure.com/courses/12345.</small>
+              <input class="tt-field" id="course_url" name="course_url" type="url" inputmode="url" autocomplete="off" placeholder="https://yourschool.instructure.com/courses/12345" />
+              <span class="upb-error" data-error-for="course_url" role="alert"></span>
+            </label>
+            <label class="tt-label upb-wide">Unit name
+              <small>This becomes the module title, for example "Unit 3: Writing About Our Community".</small>
+              <input class="tt-field" id="module_name" name="module_name" type="text" autocomplete="off" placeholder="Unit 3: Writing About Our Community" />
+              <span class="upb-error" data-error-for="module_name" role="alert"></span>
+            </label>
+            <label class="tt-label">Unit opens
+              <small>Optional. Leave blank to open on the first lesson date.</small>
+              <input class="tt-field" id="module_unlock" name="module_unlock" type="date" />
+              <span class="upb-error" data-error-for="module_unlock" role="alert"></span>
+            </label>
+            <label class="tt-label">When this is deployed
+              <small>Choose "keep as drafts" to look everything over in Canvas first.</small>
+              <select class="tt-field" id="publish" name="publish">
+                <option value="Yes">Publish right away</option>
+                <option value="No">Keep as drafts</option>
               </select>
-            </div>
-            <div class="upb-field">
-              <label for="default_release_time"
-                >Default release time
-                <span class="upb-sub">— when items open each day</span></label
-              >
-              <input
-                id="default_release_time"
-                name="default_release_time"
-                type="text"
-                value="7:00 AM"
-              />
-            </div>
-            <div class="upb-field">
-              <label for="default_due_time"
-                >Default due time
-                <span class="upb-sub">— when assignments are due</span></label
-              >
-              <input
-                id="default_due_time"
-                name="default_due_time"
-                type="text"
-                value="11:59 PM"
-              />
-            </div>
+            </label>
+            <label class="tt-label">Items open at
+              <small>Default time each day, like 7:00 AM.</small>
+              <input class="tt-field" id="default_release_time" name="default_release_time" type="text" autocomplete="off" />
+              <span class="upb-error" data-error-for="default_release_time" role="alert"></span>
+            </label>
+            <label class="tt-label">Assignments are due at
+              <small>Default time, like 11:59 PM.</small>
+              <input class="tt-field" id="default_due_time" name="default_due_time" type="text" autocomplete="off" />
+              <span class="upb-error" data-error-for="default_due_time" role="alert"></span>
+            </label>
           </div>
+          <div class="upb-nav"><span></span><button type="button" class="tt-btn is-primary" data-go="1">Next: lessons</button></div>
         </section>
 
-        <!-- Lessons -->
-        <section class="upb-card" aria-labelledby="upb-lessons-title">
-          <h2 id="upb-lessons-title">2 · Lessons</h2>
-          <p class="upb-hint">
-            Add one block per lesson day. Each block can create a page, an exit
-            ticket (assignment), and a morning announcement. Add as many as the
-            unit needs.
+        <section class="tt-card upb-step" id="step-1" aria-labelledby="h-1" hidden>
+          <h2 id="h-1">2. Lessons</h2>
+          <p class="tt-note">
+            One block per lesson day. Each block makes a Canvas page, and can also make an exit ticket, extra assignments, and a morning announcement.
           </p>
+          <details class="upb-dates" open>
+            <summary>Dates: fill, shift, and skip days off</summary>
+            <div class="upb-grid">
+              <fieldset class="upb-days upb-wide">
+                <legend>Days we meet</legend>
+                <span class="tt-row" id="upb-weekdays"></span>
+              </fieldset>
+              <label class="tt-label upb-wide">No-school days
+                <small>One per line, or separate with commas. Use 2026-12-21 or 12/21/2026. A range works: 2026-12-21 to 2027-01-01.</small>
+                <textarea class="tt-field" id="calSkip" rows="3" placeholder="2026-12-24&#10;2026-12-28 to 2027-01-01"></textarea>
+                <span class="upb-error" data-error-for="calSkip" role="alert"></span>
+              </label>
+              <div class="tt-row upb-wide">
+                <label class="tt-label">Start date<input class="tt-field" id="fillStart" type="date" /></label>
+                <button type="button" class="tt-btn" id="upb-fill">Fill lesson dates (1 per school day)</button>
+              </div>
+              <div class="tt-row upb-wide">
+                <label class="tt-label">Shift by school days<input class="tt-field upb-narrow" id="shiftBy" type="number" min="1" max="60" value="1" /></label>
+                <button type="button" class="tt-btn" id="upb-shift-back">Move all earlier</button>
+                <button type="button" class="tt-btn" id="upb-shift-fwd">Move all later</button>
+                <button type="button" class="tt-btn" id="upb-sort">Sort by date</button>
+              </div>
+            </div>
+          </details>
+          <div class="tt-row upb-toolbar">
+            <button type="button" class="tt-btn" id="upb-collapse">Collapse all</button>
+            <button type="button" class="tt-btn" id="upb-expand">Expand all</button>
+          </div>
           <div id="upb-lessons"></div>
-          <span class="upb-error" data-error-for="lessons" hidden></span>
-          <button type="button" class="upb-btn outline" id="upb-add-lesson">
-            + Add a lesson
-          </button>
+          <span class="upb-error" data-error-for="lessons" role="alert"></span>
+          <button type="button" class="tt-btn is-primary" id="upb-add-lesson">+ Add a lesson</button>
+          <div class="upb-nav">
+            <button type="button" class="tt-btn" data-go="0">Back</button>
+            <button type="button" class="tt-btn is-primary" data-go="2">Next: review</button>
+          </div>
         </section>
 
-        <!-- Build -->
-        <section class="upb-card" aria-labelledby="upb-build-title">
-          <h2 id="upb-build-title">3 · Build your file</h2>
-          <p class="upb-hint">
-            Creates the Canvas-ready file and shows you exactly what will be
-            made before you deploy.
-          </p>
-          <div class="upb-actions">
-            <button type="submit" class="upb-btn solid" id="upb-build">
-              Build my Unit Plan file (.csv)
-            </button>
-            <a
-              class="upb-btn outline"
-              href="/teacher-tools/assets/Unit-Plan-Template.xlsx"
-              download
-              >Prefer Excel? Download the blank template</a
-            >
-            <button type="button" class="upb-btn ghost" id="upb-reset">
-              Clear form
-            </button>
+        <section class="tt-card upb-step" id="step-2" aria-labelledby="h-2" hidden>
+          <h2 id="h-2">3. Review and download</h2>
+          <div id="upb-issues" tabindex="-1"></div>
+          <div class="tt-row upb-tabs" role="group" aria-label="Preview type">
+            <button type="button" class="tt-chip" id="upb-view-canvas" aria-pressed="true">How it looks in Canvas</button>
+            <button type="button" class="tt-chip" id="upb-view-rows" aria-pressed="false">Rows in the file</button>
           </div>
-          <p
-            class="upb-status"
-            id="upb-status"
-            role="status"
-            aria-live="polite"
-          ></p>
+          <div id="upb-preview"></div>
+          <div class="tt-row upb-download">
+            <button type="submit" class="tt-btn is-primary" id="upb-build">Download the Canvas file (.csv)</button>
+            <a class="tt-btn" href="/teacher-tools/assets/Unit-Plan-Template.xlsx" download>Prefer Excel? Blank template</a>
+          </div>
+          <p class="upb-status" id="upb-status" role="status" aria-live="polite"></p>
+          <div class="upb-next" id="upb-next" hidden>
+            <h3>What to do with the file</h3>
+            <ol>
+              <li>Open <strong>Canvas</strong> in Chrome and sign in to your course.</li>
+              <li>Open <strong>Claude in Chrome</strong>, the assistant that can act in your browser.</li>
+              <li>Drop in the file you just downloaded and say: <em>"Deploy this Unit Plan to Canvas."</em></li>
+              <li>Claude shows a summary and you confirm. You stay signed in yourself, so no password is shared.</li>
+            </ol>
+          </div>
+          <div class="upb-nav"><button type="button" class="tt-btn" data-go="1">Back to lessons</button><span></span></div>
         </section>
       </form>
 
-      <!-- Preview -->
-      <section
-        class="upb-card"
-        id="upb-preview-card"
-        aria-labelledby="upb-preview-title"
-        hidden
-      >
-        <h2 id="upb-preview-title">Preview — what Canvas will get</h2>
-        <p class="upb-hint" id="upb-preview-count"></p>
-        <div style="overflow-x: auto">
-          <table class="upb-preview-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Date</th>
-                <th>Type</th>
-                <th>Title</th>
-              </tr>
-            </thead>
-            <tbody id="upb-preview-body"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- Next steps -->
-      <section class="upb-card upb-next" aria-labelledby="upb-next-title">
-        <h2 id="upb-next-title" style="font-size: 1.05rem">
-          What happens after you download
-        </h2>
-        <ol>
-          <li>
-            Open <strong>Canvas</strong> in Chrome and sign in to your course.
-          </li>
-          <li>
-            Open <strong>Claude in Chrome</strong> (the assistant that can act
-            in your browser).
-          </li>
-          <li>
-            Drop in the file you just downloaded and say:
-            <em>"Deploy this Unit Plan to Canvas."</em>
-          </li>
-          <li>
-            Claude shows you a summary, you confirm, and it creates everything
-            with the right dates. You never share a password — you stay signed
-            in yourself.
-          </li>
-        </ol>
-      </section>
+      <details class="tt-card tt-noprint upb-keys">
+        <summary>Shortcuts and saving</summary>
+        <p class="tt-note">
+          Your work saves in this browser as you type, so you can close the page and come back.
+          In the lesson list, the Up and Down buttons reorder lessons. Ctrl or Cmd + K opens the tool finder. "Back up and restore" in Class &amp; tools copies your work to another device.
+        </p>
+      </details>
     </main>
 
-    <script src="/teacher-tools/unit-plan-builder/builder.js" defer></script>
-  <script src="/assets/nt-usage.js" data-nt-usage="1" defer></script>
-    <script src="/assets/math-workbench-launcher.js" defer></script>
-  <script src="/assets/formula-popup.js" defer></script>
-</body>
+    <div class="upb-undo tt-noprint" id="upb-undo" role="status" hidden>
+      <span id="upb-undo-text"></span>
+      <button type="button" class="tt-btn" id="upb-undo-btn">Undo</button>
+    </div>
+
+    <script type="module" src="./builder.js"></script>
+    <script type="module" src="/assets/tt-kit/shell.js"></script>
+    <script src="/assets/nt-usage.js" data-nt-usage="1" defer></script>
+  </body>
 </html>

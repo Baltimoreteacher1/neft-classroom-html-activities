@@ -38,8 +38,11 @@ export const TOOL_GROUPS = [
 /** "What do you need to do?" shortcuts on the Teacher tools tab: a plain task, and the tool that does it. */
 export const TASK_STARTERS = [
   { label: "Plan a lesson", slug: "lesson-plan-generator" },
-  { label: "Make groups from a quick check", slug: "live-snapshot" },
+  { label: "Sort groups from a quick check", slug: "live-snapshot" },
   { label: "Pick who talks next", slug: "participation" },
+  { label: "Write sentence frames", slug: "sentence-frames" },
+  { label: "Make groups or a seating chart", slug: "group-maker" },
+  { label: "Time an activity", slug: "room-timer" },
   { label: "Log a family contact", slug: "parent-contact-log" },
   { label: "Track a student's progress", slug: "intervention-log" },
   { label: "Prepare for a data meeting", slug: "plc-data-prep" },
@@ -102,6 +105,30 @@ export const TEACHER_TOOLS = [
     "Launch Mode",
     "Open a lesson, game or activity in a clean full-screen view for the projector.",
     { keywords: "present projector full screen" },
+  ),
+  t(
+    "teach",
+    "room-timer",
+    "lp",
+    "Classroom Timer",
+    "A projector-ready countdown, stopwatch, lesson agenda and station rotation timer that works offline.",
+    { keywords: "timer countdown stations rotation agenda do now projector" },
+  ),
+  t(
+    "teach",
+    "group-maker",
+    "lp",
+    "Group & Seating Maker",
+    "Make pairs and groups from your class list by WIDA level or home language, set keep-apart rules, and arrange a seating chart to print or project.",
+    { keywords: "groups pairs seating chart wida home language partners roster" },
+  ),
+  t(
+    "teach",
+    "sentence-frames",
+    "lp",
+    "Sentence Frame Builder",
+    "Pick a language function and WIDA level band, add topic words, and print editable sentence frames and a word bank as strips, desk cards or a poster.",
+    { keywords: "sentence frames wida language function scaffold word bank sentence starters esol" },
   ),
   t(
     "data",

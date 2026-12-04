@@ -1,0 +1,198 @@
+/* Live Class Snapshot: tool-specific styles on top of /assets/tt-kit/kit.css. */
+[hidden] {
+  display: none !important;
+}
+.ls-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.ls-main > .tt-card {
+  margin: 0;
+}
+h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.15rem;
+}
+.ls-grid2 {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0.8rem;
+  margin-bottom: 0.7rem;
+}
+.ls-presets {
+  margin-bottom: 0.8rem;
+}
+.ls-label {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.ls-max,
+.ls-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.ls-max input,
+.ls-inline input {
+  width: 5rem;
+}
+.ls-add {
+  margin: 0.8rem 0;
+}
+.ls-add .tt-field {
+  max-width: 22rem;
+}
+.ls-scroll {
+  overflow-x: auto;
+}
+.ls-entry td,
+.ls-entry th {
+  vertical-align: middle;
+}
+.ls-entry input[type="number"] {
+  width: 6rem;
+}
+.ls-lvl {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.ls-x {
+  min-width: 44px;
+}
+.ls-paste {
+  margin-top: 0.8rem;
+}
+.ls-paste summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ls-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-bottom: 0.6rem;
+}
+.ls-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.9rem;
+  margin: 0.8rem 0;
+}
+.ls-group {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  border: 1px solid var(--tt-line);
+  border-radius: var(--tt-radius);
+  overflow: hidden;
+  background: #fff;
+}
+.ls-ghead {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--tt-brand-soft);
+  color: var(--tt-brand-deep);
+  font-weight: 800;
+}
+.ls-group[data-tier="0"] .ls-ghead {
+  background: var(--tt-bad-soft);
+  color: var(--tt-bad);
+}
+.ls-group[data-tier="1"] .ls-ghead {
+  background: var(--tt-warn-soft);
+  color: var(--tt-warn);
+}
+.ls-group[data-tier="2"] .ls-ghead {
+  background: var(--tt-good-soft);
+  color: var(--tt-good);
+}
+.ls-plan {
+  margin: 0 0.9rem;
+}
+.ls-plan textarea {
+  min-height: 4.2rem;
+  font-size: 0.88rem;
+}
+.ls-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0.9rem 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+.ls-student {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.4rem 0.3rem 0.6rem;
+  border: 1px solid var(--tt-line);
+  border-radius: 10px;
+}
+.ls-student .ls-sname {
+  flex: 1;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.ls-student small {
+  color: var(--tt-ink-2);
+}
+.ls-mv {
+  min-width: 44px;
+  padding: 0;
+}
+.ls-compare {
+  margin: 0.6rem 0;
+}
+.ls-compare p {
+  margin: 0.2rem 0;
+}
+.ls-snap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.8rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--tt-line);
+}
+.ls-snap strong {
+  flex: 1 1 14rem;
+}
+.ls-printhead {
+  display: none;
+  margin: 0 0 0.6rem;
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .ls-grid2 {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  .ls-printhead {
+    display: block;
+  }
+  .ls-main {
+    max-width: none;
+    padding: 0;
+  }
+  .ls-mv,
+  .ls-plan textarea {
+    display: none;
+  }
+  .ls-plan::after {
+    content: attr(data-text);
+  }
+  .ls-group {
+    break-inside: avoid;
+  }
+}

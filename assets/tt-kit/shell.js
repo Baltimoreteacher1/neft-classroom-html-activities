@@ -23,7 +23,17 @@ export function toast(message) {
   toastTimer = setTimeout(() => el.remove(), 3500);
 }
 
+const KIT_CSS = "/assets/tt-kit/kit.css";
+function ensureStyles() {
+  if ([...document.styleSheets].some((s) => s.href?.includes("/assets/tt-kit/kit.css"))) return;
+  if (document.querySelector(`link[href^="${KIT_CSS}"]`)) return;
+  document.head.append(
+    Object.assign(document.createElement("link"), { rel: "stylesheet", href: KIT_CSS }),
+  );
+}
+
 function build() {
+  ensureStyles();
   dialog = document.createElement("dialog");
   dialog.className = "tt-dialog";
   dialog.setAttribute("aria-labelledby", "tt-dialog-title");
@@ -48,7 +58,7 @@ function show(id) {
     .querySelectorAll("[data-panel]")
     .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.panel === panel.id)));
   const body = dialog.querySelector("[data-body]");
-  body.onclick = body.onchange = body.oninput = null;
+  body.onclick = body.onchange = body.oninput = body.onsubmit = null;
   panel.render(body, { toast, close: () => dialog.close() });
 }
 
@@ -60,6 +70,7 @@ export function open(id = "class") {
 
 function start() {
   if (document.getElementById("tt-dock")) return;
+  ensureStyles();
   const dock = document.createElement("div");
   dock.id = "tt-dock";
   dock.innerHTML = `<button type="button" class="tt-btn" aria-haspopup="dialog" title="Class list, backup, find a tool (Ctrl or Cmd + K)">Class & tools</button>`;

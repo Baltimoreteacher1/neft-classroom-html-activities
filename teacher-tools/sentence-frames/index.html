@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sentence Frame Builder</title>
+    <meta
+      name="description"
+      content="Pick a language function and a WIDA level band, add your topic words, and get editable sentence frames and a word bank to print as strips, desk cards, or a wall poster."
+    />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/assets/favicon.svg" />
+    <link rel="stylesheet" href="/assets/tt-kit/kit.css" />
+    <link rel="stylesheet" href="./sentence-frames.css" />
+  </head>
+  <body class="tt-page">
+    <main class="tt-main" id="main">
+      <header class="tt-head tt-noprint">
+        <div>
+          <h1>Sentence Frame Builder</h1>
+          <p>
+            Choose what students need to say, set the level, add your topic words. Edit the frames, then print
+            or copy them.
+          </p>
+        </div>
+        <div class="tt-row">
+          <button type="button" class="tt-btn" id="example">Try an example</button>
+          <button type="button" class="tt-btn is-quiet" id="help-toggle" aria-expanded="false" aria-controls="help">
+            How it works
+          </button>
+        </div>
+      </header>
+
+      <section class="tt-card tt-noprint" id="help" hidden aria-label="How it works">
+        <ol class="sf-steps">
+          <li><strong>Pick a language function</strong> such as compare, explain, or predict.</li>
+          <li><strong>Pick a level band.</strong> The frames get longer and more connected as the band goes up.</li>
+          <li><strong>Add the topic and a few topic words.</strong> They go into the frames and the word bank.</li>
+          <li><strong>Edit anything.</strong> Change a frame, add your own, or reorder them.</li>
+          <li><strong>Print as strips, a desk card, or a poster</strong>, or copy the text into a slide or doc.</li>
+        </ol>
+        <p class="tt-note">
+          Frames are starting points. There is no vocabulary generator: the word bank is your topic words plus common
+          function words for the band. Everything stays in this browser.
+        </p>
+        <button type="button" class="tt-btn" id="help-close">Got it</button>
+      </section>
+
+      <div class="sf-grid">
+        <div class="sf-setup tt-noprint">
+          <section class="tt-card" aria-labelledby="h-fn">
+            <h2 id="h-fn">1. What should students do with language?</h2>
+            <div class="sf-choices" role="radiogroup" aria-labelledby="h-fn" id="fn-choices"></div>
+            <p class="tt-note" id="fn-ask"></p>
+          </section>
+
+          <section class="tt-card" aria-labelledby="h-band">
+            <h2 id="h-band">2. Level band</h2>
+            <div class="sf-choices" role="radiogroup" aria-labelledby="h-band" id="band-choices"></div>
+            <p class="tt-note" id="band-can"></p>
+            <p class="tt-note" id="band-tip"></p>
+            <p class="tt-note" id="roster-note" aria-live="polite"></p>
+          </section>
+
+          <section class="tt-card" aria-labelledby="h-topic">
+            <h2 id="h-topic">3. Topic</h2>
+            <label class="tt-label">Topic or subject area
+              <input class="tt-field" id="topic" maxlength="60" autocomplete="off" placeholder="Example: water and ice" />
+            </label>
+            <label class="tt-label">Topic words
+              <small>Separate with commas or new lines. The first two can appear in frames.</small>
+              <textarea class="tt-field" id="words" rows="3" placeholder="water, ice, melts, freezes"></textarea>
+            </label>
+          </section>
+        </div>
+
+        <div class="sf-output">
+          <section class="tt-card tt-noprint" aria-labelledby="h-frames">
+            <div class="tt-row sf-between">
+              <h2 id="h-frames">Your frames</h2>
+              <div class="tt-row">
+                <button type="button" class="tt-btn" id="add-frame">Add a frame</button>
+                <button type="button" class="tt-btn" id="reset-frames">Reset to suggested</button>
+              </div>
+            </div>
+            <ul class="sf-frames" id="frames"></ul>
+            <label class="tt-label">Word bank
+              <small>One list, separated by commas. Your topic words come first.</small>
+              <textarea class="tt-field" id="bank" rows="3"></textarea>
+            </label>
+            <label class="tt-label">Title on the sheet
+              <input class="tt-field" id="title" maxlength="120" autocomplete="off" />
+            </label>
+          </section>
+
+          <section class="tt-card tt-noprint" aria-labelledby="h-print">
+            <h2 id="h-print">Print or copy</h2>
+            <div class="sf-choices" role="radiogroup" aria-labelledby="h-print" id="layout-choices"></div>
+            <p class="tt-note" id="layout-note"></p>
+            <div class="tt-row">
+              <button type="button" class="tt-btn is-primary" id="print">Print</button>
+              <button type="button" class="tt-btn" id="copy">Copy as text</button>
+              <button type="button" class="tt-btn" id="save">Save this set</button>
+            </div>
+            <label class="tt-label sf-fallback" id="copy-fallback" hidden>Copy failed. Select this text and copy it.
+              <textarea class="tt-field" id="copy-text" rows="6" readonly></textarea>
+            </label>
+          </section>
+
+          <section aria-label="Preview">
+            <h2 class="tt-noprint sf-preview-title">Preview</h2>
+            <div id="sheet" class="sf-sheet" aria-live="polite"></div>
+          </section>
+
+          <section class="tt-card tt-noprint" aria-labelledby="h-saved">
+            <h2 id="h-saved">Saved sets</h2>
+            <div id="saved"></div>
+            <p class="tt-note" id="storage-note" hidden>
+              This browser is blocking saved data. Your work will be lost when you close the page.
+            </p>
+          </section>
+
+          <details class="tt-card tt-noprint">
+            <summary>Shortcuts</summary>
+            <p class="tt-note">
+              In a frame: Enter adds a new frame below, Backspace on an empty frame removes it. Ctrl or Cmd + S saves
+              the set. Ctrl or Cmd + K finds another tool.
+            </p>
+          </details>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/assets/tt-kit/shell.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -6,1066 +6,228 @@
     <title>Parent Contact Log · Neft Teacher</title>
     <meta
       name="description"
-      content="Teacher-only, browser-local documented record of parent/guardian communication. Print-ready, CSV export, and an equity view. No accounts, no server — all data stays on this device."
+      content="A dated record of calls, messages, and meetings with families. Follow-up reminders, home languages and interpreters, coverage by class, copyable messages, CSV and print. Everything stays in this browser."
     />
     <meta name="robots" content="noindex" />
-    <style>
-      :root {
-        --ink: #0f2b3c;
-        --muted: #5e6e7e;
-        --line: #e2e7ec;
-        --accent: #1a6fb5;
-        --good: #157347;
-        --warn: #b45309;
-        --bg: #f4f6f8;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        font-family:
-          system-ui,
-          -apple-system,
-          "Segoe UI",
-          Roboto,
-          sans-serif;
-        color: var(--ink);
-        background: var(--bg);
-        line-height: 1.5;
-      }
-      header {
-        background: #0f2b3c;
-        color: #fff;
-        padding: 16px 22px;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        align-items: center;
-        justify-content: space-between;
-      }
-      header h1 {
-        font-size: 1.1rem;
-        margin: 0;
-      }
-      header small {
-        display: block;
-        color: #9db4c6;
-        font-weight: 500;
-        font-size: 0.78rem;
-      }
-      header a {
-        color: #cfe6f5;
-        text-decoration: none;
-        font-size: 0.85rem;
-      }
-      .wrap {
-        max-width: 1000px;
-        margin: 0 auto;
-        padding: 22px;
-      }
-      .bar {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        align-items: center;
-        background: #fff;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 14px 16px;
-        margin-bottom: 18px;
-      }
-      label {
-        font-size: 0.75rem;
-        color: var(--muted);
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-      }
-      select,
-      input,
-      button,
-      textarea {
-        font: inherit;
-        color: var(--ink);
-        background: #fff;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 9px 12px;
-      }
-      button {
-        cursor: pointer;
-        font-weight: 600;
-        background: #0f2b3c;
-        color: #fff;
-        border: none;
-      }
-      button.ghost {
-        background: #eef2f5;
-        color: var(--ink);
-      }
-      button:active {
-        transform: translateY(1px);
-      }
-      .grow {
-        flex: 1;
-      }
-      #msg {
-        min-height: 1.2em;
-        color: var(--muted);
-        font-size: 0.9rem;
-        margin: 0 2px 14px;
-      }
-      #msg.err {
-        color: #b42318;
-      }
-      #msg.ok {
-        color: var(--good);
-      }
-      .card {
-        background: #fff;
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        padding: 18px 20px;
-        margin: 0 0 20px;
-        box-shadow: 0 2px 10px rgba(15, 43, 60, 0.05);
-      }
-      @media print {
-        header,
-        .bar,
-        #msg,
-        .no-print {
-          display: none;
-        }
-        body {
-          background: #fff;
-        }
-        .card {
-          break-inside: avoid;
-          box-shadow: none;
-        }
-      }
-
-      /* ---- tool-specific ---- */
-      .stats {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 14px;
-        margin-bottom: 20px;
-      }
-      .stat {
-        text-align: center;
-        padding: 16px 12px;
-      }
-      .stat b {
-        display: block;
-        font-size: 2rem;
-        line-height: 1.1;
-        color: var(--accent);
-      }
-      .stat.warn b {
-        color: var(--warn);
-      }
-      .stat span {
-        font-size: 0.78rem;
-        color: var(--muted);
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-      }
-      .field {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
-      .field.grow {
-        flex: 1;
-        min-width: 150px;
-      }
-      .formgrid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 14px;
-      }
-      .formgrid .full {
-        grid-column: 1 / -1;
-      }
-      .chk {
-        flex-direction: row;
-        align-items: center;
-        gap: 8px;
-      }
-      .chk input {
-        width: auto;
-      }
-      .chk label {
-        text-transform: none;
-        letter-spacing: 0;
-        font-size: 0.9rem;
-        color: var(--ink);
-      }
-      .actions {
-        display: flex;
-        gap: 10px;
-        margin-top: 16px;
-        flex-wrap: wrap;
-      }
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 0.92rem;
-      }
-      th,
-      td {
-        text-align: left;
-        padding: 9px 10px;
-        border-bottom: 1px solid var(--line);
-        vertical-align: top;
-      }
-      th {
-        font-size: 0.72rem;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: var(--muted);
-      }
-      tbody tr:hover {
-        background: #f8fafb;
-      }
-      .chip {
-        display: inline-block;
-        font-size: 0.72rem;
-        font-weight: 600;
-        padding: 2px 9px;
-        border-radius: 999px;
-        background: #eef2f5;
-        color: var(--ink);
-        white-space: nowrap;
-      }
-      .chip.m-Phone {
-        background: #e3f0fb;
-        color: #1a6fb5;
-      }
-      .chip.m-Email {
-        background: #eae6fb;
-        color: #5b4bb5;
-      }
-      .chip.m-Text {
-        background: #e0f5ea;
-        color: #157347;
-      }
-      .chip.r-Positive {
-        background: #e0f5ea;
-        color: #157347;
-      }
-      .chip.r-Behavior {
-        background: #fde8e8;
-        color: #b42318;
-      }
-      .chip.r-Attendance,
-      .chip.r-Missing.work {
-        background: #fdf0e0;
-        color: #b45309;
-      }
-      .badge {
-        display: inline-block;
-        font-size: 0.72rem;
-        font-weight: 700;
-        padding: 2px 8px;
-        border-radius: 6px;
-        background: #fdf0e0;
-        color: #b45309;
-        white-space: nowrap;
-      }
-      .sumcell {
-        max-width: 280px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .rowbtns {
-        display: flex;
-        gap: 6px;
-      }
-      .rowbtns button {
-        padding: 5px 10px;
-        font-size: 0.8rem;
-      }
-      .empty {
-        text-align: center;
-        color: var(--muted);
-        padding: 34px 12px;
-      }
-      details.equity summary {
-        cursor: pointer;
-        font-weight: 700;
-        font-size: 1rem;
-        list-style: none;
-      }
-      details.equity summary::-webkit-details-marker {
-        display: none;
-      }
-      details.equity summary::before {
-        content: "▸ ";
-        color: var(--accent);
-      }
-      details.equity[open] summary::before {
-        content: "▾ ";
-      }
-      textarea {
-        width: 100%;
-        resize: vertical;
-        min-height: 90px;
-      }
-      .equity-flag {
-        color: var(--warn);
-        font-weight: 700;
-      }
-      .equity-ok {
-        color: var(--good);
-      }
-      .print-head {
-        display: none;
-      }
-      .hidden {
-        display: none;
-      }
-      @media print {
-        .print-head {
-          display: block;
-          margin-bottom: 14px;
-        }
-        .print-head h2 {
-          margin: 0 0 6px;
-        }
-        .print-head .line {
-          margin: 8px 0;
-        }
-      }
-      @media (max-width: 640px) {
-        .stats {
-          grid-template-columns: 1fr;
-        }
-        .formgrid {
-          grid-template-columns: 1fr;
-        }
-        .sumcell {
-          max-width: 140px;
-        }
-      }
-    </style>
-    <!-- mobile-access-injected:begin (shared mobile a11y — tools/inject-mobile-access.js) -->
-    <link rel="stylesheet" href="/assets/mobile-access.css" />
-    <!-- mobile-access-injected:end -->
+    <link rel="stylesheet" href="/assets/tt-kit/kit.css" />
+    <link rel="stylesheet" href="./style.css" />
   </head>
-  <body>
-    <header>
-      <h1>
-        📇 Parent Contact Log
-        <small>Documented record of family communication · teacher-only</small>
-      </h1>
-      <div><a href="/teacher-tools/">← Teacher Tools</a></div>
-    </header>
-
-    <main class="wrap">
-      <div class="print-head">
-        <h2 id="printTitle">Parent/Guardian Contact Log</h2>
-        <div class="line">
-          Teacher: ____________________________&nbsp;&nbsp;&nbsp;School Year: ____________
+  <body class="tt-page">
+    <main class="tt-main" id="main">
+      <header class="tt-head tt-noprint">
+        <div>
+          <h1>Parent Contact Log</h1>
+          <p>
+            A dated record of calls, messages, and meetings with families. It stays in this
+            browser. Nothing is sent anywhere.
+          </p>
         </div>
+        <div class="tt-row">
+          <button type="button" class="tt-btn is-primary" id="btnNew" title="New contact (N)">
+            + Log a contact
+          </button>
+          <button type="button" class="tt-btn" id="btnPrint">Print record</button>
+          <button type="button" class="tt-btn" id="btnCsv">Export CSV</button>
+          <details class="pcl-more">
+            <summary class="tt-btn">More</summary>
+            <div class="pcl-menu">
+              <button type="button" class="tt-btn is-quiet" id="btnImport">Import CSV</button>
+              <button type="button" class="tt-btn is-quiet" id="btnExample">Load an example</button>
+              <button type="button" class="tt-btn is-quiet" id="btnClearExample" hidden>Remove the example</button>
+              <button type="button" class="tt-btn is-quiet is-danger" id="btnClearAll">Delete the whole log</button>
+            </div>
+          </details>
+        </div>
+      </header>
+
+      <p id="banner" class="tt-note pcl-banner tt-noprint" role="status" hidden></p>
+      <section id="stats" class="pcl-stats tt-noprint" aria-label="Summary"></section>
+
+      <div class="pcl-tabs tt-noprint" role="tablist" aria-label="Views" id="tabs">
+        <button type="button" role="tab" id="tab-log" aria-controls="panel-log" data-tab="log">Log</button>
+        <button type="button" role="tab" id="tab-follow" aria-controls="panel-follow" data-tab="follow">Follow-ups <span id="followBadge"></span></button>
+        <button type="button" role="tab" id="tab-coverage" aria-controls="panel-coverage" data-tab="coverage">Who I have contacted</button>
+        <button type="button" role="tab" id="tab-family" aria-controls="panel-family" data-tab="family">Family timeline</button>
+        <button type="button" role="tab" id="tab-messages" aria-controls="panel-messages" data-tab="messages">Message templates</button>
       </div>
 
-      <p id="msg" role="status" aria-live="polite" class="no-print"></p>
-
-      <!-- Dashboard -->
-      <section class="stats no-print" aria-label="Contact summary">
-        <div class="card stat"><b id="statWeek">0</b><span>Contacts this week</span></div>
-        <div class="card stat warn"><b id="statDue">0</b><span>Follow-ups due</span></div>
-        <div class="card stat"><b id="statStudents">0</b><span>Students contacted</span></div>
+      <section id="panel-log" role="tabpanel" aria-labelledby="tab-log" class="tt-noprint">
+        <div class="tt-card pcl-filters" role="search">
+          <label class="tt-label pcl-grow">Search
+            <input class="tt-field" id="fSearch" type="search" placeholder="Student, guardian, or words in the notes" />
+          </label>
+          <label class="tt-label">Method<select class="tt-field" id="fMethod"></select></label>
+          <label class="tt-label">Reason<select class="tt-field" id="fReason"></select></label>
+          <label class="tt-label">Language<select class="tt-field" id="fLang"></select></label>
+          <label class="tt-label">Sort<select class="tt-field" id="fSort">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="student">Student A to Z</option>
+            <option value="followup">Follow-up date</option>
+          </select></label>
+          <div class="tt-row pcl-chips">
+            <button type="button" class="tt-chip" id="fOpen" aria-pressed="false">Open follow-ups</button>
+            <button type="button" class="tt-chip" id="fInterp" aria-pressed="false">Interpreter used</button>
+            <button type="button" class="tt-btn is-quiet" id="fClear">Clear filters</button>
+          </div>
+        </div>
+        <p class="tt-note" id="logCount" aria-live="polite"></p>
+        <div id="logList"></div>
       </section>
 
-      <!-- Toolbar -->
-      <div class="bar no-print" role="group" aria-label="Actions and filters">
-        <button id="btnAdd" type="button">＋ Log a contact</button>
-        <div class="field">
-          <label for="fMethod">Method</label>
-          <select id="fMethod">
-            <option value="">All methods</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="fReason">Reason</label>
-          <select id="fReason">
-            <option value="">All reasons</option>
-          </select>
-        </div>
-        <div class="field grow">
-          <label for="fSearch">Search</label>
-          <input id="fSearch" type="search" placeholder="student, guardian, or summary" />
-        </div>
-        <div class="field chk">
-          <input id="fDue" type="checkbox" />
-          <label for="fDue">Follow-ups due only</label>
-        </div>
-        <button id="btnPrint" class="ghost" type="button">🖨 Print log</button>
-        <button id="btnCsv" class="ghost" type="button">⬇ Export CSV</button>
-        <button id="btnSample" class="ghost" type="button">Sample data</button>
-      </div>
+      <section id="panel-follow" role="tabpanel" aria-labelledby="tab-follow" class="tt-noprint" hidden></section>
 
-      <!-- Add / Edit form -->
-      <section id="formCard" class="card no-print hidden" aria-label="Log a contact">
-        <h2 id="formTitle" style="margin: 0 0 14px; font-size: 1.05rem">Log a contact</h2>
-        <form id="contactForm">
-          <input type="hidden" id="fId" />
-          <div class="formgrid">
-            <div class="field">
-              <label for="iDate">Date</label>
-              <input id="iDate" type="date" required />
-            </div>
-            <div class="field">
-              <label for="iStudent">Student</label>
-              <input id="iStudent" type="text" required placeholder="Student name" />
-            </div>
-            <div class="field">
-              <label for="iGuardian">Parent / Guardian</label>
-              <input id="iGuardian" type="text" placeholder="Guardian name" />
-            </div>
-            <div class="field">
-              <label for="iMethod">Method</label>
-              <select id="iMethod" required></select>
-            </div>
-            <div class="field">
-              <label for="iReason">Reason</label>
-              <select id="iReason" required></select>
-            </div>
-            <div class="field chk" style="align-self: end">
-              <input id="iFollow" type="checkbox" />
-              <label for="iFollow">Follow-up needed</label>
-            </div>
-            <div class="field">
-              <label for="iFollowDate">Follow-up date</label>
-              <input id="iFollowDate" type="date" disabled />
-            </div>
-            <div class="field full">
-              <label for="iSummary">Summary — what was discussed</label>
-              <textarea
-                id="iSummary"
-                required
-                placeholder="Brief record of the conversation…"
-              ></textarea>
-            </div>
-            <div class="field full">
-              <label for="iOutcome">Outcome / next step (optional)</label>
-              <input
-                id="iOutcome"
-                type="text"
-                placeholder="e.g., Parent will check planner nightly"
-              />
+      <section id="panel-coverage" role="tabpanel" aria-labelledby="tab-coverage" class="tt-noprint" hidden>
+        <div class="tt-card pcl-filters">
+          <label class="tt-label">Student list<select class="tt-field" id="covSource"></select></label>
+          <label class="tt-label">Period
+            <select class="tt-field" id="covPeriod">
+              <option value="month">This month</option>
+              <option value="d30">Last 30 days</option>
+              <option value="d90">Last 90 days (about a quarter)</option>
+              <option value="year">This school year (since Aug 1)</option>
+              <option value="custom">Since a date I pick</option>
+            </select>
+          </label>
+          <label class="tt-label" id="covFromWrap" hidden>From<input class="tt-field" id="covFrom" type="date" /></label>
+          <div class="tt-row pcl-chips">
+            <button type="button" class="tt-chip" id="covOnly" aria-pressed="false">Only not reached</button>
+            <button type="button" class="tt-btn" id="covCopy">Copy names not reached</button>
+          </div>
+        </div>
+        <p class="tt-note" id="covNote" aria-live="polite"></p>
+        <div id="covBody"></div>
+        <details class="tt-card pcl-paste" id="pasteList">
+          <summary>Use a pasted list of names instead</summary>
+          <label class="tt-label">One name per line
+            <textarea class="tt-field" id="pasteText" placeholder="Amira Hassan&#10;Mateo Rivera"></textarea>
+          </label>
+          <div class="tt-row"><button type="button" class="tt-btn" id="pasteSave">Save list</button></div>
+        </details>
+      </section>
+
+      <section id="panel-family" role="tabpanel" aria-labelledby="tab-family" class="tt-noprint" hidden>
+        <div class="tt-card pcl-filters">
+          <label class="tt-label pcl-grow">Student
+            <input class="tt-field" id="famName" list="studentNames" autocomplete="off" placeholder="Choose or type a student" />
+          </label>
+          <button type="button" class="tt-btn" id="famNew">Log a contact for this student</button>
+        </div>
+        <div id="famBody"></div>
+      </section>
+
+      <section id="panel-messages" role="tabpanel" aria-labelledby="tab-messages" class="tt-noprint" hidden>
+        <div class="pcl-msg">
+          <div class="tt-card pcl-msg-form">
+            <div class="tt-row" id="tplChips" role="group" aria-label="Message type"></div>
+            <label class="tt-label">Student<input class="tt-field" id="tplStudent" list="studentNames" autocomplete="off" /></label>
+            <label class="tt-label">Parent or guardian<input class="tt-field" id="tplGuardian" autocomplete="off" /></label>
+            <label class="tt-label">Family language<input class="tt-field" id="tplLang" list="langNames" autocomplete="off" /></label>
+            <label class="tt-label">Your name<input class="tt-field" id="tplTeacher" autocomplete="name" /></label>
+            <label class="tt-label"><span id="tplDetailLabel">Details</span><input class="tt-field" id="tplDetail" autocomplete="off" /></label>
+          </div>
+          <div class="tt-card">
+            <label class="tt-label">Message (you can edit it)
+              <textarea class="tt-field pcl-msg-text" id="tplText" rows="10"></textarea>
+            </label>
+            <p class="tt-note" id="tplHint"></p>
+            <div class="tt-row">
+              <button type="button" class="tt-btn is-primary" id="tplCopy">Copy message</button>
+              <button type="button" class="tt-btn" id="tplLog">Log it</button>
             </div>
           </div>
-          <div class="actions">
-            <button type="submit">Save contact</button>
-            <button type="button" id="btnCancel" class="ghost">Cancel</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- Log -->
-      <section class="card" aria-label="Contact log">
-        <div style="overflow-x: auto">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Date</th>
-                <th scope="col">Student</th>
-                <th scope="col">Guardian</th>
-                <th scope="col">Method</th>
-                <th scope="col">Reason</th>
-                <th scope="col">Summary</th>
-                <th scope="col" class="no-print">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="logBody"></tbody>
-          </table>
-        </div>
-        <div id="logEmpty" class="empty hidden">
-          No contacts logged yet. Click “＋ Log a contact” to begin, or load Sample data.
         </div>
       </section>
 
-      <!-- Equity view -->
-      <details class="equity card no-print">
-        <summary>Equity check — has every family been reached?</summary>
-        <p style="color: var(--muted); font-size: 0.9rem">
-          Paste your class roster (one student per line) to track contact coverage. Leave blank to
-          use students already logged.
+      <section id="printArea" class="pcl-print" aria-hidden="true"></section>
+
+      <details class="tt-card tt-noprint pcl-keys">
+        <summary>Shortcuts</summary>
+        <p class="tt-note">
+          N new contact. / search. 1 to 5 switch views. Ctrl or Cmd + Enter saves the contact form.
+          Esc closes it. Ctrl or Cmd + K opens the tool finder.
         </p>
-        <div class="field">
-          <label for="roster">Class roster</label>
-          <textarea id="roster" placeholder="One student name per line"></textarea>
-        </div>
-        <div class="actions">
-          <button type="button" id="btnRoster">Save roster</button>
-        </div>
-        <div style="overflow-x: auto; margin-top: 14px">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Student</th>
-                <th scope="col">Contacts</th>
-                <th scope="col">Last contact</th>
-                <th scope="col">Status</th>
-              </tr>
-            </thead>
-            <tbody id="equityBody"></tbody>
-          </table>
-        </div>
       </details>
     </main>
 
-    <script>
-      (function () {
-        "use strict";
-        var LS_LOG = "nt-parent-contact-log-v1";
-        var LS_ROSTER = "nt-contact-roster-v1";
-        var METHODS = ["Phone", "Email", "In person", "Note home", "ClassDojo", "Text", "Other"];
-        var REASONS = ["Academic", "Behavior", "Attendance", "Positive", "Missing work", "Other"];
+    <datalist id="studentNames"></datalist>
+    <datalist id="langNames"></datalist>
 
-        var $ = function (id) {
-          return document.getElementById(id);
-        };
-        var msgEl = $("msg");
-        var supported = (function () {
-          try {
-            localStorage.setItem("__t", "1");
-            localStorage.removeItem("__t");
-            return true;
-          } catch (e) {
-            return false;
-          }
-        })();
+    <dialog class="tt-dialog pcl-dialog" id="entryDialog" aria-labelledby="entryTitle">
+      <form id="entryForm" method="dialog" novalidate>
+        <div class="tt-dialog-head">
+          <h2 id="entryTitle">Log a contact</h2>
+          <button type="button" class="tt-btn is-quiet" data-close>Close</button>
+        </div>
+        <div class="tt-dialog-body">
+          <div class="tt-row" id="presetChips" role="group" aria-label="Quick start"></div>
+          <div class="pcl-grid">
+            <label class="tt-label">Student
+              <input class="tt-field" id="eStudent" list="studentNames" autocomplete="off" required />
+            </label>
+            <label class="tt-label">Date<input class="tt-field" id="eDate" type="date" required /></label>
+            <p class="pcl-known pcl-full" id="eKnown" aria-live="polite"></p>
+            <label class="tt-label">Parent or guardian<input class="tt-field" id="eGuardian" autocomplete="off" /></label>
+            <label class="tt-label">Method<select class="tt-field" id="eMethod"></select></label>
+            <label class="tt-label">Reason<select class="tt-field" id="eReason"></select></label>
+            <label class="tt-label">Language used<input class="tt-field" id="eLang" list="langNames" autocomplete="off" /></label>
+            <label class="tt-label">Interpreter
+              <select class="tt-field" id="eInterp"></select>
+            </label>
+            <label class="tt-label pcl-full">What was discussed
+              <textarea class="tt-field" id="eSummary" required rows="4"></textarea>
+            </label>
+            <label class="tt-label pcl-full">Outcome or next step (optional)
+              <input class="tt-field" id="eOutcome" autocomplete="off" />
+            </label>
+            <div class="pcl-full pcl-follow">
+              <label class="pcl-check"><input type="checkbox" id="eFollow" /> Remind me to follow up</label>
+              <div class="tt-row" id="followRow" hidden>
+                <input class="tt-field pcl-date" id="eFollowDate" type="date" aria-label="Follow-up date" />
+                <button type="button" class="tt-chip" data-days="2">In 2 days</button>
+                <button type="button" class="tt-chip" data-days="7">In 1 week</button>
+                <button type="button" class="tt-chip" data-days="14">In 2 weeks</button>
+              </div>
+            </div>
+          </div>
+          <p class="tt-note pcl-error" id="eError" role="alert" hidden></p>
+          <div class="tt-row pcl-sticky">
+            <button type="submit" class="tt-btn is-primary" id="eSave">Save contact</button>
+            <button type="button" class="tt-btn" data-close>Cancel</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
 
-        function escapeHtml(s) {
-          return String(s == null ? "" : s)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#39;");
-        }
-        function flash(text, kind) {
-          msgEl.textContent = text || "";
-          msgEl.className = "no-print" + (kind ? " " + kind : "");
-        }
-        function todayStr() {
-          var d = new Date();
-          return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-        }
-        function pad(n) {
-          return (n < 10 ? "0" : "") + n;
-        }
+    <dialog class="tt-dialog pcl-dialog" id="importDialog" aria-labelledby="importTitle">
+      <div class="tt-dialog-head">
+        <h2 id="importTitle">Import contacts from CSV</h2>
+        <button type="button" class="tt-btn is-quiet" data-close>Close</button>
+      </div>
+      <div class="tt-dialog-body">
+        <p class="tt-note">
+          Choose a CSV file, or paste rows copied from a spreadsheet. The first row must name the columns. Date
+          and Student are required. Rows already in the log are skipped.
+        </p>
+        <input type="file" id="importFile" accept=".csv,text/csv,text/plain" aria-label="CSV file" />
+        <label class="tt-label">Or paste rows here
+          <textarea class="tt-field" id="importText" rows="6"></textarea>
+        </label>
+        <p class="tt-note" id="importResult" role="status"></p>
+        <div class="tt-row">
+          <button type="button" class="tt-btn is-primary" id="importGo">Add to my log</button>
+          <button type="button" class="tt-btn" data-close>Cancel</button>
+        </div>
+      </div>
+    </dialog>
 
-        function load() {
-          if (!supported) return [];
-          try {
-            var raw = localStorage.getItem(LS_LOG);
-            var arr = raw ? JSON.parse(raw) : [];
-            return Array.isArray(arr) ? arr : [];
-          } catch (e) {
-            return [];
-          }
-        }
-        function save(arr) {
-          if (!supported) return false;
-          try {
-            localStorage.setItem(LS_LOG, JSON.stringify(arr));
-            return true;
-          } catch (e) {
-            flash("Could not save — storage may be full.", "err");
-            return false;
-          }
-        }
-        function loadRoster() {
-          if (!supported) return [];
-          try {
-            var raw = localStorage.getItem(LS_ROSTER);
-            var arr = raw ? JSON.parse(raw) : [];
-            return Array.isArray(arr) ? arr : [];
-          } catch (e) {
-            return [];
-          }
-        }
-        function saveRoster(arr) {
-          if (!supported) return;
-          try {
-            localStorage.setItem(LS_ROSTER, JSON.stringify(arr));
-          } catch (e) {}
-        }
+    <div class="pcl-undo tt-noprint" id="undo" role="status" hidden>
+      <span id="undoText"></span>
+      <button type="button" class="tt-btn" id="undoBtn">Undo</button>
+    </div>
 
-        var entries = load();
-
-        function fillSelect(sel, opts, allLabel) {
-          sel.innerHTML = "";
-          if (allLabel) {
-            var o = document.createElement("option");
-            o.value = "";
-            o.textContent = allLabel;
-            sel.appendChild(o);
-          }
-          opts.forEach(function (v) {
-            var op = document.createElement("option");
-            op.value = v;
-            op.textContent = v;
-            sel.appendChild(op);
-          });
-        }
-        fillSelect($("fMethod"), METHODS, "All methods");
-        fillSelect($("fReason"), REASONS, "All reasons");
-        fillSelect($("iMethod"), METHODS, "");
-        fillSelect($("iReason"), REASONS, "");
-
-        // ---- follow-up due logic ----
-        function isDue(e) {
-          if (!e.followUp) return false;
-          if (!e.followUpDate) return true;
-          return e.followUpDate <= todayStr();
-        }
-
-        // ---- dashboard ----
-        function weekAgoStr() {
-          var d = new Date();
-          d.setDate(d.getDate() - 6);
-          return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-        }
-        function renderStats() {
-          var since = weekAgoStr(),
-            today = todayStr();
-          var week = 0,
-            due = 0,
-            students = {};
-          entries.forEach(function (e) {
-            if (e.date && e.date >= since && e.date <= today) week++;
-            if (isDue(e)) due++;
-            if (e.student) students[e.student.trim().toLowerCase()] = true;
-          });
-          $("statWeek").textContent = week;
-          $("statDue").textContent = due;
-          var roster = loadRoster();
-          var distinct = Object.keys(students).length;
-          if (roster.length) {
-            $("statStudents").textContent = distinct + " / " + roster.length;
-          } else {
-            $("statStudents").textContent = distinct;
-          }
-        }
-
-        // ---- filters ----
-        function applyFilters(list) {
-          var m = $("fMethod").value,
-            r = $("fReason").value;
-          var q = $("fSearch").value.trim().toLowerCase();
-          var dueOnly = $("fDue").checked;
-          return list.filter(function (e) {
-            if (m && e.method !== m) return false;
-            if (r && e.reason !== r) return false;
-            if (dueOnly && !isDue(e)) return false;
-            if (q) {
-              var hay = (
-                (e.student || "") +
-                " " +
-                (e.guardian || "") +
-                " " +
-                (e.summary || "")
-              ).toLowerCase();
-              if (hay.indexOf(q) === -1) return false;
-            }
-            return true;
-          });
-        }
-        function sorted(list) {
-          return list.slice().sort(function (a, b) {
-            return (b.date || "").localeCompare(a.date || "");
-          });
-        }
-
-        // ---- log table ----
-        function renderLog() {
-          var body = $("logBody");
-          var rows = sorted(applyFilters(entries));
-          body.innerHTML = "";
-          $("logEmpty").classList.toggle("hidden", rows.length > 0);
-          rows.forEach(function (e) {
-            var tr = document.createElement("tr");
-            var methodCls = "chip m-" + String(e.method || "").replace(/\s+/g, ".");
-            var reasonCls = "chip r-" + String(e.reason || "").replace(/\s+/g, ".");
-            var dueBadge = isDue(e)
-              ? ' <span class="badge">⚑ follow-up due' +
-                (e.followUpDate ? " " + escapeHtml(e.followUpDate) : "") +
-                "</span>"
-              : "";
-            var summary = e.summary || "";
-            var outcome = e.outcome ? " — Outcome: " + e.outcome : "";
-            tr.innerHTML =
-              "<td>" +
-              escapeHtml(e.date || "") +
-              "</td>" +
-              "<td>" +
-              escapeHtml(e.student || "") +
-              "</td>" +
-              "<td>" +
-              escapeHtml(e.guardian || "") +
-              "</td>" +
-              '<td><span class="' +
-              methodCls +
-              '">' +
-              escapeHtml(e.method || "") +
-              "</span></td>" +
-              '<td><span class="' +
-              reasonCls +
-              '">' +
-              escapeHtml(e.reason || "") +
-              "</span>" +
-              dueBadge +
-              "</td>" +
-              '<td class="sumcell" title="' +
-              escapeHtml(summary + outcome) +
-              '">' +
-              escapeHtml(summary) +
-              "</td>" +
-              '<td class="no-print"><div class="rowbtns">' +
-              '<button type="button" class="ghost" data-edit="' +
-              escapeHtml(e.id) +
-              '">Edit</button>' +
-              '<button type="button" class="ghost" data-del="' +
-              escapeHtml(e.id) +
-              '">Delete</button>' +
-              "</div></td>";
-            body.appendChild(tr);
-          });
-        }
-
-        // ---- equity view ----
-        function renderEquity() {
-          var roster = loadRoster();
-          var byStudent = {};
-          entries.forEach(function (e) {
-            var k = (e.student || "").trim();
-            if (!k) return;
-            var key = k.toLowerCase();
-            if (!byStudent[key]) byStudent[key] = { name: k, count: 0, last: "" };
-            byStudent[key].count++;
-            if ((e.date || "") > byStudent[key].last) byStudent[key].last = e.date || "";
-          });
-          var names;
-          if (roster.length) {
-            names = roster.slice();
-          } else {
-            names = Object.keys(byStudent)
-              .map(function (k) {
-                return byStudent[k].name;
-              })
-              .sort();
-          }
-          var body = $("equityBody");
-          body.innerHTML = "";
-          if (!names.length) {
-            body.innerHTML =
-              '<tr><td colspan="4" class="empty">Add a roster or log contacts to see coverage.</td></tr>';
-            return;
-          }
-          names.forEach(function (name) {
-            var rec = byStudent[name.trim().toLowerCase()];
-            var count = rec ? rec.count : 0;
-            var last = rec ? rec.last : "";
-            var status =
-              count === 0
-                ? '<span class="equity-flag">⚠ not yet contacted</span>'
-                : '<span class="equity-ok">✓ reached</span>';
-            var tr = document.createElement("tr");
-            tr.innerHTML =
-              "<td>" +
-              escapeHtml(name) +
-              "</td>" +
-              "<td>" +
-              count +
-              "</td>" +
-              "<td>" +
-              escapeHtml(last || "—") +
-              "</td>" +
-              "<td>" +
-              status +
-              "</td>";
-            body.appendChild(tr);
-          });
-        }
-
-        function renderAll() {
-          renderStats();
-          renderLog();
-          renderEquity();
-        }
-
-        // ---- form ----
-        var formCard = $("formCard");
-        function openForm(entry) {
-          $("formTitle").textContent = entry ? "Edit contact" : "Log a contact";
-          $("fId").value = entry ? entry.id : "";
-          $("iDate").value = entry ? entry.date || "" : todayStr();
-          $("iStudent").value = entry ? entry.student || "" : "";
-          $("iGuardian").value = entry ? entry.guardian || "" : "";
-          $("iMethod").value = entry ? entry.method || METHODS[0] : METHODS[0];
-          $("iReason").value = entry ? entry.reason || REASONS[0] : REASONS[0];
-          $("iFollow").checked = entry ? !!entry.followUp : false;
-          $("iFollowDate").value = entry ? entry.followUpDate || "" : "";
-          $("iFollowDate").disabled = !$("iFollow").checked;
-          $("iSummary").value = entry ? entry.summary || "" : "";
-          $("iOutcome").value = entry ? entry.outcome || "" : "";
-          formCard.classList.remove("hidden");
-          formCard.scrollIntoView({ behavior: "smooth", block: "start" });
-          $("iStudent").focus();
-        }
-        function closeForm() {
-          formCard.classList.add("hidden");
-          $("contactForm").reset();
-        }
-
-        $("iFollow").addEventListener("change", function () {
-          $("iFollowDate").disabled = !this.checked;
-          if (!this.checked) $("iFollowDate").value = "";
-        });
-
-        $("contactForm").addEventListener("submit", function (ev) {
-          ev.preventDefault();
-          var id = $("fId").value;
-          var data = {
-            id: id || "c" + Date.now() + Math.floor(Math.random() * 1000),
-            date: $("iDate").value,
-            student: $("iStudent").value.trim(),
-            guardian: $("iGuardian").value.trim(),
-            method: $("iMethod").value,
-            reason: $("iReason").value,
-            summary: $("iSummary").value.trim(),
-            followUp: $("iFollow").checked,
-            followUpDate: $("iFollow").checked ? $("iFollowDate").value : "",
-            outcome: $("iOutcome").value.trim(),
-          };
-          if (!data.date || !data.student || !data.summary) {
-            flash("Please fill in date, student, and summary.", "err");
-            return;
-          }
-          if (id) {
-            for (var i = 0; i < entries.length; i++) {
-              if (entries[i].id === id) {
-                entries[i] = data;
-                break;
-              }
-            }
-          } else {
-            entries.push(data);
-          }
-          if (save(entries)) {
-            flash("Contact saved.", "ok");
-          }
-          closeForm();
-          renderAll();
-        });
-
-        $("btnCancel").addEventListener("click", closeForm);
-        $("btnAdd").addEventListener("click", function () {
-          openForm(null);
-        });
-
-        $("logBody").addEventListener("click", function (ev) {
-          var t = ev.target;
-          var editId = t.getAttribute("data-edit");
-          var delId = t.getAttribute("data-del");
-          if (editId) {
-            var e = entries.filter(function (x) {
-              return x.id === editId;
-            })[0];
-            if (e) openForm(e);
-          } else if (delId) {
-            var d = entries.filter(function (x) {
-              return x.id === delId;
-            })[0];
-            var who = d ? d.student || "this contact" : "this contact";
-            if (window.confirm("Delete the contact for " + who + "? This cannot be undone.")) {
-              entries = entries.filter(function (x) {
-                return x.id !== delId;
-              });
-              save(entries);
-              flash("Contact deleted.", "ok");
-              renderAll();
-            }
-          }
-        });
-
-        // ---- filters wiring ----
-        ["fMethod", "fReason", "fDue"].forEach(function (id) {
-          $(id).addEventListener("change", renderLog);
-        });
-        $("fSearch").addEventListener("input", renderLog);
-
-        // ---- roster ----
-        $("roster").value = loadRoster().join("\n");
-        $("btnRoster").addEventListener("click", function () {
-          var names = $("roster")
-            .value.split("\n")
-            .map(function (s) {
-              return s.trim();
-            })
-            .filter(function (s) {
-              return s.length;
-            });
-          saveRoster(names);
-          flash("Roster saved (" + names.length + " students).", "ok");
-          renderStats();
-          renderEquity();
-        });
-
-        // ---- print ----
-        $("btnPrint").addEventListener("click", function () {
-          // Print reflects current filters by rendering only filtered rows (already in table).
-          window.print();
-        });
-
-        // ---- CSV export ----
-        function csvCell(v) {
-          var s = String(v == null ? "" : v);
-          if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
-          return s;
-        }
-        $("btnCsv").addEventListener("click", function () {
-          var rows = sorted(applyFilters(entries));
-          if (!rows.length) {
-            flash("Nothing to export with current filters.", "err");
-            return;
-          }
-          var header = [
-            "Date",
-            "Student",
-            "Guardian",
-            "Method",
-            "Reason",
-            "Summary",
-            "Follow-up",
-            "Follow-up date",
-            "Outcome",
-          ];
-          var lines = [header.map(csvCell).join(",")];
-          rows.forEach(function (e) {
-            lines.push(
-              [
-                e.date,
-                e.student,
-                e.guardian,
-                e.method,
-                e.reason,
-                e.summary,
-                e.followUp ? "Yes" : "No",
-                e.followUpDate || "",
-                e.outcome || "",
-              ]
-                .map(csvCell)
-                .join(","),
-            );
-          });
-          var blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement("a");
-          a.href = url;
-          a.download = "parent-contact-log.csv";
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(function () {
-            URL.revokeObjectURL(url);
-          }, 1500);
-          flash("Exported " + rows.length + " contacts to CSV.", "ok");
-        });
-
-        // ---- sample data ----
-        function daysAgo(n) {
-          var d = new Date();
-          d.setDate(d.getDate() - n);
-          return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-        }
-        $("btnSample").addEventListener("click", function () {
-          if (entries.length) {
-            flash("Sample data only loads when the log is empty.", "err");
-            return;
-          }
-          entries = [
-            {
-              id: "s1",
-              date: daysAgo(1),
-              student: "Marcus Lee",
-              guardian: "Angela Lee",
-              method: "Phone",
-              reason: "Positive",
-              summary:
-                "Called to share that Marcus led his group during the ratios lab and helped two peers. Mom was thrilled.",
-              followUp: false,
-              followUpDate: "",
-              outcome: "",
-            },
-            {
-              id: "s2",
-              date: daysAgo(2),
-              student: "Sofia Ramirez",
-              guardian: "Luis Ramirez",
-              method: "ClassDojo",
-              reason: "Missing work",
-              summary:
-                "Messaged about 3 missing exit tickets from Unit 2. Dad will check the planner nightly.",
-              followUp: true,
-              followUpDate: daysAgo(-4),
-              outcome: "Parent will sign planner each night",
-            },
-            {
-              id: "s3",
-              date: daysAgo(4),
-              student: "Deshawn Carter",
-              guardian: "Tanya Carter",
-              method: "Email",
-              reason: "Academic",
-              summary:
-                "Sent a note about slipping quiz scores on equations and offered Tuesday tutoring.",
-              followUp: true,
-              followUpDate: daysAgo(-1),
-              outcome: "",
-            },
-            {
-              id: "s4",
-              date: daysAgo(6),
-              student: "Emily Nguyen",
-              guardian: "Linh Nguyen",
-              method: "In person",
-              reason: "Behavior",
-              summary:
-                "Brief conference at pickup about talking during independent work. Agreed on a nonverbal cue.",
-              followUp: false,
-              followUpDate: "",
-              outcome: "Using a hand-signal reminder",
-            },
-          ];
-          save(entries);
-          flash("Loaded 4 sample contacts.", "ok");
-          renderAll();
-        });
-
-        // ---- init ----
-        if (!supported) {
-          flash(
-            "This browser is blocking local storage, so contacts cannot be saved on this device.",
-            "err",
-          );
-        }
-        renderAll();
-      })();
-    </script>
-  <script src="/assets/nt-usage.js" data-nt-usage="1" defer></script>
-    <script src="/assets/math-workbench-launcher.js" defer></script>
-  <script src="/assets/formula-popup.js" defer></script>
-  <!-- nt-chrome-injected:begin (shared page chrome — tools/inject-nt-chrome.js) -->
-  <script src="/assets/nt-chrome.js" defer></script>
-  <!-- nt-chrome-injected:end -->
-</body>
+    <script type="module" src="./app.js"></script>
+    <script type="module" src="/assets/tt-kit/shell.js"></script>
+    <script src="/assets/nt-usage.js" data-nt-usage="1" defer></script>
+  </body>
 </html>

@@ -1,0 +1,63 @@
+/* Class Dashboard: tool-specific styles on top of the shared kit (/assets/tt-kit/kit.css). */
+.cd-msg { min-height: 1.4em; margin: 0 0 0.75rem; color: var(--tt-ink-2); }
+.cd-msg.is-err { color: var(--tt-bad); font-weight: 600; }
+.cd-msg.is-ok { color: var(--tt-good); font-weight: 600; }
+.cd-msg button { margin-left: 0.5rem; min-height: 36px; }
+.print-only { display: none; }
+.cd-steps { margin: 0 0 1rem; padding-left: 1.3rem; }
+.tt-page h2 { margin: 0 0 0.8rem; font-size: 1.15rem; }
+.tt-page h3 { margin: 1.1rem 0 0.5rem; font-size: 0.9rem; color: var(--tt-ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.cd-pick { min-width: 12rem; }
+.cd-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1rem; }
+.cd-panel[hidden] { display: none; }
+.cd-scroll { overflow-x: auto; }
+.cd-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.75rem; margin-bottom: 0.5rem; }
+.cd-stat { padding: 0.65rem 0.8rem; border: 1px solid var(--tt-line); border-radius: 12px; background: var(--tt-bg); }
+.cd-stat b { display: block; font-size: 1.3rem; line-height: 1.25; }
+.cd-stat span { font-size: 0.8rem; color: var(--tt-ink-2); }
+.cd-flags { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.cd-flags > li { padding: 0.6rem 0.8rem; border: 1px solid var(--tt-line); border-left: 5px solid var(--tt-warn); border-radius: 10px; }
+.cd-flaghead { margin-bottom: 0.3rem; }
+.cd-reasons { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.cd-reasons .tt-pill { font-weight: 600; }
+.cd-settings summary { cursor: pointer; font-weight: 600; }
+.cd-setrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1.5rem; margin: 0.75rem 0; }
+.cd-check { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; }
+.cd-check input { width: 20px; height: 20px; }
+.cd-num-in { width: 6.5rem; }
+.cd-newrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; margin-bottom: 0.75rem; }
+.cd-paste { min-height: 7rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; }
+.cd-grid th[scope="row"] { position: sticky; left: 0; background: #fff; min-width: 9rem; font-weight: 600; font-size: 0.94rem; letter-spacing: 0; }
+.cd-grid th[scope="row"] .tt-pill { margin-left: 0.4rem; }
+.cd-col small { display: block; font-weight: 400; color: var(--tt-ink-2); }
+.cd-grid td { min-width: 6.5rem; }
+.cd-grid td.is-missing { background: var(--tt-bad-soft); }
+.cd-grid .cd-num-in { width: 5.5rem; }
+.cd-talk { display: grid; gap: 0.4rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.cd-talk li { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0; border-bottom: 1px solid var(--tt-line); }
+.cd-talkname { flex: 1 1 8rem; font-weight: 600; }
+.cd-talkn { min-width: 2.2rem; text-align: center; font-size: 1.4rem; font-weight: 700; }
+.cd-talk .tt-btn { min-width: 52px; font-size: 1.2rem; }
+.cd-chart { margin: 0 0 1rem; }
+.cd-chart svg { display: block; width: 100%; height: auto; max-height: 300px; }
+.cd-line { fill: none; stroke: var(--tt-brand); stroke-width: 3; }
+.cd-dot { fill: var(--tt-brand-deep); }
+.cd-axis { fill: #44546a; font: 11px system-ui, sans-serif; }
+.cd-num { fill: #17233a; font: 700 12px system-ui, sans-serif; }
+.cd-base { stroke: #44546a; }
+.cd-cut { stroke: var(--tt-bad); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.tt-table th[scope="row"] { background: none; font-weight: 600; font-size: 0.94rem; letter-spacing: 0; }
+@media print {
+  @page { margin: 14mm; }
+  .tt-main { max-width: none; padding: 0; }
+  .tt-page { background: #fff; font-size: 11pt; }
+  .print-only { display: block; }
+  .cd-printhead h1 { margin: 0 0 0.2rem; font-size: 1.5rem; }
+  #tabs, .cd-panel:not([data-print]) { display: none !important; }
+  .cd-panel[data-print][hidden] { display: block !important; }
+  .tt-card { padding: 0.6rem 0; border: 0; border-top: 1px solid #999; border-radius: 0; box-shadow: none; }
+  .cd-scroll { overflow: visible; }
+  tr, .cd-stat, .cd-flags > li { break-inside: avoid; }
+  .tt-page h2, .tt-page h3 { break-after: avoid; }
+  .cd-line, .cd-dot { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

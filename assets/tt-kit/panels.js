@@ -38,8 +38,12 @@ export const rosterPanel = {
               .join(
                 "",
               )}${r.classes.length ? "" : "<option value=''>No class yet</option>"}</select></label>
-          <button type="button" class="tt-btn" data-act="new">New class</button>
         </div>
+        <form class="tt-row" data-act="create">
+          <label class="tt-label" style="flex:1 1 12rem">${cls ? "Add another class" : "Name your first class"}
+            <input class="tt-field" name="name" maxlength="60" placeholder="Period 3 ESOL" autocomplete="off" /></label>
+          <button type="submit" class="tt-btn${cls ? "" : " is-primary"}" style="align-self:end">Create class</button>
+        </form>
         ${
           cls
             ? `<label class="tt-label">Class name<input class="tt-field" data-act="rename" value="${esc(cls.name)}" maxlength="60" /></label>
@@ -48,17 +52,13 @@ export const rosterPanel = {
           <textarea class="tt-field" data-act="students" rows="9" placeholder="Maria Lopez, 2, Spanish&#10;Ahmed Hassan, 3, Arabic">${esc(studentsToText(cls.students))}</textarea></label>
         <div class="tt-row"><button type="button" class="tt-btn is-primary" data-act="save">Save class list</button>
           <button type="button" class="tt-btn is-danger" data-act="delete">Delete this class</button></div>`
-            : `<div class="tt-empty">Make your first class to get started.</div>`
+            : `<p class="tt-note">After you create it, paste your student names here. Add a WIDA level or home language if you want tools to use them.</p>`
         }`;
     };
     host.onclick = (e) => {
       const act = e.target.closest("[data-act]")?.dataset.act;
       const cls = activeClass();
-      if (act === "new") {
-        const name = prompt("Class name (for example: Period 3 ESOL)");
-        if (name?.trim()) addClass(name, []);
-        draw();
-      } else if (act === "save" && cls) {
+      if (act === "save" && cls) {
         const students = parseRosterText(host.querySelector("[data-act=students]").value);
         const name = host.querySelector("[data-act=rename]").value.trim() || cls.name;
         updateClass(cls.id, { name, students });
@@ -78,6 +78,13 @@ export const rosterPanel = {
         setActive(e.target.value);
         draw();
       }
+    };
+    host.onsubmit = (e) => {
+      e.preventDefault();
+      if (e.target.dataset.act !== "create") return;
+      addClass(e.target.elements.name.value.trim() || "My class", []);
+      draw();
+      host.querySelector("[data-act=students]")?.focus();
     };
     draw();
   },

@@ -1,344 +1,349 @@
-// Teacher Launch Mode
-// Fetches /data/launch-manifest.json and lets a teacher pick a unit + lesson,
-// then surfaces one-click links to every resource that exists for that lesson.
-// Plain static JS — works on Cloudflare Pages with no server or build step.
+// Launch Mode: pick a page or lesson, open it for the projector, share a link or QR code.
+// Favorites and recent pages stay in this browser (localStorage). Nothing is sent anywhere.
+import { registerKeys } from "/assets/tt-kit/backup.js";
+import { qrSvg } from "/shared/qr/qr-code.mjs";
+import {
+  filterLessons,
+  isFavorite,
+  normalizeState,
+  presentUrl,
+  pushRecent,
+  safeLink,
+  safeResources,
+  STORE_KEY,
+  titleFromLink,
+  toggleFavorite,
+} from "./launch-model.js";
 
-(function () {
-  "use strict";
+const MANIFEST_URL = "/data/launch-manifest.json";
+// Resource buttons in display order. `key` is the field in the lesson manifest.
+const RESOURCE_DEFS = [
+  { key: "student", icon: "🚀", label: "Open Student Activity", sub: "Project or launch the interactive lesson", primary: true },
+  { key: "present", icon: "📽️", label: "Present Mode", sub: "Opens the lesson as slides for the projector (arrow keys to advance)" },
+  { key: "notes", icon: "📋", label: "Teacher Notes", sub: "Guided notes with answers and moves" },
+  { key: "notesPdf", icon: "📄", label: "Guided Notes (PDF)", sub: "Printable student notes packet" },
+  { key: "notesDocx", icon: "📝", label: "Guided Notes (DOCX)", sub: "Editable Word version" },
+  { key: "homework", icon: "🏠", label: "Homework", sub: "Take-home practice (DOCX)" },
+  { key: "readiness", icon: "🧭", label: "Get Ready / Readiness", sub: "Pre-lesson skills check" },
+  { key: "assessment", icon: "✅", label: "Assessment", sub: "Lesson check or quiz" },
+];
 
-  const MANIFEST_URL = "/data/launch-manifest.json";
+const $ = (id) => document.getElementById(id);
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const say = (msg) => {
+  $("live").textContent = msg;
+  window.ttKit?.toast?.(msg);
+};
 
-  const els = {
-    unitSelect: document.querySelector("[data-unit-select]"),
-    lessonSelect: document.querySelector("[data-lesson-select]"),
-    search: document.querySelector("[data-launch-search]"),
-    unitChips: document.querySelector("[data-unit-chips]"),
-    grid: document.querySelector("[data-lesson-grid]"),
-    count: document.querySelector("[data-launch-count]"),
-    error: document.querySelector("[data-launch-error]"),
-    empty: document.querySelector("[data-launch-empty]"),
-    detail: document.querySelector("[data-launch-detail]"),
-  };
+const PAGE = 24;
+const state = { lessons: [], unit: "all", query: "", shown: PAGE, selected: null, store: { favs: [], recents: [] } };
+registerKeys("nt-launch");
 
-  // Resource button definitions, in display order.
-  // openParts: extra hrefs opened together (Print Packet).
-  const RESOURCE_DEFS = [
-    {
-      key: "student",
-      icon: "🚀",
-      label: "Open Student Activity",
-      sub: "Project or launch the interactive lesson",
-      primary: true,
-    },
-    {
-      key: "present",
-      icon: "📽️",
-      label: "Present Mode",
-      sub: "Opens the lesson as slides for the projector (arrow keys to advance)",
-    },
-    {
-      key: "notes",
-      icon: "📋",
-      label: "Teacher Notes",
-      sub: "Guided notes with answers and moves",
-    },
-    {
-      key: "notesPdf",
-      icon: "📄",
-      label: "Guided Notes (PDF)",
-      sub: "Printable student notes packet",
-    },
-    {
-      key: "notesDocx",
-      icon: "📝",
-      label: "Guided Notes (DOCX)",
-      sub: "Editable Word version",
-    },
-    {
-      key: "homework",
-      icon: "🏠",
-      label: "Homework",
-      sub: "Take-home practice (DOCX)",
-    },
-    {
-      key: "readiness",
-      icon: "🧭",
-      label: "Get Ready / Readiness",
-      sub: "Pre-lesson skills check",
-    },
-    {
-      key: "assessment",
-      icon: "✅",
-      label: "Assessment",
-      sub: "Lesson check or quiz",
-    },
-  ];
-
-  const state = {
-    lessons: [],
-    selectedUnit: "all",
-    selectedId: null,
-    query: "",
-  };
-
-  function escapeHtml(value) {
-    return String(value == null ? "" : value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+function loadStore() {
+  try {
+    return normalizeState(JSON.parse(localStorage.getItem(STORE_KEY) || "null"), location.href);
+  } catch {
+    return normalizeState(null, location.href);
   }
-
-  function unitsFromLessons(lessons) {
-    const set = new Set();
-    lessons.forEach((l) => {
-      if (l.unit != null) set.add(l.unit);
-    });
-    return [...set].sort((a, b) => a - b);
+}
+function saveStore() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state.store));
+  } catch {
+    /* blocked storage: favorites and recents last for this visit only */
   }
+}
 
-  // Lessons matching the active unit filter + search query.
-  function visibleLessons() {
-    const q = state.query.trim().toLowerCase();
-    return state.lessons.filter((l) => {
-      if (state.selectedUnit !== "all" && String(l.unit) !== String(state.selectedUnit)) {
-        return false;
-      }
-      if (!q) return true;
-      const hay = `${l.id} ${l.title} ${l.standard} ${l.objective}`.toLowerCase();
-      return hay.includes(q);
-    });
-  }
+// ── Selection ──────────────────────────────────────────────────────────────
+const lessonUrl = (l) => safeResources(l.resources, location.href);
+const primaryUrl = (res) => res.student || res.notes || res.homework || res.readiness || res.assessment || null;
 
-  function lessonLabel(l) {
-    const flag = l.flagship ? " ★ Flagship" : "";
-    return `${l.id} · ${l.title}${flag}`;
-  }
+function selectLesson(l) {
+  const res = lessonUrl(l);
+  const url = primaryUrl(res);
+  state.selected = { kind: "lesson", lesson: l, res, url, title: `${l.id} · ${l.title}` };
+  remember();
+  render();
+}
 
-  function populateUnitControls() {
-    const units = unitsFromLessons(state.lessons);
+function selectLink(url, title) {
+  state.selected = { kind: "link", url, title: title || titleFromLink(url) };
+  remember();
+  render();
+}
 
-    // Dropdown
-    const opts = ['<option value="all">All units</option>'];
-    units.forEach((u) => {
-      opts.push(`<option value="${u}">Unit ${u}</option>`);
-    });
-    els.unitSelect.innerHTML = opts.join("");
+function selectSaved(item) {
+  const lesson = state.lessons.find((l) => primaryUrl(lessonUrl(l)) === item.url);
+  if (lesson) selectLesson(lesson);
+  else selectLink(item.url, item.title);
+}
 
-    // Chips
-    const chips = [`<button type="button" data-unit="all" aria-pressed="true">All units</button>`];
-    units.forEach((u) => {
-      chips.push(`<button type="button" data-unit="${u}" aria-pressed="false">Unit ${u}</button>`);
-    });
-    els.unitChips.innerHTML = chips.join("");
-  }
+function remember() {
+  const s = state.selected;
+  if (!s?.url) return;
+  state.store.recents = pushRecent(state.store.recents, { url: s.url, title: s.title });
+  saveStore();
+}
 
-  function populateLessonSelect() {
-    const list = visibleLessons();
-    if (state.selectedUnit === "all" && !state.query) {
-      els.lessonSelect.disabled = false;
-      els.lessonSelect.innerHTML =
-        '<option value="">All lessons (' +
-        state.lessons.length +
-        ")</option>" +
-        list
-          .map((l) => `<option value="${escapeHtml(l.id)}">${escapeHtml(lessonLabel(l))}</option>`)
-          .join("");
-    } else if (list.length) {
-      els.lessonSelect.disabled = false;
-      els.lessonSelect.innerHTML =
-        '<option value="">Pick a lesson…</option>' +
-        list
-          .map((l) => `<option value="${escapeHtml(l.id)}">${escapeHtml(lessonLabel(l))}</option>`)
-          .join("");
-    } else {
-      els.lessonSelect.disabled = true;
-      els.lessonSelect.innerHTML = '<option value="">No matching lessons</option>';
-    }
-    if (state.selectedId) els.lessonSelect.value = state.selectedId;
-  }
+const absolute = (url) => new URL(url, location.href).href;
 
-  function renderLessonGrid() {
-    const list = visibleLessons();
-    els.count.textContent = list.length
-      ? `Showing ${list.length} lesson${list.length === 1 ? "" : "s"}.`
-      : "No lessons match your filter or search.";
+// ── Rendering ──────────────────────────────────────────────────────────────
+function shelfHtml(items) {
+  return items
+    .map((it) => `<button type="button" class="tt-chip" data-saved="${esc(it.url)}" data-title="${esc(it.title)}">${esc(it.title)}</button>`)
+    .join("");
+}
 
-    els.grid.innerHTML = list
-      .map((l) => {
-        const pressed = l.id === state.selectedId ? "true" : "false";
-        const flagBadge = l.flagship ? '<span class="lp-flagship">Flagship</span>' : "";
-        const emoji = l.themeEmoji
-          ? `<span class="lp-emoji" aria-hidden="true">${escapeHtml(l.themeEmoji)}</span>`
-          : "";
-        return (
-          `<button type="button" class="lesson-pick" data-pick="${escapeHtml(l.id)}" aria-pressed="${pressed}">` +
-          `<span class="lp-top"><span class="lp-id">${escapeHtml(l.id)}</span>${emoji}${flagBadge}</span>` +
-          `<span class="lp-title">${escapeHtml(l.title)}</span>` +
-          `<span class="lp-standard">${escapeHtml(l.standard || "—")}</span>` +
-          `</button>`
-        );
-      })
-      .join("");
-  }
+function renderShelves() {
+  const { favs, recents } = state.store;
+  $("favShelf").hidden = !favs.length;
+  $("recentShelf").hidden = !recents.length;
+  $("shelfEmpty").hidden = favs.length + recents.length > 0;
+  $("favList").innerHTML = shelfHtml(favs);
+  $("recentList").innerHTML = shelfHtml(recents);
+}
 
-  function resourceButtonHtml(def, href) {
-    return (
-      `<a class="resource-btn${def.primary ? " rb-primary" : ""}" href="${escapeHtml(href)}" target="_blank" rel="noopener">` +
-      `<span class="rb-icon" aria-hidden="true">${def.icon}</span>` +
-      `<span class="rb-label">${def.label}</span>` +
-      `<span class="rb-sub">${def.sub}</span>` +
-      `</a>`
-    );
-  }
+function resourceHtml(def, href) {
+  return `<a class="lm-res${def.primary ? " is-primary" : ""}" href="${esc(href)}" target="_blank" rel="noopener" data-open="${esc(href)}">
+    <span aria-hidden="true">${def.icon}</span><b>${def.label}</b><span>${def.sub}</span></a>`;
+}
 
-  function renderDetail() {
-    const lesson = state.lessons.find((l) => l.id === state.selectedId);
-    if (!lesson) {
-      els.detail.hidden = true;
-      els.empty.hidden = false;
-      return;
-    }
-    els.empty.hidden = true;
-    els.detail.hidden = false;
-
-    const res = Object.assign({}, lesson.resources);
-    // Present Mode is the student activity with ?present=1 — derived here so
-    // the generated manifest stays untouched.
-    if (res.student && !res.present) {
-      res.present = res.student + (res.student.includes("?") ? "&" : "?") + "present=1";
-    }
-    const buttons = RESOURCE_DEFS.filter((def) => res[def.key]).map((def) =>
-      resourceButtonHtml(def, res[def.key]),
-    );
-
-    // Print Packet: open PDF notes (and homework) for printing.
-    const printTargets = [res.notesPdf, res.homework].filter(Boolean);
-    let printBtn = "";
-    if (printTargets.length) {
-      printBtn =
-        `<button type="button" class="resource-btn rb-print" data-print>` +
-        `<span class="rb-icon" aria-hidden="true">🖨️</span>` +
-        `<span class="rb-label">Print Packet</span>` +
-        `<span class="rb-sub">Opens notes PDF${res.homework ? " + homework" : ""} in new tabs to print</span>` +
-        `</button>`;
-    }
-
-    const emoji = lesson.themeEmoji
-      ? `<span class="ld-emoji" aria-hidden="true">${escapeHtml(lesson.themeEmoji)}</span>`
-      : "";
-    const flagBadge = lesson.flagship ? '<span class="lp-flagship">Flagship</span>' : "";
-    const langObjective = lesson.languageObjective
-      ? `<p class="ld-objective ld-lang"><strong>Language:</strong> ${escapeHtml(lesson.languageObjective)}</p>`
-      : "";
-    const contentObjective = lesson.contentObjective
-      ? `<p class="ld-objective"><strong>Objective:</strong> ${escapeHtml(lesson.contentObjective)}</p>`
-      : "";
-
-    const allButtons = buttons.concat(printBtn ? [printBtn] : []);
-
-    els.detail.innerHTML =
-      `<div class="launch-detail-head">` +
-      `<p class="ld-eyebrow"><span class="lp-id">${escapeHtml(lesson.id)}</span>` +
-      `<span class="badge core">${escapeHtml(lesson.standard || "—")}</span>${flagBadge}</p>` +
-      `<h2>${emoji}${escapeHtml(lesson.title)}</h2>` +
-      contentObjective +
-      langObjective +
-      `</div>` +
-      `<div class="resource-grid">${allButtons.join("")}</div>`;
-
-    // Wire the print button.
-    const printEl = els.detail.querySelector("[data-print]");
-    if (printEl) {
-      printEl.addEventListener("click", function () {
-        printTargets.forEach((url) => window.open(url, "_blank", "noopener"));
-      });
-    }
-
-    // Bring the panel into view on small screens.
-    if (window.matchMedia("(max-width: 720px)").matches) {
-      els.detail.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }
-
-  function selectLesson(id) {
-    state.selectedId = id || null;
-    els.lessonSelect.value = id || "";
-    renderLessonGrid();
-    renderDetail();
-  }
-
-  function setUnit(unit) {
-    state.selectedUnit = unit;
-    // Deselect a lesson that no longer matches the unit.
-    if (state.selectedId) {
-      const sel = state.lessons.find((l) => l.id === state.selectedId);
-      if (sel && unit !== "all" && String(sel.unit) !== String(unit)) {
-        state.selectedId = null;
-      }
-    }
-    els.unitSelect.value = unit;
-    els.unitChips.querySelectorAll("button").forEach((b) => {
-      b.setAttribute("aria-pressed", b.dataset.unit === String(unit) ? "true" : "false");
-    });
-    populateLessonSelect();
-    renderLessonGrid();
-    renderDetail();
-  }
-
-  function wireEvents() {
-    els.unitSelect.addEventListener("change", (e) => setUnit(e.target.value));
-
-    els.unitChips.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-unit]");
-      if (btn) setUnit(btn.dataset.unit);
-    });
-
-    els.lessonSelect.addEventListener("change", (e) => selectLesson(e.target.value));
-
-    els.search.addEventListener("input", (e) => {
-      state.query = e.target.value || "";
-      populateLessonSelect();
-      renderLessonGrid();
-    });
-
-    els.grid.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-pick]");
-      if (btn) selectLesson(btn.dataset.pick);
-    });
-  }
-
-  function showError() {
-    if (els.error) els.error.hidden = false;
-    if (els.empty) els.empty.hidden = true;
-    if (els.count) els.count.textContent = "";
-  }
-
-  async function init() {
-    if (!els.grid) return;
-    try {
-      const res = await fetch(MANIFEST_URL, { cache: "no-cache" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const data = await res.json();
-      const lessons = Array.isArray(data) ? data : data.lessons;
-      if (!Array.isArray(lessons) || !lessons.length) throw new Error("empty manifest");
-      state.lessons = lessons;
-    } catch (err) {
-      console.error("Launch Mode: failed to load manifest", err);
-      showError();
-      return;
-    }
-
-    populateUnitControls();
-    populateLessonSelect();
-    renderLessonGrid();
-    renderDetail();
-    wireEvents();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
+function renderDetail() {
+  const s = state.selected;
+  $("detail").hidden = !s;
+  if (!s) return;
+  const fav = s.url && isFavorite(state.store.favs, s.url);
+  const actions = s.url
+    ? `<span class="tt-row"><button type="button" class="tt-btn is-primary" data-act="present">Presenter view</button>
+        <button type="button" class="tt-btn" data-act="fav" aria-pressed="${fav}">${fav ? "★ Favorite" : "☆ Add to favorites"}</button>
+        <button type="button" class="tt-btn" data-act="copy">Copy link</button></span>`
+    : "";
+  let sub = "";
+  let body = "";
+  if (s.kind === "lesson") {
+    const l = s.lesson;
+    sub = [l.standard, l.contentObjective, l.languageObjective && `Language: ${l.languageObjective}`].filter(Boolean).map(esc).join(" · ");
+    const res = { ...s.res };
+    if (res.student && !res.present) res.present = presentUrl(res.student);
+    const buttons = RESOURCE_DEFS.filter((d) => res[d.key]).map((d) => resourceHtml(d, res[d.key]));
+    const print = [res.notesPdf, res.homework].filter(Boolean);
+    if (print.length)
+      buttons.push(`<button type="button" class="lm-res" data-print><span aria-hidden="true">🖨️</span><b>Print Packet</b><span>Opens notes PDF${res.homework ? " + homework" : ""} in new tabs to print</span></button>`);
+    body = buttons.length ? `<div class="lm-resources">${buttons.join("")}</div>` : '<p class="tt-note">This lesson has no linked resources yet.</p>';
   } else {
-    init();
+    sub = absolute(s.url);
+    body = `<div class="lm-resources">${resourceHtml({ icon: "🚀", label: "Open full screen", sub: "Opens in a new tab", primary: true }, s.url)}</div>`;
   }
-})();
+  $("detailBody").innerHTML = `<div class="lm-dhead"><div><h3>${esc(s.title)}</h3><p>${sub}</p></div>${actions}</div>${body}`;
+}
+
+function renderLibrary() {
+  const units = [...new Set(state.lessons.map((l) => l.unit).filter((u) => u != null))].sort((a, b) => a - b);
+  $("unitSelect").innerHTML = `<option value="all">All units</option>${units.map((u) => `<option value="${u}">Unit ${u}</option>`).join("")}`;
+  $("unitSelect").value = state.unit;
+  const chip = (u, label) => `<button type="button" class="tt-chip" data-unit="${u}" aria-pressed="${String(state.unit) === String(u)}">${label}</button>`;
+  $("unitChips").innerHTML = chip("all", "All units") + units.map((u) => chip(u, `Unit ${u}`)).join("");
+  renderList();
+}
+
+function renderList() {
+  const list = filterLessons(state.lessons, { unit: state.unit, query: state.query });
+  $("launchCount").textContent = list.length ? `Showing ${list.length} lesson${list.length === 1 ? "" : "s"}.` : "No lessons match your filter or search.";
+  const sel = state.selected?.lesson?.id;
+  const more = list.length - state.shown;
+  $("lessonGrid").innerHTML = list
+    .slice(0, state.shown)
+    .map((l) => `<button type="button" class="lm-pick" data-pick="${esc(l.id)}" aria-pressed="${l.id === sel}"><b>${esc(l.id)}${l.flagship ? " · Flagship" : ""}</b><span>${esc(l.title)}</span><small>${esc(l.standard || "")}</small></button>`)
+    .join("");
+  $("showMore").hidden = more <= 0;
+  $("showMore").textContent = `Show ${Math.min(more, PAGE)} more (${more} not shown)`;
+  const select = $("lessonSelect");
+  select.disabled = !list.length;
+  select.innerHTML = list.length
+    ? `<option value="">${state.unit === "all" && !state.query ? `All lessons (${state.lessons.length})` : "Pick a lesson…"}</option>${list.map((l) => `<option value="${esc(l.id)}">${esc(`${l.id} · ${l.title}`)}</option>`).join("")}`
+    : '<option value="">No matching lessons</option>';
+  if (sel) select.value = sel;
+}
+
+function render() {
+  renderShelves();
+  renderDetail();
+  if (state.lessons.length) renderList();
+}
+
+// ── Actions ────────────────────────────────────────────────────────────────
+async function copyLink() {
+  const s = state.selected;
+  if (!s?.url) return;
+  const text = absolute(s.url);
+  try {
+    await navigator.clipboard.writeText(text);
+    say("Link copied.");
+  } catch {
+    say(`Your browser blocked copying. The link is ${text}`);
+  }
+}
+
+function toggleFav() {
+  const s = state.selected;
+  if (!s?.url) return;
+  state.store.favs = toggleFavorite(state.store.favs, { url: s.url, title: s.title });
+  saveStore();
+  say(isFavorite(state.store.favs, s.url) ? "Added to favorites." : "Removed from favorites.");
+  render();
+}
+
+function openPresenter() {
+  const s = state.selected;
+  if (!s?.url) return;
+  const link = absolute(s.url);
+  $("presTitle").textContent = s.title;
+  $("presLink").textContent = link.replace(/^https?:\/\//, "");
+  $("presOpen").href = s.url;
+  try {
+    $("presQr").innerHTML = qrSvg(link, { px: 400, label: `QR code that opens ${s.title}` });
+    $("presNote").textContent = "Students can scan the code with a phone camera.";
+  } catch {
+    $("presQr").innerHTML = "";
+    $("presNote").textContent = "This link is too long for a QR code. Use Copy link and share it another way.";
+  }
+  if (!$("presenter").open) $("presenter").showModal();
+}
+
+function openSelected() {
+  const s = state.selected;
+  if (s?.url) window.open(s.url, "_blank", "noopener");
+}
+
+function openTyped(e) {
+  e.preventDefault();
+  const link = safeLink($("openUrl").value, location.href);
+  $("openError").hidden = link.ok;
+  if (!link.ok) {
+    $("openError").textContent = link.reason;
+    $("openUrl").setAttribute("aria-invalid", "true");
+    return;
+  }
+  $("openUrl").removeAttribute("aria-invalid");
+  $("openUrl").value = "";
+  selectLink(link.url);
+  if (link.external) say("This page is on another site. It opens in a new tab.");
+}
+
+// ── Events ─────────────────────────────────────────────────────────────────
+$("openForm").addEventListener("submit", openTyped);
+$("openUrl").addEventListener("input", () => {
+  $("openError").hidden = true;
+  $("openUrl").removeAttribute("aria-invalid");
+});
+$("clearRecents").addEventListener("click", () => {
+  state.store.recents = [];
+  saveStore();
+  renderShelves();
+});
+$("unitSelect").addEventListener("change", (e) => setUnit(e.target.value));
+$("lessonSelect").addEventListener("change", (e) => {
+  const l = state.lessons.find((x) => x.id === e.target.value);
+  if (l) selectLesson(l);
+});
+$("showMore").addEventListener("click", () => {
+  state.shown += PAGE;
+  renderList();
+});
+$("launchSearch").addEventListener("input", (e) => {
+  state.query = e.target.value;
+  state.shown = PAGE;
+  renderList();
+});
+$("presClose").addEventListener("click", () => $("presenter").close());
+$("presCopy").addEventListener("click", copyLink);
+$("presFull").addEventListener("click", () => {
+  const d = $("presenter");
+  if (document.fullscreenElement) document.exitFullscreen();
+  else d.requestFullscreen?.().catch(() => say("Your browser did not allow full screen."));
+});
+
+function setUnit(unit) {
+  state.unit = unit;
+  state.shown = PAGE;
+  if (state.selected?.lesson && unit !== "all" && String(state.selected.lesson.unit) !== String(unit)) state.selected = null;
+  renderLibrary();
+  renderDetail();
+}
+
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button, a[data-open]");
+  if (!t) return;
+  if (t.dataset.pick) selectLesson(state.lessons.find((l) => l.id === t.dataset.pick));
+  else if (t.dataset.saved) selectSaved({ url: t.dataset.saved, title: t.dataset.title });
+  else if (t.dataset.unit) setUnit(t.dataset.unit);
+  else if (t.dataset.act === "present") openPresenter();
+  else if (t.dataset.act === "fav") toggleFav();
+  else if (t.dataset.act === "copy") copyLink();
+  else if ("print" in t.dataset) {
+    const res = state.selected?.res || {};
+    for (const url of [res.notesPdf, res.homework].filter(Boolean)) window.open(url, "_blank", "noopener");
+  } else if (t.dataset.open) {
+    state.store.recents = pushRecent(state.store.recents, { url: state.selected.url, title: state.selected.title });
+    saveStore();
+    renderShelves();
+  }
+});
+
+$("lessonGrid").addEventListener("keydown", (e) => {
+  const dir = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+  if (!dir) return;
+  e.preventDefault();
+  const items = [...$("lessonGrid").querySelectorAll("button")];
+  items[items.indexOf(document.activeElement) + dir]?.focus();
+});
+$("launchSearch").addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    $("lessonGrid").querySelector("button")?.focus();
+  } else if (e.key === "Escape" && $("launchSearch").value) {
+    $("launchSearch").value = "";
+    state.query = "";
+    renderList();
+  }
+});
+
+const isField = (el) => el?.matches?.("input, textarea, select, [contenteditable]");
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || isField(e.target) || $("presenter").open) return;
+  const k = e.key.toLowerCase();
+  if (k === "/") {
+    e.preventDefault();
+    $("launchSearch").focus();
+  } else if (k === "p") openPresenter();
+  else if (k === "o") openSelected();
+  else if (k === "f") toggleFav();
+  else if (k === "c") copyLink();
+});
+
+async function init() {
+  state.store = loadStore();
+  render();
+  // The lesson list is the Reveal Math manifest: not offered on The Language Page. Pasting a link still works.
+  if (/(^|\.)thelanguagepage\.com$/.test(location.hostname)) {
+    document.querySelector('[aria-labelledby="launch-pick-title"]').style.display = "none";
+    return;
+  }
+  try {
+    const res = await fetch(MANIFEST_URL, { cache: "no-cache" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const lessons = Array.isArray(data) ? data : data.lessons;
+    if (!Array.isArray(lessons) || !lessons.length) throw new Error("empty manifest");
+    state.lessons = lessons.filter((l) => l && typeof l.id === "string" && typeof l.title === "string");
+  } catch (err) {
+    console.warn("Launch Mode: lesson list did not load", err);
+    $("launchError").hidden = false;
+    $("launchCount").textContent = "";
+    $("lessonSelect").innerHTML = '<option value="">Unavailable</option>';
+    return;
+  }
+  renderLibrary();
+}
+init();

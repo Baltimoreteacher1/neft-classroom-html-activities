@@ -3,12 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Neft Learning Forecast Engine</title>
+    <title>Forecast Engine · Neft Teacher</title>
     <meta
       name="description"
       content="Plan the next instructional move: forecasts with honest ranges, what-if scenarios, small groups and expert data analysis explained in plain words. Everything stays in your browser."
     />
     <link rel="stylesheet" href="/assets/fonts/outfit-hanken-grotesk-b9bf38.css" />
+    <link rel="stylesheet" href="/assets/tt-kit/kit.css" />
     <link rel="stylesheet" href="./controls.css" />
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./views.css" />
@@ -117,11 +118,11 @@
     <script src="./view-reports.js" defer></script>
     <script src="./view-settings.js" defer></script>
     <script src="./app.js" defer></script>
+    <!-- The Reports tab has its own print and share; skip the generic "Save your work" bar so it does not cover the dock. -->
+    <script>
+      window.NT_ACTIVITY = false;
+    </script>
     <script src="/assets/nt-page-enhance.js" defer></script>
-    <script src="/assets/math-workbench-launcher.js" defer></script>
-    <script src="/assets/formula-popup.js" defer></script>
-    <!-- nt-chrome-injected:begin (shared page chrome — tools/inject-nt-chrome.js) -->
-    <script src="/assets/nt-chrome.js" defer></script>
-    <!-- nt-chrome-injected:end -->
+    <script type="module" src="/assets/tt-kit/shell.js"></script>
   </body>
 </html>

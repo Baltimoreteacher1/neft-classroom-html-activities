@@ -8,10 +8,10 @@
 
   const TEMPLATE_CSV = [
     "rowType,classId,className,grade,studentId,studentName,tags,standard,description,score,maxScore,date,assessment",
-    "class,C1,Period 1 Math,Grade 6,,,,,,,,,",
+    "class,C1,Period 1 ESOL,Grades 4-5,,,,,,,,,",
     "student,C1,,,S001,Student Alpha,ML,,,,,,",
-    "standard,,,,,,,6.GR.A.1,Find area of polygons,,,,",
-    "evidence,,,,S001,,,6.GR.A.1,,8,10,2026-05-18,Exit Ticket",
+    "standard,,,,,,,ELD.RDG,Read for evidence,,,,",
+    "evidence,,,,S001,,,ELD.RDG,,8,10,2026-05-18,Exit Ticket",
   ].join("\n");
 
   const normKey = (h) =>

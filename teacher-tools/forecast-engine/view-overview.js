@@ -177,8 +177,8 @@
       if (!s.evidence.length) {
         root.innerHTML = NFE.empty(
           "Start with your class",
-          "Add a few scores and this page will show who is on track, who needs support and what to do next.",
-          `<div class="btn-row"><button class="btn primary" data-go="data">Add scores</button><button class="btn" data-act="sample">Try the sample class</button></div>`,
+          "1. Add your class in Data (Use my class works if you set one up). 2. Add a few scores or import a file. 3. This page then shows who is on track, who needs support and what to do next.",
+          `<div class="btn-row"><button class="btn primary" data-go="data">Add class and scores</button><button class="btn" data-act="sample">Try the sample class</button></div>`,
         );
         return;
       }

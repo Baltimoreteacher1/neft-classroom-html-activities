@@ -51,6 +51,7 @@
     profileUploadBtn: $("profileUploadBtn"),
     profileFileInput: $("profileFileInput"),
     profileSampleBtn: $("profileSampleBtn"),
+    profileClassBtn: $("profileClassBtn"),
     profileTemplateBtn: $("profileTemplateBtn"),
     profilePreview: $("profilePreview"),
     profileEditView: $("profileEditView"),
@@ -81,12 +82,17 @@
 
   /* ===================== THEME ===================== */
   function initTheme() {
-    const saved = localStorage.getItem("nt_lpg_theme");
+    let saved = null;
+    try {
+      saved = localStorage.getItem("nt_lpg_theme");
+    } catch (_) {}
     if (saved) document.documentElement.setAttribute("data-theme", saved);
     els.themeBtn.addEventListener("click", () => {
       const now = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", now);
-      localStorage.setItem("nt_lpg_theme", now);
+      try {
+        localStorage.setItem("nt_lpg_theme", now);
+      } catch (_) {}
     });
   }
 
@@ -815,6 +821,7 @@
 
   /* ===================== FIELDS ===================== */
   const REQUIRED_ANY = () => [els.fUnit, els.fFocus, els.fStandards];
+  const GRADE_COURSE = () => [els.fGrade, els.fCourse];
   function markInvalid(el, on) {
     if (!el) return;
     el.classList.toggle("field-invalid", !!on);
@@ -823,7 +830,7 @@
   }
   function clearInvalidMarks() {
     REQUIRED_ANY()
-      .concat([els.sourceText])
+      .concat([els.sourceText], GRADE_COURSE())
       .forEach((el) => markInvalid(el, false));
   }
 
@@ -833,8 +840,8 @@
     const focus = v(els.fFocus);
     return {
       date: v(els.fDate),
-      grade: v(els.fGrade) || "6",
-      course: v(els.fCourse) || "Mathematics",
+      grade: v(els.fGrade),
+      course: v(els.fCourse),
       unit,
       focus,
       topic: focus || unit,
@@ -1364,6 +1371,14 @@
   }
 
   /* ===================== MAIN ===================== */
+  /* A "Grade/Course: Grade 4 English Language Arts" line in the notes fills blank Grade and Course fields. */
+  function fillGradeCourseFromSource(text) {
+    const m = text.match(/grade\s*\/\s*course\s*:\s*(?:grade\s*)?(\d{1,2}|k|kindergarten)\b[ \t]*([^\n]*)/i);
+    if (!m) return;
+    if (!els.fGrade.value.trim()) els.fGrade.value = /^k/i.test(m[1]) ? "K" : m[1];
+    if (!els.fCourse.value.trim() && m[2].trim()) els.fCourse.value = m[2].trim();
+  }
+
   async function generate() {
     resetPipeline();
     els.outputCard.hidden = true;
@@ -1374,6 +1389,7 @@
 
     setStage("preflight", "running");
     await tick();
+    fillGradeCourseFromSource(`${els.sourceText.value}\n${uploadedExtract ? uploadedExtract.text : ""}`);
     const fields = gatherFields();
     const typed = els.sourceText.value.trim();
     const hasUpload = uploadedExtract && uploadedExtract.text.trim();
@@ -1393,6 +1409,18 @@
         ],
       });
       if (els.fUnit) els.fUnit.focus();
+      return;
+    }
+    // Grade and course have no default: the plan is written for the grade the teacher names.
+    const missingGC = GRADE_COURSE().filter((el) => !el.value.trim());
+    if (missingGC.length) {
+      setStage("preflight", "fail");
+      missingGC.forEach((el) => markInvalid(el, true));
+      renderQA(null, {
+        message: "Enter the grade and course so the plan fits your class.",
+        fixes: ["Grade, for example 4.", "Course, for example English Language Arts, Science or ESOL."],
+      });
+      missingGC[0].focus();
       return;
     }
     setStage("preflight", "done");
@@ -1459,6 +1487,10 @@
 
     // Save to history
     saveToHistory(fields, rawSource);
+    if ($("savedNote")) {
+      $("savedNote").textContent =
+        "Saved on this device. Reopen it from Saved lessons at the top. Use Class & tools for a backup file.";
+    }
   }
 
   /* Advisory notices — the plan still generates, but the teacher should know. */
@@ -1479,7 +1511,9 @@
     if (plan.meta.generic) {
       notices.push({
         kind: "warn",
-        text: "No Grade-6 math domain was detected, so the practice problems are scaffolds to fill from your source. Add a standard (e.g. 6.AT.A.2) or a math topic for a fully worked problem set.",
+        text: /math/i.test(fields.course || "")
+          ? "No built-in math domain was detected, so the practice problems are scaffolds to fill from your source. Add a standard or a math topic for a fully worked problem set."
+          : "This plan follows your notes. The practice items are starting points: check them against your source and fill in anything missing.",
       });
     }
     const st = plan.header.standards;
@@ -1490,7 +1524,7 @@
       });
     }
     const gradeDigits = String(fields.grade || "").match(/\d+/);
-    if (gradeDigits && gradeDigits[0] !== "6") {
+    if (gradeDigits && gradeDigits[0] !== "6" && /math/i.test(fields.course || "")) {
       notices.push({
         kind: "warn",
         text: `The built-in problem library is Grade 6 — double-check that the practice numbers fit Grade ${gradeDigits[0]}.`,
@@ -1628,24 +1662,40 @@ xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-
   }
 
   /* ===================== SAMPLE ===================== */
-  const SAMPLE = `Title: Unit Rate from a Ratio
-Grade/Course: Grade 6 Mathematics
-Standard: 6.AT.A.2 — Understand the concept of a unit rate a/b associated with a ratio a:b.
-Objective: Students will find the unit rate from a ratio and use it to compare and solve problems.
-Language Objective: Students will explain how they found a unit rate using the words ratio, rate, and per.
-Vocabulary: ratio, rate, unit rate, per
-Materials: slide deck, grid paper, exit ticket slips
-Mini-lesson: Model finding miles per hour from a ratio of miles to hours; think-aloud on which number goes on top.`;
+  const SAMPLE = `Title: Telling a True Story in Order
+Grade/Course: Grade 4 English Language Arts
+Standard: WIDA ELD-LA (Narrate)
+Objective: Students will tell a true story about a time they helped someone, with the events in order.
+Language Objective: Students will retell the events using the words first, next, then, and finally.
+Vocabulary: sequence, detail, first, next, then, finally
+Materials: story map, sentence strips, exit ticket slips
+Mini-lesson: Model a short true story with a think-aloud; point to each time-order word on the anchor chart.
+Guided practice:
+1. Put three picture cards in order and say what happened first, next, and finally.
+2. Add one detail to the sentence: "I helped my friend."
+3. Underline the time-order word in: "Then we carried the box inside."
+4. Tell your partner what happened first in your story.
+Independent practice:
+1. Write one sentence that starts with First.
+2. Write one sentence that starts with Next.
+3. Write one sentence that starts with Then.
+4. Write one sentence that starts with Finally.
+5. Add a detail about how you felt.
+6. Read your story to a partner and fix one sentence.
+Exit ticket: Write two sentences about your story. Use first and finally.`;
 
   /* ===================== WIRING ===================== */
   function wire() {
     els.generateBtn.addEventListener("click", generate);
 
+    $("startExampleBtn").addEventListener("click", () => els.sampleBtn.click());
     els.sampleBtn.addEventListener("click", () => {
       els.sourceText.value = SAMPLE;
-      els.fUnit.value = "Ratios & Rates";
-      els.fFocus.value = "Find unit rate from a ratio";
-      els.fStandards.value = "6.AT.A.2 — unit rate";
+      els.fGrade.value = "4";
+      els.fCourse.value = "English Language Arts";
+      els.fUnit.value = "Personal narrative";
+      els.fFocus.value = "Tell a true story in order";
+      els.fStandards.value = "WIDA ELD-LA (Narrate)";
       els.fWida.value = "Level 2 (Emerging)";
       uploadedExtract = null;
       lessonSegments = null;
@@ -1658,8 +1708,8 @@ Mini-lesson: Model finding miles per hour from a ratio of miles to hours; think-
       els.sourceText.value = "";
       [els.fUnit, els.fFocus, els.fStandards, els.fSped, els.fNotes].forEach((e) => (e.value = ""));
       // Restore defaults instead of leaving stale values behind.
-      els.fGrade.value = "6";
-      els.fCourse.value = "Mathematics";
+      els.fGrade.value = "";
+      els.fCourse.value = "";
       els.fLength.value = "45–60 minutes";
       els.fSkill.value = "";
       els.fWida.value = "";
@@ -2006,8 +2056,8 @@ Mini-lesson: Model finding miles per hour from a ratio of miles to hours; think-
     if (!entry) return;
 
     els.fDate.value = entry.fields.date || "";
-    els.fGrade.value = entry.fields.grade || "6";
-    els.fCourse.value = entry.fields.course || "Mathematics";
+    els.fGrade.value = entry.fields.grade || "";
+    els.fCourse.value = entry.fields.course || "";
     els.fUnit.value = entry.fields.unit || "";
     els.fFocus.value = entry.fields.focus || "";
     els.fStandards.value = entry.fields.standards || "";
@@ -2044,12 +2094,16 @@ Mini-lesson: Model finding miles per hour from a ratio of miles to hours; think-
     const chips = $("historyChips");
     if (!row || !chips) return;
 
+    const start = $("startCard");
+    if (start) start.hidden = list.length > 0;
     if (list.length === 0) {
       row.hidden = true;
       return;
     }
 
     row.hidden = false;
+    const label = row.querySelector(".field-label");
+    if (label) label.textContent = `Saved on this device (${list.length} of 10, newest first):`;
     chips.innerHTML = list
       .map((item) => {
         const displayTitle = item.title.length > 25 ? item.title.slice(0, 25) + "…" : item.title;
@@ -2253,11 +2307,51 @@ Mini-lesson: Model finding miles per hour from a ratio of miles to hours; think-
       .join("\n");
   }
 
+  /* Roster -> profile lines. Initials only (never full names); WIDA level and home language, no notes. */
+  function initialsFor(name, taken) {
+    const base =
+      String(name)
+        .split(/[\s,]+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((w) => w[0].toUpperCase())
+        .join("") || "S";
+    let id = base;
+    for (let n = 2; taken.has(id); n++) id = base + n;
+    taken.add(id);
+    return id;
+  }
+
+  async function useMyClass() {
+    let cls = null;
+    try {
+      const roster = await import("/assets/tt-kit/roster.js");
+      cls = roster.activeClass();
+    } catch (_) {}
+    if (!cls || !cls.students.length) {
+      renderProfilePreview({
+        students: [],
+        warnings: [],
+        errors: ['No class list yet. Open "Class & tools" (bottom right) and add your students first.'],
+      });
+      return;
+    }
+    const taken = new Set();
+    const lines = cls.students.map((s) => {
+      const bits = [s.wida ? `ESOL WIDA ${s.wida}` : "ESOL", s.lang].filter(Boolean);
+      return `${initialsFor(s.name, taken)} — ${bits.join(", ")}`;
+    });
+    const existing = els.profileText.value.trim();
+    els.profileText.value = (existing ? `${existing}\n` : "") + lines.join("\n");
+    renderProfilePreview(window.LPGProfile.parse(els.profileText.value));
+  }
+
   function wireProfile() {
     if (!els.profileText || !window.LPGProfile) return;
     els.profilePreviewBtn.addEventListener("click", () => {
       renderProfilePreview(window.LPGProfile.parse(els.profileText.value));
     });
+    els.profileClassBtn.addEventListener("click", useMyClass);
     els.profileSampleBtn.addEventListener("click", () => {
       els.profileText.value = window.LPGProfile.SAMPLE;
       renderProfilePreview(window.LPGProfile.parse(els.profileText.value));

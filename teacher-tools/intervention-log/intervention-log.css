@@ -1,0 +1,428 @@
+[hidden] {
+  display: none !important;
+}
+/* Intervention Log: styles on top of the shared kit (/assets/tt-kit/kit.css). */
+.iv-actions-bar {
+  margin-bottom: 0.9rem;
+}
+.iv-actions-bar #radarSlot {
+  flex-basis: 100%;
+  color: var(--tt-ink-2);
+  font-size: 0.88rem;
+}
+.iv-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+.iv-filters [hidden] {
+  display: none;
+}
+.iv-msg {
+  min-height: 1.5rem;
+  margin: 0.75rem 0;
+  color: var(--tt-ink-2);
+}
+.iv-msg.err,
+.iv-warn {
+  color: var(--tt-bad);
+}
+.iv-warn {
+  margin: 0.5rem 0;
+}
+.iv-msg button {
+  min-height: 36px;
+}
+
+/* Overview table */
+.iv-tablewrap {
+  overflow-x: auto;
+  background: var(--tt-surface);
+  border: 1px solid var(--tt-line);
+  border-radius: var(--tt-radius);
+  box-shadow: var(--tt-shadow);
+}
+.iv-overview th,
+.iv-overview td {
+  vertical-align: middle;
+}
+.iv-overview tbody th {
+  font-weight: 600;
+  text-align: left;
+}
+.iv-sort,
+.iv-link {
+  min-height: 44px;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.iv-link {
+  color: var(--tt-brand-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.iv-sort:focus-visible,
+.iv-link:focus-visible {
+  outline: 3px solid var(--tt-focus);
+  outline-offset: 2px;
+}
+.iv-quick {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0;
+}
+.iv-quick .iv-score {
+  width: 5.5rem;
+}
+
+/* Cards */
+.iv-card {
+  margin-bottom: 1rem;
+}
+.iv-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.iv-card-head h2 {
+  margin: 0 0.5rem 0 0;
+  font-size: 1.25rem;
+}
+.iv-card-head .iv-link {
+  font-size: inherit;
+  padding: 0;
+}
+.iv-line {
+  margin: 0.3rem 0;
+}
+.iv-decision {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.6rem 0;
+}
+.iv-figure {
+  margin: 0.5rem 0;
+}
+.iv-summary {
+  margin-bottom: 0.5rem;
+  color: var(--tt-ink-2);
+  font-size: 0.92rem;
+}
+.iv-details {
+  margin: 0.5rem 0;
+}
+.iv-details summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+.iv-table {
+  max-width: 36rem;
+}
+.iv-add {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, max-content));
+  gap: 0.6rem;
+  align-items: end;
+  margin: 0.75rem 0;
+}
+.iv-add .tt-btn {
+  align-self: end;
+}
+.iv-actions {
+  margin-top: 0.75rem;
+}
+
+/* Chart */
+.ch {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 720px;
+  background: #fff;
+  border: 1px solid var(--tt-line);
+  border-radius: 10px;
+}
+.ch-grid {
+  stroke: #e3e8ee;
+  stroke-width: 1;
+}
+.ch-tick {
+  fill: var(--tt-ink-2);
+  font: 11px var(--tt-font);
+}
+.ch-aim {
+  fill: none;
+  stroke: var(--tt-warn);
+  stroke-width: 2.25;
+  stroke-dasharray: 8 5;
+}
+.ch-trend {
+  fill: none;
+  stroke: var(--tt-brand);
+  stroke-width: 2.5;
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
+}
+.ch-data {
+  fill: none;
+  stroke: #17458f;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.ch-dot {
+  fill: #17458f;
+}
+.ch-sq {
+  fill: #fff;
+  stroke: var(--tt-bad);
+  stroke-width: 2.25;
+}
+.ch-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--tt-ink-2);
+  font-size: 0.85rem;
+}
+.ch-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ch-legend svg {
+  flex: none;
+}
+
+/* Dialogs and form */
+.iv-fs {
+  margin: 0 0 0.9rem;
+  padding: 0.7rem 0.9rem 0.9rem;
+  border: 1px solid var(--tt-line);
+  border-radius: 10px;
+}
+.iv-fs legend {
+  padding: 0 0.4rem;
+  font-weight: 700;
+}
+.iv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.iv-wide {
+  grid-column: 1 / -1;
+}
+.iv-check {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.15rem 0;
+}
+.iv-check input {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.iv-all {
+  border-bottom: 1px solid var(--tt-line);
+}
+.iv-small {
+  width: min(26rem, calc(100vw - 1.5rem));
+}
+.iv-steps {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+}
+.iv-steps li {
+  margin: 0.4rem 0;
+}
+.iv-keys {
+  margin-top: 1rem;
+}
+.iv-keys summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+.iv-keys dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0.5rem 0 0;
+}
+.iv-keys dt,
+.iv-keys dd {
+  margin: 0;
+}
+kbd {
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--tt-line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: #fff;
+  font: 0.85rem var(--tt-font);
+}
+.iv-start {
+  max-width: 46rem;
+}
+#i_preview ul {
+  margin: 0.25rem 0;
+  padding-left: 1.2rem;
+}
+
+@media (max-width: 640px) {
+  .iv-hide-sm {
+    display: none;
+  }
+  .iv-grid {
+    grid-template-columns: 1fr;
+  }
+  .iv-card-head h2 {
+    flex-basis: 100%;
+  }
+  .iv-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .iv-filters label:first-child {
+    grid-column: 1 / -1;
+  }
+  .iv-overview,
+  .iv-overview tbody {
+    display: block;
+  }
+  .iv-overview thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .iv-overview tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.35rem 0.75rem;
+    align-items: center;
+    padding: 0.6rem 0.8rem;
+    border-bottom: 1px solid var(--tt-line);
+  }
+  .iv-overview tbody tr > * {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .iv-overview tbody th {
+    grid-area: 1 / 1;
+  }
+  .iv-overview tbody td:nth-child(7) {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+  .iv-overview tbody td:nth-child(5) {
+    grid-area: 2 / 1;
+  }
+  .iv-overview tbody td:last-child {
+    grid-area: 2 / 2;
+  }
+}
+
+/* One-page student summary: hidden on screen, shown by output.js while printing */
+.sum-area {
+  display: none;
+}
+.sum h2 {
+  margin: 0 0 0.2rem;
+  font-size: 1.35rem;
+}
+.sum h3 {
+  margin: 0.8rem 0 0.2rem;
+  font-size: 1.05rem;
+}
+.sum p {
+  margin: 0.2rem 0;
+}
+.sum-meta,
+.sum-tag,
+.sum-text {
+  color: var(--tt-ink-2);
+}
+.sum-tag {
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+.sum-text {
+  font-size: 0.85rem;
+}
+.sum-team {
+  margin-top: 0.9rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--tt-ink-2);
+}
+.sum-sign {
+  margin-top: 1.1rem;
+}
+.sum .iv-table {
+  font-size: 0.8rem;
+  max-width: none;
+}
+.sum .iv-table th,
+.sum .iv-table td {
+  padding: 0.15rem 0.4rem;
+}
+.sum .ch {
+  max-width: 520px;
+  border: 0;
+}
+@media print {
+  body.printing {
+    background: #fff;
+  }
+  body.printing .tt-main {
+    display: none;
+  }
+  body.printing .sum-area {
+    display: block;
+  }
+  .sum {
+    break-after: page;
+    font-size: 10.5pt;
+  }
+  .sum:last-child {
+    break-after: auto;
+  }
+  .sum-item {
+    break-inside: avoid;
+  }
+  .iv-card {
+    box-shadow: none;
+  }
+  .iv-tablewrap {
+    box-shadow: none;
+    border: 0;
+    overflow: visible;
+  }
+  .iv-details:not([open]) > :not(summary) {
+    display: block;
+  }
+  .iv-details summary {
+    display: none;
+  }
+}

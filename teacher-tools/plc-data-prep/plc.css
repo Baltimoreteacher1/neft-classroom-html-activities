@@ -1,0 +1,119 @@
+/* PLC Data Prep: tool-specific styles on top of the shared kit (/assets/tt-kit/kit.css). */
+.plc-msg { min-height: 1.4em; margin: 0 0 0.75rem; color: var(--tt-ink-2); }
+.plc-msg.is-err { color: var(--tt-bad); font-weight: 600; }
+.plc-msg.is-ok { color: var(--tt-good); font-weight: 600; }
+.plc-msg button { margin-left: 0.5rem; min-height: 36px; }
+.plc-steps { margin: 0 0 1rem; padding-left: 1.3rem; }
+.plc-steps li { margin: 0.2rem 0; }
+.print-only { display: none; }
+.tt-page h2 { margin: 0 0 0.8rem; font-size: 1.15rem; }
+.tt-page h3 { margin: 1.1rem 0 0.5rem; font-size: 0.9rem; color: var(--tt-ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+
+.plc-toolbar { display: grid; gap: 0.75rem; }
+.plc-pick { max-width: 28rem; }
+.plc-jump { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.plc-jump a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 0.8rem; border: 1px solid var(--tt-line); border-radius: 999px; color: var(--tt-brand-deep); font-weight: 600; font-size: 0.88rem; text-decoration: none; background: #fff; }
+.plc-jump a[hidden] { display: none; }
+.plc-jump a:hover { border-color: var(--tt-brand); }
+.plc-jump a:focus-visible { outline: 3px solid var(--tt-focus); outline-offset: 2px; }
+.plc-shortcuts summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+
+.plc-detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+.plc-paste { min-height: 8rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; }
+.plc-map { margin-top: 1rem; padding: 1rem; border: 2px solid var(--tt-brand); border-radius: var(--tt-radius); background: var(--tt-brand-soft); }
+.plc-map h3 { margin-top: 0; }
+.plc-maprow { align-items: end; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.75rem; margin: 0.75rem 0; }
+.plc-items { margin: 0 0 0.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--tt-line); border-radius: 10px; background: #fff; }
+.plc-check { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 36px; margin-right: 0.9rem; }
+.plc-check input { width: 20px; height: 20px; }
+.plc-preview { background: #fff; }
+.plc-scroll { overflow-x: auto; }
+.plc-small { min-width: 9rem; }
+.plc-tiny { width: 5.5rem; }
+.plc-students th[scope="row"], .tt-table th[scope="row"] { font-weight: 600; background: none; font-size: 0.94rem; letter-spacing: 0; }
+
+.plc-cuts fieldset { margin: 0 0 0.5rem; padding: 0; border: 0; }
+.plc-cuts legend { margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--tt-ink-2); }
+.plc-cutrow { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: flex-end; }
+.plc-warn { min-height: 1.2em; margin: 0; color: var(--tt-bad); font-weight: 600; font-size: 0.9rem; }
+
+.plc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; margin: 0.5rem 0 1rem; }
+.plc-stat { padding: 0.65rem 0.8rem; border: 1px solid var(--tt-line); border-radius: 12px; background: var(--tt-bg); }
+.plc-stat b { display: block; font-size: 1.3rem; line-height: 1.25; }
+.plc-stat span { font-size: 0.8rem; color: var(--tt-ink-2); }
+
+.plc-bandrow { display: flex; align-items: center; gap: 0.75rem; margin: 0.4rem 0; }
+.plc-bandname { flex: 0 0 7.5rem; font-weight: 700; font-size: 0.92rem; }
+.plc-track { flex: 1; height: 26px; border-radius: 8px; overflow: hidden; background: #e9eef3; }
+.plc-fill { height: 100%; min-width: 3px; }
+.plc-bandcount { flex: 0 0 5.5rem; text-align: right; font-size: 0.88rem; color: var(--tt-ink-2); }
+.b-ex { background: #1d6b3f; fill: #1d6b3f; }
+.b-pr { background: #0f5c63; fill: #0f5c63; }
+.b-ap { background: #8a4b00; fill: #8a4b00; }
+.b-be { background: #a3262e; fill: #a3262e; }
+
+.plc-chart { margin: 1rem 0 0; }
+.plc-chart svg { display: block; width: 100%; height: auto; max-height: 280px; }
+.plc-axis { fill: #44546a; font: 11px system-ui, sans-serif; }
+.plc-num { fill: #17233a; font: 700 12px system-ui, sans-serif; }
+.plc-base { stroke: #44546a; stroke-width: 1; }
+.plc-cut { stroke: #17233a; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.plc-bins { min-width: 36rem; font-size: 0.82rem; text-align: center; }
+.plc-bins th, .plc-bins td { text-align: center; padding: 0.35rem 0.4rem; }
+
+.plc-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.75rem; }
+.plc-group { padding: 0.7rem 0.9rem; border: 1px solid var(--tt-line); border-top: 5px solid var(--tt-line); border-radius: 12px; }
+.plc-group.g-ex { border-top-color: #1d6b3f; }
+.plc-group.g-pr { border-top-color: #0f5c63; }
+.plc-group.g-ap { border-top-color: #8a4b00; }
+.plc-group.g-be { border-top-color: #a3262e; }
+.plc-group h4 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.plc-group ul { margin: 0; padding-left: 1.1rem; }
+.plc-tag { margin-left: 0.5rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: #eef2f6; color: var(--tt-ink-2); font-size: 0.72rem; font-weight: 700; }
+.plc-none { margin: 0; color: var(--tt-ink-2); font-style: italic; font-size: 0.9rem; }
+
+.plc-mini { display: block; height: 10px; border-radius: 5px; background: var(--tt-brand); }
+.plc-barcell { width: 30%; min-width: 6rem; }
+.plc-current { background: var(--tt-brand-soft); }
+details summary { cursor: pointer; }
+
+.plc-field { margin-bottom: 1rem; }
+.plc-fhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.plc-fhead label { font-weight: 700; }
+.plc-state { font-size: 0.8rem; color: var(--tt-ink-2); }
+.plc-field textarea { min-height: 5.5rem; }
+.plc-ptext { margin: 0.2rem 0 0.8rem; white-space: pre-wrap; }
+
+@media (max-width: 640px) {
+  .plc-bandname { flex-basis: 5.8rem; }
+  .plc-bandcount { flex-basis: 4.5rem; }
+}
+@media print {
+  @page { margin: 14mm; }
+  .tt-main { max-width: none; padding: 0; }
+  .tt-page { background: #fff; font-size: 11pt; }
+  .print-only { display: block; }
+  .plc-field textarea, .plc-fhead .tt-btn { display: none; }
+  .plc-state { display: none; }
+  .tt-card { padding: 0.6rem 0; border: 0; border-top: 1px solid #999; border-radius: 0; box-shadow: none; break-inside: auto; }
+  .tt-card + .tt-card { margin-top: 0.6rem; }
+  #workspace { display: flex; flex-direction: column; }
+  .plc-printhead { order: 0; }
+  #secBands { order: 1; }
+  #secProtocol { order: 2; }
+  #secItems { order: 3; }
+  #secLang { order: 4; }
+  #secCompare { order: 5; }
+  #secData { order: 6; }
+  .tt-page h2, .tt-page h3 { break-after: avoid; }
+  tr, .plc-stat, .plc-group, .plc-field, .plc-chart { break-inside: avoid; }
+  .plc-small, .plc-tiny { min-height: 0; width: auto; padding: 0; border: 0; background: none; font: inherit; }
+  .plc-bandname, .plc-bandcount { font-size: 10pt; }
+  .plc-scroll { overflow: visible; }
+  .plc-bins { min-width: 0; }
+  .plc-fill, .plc-chart rect, .plc-group, .plc-mini { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .plc-printhead { margin-bottom: 0.6rem; }
+  .plc-printhead h1 { margin: 0 0 0.2rem; font-size: 1.5rem; }
+  .plc-printhead p { margin: 0.2rem 0; }
+  details > summary { list-style: none; }
+}

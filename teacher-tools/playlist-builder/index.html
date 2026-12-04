@@ -3,190 +3,215 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Neft Teacher Assignment / Playlist Builder</title>
+    <title>Playlist Builder · Neft Teacher</title>
     <meta
       name="description"
-      content="Local-first teacher tool: bundle chosen activities into a daily or weekly playlist and share one no-login student link that opens an ordered, clickable, check-off playlist."
+      content="Pick language practice, put it in order, and share one no-login student link. Print it as a choice board. Everything stays in this browser."
     />
+    <link rel="stylesheet" href="/assets/tt-kit/kit.css" />
     <link rel="stylesheet" href="./styles.css" />
-    <!-- mobile-access-injected:begin (shared mobile a11y — tools/inject-mobile-access.js) -->
-  <link rel="stylesheet" href="/assets/mobile-access.css">
-  <!-- mobile-access-injected:end -->
-</head>
-  <body>
-    <div class="app" id="app">
-      <header class="topbar">
-        <div class="brand">
-          <span class="badge info"
-            >Local-first · no login · shareable link works offline</span
-          >
-          <h1 id="topTitle">Neft Teacher Playlist Builder</h1>
+  </head>
+  <body class="tt-page">
+    <main class="tt-main" id="main">
+      <header class="tt-head">
+        <div>
+          <h1 id="topTitle">Playlist Builder</h1>
           <p id="topSub">
-            Pick activities, put them in order, and get one student link. No
-            accounts, no student data leaves the device.
+            Choose practice, put it in order, and share one link. No accounts. Students' check-offs
+            stay on their own device.
           </p>
         </div>
-        <button class="btn ghost" id="themeBtn" type="button">Theme</button>
+        <div class="tt-row tt-noprint">
+          <button class="tt-btn" id="themeBtn" type="button" aria-pressed="false">Dark mode</button>
+        </div>
       </header>
 
-      <main class="main">
-        <!-- ====================== BUILDER (teacher) ====================== -->
-        <div id="builderRoot">
-          <section class="card">
-            <h2 class="card-title">1 · Name your playlist</h2>
-            <div class="meta-grid">
-              <div class="field">
-                <label class="field-label" for="plTitle">Playlist title</label>
-                <input
-                  type="text"
-                  id="plTitle"
-                  placeholder="e.g. Monday — Unit 5 Warm-up + Practice"
-                />
-              </div>
-              <div class="field">
-                <label class="field-label" for="plDate">Date (optional)</label>
-                <input type="date" id="plDate" />
-              </div>
-            </div>
-            <div class="field">
-              <label class="field-label" for="plNote"
-                >Note for students (optional)</label
-              >
-              <textarea
-                id="plNote"
-                rows="2"
-                placeholder="e.g. Do these in order. Finish the game before the exit ticket."
-              ></textarea>
-            </div>
-          </section>
-
-          <div class="builder-grid">
-            <!-- ---- Catalog ---- -->
-            <section class="card">
-              <h2 class="card-title">2 · Add activities</h2>
-              <div class="field" style="margin-bottom: 10px">
-                <label class="field-label" for="search">Search</label>
-                <input
-                  type="search"
-                  id="search"
-                  placeholder="Search by title, type, unit, or standard…"
-                  aria-label="Search activities"
-                />
-              </div>
-              <div
-                class="tabs"
-                id="tabs"
-                role="tablist"
-                aria-label="Activity categories"
-              ></div>
-              <ul
-                class="catalog-list"
-                id="catalogList"
-                aria-label="Activity catalog"
-              ></ul>
-              <p
-                class="muted small"
-                id="catalogStatus"
-                style="margin: 8px 2px 0"
-              ></p>
-            </section>
-
-            <!-- ---- Current playlist ---- -->
-            <section class="card playlist-panel">
-              <h2 class="card-title">3 · Your playlist</h2>
-              <ul
-                class="playlist-items"
-                id="playlistItems"
-                aria-live="polite"
-              ></ul>
-              <p class="muted small" id="playlistEmpty">
-                No activities yet. Click “Add” on the left to build your
-                playlist.
-              </p>
-
-              <div class="share-box" id="shareBox" hidden>
-                <label class="field-label" for="shareLink"
-                  >Shareable student link</label
-                >
-                <input
-                  type="text"
-                  id="shareLink"
-                  readonly
-                  aria-label="Shareable student link"
-                />
-                <div class="row">
-                  <button class="btn primary" id="copyBtn" type="button">
-                    Copy link
-                  </button>
-                  <button class="btn" id="previewBtn" type="button">
-                    Preview student view
-                  </button>
-                  <button class="btn ghost" id="printBtn" type="button">
-                    Print
-                  </button>
-                  <span class="copied-flash" id="copiedFlash" hidden
-                    >Copied!</span
-                  >
-                </div>
-                <p class="muted small">
-                  The whole playlist is encoded in the link itself — no server,
-                  no login. Anyone with the link sees the ordered activities.
-                </p>
-              </div>
-
-              <div class="row" style="margin-top: 12px">
-                <button class="btn ghost" id="clearBtn" type="button">
-                  Clear playlist
-                </button>
-              </div>
-            </section>
-          </div>
-        </div>
-
-        <!-- ====================== STUDENT VIEW ====================== -->
-        <div id="studentRoot" hidden>
-          <section class="student-progress card">
-            <div
-              class="progress-track"
-              role="progressbar"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              aria-valuenow="0"
-              id="progressBar"
-            >
-              <div class="progress-fill" id="progressFill"></div>
-            </div>
-            <p class="progress-label" id="progressLabel">0 of 0 done</p>
-          </section>
-          <div class="note-banner" id="studentNote" hidden></div>
-          <ol
-            class="student-list"
-            id="studentList"
-            aria-label="Your playlist"
-          ></ol>
-          <div
-            class="row no-print"
-            style="justify-content: center; margin-top: 22px"
-          >
-            <button class="btn ghost" id="resetProgressBtn" type="button">
-              Reset my check-offs
+      <div id="builderRoot">
+        <section class="tt-card pb-start" id="startCard" aria-labelledby="startTitle">
+          <h2 id="startTitle" class="pb-h">Start here</h2>
+          <ol class="pb-steps">
+            <li>
+              <strong>Pick</strong> activities from the list. Filter by skill, grades or time.
+            </li>
+            <li>
+              <strong>Order</strong> them with the arrow buttons. Alt + Up or Down works on a
+              focused row.
+            </li>
+            <li>
+              <strong>Share</strong> the link, print a choice board, or copy a note for your class.
+            </li>
+          </ol>
+          <div class="tt-row">
+            <button class="tt-btn is-primary" id="starterBtn" type="button">
+              Try a starter playlist
             </button>
+            <span class="tt-note"
+              >Three practice sets for Grades 4-5. You can change everything.</span
+            >
           </div>
+        </section>
+        <p class="tt-note pb-banner" id="droppedNote" role="status" hidden></p>
+
+        <section class="tt-card" aria-labelledby="detailsTitle">
+          <h2 id="detailsTitle" class="pb-h">1. Name it</h2>
+          <div class="pb-grid-3">
+            <label class="tt-label"
+              >Playlist title
+              <input
+                class="tt-field"
+                type="text"
+                id="plTitle"
+                maxlength="120"
+                placeholder="Monday: reading and speaking"
+              />
+            </label>
+            <label class="tt-label"
+              >Date <small>(optional)</small>
+              <input class="tt-field" type="date" id="plDate" />
+            </label>
+            <fieldset class="pb-mode">
+              <legend class="tt-label">How students work</legend>
+              <label><input type="radio" name="mode" value="order" checked /> All, in order</label>
+              <label
+                ><input type="radio" name="mode" value="choice" /> Choose
+                <input
+                  class="tt-field pb-pick"
+                  type="number"
+                  id="plPick"
+                  min="1"
+                  max="60"
+                  value="3"
+                  aria-label="How many to choose"
+                />
+              </label>
+            </fieldset>
+          </div>
+          <label class="tt-label"
+            >Note for students <small>(optional)</small>
+            <textarea
+              class="tt-field"
+              id="plNote"
+              rows="2"
+              maxlength="400"
+              placeholder="Do these in order. Use the word popups when you get stuck."
+            ></textarea>
+          </label>
+        </section>
+
+        <div class="pb-grid">
+          <section class="tt-card" aria-labelledby="catTitle">
+            <h2 id="catTitle" class="pb-h">2. Add activities</h2>
+            <label class="tt-label tt-sr" for="search">Search activities</label>
+            <input
+              class="tt-field"
+              type="search"
+              id="search"
+              placeholder="Search title, topic or skill. Press / to jump here."
+            />
+            <div class="pb-filters" id="filters"></div>
+            <p class="tt-note" id="catalogStatus" aria-live="polite"></p>
+            <ul class="pb-list" id="catalogList" aria-label="Activities"></ul>
+          </section>
+
+          <section class="tt-card pb-playlist" aria-labelledby="plTitleH">
+            <h2 id="plTitleH" class="pb-h">
+              3. Your playlist <span class="tt-pill" id="plSummary"></span>
+            </h2>
+            <ol class="pb-list" id="playlistItems" aria-label="Playlist, in order"></ol>
+            <div class="tt-empty" id="playlistEmpty">
+              <strong>No activities yet.</strong><br />Press Add on an activity, or start with the
+              starter playlist above.
+            </div>
+            <p class="tt-note" id="liveStatus" role="status"></p>
+
+            <div id="shareBox" hidden>
+              <label class="tt-label" for="shareLink"
+                >Student link
+                <input class="tt-field" type="text" id="shareLink" readonly />
+              </label>
+              <div class="tt-row pb-actions tt-noprint">
+                <button class="tt-btn is-primary" id="copyBtn" type="button">Copy link</button>
+                <button class="tt-btn" id="previewBtn" type="button">Preview student view</button>
+                <button class="tt-btn" id="boardBtn" type="button">Print choice board</button>
+                <button class="tt-btn" id="textBtn" type="button">Copy as text</button>
+                <button class="tt-btn" id="csvBtn" type="button">Download CSV</button>
+              </div>
+              <p class="tt-note">
+                The whole playlist is inside the link. Nothing is stored on a server. Anyone with
+                the link sees the activities, not any names.
+              </p>
+            </div>
+
+            <details class="pb-assign" id="assignBox" hidden>
+              <summary>Note for my class (by WIDA level)</summary>
+              <p class="tt-note" id="assignIntro"></p>
+              <textarea
+                class="tt-field"
+                id="assignText"
+                rows="9"
+                readonly
+                aria-label="Assignment note"
+              ></textarea>
+              <div class="tt-row">
+                <button class="tt-btn is-primary" id="assignCopy" type="button">Copy note</button>
+              </div>
+            </details>
+
+            <div class="tt-row tt-noprint pb-actions">
+              <button class="tt-btn is-danger" id="clearBtn" type="button">Clear playlist</button>
+            </div>
+          </section>
         </div>
-      </main>
 
-      <footer class="foot">
-        Neft Teacher · Local-first playlist builder · No login · No student data
-        leaves this device
-      </footer>
-    </div>
+        <section class="tt-card tt-noprint" aria-labelledby="savedTitle">
+          <h2 id="savedTitle" class="pb-h">My playlists</h2>
+          <p class="tt-note" id="draftStatus" role="status"></p>
+          <div class="tt-row">
+            <button class="tt-btn is-primary" id="saveBtn" type="button">Save this playlist</button>
+            <button class="tt-btn" id="newBtn" type="button">New playlist</button>
+          </div>
+          <ul class="pb-list" id="savedList" aria-label="Saved playlists"></ul>
+        </section>
 
-    <script src="./app.js" defer></script>
-      <script src="/assets/nt-page-enhance.js" defer></script>
-    <script src="/assets/math-workbench-launcher.js" defer></script>
-  <script src="/assets/formula-popup.js" defer></script>
-  <!-- nt-chrome-injected:begin (shared page chrome — tools/inject-nt-chrome.js) -->
-  <script src="/assets/nt-chrome.js" defer></script>
-  <!-- nt-chrome-injected:end -->
-</body>
+        <details class="tt-card tt-noprint pb-help">
+          <summary>Shortcuts</summary>
+          <ul>
+            <li><kbd>/</kbd> jump to search</li>
+            <li><kbd>Alt</kbd> + <kbd>Up</kbd> or <kbd>Down</kbd> on a playlist row: move it</li>
+            <li><kbd>Delete</kbd> on a playlist row: remove it</li>
+            <li><kbd>Ctrl</kbd> or <kbd>Cmd</kbd> + <kbd>K</kbd>: find another teacher tool</li>
+          </ul>
+        </details>
+      </div>
+
+      <div id="studentRoot" hidden>
+        <div class="tt-card pb-progress">
+          <div
+            class="pb-track"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            id="progressBar"
+            aria-label="Progress"
+          >
+            <div class="pb-fill" id="progressFill"></div>
+          </div>
+          <p class="pb-progress-label" id="progressLabel">0 of 0 done</p>
+        </div>
+        <p class="pb-banner" id="studentNote" hidden></p>
+        <p class="pb-banner is-level" id="studentLevel" hidden></p>
+        <ol class="pb-student" id="studentList" aria-label="Your playlist"></ol>
+        <div class="tt-row tt-noprint pb-center">
+          <button class="tt-btn" id="printBtn" type="button">Print</button>
+          <button class="tt-btn" id="resetProgressBtn" type="button">Reset my check-offs</button>
+        </div>
+      </div>
+
+      <section id="boardPrint" class="pb-board" aria-hidden="true"></section>
+    </main>
+
+    <script type="module" src="/assets/tt-kit/shell.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
 </html>

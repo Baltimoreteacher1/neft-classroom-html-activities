@@ -5,139 +5,105 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Teacher Launch Mode: pick a unit and lesson to get one-click links to every resource — student activity, teacher notes, guided notes, homework, and readiness."
+      content="Launch Mode: open any page or lesson full screen for the projector, with favorites, recent pages, a QR code for students and one-click resource links."
     />
-    <title>Teacher Launch Mode | Neft Hub Professional</title>
-    <link rel="stylesheet" href="/assets/shared.css" />
-    <link rel="stylesheet" href="/assets/tools.css" />
+    <title>Launch Mode | Teacher Tools</title>
+    <link rel="icon" href="/assets/favicon.svg" />
+    <link rel="stylesheet" href="/assets/tt-kit/kit.css" />
     <link rel="stylesheet" href="/teacher-tools/launch/launch.css" />
-    <!-- mobile-access-injected:begin (shared mobile a11y — tools/inject-mobile-access.js) -->
-  <link rel="stylesheet" href="/assets/mobile-access.css">
-  <!-- mobile-access-injected:end -->
-</head>
-  <body class="tools-page">
-    <a class="skip-link" href="#launch-main">Skip to Launch Mode</a>
-    <main id="launch-main" class="page-shell">
-      <nav class="breadcrumb tools-breadcrumb" aria-label="Breadcrumb">
-        <ol>
-          <li><a href="/">Neft Hub</a></li>
-          <li><a href="/teacher-tools/">Professional</a></li>
-          <li><span aria-current="page">Launch Mode</span></li>
-        </ol>
-      </nav>
-
-      <section
-        class="hero compact-hero tools-hero"
-        aria-labelledby="launch-title"
-      >
+  </head>
+  <body class="tt-page">
+    <main id="launch-main" class="tt-main lm-main">
+      <header class="tt-head">
         <div>
-          <p class="eyebrow">Neft Hub · Professional</p>
-          <h1 id="launch-title">Teacher Launch Mode</h1>
-          <p class="hero-copy">
-            Pick a unit and lesson to open every resource for that lesson in one
-            click: student activity, teacher notes, guided notes (PDF + DOCX),
-            homework, and the Get Ready readiness check.
-          </p>
-          <p class="hero-support">
-            This is a teacher launchpad. Open links in new tabs, project the
-            activity, or print a packet for sub plans. No sign-in needed.
-          </p>
-        </div>
-        <aside class="summary-card" aria-labelledby="launch-summary-title">
-          <p class="eyebrow">How to use</p>
-          <h2 id="launch-summary-title">Three steps</h2>
-          <dl class="summary-list">
-            <div>
-              <dt>1 · Pick</dt>
-              <dd>Choose a unit, then a lesson</dd>
-            </div>
-            <div>
-              <dt>2 · Open</dt>
-              <dd>Click any resource button</dd>
-            </div>
-            <div>
-              <dt>3 · Print</dt>
-              <dd>Use Print Packet for notes + homework</dd>
-            </div>
-          </dl>
-        </aside>
-      </section>
-
-      <section class="section-block" aria-labelledby="launch-pick-title">
-        <div class="section-heading">
-          <p class="eyebrow">Choose a lesson</p>
-          <h2 id="launch-pick-title">Find your lesson</h2>
-          <p class="tools-section-intro">
-            Filter by unit and lesson, or search by lesson title or standard
-            (e.g. "divide" or "6.NOS.1").
-          </p>
-        </div>
-
-        <div class="launch-controls" role="search" aria-label="Choose a lesson">
-          <div class="launch-field">
-            <label for="unitSelect">Unit</label>
-            <select id="unitSelect" data-unit-select>
-              <option value="all">All units</option>
-            </select>
-          </div>
-          <div class="launch-field">
-            <label for="lessonSelect">Lesson</label>
-            <select id="lessonSelect" data-lesson-select disabled>
-              <option value="">Pick a unit first</option>
-            </select>
-          </div>
-          <div class="launch-field">
-            <label for="launchSearch">Search title or standard</label>
-            <input
-              id="launchSearch"
-              data-launch-search
-              type="search"
-              placeholder="e.g. divide, ratios, 6.NOS.1…"
-              autocomplete="off"
-            />
-          </div>
-        </div>
-
-        <div
-          class="unit-chips"
-          data-unit-chips
-          aria-label="Filter by unit"
-        ></div>
-
-        <p class="launch-count" data-launch-count aria-live="polite"></p>
-
-        <div class="launch-error" data-launch-error hidden>
-          <h2>Lesson list could not load</h2>
+          <h1 id="launch-title">Launch Mode</h1>
           <p>
-            The launch manifest at <code>/data/launch-manifest.json</code> is
-            missing or unreadable. Run <code>npm run generate-launch</code> to
-            build it, then reload this page.
+            Open any page or lesson for the projector. Paste a link, or pick from your favorites,
+            recent pages or the lesson list. Presenter view shows a large link and QR code so
+            students can open it on their own devices.
           </p>
         </div>
+      </header>
 
-        <div class="lesson-pick-grid" data-lesson-grid></div>
-      </section>
-
-      <section class="section-block" aria-labelledby="launch-detail-title">
-        <h2 id="launch-detail-title" class="visually-hidden">
-          Selected lesson resources
-        </h2>
-        <div class="launch-empty" data-launch-empty>
-          <h2>No lesson selected yet</h2>
-          <p>Pick a lesson above to see its one-click resource buttons.</p>
+      <section class="tt-card" aria-labelledby="open-title">
+        <h2 id="open-title">Open a page</h2>
+        <form class="tt-row lm-open" id="openForm" novalidate>
+          <label class="tt-sr" for="openUrl">Page address or path</label>
+          <input class="tt-field" id="openUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste a link, or a path like /practice/" />
+          <button type="submit" class="tt-btn is-primary">Select</button>
+        </form>
+        <p class="lm-error" id="openError" role="alert" hidden></p>
+        <div class="lm-shelf" id="favShelf" hidden>
+          <h3>Favorites</h3>
+          <div class="tt-row" id="favList"></div>
         </div>
-        <div class="launch-detail" data-launch-detail hidden></div>
+        <div class="lm-shelf" id="recentShelf" hidden>
+          <h3>Recent <button type="button" class="tt-btn is-quiet" id="clearRecents">Clear</button></h3>
+          <div class="tt-row" id="recentList"></div>
+        </div>
+        <p class="tt-note" id="shelfEmpty">
+          Favorites and recent pages appear here after you open or select something.
+        </p>
       </section>
 
-      <footer class="site-footer">
-        <span>Neft Hub · Professional</span>
-        <span>Teacher Launch Mode · <span data-current-year></span></span>
-      </footer>
+      <section class="tt-card lm-detail" id="detail" aria-labelledby="detail-title" hidden>
+        <h2 id="detail-title" class="tt-sr">Selected page</h2>
+        <div id="detailBody"></div>
+      </section>
+
+      <section class="tt-card" aria-labelledby="launch-pick-title">
+        <h2 id="launch-pick-title">Lesson list</h2>
+        <div class="lm-controls" role="search" aria-label="Choose a lesson">
+          <label class="tt-label" for="launchSearch">
+            Search title or standard
+            <input class="tt-field" id="launchSearch" type="search" placeholder="Press / to search" autocomplete="off" />
+          </label>
+          <label class="tt-label" for="unitSelect">
+            Unit
+            <select class="tt-field" id="unitSelect"><option value="all">All units</option></select>
+          </label>
+          <label class="tt-label" for="lessonSelect">
+            Lesson
+            <select class="tt-field" id="lessonSelect" disabled><option value="">Loading…</option></select>
+          </label>
+        </div>
+        <div class="tt-row" id="unitChips" role="group" aria-label="Filter by unit"></div>
+        <p class="tt-note" id="launchCount" aria-live="polite"></p>
+        <div class="lm-error-box" id="launchError" hidden>
+          <strong>The lesson list could not load.</strong>
+          Reload the page. You can still open any page by pasting its link above.
+        </div>
+        <div class="lm-grid" id="lessonGrid"></div>
+        <button type="button" class="tt-btn" id="showMore" hidden></button>
+      </section>
+
+      <details class="tt-card lm-keys">
+        <summary>Keyboard shortcuts</summary>
+        <ul>
+          <li><kbd>/</kbd> search the lesson list</li>
+          <li><kbd>↑</kbd> <kbd>↓</kbd> move through the lesson list, <kbd>Enter</kbd> selects</li>
+          <li><kbd>O</kbd> open the selected page in a new tab</li>
+          <li><kbd>P</kbd> presenter view · <kbd>F</kbd> favorite · <kbd>C</kbd> copy link</li>
+          <li><kbd>Esc</kbd> close presenter view or clear the search</li>
+        </ul>
+      </details>
     </main>
-    <script src="/assets/app.js" defer></script>
-    <script src="/teacher-tools/launch/launch.js" defer></script>
-    <script src="/assets/nt-page-enhance.js" defer></script>
-    <script src="/assets/math-workbench-launcher.js" defer></script>
-  <script src="/assets/formula-popup.js" defer></script>
-</body>
+
+    <dialog class="lm-presenter" id="presenter" aria-labelledby="presTitle">
+      <h2 id="presTitle"></h2>
+      <p class="lm-pres-link" id="presLink"></p>
+      <div class="lm-pres-qr" id="presQr"></div>
+      <p class="tt-note" id="presNote"></p>
+      <div class="tt-row lm-pres-actions">
+        <a class="tt-btn is-primary" id="presOpen" target="_blank" rel="noopener">Open page</a>
+        <button type="button" class="tt-btn" id="presCopy">Copy link</button>
+        <button type="button" class="tt-btn" id="presFull">Full screen</button>
+        <button type="button" class="tt-btn is-quiet" id="presClose">Close</button>
+      </div>
+    </dialog>
+
+    <p class="tt-sr" id="live" role="status" aria-live="polite"></p>
+    <script type="module" src="/assets/tt-kit/shell.js"></script>
+    <script type="module" src="/teacher-tools/launch/launch.js"></script>
+  </body>
 </html>
