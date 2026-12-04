@@ -8,7 +8,7 @@ import { ROUTE_ALLOW, TARGETS, validateAction } from "./contract.js";
 
 /** Find a target on this page (only ids from TARGETS; never a free selector). */
 export function findTarget(id) {
-  if (!Object.hasOwn(TARGETS, id)) return null;
+  if (!Object.prototype.hasOwnProperty.call(TARGETS, id)) return null;
   // The first one that is actually on screen (a header control can exist twice: one for phones, one for desktop).
   // A target may name the page's own selector (the language toggle's markup is pinned by its own test).
   const sel = TARGETS[id].select || `[data-luma-target="${id}"]`;

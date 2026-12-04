@@ -5,7 +5,7 @@
 // the matcher) is reported honestly, with hard floors only on safety.
 //   node --test tools/luma.test.mjs
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const c = await import("../lp/assets/luma/contract.js");
@@ -373,3 +373,13 @@ for (const file of ["luma-eval.json", "luma-eval-holdout.json", "luma-eval-safet
     assert.ok(n.sensOk / n.sens >= 0.9, `sensitive recall ${pct(n.sensOk, n.sens)}`);
   });
 }
+
+test("browser code parses on older iPhones (Safari before 16.4)", () => {
+  // A regex lookbehind is a parse error there and stops the whole module; Object.hasOwn needs Safari 15.4.
+  const dir = new URL("lp/assets/luma/", ROOT);
+  for (const f of readdirSync(dir).filter((n) => n.endsWith(".js"))) {
+    const src = readFileSync(new URL(f, dir), "utf8");
+    assert.doesNotMatch(src, /\(\?<[=!]/, `${f}: regex lookbehind`);
+    assert.doesNotMatch(src, /Object\.hasOwn\(/, `${f}: Object.hasOwn`);
+  }
+});

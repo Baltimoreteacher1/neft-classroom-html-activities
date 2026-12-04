@@ -46,6 +46,9 @@ const BANKS = { lessons: LESSON_IDS, scenarios: SCENARIO_IDS, intents: INTENT_ID
 let panel = null;
 
 /** Open (or focus) the panel. opts: { start: intent id, ask: question text, full: bool, opener: element } */
+// First sentence, without a regex lookbehind (Safari before iOS 16.4 cannot parse one, which would stop this module).
+const firstSentence = (text) => text.match(/^[\s\S]*?[.!?](?=\s|$)/)?.[0] || text;
+
 export function openLuma(opts = {}) {
   if (!panel) panel = createPanel(opts);
   panel.show(opts);
@@ -149,7 +152,10 @@ function createPanel({ full = false, host = null } = {}) {
     const item = el(`div.luma-turn.is-${who}`, {}, node);
     if (meta) item.append(meta);
     log.append(item);
-    log.scrollTop = log.scrollHeight;
+    // .luma-body is what scrolls: bring the start of the newest turn into view, so a long reply (or the crisis
+    // lines) is read from its first line.
+    const body = log.parentElement;
+    if (body) body.scrollTop += item.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
     return item;
   }
   const youSaid = (text) => addTurn("you", el("p", { text }));
@@ -331,8 +337,8 @@ function createPanel({ full = false, host = null } = {}) {
     }
     const text = simpler
       ? {
-          en: it.answer.en.split(/(?<=[.!?])\s/)[0],
-          es: (it.answer.es || "").split(/(?<=[.!?])\s/)[0],
+          en: firstSentence(it.answer.en),
+          es: firstSentence(it.answer.es || ""),
         }
       : it.answer;
     state.last = {

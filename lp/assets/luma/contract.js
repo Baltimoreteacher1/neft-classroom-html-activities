@@ -140,7 +140,7 @@ export function validateAction(a, banks = {}) {
     case "go":
       return ROUTE_ALLOW.includes(a.route) ? { type: "go", route: a.route } : null;
     case "show":
-      return Object.hasOwn(TARGETS, a.target) ? { type: "show", target: a.target } : null;
+      return Object.prototype.hasOwnProperty.call(TARGETS, a.target) ? { type: "show", target: a.target } : null;
     case "canvas":
       return ID.test(a.lesson || "") && (!banks.lessons || banks.lessons.has(a.lesson))
         ? { type: "canvas", lesson: a.lesson }

@@ -132,7 +132,7 @@ function escapeLabel(value) {
 
 export function picSvg(id, label) {
   const safe = escapeLabel(label);
-  const inner = Object.hasOwn(PICS, id)
+  const inner = Object.prototype.hasOwnProperty.call(PICS, id)
     ? PICS[id]
     : `<rect x="6" y="6" width="84" height="84" rx="16" fill="${C.amberTint}" ${S}/><text x="48" y="54" text-anchor="middle" font-size="14" font-family="system-ui, sans-serif" fill="${C.navy}">${safe}</text>`;
   return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${safe}" class="luma-pic" focusable="false">${inner}</svg>`;
