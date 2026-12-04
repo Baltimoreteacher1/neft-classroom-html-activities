@@ -43,6 +43,9 @@ import { sentenceGymEnabled } from "./wl-sentence-gym.js";
 import { stopVoice } from "./wl-voice.js";
 import { TALK_STEPS, talkApplies } from "../../shared/bcpss/writing-talk.js";
 
+/** The first Writing Revolution sentence strategy (Because · But · So): where the unit-page TWR buttons land. */
+const TWR_STEP = "bbs";
+
 const STEPS = [
   {
     key: "audience",
@@ -391,6 +394,19 @@ function overview() {
         { type: "button", class: "st-btn st-btn--primary st-btn--lg", onclick: () => go(next.key) },
         isDone("audience") || isDone("notes") ? `Continue: ${next.title} →` : "Start writing →",
       ),
+      list.some((s) => s.key === TWR_STEP)
+        ? h(
+            "button",
+            {
+              type: "button",
+              class: "st-btn st-btn--lg wl-twr-btn",
+              "data-twr-button": "",
+              "aria-label": "TWR sentence strategies: Writing Revolution practice for this unit",
+              onclick: () => go(TWR_STEP),
+            },
+            "TWR sentence strategies →",
+          )
+        : null,
     ),
     lessonsCard(list),
     journey(),

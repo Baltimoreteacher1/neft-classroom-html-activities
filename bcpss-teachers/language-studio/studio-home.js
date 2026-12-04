@@ -841,6 +841,16 @@ function writingLab(app) {
         { class: "sh-wl__actions" },
         h("a", { class: "st-btn st-btn--primary st-btn--lg", href }, "Open Writing Lab →"),
         h(
+          "a",
+          {
+            class: "st-btn st-btn--lg sh-wl__twr",
+            "data-twr-button": "",
+            href: `${href}&step=bbs`,
+            "aria-label": `TWR sentence strategies: Writing Revolution practice for ${w.title}`,
+          },
+          "TWR sentence strategies →",
+        ),
+        h(
           "div",
           { class: "sh-wl__exports" },
           h(

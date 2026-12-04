@@ -275,6 +275,7 @@ function writingLabCard(detail, wida) {
         </div>
         <div class="stt-hero-actions">
           <a class="stt-launch" href="${href}">Open Writing Lab</a>
+          <a class="stt-launch stt-launch--twr" data-twr-button href="${href}&amp;step=bbs" aria-label="TWR sentence strategies: Writing Revolution practice for ${esc(w.title)}">TWR sentence strategies</a>
           ${assignBtn("Assign Writing Lab", { kind: "wl" })}
           <div class="stt-hero-exports">
             <a class="stt-print" href="${exportUrl(detail.unit.id, "writing", "html", wida)}" target="_blank" rel="noopener">Print</a>
