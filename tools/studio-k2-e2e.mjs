@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * K-2 starters in the Activity Studio, driven the way a teacher and a child drive them, in a real browser:
- *   Studio home shows the K-2 callout -> /activity-studio/k2 lists all 15 starters; grade and topic filters recount
+ *   Studio home shows the K-2 callout -> /activity-studio/k2 lists all 24 starters; grade and topic filters recount
  *   them -> for EVERY starter: "Use this activity" makes a draft (lineage k2-starters, Read aloud on, playful look)
  *   -> "Preview as student" runs the real player in its sandboxed frame -> the child completes every question with
  *   the controls a child uses (tap a picture, pick up a card and place it, move up/down, type or tap the word bank,
@@ -172,7 +172,7 @@ try {
   const cards = page.locator(".st-k2-card");
   await cards.first().waitFor();
   assert.equal(await cards.count(), K2_STARTERS.length);
-  assert.equal(K2_STARTERS.length, 15);
+  assert.equal(K2_STARTERS.length, 24);
   await shot(page, "02-k2-all");
   await axe(page, "K-2 page");
   for (const g of ["K", "1", "2"]) {
@@ -195,19 +195,49 @@ try {
   await shot(page, "03-k2-grade2-math");
   await page.locator('[data-filter="grade:all"]').click();
   await page.locator('[data-filter="topic:all"]').click();
-  assert.equal(await cards.count(), 15);
+  assert.equal(await cards.count(), K2_STARTERS.length);
   // keyboard: Tab reaches a filter and a Use button; Enter on a filter applies it
   await page.locator('[data-filter="grade:K"]').focus();
   await page.keyboard.press("Enter");
-  assert.equal(await cards.count(), 5);
+  assert.equal(await cards.count(), K2_STARTERS.filter((x) => x.grade === "K").length);
   await page.locator('[data-filter="grade:all"]').focus();
   await page.keyboard.press("Space");
-  assert.equal(await cards.count(), 15);
-  ok("K-2 page: 15 starters, grade/topic filters, keyboard, axe");
+  assert.equal(await cards.count(), K2_STARTERS.length);
+  ok("K-2 page: 24 starters, grade/topic filters, keyboard, axe");
+
+  // 2b. The early grades open the Studio on their own starters: K, 1 and 2-3 are not sent to the "grades 3-8" page.
+  for (const [band, grade] of [
+    ["K", "K"],
+    ["1", "1"],
+    ["2-3", "2"],
+  ]) {
+    await page.goto(`${base}${LAB}/activity-studio?grades=${band}`, { waitUntil: "networkidle" });
+    await page
+      .getByRole("heading", { name: "K-2 starter activities", level: 1 })
+      .waitFor({ timeout: 15000 });
+    assert.equal(await page.locator(".early-gate").count(), 0, `${band}: gate page shown`);
+    assert.equal(
+      await page.locator(`[data-filter="grade:${grade}"]`).getAttribute("aria-pressed"),
+      "true",
+      `${band}: grade ${grade} not preselected`,
+    );
+    assert.equal(
+      await page.locator(".st-k2-card").count(),
+      K2_STARTERS.filter((x) => x.grade === grade).length,
+      `${band}: starters`,
+    );
+    assert.equal(await page.locator("h1").count(), 1, `${band}: one h1`);
+    assert.ok((await page.locator(".st-kind").count()) >= 4, `${band}: build-your-own kinds`);
+  }
+  await shot(page, "03b-early-home");
+  await axe(page, "Early-band Studio home");
+  ok("K, 1 and 2-3 open the Studio on their own grade's starters");
 
   // 3. Every starter: copy it, preview it as a student, complete it.
   for (const [n, s] of K2_STARTERS.entries()) {
     await page.goto(`${base}${LAB}/activity-studio/k2`, { waitUntil: "networkidle" });
+    // an early band is remembered and opens the page on its own grade: show every grade
+    await page.locator('[data-filter="grade:all"]').click();
     await page.locator(`button[data-ref="${s.id}"]`).click();
     await page.getByRole("button", { name: "Preview as student" }).waitFor({ timeout: 15000 });
     const id = page.url().match(/activity-studio\/(s[a-f0-9]{10})/)?.[1];

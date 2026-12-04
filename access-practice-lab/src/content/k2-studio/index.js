@@ -6,13 +6,16 @@
 import { GRADE_1 } from "./grade-1.js";
 import { GRADE_2 } from "./grade-2.js";
 import { GRADE_K } from "./grade-k.js";
+import { MORE_1 } from "./more-1.js";
+import { MORE_2 } from "./more-2.js";
+import { MORE_K } from "./more-k.js";
 
 export { TOPICS } from "./parts.js";
 
 export const K2_GRADES = Object.freeze(["K", "1", "2"]);
 
 /** Every starter, kindergarten first; within a grade, phonics, then math, then oral language. */
-export const K2_STARTERS = Object.freeze([...GRADE_K, ...GRADE_1, ...GRADE_2]);
+export const K2_STARTERS = Object.freeze([...GRADE_K, ...MORE_K, ...GRADE_1, ...MORE_1, ...GRADE_2, ...MORE_2]);
 
 export const findStarter = (id) => K2_STARTERS.find((s) => s.id === id) || null;
 

@@ -59,6 +59,8 @@ export const EARLY_VIEWS = new Set([
   // Curiosity Practice Loop covers Kindergarten (Picture Discovery), Grades 1-2 (Discovery Adventures), Grades 3-5 (Investigation Studio), and Grades 6-8.
   "curiosity",
   "museum",
+  // Activity Studio is a builder for adults. K-2 starters lead its home for an early band (src/views/activity-studio.js).
+  "activity-studio",
 ]);
 
 /**

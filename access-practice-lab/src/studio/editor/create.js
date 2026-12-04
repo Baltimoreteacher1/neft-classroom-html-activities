@@ -147,6 +147,7 @@ export function chooseScreen({
   onPickLesson,
   context,
   drafts,
+  early = false,
 }) {
   const cards = KINDS.map((k) =>
     h(
@@ -159,7 +160,7 @@ export function chooseScreen({
   );
   return h(
     "section.st-choose",
-    welcome
+    welcome && !early
       ? h(
           "div.st-welcome",
           h(
@@ -176,7 +177,10 @@ export function chooseScreen({
           button(S("Got it", "Entendido"), onDismissWelcome, "small ghost"),
         )
       : null,
-    h("h1", { tabindex: "-1" }, S("What would you like to create?", "¿Qué le gustaría crear?")),
+    // On the early-grades home the K-2 starters carry the page's h1; this is the "make your own" half.
+    early
+      ? h("h2", S("Or build your own", "O cree la suya"))
+      : h("h1", { tabindex: "-1" }, S("What would you like to create?", "¿Qué le gustaría crear?")),
     h("div.st-kinds", cards),
     onBuilt ? startOptions({ S, onBuilt, onOpenMine, onPickLesson, context, drafts }) : null,
     h(

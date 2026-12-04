@@ -27,12 +27,12 @@ const keyOf = (q) =>
     blank: () => [...q.text.matchAll(/\[\[([^\]|]+)/g)].map((m) => m[1]),
   })[q.format]?.();
 
-test("catalogue: 15 starters, five per grade, every grade has phonics, math and oral language", () => {
-  assert.equal(K2_STARTERS.length, 15);
-  assert.equal(new Set(K2_STARTERS.map((s) => s.id)).size, 15);
+test("catalogue: 24 starters, eight per grade, every grade has phonics, math and oral language", () => {
+  assert.equal(K2_STARTERS.length, 24);
+  assert.equal(new Set(K2_STARTERS.map((s) => s.id)).size, 24);
   for (const g of K2_GRADES) {
     const mine = K2_STARTERS.filter((s) => s.grade === g);
-    assert.equal(mine.length, 5, `grade ${g}`);
+    assert.equal(mine.length, 8, `grade ${g}`);
     for (const t of Object.keys(TOPICS))
       assert.ok(
         mine.some((s) => s.topic === t),

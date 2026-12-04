@@ -36,10 +36,11 @@ export function k2Callout({ S, onGo }) {
 }
 
 /**
- * @param {{ S, onUse: (ref: string) => void, q?: {grade?: string, topic?: string}, content?: object }} opts
- * `content` is for tests; by default it is imported from src/content/k2-studio.
+ * @param {{ S, onUse: (ref: string) => void, q?: {grade?: string, topic?: string}, content?: object, note?: string }} opts
+ * `content` is for tests; by default it is imported from src/content/k2-studio. `note` is one extra line under the lede
+ * (the Studio home for Grades 2-3 uses it to say what a Grade 3 teacher can do).
  */
-export function k2Screen({ S, onUse, q = {}, content }) {
+export function k2Screen({ S, onUse, q = {}, content, note = "" }) {
   const root = h("section.st-k2", { "aria-labelledby": "st-k2-title" });
   const state = { data: null, grade: "", topic: "", error: false };
   const status = h("p.st-status", { role: "status", "aria-live": "polite" });
@@ -149,6 +150,7 @@ export function k2Screen({ S, onUse, q = {}, content }) {
           "Hechas para los más pequeños: un dibujo en cada opción, un botón Escuchar en cada pregunta, botones grandes y sin relojes. Elija una, cambie lo que quiera, luego revísela y compártala. El original no cambia.",
         ),
       ),
+      note ? h("p.st-k2-lede", note) : null,
       h(
         "div.st-k2-filters",
         filterGroup(

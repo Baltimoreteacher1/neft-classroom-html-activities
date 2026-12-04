@@ -216,7 +216,7 @@ export const LISTED = {
   "reading-path": 15,
   "newcomer-packs": 14,
   "quest-missions": 17,
-  "k2-starters": 15,
+  "k2-starters": 24,
   ...LISTED_C,
   ...(await listedA()),
 };

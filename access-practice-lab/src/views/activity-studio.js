@@ -4,6 +4,7 @@
 // The screens are built by src/studio/ (plain DOM, no innerHTML) and mounted after the shell renders; the lab only
 // supplies the route, the page frame, the language and the breadcrumb. Drafts live on this device and, if the teacher
 // saves to a class, in that class (src/studio/drafts.js).
+import { isEarlyBand } from "../bands.js";
 import { crumbsHTML } from "../components.js";
 import { applyHandoff, takeHandoff } from "../demand/handoff.js";
 import { i18nFor, langMode } from "../i18n.js";
@@ -21,6 +22,8 @@ import { BASE, html, storage } from "../util.js";
 
 const HOME = `${BASE}/activity-studio`;
 const GOTO = { mine: `${HOME}/mine`, new: `${HOME}/new`, customize: `${HOME}/customize`, k2: `${HOME}/k2`, edit: (id) => `${HOME}/${id}` };
+/** The grade an early band's Studio opens on: the starter filter and the new-activity header both start there. */
+const EARLY_GRADE = { K: "K", 1: "1", "2-3": "2" };
 const WELCOME_KEY = "accessPracticeLab:v1:studio-welcome";
 
 let current = null; // { destroy }
@@ -77,6 +80,8 @@ export async function mount(rootEl, ctx) {
   current?.destroy?.();
   current = null;
   const nav = (path) => ctx.navigate(path);
+  const early = isEarlyBand(ctx.band);
+  const earlyGrade = early ? EARLY_GRADE[ctx.band] || "" : "";
 
   if (ID_RE.test(id)) {
     const entry = getLocal(id);
@@ -104,7 +109,7 @@ export async function mount(rootEl, ctx) {
   }
   if (id === "customize") return mountCustomize(host, { S, q, nav });
   if (id === "k2") {
-    host.replaceChildren(k2Screen({ S, q, onUse: (ref) => nav(`${GOTO.customize}?family=k2-starters&ref=${encodeURIComponent(ref)}`) }));
+    host.replaceChildren(k2Screen({ S, q: { ...q, grade: q.grade || earlyGrade }, note: gradeThreeNote(S, ctx.band), onUse: (ref) => nav(`${GOTO.customize}?family=k2-starters&ref=${encodeURIComponent(ref)}`) }));
     host.querySelector("h1")?.focus();
     return;
   }
@@ -131,47 +136,65 @@ export async function mount(rootEl, ctx) {
   }
 
   // Create flow. A lesson page can open it with ?kind=&grade=&subject=&unit= and the choices are already made.
-  const sig = JSON.stringify([id, q.kind, q.unit, q.grade, q.subject, q.from]);
+  const sig = JSON.stringify([id, q.kind, q.unit, q.grade, q.subject, q.from, ctx.band]);
   // From the Language Demand Analyzer (?from=demand): the task, its word help and frames arrive once, ready to build.
-  if (!wizard || wizard.sig !== sig) wizard = { ...freshWizard(q, q.from === "demand" ? takeHandoff() : null), sig };
+  if (!wizard || wizard.sig !== sig) wizard = { ...freshWizard({ ...q, grade: q.grade || earlyGrade }, q.from === "demand" ? takeHandoff() : null), sig };
   wizard.ai = (await aiAvailable()) ? aiCall : null;
   const available = Boolean(wizard.ai);
 
   const redraw = () => {
-    host.replaceChildren(
-      wizard.kind
-        ? contentScreen({
-            S,
-            state: wizard,
-            redraw,
-            aiAvailable: available,
-            onBack: () => ((wizard.kind = ""), (wizard.needs = []), redraw()),
-            onCreate,
-          })
-        : chooseScreen({
-            S,
-            onPick: (k) => (
-              (wizard.kind = k),
-              (wizard.needs = []),
-              redraw(),
-              host.querySelector("h1")?.focus()
-            ),
-            onSample: () => nav(`${HOME}/sample`),
-            // describe it / my own material / recipes: each hands back a valid activity (see editor/create.js startOptions)
-            onBuilt: onCreate,
-            onOpenMine: () => nav(GOTO.mine),
-            onPickLesson: () => ((wizard.kind = "interactive"), (wizard.mode = "lesson"), (wizard.needs = []), redraw(), host.querySelector("h1")?.focus()),
-            context: { ...(wizard.context.grade ? { grade: wizard.context.grade } : {}), ...(wizard.context.subject ? { subject: wizard.context.subject } : {}) },
-            drafts: listLocal().slice(0, 30),
-            welcome: storage.get(WELCOME_KEY) !== "1",
-            onDismissWelcome: () => (storage.set(WELCOME_KEY, "1"), redraw()),
-          }),
+    const pickKind = (k) => (
+      (wizard.kind = k),
+      (wizard.needs = []),
+      redraw(),
+      host.querySelector("h1")?.focus()
     );
-    // K-2 starters lead the home page so a teacher of young children finds them first; customizing follows the kinds.
-    if (!wizard.kind) {
-      host.prepend(k2Callout({ S, onGo: () => nav(GOTO.k2) }));
-      host.append(customizeCallout({ S, onGo: () => nav(GOTO.customize) }));
+    const chooser = () =>
+      chooseScreen({
+        S,
+        onPick: pickKind,
+        onSample: () => nav(`${HOME}/sample`),
+        // describe it / my own material / recipes: each hands back a valid activity (see editor/create.js startOptions)
+        onBuilt: onCreate,
+        onOpenMine: () => nav(GOTO.mine),
+        onPickLesson: () => ((wizard.kind = "interactive"), (wizard.mode = "lesson"), (wizard.needs = []), redraw(), host.querySelector("h1")?.focus()),
+        context: { ...(wizard.context.grade ? { grade: wizard.context.grade } : {}), ...(wizard.context.subject ? { subject: wizard.context.subject } : {}) },
+        drafts: listLocal().slice(0, 30),
+        welcome: storage.get(WELCOME_KEY) !== "1",
+        onDismissWelcome: () => (storage.set(WELCOME_KEY, "1"), redraw()),
+        early,
+      });
+    if (wizard.kind) {
+      host.replaceChildren(
+        contentScreen({
+          S,
+          state: wizard,
+          redraw,
+          aiAvailable: available,
+          onBack: () => ((wizard.kind = ""), (wizard.needs = []), redraw()),
+          onCreate,
+        }),
+      );
+      return;
     }
+    // Early grades: the K-2 starters ARE the home page (grade already chosen from the band), then "build your own".
+    if (early) {
+      host.replaceChildren(
+        k2Screen({
+          S,
+          q: { grade: earlyGrade, topic: q.topic },
+          note: gradeThreeNote(S, ctx.band),
+          onUse: (ref) => nav(`${GOTO.customize}?family=k2-starters&ref=${encodeURIComponent(ref)}`),
+        }),
+        chooser(),
+        customizeCallout({ S, onGo: () => nav(GOTO.customize) }),
+      );
+      return;
+    }
+    host.replaceChildren(chooser());
+    // K-2 starters lead the home page so a teacher of young children finds them first; customizing follows the kinds.
+    host.prepend(k2Callout({ S, onGo: () => nav(GOTO.k2) }));
+    host.append(customizeCallout({ S, onGo: () => nav(GOTO.customize) }));
   };
   function onCreate(res) {
     const activity = {
@@ -239,6 +262,16 @@ async function mountCustomize(host, { S, q, nav }) {
   }
   host.replaceChildren(chooserScreen({ S, onScratch: scratch, onCustomize: (family, ref) => nav(`${GOTO.customize}?family=${encodeURIComponent(family)}&ref=${encodeURIComponent(ref)}`) }));
   host.querySelector("h1")?.focus();
+}
+
+/** Grades 2-3 share one band, but the starters stop at Grade 2: tell a Grade 3 teacher what to do. */
+function gradeThreeNote(S, band) {
+  return band === "2-3"
+    ? S(
+        "Teaching Grade 3? Start from a Grade 2 activity and change anything, or build your own below.",
+        "¿Enseña 3.er grado? Empiece con una actividad de 2.º grado y cambie lo que quiera, o cree la suya abajo.",
+      )
+    : "";
 }
 
 export function unmount() {
