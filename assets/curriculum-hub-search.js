@@ -18,6 +18,50 @@
   // (loaded via <script src="/curriculum/lesson-mstar-worksheets.js">; regenerate with `npm run generate-lesson-mstar-worksheet-map`)
   var LESSON_MSTAR_WORKSHEETS = window.LESSON_MSTAR_WORKSHEETS || {};
 
+  // Neft City Living School chapters (/living-school/) — one full simulation game
+  // per chapter, offered on the lesson whose skill the chapter exercises. Titles
+  // all start "Living School Game · Ch N" so searching "living school", "neft
+  // city" or "game" finds them and they sort together in a lesson's dropdown.
+  // Held by tools/validate-living-school-lessons.mjs (chapter exists, lesson
+  // exists, the /living-school/ landing page names the same lesson).
+  var LESSON_LIVING_SCHOOL = {
+    "2-8": [
+      {
+        text: "🏙️ Living School Game · Ch 1 Data Crisis (mean, median, mode, range)",
+        href: "/living-school/neft-city-data-crisis/",
+        isBonus: true,
+      },
+    ],
+    "2-10": [
+      {
+        text: "💧 Living School Game · Ch 2 Water Watch (mean vs. median, outliers)",
+        href: "/living-school/neft-city-water-watch/",
+        isBonus: true,
+      },
+    ],
+    "2-5": [
+      {
+        text: "📦 Living School Game · Ch 5 Two Neighborhoods (quartiles, IQR, box plots)",
+        href: "/living-school/neft-city-two-neighborhoods/",
+        isBonus: true,
+      },
+    ],
+    "3-8": [
+      {
+        text: "🌮 Living School Game · Ch 3 Food Truck Face-Off (unit rates, best value)",
+        href: "/living-school/neft-city-food-trucks/",
+        isBonus: true,
+      },
+    ],
+    "7-9": [
+      {
+        text: "🌊 Living School Game · Ch 4 Flood Grid (integers, coordinate plane)",
+        href: "/living-school/neft-city-flood-grid/",
+        isBonus: true,
+      },
+    ],
+  };
+
   // Specific lesson-to-projects mapping
   // Print-ready resources (paper game, color-by-number, word search,
   // MCAP packet) attached to each lesson card. Surfaced in the activity
@@ -3715,6 +3759,15 @@
         activities.push(bonus);
       }
 
+      // Living School game chapters — resolved like the other catalogues so the
+      // group1/group2 twins inherit the parent lesson's game.
+      var livingSchool = LESSON_LIVING_SCHOOL[lessonId] || LESSON_LIVING_SCHOOL[baseLessonId];
+      if (livingSchool) {
+        livingSchool.forEach(function (g) {
+          activities.push(g);
+        });
+      }
+
       // Family homework — interactive take-home practice per lesson.
       var familyHw = LESSON_FAMILY_HOMEWORK[lessonId] || LESSON_FAMILY_HOMEWORK[baseLessonId];
       if (familyHw) {
@@ -3801,6 +3854,11 @@
       }
       if (familyHw) {
         dataSearchLower += " " + familyHw.text.toLowerCase();
+      }
+      if (livingSchool) {
+        livingSchool.forEach(function (g) {
+          dataSearchLower += " " + g.text.toLowerCase() + " neft city";
+        });
       }
       projects.forEach(function (proj) {
         dataSearchLower += " " + proj.text.toLowerCase();
