@@ -291,7 +291,8 @@ test("record control: stops itself at the time limit", async () => {
     maxMs: 20,
   });
   click(dom.window.document.querySelector("[data-act='record']"));
-  for (let i = 0; i < 100 && w.state() !== "recorded"; i++) await new Promise((r) => setTimeout(r, 20));
+  for (let i = 0; i < 100 && w.state() !== "recorded"; i++)
+    await new Promise((r) => setTimeout(r, 20));
   assert.equal(w.state(), "recorded");
 });
 
