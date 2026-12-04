@@ -156,7 +156,6 @@ function footer() {
         ["/about/how-we-make-this/", "How we make this"],
         ["/about/privacy/", "Privacy", "footer.privacy"],
         ["/about/accessibility/", "Accessibility", "footer.accessibility"],
-        ["/about/#contact", "Contact", "footer.contact"],
       ])}
     </div>
     <p class="signals-line">${signalsToggle()} <a href="/about/privacy/#activity-counts" data-i18n="footer.counts">How activity is counted</a></p>
