@@ -7,7 +7,7 @@
 // site-guide-*.js data files.
 import { crumbsHTML } from "../components.js";
 import { i18nFor } from "../i18n.js";
-import { announce, BASE, html, icon, toHtml } from "../util.js";
+import { announce, BASE, ensureStylesheet, html, icon, toHtml } from "../util.js";
 import { ROUTES } from "./data.js";
 import {
   classroomSection,
@@ -98,6 +98,7 @@ const printButton = (I) =>
   </p>`;
 
 export async function render(ctx) {
+  await ensureStylesheet("site-guide.css");
   const I = i18nFor(ctx);
   const route = ctx.route;
   const asked = AUDIENCE_IDS.includes(route.audience) ? route.audience : "";

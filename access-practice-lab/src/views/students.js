@@ -244,6 +244,7 @@ function smartHTML(I, { pick, band, skill, support, pool }) {
 
 export async function render(ctx) {
   const I = i18nFor(ctx);
+  await ensureStylesheet("students.css");
   rememberAudience("student");
   const route = ctx.route || {};
   const asked = route.pick === "choose";

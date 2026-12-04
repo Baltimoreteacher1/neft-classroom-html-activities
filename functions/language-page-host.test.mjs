@@ -14,6 +14,7 @@
  */
 import { LP_SITEMAP } from "./_lib/lp-routes.js";
 import assert from "node:assert/strict";
+import { onRequest as routeAccessLab } from "./access-practice-lab/[[path]].js";
 import { readFileSync } from "node:fs";
 import {
   brandLabHtml,
@@ -556,6 +557,33 @@ await t("lab-host HTML asks the Workers runtime to compress it (no-transform sto
   // never a pre-compressed body: that would reach clients that sent `identity`
   const src = readFileSync(new URL("./_lib/language-page.js", import.meta.url), "utf8");
   assert.ok(!/encodeBody:\s*["']manual/.test(src) && !/CompressionStream/.test(src), "lab HTML must not be pre-compressed");
+});
+
+await t("dotted Math Literacy skill ids reach the app shell while real assets bypass it", async () => {
+  const calls = [];
+  const env = {
+    ASSETS: {
+      async fetch(request) {
+        const pathname = new URL(request.url).pathname;
+        calls.push(pathname);
+        return new Response(pathname.endsWith("app-shell") ? "shell" : "asset", {
+          status: 200,
+          headers: { "Content-Type": "application/octet-stream" },
+        });
+      },
+    },
+  };
+  const route = (pathname) =>
+    routeAccessLab({ request: new Request(`https://thelanguagepage.com${pathname}`), env });
+
+  const family = await route("/access-practice-lab/math-literacy/family/g6.equations");
+  assert.equal(await family.text(), "shell");
+  assert.equal(family.headers.get("Content-Type"), "text/html; charset=utf-8");
+  assert.equal(calls.pop(), "/access-practice-lab/app-shell");
+
+  const script = await route("/access-practice-lab/src/main.js");
+  assert.equal(await script.text(), "asset");
+  assert.equal(calls.pop(), "/access-practice-lab/src/main.js");
 });
 
 console.log(`language-page-host: ${passed} checks passed.`);

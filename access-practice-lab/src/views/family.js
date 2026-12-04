@@ -10,7 +10,7 @@
 // Old /family?skill=…&minutes=…&level=… links (teacher shares) open the planner's finder.
 import { i18nFor } from "../i18n.js";
 import { familyHubCardHTML } from "../pathways/family-card.js";
-import { html } from "../util.js";
+import { ensureStylesheet, html } from "../util.js";
 import * as help from "../family/help.js";
 import * as hub from "../family/hub.js";
 import { continueSectionHTML, companionPageFor } from "../family/journey-companion.js";
@@ -41,6 +41,7 @@ function pageFor(route) {
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("family.css");
   const I = i18nFor(ctx);
   const isHome = (ctx.route.id || "") === "";
   const companion = isHome ? await companionPageFor(ctx, I) : null;

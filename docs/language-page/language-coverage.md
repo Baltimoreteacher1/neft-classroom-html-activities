@@ -10,7 +10,7 @@ Text lives in its existing files (interface in `tools/lp/data/i18n.json`, direct
 
 | Corpus | Strings | Translated | Coverage | Stale | State |
 | --- | ---: | ---: | ---: | ---: | --- |
-| ui | 351 | 351 | 100% | 0 | draft-unreviewed: 351 |
+| ui | 360 | 360 | 100% | 0 | draft-unreviewed: 360 |
 | directions | 2008 | 2008 | 100% | 0 | draft-unreviewed: 2008 |
 | feedback | 5945 | 5945 | 100% | 0 | draft-unreviewed: 5945 |
 | glossary | 1005 | 992 | 98.7% | 0 | draft-unreviewed: 992 |

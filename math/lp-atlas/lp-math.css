@@ -47,6 +47,11 @@
   --lpm-step: 0 3px 0 rgba(23, 50, 77, 0.1);
   --lpm-radius: 12px;
 }
+
+/* The static ink palette is tuned for paper. Use the shared accessible text token in dark mode. */
+:root[data-lpm][data-a11y-theme="dark"] {
+  --lpm-ink-2: var(--a11y-muted);
+}
 :root[data-lpm][data-band="k2"] {
   --lpm-stroke: 3px;
   --lpm-tick: 12px;

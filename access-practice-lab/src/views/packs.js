@@ -1,4 +1,4 @@
-import { BASE, announce, html, storage } from "../util.js";
+import { BASE, announce, ensureStylesheet, html, storage } from "../util.js";
 import { i18nFor } from "../i18n.js";
 import { ACCESS_LAB_FLAGS } from "../lang/feature-flags.js";
 import { printSheet } from "../print-sheet.js";
@@ -152,6 +152,7 @@ export async function render(ctx) {
       return { title: pairText(pack.title, I.spanish), html: html`<article class="lp-newcomer-pack"><p class="eyebrow">${I.T("Newcomer resources", "Recursos para recién llegados")}</p><h1 tabindex="-1">${pairText(pack.title, I.spanish)}</h1><p class="fine">${I.T("Original material. Spanish has not had human review.", "Material original. El español aún no ha tenido revisión humana.")}</p>${extendedPackHTML(pack, I)}</article>` };
     } catch (error) { return { title: I.T("Newcomer pack", "Paquete para recién llegados"), html: html`<section class="panel" role="alert"><h1>${error.message}</h1></section>` }; }
   }
+  if (ctx.route.id === "survival-vocabulary") await ensureStylesheet("newcomer-vocabulary.css");
   try {
     const pack = await loadPack();
     const topic = pack.topics.find((t) => t.id === topicId) || pack.topics[0];

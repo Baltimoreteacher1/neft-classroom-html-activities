@@ -73,6 +73,7 @@ import {
   announce,
   asList,
   bandLabel,
+  ensureStylesheet,
   html,
   icon,
   raw,
@@ -762,6 +763,7 @@ function responseHeading(I, domain, type) {
 let I = makeI18n("en");
 
 export async function render(ctx) {
+  await ensureStylesheet("family.css");
   const generation = ++renderGeneration;
   I = i18nFor(ctx);
   intelCtx = ctx;

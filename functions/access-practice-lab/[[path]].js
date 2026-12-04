@@ -32,6 +32,10 @@ async function sha12(buffer) {
  */
 const BUNDLE_CHUNK = /^\/access-practice-lab\/js\/[\w-]+\.([0-9a-f]{12})\.js$/;
 
+// A dot alone does not make a route a file: Math Literacy skill ids such as
+// `g6.equations` are app routes. Keep actual file formats out of the shell.
+const STATIC_ASSET = /\.(?:css|docx|html|jpg|js|json|md|mjs|mp3|pdf|png|svg|txt|wasm|wav)$/i;
+
 async function withImmutableCaching(url, response) {
   const version = BUNDLE_CHUNK.exec(url.pathname)?.[1] ?? (url.searchParams.get("v") || "");
   if (!response.ok || !CONTENT_HASH.test(version) || !/\.(?:js|css)$/i.test(url.pathname))
@@ -62,10 +66,10 @@ export async function onRequest(context) {
     return Response.redirect(url, 308);
   }
 
-  // Static assets (have a file extension), the generated printable packets (under /printables/, real
+  // Static assets (known file extensions), the generated printable packets (under /printables/, real
   // .html/.docx files) and the video hub (/videos/, generated from data/studio-videos.json) bypass the SPA shell.
   if (
-    /\.[a-z0-9]+$/i.test(url.pathname) ||
+    STATIC_ASSET.test(url.pathname) ||
     url.pathname.startsWith("/access-practice-lab/printables/") ||
     url.pathname === "/access-practice-lab/videos" ||
     url.pathname.startsWith("/access-practice-lab/videos/") ||

@@ -357,7 +357,10 @@ async function networkRun(urls, interact) {
       errs.push(`${pg.url().replace(origin, "")} -> ${u}`);
   });
   for (const u of urls) {
-    await pg.goto(u, { waitUntil: "networkidle" });
+    // Observe from the first response: loading every route to networkidle can stall on streaming or
+    // slow same-origin resources. DOM and app startup still get a bounded window for deferred requests.
+    await pg.goto(u, { waitUntil: "commit" });
+    await pg.waitForLoadState("domcontentloaded", { timeout: 5000 }).catch(() => {});
     if (interact) await interact(pg, u);
   }
   await ctx.close();
