@@ -42,7 +42,7 @@ export const familyResourcesHero = () => ({
   scene: "scene-families",
 });
 
-function langBar(idPrefix) {
+export function langBar(idPrefix) {
   const modes = [
     { id: "en", label: "English" },
     { id: "es", label: "Español" },
@@ -163,6 +163,14 @@ export function familyResourcesPage(data) {
           <span class="fr-start-action">${bi("Browse family guides", "Ver las guías para familias")}</span>
         </span>
       </button>
+      <a class="fr-start-card fr-start-card--ai fr-start-card--wide" href="/access-guide/families/ai-help/">
+        <span class="fr-start-icon">${raw(icon("bulb", { cls: "fr-start-glyph" }))}</span>
+        <span class="fr-start-copy">
+          <strong>${bi("Supporting your student with AI", "Apoyar a su estudiante con IA")}</strong>
+          <span>${bi("A simple way to use AI for homework in any subject, with a ready-to-copy prompt and quick checks.", "Una forma sencilla de usar la IA con la tarea en cualquier materia, con un mensaje listo para copiar y revisiones rápidas.")}</span>
+          <span class="fr-start-action">${bi("See how it works", "Ver cómo funciona")}</span>
+        </span>
+      </a>
     </div>
   </section>
 

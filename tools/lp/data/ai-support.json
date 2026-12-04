@@ -1,0 +1,656 @@
+{
+  "$comment": "Content for /access-guide/families/ai-help/ (Supporting your student with AI). Every visible string is {en, es}. Spanish is a draft awaiting native-speaker review. Rendered by tools/lp/site/ai-support-page.mjs; behavior in lp/assets/ai-support.js. Subject-neutral on purpose: no grade, unit or curriculum text. Prompt templates use {student} {subject} {topic} {need} {reply} and are copied into an AI tool by the family; nothing here is sent anywhere by this site.",
+  "intro": {
+    "title": {
+      "en": "AI is a helper. Your student is still the learner.",
+      "es": "La IA es una ayuda. Su estudiante sigue siendo quien aprende."
+    },
+    "text": {
+      "en": "Tools like Gemini can explain an idea, show an example, or quiz your student in any subject. They can also be wrong. The goal is simple: use AI to learn, not to skip the thinking.",
+      "es": "Herramientas como Gemini pueden explicar una idea, mostrar un ejemplo o hacer preguntas de práctica en cualquier materia. También pueden equivocarse. La meta es sencilla: usar la IA para aprender, no para evitar pensar."
+    },
+    "routine": [
+      {
+        "icon": "search",
+        "title": {
+          "en": "Ask the goal",
+          "es": "Pregunte la meta"
+        },
+        "say": {
+          "en": "“What are you trying to learn?”",
+          "es": "«¿Qué estás tratando de aprender?»"
+        }
+      },
+      {
+        "icon": "bulb",
+        "title": {
+          "en": "Ask AI for help, not answers",
+          "es": "Pida ayuda a la IA, no respuestas"
+        },
+        "say": {
+          "en": "“Ask for a hint or an example.”",
+          "es": "«Pide una pista o un ejemplo.»"
+        }
+      },
+      {
+        "icon": "check",
+        "title": {
+          "en": "Student explains",
+          "es": "El estudiante explica"
+        },
+        "say": {
+          "en": "“Tell me what you understand now.”",
+          "es": "«Dime qué entiendes ahora.»"
+        }
+      }
+    ],
+    "goodTitle": {
+      "en": "Good ways to use AI",
+      "es": "Buenas formas de usar la IA"
+    },
+    "good": [
+      {
+        "en": "Understand the directions in simple words",
+        "es": "Entender las instrucciones con palabras sencillas"
+      },
+      {
+        "en": "Get a hint when stuck",
+        "es": "Recibir una pista cuando se atora"
+      },
+      {
+        "en": "See one similar example",
+        "es": "Ver un ejemplo parecido"
+      },
+      {
+        "en": "Practice with a short quiz",
+        "es": "Practicar con un cuestionario corto"
+      },
+      {
+        "en": "Get feedback on writing, in the student’s own voice",
+        "es": "Recibir comentarios sobre su escritura, con su propia voz"
+      },
+      {
+        "en": "Learn key words and hear them in another language",
+        "es": "Aprender palabras clave y oírlas en otro idioma"
+      }
+    ],
+    "notTitle": {
+      "en": "Not a good fit",
+      "es": "No es buena idea"
+    },
+    "not": [
+      {
+        "en": "Writing the final answer or the whole assignment",
+        "es": "Escribir la respuesta final o toda la tarea"
+      },
+      {
+        "en": "Turning in AI text as the student’s own work",
+        "es": "Entregar texto de la IA como trabajo propio"
+      },
+      {
+        "en": "Sharing names, passwords, addresses or photos",
+        "es": "Compartir nombres, contraseñas, direcciones o fotos"
+      }
+    ]
+  },
+  "builder": {
+    "title": {
+      "en": "Make a safe prompt in 30 seconds",
+      "es": "Cree un mensaje seguro en 30 segundos"
+    },
+    "text": {
+      "en": "Choose what fits. The prompt updates as you go. Then copy it into Gemini or any AI tool.",
+      "es": "Elija lo que corresponda. El mensaje se actualiza solo. Luego cópielo en Gemini o en cualquier herramienta de IA."
+    },
+    "gradeLabel": {
+      "en": "Your student’s grade",
+      "es": "Grado de su estudiante"
+    },
+    "grades": [
+      {
+        "value": "any",
+        "label": {
+          "en": "Not sure / prefer not to say",
+          "es": "No estoy seguro(a) / prefiero no decir"
+        },
+        "phrase": {
+          "en": "a student",
+          "es": "un estudiante"
+        }
+      },
+      {
+        "value": "k-1",
+        "label": {
+          "en": "Kindergarten – Grade 1",
+          "es": "Kínder – 1.º"
+        },
+        "phrase": {
+          "en": "a student in kindergarten or first grade",
+          "es": "un estudiante de kínder o primer grado"
+        }
+      },
+      {
+        "value": "2-3",
+        "label": {
+          "en": "Grades 2–3",
+          "es": "Grados 2.º–3.º"
+        },
+        "phrase": {
+          "en": "a student in second or third grade",
+          "es": "un estudiante de segundo o tercer grado"
+        }
+      },
+      {
+        "value": "4-5",
+        "label": {
+          "en": "Grades 4–5",
+          "es": "Grados 4.º–5.º"
+        },
+        "phrase": {
+          "en": "a student in fourth or fifth grade",
+          "es": "un estudiante de cuarto o quinto grado"
+        }
+      },
+      {
+        "value": "6-8",
+        "label": {
+          "en": "Grades 6–8",
+          "es": "Grados 6.º–8.º"
+        },
+        "phrase": {
+          "en": "a student in middle school (grades 6–8)",
+          "es": "un estudiante de secundaria (grados 6.º–8.º)"
+        }
+      }
+    ],
+    "subjectLabel": {
+      "en": "Subject",
+      "es": "Materia"
+    },
+    "subjects": [
+      {
+        "value": "ela",
+        "label": {
+          "en": "Reading and writing (ELA)",
+          "es": "Lectura y escritura (ELA)"
+        },
+        "phrase": {
+          "en": "reading and writing",
+          "es": "lectura y escritura"
+        }
+      },
+      {
+        "value": "math",
+        "label": {
+          "en": "Math",
+          "es": "Matemáticas"
+        },
+        "phrase": {
+          "en": "math",
+          "es": "matemáticas"
+        }
+      },
+      {
+        "value": "science",
+        "label": {
+          "en": "Science",
+          "es": "Ciencias"
+        },
+        "phrase": {
+          "en": "science",
+          "es": "ciencias"
+        }
+      },
+      {
+        "value": "social",
+        "label": {
+          "en": "Social studies / history",
+          "es": "Estudios sociales / historia"
+        },
+        "phrase": {
+          "en": "social studies",
+          "es": "estudios sociales"
+        }
+      },
+      {
+        "value": "esol",
+        "label": {
+          "en": "Learning English (ESOL)",
+          "es": "Aprender inglés (ESOL)"
+        },
+        "phrase": {
+          "en": "learning English",
+          "es": "aprender inglés"
+        }
+      },
+      {
+        "value": "other",
+        "label": {
+          "en": "Something else",
+          "es": "Otra materia"
+        },
+        "phrase": {
+          "en": "schoolwork",
+          "es": "tareas escolares"
+        }
+      }
+    ],
+    "topicLabel": {
+      "en": "Topic or assignment (optional)",
+      "es": "Tema o tarea (opcional)"
+    },
+    "topicPlaceholder": {
+      "en": "Example: a paragraph about the water cycle",
+      "es": "Ejemplo: un párrafo sobre el ciclo del agua"
+    },
+    "topicHint": {
+      "en": "Leave out names, passwords and addresses.",
+      "es": "No incluya nombres, contraseñas ni direcciones."
+    },
+    "needLabel": {
+      "en": "What does your student need?",
+      "es": "¿Qué necesita su estudiante?"
+    },
+    "needs": [
+      {
+        "value": "hint",
+        "label": {
+          "en": "A hint, not the answer",
+          "es": "Una pista, no la respuesta"
+        },
+        "phrase": {
+          "en": "get a hint without the final answer",
+          "es": "recibir una pista sin la respuesta final"
+        }
+      },
+      {
+        "value": "directions",
+        "label": {
+          "en": "Directions in simple words",
+          "es": "Instrucciones con palabras sencillas"
+        },
+        "phrase": {
+          "en": "understand the directions in simple words",
+          "es": "entender las instrucciones con palabras sencillas"
+        }
+      },
+      {
+        "value": "example",
+        "label": {
+          "en": "One similar example",
+          "es": "Un ejemplo parecido"
+        },
+        "phrase": {
+          "en": "see one similar example",
+          "es": "ver un ejemplo parecido"
+        }
+      },
+      {
+        "value": "quiz",
+        "label": {
+          "en": "A short practice quiz",
+          "es": "Un cuestionario corto de práctica"
+        },
+        "phrase": {
+          "en": "practice with a short quiz",
+          "es": "practicar con un cuestionario corto"
+        }
+      },
+      {
+        "value": "writing",
+        "label": {
+          "en": "Feedback on writing",
+          "es": "Comentarios sobre su escritura"
+        },
+        "phrase": {
+          "en": "get feedback on their writing while keeping their own voice",
+          "es": "recibir comentarios sobre su escritura manteniendo su propia voz"
+        }
+      },
+      {
+        "value": "words",
+        "label": {
+          "en": "Key words and what they mean",
+          "es": "Palabras clave y su significado"
+        },
+        "phrase": {
+          "en": "learn the key words and what they mean",
+          "es": "aprender las palabras clave y su significado"
+        }
+      },
+      {
+        "value": "check",
+        "label": {
+          "en": "Check their own thinking",
+          "es": "Revisar su propio razonamiento"
+        },
+        "phrase": {
+          "en": "check their own thinking",
+          "es": "revisar su propio razonamiento"
+        }
+      }
+    ],
+    "replyLabel": {
+      "en": "Language for the AI’s replies",
+      "es": "Idioma de las respuestas de la IA"
+    },
+    "replies": [
+      {
+        "value": "en",
+        "label": {
+          "en": "English",
+          "es": "Inglés"
+        },
+        "line": {
+          "en": "Reply in English.",
+          "es": ""
+        }
+      },
+      {
+        "value": "both",
+        "label": {
+          "en": "English and Spanish",
+          "es": "Inglés y español"
+        },
+        "line": {
+          "en": "Write each reply in English first, then in Spanish.",
+          "es": "Escribe cada respuesta primero en inglés y luego en español."
+        }
+      },
+      {
+        "value": "es",
+        "label": {
+          "en": "Spanish",
+          "es": "Español"
+        },
+        "line": {
+          "en": "",
+          "es": "Responde en español."
+        }
+      }
+    ],
+    "topicLine": {
+      "en": " The assignment is about: {topic}.",
+      "es": " La tarea trata de: {topic}."
+    },
+    "template": {
+      "en": "Act as a patient tutor for {student}. The subject is {subject}.{topic} My student wants to {need}.\n\nRules:\n1. Do not give the final answer or write the assignment.\n2. Ask one question at a time, starting with what my student already understands.\n3. Use short sentences and simple words.\n4. Give one hint, then one similar example (with different numbers or a different topic).\n5. When my student tries, give feedback and ask them to explain the idea in their own words.\n6. If facts matter, tell us which source to check (a textbook, class notes or a trusted website).\n{reply}\nI will stay with my student while they work.",
+      "es": "Actúa como un tutor paciente para {student}. La materia es {subject}.{topic} Mi estudiante quiere {need}.\n\nReglas:\n1. No des la respuesta final ni hagas la tarea.\n2. Haz una pregunta a la vez, empezando por lo que mi estudiante ya entiende.\n3. Usa oraciones cortas y palabras sencillas.\n4. Da una pista y luego un ejemplo parecido (con otros números u otro tema).\n5. Cuando mi estudiante lo intente, da comentarios y pídele que explique la idea con sus propias palabras.\n6. Si los datos importan, dinos qué fuente revisar (un libro de texto, los apuntes de clase o un sitio web confiable).\n{reply}\nMe quedaré con mi estudiante mientras trabaja."
+    },
+    "outputLabel": {
+      "en": "Your prompt",
+      "es": "Su mensaje"
+    },
+    "copyOpen": {
+      "en": "Copy and open Gemini",
+      "es": "Copiar y abrir Gemini"
+    },
+    "copyOnly": {
+      "en": "Copy prompt",
+      "es": "Copiar mensaje"
+    },
+    "others": {
+      "en": "Use another tool:",
+      "es": "Usar otra herramienta:"
+    },
+    "privacy": {
+      "en": "Never paste names, passwords, addresses, school IDs, photos, grades, or health or IEP details.",
+      "es": "Nunca pegue nombres, contraseñas, direcciones, números escolares, fotos, calificaciones ni datos de salud o de IEP."
+    },
+    "after": {
+      "en": "Gemini opens in a new tab. Paste with Ctrl+V (Command+V on Mac, or press and hold on a phone).",
+      "es": "Gemini se abre en otra pestaña. Pegue con Ctrl+V (Comando+V en Mac, o mantenga presionado en el teléfono)."
+    },
+    "tools": [
+      {
+        "id": "chatgpt",
+        "name": "ChatGPT",
+        "href": "https://chatgpt.com/"
+      },
+      {
+        "id": "copilot",
+        "name": "Copilot",
+        "href": "https://copilot.microsoft.com/"
+      }
+    ],
+    "gemini": {
+      "name": "Gemini",
+      "href": "https://gemini.google.com/app"
+    }
+  },
+  "checks": {
+    "title": {
+      "en": "While your student uses it: 3 quick checks",
+      "es": "Mientras su estudiante la usa: 3 revisiones rápidas"
+    },
+    "items": [
+      {
+        "icon": "house",
+        "title": {
+          "en": "Is it private?",
+          "es": "¿Es privado?"
+        },
+        "text": {
+          "en": "Before pasting anything, remove names, passwords, addresses, school IDs, photos and health details.",
+          "es": "Antes de pegar algo, quite nombres, contraseñas, direcciones, números escolares, fotos y datos de salud."
+        }
+      },
+      {
+        "icon": "link",
+        "title": {
+          "en": "Is it true?",
+          "es": "¿Es verdad?"
+        },
+        "text": {
+          "en": "AI can sound sure and still be wrong. Check important facts in the textbook, class notes, or with the teacher.",
+          "es": "La IA puede sonar segura y aun así equivocarse. Revise los datos importantes en el libro, los apuntes o con el maestro."
+        }
+      },
+      {
+        "icon": "ear",
+        "title": {
+          "en": "Can they explain it?",
+          "es": "¿Puede explicarlo?"
+        },
+        "text": {
+          "en": "Before anything is turned in, ask your student to explain it back in their own words.",
+          "es": "Antes de entregar algo, pida a su estudiante que lo explique con sus propias palabras."
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "title": {
+      "en": "When homework gets stressful",
+      "es": "Cuando la tarea se complica"
+    },
+    "rescue": [
+      {
+        "when": {
+          "en": "Your student says, “I don’t get it.”",
+          "es": "Su estudiante dice: «No entiendo»."
+        },
+        "say": {
+          "en": "“Ask AI for one easier example. Then you try the real one.”",
+          "es": "«Pide a la IA un ejemplo más fácil. Luego intentas el de verdad.»"
+        }
+      },
+      {
+        "when": {
+          "en": "Your student says, “AI gave me the answer.”",
+          "es": "Su estudiante dice: «La IA me dio la respuesta»."
+        },
+        "say": {
+          "en": "“Cover the answer. Explain the steps. Then try again.”",
+          "es": "«Tapa la respuesta. Explica los pasos. Luego inténtalo otra vez.»"
+        }
+      },
+      {
+        "when": {
+          "en": "The writing sounds too polished.",
+          "es": "El texto suena demasiado pulido."
+        },
+        "say": {
+          "en": "“Read it out loud. Which parts are really yours?”",
+          "es": "«Léelo en voz alta. ¿Qué partes son realmente tuyas?»"
+        }
+      }
+    ],
+    "quickTitle": {
+      "en": "Four sentences to keep handy",
+      "es": "Cuatro frases para tener a mano"
+    },
+    "quick": [
+      {
+        "label": {
+          "en": "Start",
+          "es": "Empezar"
+        },
+        "say": {
+          "en": "“Show me the assignment. What do you understand?”",
+          "es": "«Muéstrame la tarea. ¿Qué entiendes?»"
+        }
+      },
+      {
+        "label": {
+          "en": "Boundary",
+          "es": "Límite"
+        },
+        "say": {
+          "en": "“Ask for a hint, not the answer.”",
+          "es": "«Pide una pista, no la respuesta.»"
+        }
+      },
+      {
+        "label": {
+          "en": "Check",
+          "es": "Revisar"
+        },
+        "say": {
+          "en": "“Explain it in your words before you submit.”",
+          "es": "«Explícalo con tus palabras antes de entregar.»"
+        }
+      },
+      {
+        "label": {
+          "en": "Privacy",
+          "es": "Privacidad"
+        },
+        "say": {
+          "en": "“Remove names, passwords and addresses first.”",
+          "es": "«Primero quita nombres, contraseñas y direcciones.»"
+        }
+      }
+    ]
+  },
+  "agreement": {
+    "title": {
+      "en": "Make a family AI agreement",
+      "es": "Haga un acuerdo familiar sobre la IA"
+    },
+    "text": {
+      "en": "Check what fits your home. Copy or print it and keep it where your student does homework.",
+      "es": "Marque lo que funcione en su casa. Cópielo o imprímalo y téngalo donde su estudiante hace la tarea."
+    },
+    "items": [
+      {
+        "en": "We use AI for hints, examples, feedback and practice.",
+        "es": "Usamos la IA para pistas, ejemplos, comentarios y práctica."
+      },
+      {
+        "en": "We do not turn in AI work as our own thinking.",
+        "es": "No entregamos trabajo de la IA como si fuera nuestro pensamiento."
+      },
+      {
+        "en": "We keep personal information out of AI tools.",
+        "es": "No ponemos información personal en las herramientas de IA."
+      },
+      {
+        "en": "We check important facts with trusted sources.",
+        "es": "Revisamos los datos importantes con fuentes confiables."
+      },
+      {
+        "en": "We ask an adult before using AI for sensitive topics.",
+        "es": "Pedimos ayuda a un adulto antes de usar la IA con temas delicados."
+      },
+      {
+        "en": "We keep the student’s voice in final work.",
+        "es": "Mantenemos la voz del estudiante en el trabajo final."
+      }
+    ],
+    "closing": {
+      "en": "Before turning in work, our student can explain it in their own words.",
+      "es": "Antes de entregar el trabajo, nuestro estudiante puede explicarlo con sus propias palabras."
+    },
+    "heading": {
+      "en": "Our family AI agreement",
+      "es": "Nuestro acuerdo familiar sobre la IA"
+    },
+    "copy": {
+      "en": "Copy agreement",
+      "es": "Copiar acuerdo"
+    },
+    "print": {
+      "en": "Print agreement",
+      "es": "Imprimir acuerdo"
+    }
+  },
+  "goodToKnow": {
+    "title": {
+      "en": "Good to know",
+      "es": "Es bueno saber"
+    },
+    "items": [
+      {
+        "en": "AI tools set their own age rules. Read them before your student uses one, and sit with younger children while they do.",
+        "es": "Cada herramienta de IA tiene sus propias reglas de edad. Léalas antes de que su estudiante la use y acompañe a los más pequeños mientras la usan."
+      },
+      {
+        "en": "The prompt works in Gemini, ChatGPT, Copilot and most other AI tools. Free tools change often.",
+        "es": "El mensaje funciona en Gemini, ChatGPT, Copilot y en la mayoría de las herramientas de IA. Las herramientas gratuitas cambian con frecuencia."
+      },
+      {
+        "en": "This page does not send what you choose or type anywhere. The prompt stays on your device until you paste it.",
+        "es": "Esta página no envía a ningún lado lo que usted elige o escribe. El mensaje se queda en su dispositivo hasta que usted lo pega."
+      },
+      {
+        "en": "If a teacher gives different rules for AI, follow the teacher’s rules.",
+        "es": "Si el maestro da reglas distintas sobre la IA, siga las reglas del maestro."
+      }
+    ],
+    "moreTitle": {
+      "en": "More guides for families",
+      "es": "Más guías para familias"
+    },
+    "more": [
+      {
+        "name": "Google AI Literacy",
+        "href": "https://ai.google/literacy/",
+        "text": {
+          "en": "Family, student and educator resources for using AI safely.",
+          "es": "Recursos para familias, estudiantes y educadores sobre el uso seguro de la IA."
+        }
+      },
+      {
+        "name": "Common Sense Media",
+        "href": "https://www.commonsensemedia.org/articles/parents-ultimate-guide-to-generative-ai",
+        "text": {
+          "en": "A plain-language guide to talking with kids about generative AI.",
+          "es": "Una guía clara para hablar con los niños sobre la IA generativa."
+        }
+      },
+      {
+        "name": "Understood",
+        "href": "https://www.understood.org/en/articles/ai-responsible-use-students",
+        "text": {
+          "en": "Guardrails for students: privacy, bias and checking AI output.",
+          "es": "Pautas para estudiantes: privacidad, sesgo y cómo revisar lo que dice la IA."
+        }
+      }
+    ],
+    "opensNew": {
+      "en": "opens in a new tab",
+      "es": "se abre en otra pestaña"
+    }
+  }
+}

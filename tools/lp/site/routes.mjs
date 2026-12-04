@@ -18,6 +18,7 @@ import { AREAS } from "./data.mjs";
 import { earlyHero, earlyPage } from "./early.mjs";
 import { editorial, editorialHero } from "./editorial.mjs";
 import { conferenceGuideHero, conferenceGuidePage } from "./conference-page.mjs";
+import { aiSupportClientData, aiSupportHero, aiSupportPage } from "./ai-support-page.mjs";
 import { familyResourcesHero, familyResourcesPage } from "./family-resources.mjs";
 import {
   about,
@@ -568,6 +569,34 @@ export function renderAll(data, assets) {
     t: "Family–Teacher Conference Kit",
     u: "/access-guide/families/conference-guide/",
     d: "Pictures, questions for the teacher, grade-level questions to talk through with your child, and a plan to bring to a conference. Phone, PDF, or Word.",
+  });
+
+  add({
+    path: "/access-guide/families/ai-help/",
+    title: "Supporting your student with AI · Apoyar a su estudiante con IA",
+    description:
+      "How families can use AI like Gemini to help with homework in any subject without it doing the thinking: a simple rule, a copy-and-paste prompt builder, three quick checks, and a family agreement. English and Spanish. Private on your device.",
+    navKey: "guide",
+    crumbs: [
+      crumb("ACCESS Guide", "/access-guide/"),
+      crumb("For families", "/access-guide/families/"),
+      { label: "Family Resources", href: "/access-guide/families/resources/", i18n: "fr.crumb" },
+      {
+        label: "Supporting your student with AI",
+        href: "/access-guide/families/ai-help/",
+        i18n: "fr.ai.crumb",
+      },
+    ],
+    hero: aiSupportHero(),
+    body: aiSupportPage(data.aiSupport),
+    data: { "ai-data": aiSupportClientData(data.aiSupport) },
+    scripts: ["/lp/assets/family-resources.js", "/lp/assets/ai-support.js"],
+  });
+  searchIndex.push({
+    k: "guide",
+    t: "Supporting your student with AI",
+    u: "/access-guide/families/ai-help/",
+    d: "A simple, any-subject guide for families: how to use AI like Gemini for homework help, a prompt builder, three quick checks, and a family agreement.",
   });
 
   // About

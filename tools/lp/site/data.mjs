@@ -67,6 +67,7 @@ export function loadData(root) {
   const familyResources = readJson(path.join(base, "family-resources.json"));
   const conferenceKit = readJson(path.join(base, "conference-kit.json"));
   const familyToolkits = readJson(path.join(base, "family-toolkits.json"));
+  const aiSupport = readJson(path.join(base, "ai-support.json"));
   return {
     i18n,
     languages,
@@ -78,6 +79,7 @@ export function loadData(root) {
     familyResources,
     conferenceKit,
     familyToolkits,
+    aiSupport,
     pictures: loadTermPictures(root),
   };
 }
