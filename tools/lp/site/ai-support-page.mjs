@@ -5,7 +5,7 @@
 // AI tool they choose. Language switching reuses the Family Resources bilingual view (family-resources.js).
 import { langBar } from "./family-resources.mjs";
 import { icon } from "./icons.mjs";
-import { html, raw } from "./util.mjs";
+import { hashFile, html, raw } from "./util.mjs";
 
 const bi = (o) =>
   html`<span class="fr-bi"><span class="fr-en" lang="en">${o.en}</span><span class="fr-es" lang="es">${o.es}</span></span>`;
@@ -171,9 +171,13 @@ export const aiSupportClientData = (d) => ({
   },
 });
 
+// Page styles load only on this page (like family-pathways.css), so site.css, which every page waits for, stays small.
+const cssHash = () => hashFile(new URL("../../../lp/assets/ai-support.css", import.meta.url));
+
 export const aiSupportPage = (
   d,
-) => html`<div class="wrap at-main fr-root ai-root" data-fr-page="ai" data-fr-view="en" data-fr-active-grade="k-1">
+) => html`<link rel="stylesheet" href="/lp/assets/ai-support.css?v=${cssHash()}">
+<div class="wrap at-main fr-root ai-root" data-fr-page="ai" data-fr-view="en" data-fr-active-grade="k-1">
   <div class="ai-lang no-print">${langBar("ai")}</div>
   ${intro(d.intro)}
   ${builder(d.builder)}
