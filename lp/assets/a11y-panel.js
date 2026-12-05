@@ -10,6 +10,17 @@
   var root = document.documentElement;
   var dialog = null;
   var opener = null;
+  // The registry default decides whether the low-data switch is offered (kill switch). Read from the committed file,
+  // never over the network. If the flag is off, any saved low-data choice is cleared so nothing stays stuck on.
+  var lowDataAllowed = true;
+  import("/shared/flags/index.js")
+    .then(function (m) {
+      if (m.isEnabled("low_data_mode", { env: "production", trustedIds: false })) return;
+      lowDataAllowed = false;
+      A.set({ lowData: false });
+      if (dialog && dialog.open) render();
+    })
+    .catch(function () {});
 
   var T = {
     title: ["Display and reading", "Pantalla y lectura"],
@@ -40,6 +51,17 @@
       "Your device already asks for less motion.",
       "Tu dispositivo ya pide menos movimiento.",
     ],
+    lowData: ["Low-data mode", "Modo de pocos datos"],
+    lowDataHint: [
+      "Skips decorative pictures and motion, and loads audio only when you tap play. Saves mobile data.",
+      "Omite imágenes decorativas y movimiento, y carga el audio solo cuando tocas reproducir. Ahorra datos móviles.",
+    ],
+    lowDataDevice: [
+      "Your device is asking to save data, so this is on. Turn it off here to see all pictures.",
+      "Tu dispositivo pide ahorrar datos, así que está activado. Desactívalo aquí para ver todas las imágenes.",
+    ],
+    lowDataOn: ["Low-data mode on", "Modo de pocos datos activado"],
+    lowDataOff: ["Low-data mode off", "Modo de pocos datos desactivado"],
     ruler: ["Reading ruler", "Regla de lectura"],
     rulerHint: [
       "Dims everything except the line you are reading.",
@@ -239,6 +261,14 @@
         r.reduceMotion,
         device,
       ) +
+      (lowDataAllowed
+        ? sw(
+            "lowData",
+            "lowData",
+            r.lowData && !p.lowData ? t("lowDataDevice") : t("lowDataHint"),
+            r.lowData,
+          )
+        : "") +
       sw("ruler", "ruler", t("rulerHint"), p.ruler) +
       sw("tap", "tap", t("tapHint"), p.tap) +
       "</div>" +
@@ -337,6 +367,7 @@
       var el = e.target;
       if (!el.name) return;
       var value = el.type === "checkbox" ? el.checked : el.value;
+      if (el.name === "lowData") announce(t(value ? "lowDataOn" : "lowDataOff"));
       A.set(
         (function (o) {
           o[el.name] = value;

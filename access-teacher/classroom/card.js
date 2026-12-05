@@ -12,6 +12,7 @@ import {
   gradeInfo,
   studentLink,
 } from "./frames.js";
+import { cardsPerSheet, startCardModel, startSheetHTML } from "./start-card.js";
 
 const KEY = "accessTeacher:v1:classroomLesson";
 const $ = (sel) => document.querySelector(sel);
@@ -110,6 +111,55 @@ function wordCardsHTML(words, topic) {
     .join("");
 }
 
+// The QR encoder is a small module on this site; it loads in the background so the page never waits for it. If it
+// cannot load, the start cards still print with the typed web address.
+let qr = null;
+import("../../shared/qr/qr-code.mjs")
+  .then((m) => {
+    qr = m;
+    renderStart();
+  })
+  .catch(() => renderStart());
+
+// Kill switch (shared/flags/registry.js, student_start_card): off hides the section and its jump link.
+import("../../shared/flags/page-flag.js")
+  .then(({ pageFlag }) => pageFlag("student_start_card"))
+  .then((on) => {
+    if (on !== false) return;
+    $("#kitStart")?.setAttribute("hidden", "");
+    $('a[href="#kitStart"]')?.setAttribute("hidden", "");
+  })
+  .catch(() => {});
+
+function renderStart() {
+  const note = $("#lcStartNote");
+  const sheet = $("#lcStartSheet");
+  const model = startCardModel({
+    grade: state.grade,
+    use: state.use,
+    topic: state.topic,
+    origin: location.origin,
+    maxBytes: qr?.MAX_BYTES,
+  });
+  if (!model.ok) {
+    sheet.replaceChildren();
+    note.textContent =
+      model.error === "origin"
+        ? "Open this page from the website (not from a saved file) to make start cards."
+        : "Choose a grade and a language use to make start cards.";
+    return;
+  }
+  const svg = qr && model.qrFits ? qr.qrSvg(model.url, { px: 144, label: `QR code that opens ${model.url}` }) : "";
+  sheet.dataset.cards = String(cardsPerSheet(state.spanish));
+  sheet.replaceChildren();
+  sheet.insertAdjacentHTML("beforeend", startSheetHTML(model, { qr: svg, spanish: state.spanish }));
+  note.textContent = !model.qrFits
+    ? "This web address is too long for a QR code, so the cards print the typed address only."
+    : qr
+      ? ""
+      : "Loading the QR code. The cards print with the typed address if it does not load.";
+}
+
 function render() {
   const info = gradeInfo(state.grade);
   const card = buildCard({ use: state.use, band: info.band, topic: state.topic, words: state.words });
@@ -125,6 +175,7 @@ function render() {
   $("#lcPracticeLine").textContent = info.early
     ? `Opens picture-first English practice for ${gradeName(state.grade).toLowerCase()} students.`
     : `Opens English practice for ${gradeName(state.grade).toLowerCase()} at ${skill}, the skill that fits “${card.useName[0]}”. Students choose how much help they want.`;
+  renderStart();
   write(state);
 }
 

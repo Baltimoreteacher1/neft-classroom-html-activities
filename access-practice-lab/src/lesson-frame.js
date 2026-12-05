@@ -342,7 +342,7 @@ export function reflectionHTML(I, { mode, picked = "" }) {
 
 /**
  * The next best step, chosen from what just happened (never a level, score or prediction).
- * Needs: ok, supportUsed, mode, nextHref, independentHref, roomHref, hasLearn.
+ * Needs: ok, supportUsed, mode, nextHref, independentHref, roomHref, hasLearn. Optional: fade (practice-fade.js).
  */
 export function nextStepHTML(I, n) {
   let title;
@@ -379,6 +379,20 @@ export function nextStepHTML(I, n) {
     actions.push(
       html`<a class="btn" href="${n.nextHref}">${I.T("Next with help", "Siguiente con ayuda")}</a>`,
     );
+  } else if (n.fade && n.mode === "supported" && n.nextHref && n.independentHref) {
+    // The scaffold fade offer (practice-fade.js): an invitation to try the next one with help closed, never automatic,
+    // never a label. Help is one switch away on the next page. ES-REVIEW: machine-assisted Spanish, no native review.
+    title = I.T("Try the next one with help closed?", "¿Probamos la siguiente con la ayuda cerrada?");
+    body = I.T(
+      "You finished your last few activities here without opening help. If you like, the next one opens with help closed. You can turn help back on any time with Learn with help.",
+      "Terminaste tus últimas actividades aquí sin abrir la ayuda. Si quieres, la siguiente se abre con la ayuda cerrada. Puedes volver a activar la ayuda cuando quieras con Aprender con ayuda.",
+    );
+    actions.push(
+      html`<a class="btn btn-primary" href="${n.independentHref}"
+        >${I.T("Next: help closed", "Siguiente: ayuda cerrada")} ${icon("arrow-right")}</a
+      >`,
+    );
+    actions.push(html`<a class="btn" href="${n.nextHref}">${I.T("Next with help", "Siguiente con ayuda")}</a>`);
   } else {
     title = n.nextHref
       ? I.T("Keep going", "Sigue adelante")

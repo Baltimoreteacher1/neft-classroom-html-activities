@@ -6,6 +6,7 @@
 // Storage: one key, `lp:a11y`, {"v":1, ...explicit choices}. Device only; never sent anywhere. A key is stored only
 // after the person changes it, so a choice the person never made keeps following the device (reduced motion,
 // more contrast). Anything missing or invalid falls back to the default, so stale data cannot break a page.
+// lowData (data saver) follows navigator.connection.saveData until the person chooses.
 // Public API: window.lpA11y = { get, resolved, set, reset, subscribe, openPanel, loadExtras, loadStyles, SCHEMA };
 // a11y-extras.js adds speak, speakChunks, stopSpeaking, toggleReadPage, isReading; a11y-panel.js adds showPanel.
 (function () {
@@ -20,6 +21,7 @@
     reduceMotion: { bool: true, def: false },
     ruler: { bool: true, def: false },
     tap: { bool: true, def: false },
+    lowData: { bool: true, def: false },
     rate: { min: 0.6, max: 1.4, step: 0.05, def: 0.9 },
     voice: { text: true, def: "" },
     voiceEs: { text: true, def: "" },
@@ -171,9 +173,14 @@
     for (var k in SCHEMA) out[k] = k in stored ? stored[k] : SCHEMA[k].def;
     return out;
   }
-  /** What is applied: the device's own reduced-motion and contrast requests fill in what the person has not chosen. */
+  function saveData() {
+    var c = window.navigator && window.navigator.connection;
+    return !!(c && c.saveData === true);
+  }
+  /** What is applied: the device's own reduced-motion, contrast and data-saver requests fill in what the person has not chosen. */
   function resolved() {
     var out = get();
+    if (!("lowData" in stored) && saveData()) out.lowData = true;
     if (!("reduceMotion" in stored) && media("(prefers-reduced-motion: reduce)"))
       out.reduceMotion = true;
     if (
@@ -195,10 +202,12 @@
     if (p.reduceMotion) root.setAttribute("data-a11y-motion", "reduce");
     root.toggleAttribute("data-a11y-ruler", p.ruler);
     root.toggleAttribute("data-a11y-tap", p.tap);
+    root.toggleAttribute("data-a11y-lowdata", p.lowData);
     if (p.ruler || p.tap) extras();
+    if (p.lowData && base) load("a11y-lowdata").catch(function () {});
   }
   var loading = {};
-  /** Load a sibling script once ("a11y-extras" or "a11y-panel"). */
+  /** Load a sibling script once ("a11y-extras", "a11y-panel" or "a11y-lowdata"). */
   function load(name) {
     if (!loading[name])
       loading[name] = new Promise(function (resolve, reject) {
@@ -288,6 +297,11 @@
   };
 
   // The device can change while a page is open, and another tab can save a choice.
+  var conn = window.navigator && window.navigator.connection;
+  if (conn && conn.addEventListener)
+    conn.addEventListener("change", function () {
+      if (!("lowData" in stored)) (apply(), emit(["lowData"]));
+    });
   window.addEventListener("storage", function (e) {
     if (e.key !== KEY) return;
     stored = read();

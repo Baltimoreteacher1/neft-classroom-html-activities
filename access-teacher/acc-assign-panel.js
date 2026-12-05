@@ -155,5 +155,13 @@ export async function mountAssignPanel(root, doc = document) {
       savedList());
   }
   draw();
+  // "Assign to class" on a Hub card or Find Resources result queues an id on this device; show it without a reload.
+  doc.addEventListener("th:assign-queued", () => {
+    try {
+      const list = JSON.parse(localStorage.getItem("accessTeacher:v1:pendingAssign") || "[]");
+      pendingAssignIds = [...new Set([...(Array.isArray(list) ? list : []), ...urlAssignIds])];
+    } catch {}
+    draw();
+  });
   new I18nEngine({ root: root.closest("section") || root }).start();
 }

@@ -30,6 +30,9 @@ export const profilePages = (root) =>
   [
     "access-practice-lab",
     "access-teacher",
+    "access-expedition",
+    "access-family-expedition",
+    "access-family-tour",
     "bcpss-teachers",
     "family/bcpss",
     "learning-studios",

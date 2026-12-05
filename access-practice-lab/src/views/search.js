@@ -31,10 +31,13 @@ import {
 } from "../finder/facets.js";
 import { parseGrades } from "../finder/intent.js";
 import { readSaved, toggleSaved } from "../finder/saved.js";
+import { readAudience } from "../audience.js";
+import { pageFlag } from "../../../shared/flags/page-flag.js";
+import { assignHubUrl, assignMessage, assignableId, queueAssignment, shareText, studentLink } from "../class/share-link.js";
 import { i18nFor } from "../i18n.js";
 import { norm, queryWords, search } from "../lang/site-search.js";
 import { loadSearch } from "../search-data.js";
-import { BASE, announce, bandLabel, html, icon, toHtml } from "../util.js";
+import { BASE, announce, bandLabel, html, icon, storage, toHtml } from "../util.js";
 import { bandLabelEs } from "../bands.js";
 
 const PAGE = 20;
@@ -294,6 +297,14 @@ function mathBridgeHTML(I) {
   </p>`;
 }
 
+// Copy student link / Assign to class are on unless the share_assign_links flag is switched off (the registry default
+// until /api/flags answers, so the buttons never flip because the network did).
+let shareOn = true;
+pageFlag("share_assign_links").then((on) => {
+  shareOn = on;
+});
+const shareContext = () => ({ origin: location.origin, teacher: readAudience() === "teacher", enabled: shareOn });
+
 function resultsHTML(I, r, band) {
   if (r.mode === "home") return homeHTML(I, band);
   if (!r.results.length) return html`${savedMiniHTML(I)}${activeHTML(I)}${mathBridgeHTML(I)}${emptyHTML(I, band)}`;
@@ -303,7 +314,7 @@ function resultsHTML(I, r, band) {
   const saved = new Set(readSaved().map((s) => s.id));
   return html`${savedMiniHTML(I)}${activeHTML(I)}${mathBridgeHTML(I)}
     <ul class="fx-cards">
-      ${list.map((x, n) => resultCard(I, x, n, band, qw, saved))}
+      ${list.map((x, n) => resultCard(I, x, n, band, qw, saved, shareContext()))}
     </ul>
     ${
       r.results.length > shown
@@ -478,13 +489,31 @@ function setFilter(ctx, facet, value) {
   refresh(ctx, { focusFilter: [facet, value] });
 }
 
-async function copyLink(I, href) {
-  const url = new URL(href, location.origin).href;
+async function copyLink(I, href, student = false) {
+  const lang = I.spanish ? "es" : "en";
+  // A student link is checked first: another site, a script URL or a teacher-only page is never copied as one.
+  const url = student ? studentLink(href, location.origin) : new URL(href, location.origin).href;
+  if (!url) return announce(shareText("noLink", lang));
   try {
     await navigator.clipboard.writeText(url);
-    announce(I.S("Link copied.", "Enlace copiado."), { tone: "success" });
+    announce(student ? shareText("copied", lang) : I.S("Link copied.", "Enlace copiado."), { tone: "success" });
   } catch {
-    announce(I.S(`Copy this link: ${url}`, `Copia este enlace: ${url}`));
+    announce(student ? `${shareText("copyFailed", lang)}${url}` : I.S(`Copy this link: ${url}`, `Copia este enlace: ${url}`));
+  }
+}
+
+/** "Assign to class": queue the lab activity for the Teacher Hub's assignment builder, which reuses its existing link flow. */
+function assignToClass(I, docId, button) {
+  const lang = I.spanish ? "es" : "en";
+  const id = assignableId(byId.get(docId) || { id: docId });
+  const result = queueAssignment(id, storage);
+  announce(assignMessage(result, lang), { tone: result.ok ? "success" : "info" });
+  if (result.ok) {
+    const status = button.closest(".fx-actions")?.querySelector("[data-fx-assign-link]");
+    if (status) {
+      status.href = assignHubUrl(result.ids);
+      status.hidden = false;
+    }
   }
 }
 
@@ -518,7 +547,12 @@ export function onClick(e, ctx) {
   }
   const copy = e.target.closest("[data-fx-copy]");
   if (copy) {
-    copyLink(I, copy.dataset.fxCopy);
+    copyLink(I, copy.dataset.fxCopy, copy.hasAttribute("data-fx-student"));
+    return true;
+  }
+  const assign = e.target.closest("[data-fx-assign]");
+  if (assign) {
+    assignToClass(I, assign.dataset.fxAssign, assign);
     return true;
   }
   const save = e.target.closest("[data-fx-save]");

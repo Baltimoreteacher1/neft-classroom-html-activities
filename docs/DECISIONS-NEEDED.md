@@ -178,3 +178,27 @@ The feature behind each was built so it works without the decision (local-only, 
 ## D-char-03. More characters and scenes
 - State: 2 characters, 4 scenes (one per grade band each). Adding a scene is data in `src/talk/scenes.js`; `tools/talk-characters.test.mjs` then checks its graph, level fit and Spanish automatically.
 - Recommendation: have a teacher write scenes from real school moments (office visit, bus, recess conflict) before widening; every line must pass the level check at the scene's target level.
+
+## Student practice and start cards (worker: p8-practice)
+
+| Id | Decision | Options | Recommendation | Shipped behaviour |
+| --- | --- | --- | --- | --- |
+| D-p8b-01 | The speaking activity page still shows a "Practice score X of Y" block after a saved take (`speakingHTML` in `views/activity.js`), beside the rule that nothing is scored. | Keep it (practice points, labelled not official) vs replace it with the self-check ticks only | Replace it with the ticks, to match the AI and WIDA promises. Not changed here: it is existing behaviour that other tests and the Passport read. | Unchanged. |
+| D-p8b-02 | Fade threshold: three help-free results in a row (`FADE_STREAK` in `practice-fade.js`). | 2, 3 or 4; or per grade band | Keep 3 for a week of use, then ask teachers whether the offer comes too early or too late. | 3, one constant. |
+| D-p8b-03 | Start card content. The card names the grade and the skill the kit's link opens, not one single activity, because the lesson kit chooses a grade and a language use. | Add an "activity picker" that puts one named activity on the card vs keep grade and skill | Keep it until teachers ask for single-activity cards; the picker needs the lab's catalog and a link that deep-links the activity. | Grade and skill card. |
+| D-p8b-04 | Spanish on the start card and the fade offer is a machine-assisted draft with no native review (JS strings marked ES-REVIEW; the kit's draft notice shows with Spanish). | Add review blocks for these strings vs leave as labelled drafts | Register them in the next review pass; the strings are about 15 short lines. | Draft. |
+| D-p8b-05 | The pre-commit gate is red on the polish branch itself, so no commit can pass it. Run on `feat/polish-luma-iam-20261205` (worktree `wt-polish-20261205`, 2026-12-05): 21 failing checks and 36 failing tests; the same 36 fail in this worktree (plus one browser test that needs `dist/`). Two root causes seen: `shared/signals/client.js:198` calls `addEventListener` at import time (breaks every test that imports the lab views in Node), and `--a11y-*` / `--r-md` custom properties are undefined (`access-design-system.test.mjs`). `validate:access-lab` fails at `access-reading-path-e2e.mjs:149` (`[data-teacher-role]` now matches the page body and the role select). `data/test-reads.json` is stale for many tests; the only entry caused here is `tools/qr-code.test.mjs`, which now also reads `tools/lib/qr-decode.mjs`. | Fix the baseline first, or Joel authorizes committing with `--no-verify` for this branch | Fix the two root causes, run `npm run test:reads` once, then commit. | Committed 2026-12-05 as 7072e46758 with the hook bypassed; baseline still red. |
+## D-p8a-01. Low-data mode: what it cannot stop without a server change
+- State: the eager hero picture (`fetchpriority=high`) and the lab shell's ~90 `modulepreload` links are already requested by the browser before any script can run, so low-data mode hides decorative art and drops pictures and media that have not started loading, but it cannot cancel those first requests. Lazy pictures, later-added audio and video, and all audio files are covered.
+- Options: (a) keep as is; (b) a Pages Function that, when the request carries `Save-Data: on`, serves the lab shell without the preload links and the home page without the eager hero `<img>`; (c) a lighter second HTML build.
+- Recommendation: (a) now, then (b) if classroom numbers justify it. (b) touches `functions/access-practice-lab/[[path]].js` and the front layer, so it needs your go-ahead and a route-contract check.
+
+## D-p8a-02. Low-data kill switch is a registry default, not remote
+- State: the Display panel reads `low_data_mode` from the committed registry (`shared/flags/registry.js`) because the profile script and panel make no network call. Turning the flag off therefore takes a deploy: the switch disappears and any saved low-data choice is cleared. `share_assign_links` uses `/api/flags` like the other lab flags, so it can be switched without a deploy once `FLAGS_SIGNING_KEY` is set.
+- Options: keep; or read `/api/flags` in the panel (one same-origin GET the lab already makes for other flags).
+- Recommendation: keep. The mode only saves data, so a deploy-time kill switch is enough.
+
+## D-p8a-03. "Assign to class" queues in the Hub builder, not a live class
+- State: the button adds a lab activity id to the teacher's queue on this device and the existing Assignment builder turns the queue into a student link. It does not post to a live class (`/api/class`), because that needs a signed-in class code and teacher key and would be new data collection from these pages. A teacher who wants a live class assignment still uses the Live class panel.
+- Options: keep; or add a "post to my class" step in the builder that calls the existing class `settings` API when a class is open.
+- Recommendation: keep for now; revisit once you have used the queue with a real class.

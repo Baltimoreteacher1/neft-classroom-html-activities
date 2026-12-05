@@ -70,11 +70,32 @@
 
 :root[data-a11y-motion] *,
 :root[data-a11y-motion] *::before,
-:root[data-a11y-motion] *::after {
+:root[data-a11y-motion] *::after,
+:root[data-a11y-lowdata] *,
+:root[data-a11y-lowdata] *::before,
+:root[data-a11y-lowdata] *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
+}
+
+/* Low-data mode: purely decorative pictures (hero scenes and page-top art; always alt="" or aria-hidden) become a
+   calm outlined block. Nothing that carries meaning is listed here, and the "I'm a student / family / teacher" door
+   pictures (.at-door-art) are deliberately absent. Keep this list in step with DECOR in a11y-lowdata.js. */
+:root[data-a11y-lowdata] :where(.at-hero-scene, .fs-head-art, .fam-hero-art, .prog-hero-art, [data-decor]) img,
+:root[data-a11y-lowdata] img[data-decor] {
+  display: none !important;
+}
+:root[data-a11y-lowdata] :where(.at-hero-scene, .fs-head-art, .fam-hero-art, .prog-hero-art):not(img) {
+  min-height: 4.5rem;
+  max-height: 7rem;
+  height: auto;
+  aspect-ratio: auto;
+  border: 2px dashed currentColor;
+  border-radius: 1rem;
+  opacity: 0.35;
+  background: none;
 }
 
 :root[data-a11y-theme="dark"] {

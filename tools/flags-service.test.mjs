@@ -67,6 +67,12 @@ test("registry defaults: every initial flag is off and documented", () => {
     "family_message_composer",
     // Talk with a character: authored scenes, no model; stores only scene ids and a day on the device, sends nothing.
     "talk_characters",
+    // Practice offers that read results already on the device: no new storage, nothing sent, each with a kill switch.
+    "scaffold_fade_signal",
+    "student_start_card",
+    // Low-data mode and copy/assign links: device-only display choice and same-site clipboard text, nothing sent.
+    "low_data_mode",
+    "share_assign_links",
   ];
   assert.equal(Object.keys(all).length, registry.flags.length);
   for (const key of READ_ONLY_ON) {

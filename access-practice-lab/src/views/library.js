@@ -285,7 +285,7 @@ export function onClick(e, ctx) {
   const assignOne = t.closest("[data-assign-one]");
   if (assignOne) {
     const id = assignOne.dataset.assignOne;
-    const url = `/access-teacher/?assignIds=${encodeURIComponent(id)}#assign`;
+    const url = `/access-teacher/?assignIds=${encodeURIComponent(id)}#accAssign`;
     window.open(url, "_blank", "noopener");
     announce(I.S("Opened Teacher Assignment builder.", "Se abrió el creador de tareas."));
     return true;

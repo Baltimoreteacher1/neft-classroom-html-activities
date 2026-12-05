@@ -117,6 +117,7 @@ import {
   storyPrintHTML,
   wellOnMiss,
 } from "../lesson-frame.js";
+import { fadeOffer } from "../practice-fade.js";
 
 const IGN = raw("data-nsr-ignore");
 // Transient per-visit check state: id → { ok, attempt, reveal }
@@ -733,7 +734,7 @@ function lessonFrameView(a, es, done) {
     after: finished
       ? html`<section class="lf-after" aria-label="${I.S("After the activity", "Después de la actividad")}">
           ${reflectionHTML(I, { mode, picked: frame.reflect[a.id]?.id || "" })}
-          ${nextStepHTML(I, { ok: done, supportUsed, mode, nextHref: links.next, independentHref: independentLink(links.next), roomHref: links.end, hasLearn: mode === "supported" && Boolean(curFamily) })}
+          ${nextStepHTML(I, { ok: done, supportUsed, mode, fade: done && !supportUsed && fadeOffer(cur.record), nextHref: links.next, independentHref: independentLink(links.next), roomHref: links.end, hasLearn: mode === "supported" && Boolean(curFamily) })}
         </section>`
       : "",
     printHead: printHeadHTML(I, a.title),

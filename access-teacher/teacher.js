@@ -10,6 +10,7 @@ import {
 } from "/access-practice-lab/src/content.js";
 import { BAND_INFO, CONTENT_BANDS, bandOptions, isEarlyBand } from "/access-practice-lab/src/bands.js";
 import { assignmentPath } from "/access-practice-lab/src/class/assign.js";
+import { assignMessage, queueAssignment, shareText, studentLink } from "/access-practice-lab/src/class/share-link.js";
 import { correctAnswerText } from "/access-practice-lab/src/grade.js";
 import {
   BASE,
@@ -109,6 +110,25 @@ async function keyHTML(r) {
 
 const copyBtn = (url, label = "Copy link") =>
   html`<button type="button" class="btn small" data-copy-url="${url}">${icon("copy")} ${label}</button>`;
+// Copy student link / Assign to class (English and Spanish; Spanish is a draft). Off when the share_assign_links flag is.
+let shareOn = true;
+// The kill switch is read lazily: if the flag module cannot load, the registry default (on) stands.
+import("/shared/flags/page-flag.js")
+  .then((m) => m.pageFlag("share_assign_links"))
+  .then((on) => {
+    shareOn = on;
+  })
+  .catch(() => {});
+const hubLang = () => {
+  const el = document.documentElement;
+  return el.getAttribute("data-ui-lang") === "es" || /^es/i.test(el.lang || "") || new URLSearchParams(location.search).get("lang") === "es" ? "es" : "en";
+};
+const studentCopyBtn = (url, cls = "btn small") =>
+  shareOn ? html`<button type="button" class="${cls}" data-copy-student="${url}">${icon("copy")} ${shareText("copyStudent", hubLang())}</button>` : copyBtn(url);
+const assignBtn = (r) =>
+  shareOn && r.domain !== "Model-Test" && r.type !== "worksheet"
+    ? html`<button type="button" class="ghost small" data-assign-id="${r.id}" data-assign-title="${r.title}">${icon("classroom")} ${shareText("assign", hubLang())}</button>`
+    : "";
 const openLink = (url, label) =>
   html`<a class="btn small" href="${url}" target="_blank" rel="noopener">${label} ${icon("external")}</a>`;
 
@@ -220,7 +240,8 @@ async function render() {
                     <td class="col-skill t-meta">${r.skill}</td>
                     <td class="t-meta"><span class="th-level">${TIERS[r.level]?.name || r.level}</span></td>
                     <td class="th-links">
-                      <button type="button" class="ghost small" data-copy-url="${actUrl(r)}">${icon("copy")} Copy link</button>
+                      ${studentCopyBtn(actUrl(r), "ghost small")}
+                      ${assignBtn(r)}
                       <button
                         type="button"
                         class="ghost small"
@@ -261,7 +282,7 @@ async function render() {
                     <span class="th-week-n">Week ${w.n}</span>
                     <h3>${w.taskType}</h3>
                     <p class="fine">${w.theme} · starts ${w.start}</p>
-                    <div class="th-card-actions">${openLink(`${BASE}/road/${w.n}?grades=${S.band}`, "Open week")}${copyBtn(`${BASE}/road/${w.n}?grades=${S.band}`)}</div>
+                    <div class="th-card-actions">${openLink(`${BASE}/road/${w.n}?grades=${S.band}`, "Open week")}${studentCopyBtn(`${BASE}/road/${w.n}?grades=${S.band}`)}</div>
                   </article>`,
               )}
             </div>
@@ -277,7 +298,7 @@ async function render() {
             html`<article class="th-card">
               <h3>${t.title}</h3>
               <p class="fine">${t.kind} · ${t.items} questions · ~${t.minutes} min</p>
-              <div class="th-card-actions">${openLink(`${BASE}/test/${t.id}`, "Open test")}${copyBtn(`${BASE}/test/${t.id}`)}</div>
+              <div class="th-card-actions">${openLink(`${BASE}/test/${t.id}`, "Open test")}${studentCopyBtn(`${BASE}/test/${t.id}`)}</div>
             </article>`,
         )}
       </div>
@@ -454,6 +475,25 @@ familyTripHost?.addEventListener("click", (e) => {
     if (status) status.textContent = ok ? "Family Trip link copied." : "Copy was unavailable. Use the Open link button.";
   });
 });
+async function copyStudentLink(href) {
+  const lang = hubLang();
+  const url = studentLink(href, location.origin);
+  if (!url) return announce(shareText("noLink", lang));
+  try {
+    await navigator.clipboard.writeText(url);
+    announce(shareText("copied", lang));
+  } catch {
+    announce(`${shareText("copyFailed", lang)}${url}`);
+  }
+}
+/** Queue the activity for the Assignment builder on this page (same queue its "Queued from library" bar reads). */
+function assignToClass(button) {
+  const result = queueAssignment(button.dataset.assignId, storage);
+  announce(assignMessage(result, hubLang()));
+  if (!result.ok) return;
+  const { CustomEvent: Ev } = document.defaultView || globalThis;
+  document.dispatchEvent(new Ev("th:assign-queued", { detail: { ids: result.ids } }));
+}
 root.addEventListener("click", (e) => {
   const t = e.target;
   if (t.closest("[data-reset-filters]")) {
@@ -485,6 +525,10 @@ root.addEventListener("click", (e) => {
   }
   const copy = t.closest("[data-copy-url]");
   if (copy) return copyText(abs(copy.dataset.copyUrl));
+  const student = t.closest("[data-copy-student]");
+  if (student) return copyStudentLink(student.dataset.copyStudent);
+  const assign = t.closest("[data-assign-id]");
+  if (assign) return assignToClass(assign);
   const key = t.closest("[data-key]");
   if (key) {
     const id = key.dataset.key;

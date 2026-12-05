@@ -971,6 +971,66 @@ const registry = {
       sendsStudentContent: false,
       requires: [],
     },
+    {
+      key: "scaffold_fade_signal",
+      description:
+        "Scaffold fade offer (ACCESS Practice Lab activity pages): after a learner finishes three activities in one skill room without opening help, the next-best-step card offers the next activity with help closed. It is only an offer, derived from results already saved on the device; it stores nothing new, sends nothing, labels no one, and Learn with help stays one switch away. Turn off to remove the offer.",
+      teacherTest:
+        "In a Reading room, answer three activities correctly without opening help and confirm the card after the third offers Next: help closed beside Next with help; then turn the flag off and confirm the ordinary Keep going card appears instead.",
+      owner: "practice",
+      default: true,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "student_start_card",
+      description:
+        "Student start cards (Teacher Hub, Classroom lesson kit): a printable page of four cards, each with what the link opens, three plain steps, the typed web address and a QR code for the same address. The QR is drawn in the browser; nothing is sent or stored. Turn off to hide the cards.",
+      teacherTest:
+        "Open the Classroom lesson kit, pick a grade and language use, press Print start cards and confirm four cards with a scannable QR; then turn the flag off and confirm the section is gone while the rest of the kit works.",
+      owner: "practice",
+      default: true,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "low_data_mode",
+      description:
+        "Low-data mode in the Display panel (Language Page, ACCESS Practice Lab, Teacher Hub): no decorative pictures or motion, audio and video load only when played. Stored on the device in the existing display profile; follows the device's data-saver request until the person chooses. Sends nothing. Off: the Display panel does not offer the switch and a saved choice is cleared.",
+      teacherTest:
+        "Open the Display panel, turn on Low-data mode, and confirm the hero picture on the home page becomes an outlined block while the three I-am cards keep their pictures. Turn it off and confirm the picture returns.",
+      owner: "lowdata",
+      default: true,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "share_assign_links",
+      description:
+        "Copy student link and Assign to class buttons on Find Resources results and Teacher Hub cards. Copying writes a same-site link to the clipboard; Assign adds an activity id to the teacher's queue in the Hub's assignment builder on this device. Sends nothing. Off: the buttons are not shown.",
+      teacherTest:
+        "In Find Resources, signed in as a teacher, press Copy student link on a student activity and paste it into a new tab: it opens that activity. Press Assign to class and confirm the Teacher Hub assignment builder lists it in its queue.",
+      owner: "lowdata",
+      default: true,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
   ],
 };
 

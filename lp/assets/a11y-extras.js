@@ -40,12 +40,13 @@
     var p = A.get();
     return (lang === "es" ? p.voiceEs : p.voice) === "recorded";
   }
-  // Start reading the player in ahead of the first tap, so the clip can begin inside it.
-  if (recordedChosen("en") || recordedChosen("es")) clipPlayer();
+  // Start reading the player in ahead of the first tap, so the clip can begin inside it. Low-data mode waits for the tap.
+  var warm = function () {
+    if (!A.resolved().lowData && (recordedChosen("en") || recordedChosen("es"))) clipPlayer();
+  };
+  warm();
   A.subscribe(function (p, changed) {
-    if (changed.indexOf("voice") > -1 || changed.indexOf("voiceEs") > -1) {
-      if (recordedChosen("en") || recordedChosen("es")) clipPlayer();
-    }
+    if (changed.indexOf("voice") > -1 || changed.indexOf("voiceEs") > -1) warm();
   });
   function stopClips() {
     if (clips)

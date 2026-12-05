@@ -457,7 +457,7 @@ export function onInteractiveSheetClick(e, ctx, activity, customSheet = null) {
     const pending = safeJson(storage.get(PENDING_ASSIGN_KEY), []) || [];
     if (!pending.includes(id)) pending.push(id);
     storage.set(PENDING_ASSIGN_KEY, JSON.stringify(pending));
-    const url = `/access-teacher/?assignIds=${encodeURIComponent(pending.join(","))}#assign`;
+    const url = `/access-teacher/?assignIds=${encodeURIComponent(pending.join(","))}#accAssign`;
     announce(I.S("Added to Class Assignment.", "Agregado a la tarea de clase."));
     window.open(url, "_blank", "noopener");
     return true;

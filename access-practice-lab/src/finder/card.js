@@ -5,6 +5,7 @@ import { KIND_LABEL, highlight, hrefFor } from "../lang/site-search.js";
 import { SECTION_BY_ID } from "../sitemap.js";
 import { BASE, TIERS, bandLabel, html, icon, raw } from "../util.js";
 import { bandLabelEs } from "../bands.js";
+import { assignableId, studentLink } from "../class/share-link.js";
 import { KIND_VALUES, SKILL_VALUES } from "./facets.js";
 
 const label = (list, id) => list.find(([v]) => v === id)?.[1] || null;
@@ -102,8 +103,11 @@ function previewHTML(I, d, href) {
   </div>`;
 }
 
-/** A result card. `n` keeps ids unique on the page; `saved` is the set of saved ids. */
-export function resultCard(I, r, n, band, qw, saved) {
+/**
+ * A result card. `n` keeps ids unique on the page; `saved` is the set of saved ids. `share` is { origin, teacher,
+ * enabled }: "Copy student link" appears on student-facing resources, "Assign to class" on lab activities for a teacher.
+ */
+export function resultCard(I, r, n, band, qw, saved, share = {}) {
   const d = { ...r.doc, _n: n };
   const href = hrefFor(d, band);
   const title = I.S(d.title, d.titleEs || d.title);
@@ -111,6 +115,10 @@ export function resultCard(I, r, n, band, qw, saved) {
   const text = I.spanish && d.textEs ? d.textEs : d.text;
   const on = saved.has(d.id);
   const headId = `fxT-${n}`;
+  const forStudents = (d.for || []).includes("student");
+  const link = share.enabled !== false && share.origin ? studentLink(href, share.origin) : null;
+  const studentCopy = forStudents && link;
+  const canAssign = share.enabled !== false && share.teacher && assignableId(d) && link;
   const heading = href
     ? html`<a href="${href}" lang="${lang}">${raw(highlight(title, qw))}</a>`
     : html`<button type="button" class="linklike" data-sx-cmd="${d.cmd}" lang="${lang}">
@@ -141,11 +149,23 @@ export function resultCard(I, r, n, band, qw, saved) {
                 >
                   ${I.T("Preview", "Vista previa")}<span class="visually-hidden">: ${title}</span>
                 </button>
-                <button type="button" class="btn small ghost" data-fx-copy="${href}">
-                  ${icon("copy")}${I.T("Copy link", "Copiar enlace")}<span class="visually-hidden"
+                <button type="button" class="btn small ghost" data-fx-copy="${href}"${studentCopy ? raw(" data-fx-student") : ""}>
+                  ${icon("copy")}${studentCopy ? I.T("Copy student link", "Copiar enlace para estudiantes") : I.T("Copy link", "Copiar enlace")}<span class="visually-hidden"
                     >: ${title}</span
                   >
                 </button>
+                ${
+                  canAssign
+                    ? html`<button type="button" class="btn small ghost" data-fx-assign="${d.id}">
+                        ${icon("classroom")}${I.T("Assign to class", "Asignar a la clase")}<span class="visually-hidden"
+                          >: ${title}</span
+                        >
+                      </button>
+                      <a class="btn small ghost" data-fx-assign-link href="/access-teacher/#accAssign" target="_blank" rel="noopener" hidden>
+                        ${I.T("Open assignment builder", "Abrir el creador de tareas")}
+                      </a>`
+                    : ""
+                }
                 <button
                   type="button"
                   class="btn small ghost fx-save"
