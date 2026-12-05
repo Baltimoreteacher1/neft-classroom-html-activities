@@ -93,6 +93,8 @@ test("capabilityFor resolves the page's own resource, and never offers Create to
     "test",
     "family",
     "family-start",
+    "set",
+    "future-language",
     "practice-together",
     "class",
     "class-quiz",

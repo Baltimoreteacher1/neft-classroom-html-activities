@@ -537,7 +537,11 @@ export function renderAll(data, assets) {
     ],
     hero: familyResourcesHero(),
     body: familyResourcesPage(data),
-    scripts: ["/lp/assets/family-resources.js", ...LUMA_ASSETS.scripts],
+    scripts: [
+      "/lp/assets/family-resources.js",
+      "/lp/assets/family-drawing.js",
+      ...LUMA_ASSETS.scripts,
+    ],
     styles: LUMA_ASSETS.styles,
   });
   searchIndex.push({

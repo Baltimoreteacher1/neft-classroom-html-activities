@@ -308,7 +308,7 @@ test("home keeps every destination the previous home linked, for both bands", as
   }
 });
 
-test("audience doors: Student, Family, Classroom and ESOL Teacher, then search and the district; a role door never opens a tour (Joel, 2026-11-17)", async () => {
+test("audience doors: Student, Family, Classroom, ESOL Teacher and Language Futures, then search and the district; a role door never opens a tour (Joel, 2026-11-17)", async () => {
   // The navigation redesign (2026-11-17) replaced the "I am a…" switch with three large audience doors. The Teacher
   // door opens the Teacher Hub and the Family door the family start page; both offer the tour among other choices,
   // so no door drops anyone straight into a tour, whatever the tour state on this device.
@@ -347,12 +347,14 @@ test("audience doors: Student, Family, Classroom and ESOL Teacher, then search a
             "I’m a Family Member",
             "I’m a Classroom Teacher",
             "I’m an ESOL Teacher",
+            "The Future of Language Learning",
           ],
         );
         const href = (id) => doc.querySelector(`[data-audience-door="${id}"]`).getAttribute("href");
         // The Classroom Teacher door opens the lesson kit (access-teacher/classroom/); the ESOL door the Teacher Hub in its view.
         assert.equal(href("teacher"), "/access-teacher/classroom/");
         assert.equal(href("esol"), "/access-teacher/?role=esol");
+        assert.equal(href("future-language"), "/access-practice-lab/future-language");
         assert.equal(doc.querySelector('[data-audience-door="esol"]').dataset.doorRole, "esol");
         // The district door is a link under the doors, not a fifth audience (award audit C6).
         assert.equal(doc.querySelector('.lpa-doors [data-audience-door="bcpss"]'), null);
@@ -511,7 +513,7 @@ test("Spanish: every new start-screen and registry string is in Spanish, bilingu
     "Search all resources",
   ])
     assert.ok(!lphEs.includes(en), `Spanish start screen has no "${en}"`);
-  assert.match(lphEs, /Práctica clara y útil de inglés/);
+  assert.match(lphEs, /Practica inglés para la escuela/);
   for (const es1 of [
     "Soy docente",
     "Soy estudiante",

@@ -311,6 +311,7 @@ export function familyResourcesPage(data) {
               </ul>
             </div>
           </div>
+          <div class="fr-family-drawing" data-family-drawing data-grade="${g.id}"></div>
         </div>`,
       )}
       <div class="fr-subblock">
@@ -324,6 +325,30 @@ export function familyResourcesPage(data) {
           )}
         </div>
       </div>
+      <section class="fr-talk-studio" aria-labelledby="fr-talk-title" data-fr-talk-studio="family">
+        <div class="fr-talk-art" aria-hidden="true">${art("aud-family", { cls: "fr-talk-illustration" })}</div>
+        <div class="fr-talk-content">
+          <p class="fr-step-tag">${bi("Talk · notice · make", "Conversen · observen · creen")}</p>
+          <h3 id="fr-talk-title">${bi("A little conversation can open a big idea", "Una charla breve puede abrir una gran idea")}</h3>
+          <p>${bi("Choose a topic, then let your child choose how to share: talk it through, sketch it, or act it out. Any home language is welcome.", "Elija un tema y deje que su hijo o hija decida cómo compartirlo: conversarlo, dibujarlo o representarlo. Puede usar cualquier idioma del hogar.")}</p>
+          <div class="fr-talk-topics" role="group" aria-label="Choose a conversation topic">
+            <button type="button" class="fr-talk-topic" data-fr-talk-topic="notice" aria-pressed="true"><span class="fr-talk-symbol" aria-hidden="true">◉</span><span>${bi("Notice", "Observar")}</span></button>
+            <button type="button" class="fr-talk-topic" data-fr-talk-topic="wonder" aria-pressed="false"><span class="fr-talk-symbol" aria-hidden="true">✳</span><span>${bi("Wonder", "Preguntarse")}</span></button>
+            <button type="button" class="fr-talk-topic" data-fr-talk-topic="connect" aria-pressed="false"><span class="fr-talk-symbol" aria-hidden="true">↗</span><span>${bi("Connect", "Relacionar")}</span></button>
+          </div>
+          <div class="fr-talk-prompt-card" aria-live="polite" aria-atomic="true" data-fr-talk-prompt>
+            <span class="fr-talk-label">${bi("Your conversation starter", "Una idea para comenzar")}</span>
+            <p data-fr-talk-question>${bi("What is one small thing you noticed today? What made you notice it?", "¿Qué detalle pequeño notaste hoy? ¿Qué te ayudó a notarlo?")}</p>
+            <p class="fr-talk-followup" data-fr-talk-followup>${bi("Try it: point to a detail, sketch it, or show it with a gesture.", "Pruébenlo: señalen un detalle, dibújenlo o represéntenlo con un gesto.")}</p>
+          </div>
+          <div class="fr-talk-actions no-print">
+            <button type="button" class="btn secondary" data-fr-talk-another>${bi("Give us another idea", "Danos otra idea")}</button>
+            <label class="fr-talk-note-label" for="fr-talk-note">${bi("Our idea to remember (optional)", "Una idea para recordar (opcional)")}</label>
+            <textarea id="fr-talk-note" rows="2" data-fr-talk-note="family" placeholder="A thought, sketch idea, or question… / Una idea, dibujo o pregunta…"></textarea>
+            <span class="fr-talk-privacy">${bi("Saved only on this device.", "Se guarda solo en este dispositivo.")}</span>
+          </div>
+        </div>
+      </section>
     </div>
 
     <div class="fr-shelf-panel" id="panel-messages" role="tabpanel" aria-labelledby="tab-messages" data-fr-shelf-panel="messages" hidden>

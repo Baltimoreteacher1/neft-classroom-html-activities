@@ -11,16 +11,16 @@ Text lives in its existing files (interface in `tools/lp/data/i18n.json`, direct
 | Corpus | Strings | Translated | Coverage | Stale | State |
 | --- | ---: | ---: | ---: | ---: | --- |
 | ui | 360 | 360 | 100% | 0 | draft-unreviewed: 360 |
-| directions | 2008 | 2008 | 100% | 0 | draft-unreviewed: 2008 |
-| feedback | 5945 | 5945 | 100% | 0 | draft-unreviewed: 5945 |
+| directions | 2120 | 2064 | 97.4% | 0 | draft-unreviewed: 2064 |
+| feedback | 6148 | 5945 | 96.7% | 0 | draft-unreviewed: 5945 |
 | glossary | 1005 | 992 | 98.7% | 0 | draft-unreviewed: 992 |
 
 Directions by band, against the pin in `data/language-page-parity-baseline.json`:
 
 | Band | Activities | With directions | Coverage | Pinned |
 | --- | ---: | ---: | ---: | ---: |
-| gK | 47 | 47 | 100% | 100% |
-| g1 | 71 | 71 | 100% | 100% |
-| g2-3 | 102 | 102 | 100% | 100% |
+| gK | 63 | 63 | 100% | 100% |
+| g1 | 87 | 87 | 100% | 100% |
+| g2-3 | 126 | 126 | 100% | 100% |
 | g3-5 | 302 | 302 | 100% | 100% |
 | g6-8 | 482 | 482 | 100% | 100% |

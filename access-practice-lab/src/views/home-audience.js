@@ -69,6 +69,16 @@ export const AUDIENCE_DOORS = Object.freeze([
     href: () => "/access-teacher/?role=esol",
     art: { src: `${ATLAS}/aud-esol-teacher.svg`, w: 640, h: 400 },
   },
+  {
+    id: "future-language",
+    title: ["The Future of Language Learning", "El futuro del aprendizaje de idiomas"],
+    text: [
+      "Explore the museum, then prototype a more human, visual, connected way to learn.",
+      "Explora el museo y diseña una forma más humana, visual y conectada de aprender.",
+    ],
+    href: () => `${BASE}/future-language`,
+    art: { src: `${ATLAS}/scene-home.svg`, w: 1200, h: 520 },
+  },
 ]);
 
 /** One district's door: under the four audience doors, beside search. */
@@ -145,7 +155,7 @@ function shortcutsRowHTML(I, items) {
 }
 
 // Each audience keeps one colour story from the Atlas domain ramps (student teal, family coral, teacher blue, ESOL amber).
-const DOOR_TONE = { student: "d-listening", family: "d-speaking", teacher: "d-reading", esol: "d-writing" };
+const DOOR_TONE = { student: "d-listening", family: "d-speaking", teacher: "d-reading", esol: "d-writing", "future-language": "d-speaking" };
 const SKILL_ES = { Listening: "Escuchar", Reading: "Leer", Speaking: "Hablar", Writing: "Escribir" };
 
 /** The four skills as a quiet legend in the hero: colour + glyph + word, so the atlas colours mean something from the first screen. */
@@ -182,7 +192,7 @@ export function audienceHeadHTML(I) {
     </div>`;
 }
 
-/** The audience section leads with the four role doors. Search, district and return links follow them. */
+/** The audience section leads with the four role doors and the language-futures exhibit beside ESOL. */
 export function audienceHTML(I, { grades = "", shortcuts = [] } = {}) {
   const q = grades ? `?grades=${grades}` : "";
   return html`<section class="lpa" aria-labelledby="homeTitle">

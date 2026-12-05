@@ -32,6 +32,24 @@ const GRADE_META = {
 const DRAFT_KEY = "family-conference-draft-v1";
 const GRADE_KEY = "family-resources-grade";
 const MODE_KEY = "family-resources-mode";
+const TALK_TOPICS = {
+  notice: [
+    ["What is one small thing you noticed today? What made you notice it?", "¿Qué detalle pequeño notaste hoy? ¿Qué te ayudó a notarlo?", "Try it: point to a detail, sketch it, or show it with a gesture.", "Pruébenlo: señalen un detalle, dibújenlo o represéntenlo con un gesto."],
+    ["What colors, shapes, or sounds do you notice nearby? Which one stands out?", "¿Qué colores, formas o sonidos notas cerca? ¿Cuál te llama la atención?", "Try it: make a quick picture or sound map together.", "Pruébenlo: hagan juntos un dibujo rápido o un mapa de sonidos."],
+    ["What changed from earlier today? How can you tell?", "¿Qué cambió desde más temprano? ¿Cómo lo sabes?", "Try it: show the change with two quick sketches or gestures.", "Pruébenlo: muestren el cambio con dos dibujos o gestos rápidos."],
+  ],
+  wonder: [
+    ["What are you curious about right now? What could help us find out?", "¿Qué te da curiosidad ahora? ¿Qué nos ayudaría a descubrirlo?", "Try it: draw your question, then add one clue you already have.", "Pruébenlo: dibuja tu pregunta y agrega una pista que ya tengas."],
+    ["If this object could talk, what might it tell us about its day?", "Si este objeto pudiera hablar, ¿qué nos contaría de su día?", "Try it: give the object a voice, or make a two-picture comic.", "Pruébenlo: inventen una voz para el objeto o hagan una historieta de dos dibujos."],
+    ["What is one question you would ask someone who knows a lot about this?", "¿Qué pregunta le harías a alguien que sabe mucho de esto?", "Try it: sketch the expert and add a speech bubble with your question.", "Pruébenlo: dibuja a la persona experta y agrega un globo con tu pregunta."],
+  ],
+  connect: [
+    ["What does this remind you of? What is similar, and what is different?", "¿Qué te recuerda esto? ¿Qué se parece y qué es diferente?", "Try it: draw two things side by side and label one connection.", "Pruébenlo: dibujen dos cosas juntas y nombren una conexión."],
+    ["Where might we see this idea at home, at school, or in our community?", "¿Dónde podríamos ver esta idea en casa, en la escuela o en la comunidad?", "Try it: point to a place, act it out, or add it to a simple map.", "Pruébenlo: señalen un lugar, represéntenlo o agréguenlo a un mapa sencillo."],
+    ["How might another person see this differently? What might they notice?", "¿Cómo podría otra persona verlo de otra manera? ¿Qué notaría?", "Try it: switch roles and explain the idea from each point of view.", "Pruébenlo: cambien de papel y expliquen la idea desde cada punto de vista."],
+  ],
+};
+const TALK_NOTE_PREFIX = "family-talk-note-v1-";
 
 function normalizeGrade(raw) {
   if (!raw) return null;
@@ -142,6 +160,10 @@ if (root) {
       btn.setAttribute("aria-pressed", String(btn.dataset.frMode === m));
     }
     if (persist) store.set(MODE_KEY, m);
+    document.dispatchEvent(new CustomEvent("family-resources:language", { detail: { lang: m } }));
+    for (const studio of $$(`[data-fr-talk-studio]`, root)) {
+      updateTalkStudio(studio, studio.dataset.frCurrentTopic || "notice", Number(studio.dataset.frTalkIndex || 0));
+    }
   }
 
   function setShelf(shelfId) {
@@ -236,6 +258,29 @@ if (root) {
     const allChecked = boxes.length > 0 && boxes.every((b) => b.checked);
     const doneEl = $(`[data-fr-routine-done="${gradeId}"]`, root);
     if (doneEl) doneEl.hidden = !allChecked;
+  }
+
+  function updateTalkStudio(studio, topic, promptIndex = 0) {
+    if (!studio) return;
+    const prompts = TALK_TOPICS[topic] || TALK_TOPICS.notice;
+    const prompt = prompts[promptIndex % prompts.length];
+    const question = $(`[data-fr-talk-question]`, studio);
+    const followup = $(`[data-fr-talk-followup]`, studio);
+    const language = root.dataset.frView;
+    if (question) question.textContent = language === "es" ? prompt[1] : prompt[0];
+    if (followup) followup.textContent = language === "es" ? prompt[3] : prompt[2];
+    for (const button of $$(`[data-fr-talk-topic]`, studio)) {
+      button.setAttribute("aria-pressed", String(button.dataset.frTalkTopic === topic));
+    }
+    studio.dataset.frCurrentTopic = topic;
+    studio.dataset.frTalkIndex = String(promptIndex % prompts.length);
+  }
+
+  for (const studio of $$(`[data-fr-talk-studio]`, root)) {
+    const grade = studio.dataset.frTalkStudio;
+    const note = $(`[data-fr-talk-note]`, studio);
+    if (note) note.value = store.get(`${TALK_NOTE_PREFIX}${grade}`, "");
+    updateTalkStudio(studio, "notice", 0);
   }
 
   function restoreConferenceForm() {
@@ -463,6 +508,20 @@ if (root) {
       if (target) await copyString(target.textContent || "");
       return;
     }
+    const talkTopic = e.target.closest("[data-fr-talk-topic]");
+    if (talkTopic) {
+      updateTalkStudio(talkTopic.closest(`[data-fr-talk-studio]`), talkTopic.dataset.frTalkTopic, 0);
+      return;
+    }
+    const anotherTalk = e.target.closest("[data-fr-talk-another]");
+    if (anotherTalk) {
+      const studio = anotherTalk.closest(`[data-fr-talk-studio]`);
+      const topic = studio?.dataset.frCurrentTopic || "notice";
+      const current = Number(studio?.dataset.frTalkIndex || 0);
+      const count = (TALK_TOPICS[topic] || TALK_TOPICS.notice).length;
+      updateTalkStudio(studio, topic, (current + 1) % count);
+      return;
+    }
     const clearBtn = e.target.closest("[data-fr-clear]");
     if (clearBtn && isConference) {
       draft = { fields: {}, strengths: [], questions: [], bring: [], talk: [], feelings: {} };
@@ -479,6 +538,11 @@ if (root) {
   });
 
   root.addEventListener("input", (e) => {
+    const talkNote = e.target.closest("[data-fr-talk-note]");
+    if (talkNote) {
+      store.set(`${TALK_NOTE_PREFIX}${talkNote.dataset.frTalkNote}`, talkNote.value);
+      return;
+    }
     if (e.target.closest("[data-fr-msg-var]")) {
       updateMessageTemplates();
       return;
@@ -550,6 +614,9 @@ if (root) {
     const lang = e.detail?.lang;
     if (lang === "es" && root.dataset.frView === "en") setMode("es", false);
     if (lang === "en" && root.dataset.frView === "es") setMode("en", false);
+    for (const studio of $$(`[data-fr-talk-studio]`, root)) {
+      updateTalkStudio(studio, studio.dataset.frCurrentTopic || "notice", Number(studio.dataset.frTalkIndex || 0));
+    }
   });
 
   const params = new URLSearchParams(location.search);

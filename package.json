@@ -331,7 +331,7 @@
     "generate-readiness": "node scripts/generate-readiness-html.mjs && node scripts/generate-readiness-docx.mjs",
     "format": "biome format --write",
     "lint": "biome lint",
-    "check": "biome check",
+    "check": "biome check --max-diagnostics=1000",
     "test": "node tools/run-tests.mjs",
     "test:reads": "node tools/run-tests.mjs --record",
     "test:twr": "node tools/twr-writing.test.mjs",

@@ -798,6 +798,7 @@ body:has(.lpa-bleed) {
   .lpa-door-item:nth-child(2) { --door-order: 1; }
   .lpa-door-item:nth-child(3) { --door-order: 2; }
   .lpa-door-item:nth-child(4) { --door-order: 3; }
+  .lpa-door-item:nth-child(5) { --door-order: 2; }
   .lph-grade-card .lph-grade-art {
     transition: transform 400ms var(--ease-out);
   }
@@ -998,7 +999,7 @@ body:has(.lpa-bleed) {
 .lpa-door.is-student:focus-visible {
   outline-color: var(--harbor-800);
 }
-/* Four doors, one size: a 2 x 2 grid from tablet width, one row of four on desktop. Every card stacks art over text. */
+/* Audience doors and the educator futures exhibit share one responsive card system. */
 @media (min-width: 860px) {
   .lpa-doors {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1029,7 +1030,7 @@ body:has(.lpa-bleed) {
 }
 @media (min-width: 1120px) {
   .lpa-doors {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .lpa-door-text {
     padding: var(--s-4) 3.5rem var(--s-5) var(--s-4);

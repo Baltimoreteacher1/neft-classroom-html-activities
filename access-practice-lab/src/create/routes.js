@@ -189,6 +189,13 @@ export const ROUTES = Object.freeze({
     const band = bandIn(r, ACADEMIC);
     return band ? { family: "exhibition", ref: band } : null;
   }, "The Language World exhibition for the grade band in the address: its four linked tasks."),
+  set: excluded(STUDENT_ONLY, { tray: false }),
+  "future-language": excluded(
+    "The Future of Language Learning exhibit has its own planning sketch, not authored source content.",
+    { tray: false },
+  ),
+  "daily-discovery": excluded(STUDENT_ONLY, { tray: false }),
+  museum: excluded(STUDENT_ONLY, { tray: false }),
   grammar: source(
     (r) => (/^\d{1,2}$/.test(r.id || "") ? { family: "grammar-packs", ref: r.id } : null),
     "A grammar practice pack: its rule and every item.",

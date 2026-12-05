@@ -56,8 +56,9 @@ function makeLauncher() {
   });
   launcher.querySelector("svg")?.setAttribute("aria-hidden", "true");
   const label = () => {
-    launcher.querySelector(".luma-launcher-text").textContent = t("open", lang());
-    launcher.setAttribute("aria-label", t("openLong", lang()));
+    const visibleLabel = t("open", lang());
+    launcher.querySelector(".luma-launcher-text").textContent = visibleLabel;
+    launcher.setAttribute("aria-label", visibleLabel);
   };
   label();
   document.addEventListener("lp:lang", label);
