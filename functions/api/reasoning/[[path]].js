@@ -47,6 +47,8 @@
  * feature can never block a lesson.
  * ========================================================================== */
 
+import { screenInput, screenReply } from "../../_lib/ai-guard.js";
+
 const BASE_HEADERS = {
   "Content-Type": "application/json",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -347,9 +349,13 @@ export async function onRequest(context) {
     return json({ ok: false, error: "bad-json" }, 400, request);
   }
 
-  const response = String(body?.response ?? "")
-    .trim()
-    .slice(0, MAX_RESPONSE);
+  // Emails, phone numbers and "my name is X" never reach a model (ai-guard.js); other text is untouched.
+  const heard = screenInput(
+    String(body?.response ?? "")
+      .trim()
+      .slice(0, MAX_RESPONSE),
+  );
+  const response = heard.text;
   const prompt = String(body?.prompt ?? "")
     .trim()
     .slice(0, MAX_PROMPT);
@@ -392,9 +398,12 @@ export async function onRequest(context) {
     return json({ ok: false, error: "rate-limited" }, 429, request);
   }
 
-  const followup = String(body?.followup ?? "")
-    .trim()
-    .slice(0, MAX_FOLLOWUP);
+  const heardFollowup = screenInput(
+    String(body?.followup ?? "")
+      .trim()
+      .slice(0, MAX_FOLLOWUP),
+  );
+  const followup = heardFollowup.text;
   const avoid = Array.isArray(body?.avoidNumbers)
     ? body.avoidNumbers.slice(0, 10).flatMap((n) => numbersIn(String(n).slice(0, 12)))
     : [];
@@ -419,7 +428,16 @@ export async function onRequest(context) {
     avoid,
     allowedText: `${prompt} ${response} ${followup}`,
   };
-  if (leaksAnswer(review, guard)) {
+  // The same fallback covers a reply that states a score or a level, a link, or is addressed to a named student.
+  const screened = screenReply({
+    route: "reasoning/review",
+    text: [review.strengths, review.gap, review.question].filter(Boolean).join(" "),
+    inBytes: response.length + followup.length,
+    flags: [...heard.flags, ...heardFollowup.flags],
+    lang: language,
+    container: false,
+  });
+  if (!screened.ok || leaksAnswer(review, guard)) {
     // Prefer no coaching over coaching that hands over the answer.
     return json(
       {

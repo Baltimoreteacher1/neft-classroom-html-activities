@@ -234,7 +234,10 @@ export const onRequest = handler({
 
     let reply = null;
     try {
-      reply = await untilAborted(callModel(env, buildModelRequest(req)), request.signal);
+      reply = await untilAborted(
+        callModel(env, { ...buildModelRequest(req), route: "studio/ai" }),
+        request.signal,
+      );
     } catch (err) {
       if (err?.name === "AbortError") return json({ ok: false, error: "cancelled" }, 499);
       throw err;

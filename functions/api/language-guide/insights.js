@@ -88,6 +88,7 @@ export const onRequest = handler({
       user: `Questions from the last ${days} days:\n${list}`,
       maxTokens: 700,
       allowGemini: true,
+      route: "language-guide/insights",
     });
     const insights = reply ? readInsights(reply.text, top) : null;
     return insights ? { ...base, source: reply.source, ...insights } : base;

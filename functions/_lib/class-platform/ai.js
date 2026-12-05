@@ -83,7 +83,11 @@ async function writing(ctx) {
   if (!KEY_LANGUAGE_USES.includes(keyUse)) return fail("invalid-keyUse");
   const text = cleanText(body?.text, MAX_WRITING);
   if (text.length < MIN_WRITING) return fail("text-too-short");
-  const reply = await callModel(env, { ...writingPrompt(keyUse, text), maxTokens: 80 });
+  const reply = await callModel(env, {
+    ...writingPrompt(keyUse, text),
+    maxTokens: 80,
+    route: "class/ai/writing",
+  });
   if (!reply) return offline();
   const accepted = acceptWriting(reply.text, keyUse);
   return accepted ? { ok: true, source: reply.source, ...accepted } : offline();
@@ -123,6 +127,7 @@ async function hint(ctx) {
       ...candidates.map((c, i) => `${i + 1}. ${c.text}`),
     ].join("\n"),
     maxTokens: 20,
+    route: "class/ai/hint",
   });
   if (!reply) return offline();
   const picked = Number(firstJsonObject(reply.text)?.hint);
@@ -171,7 +176,11 @@ async function character(ctx) {
       (t) => TOPIC_ID.test(t.id) && t.id !== "none" && t.label && !seen.has(t.id) && seen.add(t.id),
     );
   if (words.length < 2 || topics.length < 2) return fail("invalid-character-request");
-  const reply = await callModel(env, { ...characterPrompt(question, topics), maxTokens: 30 });
+  const reply = await callModel(env, {
+    ...characterPrompt(question, topics),
+    maxTokens: 30,
+    route: "class/ai/character",
+  });
   if (!reply) return offline();
   const topic = acceptTopic(reply.text, topics);
   return topic ? { ok: true, source: reply.source, topic } : offline();

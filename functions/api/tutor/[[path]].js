@@ -33,6 +33,8 @@
  *     custom domain can reach this endpoint.
  * ========================================================================== */
 
+import { screenInput, screenReply } from "../../_lib/ai-guard.js";
+
 const JSON_HEADERS = {
   "Content-Type": "application/json",
   "Access-Control-Allow-Origin": "*",
@@ -146,14 +148,21 @@ function parseBody(body) {
   if ((mode === "photo" || mode === "recognize") && !image)
     return { ok: false, error: "missing-image" };
 
-  const itemText = clampStr(body.itemText, CAP.itemText);
+  // Emails, phone numbers and "my name is X" never reach the model (ai-guard.js); other text is untouched.
+  const piiFlags = [];
+  const keepClean = (text) => {
+    const { text: clean, flags } = screenInput(text);
+    piiFlags.push(...flags);
+    return clean;
+  };
+  const itemText = keepClean(clampStr(body.itemText, CAP.itemText));
   // For photo/handwriting modes the picture carries the work, so a typed problem
   // is optional; every other mode still needs the problem text.
   if (!itemText && mode !== "photo" && mode !== "recognize")
     return { ok: false, error: "missing-item" };
 
   const standard = clampStr(body.standard, CAP.standard);
-  const studentWork = clampStr(body.studentWork, CAP.studentWork);
+  const studentWork = keepClean(clampStr(body.studentWork, CAP.studentWork));
   // Target language for translate mode (plain language name, e.g. "Spanish").
   const lang = clampStr(body.lang, 40);
   if (mode === "translate" && !lang) return { ok: false, error: "missing-lang" };
@@ -175,14 +184,25 @@ function parseBody(body) {
       .slice(-CAP.historyTurns)
       .map((t) => ({
         role: t.role === "assistant" ? "assistant" : "user",
-        text: clampStr(t.text, CAP.historyText),
+        text: keepClean(clampStr(t.text, CAP.historyText)),
       }))
       .filter((t) => t.text);
   }
 
   return {
     ok: true,
-    value: { mode, standard, itemText, studentWork, history, image, lang, hintLevel, replyLang },
+    value: {
+      mode,
+      standard,
+      itemText,
+      studentWork,
+      history,
+      image,
+      lang,
+      hintLevel,
+      replyLang,
+      piiFlags: [...new Set(piiFlags)],
+    },
   };
 }
 
@@ -515,6 +535,14 @@ export async function onRequest(context) {
         out && out.status === 429 ? 429 : 503,
       );
     }
+    // The reply is checked before a student reads it (ai-guard.js). Same answer as "tutor offline" when it fails.
+    const screened = screenReply({
+      route: "tutor",
+      text: out.reply,
+      inBytes: (raw?.itemText?.length || 0) + (raw?.studentWork?.length || 0),
+      flags: parsed.value.piiFlags,
+    });
+    if (!screened.ok) return json({ ok: false, offline: true, error: "tutor-unavailable" }, 503);
     return json({
       ok: true,
       reply: out.reply,

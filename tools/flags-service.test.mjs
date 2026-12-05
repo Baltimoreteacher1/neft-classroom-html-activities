@@ -39,6 +39,7 @@ test("registry defaults: every initial flag is off and documented", () => {
     "award_foundation",
     "award_scaffold_dial",
     "award_puente",
+    "snap_a_page",
     "award_say_it_right",
     "award_talk_worlds",
     "award_language_labs",
@@ -60,6 +61,12 @@ test("registry defaults: every initial flag is off and documented", () => {
     "bcpss_sentence_gym",
     "bcpss_word_parts_builder",
     "language_move_passport",
+    // Live captions: nothing is sent until a teacher starts a room, text only, no audio, rows expire in 90 s (D-live-01).
+    "live_captions",
+    // Family message composer: the site sends and stores nothing; the teacher copies or prints.
+    "family_message_composer",
+    // Talk with a character: authored scenes, no model; stores only scene ids and a day on the device, sends nothing.
+    "talk_characters",
   ];
   assert.equal(Object.keys(all).length, registry.flags.length);
   for (const key of READ_ONLY_ON) {

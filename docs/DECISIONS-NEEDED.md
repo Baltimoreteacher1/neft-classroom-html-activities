@@ -109,3 +109,71 @@ The feature behind each was built so it works without the decision (local-only, 
 | D-foundation-03 | Spanish bridge wording | Keep masculine forms (listo, bienvenido, seguro) vs neutral phrasing | A native speaker chooses during review; the bridges are labelled draft | Masculine forms, flagged in `es.json` note |
 | D-foundation-04 | Level bounds in `content/level-rules.json` | Authored thresholds vs calibrate on teacher-approved texts | Keep authored now; calibrate with Joel's own texts and record changes in the rules `version` | Authored, documented as planning thresholds, not WIDA data |
 
+
+## D-ai-01. A server path that issues a teacher approval
+- State: the guard (`functions/_lib/ai-guard.js`) can verify a signed teacher approval bound to a route, the exact draft text and an expiry. No route issues one. Today a teacher approves a model draft by accepting it in an editor (Activity Studio, Experience Builder, Plan Notes), which is a client action, so the server never marks a draft student-visible.
+- Options: (a) leave as is: drafts stay teacher-only until a teacher saves them as ordinary content; (b) add a teacher-gated `POST /api/ai/approve` that signs `{route, digest, expiry}` with a key derived from `TEACHER_KEY`, and have publish paths require it.
+- Recommendation: (a) now. Build (b) only when a flow needs the server to prove a teacher saw a draft, for example Forge (D-ai-05). It adds a route and an auth surface, so it is yours to approve.
+
+## D-ai-02. Free-text questions and answers shown to students and families
+- State: `book-coach` (questions about a student's page), `reasoning/review` (one strength, one gap, one question) and `language-guide` (Mr. Neft and Luma answers) have a model write the words a person reads. The promise allows asking a question and answering from authored text. The guard accepts them only as recorded exceptions (`ROUTE_POLICY[...].exception`) and applies its output checks (no score or level about the reader, no link, markup or code, no named address, right language). `book-coach` and `reasoning/review` also keep their own stricter rules. `language-guide` does not prove its answer comes from its facts; the guard has an optional grounding check (`authoredText`) that no route uses.
+- Options: (a) keep them as exceptions with the output checks; (b) switch `language-guide` to retrieve and show an authored FAQ answer by id (select-authored) and keep the model only to pick it; (c) turn the free-text answers off.
+- Recommendation: (b) for `language-guide`, because every fact it needs is already authored (`guide-knowledge.js`, `site-guide-more.js`); (a) for `book-coach` and `reasoning/review`, which only ask questions. (b) changes what families see, so it needs your word.
+
+## D-ai-03. Tutor modes that write work for students
+- State: `/api/tutor` modes `solve`, `another`, `recognize`, `explain`, `teach`, `translate` and hint level 3 have the model solve a problem, write a new practice problem, read handwriting and solve it, or speak as a persona. `teach-machine` writes the persona's lines. This is generation of learner-facing work. Only the guard's output check and personal-detail redaction were added; behaviour for compliant requests is unchanged.
+- Options: (a) keep, with the output checks; (b) restrict the tutor to `hint` levels 1 and 2, `socratic` and `diagnose`, and serve practice problems and worked solutions from authored banks; (c) keep `solve` and `another` behind a teacher-set class flag.
+- Recommendation: (b). The authored banks exist (practice studios, worked examples); `solve` is also the mode that most invites copying. It changes what students can do on `infinite-practice` and `write-math`, so it is your call.
+
+## D-ai-04. Study Pack
+- State: `/api/study-pack` turns a student's pasted notes into flashcards and quiz items for that student, with no teacher in between and no authentication. Notes up to 12,000 characters and an optional image go to Anthropic.
+- Options: (a) keep; (b) make it teacher-only (the teacher builds a pack from authored text, and the student sees it after approval); (c) remove the generate and audio modes and keep only "ask about my notes".
+- Recommendation: (b). It matches the promise and the existing teacher key flow. D-03 already notes the route is unauthenticated.
+
+## D-ai-05. Forge serves model-written lessons to students unreviewed
+- State: a teacher builds a lesson with `/api/forge`; `GET /api/forge?id=` then serves it to anyone with the link, no auth and no approval step. `validateForgeConfig` checks answer leaks and Spanish quality, not a teacher's reading.
+- Options: (a) keep; (b) store forged lessons as drafts and serve them only after the teacher presses publish (needs the approval token of D-ai-01); (c) serve drafts only with the teacher key.
+- Recommendation: (b), after D-ai-01. Until then (c) is the smaller change and keeps shared links working for published lessons only.
+
+## D-ai-06. The response grader returns scores
+- State: `/api/grade/rubric` gives per-student rubric scores and feedback to a teacher. It is teacher-gated and stores nothing, but a model produces a score about a person, which the promise rules out.
+- Options: (a) keep as a teacher's aid, labelled as a model's suggestion; (b) have it return only evidence (quotes matched to each rubric descriptor) and no number; (c) remove it.
+- Recommendation: (b). The teacher assigns the score. It changes a teacher tool you use, so it needs your word.
+
+## D-ai-07. Speech screener assist
+- State: `/api/screener-assist` drafts a clinical impression and a parent explanation from de-identified screening tiers. No student name goes out. The text is clinical and about a child.
+- Options: (a) keep, editable, for a licensed clinician only; (b) remove the AI draft and offer authored tier wording.
+- Recommendation: (b) unless a licensed speech-language pathologist reviews this feature. Not a WIDA or classroom flow; this is a clinical-adjacent judgement call.
+
+## D-ai-08. Student names reach third-party models
+- State: `/api/ai/daily-update` sends the student's name (default "Noam"), class and teacher names, assignment titles and notes to OpenAI and shows the result to the student. `shai-school` and `focus-school` (separate Pages projects) send chat history and an optional name to Gemini or Anthropic. None of these can import the shared guard.
+- Options: (a) strip names before sending and say so in the data map; (b) move the planner helpers off the shared account, or retire them; (c) keep and disclose.
+- Recommendation: (a) for `daily-update` (it does not need the name to build a checklist), and (b) for the two personal planner apps. Confirm they are not in classroom use first.
+| Id | Decision | Options | Recommendation | Shipped behaviour |
+| --- | --- | --- | --- | --- |
+| D-snap-01 | Where Snap a Page can run its OCR. The OCR files are the ones vendored for the lesson-plan generator (`/teacher-tools/lesson-plan-generator/vendor/tesseract/`). Measured with the real middleware and no credentials: thelanguagepage.com answers 200 (the lesson-plan-generator is a catalog "lp" tool, so `isLpToolPath` serves its folder) and eduwonderlab.com answers 401 for the worker, wasm core and English data (any path containing "teacher" is a teacher surface there). The only Content-Security-Policy in the repo is the nonce policy on `/bcpss-teachers/` (`functions/_lib/security/csp.js`, `connect-src 'self'`, no `worker-src`/`script-src blob:`); lab routes carry none, and `csp_enforce` is off. | (a) Serve the tool on thelanguagepage.com only; (b) also work on eduwonderlab.com for signed-in teachers (receipt cookie is sent with same-origin worker requests, unverified); (c) copy the OCR files to a student-open path | (a), plus (b) as a bonus. Do not copy the 12 MB of OCR files to another path. If `csp_enforce` is ever extended to lab routes, it must allow `worker-src 'self' blob:` and `script-src` for same-origin wasm (`'wasm-unsafe-eval'`). | The view loads the files by URL from its own origin. If they cannot load it says so in plain words and the text box still works for typed or pasted text. |
+| D-snap-02 | Spanish key words. `content/glossary.json` has Spanish for most terms, but `docs/language-page/language-coverage.md` records every glossary translation as `draft-unreviewed` and no entry carries a review field. | Show draft-labelled Spanish now vs show none until reviewed | Show none until the review system marks entries reviewed. | Key words show the lab glossary's English meaning where it has one and no Spanish; the page says why. `buildGlossaryIndex` (`src/snap/snap-core.js`) keeps `es` only for an entry with `reviewStatus: "reviewed"`, so a later review pass switches Spanish on with no code change. |
+| D-snap-03 | Language of the scan. Only English OCR data is vendored (`eng.traineddata.gz`), and the level engine is English only. | Add Spanish traineddata (about 2 MB gz, same origin) vs English only | English only until a Spanish page-reading need is confirmed; the level engine cannot check Spanish text anyway. | English only. |
+| D-snap-04 | Offline use. The OCR files (about 10 MB) are not in the service-worker precache, so a first scan needs the network once (then the browser's HTTP cache usually serves them). | Precache them (lead edits `sw.js` lists; adds 10 MB to every install) vs leave on demand | Leave on demand. | On demand from this site's own origin. The OCR is told not to cache its data in IndexedDB so the "nothing stored" claim holds. |
+## Live captions (worker: live)
+
+| Id | Decision | Options | Recommendation | Shipped behaviour |
+| --- | --- | --- | --- | --- |
+| D-live-01 | Default for `live_captions` and `family_message_composer` | Default on (brief) vs default off like the other flags that send data | On. Nothing is sent until a teacher starts a room, text only, rows expire in 90 s. `tools/flags-service.test.mjs` pinned every flag outside its READ_ONLY_ON list to off, so both keys were appended to that list with a comment. Say if captions should ship dark instead (change `default` to false and remove the key from the list) | On, kill switch in `shared/flags/registry.js` |
+| D-live-02 | Apply migration `0026_caption_room.sql` (two tables) to the production D1 | Run now vs wait | Run before the first class uses captions: `npx wrangler d1 migrations apply neft-student-progress --remote` (Dashboard: Workers & Pages > D1 > neft-student-progress > Console, paste the file). Migration 0025 does not exist on main, so numbering has a gap; D1 applies by file name and a gap is harmless, but another worker may be writing 0025 | Without the tables the caption calls answer an error and both pages say captions are not turned on yet; typed text is not lost |
+| D-live-03 | Teacher speech input | (a) On-device browser recognition only, (b) also chunked on-device Whisper | (a). The speech button appears only when `SpeechRecognition.available({processLocally:true})` reports an installed local English pack and the recognizer accepts `processLocally = true`. Whisper (`src/whisper/`) was reachable but not wired: it needs a first-use model download of about 60 MB from a third-party host and runs in seconds-long chunks, which is slow for live use on school devices. Typing works everywhere | (a) only. Cloud recognition is never started |
+| D-live-04 | Spanish for captions | Authored bank and teacher's own word list only, vs a translation service | Keep it. A Spanish line shows only for a line that exactly matches an authored utterance (machine-assisted bank, labelled draft) or a term the teacher typed with its Spanish. Everything else says "Not available in this language yet." | As recommended. The family message composer Spanish is labelled a draft pending native review; add `src/captions/family.js` to the next native-speaker pass |
+
+## D-char-01. Keep a recording from a Talk with a character scene
+- State: the student can record an answer, listen back and delete it, then press "Use my recording and go on". The audio is a Blob in memory on that page; it is dropped when the control is destroyed (scene change, next step, page close). Nothing is stored or sent.
+- Options: (a) keep as is (no persistence); (b) offer "Keep for self-review" saving to the lab's existing on-device recording store (retention rules already in the `dev-practice-lab` data-map flow); (c) let the student share it with a teacher through the existing class flow.
+- Recommendation: (a) for now. (b) is a small change but adds audio to the device store for a scripted chat; (c) needs the egress flag and a data-map flow.
+
+## D-char-02. Spanish review for Talk with a character
+- State: all scene, hint and sentence-frame Spanish was written for this feature and shows a visible "draft" note whenever Spanish is on. The bank lines (greet, clarify, encourage, move_on) use the foundation's `draft-unreviewed` Spanish bridges. The scene text is not in the `lp-review` registry, so no reviewer sees it yet.
+- Options: register scene text as review blocks in the lead's integration pass vs leave as a labelled draft.
+- Recommendation: register in the integration pass (shared generated file; avoids per-worker conflicts). Gendered forms were avoided where easy; a native speaker should check "tú" register and the sentence frames.
+
+## D-char-03. More characters and scenes
+- State: 2 characters, 4 scenes (one per grade band each). Adding a scene is data in `src/talk/scenes.js`; `tools/talk-characters.test.mjs` then checks its graph, level fit and Spanish automatically.
+- Recommendation: have a teacher write scenes from real school moments (office visit, bus, recess conflict) before widening; every line must pass the level check at the scene's target level.

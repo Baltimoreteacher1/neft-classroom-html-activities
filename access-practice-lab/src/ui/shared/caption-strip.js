@@ -5,6 +5,18 @@
 // words the caller is not sure of (low confidence) so the reader knows to double check it.
 import { esc, html, raw, toHtml } from "../../util.js";
 
+// Optional extra lines under a caption (a simpler version, a home-language line): [{ label, text, lang? }], all escaped text.
+const belowHTML = (below) =>
+  Array.isArray(below)
+    ? below
+        .filter((b) => b && typeof b.text === "string" && b.text)
+        .map(
+          (b) =>
+            `<span class="lp-caption__below"><strong>${esc(b.label ?? "")}</strong> <span${b.lang ? ` lang="${esc(b.lang)}"` : ""}>${esc(b.text)}</span></span>`,
+        )
+        .join("")
+    : "";
+
 const lineHTML = (I, line, { showSimpler, showCheck }) => {
   const low = line.lowConfidence === true;
   const simpler = showSimpler && line.id != null
@@ -13,13 +25,14 @@ const lineHTML = (I, line, { showSimpler, showCheck }) => {
   const flag = low
     ? `<span class="lp-caption__flag" data-flag="check">${esc(I.S("Check this", "Revise esto"))}</span>`
     : "";
-  const check = showCheck && low && line.id != null
+  // `checkable` lets a caller offer the flag on any line, not only a low-confidence one (live captions: a student can doubt any line).
+  const check = showCheck && (low || line.checkable === true) && line.id != null
     ? `<button type="button" class="btn ghost small" data-act="check" data-id="${esc(line.id)}">${esc(I.S("Tell the teacher to check this", "Pedir al docente que revise esto"))}</button>`
     : "";
-  return `<p class="lp-caption__line" data-id="${esc(line.id ?? "")}"${low ? ' data-low="true"' : ""}><span class="lp-caption__text"${line.lang ? ` lang="${esc(line.lang)}"` : ""}>${esc(line.text)}</span>${flag}<span class="lp-caption__actions">${simpler}${check}</span></p>`;
+  return `<p class="lp-caption__line" data-id="${esc(line.id ?? "")}"${low ? ' data-low="true"' : ""}><span class="lp-caption__text"${line.lang ? ` lang="${esc(line.lang)}"` : ""}>${esc(line.text)}</span>${flag}<span class="lp-caption__actions">${simpler}${check}</span>${belowHTML(line.below)}</p>`;
 };
 
-/** renderCaptionStripHTML({ I, lines: [{ id, text, lang?, lowConfidence? }], showSimpler, showCheck, label? }) -> markup. */
+/** renderCaptionStripHTML({ I, lines: [{ id, text, lang?, lowConfidence?, checkable?, below? }], showSimpler, showCheck, label? }) -> markup. */
 export function renderCaptionStripHTML({ I, lines = [], showSimpler = true, showCheck = true, label } = {}) {
   const opts = { showSimpler, showCheck };
   return toHtml(

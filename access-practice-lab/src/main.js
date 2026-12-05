@@ -112,8 +112,13 @@ const VIEW_LOADERS = {
   diagnostic: () => import("./views/diagnostic.js"),
   launch: () => import("./views/launch-studio.js"),
   "lesson-builder": () => import("./views/lesson-builder.js"),
+  "snap-a-page": () => import("./views/snap-a-page.js"),
   worlds: () => import("./views/worlds.js"),
   classroom: () => import("./views/classroom.js"),
+  // Live captions: student page and the two teacher pages share one module (it reads ctx.route.view).
+  captions: () => import("./views/captions.js"),
+  "captions-teacher": () => import("./views/captions.js"),
+  "captions-family": () => import("./views/captions.js"),
   vocabulary: () => import("./views/vocabulary.js"),
   lingua: () => import("./views/lingua.js"),
   flashcards: () => import("./views/flashcards.js"),
@@ -198,6 +203,8 @@ const VIEW_LOADERS = {
   efficacy: () => import("../../shared/award/views/efficacy.js"),
   // The Language Page Learning Cycle (docs/language-page/learning-cycle/): /learn-cycle[/<lesson>[/<view>]]
   "learn-cycle": () => import("./views/learn-cycle.js"),
+  // Talk with a character: short spoken-practice scenes with authored scripts (no model). /talk-characters[/<scene>]
+  "talk-characters": () => import("./views/talk-characters.js"),
   "content-studio": () => import("./views/content-studio.js"),
   "can-do": () => import("./views/can-do.js"),
 };
@@ -290,6 +297,9 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (["learn", "reality", "exhibition", "tests", "family", "passport", "tools", "library", "missions", "mission", "conversation", "construction", "evidence", "growth", "speak", "task-packs", "write", "detective", "launch", "launch-studio", "teacher-launch", "lesson-builder", "classroom", "vocabulary", "lingua", "flashcards", "stories", "ladder", "puzzles", "publisher-demo", "games", "assess", "path", "scaffold", "move", "science-of-reading", "language-studios", "sor", "early", "grammar", "reader", "access-prep", "ready-plan", "explore", "language-labs", "communication", "choice-boards", "talk-table", "bridge", "architect", "simulator", "radar", "family-bridge", "skill-arcade", "dialogue-studio", "review-spanish", "independence", "puente", "say-it-right", "talk-worlds", "labs-sim", "language-galaxy", "lesson-scanner", "partner-talk", "story-bridge", "test-rehearsal", "sentence-lab", "word-hunt", "growth-story", "efficacy"].includes(a)) {
     return { ...r, view: a, id: b || "", missionId: b || "", scenarioId: b || "", tab: q.get("tab") || "" };
   }
+  if (a === "snap-a-page") return { ...r, view: a };
+  if (a === "captions")
+    return { ...r, view: b === "teacher" ? "captions-teacher" : b === "family-message" ? "captions-family" : "captions", id: b || "" };
   if (a === "class")
     return { ...r, view: b === "quiz" ? "class-quiz" : b === "teacher" ? "class-teacher" : "class", id: b || "" };
   if (a === "start")
@@ -312,6 +322,7 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "method") return { ...r, view: "method" };
   if (a === "site-guide") return { ...r, view: "site-guide", id: b || "", audience: q.get("for") || "", q: q.get("q") || "" };
   if (a === "arena") return { ...r, view: "arena", id: b || "" };
+  if (a === "talk-characters") return { ...r, view: "talk-characters", id: b || "" };
   if (a === "mentor") return { ...r, view: "mentor", id: b || "", sub: c || "" };
   if (a === "sentences") return { ...r, view: "sentences", id: b || "", sub: c || "" };
   if (a === "voice") return { ...r, view: "voice", id: b || "", sub: c || "", tab: q.get("tab") || "" };

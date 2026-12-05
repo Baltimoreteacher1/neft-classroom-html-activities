@@ -45,6 +45,7 @@ import {
   TAGS as PERSONA_TAGS,
   personaFor,
 } from "../../curriculum/teach-the-machine/personas.js";
+import { screenInput, screenReply } from "../_lib/ai-guard.js";
 
 const JSON_HEADERS = {
   "Content-Type": "application/json",
@@ -159,18 +160,23 @@ function parseBody(body) {
   const lang = body.lang === "es" ? "es" : "en";
 
   if (!Array.isArray(body.turns)) return { ok: false, error: "bad-turns" };
+  // Emails, phone numbers and "my name is X" never reach a model (ai-guard.js); other text is untouched.
+  const piiFlags = [];
   const turns = body.turns
     .filter((t) => t && typeof t === "object")
     .slice(-CAP.turns)
-    .map((t) => ({
-      role: t.role === "learner" ? "learner" : "student",
-      text: typeof t.text === "string" ? t.text.slice(0, CAP.text).trim() : "",
-    }))
+    .map((t) => {
+      const { text, flags } = screenInput(
+        typeof t.text === "string" ? t.text.slice(0, CAP.text).trim() : "",
+      );
+      piiFlags.push(...flags);
+      return { role: t.role === "learner" ? "learner" : "student", text };
+    })
     .filter((t) => t.text);
   if (!turns.length) return { ok: false, error: "no-turns" };
   if (!turns.some((t) => t.role === "student")) return { ok: false, error: "no-student-turn" };
 
-  return { ok: true, value: { tag, lang, turns } };
+  return { ok: true, value: { tag, lang, turns, piiFlags: [...new Set(piiFlags)] } };
 }
 
 /* ── Prompting ───────────────────────────────────────────────────────────── */
@@ -476,6 +482,20 @@ export async function onRequest(context) {
   } catch {
     out = null;
   }
+  // A model reply is checked before a student reads it (ai-guard.js); one that fails is replaced by the scripted
+  // persona, the same fallback used when no model answers.
+  if (
+    out &&
+    !screenReply({
+      route: "teach-machine",
+      text: out.reply,
+      inBytes: v.turns.reduce((n, t) => n + t.text.length, 0),
+      flags: v.piiFlags,
+      lang: v.lang,
+      container: false,
+    }).ok
+  )
+    out = null;
   if (!out) out = viaScript(persona, v, evaluation);
 
   // The coaching line is always deterministic when the model did not supply one.

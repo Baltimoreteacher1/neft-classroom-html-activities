@@ -1,0 +1,200 @@
+/* Snap a Page (teacher): photograph or upload a page, get text, a level check, key words and a simpler version.
+   Tokens come from ds.css with fallbacks. Text is 1rem or larger, targets are 44px or larger, focus is always
+   visible, and there is no motion. Palette: navy, teal, warm off-white and amber only. */
+
+.sp {
+  display: grid;
+  gap: var(--s-4, 1rem);
+  max-width: 62rem;
+  margin: 0 auto;
+}
+.sp .fine,
+.sp .field,
+.sp .eyebrow,
+.sp .lp-level-chip,
+.sp li {
+  font-size: 1rem;
+}
+.sp .field {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 0.35rem;
+  font-weight: 700;
+  color: #24323f;
+}
+.sp [hidden] {
+  display: none !important;
+}
+.sp-hero {
+  padding: var(--s-4, 1rem) 0;
+}
+.sp-hero h1 {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--brand, #17324d);
+}
+.sp-privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: var(--s-3, 0.75rem) 0;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--brand, #17324d);
+  border-radius: var(--r-lg, 12px);
+  background: #f7f4ec;
+  color: #17324d;
+  font-size: 1rem;
+}
+.sp-privacy .ico {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: 0.1rem;
+}
+.sp-panel h2 {
+  margin: 0 0 var(--s-3, 0.75rem);
+  font-size: 1.25rem;
+  color: var(--brand, #17324d);
+}
+.sp-actions,
+.sp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3, 0.75rem);
+  margin: var(--s-3, 0.75rem) 0;
+}
+.sp-row {
+  align-items: flex-end;
+}
+.sp-panel .btn,
+.sp-pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  min-width: 48px;
+  font-size: 1rem;
+}
+.sp-pick {
+  position: relative;
+  cursor: pointer;
+}
+/* The real file input stays focusable (keyboard and screen readers); the label is the visible button. */
+.sp-file {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.sp-pick:focus-within {
+  outline: 3px solid var(--focus, #17324d);
+  outline-offset: 3px;
+}
+.sp-pick:has(input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.sp-progress progress {
+  width: 100%;
+  height: 1rem;
+  accent-color: #1fa6a2;
+}
+.sp-status {
+  min-height: 1.5rem;
+  margin: var(--s-2, 0.5rem) 0;
+  font-size: 1rem;
+  color: #24323f;
+}
+.sp-canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 2px solid var(--line, #c9d1dc);
+  border-radius: var(--r-lg, 12px);
+  background: #fff;
+}
+.sp-check {
+  margin: 0 0 var(--s-3, 0.75rem);
+  padding: 0.6rem 0.85rem;
+  border-inline-start: 6px solid #f2c15b;
+  background: #f7f4ec;
+  color: #24323f;
+  font-size: 1rem;
+}
+.sp-text {
+  display: block;
+  width: 100%;
+  min-height: 12rem;
+  padding: 0.75rem;
+  border: 2px solid var(--line, #9aa6b5);
+  border-radius: var(--r-lg, 12px);
+  background: #fff;
+  color: #24323f;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+.sp-text:focus,
+.sp-panel select:focus,
+.sp-toggle:focus-within,
+.sp-changes summary:focus-visible {
+  outline: 3px solid var(--focus, #17324d);
+  outline-offset: 2px;
+}
+.sp-panel select {
+  min-height: 48px;
+  padding: 0 0.75rem;
+  font-size: 1rem;
+}
+.sp-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line, #c9d1dc);
+  border-radius: var(--r-lg, 12px);
+  cursor: pointer;
+  font-size: 1rem;
+}
+.sp-toggle input {
+  width: 1.4rem;
+  height: 1.4rem;
+  accent-color: #1fa6a2;
+}
+.sp-words {
+  display: grid;
+  gap: 0.5rem;
+  padding-inline-start: 1.25rem;
+  font-size: 1rem;
+}
+.sp-tag {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border: 1px solid #1fa6a2;
+  border-radius: 999px;
+  background: #f7f4ec;
+  color: #17324d;
+  font-size: 1rem;
+}
+.sp-changes summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: 1rem;
+}
+.sp-print {
+  font-size: 14pt;
+  line-height: 1.5;
+}
+@media (max-width: 480px) {
+  .sp-actions .btn,
+  .sp-pick {
+    flex: 1 1 100%;
+  }
+}

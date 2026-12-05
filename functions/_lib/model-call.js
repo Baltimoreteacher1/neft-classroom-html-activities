@@ -7,6 +7,8 @@
 // Only a caller whose payload PLATFORM.md already lets leave the device may opt in (Mr. Neft, the typed-question guide);
 // the class platform's student-writing helpers never do, so student text never reaches Gemini.
 
+import { checkInput, checkOutput, logRecord, logVerdict, ROUTE_POLICY } from "./ai-guard.js";
+
 const CLAUDE_MODEL = "claude-haiku-4-5-20251001";
 const CLAUDE_URL = "https://api.anthropic.com/v1/messages";
 // Cheapest Stable Gemini text model (ai.google.dev pricing, 2026-11-12: $0.25 in / $1.50 out per 1M tokens).
@@ -86,8 +88,71 @@ async function viaWorkersAi(env, { system, user, maxTokens }) {
   return text || null;
 }
 
-/** @returns {Promise<{ text: string, source: "gemini" | "claude" | "workers-ai" } | null>} null when no backend answered. */
-export async function callModel(env, { system, user, maxTokens = 120, allowGemini = false }) {
+/**
+ * Sends one prompt to the first backend that answers. With `route` (a key of ROUTE_POLICY in ai-guard.js) the call is
+ * held to that route's task kind: the user text is checked and personal details replaced before it leaves, and the
+ * reply is checked before any caller sees it. A reply that fails, an undeclared route, or a refused input answers
+ * null, the same as "no backend": every caller already has an authored fallback for that. Only route, kind, byte
+ * counts and the verdict are logged, never text. `lang` ("en" | "es") lets the guard reject a reply in the wrong one.
+ * @returns {Promise<{ text: string, source: "gemini" | "claude" | "workers-ai" } | null>} null when no backend answered.
+ */
+export async function callModel(
+  env,
+  { system, user, maxTokens = 120, allowGemini = false, route, lang },
+) {
+  const policy = route ? ROUTE_POLICY[route] : null;
+  const record = (extra) =>
+    logVerdict(logRecord({ route: route || "unrouted", kind: policy?.kind || "none", ...extra }));
+  let sent = user;
+  let inputFlags = [];
+  if (route) {
+    if (!policy) {
+      record({ verdict: "refused", reasons: ["unknown-route"] });
+      return null;
+    }
+    const input = checkInput({ kind: policy.kind, text: user });
+    if (!input.ok) {
+      record({
+        inBytes: input.bytes,
+        verdict: "refused",
+        reasons: input.reasons,
+        flags: input.flags,
+      });
+      return null;
+    }
+    sent = input.text;
+    inputFlags = input.flags;
+  }
+  const result = await firstAnswer(env, { system, user: sent, maxTokens, allowGemini });
+  if (!route || !result) return result;
+  const out = checkOutput({
+    kind: policy.kind,
+    text: result.text,
+    lang,
+    container: policy.reply === "json",
+  });
+  const inBytes = new TextEncoder().encode(String(user ?? "")).length;
+  if (!out.ok) {
+    record({
+      inBytes,
+      outBytes: out.bytes,
+      verdict: "blocked",
+      reasons: out.reasons,
+      flags: inputFlags,
+    });
+    return null;
+  }
+  const redacted = inputFlags.some((f) => f.startsWith("redacted-"));
+  record({
+    inBytes,
+    outBytes: out.bytes,
+    verdict: redacted ? "reshaped" : "pass",
+    flags: inputFlags,
+  });
+  return result;
+}
+
+async function firstAnswer(env, { system, user, maxTokens, allowGemini }) {
   const args = { system, user, maxTokens };
   if (allowGemini && env?.GEMINI_API_KEY) {
     try {

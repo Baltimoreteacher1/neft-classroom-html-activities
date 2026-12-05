@@ -789,6 +789,12 @@ const COVERAGE = [
       "check",
     ],
   ],
+  // AI GUARD — the one implementation of the AI promise, the shared model client it sits in, and its offline evaluation.
+  // The tests drive the real routes with a stub model; `npm run ai-eval` is the same fixtures as a report.
+  [
+    /^(functions\/_lib\/(ai-guard|model-call)\.js$|tools\/ai-eval(\.test\.mjs|\/)|docs\/ai\/)/,
+    ["test", "validate:data-map", "validate:js-syntax", "check"],
+  ],
   // SCAFFOLD STUDIO — the support layer (src/scaffold, scaffold-studio.css, content/scaffold, the /styleguide view) and its
   // gates. Contrast and content are static; the logic test is `test:scaffold`; the styleguide browser check is on demand
   // (qa-exempt.json). The shell files the sync script rewrites are covered by the access-lab rules below when they change alone.
@@ -851,6 +857,33 @@ const COVERAGE = [
   [
     /^(access-practice-lab\/src\/lesson-builder\/level-check\.js$|tools\/lesson-builder-level(-e2e)?(\.test)?\.mjs$)/,
     ["test:lesson-builder-level", "validate:js-syntax", "validate:no-purple", "check"],
+  ],
+  // SNAP A PAGE (access-practice-lab/src/snap/, src/views/snap-a-page.js): a teacher's photographed page read on the device.
+  // The jsdom test runs in `test:snap-a-page`; the Chromium walk with real OCR (`npm run e2e:snap-a-page`) needs a browser, so run
+  // it by hand before shipping a change here. The data-map flow `dev-snap-a-page` must stay true to the code.
+  [
+    /^(access-practice-lab\/(src\/snap\/|src\/views\/snap-a-page\.js$|snap-a-page\.css$)|tools\/snap-a-page(-e2e)?(\.test)?\.mjs$)/,
+    ["test:snap-a-page", "validate:js-syntax", "validate:no-purple", "validate:data-map", "check"],
+  ],
+  // LIVE CAPTIONS (teacher and student pages, family message composer, shared client, caption room server). The jsdom and server
+  // tests run in `test:live-captions`; the two-browser Chromium walk (`npm run e2e:live-captions`) needs a browser, so run it by
+  // hand before shipping a change here. Declared flows: validate:data-map.
+  [
+    /^(access-practice-lab\/(src\/captions\/|src\/views\/captions\.js$|captions\.css$)|shared\/live-captions\/|functions\/_lib\/class-platform\/caption|functions\/api\/class\/captions\.test\.mjs$|tools\/live-captions(-e2e)?(\.test)?\.mjs$|migrations\/0026_caption_room\.sql$)/,
+    [
+      "test:live-captions",
+      "validate:data-map",
+      "validate:js-syntax",
+      "validate:no-purple",
+      "check",
+    ],
+  ],
+  // TALK WITH A CHARACTER (access-practice-lab/src/talk/, src/views/talk-characters.js, talk-characters.css): authored scene scripts and
+  // their walker. The jsdom/source test runs in `test:talk-characters`; the Chromium walk (`npm run e2e:talk-characters`) needs a
+  // browser, so run it by hand before shipping a change here.
+  [
+    /^(access-practice-lab\/(src\/talk\/|src\/views\/talk-characters\.js$|talk-characters\.css$)|tools\/talk-characters(-e2e)?(\.test)?\.mjs$)/,
+    ["test:talk-characters", "validate:js-syntax", "validate:no-purple", "check"],
   ],
   // LEVEL ENGINE, UTTERANCE BANKS, LANGUAGE REGISTRY AND SHARED UI PIECES (access-practice-lab/src/level/, src/ui/shared/): pure
   // modules plus authored JSON. Their unit tests (tools/level-engine.test.mjs, tools/shared-ui.test.mjs) run inside `test`, which

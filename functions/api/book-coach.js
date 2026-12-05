@@ -116,6 +116,7 @@ export const onRequest = handler({
     const reply = await callModel(env, {
       ...coachPrompt(req.action, req.payload, req.lang),
       maxTokens: 360,
+      route: "book-coach",
     });
     if (!reply) return json({ ok: false, offline: true }, 503);
     const result = acceptReply(req.action, firstJsonObject(reply.text), req.payload);

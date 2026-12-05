@@ -8,7 +8,7 @@ when this file is stale, when a migration column has no annotation, or when a br
 found in source has none. The rows say what each store holds today, including the places that hold a
 typed name; the never-collect list is checked separately by `tools/privacy-forbidden-scan.mjs`.
 
-D1 tables: 70. Annotated D1 columns: 535. Device storage keys: 42. Log fields: 1.
+D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 42. Log fields: 1.
 
 ## D1 (server)
 
@@ -188,6 +188,22 @@ Source: `migrations/0014_class_book_supports.sql`
 | Columns | Purpose | Retention | Delete |
 | --- | --- | --- | --- |
 | `code, student_id, assignment_id, work_json, texts_json, updated_at` | A student's Book Studio work for an assignment (work JSON and the texts they wrote). | deleted with the class: unused 120 days (RETENTION_MS in class-platform/store.js), or school-year end plus 30 days by the retention job (job written, not scheduled) | class: POST /api/privacy/delete-class or POST /api/class/delete (teacher credential); student: POST /api/privacy/delete-student or POST /api/class/remove-student (teacher credential) |
+
+### `class_platform_caption`
+
+Source: `migrations/0026_caption_room.sql`
+
+| Columns | Purpose | Retention | Delete |
+| --- | --- | --- | --- |
+| `code, seq, kind, seg_id, student_id, text, original, lang, meta_json, created_at, expires_at` | Live caption lines the teacher's device produced (English text only) and, while a student's 'my turn' reply is live, that student's reply (English text, original wording, language). No audio, no level, no translation; student_id is empty for teacher captions. | expires_at column: 90 seconds after it is written (CAPTION_LIMITS.ttlMs), never returned after that, purged on every caption write and poll, or with the class | class: POST /api/privacy/delete-class or POST /api/class/delete (teacher credential); student: POST /api/privacy/delete-student or POST /api/class/remove-student (teacher credential) |
+
+### `class_platform_caption_room`
+
+Source: `migrations/0026_caption_room.sql`
+
+| Columns | Purpose | Retention | Delete |
+| --- | --- | --- | --- |
+| `code, status, seq, glossary_json, version, opened_at, expires_at` | State of a class's live-caption room: status, sequence counter and the teacher's pinned unit terms (authored data). Holds no speech. | expires_at column (a school day, ROOM_LIFE) or with the class | class: POST /api/privacy/delete-class or POST /api/class/delete (teacher credential) |
 
 ### `class_platform_class`
 

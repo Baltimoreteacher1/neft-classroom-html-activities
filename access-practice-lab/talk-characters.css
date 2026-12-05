@@ -1,0 +1,225 @@
+/* Talk with a character (src/views/talk-characters.js). Tokens come from ds.css with fallbacks; sizes are rem so the
+   display settings (text size, spacing, font) apply; 44 px targets; no motion under reduced motion or the
+   site's calm setting. Palette: navy #17324D, teal #1FA6A2 (fills only), off-white #F7F4EC, amber #F2C15B, coral for speaking. */
+.tc {
+  --tc-navy: #17324d;
+  --tc-teal: #1fa6a2;
+  --tc-paper: #f7f4ec;
+  --tc-amber: #f2c15b;
+  --tc-coral: #b4472f;
+  max-width: 52rem;
+  margin-inline: auto;
+}
+.tc h2,
+.tc h3 {
+  color: var(--tc-navy);
+}
+.tc-notice {
+  border-inline-start: 6px solid var(--tc-teal);
+  font-size: 1rem;
+}
+.tc-draft {
+  margin-block: 0 1rem;
+}
+
+.tc-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem 1.5rem;
+  align-items: center;
+  margin-block: 1rem;
+}
+.tc-figure {
+  display: block;
+  flex: none;
+}
+.tc-lg {
+  width: 9rem;
+  height: auto;
+}
+.tc-sm {
+  width: 5.5rem;
+  height: auto;
+}
+.tc-figure .tc-mouth,
+.tc-figure .tc-waves {
+  opacity: 0;
+}
+.tc-figure.is-speaking .tc-mouth,
+.tc-figure.is-speaking .tc-waves {
+  opacity: 1;
+}
+.tc-figure.is-speaking {
+  animation: tc-bob 0.9s ease-in-out infinite;
+}
+@keyframes tc-bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tc-figure.is-speaking {
+    animation: none;
+  }
+}
+:root[data-a11y-motion="reduce"] .tc-figure.is-speaking {
+  animation: none;
+}
+
+.tc-cards {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.tc-card {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem;
+  border: 1px solid var(--border-subtle, #c9c2b0);
+  border-radius: var(--radius-md, 12px);
+  background: var(--bg-surface, #fff);
+}
+.tc-card h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+}
+.tc-card h3 a {
+  display: inline-block;
+  min-height: 2.75rem;
+  padding-block: 0.4rem;
+  color: var(--tc-navy);
+}
+.tc-done {
+  font-weight: 700;
+}
+
+.tc-log {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+.tc-msg {
+  max-width: 40rem;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+.tc-char {
+  justify-self: start;
+  border: 2px solid var(--tc-navy);
+  background: var(--tc-paper);
+  color: #24323f;
+}
+.tc-you {
+  justify-self: end;
+  border: 2px solid var(--tc-teal);
+  background: #fff;
+  color: #24323f;
+}
+.tc-who {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--tc-navy);
+}
+.tc-you .tc-who {
+  text-align: end;
+}
+.tc-line {
+  margin: 0.15rem 0 0;
+  overflow-wrap: anywhere;
+}
+.tc-line .bi-es,
+.tc-line [lang="es"] {
+  display: block;
+  font-size: 1rem;
+}
+
+.tc-turn {
+  margin-block: 1.25rem;
+  padding: 1rem;
+  border: 2px solid var(--tc-navy);
+  border-radius: var(--radius-lg, 16px);
+  background: #fff;
+}
+.tc-turn h2 {
+  margin-top: 0;
+}
+.tc-turn h2:focus {
+  outline: 3px solid var(--tc-navy);
+  outline-offset: 3px;
+}
+.tc-opts {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+.tc-opt {
+  width: 100%;
+  min-height: 3rem;
+  justify-content: flex-start;
+  text-align: start;
+  font-size: 1.125rem;
+  white-space: normal;
+}
+.tc-tools {
+  margin-block: 0.75rem;
+}
+.tc .btn,
+.tc button {
+  min-height: 2.75rem;
+}
+.tc-own {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle, #c9c2b0);
+}
+.tc-own summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tc-type {
+  display: grid;
+  gap: 0.35rem;
+  margin-block: 0.5rem;
+}
+.tc-type label {
+  font-weight: 700;
+}
+.tc-input {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--tc-navy);
+  border-radius: 0.5rem;
+  font: inherit;
+  font-size: 1.125rem;
+}
+.tc-rec {
+  margin-block: 0.75rem;
+}
+.tc-end {
+  border-color: var(--tc-teal);
+}
+@media (max-width: 36rem) {
+  .tc-head {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+  .tc-lg {
+    width: 7rem;
+  }
+}
+.tc .fine,
+.tc .eyebrow {
+  font-size: 1rem;
+}

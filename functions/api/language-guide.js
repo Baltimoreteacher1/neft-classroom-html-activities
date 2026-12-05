@@ -69,7 +69,14 @@ export const onRequest = handler({
 
     if (await overCap(request)) return limitedResponse();
 
-    const reply = await callModel(env, { system, user, maxTokens: 320, allowGemini: true });
+    const reply = await callModel(env, {
+      system,
+      user,
+      maxTokens: 320,
+      allowGemini: true,
+      route: "language-guide",
+      lang,
+    });
     if (!luma) {
       const logged = logQuestion(env, {
         question,

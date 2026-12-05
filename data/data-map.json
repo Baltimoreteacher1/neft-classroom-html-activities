@@ -226,6 +226,32 @@
       ]
     },
     {
+      "id": "dev-talk-characters",
+      "title": "Talk with a character: scenes finished",
+      "channel": "device",
+      "summary": "The ids and dates of the Talk with a character scenes the learner finished, in the lab's saved preferences. What a learner types or records in a scene is shown on screen or held in memory for that page only and is never saved or sent; no model or speech recogniser is involved.",
+      "audience": [
+        "student"
+      ],
+      "dataClasses": [
+        "progress"
+      ],
+      "leavesDevice": false,
+      "processor": "none (stays on the device)",
+      "destination": "Browser storage (the lab preferences key)",
+      "retention": {
+        "summary": "Scene ids with a date stay until the learner clears the lab. Typed answers and recordings are dropped when the scene changes or the page closes."
+      },
+      "deletion": {
+        "summary": "Start everything fresh at the bottom of any lab page, or clear browser storage."
+      },
+      "consent": "Saved automatically when a scene ends; the scene page says so.",
+      "sources": [
+        "access-practice-lab/src/views/talk-characters.js",
+        "access-practice-lab/src/talk/engine.js"
+      ]
+    },
+    {
       "id": "dev-games-progress",
       "title": "Game and activity state",
       "channel": "device",
@@ -353,6 +379,34 @@
         "docs/wida-data-privacy.md"
       ],
       "caveat": "Act and assign sends activity links and a due date, never student data, to the class service (see class-platform-core)."
+    },
+    {
+      "id": "dev-snap-a-page",
+      "title": "Snap a Page: a photographed page read on the device",
+      "channel": "device",
+      "summary": "A teacher photographs or uploads a page. The picture is decoded in memory and read by OCR files served from this site (no third party), and the text is checked for reading level, key words and a simpler version in the same tab. The picture and the text are never uploaded, stored or logged. The OCR does not cache its data in the browser.",
+      "audience": [
+        "teacher"
+      ],
+      "dataClasses": [
+        "page image",
+        "page text"
+      ],
+      "leavesDevice": false,
+      "processor": "none (stays on the device)",
+      "destination": "Memory of the open tab only. No network request carries the picture or the text; the tab loads the OCR script, worker, wasm core and English data, and the lab word list, from this site with plain GET requests.",
+      "retention": {
+        "summary": "Held in the tab only while the page is open. Leaving the page, choosing Clear, or closing the tab removes it. Nothing is written to browser storage."
+      },
+      "deletion": {
+        "summary": "Choose Clear the picture and the text, leave the page, or close the tab. There is nothing stored to delete."
+      },
+      "consent": "The teacher chooses the picture or types the text. The page tells the teacher not to photograph a student's name or work.",
+      "sources": [
+        "access-practice-lab/src/snap/snap-core.js",
+        "access-practice-lab/src/views/snap-a-page.js"
+      ],
+      "caveat": "If a teacher photographs a page that has student work on it, the text stays in this tab only; the page asks teachers to cover names first."
     },
     {
       "id": "signal-usage",
@@ -1006,6 +1060,74 @@
         "class_platform_take",
         "class_platform_take_reply",
         "class_platform_scene"
+      ]
+    },
+    {
+      "id": "class-platform-captions",
+      "title": "Class platform: live captions",
+      "channel": "server",
+      "summary": "Short text lines a teacher types (or that the teacher's own device recognised) for the class's caption room, the room's status and an optional word list, and a student's one-line \"please check this\" note with the line it quotes. Text only: no audio is ever sent, and no student level, translation or score.",
+      "audience": [
+        "teacher",
+        "student"
+      ],
+      "dataClasses": [
+        "caption text",
+        "alias"
+      ],
+      "leavesDevice": true,
+      "processor": "Cloudflare D1",
+      "destination": "POST and GET /api/class/captions/*",
+      "retention": {
+        "summary": "Each line and each student note is readable for 90 seconds and then never returned; expired rows are deleted on every write and every poll. The room row lasts the school day (6 hours).",
+        "caveat": "A row nobody polls or writes after can sit in the database until the next request for that class, or until the class is deleted. Nothing runs on a schedule."
+      },
+      "deletion": {
+        "summary": "The teacher's Stop and clear button deletes every line at once. Deleting a class or a student, with a receipt, removes the room and the notes."
+      },
+      "consent": "The teacher starts the room. A student opens the captions page after joining the class, and a note is sent only when the student presses Tell the teacher to check this.",
+      "sources": [
+        "functions/_lib/class-platform/captions.js",
+        "functions/_lib/class-platform/caption-schema.js",
+        "shared/live-captions/client.js"
+      ],
+      "routes": [
+        "/api/class"
+      ],
+      "covers": [
+        "d1-write"
+      ],
+      "tables": [
+        "class_platform_caption_room",
+        "class_platform_caption"
+      ]
+    },
+    {
+      "id": "dev-live-captions",
+      "title": "Live captions: display choices and optional transcript",
+      "channel": "device",
+      "summary": "A student's caption text size and home-language choice are kept in this browser. A teacher's optional transcript is held in page memory only and reaches a file only if the teacher presses Download.",
+      "audience": [
+        "student",
+        "teacher"
+      ],
+      "dataClasses": [
+        "display settings",
+        "caption text"
+      ],
+      "leavesDevice": false,
+      "processor": "none (stays on the device)",
+      "destination": "Browser storage (localStorage) and a file the teacher downloads",
+      "retention": {
+        "summary": "Display choices stay until the browser's site data is cleared. The transcript is gone when the page closes unless the teacher downloaded it."
+      },
+      "deletion": {
+        "summary": "Browser settings. Turning the transcript box off, or closing the page, drops the kept lines."
+      },
+      "consent": "The student presses the text-size or language buttons. The teacher ticks Keep a transcript on this device; it is off by default.",
+      "sources": [
+        "access-practice-lab/src/views/captions.js",
+        "access-practice-lab/src/captions/teacher.js"
       ]
     },
     {

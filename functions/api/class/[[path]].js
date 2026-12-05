@@ -24,6 +24,7 @@
  *   /pairs/* and /scenes/* are peer listening pairs and student-made scenes (see their modules).
  *   /bsupport/* are Book Studio language-support assignments, delivered per student (book-supports.js).
  *   /books/* is Book Studio collaboration: books written together inside one class (books.js).
+ *   /captions/* are the ephemeral live-caption room (captions.js): teacher segments in, student polls out.
  *   /ai/* are the selection-only AI helpers (writing feedback, hint tutor); no class or D1 needed.
  *
  * GRACEFUL DEGRADATION: without the D1 binding every data route is 503 and both
@@ -53,6 +54,7 @@ import { handleAssignStatus } from "../../_lib/class-platform/assign-status.js";
 import { handleAudio } from "../../_lib/class-platform/audio.js";
 import { handleBookSupports } from "../../_lib/class-platform/book-supports.js";
 import { handleBooks } from "../../_lib/class-platform/books.js";
+import { handleCaptions } from "../../_lib/class-platform/captions.js";
 import { handleExperiences } from "../../_lib/class-platform/experiences.js";
 import { handleLibrary } from "../../_lib/class-platform/library.js";
 import { handlePairs } from "../../_lib/class-platform/pairs.js";
@@ -562,6 +564,7 @@ export const onRequest = handler({
     if (seg === "experience") return handleExperiences(ctx, parts[1] || "");
     if (seg === "library") return handleLibrary(ctx, parts[1] || "");
     if (seg === "activity") return handleActivities(ctx, parts[1] || "");
+    if (seg === "captions") return handleCaptions(ctx, parts[1] || "");
     const route = routes[`${method} ${seg}`];
     return route ? route(ctx) : fail("not-found", 404);
   },

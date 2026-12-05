@@ -70,7 +70,11 @@ export const onRequest = handler({
       })
     )
       return limitedResponse();
-    const reply = await callModel(env, { ...suggestPrompt(req), maxTokens: 700 });
+    const reply = await callModel(env, {
+      ...suggestPrompt(req),
+      maxTokens: 700,
+      route: "experience-compile",
+    });
     if (!reply) return json({ ok: false, offline: true }, 503);
     const result = acceptSuggestions(firstJsonObject(reply.text), {
       source: req.source,

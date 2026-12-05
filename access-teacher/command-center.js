@@ -592,6 +592,20 @@ export async function mountCommandCenter(host) {
         secondaryLabel: "Build Connected Pathway",
       },
       {
+        title: "Photograph a Page and Check Its Reading Level",
+        tool: "Snap a Page",
+        desc: "Photograph a page to get editable text, a level check, key words and a simpler version. It all happens on this device.",
+        href: `${BASE}/snap-a-page`,
+      },
+      {
+        title: "Show Your Words as Live Captions",
+        tool: "Live Captions & Family Message",
+        desc: "Type a line and your class reads it on their own devices. Text only, nothing recorded. Or write a family message in English and Spanish.",
+        href: `${BASE}/captions/teacher`,
+        secondaryHref: `${BASE}/captions/family-message`,
+        secondaryLabel: "Write a Family Message",
+      },
+      {
         title: "Make a Family-Friendly Activity",
         tool: "Family Companion & Family Trip",
         desc: "Send home a bilingual (English/Spanish) family practice activity with conversation prompts that require no teaching experience.",

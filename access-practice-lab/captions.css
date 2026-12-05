@@ -1,0 +1,116 @@
+/* Live captions and family message pages (src/views/captions.js, src/captions/*). Tokens come from ds.css; sizes are
+   in rem so the reader's text-size setting applies on top; 44 px targets; no motion. */
+.cap-page,
+.fm-page {
+  display: grid;
+  gap: 1rem;
+  max-width: 56rem;
+  margin-inline: auto;
+}
+.cap-card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--border-strong, #9aa6b5);
+  border-radius: var(--radius-md, 10px);
+  background: var(--bg-surface, #fff);
+}
+.cap-card h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.cap-card textarea,
+.cap-card input[type="text"],
+.cap-card input:not([type]),
+.cap-card input[type="password"],
+.cap-card select,
+.fm-page input,
+.fm-page select {
+  width: 100%;
+  min-height: var(--target-min, 2.75rem);
+  font: inherit;
+}
+.cap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.cap-actions .btn,
+.cap-card .btn,
+.fm-actions .btn {
+  min-height: var(--target-min, 2.75rem);
+}
+.cap-bad {
+  color: var(--status-error-text, #8a1c1c);
+}
+.cap-card ul {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+.cap-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.cap-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cap-status {
+  margin: 0;
+  font-weight: 600;
+}
+.cap-student .lp-caption-strip {
+  font-size: var(--cap-size, 1.6rem);
+  min-height: 8rem;
+}
+.cap-student .lp-caption__below {
+  font-size: max(1rem, calc(var(--cap-size, 1.6rem) * 0.7));
+}
+.cap-words {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-strong, #9aa6b5);
+  border-radius: var(--radius-md, 10px);
+  background: var(--bg-subtle, #f0e9da);
+}
+.cap-words h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+.cap-words ul {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+.fm-fields {
+  display: grid;
+  gap: 0.75rem;
+}
+.fm-preview {
+  padding: 1rem;
+  border: 1px solid var(--border-strong, #9aa6b5);
+  border-radius: var(--radius-md, 10px);
+  background: var(--bg-surface, #fff);
+}
+.fm-preview h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+.fm-draft {
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 6px solid var(--status-warning-border, #7d5410);
+  background: var(--status-warning-bg, #fdf3d9);
+  color: var(--status-warning-text, #5a3d08);
+}
+.fm-text {
+  margin: 0;
+  white-space: pre-wrap;
+  font: inherit;
+  line-height: 1.6;
+}
+.fm-actions {
+  display: flex;
+  gap: 0.5rem;
+}

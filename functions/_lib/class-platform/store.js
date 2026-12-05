@@ -22,6 +22,7 @@ import { ACTIVITY_SCHEMA, activityPruneStatements } from "./activity-schema.js";
 import { ASSIGN_STATUS_SCHEMA, astatusPruneStatements } from "./assign-status-schema.js";
 import { COLLAB_SCHEMA, collabPruneStatements } from "./book-collab-schema.js";
 import { BOOK_SCHEMA, bookPruneStatements } from "./book-schema.js";
+import { CAPTION_SCHEMA, captionPruneStatements } from "./caption-schema.js";
 import { LIBRARY_SCHEMA, libraryPruneStatements } from "./library-schema.js";
 import { SOCIAL_SCHEMA, socialPruneStatements } from "./social-schema.js";
 
@@ -152,6 +153,7 @@ export async function ensureSchema(db) {
       ...ASSIGN_STATUS_SCHEMA,
       ...LIBRARY_SCHEMA,
       ...ACTIVITY_SCHEMA,
+      ...CAPTION_SCHEMA,
     ].map((sql) => db.prepare(sql)),
   );
   ready.add(db);
@@ -217,6 +219,7 @@ export async function pruneExpired(db, now) {
     ...collabPruneStatements(db, now, gone),
     ...libraryPruneStatements(db, now, gone),
     ...activityPruneStatements(db, now, gone),
+    ...captionPruneStatements(db, now, gone),
     db.prepare(`DELETE FROM class_platform_experience WHERE code IN (${gone})`).bind(now),
     db.prepare(`DELETE FROM class_platform_response WHERE room_id IN (${oldRooms})`).bind(now, now),
     db

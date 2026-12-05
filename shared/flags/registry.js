@@ -911,6 +911,66 @@ const registry = {
       sendsStudentContent: false,
       requires: [],
     },
+    {
+      key: "snap_a_page",
+      description:
+        "Snap a Page (teacher tool): photograph or upload a page and read it on the device with the vendored OCR, then check its reading level against a target the teacher picks, list key words and show a rule-based simpler version. The image and text never leave the device and nothing is stored or assigned. On by default; this switch hides the tool.",
+      teacherTest:
+        "Open Snap a Page, choose a clear photo of a printed page, confirm the text appears in the box, edit one word, and confirm the level, key words and simpler version update. Turn the flag off and confirm the page says the tool is off.",
+      owner: "classroom",
+      default: true,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "live_captions",
+      description:
+        "Live Subtitles: a teacher types (or, only where the browser runs speech recognition on the device, speaks) and students in the same class room read short text captions on their own device. Text only, no audio ever, lines expire in about 90 seconds, nothing is kept unless the teacher downloads a transcript to their own device. Home-language lines come only from authored text or the teacher's own glossary. Off: the teacher and student pages say captions are switched off.",
+      teacherTest:
+        "Open Live captions from the Teacher Hub, start a room, type a line, and open the student page in a second browser signed in to the same class: the line appears. Stop the room: the student page says captions ended.",
+      owner: "live",
+      default: true,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "family_message_composer",
+      description:
+        "Family message composer: a teacher picks an authored English/Spanish template, fills a few short slots, then copies or prints it. The site sends nothing. Spanish is labelled a draft until a native speaker reviews it. Off: the composer page says it is switched off.",
+      teacherTest:
+        "Open the family message page, pick a template, fill the slots, and confirm the English and Spanish previews update, the Spanish carries the draft label, and Copy puts the text on the clipboard.",
+      owner: "live",
+      default: true,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
+    {
+      key: "talk_characters",
+      description:
+        "Talk with a character (ACCESS Practice Lab, /talk-characters): short school scenes where an authored character speaks and the student picks a sentence frame, types, or records. No model is involved; the character never listens, grades or labels speech. Recordings stay in memory on the device. Turn off to hide the scenes.",
+      teacherTest:
+        "Open Talk with a character, finish the lunch scene by picking sentences, then turn the flag off and confirm the page says the activity is switched off while the rest of the lab works.",
+      owner: "characters",
+      default: true,
+      removalDate: "2027-06-30",
+      environments: { production: null, staging: null, preview: null, local: null },
+      cohorts: { teacher: [], class: [], demo: [] },
+      killSwitch: true,
+      sendsStudentContent: false,
+      requires: [],
+    },
   ],
 };
 

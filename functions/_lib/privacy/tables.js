@@ -92,6 +92,8 @@ export const DELETE_PLAN = Object.freeze([
   { table: "class_platform_activity_rev", class: BY_CODE, student: null },
   { table: "class_platform_activity", class: BY_CODE, student: null },
   { table: "class_platform_experience", class: BY_CODE, student: null },
+  { table: "class_platform_caption", class: BY_CODE, student: BY_CODE_STUDENT },
+  { table: "class_platform_caption_room", class: BY_CODE, student: null },
   {
     table: "class_platform_response",
     class: `room_id IN (${CLASS_ROOMS})`,
