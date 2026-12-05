@@ -383,3 +383,10 @@ test("browser code parses on older iPhones (Safari before 16.4)", () => {
     assert.doesNotMatch(src, /Object\.hasOwn\(/, `${f}: Object.hasOwn`);
   }
 });
+
+test("the ACCESS lab's family start greets with Luma and removes it when the view goes", () => {
+  const src = readFileSync(new URL("access-practice-lab/src/intro/family-start.js", ROOT), "utf8");
+  assert.match(src, /import\("\/lp\/assets\/luma\/luma\.js"\)/);
+  assert.match(src, /showLuma\(\)/);
+  assert.match(src, /export function unmount\(\)[\s\S]*hideLuma\(\)/);
+});

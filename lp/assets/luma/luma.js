@@ -1,7 +1,7 @@
 // Luma entry point, loaded on the family pages. Small on purpose: it draws the launcher (and, on the Families
-// page, the welcome with the four starting choices) and loads the full panel only when a family opens Luma.
-// Never opens by itself on a first visit and never plays sound. After a family closes Luma, it stays closed on
-// later pages; it reopens across a page change only when Luma itself took the family there.
+// page, the welcome with the four starting choices) and loads the full panel only when Luma opens.
+// It greets on the Families page and the ACCESS lab's family start (showLuma), never plays sound unasked, and after a
+// family closes it, it stays closed until they open it again.
 import { mountAvatar } from "./avatar.js";
 import { PREFS_KEY, pick, sanitizePrefs } from "./contract.js";
 import { STARTS } from "./knowledge.js";
@@ -16,7 +16,15 @@ const prefs = (() => {
 })();
 const lang = () => {
   if (prefs.lang) return prefs.lang;
-  return document.documentElement.getAttribute("data-ui-lang") === "es" ? "es" : "en";
+  const root = document.documentElement;
+  return root.getAttribute("data-ui-lang") === "es" || /^es\b/.test(root.lang) ? "es" : "en";
+};
+const dismissedNow = () => {
+  try {
+    return sanitizePrefs(JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")).dismissed;
+  } catch {
+    return false;
+  }
 };
 
 let launcher = null;
@@ -164,6 +172,30 @@ function boot() {
   // On the families page Luma greets every family as the page opens (Joel, 2026-12-04), silently and without taking
   // focus. A family that closes it is not greeted again (prefs.dismissed) until they open Luma themselves.
   if ((reopen || home) && !prefs.dismissed) open({ resumed: true });
+}
+
+/* ---------- single-page apps: the ACCESS Practice Lab's family start view ---------- */
+let shown = false;
+/** Show Luma while a family view is on screen: launcher plus a silent greeting (unless the family closed Luma).
+ *  Safe to call on every render. */
+export function showLuma() {
+  if (!document.querySelector('link[href*="/lp/assets/luma/luma.css"]')) {
+    const css = new URL("./luma.css", import.meta.url);
+    css.search = new URL(import.meta.url).search;
+    document.head.append(el("link", { rel: "stylesheet", href: css.href }));
+  }
+  if (!launcher) makeLauncher();
+  else if (!launcher.isConnected) document.body.append(launcher);
+  if (shown) return;
+  shown = true;
+  launcher.hidden = false;
+  if (!dismissedNow()) open({ resumed: true });
+}
+/** The view is going away (a student activity may come next): remove Luma without counting it as closed. */
+export async function hideLuma() {
+  shown = false;
+  launcher?.remove();
+  if (loading) (await loading).hideLuma();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

@@ -49,6 +49,11 @@ let panel = null;
 // First sentence, without a regex lookbehind (Safari before iOS 16.4 cannot parse one, which would stop this module).
 const firstSentence = (text) => text.match(/^[\s\S]*?[.!?](?=\s|$)/)?.[0] || text;
 
+/** Hide the panel for now (a single-page app left its family view): audio, mic and lessons stop; not "closed". */
+export function hideLuma() {
+  panel?.hide();
+}
+
 export function openLuma(opts = {}) {
   if (!panel) panel = createPanel(opts);
   panel.show(opts);
@@ -733,6 +738,13 @@ function createPanel({ full = false, host = null } = {}) {
     },
     ask,
     close,
+    hide() {
+      stopSpeaking();
+      state.mic?.stop();
+      state.module?.stop?.();
+      clearSpotlight();
+      root.hidden = true;
+    },
     avatar,
   };
 }

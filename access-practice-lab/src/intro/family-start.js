@@ -394,8 +394,16 @@ export async function render(ctx) {
 }
 
 /** This page is the families' hub: remember the audience (a per-device convenience, never identity). */
+let luma = null;
 export function mount() {
   rememberAudience("family");
+  // Luma, the family guide (lp/assets/luma), greets families here. Loaded only by this view, so it never reaches a
+  // student activity; unmount() takes it away again.
+  luma ||= import("/lp/assets/luma/luma.js").catch(() => null);
+  void luma.then((m) => m?.showLuma());
+}
+export function unmount() {
+  void luma?.then((m) => m?.hideLuma());
 }
 
 export function onClick(e, ctx) {
