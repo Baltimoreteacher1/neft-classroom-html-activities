@@ -521,3 +521,103 @@ test("school phrasebook: bilingual, unique, searchable, and never asks for priva
     assert.ok(findPhrases("words").every((p) => p.group === "words"));
   }
 });
+
+test("letter helper: marks actions, dates, times, money and school words, the same way every time", async () => {
+  const L = await import("../lp/assets/luma/letter.js");
+  const r = L.readLetter(L.SAMPLE.en);
+  const ids = r.todo.map((x) => x.action.id);
+  for (const id of ["event", "return", "day", "attend", "fill"])
+    assert.ok(ids.includes(id), `sample has ${id}`);
+  const ret = r.todo.find((x) => x.action.id === "return");
+  assert.equal(ret.deadline, true, "by December 8 is a deadline");
+  assert.deepEqual(ret.date, { month: 11, day: 8, year: 0 });
+  const kinds = r.marks.map((m) => `${m.kind}:${m.text}`);
+  for (const k of ["date:Thursday, December 11", "money:$12", "time:12:30 p.m.", "date:January 6"])
+    assert.ok(kinds.includes(k), k);
+  const words = r.words.map((w) => w.en);
+  assert.ok(words.includes("parent-teacher conference"), "plural, hyphenated word found");
+  assert.ok(words.includes("early dismissal") && !words.includes("dismissal"), "longest word wins");
+  assert.deepEqual(L.readLetter(L.SAMPLE.en), r, "deterministic");
+  // "sign up" is filling out, not signing; "may" with no number is not May.
+  assert.equal(L.readLetter("Please sign up for the fair.").todo[0].action.id, "fill");
+  assert.equal(L.readLetter("Please sign the form.").todo[0].action.id, "sign");
+  assert.equal(L.findMarks("Students may wear hats.").length, 0);
+  assert.equal(
+    L.findMarks("Due 12/3/26 at 8 am")
+      .map((m) => m.kind)
+      .join(),
+    "date,time",
+  );
+  // Marks never overlap, and segments rebuild the exact text (nothing is lost or invented).
+  const text = "On Friday, Jan. 9, 2027 at 9:15 a.m. bring $5.";
+  const marks = L.findMarks(text);
+  for (let i = 1; i < marks.length; i++) assert.ok(marks[i].start >= marks[i - 1].end);
+  assert.equal(
+    L.segments(text, marks)
+      .map((s) => s.text)
+      .join(""),
+    text,
+  );
+  assert.ok(L.readLetter("x".repeat(L.LETTER_MAX * 2)).todo.length === 0);
+  assert.equal(L.readLetter("").empty, true);
+});
+
+test("letter helper: calendar dates resolve forward and the .ics file is valid and escaped", async () => {
+  const L = await import("../lp/assets/luma/letter.js");
+  const now = new Date(2026, 11, 5);
+  assert.equal(L.resolveDate({ month: 11, day: 8 }, now).getFullYear(), 2026);
+  assert.equal(
+    L.resolveDate({ month: 0, day: 6 }, now).getFullYear(),
+    2027,
+    "a past date means next year",
+  );
+  assert.equal(L.resolveDate({ month: 1, day: 30 }, now), null, "no Feb 30");
+  const ics = L.toIcs(new Date(2026, 11, 31), "Pay, then; sign\\ now\nplease", now);
+  assert.match(ics, /DTSTART;VALUE=DATE:20261231\r\nDTEND;VALUE=DATE:20270101\r\n/);
+  assert.ok(
+    ics.includes(String.raw`SUMMARY:Pay\, then\; sign\\ now\nplease` + "\r\n"),
+    "escaped summary",
+  );
+  assert.ok(ics.startsWith("BEGIN:VCALENDAR\r\n") && ics.endsWith("END:VCALENDAR\r\n"));
+});
+
+test("letter helper sends and stores nothing", () => {
+  for (const f of ["letter.js", "letterview.js"]) {
+    const src = readFileSync(new URL(`lp/assets/luma/${f}`, ROOT), "utf8");
+    assert.doesNotMatch(
+      src,
+      /\bfetch\(|localStorage|sessionStorage|sendBeacon|XMLHttpRequest|innerHTML/,
+      f,
+    );
+  }
+});
+
+test("meeting card: authored questions only, ids only, at most eight, kept through sanitizing", async () => {
+  const M = await import("../lp/assets/luma/meeting.js");
+  assert.ok(M.MEETING_QUESTIONS.length >= 10);
+  assert.ok(M.MEETING_QUESTIONS.every((p) => p.group === "teacher" && p.en.endsWith("?") && p.es));
+  let ids = [];
+  for (const p of M.MEETING_QUESTIONS) ids = M.toggleQuestion(ids, p.id);
+  assert.equal(ids.length, M.MEETING_MAX, "a full card stops at eight");
+  assert.deepEqual(M.toggleQuestion(ids, ids[0]), ids.slice(1), "tap again to take one off");
+  assert.deepEqual(M.toggleQuestion([], "not-a-question"), []);
+  assert.deepEqual(
+    M.cardOf(["help-home", "need-interpreter", "nope"]).map((p) => p.id),
+    ["help-home"],
+  );
+  const prefs = c.sanitizePrefs({
+    meeting: ["help-home", 7, "<b>", "help-home", ...Array(20).fill("how-doing")],
+  });
+  assert.deepEqual(prefs.meeting, ["help-home", "how-doing"]);
+  assert.deepEqual(c.sanitizePrefs({}).meeting, []);
+});
+
+test("new tools are reachable: actions validate, chips have labels, a letter question routes to the helper", async () => {
+  const { actionLabel } = await import("../lp/assets/luma/settings.js");
+  for (const type of ["letter", "meeting", "phrasebook"]) {
+    assert.deepEqual(c.validateAction({ type, extra: "x" }), { type });
+    assert.ok(actionLabel({ type }, "en", "en") && actionLabel({ type }, "es", "es"));
+  }
+  assert.equal(k.match("I got a letter from school, what does it say")?.id, "school-letter");
+  assert.equal(k.match("no entiendo la carta de la escuela")?.id, "school-letter");
+});

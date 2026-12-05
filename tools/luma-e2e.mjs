@@ -593,7 +593,10 @@ await session("J18-explore-hub", {}, async (page) => {
     "J18 today's idea with an activity and a phrase",
     (await page.locator(".luma-today-act strong, .luma-today-phrase strong").count()) === 2,
   );
-  check("J18 nine things to do", (await page.locator(".luma-cards .luma-card-btn").count()) === 9);
+  check(
+    "J18 eleven things to do",
+    (await page.locator(".luma-cards .luma-card-btn").count()) === 11,
+  );
   await page.screenshot({ path: join(OUT, "j18-hub.png") });
   // Keyboard: arrows move between tabs.
   await page.focus("#luma-tab-explore");
@@ -763,6 +766,107 @@ await session("J23-phrasebook", {}, async (page, { calls }) => {
   check("J23 nothing sent", calls.length === 0);
 });
 
+await session("J24-letter", {}, async (page, { calls }) => {
+  const leaks = [];
+  page.on("request", (r) => {
+    if (/Picture Day|order form/i.test(`${r.url()} ${r.postData() || ""}`)) leaks.push(r.url());
+  });
+  await open(page);
+  await openPanel(page);
+  await openHub(page);
+  await page.getByRole("button", { name: /Read a school letter/ }).click();
+  await page.waitForSelector("#luma-letter-text");
+  await page.getByRole("button", { name: "Try an example", exact: true }).click();
+  await page.waitForSelector(".luma-todo");
+  const n = await page.locator(".luma-todo").count();
+  check("J24 the example letter has things to do", n >= 5, String(n));
+  check("J24 the deadline is flagged", (await page.locator(".luma-pill.is-deadline").count()) >= 1);
+  check(
+    "J24 dates, times and money are marked",
+    (await page.locator(".luma-letter-marks .luma-hl").count()) >= 5,
+  );
+  check(
+    "J24 school words have meanings",
+    (await page.locator(".luma-letter-out .luma-phrase-note").count()) >= 4,
+  );
+  const box = page.locator(".luma-todo-check").first();
+  await box.click();
+  check("J24 a to-do can be ticked off", (await box.getAttribute("aria-pressed")) === "true");
+  const dl = page.waitForEvent("download", { timeout: 5000 }).catch(() => null);
+  await page
+    .locator('.luma-todo[data-action="return"]')
+    .getByRole("button", { name: "Add to calendar", exact: true })
+    .click();
+  const file = await dl;
+  const ics = file ? readFileSync(await file.path(), "utf8") : "";
+  check(
+    "J24 Add to calendar makes an all-day .ics",
+    /DTSTART;VALUE=DATE:\d{8}/.test(ics),
+    file?.suggestedFilename(),
+  );
+  await page.screenshot({ path: join(OUT, "j24-letter.png") });
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  check(
+    "J24 Clear empties the letter and the results",
+    (await page.inputValue("#luma-letter-text")) === "" &&
+      (await page.locator(".luma-todo").count()) === 0,
+  );
+  await page.fill("#luma-letter-text", "Please sign the Picture Day order form.");
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.waitForSelector(".luma-hub [role=tablist]");
+  const stored = await page.evaluate(
+    () => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }),
+  );
+  check("J24 the letter is not stored on the device", !/Picture Day/.test(stored));
+  check("J24 the letter is never sent", leaks.length === 0 && calls.length === 0, leaks.join(" "));
+});
+
+await session("J25-meeting", {}, async (page, { calls }) => {
+  await open(page);
+  await openPanel(page);
+  await openHub(page);
+  await page.getByRole("button", { name: /My meeting card/ }).click();
+  await page.waitForSelector(".luma-meet-q");
+  check(
+    "J25 Show is off until a question is picked",
+    await page.getByRole("button", { name: "Show my card" }).isDisabled(),
+  );
+  for (const id of ["how-doing", "help-home", "strong-at"])
+    await page.click(`.luma-meet-q[data-q="${id}"]`);
+  check(
+    "J25 three picked",
+    (await page.locator('.luma-meet-q[aria-pressed="true"]').count()) === 3,
+  );
+  await page.reload();
+  await page.waitForSelector("[data-luma-panel]:not([hidden])");
+  const prefs = await page.evaluate(() => JSON.parse(localStorage.getItem("luma:v1") || "{}"));
+  check(
+    "J25 the card is kept as ids only",
+    JSON.stringify(prefs.meeting) === '["how-doing","help-home","strong-at"]',
+    JSON.stringify(prefs.meeting),
+  );
+  await page.waitForSelector(".luma-meet-q").catch(async () => {
+    await openHub(page);
+    await page.getByRole("button", { name: /My meeting card/ }).click();
+  });
+  await page.waitForSelector(".luma-meet-q");
+  await page.getByRole("button", { name: "Show my card" }).click();
+  await page.waitForSelector(".luma-meetcard");
+  check(
+    "J25 the card shows the three questions in order",
+    (await page.locator(".luma-meet-list li .luma-meet-en").allTextContents()).join("|") ===
+      "How is my child doing in class?|How can I help at home?|What is my child good at?",
+  );
+  await page.screenshot({ path: join(OUT, "j25-meeting.png") });
+  await page.keyboard.press("Escape");
+  check(
+    "J25 Escape closes the card, not Luma",
+    (await page.locator(".luma-meetcard").count()) === 0 &&
+      (await page.locator("[data-luma-panel]:not([hidden])").count()) === 1,
+  );
+  check("J25 nothing sent", calls.length === 0);
+});
+
 await session("J22-hub-phone", { viewport: { width: 390, height: 844 } }, async (page) => {
   await open(page);
   await openPanel(page);
@@ -836,6 +940,15 @@ for (const path of ["/access-guide/families/", "/access-guide/families/luma/"]) 
       await page.click(`#luma-tab-${tab}`);
       await run(` hub ${tab}`);
     }
+    await page.click("#luma-tab-explore");
+    await page.getByRole("button", { name: /Read a school letter/ }).click();
+    await page.getByRole("button", { name: "Try an example", exact: true }).click();
+    await page.waitForSelector(".luma-todo");
+    await run(" letter");
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await page.getByRole("button", { name: /My meeting card/ }).click();
+    await page.click('.luma-meet-q[data-q="help-home"]');
+    await run(" meeting");
     if (path.endsWith("/luma/"))
       await page.screenshot({ path: join(OUT, "luma-page.png"), fullPage: true });
   });

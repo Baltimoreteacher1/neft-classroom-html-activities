@@ -67,6 +67,9 @@ export function actionLabel(a, l, lang) {
     return `${l === "es" ? "Practicar" : "Practice"}: ${pick(scenarioById(a.scenario)?.place, l)}`;
   if (a.type === "together") return l === "es" ? "Una actividad para hoy" : "An activity for today";
   if (a.type === "school") return l === "es" ? "Escribir a la escuela" : "Write to the school";
+  if (a.type === "letter") return l === "es" ? "Leer una carta de la escuela" : "Read a school letter";
+  if (a.type === "meeting") return l === "es" ? "Mi tarjeta para la reunión" : "My meeting card";
+  if (a.type === "phrasebook") return l === "es" ? "Frases para la escuela" : "School phrasebook";
   if (a.type === "ask") return pick(intent(a.intent)?.label, l);
   return "";
 }

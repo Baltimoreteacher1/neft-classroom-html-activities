@@ -37,6 +37,16 @@ const T = {
     en: "Say it in English, or show it at the office.",
     es: "Dígalo en inglés o muéstrelo en la oficina.",
   },
+  letter: { en: "Read a school letter", es: "Leer una carta de la escuela" },
+  letterSub: {
+    en: "Luma marks what to do, dates and school words.",
+    es: "Luma marca qué hacer, las fechas y las palabras.",
+  },
+  meeting: { en: "My meeting card", es: "Mi tarjeta para la reunión" },
+  meetingSub: {
+    en: "Questions for the teacher, ready to show.",
+    es: "Preguntas para el maestro, listas para mostrar.",
+  },
   tour: { en: "Tour the site", es: "Recorrer el sitio" },
   tourSub: { en: "Luma shows you where things are.", es: "Luma le muestra dónde están las cosas." },
   progSub: { en: "Badges for what you do together.", es: "Insignias por lo que hacen juntos." },
@@ -238,6 +248,12 @@ export function openHub(ctx, view = {}) {
           ctx.open({ type: "together" }, from()),
         ),
         card("chat", txt("phrases", l), txt("phrasesSub", l), () => ctx.open({ type: "phrasebook" }, from())),
+        card("letter", txt("letter", l), txt("letterSub", l), () =>
+          ctx.open({ type: "letter" }, from()),
+        ),
+        card("clipboard", txt("meeting", l), txt("meetingSub", l), () =>
+          ctx.open({ type: "meeting" }, from()),
+        ),
         card("school", txt("school", l), txt("schoolSub", l), () =>
           ctx.open({ type: "school" }, from()),
         ),

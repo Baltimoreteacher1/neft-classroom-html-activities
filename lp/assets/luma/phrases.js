@@ -102,6 +102,42 @@ export const PHRASES = [
     en: "Thank you for helping my child.",
     es: "Gracias por ayudar a mi hijo o hija.",
   },
+  {
+    id: "learning-now",
+    group: "teacher",
+    en: "What is my child learning in class right now?",
+    es: "¿Qué está aprendiendo mi hijo o hija en clase ahora?",
+  },
+  {
+    id: "read-home",
+    group: "teacher",
+    en: "What can we read together at home?",
+    es: "¿Qué podemos leer juntos en casa?",
+  },
+  {
+    id: "english-growing",
+    group: "teacher",
+    en: "How is my child's English growing?",
+    es: "¿Cómo va creciendo el inglés de mi hijo o hija?",
+  },
+  {
+    id: "making-friends",
+    group: "teacher",
+    en: "Does my child have friends in class?",
+    es: "¿Mi hijo o hija tiene amigos en la clase?",
+  },
+  {
+    id: "strong-at",
+    group: "teacher",
+    en: "What is my child good at?",
+    es: "¿En qué es bueno mi hijo o hija?",
+  },
+  {
+    id: "next-meeting",
+    group: "teacher",
+    en: "Can we meet again in a few weeks?",
+    es: "¿Podemos reunirnos otra vez en unas semanas?",
+  },
   /* ---------- on the phone ---------- */
   {
     id: "absent-today",
@@ -289,6 +325,76 @@ export const PHRASES = [
     note: {
       en: "A short report in the middle of the grading period.",
       es: "Un informe corto a mitad del periodo de calificaciones.",
+    },
+  },
+  {
+    id: "w-picture-day",
+    group: "words",
+    en: "picture day",
+    es: "día de fotos",
+    note: {
+      en: "The day the school takes a photo of each child.",
+      es: "El día en que la escuela toma una foto de cada niño.",
+    },
+  },
+  {
+    id: "w-uniform",
+    group: "words",
+    en: "uniform",
+    es: "uniforme",
+    note: {
+      en: "The clothes the school asks students to wear.",
+      es: "La ropa que la escuela pide que usen los estudiantes.",
+    },
+  },
+  {
+    id: "w-due",
+    group: "words",
+    en: "due",
+    es: "fecha límite (para entregar)",
+    note: {
+      en: "The last day to give something back.",
+      es: "El último día para entregar algo.",
+    },
+  },
+  {
+    id: "w-rsvp",
+    group: "words",
+    en: "RSVP",
+    es: "confirmar asistencia",
+    note: {
+      en: "Tell the school if you will come.",
+      es: "Avise a la escuela si va a venir.",
+    },
+  },
+  {
+    id: "w-pta",
+    group: "words",
+    en: "PTA",
+    es: "asociación de padres y maestros",
+    note: {
+      en: "A group of families and teachers who help the school.",
+      es: "Un grupo de familias y maestros que ayuda a la escuela.",
+    },
+  },
+  {
+    id: "w-dismissal",
+    group: "words",
+    en: "dismissal",
+    es: "salida",
+    note: {
+      en: "The time school ends and students go home.",
+      es: "La hora en que termina la escuela y los estudiantes se van a casa.",
+    },
+  },
+  {
+    id: "w-sign-up",
+    group: "words",
+    en: "sign up",
+    es: "inscribirse / anotarse",
+    note: {
+      en: "Put your name on a list for something.",
+      es: "Poner su nombre en una lista para algo.",
     },
   },
 ];

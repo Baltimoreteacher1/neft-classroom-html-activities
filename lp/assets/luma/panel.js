@@ -37,6 +37,8 @@ import { openHub } from "./hub.js";
 import { iconSvg } from "./icons.js";
 import { newBadges, toggleSaved } from "./journey.js";
 import { makeTalk } from "./mic.js";
+import { openLetter } from "./letterview.js";
+import { openMeeting } from "./meeting.js";
 import { openPhrasebook } from "./phrasebook.js";
 import { openSchool } from "./school.js";
 import { playScenario, SCENARIO_IDS, scenarioMenu } from "./studio.js";
@@ -273,13 +275,14 @@ function createPanel({ full = false, host = null } = {}) {
   }
 
   /* ---------- modules on the stage ---------- */
-  const STAGE_TYPES = new Set(["canvas", "studio", "together", "school"]);
+  const STAGE_TYPES = new Set(["canvas", "studio", "together", "school", "letter", "meeting", "phrasebook"]);
   function ctx() {
     return {
       lang: state.lang,
       mode: prefs.mode,
       stage,
       prefs,
+      save: () => savePrefs(prefs),
       avatar,
       say,
       speakEn,
@@ -315,6 +318,8 @@ function createPanel({ full = false, host = null } = {}) {
       state.module = (a.activity ? openActivity(ctx(), a.activity) : openTogether(ctx()), null);
     else if (a.type === "school") state.module = (openSchool(ctx()), null);
     else if (a.type === "phrasebook") state.module = openPhrasebook(ctx());
+    else if (a.type === "letter") state.module = openLetter(ctx());
+    else if (a.type === "meeting") state.module = openMeeting(ctx());
   }
   function closeModule() {
     state.module?.stop?.();

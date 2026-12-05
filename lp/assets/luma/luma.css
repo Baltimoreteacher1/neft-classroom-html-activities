@@ -1931,3 +1931,240 @@
     padding-left: 72px;
   }
 }
+
+/* ---------- School letter helper (letterview.js) ---------- */
+.luma-letter-label {
+  display: block;
+  margin: 10px 0 4px;
+  font-weight: 800;
+  color: var(--navy, #17324d);
+}
+.luma-letter-box {
+  width: 100%;
+  min-height: 9.5rem;
+  padding: 12px 14px;
+  border-radius: 16px;
+  resize: vertical;
+  font: 400 1rem/1.5 var(--font-ui, system-ui, sans-serif);
+}
+.luma-letter-private {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 0.86rem;
+  color: #3d5368;
+}
+.luma-letter-private .luma-ico {
+  color: var(--teal-ink, #0b6e6a);
+}
+.luma-letter-out h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 8px;
+  font-size: 1rem;
+  color: var(--navy, #17324d);
+}
+.luma-todos {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.luma-todo {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e6dbc0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(23 50 77 / 0.06);
+}
+.luma-todo.is-done {
+  background: #f2f7f6;
+}
+.luma-todo.is-done .luma-letter-line {
+  text-decoration: line-through;
+  color: #4d6173;
+}
+.luma-todo-check {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid #9fb3c4;
+  border-radius: 12px;
+  background: #fff;
+  color: transparent;
+  cursor: pointer;
+}
+.luma-todo-check[aria-pressed="true"] {
+  border-color: var(--teal-ink, #0b6e6a);
+  background: var(--teal-ink, #0b6e6a);
+  color: #fff;
+}
+.luma-todo-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  color: var(--navy, #17324d);
+}
+.luma-todo-en {
+  font-size: 0.86rem;
+  color: #3d5368;
+}
+.luma-pill.is-deadline {
+  border-color: #b45309;
+  background: #fff4e0;
+  color: #8a3c00;
+}
+.luma-letter-line {
+  margin: 0;
+  line-height: 1.55;
+}
+.luma-hl {
+  padding: 1px 4px;
+  border-radius: 6px;
+  color: #10283d;
+  font-weight: 700;
+}
+.luma-hl.is-date {
+  background: #d4efec;
+}
+.luma-hl.is-time {
+  background: #fde8b8;
+}
+.luma-hl.is-money {
+  background: #dcefd2;
+}
+.luma-letter-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.luma-letter-marks .luma-hl {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 999px;
+}
+.luma-letter-ask {
+  margin: 16px 0 4px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--teal-ink, #0b6e6a);
+  border-radius: 0 12px 12px 0;
+  background: #f2f7f6;
+  color: var(--navy, #17324d);
+}
+
+/* ---------- My meeting card (meeting.js) ---------- */
+.luma-meet-pick {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.luma-meet-q {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid #e6dbc0;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--navy, #17324d);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.luma-meet-q[aria-pressed="true"] {
+  border-color: var(--teal-ink, #0b6e6a);
+  background: #eef8f6;
+}
+.luma-meet-q:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.luma-meet-box {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #9fb3c4;
+  border-radius: 9px;
+  color: transparent;
+}
+.luma-meet-q[aria-pressed="true"] .luma-meet-box {
+  border-color: var(--teal-ink, #0b6e6a);
+  background: var(--teal-ink, #0b6e6a);
+  color: #fff;
+}
+.luma-meet-text {
+  display: grid;
+  gap: 2px;
+}
+.luma-meet-en {
+  font-weight: 700;
+}
+.luma-meet-home {
+  font-size: 0.88rem;
+  color: #3d5368;
+}
+.luma-meetcard {
+  align-content: start;
+  justify-items: stretch;
+  overflow-y: auto;
+}
+.luma-meet-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding-left: 1.6em;
+  text-align: left;
+}
+.luma-meet-list li > p {
+  margin: 0;
+}
+.luma-meet-list .luma-meet-en {
+  font-size: clamp(1.2rem, 4.5vw, 1.6rem);
+  line-height: 1.25;
+  color: var(--navy, #17324d);
+}
+.luma-meet-list .luma-meet-home {
+  font-size: 1rem;
+}
+.luma-meet-list .luma-tool {
+  margin-top: 6px;
+}
+.luma-meet-notes {
+  display: none;
+}
+@media print {
+  body.luma-print .luma-stage:has(.luma-meetcard) > :not(.luma-meetcard) {
+    display: none;
+  }
+  body.luma-print .luma-meetcard {
+    position: static;
+    background: #fff;
+  }
+  body.luma-print .luma-meetcard .luma-tool {
+    display: none;
+  }
+  body.luma-print .luma-meet-notes {
+    display: block;
+    min-height: 3.2em;
+    border-bottom: 1px solid #888;
+    color: #555;
+  }
+}

@@ -226,6 +226,7 @@ export const INTENTS = [
       es: "Para una conferencia con el maestro: lleve dos o tres preguntas, pregunte por las destrezas más fuertes y más débiles de su hijo o hija y cómo puede ayudar en casa. Puede pedir un intérprete. El Kit para conferencias le ayuda a planear, y podemos ensayarlo juntos.",
     },
     actions: [
+      { type: "meeting" },
       { type: "go", route: "/access-guide/families/conference-guide/" },
       { type: "studio", scenario: "conference-prep" },
       { type: "show", target: "families-teacher-questions" },
@@ -259,7 +260,20 @@ export const INTENTS = [
       en: "I can explain ESOL and the ACCESS test, help you get ready for a meeting, explain school words, or help you write a short message to the teacher. Which one?",
       es: "Puedo explicarle ESOL y la prueba ACCESS, ayudarle a prepararse para una reunión, explicarle palabras de la escuela o ayudarle a escribir un mensaje corto al maestro. ¿Cuál?",
     },
-    follow: ["esol", "what-is-access", "conference", "school-message"],
+    follow: ["school-letter", "esol", "what-is-access", "conference", "school-message"],
+  },
+  {
+    id: "school-letter",
+    label: { en: "Read a school letter", es: "Leer una carta de la escuela" },
+    words:
+      "letter carta notice aviso flyer volante paper papel note nota from school de la escuela form formulario what does this say que dice no entiendo la carta read leer permission slip newsletter boletin",
+    answer: {
+      en: "Paste the letter into Luma's letter helper. I mark what you need to do (sign, send back, pay, bring), every date and time, and the school words, with their meaning. The letter stays on your device.",
+      es: "Pegue la carta en el lector de cartas de Luma. Marco lo que tiene que hacer (firmar, devolver, pagar, traer), cada fecha y hora, y las palabras de la escuela con su significado. La carta se queda en su aparato.",
+    },
+    actions: [{ type: "letter" }, { type: "phrasebook" }],
+    sources: ["resources"],
+    follow: ["school-message", "conference"],
   },
   {
     id: "school-message",

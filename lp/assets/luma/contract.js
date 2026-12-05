@@ -65,6 +65,9 @@ export const pick = (t, lang) => (t && (t[lang] || t.en)) || "";
  *   studio    { type, scenario }              scenario id from the role-play bank
  *   together  { type }                        open the family activity coach
  *   school    { type }                        open the school message helper
+ *   letter    { type }                        open the school letter helper (reads on this device)
+ *   meeting   { type }                        open the family's meeting card
+ *   phrasebook { type }                       open the school phrasebook
  *   ask       { type, intent }                answer a known intent
  */
 export const ACTION_TYPES = Object.freeze([
@@ -74,6 +77,9 @@ export const ACTION_TYPES = Object.freeze([
   "studio",
   "together",
   "school",
+  "letter",
+  "meeting",
+  "phrasebook",
   "ask",
 ]);
 
@@ -381,12 +387,13 @@ export const PREF_DEFAULTS = Object.freeze({
   seenIntro: false,
   done: [], // ids of finished lessons/scenarios/activities: no answers, no text
   saved: [], // ids the family starred in the library: ids only, no text
+  meeting: [], // phrase ids on the family's meeting card: ids only, no text
 });
 
 /** Sanitize stored prefs: unknown keys dropped, every value checked. Nothing here can hold free text. */
 export function sanitizePrefs(raw) {
   const p = isPlainObject(raw) ? raw : {};
-  const out = { ...PREF_DEFAULTS, done: [], saved: [] };
+  const out = { ...PREF_DEFAULTS, done: [], saved: [], meeting: [] };
   if (LANG_CODES.includes(p.lang)) out.lang = p.lang;
   if (typeof p.rate === "number" && p.rate >= 0.6 && p.rate <= 1.2)
     out.rate = Math.round(p.rate * 100) / 100;
@@ -398,5 +405,6 @@ export function sanitizePrefs(raw) {
   out.seenIntro = p.seenIntro === true;
   if (Array.isArray(p.done)) out.done = [...new Set(p.done.filter((d) => typeof d === "string" && ID.test(d)))].slice(-200);
   if (Array.isArray(p.saved)) out.saved = [...new Set(p.saved.filter((d) => typeof d === "string" && ID.test(d)))].slice(-100);
+  if (Array.isArray(p.meeting)) out.meeting = [...new Set(p.meeting.filter((d) => typeof d === "string" && ID.test(d)))].slice(0, 8);
   return out;
 }
