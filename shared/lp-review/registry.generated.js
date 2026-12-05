@@ -703,6 +703,25 @@ export const LP_REVIEW_BLOCKS = [
   ]
  },
  {
+  "id": "lp:talk:characters",
+  "group": "talk",
+  "subject": "lp",
+  "title": "Talk with a character: scenes, hints and sentence frames",
+  "pack": "/access-teacher/review/packs/talk__characters.json",
+  "count": 104,
+  "digest": "9eed5e52aaffe675bae78af28a48dbd3b4c7fde6cb4c6fcf7c52f3a378c79c32",
+  "hash": "aa6e575b0ac79575a83c6dbbed34ab829a4c59a1c483df620513d7fa3d441fa6",
+  "targets": [
+   {
+    "dimension": "translation",
+    "lang": "es"
+   }
+  ],
+  "surfaces": [
+   "access-practice-lab/src/views/talk-characters.js"
+  ]
+ },
+ {
   "id": "lp:scaffold:pilot",
   "group": "scaffold",
   "subject": "lp",

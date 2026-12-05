@@ -1,0 +1,691 @@
+{
+  "schema": "lp.talk.scenes/1",
+  "characters": {
+    "pip": {
+      "id": "pip",
+      "kind": "owl",
+      "name": {
+        "en": "Pip",
+        "es": "Pip"
+      },
+      "blurb": {
+        "en": "A friendly owl who helps in the lunch room and the library.",
+        "es": "Un búho amigable que ayuda en el comedor y en la biblioteca."
+      }
+    },
+    "mari": {
+      "id": "mari",
+      "kind": "fox",
+      "name": {
+        "en": "Mari",
+        "es": "Mari"
+      },
+      "blurb": {
+        "en": "A fox in your class who always has a question.",
+        "es": "Una zorra de tu clase que siempre tiene una pregunta."
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "pip-lunch",
+      "character": "pip",
+      "band": "3-5",
+      "level": 2,
+      "title": {
+        "en": "In the lunch line",
+        "es": "En la fila del almuerzo"
+      },
+      "setting": {
+        "en": "You are in the lunch line. Pip is next to you.",
+        "es": "Estás en la fila del almuerzo. Pip está a tu lado."
+      },
+      "start": "hello",
+      "nodes": {
+        "hello": {
+          "say": {
+            "en": "Hi! I am Pip. What do you want to eat?",
+            "es": "¡Hola! Soy Pip. ¿Qué quieres comer?"
+          },
+          "hint": {
+            "en": "Look at the menu. Say one food.",
+            "es": "Mira el menú. Di una comida."
+          },
+          "options": [
+            {
+              "id": "pizza",
+              "en": "I want pizza.",
+              "es": "Quiero pizza.",
+              "next": "pizza"
+            },
+            {
+              "id": "salad",
+              "en": "I want a salad.",
+              "es": "Quiero una ensalada.",
+              "next": "salad"
+            },
+            {
+              "id": "unsure",
+              "en": "I do not know. Can you help?",
+              "es": "No sé. ¿Me ayudas?",
+              "next": "unsure"
+            }
+          ],
+          "open": "neutral"
+        },
+        "unsure": {
+          "say": {
+            "en": "Today we have pizza and salad. Which food do you want?",
+            "es": "Hoy hay pizza y ensalada. ¿Qué comida quieres?"
+          },
+          "options": [
+            {
+              "id": "pizza",
+              "en": "Pizza, please.",
+              "es": "Pizza, por favor.",
+              "next": "pizza"
+            },
+            {
+              "id": "salad",
+              "en": "A salad, please.",
+              "es": "Una ensalada, por favor.",
+              "next": "salad"
+            }
+          ],
+          "open": "neutral"
+        },
+        "pizza": {
+          "say": {
+            "en": "Pizza! It is hot. Do you want milk or water?",
+            "es": "¡Pizza! Está caliente. ¿Quieres leche o agua?"
+          },
+          "hint": {
+            "en": "Say milk or say water.",
+            "es": "Di leche o di agua."
+          },
+          "options": [
+            {
+              "id": "milk",
+              "en": "Milk, please.",
+              "es": "Leche, por favor.",
+              "next": "seat"
+            },
+            {
+              "id": "water",
+              "en": "Water, please.",
+              "es": "Agua, por favor.",
+              "next": "seat"
+            }
+          ],
+          "open": "seat"
+        },
+        "salad": {
+          "say": {
+            "en": "A salad! It is cold. Do you want milk or water?",
+            "es": "¡Una ensalada! Está fría. ¿Quieres leche o agua?"
+          },
+          "hint": {
+            "en": "Say milk or say water.",
+            "es": "Di leche o di agua."
+          },
+          "options": [
+            {
+              "id": "milk",
+              "en": "Milk, please.",
+              "es": "Leche, por favor.",
+              "next": "seat"
+            },
+            {
+              "id": "water",
+              "en": "Water, please.",
+              "es": "Agua, por favor.",
+              "next": "seat"
+            }
+          ],
+          "open": "seat"
+        },
+        "neutral": {
+          "say": {
+            "en": "Thanks! Do you want milk or water?",
+            "es": "¡Gracias! ¿Quieres leche o agua?"
+          },
+          "hint": {
+            "en": "Say milk or say water.",
+            "es": "Di leche o di agua."
+          },
+          "options": [
+            {
+              "id": "milk",
+              "en": "Milk, please.",
+              "es": "Leche, por favor.",
+              "next": "seat"
+            },
+            {
+              "id": "water",
+              "en": "Water, please.",
+              "es": "Agua, por favor.",
+              "next": "seat"
+            }
+          ],
+          "open": "seat"
+        },
+        "seat": {
+          "say": {
+            "en": "Now we find a seat. Do you want to sit with me?",
+            "es": "Ahora buscamos un asiento. ¿Quieres sentarte conmigo?"
+          },
+          "hint": {
+            "en": "Say yes or say no.",
+            "es": "Di sí o di no."
+          },
+          "options": [
+            {
+              "id": "yes",
+              "en": "Yes, let's sit together.",
+              "es": "Sí, sentémonos juntos.",
+              "next": "together"
+            },
+            {
+              "id": "no",
+              "en": "No, thank you. I will sit with a friend.",
+              "es": "No, gracias. Me sentaré con mis amigos.",
+              "next": "apart"
+            }
+          ],
+          "open": "bye"
+        },
+        "together": {
+          "say": {
+            "en": "Yes! We can sit here. Enjoy your lunch!",
+            "es": "¡Sí! Podemos sentarnos aquí. ¡Buen provecho!"
+          },
+          "end": true
+        },
+        "apart": {
+          "say": {
+            "en": "OK! See you later. Enjoy your lunch!",
+            "es": "¡Bien! Nos vemos luego. ¡Buen provecho!"
+          },
+          "end": true
+        },
+        "bye": {
+          "say": {
+            "en": "Thank you for talking with me. Enjoy your lunch!",
+            "es": "Gracias por hablar conmigo. ¡Buen provecho!"
+          },
+          "end": true
+        }
+      }
+    },
+    {
+      "id": "mari-pencil",
+      "character": "mari",
+      "band": "3-5",
+      "level": 3,
+      "title": {
+        "en": "I lost my pencil",
+        "es": "Perdí mi lápiz"
+      },
+      "setting": {
+        "en": "Math class is about to start. Mari sits next to you.",
+        "es": "La clase de matemáticas va a empezar. Mari se sienta a tu lado."
+      },
+      "start": "hello",
+      "nodes": {
+        "hello": {
+          "say": {
+            "en": "Hi, it's Mari. I lost my pencil. Do you have an extra one?",
+            "es": "Hola, soy Mari. Perdí mi lápiz. ¿Tienes uno de sobra?"
+          },
+          "hint": {
+            "en": "You can say yes, say no, or offer to look.",
+            "es": "Puedes decir sí, decir no u ofrecer buscar."
+          },
+          "options": [
+            {
+              "id": "yes",
+              "en": "Yes, you can use mine.",
+              "es": "Sí, puedes usar el mío.",
+              "next": "yes"
+            },
+            {
+              "id": "no",
+              "en": "No, but we can ask the teacher.",
+              "es": "No, pero podemos preguntarle a la maestra.",
+              "next": "ask"
+            },
+            {
+              "id": "look",
+              "en": "Let me look in my bag.",
+              "es": "Déjame buscar en mi mochila.",
+              "next": "look"
+            }
+          ],
+          "open": "open"
+        },
+        "yes": {
+          "say": {
+            "en": "Thank you! That is kind of you. What do we do first today?",
+            "es": "¡Gracias! Eres muy amable. ¿Qué hacemos primero hoy?"
+          },
+          "hint": {
+            "en": "Look at the board. Tell Mari the first step.",
+            "es": "Mira el pizarrón. Dile a Mari el primer paso."
+          },
+          "options": [
+            {
+              "id": "read",
+              "en": "We read the problem.",
+              "es": "Leemos el problema.",
+              "next": "doneShare"
+            },
+            {
+              "id": "write",
+              "en": "We write our names.",
+              "es": "Escribimos nuestros nombres.",
+              "next": "doneShare"
+            }
+          ],
+          "open": "doneNeutral"
+        },
+        "ask": {
+          "say": {
+            "en": "Good idea. What can I say to the teacher?",
+            "es": "Buena idea. ¿Qué le puedo decir a la maestra?"
+          },
+          "hint": {
+            "en": "Pick one sentence for Mari to say.",
+            "es": "Elige una oración para que Mari la diga."
+          },
+          "options": [
+            {
+              "id": "may",
+              "en": "You can say, \"May I have a pencil, please?\"",
+              "es": "Puedes decir: «¿Me da un lápiz, por favor?»",
+              "next": "doneTeacher"
+            },
+            {
+              "id": "lost",
+              "en": "You can say, \"I lost my pencil.\"",
+              "es": "Puedes decir: «Perdí mi lápiz.»",
+              "next": "doneTeacher"
+            }
+          ],
+          "open": "doneNeutral"
+        },
+        "look": {
+          "say": {
+            "en": "Thanks for looking. Did you find one?",
+            "es": "Gracias por buscar. ¿Encontraste uno?"
+          },
+          "hint": {
+            "en": "Say yes or say no.",
+            "es": "Di sí o di no."
+          },
+          "options": [
+            {
+              "id": "found",
+              "en": "Yes, here you go.",
+              "es": "Sí, toma.",
+              "next": "doneShare"
+            },
+            {
+              "id": "notfound",
+              "en": "No, I cannot find one.",
+              "es": "No, no encuentro ninguno.",
+              "next": "ask"
+            }
+          ],
+          "open": "doneNeutral"
+        },
+        "open": {
+          "say": {
+            "en": "Thanks! I still need a pencil. Can you help me ask the teacher?",
+            "es": "¡Gracias! Todavía necesito un lápiz. ¿Me ayudas a pedírselo a la maestra?"
+          },
+          "options": [
+            {
+              "id": "ok",
+              "en": "OK, let's go.",
+              "es": "Bueno, vamos.",
+              "next": "doneTeacher"
+            }
+          ],
+          "open": "doneNeutral"
+        },
+        "doneShare": {
+          "say": {
+            "en": "Great, now we can both start. Thank you for helping me!",
+            "es": "Muy bien, ahora podemos empezar. ¡Gracias por ayudarme!"
+          },
+          "end": true
+        },
+        "doneNeutral": {
+          "say": {
+            "en": "Thank you for talking with me. Now we are ready for class!",
+            "es": "Gracias por hablar conmigo. ¡Ahora sí, a la clase!"
+          },
+          "end": true
+        },
+        "doneTeacher": {
+          "say": {
+            "en": "Thank you for going with me. Now we are ready for class!",
+            "es": "Gracias por ir conmigo. ¡Ahora sí, a la clase!"
+          },
+          "end": true
+        }
+      }
+    },
+    {
+      "id": "pip-library",
+      "character": "pip",
+      "band": "6-8",
+      "level": 4,
+      "title": {
+        "en": "At the library desk",
+        "es": "En el mostrador de la biblioteca"
+      },
+      "setting": {
+        "en": "You walk up to the library desk. Pip works there after school.",
+        "es": "Te acercas al mostrador de la biblioteca. Pip trabaja allí después de la escuela."
+      },
+      "start": "hello",
+      "nodes": {
+        "hello": {
+          "say": {
+            "en": "Hello! I work at the library desk. How can I help you today?",
+            "es": "¡Hola! Trabajo en el mostrador de la biblioteca. ¿En qué te puedo ayudar hoy?"
+          },
+          "hint": {
+            "en": "Tell Pip why you came to the library.",
+            "es": "Dile a Pip por qué viniste a la biblioteca."
+          },
+          "options": [
+            {
+              "id": "return",
+              "en": "I would like to return a book.",
+              "es": "Quisiera devolver un libro.",
+              "next": "return"
+            },
+            {
+              "id": "find",
+              "en": "I need a book about space.",
+              "es": "Necesito un libro sobre el espacio.",
+              "next": "find"
+            },
+            {
+              "id": "look",
+              "en": "I am just looking around.",
+              "es": "Solo estoy mirando.",
+              "next": "browse"
+            }
+          ],
+          "open": "general"
+        },
+        "return": {
+          "say": {
+            "en": "Of course. Please put the book on the desk. Was it a long book?",
+            "es": "Claro. Por favor, pon el libro en el mostrador. ¿Era un libro largo?"
+          },
+          "hint": {
+            "en": "You can describe the book in a few words.",
+            "es": "Puedes describir el libro en pocas palabras."
+          },
+          "options": [
+            {
+              "id": "long",
+              "en": "Yes, it was long, but it was interesting.",
+              "es": "Sí, era largo, pero era interesante.",
+              "next": "done"
+            },
+            {
+              "id": "short",
+              "en": "No, I read it in two days.",
+              "es": "No, lo leí en dos días.",
+              "next": "done"
+            }
+          ],
+          "open": "done"
+        },
+        "find": {
+          "say": {
+            "en": "Space is a popular topic. Do you want a story or a book with facts?",
+            "es": "El espacio es un tema popular. ¿Quieres un cuento o un libro con datos?"
+          },
+          "hint": {
+            "en": "Choose a story or choose facts.",
+            "es": "Elige un cuento o elige datos."
+          },
+          "options": [
+            {
+              "id": "story",
+              "en": "I would like a story, please.",
+              "es": "Quisiera un cuento, por favor.",
+              "next": "doneFind"
+            },
+            {
+              "id": "facts",
+              "en": "I want a book with facts, please.",
+              "es": "Quiero un libro con datos, por favor.",
+              "next": "doneFind"
+            }
+          ],
+          "open": "general"
+        },
+        "browse": {
+          "say": {
+            "en": "That is fine. Take your time. Would you like me to show you where the new books are?",
+            "es": "Está bien. Tómate tu tiempo. ¿Quieres que te muestre dónde están los libros nuevos?"
+          },
+          "hint": {
+            "en": "Say yes if you want help. Say no if you want to look alone.",
+            "es": "Di sí si quieres ayuda. Di no si quieres mirar por tu cuenta."
+          },
+          "options": [
+            {
+              "id": "yes",
+              "en": "Yes, please show me.",
+              "es": "Sí, por favor, muéstrame.",
+              "next": "doneFind"
+            },
+            {
+              "id": "no",
+              "en": "No, thank you. I will look myself.",
+              "es": "No, gracias. Voy a mirar por mi cuenta.",
+              "next": "done"
+            }
+          ],
+          "open": "done"
+        },
+        "general": {
+          "say": {
+            "en": "Please come to the desk if you need help.",
+            "es": "Ven al mostrador si necesitas ayuda."
+          },
+          "options": [
+            {
+              "id": "ok",
+              "en": "Thank you, I will.",
+              "es": "Gracias, lo haré.",
+              "next": "done"
+            }
+          ],
+          "open": "done"
+        },
+        "doneFind": {
+          "say": {
+            "en": "Follow me, and I will show you the shelf. I hope you enjoy your book!",
+            "es": "Sígueme y te mostraré el estante. ¡Espero que disfrutes tu libro!"
+          },
+          "end": true
+        },
+        "done": {
+          "say": {
+            "en": "Thank you for visiting the library. Come back any time!",
+            "es": "Gracias por visitar la biblioteca. ¡Vuelve cuando quieras!"
+          },
+          "end": true
+        }
+      }
+    },
+    {
+      "id": "mari-directions",
+      "character": "mari",
+      "band": "6-8",
+      "level": 5,
+      "title": {
+        "en": "Missed directions in math group",
+        "es": "Indicaciones que no oí en el grupo de matemáticas"
+      },
+      "setting": {
+        "en": "Your math group is starting a project. Mari missed some of the directions.",
+        "es": "Tu grupo de matemáticas empieza un proyecto. Mari no oyó parte de las indicaciones."
+      },
+      "start": "hello",
+      "nodes": {
+        "hello": {
+          "say": {
+            "en": "Hi, it's Mari. I missed part of the directions because the room was noisy. Can you help me understand what our group has to do?",
+            "es": "Hola, soy Mari. No oí parte de las indicaciones porque había mucho ruido. ¿Me ayudas a entender qué tiene que hacer nuestro grupo?"
+          },
+          "hint": {
+            "en": "You can explain, ask a question, or suggest asking the teacher.",
+            "es": "Puedes explicar, hacer una pregunta o sugerir preguntarle a la maestra."
+          },
+          "options": [
+            {
+              "id": "explain",
+              "en": "I can explain what I understood, and then we can compare notes.",
+              "es": "Puedo explicar lo que entendí y luego comparamos nuestras notas.",
+              "next": "explain"
+            },
+            {
+              "id": "question",
+              "en": "I am not sure about every step, either. Which part did you miss?",
+              "es": "Yo tampoco tengo claros todos los pasos. ¿Qué parte no oíste?",
+              "next": "question"
+            },
+            {
+              "id": "teacher",
+              "en": "Let's ask the teacher to repeat the directions for our group.",
+              "es": "Pidámosle a la maestra que repita las indicaciones para nuestro grupo.",
+              "next": "teacher"
+            }
+          ],
+          "open": "general"
+        },
+        "explain": {
+          "say": {
+            "en": "That would help a lot. Please start with the first step, and I will write it down.",
+            "es": "Eso ayudaría mucho. Empieza con el primer paso y yo lo anoto."
+          },
+          "hint": {
+            "en": "Use a word like first, next or then.",
+            "es": "Usa una palabra como primero, luego o después."
+          },
+          "options": [
+            {
+              "id": "first",
+              "en": "First, we choose a real-life problem that uses ratios.",
+              "es": "Primero, elegimos un problema de la vida real que use razones.",
+              "next": "wrapShare"
+            },
+            {
+              "id": "next",
+              "en": "Next, each person solves it a different way.",
+              "es": "Luego, cada persona lo resuelve de una manera distinta.",
+              "next": "wrapShare"
+            }
+          ],
+          "open": "wrapNeutral"
+        },
+        "question": {
+          "say": {
+            "en": "I missed the part about what we have to hand in. Do you remember what the teacher said about that?",
+            "es": "No oí la parte de lo que tenemos que entregar. ¿Recuerdas qué dijo la maestra sobre eso?"
+          },
+          "hint": {
+            "en": "It is fine to say you are not sure.",
+            "es": "Está bien decir que no tienes seguridad."
+          },
+          "options": [
+            {
+              "id": "remember",
+              "en": "I think we hand in one poster for the whole group.",
+              "es": "Creo que entregamos un cartel para todo el grupo.",
+              "next": "wrapShare"
+            },
+            {
+              "id": "unsure",
+              "en": "I am not sure. Let's ask the teacher together.",
+              "es": "No estoy seguro. Preguntemos a la maestra.",
+              "next": "wrapTeacher"
+            }
+          ],
+          "open": "wrapNeutral"
+        },
+        "teacher": {
+          "say": {
+            "en": "Good plan. When the teacher comes over, what should I ask?",
+            "es": "Buen plan. Cuando venga la maestra, ¿qué debo preguntar?"
+          },
+          "hint": {
+            "en": "Pick one polite question.",
+            "es": "Elige una pregunta cortés."
+          },
+          "options": [
+            {
+              "id": "repeat",
+              "en": "You could say, \"Could you please repeat the directions?\"",
+              "es": "Podrías decir: «¿Podría repetir las indicaciones, por favor?»",
+              "next": "wrapTeacher"
+            },
+            {
+              "id": "steps",
+              "en": "You could say, \"Could you tell us the steps one more time?\"",
+              "es": "Podrías decir: «¿Podría decirnos los pasos una vez más?»",
+              "next": "wrapTeacher"
+            }
+          ],
+          "open": "wrapNeutral"
+        },
+        "general": {
+          "say": {
+            "en": "Thanks! Let's work on this together, one step at a time.",
+            "es": "¡Gracias! Trabajemos en esto juntos, un paso a la vez."
+          },
+          "options": [
+            {
+              "id": "ok",
+              "en": "Sounds good. Let's start.",
+              "es": "Muy bien. Empecemos.",
+              "next": "wrapShare"
+            }
+          ],
+          "open": "wrapNeutral"
+        },
+        "wrapShare": {
+          "say": {
+            "en": "Thanks to you, I understand the plan now. Let's get started on the project!",
+            "es": "Gracias a ti, ya entiendo el plan. ¡Empecemos el proyecto!"
+          },
+          "end": true
+        },
+        "wrapNeutral": {
+          "say": {
+            "en": "Thank you for talking with me. Let's get started on the project!",
+            "es": "Gracias por hablar conmigo. ¡Empecemos el proyecto!"
+          },
+          "end": true
+        },
+        "wrapTeacher": {
+          "say": {
+            "en": "Thank you for working this out with me. Now we can get the directions we need!",
+            "es": "Gracias por resolver esto conmigo. ¡Ahora podemos conseguir las indicaciones que necesitamos!"
+          },
+          "end": true
+        }
+      }
+    }
+  ]
+}

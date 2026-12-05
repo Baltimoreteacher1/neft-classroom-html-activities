@@ -708,6 +708,28 @@ export const HOME_CARDS = [
     ],
   },
   {
+    id: "talk-characters",
+    group: "explore",
+    href: "talk-characters",
+    icon: "conversation",
+    title: ["Talk with a Character", "Habla con un personaje"],
+    text: [
+      "Short school scenes. Pick a sentence, type, or say it out loud. Nothing is uploaded.",
+      "Escenas cortas de la escuela. Elige una oración, escribe o dilo en voz alta. No se sube nada.",
+    ],
+  },
+  {
+    id: "live-captions",
+    group: "explore",
+    href: "captions",
+    icon: "help",
+    title: ["Live Captions", "Subtítulos en vivo"],
+    text: [
+      "Read your teacher's words on your own screen, at your own text size.",
+      "Lee las palabras de tu docente en tu pantalla, con tu tamaño de letra.",
+    ],
+  },
+  {
     id: "newsroom",
     group: "explore",
     href: "newsroom",

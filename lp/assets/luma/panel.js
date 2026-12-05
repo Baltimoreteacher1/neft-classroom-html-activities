@@ -631,10 +631,8 @@ function createPanel({ full = false, host = null } = {}) {
     btnSet.setAttribute("aria-expanded", String(!settings.hidden));
     put(
       root.querySelector(".luma-foot"),
-        el("strong.luma-crisis", { text: t("crisis", lang) }),
-        el("span", { text: ` ${t("aiNote", lang)}` }),
         lang !== "en" && LANGUAGES[lang]?.review === "draft"
-          ? el("span", { text: ` ${t("draft", lang)}` })
+          ? el("span", { text: t("draft", lang) })
           : null,
       );
     renderSettings();

@@ -199,6 +199,15 @@ export async function collectBlocks({ read, list }) {
       surfaces: FOOTER,
     });
   await one({
+    id: "lp:talk:characters",
+    group: "talk",
+    title: "Talk with a character: scenes, hints and sentence frames",
+    subject: "lp",
+    files: [`${CONTENT}/talk/scenes.json`],
+    targets: SPANISH,
+    surfaces: ["access-practice-lab/src/views/talk-characters.js"],
+  });
+  await one({
     id: "lp:scaffold:pilot",
     group: "scaffold",
     title: "Scaffold Studio pilot glosses and strings",

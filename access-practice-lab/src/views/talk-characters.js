@@ -21,6 +21,7 @@ import {
 } from "../talk/engine.js";
 import { ensureSharedUi, renderLevelChipHTML, wireRecordControl } from "../ui/shared/index.js";
 import { BASE, announce, ensureStylesheet, html, icon, raw, todayISO, toHtml } from "../util.js";
+import { reviewMark } from "../review/mark.js";
 
 const ui = {
   sceneId: "",
@@ -52,6 +53,7 @@ const draftNote = (I) =>
     ? ""
     : html`<p class="fine tc-draft">
         ${I.T("The Spanish here is a draft. A native speaker has not checked it yet.", "El español de aquí es un borrador. Todavía no lo ha revisado una persona nativa.")}
+        ${reviewMark(I, "lp:talk:characters")}
       </p>`;
 
 // ---- the two characters: original inline art, palette only (navy, teal, off-white, amber; coral for speaking) -----

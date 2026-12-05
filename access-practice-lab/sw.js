@@ -11,11 +11,11 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "c481922862fc";
+const BUILD_HASH = "0d0704aba15e";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=18bc0e",
   "/access-practice-lab/home.css?v=4414b4",
-  "/access-practice-lab/home-start.css?v=e3a07e",
+  "/access-practice-lab/home-start.css?v=6a08c0",
   "/access-practice-lab/progress.css?v=91edc2",
   "/access-practice-lab/journey.css?v=806a13",
   "/access-practice-lab/acc.css?v=e5cd38",
@@ -122,7 +122,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/class/support.js?v=04d92c",
   "/access-practice-lab/src/road-week.js?v=24f107",
   "/access-practice-lab/src/family/plan.js?v=fe5c5c",
-  "/access-practice-lab/src/home-registry.js?v=8d22a7",
+  "/access-practice-lab/src/home-registry.js?v=cab441",
   "/access-practice-lab/src/views/home-panels.js?v=da5d5a",
   "/access-practice-lab/src/practice-report.js?v=afae89",
   "/access-practice-lab/src/views/home-start.js?v=6bf657",
@@ -1675,7 +1675,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/shields.js?v=fd63ff",
   "/access-practice-lab/src/views/simulations.js?v=ab15b2",
   "/access-practice-lab/src/views/snap-a-page.js?v=a0dbce",
-  "/access-practice-lab/src/views/speak.js?v=61f165",
+  "/access-practice-lab/src/views/speak.js?v=1681dc",
   "/access-practice-lab/src/views/stories.js?v=fe89bd",
   "/access-practice-lab/src/views/students-nav.js?v=426ebf",
   "/access-practice-lab/src/views/students.js?v=9ed599",
@@ -1684,7 +1684,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/styleguide.js?v=e807d6",
   "/access-practice-lab/src/views/subjects.js?v=d5dcb2",
   "/access-practice-lab/src/views/supports.js?v=f6740d",
-  "/access-practice-lab/src/views/talk-characters.js?v=5a8b56",
+  "/access-practice-lab/src/views/talk-characters.js?v=0ffa8f",
   "/access-practice-lab/src/views/talk-table.js?v=ef5841",
   "/access-practice-lab/src/views/task-packs.js?v=fad867",
   "/access-practice-lab/src/views/teach-back.js?v=c52534",
@@ -2113,6 +2113,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/content/studio/speaking.json",
   "/access-practice-lab/content/studio/writing.json",
   "/access-practice-lab/content/subjects-index.json",
+  "/access-practice-lab/content/talk/scenes.json",
   "/access-practice-lab/content/talk-table.json",
   "/access-practice-lab/content/tests/g35-form-a.json",
   "/access-practice-lab/content/tests/g35-form-b.json",

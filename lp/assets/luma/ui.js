@@ -43,14 +43,6 @@ export const S = {
   minimize: { en: "Minimize", es: "Minimizar" },
   expand: { en: "Full screen", es: "Pantalla completa" },
   title: { en: "Luma · Family guide", es: "Luma · Guía para familias" },
-  crisis: {
-    en: "Someone in danger? Call 911. Thinking of self-harm? Call or text 988.",
-    es: "¿Alguien en peligro? Llame al 911. ¿Pensamientos de hacerse daño? Llame o escriba al 988.",
-  },
-  aiNote: {
-    en: "Luma is a computer helper, not a person. It can make mistakes: check important things with your child's school.",
-    es: "Luma es un asistente de computadora, no una persona. Puede equivocarse: confirme lo importante con la escuela.",
-  },
   type: { en: "Type a question…", es: "Escriba una pregunta…" },
   typeLabel: { en: "Your question", es: "Su pregunta" },
   send: { en: "Send", es: "Enviar" },

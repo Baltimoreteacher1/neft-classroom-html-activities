@@ -337,3 +337,9 @@ test("the data-map device flow names the files and says nothing leaves the devic
   ])
     assert.ok(flow.sources.includes(f));
 });
+
+test("the review copy of the scenes is fresh, so an edited scene cannot keep an old Spanish review", async () => {
+  const { sceneJson, OUT } = await import("./generate-talk-scenes-json.mjs");
+  const { readFileSync } = await import("node:fs");
+  assert.equal(readFileSync(OUT, "utf8"), sceneJson(), "run npm run generate:talk-scenes");
+});

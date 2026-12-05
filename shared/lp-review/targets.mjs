@@ -17,6 +17,7 @@ export const GROUP_LABEL = Object.freeze({
   mls: "Math Literacy Studio",
   quest: "Language Quest",
   scaffold: "Scaffold Studio",
+  talk: "Talk with a character",
   "es-strings": "Activity feedback in Spanish",
   "es-guide": "Activity directions in Spanish",
 });
