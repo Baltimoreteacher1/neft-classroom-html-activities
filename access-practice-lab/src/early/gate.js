@@ -13,6 +13,8 @@ export const EARLY_VIEWS = new Set([
   "activity",
   "play",
   "room",
+  // Access Prep now includes the K, 1, and 2-3 four-domain banks; older skill builders remain grade-gated in their view.
+  "access-prep",
   "library",
   "passport",
   // The 22 studio games are written for grades 3-8; the games page for an early band lists that band's own

@@ -55,6 +55,12 @@ export default {
    "level": "C",
    "answer": "d"
   },
+  "g1-r-a-read-bus": {
+   "band": "1",
+   "domain": "Reading",
+   "level": "A",
+   "answer": "b"
+  },
   "g1-r-a-wash-hands": {
    "band": "1",
    "domain": "Reading",
@@ -97,6 +103,12 @@ export default {
    "level": "B",
    "answer": "a"
   },
+  "g1-r-b-garden-sign": {
+   "band": "1",
+   "domain": "Reading",
+   "level": "B",
+   "answer": "a"
+  },
   "g1-r-b-moon-night": {
    "band": "1",
    "domain": "Reading",
@@ -133,6 +145,12 @@ export default {
    "level": "C",
    "answer": "c"
   },
+  "g1-r-c-note-to-neighbor": {
+   "band": "1",
+   "domain": "Reading",
+   "level": "C",
+   "answer": "a"
+  },
   "g1-r-c-pencil-ruler": {
    "band": "1",
    "domain": "Reading",
@@ -162,6 +180,18 @@ export default {
    "domain": "Reading",
    "level": "A",
    "answer": "c"
+  },
+  "g23-r-a-library-sign": {
+   "band": "2-3",
+   "domain": "Reading",
+   "level": "A",
+   "answer": "a"
+  },
+  "g23-r-a-mail-route": {
+   "band": "2-3",
+   "domain": "Reading",
+   "level": "A",
+   "answer": "a"
   },
   "g23-r-a-measure-ruler": {
    "band": "2-3",
@@ -198,6 +228,12 @@ export default {
    "domain": "Reading",
    "level": "B",
    "answer": "b"
+  },
+  "g23-r-b-ice-change": {
+   "band": "2-3",
+   "domain": "Reading",
+   "level": "B",
+   "answer": "a"
   },
   "g23-r-b-library-card": {
    "band": "2-3",
@@ -260,6 +296,12 @@ export default {
    "answer": "b"
   },
   "g23-r-c-garden-main": {
+   "band": "2-3",
+   "domain": "Reading",
+   "level": "C",
+   "answer": "a"
+  },
+  "g23-r-c-pond-food": {
    "band": "2-3",
    "domain": "Reading",
    "level": "C",
@@ -343,6 +385,18 @@ export default {
    "level": "A",
    "answer": "a"
   },
+  "gk-r-a-read-map": {
+   "band": "K",
+   "domain": "Reading",
+   "level": "A",
+   "answer": "b"
+  },
+  "gk-r-a-read-park": {
+   "band": "K",
+   "domain": "Reading",
+   "level": "A",
+   "answer": "a"
+  },
   "gk-r-a-sound-b": {
    "band": "K",
    "domain": "Reading",
@@ -372,6 +426,12 @@ export default {
    "domain": "Reading",
    "level": "A",
    "answer": "a"
+  },
+  "gk-r-b-bird-nest": {
+   "band": "K",
+   "domain": "Reading",
+   "level": "B",
+   "answer": "c"
   },
   "gk-r-b-ends-g": {
    "band": "K",

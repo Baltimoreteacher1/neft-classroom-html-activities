@@ -40,11 +40,37 @@ globalThis.fetch = async (url) => ({
 const M = await import("../access-practice-lab/src/prep/model.js");
 const { PREP_SKILL_LIST } = await import("../access-practice-lab/src/prep/registry.js");
 const view = await import("../access-practice-lab/src/prep/view.js");
+const hub = await import("../access-practice-lab/src/views/access-prep.js");
 const { makeI18n } = await import("../access-practice-lab/src/i18n.js");
 const { toHtml } = await import("../access-practice-lab/src/util.js");
 
 const BANDS = ["3-5", "6-8"];
 const symbols = /[%°&]/;
+
+test("early grade prep routes show their own four-domain activities and no older-grade skill sets", async () => {
+  for (const [band, prefix] of [
+    ["K", "gk-"],
+    ["1", "g1-"],
+    ["2-3", "g23-"],
+  ]) {
+    ctx.band = band;
+    ctx.route = { grades: band };
+    const out = await hub.render(ctx);
+    const page = toHtml(out.html);
+    assert.match(page, new RegExp(`data-prep-band="${band}"[^>]*aria-pressed="true"`));
+    for (const domain of ["Listening", "Reading", "Speaking", "Writing"])
+      assert.match(page, new RegExp(`id="prep-domain-${domain}"`), `${band} has ${domain}`);
+    assert.ok(page.includes(prefix), `${band} launches its own activities`);
+    assert.ok(
+      !page.includes("/access-prep/daily-drill?grades="),
+      `${band} does not offer older skill sets`,
+    );
+    const skill = await view.render(ctx, "daily-drill", "");
+    assert.match(toHtml(skill.html), new RegExp(`/access-prep\\?grades=${band}`));
+  }
+  ctx.band = "6-8";
+  ctx.route = { grades: "6-8" };
+});
 
 test("every skill has sets for both bands, and every shipped set passes the engine's own check", () => {
   for (const s of PREP_SKILL_LIST) {
@@ -293,7 +319,9 @@ test("pure checks: blanks, data checklist, ranking, reasons, stable order", () =
   const list = ["a", "b", "c", "d", "e"];
   assert.deepEqual(M.seededOrder(list, "s1"), M.seededOrder(list, "s1"), "same seed, same order");
   assert.notDeepEqual(M.seededOrder(list, "s1"), list, "never the authored order");
-  assert.equal(M.prepBand("K"), "3-5");
+  assert.equal(M.prepBand("K"), "K");
+  assert.equal(M.prepBand("1"), "1");
+  assert.equal(M.prepBand("2-3"), "2-3");
   assert.equal(M.prepBand("6-8"), "6-8");
 });
 

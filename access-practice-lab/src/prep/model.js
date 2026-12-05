@@ -5,8 +5,8 @@ import { PREFIX } from "../store.js";
 import { safeJson, storage } from "../util.js";
 
 export const PREP_BANDS = ["3-5", "6-8"];
-/** The grade band whose sets a learner sees: grades 3-5 content for 3-5, everything older gets 6-8. */
-export const prepBand = (band) => (["K", "1", "2-3", "3-5"].includes(band) ? "3-5" : "6-8");
+/** Keep the selected band intact; early learners use their own four-domain practice instead of older sets. */
+export const prepBand = (band) => band;
 
 const key = (slug, id) => `${PREFIX}:prep:${slug}:${id}`;
 export const loadState = (slug, id) =>

@@ -21,16 +21,19 @@ const SPEC_BANDS = {
     "./access-early-content/k.mjs",
     "./access-early-content/k-2.mjs",
     "./access-early-content/k-3.mjs",
+    "./access-early-content/k-4.mjs",
   ],
   1: [
     "./access-early-content/g1.mjs",
     "./access-early-content/g1-2.mjs",
     "./access-early-content/g1-3.mjs",
+    "./access-early-content/g1-4.mjs",
   ],
   "2-3": [
     "./access-early-content/g23.mjs",
     "./access-early-content/g23-2.mjs",
     "./access-early-content/g23-3.mjs",
+    "./access-early-content/g23-4.mjs",
   ],
 };
 

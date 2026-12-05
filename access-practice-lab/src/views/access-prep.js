@@ -1,6 +1,5 @@
-// WIDA Access Prep Hub: Publisher-grade overview and launchpad for Grades 3–5 and Grades 6–8.
-// Organizes ALL WIDA ACCESS prep activities across Listening, Reading, Speaking, and Writing,
-// plus Model Tests, with authentic tier designations (Tier A & Tier B/C), skill strands, and direct launch routes.
+// WIDA Access Prep Hub: original four-domain practice for every content band.
+// Organizes practice across Listening, Reading, Speaking, and Writing, with direct launch routes.
 import { crumbsHTML, recorderHTML } from "../components.js";
 import { loadIndex, loadPrep } from "../content.js";
 import { i18nFor } from "../i18n.js";
@@ -46,6 +45,13 @@ const DOMAIN_DESCRIPTIONS = {
   ],
 };
 
+const EARLY_DOMAIN_DESCRIPTIONS = {
+  Listening: ["Hear a short story or directions, then choose the picture or detail that fits.", "Escucha un cuento breve o instrucciones y elige la imagen o el detalle correcto."],
+  Reading: ["Use pictures and short texts to find words, details, and ideas.", "Usa imágenes y textos breves para encontrar palabras, detalles e ideas."],
+  Speaking: ["Look, listen, and say what you notice. Record or speak to a grown-up.", "Observa, escucha y cuenta lo que notas. Graba tu voz o habla con una persona adulta."],
+  Writing: ["Draw, label, and write words or sentences. Print a page when you want to use a pencil.", "Dibuja, escribe etiquetas y forma palabras u oraciones. Imprime una página si quieres usar lápiz."],
+};
+
 const TYPE_LABELS = {
   multipleChoice: ["Choose", "Elige"],
   multiSelect: ["Choose all", "Elige todas"],
@@ -58,6 +64,36 @@ const TYPE_LABELS = {
 };
 
 const BAND_META = {
+  K: {
+    label: "Kindergarten",
+    labelEs: "Kínder",
+    sub: "Kindergarten · practice with a grown-up",
+    subEs: "Kínder · práctica con una persona adulta",
+    contentBands: ["K"],
+    defaultPicker: "K",
+    tagline: "Listen to short stories, point to pictures, speak about what you notice, and draw or write with support.",
+    taglineEs: "Escucha cuentos breves, señala dibujos, habla de lo que observas y dibuja o escribe con apoyo.",
+  },
+  1: {
+    label: "Grade 1",
+    labelEs: "1.º grado",
+    sub: "Grade 1 · picture and story practice",
+    subEs: "1.º grado · práctica con imágenes y cuentos",
+    contentBands: ["1"],
+    defaultPicker: "1",
+    tagline: "Hear and read short texts, tell ideas aloud, and write words and sentences with a pencil.",
+    taglineEs: "Escucha y lee textos breves, expresa ideas en voz alta y escribe palabras y oraciones con lápiz.",
+  },
+  "2-3": {
+    label: "Grades 2–3",
+    labelEs: "Grados 2–3",
+    sub: "Early elementary multilingual learners · Grades 2 and 3",
+    subEs: "Estudiantes multilingües de primaria · 2.º y 3.º grado",
+    contentBands: ["2-3"],
+    defaultPicker: "2-3",
+    tagline: "Practice listening for details, reading short texts, explaining ideas aloud, and writing connected sentences.",
+    taglineEs: "Practica escuchar detalles, leer textos breves, explicar ideas en voz alta y escribir oraciones conectadas.",
+  },
   "3-5": {
     label: "Grades 3–5",
     labelEs: "Grados 3–5",
@@ -104,6 +140,9 @@ function cappedGridHTML(list, key, I) {
 
 function bandFromRoute(grades) {
   const g = String(grades || "").trim();
+  if (g === "K" || g === "k") return "K";
+  if (g === "1") return "1";
+  if (g === "2-3") return "2-3";
   if (g === "3-5" || g === "4-5" || g === "3" || g === "4" || g === "5") return "3-5";
   if (g === "6-8" || g === "6" || g === "7" || g === "8" || g === "7-8") return "6-8";
   return currentBandSelection || "6-8";
@@ -152,6 +191,7 @@ function collectBandActivities(indexData, bandKey) {
             rawLevel: lvl,
             tierGroup,
             band: cb,
+            domain,
             grades: Array.isArray(grades) ? grades : [],
             done: doneSet.has(id),
             href,
@@ -165,7 +205,10 @@ function collectBandActivities(indexData, bandKey) {
 }
 
 function activityRowHTML(act, I) {
-  const typeText = TYPE_LABELS[act.type]
+  const earlyProduction = act.type === "constructed" && ["K", "1", "2-3"].includes(act.band);
+  const typeText = earlyProduction
+    ? I.T(act.domain === "Speaking" ? "Speak" : "Write", act.domain === "Speaking" ? "Habla" : "Escribe")
+    : TYPE_LABELS[act.type]
     ? I.T(TYPE_LABELS[act.type][0], TYPE_LABELS[act.type][1])
     : act.type;
   const isTierA = act.tierGroup === "A";
@@ -175,7 +218,9 @@ function activityRowHTML(act, I) {
       <div class="prep-act-main">
         <div class="prep-act-meta-row">
           <span class="prep-tier-tag ${isTierA ? "tag-tier-a" : "tag-tier-bc"}">
-            ${isTierA ? "Tier A" : `Tier ${act.level}`}
+            ${act.band === "K"
+              ? I.T(isTierA ? "Starting support" : "Growing support", isTierA ? "Apoyo inicial" : "Apoyo para avanzar")
+              : isTierA ? "Tier A" : `Tier ${act.level}`}
           </span>
           <span class="prep-type-tag">${typeText}</span>
           <span class="prep-time-tag">${icon("clock")} ${act.minutes} min</span>
@@ -478,6 +523,35 @@ function skillBuildersHTML(I, band, duoSets = [], extSets = []) {
   </section>`;
 }
 
+function earlyPracticePathsHTML(I, band, activitiesByDomain) {
+  return html`<section class="prep-builders" aria-labelledby="prepEarlyPathsH">
+    <h2 id="prepEarlyPathsH">${I.T("Start with a short practice", "Empieza con una práctica breve")}</h2>
+    <p class="prep-builders-lede">${I.T(
+      band === "K"
+        ? "A grown-up can read aloud and help you tap, point, speak, draw, or write. Go at your own pace."
+        : "Choose one skill. Hear directions again whenever you need to, and use a pencil for writing tasks.",
+      band === "K"
+        ? "Una persona adulta puede leer en voz alta y ayudarte a tocar, señalar, hablar, dibujar o escribir. Avanza a tu ritmo."
+        : "Elige una destreza. Vuelve a escuchar las instrucciones cuando lo necesites y usa lápiz para escribir.",
+    )}</p>
+    <ul class="prep-builder-cards">
+      ${CORE_DOMAINS.map((domain) => {
+        const first = activitiesByDomain[domain]?.A?.[0] || activitiesByDomain[domain]?.BC?.[0];
+        const description = EARLY_DOMAIN_DESCRIPTIONS[domain];
+        return html`<li class="prep-builder-card">
+          <a href="${first?.href || `${BASE}/${domain}?grades=${band}`}">
+            <span class="prep-builder-ico">${icon(DOMAIN_ICONS[domain])}</span>
+            <span class="prep-builder-domain">${I.T(DOMAIN_META[domain]?.name || domain, DOMAIN_META[domain]?.es || domain)}</span>
+            <span class="prep-builder-title">${first ? I.T(first.title, first.title) : I.T("Open practice room", "Abrir sala de práctica")}</span>
+            <span class="prep-builder-blurb">${I.T(description[0], description[1])}</span>
+            <span class="prep-builder-go">${I.T("Start", "Empezar")} ${icon("arrow-right")}</span>
+          </a>
+        </li>`;
+      })}
+    </ul>
+  </section>`;
+}
+
 let cachedDuoSets = [];
 
 export async function render(ctx) {
@@ -560,10 +634,13 @@ export async function render(ctx) {
               <span style="font-size:0.95rem; color:#3d4650;">
                 ${I.T("Tap a band. Everything on this page changes to match.", "Toca una banda. Todo en esta página cambia para coincidir.")}
               </span>
+              <a class="btn btn-primary small" href="#${["K", "1", "2-3"].includes(currentBandSelection) ? "prepEarlyPathsH" : "prepBuildersH"}">
+                ${I.T("Start practice", "Empezar la práctica")} ${icon("arrow-right")}
+              </a>
             </div>
 
-            <div class="prep-band-pills" role="group" aria-label="${I.S("Grade band", "Banda de grados")}" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(14rem, 1fr)); gap:0.75rem;">
-              ${["3-5", "6-8"].map((b) => {
+            <div class="prep-band-pills" role="group" aria-label="${I.S("Grade band", "Banda de grados")}" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 8.75rem), 1fr)); gap:0.75rem;">
+              ${["K", "1", "2-3", "3-5", "6-8"].map((b) => {
                 const on = currentBandSelection === b;
                 const meta = BAND_META[b];
                 return html`<button
@@ -571,11 +648,10 @@ export async function render(ctx) {
                   class="btn prep-band-btn ${on ? "btn-primary is-active" : "btn-outline"}"
                   data-prep-band="${b}"
                   aria-pressed="${String(on)}"
-                  style="display:flex; align-items:center; justify-content:center; gap:0.6rem; min-height:3.5rem; padding:0.75rem 1.4rem; font-size:1.15rem; font-weight:800; border-radius:14px;"
+                  style="display:flex; align-items:center; justify-content:center; gap:0.45rem; min-height:3.5rem; padding:0.65rem 0.7rem; font-size:1rem; font-weight:800; border-radius:14px;"
                 >
-                  ${icon(on ? "check" : b === "3-5" ? "reading" : "sparkle")}
+                  ${icon(on ? "check" : ["K", "1", "2-3", "3-5"].includes(b) ? "reading" : "sparkle")}
                   <span>${I.T(meta.label, meta.labelEs)}</span>
-                  <span class="badge" style="font-size:0.8rem; opacity:0.9;">${b === "3-5" ? "3rd · 4th · 5th" : "6th · 7th · 8th"}</span>
                 </button>`;
               })}
             </div>
@@ -595,16 +671,21 @@ export async function render(ctx) {
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:1.5rem;">
             <div style="max-width:760px;">
               <span style="display:inline-flex; align-items:center; gap:0.5rem; background:rgba(248,213,140,0.18); color:#f8d58c; padding:0.35rem 0.85rem; border-radius:999px; font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:1rem;">
-                ${icon("sparkle")} ${I.T("WIDA 2020 ELD Standards · Publisher Edition", "Estándares WIDA 2020 ELD · Edición editorial")}
+                  ${icon("sparkle")} ${I.T("Original four-domain practice", "Práctica original de cuatro dominios")}
               </span>
               <h1 style="font-size:2.5rem; font-weight:900; line-height:1.15; color:#ffffff; margin:0 0 0.85rem; font-family:var(--font-display, inherit);">
                 ${I.T("WIDA ACCESS Prep Hub", "Centro de Preparación WIDA ACCESS")}
               </h1>
               <p style="font-size:1.1rem; line-height:1.6; color:#d4e2ed; margin:0 0 1.25rem;">
-                ${I.T(
-                  `Practice for ${activeMeta.label}. Work in every domain with ACCESS-style prompt formats, tiered scaffolds, and classroom studios. This is original practice, not an official test.`,
-                  `Práctica para ${activeMeta.labelEs}. Trabaja en todos los dominios con formatos de tareas al estilo de ACCESS, apoyos graduados y estudios de aula. Es práctica original, no una prueba oficial.`,
-                )}
+                ${["K", "1", "2-3"].includes(currentBandSelection)
+                  ? I.T(
+                    `Practice for ${activeMeta.label} in Listening, Reading, Speaking, and Writing. Pictures, read-aloud directions, and short tasks help you begin. This is original practice, not an official test.`,
+                    `Práctica para ${activeMeta.labelEs} en comprensión auditiva, lectura, expresión oral y escritura. Las imágenes, las instrucciones leídas en voz alta y las tareas breves te ayudan a empezar. Es práctica original, no una prueba oficial.`,
+                  )
+                  : I.T(
+                    `Practice for ${activeMeta.label}. Work in every domain with ACCESS-style prompt formats, tiered scaffolds, and classroom studios. This is original practice, not an official test.`,
+                    `Práctica para ${activeMeta.labelEs}. Trabaja en todos los dominios con formatos de tareas al estilo de ACCESS, apoyos graduados y estudios de aula. Es práctica original, no una prueba oficial.`,
+                  )}
               </p>
               <div style="display:flex; flex-wrap:wrap; gap:0.75rem; font-size:0.85rem; color:#f8d58c;">
                 <span style="display:inline-flex; align-items:center; gap:0.35rem;">
@@ -616,13 +697,15 @@ export async function render(ctx) {
                 </span>
                 <span>•</span>
                 <span style="display:inline-flex; align-items:center; gap:0.35rem;">
-                  ${icon("check")} ${I.T("Tier A & Tier B/C Alignment", "Alineado a Nivel A y Nivel B/C")}
+                  ${icon("check")} ${currentBandSelection === "K"
+                    ? I.T("Picture and story practice", "Práctica con imágenes y cuentos")
+                    : I.T("Tier A & Tier B/C practice", "Práctica de Nivel A y Nivel B/C")}
                 </span>
               </div>
             </div>
 
             <!-- Quick Launch to Tests & Language Adventures -->
-            <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:18px; padding:1.25rem 1.5rem; text-align:center; min-width:240px;">
+            ${["K", "1", "2-3"].includes(currentBandSelection) ? "" : html`<div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:18px; padding:1.25rem 1.5rem; text-align:center; min-width:240px;">
               <span style="display:block; font-size:0.8rem; font-weight:700; text-transform:uppercase; color:#f8d58c; margin-bottom:0.5rem;">
                 ${I.T("Simulated Testing", "Pruebas simuladas")}
               </span>
@@ -640,11 +723,13 @@ export async function render(ctx) {
                   ${icon("worlds")} ${I.T("Language Adventures", "Aventuras del lenguaje")}
                 </a>
               </div>
-            </div>
+            </div>`}
           </div>
         </header>
 
-        ${skillBuildersHTML(I, currentBandSelection, duoSets, extSets)}
+        ${["K", "1", "2-3"].includes(currentBandSelection)
+          ? earlyPracticePathsHTML(I, currentBandSelection, activitiesByDomain)
+          : skillBuildersHTML(I, currentBandSelection, duoSets, extSets)}
 
         <!-- Controls: Domain Filters & Quick Search -->
         <section class="prep-filter-bar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:2rem; padding:1rem; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-md);">
@@ -676,7 +761,7 @@ export async function render(ctx) {
 
           <!-- Tier Filter & Search -->
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75rem; flex-grow:1; justify-content:flex-end;">
-            <div class="prep-tier-filters" style="display:flex; gap:0.35rem;">
+            ${currentBandSelection === "K" ? "" : html`<div class="prep-tier-filters" style="display:flex; gap:0.35rem;">
               <button
                 type="button"
                 class="btn btn-sm ${currentTierFilter === "all" ? "btn-outline is-active" : "btn-ghost"}"
@@ -701,7 +786,7 @@ export async function render(ctx) {
               >
                 Tier B/C
               </button>
-            </div>
+            </div>`}
 
             <div style="min-width:min(100%, 220px); max-width:320px; flex-grow:1;">
               <input
@@ -728,8 +813,9 @@ export async function render(ctx) {
 
               const domainName = DOMAIN_META[d]?.name || d;
               const domainNameEs = DOMAIN_META[d]?.es || d;
-              const domainDescEn = DOMAIN_DESCRIPTIONS[d]?.[0] || "";
-              const domainDescEs = DOMAIN_DESCRIPTIONS[d]?.[1] || "";
+              const descriptions = ["K", "1", "2-3"].includes(currentBandSelection) ? EARLY_DOMAIN_DESCRIPTIONS : DOMAIN_DESCRIPTIONS;
+              const domainDescEn = descriptions[d]?.[0] || "";
+              const domainDescEs = descriptions[d]?.[1] || "";
 
               return html`
                 <details class="lp-disclosure prep-domain-block" id="prep-domain-${d}" data-domain="${d}" ${isOpen ? raw("open") : ""}>
@@ -768,7 +854,7 @@ export async function render(ctx) {
                         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem; padding-bottom:0.4rem; border-bottom:1px solid var(--border-subtle);">
                           <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
                             <span class="prep-tier-badge tier-a" style="background:var(--brand-soft); color:var(--brand-primary); font-weight:700; padding:0.25rem 0.65rem; border-radius:var(--radius-sm); font-size:0.82rem;">
-                              Tier A · Entering / Emerging
+                              ${currentBandSelection === "K" ? I.T("Starting support", "Apoyo inicial") : "Tier A · Entering / Emerging"}
                             </span>
                             <span style="font-size:0.85rem; color:var(--text-tertiary);">
                               ${I.T("Visual choices, audio models, and sentence frames", "Opciones visuales, modelos de audio y estructuras de oración")}
@@ -789,10 +875,12 @@ export async function render(ctx) {
                         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem; padding-bottom:0.4rem; border-bottom:1px solid var(--border-subtle);">
                           <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
                             <span class="prep-tier-badge tier-bc" style="background:var(--status-warning-bg); color:var(--status-warning-text); font-weight:700; padding:0.25rem 0.65rem; border-radius:var(--radius-sm); font-size:0.82rem;">
-                              Tier B/C · Developing / Expanding / Bridging
+                              ${currentBandSelection === "K" ? I.T("Growing support", "Apoyo para avanzar") : "Tier B/C · Developing / Expanding / Bridging"}
                             </span>
                             <span style="font-size:0.85rem; color:var(--text-tertiary);">
-                              ${I.T("Complex texts, multi-step explanations, and paragraph synthesis", "Textos complejos, explicaciones de varios pasos y síntesis de párrafos")}
+                              ${["K", "1", "2-3"].includes(currentBandSelection)
+                                ? I.T("More details, longer answers, and connected ideas", "Más detalles, respuestas más largas e ideas conectadas")
+                                : I.T("Complex texts, multi-step explanations, and paragraph synthesis", "Textos complejos, explicaciones de varios pasos y síntesis de párrafos")}
                             </span>
                           </div>
                           <span style="font-size:0.82rem; font-weight:700; color:var(--status-warning-text);">
@@ -811,7 +899,7 @@ export async function render(ctx) {
         </div>
 
         <!-- Classroom Practice Studios Spotlight -->
-        <details class="lp-disclosure prep-studios-section" id="prep-studios" style="margin-top:2rem;">
+        ${["K", "1", "2-3"].includes(currentBandSelection) ? "" : html`<details class="lp-disclosure prep-studios-section" id="prep-studios" style="margin-top:2rem;">
           <summary>
             <span>
               <strong style="display:block; font-size:1.2rem;">${I.T("Integrated WIDA Practice Studios", "Estudios integrados de práctica WIDA")} (${STUDIOS.length})</strong>
@@ -842,7 +930,7 @@ export async function render(ctx) {
             )}
           </div>
           </div>
-        </details>
+        </details>`}
       </div>
     `,
   };
@@ -893,6 +981,7 @@ export function onClick(e, ctx) {
     // Same path as the header grade dropdown (main.js): set the grade, then navigate, so the dropdown, the URL and
     // this page can never disagree (this used to rewrite the URL and re-render, leaving the header on the old grade).
     currentBandSelection = bandBtn.dataset.prepBand;
+    currentTierFilter = "all";
     inlineDuoPlaced = [];
     inlineDuoChecked = null;
     ctx.setBand(currentBandSelection);

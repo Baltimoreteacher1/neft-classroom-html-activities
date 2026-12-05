@@ -259,6 +259,7 @@ test("gate: grades 3-8 rooms stay closed to K-2, existing answers unchanged, the
   const can = (route) => gate.earlyCanOpen(route);
   assert.equal(can({ view: "early", id: "picture-writing" }), true);
   assert.equal(can({ view: "early", id: "sentences" }), true);
+  assert.equal(can({ view: "access-prep", id: "" }), true);
   assert.equal(can({ view: "write", id: "", tab: "quick" }), true);
   assert.equal(
     can({ view: "write", id: "", tab: "" }),

@@ -41,6 +41,21 @@ export async function render(ctx, slug, setId) {
   const I = i18nFor(ctx);
   const mod = SKILLS[slug];
   const band = prepBand(ctx.band);
+  if (["K", "1", "2-3"].includes(band)) {
+    cur = null;
+    return {
+      title: I.S("Practice for your grade", "Práctica para tu grado"),
+      html: html`${crumbsHTML([
+        [I.S("Lab", "Laboratorio"), `${BASE}/?grades=${band}`],
+        [I.S("Access Prep", "Preparación ACCESS"), `${BASE}/access-prep?grades=${band}`],
+        [I.S("Practice for your grade", "Práctica para tu grado"), null],
+      ])}<section class="prep-picker" aria-labelledby="prepEarlyRedirectH">
+        <h1 id="prepEarlyRedirectH">${I.T("Practice made for your grade", "Práctica para tu grado")}</h1>
+        <p>${I.T("Choose Listening, Reading, Speaking, or Writing activities made for your grade.", "Elige actividades de escuchar, leer, hablar o escribir hechas para tu grado.")}</p>
+        <a class="btn btn-primary" href="${BASE}/access-prep?grades=${band}">${I.T("See my practice", "Ver mi práctica")}</a>
+      </section>`,
+    };
+  }
   const sets = await setsFor(slug, band);
   const set = setId ? sets.find((s) => s.id === setId) : null;
   if (!set) {
