@@ -380,12 +380,13 @@ export const PREF_DEFAULTS = Object.freeze({
   dismissed: false,
   seenIntro: false,
   done: [], // ids of finished lessons/scenarios/activities: no answers, no text
+  saved: [], // ids the family starred in the library: ids only, no text
 });
 
 /** Sanitize stored prefs: unknown keys dropped, every value checked. Nothing here can hold free text. */
 export function sanitizePrefs(raw) {
   const p = isPlainObject(raw) ? raw : {};
-  const out = { ...PREF_DEFAULTS, done: [] };
+  const out = { ...PREF_DEFAULTS, done: [], saved: [] };
   if (LANG_CODES.includes(p.lang)) out.lang = p.lang;
   if (typeof p.rate === "number" && p.rate >= 0.6 && p.rate <= 1.2)
     out.rate = Math.round(p.rate * 100) / 100;
@@ -395,6 +396,7 @@ export function sanitizePrefs(raw) {
   if (GRADES.includes(p.grade)) out.grade = p.grade;
   out.dismissed = p.dismissed === true;
   out.seenIntro = p.seenIntro === true;
-  if (Array.isArray(p.done)) out.done = [...new Set(p.done.filter((d) => ID.test(d)))].slice(-200);
+  if (Array.isArray(p.done)) out.done = [...new Set(p.done.filter((d) => typeof d === "string" && ID.test(d)))].slice(-200);
+  if (Array.isArray(p.saved)) out.saved = [...new Set(p.saved.filter((d) => typeof d === "string" && ID.test(d)))].slice(-100);
   return out;
 }

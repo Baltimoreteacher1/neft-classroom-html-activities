@@ -1,5 +1,8 @@
 // Luma's labels for routes and page targets, device-local preferences, and the settings view. Split from panel.js.
-import { LANGUAGES, PREFS_KEY, sanitizePrefs } from "./contract.js";
+import { lessonById } from "./canvas.js";
+import { LANGUAGES, PREFS_KEY, pick, sanitizePrefs } from "./contract.js";
+import { intent, SOURCES } from "./knowledge.js";
+import { scenarioById } from "./studio.js";
 import { el, put, t } from "./ui.js";
 
 /** Labels for routes Luma offers (every key is in ROUTE_ALLOW; tests check). */
@@ -54,6 +57,42 @@ export const TARGET_LABELS = {
   "fr-practice": { en: "Practice together", es: "Practicar juntos" },
 };
 
+/** The label on a chip for a validated action. `l` is the content language, `lang` the interface language. */
+export function actionLabel(a, l, lang) {
+  if (a.type === "go") return pick(ROUTE_LABELS[a.route], l) || a.route;
+  if (a.type === "show") return `${t("showMe", lang)}: ${pick(TARGET_LABELS[a.target], l)}`;
+  if (a.type === "canvas")
+    return `${l === "es" ? "Lección visual" : "Visual lesson"}: ${pick(lessonById(a.lesson)?.title, l)}`;
+  if (a.type === "studio")
+    return `${l === "es" ? "Practicar" : "Practice"}: ${pick(scenarioById(a.scenario)?.place, l)}`;
+  if (a.type === "together") return l === "es" ? "Una actividad para hoy" : "An activity for today";
+  if (a.type === "school") return l === "es" ? "Escribir a la escuela" : "Write to the school";
+  if (a.type === "ask") return pick(intent(a.intent)?.label, l);
+  return "";
+}
+
+/** "Where this comes from": the reviewed pages behind an answer (public ones open in a new tab). */
+export function sourceList(keys = [], lang = "en") {
+  const items = keys.map((k) => SOURCES[k]).filter(Boolean);
+  if (!items.length) return null;
+  return el(
+    "details.luma-sources",
+    {},
+    el("summary", { text: t("sources", lang) }),
+    el(
+      "ul",
+      {},
+      ...items.map((s) =>
+        el(
+          "li",
+          {},
+          el("a", { href: s.url, ...(s.kind === "public" ? { target: "_blank", rel: "noopener" } : {}) }, s.title),
+        ),
+      ),
+    ),
+  );
+}
+
 /* ---------- prefs (device-local, no free text) ---------- */
 export function loadPrefs() {
   try {
@@ -80,7 +119,7 @@ function select(id, label, value, options, onChange) {
 }
 
 /** The settings drawer. Every change goes through a callback so the panel stays the one owner of state. */
-export function settingsView(host, { lang, prefs, speak, onLang, onMode, onMotion, onVoice, onRate, onForget }) {
+export function settingsView(host, { lang, prefs, speak, onLang, onMode, onMotion, onVoice, onRate, onForget, onPrint }) {
   const btn = (text, on, cls = "") => el(`button.luma-btn${cls}`, { type: "button", on: { click: on } }, text);
   put(
     host,
@@ -121,6 +160,7 @@ export function settingsView(host, { lang, prefs, speak, onLang, onMode, onMotio
         )
       : null,
     speak ? el("div.luma-row", {}, btn(t("slower", lang), () => onRate(-0.1)), btn(t("faster", lang), () => onRate(0.1))) : null,
+    el("div.luma-row", {}, btn(t("printChat", lang), onPrint)),
     el("div.luma-row", {}, el("a.luma-btn", { href: "/about/privacy/" }, t("privacy", lang)), btn(t("clear", lang), onForget, ".is-danger")),
   );
 }

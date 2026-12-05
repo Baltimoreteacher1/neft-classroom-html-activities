@@ -127,10 +127,14 @@ export function openTogether(
   );
 }
 
-function showActivity(ctx, state) {
+/** Open one activity by id (the library or Today's idea); Back returns to the picker. */
+export const openActivity = (ctx, id) =>
+  showActivity(ctx, { minutes: 5, grade: ctx.prefs.grade || "", goal: "", have: [] }, id);
+
+function showActivity(ctx, state, pickId = "") {
   const { lang, mode, stage } = ctx;
   const ll = mode === "english" ? "en" : lang;
-  const a = recommend({ ...state, have: ["phone", ...state.have], done: [...(ctx.prefs.done || []), ...(state.seen || [])] });
+  const a = (pickId && ACTIVITIES.find((x) => x.id === pickId)) || recommend({ ...state, have: ["phone", ...state.have], done: [...(ctx.prefs.done || []), ...(state.seen || [])] });
   if (!a) {
     ctx.say(
       {

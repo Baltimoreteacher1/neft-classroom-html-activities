@@ -579,6 +579,206 @@ await session("J17-greets-on-open", {}, async (page) => {
   );
 });
 
+/* J18-J21: the premium layer. Explore Luma (today, cards, library, saved, progress), quick answers, answer tools. */
+const openHub = async (page) => {
+  await page.click('[data-luma-panel] button[aria-label="Explore Luma"]');
+  await page.waitForSelector(".luma-hub [role=tablist]");
+};
+await session("J18-explore-hub", {}, async (page) => {
+  await open(page);
+  await openPanel(page);
+  await openHub(page);
+  check("J18 three tabs", (await page.locator(".luma-hub [role=tab]").count()) === 3);
+  check(
+    "J18 today's idea with an activity and a phrase",
+    (await page.locator(".luma-today-act strong, .luma-today-phrase strong").count()) === 2,
+  );
+  check("J18 nine things to do", (await page.locator(".luma-cards .luma-card-btn").count()) === 9);
+  await page.screenshot({ path: join(OUT, "j18-hub.png") });
+  // Keyboard: arrows move between tabs.
+  await page.focus("#luma-tab-explore");
+  await page.keyboard.press("ArrowRight");
+  check(
+    "J18 arrow keys move to Library",
+    (await page.getAttribute("#luma-tab-library", "aria-selected")) === "true",
+  );
+  check(
+    "J18 focus follows",
+    await page.evaluate(() => document.activeElement?.id === "luma-tab-library"),
+  );
+  // Library: search both languages, star an activity, find it under Saved after a reload.
+  await page.click('.luma-seg-btn[data-k="activities"]');
+  await page.fill("#luma-lib-q", "cocina");
+  const found = await page.locator(".luma-lib-item").count();
+  check("J18 Spanish search finds an activity", found >= 1, String(found));
+  await page.locator(".luma-star").first().click();
+  check(
+    "J18 star is pressed",
+    (await page.locator(".luma-star").first().getAttribute("aria-pressed")) === "true",
+  );
+  await page.click('.luma-seg-btn[data-k="saved"]');
+  check("J18 saved list has it", (await page.locator(".luma-lib-item").count()) === 1);
+  await page.fill("#luma-lib-q", "zzzz");
+  check("J18 empty search says so", (await page.locator(".luma-lib-empty").count()) === 1);
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("luma:v1") || "{}"));
+  check(
+    "J18 only ids are stored",
+    Array.isArray(stored.saved) && stored.saved.every((x) => /^[a-z0-9-]+$/.test(x)),
+    JSON.stringify(stored.saved),
+  );
+  await page.reload();
+  // The families page reopens Luma by itself (it was not closed).
+  await page.waitForSelector("[data-luma-panel]:not([hidden]) #luma-q");
+  await openHub(page);
+  await page.click("#luma-tab-library");
+  await page.click('.luma-seg-btn[data-k="saved"]');
+  check("J18 saved survives a reload", (await page.locator(".luma-lib-item").count()) === 1);
+  await page.screenshot({ path: join(OUT, "j18-library.png") });
+});
+
+await session("J19-today-badge-and-back", {}, async (page) => {
+  await open(page);
+  await openPanel(page);
+  await openHub(page);
+  const title = (await page.locator(".luma-today-act strong").textContent()).trim();
+  await page.click(".luma-today-act .luma-btn");
+  await page.waitForSelector(".luma-stage h3");
+  check(
+    "J19 today's activity opens",
+    (await page.locator(".luma-stage h3").textContent()).includes(title),
+    title,
+  );
+  await page.getByRole("button", { name: "We did it", exact: true }).click();
+  await page.waitForSelector(".luma-toast");
+  check(
+    "J19 first badge celebrated",
+    /New badge: First step/.test(await page.locator(".luma-toast").textContent()),
+  );
+  // Back from the activity goes to the picker; Back from the picker returns to Explore Luma.
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.waitForSelector(".luma-hub [role=tablist]");
+  check("J19 Back returns to Explore Luma", true);
+  await page.click("#luma-tab-progress");
+  check(
+    "J19 progress counts the activity",
+    (await page.locator(".luma-ring-num").nth(2).textContent()).trim() === "1/32",
+  );
+  check("J19 badge earned", (await page.locator(".luma-badge-item.is-earned").count()) === 1);
+  await page.screenshot({ path: join(OUT, "j19-progress.png") });
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  check(
+    "J19 Back from the hub returns to the conversation",
+    await page.locator(".luma-log").isVisible(),
+  );
+});
+
+await session("J20-quick-answers", {}, async (page, { calls }) => {
+  await open(page);
+  await openPanel(page);
+  await page.fill("#luma-q", "");
+  await page.type("#luma-q", "puntaje", { delay: 20 });
+  await page.waitForSelector(".luma-suggest-btn");
+  check(
+    "J20 a quick answer appears while typing",
+    (await page.locator(".luma-suggest-btn").count()) >= 1,
+  );
+  await page.locator(".luma-suggest-btn").first().click();
+  await page.waitForTimeout(200);
+  check(
+    "J20 picking it gives a reviewed answer",
+    (await lastLuma(page).locator(".luma-tag").first().textContent()).includes("Reviewed"),
+  );
+  check(
+    "J20 the box clears",
+    (await page.inputValue("#luma-q")) === "" && (await page.locator(".luma-suggest").isHidden()),
+  );
+  check("J20 nothing sent to a model", calls.length === 0);
+});
+
+await session("J21-answer-tools", {}, async (page, { ctx, calls }) => {
+  await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await open(page);
+  await openPanel(page);
+  await ask(page, "What is the ACCESS test?");
+  await lastLuma(page).getByRole("button", { name: "Copy", exact: true }).click();
+  // The button's name changes to "Copied", so look for its done state rather than the old name.
+  check(
+    "J21 Copy confirms",
+    await lastLuma(page)
+      .locator(".luma-tool.is-done", { hasText: "Copied" })
+      .waitFor({ timeout: 3000 })
+      .then(
+        () => true,
+        () => false,
+      ),
+  );
+  const text = await page.evaluate(() => navigator.clipboard.readText().catch(() => ""));
+  check("J21 the answer is on the clipboard", text.includes("WIDA ACCESS"), text.slice(0, 40));
+  await ask(page, "how do I bake a sourdough loaf");
+  await page.waitForSelector(".luma-tag.is-ai");
+  check(
+    "J21 thinking dots leave when the answer comes",
+    (await page.locator(".is-thinking").count()) === 0,
+  );
+  check(
+    "J21 the AI answer has tools too",
+    (await lastLuma(page).getByRole("button", { name: "Copy", exact: true }).count()) === 1,
+  );
+  check("J21 one AI call", calls.length === 1);
+});
+
+await session("J23-phrasebook", {}, async (page, { calls }) => {
+  await open(page);
+  await openPanel(page);
+  await openHub(page);
+  await page.getByRole("button", { name: /School phrasebook/ }).click();
+  await page.waitForSelector(".luma-phrase");
+  check("J23 front-office phrases listed", (await page.locator(".luma-phrase").count()) >= 6);
+  await page.fill("#luma-phrase-q", "interpreter");
+  const n = await page.locator(".luma-phrase").count();
+  check("J23 search finds interpreter phrases", n >= 2, String(n));
+  await page
+    .locator(".luma-phrase")
+    .first()
+    .getByRole("button", { name: "Show", exact: true })
+    .click();
+  await page.waitForSelector(".luma-showcard");
+  check(
+    "J23 Show fills the panel with big text",
+    /interpreter/i.test(await page.locator(".luma-showcard-en").textContent()),
+  );
+  await page.screenshot({ path: join(OUT, "j23-showcard.png") });
+  await page.keyboard.press("Escape");
+  check(
+    "J23 Escape closes the card, not Luma",
+    (await page.locator(".luma-showcard").count()) === 0 &&
+      (await page.locator("[data-luma-panel]:not([hidden])").count()) === 1,
+  );
+  await page.click('.luma-seg-btn[data-k="words"]');
+  check("J23 school words have meanings", (await page.locator(".luma-phrase-note").count()) >= 10);
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.waitForSelector(".luma-hub [role=tablist]");
+  check("J23 Back returns to Explore Luma", true);
+  check("J23 nothing sent", calls.length === 0);
+});
+
+await session("J22-hub-phone", { viewport: { width: 390, height: 844 } }, async (page) => {
+  await open(page);
+  await openPanel(page);
+  await openHub(page);
+  await page.click("#luma-tab-library");
+  const over = await page.evaluate(() => {
+    const p = document.querySelector("[data-luma-panel]");
+    return Math.max(
+      p.scrollWidth - p.clientWidth,
+      document.documentElement.scrollWidth - innerWidth,
+    );
+  });
+  check("J22 hub fits a phone", over <= 0, String(over));
+  await page.screenshot({ path: join(OUT, "j22-hub-phone.png") });
+});
+
 /* Accessibility, layout, full page */
 for (const [w, h] of [
   [320, 640],
@@ -616,15 +816,26 @@ for (const path of ["/access-guide/families/", "/access-guide/families/luma/"]) 
       await page.waitForSelector("[data-luma-panel]:not([hidden])");
     }
     await page.addScriptTag({ content: axeSource });
-    const r = await page.evaluate(() =>
-      window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] }),
-    );
-    const v = r.violations.filter((x) => x.nodes.some((n) => n.target.join(" ").includes("luma")));
-    check(
-      `axe ${path}: no Luma violations`,
-      v.length === 0,
-      v.map((x) => `${x.id}(${x.nodes.length})`).join(" "),
-    );
+    const run = async (label) => {
+      await page.waitForTimeout(450); // let the panel's 0.32s fade-in finish: axe reads colours mid-fade
+      const r = await page.evaluate(() =>
+        window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] }),
+      );
+      const v = r.violations.filter((x) =>
+        x.nodes.some((n) => n.target.join(" ").includes("luma")),
+      );
+      check(
+        `axe ${path}${label}: no Luma violations`,
+        v.length === 0,
+        v.map((x) => `${x.id}(${x.nodes.length})`).join(" "),
+      );
+    };
+    await run("");
+    await openHub(page);
+    for (const tab of ["explore", "library", "progress"]) {
+      await page.click(`#luma-tab-${tab}`);
+      await run(` hub ${tab}`);
+    }
     if (path.endsWith("/luma/"))
       await page.screenshot({ path: join(OUT, "luma-page.png"), fullPage: true });
   });

@@ -17,10 +17,28 @@ Luma is the family guide on thelanguagepage.com. Families meet it in a welcome c
 | Family coach                       | `together.js`, `activities.js` (32 activities, 3 to 15 minutes)                                                                  |
 | School messages                    | `school.js` (4 templates; copy or share, never sends)                                                                            |
 | Voice                              | `voice.js` (the browser's own speech; push to talk; nothing recorded)                                                            |
+| Explore Luma (hub)                 | `hub.js` (Explore, Library, Progress tabs), `journey.js` (progress, badges, today's idea, library search; pure, tested)            |
+| Conversation extras                | `chat.js` (Listen and Copy under answers, thinking dots, quick answers while typing, toasts, printing), `mic.js` (push to talk)  |
+| School phrasebook                  | `phrasebook.js`, `phrases.js` (36 sentences and words, EN + ES draft; Listen and Show)                                          |
+| Icons                              | `icons.js` (fixed inline SVG, decorative; every control also has a text name)                                                    |
 | Server                             | `functions/api/language-guide.js` with `page: "luma"`, persona in `functions/_lib/luma-guide.js`                         |
 | Generator                          | `tools/lp/site/luma-page.mjs`, `routes.mjs`, `guide.mjs`, `family-resources.mjs`, `layout.mjs` (target attributes)               |
 
 Luma loads only on the family pages it is attached to. It never appears on practice, assessment or student activity pages. On the families page its panel opens with a greeting as the page loads (silently, without taking keyboard focus); a family that closes it is not greeted again until they open Luma themselves. On other family pages it waits behind the "Ask Luma" button. It never plays sound until the family asks.
+
+## Explore Luma
+
+The grid button in Luma's header (and "Explore Luma" under the welcome, and "See everything Luma can do" on the families page) opens three tabs:
+
+- **Explore:** today's idea (one family activity of 10 minutes or less, and one English word or phrase from the role plays, with Listen), then cards for every capability with how many are done.
+- **Library:** every visual lesson, English role play and family activity, searchable in English or Spanish (accent-blind), with a star to save any of them. Opening one and pressing Back returns to the library.
+- **Progress:** rings for lessons, role plays and activities, and eight badges. Badges count what the family chose to do with Luma. They never measure a child, and none mentions a score, level or grade (a unit test holds this).
+
+Today's idea is chosen from the date on the device, so it is the same all day for everyone and needs no network.
+
+The **School phrasebook** card (`phrasebook.js`, data in `phrases.js`) holds sentences for the front office, the teacher and the phone ("I need an interpreter, please", "My child is sick and will be absent today") and school words with a plain meaning (report card, early dismissal, permission slip). Each can be played aloud in English or shown full-panel in large type to hold up at the school. Nothing in it asks for a name, an ID, an address, a status or a diagnosis (a unit test holds this). Its Spanish is a draft like the rest of Luma.
+
+Every answer carries **Listen** (reads that answer aloud even when "Read answers aloud" is off) and **Copy** (this device's clipboard). While the family types, **quick answers** offer up to three reviewed topics that fit; picking one gives the reviewed answer and sends nothing. Settings can **print this conversation** (only the messages; the browser's print dialog can also save a PDF). Finishing something that earns a badge shows a short note and, when movement is on, a small burst of light.
 
 ## How a question is answered
 
@@ -39,7 +57,7 @@ The server never trusts the browser's earlier turns: only earlier questions are 
 
 ## Privacy
 
-- Preferences live only in this browser (`localStorage` key `luma:v1`) and hold no free text: `sanitizePrefs` keeps only known values. "Forget everything" in settings clears them.
+- Preferences live only in this browser (`localStorage` key `luma:v1`) and hold no free text: `sanitizePrefs` keeps only known values. `done` and `saved` hold lesson, role-play and activity ids only (strings that match the id pattern; anything else is dropped). Progress, badges and today's idea are computed from those ids and the date; nothing about them is stored or sent. "Forget everything" in settings clears them.
 - Voice uses the browser's speech services. Luma stores no audio and no transcript. Some browsers process speech on their own servers; the microphone asks for consent before first use.
 - Luma questions are not written to the question log (Mr. Neft's still are, as before). The server scrubs again with the site's stricter `stripPersonal` (an unknown capitalized word becomes `[name]`).
 - A question Luma can't answer from reviewed content is sent to the existing AI providers (Gemini, Claude Haiku, Workers AI). The site privacy page says so. **Awaiting configuration check:** confirm the Gemini key is on a tier whose terms exclude training on prompts.

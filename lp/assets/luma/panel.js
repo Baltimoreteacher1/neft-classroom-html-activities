@@ -14,7 +14,7 @@ import {
   validateAction,
 } from "./actions.js";
 import { mountAvatar } from "./avatar.js";
-import { LESSON_IDS, lessonById, playLesson } from "./canvas.js";
+import { LESSON_IDS, playLesson } from "./canvas.js";
 import {
   LANGUAGES,
   normLang,
@@ -29,18 +29,32 @@ import {
   INTENT_IDS,
   intent,
   match,
-  SOURCES,
   STARTS,
   UNKNOWN,
 } from "./knowledge.js";
+import { celebrate, mountSuggest, printConversation, thinkingTurn, toast, turnTools } from "./chat.js";
+import { openHub } from "./hub.js";
+import { iconSvg } from "./icons.js";
+import { newBadges, toggleSaved } from "./journey.js";
+import { makeTalk } from "./mic.js";
+import { openPhrasebook } from "./phrasebook.js";
 import { openSchool } from "./school.js";
-import { playScenario, SCENARIO_IDS, scenarioById, scenarioMenu } from "./studio.js";
-import { openTogether } from "./together.js";
+import { playScenario, SCENARIO_IDS, scenarioMenu } from "./studio.js";
+import { openActivity, openTogether } from "./together.js";
 import { biNode, el, put, S, spoken, t } from "./ui.js";
-import { loadPrefs, ROUTE_LABELS, savePrefs, settingsView, siteLang, TARGET_LABELS } from "./settings.js";
-import { canSpeak, capabilities, listen, speak, stopSpeaking } from "./voice.js";
+import {
+  actionLabel,
+  loadPrefs,
+  savePrefs,
+  settingsView,
+  siteLang,
+  sourceList,
+  TARGET_LABELS,
+} from "./settings.js";
+import { canSpeak, capabilities, speak, stopSpeaking } from "./voice.js";
 
 const BANKS = { lessons: LESSON_IDS, scenarios: SCENARIO_IDS, intents: INTENT_IDS };
+const ico = (name) => el("span.luma-ico", { svg: iconSvg(name), "aria-hidden": "true" });
 
 /** Labels for routes Luma offers (every key is in ROUTE_ALLOW; tests check). */
 let panel = null;
@@ -86,8 +100,9 @@ function createPanel({ full = false, host = null } = {}) {
     maxlength: "400",
     id: "luma-q",
   });
-  const sendBtn = el("button.luma-btn.luma-primary", { type: "submit" });
-  const micBtn = el("button.luma-btn.luma-mic", { type: "button", "aria-pressed": "false" });
+  const sendBtn = el("button.luma-btn.luma-primary.luma-send", { type: "submit" }, ico("send"), el("span"));
+  const micBtn = el("button.luma-btn.luma-mic", { type: "button", "aria-pressed": "false" }, ico("mic"), el("span"));
+  const suggestBox = el("div.luma-suggest", { role: "group" });
   const form = el(
     "form.luma-composer",
     { role: "search" },
@@ -113,6 +128,7 @@ function createPanel({ full = false, host = null } = {}) {
     settings,
     el("div.luma-body", {}, log, stage),
     chips,
+    suggestBox,
     form,
     el("p.luma-foot"),
   );
@@ -147,6 +163,23 @@ function createPanel({ full = false, host = null } = {}) {
       mood === "celebrating" ? 1400 : 600,
     );
   }
+  const motionOn = () => prefs.motion === "auto" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const shown = (x) =>
+    prefs.mode === "both" && state.lang !== "en" && x[state.lang] && x[state.lang] !== x.en
+      ? `${x[state.lang]}\n\n${x.en}`
+      : spoken(x, state.lang, prefs.mode);
+  const tools = (x) =>
+    turnTools({
+      lang: state.lang,
+      text: () => shown(x),
+      listen: capabilities().speak
+        ? () => {
+            const lang = prefs.mode === "english" || !canSpeak(state.lang) ? "en" : state.lang;
+            avatar.set("speaking");
+            speak(lang === "en" ? x.en : spoken(x, lang, prefs.mode), { lang, rate: prefs.rate, onWord: () => avatar.word() }).then(() => settle("speaking"));
+          }
+        : null,
+    });
   const speakEn = (text) =>
     capabilities().speak
       ? speak(text, { lang: "en", rate: prefs.rate, onWord: () => avatar.word() })
@@ -165,49 +198,7 @@ function createPanel({ full = false, host = null } = {}) {
   }
   const youSaid = (text) => addTurn("you", el("p", { text }));
 
-  function sourceList(keys = []) {
-    const items = keys.map((k) => SOURCES[k]).filter(Boolean);
-    if (!items.length) return null;
-    return el(
-      "details.luma-sources",
-      {},
-      el("summary", { text: t("sources", state.lang) }),
-      el(
-        "ul",
-        {},
-        ...items.map((s) =>
-          el(
-            "li",
-            {},
-            el(
-              "a",
-              {
-                href: s.url,
-                ...(s.kind === "public" ? { target: "_blank", rel: "noopener" } : {}),
-              },
-              s.title,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   /* ---------- actions as buttons ---------- */
-  function actionLabel(a) {
-    const l = L();
-    if (a.type === "go") return pick(ROUTE_LABELS[a.route], l) || a.route;
-    if (a.type === "show") return `${t("showMe", state.lang)}: ${pick(TARGET_LABELS[a.target], l)}`;
-    if (a.type === "canvas")
-      return `${l === "es" ? "Lección visual" : "Visual lesson"}: ${pick(lessonById(a.lesson)?.title, l)}`;
-    if (a.type === "studio")
-      return `${l === "es" ? "Practicar" : "Practice"}: ${pick(scenarioById(a.scenario)?.place, l)}`;
-    if (a.type === "together")
-      return l === "es" ? "Una actividad para hoy" : "An activity for today";
-    if (a.type === "school") return l === "es" ? "Escribir a la escuela" : "Write to the school";
-    if (a.type === "ask") return pick(intent(a.intent)?.label, l);
-    return "";
-  }
   function usable(a) {
     const v = validateAction(a, BANKS);
     if (!v) return null;
@@ -225,7 +216,7 @@ function createPanel({ full = false, host = null } = {}) {
           el(
             "button.luma-chip-btn",
             { type: "button", on: { click: () => run(a) } },
-            actionLabel(a),
+            actionLabel(a, L(), state.lang),
           ),
         ),
     );
@@ -295,14 +286,21 @@ function createPanel({ full = false, host = null } = {}) {
       micOk: () => capabilities().listen && state.micOk,
       go: leaveTo,
       onDone: (id) => {
+        const fresh = newBadges(prefs.done, id);
         prefs.done = [...prefs.done.filter((d) => d !== id), id];
         savePrefs(prefs);
+        if (fresh[0]) {
+          toast(root, `${state.lang === "es" ? "Nueva insignia" : "New badge"}: ${pick(fresh[0].title, L())}`, "trophy");
+          celebrate(root, motionOn());
+        }
       },
+      canSpeakEn: capabilities().speak,
       onExit: closeModule,
-      onOpen: (id) => openModule({ type: "studio", scenario: id }),
+      onOpen: (id) => openModule({ type: "studio", scenario: id }, state.hubFrom),
     };
   }
-  function openModule(a) {
+  function openModule(a, from = null) {
+    state.hubFrom = from;
     clearSpotlight();
     state.module?.stop?.();
     stage.hidden = false;
@@ -313,19 +311,48 @@ function createPanel({ full = false, host = null } = {}) {
     if (a.type === "canvas") state.module = playLesson(a.lesson, ctx());
     else if (a.type === "studio")
       state.module = a.scenario ? playScenario(a.scenario, ctx()) : (scenarioMenu(ctx()), null);
-    else if (a.type === "together") state.module = (openTogether(ctx()), null);
+    else if (a.type === "together")
+      state.module = (a.activity ? openActivity(ctx(), a.activity) : openTogether(ctx()), null);
     else if (a.type === "school") state.module = (openSchool(ctx()), null);
+    else if (a.type === "phrasebook") state.module = openPhrasebook(ctx());
   }
   function closeModule() {
     state.module?.stop?.();
     state.module = null;
     sessionStorage.removeItem("luma:view");
+    const back = state.hubFrom;
+    state.hubFrom = null;
+    if (back) return openHubView({ ...back, quiet: true });
     stage.hidden = true;
     put(stage);
     log.hidden = false;
     root.classList.remove("has-stage");
     showStarts();
     input.focus();
+  }
+
+  /** Explore Luma: everything at a glance, the library and progress (hub.js). */
+  function openHubView(view = {}) {
+    openModule({ type: "hub" });
+    state.module = null;
+    sessionStorage.removeItem("luma:view");
+    suggestBox.hidden = true;
+    openHub(
+      {
+        ...ctx(),
+        canSpeakEn: capabilities().speak,
+        open: (a, from) => {
+          if (a.type !== "ask") return openModule(a, from);
+          closeModule();
+          answerIntent(intent(a.intent));
+        },
+        toggleSave: (id) => {
+          prefs.saved = toggleSaved(prefs.saved, id);
+          savePrefs(prefs);
+        },
+      },
+      view,
+    );
   }
 
   /* ---------- answering ---------- */
@@ -360,7 +387,8 @@ function createPanel({ full = false, host = null } = {}) {
         "div.luma-meta",
         {},
         el("span.luma-tag", { text: t("reviewed", state.lang) }),
-        sourceList(it.sources),
+        sourceList(it.sources, state.lang),
+        tools(text),
       ),
     );
     setChips(state.last.actions);
@@ -374,6 +402,7 @@ function createPanel({ full = false, host = null } = {}) {
     if (!question) return;
     youSaid(question);
     input.value = "";
+    suggestBox.hidden = true;
     // Screen first: a crisis or private question must never be swallowed by a shortcut below.
     const { text, removed } = redact(question);
     if (removed.length) addTurn("luma", el("p.luma-muted", { text: t("removed", state.lang) }));
@@ -415,7 +444,7 @@ function createPanel({ full = false, host = null } = {}) {
     if (known) return answerIntent(known);
     if (!navigator.onLine) return dontKnow(t("offline", state.lang));
     avatar.set("thinking");
-    status.textContent = state.lang === "es" ? "Luma está pensando…" : "Luma is thinking…";
+    const dots = log.appendChild(thinkingTurn(state.lang));
     try {
       const res = await fetch("/api/language-guide", {
         method: "POST",
@@ -429,7 +458,7 @@ function createPanel({ full = false, host = null } = {}) {
         }),
       });
       const data = await res.json().catch(() => ({}));
-      status.textContent = "";
+      dots.remove();
       if (!res.ok || !data.ok || !data.answer) return dontKnow(t("aiDown", state.lang));
       const answer = String(data.answer).slice(0, 1200);
       state.history.push({ q: text, a: answer });
@@ -437,14 +466,19 @@ function createPanel({ full = false, host = null } = {}) {
       addTurn(
         "luma",
         el("p", { text: answer, lang: state.lang }),
-        el("span.luma-tag.is-ai", {
-          text: data.source === "reviewed" ? t("reviewed", state.lang) : t("aiAnswer", state.lang),
-        }),
+        el(
+          "div.luma-meta",
+          {},
+          el("span.luma-tag.is-ai", {
+            text: data.source === "reviewed" ? t("reviewed", state.lang) : t("aiAnswer", state.lang),
+          }),
+          tools({ en: answer, es: answer }),
+        ),
       );
       setChips(state.last.actions);
       say({ en: answer, es: answer }, "speaking");
     } catch {
-      status.textContent = "";
+      dots.remove();
       dontKnow(t("aiDown", state.lang));
     }
   }
@@ -462,89 +496,29 @@ function createPanel({ full = false, host = null } = {}) {
 
   function showStarts() {
     setChips(STARTS.map((s) => ({ type: "ask", intent: s.id })));
+    chips.append(
+      el("button.luma-chip-btn.is-hub", { type: "button", on: { click: () => openHubView() } }, ico("explore"), t("explore", state.lang)),
+    );
   }
 
-  /* ---------- microphone (push-to-talk) ---------- */
-  async function talk() {
-    if (state.mic) return state.mic.stop();
-    if (!capabilities().listen)
-      return addTurn("luma", el("p.luma-muted", { text: t("micNet", state.lang) }));
-    if (!state.micOk) {
-      put(chips, 
-        el("p.luma-confirm", { text: t("micFirst", state.lang) }),
-        el(
-          "button.luma-btn.luma-primary",
-          {
-            type: "button",
-            on: {
-              click: () => {
-                state.micOk = true;
-                showStarts();
-                talk();
-              },
-            },
-          },
-          t("yes", state.lang),
-        ),
-        el(
-          "button.luma-btn",
-          {
-            type: "button",
-            on: {
-              click: () => {
-                showStarts();
-                input.focus();
-              },
-            },
-          },
-          t("noType", state.lang),
-        ),
-      );
-      chips.querySelector("button")?.focus();
-      return;
-    }
-    stopSpeaking();
-    avatar.set("listening");
-    micBtn.setAttribute("aria-pressed", "true");
-    micBtn.textContent = t("stop", state.lang);
-    root.classList.add("is-listening");
-    status.textContent = t("listening", state.lang);
-    state.mic = listen({
-      lang: state.lang,
-      onText: (interim, fin) => {
-        input.value = `${fin}${interim}`;
-      },
-    });
-    try {
-      const heard = await state.mic;
-      if (heard) ask(heard);
-      else status.textContent = t("micNone", state.lang);
-    } catch (err) {
-      status.textContent = "";
-      const key =
-        err.code === "denied"
-          ? "micDenied"
-          : err.code === "no-speech"
-            ? "micNone"
-            : err.code === "aborted"
-              ? null
-              : "micNet";
-      if (key) addTurn("luma", el("p.luma-muted", { text: t(key, state.lang) }));
-      if (err.code === "denied") state.micOk = false;
-      avatar.set("idle");
-    } finally {
-      state.mic = null;
-      root.classList.remove("is-listening");
-      micBtn.setAttribute("aria-pressed", "false");
-      micBtn.textContent = t("talk", state.lang);
-      if (status.textContent === t("listening", state.lang))
-        status.textContent = t("micOff", state.lang);
-    }
-  }
+  /* ---------- microphone (push-to-talk, mic.js) ---------- */
+  const talk = makeTalk({
+    state,
+    chips,
+    input,
+    micBtn,
+    root,
+    status,
+    avatar,
+    ask: (q) => ask(q),
+    showStarts,
+    note: (key) => addTurn("luma", el("p.luma-muted", { text: t(key, state.lang) })),
+  });
 
   /* ---------- header buttons + settings ---------- */
   const iconBtn = (key, on, cls = "") =>
-    el(`button.luma-icon-btn${cls}`, { type: "button", "data-k": key, on: { click: on } });
+    el(`button.luma-icon-btn${cls}`, { type: "button", "data-k": key, on: { click: on } }, ico(key));
+  const btnHub = iconBtn("explore", () => openHubView());
   const btnMin = iconBtn("minimize", () => minimize(true), ".is-min");
   const btnFull = iconBtn("expand", () => {
     root.classList.toggle("is-full");
@@ -556,8 +530,8 @@ function createPanel({ full = false, host = null } = {}) {
     if (!settings.hidden) settings.querySelector("select,button")?.focus();
   });
   const btnClose = iconBtn("close", () => close());
-  if (!root.classList.contains("is-page")) headBtns.append(btnSet, btnFull, btnMin, btnClose);
-  else headBtns.append(btnSet);
+  if (!root.classList.contains("is-page")) headBtns.append(btnHub, btnSet, btnFull, btnMin, btnClose);
+  else headBtns.append(btnHub, btnSet);
 
   function renderSettings() {
     settingsView(settings, {
@@ -591,6 +565,7 @@ function createPanel({ full = false, host = null } = {}) {
         say({ en: "This speed.", es: "Esta velocidad." });
       },
       onForget: forget,
+      onPrint: printConversation,
     });
   }
   function forget() {
@@ -602,6 +577,7 @@ function createPanel({ full = false, host = null } = {}) {
     Object.assign(prefs, sanitizePrefs({}), { done: [] });
     state.history = [];
     state.micOk = false;
+    state.hubFrom = null;
     put(log);
     closeModule();
     addTurn("luma", el("p", { text: t("cleared", state.lang) }));
@@ -616,10 +592,11 @@ function createPanel({ full = false, host = null } = {}) {
     input.placeholder = t("type", lang);
     input.lang = lang;
     form.querySelector("label").textContent = t("typeLabel", lang);
-    sendBtn.textContent = t("send", lang);
-    micBtn.textContent = state.mic ? t("stop", lang) : t("talk", lang);
+    sendBtn.lastChild.textContent = t("send", lang);
+    micBtn.lastChild.textContent = state.mic ? t("stop", lang) : t("talk", lang);
     micBtn.hidden = !capabilities().listen;
     for (const [b, key] of [
+      [btnHub, "explore"],
       [btnMin, "minimize"],
       [btnFull, "expand"],
       [btnSet, "settings"],
@@ -675,6 +652,13 @@ function createPanel({ full = false, host = null } = {}) {
     state.opener?.focus?.();
   }
 
+  mountSuggest(suggestBox, input, {
+    lang: L,
+    onPick: (it) => {
+      youSaid(pick(it.label, L()));
+      answerIntent(it);
+    },
+  });
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     ask(input.value);
@@ -726,7 +710,8 @@ function createPanel({ full = false, host = null } = {}) {
       try {
         view = JSON.parse(sessionStorage.getItem("luma:view") || "null");
       } catch {}
-      if (start === "together" || start === "school") openModule({ type: start });
+      if (start === "hub") openHubView();
+      else if (start === "together" || start === "school") openModule({ type: start });
       else if (start && INTENT_IDS.has(start)) answerIntent(intent(start));
       else if (q) ask(q);
       else if (view && STAGE_TYPES.has(view.type) && validateAction(view, BANKS) && !state.module)

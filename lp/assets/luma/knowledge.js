@@ -393,6 +393,34 @@ export function guardReply(question) {
   return null;
 }
 
+/**
+ * Reviewed topics that fit what the family is still typing (the "quick answers" over the composer). Each typed word
+ * of 3+ letters counts when it starts a cue word or appears in the topic's label, in either language. Only topics
+ * with a label are offered; the urgent and sensitive screens still run on whatever is finally sent.
+ */
+export function suggest(question, n = 3) {
+  const words = fold(String(question || ""))
+    .split(" ")
+    .filter((w) => w.length >= 3 && !STOP.has(w));
+  if (!words.length) return [];
+  const scored = [];
+  for (const it of INTENTS) {
+    if (!it.label || it.id === "hello") continue;
+    const cues = [...INTENT_WORDS.get(it.id)];
+    const label = fold(`${it.label.en} ${it.label.es || ""}`);
+    let score = 0;
+    for (const w of words) {
+      if (cues.some((c) => c.startsWith(w))) score += GENERIC.has(w) ? 0.5 : 1;
+      if (label.includes(w)) score += 1;
+    }
+    if (score >= 1) scored.push([score, it]);
+  }
+  return scored
+    .sort((a, b) => b[0] - a[0] || a[1].id.localeCompare(b[1].id))
+    .slice(0, n)
+    .map(([, it]) => it);
+}
+
 /** What Luma says when it doesn't know (no reviewed answer and no AI). Never a guess. */
 export const UNKNOWN = {
   en: "I'm not sure, and I don't want to guess. You can try different words, pick one of the choices below, or ask your child's teacher. The site search can help too. If someone may be in danger, call 911, or call or text 988.",

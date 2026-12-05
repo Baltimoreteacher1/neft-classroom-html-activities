@@ -390,3 +390,134 @@ test("the ACCESS lab's family start greets with Luma and removes it when the vie
   assert.match(src, /showLuma\(\)/);
   assert.match(src, /export function unmount\(\)[\s\S]*hideLuma\(\)/);
 });
+
+/* ---------- premium layer: journey, library, suggestions, icons ---------- */
+const j = await import("../lp/assets/luma/journey.js");
+const { ICON_NAMES, iconSvg } = await import("../lp/assets/luma/icons.js");
+
+test("journey: ids are unique across lessons, role plays and activities", () => {
+  const ids = [...LESSONS, ...SCENARIOS, ...ACTIVITIES].map((x) => x.id);
+  assert.equal(new Set(ids).size, ids.length, "a shared id would count one thing as another");
+});
+
+test("journey: progress and badges come only from finished ids", () => {
+  assert.equal(j.progress([]).total, 0);
+  assert.deepEqual(j.earned([]), []);
+  const p = j.progress(["plural-nouns", "teacher-meeting", "i-spy-home", "not-a-real-id"]);
+  assert.equal(p.total, 3, "unknown ids are ignored");
+  assert.deepEqual([p.lessons.done, p.scenarios.done, p.activities.done], [1, 1, 1]);
+  assert.ok(j.earned(["plural-nouns"]).includes("first-step"));
+  assert.deepEqual(
+    j
+      .newBadges([], "teacher-meeting")
+      .map((b) => b.id)
+      .sort(),
+    ["brave-speaker", "first-step"],
+  );
+  assert.deepEqual(
+    j.newBadges(["teacher-meeting"], "teacher-meeting"),
+    [],
+    "doing it again earns nothing new",
+  );
+  const all = [...LESSONS, ...SCENARIOS, ...ACTIVITIES].map((x) => x.id);
+  assert.equal(j.earned(all).length, j.BADGES.length, "every badge is reachable");
+  for (const b of j.BADGES) {
+    assert.ok(b.title.en && b.title.es && b.how.en && b.how.es, `${b.id} is bilingual`);
+    assert.ok(ICON_NAMES.includes(b.icon), `${b.id} icon`);
+    assert.doesNotMatch(
+      `${b.title.en} ${b.how.en}`,
+      /score|level|grade|percent|test/i,
+      `${b.id} never measures a child`,
+    );
+  }
+});
+
+test("journey: today's idea is the same all day and changes between days", () => {
+  const a = j.today(new Date(2026, 11, 5, 0, 5));
+  const b = j.today(new Date(2026, 11, 5, 23, 55));
+  const c = j.today(new Date(2026, 11, 6, 9, 0));
+  assert.deepEqual(a, b);
+  assert.notDeepEqual(a, c);
+  for (let d = 0; d < 60; d++) {
+    const t = j.today(new Date(2026, 0, 1 + d));
+    assert.ok(t.activity.minutes <= 10 && t.phrase.en && t.phrase.es, `day ${d}`);
+  }
+});
+
+test("journey: the library searches both languages, accent-blind, and keeps saved order", () => {
+  assert.equal(j.library("lessons").length, LESSONS.length);
+  assert.equal(j.library("scenarios").length, SCENARIOS.length);
+  assert.equal(j.library("activities").length, ACTIVITIES.length);
+  assert.ok(j.library("activities", "kitchen").length >= 1);
+  assert.deepEqual(j.library("activities", "cocina"), j.library("activities", "COCINA"));
+  assert.ok(
+    j.library("lessons", "noun").some((r) => r.id === "plural-nouns"),
+    "English words find a lesson",
+  );
+  assert.ok(
+    j.library("lessons", "sustántivo").some((r) => r.id === "plural-nouns"),
+    "Spanish, accent-blind",
+  );
+  assert.deepEqual(j.library("lessons", "zzzz-nothing"), []);
+  assert.deepEqual(j.library("nope"), []);
+  const saved = j.toggleSaved(j.toggleSaved([], "i-spy-home"), "plural-nouns");
+  assert.deepEqual(saved, ["i-spy-home", "plural-nouns"]);
+  assert.deepEqual(
+    j.library("saved", "", saved).map((r) => r.id),
+    saved,
+  );
+  assert.deepEqual(j.toggleSaved(saved, "i-spy-home"), ["plural-nouns"]);
+  assert.deepEqual(j.toggleSaved([], "not-a-real-id"), [], "unknown ids cannot be saved");
+});
+
+test("preferences: saved holds ids only", () => {
+  const p = c.sanitizePrefs({ saved: ["i-spy-home", "<script>", "my son Juan", 7, "i-spy-home"] });
+  assert.deepEqual(p.saved, ["i-spy-home"]);
+  assert.deepEqual(c.sanitizePrefs({}).saved, []);
+});
+
+test("quick answers: typed words find reviewed topics; nothing for noise", () => {
+  assert.ok(k.suggest("what is access").some((it) => it.id === "what-is-access"));
+  assert.ok(k.suggest("puntaje").some((it) => it.id === "scores"));
+  assert.deepEqual(k.suggest(""), []);
+  assert.deepEqual(k.suggest("zq xv"), []);
+  assert.ok(k.suggest("reading practice conference school help", 3).length <= 3);
+  for (const it of k.suggest("read")) assert.ok(it.label?.en && it.label?.es);
+});
+
+test("icons are fixed SVG with no script, link or style", () => {
+  for (const n of ICON_NAMES) {
+    const svg = iconSvg(n);
+    assert.match(svg, /^<svg [^>]*aria-hidden="true"/);
+    assert.doesNotMatch(svg, /script|href|style=|on\w+=/i, n);
+  }
+  assert.equal(iconSvg("nope"), "");
+});
+
+test("school phrasebook: bilingual, unique, searchable, and never asks for private details", async () => {
+  const { PHRASES, PHRASE_GROUPS } = await import("../lp/assets/luma/phrases.js");
+  const { findPhrases } = await import("../lp/assets/luma/phrasebook.js").catch(() => ({}));
+  const groups = new Set(PHRASE_GROUPS.map((g) => g.id));
+  assert.equal(new Set(PHRASES.map((p) => p.id)).size, PHRASES.length);
+  for (const p of PHRASES) {
+    assert.ok(groups.has(p.group), p.id);
+    assert.ok(p.en && p.es && p.en !== p.es, `${p.id} bilingual`);
+    if (p.group === "words") assert.ok(p.note?.en && p.note?.es, `${p.id} meaning`);
+    assert.doesNotMatch(
+      `${p.en} ${p.es}`,
+      /\b(name is|social security|address|immigra|visa|papers|diagnos|medicine|dose)\b/i,
+      `${p.id} asks for nothing private`,
+    );
+  }
+  for (const g of groups)
+    assert.ok(
+      PHRASES.some((p) => p.group === g),
+      `${g} has phrases`,
+    );
+  if (findPhrases) {
+    assert.ok(findPhrases("office", "interpreter").length >= 2);
+    assert.ok(findPhrases("office", "intérprete").length >= 2, "Spanish search");
+    assert.deepEqual(findPhrases("office", "zzzz"), []);
+    assert.ok(findPhrases("words").every((p) => p.group === "words"));
+  }
+});

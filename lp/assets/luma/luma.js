@@ -3,6 +3,7 @@
 // It greets on the Families page and the ACCESS lab's family start (showLuma), never plays sound unasked, and after a
 // family closes it, it stays closed until they open it again.
 import { mountAvatar } from "./avatar.js";
+import { iconSvg } from "./icons.js";
 import { PREFS_KEY, pick, sanitizePrefs } from "./contract.js";
 import { STARTS } from "./knowledge.js";
 import { el, S, t, put } from "./ui.js";
@@ -121,9 +122,19 @@ function mountHome(host) {
             "data-start": s.id,
             on: { click: (e) => open({ start: s.id, opener: e.currentTarget }) },
           },
-          el("span.luma-home-icon", { "data-icon": s.icon, "aria-hidden": "true" }),
+          el("span.luma-home-icon", { "data-icon": s.icon, "aria-hidden": "true", svg: iconSvg(s.icon) }),
           pick(s.label, l),
         ),
+      ),
+      el(
+        "button.luma-home-choice",
+        {
+          type: "button",
+          "data-start": "hub",
+          on: { click: (e) => open({ start: "hub", opener: e.currentTarget }) },
+        },
+        el("span.luma-home-icon", { "data-icon": "explore", "aria-hidden": "true", svg: iconSvg("explore") }),
+        l === "es" ? "Ver todo lo que Luma puede hacer" : "See everything Luma can do",
       ),
     );
     q.placeholder = t("type", l);

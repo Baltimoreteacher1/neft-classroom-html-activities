@@ -88,6 +88,8 @@ export const S = {
   motionReduced: { en: "Less", es: "Menos" },
   motionStill: { en: "None", es: "Nada" },
   settings: { en: "Settings", es: "Ajustes" },
+  explore: { en: "Explore Luma", es: "Explorar Luma" },
+  printChat: { en: "Print this conversation", es: "Imprimir esta conversación" },
   privacy: { en: "Privacy", es: "Privacidad" },
   clear: { en: "Forget everything on this device", es: "Borrar todo en este dispositivo" },
   cleared: {
