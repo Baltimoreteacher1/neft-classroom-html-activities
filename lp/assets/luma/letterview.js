@@ -5,12 +5,13 @@ import { pick } from "./contract.js";
 import { iconSvg } from "./icons.js";
 import { LETTER_MAX, SAMPLE, readLetter, resolveDate, segments, toIcs } from "./letter.js";
 import { el, put, t } from "./ui.js";
+import { makeUpload } from "./upload.js";
 
 const W = {
   title: { en: "Read a school letter", es: "Leer una carta de la escuela" },
   intro: {
-    en: "Paste or type a note from school. Luma marks what to do, the dates and the school words. The letter stays on this device.",
-    es: "Pegue o escriba una nota de la escuela. Luma marca lo que hay que hacer, las fechas y las palabras de la escuela. La carta se queda en este aparato.",
+    en: "Paste, type or upload a note from school. Luma marks what to do, the dates and the school words. The letter stays on this device.",
+    es: "Pegue, escriba o suba una nota de la escuela. Luma marca lo que hay que hacer, las fechas y las palabras de la escuela. La carta se queda en este aparato.",
   },
   label: { en: "The letter, in English", es: "La carta, en inglés" },
   ph: { en: "Paste the letter here…", es: "Pegue la carta aquí…" },
@@ -90,6 +91,7 @@ export function openLetter(ctx, st = { text: "" }) {
     lang: "en",
   });
   box.value = st.text;
+  const up = makeUpload({ l, box, onText: () => draw() });
 
   function draw() {
     st.text = box.value;
@@ -185,6 +187,9 @@ export function openLetter(ctx, st = { text: "" }) {
     el("p.luma-muted", { text: w("intro", l) }),
     el("label.luma-letter-label", { for: "luma-letter-text", text: w("label", l) }),
     box,
+    up.controls,
+    up.preview,
+    up.status,
     el(
       "div.luma-row",
       {},
@@ -205,7 +210,7 @@ export function openLetter(ctx, st = { text: "" }) {
       ),
       el(
         "button.luma-btn",
-        { type: "button", on: { click: () => ((box.value = ""), draw(), box.focus()) } },
+        { type: "button", on: { click: () => ((box.value = ""), up.clear(), (up.status.textContent = ""), draw(), box.focus()) } },
         w("clear", l),
       ),
     ),
@@ -224,5 +229,5 @@ export function openLetter(ctx, st = { text: "" }) {
     heading.focus();
   }
   // Leaving Luma clears the letter: nothing of it outlives this view.
-  return { stop: () => ((st.text = ""), (box.value = "")) };
+  return { stop: () => ((st.text = ""), (box.value = ""), up.clear()), load: up.load };
 }

@@ -39,8 +39,8 @@ const T = {
   },
   letter: { en: "Read a school letter", es: "Leer una carta de la escuela" },
   letterSub: {
-    en: "Luma marks what to do, dates and school words.",
-    es: "Luma marca qué hacer, las fechas y las palabras.",
+    en: "Paste or upload it; Luma marks what to do and when.",
+    es: "Péguela o súbala; Luma marca qué hacer y cuándo.",
   },
   meeting: { en: "My meeting card", es: "Mi tarjeta para la reunión" },
   meetingSub: {

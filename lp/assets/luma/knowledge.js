@@ -266,7 +266,7 @@ export const INTENTS = [
     id: "school-letter",
     label: { en: "Read a school letter", es: "Leer una carta de la escuela" },
     words:
-      "letter carta notice aviso flyer volante paper papel note nota from school de la escuela form formulario what does this say que dice no entiendo la carta read leer permission slip newsletter boletin",
+      "letter carta notice aviso flyer volante paper papel note nota from school de la escuela form formulario what does this say que dice no entiendo la carta read leer permission slip newsletter boletin upload subir archivo file pdf word photo foto picture imagen attach adjuntar document documento",
     answer: {
       en: "Paste the letter into Luma's letter helper. I mark what you need to do (sign, send back, pay, bring), every date and time, and the school words, with their meaning. The letter stays on your device.",
       es: "Pegue la carta en el lector de cartas de Luma. Marco lo que tiene que hacer (firmar, devolver, pagar, traer), cada fecha y hora, y las palabras de la escuela con su significado. La carta se queda en su aparato.",

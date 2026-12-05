@@ -39,6 +39,7 @@ import { newBadges, toggleSaved } from "./journey.js";
 import { makeTalk } from "./mic.js";
 import { openLetter } from "./letterview.js";
 import { openMeeting } from "./meeting.js";
+import { acceptDrops } from "./upload.js";
 import { openPhrasebook } from "./phrasebook.js";
 import { openSchool } from "./school.js";
 import { playScenario, SCENARIO_IDS, scenarioMenu } from "./studio.js";
@@ -336,6 +337,7 @@ function createPanel({ full = false, host = null } = {}) {
     input.focus();
   }
 
+  acceptDrops(root, (file) => (openModule({ type: "letter" }), state.module?.load?.(file)));
   /** Explore Luma: everything at a glance, the library and progress (hub.js). */
   function openHubView(view = {}) {
     openModule({ type: "hub" });

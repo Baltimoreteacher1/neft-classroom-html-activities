@@ -582,7 +582,7 @@ test("letter helper: calendar dates resolve forward and the .ics file is valid a
 });
 
 test("letter helper sends and stores nothing", () => {
-  for (const f of ["letter.js", "letterview.js"]) {
+  for (const f of ["letter.js", "letterview.js", "files.js", "upload.js"]) {
     const src = readFileSync(new URL(`lp/assets/luma/${f}`, ROOT), "utf8");
     assert.doesNotMatch(
       src,
@@ -620,4 +620,111 @@ test("new tools are reachable: actions validate, chips have labels, a letter que
   }
   assert.equal(k.match("I got a letter from school, what does it say")?.id, "school-letter");
   assert.equal(k.match("no entiendo la carta de la escuela")?.id, "school-letter");
+});
+
+/** A small real PDF: one plain font, one 2-byte font with a ToUnicode map, a compressed content stream. */
+async function makePdf() {
+  const { deflateSync } = await import("node:zlib");
+  const content = [
+    "BT /F1 12 Tf 72 700 Td (Please sign the form \\(blue\\) by May 5.) Tj",
+    "0 -14 Td [(Bring ) -250 ($3.)] TJ",
+    "/F2 12 Tf 0 -14 Td <00010002000300040005> Tj ET",
+  ].join("\n");
+  const z = deflateSync(Buffer.from(content, "latin1"));
+  const cmap =
+    "begincmap\n1 begincodespacerange <0000> <FFFF> endcodespacerange\n2 beginbfchar <0001> <0050> <0002> <0069> endbfchar\n1 beginbfrange <0003> <0005> <0063> endbfrange\nendcmap";
+  const parts = [
+    "%PDF-1.7\n",
+    "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
+    "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n",
+    "3 0 obj << /Type /Page /Parent 2 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >> endobj\n",
+    `4 0 obj << /Length ${z.length} /Filter /FlateDecode >> stream\n`,
+  ];
+  const tail = [
+    "\nendstream endobj\n",
+    "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n",
+    "6 0 obj << /Type /Font /Subtype /Type0 /Encoding /Identity-H /ToUnicode 7 0 R >> endobj\n",
+    `7 0 obj << /Length ${cmap.length} >> stream\n${cmap}\nendstream endobj\n%%EOF\n`,
+  ];
+  return Buffer.concat([
+    Buffer.from(parts.join(""), "latin1"),
+    z,
+    Buffer.from(tail.join(""), "latin1"),
+  ]);
+}
+
+test("file upload: kinds, sizes and refusals are decided before any reading", async () => {
+  const F = await import("../lp/assets/luma/files.js");
+  const kind = (name, type = "") => F.fileKind({ name, type });
+  assert.equal(kind("Letter.PDF"), "pdf");
+  assert.equal(kind("x", "application/pdf"), "pdf");
+  assert.equal(kind("note.docx"), "docx");
+  assert.equal(kind("old.doc"), "doc");
+  assert.equal(kind("mail.eml"), "eml");
+  assert.equal(kind("page.htm"), "html");
+  assert.equal(kind("IMG_0042.HEIC"), "image");
+  assert.equal(kind("photo", "image/jpeg"), "image");
+  assert.equal(kind("notes.txt"), "text");
+  assert.equal(kind("archive.zip"), "");
+  assert.equal(kind("run.exe", "application/octet-stream"), "");
+  const err = async (f) => (await F.readFile(f)).error;
+  assert.equal(await err(new File(["x"], "a.zip")), "type");
+  assert.equal(await err(new File([], "a.txt")), "empty");
+  assert.equal(await err(new File(["x"], "a.doc")), "doc");
+  assert.equal(await err(new File([new Uint8Array(F.FILE_MAX + 1)], "big.pdf")), "size");
+  assert.equal(await err(new File(["%PDF-1.4\n1 0 obj << >> endobj"], "scan.pdf")), "unreadable");
+  assert.equal(await err(new File(["not a zip"], "bad.docx")), "unreadable");
+});
+
+test("file upload: text, web page, email and RTF give the words only", async () => {
+  const F = await import("../lp/assets/luma/files.js");
+  const read = async (body, name) => (await F.readFile(new File([body], name))).text;
+  assert.equal(
+    await read("Please sign the form.\r\nBring a snack.", "a.txt"),
+    "Please sign the form.\nBring a snack.",
+  );
+  const html = await read(
+    "<html><head><style>p{}</style><script>alert(1)</script></head><body><p>Picture&nbsp;Day is <b>Friday</b>.</p><p>Bring &#36;5 &amp; a smile.</p></body></html>",
+    "n.html",
+  );
+  assert.equal(html, "Picture Day is Friday.\nBring $5 & a smile.");
+  assert.doesNotMatch(html, /alert|p\{/);
+  const eml = await read(
+    "From: office@school.example\r\nSubject: Field trip\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\nPlease return the permission slip by Octo=\r\nber 3. Cost: =2410.",
+    "m.eml",
+  );
+  assert.match(eml, /^Field trip\n+Please return the permission slip by October 3\. Cost: \$10\.$/);
+  assert.doesNotMatch(eml, /office@/);
+  assert.equal(
+    await read(
+      "{\\rtf1\\ansi{\\fonttbl{\\f0 Arial;}}\\f0 Please sign\\par Bring a caf\\'e9 lunch.}",
+      "r.rtf",
+    ),
+    "Please sign\nBring a café lunch.",
+  );
+});
+
+test("file upload: Word files are unzipped and PDFs read from their text layer, on the device", async () => {
+  const F = await import("../lp/assets/luma/files.js");
+  const L = await import("../lp/assets/luma/letter.js");
+  const { Document, Packer, Paragraph, TextRun } = await import("docx");
+  const doc = new Document({
+    sections: [
+      {
+        children: L.SAMPLE.en.split("\n").map((t) => new Paragraph({ children: [new TextRun(t)] })),
+      },
+    ],
+  });
+  const docx = await F.readFile(new File([await Packer.toBuffer(doc)], "letter.docx"));
+  assert.equal(docx.text, L.SAMPLE.en, "every paragraph, nothing added");
+  assert.deepEqual(L.readLetter(docx.text), L.readLetter(L.SAMPLE.en));
+  const pdf = await F.readFile(new File([await makePdf()], "letter.pdf"));
+  assert.equal(pdf.kind, "pdf");
+  assert.equal(pdf.text, "Please sign the form (blue) by May 5.\nBring $3.\nPicde", pdf.text);
+  assert.equal(L.readLetter(pdf.text).todo[0].action.id, "sign");
+  const cm = F.parseCMap(
+    "beginbfrange <20> <22> <0041> endbfrange beginbfchar <0a> <00e9> endbfchar",
+  );
+  assert.equal(cm.width, 1);
+  assert.equal([0x20, 0x21, 0x22, 0x0a].map((c) => cm.map.get(c)).join(""), "ABCé");
 });

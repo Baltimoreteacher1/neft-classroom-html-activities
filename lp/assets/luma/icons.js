@@ -33,6 +33,7 @@ const P = {
     '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/>',
   clipboard:
     '<rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5V3h6v1.5M8.5 10h7M8.5 13.5h7M8.5 17h4"/>',
+  upload: '<path d="M12 15.5V4M7.5 8.5L12 4l4.5 4.5M5 14.5v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/>',
   arrow: '<path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/>',
 };
 

@@ -867,6 +867,99 @@ await session("J25-meeting", {}, async (page, { calls }) => {
   check("J25 nothing sent", calls.length === 0);
 });
 
+await session("J26-upload", {}, async (page, { calls }) => {
+  const leaks = [];
+  page.on("request", (r) => {
+    if (/Picture Day|order form/i.test(`${r.url()} ${r.postData() || ""}`)) leaks.push(r.url());
+  });
+  const { SAMPLE } = await import("../lp/assets/luma/letter.js");
+  const { Document, Packer, Paragraph, TextRun } = await import("docx");
+  const lines = SAMPLE.en.split("\n");
+  const docx = await Packer.toBuffer(
+    new Document({
+      sections: [{ children: lines.map((t) => new Paragraph({ children: [new TextRun(t)] })) }],
+    }),
+  );
+  const printer = await page.context().newPage();
+  await printer.setContent(
+    `<body style="font:14px Georgia">${lines.map((l) => `<p>${l}</p>`).join("")}</body>`,
+  );
+  const pdf = await printer.pdf();
+  await printer.close();
+  await open(page);
+  await openPanel(page);
+  await openHub(page);
+  await page.getByRole("button", { name: /Read a school letter/ }).click();
+  await page.waitForSelector(".luma-upload");
+  check(
+    "J26 an Upload a letter button",
+    (await page.getByRole("button", { name: "Upload a letter" }).count()) === 1,
+  );
+  const fileInput = page.locator(".luma-upload input[type=file]");
+  const upload = async (name, mimeType, buffer) => {
+    await page.click("button:has-text('Clear')");
+    await fileInput.setInputFiles({ name, mimeType, buffer });
+    await page.waitForFunction(
+      () =>
+        !/^Reading|^Leyendo/.test(document.querySelector(".luma-upload-status")?.textContent || ""),
+    );
+  };
+  await upload("letter.pdf", "application/pdf", pdf);
+  const fromPdf = await page.locator(".luma-todo").count();
+  check("J26 a PDF letter is read on the device", fromPdf >= 6, String(fromPdf));
+  check(
+    "J26 the PDF words fill the box",
+    /return the order form by December 8/.test(await page.inputValue("#luma-letter-text")),
+  );
+  await page.screenshot({ path: join(OUT, "j26-upload-pdf.png") });
+  await upload(
+    "letter.docx",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    docx,
+  );
+  check("J26 a Word letter is read", (await page.inputValue("#luma-letter-text")) === SAMPLE.en);
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYPj/HwADAgH/eL9GtQAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  await upload("IMG_0042.png", "image/png", png);
+  check(
+    "J26 a photo is shown with how to copy its words",
+    (await page.locator(".luma-upload-photo img").count()) === 1 &&
+      /Live Text|iPhone/.test(await page.locator(".luma-upload-status").textContent()),
+  );
+  await page.getByRole("button", { name: "Remove photo" }).click();
+  check(
+    "J26 the photo can be removed",
+    (await page.locator(".luma-upload-photo img").count()) === 0,
+  );
+  await upload("archive.zip", "application/zip", Buffer.from("PK"));
+  check(
+    "J26 other files are refused kindly",
+    /cannot read this kind of file/.test(await page.locator(".luma-upload-status").textContent()),
+  );
+  // Drop a text file anywhere on Luma (back on the hub): the letter helper opens with it.
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.waitForSelector(".luma-hub [role=tablist]");
+  await page.evaluate((text) => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([text], "note.txt", { type: "text/plain" }));
+    document
+      .querySelector("[data-luma-panel]")
+      .dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true }));
+  }, "Please sign the Picture Day order form by December 8.");
+  await page.waitForSelector(".luma-todo");
+  check(
+    "J26 dropping a file on Luma opens the letter helper with it",
+    /sign the Picture Day/.test(await page.inputValue("#luma-letter-text")),
+  );
+  const stored = await page.evaluate(
+    () => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }),
+  );
+  check("J26 nothing of the files is stored", !/Picture Day|order form/.test(stored));
+  check("J26 no file is ever sent", leaks.length === 0 && calls.length === 0, leaks.join(" "));
+});
+
 await session("J22-hub-phone", { viewport: { width: 390, height: 844 } }, async (page) => {
   await open(page);
   await openPanel(page);
