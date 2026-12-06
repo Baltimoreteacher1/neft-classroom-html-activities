@@ -12,7 +12,7 @@ Text lives in its existing files (interface in `tools/lp/data/i18n.json`, direct
 | --- | ---: | ---: | ---: | ---: | --- |
 | ui | 366 | 366 | 100% | 0 | draft-unreviewed: 366 |
 | directions | 2120 | 2120 | 100% | 0 | draft-unreviewed: 2120 |
-| feedback | 6148 | 5945 | 96.7% | 0 | draft-unreviewed: 5945 |
+| feedback | 6148 | 6148 | 100% | 0 | draft-unreviewed: 6148 |
 | glossary | 1005 | 992 | 98.7% | 0 | draft-unreviewed: 992 |
 
 Directions by band, against the pin in `data/language-page-parity-baseline.json`:
