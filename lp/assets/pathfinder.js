@@ -12,7 +12,23 @@ const UI = {
   open: { en: "Open", es: "Abrir" },
   step: { en: "Step", es: "Paso" },
   choices: { en: "choices", es: "opciones" },
+  ask: { en: "Ask", es: "Preguntar" },
 };
+
+// Luma, the family guide (lp/assets/luma). A step with `a` opens Luma right here on that topic instead of going to a
+// page. The same URL the Practice Lab's family view imports, so both share one Luma.
+let luma = null;
+function openLuma(start, opener) {
+  luma ||= import("/lp/assets/luma/luma.js").catch(() => null);
+  return luma.then((m) => {
+    if (m) return m.askLuma({ start, opener });
+    location.href = "/access-guide/families/luma/"; // Luma could not load here: its own page still works
+  });
+}
+/** Take Luma away when the page that opened it goes away (the lab home before a student activity). */
+export function closeLuma() {
+  void luma?.then((m) => m?.hideLuma());
+}
 
 const inline = document.getElementById("pf-data");
 if (inline) {
@@ -120,7 +136,13 @@ export function mountPathfinder(card, tree, { lang = () => "en", prefix = "" } =
         ]),
       ];
       let node;
-      if (n.h) {
+      if (n.a) {
+        node = el("button", { type: "button", class: "fyw-node fyw-luma", "aria-haspopup": "dialog", "data-luma-topic": n.a }, [
+          ...inner,
+          el("span", { class: "fyw-go" }, [el("span", { class: "fyw-go-word", text: L(UI.ask) }), " ✦"]),
+        ]);
+        node.addEventListener("click", () => openLuma(n.a, node));
+      } else if (n.h) {
         node = el("a", { class: "fyw-node fyw-leaf", href: prefix + n.h }, [
           ...inner,
           el("span", { class: "fyw-go" }, [
@@ -138,7 +160,7 @@ export function mountPathfinder(card, tree, { lang = () => "en", prefix = "" } =
           render("first");
         });
       }
-      list.append(el("li", { class: n.h ? "is-leaf" : "" }, [node]));
+      list.append(el("li", { class: n.a ? "is-leaf is-luma" : n.h ? "is-leaf" : "" }, [node]));
     });
 
     chart.replaceChildren(head, chain, q, list);

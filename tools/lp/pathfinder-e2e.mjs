@@ -4,9 +4,10 @@
 // A missing browser is a SKIP (exit 3), never a pass.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { INTENT_IDS } from "../../lp/assets/luma/knowledge.js";
 import { startServer } from "./server.mjs";
 import { loadData } from "./site/data.mjs";
-import { pathfinderLinks } from "./site/pathfinder.mjs";
+import { pathfinderLinks, pathfinderLumaTopics } from "./site/pathfinder.mjs";
 
 let chromium;
 try {
@@ -224,6 +225,44 @@ const p3 = await nojs.newPage();
 await p3.goto(`${base}/`);
 const fb = await p3.locator(".fyw-fallback a:visible").count();
 check("without JavaScript a map of links shows", fb >= 16, String(fb));
+
+/* Luma: every "Ask Luma" step names a topic Luma knows, and opens Luma on this page */
+const topics = pathfinderLumaTopics(units);
+const unknown = [...new Set(topics)].filter(
+  (t) => !["together", "school", "hub"].includes(t) && !INTENT_IDS.has(t),
+);
+check(
+  `all ${topics.length} Luma steps name a topic Luma knows`,
+  topics.length >= 20 && unknown.length === 0,
+  unknown.join(", "),
+);
+const lp = await ctx.newPage();
+lp.on("pageerror", (e) => errors.push(e.message));
+await lp.goto(`${base}/`);
+const fam = lp.locator('[data-pf="family"]');
+check(
+  "families can ask Luma from the first step",
+  (await fam.locator(".fyw-luma", { hasText: "Ask Luma" }).count()) === 1,
+);
+await fam.locator(".fyw-branches .fyw-node", { hasText: "Grades 2–3" }).click();
+await fam.locator(".fyw-branches .fyw-node", { hasText: "Talk with the school" }).click();
+await fam.locator(".fyw-luma", { hasText: "Read a school letter with Luma" }).click();
+const panel = lp.locator("[data-luma-panel]");
+await panel.waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
+check("a Luma step opens Luma on the page", await panel.isVisible());
+check("Luma opens on that topic", /letter|carta/i.test(await panel.innerText().catch(() => "")));
+check("the chart stays where it was", /Pick a page/.test(await fam.locator(".fyw-q").innerText()));
+await lp.waitForTimeout(400);
+if (SHOTS) await lp.screenshot({ path: join(SHOTS, "pf-5-luma.png") });
+const teach = lp.locator('[data-pf="teacher"]');
+await teach.locator(".fyw-branches .fyw-node", { hasText: "Grades 4–5" }).click();
+await teach.locator(".fyw-branches .fyw-node", { hasText: "Any subject" }).click();
+check(
+  "teachers can share Luma with families",
+  (await teach
+    .locator('.fyw-leaf[href="/access-guide/families/luma/"]', { hasText: "Share Luma" })
+    .count()) === 1,
+);
 
 check("no page errors", errors.length === 0, errors.join(" | "));
 await browser.close();

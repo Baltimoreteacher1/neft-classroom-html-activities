@@ -183,7 +183,7 @@ function boot() {
 let shown = false;
 /** Show Luma while a family view is on screen: launcher plus a silent greeting, every time the view opens.
  *  Safe to call on every render. */
-export function showLuma() {
+function ensureLauncher() {
   if (!document.querySelector('link[href*="/lp/assets/luma/luma.css"]')) {
     const css = new URL("./luma.css", import.meta.url);
     css.search = new URL(import.meta.url).search;
@@ -191,10 +191,20 @@ export function showLuma() {
   }
   if (!launcher) makeLauncher();
   else if (!launcher.isConnected) document.body.append(launcher);
+}
+export function showLuma() {
+  ensureLauncher();
   if (shown) return;
   shown = true;
   launcher.hidden = false;
   open({ resumed: true });
+}
+/** Open Luma on a topic from another part of the page (the homepage flow charts, lp/assets/pathfinder.js).
+ *  opts: { start: an intent id from knowledge.js, or "together" / "school" / "hub"; opener: the button }. */
+export function askLuma(opts = {}) {
+  ensureLauncher();
+  shown = true;
+  return open(opts);
 }
 /** The view is going away (a student activity may come next): remove Luma without counting it as closed. */
 export async function hideLuma() {

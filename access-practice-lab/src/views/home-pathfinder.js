@@ -66,12 +66,18 @@ function ensureCss() {
   });
 }
 
+let pathfinder = null;
+/** The home is going away (a student activity may come next): take away Luma if a chart step opened it. */
+export function unmountPathfinders() {
+  pathfinder?.closeLuma();
+}
+
 /** Load the tree and draw both charts. A failure leaves the section hidden: the doors above still work. */
 export async function mountPathfinders(root, ctx) {
   const host = root.querySelector("[data-lab-pathfinder]");
   if (!host) return;
   try {
-    const [trees, { mountPathfinder }] = await Promise.all([
+    const [trees, chart] = await Promise.all([
       fetch(`${ASSETS}/pathfinder-data.json`, { cache: "no-cache" }).then((r) => {
         if (!r.ok) throw new Error(`pathfinder-data ${r.status}`);
         return r.json();
@@ -80,11 +86,12 @@ export async function mountPathfinders(root, ctx) {
       import("/lp/assets/pathfinder.js"),
       ensureCss(),
     ]);
+    pathfinder = chart;
     if (!host.isConnected) return;
     const lang = () => (ctx.prefs?.lang === "es" ? "es" : "en");
     const prefix = linkPrefix();
     for (const el of host.querySelectorAll("[data-pf]"))
-      mountPathfinder(el, trees[el.dataset.pf], { lang, prefix });
+      chart.mountPathfinder(el, trees[el.dataset.pf], { lang, prefix });
     host.hidden = false;
   } catch {
     host.remove();

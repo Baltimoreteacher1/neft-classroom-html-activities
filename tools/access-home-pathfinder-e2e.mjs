@@ -187,6 +187,32 @@ if (SHOTS) {
   await page.screenshot({ path: join(SHOTS, "lab-pf-0b-scrolled.png") });
 }
 
+/* Luma opens on the home from a chart step, and leaves with the home */
+const p4 = await ctx.newPage();
+p4.on("pageerror", (e) => /web-vitals/.test(e.message) || errors.push(e.message));
+await p4.goto(`${BASE}/access-practice-lab/`);
+const s4 = p4.locator("[data-lab-pathfinder]");
+await s4.waitFor({ state: "visible", timeout: 15000 });
+const f4 = s4.locator('[data-pf="family"]');
+await f4.locator(".fyw-branches .fyw-node", { hasText: "Grades 6–8" }).click();
+await f4.locator(".fyw-branches .fyw-node", { hasText: "Homework help" }).click();
+await f4.locator(".fyw-luma", { hasText: "Get homework help from Luma" }).click();
+const lumaPanel = p4.locator("[data-luma-panel]");
+await lumaPanel.waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
+check("a Luma step opens Luma on the lab home", await lumaPanel.isVisible());
+await p4.waitForTimeout(500);
+if (SHOTS) await p4.screenshot({ path: join(SHOTS, "lab-pf-3-luma.png") });
+await p4.evaluate(() => {
+  history.pushState({}, "", "/access-practice-lab/practice");
+  dispatchEvent(new PopStateEvent("popstate"));
+});
+await p4.waitForTimeout(1200);
+check(
+  "Luma leaves with the home",
+  !(await lumaPanel.isVisible().catch(() => false)) &&
+    (await p4.locator(".luma-launcher:visible").count()) === 0,
+);
+
 check("no page errors", errors.length === 0, errors.join(" | "));
 await browser.close();
 server.close();

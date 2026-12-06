@@ -50,7 +50,7 @@ import { cardHref, chooseGradeHTML, continueTarget, pickBand, recentRoom, skillP
 import { loadJourneyData } from "../journey/ui/pages-shared.js";
 import { latestModuleResume } from "../home-resume.js";
 import { audienceHTML, continueShortcuts } from "./home-audience.js";
-import { mountPathfinders, pathfinderHostHTML } from "./home-pathfinder.js";
+import { mountPathfinders, pathfinderHostHTML, unmountPathfinders } from "./home-pathfinder.js";
 import { sectionTilesHTML } from "../sitemap-ui.js";
 import { onLanguagePage } from "../brand.js";
 import { resourceHubStripHTML } from "../platform/views/resourceHub.js";
@@ -669,6 +669,7 @@ export function mount(root, ctx) {
   if (host) import("../class/join-prompt.js").then((m) => { joinPrompt = m; m.mountJoinPrompt(host, ctx); }).catch(() => {});
 }
 export const unmount = () => {
+  unmountPathfinders();
   joinPrompt?.unmountJoinPrompt();
   nextStepUi?.unmountNextStep();
 };

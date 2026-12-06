@@ -329,3 +329,20 @@
     font-size: 1.25rem;
   }
 }
+
+/* a step that opens Luma, the family guide, on the page: Luma's own ring (lp/assets/luma/luma.css, .luma-launcher) */
+.fyw-node.fyw-luma {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--surface, #ffffff), var(--surface, #ffffff)) padding-box,
+    linear-gradient(135deg, #f2c15b, #1fa6a2 60%, #17324d) border-box;
+}
+.fyw-node.fyw-luma .fyw-ic {
+  color: #8a5a00;
+}
+.fyw-node.fyw-luma .fyw-go {
+  color: var(--navy, #17324d);
+}
+.fyw-branches > li.is-luma::after {
+  border-block-start-style: dashed;
+}

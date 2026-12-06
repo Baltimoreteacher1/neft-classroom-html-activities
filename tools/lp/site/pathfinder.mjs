@@ -133,12 +133,24 @@ const TOOL = {
     h: "/access-practice-lab/family-start",
   },
   luma: {
-    l: b("Ask Luma, the family guide", "Preguntar a Luma, la guía para familias"),
-    s: b("Read a school letter, plan a meeting", "Leer una carta, planear una reunión"),
-    i: "question",
+    l: b("Open Luma full screen", "Abrir a Luma en pantalla completa"),
+    s: b("Letters, meetings, homework and English", "Cartas, reuniones, tarea e inglés"),
+    i: "star",
+    h: "/access-guide/families/luma/",
+  },
+  lumaShare: {
+    l: b("Share Luma with families", "Compartir a Luma con las familias"),
+    s: b("A family guide in English and Spanish", "Una guía para familias en inglés y español"),
+    i: "star",
     h: "/access-guide/families/luma/",
   },
 };
+/**
+ * A step that opens Luma, the family guide, right on the page instead of going somewhere: `a` is the topic Luma
+ * starts on (an intent id in lp/assets/luma/knowledge.js, or "together" / "school" / "hub"). tools/lp/pathfinder-e2e.mjs
+ * checks each one is a topic Luma knows.
+ */
+const askLuma = (a, l, s) => ({ l, s, i: "star", a });
 const domainLeaves = (band) =>
   DOMAINS.map((d) => ({ l: d.l, s: band.l, i: d.i, h: `/practice/${band.cluster}/${d.d}/` }));
 
@@ -226,8 +238,8 @@ function teacherTree(units) {
           i: "practice",
           q: pickPage,
           k: band.cluster
-            ? [...domainLeaves(band), TOOL.playlist, TOOL.readiness, TOOL.scores]
-            : [TOOL.early, TOOL.playlist, TOOL.warmups],
+            ? [...domainLeaves(band), TOOL.playlist, TOOL.readiness, TOOL.scores, TOOL.lumaShare]
+            : [TOOL.early, TOOL.playlist, TOOL.warmups, TOOL.lumaShare],
         },
         {
           l: b("Any subject: classroom tools", "Cualquier materia: herramientas"),
@@ -242,6 +254,7 @@ function teacherTree(units) {
             TOOL.frames,
             TOOL.scaffold,
             TOOL.organizers,
+            TOOL.lumaShare,
           ],
         },
       ],
@@ -253,116 +266,184 @@ function teacherTree(units) {
 function familyTree() {
   return {
     q: b("What grade is your child in?", "¿En qué grado está su hijo o hija?"),
-    k: BANDS.map((band) => ({
-      l: band.l,
-      s: band.s,
-      i: "family",
-      q: b("What do you want help with?", "¿Con qué quiere ayuda?"),
-      k: [
-        {
-          l: b("Practice English at home", "Practicar inglés en casa"),
-          s: b("Short, calm practice together", "Práctica corta y tranquila, juntos"),
-          i: "house",
-          q: pickPage,
-          k: band.cluster ? [TOOL.together, ...domainLeaves(band)] : [TOOL.early, TOOL.together],
-        },
-        {
-          l: b("Math at home", "Matemáticas en casa"),
-          s: b("Practice, and what your child learns", "Práctica, y lo que aprende su hijo o hija"),
-          i: "ruler",
-          q: pickPage,
-          k: [
-            {
-              l: b("Practice math together", "Practicar matemáticas juntos"),
-              s: b("Math facts games for home", "Juegos de operaciones para la casa"),
-              i: "blocks",
-              h: "/math/fluency-lab/family/",
-            },
-            ...band.grades.map((g) => ({
-              l: b(
-                `What ${gradeName(g).en} learns in math`,
-                `Lo que se aprende en matemáticas en ${gradeName(g).es}`,
-              ),
-              s: b("The math units for this grade", "Las unidades de matemáticas de este grado"),
-              i: "content",
-              h: `/content/math/grade-${g}/`,
-            })),
-          ],
-        },
-        {
-          l: b("Talk with the school", "Hablar con la escuela"),
-          s: b("Meetings, letters and your rights", "Reuniones, cartas y sus derechos"),
-          i: "school",
-          q: pickPage,
-          k: [
-            {
-              l: b("Get ready for a teacher meeting", "Prepararse para una reunión con el maestro"),
-              s: band.l,
-              i: "checklist",
-              h: `/access-guide/families/conference-guide/?grade=${band.id}`,
-            },
-            {
-              l: b("Family Resources for these grades", "Recursos para familias de estos grados"),
-              s: b("Routines, learning and rights", "Rutinas, aprendizaje y derechos"),
-              i: "heart",
-              h: `/access-guide/families/resources/?grade=${band.id}`,
-            },
-            TOOL.luma,
-          ],
-        },
-        {
-          l: b("The ACCESS test", "La prueba ACCESS"),
-          s: b("What it is and what scores mean", "Qué es y qué significan los puntajes"),
-          i: "guide",
-          q: pickPage,
-          k: [
-            {
-              l: b("What the ACCESS test is", "Qué es la prueba ACCESS"),
-              s: b("In plain language", "En lenguaje sencillo"),
-              i: "question",
-              h: "/access-guide/what-is-access/",
-            },
-            {
-              l: b("Read your child's score report", "Leer el informe de puntajes"),
-              s: b("What each number means", "Qué significa cada número"),
-              i: "score",
-              h: "/access-guide/scores/",
-            },
-            {
-              l: b("Help on test day", "Ayudar el día de la prueba"),
-              s: b("Sleep, breakfast and calm", "Dormir, desayunar y calma"),
-              i: "sunrise",
-              h: "/access-guide/test-day/",
-            },
-            {
-              l: b("The guide for families", "La guía para familias"),
-              s: b("Everything in English and Spanish", "Todo en inglés y español"),
-              i: "family",
-              h: "/access-guide/families/",
-            },
-          ],
-        },
-        {
-          l: b("Homework help", "Ayuda con la tarea"),
-          s: b("Help without doing it for them", "Ayudar sin hacerla por ellos"),
-          i: "pencil",
-          q: pickPage,
-          k: [
-            {
-              l: b("Use AI to help with homework", "Usar IA para ayudar con la tarea"),
-              s: b("Steps that keep your child thinking", "Pasos que mantienen a su hijo pensando"),
-              i: "computer",
-              h: "/access-guide/families/ai-help/",
-            },
-            TOOL.luma,
-          ],
-        },
-      ],
-    })),
+    k: [
+      ...BANDS.map(familyBand),
+      askLuma(
+        "explore",
+        b("Not sure? Ask Luma", "¿No está seguro? Pregunte a Luma"),
+        b(
+          "The family guide answers by voice or text, in your language",
+          "La guía para familias responde por voz o texto, en su idioma",
+        ),
+      ),
+    ],
+  };
+}
+
+function familyBand(band) {
+  return {
+    l: band.l,
+    s: band.s,
+    i: "family",
+    q: b("What do you want help with?", "¿Con qué quiere ayuda?"),
+    k: [
+      {
+        l: b("Practice English at home", "Practicar inglés en casa"),
+        s: b("Short, calm practice together", "Práctica corta y tranquila, juntos"),
+        i: "house",
+        q: pickPage,
+        k: [
+          askLuma(
+            "learn-english",
+            b("Practice English with Luma", "Practicar inglés con Luma"),
+            b(
+              "Short lessons and conversations, out loud",
+              "Lecciones cortas y conversaciones, en voz alta",
+            ),
+          ),
+          ...(band.cluster ? [TOOL.together, ...domainLeaves(band)] : [TOOL.early, TOOL.together]),
+        ],
+      },
+      {
+        l: b("Math at home", "Matemáticas en casa"),
+        s: b("Practice, and what your child learns", "Práctica, y lo que aprende su hijo o hija"),
+        i: "ruler",
+        q: pickPage,
+        k: [
+          askLuma(
+            "math-home",
+            b("Ask Luma for math ideas", "Pedir a Luma ideas de matemáticas"),
+            b(
+              "Quick ways to practice with things at home",
+              "Formas rápidas de practicar con cosas de la casa",
+            ),
+          ),
+          {
+            l: b("Practice math together", "Practicar matemáticas juntos"),
+            s: b("Math facts games for home", "Juegos de operaciones para la casa"),
+            i: "blocks",
+            h: "/math/fluency-lab/family/",
+          },
+          ...band.grades.map((g) => ({
+            l: b(
+              `What ${gradeName(g).en} learns in math`,
+              `Lo que se aprende en matemáticas en ${gradeName(g).es}`,
+            ),
+            s: b("The math units for this grade", "Las unidades de matemáticas de este grado"),
+            i: "content",
+            h: `/content/math/grade-${g}/`,
+          })),
+        ],
+      },
+      {
+        l: b("Talk with the school", "Hablar con la escuela"),
+        s: b("Meetings, letters and your rights", "Reuniones, cartas y sus derechos"),
+        i: "school",
+        q: pickPage,
+        k: [
+          askLuma(
+            "school-letter",
+            b("Read a school letter with Luma", "Leer una carta de la escuela con Luma"),
+            b("Luma explains it in plain words", "Luma la explica en palabras sencillas"),
+          ),
+          askLuma(
+            "conference",
+            b("Plan a teacher meeting with Luma", "Planear una reunión con Luma"),
+            b("Questions to ask, in your language", "Preguntas para hacer, en su idioma"),
+          ),
+          askLuma(
+            "interpreter",
+            b("Ask Luma about an interpreter", "Preguntar a Luma por un intérprete"),
+            b("What to say, and your right to one", "Qué decir, y su derecho a tener uno"),
+          ),
+          {
+            l: b("Get ready for a teacher meeting", "Prepararse para una reunión con el maestro"),
+            s: band.l,
+            i: "checklist",
+            h: `/access-guide/families/conference-guide/?grade=${band.id}`,
+          },
+          {
+            l: b("Family Resources for these grades", "Recursos para familias de estos grados"),
+            s: b("Routines, learning and rights", "Rutinas, aprendizaje y derechos"),
+            i: "heart",
+            h: `/access-guide/families/resources/?grade=${band.id}`,
+          },
+          TOOL.luma,
+        ],
+      },
+      {
+        l: b("The ACCESS test", "La prueba ACCESS"),
+        s: b("What it is and what scores mean", "Qué es y qué significan los puntajes"),
+        i: "guide",
+        q: pickPage,
+        k: [
+          askLuma(
+            "scores",
+            b("Ask Luma about your child's scores", "Preguntar a Luma por los puntajes"),
+            b("A plain answer about each number", "Una respuesta sencilla sobre cada número"),
+          ),
+          {
+            l: b("What the ACCESS test is", "Qué es la prueba ACCESS"),
+            s: b("In plain language", "En lenguaje sencillo"),
+            i: "question",
+            h: "/access-guide/what-is-access/",
+          },
+          {
+            l: b("Read your child's score report", "Leer el informe de puntajes"),
+            s: b("What each number means", "Qué significa cada número"),
+            i: "score",
+            h: "/access-guide/scores/",
+          },
+          {
+            l: b("Help on test day", "Ayudar el día de la prueba"),
+            s: b("Sleep, breakfast and calm", "Dormir, desayunar y calma"),
+            i: "sunrise",
+            h: "/access-guide/test-day/",
+          },
+          {
+            l: b("The guide for families", "La guía para familias"),
+            s: b("Everything in English and Spanish", "Todo en inglés y español"),
+            i: "family",
+            h: "/access-guide/families/",
+          },
+        ],
+      },
+      {
+        l: b("Homework help", "Ayuda con la tarea"),
+        s: b("Help without doing it for them", "Ayudar sin hacerla por ellos"),
+        i: "pencil",
+        q: pickPage,
+        k: [
+          askLuma(
+            "help-child",
+            b("Get homework help from Luma", "Recibir ayuda con la tarea de Luma"),
+            b(
+              "Directions explained, without doing the work",
+              "Instrucciones explicadas, sin hacer el trabajo",
+            ),
+          ),
+          {
+            l: b("Use AI to help with homework", "Usar IA para ayudar con la tarea"),
+            s: b("Steps that keep your child thinking", "Pasos que mantienen a su hijo pensando"),
+            i: "computer",
+            h: "/access-guide/families/ai-help/",
+          },
+          TOOL.luma,
+        ],
+      },
+    ],
   };
 }
 
 export const pathfinderTrees = (units) => ({ teacher: teacherTree(units), family: familyTree() });
+
+/** Every Luma topic in both trees (for the e2e test). */
+export function pathfinderLumaTopics(units) {
+  const out = [];
+  const walk = (n) => (n.a ? out.push(n.a) : (n.k || []).forEach(walk));
+  for (const t of Object.values(pathfinderTrees(units))) walk(t);
+  return out;
+}
 
 /** Every destination in both trees (for the route test). */
 export function pathfinderLinks(units) {
