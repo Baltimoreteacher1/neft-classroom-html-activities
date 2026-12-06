@@ -1,11 +1,14 @@
 // Practice engine for every set page. The page is complete without this script (all items listed, printable);
 // this adds: student mode (one item per screen, progress, calm feedback), teacher view (answer key and notes),
 // project view, listening audio (device voice), local-only speaking recorder, writing helpers.
-import { $, $$, download, escapeHtml, readJson, speech, store, toast, tr } from "./lib.js";
+import { analyzeWriting, LENS_TEXT, nextStep } from "./language-lens.js";
+import { $, $$, download, escapeHtml, readJson, speech, store, toast, tr, uiLang } from "./lib.js";
 
 const root = document.documentElement;
 const app = $("[data-practice]");
 const data = readJson("set-data");
+const taskInfo = (id) => data?.tasks?.find((t) => t.id === id) || { klu: "Inform", checklist: [] };
+const lt = (k) => LENS_TEXT[k][uiLang() === "es" ? "es" : "en"];
 if (app && data) init();
 
 function init() {
@@ -319,7 +322,12 @@ function recorder(box) {
   const canRecord = typeof MediaRecorder === "function" && navigator.mediaDevices?.getUserMedia;
   let timer = null;
   let rec = null;
-  let url = null;
+  const takes = []; // this visit only: object URLs, never uploaded or stored
+  let tryNo = 0;
+  addEventListener("pagehide", () => {
+    for (const t of takes) URL.revokeObjectURL(t.url);
+  });
+  const checks = taskInfo(card.dataset.task).checklist;
   box.innerHTML = `<div class="btn-row"><button type="button" class="btn secondary small" data-hear>${escapeHtml(tr("read.listen", "Listen"))}</button><button type="button" class="btn small" data-begin>${escapeHtml(tr("practice.start", "Start"))}</button></div><div class="rec-stage" aria-live="polite"></div>`;
   const stage = $(".rec-stage", box);
   $("[data-hear]", box).addEventListener("click", () => speech.speak(prompt));
@@ -359,12 +367,11 @@ function recorder(box) {
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     rec.onstop = () => {
       for (const t of stream.getTracks()) t.stop();
-      if (url) URL.revokeObjectURL(url);
-      const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
-      url = URL.createObjectURL(blob);
-      const ext = (rec.mimeType || "audio/webm").includes("mp4") ? "m4a" : "webm";
-      stage.innerHTML = `<p class="label">${escapeHtml(tr("practice.playMine", "Play my answer"))}</p><audio controls src="${url}"></audio><div class="btn-row"><a class="btn small secondary" href="${url}" download="my-answer-${card.dataset.task}.${ext}">${escapeHtml(tr("practice.download", "Download my recording"))}</a><button type="button" class="btn small ghost" data-again>${escapeHtml(tr("practice.tryAgain", "Try again"))}</button></div><p class="muted">${escapeHtml(tr("practice.recordingPrivate", "Your recording stays on this device. It is never uploaded."))}</p>`;
-      $("[data-again]", stage).addEventListener("click", startThink);
+      const type = rec.mimeType || "audio/webm";
+      takes.push({ url: URL.createObjectURL(new Blob(chunks, { type })), ext: type.includes("mp4") ? "m4a" : "webm" });
+      // Keep the three most recent tries; older recordings are let go.
+      while (takes.length > 3) URL.revokeObjectURL(takes.shift().url);
+      showTakes();
     };
     rec.start();
     let elapsed = 0;
@@ -383,7 +390,92 @@ function recorder(box) {
     clear();
     if (rec && rec.state !== "inactive") rec.stop();
   }
+  /** Every try side by side, newest first, with the task's own checklist to listen for. */
+  function showTakes() {
+    tryNo++;
+    const first = tryNo - takes.length + 1;
+    const latest = takes[takes.length - 1];
+    const rows = takes
+      .map(
+        (t, i) =>
+          `<li class="take${i === takes.length - 1 ? " is-latest" : ""}"><p class="label">${escapeHtml(tr("practice.try", "Try"))} ${first + i}</p><audio controls src="${t.url}"></audio></li>`,
+      )
+      .reverse()
+      .join("");
+    // The page's own "Check yourself" list is the thing to listen for; only add one if the task has none.
+    const own = $$("input[data-check]", card);
+    const listenFor = escapeHtml(
+      tr("practice.listenFor", "Listen to your answer. Did you…"),
+    );
+    let list = "";
+    if (own.length) list = `<p class="muted">${listenFor} ↓</p>`;
+    else if (checks.length)
+      list = `<fieldset class="take-check"><legend>${listenFor}</legend>${checks
+        .map(
+          (c, j) =>
+            `<label class="check"><input type="checkbox" data-take-check="${j}"><span>${escapeHtml(c)}</span></label>`,
+        )
+        .join("")}</fieldset>`;
+    const compare =
+      takes.length > 1
+        ? `<p class="note take-compare">${escapeHtml(tr("practice.compareTries", "Play your first try and your newest try. What sounds better now? One more word, a detail, a because?"))}</p>`
+        : "";
+    stage.innerHTML = `<ol class="takes">${rows}</ol>${compare}${list}<p class="take-progress" aria-live="polite"></p><div class="btn-row"><button type="button" class="btn small" data-again>${escapeHtml(tr("practice.tryAgain", "Try again"))}</button><a class="btn small secondary" href="${latest.url}" download="my-answer-${card.dataset.task}-try${tryNo}.${latest.ext}">${escapeHtml(tr("practice.download", "Download my recording"))}</a></div><p class="muted">${escapeHtml(tr("practice.recordingPrivate", "Your recording stays on this device. It is never uploaded."))}</p>`;
+    const progress = $(".take-progress", stage);
+    const boxes = own.length ? own : $$("[data-take-check]", stage);
+    const count = () => {
+      const n = boxes.filter((b) => b.checked).length;
+      const more =
+        n < boxes.length
+          ? tr("practice.addOneMore", "Try again and add one more.")
+          : tr("practice.allChecked", "You did them all!");
+      progress.textContent = n ? `${n} / ${boxes.length} ${tr("practice.checkedOff", "checked off.")} ${more}` : "";
+    };
+    for (const b of boxes) b.onchange = count;
+    count();
+    $("[data-again]", stage).addEventListener("click", startThink);
+  }
 }
+
+/* ---------- Language Lens: live, on-device feedback on writing (language-lens.js) ---------- */
+function lens(task, area) {
+  const info = taskInfo(task.dataset.task);
+  const box = document.createElement("section");
+  box.className = "lens no-print";
+  box.setAttribute("aria-label", lt("title"));
+  const live = document.createElement("p");
+  live.className = "lens-next";
+  live.setAttribute("aria-live", "polite");
+  let timer;
+  function draw() {
+    const glossary = info.words?.length ? info.words : [];
+    const r = analyzeWriting(area.value, { klu: info.klu, glossary });
+    const groups = r.discourse.groups
+      .map(
+        (g) =>
+          `<li class="${g.found.length ? "is-on" : ""}"><span class="lens-dot" aria-hidden="true"></span><span>${escapeHtml(lt(`g_${g.id}`))}</span><span class="lens-found" lang="en">${escapeHtml(g.found.length ? g.found.join(", ") : lt("none"))}</span></li>`,
+      )
+      .join("");
+    const words = glossary
+      .map((w) => `<li class="${r.word.used.includes(w) ? "is-on" : ""}" lang="en">${escapeHtml(w)}</li>`)
+      .join("");
+    box.innerHTML = `<h3 class="lens-title">${escapeHtml(lt("title"))} <span class="chip">${escapeHtml(info.klu)}</span></h3><p class="muted">${escapeHtml(lt("intro"))}</p>
+<div class="lens-grid"><div><h4>${escapeHtml(lt("discourse"))}</h4><ul class="lens-groups">${groups}</ul></div>
+<div><h4>${escapeHtml(lt("sentence"))}</h4><p>${escapeHtml(lt("sents").replace("{n}", r.sentences).replace("{avg}", r.sentence.avg))}</p><p>${escapeHtml(lt("joined").replace("{n}", r.sentence.joined))}</p></div>
+${words ? `<div><h4>${escapeHtml(lt("word"))}</h4><ul class="lens-words">${words}</ul></div>` : ""}</div>
+<h4>${escapeHtml(lt("nextTitle"))}</h4>`;
+    live.textContent = nextStep(r, { klu: info.klu, l: uiLang() === "es" ? "es" : "en" });
+    box.append(live);
+  }
+  area.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(draw, 300);
+  });
+  document.addEventListener("lp:lang", draw);
+  draw();
+  return box;
+}
+
 
 /* ---------- writing helpers: frames, word count, drafts on this device ---------- */
 function writing(task) {
@@ -442,6 +534,7 @@ function writing(task) {
     download(`my-writing-${id}.txt`, text, "text/plain");
   });
   count.after(dl);
+  dl.after(lens(task, area));
   document.addEventListener("lp:lang", update);
   update();
 }

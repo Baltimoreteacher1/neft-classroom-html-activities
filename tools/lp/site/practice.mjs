@@ -347,6 +347,24 @@ export function setClientData(set) {
       choices: it.choices.map((c) => ({ correct: !!c.correct, why: c.why })),
     })),
     script: set.script?.lines,
+    // Language Lens (writing) and the speaking self-check: the task's Key Language Use, its checklist, and the
+    // set's glossary terms. All public on the page already.
+    tasks: set.tasks?.map((t) => ({
+      id: t.id,
+      klu: t.klu,
+      checklist: (t.checklist || []).map((c) => (typeof c === "string" ? c : c.text)),
+      // the set's glossary terms this task's own prompt, plan or sample answers use (so a map story is not told to
+      // use "trade")
+      words: (set.glossary || [])
+        .map((g) => g.term)
+        .filter((term) => {
+          const hay = [t.prompt, ...(t.frames || []), ...(t.models || []).map((m) => m.text)]
+            .join(" ")
+            .toLowerCase();
+          return hay.includes(term.toLowerCase().slice(0, Math.max(4, term.length - 2)));
+        }),
+    })),
+    glossary: (set.glossary || []).map((g) => g.term),
   };
 }
 
