@@ -12,10 +12,10 @@ export const LANGUAGE_COVERAGE = Object.freeze([
       ui: { total: 366, translated: 366, pct: 100, stale: 0, states: { "draft-unreviewed": 366 } },
       directions: {
         total: 2120,
-        translated: 2064,
-        pct: 97.4,
+        translated: 2120,
+        pct: 100,
         stale: 0,
-        states: { "draft-unreviewed": 2064 },
+        states: { "draft-unreviewed": 2120 },
       },
       feedback: {
         total: 6148,
