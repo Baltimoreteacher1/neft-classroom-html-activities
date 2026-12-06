@@ -89,6 +89,16 @@ export const OVERRIDES = {
       "A short guide to using The Language Page, with a page and downloads for each grade band.",
     why: "the heading and lead describe whichever band is selected",
   },
+  "/access-prep": {
+    description:
+      "Practice for Grades 6–8. Work in every domain with ACCESS-style prompt formats, tiered scaffolds, and classroom studios.",
+    why: "the first paragraph read is the grade-band tag line, which clips mid-list; this is the page's own practice paragraph, cut at a sentence",
+  },
+  "/early/progression": {
+    description:
+      "Tap each sound box, then build the word from left to right. No timer and no points to lose.",
+    why: "the lead ends in the live counter (0 of 10 words built); this keeps its instruction and the page's own no-timer note",
+  },
 };
 
 /** Words that mean a description was taken from a test or a local run, not from the product. */

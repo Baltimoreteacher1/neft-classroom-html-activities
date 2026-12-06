@@ -21,7 +21,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MARK = "mwb-injected";
 const LAUNCHER_SRC = "/assets/math-workbench-launcher.js";
 const SCRIPT_TAG = `<script src="${LAUNCHER_SRC}" defer></script>`;
-const BEGIN = `<!-- ${MARK}:begin -->`;
+const BEGIN = `<!-- ${MARK}:begin (Math Workbench launcher — tools/inject-math-workbench.js) -->`;
 const END = `<!-- ${MARK}:end -->`;
 
 const SKIP_DIRS = new Set([

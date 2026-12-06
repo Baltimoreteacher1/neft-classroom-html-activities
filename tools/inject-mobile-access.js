@@ -20,7 +20,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const MARK = "mobile-access-injected";
 const LINK_TAG = '<link rel="stylesheet" href="/assets/mobile-access.css">';
-const BEGIN = `<!-- ${MARK}:begin -->`;
+const BEGIN = `<!-- ${MARK}:begin (shared mobile a11y — tools/inject-mobile-access.js) -->`;
 const END = `<!-- ${MARK}:end -->`;
 
 // Non-student / build / tooling dirs we never touch.

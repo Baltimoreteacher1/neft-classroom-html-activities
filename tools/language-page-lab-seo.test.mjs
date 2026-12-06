@@ -135,7 +135,7 @@ test("the lab home keeps its own title, and a route with no row keeps the shell'
 });
 
 test("personal-state routes are marked noindex, kept out of the sitemap, and still served", () => {
-  assert.equal(NOINDEX_LAB_PATHS.length, 6);
+  assert.equal(NOINDEX_LAB_PATHS.length, 7); // six personal-state views plus /set (b5115ac05b)
   for (const p of NOINDEX_LAB_PATHS) {
     assert.ok(
       !SITEMAP_PATHS.includes(p) && !SITEMAP_PATHS.includes(`${p}/`),

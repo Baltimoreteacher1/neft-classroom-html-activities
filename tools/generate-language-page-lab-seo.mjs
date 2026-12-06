@@ -48,7 +48,6 @@ try {
   process.exit(skipExit("no Chromium available", "Set PW_CHROMIUM_PATH to a system Chromium"));
 }
 const { server, base } = await serveAccess();
-const ctx = await browser.newContext();
 const paths = SITEMAP_PATHS.filter(
   (p) =>
     p.startsWith(`${LAB}/`) &&
@@ -60,8 +59,11 @@ const rows = {};
 const queue = [...paths];
 await Promise.all(
   Array.from({ length: 6 }, async () => {
-    const page = await ctx.newPage();
     for (let u = queue.shift(); u; u = queue.shift()) {
+      // A fresh context per route: the lab saves the visitor's grade choice in localStorage, and a choice one route
+      // makes must not change what the next route renders (it once turned /accessibility into a grade-band gate).
+      const ctx = await browser.newContext();
+      const page = await ctx.newPage();
       await page.goto(base + u, { waitUntil: "domcontentloaded" });
       await page
         .waitForFunction(() => document.querySelector("h1"), null, { timeout: 10000 })
@@ -77,8 +79,8 @@ await Promise.all(
         return { h1, lead };
       });
       rows[key(u)] = r;
+      await ctx.close();
     }
-    await page.close();
   }),
 );
 await browser.close();
