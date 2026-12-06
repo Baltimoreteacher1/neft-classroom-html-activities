@@ -76,7 +76,8 @@ export async function mountPathfinders(root, ctx) {
         if (!r.ok) throw new Error(`pathfinder-data ${r.status}`);
         return r.json();
       }),
-      import(`${ASSETS}/pathfinder.js`),
+      // A literal absolute specifier: the lab bundler keeps it external (tools/lib/access-js-plugin.mjs).
+      import("/lp/assets/pathfinder.js"),
       ensureCss(),
     ]);
     if (!host.isConnected) return;
