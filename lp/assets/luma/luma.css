@@ -2338,3 +2338,225 @@
     transition: none;
   }
 }
+
+/* ---------- Read Together (readalong.js) ---------- */
+.luma-card-btn.is-new .luma-card-text strong::after {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--gold, #c98a12);
+  vertical-align: middle;
+}
+.luma-read-band h4 {
+  margin: 12px 0 6px;
+  font-size: 0.95rem;
+  color: var(--navy, #17324d);
+}
+.luma-read-text {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+.luma-read-line {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 14px;
+  font-size: 1.15rem;
+  line-height: 1.9;
+  transition: background-color 0.2s;
+}
+.luma-read-line.is-reading {
+  background: #fff4d6;
+}
+.luma-word {
+  display: inline;
+  min-height: 0;
+  margin: 0;
+  padding: 3px 2px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.luma-word.is-key {
+  text-decoration: underline dotted 2px var(--teal-ink, #0b6e6a);
+  text-underline-offset: 4px;
+}
+.luma-word:hover {
+  background: #e6f3f2;
+}
+.luma-word.is-now {
+  background: var(--navy, #17324d);
+  color: #fff;
+}
+.luma-word.is-heard {
+  background: #d7f0dd;
+  color: #14532d;
+}
+.luma-read-home {
+  display: block;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #3d5368;
+}
+.luma-read-home[hidden] {
+  display: none;
+}
+.luma-read-tip {
+  min-height: 1.5em;
+  margin: 4px 0;
+  font-size: 1rem;
+}
+.luma-read-turns .luma-btn {
+  font-size: 0.9rem;
+}
+.luma-read-talk ul,
+.luma-rep-ask ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.2em;
+}
+.luma-read-talk h4,
+.luma-rep-ask h4,
+.luma-rep-acts h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 6px;
+  color: var(--navy, #17324d);
+}
+
+/* ---------- Score report helper (report.js) ---------- */
+.luma-rep-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px 12px;
+  margin: 10px 0;
+}
+.luma-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid rgb(23 50 77 / 0.3);
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.luma-rep-overall {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #eef6fb;
+}
+.luma-rep-rows {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+.luma-rep-row {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 10px;
+  border: 1px solid rgb(23 50 77 / 0.12);
+  border-radius: 16px;
+  background: #fff;
+}
+.luma-rep-score {
+  display: grid;
+  place-items: center;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--navy, #17324d);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+.luma-rep-row.r0 .luma-rep-score,
+.luma-rep-row.r1 .luma-rep-score {
+  background: #8a4b08;
+}
+.luma-rep-row.r2 .luma-rep-score,
+.luma-rep-row.r3 .luma-rep-score {
+  background: var(--teal-ink, #0b6e6a);
+}
+.luma-rep-text {
+  display: grid;
+  gap: 4px;
+}
+.luma-rep-tip {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: 0.92rem;
+  color: #3d5368;
+}
+.luma-rep-acts {
+  display: grid;
+  gap: 8px;
+}
+
+/* ---------- Plan our week (week.js) ---------- */
+.luma-week {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+.luma-week-day {
+  display: grid;
+  grid-template-columns: 84px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid rgb(23 50 77 / 0.12);
+  border-radius: 16px;
+  background: #fff;
+}
+.luma-week-name {
+  font-weight: 800;
+  color: var(--navy, #17324d);
+}
+.luma-week-text {
+  display: grid;
+  gap: 2px;
+}
+.luma-week-text .luma-chip {
+  justify-self: start;
+}
+@media (max-width: 420px) {
+  .luma-week-day {
+    grid-template-columns: 1fr;
+  }
+}
+.luma-print-only {
+  display: none;
+}
+@media print {
+  body.luma-print .luma-print-only {
+    display: block;
+    font-size: 1.4rem;
+    font-weight: 800;
+  }
+  body.luma-print .luma-week-go {
+    display: none;
+  }
+  body.luma-print .luma-week-day {
+    break-inside: avoid;
+  }
+}
+@media (forced-colors: active) {
+  .luma-word.is-now,
+  .luma-word.is-heard {
+    outline: 2px solid CanvasText;
+  }
+}

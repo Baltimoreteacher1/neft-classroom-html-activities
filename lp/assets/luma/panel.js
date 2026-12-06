@@ -41,6 +41,9 @@ import { openLetter } from "./letterview.js";
 import { openMeeting } from "./meeting.js";
 import { acceptDrops } from "./upload.js";
 import { openPhrasebook } from "./phrasebook.js";
+import { openReadAlong } from "./readalong.js";
+import { openReport } from "./report.js";
+import { openWeek } from "./week.js";
 import { openSchool } from "./school.js";
 import { playScenario, SCENARIO_IDS, scenarioMenu } from "./studio.js";
 import { openActivity, openTogether } from "./together.js";
@@ -276,7 +279,18 @@ function createPanel({ full = false, host = null } = {}) {
   }
 
   /* ---------- modules on the stage ---------- */
-  const STAGE_TYPES = new Set(["canvas", "studio", "together", "school", "letter", "meeting", "phrasebook"]);
+  const STAGE_TYPES = new Set([
+    "canvas",
+    "studio",
+    "together",
+    "school",
+    "letter",
+    "meeting",
+    "phrasebook",
+    "read",
+    "report",
+    "week",
+  ]);
   function ctx() {
     return {
       lang: state.lang,
@@ -301,6 +315,7 @@ function createPanel({ full = false, host = null } = {}) {
       canSpeakEn: capabilities().speak,
       onExit: closeModule,
       onOpen: (id) => openModule({ type: "studio", scenario: id }, state.hubFrom),
+      open: (a) => openModule(a, state.hubFrom),
     };
   }
   function openModule(a, from = null) {
@@ -321,6 +336,9 @@ function createPanel({ full = false, host = null } = {}) {
     else if (a.type === "phrasebook") state.module = openPhrasebook(ctx());
     else if (a.type === "letter") state.module = openLetter(ctx());
     else if (a.type === "meeting") state.module = openMeeting(ctx());
+    else if (a.type === "read") state.module = openReadAlong(ctx(), { story: a.story });
+    else if (a.type === "report") state.module = openReport(ctx());
+    else if (a.type === "week") state.module = openWeek(ctx());
   }
   function closeModule() {
     state.module?.stop?.();
@@ -424,7 +442,7 @@ function createPanel({ full = false, host = null } = {}) {
         guarded.kind === "injection"
           ? STARTS.map((s) => ({ type: "ask", intent: s.id }))
           : guarded.kind === "record"
-            ? [{ type: "school" }, { type: "ask", intent: "conference" }]
+            ? [{ type: "report" }, { type: "school" }, { type: "ask", intent: "conference" }]
             : [{ type: "ask", intent: "interpreter" }, { type: "school" }],
       );
       return say(guarded, guarded.kind === "injection" ? "idle" : "uncertain");

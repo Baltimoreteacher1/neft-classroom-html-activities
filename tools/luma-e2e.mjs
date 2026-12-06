@@ -605,8 +605,8 @@ await session("J18-explore-hub", {}, async (page) => {
     (await page.locator(".luma-today-act strong, .luma-today-phrase strong").count()) === 2,
   );
   check(
-    "J18 eleven things to do",
-    (await page.locator(".luma-cards .luma-card-btn").count()) === 11,
+    "J18 fourteen things to do",
+    (await page.locator(".luma-cards .luma-card-btn").count()) === 14,
   );
   await page.screenshot({ path: join(OUT, "j18-hub.png") });
   // Keyboard: arrows move between tabs.
@@ -1113,6 +1113,57 @@ for (const [w, h] of [
     await page.screenshot({ path: join(OUT, `layout-${w}.png`) });
   });
 }
+/* J30: Read Together, Plan our week and the score report helper, from the Explore hub */
+await session("J30-new-tools", {}, async (page) => {
+  await open(page);
+  await openPanel(page);
+  await openHub(page);
+  await page.getByRole("button", { name: /Read Together/ }).click();
+  await page.click('[data-story="read-lost-hat"]');
+  const words = await page.locator(".luma-read-line .luma-word").count();
+  check("J30 story words are tappable", words > 20, String(words));
+  await page.locator(".luma-word.is-key", { hasText: "park" }).first().click();
+  check(
+    "J30 a tapped word shows its meaning",
+    /park/i.test(await page.locator(".luma-read-tip").textContent()),
+  );
+  await page.getByRole("button", { name: "We read it!" }).click();
+  check("J30 finishing returns to the stories", (await page.locator("[data-story]").count()) >= 6);
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByRole("button", { name: /Plan our week/ }).click();
+  await page.selectOption("#luma-week-grade", "2-3");
+  await page.selectOption("#luma-week-min", "5");
+  await page.getByRole("button", { name: "Make our week" }).click();
+  check("J30 the week has five days", (await page.locator(".luma-week-day").count()) === 5);
+  const [dl] = await Promise.all([
+    page.waitForEvent("download", { timeout: 5000 }).catch(() => null),
+    page.getByRole("button", { name: "Add to my calendar" }).click(),
+  ]);
+  check("J30 the calendar file downloads", dl?.suggestedFilename() === "luma-family-week.ics");
+  await page.getByRole("button", { name: "Change" }).click();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByRole("button", { name: /Understand a score report/ }).click();
+  await page.selectOption("#luma-rep-listening", "4.2");
+  await page.selectOption("#luma-rep-speaking", "2.1");
+  await page.selectOption("#luma-rep-overall", "3.4");
+  await page.getByRole("button", { name: "Explain my report" }).click();
+  check("J30 the report explains each number", (await page.locator(".luma-rep-row").count()) === 2);
+  check(
+    "J30 the report names the area to grow",
+    /Area to grow this year: Speaking/.test(await page.locator(".luma-stage").textContent()),
+  );
+  check(
+    "J30 the report numbers are not saved",
+    !/4\.2|2\.1|3\.4/.test(
+      JSON.stringify(await page.evaluate(() => ({ ...localStorage, ...sessionStorage }))),
+    ),
+  );
+  await page.getByRole("button", { name: "Open my meeting card" }).click();
+  check(
+    "J30 the report leads to the meeting card",
+    (await page.locator(".luma-meet-pick").count()) === 1,
+  );
+});
 for (const path of ["/access-guide/families/", "/access-guide/families/luma/"]) {
   await session(`axe ${path}`, { bypassCSP: true }, async (page) => {
     await page.goto(`${base}${path}`);
@@ -1151,6 +1202,21 @@ for (const path of ["/access-guide/families/", "/access-guide/families/luma/"]) 
     await page.getByRole("button", { name: /My meeting card/ }).click();
     await page.click('.luma-meet-q[data-q="help-home"]');
     await run(" meeting");
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await page.getByRole("button", { name: /Read Together/ }).click();
+    await page.click('[data-story="read-two-maps"]');
+    await run(" read together");
+    await page.getByRole("button", { name: "All stories" }).click();
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await page.getByRole("button", { name: /Plan our week/ }).click();
+    await page.getByRole("button", { name: "Make our week" }).click();
+    await run(" week");
+    await page.getByRole("button", { name: "Change" }).click();
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await page.getByRole("button", { name: /Understand a score report/ }).click();
+    await page.selectOption("#luma-rep-reading", "3.5");
+    await page.getByRole("button", { name: "Explain my report" }).click();
+    await run(" report");
     if (path.endsWith("/luma/"))
       await page.screenshot({ path: join(OUT, "luma-page.png"), fullPage: true });
   });

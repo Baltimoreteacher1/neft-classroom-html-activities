@@ -70,6 +70,9 @@ export function actionLabel(a, l, lang) {
   if (a.type === "letter") return l === "es" ? "Leer una carta de la escuela" : "Read a school letter";
   if (a.type === "meeting") return l === "es" ? "Mi tarjeta para la reunión" : "My meeting card";
   if (a.type === "phrasebook") return l === "es" ? "Frases para la escuela" : "School phrasebook";
+  if (a.type === "read") return l === "es" ? "Leer juntos un cuento" : "Read a story together";
+  if (a.type === "report") return l === "es" ? "Entender un reporte de puntajes" : "Understand a score report";
+  if (a.type === "week") return l === "es" ? "Planear nuestra semana" : "Plan our week";
   if (a.type === "ask") return pick(intent(a.intent)?.label, l);
   return "";
 }

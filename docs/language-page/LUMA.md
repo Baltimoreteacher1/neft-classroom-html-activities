@@ -15,6 +15,9 @@ Luma is the family guide on thelanguagepage.com. Families meet it in a welcome c
 | Lessons ("Canvas")                 | `canvas.js`, `lessons.js` (12 lessons), `canvas-art.js` (40 pictures)                                                            |
 | Adult English practice             | `studio.js`, `scenarios.js` (16 role plays: model, guided, feedback, revision, independent, transfer, phrase card)               |
 | Family coach                       | `together.js`, `activities.js` (32 activities, 3 to 15 minutes)                                                                  |
+| Read Together                      | `readalong.js`, `stories.js` (6 original stories in 3 grade bands; word-by-word highlight, tap a word for its meaning, optional "your turn" reading check that saves nothing) |
+| Score report helper                | `report.js`: the family copies the 1-6 numbers from a report; plain-language meaning per area, strongest and growth areas, home ideas, questions for the teacher. Numbers stay on screen: never saved, sent or given to a model |
+| Week planner                       | `week.js`: five short activities from the reviewed bank, varied goals, same all week, printable, downloadable as five calendar reminders (`.ics` made on the device) |
 | School messages                    | `school.js` (4 templates; copy or share, never sends)                                                                            |
 | Voice                              | `voice.js` (the browser's own speech; push to talk; nothing recorded)                                                            |
 | Explore Luma (hub)                 | `hub.js` (Explore, Library, Progress tabs), `journey.js` (progress, badges, today's idea, library search; pure, tested)            |

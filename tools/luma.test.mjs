@@ -767,3 +767,129 @@ test("letter: word practice has three meanings, one right, in varied places, the
   );
   assert.deepEqual(makeQuiz([]), []);
 });
+
+test("Read Together: stories are bilingual, glossary words appear in the text, reading checks are gentle", async () => {
+  const { STORIES, STORY_BANDS, compareReading, keyOf, wordsOf } = await import(
+    "../lp/assets/luma/stories.js"
+  );
+  const ids = new Set();
+  for (const s of STORIES) {
+    assert.ok(/^[a-z0-9-]+$/.test(s.id) && !ids.has(s.id), `${s.id}: id`);
+    ids.add(s.id);
+    assert.ok(STORY_BANDS.includes(s.band), `${s.id}: band`);
+    assert.ok(s.title.en && s.title.es, `${s.id}: title`);
+    assert.ok(
+      s.lines.length >= 4 && s.lines.every((x) => x.en && x.es),
+      `${s.id}: lines bilingual`,
+    );
+    const said = new Set(s.lines.flatMap((x) => wordsOf(x.en).map(keyOf)));
+    for (const [w, g] of Object.entries(s.words)) {
+      assert.ok(said.has(w), `${s.id}: glossary word "${w}" is in the story`);
+      assert.ok(g.en && g.es, `${s.id}: ${w} meaning`);
+    }
+    assert.ok(
+      s.talk.length >= 2 && s.talk.every((q) => q.en.includes("?") && q.es.includes("?")),
+      `${s.id}: talk`,
+    );
+  }
+  for (const b of STORY_BANDS)
+    assert.ok(STORIES.filter((s) => s.band === b).length >= 2, `band ${b}`);
+  const r = compareReading("Mia runs to the park.", "mia runs to park");
+  assert.equal(r.heard.size, 4);
+  assert.ok(r.score > 0.75 && r.score < 1);
+  assert.equal(compareReading("Mia runs.", "").score, 0);
+});
+
+test("score report helper: plain ranges, strongest and growth areas, home ideas, nothing kept", async () => {
+  const { explainReport, rangeOf, RANGES, HOME_TIPS, DOMAINS, activitiesFor, SCORE_STEPS } =
+    await import("../lp/assets/luma/report.js");
+  assert.deepEqual([1, 1.9, 2, 3.5, 4.4, 5, 6].map(rangeOf), [0, 0, 1, 2, 3, 4, 4]);
+  assert.equal(RANGES.length, 5);
+  assert.ok(RANGES.every((x) => x.en && x.es));
+  assert.equal(SCORE_STEPS[0], 1);
+  assert.equal(SCORE_STEPS.at(-1), 6);
+  for (const d of DOMAINS) {
+    assert.equal(HOME_TIPS[d.id].length, 3);
+    assert.ok(HOME_TIPS[d.id].every((x) => x.en && x.es));
+    for (const g of c.GRADES)
+      assert.ok(activitiesFor(d.goal, g).length >= 1, `${d.id} ${g}: an activity`);
+  }
+  const r = explainReport({
+    listening: 4.2,
+    speaking: 2.1,
+    reading: 3.3,
+    writing: 9,
+    overall: 3.4,
+    junk: 2,
+  });
+  assert.equal(r.rows.length, 3, "out-of-range and unknown values are dropped");
+  assert.equal(r.grow.domain.id, "speaking");
+  assert.equal(r.strongest.domain.id, "listening");
+  assert.equal(r.overall, 3.4);
+  const even = explainReport({ reading: 3, writing: 3 });
+  assert.equal(even.grow, null);
+  assert.equal(explainReport({}).rows.length, 0);
+  // The helper never stores scores: preferences have no field for them.
+  assert.equal(
+    Object.keys(c.sanitizePrefs({ listening: 4, scores: { a: 1 } })).some((x) =>
+      /score|listen/.test(x),
+    ),
+    false,
+  );
+  // A question about one child's own score offers the helper (the numbers stay with the family).
+  assert.equal(k.guardReply("what level is my son in reading")?.kind, "record");
+  const panel = readFileSync(new URL("../lp/assets/luma/panel.js", import.meta.url), "utf8");
+  assert.match(panel, /kind === "record"\s*\?\s*\[\{ type: "report" \}/);
+});
+
+test("Plan our week: five varied, fitting, distinct activities; stable within a week; a valid calendar file", async () => {
+  const { planWeek, weekIcs, weekNumber, planMonday, WEEK_MINUTES } = await import(
+    "../lp/assets/luma/week.js"
+  );
+  for (const grade of ["", ...c.GRADES])
+    for (const minutes of WEEK_MINUTES)
+      for (const week of [0, 1, 7]) {
+        const plan = planWeek({ grade, minutes, week });
+        assert.equal(plan.length, 5, `${grade} ${minutes} ${week}: five days`);
+        assert.equal(new Set(plan.map((a) => a.id)).size, 5, "no repeats");
+        assert.ok(new Set(plan.map((a) => a.goal)).size >= 3, `${grade} ${minutes}: varied goals`);
+        if (grade)
+          assert.ok(
+            plan.every((a) => a.grades.includes(grade)),
+            "fits the grade",
+          );
+      }
+  assert.notDeepEqual(
+    planWeek({ grade: "2-3", minutes: 15, week: 0 }).map((a) => a.id),
+    planWeek({ grade: "2-3", minutes: 15, week: 1 }).map((a) => a.id),
+    "the plan changes from week to week",
+  );
+  assert.equal(
+    weekNumber(new Date(2026, 11, 7)),
+    weekNumber(new Date(2026, 11, 11)),
+    "Mon and Fri share a plan",
+  );
+  assert.equal(planMonday(new Date(2026, 11, 9)).getDate(), 7, "Wednesday plans from Monday");
+  assert.equal(planMonday(new Date(2026, 11, 12)).getDate(), 14, "Saturday plans next week");
+  const ics = weekIcs(planWeek({ grade: "4-5", minutes: 10 }), {
+    time: "18:30",
+    now: new Date(2026, 11, 9),
+  });
+  assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 5);
+  assert.match(ics, /DTSTART:20261207T183000/);
+  assert.match(ics, /DTSTART:20261211T183000/);
+  assert.ok(ics.split("\r\n").every((line) => line.length <= 200));
+});
+
+test("Read Together, the score helper and the week planner are reachable from Luma", async () => {
+  const { actionLabel } = await import("../lp/assets/luma/settings.js");
+  for (const type of ["read", "report", "week"]) {
+    assert.deepEqual(c.validateAction({ type }), { type });
+    assert.ok(actionLabel({ type }, "en", "en") && actionLabel({ type }, "es", "es"));
+  }
+  assert.ok(k.INTENTS.find((i) => i.id === "scores").actions.some((a) => a.type === "report"));
+  assert.ok(k.INTENTS.find((i) => i.id === "help-child").actions.some((a) => a.type === "read"));
+  const hub = readFileSync(new URL("../lp/assets/luma/hub.js", import.meta.url), "utf8");
+  for (const type of ["read", "week", "report"])
+    assert.ok(hub.includes(`ctx.open({ type: "${type}" }`), `hub: ${type}`);
+});

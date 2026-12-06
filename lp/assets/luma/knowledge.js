@@ -104,6 +104,7 @@ export const INTENTS = [
       es: "Los puntajes van del 1 al 6. Un número más alto significa más inglés para la escuela. En Maryland, un estudiante con un puntaje general de 4.5 o más puede salir de los servicios para estudiantes de inglés. Yo no puedo decirle el puntaje de su hijo o hija ni qué significa para él o ella: el maestro sí puede.",
     },
     actions: [
+      { type: "report" },
       { type: "go", route: "/access-guide/scores/" },
       { type: "studio", scenario: "progress-talk" },
     ],
@@ -166,6 +167,8 @@ export const INTENTS = [
     },
     actions: [
       { type: "together" },
+      { type: "read" },
+      { type: "week" },
       { type: "go", route: "/access-practice-lab/family-start" },
       { type: "go", route: "/math/fluency-lab/family/" },
     ],
@@ -181,7 +184,7 @@ export const INTENTS = [
       en: "Five minutes is enough. Let's find one activity that fits your time and needs nothing you don't have.",
       es: "Cinco minutos son suficientes. Busquemos una actividad para su tiempo que no necesite nada que usted no tenga.",
     },
-    actions: [{ type: "together" }],
+    actions: [{ type: "together" }, { type: "week" }, { type: "read" }],
     follow: ["help-child"],
   },
   {

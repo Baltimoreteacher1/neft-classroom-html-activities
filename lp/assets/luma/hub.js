@@ -47,6 +47,21 @@ const T = {
     en: "Questions for the teacher, ready to show.",
     es: "Preguntas para el maestro, listas para mostrar.",
   },
+  read: { en: "Read Together", es: "Leer juntos" },
+  readSub: {
+    en: "Stories that light up word by word as Luma reads.",
+    es: "Cuentos que se iluminan palabra por palabra mientras Luma lee.",
+  },
+  report: { en: "Understand a score report", es: "Entender un reporte de puntajes" },
+  reportSub: {
+    en: "Plain words for each number, and what to do at home.",
+    es: "Palabras sencillas para cada número, y qué hacer en casa.",
+  },
+  week: { en: "Plan our week", es: "Planear nuestra semana" },
+  weekSub: {
+    en: "Five short activities, printed or in your calendar.",
+    es: "Cinco actividades cortas, impresas o en su calendario.",
+  },
   tour: { en: "Tour the site", es: "Recorrer el sitio" },
   tourSub: { en: "Luma shows you where things are.", es: "Luma le muestra dónde están las cosas." },
   progSub: { en: "Badges for what you do together.", es: "Insignias por lo que hacen juntos." },
@@ -247,6 +262,9 @@ export function openHub(ctx, view = {}) {
         card("sun", txt("coach", l), txt("coachSub", l), () =>
           ctx.open({ type: "together" }, from()),
         ),
+        card("book", txt("read", l), txt("readSub", l), () => ctx.open({ type: "read" }, from()), ".is-new"),
+        card("calendar", txt("week", l), txt("weekSub", l), () => ctx.open({ type: "week" }, from()), ".is-new"),
+        card("star", txt("report", l), txt("reportSub", l), () => ctx.open({ type: "report" }, from()), ".is-new"),
         card("chat", txt("phrases", l), txt("phrasesSub", l), () => ctx.open({ type: "phrasebook" }, from())),
         card("letter", txt("letter", l), txt("letterSub", l), () =>
           ctx.open({ type: "letter" }, from()),
