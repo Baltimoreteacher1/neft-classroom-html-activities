@@ -21,6 +21,8 @@ const isTest = (f) => /\.(test|spec)\.(m?js|cjs|ts)$/.test(f);
 export const RUNTIME_URL_IMPORTS = {
   "src/studio-video-mount.js": 'const PLAYER = "/assets/studio-video/studio-video.js"',
   "src/platform/vendor-loader.js": "entry.modulePath from OSS_VENDOR_REGISTRY (/assets/vendor/...)",
+  "src/views/home-pathfinder.js":
+    "/lp/assets/pathfinder.js?v=<hash from /lp/assets/pathfinder-data.json>",
 };
 
 /** Walk an ESTree without descending into `parent` links. */

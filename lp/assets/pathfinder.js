@@ -21,7 +21,8 @@ let luma = null;
 function openLuma(start, opener) {
   luma ||= import("/lp/assets/luma/luma.js").catch(() => null);
   return luma.then((m) => {
-    if (m) return m.askLuma({ start, opener });
+    if (m?.askLuma) return m.askLuma({ start, opener });
+    if (m?.showLuma) return m.showLuma(); // an older cached luma.js: open Luma without the topic
     location.href = "/access-guide/families/luma/"; // Luma could not load here: its own page still works
   });
 }

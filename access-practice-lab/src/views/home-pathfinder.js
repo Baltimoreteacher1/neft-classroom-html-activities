@@ -53,12 +53,12 @@ export function pathfinderHostHTML(I) {
   </section>`;
 }
 
-function ensureCss() {
+function ensureCss(v = "") {
   if (document.querySelector(`link[href^="${ASSETS}/pathfinder.css"]`)) return Promise.resolve();
   return new Promise((resolve) => {
     const link = Object.assign(document.createElement("link"), {
       rel: "stylesheet",
-      href: `${ASSETS}/pathfinder.css`,
+      href: `${ASSETS}/pathfinder.css?v=${v}`,
     });
     link.addEventListener("load", resolve, { once: true });
     link.addEventListener("error", resolve, { once: true });
@@ -77,15 +77,13 @@ export async function mountPathfinders(root, ctx) {
   const host = root.querySelector("[data-lab-pathfinder]");
   if (!host) return;
   try {
-    const [trees, chart] = await Promise.all([
-      fetch(`${ASSETS}/pathfinder-data.json`, { cache: "no-cache" }).then((r) => {
-        if (!r.ok) throw new Error(`pathfinder-data ${r.status}`);
-        return r.json();
-      }),
-      // A literal absolute specifier: the lab bundler keeps it external (tools/lib/access-js-plugin.mjs).
-      import("/lp/assets/pathfinder.js"),
-      ensureCss(),
-    ]);
+    const res = await fetch(`${ASSETS}/pathfinder-data.json`, { cache: "no-cache" });
+    if (!res.ok) throw new Error(`pathfinder-data ${res.status}`);
+    const trees = await res.json();
+    // The script and styles are cached for hours and the tree is not, so the tree names their versions.
+    // A runtime URL the lab bundler leaves alone (RUNTIME_URL_IMPORTS in tools/lib/access-js-plugin.mjs).
+    const script = `${ASSETS}/pathfinder.js?v=${trees.v?.js || ""}`;
+    const [chart] = await Promise.all([import(script), ensureCss(trees.v?.css)]);
     pathfinder = chart;
     if (!host.isConnected) return;
     const lang = () => (ctx.prefs?.lang === "es" ? "es" : "en");

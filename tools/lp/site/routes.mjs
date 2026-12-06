@@ -182,7 +182,7 @@ export function renderAll(data, assets) {
     navKey: "",
     hero: homeHero(),
     body: home(data, assets),
-    scripts: ["/lp/assets/pathfinder.js"],
+    scripts: [`/lp/assets/pathfinder.js?v=${assets.pathfinderJs}`],
     jsonld: {
       "@context": "https://schema.org",
       "@type": "WebSite",
