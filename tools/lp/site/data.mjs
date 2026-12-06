@@ -5,6 +5,7 @@ import { importedStrings } from "../../lib/language-catalog.mjs";
 import { liveLanguages, loadRegistry } from "../../lib/language-registry.mjs";
 import { CLUSTERS, DOMAINS } from "./util.mjs";
 import { loadTermPictures } from "./words.mjs";
+import { pathfinderStrings } from "./pathfinder.mjs";
 
 const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 
@@ -34,6 +35,7 @@ export function mergeImportedUi(strings, code, imported) {
 export function loadData(root) {
   const base = path.join(root, "tools/lp/data");
   const i18n = readJson(path.join(base, "i18n.json"));
+  Object.assign(i18n.strings, pathfinderStrings()); // the homepage flow charts keep their words in pathfinder.mjs
   const languages = liveLanguages(loadRegistry(root));
   for (const l of languages)
     mergeImportedUi(i18n.strings, l.code, importedStrings(root, l.code, "ui"));
