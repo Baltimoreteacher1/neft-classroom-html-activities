@@ -71,6 +71,8 @@ export const pick = (t, lang) => (t && (t[lang] || t.en)) || "";
  *   read      { type }                        open Read Together (read-along stories)
  *   report    { type }                        open the score report helper (numbers stay on screen)
  *   week      { type }                        open the family week planner
+ *   homework  { type }                        open the homework directions helper (explains, never answers)
+ *   talk      { type }                        open Talk Time conversation cards
  *   ask       { type, intent }                answer a known intent
  */
 export const ACTION_TYPES = Object.freeze([
@@ -86,6 +88,8 @@ export const ACTION_TYPES = Object.freeze([
   "read",
   "report",
   "week",
+  "homework",
+  "talk",
   "ask",
 ]);
 

@@ -73,6 +73,8 @@ export function actionLabel(a, l, lang) {
   if (a.type === "read") return l === "es" ? "Leer juntos un cuento" : "Read a story together";
   if (a.type === "report") return l === "es" ? "Entender un reporte de puntajes" : "Understand a score report";
   if (a.type === "week") return l === "es" ? "Planear nuestra semana" : "Plan our week";
+  if (a.type === "homework") return l === "es" ? "Entender la tarea" : "Understand the homework";
+  if (a.type === "talk") return l === "es" ? "Hora de hablar" : "Talk Time";
   if (a.type === "ask") return pick(intent(a.intent)?.label, l);
   return "";
 }

@@ -17,6 +17,8 @@ Luma is the family guide on thelanguagepage.com. Families meet it in a welcome c
 | Family coach                       | `together.js`, `activities.js` (32 activities, 3 to 15 minutes)                                                                  |
 | Read Together                      | `readalong.js`, `stories.js` (6 original stories in 3 grade bands; word-by-word highlight, tap a word for its meaning, optional "your turn" reading check that saves nothing) |
 | Score report helper                | `report.js`: the family copies the 1-6 numbers from a report; plain-language meaning per area, strongest and growth areas, home ideas, questions for the teacher. Numbers stay on screen: never saved, sent or given to a model |
+| Homework helper                    | `homework.js`: 28 direction words ("compare", "justify", "estimate", "show your work"...) marked in pasted homework directions, each with a plain meaning, what to do and an English sentence starter. Explains; never answers. Text stays on the device, unsaved |
+| Talk Time                          | `talk.js`: 24 bilingual conversation cards in 4 themes, shuffled on the device, with a follow-up question and an English starter; answers in any language |
 | Week planner                       | `week.js`: five short activities from the reviewed bank, varied goals, same all week, printable, downloadable as five calendar reminders (`.ics` made on the device) |
 | School messages                    | `school.js` (4 templates; copy or share, never sends)                                                                            |
 | Voice                              | `voice.js` (the browser's own speech; push to talk; nothing recorded)                                                            |

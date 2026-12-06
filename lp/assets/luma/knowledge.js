@@ -136,7 +136,7 @@ export const INTENTS = [
       en: 'Keep talking with your child in your home language every day. Strong home language helps English grow. Stories, cooking, questions like "why?" and "how?" all count. Mixing languages is normal and fine.',
       es: 'Siga hablando con su hijo o hija en su idioma todos los días. Un idioma fuerte en casa ayuda a crecer el inglés. Los cuentos, cocinar juntos y preguntas como "¿por qué?" y "¿cómo?" cuentan. Mezclar idiomas es normal y está bien.',
     },
-    actions: [{ type: "together" }, { type: "canvas", lesson: "cognates" }],
+    actions: [{ type: "together" }, { type: "talk" }, { type: "canvas", lesson: "cognates" }],
     sources: ["families"],
     follow: ["five-minutes", "language-grows"],
   },
@@ -167,6 +167,7 @@ export const INTENTS = [
     },
     actions: [
       { type: "together" },
+      { type: "homework" },
       { type: "read" },
       { type: "week" },
       { type: "go", route: "/access-practice-lab/family-start" },
@@ -184,7 +185,7 @@ export const INTENTS = [
       en: "Five minutes is enough. Let's find one activity that fits your time and needs nothing you don't have.",
       es: "Cinco minutos son suficientes. Busquemos una actividad para su tiempo que no necesite nada que usted no tenga.",
     },
-    actions: [{ type: "together" }, { type: "week" }, { type: "read" }],
+    actions: [{ type: "together" }, { type: "talk" }, { type: "week" }, { type: "read" }],
     follow: ["help-child"],
   },
   {

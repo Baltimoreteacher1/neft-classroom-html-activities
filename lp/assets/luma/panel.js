@@ -43,6 +43,8 @@ import { acceptDrops } from "./upload.js";
 import { openPhrasebook } from "./phrasebook.js";
 import { openReadAlong } from "./readalong.js";
 import { openReport } from "./report.js";
+import { openHomework } from "./homework.js";
+import { openTalk } from "./talk.js";
 import { openWeek } from "./week.js";
 import { openSchool } from "./school.js";
 import { playScenario, SCENARIO_IDS, scenarioMenu } from "./studio.js";
@@ -290,6 +292,8 @@ function createPanel({ full = false, host = null } = {}) {
     "read",
     "report",
     "week",
+    "homework",
+    "talk",
   ]);
   function ctx() {
     return {
@@ -339,6 +343,8 @@ function createPanel({ full = false, host = null } = {}) {
     else if (a.type === "read") state.module = openReadAlong(ctx(), { story: a.story });
     else if (a.type === "report") state.module = openReport(ctx());
     else if (a.type === "week") state.module = openWeek(ctx());
+    else if (a.type === "homework") state.module = openHomework(ctx());
+    else if (a.type === "talk") state.module = openTalk(ctx());
   }
   function closeModule() {
     state.module?.stop?.();

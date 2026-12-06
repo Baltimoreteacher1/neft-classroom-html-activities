@@ -57,6 +57,16 @@ const T = {
     en: "Plain words for each number, and what to do at home.",
     es: "Palabras sencillas para cada número, y qué hacer en casa.",
   },
+  homework: { en: "Homework helper", es: "Ayuda con la tarea" },
+  homeworkSub: {
+    en: "What 'compare', 'justify' or 'estimate' asks your child to do.",
+    es: "Qué le piden 'comparar', 'justificar' o 'estimar' a su hijo o hija.",
+  },
+  talk: { en: "Talk Time", es: "Hora de hablar" },
+  talkSub: {
+    en: "Question cards for dinner or the car, any language.",
+    es: "Tarjetas con preguntas para la cena o el carro, en cualquier idioma.",
+  },
   week: { en: "Plan our week", es: "Planear nuestra semana" },
   weekSub: {
     en: "Five short activities, printed or in your calendar.",
@@ -262,6 +272,8 @@ export function openHub(ctx, view = {}) {
         card("sun", txt("coach", l), txt("coachSub", l), () =>
           ctx.open({ type: "together" }, from()),
         ),
+        card("book", txt("homework", l), txt("homeworkSub", l), () => ctx.open({ type: "homework" }, from()), ".is-new"),
+        card("chat", txt("talk", l), txt("talkSub", l), () => ctx.open({ type: "talk" }, from()), ".is-new"),
         card("book", txt("read", l), txt("readSub", l), () => ctx.open({ type: "read" }, from()), ".is-new"),
         card("calendar", txt("week", l), txt("weekSub", l), () => ctx.open({ type: "week" }, from()), ".is-new"),
         card("star", txt("report", l), txt("reportSub", l), () => ctx.open({ type: "report" }, from()), ".is-new"),

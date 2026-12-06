@@ -605,8 +605,8 @@ await session("J18-explore-hub", {}, async (page) => {
     (await page.locator(".luma-today-act strong, .luma-today-phrase strong").count()) === 2,
   );
   check(
-    "J18 fourteen things to do",
-    (await page.locator(".luma-cards .luma-card-btn").count()) === 14,
+    "J18 sixteen things to do",
+    (await page.locator(".luma-cards .luma-card-btn").count()) === 16,
   );
   await page.screenshot({ path: join(OUT, "j18-hub.png") });
   // Keyboard: arrows move between tabs.
@@ -1164,6 +1164,34 @@ await session("J30-new-tools", {}, async (page) => {
     (await page.locator(".luma-meet-pick").count()) === 1,
   );
 });
+/* J31: the homework helper explains directions; Talk Time deals cards */
+await session("J31-homework-talk", {}, async (page) => {
+  await open(page);
+  await openPanel(page);
+  await openHub(page);
+  await page.getByRole("button", { name: /Homework helper/ }).click();
+  await page.fill("#luma-hw-text", "Compare the two stories. Show your work.");
+  await page.getByRole("button", { name: "Explain the directions" }).click();
+  check("J31 direction words are marked", (await page.locator(".luma-hw-mark").count()) === 2);
+  check("J31 each word is explained", (await page.locator(".luma-hw-item").count()) === 2);
+  check(
+    "J31 the homework text is not saved",
+    !/Compare the two/.test(
+      JSON.stringify(await page.evaluate(() => ({ ...localStorage, ...sessionStorage }))),
+    ),
+  );
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByRole("button", { name: /Talk Time/ }).click();
+  await page.click('[data-theme="feel"]');
+  const first = await page.locator(".luma-talk-card").getAttribute("data-card");
+  await page.getByRole("button", { name: "Next question" }).click();
+  const second = await page.locator(".luma-talk-card").getAttribute("data-card");
+  check("J31 Talk Time deals a new card", first && second && first !== second);
+  check(
+    "J31 the question gets focus",
+    await page.evaluate(() => document.activeElement?.classList.contains("luma-talk-q")),
+  );
+});
 for (const path of ["/access-guide/families/", "/access-guide/families/luma/"]) {
   await session(`axe ${path}`, { bypassCSP: true }, async (page) => {
     await page.goto(`${base}${path}`);
@@ -1217,6 +1245,15 @@ for (const path of ["/access-guide/families/", "/access-guide/families/luma/"]) 
     await page.selectOption("#luma-rep-reading", "3.5");
     await page.getByRole("button", { name: "Explain my report" }).click();
     await run(" report");
+    await page.getByRole("button", { name: "Change the numbers" }).click();
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await page.getByRole("button", { name: /Homework helper/ }).click();
+    await page.getByRole("button", { name: "Try an example" }).click();
+    await run(" homework");
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await page.getByRole("button", { name: /Talk Time/ }).click();
+    await page.click('[data-theme="day"]');
+    await run(" talk");
     if (path.endsWith("/luma/"))
       await page.screenshot({ path: join(OUT, "luma-page.png"), fullPage: true });
   });

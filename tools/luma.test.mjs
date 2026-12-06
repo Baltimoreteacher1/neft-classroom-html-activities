@@ -893,3 +893,71 @@ test("Read Together, the score helper and the week planner are reachable from Lu
   for (const type of ["read", "week", "report"])
     assert.ok(hub.includes(`ctx.open({ type: "${type}" }`), `hub: ${type}`);
 });
+
+test("homework helper: finds direction words (longest phrase wins), explains in two languages, never answers", async () => {
+  const { DIRECTIONS, findDirections, directionsIn, SAMPLE, HOMEWORK_MAX } = await import(
+    "../lp/assets/luma/homework.js"
+  );
+  const ids = new Set();
+  for (const d of DIRECTIONS) {
+    assert.ok(/^[a-z-]+$/.test(d.id) && !ids.has(d.id), d.id);
+    ids.add(d.id);
+    assert.ok(d.forms.length && d.forms.every((f) => f === f.toLowerCase()), `${d.id}: forms`);
+    assert.ok(d.en && d.es && d.do.en && d.do.es && d.start, `${d.id}: bilingual`);
+  }
+  const forms = DIRECTIONS.flatMap((d) => d.forms);
+  assert.equal(new Set(forms).size, forms.length, "each form belongs to one direction");
+  assert.deepEqual(
+    directionsIn(SAMPLE).map((d) => d.id),
+    ["compare", "evidence", "estimate", "show-work"],
+  );
+  const m = findDirections("Find text evidence for each part.");
+  assert.equal(m.length, 1, "the longest phrase is one mark");
+  assert.equal(m[0].d.id, "evidence");
+  assert.equal(
+    directionsIn("Write your name and the date.").length,
+    0,
+    "everyday words are not directions",
+  );
+  assert.equal(directionsIn("").length, 0);
+  assert.ok(HOMEWORK_MAX >= 1000);
+  // It explains directions; it has no code path that solves or answers.
+  const src = readFileSync(new URL("../lp/assets/luma/homework.js", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /fetch\(|localStorage|sessionStorage|\/api\//);
+});
+
+test("Talk Time: bilingual cards in every theme; the deck is a full shuffle with no repeats", async () => {
+  const { TALK_CARDS, TALK_THEMES, deck } = await import("../lp/assets/luma/talk.js");
+  const ids = new Set(TALK_CARDS.map((c) => c.id));
+  assert.equal(ids.size, TALK_CARDS.length);
+  for (const c of TALK_CARDS) {
+    assert.ok(c.q.en && c.q.es && c.more.en && c.more.es && c.start, c.id);
+    assert.ok(
+      TALK_THEMES.some((th) => th.id === c.theme),
+      `${c.id}: theme`,
+    );
+  }
+  for (const th of TALK_THEMES)
+    assert.ok(TALK_CARDS.filter((c) => c.theme === th.id).length >= 5, th.id);
+  let seed = 7;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const all = deck("", rand);
+  assert.equal(all.length, TALK_CARDS.length);
+  assert.equal(new Set(all.map((c) => c.id)).size, TALK_CARDS.length);
+  assert.ok(deck("feel", rand).every((c) => c.theme === "feel"));
+});
+
+test("the homework helper and Talk Time are reachable from Luma", async () => {
+  const { actionLabel } = await import("../lp/assets/luma/settings.js");
+  for (const type of ["homework", "talk"]) {
+    assert.deepEqual(c.validateAction({ type }), { type });
+    assert.ok(actionLabel({ type }, "en", "en") && actionLabel({ type }, "es", "es"));
+  }
+  assert.ok(
+    k.INTENTS.find((i) => i.id === "help-child").actions.some((a) => a.type === "homework"),
+  );
+  assert.ok(k.INTENTS.find((i) => i.id === "home-language").actions.some((a) => a.type === "talk"));
+  const sw = readFileSync(new URL("../lp/sw.js", import.meta.url), "utf8");
+  for (const f of ["homework", "talk", "readalong", "stories", "report", "week"])
+    assert.ok(sw.includes(`/lp/assets/luma/${f}.js`), `offline: ${f}`);
+});
