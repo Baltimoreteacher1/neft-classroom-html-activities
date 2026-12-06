@@ -49,7 +49,7 @@
   const isEs = () => document.body.classList.contains("show-es");
   const bi = (/** @type {string} */ en, /** @type {string} */ es) =>
     `<span class="t-en">${en}</span><span class="t-es" lang="es">${es}</span>`;
-  const calm = () =>
+  const _calm = () =>
     document.documentElement.dataset.comfortCalm === "on" ||
     !!matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   /** Run fn at most once per frame. */

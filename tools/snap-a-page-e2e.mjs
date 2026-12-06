@@ -111,7 +111,7 @@ const score = (text) => {
 };
 
 const box = () => page.locator("[data-sp-text]");
-const status = () => page.locator("[data-sp-status]");
+const _status = () => page.locator("[data-sp-status]");
 const file = (name, mimeType, buffer) => ({ name, mimeType, buffer });
 const pick = (f) => page.locator("[data-sp-file]").nth(1).setInputFiles(f);
 

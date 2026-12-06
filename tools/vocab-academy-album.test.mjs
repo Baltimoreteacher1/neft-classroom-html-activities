@@ -22,7 +22,7 @@ globalThis.localStorage = new Proxy(
   {
     get: (t, k) => (k in t ? t[k] : mem.get(k)),
     ownKeys: () => [...mem.keys()],
-    getOwnPropertyDescriptor: (t, k) =>
+    getOwnPropertyDescriptor: (_t, k) =>
       mem.has(k) ? { value: mem.get(k), enumerable: true, configurable: true } : undefined,
     has: (t, k) => k in t || mem.has(k),
   },

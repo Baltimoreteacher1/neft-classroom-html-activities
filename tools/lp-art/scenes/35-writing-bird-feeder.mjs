@@ -81,7 +81,7 @@ const p2 = (x, y, w, h) =>
   rrect(x + 22, y + 330, 40, 26, 4, "#e9dfc8") +
   ellipse(x + 42, y + 330, 20, 5, "#c79a5a");
 
-const p3 = (x, y, w, h) =>
+const p3 = (x, y, w, _h) =>
   sky(640, 400) +
   ground(640, y + 330, 80, "grass", { seed: 2 }) +
   tree(x + 30, y + 400, 2.6, { seed: 8 }) +

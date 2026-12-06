@@ -36,7 +36,7 @@ const index = JSON.parse(
   readFileSync(new URL("access-practice-lab/content/index.json", ROOT), "utf8"),
 );
 const D = await import(`${LAB}/intro/tour-k1-data.js`);
-const view = await import(`${LAB}/intro/tour-k1.js`);
+const _view = await import(`${LAB}/intro/tour-k1.js`);
 const start = await import(`${LAB}/intro/start.js`);
 const { k1QuickrefPdf, quickrefRows } = await import(`${LAB}/intro/tour-k1-quickref.js`);
 const { PAGES } = await import(`${LAB}/early/pages.js`);

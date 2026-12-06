@@ -330,7 +330,7 @@ function fracText(n, d, mixed = true) {
   if (mixed && n > d) return `${Math.floor(n / d)} ${n % d}/${d}`;
   return `${n}/${d}`;
 }
-const setMinus = (n) => (n < 0 ? `−${Math.abs(n)}` : String(n));
+const _setMinus = (n) => (n < 0 ? `−${Math.abs(n)}` : String(n));
 const WORDS = [
   "dogs",
   "cats",
@@ -1282,7 +1282,7 @@ K.boxplot = {
   info: (s) => ({
     mention: ["min", "q1", "median", "q3", "max"]
       .map((k) => String(s[k]))
-      .filter((_, i, a) => true && a),
+      .filter((_, _i, a) => true && a),
     extra: (r) => {
       const keys = ["min", "q1", "median", "q3", "max"];
       const v = keys.map((k) => Number(s[k]));

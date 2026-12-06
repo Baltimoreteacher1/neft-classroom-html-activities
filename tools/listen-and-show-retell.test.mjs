@@ -46,7 +46,7 @@ test("flag OFF: finishing the last item calls kit.finish directly, no retell lad
   const ctx = makeCtx({ items: ITEMS });
   ctx.root = root;
   mount(root, ctx);
-  const choiceBtn = root.querySelector("[data-choice]") || root.querySelectorAll("button")[0];
+  const _choiceBtn = root.querySelector("[data-choice]") || root.querySelectorAll("button")[0];
   // Listening gate requires "heard" first; simulate the Listen button, then the choice.
   const listenBtn = [...root.querySelectorAll("button")].find((b) => /listen/i.test(b.textContent));
   listenBtn?.click();

@@ -451,7 +451,7 @@ for item in manifest["pptx"]:
 json.dump(out, sys.stdout)
 `;
 
-function summarize(resource, key) {
+function _summarize(resource, _key) {
   const ex = expectations(resource);
   return ex;
 }

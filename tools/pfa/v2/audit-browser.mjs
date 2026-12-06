@@ -133,7 +133,7 @@ const hub = {
   domNodes: await wp.evaluate(() => document.getElementsByTagName("*").length),
 };
 await wctx.close();
-for (const id of ["family-hub"]) {
+for (const _id of ["family-hub"]) {
   const r = await (await fetch(`${server.url}/practice-hub/family/`)).text();
   hub.familyHubGzip = gzipSync(Buffer.from(r)).length;
 }

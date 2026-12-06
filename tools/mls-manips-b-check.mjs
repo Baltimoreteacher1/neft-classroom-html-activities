@@ -128,7 +128,7 @@ const must = (s, what = "number") => {
   return v;
 };
 /** Every number in a piece of text (fractions and decimals included). */
-const numbersIn = (text) =>
+const _numbersIn = (text) =>
   (
     String(text)
       .replace(/−/g, "-")
@@ -338,7 +338,7 @@ const rowTexts = (sum) =>
     k: Number(m[1]),
     cells: m[2].split(/, | and /).map((x) => x.trim()),
   }));
-const vals = (cells) => cells.map((c) => (c === "unknown" ? "unknown" : must(c)));
+const _vals = (cells) => cells.map((c) => (c === "unknown" ? "unknown" : must(c)));
 const cellEq = (cell, expected, what) => {
   if (expected === null) {
     if (cell !== "unknown") fail(`${what}: a hidden cell must read "unknown", got ${cell}`);
@@ -1894,7 +1894,7 @@ const WALK = {
       "18 of A gives scale factor 6 and 30 of B",
     );
   },
-  async tape(page, K) {
+  async tape(_page, K) {
     await K.select("kind", "ArrowDown", 2);
     await K.expect(/difference/, "the comparison tape shows the difference");
     await K.select("unknown", "ArrowDown", 1);
@@ -1944,7 +1944,7 @@ const WALK = {
       "an illegal one-sided move is refused",
     );
   },
-  async graphing(page, K) {
+  async graphing(_page, K) {
     await K.stepper("mn", "ArrowUp", 1);
     await K.expect(/Line 1: y = x \+ 1\./, "slope numerator 2 over 2 is slope 1");
     await K.toggle("two");
@@ -2007,7 +2007,7 @@ const WALK = {
     await K.select("plot", "ArrowDown", 1);
     await K.expect(/box plot/i, "box plot shown");
   },
-  async construction(page, K) {
+  async construction(_page, K) {
     await K.stepper("c", "ArrowUp", 4);
     await K.expect(/cannot build a triangle/, "3, 4, 7 cannot be built");
     await K.select("tool", "ArrowDown", 1);

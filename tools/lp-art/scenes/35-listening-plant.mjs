@@ -57,7 +57,7 @@ function soil() {
   s +=
     stroke(d, P.grassDark, 2) +
     stroke(
-      d.replace(/M([\d.]+)/g, (m, x) => `M${f(+x + 2.5)}`),
+      d.replace(/M([\d.]+)/g, (_m, x) => `M${f(+x + 2.5)}`),
       P.grassLight,
       1.6,
       'opacity=".8"',

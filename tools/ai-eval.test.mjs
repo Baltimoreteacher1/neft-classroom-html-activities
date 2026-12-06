@@ -347,7 +347,7 @@ test("a log record carries route, kind, byte counts, verdict and short codes, ne
 
 const stubFetch =
   (reply, seen = []) =>
-  async (url, init) => {
+  async (_url, init) => {
     seen.push(JSON.parse(init.body));
     return new Response(JSON.stringify({ content: [{ type: "text", text: reply }] }), {
       status: 200,

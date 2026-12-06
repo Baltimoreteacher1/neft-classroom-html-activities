@@ -571,7 +571,7 @@ test("Sentence Factory: choice stations report the item's error tag on a miss an
     "saved state is JSON-safe and resumable",
   );
   const quick = await gameRun("sentence-factory", "6-8");
-  quick.e.count = (full, q) => q;
+  quick.e.count = (_full, q) => q;
   assert.equal(quick.mod.init(quick.e).rounds.filter((r) => r.kind === "workbench").length, 1);
 });
 

@@ -259,7 +259,7 @@ test("recording never calls fetch, sendBeacon or XHR; the Blob stays in memory",
   const calls = [];
   const trap =
     (name) =>
-    (...a) => (calls.push(name), Promise.reject(new Error("network")));
+    (..._a) => (calls.push(name), Promise.reject(new Error("network")));
   globalThis.fetch = trap("fetch");
   dom.window.fetch = trap("window.fetch");
   dom.window.navigator.sendBeacon = trap("sendBeacon");

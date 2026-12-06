@@ -26,7 +26,7 @@ const ratiosSkill = mergeSkill(ratiosInv, ratiosRecord);
 // A family known to author `structure` natively, and one known not to (per mls/families/*.js
 // grep: g56.js populates it for "ratio"; gk.js populates it for none).
 const NATIVE_FAMILY = "ratio";
-const ADAPTER_FAMILY_CANDIDATES = ["countOn", "count", "compare10"]; // gk.js ids vary; resolved below
+const _ADAPTER_FAMILY_CANDIDATES = ["countOn", "count", "compare10"]; // gk.js ids vary; resolved below
 
 // -------------------------------------------------------------------------------------- regression
 test("situationFor is deterministic: 20 seeds reproduce byte-identical output on a second run", () => {

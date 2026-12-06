@@ -23,7 +23,7 @@ const { FAMILY_HANDOUT, familyBandFromGrades } = await import(
   "../access-practice-lab/src/intro/family-data.js"
 );
 const siteGuide = await import("../access-practice-lab/src/intro/site-guide.js");
-const intro = await import("../access-practice-lab/src/intro/state.js");
+const _intro = await import("../access-practice-lab/src/intro/state.js");
 const { toHtml } = await import("../access-practice-lab/src/util.js");
 
 const PRESENTER = /\/start\/present|presenter-notes/;

@@ -568,7 +568,7 @@ const clickText = async (C, text, scope = "#stage") => {
 };
 const UNIVERSAL = (C) =>
   `First I looked at ${C.info.term0} and ${C.info.targets[0] || C.info.term0}, then I used 2 and 3 because both are alike but different, so it works.`;
-const hasText = async (C, re) => re.test((await stage(C).textContent()) || "");
+const _hasText = async (C, re) => re.test((await stage(C).textContent()) || "");
 
 // ---- the six drivers
 const DRIVERS = {
@@ -775,7 +775,7 @@ const DRIVERS = {
       const id = await activeId(C);
       ran.push(id);
       const panel = C.page.locator(`#stage [data-mlea-stage="${id}"]`);
-      const writerStep = async (kindShort) => {
+      const writerStep = async (_kindShort) => {
         const area = panel.locator("textarea").last();
         await area.fill("Short.");
         await panel.locator("button").filter({ hasText: "Check my sentence" }).last().click();
@@ -874,7 +874,7 @@ const DRIVERS = {
               ? nums.flatMap((a) => nums.map((b) => [a, b]))
               : nums.flatMap((a) => nums.flatMap((b) => nums.map((c) => [a, b, c])));
         let done = false;
-        let wrongSeen = 0;
+        let _wrongSeen = 0;
         for (const perm of perms) {
           for (let j = 0; j < k; j++) await steppers.nth(j).fill(perm[j]);
           await panel.locator("button").filter({ hasText: "Check my picture" }).click();
@@ -883,7 +883,7 @@ const DRIVERS = {
             done = true;
             break;
           }
-          wrongSeen++;
+          _wrongSeen++;
           ok(
             /^Not yet\./.test(t.trim()) && t.length > 30,
             `${C.label} build: a wrong picture gave no specific note: ${t.slice(0, 80)}`,

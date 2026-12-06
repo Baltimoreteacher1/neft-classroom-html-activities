@@ -70,7 +70,7 @@ let distractorWithWhy = 0;
 const whyTexts = new Map();
 const hintTexts = new Map();
 let hintCount = 0;
-let problemsWithHints = 0;
+let _problemsWithHints = 0;
 let problemsWithoutHints = 0;
 const noHints = [];
 let explainNoFeedback = 0;
@@ -87,7 +87,7 @@ for (const id of lessons) {
       }
     }
     if (p.hints) {
-      problemsWithHints++;
+      _problemsWithHints++;
       for (const k of ["conceptual", "procedural"]) {
         const t = p.hints[k]?.en;
         if (t) {

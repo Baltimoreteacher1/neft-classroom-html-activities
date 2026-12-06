@@ -101,7 +101,7 @@ function keyIdea(text, textEs) {
 }
 
 /** The Explore prompts: the lesson's own when it has its own model, else the lab's. */
-const investigate = (L) => L.explore?.investigate || L.lab.investigate || [];
+const _investigate = (L) => L.explore?.investigate || L.lab.investigate || [];
 
 /** The first vocabulary entry is usually the lesson topic ("Display Data with Histograms"): Explore states it as the
  * idea, then lists the words. A one-word or lower-case first entry ("Integer", "vertex") is a word like the rest. */
@@ -197,7 +197,7 @@ function backgroundCard(L) {
 
 /** The start of Explore: what the student will do, in three steps, and the words they need. The model loads only after
  * "Start exploring", so the first screen is short. */
-function exploreStart(L) {
+function _exploreStart(L) {
   const parts = L.explore?.kind === "expression-parts";
   const plan = parts
     ? [

@@ -931,7 +931,7 @@
     let sBins = { var: [], num: [] };
     let sRemaining = [];
     let sFeedback = null;
-    let sSolved = false;
+    let _sSolved = false;
 
     function initSorter(idx = 0) {
       const rounds = SORTER_ROUNDS[diff];
@@ -940,7 +940,7 @@
       sBins = { var: [], num: [] };
       sRemaining = rounds[sIdx].tiles.map((t, i) => ({ ...t, id: i }));
       sFeedback = null;
-      sSolved = false;
+      _sSolved = false;
     }
 
     // Game 4 state: Build-a-Twin
@@ -1237,7 +1237,7 @@
         const pick = Number(btn.dataset.schoice);
         const r = SORTER_ROUNDS[diff][sIdx];
         if (pick === r.ans) {
-          sSolved = true;
+          _sSolved = true;
           sFeedback = {
             ok: true,
             en: `Nice! ${r.expr} simplifies to ${r.choices[r.ans]}.`,

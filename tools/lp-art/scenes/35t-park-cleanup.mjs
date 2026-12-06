@@ -91,7 +91,7 @@ export default {
   draw: () => {
     const gJ = joints(64, 368, 146, girl);
     const bJ = joints(176, 374, 146, boy);
-    const aJ = joints(296, 372, 136, planterA);
+    const _aJ = joints(296, 372, 136, planterA);
     const cJ = joints(414, 376, 132, planterB);
     const mJ = joints(508, 386, 172, man);
     const [bx, by] = bJ.hand;

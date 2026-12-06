@@ -3,9 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { importedStrings } from "../../lib/language-catalog.mjs";
 import { liveLanguages, loadRegistry } from "../../lib/language-registry.mjs";
+import { pathfinderStrings } from "./pathfinder.mjs";
 import { CLUSTERS, DOMAINS } from "./util.mjs";
 import { loadTermPictures } from "./words.mjs";
-import { pathfinderStrings } from "./pathfinder.mjs";
 
 const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 
