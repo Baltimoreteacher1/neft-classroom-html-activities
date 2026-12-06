@@ -1,7 +1,7 @@
 // Luma entry point, loaded on the family pages. Small on purpose: it draws the launcher (and, on the Families
 // page, the welcome with the four starting choices) and loads the full panel only when Luma opens.
-// It greets on the Families page and the ACCESS lab's family start (showLuma), never plays sound unasked, and after a
-// family closes it, it stays closed until they open it again.
+// It greets on the Families page and the ACCESS lab's family start (showLuma) every time they open, even after a
+// family closed it on an earlier visit, and never plays sound unasked.
 import { mountAvatar } from "./avatar.js";
 import { iconSvg } from "./icons.js";
 import { PREFS_KEY, pick, sanitizePrefs } from "./contract.js";
@@ -19,13 +19,6 @@ const lang = () => {
   if (prefs.lang) return prefs.lang;
   const root = document.documentElement;
   return root.getAttribute("data-ui-lang") === "es" || /^es\b/.test(root.lang) ? "es" : "en";
-};
-const dismissedNow = () => {
-  try {
-    return sanitizePrefs(JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")).dismissed;
-  } catch {
-    return false;
-  }
 };
 
 let launcher = null;
@@ -181,14 +174,14 @@ function boot() {
     reopen = sessionStorage.getItem("luma:open") === "1";
     sessionStorage.removeItem("luma:open"); // one page change only; a plain link later does not reopen Luma
   } catch {}
-  // On the families page Luma greets every family as the page opens (Joel, 2026-12-04), silently and without taking
-  // focus. A family that closes it is not greeted again (prefs.dismissed) until they open Luma themselves.
-  if ((reopen || home) && !prefs.dismissed) open({ resumed: true });
+  // On the families page Luma is always open as the page opens (Joel, 2026-12-06), silently and without taking
+  // focus. Closing it hides it for this visit only.
+  if (reopen || home) open({ resumed: true });
 }
 
 /* ---------- single-page apps: the ACCESS Practice Lab's family start view ---------- */
 let shown = false;
-/** Show Luma while a family view is on screen: launcher plus a silent greeting (unless the family closed Luma).
+/** Show Luma while a family view is on screen: launcher plus a silent greeting, every time the view opens.
  *  Safe to call on every render. */
 export function showLuma() {
   if (!document.querySelector('link[href*="/lp/assets/luma/luma.css"]')) {
@@ -201,7 +194,7 @@ export function showLuma() {
   if (shown) return;
   shown = true;
   launcher.hidden = false;
-  if (!dismissedNow()) open({ resumed: true });
+  open({ resumed: true });
 }
 /** The view is going away (a student activity may come next): remove Luma without counting it as closed. */
 export async function hideLuma() {

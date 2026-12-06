@@ -555,7 +555,7 @@ await session("J16-urgent", {}, async (page, { calls }) => {
   check("J16 nothing sent", calls.length === 0);
 });
 
-/* J17: the families page greets on open, without taking focus; closed stays closed on the next visit */
+/* J17: the families page greets on open, compact and without taking focus; after a close it is back on the next visit */
 await session("J17-greets-on-open", {}, async (page) => {
   await open(page);
   const shown = await page
@@ -569,13 +569,24 @@ await session("J17-greets-on-open", {}, async (page) => {
     "J17 focus stays on the page",
     !(await page.evaluate(() => Boolean(document.activeElement?.closest("[data-luma-panel]")))),
   );
-  await page.click('[data-luma-panel] button[aria-label^="Close Luma"]');
-  await page.reload();
-  await page.waitForSelector(".luma-launcher", { state: "attached" });
-  await page.waitForTimeout(600);
+  const box = await page.locator("[data-luma-panel]").boundingBox();
+  const vp = page.viewportSize();
   check(
-    "J17 closed stays closed",
+    "J17 the floating panel is compact",
+    vp.width > 640 ? box.width <= 361 && box.height <= 561 : box.height <= vp.height * 0.63,
+  );
+  await page.click('[data-luma-panel] button[aria-label^="Close Luma"]');
+  check(
+    "J17 close hides it for this visit",
     !(await page.locator("[data-luma-panel]:not([hidden])").count()),
+  );
+  await page.reload();
+  check(
+    "J17 Luma is open again on the next visit",
+    await page.waitForSelector("[data-luma-panel]:not([hidden]) #luma-q", { timeout: 8000 }).then(
+      () => true,
+      () => false,
+    ),
   );
 });
 

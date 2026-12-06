@@ -1078,6 +1078,28 @@
   display: none;
 }
 
+/* Compact by default (Joel, 2026-12-06): Luma stays open on the family pages, so the floating panel is kept small
+   enough to leave the page readable beside or above it. Expand (or the full Luma page) still gives the big view. */
+.luma-panel:not(.is-page):not(.is-full) {
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(560px, calc(100dvh - 32px));
+}
+.luma-panel:not(.is-page):not(.is-full) .luma-panel-avatar {
+  width: 60px;
+}
+.luma-panel:not(.is-page):not(.is-full) .luma-body {
+  min-height: 120px;
+}
+@media (max-width: 640px) {
+  .luma-panel:not(.is-page):not(.is-full) {
+    width: 100%;
+    max-height: 62dvh;
+  }
+  .luma-panel:not(.is-page):not(.is-full) .luma-panel-avatar {
+    width: 48px;
+  }
+}
+
 /* ---------- welcome on the Families page ---------- */
 .luma-home {
   display: grid;
@@ -1925,8 +1947,9 @@
 }
 
 /* In the ACCESS lab the site's "Aa" display button sits bottom-left above everything (it must stay reachable):
-   on a phone, start the footer's draft-language line to its right. */
+   on a phone, start the panel's bottom row (the question box, or the draft-language line) to its right. */
 @media (max-width: 640px) {
+  body[data-lab-view] .luma-panel:not(.is-page) .luma-composer,
   body[data-lab-view] .luma-panel:not(.is-page) .luma-foot {
     padding-left: 72px;
   }
