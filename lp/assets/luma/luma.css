@@ -2242,3 +2242,99 @@
   outline-offset: 2px;
   background: #eef8f6;
 }
+
+/* ---------- letter: read it all, practice the words, write back ---------- */
+.luma-readall,
+.luma-quiz,
+.luma-reply {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid #e6dbc0;
+  border-radius: 16px;
+  background: #fffdf7;
+}
+.luma-readalong {
+  margin: 10px 0 0;
+  padding-left: 1.4em;
+  max-height: 260px;
+  overflow-y: auto;
+  line-height: 1.55;
+}
+.luma-readalong li {
+  padding: 4px 6px;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+}
+.luma-readalong li.is-reading {
+  background: #fff1c7;
+  box-shadow: inset 4px 0 0 var(--teal-ink, #0b6e6a);
+}
+.luma-quiz-word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.35rem;
+  color: var(--navy, #17324d);
+}
+.luma-quiz-choices {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.luma-quiz-choice {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #c9d6e0;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--navy, #17324d);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.luma-quiz-choice.is-right {
+  border-color: var(--teal-ink, #0b6e6a);
+  background: #e3f4f0;
+  font-weight: 600;
+}
+.luma-quiz-choice.is-wrong {
+  border-color: #b8860b;
+  background: #fbf3df;
+  text-decoration: line-through;
+}
+.luma-quiz-choice:disabled:not(.is-right) {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+.luma-quiz-status,
+.luma-quiz-end {
+  font-weight: 600;
+  color: var(--navy, #17324d);
+}
+.luma-reply .luma-options {
+  display: grid;
+  gap: 8px;
+}
+.luma-reply-opt {
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 44px;
+}
+.luma-reply-opt[aria-pressed="true"] {
+  border-color: var(--teal-ink, #0b6e6a);
+  background: var(--teal-ink, #0b6e6a);
+  color: #fff;
+}
+.luma-reply-en {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .luma-readalong li {
+    transition: none;
+  }
+}

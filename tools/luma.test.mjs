@@ -582,7 +582,7 @@ test("letter helper: calendar dates resolve forward and the .ics file is valid a
 });
 
 test("letter helper sends and stores nothing", () => {
-  for (const f of ["letter.js", "letterview.js", "files.js", "upload.js"]) {
+  for (const f of ["letter.js", "letterview.js", "files.js", "upload.js", "wordquiz.js"]) {
     const src = readFileSync(new URL(`lp/assets/luma/${f}`, ROOT), "utf8");
     assert.doesNotMatch(
       src,
@@ -727,4 +727,43 @@ test("file upload: Word files are unzipped and PDFs read from their text layer, 
   );
   assert.equal(cm.width, 1);
   assert.equal([0x20, 0x21, 0x22, 0x0a].map((c) => cm.map.get(c)).join(""), "ABCé");
+});
+
+test("letter: write back suggests a fitting answer, and every answer is a full, private message", async () => {
+  const { readLetter, suggestReply, SAMPLE } = await import("../lp/assets/luma/letter.js");
+  assert.equal(suggestReply(readLetter(SAMPLE.en).todo), "sent");
+  assert.equal(suggestReply(readLetter("Join us for Family Night on May 2.").todo), "attend");
+  assert.equal(suggestReply(readLetter("Please pay $5 for the book.").todo), "pay");
+  assert.equal(suggestReply([]), "question");
+  const reply = TEMPLATES.find((x) => x.id === "reply");
+  assert.ok(reply, "the school writer has a reply template");
+  for (const o of reply.pick.opts) {
+    const m = buildMessage(reply, { ans: o.id });
+    for (const lang of ["en", "es"]) {
+      assert.ok(m[lang].includes(o[lang]), `${o.id} ${lang}`);
+      assert.doesNotMatch(m[lang], /\{|\}|undefined/);
+      assert.equal(c.redact(m[lang]).removed.length, 0);
+    }
+  }
+});
+
+test("letter: word practice has three meanings, one right, in varied places, the same every time", async () => {
+  const { makeQuiz, QUIZ_MAX } = await import("../lp/assets/luma/wordquiz.js");
+  const { PHRASES } = await import("../lp/assets/luma/phrases.js");
+  const words = PHRASES.filter((p) => p.group === "words");
+  const quiz = makeQuiz(words);
+  assert.equal(quiz.length, Math.min(words.length, QUIZ_MAX));
+  for (const r of quiz) {
+    assert.equal(r.choices.length, 3);
+    assert.equal(r.choices[r.answer].id, r.word.id);
+    assert.equal(new Set(r.choices.map((x) => x.id)).size, 3, "no meaning twice");
+    assert.equal(r.choices.filter((x) => x.id === r.word.id).length, 1);
+  }
+  const all = makeQuiz(words.slice(0, 6)).concat(makeQuiz(words.slice(6, 12)));
+  assert.ok(new Set(all.map((r) => r.answer)).size >= 2, "the right meaning moves around");
+  assert.deepEqual(
+    makeQuiz(words).map((r) => r.choices.map((x) => x.id)),
+    quiz.map((r) => r.choices.map((x) => x.id)),
+  );
+  assert.deepEqual(makeQuiz([]), []);
 });

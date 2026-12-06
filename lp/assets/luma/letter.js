@@ -134,7 +134,8 @@ export function segments(text, marks = findMarks(text)) {
   return out;
 }
 
-const sentencesOf = (text) =>
+/** The letter cut into sentences (for reading it aloud one sentence at a time). */
+export const sentencesOf = (text) =>
   text
     .replace(/([.!?])\s+(?=[A-Z0-9"“])/g, "$1\n")
     .split(/\n+/)
@@ -219,5 +220,17 @@ export const SAMPLE = {
     "The school office",
   ].join("\n"),
 };
+
+/**
+ * The answer Luma suggests first in "Write back": going to something if the letter invites the family, "signed and
+ * sent back" if it asks for a form, money if it asks to pay, otherwise a question. The family can pick another.
+ */
+export function suggestReply(todo = []) {
+  const has = (...ids) => todo.some((t) => ids.includes(t.action.id));
+  if (has("sign", "return", "fill")) return "sent";
+  if (has("attend", "event", "reply")) return "attend";
+  if (has("pay")) return "pay";
+  return "question";
+}
 
 export const actionLabel = (a, lang) => pick(a, lang);

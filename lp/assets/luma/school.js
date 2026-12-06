@@ -101,6 +101,41 @@ export const TEMPLATES = [
     },
     text: { en: "Hello. {q} Thank you.", es: "Hola. {q} Gracias." },
   },
+  {
+    id: "reply",
+    label: { en: "Answer a letter from school", es: "Responder a una carta de la escuela" },
+    pick: {
+      key: "ans",
+      label: { en: "What do you want to say?", es: "¿Qué quiere decir?" },
+      opts: [
+        { id: "attend", en: "I will be there.", es: "Voy a estar allí." },
+        {
+          id: "cannot",
+          en: "I cannot come that day. Could we find another time?",
+          es: "No puedo ir ese día. ¿Podemos buscar otro momento?",
+        },
+        {
+          id: "sent",
+          en: "I signed the form and my child is bringing it back.",
+          es: "Firmé el formulario y mi hijo o hija lo va a devolver.",
+        },
+        {
+          id: "pay",
+          en: "I will send the money with my child.",
+          es: "Voy a mandar el dinero con mi hijo o hija.",
+        },
+        {
+          id: "question",
+          en: "I have a question about the letter. Could you call me or explain it?",
+          es: "Tengo una pregunta sobre la carta. ¿Me puede llamar o explicarla?",
+        },
+      ],
+    },
+    text: {
+      en: "Hello. I read the letter from school. {ans} Thank you.",
+      es: "Hola. Leí la carta de la escuela. {ans} Gracias.",
+    },
+  },
 ];
 
 export function buildMessage(tpl, choice) {

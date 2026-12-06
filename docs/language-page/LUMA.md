@@ -116,3 +116,11 @@ The lesson from the independent runs: a word screen misses indirect ways people 
 ## Rollback
 
 Luma is additive. To turn it off, remove `LUMA_ASSETS` from the pages in `tools/lp/site/routes.mjs` and the `data-luma-home` slot in `guide.mjs`, rebuild with `node tools/lp/build-site.mjs`, and ship. The welcome slot falls back to a plain link. Or revert the Luma commits and ship.
+
+### Letter tools: read it all, practice the words, write back (2026-12-06)
+
+After Luma reads a letter, three more tools appear under the results. All run on the device, and nothing is sent or saved.
+
+- **Read the whole letter to me** reads the letter one sentence at a time and lights up each sentence as it is read. Stop reading ends it, and so does leaving the helper.
+- **Practice these words** is a short round on the school words found in the letter, up to six. Each round shows one English word with three meanings in the family's language. A miss says "Try again" and does not show the answer. The order is fixed by a hash, so the right meaning does not always sit in the same place (`wordquiz.js`).
+- **Write back to the school** offers five authored answers: I will be there; I cannot come; I signed the form; I will send the money; I have a question. Luma suggests the one that fits the letter (`suggestReply` in `letter.js`). The note is the `reply` template in `school.js`, so the school writer offers it too. The note never contains a name.

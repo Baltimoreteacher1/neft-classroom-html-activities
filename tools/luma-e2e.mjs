@@ -971,6 +971,104 @@ await session("J26-upload", {}, async (page, { calls }) => {
   check("J26 no file is ever sent", leaks.length === 0 && calls.length === 0, leaks.join(" "));
 });
 
+await session("J27-letter-read-practice-reply", {}, async (page, { calls }) => {
+  // Speech that finishes on its own, so the read-along can be watched sentence by sentence.
+  await page.addInitScript(() => {
+    window.__spoken = [];
+    const fake = {
+      speaking: false,
+      pending: false,
+      paused: false,
+      getVoices: () => [],
+      addEventListener() {},
+      removeEventListener() {},
+      cancel() {
+        const u = this._u;
+        this._u = null;
+        if (u) setTimeout(() => u.onerror?.({ error: "canceled" }), 0);
+      },
+      speak(u) {
+        window.__spoken.push(u.text);
+        this._u = u;
+        setTimeout(() => u.onstart?.({}), 0);
+        setTimeout(() => {
+          if (this._u === u) {
+            this._u = null;
+            u.onend?.({});
+          }
+        }, 120);
+      },
+      pause() {},
+      resume() {},
+    };
+    Object.defineProperty(window, "speechSynthesis", { value: fake, configurable: true });
+  });
+  await open(page);
+  await openPanel(page);
+  await openHub(page);
+  await page.getByRole("button", { name: /Read a school letter/ }).click();
+  await page.waitForSelector("#luma-letter-text");
+  await page.getByRole("button", { name: "Try an example", exact: true }).click();
+  await page.waitForSelector(".luma-readalong li");
+  const lines = await page.locator(".luma-readalong li").count();
+  check("J27 the letter is laid out sentence by sentence", lines >= 6, String(lines));
+  await page.getByRole("button", { name: "Read the whole letter to me" }).click();
+  await page.waitForSelector(".luma-readalong li.is-reading");
+  check("J27 the sentence being read lights up", true);
+  await page.waitForFunction((n) => window.__spoken.length >= n, lines, { timeout: 8000 });
+  await page.waitForFunction(() => !document.querySelector(".luma-readalong li.is-reading"));
+  check(
+    "J27 every sentence is read in order",
+    (await page.evaluate(() => window.__spoken.length)) >= lines,
+  );
+  await page.getByRole("button", { name: "Read the whole letter to me" }).click();
+  await page.getByRole("button", { name: "Stop reading" }).click();
+  check(
+    "J27 Stop reading stops",
+    (await page.locator(".luma-readalong li.is-reading").count()) === 0 &&
+      (await page.getByRole("button", { name: "Read the whole letter to me" }).count()) === 1,
+  );
+
+  await page.getByRole("button", { name: /^Practice these words/ }).click();
+  await page.waitForSelector(".luma-quiz-choice");
+  let rounds = 0;
+  let wrongShown = false;
+  while ((await page.locator(".luma-quiz-choice").count()) && rounds < 8) {
+    rounds++;
+    const choices = page.locator(".luma-quiz-choice");
+    // try each meaning until one is right; a miss must not reveal the answer
+    for (let i = 0; i < 3; i++) {
+      const b = choices.nth(i);
+      if (await b.isDisabled()) continue;
+      await b.click();
+      if (await b.evaluate((x) => x.classList.contains("is-right"))) break;
+      wrongShown ||=
+        /Try again/.test(await page.locator(".luma-quiz-status").innerText()) &&
+        (await page.locator(".luma-quiz-choice.is-right").count()) === 0;
+    }
+    const next = page.getByRole("button", { name: "Next word" });
+    await next.click();
+  }
+  const end = await page.locator(".luma-quiz-end").innerText();
+  check("J27 word practice runs to the end", /You practiced \d+ school words/.test(end), end);
+  check("J27 a miss says try again and gives nothing away", wrongShown);
+
+  const reply = page.locator(".luma-reply");
+  check(
+    "J27 write back suggests the form answer for a letter with a form",
+    (await reply.locator('[data-ans="sent"]').getAttribute("aria-pressed")) === "true",
+  );
+  await reply.locator('[data-ans="cannot"]').click();
+  const en = await reply.locator(".luma-reply-en").innerText();
+  check("J27 the English note follows the choice", /cannot come that day/.test(en), en);
+  check(
+    "J27 write back carries no name",
+    !/[A-Z][a-z]+ [A-Z][a-z]+/.test(en.replace("Hello.", "")),
+  );
+  await page.screenshot({ path: join(OUT, "j27-letter-tools.png"), fullPage: false });
+  check("J27 nothing sent", calls.length === 0);
+});
+
 await session("J22-hub-phone", { viewport: { width: 390, height: 844 } }, async (page) => {
   await open(page);
   await openPanel(page);
