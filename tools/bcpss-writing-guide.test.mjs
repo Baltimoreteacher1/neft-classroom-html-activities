@@ -37,9 +37,18 @@ const pair = (p, where) => {
     assert.ok(typeof t === "string" && t.trim().length > 2, `${where}: empty text`);
 };
 
-// Every step has a mini-lesson and a Spanish header, and nothing is left half-translated.
+// Hands-on tool steps (Mentor Sentence Lab, Sentence Gym; 6715e64f98) teach by doing: they carry a Spanish header
+// but no "Learn it" card, and learnCard() renders nothing for them. Decided 2026-12-06 (Joel delegated the call).
+const TOOL_STEPS = ["mentor", "gym"];
+
+// Every lesson step has a mini-lesson and a Spanish header, and nothing is left half-translated.
 assert.deepEqual(Object.keys(LESSONS).sort(), [...STEPS].sort());
-assert.deepEqual(Object.keys(STEP_ES).sort(), [...STEPS].sort());
+assert.deepEqual(Object.keys(STEP_ES).sort(), [...STEPS, ...TOOL_STEPS].sort());
+for (const key of TOOL_STEPS) {
+  assert.equal(LESSONS[key], undefined, `${key}: a tool step has no half-built mini-lesson`);
+  assert.equal(STEP_ES[key].length, 3, `${key}: Spanish title, strategy, why`);
+  STEP_ES[key].forEach((t) => assert.ok(t.trim().length > 2, `${key}: empty Spanish header`));
+}
 for (const key of STEPS) {
   const L = LESSONS[key];
   pair(L.goal, `${key}.goal`);

@@ -17,11 +17,18 @@ import process from "node:process";
 const ALLOWED = new Set([
   "tools/lib/curriculum-source.mjs",
   "tools/curriculum-source-ratchet.test.mjs",
+  // Test fixtures, not readers: they write fake lessons/ trees into temp dirs or use "lessons" as a
+  // label, and never touch the real folder. Allowed by name on 2026-12-06 (Joel delegated the call).
+  "tools/aws-credits/packs/answer-key-blind-solve/answer-key-blind-solve.test.mjs",
+  "tools/aws-credits/packs/fleet-visual-qa/fleet-visual-qa.test.mjs",
+  "tools/aws-credits/packs/spanish-backtranslation-qa/spanish-backtranslation-qa.test.mjs",
+  "tools/image-audit/inventory.test.mjs",
+  "tools/luma.test.mjs",
 ]);
 
 // The pin. Lower it in the same commit as a migration; never raise it without
 // Joel's sign-off recorded in data/product-decisions.json.
-const PIN = 132;
+const PIN = 129;
 
 const PATTERN = String.raw`["'](\.\./)*lessons/|["']lessons["']`;
 
