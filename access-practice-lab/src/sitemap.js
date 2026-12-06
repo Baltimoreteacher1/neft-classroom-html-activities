@@ -299,7 +299,7 @@ export const DESTINATIONS = Object.freeze([
   },
   {
     id: "daily-discovery", section: "play", skill: "Mixed", kind: "game", for: STF,
-    top: true, href: "daily-discovery", icon: "sparkle", match: [["daily-discovery"]],
+    href: "daily-discovery", icon: "sparkle", match: [["daily-discovery"]],
     title: P("Daily Discovery", "Descubrimiento del día"),
     text: P("Start with a word puzzle, read an original short story, then save and revisit words in context.", "Empieza con un juego de palabras, lee un cuento original y guarda palabras para repasarlas en contexto."),
   },
@@ -602,10 +602,26 @@ export const DESTINATIONS = Object.freeze([
     top: true,
     href: "write/start",
     icon: "writing",
+    match: [["write", "start"]],
     title: P("Writing options", "Opciones de escritura"),
     text: P(
       "Draft, get feedback that quotes your words, revise and keep a portfolio.",
       "Escribe, recibe comentarios que citan tus palabras, revisa y guarda un portafolio.",
+    ),
+  },
+  {
+    // The Writing Lab itself (/write and its task pages); "Writing options" (/write/start) chooses between it and TWR.
+    id: "writing-lab",
+    section: "practice",
+    skill: "Writing",
+    kind: "studio",
+    for: ST,
+    href: "write",
+    icon: "writing",
+    title: P("Writing Lab", "Laboratorio de escritura"),
+    text: P(
+      "Use guided tasks, sources, feedback and your writing portfolio.",
+      "Usa tareas guiadas, fuentes, comentarios y tu portafolio de escritura.",
     ),
   },
   {
@@ -1603,8 +1619,8 @@ export const DESTINATIONS = Object.freeze([
     match: [],
     title: P("WIDA Data Studio", "Estudio de datos WIDA"),
     text: P(
-      "ACCESS and MODEL growth plus your class assessment scores: analyses, groups and planning. Try a sample class (sign-in).",
-      "Crecimiento en ACCESS y MODEL y las notas de su clase: análisis, grupos y planificación. Pruebe con una clase de muestra (con acceso).",
+      "ACCESS and MODEL growth plus your class assessment results: analyses, groups and planning. Try a sample class (sign-in).",
+      "Crecimiento en ACCESS y MODEL y los resultados de evaluación de su clase: análisis, grupos y planificación. Pruebe con una clase de muestra (con acceso).",
     ),
   },
   {

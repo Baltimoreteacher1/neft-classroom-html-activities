@@ -46,7 +46,7 @@ export const QUICK_TASKS = [
     text: "Choose TWR for sentence-level practice or the Writing Lab for longer source-based tasks.",
     links: [
       { label: "TWR", route: dest("twr") },
-      { label: "Writing Lab", route: `${SITE.base}/write` },
+      { label: "Writing Lab", route: dest("writing-lab") },
     ],
   },
   {

@@ -146,12 +146,12 @@ const every = (fn) => {
 };
 
 // ---- registry ------------------------------------------------------------------------------------------------------
-test("the Reports family adds four templates after the original 45, in a family of its own", () => {
+test("the Reports family adds four templates after the original 46 (45 plus the lesson kit), in a family of its own", () => {
   assert.deepEqual(
     TEMPLATES.filter((t) => t.family === "report").map((t) => t.id),
     REPORT_IDS,
   );
-  assert.ok(TEMPLATES.slice(45).every((t) => t.family === "report"));
+  assert.ok(TEMPLATES.slice(46).every((t) => t.family === "report"));
   const fam = TEMPLATE_BY_ID["report-family-conference"];
   assert.deepEqual(fam.langs, ["en", "es", "both"]);
   assert.equal(fam.facing, "family");

@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { lessonPath } from "../tools/lib/curriculum-source.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const source = JSON.parse(readFileSync(join(root, "data/curriculum-launch-manifest.json"), "utf8"));
@@ -17,7 +18,7 @@ for (const variant of [...source.smallGroups, ...source.catchUps, ...source.part
 }
 
 function link(id, relative, title) {
-  const path = join(root, "lessons", id, relative);
+  const path = lessonPath(id, relative);
   return existsSync(path) ? { title, href: `/lessons/${id}/${relative}` } : null;
 }
 
@@ -39,7 +40,7 @@ function unitKey(unit) {
 }
 
 function publisher(id) {
-  const folder = join(root, "lessons", id, "downloads/reveal/teacher");
+  const folder = lessonPath(id, "downloads/reveal/teacher");
   if (!existsSync(folder)) return [];
   return readdirSync(folder)
     .filter((name) => format[extname(name).toLowerCase()])

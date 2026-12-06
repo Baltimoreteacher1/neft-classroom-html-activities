@@ -4,17 +4,13 @@
 // that fails validation is a silent hole on the Learn It, the Practice Studio
 // and the family page at once. This makes it a test failure instead.
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { LIVING_PLAYS } from "@eduwonderlab/engine/components/living/index.js";
 
-const root = new URL("..", import.meta.url).pathname;
-const lessons = readdirSync(join(root, "lessons"));
+import { listLessonDirs, loadLessonConfig } from "./lib/curriculum-source.mjs";
+
 let seen = 0;
-for (const id of lessons) {
-  const file = join(root, "lessons", id, "config.json");
-  if (!existsSync(file)) continue;
-  const cfg = JSON.parse(readFileSync(file, "utf8"));
+for (const id of listLessonDirs()) {
+  const cfg = loadLessonConfig(id);
   const living = cfg.launch?.conceptIntro?.livingScene;
   if (!living) continue;
   seen++;

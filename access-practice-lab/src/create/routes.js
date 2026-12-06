@@ -382,6 +382,15 @@ export const ROUTES = Object.freeze({
   "experience-builder": workspace("Experience Builder has its own authoring workflow."),
   "lesson-builder": workspace("The Lesson Builder has its own resource studio and planner."),
   pathways: workspace("Pathways has its own builder."),
+  "snap-a-page": workspace(
+    "Snap-a-Page is its own text tool: the teacher edits, copies or prints the text it reads; Create does not add a second one.",
+  ),
+  "captions-family": workspace(
+    "The family message composer is its own writing tool: the teacher fills authored templates, then copies or prints.",
+  ),
+  "captions-teacher": excluded(
+    "Live captions teacher room: the teacher's typed lines go to a short-lived caption room; there is no lesson content for Create to build from.",
+  ),
   "math-literacy": workspace(
     "Math Literacy Studio has its own resource builder, with preview, print and share.",
   ),
@@ -422,6 +431,8 @@ export const ROUTES = Object.freeze({
   tests: excluded("Practice-test chooser for students.", { tray: false }),
   test: excluded(`${STUDENT_ONLY} Test simulation must stay unchanged.`, { tray: false }),
   "class-quiz": excluded(STUDENT_ONLY, { tray: false }),
+  captions: excluded(STUDENT_ONLY, { tray: false }),
+  "talk-characters": excluded(STUDENT_ONLY, { tray: false }),
   class: excluded(STUDENT_ONLY, { tray: false }),
   family: excluded(FAMILY, { tray: false }),
   "family-bridge": excluded(FAMILY, { tray: false }),

@@ -13,8 +13,6 @@
 //  9. the Word file is a valid ZIP/OOXML package whose text equals the print text;
 // 10. the offline HTML parses and carries no teacher notes.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import vm from "node:vm";
 import { compatibility } from "../curriculum/nexus/compat.mjs";
 import { docxBytes } from "../curriculum/nexus/docx.mjs";
@@ -35,8 +33,8 @@ import {
 } from "../curriculum/nexus/resource.mjs";
 import { classify, record, respond, useSupport } from "../curriculum/nexus/response.mjs";
 import { applySync, planSync, restore } from "../curriculum/nexus/sync.mjs";
+import { loadLessonConfig } from "./lib/curriculum-source.mjs";
 
-const root = new URL("..", import.meta.url).pathname;
 let checks = 0;
 const ok = (c, m) => {
   assert.ok(c, m);
@@ -45,9 +43,7 @@ const ok = (c, m) => {
 
 // 1. curriculum provenance
 for (const item of LIBRARY) {
-  const cfg = JSON.parse(
-    readFileSync(join(root, "lessons", item.curriculum.lesson, "config.json"), "utf8"),
-  );
+  const cfg = loadLessonConfig(item.curriculum.lesson);
   const authored = { ...cfg.launch.conceptIntro.livingScene };
   delete authored.kind;
   delete authored.play;

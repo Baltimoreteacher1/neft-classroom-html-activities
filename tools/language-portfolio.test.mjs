@@ -18,8 +18,8 @@ function fakeStore() {
   };
 }
 
-test("flag: bcpss_language_goals_portfolio ships dark (default false), override wins when passed", () => {
-  assert.equal(languageGoalsPortfolioEnabled(), false);
+test("flag: bcpss_language_goals_portfolio is on by default, override wins when passed", () => {
+  assert.equal(languageGoalsPortfolioEnabled(), true);
   assert.equal(languageGoalsPortfolioEnabled(true), true);
   assert.equal(languageGoalsPortfolioEnabled(false), false);
 });

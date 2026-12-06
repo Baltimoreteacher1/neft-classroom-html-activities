@@ -8,7 +8,7 @@
 import { strict as assert } from "node:assert";
 import test from "node:test";
 import { isAnswerKeyPage } from "../functions/_lib/teacher-surface.js";
-import { onRequest } from "../functions/_middleware.js";
+import { onRequest, TEACHER_USERNAME } from "../functions/_middleware.js";
 
 const PW = "test-password-not-a-real-secret";
 const call = (path, { host = "thelanguagepage.com", headers = {} } = {}) =>
@@ -19,7 +19,7 @@ const call = (path, { host = "thelanguagepage.com", headers = {} } = {}) =>
     data: {},
   });
 const basic = (pw) => ({
-  Authorization: `Basic ${Buffer.from(`teacher:${pw}`).toString("base64")}`,
+  Authorization: `Basic ${Buffer.from(`${TEACHER_USERNAME}:${pw}`).toString("base64")}`,
 });
 
 const KEYS = [

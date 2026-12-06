@@ -8,7 +8,7 @@ when this file is stale, when a migration column has no annotation, or when a br
 found in source has none. The rows say what each store holds today, including the places that hold a
 typed name; the never-collect list is checked separately by `tools/privacy-forbidden-scan.mjs`.
 
-D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 42. Log fields: 1.
+D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 45. Log fields: 1.
 
 ## D1 (server)
 
@@ -623,6 +623,7 @@ Source: `migrations/0005_web_vitals.sql`
 | `ewl_axiom_*_prefs` | Easy-read preference for one graphic novel volume. | until site data is cleared | clear site data |
 | `ewl_boost_v1` | Studio daily boost state (today's date and which boosts were used). | until site data is cleared | clear site data |
 | `ewl_comfort_v1` | Reading comfort settings: text size, font, spacing, contrast, motion. | until site data is cleared | clear site data |
+| `ewl_fs4_v1` | Family Math Studio 4.0 on homework pages: the chosen buddy picture and an optional buddy nickname the family types (free text, 14 characters at most, so it could hold a name), trophies for finished lessons (lesson id, unit, title, up to three vocabulary words, date), a count of problems answered per day, per-lesson progress (problems done, goal, completion date), which matching games were opened, and the reminder days and time. Never sent anywhere. | until the family presses Forget everything on this device (Family tab) or the browser clears site data | Forget everything on this device on the Family tab, then confirm; or clear site data |
 | `ewl_lab_drafts_v1` | Drafts of the student's own written claims in the Investigate lab (free text the student types). | until browser site data is cleared | clear site data |
 | `ewl_lang` | English or Spanish choice for the EWL labs. | until site data is cleared | clear site data |
 | `ewl_lang_v1` | English or Spanish choice and display comfort for the Studio and Language Page. | until site data is cleared | clear site data |
@@ -630,7 +631,9 @@ Source: `migrations/0005_web_vitals.sql`
 | `ewl_nets_interactive_v4` | Nets interactive progress for lesson 5-6. | until site data is cleared | clear site data |
 | `ewl_pfa_*_fam` | Family guide checklist for one lesson: which of the four plan steps the family marked done and which try-it-together answers they opened. No name, no answers, no account. | until the browser clears site data | clear site data |
 | `ewl_pfa_*_hw` | Homework practice progress for one lesson: per-problem attempt count, solved flag, the last typed answer (120 characters at most), a 1-4 confidence rating and an optional reflection the student typed (600 characters at most). No name or account. | until the student presses Start over or the browser clears site data | Start over on the page, or clear site data |
+| `ewl_pfa_*_vocab` | Vocabulary flashcards for one lesson: the list of card numbers the student marked as known. No name, no typed text, no account. | until the browser clears site data | clear site data |
 | `ewl_pfa_lang` | English or Spanish choice on the practice, family and assignment pages. | until site data is cleared | clear site data |
+| `ewl_pfa_lang_chosen` | Remembers that the English/Spanish choice prompt on the practice home page was answered, so it is not shown again. A true/false flag only. | until site data is cleared | clear site data |
 | `ewl_pfa_motion` | Reduce-motion preference on the practice, family and assignment pages. | until site data is cleared | clear site data |
 | `ewl_pfa_size` | Text-size preference (0, 1 or 2) on the practice, family and assignment pages. | until site data is cleared | clear site data |
 | `ewl_practice_*` | Autosaved answers (typed, drawn or recorded notes) on a small-group practice set, one key per lesson. | until site data is cleared | clear site data |

@@ -148,7 +148,7 @@ test("navigation: six audience places on top, every former top-row door in More,
       .getAttribute("href");
   assert.equal(hrefOf("Teachers"), "/access-teacher/");
   assert.equal(hrefOf("Students"), "/access-practice-lab/students?grades=6-8");
-  assert.equal(hrefOf("Families"), "/access-practice-lab/family-start");
+  assert.equal(hrefOf("Families"), "/access-practice-lab/family-start?pick=6-8&grades=6-8");
   assert.equal(hrefOf("Find Resources"), "/access-practice-lab/search?grades=6-8");
   assert.equal(hrefOf("Help"), "/access-practice-lab/site-guide?grades=6-8");
   // Every former top-row door, one click away in More (Access Prep first).
