@@ -63,11 +63,11 @@ need it, build the layout so it degrades (an `<img>` with fixed width/height and
 at the end.
 
 - Scenes, viewBox 1200x520 (hero banners): `scene-listening`, `scene-reading`, `scene-speaking`, `scene-writing`,
-  `scene-home`, `scene-teachers`, `scene-families`, `scene-games`.
+  `scene-home`, `scene-educators`, `scene-families`, `scene-games`.
 - Emblems, viewBox 96x96: `emblem-listening`, `emblem-reading`, `emblem-speaking`, `emblem-writing`.
 - Grade scenes, 640x400: `grade-k-1`, `grade-2-3`, `grade-4-5`, `grade-6-8`.
 - Subject scenes, 640x400: `subject-math`, `subject-science`, `subject-ela`, `subject-social`.
-- Audience scenes, 640x400: `aud-student`, `aud-family`, `aud-teacher`, `aud-esol-teacher`.
+- Audience scenes, 640x400: `aud-student`, `aud-family`, `aud-educator`, `aud-esol-educator`.
 - Tool glyph illustrations, 320x200: `tool-game`, `tool-activity`, `tool-frames`, `tool-scaffold`, `tool-scores`,
   `tool-cards`, `tool-organizer`, `tool-readiness`, `tool-warmup`, `tool-playlist`.
 - Dividers/patterns: `divider-wave-paper`, `divider-wave-harbor` (1440x80, stretch), `pattern-quad`,

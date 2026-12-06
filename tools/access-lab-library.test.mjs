@@ -102,6 +102,7 @@ test("learning area discovery links only to reviewed destinations available for 
     phonics.map((area) => area.id),
     ["phonics"],
   );
-  assert.equal(phonics[0].cards[0].href, "science-of-reading/path");
+  // The card opens the Science of Reading Studio home, which holds the phonics path (cf77b519c7).
+  assert.equal(phonics[0].cards[0].href, "science-of-reading");
   assert.deepEqual(filterLearningAreas(grade3to5, LEARNING_AREAS, "no matching area"), []);
 });

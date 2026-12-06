@@ -72,7 +72,7 @@ export function watchReviewMarks() {
   new MutationObserver(() => {
     if (queued) return;
     queued = true;
-    requestAnimationFrame(run);
+    (globalThis.requestAnimationFrame ?? setTimeout)(run);
   }).observe(document.body, { childList: true, subtree: true });
   run();
 }

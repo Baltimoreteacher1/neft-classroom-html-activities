@@ -239,7 +239,8 @@ export function testingWindowPhase(win, today = todayISO()) {
  */
 const routeSheets = new Map();
 export function ensureStylesheet(file) {
-  if (typeof document === "undefined") return Promise.resolve();
+  if (typeof document === "undefined" || typeof document.createElement !== "function")
+    return Promise.resolve();
   const href = `${BASE}/${file}`;
   if (!routeSheets.has(href)) {
     const present = document.querySelector(`link[rel="stylesheet"][href^="${href}"]`);

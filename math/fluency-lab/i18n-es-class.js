@@ -104,7 +104,6 @@ export const ES_CLASS = {
   "New student key: {key}. Give it to the student; the old key and family link stop working.": "Nueva clave de estudiante: {key}. Dásela al estudiante; la clave anterior y el enlace para la familia dejan de funcionar.",
   "Remove this student and their class data? Their progress stays on their own device.": "¿Quitar a este estudiante y sus datos de la clase? Su progreso se queda en su propio dispositivo.",
   "The room could not open.": "No se pudo abrir la sala.",
-  "Type the class code {code} to delete this class and all its data.": "Escribe el código de la clase {code} para borrar esta clase y todos sus datos.",
   "The class was not deleted. Check the code.": "La clase no se borró. Revisa el código.",
   "That teacher key is not right.": "Esa clave de maestro no es correcta.",
   "The class could not be created.": "No se pudo crear la clase.",

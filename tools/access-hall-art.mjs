@@ -48,7 +48,7 @@ const REGISTERS = {
     wallTop: "#1D2B58",
     wallBottom: "#455A9A",
     skyTop: "#F5D6A8",
-    skyBottom: "#DBA3B9",
+    skyBottom: "#F2B8A6",
     floorTop: "#33447C",
     floorBottom: "#1D2B58",
     star: 0,
@@ -61,13 +61,13 @@ const REGISTERS = {
 
 const f = (n) => Math.round(n * 10) / 10;
 const BOOKS = [
-  "#a24f72",
+  "#C8553D",
   "#D28B58",
   "#5A9481",
   "#15969A",
   "#D5DCEB",
   "#884326",
-  "#DBA3B9",
+  "#F2B8A6",
   "#455A9A",
 ];
 
@@ -155,10 +155,10 @@ export function hallSVG(band) {
 <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${R.floorTop}"/><stop offset="1" stop-color="${R.floorBottom}"/></linearGradient>
 <radialGradient id="poolOcean"><stop offset="0" stop-color="#91E2D6" stop-opacity=".55"/><stop offset="1" stop-color="#15969A" stop-opacity="0"/></radialGradient>
 <radialGradient id="poolIvory"><stop offset="0" stop-color="#FFFDF8" stop-opacity=".5"/><stop offset="1" stop-color="#D5DCEB" stop-opacity="0"/></radialGradient>
-<radialGradient id="poolRose"><stop offset="0" stop-color="#DBA3B9" stop-opacity=".55"/><stop offset="1" stop-color="#a24f72" stop-opacity="0"/></radialGradient>
+<radialGradient id="poolRose"><stop offset="0" stop-color="#F2B8A6" stop-opacity=".55"/><stop offset="1" stop-color="#C8553D" stop-opacity="0"/></radialGradient>
 <radialGradient id="poolCopper"><stop offset="0" stop-color="#F5D6A8" stop-opacity=".6"/><stop offset="1" stop-color="#D28B58" stop-opacity="0"/></radialGradient>
 <linearGradient id="beamIvory" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF8" stop-opacity=".22"/><stop offset="1" stop-color="#FFFDF8" stop-opacity="0"/></linearGradient>
-<linearGradient id="beamRose" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DBA3B9" stop-opacity=".34"/><stop offset="1" stop-color="#DBA3B9" stop-opacity=".02"/></linearGradient>
+<linearGradient id="beamRose" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2B8A6" stop-opacity=".34"/><stop offset="1" stop-color="#F2B8A6" stop-opacity=".02"/></linearGradient>
 <linearGradient id="beamCopper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5D6A8" stop-opacity=".7"/><stop offset="1" stop-color="#F5D6A8" stop-opacity="0"/></linearGradient>
 <radialGradient id="dome" cx=".5" cy=".85" r=".8"><stop offset="0" stop-color="#91E2D6" stop-opacity=".42"/><stop offset="1" stop-color="#15969A" stop-opacity=".08"/></radialGradient>
 <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9562E"/><stop offset="1" stop-color="#5E2C17"/></linearGradient>
@@ -211,11 +211,11 @@ ${person({
   extra: "",
 })}<path d="M128 466A22 22 0 0 1 172 466" fill="none" stroke="#075568" stroke-width="5"/><rect x="122" y="462" width="9" height="16" rx="4" fill="#075568"/><rect x="169" y="462" width="9" height="16" rx="4" fill="#075568"/>
 <path d="M840 0H900L990 610H750Z" fill="url(#beamRose)"/>
-<ellipse cx="870" cy="612" rx="130" ry="26" fill="#4A1F35"/><ellipse cx="870" cy="604" rx="130" ry="26" fill="#a24f72"/><ellipse cx="870" cy="602" rx="112" ry="19" fill="#B06A87" opacity=".7"/>
+<ellipse cx="870" cy="612" rx="130" ry="26" fill="#5A1F1A"/><ellipse cx="870" cy="604" rx="130" ry="26" fill="#C8553D"/><ellipse cx="870" cy="602" rx="112" ry="19" fill="#B06A87" opacity=".7"/>
 <g><path d="M842 604V520" stroke="#D5DCEB" stroke-width="4"/><path d="M826 604H858" stroke="#D5DCEB" stroke-width="4" stroke-linecap="round"/><rect x="834" y="494" width="16" height="30" rx="8" fill="#EFE9E4"/></g>
-${person({ x: 896, y: 440, s: 1.02, len: 162, skin: "#6E4630", shirt: "#4A1F35", hair: "#120C0A" })}
+${person({ x: 896, y: 440, s: 1.02, len: 162, skin: "#6E4630", shirt: "#5A1F1A", hair: "#120C0A" })}
 <path d="M872 520L854 506" stroke="#6E4630" stroke-width="12" stroke-linecap="round"/>
-<g><rect x="914" y="352" width="210" height="58" rx="18" fill="#FFFDF8"/><path d="M936 408L926 430L956 410Z" fill="#FFFDF8"/><text x="1019" y="388" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="20" fill="#4A1F35">I noticed that…</text></g>
+<g><rect x="914" y="352" width="210" height="58" rx="18" fill="#FFFDF8"/><path d="M936 408L926 430L956 410Z" fill="#FFFDF8"/><text x="1019" y="388" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="20" fill="#5A1F1A">I noticed that…</text></g>
 <g><path d="M960 760L1010 660H1200V760Z" fill="url(#desk)"/><path d="M1010 660H1200V676H1004Z" fill="#C06A3B"/></g>
 <path d="M1108 500L1156 474L1220 690H990Z" fill="url(#beamCopper)" opacity=".75"/>
 <g><path d="M1170 662V560L1130 470" fill="none" stroke="#3B2216" stroke-width="7" stroke-linecap="round"/><path d="M1100 490L1142 460L1162 484L1116 512Z" fill="#D28B58"/><circle cx="1132" cy="470" r="6" fill="#3B2216"/></g>
@@ -304,13 +304,13 @@ export function studioSVG(domain) {
 `;
   }
   if (domain === "speaking") {
-    return `${head}<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6F2C4A"/><stop offset="1" stop-color="#4A1F35"/></linearGradient><radialGradient id="l" cx=".7" cy=".15" r=".7"><stop offset="0" stop-color="#DBA3B9" stop-opacity=".45"/><stop offset="1" stop-color="#DBA3B9" stop-opacity="0"/></radialGradient></defs>
+    return `${head}<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6F2C4A"/><stop offset="1" stop-color="#5A1F1A"/></linearGradient><radialGradient id="l" cx=".7" cy=".15" r=".7"><stop offset="0" stop-color="#F2B8A6" stop-opacity=".45"/><stop offset="1" stop-color="#F2B8A6" stop-opacity="0"/></radialGradient></defs>
 <rect x="8" y="8" width="464" height="344" rx="28" fill="url(#g)"/><rect x="8" y="8" width="464" height="344" rx="28" fill="url(#l)"/>
-<g fill="none" stroke="#DBA3B9"><circle cx="190" cy="190" r="118" stroke-opacity=".2" stroke-width="2"/><circle cx="190" cy="190" r="88" stroke-opacity=".4" stroke-width="2"/></g>
+<g fill="none" stroke="#F2B8A6"><circle cx="190" cy="190" r="118" stroke-opacity=".2" stroke-width="2"/><circle cx="190" cy="190" r="88" stroke-opacity=".4" stroke-width="2"/></g>
 <circle cx="190" cy="190" r="60" fill="#FFFDF8"/>
-<rect x="174" y="150" width="32" height="54" rx="16" fill="#a24f72"/><path d="M162 190a28 28 0 0 0 56 0" fill="none" stroke="#4A1F35" stroke-width="6" stroke-linecap="round"/><path d="M190 218v14" stroke="#4A1F35" stroke-width="6" stroke-linecap="round"/>
+<rect x="174" y="150" width="32" height="54" rx="16" fill="#C8553D"/><path d="M162 190a28 28 0 0 0 56 0" fill="none" stroke="#5A1F1A" stroke-width="6" stroke-linecap="round"/><path d="M190 218v14" stroke="#5A1F1A" stroke-width="6" stroke-linecap="round"/>
 <path d="M286 70H432A18 18 0 0 1 450 88V136A18 18 0 0 1 432 154H330L304 176L310 154H286A18 18 0 0 1 268 136V88A18 18 0 0 1 286 70Z" fill="#FFFDF8"/>
-<rect x="290" y="94" width="120" height="9" rx="4" fill="#a24f72"/><rect x="290" y="114" width="138" height="7" rx="3" fill="#DBA3B9"/><rect x="290" y="130" width="96" height="7" rx="3" fill="#DBA3B9"/>
+<rect x="290" y="94" width="120" height="9" rx="4" fill="#C8553D"/><rect x="290" y="114" width="138" height="7" rx="3" fill="#F2B8A6"/><rect x="290" y="130" width="96" height="7" rx="3" fill="#F2B8A6"/>
 </svg>
 `;
   }

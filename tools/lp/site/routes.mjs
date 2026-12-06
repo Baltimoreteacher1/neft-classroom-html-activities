@@ -95,8 +95,8 @@ function home(data, assets) {
   return html`<div class="wrap at-main">
 <ul class="at-doors">
 ${door("student", "aud-student", "door.student", "I'm a student", "door.student.text", "Pick your grade and a skill. Start practicing right away.", "door.student.go", "Start practicing", "/practice/")}
-${door("teacher", "aud-teacher", "door.teacher", "I'm a teacher", "door.teacher.text", "Make a game, an activity, sentence frames or a score summary in two minutes.", "door.teacher.go", "Open Teacher Tools", "/tools/")}
-${door("plan", "aud-esol-teacher", "door.plan", "I'm planning a lesson", "door.plan.text", "Find a math, science, ELA or social studies lesson with the language demands already mapped.", "door.plan.go", "Browse Content + Language", "/content/")}
+${door("teacher", "aud-educator", "door.teacher", "I'm a teacher", "door.teacher.text", "Make a game, an activity, sentence frames or a score summary in two minutes.", "door.teacher.go", "Open Teacher Tools", "/tools/")}
+${door("plan", "aud-esol-educator", "door.plan", "I'm planning a lesson", "door.plan.text", "Find a math, science, ELA or social studies lesson with the language demands already mapped.", "door.plan.go", "Browse Content + Language", "/content/")}
 </ul>
 ${pathfinderSection(data, assets)}
 <section class="section note" aria-labelledby="early-start"><h2 id="early-start" data-i18n="early.homeTitle">Starting in Kindergarten, Grade 1, or Grades 2–3?</h2><p data-i18n="early.homeText">Open the early-grade paths for picture-rich stories, sound and word play, short writing, and six guided Grades 2–3 lessons.</p><p><a class="btn btn-primary" href="/practice/early-primary/" data-i18n="early.homeCta">Explore K–3 practice</a></p></section>

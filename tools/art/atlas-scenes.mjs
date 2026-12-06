@@ -1305,7 +1305,7 @@ canvas(
 );
 
 canvas(
-  "scene-teachers",
+  "scene-educators",
   1200,
   520,
   "A teacher points to a data chart on a wall screen while a colleague works on a laptop",
@@ -2622,7 +2622,7 @@ canvas(
 );
 
 canvas(
-  "aud-teacher",
+  "aud-educator",
   640,
   400,
   "Teachers: an educator reviews four domain progress bars on a board beside a laptop",
@@ -2674,7 +2674,7 @@ canvas(
 );
 
 canvas(
-  "aud-esol-teacher",
+  "aud-esol-educator",
   640,
   400,
   "ESOL teachers: an educator works with three students at a small-group table with picture cards",

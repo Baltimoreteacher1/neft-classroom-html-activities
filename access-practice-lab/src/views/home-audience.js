@@ -56,7 +56,7 @@ export const AUDIENCE_DOORS = Object.freeze([
       "Encuentre lecciones listas, comparta prácticas y vea qué puede aprender su clase después.",
     ],
     href: () => "/access-teacher/classroom/",
-    art: { src: `${ATLAS}/aud-teacher.svg`, w: 640, h: 400 },
+    art: { src: `${ATLAS}/aud-educator.svg`, w: 640, h: 400 },
   },
   {
     id: "esol",
@@ -67,7 +67,7 @@ export const AUDIENCE_DOORS = Object.freeze([
       "Encuentre materiales WIDA por destreza, actividades y práctica para ACCESS.",
     ],
     href: () => "/access-teacher/?role=esol",
-    art: { src: `${ATLAS}/aud-esol-teacher.svg`, w: 640, h: 400 },
+    art: { src: `${ATLAS}/aud-esol-educator.svg`, w: 640, h: 400 },
   },
   {
     id: "future-language",

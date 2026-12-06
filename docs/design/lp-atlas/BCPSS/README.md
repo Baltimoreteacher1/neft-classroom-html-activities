@@ -29,7 +29,7 @@ Screenshots: `before/` (live thelanguagepage.com, 2026-12-01) and `after/` (this
 Main page (`bcpss-teachers/index.html`, new `atlas-edition.css`, small render tweaks in `bcpss-teachers.js` and
 `studio-tab.js`, `companion/visuals.js`)
 
-- Harbor masthead band with the `scene-teachers` art, "Teacher edition" eyebrow, display title with the serif voice word
+- Harbor masthead band with the `scene-educators` art, "Teacher edition" eyebrow, display title with the serif voice word
   ("Studio"), a paper-cut wave edge, and the header actions as a single toolbar on the band. `h1` text is unchanged.
 - Grade, subject and WIDA filter are one compact toolbar. Subject pills carry a colour spine; the active subject sets
   `body[data-bh-subject]` (new `syncSubjectTheme()`), which colours the unit contents, the unit title page and the

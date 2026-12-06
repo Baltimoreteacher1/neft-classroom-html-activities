@@ -231,7 +231,7 @@ export const aboutHero = () => ({
     t: "The Language Page helps multilingual learners use English for school, and helps their teachers plan for it.",
     k: "at.about.lede",
   },
-  scene: "aud-esol-teacher",
+  scene: "aud-esol-educator",
 });
 
 const sec = (title, inner, id) =>

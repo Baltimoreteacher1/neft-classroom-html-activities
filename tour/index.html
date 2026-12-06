@@ -102,18 +102,18 @@ a{color:inherit}
 /* S2 doors */
 #s2 .row{gap:52px}
 #s2 .browser{flex:1.45}
-.doors{flex:1;display:flex;flex-direction:column;gap:12px}
-.door{position:relative;display:flex;gap:18px;align-items:center;text-align:left;background:#fff;border:3px solid var(--line);border-radius:20px;padding:12px 18px 12px 14px;perspective:600px}
-.door .leaf{flex:none;width:60px;height:76px;border-radius:10px 10px 4px 4px;background:var(--paper2);position:relative;transform-style:preserve-3d}
+.doors{flex:1;display:flex;flex-direction:column;gap:8px}
+.door{position:relative;display:flex;gap:18px;align-items:center;text-align:left;background:#fff;border:3px solid var(--line);border-radius:20px;padding:8px 18px 8px 14px;perspective:600px}
+.door .leaf{flex:none;width:52px;height:64px;border-radius:10px 10px 4px 4px;background:var(--paper2);position:relative;transform-style:preserve-3d}
 .door .leaf::before{content:"";position:absolute;inset:0;border-radius:10px 10px 4px 4px;background:var(--navy);transform-origin:left center;transition:transform .7s cubic-bezier(.3,.7,.2,1);box-shadow:inset -10px 0 0 rgba(255,255,255,.08)}
-.door .leaf::after{content:"";position:absolute;right:11px;top:37px;width:9px;height:9px;border-radius:50%;background:var(--amber)}
+.door .leaf::after{content:"";position:absolute;right:10px;top:31px;width:9px;height:9px;border-radius:50%;background:var(--amber)}
 .door.on .leaf::before,.door:hover .leaf::before{transform:rotateY(-72deg)}
-.door b{display:block;font:600 28px/1.1 Fraunces,serif;color:var(--navy)}
+.door b{display:block;font:600 26px/1.1 Fraunces,serif;color:var(--navy)}
 .door.district{padding:10px 18px;border-style:dashed}
 .door.district .leaf{width:44px;height:52px}
 .door.district .leaf::after{top:24px;right:8px}
 .door.district b{font-size:22px}
-.door span{display:block;font-size:20px;color:var(--muted);margin-top:3px}
+.door span{display:block;font-size:18px;line-height:1.3;color:var(--muted);margin-top:2px}
 .door.on{border-color:var(--teal);background:var(--teal-soft)}
 
 /* S3 domains */
@@ -1057,13 +1057,14 @@ const HOOKS = [];
 // 2 doors
 {
   // The live home page's doors (access-practice-lab/src/views/home-audience.js), then its district link.
-  const D2 = [["I’m a Student", "Play, practice, create, and keep learning.", "students", "thelanguagepage.com/access-practice-lab/students"],
-              ["I’m a Family Member", "Help your child practice English at home.", "family-start", "thelanguagepage.com/access-practice-lab/family-start"],
-              ["I’m a Classroom Teacher", "Pick your grade, subject, and unit to open ready activities.", "classroom", "thelanguagepage.com/access-teacher/classroom/"],
-              ["I’m an ESOL Teacher", "WIDA materials by domain, ready activities, and ACCESS prep.", "esol", "thelanguagepage.com/access-teacher/?role=esol"],
+  const D2 = [["I’m a Student", "Choose a grade. Start short practice, use hints, and return to saved work.", "students", "thelanguagepage.com/access-practice-lab/students"],
+              ["I’m a Family Member", "Find simple ways to practice at home. No account is needed; activities are in English and Spanish.", "family-start", "thelanguagepage.com/access-practice-lab/family-start"],
+              ["I’m a Classroom Teacher", "Find ready lessons, share practice, and see what your class can learn next.", "classroom", "thelanguagepage.com/access-teacher/classroom/"],
+              ["I’m an ESOL Teacher", "Find WIDA materials by skill, classroom activities, and ACCESS practice.", "esol", "thelanguagepage.com/access-teacher/?role=esol"],
+              ["The Future of Language Learning", "Explore the museum, then prototype a more human, visual, connected way to learn.", "future-language", "thelanguagepage.com/access-practice-lab/future-language"],
               ["Baltimore City teacher?", "BCPSS curriculum language bridges", "bcpss", "thelanguagepage.com/bcpss-teachers/"]];
   const box = $("#doors");
-  box.innerHTML = D2.map((d, i) => `<button class="door${i === 4 ? " district" : ""}" data-i="${i}"><span class="leaf"></span><span><b>${d[0]}</b><span>${d[1]}</span></span></button>`).join("");
+  box.innerHTML = D2.map((d, i) => `<button class="door${i === D2.length - 1 ? " district" : ""}" data-i="${i}"><span class="leaf"></span><span><b>${d[0]}</b><span>${d[1]}</span></span></button>`).join("");
   let front = $("#door-a"), back = $("#door-b");
   const pick = i => {
     $$(".door", box).forEach((b, j) => b.classList.toggle("on", j === i));

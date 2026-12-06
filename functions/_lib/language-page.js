@@ -423,7 +423,7 @@ export function labSeoHtml(html, pathname) {
 export const MATH_ATLAS = {
   dir: "/math/lp-atlas/",
   // Short hash of the three sheets, in file order; functions/lp-math-atlas.test.mjs fails when it is stale.
-  version: "d77c433f",
+  version: "339d6fab",
   fonts: "/assets/fonts/inter-jetbrains-mono-plus-jakarta-sans-source-serif-4-lp.css",
   // The front layer already loads its own fonts; every other surface gets the Atlas font bundle.
   sheets: {

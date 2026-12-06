@@ -122,12 +122,15 @@ await t(
     const { AUDIENCE_DOORS, DISTRICT_DOOR } = await import(
       "../access-practice-lab/src/views/home-audience.js"
     );
+    // The home page has five audience doors since 2f9a6b836d added The Future of Language Learning.
+    const n = AUDIENCE_DOORS.length;
     assert.deepEqual(
-      rows.slice(0, 4).map((r) => [r[1], r[2]]),
+      rows.slice(0, n).map((r) => [r[1], r[2]]),
       AUDIENCE_DOORS.map((d) => [d.title[0], d.text[0]]),
       "the tour's doors no longer match the live home page (access-practice-lab/src/views/home-audience.js)",
     );
-    assert.deepEqual([rows[4][1], rows[4][2]], [DISTRICT_DOOR.title[0], DISTRICT_DOOR.text[0]]);
+    assert.deepEqual([rows[n][1], rows[n][2]], [DISTRICT_DOOR.title[0], DISTRICT_DOOR.text[0]]);
+    assert.equal(rows.length, n + 1, "the district door is the last door");
     for (const r of rows)
       assert.ok(existsSync(new URL(`tour/shots/${r[3]}.jpg`, root)), `door picture ${r[3]}.jpg`);
     assert.equal(rows.length - 1, STOPS[2].b, "one build per audience door");

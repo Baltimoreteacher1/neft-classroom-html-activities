@@ -17,7 +17,7 @@ Before/after screenshots (sample class, `?demo=1`) are in `before/` and `after/`
 
 ## Changes
 
-- **Hero**: harbor band, serif voice word, three-question guide, scene-teachers art (hides itself and shows a CSS data motif if the file is absent), four-colour domain stripe, domain legend with icons.
+- **Hero**: harbor band, serif voice word, three-question guide, scene-educators art (hides itself and shows a CSS data motif if the file is absent), four-colour domain stripe, domain legend with icons.
 - **Hierarchy**: Today is three question bands: "Who needs what next?" (ranked, numbered, annotated actions, each with a recommendation tag and a reason), "Is growth on track?" (readiness ledger), "How sure are we?" (warm callout stating limits plainly plus evidence strength). Planner findings are ranked "Priority n" cards with domain stripe and icon.
 - **Domain identity**: one source, `domain-style.js` (colour + icon + word + marker shape), feeds SVG, ECharts and CSS. Listening teal, reading blue, speaking coral, writing amber everywhere.
 - **Profile**: four-bar profile with domain icon, label, value, track; calculated composites stay dashed outlines.

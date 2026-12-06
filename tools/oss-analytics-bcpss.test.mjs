@@ -58,10 +58,11 @@ test("buildAccessibleTableHtml outputs semantic caption, headers, rows, and esca
 });
 
 test("zero-purple palette enforcement across LP_PALETTE, predictive ECharts colors, and updated modules", () => {
-  assert.equal(PREDICTIVE_ECHARTS_COLORS.Listening, "#17324D");
-  assert.equal(PREDICTIVE_ECHARTS_COLORS.Speaking, "#1FA6A2");
-  assert.equal(PREDICTIVE_ECHARTS_COLORS.Reading, "#B8490F");
-  assert.equal(PREDICTIVE_ECHARTS_COLORS.Writing, "#E0A62E");
+  // Domain colors come from the Language Atlas palette (predictive/domain-style.js) since 75de667fec.
+  assert.equal(PREDICTIVE_ECHARTS_COLORS.Listening, "#0d7a80");
+  assert.equal(PREDICTIVE_ECHARTS_COLORS.Speaking, "#c0452a");
+  assert.equal(PREDICTIVE_ECHARTS_COLORS.Reading, "#2b5f9e");
+  assert.equal(PREDICTIVE_ECHARTS_COLORS.Writing, "#a5670a");
 
   const paletteColors = [
     ...Object.values(LP_PALETTE).flat(),

@@ -181,6 +181,11 @@ test("no file the student Practice Lab loads is behind the teacher gate", () => 
     "access-practice-lab/paper-passport/language-passport-teacher-key.pdf",
     "access-practice-lab/src/class/social-teacher.js",
     "access-practice-lab/src/download/answer-key.js",
+    // Teacher-only pages, imported only on their own teacher routes (pinned below): the live captions teacher
+    // console (28037b121d) and the Teach + create studio with its stylesheet (2d8def0f91).
+    "access-practice-lab/src/captions/teacher.js",
+    "access-practice-lab/src/views/teacher-experience.js",
+    "access-practice-lab/teacher-experience.css",
     // Learning Cycle teacher plans hold expected student answers. Only the teacher view fetches them (checked below).
     ...[
       "m6-equivalent-expressions",
@@ -203,6 +208,25 @@ test("no file the student Practice Lab loads is behind the teacher gate", () => 
     (f) => f.endsWith(".js") && readFileSync(f, "utf8").includes("./social-teacher.js"),
   );
   assert.deepEqual(importers, ["access-practice-lab/src/class/roster-panel.js"]);
+  const importersOf = (needle) =>
+    walk("access-practice-lab/src").filter(
+      (f) => f.endsWith(".js") && readFileSync(f, "utf8").includes(needle),
+    );
+  assert.deepEqual(importersOf('import("../captions/teacher.js")'), [
+    "access-practice-lab/src/views/captions.js",
+  ]);
+  const captions = readFileSync("access-practice-lab/src/views/captions.js", "utf8");
+  assert.equal(
+    captions.match(
+      /view === "captions-teacher"\)\s*(?:\{\s*const \{ mountTeacher \} = )?(?:return \()?await import\("\.\.\/captions\/teacher\.js"\)/g,
+    )?.length,
+    2,
+    "the captions teacher module loads only on the captions-teacher view",
+  );
+  assert.deepEqual(importersOf("views/teacher-experience.js"), ["access-practice-lab/src/main.js"]);
+  assert.deepEqual(importersOf('"teacher-experience.css"'), [
+    "access-practice-lab/src/views/teacher-experience.js",
+  ]);
   const gated = walk("access-practice-lab")
     .filter((f) => !/\.(md|test\.mjs)$/.test(f) && isTeacherSurface(`/${f}`))
     .filter((f) => !allowed.has(f));

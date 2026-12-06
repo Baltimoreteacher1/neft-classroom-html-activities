@@ -737,7 +737,9 @@ test("evidence view: nothing to compare under two pieces; otherwise evidence, su
     UIM.evidenceHTML(I, "6-8", EV.buildEvidence({ items: m.items, pairs: m.pairs, tm: m.tm }), []),
   );
   assert.match(none, /not enough to compare yet/i);
-  assert.match(none, /Do a first writing task/);
+  // The empty evidence view sends the writer to the writing-space picker since b9dca6136e.
+  assert.match(none, /Choose a writing space/);
+  assert.match(none, /\/write\/start\?grades=6-8/);
   assert.match(toHtml(UI.emptyHTML(I, "6-8", "writing", m.items)), /Not enough to compare yet/);
   assert.match(
     toHtml(UIM.doorHTML(I, "6-8", { pairs: 0, reflections: [] })),

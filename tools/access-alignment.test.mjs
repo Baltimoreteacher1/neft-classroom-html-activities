@@ -11,7 +11,8 @@ const committed = JSON.parse(
 );
 assert.deepEqual(committed, index, "generated alignment inventory must be current");
 assert.equal(index.records.length, index.counts.total);
-assert.equal(index.counts.activityBank, 1004);
+// 1060: primary K, 1 and 2-3 ACCESS prep bands added in 0c368f9a58.
+assert.equal(index.counts.activityBank, 1060);
 assert.equal(index.counts.studios, 56);
 assert.equal(index.counts.missions, 9);
 assert.equal(

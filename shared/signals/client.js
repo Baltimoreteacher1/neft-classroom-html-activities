@@ -194,7 +194,7 @@ export function bindToggles(root = document) {
   }
 }
 
-if (typeof document !== "undefined") {
+if (typeof document !== "undefined" && typeof addEventListener === "function") {
   addEventListener("pagehide", endAll);
   addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flush();

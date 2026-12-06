@@ -764,8 +764,10 @@ function responseHeading(I, domain, type) {
 let I = makeI18n("en");
 
 export async function render(ctx) {
-  await ensureStylesheet("family.css");
+  // Claim the generation before any await, so a later route or an unmount always supersedes this render; the
+  // stylesheet loads alongside the content instead of ahead of it.
   const generation = ++renderGeneration;
+  const sheet = ensureStylesheet("family.css");
   I = i18nFor(ctx);
   intelCtx = ctx;
   setItemsI18n(I);
@@ -776,6 +778,7 @@ export async function render(ctx) {
   const sheetMode = qParams.get("sheet");
   const customSheet = sheetMode === "custom" ? decodeCustomSheetFromHash() : null;
   if (customSheet) {
+    await sheet;
     loading = false;
     cur = { activity: { id: `custom:${customSheet.title || "sheet"}`, title: customSheet.title || "Custom Sheet" }, band: ctx.band, domain: "Reading", level: "Expanding" };
     return {
@@ -790,6 +793,7 @@ export async function render(ctx) {
   esText = esStrings;
   lessonLearn = learnData;
   frame = loadFrame(storage);
+  await sheet;
   if (generation !== renderGeneration) return { title: "", html: "" };
   loading = false;
   if (!found?.activity)

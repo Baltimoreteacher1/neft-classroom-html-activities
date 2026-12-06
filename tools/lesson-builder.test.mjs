@@ -303,8 +303,9 @@ test("wiring: route, loader, sitemap, stylesheet and Launch Studio link", async 
   assert.match(main, /"teacher-launch", "lesson-builder"/);
   const sm = await import(join(LAB, "src/sitemap.js"));
   assert.equal(sm.DEST_BY_ID["lesson-builder"].href, "lesson-builder");
-  assert.match(readFileSync(join(LAB, "index.html"), "utf8"), /lesson-builder\.css/);
   assert.match(readFileSync(join(LAB, "src/views/launch-studio.js"), "utf8"), /\/lesson-builder"/);
   const view = readFileSync(join(LAB, "src/views/lesson-builder.js"), "utf8");
+  // The view loads its own stylesheet since feature styles became route-loaded (a8c4a17a9a).
+  assert.match(view, /ensureStylesheet\("lesson-builder\.css"\)/);
   assert.ok(!/\b(const|let|function)\s+(L|LS)\b/.test(view), "no local helper named L or LS");
 });

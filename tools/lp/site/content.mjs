@@ -147,7 +147,7 @@ export const contentHero = () => ({
     t: "The content standard, the matching WIDA ELD Standard and Key Language Use, the language demands at three levels, frames for three proficiency bands, key vocabulary and a ready-to-use activity.",
     k: "at.content.lede",
   },
-  scene: "aud-teacher",
+  scene: "aud-educator",
 });
 
 const PANEL_TONE = ["sky", "warm", "blush", "deep"];

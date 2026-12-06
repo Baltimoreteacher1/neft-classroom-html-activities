@@ -55,7 +55,17 @@ test("every icon() reference in the lab source resolves to a sprite symbol", () 
 test("every CSS custom property the lab reads is defined somewhere in the lab styles", () => {
   const sheets = walk(LAB, (n) => n.endsWith(".css"));
   const text = sheets.map(read).join("\n");
-  const defined = new Set([...text.matchAll(/(--[a-z0-9-]+)\s*:/gi)].map((m) => m[1]));
+  // The lab shell links the site-wide access profile first (e64904b7c3); lab-chrome.css maps its
+  // --a11y-* tokens, so they count as defined only while the shell still loads that stylesheet.
+  const PROFILE = "/lp/assets/a11y-profile.css";
+  assert.ok(
+    read(join(LAB, "index.html")).includes(`href="${PROFILE}"`),
+    "lab shell loads the profile",
+  );
+  const profile = read(join(REPO_ROOT, PROFILE.slice(1)));
+  const defined = new Set(
+    [...`${text}\n${profile}`.matchAll(/(--[a-z0-9-]+)\s*:/gi)].map((m) => m[1]),
+  );
   const inline = walk(join(LAB, "src"), (n) => n.endsWith(".js"))
     .map(read)
     .join("\n");

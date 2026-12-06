@@ -205,8 +205,11 @@ test("band ids, progress keys and picker aliases are untouched", () => {
   assert.equal(progressKey("3-5", "Reading", "B"), "accessPracticeLab:v1:g3-5:Reading:B");
 });
 
+// One row per activity: its main link. Each row also carries a Teach + create link since 2d8def0f91.
 const rowsOf = (document) =>
-  [...document.querySelectorAll(".act-row a")].map((a) => a.getAttribute("href").split("/").pop());
+  [...document.querySelectorAll(".act-row a.act-main-link")].map((a) =>
+    a.getAttribute("href").split("/").pop(),
+  );
 
 test("room: no focus shows everything; a focus hides other grades; untagged stay; links and ring follow", async () => {
   const route = { view: "room", domain: "Reading", level: "C" };

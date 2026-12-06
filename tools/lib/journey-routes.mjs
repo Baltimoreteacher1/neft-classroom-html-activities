@@ -104,7 +104,9 @@ export function hrefProblem(href, facts, content) {
   if (!facts.roots.includes(a)) return `unknown first segment "${a}"`;
   if (a === "test") return content.tests.has(b) ? null : `no test ${b}`;
   if (a === "speak" && b) return content.speak.has(b) ? null : `no speaking task ${b}`;
-  if (a === "write" && b) return content.write.has(b) ? null : `no writing task ${b}`;
+  // write/start is the writing-space picker (views/write.js, b9dca6136e), not a task id.
+  if (a === "write" && b && b !== "start")
+    return content.write.has(b) ? null : `no writing task ${b}`;
   if (a === "games" && b) return content.games.has(b) ? null : `no game ${b}`;
   if (a === "journey" && b && !facts.journeySub.includes(b) && !/^m\d\d$/.test(b))
     return `bad journey path ${b}`;

@@ -811,7 +811,8 @@ test("the instructor's queue: a decision on a loop is saved (the decision radios
     );
     assert.ok(card.querySelectorAll("input[data-dim]").length > 0, "the practice rubric loaded");
     card.querySelector('input[data-decision][value="replace"]').checked = true;
-    card.querySelector("select[data-next]").value = "/write";
+    // The writing option recommends the writing-space picker since b9dca6136e.
+    card.querySelector("select[data-next]").value = "/write/start";
     card.querySelector("textarea").value = "Give the number you measured.";
     const rubricRadio = card.querySelector("input[data-dim]");
     rubricRadio.checked = true;
@@ -823,7 +824,7 @@ test("the instructor's queue: a decision on a loop is saved (the decision radios
       [rubricRadio.dataset.dim],
       "only rubric radios are chips",
     );
-    assert.equal(marks[0].comment, "[LP replace next=/write] Give the number you measured.");
+    assert.equal(marks[0].comment, "[LP replace next=/write/start] Give the number you measured.");
     assert.equal(validateReview(marks[0]).ok, true, "the server accepts the review");
     // With only the default decision checked and no rubric pick, nothing stray is sent either.
     assert.deepEqual(Q.chipsOf(card.querySelector(".cls-review-form").cloneNode(true)), {

@@ -150,7 +150,7 @@ export const toolsHero = () => ({
     k: "at.tools.lede",
   },
   extra: html`<p class="kbd-hint no-print"><span data-i18n="palette.hint">Know what you want? Press</span> <kbd>Ctrl</kbd> <kbd>K</kbd> <span data-i18n="palette.hint2">to jump straight to it.</span></p>`,
-  scene: "scene-teachers",
+  scene: "scene-educators",
 });
 
 // The six quick starts are a bento of colour-blocked tiles, each with the tool's own vignette in a paper window.

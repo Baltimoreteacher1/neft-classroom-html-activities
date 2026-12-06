@@ -174,6 +174,15 @@ for (const id of ids) {
       );
       continue;
     }
+    // A Practice section 4 overridden as practiceOnly (6-6, 946b06d7b0) keeps the bench off Practice, the same rule
+    // scripts/lib/practice-studio-config.mjs applies; the bench stays on Challenge.
+    if (mode === "practice" && ld.stageOverrides?.["3"]?.practiceOnly) {
+      assert.ok(
+        data.sections.every((s) => s.items.every((it) => !/^lab-/.test(it.id || ""))),
+        `${rel}: a practice-only Practice page carries no bench items`,
+      );
+      continue;
+    }
     assert.ok(data.labV, `${rel} ships the lab content stamp`);
     // Practice opens with short questions: the long model task and writing items (bench.before) wait with the mission in
     // optional section 4, after the stamped items; Challenge keeps all of its bench in section 3

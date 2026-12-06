@@ -94,8 +94,14 @@ export function verify(target) {
   let checked = 0;
   // Derived activities (Listening Lab) copy authored strings verbatim; the authored source is scanned (see derivedPrefixes).
   const derived = derivedPrefixes(target);
+  // Word cards repeat a vocabulary entry's def and example verbatim; the entry itself (studio.vocab) is scanned, so an
+  // exact copy on a card is not counted twice. Card text that differs from every vocab entry is still scanned.
+  const vocabText = new Set(
+    (target.studio?.vocab || []).flatMap((v) => [v?.def, v?.example]).filter(Boolean),
+  );
   for (const { path, text } of walkStrings(rootOf(target))) {
     if (SKIP_PATH.test(path) || derived.some((p) => path.startsWith(p))) continue;
+    if (/\.cards\[\d+\]\.(?:def|example)$/.test(path) && vocabText.has(text)) continue;
     if (WRAPPER.test(text)) continue;
     checked += 1;
     if (/(?:^|\.)materials\[\d+\]$/.test(path)) {
