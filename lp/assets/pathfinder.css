@@ -1,0 +1,331 @@
+/* Homepage flow charts (lp/assets/pathfinder.js). Loaded by the Language Page front-layer homepage and by the
+   Practice Lab home (access-practice-lab/src/views/home-pathfinder.js). Every token has a fallback, so the charts look
+   the same on a page that does not load the Language Page's site.css, and still follow its themes where it does. */
+.fyw-wrap > h2 {
+  margin-block: 0 var(--s1, 0.444rem);
+}
+.fyw-lede {
+  margin-block: 0 var(--s3, 1.333rem);
+  color: var(--text-secondary, #4f5b66);
+}
+.fyw-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3, 1.333rem);
+  align-items: start;
+}
+@media (max-width: 52rem) {
+  .fyw-cards {
+    grid-template-columns: 1fr;
+  }
+}
+.fyw-card {
+  position: relative;
+  padding: var(--s3, 1.333rem);
+  border-radius: 20px;
+  background: var(--paper-sky, #e3f0f1);
+  box-shadow: var(--paper-step, 0 3px 0 rgba(23, 50, 77, 0.1));
+}
+.fyw-card--family {
+  background: var(--paper-warm, #f6e9cf);
+}
+.fyw-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s1, 0.444rem);
+  margin-block-end: var(--s2, 0.889rem);
+}
+.fyw-head h3 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.fyw-badge {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 14px;
+  background: var(--navy, #17324d);
+  color: #fff;
+}
+.fyw-ic {
+  inline-size: 24px;
+  block-size: 24px;
+  flex: none;
+}
+.fyw-chart {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.fyw-chart > .fyw-branches,
+.fyw-chart > .fyw-path {
+  align-self: stretch;
+}
+.fyw-trail:empty {
+  display: none;
+}
+.fyw-trail {
+  margin-block-end: var(--s2, 0.889rem);
+}
+.fyw-back {
+  min-block-size: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--navy, #17324d);
+  border-radius: 999px;
+  background: var(--surface, #ffffff);
+  color: var(--navy, #17324d);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fyw-back:focus-visible {
+  outline: 3px solid var(--focus, #0b6e6a);
+  outline-offset: 2px;
+}
+/* the steps already taken: a chain of navy nodes joined by a line */
+.fyw-path {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fyw-path:empty {
+  display: none;
+}
+.fyw-path > li {
+  position: relative;
+  padding-block-end: 14px;
+}
+.fyw-path > li::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 34px;
+  inset-block-end: 0;
+  block-size: 14px;
+  border-inline-start: 3px solid var(--teal, #1fa6a2);
+}
+.fyw-node.fyw-picked {
+  border-color: var(--navy, #17324d);
+  background: var(--navy, #17324d);
+  color: #fff;
+}
+.fyw-node.fyw-picked .fyw-sub,
+.fyw-node.fyw-picked .fyw-edit {
+  color: #dbe7f0;
+}
+.fyw-edit {
+  font-size: 1.2rem;
+}
+.fyw-node.fyw-picked:hover {
+  border-color: var(--teal-ink, #0b6e6a);
+}
+.fyw-card.is-live .fyw-path > li {
+  animation: fyw-in 0.2s ease-out both;
+}
+/* the question for this step */
+.fyw-root {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 16px 10px 10px;
+  border-radius: 999px;
+  background: var(--surface, #ffffff);
+  box-shadow: var(--paper-ring, 0 0 0 1px rgba(23, 50, 77, 0.1));
+  font-weight: 700;
+  color: var(--text, #24323f);
+}
+.fyw-card.is-open .fyw-root {
+  margin-inline-start: 20px;
+}
+.fyw-step {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: var(--amber, #f2c15b);
+  color: var(--navy, #17324d);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+/* the choices: a spine down the left with a branch line to every node */
+.fyw-branches {
+  margin: 0;
+  margin-inline-start: 22px;
+  padding: 14px 0 0;
+  list-style: none;
+}
+.fyw-card.is-open .fyw-branches {
+  margin-inline-start: 42px;
+}
+.fyw-branches > li {
+  position: relative;
+  padding-inline-start: 26px;
+  padding-block: 6px;
+}
+.fyw-branches > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: 0;
+  border-inline-start: 3px solid var(--teal, #1fa6a2);
+}
+.fyw-branches > li:first-child::before {
+  inset-block-start: -14px;
+}
+.fyw-branches > li:last-child::before {
+  inset-block-end: auto;
+  block-size: 50%;
+}
+.fyw-branches > li::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 50%;
+  inline-size: 24px;
+  border-block-start: 3px solid var(--teal, #1fa6a2);
+}
+.fyw-branches > li.is-leaf::before,
+.fyw-branches > li.is-leaf::after {
+  border-color: var(--teal-ink, #0b6e6a);
+}
+.fyw-card.is-live .fyw-branches > li {
+  animation: fyw-in 0.22s ease-out both;
+}
+.fyw-card.is-live .fyw-branches > li:nth-child(2) {
+  animation-delay: 0.03s;
+}
+.fyw-card.is-live .fyw-branches > li:nth-child(3) {
+  animation-delay: 0.06s;
+}
+.fyw-card.is-live .fyw-branches > li:nth-child(4) {
+  animation-delay: 0.09s;
+}
+.fyw-card.is-live .fyw-branches > li:nth-child(n + 5) {
+  animation-delay: 0.12s;
+}
+.fyw-node {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 56px;
+  padding: 10px 14px;
+  border: 2px solid var(--line, #e2dccd);
+  border-radius: 14px;
+  background: var(--surface, #ffffff);
+  color: var(--text, #24323f);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-2, 0.2s) ease,
+    transform var(--dur-2, 0.2s) ease;
+}
+.fyw-node:hover {
+  border-color: var(--teal-ink, #0b6e6a);
+  transform: translateX(2px);
+}
+.fyw-node:focus-visible {
+  outline: 3px solid var(--focus, #0b6e6a);
+  outline-offset: 2px;
+}
+.fyw-text {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+.fyw-name {
+  font-weight: 700;
+}
+.fyw-sub {
+  font-size: 0.9rem;
+  color: var(--text-secondary, #4f5b66);
+}
+.fyw-chev {
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--teal-ink, #0b6e6a);
+}
+.fyw-leaf {
+  border-color: color-mix(in srgb, var(--teal-ink, #0b6e6a) 35%, var(--line, #e2dccd));
+}
+.fyw-go {
+  font-weight: 700;
+  color: var(--teal-ink, #0b6e6a);
+  white-space: nowrap;
+}
+.fyw-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* without the script: a short map of links */
+.fyw-fallback {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+  display: grid;
+  gap: 6px;
+}
+.fyw-card.is-live .fyw-fallback {
+  display: none;
+}
+@keyframes fyw-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fyw-node,
+  .fyw-card.is-live .fyw-path > li,
+  .fyw-card.is-live .fyw-branches > li {
+    animation: none;
+    transition: none;
+  }
+  .fyw-node:hover {
+    transform: none;
+  }
+}
+@media print {
+  .fyw-wrap {
+    display: none;
+  }
+}
+@media (max-width: 34rem) {
+  .fyw-card {
+    padding: var(--s2, 0.889rem);
+  }
+  .fyw-branches,
+  .fyw-card.is-open .fyw-branches {
+    margin-inline-start: 12px;
+  }
+  .fyw-card.is-open .fyw-root {
+    margin-inline-start: 0;
+  }
+  .fyw-branches > li {
+    padding-inline-start: 16px;
+  }
+  .fyw-branches > li::after {
+    inline-size: 14px;
+  }
+  .fyw-node {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .fyw-go-word {
+    display: none;
+  }
+  .fyw-go {
+    font-size: 1.25rem;
+  }
+}

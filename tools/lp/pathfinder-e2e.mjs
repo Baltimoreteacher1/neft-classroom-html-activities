@@ -67,30 +67,30 @@ const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 await page.goto(`${base}/`);
-const section = page.locator(".pf-wrap");
+const section = page.locator(".fyw-wrap");
 await section.scrollIntoViewIfNeeded();
 check(
   "the flow charts follow the homepage cards",
-  (await page.locator(".at-doors ~ .pf-wrap").count()) === 1,
+  (await page.locator(".at-doors ~ .fyw-wrap").count()) === 1,
 );
 const teacher = page.locator('[data-pf="teacher"]');
 const family = page.locator('[data-pf="family"]');
-const q = (card) => card.locator(".pf-q").innerText();
-const step = (card) => card.locator(".pf-step").innerText();
+const q = (card) => card.locator(".fyw-q").innerText();
+const step = (card) => card.locator(".fyw-step").innerText();
 const pick = async (card, name) => {
-  await card.locator(".pf-branches .pf-node", { hasText: name }).first().click();
+  await card.locator(".fyw-branches .fyw-node", { hasText: name }).first().click();
   await page.waitForTimeout(160);
 };
-check("both cards are live", (await page.locator(".pf-card.is-live").count()) === 2);
+check("both cards are live", (await page.locator(".fyw-card.is-live").count()) === 2);
 check(
   "the map of links hides when live",
-  (await page.locator(".pf-fallback:visible").count()) === 0,
+  (await page.locator(".fyw-fallback:visible").count()) === 0,
 );
 check("teachers start with the grade band", /Which grades do you teach/.test(await q(teacher)));
 check("families start with the grade band", /What grade is your child in/.test(await q(family)));
 check(
   "four grade bands to start",
-  (await teacher.locator(".pf-branches .pf-choice").count()) === 4,
+  (await teacher.locator(".fyw-branches .fyw-choice").count()) === 4,
 );
 await page.waitForTimeout(500);
 await shot(section, "pf-1-start.png");
@@ -103,12 +103,12 @@ check(
 );
 check(
   "the band stays on the chart",
-  /Grades 6–8/.test(await teacher.locator(".pf-path").innerText()),
+  /Grades 6–8/.test(await teacher.locator(".fyw-path").innerText()),
 );
 check(
   "focus moves to the first new choice",
   await teacher
-    .locator(".pf-branches .pf-node")
+    .locator(".fyw-branches .fyw-node")
     .first()
     .evaluate((a) => a === document.activeElement),
 );
@@ -117,12 +117,12 @@ check("math in 6–8 asks which grade", /Which grade/.test(await q(teacher)));
 await pick(teacher, "Grade 7");
 check(
   "step 4 lists the units",
-  (await step(teacher)) === "4" && (await teacher.locator(".pf-leaf").count()) > 2,
+  (await step(teacher)) === "4" && (await teacher.locator(".fyw-leaf").count()) > 2,
 );
 const firstUnit = units.find((u) => u.area === "math" && u.grade === 7);
 check(
   "units link to their real page",
-  (await teacher.locator(`.pf-leaf[href="/content/math/grade-7/${firstUnit.slug}/"]`).count()) ===
+  (await teacher.locator(`.fyw-leaf[href="/content/math/grade-7/${firstUnit.slug}/"]`).count()) ===
     1,
 );
 
@@ -132,7 +132,7 @@ await pick(family, "Talk with the school");
 check(
   "family pages open on the child's grade",
   (await family
-    .locator('.pf-leaf[href="/access-guide/families/conference-guide/?grade=4-5"]')
+    .locator('.fyw-leaf[href="/access-guide/families/conference-guide/?grade=4-5"]')
     .count()) === 1,
 );
 await page.waitForTimeout(250);
@@ -144,7 +144,7 @@ check(
   "focus returns to the choice made there",
   /Talk with the school/.test(await page.evaluate(() => document.activeElement.textContent)),
 );
-await teacher.locator(".pf-picked").first().click();
+await teacher.locator(".fyw-picked").first().click();
 await page.waitForTimeout(160);
 check("tapping a step goes back to it", (await step(teacher)) === "1");
 check(
@@ -155,22 +155,22 @@ await pick(teacher, "Grades 4–5");
 await pick(teacher, "English Language Arts");
 check(
   "a subject with no unit offers tools",
-  /No unit for these grades yet/.test(await teacher.locator(".pf-path").innerText()),
+  /No unit for these grades yet/.test(await teacher.locator(".fyw-path").innerText()),
 );
-await teacher.locator("[data-pf-back]").click();
+await teacher.locator("[data-fyw-back]").click();
 await page.waitForTimeout(160);
 check("Back steps back", (await step(teacher)) === "2");
 
 await page.waitForTimeout(500); // let the entry animation settle (axe reads mid-fade text as low contrast)
 await page.addScriptTag({ content: axe });
 const v = await page.evaluate(async () =>
-  (await window.axe.run(".pf-wrap", { runOnly: ["wcag2a", "wcag2aa", "wcag22aa"] })).violations.map(
-    (x) => `${x.id}(${x.nodes.length})`,
-  ),
+  (
+    await window.axe.run(".fyw-wrap", { runOnly: ["wcag2a", "wcag2aa", "wcag22aa"] })
+  ).violations.map((x) => `${x.id}(${x.nodes.length})`),
 );
 check("axe clean", v.length === 0, v.join(" "));
 await pick(teacher, "English language practice");
-await teacher.locator(".pf-leaf", { hasText: "Speaking" }).click();
+await teacher.locator(".fyw-leaf", { hasText: "Speaking" }).click();
 await page.waitForURL(/\/practice\/grades-4-5\/speaking\/$/);
 check("a page opens from the chart", true);
 
@@ -199,15 +199,15 @@ const phone = await browser.newContext({
 const p2 = await phone.newPage();
 await p2.goto(`${base}/`);
 const fam2 = p2.locator('[data-pf="family"]');
-await fam2.locator(".pf-branches .pf-node", { hasText: "Grades 6–8" }).click();
+await fam2.locator(".fyw-branches .fyw-node", { hasText: "Grades 6–8" }).click();
 await p2.waitForTimeout(160);
-await fam2.locator(".pf-branches .pf-node", { hasText: "The ACCESS test" }).click();
+await fam2.locator(".fyw-branches .fyw-node", { hasText: "The ACCESS test" }).click();
 await p2.waitForTimeout(350);
 const over = await p2.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 check("fits a phone", over <= 0, String(over));
 const small = await p2.evaluate(
   () =>
-    [...document.querySelectorAll(".pf-node, .pf-back")]
+    [...document.querySelectorAll(".fyw-node, .fyw-back")]
       .filter((e) => e.offsetParent)
       .filter((e) => e.getBoundingClientRect().height < 44).length,
 );
@@ -222,7 +222,7 @@ const nojs = await browser.newContext({
 });
 const p3 = await nojs.newPage();
 await p3.goto(`${base}/`);
-const fb = await p3.locator(".pf-fallback a:visible").count();
+const fb = await p3.locator(".fyw-fallback a:visible").count();
 check("without JavaScript a map of links shows", fb >= 16, String(fb));
 
 check("no page errors", errors.length === 0, errors.join(" | "));

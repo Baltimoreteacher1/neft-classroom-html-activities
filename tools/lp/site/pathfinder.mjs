@@ -396,7 +396,7 @@ export function pathfinderStrings() {
   };
 }
 
-const ic = (name) => raw(icon(name, { cls: "pf-ic" }));
+const ic = (name) => raw(icon(name, { cls: "fyw-ic" }));
 
 /** A short map of links for readers without JavaScript (the live chart replaces it). */
 function fallback(kind) {
@@ -410,23 +410,24 @@ function fallback(kind) {
           (band) =>
             html`<li><strong>${band.l.en}:</strong> <a href="/access-guide/families/resources/?grade=${band.id}">Family Resources</a> · <a href="/access-guide/families/conference-guide/?grade=${band.id}">Teacher meeting</a></li>`,
         );
-  return html`<ul class="pf-fallback">${rows}</ul>`;
+  return html`<ul class="fyw-fallback">${rows}</ul>`;
 }
 
 function card(kind) {
-  return html`<article class="pf-card pf-card--${kind}" data-pf="${kind}" aria-labelledby="pf-${kind}-title">
-<header class="pf-head"><span class="pf-badge">${ic(kind)}</span><h3 id="pf-${kind}-title" data-i18n="pf.${kind}">${kind === "teacher" ? "Teacher path" : "Family path"}</h3></header>
-<div class="pf-chart" data-pf-chart></div>
+  return html`<article class="fyw-card fyw-card--${kind}" data-pf="${kind}" aria-labelledby="pf-${kind}-title">
+<header class="fyw-head"><span class="fyw-badge">${ic(kind)}</span><h3 id="pf-${kind}-title" data-i18n="pf.${kind}">${kind === "teacher" ? "Teacher path" : "Family path"}</h3></header>
+<div class="fyw-chart" data-fyw-chart></div>
 ${fallback(kind)}
 </article>`;
 }
 
 /** The section that goes on the homepage, after the three doors. */
-export function pathfinderSection(data) {
-  return html`<section class="section pf-wrap" aria-labelledby="pf-title">
+export function pathfinderSection(data, assets = {}) {
+  return html`<section class="section fyw-wrap" aria-labelledby="pf-title">
+<link rel="stylesheet" href="/lp/assets/pathfinder.css${assets.pathfinderCss ? `?v=${assets.pathfinderCss}` : ""}">
 <h2 id="pf-title" data-i18n="pf.title">Find your way</h2>
-<p class="pf-lede" data-i18n="pf.lede">Start with the grade. Each step narrows it down until you reach the right page.</p>
-<div class="pf-cards">${card("teacher")}${card("family")}</div>
+<p class="fyw-lede" data-i18n="pf.lede">Start with the grade. Each step narrows it down until you reach the right page.</p>
+<div class="fyw-cards">${card("teacher")}${card("family")}</div>
 ${raw(`<script type="application/json" id="pf-data">${jsonBlock(pathfinderTrees(data.units))}</script>`)}
 </section>`;
 }

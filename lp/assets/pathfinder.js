@@ -2,9 +2,9 @@
 // then subject (or what the family wants help with), then grade, then the page. The choices made so far stay on the
 // chart as a chain of navy steps; tapping one goes back to it. Back and Escape step back one. Without this script
 // the card shows a short map of links instead. Nothing is stored or sent.
-import { readJson, uiLang } from "./lib.js";
-
-const trees = readJson("pf-data");
+// Two hosts use it: the Language Page front-layer homepage (the tree is inline as #pf-data, booted below) and the
+// Practice Lab home on thelanguagepage.com/ (access-practice-lab/src/views/home-pathfinder.js), which imports
+// mountPathfinder and reads the same tree from /lp/assets/pathfinder-data.json. It imports nothing, so either can load it.
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const ICONS = "/lp/assets/icons.svg";
 const UI = {
@@ -14,8 +14,15 @@ const UI = {
   choices: { en: "choices", es: "opciones" },
 };
 
-if (trees)
-  for (const card of document.querySelectorAll("[data-pf]")) setup(card, trees[card.dataset.pf]);
+const inline = document.getElementById("pf-data");
+if (inline) {
+  const trees = JSON.parse(inline.textContent);
+  const lang = () => document.documentElement.getAttribute("data-ui-lang") || "en";
+  for (const card of document.querySelectorAll("[data-pf]")) {
+    const redraw = mountPathfinder(card, trees[card.dataset.pf], { lang });
+    document.addEventListener("lp:lang", () => redraw?.());
+  }
+}
 
 function el(tag, attrs = {}, kids = []) {
   const e = document.createElement(tag);
@@ -29,7 +36,7 @@ function el(tag, attrs = {}, kids = []) {
 }
 function svg(name) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  s.setAttribute("class", "pf-ic");
+  s.setAttribute("class", "fyw-ic");
   s.setAttribute("aria-hidden", "true");
   s.setAttribute("focusable", "false");
   const u = document.createElementNS("http://www.w3.org/2000/svg", "use");
@@ -38,88 +45,93 @@ function svg(name) {
   return s;
 }
 
-function setup(card, tree) {
-  const chart = card.querySelector("[data-pf-chart]");
-  if (!tree || !chart) return;
+/**
+ * Draw one card's chart. `lang()` returns "en" or "es"; `prefix` goes before every page link (the lab uses it to
+ * send eduwonderlab.com visitors to thelanguagepage.com, where these pages live). Returns a function that redraws
+ * the current step, for a language change.
+ */
+export function mountPathfinder(card, tree, { lang = () => "en", prefix = "" } = {}) {
+  const chart = card.querySelector("[data-fyw-chart]");
+  if (!tree || !chart) return null;
   card.classList.add("is-live");
-  const sr = el("p", { class: "pf-sr", "aria-live": "polite" });
+  const sr = el("p", { class: "fyw-sr", "aria-live": "polite" });
   card.append(sr);
   const path = []; // indexes into .k, one per step taken
-  const L = (o) => (o ? o[uiLang()] || o.en : "");
+  const L = (o) => (o ? o[lang()] || o.en : "");
   const nodeAt = (depth) => path.slice(0, depth).reduce((n, i) => n.k[i], tree);
 
   function render(focus) {
     const here = nodeAt(path.length);
-    const chain = el("ol", { class: "pf-path" });
+    const chain = el("ol", { class: "fyw-path" });
     path.forEach((_, d) => {
       const n = nodeAt(d + 1);
       const b = el(
         "button",
         {
           type: "button",
-          class: "pf-node pf-picked",
+          class: "fyw-node fyw-picked",
           "data-depth": d,
           "aria-label": `${L(nodeAt(d).q)} ${L(n.l)}`,
         },
         [
           svg(n.i),
-          el("span", { class: "pf-text" }, [
-            el("span", { class: "pf-name", text: L(n.l) }),
-            n.s && el("span", { class: "pf-sub", text: L(n.s) }),
+          el("span", { class: "fyw-text" }, [
+            el("span", { class: "fyw-name", text: L(n.l) }),
+            n.s && el("span", { class: "fyw-sub", text: L(n.s) }),
           ]),
-          el("span", { class: "pf-edit", "aria-hidden": "true", text: "↺" }),
+          el("span", { class: "fyw-edit", "aria-hidden": "true", text: "↺" }),
         ],
       );
       b.addEventListener("click", () => go(d));
       chain.append(el("li", {}, [b]));
     });
 
-    const head = el("div", { class: "pf-trail" });
+    const head = el("div", { class: "fyw-trail" });
     if (path.length) {
       const back = el("button", {
         type: "button",
-        class: "pf-back",
-        "data-pf-back": true,
+        class: "fyw-back",
+        "data-fyw-back": true,
         text: `← ${L(UI.back)}`,
       });
       back.addEventListener("click", () => go(path.length - 1));
       head.append(back);
     }
 
-    const q = el("p", { class: "pf-root", id: `pf-${card.dataset.pf}-q` }, [
+    const q = el("p", { class: "fyw-root", id: `pf-${card.dataset.pf}-q` }, [
       el("span", {
-        class: "pf-step",
+        class: "fyw-step",
         "aria-label": `${L(UI.step)} ${path.length + 1}`,
         text: String(path.length + 1),
       }),
       el("span", {
-        class: "pf-q",
+        class: "fyw-q",
         text: L(here.q) || L({ en: "Pick a page", es: "Elija una página" }),
       }),
     ]);
 
-    const list = el("ul", { class: "pf-branches", "aria-labelledby": q.id });
+    const list = el("ul", { class: "fyw-branches", "aria-labelledby": q.id });
     here.k.forEach((n, i) => {
       const inner = [
         svg(n.i),
-        el("span", { class: "pf-text" }, [
-          el("span", { class: "pf-name", text: L(n.l) }),
-          n.s && el("span", { class: "pf-sub", text: L(n.s) }),
+        el("span", { class: "fyw-text" }, [
+          el("span", { class: "fyw-name", text: L(n.l) }),
+          n.s && el("span", { class: "fyw-sub", text: L(n.s) }),
         ]),
       ];
       let node;
       if (n.h) {
-        node = el("a", { class: "pf-node pf-leaf", href: n.h }, [
+        node = el("a", { class: "fyw-node fyw-leaf", href: prefix + n.h }, [
           ...inner,
-          el("span", { class: "pf-go" }, [
-            el("span", { class: "pf-go-word", text: L(UI.open) }),
+          el("span", { class: "fyw-go" }, [
+            el("span", { class: "fyw-go-word", text: L(UI.open) }),
             " →",
           ]),
         ]);
       } else {
-        node = el("button", { type: "button", class: "pf-node pf-choice" }, [
+        node = el("button", { type: "button", class: "fyw-node fyw-choice" }, [
           ...inner,
-          el("span", { class: "pf-chev", "aria-hidden": "true", text: "›" }),
+          el("span", { class: "fyw-chev", "aria-hidden": "true", text: "›" }),
         ]);
         node.addEventListener("click", () => {
           path.push(i);
@@ -133,7 +145,7 @@ function setup(card, tree) {
     card.classList.toggle("is-open", path.length > 0);
     if (!focus) return;
     sr.textContent = `${L(UI.step)} ${path.length + 1}: ${L(here.q)} (${here.k.length} ${L(UI.choices)})`;
-    const target = focus === "first" ? list.querySelector(".pf-node") : chart.querySelector(focus);
+    const target = focus === "first" ? list.querySelector(".fyw-node") : chart.querySelector(focus);
     setTimeout(() => target?.focus({ preventScroll: true }), reduce.matches ? 0 : 120);
     card.scrollIntoView?.({ block: "nearest", behavior: reduce.matches ? "auto" : "smooth" });
   }
@@ -142,7 +154,7 @@ function setup(card, tree) {
   function go(depth) {
     const was = path[depth];
     path.length = depth;
-    render(`.pf-branches > li:nth-child(${was + 1}) .pf-node`);
+    render(`.fyw-branches > li:nth-child(${was + 1}) .fyw-node`);
   }
 
   card.addEventListener("keydown", (e) => {
@@ -151,6 +163,6 @@ function setup(card, tree) {
       go(path.length - 1);
     }
   });
-  document.addEventListener("lp:lang", () => render());
   render();
+  return () => render();
 }
