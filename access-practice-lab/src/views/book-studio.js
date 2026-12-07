@@ -6,6 +6,7 @@
 //   /book-studio/read/<id>          the reader            (src/book/reader.js)
 //   /book-studio/review/<id>        the reader with teacher notes (for a book file a student handed in)
 //   /book-studio/play/<id>          play a branching story (choices, clues, endings)        (src/book/play.js)
+//   /book-studio/explore[/<id>]     Story Explorer: interactive books (src/book/explore/)
 //   /book-studio/teacher            the teacher workspace: assignments, supports, evidence   (src/book/instructor.js)
 //   /book-studio/shared#b=…         a read-only book from a share link (the hash never reaches a server)
 // Books live on this device (src/book/db.js). Docs: access-practice-lab/BOOK-STUDIO.md.
@@ -34,6 +35,7 @@ import { LEVELS } from "../book/lang/profiles.js";
 import { compareEditions, editionLevel, isEdition } from "../book/editions.js";
 import { TEMPLATE_GROUPS, templateById, templatesFor } from "../book/templates.js";
 import { BASE, announce, html } from "../util.js";
+import { openExplore, renderExploreShelf } from "../book/explore/view.js";
 
 const STYLE_ID = "book-studio-css";
 // The Book Studio icon drawn on each blank-kind cover on the create page.
@@ -93,6 +95,8 @@ export async function render(ctx) {
             ? I.S("Create a book", "Crear un libro")
             : sub === "templates"
               ? I.S("Book templates", "Plantillas de libros")
+              : sub === "explore"
+                ? I.S("Explore a story", "Explorar un cuento")
               : I.S("Book Studio", "Book Studio");
   const full = sub === "edit" || sub === "read" || sub === "shared" || sub === "review" || sub === "play";
   return {
@@ -120,6 +124,12 @@ export async function mount(root, ctx) {
   const sub = r.id || "";
   const bookId = r.sub || "";
   try {
+    // Story Explorer books are data in the code, not IndexedDB books, so they open even where storage is blocked.
+    if (sub === "explore") {
+      if (bookId) current = openExplore(box, ctx, I, bookId) || null;
+      else renderExploreShelf(box, ctx, I);
+      return;
+    }
     if (!db.available()) throw new Error("no-indexeddb");
     if (sub === "edit") return await openEditor(box, ctx, I, bookId);
     if (sub === "read" || sub === "review")
@@ -435,7 +445,7 @@ async function renderHome(box, ctx, I) {
     <section class="bk-modes" aria-labelledby="bkModesH">
       <h2 id="bkModesH" class="sr-only">${esc(I.S("Start something new", "Empieza algo nuevo"))}</h2>
       <ul class="bk-mode-grid">${CREATION_MODES.map((m) => `<li><a class="bk-mode-card is-${m.id}" href="${BASE}/book-studio/new?mode=${m.id}">${bkIcon(m.icon)}<strong>${esc(m[lang])}</strong><span>${esc(m.blurb[lang === "es" ? 1 : 0])}</span></a></li>`).join("")}</ul>
-      <ul class="bk-quick"><li><a class="linklike" href="${BASE}/book-studio/templates">${esc(I.S("Explore examples and templates", "Explorar ejemplos y plantillas"))}</a></li><li><a class="linklike" href="${BASE}/book-studio/teacher">${esc(I.S("Teacher workspace", "Espacio del docente"))}</a></li></ul>
+      <ul class="bk-quick"><li><a class="linklike" href="${BASE}/book-studio/templates">${esc(I.S("Explore examples and templates", "Explorar ejemplos y plantillas"))}</a></li><li><a class="linklike" href="${BASE}/book-studio/explore">${esc(I.S("Explore a story", "Explorar un cuento"))}</a></li><li><a class="linklike" href="${BASE}/book-studio/teacher">${esc(I.S("Teacher workspace", "Espacio del docente"))}</a></li></ul>
       <div data-assign-slot></div>
     </section>
 

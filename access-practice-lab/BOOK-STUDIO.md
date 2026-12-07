@@ -182,3 +182,46 @@ tablet/phone overflow → axe).
   fourth exception). Better words, Clarity check and Spanish meaning need the model; Spanish meaning falls back to the
   Word Lab bank for single words. Organize sees only page headings (or a page's first eight words), so it cannot judge
   pages whose headings say nothing about their content.
+
+## Story Explorer (interactive illustrations)
+
+`/book-studio/explore` lists explorer books; `/book-studio/explore/<id>` reads one. Linked from the shelf ("Explore a
+story"). It opens without IndexedDB (the books are data in the code); progress (finished activities, last page) is kept
+on the device under `bookStudio:explore:v1`.
+
+| File | Owns |
+| --- | --- |
+| `src/book/explore/model.js` | the contract (`validateExploreBook`), interaction kinds and motions, `checkOrder` / `moveItem` / `shuffleIds`, `checkLinks`, `checkEvidence`, `hintFor` (stays on the last hint, never the answer), `checkFrame` (describes a produced sentence: empty / short / no reason / no text word / ok; never a score), and the shadow model (`shadowFor`, similar triangles). Pure |
+| `src/book/explore/books.js` | the books and the `PROPS` registry |
+| `src/book/explore/view.js` | shelf and reader; every motion has an aria-live caption, every drag has ▲/▼ buttons, reduced motion outlines the actor instead of moving it |
+| `tools/book-explore.test.mjs`, `tools/verify-book-explore-browser.mjs` | unit tests (22 broken fixtures, source fidelity, shadow model recomputed); the browser journey |
+
+**A book is data.** `{ id, band: "k-2"|"3-5"|"6-8", title, source: {file, id}, actors, pages[], activities[] }`. An actor
+is built-in art (`art: "char-dog"`, from `src/book/art.js`) or a registered prop (`prop: "mat"`), placed in percent.
+Each page has English text (target text, never replaced; Spanish is shown under it in Spanish or bilingual mode), a
+scene (`bg`, `actors`) and at most two `interactions`; some pages must have none (key moments only).
+
+| Kind | Where | What the learner does |
+| --- | --- | --- |
+| `vocab` | page | taps a word in the text; its actor acts it out (`motion`) and the caption says it |
+| `action` | page | taps a character or object to make it act |
+| `explore` | page | finds the things in the scene ("Found 2 of 3") |
+| `setting` | page | collects describing words from the picture, then describes the setting with a frame (3-8) |
+| `sequence` / `process` | after | orders story events or nonfiction steps (drag, or ▲/▼ by keyboard and touch); count in place + hint ladder |
+| `cause` | after | links each cause to its effect |
+| `motivation` | after | picks the sentence that shows why a character acts (evidence from the text), then explains with a frame |
+| `concept` | after | `model: "shadow"`: moves a light and predicts where the shadow falls, then explains with a frame |
+
+To add interactions, edit `books.js` and run `node tools/book-explore.test.mjs`: the validator names any word that is not
+in the page, an actor not in the scene, a missing Spanish string, a missing frame for grades 3-8, too few hints or
+evidence pointing at no page.
+
+**Shipped books.** *Sam and the Red Hat* (K-2, from the Decodable Mini-Books): vocabulary that acts, scene exploration,
+story order. *The extra chair* (3-5, Read-aloud library `fiction-1`): setting, vocabulary, character motivation with
+evidence, cause and effect, story order. *A shadow moves* (6-8, Read-aloud library `nonfiction-1`): vocabulary,
+process steps, the shadow concept lab, cause and effect. Texts are checked word for word against their sources; art
+is the Book Studio's own illustrations plus props copied from the decodable's page art or drawn as plain shapes. The
+new Spanish (captions, prompts, hints, the decodable's text) needs review.
+
+**Limits.** Explorer books are authored in code, not in the Book Studio editor; a learner's own book cannot carry
+interactions yet. The 6-8 text is short; its demand comes from the explain-and-predict activities.
