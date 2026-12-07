@@ -5,10 +5,10 @@
 // language-to-action engine computed (evaluateResponse().characterMood), in the mission's accent colour. The SVG
 // stays as the fallback and keeps the accessible name. `talking` is true only while the character's line is
 // really being spoken (see speakAsCharacter).
-// The shared adapter (assets/rive/rive-stage.js) is loaded lazily, the first time a partner portrait appears; the
-// lab bundler follows this literal relative path into its own chunk.
+// The shared adapter (assets/rive/rive-stage.js) is loaded lazily, the first time a partner portrait appears. The
+// literal site-root path keeps it external to the lab bundle, so every surface shares one copy of the adapter.
 let stage = null;
-const loadStage = () => (stage ||= import("../../../assets/rive/rive-stage.js").catch(() => null));
+const loadStage = () => (stage ||= import("/assets/rive/rive-stage.js").catch(() => null));
 
 const live = new Map(); // host -> controller
 
