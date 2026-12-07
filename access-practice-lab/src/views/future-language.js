@@ -1,178 +1,999 @@
-// Museum of Future Language Learning: a forward-looking exhibit and a small, usable activity-design prototype.
-// Scenarios show practical directions for language access; the configurator previews a classroom routine.
+// Future Language Lab — Flagship Language-to-Action Learning Environment (/access-practice-lab/future-language)
+// All 6 flagship systems tailored across K, Grade 1, Grades 2–3, Grades 3–5, and Grades 6–8:
+//   1. Living Language Worlds       4. Voice-to-Meaning Laboratory
+//   2. Language-Powered Simulations 5. Language Director Studio
+//   3. Intelligent Character Encounters 6. Future Problem-Solving Council
+// Centerpiece: Language-to-Action Engine — student words visibly transform worlds, test models,
+// shift character decisions, direct storyboards, and persuade stakeholders.
+
+import { BAND_INFO, normalizeBand } from "../bands.js";
 import { crumbsHTML } from "../components.js";
 import { i18nFor } from "../i18n.js";
-import { BASE, ensureStylesheet, html, icon } from "../util.js";
+import * as rec from "../recorder.js";
+import { playRecording, speak, stop as stopSpeech } from "../speech.js";
+import { BASE, announce, ensureStylesheet, html, icon } from "../util.js";
+import { evaluateResponse, evaluateTransfer, runSimulationModel } from "../future-language/action-engine.js";
+import { ALL_MISSIONS, missionById, missionsForBand, systemMeta } from "../future-language/catalog.js";
+import { renderCharacterSVG, renderSimulationSVG, renderStoryboardSVG, renderWorldSVG } from "../future-language/illustrations.js";
+import { BAND_PROFILE, GRADE_BANDS, KEY_LANGUAGE_USES, SYSTEMS } from "../future-language/schema.js";
+import {
+  buildLearnerProfile,
+  loadFutureState,
+  recommendNextMission,
+  recommendedSupportTier,
+  recordEvidence,
+  saveDraft,
+  saveFutureState,
+} from "../future-language/state.js";
+import { workspaceHTML } from "../future-language/workspace.js";
+
+// Ephemeral in-memory UI state per mounted session (persisted drafts live in localStorage via state.js)
+const ui = {
+  tab: "explore", // "explore" | "mission" | "passport"
+  systemFilter: "all",
+  activeMissionId: "",
+  activeVocab: "",
+  discoveredClues: {}, // missionId -> string[]
+  simVars: {}, // missionId -> { [varId]: number }
+  simPredicted: {}, // missionId -> boolean
+  directorSetting: {}, // missionId -> string
+  directorMood: {}, // missionId -> string
+  directorBeats: {}, // missionId -> [string, string, string]
+  councilChoice: {}, // missionId -> string
+  councilTwistShown: {}, // missionId -> boolean
+  lastEval: {}, // missionId -> evalResult
+  prevEval: {}, // missionId -> evalResult
+  attemptCount: {}, // missionId -> number
+  transferResult: {}, // missionId -> evalTransfer
+  modality: {}, // missionId -> "written" | "spoken"
+  recordingMission: "",
+  supportTierOverride: {}, // missionId -> 1 | 2 | 3
+  copyStatus: "",
+};
 
 const EXHIBITS = [
   {
     id: "many-ways",
     icon: "language",
-    en: ["One idea, many ways in", "Students meet a shared idea through images, objects, audio, movement and text—then choose how to show what they understand."],
-    es: ["Una idea, muchas formas de entrar", "Los estudiantes conocen una misma idea con imágenes, objetos, audio, movimiento y texto; luego eligen cómo mostrar lo que comprenden."],
-    future: ["A science question opens as a labeled diagram, a short read-aloud and a hands-on model.", "Una pregunta de ciencias aparece como diagrama con etiquetas, lectura en voz alta y modelo práctico."],
-    kind: "gallery",
+    en: ["One idea, many ways in", "Students meet a shared idea through worlds, simulations, audio, models, and text—then choose how to communicate understanding."],
+    es: ["Una idea, muchas formas de entrar", "Los estudiantes conocen una idea con mundos, simulaciones, audio y texto."],
   },
   {
     id: "right-support",
     icon: "growth",
-    en: ["Support that shifts with the learner", "Word banks, examples and sentence frames open when they help. Learners can use less support as their language grows."],
-    es: ["Apoyos que cambian con quien aprende", "Los bancos de palabras, ejemplos e inicios de oración aparecen cuando ayudan. Los estudiantes pueden usar menos apoyo al desarrollar su lenguaje."],
-    future: ["A learner compares two explanations, opens one vocabulary clue, then writes a new explanation independently.", "Un estudiante compara dos explicaciones, abre una pista de vocabulario y luego escribe una explicación nueva de manera independiente."],
-    kind: "orbit",
+    en: ["Support that fades with growth", "Sentence frames, bilingual bridges, and cues adjust automatically as students demonstrate independence."],
+    es: ["Apoyos que evolucionan", "Los marcos, puentes bilingües y pistas se ajustan a medida que crece la independencia."],
   },
   {
     id: "real-audience",
     icon: "families",
-    en: ["Language with a real audience", "Learners use English to make something another person can understand, use or respond to."],
-    es: ["Lenguaje para un público real", "Los estudiantes usan el inglés para crear algo que otra persona puede comprender, usar o responder."],
-    future: ["A student records a neighborhood audio guide, writes labels for a class museum or presents a design to classmates.", "Un estudiante graba una guía sonora del vecindario, escribe etiquetas para un museo de clase o presenta un diseño a sus compañeros."],
-    kind: "signal",
+    en: ["Language that changes the world", "When students explain, clarify, or argue, the environment, simulation, or character responds to their meaning."],
+    es: ["Lenguaje que transforma el mundo", "Al explicar, aclarar o argumentar, el entorno y los personajes responden al significado."],
   },
   {
     id: "learner-authorship",
     icon: "writing",
-    en: ["Learners as makers", "Choice, revision and reflection make students authors of their own language—not just users of prompts."],
-    es: ["Estudiantes que crean", "La elección, la revisión y la reflexión hacen que los estudiantes sean autores de su propio lenguaje, no solo usuarios de instrucciones."],
-    future: ["A learner chooses a medium, revises a caption for a visitor, and explains what changed.", "Un estudiante elige un medio, revisa un texto para un visitante y explica qué cambió."],
-    kind: "path",
+    en: ["Revision and independent transfer", "Every mission pairs dual-axis feedback (content + language) with revision and an unfamiliar transfer scenario."],
+    es: ["Revisión y transferencia independiente", "Cada misión combina retroalimentación de contenido y lenguaje con revisión y transferencia."],
   },
 ];
 
-const PAIRS = {
-  context: [
-    ["Science: design a cooler playground", "Ciencias: diseñar un patio más fresco"],
-    ["Community: improve a shared space", "Comunidad: mejorar un espacio compartido"],
-    ["Story: solve a character's problem", "Cuento: resolver el problema de un personaje"],
-  ],
-  move: [
-    ["Describe what you notice", "Describir lo que observas"],
-    ["Explain a cause and effect", "Explicar una causa y un efecto"],
-    ["Make a claim and support it with evidence", "Presentar una afirmación y apoyarla con evidencia"],
-  ],
-  support: [
-    ["Visual + picture word bank", "Visual + banco de palabras con imágenes"],
-    ["Sentence frame + model", "Inicio de oración + ejemplo"],
-    ["Home-language planning + English share-out", "Plan en el idioma del hogar + presentación en inglés"],
-  ],
-};
+function currentBand(ctx) {
+  return normalizeBand(ctx.band) || "3-5";
+}
+
+function getSimVars(mission, savedDraft) {
+  if (!ui.simVars[mission.id]) {
+    const base = {};
+    for (const c of mission.controls || []) base[c.id] = c.defaultVal;
+    ui.simVars[mission.id] = { ...base, ...(savedDraft?.simVars || {}) };
+  }
+  return ui.simVars[mission.id];
+}
+
+function getBeats(mission, savedDraft) {
+  if (!ui.directorBeats[mission.id]) {
+    ui.directorBeats[mission.id] = savedDraft?.beats?.length === 3 ? [...savedDraft.beats] : [...(mission.starterBeats || ["", "", ""])];
+  }
+  return ui.directorBeats[mission.id];
+}
+
+function bandPickerHTML(I, band) {
+  return html`<nav class="fl-band-bar" aria-label="${I.S("Choose grade band", "Elige el grupo de grados")}">
+    <span class="fl-band-label">${I.T("Grade band:", "Grados:")}</span>
+    <div class="fl-band-pills">
+      ${GRADE_BANDS.map((b) => {
+        const info = BAND_PROFILE[b];
+        const picker = BAND_INFO[b]?.picker || b;
+        const active = b === band;
+        return html`<a
+          class="fl-band-pill${active ? " is-active" : ""}"
+          href="${BASE}/future-language?grades=${picker}"
+          data-fl-band="${b}"
+          aria-current="${active ? "page" : "false"}"
+        >${I.T(info.labelEn, info.labelEs)}</a>`;
+      })}
+    </div>
+  </nav>`;
+}
+
+function exploreViewHTML(I, band, state) {
+  const bandMissions = missionsForBand(band);
+  const profile = BAND_PROFILE[band] || BAND_PROFILE["3-5"];
+  const recNext = recommendNextMission(state, band, ALL_MISSIONS);
+  const doneIds = new Set(state.evidence.filter((e) => e.transferred).map((e) => e.missionId));
+  const visibleSystems = ui.systemFilter === "all" ? SYSTEMS : SYSTEMS.filter((s) => s.id === ui.systemFilter);
+
+  return html`<div class="fl-explore">
+    ${
+      recNext
+        ? html`<section class="fl-next-card" aria-labelledby="flNextTitle">
+            <div class="fl-next-copy">
+              <p class="fl-kicker">${icon("road")} ${I.T("Recommended Next · Adaptive Path", "Siguiente paso recomendado")}</p>
+              <h2 id="flNextTitle">${I.T(recNext.mission.title.en, recNext.mission.title.es)}</h2>
+              <p class="fl-next-reason">${I.T(recNext.reasonEn, recNext.reasonEs)}</p>
+              <p class="fl-meta-row">
+                <span class="fl-tag">${I.T(systemMeta(recNext.mission.system).en, systemMeta(recNext.mission.system).es)}</span>
+                <span class="fl-tag fl-tag--klu">${recNext.mission.keyLanguageUse}</span>
+                <span class="fl-tag fl-tag--wida">${recNext.mission.widaStandard}</span>
+              </p>
+            </div>
+            <button type="button" class="fl-primary-btn" data-fl-open="${recNext.mission.id}">
+              ${I.T("Launch Experience", "Iniciar experiencia")} ${icon("arrow-right")}
+            </button>
+          </section>`
+        : ""
+    }
+
+    <div class="fl-filter-bar" role="group" aria-label="${I.S("Filter flagship labs", "Filtrar laboratorios")}">
+      <button type="button" class="fl-chip-btn${ui.systemFilter === "all" ? " is-active" : ""}" data-fl-filter="all" aria-pressed="${ui.systemFilter === "all" ? "true" : "false"}">${I.T(`All 6 Flagship Labs (${bandMissions.length})`, `Los 6 laboratorios (${bandMissions.length})`)}</button>
+      ${SYSTEMS.map(
+        (s) =>
+          html`<button type="button" class="fl-chip-btn${ui.systemFilter === s.id ? " is-active" : ""}" data-fl-filter="${s.id}" aria-pressed="${ui.systemFilter === s.id ? "true" : "false"}">${I.T(s.en, s.es)}</button>`,
+      )}
+    </div>
+
+    ${
+      profile.audioFirst
+        ? html`<aside class="fl-early-banner">
+            ${icon("volume")}
+            <div>
+              <strong>${I.T(`${profile.labelEn} Listen-First Mode Active`, `Modo con audio activo para ${profile.labelEs}`)}</strong>
+              <p>${I.T(profile.descriptionEn, profile.descriptionEs)}</p>
+            </div>
+          </aside>`
+        : ""
+    }
+
+    <div class="fl-systems-grid">
+      ${visibleSystems.map((sys) => {
+        const list = bandMissions.filter((m) => m.system === sys.id);
+        return html`<section class="fl-system-block fl-tone--${sys.tone}" aria-labelledby="sys-${sys.id}">
+          <header class="fl-system-head">
+            <span class="fl-sys-icon" aria-hidden="true">${icon(sys.icon)}</span>
+            <div>
+              <p class="fl-mech-pill">${I.T(sys.mechanismEn, sys.mechanismEs)}</p>
+              <h2 id="sys-${sys.id}">${I.T(sys.en, sys.es)}</h2>
+              <p>${I.T(sys.taglineEn, sys.taglineEs)}</p>
+            </div>
+          </header>
+          <div class="fl-mission-cards">
+            ${list.map((m) => {
+              const isDone = doneIds.has(m.id);
+              const hasDraft = Boolean(state.activeDrafts[m.id]?.draft);
+              return html`<article class="fl-mission-card${isDone ? " is-done" : ""}">
+                <div class="fl-mc-top">
+                  <span class="fl-tag fl-tag--klu">${m.keyLanguageUse}</span>
+                  <span class="fl-mc-status">${isDone ? I.T("Completed + Transferred", "Completado") : hasDraft ? I.T("In progress", "En progreso") : I.T(m.widaCluster, m.widaCluster)}</span>
+                </div>
+                <h3>${I.T(m.title.en, m.title.es)}</h3>
+                <p>${I.T(m.purpose.en, m.purpose.es)}</p>
+                <div class="fl-mc-foot">
+                  <span class="fl-wida-code">${m.widaStandard}</span>
+                  <button type="button" class="fl-open-btn" data-fl-open="${m.id}">
+                    ${isDone ? I.T("Revisit", "Revisar") : hasDraft ? I.T("Continue", "Continuar") : I.T("Start", "Empezar")} <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+              </article>`;
+            })}
+          </div>
+        </section>`;
+      })}
+    </div>
+
+    <details class="fl-educator-fold">
+      <summary>${I.T("Educator Guide & Research Foundations (WIDA 2020 · UDL 3.0 · WCAG 2.2 AA)", "Guía docente y fundamentos de investigación")}</summary>
+      <div class="fl-exhibits">
+        ${EXHIBITS.map(
+          (ex, i) => html`<article class="fl-exhibit">
+            <div class="fl-exhibit-number" aria-hidden="true">0${i + 1}</div>
+            <div class="fl-exhibit-icon" aria-hidden="true">${icon(ex.icon)}</div>
+            <h3>${I.T(ex.en[0], ex.es[0])}</h3>
+            <p>${I.T(ex.en[1], ex.es[1])}</p>
+          </article>`,
+        )}
+      </div>
+      <p class="fl-privacy-note">
+        ${I.T(
+          "Local-first privacy: All drafts, voice recordings, and Language Passport entries stay strictly in this browser. Nothing is uploaded, no accounts are required, and Future Language Lab never claims to generate an official WIDA ACCESS score.",
+          "Privacidad local: Todos los borradores, grabaciones y el Pasaporte se quedan en este navegador. No se sube nada ni se requieren cuentas.",
+        )}
+      </p>
+    </details>
+  </div>`;
+}
+
+function stageForMissionHTML(mission, I, savedDraft, evalRes) {
+  const triggered = evalRes?.actions?.triggeredActions?.map((a) => a.id) || [];
+
+  // 1. LIVING LANGUAGE WORLDS
+  if (mission.system === "worlds") {
+    const discovered = ui.discoveredClues[mission.id] || [];
+    const activeClue = (mission.hotspots || []).find((h) => h.id === discovered[discovered.length - 1]);
+    return html`<div class="fl-stage-card">
+      <div class="fl-stage-visual">${renderWorldSVG(mission.sceneId, triggered, discovered)}</div>
+      <div class="fl-hotspots" role="group" aria-label="${I.S("Explore world clues", "Explora pistas del mundo")}">
+        <p class="fl-stage-hint">${I.T("Step 1 — Inspect the world clues (keyboard or click), then use language below to transform the scene:", "Paso 1 — Explora las pistas del mundo y luego usa el lenguaje para transformar la escena:")}</p>
+        <div class="fl-hotspot-row">
+          ${(mission.hotspots || []).map((h) => {
+            const seen = discovered.includes(h.id);
+            return html`<button type="button" class="fl-hotspot-btn${seen ? " is-seen" : ""}" data-fl-clue="${h.id}">
+              ${seen ? "✓ " : "◎ "}${I.T(h.labelEn, h.labelEs)}
+            </button>`;
+          })}
+        </div>
+        ${
+          activeClue
+            ? html`<div class="fl-clue-callout" aria-live="polite">
+                <strong>${I.T(activeClue.labelEn, activeClue.labelEs)}:</strong> ${I.T(activeClue.clueEn, activeClue.clueEs)}
+                <button type="button" class="fl-mini-btn" data-fl-speak="${activeClue.clueEn}">${icon("volume")} ${I.T("Listen", "Oír")}</button>
+              </div>`
+            : ""
+        }
+      </div>
+      ${
+        mission.character
+          ? html`<div class="fl-char-strip">
+              ${renderCharacterSVG(mission.character.name, evalRes?.characterMood || "curious", mission.character.accent)}
+              <div class="fl-char-bubble">
+                <strong>${mission.character.name} · ${I.T(mission.character.roleEn, mission.character.roleEs)}</strong>
+                <p>${
+                  evalRes?.worldState === "resolved"
+                    ? I.T("Your explanation gave us everything we needed—look how the world responded!", "¡Tu explicación nos dio todo lo necesario; mira cómo respondió el mundo!")
+                    : evalRes?.nextMoves?.[0]
+                      ? I.T(evalRes.nextMoves[0].en, evalRes.nextMoves[0].es)
+                      : I.T(mission.purpose.en, mission.purpose.es)
+                }</p>
+              </div>
+            </div>`
+          : ""
+      }
+    </div>`;
+  }
+
+  // 2. LANGUAGE-POWERED SIMULATIONS
+  if (mission.system === "simulations") {
+    const vars = getSimVars(mission, savedDraft);
+    const out = runSimulationModel(mission.modelId, vars);
+    return html`<div class="fl-stage-card">
+      <div class="fl-stage-visual">${renderSimulationSVG(mission.modelId, vars, out, triggered)}</div>
+      <div class="fl-sim-readout" aria-live="polite">
+        <strong>${I.T("Live Model Readout:", "Lectura en vivo del modelo:")}</strong> ${I.T(out.readoutEn, out.readoutEs)}
+      </div>
+      <div class="fl-sim-controls">
+        ${(mission.controls || []).map(
+          (c) => html`<label class="fl-slider-field">
+            <span><strong>${I.T(c.labelEn, c.labelEs)}:</strong> <output data-fl-out="${c.id}">${vars[c.id]}</output></span>
+            <input type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${vars[c.id]}" data-fl-slider="${c.id}" />
+          </label>`,
+        )}
+      </div>
+      ${
+        mission.predictionPrompt
+          ? html`<p class="fl-sim-predict"><strong>${I.T("Investigate & Predict:", "Investiga y predice:")}</strong> ${I.T(mission.predictionPrompt.en, mission.predictionPrompt.es)}</p>`
+          : ""
+      }
+    </div>`;
+  }
+
+  // 3. INTELLIGENT CHARACTER ENCOUNTERS
+  if (mission.system === "encounters") {
+    const c = mission.character;
+    const mood = evalRes?.characterMood || "curious";
+    const resolved = evalRes?.worldState === "resolved";
+    const partial = evalRes?.worldState === "partial";
+    const replyEn = resolved ? c.resolvedEn : partial ? c.followUpEn : c.openingEn;
+    const replyEs = resolved ? c.resolvedEs : partial ? c.followUpEs : c.openingEs;
+    const decisionBadge = resolved
+      ? I.T("Decision Changed!", "¡Decisión cambiada!")
+      : partial
+        ? I.T("Listening — Needs 1 More Detail", "Escuchando — falta 1 detalle")
+        : I.T("Original Plan (Unchanged)", "Plan original (sin cambios)");
+    return html`<div class="fl-stage-card fl-encounter-stage">
+      <div class="fl-encounter-top">
+        ${renderCharacterSVG(c.name, mood, c.accent)}
+        <div class="fl-encounter-meta">
+          <span class="fl-decision-pill${resolved ? " is-changed" : ""}">${decisionBadge}</span>
+          <h3>${c.name} · ${I.T(c.roleEn, c.roleEs)}</h3>
+          <blockquote class="fl-dialogue-bubble" aria-live="polite">
+            <p>${I.T(replyEn, replyEs)}</p>
+            <button type="button" class="fl-mini-btn" data-fl-speak="${replyEn}">${icon("volume")} ${I.T("Hear character", "Escuchar personaje")}</button>
+          </blockquote>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // 4. VOICE-TO-MEANING LABORATORY
+  if (mission.system === "voice") {
+    const concepts = mission.rubric.contentConcepts;
+    return html`<div class="fl-stage-card">
+      <div class="fl-voice-models">
+        <p class="fl-stage-hint">${I.T("Step 1 — Listen to two different strong models (there is no single 'perfect' answer):", "Paso 1 — Escucha dos modelos distintos:")}</p>
+        <div class="fl-model-grid">
+          ${(mission.models || []).map(
+            (mod) => html`<article class="fl-model-card">
+              <div class="fl-model-head">
+                <strong>${I.T(mod.labelEn, mod.labelEs)}</strong>
+                <button type="button" class="fl-mini-btn" data-fl-speak="${mod.text}">${icon("volume")} ${I.T("Listen", "Escuchar")}</button>
+              </div>
+              <p>${mod.text}</p>
+            </article>`,
+          )}
+        </div>
+      </div>
+      <div class="fl-meaning-radar" aria-live="polite">
+        <strong>${I.T("Meaning Coverage Meter (clarity & completeness — accents are never penalized):", "Medidor de significado (claridad y precisión — nunca se penalizan acentos):")}</strong>
+        <div class="fl-radar-pills">
+          ${concepts.map((con) => {
+            const hit = triggered.includes(con.id);
+            return html`<span class="fl-radar-pill${hit ? " is-hit" : ""}">${hit ? "✓ " : "○ "}${I.T(con.label.en, con.label.es)}</span>`;
+          })}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // 5. LANGUAGE DIRECTOR STUDIO
+  if (mission.system === "director") {
+    const setting = ui.directorSetting[mission.id] || mission.settings?.[0] || "Stage";
+    const mood = ui.directorMood[mission.id] || mission.moods?.[0] || "bright";
+    const beats = getBeats(mission, savedDraft);
+    return html`<div class="fl-stage-card">
+      <div class="fl-stage-visual">${renderStoryboardSVG(setting, beats, mood)}</div>
+      <div class="fl-director-bar">
+        <label>${I.T("Setting:", "Escenario:")}
+          <select data-fl-dir-setting>
+            ${(mission.settings || []).map((s) => html`<option value="${s}" ${s === setting ? "selected" : ""}>${s}</option>`)}
+          </select>
+        </label>
+        <label>${I.T("Mood:", "Ambiente:")}
+          <select data-fl-dir-mood>
+            ${(mission.moods || []).map((m) => html`<option value="${m}" ${m === mood ? "selected" : ""}>${m}</option>`)}
+          </select>
+        </label>
+        <button type="button" class="fl-mini-btn" data-fl-narrate-story>${icon("volume")} ${I.T("Narrate My Story", "Narrar mi historia")}</button>
+      </div>
+      <p class="fl-twr-banner"><strong>${I.T(mission.twrFocus.en, mission.twrFocus.es)}</strong></p>
+      <div class="fl-beats-list">
+        ${beats.map(
+          (b, idx) => html`<div class="fl-beat-row">
+            <div class="fl-beat-head">
+              <strong>${I.T(`Beat ${idx + 1}`, `Escena ${idx + 1}`)}</strong>
+              <div class="fl-beat-move">
+                <button type="button" class="fl-mini-btn" data-fl-beat-move="${idx}:-1" ${idx === 0 ? "disabled" : ""} aria-label="${I.S(`Move beat ${idx + 1} up`, `Subir escena ${idx + 1}`)}">↑</button>
+                <button type="button" class="fl-mini-btn" data-fl-beat-move="${idx}:1" ${idx === 2 ? "disabled" : ""} aria-label="${I.S(`Move beat ${idx + 1} down`, `Bajar escena ${idx + 1}`)}">↓</button>
+              </div>
+            </div>
+            <textarea class="fl-beat-input" rows="2" data-fl-beat="${idx}" aria-label="${I.S(`Story beat ${idx + 1}`, `Escena ${idx + 1}`)}">${b}</textarea>
+          </div>`,
+        )}
+      </div>
+    </div>`;
+  }
+
+  // 6. FUTURE PROBLEM-SOLVING COUNCIL
+  const choice = ui.councilChoice[mission.id] || mission.options?.[0]?.id || "";
+  const twistOpen = Boolean(ui.councilTwistShown[mission.id]);
+  const draftLower = String(savedDraft?.draft || "").toLowerCase();
+  return html`<div class="fl-stage-card">
+    <p class="fl-stage-hint">${I.T("Multiple defensible solutions exist. Weigh the options and stakeholders, defend your choice, then adapt when new evidence arrives:", "Existen varias soluciones válidas. Evalúa las opciones, defiende tu postura y ajústala ante nuevos datos:")}</p>
+    <div class="fl-council-options" role="radiogroup" aria-label="${I.S("Council proposals", "Propuestas del consejo")}">
+      ${(mission.options || []).map(
+        (opt) => html`<button type="button" class="fl-option-card${choice === opt.id ? " is-selected" : ""}" data-fl-council-opt="${opt.id}" aria-pressed="${choice === opt.id ? "true" : "false"}">
+          <strong>${I.T(opt.labelEn, opt.labelEs)}</strong>
+          <span>${I.T(opt.detailEn, opt.detailEs)}</span>
+        </button>`,
+      )}
+    </div>
+    <div class="fl-stakeholders">
+      ${(mission.stakeholders || []).map((st) => {
+        const addressed = st.keywords.some((kw) => draftLower.includes(kw.toLowerCase()));
+        return html`<div class="fl-stakeholder-card${addressed ? " is-persuaded" : ""}">
+          <div class="fl-st-head">
+            <strong>${st.name}</strong>
+            <span class="fl-st-meter">${addressed ? I.T("Persuaded ✓", "Convencido ✓") : I.T("Waiting for evidence", "Esperando evidencia")}</span>
+          </div>
+          <p>${I.T(st.concernEn, st.concernEs)}</p>
+        </div>`;
+      })}
+    </div>
+    <div class="fl-twist-box">
+      ${
+        twistOpen
+          ? html`<div class="fl-twist-alert" role="status">
+              <strong>${I.T("New Evidence Twist:", "Nueva evidencia:")}</strong> ${I.T(mission.twistEvidence.en, mission.twistEvidence.es)}
+            </div>`
+          : html`<button type="button" class="fl-secondary-btn" data-fl-show-twist>${I.T("Reveal New Evidence Twist & Revise Plan", "Revelar nueva evidencia y revisar plan")}</button>`
+      }
+    </div>
+  </div>`;
+}
+
+function feedbackPanelHTML(I, evalRes, mission) {
+  if (!evalRes) return "";
+  return html`<section class="fl-feedback fl-fb--${evalRes.status}" aria-live="polite" aria-labelledby="flFbTitle">
+    <div class="fl-fb-head">
+      <h3 id="flFbTitle">${I.T("Dual-Axis Feedback (Content & Language Evaluated Separately)", "Retroalimentación dual (Contenido y Lenguaje por separado)")}</h3>
+      <div class="fl-fb-meters">
+        <span class="fl-meter"><strong>${I.T("Content Reasoning:", "Razonamiento:")}</strong> ${evalRes.contentScore}%</span>
+        <span class="fl-meter"><strong>${I.T("Language Evidence:", "Lenguaje:")}</strong> ${evalRes.languageScore}%</span>
+      </div>
+    </div>
+    ${
+      evalRes.strengths.length
+        ? html`<ul class="fl-fb-list fl-fb-strengths">${evalRes.strengths.map((s) => html`<li>✓ ${I.T(s.en, s.es)}</li>`)}</ul>`
+        : ""
+    }
+    ${
+      evalRes.nextMoves.length
+        ? html`<div class="fl-fb-next">
+            <strong>${I.T("Next improvement to revise:", "Siguiente mejora para revisar:")}</strong>
+            <ul class="fl-fb-list">${evalRes.nextMoves.map((m) => html`<li>→ ${I.T(m.en, m.es)}</li>`)}</ul>
+          </div>`
+        : html`<p class="fl-fb-ready"><strong>${I.T("Strong communication! Try the unfamiliar Transfer Task below to lock this skill into your Language Passport.", "¡Excelente comunicación! Completa la tarea de transferencia abajo para guardarla en tu Pasaporte.")}</strong></p>`
+    }
+    ${
+      evalRes.readyForTransfer
+        ? html`<div class="fl-transfer-box">
+            <h4>${icon("growth")} ${I.T("Independent Transfer Task (New Unfamiliar Context)", "Tarea de transferencia independiente (nuevo contexto)")}</h4>
+            <p>${I.T(mission.transferTask.prompt.en, mission.transferTask.prompt.es)}</p>
+            <label class="visually-hidden" for="flTransferInput">${I.S("Your transfer response", "Tu respuesta de transferencia")}</label>
+            <textarea id="flTransferInput" class="fl-textarea" rows="3" data-fl-transfer-input placeholder="${I.S("Apply your language skill to this new situation...", "Aplica lo aprendido a esta nueva situación...")}">${ui.transferDraft || ""}</textarea>
+            <div class="fl-action-row">
+              <button type="button" class="fl-primary-btn" data-fl-submit-transfer>${I.T("Complete Transfer & Save to Passport", "Completar transferencia y guardar en Pasaporte")}</button>
+            </div>
+            ${
+              ui.transferResult[mission.id]
+                ? html`<p class="fl-transfer-msg${ui.transferResult[mission.id].passed ? " is-pass" : ""}" role="status">
+                    ${I.T(ui.transferResult[mission.id].feedback.en, ui.transferResult[mission.id].feedback.es)}
+                  </p>`
+                : ""
+            }
+          </div>`
+        : ""
+    }
+  </section>`;
+}
+
+function activeMissionViewHTML(I, mission, state) {
+  const sys = systemMeta(mission.system);
+  const savedDraft = state.activeDrafts[mission.id] || {};
+  const evalRes = ui.lastEval[mission.id] || null;
+  const supportTier = ui.supportTierOverride[mission.id] || savedDraft.supportTier || recommendedSupportTier(state, mission.gradeBand, mission.keyLanguageUse);
+  const modality = ui.modality[mission.id] || "written";
+  const recKey = `fl-${mission.id}`;
+  const takes = rec.takesFor(recKey);
+
+  return html`<article class="fl-mission-shell" aria-labelledby="flMissionTitle">
+    <div class="fl-mission-nav">
+      <button type="button" class="fl-back-btn" data-fl-tab="explore">← ${I.T("All Future Language Labs", "Todos los laboratorios")}</button>
+      <div class="fl-mission-badges">
+        <span class="fl-tag">${I.T(sys.en, sys.es)}</span>
+        <span class="fl-tag fl-tag--klu">${mission.keyLanguageUse}</span>
+        <span class="fl-tag fl-tag--wida">${mission.widaStandard}</span>
+      </div>
+    </div>
+
+    <header class="fl-mission-header">
+      <h2 id="flMissionTitle">${I.T(mission.title.en, mission.title.es)}</h2>
+      <p class="fl-mission-intro">${I.T(mission.intro.en, mission.intro.es)}</p>
+      <div class="fl-obj-row">
+        <p><strong>${I.T("Content Goal:", "Meta de contenido:")}</strong> ${I.T(mission.contentObjective.en, mission.contentObjective.es)}</p>
+        <p><strong>${I.T("Language Goal:", "Meta de lenguaje:")}</strong> ${I.T(mission.languageObjective.en, mission.languageObjective.es)}</p>
+        <button type="button" class="fl-mini-btn" data-fl-speak="${mission.title.en}. ${mission.intro.en}">${icon("volume")} ${I.T("Read mission aloud", "Escuchar misión")}</button>
+      </div>
+    </header>
+
+    <div class="fl-mission-layout">
+      <div class="fl-mission-main">
+        ${stageForMissionHTML(mission, I, savedDraft, evalRes)}
+
+        <section class="fl-response-box" aria-labelledby="flRespTitle">
+          <div class="fl-resp-head">
+            <h3 id="flRespTitle">${
+              mission.system === "director"
+                ? I.T("Combined Story Script (or edit the 3 beats above)", "Guion combinado (o edita las 3 escenas arriba)")
+                : I.T("Your Communication (Language-to-Action Input)", "Tu comunicación (el mundo responde a tus palabras)")
+            }</h3>
+            <span class="fl-attempt-pill">${I.T(`Draft #${(ui.attemptCount[mission.id] || 0) + 1}`, `Borrador #${(ui.attemptCount[mission.id] || 0) + 1}`)}</span>
+          </div>
+          <label class="visually-hidden" for="flMainInput">${I.S("Write or revise your response", "Escribe o revisa tu respuesta")}</label>
+          <textarea
+            id="flMainInput"
+            class="fl-textarea"
+            rows="4"
+            data-fl-draft
+            placeholder="${I.S("Write your explanation, clarification, or recommendation here—then click Test My Language to see the world respond...", "Escribe tu respuesta aquí y haz clic en Probar mi lenguaje para ver la respuesta...")}"
+          >${savedDraft.draft || ""}</textarea>
+          <div class="fl-action-row">
+            <button type="button" class="fl-primary-btn" data-fl-evaluate>
+              ${evalRes ? I.T("Revise & Update World", "Revisar y actualizar el mundo") : I.T("Test My Language in Action", "Probar mi lenguaje en acción")}
+            </button>
+            <button type="button" class="fl-secondary-btn" data-fl-clear-draft>${I.T("Start fresh", "Empezar de nuevo")}</button>
+          </div>
+        </section>
+
+        ${feedbackPanelHTML(I, evalRes, mission)}
+      </div>
+
+      ${workspaceHTML(mission, {
+        I,
+        supportTier,
+        activeVocab: ui.activeVocab,
+        brainstorm: savedDraft.brainstorm || "",
+        canRecord: rec.canRecord(),
+        isRecording: rec.isRecording(recKey),
+        takes,
+        modality,
+      })}
+    </div>
+  </article>`;
+}
+
+function passportViewHTML(I, band, state) {
+  const prof = buildLearnerProfile(state, band);
+  const bInfo = BAND_PROFILE[band] || BAND_PROFILE["3-5"];
+  return html`<section class="fl-passport" aria-labelledby="flPassTitle">
+    <header class="fl-pass-head">
+      <div>
+        <p class="fl-kicker">${I.T("Private On-Device Portfolio", "Portafolio privado en este dispositivo")}</p>
+        <h2 id="flPassTitle">${I.T(`Language Passport · ${bInfo.labelEn}`, `Pasaporte del Lenguaje · ${bInfo.labelEs}`)}</h2>
+        <p>${I.T("Tracks real evidence of communication, revision, and transfer. Unassessed skills stay labeled 'Unassessed'—never weak—and this is not an official WIDA score.", "Registra evidencia real de comunicación, revisión y transferencia. No es un puntaje oficial de WIDA.")}</p>
+      </div>
+      <div class="fl-pass-stats">
+        <div class="fl-stat"><strong>${prof.completedCount}</strong><span>${I.T("Transfers", "Transferencias")}</span></div>
+        <div class="fl-stat"><strong>${prof.revisionCount}</strong><span>${I.T("Revisions", "Revisiones")}</span></div>
+        <div class="fl-stat"><strong>${prof.modalities.spoken}</strong><span>${I.T("Spoken", "Orales")}</span></div>
+        <div class="fl-stat"><strong>${prof.modalities.written}</strong><span>${I.T("Written", "Escritos")}</span></div>
+      </div>
+    </header>
+
+    <div class="fl-klu-grid">
+      ${KEY_LANGUAGE_USES.map((klu) => {
+        const k = prof.byKlu[klu];
+        return html`<article class="fl-klu-card is-${k.status}">
+          <span class="fl-klu-status">${k.status === "unassessed" ? I.T("Unassessed", "Sin evaluar") : k.status === "independent" ? I.T("Independent", "Independiente") : I.T("Growing", "En crecimiento")}</span>
+          <h3>${klu}</h3>
+          <p>${
+            k.count
+              ? I.T(`${k.count} mission(s) · Content ${k.avgContent}% · Language ${k.avgLanguage}%`, `${k.count} misión(es) · Contenido ${k.avgContent}% · Lenguaje ${k.avgLanguage}%`)
+              : I.T("Try a mission with this Key Language Use to gather evidence.", "Prueba una misión con esta función del lenguaje.")
+          }</p>
+        </article>`;
+      })}
+    </div>
+
+    <div class="fl-pass-history">
+      <h3>${I.T("Evidence & Revision Log", "Registro de evidencia y revisiones")}</h3>
+      ${
+        prof.recent.length
+          ? html`<ul class="fl-evidence-items">
+              ${prof.recent.map(
+                (e) => html`<li class="fl-ev-row">
+                  <div class="fl-ev-top">
+                    <strong>${I.T(e.titleEn, e.titleEs)}</strong>
+                    <span class="fl-tag">${e.klu}</span>
+                    <span class="fl-tag">${e.modality === "spoken" ? I.T("Spoken", "Oral") : I.T("Written", "Escrito")}</span>
+                    <span class="fl-tag">${I.T(`Support Tier ${e.supportTier}`, `Apoyo Nivel ${e.supportTier}`)}</span>
+                  </div>
+                  ${e.revisedDraft ? html`<p class="fl-ev-quote"><em>${I.T("Revised:", "Revisado:")}</em> “${e.revisedDraft}”</p>` : ""}
+                  ${e.transferResponse ? html`<p class="fl-ev-quote"><em>${I.T("Transfer:", "Transferencia:")}</em> “${e.transferResponse}”</p>` : ""}
+                </li>`,
+              )}
+            </ul>`
+          : html`<p class="fl-empty-pass">${I.T("Complete any mission and its transfer task to record your first Language Passport artifact.", "Completa cualquier misión y su transferencia para guardar tu primer registro.")}</p>`
+      }
+    </div>
+  </section>`;
+}
 
 export async function render(ctx) {
   await ensureStylesheet("future-language.css");
   const I = i18nFor(ctx);
-  const choices = (items) => items.map(([en, es], index) => html`<option value="${index}">${I.S(en, es)}</option>`);
+  const band = currentBand(ctx);
+  const state = loadFutureState();
+
+  // Deep-link support: /future-language/<system>/<missionId> or ?tab=passport
+  if (ctx.route?.missionId && missionById(ctx.route.missionId)) {
+    ui.activeMissionId = ctx.route.missionId;
+    ui.tab = "mission";
+  } else if (ctx.route?.system && SYSTEMS.some((s) => s.id === ctx.route.system)) {
+    ui.systemFilter = ctx.route.system;
+    if (ui.tab !== "mission") ui.tab = "explore";
+  } else if (ctx.route?.tab === "passport") {
+    ui.tab = "passport";
+  }
+
+  const activeMission = ui.activeMissionId ? missionById(ui.activeMissionId) : null;
+  if (ui.tab === "mission" && (!activeMission || activeMission.gradeBand !== band)) {
+    ui.tab = "explore";
+    ui.activeMissionId = "";
+  }
+
+  const bInfo = BAND_PROFILE[band] || BAND_PROFILE["3-5"];
   return {
-    title: I.S("The Future of Language Learning", "El futuro del aprendizaje de idiomas"),
+    title: I.S(`Future Language Lab · ${bInfo.labelEn}`, `Laboratorio de Lenguaje del Futuro · ${bInfo.labelEs}`),
     html: html`${crumbsHTML([
-      [I.S("Lab", "Laboratorio"), `${BASE}/?grades=${ctx.band}`],
-      [I.S("The Future of Language Learning", "El futuro del aprendizaje de idiomas"), null],
+      [I.S("Lab", "Laboratorio"), `${BASE}/?grades=${BAND_INFO[band]?.picker || band}`],
+      [I.S("Future Language Lab", "Laboratorio de Lenguaje del Futuro"), null],
     ])}
-    <div class="fl-page">
+    <div class="fl-page" data-fl-root data-fl-band="${band}">
       <header class="fl-hero">
         <div class="fl-hero-copy">
-          <p class="fl-eyebrow">${icon("worlds")} ${I.T("A living museum for language educators", "Un museo vivo para docentes de idiomas")}</p>
-          <h1 tabindex="-1">${I.T("The Future of Language Learning", "El futuro del aprendizaje de idiomas")}</h1>
-          <p>${I.T("Walk through ideas for a more human, creative and language-rich future. Then prototype one small experience you can use with learners.", "Explore ideas para un futuro más humano, creativo y rico en lenguaje. Luego diseñe una experiencia breve para usar con sus estudiantes.")}</p>
-          <a class="fl-hero-link" href="#fl-prototype">${I.T("Enter the prototype studio", "Entrar al estudio de prototipos")} <span aria-hidden="true">↓</span></a>
+          <p class="fl-eyebrow">${icon("worlds")} ${I.T("Future Language Lab · Language-to-Action Engine", "Laboratorio de Lenguaje del Futuro · Lenguaje en Acción")}</p>
+          <h1 tabindex="-1">${I.T("Use language to change the world.", "Usa el lenguaje para transformar el mundo.")}</h1>
+          <p>${I.T(
+            "Describe a plan and watch the scene respond. Explain a cause and test it in a live model. Revise an argument and persuade a council—tailored to your grade band.",
+            "Describe un plan y mira cómo responde la escena. Explica una causa y pruébala en un modelo en vivo. Revisa un argumento y convence a un consejo, adaptado a tu grado.",
+          )}</p>
         </div>
-        <div class="fl-hero-art" aria-hidden="true">
-          <svg viewBox="0 0 520 360" role="img" aria-label="">
-            <defs><linearGradient id="flSky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d4eee7"/><stop offset="1" stop-color="#f7f4ec"/></linearGradient></defs>
-            <rect width="520" height="360" rx="28" fill="url(#flSky)"/>
-            <path d="M45 285h430" stroke="#17324d" stroke-width="3" stroke-linecap="round" opacity=".5"/>
-            <path d="M88 283V112q0-22 22-22h300q22 0 22 22v171" fill="#fffdf8" stroke="#17324d" stroke-width="4"/>
-            <path d="M122 125h276v120H122z" fill="#e4f3ef" stroke="#1fa6a2" stroke-width="3"/>
-            <circle cx="260" cy="185" r="48" fill="#f2c15b" stroke="#17324d" stroke-width="3"/>
-            <path d="M245 184q15 26 30 0M250 174h.1m20 0h.1" fill="none" stroke="#17324d" stroke-width="4" stroke-linecap="round"/>
-            <path d="M142 145h60m-60 17h44m130-17h62m-62 17h48" stroke="#1fa6a2" stroke-width="5" stroke-linecap="round"/>
-            <path d="M142 218h42m-42 15h74m118-15h55m-55 15h40" stroke="#d88769" stroke-width="5" stroke-linecap="round"/>
-            <path d="M70 82q-25-19-42 1 20 24 42 1m380-1q25-19 42 1-20 24-42 1" fill="#f2c15b" stroke="#17324d" stroke-width="3"/>
-            <circle cx="84" cy="58" r="7" fill="#1fa6a2"/><circle cx="436" cy="58" r="7" fill="#d88769"/><circle cx="260" cy="54" r="6" fill="#17324d"/>
-            <path d="M212 284v40m96-40v40m-123 0h150" stroke="#17324d" stroke-width="4" stroke-linecap="round"/>
-          </svg>
-          <span>${I.T("Imagine · make · share", "Imaginar · crear · compartir")}</span>
+        <div class="fl-hero-nav">
+          ${bandPickerHTML(I, band)}
+          <div class="fl-tabs" role="tablist" aria-label="${I.S("Future Language sections", "Secciones del laboratorio")}">
+            <button type="button" role="tab" class="fl-tab${ui.tab === "explore" ? " is-active" : ""}" aria-selected="${ui.tab === "explore" ? "true" : "false"}" data-fl-tab="explore">${I.T("Explore 6 Labs", "Explorar 6 laboratorios")}</button>
+            ${activeMission ? html`<button type="button" role="tab" class="fl-tab${ui.tab === "mission" ? " is-active" : ""}" aria-selected="${ui.tab === "mission" ? "true" : "false"}" data-fl-tab="mission">${I.T("Current Mission", "Misión actual")}</button>` : ""}
+            <button type="button" role="tab" class="fl-tab${ui.tab === "passport" ? " is-active" : ""}" aria-selected="${ui.tab === "passport" ? "true" : "false"}" data-fl-tab="passport">${I.T("Language Passport", "Pasaporte del lenguaje")}</button>
+          </div>
         </div>
       </header>
 
-      <section class="fl-gallery" aria-labelledby="fl-gallery-title">
-        <div class="fl-section-heading"><p class="fl-kicker">${I.T("Future gallery", "Galería del futuro")}</p><h2 id="fl-gallery-title">${I.T("Four shifts worth designing for", "Cuatro cambios que vale la pena diseñar")}</h2><p>${I.T("These are design directions, not promises about technology. The learner, the language and the purpose stay at the center.", "Son direcciones de diseño, no promesas sobre la tecnología. El estudiante, el lenguaje y el propósito siguen en el centro.")}</p></div>
-        <div class="fl-exhibits">${EXHIBITS.map((exhibit, index) => html`<article class="fl-exhibit fl-exhibit--${exhibit.kind}">
-          <div class="fl-exhibit-number" aria-hidden="true">0${index + 1}</div>
-          <div class="fl-exhibit-icon" aria-hidden="true">${icon(exhibit.icon)}</div>
-          <h3>${I.T(exhibit.en[0], exhibit.es[0])}</h3>
-          <p>${I.T(exhibit.en[1], exhibit.es[1])}</p>
-          <details><summary>${I.T("Step into this exhibit", "Entrar a esta exposición")}</summary><p>${I.T(...exhibit.future)}</p></details>
-          <div class="fl-exhibit-art" aria-hidden="true"><span></span><i></i><b></b></div>
-        </article>`)}</div>
-      </section>
-
-      <section class="fl-prototype" id="fl-prototype" aria-labelledby="fl-prototype-title">
-        <header class="fl-prototype-head"><p class="fl-kicker">${I.T("Try a small future-facing move", "Prueba una pequeña idea para el futuro")}</p><h2 id="fl-prototype-title">${I.T("Design a language-rich moment", "Diseña un momento rico en lenguaje")}</h2><p>${I.T("Choose a context, a language move and a support. The preview updates as you design. This is a planning sketch, not a student assessment.", "Elige un contexto, un uso del lenguaje y un apoyo. La vista previa cambia mientras diseñas. Es un borrador para planear, no una evaluación del estudiante.")}</p></header>
-        <div class="fl-builder">
-          <form class="fl-controls" aria-label="${I.S("Activity design choices", "Opciones para diseñar la actividad")}">
-            <label>${I.T("1. Choose a meaningful context", "1. Elige un contexto significativo")}<select data-fl-choice="context">${choices(PAIRS.context)}</select></label>
-            <label>${I.T("2. Name the language move", "2. Nombra el uso del lenguaje")}<select data-fl-choice="move">${choices(PAIRS.move)}</select></label>
-            <label>${I.T("3. Open a useful support", "3. Ofrece un apoyo útil")}<select data-fl-choice="support">${choices(PAIRS.support)}</select></label>
-            <p class="fl-local-note">${I.T("No student information is requested or saved.", "No se solicita ni se guarda información del estudiante.")}</p>
-          </form>
-          <article class="fl-preview" aria-live="polite" aria-atomic="true">
-            <p class="fl-preview-label">${I.T("Your prototype", "Tu prototipo")}</p>
-            <h3 data-fl-preview-title>${I.T(...PAIRS.context[0])}</h3>
-            <ol><li><span class="fl-step-dot">1</span><span data-fl-preview-context>${I.T(...PAIRS.context[0])}</span></li><li><span class="fl-step-dot">2</span><span data-fl-preview-move>${I.T(...PAIRS.move[0])}</span></li><li><span class="fl-step-dot">3</span><span data-fl-preview-support>${I.T(...PAIRS.support[0])}</span></li></ol>
-            <p class="fl-student-frame"><span>${I.T("A learner might say…", "Un estudiante podría decir…")}</span><strong data-fl-frame>${I.S("I notice ___. My idea is ___ because ___.", "Observo ___. Mi idea es ___ porque ___ .")}</strong></p>
-            <button class="fl-copy" type="button" data-fl-copy>${I.T("Copy planning sketch", "Copiar borrador de planificación")}</button><span class="fl-copy-status" role="status" data-fl-status></span>
-          </article>
-        </div>
-      </section>
-
-      <section class="fl-practice-strip" aria-labelledby="fl-practice-title"><div><p class="fl-kicker">${I.T("The future is a practice", "El futuro se construye practicando")}</p><h2 id="fl-practice-title">${I.T("Start with one thoughtful change.", "Empieza con un cambio bien pensado.")}</h2><p>${I.T("Invite learner choice. Give language a real purpose. Make room to revise and reflect.", "Invita a elegir. Da un propósito real al lenguaje. Deja espacio para revisar y reflexionar.")}</p><a class="fl-museum-link" href="${BASE}/exhibition">${I.T("Visit Language World’s science exhibition", "Visita la exposición de ciencias del Mundo del lenguaje")} <span aria-hidden="true">↗</span></a></div><a class="fl-return" href="/access-teacher/?role=esol">${I.T("Back to ESOL Teacher Hub", "Volver al Centro docente de ESOL")} <span aria-hidden="true">→</span></a></section>
+      <div class="fl-body">
+        ${
+          ui.tab === "mission" && activeMission
+            ? activeMissionViewHTML(I, activeMission, state)
+            : ui.tab === "passport"
+              ? passportViewHTML(I, band, state)
+              : exploreViewHTML(I, band, state)
+        }
+      </div>
     </div>`,
   };
 }
 
-function frameFor(move, support, I) {
-  const moveId = Number(move) || 0;
-  const supportId = Number(support) || 0;
-  if (moveId === 1) return I.S("I think ___ caused ___ because I noticed ___.", "Creo que ___ causó ___ porque observé ___.");
-  if (moveId === 2) return I.S("My claim is ___. One detail that supports it is ___.", "Mi afirmación es ___. Un detalle que la apoya es ___.");
-  if (supportId === 2) return I.S("First I planned in ___. Now I can explain ___ in English.", "Primero planeé en ___. Ahora puedo explicar ___ en inglés.");
-  return I.S("I notice ___. My idea is ___ because ___.", "Observo ___. Mi idea es ___ porque ___.");
-}
+export function onInput(e, ctx) {
+  const mission = ui.activeMissionId ? missionById(ui.activeMissionId) : null;
+  if (!mission) return;
 
-function updatePreview(root, I) {
-  const selected = Object.fromEntries([...root.querySelectorAll("[data-fl-choice]")].map((select) => [select.dataset.flChoice, Number(select.value)]));
-  const vals = {
-    context: PAIRS.context[selected.context || 0],
-    move: PAIRS.move[selected.move || 0],
-    support: PAIRS.support[selected.support || 0],
-  };
-  root.querySelector("[data-fl-preview-title]").textContent = I.S(...vals.context);
-  root.querySelector("[data-fl-preview-context]").textContent = I.S(...vals.context);
-  root.querySelector("[data-fl-preview-move]").textContent = I.S(...vals.move);
-  root.querySelector("[data-fl-preview-support]").textContent = I.S(...vals.support);
-  root.querySelector("[data-fl-frame]").textContent = frameFor(selected.move, selected.support, I);
-}
-export function onChange(e, ctx) {
-  const select = e.target.closest("[data-fl-choice]");
-  if (!select) return;
-  updatePreview(document.querySelector(".fl-page"), i18nFor(ctx));
-}
-export async function onClick(e, ctx) {
-  const button = e.target.closest("[data-fl-copy]");
-  if (!button) return false;
-  const root = document.querySelector(".fl-page");
-  const I = i18nFor(ctx);
-  const text = ["The Future of Language Learning", ...[...root.querySelectorAll(".fl-preview li")].map((li) => li.textContent.trim()), root.querySelector("[data-fl-frame]").textContent].join("\n");
-  try {
-    await navigator.clipboard.writeText(text);
-    root.querySelector("[data-fl-status]").textContent = I.S("Copied on this device.", "Copiado en este dispositivo.");
-  } catch {
-    root.querySelector("[data-fl-status]").textContent = I.S("Select and copy the preview text manually.", "Selecciona y copia el texto de la vista previa.");
+  const slider = e.target.closest?.("[data-fl-slider]");
+  if (slider) {
+    const varId = slider.dataset.flSlider;
+    const val = Number(slider.value);
+    const state = loadFutureState();
+    const vars = getSimVars(mission, state.activeDrafts[mission.id]);
+    vars[varId] = val;
+    saveFutureState(saveDraft(state, mission.id, { simVars: { ...vars } }));
+    const outEl = document.querySelector(`[data-fl-out="${varId}"]`);
+    if (outEl) outEl.textContent = String(val);
+    const out = runSimulationModel(mission.modelId, vars);
+    const readout = document.querySelector(".fl-sim-readout");
+    const I = i18nFor(ctx);
+    if (readout) readout.innerHTML = `<strong>${I.S("Live Model Readout:", "Lectura en vivo del modelo:")}</strong> ${I.S(out.readoutEn, out.readoutEs)}`;
+    const stageVis = document.querySelector(".fl-stage-visual");
+    if (stageVis) {
+      const triggered = ui.lastEval[mission.id]?.actions?.triggeredActions?.map((a) => a.id) || [];
+      stageVis.innerHTML = String(renderSimulationSVG(mission.modelId, vars, out, triggered)?.[Object.getOwnPropertySymbols(renderSimulationSVG(mission.modelId, vars, out, triggered))[0]] || "");
+    }
+    return;
   }
-  return true;
+
+  const beatInput = e.target.closest?.("[data-fl-beat]");
+  if (beatInput) {
+    const idx = Number(beatInput.dataset.flBeat);
+    const state = loadFutureState();
+    const beats = getBeats(mission, state.activeDrafts[mission.id]);
+    beats[idx] = beatInput.value;
+    const combined = beats.filter(Boolean).join(" ");
+    saveFutureState(saveDraft(state, mission.id, { beats: [...beats], draft: combined }));
+    const mainInput = document.querySelector("[data-fl-draft]");
+    if (mainInput) mainInput.value = combined;
+    return;
+  }
+
+  const draftInput = e.target.closest?.("[data-fl-draft]");
+  if (draftInput) {
+    const state = loadFutureState();
+    saveFutureState(saveDraft(state, mission.id, { draft: draftInput.value }));
+    return;
+  }
+
+  const brainInput = e.target.closest?.("[data-fl-brainstorm]");
+  if (brainInput) {
+    const state = loadFutureState();
+    saveFutureState(saveDraft(state, mission.id, { brainstorm: brainInput.value }));
+    return;
+  }
+
+  const transferInput = e.target.closest?.("[data-fl-transfer-input]");
+  if (transferInput) {
+    ui.transferDraft = transferInput.value;
+  }
 }
 
-export function mount(root, ctx) {
-  root = root?.matches?.(".fl-page") ? root : root?.querySelector?.(".fl-page");
-  if (root) updatePreview(root, i18nFor(ctx));
+export function onChange(e, ctx) {
+  const mission = ui.activeMissionId ? missionById(ui.activeMissionId) : null;
+  if (!mission) return;
+  if (e.target.closest?.("[data-fl-dir-setting]")) {
+    ui.directorSetting[mission.id] = e.target.value;
+    ctx.rerender();
+  } else if (e.target.closest?.("[data-fl-dir-mood]")) {
+    ui.directorMood[mission.id] = e.target.value;
+    ctx.rerender();
+  }
+}
+
+export async function onClick(e, ctx) {
+  const I = i18nFor(ctx);
+
+  const tabBtn = e.target.closest?.("[data-fl-tab]");
+  if (tabBtn) {
+    ui.tab = tabBtn.dataset.flTab;
+    ctx.rerender();
+    return true;
+  }
+
+  const filterBtn = e.target.closest?.("[data-fl-filter]");
+  if (filterBtn) {
+    ui.systemFilter = filterBtn.dataset.flFilter;
+    ctx.rerender();
+    return true;
+  }
+
+  const openBtn = e.target.closest?.("[data-fl-open]");
+  if (openBtn) {
+    const m = missionById(openBtn.dataset.flOpen);
+    if (m) {
+      ui.activeMissionId = m.id;
+      ui.activeVocab = m.vocabulary[0]?.word || "";
+      ui.tab = "mission";
+      ui.transferDraft = "";
+      ctx.rerender();
+    }
+    return true;
+  }
+
+  const speakBtn = e.target.closest?.("[data-fl-speak]");
+  if (speakBtn) {
+    speak(speakBtn.dataset.flSpeak, { lang: "en-US", rate: ctx.prefs?.rate || 0.92 });
+    return true;
+  }
+
+  const mission = ui.activeMissionId ? missionById(ui.activeMissionId) : null;
+  if (!mission) return false;
+
+  const clueBtn = e.target.closest?.("[data-fl-clue]");
+  if (clueBtn) {
+    const id = clueBtn.dataset.flClue;
+    const list = ui.discoveredClues[mission.id] || [];
+    if (!list.includes(id)) list.push(id);
+    else {
+      list.splice(list.indexOf(id), 1);
+      list.push(id);
+    }
+    ui.discoveredClues[mission.id] = list;
+    ctx.rerender();
+    return true;
+  }
+
+  const tierBtn = e.target.closest?.("[data-fl-tier]");
+  if (tierBtn) {
+    const tier = Number(tierBtn.dataset.flTier);
+    ui.supportTierOverride[mission.id] = tier;
+    const state = loadFutureState();
+    saveFutureState(saveDraft(state, mission.id, { supportTier: tier }));
+    ctx.rerender();
+    return true;
+  }
+
+  const vocabBtn = e.target.closest?.("[data-fl-vocab]");
+  if (vocabBtn) {
+    ui.activeVocab = vocabBtn.dataset.flVocab;
+    ctx.rerender();
+    return true;
+  }
+
+  const insertWord = e.target.closest?.("[data-fl-insert-word]");
+  if (insertWord) {
+    const ta = document.querySelector("[data-fl-draft]");
+    if (ta) {
+      const sep = ta.value && !ta.value.endsWith(" ") ? " " : "";
+      ta.value = `${ta.value}${sep}${insertWord.dataset.flInsertWord} `;
+      const state = loadFutureState();
+      saveFutureState(saveDraft(state, mission.id, { draft: ta.value }));
+      ta.focus();
+    }
+    return true;
+  }
+
+  const insertFrame = e.target.closest?.("[data-fl-insert-frame]");
+  if (insertFrame) {
+    const ta = document.querySelector("[data-fl-draft]");
+    if (ta) {
+      ta.value = insertFrame.dataset.flInsertFrame;
+      const state = loadFutureState();
+      saveFutureState(saveDraft(state, mission.id, { draft: ta.value }));
+      ta.focus();
+    }
+    return true;
+  }
+
+  const councilOpt = e.target.closest?.("[data-fl-council-opt]");
+  if (councilOpt) {
+    ui.councilChoice[mission.id] = councilOpt.dataset.flCouncilOpt;
+    ctx.rerender();
+    return true;
+  }
+
+  const twistBtn = e.target.closest?.("[data-fl-show-twist]");
+  if (twistBtn) {
+    ui.councilTwistShown[mission.id] = true;
+    ctx.rerender();
+    return true;
+  }
+
+  const beatMove = e.target.closest?.("[data-fl-beat-move]");
+  if (beatMove) {
+    const [idxStr, deltaStr] = beatMove.dataset.flBeatMove.split(":");
+    const idx = Number(idxStr);
+    const nextIdx = idx + Number(deltaStr);
+    const state = loadFutureState();
+    const beats = getBeats(mission, state.activeDrafts[mission.id]);
+    if (nextIdx >= 0 && nextIdx < beats.length) {
+      [beats[idx], beats[nextIdx]] = [beats[nextIdx], beats[idx]];
+      const combined = beats.filter(Boolean).join(" ");
+      saveFutureState(saveDraft(state, mission.id, { beats: [...beats], draft: combined }));
+      ctx.rerender();
+    }
+    return true;
+  }
+
+  if (e.target.closest?.("[data-fl-narrate-story]")) {
+    const state = loadFutureState();
+    const beats = getBeats(mission, state.activeDrafts[mission.id]);
+    speak(beats.join(" "), { lang: "en-US", rate: ctx.prefs?.rate || 0.92 });
+    return true;
+  }
+
+  if (e.target.closest?.("[data-fl-record]")) {
+    const recKey = `fl-${mission.id}`;
+    if (rec.isRecording(recKey)) {
+      await rec.stopActive();
+      ui.modality[mission.id] = "spoken";
+      ctx.rerender();
+    } else {
+      try {
+        await rec.start(recKey, {
+          maxSeconds: 60,
+          onStop: () => {
+            ui.modality[mission.id] = "spoken";
+            ctx.rerender();
+          },
+        });
+        ctx.rerender();
+      } catch {
+        announce(I.S("Microphone permission was denied. You can continue typing your response.", "Permiso de micrófono denegado."));
+      }
+    }
+    return true;
+  }
+
+  const playTake = e.target.closest?.("[data-fl-play-take]");
+  if (playTake) {
+    const takes = rec.takesFor(`fl-${mission.id}`);
+    const take = takes[Number(playTake.dataset.flPlayTake)];
+    if (take?.url) playRecording(take.url);
+    return true;
+  }
+
+  if (e.target.closest?.("[data-fl-clear-draft]")) {
+    const state = loadFutureState();
+    saveFutureState(saveDraft(state, mission.id, { draft: "" }));
+    delete ui.lastEval[mission.id];
+    delete ui.prevEval[mission.id];
+    ui.attemptCount[mission.id] = 0;
+    ctx.rerender();
+    return true;
+  }
+
+  if (e.target.closest?.("[data-fl-evaluate]")) {
+    const ta = document.querySelector("[data-fl-draft]");
+    const text = ta ? ta.value : "";
+    const attempt = (ui.attemptCount[mission.id] || 0) + 1;
+    ui.attemptCount[mission.id] = attempt;
+    const prev = ui.lastEval[mission.id] || null;
+    ui.prevEval[mission.id] = prev;
+    const modality = ui.modality[mission.id] || "written";
+    const result = evaluateResponse(text, mission, { attempt, previousEval: prev, modality });
+    ui.lastEval[mission.id] = result;
+
+    let state = loadFutureState();
+    const existing = state.activeDrafts[mission.id] || {};
+    state = saveDraft(state, mission.id, {
+      draft: text,
+      initialDraft: existing.initialDraft || text,
+      revisedDraft: attempt >= 2 ? text : existing.revisedDraft || "",
+    });
+    const supportTier = ui.supportTierOverride[mission.id] || existing.supportTier || recommendedSupportTier(state, mission.gradeBand, mission.keyLanguageUse);
+    state = recordEvidence(state, {
+      missionId: mission.id,
+      titleEn: mission.title.en,
+      titleEs: mission.title.es,
+      system: mission.system,
+      band: mission.gradeBand,
+      klu: mission.keyLanguageUse,
+      modality,
+      supportTier,
+      contentScore: result.contentScore,
+      languageScore: result.languageScore,
+      revised: attempt >= 2 && result.improvedFromPrevious,
+      transferred: false,
+      initialDraft: existing.initialDraft || text,
+      revisedDraft: attempt >= 2 ? text : "",
+    });
+    saveFutureState(state);
+    announce(I.S(`Content ${result.contentScore} percent, Language ${result.languageScore} percent.`, `Contenido ${result.contentScore} por ciento.`));
+    ctx.rerender();
+    return true;
+  }
+
+  if (e.target.closest?.("[data-fl-submit-transfer]")) {
+    const input = document.querySelector("[data-fl-transfer-input]");
+    const text = input ? input.value : ui.transferDraft || "";
+    ui.transferDraft = text;
+    const tr = evaluateTransfer(text, mission);
+    ui.transferResult[mission.id] = tr;
+    if (tr.passed) {
+      let state = loadFutureState();
+      const existing = state.activeDrafts[mission.id] || {};
+      const last = ui.lastEval[mission.id] || { contentScore: 80, languageScore: 75 };
+      const supportTier = ui.supportTierOverride[mission.id] || existing.supportTier || recommendedSupportTier(state, mission.gradeBand, mission.keyLanguageUse);
+      state = recordEvidence(state, {
+        missionId: mission.id,
+        titleEn: mission.title.en,
+        titleEs: mission.title.es,
+        system: mission.system,
+        band: mission.gradeBand,
+        klu: mission.keyLanguageUse,
+        modality: ui.modality[mission.id] || "written",
+        supportTier,
+        contentScore: last.contentScore,
+        languageScore: last.languageScore,
+        revised: Boolean(existing.revisedDraft),
+        transferred: true,
+        initialDraft: existing.initialDraft || existing.draft || "",
+        revisedDraft: existing.revisedDraft || existing.draft || "",
+        transferResponse: text,
+      });
+      saveFutureState(state);
+    }
+    ctx.rerender();
+    return true;
+  }
+
+  return false;
+}
+
+export function unmount() {
+  stopSpeech();
+  void rec.stopActive();
 }

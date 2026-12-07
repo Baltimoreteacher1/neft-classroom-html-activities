@@ -50,7 +50,6 @@ import { cardHref, chooseGradeHTML, continueTarget, pickBand, recentRoom, skillP
 import { loadJourneyData } from "../journey/ui/pages-shared.js";
 import { latestModuleResume } from "../home-resume.js";
 import { audienceHTML, continueShortcuts } from "./home-audience.js";
-import { mountPathfinders, pathfinderHostHTML, unmountPathfinders } from "./home-pathfinder.js";
 import { sectionTilesHTML } from "../sitemap-ui.js";
 import { onLanguagePage } from "../brand.js";
 import { resourceHubStripHTML } from "../platform/views/resourceHub.js";
@@ -115,7 +114,7 @@ export async function render(ctx) {
     const [{ subjectBandHTML }] = await Promise.all([import("../subjects/cards.js"), ensureStylesheet("subjects.css")]);
     return {
       title: "",
-      html: html`${audienceHTML(I, { shortcuts })}${pathfinderHostHTML(I)}${subjectBandHTML(I, band)}${chooseGradeHTML(I, ctx, { band, available: ctx.bands })}${museumEntryHTML(I)}`,
+      html: html`${audienceHTML(I, { shortcuts })}${subjectBandHTML(I, band)}${chooseGradeHTML(I, ctx, { band, available: ctx.bands })}${museumEntryHTML(I)}`,
     };
   }
   const [domains, road, shared] = await Promise.all([
@@ -296,7 +295,7 @@ export async function render(ctx) {
     html: html`${audienceHTML(I, {
       grades: band,
       shortcuts: continueShortcuts({ band, practiceHref: target.kind !== "start" && !target.href.startsWith("#") ? target.href : "" }),
-    })}${pathfinderHostHTML(I)}${startHTML(I, ctx, { band, available: ctx.bands, focusCounts, target, missions, resume, dueCount: due.length, nextStep })}
+    })}${startHTML(I, ctx, { band, available: ctx.bands, focusCounts, target, missions, resume, dueCount: due.length, nextStep })}
       ${museumEntryHTML(I, band)}
       ${languageMoveHTML(I, band)}
       ${subjectBandHTML(I, band)}
@@ -663,13 +662,11 @@ let joinPrompt = null;
 let nextStepUi = null;
 export function mount(root, ctx) {
   mountLanguageMove(root, i18nFor(ctx), ctx.band);
-  void mountPathfinders(root, ctx);
   if (root.querySelector("#lphNextHost") && storage.get("accessPracticeLabClass:v1:link")) import("../class/next-step-ui.js").then((m) => { nextStepUi = m; m.mountNextStep(root, ctx); }).catch(() => {});
   const host = root.querySelector("#labJoinPrompt");
   if (host) import("../class/join-prompt.js").then((m) => { joinPrompt = m; m.mountJoinPrompt(host, ctx); }).catch(() => {});
 }
 export const unmount = () => {
-  unmountPathfinders();
   joinPrompt?.unmountJoinPrompt();
   nextStepUi?.unmountNextStep();
 };

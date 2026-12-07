@@ -98,6 +98,19 @@
 
       <main id="teacher-main" class="th-page-content" tabindex="-1">
         <div id="view-start" class="th-panel" role="tabpanel" aria-labelledby="tab-start" tabindex="-1">
+          <section class="fyw-wrap lab-pf lab-pf--single no-print" aria-labelledby="th-pf-title" data-teacher-pathfinder hidden>
+            <h2 id="th-pf-title">Find your way</h2>
+            <p class="fyw-lede">Start with the grade. Each step narrows it down until you reach the right page.</p>
+            <div class="fyw-cards fyw-cards--single">
+              <article class="fyw-card fyw-card--teacher" data-pf="teacher" aria-labelledby="th-pf-teacher-title">
+                <header class="fyw-head">
+                  <span class="fyw-badge"><svg class="fyw-ic" aria-hidden="true" focusable="false"><use href="/lp/assets/icons.svg#i-teacher"></use></svg></span>
+                  <h3 id="th-pf-teacher-title">Teacher path</h3>
+                </header>
+                <div class="fyw-chart" data-fyw-chart></div>
+              </article>
+            </div>
+          </section>
           <section id="thEsolHub" class="th-esol-hub no-print" aria-label="ESOL teacher workspace"></section>
           <details id="thPlannerFold" class="th-more-fold no-print" open>
             <summary>
@@ -299,6 +312,7 @@
       import("/access-teacher/tools-directory.js");
       import("/access-teacher/lab-patterns.js").then((m) => m.mountLabPatterns(document.getElementById("labPatterns")));
       import("/access-teacher/hub-role.js").then((m) => m.mountHubRole(document));
+      import("/access-teacher/pathfinder-mount.js").then((m) => m.mountTeacherPathfinder(document.querySelector("[data-teacher-pathfinder]")));
     </script>
   </body>
 </html>

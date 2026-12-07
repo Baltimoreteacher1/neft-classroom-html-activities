@@ -20,6 +20,7 @@ import { i18nFor, langSwitchHTML } from "../i18n.js";
 import { BASE, CORE_DOMAINS, DOMAIN_META, ensureStylesheet, html, icon, storage } from "../util.js";
 import { voices } from "../family/ui.js";
 import { familyFaqHTML } from "./family-help.js";
+import { mountPathfinders, pathfinderHostHTML, unmountPathfinders } from "../views/home-pathfinder.js";
 
 
 export const DEFAULT_QUICK_MINUTES = 5;
@@ -385,6 +386,7 @@ export async function render(ctx) {
         <div class="fs-head-art" aria-hidden="true"><img src="${BASE}/pictures/atlas/scene-families.svg" alt="" width="1200" height="520" decoding="async" /></div>
       </header>
       ${familyNextHTML(I, pick)}
+      ${pathfinderHostHTML(I, { kinds: ["family"] })}
       <div class="ov-start fs-start">${pickerHTML(I, pick)} ${body}</div>
       ${school}
       ${familyCoPilotHTML(ctx)}
@@ -395,14 +397,16 @@ export async function render(ctx) {
 
 /** This page is the families' hub: remember the audience (a per-device convenience, never identity). */
 let luma = null;
-export function mount() {
+export function mount(root, ctx) {
   rememberAudience("family");
+  void mountPathfinders(root, ctx);
   // Luma, the family guide (lp/assets/luma), greets families here. Loaded only by this view, so it never reaches a
   // student activity; unmount() takes it away again.
   luma ||= import("/lp/assets/luma/luma.js").catch(() => null);
   void luma.then((m) => m?.showLuma());
 }
 export function unmount() {
+  unmountPathfinders();
   void luma?.then((m) => m?.hideLuma());
 }
 

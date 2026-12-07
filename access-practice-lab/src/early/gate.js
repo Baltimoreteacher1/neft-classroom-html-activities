@@ -64,6 +64,8 @@ export const EARLY_VIEWS = new Set([
   // Activity Studio is a builder for adults. K-2 starters lead its home for an early band (src/views/activity-studio.js).
   "activity-studio",
   "daily-discovery",
+  // Future Language Lab covers K, 1, 2-3, 3-5, and 6-8 with grade-band-tailored experiences and audio-first early paths.
+  "future-language",
 ]);
 
 /**

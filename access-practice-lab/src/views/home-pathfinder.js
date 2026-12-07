@@ -32,10 +32,17 @@ const card = (I, kind, title) =>
     <div class="fyw-chart" data-fyw-chart></div>
   </article>`;
 
+const KIND_TITLES = {
+  teacher: ["Teacher path", "Ruta para docentes"],
+  family: ["Family path", "Ruta para familias"],
+};
+
 /** The section's markup; mountPathfinders fills each chart once the tree has loaded. */
-export function pathfinderHostHTML(I) {
+export function pathfinderHostHTML(I, { kinds = ["teacher", "family"] } = {}) {
+  const active = kinds.filter((k) => KIND_TITLES[k]);
+  const single = active.length === 1;
   return html`<section
-    class="fyw-wrap lab-pf"
+    class="fyw-wrap lab-pf${single ? " lab-pf--single" : ""}"
     aria-labelledby="lab-pf-title"
     data-lab-pathfinder
     hidden
@@ -47,8 +54,8 @@ export function pathfinderHostHTML(I) {
         "Empiece con el grado. Cada paso le acerca a la página correcta.",
       )}
     </p>
-    <div class="fyw-cards">
-      ${card(I, "teacher", ["Teacher path", "Ruta para docentes"])}${card(I, "family", ["Family path", "Ruta para familias"])}
+    <div class="fyw-cards${single ? " fyw-cards--single" : ""}">
+      ${active.map((k) => card(I, k, KIND_TITLES[k]))}
     </div>
   </section>`;
 }
