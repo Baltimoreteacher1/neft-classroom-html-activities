@@ -1,0 +1,15 @@
+{
+  "id": "gate-machine",
+  "artboard": "GateMachine",
+  "stateMachine": "GateMachine",
+  "purpose": "The machine every Axiom City gate guards. It shows the consequence of the student's mathematics inside the story: the gears turn while the gate is open to an answer, jam when the book's own checker marks the answer wrong (a visible, recoverable consequence; the hint ladder and revise loop are the book's own), and unlock when the gate is solved. The bar is the share of the book's gates solved.",
+  "fallback": "A static status strip with the same words (Gate locked / Jammed - revise and check again / Unlocked) and the same progress bar, drawn in HTML by graphic-novels/_shared/gn-machine.js.",
+  "usedBy": ["graphic-novels/_shared/gn-machine.js", "graphic-novels/_shared/gn-layer.js"],
+  "viewModel": {
+    "name": "GateMachine",
+    "properties": {
+      "status": { "type": "enum", "values": ["locked", "jammed", "unlocked"], "source": ".gatefeedback.bad (the book's checker) and .gatesolved inside the gate's .gatemount" },
+      "progress": { "type": "number", "range": [0, 1], "source": "#badges .badge.earned / #badges .badge" }
+    }
+  }
+}

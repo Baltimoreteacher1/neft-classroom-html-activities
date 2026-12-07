@@ -1,0 +1,16 @@
+{
+  "id": "partner",
+  "artboard": "Partner",
+  "stateMachine": "Partner",
+  "purpose": "The mission partner in Future Language (Mateo, Dr. Lin and the other mission characters). Its mood is the characterMood that evaluateResponse() computes from the student's language, so the character visibly reacts to what the student actually wrote: curious before an answer, thinking, clarifying when a detail is missing, encouraging, celebrating when the explanation resolves the mission. It talks only while its line is really being spoken aloud.",
+  "fallback": "renderCharacterSVG() in access-practice-lab/src/future-language/illustrations.js, which shows the same mood as a static face; the dialogue bubble beside it carries the meaning in text.",
+  "usedBy": ["access-practice-lab/src/future-language/partner-rive.js", "access-practice-lab/src/future-language/illustrations.js"],
+  "viewModel": {
+    "name": "Partner",
+    "properties": {
+      "mood": { "type": "enum", "values": ["curious", "thinking", "clarifying", "encouraging", "celebrating"], "source": "characterMood from evaluateResponse() in future-language/action-engine.js" },
+      "accent": { "type": "color", "source": "mission.character.accent" },
+      "talking": { "type": "boolean", "source": "true while speech.js speak() is playing this character's line" }
+    }
+  }
+}

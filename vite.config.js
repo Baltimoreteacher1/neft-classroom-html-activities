@@ -47,6 +47,9 @@ function copyStandaloneHtml() {
     "scripts",
     "tools",
     "docs",
+    // Rive authoring sources (rive/<id>/*.rml, rive.yaml, contract.json). The site serves only the compiled
+    // assets/rive/*.riv and manifest.json; the sources would add files to the 20,000-file budget for nothing.
+    "rive",
     // Generated QA output (screenshots, audit sheets). Nothing links into it, and
     // every file here counts toward Cloudflare Pages' 20,000-file deployment limit.
     "reports",

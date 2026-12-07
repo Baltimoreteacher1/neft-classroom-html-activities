@@ -1,0 +1,261 @@
+<Rive version="1" kind="fragment">
+<!-- Axiom City gate machine: one mechanism above every gate in all 72 books (graphic-novels/_shared/gn-machine.js).
+       status    enum   locked | jammed (the book's own checker marked the answer wrong) | unlocked (gate solved)
+       progress  number 0..1, gates solved / gates in the book (badges earned) -->
+    <Artboard defaultStateMachineId="5:1" viewModelId="2:1" viewModelInstanceId="2:9" styleId="0:5" width="240" height="120" name="GateMachine" id="0:1">
+<LayoutComponentStyle name="GateMachine Style" id="0:5"/>
+        <Shape x="208" y="22" name="lightRing">
+            <Ellipse originX="0.5" originY="0.5" width="17" height="17" name="Path"/>
+            <Stroke thickness="2" name="Stroke">
+                <SolidColor colorValue="FF0D1F33" name="Color"/>
+            </Stroke>
+        </Shape>
+        <Shape x="208" y="22" opacity="0" name="lightGreen" id="1:10">
+            <Ellipse originX="0.5" originY="0.5" width="12" height="12" name="Path"/>
+            <Fill name="Fill">
+                <SolidColor colorValue="FF4CC38A" name="Color"/>
+            </Fill>
+        </Shape>
+        <Shape x="208" y="22" name="lightAmber" id="1:11">
+            <Ellipse originX="0.5" originY="0.5" width="12" height="12" name="Path"/>
+            <Fill name="Fill">
+                <SolidColor colorValue="FFF2C15B" name="Color"/>
+            </Fill>
+        </Shape>
+        <Shape x="208" y="22" opacity="0" name="lightRed" id="1:12">
+            <Ellipse originX="0.5" originY="0.5" width="12" height="12" name="Path"/>
+            <Fill name="Fill">
+                <SolidColor colorValue="FFE2674A" name="Color"/>
+            </Fill>
+        </Shape>
+        <Node x="178" y="70" name="lock" id="1:1">
+            <Shape x="0" y="4.5" name="rect">
+                <Rectangle originX="0.5" originY="0.5" width="3.2" height="9" cornerRadiusTL="1.5" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF17324D" name="Color"/>
+                </Fill>
+            </Shape>
+            <Shape x="0" y="0" name="circle">
+                <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF17324D" name="Color"/>
+                </Fill>
+            </Shape>
+            <Shape x="0" y="2" name="rect">
+                <Rectangle originX="0.5" originY="0.5" width="40" height="32" cornerRadiusTL="6" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFF2C15B" name="Color"/>
+                </Fill>
+                <Stroke thickness="2.5" name="Stroke">
+                    <SolidColor colorValue="FF0D1F33" name="Color"/>
+                </Stroke>
+            </Shape>
+            <Node name="shackle" id="1:2">
+                <Shape x="0" y="-25" name="path">
+                    <PointsPath name="Path">
+                        <StraightVertex x="-13" y="13"/>
+                        <CubicDetachedVertex x="-13" y="1" outRotation="-1.5708" outDistance="9.33333"/>
+                        <CubicMirroredVertex x="0" y="-13" rotation="0" distance="8.66667"/>
+                        <CubicDetachedVertex x="13" y="1" inRotation="-1.5708" inDistance="9.33333"/>
+                        <StraightVertex x="13" y="13"/>
+                    </PointsPath>
+                    <Stroke thickness="6" cap="round" name="Stroke">
+                        <SolidColor colorValue="FFCFE3EA" name="Color"/>
+                    </Stroke>
+                </Shape>
+            </Node>
+        </Node>
+        <Node x="88" y="44" opacity="0" name="spark" id="1:3">
+            <Shape x="0" y="0" name="path">
+                <PointsPath isClosed="true" name="Path">
+                    <StraightVertex x="-8" y="-10"/>
+                    <StraightVertex x="2" y="-2"/>
+                    <StraightVertex x="-3" y="0"/>
+                    <StraightVertex x="8" y="10"/>
+                    <StraightVertex x="-2" y="3"/>
+                    <StraightVertex x="3" y="1"/>
+                </PointsPath>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFE2674A" name="Color"/>
+                </Fill>
+                <Stroke thickness="1.2" join="round" name="Stroke">
+                    <SolidColor colorValue="FFFFF6DC" name="Color"/>
+                </Stroke>
+            </Shape>
+        </Node>
+        <Node x="108" y="34" name="gearSmall" id="1:4">
+            <Shape x="0" y="0" name="circle">
+                <Ellipse originX="0.5" originY="0.5" width="12" height="12" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF17324D" name="Color"/>
+                </Fill>
+            </Shape>
+            <Shape x="0" y="0" name="path">
+                <PointsPath isClosed="true" name="Path">
+                    <StraightVertex x="15" y="0"/>
+                    <StraightVertex x="19.62" y="3.9"/>
+                    <StraightVertex x="18.48" y="7.65"/>
+                    <StraightVertex x="12.47" y="8.33"/>
+                    <StraightVertex x="10.61" y="10.61"/>
+                    <StraightVertex x="11.11" y="16.63"/>
+                    <StraightVertex x="7.65" y="18.48"/>
+                    <StraightVertex x="2.93" y="14.71"/>
+                    <StraightVertex x="0" y="15"/>
+                    <StraightVertex x="-3.9" y="19.62"/>
+                    <StraightVertex x="-7.65" y="18.48"/>
+                    <StraightVertex x="-8.33" y="12.47"/>
+                    <StraightVertex x="-10.61" y="10.61"/>
+                    <StraightVertex x="-16.63" y="11.11"/>
+                    <StraightVertex x="-18.48" y="7.65"/>
+                    <StraightVertex x="-14.71" y="2.93"/>
+                    <StraightVertex x="-15" y="0"/>
+                    <StraightVertex x="-19.62" y="-3.9"/>
+                    <StraightVertex x="-18.48" y="-7.65"/>
+                    <StraightVertex x="-12.47" y="-8.33"/>
+                    <StraightVertex x="-10.61" y="-10.61"/>
+                    <StraightVertex x="-11.11" y="-16.63"/>
+                    <StraightVertex x="-7.65" y="-18.48"/>
+                    <StraightVertex x="-2.93" y="-14.71"/>
+                    <StraightVertex x="0" y="-15"/>
+                    <StraightVertex x="3.9" y="-19.62"/>
+                    <StraightVertex x="7.65" y="-18.48"/>
+                    <StraightVertex x="8.33" y="-12.47"/>
+                    <StraightVertex x="10.61" y="-10.61"/>
+                    <StraightVertex x="16.63" y="-11.11"/>
+                    <StraightVertex x="18.48" y="-7.65"/>
+                    <StraightVertex x="14.71" y="-2.93"/>
+                </PointsPath>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF1FA6A2" name="Color"/>
+                </Fill>
+                <Stroke thickness="2.5" join="round" name="Stroke">
+                    <SolidColor colorValue="FF0D1F33" name="Color"/>
+                </Stroke>
+            </Shape>
+        </Node>
+        <Node x="58" y="58" name="gearBig" id="1:5">
+            <Shape x="0" y="0" name="circle">
+                <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFF2C15B" name="Color"/>
+                </Fill>
+            </Shape>
+            <Shape x="0" y="0" name="circle">
+                <Ellipse originX="0.5" originY="0.5" width="20" height="20" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF17324D" name="Color"/>
+                </Fill>
+                <Stroke thickness="2" name="Stroke">
+                    <SolidColor colorValue="FF0D1F33" name="Color"/>
+                </Stroke>
+            </Shape>
+            <Shape x="0" y="0" name="path">
+                <PointsPath isClosed="true" name="Path">
+                    <StraightVertex x="27" y="0"/>
+                    <StraightVertex x="33.71" y="4.44"/>
+                    <StraightVertex x="32.84" y="8.8"/>
+                    <StraightVertex x="24.94" y="10.33"/>
+                    <StraightVertex x="23.38" y="13.5"/>
+                    <StraightVertex x="26.97" y="20.7"/>
+                    <StraightVertex x="24.04" y="24.04"/>
+                    <StraightVertex x="16.44" y="21.42"/>
+                    <StraightVertex x="13.5" y="23.38"/>
+                    <StraightVertex x="13.01" y="31.41"/>
+                    <StraightVertex x="8.8" y="32.84"/>
+                    <StraightVertex x="3.52" y="26.77"/>
+                    <StraightVertex x="0" y="27"/>
+                    <StraightVertex x="-4.44" y="33.71"/>
+                    <StraightVertex x="-8.8" y="32.84"/>
+                    <StraightVertex x="-10.33" y="24.94"/>
+                    <StraightVertex x="-13.5" y="23.38"/>
+                    <StraightVertex x="-20.7" y="26.97"/>
+                    <StraightVertex x="-24.04" y="24.04"/>
+                    <StraightVertex x="-21.42" y="16.44"/>
+                    <StraightVertex x="-23.38" y="13.5"/>
+                    <StraightVertex x="-31.41" y="13.01"/>
+                    <StraightVertex x="-32.84" y="8.8"/>
+                    <StraightVertex x="-26.77" y="3.52"/>
+                    <StraightVertex x="-27" y="0"/>
+                    <StraightVertex x="-33.71" y="-4.44"/>
+                    <StraightVertex x="-32.84" y="-8.8"/>
+                    <StraightVertex x="-24.94" y="-10.33"/>
+                    <StraightVertex x="-23.38" y="-13.5"/>
+                    <StraightVertex x="-26.97" y="-20.7"/>
+                    <StraightVertex x="-24.04" y="-24.04"/>
+                    <StraightVertex x="-16.44" y="-21.42"/>
+                    <StraightVertex x="-13.5" y="-23.38"/>
+                    <StraightVertex x="-13.01" y="-31.41"/>
+                    <StraightVertex x="-8.8" y="-32.84"/>
+                    <StraightVertex x="-3.52" y="-26.77"/>
+                    <StraightVertex x="0" y="-27"/>
+                    <StraightVertex x="4.44" y="-33.71"/>
+                    <StraightVertex x="8.8" y="-32.84"/>
+                    <StraightVertex x="10.33" y="-24.94"/>
+                    <StraightVertex x="13.5" y="-23.38"/>
+                    <StraightVertex x="20.7" y="-26.97"/>
+                    <StraightVertex x="24.04" y="-24.04"/>
+                    <StraightVertex x="21.42" y="-16.44"/>
+                    <StraightVertex x="23.38" y="-13.5"/>
+                    <StraightVertex x="31.41" y="-13.01"/>
+                    <StraightVertex x="32.84" y="-8.8"/>
+                    <StraightVertex x="26.77" y="-3.52"/>
+                </PointsPath>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFF2C15B" name="Color"/>
+                </Fill>
+                <Stroke thickness="2.5" join="round" name="Stroke">
+                    <SolidColor colorValue="FF0D1F33" name="Color"/>
+                </Stroke>
+            </Shape>
+        </Node>
+        <Shape x="20" y="107" name="fill">
+            <Rectangle originX="0" originY="0.5" width="120" height="6" cornerRadiusTL="3" name="Path">
+                <DataBindContext sourcePathIds="2:1-2:3" propertyKey="20" converterId="3:3"/>
+            </Rectangle>
+            <Fill name="Fill">
+                <SolidColor colorValue="FF1FA6A2" name="Color"/>
+            </Fill>
+        </Shape>
+        <Shape x="120" y="107" name="track">
+            <Rectangle originX="0.5" originY="0.5" width="200" height="6" cornerRadiusTL="3" name="Path"/>
+            <Fill name="Fill">
+                <SolidColor colorValue="FF2C4A66" name="Color"/>
+            </Fill>
+        </Shape>
+        <Shape x="120" y="60" name="panel">
+            <Rectangle originX="0.5" originY="0.5" width="236" height="116" cornerRadiusTL="14" name="Path"/>
+            <Fill name="Fill">
+                <SolidColor colorValue="FF17324D" name="Color"/>
+            </Fill>
+            <Stroke thickness="3" name="Stroke">
+                <SolidColor colorValue="FF0D1F33" name="Color"/>
+            </Stroke>
+        </Shape>
+
+<StateMachine name="GateMachine" id="5:1">
+  <StateMachineLayer name="Status" id="5:2">
+    <AnyState x="0" y="-120"><StateTransition stateToId="5:20" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="2:1-2:2" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="2:50"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="5:21" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="2:1-2:2" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="2:51"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="5:22" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="2:1-2:2" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="2:52"/></TransitionViewModelCondition></StateTransition></AnyState>
+    <ExitState x="160" y="-120"/>
+    <EntryState x="0" y="0"><StateTransition stateToId="5:20"/></EntryState>
+    <AnimationState x="160" y="120" animationId="4:10" id="5:20"/><AnimationState x="320" y="120" animationId="4:11" id="5:21"/><AnimationState x="480" y="120" animationId="4:12" id="5:22"/>
+  </StateMachineLayer>
+</StateMachine>
+<LinearAnimation loopValue="loop" duration="600" name="locked" id="4:10"><KeyedObject objectId="1:5"><KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0" interpolationType="linear"/><KeyFrameDouble value="6.2831855" frame="600" interpolationType="linear"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:4"><KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0" interpolationType="linear"/><KeyFrameDouble value="-10.68141535" frame="600" interpolationType="linear"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:2"><KeyedProperty property="y"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:3"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:1"><KeyedProperty property="x"><KeyFrameDouble value="178" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:10"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:11"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:12"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation><LinearAnimation loopValue="loop" duration="24" name="jammed" id="4:11"><KeyedObject objectId="1:5"><KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0.09" frame="6" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="-0.05" frame="12" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0.07" frame="18" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:4"><KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="-0.12" frame="6" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0.06" frame="12" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="-0.1" frame="18" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:3"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/><KeyFrameDouble value="0" frame="8" interpolationType="hold"/><KeyFrameDouble value="1" frame="14" interpolationType="hold"/><KeyFrameDouble value="0" frame="20" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:1"><KeyedProperty property="x"><KeyFrameDouble value="178" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="176" frame="6" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="180" frame="12" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="177" frame="18" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="178" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:2"><KeyedProperty property="y"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:10"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:11"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:12"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/><KeyFrameDouble value="0.35" frame="12" interpolationType="hold"/><KeyFrameDouble value="1" frame="24" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation><LinearAnimation loopValue="oneShot" duration="70" name="unlocked" id="4:12"><KeyedObject objectId="1:5"><KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="4.712389125" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:4"><KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="-8.0110615125" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:2"><KeyedProperty property="y"><KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0" frame="30" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="-12" frame="50" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:3"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:1"><KeyedProperty property="x"><KeyFrameDouble value="178" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:10"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:11"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:12"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+</Artboard>
+<DataConverterRangeMapper minInput="0" maxInput="1" minOutput="0" maxOutput="200" clampLower="true" clampUpper="true" name="ProgressToWidth" id="3:1"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.6" name="Glide" id="3:2"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="Progress" id="3:3"><DataConverterGroupItem converterId="3:1"/><DataConverterGroupItem converterId="3:2"/></DataConverterGroup>
+<DataEnumCustom name="GateStatus" id="2:40">
+<DataEnumValue key="locked" value="Locked" id="2:50"/>
+<DataEnumValue key="jammed" value="Jammed" id="2:51"/>
+<DataEnumValue key="unlocked" value="Unlocked" id="2:52"/>
+</DataEnumCustom>
+<ViewModel defaultInstanceId="2:9" name="GateMachine" id="2:1">
+  <ViewModelPropertyEnumCustom enumId="2:40" name="status" id="2:2"/>
+  <ViewModelPropertyNumber name="progress" id="2:3"/>
+  <ViewModelInstance exports="true" name="Default" id="2:9">
+    <ViewModelInstanceEnum propertyValue="2:50" viewModelPropertyId="2:2"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:3"/>
+  </ViewModelInstance>
+</ViewModel>
+</Rive>

@@ -255,6 +255,13 @@ const EXCLUSIVE = new Set([
 const UNIVERSAL = ["check"];
 const CARRIES_SCRIPT = /\.(js|mjs|cjs|html?)$/i;
 const COVERAGE = [
+  // RIVE EXPERIENCE LAYER: authoring sources, compiled assets + manifest, the shared adapter, the vendored runtime,
+  // the build/check script and its tests (docs/rive/README.md). The host integrations (Luma avatar, Future
+  // Language partner, Axiom gate machine) keep their own rules; verify:rive-browser drives all three.
+  [
+    /^(rive\/|assets\/rive\/|assets\/vendor\/rive-canvas-lite-|scripts\/rive\/|tools\/(rive-assets\.test|verify-rive-browser)\.mjs$|tools\/rive\/|docs\/rive\/)/,
+    ["validate:rive", "test", "verify:rive-browser", "validate:js-syntax", "check"],
+  ],
   // MATH MUSEUM: the optional gallery inside practice studios, learning labs and family pages, and its two checks.
   [
     /^(assets\/math-museum\/|tools\/(math-museum\.test|verify-math-museum-browser)\.mjs$)/,

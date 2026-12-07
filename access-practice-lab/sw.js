@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "bb4fe9f12bef";
+const BUILD_HASH = "2708ac68d6cb";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=18bc0",
   "/access-practice-lab/home.css?v=4414b",
@@ -714,10 +714,11 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/flagship/ui.js?v=47184",
   "/access-practice-lab/src/future-language/action-engine.js?v=88102",
   "/access-practice-lab/src/future-language/catalog.js?v=7a79c",
-  "/access-practice-lab/src/future-language/illustrations.js?v=49610",
+  "/access-practice-lab/src/future-language/illustrations.js?v=ab552",
   "/access-practice-lab/src/future-language/missions-35.js?v=438a1",
   "/access-practice-lab/src/future-language/missions-68.js?v=137f2",
   "/access-practice-lab/src/future-language/missions-early.js?v=cc1a6",
+  "/access-practice-lab/src/future-language/partner-rive.js?v=fd03a",
   "/access-practice-lab/src/future-language/schema.js?v=f3fd1",
   "/access-practice-lab/src/future-language/state.js?v=6bcda",
   "/access-practice-lab/src/future-language/workspace.js?v=ceae7",
@@ -1578,7 +1579,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/family-copilot.js?v=fd676",
   "/access-practice-lab/src/views/family.js?v=e5c49",
   "/access-practice-lab/src/views/flashcards.js?v=7cf03",
-  "/access-practice-lab/src/views/future-language.js?v=dffc5",
+  "/access-practice-lab/src/views/future-language.js?v=4d8f0",
   "/access-practice-lab/src/views/games.js?v=35cc9",
   "/access-practice-lab/src/views/goals.js?v=3dbce",
   "/access-practice-lab/src/views/grammar.js?v=dae82",

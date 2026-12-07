@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Rive harness</title>
+<style>body{font:16px system-ui;background:#f7f4ec;margin:16px} .stage{position:relative;width:240px;height:280px;border:1px solid #ccc;background:#fff} .stage canvas{position:absolute;inset:0;width:100%;height:100%} </style></head>
+<body><h1>Rive harness</h1><div class="stage" id="s"><img alt="fallback" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='4' fill='%23ccc'/%3E%3C/svg%3E" width="240" height="280"></div>
+<p id="st">…</p>
+<script type="module">
+import { mountRive } from "/assets/rive/rive-stage.js";
+const q = new URLSearchParams(location.search);
+const c = mountRive(document.getElementById("s"), { src: q.get("src") || "/assets/rive/luma.riv", artboard: q.get("ab") || "Luma", stateMachine: q.get("sm") || "Luma", values: { mood: "greeting" } });
+window.__rive = c;
+c.ready.then((ok) => (document.getElementById("st").textContent = ok ? "rive on" : "fallback " + document.getElementById("s").dataset.rive));
+</script></body></html>

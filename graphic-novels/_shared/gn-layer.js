@@ -4,6 +4,8 @@
  *   1. Vocabulary pop-ups   lesson words become tappable and open the same card the lessons use.
  *   2. Easy read switch     swaps STUDENT-FACING TEXT ONLY for simpler wording from #gn-easy.
  *   3. Formatting fixes     cover, HUD, phone layout, speech bubbles, text and tap-target floors.
+ *   4. Gate machine         gn-machine.js: a machine above each gate that jams on a wrong answer and unlocks on a
+ *                           solved gate, driven only by the engine's own feedback (Rive, with an HTML fallback).
  *
  * The engine is never edited. A MutationObserver re-applies 1 and 2 after every render.
  * Per-book data is embedded in the page (#gn-vocab, #gn-easy) by tools/inject-gn-layer.mjs, so a
@@ -195,6 +197,11 @@
 
   function boot() {
     const doc = document;
+    // 4. Gate machine: the mechanism each gate guards, animated with Rive when allowed (gn-machine.js). Loaded
+    //    lazily and optional: offline or on failure the book is exactly as before.
+    import("/graphic-novels/_shared/gn-machine.js")
+      .then((m) => m.start())
+      .catch(() => {});
     const readJson = (id, dflt) => {
       try {
         return JSON.parse(doc.getElementById(id).textContent);

@@ -165,3 +165,12 @@ Inspect first, choose the smallest safe change, preserve route stability, verify
 - Do not create cron jobs, launch agents, daemons, or background processes.
 - Do not add fake features, unsupported APIs, placeholder student copy, dark text on dark backgrounds, tiny fonts, or cluttered navigation.
 - Do not expose secrets, credentials, private files, production data, or answer keys in student-facing pages.
+
+## Rive experiences
+
+Animated characters and mechanisms (Luma, the Future Language partner, the Axiom City gate machine) use Rive.
+Read [`docs/rive/README.md`](docs/rive/README.md) before touching `rive/`, `assets/rive/` or a Rive host. In
+short: the page works without Rive; Rive only draws state the host computed; every host goes through
+`mountRiveAsset()` in `assets/rive/rive-stage.js`; `npm run build:rive` publishes changed sources (Free plan:
+50 publishes a month, splash screen, so watermarked assets stay off in production); `npm run validate:rive` and
+`npm run verify:rive-browser` are the checks. Never hide or crop the Rive splash screen.

@@ -2,10 +2,15 @@
 // state machine can move the eyes, brows, mouth, arms and glow. Motion is CSS keyframes in luma.css keyed off
 // data-state; this file only switches states, blinks, looks toward things and moves the mouth while speaking.
 //
+// Rive layer: when allowed (motion on, Rive available, asset licensed for production; see docs/rive/README.md)
+// the same character, built in rive/luma/, draws over this SVG and receives the same calls (mood, look, word).
+// The SVG stays underneath as the fallback and keeps the accessible name.
+//
 // Honest speech animation: browsers give word boundaries from speechSynthesis, not phonemes, so the mouth opens on
 // each word boundary and relaxes between them (word-timed, not lip-sync). Reduced motion: no movement at all,
 // only the expression changes, so every state is still readable.
 import { AVATAR_STATES, isAvatarState } from "./contract.js";
+import { mountRiveAsset } from "/assets/rive/rive-stage.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -102,6 +107,8 @@ export function mountAvatar(host, { size = 120, title = "Luma", motion = "auto" 
   const still = () => mode === "still" || (mode !== "auto" ? false : Boolean(media?.matches));
   const applyMotion = () => {
     host.dataset.motion = mode === "auto" ? (media?.matches ? "reduced" : "full") : mode;
+    if (host.dataset.motion === "full") startRive?.();
+    else stopRive?.();
   };
 
   function face(s) {
@@ -110,9 +117,20 @@ export function mountAvatar(host, { size = 120, title = "Luma", motion = "auto" 
     browL.setAttribute("d", BROWS[b][0]);
     browR.setAttribute("d", BROWS[b][1]);
   }
+  let rive = null;
+  function startRive() {
+    if (rive || still() || host.dataset.motion === "reduced") return;
+    rive = mountRiveAsset(host, "luma", { fallback: svg, values: { mood: state } });
+  }
+  function stopRive() {
+    rive?.dispose();
+    rive = null;
+  }
   function set(next) {
     if (!isAvatarState(next) || next === state) return;
     state = next;
+    rive?.set("mood", next);
+    if (next !== "pointing") rive?.set("armAngle", 0);
     host.dataset.state = next;
     face(next);
     if (next !== "pointing") armR.removeAttribute("transform-origin");
@@ -130,6 +148,8 @@ export function mountAvatar(host, { size = 120, title = "Luma", motion = "auto" 
       dx = ((x - cx) / len) * 2.6;
       dy = ((y - cy) / len) * 2.6;
     }
+    rive?.set("lookX", dx / 2.6);
+    rive?.set("lookY", dy / 2.6);
     pupils.forEach((p, i) => {
       p.setAttribute("cx", String((i ? 74 : 46) + dx));
       p.setAttribute("cy", String(61 + dy));
@@ -141,13 +161,18 @@ export function mountAvatar(host, { size = 120, title = "Luma", motion = "auto" 
       const deg = (Math.atan2(y - sy, x - sx) * 180) / Math.PI;
       const a = Math.max(-150, Math.min(60, deg - 55));
       armR.setAttribute("transform", `translate(94 82) rotate(${still() ? 0 : a.toFixed(1)})`);
+      rive?.set("armAngle", still() ? 0 : (a * Math.PI) / 180);
     }
   }
   function word() {
     if (state !== "speaking" && state !== "explaining") return;
     mouth.setAttribute("d", MOUTH.open);
+    rive?.set("mouthOpen", true);
     clearTimeout(mouthTimer);
-    mouthTimer = setTimeout(() => mouth.setAttribute("d", MOUTH.rest), 140);
+    mouthTimer = setTimeout(() => {
+      mouth.setAttribute("d", MOUTH.rest);
+      rive?.set("mouthOpen", false);
+    }, 140);
   }
   function blink() {
     clearTimeout(blinkTimer);
@@ -181,6 +206,7 @@ export function mountAvatar(host, { size = 120, title = "Luma", motion = "auto" 
       applyMotion();
     },
     destroy() {
+      stopRive();
       clearTimeout(blinkTimer);
       clearTimeout(mouthTimer);
       media?.removeEventListener?.("change", applyMotion);

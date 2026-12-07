@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "runtime": {
+    "package": "@rive-app/canvas-lite",
+    "version": "2.57.1",
+    "dir": "assets/vendor/rive-canvas-lite-2.57.1"
+  },
+  "assets": {
+    "luma": {
+      "file": "luma.riv",
+      "bytes": 21826,
+      "sha256": "f2956cd161fb5c336678e9391db70c328bf7d1eb4c57845cdd441f37cd30c413",
+      "sourceHash": "7b876927ac294118692d09ab28b83bf3e0989f8f49a4a2993f3ac114eed82586",
+      "artboard": "Luma",
+      "stateMachine": "Luma",
+      "watermarked": true,
+      "properties": {
+        "mood": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "greeting",
+            "listening",
+            "thinking",
+            "speaking",
+            "explaining",
+            "pointing",
+            "asking",
+            "encouraging",
+            "celebrating",
+            "uncertain",
+            "offline"
+          ],
+          "source": "AVATAR_STATES in lp/assets/luma/contract.js"
+        },
+        "mouthOpen": {
+          "type": "boolean",
+          "source": "true for 140 ms on each speechSynthesis word boundary (word-timed, not lip-sync)"
+        },
+        "lookX": {
+          "type": "number",
+          "range": [
+            -1,
+            1
+          ]
+        },
+        "lookY": {
+          "type": "number",
+          "range": [
+            -1,
+            1
+          ]
+        },
+        "armAngle": {
+          "type": "number",
+          "range": [
+            -2.7,
+            1.1
+          ],
+          "unit": "radians",
+          "source": "only while mood is pointing"
+        }
+      },
+      "purpose": "Luma, the family language guide on The Language Page: the same character as the SVG in lp/assets/luma/avatar.js, with natural idle, blink, breathing, mood poses, a word-timed mouth and a pointing arm. Moods come from what the Luma panel is really doing (opening a resource, thinking while a lesson loads, speaking real audio, offline).",
+      "fallback": "The SVG avatar in lp/assets/luma/avatar.js stays in the page and is shown whenever Rive is off, loading, unsupported, watermarked or reduced motion is on.",
+      "usedBy": [
+        "lp/assets/luma/avatar.js"
+      ]
+    },
+    "partner": {
+      "file": "partner.riv",
+      "bytes": 20161,
+      "sha256": "0a703598af5f1abedd11777babc75eb4b4133a95d8aece1e8499b984e6209164",
+      "sourceHash": "bd79a2af1e2e632c5902dae79cf52108c49bd780caec6dff914f403a1b58b7f3",
+      "artboard": "Partner",
+      "stateMachine": "Partner",
+      "watermarked": true,
+      "properties": {
+        "mood": {
+          "type": "enum",
+          "values": [
+            "curious",
+            "thinking",
+            "clarifying",
+            "encouraging",
+            "celebrating"
+          ],
+          "source": "characterMood from evaluateResponse() in future-language/action-engine.js"
+        },
+        "accent": {
+          "type": "color",
+          "source": "mission.character.accent"
+        },
+        "talking": {
+          "type": "boolean",
+          "source": "true while speech.js speak() is playing this character's line"
+        }
+      },
+      "purpose": "The mission partner in Future Language (Mateo, Dr. Lin and the other mission characters). Its mood is the characterMood that evaluateResponse() computes from the student's language, so the character visibly reacts to what the student actually wrote: curious before an answer, thinking, clarifying when a detail is missing, encouraging, celebrating when the explanation resolves the mission. It talks only while its line is really being spoken aloud.",
+      "fallback": "renderCharacterSVG() in access-practice-lab/src/future-language/illustrations.js, which shows the same mood as a static face; the dialogue bubble beside it carries the meaning in text.",
+      "usedBy": [
+        "access-practice-lab/src/future-language/partner-rive.js",
+        "access-practice-lab/src/future-language/illustrations.js"
+      ]
+    },
+    "gate-machine": {
+      "file": "gate-machine.riv",
+      "bytes": 17795,
+      "sha256": "deab2b17610aa37928b388a3682eac0fcd2b22e932eae2e09c885d78ee86ee49",
+      "sourceHash": "83ad316e4f80244f4d50ee61eccc4f0bacbf2424208fb9eb06103493fcfdd0e5",
+      "artboard": "GateMachine",
+      "stateMachine": "GateMachine",
+      "watermarked": true,
+      "properties": {
+        "status": {
+          "type": "enum",
+          "values": [
+            "locked",
+            "jammed",
+            "unlocked"
+          ],
+          "source": ".gatefeedback.bad (the book's checker) and .gatesolved inside the gate's .gatemount"
+        },
+        "progress": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "#badges .badge.earned / #badges .badge"
+        }
+      },
+      "purpose": "The machine every Axiom City gate guards. It shows the consequence of the student's mathematics inside the story: the gears turn while the gate is open to an answer, jam when the book's own checker marks the answer wrong (a visible, recoverable consequence; the hint ladder and revise loop are the book's own), and unlock when the gate is solved. The bar is the share of the book's gates solved.",
+      "fallback": "A static status strip with the same words (Gate locked / Jammed - revise and check again / Unlocked) and the same progress bar, drawn in HTML by graphic-novels/_shared/gn-machine.js.",
+      "usedBy": [
+        "graphic-novels/_shared/gn-machine.js",
+        "graphic-novels/_shared/gn-layer.js"
+      ]
+    }
+  }
+}

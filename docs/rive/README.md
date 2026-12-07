@@ -1,0 +1,100 @@
+# Rive experience layer
+
+How Rive is used on eduwonderlab.com and thelanguagepage.com, and how to add the next experience without
+rediscovering any of this. What shipped, and what did not, is in [LEDGER.md](LEDGER.md).
+
+## The rules
+
+1. **The page works without Rive.** Every Rive experience draws on top of an HTML/SVG version that already
+   carries the meaning. Rive off, slow, unsupported, unlicensed, or reduced motion on: the visitor sees and uses
+   the static version. A canvas is never the only way to read or do anything.
+2. **Rive never decides anything.** The host computes state from its own model (Luma's panel state, the Future
+   Language engine's `characterMood`, the Axiom book's gate checker) and writes it to the file's view model by
+   name. Mathematics and evaluation stay in JavaScript and are tested there.
+3. **One adapter, one runtime.** Every host calls `mountRiveAsset()` in `assets/rive/rive-stage.js`. The runtime
+   (`@rive-app/canvas-lite` 2.57.1) is self-hosted in `assets/vendor/rive-canvas-lite-2.57.1/`; the CDN fallbacks
+   are switched off. No page downloads it until a Rive host scrolls within 200px of the viewport.
+4. **The canvas is decoration of a stated fact.** It is `aria-hidden`, `tabindex=-1` and `pointer-events: none`;
+   the fallback underneath keeps its accessible name (it is made transparent, not hidden).
+5. **Honest motion.** Luma's mouth moves on real speech word boundaries (word-timed, not lip-sync); the Future
+   Language partner talks only while `speak()` is playing its line; the Axiom machine jams only when the book's
+   own checker marked an answer wrong.
+
+## Licensing (read before shipping)
+
+A `.riv` published from a **Free** Rive workspace plays a Rive splash screen ([rive.app/pricing](https://rive.app/pricing):
+"Free exports play a Rive splash screen"; Free also allows 50 CLI publishes a month). Removing it needs the
+Cadet plan or higher. The runtimes themselves are MIT and royalty-free.
+
+`scripts/rive/build-rive.mjs` records `"watermarked": true` in `assets/rive/manifest.json` when the CLI reports
+it. `mountRiveAsset()` does **not** mount a watermarked asset for ordinary visitors: they keep the static
+version, and the runtime is not downloaded. `?rive=preview` (remembered on the device; `?rive=on` clears it)
+shows watermarked assets, splash included, for review. **Never hide, crop or delay-reveal the splash**; that
+would circumvent Rive's terms.
+
+To turn everything on: move the workspace to a plan without the splash, then
+`npm run build:rive -- --force` (re-publishes every project, updates the manifest), commit, ship.
+
+Kill switches: `<html data-rive="off">`, `?rive=off` (remembered per device), `localStorage["rive:off"]="1"`.
+
+## Files
+
+| Path                            | What                                                                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `rive/<id>/`                    | Editable source: `rive.yaml`, `<id>.rml`, `contract.json`. Opens in the Rive editor via `rive push` / `--rev`. Not copied to `dist/`. |
+| `assets/rive/<id>.riv`          | Compiled asset (written by `npm run build:rive`, never by hand).                                                                      |
+| `assets/rive/manifest.json`     | Per asset: file, bytes, sha256, source hash, artboard, state machine, view-model contract, watermark flag, hosts.                     |
+| `assets/rive/rive-stage.js`     | The adapter: lazy load, licensing gate, reduced motion, visibility pause, resize, failure fallback, value queue.                      |
+| `scripts/rive/build-rive.mjs`   | `validate:rive` (offline check) and `build:rive` (verify, inspect, publish changed projects).                                         |
+| `tools/rive-assets.test.mjs`    | Contract checker proven on 10 broken contracts, then run on the real projects (in `npm test`).                                        |
+| `tools/verify-rive-browser.mjs` | `verify:rive-browser`: the journeys below in Chromium, with axe.                                                                      |
+| `tools/rive/harness.html`       | Bare harness for one asset: `/tools/rive/harness.html?src=/assets/rive/<id>.riv&ab=<Artboard>&sm=<Machine>&rive=preview`.             |
+
+## Shipped experiences
+
+| id             | Host                                                                                              | State comes from                                                                                                                                               | Fallback                                      |
+| -------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `luma`         | `lp/assets/luma/avatar.js` (every Luma surface: families welcome, panel, ACCESS lab family start) | `AVATAR_STATES` set by the panel (`thinking` while loading, `speaking` on real speech, `offline`, `listening` only with the mic really on), `look()`, `word()` | The existing SVG avatar                       |
+| `partner`      | `access-practice-lab/src/future-language/partner-rive.js`                                         | `evaluateResponse().characterMood`, `mission.character.accent`, `speak()` promise                                                                              | `renderCharacterSVG()`                        |
+| `gate-machine` | `graphic-novels/_shared/gn-machine.js`, loaded by `gn-layer.js` in all 72 Axiom City books        | `.gatefeedback.bad`, `.gatesolved`, `#badges`                                                                                                                  | HTML status strip with the same words and bar |
+
+## Budgets (measured 2026-12-07)
+
+| Item                                       | Size                                                 | When                                             |
+| ------------------------------------------ | ---------------------------------------------------- | ------------------------------------------------ |
+| `rive.js`                                  | 572 KB (129 KB gzip)                                 | Once per page, first Rive host near the viewport |
+| `rive.wasm`                                | 915 KB (376 KB gzip)                                 | Same                                             |
+| Each `.riv`                                | 18-22 KB; budget 80 KB (enforced by `validate:rive`) | Per host                                         |
+| Default visit while assets are watermarked | 0 bytes of Rive                                      | Always                                           |
+
+Playback pauses off-screen (IntersectionObserver) and in hidden tabs, and every instance is disposed when its host
+leaves the DOM (`cleanup()`).
+
+## Adding an experience (the pipeline)
+
+1. **Read the source material** the experience serves (the lesson config, mission data, book data). Decide what
+   the student or family must understand that motion makes clearer. If nothing, do not use Rive.
+2. **Find the state that already exists** in the host (a mood, a verdict, a solved flag, a value). If the host
+   has no such state, build it in the host first, in JavaScript, with tests. Rive never computes it.
+3. **Make the static version first**: the HTML/SVG the page shows without Rive, carrying the full meaning.
+4. **Write `contract.json`**: id, artboard, state machine, purpose, fallback, `usedBy`, and every view-model
+   property with type, values/range and where the host gets it.
+5. **Draw the art as an SVG with one `id` per moving part** (groups positioned at their pivots), then
+   `rive svg art.svg --artboard=Name`. Re-use existing art where it exists (Luma was converted from avatar.js).
+6. **Author the RML** (`rive docs format`, `rive docs data`, `rive docs state-machines` first): a view model
+   named in the contract, one layer per independent behaviour (mood, mouth/talk, idle/blink), enum-driven
+   `AnyState` transitions, `defaultStateMachineId` set. Every mood animation keys every shared property so no
+   pose leaks between states. Bind numbers through `DataConverterRangeMapper` (+ `DataConverterInterpolator`
+   to glide).
+7. **Check**: `rive rive/<id> --verify`, `rive inspect rive/<id> --summary` (`problems: []`), then render the
+   states headless with `--commands` (`data mood=x`, `advance 40`, `screenshot f.png`) and look at them.
+8. **Publish**: `npm run build:rive` (only changed projects publish; each one spends one of the month's publishes).
+9. **Host**: `mountRiveAsset(host, "<id>", { fallback, values })`, then `ctl.set(name, value)` wherever the
+   host's state changes; `ctl.dispose()` when the host goes away.
+10. **Verify in a browser**: add the journey to `tools/verify-rive-browser.mjs` (mounted, overlay box, state
+    follows the host, keyboard path, fallback, reduced motion, 390px, axe) and run `npm run verify:rive-browser`.
+11. **Record it** in the table above and in `LEDGER.md`.
+
+Gotchas met so far: CLI `--data` takes colours as `FFRRGGBB` (the adapter takes `#rrggbb`); a host inside a flex
+column needs an explicit width or it collapses; SVG draw order is reversed by `rive svg` (last SVG sibling =
+first RML child = on top) so put hands that must cover a face later in the SVG.

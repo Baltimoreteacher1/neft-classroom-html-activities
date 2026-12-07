@@ -26,6 +26,7 @@ import {
   saveFutureState,
 } from "../future-language/state.js";
 import { workspaceHTML } from "../future-language/workspace.js";
+import { speakAsCharacter, startPartnerRive } from "../future-language/partner-rive.js";
 
 // Ephemeral in-memory UI state per mounted session (persisted drafts live in localStorage via state.js)
 const ui = {
@@ -618,6 +619,7 @@ function passportViewHTML(I, band, state) {
 
 export async function render(ctx) {
   await ensureStylesheet("future-language.css");
+  startPartnerRive();
   const I = i18nFor(ctx);
   const band = currentBand(ctx);
   const state = loadFutureState();
@@ -801,7 +803,9 @@ export async function onClick(e, ctx) {
 
   const speakBtn = e.target.closest?.("[data-fl-speak]");
   if (speakBtn) {
-    speak(speakBtn.dataset.flSpeak, { lang: "en-US", rate: ctx.prefs?.rate || 0.92 });
+    const speech = speak(speakBtn.dataset.flSpeak, { lang: "en-US", rate: ctx.prefs?.rate || 0.92 });
+    // The partner's mouth moves only while its own line is really being spoken.
+    speakAsCharacter(speakBtn.closest(".fl-encounter-stage, .fl-char-strip"), speech);
     return true;
   }
 
