@@ -1,7 +1,9 @@
 // Family explainers: the mathematics behind every "tap to try" (pure, browser + Node, no DOM).
-// Exact arithmetic comes from the site's one rational engine (engine/core/algebra/rational.js). The player
-// (./player.js) only draws what these functions return. Tests: tools/family-explainers.test.mjs.
-import { eq, q } from "../../engine/core/algebra/rational.js";
+// Every quantity here is a whole number, so equality of ratios and fractions is exact by cross-multiplying
+// (BigInt, no rounding). Self-contained on purpose: engine/ is not copied into dist/, so a browser import from it
+// would 404 in production. The player (./player.js) only draws what these functions return.
+// Tests: tools/family-explainers.test.mjs.
+const crossEqual = (a, b, c, d) => BigInt(a) * BigInt(d) === BigInt(b) * BigInt(c);
 
 /** A small seeded generator, so "New problem" is reproducible in tests. */
 export function rng(seed = 1) {
@@ -17,7 +19,7 @@ const pick = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
 /** One row of a ratio table: both quantities times the same number. */
 export const scaleRow = (a, b, k) => ({ a: a * k, b: b * k, k });
 /** Two pairs name the same ratio when a·d = b·c (exact, integers or rationals). */
-export const sameRatio = (a, b, c, d) => eq(q(BigInt(a) * BigInt(d)), q(BigInt(b) * BigInt(c)));
+export const sameRatio = (a, b, c, d) => crossEqual(a, b, c, d);
 /** Adding the same number to both parts versus multiplying both parts. */
 export function addVersusMultiply(a, b, n) {
   const added = { a: a + n, b: b + n };
@@ -44,7 +46,7 @@ export function compare(value, answer) {
 /** Split every piece of n/d into k equal pieces: (n·k)/(d·k). */
 export const splitPieces = (n, d, k) => ({ n: n * k, d: d * k, k });
 /** Exact: do two fractions name the same amount? */
-export const sameAmount = (n1, d1, n2, d2) => eq(q(BigInt(n1), BigInt(d1)), q(BigInt(n2), BigInt(d2)));
+export const sameAmount = (n1, d1, n2, d2) => crossEqual(n1, d1, n2, d2);
 /** Yes/no problem: about half name the same amount; the "no" ones are a common near miss (+1 on top or bottom). */
 export function fractionProblem(seed) {
   const r = rng(seed);
