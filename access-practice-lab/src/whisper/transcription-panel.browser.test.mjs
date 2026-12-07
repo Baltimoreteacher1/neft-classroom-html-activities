@@ -10,6 +10,8 @@ const BASE = "/access-practice-lab/voice/retell/water-filter?grades=6-8";
 const COMMIT = "ff4177021cc41f7db950912b73ea4fdf7d01d8e7";
 const server = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "--host", "127.0.0.1", "--port", "5194", "--strictPort"], {
   cwd: ROOT,
+  // CI forces colour, which splits the address with escape codes ("127.0.0.1:\x1b[1m5195") and the ready check never matches.
+  env: { ...process.env, FORCE_COLOR: "0", NO_COLOR: "1" },
   stdio: ["ignore", "pipe", "pipe"],
 });
 let serverLog = "";
