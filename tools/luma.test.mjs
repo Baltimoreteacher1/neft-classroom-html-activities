@@ -961,3 +961,29 @@ test("the homework helper and Talk Time are reachable from Luma", async () => {
   for (const f of ["homework", "talk", "readalong", "stories", "report", "week"])
     assert.ok(sw.includes(`/lp/assets/luma/${f}.js`), `offline: ${f}`);
 });
+
+test("speech recognition settles when start fails or stop emits no event", async () => {
+  const original = globalThis.SpeechRecognition;
+  try {
+    globalThis.SpeechRecognition = class {
+      start() {
+        throw new Error("already starting");
+      }
+      abort() {}
+    };
+    const failed = await import("../lp/assets/luma/voice.js?start-failure");
+    await assert.rejects(failed.listen(), { code: "network" });
+
+    globalThis.SpeechRecognition = class {
+      start() {}
+      abort() {}
+    };
+    const stopped = await import("../lp/assets/luma/voice.js?stop-no-event");
+    const listening = stopped.listen();
+    listening.stop();
+    await assert.rejects(listening, { code: "aborted" });
+  } finally {
+    if (original === undefined) delete globalThis.SpeechRecognition;
+    else globalThis.SpeechRecognition = original;
+  }
+});

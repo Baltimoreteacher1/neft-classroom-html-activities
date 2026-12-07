@@ -521,7 +521,7 @@ export function renderAll(data, assets) {
       crumbs: [crumb("ACCESS Guide", "/access-guide/"), crumb(ch.title, ch.href)],
       hero: chapterHero(ch, i),
       body: guideShell(ch.key, ch.body()),
-      ...(ch.key === "families" ? LUMA_ASSETS : {}),
+      ...LUMA_ASSETS,
     });
     searchIndex.push({ k: "guide", t: ch.title, u: ch.href, d: chapterDescription[ch.key] });
   }

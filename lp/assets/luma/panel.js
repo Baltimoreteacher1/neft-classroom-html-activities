@@ -92,6 +92,7 @@ function createPanel({ full = false, host = null } = {}) {
     opener: null,
     mic: null,
     micOk: false,
+    pendingAnswer: null,
   };
   const L = () => (prefs.mode === "english" ? "en" : state.lang);
 
@@ -231,6 +232,7 @@ function createPanel({ full = false, host = null } = {}) {
   }
 
   function run(a) {
+    cancelPendingAnswer();
     const v = usable(a);
     if (!v) return;
     if (v.type === "go") return leaveTo(v.route);
@@ -323,6 +325,7 @@ function createPanel({ full = false, host = null } = {}) {
     };
   }
   function openModule(a, from = null) {
+    cancelPendingAnswer();
     state.hubFrom = from;
     clearSpotlight();
     state.module?.stop?.();
@@ -389,6 +392,7 @@ function createPanel({ full = false, host = null } = {}) {
   /* ---------- answering ---------- */
   function answerIntent(it, { simpler = false } = {}) {
     if (!it) return;
+    cancelPendingAnswer();
     if (it.id === "learn-english") {
       addTurn(
         "luma",
@@ -426,11 +430,22 @@ function createPanel({ full = false, host = null } = {}) {
     say(text, it.actions?.some((a) => a.type === "show") ? "explaining" : "speaking");
   }
 
+  function cancelPendingAnswer() {
+    const pending = state.pendingAnswer;
+    if (!pending) return;
+    state.pendingAnswer = null;
+    clearTimeout(pending.timer);
+    pending.controller.abort();
+    pending.dots.remove();
+    if (avatar.state === "thinking") avatar.set(navigator.onLine ? "idle" : "offline");
+  }
+
   async function ask(raw) {
     const question = String(raw || "")
       .trim()
       .slice(0, 400);
     if (!question) return;
+    cancelPendingAnswer();
     youSaid(question);
     input.value = "";
     suggestBox.hidden = true;
@@ -476,9 +491,17 @@ function createPanel({ full = false, host = null } = {}) {
     if (!navigator.onLine) return dontKnow(t("offline", state.lang));
     avatar.set("thinking");
     const dots = log.appendChild(thinkingTurn(state.lang));
+    const controller = new AbortController();
+    const pending = {
+      controller,
+      dots,
+      timer: setTimeout(() => controller.abort(), 15000),
+    };
+    state.pendingAnswer = pending;
     try {
       const res = await fetch("/api/language-guide", {
         method: "POST",
+        signal: controller.signal,
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           question: text,
@@ -489,7 +512,7 @@ function createPanel({ full = false, host = null } = {}) {
         }),
       });
       const data = await res.json().catch(() => ({}));
-      dots.remove();
+      if (state.pendingAnswer !== pending || root.hidden) return;
       if (!res.ok || !data.ok || !data.answer) return dontKnow(t("aiDown", state.lang));
       const answer = String(data.answer).slice(0, 1200);
       state.history.push({ q: text, a: answer });
@@ -509,8 +532,12 @@ function createPanel({ full = false, host = null } = {}) {
       setChips(state.last.actions);
       say({ en: answer, es: answer }, "speaking");
     } catch {
-      dots.remove();
+      if (state.pendingAnswer !== pending || root.hidden) return;
       dontKnow(t("aiDown", state.lang));
+    } finally {
+      clearTimeout(pending.timer);
+      dots.remove();
+      if (state.pendingAnswer === pending) state.pendingAnswer = null;
     }
   }
   function dontKnow(note) {
@@ -664,6 +691,7 @@ function createPanel({ full = false, host = null } = {}) {
     root.classList.toggle("is-min", on);
     clearSpotlight();
     if (on) {
+      cancelPendingAnswer();
       stopSpeaking();
       state.mic?.stop();
       state.module?.stop?.();
@@ -671,6 +699,7 @@ function createPanel({ full = false, host = null } = {}) {
     }
   }
   function close() {
+    cancelPendingAnswer();
     stopSpeaking();
     state.mic?.stop();
     state.module?.stop?.();
@@ -719,6 +748,7 @@ function createPanel({ full = false, host = null } = {}) {
     refresh();
   });
   addEventListener("pagehide", () => {
+    cancelPendingAnswer();
     stopSpeaking();
     state.mic?.stop();
     state.module?.stop?.();
@@ -753,6 +783,7 @@ function createPanel({ full = false, host = null } = {}) {
     ask,
     close,
     hide() {
+      cancelPendingAnswer();
       stopSpeaking();
       state.mic?.stop();
       state.module?.stop?.();

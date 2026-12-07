@@ -102,7 +102,9 @@ export function listen({ lang = "en", onText } = {}) {
   rec.maxAlternatives = 1;
   if ("processLocally" in rec) rec.processLocally = true;
   let finalText = "";
+  let rejectListening;
   const p = new Promise((resolve, reject) => {
+    rejectListening = reject;
     rec.onresult = (e) => {
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -126,13 +128,14 @@ export function listen({ lang = "en", onText } = {}) {
   });
   try {
     rec.start();
-  } catch {
-    // start() throws if a previous session is still closing; the promise then settles through onerror/onend.
+  } catch (error) {
+    rejectListening(Object.assign(new Error(error?.message || "Speech recognition could not start"), { code: "network" }));
   }
   p.stop = () => {
     try {
       rec.abort();
     } catch {}
+    rejectListening(Object.assign(new Error("aborted"), { code: "aborted" }));
   };
   return p;
 }

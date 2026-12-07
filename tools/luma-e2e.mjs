@@ -79,15 +79,12 @@ const open = async (page, path = "/access-guide/families/") => {
 /** Open Luma from the launcher (scrolls past the welcome first, where the launcher tucks itself away). */
 const openPanel = async (page) => {
   // On the families page Luma has already opened itself; elsewhere it waits behind the launcher.
-  if (
-    await page
-      .locator("[data-luma-panel]:not([hidden]) #luma-q")
-      .isVisible()
-      .catch(() => false)
-  )
-    return;
+  const shown = page.locator("[data-luma-panel]:not([hidden])");
+  if (await shown.isVisible().catch(() => false)) return;
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  if (await shown.isVisible().catch(() => false)) return;
   await page.waitForSelector(".luma-launcher:not(.is-tucked)");
+  if (await shown.isVisible().catch(() => false)) return;
   await page.click(".luma-launcher");
   await page.waitForSelector("#luma-q");
 };
@@ -1192,6 +1189,73 @@ await session("J31-homework-talk", {}, async (page) => {
     await page.evaluate(() => document.activeElement?.classList.contains("luma-talk-q")),
   );
 });
+await session("ACCESS-guide-chapters", {}, async (page) => {
+  for (const path of ["what-is-access", "scores", "test-day"]) {
+    await open(page, `/access-guide/${path}/`);
+    check(`${path} offers Luma`, await page.locator(".luma-launcher").isVisible());
+    await openPanel(page);
+    check(`${path} opens the family guide`, await panel(page).isVisible());
+  }
+});
+
+await session("AI-request-cancellation", {}, async (page) => {
+  await page.route("**/api/language-guide", async (route) => {
+    const question = route.request().postDataJSON().question;
+    if (question.includes("first")) await new Promise((resolve) => setTimeout(resolve, 500));
+    await route
+      .fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ ok: true, answer: `Reply to ${question}`, source: "test" }),
+      })
+      .catch(() => {});
+  });
+  await open(page);
+  await openPanel(page);
+  await ask(page, "Unfamiliar first question");
+  await ask(page, "Unfamiliar second question");
+  await page
+    .locator(".luma-turn.is-luma p", { hasText: "Reply to Unfamiliar second question" })
+    .waitFor();
+  await page.waitForTimeout(600);
+  check(
+    "only the latest AI answer appears",
+    !(await page.locator(".luma-log").textContent()).includes("Reply to Unfamiliar first question"),
+  );
+  await ask(page, "Unfamiliar first question before reviewed help");
+  await page.fill("#luma-q", "what is ESOL");
+  await page.locator(".luma-suggest-btn").first().click();
+  await page.waitForTimeout(600);
+  check(
+    "a reviewed suggestion cancels the AI answer",
+    !(await page.locator(".luma-log").textContent()).includes(
+      "Reply to Unfamiliar first question before reviewed help",
+    ),
+  );
+  await ask(page, "Unfamiliar first question before a module");
+  await page.locator('.luma-head-btns button[data-k="explore"]').click();
+  await page.waitForTimeout(600);
+  check(
+    "opening a module cancels the AI answer",
+    !(await page.locator(".luma-log").textContent()).includes(
+      "Reply to Unfamiliar first question before a module",
+    ),
+  );
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await ask(page, "Unfamiliar first question again");
+  await page.locator(".luma-head-btns button[data-k=close]").click();
+  await page.waitForTimeout(600);
+  check(
+    "closing cancels the pending answer",
+    !(await page.locator(".luma-log").textContent()).includes(
+      "Reply to Unfamiliar first question again",
+    ),
+  );
+  check(
+    "closing removes the thinking indicator",
+    (await page.locator(".luma-turn.is-thinking").count()) === 0,
+  );
+});
+
 for (const path of ["/access-guide/families/", "/access-guide/families/luma/"]) {
   await session(`axe ${path}`, { bypassCSP: true }, async (page) => {
     await page.goto(`${base}${path}`);
