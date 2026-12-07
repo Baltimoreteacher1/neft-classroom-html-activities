@@ -45,7 +45,7 @@ try {
           resolve("ready");
         }
       };
-      worker.onerror = (error) => { clearTimeout(timeout); worker.terminate(); reject(error); };
+      worker.onerror = (error) => { clearTimeout(timeout); worker.terminate(); reject(new Error(`Static Whisper worker error: ${error.message || "(no message)"} at ${error.filename || "?"}:${error.lineno || 0}`)); };
       worker.postMessage({ id: 1, type: "init" });
     });
   }, `${ORIGIN}/access-practice-lab/vendor/whisper/whisper-worker.js`);

@@ -1039,7 +1039,15 @@ body.ml-speaking .ml-done-move {
     font-size: 1.1rem;
   }
 
-  /* Keep the first decision above the shared Home / Find dock on phones. */
+  /* The shared Home / Find dock sits top-right on phones here: where the first decision lands depends on the
+     device's fonts, and a bottom-left dock covered the start button on Linux Chromium (CI). */
+  html .nt-chrome-dock[data-corner] {
+    top: 0.75rem;
+    right: 0.75rem;
+    bottom: auto;
+    left: auto;
+  }
+
   .ml-hero-strip {
     margin-bottom: 10px;
   }

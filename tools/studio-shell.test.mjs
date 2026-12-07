@@ -744,8 +744,13 @@ describe("home and find views", () => {
   });
   it("My Week shows local class setup and one-tap teaching links, with an explicit erase", async () => {
     const { render } = await S("views/home.js");
-    // Eight days ago, so the card always reads "Week 2": a fixed date drifted to Week 3 as the calendar moved on.
-    const startDate = new Date(Date.now() - 8 * 86400000).toISOString().slice(0, 10);
+    // The card counts calendar weeks from Monday, so start on last week's Monday: it reads "Week 2" on every weekday
+    // (a fixed date drifted to Week 3, and "eight days ago" does too whenever today is a Monday).
+    const now = new Date();
+    const sinceMonday = (now.getDay() + 6) % 7;
+    const lastMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - sinceMonday - 7);
+    const pad = (n) => String(n).padStart(2, "0");
+    const startDate = `${lastMonday.getFullYear()}-${pad(lastMonday.getMonth() + 1)}-${pad(lastMonday.getDate())}`;
     const { cls } = classes.saveClass({
       nickname: "Period 2",
       grade: "5",
