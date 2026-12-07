@@ -16,10 +16,10 @@
  * granted only after the served bytes are checked against that hash: while a deploy switches over, a new page can
  * ask for a new hash and still receive the previous build's file, and an unchecked `immutable` would pin those old
  * bytes at the edge for a year (2026-11-12: thelanguagepage.com kept old intro-tour.css under the new hash). A
- * mismatch is sent `no-store` so the next request fetches again. Anything without a 6-, 7-, 8- or 12-hex version keeps the Pages
+ * mismatch is sent `no-store` so the next request fetches again. Anything without a 5-, 6-, 7-, 8- or 12-hex version keeps the Pages
  * default (revalidate on every load): it is not content-addressed.
  */
-const CONTENT_HASH = /^(?:[0-9a-f]{6}|[0-9a-f]{7}|[0-9a-f]{8}|[0-9a-f]{12})$/;
+const CONTENT_HASH = /^(?:[0-9a-f]{5}|[0-9a-f]{6}|[0-9a-f]{7}|[0-9a-f]{8}|[0-9a-f]{12})$/;
 
 async function sha12(buffer) {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", buffer));
