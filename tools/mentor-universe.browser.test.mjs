@@ -58,7 +58,7 @@ const chrome = spawn(
 
 let stderr = "";
 const wsUrl = await new Promise((resolveWs, rejectWs) => {
-  const timer = setTimeout(() => rejectWs(new Error(`Chrome did not start:\n${stderr}`)), 10000);
+  const timer = setTimeout(() => rejectWs(new Error(`Chrome did not start:\n${stderr}`)), 30000);
   chrome.stderr.setEncoding("utf8");
   chrome.stderr.on("data", (chunk) => {
     stderr += chunk;

@@ -4,23 +4,16 @@ function abortError() {
 }
 
 async function localAudio(blob) {
-  const Ctx = globalThis.AudioContext || globalThis.webkitAudioContext;
   const OfflineCtx = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
-  if (!Ctx || !OfflineCtx) throw new Error("This browser cannot prepare audio for local transcription.");
-  const ctx = new Ctx();
-  try {
-    const buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
-    if (!buffer.duration || buffer.duration > 120) throw new Error("Choose a recording shorter than two minutes.");
-    const rate = 16000;
-    const offline = new OfflineCtx(1, Math.ceil(buffer.duration * rate), rate);
-    const source = offline.createBufferSource();
-    source.buffer = buffer;
-    source.connect(offline.destination);
-    source.start();
-    return (await offline.startRendering()).getChannelData(0);
-  } finally {
-    await ctx.close().catch(() => {});
-  }
+  if (!OfflineCtx) throw new Error("This browser cannot prepare audio for local transcription.");
+  // Decode straight at Whisper's 16 kHz. The older path decoded at the device rate and then resampled through a
+  // second OfflineAudioContext; on Linux Chromium that produced audio the model heard as noise (a recording of
+  // "seed ... plant" came back as "I'm so glad to hear that you're watching this video"). One decode at the
+  // target rate gives the same samples on every platform.
+  const rate = 16000;
+  const buffer = await new OfflineCtx(1, 1, rate).decodeAudioData(await blob.arrayBuffer());
+  if (!buffer.duration || buffer.duration > 120) throw new Error("Choose a recording shorter than two minutes.");
+  return buffer.getChannelData(0).slice();
 }
 
 export async function loadWhisper({ signal, onProgress = () => {} } = {}) {
