@@ -14,6 +14,15 @@ import { gradeFocusHTML } from "../grade-focus-ui.js";
 import { downloadMenuHTML, onDownloadClick } from "../download/menu.js";
 import { readAudience } from "../audience.js";
 
+// Context Lab entry per room (src/views/domain-lab.js).
+const CONTEXT_LAB_DOMAINS = ["Listening", "Speaking", "Reading", "Writing"];
+const CONTEXT_LAB_COPY = {
+  Listening: ["Watch a school scene and listen: announcements, science demos, directions and group talk.", "Mira una escena de la escuela y escucha: anuncios, demostraciones, instrucciones y trabajo en grupo."],
+  Speaking: ["Talk with a partner, turn by turn, and record yourself on this device.", "Habla con un compañero, turno por turno, y grábate en este dispositivo."],
+  Reading: ["Read a text, then build a process diagram, timeline or cause-and-effect chain from it.", "Lee un texto y construye con él un diagrama de proceso, una línea de tiempo o una cadena de causa y efecto."],
+  Writing: ["Plan with Writing Revolution moves, then write your own sentences and paragraphs.", "Planea con estrategias de Writing Revolution y escribe tus propias oraciones y párrafos."],
+};
+
 /** Each skill room is one of the four language studios (the same names as the home portals). */
 const STUDIO_NAME = {
   Listening: ["The Sound Studio", "El estudio del sonido"],
@@ -149,6 +158,7 @@ export async function render(ctx) {
           <p class="lead">${L.info?.headline || L.studentGoal || data.description}</p>
           ${band === "6-8" && domain !== "Model-Test" ? gradeFocusHTML(I, focus, { counts: focusCounts }) : ""}
           ${domain !== "Model-Test" ? tierPickerHTML(domain, level, (k) => roomHref(domain, k)) : ""}
+          ${CONTEXT_LAB_DOMAINS.includes(domain) ? html`<section class="panel context-lab-entry"><h2>${T("Practice in context", "Practica en contexto")}</h2><p>${T(CONTEXT_LAB_COPY[domain][0], CONTEXT_LAB_COPY[domain][1])}</p><a class="btn" href="${BASE}/domain-lab/${domain}">${T("Open the Context Lab", "Abrir el Laboratorio en contexto")}</a></section>` : ""}
           ${domain === "Listening" ? html`<section class="panel listening-clue-entry"><h2>${T("Listen for the Clue", "Escucha la pista")}</h2><p>${T("Hear a short passage, answer a question, and find the words that support your answer.", "Escucha un pasaje breve, responde una pregunta y encuentra las palabras que apoyan tu respuesta.")}</p><a class="btn" href="${BASE}/listen-for-clue">${T("Start clue rounds", "Empezar las rondas de pistas")}</a></section>` : ""}
           <a class="btn btn-primary btn-big btn-next" href="${activityHref(domain, level, next.id)}">
             <span class="btn-kicker">${doneCount ? T("Keep going", "Sigue adelante") : T("Start here", "Empieza aquí")}</span><span class="next-title">${next.title}</span>${icon("arrow-right")}

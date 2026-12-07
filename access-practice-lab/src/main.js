@@ -77,6 +77,7 @@ const VIEW_LOADERS = {
   activity: () => import("./views/activity.js"),
   "teacher-experience": () => import("./views/teacher-experience.js"),
   "listen-for-clue": () => import("./views/listen-for-clue.js"),
+  "domain-lab": () => import("./views/domain-lab.js"),
   test: () => import("./views/test.js"),
   tests: () => import("./views/tests.js"),
   road: () => import("./views/road.js"),
@@ -254,6 +255,8 @@ export function parseRoute(pathname = location.pathname, search = location.searc
     return { ...r, view: "reading-room", id: b || "" };
   if (a === "test") return { ...r, view: "test", testId: b || "" };
   if (a === "listen-for-clue") return { ...r, view: a, round: Number(q.get("round") || 0) };
+  // Context Lab: /domain-lab[/<Domain>[/<taskId>]] (src/views/domain-lab.js).
+  if (a === "domain-lab") return { ...r, view: a, labDomain: b || "", labId: c || "" };
   // Access Prep skill builders: /access-prep/<skill>/<set> (src/prep/view.js); /access-prep alone is the hub.
   if (a === "access-prep") return { ...r, view: a, id: b || "", setId: c || "", tab: q.get("tab") || "" };
   // TWR: /twr, /twr/<strategy>, /twr/<strategy>/<set> (src/views/twr.js, src/twr/view.js).
