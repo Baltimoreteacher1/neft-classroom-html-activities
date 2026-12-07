@@ -1,6 +1,6 @@
-// Student Hub navigation pieces (src/views/students.js): the three-step bar, the breadcrumb and Back link, the grade
-// chooser with its "what you will find" preview, and the coloured doors into the rest of the lab.
-// Steps: 1 Grade, 2 Pick (a skill and how much help), 3 Start. Every step is its own URL, so Back always works.
+// Student Hub navigation pieces (src/views/students.js): the compact step bar, breadcrumb, inline grade switcher,
+// grade chooser with "what you will find" preview, and secondary doors into the rest of the lab.
+// Every step and choice is a URL so browser Back always works.
 import { crumbsHTML } from "../components.js";
 import { isEarlyBand } from "../bands.js";
 import { GRADE_PICKS } from "../grade-bands.js";
@@ -20,22 +20,22 @@ const destHref = (id, band) => {
 export const hubUrl = (pick, band, extra = {}) =>
   `${BASE}/students?${new URLSearchParams({ pick, grades: band, ...extra })}`;
 
-/** The ways in, each into a place that already exists. `tone` picks the door's colour in students.css. */
-export const doors = (band) =>
-  [
+/** Secondary doors below the main domain/games picker, each into a place that already exists. */
+export const doors = (band) => {
+  const list = [
     {
       id: "play",
       icon: "play",
       href: sectionHref("play", band),
-      name: ["Play a game", "Jugar un juego"],
+      name: ["All games & worlds", "Todos los juegos y mundos"],
       line: ["Word games and worlds.", "Juegos de palabras y mundos."],
     },
     {
       id: "practice",
       icon: "reading",
       href: sectionHref("practice", band),
-      name: ["Practice English", "Practicar inglés"],
-      line: ["All the practice rooms.", "Todas las salas de práctica."],
+      name: ["All practice rooms", "Todas las salas de práctica"],
+      line: ["Every skill and studio.", "Cada destreza y estudio."],
     },
     {
       id: "story",
@@ -47,9 +47,11 @@ export const doors = (band) =>
     {
       id: "book",
       icon: "writing",
-      href: destHref("book-studio", band),
-      name: ["Create a book", "Crear un libro"],
-      line: ["Write and draw your own.", "Escribe y dibuja el tuyo."],
+      href: isEarlyBand(band) ? `${BASE}/early/picture-writing?grades=${band}` : destHref("book-studio", band),
+      name: isEarlyBand(band) ? ["Picture to Sentence", "Del dibujo a la oración"] : ["Create a book", "Crear un libro"],
+      line: isEarlyBand(band)
+        ? ["Say, build, and write your idea.", "Di, construye y escribe tu idea."]
+        : ["Write and draw your own.", "Escribe y dibuja el tuyo."],
     },
     {
       id: "progress",
@@ -58,7 +60,18 @@ export const doors = (band) =>
       name: ["My progress", "Mi progreso"],
       line: ["Your Passport and stamps.", "Tu pasaporte y tus sellos."],
     },
-  ].filter((d) => d.href && (d.id !== "story" || ACCESS_LAB_FLAGS.readingPathEnabled));
+  ];
+  if (isEarlyBand(band)) {
+    list.push({
+      id: "early-hub",
+      icon: "sparkle",
+      href: `${BASE}/early?grades=${band}`,
+      name: ["Full K–3 Early Hub", "Centro completo K–3"],
+      line: ["Pepita's garden and extra K–3 pages.", "El huerto de Pepita y páginas extra de K–3."],
+    });
+  }
+  return list.filter((d) => d.href && (d.id !== "story" || ACCESS_LAB_FLAGS.readingPathEnabled));
+};
 
 const STEPS = [
   ["Grade", "Grado"],
@@ -66,8 +79,8 @@ const STEPS = [
   ["Start", "Empieza"],
 ];
 
-/** Where the learner is: 1 no grade yet, 2 grade chosen (pick a skill and help), 3 skill and help chosen (Start). */
-export const stepFor = ({ band, skill, support }) => (!band ? 1 : skill && support ? 3 : 2);
+/** Where the learner is: 1 no grade yet, 2 grade chosen (pick a domain or games), 3 domain or games open (pick an activity). */
+export const stepFor = ({ band, skill }) => (!band ? 1 : skill ? 3 : 2);
 
 export function stepsHTML(I, step) {
   return html`<ol class="lp-step-bar stu-steps" aria-label="${I.S("Steps", "Pasos")}">
@@ -84,30 +97,46 @@ export function stepsHTML(I, step) {
   </ol>`;
 }
 
-/** Home / Students / Grade / (step 3). The grade crumb is a link once a later step is open. */
-export function crumbsFor(I, { pick, band, gradeName, skill, support, skillLabel }) {
+/** Home / Students / Grade / (chosen domain or Games). */
+export function crumbsFor(I, { pick, band, gradeName, skill, skillLabel }) {
   const items = [[I.S("Home", "Inicio"), `${BASE}/`]];
   if (!band) return crumbsHTML([...items, [I.S("Students", "Estudiantes"), null]], { i18n: I });
   items.push([I.S("Students", "Estudiantes"), `${BASE}/students?pick=choose&grades=${band}`]);
-  const deep = skill && support;
-  items.push([I.S(gradeName[0], gradeName[1]), deep ? hubUrl(pick, band) : null]);
-  if (deep) items.push([skillLabel, null]);
+  items.push([I.S(gradeName[0], gradeName[1]), skill ? hubUrl(pick, band) : null]);
+  if (skill) items.push([skillLabel, null]);
   return crumbsHTML(items, { i18n: I });
 }
 
-/** One Back link to the step before this one; nothing on step 1 (the breadcrumb leads home). */
-export function backHTML(I, { pick, band, skill, support }) {
+/** One-tap grade switcher bar so students of any grade (K–8) can change grades without leaving the hub. */
+export function gradeSwitcherHTML(I, activePick, skill = "") {
+  return html`<nav class="stu-grade-bar" aria-label="${I.S("My grade", "Mi grado")}">
+    <span class="stu-grade-bar-label" aria-hidden="true">${I.T("Grade:", "Grado:")}</span>
+    <ul class="stu-grade-pills" role="list">
+      ${GRADE_PICKS.map((p) => {
+        const b = p.content[0];
+        const extra = skill ? { skill } : {};
+        return html`<li>
+          <a
+            class="stu-grade-pill"
+            href="${hubUrl(p.id, b, extra)}"
+            data-student-grade-pill="${p.id}"
+            aria-current="${p.id === activePick ? "true" : "false"}"
+            aria-label="${I.S(p.name[0], p.name[1])}"
+            >${p.short[0]}</a
+          >
+        </li>`;
+      })}
+    </ul>
+  </nav>`;
+}
+
+/** One Back link to the previous step; nothing on step 1 (the breadcrumb leads home). */
+export function backHTML(I, { pick, band, skill }) {
   if (!band) return "";
-  const href = support
-    ? hubUrl(pick, band, { skill })
-    : skill
-      ? hubUrl(pick, band)
-      : `${BASE}/students?pick=choose&grades=${band}`;
-  const label = support
-    ? I.T("Back to help choices", "Volver a las opciones de ayuda")
-    : skill
-      ? I.T("Back to skills", "Volver a las destrezas")
-      : I.T("Change grade", "Cambiar grado");
+  const href = skill ? hubUrl(pick, band) : `${BASE}/students?pick=choose&grades=${band}`;
+  const label = skill
+    ? I.T("All domains & games", "Todas las destrezas y juegos")
+    : I.T("Change grade", "Cambiar grado");
   return html`<a class="stu-back" href="${href}" data-student-back
     >${icon("arrow-left")} ${label}</a
   >`;
@@ -121,7 +150,7 @@ const GRADE_ART = {
   "6-8": "grade-6-8",
 };
 
-/** Step 1: five picture cards, one per grade pick. K to 3 open their own early hub. */
+/** Step 1: five picture cards, one per grade pick. Every grade (K–8) opens right here in the unified Student Hub. */
 export function gradePickerHTML(I, chosen) {
   return html`<section class="stu-step stu-grade" aria-labelledby="stuGradeLabel">
     <h2 class="stu-step-title" id="stuGradeLabel">
@@ -130,9 +159,7 @@ export function gradePickerHTML(I, chosen) {
     <ul class="stu-grade-btns" role="list">
       ${GRADE_PICKS.map((p) => {
         const band = p.content[0];
-        const href = isEarlyBand(band)
-          ? `${BASE}/early?grades=${band}`
-          : `${BASE}/students?pick=${p.id}&grades=${band}`;
+        const href = hubUrl(p.id, band);
         return html`<li>
           <a
             class="stu-grade-card"
@@ -160,8 +187,8 @@ export function gradePickerHTML(I, chosen) {
 
 const PREVIEW_LINE = {
   Listening: ["Hear it, then answer.", "Escucha y responde."],
-  Speaking: ["Plan, record and listen back.", "Planea, graba y escúchate."],
   Reading: ["Read a short text, then answer.", "Lee un texto corto y responde."],
+  Speaking: ["Plan, record and listen back.", "Planea, graba y escúchate."],
   Writing: ["Build sentences with word help.", "Escribe oraciones con ayuda."],
 };
 
@@ -170,7 +197,7 @@ export function previewHTML(I) {
   return html`<section class="stu-preview" aria-labelledby="stuPreviewTitle">
     <h2 id="stuPreviewTitle">${I.T("What you can do here", "Qué puedes hacer aquí")}</h2>
     <p>
-      ${I.T("Short practice in all four language skills, then games, stories and a book you write yourself.", "Práctica corta en las cuatro destrezas del lenguaje, y luego juegos, cuentos y un libro que escribes tú.")}
+      ${I.T("Pick Listening, Reading, Speaking, Writing, or Games — then tap any activity to start right away.", "Elige Escuchar, Leer, Hablar, Escribir o Juegos, y luego toca cualquier actividad para empezar al instante.")}
     </p>
     <ul class="stu-preview-skills" role="list">
       ${CORE_DOMAINS.map(
@@ -181,6 +208,11 @@ export function previewHTML(I) {
             <span>${I.T(...PREVIEW_LINE[d])}</span>
           </li>`,
       )}
+      <li class="is-games">
+        <span class="stu-preview-ico" aria-hidden="true">${icon("play")}</span>
+        <strong>${I.T("Games", "Juegos")}</strong>
+        <span>${I.T("Play word games and worlds.", "Juega juegos de palabras y mundos.")}</span>
+      </li>
     </ul>
   </section>`;
 }

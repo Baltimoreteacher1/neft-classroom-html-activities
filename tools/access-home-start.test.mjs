@@ -84,6 +84,41 @@ test("student start joins practice, adventures and studios, with a saved-work tr
   assert.match(transfer.body.textContent, /Usa lo que practicaste/);
 });
 
+test("student hub renders seamless 5-choice domain & games shelf for all grades K-8", async () => {
+  const allBands = ["K", "1", "2-3", "3-5", "6-8"];
+  for (const [pick, band] of [
+    ["K", "K"],
+    ["1", "1"],
+    ["2-3", "2-3"],
+    ["4-5", "3-5"],
+    ["6-8", "6-8"],
+  ]) {
+    const baseCtx = {
+      ...ctxFor(band, "en", { gradePick: pick }),
+      bands: allBands,
+      route: { view: "students", grades: band, pick },
+    };
+    const landing = dom((await students.render(baseCtx)).html);
+    assert.equal(landing.querySelectorAll("[data-student-grade-pill]").length, 5, `${pick} has 1-tap grade switcher`);
+    assert.equal(landing.querySelectorAll("[data-student-skill]").length, 5, `${pick} shows 4 domains + Games`);
+
+    const listening = dom(
+      (await students.render({ ...baseCtx, route: { ...baseCtx.route, skill: "Listening" } })).html,
+    );
+    assert.ok(listening.querySelector("#stuShelf"), `${pick} Listening opens immediate shelf`);
+    assert.ok(
+      listening.querySelectorAll("[data-student-practice-item], [data-student-activity]").length >= 1,
+      `${pick} Listening lists direct activities`,
+    );
+
+    const games = dom(
+      (await students.render({ ...baseCtx, route: { ...baseCtx.route, skill: "games" } })).html,
+    );
+    assert.ok(games.querySelector("#stuShelf.is-games"), `${pick} Games opens immediate games shelf`);
+    assert.ok(games.querySelectorAll("[data-student-activity]").length >= 5, `${pick} lists playable games`);
+  }
+});
+
 // The full home is the ?grades= route; a bare home (grades: "") is the grade chooser.
 const ctxFor = (band, lang = "en", prefs = {}, grades = band) => {
   const calls = { prefs: [], band: [], nav: [], rerender: 0 };

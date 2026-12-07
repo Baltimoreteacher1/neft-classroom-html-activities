@@ -1,10 +1,8 @@
-// Student Hub (/students): the student door. Three steps, each one a URL so Back always works:
-//   1. grade (?pick=, or the grade this device chose before; K, 1 and 2–3 go to their own early hub at /early),
-//   2. "What do you want to do today?": six big picture doors into existing places (destinations come from
-//      src/sitemap.js) plus one-click "Start practicing",
-//   3. smart start (?skill= then ?support=): skill, then how much help, then a real five-activity Jump in set
-//      (src/quick-start.js), started as a practice session so it ends on the "You finished!" screen.
-// Continue appears only when this device has real unfinished work (the same rules as the home Continue card).
+// Student Hub (/students): the seamless, all-grade (K–8) student front door.
+//   1. Choose your grade (K, 1, 2–3, 4–5, 6–8) — always switchable in one tap at the top.
+//   2. Pick one of 5 big choices: Listening, Reading, Speaking, Writing, or Games (plus a 1-tap Quick Mix).
+//   3. Immediately pick any activity or game in that domain right below — zero extra gating hoops.
+// Every state lives in the URL (?pick=&grades=&skill=&support=), so browser Back always works.
 import { keepInView } from "../keep-in-view.js";
 import { rememberAudience } from "../audience.js";
 import { isEarlyBand } from "../bands.js";
@@ -16,8 +14,9 @@ import { latestModuleResume } from "../home-resume.js";
 import { i18nFor } from "../i18n.js";
 import { loadStudio } from "../lang/studio.js";
 import { jumpSetAttrs, pickSet, practicePool } from "../quick-start.js";
+import { DEST_BY_ID } from "../sitemap.js";
 import { loadRecord, needsReview } from "../store.js";
-import { BASE, CORE_DOMAINS, DOMAIN_META, TIERS, ensureStylesheet, html, icon, raw } from "../util.js";
+import { BASE, CORE_DOMAINS, DOMAIN_META, TIERS, ensureStylesheet, esc, html, icon, raw } from "../util.js";
 import { continueTarget, recentRoom } from "./home-start.js";
 import {
   backHTML,
@@ -25,6 +24,7 @@ import {
   doorHTML,
   doors,
   gradePickerHTML,
+  gradeSwitcherHTML,
   hubUrl,
   previewHTML,
   stepFor,
@@ -33,14 +33,14 @@ import {
 
 export { doors };
 
-const SKILLS = [...CORE_DOMAINS, "mix"];
+const CHOICES = [...CORE_DOMAINS, "games"];
 const SUPPORT_LABEL = {
   A: ["More support", "Más apoyo"],
   B: ["Some support", "Algo de apoyo"],
-  C: ["More on my own", "Más por mi cuenta"],
+  C: ["On my own", "Por mi cuenta"],
 };
 
-/** Where a band's Student Hub is: the early hub for K–3, this page for grades 3–8. */
+/** Where a band's classic Student Hub is: the early hub for K–3, this page for grades 3–8. */
 export const studentHubHref = (band) =>
   isEarlyBand(band) ? `${BASE}/early?grades=${band}` : `${BASE}/students?grades=${band}`;
 
@@ -90,6 +90,99 @@ export function transferHTML(I, domain, title = "") {
   </section>`;
 }
 
+/** Resolve a sitemap destination id into a card object for the given grade band, or null if not for that band. */
+function sitemapCard(id, band, customLine = null) {
+  const d = DEST_BY_ID[id];
+  if (!d) return null;
+  if (d.bands && !d.bands.includes(band)) return null;
+  const href = d.href.startsWith("/")
+    ? d.href
+    : `${BASE}/${d.href}${d.href.includes("?") ? "&" : "?"}grades=${band}`;
+  return {
+    id: d.id,
+    href,
+    icon: d.icon || "arrow-right",
+    name: d.title,
+    line: customLine || d.blurb || ["Open activity.", "Abrir actividad."],
+  };
+}
+
+/** Curated, grade-matched studio/activity cards for each domain (K–3 and 3–8). */
+function domainActivitiesFor(domain, band) {
+  const q = `?grades=${band}`;
+  if (isEarlyBand(band)) {
+    const map = {
+      Listening: [
+        { id: "rhyme", href: `${BASE}/early/rhyme${q}`, icon: "listening", name: ["Rhyme & Rhythm Pond", "Estanque de rimas"], line: ["Match rhyming pictures and clap beats.", "Empareja rimas y aplaude sílabas."] },
+        { id: "phonics", href: `${BASE}/early/phonics${q}`, icon: "sparkle", name: ["Sound Builder", "Construye con sonidos"], line: ["Hear the sounds and build the word.", "Escucha los sonidos y forma la palabra."] },
+        { id: "words", href: `${BASE}/early/words${q}`, icon: "words", name: ["Picture Word Cards", "Tarjetas con dibujos"], line: ["Tap a picture to hear the word.", "Toca un dibujo para escuchar la palabra."] },
+        { id: "discover", href: `${BASE}/early/discover${q}`, icon: "worlds", name: ["Wonder Worlds", "Mundos de asombro"], line: ["Listen and explore Science, Math & Arts.", "Escucha y explora Ciencias, Mate y Arte."] },
+      ],
+      Reading: [
+        ...(band === "K"
+          ? [{ id: "story", href: `${BASE}/early/story${q}`, icon: "reading", name: ["Story Time Library", "Biblioteca Hora del cuento"], line: ["Read-aloud picture books with questions.", "Libros ilustrados en voz alta."] }]
+          : [{ id: "phonics-path", href: `${BASE}/science-of-reading/path${q}`, icon: "reading", name: ["Phonics Path", "Ruta de fonética"], line: ["Build, sort, spell, and read one sound at a time.", "Construye, clasifica, deletrea y lee."] }]),
+        { id: "sight-words", href: `${BASE}/early/sight-words${q}`, icon: "star", name: ["Sight Word Treasures", "Tesoros de palabras"], line: ["Hear sight words and collect stars.", "Escucha palabras frecuentes y gana estrellas."] },
+        { id: "reading-path", href: `${BASE}/reading-path${q}`, icon: "library", name: ["Reading Path", "Camino de lectura"], line: ["Picture stories and letter cards.", "Cuentos con dibujos y tarjetas de letras."] },
+        { id: "words", href: `${BASE}/early/words${q}`, icon: "words", name: ["Picture Word Cards", "Tarjetas con dibujos"], line: ["Tap a picture to hear and read the word.", "Toca un dibujo para escuchar y leer."] },
+      ],
+      Speaking: [
+        { id: "discover", href: `${BASE}/early/discover${q}`, icon: "worlds", name: ["Wonder Worlds", "Mundos de asombro"], line: ["Talk about Science, Math & Community.", "Habla de Ciencias, Mate y Comunidad."] },
+        { id: "words", href: `${BASE}/early/words${q}`, icon: "words", name: ["Picture Word Cards", "Tarjetas con dibujos"], line: ["Say the word out loud with Pepita.", "Di la palabra en voz alta con Pepita."] },
+        { id: "choice-boards", href: `${BASE}/choice-boards${q}`, icon: "grid", name: ["Choice Boards", "Tableros de opciones"], line: ["Pick 3 in a row to talk and share.", "Elige 3 en línea para hablar y compartir."] },
+        ...(band === "2-3"
+          ? [{ id: "learn", href: `${BASE}/learn${q}`, icon: "bulb", name: ["Interactive Learn Hub", "Centro de aprendizaje"], line: ["Notice a language move and say your idea.", "Observa un recurso y di tu idea."] }]
+          : []),
+      ],
+      Writing: [
+        { id: "picture-writing", href: `${BASE}/early/picture-writing${q}`, icon: "writing", name: ["Picture to Sentence", "Del dibujo a la oración"], line: ["Say your idea, build it, then write it.", "Di tu idea, constrúyela y escríbela."] },
+        { id: "sentences", href: `${BASE}/early/sentences${q}`, icon: "writing", name: ["Sentence & Story Maker", "Creador de oraciones"], line: ["Tap picture tiles to build a sentence.", "Toca fichas para formar una oración."] },
+        { id: "twr", href: `${BASE}/twr${q}`, icon: "writing", name: ["TWR Sentences", "Oraciones TWR"], line: ["Build strong sentences one step at a time.", "Construye oraciones paso a paso."] },
+        { id: "progression", href: `${BASE}/early/progression${q}`, icon: "level", name: ["Phonics Word-Builder", "Constructor de palabras"], line: ["Tap each sound and build words.", "Toca cada sonido y forma palabras."] },
+      ],
+    };
+    return map[domain] || [];
+  }
+
+  const ids = {
+    Listening: ["voice", "conversation", "listening"],
+    Reading: ["reading-room", "content-studio", "ladder", "reading-path", "science-of-reading"],
+    Speaking: ["speak", "talk-characters", "arena", "communication", "teach-back"],
+    Writing: ["write", "book-studio", "twr", "sentences", "newsroom", "evidence"],
+  }[domain] || [];
+  return ids.map((id) => sitemapCard(id, band)).filter(Boolean);
+}
+
+/** Curated, grade-matched games & playful worlds (K–3 and 3–8). */
+function gamesFor(band) {
+  const q = `?grades=${band}`;
+  if (isEarlyBand(band)) {
+    return [
+      { id: "phonics", href: `${BASE}/early/phonics${q}`, icon: "sparkle", name: ["Sound Builder Game", "Juego Construye con sonidos"], line: ["Hear sounds, build words, and grow a garden.", "Escucha sonidos, forma palabras y haz crecer un huerto."] },
+      { id: "swap", href: `${BASE}/early/swap${q}`, icon: "retry", name: ["Sound Swap", "Cambia el sonido"], line: ["Change one sound to make a brand-new word.", "Cambia un sonido para formar una palabra nueva."] },
+      { id: "rhyme", href: `${BASE}/early/rhyme${q}`, icon: "listening", name: ["Rhyme & Rhythm Pond", "Estanque de rimas y ritmo"], line: ["Hop the frog by matching rhyming pictures.", "Haz saltar a la rana con dibujos que riman."] },
+      { id: "sight-words", href: `${BASE}/early/sight-words${q}`, icon: "star", name: ["Sight Word Treasures", "Tesoros de palabras"], line: ["Play Treasure Hunt and collect stars.", "Juega Búsqueda del tesoro y junta estrellas."] },
+      { id: "discover", href: `${BASE}/early/discover${q}`, icon: "worlds", name: ["Wonder Worlds", "Mundos de asombro"], line: ["Explore Science, Math, Community & Arts.", "Explora Ciencias, Mate, Comunidad y Arte."] },
+      { id: "choice-boards", href: `${BASE}/choice-boards${q}`, icon: "grid", name: ["Choice Boards", "Tableros de opciones"], line: ["Pick 3 fun squares in a row.", "Elige 3 casillas divertidas en línea."] },
+      sitemapCard("activity-arcade", band, ["Fast, fun language mini-games.", "Minijuegos rápidos de lenguaje."]),
+      sitemapCard("curiosity", band, ["Picture discovery and adventures.", "Descubrimientos y aventuras con dibujos."]),
+    ].filter(Boolean);
+  }
+  const ids = [
+    "activity-arcade",
+    "language-games",
+    "games",
+    "puzzles",
+    "signal-quest",
+    "adventure-worlds",
+    "quest",
+    "city",
+    "daily-discovery",
+    "adventures",
+  ];
+  return ids.map((id) => sitemapCard(id, band)).filter(Boolean);
+}
+
 /** Real unfinished work on this device for the band, or null (never a made-up "continue"). */
 async function resumeTarget(I, ctx, band) {
   const engagement = getEngagement(ctx.prefs);
@@ -117,7 +210,7 @@ async function resumeTarget(I, ctx, band) {
   return target && target.kind !== "start" && target.href?.startsWith(BASE) ? target : null;
 }
 
-/** "My week": practice days against the learner's own goal, the skills touched, and one next skill (src/engagement.js myWeek). */
+/** "My week": practice days against the learner's own goal, the skills touched, and one next skill. */
 function weekHTML(I, w, { pick, band }) {
   const goalLine = w.reached
     ? I.T(`Goal reached: ${w.done} of ${w.goal} practice days. Nice steady work!`, `Meta alcanzada: ${w.done} de ${w.goal} días de práctica. ¡Buen trabajo constante!`)
@@ -170,75 +263,201 @@ function weekHTML(I, w, { pick, band }) {
   </section>`;
 }
 
-const chip = (href, on, label, attrs = "") =>
-  html`<a class="stu-chip" href="${href}" aria-current="${on ? "true" : "false"}" ${attrs}
-    >${label}</a
-  >`;
-
-const SKILL_LINE = {
-  Listening: ["Hear and understand", "Escucha y entiende"],
-  Speaking: ["Say it out loud", "Dilo en voz alta"],
-  Reading: ["Read and think", "Lee y piensa"],
-  Writing: ["Write your ideas", "Escribe tus ideas"],
-  mix: ["All four skills", "Las cuatro destrezas"],
+const CHOICE_META = {
+  Listening: { icon: "listening", early: ["Listen", "Escucha"], label: ["Listening", "Escuchar"], line: ["Hear and understand", "Escucha y entiende"] },
+  Reading: { icon: "reading", early: ["Read", "Lee"], label: ["Reading", "Leer"], line: ["Read and think", "Lee y piensa"] },
+  Speaking: { icon: "speaking", early: ["Talk", "Habla"], label: ["Speaking", "Hablar"], line: ["Say it out loud", "Dilo en voz alta"] },
+  Writing: { icon: "writing", early: ["Write", "Escribe"], label: ["Writing", "Escribir"], line: ["Write your ideas", "Escribe tus ideas"] },
+  games: { icon: "play", early: ["Games", "Juegos"], label: ["Games", "Juegos"], line: ["Play and practice", "Juega y practica"] },
 };
 
-/** Skill, then help, then Start. Each choice is a link so the URL holds the state. */
-function smartHTML(I, { pick, band, skill, support, pool }) {
-  const skillName = (d) =>
-    d === "mix" ? I.T("Surprise me", "Sorpréndeme") : I.T(DOMAIN_META[d].name, DOMAIN_META[d].es);
-  const skillIcon = (d) => icon(d === "mix" ? "sparkle" : DOMAIN_META[d].icon);
-  const skills = SKILLS.filter((d) => d === "mix" || pool.atLevel.some((r) => r.domain === d));
-  const set =
-    skill && support
-      ? pickSet(pool.atLevel, pool.isDone, { domain: skill === "mix" ? "" : skill })
-      : [];
-  const title =
-    skill === "mix" || !skill
-      ? I.S("Quick practice · all four skills", "Práctica rápida · las cuatro destrezas")
-      : I.S(
-          `Quick practice · ${DOMAIN_META[skill].name}`,
-          `Práctica rápida · ${DOMAIN_META[skill].es}`,
-        );
-  return html`<section class="stu-smart" id="stuSmart" aria-labelledby="stuSmartTitle">
-    <h2 id="stuSmartTitle">${I.T("Practice a skill", "Practica una destreza")}</h2>
-    <div class="stu-q" role="group" aria-labelledby="stuQ1">
-      <p class="stu-q-label" id="stuQ1">${I.T("Pick one.", "Elige una.")}</p>
-      <div class="stu-skills">
-        ${skills.map((d) => html`<a class="stu-skill is-${d}" href="${hubUrl(pick, band, { skill: d, ...(support ? { support } : {}) })}" aria-current="${d === skill ? "true" : "false"}" data-student-skill="${d}"><span class="stu-skill-ico" aria-hidden="true">${skillIcon(d)}</span><strong>${skillName(d)}</strong><span class="stu-skill-line">${I.T(...SKILL_LINE[d])}</span></a>`)}
+/** One activity card inside the immediate domain/games shelf. */
+function shelfCardHTML(I, item, { tone = "" } = {}) {
+  return html`<li class="stu-act-item">
+    <a class="stu-act-card${tone ? ` is-${tone}` : ""}" href="${item.href}" data-student-activity="${item.id}">
+      <span class="stu-act-ico" aria-hidden="true">${icon(item.icon || "play")}</span>
+      <span class="stu-act-text">
+        <strong>${I.T(item.name[0], item.name[1])}</strong>
+        <span>${I.T(item.line[0], item.line[1])}</span>
+      </span>
+      <span class="stu-act-go" aria-hidden="true">${icon("arrow-right")}</span>
+    </a>
+  </li>`;
+}
+
+/** The immediate activity shelf below the 5 big choices (Listening, Reading, Speaking, Writing, Games). */
+function shelfHTML(I, { pick, band, skill, support, pool }) {
+  if (!skill) return "";
+  if (skill === "games") {
+    const games = gamesFor(band);
+    return html`<div class="stu-shelf is-games" id="stuShelf" tabindex="-1">
+      <div class="stu-shelf-head">
+        <div class="stu-shelf-title">
+          <span class="stu-shelf-ico" aria-hidden="true">${icon("play")}</span>
+          <div>
+            <h3>${I.T("Pick a game to play", "Elige un juego para jugar")}</h3>
+            <p>${I.T("Tap any game to start right away.", "Toca cualquier juego para empezar al instante.")}</p>
+          </div>
+        </div>
+        <a class="btn stu-shelf-all" href="${BASE}/explore/play?grades=${band}">${I.T("All games", "Todos los juegos")} ${icon("arrow-right")}</a>
       </div>
+      <ul class="stu-act-grid" role="list">
+        ${games.map((g) => shelfCardHTML(I, g, { tone: "games" }))}
+      </ul>
+    </div>`;
+  }
+
+  const activeLevel = support || pool.level || "A";
+  const domainRows = pool.atLevel.filter((r) => r.domain === skill && r.type !== "worksheet");
+  const ordered = [
+    ...domainRows.filter((r) => !pool.isDone(r)),
+    ...domainRows.filter((r) => pool.isDone(r)),
+  ];
+  const quickSet = pickSet(pool.atLevel, pool.isDone, { domain: skill });
+  const quickTitle = I.S(
+    `Quick practice · ${DOMAIN_META[skill].name}`,
+    `Práctica rápida · ${DOMAIN_META[skill].es}`,
+  );
+  const studios = domainActivitiesFor(skill, band);
+  const meta = CHOICE_META[skill];
+
+  return html`<div class="stu-shelf is-${skill}" id="stuShelf" tabindex="-1">
+    <div class="stu-shelf-head">
+      <div class="stu-shelf-title">
+        <span class="stu-shelf-ico" aria-hidden="true">${icon(meta.icon)}</span>
+        <div>
+          <h3>${I.T(`${meta.label[0]} activities`, `Actividades de ${meta.label[1]}`)}</h3>
+          <p>${I.T("Tap any activity below to start.", "Toca cualquier actividad abajo para empezar.")}</p>
+        </div>
+      </div>
+      ${
+        quickSet.length
+          ? html`<a
+              class="btn btn-primary stu-start"
+              ${jumpSetAttrs(band, quickSet, quickTitle)}
+              data-student-start
+              >${icon("play")} ${I.T(`Quick ${quickSet.length}-activity set`, `Práctica rápida (${quickSet.length})`)}</a
+            >`
+          : ""
+      }
     </div>
+
     ${
-      skill
-        ? html`<div class="stu-q" role="group" aria-labelledby="stuQ2">
-            <p class="stu-q-label" id="stuQ2">
-              ${I.T("More help, or more on your own?", "¿Más ayuda o más por tu cuenta?")}
-            </p>
-            <div class="stu-chips">
-              ${pool.levels.map((l) => chip(hubUrl(pick, band, { skill, support: l }), l === support, html`<strong>${I.T(...SUPPORT_LABEL[l])}</strong><span>${I.T(TIERS[l].name, TIERS[l].es)}</span>`, `data-student-support="${l}"`))}
-            </div>
+      pool.levels.length > 1
+        ? html`<div class="stu-support-bar" role="group" aria-label="${I.S("How much help?", "¿Cuánta ayuda?")}">
+            <span class="stu-support-label">${I.T("Help level:", "Nivel de ayuda:")}</span>
+            ${pool.levels.map(
+              (l) => html`<a
+                class="stu-support-pill"
+                href="${hubUrl(pick, band, { skill, support: l })}"
+                aria-current="${l === activeLevel ? "true" : "false"}"
+                data-student-support="${l}"
+                title="${I.S(TIERS[l].name, TIERS[l].es)}"
+                >${I.T(...SUPPORT_LABEL[l])}</a
+              >`,
+            )}
           </div>`
         : ""
     }
+
     ${
-      set.length
-        ? html`<div class="stu-q stu-ready">
-            <p class="stu-q-label">
-              ${I.T(`Ready: ${set.length} short activities`, `Listo: ${set.length} actividades cortas`)}
-            </p>
-            <a
-              class="btn btn-primary btn-big stu-start"
-              ${jumpSetAttrs(band, set, title)}
-              data-student-start
-              >${I.T("Start", "Empezar")} ${icon("arrow-right")}</a
-            >
+      ordered.length
+        ? html`<div class="stu-shelf-group">
+            <div class="stu-shelf-subhead">
+              <h4>${I.T("Practice activities", "Actividades de práctica")}</h4>
+              <a class="stu-shelf-more" href="${BASE}/${skill}/${activeLevel}?grades=${band}"
+                >${I.T(`See all (${ordered.length})`, `Ver todas (${ordered.length})`)} ${icon("arrow-right")}</a
+              >
+            </div>
+            <ul class="stu-practice-list" role="list">
+              ${ordered.slice(0, 6).map((r) => {
+                const done = pool.isDone(r);
+                const mins = Number(r.minutes) || 5;
+                return html`<li>
+                  <a
+                    class="stu-practice-card${done ? " is-done" : ""}"
+                    href="${BASE}/${skill}/${activeLevel}/${r.id}?grades=${band}"
+                    data-student-practice-item="${r.id}"
+                  >
+                    <span class="stu-practice-title" lang="en">${r.title || r.id}</span>
+                    <span class="stu-practice-meta">
+                      ${done ? html`<span class="stu-done-badge">✓ ${I.T("Done", "Hecho")}</span>` : html`<span>${I.T(`~${mins} min`, `~${mins} min`)}</span>`}
+                      ${icon("arrow-right")}
+                    </span>
+                  </a>
+                </li>`;
+              })}
+            </ul>
           </div>`
-        : skill && support
-          ? html`<p class="fine">
-              ${I.T("Nothing to practice here yet. Try another skill.", "Todavía no hay práctica aquí. Prueba otra destreza.")}
-            </p>`
-          : ""
+        : ""
     }
+
+    ${
+      studios.length
+        ? html`<div class="stu-shelf-group">
+            <div class="stu-shelf-subhead">
+              <h4>${I.T("Studios & tools", "Estudios y herramientas")}</h4>
+            </div>
+            <ul class="stu-act-grid" role="list">
+              ${studios.map((s) => shelfCardHTML(I, s, { tone: skill }))}
+            </ul>
+          </div>`
+        : ""
+    }
+  </div>`;
+}
+
+/** The main 5-choice stage: Listening, Reading, Speaking, Writing, and Games, plus the immediate shelf below. */
+function pickerStageHTML(I, { pick, band, skill, support, pool, quick }) {
+  const early = isEarlyBand(band);
+  return html`<section class="stu-smart" id="stuSmart" aria-labelledby="stuSmartTitle">
+    <div class="stu-smart-head">
+      <h2 id="stuSmartTitle">${I.T("Choose a domain or play a game", "Elige una destreza o juega un juego")}</h2>
+      ${
+        quick.length
+          ? html`<a
+              class="btn stu-mix-btn"
+              ${jumpSetAttrs(band, quick, I.S("Quick practice · all four skills", "Práctica rápida · las cuatro destrezas"))}
+              data-student-quick
+              >${icon("sparkle")} ${I.T("Quick 5-activity mix", "Mezcla rápida de 5")}</a
+            >`
+          : ""
+      }
+    </div>
+    <div class="stu-choices" role="group" aria-labelledby="stuSmartTitle">
+      ${CHOICES.map((id) => {
+        const m = CHOICE_META[id];
+        const label = early ? m.early : m.label;
+        const active = id === skill;
+        const href = active
+          ? hubUrl(pick, band)
+          : hubUrl(pick, band, { skill: id, ...(support && id !== "games" ? { support } : {}) });
+        const sayText = I.mode === "es" ? label[1] : label[0];
+        return html`<div class="stu-choice-wrap">
+          <a
+            class="stu-skill is-${id}"
+            href="${href}"
+            aria-current="${active ? "true" : "false"}"
+            data-student-skill="${id}"
+          >
+            <span class="stu-skill-ico" aria-hidden="true">${icon(m.icon)}</span>
+            <strong>${I.T(label[0], label[1])}</strong>
+            <span class="stu-skill-line">${I.T(m.line[0], m.line[1])}</span>
+          </a>
+          ${
+            early
+              ? html`<button
+                  type="button"
+                  class="stu-hear-btn"
+                  ${raw(I.mode === "es" ? `data-say-es="${esc(sayText)}"` : `data-say="${esc(sayText)}"`)}
+                  aria-label="${I.S(`Hear: ${label[0]}`, `Escuchar: ${label[1]}`)}"
+                >${icon("volume")}</button>`
+              : ""
+          }
+        </div>`;
+      })}
+    </div>
+    ${shelfHTML(I, { pick, band, skill, support, pool })}
   </section>`;
 }
 
@@ -254,30 +473,30 @@ export async function render(ctx) {
     : fromUrl || (ctx.prefs.gradePick ? currentPick(ctx.band, ctx.prefs.gradePick, ctx.bands) : "");
   if (fromUrl && fromUrl !== ctx.prefs.gradePick) ctx.setPrefs({ gradePick: fromUrl });
   const band = pick ? resolvePick(pick, ctx.bands).band : "";
-  const skill = SKILLS.includes(route.skill) ? route.skill : "";
+  const skill = CHOICES.includes(route.skill) ? route.skill : "";
   const gradeName = GRADE_PICKS.find((p) => p.id === pick)?.name || ["", ""];
   const head = html`<header class="stu-head">
     <h1 id="stuTitle" tabindex="-1">
-      ${I.T("What do you want to do today?", "¿Qué quieres hacer hoy?")}
+      ${band ? I.T("What do you want to do?", "¿Qué quieres hacer?") : I.T("What do you want to do today?", "¿Qué quieres hacer hoy?")}
     </h1>
-    ${band ? "" : html`<p class="lead">${I.T("Choose your grade to begin. You can change it anytime.", "Elige tu grado para empezar. Puedes cambiarlo cuando quieras.")}</p>`}
+    ${band ? "" : html`<p class="lead">${I.T("Choose your grade to begin. You can switch anytime.", "Elige tu grado para empezar. Puedes cambiarlo cuando quieras.")}</p>`}
   </header>`;
   const title = I.S(
     "Students: what do you want to do today?",
     "Estudiantes: ¿qué quieres hacer hoy?",
   );
-  if (!band || isEarlyBand(band))
+  if (!band)
     return {
       title,
       html: html`<article class="stu-page" aria-labelledby="stuTitle">
         ${crumbsFor(I, { pick, band, gradeName })}
         ${stepsHTML(I, 1)}
         ${head}
-        ${band ? html`<p class="lead"><a class="btn btn-primary btn-big" href="${studentHubHref(band)}" data-student-early>${I.T("Open your practice", "Abre tu práctica")} ${icon("arrow-right")}</a></p>` : ""}
         ${gradePickerHTML(I, pick)}
         ${previewHTML(I)}
       </article>`,
     };
+
   const weekStyles = Promise.all([ensureStylesheet("my-week.css"), ensureStylesheet("subjects.css")]);
   const { subjectCardsHTML } = await import("../subjects/cards.js");
   const pool = await practicePool({ band, prefs: ctx.prefs }, { level: route.support });
@@ -292,79 +511,66 @@ export async function render(ctx) {
     const result = loadRecord(item.band, item.domain, item.level).results?.[item.activity.id];
     return result?.date && Date.parse(result.date) >= Date.parse(last.started) && !needsReview(result);
   });
-  const step = stepFor({ band, skill, support });
-  const skillLabel =
-    skill && skill !== "mix"
-      ? I.S(DOMAIN_META[skill].name, DOMAIN_META[skill].es)
-      : I.S("All four skills", "Las cuatro destrezas");
+  const step = stepFor({ band, skill });
+  const skillLabel = skill
+    ? I.S(CHOICE_META[skill].label[0], CHOICE_META[skill].label[1])
+    : "";
   await weekStyles;
-  const nowBlock = resume
-      ? html`<section class="stu-now" aria-label="${I.S("Start here", "Empieza aquí")}">
-          <a class="stu-now-main" href="${resume.href}" data-student-door="continue">
-            <span class="stu-now-text"><strong>${I.T("Continue where I left off", "Seguir donde lo dejé")}</strong><span>${resume.title}</span></span>
-            <span class="stu-now-go" aria-hidden="true">${icon("arrow-right")}</span>
-          </a>
-          ${quick.length ? html`<a class="btn stu-quick" ${jumpSetAttrs(band, quick, I.S("Quick practice · all four skills", "Práctica rápida · las cuatro destrezas"))} data-student-quick>${icon("play")} ${I.T("Start something new", "Empezar algo nuevo")}</a>` : ""}
-        </section>`
-      : quick.length
-        ? html`<section class="stu-now" aria-label="${I.S("Start here", "Empieza aquí")}">
-            <a class="stu-now-main" ${jumpSetAttrs(band, quick, I.S("Quick practice · all four skills", "Práctica rápida · las cuatro destrezas"))} data-student-quick>
-              <span class="stu-now-text"><strong>${I.T("Start practicing", "Empezar a practicar")}</strong><span>${I.T("5 short activities. All four skills.", "5 actividades cortas. Las cuatro destrezas.")}</span></span>
-              <span class="stu-now-go" aria-hidden="true">${icon("play")}</span>
-            </a>
-          </section>`
-        : "";
-  const smartBlock = pool.rows.length ? smartHTML(I, { pick, band, skill, support, pool }) : "";
+
+  const continueBar = resume
+    ? html`<section class="stu-now" aria-label="${I.S("Continue", "Continuar")}">
+        <a class="stu-now-main" href="${resume.href}" data-student-door="continue">
+          <span class="stu-now-text"><strong>${I.T("Continue where I left off", "Seguir donde lo dejé")}</strong><span>${resume.title}</span></span>
+          <span class="stu-now-go" aria-hidden="true">${icon("arrow-right")}</span>
+        </a>
+      </section>`
+    : "";
+
   return {
     title,
-    html: html`<article class="stu-page" aria-labelledby="stuTitle">
-      ${crumbsFor(I, { pick, band, gradeName, skill, support, skillLabel })}
+    html: html`<article class="stu-page${isEarlyBand(band) ? " is-early" : ""}" aria-labelledby="stuTitle">
+      ${crumbsFor(I, { pick, band, gradeName, skill, skillLabel })}
       <div class="stu-top">
         ${stepsHTML(I, step)}
-        <p class="stu-grade-now">${I.T(gradeName[0], gradeName[1])}</p>
+        ${gradeSwitcherHTML(I, pick, skill)}
       </div>
       ${head}
-      ${backHTML(I, { pick, band, skill, support })}
-      ${step === 3 ? smartBlock : ""}
-      ${nowBlock}
+      ${backHTML(I, { pick, band, skill })}
+      ${continueBar}
+      ${pickerStageHTML(I, { pick, band, skill, support, pool, quick })}
       ${lastItem ? transferHTML(I, lastItem.domain, lastItem.activity.title) : ""}
-      ${step === 3 ? "" : smartBlock}
       <section class="stu-library" aria-labelledby="stuLibraryTitle">
         <h2 id="stuLibraryTitle">${I.T("More ways to learn", "Más formas de aprender")}</h2>
         <ul class="stu-doors" role="list">
           ${[...doors(band), FIND_DOOR(band)].map((d) => doorHTML(I, d))}
         </ul>
       </section>
-      <section class="sub-row" aria-labelledby="stuClassesTitle">
-        <h2 id="stuClassesTitle">${I.T("English for my classes", "Inglés para mis clases")}</h2>
-        <p>${I.T("Words, sentence starters and practice for math, science, social studies and reading.", "Palabras, inicios de oración y práctica para matemáticas, ciencias, estudios sociales y lectura.")}</p>
-        ${subjectCardsHTML(I, band, { compact: true })}
-      </section>
-      ${weekHTML(I, myWeek({ bands: [band], prefs: ctx.prefs }), { pick, band })}
       <details class="stu-more">
-        <summary id="stuMoreTitle">${I.T("Explore more of The Language Page", "Explora más de The Language Page")}</summary>
-        <ul class="stu-more-links" role="list">${MORE_PLACES.map((place) => html`<li><a href="${place.href}" data-student-place="${place.id}"><strong>${I.T(...place.name)}</strong><span>${I.T(...place.line)}</span></a></li>`)}</ul>
+        <summary id="stuMoreTitle">${I.T("Classes, My week & more", "Mis clases, mi semana y más")}</summary>
+        <div class="stu-more-body">
+          ${
+            !isEarlyBand(band)
+              ? html`<section class="sub-row" aria-labelledby="stuClassesTitle">
+                  <h2 id="stuClassesTitle">${I.T("English for my classes", "Inglés para mis clases")}</h2>
+                  <p>${I.T("Words, sentence starters and practice for math, science, social studies and reading.", "Palabras, inicios de oración y práctica para matemáticas, ciencias, estudios sociales y lectura.")}</p>
+                  ${subjectCardsHTML(I, band, { compact: true })}
+                </section>`
+              : ""
+          }
+          ${weekHTML(I, myWeek({ bands: [band], prefs: ctx.prefs }), { pick, band })}
+          <ul class="stu-more-links" role="list">${MORE_PLACES.map((place) => html`<li><a href="${place.href}" data-student-place="${place.id}"><strong>${I.T(...place.name)}</strong><span>${I.T(...place.line)}</span></a></li>`)}</ul>
+        </div>
       </details>
     </article>`,
   };
 }
 
-/** After a smart-start choice, bring the next question into view (the URL changed, so the page re-rendered). */
+/** When a domain or Games is selected, smoothly bring the inline Activity Shelf into view. */
 export function mount(root, ctx) {
   const r = ctx.route || {};
-  // K, 1 and 2–3 have their own student hub (/early): a grade link or shared ?pick= goes straight there.
-  const pick = pickFrom(r.pick);
-  const band = pick ? resolvePick(pick, ctx.bands).band : "";
-  if (band && isEarlyBand(band)) {
-    ctx.navigate(studentHubHref(band), { replace: true });
-    return;
-  }
   if (!r.skill) return;
-  const next =
-    root.querySelector(r.support ? "[data-student-start]" : "#stuQ2") ||
-    root.querySelector("#stuSmart");
-  keepInView(next);
-  if (r.support) root.querySelector("[data-student-start]")?.focus({ preventScroll: true });
+  const shelf = root.querySelector("#stuShelf");
+  if (shelf) keepInView(shelf);
 }
 
 /** The weekly goal is the learner's own: changing it here is the same setting as on the band home. */

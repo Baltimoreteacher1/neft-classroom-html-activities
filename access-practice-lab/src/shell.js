@@ -6,7 +6,7 @@ import { currentTop, footerHTML, navHTML } from "./nav.js";
 import { installReadPage, readPageButtonHTML } from "./read-page.js";
 import { installShortcuts } from "./shortcuts.js";
 import { installSearch, searchButtonHTML, searchFormHTML } from "./search-chrome.js";
-import { toHtml, storage } from "./util.js";
+import { BASE, toHtml, storage } from "./util.js";
 import { sectionBarHTML } from "./wayfinding.js";
 import { mountPlatformControls } from "./platform/shellIntegration.js";
 
@@ -232,7 +232,10 @@ export function mountShell(ctx) {
   if (onLanguagePage()) text(".lab-wordmark small", BRAND.descriptor);
   // The wordmark is the Home link: mark it as the current page on the home route.
   const brandLink = document.querySelector(".lab-brand");
-  if (brandLink) currentTop(ctx.route) === "home" ? brandLink.setAttribute("aria-current", "page") : brandLink.removeAttribute("aria-current");
+  if (brandLink) {
+    brandLink.setAttribute("href", onLanguagePage() ? "/" : `${BASE}/`);
+    currentTop(ctx.route) === "home" ? brandLink.setAttribute("aria-current", "page") : brandLink.removeAttribute("aria-current");
+  }
   // Plain-text swaps need their own language tag when Spanish sits on an English page.
   const tagEs = I.spanish && I.pageLang !== "es";
   for (const selector of [".skip-link", ".lab-wordmark strong"]) {

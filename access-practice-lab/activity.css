@@ -3146,3 +3146,119 @@ details.retell > :last-child {
     max-inline-size: 100%;
   }
 }
+
+/* ── Student activity chrome & calm room/activity layout ───────────────── */
+body[data-lab-chrome="activity"]
+  :is(
+    .top-aud,
+    .grade-select,
+    .lab-search-btn,
+    .lab-read-btn,
+    .lab-comfort-btn,
+    .lab-utilities,
+    #tlpControlBar,
+    #labSectionBar
+  ) {
+  display: none !important;
+}
+
+.act-head {
+  padding: var(--s-3) clamp(1rem, 2.5vw, 1.75rem);
+}
+.act-head h1 {
+  margin: var(--s-2) 0;
+}
+
+.practice-mode {
+  align-items: center;
+  gap: 0.45rem 0.6rem;
+  margin: 0 0 var(--s-3);
+}
+.practice-mode legend {
+  float: left;
+  width: auto;
+  margin: 0 0.25rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.practice-mode label {
+  min-height: 2.75rem;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+.act-more-tools,
+.room-more-tools {
+  margin-top: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2, var(--surface));
+}
+.act-more-tools > summary,
+.room-more-tools > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.act-more-tools > summary::-webkit-details-marker,
+.room-more-tools > summary::-webkit-details-marker {
+  display: none;
+}
+.act-more-tools > summary::after,
+.room-more-tools > summary::after {
+  content: "+";
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+.act-more-tools[open] > summary::after,
+.room-more-tools[open] > summary::after {
+  content: "−";
+}
+.act-more-tools > summary:hover,
+.room-more-tools > summary:hover {
+  color: var(--ink);
+}
+.act-more-tools > summary:focus-visible,
+.room-more-tools > summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+.act-more-tools-body,
+.room-more-tools-body {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-3) 0.95rem 0.95rem;
+  border-top: 1px solid var(--line);
+}
+.act-more-tools-body .is-mode-bar {
+  margin-bottom: 0;
+}
+.act-more-tools-body > p {
+  margin: 0;
+}
+
+.room-main .act-row .teacher-experience-link.is-student-hidden,
+body:not([data-lab-audience="teacher"]) .room-main .act-row .teacher-experience-link.is-student-hidden {
+  display: none;
+}
+.room-main .act-row .teacher-experience-link {
+  padding: 0.45rem 0.7rem;
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 980px) {
+  body[data-lab-view="room"] .room-aside {
+    order: 2;
+  }
+}

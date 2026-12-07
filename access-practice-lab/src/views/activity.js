@@ -852,7 +852,18 @@ export async function render(ctx) {
   if (earlyActive) {
     const view = early.render(ctx, I, cur, { nav: navHTML() });
     // Teacher tools (Word, PDF, print) follow the child's task: a K-3 learner should meet the picture and the audio first.
-    return { ...view, html: html`${view.html}${downloadMenu}<p><a class="btn" href="${BASE}/teacher-experience/${encodeURIComponent(a.id)}?grades=${cur.band}&domain=${cur.domain}">${I.T("Teach + create", "Enseñar + crear")}</a></p>` };
+    return {
+      ...view,
+      chrome: "activity",
+      html: html`${view.html}
+        <details class="act-more-tools no-print">
+          <summary>${I.T("Teacher tools, print & sheet view", "Herramientas docentes, imprimir y hoja")}</summary>
+          <div class="act-more-tools-body">
+            ${downloadMenu}
+            <p class="no-print"><a class="btn" href="${BASE}/teacher-experience/${encodeURIComponent(a.id)}?grades=${cur.band}&domain=${cur.domain}">${I.T("Teach + create", "Enseñar + crear")}</a></p>
+          </div>
+        </details>`,
+    };
   }
   const meta = DOMAIN_META[cur.domain] || DOMAIN_META.Listening;
   const tier = TIERS[cur.level];
@@ -865,6 +876,7 @@ export async function render(ctx) {
   const country = COUNTRIES[cur.domain]?.[cur.level];
   const lf = lessonFrameView(a, es, done);
   return {
+    chrome: "activity",
     title: a.title,
     html: html`${crumbsHTML([
         [I.S("Lab", "Laboratorio"), `${BASE}/`],
@@ -876,12 +888,6 @@ export async function render(ctx) {
       <article class="activity d-${cur.domain.toLowerCase()}">
         ${lf.printHead}
         <header class="act-head">
-          <div class="is-mode-bar no-print" style="margin-bottom:.75rem;">
-            <div class="is-mode-tabs">
-              <span class="btn small btn-primary" aria-current="page">${I.T("Practice View", "Vista de práctica")}</span> <!-- ES-REVIEW -->
-              <button type="button" class="btn small" data-switch-sheet="1">${I.T("Interactive Sheet", "Hoja interactiva")}</button> <!-- ES-REVIEW -->
-            </div>
-          </div>
           <div class="act-bar">
             <p class="act-context">
               ${icon(meta.icon)}<span>${meta.name} · ${tier?.name || cur.level} · ${bandLabel(cur.band)}${cur.playlist?.title ? ` · ${cur.playlist.title}` : ""}</span>
@@ -894,8 +900,6 @@ export async function render(ctx) {
             ${a.title}${done ? html` <span class="done-badge">${icon("check")} ${I.T("Done", "Hecho")}</span>` : ""}
           </h1>
           ${lf.goal}
-          ${downloadMenu}
-          <p class="no-print"><a class="btn" href="${BASE}/teacher-experience/${encodeURIComponent(a.id)}?grades=${cur.band}&domain=${cur.domain}">${I.T("Teach + create", "Enseñar + crear")}</a></p>
           ${cur.band !== "6-8" && CONTENT_BANDS.includes(cur.band) && early.EARLY_TYPES.has(a.type) ? html`<button type="button" class="btn small" data-early-on aria-pressed="false">${I.T("Audio-first mode: off", "Modo de audio primero: desactivado")}</button>` : ""}
           ${taskCardHTML(I, a, cur.domain, cur.band, directionsBlocks(a, es))}
           ${mode === "supported" ? esPreviewHTML(I, a, cur.domain, es) : ""}
@@ -929,11 +933,25 @@ export async function render(ctx) {
       ${cur.record.results[a.id] ? html`<p class="practice-evidence"><strong>${I.T("Practice evidence:", "Evidencia de práctica:")}</strong> ${learnCopy(evidenceLabel(cur.record.results[a.id]))}. ${I.T("This is not a proficiency score.", "Esto no es una calificación del dominio del inglés.")}</p>` : ""}
       ${familyOf(ctx).who === "independent" ? "" : copilotHTML(I, buildCoaching(a, cur.domain, coachData, es))}
         <nav class="act-return" aria-label="${I.S("Return to practice", "Volver a la práctica")}">
+          <a class="btn small" href="${BASE}/students?grades=${cur.band}"><span aria-hidden="true">←</span> ${I.T("Students", "Estudiantes")}</a>
           <a class="btn small" href="${roomHref(cur.domain, cur.level)}">${I.T("Back to activity list", "Volver a la lista de actividades")}</a>
           <a class="btn small" href="${BASE}/passport?grades=${cur.band}">${I.T("My Passport", "Mi Pasaporte")}</a>
           <button type="button" class="btn small" data-print>${icon("print")} ${I.T("Print lesson sheet", "Imprimir la hoja de la lección")}</button>
         </nav>
-      ${navHTML()}`,
+      ${navHTML()}
+      <details class="act-more-tools no-print">
+        <summary>${I.T("Teacher tools, print & sheet view", "Herramientas docentes, imprimir y hoja")}</summary>
+        <div class="act-more-tools-body">
+          <div class="is-mode-bar no-print">
+            <div class="is-mode-tabs">
+              <span class="btn small btn-primary" aria-current="page">${I.T("Practice View", "Vista de práctica")}</span> <!-- ES-REVIEW -->
+              <button type="button" class="btn small" data-switch-sheet="1">${I.T("Interactive Sheet", "Hoja interactiva")}</button> <!-- ES-REVIEW -->
+            </div>
+          </div>
+          ${downloadMenu}
+          <p class="no-print"><a class="btn" href="${BASE}/teacher-experience/${encodeURIComponent(a.id)}?grades=${cur.band}&domain=${cur.domain}">${I.T("Teach + create", "Enseñar + crear")}</a></p>
+        </div>
+      </details>`,
   };
 }
 

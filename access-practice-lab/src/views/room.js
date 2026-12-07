@@ -12,6 +12,7 @@ import { GAMES } from "../games/registry.js";
 import { activeGradeFocus, byGradeFocus, gradesLabel } from "../grade-focus.js";
 import { gradeFocusHTML } from "../grade-focus-ui.js";
 import { downloadMenuHTML, onDownloadClick } from "../download/menu.js";
+import { readAudience } from "../audience.js";
 
 /** Each skill room is one of the four language studios (the same names as the home portals). */
 const STUDIO_NAME = {
@@ -114,6 +115,7 @@ export async function render(ctx) {
   const packetBase = `${band === "3-5" ? "g3-5-" : ""}${domain}-${level}`.replace(/\s+/g, "");
   // K–3 bands print their writing from each activity and have their own games on the early home.
   const skillGames = isEarlyBand(band) ? [] : GAMES.filter((game) => game.skills.includes(domain)).slice(0, 3);
+  const isTeacher = readAudience() === "teacher";
 
   const row = (a) => {
     const savedStatus = activityStatus(record, a.id);
@@ -128,14 +130,15 @@ export async function render(ctx) {
           >${status === "done" ? T("(done)", "(hecha)") : status === "tried" ? T("(started)", "(empezada)") : ""}</span
         >
       </a>
-      <a class="teacher-experience-link" href="${BASE}/teacher-experience/${encodeURIComponent(a.id)}?grades=${band}&domain=${domain}" aria-label="${S(`Teacher experience for ${a.title}`, `Experiencia docente para ${a.title}`)}">${T("Teach + create", "Enseñar + crear")} <span aria-hidden="true">↗</span></a>
+      <a class="teacher-experience-link${isTeacher ? "" : " is-student-hidden"}" href="${BASE}/teacher-experience/${encodeURIComponent(a.id)}?grades=${band}&domain=${domain}" aria-label="${S(`Teacher experience for ${a.title}`, `Experiencia docente para ${a.title}`)}">${T("Teach + create", "Enseñar + crear")} <span aria-hidden="true">↗</span></a>
     </li>`;
   };
 
   return {
     title: S(`${meta.room} · ${tier?.name || level}`, `${ROOM_ES[domain] || meta.room} · ${tier?.es || level}`),
     html: html`${crumbsHTML([
-        [S("Lab", "Laboratorio"), `${BASE}/`],
+        [S("Home", "Inicio"), `${BASE}/`],
+        [S("Students", "Estudiantes"), `${BASE}/students?grades=${band}`],
         [S(meta.room, ROOM_ES[domain]), null],
       ])}
       <section class="room-hero atlas-fold d-${domain.toLowerCase()}">
@@ -162,10 +165,10 @@ export async function render(ctx) {
       <div class="room-layout">
       <div class="room-main">
       <section class="strands" aria-label="${S("All activities", "Todas las actividades")}">
-        ${strands.map((c) => {
+        ${strands.map((c, idx) => {
           const acts = c.activityIds.map((id) => byId.get(id)).filter(Boolean);
           const n = acts.filter((a) => done.has(a.id)).length;
-          return html`<details class="strand" style="--done:${acts.length ? n / acts.length : 0}" ${strands.length <= 2 ? "open" : ""}>
+          return html`<details class="strand" style="--done:${acts.length ? n / acts.length : 0}" ${idx === 0 || strands.length <= 3 ? "open" : ""}>
             <summary>
               <span class="strand-title">${c.es ? T(c.title, c.es) : c.title}</span
               ><span class="strand-count">${n}/${acts.length}</span>
@@ -189,17 +192,22 @@ export async function render(ctx) {
               </section>`
             : ""
         }
-        <section class="aside-card">
-          <h2>${icon("library")} ${T("Build a practice set", "Crea un conjunto de práctica")}</h2>
-          <p class="fine">${T("Search every activity and choose your own set.", "Busca entre todas las actividades y elige tu propio conjunto.")}</p>
-          <a class="btn" href="${BASE}/library?grades=${band}&domain=${domain}&level=${level}">${T("Search activities", "Buscar actividades")}${icon("arrow-right")}</a>
-        </section>
-        ${downloadMenuHTML(ctx, "room", { band, domain, level, ids: list.map((a) => a.id) })}
-        ${isEarlyBand(band) ? "" : html`        <section class="aside-card packet-downloads" aria-labelledby="packetHeading">
-          <h2 id="packetHeading">${icon("print")} ${T("Take this practice to paper", "Lleva esta práctica al papel")}</h2>
-          <p class="fine">${T(`Illustrated activities, clear directions, and room to respond. Student edition · ${bandLabel(band)}.`, `Actividades ilustradas, instrucciones claras y espacio para responder. Edición para estudiantes · ${bandEs(band)}.`)}</p>
-          <div class="row-actions"><a class="btn" href="${BASE}/printables/${packetBase}.html">${T("Preview & print", "Vista previa e imprimir")}</a><a class="btn" href="${BASE}/printables/${packetBase}.docx" download>${T("Download Word packet", "Descargar paquete en Word")}</a></div>
-        </section>`}
+        <details class="room-more-tools">
+          <summary>${T("Printables & teacher tools", "Hojas para imprimir y herramientas docentes")}</summary>
+          <div class="room-more-tools-body">
+            <section class="aside-card">
+              <h2>${icon("library")} ${T("Build a practice set", "Crea un conjunto de práctica")}</h2>
+              <p class="fine">${T("Search every activity and choose your own set.", "Busca entre todas las actividades y elige tu propio conjunto.")}</p>
+              <a class="btn" href="${BASE}/library?grades=${band}&domain=${domain}&level=${level}">${T("Search activities", "Buscar actividades")}${icon("arrow-right")}</a>
+            </section>
+            ${downloadMenuHTML(ctx, "room", { band, domain, level, ids: list.map((a) => a.id) })}
+            ${isEarlyBand(band) ? "" : html`<section class="aside-card packet-downloads" aria-labelledby="packetHeading">
+              <h2 id="packetHeading">${icon("print")} ${T("Take this practice to paper", "Lleva esta práctica al papel")}</h2>
+              <p class="fine">${T(`Illustrated activities, clear directions, and room to respond. Student edition · ${bandLabel(band)}.`, `Actividades ilustradas, instrucciones claras y espacio para responder. Edición para estudiantes · ${bandEs(band)}.`)}</p>
+              <div class="row-actions"><a class="btn" href="${BASE}/printables/${packetBase}.html">${T("Preview & print", "Vista previa e imprimir")}</a><a class="btn" href="${BASE}/printables/${packetBase}.docx" download>${T("Download Word packet", "Descargar paquete en Word")}</a></div>
+            </section>`}
+          </div>
+        </details>
       </aside>
       </div>
       ${skillGames.length ? html`<section class="room-games" aria-labelledby="roomGamesTitle"><h2 id="roomGamesTitle">${T(`Games for ${domain}`, `Juegos para ${ROOM_ES[domain] || meta.room}`)}</h2><p>${T("Practice this skill with a short language game.", "Practica esta destreza con un juego breve de lenguaje.")}</p><div class="room-games-list">${skillGames.map((game) => html`<a class="btn" href="${BASE}/games/${game.id}?grades=${band}">${T(game.title[0], game.title[1])}${icon("arrow-right")}</a>`)}</div></section>` : ""}`,

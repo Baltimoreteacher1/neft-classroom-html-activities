@@ -29,7 +29,7 @@
   <body class="th-body" data-acc-section="teacher">
     <a class="th-skip" href="#teacher-main">Skip to teacher resources</a>
     <header class="lab-top no-print">
-      <a class="lab-brand" href="/access-teacher/"
+      <a class="lab-brand" href="/access-practice-lab/"
         ><span class="lab-logo" aria-hidden="true"
           ><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
             <rect x="2" y="2" width="17" height="17" rx="5.5" fill="#075568" />
@@ -57,6 +57,11 @@
         <a href="/access-practice-lab/family-start">Families</a>
       </nav>
     </header>
+    <script>
+      if (location.hostname === "thelanguagepage.com" || location.hostname === "www.thelanguagepage.com") {
+        document.querySelector(".lab-brand")?.setAttribute("href", "/");
+      }
+    </script>
 
     <div class="th-wrap">
       <section class="th-hero" aria-labelledby="thTitle">

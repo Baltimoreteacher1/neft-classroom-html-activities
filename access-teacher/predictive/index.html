@@ -28,7 +28,7 @@
   <body class="pi-body" data-view="quick" data-mode="real">
     <a class="pi-skip" href="#piMain">Skip to the workspace</a>
     <header class="lab-top no-print">
-      <a class="lab-brand" href="/access-teacher/"
+      <a class="lab-brand" href="/access-practice-lab/"
         ><span class="lab-logo" aria-hidden="true"
           ><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
             <rect x="2" y="2" width="17" height="17" rx="5.5" fill="#17324d" />
@@ -44,6 +44,11 @@
         <a class="btn small" href="/access-practice-lab/">Student site</a>
       </nav>
     </header>
+    <script>
+      if (location.hostname === "thelanguagepage.com" || location.hostname === "www.thelanguagepage.com") {
+        document.querySelector(".lab-brand")?.setAttribute("href", "/");
+      }
+    </script>
     <main id="piMain" class="lab-main pi-main" tabindex="-1">
       <section class="pi-hero atlas-band atlas-grain d-listening" aria-labelledby="piHeroTitle">
         <div class="pi-hero-copy">
