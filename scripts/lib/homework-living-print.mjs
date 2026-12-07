@@ -334,7 +334,7 @@ const PRINTERS = {
  * never affects the screen body-token budget.
  */
 export function renderLivingPrintBlock(config) {
-  const living = config?.launch?.conceptIntro?.livingScene;
+  const living = config?.familyNotes?.livingScene || config?.launch?.conceptIntro?.livingScene;
   if (!living || living.kind !== "living-scene") return "";
   const fn = PRINTERS[living.play];
   if (!fn) return "";

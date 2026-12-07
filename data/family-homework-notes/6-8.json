@@ -1,519 +1,581 @@
 {
   "_comment": "Curated bilingual family-homework notes (EN/ES). Source of truth for parent-facing help. Merged into config.familyNotes by scripts/generate-homework-html.mjs. Keep Spanish native (no Spanglish) and language simple for ESOL parents.",
+  "prioritizeV3Vocab": true,
+  "workedExample": {
+    "title": "Distribute and combine like terms",
+    "titleEs": "Distribuir y combinar términos semejantes",
+    "lines": [
+      "Start with 4(x + 3) + 2x.",
+      "Distribute 4 to every term inside the parentheses: 4 × x = 4x and 4 × 3 = 12, giving 4x + 12 + 2x.",
+      "Combine the like terms 4x and 2x: 4x + 2x = 6x.",
+      "Keep the constant + 12 separate: the equivalent expression is 6x + 12."
+    ],
+    "linesEs": [
+      "Empieza con 4(x + 3) + 2x.",
+      "Distribuye el 4 a cada término dentro del paréntesis: 4 × x = 4x y 4 × 3 = 12, lo que da 4x + 12 + 2x.",
+      "Combina los términos semejantes 4x y 2x: 4x + 2x = 6x.",
+      "Mantén la constante + 12 aparte: la expresión equivalente es 6x + 12."
+    ]
+  },
+  "scene": {
+    "en": "Maya packs 4 snack kits, each with x granola bars and 3 apples, plus 2 extra bars on the side: 4(x + 3) + 2x.",
+    "es": "Maya arma 4 paquetes de merienda, cada uno con x barras de granola y 3 manzanas, más 2 barras extra aparte: 4(x + 3) + 2x."
+  },
+  "livingScene": {
+    "kind": "living-scene",
+    "play": "distribute",
+    "a": 4,
+    "c": 3,
+    "presets": [
+      {
+        "a": 3,
+        "c": 5
+      },
+      {
+        "a": 5,
+        "c": 2
+      }
+    ]
+  },
+  "model": {
+    "kind": "algebra-expand",
+    "title": "Distributive Property Area Model",
+    "titleEs": "Modelo de área de la propiedad distributiva",
+    "a": 4,
+    "c": 3,
+    "presets": [
+      {
+        "a": 4,
+        "c": 3,
+        "label": "4(x + 3)"
+      },
+      {
+        "a": 3,
+        "c": 5,
+        "label": "3(x + 5)"
+      },
+      {
+        "a": 2,
+        "c": 6,
+        "label": "2(x + 6)"
+      }
+    ]
+  },
   "learningTonight": {
-    "en": "Tonight we learn math rules called properties. They let us change the order or the grouping of numbers without changing the answer.",
-    "es": "Esta noche aprendemos reglas matemáticas llamadas propiedades. Nos dejan cambiar el orden o la agrupación de los números sin cambiar la respuesta."
+    "en": "Tonight we use the distributive property and combine like terms to write equivalent algebraic expressions.",
+    "es": "Esta noche usamos la propiedad distributiva y combinamos términos semejantes para escribir expresiones algebraicas equivalentes."
   },
   "bigIdea": {
-    "en": "Changing the order or the grouping of numbers does not change the total. This is true when you add or multiply them. It does not work for subtracting or dividing.",
-    "es": "Cambiar el orden o la agrupación de los números no cambia el total. Esto es cierto al sumar o multiplicar. No funciona al restar ni al dividir."
+    "en": "To simplify an algebraic expression, first multiply the outside number by EVERY term inside the parentheses (distributive property). Then combine like terms — terms with the same variable go together, and plain numbers go together. Never mix a variable term with a plain number.",
+    "es": "Para simplificar una expresión algebraica, primero multiplica el número de afuera por CADA término dentro del paréntesis (propiedad distributiva). Luego combina los términos semejantes: los términos con la misma variable van juntos y los números solos van juntos. Nunca mezcles un término con variable con un número solo."
   },
   "conceptSteps": [
     {
       "stepNum": 1,
-      "en": "Count the band in order: 3 guitarists, 5 drummers, 2 keyboard players. 3 + 5 + 2 = 10 musicians.",
-      "es": "Cuenta la banda en orden: 3 guitarristas, 5 bateristas, 2 tecladistas. 3 + 5 + 2 = 10 músicos."
+      "en": "Start with the expression 4(x + 3) + 2x. Notice the 4 sits outside the parentheses.",
+      "es": "Empieza con la expresión 4(x + 3) + 2x. Fíjate en que el 4 está fuera del paréntesis."
     },
     {
       "stepNum": 2,
-      "en": "Change the order (Commutative Property): 5 + 3 + 2 = 10. Still 10 musicians.",
-      "es": "Cambia el orden (propiedad conmutativa): 5 + 3 + 2 = 10. Siguen siendo 10 músicos."
+      "en": "Use the distributive property: multiply 4 by BOTH parts inside. 4 × x = 4x and 4 × 3 = 12, so 4(x + 3) becomes 4x + 12.",
+      "es": "Usa la propiedad distributiva: multiplica el 4 por las DOS partes de adentro. 4 × x = 4x y 4 × 3 = 12, así que 4(x + 3) queda 4x + 12."
     },
     {
       "stepNum": 3,
-      "en": "Group the first two (Associative Property): (3 + 5) + 2. Add 3 + 5 = 8, then 8 + 2 = 10.",
-      "es": "Agrupa los dos primeros (propiedad asociativa): (3 + 5) + 2. Suma 3 + 5 = 8, luego 8 + 2 = 10."
+      "en": "Find the like terms in 4x + 12 + 2x. Both 4x and 2x have the variable x, while 12 is a plain number.",
+      "es": "Busca los términos semejantes en 4x + 12 + 2x. Tanto 4x como 2x tienen la variable x, mientras que 12 es un número solo."
     },
     {
       "stepNum": 4,
-      "en": "Group the last two: 3 + (5 + 2). Add 5 + 2 = 7, then 3 + 7 = 10. Same total.",
-      "es": "Agrupa los dos últimos: 3 + (5 + 2). Suma 5 + 2 = 7, luego 3 + 7 = 10. El mismo total."
+      "en": "Combine the like terms: 4x + 2x = 6x. Keep the + 12 separate. The equivalent expression is 6x + 12.",
+      "es": "Combina los términos semejantes: 4x + 2x = 6x. Mantén el + 12 aparte. La expresión equivalente es 6x + 12."
     }
   ],
   "watchFor": [
     {
       "icon": "👀",
-      "en": "Listen for \"propiedad conmutativa\". It means you change the order, like 6 + 9 = 9 + 6.",
-      "es": "Escuchen \"propiedad conmutativa\". Significa que cambian el orden, como 6 + 9 = 9 + 6."
+      "en": "Make sure the outside number multiplies EVERY term inside the parentheses: 4(x + 3) is 4x + 12, not 4x + 3.",
+      "es": "Asegúrense de que el número de afuera multiplique a CADA término dentro del paréntesis: 4(x + 3) es 4x + 12, no 4x + 3."
     },
     {
       "icon": "🔢",
-      "en": "Listen for \"propiedad asociativa\". It means you change the grouping, the parentheses. For example, (3 + 5) + 2 = 3 + (5 + 2).",
-      "es": "Escuchen \"propiedad asociativa\". Significa que cambian la agrupación, los paréntesis. Por ejemplo, (3 + 5) + 2 = 3 + (5 + 2)."
+      "en": "Only like terms can be combined. 4x + 2x makes 6x, but 6x + 12 cannot become 18x because 12 has no x.",
+      "es": "Solo se pueden combinar términos semejantes. 4x + 2x da 6x, pero 6x + 12 no puede volverse 18x porque 12 no tiene x."
     },
     {
       "icon": "✋",
-      "en": "Ask which one changed: did the order move, or did the parentheses move?",
-      "es": "Pregunten cuál cambió: ¿se movió el orden o se movieron los paréntesis?"
+      "en": "Check with a test number like x = 2. If both expressions give the same value, they are equivalent.",
+      "es": "Comprueben con un número de prueba como x = 2. Si las dos expresiones dan el mismo valor, son equivalentes."
     }
   ],
   "tryTogether": {
     "titleEn": "Try this together",
     "titleEs": "Inténtenlo juntos",
-    "scenarioEn": "Use a smaller band: 6 singers and 9 dancers. Check that the order does not change the total.",
-    "scenarioEs": "Usen una banda más pequeña: 6 cantantes y 9 bailarines. Comprueben que el orden no cambia el total.",
+    "scenarioEn": "Simplify 3(x + 4) + 2x step by step, then test your answer with x = 2.",
+    "scenarioEs": "Simplifiquen 3(x + 4) + 2x paso a paso y luego prueben su respuesta con x = 2.",
     "steps": [
       {
-        "en": "Add them in order: 6 + 9. What do you get?",
-        "es": "Súmenlos en orden: 6 + 9. ¿Cuánto da?",
-        "hint": "6 + 9 = 15 people in all.",
-        "hintEs": "6 + 9 = 15 personas en total.",
-        "helpEn": "Count up from 9: ten, eleven, twelve, thirteen, fourteen, fifteen.",
-        "helpEs": "Cuenten a partir de 9: diez, once, doce, trece, catorce, quince."
+        "en": "Distribute the 3 across (x + 4). What do you get?",
+        "es": "Distribuyan el 3 sobre (x + 4). ¿Qué obtienen?",
+        "hint": "Multiply 3 × x and 3 × 4 to get 3x + 12.",
+        "hintEs": "Multiplica 3 × x y 3 × 4 para obtener 3x + 12.",
+        "helpEn": "Think of 3 bags that each hold x and 4: that is 3x and 12.",
+        "helpEs": "Piensen en 3 bolsas que cada una tiene x y 4: son 3x y 12."
       },
       {
-        "en": "Now switch the order: 9 + 6. Is the answer the same?",
-        "es": "Ahora cambien el orden: 9 + 6. ¿Es la misma respuesta?",
-        "hint": "9 + 6 = 15 too. The order did not change the total.",
-        "hintEs": "9 + 6 = 15 también. El orden no cambió el total.",
-        "helpEn": "We still get 15. This shows the commutative property.",
-        "helpEs": "Seguimos con 15. Esto muestra la propiedad conmutativa."
+        "en": "Now bring down + 2x and combine the like terms in 3x + 12 + 2x.",
+        "es": "Ahora bajen + 2x y combinen los términos semejantes en 3x + 12 + 2x.",
+        "hint": "3x and 2x are like terms: 3x + 2x = 5x, so the result is 5x + 12.",
+        "hintEs": "3x y 2x son términos semejantes: 3x + 2x = 5x, así que el resultado es 5x + 12.",
+        "helpEn": "Keep 12 separate because it has no x.",
+        "helpEs": "Dejen el 12 aparte porque no tiene x."
       },
       {
-        "en": "Check together: would 6 − 9 give the same as 9 − 6? Try it and see why order matters for subtraction.",
-        "es": "Revisen juntos: ¿daría 6 − 9 lo mismo que 9 − 6? Pruébenlo y vean por qué el orden sí importa al restar.",
-        "hint": "9 − 6 = 3, but 6 − 9 is below zero, so they are not equal.",
-        "hintEs": "9 − 6 = 3, pero 6 − 9 queda por debajo de cero, así que no son iguales.",
-        "helpEn": "This is why the property only works for adding and multiplying.",
-        "helpEs": "Por eso la propiedad solo funciona al sumar y multiplicar."
+        "en": "Test both expressions with x = 2. Do 3(2 + 4) + 2(2) and 5(2) + 12 give the same value?",
+        "es": "Prueben las dos expresiones con x = 2. ¿Dan el mismo valor 3(2 + 4) + 2(2) y 5(2) + 12?",
+        "hint": "3(6) + 4 = 18 + 4 = 22, and 10 + 12 = 22. Both equal 22!",
+        "hintEs": "3(6) + 4 = 18 + 4 = 22, y 10 + 12 = 22. ¡Las dos dan 22!",
+        "helpEn": "Matching values confirm the two expressions are equivalent.",
+        "helpEs": "Los valores iguales confirman que las dos expresiones son equivalentes."
       }
     ]
   },
   "stuckTips": {
     "say": [
       {
-        "en": "Did the order of the numbers change, or did the parentheses move?",
-        "es": "¿Cambió el orden de los números o se movieron los paréntesis?"
+        "en": "Did the outside number visit EVERY term inside the parentheses?",
+        "es": "¿El número de afuera multiplicó a CADA término dentro del paréntesis?"
       },
       {
-        "en": "Let's add both ways and see if we get the same total.",
-        "es": "Sumemos de las dos formas y veamos si da el mismo total."
+        "en": "Which terms have the exact same variable? Let's underline them together.",
+        "es": "¿Qué términos tienen exactamente la misma variable? Subrayémoslos juntos."
       },
       {
-        "en": "Is this adding or multiplying? The properties only work for those two.",
-        "es": "¿Esto es sumar o multiplicar? Las propiedades solo funcionan para esas dos."
+        "en": "Let's plug in x = 2 into both expressions to see if they match.",
+        "es": "Probemos con x = 2 en las dos expresiones para ver si coinciden."
       }
     ],
     "dontSay": [
       {
-        "en": "Order never matters in math.",
-        "es": "El orden nunca importa en matemáticas."
+        "en": "Just add all the numbers together and put x at the end.",
+        "es": "Solo suma todos los números y pon una x al final."
       },
       {
-        "en": "Do you see parentheses? Then it must be the commutative property.",
-        "es": "¿Ven paréntesis? Entonces tiene que ser la propiedad conmutativa."
+        "en": "Only multiply the first term inside the parentheses.",
+        "es": "Solo multiplica el primer término dentro del paréntesis."
       },
       {
-        "en": "You can switch the order in subtraction too.",
-        "es": "También puedes cambiar el orden en la resta."
+        "en": "Drop the parentheses without multiplying.",
+        "es": "Quita los paréntesis sin multiplicar."
       }
     ]
   },
   "corner": {
     "mission": {
-      "en": "Pick three small numbers, such as 2, 5 and 8. Write their sum in two different orders, like 2 + 5 + 8 and 8 + 5 + 2. Then write it with new parentheses, like 2 + (5 + 8). Check that every expression gives the same total. Then try 9 − 4 and 4 − 9 to see what happens with subtraction.",
-      "es": "Elijan tres números pequeños, por ejemplo 2, 5 y 8. Escriban su suma en dos órdenes distintos, como 2 + 5 + 8 y 8 + 5 + 2. Luego escríbanla con otros paréntesis, como 2 + (5 + 8). Comprueben que todas las expresiones dan el mismo total. Después prueben 9 − 4 y 4 − 9 para ver qué pasa con la resta."
+      "en": "Set out 3 small bowls. Put the same mystery handful of coins (call it x) and 4 spoons beside each bowl, then add 2 more mystery handfuls. Write the starting expression 3(x + 4) + 2x, expand it with the distributive property, and combine like terms to write the equivalent algebraic expression 5x + 12.",
+      "es": "Coloquen 3 tazones pequeños. Pongan el mismo puñado misterioso de monedas (llámenlo x) y 4 cucharas junto a cada tazón, y agreguen 2 puñados misteriosos más. Escriban la expresión inicial 3(x + 4) + 2x, desarróllenla con la propiedad distributiva y combinen términos semejantes para escribir la expresión algebraica equivalente 5x + 12."
     },
     "question": {
-      "en": "Which property did you use: did you change the order (Commutative) or the grouping (Associative)? Did the total change?",
-      "es": "¿Qué propiedad usaron: cambiaron el orden (conmutativa) o la agrupación (asociativa)? ¿Cambió el total?"
+      "en": "Why does 3(x + 4) expand to 3x + 12 instead of 3x + 4, and why can you combine 3x with 2x but not with 12?",
+      "es": "¿Por qué 3(x + 4) se desarrolla como 3x + 12 en lugar de 3x + 4, y por qué puedes combinar 3x con 2x pero no con 12?"
     },
     "frame": {
-      "en": "I changed the ___, so I used the ___ Property. The total stayed ___.",
-      "es": "Cambié el/la ___, así que usé la propiedad ___. El total se quedó en ___."
+      "en": "I distributed ___ to both ___ and ___ to get ___, then combined like terms to get ___.",
+      "es": "Distribuí ___ sobre ___ y ___ para obtener ___, y luego combiné términos semejantes para obtener ___."
     },
     "spotlight": {
-      "titleEn": "Mental math shortcuts",
-      "titleEs": "Atajos de cálculo mental",
-      "factEn": "Say you add 25 + 17 + 75 in your head. You can swap and regroup to (25 + 75) + 17 = 100 + 17 = 117. The Commutative and Associative Properties make that shortcut safe. Cashiers and builders use it all the time.",
-      "factEs": "Digamos que sumas 25 + 17 + 75 en tu cabeza. Puedes cambiar el orden y reagrupar: (25 + 75) + 17 = 100 + 17 = 117. Las propiedades conmutativa y asociativa hacen que ese atajo sea seguro. Los cajeros y los constructores lo usan todo el tiempo.",
-      "icon": "🧠"
+      "titleEn": "Bundling prices with algebra",
+      "titleEs": "Agrupar precios con álgebra",
+      "factEn": "Online stores, game shops, and event planners use algebraic expressions with the distributive property and like terms to bundle items, add fees, and simplify total cost formulas.",
+      "factEs": "Las tiendas en línea, tiendas de juegos y organizadores de eventos usan expresiones algebraicas con la propiedad distributiva y términos semejantes para armar paquetes, sumar cargos y simplificar fórmulas de costo total.",
+      "icon": "🧮"
     },
     "watchOut": {
-      "en": "Thinking you can swap the order when you subtract. Like 9 − 4 = 4 − 9. These properties work for adding and multiplying only.",
-      "es": "Pensar que pueden cambiar el orden al restar. Por ejemplo, 9 − 4 = 4 − 9. Estas propiedades solo funcionan al sumar y multiplicar."
+      "en": "Two classic traps: forgetting to multiply the second term inside parentheses (writing 4(x + 3) as 4x + 3) and combining unlike terms (writing 6x + 12 as 18x).",
+      "es": "Dos errores clásicos: olvidar multiplicar el segundo término dentro del paréntesis (escribir 4(x + 3) como 4x + 3) y combinar términos que no son semejantes (escribir 6x + 12 como 18x)."
     },
     "powerUp": {
-      "qEn": "Which equation shows the Associative Property?",
-      "qEs": "¿Qué ecuación muestra la propiedad asociativa?",
+      "qEn": "Which algebraic expression is equivalent to 2(3x + 5) + 4x?",
+      "qEs": "¿Qué expresión algebraica es equivalente a 2(3x + 5) + 4x?",
       "choices": [
         {
-          "en": "2 + 3 = 3 + 2",
-          "es": "2 + 3 = 3 + 2"
+          "en": "10x + 5",
+          "es": "10x + 5"
         },
         {
-          "en": "6 + 0 = 6",
-          "es": "6 + 0 = 6"
+          "en": "10x + 10",
+          "es": "10x + 10"
         },
         {
-          "en": "(2 + 3) + 4 = 2 + (3 + 4)",
-          "es": "(2 + 3) + 4 = 2 + (3 + 4)"
+          "en": "20x",
+          "es": "20x"
         }
       ],
-      "correctIndex": 2,
-      "hintEn": "Look for the one where the parentheses move but the numbers stay in the same order.",
-      "hintEs": "Busca la ecuación donde los paréntesis se mueven pero los números quedan en el mismo orden."
+      "correctIndex": 1,
+      "hintEn": "First distribute 2 to both 3x and 5, then combine the two x-terms.",
+      "hintEs": "Primero distribuye el 2 sobre 3x y 5, y luego combina los dos términos con x."
     }
   },
   "basicPractice": [
     {
       "type": "multiple-choice",
-      "stem": "Which equation shows the Commutative Property?",
-      "stemEs": "¿Qué ecuación muestra la propiedad conmutativa?",
+      "stem": "Use the distributive property to expand 4(x + 3).",
+      "stemEs": "Usa la propiedad distributiva para desarrollar 4(x + 3).",
       "choices": [
-        "(7 + 4) + 2 = 7 + (4 + 2)",
-        "7 + 4 = 4 + 7",
-        "7 + 0 = 7",
-        "7 − 4 = 4 − 7"
+        "4x + 3",
+        "4x + 12",
+        "4x + 7",
+        "12x"
       ],
       "choicesEs": [
-        "(7 + 4) + 2 = 7 + (4 + 2)",
-        "7 + 4 = 4 + 7",
-        "7 + 0 = 7",
-        "7 − 4 = 4 − 7"
+        "4x + 3",
+        "4x + 12",
+        "4x + 7",
+        "12x"
       ],
       "correctIndex": 1,
-      "explanation": "7 + 4 = 4 + 7 swaps the order of the two numbers, and the sum stays 11.",
-      "explanationEs": "7 + 4 = 4 + 7 cambia el orden de los dos números y la suma sigue siendo 11.",
       "choiceFeedback": [
-        "Only the grouping moved. That is the Associative Property.",
+        "You multiplied 4 by x, but forgot to multiply 4 by 3.",
         "",
-        "Adding 0 keeps 7 the same. That is the Identity Property.",
-        "Order does matter in subtraction, so this is not true."
+        "Multiply 4 by 3 instead of adding 4 + 3.",
+        "4x and 12 are not like terms, so they stay separated by +."
       ],
       "choiceFeedbackEs": [
-        "Solo cambió la agrupación. Eso es la propiedad asociativa.",
+        "Multiplicaste 4 por x, pero olvidaste multiplicar 4 por 3.",
         "",
-        "Sumar 0 deja el 7 igual. Eso es la propiedad de identidad.",
-        "El orden sí importa en la resta, así que esto no es verdad."
+        "Multiplica 4 por 3 en lugar de sumar 4 + 3.",
+        "4x y 12 no son términos semejantes, así que quedan separados por +."
       ],
       "hints": [
-        "Which numbers moved: did they trade places, or did only the parentheses move?",
-        "The Commutative Property is about changing the ORDER of the numbers.",
-        "Find the equation with the same numbers on both sides, written in a different order."
+        "The 4 outside the parentheses multiplies every term inside.",
+        "Find 4 × x first, then find 4 × 3.",
+        "Write the two products as a sum with a + sign between them."
       ],
       "hintsEs": [
-        "¿Qué se movió: los números cambiaron de lugar o solo se movieron los paréntesis?",
-        "La propiedad conmutativa trata de cambiar el ORDEN de los números.",
-        "Busca la ecuación con los mismos números en ambos lados, escritos en otro orden."
-      ]
+        "El 4 fuera del paréntesis multiplica a cada término de adentro.",
+        "Calcula primero 4 × x y luego 4 × 3.",
+        "Escribe los dos productos como una suma con el signo + entre ellos."
+      ],
+      "explanation": "4(x + 3) = 4x + 12 because distributing 4 gives 4 × x = 4x and 4 × 3 = 12.",
+      "explanationEs": "4(x + 3) = 4x + 12 porque al distribuir el 4 se obtiene 4 × x = 4x y 4 × 3 = 12."
     },
     {
       "type": "multiple-choice",
-      "stem": "What number makes this true? 12 + 9 = 9 + ___",
-      "stemEs": "¿Qué número hace verdadera esta ecuación? 12 + 9 = 9 + ___",
+      "stem": "Combine like terms to simplify 5x + 2x + 6.",
+      "stemEs": "Combina términos semejantes para simplificar 5x + 2x + 6.",
       "choices": [
-        "12",
-        "21",
-        "3",
-        "9"
+        "7x + 6",
+        "13x",
+        "7x + 6x",
+        "10x + 6"
       ],
       "choicesEs": [
-        "12",
-        "21",
-        "3",
-        "9"
+        "7x + 6",
+        "13x",
+        "7x + 6x",
+        "10x + 6"
       ],
       "correctIndex": 0,
-      "explanation": "The Commutative Property lets 12 + 9 trade places to 9 + 12, so the blank is 12.",
-      "explanationEs": "La propiedad conmutativa permite que 12 + 9 cambie a 9 + 12, así que el espacio es 12.",
       "choiceFeedback": [
         "",
-        "21 is the sum. The blank is one of the numbers that was added.",
-        "3 is the difference. Swapping order keeps the same numbers.",
-        "The 9 is already on the right side. The other number goes in the blank."
+        "6 is a constant with no x, so it cannot combine with 7x.",
+        "6 does not have an x, so keep it as + 6.",
+        "Add the coefficients 5 + 2 rather than multiplying 5 × 2."
       ],
       "choiceFeedbackEs": [
         "",
-        "21 es la suma. El espacio es uno de los números que se sumaron.",
-        "3 es la diferencia. Cambiar el orden mantiene los mismos números.",
-        "El 9 ya está en el lado derecho. El otro número va en el espacio."
+        "6 es una constante sin x, así que no se puede combinar con 7x.",
+        "6 no tiene x, así que déjalo como + 6.",
+        "Suma los coeficientes 5 + 2 en lugar de multiplicar 5 × 2."
       ],
       "hints": [
-        "What happens to the two numbers when the order is swapped?",
-        "Both sides must use the same two numbers.",
-        "The right side already has a 9. Which number is missing?"
+        "Spot the terms that share the variable x.",
+        "Add the coefficients of 5x and 2x.",
+        "Leave the plain number 6 as its own term."
       ],
       "hintsEs": [
-        "¿Qué pasa con los dos números cuando se cambia el orden?",
-        "Los dos lados deben usar los mismos dos números.",
-        "El lado derecho ya tiene un 9. ¿Qué número falta?"
-      ]
+        "Identifica los términos que comparten la variable x.",
+        "Suma los coeficientes de 5x y 2x.",
+        "Deja el número solo 6 como su propio término."
+      ],
+      "explanation": "5x + 2x + 6 simplifies to 7x + 6 because 5x + 2x = 7x and 6 is a constant term.",
+      "explanationEs": "5x + 2x + 6 se simplifica a 7x + 6 porque 5x + 2x = 7x y 6 es un término constante."
     },
     {
       "type": "multiple-choice",
-      "stem": "Which number makes this true? 48 + ___ = 48",
-      "stemEs": "¿Qué número hace verdadera esta ecuación? 48 + ___ = 48",
+      "stem": "Which algebraic expression is equivalent to 3(y + 4) + 2y?",
+      "stemEs": "¿Qué expresión algebraica es equivalente a 3(y + 4) + 2y?",
       "choices": [
-        "1",
-        "48",
-        "96",
-        "0"
+        "5y + 4",
+        "6y + 12",
+        "5y + 12",
+        "17y"
       ],
       "choicesEs": [
-        "1",
-        "48",
-        "96",
-        "0"
-      ],
-      "correctIndex": 3,
-      "explanation": "The Identity Property says adding 0 leaves a number the same, so 48 + 0 = 48.",
-      "explanationEs": "La propiedad de identidad dice que sumar 0 deja el número igual, así que 48 + 0 = 48.",
-      "choiceFeedback": [
-        "Adding 1 makes 49. The number 1 is the identity for multiplying, not adding.",
-        "48 + 48 is 96, not 48.",
-        "96 is double 48. Nothing needs to be added to keep 48.",
-        ""
-      ],
-      "choiceFeedbackEs": [
-        "Sumar 1 da 49. El 1 es la identidad de la multiplicación, no de la suma.",
-        "48 + 48 es 96, no 48.",
-        "96 es el doble de 48. No hay que sumar nada para quedarse en 48.",
-        ""
-      ],
-      "hints": [
-        "How much do you add to a number if you want it to stay the same?",
-        "Think of adding nothing at all.",
-        "Try each choice in the blank and see which one gives 48."
-      ],
-      "hintsEs": [
-        "¿Cuánto sumas a un número si quieres que se quede igual?",
-        "Piensa en no sumar nada.",
-        "Prueba cada opción en el espacio y mira cuál da 48."
-      ]
-    },
-    {
-      "type": "multiple-choice",
-      "stem": "Which property is shown? (3 + 8) + 2 = 3 + (8 + 2)",
-      "stemEs": "¿Qué propiedad se muestra? (3 + 8) + 2 = 3 + (8 + 2)",
-      "choices": [
-        "Commutative Property",
-        "Identity Property",
-        "Associative Property",
-        "Distributive Property"
-      ],
-      "choicesEs": [
-        "Propiedad conmutativa",
-        "Propiedad de identidad",
-        "Propiedad asociativa",
-        "Propiedad distributiva"
+        "5y + 4",
+        "6y + 12",
+        "5y + 12",
+        "17y"
       ],
       "correctIndex": 2,
-      "explanation": "The grouping changed from (3 + 8) + 2 to 3 + (8 + 2), so this is the Associative Property.",
-      "explanationEs": "La agrupación cambió de (3 + 8) + 2 a 3 + (8 + 2), así que es la propiedad asociativa.",
       "choiceFeedback": [
-        "The numbers are in the same order on both sides. Only the parentheses moved.",
-        "No 0 or 1 appears, so nothing stays the same because of an identity.",
+        "Remember to multiply 3 by 4 inside the parentheses, not just 3 by y.",
+        "Add 3y + 2y instead of multiplying 3 × 2.",
         "",
-        "That property needs multiplication outside parentheses."
+        "12 has no variable y, so it cannot be added to 5y."
       ],
       "choiceFeedbackEs": [
-        "Los números están en el mismo orden en ambos lados. Solo se movieron los paréntesis.",
-        "No aparece ningún 0 ni 1, así que no hay identidad.",
+        "Recuerda multiplicar 3 por 4 dentro del paréntesis, no solo 3 por y.",
+        "Suma 3y + 2y en lugar de multiplicar 3 × 2.",
         "",
-        "Esa propiedad necesita una multiplicación fuera del paréntesis."
+        "12 no tiene la variable y, así que no se puede sumar a 5y."
       ],
       "hints": [
-        "Compare the two sides: did the numbers change places, or did the parentheses move?",
-        "Same order, different groups means one particular property.",
-        "Look at where the parentheses are on each side."
+        "First expand 3(y + 4) using the distributive property.",
+        "Rewrite the whole expression as 3y + 12 + 2y.",
+        "Now combine the two y-terms and keep the constant separate."
       ],
       "hintsEs": [
-        "Compara los dos lados: ¿los números cambiaron de lugar o se movieron los paréntesis?",
-        "Mismo orden, grupos distintos: eso señala una propiedad en particular.",
-        "Mira dónde están los paréntesis en cada lado."
-      ]
+        "Primero desarrolla 3(y + 4) usando la propiedad distributiva.",
+        "Reescribe toda la expresión como 3y + 12 + 2y.",
+        "Ahora combina los dos términos con y y deja la constante aparte."
+      ],
+      "explanation": "3(y + 4) + 2y = 5y + 12 because distributing gives 3y + 12 + 2y, and combining 3y + 2y gives 5y.",
+      "explanationEs": "3(y + 4) + 2y = 5y + 12 porque al distribuir queda 3y + 12 + 2y, y al combinar 3y + 2y se obtiene 5y."
     },
     {
       "type": "multiple-choice",
-      "stem": "Use the properties to find 5 + 18 + 15. What is the total?",
-      "stemEs": "Usa las propiedades para hallar 5 + 18 + 15. ¿Cuál es el total?",
+      "stem": "Simplify 9m − 4m + 5 by combining like terms.",
+      "stemEs": "Simplifica 9m − 4m + 5 combinando términos semejantes.",
       "choices": [
-        "23",
-        "38",
-        "33"
+        "13m + 5",
+        "10m",
+        "5m − 5",
+        "5m + 5"
       ],
       "choicesEs": [
-        "23",
-        "38",
-        "33"
+        "13m + 5",
+        "10m",
+        "5m − 5",
+        "5m + 5"
+      ],
+      "correctIndex": 3,
+      "choiceFeedback": [
+        "Watch the minus sign: subtract 4m from 9m instead of adding.",
+        "5m and 5 are not like terms because only 5m has the variable m.",
+        "Keep the + sign in front of the constant 5.",
+        ""
+      ],
+      "choiceFeedbackEs": [
+        "Fíjate en el signo menos: resta 4m de 9m en lugar de sumar.",
+        "5m y 5 no son términos semejantes porque solo 5m tiene la variable m.",
+        "Conserva el signo + delante de la constante 5.",
+        ""
+      ],
+      "hints": [
+        "9m and 4m are like terms with a subtraction sign between them.",
+        "Subtract the coefficients: 9 − 4.",
+        "Keep + 5 at the end because 5 has no variable."
+      ],
+      "hintsEs": [
+        "9m y 4m son términos semejantes con un signo de resta entre ellos.",
+        "Resta los coeficientes: 9 − 4.",
+        "Mantén + 5 al final porque 5 no tiene variable."
+      ],
+      "explanation": "9m − 4m + 5 = 5m + 5 because subtracting like terms gives 9m − 4m = 5m and + 5 stays separate.",
+      "explanationEs": "9m − 4m + 5 = 5m + 5 porque al restar los términos semejantes da 9m − 4m = 5m y + 5 queda aparte."
+    },
+    {
+      "type": "multiple-choice",
+      "stem": "Use the distributive property to write an equivalent expression for 2(3n + 5).",
+      "stemEs": "Usa la propiedad distributiva para escribir una expresión equivalente a 2(3n + 5).",
+      "choices": [
+        "5n + 7",
+        "6n + 10",
+        "6n + 5",
+        "16n"
+      ],
+      "choicesEs": [
+        "5n + 7",
+        "6n + 10",
+        "6n + 5",
+        "16n"
       ],
       "correctIndex": 1,
-      "explanation": "Regroup to make a friendly ten: (5 + 15) + 18 = 20 + 18 = 38.",
-      "explanationEs": "Reagrupa para formar una decena fácil: (5 + 15) + 18 = 20 + 18 = 38.",
       "choiceFeedback": [
-        "23 is only 5 + 18. Add the 15 too.",
+        "Multiply 2 by each term inside instead of adding 2.",
         "",
-        "33 leaves out the 5. All three numbers must be added."
+        "Don't forget to multiply 2 by the 5 as well.",
+        "6n and 10 are unlike terms, so do not add them together."
       ],
       "choiceFeedbackEs": [
-        "23 es solo 5 + 18. Suma también el 15.",
+        "Multiplica 2 por cada término de adentro en lugar de sumar 2.",
         "",
-        "33 deja fuera el 5. Hay que sumar los tres números."
+        "No olvides multiplicar 2 también por el 5.",
+        "6n y 10 no son términos semejantes, así que no los sumes."
       ],
       "hints": [
-        "Which two numbers make a friendly 10 or 20 together?",
-        "You may add in any order. Try pairing the 5 and the 15 first.",
-        "Add 5 + 15, then add the 18."
+        "Multiply the outside 2 by 3n first.",
+        "Next multiply the outside 2 by 5.",
+        "Put the two resulting terms together with +."
       ],
       "hintsEs": [
-        "¿Cuáles dos números forman juntos una decena fácil como 10 o 20?",
-        "Puedes sumar en cualquier orden. Prueba primero la pareja del 5 y el 15.",
-        "Suma 5 + 15 y luego suma el 18."
-      ]
+        "Multiplica primero el 2 de afuera por 3n.",
+        "Luego multiplica el 2 de afuera por 5.",
+        "Une los dos términos resultantes con +."
+      ],
+      "explanation": "2(3n + 5) = 6n + 10 because 2 × 3n = 6n and 2 × 5 = 10.",
+      "explanationEs": "2(3n + 5) = 6n + 10 porque 2 × 3n = 6n y 2 × 5 = 10."
     },
     {
       "type": "multiple-choice",
-      "stem": "Use the properties to find 4 × 9 × 5. What is the product?",
-      "stemEs": "Usa las propiedades para hallar 4 × 9 × 5. ¿Cuál es el producto?",
+      "stem": "Each gift bag holds x stickers and 5 pencils. Which expression is equivalent to the total items in 3 gift bags, 3(x + 5)?",
+      "stemEs": "Cada bolsa de regalo tiene x calcomanías y 5 lápices. ¿Qué expresión es equivalente al total de artículos en 3 bolsas, 3(x + 5)?",
       "choices": [
-        "180",
-        "36",
-        "45",
-        "18"
+        "3x + 15",
+        "3x + 5",
+        "x + 15",
+        "18x"
       ],
       "choicesEs": [
-        "180",
-        "36",
-        "45",
-        "18"
+        "3x + 15",
+        "3x + 5",
+        "x + 15",
+        "18x"
       ],
       "correctIndex": 0,
-      "explanation": "Swap and regroup: (4 × 5) × 9 = 20 × 9 = 180.",
-      "explanationEs": "Cambia el orden y reagrupa: (4 × 5) × 9 = 20 × 9 = 180.",
       "choiceFeedback": [
         "",
-        "36 is only 4 × 9. Multiply by the 5 too.",
-        "45 is 9 × 5 and leaves out the 4.",
-        "18 is 4 + 9 + 5. The problem asks for a product."
+        "All 3 bags have 5 pencils, so there are 3 × 5 pencils, not just 5.",
+        "All 3 bags have x stickers, so there are 3 × x stickers, not just 1x.",
+        "Stickers (3x) and pencils (15) are not like terms."
       ],
       "choiceFeedbackEs": [
         "",
-        "36 es solo 4 × 9. Multiplica también por 5.",
-        "45 es 9 × 5 y deja fuera el 4.",
-        "18 es 4 + 9 + 5. El problema pide un producto."
+        "Las 3 bolsas tienen 5 lápices cada una, así que son 3 × 5 lápices, no solo 5.",
+        "Las 3 bolsas tienen x calcomanías cada una, así que son 3 × x calcomanías, no solo 1x.",
+        "Las calcomanías (3x) y los lápices (15) no son términos semejantes."
       ],
       "hints": [
-        "Which two factors make a number that is easy to multiply by?",
-        "Multiplying in any order gives the same product.",
-        "Multiply 4 × 5 first, then multiply by the 9."
+        "Count the stickers across all 3 bags: 3 groups of x.",
+        "Count the pencils across all 3 bags: 3 groups of 5.",
+        "Combine the two counts as a sum without mixing x and plain numbers."
       ],
       "hintsEs": [
-        "¿Cuáles dos factores forman un número fácil de multiplicar?",
-        "Multiplicar en cualquier orden da el mismo producto.",
-        "Multiplica primero 4 × 5 y luego multiplica por 9."
-      ]
+        "Cuenta las calcomanías en las 3 bolsas: 3 grupos de x.",
+        "Cuenta los lápices en las 3 bolsas: 3 grupos de 5.",
+        "Une las dos cantidades como una suma sin mezclar x con números solos."
+      ],
+      "explanation": "3(x + 5) = 3x + 15 because 3 bags give 3 × x = 3x stickers and 3 × 5 = 15 pencils.",
+      "explanationEs": "3(x + 5) = 3x + 15 porque 3 bolsas dan 3 × x = 3x calcomanías y 3 × 5 = 15 lápices."
     }
   ],
   "bridge": {
     "before": {
-      "en": "You may remember these as turn-around facts, like 6 + 9 is the same as 9 + 6.",
-      "es": "Tal vez los recuerdan como datos al revés, como que 6 + 9 es lo mismo que 9 + 6."
+      "en": "You already know how to break apart multiplication, like 4 × 13 = 4 × 10 + 4 × 3.",
+      "es": "Ya saben separar una multiplicación, como 4 × 13 = 4 × 10 + 4 × 3."
     },
     "class": {
-      "en": "In class we name the rules. The Commutative Property changes the order. 5 + 3 + 2 = 10. The Associative Property changes the grouping. (3 + 5) + 2 = 3 + (5 + 2) = 10.",
-      "es": "En clase les ponemos nombre a las reglas. La propiedad conmutativa cambia el orden. 5 + 3 + 2 = 10. La propiedad asociativa cambia la agrupación. (3 + 5) + 2 = 3 + (5 + 2) = 10."
+      "en": "In class we use that same distributive property with variables, then combine like terms: 4(x + 3) + 2x = 4x + 12 + 2x = 6x + 12.",
+      "es": "En clase usamos esa misma propiedad distributiva con variables y luego combinamos términos semejantes: 4(x + 3) + 2x = 4x + 12 + 2x = 6x + 12."
     },
     "why": {
-      "en": "Adding the same musicians in any order or any groups still counts the same band. So the total stays 10. These rules work for adding and multiplying. They do not work for subtracting or dividing.",
-      "es": "Sumar a los mismos músicos en cualquier orden o grupo cuenta la misma banda. Así que el total sigue siendo 10. Estas reglas sirven al sumar y multiplicar. No sirven al restar ni dividir."
+      "en": "Every kit has x bars and 3 apples, so 4 kits give 4x bars and 12 apples. Adding 2x more bars makes 6x bars and 12 apples, so 4(x + 3) + 2x and 6x + 12 always have the same value.",
+      "es": "Cada paquete tiene x barras y 3 manzanas, así que 4 paquetes dan 4x barras y 12 manzanas. Sumar 2x barras más da 6x barras y 12 manzanas, por eso 4(x + 3) + 2x y 6x + 12 siempre tienen el mismo valor."
     }
   },
   "v3": {
     "version": 1,
     "kind": "math",
-    "topicKey": "properties-reorder-regroup-add-multiply",
+    "topicKey": "distributive-property-like-terms",
     "standardPlain": {
-      "en": "Use the order property. Use the grouping property. Use the identity property. Each one gives you an equal expression.",
-      "es": "Usar la propiedad del orden. Usar la propiedad de la agrupación. Usar la propiedad de la identidad. Cada una da una expresión igual."
+      "en": "Use the distributive property and combine like terms to write equivalent algebraic expressions.",
+      "es": "Usa la propiedad distributiva y combina términos semejantes para escribir expresiones algebraicas equivalentes."
     },
     "hook": {
-      "style": "scoreboard",
-      "en": "A rec-center band has 3 guitarists, 5 drummers and 2 keyboard players. Ana counts 3 + 5 + 2. Ben counts 5 + 3 + 2. Will they get the same total?",
-      "es": "Una banda del centro recreativo tiene 3 guitarristas, 5 bateristas y 2 tecladistas. Ana cuenta 3 + 5 + 2. Ben cuenta 5 + 3 + 2. ¿Obtendrán el mismo total?",
+      "style": "receipt",
+      "en": "Maya packs 4 snack kits, each with x granola bars and 3 apples, plus 2x extra bars on the side. Can she rewrite 4(x + 3) + 2x as a simpler equivalent expression?",
+      "es": "Maya arma 4 paquetes de merienda, cada uno con x barras de granola y 3 manzanas, más 2x barras extra aparte. ¿Puede reescribir 4(x + 3) + 2x como una expresión equivalente más simple?",
       "guess": {
-        "en": "Guess first: will Ana and Ben match? Is the band more or less than 8 people?",
-        "es": "Primero adivina: ¿Ana y Ben coincidirán? ¿La banda tiene más o menos de 8 personas?"
+        "en": "Guess first: how many apples are in all 4 kits? Is it 3 or 12?",
+        "es": "Primero adivina: ¿cuántas manzanas hay en los 4 paquetes en total? ¿Son 3 o 12?"
       },
       "reveal": {
-        "en": "They match! Both get 10. Changing the order or the groups when you add never changes the total. Try (3 + 5) + 2 and 3 + (5 + 2).",
-        "es": "¡Coinciden! Los dos obtienen 10. Cambiar el orden o los grupos al sumar nunca cambia el total. Prueba (3 + 5) + 2 y 3 + (5 + 2)."
+        "en": "There are 12 apples (4 × 3) and 6x granola bars (4x + 2x), so 4(x + 3) + 2x simplifies to 6x + 12.",
+        "es": "Hay 12 manzanas (4 × 3) y 6x barras de granola (4x + 2x), así que 4(x + 3) + 2x se simplifica a 6x + 12."
       }
     },
     "classModel": {
       "name": {
-        "en": "the order and grouping rules",
-        "es": "las reglas de orden y agrupación"
+        "en": "the distributive property and combining like terms",
+        "es": "la propiedad distributiva y combinar términos semejantes"
       }
     },
     "model": {
-      "kind": "barplot",
+      "kind": "ratiotable",
       "data": {
-        "categories": [
+        "headers": [
           {
-            "label": {
-              "en": "Guitarists",
-              "es": "Guitarristas"
-            },
-            "value": 3
+            "en": "Before simplifying: 4(x + 3) + 2x",
+            "es": "Antes de simplificar: 4(x + 3) + 2x"
           },
           {
-            "label": {
-              "en": "Drummers",
-              "es": "Bateristas"
-            },
-            "value": 5
-          },
-          {
-            "label": {
-              "en": "Keyboard players",
-              "es": "Tecladistas"
-            },
-            "value": 2
+            "en": "After simplifying: 6x + 12",
+            "es": "Después de simplificar: 6x + 12"
           }
         ],
-        "unit": {
-          "en": "people in the band",
-          "es": "personas en la banda"
-        }
+        "rows": [
+          [
+            "x = 2: 24",
+            "x = 2: 24"
+          ],
+          [
+            "x = 5: 42",
+            "x = 5: 42"
+          ],
+          [
+            "x = 10: 72",
+            "x = 10: 72"
+          ]
+        ]
       },
       "alt": {
-        "en": "A bar graph of the band: 3 guitarists, 5 drummers and 2 keyboard players. The bars add up to 10 people, in any order you count them.",
-        "es": "Una gráfica de barras de la banda: 3 guitarristas, 5 bateristas y 2 tecladistas. Las barras suman 10 personas, en cualquier orden que las cuenten."
+        "en": "A two-column table comparing 4(x + 3) + 2x and 6x + 12. When x = 2 both equal 24, when x = 5 both equal 42, and when x = 10 both equal 72.",
+        "es": "Una tabla de dos columnas que compara 4(x + 3) + 2x y 6x + 12. Cuando x = 2 ambas valen 24, cuando x = 5 ambas valen 42 y cuando x = 10 ambas valen 72."
       }
     },
     "transfer": {
       "stem": {
-        "en": "Each tray holds 5 cups. A table has 8 trays. There are 2 tables. How many cups are there in all?",
-        "es": "Cada bandeja tiene 5 vasos. Una mesa tiene 8 bandejas. Hay 2 mesas. ¿Cuántos vasos hay en total?"
+        "en": "A coach orders 4 gear bags, each with x water bottles and 3 towels, plus 2x extra water bottles. If x = 5, how many total items are there?",
+        "es": "Un entrenador pide 4 bolsas de equipo, cada una con x botellas de agua y 3 toallas, más 2x botellas de agua extra. Si x = 5, ¿cuántos artículos hay en total?"
       },
       "choices": [
         {
-          "en": "80 cups",
-          "es": "80 vasos",
+          "en": "42 items",
+          "es": "42 artículos",
           "correct": true,
           "misconception": null
         },
         {
-          "en": "15 cups",
-          "es": "15 vasos",
+          "en": "33 items",
+          "es": "33 artículos",
           "correct": false,
-          "misconception": "added-instead-of-multiplied"
+          "misconception": "forgot-to-distribute-second-term"
         },
         {
-          "en": "40 cups",
-          "es": "40 vasos",
+          "en": "90 items",
+          "es": "90 artículos",
           "correct": false,
-          "misconception": "left-out-a-factor"
+          "misconception": "combined-unlike-terms"
         }
       ],
       "reasoning": {
-        "en": "Multiplying can be reordered and regrouped. (5 × 2) × 8 = 10 × 8 = 80.",
-        "es": "Multiplicar se puede reordenar y reagrupar. (5 × 2) × 8 = 10 × 8 = 80."
+        "en": "4(x + 3) + 2x simplifies to 6x + 12. When x = 5, 6(5) + 12 = 30 + 12 = 42 items.",
+        "es": "4(x + 3) + 2x se simplifica a 6x + 12. Cuando x = 5, 6(5) + 12 = 30 + 12 = 42 artículos."
       },
       "calc": {
-        "expr": "5 * 8 * 2",
-        "value": 80
+        "expr": "4 * (5 + 3) + 2 * 5",
+        "value": 42
       }
     },
     "glitch": null,
@@ -521,22 +583,22 @@
       {
         "from": "6-7",
         "q": {
-          "en": "Which number is a multiple of 7?",
-          "es": "¿Cuál número es un múltiplo de 7?"
+          "en": "What is the greatest common factor (GCF) of 12 and 18?",
+          "es": "¿Cuál es el máximo común divisor (MCD) de 12 y 18?"
         },
         "options": [
-          "27",
-          "21",
-          "17"
+          "3",
+          "6",
+          "9"
         ],
         "correctIdx": 1,
         "exp": {
-          "en": "7 × 3 = 21, so 21 is a multiple of 7.",
-          "es": "7 × 3 = 21, así que 21 es un múltiplo de 7."
+          "en": "The factors of 12 are 1, 2, 3, 4, 6, 12 and the factors of 18 are 1, 2, 3, 6, 9, 18. The greatest shared factor is 6.",
+          "es": "Los factores de 12 son 1, 2, 3, 4, 6, 12 y los de 18 son 1, 2, 3, 6, 9, 18. El mayor factor común es 6."
         },
         "calc": {
-          "expr": "7 * 3",
-          "value": 21
+          "expr": "18 - 12",
+          "value": 6
         }
       },
       {
@@ -562,127 +624,127 @@
       }
     ],
     "kitchenTable": {
-      "en": "Line up 3 forks, 5 spoons and 2 cups. Count them 3 + 5 + 2. Now start with the spoons. Does the total change? Then try 5 − 2 and 2 − 5 with spoons and cups. Which order works?",
-      "es": "Pongan en fila 3 tenedores, 5 cucharas y 2 vasos. Cuéntenlos 3 + 5 + 2. Ahora empiecen con las cucharas. ¿Cambia el total? Después prueben 5 − 2 y 2 − 5 con cucharas y vasos. ¿Qué orden funciona?"
+      "en": "Make 3 snack plates. On each plate put the same mystery stack of crackers (call it x) and 4 grapes, then set 2 more stacks of crackers on the table. Write 3(x + 4) + 2x, expand to 3x + 12 + 2x, and combine like terms to see 5x + 12.",
+      "es": "Preparen 3 platos de merienda. En cada plato pongan la misma pila misteriosa de galletas (llámenla x) y 4 uvas, y pongan 2 pilas más de galletas en la mesa. Escriban 3(x + 4) + 2x, desarrollen a 3x + 12 + 2x y combinen términos semejantes para ver 5x + 12."
     },
     "vocab": [
       {
-        "term": "Commutative Property",
+        "term": "Distributive Property",
         "example": {
-          "en": "5 + 3 + 2 = 3 + 5 + 2. You can count the drummers first.",
-          "es": "5 + 3 + 2 = 3 + 5 + 2. Se pueden contar primero los bateristas."
+          "en": "4(x + 3) = 4x + 12. The 4 multiplies both x and 3.",
+          "es": "4(x + 3) = 4x + 12. El 4 multiplica tanto a x como a 3."
         },
         "nonExample": {
-          "en": "10 − 3 is not 3 − 10. Order moves freely only when you add or multiply.",
-          "es": "10 − 3 no es igual a 3 − 10. El orden cambia libremente solo al sumar o multiplicar."
+          "en": "4(x + 3) is not 4x + 3. Leaving out 4 × 3 breaks the rule.",
+          "es": "4(x + 3) no es 4x + 3. Omitir 4 × 3 rompe la regla."
         },
         "frame": {
-          "en": "I changed the order from ___ to ___, and the total is still ___.",
-          "es": "Cambié el orden de ___ a ___, y el total sigue siendo ___."
-        }
-      },
-      {
-        "term": "Associative Property",
-        "example": {
-          "en": "(3 + 5) + 2 = 3 + (5 + 2). Both groupings make 10.",
-          "es": "(3 + 5) + 2 = 3 + (5 + 2). Las dos agrupaciones dan 10."
-        },
-        "nonExample": {
-          "en": "(12 − 5) − 2 is not 12 − (5 − 2). Regrouping fails when you subtract.",
-          "es": "(12 − 5) − 2 no es igual a 12 − (5 − 2). Reagrupar falla al restar."
-        },
-        "frame": {
-          "en": "I grouped ___ and ___ first, and the total is still ___.",
-          "es": "Agrupé primero ___ y ___, y el total sigue siendo ___."
-        }
-      },
-      {
-        "term": "Identity Property",
-        "example": {
-          "en": "10 + 0 = 10. Adding zero keeps the band the same size.",
-          "es": "10 + 0 = 10. Sumar cero deja la banda del mismo tamaño."
-        },
-        "nonExample": {
-          "en": "10 + 1 is not 10. Only adding 0 keeps the number the same.",
-          "es": "10 + 1 no es 10. Solo sumar 0 deja el número igual."
-        },
-        "frame": {
-          "en": "___ + 0 = ___ because adding zero changes nothing.",
-          "es": "___ + 0 = ___ porque sumar cero no cambia nada."
+          "en": "When I distribute ___ across (___ + ___), I get ___ + ___.",
+          "es": "Cuando distribuyo ___ sobre (___ + ___), obtengo ___ + ___."
         }
       },
       {
         "term": "Equivalent expressions",
         "example": {
-          "en": "3 + 5 + 2 and 5 + 3 + 2 are equivalent. Both equal 10.",
-          "es": "3 + 5 + 2 y 5 + 3 + 2 son equivalentes. Las dos valen 10."
+          "en": "4(x + 3) + 2x and 6x + 12 are equivalent. Both give 24 when x = 2.",
+          "es": "4(x + 3) + 2x y 6x + 12 son equivalentes. Ambas dan 24 cuando x = 2."
         },
         "nonExample": {
-          "en": "3 + 5 + 2 and 3 + 5 − 2 are not equivalent. One is 10 and one is 6.",
-          "es": "3 + 5 + 2 y 3 + 5 − 2 no son equivalentes. Una vale 10 y la otra 6."
+          "en": "6x + 12 and 18x are not equivalent. When x = 2, one is 24 and the other is 36.",
+          "es": "6x + 12 y 18x no son equivalentes. Cuando x = 2, una vale 24 y la otra vale 36."
         },
         "frame": {
-          "en": "___ and ___ are equivalent because both equal ___.",
-          "es": "___ y ___ son equivalentes porque las dos valen ___."
+          "en": "___ and ___ are equivalent because they have the same value when x = ___.",
+          "es": "___ y ___ son equivalentes porque tienen el mismo valor cuando x = ___."
+        }
+      },
+      {
+        "term": "Expand",
+        "example": {
+          "en": "Expand 3(y + 5) to write it without parentheses as 3y + 15.",
+          "es": "Desarrolla 3(y + 5) para escribirla sin paréntesis como 3y + 15."
+        },
+        "nonExample": {
+          "en": "Writing 3(y + 5) as 3 + y + 5 is not expanding because it drops the multiplication.",
+          "es": "Escribir 3(y + 5) como 3 + y + 5 no es desarrollar porque quita la multiplicación."
+        },
+        "frame": {
+          "en": "To expand ___, I multiply the outside factor by each term to get ___.",
+          "es": "Para desarrollar ___, multiplico el factor de afuera por cada término y obtengo ___."
+        }
+      },
+      {
+        "term": "Factor an expression",
+        "example": {
+          "en": "Factor 6x + 12 by pulling out the common factor 6 to write 6(x + 2).",
+          "es": "Factoriza 6x + 12 sacando el factor común 6 para escribir 6(x + 2)."
+        },
+        "nonExample": {
+          "en": "Writing 6x + 12 as 6(x + 12) is wrong because 6 × 12 is 72, not 12.",
+          "es": "Escribir 6x + 12 como 6(x + 12) está mal porque 6 × 12 es 72, no 12."
+        },
+        "frame": {
+          "en": "I factored ___ by pulling out ___ to write ___.",
+          "es": "Factoricé ___ sacando ___ para escribir ___."
         }
       }
     ],
     "confused": [
       {
         "wrong": {
-          "en": "The band has 10 people and 3 leave. 10 − 3 and 3 − 10 are the same, so order never matters.",
-          "es": "La banda tiene 10 personas y se van 3. 10 − 3 y 3 − 10 son iguales, así que el orden nunca importa."
+          "en": "3(x + 5) equals 3x + 5, so when x = 2 it is 11.",
+          "es": "3(x + 5) es igual a 3x + 5, así que cuando x = 2 vale 11."
         },
         "coach": {
-          "en": "If 10 people are in the band and 3 leave, which subtraction tells the story?",
-          "es": "Si hay 10 personas en la banda y se van 3, ¿cuál resta cuenta la historia?"
+          "en": "Look inside the parentheses: if there are 3 equal groups of (x + 5), how many times does the 5 get multiplied?",
+          "es": "Mira dentro del paréntesis: si hay 3 grupos iguales de (x + 5), ¿cuántas veces se multiplica el 5?"
         },
         "why": {
-          "en": "Order moves freely only when you add or multiply. 10 − 3 = 7, but 3 − 10 is not 7.",
-          "es": "El orden cambia libremente solo al sumar o multiplicar. 10 − 3 = 7, pero 3 − 10 no es 7."
+          "en": "The 3 multiplies BOTH x and 5, so 3(x + 5) = 3x + 15. When x = 2, 3(2 + 5) = 3(7) = 21.",
+          "es": "El 3 multiplica TANTO a x como a 5, así que 3(x + 5) = 3x + 15. Cuando x = 2, 3(2 + 5) = 3(7) = 21."
         },
-        "misconception": "order-swapped-in-subtraction",
+        "misconception": "forgot-to-distribute-second-term",
         "calc": {
-          "expr": "10 - 3",
-          "value": 7
+          "expr": "3 * (2 + 5)",
+          "value": 21
         }
       },
       {
         "wrong": {
-          "en": "(3 + 5) + 2 and 3 + (5 + 2) must be different, because the parentheses moved.",
-          "es": "(3 + 5) + 2 y 3 + (5 + 2) deben ser distintos, porque los paréntesis se movieron."
+          "en": "4x + 3 simplifies to 7x, so when x = 2 it equals 14.",
+          "es": "4x + 3 se simplifica a 7x, así que cuando x = 2 vale 14."
         },
         "coach": {
-          "en": "Work out each side. Do the two totals match?",
-          "es": "Resuelvan cada lado. ¿Los dos totales coinciden?"
+          "en": "Does the 3 have an x with it, or is it a plain number?",
+          "es": "¿El 3 tiene una x o es un número solo?"
         },
         "why": {
-          "en": "Moving parentheses changes which pair you add first, not the total. (3 + 5) + 2 = 8 + 2 = 10, and 3 + (5 + 2) = 3 + 7 = 10.",
-          "es": "Mover los paréntesis cambia cuál par se suma primero, no el total. (3 + 5) + 2 = 8 + 2 = 10, y 3 + (5 + 2) = 3 + 7 = 10."
+          "en": "4x and 3 are NOT like terms, so they cannot be combined. When x = 2, 4(2) + 3 = 8 + 3 = 11, not 14.",
+          "es": "4x y 3 NO son términos semejantes, así que no se pueden combinar. Cuando x = 2, 4(2) + 3 = 8 + 3 = 11, no 14."
         },
-        "misconception": "grouping-changes-the-total",
+        "misconception": "combined-unlike-terms",
         "calc": {
-          "expr": "3 + (5 + 2)",
-          "value": 10
+          "expr": "4 * 2 + 3",
+          "value": 11
         }
       },
       {
         "wrong": {
-          "en": "The band adds 0 more drummers, and 10 + 0 = 0, because adding zero makes it zero.",
-          "es": "La banda suma 0 bateristas más, y 10 + 0 = 0, porque sumar cero lo vuelve cero."
+          "en": "5x + x stays 5x because there is no number in front of the second x, so when x = 3 it is 15.",
+          "es": "5x + x sigue siendo 5x porque no hay ningún número delante de la segunda x, así que cuando x = 3 vale 15."
         },
         "coach": {
-          "en": "If nobody new joins the band, do the people already there leave?",
-          "es": "Si nadie nuevo se une a la banda, ¿se van las personas que ya estaban?"
+          "en": "If you have 5 boxes of x and add 1 more box of x, how many boxes of x do you have now?",
+          "es": "Si tienes 5 cajas de x y agregas 1 caja más de x, ¿cuántas cajas de x tienes ahora?"
         },
         "why": {
-          "en": "Adding 0 changes nothing, so 10 + 0 = 10. That is the Identity Property. Multiplying by 0 is the one that gives 0.",
-          "es": "Sumar 0 no cambia nada, así que 10 + 0 = 10. Esa es la propiedad de identidad. Multiplicar por 0 es lo que da 0."
+          "en": "A plain x means 1x, so 5x + 1x = 6x. When x = 3, 6 × 3 = 18.",
+          "es": "Una x sola significa 1x, así que 5x + 1x = 6x. Cuando x = 3, 6 × 3 = 18."
         },
-        "misconception": "zero-erases-the-number",
+        "misconception": "missed-implicit-coefficient-one",
         "calc": {
-          "expr": "10 + 0",
-          "value": 10
+          "expr": "5 * 3 + 3",
+          "value": 18
         }
       }
     ]

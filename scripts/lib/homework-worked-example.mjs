@@ -33,7 +33,10 @@ export function belongsToLesson(config, title, lines) {
  * Null when the lesson authored none.
  */
 export function workedExampleFor(config, problems = []) {
-  const iDo = config.launch?.conceptIntro?.iDo || config.explore?.conceptIntro?.iDo;
+  const iDo =
+    config.familyNotes?.workedExample ||
+    config.launch?.conceptIntro?.iDo ||
+    config.explore?.conceptIntro?.iDo;
   if (!iDo || !Array.isArray(iDo.lines) || iDo.lines.length === 0) return null;
   const lines = iDo.lines.map(String);
   const squash = (t) =>

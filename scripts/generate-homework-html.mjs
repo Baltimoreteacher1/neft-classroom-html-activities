@@ -1293,6 +1293,12 @@ function selectLessonInteractiveModel(config) {
  *  or review page the same field holds a numbered instruction or a test
  *  prompt, which is not a scene. */
 function sceneOf(lessonId, config) {
+  if (config.familyNotes?.scene?.en) {
+    return {
+      en: config.familyNotes.scene.en,
+      es: config.familyNotes.scene.es || config.familyNotes.scene.en,
+    };
+  }
   if (!/^\d+-\d+$/.test(lessonId)) return null;
   const iDo = config.launch?.conceptIntro?.iDo;
   const en = iDo?.lines?.[0];
@@ -1313,7 +1319,16 @@ function generateHtml(lessonId, config, vocabDataUrl = "", vocabPanelUrl = "") {
      rest of the parent-facing content, in the sidecar, because the part2
      configs are generated and carry a "do not hand-edit" banner. */
   const title = config.familyNotes?.sessionTitle || config.title || "Lesson Practice";
-  const vocab = withPlainDefinitions(config.vocabulary || [], lessonId);
+  const rawVocab = withPlainDefinitions(config.vocabulary || [], lessonId);
+  const vocab =
+    config.familyNotes?.prioritizeV3Vocab && Array.isArray(config.familyNotes?.v3?.vocab)
+      ? [
+          ...config.familyNotes.v3.vocab
+            .map((v) => rawVocab.find((t) => t.term === v.term))
+            .filter(Boolean),
+          ...rawVocab.filter((t) => !config.familyNotes.v3.vocab.some((v) => v.term === t.term)),
+        ]
+      : rawVocab;
   const vocabGlossary = buildVocabGlossary(vocab, lessonId);
   // Serialize for an inline <script>; escape "<" so authored text can never
   // break out with a literal "</script>".

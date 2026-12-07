@@ -12,7 +12,7 @@ export { renderLivingPrintBlock } from "./homework-living-print.mjs";
  * page language changes (progress is kept, so it reopens on the same scene).
  */
 export function renderLivingScene(config) {
-  const living = config?.launch?.conceptIntro?.livingScene;
+  const living = config?.familyNotes?.livingScene || config?.launch?.conceptIntro?.livingScene;
   if (!living || living.kind !== "living-scene") return "";
   const host = interactiveVisualHost(
     { ...living, lessonId: `family-${config.lessonId || config.id || ""}` },

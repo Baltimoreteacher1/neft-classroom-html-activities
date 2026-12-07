@@ -3,98 +3,30 @@
   "skills": [
     {
       "name": {
-        "en": "Adding 0 and multiplying by 1",
-        "es": "Sumar 0 y multiplicar por 1"
+        "en": "Break apart a number to multiply",
+        "es": "Separar un número para multiplicar"
       },
       "why": {
-        "en": "Tonight's identity property is built on these facts: adding 0 or multiplying by 1 keeps a number the same.",
-        "es": "La propiedad de identidad de hoy se basa en esto: sumar 0 o multiplicar por 1 no cambia el número."
+        "en": "Tonight's distributive property uses the same move with variables: multiply the outside number by every part inside.",
+        "es": "La propiedad distributiva de hoy usa el mismo paso con variables: multiplicar el número de afuera por cada parte de adentro."
       },
       "steps": [
         {
-          "en": "Any number plus 0 is that same number.",
-          "es": "Cualquier número más 0 da el mismo número."
+          "en": "Split the inside number into two friendly parts: 4 × 13 = 4 × (10 + 3).",
+          "es": "Separa el número de adentro en dos partes fáciles: 4 × 13 = 4 × (10 + 3)."
         },
         {
-          "en": "Any number times 1 is that same number.",
-          "es": "Cualquier número por 1 da el mismo número."
+          "en": "Multiply the outside number by BOTH parts: 4 × 10 = 40 and 4 × 3 = 12.",
+          "es": "Multiplica el número de afuera por las DOS partes: 4 × 10 = 40 y 4 × 3 = 12."
         },
         {
-          "en": "Careful: a number times 0 is 0.",
-          "es": "Cuidado: un número por 0 da 0."
+          "en": "Add the two products together: 40 + 12 = 52.",
+          "es": "Suma los dos productos: 40 + 12 = 52."
         }
       ],
       "example": {
-        "en": "8 + 0 = 8 and 9 × 1 = 9, but 9 × 0 = 0.",
-        "es": "8 + 0 = 8 y 9 × 1 = 9, pero 9 × 0 = 0."
-      },
-      "model": {
-        "kind": "grid",
-        "data": {
-          "rows": 1,
-          "cols": 9,
-          "filled": 9,
-          "groupSize": 10,
-          "label": "9 × 1 = 9"
-        },
-        "alt": {
-          "en": "One row of 9 squares. One group of 9 is still 9.",
-          "es": "Una fila de 9 cuadros. Un grupo de 9 sigue siendo 9."
-        }
-      },
-      "check": {
-        "q": {
-          "en": "What is 18 × 1?",
-          "es": "¿Cuánto es 18 × 1?"
-        },
-        "options": [
-          "19",
-          "0",
-          "18"
-        ],
-        "correctIdx": 2,
-        "calc": {
-          "expr": "18 × 1",
-          "value": "18"
-        },
-        "feedback": [
-          {
-            "en": "19 adds 1. Times 1 means one group of 18, which is 18.",
-            "es": "19 suma 1. Por 1 significa un grupo de 18, o sea 18."
-          },
-          {
-            "en": "0 is the rule for times 0. Times 1 keeps the number: 18.",
-            "es": "0 es la regla de multiplicar por 0. Por 1 deja el número igual: 18."
-          },
-          {
-            "en": "Yes. Multiplying by 1 keeps 18 the same.",
-            "es": "Sí. Multiplicar por 1 deja el 18 igual."
-          }
-        ]
-      }
-    },
-    {
-      "name": {
-        "en": "Group numbers in a friendly order",
-        "es": "Agrupar números en un orden fácil"
-      },
-      "why": {
-        "en": "Tonight's commutative and associative properties let you reorder and regroup to make the math easier.",
-        "es": "Las propiedades conmutativa y asociativa de hoy te dejan cambiar el orden y agrupar para facilitar las cuentas."
-      },
-      "steps": [
-        {
-          "en": "When you only add, or only multiply, you can change the order.",
-          "es": "Si solo sumas, o solo multiplicas, puedes cambiar el orden."
-        },
-        {
-          "en": "Look for pairs that make 10 or 100, and do them first.",
-          "es": "Busca pares que den 10 o 100 y hazlos primero."
-        }
-      ],
-      "example": {
-        "en": "25 × 3 × 4: do 25 × 4 = 100 first, then 100 × 3 = 300.",
-        "es": "25 × 3 × 4: haz primero 25 × 4 = 100, y luego 100 × 3 = 300."
+        "en": "Distribute 4: 4(10 + 3) = 4 × 10 + 4 × 3 = 40 + 12 = 52.",
+        "es": "Distribuye el 4: 4(10 + 3) = 4 × 10 + 4 × 3 = 40 + 12 = 52."
       },
       "model": {
         "kind": "order",
@@ -102,50 +34,127 @@
           "steps": [
             {
               "rule": "start",
-              "expr": "(25 × 4) × 3"
-            },
-            {
-              "rule": "P",
-              "expr": "100 × 3"
+              "expr": "4 × (10 + 3)"
             },
             {
               "rule": "MD",
-              "expr": "300"
+              "expr": "4 × 10 + 4 × 3"
+            },
+            {
+              "rule": "AS",
+              "expr": "40 + 12 = 52"
             }
           ]
         },
         "alt": {
-          "en": "The friendly pair 25 × 4 is grouped first and makes 100. Then 100 × 3 = 300.",
-          "es": "El par fácil 25 × 4 se agrupa primero y da 100. Luego 100 × 3 = 300."
+          "en": "4 multiplies both 10 and 3: 4 × 10 = 40 and 4 × 3 = 12, then 40 + 12 = 52.",
+          "es": "El 4 multiplica tanto a 10 como a 3: 4 × 10 = 40 y 4 × 3 = 12, luego 40 + 12 = 52."
         }
       },
       "check": {
         "q": {
-          "en": "Use a friendly order: 25 × 7 × 4. What is the product?",
-          "es": "Usa un orden fácil: 25 × 7 × 4. ¿Cuál es el producto?"
+          "en": "Use the distributive property: what is 3 × (10 + 4)?",
+          "es": "Usa la propiedad distributiva: ¿cuánto es 3 × (10 + 4)?"
         },
         "options": [
-          "175",
-          "700",
-          "36"
+          "34",
+          "42",
+          "17"
         ],
         "correctIdx": 1,
         "calc": {
-          "expr": "25 × 7 × 4",
-          "value": "700"
+          "expr": "3 × (10 + 4)",
+          "value": "42"
         },
         "feedback": [
           {
-            "en": "175 is only 25 × 7. Multiply by the 4 too: 25 × 4 = 100, then 100 × 7.",
-            "es": "175 es solo 25 × 7. Multiplica también por 4: 25 × 4 = 100 y luego 100 × 7."
+            "en": "34 only multiplied 3 × 10 and left the 4 alone. Multiply 3 × 4 = 12 too: 30 + 12 = 42.",
+            "es": "34 solo multiplicó 3 × 10 y dejó el 4 solo. Multiplica también 3 × 4 = 12: 30 + 12 = 42."
           },
           {
-            "en": "Yes. 25 × 4 = 100, and 100 × 7 = 700.",
-            "es": "Sí. 25 × 4 = 100, y 100 × 7 = 700."
+            "en": "Yes. 3 × 10 = 30 and 3 × 4 = 12, so 30 + 12 = 42.",
+            "es": "Sí. 3 × 10 = 30 y 3 × 4 = 12, así que 30 + 12 = 42."
           },
           {
-            "en": "36 adds 25 + 7 + 4. The × signs mean multiply.",
-            "es": "36 suma 25 + 7 + 4. Los signos × piden multiplicar."
+            "en": "17 adds 3 + 10 + 4. Multiply 3 by each number inside the parentheses.",
+            "es": "17 suma 3 + 10 + 4. Multiplica el 3 por cada número dentro del paréntesis."
+          }
+        ]
+      }
+    },
+    {
+      "name": {
+        "en": "Evaluate a variable expression",
+        "es": "Evaluar una expresión con variable"
+      },
+      "why": {
+        "en": "Plugging in a number for x lets you check whether two algebraic expressions are truly equivalent.",
+        "es": "Sustituir un número por x te deja comprobar si dos expresiones algebraicas son realmente equivalentes."
+      },
+      "steps": [
+        {
+          "en": "Replace the variable with the given number: in 5x + 2, replace x with 3 to get 5(3) + 2.",
+          "es": "Reemplaza la variable por el número dado: en 5x + 2, reemplaza x por 3 para obtener 5(3) + 2."
+        },
+        {
+          "en": "Multiply first, then add: 5 × 3 = 15, then 15 + 2 = 17.",
+          "es": "Multiplica primero y luego suma: 5 × 3 = 15, luego 15 + 2 = 17."
+        }
+      ],
+      "example": {
+        "en": "When x = 3, 5x + 2 = 5(3) + 2 = 15 + 2 = 17.",
+        "es": "Cuando x = 3, 5x + 2 = 5(3) + 2 = 15 + 2 = 17."
+      },
+      "model": {
+        "kind": "order",
+        "data": {
+          "steps": [
+            {
+              "rule": "start",
+              "expr": "5(3) + 2"
+            },
+            {
+              "rule": "MD",
+              "expr": "15 + 2"
+            },
+            {
+              "rule": "AS",
+              "expr": "17"
+            }
+          ]
+        },
+        "alt": {
+          "en": "Substitute 3 for x in 5x + 2: multiply 5 × 3 = 15, then add 2 to get 17.",
+          "es": "Sustituye 3 por x en 5x + 2: multiplica 5 × 3 = 15, luego suma 2 para obtener 17."
+        }
+      },
+      "check": {
+        "q": {
+          "en": "What is the value of 4x + 5 when x = 3?",
+          "es": "¿Cuál es el valor de 4x + 5 cuando x = 3?"
+        },
+        "options": [
+          "12",
+          "17",
+          "27"
+        ],
+        "correctIdx": 1,
+        "calc": {
+          "expr": "4 × 3 + 5",
+          "value": "17"
+        },
+        "feedback": [
+          {
+            "en": "12 is only 4 × 3. Remember to add the + 5 at the end.",
+            "es": "12 es solo 4 × 3. Recuerda sumar el + 5 al final."
+          },
+          {
+            "en": "Yes. 4 × 3 = 12, and 12 + 5 = 17.",
+            "es": "Sí. 4 × 3 = 12, y 12 + 5 = 17."
+          },
+          {
+            "en": "27 comes from 9 × 3. Do not combine 4x and 5 before multiplying.",
+            "es": "27 sale de 9 × 3. No combines 4x y 5 antes de multiplicar."
           }
         ]
       }
