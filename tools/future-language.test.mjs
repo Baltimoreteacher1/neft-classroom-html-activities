@@ -3,14 +3,28 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-import { evaluateResponse, evaluateTransfer, runSimulationModel } from "../access-practice-lab/src/future-language/action-engine.js";
-import { ALL_MISSIONS, INVALID_MISSIONS, missionById, missionsForBand, missionsForBandAndSystem } from "../access-practice-lab/src/future-language/catalog.js";
-import { GRADE_BANDS, SYSTEM_IDS, validateMission } from "../access-practice-lab/src/future-language/schema.js";
+import {
+  evaluateResponse,
+  evaluateTransfer,
+  runSimulationModel,
+} from "../access-practice-lab/src/future-language/action-engine.js";
+import {
+  ALL_MISSIONS,
+  INVALID_MISSIONS,
+  missionById,
+  missionsForBand,
+  missionsForBandAndSystem,
+} from "../access-practice-lab/src/future-language/catalog.js";
+import {
+  GRADE_BANDS,
+  SYSTEM_IDS,
+  validateMission,
+} from "../access-practice-lab/src/future-language/schema.js";
 import {
   buildLearnerProfile,
   loadFutureState,
-  recommendNextMission,
   recommendedSupportTier,
+  recommendNextMission,
   recordEvidence,
   saveDraft,
   saveFutureState,
@@ -52,7 +66,11 @@ test("Language-to-Action engine: partial -> character concern -> revision -> wor
   assert.equal(empty.worldState, "initial");
 
   // Partial: mentions sunlight but misses accessibility
-  const draft1 = evaluateResponse("Put the garden in the sunny south clearing because plants need sunlight.", m, { attempt: 1 });
+  const draft1 = evaluateResponse(
+    "Put the garden in the sunny south clearing because plants need sunlight.",
+    m,
+    { attempt: 1 },
+  );
   assert.equal(draft1.worldState, "partial");
   assert.equal(draft1.characterMood, "clarifying");
   assert.ok(draft1.actions.triggeredActions.some((a) => a.id === "sunlight"));
@@ -70,7 +88,10 @@ test("Language-to-Action engine: partial -> character concern -> revision -> wor
   assert.ok(draft2.contentScore >= 90);
 
   // Unfamiliar transfer task
-  const tr = evaluateTransfer("Put the reading bench under the quiet tree with a paved path because students can read peacefully.", m);
+  const tr = evaluateTransfer(
+    "Put the reading bench under the quiet tree with a paved path because students can read peacefully.",
+    m,
+  );
   assert.equal(tr.passed, true);
 });
 
@@ -83,7 +104,10 @@ test("dual-axis feedback catches grammatically clean scientific misconceptions",
   );
   assert.equal(bad.status, "needs-content-repair");
   assert.equal(bad.worldState, "misconception");
-  assert.ok(bad.contentScore <= 35, `Expected misconception contentScore <= 35, got ${bad.contentScore}`);
+  assert.ok(
+    bad.contentScore <= 35,
+    `Expected misconception contentScore <= 35, got ${bad.contentScore}`,
+  );
   assert.ok(bad.nextMoves[0].kind === "content-misconception");
 });
 
@@ -158,14 +182,43 @@ test("adaptive intelligence: corrupted storage recovery, unassessed skills, scaf
 
 test("Find your way is removed from homepage and placed inside Family and Teacher card destinations", () => {
   const homeSrc = fs.readFileSync(path.join(ROOT, "access-practice-lab/src/views/home.js"), "utf8");
-  const earlySrc = fs.readFileSync(path.join(ROOT, "access-practice-lab/src/views/early-hub.js"), "utf8");
-  const familySrc = fs.readFileSync(path.join(ROOT, "access-practice-lab/src/intro/family-start.js"), "utf8");
+  const earlySrc = fs.readFileSync(
+    path.join(ROOT, "access-practice-lab/src/views/early-hub.js"),
+    "utf8",
+  );
+  const familySrc = fs.readFileSync(
+    path.join(ROOT, "access-practice-lab/src/intro/family-start.js"),
+    "utf8",
+  );
   const teacherHtml = fs.readFileSync(path.join(ROOT, "access-teacher/index.html"), "utf8");
-  const classroomHtml = fs.readFileSync(path.join(ROOT, "access-teacher/classroom/index.html"), "utf8");
+  const classroomHtml = fs.readFileSync(
+    path.join(ROOT, "access-teacher/classroom/index.html"),
+    "utf8",
+  );
 
-  assert.equal(homeSrc.includes("pathfinderHostHTML"), false, "home.js should not render Find your way");
-  assert.equal(earlySrc.includes("pathfinderHostHTML"), false, "early-hub.js should not render Find your way");
-  assert.equal(familySrc.includes('kinds: ["family"]'), true, "family-start.js should render Family pathfinder");
-  assert.equal(teacherHtml.includes("data-teacher-pathfinder"), true, "access-teacher/index.html should render Teacher pathfinder");
-  assert.equal(classroomHtml.includes("data-teacher-pathfinder"), true, "access-teacher/classroom/index.html should render Teacher pathfinder");
+  assert.equal(
+    homeSrc.includes("pathfinderHostHTML"),
+    false,
+    "home.js should not render Find your way",
+  );
+  assert.equal(
+    earlySrc.includes("pathfinderHostHTML"),
+    false,
+    "early-hub.js should not render Find your way",
+  );
+  assert.equal(
+    familySrc.includes('kinds: ["family"]'),
+    true,
+    "family-start.js should render Family pathfinder",
+  );
+  assert.equal(
+    teacherHtml.includes("data-teacher-pathfinder"),
+    true,
+    "access-teacher/index.html should render Teacher pathfinder",
+  );
+  assert.equal(
+    classroomHtml.includes("data-teacher-pathfinder"),
+    true,
+    "access-teacher/classroom/index.html should render Teacher pathfinder",
+  );
 });

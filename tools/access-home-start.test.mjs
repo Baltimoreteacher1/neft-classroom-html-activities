@@ -99,23 +99,38 @@ test("student hub renders seamless 5-choice domain & games shelf for all grades 
       route: { view: "students", grades: band, pick },
     };
     const landing = dom((await students.render(baseCtx)).html);
-    assert.equal(landing.querySelectorAll("[data-student-grade-pill]").length, 5, `${pick} has 1-tap grade switcher`);
-    assert.equal(landing.querySelectorAll("[data-student-skill]").length, 5, `${pick} shows 4 domains + Games`);
+    assert.equal(
+      landing.querySelectorAll("[data-student-grade-pill]").length,
+      5,
+      `${pick} has 1-tap grade switcher`,
+    );
+    assert.equal(
+      landing.querySelectorAll("[data-student-skill]").length,
+      5,
+      `${pick} shows 4 domains + Games`,
+    );
 
     const listening = dom(
       (await students.render({ ...baseCtx, route: { ...baseCtx.route, skill: "Listening" } })).html,
     );
     assert.ok(listening.querySelector("#stuShelf"), `${pick} Listening opens immediate shelf`);
     assert.ok(
-      listening.querySelectorAll("[data-student-practice-item], [data-student-activity]").length >= 1,
+      listening.querySelectorAll("[data-student-practice-item], [data-student-activity]").length >=
+        1,
       `${pick} Listening lists direct activities`,
     );
 
     const games = dom(
       (await students.render({ ...baseCtx, route: { ...baseCtx.route, skill: "games" } })).html,
     );
-    assert.ok(games.querySelector("#stuShelf.is-games"), `${pick} Games opens immediate games shelf`);
-    assert.ok(games.querySelectorAll("[data-student-activity]").length >= 5, `${pick} lists playable games`);
+    assert.ok(
+      games.querySelector("#stuShelf.is-games"),
+      `${pick} Games opens immediate games shelf`,
+    );
+    assert.ok(
+      games.querySelectorAll("[data-student-activity]").length >= 5,
+      `${pick} lists playable games`,
+    );
   }
 });
 

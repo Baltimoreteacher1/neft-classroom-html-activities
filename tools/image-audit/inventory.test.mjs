@@ -39,7 +39,10 @@ test("resolveSrc handles absolute, relative, query strings, svg, data and extern
 });
 
 test("jsonImageRefs pairs an image key with its sibling alt and finds ancestor-relative paths", () => {
-  const tracked = new Set(["lessons/2-7/reveal-assets/launch-problem.png", "blood/art/botr/s1.webp"]);
+  const tracked = new Set([
+    "lessons/2-7/reveal-assets/launch-problem.png",
+    "blood/art/botr/s1.webp",
+  ]);
   const refs = jsonImageRefs(
     "lessons/2-7/config.json",
     {
