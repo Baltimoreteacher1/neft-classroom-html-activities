@@ -141,7 +141,7 @@ export function assignedStripHTML(I, id = "") {
   >
     <span class="stu-strip-label">
       ${icon("classroom")}
-      ${thisDone ? I.T("Done! Saved for your teacher.", "¡Listo! Guardado para tu maestro o maestra.") : I.T("From your teacher", "De tu maestro o maestra")}
+      ${thisDone ? I.T("Done!", "¡Listo!") : I.T("From your teacher", "De tu maestro o maestra")}
       <span class="stu-strip-count"
         >${I.T(`${m.doneCount} of ${m.total} done`, `${m.doneCount} de ${m.total} hechas`)}</span
       >
