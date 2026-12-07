@@ -39,12 +39,12 @@ test("resolveSrc handles absolute, relative, query strings, svg, data and extern
 });
 
 test("jsonImageRefs pairs an image key with its sibling alt and finds ancestor-relative paths", () => {
-  const tracked = new Set(["lessons/2-7/reveal-assets/p.png", "blood/art/botr/s1.webp"]);
+  const tracked = new Set(["lessons/2-7/reveal-assets/launch-problem.png", "blood/art/botr/s1.webp"]);
   const refs = jsonImageRefs(
     "lessons/2-7/config.json",
     {
       launch: {
-        problemImage: "/lessons/2-7/reveal-assets/p.png",
+        problemImage: "/lessons/2-7/reveal-assets/launch-problem.png",
         problemImageAlt: "An order form.",
       },
     },
@@ -52,7 +52,7 @@ test("jsonImageRefs pairs an image key with its sibling alt and finds ancestor-r
   );
   assert.equal(refs.length, 1);
   assert.equal(refs[0].alt, "An order form.");
-  assert.equal(refs[0].path, "lessons/2-7/reveal-assets/p.png");
+  assert.equal(refs[0].path, "lessons/2-7/reveal-assets/launch-problem.png");
   const rel = jsonImageRefs(
     "blood/art/scene-prompts.json",
     [{ image: "art/botr/s1.webp" }],
@@ -73,5 +73,5 @@ test("privacy pattern matches the credits tooling's exclusion list", () => {
     "export/c.png",
   ])
     assert.ok(PRIVACY_EXCLUDE.test(p), p);
-  assert.equal(PRIVACY_EXCLUDE.test("lessons/1-1/reveal-assets/a.png"), false);
+  assert.equal(PRIVACY_EXCLUDE.test("lessons/1-1/reveal-assets/notice-wonder.jpg"), false);
 });

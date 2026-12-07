@@ -310,6 +310,16 @@
       "file": "tools/aws-credits/packs/spanish-backtranslation-qa/spanish-backtranslation-qa.test.mjs",
       "targets": "tmpdir",
       "reason": "Writes fixture content files, output and run folders only under mkdtempSync(join(tmpdir(), ...)) roots, with a throwaway git repository inside the fixture (git environment cleared); the mocked Bedrock makes no AWS call."
+    },
+    {
+      "file": "tools/access-js-bundle.test.mjs",
+      "targets": "tmpdir",
+      "reason": "Every write lands inside a fixture dist created by makeFixtureDist (tools/lib/access-js-fixture.mjs) under the OS temp directory; the tamper tests rewrite and restore files in that copy only, and after() removes each fixture root. It never touches the real dist or the lab sources."
+    },
+    {
+      "file": "tools/access-predict-reports.test.mjs",
+      "targets": "tmpdir",
+      "reason": "Writes the generated report files only into mkdtempSync(join(tmpdir(), 'wida-reports-')); nothing is written into the repository."
     }
   ]
 }
