@@ -130,11 +130,40 @@
       `<w:r>${rpr}<w:t xml:space="preserve">${esc(text)}</w:t></w:r></w:p>`
     );
   }
+  // block: {t: 'image', data: Uint8Array (PNG), w, h (pixels), alt} -> an inline picture, at most 6.5 in wide.
+  const EMU_PER_PX = 9525;
+  const MAX_EMU = 5943600;
+  function imagePara(block, n) {
+    let cx = Math.round(block.w * EMU_PER_PX);
+    let cy = Math.round(block.h * EMU_PER_PX);
+    if (cx > MAX_EMU) {
+      cy = Math.round((cy * MAX_EMU) / cx);
+      cx = MAX_EMU;
+    }
+    const alt = esc(block.alt || "");
+    return (
+      '<w:p><w:pPr><w:spacing w:before="120" w:after="120"/></w:pPr><w:r><w:drawing>' +
+      `<wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/>` +
+      `<wp:docPr id="${n}" name="Picture ${n}" descr="${alt}"/>` +
+      '<wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>' +
+      '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic>' +
+      `<pic:nvPicPr><pic:cNvPr id="${n}" name="image${n}.png" descr="${alt}"/><pic:cNvPicPr/></pic:nvPicPr>` +
+      `<pic:blipFill><a:blip r:embed="rIdImg${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+      `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>` +
+      "</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>"
+    );
+  }
+  const PIC_NS =
+    ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"' +
+    ' xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"' +
+    ' xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"' +
+    ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
   function documentXml(blocks) {
-    const body = blocks.map(para).join("");
+    let pics = 0;
+    const body = blocks.map((b) => (b.t === "image" ? imagePara(b, ++pics) : para(b))).join("");
     return (
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +
+      `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"${pics ? PIC_NS : ""}><w:body>` +
       body +
       '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/>' +
       '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr>' +
@@ -155,18 +184,43 @@
     "</Relationships>";
 
   function buildDocx(blocks) {
-    return new Blob(
-      [
-        zipStore([
-          { name: "[Content_Types].xml", data: enc.encode(CONTENT_TYPES) },
-          { name: "_rels/.rels", data: enc.encode(RELS) },
-          { name: "word/document.xml", data: enc.encode(documentXml(blocks)) },
-        ]),
-      ],
+    const images = blocks.filter((b) => b.t === "image" && b.data && b.data.length);
+    blocks = blocks.filter((b) => b.t !== "image" || images.includes(b));
+    const files = [
       {
-        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        name: "[Content_Types].xml",
+        data: enc.encode(
+          images.length
+            ? CONTENT_TYPES.replace(
+                '<Default Extension="xml"',
+                '<Default Extension="png" ContentType="image/png"/><Default Extension="xml"',
+              )
+            : CONTENT_TYPES,
+        ),
       },
-    );
+      { name: "_rels/.rels", data: enc.encode(RELS) },
+      { name: "word/document.xml", data: enc.encode(documentXml(blocks)) },
+    ];
+    if (images.length) {
+      files.push({
+        name: "word/_rels/document.xml.rels",
+        data: enc.encode(
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+            images
+              .map(
+                (_, i) =>
+                  `<Relationship Id="rIdImg${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${i + 1}.png"/>`,
+              )
+              .join("") +
+            "</Relationships>",
+        ),
+      });
+      images.forEach((b, i) => files.push({ name: `word/media/image${i + 1}.png`, data: b.data }));
+    }
+    return new Blob([zipStore(files)], {
+      type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    });
   }
 
   // ── DOM → blocks ──
@@ -244,6 +298,10 @@
   }
 
   window.NeftDocx = {
+    /** Exports explicit blocks (title/h1/h2/h3/p/bullet text, or image {data, w, h, alt}) as a .docx download. */
+    exportBlocks(blocks, filename) {
+      download(buildDocx(blocks), sanitize(filename || document.title) + ".docx");
+    },
     exportPage(filename) {
       const blocks = extractBlocks();
       if (!blocks.length) {

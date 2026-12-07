@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Visual Model Builder</title>
+    <meta
+      name="description"
+      content="Build a balance for an equation, a ratio table, double number line or tape diagram, a vocabulary demonstration, or a Future Language mission link. Project it, share a student link, or print it."
+    />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/assets/favicon.svg" />
+    <link rel="stylesheet" href="/assets/tt-kit/kit.css" />
+    <link rel="stylesheet" href="/models/models.css" />
+    <link rel="stylesheet" href="./builder.css" />
+  </head>
+  <body class="tt-page">
+    <main class="tt-main" id="main">
+      <header class="tt-head">
+        <div>
+          <h1>Visual Model Builder</h1>
+          <p>
+            Pick a model, change what you need, and check the preview. Then project it, share the
+            student link, or print it.
+          </p>
+        </div>
+      </header>
+
+      <div class="mb-tabs" role="group" aria-label="Model type">
+        <button type="button" class="tt-btn" data-tab="eq" aria-pressed="true">Equation</button>
+        <button type="button" class="tt-btn" data-tab="ratio" aria-pressed="false">Ratio</button>
+        <button type="button" class="tt-btn" data-tab="vocab" aria-pressed="false">
+          Vocabulary
+        </button>
+        <button type="button" class="tt-btn" data-tab="lang" aria-pressed="false">
+          Language scenario
+        </button>
+      </div>
+
+      <div class="mb-layout">
+        <section class="tt-card mb-config" aria-labelledby="mb-config-title">
+          <h2 id="mb-config-title">Set up</h2>
+
+          <form data-form="eq" novalidate>
+            <label class="tt-label"
+              >Equation
+              <small
+                >One or two steps, one letter. Examples: 3x + 4 = 19, x/2 − 3 = 5, 4n = 28.</small
+              >
+              <input
+                class="tt-field"
+                name="text"
+                value="3x + 4 = 19"
+                autocomplete="off"
+                spellcheck="false"
+                maxlength="80"
+              />
+            </label>
+          </form>
+
+          <form data-form="ratio" novalidate hidden>
+            <div class="mb-pair">
+              <label class="tt-label"
+                >First amount
+                <input
+                  class="tt-field"
+                  name="a"
+                  type="number"
+                  min="1"
+                  max="100"
+                  step="1"
+                  value="3"
+                  inputmode="numeric"
+              /></label>
+              <label class="tt-label"
+                >First unit <input class="tt-field" name="au" value="cups of flour" maxlength="24"
+              /></label>
+            </div>
+            <div class="mb-pair">
+              <label class="tt-label"
+                >Second amount
+                <input
+                  class="tt-field"
+                  name="b"
+                  type="number"
+                  min="1"
+                  max="100"
+                  step="1"
+                  value="2"
+                  inputmode="numeric"
+              /></label>
+              <label class="tt-label"
+                >Second unit <input class="tt-field" name="bu" value="cups of sugar" maxlength="24"
+              /></label>
+            </div>
+            <fieldset class="mb-choice">
+              <legend>Picture</legend>
+              <label><input type="radio" name="view" value="table" checked /> Ratio table</label>
+              <label><input type="radio" name="view" value="dnl" /> Double number line</label>
+              <label><input type="radio" name="view" value="tape" /> Tape diagram</label>
+            </fieldset>
+            <label class="tt-label"
+              >Question scale
+              <small
+                >Students find the second amount when the first is multiplied by this (2 to
+                10).</small
+              >
+              <input
+                class="tt-field"
+                name="k"
+                type="number"
+                min="2"
+                max="10"
+                step="1"
+                value="4"
+                inputmode="numeric"
+              />
+            </label>
+          </form>
+
+          <form data-form="vocab" novalidate hidden>
+            <label class="tt-label"
+              >Word
+              <small
+                >From the lesson vocabulary, with an example, a non-example and a sentence
+                frame.</small
+              >
+              <select class="tt-field" name="id">
+                <option value="">Loading words…</option>
+              </select>
+            </label>
+          </form>
+
+          <form data-form="lang" novalidate hidden>
+            <label class="tt-label"
+              >Grade band
+              <select class="tt-field" name="band">
+                <option value="K">Kindergarten</option>
+                <option value="1">Grade 1</option>
+                <option value="2-3">Grades 2–3</option>
+                <option value="3-5">Grades 4–5</option>
+                <option value="6-8" selected>Grades 6–8</option>
+              </select>
+            </label>
+            <fieldset class="mb-choice">
+              <legend>Objective</legend>
+              <label><input type="radio" name="obj" value="Narrate" /> Narrate</label>
+              <label><input type="radio" name="obj" value="Inform" /> Inform</label>
+              <label><input type="radio" name="obj" value="Explain" checked /> Explain</label>
+              <label><input type="radio" name="obj" value="Argue" /> Argue</label>
+            </fieldset>
+            <label class="tt-label"
+              >Mission
+              <small>Future Language environments for this grade band and objective.</small>
+              <select class="tt-field" name="mission"></select>
+            </label>
+            <fieldset class="mb-choice">
+              <legend>Supports</legend>
+              <label><input type="radio" name="sup" value="frames" /> Sentence frames</label>
+              <label><input type="radio" name="sup" value="cues" checked /> Language cues</label>
+              <label><input type="radio" name="sup" value="independent" /> Independent</label>
+            </fieldset>
+          </form>
+
+          <label class="tt-label mb-lang"
+            >Student language
+            <select class="tt-field" name="lang" form="">
+              <option value="en">English</option>
+              <option value="es">Español</option>
+              <option value="both">English and Spanish</option>
+            </select>
+          </label>
+          <p class="mb-error" id="mb-error" role="alert"></p>
+        </section>
+
+        <section class="tt-card mb-preview" aria-labelledby="mb-preview-title">
+          <h2 id="mb-preview-title">Preview: what students see</h2>
+          <div id="mb-stage" class="mb-stage"></div>
+        </section>
+      </div>
+
+      <section class="tt-card mb-use" aria-labelledby="mb-use-title">
+        <h2 id="mb-use-title">Use it</h2>
+        <label class="tt-label"
+          >Student link
+          <small
+            >Anyone with the link can open it. It holds only the model, never names or answers
+            students type.</small
+          >
+          <input class="tt-field" id="mb-link" readonly />
+        </label>
+        <div class="tt-row mb-actions">
+          <button type="button" class="tt-btn is-primary" data-act="copy">Copy student link</button>
+          <a class="tt-btn" id="mb-open" target="_blank" rel="noopener">Open student view</a>
+          <button type="button" class="tt-btn" data-act="full">Project full screen</button>
+        </div>
+        <h3 class="mb-sub">Print or save a still picture</h3>
+        <div class="tt-row mb-actions">
+          <button type="button" class="tt-btn" data-act="png">Image (PNG)</button>
+          <button type="button" class="tt-btn" data-act="svg">Image (SVG)</button>
+          <button type="button" class="tt-btn" data-act="docx">Word (.docx)</button>
+          <button type="button" class="tt-btn" data-act="print">Print or save as PDF</button>
+        </div>
+        <p class="tt-note">
+          Printed and saved copies are still pictures of the model. The interactive version is the
+          student link.
+        </p>
+      </section>
+    </main>
+    <script type="module" src="/assets/tt-kit/shell.js"></script>
+    <script type="module" src="./builder.js"></script>
+  </body>
+</html>

@@ -296,7 +296,7 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "vocabulary" && b === "mastery")
     return { ...r, view: "vocab-curriculum", id: c || "", lessonId: d || "" };
   if (a === "future-language")
-    return { ...r, view: "future-language", system: b || "", id: c || "", missionId: c || "", tab: q.get("tab") || "" };
+    return { ...r, view: "future-language", system: b || "", id: c || "", missionId: c || "", tab: q.get("tab") || "", tier: q.get("tier") || "" };
   if (["learn", "reality", "exhibition", "tests", "family", "passport", "tools", "library", "missions", "mission", "conversation", "construction", "evidence", "growth", "speak", "task-packs", "write", "detective", "launch", "launch-studio", "teacher-launch", "lesson-builder", "classroom", "vocabulary", "lingua", "flashcards", "stories", "ladder", "puzzles", "publisher-demo", "games", "assess", "path", "scaffold", "move", "science-of-reading", "language-studios", "sor", "early", "grammar", "reader", "access-prep", "ready-plan", "explore", "language-labs", "communication", "choice-boards", "talk-table", "bridge", "architect", "simulator", "radar", "family-bridge", "skill-arcade", "dialogue-studio", "review-spanish", "independence", "puente", "say-it-right", "talk-worlds", "labs-sim", "language-galaxy", "lesson-scanner", "partner-talk", "story-bridge", "test-rehearsal", "sentence-lab", "word-hunt", "growth-story", "efficacy"].includes(a)) {
     return { ...r, view: a, id: b || "", missionId: b || "", scenarioId: b || "", tab: q.get("tab") || "" };
   }

@@ -1,0 +1,132 @@
+/* Visual Model Builder: the student experience (models/models.css). Shared by /models/ and the teacher preview.
+   Builds on /assets/tt-kit/kit.css (tokens, buttons, fields, focus ring). */
+.vm-stage {
+  display: grid;
+  gap: 0.75rem;
+}
+.vm-pic svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  border: 1px solid var(--tt-line);
+  border-radius: var(--tt-radius);
+  background: #fff;
+}
+.vm-eqline {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.vm-controls,
+.vm-row,
+.vm-ops {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+.vm-op {
+  min-width: 48px;
+  font-size: 1.3rem;
+}
+.vm-op[aria-pressed="true"] {
+  background: var(--tt-brand);
+  border-color: var(--tt-brand);
+  color: #fff;
+}
+.vm-amount {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+  flex: 1 1 14rem;
+  max-width: 28rem;
+}
+.vm-feedback {
+  margin: 0;
+  min-height: 1.5em;
+  padding: 0.1rem 0;
+}
+.vm-feedback[data-tone="good"] {
+  color: var(--tt-good);
+  font-weight: 600;
+}
+.vm-feedback[data-tone="good"]::before {
+  content: "✓ ";
+}
+.vm-feedback[data-tone="warn"] {
+  color: var(--tt-warn);
+}
+.vm-feedback[data-tone="warn"]::before {
+  content: "↻ ";
+}
+.vm-feedback[data-tone="hint"]::before {
+  content: "💡 ";
+}
+.vm-steps {
+  margin: 0;
+  padding-left: 1.4rem;
+  color: var(--tt-ink-2);
+}
+.vm-es {
+  display: block;
+  font-style: italic;
+  color: var(--tt-ink-2);
+}
+.vm-h {
+  margin: 0.5rem 0 0;
+  font-size: 1.1rem;
+}
+.vm-sort {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+.vm-sort li {
+  border: 1px solid var(--tt-line);
+  border-radius: var(--tt-radius);
+  padding: 0.75rem;
+  background: #fff;
+}
+.vm-sort li[data-done="true"] {
+  border-color: var(--tt-good);
+}
+.vm-sort p {
+  margin: 0 0 0.5rem;
+}
+.vm-sentence {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+.vm-print {
+  display: none;
+}
+:fullscreen.vm-stage,
+.vm-stage:fullscreen {
+  background: var(--tt-bg);
+  padding: 1.5rem;
+  overflow: auto;
+  font-size: 1.2rem;
+}
+@media print {
+  body.vm-printing > *:not(.vm-print) {
+    display: none !important; /* print only the picture sheet */
+  }
+  body.vm-printing .vm-print {
+    display: block;
+  }
+  .vm-print svg {
+    width: 100%;
+    height: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vm-stage * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

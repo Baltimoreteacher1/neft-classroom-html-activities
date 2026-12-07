@@ -49,6 +49,7 @@ const ui = {
   modality: {}, // missionId -> "written" | "spoken"
   recordingMission: "",
   supportTierOverride: {}, // missionId -> 1 | 2 | 3
+  tierLinkApplied: "", // "<missionId>:<tier>" of the ?tier= link already applied
   copyStatus: "",
 };
 
@@ -638,6 +639,13 @@ export async function render(ctx) {
   if (ctx.route?.missionId && missionById(ctx.route.missionId)) {
     ui.activeMissionId = ctx.route.missionId;
     ui.tab = "mission";
+    // ?tier=1|2|3 (a teacher's link) sets the starting support once; the learner's own tier buttons still work.
+    const tier = Number(ctx.route.tier);
+    const tierKey = `${ctx.route.missionId}:${tier}`;
+    if ([1, 2, 3].includes(tier) && ui.tierLinkApplied !== tierKey) {
+      ui.tierLinkApplied = tierKey;
+      ui.supportTierOverride[ctx.route.missionId] = tier;
+    }
   } else if (ctx.route?.system && SYSTEMS.some((s) => s.id === ctx.route.system)) {
     ui.systemFilter = ctx.route.system;
     if (ui.tab !== "mission") ui.tab = "explore";

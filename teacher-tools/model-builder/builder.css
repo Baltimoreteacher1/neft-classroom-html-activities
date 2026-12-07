@@ -1,0 +1,102 @@
+/* Visual Model Builder page layout (teacher-tools/model-builder/builder.css). */
+.mb-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.mb-tabs .tt-btn[aria-pressed="true"] {
+  background: var(--tt-brand);
+  border-color: var(--tt-brand);
+  color: #fff;
+}
+.mb-layout {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 960px) {
+  .mb-layout {
+    grid-template-columns: minmax(18rem, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+}
+.mb-layout .tt-card + .tt-card {
+  margin-top: 0;
+}
+.mb-config form,
+.mb-config {
+  display: grid;
+  gap: 0.85rem;
+}
+.mb-config h2,
+.mb-preview h2,
+.mb-use h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+.mb-pair {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: minmax(5rem, 1fr) minmax(0, 2fr);
+}
+.mb-choice {
+  border: 1px solid var(--tt-line);
+  border-radius: 10px;
+  padding: 0.4rem 0.75rem 0.6rem;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+.mb-choice legend {
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0 0.25rem;
+}
+.mb-choice label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+.mb-choice input {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.mb-choice input:focus-visible {
+  outline: 3px solid var(--tt-focus);
+  outline-offset: 2px;
+}
+.mb-error {
+  margin: 0;
+  min-height: 1.5em;
+  color: var(--tt-bad);
+  font-weight: 600;
+}
+.tt-field[aria-invalid="true"] {
+  border-color: var(--tt-bad);
+  border-width: 2px;
+}
+.mb-use {
+  margin-top: 1rem;
+}
+.mb-sub {
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+}
+.mb-actions {
+  margin-top: 0.5rem;
+}
+.mb-stage-inner:fullscreen {
+  background: var(--tt-bg);
+  padding: 1.5rem;
+  overflow: auto;
+  font-size: 1.2rem;
+}
+.mb-invalid .mb-stage {
+  opacity: 0.45;
+}
+.mb-config form[hidden] {
+  display: none;
+}

@@ -6168,6 +6168,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/models/",
+    title: "Class Model",
+    category: "Tool",
+    unit: null,
+  },
+  {
     path: "/neft-data-studio/",
     title: "Data Studio Master — Neft Teacher Professional Analytics · Neft Data Studio",
     category: "Tool",
@@ -6386,6 +6392,12 @@ export const ACTIVITIES = [
   {
     path: "/teacher-tools/misconception-heatmap/",
     title: "Misconception Heatmap",
+    category: "Tool",
+    unit: null,
+  },
+  {
+    path: "/teacher-tools/model-builder/",
+    title: "Visual Model Builder",
     category: "Tool",
     unit: null,
   },
