@@ -1,5 +1,5 @@
 // A small dist-shaped tree for tools/access-js-bundle.test.mjs and tools/access-js-bundle-e2e.mjs: the lab and the
-// folders its modules import from (shared/, assets/lib, engine/components, math/fluency-lab), copied with the same
+// folders its modules import from (shared/, assets/lib, assets/rive, engine/components, math/fluency-lab), copied with the same
 // filter vite.config.js uses, minus the lab's heavy media (a test server falls back to the repo for those).
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -13,6 +13,7 @@ const COPY = [
   "access-practice-lab",
   "shared",
   "assets/lib",
+  "assets/rive",
   "assets/tts",
   "engine/components",
   "math/fluency-lab",
