@@ -1,0 +1,325 @@
+/* Math Literacy Studio: Represent & Explain (/math-literacy/explain). Layout only; tokens and components come from ds.css. */
+.mle-head h1 {
+  margin-block: 0.25rem;
+}
+.mle-task {
+  display: grid;
+  gap: var(--s-4, 1.5rem);
+  min-inline-size: 0;
+}
+.mle-task > .panel {
+  min-inline-size: 0;
+}
+.mle-h2 {
+  font-size: var(--fs-lead, 1.25rem);
+  margin-block: 0 0.5rem;
+}
+.mle-story,
+.mle-prompt {
+  max-inline-size: var(--measure-reading, 62ch);
+  font-size: var(--fs-prompt, 1.125rem);
+}
+.mle-svg {
+  margin-block: 0.75rem;
+}
+.mle-svg svg {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  block-size: auto;
+}
+.mle-desc {
+  max-inline-size: var(--measure-reading, 62ch);
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 4px solid var(--border-control, #7c8799);
+  background: var(--bg-subtle, #f2efe9);
+}
+.mle-ctls {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 0.75rem;
+}
+.mle-ctl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  max-inline-size: 30rem;
+  margin-block: 0.5rem;
+}
+.mle-ctl-name {
+  font-weight: 600;
+}
+.mle-step {
+  min-inline-size: var(--target-min, 2.75rem);
+  min-block-size: var(--target-min, 2.75rem);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.mle-val {
+  min-inline-size: 2.5ch;
+  text-align: center;
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.mle-opset {
+  border: 1px solid var(--border-subtle, #e4e0d8);
+  border-radius: var(--radius-md, 10px);
+  padding: 0.75rem 1rem;
+  margin: 0 0 0.75rem;
+  min-inline-size: 0;
+}
+.mle-opset legend {
+  font-weight: 600;
+  padding-inline: 0.25rem;
+}
+.mle-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+}
+.mle-choice,
+.mle-level,
+.mle-chip,
+.mle-stepbtn {
+  min-block-size: var(--target-min, 2.75rem);
+}
+/* Chosen state: a thick border AND a check mark, never colour alone. */
+.mle-choice[aria-pressed="true"],
+.mle-level[aria-pressed="true"],
+.mle-stepbtn[aria-pressed="true"] {
+  border: 3px solid var(--brand-primary, #1e3a5f);
+  background: var(--bg-subtle, #f2efe9);
+}
+.mle-choice[aria-pressed="true"]::before,
+.mle-level[aria-pressed="true"] strong::before {
+  content: "✓ ";
+}
+.mle-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4, 1.5rem);
+}
+@media (max-width: 760px) {
+  .mle-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.mle-two .mle-svg svg {
+  max-inline-size: 24rem;
+}
+.mle-col h3 {
+  margin-block: 0 0.25rem;
+}
+.mle-ans {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mle-worked {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.mle-stepbtn {
+  inline-size: 100%;
+  text-align: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--border-control, #7c8799);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--bg-surface, #fff);
+  color: var(--text-primary, #182230);
+  font: inherit;
+  cursor: pointer;
+}
+.mle-stepno {
+  font-weight: 700;
+}
+.mle-mark {
+  margin-inline-start: auto;
+  font-weight: 700;
+}
+.mle-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.mle-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+.mle-level {
+  display: grid;
+  gap: 0.15rem;
+  text-align: start;
+  block-size: auto;
+  padding: 0.6rem 0.9rem;
+  white-space: normal;
+}
+.mle-level span {
+  font-weight: 400;
+  font-size: var(--fs-small, 0.875rem);
+}
+.mle-es {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: var(--target-min, 2.75rem);
+}
+.mle-es input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+.mle-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--border-control, #7c8799);
+  border-radius: var(--radius-sm, 6px);
+}
+.mle-scaffolds {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 0.75rem;
+}
+.mle-scaffolds h3 {
+  font-size: var(--fs-body, 1rem);
+  margin-block: 0 0.35rem;
+}
+.mle-scaffolds ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.mle-words,
+.mle-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.mle-cards li {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border-subtle, #e4e0d8);
+  border-radius: var(--radius-md, 10px);
+  background: var(--bg-surface, #fff);
+  min-inline-size: 7rem;
+}
+.mle-pic {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.mle-frames li + li {
+  margin-block-start: 0.4rem;
+}
+.mle-chip {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border-control, #7c8799);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--bg-surface, #fff);
+  color: var(--text-primary, #182230);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.mle-gloss {
+  display: inline-block;
+  font-size: var(--fs-small, 0.875rem);
+  color: var(--text-secondary, #475467);
+  font-style: italic;
+}
+.mle-scaffolds .mle-expand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-block-start: 0.35rem;
+  color: var(--text-secondary, #475467);
+}
+.mle-label {
+  display: block;
+  font-weight: 600;
+  margin-block: 0.75rem 0.25rem;
+}
+.mle-text {
+  inline-size: 100%;
+  max-inline-size: 48rem;
+  min-block-size: 8rem;
+  font: inherit;
+  box-sizing: border-box;
+}
+.mle-checklist {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.mle-checklist li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+.mle-tick {
+  font-weight: 700;
+  inline-size: 1.25rem;
+  flex: none;
+}
+.mle-checklist li.is-met .mle-tick {
+  color: var(--status-success-text, #065f46);
+}
+.mle-found {
+  color: var(--text-secondary, #475467);
+}
+.mle-hub {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--s-3, 1rem);
+}
+.mle-card h2 {
+  font-size: var(--fs-lead, 1.25rem);
+  margin-block: 0 0.35rem;
+}
+.mle-card h2 a {
+  display: inline-block;
+  min-block-size: var(--target-min, 2.75rem);
+  padding-block: 0.4rem;
+}
+.mle-task :is(button, a, textarea, input, summary):focus-visible,
+.mle-hub a:focus-visible,
+.mle-h2:focus-visible {
+  outline: 3px solid var(--focus, #1e3a5f);
+  outline-offset: 2px;
+}
+.mle-more summary {
+  min-block-size: var(--target-min, 2.75rem);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+/* The double number line marker slides from the previous point; under reduced motion it simply appears. */
+.mle-marker.is-moving {
+  transition: transform var(--dur-4, 520ms) var(--ease-out, ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mle-marker.is-moving {
+    transition: none;
+  }
+}

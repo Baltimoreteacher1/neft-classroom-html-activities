@@ -16,6 +16,7 @@
 //   /math-literacy/family/<id>           family page in English and Spanish
 //   /math-literacy/guide                 first-time guide and honest limits
 //   /math-literacy/x-ray/<id>            teacher tool: Language X-ray (math-language engine, Tier B)
+//   /math-literacy/explain[/<task>]      student activity: Represent & Explain (math-literacy-explain.js)
 //
 // Everything is saved on this device only (accessPracticeLab:v1:mls). No account, no student data.
 import { crumbsHTML, setComponentsI18n } from "../components.js";
@@ -55,6 +56,7 @@ export const mh = (p = "", q = null) => {
   return `${ROOT}${path ? `/${path}` : ""}${qs ? `?${qs}` : ""}`;
 };
 let words;
+let explain;
 const param = (k) => new URLSearchParams(location.search).get(k) || "";
 const SUPPORTS = [
   [
@@ -463,6 +465,14 @@ async function landing(ctx, I) {
         >${icon("help")}<strong>Support a learner</strong
         ><span>Say what you notice. Get a quick check, resources and a short plan.</span></a
       >
+    </section>
+    <section class="panel ml-explain-link">
+      <h2>For students: Represent &amp; Explain</h2>
+      <p>
+        Students change a math model with buttons, check it, then explain it in writing with
+        support they choose.
+      </p>
+      <p><a class="btn" href="${mh("explain")}">${icon("writing")} Open Represent &amp; Explain</a></p>
     </section>
     ${Today.quickStart(Today.quickSkills(idx, (id) => mh(`skill/${id}`)))}
     ${
@@ -1427,6 +1437,11 @@ export async function render(ctx) {
         chrome: "activity",
       };
     }
+    if (id === "explain") {
+      // Represent & Explain carries its own task data; load it only on its own pages.
+      explain = await import("./math-literacy-explain.js");
+      return await explain.render(ctx, I, sub, { crumbs, backLink, mh, wrap });
+    }
     if (id === "present")
       return await Present.render(ctx, I, sub, sub2, { ...fluencyHelpers, wrap, backLink });
     if (id === "family")
@@ -1723,6 +1738,7 @@ export function mount(root, ctx) {
   Present.mount(root, ctx);
   if (phaserUi.open) hydratePhaserGame(root);
   if (ctx.route.id === "words") words?.mount(root, ctx);
+  if (ctx.route.id === "explain") explain?.mount(root, ctx);
   const form = root.querySelector("[data-ml-search]");
   if (form && !form.dataset.wired) {
     form.dataset.wired = "1";
@@ -1744,6 +1760,7 @@ export function unmount() {
   Fluency.unmount();
   Present.unmount();
   words?.unmount();
+  explain?.unmount();
   Builder.unmount?.();
 }
 export { loadAll, loadGrade, loadInventory, ROLE_MAP, BANDS, buildResource };
