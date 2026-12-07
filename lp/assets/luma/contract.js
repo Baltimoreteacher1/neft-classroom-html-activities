@@ -66,6 +66,7 @@ export const pick = (t, lang) => (t && (t[lang] || t.en)) || "";
  *   homework  { type }                        open the homework directions helper (explains, never answers)
  *   talk      { type }                        open Talk Time conversation cards
  *   ask       { type, intent }                answer a known intent
+ *   demo      { type, demo }                  play a guided demonstration (demos.js)
  */
 export const ACTION_TYPES = Object.freeze([
   "go",
@@ -83,6 +84,7 @@ export const ACTION_TYPES = Object.freeze([
   "homework",
   "talk",
   "ask",
+  "demo",
 ]);
 
 /** Same-origin pages Luma may open. Each is a live route on thelanguagepage.com (tests check them). */
@@ -156,6 +158,10 @@ export function validateAction(a, banks = {}) {
     case "studio":
       return ID.test(a.scenario || "") && (!banks.scenarios || banks.scenarios.has(a.scenario))
         ? { type: "studio", scenario: a.scenario }
+        : null;
+    case "demo":
+      return ID.test(a.demo || "") && (!banks.demos || banks.demos.has(a.demo))
+        ? { type: "demo", demo: a.demo }
         : null;
     case "ask":
       return ID.test(a.intent || "") && (!banks.intents || banks.intents.has(a.intent))

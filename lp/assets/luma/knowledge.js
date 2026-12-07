@@ -53,6 +53,7 @@ export const INTENTS = [
       es: "Este es el recorrido corto. The Language Page tiene práctica para escuchar, hablar, leer y escribir; una guía sobre la prueba WIDA ACCESS; y Recursos para familias con ayuda para conferencias, rutinas en casa y mensajes para el maestro. Puedo llevarle a cualquiera.",
     },
     actions: [
+      { type: "demo", demo: "navigate" },
       { type: "show", target: "header-language" },
       { type: "go", route: "/practice/" },
       { type: "go", route: "/access-guide/families/resources/" },
@@ -87,6 +88,7 @@ export const INTENTS = [
       es: "Cada año, los estudiantes que aprenden inglés toman una prueba llamada WIDA ACCESS. Mide cómo escuchan, leen, hablan y escriben en inglés para la escuela. No es una calificación y no decide si su hijo o hija aprueba el año.",
     },
     actions: [
+      { type: "demo", demo: "access" },
       { type: "canvas", lesson: "access-domains" },
       { type: "show", target: "families-what" },
       { type: "go", route: "/access-guide/what-is-access/" },
@@ -104,6 +106,7 @@ export const INTENTS = [
       es: "Los puntajes van del 1 al 6. Un número más alto significa más inglés para la escuela. En Maryland, un estudiante con un puntaje general de 4.5 o más puede salir de los servicios para estudiantes de inglés. Yo no puedo decirle el puntaje de su hijo o hija ni qué significa para él o ella: el maestro sí puede.",
     },
     actions: [
+      { type: "demo", demo: "scores" },
       { type: "report" },
       { type: "go", route: "/access-guide/scores/" },
       { type: "studio", scenario: "progress-talk" },
@@ -136,7 +139,7 @@ export const INTENTS = [
       en: 'Keep talking with your child in your home language every day. Strong home language helps English grow. Stories, cooking, questions like "why?" and "how?" all count. Mixing languages is normal and fine.',
       es: 'Siga hablando con su hijo o hija en su idioma todos los días. Un idioma fuerte en casa ayuda a crecer el inglés. Los cuentos, cocinar juntos y preguntas como "¿por qué?" y "¿cómo?" cuentan. Mezclar idiomas es normal y está bien.',
     },
-    actions: [{ type: "together" }, { type: "talk" }, { type: "canvas", lesson: "cognates" }],
+    actions: [{ type: "together" }, { type: "talk" }, { type: "demo", demo: "home" }, { type: "canvas", lesson: "cognates" }],
     sources: ["families"],
     follow: ["five-minutes", "language-grows"],
   },
@@ -150,6 +153,8 @@ export const INTENTS = [
       es: "El lenguaje crece por pasos: palabras, luego frases, luego oraciones, oraciones conectadas, detalles, explicaciones y, al final, dar razones con evidencia. Puedo mostrárselo con imágenes.",
     },
     actions: [
+      { type: "demo", demo: "levels" },
+      { type: "demo", demo: "domains" },
       { type: "canvas", lesson: "language-ladder" },
       { type: "canvas", lesson: "key-language-uses" },
     ],
@@ -290,6 +295,26 @@ export const INTENTS = [
     },
     actions: [{ type: "school" }, { type: "show", target: "fr-messages" }],
     sources: ["resources"],
+  },
+  {
+    id: "guided-tours",
+    label: { en: "Step-by-step guides", es: "Guías paso a paso" },
+    words:
+      "step steps walkthrough demo demos demonstration demonstrations guided tutorial paso pasos demostracion demostraciones guiada guiadas guiado tutoriales",
+    answer: {
+      en: "I have short guides with pictures, one step at a time: what ACCESS measures, the four language skills, how English grows, practice at home, and how to read a score report. Pick one.",
+      es: "Tengo guías cortas con imágenes, un paso a la vez: qué mide ACCESS, las cuatro destrezas del idioma, cómo crece el inglés, practicar en casa y cómo leer un reporte de puntajes. Elijan una.",
+    },
+    actions: [
+      { type: "demo", demo: "access" },
+      { type: "demo", demo: "domains" },
+      { type: "demo", demo: "levels" },
+      { type: "demo", demo: "home" },
+      { type: "demo", demo: "scores" },
+      { type: "demo", demo: "navigate" },
+    ],
+    sources: ["families", "whatIs", "scores"],
+    follow: ["help-child", "what-is-access"],
   },
   {
     id: "privacy",

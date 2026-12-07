@@ -15,6 +15,8 @@ import {
 } from "./actions.js";
 import { mountAvatar } from "./avatar.js";
 import { LESSON_IDS, playLesson } from "./canvas.js";
+import { playDemo } from "./demo-player.js";
+import { DEMO_IDS } from "./demos.js";
 import {
   LANGUAGES,
   normLang,
@@ -62,7 +64,7 @@ import {
 } from "./settings.js";
 import { canSpeak, capabilities, speak, stopSpeaking } from "./voice.js";
 
-const BANKS = { lessons: LESSON_IDS, scenarios: SCENARIO_IDS, intents: INTENT_IDS };
+const BANKS = { lessons: LESSON_IDS, scenarios: SCENARIO_IDS, intents: INTENT_IDS, demos: DEMO_IDS };
 const ico = (name) => el("span.luma-ico", { svg: iconSvg(name), "aria-hidden": "true" });
 
 /** Labels for routes Luma offers (every key is in ROUTE_ALLOW; tests check). */
@@ -301,6 +303,7 @@ function createPanel({ full = false, host = null } = {}) {
     "week",
     "homework",
     "talk",
+    "demo",
   ]);
   function ctx() {
     return {
@@ -370,6 +373,7 @@ function createPanel({ full = false, host = null } = {}) {
     else if (a.type === "week") state.module = openWeek(ctx());
     else if (a.type === "homework") state.module = openHomework(ctx());
     else if (a.type === "talk") state.module = openTalk(ctx());
+    else if (a.type === "demo") state.module = playDemo(a.demo, { ...ctx(), autoRead: Boolean(prefs.voice), focus: !state.quietOpen });
   }
   function closeModule() {
     state.module?.stop?.();
@@ -826,13 +830,18 @@ function createPanel({ full = false, host = null } = {}) {
       else if (start === "together" || start === "school") openModule({ type: start });
       else if (start && INTENT_IDS.has(start)) answerIntent(intent(start));
       else if (q) ask(q);
-      else if (view && STAGE_TYPES.has(view.type) && validateAction(view, BANKS) && !state.module)
+      else if (view && STAGE_TYPES.has(view.type) && validateAction(view, BANKS) && !state.module) {
+        state.quietOpen = Boolean(resumed); // a resumed view does not take focus from the page
         openModule(validateAction(view, BANKS));
+        state.quietOpen = false;
+      }
       // Reopened after a "Go there": the page's own content keeps focus; the family can Tab or click into Luma.
       if (!resumed) (stage.hidden ? input : stage.querySelector("button") || input).focus();
     },
     ask,
     close,
+    /** Tuck the panel down to its launcher (the families page does this on phones when a guide opens there). */
+    minimize: () => minimize(true),
     hide() {
       cancelPendingAnswer();
       stopSpeaking();

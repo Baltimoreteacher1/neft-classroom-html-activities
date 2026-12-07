@@ -1,5 +1,7 @@
 // The ACCESS Guide and the About pages: an editorial, chaptered guide with a sticky chapter rail, and short
 // editorial articles. Chapter bodies are the same plain-language text as before; only their frame changed.
+
+import { DEMOS } from "../../../lp/assets/luma/demos.js";
 import { sectionHead } from "./atlas.mjs";
 import { signalsStatus, signalsToggle } from "./layout.mjs";
 import { onPageDisclaimer } from "./practice.mjs";
@@ -66,11 +68,37 @@ ${onPageDisclaimer()}
 </div>`;
 }
 
+/** Pages that cover each guided demo's topic, for readers without JavaScript. */
+const DEMO_FALLBACK = {
+  access: "/access-guide/what-is-access/",
+  domains: "/access-guide/what-is-access/",
+  levels: "/access-guide/scores/",
+  home: "/access-guide/families/resources/",
+  navigate: "/practice/",
+  scores: "/access-guide/scores/",
+};
+export const familyGuideFallbacks = () => DEMOS.map((d) => DEMO_FALLBACK[d.id]);
+
+/** "Step-by-step guides with Luma": six short visual walk-throughs, played in place (lp/assets/luma/demo-player.js). */
+function familyGuides() {
+  return html`<section class="section luma-guides" data-luma-demos aria-labelledby="luma-guides-title">
+<h2 id="luma-guides-title">Step-by-step guides with Luma · <span lang="es">Guías paso a paso con Luma</span></h2>
+<p>Short, visual and in English or Spanish. Tap one to start. <span lang="es">Cortas, con imágenes, en inglés o español. Toquen una para empezar.</span></p>
+<ul class="luma-guides-list" role="list">${DEMOS.map(
+    (d, k) =>
+      html`<li><button type="button" class="luma-guide-btn" data-luma-demo="${d.id}" aria-pressed="false" hidden><span class="luma-guide-n" aria-hidden="true">${k + 1}</span><span class="luma-guide-text"><strong>${d.title.en}</strong> <span lang="es">${d.title.es}</span><small>${d.blurb.en} · <span lang="es">${d.blurb.es}</span></small></span></button></li>`,
+  )}</ul>
+<ul class="luma-guides-nojs" data-luma-demo-nojs>${DEMOS.map((d) => html`<li><a href="${DEMO_FALLBACK[d.id]}">${d.title.en} · <span lang="es">${d.title.es}</span></a></li>`)}</ul>
+<div class="luma-guides-stage" data-luma-demo-stage hidden></div>
+</section>`;
+}
+
 function familiesGuide() {
   const two = (en, es) =>
     html`<div class="at-bilingual"><div class="panel" lang="en"><p class="at-lang" aria-hidden="true">English</p>${en}</div><div class="panel" lang="es"><p class="at-lang" aria-hidden="true">Español</p>${es}</div></div>`;
   return html`<div class="at-chapter prose">
 <section class="luma-home-slot" data-luma-home aria-label="Luma, your family guide · Luma, su guía para familias"><p><a href="/access-guide/families/luma/">Luma, your family guide · <span lang="es">Luma, su guía para familias</span></a></p></section>
+${familyGuides()}
 <section class="section note" aria-labelledby="family-resources-cta" data-luma-target="families-resources">
 <h2 id="family-resources-cta">Family Resources · <span lang="es">Recursos para familias</span></h2>
 <p>The Family–Teacher Conference Kit, grade-level conference questions, what your child learns by subject, calm home routines, ready-to-send teacher messages, and your rights as a multilingual family. <span lang="es">El Kit para conferencias, preguntas por grado, qué aprende su hijo o hija por materia, rutinas en casa, mensajes listos para el maestro y sus derechos.</span></p>

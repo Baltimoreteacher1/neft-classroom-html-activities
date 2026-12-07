@@ -23,10 +23,12 @@ const lang = () => {
 
 let launcher = null;
 let loading = null;
+let panelRef = null;
 async function open(opts = {}) {
   loading ||= import("./panel.js");
   const { openLuma } = await loading;
   const p = openLuma({ opener: launcher, ...opts });
+  panelRef = p;
   if (launcher) launcher.hidden = true;
   return p;
 }
@@ -155,7 +157,26 @@ function mountHome(host) {
   }
 }
 
+/** The families page's "Step-by-step guides": each button plays its demo right there (demo-player.js, on demand). */
+function mountDemos(section) {
+  const stage = section.querySelector("[data-luma-demo-stage]");
+  if (!stage) return;
+  for (const b of section.querySelectorAll("button[data-luma-demo]")) {
+    b.hidden = false;
+    b.addEventListener("click", async () => {
+      const { mountDemo } = await import("./demo-player.js");
+      // On a phone Luma's panel is a bottom sheet over the page: tuck it away so the guide is in view.
+      if (panelRef && !panelRef.root.hidden && matchMedia("(max-width: 640px)").matches) panelRef.minimize();
+      for (const o of section.querySelectorAll("button[data-luma-demo]")) o.setAttribute("aria-pressed", String(o === b));
+      const player = mountDemo(stage, b.dataset.lumaDemo, { lang: lang(), opener: b, motion: prefs.motion });
+      if (player) stage.scrollIntoView({ block: "nearest" });
+    });
+  }
+  section.querySelector("[data-luma-demo-nojs]")?.setAttribute("hidden", "");
+}
+
 function boot() {
+  for (const s of document.querySelectorAll("[data-luma-demos]")) mountDemos(s);
   const full = document.querySelector("[data-luma-full]");
   if (full) {
     open({ full: true, host: full });

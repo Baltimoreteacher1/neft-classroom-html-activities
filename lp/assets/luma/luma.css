@@ -2679,3 +2679,304 @@
     outline: 2px solid CanvasText;
   }
 }
+
+/* ---------- guided demonstrations (demo-player.js): families page and Luma's panel stage ---------- */
+.luma-guides :focus-visible,
+.luma-demo :focus-visible {
+  outline: 3px solid var(--focus, #0b6e6a);
+  outline-offset: 2px;
+}
+.luma-guides-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+}
+.luma-guide-btn {
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  text-align: start;
+  border: 1.5px solid var(--navy, #17324d);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--navy, #17324d);
+  font: inherit;
+  cursor: pointer;
+}
+.luma-guide-btn:hover {
+  background: var(--amber-tint, #fdf3dc);
+}
+.luma-guide-btn[aria-pressed="true"] {
+  border-color: var(--teal-ink, #0b6e6a);
+  box-shadow: inset 0 0 0 2px var(--teal-ink, #0b6e6a);
+}
+.luma-guide-n {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--navy, #17324d);
+  color: #fff;
+  font-weight: 700;
+}
+.luma-guide-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.luma-guide-text small {
+  color: var(--muted, #4a5a6a);
+  font-size: 0.875rem;
+}
+.luma-guides-stage {
+  margin-top: 16px;
+}
+.luma-demo {
+  border: 1.5px solid var(--line, #d6dee8);
+  border-radius: 18px;
+  background: var(--surface, #fff);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--text, #24323f);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.luma-demo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.luma-demo-title {
+  flex: 1 1 160px;
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--navy, #17324d);
+}
+.luma-demo-avatar {
+  flex: none;
+  width: 64px;
+}
+.luma-demo-lang {
+  display: flex;
+  gap: 6px;
+}
+.luma-demo-steps {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.luma-demo-dots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 2px;
+}
+.luma-demo-dot {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.luma-demo-dot::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--navy, #17324d);
+  background: #fff;
+  box-sizing: border-box;
+}
+.luma-demo-dot[data-done]::before {
+  background: var(--teal-ink, #0b6e6a);
+  border-color: var(--teal-ink, #0b6e6a);
+}
+/* The current step is larger AND filled navy, so it is not told by colour alone. */
+.luma-demo-dot[aria-current="step"]::before {
+  width: 22px;
+  height: 22px;
+  background: var(--navy, #17324d);
+}
+.luma-demo-progress {
+  margin: 0;
+  font-weight: 600;
+  color: var(--muted, #4a5a6a);
+}
+.luma-demo-body {
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 720px) {
+  .luma-demo-body {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+  }
+  .luma-panel .luma-demo-body {
+    grid-template-columns: 1fr;
+  }
+}
+.luma-demo-figure {
+  margin: 0;
+  background: #fffaf0;
+  border-radius: 14px;
+  padding: 8px;
+}
+.luma-demo-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.luma-demo-caption {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  color: var(--muted, #4a5a6a);
+}
+.luma-demo-step-title {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+  color: var(--navy, #17324d);
+}
+.luma-demo-say {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+.luma-demo-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 10px;
+}
+.luma-demo-label {
+  margin: 6px 0 0;
+  font-weight: 700;
+}
+.luma-demo-detail {
+  border-inline-start: 4px solid var(--teal-ink, #0b6e6a);
+  padding: 4px 0 4px 12px;
+}
+.luma-demo-detail p {
+  margin: 0 0 6px;
+}
+.luma-demo-tonight {
+  background: var(--amber-tint, #fdf3dc);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.luma-demo-tonight-label {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+}
+.luma-demo-tonight-text {
+  font-size: 1.05rem;
+}
+.luma-demo-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.luma-demo-card {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--navy, #17324d);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--navy, #17324d);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.luma-demo-card-hint {
+  flex: none;
+  font-size: 0.875rem;
+  color: var(--muted, #4a5a6a);
+}
+.luma-demo-card-answer {
+  margin: 6px 4px 4px;
+}
+.luma-demo-verdict.is-yes {
+  color: var(--teal-ink, #0b6e6a);
+}
+.luma-demo-verdict.is-no {
+  color: #9a3412;
+}
+.luma-demo-found {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.luma-demo-found li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.luma-demo-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.luma-demo-link {
+  white-space: normal;
+  text-align: start;
+}
+.luma-demo-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+}
+.luma-demo-nav .luma-demo-next {
+  margin-inline-start: auto;
+}
+.luma-demo-draft {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted, #4a5a6a);
+}
+.luma-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+/* Movement only when the family's device and Luma's setting both allow it. */
+@media (prefers-reduced-motion: no-preference) {
+  .luma-demo[data-motion="full"] .luma-demo-dot::before,
+  .luma-demo[data-motion="full"] .luma-demo-detail {
+    transition: transform 0.2s ease, background-color 0.2s ease;
+  }
+  .luma-demo[data-motion="full"] .luma-demo-detail {
+    animation: luma-demo-in 0.25s ease;
+  }
+}
+@keyframes luma-demo-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

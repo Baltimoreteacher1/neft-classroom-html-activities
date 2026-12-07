@@ -1,5 +1,6 @@
 // Luma's labels for routes and page targets, device-local preferences, and the settings view. Split from panel.js.
 import { lessonById } from "./canvas.js";
+import { demoById } from "./demos.js";
 import { LANGUAGES, PREFS_KEY, pick, sanitizePrefs } from "./contract.js";
 import { intent, SOURCES } from "./knowledge.js";
 import { scenarioById } from "./studio.js";
@@ -111,6 +112,8 @@ export function actionLabel(a, l, lang) {
   if (a.type === "week") return l === "es" ? "Planear nuestra semana" : "Plan our week";
   if (a.type === "homework") return l === "es" ? "Entender la tarea" : "Understand the homework";
   if (a.type === "talk") return l === "es" ? "Hora de hablar" : "Talk Time";
+  if (a.type === "demo")
+    return `${l === "es" ? "Paso a paso" : "Step by step"}: ${pick(demoById(a.demo)?.title, l)}`;
   if (a.type === "ask") return pick(intent(a.intent)?.label, l);
   return "";
 }
