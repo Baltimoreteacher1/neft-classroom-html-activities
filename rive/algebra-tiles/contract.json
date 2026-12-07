@@ -1,0 +1,56 @@
+{
+  "id": "algebra-tiles",
+  "artboard": "AlgebraTiles",
+  "stateMachine": "AlgebraTiles",
+  "purpose": "Algebra tiles & area-model distributor for Unit 6 expressions, combining like terms, and partial-distribution misconception detection",
+  "fallback": "Authoritative SVG area/tile diagram and live symbolic expression readout",
+  "usedBy": [
+    "assets/rive/rive-math-engine.js",
+    "curriculum/learning-labs/shared/model.mjs"
+  ],
+  "viewModel": {
+    "name": "AlgebraTiles",
+    "properties": {
+      "groups": {
+        "type": "number",
+        "range": [
+          1,
+          6
+        ],
+        "source": "Outer multiplier / number of equal groups"
+      },
+      "xScale": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Normalized variable tile width"
+      },
+      "unitScale": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Normalized constant tile width"
+      },
+      "distributed": {
+        "type": "boolean",
+        "source": "Whether groups are separated into expanded terms"
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "idle",
+          "grouped",
+          "expanded",
+          "partial_distribute",
+          "unlike_terms",
+          "solved"
+        ],
+        "source": "Grouping & misconception state"
+      }
+    }
+  }
+}

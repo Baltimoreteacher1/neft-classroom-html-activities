@@ -1,0 +1,58 @@
+{
+  "id": "stats-balance",
+  "artboard": "StatsBalance",
+  "stateMachine": "StatsBalance",
+  "purpose": "Statistics distribution companion showing mean fulcrum pulling toward an extreme value while median stays anchored",
+  "fallback": "Authoritative SVG dot plot / histogram / box plot and live statistical summary",
+  "usedBy": [
+    "assets/rive/rive-math-engine.js",
+    "curriculum/learning-labs/shared/model.mjs"
+  ],
+  "viewModel": {
+    "name": "StatsBalance",
+    "properties": {
+      "meanPos": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Normalized sample mean"
+      },
+      "medianPos": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Normalized sample median"
+      },
+      "outlierPos": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Normalized maximum/outlier data point"
+      },
+      "spread": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Normalized IQR / MAD spread"
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "idle",
+          "exploring",
+          "mean_median_trap",
+          "solved"
+        ],
+        "source": "Exploration & mean-vs-median trap state"
+      }
+    }
+  }
+}

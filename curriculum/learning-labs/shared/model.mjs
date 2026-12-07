@@ -204,6 +204,7 @@ export function mountModel(host, model, { initial = model.values, free = null, o
   let shown = null;
   // a lesson-specific motion figure (shared/motion/figures) rides under the picture, drawn from the same values; loaded only where one exists
   let figureView = null;
+  let riveView = null;
   // the power picture is drawn at its container's own width (300-480), so one unit is one pixel and 13px text stays 13px
   const drawWidth = (picture) => {
     const css = getComputedStyle(picture), pad = (parseFloat(css.paddingLeft) || 0) + (parseFloat(css.paddingRight) || 0);
@@ -217,6 +218,7 @@ export function mountModel(host, model, { initial = model.values, free = null, o
     host.querySelector('.model-readout').innerHTML = `<strong>${esc(r.equation)}</strong><p>${esc(r.note)}</p>`;
     host.querySelector('.model-table-slot').innerHTML = linkedRatioTable(model, values, lang());
     figureView?.update({ values: [...values], lang: spanish() ? 'es' : 'en' });
+    riveView?.sync({ values: [...values], result: r, model });
     lensView?.update([...values], r);
     onChange([...values], r); return r;
   };
@@ -245,6 +247,22 @@ export function mountModel(host, model, { initial = model.values, free = null, o
       host.querySelector('.model-workspace').append(box);
       figureView = mountFigure(box, fig, key, { values: [...values], lang: spanish() ? 'es' : 'en', think: think && (level === 'stretch' ? 'challenge' : 'standard') });
     }).catch(() => { /* the picture and controls work without the figure */ });
+  }
+  {
+    import('/assets/rive/rive-math-engine.js').then(({ riveAssetForModel, createRiveMathController }) => {
+      const assetId = riveAssetForModel(model);
+      if (!assetId) return;
+      const box = document.createElement('div');
+      box.className = 'model-rive';
+      box.style.gridColumn = '1 / -1';
+      host.querySelector('.model-workspace')?.append(box);
+      riveView = createRiveMathController(box, {
+        assetId,
+        model,
+        lang: () => (spanish() ? 'es' : 'en'),
+        initial: { values: [...values], result: evaluate(model, values, { symbol, shape }) },
+      });
+    }).catch(() => { /* the authoritative SVG model and controls work without Rive */ });
   }
   if (model.kind === 'power' && typeof ResizeObserver === 'function') {
     const picture = host.querySelector('.model-picture');
@@ -300,13 +318,15 @@ export function mountModel(host, model, { initial = model.values, free = null, o
     if (model.shape === 'pyramid') switcher.querySelector('[data-shape="pyramid"]').click();
   }
   host.querySelector('[data-reset]').addEventListener('click', () => {
-    values = [...initial]; valid = true; lensView?.reset(); host.querySelectorAll('[data-control]').forEach(el => { el.value = values[Number(el.dataset.control)]; }); host.querySelector('.model-error').textContent = ''; update();
+    values = [...initial]; valid = true; lensView?.reset(); riveView?.reset(initial); host.querySelectorAll('[data-control]').forEach(el => { el.value = values[Number(el.dataset.control)]; }); host.querySelector('.model-error').textContent = ''; update();
   });
   update();
   return {
     get values() { return [...values]; }, get valid() { return valid; }, result: () => evaluate(model, values, { symbol, shape }),
     /** Put the model at these values (the Bridge and the Experiment Recorder restore settings this way). */
     set(next) { values = [...next]; valid = true; host.querySelectorAll('[data-control]').forEach((el) => { el.value = values[Number(el.dataset.control)]; }); host.querySelector('.model-error').textContent = ''; update(); },
+    /** Forward check/misconception outcomes into the Rive visual companion without changing math truth. */
+    setFeedback(outcome, opts) { riveView?.setFeedback(outcome, opts); },
   };
 }
 

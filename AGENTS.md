@@ -168,11 +168,11 @@ Inspect first, choose the smallest safe change, preserve route stability, verify
 
 ## Rive experiences
 
-Animated characters and mechanisms (Luma, the Future Language partner, the Axiom City gate machine) use Rive.
-Read [`docs/rive/README.md`](docs/rive/README.md) before touching `rive/`, `assets/rive/` or a Rive host. In
+Animated characters, mechanisms, and interactive math visualizers (Luma, Future Language partner, Axiom City gate machine, Family Math Guide, and the 6 reusable Grade 6 Math Engine assets covering Units 2–9) use Rive.
+Read [`docs/rive/README.md`](docs/rive/README.md) and [`docs/rive/CURRICULUM_INVENTORY.md`](docs/rive/CURRICULUM_INVENTORY.md) before touching `rive/`, `assets/rive/` or a Rive host. In
 short: the page works without Rive; Rive only draws state the host computed; every host goes through
-`mountRiveAsset()` in `assets/rive/rive-stage.js`; `npm run build:rive` publishes changed sources (Free plan:
-50 publishes a month, splash screen, so watermarked assets stay off in production); `npm run validate:rive` and
+`mountRiveAsset()` in `assets/rive/rive-stage.js` (or `assets/rive/rive-math-engine.js` for curriculum math); `npm run build:rive` publishes changed sources (Free plan:
+50 publishes a month, splash screen, so watermarked assets stay off in production); `npm run validate:rive`, `node --test tools/rive-math-engine.test.mjs`, and
 `npm run verify:rive-browser` are the checks. Never hide or crop the Rive splash screen.
 
 ## Interactive graphics: Three.js, JSXGraph, data charts, Rive

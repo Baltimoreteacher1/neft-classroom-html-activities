@@ -1,0 +1,60 @@
+{
+  "id": "number-coord",
+  "artboard": "NumberCoord",
+  "stateMachine": "NumberCoord",
+  "purpose": "Directed integer, coordinate-plane, reflection, and two-variable input-output motion explorer for Units 7 & 9",
+  "fallback": "Authoritative SVG number line / coordinate plane / linked table",
+  "usedBy": [
+    "assets/rive/rive-math-engine.js",
+    "curriculum/learning-labs/shared/model.mjs"
+  ],
+  "viewModel": {
+    "name": "NumberCoord",
+    "properties": {
+      "posX": {
+        "type": "number",
+        "range": [
+          -1,
+          1
+        ],
+        "source": "Normalized x or integer position"
+      },
+      "posY": {
+        "type": "number",
+        "range": [
+          -1,
+          1
+        ],
+        "source": "Normalized y or output position"
+      },
+      "magnitude": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Normalized unsigned distance / absolute value"
+      },
+      "mode": {
+        "type": "enum",
+        "values": [
+          "number_line",
+          "coordinate",
+          "io_machine"
+        ],
+        "source": "number_line | coordinate | io_machine"
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "idle",
+          "exploring",
+          "reversed_coords",
+          "sign_flip",
+          "solved"
+        ],
+        "source": "Exploration & coordinate/sign misconception state"
+      }
+    }
+  }
+}

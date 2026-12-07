@@ -49,6 +49,9 @@ Kill switches: `<html data-rive="off">`, `?rive=off` (remembered per device), `l
 | `tools/rive-assets.test.mjs`    | Contract checker proven on 10 broken contracts, then run on the real projects (in `npm test`).                                        |
 | `tools/verify-rive-browser.mjs` | `verify:rive-browser`: the journeys below in Chromium, with axe.                                                                      |
 | `tools/rive/harness.html`       | Bare harness for one asset: `/tools/rive/harness.html?src=/assets/rive/<id>.riv&ab=<Artboard>&sm=<Machine>&rive=preview`.             |
+| `assets/rive/rive-math-engine.js` | Shared EduWonderLab Rive Mathematics Engine: model→asset mapping, deterministic misconception detection, WIDA/TWR bilingual ESOL prompts, and lifecycle controller. |
+| `scripts/rive/generate-math-rml.mjs` | Programmatic RML + `contract.json` generator for the 7 reusable curriculum Rive assets. |
+| `docs/rive/CURRICULUM_INVENTORY.md` | Machine-generated 84-lesson curriculum inventory (`data/rive-curriculum-inventory.json`) built by `scripts/rive/build-curriculum-inventory.mjs`. |
 
 ## Shipped experiences
 
@@ -56,7 +59,14 @@ Kill switches: `<html data-rive="off">`, `?rive=off` (remembered per device), `l
 | -------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
 | `luma`         | `lp/assets/luma/avatar.js` (every Luma surface: families welcome, panel, ACCESS lab family start) | `AVATAR_STATES` set by the panel (`thinking` while loading, `speaking` on real speech, `offline`, `listening` only with the mic really on), `look()`, `word()` | The existing SVG avatar                       |
 | `partner`      | `access-practice-lab/src/future-language/partner-rive.js`                                         | `evaluateResponse().characterMood`, `mission.character.accent`, `speak()` promise                                                                              | `renderCharacterSVG()`                        |
-| `gate-machine` | `graphic-novels/_shared/gn-machine.js`, loaded by `gn-layer.js` in all 72 Axiom City books        | `.gatefeedback.bad`, `.gatesolved`, `#badges`                                                                                                                  | HTML status strip with the same words and bar |
+| `gate-machine` | `graphic-novels/_shared/gn-machine.js`, loaded by `gn-layer.js` in all 72 Axiom City books | `.gatefeedback.bad`, `.gatesolved`, `#badges` | HTML status strip with the same words and bar |
+| `family-guide` | `scripts/lib/homework-v4.core.js` (all 166 Family Practice homework pages) | Tab stage (`see`/`try_together`/`try_solo`/`explain`), check verdicts, `hwGoalSnapshot()` | Existing Family Studio CSS/SVG buddy |
+| `math-balance` | `assets/rive/rive-math-engine.js` → `curriculum/learning-labs/shared/model.mjs` (Unit 8 & Balance Labs) | Authoritative `math.mjs` `lhs`/`rhs`/`value` and check outcomes | Authoritative SVG balance scale & readout |
+| `algebra-tiles` | `assets/rive/rive-math-engine.js` → `model.mjs` (Unit 6 Expressions, Factors & Distribution) | `groups`, `xScale`, `unitScale`, `distributed`, partial-distribution / unlike-terms trap | Authoritative SVG area/tile diagram & readout |
+| `ratio-percent` | `assets/rive/rive-math-engine.js` → `model.mjs` (Units 3 & 4 Ratios, Rates & Percents) | `partA`, `partB`, `percent`, `mode` (`tape`/`percent`/`rate_compare`), additive trap | Authoritative SVG tape / hundred-grid & readout |
+| `number-coord` | `assets/rive/rive-math-engine.js` → `model.mjs` (Units 7 & 9 Integers, Coordinates & Two-Variable) | `posX`, `posY`, `magnitude`, `mode` (`number_line`/`coordinate`/`io_machine`) | Authoritative SVG number line / coordinate plane |
+| `geometry-morph` | `assets/rive/rive-math-engine.js` → `model.mjs` (Unit 5 Area, Nets & Volume; complements Three.js) | `baseScale`, `heightScale`, `morph`, `mode` (`parallelogram`/`triangle`/`prism_net`) | Authoritative SVG polygon/net + Three.js 3D |
+| `stats-balance` | `assets/rive/rive-math-engine.js` → `model.mjs` (Unit 2 Statistics, Outliers & Decimals) | `meanPos`, `medianPos`, `outlierPos`, `spread`, mean-vs-median trap | Authoritative SVG dot plot / histogram / box plot |
 
 ## Budgets (measured 2026-12-07)
 

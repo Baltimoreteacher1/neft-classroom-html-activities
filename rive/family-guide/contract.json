@@ -1,0 +1,58 @@
+{
+  "id": "family-guide",
+  "artboard": "FamilyGuide",
+  "stateMachine": "FamilyGuide",
+  "purpose": "Middle-school-respectful bilingual Family Math Guide reacting to tab stages, check verdicts, goal progress, and real speech boundaries",
+  "fallback": "Existing Family Studio CSS/SVG buddy and bilingual text cards",
+  "usedBy": [
+    "assets/rive/rive-math-engine.js",
+    "scripts/lib/homework-v4.core.js"
+  ],
+  "viewModel": {
+    "name": "FamilyGuide",
+    "properties": {
+      "mood": {
+        "type": "enum",
+        "values": [
+          "welcoming",
+          "listening",
+          "thinking",
+          "explaining",
+          "demonstrating",
+          "pointing",
+          "encouraging",
+          "celebrating",
+          "waiting",
+          "resting"
+        ],
+        "source": "homework-v4.core.js tab/check/goal events"
+      },
+      "mouthOpen": {
+        "type": "boolean",
+        "source": "hwVoice.speak active speech state"
+      },
+      "progress": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "hwGoalSnapshot().done / hwGoalSnapshot().goal"
+      },
+      "stage": {
+        "type": "enum",
+        "values": [
+          "see",
+          "try_together",
+          "try_solo",
+          "explain"
+        ],
+        "source": "See it -> Try together -> Try solo -> Explain it progression"
+      },
+      "accent": {
+        "type": "color",
+        "source": "Unit accent token"
+      }
+    }
+  }
+}

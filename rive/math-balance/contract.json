@@ -1,0 +1,61 @@
+{
+  "id": "math-balance",
+  "artboard": "MathBalance",
+  "stateMachine": "MathBalance",
+  "purpose": "Equation & inequality balance scale visualizing real left-vs-right difference and equality-preserving operations",
+  "fallback": "Authoritative SVG balance scale and exact rational equation readout",
+  "usedBy": [
+    "assets/rive/rive-math-engine.js",
+    "curriculum/learning-labs/shared/model.mjs"
+  ],
+  "viewModel": {
+    "name": "MathBalance",
+    "properties": {
+      "tilt": {
+        "type": "number",
+        "range": [
+          -1,
+          1
+        ],
+        "source": "Normalized (right - left) from math.mjs evaluate()"
+      },
+      "leftLoad": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Normalized left-hand expression value"
+      },
+      "rightLoad": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Normalized right-hand target value"
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "idle",
+          "unbalanced",
+          "balanced",
+          "misconception",
+          "solved"
+        ],
+        "source": "Equality & misconception state"
+      },
+      "op": {
+        "type": "enum",
+        "values": [
+          "idle",
+          "add",
+          "remove",
+          "divide"
+        ],
+        "source": "Last balance operation"
+      }
+    }
+  }
+}

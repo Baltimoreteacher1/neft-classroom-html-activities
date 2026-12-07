@@ -1,0 +1,98 @@
+<Rive version="1" kind="fragment">
+<!-- EduWonderLab Algebra Tiles Studio: visualizes grouping a(x + b) <-> ax + ab, like terms, and partial-distribution traps. -->
+<Artboard defaultStateMachineId="5:1" viewModelId="2:1" viewModelInstanceId="2:9" styleId="0:5" width="360" height="170" name="AlgebraTiles" id="0:1">
+  <LayoutComponentStyle name="AlgebraTiles Style" id="0:5"/>
+  <!-- Status badges -->
+  <Shape x="334" y="24" opacity="0" name="badgeWarn" id="1:13"><Ellipse originX="0.5" originY="0.5" width="16" height="16" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFDC2626" name="Color"/></Fill></Shape>
+  <Shape x="334" y="24" opacity="0" name="badgeOk" id="1:14"><Ellipse originX="0.5" originY="0.5" width="16" height="16" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF059669" name="Color"/></Fill></Shape>
+  <!-- Variable x tiles cluster (width bound to xScale, height bound to groups) -->
+  <Node x="112" y="88" name="xCluster" id="1:11">
+    <Shape x="0" y="0" name="xTileBlock">
+      <Rectangle originX="0.5" originY="0.5" width="90" height="60" cornerRadiusTL="8" name="Path">
+        <DataBindContext sourcePathIds="2:1-2:3" propertyKey="20" converterId="3:3"/>
+        <DataBindContext sourcePathIds="2:1-2:2" propertyKey="21" converterId="3:6"/>
+      </Rectangle>
+      <Fill name="Fill"><SolidColor colorValue="FF0D7A74" name="Color"/></Fill>
+      <Stroke thickness="2.5" name="Stroke"><SolidColor colorValue="FF0F172A" name="Color"/></Stroke>
+    </Shape>
+  </Node>
+  <!-- Constant unit tiles cluster (width bound to unitScale, height bound to groups) -->
+  <Node x="238" y="88" name="unitCluster" id="1:12">
+    <Shape x="0" y="0" name="unitTileBlock">
+      <Rectangle originX="0.5" originY="0.5" width="76" height="60" cornerRadiusTL="8" name="Path">
+        <DataBindContext sourcePathIds="2:1-2:4" propertyKey="20" converterId="3:3"/>
+        <DataBindContext sourcePathIds="2:1-2:2" propertyKey="21" converterId="3:6"/>
+      </Rectangle>
+      <Fill name="Fill"><SolidColor colorValue="FFF59E0B" name="Color"/></Fill>
+      <Stroke thickness="2.5" name="Stroke"><SolidColor colorValue="FF0F172A" name="Color"/></Stroke>
+    </Shape>
+  </Node>
+  <!-- Outer grouping frame (visible when grouped, fades when distributed) -->
+  <Shape x="175" y="88" opacity="1" name="groupFrame" id="1:15">
+    <Rectangle originX="0.5" originY="0.5" width="290" height="118" cornerRadiusTL="12" name="Path"/>
+    <Stroke thickness="2" name="Stroke"><SolidColor colorValue="FF2563EB" name="Color"/></Stroke>
+  </Shape>
+  <!-- Card background -->
+  <Shape x="180" y="85" name="card"><Rectangle originX="0.5" originY="0.5" width="354" height="164" cornerRadiusTL="14" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFF8FAFC" name="Color"/></Fill><Stroke thickness="2" name="Stroke"><SolidColor colorValue="FFCBD5E1" name="Color"/></Stroke></Shape>
+
+  <StateMachine name="AlgebraTiles" id="5:1">
+    <StateMachineLayer name="Status" id="5:2">
+      <AnyState x="0" y="-120"><StateTransition stateToId="5:20" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="2:1-2:6" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="2:50"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="5:21" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="2:1-2:6" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="2:51"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="5:22" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="2:1-2:6" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="2:52"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="5:23" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="2:1-2:6" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="2:53"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="5:24" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="2:1-2:6" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="2:54"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="5:25" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="2:1-2:6" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="2:55"/></TransitionViewModelCondition></StateTransition></AnyState>
+      <ExitState x="160" y="-120"/>
+      <EntryState x="0" y="0"><StateTransition stateToId="5:20"/></EntryState>
+      <AnimationState x="100" y="120" animationId="4:10" id="5:20"/><AnimationState x="180" y="120" animationId="4:11" id="5:21"/><AnimationState x="260" y="120" animationId="4:12" id="5:22"/><AnimationState x="340" y="120" animationId="4:13" id="5:23"/><AnimationState x="420" y="120" animationId="4:14" id="5:24"/><AnimationState x="500" y="120" animationId="4:15" id="5:25"/>
+    </StateMachineLayer>
+    <StateMachineLayer name="Distribute" id="5:3">
+      <AnyState x="0" y="-120"/>
+      <ExitState x="160" y="-120"/>
+      <EntryState x="0" y="0"><StateTransition stateToId="5:30"/></EntryState>
+      <AnimationState x="140" y="120" animationId="4:20" id="5:30">
+        <StateTransition stateToId="5:31" duration="220" enableEarlyExit="true">
+          <TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:5" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition>
+        </StateTransition>
+      </AnimationState>
+      <AnimationState x="300" y="120" animationId="4:21" id="5:31">
+        <StateTransition stateToId="5:30" duration="220" enableEarlyExit="true">
+          <TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:5" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="false"/></TransitionViewModelCondition>
+        </StateTransition>
+      </AnimationState>
+    </StateMachineLayer>
+  </StateMachine>
+  <LinearAnimation loopValue="oneShot" duration="24" name="status_idle" id="4:10"><KeyedObject objectId="1:11"><KeyedProperty property="x"><KeyFrameDouble value="112" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="112" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:12"><KeyedProperty property="x"><KeyFrameDouble value="238" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="238" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:12"><KeyedProperty property="y"><KeyFrameDouble value="88" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:13"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:14"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+<LinearAnimation loopValue="oneShot" duration="24" name="status_grouped" id="4:11"><KeyedObject objectId="1:11"><KeyedProperty property="x"><KeyFrameDouble value="112" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="112" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:12"><KeyedProperty property="x"><KeyFrameDouble value="238" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="238" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:12"><KeyedProperty property="y"><KeyFrameDouble value="88" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:13"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:14"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+<LinearAnimation loopValue="oneShot" duration="24" name="status_expanded" id="4:12"><KeyedObject objectId="1:11"><KeyedProperty property="x"><KeyFrameDouble value="112" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="96" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:12"><KeyedProperty property="x"><KeyFrameDouble value="238" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="254" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:12"><KeyedProperty property="y"><KeyFrameDouble value="88" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:13"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:14"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+<LinearAnimation loopValue="loop" duration="24" name="status_partial_distribute" id="4:13"><KeyedObject objectId="1:11"><KeyedProperty property="x"><KeyFrameDouble value="112" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="112" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:12"><KeyedProperty property="x"><KeyFrameDouble value="238" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="238" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:12"><KeyedProperty property="y"><KeyFrameDouble value="88" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="82" frame="8" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="92" frame="16" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="88" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:13"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:14"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+<LinearAnimation loopValue="loop" duration="24" name="status_unlike_terms" id="4:14"><KeyedObject objectId="1:11"><KeyedProperty property="x"><KeyFrameDouble value="112" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="112" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:12"><KeyedProperty property="x"><KeyFrameDouble value="238" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="238" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:12"><KeyedProperty property="y"><KeyFrameDouble value="88" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:13"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:14"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+<LinearAnimation loopValue="oneShot" duration="24" name="status_solved" id="4:15"><KeyedObject objectId="1:11"><KeyedProperty property="x"><KeyFrameDouble value="112" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="96" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:12"><KeyedProperty property="x"><KeyFrameDouble value="238" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="254" frame="24" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject><KeyedObject objectId="1:12"><KeyedProperty property="y"><KeyFrameDouble value="88" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:13"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:14"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+  <LinearAnimation loopValue="oneShot" duration="15" name="frame_grouped" id="4:20"><KeyedObject objectId="1:15"><KeyedProperty property="opacity"><KeyFrameDouble value="0.85" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+  <LinearAnimation loopValue="oneShot" duration="15" name="frame_distributed" id="4:21"><KeyedObject objectId="1:15"><KeyedProperty property="opacity"><KeyFrameDouble value="0.15" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+</Artboard>
+<DataConverterRangeMapper minInput="0" maxInput="1" minOutput="26" maxOutput="118" clampLower="true" clampUpper="true" name="TileWidth" id="3:1"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="WGlide" id="3:2"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="TileWSmooth" id="3:3"><DataConverterGroupItem converterId="3:1"/><DataConverterGroupItem converterId="3:2"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="1" maxInput="6" minOutput="24" maxOutput="98" clampLower="true" clampUpper="true" name="GroupHeight" id="3:4"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="HGlide" id="3:5"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="GroupHSmooth" id="3:6"><DataConverterGroupItem converterId="3:4"/><DataConverterGroupItem converterId="3:5"/></DataConverterGroup>
+<DataEnumCustom name="TileStatus" id="2:40">
+  <DataEnumValue key="idle" value="Idle" id="2:50"/>
+  <DataEnumValue key="grouped" value="Grouped" id="2:51"/>
+  <DataEnumValue key="expanded" value="Expanded" id="2:52"/>
+  <DataEnumValue key="partial_distribute" value="PartialDistribute" id="2:53"/>
+  <DataEnumValue key="unlike_terms" value="UnlikeTerms" id="2:54"/>
+  <DataEnumValue key="solved" value="Solved" id="2:55"/>
+</DataEnumCustom>
+<ViewModel defaultInstanceId="2:9" name="AlgebraTiles" id="2:1">
+  <ViewModelPropertyNumber name="groups" id="2:2"/>
+  <ViewModelPropertyNumber name="xScale" id="2:3"/>
+  <ViewModelPropertyNumber name="unitScale" id="2:4"/>
+  <ViewModelPropertyBoolean name="distributed" id="2:5"/>
+  <ViewModelPropertyEnumCustom enumId="2:40" name="status" id="2:6"/>
+  <ViewModelInstance exports="true" name="Default" id="2:9">
+    <ViewModelInstanceNumber propertyValue="3" viewModelPropertyId="2:2"/>
+    <ViewModelInstanceNumber propertyValue="0.5" viewModelPropertyId="2:3"/>
+    <ViewModelInstanceNumber propertyValue="0.4" viewModelPropertyId="2:4"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="2:5"/>
+    <ViewModelInstanceEnum propertyValue="2:50" viewModelPropertyId="2:6"/>
+  </ViewModelInstance>
+</ViewModel>
+</Rive>

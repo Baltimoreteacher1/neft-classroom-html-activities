@@ -136,6 +136,425 @@
         "graphic-novels/_shared/gn-machine.js",
         "graphic-novels/_shared/gn-layer.js"
       ]
+    },
+    "algebra-tiles": {
+      "file": "algebra-tiles.riv",
+      "bytes": 16373,
+      "sha256": "5154eac955fcc77ea2bc44896c8ed8d1a3e32e5641bc5a6050c21101ad4747e1",
+      "sourceHash": "6d5a787196caebf236436816e76caf76ef6d59027ace1b3bbf2f711b2c53fcb8",
+      "artboard": "AlgebraTiles",
+      "stateMachine": "AlgebraTiles",
+      "watermarked": true,
+      "properties": {
+        "groups": {
+          "type": "number",
+          "range": [
+            1,
+            6
+          ],
+          "source": "Outer multiplier / number of equal groups"
+        },
+        "xScale": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized variable tile width"
+        },
+        "unitScale": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized constant tile width"
+        },
+        "distributed": {
+          "type": "boolean",
+          "source": "Whether groups are separated into expanded terms"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "grouped",
+            "expanded",
+            "partial_distribute",
+            "unlike_terms",
+            "solved"
+          ],
+          "source": "Grouping & misconception state"
+        }
+      },
+      "purpose": "Algebra tiles & area-model distributor for Unit 6 expressions, combining like terms, and partial-distribution misconception detection",
+      "fallback": "Authoritative SVG area/tile diagram and live symbolic expression readout",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "family-guide": {
+      "file": "family-guide.riv",
+      "bytes": 20000,
+      "sha256": "7a6fdebaa76eca933c4b5cbc64d262880ad17473b5105890ad9575c162fdf919",
+      "sourceHash": "bebfc5f677f2d2ea405cd3c9959339c9bb9dd569568b01cf59ccc10744050513",
+      "artboard": "FamilyGuide",
+      "stateMachine": "FamilyGuide",
+      "watermarked": true,
+      "properties": {
+        "mood": {
+          "type": "enum",
+          "values": [
+            "welcoming",
+            "listening",
+            "thinking",
+            "explaining",
+            "demonstrating",
+            "pointing",
+            "encouraging",
+            "celebrating",
+            "waiting",
+            "resting"
+          ],
+          "source": "homework-v4.core.js tab/check/goal events"
+        },
+        "mouthOpen": {
+          "type": "boolean",
+          "source": "hwVoice.speak active speech state"
+        },
+        "progress": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "hwGoalSnapshot().done / hwGoalSnapshot().goal"
+        },
+        "stage": {
+          "type": "enum",
+          "values": [
+            "see",
+            "try_together",
+            "try_solo",
+            "explain"
+          ],
+          "source": "See it -> Try together -> Try solo -> Explain it progression"
+        },
+        "accent": {
+          "type": "color",
+          "source": "Unit accent token"
+        }
+      },
+      "purpose": "Middle-school-respectful bilingual Family Math Guide reacting to tab stages, check verdicts, goal progress, and real speech boundaries",
+      "fallback": "Existing Family Studio CSS/SVG buddy and bilingual text cards",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "scripts/lib/homework-v4.core.js"
+      ]
+    },
+    "geometry-morph": {
+      "file": "geometry-morph.riv",
+      "bytes": 16196,
+      "sha256": "19c2f38017d9726838513d222713fa1d5bf472a060d6c536310f4635cb3d2583",
+      "sourceHash": "97d5f749ad2cf9ffd56011149da67b7752ea5b3df8f1feb571e033f977d10b9b",
+      "artboard": "GeometryMorph",
+      "stateMachine": "GeometryMorph",
+      "watermarked": true,
+      "properties": {
+        "baseScale": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized base dimension"
+        },
+        "heightScale": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized perpendicular height"
+        },
+        "morph": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Decomposition / recompose progress"
+        },
+        "mode": {
+          "type": "enum",
+          "values": [
+            "parallelogram",
+            "triangle",
+            "prism_net"
+          ],
+          "source": "parallelogram | triangle | prism_net"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "exploring",
+            "perimeter_trap",
+            "volume_sa_trap",
+            "solved"
+          ],
+          "source": "Exploration & perimeter/volume trap state"
+        }
+      },
+      "purpose": "Area decomposition and net-unfolding companion for Unit 5 geometry lessons (complements Three.js 3D)",
+      "fallback": "Authoritative SVG geometry diagram / net and Three.js 3D solid viewer",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "math-balance": {
+      "file": "math-balance.riv",
+      "bytes": 17496,
+      "sha256": "36cc4f0c96aeed0f63f713d84227cc55b8ba04b37a34ab9f100ffe3d9f6ba116",
+      "sourceHash": "920a40c6b6eb202bfcde2924426468a3d00633c43a6d9dbf0c0b04a2d8d155e9",
+      "artboard": "MathBalance",
+      "stateMachine": "MathBalance",
+      "watermarked": true,
+      "properties": {
+        "tilt": {
+          "type": "number",
+          "range": [
+            -1,
+            1
+          ],
+          "source": "Normalized (right - left) from math.mjs evaluate()"
+        },
+        "leftLoad": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized left-hand expression value"
+        },
+        "rightLoad": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized right-hand target value"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "unbalanced",
+            "balanced",
+            "misconception",
+            "solved"
+          ],
+          "source": "Equality & misconception state"
+        },
+        "op": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "add",
+            "remove",
+            "divide"
+          ],
+          "source": "Last balance operation"
+        }
+      },
+      "purpose": "Equation & inequality balance scale visualizing real left-vs-right difference and equality-preserving operations",
+      "fallback": "Authoritative SVG balance scale and exact rational equation readout",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "number-coord": {
+      "file": "number-coord.riv",
+      "bytes": 16294,
+      "sha256": "16bfeb01f36d22c95457a688f9aa379ed2c0c33f69beca8f0619f137f86ba247",
+      "sourceHash": "5e4cdc1f160d0147e3dca5d1068e0caee36769aeaf3a099126b662b8d853acdf",
+      "artboard": "NumberCoord",
+      "stateMachine": "NumberCoord",
+      "watermarked": true,
+      "properties": {
+        "posX": {
+          "type": "number",
+          "range": [
+            -1,
+            1
+          ],
+          "source": "Normalized x or integer position"
+        },
+        "posY": {
+          "type": "number",
+          "range": [
+            -1,
+            1
+          ],
+          "source": "Normalized y or output position"
+        },
+        "magnitude": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized unsigned distance / absolute value"
+        },
+        "mode": {
+          "type": "enum",
+          "values": [
+            "number_line",
+            "coordinate",
+            "io_machine"
+          ],
+          "source": "number_line | coordinate | io_machine"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "exploring",
+            "reversed_coords",
+            "sign_flip",
+            "solved"
+          ],
+          "source": "Exploration & coordinate/sign misconception state"
+        }
+      },
+      "purpose": "Directed integer, coordinate-plane, reflection, and two-variable input-output motion explorer for Units 7 & 9",
+      "fallback": "Authoritative SVG number line / coordinate plane / linked table",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "ratio-percent": {
+      "file": "ratio-percent.riv",
+      "bytes": 16068,
+      "sha256": "db8de18732568fd48737b491cb7d22151672a9e2f32a6f9c0bcbc916a0418766",
+      "sourceHash": "8d4f52c000b0b8514d8df34a29e020ac272a3a6584b4008e88ef55e761d648d0",
+      "artboard": "RatioPercent",
+      "stateMachine": "RatioPercent",
+      "watermarked": true,
+      "properties": {
+        "partA": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized first ratio quantity"
+        },
+        "partB": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized second ratio quantity"
+        },
+        "percent": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized percent of whole"
+        },
+        "mode": {
+          "type": "enum",
+          "values": [
+            "tape",
+            "percent",
+            "rate_compare"
+          ],
+          "source": "tape | percent | rate_compare"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "exploring",
+            "additive_trap",
+            "solved"
+          ],
+          "source": "Exploration & additive-trap state"
+        }
+      },
+      "purpose": "Linked proportional tape bars, unit-rate comparison, and percent-of-whole transformation for Units 3 & 4",
+      "fallback": "Authoritative SVG tape diagram / hundred-grid and equation readout",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "stats-balance": {
+      "file": "stats-balance.riv",
+      "bytes": 15717,
+      "sha256": "58f669c72c30af1656c52ace6baa0cf3cd84c8aab18bf381530ffe9597b5fab1",
+      "sourceHash": "584d6d6718b566b49eb526f8e582274b3b6887143d02399b8dc243db7c1a90d2",
+      "artboard": "StatsBalance",
+      "stateMachine": "StatsBalance",
+      "watermarked": true,
+      "properties": {
+        "meanPos": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized sample mean"
+        },
+        "medianPos": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized sample median"
+        },
+        "outlierPos": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized maximum/outlier data point"
+        },
+        "spread": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Normalized IQR / MAD spread"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "exploring",
+            "mean_median_trap",
+            "solved"
+          ],
+          "source": "Exploration & mean-vs-median trap state"
+        }
+      },
+      "purpose": "Statistics distribution companion showing mean fulcrum pulling toward an extreme value while median stays anchored",
+      "fallback": "Authoritative SVG dot plot / histogram / box plot and live statistical summary",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "curriculum/learning-labs/shared/model.mjs"
+      ]
     }
   }
 }

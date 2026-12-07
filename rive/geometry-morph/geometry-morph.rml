@@ -1,0 +1,92 @@
+<Rive version="1" kind="fragment">
+<!-- EduWonderLab Geometry Decomposition Studio: shows area-preserving slice/recompose and net unfolding alongside Three.js 3D. -->
+<Artboard defaultStateMachineId="5:1" viewModelId="2:1" viewModelInstanceId="2:9" styleId="0:5" width="360" height="170" name="GeometryMorph" id="0:1">
+  <LayoutComponentStyle name="GeometryMorph Style" id="0:5"/>
+  <Shape x="334" y="24" opacity="0" name="badgeWarn" id="1:13"><Ellipse originX="0.5" originY="0.5" width="16" height="16" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFDC2626" name="Color"/></Fill></Shape>
+  <Shape x="334" y="24" opacity="0" name="badgeOk" id="1:14"><Ellipse originX="0.5" originY="0.5" width="16" height="16" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF059669" name="Color"/></Fill></Shape>
+  <!-- Sliced triangle piece that glides from left to right as morph goes 0..1 -->
+  <Node x="96" y="88" opacity="0.35" name="sliceTri" id="1:11">
+    <DataBindContext sourcePathIds="2:1-2:4" propertyKey="13" converterId="3:9"/>
+    <Shape x="0" y="0" name="triShape">
+      <PointsPath isClosed="true" name="Path">
+        <StraightVertex x="-18" y="34"/><StraightVertex x="18" y="34"/><StraightVertex x="18" y="-34"/>
+      </PointsPath>
+      <Fill name="Fill"><SolidColor colorValue="FFF59E0B" name="Color"/></Fill>
+      <Stroke thickness="2" name="Stroke"><SolidColor colorValue="FF0F172A" name="Color"/></Stroke>
+    </Shape>
+  </Node>
+  <!-- Net flaps (visible in prism_net mode) -->
+  <Node x="180" y="88" opacity="0" name="netFlaps" id="1:12">
+    <Shape x="-84" y="0" name="flapL"><Rectangle originX="0.5" originY="0.5" width="34" height="58" cornerRadiusTL="4" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFDBEAFE" name="Color"/></Fill><Stroke thickness="2" name="Stroke"><SolidColor colorValue="FF2563EB" name="Color"/></Stroke></Shape>
+    <Shape x="84" y="0" name="flapR"><Rectangle originX="0.5" originY="0.5" width="34" height="58" cornerRadiusTL="4" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFDBEAFE" name="Color"/></Fill><Stroke thickness="2" name="Stroke"><SolidColor colorValue="FF2563EB" name="Color"/></Stroke></Shape>
+  </Node>
+  <!-- Main base x height core shape -->
+  <Shape x="180" y="88" name="coreRect">
+    <Rectangle originX="0.5" originY="0.5" width="120" height="72" cornerRadiusTL="4" name="Path">
+      <DataBindContext sourcePathIds="2:1-2:2" propertyKey="20" converterId="3:3"/>
+      <DataBindContext sourcePathIds="2:1-2:3" propertyKey="21" converterId="3:6"/>
+    </Rectangle>
+    <Fill name="Fill"><SolidColor colorValue="FFCCFBF1" name="Color"/></Fill>
+    <Stroke thickness="2.5" name="Stroke"><SolidColor colorValue="FF0D7A74" name="Color"/></Stroke>
+  </Shape>
+  <Shape x="180" y="85" name="card"><Rectangle originX="0.5" originY="0.5" width="354" height="164" cornerRadiusTL="14" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFF8FAFC" name="Color"/></Fill><Stroke thickness="2" name="Stroke"><SolidColor colorValue="FFCBD5E1" name="Color"/></Stroke></Shape>
+
+  <StateMachine name="GeometryMorph" id="5:1">
+    <StateMachineLayer name="Mode" id="5:2">
+      <AnyState x="0" y="-120"><StateTransition stateToId="5:20" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="2:1-2:5" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="2:50"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="5:21" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="2:1-2:5" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="2:51"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="5:22" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="2:1-2:5" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="2:52"/></TransitionViewModelCondition></StateTransition></AnyState>
+      <ExitState x="160" y="-120"/>
+      <EntryState x="0" y="0"><StateTransition stateToId="5:20"/></EntryState>
+      <AnimationState x="120" y="120" animationId="4:10" id="5:20"/><AnimationState x="230" y="120" animationId="4:11" id="5:21"/><AnimationState x="340" y="120" animationId="4:12" id="5:22"/>
+    </StateMachineLayer>
+    <StateMachineLayer name="Status" id="5:3">
+      <AnyState x="0" y="-120"><StateTransition stateToId="5:30" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="2:1-2:6" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="2:60"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="5:31" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="2:1-2:6" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="2:61"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="5:32" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="2:1-2:6" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="2:62"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="5:33" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="2:1-2:6" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="2:63"/></TransitionViewModelCondition></StateTransition><StateTransition stateToId="5:34" duration="200" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="2:1-2:6" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="2:64"/></TransitionViewModelCondition></StateTransition></AnyState>
+      <ExitState x="160" y="-120"/>
+      <EntryState x="0" y="0"><StateTransition stateToId="5:30"/></EntryState>
+      <AnimationState x="100" y="120" animationId="4:20" id="5:30"/><AnimationState x="190" y="120" animationId="4:21" id="5:31"/><AnimationState x="280" y="120" animationId="4:22" id="5:32"/><AnimationState x="370" y="120" animationId="4:23" id="5:33"/><AnimationState x="460" y="120" animationId="4:24" id="5:34"/>
+    </StateMachineLayer>
+  </StateMachine>
+  <LinearAnimation loopValue="oneShot" duration="15" name="mode_parallelogram" id="4:10"><KeyedObject objectId="1:11"><KeyedProperty property="opacity"><KeyFrameDouble value="0.35" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:12"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+<LinearAnimation loopValue="oneShot" duration="15" name="mode_triangle" id="4:11"><KeyedObject objectId="1:11"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:12"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+<LinearAnimation loopValue="oneShot" duration="15" name="mode_prism_net" id="4:12"><KeyedObject objectId="1:11"><KeyedProperty property="opacity"><KeyFrameDouble value="0.35" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:12"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+  <LinearAnimation loopValue="oneShot" duration="18" name="status_idle" id="4:20"><KeyedObject objectId="1:13"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:14"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+<LinearAnimation loopValue="oneShot" duration="18" name="status_exploring" id="4:21"><KeyedObject objectId="1:13"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:14"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+<LinearAnimation loopValue="oneShot" duration="18" name="status_perimeter_trap" id="4:22"><KeyedObject objectId="1:13"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:14"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+<LinearAnimation loopValue="oneShot" duration="18" name="status_volume_sa_trap" id="4:23"><KeyedObject objectId="1:13"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:14"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+<LinearAnimation loopValue="oneShot" duration="18" name="status_solved" id="4:24"><KeyedObject objectId="1:13"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject><KeyedObject objectId="1:14"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject></LinearAnimation>
+</Artboard>
+<DataConverterRangeMapper minInput="0" maxInput="1" minOutput="48" maxOutput="190" clampLower="true" clampUpper="true" name="BaseMap" id="3:1"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="BGlide" id="3:2"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="BaseSmooth" id="3:3"><DataConverterGroupItem converterId="3:1"/><DataConverterGroupItem converterId="3:2"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="0" maxInput="1" minOutput="32" maxOutput="110" clampLower="true" clampUpper="true" name="HeightMap" id="3:4"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="HGlide" id="3:5"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="HeightSmooth" id="3:6"><DataConverterGroupItem converterId="3:4"/><DataConverterGroupItem converterId="3:5"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="0" maxInput="1" minOutput="92" maxOutput="268" clampLower="true" clampUpper="true" name="MorphMap" id="3:7"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.5" name="MGlide" id="3:8"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="MorphSmooth" id="3:9"><DataConverterGroupItem converterId="3:7"/><DataConverterGroupItem converterId="3:8"/></DataConverterGroup>
+<DataEnumCustom name="GeoMode" id="2:40">
+  <DataEnumValue key="parallelogram" value="Parallelogram" id="2:50"/>
+  <DataEnumValue key="triangle" value="Triangle" id="2:51"/>
+  <DataEnumValue key="prism_net" value="PrismNet" id="2:52"/>
+</DataEnumCustom>
+<DataEnumCustom name="GeoStatus" id="2:41">
+  <DataEnumValue key="idle" value="Idle" id="2:60"/>
+  <DataEnumValue key="exploring" value="Exploring" id="2:61"/>
+  <DataEnumValue key="perimeter_trap" value="PerimeterTrap" id="2:62"/>
+  <DataEnumValue key="volume_sa_trap" value="VolumeSATrap" id="2:63"/>
+  <DataEnumValue key="solved" value="Solved" id="2:64"/>
+</DataEnumCustom>
+<ViewModel defaultInstanceId="2:9" name="GeometryMorph" id="2:1">
+  <ViewModelPropertyNumber name="baseScale" id="2:2"/>
+  <ViewModelPropertyNumber name="heightScale" id="2:3"/>
+  <ViewModelPropertyNumber name="morph" id="2:4"/>
+  <ViewModelPropertyEnumCustom enumId="2:40" name="mode" id="2:5"/>
+  <ViewModelPropertyEnumCustom enumId="2:41" name="status" id="2:6"/>
+  <ViewModelInstance exports="true" name="Default" id="2:9">
+    <ViewModelInstanceNumber propertyValue="0.55" viewModelPropertyId="2:2"/>
+    <ViewModelInstanceNumber propertyValue="0.55" viewModelPropertyId="2:3"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:4"/>
+    <ViewModelInstanceEnum propertyValue="2:50" viewModelPropertyId="2:5"/>
+    <ViewModelInstanceEnum propertyValue="2:60" viewModelPropertyId="2:6"/>
+  </ViewModelInstance>
+</ViewModel>
+</Rive>

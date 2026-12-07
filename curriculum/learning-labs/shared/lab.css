@@ -426,3 +426,11 @@ input[aria-invalid=true]{border-color:#b91c1c;box-shadow:0 0 0 2px #fecaca}
 .journey-heading { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }.journey-heading h3 { margin:.1rem 0; }.journey-eyebrow { margin:0; font-size:.75rem; font-weight:900; letter-spacing:.12em; color:#28685e; }.journey-count { padding:.45rem .8rem; border-radius:99px; background:#fff; color:#174e46; font-weight:800; }.journey-track { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem; padding:1rem 0 .35rem; }.journey-stop { display:grid; place-items:center; width:2.5rem; height:2.5rem; border:2px solid #82b7aa; border-radius:50%; background:#fff; font-weight:900; }.journey-stop.is-current { border-color:#a45c06; box-shadow:0 0 0 4px #f7d68a; }.journey-stop.is-complete { background:#176c5e; color:#fff; border-color:#176c5e; animation:journey-arrive .4s ease-out; }.journey-message { margin:.5rem 0 0; color:#244f4b; font-weight:700; }
 @keyframes journey-arrive { from { transform:scale(.8); } to { transform:scale(1); } }
 @media(prefers-reduced-motion:reduce) { .journey-stop.is-complete { animation:none; } }
+
+/* Shared Rive Mathematics Engine companion (progressive enhancement; zero horizontal overflow at 375px) */
+.model-rive { margin-top: 0.75rem; max-width: 100%; overflow: hidden; }
+.ewl-rive-math__frame { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.625rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 12px; background: #f8fafc; max-width: 100%; box-sizing: border-box; }
+.ewl-rive-math__coach { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.875rem; line-height: 1.45; color: #1e293b; }
+.ewl-rive-math__wida { align-self: flex-start; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: #0f5132; background: #d1fae5; border-radius: 999px; padding: 0.125rem 0.5rem; }
+.ewl-rive-math__prompt { margin: 0; font-size: 0.875rem; color: #0f172a; }
+.ewl-rive-math__family { margin: 0.25rem 0 0; padding-left: 1.15rem; font-size: 0.8125rem; color: #334155; }

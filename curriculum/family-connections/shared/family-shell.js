@@ -69,3 +69,5 @@ document.addEventListener("change", (event) => {
   if (input.matches(".ws-check")) import("./family-state.js").then(({ setNight }) => setNight(input.dataset.date, input.checked, storage));
 });
 document.addEventListener("family-math-complete", () => import("./family-state.js").then(({ markToday }) => markToday(storage)));
+
+if (path.includes("/homework.html")) import("/assets/rive/rive-math-engine.js").then((m) => m.bootFamilyHomeworkRive?.(document)).catch(() => {});

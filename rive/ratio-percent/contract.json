@@ -1,0 +1,59 @@
+{
+  "id": "ratio-percent",
+  "artboard": "RatioPercent",
+  "stateMachine": "RatioPercent",
+  "purpose": "Linked proportional tape bars, unit-rate comparison, and percent-of-whole transformation for Units 3 & 4",
+  "fallback": "Authoritative SVG tape diagram / hundred-grid and equation readout",
+  "usedBy": [
+    "assets/rive/rive-math-engine.js",
+    "curriculum/learning-labs/shared/model.mjs"
+  ],
+  "viewModel": {
+    "name": "RatioPercent",
+    "properties": {
+      "partA": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Normalized first ratio quantity"
+      },
+      "partB": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Normalized second ratio quantity"
+      },
+      "percent": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Normalized percent of whole"
+      },
+      "mode": {
+        "type": "enum",
+        "values": [
+          "tape",
+          "percent",
+          "rate_compare"
+        ],
+        "source": "tape | percent | rate_compare"
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "idle",
+          "exploring",
+          "additive_trap",
+          "solved"
+        ],
+        "source": "Exploration & additive-trap state"
+      }
+    }
+  }
+}

@@ -309,9 +309,11 @@
             const cal = st.calib[it.id];
             if (ok) {
               L.sound.play("hit");
+              model.setFeedback?.("solved");
               if (cal && cal.ok === null) cal.ok = mem.tests.length === 1;
               return ctx.solve(explain());
             }
+            model.setFeedback?.("miss", { direction: dir });
             // An exploring student is not penalised: a miss here neither resets the streak nor enters the Mistake Map (a direction is not a misconception).
             if (cal && cal.ok === null) cal.ok = false;
             const say =

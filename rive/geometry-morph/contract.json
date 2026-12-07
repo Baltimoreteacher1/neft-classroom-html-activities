@@ -1,0 +1,60 @@
+{
+  "id": "geometry-morph",
+  "artboard": "GeometryMorph",
+  "stateMachine": "GeometryMorph",
+  "purpose": "Area decomposition and net-unfolding companion for Unit 5 geometry lessons (complements Three.js 3D)",
+  "fallback": "Authoritative SVG geometry diagram / net and Three.js 3D solid viewer",
+  "usedBy": [
+    "assets/rive/rive-math-engine.js",
+    "curriculum/learning-labs/shared/model.mjs"
+  ],
+  "viewModel": {
+    "name": "GeometryMorph",
+    "properties": {
+      "baseScale": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Normalized base dimension"
+      },
+      "heightScale": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Normalized perpendicular height"
+      },
+      "morph": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Decomposition / recompose progress"
+      },
+      "mode": {
+        "type": "enum",
+        "values": [
+          "parallelogram",
+          "triangle",
+          "prism_net"
+        ],
+        "source": "parallelogram | triangle | prism_net"
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "idle",
+          "exploring",
+          "perimeter_trap",
+          "volume_sa_trap",
+          "solved"
+        ],
+        "source": "Exploration & perimeter/volume trap state"
+      }
+    }
+  }
+}

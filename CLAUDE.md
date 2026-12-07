@@ -600,7 +600,7 @@ Practice Lab, Future Language, Luma, Math Literacy Studio or Book Studio surface
 evaluate these first (skill `educational-interactive-engine`; rules and examples in `~/creative-lab`):
 
 - Simplest sufficient wins: HTML/SVG, then JSXGraph (exact interactive math), then Three.js (only when space is the
-  content), plus Rive for characters (`docs/rive/README.md`, skill `rive-edu`).
+  content), plus Rive for characters and state-driven math companions (`docs/rive/README.md`, `assets/rive/rive-math-engine.js`, `docs/rive/CURRICULUM_INVENTORY.md`, skill `rive-edu`).
 - Charts: reuse `access-teacher/predictive/charts.js` (SVG) or `assets/vendor/echarts-6.1.0` before adding anything.
 - Three.js: reuse `assets/vendor/three-0.160.0`; never add a second copy or a CDN tag.
 - JSXGraph: not vendored yet. Add it only with a real consumer: `node ~/creative-lab/scripts/vendor-jsxgraph.mjs assets/vendor`.
