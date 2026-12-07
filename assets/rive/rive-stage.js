@@ -19,7 +19,10 @@
 // experience on with no code change. Never hide or crop the splash.
 
 const VERSION = "2.57.1";
-const BASE = new URL(`../vendor/rive-canvas-lite-${VERSION}/`, import.meta.url);
+// Site-root paths, not import.meta.url: the Practice Lab bundles a copy of this module into its own chunk, where a
+// module-relative URL would point inside /access-practice-lab/. Every host is served from the site root.
+const ORIGIN = typeof location !== "undefined" ? location.origin : "http://localhost";
+const BASE = new URL(`/assets/vendor/rive-canvas-lite-${VERSION}/`, ORIGIN);
 export const RIVE_RUNTIME = Object.freeze({
   version: VERSION,
   js: new URL("rive.js", BASE).href,
@@ -313,7 +316,7 @@ export function mountRive(
 /** Reads the asset manifest once; returns the entry for `id` (src resolved against the manifest URL). */
 let manifestPromise = null;
 export async function riveAsset(id) {
-  const url = new URL("./manifest.json", import.meta.url);
+  const url = new URL("/assets/rive/manifest.json", ORIGIN);
   manifestPromise ||= fetch(url, { credentials: "same-origin" })
     .then((r) => (r.ok ? r.json() : { assets: {} }))
     .catch(() => ({ assets: {} }));

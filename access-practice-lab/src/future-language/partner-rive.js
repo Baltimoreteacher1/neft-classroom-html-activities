@@ -5,23 +5,44 @@
 // language-to-action engine computed (evaluateResponse().characterMood), in the mission's accent colour. The SVG
 // stays as the fallback and keeps the accessible name. `talking` is true only while the character's line is
 // really being spoken (see speakAsCharacter).
-import { mountRiveAsset } from "/assets/rive/rive-stage.js";
+// The shared adapter (assets/rive/rive-stage.js) is loaded lazily, the first time a partner portrait appears; the
+// lab bundler follows this literal relative path into its own chunk.
+let stage = null;
+const loadStage = () => (stage ||= import("../../../assets/rive/rive-stage.js").catch(() => null));
 
 const live = new Map(); // host -> controller
 
 function hydrate(host) {
   if (live.has(host)) return;
   const svg = host.querySelector("svg");
-  const ctl = mountRiveAsset(host, "partner", {
-    fallback: svg,
-    values: {
-      mood: host.dataset.mood || "curious",
-      accent: host.dataset.accent || "#0d7a74",
-      talking: false,
+  // Placeholder controller until the adapter arrives; values written meanwhile are replayed.
+  const queued = {};
+  const proxy = {
+    inner: null,
+    set(k, v) {
+      queued[k] = v;
+      this.inner?.set(k, v);
     },
+    dispose() {
+      this.disposed = true;
+      this.inner?.dispose();
+    },
+  };
+  live.set(host, proxy);
+  loadStage().then((m) => {
+    if (!m || proxy.disposed || !host.isConnected) return;
+    proxy.inner = m.mountRiveAsset(host, "partner", {
+      fallback: svg,
+      values: {
+        mood: host.dataset.mood || "curious",
+        accent: host.dataset.accent || "#0d7a74",
+        talking: false,
+        ...queued,
+      },
+    });
   });
-  live.set(host, ctl);
 }
+
 
 function sweep() {
   for (const [host, ctl] of live) {
