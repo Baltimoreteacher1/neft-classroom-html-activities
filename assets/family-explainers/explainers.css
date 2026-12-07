@@ -1,0 +1,311 @@
+/* Family explainers (assets/family-explainers/). Draws with the host's tokens: the Family Math Studio design system
+   (--fm-*, eduwonderlab.com) or The Language Page (--text/--surface/..., thelanguagepage.com). No raw colours. */
+  .fx-root {
+    --fx-text: var(--fm-text, var(--text));
+    --fx-muted: var(--fm-text-muted, var(--muted));
+    --fx-surface: var(--fm-surface, var(--surface));
+    --fx-sunken: var(--fm-sunken, var(--surface-2));
+    --fx-line: var(--fm-border, var(--line));
+    --fx-line-strong: var(--fm-border-strong, var(--line-strong));
+    --fx-primary: var(--fm-primary, var(--primary));
+    --fx-on-primary: var(--fm-on-primary, var(--on-primary));
+    --fx-tint: var(--fm-accent-tint, var(--teal-tint));
+    --fx-ok: var(--fm-success-ink, var(--success));
+    --fx-ok-tint: var(--fm-success-tint, var(--success-tint));
+    --fx-miss-tint: var(--fm-highlight-tint, var(--amber-tint));
+    --fx-focus: var(--fm-focus, var(--focus));
+    color: var(--fx-text);
+    max-inline-size: 46rem;
+    margin-inline: auto;
+    padding-inline: 16px;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  .fx-root[data-fx-lang="en"] .fx-es,
+  .fx-root[data-fx-lang="es"] .fx-en {
+    display: none;
+  }
+  .fx-root[data-fx-lang="both"] .fx-es {
+    display: block;
+    color: var(--fx-muted);
+    font-size: 0.95em;
+  }
+  .fx-root[data-fx-lang="both"] .fx-btn .fx-es,
+  .fx-root[data-fx-lang="both"] a .fx-es {
+    font-size: 0.85em;
+  }
+  .fx-lang {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block: 12px;
+  }
+  .fx-lang button,
+  .fx-btn {
+    font: inherit;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding: 8px 14px;
+    border: 2px solid var(--fx-line-strong);
+    border-radius: 12px;
+    background: var(--fx-surface);
+    color: var(--fx-text);
+    cursor: pointer;
+    text-align: start;
+  }
+  .fx-lang button[aria-pressed="true"],
+  .fx-btn[aria-pressed="true"] {
+    border-color: var(--fx-primary);
+    background: var(--fx-tint);
+    font-weight: 700;
+  }
+  .fx-btn.fx-primary {
+    background: var(--fx-primary);
+    border-color: var(--fx-primary);
+    color: var(--fx-on-primary);
+  }
+  .fx-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .fx-root :focus-visible {
+    outline: 3px solid var(--fx-focus);
+    outline-offset: 2px;
+  }
+  .fx-optional {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--fx-sunken);
+    border: 1px solid var(--fx-line);
+  }
+  .fx-toc ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .fx-toc a {
+    display: block;
+    min-block-size: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--fx-line);
+    border-radius: 12px;
+    color: var(--fx-text);
+    background: var(--fx-surface);
+  }
+  .fx-toc-h {
+    font-size: 1.1rem;
+  }
+  .fx-explainer {
+    margin-block: 24px;
+    padding: 16px;
+    border: 1px solid var(--fx-line);
+    border-radius: 16px;
+    background: var(--fx-surface);
+    scroll-margin-block-start: 80px;
+  }
+  .fx-explainer h2 {
+    margin-block-start: 0;
+    font-size: 1.3rem;
+  }
+  .fx-lede {
+    color: var(--fx-muted);
+  }
+  .fx-steps {
+    padding-inline-start: 1.2em;
+  }
+  .fx-explainer.is-player .fx-steps {
+    list-style: none;
+    padding: 0;
+  }
+  .fx-step {
+    margin-block: 12px;
+  }
+  .fx-step[hidden] {
+    display: none;
+  }
+  .fx-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block: 10px;
+  }
+  .fx-col {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .fx-nav {
+    border-block-start: 1px solid var(--fx-line);
+    margin-block-start: 12px;
+    padding-block-start: 8px;
+  }
+  .fx-nav .fx-row {
+    justify-content: space-between;
+  }
+  .fx-count {
+    margin: 0;
+    color: var(--fx-muted);
+  }
+  .fx-big {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-block: 8px;
+  }
+  .fx-table,
+  .fx-column {
+    border-collapse: collapse;
+    font-size: 1.2rem;
+    margin-block: 8px;
+  }
+  .fx-table th,
+  .fx-table td {
+    border: 1px solid var(--fx-line-strong);
+    padding: 6px 14px;
+    text-align: center;
+  }
+  .fx-column td {
+    inline-size: 1.6em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .fx-column .fx-carry td {
+    font-size: 0.8em;
+    color: var(--fx-ok);
+    font-weight: 700;
+  }
+  .fx-column .fx-sum td {
+    border-block-start: 2px solid var(--fx-text);
+    font-weight: 700;
+  }
+  .fx-feedback {
+    min-block-size: 1.5em;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+  .fx-feedback[data-tone="ok"] {
+    background: var(--fx-ok-tint);
+  }
+  .fx-feedback[data-tone="miss"] {
+    background: var(--fx-miss-tint);
+  }
+  .fx-feedback:empty {
+    padding: 0;
+  }
+  .fx-answer {
+    display: grid;
+    gap: 4px;
+    max-inline-size: 16rem;
+  }
+  .fx-answer input {
+    font: inherit;
+    font-size: 1.2rem;
+    min-block-size: 44px;
+    padding: 6px 10px;
+    border: 2px solid var(--fx-line-strong);
+    border-radius: 10px;
+    background: var(--fx-surface);
+    color: var(--fx-text);
+  }
+  .fx-results {
+    padding-inline-start: 1.2em;
+  }
+  .fx-results .is-same::marker {
+    content: "✓ ";
+  }
+  .fx-results .is-diff::marker {
+    content: "✗ ";
+  }
+  .fx-bar,
+  .fx-scale {
+    inline-size: 100%;
+    max-inline-size: 28rem;
+    display: block;
+  }
+  .fx-shade {
+    fill: var(--fx-primary);
+    stroke: var(--fx-text);
+    stroke-width: 0.4;
+  }
+  .fx-empty {
+    fill: var(--fx-surface);
+    stroke: var(--fx-text);
+    stroke-width: 0.4;
+  }
+  .fx-post,
+  .fx-beam {
+    fill: var(--fx-muted);
+  }
+  .fx-bag {
+    fill: var(--fx-tint);
+    stroke: var(--fx-text);
+    stroke-width: 0.5;
+  }
+  .fx-block {
+    fill: var(--fx-primary);
+  }
+  .fx-scale-t {
+    font-size: 6px;
+    fill: var(--fx-text);
+  }
+  .fx-scale g {
+    transition: transform 300ms ease;
+  }
+  .fx-card {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--fx-sunken);
+    border: 1px solid var(--fx-line);
+  }
+  .fx-card h3 {
+    margin-block-start: 0;
+    font-size: 1.1rem;
+  }
+  .fx-cycle {
+    align-items: center;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fx-scale g {
+      transition: none;
+    }
+  }
+
+/* The eduwonderlab.com page shell (curriculum/family-connections/explainers/). */
+.fx-page {
+  margin: 0;
+  background: var(--fm-sunken);
+  color: var(--fm-text);
+  font-family: var(--fm-font-text, system-ui, sans-serif);
+}
+.fx-page h1,
+.fx-page h2 {
+  font-family: var(--fm-font-display, inherit);
+}
+.fx-page-bar {
+  padding: 12px 16px;
+  background: var(--fm-surface);
+  border-block-end: 1px solid var(--fm-border);
+}
+.fx-page-bar a {
+  display: inline-block;
+  min-block-size: 44px;
+  padding-block: 10px;
+  color: var(--fm-text);
+}
+.fx-page-head {
+  max-inline-size: 46rem;
+  margin-inline: auto;
+  padding: 16px 16px 0;
+}
+.fx-skip {
+  position: absolute;
+  inset-inline-start: -999px;
+}
+.fx-skip:focus {
+  inset-inline-start: 16px;
+  inset-block-start: 8px;
+  padding: 8px 12px;
+  background: var(--fm-surface);
+  z-index: 10;
+}
+.fx-sub { display: block; font-size: 0.6em; font-weight: 600; }

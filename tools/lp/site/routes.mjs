@@ -19,6 +19,7 @@ import {
 import { AREAS } from "./data.mjs";
 import { earlyHero, earlyPage } from "./early.mjs";
 import { editorial, editorialHero } from "./editorial.mjs";
+import { familyExplainersHero, familyExplainersPage } from "./family-explainers-page.mjs";
 import { familyResourcesHero, familyResourcesPage } from "./family-resources.mjs";
 import {
   about,
@@ -603,6 +604,31 @@ export function renderAll(data, assets) {
     data: { "ai-data": aiSupportClientData(data.aiSupport) },
     scripts: ["/lp/assets/family-resources.js", "/lp/assets/ai-support.js", ...LUMA_ASSETS.scripts],
     styles: LUMA_ASSETS.styles,
+  });
+
+  // Language at home: optional family explainers (shared source: assets/family-explainers/).
+  add({
+    path: "/access-guide/families/language-at-home/",
+    title: "Language at home · El idioma en casa",
+    description:
+      "Two short, optional guides for families: five-minute language routines for home in any language, and how speaking, listening, reading and writing help each other. Tap to try. English and Spanish. No account.",
+    navKey: "guide",
+    crumbs: [
+      crumb("ACCESS Guide", "/access-guide/"),
+      crumb("For families", "/access-guide/families/"),
+      { label: "Family Resources", href: "/access-guide/families/resources/", i18n: "fr.crumb" },
+      { label: "Language at home", href: "/access-guide/families/language-at-home/" },
+    ],
+    hero: familyExplainersHero(),
+    body: familyExplainersPage(),
+    scripts: ["/assets/family-explainers/player.js"],
+    styles: ["/assets/family-explainers/explainers.css"],
+  });
+  searchIndex.push({
+    k: "guide",
+    t: "Language at home",
+    u: "/access-guide/families/language-at-home/",
+    d: "Five-minute language routines for home, in any language, and how speaking, listening, reading and writing help each other. Optional, English and Spanish.",
   });
 
   // Luma, the family guide, on its own page: the immersive full-screen view (lp/assets/luma, docs in LUMA.md).
