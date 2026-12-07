@@ -63,21 +63,23 @@ const identity = (e) => `${e.file}\u0000${e.key}`;
  * The queue as it should be: every current string, keeping a reviewer's
  * decision only while the English and Spanish it was made on are unchanged. A
  * string edited after approval goes back to needs-native-review, because the
- * approval was of different words.
+ * approval was of different words. `collect` reads another set's sources
+ * (scripts/lib/luma-spanish.mjs).
  */
-export function syncQueue(root, previous = loadQueue(root)) {
+export function syncQueue(root, previous = loadQueue(root), collect = collectNewSpanishStrings) {
   const before = new Map(previous.map((e) => [identity(e), e]));
-  return collectNewSpanishStrings(root).map((s) => {
+  return collect(root).map((s) => {
     const old = before.get(identity(s));
     if (old && old.en === s.en && old.es === s.es) return { ...old };
     return { ...s, status: NEW_STATUS };
   });
 }
 
-export function queueFileText(entries) {
+export function queueFileText(entries, comment) {
   return `${JSON.stringify(
     {
       $comment:
+        comment ??
         "Spanish written for this site that no native speaker has read yet. Every entry is needs-native-review until a person says otherwise. Regenerate with `node scripts/spanish-review-sheet.mjs --sync`; render a printable sheet with `node scripts/spanish-review-sheet.mjs --out reports/spanish-review.html`. An entry keeps its decision only while its English and Spanish are unchanged.",
       entries,
     },

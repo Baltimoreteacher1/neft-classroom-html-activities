@@ -11,7 +11,8 @@ identity. Where a card says otherwise it is a limit, stated plainly.
 
 **Providers.** All calls go through `functions/_lib/model-call.js`: Anthropic Claude Haiku when an API key is bound, else
 Cloudflare Workers AI. Google Gemini is tried first only when a route opts in with `allowGemini: true`; **two routes do:
-`/api/language-guide` (an adult's typed question) and `/api/language-guide/insights` (anonymized teacher questions)**. Neither handles learner work, so no learner text reaches Gemini.
+`/api/language-guide` (an adult's typed question) and `/api/language-guide/insights` (anonymized teacher questions)**. Neither handles learner work, so no learner text reaches Gemini. Luma's questions use
+`/api/language-guide` and opt in too (see "Provider terms and account check").
 
 ## Route table (machine-read by the test)
 | Route | Source | Served on thelanguagepage.com |
@@ -56,11 +57,34 @@ covered by a card here.
   back only with the teacher key.
 - **Limits:** the answer is free text and is not checked beyond the prompt; name scrubbing is pattern-based and can miss; the question
   is sent to Google when Gemini is bound.
-- **Luma (`page: "luma"`, the family guide):** same endpoint, caps and providers, with Luma's persona
-  (`functions/_lib/luma-guide.js`). The server redacts again, and urgent, sensitive, child-record and rule-changing questions
-  get a reviewed answer with **no model call**. Luma questions are **never written to the question log**. Luma only calls the model
+- **Luma (`page: "luma"`, the family guide):** same endpoint and caps, with Luma's persona (`functions/_lib/luma-guide.js`).
+  **Providers: Gemini, else Claude Haiku, else Workers AI.** The server redacts again, and questions its screen recognizes as
+  urgent, sensitive, child-record or rule-changing get an authored answer with **no model call** (the screen can miss wordings). Luma questions are **never written to the question log**. Luma only calls the model
   when none of its reviewed answers fits; the model never picks a navigation action. See `docs/language-page/LUMA.md`.
 - **Tests:** `tools/access-intro-guide-ai.test.mjs`, `tools/access-guide-insights.test.mjs`, `tools/luma.test.mjs`.
+
+---
+
+## Provider terms and account check (2026-12-07, Luma)
+
+Read from the providers' published pages and from account screens that show no secret. No setting was changed. Terms change;
+re-read them before relying on this.
+
+| Provider | What the published terms say | What was confirmed about this site's account | Not verified |
+| --- | --- | --- | --- |
+| Google Gemini ([API terms](https://aistudio.google.com/docs/terms), effective 2026-03-23) | Users must be 18 or older, and the services may not be used in an app or site "directed towards or is likely to be accessed by individuals under the age of 18". Paid services: prompts are not used to improve products, but are logged for a limited time for abuse detection. Unpaid: content is used to improve products and may be read by people. | `GEMINI_API_KEY` is bound to the Pages project (name only seen). The two Gemini projects visible on the owner's Google account show billing tier 1 and **no credits**, $0.00 monthly spend; the log page shows "Enabled for some APIs" and no stored logs. A production Luma question was answered by Claude, so Gemini returned nothing usable. | Which key or project the bound secret belongs to. Whether a request made with no credits is treated as paid. |
+| Anthropic Claude ([commercial terms](https://www.anthropic.com/legal/commercial-terms), [retention](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data), [minors guidance](https://support.claude.com/en/articles/9307344-responsible-use-of-anthropic-s-models-guidelines-for-organizations-serving-minors)) | "Anthropic may not train models on Customer Content from Services." API inputs and outputs are deleted within 30 days unless flagged for a usage policy violation (up to 2 years) or other terms apply. Products that minors use need an AI disclosure, safety measures and compliance with child privacy law, stated publicly. | `ANTHROPIC_API_KEY` is bound (name only). It answered a production Luma question. | **Account settings: the Console was not signed in**, so retention settings and any data-sharing opt-in were not seen. |
+| Cloudflare Workers AI ([data usage](https://developers.cloudflare.com/workers-ai/platform/data-usage/)) | Customer content is not used to train models and is not retained after it is needed to process the request, unless the customer stores it or a legal duty requires it. | `wrangler.toml` binds `AI` directly (no AI Gateway logging). The site logs only route, size and verdict, never text. | Dashboard settings were not inspected. |
+
+**Joel's decision, 2026-12-07:** Luma uses Gemini first, as before. He was told that Google's terms bar services likely to be
+accessed by under-18s. The risk is that Google suspends the key or account. While the projects have no credits, each
+question is sent to Google, fails, and is answered by the next provider.
+
+**Still open (Joel):**
+- The same Gemini age restriction applies on its face to Luma, to the Mr. Neft guide (`allowGemini: true`), which appears on
+  student and family pages of this K–8 site, and possibly to the teacher-only insights route.
+- This site makes no statement of compliance with COPPA or any other child privacy law, and none was added. Anthropic's minors
+  guidance expects one, so counsel needs to decide (H-08).
 
 ### `/api/language-guide/insights` — themes in what teachers ask
 - **Who calls it:** the site owner or a teacher holding the teacher key (`GET`).

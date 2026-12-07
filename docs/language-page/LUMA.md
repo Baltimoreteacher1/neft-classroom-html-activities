@@ -65,7 +65,7 @@ Every answer carries **Listen** (reads that answer aloud even when "Read answers
    - **unscreened** (text in a script other than Latin, which the screen cannot read): 911 and 988 (with interpreters), then a school interpreter;
    - **injection** (attempts to change the rules or read the prompt): a fixed reply.
 4. `match()` picks a reviewed answer when one fits. Reviewed answers carry their sources and validated actions.
-5. Otherwise, when online, the question goes to `/api/language-guide`. The server redacts and screens again, then calls the existing model chain (Gemini, Claude Haiku, Workers AI) with Luma's rules and the reviewed facts. The answer is labeled as an AI answer. With no model, or offline, Luma says it is not sure and points to a person. It never guesses.
+5. Otherwise, when online, the question goes to `/api/language-guide`. The server redacts and screens again, then calls Gemini, else Claude Haiku, else Workers AI (Joel's decision of 2026-12-07; see the terms note in `ai-model-cards.md`), with Luma's rules and the reviewed facts. The panel says before anything is sent that new questions may go to an outside AI. The answer is shown as plain text and labeled as an AI answer. With no model, or offline, Luma says it is not sure and points to a person. It never guesses.
 
 Only the current unanswered question may receive an AI reply. Asking another question, choosing reviewed help, opening a tool, minimizing, closing or leaving the page cancels the pending request. A request that takes more than 15 seconds stops and offers the ordinary fallback. A browser that refuses speech recognition at startup also returns to typing instead of leaving the microphone on.
 
@@ -76,7 +76,7 @@ The server never trusts the browser's earlier turns: only earlier questions are 
 - Preferences live only in this browser (`localStorage` key `luma:v1`) and hold no free text: `sanitizePrefs` keeps only known values. `done` and `saved` hold lesson, role-play and activity ids only (strings that match the id pattern; anything else is dropped). Progress, badges and today's idea are computed from those ids and the date; nothing about them is stored or sent. "Forget everything" in settings clears them.
 - Voice uses the browser's speech services. Luma stores no audio and no transcript. Some browsers process speech on their own servers; the microphone asks for consent before first use.
 - Luma questions are not written to the question log (Mr. Neft's still are, as before). The server scrubs again with the site's stricter `stripPersonal` (an unknown capitalized word becomes `[name]`).
-- A question Luma can't answer from reviewed content is sent to the existing AI providers (Gemini, Claude Haiku, Workers AI). The site privacy page says so. **Awaiting configuration check:** confirm the Gemini key is on a tier whose terms exclude training on prompts.
+- A question Luma can't answer itself is sent to Gemini, else Claude Haiku, else Workers AI. Both privacy pages say so. What each provider's terms say, and which account settings are still unverified, is in `ai-model-cards.md` ("Provider terms and account check").
 - Luma never asks for a child's name, ID, address or phone, and the school-message helper has no fields for them.
 
 ## Cost
@@ -86,18 +86,35 @@ No new services, subscriptions or infrastructure. AI answers use the existing en
 ## Not enabled
 
 - **Live speech-to-speech conversation.** It needs a paid realtime voice service that has not been approved. `capabilities().live` is `false`, and nothing claims it.
-- **Languages beyond English and Spanish.** `LANGUAGES` in `contract.js` is the place to add one; each needs reviewed answers.
+- **Languages beyond English and Spanish.** `LANGUAGES` in `contract.js` is the place to add one; each needs reviewed answers. Text in another script (Arabic, Urdu, Chinese) is never sent to a model, because the safety screen cannot read it: the family gets emergency numbers and the advice to ask the school for an interpreter. Latin-script languages the screen does not know may reach the AI helper.
+
+## Resource graph and practice recommendations
+
+`tools/lp/resource-graph.mjs` derives `data/luma-resource-graph.json` from the built pages, the practice-set and unit data, Luma's own banks and the service worker's cache list. `tools/lp/build-site.mjs` writes it, and gate G-14 (in `validate:lp`) fails when it is stale or when a resource has no page, a link dangles, or Luma offers something the graph lacks. A field with no source stays `null` or empty; the file's `coverage` block counts what is filled. `ROUTE_ALLOW` stays a hand-written permission list and must be a subset of the graph.
+
+A question that names a skill and a grade ("reading practice for grade 4"), or a skill about their child when a grade is saved, gets the one matching practice page with its real set count and minutes (`find.js`, `practice-index.generated.js`). This needs no model and no connection.
+
+## Spanish review
+
+Every Spanish string Luma shows is a row in `data/luma-spanish-review.json`. All are `needs-native-review`. The reviewer's sheet puts safety wording and claims first:
+
+```bash
+node scripts/spanish-review-sheet.mjs --set luma --sync --out sheet.html --csv sheet.csv   # after any text change
+node scripts/spanish-review-sheet.mjs --set luma --import filled.csv                        # record decisions
+```
+
+An approval needs a reviewer name and lapses when the English or Spanish changes. Until then answers are tagged "Del sitio, no es IA · español en borrador", the panel shows the draft line (also inside lessons and on printouts), and `LANGUAGES.es.review` stays `"draft"`.
 
 ## Awaiting human review
 
-- Spanish text is a careful draft (`LANGUAGES.es.review = "draft"`) and needs a review by a native-speaking educator.
+- Spanish text is a careful draft (`LANGUAGES.es.review = "draft"`) and needs a review by a native-speaking educator (H-37).
 - Crisis-line wording (911, 988) should be confirmed by the school counseling team.
 - The ESOL and ACCESS explanations make no claim of WIDA affiliation and give no scores. A program specialist should still read them.
 
 ## Checks
 
 ```bash
-node --test tools/luma.test.mjs   # contract, content banks, safety screen, endpoint (no model call, no log), evaluation sets
+node --test tools/luma.test.mjs tools/luma-spanish.test.mjs tools/luma-resources.test.mjs   # contract, safety, endpoint, Spanish queue, resource graph
 node tools/luma-e2e.mjs           # Playwright journeys, 320-1440px layouts, axe on the families page and the Luma page
 ```
 

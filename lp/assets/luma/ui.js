@@ -1,6 +1,8 @@
 // DOM helpers and interface strings shared by every Luma module. Text always goes in through textContent; the only
 // markup Luma inserts is its own SVG (avatar, pictures), built from fixed templates with escaped labels.
 import { pick } from "./contract.js";
+import { ES_APPROVED } from "./es-approved.generated.js";
+import { esTextKey } from "./es-key.js";
 
 /** el("button.cls", { attrs, on: { click } }, ...children) */
 export function el(spec, props = {}, ...kids) {
@@ -97,14 +99,20 @@ export const S = {
     es: "Listo. Luma olvidó sus ajustes. Es un nuevo comienzo.",
   },
   sources: { en: "Where this comes from", es: "De dónde viene esto" },
-  reviewed: { en: "Reviewed answer", es: "Respuesta revisada" },
+  resume: { en: "Back to my activity", es: "Volver a mi actividad" },
+  siteAnswer: { en: "From this site, not AI", es: "Del sitio, no es IA" },
+  draftTag: { en: "Spanish draft", es: "español en borrador" },
+  aiNotice: {
+    en: "New questions may go to an outside AI. No names.",
+    es: "Una IA externa puede recibir preguntas nuevas. Sin nombres.",
+  },
   aiAnswer: {
     en: "AI answer: check important things with the school",
     es: "Respuesta de IA: confirme lo importante con la escuela",
   },
   offline: {
-    en: "You're offline. Luma still has its reviewed answers, lessons and activities. Typed questions it doesn't know need a connection.",
-    es: "No hay conexión. Luma todavía tiene sus respuestas revisadas, lecciones y actividades. Las preguntas que no conoce necesitan conexión.",
+    en: "You're offline. Luma still has its own answers, lessons and activities. Typed questions it doesn't know need a connection.",
+    es: "No hay conexión. Luma todavía tiene sus propias respuestas, lecciones y actividades. Las preguntas que no conoce necesitan conexión.",
   },
   aiDown: {
     en: "The AI helper isn't available right now, so here is what I know for sure.",
@@ -125,8 +133,8 @@ export const S = {
   go: { en: "Go there", es: "Ir allí" },
   stay: { en: "Stay here", es: "Quedarme aquí" },
   draft: {
-    en: "Spanish in Luma is a draft awaiting review by a native speaker.",
-    es: "El español de Luma es un borrador pendiente de revisión por un hablante nativo.",
+    en: "Spanish in Luma is a draft, not yet reviewed by a native speaker.",
+    es: "Español en borrador, sin revisión de un hablante nativo.",
   },
   start: { en: "Start", es: "Empezar" },
   done: { en: "Done", es: "Listo" },
@@ -144,6 +152,15 @@ export const S = {
 export function t(key, lang) {
   const s = S[key];
   return pick(s, lang);
+}
+
+/** True only when a named reviewer approved exactly this English and Spanish (data/luma-spanish-review.json). */
+export const spanishApproved = (text) => ES_APPROVED.includes(esTextKey(text?.en, text?.es));
+
+/** The label under one of Luma's own answers. It never calls unreviewed Spanish reviewed. */
+export function answerTag(text, lang) {
+  const tag = t("siteAnswer", lang);
+  return lang === "es" && !spanishApproved(text) ? `${tag} · ${t("draftTag", lang)}` : tag;
 }
 
 /**

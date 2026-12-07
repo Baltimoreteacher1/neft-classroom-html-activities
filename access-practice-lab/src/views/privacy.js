@@ -156,6 +156,10 @@ export const PRIVACY_SECTIONS = [
         "Sr. Neft: tu pregunta escrita (hasta 400 caracteres) y hasta tres turnos anteriores van a un modelo de IA (Google Gemini, o si no Anthropic Claude Haiku, o si no Cloudflare Workers AI). Por favor no escribas nombres. Guardamos la pregunta 90 días, con los nombres, correos y teléfonos reemplazados, junto con la página, el grado elegido, el idioma y la hora. No guardamos la dirección IP ni la respuesta.",
       ],
       [
+        "Luma, the family guide: when it cannot answer on its own, your question and up to three earlier questions go to Google Gemini, or else Anthropic Claude Haiku, or else Cloudflare Workers AI. The site removes emails, long numbers, street addresses and names it recognizes first, but this can miss things, so do not type names. This site does not keep the question; the AI company may keep a copy for a limited time under its own terms.",
+        "Luma, la guía para familias: cuando no puede responder sola, tu pregunta y hasta tres preguntas anteriores van a Google Gemini, o si no a Anthropic Claude Haiku, o si no a Cloudflare Workers AI. Antes el sitio quita correos, números largos, direcciones y los nombres que reconoce, pero puede fallar, así que no escribas nombres. Este sitio no guarda la pregunta; la empresa de IA puede conservar una copia por un tiempo limitado según sus condiciones.",
+      ],
+      [
         "Writing “second look” and the Book Studio coach: the words you wrote (up to about 2,000 characters), and for the coach also the page prompt, the book title and the headings, go to Anthropic Claude Haiku or Cloudflare Workers AI, never to Gemini. Nothing is stored. No picture or recording is sent, only the name of a picture from the catalogue.",
         "“Segunda mirada” a la escritura y entrenador de Book Studio: las palabras que escribiste (hasta unos 2,000 caracteres), y en el entrenador también la indicación de la página, el título del libro y los encabezados, van a Anthropic Claude Haiku o a Cloudflare Workers AI, nunca a Gemini. No se guarda nada. No se envía ninguna imagen ni grabación, solo el nombre de una imagen del catálogo.",
       ],

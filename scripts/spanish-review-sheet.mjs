@@ -13,10 +13,21 @@
  * decisions; it never edits the Spanish in the source files, so a person applies each
  * accepted change where the string lives (the queue's `file` and `key` say where).
  * A decision is kept only while the English and Spanish it was made on are unchanged.
+ *
+ * `--set luma` runs the same commands over every Spanish string the Luma family guide shows
+ * (data/luma-spanish-review.json). There an approval needs a reviewer name, and --sync also rewrites
+ * the browser's list of approved wording.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  approvedModuleText,
+  collectLumaSpanish,
+  LUMA_APPROVED_FILE,
+  LUMA_QUEUE_FILE,
+} from "./lib/luma-spanish.mjs";
+import { renderLumaSheetHtml } from "./lib/luma-spanish-sheet.mjs";
 import {
   NEW_STATUS,
   QUEUE_FILE,
@@ -169,16 +180,21 @@ export function parseCsv(text) {
 }
 
 /**
- * Records a reviewer's decisions. A row is applied only if the Spanish on the
- * sheet still matches the queue, so a decision about old wording cannot land
+ * Records a reviewer's decisions. A row is applied only if the English and
+ * Spanish on the sheet still match the queue, so a decision about old wording cannot land
  * on new wording. Returns { entries, applied, stale, skipped }.
  */
-export function applyDecisions(entries, csvText) {
+export function applyDecisions(
+  entries,
+  csvText,
+  { requireReviewer = false, today = new Date().toISOString().slice(0, 10) } = {},
+) {
   const [header, ...rows] = parseCsv(csvText);
   const col = (name) => header.findIndex((h) => h.startsWith(name));
   const idx = {
     file: col("file"),
     key: col("key"),
+    english: col("english"),
     spanish: col("spanish"),
     decision: col("decision"),
     corrected: col("corrected_spanish"),
@@ -199,7 +215,7 @@ export function applyDecisions(entries, csvText) {
       continue;
     }
     const entry = byId.get(`${r[idx.file]}\u0000${r[idx.key]}`);
-    if (!entry || entry.es !== r[idx.spanish]) {
+    if (!entry || entry.es !== r[idx.spanish] || entry.en !== r[idx.english]) {
       stale += 1;
       continue;
     }
@@ -211,8 +227,12 @@ export function applyDecisions(entries, csvText) {
     if (decision === "change" && !r[idx.corrected].trim()) {
       throw new Error(`Row ${r[idx.key]}: "change" needs corrected_spanish`);
     }
+    if (requireReviewer && !r[idx.reviewer].trim()) {
+      throw new Error(`Row ${r[idx.key]}: a decision needs the reviewer's name`);
+    }
     entry.status = decision === "approve" ? "approved" : "changes-requested";
     entry.reviewer = r[idx.reviewer].trim() || undefined;
+    entry.reviewedOn = entry.reviewer ? today : undefined;
     entry.note = r[idx.note].trim() || undefined;
     if (decision === "change") entry.suggestedEs = r[idx.corrected].trim();
     else delete entry.suggestedEs;
@@ -226,22 +246,44 @@ function main(argv) {
     const i = argv.indexOf(name);
     return i >= 0 ? argv[i + 1] : undefined;
   };
-  const queuePath = join(ROOT, QUEUE_FILE);
-  let entries = syncQueue(ROOT);
+  const set = flag("--set") ?? "site";
+  if (!["site", "luma"].includes(set)) throw new Error(`--set must be "site" or "luma"`);
+  const luma = set === "luma";
+  const queueFile = luma ? LUMA_QUEUE_FILE : QUEUE_FILE;
+  const queuePath = join(ROOT, queueFile);
+  const previous = existsSync(queuePath)
+    ? (JSON.parse(readFileSync(queuePath, "utf8")).entries ?? [])
+    : null;
+  const save = (rows) => {
+    writeFileSync(
+      queuePath,
+      queueFileText(
+        rows,
+        luma
+          ? "Every Spanish string the Luma family guide shows. All are drafts until a qualified native-speaking reviewer records a decision: node scripts/spanish-review-sheet.mjs --set luma --import FILE.csv. Regenerate with --set luma --sync. Instructions: docs/language-page/luma-spanish-review.md."
+          : undefined,
+      ),
+    );
+    if (luma) writeFileSync(join(ROOT, LUMA_APPROVED_FILE), approvedModuleText(rows));
+  };
+  let entries;
   if (argv.includes("--sync")) {
-    writeFileSync(queuePath, queueFileText(entries));
-    console.log(`Wrote ${QUEUE_FILE}: ${entries.length} entries.`);
+    entries = syncQueue(ROOT, previous ?? [], luma ? collectLumaSpanish : undefined);
+    save(entries);
+    console.log(`Wrote ${queueFile}: ${entries.length} entries.`);
   } else {
-    if (!existsSync(queuePath)) {
-      console.error(`${QUEUE_FILE} does not exist yet. Run with --sync first.`);
+    if (!previous) {
+      console.error(`${queueFile} does not exist yet. Run with --sync first.`);
       process.exit(1);
     }
-    entries = JSON.parse(readFileSync(queuePath, "utf8")).entries ?? [];
+    entries = previous;
   }
   const importPath = flag("--import");
   if (importPath) {
-    const result = applyDecisions(entries, readFileSync(importPath, "utf8"));
-    writeFileSync(queuePath, queueFileText(result.entries));
+    const result = applyDecisions(entries, readFileSync(importPath, "utf8"), {
+      requireReviewer: luma,
+    });
+    save(result.entries);
     console.log(
       `Imported ${importPath}: ${result.applied} decisions recorded, ${result.stale} rows out of date, ${result.skipped} left blank.`,
     );
@@ -249,7 +291,7 @@ function main(argv) {
   }
   const shown = argv.includes("--all") ? entries : entries.filter((e) => e.status === NEW_STATUS);
   for (const [flagName, render] of [
-    ["--out", (rows) => renderSheetHtml(rows)],
+    ["--out", (rows) => (luma ? renderLumaSheetHtml(ROOT, rows) : renderSheetHtml(rows))],
     ["--csv", renderSheetCsv],
   ]) {
     const target = flag(flagName);

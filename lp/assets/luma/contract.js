@@ -26,7 +26,9 @@ export const isAvatarState = (s) => AVATAR_STATES.includes(s);
 /**
  * Capabilities are tracked separately per language. `ui` and `content` are true only where every Luma string and
  * every reviewed answer exists in that language. `review` says who checked it: "author" (written by the site's
- * author), "draft" (machine-assisted, awaiting a native speaker). Speech depends on the device and is detected live.
+ * author), "draft" (machine-assisted, awaiting a native speaker). Spanish leaves "draft" only when every string in
+ * data/luma-spanish-review.json has a named reviewer's approval (a test holds this). Speech depends on the device and
+ * is detected live.
  */
 export const LANGUAGES = Object.freeze({
   en: {
@@ -38,16 +40,6 @@ export const LANGUAGES = Object.freeze({
     review: "author",
   },
   es: { label: "Spanish", native: "Español", dir: "ltr", ui: true, content: true, review: "draft" },
-});
-/** Languages a family may type or speak in: the AI guide can answer them, but Luma's reviewed content is EN/ES. */
-export const CONVERSATION_ONLY = Object.freeze({
-  ar: { native: "العربية", dir: "rtl" },
-  fr: { native: "Français", dir: "ltr" },
-  pt: { native: "Português", dir: "ltr" },
-  ht: { native: "Kreyòl ayisyen", dir: "ltr" },
-  vi: { native: "Tiếng Việt", dir: "ltr" },
-  zh: { native: "中文", dir: "ltr" },
-  ur: { native: "اردو", dir: "rtl" },
 });
 export const LANG_CODES = Object.keys(LANGUAGES);
 export const normLang = (l) => (LANG_CODES.includes(l) ? l : "en");
@@ -334,7 +326,7 @@ export function redact(input) {
   );
   // "my daughter Sofia", "mi hijo Mateo" (a capitalized word right after the relation word)
   swap(
-    /\b(my (?:son|daughter|child|kid|boy|girl|grandson|granddaughter|nephew|niece)|mi (?:hij[oa]|niñ[oa]|nin[oa]|nene|nena|niet[oa]|sobrin[oa]))\s+(\p{Lu}[\p{L}'-]+)/gu,
+    /\b([Mm]y (?:son|daughter|child|kid|boy|girl|grandson|granddaughter|nephew|niece)|[Mm]i (?:hij[oa]|niñ[oa]|nin[oa]|nene|nena|niet[oa]|sobrin[oa]))\s+(\p{Lu}[\p{L}'-]+)/gu,
     "name",
     (_m, lead) => `${lead} [name]`,
   );

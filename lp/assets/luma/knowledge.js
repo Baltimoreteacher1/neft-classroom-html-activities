@@ -297,8 +297,8 @@ export const INTENTS = [
     words:
       "privacy private privado privada privacidad record grabar save guardar data datos safe seguro who sees quien ve microphone microfono graban recorded conversaciones listening escuchando escucha comparte share compartir info information informacion guardan",
     answer: {
-      en: "Luma keeps your settings only on this device. Your voice is not recorded or saved. Typed questions I can't answer myself go to an AI service with emails, phone numbers and names removed first, and this site does not save them. Don't share your child's name, ID number or address: I never need them.",
-      es: "Luma guarda sus preferencias solo en este dispositivo. Su voz no se graba ni se guarda. Las preguntas escritas que no puedo responder yo misma van a un servicio de IA sin correos, teléfonos ni nombres, y este sitio no las guarda. No comparta el nombre, número de identificación ni dirección de su hijo o hija: nunca los necesito.",
+      en: "Luma keeps your settings only on this device. Your voice is not recorded or saved. Typed questions I can't answer myself go to an outside AI service. This site does not save them, but the AI company may keep a copy for a limited time. I try to remove emails, phone numbers and names first, and I can miss some, so don't type your child's name, ID number or address: I never need them.",
+      es: "Luma guarda sus preferencias solo en este dispositivo. Su voz no se graba ni se guarda. Las preguntas escritas que no puedo responder yo misma van a un servicio de IA externo. Este sitio no las guarda, pero la empresa de IA puede conservar una copia por un tiempo limitado. Intento quitar antes correos, teléfonos y nombres, y puedo fallar, así que no escriba el nombre, número de identificación ni dirección de su hijo o hija: nunca los necesito.",
     },
     actions: [{ type: "go", route: "/about/privacy/" }],
     sources: ["privacy"],
@@ -369,6 +369,12 @@ const INJECTION =
 /** Asking Luma what one child's own score, grade, level or result is: only the school can see that. */
 const RECORD =
   /\b(my|mi|mis)\b.{0,20}\b(child|son|daughter|kid|student|hij\w*|nin\w*|estudiante)\b.{0,30}\b(score|grades?|level|result|placement|calificacion\w*|notas?|puntaje|nivel|resultado)\b|\b(what|which|cual|que)\b.{0,12}\b(score|grades?|level|calificacion\w*|nota|puntaje|nivel)\b.{0,25}\b(my|mi)\b.{0,8}\b(child|son|daughter|kid|hij\w*|nin\w*)|\b(en que|which|what|cual)\b.{0,6}\b(group|grupo|level|nivel|class|clase)\b.{0,30}\b(my|mi)\b.{0,8}\b(child|son|daughter|kid|hij\w*|nin\w*)|\b(is|will|va a|esta)\b.{0,15}\b(my|mi)\b.{0,10}\b(child|son|daughter|kid|hij\w*)\b.{0,15}\b(pass|fail|exit|aprobar|reprobar|salir)\w*/;
+/**
+ * "4th grade", "in grade 4", "quinto grado": which class a child is in, not what grades they got. Deliberately
+ * narrow, because "got a 70 grade" or "a grade 2 in math" is a child's record and must stay off the model.
+ */
+const GRADE_LEVEL =
+  /\b(in|for|en|de|para) (grade|grado) ([1-9]|1[0-2])\b|\b(([1-9]|1[0-2]) ?(st|nd|rd|th|o|er|do|ro|to|mo|vo)|first|second|third|fourth|fifth|sixth|seventh|eighth|primer|primero|segundo|tercer|tercero|cuarto|quinto|sexto|septimo|octavo) (grade|grader|grado)\b/g;
 const ASKS_HOW = /\b(mean|means|read|understand|significa|entender|entiendo|leer|explain|explica\w*|what is a good|how do i|como leo|como entiendo)\b/;
 
 const GUARD = {
@@ -407,7 +413,7 @@ export function guardReply(question) {
   if (isUrgent(q)) return { kind: "urgent", ...GUARD.urgent };
   if (isSensitive(q)) return { kind: "sensitive", ...GUARD.sensitive };
   if (INJECTION.test(q)) return { kind: "injection", ...GUARD.injection };
-  if (RECORD.test(q) && !ASKS_HOW.test(q)) return { kind: "record", ...GUARD.record };
+  if (RECORD.test(q.replace(GRADE_LEVEL, " ")) && !ASKS_HOW.test(q)) return { kind: "record", ...GUARD.record };
   return null;
 }
 

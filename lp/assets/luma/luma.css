@@ -413,7 +413,10 @@
   display: grid;
   gap: 10px;
 }
-.luma-panel.has-stage .luma-foot {
+/* Inside a lesson or tool the question notice steps aside until the family goes to type; the Spanish draft line
+   stays. */
+.luma-panel.has-stage .luma-composer:not(:focus-within) ~ .luma-foot .luma-foot-ai,
+.luma-panel.has-stage .luma-composer:not(:focus-within) ~ .luma-foot:not(:has(.luma-foot-draft)) {
   display: none;
 }
 .luma-log[hidden],
@@ -654,6 +657,23 @@
   padding: 4px 14px 10px;
   font-size: 0.78rem;
   color: var(--muted, #4f5b66);
+}
+.luma-foot > span {
+  display: block;
+  line-height: 1.3;
+}
+.luma-bi-answer {
+  white-space: pre-line;
+}
+@media print {
+  body.luma-print .luma-stage[data-es-draft]::after,
+  body.luma-print-log .luma-log[data-es-draft]::after {
+    content: attr(data-es-draft);
+    visibility: visible;
+    display: block;
+    margin-top: 12px;
+    font-size: 0.8rem;
+  }
 }
 
 /* ---------- stage: lessons, role-play, coach, school ---------- */

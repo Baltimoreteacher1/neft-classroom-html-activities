@@ -6,10 +6,18 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  buildGraph,
+  GRAPH_FILE,
+  graphText,
+  INDEX_FILE,
+  indexText,
+  practiceIndex,
+  validateGraph,
+} from "./resource-graph.mjs";
 import { loadData } from "./site/data.mjs";
 import { spriteSvg } from "./site/icons.mjs";
 import { pathfinderTrees } from "./site/pathfinder.mjs";
-import { renderAll } from "./site/routes.mjs";
 import { hashFile } from "./site/util.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -17,6 +25,21 @@ const OUT = path.join(ROOT, "lp");
 const CHECK = process.argv.includes("--check");
 
 const data = loadData(ROOT);
+let stale = 0;
+const write = (abs, content) => {
+  const current = fs.existsSync(abs) ? fs.readFileSync(abs, "utf8") : null;
+  if (current === content) return;
+  if (CHECK) {
+    stale++;
+    console.error(`stale: ${path.relative(ROOT, abs)}`);
+    return;
+  }
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  fs.writeFileSync(abs, content);
+};
+// The practice index is a Luma module, so it is written before routes.mjs hashes the Luma files into page URLs.
+write(path.join(ROOT, INDEX_FILE), indexText(practiceIndex(data)));
+const { renderAll } = await import("./site/routes.mjs");
 const assetPath = (f) => path.join(OUT, "assets", f);
 const assets = {
   css: hashFile(assetPath("site.css")),
@@ -55,18 +78,6 @@ export const LP_MIC_ROUTES = ${jsList(routes.filter((r) => r.mic).map((r) => r.p
 `;
 const fnPath = path.join(ROOT, "functions/_lib/lp-routes.js");
 
-let stale = 0;
-const write = (abs, content) => {
-  const current = fs.existsSync(abs) ? fs.readFileSync(abs, "utf8") : null;
-  if (current === content) return;
-  if (CHECK) {
-    stale++;
-    console.error(`stale: ${path.relative(ROOT, abs)}`);
-    return;
-  }
-  fs.mkdirSync(path.dirname(abs), { recursive: true });
-  fs.writeFileSync(abs, content);
-};
 for (const [rel, content] of files) write(path.join(OUT, rel), content);
 write(fnPath, fnModule);
 
@@ -85,6 +96,13 @@ for (const f of walk(OUT)) {
     console.error(`orphan: ${path.relative(ROOT, f)}`);
   } else fs.rmSync(f);
 }
+
+// The family resource graph reads the pages just written, then must validate before anything ships.
+const graph = buildGraph();
+const graphErrors = validateGraph(graph);
+for (const e of graphErrors) console.error(`resource graph: ${e}`);
+write(path.join(ROOT, GRAPH_FILE), graphText(graph));
+if (graphErrors.length) process.exit(1);
 
 if (CHECK && stale) {
   console.error(`FAIL lp build is stale (${stale} file(s)). Run: node tools/lp/build-site.mjs`);

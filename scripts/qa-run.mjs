@@ -423,7 +423,7 @@ const COVERAGE = [
   // Its own suites run by hand before a ship (node --test tools/luma.test.mjs; node tools/luma-e2e.mjs) and the unit
   // suite runs in npm test; give them npm scripts here once the full gate is green on main.
   [
-    /^(lp\/assets\/luma\/.*|tools\/luma(-e2e|\.test)\.mjs|tools\/luma-eval(-holdout|-safety)?\.json|functions\/api\/language-guide\.js|functions\/_lib\/luma-guide\.js|tools\/lp\/site\/luma-page\.mjs|docs\/language-page\/LUMA\.md)$/,
+    /^(lp\/assets\/luma\/.*|tools\/luma(-e2e|\.test)\.mjs|tools\/luma-eval(-holdout|-safety)?\.json|functions\/api\/language-guide\.js|functions\/_lib\/luma-guide\.js|tools\/lp\/site\/luma-page\.mjs|docs\/language-page\/(LUMA|luma-pilot-protocol)\.md|scripts\/lib\/luma-spanish(-sheet)?\.mjs|data\/luma-(spanish-review|resource-graph)\.json|tools\/luma-(spanish|resources)\.test\.mjs)$/,
     ["validate:lp", "validate:js-syntax", "check"],
   ],
   // The Language Page front layer (thelanguagepage.com): generated pages in lp/, their generator, data and gates in

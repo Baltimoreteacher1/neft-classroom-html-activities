@@ -697,8 +697,8 @@ await session("J20-quick-answers", {}, async (page, { calls }) => {
   await page.locator(".luma-suggest-btn").first().click();
   await page.waitForTimeout(200);
   check(
-    "J20 picking it gives a reviewed answer",
-    (await lastLuma(page).locator(".luma-tag").first().textContent()).includes("Reviewed"),
+    "J20 picking it gives the site's own answer, not an AI one",
+    (await lastLuma(page).locator(".luma-tag").first().textContent()).includes("From this site"),
   );
   check(
     "J20 the box clears",
@@ -1322,6 +1322,108 @@ for (const path of ["/access-guide/families/", "/access-guide/families/luma/"]) 
       await page.screenshot({ path: join(OUT, "luma-page.png"), fullPage: true });
   });
 }
+
+/* Grade + skill: one verified practice page, answered on the device */
+await session("FIND-practice", {}, async (page, { calls }) => {
+  await open(page);
+  await openPanel(page);
+  check(
+    "FIND the AI notice is visible before anything is sent",
+    (await page.locator(".luma-foot-ai").isVisible()) && calls.length === 0,
+  );
+  await ask(page, "Where is reading practice for grade 4?");
+  const text = await lastLuma(page).textContent();
+  check(
+    "FIND names the grade band and set count",
+    /grades 4–5, reading: there are \d+ practice sets/.test(text),
+    text.slice(0, 90),
+  );
+  check("FIND is labeled as the site's own answer", text.includes("From this site, not AI"));
+  check("FIND needs no AI call", calls.length === 0);
+  await page.screenshot({ path: join(OUT, "find-practice.png") });
+  await page.locator(".luma-chips button, .luma-chips a").first().click();
+  const leave = page.getByRole("button", { name: "Go there" });
+  if (await leave.isVisible().catch(() => false)) await leave.click();
+  await page.waitForURL("**/practice/grades-4-5/reading/", { timeout: 5000 }).catch(() => {});
+  check("FIND opens that page", page.url().endsWith("/practice/grades-4-5/reading/"), page.url());
+});
+
+/* A question typed during a lesson is answered where it can be seen, and the lesson is still there afterwards */
+await session("ASK-during-a-tool", {}, async (page, { calls }) => {
+  await open(page);
+  await openPanel(page);
+  await page
+    .getByRole("button", { name: /Explore Luma/ })
+    .first()
+    .click();
+  await page.click("#luma-tab-library");
+  await page.waitForSelector(".luma-panel.has-stage");
+  await page.focus("#luma-q");
+  check(
+    "ASK the AI notice appears when the family goes to type",
+    await page.locator(".luma-foot-ai").isVisible(),
+  );
+  await ask(page, "he says he wants to die");
+  const reply = lastLuma(page);
+  check(
+    "ASK the safety reply is visible",
+    (await reply.isVisible()) && (await reply.textContent()).includes("988"),
+  );
+  check("ASK nothing was sent", calls.length === 0);
+  await page.getByRole("button", { name: "Back to my activity" }).click();
+  check("ASK the activity is still open", await page.locator("#luma-tab-library").isVisible());
+});
+
+/* Spanish stays labeled as a draft: answers, lessons and printouts */
+await session(
+  "ES-draft",
+  { viewport: { width: 320, height: 640 }, init: () => localStorage.setItem("lp:lang", '"es"') },
+  async (page) => {
+    // The dedicated page has no launcher: the panel is the page.
+    await page.goto(`${base}/access-guide/families/luma/`);
+    await page.waitForSelector("#luma-q");
+    const foot = page.locator(".luma-foot");
+    check("ES footer says draft", (await foot.textContent()).includes("borrador"));
+    check(
+      "ES footer warns about the outside AI",
+      (await foot.textContent()).includes("IA externa"),
+    );
+    await ask(page, "que es ACCESS");
+    const text = await lastLuma(page).textContent();
+    check("ES answer is tagged draft", text.includes("español en borrador"), text.slice(-80));
+    check(
+      "ES never says reviewed answer",
+      !/Respuesta revisada/i.test(await page.locator("[data-luma-panel]").textContent()),
+    );
+    await page.screenshot({ path: join(OUT, "es-draft-320.png") });
+    check(
+      "ES no horizontal scroll at 320px",
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    );
+    await ask(page, "lectura para cuarto grado, necesito practicar");
+    check(
+      "ES practice answer",
+      (await lastLuma(page).textContent()).includes("grupos de práctica"),
+    );
+    await page
+      .getByRole("button", { name: /Explorar Luma/ })
+      .first()
+      .click();
+    await page.click("#luma-tab-library");
+    await page.waitForSelector(".luma-panel.has-stage");
+    check("ES draft line stays inside a tool", await page.locator(".luma-foot-draft").isVisible());
+    check(
+      "the AI notice steps aside inside a tool",
+      !(await page.locator(".luma-foot-ai").isVisible()),
+    );
+    await page.emulateMedia({ media: "print" });
+    const printed = await page.evaluate(() => {
+      document.body.classList.add("luma-print");
+      return getComputedStyle(document.querySelector(".luma-stage"), "::after").content;
+    });
+    check("ES printout carries the draft line", printed.includes("borrador"), printed.slice(0, 60));
+  },
+);
 
 await browser.close();
 server.close();

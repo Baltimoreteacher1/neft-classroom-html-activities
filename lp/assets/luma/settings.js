@@ -24,6 +24,42 @@ export const ROUTE_LABELS = {
     en: "Reading practice, grades 6–8",
     es: "Lectura, 6.º–8.º grado",
   },
+  "/practice/grades-2-3/listening/": {
+    en: "Listening practice, grades 2–3",
+    es: "Escuchar, 2.º–3.º grado",
+  },
+  "/practice/grades-2-3/speaking/": {
+    en: "Speaking practice, grades 2–3",
+    es: "Hablar, 2.º–3.º grado",
+  },
+  "/practice/grades-2-3/writing/": {
+    en: "Writing practice, grades 2–3",
+    es: "Escritura, 2.º–3.º grado",
+  },
+  "/practice/grades-4-5/listening/": {
+    en: "Listening practice, grades 4–5",
+    es: "Escuchar, 4.º–5.º grado",
+  },
+  "/practice/grades-4-5/speaking/": {
+    en: "Speaking practice, grades 4–5",
+    es: "Hablar, 4.º–5.º grado",
+  },
+  "/practice/grades-4-5/writing/": {
+    en: "Writing practice, grades 4–5",
+    es: "Escritura, 4.º–5.º grado",
+  },
+  "/practice/grades-6-8/listening/": {
+    en: "Listening practice, grades 6–8",
+    es: "Escuchar, 6.º–8.º grado",
+  },
+  "/practice/grades-6-8/speaking/": {
+    en: "Speaking practice, grades 6–8",
+    es: "Hablar, 6.º–8.º grado",
+  },
+  "/practice/grades-6-8/writing/": {
+    en: "Writing practice, grades 6–8",
+    es: "Escritura, 6.º–8.º grado",
+  },
   "/access-guide/what-is-access/": { en: "What WIDA ACCESS is", es: "Qué es WIDA ACCESS" },
   "/access-guide/scores/": { en: "Reading a score report", es: "Cómo leer un reporte de puntajes" },
   "/access-guide/families/": { en: "For families", es: "Para familias" },

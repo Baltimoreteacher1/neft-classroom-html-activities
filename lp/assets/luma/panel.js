@@ -33,6 +33,7 @@ import {
   UNKNOWN,
 } from "./knowledge.js";
 import { celebrate, mountSuggest, printConversation, thinkingTurn, toast, turnTools } from "./chat.js";
+import { practiceAnswer, practiceFor } from "./find.js";
 import { openHub } from "./hub.js";
 import { iconSvg } from "./icons.js";
 import { newBadges, toggleSaved } from "./journey.js";
@@ -49,7 +50,7 @@ import { openWeek } from "./week.js";
 import { openSchool } from "./school.js";
 import { playScenario, SCENARIO_IDS, scenarioMenu } from "./studio.js";
 import { openActivity, openTogether } from "./together.js";
-import { biNode, el, put, S, spoken, t } from "./ui.js";
+import { answerTag, biNode, el, put, S, spoken, t } from "./ui.js";
 import {
   actionLabel,
   loadPrefs,
@@ -229,6 +230,10 @@ function createPanel({ full = false, host = null } = {}) {
           ),
         ),
     );
+    if (state.parked)
+      chips.prepend(
+        el("button.luma-chip-btn.is-resume", { type: "button", on: { click: resumeStage } }, t("resume", state.lang)),
+      );
   }
 
   function run(a) {
@@ -324,9 +329,26 @@ function createPanel({ full = false, host = null } = {}) {
       open: (a) => openModule(a, state.hubFrom),
     };
   }
+  /** Show the conversation over an open lesson or tool; "Back to my activity" returns to it as it was. */
+  function parkStage() {
+    if (stage.hidden) return;
+    stage.hidden = true;
+    log.hidden = false;
+    root.classList.remove("has-stage");
+    state.parked = true;
+  }
+  function resumeStage() {
+    cancelPendingAnswer();
+    state.parked = false;
+    stage.hidden = false;
+    log.hidden = true;
+    root.classList.add("has-stage");
+    put(chips);
+  }
   function openModule(a, from = null) {
     cancelPendingAnswer();
     state.hubFrom = from;
+    state.parked = false;
     clearSpotlight();
     state.module?.stop?.();
     stage.hidden = false;
@@ -352,6 +374,7 @@ function createPanel({ full = false, host = null } = {}) {
   function closeModule() {
     state.module?.stop?.();
     state.module = null;
+    state.parked = false;
     sessionStorage.removeItem("luma:view");
     const back = state.hubFrom;
     state.hubFrom = null;
@@ -397,7 +420,7 @@ function createPanel({ full = false, host = null } = {}) {
       addTurn(
         "luma",
         biNode(it.answer, state.lang, prefs.mode),
-        el("span.luma-tag", { text: t("reviewed", state.lang) }),
+        el("span.luma-tag", { text: answerTag(it.answer, state.lang) }),
       );
       say(it.answer, "explaining");
       return openModule({ type: "studio" });
@@ -421,13 +444,31 @@ function createPanel({ full = false, host = null } = {}) {
       el(
         "div.luma-meta",
         {},
-        el("span.luma-tag", { text: t("reviewed", state.lang) }),
+        el("span.luma-tag", { text: answerTag(text, state.lang) }),
         sourceList(it.sources, state.lang),
         tools(text),
       ),
     );
     setChips(state.last.actions);
     say(text, it.actions?.some((a) => a.type === "show") ? "explaining" : "speaking");
+  }
+
+  function answerPractice(row) {
+    const text = practiceAnswer(row);
+    state.last = {
+      intent: null,
+      actions: [
+        { type: "go", route: row.route },
+        { type: "ask", intent: "five-minutes" },
+      ],
+    };
+    addTurn(
+      "luma",
+      biNode(text, state.lang, prefs.mode),
+      el("div.luma-meta", {}, el("span.luma-tag", { text: answerTag(text, state.lang) }), tools(text)),
+    );
+    setChips(state.last.actions);
+    say(text, "speaking");
   }
 
   function cancelPendingAnswer() {
@@ -446,6 +487,7 @@ function createPanel({ full = false, host = null } = {}) {
       .slice(0, 400);
     if (!question) return;
     cancelPendingAnswer();
+    parkStage();
     youSaid(question);
     input.value = "";
     suggestBox.hidden = true;
@@ -457,7 +499,7 @@ function createPanel({ full = false, host = null } = {}) {
       addTurn(
         "luma",
         biNode(guarded, state.lang, prefs.mode),
-        el("span.luma-tag", { text: t("reviewed", state.lang) }),
+        el("span.luma-tag", { text: answerTag(guarded, state.lang) }),
       );
       setChips(
         guarded.kind === "injection"
@@ -487,6 +529,9 @@ function createPanel({ full = false, host = null } = {}) {
       if (first) return run(first);
     }
     const known = match(text);
+    // A grade and a skill name one practice page; that beats the general reading or site-tour topic.
+    const practice = practiceFor(text, prefs.grade, known?.id);
+    if (practice) return answerPractice(practice);
     if (known) return answerIntent(known);
     if (!navigator.onLine) return dontKnow(t("offline", state.lang));
     avatar.set("thinking");
@@ -519,12 +564,13 @@ function createPanel({ full = false, host = null } = {}) {
       state.last = { intent: null, actions: STARTS.map((s) => ({ type: "ask", intent: s.id })) };
       addTurn(
         "luma",
-        el("p", { text: answer, lang: state.lang }),
+        el("p.luma-bi-answer", { text: answer, lang: state.lang }),
         el(
           "div.luma-meta",
           {},
           el("span.luma-tag.is-ai", {
-            text: data.source === "reviewed" ? t("reviewed", state.lang) : t("aiAnswer", state.lang),
+            // "reviewed" is the server's word for one of Luma's own safety replies (never a model).
+            text: data.source === "reviewed" ? answerTag(null, state.lang) : t("aiAnswer", state.lang),
           }),
           tools({ en: answer, es: answer }),
         ),
@@ -664,12 +710,17 @@ function createPanel({ full = false, host = null } = {}) {
       b.title = t(key, lang);
     }
     btnSet.setAttribute("aria-expanded", String(!settings.hidden));
+    const draft = lang !== "en" && LANGUAGES[lang]?.review === "draft" ? t("draft", lang) : "";
     put(
       root.querySelector(".luma-foot"),
-        lang !== "en" && LANGUAGES[lang]?.review === "draft"
-          ? el("span", { text: t("draft", lang) })
-          : null,
-      );
+      el("span.luma-foot-ai", { text: t("aiNotice", lang) }),
+      draft ? el("span.luma-foot-draft", { text: draft }) : null,
+    );
+    // Printouts leave the footer behind, so the stage and the conversation carry the draft line too.
+    for (const area of [stage, log]) {
+      if (draft) area.setAttribute("data-es-draft", draft);
+      else area.removeAttribute("data-es-draft");
+    }
     renderSettings();
     if (!state.module && !log.children.length) welcome();
     else if (!state.module)

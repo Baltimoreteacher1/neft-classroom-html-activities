@@ -22,8 +22,8 @@
  * language, whether the model answered and the time, is kept 90 days in PLAN_DOCS under lp-guide-q:<date>:<id>.
  * Nothing else (no IP, no history, no answer). Read back by GET /api/language-guide/questions (teacher key).
  *
- * page "luma": Luma, the family guide (lp/assets/luma). Same caps, log and providers; its own persona and family
- * facts (functions/_lib/luma-guide.js), and the question is redacted and screened for sensitive topics on the server.
+ * page "luma": Luma, the family guide (lp/assets/luma). Same caps and providers; never logged. Its own
+ * persona and family facts (functions/_lib/luma-guide.js), and the question is redacted and screened on the server.
  * ============================================================================= */
 import { GUIDE_RULES, guideContext } from "../../access-practice-lab/src/intro/guide-knowledge.js";
 import { badRequest, handler, json } from "../_lib/http.js";

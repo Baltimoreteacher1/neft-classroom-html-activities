@@ -52,11 +52,17 @@ export const lumaSystem = (siteFacts) =>
   `${LUMA_RULES}\n\nFACTS (family guide):\n${FAMILY_FACTS}\n\nFACTS (the site):\n${siteFacts}`;
 
 /**
- * A model reply as Luma shows it: no links and no phone numbers the model may have invented (the only numbers a
- * family should act on, 911 and 988, come from reviewed text). Removed spans become "…".
+ * A model reply as Luma shows it: plain text (the panel renders no markdown), and no links or phone numbers the
+ * model may have invented (the only numbers a family should act on, 911 and 988, come from Luma's own text).
+ * Removed spans become "…".
  */
 export const lumaReply = (text) =>
   String(text || "")
+    .replace(/^[ \t]{0,3}#{1,6}[ \t]+/gm, "")
+    .replace(/^[ \t]*[-*+][ \t]+/gm, "• ")
+    .replace(/(\*\*|__)(?=\S)([^\n]*?\S)\1/g, "$2")
+    .replace(/(?<![\w*])\*(?=\S)([^*\n]*?[^\s*])\*(?![\w*])/g, "$1")
+    .replace(/`+/g, "")
     .replace(/\b(?:https?:\/\/|www\.)\S+/gi, "…")
     .replace(/\b[\w-]+\.(?:com|org|net|gov|edu|us)\b\S*/gi, "…")
     .replace(/(?<!\d)(?!(?:911|988)(?!\d))\+?\d[\d\s().-]{5,}\d/g, "…");

@@ -987,3 +987,59 @@ test("speech recognition settles when start fails or stop emits no event", async
     else globalThis.SpeechRecognition = original;
   }
 });
+
+test("Luma tries Gemini first, then Claude, then Workers AI (Joel's decision, 2026-12-07)", async () => {
+  const urls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    urls.push(String(url));
+    return new Response("{}", { status: 500 });
+  };
+  try {
+    const res = await postGuide({
+      request: new Request("https://x.test/api/language-guide", {
+        method: "POST",
+        headers: { "content-type": "application/json", "CF-Connecting-IP": "198.51.100.12" },
+        body: JSON.stringify({ question: "how do I find books", page: "luma", lang: "en" }),
+      }),
+      env: {
+        GEMINI_API_KEY: "test-key-not-real",
+        ANTHROPIC_API_KEY: "test-key-not-real",
+        AI: { run: async () => ({ response: "Look in Practice, then Reading." }) },
+      },
+    });
+    assert.equal((await res.json()).source, "workers-ai");
+    assert.match(urls[0], /generativelanguage\.googleapis\.com/);
+    assert.match(urls[1], /api\.anthropic\.com/);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test("an AI reply reaches the family without markdown marks", () => {
+  const out = lumaReply(
+    '## Try this\n\n**Point and name:** "What do you see?"\n- *Ask* why\n* Use `home` words',
+  );
+  assert.doesNotMatch(out, /[*#`]/);
+  assert.match(out, /Point and name: "What do you see\?"/);
+  assert.match(out, /• Ask why/);
+  assert.equal(lumaReply("3 * 4 = 12"), "3 * 4 = 12", "a lone star in math stays");
+});
+
+test("every Luma module is cached for offline use, so no import fails without a connection", () => {
+  const sw = readFileSync(new URL("lp/sw.js", ROOT), "utf8");
+  for (const f of readdirSync(new URL("lp/assets/luma/", ROOT)))
+    if (f.endsWith(".js")) assert.ok(sw.includes(`"/lp/assets/luma/${f}"`), `offline: ${f}`);
+});
+
+test("shared modules Luma imports from outside its folder are cached and served offline", () => {
+  const sw = readFileSync(new URL("lp/sw.js", ROOT), "utf8");
+  const served = new RegExp(sw.match(/^const ASSET = \/(.*)\/;$/m)[1]);
+  for (const f of readdirSync(new URL("lp/assets/luma/", ROOT)).filter((n) => n.endsWith(".js")))
+    for (const [, path] of readFileSync(new URL(`lp/assets/luma/${f}`, ROOT), "utf8").matchAll(
+      /^import [^;]*?from "(\/[^"]+)";/gm,
+    )) {
+      assert.ok(sw.includes(`"${path}"`), `${f} imports ${path}, which is not precached`);
+      assert.match(path, served, `${path} is precached but never served from the cache`);
+    }
+});
