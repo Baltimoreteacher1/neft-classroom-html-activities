@@ -10,7 +10,7 @@
 
 import { BAND_PROFILE } from "./schema.js";
 
-function normalize(text) {
+export function normalize(text) {
   return String(text || "")
     .toLowerCase()
     .replace(/['’]/g, "")
@@ -24,7 +24,7 @@ function wordsOf(text) {
   return n ? n.split(" ").filter(Boolean) : [];
 }
 
-function matchesAny(normText, patterns = []) {
+export function matchesAny(normText, patterns = []) {
   for (const pat of patterns) {
     const p = normalize(pat);
     if (!p) continue;
@@ -36,6 +36,26 @@ function matchesAny(normText, patterns = []) {
     }
   }
   return false;
+}
+
+/**
+ * Position of the earliest match of any pattern in normalized text (-1 when none match).
+ * Lets world simulations read the ORDER a student put landmarks or steps in.
+ */
+export function firstMatchIndex(normText, patterns = []) {
+  let best = -1;
+  for (const pat of patterns) {
+    const p = normalize(pat);
+    if (!p) continue;
+    let idx = -1;
+    if (p.includes(" ")) idx = normText.indexOf(p);
+    else {
+      const m = new RegExp(`\\b${p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i").exec(normText);
+      idx = m ? m.index : -1;
+    }
+    if (idx >= 0 && (best < 0 || idx < best)) best = idx;
+  }
+  return best;
 }
 
 /**
@@ -111,9 +131,12 @@ export function parseLanguageActions(text, mission) {
  * Dual-axis formative evaluation: separates Content Reasoning from Language Evidence,
  * returns calibrated, prioritized (1–2 step) feedback and the resulting live world/character state.
  */
-export function evaluateResponse(text, mission, { attempt = 1, previousEval = null, modality = "written" } = {}) {
+export function evaluateResponse(text, mission, { attempt = 1, previousEval = null, modality = "written", simulation = null } = {}) {
   const profile = BAND_PROFILE[mission.gradeBand] || BAND_PROFILE["3-5"];
   const actions = parseLanguageActions(text, mission);
+  // A world simulation (world-sim.js) that ran the student's words and hit a wall reports it as model
+  // counter-evidence, exactly like an authored misconception.
+  if (simulation?.issue && actions.wordCount > 0) actions.misconceptions.push(simulation.issue);
   const totalConcepts = mission.rubric.contentConcepts.length;
   const totalFeatures = mission.rubric.languageFeatures.length;
 
@@ -137,6 +160,7 @@ export function evaluateResponse(text, mission, { attempt = 1, previousEval = nu
       ],
       improvedFromPrevious: false,
       readyForTransfer: false,
+      simulation,
     };
   }
 
@@ -168,6 +192,12 @@ export function evaluateResponse(text, mission, { attempt = 1, previousEval = nu
   } else {
     worldState = "initial";
     characterMood = "curious";
+  }
+  // Every concept named, but the simulated world has not finished (e.g. one more piece of evidence needed).
+  const simPending = Boolean(simulation && simulation.outcome !== "success" && !simulation.issue);
+  if (worldState === "resolved" && simPending) {
+    worldState = "partial";
+    characterMood = "clarifying";
   }
 
   // Calibrated strengths (never exaggerated praise)
@@ -213,6 +243,10 @@ export function evaluateResponse(text, mission, { attempt = 1, previousEval = nu
     });
   }
 
+  if (nextMoves.length === 0 && simPending && simulation.pending) {
+    nextMoves.push({ kind: "simulation", en: simulation.pending.en, es: simulation.pending.es });
+  }
+
   if (nextMoves.length < 2 && actions.missingFeatures.length > 0) {
     const mf = actions.missingFeatures[0];
     nextMoves.push({
@@ -247,6 +281,7 @@ export function evaluateResponse(text, mission, { attempt = 1, previousEval = nu
     actions.misconceptions.length === 0 &&
     actions.triggeredActions.length >= Math.max(1, totalConcepts - (attempt >= 2 ? 0 : 0)) &&
     contentScore >= 65 &&
+    !simPending &&
     (languageScore >= 55 || attempt >= 2);
 
   const status =
@@ -268,6 +303,7 @@ export function evaluateResponse(text, mission, { attempt = 1, previousEval = nu
     nextMoves: nextMoves.slice(0, 2),
     improvedFromPrevious,
     readyForTransfer,
+    simulation,
   };
 }
 

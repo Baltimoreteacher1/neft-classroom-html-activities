@@ -26,6 +26,8 @@ import {
   saveFutureState,
 } from "../future-language/state.js";
 import { workspaceHTML } from "../future-language/workspace.js";
+import { simulateWorld } from "../future-language/world-sim.js";
+import { simStageHTML } from "../future-language/world-stage.js";
 import { speakAsCharacter, startPartnerRive } from "../future-language/partner-rive.js";
 
 // Ephemeral in-memory UI state per mounted session (persisted drafts live in localStorage via state.js)
@@ -51,7 +53,15 @@ const ui = {
   supportTierOverride: {}, // missionId -> 1 | 2 | 3
   tierLinkApplied: "", // "<missionId>:<tier>" of the ?tier= link already applied
   copyStatus: "",
+  worldChoice: {}, // missionId -> option/claim id chosen in a world-simulation mission
+  simAnimate: {}, // missionId -> true only for the render right after a submitted draft
 };
+
+// The site's calm-motion setting (lp/assets/a11y-profile.js) or the OS setting: worlds change state without moving.
+function reducedMotion() {
+  if (typeof document !== "undefined" && document.documentElement.dataset.a11yMotion === "reduce") return true;
+  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 const EXHIBITS = [
   {
@@ -237,6 +247,19 @@ function exploreViewHTML(I, band, state) {
 
 function stageForMissionHTML(mission, I, savedDraft, evalRes) {
   const triggered = evalRes?.actions?.triggeredActions?.map((a) => a.id) || [];
+
+  // 0. WORLD SIMULATIONS (any system): the student's words run through mission.interaction (world-sim.js)
+  if (mission.interaction) {
+    const animate = Boolean(ui.simAnimate[mission.id]) && !reducedMotion();
+    ui.simAnimate[mission.id] = false;
+    return simStageHTML(mission, {
+      I,
+      evalRes,
+      choice: ui.worldChoice[mission.id] ?? savedDraft?.worldChoice ?? "",
+      animate,
+      discovered: ui.discoveredClues[mission.id] || [],
+    });
+  }
 
   // 1. LIVING LANGUAGE WORLDS
   if (mission.system === "worlds") {
@@ -893,6 +916,14 @@ export async function onClick(e, ctx) {
     return true;
   }
 
+  const worldChoice = e.target.closest?.("[data-fl-ws-choice]");
+  if (worldChoice) {
+    ui.worldChoice[mission.id] = worldChoice.dataset.flWsChoice;
+    saveFutureState(saveDraft(loadFutureState(), mission.id, { worldChoice: ui.worldChoice[mission.id] }));
+    ctx.rerender();
+    return true;
+  }
+
   const councilOpt = e.target.closest?.("[data-fl-council-opt]");
   if (councilOpt) {
     ui.councilChoice[mission.id] = councilOpt.dataset.flCouncilOpt;
@@ -979,7 +1010,10 @@ export async function onClick(e, ctx) {
     const prev = ui.lastEval[mission.id] || null;
     ui.prevEval[mission.id] = prev;
     const modality = ui.modality[mission.id] || "written";
-    const result = evaluateResponse(text, mission, { attempt, previousEval: prev, modality });
+    const choice = ui.worldChoice[mission.id] ?? loadFutureState().activeDrafts[mission.id]?.worldChoice ?? "";
+    const simulation = mission.interaction ? simulateWorld(mission, text, { choice }) : null;
+    ui.simAnimate[mission.id] = Boolean(simulation);
+    const result = evaluateResponse(text, mission, { attempt, previousEval: prev, modality, simulation });
     ui.lastEval[mission.id] = result;
 
     let state = loadFutureState();

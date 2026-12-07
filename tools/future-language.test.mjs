@@ -17,6 +17,8 @@ import {
 } from "../access-practice-lab/src/future-language/catalog.js";
 import {
   GRADE_BANDS,
+  INTERACTION_TYPES,
+  KEY_LANGUAGE_USES,
   SYSTEM_IDS,
   validateMission,
 } from "../access-practice-lab/src/future-language/schema.js";
@@ -29,12 +31,14 @@ import {
   saveDraft,
   saveFutureState,
 } from "../access-practice-lab/src/future-language/state.js";
+import { renderSimWorldSVG } from "../access-practice-lab/src/future-language/world-scenes.js";
+import { simulateWorld } from "../access-practice-lab/src/future-language/world-sim.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 
 test("catalog validates 100% of missions with full coverage across all 5 grade bands and 6 flagship systems", () => {
   assert.equal(INVALID_MISSIONS.length, 0, `Invalid missions: ${JSON.stringify(INVALID_MISSIONS)}`);
-  assert.equal(ALL_MISSIONS.length, 42);
+  assert.equal(ALL_MISSIONS.length, 60);
 
   for (const band of GRADE_BANDS) {
     const bandMissions = missionsForBand(band);
@@ -221,4 +225,343 @@ test("Find your way is removed from homepage and placed inside Family and Teache
     true,
     "access-teacher/classroom/index.html should render Teacher pathfinder",
   );
+});
+
+// ── World-simulation missions (mission.interaction) ──────────────────────────────────────────────────────
+
+const SIM_MISSIONS = ALL_MISSIONS.filter((m) => m.interaction);
+const SCENES = [
+  "transit-hub",
+  "robot-lab",
+  "eco-station",
+  "market",
+  "comms-center",
+  "space-station",
+  "green-city",
+  "digital-museum",
+  "emergency-center",
+];
+const svgOf = (m, sim) =>
+  String(
+    renderSimWorldSVG(m, sim, { pick: (en) => en })[
+      Object.getOwnPropertySymbols(renderSimWorldSVG(m, sim, { pick: (en) => en }))[0]
+    ],
+  );
+
+test("world simulations: 9 scenes x both grade bands, every mission valid with a real Key Language Use", () => {
+  assert.equal(SIM_MISSIONS.length, 18);
+  for (const band of ["3-5", "6-8"]) {
+    const scenes = SIM_MISSIONS.filter((m) => m.gradeBand === band).map((m) => m.sceneId);
+    assert.deepEqual(
+      [...new Set(scenes)].sort(),
+      [...SCENES].sort(),
+      `band ${band} covers every scene once`,
+    );
+  }
+  for (const m of SIM_MISSIONS) {
+    assert.deepEqual(validateMission(m), { valid: true, errors: [] }, m.id);
+    assert.ok(KEY_LANGUAGE_USES.includes(m.keyLanguageUse), m.id);
+    assert.ok(INTERACTION_TYPES.includes(m.interaction.type), m.id);
+    for (const c of m.rubric.contentConcepts) {
+      for (const k of ["label", "worldEffect", "characterReaction", "concernPrompt", "hint"]) {
+        assert.ok(c[k]?.en && c[k]?.es && c[k].en !== c[k].es, `${m.id}/${c.id}.${k} bilingual`);
+      }
+    }
+    assert.equal(
+      m.provenance.spanishStatus,
+      "needs_review",
+      `${m.id} marks its Spanish for review`,
+    );
+  }
+  for (const klu of ["Narrate", "Inform", "Explain", "Argue"])
+    assert.ok(
+      SIM_MISSIONS.some((m) => m.keyLanguageUse === klu),
+      klu,
+    );
+});
+
+test("world simulations: the schema rejects broken interaction blocks", () => {
+  const good = missionById("fw35-transit-hub");
+  const broken = (patch) =>
+    validateMission({ ...good, interaction: { ...good.interaction, ...patch } });
+  assert.equal(broken({ type: "teleport" }).valid, false);
+  assert.equal(broken({ goal: "nowhere" }).valid, false);
+  assert.equal(broken({ edges: [["entrance", "ghost"]] }).valid, false);
+  const seq = missionById("fs35-comms-center");
+  assert.equal(
+    validateMission({
+      ...seq,
+      interaction: { type: "sequence", order: ["record", "ghost", "speaker"] },
+    }).valid,
+    false,
+  );
+  const ch = missionById("fs35-robot-lab");
+  assert.equal(
+    validateMission({
+      ...ch,
+      interaction: {
+        ...ch.interaction,
+        options: ch.interaction.options.map((o) => ({ ...o, correct: false })),
+      },
+    }).valid,
+    false,
+  );
+  const ev = missionById("fc68-market");
+  assert.equal(
+    validateMission({
+      ...ev,
+      interaction: {
+        ...ev.interaction,
+        evidence: ev.interaction.evidence.filter((e) => e.supports[0] !== "repair"),
+      },
+    }).valid,
+    false,
+  );
+});
+
+test("world simulations: every concept keyword, alone, triggers that concept's world effect", () => {
+  for (const m of SIM_MISSIONS) {
+    for (const c of m.rubric.contentConcepts) {
+      for (const kw of c.keywords) {
+        const res = evaluateResponse(`I think ${kw} matters here.`, m);
+        const hit = res.actions.triggeredActions.find((a) => a.id === c.id);
+        assert.ok(hit, `${m.id}: keyword "${kw}" should trigger ${c.id}`);
+        assert.deepEqual(hit.worldEffect, c.worldEffect);
+      }
+    }
+  }
+});
+
+// A weak first draft and a strong revision for every mission: the strong one resolves the world, the weak one
+// does not, and they score differently on content.
+const PAIRS = {
+  "fw35-transit-hub": [
+    "Go to the train.",
+    "First, go straight to the ticket booth. Next, turn left at the fountain. Then take the elevator up. Finally, walk to the Sky Train platform.",
+  ],
+  "fs35-robot-lab": [
+    "The battery is low.",
+    "Bolt drops the cans because the grip sensor is dirty. The readout shows 0, so if we clean it the claw will hold the can.",
+    "sensor",
+    "battery",
+  ],
+  "fs35-eco-station": [
+    "Add more fish.",
+    "The data shows the frogs went down from 40 to 14 while the trash went up every week. We should clean up the trash and put a net on the drain because trash hurts frogs.",
+    "trash",
+    "fish",
+  ],
+  "fc35-market": [
+    "We should sell water bottles.",
+    "We should sell water bottles because 28 of 40 shoppers forgot water on hot days. The evidence shows people are thirsty.",
+    "bottles",
+  ],
+  "fs35-comms-center": [
+    "The satellite sends it, then Amara talks into the microphone.",
+    "First, Amara speaks into the microphone. Next, her voice becomes a digital signal. Then the signal goes up to a satellite. Finally, Tobi's speaker plays her voice.",
+  ],
+  "fw35-space-station": [
+    "Push the thing.",
+    "First, align the capsule with the docking port. Next, fire the thrusters to slow down. Finally, close the latches.",
+  ],
+  "fc35-green-city": [
+    "A park.",
+    "We should build a shady park because Maple Street is 9 degrees hotter than streets with trees, and the evidence shows kids need a place to play.",
+    "park",
+  ],
+  "fc35-museum": [
+    "It was a whistle because it looks old.",
+    "I think it was a whistle because it has two holes like a flute. The evidence shows it was found next to toy animals.",
+    "whistle",
+  ],
+  "fc35-emergency": [
+    "Stay.",
+    "We should move up to the second floor because the road is under water and the floor is 4 meters above the street.",
+    "upstairs",
+  ],
+  "fw68-transit-hub": [
+    "Go through security and the tunnel to the platform.",
+    "First, pass through security. Because Tunnel B is closed, take the skybridge instead. Next, continue across the north concourse toward Elevator C. Finally, ride Elevator C down to the maglev at Platform 3, so the route stays step-free.",
+  ],
+  "fs68-robot-lab": [
+    "Replace the motor because it is old.",
+    "ARC-7 shuts down because the cooling fan has stalled. The log shows the fan at 0 RPM while the temperature rises from 40 to 78 degrees. As a result, heat builds up and cannot escape, which causes the safety cutoff.",
+    "fan",
+    "motor",
+  ],
+  "fs68-eco-station": [
+    "Fish are dying, so add more fish.",
+    "According to the data, when nitrogen increased to 4.2 in May, dissolved oxygen decreased to 3.6, below 5 mg/L. This happens after storms because runoff carries fertilizer from farms. We should plant buffer strips, which will absorb the nitrogen.",
+    "buffer",
+    "stock",
+  ],
+  "fc68-market": [
+    "The repair café is better.",
+    "The council should give the stall to the repair café because it fixed 340 items and kept 1.2 tons out of the landfill. According to the survey, 62% of residents would bring broken items. Although the food truck would pay $400 in rent, the café gives the whole community a benefit.",
+    "repair",
+  ],
+  "fs68-comms-center": [
+    "Towers transmit it, then translators translate it.",
+    "First the office drafts the alert. Next translators translate it so that families understand. Then it is encoded into packets. After that towers transmit the packets. Finally each phone decodes and displays it.",
+  ],
+  "fw68-space-station": [
+    "Speed up and dock.",
+    "First, confirm telemetry readings. Next, align the vehicle with the docking port. Then fire retro thrusters to reduce velocity below 0.1 m/s. Finally, close the capture latches and pressurize the airlock.",
+  ],
+  "fc68-green-city": [
+    "Trees are nice.",
+    "The council should plant the pocket forest because it lowers surface temperature by 12 degrees and absorbs 30% of runoff. Although the canopy would make 480 MWh of energy, flooding is the bigger danger.",
+    "forest",
+  ],
+  "fc68-museum": [
+    "Keep it because the museum owns it.",
+    "The museum should return it and display a 3D scan because elders asked for it in 2019 for ceremonies, and 50,000 online visitors can still explore it. However, the original draws 120,000 visitors, but the scan keeps access open.",
+    "return",
+  ],
+  "fc68-emergency": [
+    "Use vans.",
+    "The city should send mobile vans because most deaths were older adults living alone, and vans reached 600 homes per day in the pilot. Although libraries are a 10-minute walk for 80% of residents, the people at risk did not leave home.",
+    "vans",
+  ],
+};
+
+test("world simulations: a weak draft and a strong revision score differently and only the strong one resolves the world", () => {
+  assert.equal(Object.keys(PAIRS).length, SIM_MISSIONS.length);
+  for (const m of SIM_MISSIONS) {
+    const [weak, strong, choice = "", weakChoice = choice] = PAIRS[m.id];
+    const weakSim = simulateWorld(m, weak, { choice: weakChoice });
+    const strongSim = simulateWorld(m, strong, { choice });
+    const w = evaluateResponse(weak, m, { attempt: 1, simulation: weakSim });
+    const s = evaluateResponse(strong, m, { attempt: 2, previousEval: w, simulation: strongSim });
+    assert.equal(strongSim.outcome, "success", `${m.id} strong sim`);
+    assert.notEqual(weakSim.outcome, "success", `${m.id} weak sim`);
+    assert.equal(s.worldState, "resolved", `${m.id} strong world`);
+    assert.notEqual(w.worldState, "resolved", `${m.id} weak world`);
+    assert.ok(
+      s.contentScore > w.contentScore,
+      `${m.id} content ${s.contentScore} > ${w.contentScore}`,
+    );
+    assert.equal(s.readyForTransfer, true, `${m.id} strong ready for transfer`);
+    assert.equal(s.improvedFromPrevious, true, `${m.id} revision recognized`);
+  }
+});
+
+test("world simulations: route follows the student's order, stops at gaps and closures, and accepts avoided closures", () => {
+  const m = missionById("fw35-transit-hub");
+  const gap = simulateWorld(m, "Walk to the fountain, then the elevator, then the platform.");
+  assert.equal(gap.outcome, "blocked");
+  assert.deepEqual(gap.path, ["entrance"]);
+  assert.match(gap.issue.modelCounterEvidence.en, /no path straight/);
+  const alt = simulateWorld(
+    m,
+    "First go to the bike station, then the food court, then the fountain, then the elevator, then the platform.",
+  );
+  assert.equal(alt.outcome, "success", "a second valid route works too");
+  const part = simulateWorld(m, "First go to the ticket booth and then the fountain.");
+  assert.equal(part.outcome, "partial");
+  assert.equal(part.reached, "fountain");
+  const m8 = missionById("fw68-transit-hub");
+  const closed = simulateWorld(m8, "Go through security, then the tunnel to Platform 3.");
+  assert.equal(closed.outcome, "blocked");
+  assert.equal(closed.issue.id, "route-closed");
+  const stairs = simulateWorld(
+    m8,
+    "Go through security, across the skybridge, through the concourse, then down the east stairs to Platform 3.",
+  );
+  assert.equal(stairs.outcome, "blocked");
+  assert.match(stairs.issue.modelCounterEvidence.en, /no ramp/);
+});
+
+test("world simulations: sequence plays in the student's order and names the jam without giving the order", () => {
+  const m = missionById("fs68-comms-center");
+  const swapped = simulateWorld(
+    m,
+    "First towers transmit the alert. Then translators translate it. Then it is encoded. Then the office drafts it.",
+  );
+  assert.equal(swapped.outcome, "blocked");
+  assert.deepEqual(swapped.placed.slice(0, 2), ["transmit", "translate"]);
+  assert.equal(swapped.jamAt, 1);
+  const s35 = simulateWorld(
+    missionById("fs35-comms-center"),
+    "First, the signal goes up to a satellite. Then Amara speaks into the microphone. Next her voice becomes a digital signal.",
+  );
+  assert.deepEqual(
+    s35.placed,
+    ["satellite", "record", "signal"],
+    "a step named again later belongs to the later sentence",
+  );
+  const missing = simulateWorld(m, "First the office drafts the alert. Then towers transmit it.");
+  assert.equal(missing.outcome, "partial");
+  assert.deepEqual(missing.missing, ["translate", "encode", "decode"]);
+});
+
+test("world simulations: choice and evidence models respond to the selected option, not to grammar", () => {
+  const robot = missionById("fs68-robot-lab");
+  const polished =
+    "Consequently, the evidence clearly shows that the software has a bug, which causes the shutdown.";
+  const wrong = simulateWorld(robot, polished, { choice: "software" });
+  assert.equal(wrong.outcome, "blocked");
+  const e = evaluateResponse(polished, robot, { simulation: wrong });
+  assert.equal(e.status, "needs-content-repair");
+  assert.ok(e.contentScore <= 35);
+  assert.match(e.nextMoves[0].en, /78°C/, "the world's counter-evidence, not the answer");
+  assert.equal(
+    simulateWorld(robot, "It is the fan.", {}).choice,
+    "fan",
+    "an option named in the text is used when none is selected",
+  );
+
+  const market = missionById("fc68-market");
+  const mismatch = simulateWorld(
+    market,
+    "The repair café should win because the truck pays $400 rent.",
+    { choice: "repair" },
+  );
+  assert.equal(mismatch.outcome, "blocked");
+  const noRebuttal = simulateWorld(
+    market,
+    "The repair café should win because it fixed 340 items and 62% of residents would come.",
+    { choice: "repair" },
+  );
+  assert.equal(noRebuttal.outcome, "partial");
+  assert.ok(noRebuttal.tilt > 0 || noRebuttal.support.length === 2);
+  const evalNo = evaluateResponse(
+    "The repair café should win because it fixed 340 items and 62% of residents would come, however.",
+    market,
+    { simulation: noRebuttal },
+  );
+  assert.notEqual(
+    evalNo.worldState,
+    "resolved",
+    "the world waits until the competing evidence is answered",
+  );
+});
+
+test("world simulations: the SVG world reveals nothing before the first draft and reflects the result after", () => {
+  for (const m of SIM_MISSIONS) {
+    const before = svgOf(m, null);
+    assert.match(before, /role="img"/);
+    assert.doesNotMatch(before, /animateMotion|fl-ws-draw/, `${m.id}: no motion before writing`);
+    if (m.interaction.type === "sequence") {
+      for (const c of m.rubric.contentConcepts)
+        assert.equal(
+          before.includes(c.label.en),
+          false,
+          `${m.id}: step labels hidden before writing`,
+        );
+    }
+    if (m.interaction.type === "evidence") {
+      for (const e of m.interaction.evidence)
+        assert.equal(
+          before.includes(e.labelEn),
+          false,
+          `${m.id}: no card on the balance before writing`,
+        );
+    }
+    if (m.interaction.type === "choice")
+      assert.doesNotMatch(before, /fl-ws-spin|NET/, `${m.id}: no fix shown before writing`);
+    const [, strong, choice = ""] = PAIRS[m.id];
+    const after = svgOf(m, simulateWorld(m, strong, { choice }));
+    assert.match(after, /data-outcome="success"/, m.id);
+  }
 });

@@ -72,6 +72,8 @@ export const SYSTEMS = Object.freeze([
 
 export const SYSTEM_IDS = SYSTEMS.map((s) => s.id);
 export const GRADE_BANDS = Object.freeze(["K", "1", "2-3", "3-5", "6-8"]);
+// World-simulation models a mission may declare in `interaction` (run by world-sim.js).
+export const INTERACTION_TYPES = Object.freeze(["route", "sequence", "choice", "steps", "evidence"]);
 export const KEY_LANGUAGE_USES = Object.freeze(["Narrate", "Inform", "Explain", "Argue"]);
 
 export const BAND_PROFILE = Object.freeze({
@@ -191,6 +193,8 @@ export function validateMission(mission) {
     errors.push("Missing provenance");
   }
 
+  if (mission.interaction && errors.length === 0) errors.push(...validateInteraction(mission));
+
   return { valid: errors.length === 0, errors };
 }
 
@@ -212,4 +216,69 @@ export function validateCatalog(missions) {
     else invalid.push({ id: m?.id || "(missing)", errors: res.errors });
   }
   return { valid, invalid, ok: invalid.length === 0 };
+}
+
+/** Schema check for an `interaction` block; returns error strings (empty when valid). */
+export function validateInteraction(mission) {
+  const ia = mission.interaction;
+  if (!ia) return [];
+  const errors = [];
+  const conceptIds = new Set((mission.rubric?.contentConcepts || []).map((c) => c.id));
+  const bi = (o, k) =>
+    typeof o?.[`${k}En`] === "string" &&
+    o[`${k}En`].trim() &&
+    typeof o?.[`${k}Es`] === "string" &&
+    o[`${k}Es`].trim();
+  if (!INTERACTION_TYPES.includes(ia.type)) return [`Unknown interaction.type: ${ia.type}`];
+  if (typeof mission.sceneId !== "string" || !mission.sceneId)
+    errors.push("interaction missions need a sceneId");
+  if (ia.type === "route") {
+    const ids = new Set((ia.nodes || []).map((n) => n.id));
+    if ((ia.nodes || []).length < 4) errors.push("route needs at least 4 nodes");
+    for (const n of ia.nodes || []) {
+      if (!bi(n, "label") || !Number.isFinite(n.x) || !Number.isFinite(n.y))
+        errors.push(`route node ${n.id} needs bilingual label and x/y`);
+      if (n.id !== ia.start && !(n.keywords || []).length)
+        errors.push(`route node ${n.id} needs keywords`);
+    }
+    if (!ids.has(ia.start) || !ids.has(ia.goal)) errors.push("route start/goal must be nodes");
+    for (const [a, b] of ia.edges || [])
+      if (!ids.has(a) || !ids.has(b)) errors.push(`route edge ${a}-${b} uses an unknown node`);
+  }
+  if (ia.type === "sequence" || ia.type === "steps") {
+    if (!Array.isArray(ia.order) || ia.order.length < 3)
+      errors.push(`${ia.type} needs an order of at least 3 concept ids`);
+    for (const id of ia.order || [])
+      if (!conceptIds.has(id)) errors.push(`${ia.type} order references unknown concept ${id}`);
+  }
+  if (ia.type === "choice") {
+    if (!bi(ia, "prompt")) errors.push("choice needs a bilingual prompt");
+    if ((ia.options || []).length < 2 || !(ia.options || []).some((o) => o.correct))
+      errors.push("choice needs 2+ options and one correct");
+    for (const o of ia.options || []) {
+      if (!bi(o, "label")) errors.push(`choice option ${o.id} needs a bilingual label`);
+      if (o.correct && !bi(o, "effect")) errors.push(`choice option ${o.id} needs bilingual effect text`);
+      if (!o.correct && !bi(o, "fail")) errors.push(`choice option ${o.id} needs bilingual fail text`);
+    }
+    if (!(ia.readouts || []).length)
+      errors.push("choice needs readouts (the evidence the student interprets)");
+  }
+  if (ia.type === "evidence") {
+    const claimIds = new Set((ia.claims || []).map((c) => c.id));
+    if (claimIds.size < 2) errors.push("evidence needs at least 2 claims");
+    for (const c of ia.claims || [])
+      if (!bi(c, "label")) errors.push(`claim ${c.id} needs a bilingual label`);
+    for (const e of ia.evidence || []) {
+      if (!bi(e, "label") || !bi(e, "detail") || !(e.keywords || []).length)
+        errors.push(`evidence ${e.id} needs bilingual label/detail and keywords`);
+      if (!(e.supports || []).length || e.supports.some((s) => !claimIds.has(s)))
+        errors.push(`evidence ${e.id} supports an unknown claim`);
+    }
+    for (const c of ia.claims || [])
+      if (
+        (ia.evidence || []).filter((e) => e.supports.includes(c.id)).length < (ia.minSupport || 1)
+      )
+        errors.push(`claim ${c.id} lacks enough supporting evidence`);
+  }
+  return errors;
 }
