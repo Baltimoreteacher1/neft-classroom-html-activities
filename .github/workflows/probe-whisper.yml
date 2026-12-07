@@ -25,3 +25,6 @@ jobs:
       - name: mentor-universe
         if: always()
         run: CI=1 node tools/mentor-universe.browser.test.mjs 2>&1 | tail -30
+      - name: audio-decode
+        if: always()
+        run: node tools/probe-audio-decode.mjs

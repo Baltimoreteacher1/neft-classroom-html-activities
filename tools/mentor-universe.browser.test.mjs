@@ -145,6 +145,12 @@ try {
         const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
         return hit === button || button.contains(hit);
       })(),
+      startButtonHit: (() => {
+        const button = document.querySelector('[data-go="2"]');
+        const rect = button.getBoundingClientRect();
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        return JSON.stringify({ rect: [rect.left, rect.top, rect.width, rect.height], vh: innerHeight, vw: innerWidth, hit: hit ? hit.tagName + "#" + hit.id + "." + String(hit.className).slice(0, 60) : null });
+      })(),
       drags: document.querySelectorAll("[draggable=true]").length
     })`,
   );
@@ -153,7 +159,7 @@ try {
   assert.equal(initial.lessons, 84);
   assert.equal(initial.investigations, 10);
   assert.equal(initial.overflow, false, "390px page has horizontal overflow");
-  assert.equal(initial.startButtonReachable, true, "shared page chrome covers the start button");
+  assert.equal(initial.startButtonReachable, true, `shared page chrome covers the start button: ${initial.startButtonHit}`);
   assert.equal(initial.drags, 0, "a drag-only path was introduced");
 
   await send(
