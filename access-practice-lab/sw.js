@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "df8905fc1a83";
+const BUILD_HASH = "723c14912e3d";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=18bc0",
   "/access-practice-lab/home.css?v=4414b",
@@ -3077,20 +3077,56 @@ async function precache() {
   );
 }
 
-async function warmOffline() {
+// The offline copy of the whole lab is large (about 1,800 files), and the page asks for it on every load. So it is
+// saved once per build: files this build already has are skipped, content-addressed files are copied from an earlier
+// build, the rest are revalidated (an unchanged file costs headers, not its bytes), and only a few requests run at a
+// time so the page the visitor is using stays first.
+const WARM_DONE = `${SCOPE}__warm-done`;
+const WARM_PARALLEL = 3;
+let warming;
+
+function warmOffline() {
+  if (self.navigator?.connection?.saveData) return Promise.resolve();
+  warming ??= warmBuild().finally(() => {
+    warming = undefined;
+  });
+  return warming;
+}
+
+async function warmBuild() {
   const cache = await caches.open(CACHE);
-  // Best effort after first paint: route modules, secondary styles, content and pictures. A miss is filled by use.
-  const more = [...OUTSIDE_MODULES, ...PRECACHE_MORE];
-  for (let i = 0; i < more.length; i += 8)
-    await Promise.all(
-      more.slice(i, i + 8).map(async (url) => {
-        try {
-          await cache.put(url, await fetchOk(new Request(url, { cache: "reload" })));
-        } catch {
-          /* skip */
-        }
-      }),
-    );
+  // Shared modules outside the lab folder are not part of BUILD_HASH, so these few are revalidated every time.
+  await saveEach(cache, OUTSIDE_MODULES, () => false);
+  if (await cache.match(WARM_DONE)) return;
+  const missed = await saveEach(cache, PRECACHE_MORE, async (url) =>
+    Boolean(await cache.match(url)),
+  );
+  if (!missed) await cache.put(WARM_DONE, new Response("done"));
+}
+
+/** Best effort, WARM_PARALLEL at a time. Returns how many could not be saved; a miss is also filled by use. */
+async function saveEach(cache, urls, saved) {
+  const queue = [...urls];
+  let missed = 0;
+  const worker = async () => {
+    for (let url = queue.shift(); url; url = queue.shift()) {
+      try {
+        if (await saved(url)) continue;
+        await cache.put(url, await current(url));
+      } catch {
+        missed += 1;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: WARM_PARALLEL }, worker));
+  return missed;
+}
+
+async function current(url) {
+  const addressed = /\.(js|css)\?v=/.test(url) || BUNDLE_CHUNK.test(url);
+  const earlier = addressed ? await caches.match(url) : undefined;
+  if (earlier) return earlier;
+  return fetchOk(new Request(url, { cache: addressed ? "default" : "no-cache", priority: "low" }));
 }
 
 async function fetchOk(request) {

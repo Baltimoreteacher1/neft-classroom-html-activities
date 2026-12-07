@@ -105,12 +105,16 @@ export function rewriteWorker(sw, { bundledPaths, core, more, buildSeed }) {
   );
   out = out.replace(LIST("PRECACHE_CORE"), (_, a, __, c) => `${a}${printList(nextCore)}${c}`);
   out = out.replace(LIST("PRECACHE_MORE"), (_, a, __, c) => `${a}${printList(nextMore)}${c}`);
+  const stamp = /const BUILD_HASH = "([0-9a-f]+)";/.exec(out);
+  must(stamp, "sw.js has no BUILD_HASH");
+  // The source hash (tools/sync-access-shell.mjs) stays part of this one: it is what moves when only lesson content,
+  // pictures or a route stylesheet change.
   const hash = createHash("sha256")
+    .update(stamp[1])
     .update(buildSeed)
     .update(printList(nextCore))
     .digest("hex")
     .slice(0, 12);
-  must(/const BUILD_HASH = "[0-9a-f]+";/.test(out), "sw.js has no BUILD_HASH");
   out = out.replace(
     /const BUILD_HASH = "[0-9a-f]+";/,
     `const BUILD_HASH = ${JSON.stringify(hash)};`,

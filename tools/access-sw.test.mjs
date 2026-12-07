@@ -284,6 +284,85 @@ test("install fetches only critical assets; the explicit idle warm-up fetches se
   );
 });
 
+// The warm-up is ~1,800 files. It runs on a message the page sends on EVERY load, so what it does the second time is
+// what a visitor pays on every page view.
+const OUTSIDE_LIST = [
+  ...swSource.match(/const OUTSIDE_MODULES = \[([\s\S]*?)\];/)[1].matchAll(/"(\/[^"]+)"/g),
+].map((m) => m[1]);
+const warmUrls = () => parseList(swSource.match(/const PRECACHE_MORE = (\[[\s\S]*?\]);/)[1]);
+const labFetches = (fetched) =>
+  fetched.filter((url) => !OUTSIDE_LIST.includes(new URL(url).pathname));
+
+test("a second warm-up in the same build downloads no lab file again", async () => {
+  const { sw, fetched } = load();
+  await sw.warmOffline();
+  const first = fetched.length;
+  assert.equal(labFetches(fetched).length, warmUrls().length, "the first warm-up saves everything");
+  await sw.warmOffline();
+  assert.deepEqual(labFetches(fetched.slice(first)), []);
+  assert.equal(
+    fetched.length - first,
+    OUTSIDE_LIST.length,
+    "shared modules outside the build hash are still revalidated",
+  );
+});
+
+test("overlapping warm-up messages share one download", async () => {
+  const { sw, fetched } = load();
+  await Promise.all([sw.warmOffline(), sw.warmOffline(), sw.warmOffline()]);
+  assert.equal(labFetches(fetched).length, warmUrls().length);
+});
+
+test("a warm-up that missed a file retries only that file next time", async () => {
+  const url = "/access-practice-lab/content/index.json";
+  const responses = { [url]: { body: "no", status: 503 } };
+  const { sw, fetched } = load({ responses });
+  await sw.warmOffline();
+  const first = fetched.length;
+  delete responses[url];
+  await sw.warmOffline();
+  assert.deepEqual(
+    labFetches(fetched.slice(first)).map((u) => new URL(u).pathname),
+    [url],
+  );
+});
+
+test("after a deploy, content-addressed files are copied from the previous build, not downloaded", async () => {
+  const { sw, fetched, sandbox } = load();
+  const addressed = warmUrls().filter((u) => /\.(js|css)\?v=/.test(u));
+  assert.ok(addressed.length > 100, "the fixture has hashed files to copy");
+  const previous = await sandbox.caches.open("ewl-access-previous");
+  for (const url of addressed) await previous.put(url, new Response("same bytes"));
+  await sw.warmOffline();
+  assert.equal(fetched.filter((u) => /\.(js|css)\?v=/.test(u)).length, 0);
+  assert.equal(labFetches(fetched).length, warmUrls().length - addressed.length);
+});
+
+test("the warm-up stays out of the page's way: few requests at once, revalidated not re-downloaded", async () => {
+  const { sw, sandbox } = load();
+  let active = 0;
+  let peak = 0;
+  const modes = new Set();
+  sandbox.fetch = async (request) => {
+    active += 1;
+    peak = Math.max(peak, active);
+    modes.add(request.cache);
+    await new Promise((r) => setImmediate(r));
+    active -= 1;
+    return new Response("ok");
+  };
+  await sw.warmOffline();
+  assert.ok(peak <= 3, `peak concurrency ${peak}`);
+  assert.equal(modes.has("reload"), false, "the browser's own copy is never thrown away");
+});
+
+test("a device asking to save data gets no background download", async () => {
+  const { sw, fetched, sandbox } = load();
+  sandbox.self.navigator = { connection: { saveData: true } };
+  await sw.warmOffline();
+  assert.equal(fetched.length, 0);
+});
+
 test("the manifest is installable: scope, start URL, and real icon files", async () => {
   const { existsSync } = await import("node:fs");
   const m = JSON.parse(readFileSync(new URL("manifest.json", lab), "utf8"));

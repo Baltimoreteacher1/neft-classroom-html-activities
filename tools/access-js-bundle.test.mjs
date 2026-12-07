@@ -11,6 +11,7 @@ import { bundleAccessJs } from "./bundle-access-js.mjs";
 import { checkBundle } from "./lib/access-js-check.mjs";
 import { makeFixtureDist, patchFile } from "./lib/access-js-fixture.mjs";
 import { expandDynamicImports, RUNTIME_URL_IMPORTS } from "./lib/access-js-plugin.mjs";
+import { rewriteWorker } from "./lib/access-js-shell.mjs";
 
 const roots = [];
 const src = {};
@@ -97,6 +98,18 @@ test("the worker installs the entry and its boot chunks and warms every other ch
   ))
     assert.ok(!bundled.has(url), `${url} is bundled and still listed`);
   assert.ok(/const BUILD_HASH = "[0-9a-f]{12}";/.test(sw));
+});
+
+// The worker saves a build's files once, so the shipped build hash must move whenever the source hash does (lesson
+// content and pictures change without touching the shell or the entry chunk).
+test("the shipped build hash carries the source build hash, which covers content and pictures", () => {
+  const shipped = (sourceHash) =>
+    rewriteWorker(
+      `const BUILD_HASH = "${sourceHash}";\nconst PRECACHE_CORE = [\n  "/a.css",\n];\nconst PRECACHE_MORE = [\n  "/b.css",\n];\n`,
+      { bundledPaths: new Set(), core: [], more: [], buildSeed: "same shell and entry" },
+    ).buildHash;
+  assert.notEqual(shipped("aaaaaaaaaaaa"), shipped("bbbbbbbbbbbb"));
+  assert.equal(shipped("aaaaaaaaaaaa"), shipped("aaaaaaaaaaaa"));
 });
 
 test("the bundle default drops the inline import map and keeps the ?src=1 rollback", () => {

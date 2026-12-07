@@ -261,9 +261,13 @@ const more = [
   ...content,
   ...pictures,
 ];
+// Every warmed file without its own version token is hashed here: the worker saves a build's files once, so a change
+// the hash does not see would leave the offline copy old.
 const buildHash = sha(
   index,
-  ...[...content, ...pictures].map((u) => readFileSync(join(dir, u.slice(`${BASE}/`.length)))),
+  ...[...routeSheets, ...content, ...pictures].map((u) =>
+    readFileSync(join(dir, u.slice(`${BASE}/`.length))),
+  ),
 );
 const list = (urls) => `[\n${urls.map((u) => `  ${JSON.stringify(u)},`).join("\n")}\n]`;
 const swBlock = `/* build:begin */\nconst BUILD_HASH = ${JSON.stringify(buildHash)};\nconst PRECACHE_CORE = ${list(core)};\nconst PRECACHE_MORE = ${list(more)};\n/* build:end */`;
