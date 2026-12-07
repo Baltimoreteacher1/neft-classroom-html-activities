@@ -133,14 +133,14 @@ ok(
   "writing options screen has no unrelated print controls above its choices",
 );
 ok(
-  (await page.getByRole("heading", { name: "Choose a writing space" }).count()) === 1 &&
-    (await page.getByRole("link", { name: /Open TWR/ }).getAttribute("href")) ===
+  (await page.getByRole("heading", { name: "What would you like to work on?" }).count()) === 1 &&
+    (await page.getByRole("link", { name: /Open sentence practice/ }).getAttribute("href")) ===
       `${BASE}/twr?grades=6-8` &&
     (await page.getByRole("link", { name: /Open Writing Lab/ }).getAttribute("href")) ===
       `${BASE}/write?grades=6-8`,
   "writing entry offers separate TWR and Writing Lab destinations",
 );
-await page.getByRole("link", { name: /Open TWR/ }).click();
+await page.getByRole("link", { name: /Open sentence practice/ }).click();
 await page.getByRole("heading", { name: "TWR", exact: true }).waitFor();
 ok(new URL(page.url()).pathname === `${BASE}/twr`, "TWR choice opens the TWR experience");
 await go(`${BASE}/write/start?grades=6-8`);
