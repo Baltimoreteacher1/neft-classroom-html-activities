@@ -255,6 +255,51 @@ const EXCLUSIVE = new Set([
 const UNIVERSAL = ["check"];
 const CARRIES_SCRIPT = /\.(js|mjs|cjs|html?)$/i;
 const COVERAGE = [
+  // LUMA FAMILY GUIDES
+  [
+    /^(lp\/assets\/luma\/demo|tools\/(luma-demos\.test|verify-luma-demos-browser)\.mjs$)/,
+    ["test", "verify:luma-demos-browser", "validate:js-syntax", "check"],
+  ],
+  // VISUAL MODEL BUILDER (/teacher-tools/model-builder/ and /models/)
+  [
+    /^(models\/|teacher-tools\/model-builder\/|assets\/docx-export\.js$|tools\/(visual-model-builder\.test|verify-visual-model-builder-browser)\.mjs$)/,
+    ["test", "verify:visual-model-builder-browser", "validate:js-syntax", "check"],
+  ],
+  // ACCESS CONTEXT LAB
+  [
+    /^tools\/(access-domain-lab\.test|verify-access-domain-lab-browser)\.mjs$/,
+    ["test", "verify:domain-lab-browser", "validate:js-syntax", "check"],
+  ],
+  // MATH LITERACY: REPRESENT & EXPLAIN
+  [
+    /^tools\/(mls-explain\.test|verify-mls-explain-browser)\.mjs$/,
+    ["test", "verify:mls-explain-browser", "validate:js-syntax", "check"],
+  ],
+  // BOOK STUDIO STORY EXPLORER
+  [
+    /^tools\/(book-explore\.test|verify-book-explore-browser)\.mjs$/,
+    ["test", "verify:book-explore-browser", "validate:js-syntax", "check"],
+  ],
+  // FAMILY EXPLAINERS (both sites)
+  [
+    /^(assets\/family-explainers\/|scripts\/generate-family-explainers\.mjs$|curriculum\/family-connections\/explainers\/|tools\/(family-explainers\.test|verify-family-explainers-browser)\.mjs$)/,
+    ["test", "verify:family-explainers-browser", "validate:js-syntax", "check"],
+  ],
+  // MANIPULATIVES, GRADES 1-4
+  [
+    /^tools\/(manip-g1-4\.test|verify-manip-g1-4-browser)\.mjs$/,
+    ["test", "verify:manip-g1-4-browser", "validate:js-syntax", "check"],
+  ],
+  // MANIPULATIVES, GRADES 5-8
+  [
+    /^tools\/(manipulatives-g5-8\.test|verify-manipulatives-g5-8-browser)\.mjs$/,
+    ["test", "verify:manip-g5-8-browser", "validate:js-syntax", "check"],
+  ],
+  // FUTURE LANGUAGE WORLD MISSIONS
+  [
+    /^tools\/verify-fl-worlds-browser\.mjs$/,
+    ["verify:fl-worlds-browser", "validate:js-syntax", "check"],
+  ],
   // EXPRESSION & EQUATION LAB (/curriculum/expression-lab/): sources, built bundle and its checks.
   [
     /^(scripts\/expression-lab\/|scripts\/build-expression-lab\.mjs$|curriculum\/expression-lab\/|tools\/(expression-lab\.test|verify-expression-lab-browser)\.mjs$)/,
