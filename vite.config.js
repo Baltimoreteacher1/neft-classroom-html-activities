@@ -2,6 +2,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync
 import { basename, dirname, resolve } from "path";
 import { defineConfig } from "vite";
 import { makeCopyFilter } from "./scripts/lib/copy-filter.mjs";
+import { pageEntryGuard } from "./scripts/lib/page-entry-guard.mjs";
 
 function getLessonEntries() {
   const lessonsDir = resolve(__dirname, "lessons");
@@ -564,7 +565,6 @@ export default defineConfig({
           __dirname,
           "assets/class-investigation/engine-tools.js",
         ),
-        "teacher-live-snapshot": resolve(__dirname, "teacher-tools/live-snapshot/index.html"),
         // The Forge renders AI-generated lesson configs through the REAL lesson
         // engine (bootLesson), so it must be a Rollup entry like the lessons are
         // — a plain copied static page could not import @engine/. This is what
@@ -632,5 +632,10 @@ export default defineConfig({
       "@lessons": resolve(__dirname, "lessons"),
     },
   },
-  plugins: [fluencyStudentRoutes(), homeworkInteractiveDevEntry(), copyStandaloneHtml()],
+  plugins: [
+    fluencyStudentRoutes(),
+    homeworkInteractiveDevEntry(),
+    copyStandaloneHtml(),
+    pageEntryGuard(),
+  ],
 });
