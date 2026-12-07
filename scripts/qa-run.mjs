@@ -255,6 +255,11 @@ const EXCLUSIVE = new Set([
 const UNIVERSAL = ["check"];
 const CARRIES_SCRIPT = /\.(js|mjs|cjs|html?)$/i;
 const COVERAGE = [
+  // EXPRESSION & EQUATION LAB (/curriculum/expression-lab/): sources, built bundle and its checks.
+  [
+    /^(scripts\/expression-lab\/|scripts\/build-expression-lab\.mjs$|curriculum\/expression-lab\/|tools\/(expression-lab\.test|verify-expression-lab-browser)\.mjs$)/,
+    ["validate:expression-lab", "verify:expression-lab-browser", "validate:js-syntax", "check"],
+  ],
   // RIVE EXPERIENCE LAYER: authoring sources, compiled assets + manifest, the shared adapter, the vendored runtime,
   // the build/check script and its tests (docs/rive/README.md). The host integrations (Luma avatar, Future
   // Language partner, Axiom gate machine) keep their own rules; verify:rive-browser drives all three.
