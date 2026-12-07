@@ -1133,6 +1133,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/curriculum/family-connections/explainers/",
+    title: "Math explained for families · Matemáticas explicadas para familias",
+    category: "Activity",
+    unit: null,
+  },
+  {
     path: "/curriculum/family-connections/math-night/",
     title: "Family Math Night Kit",
     category: "Activity",
