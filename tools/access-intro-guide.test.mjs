@@ -318,9 +318,7 @@ test("the QR files are the single code for ENTRANCE.url, and the importable modu
   assert.equal(ENTRANCE.url, "https://thelanguagepage.com/access-practice-lab/start");
 });
 
-test("a scanner decodes the QR PNG and SVG back to ENTRANCE.url", {
-  skip: process.platform !== "darwin" && !process.env.CI && "CoreImage decoder needs macOS",
-}, () => {
+test("a scanner decodes the QR PNG and SVG back to ENTRANCE.url", () => {
   const fromSvg = join(SCRATCH, "svg-render.png");
   const svg = readFileSync(inGuides("qr-start.svg"), "utf8");
   mkdirSync(SCRATCH, { recursive: true });
@@ -476,10 +474,7 @@ for (const spec of DOCXS) {
 
 // ── the QR on paper, read back from rendered pages ────────────────────────────────────────────────────────────────
 test("every printed QR scans to ENTRANCE.url (PDF pages and Word pages, rasterized)", {
-  skip: skip(
-    tools.office && tools.poppler && process.platform === "darwin",
-    "LibreOffice, poppler or CoreImage",
-  ),
+  skip: skip(tools.office && tools.poppler, "LibreOffice or poppler"),
 }, () => {
   const pages = [];
   for (const f of ["quick-guide", "presenter-notes", "activity-guide"]) {
