@@ -26,23 +26,41 @@ removes the splash. After an upgrade: `npm run build:rive -- --force`, commit, s
 Note on F: the HTML status strip (Gate locked / Jammed: revise and check again / Unlocked, with the progress
 bar) is the fallback and therefore what visitors see now in all 72 books.
 
-## Brief items not done
+## Second pass: shipped 2026-12-07 (main `4ca178177d`)
 
-Not started in this pass, so nothing here is claimed:
+These are HTML/SVG experiences, not Rive files (the licensing gate above would have kept new .riv art off). Each
+was tested on its own branch with a unit test and a Chromium journey (wrong answer, revision, keyboard, reduced
+motion, 390px, axe). After merging, the site build and the unit tests ran; the browser journeys were **not** rerun
+on the combined build, and the live check was a page-load check, not a journey.
 
-- **D. Math manipulative library in Rive (Grades 1-8).** The site already has model-driven SVG manipulatives
-  (`algebra-balance-scale/` with an exact rational model, `math/fluency-lab/` tiles, base-10, arrays, plots). The
-  brief says not to replace reliable technology just to use Rive; a Rive version is worth building where motion
-  explains structure (balance tilt, regrouping), but none was built.
-- **E. Lesson-specific curriculum interactions.** Inventory checked: expressions are Unit 6 (6-3 to 6-15),
-  one-step equations are Unit 8 (8-1 to 8-3). No new interactions were built.
-- **Luma guided family demonstrations** (ACCESS domains, proficiency growth, home routines).
-- **Future Language new environments** (transport hub, research station, and the rest) and grade-band variants
-  beyond the existing missions.
-- **G. ACCESS Practice Lab domain experiences** and the **Math Literacy Studio**.
-- **Book Studio / interactive literacy**, **teacher configurators** (equation, ratio, vocabulary, scenario),
-  **family math explanations** beyond the Luma upgrade.
-- **Codex skill**: the Claude Code skill is `~/.claude/skills/rive-edu/`; a copy is in `~/.codex/skills/rive-edu/`.
+| Experience                                      | Route                                                                                                   | Tests (`tools/`)                          |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Expression & Equation Lab (Units 6 and 8)       | eduwonderlab.com `/curriculum/expression-lab/?lesson=6-5`                                               | `expression-lab`                          |
+| Math manipulatives, Grades 1-4 (15 models)      | eduwonderlab.com `/math/fluency-lab/manipulatives/`                                                     | `manip-g1-4`                              |
+| Math manipulatives, Grades 5-8 (21 models)      | eduwonderlab.com `/math/fluency-lab/manipulatives/g5-8/`                                                | `manipulatives-g5-8`                      |
+| Visual Model Builder (teacher) and student page | eduwonderlab.com `/teacher-tools/model-builder/`, `/models/?m=...`                                      | `visual-model-builder`                    |
+| Family explainers                               | eduwonderlab.com `/curriculum/family-connections/explainers/`; LP `/access-guide/families/language-at-home/` | `family-explainers`                  |
+| Luma step-by-step family guides (6)             | thelanguagepage.com `/access-guide/families/` and inside Luma                                           | `luma-demos`                              |
+| ACCESS Context Lab (19 activities per band)     | thelanguagepage.com `/access-practice-lab/domain-lab`                                                   | `access-domain-lab`                       |
+| Math Literacy: Represent & Explain              | thelanguagepage.com `/access-practice-lab/math-literacy/explain`                                        | `mls-explain`                             |
+| Book Studio Story Explorer (3 books)            | thelanguagepage.com `/access-practice-lab/book-studio/explore`                                          | `book-explore`                            |
+| Future Language world missions (18)             | thelanguagepage.com `/access-practice-lab/future-language/<system>/fw35-...?band=3-5`                   | `future-language`                         |
+
+Also fixed: `engine/core/algebra/index.js` is now published, so Family Math Studio no longer fails on a 404.
+
+A separate session added a Rive mathematics engine the same day (`assets/rive/rive-math-engine.js`, seven .riv
+files). It loads through the same adapter and licensing gate. It is not reviewed or tested by this ledger.
+
+## Known limits
+
+- All new Spanish is a draft without native-speaker review.
+- Lesson pages do not link to the Expression & Equation Lab; the curriculum home does.
+- The Model Builder is behind the teacher gate and was not viewed live.
+- Story Explorer interactions are authored as data in code; a learner's own Book Studio book cannot carry them.
+- Grades 1-4 add/subtract stops at three digits.
+- Future Language and Context Lab feedback matches keywords and phrases; unusual wording can be misread.
+- Read-aloud was tested with a scripted speech engine, not device voices.
+- No independent instructional review of any new activity.
 
 ## Rollback
 
