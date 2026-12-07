@@ -1,0 +1,26 @@
+name: Probe browser tests
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: static-artifact
+        if: always()
+        run: npm run build >/dev/null 2>&1; CI=1 node access-practice-lab/src/whisper/static-artifact.browser.test.mjs 2>&1 | tail -30
+      - name: transcription-panel
+        if: always()
+        run: CI=1 node access-practice-lab/src/whisper/transcription-panel.browser.test.mjs 2>&1 | tail -30
+      - name: mentor-universe
+        if: always()
+        run: CI=1 node tools/mentor-universe.browser.test.mjs 2>&1 | tail -30
