@@ -28,3 +28,6 @@ jobs:
       - name: audio-decode
         if: always()
         run: node tools/probe-audio-decode.mjs
+      - name: whisper-variants
+        if: always()
+        run: node tools/probe-whisper-variants.mjs 2>&1 | tail -30
