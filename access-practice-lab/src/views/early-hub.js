@@ -14,6 +14,9 @@ import { i18nFor } from "../i18n.js";
 import { speak, stop as stopSpeech } from "../speech.js";
 import { announce, ensureStylesheet, html, icon, raw, storage } from "../util.js";
 import { jumpInHTML } from "../quick-start.js";
+import { audienceHTML, continueShortcuts } from "./home-audience.js";
+import { mountPathfinders, pathfinderHostHTML, unmountPathfinders } from "./home-pathfinder.js";
+import { museumEntryHTML } from "./museum-entry.js";
 import { resourceHubStripHTML } from "../platform/views/resourceHub.js";
 import { extrasFor, HOME_GROUPS } from "./early-hub-data.js";
 import {
@@ -80,11 +83,12 @@ async function homeHTML(ctx, I) {
   const tiles = await jumpInHTML(ctx, I, { heading: false, extraTiles: doorTilesHTML(I, band) });
   const prog = gardenProgress(band);
   const groupOf = (id) => HOME_GROUPS.find((g) => g.id === id);
-  await ensureStylesheet("early-hub.css");
+  await Promise.all([ensureStylesheet("early-hub.css"), ensureStylesheet("museum-entry.css")]);
 
+  // Same top of page as the Grades 3–8 home: the four audience doors and "Find your way", then the band's practice.
   return {
     title: I.S(`${info.label} practice`, `Práctica de ${info.labelEs}`),
-    html: html`<section class="early-home ehub" aria-labelledby="earlyTitle">
+    html: html`${audienceHTML(I, { grades: info.picker, shortcuts: continueShortcuts({ band: info.picker }) })}${pathfinderHostHTML(I)}<section class="early-home ehub" aria-labelledby="earlyTitle">
       <header class="panel early-hero ehub-hero">
         <div class="early-hero-guide">${raw(guideSVG())}</div>
         <div class="ehub-hero-text">
@@ -167,7 +171,8 @@ async function homeHTML(ctx, I) {
           "Solo práctica. Nada aquí es un puntaje, nivel o resultado de WIDA. El trabajo se queda en este dispositivo.",
         )}
       </p>
-    </section>`,
+    </section>
+    ${museumEntryHTML(I, band)}`,
   };
 }
 
@@ -244,9 +249,11 @@ export function mount(root, ctx) {
   stopSpy();
   if (page) return page.mount?.(root, ctx, i18nFor(ctx));
   stopSpy = watchSections(root);
+  void mountPathfinders(root, ctx);
 }
 export const unmount = () => {
   stopSpy();
+  unmountPathfinders();
   stopSpeech();
   page?.unmount?.();
 };
