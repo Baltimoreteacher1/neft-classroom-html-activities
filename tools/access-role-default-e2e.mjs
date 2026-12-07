@@ -61,7 +61,9 @@ for (const route of ROUTES) {
   const none = await pressed({}, route);
   // Student pages carry no workspace switch (Joel, 2026-12-07: student pages were too busy); the role is student.
   if (none.pressed.length || none.attr !== "student")
-    fail(`/${route}: nobody chose anything, so no switch and a student role, got ${JSON.stringify(none)}`);
+    fail(
+      `/${route}: nobody chose anything, so no switch and a student role, got ${JSON.stringify(none)}`,
+    );
 }
 for (const route of ROUTES.slice(0, 3)) {
   const door = await pressed({ [AUDIENCE]: "teacher" }, route);

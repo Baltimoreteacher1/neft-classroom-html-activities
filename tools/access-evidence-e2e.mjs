@@ -133,7 +133,9 @@ const NO_LEVEL_OR_SCORE =
 const RECORD = "accessPracticeLab:v1:Reading:A";
 await go(`${BASE}/Reading/A/read-main-idea?grades=6-8`);
 // #app shows text before the activity mounts; under load the count ran before the chips existed.
-await page.waitForSelector(".sure-row [data-sure]", { state: "attached", timeout: 15000 }).catch(() => {});
+await page
+  .waitForSelector(".sure-row [data-sure]", { state: "attached", timeout: 15000 })
+  .catch(() => {});
 await gotIt();
 ok(
   (await page.locator(".sure-row [data-sure]").count()) === 3,
