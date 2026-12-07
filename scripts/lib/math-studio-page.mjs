@@ -3,6 +3,7 @@
 import { buildVocabMatcher, isConceptEntry } from "@eduwonderlab/engine/core/vocab-match.js";
 import { withCurriculumShell } from "../../tools/lib/curriculum-shell.mjs";
 import { backgroundData } from "./homework-background.mjs";
+import { mathStudioLabCard } from "./learning-lab-card.mjs";
 import { renderDiagram } from "./math-studio-figures.mjs";
 import { kcfFigure } from "./math-studio-kcf.mjs";
 
@@ -592,6 +593,7 @@ ${stageBar(L.id, firstStage, { inPage: true, label: `Lesson ${L.id}` })}
         <button type="button" class="ms-btn ms-btn--quiet" data-ms-embed="${esc(L.practice.urls.regular)}">${bi("Open regular practice", "Abrir práctica regular")}</button>
 ${L.id === "6-5" ? `        <button type="button" class="ms-btn ms-btn--quiet" data-ms-embed="/math/practice-studio/6-5/part-2/">${bi("Part II: Algebraic Expressions", "Parte II: Expresiones algebraicas")}</button>` : ""}
         <button type="button" class="ms-btn ms-btn--quiet" data-ms-embed="${esc(L.practice.urls.challenge)}">${bi("Open challenge practice", "Abrir práctica de reto")}</button>
+${L.lab?.href ? `        <button type="button" class="ms-btn ms-btn--quiet" data-ms-embed="${esc(L.lab.href)}">${bi(`Open ${L.lab.title} Lab`, `Abrir laboratorio: ${L.lab.title}`)}</button>` : ""}
       </div>
       <div class="ms-embed-wrap" id="ms-embed-wrap" hidden>
         <div class="ms-embed-bar">
@@ -602,6 +604,7 @@ ${L.id === "6-5" ? `        <button type="button" class="ms-btn ms-btn--quiet" d
       </div>
       <noscript><div class="ms-row"><a class="ms-btn ms-btn--quiet" href="${esc(L.practice.urls.regular)}">${bi("Open regular practice", "Abrir el estudio de práctica Regular")}</a>${L.id === "6-5" ? `<a class="ms-btn ms-btn--quiet" href="/math/practice-studio/6-5/part-2/">${bi("Open Part II: Algebraic Expressions", "Abrir Parte II: Expresiones algebraicas")}</a>` : ""}<a class="ms-btn ms-btn--quiet" href="${esc(L.practice.urls.challenge)}">${bi("Open challenge practice", "Abrir el estudio de práctica de Reto")}</a></div></noscript>
     </aside>
+    ${mathStudioLabCard(L.lab)}
     <h3 class="ms-quick-title">${bi("Quick practice with the model", "Práctica rápida con el modelo")}</h3>
     <div class="ms-levels" role="tablist" aria-label="Practice level">
       <button type="button" role="tab" id="tab-regular" aria-controls="ms-runner" aria-selected="true" data-level="regular"><strong>${bi("Regular", "Regular")}</strong><span>${bi("Core lesson questions", "Preguntas centrales")}</span></button>

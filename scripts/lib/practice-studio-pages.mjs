@@ -3,6 +3,7 @@
 
 import { livingTrapsFor } from "@eduwonderlab/engine/components/living/trap-map.js";
 import { interactiveVisualHost } from "@eduwonderlab/engine/core/interactive-visual.js";
+import { practiceStudioLabCard } from "./learning-lab-card.mjs";
 import { curiosityPracticeBlock, curiosityPracticeHead } from "./practice-studio-curiosity.mjs";
 import { vocabImageFor } from "./practice-studio-language.mjs";
 import { FAVICON } from "./practice-studio-worlds.mjs";
@@ -380,6 +381,7 @@ export function pageFor({
       <div class="stage-card" id="stage-${i + 1}"></div>
       ${ld.realWorldCheck !== false && WP_STEP_PANELS.includes(i) && !(hasEquivPart2 && i === 2) ? wordProblemsInline(id, WP_STEP_PANELS.indexOf(i)) : ""}
       ${i === sections.length - 1 ? wordProblemsCta(id, challenge ? `/math/practice-studio/${id}/challenge/` : `/math/practice-studio/${id}/`) : ""}
+      ${i === Math.min(3, sections.length - 1) ? practiceStudioLabCard(id) : ""}
       ${printList(s.items)}
     </section>`,
       )

@@ -12,6 +12,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { REPO_ROOT } from "../tools/lib/curriculum-source.mjs";
 import { studioUrls } from "./generate-lesson-paths.mjs";
+import { practiceStudioLabCard } from "./lib/learning-lab-card.mjs";
 import { coverageReport } from "./lib/math-studio-coverage.mjs";
 import { finderPage, lessonPage } from "./lib/math-studio-page.mjs";
 import { buildRegistry } from "./lib/math-studio-registry.mjs";
@@ -40,6 +41,7 @@ function stamp() {
 }
 
 const CTA = /\n?[ \t]*<!-- word-problems-cta:begin -->[\s\S]*?<!-- word-problems-cta:end -->/;
+const LAB_CARD = /\n?[ \t]*<!-- learning-lab-card:begin -->[\s\S]*?<!-- learning-lab-card:end -->/;
 const WP =
   /\n?[ \t]*<!-- word-problems-(?:head|step-\d):begin -->[\s\S]*?<!-- word-problems-(?:head|step-\d):end -->/g;
 
@@ -58,7 +60,7 @@ function intoPanel(html, n, block, url) {
 /** A hand-built Unit 4 studio: no duplicate lesson-stage bar, "Real-world check" cards in steps 2, 3 and 5, and the
  * Word problems button closing its last step. */
 function unit4Studio(html, id, url) {
-  let out = html.replace(BAR, "").replace(CTA, "").replace(WP, "");
+  let out = html.replace(BAR, "").replace(CTA, "").replace(LAB_CARD, "").replace(WP, "");
   // before the u4-clarity block when there is one: inject-u4-lab-bench.mjs rewrites that block in place and
   // leaves anything above it alone, so the two generators agree on the order
   const headBlock = `<!-- word-problems-head:begin -->\n${vizScripts(wordProblemsVersion())}\n${wordProblemsInlineHead()}\n<!-- word-problems-head:end -->\n`;
@@ -72,6 +74,15 @@ function unit4Studio(html, id, url) {
       url,
     );
   });
+  const labCard = practiceStudioLabCard(id);
+  if (labCard) {
+    out = intoPanel(
+      out,
+      4,
+      `\n      <!-- learning-lab-card:begin -->\n      ${labCard}\n      <!-- learning-lab-card:end -->\n    `,
+      url,
+    );
+  }
   return intoPanel(
     out,
     5,
