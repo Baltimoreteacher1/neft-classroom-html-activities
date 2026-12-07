@@ -152,12 +152,26 @@
 .fl-open-btn { background: var(--fl-teal); color: #ffffff; border: none; padding: 0.5rem 1.05rem; min-height: 44px; font-size: 0.94rem; }
 .fl-open-btn:hover { background: #09625d; }
 
-.fl-filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.fl-chip-btn {
-  min-height: 44px; padding: 0.45rem 0.95rem; border-radius: 999px; border: 1.5px solid var(--fl-border);
-  background: #ffffff; color: var(--fl-navy); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer;
+.fl-museum-card {
+  display: grid;
+  grid-template-columns: minmax(13rem, 0.72fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+  overflow: hidden;
+  border: 1px solid var(--fl-border);
+  border-radius: 1.25rem;
+  background: #ffffff;
+  box-shadow: var(--fl-shadow);
 }
-.fl-chip-btn.is-active { background: var(--fl-teal); color: #ffffff; border-color: var(--fl-teal); }
+.fl-museum-card > img { display: block; width: 100%; height: 100%; min-height: 13rem; object-fit: cover; }
+.fl-museum-copy { display: grid; justify-items: start; gap: 0.45rem; padding: 1.35rem 1.5rem 1.35rem 0; }
+.fl-museum-copy .fl-kicker { margin: 0; }
+.fl-museum-copy h2 { margin: 0; color: var(--fl-navy); font-size: clamp(1.35rem, 2vw, 1.75rem); line-height: 1.2; }
+.fl-museum-copy > p:not(.fl-kicker) { max-width: 58ch; margin: 0 0 0.45rem; color: var(--fl-muted); }
+.fl-browse-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.fl-browse-tools label { color: var(--fl-navy); font-weight: 800; }
+.fl-lab-select { min-height: 46px; min-width: min(100%, 20rem); padding: 0.55rem 2.4rem 0.55rem 0.85rem; border: 1.5px solid var(--fl-border); border-radius: 0.75rem; background: #ffffff; color: var(--fl-ink); font: inherit; font-weight: 700; }
+.fl-lab-select:focus-visible { outline: 3px solid #be7700; outline-offset: 2px; }
 
 .fl-early-banner {
   display: flex; align-items: center; gap: 1rem; padding: 1.05rem 1.3rem;
@@ -386,6 +400,13 @@
   .fl-hero-art { justify-content: flex-start; }
   .fl-mission-layout { grid-template-columns: 1fr; }
   .fl-workspace { position: static; }
+}
+@media (max-width: 620px) {
+  .fl-museum-card { grid-template-columns: 1fr; }
+  .fl-museum-card > img { max-height: 12rem; min-height: 0; }
+  .fl-museum-copy { padding: 0 1rem 1.1rem; }
+  .fl-browse-tools { align-items: stretch; flex-direction: column; }
+  .fl-lab-select { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fl-page * { scroll-behavior: auto !important; animation: none !important; transition: none !important; }

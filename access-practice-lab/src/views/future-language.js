@@ -146,12 +146,22 @@ function exploreViewHTML(I, band, state) {
         : ""
     }
 
-    <div class="fl-filter-bar" role="group" aria-label="${I.S("Filter flagship labs", "Filtrar laboratorios")}">
-      <button type="button" class="fl-chip-btn${ui.systemFilter === "all" ? " is-active" : ""}" data-fl-filter="all" aria-pressed="${ui.systemFilter === "all" ? "true" : "false"}">${I.T(`All 6 Flagship Labs (${bandMissions.length})`, `Los 6 laboratorios (${bandMissions.length})`)}</button>
-      ${SYSTEMS.map(
-        (s) =>
-          html`<button type="button" class="fl-chip-btn${ui.systemFilter === s.id ? " is-active" : ""}" data-fl-filter="${s.id}" aria-pressed="${ui.systemFilter === s.id ? "true" : "false"}">${I.T(s.en, s.es)}</button>`,
-      )}
+    <section class="fl-museum-card" aria-labelledby="flMuseumTitle">
+      <img src="${BASE}/pictures/museum/observatory.svg" width="960" height="640" loading="lazy" alt="" />
+      <div class="fl-museum-copy">
+        <p class="fl-kicker">${I.T("A second way to begin", "Otra forma de empezar")}</p>
+        <h2 id="flMuseumTitle">${I.T("Visit the Language Museum", "Visita el Museo del Lenguaje")}</h2>
+        <p>${I.T("Explore four short rooms for clues, sentence building, listening, and word parts. Choose a room when you arrive; your notebook saves on this device.", "Explora cuatro salas breves: pistas, oraciones, escucha y partes de palabras. Elige una al llegar; tu cuaderno se guarda en este dispositivo.")}</p>
+        <a class="fl-primary-btn" href="${BASE}/museum?grades=${BAND_INFO[band]?.picker || band}">${I.T("Choose a museum room", "Elegir una sala")}${icon("arrow-right")}</a>
+      </div>
+    </section>
+
+    <div class="fl-browse-tools">
+      <label for="flLabFilter">${I.T("Browse by learning experience", "Explora por experiencia de aprendizaje")}</label>
+      <select id="flLabFilter" class="fl-lab-select" data-fl-filter-select>
+        <option value="all"${ui.systemFilter === "all" ? " selected" : ""}>${I.T(`All 6 labs · ${bandMissions.length} experiences`, `Los 6 laboratorios · ${bandMissions.length} experiencias`)}</option>
+        ${SYSTEMS.map((s) => html`<option value="${s.id}"${ui.systemFilter === s.id ? " selected" : ""}>${I.T(s.en, s.es)}</option>`)}
+      </select>
     </div>
 
     ${
@@ -758,6 +768,13 @@ export function onInput(e, ctx) {
 }
 
 export function onChange(e, ctx) {
+  const labFilter = e.target.closest?.("[data-fl-filter-select]");
+  if (labFilter) {
+    ui.systemFilter = labFilter.value;
+    ctx.rerender();
+    return;
+  }
+
   const mission = ui.activeMissionId ? missionById(ui.activeMissionId) : null;
   if (!mission) return;
   if (e.target.closest?.("[data-fl-dir-setting]")) {
