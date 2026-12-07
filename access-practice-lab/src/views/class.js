@@ -49,6 +49,7 @@ export function mount(root, ctx) {
   let statuses = new Map(); // assignment id -> this learner's status (src/class/assign-status-ui.js)
   let timer = null;
   let shownKey = ""; // the student key, shown until the learner says they wrote it down
+  let optionsOpen = false; // the folded class options stay open across the 30 s redraws
   const live = (msg) => {
     const node = host.querySelector("[data-cls-live]");
     if (node) node.textContent = msg;
@@ -122,12 +123,12 @@ export function mount(root, ctx) {
   }
 
   function assignmentCards() {
-    const list = info?.assignments || [];
     const link = loadLink();
     const done = new Set(languageSummary({ assignmentIds: assignmentIds() }).assignmentsDone);
+    const list = [...(info?.assignments || [])].sort((a, b) => Number(done.has(a.id)) - Number(done.has(b.id)));
     return el(
       "section",
-      { class: "cls-card", "aria-labelledby": "clsAssignH" },
+      { class: "cls-card cls-assigned", "aria-labelledby": "clsAssignH" },
       el("h2", { id: "clsAssignH" }, S("Assigned practice", "Práctica asignada")),
       list.length
         ? el(
@@ -137,10 +138,11 @@ export function mount(root, ctx) {
               el(
                 "li",
                 {},
-                el("a", { href: a.path }, a.title || a.id),
+                el("a", { class: "cls-title", href: a.path }, a.title || a.id),
                 el("span", { class: "fine" }, ` · ${assignmentBandText(S, a.path)}`),
                 a.due ? el("span", { class: "fine" }, ` · ${S("due", "para el")} ${a.due}`) : null,
                 el("span", { class: done.has(a.id) ? "cls-done" : "cls-todo" }, ` ${done.has(a.id) ? S("Done", "Hecho") : S("To do", "Por hacer")}`),
+                el("a", { class: done.has(a.id) ? "btn cls-go" : "btn btn-primary cls-go", href: a.path, "aria-label": `${done.has(a.id) ? S("Open again", "Abrir otra vez") : S("Start", "Empezar")}: ${a.title || a.id}` }, done.has(a.id) ? S("Open again", "Abrir otra vez") : S("Start", "Empezar")),
                 statuses.has(a.id)
                   ? learnerStatusRow({
                       S,
@@ -262,7 +264,9 @@ export function mount(root, ctx) {
       const prefill = joinCodeFromSearch(location.search);
       const forms = [joinForm(prefill), joinForm(prefill, true)];
       if (params.has("signin")) forms.reverse();
-      host.append(...forms);
+      const [first, second] = forms;
+      const summary = params.has("signin") ? S("New here? Join your class", "¿Eres nuevo? Únete a tu clase") : S("Joined before? Sign back in", "¿Ya te uniste antes? Vuelve a entrar");
+      host.append(first, el("details", { class: "cls-more cls-other" }, el("summary", {}, summary), second));
       return;
     }
     if (shownKey)
@@ -270,23 +274,23 @@ export function mount(root, ctx) {
         el("section", { class: "cls-card cls-key", role: "alert" }, el("h2", {}, S("Write down your student key", "Anota tu clave de estudiante")), el("p", { class: "cls-keybig" }, shownKey), el("p", {}, S("You will not see it again. You need it to rejoin from another device. Your teacher can reset it.", "No la volverás a ver. La necesitas para volver a entrar desde otro dispositivo. Tu maestro o maestra puede restablecerla.")), el("button", { type: "button", class: "btn", onclick: () => { shownKey = ""; draw(); } }, S("I wrote it down", "Ya la anoté"))),
       );
     host.append(
+      assignmentCards(),
       el(
         "section",
         { class: "cls-card" },
         el("h2", {}, link.title || S("Your class", "Tu clase")),
         el("p", {}, `${S("Nickname", "Apodo")}: ${link.alias} · ${S("Class code", "Código de clase")}: ${link.code}`),
         el("p", { "data-cls-sync": true }, statusText(S, status)),
-        el("div", { class: "row-actions" },
+        el("details", { class: "cls-more", open: optionsOpen, ontoggle: (e) => { optionsOpen = e.currentTarget.open; } }, el("summary", {}, S("Class activities and sign out", "Actividades de la clase y salir")), el("div", { class: "row-actions" },
           el("button", { type: "button", class: "btn", onclick: () => sync().push().then(() => sync().pull()) }, S("Sync now", "Sincronizar ahora")),
           el("a", { class: "btn", href: `${BASE}/class/quiz` }, S("Join the live quiz", "Unirse al cuestionario en vivo")),
           el("a", { class: "btn", href: `${BASE}/pairs` }, S("Listening partners", "Parejas para escuchar")),
           el("a", { class: "btn", href: `${BASE}/scenes` }, S("Class scenes", "Escenas de la clase")),
           el("button", { type: "button", class: "btn", "data-cls-signout": true, onclick: () => askSignOut() }, S("Switch student / Sign out on this computer", "Cambiar de estudiante / Salir en esta computadora")),
           el("button", { type: "button", class: "btn ghost", "data-cls-leave": true, onclick: () => askLeave() }, S("Leave class", "Salir de la clase")),
-        ),
+        )),
       ),
       confirmBox,
-      assignmentCards(),
       notesCard(link),
     );
     const fbSlot = el("div");

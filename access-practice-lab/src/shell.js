@@ -6,7 +6,11 @@ import { currentTop, footerHTML, navHTML } from "./nav.js";
 import { installReadPage, readPageButtonHTML } from "./read-page.js";
 import { installShortcuts } from "./shortcuts.js";
 import { installSearch, searchButtonHTML, searchFormHTML } from "./search-chrome.js";
-import { BASE, toHtml, storage } from "./util.js";
+import { BASE, ensureStylesheet, toHtml, storage } from "./util.js";
+import { readAudience, syncAudience } from "./audience.js";
+import { studentChrome } from "./register.js";
+import { resolveRole } from "./platform/role.js";
+import { STORAGE_KEYS, readStorage } from "./platform/services/storageService.js";
 import { sectionBarHTML } from "./wayfinding.js";
 import { mountPlatformControls } from "./platform/shellIntegration.js";
 
@@ -20,6 +24,26 @@ const savedCopy = {
 function text(selector, value) {
   const node = document.querySelector(selector);
   if (node && node.textContent !== value) node.textContent = value;
+}
+/**
+ * A student's header is two places: home (their hub) and their class. The other audience links are hidden by
+ * student-chrome.css and stay one tap away under More.
+ */
+function studentHeader(nav) {
+  const home = nav.querySelector(".top-aud-students");
+  if (!home) return;
+  const label = (en, es) => toHtml(I.T(en, es));
+  home.querySelector("span").innerHTML = label("Home", "Inicio");
+  const mine = home.cloneNode(true);
+  mine.className = "top-link top-aud top-aud-myclass";
+  mine.removeAttribute("data-audience-link");
+  mine.setAttribute("href", `${BASE}/class`);
+  mine.querySelector("span").innerHTML = label("My class", "Mi clase");
+  if (/\/class\/?$/.test(location.pathname)) {
+    mine.setAttribute("aria-current", "page");
+    home.removeAttribute("aria-current");
+  } else mine.removeAttribute("aria-current");
+  home.after(mine);
 }
 /** The site-wide Save / Resume launcher is built by the shared engine in English; relabel it for the chosen language. */
 function updateLauncher() {
@@ -114,7 +138,7 @@ function mountLangBanner(ctx) {
 /** The section bar (src/wayfinding.js) sits between the header notices and the page; empty pages remove it. */
 function mountSectionBar(ctx) {
   let bar = document.getElementById("labSectionBar");
-  const markup = toHtml(sectionBarHTML(ctx, I));
+  const markup = document.body.hasAttribute("data-lab-student") ? "" : toHtml(sectionBarHTML(ctx, I));
   if (!markup.trim()) return bar?.remove();
   if (!bar) {
     bar = document.createElement("nav");
@@ -198,12 +222,19 @@ export function mountShell(ctx) {
   document.documentElement.lang = I.pageLang;
   const nav = document.querySelector(".lab-tools");
   const currentLocation = location.pathname + location.search;
+  syncAudience(ctx.route);
+  // The role the workspace switch shows: an explicit switch, else the hub this device chose, else student.
+  const role = resolveRole(readStorage(STORAGE_KEYS.PREFS).role, readAudience());
+  const student = studentChrome(ctx.route?.view || "home", role);
+  document.body.toggleAttribute("data-lab-student", student);
+  if (student) ensureStylesheet("student-chrome.css");
   const wasOpen = lastLocation === currentLocation && nav?.querySelector("details")?.open;
   lastLocation = currentLocation;
   if (nav) {
     nav.setAttribute("aria-label", T("Lab navigation", "Navegación del laboratorio"));
     nav.innerHTML = toHtml(navHTML(ctx, I));
     nav.querySelector("details").open = Boolean(wasOpen);
+    if (student) studentHeader(nav);
     // Site search: a header button (palette) and a search box at the top of the More menu (results page).
     nav.querySelector(".lab-utilities")?.insertAdjacentHTML("beforebegin", toHtml(searchButtonHTML(I)));
     nav.querySelector(".lab-utilities")?.insertAdjacentHTML("beforebegin", toHtml(readPageButtonHTML(I)));

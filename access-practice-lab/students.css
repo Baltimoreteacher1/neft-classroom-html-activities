@@ -399,3 +399,57 @@ body:has(.stu-page) { background: var(--bg-canvas); }
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ── Calm hub (2026-12-07): teacher work, five choices, picture cards ─────── */
+.stu-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-5); }
+.stu-teacher { display: grid; gap: var(--s-3); padding: var(--s-4) var(--s-5); border: 2px solid var(--brand); border-radius: var(--r-lg); background: var(--surface); }
+.stu-teacher h2 { margin: 0; font-size: 1.2rem; }
+.stu-teacher p { margin: 0; color: var(--ink-2); }
+.stu-teacher.is-code { grid-template-columns: 1fr auto; align-items: center; }
+.stu-code-form { display: flex; gap: var(--s-2); }
+.stu-code-form input { width: 11rem; min-height: 3rem; padding: 0 0.9rem; border: 2px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font: 700 1.15rem/1 var(--font-body, inherit); letter-spacing: 0.08em; text-transform: uppercase; }
+.stu-code-form input::placeholder { letter-spacing: normal; text-transform: none; font-weight: 500; }
+.stu-code-form .btn { min-height: 3rem; }
+.stu-teacher-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.stu-teacher-all { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 44px; font-weight: 700; }
+
+.stu-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+.stu-cards > li { display: flex; }
+.stu-card { display: flex; flex-direction: column; width: 100%; overflow: hidden; border: 2px solid var(--line); border-radius: var(--r-lg); background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease; }
+.stu-card:hover { border-color: var(--brand); box-shadow: var(--shadow-card); transform: translateY(-2px); }
+.stu-card.is-done { background: var(--surface-2); }
+.stu-art { --c: var(--ink-2); display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; background: color-mix(in srgb, var(--c) 12%, var(--surface)); color: var(--c); }
+.stu-art.is-Listening { --c: var(--stu-listening, var(--listening)); }
+.stu-art.is-Reading { --c: var(--stu-reading, var(--reading)); }
+.stu-art.is-Speaking { --c: var(--stu-speaking, var(--speaking)); }
+.stu-art.is-Writing { --c: var(--stu-writing, var(--writing)); }
+.stu-art.is-games { --c: var(--stu-games, var(--accent)); }
+.stu-art.is-photo img, .stu-art.is-scene svg { width: 100%; height: 100%; object-fit: cover; }
+.stu-art.is-emblem img { width: 4.5rem; height: 4.5rem; }
+.stu-art.is-icon .ico { width: 3rem; height: 3rem; }
+.stu-art.is-topic, .stu-art.is-emblem { background: radial-gradient(circle at 50% 55%, var(--surface) 0 2.9rem, transparent 3rem), linear-gradient(160deg, color-mix(in srgb, var(--c) 28%, var(--surface)), color-mix(in srgb, var(--c) 10%, var(--surface))); }
+.stu-art.is-topic > span { font-size: 3.25rem; line-height: 1; }
+.stu-card-body { display: grid; gap: 0.2rem; padding: 0.7rem 0.9rem; }
+.stu-card-body strong { font-size: 1.05rem; line-height: 1.25; }
+.stu-card-meta { color: var(--ink-3); font-size: 0.88rem; font-weight: 600; }
+.stu-card-go { display: flex; align-items: center; justify-content: center; gap: 0.35rem; margin: auto 0.9rem 0.9rem; min-height: 2.75rem; border-radius: var(--radius-md); background: var(--brand); color: var(--on-brand); font-weight: 700; }
+.stu-teacher .stu-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 19rem)); }
+
+.stu-places { display: grid; gap: var(--s-2); }
+.stu-places h4 { margin: 0; color: var(--ink-3); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.stu-places ul { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.stu-places a { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; padding: 0 0.95rem; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 600; text-decoration: none; }
+.stu-places a:hover { border-color: var(--brand); }
+.stu-shelf > .stu-shelf-all { justify-self: center; }
+.stu-smart > .stu-mix-btn { justify-self: center; }
+
+@media (max-width: 40rem) {
+  .stu-teacher.is-code { grid-template-columns: 1fr; }
+  .stu-code-form input { flex: 1; width: auto; min-width: 0; }
+  .stu-teacher { padding: var(--s-3) var(--s-4); }
+  .stu-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+  .stu-teacher .stu-cards { grid-template-columns: 1fr; }
+  .stu-card-body { padding: 0.55rem 0.65rem; }
+  .stu-card-body strong { font-size: 0.95rem; }
+}
+@media (prefers-reduced-motion: reduce) { .stu-card { transition: none; } .stu-card:hover { transform: none; } }

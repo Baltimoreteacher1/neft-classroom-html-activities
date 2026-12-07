@@ -52,6 +52,14 @@ function serve() {
   return new Promise((resolve) => server.listen(0, () => resolve(server)));
 }
 
+// A first visit opens the skill lesson and the writing box waits behind "Got it", as a student meets it.
+async function openAnswers(page) {
+  await page.waitForSelector("[data-note]", { state: "attached" });
+  const ready = page.locator("[data-frame-ready]:visible");
+  if (await ready.count()) await ready.first().click();
+  await page.waitForSelector("[data-note]");
+}
+
 const failures = [];
 const ok = (cond, msg) => {
   if (!cond) failures.push(msg);
@@ -93,6 +101,9 @@ const lab = (p) => `${BASE}/access-practice-lab${p}`;
 const go = async (p) => {
   await page.goto(lab(p), { waitUntil: "networkidle" });
   await page.waitForSelector("#app h1");
+  // A first visit to a skill opens its lesson; the task waits behind "Got it", as a student meets it.
+  const ready = page.locator("[data-frame-ready]:visible");
+  if (await ready.count()) await ready.first().click();
 };
 const brokenImages = () =>
   page.evaluate(() =>
@@ -192,7 +203,7 @@ try {
   await page.locator("#more-ways > summary").click();
   await page.locator("#planOptions summary").click();
   await page.locator(".session-list a").first().click();
-  await page.waitForSelector("[data-note]");
+  await openAnswers(page);
   await page.fill("[data-note]", "A draft I will continue later.");
   await go("/?grades=3-5");
   ok(
@@ -200,7 +211,7 @@ try {
     "planner surfaces saved unfinished writing",
   );
   await page.getByRole("button", { name: "Start today’s mission · 10 min" }).click();
-  await page.waitForSelector("[data-note]");
+  await openAnswers(page);
   ok(
     (await page.inputValue("[data-note]")).includes("draft I will continue"),
     "guided session resumes saved draft",
@@ -276,7 +287,7 @@ try {
   );
   await page.click("[data-clear-filters]");
   await page.getByRole("link", { name: "Start this set" }).click();
-  await page.waitForSelector("[data-note]");
+  await openAnswers(page);
   ok(
     (await page.inputValue("[data-note]")).includes("draft I will continue"),
     "shared set launches its selected activity",

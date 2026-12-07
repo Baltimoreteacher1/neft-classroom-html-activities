@@ -91,6 +91,7 @@ import {
 import { onThermostatClick, thermostatHTML } from "../lang/thermostat.js";
 import { COUNTRIES, stopSlices } from "../journey.js";
 import { esPreviewHTML } from "./es-preview.js";
+import { assignedStripHTML } from "./students-assigned.js";
 import { listLoops, loadIntel, nextStage as loopStage } from "../intel/loop.js";
 import { loopPanelHTML, onLoopClick, onLoopInput, startTextLoop } from "../intel/ui.js";
 import { taskCardHTML } from "../task-steps.js";
@@ -849,13 +850,14 @@ export async function render(ctx) {
   mode = requestedMode === "independent" ? "independent" : "supported";
   earlyActive = early.usesAudioFirst(ctx.prefs, cur.band, a, location.search);
   const downloadMenu = downloadMenuHTML(ctx, "activity", { id: a.id, band: cur.band, domain: cur.domain, level: cur.level });
+  const strip = assignedStripHTML(I, a.id);
   if (earlyActive) {
     const view = early.render(ctx, I, cur, { nav: navHTML() });
     // Teacher tools (Word, PDF, print) follow the child's task: a K-3 learner should meet the picture and the audio first.
     return {
       ...view,
       chrome: "activity",
-      html: html`${view.html}
+      html: html`${strip}${view.html}
         <details class="act-more-tools no-print">
           <summary>${I.T("Teacher tools, print & sheet view", "Herramientas docentes, imprimir y hoja")}</summary>
           <div class="act-more-tools-body">
@@ -884,7 +886,7 @@ export async function render(ctx) {
         [a.title, null],
       ])}
       ${pathwayBannerHTML(ctx)}
-      ${thermostatHTML(ctx, cur.domain)}
+      ${strip}
       <article class="activity d-${cur.domain.toLowerCase()}">
         ${lf.printHead}
         <header class="act-head">
@@ -931,6 +933,7 @@ export async function render(ctx) {
       </article>
       ${lf.printFoot}
       ${cur.record.results[a.id] ? html`<p class="practice-evidence"><strong>${I.T("Practice evidence:", "Evidencia de práctica:")}</strong> ${learnCopy(evidenceLabel(cur.record.results[a.id]))}. ${I.T("This is not a proficiency score.", "Esto no es una calificación del dominio del inglés.")}</p>` : ""}
+      ${thermostatHTML(ctx, cur.domain)}
       ${familyOf(ctx).who === "independent" ? "" : copilotHTML(I, buildCoaching(a, cur.domain, coachData, es))}
         <nav class="act-return" aria-label="${I.S("Return to practice", "Volver a la práctica")}">
           <a class="btn small" href="${BASE}/students?grades=${cur.band}"><span aria-hidden="true">←</span> ${I.T("Students", "Estudiantes")}</a>
@@ -1101,19 +1104,7 @@ function onFrameClick(t, a, ctx) {
     learnOpen.set(key, next);
     Promise.resolve(ctx.rerender({ keepFocus: true })).then(() => goTo(focusModel ? ".lf-learn-model" : "#lf-learn-title"));
   };
-  const go = t.closest("[data-frame-go]");
-  if (go) {
-    const step = go.dataset.frameGo;
-    if (step === "learn") {
-      if (mode === "supported" && curFamily) return (open(true), true);
-    } else goTo(step === "warm" ? (document.querySelector("#lf-goal-h") ? "#lf-goal-h" : ".act-head h1") : step === "try" ? ".answer-zone" : document.querySelector("#lf-reflect") ? "#lf-reflect" : ".answer-zone");
-    if (step === "try") firstAnswerControl()?.focus({ preventScroll: true });
-    return true;
-  }
-  if (t.closest("[data-frame-learn-toggle]")) return (open(document.querySelector("#lf-learn-body")?.hidden !== false), true);
-  if (t.closest("[data-frame-learn-open]")) return (open(true), true);
-  if (t.closest("[data-frame-model]")) return (open(true, { focusModel: true }), true);
-  if (t.closest("[data-frame-ready]")) {
+  const ready = () => {
     markLearnSeen();
     learnOpen.set(key, false);
     Promise.resolve(ctx.rerender({ keepFocus: true })).then(() => {
@@ -1121,7 +1112,21 @@ function onFrameClick(t, a, ctx) {
       firstAnswerControl()?.focus({ preventScroll: true });
     });
     return true;
+  };
+  const go = t.closest("[data-frame-go]");
+  if (go) {
+    const step = go.dataset.frameGo;
+    if (step === "learn") {
+      if (mode === "supported" && curFamily) return (open(true), true);
+    } else if (step === "try" && document.querySelector("#lf-learn-body")?.hidden === false) return ready();
+    else goTo(step === "warm" ? (document.querySelector("#lf-goal-h") ? "#lf-goal-h" : ".act-head h1") : step === "try" ? ".answer-zone" : document.querySelector("#lf-reflect") ? "#lf-reflect" : ".answer-zone");
+    if (step === "try") firstAnswerControl()?.focus({ preventScroll: true });
+    return true;
   }
+  if (t.closest("[data-frame-learn-toggle]")) return (open(document.querySelector("#lf-learn-body")?.hidden !== false), true);
+  if (t.closest("[data-frame-learn-open]")) return (open(true), true);
+  if (t.closest("[data-frame-model]")) return (open(true, { focusModel: true }), true);
+  if (t.closest("[data-frame-ready]")) return ready();
   const helped = t.closest("[data-frame-helped]");
   if (helped) {
     const id = helped.dataset.frameHelped;

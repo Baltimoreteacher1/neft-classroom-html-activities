@@ -114,7 +114,7 @@ export function mountPlatformControls(ctx) {
   let bar = document.getElementById("tlpControlBar");
   const header = document.querySelector(".lab-top");
   if (!header) return;
-  if (CHROME_QUIET_VIEWS.has(ctx?.route?.view)) {
+  if (CHROME_QUIET_VIEWS.has(ctx?.route?.view) || document.body.hasAttribute("data-lab-student")) {
     bar?.remove();
     document.getElementById("tlpStudioSubnav")?.remove();
     return;

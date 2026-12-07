@@ -103,6 +103,7 @@ export async function render(ctx) {
           ${earned ? html`<p class="reward-chip" role="status">+${earned} ${I.T("Passport XP for completing this session", "XP del pasaporte por terminar esta sesión")}</p>` : html`<p class="fine" role="status">${I.T("Today’s session reward was already earned. Your practice is saved.", "Ya ganaste el premio de hoy. Tu práctica está guardada.")}</p>`}
         </div>
       </div>
+      ${(await import("./students-assigned.js")).assignedStripHTML(I)}
       ${await nextStepsHTML(I, ctx, session, practiced)}
       ${transferHTML(I, practiced.at(-1)?.domain, practiced.at(-1)?.activity.title)}
       <details class="done-list">

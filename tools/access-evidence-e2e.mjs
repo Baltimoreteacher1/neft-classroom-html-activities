@@ -84,6 +84,11 @@ page.on(
   "console",
   (m) => m.type() === "error" && !noise.test(m.text()) && problems.push(`console: ${m.text()}`),
 );
+// A first visit opens the skill lesson and the questions wait behind "Got it", as a student meets them.
+const gotIt = async () => {
+  const ready = page.locator("[data-frame-ready]:visible");
+  if (await ready.count()) await ready.first().click();
+};
 const go = async (path) => {
   await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
   await page.waitForFunction(
@@ -128,7 +133,8 @@ const NO_LEVEL_OR_SCORE =
 const RECORD = "accessPracticeLab:v1:Reading:A";
 await go(`${BASE}/Reading/A/read-main-idea?grades=6-8`);
 // #app shows text before the activity mounts; under load the count ran before the chips existed.
-await page.waitForSelector(".sure-row [data-sure]", { timeout: 15000 }).catch(() => {});
+await page.waitForSelector(".sure-row [data-sure]", { state: "attached", timeout: 15000 }).catch(() => {});
+await gotIt();
 ok(
   (await page.locator(".sure-row [data-sure]").count()) === 3,
   "three optional confidence chips sit before Check",

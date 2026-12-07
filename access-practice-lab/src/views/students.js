@@ -1,7 +1,7 @@
-// Student Hub (/students): the seamless, all-grade (K–8) student front door.
-//   1. Choose your grade (K, 1, 2–3, 4–5, 6–8) — always switchable in one tap at the top.
-//   2. Pick one of 5 big choices: Listening, Reading, Speaking, Writing, or Games (plus a 1-tap Quick Mix).
-//   3. Immediately pick any activity or game in that domain right below — zero extra gating hoops.
+// Student Hub (/students): the one screen a K–8 student needs, in this order:
+//   1. Work from the teacher (or one box for the class code), see students-assigned.js.
+//   2. Five big choices: Listening, Reading, Speaking, Writing, Games. Picture cards open right below.
+//   3. Everything else, folded under "More".
 // Every state lives in the URL (?pick=&grades=&skill=&support=), so browser Back always works.
 import { keepInView } from "../keep-in-view.js";
 import { rememberAudience } from "../audience.js";
@@ -19,16 +19,11 @@ import { loadRecord, needsReview } from "../store.js";
 import { BASE, CORE_DOMAINS, DOMAIN_META, TIERS, ensureStylesheet, esc, html, icon, raw } from "../util.js";
 import { continueTarget, recentRoom } from "./home-start.js";
 import {
-  backHTML,
-  crumbsFor,
   doorHTML,
   doors,
   gradePickerHTML,
   gradeSwitcherHTML,
   hubUrl,
-  previewHTML,
-  stepFor,
-  stepsHTML,
 } from "./students-nav.js";
 
 export { doors };
@@ -271,41 +266,81 @@ const CHOICE_META = {
   games: { icon: "play", early: ["Games", "Juegos"], label: ["Games", "Juegos"], line: ["Play and practice", "Juega y practica"] },
 };
 
-/** One activity card inside the immediate domain/games shelf. */
-function shelfCardHTML(I, item, { tone = "" } = {}) {
-  return html`<li class="stu-act-item">
-    <a class="stu-act-card${tone ? ` is-${tone}` : ""}" href="${item.href}" data-student-activity="${item.id}">
-      <span class="stu-act-ico" aria-hidden="true">${icon(item.icon || "play")}</span>
-      <span class="stu-act-text">
-        <strong>${I.T(item.name[0], item.name[1])}</strong>
-        <span>${I.T(item.line[0], item.line[1])}</span>
+/** One picture card: an activity or a game. `attr` names the data hook for its kind. */
+function cardHTML(I, { href, art, title, meta, done = false, attr }) {
+  return html`<li>
+    <a class="stu-card${done ? " is-done" : ""}" href="${href}" ${raw(attr)}>
+      ${art}
+      <span class="stu-card-body">
+        <strong>${title}</strong>
+        <span class="stu-card-meta">${done ? html`<span class="stu-done-badge">✓ ${I.T("Done", "Hecho")}</span>` : meta}</span>
       </span>
-      <span class="stu-act-go" aria-hidden="true">${icon("arrow-right")}</span>
     </a>
   </li>`;
 }
 
-/** The immediate activity shelf below the 5 big choices (Listening, Reading, Speaking, Writing, Games). */
-function shelfHTML(I, { pick, band, skill, support, pool }) {
+/** Other places for the same skill, as one quiet row of links under the cards. */
+function placesHTML(I, label, places) {
+  if (!places.length) return "";
+  return html`<div class="stu-places">
+    <h4>${label}</h4>
+    <ul role="list">
+      ${places.map(
+        (p) => html`<li><a href="${p.href}" data-student-activity="${p.id}">${icon(p.icon || "arrow-right")}<span>${I.T(p.name[0], p.name[1])}</span></a></li>`,
+      )}
+    </ul>
+  </div>`;
+}
+
+const TYPE_LABEL = {
+  multipleChoice: ["Choose", "Elige"],
+  multiSelect: ["Choose all", "Elige todas"],
+  sort: ["Sort", "Clasifica"],
+  order: ["Put in order", "Ordena"],
+  cloze: ["Fill in", "Completa"],
+  hotText: ["Find clues", "Busca pistas"],
+  constructed: ["Speak or write", "Habla o escribe"],
+};
+const SHELF_SIZE = 6;
+
+async function gamesShelfHTML(I, { band }) {
+  const places = gamesFor(band);
+  const art = await import("./students-art.js");
+  const early = isEarlyBand(band);
+  const games = early ? [] : await art.playableGames(band, SHELF_SIZE);
+  const cards = early
+    ? places.map((g) =>
+        cardHTML(I, {
+          href: g.href,
+          art: art.iconCover("games", g.icon),
+          title: I.T(g.name[0], g.name[1]),
+          meta: I.T(g.line[0], g.line[1]),
+          attr: `data-student-activity="${g.id}"`,
+        }),
+      )
+    : games.map((g) =>
+        cardHTML(I, {
+          href: g.href,
+          art: g.art,
+          title: I.T(g.name[0], g.name[1]),
+          meta: I.T(`About ${g.minutes} min`, `Unos ${g.minutes} min`),
+          attr: `data-student-activity="${g.id}"`,
+        }),
+      );
+  return html`<div class="stu-shelf is-games" id="stuShelf" tabindex="-1">
+    <div class="stu-shelf-head">
+      <h3>${I.T("Pick a game", "Elige un juego")}</h3>
+      <a class="btn stu-shelf-all" href="${BASE}/${early ? "explore/play" : "games"}?grades=${band}">${I.T("All games", "Todos los juegos")} ${icon("arrow-right")}</a>
+    </div>
+    <ul class="stu-cards" role="list">${cards}</ul>
+    ${early ? "" : placesHTML(I, I.T("Story worlds and puzzles", "Mundos de cuentos y acertijos"), places.filter((p) => p.id !== "games"))}
+  </div>`;
+}
+
+/** The picture cards below the five choices. */
+async function shelfHTML(I, { pick, band, skill, support, pool }) {
   if (!skill) return "";
-  if (skill === "games") {
-    const games = gamesFor(band);
-    return html`<div class="stu-shelf is-games" id="stuShelf" tabindex="-1">
-      <div class="stu-shelf-head">
-        <div class="stu-shelf-title">
-          <span class="stu-shelf-ico" aria-hidden="true">${icon("play")}</span>
-          <div>
-            <h3>${I.T("Pick a game to play", "Elige un juego para jugar")}</h3>
-            <p>${I.T("Tap any game to start right away.", "Toca cualquier juego para empezar al instante.")}</p>
-          </div>
-        </div>
-        <a class="btn stu-shelf-all" href="${BASE}/explore/play?grades=${band}">${I.T("All games", "Todos los juegos")} ${icon("arrow-right")}</a>
-      </div>
-      <ul class="stu-act-grid" role="list">
-        ${games.map((g) => shelfCardHTML(I, g, { tone: "games" }))}
-      </ul>
-    </div>`;
-  }
+  if (skill === "games") return gamesShelfHTML(I, { band });
 
   const activeLevel = support || pool.level || "A";
   const domainRows = pool.atLevel.filter((r) => r.domain === skill && r.type !== "worksheet");
@@ -313,117 +348,58 @@ function shelfHTML(I, { pick, band, skill, support, pool }) {
     ...domainRows.filter((r) => !pool.isDone(r)),
     ...domainRows.filter((r) => pool.isDone(r)),
   ];
-  const quickSet = pickSet(pool.atLevel, pool.isDone, { domain: skill });
-  const quickTitle = I.S(
-    `Quick practice · ${DOMAIN_META[skill].name}`,
-    `Práctica rápida · ${DOMAIN_META[skill].es}`,
+  const { activityCover } = await import("./students-art.js");
+  const shown = await Promise.all(
+    ordered.slice(0, SHELF_SIZE).map(async (r) => ({ ...r, art: await activityCover(r) })),
   );
-  const studios = domainActivitiesFor(skill, band);
   const meta = CHOICE_META[skill];
 
   return html`<div class="stu-shelf is-${skill}" id="stuShelf" tabindex="-1">
     <div class="stu-shelf-head">
-      <div class="stu-shelf-title">
-        <span class="stu-shelf-ico" aria-hidden="true">${icon(meta.icon)}</span>
-        <div>
-          <h3>${I.T(`${meta.label[0]} activities`, `Actividades de ${meta.label[1]}`)}</h3>
-          <p>${I.T("Tap any activity below to start.", "Toca cualquier actividad abajo para empezar.")}</p>
-        </div>
-      </div>
+      <h3>${I.T(`Pick a ${meta.label[0].toLowerCase()} activity`, `Elige una actividad para ${meta.label[1].toLowerCase()}`)}</h3>
       ${
-        quickSet.length
-          ? html`<a
-              class="btn btn-primary stu-start"
-              ${jumpSetAttrs(band, quickSet, quickTitle)}
-              data-student-start
-              >${icon("play")} ${I.T(`Quick ${quickSet.length}-activity set`, `Práctica rápida (${quickSet.length})`)}</a
-            >`
+        pool.levels.length > 1
+          ? html`<div class="stu-support-bar" role="group" aria-label="${I.S("How much help?", "¿Cuánta ayuda?")}">
+              ${pool.levels.map(
+                (l) => html`<a
+                  class="stu-support-pill"
+                  href="${hubUrl(pick, band, { skill, support: l })}"
+                  aria-current="${l === activeLevel ? "true" : "false"}"
+                  data-student-support="${l}"
+                  title="${I.S(TIERS[l].name, TIERS[l].es)}"
+                  >${I.T(...SUPPORT_LABEL[l])}</a
+                >`,
+              )}
+            </div>`
           : ""
       }
     </div>
-
+    <ul class="stu-cards" role="list">
+      ${shown.map((r) =>
+        cardHTML(I, {
+          href: `${BASE}/${skill}/${activeLevel}/${r.id}?grades=${band}`,
+          art: r.art,
+          title: html`<span lang="en">${r.title || r.id}</span>`,
+          meta: html`${TYPE_LABEL[r.type] ? html`${I.T(...TYPE_LABEL[r.type])} · ` : ""}${Number(r.minutes) || 5} min`,
+          done: pool.isDone(r),
+          attr: `data-student-practice-item="${r.id}"`,
+        }),
+      )}
+    </ul>
     ${
-      pool.levels.length > 1
-        ? html`<div class="stu-support-bar" role="group" aria-label="${I.S("How much help?", "¿Cuánta ayuda?")}">
-            <span class="stu-support-label">${I.T("Help level:", "Nivel de ayuda:")}</span>
-            ${pool.levels.map(
-              (l) => html`<a
-                class="stu-support-pill"
-                href="${hubUrl(pick, band, { skill, support: l })}"
-                aria-current="${l === activeLevel ? "true" : "false"}"
-                data-student-support="${l}"
-                title="${I.S(TIERS[l].name, TIERS[l].es)}"
-                >${I.T(...SUPPORT_LABEL[l])}</a
-              >`,
-            )}
-          </div>`
+      ordered.length > SHELF_SIZE
+        ? html`<a class="btn stu-shelf-all" href="${BASE}/${skill}/${activeLevel}?grades=${band}">${I.T(`See all ${ordered.length}`, `Ver las ${ordered.length}`)} ${icon("arrow-right")}</a>`
         : ""
     }
-
-    ${
-      ordered.length
-        ? html`<div class="stu-shelf-group">
-            <div class="stu-shelf-subhead">
-              <h4>${I.T("Practice activities", "Actividades de práctica")}</h4>
-              <a class="stu-shelf-more" href="${BASE}/${skill}/${activeLevel}?grades=${band}"
-                >${I.T(`See all (${ordered.length})`, `Ver todas (${ordered.length})`)} ${icon("arrow-right")}</a
-              >
-            </div>
-            <ul class="stu-practice-list" role="list">
-              ${ordered.slice(0, 6).map((r) => {
-                const done = pool.isDone(r);
-                const mins = Number(r.minutes) || 5;
-                return html`<li>
-                  <a
-                    class="stu-practice-card${done ? " is-done" : ""}"
-                    href="${BASE}/${skill}/${activeLevel}/${r.id}?grades=${band}"
-                    data-student-practice-item="${r.id}"
-                  >
-                    <span class="stu-practice-title" lang="en">${r.title || r.id}</span>
-                    <span class="stu-practice-meta">
-                      ${done ? html`<span class="stu-done-badge">✓ ${I.T("Done", "Hecho")}</span>` : html`<span>${I.T(`~${mins} min`, `~${mins} min`)}</span>`}
-                      ${icon("arrow-right")}
-                    </span>
-                  </a>
-                </li>`;
-              })}
-            </ul>
-          </div>`
-        : ""
-    }
-
-    ${
-      studios.length
-        ? html`<div class="stu-shelf-group">
-            <div class="stu-shelf-subhead">
-              <h4>${I.T("Studios & tools", "Estudios y herramientas")}</h4>
-            </div>
-            <ul class="stu-act-grid" role="list">
-              ${studios.map((s) => shelfCardHTML(I, s, { tone: skill }))}
-            </ul>
-          </div>`
-        : ""
-    }
+    ${placesHTML(I, I.T("Studios", "Estudios"), domainActivitiesFor(skill, band))}
   </div>`;
 }
 
 /** The main 5-choice stage: Listening, Reading, Speaking, Writing, and Games, plus the immediate shelf below. */
-function pickerStageHTML(I, { pick, band, skill, support, pool, quick }) {
+function pickerStageHTML(I, { pick, band, skill, support, shelf, quick }) {
   const early = isEarlyBand(band);
   return html`<section class="stu-smart" id="stuSmart" aria-labelledby="stuSmartTitle">
-    <div class="stu-smart-head">
-      <h2 id="stuSmartTitle">${I.T("Choose a domain or play a game", "Elige una destreza o juega un juego")}</h2>
-      ${
-        quick.length
-          ? html`<a
-              class="btn stu-mix-btn"
-              ${jumpSetAttrs(band, quick, I.S("Quick practice · all four skills", "Práctica rápida · las cuatro destrezas"))}
-              data-student-quick
-              >${icon("sparkle")} ${I.T("Quick 5-activity mix", "Mezcla rápida de 5")}</a
-            >`
-          : ""
-      }
-    </div>
+    <h2 id="stuSmartTitle" class="visually-hidden">${I.S("Pick a skill or a game", "Elige una destreza o un juego")}</h2>
     <div class="stu-choices" role="group" aria-labelledby="stuSmartTitle">
       ${CHOICES.map((id) => {
         const m = CHOICE_META[id];
@@ -457,7 +433,17 @@ function pickerStageHTML(I, { pick, band, skill, support, pool, quick }) {
         </div>`;
       })}
     </div>
-    ${shelfHTML(I, { pick, band, skill, support, pool })}
+    ${shelf}
+    ${
+      !skill && quick.length
+        ? html`<a
+            class="btn stu-mix-btn"
+            ${jumpSetAttrs(band, quick, I.S("Quick practice · all four skills", "Práctica rápida · las cuatro destrezas"))}
+            data-student-quick
+            >${icon("sparkle")} ${I.T("Surprise me: 5 quick activities", "Sorpréndeme: 5 actividades rápidas")}</a
+          >`
+        : ""
+    }
   </section>`;
 }
 
@@ -474,13 +460,11 @@ export async function render(ctx) {
   if (fromUrl && fromUrl !== ctx.prefs.gradePick) ctx.setPrefs({ gradePick: fromUrl });
   const band = pick ? resolvePick(pick, ctx.bands).band : "";
   const skill = CHOICES.includes(route.skill) ? route.skill : "";
-  const gradeName = GRADE_PICKS.find((p) => p.id === pick)?.name || ["", ""];
-  const head = html`<header class="stu-head">
-    <h1 id="stuTitle" tabindex="-1">
-      ${band ? I.T("What do you want to do?", "¿Qué quieres hacer?") : I.T("What do you want to do today?", "¿Qué quieres hacer hoy?")}
-    </h1>
-    ${band ? "" : html`<p class="lead">${I.T("Choose your grade to begin. You can switch anytime.", "Elige tu grado para empezar. Puedes cambiarlo cuando quieras.")}</p>`}
-  </header>`;
+  const head = html`<h1 id="stuTitle" tabindex="-1">
+    ${band ? I.T("What do you want to do?", "¿Qué quieres hacer?") : I.T("What grade are you in?", "¿En qué grado estás?")}
+  </h1>`;
+  const { assignedHTML } = await import("./students-assigned.js");
+  const assigned = html`<div data-student-assigned>${await assignedHTML(I)}</div>`;
   const title = I.S(
     "Students: what do you want to do today?",
     "Estudiantes: ¿qué quieres hacer hoy?",
@@ -489,11 +473,9 @@ export async function render(ctx) {
     return {
       title,
       html: html`<article class="stu-page" aria-labelledby="stuTitle">
-        ${crumbsFor(I, { pick, band, gradeName })}
-        ${stepsHTML(I, 1)}
-        ${head}
+        <header class="stu-head">${head}</header>
         ${gradePickerHTML(I, pick)}
-        ${previewHTML(I)}
+        ${assigned}
       </article>`,
     };
 
@@ -511,10 +493,7 @@ export async function render(ctx) {
     const result = loadRecord(item.band, item.domain, item.level).results?.[item.activity.id];
     return result?.date && Date.parse(result.date) >= Date.parse(last.started) && !needsReview(result);
   });
-  const step = stepFor({ band, skill });
-  const skillLabel = skill
-    ? I.S(CHOICE_META[skill].label[0], CHOICE_META[skill].label[1])
-    : "";
+  const shelf = await shelfHTML(I, { pick, band, skill, support, pool });
   await weekStyles;
 
   const continueBar = resume
@@ -529,25 +508,20 @@ export async function render(ctx) {
   return {
     title,
     html: html`<article class="stu-page${isEarlyBand(band) ? " is-early" : ""}" aria-labelledby="stuTitle">
-      ${crumbsFor(I, { pick, band, gradeName, skill, skillLabel })}
-      <div class="stu-top">
-        ${stepsHTML(I, step)}
+      <header class="stu-head">
+        ${head}
         ${gradeSwitcherHTML(I, pick, skill)}
-      </div>
-      ${head}
-      ${backHTML(I, { pick, band, skill })}
+      </header>
+      ${assigned}
       ${continueBar}
-      ${pickerStageHTML(I, { pick, band, skill, support, pool, quick })}
+      ${pickerStageHTML(I, { pick, band, skill, support, shelf, quick })}
       ${lastItem ? transferHTML(I, lastItem.domain, lastItem.activity.title) : ""}
-      <section class="stu-library" aria-labelledby="stuLibraryTitle">
-        <h2 id="stuLibraryTitle">${I.T("More ways to learn", "Más formas de aprender")}</h2>
-        <ul class="stu-doors" role="list">
-          ${[...doors(band), FIND_DOOR(band)].map((d) => doorHTML(I, d))}
-        </ul>
-      </section>
       <details class="stu-more">
-        <summary id="stuMoreTitle">${I.T("Classes, My week & more", "Mis clases, mi semana y más")}</summary>
+        <summary id="stuMoreTitle">${I.T("More: stories, books, my progress", "Más: cuentos, libros, mi progreso")}</summary>
         <div class="stu-more-body">
+          <ul class="stu-doors" role="list">
+            ${[...doors(band), FIND_DOOR(band)].map((d) => doorHTML(I, d))}
+          </ul>
           ${
             !isEarlyBand(band)
               ? html`<section class="sub-row" aria-labelledby="stuClassesTitle">
@@ -567,6 +541,8 @@ export async function render(ctx) {
 
 /** When a domain or Games is selected, smoothly bring the inline Activity Shelf into view. */
 export function mount(root, ctx) {
+  const host = root.querySelector("[data-student-assigned]");
+  import("./students-assigned.js").then((m) => m.mountAssigned(host, ctx)).catch(() => {});
   const r = ctx.route || {};
   if (!r.skill) return;
   const shelf = root.querySelector("#stuShelf");

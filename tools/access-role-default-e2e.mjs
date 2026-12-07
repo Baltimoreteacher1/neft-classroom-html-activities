@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* The Teacher | Student | Family View switch, driven the way each visitor meets it (docs/language-page/award-panel-audit
  * E7). Fresh browser contexts, ten pages that show the switch:
- *   - nobody has chosen anything          -> Student is pressed on every page
+ *   - nobody has chosen anything          -> the role is student and student pages show no switch
  *   - the Teacher door was used           -> Teacher is pressed
  *   - the switch was pressed to Family    -> Family stays pressed, whatever door was used
  * Serves the source tree. No Chromium: SKIP locally, FAIL in CI. */
@@ -59,8 +59,9 @@ async function pressed(seed, route) {
 const AUDIENCE = "accessPracticeLab:v1:audience";
 for (const route of ROUTES) {
   const none = await pressed({}, route);
-  if (none.pressed.join() !== "student" || none.attr !== "student")
-    fail(`/${route}: nobody chose anything but the switch shows ${JSON.stringify(none)}`);
+  // Student pages carry no workspace switch (Joel, 2026-12-07: student pages were too busy); the role is student.
+  if (none.pressed.length || none.attr !== "student")
+    fail(`/${route}: nobody chose anything, so no switch and a student role, got ${JSON.stringify(none)}`);
 }
 for (const route of ROUTES.slice(0, 3)) {
   const door = await pressed({ [AUDIENCE]: "teacher" }, route);

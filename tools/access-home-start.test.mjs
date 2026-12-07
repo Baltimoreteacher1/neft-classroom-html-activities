@@ -40,12 +40,15 @@ test("student start joins practice, adventures and studios, with a saved-work tr
   const ctx = ctxFor("3-5", "en", { gradePick: "4-5" });
   ctx.route = { view: "students", grades: "3-5", pick: "4-5" };
   const page = dom((await students.render(ctx)).html);
+  // Calm hub (Joel, 2026-12-07: "pages are overall too busy"): teacher work, then the five choices, then More.
+  const teacher = page.querySelector("[data-student-assigned]");
   const smart = page.querySelector("#stuSmart");
-  const library = page.querySelector("#stuLibraryTitle");
-  assert.ok(
-    smart && library && smart.compareDocumentPosition(library) & 4,
-    "skill chooser comes before the library",
-  );
+  const more = page.querySelector("details.stu-more");
+  assert.ok(teacher && smart && teacher.compareDocumentPosition(smart) & 4, "teacher work comes first");
+  assert.ok(more && smart.compareDocumentPosition(more) & 4, "everything else comes after the five choices");
+  const code = teacher.querySelector("form");
+  assert.equal(code.getAttribute("action"), "/access-practice-lab/class");
+  assert.ok(code.querySelector('input[name="join"][required]'), "one box for the class code");
   assert.equal(
     page.querySelector('[data-student-place="adventures"]').getAttribute("href"),
     "/language-adventures/",
@@ -55,24 +58,14 @@ test("student start joins practice, adventures and studios, with a saved-work tr
     "/studios/language",
   );
   assert.equal(page.querySelectorAll("[data-student-place]").length, 2);
-  assert.equal(page.querySelectorAll(".stu-steps li").length, 3, "three steps: Grade, Pick, Start");
-  assert.equal(
-    page.querySelector(".stu-steps .is-current").textContent.replace(/\s+/g, " ").trim(),
-    "2 Pick",
-  );
-  assert.ok(page.querySelector("[data-student-back]"), "Back to the grade step");
-  assert.ok(page.querySelector(".crumbs"), "breadcrumb");
-  assert.ok(page.querySelectorAll(".stu-door").length >= 5, "doors");
+  assert.equal(page.querySelector(".stu-steps, .crumbs"), null, "no step bar or breadcrumb above the choices");
+  assert.ok(more.querySelectorAll(".stu-door").length >= 5, "doors wait inside More");
   assert.ok(page.querySelector("[data-student-quick]"), "one prominent Start practicing");
   const chooser = dom(
     (await students.render({ ...ctx, route: { view: "students", pick: "choose" } })).html,
   );
   assert.equal(chooser.querySelectorAll("[data-student-grade]").length, 5);
-  assert.ok(chooser.querySelector(".stu-preview"), "the grade step shows what is inside");
-  assert.equal(
-    chooser.querySelector(".stu-steps .is-current").textContent.replace(/\s+/g, " ").trim(),
-    "1 Grade",
-  );
+  assert.ok(chooser.querySelector('input[name="join"]'), "a student with a class code can skip the grade step");
   assert.equal(students.transferStep("Reading").href, "/language-adventures/");
   assert.equal(students.transferStep("Writing").href, "/studios/language");
   const I = makeI18n("es", "es");

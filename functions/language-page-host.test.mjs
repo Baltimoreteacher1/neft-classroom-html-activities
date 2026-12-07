@@ -586,4 +586,21 @@ await t("dotted Math Literacy skill ids reach the app shell while real assets by
   assert.equal(calls.pop(), "/access-practice-lab/src/main.js");
 });
 
+await t("short student addresses open the student pages on the lab host", () => {
+  const to = (path) => at(`https://thelanguagepage.com${path}`);
+  const lab = "https://thelanguagepage.com/access-practice-lab";
+  assert.equal(to("/students").location, `${lab}/students`);
+  assert.equal(to("/Students/").location, `${lab}/students`);
+  assert.equal(to("/student").location, `${lab}/students`);
+  assert.equal(to("/class?join=ABC234").location, `${lab}/class?join=ABC234`);
+  assert.equal(to("/join").location, `${lab}/class`);
+  assert.equal(to("/join/abc234").location, `${lab}/class?join=ABC234`);
+  assert.equal(to("/play").location, `${lab}/games`);
+  for (const path of ["/students", "/join/abc234"]) assert.equal(to(path).status, 302);
+  // Anything else still goes to the main site.
+  assert.match(to("/games").location, /^https:\/\/eduwonderlab\.com\/games/);
+  assert.match(to("/join/too-long-code").location, /^https:\/\/eduwonderlab\.com/);
+});
+
 console.log(`language-page-host: ${passed} checks passed.`);
+

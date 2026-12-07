@@ -75,6 +75,7 @@ export function nextStepModel(assignments, done = [], now = Date.now()) {
     doneCount,
     remaining: todo.length,
     next: todo[0] || null,
+    todo,
     overdue: Boolean(todo[0]?.due && todo[0].due < today),
     allDone: open.length > 0 && todo.length === 0,
   };

@@ -236,6 +236,25 @@ const servesOnLabHost = (pathname) => {
  *   { kind: "robots" } | { kind: "sitemap" } generated per host (the static files name eduwonderlab.com)
  *   { kind: "serve" }                        fall through to the lab
  */
+// Addresses a teacher can say out loud or write on the board. Each one was a 404 on eduwonderlab.com before it was
+// claimed here. /join/ABC234 carries the class code into the join box.
+const STUDENT_SHORT = Object.freeze({
+  "/students": "students",
+  "/student": "students",
+  "/class": "class",
+  "/join": "class",
+  "/play": "games",
+});
+
+function studentShortcut(url) {
+  const path = url.pathname.replace(/\/$/, "").toLowerCase();
+  const code = /^\/join\/([a-z0-9]{6})$/.exec(path)?.[1];
+  const view = code ? "class" : STUDENT_SHORT[path];
+  if (!view) return null;
+  const search = code ? `?join=${code.toUpperCase()}` : url.search;
+  return { kind: "redirect", status: 302, location: `${url.origin}${LAB_BASE}/${view}${search}` };
+}
+
 export function languagePageRoute(url) {
   if (!isLanguagePageHost(url.hostname)) return null;
   // www and the apex are one site: a stored sign-in or bookmark must not split across them.
@@ -248,6 +267,8 @@ export function languagePageRoute(url) {
   if (url.pathname === "/sitemap.xml") return { kind: "sitemap" };
   // Joel, 2026-12-02: the lab opens directly at "/" on thelanguagepage.com without redirecting to /access-practice-lab/.
   if (url.pathname === "/") return { kind: "serve" };
+  const shortcut = studentShortcut(url);
+  if (shortcut) return shortcut;
   if (url.pathname === "/access-prep" || url.pathname === "/access-prep/")
     return {
       kind: "redirect",
