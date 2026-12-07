@@ -1133,6 +1133,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/curriculum/family-connections/explainers/",
+    title: "Math explained for families · Matemáticas explicadas para familias",
+    category: "Activity",
+    unit: null,
+  },
+  {
     path: "/curriculum/family-connections/math-night/",
     title: "Family Math Night Kit",
     category: "Activity",
@@ -2599,6 +2605,12 @@ export const ACTIVITIES = [
   {
     path: "/math/fluency-lab/family/",
     title: "Family Math",
+    category: "Math Tool",
+    unit: null,
+  },
+  {
+    path: "/math/fluency-lab/manipulatives/",
+    title: "Hands-on Math Models | EduWonderLab Math Fluency Lab",
     category: "Math Tool",
     unit: null,
   },
@@ -5195,6 +5207,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/curriculum/expression-lab/",
+    title: "Expression & Equation Lab",
+    category: "Hub",
+    unit: null,
+  },
+  {
     path: "/curriculum/extra-help/",
     title: "Extra Help — Reveal Math Unit & Lesson Index",
     category: "Hub",
@@ -6168,6 +6186,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/models/",
+    title: "Class Model",
+    category: "Tool",
+    unit: null,
+  },
+  {
     path: "/neft-data-studio/",
     title: "Data Studio Master — Neft Teacher Professional Analytics · Neft Data Studio",
     category: "Tool",
@@ -6386,6 +6410,12 @@ export const ACTIVITIES = [
   {
     path: "/teacher-tools/misconception-heatmap/",
     title: "Misconception Heatmap",
+    category: "Tool",
+    unit: null,
+  },
+  {
+    path: "/teacher-tools/model-builder/",
+    title: "Visual Model Builder",
     category: "Tool",
     unit: null,
   },
