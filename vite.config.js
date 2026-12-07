@@ -557,6 +557,8 @@ export default defineConfig({
           "engine/core/instructional-intelligence.js",
         ),
         "published-qr-mini": resolve(__dirname, "engine/core/qr-mini.js"),
+        // The algebra checker, imported by Family Math Studio (and other pages) at its source path.
+        "published-algebra": resolve(__dirname, "engine/core/algebra/index.js"),
         // Curriculum's foldable net is shared by the copied Fluency Lab app.
         // Publish this component at its source path while keeping engine/ out
         // of the static copy; Rollup bundles its localization dependency too.
@@ -592,6 +594,9 @@ export default defineConfig({
           }
           if (chunk.name === "published-qr-mini") {
             return "engine/core/qr-mini.js";
+          }
+          if (chunk.name === "published-algebra") {
+            return "engine/core/algebra/index.js";
           }
           if (chunk.name === "published-net-folder") {
             return "engine/components/net-folder.js";
