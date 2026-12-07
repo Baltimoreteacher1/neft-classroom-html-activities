@@ -1,0 +1,536 @@
+/* Hands-on Math Models. Same palette and tokens as MathSense (atelier.css --at-*: navy, teal, off-white, amber).
+   Solid teal pieces and amber striped pieces differ by pattern as well as colour; a picked place gets a dashed
+   outline and a written "Picked:" line, so nothing depends on colour alone. */
+:root {
+  --mp-navy: #17324d;
+  --mp-teal: #1fa6a2;
+  --mp-teal-ink: var(--at-teal-ink, #066a73);
+  --mp-teal-tint: #cdeeed;
+  --mp-amber: #f2c15b;
+  --mp-amber-ink: #7a5300;
+  --mp-paper: #f7f4ec;
+  --mp-ink: var(--at-ink, #24323f);
+  --mp-soft: var(--at-ink-soft, #4a5568);
+  --mp-rule: var(--at-rule-strong, #8a7f6c);
+  --mp-card: var(--at-surface, #fdfbf5);
+  --mp-focus: var(--at-focus, #2563c9);
+  --mp-ok: var(--at-success, #1b6e47);
+  --mp-warn: var(--at-warn, #9a4b0b);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--mp-paper);
+  color: var(--mp-ink);
+  font: 400 1rem/1.5 var(--at-ui, system-ui, sans-serif);
+}
+.mp-sr,
+.mp-skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.mp-skip:focus {
+  position: fixed;
+  inset: 8px auto auto 8px;
+  z-index: 10;
+  padding: 12px 16px;
+  background: var(--mp-navy);
+  color: #fff;
+}
+.mp-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 8px 16px;
+  background: var(--mp-navy);
+  color: #fff;
+}
+.mp-header a {
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.mp-header strong {
+  font-family: var(--at-display, Georgia, serif);
+  font-size: 1.2rem;
+  margin-inline-end: auto;
+}
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 16px 64px;
+}
+section {
+  margin-block: 24px;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--at-display, Georgia, serif);
+  color: var(--mp-navy);
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+h1 {
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+}
+.mp-eyebrow {
+  margin: 0;
+  color: var(--mp-teal-ink);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.85rem;
+}
+.mp-lede {
+  max-width: 62ch;
+  font-size: 1.1rem;
+}
+.mp-help {
+  color: var(--mp-soft);
+  margin: 4px 0 8px;
+}
+.mp-error {
+  color: var(--mp-warn);
+  font-weight: 700;
+}
+:focus-visible {
+  outline: 3px solid var(--mp-focus);
+  outline-offset: 2px;
+}
+.mp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mp-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid var(--mp-navy);
+  border-radius: 999px;
+  color: var(--mp-navy);
+  text-decoration: none;
+  font-weight: 700;
+}
+.mp-tabs a[aria-current="page"] {
+  background: var(--mp-navy);
+  color: #fff;
+}
+.mp-tabs a[hidden] {
+  display: none;
+}
+.mp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 8px;
+}
+.mp-btn,
+.mp-chip,
+.mp-item {
+  min-height: 44px;
+  min-width: 44px;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 10px;
+}
+.mp-btn {
+  padding: 8px 16px;
+  border: 2px solid var(--mp-navy);
+  background: var(--mp-navy);
+  color: #fff;
+  font-weight: 700;
+}
+.mp-btn-quiet {
+  background: var(--mp-card);
+  color: var(--mp-navy);
+}
+.mp-header .mp-btn-quiet {
+  border-color: #fff;
+}
+.mp-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.mp-chip {
+  padding: 6px 14px;
+  border: 2px solid var(--mp-rule);
+  background: var(--mp-card);
+  color: var(--mp-ink);
+}
+.mp-chip[aria-pressed="true"] {
+  border-color: var(--mp-navy);
+  background: var(--mp-navy);
+  color: #fff;
+}
+.mp-chip[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+.mp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 8px;
+}
+.mp-item {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 14px;
+  text-align: start;
+  border: 2px solid var(--mp-rule);
+  background: var(--mp-card);
+  color: var(--mp-ink);
+}
+.mp-item[aria-current="true"] {
+  border: 3px solid var(--mp-teal-ink);
+  background: var(--mp-teal-tint);
+}
+.mp-item-name {
+  font-weight: 700;
+}
+.mp-item-meta {
+  color: var(--mp-soft);
+  font-size: 0.9rem;
+}
+.mp-work {
+  border-top: 3px solid var(--mp-navy);
+  padding-top: 16px;
+}
+.mp-work-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mp-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.mp-steps li {
+  counter-increment: step;
+  padding: 4px 12px;
+  border: 2px solid var(--mp-rule);
+  border-radius: 999px;
+  background: var(--mp-card);
+}
+.mp-steps li::before {
+  content: counter(step) ". ";
+}
+.mp-steps li.is-now {
+  border-color: var(--mp-navy);
+  font-weight: 700;
+}
+.mp-steps li.is-done::after {
+  content: " ✓";
+}
+.mp-prompt {
+  font-size: 1.2rem;
+  font-weight: 700;
+  max-width: 70ch;
+}
+.mp-card {
+  background: var(--mp-card);
+  border: 2px solid var(--mp-rule);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-block: 12px;
+}
+.mp-build {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 960px) {
+  .mp-build {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+.mp-build[hidden],
+.mp-card[hidden] {
+  display: none;
+}
+.mp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-block: 8px;
+  font-weight: 700;
+}
+.mp-field-inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.mp-field input,
+.mp-field select,
+.mp-field textarea {
+  font: inherit;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 2px solid var(--mp-rule);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--mp-ink);
+  max-width: 100%;
+}
+.mp-field input {
+  width: 8em;
+}
+.mp-field textarea {
+  width: 100%;
+}
+.mp-choices {
+  border: 0;
+  padding: 0;
+  margin: 8px 0;
+}
+.mp-choices legend {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.mp-choices label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.mp-choices input {
+  width: 22px;
+  height: 22px;
+}
+.mp-feedback {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border-inline-start: 6px solid;
+}
+.mp-feedback.is-ok {
+  border-color: var(--mp-ok);
+  background: #e6f4ec;
+}
+.mp-feedback.is-miss {
+  border-color: var(--mp-warn);
+  background: #fbefe2;
+}
+.mp-hints {
+  padding-inline-start: 1.4em;
+}
+.mp-picked {
+  min-height: 1.5em;
+  font-weight: 700;
+  color: var(--mp-teal-ink);
+}
+.mp-shows {
+  border-top: 1px solid var(--mp-rule);
+  padding-top: 8px;
+}
+.mp-mark {
+  font-weight: 400;
+}
+.mp-frame {
+  font-size: 1.1rem;
+  font-style: italic;
+}
+.mp-saved li {
+  margin-block: 4px;
+}
+
+/* The drawing ---------------------------------------------------------------------------------------------------- */
+.mp-view {
+  touch-action: none;
+}
+.mv-svg {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  user-select: none;
+}
+.mv-stripe-bg {
+  fill: var(--mp-amber);
+}
+.mv-stripe-fg {
+  fill: #fff6dc;
+}
+.mv-zone rect,
+.mv-zone ellipse {
+  fill: #fff;
+  stroke: var(--mp-rule);
+  stroke-width: 2;
+}
+.mv-zone-frame rect {
+  fill: #fff;
+  stroke: var(--mp-navy);
+  stroke-width: 3;
+}
+.mv-zone {
+  cursor: pointer;
+}
+.mv-zone.is-picked rect,
+.mv-zone.is-picked ellipse {
+  stroke: var(--mp-teal-ink);
+  stroke-width: 5;
+  stroke-dasharray: 10 6;
+}
+.mv-zone:focus-visible,
+.mv-toggle:focus-visible,
+.mv-slider:focus-visible {
+  outline: none;
+}
+.mv-zone:focus-visible rect,
+.mv-zone:focus-visible ellipse,
+.mv-toggle:focus-visible rect,
+.mv-slider:focus-visible circle {
+  stroke: var(--mp-focus);
+  stroke-width: 5;
+}
+.mv-cell {
+  fill: none;
+  stroke: var(--mp-navy);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+.mv-cell.is-shaded {
+  fill: var(--mp-teal-tint);
+}
+.mv-cell.is-hatched {
+  fill: url(#mv-stripe);
+}
+.mv-text {
+  fill: var(--mp-ink);
+  font-family: var(--at-ui, system-ui, sans-serif);
+  font-weight: 700;
+  pointer-events: none;
+}
+.mv-line {
+  stroke: var(--mp-navy);
+  stroke-width: 2;
+  pointer-events: none;
+}
+.mv-line.is-dashed {
+  stroke-dasharray: 5 4;
+}
+.mv-line.is-heavy {
+  stroke-width: 4;
+}
+.mv-token {
+  cursor: grab;
+  touch-action: none;
+}
+.mv-token.is-dragging {
+  cursor: grabbing;
+  opacity: 0.85;
+}
+.mv-token > rect,
+.mv-token > circle {
+  stroke: var(--mp-navy);
+  stroke-width: 2;
+}
+.mv-tone-a > rect,
+.mv-tone-a > circle {
+  fill: var(--mp-teal);
+}
+.mv-tone-b > rect,
+.mv-tone-b > circle {
+  fill: url(#mv-stripe);
+}
+.mv-tone-c > rect,
+.mv-tone-c > circle {
+  fill: #fff;
+  stroke-dasharray: 3 3;
+}
+.mv-grain {
+  stroke: var(--mp-navy);
+  stroke-width: 0.8;
+  fill: none;
+  pointer-events: none;
+}
+.mv-token-text {
+  font: 700 12px var(--at-ui, system-ui, sans-serif);
+  fill: var(--mp-navy);
+  text-anchor: middle;
+  pointer-events: none;
+}
+.mv-tone-a .mv-token-text {
+  fill: #fff;
+}
+.mv-toggle {
+  cursor: pointer;
+}
+.mv-toggle rect {
+  fill: #fff;
+  stroke: var(--mp-navy);
+  stroke-width: 2;
+}
+.mv-toggle.is-on rect {
+  fill: var(--mp-teal);
+}
+.mv-check {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+}
+.mv-mark {
+  fill: transparent;
+  cursor: pointer;
+}
+.mv-slider {
+  cursor: grab;
+}
+.mv-knob circle {
+  fill: var(--mp-amber);
+  stroke: var(--mp-navy);
+  stroke-width: 3;
+}
+.mv-knob path {
+  fill: var(--mp-navy);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mp-btn,
+  .mp-chip,
+  .mp-item {
+    transition: background-color 120ms ease;
+  }
+}
+@media (forced-colors: active) {
+  .mv-zone rect,
+  .mv-zone ellipse,
+  .mv-token > rect,
+  .mv-token > circle,
+  .mv-toggle rect {
+    stroke: CanvasText;
+  }
+  .mv-toggle.is-on rect,
+  .mv-tone-a > rect,
+  .mv-tone-a > circle {
+    fill: Highlight;
+  }
+}
+.mp-noscript {
+  padding: 16px;
+}

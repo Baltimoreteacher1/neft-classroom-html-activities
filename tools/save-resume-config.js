@@ -136,6 +136,9 @@ export const SKIP_FILE_RE =
 //   - math/fluency-lab/mathsense/ → MathSense keeps its own device record (the models,
 //     mission progress and noticing sentences) and announces through ONE live region; the
 //     generic widget would add a second save control and two more live regions.
+//   - math/fluency-lab/manipulatives/ → Hands-on Math Models saves every model's problem
+//     (seed and level), manipulative state, prediction, answer and sentences per learner
+//     slot on every change (fluencyManipulatives:v1) with ONE live region, like MathSense.
 //   - Fluency Lab art/graphics galleries → read-only development previews with no
 //     student work to persist
 //   - Fluency Lab adults.html and privacy.html → informational pages with no
@@ -171,4 +174,4 @@ export const SKIP_FILE_RE =
 // access-practice-lab/prototypes/: flag-gated, unlinked prototypes (cause-effect). They hold no student work (only a
 // remembered language choice) and are not activities, so the generic widget would add a Save button with nothing to save.
 export const SKIP_PATH_RE =
-  /(^|\/)(?:teacher(\/|$)|access-practice-lab\/prototypes\/|(?:access-practice-lab\/)?videos\/index\.html$|living-school\/neft-city-|focus-school\/|shai-school\/|games-live\/|games\/3d\/|math\/games\/engines\/|math\/games\/universe\/|access-practice-lab\/family-tour\/|access-practice-lab\/audio-practice\/|math\/(?:intervention|student-board)\/index\.html$|math\/fluency-lab\/(?:(?:adults|privacy)\.html|family\/investigate\.html|family-adventure\/index\.html|reality\/(?:lab\/)?index\.html|ratio-studio\/index\.html|mathsense\/index\.html|art\/contact-sheet\.html|graphics\/(?:gallery(?:-b)?\.html|animations\/gallery\.html))$|math\/studio\/|bcpss-teachers\/studio\/|today\/index\.html$)/i;
+  /(^|\/)(?:teacher(\/|$)|access-practice-lab\/prototypes\/|(?:access-practice-lab\/)?videos\/index\.html$|living-school\/neft-city-|focus-school\/|shai-school\/|games-live\/|games\/3d\/|math\/games\/engines\/|math\/games\/universe\/|access-practice-lab\/family-tour\/|access-practice-lab\/audio-practice\/|math\/(?:intervention|student-board)\/index\.html$|math\/fluency-lab\/(?:(?:adults|privacy)\.html|family\/investigate\.html|family-adventure\/index\.html|reality\/(?:lab\/)?index\.html|ratio-studio\/index\.html|mathsense\/index\.html|manipulatives\/index\.html|art\/contact-sheet\.html|graphics\/(?:gallery(?:-b)?\.html|animations\/gallery\.html))$|math\/studio\/|bcpss-teachers\/studio\/|today\/index\.html$)/i;

@@ -1,5 +1,7 @@
 // Interactive Base-10 Regrouping Mat (Place Value & Regrouping)
 // Visual place-value disks with live "Group 10 Ones -> 1 Ten" and "Unbundle 1 Ten -> 10 Ones" operations.
+// The exchange rule itself lives in manip/placevalue.model.js (bundle/unbundle), shared with Hands-on Math Models.
+import { bundle, unbundle } from "./manip/placevalue.model.js";
 
 const esc = (value) =>
   String(value)
@@ -111,16 +113,14 @@ export function mountBase10Regrouping(container, onChange) {
 
   root.querySelector('[data-pv-act="group-ones"]')?.addEventListener("click", () => {
     if (o >= 10) {
-      o -= 10;
-      t += 1;
+      ({ t, o } = bundle({ h, t, o }, "o"));
       update();
     }
   });
 
   root.querySelector('[data-pv-act="unbundle-ten"]')?.addEventListener("click", () => {
     if (t >= 1) {
-      t -= 1;
-      o += 10;
+      ({ t, o } = unbundle({ h, t, o }, "t", Number.POSITIVE_INFINITY));
       update();
     }
   });

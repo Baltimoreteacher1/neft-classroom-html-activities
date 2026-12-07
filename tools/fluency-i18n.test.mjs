@@ -115,6 +115,8 @@ const sources = [
   ...sourceFiles(new URL("atelier", dir).pathname),
   ...sourceFiles(new URL("class", dir).pathname),
   ...sourceFiles(new URL("mathsense", dir).pathname),
+  ...sourceFiles(new URL("manip", dir).pathname),
+  ...sourceFiles(new URL("manipulatives", dir).pathname),
 ];
 for (const file of sources) {
   const source = readFileSync(file, "utf8");
@@ -133,6 +135,11 @@ for (const page of ["lab.html", "class/teacher.html", "class/live.html", "class/
     keys.add(match[1].trim());
 // MathSense's static labels; the formatter wraps long lines, so whitespace is folded before a label is a key.
 for (const match of readFileSync(new URL("mathsense/index.html", dir), "utf8").matchAll(
+  /data-i18n[^>]*>([^<]+)</g,
+))
+  keys.add(match[1].replace(/\s+/g, " ").trim());
+// Hands-on Math Models' static labels, folded the same way.
+for (const match of readFileSync(new URL("manipulatives/index.html", dir), "utf8").matchAll(
   /data-i18n[^>]*>([^<]+)</g,
 ))
   keys.add(match[1].replace(/\s+/g, " ").trim());

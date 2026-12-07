@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Hands-on math models for Grades 1-4: ten-frames, number bonds, place-value bundles, arrays, fair sharing, area models and fraction strips. Predict, build, check and explain. Part of the EduWonderLab Math Fluency Lab."
+    />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#17324d" />
+    <title>Hands-on Math Models | EduWonderLab Math Fluency Lab</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/fonts/small-group.css" />
+    <link rel="stylesheet" href="/assets/fonts/fraunces-87aa83.css" />
+    <link rel="stylesheet" href="../ds4.css" />
+    <link rel="stylesheet" href="../atelier/atelier.css" />
+    <link rel="stylesheet" href="./manipulatives.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <a class="mp-skip" href="#mp-main" data-i18n>Skip to the models</a>
+    <header class="mp-header">
+      <a href="/math/fluency-lab/" data-i18n>← Math Fluency Lab</a>
+      <strong data-i18n>Hands-on Math Models</strong>
+      <button id="mp-lang" type="button" class="mp-btn mp-btn-quiet" lang="es">Español</button>
+    </header>
+    <main id="mp-main">
+      <section class="mp-intro" aria-labelledby="mp-title">
+        <p class="mp-eyebrow" data-i18n>Build it, check it, explain it</p>
+        <h1 id="mp-title" data-i18n>Hands-on Math Models</h1>
+        <p class="mp-lede" data-i18n>
+          Pick a model. Guess the answer first. Then move the pieces to find out, check your answer,
+          and say how you know.
+        </p>
+        <nav class="mp-tabs" aria-label="Grade bands">
+          <a href="./" aria-current="page" data-i18n>Grades 1-4</a>
+          <a id="mp-tab-58" href="./g5-8/" hidden data-i18n>Grades 5-8</a>
+        </nav>
+        <p id="mp-storage" class="mp-error" hidden></p>
+      </section>
+
+      <section class="mp-pick" aria-labelledby="mp-pick-h">
+        <h2 id="mp-pick-h" data-i18n>Choose a model</h2>
+        <div class="mp-row" role="group" aria-labelledby="mp-grade-l">
+          <span id="mp-grade-l" class="mp-help" data-i18n>Show models for</span>
+          <button type="button" class="mp-chip" data-grade="0" data-i18n>All grades</button>
+          <button type="button" class="mp-chip" data-grade="1" data-i18n>Grade 1</button>
+          <button type="button" class="mp-chip" data-grade="2" data-i18n>Grade 2</button>
+          <button type="button" class="mp-chip" data-grade="3" data-i18n>Grade 3</button>
+          <button type="button" class="mp-chip" data-grade="4" data-i18n>Grade 4</button>
+        </div>
+        <ul id="mp-list" class="mp-list"></ul>
+      </section>
+
+      <section id="mp-work" class="mp-work" aria-labelledby="mp-work-h" tabindex="-1">
+        <div class="mp-work-head">
+          <h2 id="mp-work-h"></h2>
+          <label class="mp-field mp-field-inline"
+            ><span data-i18n>Level</span>
+            <select id="mp-level"></select
+          ></label>
+        </div>
+        <ol class="mp-steps" id="mp-steps"></ol>
+        <p id="mp-prompt" class="mp-prompt"></p>
+
+        <form id="mp-predict" class="mp-card" novalidate></form>
+
+        <div id="mp-build" class="mp-build">
+          <div class="mp-card mp-model-card">
+            <h3 data-i18n>Model</h3>
+            <p class="mp-help" data-i18n>
+              Drag a piece to move it. Or tap a place, then tap where it goes. With a keyboard,
+              press Enter on a place, then Enter on where it goes. Arrow keys move a slider.
+            </p>
+            <div id="mp-view" class="mp-view" role="group" aria-labelledby="mp-work-h"></div>
+            <p id="mp-picked" class="mp-picked"></p>
+            <div id="mp-actions" class="mp-row"></div>
+            <div id="mp-partials" class="mp-partials"></div>
+            <p class="mp-shows">
+              <strong data-i18n>What the model shows:</strong> <span id="mp-explain"></span>
+            </p>
+          </div>
+          <form id="mp-answer" class="mp-card" novalidate></form>
+        </div>
+
+        <div id="mp-reflect" class="mp-card mp-reflect"></div>
+      </section>
+      <p class="mp-help mp-privacy" data-i18n>
+        Your work and sentences stay on this device. Nothing is sent anywhere.
+      </p>
+    </main>
+    <div id="mp-live" class="mp-sr" role="status" aria-live="polite" aria-atomic="true"></div>
+    <noscript
+      ><p class="mp-noscript">
+        These models need JavaScript. Please turn it on to use them.
+      </p></noscript
+    >
+  </body>
+</html>

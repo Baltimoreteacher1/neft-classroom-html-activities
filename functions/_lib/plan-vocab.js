@@ -2609,6 +2609,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/math/fluency-lab/manipulatives/",
+    title: "Hands-on Math Models | EduWonderLab Math Fluency Lab",
+    category: "Math Tool",
+    unit: null,
+  },
+  {
     path: "/math/fluency-lab/mathsense/",
     title: "MathSense | EduWonderLab Math Fluency Lab",
     category: "Math Tool",

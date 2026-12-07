@@ -4,6 +4,9 @@ import { getLang, setLang } from "../lang-state.js";
 import { TITLES_ES } from "./titles-es.js";
 
 const ES = {
+  // Home link to Hands-on Math Models (manipulatives/); same wording as that page's i18n-es-manip.js.
+  "Hands-on Math Models": "Modelos de matemáticas para manipular",
+  "Build it, check it, explain it": "Constrúyelo, compruébalo, explícalo",
   "Math Fluency Lab": "Laboratorio de Fluidez Matemática",
   "Build math facts you can trust": "Construye conocimientos matemáticos que puedas usar",
   "See ideas, try strategies, and remember what works.": "Explora ideas, prueba estrategias y recuerda lo que funciona.",
