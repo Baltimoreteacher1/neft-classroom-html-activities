@@ -149,6 +149,7 @@ function renderAll(focusSel) {
   $("#page-title").textContent = t("title");
   $("#page-lead").textContent = t("lead");
   $("#back-link").textContent = `← ${t("back")}`;
+  $("#early-link").textContent = t("earlyModels");
   $("#lang-btn").textContent = t("langBtn");
   $("#lang-btn").setAttribute("lang", lang === "es" ? "en" : "es");
   $("#save-note").textContent = storageOk ? t("saveNote") : t("storageOff");

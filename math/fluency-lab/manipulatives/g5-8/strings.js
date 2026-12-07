@@ -12,6 +12,7 @@ export const UI = {
     es: "Elige un modelo. Predice, constrúyelo, revisa tu respuesta y explica tu razonamiento.",
   },
   back: { en: "Math Fluency Lab", es: "Laboratorio de fluidez matemática" },
+  earlyModels: { en: "Grades 1-4 models", es: "Modelos de grados 1-4" },
   langBtn: { en: "Español", es: "English" },
   library: { en: "Choose a model", es: "Elige un modelo" },
   grade: { en: "Grade", es: "Grado" },
