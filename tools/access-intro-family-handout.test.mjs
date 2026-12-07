@@ -5,7 +5,7 @@
  *   node --test tools/access-intro-family-handout.test.mjs
  *
  * Reads the committed outputs of `node scripts/generate-intro-guide.mjs --only=family`: the QR files match a fresh
- * encode and a scanner (CoreImage) reads them, and a rasterized PDF page, back to the /practice-together URL; each PDF
+ * encode and a scanner (jsQR) reads them, and a rasterized PDF page, back to the /practice-together URL; each PDF
  * is one tagged Letter page with its language, a title, embedded fonts, no text under 11 pt and a link to the page;
  * each Word file passes the docx accessibility rules, links the page and renders to one page. Missing poppler,
  * LibreOffice or a Swift toolchain SKIP locally and FAIL in CI.
@@ -102,10 +102,7 @@ test("qr-family.svg is a fresh encode of the family URL", () => {
 });
 
 test("a scanner reads the QR PNG, the SVG and the printed PDF pages back to the family URL", {
-  skip:
-    (!poppler || process.platform !== "darwin") &&
-    !process.env.CI &&
-    "CoreImage decoder and poppler need macOS",
+  skip: !poppler && !process.env.CI && "poppler is not installed",
 }, () => {
   const fromSvg = join(SCRATCH, "svg.png");
   const svg = readFileSync(join(GUIDES, "qr-family.svg"), "utf8");
@@ -159,10 +156,7 @@ test("the K–2 handout: its four files, the family QR, choose Grades K–2, aud
 });
 
 test("a scanner reads both printed K–2 pages back to the family URL", {
-  skip:
-    (!poppler || process.platform !== "darwin") &&
-    !process.env.CI &&
-    "CoreImage decoder and poppler need macOS",
+  skip: !poppler && !process.env.CI && "poppler is not installed",
 }, () => {
   const pages = ["en", "es"].map((l) => {
     const out = join(SCRATCH, `k2-page-${l}`);

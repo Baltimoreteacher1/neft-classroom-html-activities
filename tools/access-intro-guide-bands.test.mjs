@@ -325,10 +325,7 @@ for (const pick of PICK_IDS) {
 }
 
 test("every grade's printed QR (PDF and Word, first page) scans to ENTRANCE.url", {
-  skip: skip(
-    tools.office && tools.poppler && process.platform === "darwin",
-    "LibreOffice, poppler or CoreImage",
-  ),
+  skip: skip(tools.office && tools.poppler, "LibreOffice or poppler"),
 }, () => {
   const pages = [];
   for (const pick of PICK_IDS)

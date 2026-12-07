@@ -132,6 +132,11 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: sudo apt-get install -y poppler-utils
 
+      # The introduction-guide tests convert each Word file to PDF with soffice to prove the printed QR scans.
+      - name: Install LibreOffice Writer (soffice)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: sudo apt-get install -y --no-install-recommends libreoffice-writer fonts-liberation
+
       # ── Independent checks — each reports even if an earlier one failed ──────
       # `steps.install.outcome` guards them all: !cancelled() alone would run
       # them with no node_modules and bury the real error under module-not-found.
