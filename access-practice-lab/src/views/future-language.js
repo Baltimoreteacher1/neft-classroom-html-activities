@@ -14,7 +14,7 @@ import { playRecording, speak, stop as stopSpeech } from "../speech.js";
 import { BASE, announce, ensureStylesheet, html, icon } from "../util.js";
 import { evaluateResponse, evaluateTransfer, runSimulationModel } from "../future-language/action-engine.js";
 import { ALL_MISSIONS, missionById, missionsForBand, systemMeta } from "../future-language/catalog.js";
-import { renderCharacterSVG, renderSimulationSVG, renderStoryboardSVG, renderWorldSVG } from "../future-language/illustrations.js";
+import { renderCharacterSVG, renderHeroArtSVG, renderSimulationSVG, renderStoryboardSVG, renderWorldSVG } from "../future-language/illustrations.js";
 import { BAND_PROFILE, GRADE_BANDS, KEY_LANGUAGE_USES, SYSTEMS } from "../future-language/schema.js";
 import {
   buildLearnerProfile,
@@ -496,13 +496,21 @@ function activeMissionViewHTML(I, mission, state) {
     </div>
 
     <header class="fl-mission-header">
-      <h2 id="flMissionTitle">${I.T(mission.title.en, mission.title.es)}</h2>
-      <p class="fl-mission-intro">${I.T(mission.intro.en, mission.intro.es)}</p>
-      <div class="fl-obj-row">
-        <p><strong>${I.T("Content Goal:", "Meta de contenido:")}</strong> ${I.T(mission.contentObjective.en, mission.contentObjective.es)}</p>
-        <p><strong>${I.T("Language Goal:", "Meta de lenguaje:")}</strong> ${I.T(mission.languageObjective.en, mission.languageObjective.es)}</p>
-        <button type="button" class="fl-mini-btn" data-fl-speak="${mission.title.en}. ${mission.intro.en}">${icon("volume")} ${I.T("Read mission aloud", "Escuchar misión")}</button>
+      <div class="fl-mission-head-top">
+        <div>
+          <p class="fl-kicker">${I.T(sys.en, sys.es)} · ${mission.keyLanguageUse}</p>
+          <h2 id="flMissionTitle">${I.T(mission.title.en, mission.title.es)}</h2>
+        </div>
+        <button type="button" class="fl-mini-btn fl-listen-btn" data-fl-speak="${mission.title.en}. ${mission.intro.en}">${icon("volume")} ${I.T("Read aloud", "Escuchar")}</button>
       </div>
+      <p class="fl-mission-intro">${I.T(mission.intro.en, mission.intro.es)}</p>
+      <details class="fl-teacher-meta">
+        <summary>${I.T("Teacher & WIDA Alignment", "Alineación docente y WIDA")} · ${mission.widaStandard}</summary>
+        <div class="fl-obj-row">
+          <p><strong>${I.T("Content Goal:", "Meta de contenido:")}</strong> ${I.T(mission.contentObjective.en, mission.contentObjective.es)}</p>
+          <p><strong>${I.T("Language Goal:", "Meta de lenguaje:")}</strong> ${I.T(mission.languageObjective.en, mission.languageObjective.es)}</p>
+        </div>
+      </details>
     </header>
 
     <div class="fl-mission-layout">
@@ -513,10 +521,10 @@ function activeMissionViewHTML(I, mission, state) {
           <div class="fl-resp-head">
             <h3 id="flRespTitle">${
               mission.system === "director"
-                ? I.T("Combined Story Script (or edit the 3 beats above)", "Guion combinado (o edita las 3 escenas arriba)")
-                : I.T("Your Communication (Language-to-Action Input)", "Tu comunicación (el mundo responde a tus palabras)")
+                ? I.T("Your Combined Story Script", "Tu guion de historia")
+                : I.T("Your Turn: Write or Speak Your Plan", "Tu turno: escribe o di tu plan")
             }</h3>
-            <span class="fl-attempt-pill">${I.T(`Draft #${(ui.attemptCount[mission.id] || 0) + 1}`, `Borrador #${(ui.attemptCount[mission.id] || 0) + 1}`)}</span>
+            <span class="fl-attempt-pill">${I.T(`Draft ${(ui.attemptCount[mission.id] || 0) + 1}`, `Borrador ${(ui.attemptCount[mission.id] || 0) + 1}`)}</span>
           </div>
           <label class="visually-hidden" for="flMainInput">${I.S("Write or revise your response", "Escribe o revisa tu respuesta")}</label>
           <textarea
@@ -524,13 +532,13 @@ function activeMissionViewHTML(I, mission, state) {
             class="fl-textarea"
             rows="4"
             data-fl-draft
-            placeholder="${I.S("Write your explanation, clarification, or recommendation here—then click Test My Language to see the world respond...", "Escribe tu respuesta aquí y haz clic en Probar mi lenguaje para ver la respuesta...")}"
+            placeholder="${I.S("Type your ideas here—or tap words from the Language Workspace on the right...", "Escribe tus ideas aquí o toca palabras del Espacio de Lenguaje...")}"
           >${savedDraft.draft || ""}</textarea>
           <div class="fl-action-row">
             <button type="button" class="fl-primary-btn" data-fl-evaluate>
-              ${evalRes ? I.T("Revise & Update World", "Revisar y actualizar el mundo") : I.T("Test My Language in Action", "Probar mi lenguaje en acción")}
+              ${evalRes ? I.T("Revise & Watch It Update", "Revisar y actualizar") : I.T("Test My Idea", "Probar mi idea")}
             </button>
-            <button type="button" class="fl-secondary-btn" data-fl-clear-draft>${I.T("Start fresh", "Empezar de nuevo")}</button>
+            <button type="button" class="fl-secondary-btn" data-fl-clear-draft>${I.T("Clear draft", "Limpiar")}</button>
           </div>
         </section>
 
@@ -632,31 +640,48 @@ export async function render(ctx) {
   }
 
   const bInfo = BAND_PROFILE[band] || BAND_PROFILE["3-5"];
+  const inMission = ui.tab === "mission" && Boolean(activeMission);
   return {
     title: I.S(`Future Language Lab · ${bInfo.labelEn}`, `Laboratorio de Lenguaje del Futuro · ${bInfo.labelEs}`),
     html: html`${crumbsHTML([
       [I.S("Lab", "Laboratorio"), `${BASE}/?grades=${BAND_INFO[band]?.picker || band}`],
       [I.S("Future Language Lab", "Laboratorio de Lenguaje del Futuro"), null],
     ])}
-    <div class="fl-page" data-fl-root data-fl-band="${band}">
-      <header class="fl-hero">
-        <div class="fl-hero-copy">
-          <p class="fl-eyebrow">${icon("worlds")} ${I.T("Future Language Lab · Language-to-Action Engine", "Laboratorio de Lenguaje del Futuro · Lenguaje en Acción")}</p>
-          <h1 tabindex="-1">${I.T("Use language to change the world.", "Usa el lenguaje para transformar el mundo.")}</h1>
-          <p>${I.T(
-            "Describe a plan and watch the scene respond. Explain a cause and test it in a live model. Revise an argument and persuade a council—tailored to your grade band.",
-            "Describe un plan y mira cómo responde la escena. Explica una causa y pruébala en un modelo en vivo. Revisa un argumento y convence a un consejo, adaptado a tu grado.",
-          )}</p>
-        </div>
-        <div class="fl-hero-nav">
-          ${bandPickerHTML(I, band)}
-          <div class="fl-tabs" role="tablist" aria-label="${I.S("Future Language sections", "Secciones del laboratorio")}">
-            <button type="button" role="tab" class="fl-tab${ui.tab === "explore" ? " is-active" : ""}" aria-selected="${ui.tab === "explore" ? "true" : "false"}" data-fl-tab="explore">${I.T("Explore 6 Labs", "Explorar 6 laboratorios")}</button>
-            ${activeMission ? html`<button type="button" role="tab" class="fl-tab${ui.tab === "mission" ? " is-active" : ""}" aria-selected="${ui.tab === "mission" ? "true" : "false"}" data-fl-tab="mission">${I.T("Current Mission", "Misión actual")}</button>` : ""}
-            <button type="button" role="tab" class="fl-tab${ui.tab === "passport" ? " is-active" : ""}" aria-selected="${ui.tab === "passport" ? "true" : "false"}" data-fl-tab="passport">${I.T("Language Passport", "Pasaporte del lenguaje")}</button>
-          </div>
-        </div>
-      </header>
+    <div class="fl-page${inMission ? " is-mission" : ""}" data-fl-root data-fl-band="${band}">
+      ${
+        inMission
+          ? html`<header class="fl-studio-bar">
+              <div class="fl-studio-left">
+                <span class="fl-studio-badge">${icon("worlds")} ${I.T("Future Language Lab", "Laboratorio del Futuro")}</span>
+                <span class="fl-studio-band">${I.T(bInfo.labelEn, bInfo.labelEs)}</span>
+              </div>
+              <div class="fl-tabs fl-tabs--light" role="tablist" aria-label="${I.S("Future Language sections", "Secciones del laboratorio")}">
+                <button type="button" role="tab" class="fl-tab" aria-selected="false" data-fl-tab="explore">${I.T("All 6 Labs", "Los 6 laboratorios")}</button>
+                <button type="button" role="tab" class="fl-tab is-active" aria-selected="true" data-fl-tab="mission">${I.T("Current Mission", "Misión actual")}</button>
+                <button type="button" role="tab" class="fl-tab" aria-selected="false" data-fl-tab="passport">${I.T("Passport", "Pasaporte")}</button>
+              </div>
+            </header>`
+          : html`<header class="fl-hero">
+              <div class="fl-hero-grid">
+                <div class="fl-hero-copy">
+                  <p class="fl-eyebrow">${icon("worlds")} ${I.T("Future Language Lab", "Laboratorio de Lenguaje del Futuro")}</p>
+                  <h1 tabindex="-1">${I.T("Use language to change the world.", "Usa el lenguaje para transformar el mundo.")}</h1>
+                  <p>${I.T(
+                    "Describe a plan and watch the scene respond. Explain a cause and test it in a live model. Revise an argument and persuade a council—tailored to your grade.",
+                    "Describe un plan y mira cómo responde la escena. Explica una causa y pruébala en un modelo en vivo. Revisa un argumento y convence a un consejo, adaptado a tu grado.",
+                  )}</p>
+                </div>
+                <div class="fl-hero-art">${renderHeroArtSVG()}</div>
+              </div>
+              <div class="fl-hero-nav">
+                ${bandPickerHTML(I, band)}
+                <div class="fl-tabs" role="tablist" aria-label="${I.S("Future Language sections", "Secciones del laboratorio")}">
+                  <button type="button" role="tab" class="fl-tab${ui.tab === "explore" ? " is-active" : ""}" aria-selected="${ui.tab === "explore" ? "true" : "false"}" data-fl-tab="explore">${I.T("Explore 6 Labs", "Explorar 6 laboratorios")}</button>
+                  <button type="button" role="tab" class="fl-tab${ui.tab === "passport" ? " is-active" : ""}" aria-selected="${ui.tab === "passport" ? "true" : "false"}" data-fl-tab="passport">${I.T("Language Passport", "Pasaporte del lenguaje")}</button>
+                </div>
+              </div>
+            </header>`
+      }
 
       <div class="fl-body">
         ${
@@ -749,6 +774,7 @@ export async function onClick(e, ctx) {
   if (tabBtn) {
     ui.tab = tabBtn.dataset.flTab;
     ctx.rerender();
+    window.scrollTo?.(0, 0);
     return true;
   }
 
@@ -768,6 +794,7 @@ export async function onClick(e, ctx) {
       ui.tab = "mission";
       ui.transferDraft = "";
       ctx.rerender();
+      window.scrollTo?.(0, 0);
     }
     return true;
   }
