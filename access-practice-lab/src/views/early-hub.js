@@ -84,7 +84,7 @@ async function homeHTML(ctx, I) {
   const groupOf = (id) => HOME_GROUPS.find((g) => g.id === id);
   await Promise.all([ensureStylesheet("early-hub.css"), ensureStylesheet("museum-entry.css")]);
 
-  // Same top of page as the Grades 3–8 home: the four audience doors, then the band's practice.
+  // Same top of page as the Grades 3–8 home (its heading is the page h1, so this band heading is an h2): the four audience doors, then the band's practice.
   return {
     title: I.S(`${info.label} practice`, `Práctica de ${info.labelEs}`),
     html: html`${audienceHTML(I, { grades: info.picker, shortcuts: continueShortcuts({ band: info.picker }) })}<section class="early-home ehub" aria-labelledby="earlyTitle">
@@ -94,9 +94,9 @@ async function homeHTML(ctx, I) {
           <p class="eyebrow">
             ${I.T("Early learners · Language practice", "Primeros grados · Práctica del lenguaje")}
           </p>
-          <h1 id="earlyTitle" tabindex="-1">
+          <h2 id="earlyTitle" tabindex="-1">
             ${I.T(`${info.label}: listen, talk, read and write`, `${info.labelEs}: escucha, habla, lee y escribe`)}
-          </h1>
+          </h2>
           <p class="lead">
             ${band === "K"
               ? I.T(

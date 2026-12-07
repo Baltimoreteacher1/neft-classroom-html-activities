@@ -69,7 +69,7 @@ test("every manifest file exists with the recorded size and hash; every unit is 
       const bytes = readFileSync(path);
       assert.equal(bytes.length, size, row);
       assert.equal(fileHash(bytes), hash, row);
-      const token = /\?v=([0-9a-f]{6})$/.exec(row)?.[1];
+      const token = /\?v=([0-9a-f]{5})$/.exec(row)?.[1];
       if (token)
         assert.ok(hash.startsWith(token), `${row}: ?v= token is the file's SHA-256 prefix`);
     }

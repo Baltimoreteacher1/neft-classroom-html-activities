@@ -146,14 +146,14 @@ try {
   await page.emulateMedia({ media: "screen" });
   console.log("PASS adult word-list print: six-card sheets and explicit page breaks");
   await page.goto(base + "/access-teacher/");
-  await page.locator("[data-teacher-role]").waitFor();
+  await page.locator("select[data-teacher-role]").waitFor();
   const initial = await page
     .locator(".tc-action-card")
     .evaluateAll((nodes) => nodes.map((n) => n.dataset.tcAction));
   assert.equal(await page.locator(".tc-action-grid").first().locator(".tc-action-card").count(), 3);
   assert.equal(await page.locator(".tc-more-tasks .tc-action-card").count(), 3);
   assert.equal(await page.locator(".tc-more-tasks").evaluate((node) => node.open), false);
-  await page.locator("[data-teacher-role]").selectOption("coach");
+  await page.locator("select[data-teacher-role]").selectOption("coach");
   await page.waitForFunction(
     () => document.querySelector(".tc-action-card")?.dataset.tcAction === "create",
   );
@@ -164,16 +164,16 @@ try {
   assert.deepEqual(changed.slice(3), initial.slice(3));
   assert.equal(await page.locator(".tc-action-grid").first().locator(".tc-action-card").count(), 3);
   await page.reload();
-  await page.locator("[data-teacher-role]").waitFor();
-  assert.equal(await page.locator("[data-teacher-role]").inputValue(), "coach");
+  await page.locator("select[data-teacher-role]").waitFor();
+  assert.equal(await page.locator("select[data-teacher-role]").inputValue(), "coach");
   await page.evaluate(() =>
     localStorage.setItem("accessPracticeLab:v1:prefs", JSON.stringify({ lang: "es" })),
   );
   await page.reload();
-  await page.locator("[data-teacher-role]").waitFor();
+  await page.locator("select[data-teacher-role]").waitFor();
   assert.equal(await page.locator("#tcTitle").innerText(), "¿Qué quieres hacer hoy?");
   assert.equal(
-    await page.locator("[data-teacher-role] option:checked").innerText(),
+    await page.locator("select[data-teacher-role] option:checked").innerText(),
     "Asesor de enseñanza",
   );
   assert.equal(await page.locator(".tc-more-tasks > summary").innerText(), "Más tareas");
@@ -352,6 +352,7 @@ try {
   await page.locator("[data-pack-print-bingo]").click();
   await page.locator("#sheetPrint .lp-pack-bingo > div").first().waitFor({ state: "attached" });
   assert.equal(await page.locator("#sheetPrint .lp-pack-bingo > div").count(), 25);
+  await page.locator(".nvc-print-tools summary").click();
   await page.locator('[data-pack-print="cards"]').click();
   await page.locator("#sheetPrint .lp-pack-six").first().waitFor({ state: "attached" });
   assert.equal(await page.locator("#sheetPrint .lp-pack-six").count(), 24);
