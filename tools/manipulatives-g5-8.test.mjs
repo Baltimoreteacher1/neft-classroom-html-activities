@@ -3,6 +3,7 @@
 // (engine/core/algebra), which share no code with the models' rational module. A correct response must pass,
 // a nearby wrong one must fail, named misconceptions must be recognised, and no feedback may print the answer.
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { check as casCheck } from "@eduwonderlab/engine/core/algebra/index.js";
 import * as E from "@eduwonderlab/engine/core/algebra/rational.js";
@@ -12,6 +13,7 @@ import {
   MANIPULATIVES,
 } from "../math/fluency-lab/manipulatives/g5-8/index.js";
 import { parseNumber, parsePoint } from "../math/fluency-lab/manipulatives/g5-8/model-kit.js";
+import { UI } from "../math/fluency-lab/manipulatives/g5-8/strings.js";
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => 1 + i * 7919);
 const e = (n, d = 1) => E.q(BigInt(n), BigInt(d));
@@ -279,4 +281,17 @@ test("scatterplot: the generating line fits, a reversed line does not, least squ
     assert.equal(model.check(p, { ...good, rise: -p.sn }).code, "wrong-direction");
     assert.equal(model.check(p, { ...good, b: Math.min(30, p.b + 8) }).ok, false);
   }
+});
+
+test("every key the page passes to t() has English and Spanish", () => {
+  const dir = new URL("../math/fluency-lab/manipulatives/g5-8/", import.meta.url);
+  const keys = new Set();
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".js")))
+    for (const [, key] of readFileSync(new URL(file, dir), "utf8").matchAll(/\bt\(\s*"(\w+)"/g))
+      keys.add(key);
+  assert.ok(keys.size > 20, "the scan found the page's keys");
+  assert.deepEqual(
+    [...keys].filter((key) => !(UI[key]?.en && UI[key]?.es)),
+    [],
+  );
 });

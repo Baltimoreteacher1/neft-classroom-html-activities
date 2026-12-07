@@ -56,6 +56,9 @@ for (const key of [...Object.keys(ES_LAB4_ANIMATIONS), ...Object.keys(ES_LAB4_LE
 function sourceFiles(folder) {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
     const path = `${folder}/${entry.name}`;
+    // manipulatives/g5-8 keys its own { en, es } dictionary (strings.js); tools/manipulatives-g5-8.test.mjs
+    // checks that every key it passes to t() has both.
+    if (path.endsWith("manipulatives/g5-8")) return [];
     if (entry.isDirectory()) return sourceFiles(path);
     return entry.isFile() && entry.name.endsWith(".js") && !entry.name.startsWith("i18n-es")
       ? [path]
