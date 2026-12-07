@@ -592,3 +592,17 @@ ratchet).
 - Never hand-edit generated output. Trace changes to their generator and regenerate indexes, import maps, cache hashes, page groups, printables, and illustrations.
 - Preserve exact-match self-hosted font bundles, mobile navigation, 44px targets, semantic landmarks, keyboard focus, reduced-motion support, offline behavior, and the Canvas/SCORM reporting contract.
 - New work must not add teacher prep or physical manipulatives. Student-facing pages contain no student initials or SPED labels.
+
+## Interactive graphics: Three.js, JSXGraph, data charts, Rive
+
+When building or enhancing a lesson, practice page, small-group or family resource, Fluency Lab, Axiom City, ACCESS
+Practice Lab, Future Language, Luma, Math Literacy Studio or Book Studio surface that needs a graphic or interaction,
+evaluate these first (skill `educational-interactive-engine`; rules and examples in `~/creative-lab`):
+
+- Simplest sufficient wins: HTML/SVG, then JSXGraph (exact interactive math), then Three.js (only when space is the
+  content), plus Rive for characters (`docs/rive/README.md`, skill `rive-edu`).
+- Charts: reuse `access-teacher/predictive/charts.js` (SVG) or `assets/vendor/echarts-6.1.0` before adding anything.
+- Three.js: reuse `assets/vendor/three-0.160.0`; never add a second copy or a CDN tag.
+- JSXGraph: not vendored yet. Add it only with a real consumer: `node ~/creative-lab/scripts/vendor-jsxgraph.mjs assets/vendor`.
+- Math in pure tested modules; keyboard and touch paths; text readout; works without WebGL or Rive.
+- Never rewrite working pages to adopt a library. Scoring, save/resume, SCORM, auth and URL contracts stay.
