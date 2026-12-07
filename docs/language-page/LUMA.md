@@ -32,7 +32,7 @@ Luma is the family guide on thelanguagepage.com. Families meet it in a welcome c
 | Server                             | `functions/api/language-guide.js` with `page: "luma"`, persona in `functions/_lib/luma-guide.js`                         |
 | Generator                          | `tools/lp/site/luma-page.mjs`, `routes.mjs`, `guide.mjs`, `family-resources.mjs`, `layout.mjs` (target attributes)               |
 
-Luma loads only on the family pages it is attached to. It never appears on practice, assessment or student activity pages. On the families page its panel opens with a greeting as the page loads (silently, without taking keyboard focus); a family that closes it is not greeted again until they open Luma themselves. On other family pages it waits behind the "Ask Luma" button. It never plays sound until the family asks.
+Luma loads on the family pages and the ACCESS guide chapters about the test, scores and test day. It never appears on practice, assessment or student activity pages. On the families page its panel opens with a greeting as the page loads (silently, without taking keyboard focus); a family that closes it is not greeted again until they open Luma themselves. On the other pages it waits behind the "Ask Luma" button. It never plays sound until the family asks.
 
 ## Explore Luma
 
@@ -66,6 +66,8 @@ Every answer carries **Listen** (reads that answer aloud even when "Read answers
    - **injection** (attempts to change the rules or read the prompt): a fixed reply.
 4. `match()` picks a reviewed answer when one fits. Reviewed answers carry their sources and validated actions.
 5. Otherwise, when online, the question goes to `/api/language-guide`. The server redacts and screens again, then calls the existing model chain (Gemini, Claude Haiku, Workers AI) with Luma's rules and the reviewed facts. The answer is labeled as an AI answer. With no model, or offline, Luma says it is not sure and points to a person. It never guesses.
+
+Only the current unanswered question may receive an AI reply. Asking another question, choosing reviewed help, opening a tool, minimizing, closing or leaving the page cancels the pending request. A request that takes more than 15 seconds stops and offers the ordinary fallback. A browser that refuses speech recognition at startup also returns to typing instead of leaving the microphone on.
 
 The server never trusts the browser's earlier turns: only earlier questions are kept, each screened and scrubbed again, and earlier answers and the `step` field are dropped. Model replies lose links and phone numbers before they are shown (911 and 988 stay).
 
