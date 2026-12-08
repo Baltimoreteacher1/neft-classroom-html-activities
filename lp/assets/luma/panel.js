@@ -14,6 +14,7 @@ import {
   validateAction,
 } from "./actions.js";
 import { mountAvatar } from "./avatar.js";
+import { openAgentStudio } from "./agent.js";
 import { LESSON_IDS, playLesson } from "./canvas.js";
 import { playDemo } from "./demo-player.js";
 import { DEMO_IDS } from "./demos.js";
@@ -304,6 +305,7 @@ function createPanel({ full = false, host = null } = {}) {
     "homework",
     "talk",
     "demo",
+    "agent",
   ]);
   function ctx() {
     return {
@@ -374,6 +376,7 @@ function createPanel({ full = false, host = null } = {}) {
     else if (a.type === "homework") state.module = openHomework(ctx());
     else if (a.type === "talk") state.module = openTalk(ctx());
     else if (a.type === "demo") state.module = playDemo(a.demo, { ...ctx(), autoRead: Boolean(prefs.voice), focus: !state.quietOpen });
+    else if (a.type === "agent") state.module = openAgentStudio(ctx(), { tab: a.tab });
   }
   function closeModule() {
     state.module?.stop?.();
@@ -604,6 +607,14 @@ function createPanel({ full = false, host = null } = {}) {
 
   function showStarts() {
     setChips(STARTS.map((s) => ({ type: "ask", intent: s.id })));
+    chips.prepend(
+      el(
+        "button.luma-chip-btn.is-studio",
+        { type: "button", on: { click: () => openModule({ type: "agent" }) } },
+        ico("star"),
+        state.lang === "es" ? "Estudio de Inglés" : "English Studio",
+      ),
+    );
     chips.append(
       el("button.luma-chip-btn.is-hub", { type: "button", on: { click: () => openHubView() } }, ico("explore"), t("explore", state.lang)),
     );

@@ -22,6 +22,11 @@ const T = {
   scenarios: { en: "English role plays", es: "Prácticas de conversación" },
   activities: { en: "Family activities", es: "Actividades en familia" },
   saved: { en: "Saved", es: "Guardado" },
+  agent: { en: "Personal English Studio", es: "Estudio Personal de Inglés" },
+  agentSub: {
+    en: "Guided daily path, visual sentence lab, speak & shadow coach, cognates, and real-life help.",
+    es: "Plan diario guiado, laboratorio de oraciones, práctica de voz, cognados y ayuda diaria.",
+  },
   coach: { en: "Coach me now", es: "Ayúdeme ahora" },
   coachSub: {
     en: "Pick time and grade; Luma picks one activity.",
@@ -268,6 +273,10 @@ export function openHub(ctx, view = {}) {
           "activities",
           "heart",
           () => (Object.assign(st, { lib: "activities", q: "" }), switchTo("library")),
+        ),
+        card("star", txt("agent", l), txt("agentSub", l), () =>
+          ctx.open({ type: "agent" }, from()),
+          ".is-new",
         ),
         card("sun", txt("coach", l), txt("coachSub", l), () =>
           ctx.open({ type: "together" }, from()),

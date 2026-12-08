@@ -32,6 +32,7 @@ const PRECACHE = [
   "/lp/assets/luma/luma.js",
   "/lp/assets/luma/luma.css",
   "/lp/assets/luma/panel.js",
+  "/lp/assets/luma/agent.js",
   "/lp/assets/luma/avatar.js",
   "/lp/assets/luma/contract.js",
   "/lp/assets/luma/knowledge.js",

@@ -85,6 +85,7 @@ export const ACTION_TYPES = Object.freeze([
   "talk",
   "ask",
   "demo",
+  "agent",
 ]);
 
 /** Same-origin pages Luma may open. Each is a live route on thelanguagepage.com (tests check them). */
@@ -163,6 +164,8 @@ export function validateAction(a, banks = {}) {
       return ID.test(a.demo || "") && (!banks.demos || banks.demos.has(a.demo))
         ? { type: "demo", demo: a.demo }
         : null;
+    case "agent":
+      return a.tab && ID.test(a.tab) ? { type: "agent", tab: a.tab } : { type: "agent" };
     case "ask":
       return ID.test(a.intent || "") && (!banks.intents || banks.intents.has(a.intent))
         ? { type: "ask", intent: a.intent }

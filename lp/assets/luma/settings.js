@@ -114,6 +114,7 @@ export function actionLabel(a, l, lang) {
   if (a.type === "talk") return l === "es" ? "Hora de hablar" : "Talk Time";
   if (a.type === "demo")
     return `${l === "es" ? "Paso a paso" : "Step by step"}: ${pick(demoById(a.demo)?.title, l)}`;
+  if (a.type === "agent") return l === "es" ? "Estudio Personal de Inglés" : "Personal English Studio";
   if (a.type === "ask") return pick(intent(a.intent)?.label, l);
   return "";
 }

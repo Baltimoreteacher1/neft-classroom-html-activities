@@ -1,0 +1,58 @@
+{
+  "id": "luma-studio",
+  "artboard": "LumaStudio",
+  "stateMachine": "LumaStudio",
+  "purpose": "Interactive Rive learning stage for Luma Personal English Studio: 4 WIDA domain pillars, live voice-wave bars, sentence-architecture bar, and mastery meter.",
+  "fallback": "Accessible HTML/SVG domain pillar strip and progress readout inside lp/assets/luma/agent.js.",
+  "usedBy": [
+    "lp/assets/luma/agent.js"
+  ],
+  "viewModel": {
+    "name": "LumaStudio",
+    "properties": {
+      "domain": {
+        "type": "enum",
+        "values": [
+          "listening",
+          "speaking",
+          "reading",
+          "writing"
+        ],
+        "source": "Active WIDA domain in agent.js"
+      },
+      "mood": {
+        "type": "enum",
+        "values": [
+          "ready",
+          "guiding",
+          "listening",
+          "speaking",
+          "building",
+          "hint",
+          "celebrating"
+        ],
+        "source": "Coach state in agent.js"
+      },
+      "mastery": {
+        "type": "number",
+        "range": [
+          0,
+          100
+        ],
+        "source": "Session mastery score (0..100)"
+      },
+      "sentenceProgress": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "Fraction of sentence blocks assembled"
+      },
+      "speaking": {
+        "type": "boolean",
+        "source": "Active TTS or microphone state"
+      }
+    }
+  }
+}
