@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Part 1: Plan and Differentiate · Participant Page · EduWonderLab PD</title>
+  <title>Part 1: Plan and Differentiate · Interactive Workshop · EduWonderLab PD</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="/pd/assets/pd-portal.css" />
 </head>
-<body data-pd-session="part1">
+<body class="mode-guided" data-pd-session="part1">
   <a class="skip-link" href="#main">Skip to main content</a>
   <div id="pd-live" class="sr-only" aria-live="polite"></div>
 
@@ -26,206 +26,268 @@
     </div>
     <div class="progress-strip">
       <div class="progress-strip-inner">
-        <span class="progress-label" id="pd-progress-label">0 of 7 sections done</span>
+        <span class="progress-label" id="pd-progress-label">0 of 7 steps done</span>
         <div class="progress-track" aria-hidden="true">
           <div class="progress-fill" id="pd-progress-fill"></div>
         </div>
-        <button type="button" class="btn btn-ghost btn-sm no-print" id="btn-print-summary">Print / Save PDF</button>
+        <div class="mode-switch no-print" role="group" aria-label="View mode">
+          <button type="button" class="mode-btn" data-mode-btn="guided" aria-pressed="true">Step-by-Step</button>
+          <button type="button" class="mode-btn" data-mode-btn="all" aria-pressed="false">All Steps</button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm no-print" id="btn-print-summary">Print / PDF</button>
       </div>
     </div>
   </header>
 
   <main class="wrap" id="main">
     <section class="hero" aria-labelledby="s1-title">
-      <p class="kicker">Session 1 · Participant Page · 70 Minutes</p>
+      <p class="kicker">Session 1 · Interactive Participant Studio · 70 Min</p>
       <h1 id="s1-title">Plan and Differentiate</h1>
       <p class="lede">
-        No experience needed. Follow along with the slides below to make three things in one Gemini chat
-        &mdash; a <strong>lesson</strong>, an <strong>exit ticket with an answer key</strong>, and an
-        <strong>easier student version</strong> &mdash; and save them to Google Docs.
+        Follow along with the slides one step at a time. You will test AI live, build a <strong>15-minute lesson</strong>,
+        an <strong>exit ticket with a key</strong>, and an <strong>easier student version</strong> in one Gemini chat.
       </p>
       <div class="btn-row">
         <a class="btn btn-primary" href="https://gemini.google.com/" target="_blank" rel="noopener">Open Gemini &nearr;</a>
         <a class="btn btn-ghost" href="https://docs.new" target="_blank" rel="noopener">New Google Doc &nearr;</a>
-        <a class="btn btn-ghost" href="/pd/ai-for-the-classroom/session-1/">View Session 1 Slides</a>
+        <a class="btn btn-ghost" href="/pd/ai-for-the-classroom/session-1/">Presenter Slides</a>
       </div>
     </section>
 
-    <div class="quick-bar" aria-label="Session 1 files and links">
+    <div class="quick-bar" aria-label="Session 1 quick files">
       <span class="quick-bar-label">Session 1 Files</span>
       <a class="chip-link" href="/pd/ai-for-the-classroom/session-1/session-1-handout.html">Interactive Handout</a>
-      <a class="chip-link" href="/pd/ai-for-the-classroom/session-1/session-1-handout.pdf">Printable Handout (PDF)</a>
-      <a class="chip-link" href="/pd/ai-for-the-classroom/supplemental/session-1-keep-exploring.html">Keep Exploring Guide</a>
+      <a class="chip-link" href="/pd/ai-for-the-classroom/session-1/session-1-handout.pdf">Print Handout PDF</a>
+      <a class="chip-link" href="/pd/ai-for-the-classroom/supplemental/session-1-keep-exploring.html">Keep Exploring</a>
       <a class="chip-link" href="/pd/ai-for-the-classroom/pdfs/01-session-1-plan-and-differentiate.pdf">Slides PDF</a>
       <a class="chip-link" href="https://www.baltimorecityschools.org/page/ai-guidance" target="_blank" rel="noopener">City Schools AI Guidance &nearr;</a>
     </div>
 
-    <nav class="jump-nav" aria-label="Jump to section">
-      <a class="jump-pill" data-jump-for="meet" href="#sec-meet"><span class="jump-num">1</span>Meet the Tool</a>
-      <a class="jump-pill" data-jump-for="safe" href="#sec-safe"><span class="jump-num">2</span>Stay Safe</a>
-      <a class="jump-pill" data-jump-for="ready" href="#sec-ready"><span class="jump-num">3</span>Open Gemini</a>
-      <a class="jump-pill" data-jump-for="task1" href="#sec-task1"><span class="jump-num">4</span>Task 1: Lesson</a>
-      <a class="jump-pill" data-jump-for="task2" href="#sec-task2"><span class="jump-num">5</span>Task 2: Exit Ticket</a>
-      <a class="jump-pill" data-jump-for="task3" href="#sec-task3"><span class="jump-num">6</span>Task 3: Easier Version</a>
-      <a class="jump-pill" data-jump-for="wrap" href="#sec-wrap"><span class="jump-num">7</span>Wrap Up</a>
+    <!-- 7-stop slide-synced roadmap -->
+    <nav class="roadmap no-print" aria-label="Workshop steps">
+      <button type="button" class="roadmap-btn is-active" data-roadmap-step="meet">
+        <span class="roadmap-top"><span>Step 1 · 11m</span><span class="rm-tick"></span></span>
+        <span class="roadmap-title">Meet the Tool</span>
+      </button>
+      <button type="button" class="roadmap-btn" data-roadmap-step="safe">
+        <span class="roadmap-top"><span>Step 2 · 6m</span><span class="rm-tick"></span></span>
+        <span class="roadmap-title">Stay Safe</span>
+      </button>
+      <button type="button" class="roadmap-btn" data-roadmap-step="ready">
+        <span class="roadmap-top"><span>Step 3 · 7m</span><span class="rm-tick"></span></span>
+        <span class="roadmap-title">Open Gemini</span>
+      </button>
+      <button type="button" class="roadmap-btn" data-roadmap-step="task1">
+        <span class="roadmap-top"><span>Step 4 · 15m</span><span class="rm-tick"></span></span>
+        <span class="roadmap-title">Task 1: Lesson</span>
+      </button>
+      <button type="button" class="roadmap-btn" data-roadmap-step="task2">
+        <span class="roadmap-top"><span>Step 5 · 16m</span><span class="rm-tick"></span></span>
+        <span class="roadmap-title">Task 2: Exit Ticket</span>
+      </button>
+      <button type="button" class="roadmap-btn" data-roadmap-step="task3">
+        <span class="roadmap-top"><span>Step 6 · 12m</span><span class="rm-tick"></span></span>
+        <span class="roadmap-title">Task 3: Easier</span>
+      </button>
+      <button type="button" class="roadmap-btn" data-roadmap-step="wrap">
+        <span class="roadmap-top"><span>Step 7 · 3m</span><span class="rm-tick"></span></span>
+        <span class="roadmap-title">Wrap Up</span>
+      </button>
     </nav>
 
-    <!-- ========== 1. MEET THE TOOL ========== -->
-    <section class="step-section" id="sec-meet" data-step-section="meet" aria-labelledby="h-meet">
+    <!-- ========== STEP 1: MEET THE TOOL ========== -->
+    <section class="step-section is-active-stage" id="sec-meet" data-step-section="meet" aria-labelledby="h-meet">
       <div class="step-header">
         <div>
           <div class="step-meta">
-            <span class="badge badge-sky">Section 1 · 0:00&ndash;0:11</span>
-            <span class="badge badge-gold">Warm-Up</span>
+            <span class="badge badge-sky">Step 1 of 7 · 0:00&ndash;0:11</span>
+            <span class="badge badge-gold">Interactive Warm-Up</span>
           </div>
           <h2 class="step-title" id="h-meet">Meet the Tool</h2>
-          <p class="step-sub">Spot the mistake, see what Gemini is, and compare a vague ask vs. a clear ask.</p>
+          <p class="step-sub">Three quick interactive labs: spot an AI mistake, upgrade a vague prompt live, and set your starting confidence.</p>
         </div>
-        <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark section done</button>
+        <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark step complete</button>
       </div>
 
-      <h3>Warm-Up: One Line Is Wrong</h3>
-      <p>An AI wrote this answer key. Click the line you think is wrong:</p>
-      <div class="choice-list">
-        <div class="choice-row" data-spot-row="1">
-          <span class="choice-quote"><strong>1.</strong> 1/2 + 1/4 = 3/4</span>
-          <button type="button" class="btn btn-outline btn-sm" data-spot-btn="1">Line 1 is wrong</button>
+      <!-- Lab 1A -->
+      <div class="lab-card">
+        <h3>Lab 1A &middot; Detective Warm-Up: One Line Is Wrong</h3>
+        <p>An AI wrote this math answer key. Click the line you think has the hidden error:</p>
+        <div class="choice-list">
+          <div class="choice-row" data-spot-row="1">
+            <span class="choice-quote"><strong>1.</strong> 1/2 + 1/4 = 3/4</span>
+            <button type="button" class="btn btn-outline btn-sm" data-spot-btn="1">Flag Line 1</button>
+          </div>
+          <div class="choice-row" data-spot-row="2">
+            <span class="choice-quote"><strong>2.</strong> 2/3 of 12 is 8</span>
+            <button type="button" class="btn btn-outline btn-sm" data-spot-btn="2">Flag Line 2</button>
+          </div>
+          <div class="choice-row" data-spot-row="3">
+            <span class="choice-quote"><strong>3.</strong> 0.35 is bigger than 0.5, because 35 is bigger than 5.</span>
+            <button type="button" class="btn btn-outline btn-sm" data-spot-btn="3">Flag Line 3</button>
+          </div>
         </div>
-        <div class="choice-row" data-spot-row="2">
-          <span class="choice-quote"><strong>2.</strong> 2/3 of 12 is 8</span>
-          <button type="button" class="btn btn-outline btn-sm" data-spot-btn="2">Line 2 is wrong</button>
-        </div>
-        <div class="choice-row" data-spot-row="3">
-          <span class="choice-quote"><strong>3.</strong> 0.35 is bigger than 0.5, because 35 is bigger than 5.</span>
-          <button type="button" class="btn btn-outline btn-sm" data-spot-btn="3">Line 3 is wrong</button>
-        </div>
-      </div>
-      <div id="spot-feedback" class="feedback-note" hidden></div>
-
-      <h3 style="margin-top:22px">What Is Gemini?</h3>
-      <div class="grid-3">
-        <div class="card">
-          <h3>It drafts fast</h3>
-          <p>Lessons, questions, and letters in seconds.</p>
-        </div>
-        <div class="card">
-          <h3>It can be wrong</h3>
-          <p>And sound completely sure while being wrong.</p>
-        </div>
-        <div class="card">
-          <h3>It has not met your kids</h3>
-          <p>It only knows what you type. <strong>Prompt</strong> = what you type. Plain sentences work.</p>
+        <div id="spot-feedback" class="feedback-note" hidden></div>
+        <div id="spot-visual" style="margin-top:12px" hidden>
+          <svg viewBox="0 0 460 88" width="100%" style="max-width:460px;background:#fff;border-radius:10px;border:1px solid #d4dfe9;display:block" role="img" aria-label="Visual decimal bar comparing 0.35 and 0.50">
+            <text x="12" y="25" font-size="13" font-weight="700" fill="#0e2841">0.35 (35/100)</text>
+            <rect x="120" y="12" width="320" height="18" rx="6" fill="#e6f2fa" />
+            <rect x="120" y="12" width="112" height="18" rx="6" fill="#b42318" />
+            <text x="12" y="65" font-size="13" font-weight="700" fill="#0e2841">0.50 (50/100)</text>
+            <rect x="120" y="52" width="320" height="18" rx="6" fill="#e6f2fa" />
+            <rect x="120" y="52" width="160" height="18" rx="6" fill="#157347" />
+          </svg>
         </div>
       </div>
 
-      <h3 style="margin-top:22px">Same AI. Better Ask.</h3>
-      <div data-seg-group>
-        <div class="seg-tabs" role="tablist" aria-label="Compare prompt quality">
-          <button type="button" class="seg-btn" role="tab" aria-selected="true" data-seg-tab="vague">Vague ask</button>
-          <button type="button" class="seg-btn" role="tab" aria-selected="false" data-seg-tab="clear">Clear ask (4 lines)</button>
+      <!-- Lab 1B -->
+      <div class="lab-card" id="prompt-upgrade-sim">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+          <h3 style="margin:0">Lab 1B &middot; Live Prompt Upgrade Simulator</h3>
+          <span class="badge badge-sky" id="sim-power-label">Getting clearer (2/4)</span>
         </div>
-        <div class="card" data-seg-panel="vague">
-          <p><strong>You type:</strong> &ldquo;Make a fractions worksheet.&rdquo;</p>
-          <p><strong>What comes back:</strong> 1. 1/2 + 1/2 = ___ &nbsp;|&nbsp; 2. 1/3 + 1/3 = ___ &nbsp;|&nbsp; 3. 3/4 &minus; 1/4 = ___</p>
+        <p style="margin:6px 0">Flip the 4 prompt building blocks ON and OFF to watch how the AI&rsquo;s draft changes:</p>
+        <div class="power-bar" aria-hidden="true"><div class="power-fill" id="sim-power-fill"></div></div>
+        <div class="chip-bar" role="group" aria-label="Prompt building blocks">
+          <button type="button" class="toggle-chip" data-sim-part="role" aria-pressed="true">+ Role (Grade 4 math)</button>
+          <button type="button" class="toggle-chip" data-sim-part="task" aria-pressed="true">+ Task (3 equal-fraction Qs)</button>
+          <button type="button" class="toggle-chip" data-sim-part="context" aria-pressed="false">+ Context (Learning English)</button>
+          <button type="button" class="toggle-chip" data-sim-part="format" aria-pressed="false">+ Format (Picture clue)</button>
         </div>
-        <div class="card" data-seg-panel="clear" hidden>
-          <p>
-            <strong>Role:</strong> Grade 4 math teacher.<br />
-            <strong>Task:</strong> 3 questions on equal fractions.<br />
-            <strong>Context:</strong> Some are learning English.<br />
-            <strong>Format:</strong> A picture clue on each.
-          </p>
-          <p style="margin-top:10px;color:var(--ok)"><strong>What comes back:</strong> &ldquo;Shade 1/2 of one bar and 2/4 of another. Are they the same size? Tell your partner why.&rdquo;</p>
+        <div class="sim-grid">
+          <div class="sim-pane">
+            <div class="sim-pane-label"><span>What you type (Prompt)</span></div>
+            <div id="sim-prompt-out"></div>
+          </div>
+          <div class="sim-pane sim-output">
+            <div class="sim-pane-label"><span>What Gemini drafts back</span></div>
+            <div id="sim-ai-out"></div>
+          </div>
         </div>
       </div>
 
-      <div class="card" style="margin-top:16px">
-        <h3>Fist to Five (Start of Session)</h3>
-        <p>How sure are you with AI today? Pick a number &mdash; we will check again at the end.</p>
+      <!-- Lab 1C -->
+      <div class="lab-card">
+        <h3>Lab 1C &middot; Fist to Five (Start Check-In)</h3>
+        <p>How sure do you feel using AI today? Pick a number &mdash; we will compare it at the end.</p>
         <div class="f2f-row" data-f2f="start" role="group" aria-label="Start confidence rating 0 to 5">
-          <button type="button" class="f2f-btn" data-val="0" aria-pressed="false">0</button>
-          <button type="button" class="f2f-btn" data-val="1" aria-pressed="false">1</button>
-          <button type="button" class="f2f-btn" data-val="2" aria-pressed="false">2</button>
-          <button type="button" class="f2f-btn" data-val="3" aria-pressed="false">3</button>
-          <button type="button" class="f2f-btn" data-val="4" aria-pressed="false">4</button>
-          <button type="button" class="f2f-btn" data-val="5" aria-pressed="false">5</button>
+          <button type="button" class="f2f-btn" data-val="0" aria-pressed="false"><b>0</b><span>Brand new</span></button>
+          <button type="button" class="f2f-btn" data-val="1" aria-pressed="false"><b>1</b><span>Curious</span></button>
+          <button type="button" class="f2f-btn" data-val="2" aria-pressed="false"><b>2</b><span>Tried once</span></button>
+          <button type="button" class="f2f-btn" data-val="3" aria-pressed="false"><b>3</b><span>Getting there</span></button>
+          <button type="button" class="f2f-btn" data-val="4" aria-pressed="false"><b>4</b><span>Comfortable</span></button>
+          <button type="button" class="f2f-btn" data-val="5" aria-pressed="false"><b>5</b><span>Ready to share</span></button>
         </div>
+      </div>
+
+      <div class="stage-nav">
+        <span class="step-sub">Today you make 3 things: a lesson, an exit ticket, and an easier version.</span>
+        <button type="button" class="btn btn-navy guided-only" data-stage-jump="next">Next: Stay Safe &rarr;</button>
       </div>
     </section>
 
-    <!-- ========== 2. STAY SAFE ========== -->
+    <!-- ========== STEP 2: STAY SAFE ========== -->
     <section class="step-section" id="sec-safe" data-step-section="safe" aria-labelledby="h-safe">
       <div class="step-header">
         <div>
           <div class="step-meta">
-            <span class="badge badge-sky">Section 2 · 0:11&ndash;0:17</span>
-            <span class="badge badge-gold">Three Rules</span>
+            <span class="badge badge-sky">Step 2 of 7 · 0:11&ndash;0:17</span>
+            <span class="badge badge-gold">Three Rules &amp; Privacy Lab</span>
           </div>
           <h2 class="step-title" id="h-safe">Stay Safe</h2>
-          <p class="step-sub">Three rules every time you use AI, plus a quick safety check.</p>
+          <p class="step-sub">Click each rule card for a real classroom example, then test yourself on the Paste Gate and Privacy Scanner.</p>
         </div>
-        <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark section done</button>
+        <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark step complete</button>
       </div>
 
       <div class="grid-3">
-        <div class="card card-navy">
-          <h3>1. Keep names out</h3>
-          <p>No student names, IDs, or private details (IEP/504/health).</p>
+        <button type="button" class="rule-card" data-rule-card aria-expanded="false">
+          <span class="badge badge-sky">Rule 1 · Click to flip</span>
+          <h3 style="margin-top:8px">Keep names out</h3>
+          <p>No student names, IDs, or private IEP/504 details.</p>
+          <div class="rule-example" hidden>
+            <strong>Use instead:</strong> Describe the whole-class need (e.g., &ldquo;Some students are learning English&rdquo;).
+          </div>
+        </button>
+        <button type="button" class="rule-card" data-rule-card aria-expanded="false">
+          <span class="badge badge-sky">Rule 2 · Click to flip</span>
+          <h3 style="margin-top:8px">Check it</h3>
+          <p>Read what AI wrote. Fix mistakes before students see it.</p>
+          <div class="rule-example" hidden>
+            <strong>Use instead:</strong> Solve question 1 yourself and check math, facts, and translations.
+          </div>
+        </button>
+        <button type="button" class="rule-card" data-rule-card aria-expanded="false">
+          <span class="badge badge-sky">Rule 3 · Click to flip</span>
+          <h3 style="margin-top:8px">You decide</h3>
+          <p>Follow City Schools rules. You choose what reaches kids.</p>
+          <div class="rule-example" hidden>
+            <strong>Remember:</strong> AI drafts; your knowledge of your class makes it worth teaching.
+          </div>
+        </button>
+      </div>
+
+      <div class="lab-card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+          <h3 style="margin:0">Paste Gate Challenge: Safe to Paste?</h3>
+          <span class="badge badge-gold" id="safe-score-badge">0 / 3 checked</span>
         </div>
-        <div class="card card-accent">
-          <h3>2. Check it</h3>
-          <p>Read what the AI wrote. Fix what is wrong before students see it.</p>
-        </div>
-        <div class="card card-gold">
-          <h3>3. You decide</h3>
-          <p>Follow <a href="https://www.baltimorecityschools.org/page/ai-guidance" target="_blank" rel="noopener">City Schools rules</a>. You choose what students see.</p>
+        <p style="margin:6px 0">Vote <strong>Safe</strong> or <strong>Stop</strong>. For any Stop prompt, click <strong>Scrub &amp; fix it</strong> to transform it live:</p>
+        <div class="choice-list">
+          <div class="choice-row" data-safe-row data-safe-answer="stop" data-orig-prompt="“Jaylen R. has ADHD. Write him a plan.”" data-safe-rewrite="“Focus tips for students who stall.”" data-safe-why="STOP — has a student name and private needs. Make it about the whole class.">
+            <span class="choice-quote">&ldquo;Jaylen R. has ADHD. Write him a plan.&rdquo;</span>
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline btn-sm" data-safe-vote="safe">Safe</button>
+              <button type="button" class="btn btn-outline btn-sm" data-safe-vote="stop">Stop</button>
+              <button type="button" class="btn btn-soft btn-sm" data-rewrite-btn>Scrub &amp; fix it</button>
+            </div>
+            <div class="feedback-note" data-safe-note style="width:100%" hidden></div>
+          </div>
+
+          <div class="choice-row" data-safe-row data-safe-answer="safe" data-orig-prompt="“14 of 24 students missed question 3.”" data-safe-why="SAFE — whole-class count only. No names or student records.">
+            <span class="choice-quote">&ldquo;14 of 24 students missed question 3.&rdquo;</span>
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline btn-sm" data-safe-vote="safe">Safe</button>
+              <button type="button" class="btn btn-outline btn-sm" data-safe-vote="stop">Stop</button>
+            </div>
+            <div class="feedback-note" data-safe-note style="width:100%" hidden></div>
+          </div>
+
+          <div class="choice-row" data-safe-row data-safe-answer="stop" data-orig-prompt="“Here is my roster. Make three groups.”" data-safe-rewrite="“Make a 3-group rotation chart.”" data-safe-why="STOP — never paste a class roster. Ask for a blank rotation chart instead.">
+            <span class="choice-quote">&ldquo;Here is my roster. Make three groups.&rdquo;</span>
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline btn-sm" data-safe-vote="safe">Safe</button>
+              <button type="button" class="btn btn-outline btn-sm" data-safe-vote="stop">Stop</button>
+              <button type="button" class="btn btn-soft btn-sm" data-rewrite-btn>Scrub &amp; fix it</button>
+            </div>
+            <div class="feedback-note" data-safe-note style="width:100%" hidden></div>
+          </div>
         </div>
       </div>
 
-      <h3 style="margin-top:22px">Quick Check: Safe to Paste?</h3>
-      <p>Vote <strong>Safe</strong> or <strong>Stop</strong> for each prompt. On a Stop, click <strong>See safe rewrite</strong>.</p>
-      <div class="choice-list">
-        <div class="choice-row" data-safe-row data-safe-answer="stop" data-orig-prompt="“Jaylen R. has ADHD. Write him a plan.”" data-safe-rewrite="“Focus tips for students who stall.”" data-safe-why="STOP — includes a student name and private needs. Make it about the whole class.">
-          <span class="choice-quote">&ldquo;Jaylen R. has ADHD. Write him a plan.&rdquo;</span>
-          <div class="btn-row">
-            <button type="button" class="btn btn-outline btn-sm" data-safe-vote="safe">Safe</button>
-            <button type="button" class="btn btn-outline btn-sm" data-safe-vote="stop">Stop</button>
-            <button type="button" class="btn btn-soft btn-sm" data-rewrite-btn>See safe rewrite</button>
-          </div>
-          <div class="feedback-note" data-safe-note style="width:100%" hidden></div>
-        </div>
+      <div class="lab-card">
+        <h3>Try It &middot; Live Privacy Scanner</h3>
+        <p style="margin-bottom:8px">Test any prompt idea right here (stays 100% in your browser) to see if anything private slips in:</p>
+        <input type="text" class="note-field" style="min-height:46px" id="privacy-scanner-input" placeholder="Try typing: 'Marcus T. has an IEP for reading...' or '6th grade math lesson on ratios'" />
+        <div id="privacy-scanner-out" class="feedback-note" hidden></div>
+      </div>
 
-        <div class="choice-row" data-safe-row data-safe-answer="safe" data-orig-prompt="“14 of 24 students missed question 3.”" data-safe-why="SAFE — whole-class count with no student names or private records.">
-          <span class="choice-quote">&ldquo;14 of 24 students missed question 3.&rdquo;</span>
-          <div class="btn-row">
-            <button type="button" class="btn btn-outline btn-sm" data-safe-vote="safe">Safe</button>
-            <button type="button" class="btn btn-outline btn-sm" data-safe-vote="stop">Stop</button>
-          </div>
-          <div class="feedback-note" data-safe-note style="width:100%" hidden></div>
-        </div>
-
-        <div class="choice-row" data-safe-row data-safe-answer="stop" data-orig-prompt="“Here is my roster. Make three groups.”" data-safe-rewrite="“Make a 3-group rotation chart.”" data-safe-why="STOP — never paste student rosters or records. Ask for a blank template instead.">
-          <span class="choice-quote">&ldquo;Here is my roster. Make three groups.&rdquo;</span>
-          <div class="btn-row">
-            <button type="button" class="btn btn-outline btn-sm" data-safe-vote="safe">Safe</button>
-            <button type="button" class="btn btn-outline btn-sm" data-safe-vote="stop">Stop</button>
-            <button type="button" class="btn btn-soft btn-sm" data-rewrite-btn>See safe rewrite</button>
-          </div>
-          <div class="feedback-note" data-safe-note style="width:100%" hidden></div>
-        </div>
+      <div class="stage-nav">
+        <button type="button" class="btn btn-outline guided-only" data-stage-jump="prev">&larr; Back</button>
+        <button type="button" class="btn btn-navy guided-only" data-stage-jump="next">Next: Open Gemini &rarr;</button>
       </div>
     </section>
 
-    <!-- ========== 3. GET READY: OPEN GEMINI ========== -->
+    <!-- ========== STEP 3: GET READY: OPEN GEMINI ========== -->
     <section class="step-section" id="sec-ready" data-step-section="ready" aria-labelledby="h-ready">
       <div class="step-header">
         <div>
           <div class="step-meta">
-            <span class="badge badge-gold">Get Ready · 7 Minutes</span>
+            <span class="badge badge-gold">Step 3 of 7 · Get Ready · 7 Min</span>
             <span class="badge badge-sky">0:17&ndash;0:24</span>
           </div>
           <h2 class="step-title" id="h-ready">Open Gemini</h2>
-          <p class="step-sub">Everyone gets into Gemini before we start Task 1. Help your neighbor.</p>
+          <p class="step-sub">Everyone gets signed in before Task 1. Click each click-path button below as you complete it.</p>
         </div>
         <div class="btn-row">
           <div class="timer-box no-print" data-timer-mins="7">
@@ -233,15 +295,19 @@
             <button type="button" class="btn btn-navy btn-sm" data-timer-toggle>Start</button>
             <button type="button" class="btn btn-outline btn-sm" data-timer-reset>Reset</button>
           </div>
-          <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark section done</button>
+          <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark step complete</button>
         </div>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:14px">
+        <a class="btn btn-primary" href="https://gemini.google.com/" target="_blank" rel="noopener">Launch gemini.google.com &nearr;</a>
       </div>
 
       <ol class="checklist">
         <li>
           <input type="checkbox" id="s1-r1" data-save="s1-r1" />
           <span class="step-num-dot">1</span>
-          <label for="s1-r1">Go to <a href="https://gemini.google.com/" target="_blank" rel="noopener"><span class="kbd">gemini.google.com</span> &nearr;</a>.</label>
+          <label for="s1-r1">Go to <span class="kbd">gemini.google.com</span>.</label>
         </li>
         <li>
           <input type="checkbox" id="s1-r2" data-save="s1-r2" />
@@ -255,29 +321,40 @@
         </li>
       </ol>
 
-      <div class="path-strip" aria-label="Click path">
-        <span class="path-node">gemini.google.com</span><span class="path-arrow">&rsaquo;</span>
-        <span class="path-node">Sign in</span><span class="path-arrow">&rsaquo;</span>
-        <span class="path-node">Hello</span><span class="path-arrow">&rsaquo;</span>
-        <span class="path-node">Enter</span>
+      <div class="path-strip" aria-label="Interactive click path (click each step as you do it)">
+        <span class="quick-bar-label">Tap as you go:</span>
+        <button type="button" class="path-node">gemini.google.com</button><span class="path-arrow">&rsaquo;</span>
+        <button type="button" class="path-node">Sign in</button><span class="path-arrow">&rsaquo;</span>
+        <button type="button" class="path-node">Hello</button><span class="path-arrow">&rsaquo;</span>
+        <button type="button" class="path-node">Enter</button>
       </div>
 
       <div class="callout-grid">
         <div class="callout callout-done"><strong>Done when:</strong> Gemini wrote back to you.</div>
         <div class="callout callout-stuck"><strong>Stuck?</strong> Can&rsquo;t sign in? Share a partner&rsquo;s screen today.</div>
       </div>
+
+      <details class="stuck-details">
+        <summary>Need troubleshooting tips?</summary>
+        <p style="margin:8px 0 0">Make sure you are signed into Chrome with your <strong>school Google account</strong> (not personal Gmail). If Gemini asks to accept terms, click Continue.</p>
+      </details>
+
+      <div class="stage-nav">
+        <button type="button" class="btn btn-outline guided-only" data-stage-jump="prev">&larr; Back</button>
+        <button type="button" class="btn btn-navy guided-only" data-stage-jump="next">Next: Task 1 (Make a Lesson) &rarr;</button>
+      </div>
     </section>
 
-    <!-- ========== 4. TASK 1: MAKE A LESSON ========== -->
+    <!-- ========== STEP 4: TASK 1: MAKE A LESSON ========== -->
     <section class="step-section" id="sec-task1" data-step-section="task1" aria-labelledby="h-task1">
       <div class="step-header">
         <div>
           <div class="step-meta">
-            <span class="badge badge-gold">Task 1 of 3 · 15 Minutes</span>
+            <span class="badge badge-gold">Step 4 of 7 · Task 1 of 3 · 15 Min</span>
             <span class="badge badge-sky">0:24&ndash;0:39</span>
           </div>
           <h2 class="step-title" id="h-task1">Make a Lesson</h2>
-          <p class="step-sub">Fill in your grade, subject, and topic below, copy the prompt, paste it into Gemini, and save to Google Docs.</p>
+          <p class="step-sub">Tap quick-pick chips or type your own grade, subject, and topic &mdash; then copy into Gemini and export to Google Docs.</p>
         </div>
         <div class="btn-row">
           <div class="timer-box no-print" data-timer-mins="15">
@@ -285,27 +362,35 @@
             <button type="button" class="btn btn-navy btn-sm" data-timer-toggle>Start</button>
             <button type="button" class="btn btn-outline btn-sm" data-timer-reset>Reset</button>
           </div>
-          <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark section done</button>
+          <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark step complete</button>
         </div>
       </div>
 
-      <ol class="checklist">
-        <li>
-          <input type="checkbox" id="s1-t1-1" data-save="s1-t1-1" />
-          <span class="step-num-dot">1</span>
-          <label for="s1-t1-1">Fill in the blanks below, then click <strong>Copy Prompt</strong> and paste it into Gemini.</label>
-        </li>
-        <li>
-          <input type="checkbox" id="s1-t1-2" data-save="s1-t1-2" />
-          <span class="step-num-dot">2</span>
-          <label for="s1-t1-2">Press <span class="kbd">Enter</span> and read what comes back.</label>
-        </li>
-        <li>
-          <input type="checkbox" id="s1-t1-3" data-save="s1-t1-3" />
-          <span class="step-num-dot">3</span>
-          <label for="s1-t1-3">Save it to Google Docs (<span class="kbd">Share &amp; export</span> &rsaquo; <span class="kbd">Export to Docs</span>).</label>
-        </li>
-      </ol>
+      <div class="lab-card" style="margin-top:0">
+        <h3>Quick-Pick Your Class (or type in the boxes below)</h3>
+        <div class="chip-bar" aria-label="Quick pick grade">
+          <span class="quick-bar-label">Grade:</span>
+          <button type="button" class="toggle-chip" data-pick-target="GRADE" data-pick-value="2nd grade">2nd grade</button>
+          <button type="button" class="toggle-chip" data-pick-target="GRADE" data-pick-value="4th grade">4th grade</button>
+          <button type="button" class="toggle-chip" data-pick-target="GRADE" data-pick-value="6th grade">6th grade</button>
+          <button type="button" class="toggle-chip" data-pick-target="GRADE" data-pick-value="8th grade">8th grade</button>
+          <button type="button" class="toggle-chip" data-pick-target="GRADE" data-pick-value="10th grade">10th grade</button>
+        </div>
+        <div class="chip-bar" aria-label="Quick pick subject">
+          <span class="quick-bar-label">Subject:</span>
+          <button type="button" class="toggle-chip" data-pick-target="SUBJECT" data-pick-value="math">Math</button>
+          <button type="button" class="toggle-chip" data-pick-target="SUBJECT" data-pick-value="ELA">ELA</button>
+          <button type="button" class="toggle-chip" data-pick-target="SUBJECT" data-pick-value="science">Science</button>
+          <button type="button" class="toggle-chip" data-pick-target="SUBJECT" data-pick-value="social studies">Social Studies</button>
+          <button type="button" class="toggle-chip" data-pick-target="SUBJECT" data-pick-value="ESOL">ESOL</button>
+        </div>
+        <div class="chip-bar" data-addon-group="t1-addons" aria-label="Optional prompt add-ons">
+          <span class="quick-bar-label">Optional boost:</span>
+          <button type="button" class="toggle-chip" aria-pressed="false" data-addon-text="Include one visual or diagram idea.">+ Visual idea</button>
+          <button type="button" class="toggle-chip" aria-pressed="false" data-addon-text="Add one partner talk sentence frame.">+ Partner talk frame</button>
+          <button type="button" class="toggle-chip" aria-pressed="false" data-addon-text="List 3 key vocabulary words with simple definitions.">+ Key vocab</button>
+        </div>
+      </div>
 
       <div class="prompt-box">
         <div class="prompt-head">
@@ -313,6 +398,7 @@
           <div class="btn-row">
             <button type="button" class="btn btn-outline btn-sm" data-fill-sample>Use sample topic</button>
             <button type="button" class="btn btn-navy btn-sm" data-copy-prompt>Copy Prompt</button>
+            <a class="btn btn-soft btn-sm" href="https://gemini.google.com/" target="_blank" rel="noopener">Open Gemini &nearr;</a>
           </div>
         </div>
         <p class="prompt-text">
@@ -321,33 +407,57 @@
           <input class="blank-input" aria-label="Subject" placeholder="SUBJECT" data-blank="SUBJECT" data-save="s1-subject" />.
           Write a 15-minute lesson on
           <input class="blank-input" aria-label="Topic" placeholder="TOPIC" data-blank="TOPIC" data-save="s1-topic" />.
-          Some students are learning English. Use short numbered steps.
+          Some students are learning English. Use short numbered steps.<span class="prompt-addon-preview" id="t1-addons"></span>
         </p>
       </div>
 
-      <div class="path-strip" aria-label="Click path">
-        <span class="path-node">Paste</span><span class="path-arrow">&rsaquo;</span>
-        <span class="path-node">Enter</span><span class="path-arrow">&rsaquo;</span>
-        <span class="path-node">Share &amp; export</span><span class="path-arrow">&rsaquo;</span>
-        <span class="path-node">Export to Docs</span>
+      <ol class="checklist">
+        <li>
+          <input type="checkbox" id="s1-t1-1" data-save="s1-t1-1" />
+          <span class="step-num-dot">1</span>
+          <label for="s1-t1-1">Paste the prompt into Gemini and press <span class="kbd">Enter</span>.</label>
+        </li>
+        <li>
+          <input type="checkbox" id="s1-t1-2" data-save="s1-t1-2" />
+          <span class="step-num-dot">2</span>
+          <label for="s1-t1-2">Read the lesson. Check that it actually fits your students.</label>
+        </li>
+        <li>
+          <input type="checkbox" id="s1-t1-3" data-save="s1-t1-3" />
+          <span class="step-num-dot">3</span>
+          <label for="s1-t1-3">Save it to Google Docs (<span class="kbd">Share &amp; export</span> &rsaquo; <span class="kbd">Export to Docs</span>).</label>
+        </li>
+      </ol>
+
+      <div class="path-strip">
+        <span class="quick-bar-label">Tap as you go:</span>
+        <button type="button" class="path-node">Paste</button><span class="path-arrow">&rsaquo;</span>
+        <button type="button" class="path-node">Enter</button><span class="path-arrow">&rsaquo;</span>
+        <button type="button" class="path-node">Share &amp; export</button><span class="path-arrow">&rsaquo;</span>
+        <button type="button" class="path-node">Export to Docs</button>
       </div>
 
       <div class="callout-grid">
         <div class="callout callout-done"><strong>Done when:</strong> Your lesson is in Google Docs.</div>
         <div class="callout callout-stuck"><strong>Stuck?</strong> No topic? Click <em>Use sample topic</em> above (6th grade, math, equal ratios).</div>
       </div>
+
+      <div class="stage-nav">
+        <button type="button" class="btn btn-outline guided-only" data-stage-jump="prev">&larr; Back</button>
+        <button type="button" class="btn btn-navy guided-only" data-stage-jump="next">Next: Task 2 (Exit Ticket) &rarr;</button>
+      </div>
     </section>
 
-    <!-- ========== 5. TASK 2: EXIT TICKET + SHOW A PARTNER ========== -->
+    <!-- ========== STEP 5: TASK 2: EXIT TICKET + SHOW A PARTNER ========== -->
     <section class="step-section" id="sec-task2" data-step-section="task2" aria-labelledby="h-task2">
       <div class="step-header">
         <div>
           <div class="step-meta">
-            <span class="badge badge-gold">Task 2 of 3 · 12 Minutes + 4 Min Share</span>
+            <span class="badge badge-gold">Step 5 of 7 · Task 2 of 3 · 12m + 4m Share</span>
             <span class="badge badge-sky">0:39&ndash;0:55</span>
           </div>
           <h2 class="step-title" id="h-task2">Make an Exit Ticket</h2>
-          <p class="step-sub">Stay in the same Gemini chat. Solve question 1 yourself before you trust the answer key.</p>
+          <p class="step-sub">Stay in the <strong>same chat</strong> so Gemini remembers your lesson. Solve question 1 yourself before trusting the key.</p>
         </div>
         <div class="btn-row">
           <div class="timer-box no-print" data-timer-mins="12">
@@ -355,20 +465,37 @@
             <button type="button" class="btn btn-navy btn-sm" data-timer-toggle>Start</button>
             <button type="button" class="btn btn-outline btn-sm" data-timer-reset>Reset</button>
           </div>
-          <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark section done</button>
+          <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark step complete</button>
         </div>
+      </div>
+
+      <div class="chip-bar" data-addon-group="t2-addons" aria-label="Optional exit ticket add-ons">
+        <span class="quick-bar-label">Optional boost:</span>
+        <button type="button" class="toggle-chip" aria-pressed="false" data-addon-text="Make question 1 multiple choice.">+ Q1 multiple choice</button>
+        <button type="button" class="toggle-chip" aria-pressed="false" data-addon-text="Make question 3 a short real-world word problem.">+ Q3 word problem</button>
+        <button type="button" class="toggle-chip" aria-pressed="false" data-addon-text="Add a sentence starter for explaining the answer.">+ Sentence starter</button>
+      </div>
+
+      <div class="prompt-box">
+        <div class="prompt-head">
+          <b>Paste this into the SAME Gemini chat</b>
+          <button type="button" class="btn btn-navy btn-sm" data-copy-prompt>Copy Prompt</button>
+        </div>
+        <p class="prompt-text">
+          Write a 3-question exit ticket for this lesson. Put the answer key at the bottom. Explain each answer.<span class="prompt-addon-preview" id="t2-addons"></span>
+        </p>
       </div>
 
       <ol class="checklist">
         <li>
           <input type="checkbox" id="s1-t2-1" data-save="s1-t2-1" />
           <span class="step-num-dot">1</span>
-          <label for="s1-t2-1">Stay in the <strong>same chat</strong>. Paste the box below.</label>
+          <label for="s1-t2-1">Stay in the <strong>same chat</strong> and paste the box above.</label>
         </li>
         <li>
           <input type="checkbox" id="s1-t2-2" data-save="s1-t2-2" />
           <span class="step-num-dot">2</span>
-          <label for="s1-t2-2">Answer question 1 yourself. Check the key.</label>
+          <label for="s1-t2-2">Answer question 1 yourself. Check Gemini&rsquo;s key.</label>
         </li>
         <li>
           <input type="checkbox" id="s1-t2-3" data-save="s1-t2-3" />
@@ -377,54 +504,54 @@
         </li>
       </ol>
 
-      <div class="prompt-box">
-        <div class="prompt-head">
-          <b>Paste this into the same Gemini chat</b>
-          <button type="button" class="btn btn-navy btn-sm" data-copy-prompt>Copy Prompt</button>
-        </div>
-        <p class="prompt-text">
-          Write a 3-question exit ticket for this lesson. Put the answer key at the bottom. Explain each answer.
-        </p>
-      </div>
-
-      <div class="path-strip" aria-label="Click path">
-        <span class="path-node">Same chat</span><span class="path-arrow">&rsaquo;</span>
-        <span class="path-node">Paste</span><span class="path-arrow">&rsaquo;</span>
-        <span class="path-node">Enter</span><span class="path-arrow">&rsaquo;</span>
-        <span class="path-node">Export to Docs</span>
-      </div>
-
       <div class="callout-grid">
         <div class="callout callout-done"><strong>Done when:</strong> You checked one answer, and the ticket is saved.</div>
-        <div class="callout callout-stuck"><strong>Stuck?</strong> Wrong answer in the key? Type: <span class="kbd">Check question 1 again.</span></div>
+        <div class="callout callout-stuck">
+          <strong>Wrong answer in the key?</strong>
+          <button type="button" class="btn btn-outline btn-sm" style="margin-left:6px" data-copy-literal="Check question 1 again.">Copy: &ldquo;Check question 1 again.&rdquo;</button>
+        </div>
       </div>
 
-      <div class="card card-accent" style="margin-top:18px">
-        <h3>Halfway Pause: Show a Partner (30 seconds each)</h3>
-        <p>Turn your screen and share two things:</p>
-        <div class="grid-2">
+      <div class="lab-card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+          <div>
+            <h3 style="margin:0">Halfway Pause &middot; Show a Partner</h3>
+            <p style="margin:4px 0 0">Turn your screen. 30 seconds each way:</p>
+          </div>
+          <div class="timer-box no-print" data-timer-secs="30">
+            <span class="timer-display">0:30</span>
+            <button type="button" class="btn btn-navy btn-sm" data-timer-toggle>30s Timer</button>
+            <button type="button" class="btn btn-outline btn-sm" data-timer-reset>Reset</button>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:12px">
           <div>
             <label for="s1-keep"><strong>Keep:</strong> One thing the AI got right</label>
-            <textarea class="note-field" id="s1-keep" data-save="s1-keep" placeholder="Jot down what worked well..."></textarea>
+            <textarea class="note-field" id="s1-keep" data-save="s1-keep" placeholder="What worked well?"></textarea>
           </div>
           <div>
             <label for="s1-change"><strong>Change:</strong> One thing you would fix for your class</label>
-            <textarea class="note-field" id="s1-change" data-save="s1-change" placeholder="What would you adjust for your students?"></textarea>
+            <textarea class="note-field" id="s1-change" data-save="s1-change" placeholder="What is your teacher expertise adding?"></textarea>
           </div>
         </div>
       </div>
+
+      <div class="stage-nav">
+        <button type="button" class="btn btn-outline guided-only" data-stage-jump="prev">&larr; Back</button>
+        <button type="button" class="btn btn-navy guided-only" data-stage-jump="next">Next: Task 3 (Easier Version) &rarr;</button>
+      </div>
     </section>
 
-    <!-- ========== 6. TASK 3: MAKE AN EASIER VERSION ========== -->
+    <!-- ========== STEP 6: TASK 3: MAKE AN EASIER VERSION ========== -->
     <section class="step-section" id="sec-task3" data-step-section="task3" aria-labelledby="h-task3">
       <div class="step-header">
         <div>
           <div class="step-meta">
-            <span class="badge badge-gold">Task 3 of 3 · 12 Minutes</span>
+            <span class="badge badge-gold">Step 6 of 7 · Task 3 of 3 · 12 Min</span>
             <span class="badge badge-sky">0:55&ndash;1:07</span>
           </div>
           <h2 class="step-title" id="h-task3">Make an Easier Version</h2>
-          <p class="step-sub">Easier words, same learning goal. Stay in the same chat so Gemini remembers your lesson.</p>
+          <p class="step-sub">Easier words, same grade-level learning goal. Stay in the same chat.</p>
         </div>
         <div class="btn-row">
           <div class="timer-box no-print" data-timer-mins="12">
@@ -432,20 +559,49 @@
             <button type="button" class="btn btn-navy btn-sm" data-timer-toggle>Start</button>
             <button type="button" class="btn btn-outline btn-sm" data-timer-reset>Reset</button>
           </div>
-          <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark section done</button>
+          <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark step complete</button>
         </div>
       </div>
 
-      <ol class="checklist">
+      <div class="prompt-box">
+        <div class="prompt-head">
+          <b>Paste this into the SAME Gemini chat</b>
+          <button type="button" class="btn btn-navy btn-sm" data-copy-prompt>Copy Prompt</button>
+        </div>
+        <p class="prompt-text">
+          Make a one-page student version of this lesson. Use short sentences, 5 key words with meanings, and a sentence starter. Keep the same goal.
+        </p>
+      </div>
+
+      <div class="lab-card">
+        <h3>One-Click Follow-Up Tweaks (if needed)</h3>
+        <p style="margin-bottom:10px">Click any follow-up to copy it straight to your clipboard and paste into Gemini:</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-outline btn-sm" data-copy-literal="Make the sentences shorter.">Copy: &ldquo;Make the sentences shorter.&rdquo;</button>
+          <button type="button" class="btn btn-outline btn-sm" data-copy-literal="Add a simple word bank at the top.">Copy: &ldquo;Add a simple word bank.&rdquo;</button>
+          <button type="button" class="btn btn-outline btn-sm" data-copy-literal="Add Spanish translations for the 5 key words.">Copy: &ldquo;Add Spanish key words.&rdquo;</button>
+        </div>
+      </div>
+
+      <div class="lab-card">
+        <h3>Quick Teacher Check: Is the learning goal still the same?</h3>
+        <div class="btn-row">
+          <button type="button" class="btn btn-soft btn-sm" data-goal-check="yes">Yes, same learning goal &#10003;</button>
+          <button type="button" class="btn btn-outline btn-sm" data-goal-check="no">It watered down the goal</button>
+        </div>
+        <div id="goal-check-feedback" class="feedback-note" hidden></div>
+      </div>
+
+      <ol class="checklist" style="margin-top:14px">
         <li>
           <input type="checkbox" id="s1-t3-1" data-save="s1-t3-1" />
           <span class="step-num-dot">1</span>
-          <label for="s1-t3-1">Stay in the <strong>same chat</strong>. Paste the box below.</label>
+          <label for="s1-t3-1">Stay in the <strong>same chat</strong> and paste the prompt.</label>
         </li>
         <li>
           <input type="checkbox" id="s1-t3-2" data-save="s1-t3-2" />
           <span class="step-num-dot">2</span>
-          <label for="s1-t3-2">Read it. Is the learning goal still the same?</label>
+          <label for="s1-t3-2">Read it and check that the goal stayed intact.</label>
         </li>
         <li>
           <input type="checkbox" id="s1-t3-3" data-save="s1-t3-3" />
@@ -454,89 +610,74 @@
         </li>
       </ol>
 
-      <div class="prompt-box">
-        <div class="prompt-head">
-          <b>Paste this into the same Gemini chat</b>
-          <button type="button" class="btn btn-navy btn-sm" data-copy-prompt>Copy Prompt</button>
-        </div>
-        <p class="prompt-text">
-          Make a one-page student version of this lesson. Use short sentences, 5 key words with meanings, and a sentence starter. Keep the same goal.
-        </p>
-      </div>
-
-      <div class="path-strip" aria-label="Click path">
-        <span class="path-node">Same chat</span><span class="path-arrow">&rsaquo;</span>
-        <span class="path-node">Paste</span><span class="path-arrow">&rsaquo;</span>
-        <span class="path-node">Enter</span><span class="path-arrow">&rsaquo;</span>
-        <span class="path-node">Export to Docs</span>
-      </div>
-
       <div class="callout-grid">
         <div class="callout callout-done"><strong>Done when:</strong> You have a page a student could read today.</div>
-        <div class="callout callout-stuck"><strong>Stuck?</strong> Still too hard? Type: <span class="kbd">Make the sentences shorter.</span></div>
+        <div class="callout callout-stuck"><strong>Stuck?</strong> Still too hard? Click <em>Make the sentences shorter</em> above.</div>
+      </div>
+
+      <div class="stage-nav">
+        <button type="button" class="btn btn-outline guided-only" data-stage-jump="prev">&larr; Back</button>
+        <button type="button" class="btn btn-navy guided-only" data-stage-jump="next">Next: Wrap Up &rarr;</button>
       </div>
     </section>
 
-    <!-- ========== 7. WRAP UP ========== -->
+    <!-- ========== STEP 7: WRAP UP ========== -->
     <section class="step-section" id="sec-wrap" data-step-section="wrap" aria-labelledby="h-wrap">
       <div class="step-header">
         <div>
           <div class="step-meta">
-            <span class="badge badge-ok">Wrap Up · 3 Minutes</span>
+            <span class="badge badge-ok">Step 7 of 7 · Wrap Up · 3 Min</span>
             <span class="badge badge-sky">1:07&ndash;1:10</span>
           </div>
-          <h2 class="step-title" id="h-wrap">You Did It</h2>
-          <p class="step-sub">Open Google Drive &mdash; your three things are saved. Pick one to use this week.</p>
+          <h2 class="step-title" id="h-wrap">You Did It!</h2>
+          <p class="step-sub">Open Google Drive &mdash; your three artifacts are ready. Check them off and lock in one move for this week.</p>
         </div>
-        <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark section done</button>
+        <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark step complete</button>
       </div>
 
-      <ol class="checklist">
-        <li>
-          <input type="checkbox" id="s1-w1" data-save="s1-w1" />
-          <label for="s1-w1"><strong>A lesson</strong> (saved to Google Docs)</label>
-        </li>
-        <li>
-          <input type="checkbox" id="s1-w2" data-save="s1-w2" />
-          <label for="s1-w2"><strong>An exit ticket and answer key</strong> (checked &amp; saved)</label>
-        </li>
-        <li>
-          <input type="checkbox" id="s1-w3" data-save="s1-w3" />
-          <label for="s1-w3"><strong>An easier student version</strong> (same goal, saved)</label>
-        </li>
-      </ol>
+      <div class="artifact-shelf">
+        <label class="artifact-tile"><input type="checkbox" id="s1-w1" data-save="s1-w1" /><span><strong>1. A 15-minute lesson</strong><br /><small>Saved in Google Docs</small></span></label>
+        <label class="artifact-tile"><input type="checkbox" id="s1-w2" data-save="s1-w2" /><span><strong>2. Exit ticket + key</strong><br /><small>Checked &amp; saved</small></span></label>
+        <label class="artifact-tile"><input type="checkbox" id="s1-w3" data-save="s1-w3" /><span><strong>3. Easier student version</strong><br /><small>Same goal, saved</small></span></label>
+      </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <h3>Fist to Five (End of Session)</h3>
-          <p>How sure are you with AI now?</p>
+      <div class="grid-2" style="margin-top:16px">
+        <div class="lab-card" style="margin-top:0">
+          <h3>Fist to Five (End Check-Out)</h3>
+          <p>How sure do you feel using AI now?</p>
           <div class="f2f-row" data-f2f="end" role="group" aria-label="End confidence rating 0 to 5">
-            <button type="button" class="f2f-btn" data-val="0" aria-pressed="false">0</button>
-            <button type="button" class="f2f-btn" data-val="1" aria-pressed="false">1</button>
-            <button type="button" class="f2f-btn" data-val="2" aria-pressed="false">2</button>
-            <button type="button" class="f2f-btn" data-val="3" aria-pressed="false">3</button>
-            <button type="button" class="f2f-btn" data-val="4" aria-pressed="false">4</button>
-            <button type="button" class="f2f-btn" data-val="5" aria-pressed="false">5</button>
+            <button type="button" class="f2f-btn" data-val="0" aria-pressed="false"><b>0</b><span>Brand new</span></button>
+            <button type="button" class="f2f-btn" data-val="1" aria-pressed="false"><b>1</b><span>Curious</span></button>
+            <button type="button" class="f2f-btn" data-val="2" aria-pressed="false"><b>2</b><span>Tried once</span></button>
+            <button type="button" class="f2f-btn" data-val="3" aria-pressed="false"><b>3</b><span>Getting there</span></button>
+            <button type="button" class="f2f-btn" data-val="4" aria-pressed="false"><b>4</b><span>Comfortable</span></button>
+            <button type="button" class="f2f-btn" data-val="5" aria-pressed="false"><b>5</b><span>Ready to share</span></button>
           </div>
           <p id="f2f-summary" class="feedback-note ok" hidden></p>
         </div>
 
-        <div class="card">
-          <label for="s1-thisweek"><strong>This week, I will try:</strong></label>
-          <textarea class="note-field" id="s1-thisweek" data-save="s1-thisweek" placeholder="Which of your 3 pieces will you use with students this week?"></textarea>
+        <div class="lab-card" style="margin-top:0">
+          <label for="s1-thisweek"><strong>This week, I will use:</strong></label>
+          <textarea class="note-field" id="s1-thisweek" data-save="s1-thisweek" placeholder="Pick one of your three pieces to try with students this week..."></textarea>
+          <div class="btn-row" style="margin-top:10px">
+            <button type="button" class="btn btn-navy btn-sm no-print" id="btn-copy-summary">Copy My Takeaways</button>
+            <a class="btn btn-soft btn-sm" href="https://drive.google.com/" target="_blank" rel="noopener">Open Google Drive &nearr;</a>
+          </div>
         </div>
       </div>
 
-      <div class="btn-row" style="margin-top:18px">
-        <a class="btn btn-primary" href="/pd/part-2/">Continue to Part 2: Beyond Prompts &rarr;</a>
-        <a class="btn btn-soft" href="/pd/ai-for-the-classroom/supplemental/session-1-keep-exploring.html">Keep Exploring (Session 1)</a>
-        <a class="btn btn-outline" href="/pd/">Back to PD Hub</a>
-        <button type="button" class="btn btn-outline btn-sm no-print" id="btn-reset-progress" style="margin-left:auto">Reset my progress</button>
+      <div class="stage-nav">
+        <button type="button" class="btn btn-outline guided-only" data-stage-jump="prev">&larr; Back</button>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="/pd/part-2/">Continue to Part 2: Beyond Prompts &rarr;</a>
+          <a class="btn btn-soft" href="/pd/ai-for-the-classroom/supplemental/session-1-keep-exploring.html">Keep Exploring (Session 1)</a>
+          <button type="button" class="btn btn-outline btn-sm no-print" id="btn-reset-progress">Reset progress</button>
+        </div>
       </div>
     </section>
 
     <footer class="site-footer">
-      <span>Your checkmarks and notes stay saved automatically in this browser.</span>
+      <span>Your progress, choices, and notes save automatically in this browser.</span>
       <span><a href="/pd/">PD Hub</a> &middot; <a href="/pd/part-2/">Part 2</a></span>
     </footer>
   </main>
