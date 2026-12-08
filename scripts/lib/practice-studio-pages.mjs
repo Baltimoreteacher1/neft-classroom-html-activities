@@ -357,6 +357,19 @@ export function pageFor({
       <div data-ka-game></div>
     </section>`
       : "";
+  const kaSkillsBlock =
+    id === "6-8" && !challenge
+      ? `    <section class="ka-skills" aria-labelledby="ka-skills-title">
+      <p class="stage-eyebrow">${bi("Build the skills", "Desarrolla las habilidades")}</p>
+      <h2 id="ka-skills-title">${bi("From like terms to equivalent expressions", "De términos semejantes a expresiones equivalentes")}</h2>
+      <ol>
+        <li><h3>${bi("Combine like terms", "Combina términos semejantes")}</h3><p>${bi("Group terms with the same variable part, then add their coefficients.", "Agrupa los términos con la misma parte variable y luego suma sus coeficientes.")}</p><p class="ka-example">4x + 3 + 2x + 5 = 6x + 8</p></li>
+        <li><h3>${bi("Use the Distributive Property", "Usa la propiedad distributiva")}</h3><p>${bi("Multiply the outside factor by every term inside the parentheses.", "Multiplica el factor de afuera por cada término dentro del paréntesis.")}</p><p class="ka-example">3(x + 4) = 3x + 12</p></li>
+        <li><h3>${bi("Distribute, then combine", "Distribuye y luego combina")}</h3><p>${bi("Distribute first. Then combine terms with the same variable part.", "Primero distribuye. Después combina los términos con la misma parte variable.")}</p><p class="ka-example">3(x + 4) + 2(x + 1) = 3x + 12 + 2x + 2 = 5x + 14</p></li>
+        <li><h3>${bi("Substitute to evaluate", "Sustituye para evaluar")}</h3><p>${bi("Replace each variable with its value, then follow the order of operations.", "Reemplaza cada variable con su valor y luego sigue el orden de las operaciones.")}</p><p class="ka-example">5x + 14, when x = 2: 5(2) + 14 = 24</p></li>
+      </ol>
+    </section>`
+      : "";
   const panels =
     sections
       .map(
@@ -366,7 +379,7 @@ export function pageFor({
         ) => `    <section id="panel-${i + 1}" class="tab-panel${i === 0 ? " active" : ""}" role="tabpanel" aria-labelledby="tab-${i + 1}">
       <div class="topic-strip"><div><p class="stage-eyebrow">${bi(`Stage ${i + 1} of ${totalStages}`, `Etapa ${i + 1} de ${totalStages}`)}${s.optional ? ` · ${bi("Optional", "Opcional")}` : ""}</p><h2>${bi(s.name, s.nameEs)}</h2><p class="stage-purpose">${esc(s.p)}</p><p class="es-text" lang="es">${esc(s.pEs)}</p></div>
         <div class="stepper-bar"><div class="dots-row" id="dots-${i + 1}" role="group" aria-label="${esc(s.name)} problems"></div></div></div>
-      ${notesBlock(s.notes)}${ep2Slot(i)}
+      ${i === 0 ? kaSkillsBlock : ""}${notesBlock(s.notes)}${ep2Slot(i)}
       <div class="stage-card" id="stage-${i + 1}"></div>
       ${ld.realWorldCheck !== false && WP_STEP_PANELS.includes(i) && !(hasEquivPart2 && i === 2) ? wordProblemsInline(id, WP_STEP_PANELS.indexOf(i)) : ""}
       ${i === sections.length - 1 ? wordProblemsCta(id, challenge ? `/math/practice-studio/${id}/challenge/` : `/math/practice-studio/${id}/`) : ""}
@@ -435,20 +448,6 @@ ${ld.glossary?.length ? `      ${glossaryBlock(ld.glossary.map((/** @type {any} 
 
 ${partsModel ? `    ${expressionPartsModel()}` : ""}${algExprModel ? `    ${algebraicExpressionsModel()}` : ""}
 ${curiosity ? `${curiosityPracticeBlock(curiosity, mode, otherUrl)}\n` : ""}
-${
-  id === "6-8" && !challenge
-    ? `    <section class="ka-skills" aria-labelledby="ka-skills-title">
-      <p class="stage-eyebrow">${bi("Build the skills", "Desarrolla las habilidades")}</p>
-      <h2 id="ka-skills-title">${bi("From like terms to equivalent expressions", "De términos semejantes a expresiones equivalentes")}</h2>
-      <ol>
-        <li><h3>${bi("Combine like terms", "Combina términos semejantes")}</h3><p>${bi("Group terms with the same variable part, then add their coefficients.", "Agrupa los términos con la misma parte variable y luego suma sus coeficientes.")}</p><p class="ka-example">4x + 3 + 2x + 5 = 6x + 8</p></li>
-        <li><h3>${bi("Use the Distributive Property", "Usa la propiedad distributiva")}</h3><p>${bi("Multiply the outside factor by every term inside the parentheses.", "Multiplica el factor de afuera por cada término dentro del paréntesis.")}</p><p class="ka-example">3(x + 4) = 3x + 12</p></li>
-        <li><h3>${bi("Distribute, then combine", "Distribuye y luego combina")}</h3><p>${bi("Distribute first. Then combine terms with the same variable part.", "Primero distribuye. Después combina los términos con la misma parte variable.")}</p><p class="ka-example">3(x + 4) + 2(x + 1) = 3x + 12 + 2x + 2 = 5x + 14</p></li>
-        <li><h3>${bi("Substitute to evaluate", "Sustituye para evaluar")}</h3><p>${bi("Replace each variable with its value, then follow the order of operations.", "Reemplaza cada variable con su valor y luego sigue el orden de las operaciones.")}</p><p class="ka-example">5x + 14, when x = 2: 5(2) + 14 = 24</p></li>
-      </ol>
-    </section>`
-    : ""
-}
 ${panels}
   </main>
 
