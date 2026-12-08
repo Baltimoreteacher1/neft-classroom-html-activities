@@ -309,8 +309,8 @@ const COVERAGE = [
   // the build/check script and its tests (docs/rive/README.md). The host integrations (Luma avatar, Future
   // Language partner, Axiom gate machine) keep their own rules; verify:rive-browser drives all three.
   [
-    /^(rive\/|assets\/rive\/|assets\/vendor\/rive-canvas-lite-|scripts\/rive\/|tools\/(rive-assets\.test|verify-rive-browser)\.mjs$|tools\/rive(?:-journeys)?\/|docs\/rive\/)/,
-    ["validate:rive", "test", "verify:rive-browser", "validate:js-syntax", "check"],
+    /^(rive\/|assets\/rive\/|assets\/vendor\/rive-canvas-lite-|scripts\/rive\/|tools\/(rive-assets\.test|rive-math-engine\.test|verify-rive-browser|validate-rive-alignment|sweep-rive-coverage)\.mjs$|tools\/rive(?:-journeys)?\/|docs\/rive\/)/,
+    ["validate:rive", "validate:rive-alignment", "test", "verify:rive-browser", "validate:js-syntax", "check"],
   ],
   // MATH MUSEUM: the optional gallery inside practice studios, learning labs and family pages, and its two checks.
   [
@@ -1182,6 +1182,7 @@ const COVERAGE = [
     [
       "test",
       "validate:practice-studio-data",
+      "validate:rive-alignment",
       "validate:studio-answer-bias",
       "validate:studio-enhancements-browser",
       "validate:studio-lab-browser",
@@ -1854,6 +1855,7 @@ const COVERAGE = [
       "validate:math-museum",
       "validate:math-museum-browser",
       "validate:learning-labs",
+      "validate:rive-alignment",
       "validate:learning-labs-browser",
       // The practice studios import the lab modules at runtime (docs/specs/practice-studio-v2.md section 10).
       "validate:studio-lab-browser",
@@ -1998,7 +2000,7 @@ const COVERAGE = [
     ["validate:static", "validate:save-resume", "validate:game-rules", "audit:links", "test"],
   ],
   [/^\.github\/workflows\//, ["validate:workflow-yaml", "test"]],
-  [/^data\/ccss-standards\.json$/, ["validate:ccss", "validate:scope"]],
+  [/^data\/ccss-standards\.json$/, ["validate:ccss", "validate:scope", "validate:rive-alignment"]],
   [/^data\/routes\.json$/, ["test", "validate:static", "audit:links"]],
   [/^data\//, ["validate:data-contracts", "validate:nervous-system"]],
   [/^tools\/inject-/, ["validate:injection", "validate:supports"]],

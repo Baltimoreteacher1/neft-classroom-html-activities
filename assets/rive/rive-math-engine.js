@@ -1,240 +1,54 @@
 // Shared EduWonderLab Rive Mathematics Engine
 //
 // Connects authoritative JavaScript math models (Learning Labs, Practice Studios,
-// and Family Practice) to EduWonderLab's 7 reusable Rive assets via assets/rive/rive-stage.js.
+// and Family Practice) to EduWonderLab's reusable Rive assets via assets/rive/rive-stage.js.
+// WHICH asset a model gets, and what the coach says, live in ./rive-map.mjs (pure; also read by
+// validate:rive-alignment and the inventory). Where no asset shows the lesson's mathematics there is none.
 //
 // Core architectural guarantees:
 //   1. Math logic in JS remains the sole source of truth; Rive only visualizes state.
 //   2. Every host renders a complete semantic HTML/SVG fallback first (zero CLS, WCAG 2.2 AA).
 //   3. Watermarked (Free-plan) assets stay off for ordinary visitors; ?rive=preview enables them.
 //   4. Reduced motion, slow networks, or Rive errors keep the interactive fallback seamlessly usable.
+import { coachStatus, coachText, modelKey, riveAssetForModel } from "./rive-map.mjs";
 import { mountRiveAsset, prefersReducedMotion, riveAllowed } from "./rive-stage.js";
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Number.isFinite(n) ? n : lo));
 const norm = (n, lo, hi) => (hi === lo ? 0.5 : clamp((Number(n) - lo) / (hi - lo), 0, 1));
 
-/** Maps Learning Lab `model.kind` (or `kind:mode`) to a reusable Rive curriculum asset id. */
-export const MODEL_TO_RIVE = Object.freeze({
-  balance: "math-balance",
-  inequality: "math-balance",
-  expression: "algebra-tiles",
-  factors: "algebra-tiles",
-  power: "algebra-tiles",
-  fraction: "algebra-tiles",
-  array: "algebra-tiles",
-  ratio: "ratio-percent",
-  rate: "ratio-percent",
-  conversion: "ratio-percent",
-  percent: "ratio-percent",
-  line: "number-coord",
-  coordinates: "number-coord",
-  growth: "number-coord",
-  area: "geometry-morph",
-  solid: "geometry-morph",
-  data: "stats-balance",
-  decimal: "stats-balance",
-  division: "stats-balance",
-});
-
-export function riveAssetForModel(model) {
-  if (!model || typeof model !== "object") return null;
-  if (model.kind === "growth" && (model.mode === "ratio-graph" || model.mode === "rider")) {
-    return "ratio-percent";
-  }
-  return MODEL_TO_RIVE[model.kind] || null;
-}
-
-export function riveAssetForUnit(unit) {
-  const map = {
-    2: "stats-balance",
-    3: "ratio-percent",
-    4: "ratio-percent",
-    5: "geometry-morph",
-    6: "algebra-tiles",
-    7: "number-coord",
-    8: "math-balance",
-    9: "number-coord",
-  };
-  return map[Number(unit)] || null;
-}
+export { RIVE_MAP, riveAssetForModel } from "./rive-map.mjs";
 
 /**
- * Deterministic misconception classifier for mathematical reasoning feedback.
- * Never reveals the answer; returns a structured category + WIDA/TWR bilingual cue.
+ * The Rive `status` highlight for an outcome. It draws a trap only where the asset's art depicts the misconception the
+ * lesson's prompt names; otherwise a miss stays neutral ("exploring" / the asset's resting state). Never decides
+ * correctness: `outcome` comes from the host's own check.
  */
-export function detectMathMisconception({
-  assetId,
-  model = {},
-  result = {},
-  outcome = "exploring",
-  direction = null,
-} = {}) {
-  if (outcome === "solved" || outcome === "correct") return "solved";
-  if (outcome !== "miss" && outcome !== "incorrect") return "exploring";
-  if (assetId === "math-balance") {
-    if (result && typeof result.value === "number" && result.value !== 0) return "unbalanced";
-    return "misconception";
-  }
-  if (assetId === "algebra-tiles") {
-    return model.mode === "distribute" ? "partial_distribute" : "unlike_terms";
-  }
-  if (assetId === "ratio-percent") return "additive_trap";
+export function detectMathMisconception({ assetId, model = {}, result = {}, outcome = "exploring" } = {}) {
+  const status = coachStatus(outcome);
+  if (status === "solved") return "solved";
+  if (status !== "miss") return "exploring";
+  const key = modelKey(model);
+  if (assetId === "math-balance") return "unbalanced";
+  if (assetId === "algebra-tiles") return key === "expression:distribute" ? "partial_distribute" : "exploring";
+  if (assetId === "ratio-percent")
+    return ["ratio", "conversion", "growth"].includes(model.kind) ? "additive_trap" : "exploring";
   if (assetId === "number-coord") {
-    return model.kind === "coordinates" ? "reversed_coords" : "sign_flip";
+    if (model.kind === "coordinates") return "reversed_coords";
+    if (model.kind === "line") return "sign_flip";
+    return "exploring";
   }
   if (assetId === "geometry-morph") {
-    return model.kind === "solid" ? "volume_sa_trap" : "perimeter_trap";
+    if (model.kind === "solid") return "volume_sa_trap";
+    if (key === "area:parallelogram") return "perimeter_trap";
+    return "exploring";
   }
-  if (assetId === "stats-balance") return "mean_median_trap";
-  return direction ? "exploring" : "exploring";
+  if (assetId === "stats-balance") return key === "data:outlier" ? "mean_median_trap" : "exploring";
+  return "exploring";
 }
 
-/**
- * WIDA Key Language Uses (Explain, Argue, Inform, Narrate) + The Writing Revolution
- * (Because/But/So) + bilingual Family Discussion prompts per Rive asset & state.
- */
-const ESOL_PROMPTS = Object.freeze({
-  "math-balance": {
-    wida: "Explain",
-    en: {
-      exploring:
-        "What changed on each side? Notice how the beam responds to keep both sides equal.",
-      unbalanced:
-        "The sides are not equal yet. Try adjusting so both sides match—because equal operations keep the scale level.",
-      misconception:
-        "Check both sides of the equation. If you change one side, what must happen to the other?",
-      solved: "Balanced! Explain it: Both sides are equal because ___.",
-      family: ["What changed?", "What stayed the same?", "How do you know both sides are equal?"],
-    },
-    es: {
-      exploring:
-        "¿Qué cambió en cada lado? Observa cómo responde la balanza para mantener ambos lados iguales.",
-      unbalanced:
-        "Los lados aún no son iguales. Ajusta para que coincidan, porque las operaciones iguales mantienen el equilibrio.",
-      misconception:
-        "Revisa ambos lados de la ecuación. Si cambias un lado, ¿qué debe pasar en el otro?",
-      solved: "¡Equilibrada! Explícalo: Ambos lados son iguales porque ___.",
-      family: [
-        "¿Qué cambió?",
-        "¿Qué se mantuvo igual?",
-        "¿Cómo sabes que ambos lados son iguales?",
-      ],
-    },
-  },
-  "algebra-tiles": {
-    wida: "Argue",
-    en: {
-      exploring: "Compare the equal groups with the expanded tiles. What stays the same?",
-      partial_distribute:
-        "Look closely at the constant tiles. Every group needs to be multiplied—not only the variable term.",
-      unlike_terms:
-        "Compare the tile shapes. Variable tiles and unit tiles represent different terms, so they cannot be merged.",
-      solved: "Equivalent expressions! Complete: These forms are equivalent because ___, so ___.",
-      family: ["What changed?", "What stayed the same?", "Can you explain another way?"],
-    },
-    es: {
-      exploring: "Compara los grupos iguales con las fichas expandidas. ¿Qué se mantiene igual?",
-      partial_distribute:
-        "Mira las fichas de unidad. Cada grupo debe multiplicarse, no solo el término con variable.",
-      unlike_terms:
-        "Compara las formas. Las fichas de variable y de unidad son términos distintos, así que no se combinan.",
-      solved: "¡Expresiones equivalentes! Completa: Son equivalentes porque ___, así que ___.",
-      family: ["¿Qué cambió?", "¿Qué se mantuvo igual?", "¿Puedes explicarlo de otra manera?"],
-    },
-  },
-  "ratio-percent": {
-    wida: "Explain",
-    en: {
-      exploring: "Watch how both bars scale together. Is the relationship multiplying or adding?",
-      additive_trap:
-        "Check the scale factor: equivalent ratios multiply both parts by the same number, but adding changes the relationship.",
-      solved:
-        "Proportional match! Explain: When I multiply one quantity by ___, the other changes by ___.",
-      family: ["What changed?", "What stayed the same?", "How do you know?"],
-    },
-    es: {
-      exploring: "Observa cómo cambian ambas barras juntas. ¿La relación multiplica o suma?",
-      additive_trap:
-        "Revisa el factor de escala: las razones equivalentes multiplican ambas partes por el mismo número, pero sumar cambia la relación.",
-      solved:
-        "¡Relación proporcional! Explica: Cuando multiplico una cantidad por ___, la otra cambia por ___.",
-      family: ["¿Qué cambió?", "¿Qué se mantuvo igual?", "¿Cómo lo sabes?"],
-    },
-  },
-  "number-coord": {
-    wida: "Inform",
-    en: {
-      exploring: "Notice the marker's direction from zero and its unsigned distance bar below.",
-      reversed_coords:
-        "Check the order (x, y): move horizontally along x first, then vertically along y.",
-      sign_flip:
-        "Compare direction and distance: negative numbers sit left/below zero, but distance from zero is always positive.",
-      solved: "Exact location! Describe it: The point is at ___ because it moves ___ from zero.",
-      family: ["What changed?", "What stayed the same?", "How do you know?"],
-    },
-    es: {
-      exploring: "Observa la dirección desde cero y la barra de distancia sin signo abajo.",
-      reversed_coords:
-        "Revisa el orden (x, y): primero muévete horizontalmente en x y luego verticalmente en y.",
-      sign_flip:
-        "Compara dirección y distancia: los negativos están a la izquierda o abajo de cero, pero la distancia siempre es positiva.",
-      solved: "¡Ubicación exacta! Descríbela: El punto está en ___ porque se mueve ___ desde cero.",
-      family: ["¿Qué cambió?", "¿Qué se mantuvo igual?", "¿Cómo lo sabes?"],
-    },
-  },
-  "geometry-morph": {
-    wida: "Argue",
-    en: {
-      exploring:
-        "Watch how moving a piece changes the outline, but does it change the space inside?",
-      perimeter_trap:
-        "Check what you are measuring: perimeter traces the outside edges, whereas area counts square units inside.",
-      volume_sa_trap:
-        "Separate surface area from volume: surface area covers the outside faces, but volume fills the space inside.",
-      solved: "Measurement confirmed! Explain: The area/surface stays ___ because ___.",
-      family: ["What changed?", "What stayed the same?", "How do you know?"],
-    },
-    es: {
-      exploring:
-        "Observa cómo mover una pieza cambia el contorno, pero ¿cambia el espacio interior?",
-      perimeter_trap:
-        "Revisa qué mides: el perímetro rodea los bordes, mientras que el área cuenta las unidades cuadradas dentro.",
-      volume_sa_trap:
-        "Separa área superficial y volumen: el área superficial cubre las caras externas, pero el volumen llena el interior.",
-      solved: "¡Medida confirmada! Explica: El área o superficie es ___ porque ___.",
-      family: ["¿Qué cambió?", "¿Qué se mantuvo igual?", "¿Cómo lo sabes?"],
-    },
-  },
-  "stats-balance": {
-    wida: "Argue",
-    en: {
-      exploring: "Compare the teal mean fulcrum and the blue median bar as values move.",
-      mean_median_trap:
-        "Watch the extreme value: an outlier pulls the mean strongly, but the median stays near the middle.",
-      solved: "Data insight! Complete: The mean moved ___ because ___, but the median ___.",
-      family: ["What changed?", "What stayed the same?", "How do you know?"],
-    },
-    es: {
-      exploring:
-        "Compara el fulcro verde de la media con la barra azul de la mediana al mover los datos.",
-      mean_median_trap:
-        "Observa el valor extremo: un valor atípico jala mucho la media, pero la mediana se queda cerca del centro.",
-      solved:
-        "¡Hallazgo de datos! Completa: La media se movió ___ porque ___, pero la mediana ___.",
-      family: ["¿Qué cambió?", "¿Qué se mantuvo igual?", "¿Cómo lo sabes?"],
-    },
-  },
-});
-
-export function getEsolSupport(assetId, status = "exploring", lang = "en") {
-  const entry = ESOL_PROMPTS[assetId] || ESOL_PROMPTS["ratio-percent"];
-  const locale = lang === "es" ? entry.es : entry.en;
-  const text = locale[status] || locale.exploring;
-  return {
-    wida: entry.wida,
-    prompt: text,
-    familyPrompts: locale.family,
-  };
+/** Bilingual coach text for this lesson's model (rive-map.mjs RIVE_PROMPTS). Null when the pair has no words. */
+export function getEsolSupport(assetId, model, outcome = "exploring", lang = "en") {
+  return coachText(assetId, model, outcome, lang);
 }
 
 /**
@@ -249,7 +63,7 @@ export function mapMathStateToRive(
   const a = nums[0] ?? 0;
   const b = nums[1] ?? 0;
   const c = nums[2] ?? 0;
-  const status = detectMathMisconception({ assetId, model, values: nums, result, outcome });
+  const status = detectMathMisconception({ assetId, model, result, outcome });
 
   if (assetId === "math-balance") {
     const lhs = Number.isFinite(result?.lhs) ? result.lhs : a;
@@ -266,9 +80,7 @@ export function mapMathStateToRive(
           ? "solved"
           : balanced
             ? "balanced"
-            : status === "misconception"
-              ? "misconception"
-              : "unbalanced",
+            : "unbalanced",
       op,
     };
   }
@@ -311,11 +123,17 @@ export function mapMathStateToRive(
         : model.kind === "growth"
           ? "io_machine"
           : "number_line";
-    const posX = clamp(a / 10, -1, 1);
+    // growth: the point is (input, output) of the lesson's own rule y = a·x + b, at x = values[2]
+    const out = Number.isFinite(result?.value) ? result.value : a * c + b;
+    // (Units 1 and 10 growth labs keep the earlier placement, unchanged at Joel's word.)
+    const unit9 = model.kind === "growth" && ["table", "weather", "fees"].includes(model.mode);
+    const posX = unit9 ? clamp(c / 12, 0, 1) : clamp(a / 10, -1, 1);
     const posY =
       mode === "number_line"
         ? 0
-        : clamp(model.kind === "growth" ? (result?.value ?? b) / 40 : b / 10, -1, 1);
+        : unit9
+          ? clamp(out / 108, 0, 1)
+          : clamp(model.kind === "growth" ? (result?.value ?? b) / 40 : b / 10, -1, 1);
     const magnitude = clamp(Math.hypot(posX, posY) / 1.414, 0, 1);
     return { posX, posY, magnitude, mode, status };
   }
@@ -445,9 +263,10 @@ export function createRiveMathController(
     values: initialProps,
   });
 
-  function renderCoach(mapped) {
+  function renderCoach() {
     const l = typeof lang === "function" ? lang() : lang || "en";
-    const esol = getEsolSupport(assetId, mapped.status || "exploring", l);
+    const esol = getEsolSupport(assetId, state.model, state.outcome, l);
+    if (!esol) return;
     if (widaEl) widaEl.textContent = `WIDA · ${esol.wida}`;
     if (promptEl) {
       promptEl.textContent = esol.prompt;

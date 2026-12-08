@@ -27,6 +27,7 @@ const types = {
   ".svg": "image/svg+xml",
   ".woff2": "font/woff2",
   ".png": "image/png",
+  ".wasm": "application/wasm", // the Rive runtime; production serves this type, and a wrong one is a console error
 };
 const server = createServer((req, res) => {
   let path = decodeURIComponent(new URL(req.url, "http://localhost").pathname);

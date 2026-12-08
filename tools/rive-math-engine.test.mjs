@@ -1,4 +1,4 @@
-// Unit tests for EduWonderLab Rive Mathematics Engine and 84-lesson curriculum inventory.
+// Unit tests for the EduWonderLab Rive Mathematics Engine, its pure mapping (rive-map.mjs) and the curriculum inventory.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -7,28 +7,56 @@ import {
   getEsolSupport,
   mapMathStateToRive,
   riveAssetForModel,
-  riveAssetForUnit,
 } from "../assets/rive/rive-math-engine.js";
+import { RIVE_PROMPTS } from "../assets/rive/rive-map.mjs";
 
-test("riveAssetForModel maps every curriculum model kind to a valid reusable Rive asset", () => {
-  assert.equal(riveAssetForModel({ kind: "balance", mode: "add" }), "math-balance");
-  assert.equal(riveAssetForModel({ kind: "inequality", mode: "entry" }), "math-balance");
-  assert.equal(riveAssetForModel({ kind: "expression", mode: "distribute" }), "algebra-tiles");
-  assert.equal(riveAssetForModel({ kind: "ratio", mode: "tape" }), "ratio-percent");
-  assert.equal(riveAssetForModel({ kind: "percent", mode: "grid" }), "ratio-percent");
-  assert.equal(riveAssetForModel({ kind: "growth", mode: "ratio-graph" }), "ratio-percent");
-  assert.equal(riveAssetForModel({ kind: "growth", mode: "table" }), "number-coord");
-  assert.equal(riveAssetForModel({ kind: "coordinates", mode: "distance" }), "number-coord");
-  assert.equal(riveAssetForModel({ kind: "area", mode: "parallelogram" }), "geometry-morph");
-  assert.equal(riveAssetForModel({ kind: "solid", mode: "surface" }), "geometry-morph");
-  assert.equal(riveAssetForModel({ kind: "data", mode: "outlier" }), "stats-balance");
-  assert.equal(riveAssetForUnit(1), null);
-  assert.equal(riveAssetForUnit(8), "math-balance");
-  assert.equal(riveAssetForUnit(10), null);
+test("riveAssetForModel gives each model the asset that draws its mathematics, and none where no asset does", () => {
+  const cases = [
+    ["balance:add", "math-balance"],
+    ["expression:distribute", "algebra-tiles"],
+    ["expression:equivalence", "algebra-tiles"],
+    ["ratio:tape", "ratio-percent"],
+    ["percent:grid", "ratio-percent"],
+    ["conversion:scale", "ratio-percent"],
+    ["growth:ratio-graph", "ratio-percent"],
+    ["growth:fees", "number-coord"],
+    ["coordinates:distance", "number-coord"],
+    ["line:opposites", "number-coord"],
+    ["area:parallelogram", "geometry-morph"],
+    ["area:triangle", "geometry-morph"],
+    ["solid:surface", "geometry-morph"],
+    ["data:outlier", "stats-balance"],
+    ["data:mean-mad", "stats-balance"],
+    // the 15 lessons that shipped a companion about other mathematics, and the other honest nulls
+    ["division:shipments", null],
+    ["decimal:columns", null],
+    ["decimal:receipt", null],
+    ["fraction:servings", null],
+    ["fraction:ribbon", null],
+    ["factors:lcm", null],
+    ["factors:regroup", null],
+    ["power:order", null],
+    ["inequality:entry", null],
+    ["area:trapezoid", null],
+    ["area:polygon", null],
+    ["solid:pyramid-net", null],
+    ["data:histogram", null],
+    ["data:box", null],
+    // Units 1 and 10: unchanged at Joel's word ("do not do units 1 and 10")
+    ["array:estimate", "algebra-tiles"],
+    ["decimal:budget", "stats-balance"],
+    ["growth:tiles", "number-coord"],
+    ["coordinates:symmetry", "number-coord"],
+  ];
+  for (const [key, want] of cases) {
+    const [kind, mode] = key.split(":");
+    assert.equal(riveAssetForModel({ kind, mode }), want, key);
+  }
+  assert.equal(riveAssetForModel(null), null);
+  assert.equal(riveAssetForModel({ kind: "no-such-kind" }), null);
 });
 
-test("mapMathStateToRive preserves mathematical invariants across all 6 math engines", () => {
-  // Equation balance: equal sides -> tilt === 0 and status === balanced
+test("mapMathStateToRive preserves mathematical invariants", () => {
   const balEq = mapMathStateToRive("math-balance", {
     model: { kind: "balance", mode: "add" },
     values: [4, 10, 6],
@@ -37,7 +65,6 @@ test("mapMathStateToRive preserves mathematical invariants across all 6 math eng
   assert.equal(balEq.tilt, 0);
   assert.equal(balEq.status, "balanced");
 
-  // Equation balance: heavier left side -> negative tilt, unbalanced
   const balHeavyL = mapMathStateToRive("math-balance", {
     model: { kind: "balance", mode: "add" },
     values: [9, 10, 6],
@@ -46,7 +73,6 @@ test("mapMathStateToRive preserves mathematical invariants across all 6 math eng
   assert.ok(balHeavyL.tilt < 0);
   assert.equal(balHeavyL.status, "unbalanced");
 
-  // Algebra tiles: clamps groups 1..6 and flags partial distribution on miss
   const algMiss = mapMathStateToRive("algebra-tiles", {
     model: { kind: "expression", mode: "distribute" },
     values: [3, 4, 2],
@@ -55,7 +81,6 @@ test("mapMathStateToRive preserves mathematical invariants across all 6 math eng
   assert.equal(algMiss.groups, 3);
   assert.equal(algMiss.status, "partial_distribute");
 
-  // Statistics: outlier pulls mean above median
   const stats = mapMathStateToRive("stats-balance", {
     model: { kind: "data", mode: "outlier" },
     values: [2, 3, 4, 4, 30],
@@ -63,69 +88,56 @@ test("mapMathStateToRive preserves mathematical invariants across all 6 math eng
   });
   assert.ok(stats.meanPos > stats.medianPos);
   assert.ok(stats.outlierPos > stats.meanPos);
+
+  // Unit 9: the point is (input, output) of y = a·x + b, so a bigger input moves it right and up
+  const g = (x) =>
+    mapMathStateToRive("number-coord", {
+      model: { kind: "growth", mode: "fees" },
+      values: [3, 2, x],
+      result: { value: 3 * x + 2 },
+    });
+  assert.equal(g(4).mode, "io_machine");
+  assert.ok(g(6).posX > g(4).posX);
+  assert.ok(g(6).posY > g(4).posY);
 });
 
-test("detectMathMisconception classifies domain-specific traps deterministically", () => {
-  assert.equal(
-    detectMathMisconception({
-      assetId: "algebra-tiles",
-      model: { mode: "distribute" },
-      outcome: "miss",
-    }),
-    "partial_distribute",
-  );
-  assert.equal(
-    detectMathMisconception({
-      assetId: "algebra-tiles",
-      model: { mode: "equivalence" },
-      outcome: "miss",
-    }),
-    "unlike_terms",
-  );
-  assert.equal(
-    detectMathMisconception({ assetId: "ratio-percent", outcome: "miss" }),
-    "additive_trap",
-  );
-  assert.equal(
-    detectMathMisconception({
-      assetId: "number-coord",
-      model: { kind: "coordinates" },
-      outcome: "miss",
-    }),
-    "reversed_coords",
-  );
-  assert.equal(
-    detectMathMisconception({
-      assetId: "geometry-morph",
-      model: { kind: "solid" },
-      outcome: "miss",
-    }),
-    "volume_sa_trap",
-  );
-  assert.equal(
-    detectMathMisconception({ assetId: "stats-balance", outcome: "miss" }),
-    "mean_median_trap",
-  );
+test("detectMathMisconception draws a trap only where the asset depicts the lesson's misconception", () => {
+  const d = (assetId, kind, mode, outcome = "miss") => detectMathMisconception({ assetId, model: { kind, mode }, outcome });
+  assert.equal(d("algebra-tiles", "expression", "distribute"), "partial_distribute");
+  assert.equal(d("algebra-tiles", "expression", "equivalence"), "exploring");
+  assert.equal(d("ratio-percent", "ratio", "tape"), "additive_trap");
+  assert.equal(d("ratio-percent", "percent", "grid"), "exploring");
+  assert.equal(d("number-coord", "coordinates", "distance"), "reversed_coords");
+  assert.equal(d("number-coord", "line", "opposites"), "sign_flip");
+  assert.equal(d("geometry-morph", "solid", "surface"), "volume_sa_trap");
+  assert.equal(d("stats-balance", "data", "outlier"), "mean_median_trap");
+  assert.equal(d("stats-balance", "data", "median"), "exploring");
+  assert.equal(d("math-balance", "balance", "add"), "unbalanced");
+  assert.equal(d("stats-balance", "data", "outlier", "solved"), "solved");
+  assert.equal(d("stats-balance", "data", "outlier", "exploring"), "exploring");
 });
 
-test("getEsolSupport provides bilingual WIDA and family prompts without copying English into Spanish", () => {
-  for (const id of [
-    "math-balance",
-    "algebra-tiles",
-    "ratio-percent",
-    "number-coord",
-    "geometry-morph",
-    "stats-balance",
-  ]) {
-    const en = getEsolSupport(id, "exploring", "en");
-    const es = getEsolSupport(id, "exploring", "es");
-    assert.ok(en.wida.length > 0);
-    assert.ok(en.prompt.length > 10);
-    assert.ok(es.prompt.length > 10);
-    assert.notEqual(en.prompt, es.prompt);
-    assert.equal(en.familyPrompts.length, 3);
-    assert.equal(es.familyPrompts.length, 3);
+test("getEsolSupport speaks the lesson's mathematics, bilingual, and never borrows another asset's words", () => {
+  for (const [asset, sets] of Object.entries(RIVE_PROMPTS)) {
+    for (const key of Object.keys(sets)) {
+      const [kind, mode] = key.split(":");
+      for (const outcome of ["exploring", "miss", "solved"]) {
+        const en = getEsolSupport(asset, { kind, mode }, outcome, "en");
+        const es = getEsolSupport(asset, { kind, mode }, outcome, "es");
+        assert.ok(en.wida.length > 0);
+        assert.ok(en.prompt.length > 10, `${asset} ${key} ${outcome}`);
+        assert.ok(es.prompt.length > 10, `${asset} ${key} ${outcome}`);
+        assert.notEqual(en.prompt, es.prompt);
+        assert.equal(en.familyPrompts.length, es.familyPrompts.length);
+      }
+    }
   }
+  // the shipped defect: a miss on long division said "an outlier pulls the mean"
+  assert.equal(getEsolSupport("stats-balance", { kind: "division", mode: "shipments" }, "miss"), null);
+  assert.doesNotMatch(
+    getEsolSupport("algebra-tiles", { kind: "expression", mode: "distribute" }, "miss").prompt,
+    /mean|median/i,
+  );
 });
 
 test("curriculum Rive inventory covers all 84 lessons and references only manifest-verified assets", () => {
@@ -133,9 +145,7 @@ test("curriculum Rive inventory covers all 84 lessons and references only manife
   const manifest = JSON.parse(readFileSync("assets/rive/manifest.json", "utf8"));
   assert.equal(inv.summary.totalLessons, 84);
   assert.equal(inv.lessons.length, 84);
-  assert.equal(inv.summary.mathRiveIntegrated, 72);
   for (const row of inv.lessons) {
     if (row.riveAsset) assert.ok(manifest.assets[row.riveAsset], `missing ${row.riveAsset}`);
-    if (row.familyGuide) assert.ok(manifest.assets[row.familyGuide], `missing ${row.familyGuide}`);
   }
 });

@@ -54,7 +54,10 @@ Kill switches: `<html data-rive="off">`, `?rive=off` (remembered per device), `l
 | `tools/rive-assets.test.mjs`    | Contract checker proven on 10 broken contracts, then run on the real projects (in `npm test`).                                        |
 | `tools/verify-rive-browser.mjs` | `verify:rive-browser`: the journeys below in Chromium, with axe.                                                                      |
 | `tools/rive/harness.html`       | Bare harness for one asset: `/tools/rive/harness.html?src=/assets/rive/<id>.riv&ab=<Artboard>&sm=<Machine>&rive=preview`.             |
-| `assets/rive/rive-math-engine.js` | Shared EduWonderLab Rive Mathematics Engine: model→asset mapping, deterministic misconception detection, WIDA/TWR bilingual ESOL prompts, and lifecycle controller. |
+| `assets/rive/rive-map.mjs` | **The one mapping**: which asset a lab model (`kind:mode`, then `kind`) gets, `null` where no asset draws its mathematics, and the per-model bilingual coach text with its misconception tag. Pure; read by the engine, `validate:rive-alignment` and the inventory. |
+| `assets/rive/rive-math-engine.js` | Shared EduWonderLab Rive Mathematics Engine: maps host state to view-model values, picks the trap highlight the art depicts, renders the coach strip, lifecycle controller. Takes the asset and words from `rive-map.mjs`. |
+| `tools/validate-rive-alignment.mjs` | `validate:rive-alignment`: every lesson's companion draws that lesson's standard topic (contract `topics`) and speaks its own words. |
+| `tools/sweep-rive-coverage.mjs` | `sweep:rive-coverage`: what every lab, studio and homework page really mounts, observed in Chromium. |
 | `scripts/rive/generate-future-engine-rml.mjs` | Generates `rive/fl-engine/` from the layout in `future-language/engine-progress.js` (`ENGINE_FRAME`, `ENGINE_LABS`), so the Rive file and the static SVG cannot drift. |
 | `scripts/rive/generate-math-rml.mjs` | Programmatic RML + `contract.json` generator for the 7 reusable curriculum Rive assets. |
 | `docs/rive/CURRICULUM_INVENTORY.md` | Machine-generated 84-lesson curriculum inventory (`data/rive-curriculum-inventory.json`) built by `scripts/rive/build-curriculum-inventory.mjs`. |
@@ -100,7 +103,9 @@ leaves the DOM (`cleanup()`).
    has no such state, build it in the host first, in JavaScript, with tests. Rive never computes it.
 3. **Make the static version first**: the HTML/SVG the page shows without Rive, carrying the full meaning.
 4. **Write `contract.json`**: id, artboard, state machine, purpose, fallback, `usedBy`, and every view-model
-   property with type, values/range and where the host gets it.
+   property with type, values/range and where the host gets it. A math companion also lists `topics` (the `data/ccss-standards.json`
+   topic labels it draws) and, if needed, `standards`; then add its `kind:mode` rows and bilingual words to
+   `assets/rive/rive-map.mjs`. `validate:rive-alignment` refuses a lesson whose topic the asset does not draw.
 5. **Draw the art as an SVG with one `id` per moving part** (groups positioned at their pivots), then
    `rive svg art.svg --artboard=Name`. Re-use existing art where it exists (Luma was converted from avatar.js).
 6. **Author the RML** (`rive docs format`, `rive docs data`, `rive docs state-machines` first): a view model

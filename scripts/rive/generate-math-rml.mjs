@@ -63,7 +63,19 @@ function keyCubic(objId, prop, frames) {
   return `<KeyedObject objectId="${objId}"><KeyedProperty property="${prop}">${kf}</KeyedProperty></KeyedObject>`;
 }
 
+// The mathematics each companion draws, as data/ccss-standards.json `topic` labels (plus single standards whose topic
+// label is broader than the picture). validate:rive-alignment refuses a lesson whose standard topic is not listed here.
+const TOPICS = {
+  "math-balance": { topics: ["inequalities"], standards: [] },
+  "algebra-tiles": { topics: ["expressions"], standards: [] },
+  "ratio-percent": { topics: ["ratios"], standards: [] },
+  "number-coord": { topics: ["number-line", "coordinate-plane"], standards: ["6.AT.11"] },
+  "geometry-morph": { topics: ["area", "surface-area", "volume"], standards: [] },
+  "stats-balance": { topics: ["statistics"], standards: [] },
+};
+
 function writeProject(id, artboard, rml, contract) {
+  if (TOPICS[id]) contract = { ...contract, ...TOPICS[id] };
   const dir = join(RIVE_DIR, id);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "rive.yaml"), `name: ${id}\nmain: ${artboard}\n`);
