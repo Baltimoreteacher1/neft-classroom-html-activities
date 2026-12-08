@@ -36,7 +36,16 @@
 }
 .pi-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
+}
+@media (max-width: 40rem) {
+  .pi-body .lab-top {
+    flex-wrap: wrap;
+  }
+  .pi-nav {
+    inline-size: 100%;
+  }
 }
 .pi-main :focus-visible {
   outline: 2px solid var(--focus);

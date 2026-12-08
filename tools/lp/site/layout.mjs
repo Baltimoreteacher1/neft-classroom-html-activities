@@ -27,13 +27,24 @@ const FONT_READ = latinFace("Source Serif 4", "normal", 400);
 const FONT_VOICE = latinFace("Source Serif 4", "italic", 400);
 const preload = (f) => `<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>`;
 
+// The same five links as the Practice Lab header (src/nav.js) and the Teacher Hub, so the header never changes
+// as a visitor moves between the lab, the Teacher Hub and these pages. The front layer's own sections (Practice,
+// Teacher Tools, Content + Language, ACCESS Guide, About) are in the footer.
 export const NAV = [
-  { key: "practice", href: "/practice/", i18n: "nav.practice", label: "Practice" },
-  { key: "tools", href: "/tools/", i18n: "nav.tools", label: "Teacher Tools" },
-  { key: "content", href: "/content/", i18n: "nav.content", label: "Content + Language" },
-  { key: "guide", href: "/access-guide/", i18n: "nav.guide", label: "ACCESS Guide" },
-  { key: "about", href: "/about/", i18n: "nav.about", label: "About" },
+  { key: "teachers", href: "/access-teacher/", i18n: "nav.teachers", label: "Teachers" },
+  { key: "students", href: "/access-practice-lab/students", i18n: "nav.students", label: "Students" },
+  { key: "families", href: "/access-practice-lab/family-start", i18n: "nav.families", label: "Families" },
+  { key: "find", href: "/access-practice-lab/search", i18n: "nav.find", label: "Find Resources" },
+  { key: "help", href: "/access-practice-lab/site-guide", i18n: "nav.help", label: "Help" },
 ];
+
+/** Which header link a front-layer page belongs under: its audience, from its section and path. */
+export function audienceFor(navKey, path = "") {
+  if (path.startsWith("/access-guide/families")) return "families";
+  if (navKey === "practice") return "students";
+  if (navKey === "tools" || navKey === "content" || navKey === "guide") return "teachers";
+  return "";
+}
 
 export const DISCLAIMER =
   "The Language Page offers original practice inspired by the WIDA ELD Standards Framework. It is not affiliated with, endorsed by, or sponsored by WIDA or the WIDA Consortium. WIDA and WIDA ACCESS (formerly ACCESS for ELLs) are trademarks of the Board of Regents of the University of Wisconsin System.";
@@ -57,12 +68,13 @@ function langPicker(languages) {
   return html`<div class="lang-picker">${raw(icon("lang"))}<label class="visually-hidden" for="lang-select" data-i18n="header.langLabel">Language</label><select id="lang-select" data-lang-select><option value="en" lang="en">English</option>${languages.map((l) => html`<option value="${l.code}" lang="${l.code}">${l.endonym}</option>`)}</select></div>`;
 }
 
-function header(navKey, languages) {
+function header(navKey, languages, path = "") {
+  const current = audienceFor(navKey, path);
   return html`<header class="site-header">
   <div class="wrap">
     <a class="brand" href="/">${raw(LOGO)}<span>${SITE.name}<small data-i18n="brand.tagline">${SITE.promise}</small></span></a>
     <nav class="nav" id="site-nav" aria-label="Main" data-i18n-label="nav.label">
-      <ul>${NAV.map((n) => raw(`<li><a href="${n.href}"${n.key === navKey ? ' aria-current="true"' : ""} data-i18n="${n.i18n}">${esc(n.label)}</a></li>`))}<li class="nav-search"><a href="/search/" data-i18n="header.search">Search</a></li></ul>
+      <ul>${NAV.map((n) => raw(`<li><a href="${n.href}"${n.key === current ? ' aria-current="true"' : ""} data-i18n="${n.i18n}">${esc(n.label)}</a></li>`))}<li class="nav-search"><a href="/search/" data-i18n="header.search">Search</a></li></ul>
     </nav>
     <div class="header-tools">
       <a class="icon-btn search-btn" href="/search/" data-luma-target="header-search" aria-label="Search" data-i18n-label="header.search">${raw(icon("search"))}</a>
@@ -128,6 +140,7 @@ function footer() {
   <div class="wrap">
     <div class="footer-cols">
       ${col("footer.practice", "Practice", [
+        ["/practice/", "All practice", "nav.practice"],
         ["/practice/early-primary/", "Early grades K–3", "footer.early"],
         ["/practice/grades-2-3/", "Grades 2–3"],
         ["/practice/grades-4-5/", "Grades 4–5"],
@@ -148,11 +161,13 @@ function footer() {
       ])}
       ${col("footer.families", "Families", [
         ["/access-guide/families/resources/", "Family Resources", "footer.familyResources"],
+        ["/access-guide/families/conference-guide/", "Parent–teacher conference kit", "footer.conference"],
         ["/access-guide/families/", "Guide for families", "footer.familyGuide"],
         ["/access-practice-lab/family-start", "Practice together", "footer.familyPractice"],
         ["/math/fluency-lab/family/", "Practice math together (K–8)", "footer.fluencyFamily"],
       ])}
       ${col("footer.site", "This site", [
+        ["/access-guide/", "ACCESS Guide", "nav.guide"],
         ["/about/", "About", "nav.about"],
         ["/about/how-we-make-this/", "How we make this"],
         ["/about/privacy/", "Privacy", "footer.privacy"],
@@ -251,7 +266,7 @@ ${ld}
 </head>
 <body${p.bodyClass ? raw(` class="${p.bodyClass}"`) : ""}>
 <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
-${header(p.navKey, languages)}
+${header(p.navKey, languages, p.path)}
 ${p.hero ? "" : breadcrumbs(p.crumbs)}
 <main id="main" tabindex="-1"${p.hero ? raw(' class="has-hero"') : ""}>
 ${p.hero ? heroBand(p.hero, breadcrumbs(p.crumbs)) : ""}
