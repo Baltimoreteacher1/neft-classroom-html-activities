@@ -95,7 +95,10 @@ export async function render(ctx, I, extras = {}) {
           </div>
           ${phase ? html`<aside class="fam-window"><span class="fam-window-ico">${icon("calendar")}</span><div><span class="window-kicker">${I.L("hub.window.label")}</span><strong>${date(win.start)} – ${date(win.end)}</strong><span>${I.L("hub.window.note")}</span></div></aside>` : ""}
         </div>
-        <div class="fam-hero-art" aria-hidden="true"><img src="${BASE}/pictures/premium/family-reading.svg" alt="" width="720" height="480" decoding="async" /></div>
+        <div class="fam-hero-art">
+          <div class="fam-luma-companion" data-fam-luma-host aria-label="${I.S("Luma, your family guide", "Luma, su guía para familias")}"></div>
+          <img src="${BASE}/pictures/premium/family-reading.svg" alt="" width="720" height="480" decoding="async" aria-hidden="true" />
+        </div>
       </section>
       ${journeyHTML(I, "welcome", band)}
       ${familyTourHost() ? html`<section class="panel fam-tour-card" aria-labelledby="famTourTitle">
@@ -248,9 +251,31 @@ export function onChange(e, ctx) {
   if (e.target.matches("[data-reminder-quiet]")) saveEngagement(ctx, { reminder: { ...state.reminder, quiet: e.target.checked } });
 }
 
-export function mount(_root, ctx) {
+let hubLuma = null;
+export function mount(root, ctx) {
   const reminder = getEngagement(ctx.prefs).reminder;
   if (reminder.enabled && "Notification" in window && Notification.permission === "granted") scheduleReminder(ctx);
+  const host = root?.querySelector?.("[data-fam-luma-host]");
+  if (host && !hubLuma) {
+    import("/lp/assets/luma/avatar.js")
+      .then(({ mountAvatar }) => {
+        if (!host.isConnected) return;
+        hubLuma = mountAvatar(host, { size: 112, title: "Luma" });
+        hubLuma.set("greeting");
+        setTimeout(() => hubLuma?.set("idle"), 2000);
+        for (const card of root.querySelectorAll(".fam-door-card, [data-fam-who]")) {
+          card.addEventListener("pointerenter", () => hubLuma?.set("encouraging"));
+          card.addEventListener("pointerleave", () => hubLuma?.set("idle"));
+          card.addEventListener("focus", () => hubLuma?.set("pointing"));
+        }
+      })
+      .catch(() => {});
+  }
+}
+
+export function unmount() {
+  hubLuma?.destroy();
+  hubLuma = null;
 }
 
 let reminderTimer;

@@ -6529,3 +6529,121 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
 .take-progress {
   font-weight: 600;
 }
+
+/* ---------- Language Studio Coach & Mastery Bar inside Student Activities ---------- */
+.lp-coach-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 0.7rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fffdf7 0%, #f2f8f8 100%);
+  border: 1.5px solid #c9dfe3;
+}
+.lp-coach-orb {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+}
+.lp-coach-orb svg,
+.lp-coach-orb canvas {
+  width: 68px;
+  height: 68px;
+}
+.lp-coach-msg {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #17324d;
+  line-height: 1.4;
+}
+.lp-step-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+.lp-pips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 0.4rem;
+}
+.lp-pips li {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #d7e3e8;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.lp-pips li.is-current {
+  background: #17324d;
+  transform: scale(1.25);
+}
+.lp-pips li.is-right {
+  background: #0b6e6a;
+}
+.lp-pips li.is-tried {
+  background: #e09a2b;
+}
+.lp-strategy-hint {
+  margin-top: 0.55rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 10px;
+  background: #fff9eb;
+  border: 1px solid #f0d79a;
+}
+.lp-strategy-hint summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #17324d;
+}
+.lp-strategy-hint p {
+  margin: 0.35rem 0 0;
+  color: #17324d;
+}
+.lp-connectors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.6rem 0;
+}
+.lp-connectors-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #17324d;
+  margin-right: 0.25rem;
+}
+.lp-conn-chip {
+  min-height: 38px;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1.5px solid #0b6e6a;
+  background: #ffffff;
+  color: #0b5a57;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.lp-conn-chip:hover,
+.lp-conn-chip:focus-visible {
+  background: #0b6e6a;
+  color: #ffffff;
+}
+.lp-done-coach {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+.lp-done-growth {
+  font-weight: 700;
+  color: #0b5a57;
+}

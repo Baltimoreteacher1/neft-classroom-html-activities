@@ -78,6 +78,15 @@ export function lumaSvg({ title = "Luma", size = 120 } = {}) {
       <path data-part="mouth" d="${MOUTH.smile}" fill="#b42318" fill-opacity=".85" stroke="#17324d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
     <g data-part="mic" transform="translate(60 44)"><circle r="5" fill="#0b6e6a"/><circle r="9" fill="none" stroke="#0b6e6a" stroke-width="2"/></g>
+    <g data-part="voice-waves" opacity="0">
+      <path d="M13 52 Q6 64 13 76" fill="none" stroke="#1fa6a2" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M107 52 Q114 64 107 76" fill="none" stroke="#1fa6a2" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+    <g data-part="celebrate-stars" opacity="0">
+      <path d="M104 20 L106 25 L111 27 L106 29 L104 34 L102 29 L97 27 L102 25 Z" fill="#f2c15b"/>
+      <path d="M16 26 L18 30 L22 32 L18 34 L16 38 L14 34 L10 32 L14 30 Z" fill="#1fa6a2"/>
+      <path d="M18 90 L20 93 L23 95 L20 97 L18 100 L16 97 L13 95 L16 93 Z" fill="#f2765a"/>
+    </g>
   </g>
 </svg>`;
 }

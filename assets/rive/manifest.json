@@ -8,9 +8,9 @@
   "assets": {
     "luma": {
       "file": "luma.riv",
-      "bytes": 21826,
-      "sha256": "f2956cd161fb5c336678e9391db70c328bf7d1eb4c57845cdd441f37cd30c413",
-      "sourceHash": "7b876927ac294118692d09ab28b83bf3e0989f8f49a4a2993f3ac114eed82586",
+      "bytes": 23060,
+      "sha256": "fbac1850348fb3e9b7f1d4414461cd81bc6ee6fe720188f5db8048ce8e8d5d9a",
+      "sourceHash": "bab658cd3131d808e976d5d81ba8ab63b6b1373c2f757eb04af6d4b04bda1353",
       "artboard": "Luma",
       "stateMachine": "Luma",
       "watermarked": true,
@@ -554,6 +554,52 @@
       "usedBy": [
         "assets/rive/rive-math-engine.js",
         "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "lp-coach": {
+      "file": "lp-coach.riv",
+      "bytes": 19448,
+      "sha256": "ede4d09e00d35fc1bed5b5b6c1347949cfbfa1787c865326a764bf5acc551d00",
+      "sourceHash": "a9c5bb4126794ff80875e4a63b11261c3753d9f83bb03537afedc9d40ed07c56",
+      "artboard": "Coach",
+      "stateMachine": "Coach",
+      "watermarked": true,
+      "properties": {
+        "mood": {
+          "type": "enum",
+          "values": [
+            "ready",
+            "listening",
+            "thinking",
+            "hint",
+            "right",
+            "retry",
+            "celebrate"
+          ],
+          "source": "Activity state machine in lp/assets/practice.js and access-practice-lab/src/views/domain-lab.js"
+        },
+        "progress": {
+          "type": "number",
+          "range": [
+            0,
+            100
+          ],
+          "source": "Percentage of items completed in the current student activity"
+        },
+        "accent": {
+          "type": "color",
+          "source": "Active WIDA domain accent color (Listening teal, Reading navy, Speaking coral, Writing gold)"
+        },
+        "talking": {
+          "type": "boolean",
+          "source": "true only while speechSynthesis read-aloud or audio playback is actively playing"
+        }
+      },
+      "purpose": "The Language Studio Coach & Mastery Orb inside student practice activities on The Language Page (practice sets and ACCESS Context Lab). Its mood, progress halo, domain accent color, and speaking waves are driven directly by the activity engine's state (ready, listening, thinking, hint, right, retry, celebrate) and real speechSynthesis playback.",
+      "fallback": "An inline SVG Coach orb in lp/assets/practice.js and access-practice-lab/src/activity-kit.js renders the same mood, progress ring, and domain accent when Rive is off, loading, unsupported, watermarked, or reduced motion is on.",
+      "usedBy": [
+        "lp/assets/practice.js",
+        "access-practice-lab/src/views/domain-lab.js"
       ]
     }
   }

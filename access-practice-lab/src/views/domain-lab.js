@@ -194,6 +194,7 @@ function taskHTML(ctx, I, band, task) {
         · ${I.T(`Activity ${i + 1} of ${list.length}`, `Actividad ${i + 1} de ${list.length}`)}
       </p>
       <h1 tabindex="-1">${I.T(task.title, task.titleEs)}</h1>
+      <div class="dl-coach-slot" data-dl-coach data-domain="${task.domain.toLowerCase()}" data-mood="${state.done || state.solved ? "celebrate" : state.checked && !state.solved ? "retry" : state.hints > 0 ? "hint" : state.played > 0 || state.read ? "thinking" : "ready"}" data-progress="${Math.round(((i + (state.done ? 1 : 0.25)) / Math.max(1, list.length)) * 100)}" data-msg="${state.done || state.solved ? I.S("Great language work! You completed this activity.", "¡Excelente trabajo! Completaste esta actividad.") : state.checked && !state.solved ? I.S("Good try — check the feedback and revise your answer.", "Buen intento: revisa los comentarios y ajusta tu respuesta.") : I.S("Read the directions, listen or explore, and try your best.", "Lee las instrucciones, escucha o explora e inténtalo con calma.")}"></div>
       ${directionsCardHTML(I, { learning: I.S(task.goal, task.goalEs), doThis: I.S(task.goal, task.goalEs), how: KIND_HOW[howKey(task)], id: `dl-dir-${task.id}` })}
       ${body}
       <nav class="dl-nav" aria-label="${I.S("Activity navigation", "Navegación de actividades")}">
@@ -249,6 +250,8 @@ export function onListen(key) {
   const article = document.querySelector("[data-dl-task]");
   if (!article || !key.startsWith("dl-")) return;
   document.querySelector(".dl-scene-wrap")?.classList.add("is-playing");
+  dlCoach?.setMood("listening");
+  dlCoach?.setTalking(true);
   lastCtx && bump(lastCtx);
 }
 let lastCtx = null;
@@ -400,6 +403,7 @@ export async function onChange(e, ctx) {
   }
 }
 
+let dlCoach = null;
 export function mount(root, ctx) {
   lastCtx = ctx;
   wireHintLadders(root, i18nFor(ctx));
@@ -410,8 +414,30 @@ export function mount(root, ctx) {
       if (!cur) return;
       cur.state.hints = Math.max(cur.state.hints, ev.detail?.used || 0);
       saveTaskState(cur.band, cur.task.id, cur.state);
+      dlCoach?.setMood("hint");
     });
   }
   if (root.querySelector("[data-fl-char]")) startPartnerRive(root);
+  dlCoach?.dispose();
+  dlCoach = null;
+  const coachHost = root.querySelector("[data-dl-coach]");
+  if (coachHost) {
+    import("/lp/assets/coach-stage.js")
+      .then(({ mountCoach }) => {
+        if (!coachHost.isConnected) return;
+        dlCoach = mountCoach(coachHost, {
+          domain: coachHost.dataset.domain || "reading",
+          mood: coachHost.dataset.mood || "ready",
+          progress: Number(coachHost.dataset.progress) || 20,
+        });
+        dlCoach.setMessage(coachHost.dataset.msg || "");
+      })
+      .catch(() => {});
+  }
+}
+
+export function unmount() {
+  dlCoach?.dispose();
+  dlCoach = null;
 }
 

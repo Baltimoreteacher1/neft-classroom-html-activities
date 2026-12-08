@@ -113,18 +113,21 @@ ${two(
 ${two(
   html`<p>Scores go from 1 to 6. Higher numbers mean more English for school. In Maryland, a student with an Overall score of 4.5 or higher can leave English learner services. Ask the teacher what your child's scores mean.</p>`,
   html`<p>Los puntajes van del 1 al 6. Un número más alto significa más inglés para la escuela. En Maryland, un estudiante con un puntaje general de 4.5 o más puede salir de los servicios para estudiantes de inglés. Pregunte al maestro qué significan los puntajes de su hijo o hija.</p>`,
-)}</section>
+)}
+<div class="fam-interactive-slot" data-family-score-explorer></div></section>
 <section class="section" data-luma-target="families-help"><h2>How can I help at home? · <span lang="es">¿Cómo puedo ayudar en casa?</span></h2>
 ${two(
   html`<ul><li>Talk with your child every day, in your home language. Strong home language helps English.</li><li>Ask about school: "What did you learn? Why?"</li><li>Read together, in any language, for 15 minutes.</li><li>Practice together on this site. Nothing is recorded or sent.</li></ul>`,
   html`<ul><li>Hable con su hijo o hija todos los días en su idioma. Un idioma fuerte en casa ayuda con el inglés.</li><li>Pregunte por la escuela: "¿Qué aprendiste? ¿Por qué?"</li><li>Lean juntos 15 minutos, en cualquier idioma.</li><li>Practiquen juntos en este sitio. No se graba ni se envía nada.</li></ul>`,
 )}
+<div class="fam-interactive-slot" data-family-routine-builder></div>
 <p class="btn-row section"><a class="btn" href="/practice/">Practice together · Practicar juntos</a> <a class="btn secondary" href="/access-guide/families/resources/">Family Resources · Recursos para familias</a> <a class="btn secondary" href="/access-practice-lab/family-start">Family activities · Actividades para familias</a></p></section>
 <section class="section" data-luma-target="families-teacher-questions"><h2>Questions to ask the teacher · <span lang="es">Preguntas para el maestro</span></h2>
 ${two(
   html`<ul><li>When is my child's test?</li><li>What are my child's strongest and weakest skills?</li><li>How can I help with the weakest skill?</li></ul>`,
   html`<ul><li>¿Cuándo es la prueba de mi hijo o hija?</li><li>¿Cuáles son sus destrezas más fuertes y más débiles?</li><li>¿Cómo puedo ayudar con la destreza más débil?</li></ul>`,
 )}
+<div class="fam-interactive-slot" data-family-question-picker></div>
 <p class="btn-row section"><a class="btn btn-primary" href="/access-guide/families/conference-guide/">Open the Family–Teacher Conference Kit · Abrir el Kit para conferencias</a></p></section>
 <p class="muted">Spanish on this page is a draft awaiting review by a native speaker. <span lang="es">El español de esta página es un borrador pendiente de revisión.</span></p>
 ${onPageDisclaimer()}

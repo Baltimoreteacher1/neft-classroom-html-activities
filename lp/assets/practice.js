@@ -2,6 +2,7 @@
 // this adds: student mode (one item per screen, progress, calm feedback), teacher view (answer key and notes),
 // project view, listening audio (device voice), local-only speaking recorder, writing helpers.
 import { analyzeWriting, LENS_TEXT, nextStep } from "./language-lens.js";
+import { mountCoach } from "./coach-stage.js";
 import { $, $$, download, escapeHtml, readJson, speech, store, toast, tr, uiLang } from "./lib.js";
 
 const root = document.documentElement;
@@ -31,16 +32,26 @@ function init() {
     })
     .catch(() => {});
 
-  /* ---------- stepper (student mode) ---------- */
+  /* ---------- stepper + live Rive/SVG Coach companion (student mode) ---------- */
   const stepper = document.createElement("div");
   stepper.className = "stepper no-print";
-  stepper.innerHTML = `<p class="progress-label" aria-live="polite"></p><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${steps.length}" aria-label="Progress"><span></span></div>`;
+  stepper.innerHTML = `<div class="lp-coach-slot" data-lp-coach></div><div class="lp-step-meta"><p class="progress-label" aria-live="polite"></p><ol class="lp-pips" aria-hidden="true">${steps.map((_, i) => `<li data-pip="${i}"></li>`).join("")}</ol></div><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${steps.length}" aria-label="Progress"><span></span></div>`;
   const nav = document.createElement("div");
   nav.className = "btn-row step-nav no-print";
   nav.innerHTML = `<button type="button" class="btn secondary small" data-prev>${tr("practice.back", "Back")}</button><button type="button" class="btn small" data-next>${tr("practice.next", "Next")}</button>`;
   const list = $(".items", app);
   list.before(stepper);
   list.after(nav);
+  const coach = mountCoach($("[data-lp-coach]", stepper), {
+    domain: kind,
+    progress: Math.round((1 / Math.max(1, steps.length)) * 20),
+    mood: "ready",
+  });
+  const coachSay = (en, es) => coach.setMessage(uiLang() === "es" ? es : en);
+  coachSay(
+    "Take your time. Every try builds stronger academic English.",
+    "Tómate tu tiempo. Cada intento fortalece tu inglés escolar.",
+  );
   const done = document.createElement("div");
   done.className = "q-card done-card";
   done.hidden = true;
@@ -58,9 +69,17 @@ function init() {
       return;
     }
     const n = Math.min(index + 1, steps.length);
+    const pct = Math.round((answered.size / Math.max(1, steps.length)) * 100);
     $(".progress-label", stepper).textContent = `${n} / ${steps.length}`;
-    $(".progress > span", stepper).style.width = `${(answered.size / steps.length) * 100}%`;
+    $(".progress > span", stepper).style.width = `${pct}%`;
     $(".progress", stepper).setAttribute("aria-valuenow", String(answered.size));
+    coach.setProgress(Math.max(10, pct));
+    for (const [i, pip] of $$(".lp-pips li", stepper).entries()) {
+      const itemId = steps[i]?.dataset?.item;
+      pip.classList.toggle("is-current", i === index);
+      pip.classList.toggle("is-right", Boolean(itemId && firstTry.get(itemId) === true));
+      pip.classList.toggle("is-tried", Boolean(itemId && answered.has(itemId) && firstTry.get(itemId) !== true));
+    }
     $("[data-prev]", nav).disabled = index === 0;
     $("[data-next]", nav).textContent = index === steps.length - 1 ? tr("practice.check", "Check") : tr("practice.next", "Next");
   }
@@ -71,6 +90,11 @@ function init() {
     store.set(`pos:${data.id}`, index);
     done.hidden = true;
     list.hidden = false;
+    coach.setMood("ready");
+    coachSay(
+      `Question ${index + 1} of ${steps.length} — read carefully and check your clues.`,
+      `Pregunta ${index + 1} de ${steps.length}: lee con calma y revisa las pistas.`,
+    );
     render();
     const target = steps[index];
     target.setAttribute("tabindex", "-1");
@@ -80,14 +104,27 @@ function init() {
     visit.complete();
     const total = data.items?.length || steps.length;
     const right = [...firstTry.values()].filter(Boolean).length;
+    const revised = Math.max(0, answered.size - right);
     list.hidden = true;
     stepper.hidden = true;
     nav.hidden = true;
     done.hidden = false;
-    const art = `<img class="at-art done-art" src="/access-practice-lab/pictures/atlas/state-complete.svg" width="360" height="260" alt="">`;
-    done.innerHTML = art + (data.items
-      ? `<h2>${escapeHtml(tr("practice.done", "You finished this set."))}</h2><p class="stat">${right} / ${total}</p><p>${escapeHtml(tr("practice.firstTry", "Right on the first try. Every question you tried again counts as practice too."))}</p>`
-      : `<h2>${escapeHtml(tr("practice.done", "You finished this set."))}</h2><p>${escapeHtml(tr("practice.checkNext", "Look back at your checklist. Which part will you practice next time?"))}</p>`);
+    const art = `<div class="lp-done-coach" data-done-coach></div>`;
+    const growthLine =
+      revised > 0
+        ? uiLang() === "es"
+          ? `Revisaste y mejoraste ${revised} ${revised === 1 ? "pregunta" : "preguntas"} — ¡eso es aprender de verdad!`
+          : `You revised and stuck with ${revised} ${revised === 1 ? "question" : "questions"} — that is real language growth!`
+        : uiLang() === "es"
+          ? "Completaste toda la práctica con calma y precisión."
+          : "You finished the whole set with calm focus and precision.";
+    done.innerHTML =
+      art +
+      (data.items
+        ? `<h2>${escapeHtml(tr("practice.done", "You finished this set."))}</h2><p class="stat">${right} / ${total}</p><p class="lp-done-growth">${escapeHtml(growthLine)}</p><p>${escapeHtml(tr("practice.firstTry", "Right on the first try. Every question you tried again counts as practice too."))}</p>`
+        : `<h2>${escapeHtml(tr("practice.done", "You finished this set."))}</h2><p class="lp-done-growth">${escapeHtml(growthLine)}</p><p>${escapeHtml(tr("practice.checkNext", "Look back at your checklist. Which part will you practice next time?"))}</p>`);
+    const doneCoach = mountCoach($("[data-done-coach]", done), { domain: kind, progress: 100, mood: "celebrate" });
+    doneCoach.setMessage(uiLang() === "es" ? "¡Excelente trabajo!" : "Awesome work!");
     store.remove(`pos:${data.id}`);
     const again = document.createElement("button");
     again.type = "button";
@@ -183,11 +220,29 @@ function init() {
         for (const other of $$(".choice", card)) if (other !== btn) other.disabled = true;
         fb.className = "feedback right";
         fb.innerHTML = `<strong>${escapeHtml(tr("practice.yes", "Yes."))}</strong> ${escapeHtml(choice.why)}`;
+        coach.setMood("right");
+        coachSay("Nice work! You used the evidence to find it.", "¡Buen trabajo! Usaste la evidencia para encontrarla.");
       } else {
         btn.classList.add("wrong");
         btn.disabled = true;
         fb.className = "feedback wrong";
-        fb.innerHTML = `<strong>${escapeHtml(tr("practice.notQuite", "Not quite."))}</strong> ${escapeHtml(choice.why)} <span>${escapeHtml(tr("practice.tryAgain", "Try again"))}.</span>`;
+        const tip =
+          kind === "listening"
+            ? uiLang() === "es"
+              ? "Pista: vuelve a escuchar a 0.8× y busca quién habla o qué pasó primero."
+              : "Strategy hint: Replay at 0.8× speed and listen for key clue words."
+            : uiLang() === "es"
+              ? "Pista: vuelve al texto y busca la oración que tiene la palabra clave de la pregunta."
+              : "Strategy hint: Look back at the text for the sentence with the key word from the question.";
+        fb.innerHTML = `<strong>${escapeHtml(tr("practice.notQuite", "Not quite."))}</strong> ${escapeHtml(choice.why)} <span>${escapeHtml(tr("practice.tryAgain", "Try again"))}.</span><details class="lp-strategy-hint"><summary>${escapeHtml(uiLang() === "es" ? "Ver pista de estrategia" : "Need a strategy hint?")}</summary><p>${escapeHtml(tip)}</p></details>`;
+        coach.setMood("retry");
+        coachSay("Not yet — read the clue and try another choice!", "Todavía no: lee la pista e intenta otra opción.");
+        fb.querySelector(".lp-strategy-hint")?.addEventListener("toggle", (ev) => {
+          if (ev.target.open) {
+            visit.hint();
+            coach.setMood("hint");
+          }
+        });
       }
       fb.hidden = false;
       render();
@@ -216,6 +271,8 @@ function init() {
     const stop = () => {
       reading = false;
       speech.stop();
+      coach.setTalking(false);
+      coach.setMood("ready");
       for (const s of $$(".passage .sentence", app)) s.classList.remove("speaking-now");
       label.textContent = tr("practice.listenPassage", "Listen to the passage");
     };
@@ -223,6 +280,9 @@ function init() {
     readBtn.addEventListener("click", () => {
       if (reading) return stop();
       reading = true;
+      coach.setMood("listening");
+      coach.setTalking(true);
+      coachSay("Listening to the passage — follow the highlighted sentence.", "Escuchando el texto: sigue la oración resaltada.");
       label.textContent = tr("practice.stop", "Stop");
       const parts = $$(".passage h2, .passage .sentence", app).map((el) => ({ el, text: el.textContent }));
       speech.speakChunks(parts, {
@@ -270,6 +330,9 @@ function init() {
         return;
       }
       playing = true;
+      coach.setMood("listening");
+      coach.setTalking(true);
+      coachSay("Listen closely — you can replay as many times as you want.", "Escucha con atención: puedes volver a escucharlo cuantas veces quieras.");
       label("practice.stop", "Stop");
       const chunks = data.script.map((l, i) => ({ text: `${l.speaker}. ${l.text}`, el: lines[i] }));
       speech.speakChunks(chunks, {
@@ -280,6 +343,8 @@ function init() {
         },
         onDone: () => {
           playing = false;
+          coach.setTalking(false);
+          coach.setMood("ready");
           for (const l of lines) l.classList.remove("speaking-now");
           label("practice.replay", "Play again");
         },
@@ -520,6 +585,25 @@ function writing(task) {
       toast(tr("practice.starterAdded", "Starter added. Replace ___ with your words."));
     });
   }
+  // Academic connector chips: 1-tap WIDA discourse builders inserted directly at the cursor.
+  const connWrap = document.createElement("div");
+  connWrap.className = "lp-connectors no-print";
+  const connectors = ["First,", "Next,", "Because", "For example,", "In addition,", "However,", "Finally,"];
+  connWrap.innerHTML = `<span class="lp-connectors-label">${escapeHtml(uiLang() === "es" ? "Conectores académicos (toca para agregar):" : "Power connectors (tap to add):")}</span>${connectors.map((c) => `<button type="button" class="lp-conn-chip" data-conn="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("")}`;
+  for (const cb of $$("[data-conn]", connWrap)) {
+    cb.addEventListener("click", () => {
+      const word = cb.dataset.conn;
+      const start = area.selectionStart ?? area.value.length;
+      const before = area.value.slice(0, start);
+      const sep = before && !/\s$/.test(before) ? " " : "";
+      area.value = `${before}${sep}${word} ${area.value.slice(start)}`;
+      area.focus();
+      update();
+      save();
+    });
+  }
+  area.before(connWrap);
+
   // Keep a copy: a plain-text file with the prompt, the plan and the writing. Made on the device; nothing is sent.
   const dl = document.createElement("button");
   dl.type = "button";

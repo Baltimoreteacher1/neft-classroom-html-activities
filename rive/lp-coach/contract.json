@@ -1,0 +1,34 @@
+{
+  "id": "lp-coach",
+  "artboard": "Coach",
+  "stateMachine": "Coach",
+  "purpose": "The Language Studio Coach & Mastery Orb inside student practice activities on The Language Page (practice sets and ACCESS Context Lab). Its mood, progress halo, domain accent color, and speaking waves are driven directly by the activity engine's state (ready, listening, thinking, hint, right, retry, celebrate) and real speechSynthesis playback.",
+  "fallback": "An inline SVG Coach orb in lp/assets/practice.js and access-practice-lab/src/activity-kit.js renders the same mood, progress ring, and domain accent when Rive is off, loading, unsupported, watermarked, or reduced motion is on.",
+  "usedBy": [
+    "lp/assets/practice.js",
+    "access-practice-lab/src/views/domain-lab.js"
+  ],
+  "viewModel": {
+    "name": "Coach",
+    "properties": {
+      "mood": {
+        "type": "enum",
+        "values": ["ready", "listening", "thinking", "hint", "right", "retry", "celebrate"],
+        "source": "Activity state machine in lp/assets/practice.js and access-practice-lab/src/views/domain-lab.js"
+      },
+      "progress": {
+        "type": "number",
+        "range": [0, 100],
+        "source": "Percentage of items completed in the current student activity"
+      },
+      "accent": {
+        "type": "color",
+        "source": "Active WIDA domain accent color (Listening teal, Reading navy, Speaking coral, Writing gold)"
+      },
+      "talking": {
+        "type": "boolean",
+        "source": "true only while speechSynthesis read-aloud or audio playback is actively playing"
+      }
+    }
+  }
+}
