@@ -1044,6 +1044,371 @@
       "usedBy": [
         "assets/studio/kitchen-arcade.mjs"
       ]
+    },
+    "states": {
+      "file": "studio/states.def27a58.riv",
+      "bytes": 2632,
+      "sha256": "def27a58b9cd901ebec1cb7b957e77d1075c2fc6efa6d7ebb5d54b9e564ad658",
+      "sourceHash": "5e582777dbb65010c43bce2c507cb3f03aaa6ea28caff09c6c0ea255b4e47d10",
+      "watermarked": false,
+      "artboard": "Loading",
+      "stateMachine": "Main",
+      "studio": true,
+      "artboards": [
+        "Loading",
+        "EmptyDocuments",
+        "EmptyForecast",
+        "NoData"
+      ],
+      "properties": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "loading",
+            "emptyDocuments",
+            "emptyForecast",
+            "noData"
+          ]
+        },
+        "prefersReducedMotion": {
+          "type": "boolean"
+        },
+        "highContrast": {
+          "type": "boolean"
+        }
+      },
+      "purpose": "Calm loading and empty-state scenes for the studio.",
+      "fallback": "The existing status and empty-state text, which stays on the page.",
+      "usedBy": [
+        "access-teacher/predictive/rive/states.js"
+      ]
+    },
+    "import-dropzone": {
+      "file": "studio/import-dropzone.0857371a.riv",
+      "bytes": 3947,
+      "sha256": "0857371ad135423bbffc5b58f4c4d46b444b96e4f36b047c4cb2c0abb66d9ca1",
+      "sourceHash": "189a354dfa1bb7789e17c37b35c20c7384776be17a9c8adad22fc2f916e23e48",
+      "watermarked": false,
+      "artboard": "Dropzone",
+      "stateMachine": "Main",
+      "studio": true,
+      "artboards": [
+        "Dropzone"
+      ],
+      "properties": {
+        "phase": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "dragover",
+            "reading",
+            "checking",
+            "ready",
+            "needsFix",
+            "error"
+          ]
+        },
+        "progress": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ]
+        },
+        "studentCount": {
+          "type": "number"
+        },
+        "okCount": {
+          "type": "number"
+        },
+        "issueCount": {
+          "type": "number"
+        },
+        "reset": {
+          "type": "trigger"
+        },
+        "prefersReducedMotion": {
+          "type": "boolean"
+        },
+        "highContrast": {
+          "type": "boolean"
+        }
+      },
+      "purpose": "Reflects the import phase and shows that files stay in this browser.",
+      "fallback": "The existing drop zone, file button and status text.",
+      "usedBy": [
+        "access-teacher/predictive/rive/import-dropzone.js"
+      ]
+    },
+    "level-ladder": {
+      "file": "studio/level-ladder.d9cf2723.riv",
+      "bytes": 8460,
+      "sha256": "d9cf2723898a8048939a309440a98c4e15c37e30df7909fb35342db68f77bdf3",
+      "sourceHash": "ee9eede09a98aacb9b80b57566ec40a3cd9d2771b2408c4a9b2aaffc756fc08c",
+      "watermarked": false,
+      "artboard": "Ladder",
+      "stateMachine": "Main",
+      "studio": true,
+      "artboards": [
+        "Ladder"
+      ],
+      "properties": {
+        "domain": {
+          "type": "enum",
+          "values": [
+            "listening",
+            "reading",
+            "speaking",
+            "writing"
+          ]
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "validated",
+            "descriptive",
+            "none"
+          ]
+        },
+        "current": {
+          "type": "number"
+        },
+        "estimate": {
+          "type": "number"
+        },
+        "low": {
+          "type": "number"
+        },
+        "high": {
+          "type": "number"
+        },
+        "target": {
+          "type": "number"
+        },
+        "hasForecast": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "list",
+          "item": "Year",
+          "fields": {
+            "year": {
+              "type": "number"
+            },
+            "level": {
+              "type": "number"
+            }
+          }
+        },
+        "prefersReducedMotion": {
+          "type": "boolean"
+        },
+        "highContrast": {
+          "type": "boolean"
+        }
+      },
+      "purpose": "At-a-glance WIDA 1-6 ladder per domain: past comparable years, current, validated estimate and range, target.",
+      "fallback": "The studio's tables and charts.",
+      "usedBy": [
+        "access-teacher/predictive/rive/ladders.js"
+      ]
+    },
+    "uncertainty-explorer": {
+      "file": "studio/uncertainty-explorer.8fbe120e.riv",
+      "bytes": 10233,
+      "sha256": "8fbe120eae932db26d0f65989d02109505172e214cbac6e315983516162ad810",
+      "sourceHash": "83c5b27e790123e46dc166be6c31e89af96e89eb0f08dcdb99784841c774b99d",
+      "watermarked": false,
+      "artboard": "Explorer",
+      "stateMachine": "Main",
+      "studio": true,
+      "artboards": [
+        "Explorer"
+      ],
+      "properties": {
+        "observed": {
+          "type": "list",
+          "item": "Point",
+          "fields": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            }
+          }
+        },
+        "estimate": {
+          "type": "number"
+        },
+        "low": {
+          "type": "number"
+        },
+        "high": {
+          "type": "number"
+        },
+        "target": {
+          "type": "number"
+        },
+        "scaleMin": {
+          "type": "number"
+        },
+        "scaleMax": {
+          "type": "number"
+        },
+        "hasTarget": {
+          "type": "boolean"
+        },
+        "hasForecast": {
+          "type": "boolean"
+        },
+        "showRange": {
+          "type": "boolean"
+        },
+        "domain": {
+          "type": "enum",
+          "values": [
+            "listening",
+            "reading",
+            "speaking",
+            "writing"
+          ]
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "validated",
+            "descriptive",
+            "none"
+          ]
+        },
+        "outcome": {
+          "type": "enum",
+          "values": [
+            "aboveTarget",
+            "withinRange",
+            "belowTarget",
+            "notApplicable"
+          ]
+        },
+        "explain": {
+          "type": "trigger"
+        },
+        "prefersReducedMotion": {
+          "type": "boolean"
+        },
+        "highContrast": {
+          "type": "boolean"
+        }
+      },
+      "purpose": "Teaching view of one domain: observed, model estimate, 80% range and a movable target, only when validated.",
+      "fallback": "The studio's SVG growth chart and its data table.",
+      "usedBy": [
+        "access-teacher/predictive/rive/uncertainty.js"
+      ]
+    },
+    "evidence-key": {
+      "file": "studio/evidence-key.b0d5d2ae.riv",
+      "bytes": 4781,
+      "sha256": "b0d5d2ae4c20cfb38d70e33a3b1a808d7a60ceae19f514480061387eb39f5818",
+      "sourceHash": "5a4b860190277df57454cba6b0faf6354156a36090f6b8b1114e6ab3498e429b",
+      "watermarked": false,
+      "artboard": "Key",
+      "stateMachine": "Main",
+      "studio": true,
+      "artboards": [
+        "Key"
+      ],
+      "properties": {
+        "step": {
+          "type": "number",
+          "range": [
+            0,
+            4
+          ]
+        },
+        "next": {
+          "type": "trigger"
+        },
+        "prev": {
+          "type": "trigger"
+        },
+        "replay": {
+          "type": "trigger"
+        },
+        "playing": {
+          "type": "boolean"
+        },
+        "label1": {
+          "type": "string"
+        },
+        "label2": {
+          "type": "string"
+        },
+        "label3": {
+          "type": "string"
+        },
+        "label4": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "prefersReducedMotion": {
+          "type": "boolean"
+        },
+        "highContrast": {
+          "type": "boolean"
+        }
+      },
+      "purpose": "Step-by-step walk-through of how observed, estimate, range and recommendation are drawn.",
+      "fallback": "The existing evidence key with its text explanations.",
+      "usedBy": [
+        "access-teacher/predictive/rive/evidence-key.js"
+      ]
+    },
+    "hero-board": {
+      "file": "studio/hero-board.98fdf185.riv",
+      "bytes": 11831,
+      "sha256": "98fdf18514cb8d942767d83c3ddfd06ba3ca0cd8761854212a53ef12b6b4557b",
+      "sourceHash": "103dd54e89a0236f8c11eccb482105f4226d3d6a4396b1c82fc597523923d3ea",
+      "watermarked": false,
+      "artboard": "Hero",
+      "stateMachine": "Main",
+      "studio": true,
+      "artboards": [
+        "Hero"
+      ],
+      "properties": {
+        "classMode": {
+          "type": "enum",
+          "values": [
+            "sample",
+            "mine"
+          ]
+        },
+        "focusDomain": {
+          "type": "enum",
+          "values": [
+            "all",
+            "listening",
+            "reading",
+            "speaking",
+            "writing"
+          ]
+        },
+        "prefersReducedMotion": {
+          "type": "boolean"
+        },
+        "highContrast": {
+          "type": "boolean"
+        }
+      },
+      "purpose": "Decorative hero: an educator at a bar chart. Bars are illustrative, never student data.",
+      "fallback": "pictures/atlas/scene-educators.svg",
+      "usedBy": [
+        "access-teacher/predictive/rive/hero.js"
+      ]
     }
   }
 }

@@ -477,6 +477,9 @@ function render() {
       ),
     ),
   );
+  // Presentation hook: the Rive graphics (rive/studio.js) read the rendered workspace; nothing reads back here.
+  globalThis.lpState = { ws, tab: ws.tab, root };
+  document.dispatchEvent(new CustomEvent("lp:state", { detail: globalThis.lpState }));
 }
 
 load();

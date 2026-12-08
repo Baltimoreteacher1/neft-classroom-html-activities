@@ -62,14 +62,17 @@ export function previewWatermarked() {
   return storage((s) => s.getItem(PREVIEW_KEY)) === "1";
 }
 
-/** Whether Rive may run at all on this page right now. Reduced motion means the static version, always. */
-export function riveAllowed() {
+/** Whether this browser can run Rive and nobody switched it off (the kill switches, not a motion preference). */
+export function riveEnabled() {
   if (typeof document === "undefined" || typeof HTMLCanvasElement === "undefined") return false;
   if (document.documentElement.dataset.rive === "off") return false;
   if (storage((s) => s.getItem(OFF_KEY)) === "1") return false;
-  if (prefersReducedMotion()) return false;
-  if (typeof WebAssembly !== "object") return false;
-  return true;
+  return typeof WebAssembly === "object";
+}
+
+/** Whether this adapter may run on this page right now. Reduced motion means the static version, always. */
+export function riveAllowed() {
+  return riveEnabled() && !prefersReducedMotion();
 }
 
 let runtimePromise = null;

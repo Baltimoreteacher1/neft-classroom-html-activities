@@ -1,0 +1,53 @@
+{
+  "id": "import-dropzone",
+  "studio": true,
+  "artboard": "Dropzone",
+  "stateMachine": "Main",
+  "purpose": "Reflects the import phase and shows that files stay in this browser.",
+  "fallback": "The existing drop zone, file button and status text.",
+  "usedBy": [
+    "access-teacher/predictive/rive/import-dropzone.js"
+  ],
+  "viewModel": {
+    "name": "ImportVM",
+    "properties": {
+      "phase": {
+        "type": "enum",
+        "values": [
+          "idle",
+          "dragover",
+          "reading",
+          "checking",
+          "ready",
+          "needsFix",
+          "error"
+        ]
+      },
+      "progress": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ]
+      },
+      "studentCount": {
+        "type": "number"
+      },
+      "okCount": {
+        "type": "number"
+      },
+      "issueCount": {
+        "type": "number"
+      },
+      "reset": {
+        "type": "trigger"
+      },
+      "prefersReducedMotion": {
+        "type": "boolean"
+      },
+      "highContrast": {
+        "type": "boolean"
+      }
+    }
+  }
+}

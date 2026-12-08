@@ -1,0 +1,80 @@
+/* Evidence-key walk-through. The stage is at most the artboard's own 340x200, so line widths, dashes and the
+   hatch pitch read at the same size as in the charts. */
+.pi-evwalk {
+  padding: 0 1rem 0.9rem;
+}
+.pi-evwalk .btn {
+  min-block-size: 44px;
+}
+.pi-evwalk .btn:focus-visible {
+  outline: 3px solid var(--focus-ring, #1d4e89);
+  outline-offset: 2px;
+}
+.pi-evwalk .btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+.pi-evwalk-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-block-start: 0.75rem;
+}
+.pi-evwalk-panel[hidden] {
+  display: none;
+}
+.pi-evwalk-stage {
+  position: relative;
+  inline-size: 340px;
+  max-inline-size: 100%;
+  aspect-ratio: 340 / 200;
+}
+.pi-evwalk-stage .pi-rive-evkey {
+  position: absolute;
+  inset: 0;
+}
+.pi-evwalk-label {
+  position: absolute;
+  z-index: 1;
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.pi-evwalk-label.is-1,
+.pi-evwalk-label.is-3 {
+  inset-inline-start: 4.5%;
+}
+.pi-evwalk-label.is-2,
+.pi-evwalk-label.is-4 {
+  inset-inline-start: 54.5%;
+}
+.pi-evwalk-label.is-1,
+.pi-evwalk-label.is-2 {
+  inset-block-start: 5.5%;
+}
+.pi-evwalk-label.is-3,
+.pi-evwalk-label.is-4 {
+  inset-block-start: 55%;
+}
+.pi-evwalk-side {
+  flex: 1 1 14rem;
+}
+.pi-evwalk-caption {
+  min-block-size: 4.2em;
+  margin: 0 0 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+.pi-evwalk-caption strong {
+  color: var(--text-primary);
+}
+.pi-evwalk-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.pi-evwalk-open[aria-expanded="true"]::after {
+  content: " (hide)";
+}

@@ -64,6 +64,19 @@ const FIELD_LABELS = [
 ];
 const SAMPLE = SAMPLE_CSV;
 
+/** Wizard phase for the import graphic (rive/import-dropzone.js). Counts only: never names or file names. */
+function signal(phase, { studentCount = 0, okCount = 0, issueCount = 0 } = {}) {
+  globalThis.document?.dispatchEvent(
+    new CustomEvent("lp:import", { detail: { phase, studentCount, okCount, issueCount } }),
+  );
+}
+const studentsIn = (p) => new Set(p.rows.filter((r) => r.studentId).map((r) => r.studentId)).size;
+function signalChecked(p) {
+  if (wiz.source === "manual") return; // typed rows are not a file import
+  const issueCount = p.summary.error + p.summary.duplicate;
+  signal(issueCount ? "needsFix" : "ready", { studentCount: studentsIn(p), okCount: p.summary.new, issueCount });
+}
+
 const blankDraft = (wiz) => ({
   line: 0,
   student: "",
@@ -114,6 +127,7 @@ const resetWizard = ({ keepQueue = false } = {}) => {
     notes: [],
     sheets: null,
   });
+  signal("idle");
 };
 
 function stepper() {
@@ -143,13 +157,14 @@ const nav = (ws, { back = true, next = null, nextLabel = "Next" } = {}) =>
             type: "button",
             class: "btn ghost",
             on: {
-              click: () => (
-                (wiz.step = Math.max(
+              click: () => {
+                wiz.step = Math.max(
                   0,
                   wiz.step - ((wiz.source === "manual" || wiz.source === "pdf") && wiz.step === 4 ? 3 : 1),
-                )),
-                ws.rerender()
-              ),
+                );
+                if (wiz.source !== "manual" && wiz.step < 3) signal(wiz.step ? "checking" : "idle");
+                ws.rerender();
+              },
             },
           },
           "Back",
@@ -176,6 +191,7 @@ function takeRows(ws, rows, name, type, sheetName = "") {
     wiz.error = prep.examples
       ? "This file only has the template's example rows. Replace them with your students' results and choose the file again."
       : "No student rows were found below the header. Check that the file has one row per student per test.";
+    signal("error");
     ws.rerender();
     return ws.announce(wiz.error);
   }
@@ -189,6 +205,7 @@ function takeRows(ws, rows, name, type, sheetName = "") {
     error: "",
     step: 1,
   });
+  signal("checking");
   ws.rerender();
   ws.announce(`Read ${prep.table.length - 1} data rows from ${name}. Next: identify the assessment.`);
 }
@@ -199,6 +216,7 @@ function takeWorkbook(ws, sheets, name) {
   if (!c.ask) return takeRows(ws, c.pick.rows, name, "xlsx", sheets.length > 1 ? c.pick.name : "");
   wiz.sheets = { choices: c, name };
   wiz.error = "";
+  signal("checking");
   ws.rerender();
   ws.announce(`${c.plausible.length} sheets look like score tables. Choose which one to use.`);
 }
@@ -210,6 +228,7 @@ function takeWorkbook(ws, sheets, name) {
 export async function importFile(ws, f, { keepQueue = false } = {}) {
   if (!f) return;
   const fail = (msg) => {
+    signal("error");
     wiz.error = msg;
     ws.rerender();
     ws.announce(msg);
@@ -218,6 +237,7 @@ export async function importFile(ws, f, { keepQueue = false } = {}) {
   if (ws.tab !== "data") ws.go("data");
   if (f.size > 5_000_000)
     return fail("That file is larger than 5 MB. Export a smaller file, for example one class at a time.");
+  signal("reading");
   try {
     const ext = f.name.toLowerCase().split(".").pop();
     if (ext === "xlsx") return takeWorkbook(ws, await readXlsxSheets(await f.arrayBuffer()), f.name);
@@ -235,6 +255,7 @@ export async function importFile(ws, f, { keepQueue = false } = {}) {
         step: 1,
         error: "",
       });
+      signal("checking");
       return ws.rerender();
     }
     if (["csv", "tsv", "txt"].includes(ext))
@@ -630,6 +651,7 @@ function foundSummary(p) {
 
 function stepValidate(ws) {
   const p = preview(ws);
+  signalChecked(p);
   return h(
     "div",
     { class: "pi-stack" },
@@ -663,6 +685,7 @@ function stepValidate(ws) {
 
 function stepReview(ws) {
   const p = preview(ws);
+  signalChecked(p);
   const cell = (d, path, label, size = 5) => {
     const get = () => path.reduce((o, k) => o?.[k], d) ?? "";
     const input = h("input", {
@@ -836,6 +859,10 @@ function stepSave(ws) {
                     (r) => r.status === "new" || r.status === "conflict",
                   )?.studentId;
                   wiz.step = 6;
+                  signal("ready", {
+                    okCount: res.log.applied,
+                    issueCount: fresh.summary.error + fresh.summary.duplicate,
+                  });
                   ws.announce(`Imported ${res.log.applied} result(s).`);
                   ws.reload();
                 },

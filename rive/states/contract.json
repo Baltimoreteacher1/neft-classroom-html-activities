@@ -1,0 +1,37 @@
+{
+  "id": "states",
+  "studio": true,
+  "artboard": "Loading",
+  "stateMachine": "Main",
+  "purpose": "Calm loading and empty-state scenes for the studio.",
+  "fallback": "The existing status and empty-state text, which stays on the page.",
+  "usedBy": [
+    "access-teacher/predictive/rive/states.js"
+  ],
+  "viewModel": {
+    "name": "StatesVM",
+    "properties": {
+      "kind": {
+        "type": "enum",
+        "values": [
+          "loading",
+          "emptyDocuments",
+          "emptyForecast",
+          "noData"
+        ]
+      },
+      "prefersReducedMotion": {
+        "type": "boolean"
+      },
+      "highContrast": {
+        "type": "boolean"
+      }
+    }
+  },
+  "artboards": [
+    "Loading",
+    "EmptyDocuments",
+    "EmptyForecast",
+    "NoData"
+  ]
+}

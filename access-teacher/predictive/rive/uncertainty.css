@@ -1,0 +1,35 @@
+/* Uncertainty explorer. The plot insets mirror LEFT/RIGHT/TOP/BOTTOM in rive/uncertainty-explorer/explorer.luau.
+   The canvas keeps a paper card of its own so its fixed inks stay legible on any page theme. */
+.pi-ux { margin-block-start: 1rem; min-width: 0; }
+.pi-ux.is-waiting > :not(.pi-ux-stage), .pi-ux.is-waiting .pi-ux-plot { visibility: hidden; }
+.pi-ux-title { margin: 0 0 0.4rem; }
+.pi-ux-status { margin: 0.5rem 0; }
+.pi-ux-stage { background: #fffdf8; border: 1px solid #e5dbc6; border-radius: 10px; color: #17324d; }
+.pi-rive-uncertainty { width: 100%; height: 15rem; }
+.pi-ux-stage .pi-rive-canvas { position: absolute; inset: 0; }
+.pi-ux-plot { position: absolute; inset: 10px 22px 10px 34px; z-index: 1; }
+.pi-ux-level { position: absolute; left: -28px; transform: translateY(-50%); font-size: 0.75rem; color: #4f5b6c; }
+.pi-ux-strip { position: absolute; left: -10px; right: 0; height: 28px; transform: translateY(-50%); cursor: ns-resize; touch-action: none; }
+.pi-ux-strip[hidden] { display: none; }
+.pi-ux-band { position: absolute; right: -17px; width: 34px; min-height: 8px; padding: 0; border: 0; border-radius: 3px; background: transparent; cursor: help; }
+.pi-ux-band[hidden] { display: none; }
+.pi-ux-band:hover { outline: 2px solid #17324d; outline-offset: 2px; }
+.pi-ux-band:focus-visible { outline: 3px solid #101c2c; outline-offset: 2px; }
+.pi-ux-years { position: relative; height: 1.4rem; margin: 0.2rem 23px 0 35px; font-size: 0.75rem; }
+.pi-ux-years span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.pi-ux-tip { min-height: 1.4em; margin: 0.2rem 0; font-weight: 600; }
+.pi-ux-key { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0; padding: 0; list-style: none; font-size: 0.85rem; }
+.pi-ux-key li { display: flex; align-items: center; gap: 0.35rem; margin: 0; }
+.pi-ux-swatch { width: 1.4rem; height: 0; border-top: 3px solid #17324d; }
+.pi-ux-swatch.is-model { border-top: 3px dashed #0d7a80; }
+.pi-ux-swatch.is-range { height: 0.8rem; border: 1px solid #b8791a; background: repeating-linear-gradient(45deg, #fdf1d3 0 3px, #b8791a 3px 4px); }
+.pi-ux-swatch.is-target { border-top: 3px dotted #7d5410; }
+.pi-ux-target { margin-block: 0.6rem; }
+.pi-ux-target label { display: block; font-weight: 600; }
+.pi-ux-target input[type="range"] { box-sizing: border-box; width: 100%; margin: 0; min-height: 44px; }
+.pi-ux-target input:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.pi-ux-caption { min-height: 1.4em; margin: 0.4rem 0 0; }
+.pi-ux-key li[hidden] { display: none; }
+.pi-ux-domains { flex-wrap: wrap; }
+.pi-ux-domains > * { padding-inline: 0.55rem; font-size: 0.85rem; }
+.pi-ux-target input[type="range"] { accent-color: #17324d; }
