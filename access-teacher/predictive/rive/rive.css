@@ -5,3 +5,9 @@
 .pi-rive-canvas { display: block; width: 100%; height: 100%; }
 .pi-rive[data-rive="fallback"] { display: none; }
 @media print { .pi-rive, .pi-rive-ui { display: none !important; } }
+
+/* The studio's small buttons drop their outline; keyboard users need one on the controls beside each graphic. */
+:is(.pi-rive-ui, .pi-evwalk, .pi-ux, .pi-ladder-row, .pi-importviz) :is(button, a, input, summary):focus-visible {
+  outline: 3px solid #101c2c;
+  outline-offset: 2px;
+}
