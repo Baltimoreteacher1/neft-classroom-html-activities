@@ -1,0 +1,15 @@
+{
+  "id": "kitchen-oven",
+  "artboard": "KitchenOven",
+  "stateMachine": "KitchenOven",
+  "purpose": "Corner Kitchen Arcade oven. Each solved algebra order lights one lamp and pops the baking tray.",
+  "fallback": "Static oven illustration and a text count of the orders solved at the current station.",
+  "usedBy": ["assets/studio/kitchen-arcade.mjs"],
+  "viewModel": {
+    "name": "KitchenOven",
+    "properties": {
+      "orders": { "type": "number", "range": [0, 3], "source": "Orders solved in the current arcade run" },
+      "bake": { "type": "trigger", "source": "The game accepts an order" }
+    }
+  }
+}

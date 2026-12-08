@@ -324,13 +324,15 @@ export function pageFor({
         <summary><span class="world-glyph" aria-hidden="true">${world.emoji}</span><span class="mission-title">${bi("Mission", "Misión")} · ${bi(world.name, world.nameEs)}${challenge ? ` · ${bi("night shift", "turno de noche")}` : ""}</span></summary>
         <div class="mission-body"><p class="mission-tag">${esc(world.tag)}<span class="es-text" lang="es">${esc(world.tagEs)}</span></p><p>${esc(story)}</p><p class="es-text" lang="es">${esc(storyEs)}</p></div>
     </details>`;
+  const hasKitchenArcade = id === "6-8" && !challenge;
   const totalStages = sections.length + (hasEquivPart2 ? 1 : 0);
-  const gamesTabBtn = hasEquivPart2
-    ? `\n      <button type="button" class="tab-btn tab-opt tab-games" role="tab" id="tab-6" aria-selected="false" aria-controls="panel-6" tabindex="-1" data-tab="6">
+  const gamesTabBtn =
+    hasEquivPart2 || hasKitchenArcade
+      ? `\n      <button type="button" class="tab-btn tab-opt tab-games" role="tab" id="tab-6" aria-selected="false" aria-controls="panel-6" tabindex="-1" data-tab="6">
         <span class="tab-badge" id="badge-6">🎮</span>
-        <span class="tab-text"><span class="tab-name">${bi("Games & Fun", "Juegos y diversión")}</span><span class="tab-desc">${bi("4 interactive math games", "4 juegos interactivos")}</span></span>
+        <span class="tab-text"><span class="tab-name">${bi("Games & Fun", "Juegos y diversión")}</span><span class="tab-desc">${hasKitchenArcade ? bi("Corner Kitchen Arcade", "Juegos de la Cocina de la Esquina") : bi("4 interactive math games", "4 juegos interactivos")}</span></span>
       </button>`
-    : "";
+      : "";
   const tabs =
     sections
       .map((s, i) => {
@@ -367,7 +369,23 @@ export function pageFor({
       <div class="topic-strip"><div><p class="stage-eyebrow">${bi(`Stage 6 of ${totalStages}`, `Etapa 6 de ${totalStages}`)} · ${bi("Games & Fun", "Juegos y diversión")}</p><h2>${bi("Equivalent Expressions Arcade", "Arcade de expresiones equivalentes")}</h2><p class="stage-purpose">Play four interactive games to master distributive property, like terms, and equivalent expressions. No timer — take your time!</p><p class="es-text" lang="es">Juega cuatro juegos interactivos para dominar la propiedad distributiva, términos semejantes y expresiones equivalentes. Sin cronómetro — ¡tómate tu tiempo!</p></div></div>
       <div class="ep2-host" id="ep2-games-host" data-ep2="games" data-mode="${mode}"></div>
     </section>`
-    : "";
+    : hasKitchenArcade
+      ? `
+
+    <section id="panel-6" class="tab-panel kitchen-arcade" role="tabpanel" aria-labelledby="tab-6">
+      <header class="ka-banner">
+        <div>
+          <p class="ka-kicker">${bi("Optional · No timer", "Opcional · Sin cronómetro")}</p>
+          <h2>${bi("Corner Kitchen Arcade", "Juegos de la Cocina de la Esquina")}</h2>
+          <p>${bi("Pick a station. Fill three orders to light up the oven.", "Elige una estación. Completa tres pedidos para encender el horno.")}</p>
+        </div>
+        <div class="ka-oven" data-ka-oven aria-hidden="true">
+          <img src="/assets/studio/kitchen-oven.svg" width="260" height="170" alt="">
+        </div>
+      </header>
+      <div data-ka-game></div>
+    </section>`
+      : "";
   const panels =
     sections
       .map(
@@ -400,7 +418,7 @@ ${assets.styles.map((u) => `  <link rel="stylesheet" href="${u}">`).join("\n")}
 ${partsModel || algExprModel ? '  <link rel="stylesheet" href="/assets/studio/expression-parts.css">' : ""}
 ${algExprModel ? '  <link rel="stylesheet" href="/assets/studio/algebraic-expressions.css">' : ""}
 ${hasEquivPart2 ? '  <link rel="stylesheet" href="/assets/studio/equiv-part2.css">' : ""}
-${NSR_HEAD}
+${hasKitchenArcade ? '  <link rel="stylesheet" href="/assets/studio/kitchen-arcade.css">\n  <script type="module" src="/assets/studio/kitchen-arcade.mjs"></script>\n' : ""}${NSR_HEAD}
 ${assets.scripts.map((u) => `  <script src="${u}" defer></script>`).join("\n")}
 ${wordProblemsInlineHead()}${curiosity ? `\n${curiosityPracticeHead()}` : ""}
 ${partsModel ? '  <script src="/assets/studio/expression-parts.js" defer></script>' : ""}

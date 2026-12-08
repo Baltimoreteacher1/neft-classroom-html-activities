@@ -1,0 +1,81 @@
+.kitchen-arcade {
+  --ka-ink: #17324d;
+  --ka-paper: #f7f4ec;
+  --ka-line: #a5b6ba;
+  --ka-teal: #086575;
+  color: var(--ka-ink);
+}
+.ka-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, 260px);
+  align-items: center;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: 1.2rem;
+  color: #fff;
+  background: #17324d;
+}
+.ka-banner h2 {
+  color: inherit;
+  font-size: clamp(1.55rem, 4vw, 2.5rem);
+  line-height: 1.12;
+  margin: .3rem 0 .6rem;
+}
+.ka-banner p { margin: 0; }
+.ka-banner .ka-kicker { color: #f2c15b; font-weight: 700; }
+.ka-oven { position: relative; width: 100%; aspect-ratio: 26 / 17; }
+.ka-oven img { display: block; width: 100%; height: auto; }
+.ka-stations, .ka-bins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
+.ka-stations { margin: 1rem 0; }
+.kitchen-arcade button {
+  min-height: 44px;
+  padding: .65rem .9rem;
+  border: 1px solid var(--ka-line);
+  border-radius: .7rem;
+  color: var(--ka-ink);
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.kitchen-arcade button[hidden], .ka-work[hidden] { display: none; }
+.kitchen-arcade button:not(:disabled):hover { border-color: var(--ka-teal); background: #e0f3f0; }
+.kitchen-arcade button:focus-visible, .ka-work h3:focus-visible { outline: 3px solid #086575; outline-offset: 3px; }
+.kitchen-arcade button[aria-pressed="true"], .kitchen-arcade .ka-next {
+  color: #fff;
+  background: var(--ka-teal);
+  border-color: var(--ka-teal);
+}
+.kitchen-arcade button[aria-pressed="true"]:hover, .kitchen-arcade button.ka-next:hover {
+  color: #fff;
+  background: #17324d;
+}
+.ka-stations button { display: grid; gap: .2rem; justify-items: start; text-align: left; }
+.ka-stations button > span:first-child { font-size: 1.45rem; }
+.ka-stations small { font-size: .95rem; font-weight: 500; }
+.ka-work {
+  padding: clamp(1rem, 3vw, 1.6rem);
+  border: 1px solid var(--ka-line);
+  border-radius: 1rem;
+  background: var(--ka-paper);
+}
+.ka-work h3 { margin: 0 0 .45rem; color: var(--ka-ink); font-size: 1.35rem; }
+.ka-work p { margin: .55rem 0; }
+.ka-work .ka-count { margin-top: 0; color: var(--ka-teal); font-weight: 750; }
+.ka-expression { font-size: clamp(1.15rem, 4vw, 1.65rem); font-weight: 750; }
+.ka-controls, .ka-trays { display: flex; flex-wrap: wrap; gap: .55rem; margin: .7rem 0; }
+.ka-bins button { display: grid; gap: .3rem; align-content: start; border-style: dashed; }
+.ka-sample { display: flex; gap: 1rem; align-items: center; justify-content: space-between; max-width: 21rem; margin-block: .4rem; }
+.ka-trays span { border: 2px solid var(--ka-teal); background: #e0f3f0; padding: .45rem .65rem; border-radius: .45rem; }
+.ka-feedback { min-height: 1.5em; font-weight: 650; }
+@media (max-width: 540px) {
+  .ka-banner { grid-template-columns: 1fr; }
+  .ka-oven { width: min(55%, 190px); }
+  .ka-stations { grid-template-columns: 1fr; }
+  .ka-stations button { grid-template-columns: auto 1fr; column-gap: .6rem; align-items: center; }
+  .ka-stations small { grid-column: 2; }
+  .ka-sample { margin-inline-end: 1.5rem; }
+}
+@media print {
+  .kitchen-arcade { display: none !important; }
+}
