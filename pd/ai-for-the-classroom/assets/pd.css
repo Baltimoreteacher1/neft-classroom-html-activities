@@ -1,0 +1,105 @@
+/* Session-deck components on the City Schools template (see district.css for tokens and shell). */
+/* "Now" bar (presenter aid, hidden while the mouse is still) */
+.agbar {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  translate: -50% 0;
+  width: min(900px, 80vw);
+  height: 40px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 18px 0 6px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(14, 40, 65, 0.2);
+  color: var(--dc-navy);
+  font-size: 15px;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+.agbar.off,
+#stage.idle .agbar {
+  opacity: 0;
+}
+.ag-k {
+  flex: none;
+  background: var(--dc-blue);
+  color: #fff;
+  padding: 5px 12px;
+  border-radius: 99px;
+}
+.ag-n {
+  flex: none;
+  width: 240px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ag-segs {
+  position: relative;
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  height: 10px;
+}
+.ag-segs i {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--dc-sky);
+}
+.ag-segs i s {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  background: var(--dc-blue);
+  transition: width 0.8s;
+}
+.ag-dot {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: var(--dc-gold);
+  border: 3px solid #fff;
+  transition: left 0.8s;
+}
+.ag-t {
+  flex: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ag-dot,
+  .ag-segs i s {
+    transition: none;
+  }
+}
+/* ---- task slide (PD.task, words from activities.js) ---- */
+.dc-slide.tsk { gap: 14px; }
+.tsk-top { display: flex; gap: 20px; align-items: center; flex: none; }
+.tsk .dc-title { max-width: 1400px; margin: 0; }
+.tsk-ring { position: absolute; right: 30px; top: 0; }
+.tsk-ring .cd { width: 160px; height: 160px; }
+.tsk-ring .cd-t { font-size: var(--t-label); font-weight: 700; }
+.tsk-ring .cd-h { display: none; }
+.tsk-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.tsk.solo .tsk-main { grid-template-columns: 1fr; }
+.tsk-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 26px; }
+.tsk-steps li { display: flex; gap: 22px; align-items: flex-start; font-size: 40px; line-height: 1.25; }
+.tsk-steps .dc-num { flex: none; width: 60px; height: 60px; font-size: 40px; }
+.tsk .key { background: var(--dc-sky); border-radius: 10px; padding: 0 10px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.tsk-paste { background: var(--dc-cream); border: 4px solid var(--dc-gold); border-radius: 0 36px; padding: 22px 30px; }
+.tsk-paste p { margin: 14px 0 0; font-size: 40px; line-height: 1.25; }
+.tsk .blank { font-weight: 700; color: var(--dc-navy); background: #fff; padding: 0 6px; border-radius: 8px; }
+.tsk-path { flex: none; display: flex; gap: 16px; align-items: center; justify-content: center; }
+.tsk-path b { border: 3px solid var(--dc-navy); border-radius: 12px; padding: 4px 20px; background: #fff; }
+.tsk-path i { font-style: normal; font-weight: 700; color: var(--dc-blue); }
+.tsk-done, .tsk-stuck { flex: none; margin: 0; }
+.tsk.wide .tsk-main { grid-template-columns: 2fr 3fr; }

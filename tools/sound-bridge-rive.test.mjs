@@ -3,16 +3,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  bridgeValues,
-  outcomeTriggers,
-} from "../access-practice-lab/src/lang/sound-bridge-rive.js";
-import {
   choose,
   currentRound,
   newGame,
   PLANKS,
   seeded,
 } from "../access-practice-lab/src/lang/sound-bridge.js";
+import {
+  bridgeValues,
+  outcomeTriggers,
+} from "../access-practice-lab/src/lang/sound-bridge-rive.js";
 
 const SET = {
   id: "t",

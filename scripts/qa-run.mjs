@@ -1802,6 +1802,11 @@ const COVERAGE = [
   ],
   // The save/resume injector configuration decides which pages carry the engine.
   [/^tools\/save-resume-config\.js$/, ["validate:save-resume", "validate:injection", "test"]],
+  // Professional Development hub, interactive participant pages, and AI for the Classroom decks/handouts.
+  [
+    /^pd\//,
+    ["validate:static", "validate:js-syntax", "validate:css-integrity", "validate:no-purple"],
+  ],
   // Family Math 2.0 — requirement ledger and its suites (unit suites run inside `test`).
   [/^(docs\/family-math-2-|tools\/fm2\/)/, ["validate:fm2", "validate:static", "test"]],
   // FIND — plain-language search over every resource (/curriculum/find/). The gate proves the page's

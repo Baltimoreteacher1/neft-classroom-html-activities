@@ -1,0 +1,899 @@
+/* Session 2: Beyond Prompts. Components on the City Schools template (tokens, shell and flow layout in district.css;
+   shared PD/live pieces in pd.css and live.css). Palette colors only, Verdana only, body 40 px or more, labels 32 px.
+   One task layout (.tk) is used by every "Do this" slide: steps left, paste box or mock right, Stuck line at the bottom. */
+
+/* sub line: 40 px under the title */
+.dc-slide .dc-sub {
+  font-size: var(--t-min);
+  line-height: 1.3;
+  color: var(--dc-slate);
+}
+/* roomy slides: sparse content is set at 48 px (tight slides keep 40 px) */
+.roomy {
+  --t-min: 48px;
+}
+.dc-cover .dc-cover-sub {
+  font-size: 40px;
+}
+.blank {
+  display: inline-block;
+  min-width: 3.2em;
+  border-bottom: 3px solid var(--dc-navy);
+  color: transparent;
+  overflow: hidden;
+  vertical-align: bottom;
+  height: 1.15em;
+}
+
+/* ---------- "Your kit" tracker: one dot per product ---------- */
+.kit {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.kit-k {
+  color: var(--dc-navy);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.kit .kd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.kit i {
+  flex: none;
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 4px solid var(--dc-navy);
+  background: #fff;
+}
+.kit i.on {
+  background: var(--dc-navy);
+}
+.kit i.now {
+  background: var(--dc-gold);
+}
+.kit.mini {
+  margin-left: auto;
+  gap: 12px;
+}
+.kit.mini .kit-k {
+  margin-right: 4px;
+}
+.kit.mini i {
+  width: 36px;
+  height: 36px;
+}
+.s2-kitrow {
+  padding: 4px 0;
+}
+/* Your turn slides: kit dots sit at the right of the label row; keep the goal clear of the countdown ring */
+.pz-top .kit.mini {
+  flex: none;
+}
+.pz-goal {
+  max-width: 1400px;
+}
+
+/* ---------- today's four things ---------- */
+.s2-mid {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 36px;
+  padding-bottom: 60px;
+}
+.s2-four {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+.s2-prod {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 400px;
+  padding: 28px 26px;
+}
+.s2-prod .pn {
+  font-size: 88px;
+  line-height: 1;
+  color: var(--dc-blue);
+}
+.s2-prod h3 {
+  margin: 0;
+  font-size: var(--t-min);
+  line-height: 1.2;
+  color: var(--dc-navy);
+}
+.s2-prod p {
+  font-size: var(--t-min);
+  line-height: 1.25;
+  color: var(--dc-slate);
+}
+
+/* ---------- THE TASK LAYOUT: picture of the job, then steps with a mini-mock each, then the Stuck? line ---------- */
+.tk2 {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+}
+.tk2 > * {
+  grid-area: 1 / 1;
+}
+.tk2 > :not(.on) {
+  visibility: hidden;
+}
+.tk2-s {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+}
+.tk {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(0, 840px) minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+.tk-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: var(--t-min);
+  line-height: 1.25;
+}
+/* a step row: number, words, mini-mock (the Your turn slides use the same row) */
+.tk-steps li,
+.pz-steps li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 780px;
+  gap: 20px;
+  align-items: center;
+}
+.pz-steps li {
+  padding: 3px 0 3px 4px;
+}
+/* Four-step pause slides need slightly shorter mocks to leave room for the goal and finish panel. */
+.pz-steps .vz {
+  height: 92px;
+}
+.tk-steps b,
+.pz-steps b {
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--dc-sky);
+  color: var(--dc-navy);
+  white-space: nowrap;
+}
+.tk-steps b.wrapb,
+.pz-steps b.wrapb {
+  white-space: normal;
+}
+.tk-steps .dc-num {
+  width: 56px;
+  height: 56px;
+}
+.tk-r {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-self: stretch;
+}
+.tk-stuck {
+  flex: none;
+  align-self: stretch;
+  padding: 10px 28px;
+  border-radius: 0 28px;
+  background: var(--dc-gold);
+  color: #000;
+}
+.tk-stuck b {
+  margin-right: 8px;
+  text-transform: uppercase;
+}
+
+/* ---------- step mini-mocks: the exact screen or button, target outlined in yellow with an arrow ---------- */
+.vz {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 104px;
+  padding: 0 14px;
+  border: 3px solid var(--dc-line);
+  border-radius: 0 24px;
+  background: #fff;
+  color: #000;
+  font-size: 36px;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.vz .hl {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 6px;
+  padding: 4px 14px;
+  border-radius: 12px;
+  outline: 6px solid var(--dc-gold);
+  background: #fff;
+  color: var(--dc-navy);
+  font-weight: 700;
+}
+.arw {
+  flex: none;
+  width: 44px;
+  height: 38px;
+}
+.nx {
+  flex: none;
+  color: var(--dc-blue);
+  font-size: 48px;
+  font-style: normal;
+  font-weight: 700;
+}
+.vp,
+.vf {
+  flex: none;
+  padding: 4px 12px;
+  border-radius: 99px;
+  border: 3px solid var(--dc-navy);
+  background: #fff;
+  color: var(--dc-navy);
+  font-weight: 700;
+}
+.vp.on {
+  background: var(--dc-navy);
+  color: #fff;
+}
+.vf {
+  border: 3px solid var(--dc-line);
+  border-radius: 10px;
+  background: var(--dc-gray);
+  color: #000;
+  font-weight: 400;
+}
+.vf.vtall {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.vx {
+  color: var(--wm, #a3312f);
+  text-decoration: line-through;
+}
+.vside {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 32px;
+  background: var(--dc-navy);
+  color: #fff;
+}
+.vside .hl {
+  margin: 0;
+  padding: 0 10px;
+}
+.vrow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.vrow .arw {
+  width: 36px;
+  height: 30px;
+}
+.vgrid {
+  flex: none;
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  border: 3px solid var(--dc-navy);
+  background: #fff;
+}
+.vgrid > * {
+  padding: 0 12px;
+  border: 1px solid var(--dc-line);
+}
+.vgrid b {
+  background: var(--dc-sky);
+  color: var(--dc-navy);
+}
+.ld {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 4px solid var(--dc-navy);
+}
+.ld.r {
+  background: var(--dc-magenta);
+}
+.ld.y {
+  background: var(--dc-gold);
+}
+.ld.g {
+  background: var(--dc-green);
+}
+.vz .hl.ld {
+  margin: 0 8px;
+  padding: 0;
+}
+.vz .hl.ld.y {
+  background: var(--dc-gold);
+}
+.vck {
+  flex: none;
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--dc-navy);
+}
+.vz .hl.vck {
+  margin: 0 8px;
+  padding: 0;
+  background: var(--dc-navy);
+}
+.vdoc {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  width: 56px;
+  height: 76px;
+  padding: 0 10px;
+  border: 4px solid var(--dc-navy);
+  border-radius: 6px;
+  background: #fff;
+}
+.vdoc i {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--dc-line);
+}
+.vdoc.blue {
+  border-color: var(--dc-blue);
+}
+.vdoc.blue i {
+  background: var(--dc-blue);
+}
+.vfold {
+  flex: none;
+  position: relative;
+  width: 68px;
+  height: 50px;
+  margin-top: 8px;
+  border-radius: 6px 10px 10px 10px;
+  background: var(--dc-gold);
+}
+.vfold::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -10px;
+  width: 28px;
+  height: 14px;
+  border-radius: 6px 6px 0 0;
+  background: var(--dc-gold);
+}
+.vpm {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 330px;
+  padding-bottom: 8px;
+  border: 3px solid var(--dc-navy);
+  background: #fff;
+}
+.vpm b {
+  padding: 0 12px;
+  background: var(--dc-gold);
+  font-size: 32px;
+  line-height: 1.2;
+}
+.vpm i {
+  height: 10px;
+  margin: 0 12px;
+  border-radius: 6px;
+  background: var(--dc-line);
+}
+.vsl {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 170px;
+  height: 96px;
+  padding-bottom: 8px;
+  border: 3px solid var(--dc-navy);
+  background: #fff;
+}
+.vsl b {
+  height: 26px;
+  background: var(--dc-gold);
+}
+.vsl i {
+  height: 10px;
+  margin: 0 10px;
+  border-radius: 5px;
+  background: var(--dc-line);
+}
+
+/* paste box: the words to paste, big */
+.tk-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.pb {
+  padding: 24px 32px;
+  border: 5px dashed var(--dc-blue);
+  border-radius: 0 36px;
+  background: #fff;
+}
+.pb-k {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--dc-blue);
+  text-transform: uppercase;
+}
+.pb p {
+  margin: 0;
+  font-size: var(--t-min);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--dc-navy);
+}
+.tk-get {
+  margin: 0;
+  padding: 14px 28px;
+  border-radius: 0 28px;
+  background: var(--dc-sky);
+  font-size: var(--t-min);
+  line-height: 1.25;
+}
+.tk-get b {
+  color: var(--dc-navy);
+}
+
+/* ---------- mock windows (Gem form, spreadsheet) ---------- */
+.mk-win,
+.sh {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  border: 3px solid var(--dc-navy);
+  border-radius: 0 28px;
+  overflow: hidden;
+  background: #fff;
+}
+.mk-bar,
+.sh-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 4px 22px;
+  background: var(--dc-navy);
+  color: #fff;
+}
+.gm-btns {
+  display: flex;
+  gap: 12px;
+}
+.gm-btns i {
+  font-style: normal;
+  padding: 0 22px;
+  border-radius: 99px;
+}
+.gm-btns i.go {
+  background: var(--dc-gold);
+  color: #000;
+  font-weight: 700;
+}
+.gm-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px;
+  background: var(--dc-gray);
+}
+.gm-l {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  color: var(--dc-navy);
+  text-transform: uppercase;
+}
+.gm-tag {
+  padding: 0 16px;
+  border-radius: 99px;
+  background: var(--dc-gold);
+  color: #000;
+  text-transform: none;
+}
+.gm-in {
+  margin-top: 6px;
+  padding: 12px 18px;
+  border: 2px solid var(--dc-line);
+  border-radius: 10px;
+  background: #fff;
+  line-height: 1.3;
+}
+.gm-ta p {
+  margin: 0 0 6px;
+}
+
+/* class table: one block of 8 rows */
+.sh-bar b {
+  font-size: var(--t-label);
+}
+.sh-t {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-label);
+  line-height: 1.1;
+}
+.sh-t th {
+  height: 52px;
+  padding: 0 10px;
+  border: 1px solid var(--dc-line);
+  background: var(--dc-sky);
+  color: var(--dc-navy);
+  text-align: left;
+}
+.sh-t td {
+  height: 52px;
+  padding: 0 10px;
+  border: 1px solid var(--dc-line);
+  white-space: nowrap;
+}
+.sh-t th.c,
+.sh-t td.c {
+  text-align: center;
+}
+
+/* ---------- the finished poster ---------- */
+.pm {
+  align-self: start;
+  border: 6px solid var(--dc-navy);
+  border-radius: 0 36px;
+  overflow: hidden;
+  background: #fff;
+}
+.pm-top {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  padding: 10px 28px;
+  background: var(--dc-gold);
+  color: #000;
+  font-size: var(--t-min);
+}
+.pm-dot {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 5px solid #000;
+  background: var(--dc-gold);
+}
+.pm .pm-h {
+  margin: 0;
+  padding: 16px 28px 4px;
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--dc-navy);
+}
+.pm p {
+  margin: 0;
+  padding: 6px 28px;
+  font-size: var(--t-min);
+  line-height: 1.25;
+}
+.pm p:last-child {
+  padding-bottom: 20px;
+}
+.pm p b {
+  color: var(--dc-blue);
+}
+
+/* ---------- share, plan, close ---------- */
+.s2-big {
+  margin: 0;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--dc-navy);
+}
+.s2-mad {
+  padding: 36px 44px;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--dc-navy);
+}
+.s2-mad .blank {
+  min-width: 4em;
+  line-height: 1.15;
+}
+.s2-done {
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.s2-done span {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 20px 28px;
+  border-radius: 0 32px;
+  background: #fff;
+  color: var(--dc-navy);
+  font-size: 44px;
+  font-weight: 700;
+}
+.s2-done i {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--dc-navy);
+}
+.s2-next {
+  margin: 0;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* ---------- recap (catch-up) ---------- */
+.s2-rc3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+.s2-rc3 .dc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.s2-rc3 h3 {
+  margin: 0;
+  color: var(--dc-navy);
+}
+.s2-rc3 p {
+  margin: 0;
+  font-size: var(--t-min);
+  line-height: 1.3;
+}
+
+/* ---------- the safety demo: watch the names disappear ---------- */
+.dc-slide.live .dc-title {
+  max-width: 1600px;
+}
+.live .stamp {
+  position: relative;
+  align-self: flex-start;
+}
+.live .dc-table th,
+.live .dc-table td {
+  padding: 9px 16px;
+  white-space: nowrap;
+}
+.live .dc-table td.k {
+  font-weight: 700;
+  color: var(--dc-green);
+}
+.live .dc-table td.x {
+  font-weight: 700;
+  color: var(--wm, #a3312f);
+}
+.live .dc-table th.ix-col {
+  background: var(--dc-navy);
+}
+.live .dc-table th.ix-col:hover {
+  background: var(--dc-blue);
+}
+.live .dc-table .rd::after {
+  background: #000;
+}
+.live .dc-table th.ix-col,
+.live .dc-table .rd {
+  cursor: pointer;
+  pointer-events: auto !important;
+}
+.live .ix.ix-pii-meter {
+  position: static;
+  align-self: flex-start;
+  padding: 8px 28px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--dc-magenta);
+  color: #000;
+  font: 700 var(--t-min) var(--sans);
+}
+.live .ix.ix-pii-meter.safe {
+  background: var(--dc-green);
+  color: #fff;
+}
+.s2-meter-row {
+  display: flex;
+  gap: 40px;
+  align-items: center;
+  justify-content: space-between;
+}
+.s2-meter-row .stamp {
+  margin: 4px 0;
+}
+
+/* ---------- two side-by-side cards, one dark takeaway line ---------- */
+.s2-two {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  min-height: 0;
+}
+.s2-two .dc-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+.s2-two h3 {
+  margin: 0;
+  font-size: 64px;
+  color: var(--dc-navy);
+}
+.s2-two p {
+  font-size: var(--t-body);
+  line-height: 1.25;
+}
+.dc-body p.s2-punch {
+  flex: none;
+  padding: 14px 32px;
+  border-radius: 0 36px;
+  background: var(--dc-navy);
+  color: #fff;
+  font-size: var(--t-min);
+  line-height: 1.3;
+}
+.dc-body p.s2-punch b {
+  color: #fff;
+}
+/* ---------- the answer key as bars ---------- */
+.s2-bars {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 26px;
+}
+.s2-bar {
+  display: grid;
+  grid-template-columns: 700px minmax(0, 1fr) 60px;
+  gap: 24px;
+  align-items: center;
+  font-size: var(--t-min);
+}
+.s2-bar i {
+  display: block;
+  width: calc(var(--w) * 2);
+  max-width: 100%;
+  height: 62px;
+  border-radius: 0 24px;
+  background: var(--dc-blue);
+}
+.s2-bar.ok i {
+  background: var(--dc-green);
+}
+.s2-bar b {
+  color: var(--dc-navy);
+  font-size: 64px;
+}
+/* ---------- trust vote ---------- */
+.s2-quote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 36px;
+  border: 4px solid var(--dc-navy);
+  border-radius: 0 44px;
+  background: #fff;
+  font-size: var(--t-body);
+  line-height: 1.25;
+}
+.s2-quote .stamp {
+  flex: none;
+}
+.s2-step p {
+  font-size: var(--t-min);
+  line-height: 1.3;
+}
+/* ---------- source check ---------- */
+.s2-src {
+  padding: 18px 32px;
+  border: 5px dashed var(--dc-blue);
+  border-radius: 0 36px;
+  background: #fff;
+}
+.s2-src b {
+  color: var(--dc-blue);
+  text-transform: uppercase;
+}
+.s2-src p {
+  font-size: var(--t-min);
+  line-height: 1.3;
+}
+.s2-claim {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 300px;
+  gap: 24px;
+  align-items: center;
+  min-height: 112px;
+  padding: 8px 24px 8px 16px;
+  border: 2px solid var(--dc-line);
+  border-radius: 0 44px;
+  background: #fff;
+  font-size: var(--t-min);
+  line-height: 1.3;
+}
+.s2-claim .stamp {
+  justify-self: end;
+  align-self: center;
+  font-size: var(--t-min);
+}
+/* ---------- pick a day ---------- */
+.s2-days {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+}
+.ix-day {
+  min-width: 220px;
+  padding: 22px 0;
+  border: 4px solid var(--dc-navy);
+  border-radius: 0 36px;
+  background: #fff;
+  color: var(--dc-navy);
+  font: 700 var(--t-body) var(--sans);
+  cursor: pointer;
+}
+.ix-day[aria-pressed="true"] {
+  background: var(--dc-gold);
+  color: #000;
+}
+.ix-day:focus-visible {
+  outline: 6px solid var(--dc-blue);
+  outline-offset: 4px;
+}
+
+.kit i svg,
+.vck svg,
+.s2-done i svg {
+  position: absolute;
+  inset: 12%;
+  width: 76%;
+  height: 76%;
+}

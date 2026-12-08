@@ -6,8 +6,8 @@ import { test } from "node:test";
 import { runSimulationModel } from "../access-practice-lab/src/future-language/action-engine.js";
 import { missionById } from "../access-practice-lab/src/future-language/catalog.js";
 import {
-  FISH_MAX,
   createThrottle,
+  FISH_MAX,
   missionTargets,
   wetlandViewModel,
 } from "../access-practice-lab/src/future-language/wetland-model.js";

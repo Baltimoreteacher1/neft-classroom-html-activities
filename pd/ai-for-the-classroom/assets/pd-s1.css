@@ -1,0 +1,784 @@
+/* Session 1 (v4) on the City Schools template. district.css, pd.css and live.css are the shared base.
+   Flow layout inside .dc-slide.
+   Type rules: 40 px body, 32 px only inside .dc-label / .dc-pill, 28 px footnotes. */
+.dc-slide {
+  gap: 16px;
+}
+.dc-sub {
+  font-size: var(--t-min);
+  line-height: 1.3;
+}
+.dc-body {
+  gap: 18px;
+  font-size: var(--t-body);
+  line-height: 1.25;
+}
+.s1-40 .dc-body {
+  font-size: var(--t-min);
+  line-height: 1.3;
+}
+.s1-ico {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+.dc-card h3 svg {
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+.s1-note {
+  flex: none;
+  padding: 12px 28px;
+  border-radius: 0 28px;
+  background: var(--dc-cream);
+  color: #000;
+}
+/* ---------- Your kit tracker: four numbered dots; a check mark means made ---------- */
+.kit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  color: var(--dc-navy);
+}
+.kit-h {
+  font-weight: 700;
+  color: var(--dc-blue);
+}
+.kit-i {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+.kit-i i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 3px solid var(--dc-blue);
+  background: #fff;
+  color: var(--dc-blue);
+  font-style: normal;
+}
+.kit-i i svg {
+  width: 30px;
+  height: 30px;
+}
+.kit-i.done i {
+  background: var(--dc-blue);
+  color: #fff;
+}
+.kit-i.now i {
+  background: var(--dc-gold);
+  border-color: var(--dc-navy);
+  color: #000;
+}
+.kit-i em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--dc-slate);
+}
+.kit-c {
+  gap: 8px 12px;
+  margin-left: auto;
+}
+.kit-c .kit-i i {
+  width: 46px;
+  height: 46px;
+}
+/* ---------- guardrails ---------- */
+.k-gr {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  flex: 1;
+  min-height: 0;
+}
+.k-gr .dc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.k-gr .k-n {
+  font-size: 150px;
+  line-height: 0.95;
+  font-weight: 700;
+}
+.k-gr h3 {
+  margin: 0;
+  font-size: 56px;
+  line-height: 1.05;
+}
+.k-gr p {
+  font-size: var(--t-min);
+}
+/* ---------- safe to paste ---------- */
+.lr {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 24px;
+  align-items: center;
+  padding: 8px 24px 8px 20px;
+  border-radius: 0 44px;
+  background: #fff;
+  border: 2px solid var(--dc-line);
+}
+.lr .n {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--dc-blue);
+  color: #fff;
+  font-size: var(--t-min);
+  font-weight: 700;
+}
+.lr q {
+  quotes: none;
+  display: block;
+  min-width: 0;
+}
+.lr .v {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  min-width: 440px;
+}
+.lr .stamp {
+  min-width: 300px;
+  font-size: var(--t-min);
+  padding: 2px 20px 4px;
+  white-space: normal;
+  text-align: center;
+}
+.lr.ix-row:hover {
+  border-color: var(--dc-gold);
+}
+.lr.fixed q {
+  color: var(--dc-green);
+}
+.s1w .ix-fix-btn {
+  margin: 0;
+  padding: 4px 18px;
+  border: 2px solid var(--dc-blue);
+  border-radius: 99px;
+  background: #fff;
+  color: var(--dc-navy);
+  font: 700 var(--t-label) / 1.2 var(--sans);
+}
+.s1w .ix-fix-btn:hover {
+  background: var(--dc-gold);
+  color: #000;
+  border-color: var(--dc-gold);
+}
+/* ---------- mock screens ---------- */
+.mk {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 3px solid var(--dc-navy);
+  border-radius: 0 44px 0 0;
+  background: #fff;
+  color: #000;
+}
+.mk-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 26px;
+  background: var(--dc-navy);
+  color: #fff;
+}
+.mk-bar i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--dc-honor);
+}
+.mk-bar b {
+  margin-left: 14px;
+}
+.mk-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 14px 20px 16px;
+  border-left: 3px solid var(--dc-line);
+}
+.mk-panel:first-child {
+  border-left: 0;
+}
+.mk-h {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 36px;
+  line-height: 1.2;
+  color: var(--dc-navy);
+}
+.mk-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  font-size: var(--t-min);
+  border-radius: 0 20px;
+  border: 2px solid var(--dc-line);
+  background: #fff;
+  font-weight: 700;
+  color: var(--dc-navy);
+}
+.mk-btn.hot {
+  background: var(--dc-gold);
+  border: 3px solid var(--dc-navy);
+  color: #000;
+}
+.mk-pg {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 24px;
+  border-radius: 0 28px;
+  background: var(--dc-gray);
+  border: 2px solid var(--dc-line);
+}
+.mk-q {
+  font-size: var(--t-min);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.mk-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.mk-opts .mk-btn {
+  min-width: 130px;
+  justify-content: center;
+}
+.mk-opts .mk-btn.bad {
+  border-color: var(--wm);
+  color: var(--wm);
+  text-decoration: line-through;
+}
+.mk-hint {
+  padding: 8px 18px;
+  border-radius: 0 20px;
+  background: var(--dc-gold);
+  color: #000;
+}
+/* ---------- R.T.C.F. live ---------- */
+.s1w .ix {
+  position: static;
+  width: auto;
+  left: auto;
+  right: auto;
+  top: auto;
+}
+.s1w .live-top .ix {
+  margin-left: auto;
+}
+.dc-slide.s1w .live-top {
+  min-height: 44px;
+}
+.s1-lc {
+  padding: 18px 32px;
+  border-radius: 0 44px;
+  background: #fff;
+  border: 2px solid var(--dc-line);
+}
+.s1-lc h4 {
+  margin: 0 0 8px;
+  font-size: var(--t-label);
+  line-height: 1.3;
+  color: var(--dc-blue);
+}
+.s1w .stamp {
+  position: static;
+  display: inline-block;
+  box-shadow: none;
+}
+/* ---------- canvas ---------- */
+.k-cv {
+  display: grid;
+  grid-template-columns: 700px 1fr;
+  gap: 24px;
+  flex: 1;
+  min-height: 0;
+}
+.k-cv > .s1-lc {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.k-cv .k-type {
+  font-size: var(--t-min);
+  line-height: 1.3;
+}
+.k-cv .mk {
+  min-height: 0;
+}
+.k-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 10px 28px;
+  border-radius: 99px;
+  background: var(--dc-navy);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.k-link svg {
+  width: 40px;
+  height: 40px;
+}
+.k-link:hover,
+.k-link:focus-visible {
+  background: var(--dc-gold);
+  color: #000;
+}
+/* ---------- the one task layout: steps left, words or mock right, one Stuck? line ---------- */
+.tk {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 970px) minmax(0, 1fr);
+  gap: 36px;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+.tk-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-size: var(--t-min);
+  line-height: 1.25;
+}
+.tk.full {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tk-steps li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+}
+.tk-steps .dc-num {
+  width: 56px;
+  height: 56px;
+}
+.tk-steps b,
+.pz-steps b {
+  color: var(--dc-blue);
+}
+.tk-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+}
+.tk-right > .mk {
+  flex: 1;
+}
+.tk-stuck {
+  flex: none;
+  margin: 0;
+  padding: 10px 28px;
+  border-radius: 0 28px;
+  background: var(--dc-cream);
+  color: #000;
+}
+.tk-stuck b {
+  color: #000;
+}
+/* the box with the words to paste */
+.pbox {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 44px 28px 18px;
+  border: 4px solid var(--dc-navy);
+  border-radius: 0 44px;
+  background: #fff;
+}
+.pbox-h {
+  position: absolute;
+  top: -26px;
+  left: 24px;
+}
+.pbox p {
+  margin: 0;
+  font-size: var(--t-min);
+  line-height: 1.3;
+}
+.pbox.big p:not(.pbox-f) {
+  font-size: var(--t-body);
+  line-height: 1.25;
+}
+.pbox .rt b {
+  color: var(--dc-blue);
+}
+.pbox .blank {
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--dc-gold);
+  font-weight: 700;
+}
+.pbox .pbox-f {
+  margin-top: auto;
+  color: var(--dc-slate);
+}
+/* stacked mock screens */
+/* mock screens: numbered badges that appear with their step */
+.mk-btn.hot {
+  display: flex;
+  align-items: center;
+}
+/* ---------- open: five things, check, wrap ---------- */
+.k-five {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  justify-content: center;
+}
+.k-row {
+  display: grid;
+  grid-template-columns: 64px 640px 1fr;
+  gap: 24px;
+  align-items: center;
+  padding: 10px 28px 10px 14px;
+  border-radius: 0 36px;
+  background: #fff;
+  border: 2px solid var(--dc-line);
+  font-size: var(--t-min);
+  line-height: 1.2;
+}
+.k-row b {
+  color: var(--dc-navy);
+}
+.k-row span {
+  color: var(--dc-slate);
+}
+.k-row .dc-num.ok {
+  background: var(--dc-green);
+}
+.k-ck {
+  width: 38px;
+  height: 38px;
+}
+.k-check {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  flex: 1;
+  justify-content: center;
+}
+.k-chk {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 18px 36px 18px 24px;
+  border-radius: 0 44px;
+  background: var(--dc-sky);
+  font-size: 64px;
+  line-height: 1.1;
+}
+.k-chk .dc-num {
+  width: 88px;
+  height: 88px;
+  font-size: 56px;
+}
+.k-chk b {
+  color: var(--dc-navy);
+}
+/* ---------- audio and a quiz ---------- */
+.k-flow {
+  display: grid;
+  grid-template-columns: 420px 120px 1fr;
+  gap: 24px;
+  align-items: center;
+  flex: 1;
+  min-height: 0;
+}
+.k-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.k-in .k-fold {
+  width: 150px;
+  height: 120px;
+  color: var(--dc-navy);
+}
+.k-arrow {
+  width: 120px;
+  height: 90px;
+  color: var(--dc-blue);
+}
+.k-outs {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.k-outs h3 {
+  margin: 0 0 6px;
+}
+/* ---------- Your turn pauses: same steps, the kit strip rides in the label row ---------- */
+.pz-top .kit-c {
+  flex: none;
+}
+.pz-top > span {
+  min-width: 0;
+}
+.s1-pz .pz-goal {
+  display: none;
+}
+.s1-pz .pz-ring {
+  top: -6px;
+}
+.s1-pz .pz-ring .cd {
+  width: 130px;
+  height: 130px;
+}
+.s1-pz .pz-stage {
+  margin-top: 10px;
+}
+.s1-pz .vis {
+  height: 116px;
+}
+.s1-pz .pz-steps li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.s1-pz .pz-steps li .dc-num {
+  width: 56px;
+  height: 56px;
+}
+/* ---------- step pictures: the exact button, outlined in yellow, with an arrow ---------- */
+.vis {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 340px;
+  height: 124px;
+  padding: 0 10px;
+  border: 3px solid var(--dc-line);
+  border-radius: 0 28px;
+  background: #fff;
+  color: var(--dc-navy);
+  line-height: 1.2;
+}
+.tk.full .vis,
+.s1-pz .vis {
+  width: 640px;
+}
+.vis .mk-btn {
+  padding: 4px 14px;
+  font-size: var(--t-label);
+  border-radius: 0 14px;
+  white-space: nowrap;
+}
+.v-hot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px;
+}
+.v-ar {
+  flex: none;
+  width: 36px;
+  height: 30px;
+  color: var(--dc-navy);
+}
+.v-hot .mk-btn,
+.v-hot .v-tab,
+.v-item.on,
+.vis .mk-btn.on {
+  box-shadow: 0 0 0 5px var(--dc-gold);
+}
+.v-ic {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--dc-blue);
+}
+.v-in,
+.v-item {
+  padding: 4px 14px;
+  border: 2px solid var(--dc-line);
+  border-radius: 0 14px;
+  background: var(--dc-gray);
+  white-space: nowrap;
+}
+.v-item {
+  background: #fff;
+  font-weight: 700;
+}
+.v-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.v-col .v-item {
+  margin: 5px 4px;
+  font-weight: 400;
+}
+.v-tab {
+  padding: 6px 14px;
+  border: 3px solid var(--dc-navy);
+  border-bottom-width: 0;
+  border-radius: 14px 14px 0 0;
+  background: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.v-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 4px 14px 4px 4px;
+  border-radius: 0 14px;
+  background: var(--dc-sky);
+}
+.v-faint {
+  padding-left: 46px;
+  color: var(--dc-slate);
+}
+.v-ver {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 56px;
+  border: 2px solid var(--dc-blue);
+  border-radius: 6px;
+  background: var(--dc-sky);
+  font-weight: 700;
+}
+.v-pg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+/* ---------- wrap ---------- */
+.k-thanks-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+}
+.k-thanks-card .dc-list {
+  font-size: var(--t-body);
+}
+.k-thanks-card h3 {
+  margin: 0;
+  font-size: 64px;
+}
+.dc-card h3.dc-navy {
+  color: var(--dc-navy);
+}
+
+/* ---------- opener, plain words, better ask, halfway, can-do ---------- */
+.s1-punch {
+  flex: none;
+  margin: 0;
+  padding: 14px 32px;
+  border-radius: 0 36px;
+  background: var(--dc-navy);
+  color: #fff;
+  font-size: var(--t-min);
+  line-height: 1.3;
+}
+.dc-body p.s1-punch b,
+.s1-punch b {
+  color: #fff;
+}
+.k-what {
+  flex: 1;
+}
+.k-what .dc-card {
+  justify-content: center;
+}
+.k-what h3 {
+  font-size: var(--t-body);
+}
+.k-what p {
+  font-size: var(--t-min);
+}
+.k-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.k-two h3 {
+  font-size: 72px;
+}
+.k-two p {
+  font-size: var(--t-body);
+}
+.k-row.k-can {
+  grid-template-columns: 64px 1fr;
+}
+.s1-ab {
+  display: grid;
+  grid-template-columns: minmax(0, 600px) minmax(0, 1fr);
+  gap: 24px;
+  flex: 1;
+  min-height: 0;
+}
+.s1-ab .s1-lc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.s1-ab .s1-good {
+  border: 4px solid var(--dc-green);
+}
+.s1-ab .s1-q {
+  font-size: var(--t-min);
+  line-height: 1.25;
+}
+.s1-ab .s1-q b {
+  color: var(--dc-blue);
+}
+.s1-ab .s1-out {
+  margin-top: auto;
+  padding: 12px 20px;
+  border-radius: 0 24px;
+  background: var(--dc-gray);
+  font-size: var(--t-min);
+  line-height: 1.3;
+}
+/* the timer ring sits in the title row, never over the steps */
+.s1-pz .dc-title {
+  min-height: 136px;
+  max-width: 1420px;
+}

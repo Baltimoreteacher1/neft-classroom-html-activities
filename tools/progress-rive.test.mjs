@@ -5,6 +5,7 @@
 // The host computes progress / level / stamp from the lab's real saved records; Rive only draws them.
 import assert from "node:assert/strict";
 import test from "node:test";
+import { makeI18n } from "../access-practice-lab/src/i18n.js";
 import { MISSION_IDS, STEP_IDS } from "../access-practice-lab/src/journey/curriculum.js";
 import {
   completeStep,
@@ -13,16 +14,15 @@ import {
   startStep,
 } from "../access-practice-lab/src/journey/state.js";
 import {
-  SPANISH_STATUS,
   journeyProgress,
   passportProgress,
   progressCaption,
   progressLevel,
   progressSentence,
   progressView,
+  SPANISH_STATUS,
   stampEarned,
 } from "../access-practice-lab/src/progress-model.js";
-import { makeI18n } from "../access-practice-lab/src/i18n.js";
 
 const BAND = "3-5";
 const ALL_STEPS = MISSION_IDS.length * STEP_IDS.length;
