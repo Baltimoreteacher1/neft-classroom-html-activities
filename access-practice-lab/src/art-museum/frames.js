@@ -435,3 +435,45 @@ export const FUNCTIONS = Object.freeze({
     },
   },
 });
+
+// ── Describe-to-Draw (barrier game) scenes ───────────────────────────────────────────────────────────────────────
+// Each band has its own grid, the attributes a description must carry, and three target scenes. An object is
+// { shape, color, size, r, c }: row and column in the band's grid (row 0 is the top). No two objects in a scene share
+// both shape and color, so a description can always tell them apart.
+export const GAME_COLORS = Object.freeze({ red: "#c62828", blue: "#1565c0", yellow: "#f9a825", green: "#2e7d32", orange: "#ef6c00", black: "#212121" });
+export const GAME_SHAPES = Object.freeze(["circle", "square", "triangle", "star"]);
+export const BAND_GAME = Object.freeze({
+  K: { cols: 2, rows: 1, attrs: ["color", "shape"] },
+  1: { cols: 2, rows: 2, attrs: ["color", "shape", "position"] },
+  "2-3": { cols: 3, rows: 2, attrs: ["color", "shape", "size", "position"] },
+  "3-5": { cols: 3, rows: 3, attrs: ["color", "shape", "size", "position"] },
+  "6-8": { cols: 3, rows: 3, attrs: ["color", "shape", "size", "position"] },
+});
+const o = (size, color, shape, r, c) => ({ size, color, shape, r, c });
+export const SCENES = Object.freeze({
+  K: [
+    { id: "k-a", objects: [o("big", "red", "circle", 0, 0), o("big", "blue", "square", 0, 1)] },
+    { id: "k-b", objects: [o("big", "yellow", "star", 0, 0), o("big", "green", "triangle", 0, 1)] },
+    { id: "k-c", objects: [o("big", "orange", "square", 0, 0), o("big", "black", "circle", 0, 1)] },
+  ],
+  1: [
+    { id: "g1-a", objects: [o("big", "red", "circle", 0, 0), o("big", "blue", "square", 0, 1), o("big", "yellow", "triangle", 1, 1)] },
+    { id: "g1-b", objects: [o("big", "green", "star", 1, 0), o("big", "orange", "circle", 0, 1), o("big", "black", "square", 1, 1)] },
+    { id: "g1-c", objects: [o("big", "blue", "triangle", 0, 0), o("big", "red", "star", 1, 0), o("big", "green", "circle", 1, 1)] },
+  ],
+  "2-3": [
+    { id: "g23-a", objects: [o("big", "red", "circle", 0, 0), o("small", "blue", "square", 0, 2), o("big", "yellow", "star", 1, 1)] },
+    { id: "g23-b", objects: [o("small", "green", "triangle", 0, 1), o("big", "orange", "square", 1, 0), o("small", "black", "circle", 1, 2)] },
+    { id: "g23-c", objects: [o("big", "blue", "star", 0, 0), o("small", "red", "triangle", 1, 1), o("big", "green", "square", 1, 2)] },
+  ],
+  "3-5": [
+    { id: "g35-a", objects: [o("big", "red", "circle", 0, 0), o("small", "blue", "square", 0, 2), o("big", "green", "triangle", 1, 1), o("small", "yellow", "star", 2, 2)] },
+    { id: "g35-b", objects: [o("small", "orange", "star", 0, 1), o("big", "black", "square", 1, 0), o("big", "blue", "circle", 1, 2), o("small", "red", "triangle", 2, 1)] },
+    { id: "g35-c", objects: [o("big", "yellow", "square", 0, 0), o("small", "green", "circle", 0, 2), o("small", "blue", "triangle", 2, 0), o("big", "red", "star", 2, 2)] },
+  ],
+  "6-8": [
+    { id: "g68-a", objects: [o("big", "red", "circle", 0, 0), o("small", "blue", "circle", 0, 2), o("big", "green", "square", 1, 1), o("small", "yellow", "triangle", 2, 0), o("big", "orange", "star", 2, 2)] },
+    { id: "g68-b", objects: [o("small", "black", "star", 0, 0), o("big", "blue", "star", 0, 2), o("big", "red", "square", 1, 0), o("small", "green", "square", 1, 2), o("big", "yellow", "circle", 2, 1)] },
+    { id: "g68-c", objects: [o("big", "green", "triangle", 0, 1), o("small", "orange", "triangle", 1, 0), o("big", "blue", "square", 1, 1), o("small", "red", "star", 1, 2), o("big", "black", "circle", 2, 2)] },
+  ],
+});

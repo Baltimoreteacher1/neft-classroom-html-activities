@@ -7,7 +7,7 @@
 //   - a spoken take or a written answer both count, and the written check asks for the same move at every tier.
 // Spanish in this tour is a draft that still needs native-speaker review (see docs/language-platform/art-museum-tour.md).
 import { BANDS_CONTENT } from "./content.js";
-import { FUNCTIONS, TASK_KINDS } from "./frames.js";
+import { FUNCTIONS, SCENES, TASK_KINDS } from "./frames.js";
 
 export const GRADE_BANDS = Object.freeze(["K", "1", "2-3", "3-5", "6-8"]);
 export const TIER_IDS = Object.freeze([1, 2, 3]);
@@ -133,7 +133,37 @@ export function reviewWriting(band, task, text) {
 export const STORE_PREFIX = "accessPracticeLab:v1:art-museum:";
 export const MAX_TEXT = 1200;
 
-/** Rebuild progress from whatever was stored, dropping anything that does not belong to this band's tasks. */
+export const REMIX_KEYS = Object.freeze(["warm", "light", "focus", "color"]);
+const clampInt = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(n) || 0)));
+const ids = (list, valid) => [...new Set((Array.isArray(list) ? list : []).filter((id) => valid.has(id)))];
+
+/** Everything the Gallery Lab saves, rebuilt from storage: unknown ids and out-of-range values are dropped. */
+export function cleanLab(band, raw) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const artIds = new Set(bandContent(band).rooms.flatMap((r) => r.artworks.map((a) => a.id)));
+  const sceneIds = new Set((SCENES[band] || []).map((sc) => sc.id));
+  const remix = {};
+  for (const [id, v] of Object.entries(src.remix || {})) {
+    if (!artIds.has(id) || !v || typeof v !== "object") continue;
+    remix[id] = {
+      ...Object.fromEntries(REMIX_KEYS.map((k) => [k, clampInt(v[k], -100, 100)])),
+      text: typeof v.text === "string" ? v.text.slice(0, MAX_TEXT) : "",
+      wrote: v.wrote === true,
+    };
+  }
+  const mystery = src.mystery && typeof src.mystery === "object" ? src.mystery : {};
+  const barrier = src.barrier && typeof src.barrier === "object" ? src.barrier : {};
+  return {
+    looked: ids(src.looked, artIds),
+    mystery: { solved: ids(mystery.solved, artIds), points: clampInt(mystery.points, 0, 999), tries: clampInt(mystery.tries, 0, 9999) },
+    barrier: { done: ids(barrier.done, sceneIds), tries: clampInt(barrier.tries, 0, 9999) },
+    remix,
+    maxTier: normalizeTier(src.maxTier || 1),
+    faded: src.faded === true,
+  };
+}
+
+/** Rebuild progress from whatever was stored, dropping anything that does not belong to this band. */
 export function cleanProgress(band, raw) {
   const ids = new Set(allTasks(band).map((t) => t.id));
   const src = raw && typeof raw === "object" ? raw : {};
@@ -147,7 +177,7 @@ export function cleanProgress(band, raw) {
       tier: normalizeTier(v.tier),
     };
   }
-  return { tier: normalizeTier(src.tier), tasks };
+  return { tier: normalizeTier(src.tier), tasks, lab: cleanLab(band, src.lab) };
 }
 
 export const isDone = (entry) => Boolean(entry && (entry.spoke || entry.wrote));

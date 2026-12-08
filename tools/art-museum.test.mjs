@@ -182,7 +182,9 @@ test("progress: tier and tasks are cleaned, merged and counted on device", () =>
   assert.deepEqual(Object.keys(clean.tasks), ["places-describe"]);
   assert.equal(clean.tasks["places-describe"].text.length, 1200);
   assert.equal(clean.tasks["places-describe"].tier, 2);
-  assert.deepEqual(cleanProgress("K", null), { tier: 2, tasks: {} });
+  assert.deepEqual(cleanProgress("K", null).tasks, {});
+  assert.equal(cleanProgress("K", null).tier, 2);
+  assert.deepEqual(cleanProgress("K", null).lab.looked, []);
   let prog = cleanProgress("K", {});
   prog = markTask(prog, "colors-shapes-describe", { spoke: true, tier: 3 });
   prog = markTask(prog, "colors-shapes-describe", { wrote: true, text: "I see a red star." });
@@ -193,4 +195,72 @@ test("progress: tier and tasks are cleaned, merged and counted on device", () =>
   assert.ok(isDone(prog.tasks["colors-shapes-describe"]));
   assert.ok(!isDone(undefined));
   assert.deepEqual(roomProgress("K", "colors-shapes", prog), { done: 1, total: 5 });
+});
+
+// ── Gallery Lab: games ──
+import { checkReason, mysteryClues, mysteryPoints, modelReason, modelDescription, parseDescription, scoreScene, sceneList, editDistance } from "../access-practice-lab/src/art-museum/games-model.js";
+test("mystery: every artwork has clues and its own model reason passes", () => {
+  for (const band of GRADE_BANDS)
+    for (const room of bandContent(band).rooms)
+      for (const a of room.artworks) {
+        const clues = mysteryClues(band, a.id);
+        assert.ok(clues.length >= 3, `${a.id} clues`);
+        assert.ok(clues.every((c) => c.en && c.es));
+        assert.equal(checkReason(band, a.id, 1, modelReason(band, a.id)).ok, true, a.id);
+        assert.equal(checkReason(band, a.id, 1, "I just like it").ok, false);
+      }
+  assert.equal(mysteryPoints(1, 4), 4);
+  assert.equal(mysteryPoints(4, 4), 1);
+});
+test("describe-to-draw: model description reproduces every target scene", () => {
+  assert.equal(editDistance("triangel", "triangle"), 1);
+  for (const band of GRADE_BANDS)
+    for (const scene of sceneList(band)) {
+      const s = scoreScene(band, scene, parseDescription(band, modelDescription(band, scene)));
+      assert.equal(s.perfect, true, `${scene.id}: ${modelDescription(band, scene)}`);
+      assert.equal(scoreScene(band, scene, parseDescription(band, "a blue banana")).found, 0);
+    }
+  const sc = sceneList("K")[0];
+  assert.equal(scoreScene("K", sc, parseDescription("K", "a red circel and a blue squre")).found, 2);
+});
+
+// ── Gallery Lab: remix, badges, fading, nudge, persistence ──
+import { badgesFor, curatorNudge, modelRemixNote, neutralRemix, remixFilterSVG, remixParams, reviewRemix, suggestTier } from "../access-practice-lab/src/art-museum/lab-model.js";
+test("remix: neutral sliders are the identity; the model note passes its own check", () => {
+  const p = remixParams(neutralRemix());
+  assert.equal(p.saturate, 1);
+  assert.equal(p.blur, 0);
+  assert.deepEqual(p.matrix, [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]);
+  assert.match(remixFilterSVG("f", { warm: 40 }), /<filter id="f"/);
+  for (const band of GRADE_BANDS)
+    for (const k of ["warm", "light", "focus", "color"]) {
+      const s = { ...neutralRemix(), [k]: 60 };
+      assert.equal(reviewRemix(band, s, modelRemixNote(band, s)).ok, true, `${band} ${k}`);
+      assert.equal(reviewRemix(band, neutralRemix(), "I like it because it is nice and pretty").ok, false);
+      assert.equal(reviewRemix(band, s, "I changed it and it is nice nice nice").ok, false);
+    }
+});
+test("badges, fading and nudges", () => {
+  const prog = cleanProgress("2-3", {});
+  assert.equal(badgesFor("2-3", prog).filter((b) => b.earned).length, 0);
+  let p = cleanProgress("2-3", { tier: 3 });
+  for (const id of ["places-describe", "places-notice", "places-compare"]) p = markTask(p, id, { wrote: true, text: "x", tier: 3 });
+  assert.equal(suggestTier(p), 2);
+  assert.equal(suggestTier({ ...p, lab: { ...p.lab, faded: true } }), null);
+  assert.equal(suggestTier(cleanProgress("2-3", { tier: 1 })), null);
+  assert.ok(badgesFor("2-3", p).find((b) => b.id === "first-step").earned);
+  assert.equal(curatorNudge("2-3", null, "I see a boat because it is big but the sky feels calm"), null);
+  assert.equal(curatorNudge("2-3", null, "I see a boat").id, "reason");
+});
+test("lab progress survives save and reload and drops junk", () => {
+  const stored = JSON.parse(JSON.stringify({ tier: 2, tasks: {}, lab: { looked: ["g23-wave", "nope"], mystery: { solved: ["g23-wave"], points: 7, tries: 2 }, barrier: { done: ["g23-a", "x"], tries: 1 }, remix: { "g23-wave": { warm: 500, light: -20, focus: 0, color: "7", text: "t", wrote: true }, bad: {} }, maxTier: 3, faded: true } }));
+  const lab = cleanProgress("2-3", stored).lab;
+  assert.deepEqual(lab.looked, ["g23-wave"]);
+  assert.deepEqual(lab.mystery, { solved: ["g23-wave"], points: 7, tries: 2 });
+  assert.deepEqual(lab.barrier.done, ["g23-a"]);
+  assert.equal(lab.remix["g23-wave"].warm, 100);
+  assert.equal(lab.remix["g23-wave"].color, 7);
+  assert.equal(Object.keys(lab.remix).length, 1);
+  assert.equal(lab.maxTier, 3);
+  assert.deepEqual(cleanProgress("2-3", cleanProgress("2-3", stored)), cleanProgress("2-3", stored));
 });
