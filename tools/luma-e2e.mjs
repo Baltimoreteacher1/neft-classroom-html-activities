@@ -78,7 +78,7 @@ const open = async (page, path = "/access-guide/families/") => {
 };
 /** Open Luma from the launcher (scrolls past the welcome first, where the launcher tucks itself away). */
 const openPanel = async (page) => {
-  // On the families page Luma has already opened itself; elsewhere it waits behind the launcher.
+  // An explicit handoff from another page can resume Luma.
   const shown = page.locator("[data-luma-panel]:not([hidden])");
   if (await shown.isVisible().catch(() => false)) return;
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -89,10 +89,8 @@ const openPanel = async (page) => {
   await page.waitForSelector("#luma-q");
 };
 const panel = (page) => page.locator("[data-luma-panel]");
-/** Use a welcome-card choice. On the families page Luma has opened itself over the card: minimize it first, as a
- *  family would, then tap the card. */
+/** Use a welcome-card choice. Keep a previously opened panel out of the way. */
 const startFrom = async (page, id) => {
-  await page.waitForSelector("[data-luma-panel]:not([hidden])", { timeout: 5000 }).catch(() => {});
   const min = page.locator(
     '[data-luma-panel]:not([hidden]):not(.is-min) button[aria-label^="Minimi"]',
   );
@@ -552,39 +550,21 @@ await session("J16-urgent", {}, async (page, { calls }) => {
   check("J16 nothing sent", calls.length === 0);
 });
 
-/* J17: the families page greets on open, compact and without taking focus; after a close it is back on the next visit */
-await session("J17-greets-on-open", {}, async (page) => {
+/* J17: the welcome offers a clear opt-in and keeps the family page usable. */
+await session("J17-opt-in", {}, async (page) => {
   await open(page);
-  const shown = await page
-    .waitForSelector("[data-luma-panel]:not([hidden]) #luma-q", { timeout: 8000 })
-    .then(
-      () => true,
-      () => false,
-    );
-  check("J17 Luma opens with the families page", shown);
-  check(
-    "J17 focus stays on the page",
-    !(await page.evaluate(() => Boolean(document.activeElement?.closest("[data-luma-panel]")))),
-  );
-  const box = await page.locator("[data-luma-panel]").boundingBox();
+  check("J17 no floating panel opens over the page", await panel(page).count() === 0);
+  check("J17 welcome is visible", await page.locator(".luma-home-title").isVisible());
+  await openPanel(page);
+  const box = await panel(page).boundingBox();
   const vp = page.viewportSize();
-  check(
-    "J17 the floating panel is compact",
-    vp.width > 640 ? box.width <= 361 && box.height <= 561 : box.height <= vp.height * 0.63,
-  );
+  check("J17 the floating panel is compact",
+    vp.width > 640 ? box.width <= 361 && box.height <= 561 : box.height <= vp.height * 0.63);
   await page.click('[data-luma-panel] button[aria-label^="Close Luma"]');
-  check(
-    "J17 close hides it for this visit",
-    !(await page.locator("[data-luma-panel]:not([hidden])").count()),
-  );
+  check("J17 closing hides the floating panel", await page.locator("[data-luma-panel]:not([hidden])").count() === 0);
   await page.reload();
-  check(
-    "J17 Luma is open again on the next visit",
-    await page.waitForSelector("[data-luma-panel]:not([hidden]) #luma-q", { timeout: 8000 }).then(
-      () => true,
-      () => false,
-    ),
-  );
+  await page.locator(".luma-home-title").waitFor();
+  check("J17 a return visit keeps the welcome opt-in", await panel(page).count() === 0);
 });
 
 /* J18-J21: the premium layer. Explore Luma (today, cards, library, saved, progress), quick answers, answer tools. */
@@ -602,8 +582,8 @@ await session("J18-explore-hub", {}, async (page) => {
     (await page.locator(".luma-today-act strong, .luma-today-phrase strong").count()) === 2,
   );
   check(
-    "J18 sixteen things to do",
-    (await page.locator(".luma-cards .luma-card-btn").count()) === 16,
+    "J18 seventeen things to do",
+    (await page.locator(".luma-cards .luma-card-btn").count()) === 17,
   );
   await page.screenshot({ path: join(OUT, "j18-hub.png") });
   // Keyboard: arrows move between tabs.
@@ -638,8 +618,7 @@ await session("J18-explore-hub", {}, async (page) => {
     JSON.stringify(stored.saved),
   );
   await page.reload();
-  // The families page reopens Luma by itself (it was not closed).
-  await page.waitForSelector("[data-luma-panel]:not([hidden]) #luma-q");
+  await openPanel(page);
   await openHub(page);
   await page.click("#luma-tab-library");
   await page.click('.luma-seg-btn[data-k="saved"]');
@@ -846,17 +825,15 @@ await session("J25-meeting", {}, async (page, { calls }) => {
     (await page.locator('.luma-meet-q[aria-pressed="true"]').count()) === 3,
   );
   await page.reload();
-  await page.waitForSelector("[data-luma-panel]:not([hidden])");
+  await openPanel(page);
   const prefs = await page.evaluate(() => JSON.parse(localStorage.getItem("luma:v1") || "{}"));
   check(
     "J25 the card is kept as ids only",
     JSON.stringify(prefs.meeting) === '["how-doing","help-home","strong-at"]',
     JSON.stringify(prefs.meeting),
   );
-  await page.waitForSelector(".luma-meet-q").catch(async () => {
-    await openHub(page);
-    await page.getByRole("button", { name: /My meeting card/ }).click();
-  });
+  await openHub(page);
+  await page.getByRole("button", { name: /My meeting card/ }).click();
   await page.waitForSelector(".luma-meet-q");
   await page.getByRole("button", { name: "Show my card" }).click();
   await page.waitForSelector(".luma-meetcard");

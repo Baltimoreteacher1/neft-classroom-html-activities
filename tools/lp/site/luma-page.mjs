@@ -27,6 +27,7 @@ export const LUMA_ASSETS = Object.freeze({
 export function lumaPage() {
   return html`<div class="luma-page">
 <h1 class="visually-hidden">Luma, your family guide · <span lang="es">Luma, su guía para familias</span></h1>
+<p class="section" data-luma-practice-link><a class="btn" href="?practice=review" data-luma-handoff>Practice and review with Luma / <span lang="es">Practica y repasa con Luma</span></a></p>
 <div data-luma-full>
 <noscript><p>Luma needs JavaScript. You can still use <a href="/access-guide/families/">For families</a> and <a href="/access-guide/families/resources/">Family Resources</a>. <span lang="es">Luma necesita JavaScript. Puede usar <a href="/access-guide/families/">Para familias</a> y <a href="/access-guide/families/resources/">Recursos para familias</a>.</span></p></noscript>
 </div>

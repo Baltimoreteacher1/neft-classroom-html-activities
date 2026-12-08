@@ -309,7 +309,7 @@ const COVERAGE = [
   // the build/check script and its tests (docs/rive/README.md). The host integrations (Luma avatar, Future
   // Language partner, Axiom gate machine) keep their own rules; verify:rive-browser drives all three.
   [
-    /^(rive\/|assets\/rive\/|assets\/vendor\/rive-canvas-lite-|scripts\/rive\/|tools\/(rive-assets\.test|verify-rive-browser)\.mjs$|tools\/rive\/|docs\/rive\/)/,
+    /^(rive\/|assets\/rive\/|assets\/vendor\/rive-canvas-lite-|scripts\/rive\/|tools\/(rive-assets\.test|verify-rive-browser)\.mjs$|tools\/rive(?:-journeys)?\/|docs\/rive\/)/,
     ["validate:rive", "test", "verify:rive-browser", "validate:js-syntax", "check"],
   ],
   // MATH MUSEUM: the optional gallery inside practice studios, learning labs and family pages, and its two checks.

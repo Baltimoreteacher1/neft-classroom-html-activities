@@ -94,6 +94,8 @@ const LEARNING_FILES = new Set([
   "talk.js",
   "homework.js",
   "wordquiz.js",
+  "practice-moves.js",
+  "family-visuals.js",
 ]);
 
 const keyName = (p) => p.key?.name ?? p.key?.value;
@@ -164,7 +166,9 @@ function fromModule(file, source) {
   const lineOf = (pos) => source.slice(0, pos).split("\n").length;
   const add = (ancestors, node, en, es) => {
     walk(node, [], (n) => captured.add(n));
-    rows.push({ file, key: pathOf(ancestors, node), en, es, line: lineOf(node.start) });
+    const path = pathOf(ancestors, node);
+    const key = node.type === "CallExpression" ? `${path}[${en}]` : path;
+    rows.push({ file, key, en, es, line: lineOf(node.start) });
   };
   walk(parseAst(source), [], (node, ancestors) => {
     if (node.type === "Property" && keyName(node) === "es") {
@@ -173,7 +177,19 @@ function fromModule(file, source) {
       const sibling = ancestors
         .at(-1)
         .properties.find((p) => p.type === "Property" && keyName(p) === "en");
-      add(ancestors, node, literalText(sibling?.value, source) ?? "", es);
+      // The Personal English Studio's blocks and word cards call the English field text or word.
+      const english = sibling ?? (file.endsWith("/agent.js") &&
+        ancestors.at(-1).properties.find((p) => p.type === "Property" && ["text", "word"].includes(keyName(p))));
+      add(ancestors, node, literalText(english?.value, source) ?? "", es);
+    } else if (
+      (/(?:entry|practice-moves)\.js$/.test(file) && node.type === "ArrayExpression" && node.elements.length === 2) ||
+      (/(?:practice-loop|family-visuals)\.js$/.test(file) && node.type === "CallExpression" &&
+        ["bi", "translate"].includes(node.callee.name))
+    ) {
+      const [first, second] = node.elements || node.arguments;
+      const en = literalText(first, source);
+      const es = literalText(second, source);
+      if (en?.trim() && es?.trim()) add(ancestors, node, en, es);
     } else if (node.type === "ConditionalExpression") {
       const branch = spanishBranch(node.test);
       if (!branch) return;

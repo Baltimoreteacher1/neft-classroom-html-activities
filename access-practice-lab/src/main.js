@@ -627,6 +627,31 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
   mountPageDownload(root, route);
   view.mount?.(root, ctx);
   syncVoiceMics(root);
+  if (
+    !document.body.dataset.labChrome &&
+    !document.documentElement.classList.contains("is-framed") &&
+    window === window.top &&
+    /^(?:thelanguagepage\.com|www\.thelanguagepage\.com|localhost|127\.0\.0\.1)$/.test(location.hostname)
+  ) {
+    void import("/lp/assets/luma/entry.js").then(({ lumaEntry }) => {
+      if (token !== app.rendering) return;
+      const entry = lumaEntry(location.pathname, { lang: app.prefs.lang, grades: route.grades });
+      if (!entry) return;
+      const container = document.createElement("p");
+      container.className = "panel";
+      const link = document.createElement("a");
+      link.className = "btn";
+      link.dataset.lumaHandoff = "";
+      link.href = entry.href;
+      link.textContent = app.prefs.lang === "es" ? entry.es : entry.en;
+      container.append(link);
+      const near = route.view === "family-start" ? root.querySelector(".fs-resources-cta")
+        : route.view === "home" ? root.querySelector("#lphFront, .ll-hero") : null;
+      if (near && route.view === "family-start") near.after(link);
+      else if (near) near.after(container);
+      else root.append(container);
+    }).catch(() => {});
+  }
   void import("./scaffold/baseline.js").then((m) => m.enable()).catch(() => {});
   void maybeHydrateBcpssLab(root);
   applyFolds(root);

@@ -1,3 +1,5 @@
+import { familyAnswerVisual } from "./family-visuals.js";
+import { PRACTICE_REVIEW_KEY } from "./entry.js";
 // Luma's panel: one guide with several capabilities (answers, Show Me, Canvas, English, School, Together).
 // Loaded on demand by luma.js when a family opens Luma. Non-modal: the page stays usable so Luma can point at it.
 //
@@ -447,7 +449,7 @@ function createPanel({ full = false, host = null } = {}) {
     };
     addTurn(
       "luma",
-      biNode(text, state.lang, prefs.mode),
+      familyAnswerVisual(it.id, text, state.lang, prefs.mode),
       el(
         "div.luma-meta",
         {},
@@ -690,6 +692,7 @@ function createPanel({ full = false, host = null } = {}) {
   function forget() {
     try {
       localStorage.removeItem(PREFS_KEY);
+      localStorage.removeItem(PRACTICE_REVIEW_KEY);
       sessionStorage.removeItem("luma:view");
       sessionStorage.removeItem("luma:open");
     } catch {}

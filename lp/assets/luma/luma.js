@@ -1,7 +1,6 @@
 // Luma entry point, loaded on the family pages. Small on purpose: it draws the launcher (and, on the Families
 // page, the welcome with the four starting choices) and loads the full panel only when Luma opens.
-// It greets on the Families page and the ACCESS lab's family start (showLuma) every time they open, even after a
-// family closed it on an earlier visit, and never plays sound unasked.
+// The welcome and launcher wait for the visitor to open the panel.
 import { mountAvatar } from "./avatar.js";
 import { iconSvg } from "./icons.js";
 import { PREFS_KEY, pick, sanitizePrefs } from "./contract.js";
@@ -425,6 +424,15 @@ function boot() {
   for (const s of document.querySelectorAll("[data-luma-demos]")) mountDemos(s);
   const full = document.querySelector("[data-luma-full]");
   if (full) {
+    const params = new URLSearchParams(location.search);
+    if (params.has("practice")) {
+      import("./practice-loop.js").then((m) => {
+        m.mountPracticeLoop(full, params);
+        document.querySelector(".luma-page > h1")?.setAttribute("hidden", "");
+        document.querySelector("[data-luma-practice-link]")?.setAttribute("hidden", "");
+      }).catch(() => open({ full: true, host: full }));
+      return;
+    }
     open({ full: true, host: full });
     return;
   }
@@ -441,14 +449,12 @@ function boot() {
     reopen = sessionStorage.getItem("luma:open") === "1";
     sessionStorage.removeItem("luma:open"); // one page change only; a plain link later does not reopen Luma
   } catch {}
-  // On the families page Luma is always open as the page opens (Joel, 2026-12-06), silently and without taking
-  // focus. Closing it hides it for this visit only.
-  if (reopen || home) open({ resumed: true });
+  if (reopen) open({ resumed: true });
 }
 
 /* ---------- single-page apps: the ACCESS Practice Lab's family start view ---------- */
 let shown = false;
-/** Show Luma while a family view is on screen: launcher plus a silent greeting, every time the view opens.
+/** Show the opt-in launcher while a family view is on screen.
  *  Safe to call on every render. */
 function ensureLauncher() {
   if (!document.querySelector('link[href*="/lp/assets/luma/luma.css"]')) {
@@ -464,7 +470,6 @@ export function showLuma() {
   if (shown) return;
   shown = true;
   launcher.hidden = false;
-  open({ resumed: true });
 }
 /** Open Luma on a topic from another part of the page (the homepage flow charts, lp/assets/pathfinder.js).
  *  opts: { start: an intent id from knowledge.js, or "together" / "school" / "hub"; opener: the button }. */

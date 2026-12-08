@@ -19,6 +19,7 @@ const TYPES = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".woff2": "font/woff2",
+  ".wasm": "application/wasm",
   ".txt": "text/plain; charset=utf-8",
 };
 // Where a URL prefix lives in the source tree (public/ is copied to the dist root by Vite).

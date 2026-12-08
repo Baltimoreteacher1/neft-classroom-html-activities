@@ -1,0 +1,14 @@
+{
+  "id": "luma-practice",
+  "artboard": "LumaPractice",
+  "stateMachine": "LumaPractice",
+  "purpose": "Light the three checkpoints as the learner moves from model, to practice, to self-check.",
+  "fallback": "An HTML progress rail and a labeled list marking the current step.",
+  "usedBy": ["lp/assets/luma/practice-loop.js"],
+  "viewModel": {
+    "name": "LumaPractice",
+    "properties": {
+      "progress": { "type": "number", "range": [0, 1], "source": "Current step divided by two in practice-loop.js" }
+    }
+  }
+}

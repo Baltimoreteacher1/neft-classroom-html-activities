@@ -102,3 +102,7 @@ remain the fallback (reduced motion, `?rive=off`, `<html data-rive="off">`, runt
 Each layer can be switched off without a deploy: `?rive=off` per device, or `<html data-rive="off">`. To remove
 the code: revert the branch's commits; hosts fall back to the exact markup they had before (the SVG and HTML are
 unchanged apart from the Future Language wrapper span and the Axiom status strip).
+
+## Luma practice rail
+
+`luma-practice` is a paid-workspace export with no watermark. The progress value comes from the current practice step in `lp/assets/luma/practice-loop.js`. The numbered order and current step remain in HTML. Site reduced motion, low-data mode and Rive load failure keep the HTML rail. The rail uses the existing front-layer WebAssembly policy and self-hosted runtime.

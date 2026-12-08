@@ -2,7 +2,7 @@
 // Service-Worker-Allowed: /), but it only ever answers front-layer URLs; every other request (the Practice Lab, the
 // Teacher Hub, /api/...) goes to the network untouched because this worker does not call respondWith for it.
 // Pages: network first, cached copy when offline. Assets and fonts: cached copy first, refreshed in the background.
-const CACHE = "lp-front-v26";
+const CACHE = "lp-front-v27";
 const FRONT = /^\/(?:$|practice\/|tools\/|content\/|access-guide\/|about\/|search\/|styleguide\/)/;
 const ASSET = /^\/(?:lp\/assets\/|assets\/fonts\/|assets\/rive\/rive-stage\.js$|access-practice-lab\/pictures\/atlas\/)/;
 const PRECACHE = [
@@ -30,6 +30,10 @@ const PRECACHE = [
   "/lp/assets/class-profile.js",
   "/lp/assets/icons.svg",
   "/lp/assets/luma/luma.js",
+  "/lp/assets/luma/entry.js",
+  "/lp/assets/luma/family-visuals.js",
+  "/lp/assets/luma/practice-loop.js",
+  "/lp/assets/luma/practice-moves.js",
   "/lp/assets/luma/luma.css",
   "/lp/assets/luma/panel.js",
   "/lp/assets/luma/agent.js",

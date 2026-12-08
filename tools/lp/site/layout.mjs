@@ -1,5 +1,6 @@
 // Page shell: head, header with the five-item navigation, breadcrumbs, footer with the disclaimer.
 import fs from "node:fs";
+import { lumaEntry } from "../../../lp/assets/luma/entry.js";
 import { alternates } from "../../../lp/assets/lang.js";
 import { heroBand } from "./atlas.mjs";
 import { icon } from "./icons.mjs";
@@ -171,6 +172,8 @@ function footer() {
  *         bodyClass, jsonld, speaking, i18n (strings for client), noindex }
  */
 export function page(p) {
+  const entry = lumaEntry(p.path);
+  const i18n = entry ? { ...p.i18n, "luma.entry": { en: entry.en, es: entry.es } } : p.i18n;
   const canonical = `${SITE.origin}${p.path}`;
   const languages = p.languages ?? [];
   const hreflang = p.noindex
@@ -253,10 +256,11 @@ ${p.hero ? "" : breadcrumbs(p.crumbs)}
 <main id="main" tabindex="-1"${p.hero ? raw(' class="has-hero"') : ""}>
 ${p.hero ? heroBand(p.hero, breadcrumbs(p.crumbs)) : ""}
 ${raw(String(p.body))}
+${entry ? html`<p class="section"><a class="btn" href="${entry.href}" data-luma-handoff data-i18n="luma.entry">${entry.en}</a></p>` : ""}
 </main>
 ${footer()}
 <div class="toast" role="status" aria-live="polite" hidden data-toast></div>
-<script type="application/json" id="lp-i18n">${raw(jsonBlock(p.i18n))}</script>
+<script type="application/json" id="lp-i18n">${raw(jsonBlock(i18n))}</script>
 ${data}
 </body>
 </html>`}

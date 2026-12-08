@@ -148,3 +148,21 @@ After Luma reads a letter, three more tools appear under the results. All run on
 - **Read the whole letter to me** reads the letter one sentence at a time and lights up each sentence as it is read. Stop reading ends it, and so does leaving the helper.
 - **Practice these words** is a short round on the school words found in the letter, up to six. Each round shows one English word with three meanings in the family's language. A miss says "Try again" and does not show the answer. The order is fixed by a hash, so the right meaning does not always sit in the same place (`wordquiz.js`).
 - **Write back to the school** offers five authored answers: I will be there; I cannot come; I signed the form; I will send the money; I have a question. Luma suggests the one that fits the letter (`suggestReply` in `letter.js`). The note is the `reply` template in `school.js`, so the school writer offers it too. The note never contains a name.
+
+## Contextual practice and review
+
+| Surface | Luma's role |
+| --- | --- |
+| Home, student hubs, search and selection pages | A short rehearsal for asking where to begin. |
+| Listening, reading, speaking and writing rooms | A model and a parallel task for the domain, with a sentence starter and a self-check. |
+| Vocabulary, content and Language Studios | Practice with a word, an explanation, a comparison or evidence. |
+| Future Language and scenarios | Defend a choice and explain its trade-off. |
+| Family entry pages and guidance | Rehearse a school conversation with illustrated roles and English audio when the browser offers it. Spanish readers see the English line and its Spanish translation. Common reviewed family answers also carry illustrations. |
+| Teacher Hub, Teacher Tools and BCPSS | Preview how to name a language goal and pair it with an optional scaffold. |
+
+Links are inline. The family launcher opens on request, and the Lab leaves active assessment, embedded and full-stage task views to their own controls. The review list stores practice identifiers, dates and interval lengths on the current device. It starts at one day and extends to three and seven days after due reviews. Learners can clear the list without affecting other practice. Rehearsal uses speaking aloud or paper. The feature stores no responses and sends no practice data to the AI service.
+
+The model–try–self-check design applies the What Works Clearinghouse recommendation to integrate oral and written language practice into content instruction. The use of evidence, explanations and argument draws on WIDA's Key Language Uses. These references inform the materials and do not establish effectiveness for the Luma feature.
+
+- [What Works Clearinghouse English learner practice guide](https://ies.ed.gov/ncee/wwc/PracticeGuide/19)
+- [WIDA ELD Standards Framework](https://wida.wisc.edu/teach/standards/eld)

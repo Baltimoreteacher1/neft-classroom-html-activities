@@ -384,7 +384,7 @@ test("browser code parses on older iPhones (Safari before 16.4)", () => {
   }
 });
 
-test("the ACCESS lab's family start greets with Luma and removes it when the view goes", () => {
+test("the ACCESS lab shows an opt-in Luma launcher and removes it when the view goes", () => {
   const src = readFileSync(new URL("access-practice-lab/src/intro/family-start.js", ROOT), "utf8");
   assert.match(src, /import\("\/lp\/assets\/luma\/luma\.js"\)/);
   assert.match(src, /showLuma\(\)/);
@@ -1042,4 +1042,20 @@ test("shared modules Luma imports from outside its folder are cached and served 
       assert.ok(sw.includes(`"${path}"`), `${f} imports ${path}, which is not precached`);
       assert.match(path, served, `${path} is precached but never served from the cache`);
     }
+});
+
+
+test("practice links carry only public context and return to the same page", async () => {
+  const { lumaEntry, lumaTopics, practiceReturn, topicForPath } = await import("../lp/assets/luma/entry.js");
+  const { MOVES } = await import("../lp/assets/luma/practice-moves.js");
+  assert.deepEqual(Object.keys(MOVES), lumaTopics);
+  const link = lumaEntry("/access-practice-lab/Listening", { lang: "es", grades: "6-8" });
+  const params = new URL(link.href, "https://thelanguagepage.com").searchParams;
+  assert.equal(params.get("practice"), "listen");
+  assert.equal(practiceReturn(params, "listen"), "/access-practice-lab/Listening?grades=6-8&lang=es");
+  assert.equal(topicForPath("/access-practice-lab/test/123"), null);
+  assert.equal(topicForPath("/access-practice-lab/Listening/1/question"), null);
+  assert.equal(practiceReturn(new URLSearchParams({ from: "/" }), "start"), "/");
+  assert.equal(practiceReturn(new URLSearchParams({ from: "//other.example" }), "start"), null);
+  assert.equal(practiceReturn(new URLSearchParams({ from: "/access-teacher/" }), "listen"), null);
 });

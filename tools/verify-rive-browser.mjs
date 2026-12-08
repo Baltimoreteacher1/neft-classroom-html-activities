@@ -26,7 +26,7 @@ import { createReadStream, existsSync, readdirSync, statSync } from "node:fs";
 import http from "node:http";
 import { extname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { FRONT_CSP } from "../functions/_lib/lp-front.js";
+import { FRONT_CSP, frontRoute } from "../functions/_lib/lp-front.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const TYPES = {
@@ -49,6 +49,7 @@ function serve() {
     for (const f of [
       join(ROOT, p),
       join(ROOT, p, "index.html"),
+      join(ROOT, "lp", p, "index.html"),
       join(ROOT, `${p}.html`),
       join(ROOT, "public", p),
     ])
@@ -69,7 +70,7 @@ function serve() {
       "cache-control": "no-store",
     };
     // Production serves the LP front door with FRONT_CSP; ?csp=no-wasm is the negative control.
-    if (url.pathname.startsWith("/lp/") && extname(file) === ".html")
+    if ((url.pathname.startsWith("/lp/") || frontRoute(url.pathname).kind === "page") && extname(file) === ".html")
       headers["content-security-policy"] =
         url.searchParams.get("csp") === "no-wasm"
           ? FRONT_CSP.replace(" 'wasm-unsafe-eval'", "")
