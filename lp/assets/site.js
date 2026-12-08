@@ -220,6 +220,12 @@ if ($("#lp-words"))
     import("./words.js").then((m) => m.start()).catch(() => {}),
   );
 
+/* ---------- home "Try it now": loaded only where the card exists ---------- */
+if ($("#tryit"))
+  (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(() =>
+    import("./tryit.js").then((m) => m.start()).catch(() => {}),
+  );
+
 /* ---------- offline: cache the front layer after the first visit ---------- */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("/lp/sw.js", { scope: "/" }).catch(() => {});
