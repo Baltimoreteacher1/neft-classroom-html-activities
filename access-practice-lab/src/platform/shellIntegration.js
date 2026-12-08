@@ -72,7 +72,8 @@ function renderDiagnosticsDock() {
 }
 
 // Home already presents the four Audience Doors right below the header; student views stay one calm column.
-const CHROME_QUIET_VIEWS = new Set(["home", "students", "early", "session-done"]);
+// family-start: parents get one calm page; the Teacher | Student | Family View pills and the L1 picker only confused it.
+const CHROME_QUIET_VIEWS = new Set(["home", "students", "early", "session-done", "family-start"]);
 
 const STUDIO_HUB = { path: "", label: "Studio Hub" };
 const STUDIO_PAGES = [

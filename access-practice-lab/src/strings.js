@@ -239,7 +239,7 @@ export const STRINGS = {
   "plan.support.C": s("More independence", "Más independencia"),
 
   // ── progress ─────────────────────────────────────────────────────────────
-  "prog.title": s("My Progress", "Mi progreso"),
+  "prog.title": s("What my child practiced", "Lo que practicó mi hijo o hija"),
   "prog.lead": s(
     "What we practiced on this device. Finishing an activity shows effort and practice, not mastery or a test score.",
     "Lo que practicamos en este dispositivo. Terminar una actividad muestra esfuerzo y práctica, no dominio ni un puntaje de examen.",

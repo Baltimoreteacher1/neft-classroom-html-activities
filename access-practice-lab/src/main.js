@@ -649,9 +649,9 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
       link.href = entry.href;
       link.textContent = app.prefs.lang === "es" ? entry.es : entry.en;
       container.append(link);
-      const near = route.view === "family-start" ? root.querySelector(".fs-resources-cta")
+      const near = route.view === "family-start" ? root.querySelector(".fs-more-list")
         : route.view === "home" ? root.querySelector("#lphFront, .ll-hero") : null;
-      if (near && route.view === "family-start") near.after(link);
+      if (near && route.view === "family-start") near.append(container);
       else if (near) near.after(container);
       else root.append(container);
     }).catch(() => {});

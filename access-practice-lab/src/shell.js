@@ -138,7 +138,9 @@ function mountLangBanner(ctx) {
 /** The section bar (src/wayfinding.js) sits between the header notices and the page; empty pages remove it. */
 function mountSectionBar(ctx) {
   let bar = document.getElementById("labSectionBar");
-  const markup = document.body.hasAttribute("data-lab-student") ? "" : toHtml(sectionBarHTML(ctx, I));
+  // The Family Hub lists its own few family pages in plain words; the section bar repeated them under near-identical names.
+  const quiet = document.body.hasAttribute("data-lab-student") || ctx?.route?.view === "family-start";
+  const markup = quiet ? "" : toHtml(sectionBarHTML(ctx, I));
   if (!markup.trim()) return bar?.remove();
   if (!bar) {
     bar = document.createElement("nav");

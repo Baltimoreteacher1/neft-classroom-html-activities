@@ -396,3 +396,65 @@
 }
 /* Clear paths for families before the grade picker; no grade or sign-in needed to prepare a meeting. */
 .fs-next{margin:32px 0 40px;padding:clamp(24px,3vw,40px);border:1px solid #c5d6d2;border-radius:20px;background:#f7f4ec}.fs-next-heading{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:24px}.fs-next-heading h2{font-size:clamp(27px,3vw,36px);line-height:1.2;color:#17324d;margin:0;max-width:24ch}.fs-next-heading p{max-width:32ch;color:#526673;font-size:18px;margin:0}.fs-next-doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.fs-next-door{display:flex;flex-direction:column;gap:20px;background:#fff;color:#24323f;border:1px solid #c5d6d2;border-radius:14px;padding:24px;text-decoration:none;min-width:0}.fs-next-conference{background:#17324d;color:#f7f4ec;border-color:#17324d}.fs-next-symbol{width:54px;height:54px;border-radius:16px;background:#dceee7;color:#17324d;display:grid;place-items:center}.fs-next-symbol svg{width:28px;height:28px}.fs-next-conference .fs-next-symbol{background:#f2c15b}.fs-next-door h3{font-size:23px;line-height:1.25;margin:0 0 14px;color:#17324d;text-wrap:balance}.fs-next-conference h3{color:#f7f4ec}.fs-next-door p{font-size:17px;line-height:1.6;margin:0 0 22px}.fs-next-action{font-size:16px;font-weight:750;display:inline-flex;align-items:center;min-height:44px;border-bottom:2px solid #247b83}.fs-next-conference .fs-next-action{border-color:#f2c15b}.fs-next-door:hover{border-color:#247b83}.fs-next-door:focus-visible{outline:3px solid #bd7322;outline-offset:4px}.fs-next .bi-es{display:block;margin-top:6px;font-size:.9em;line-height:1.5}@media(max-width:900px){.fs-next-doors{grid-template-columns:1fr}.fs-next-door{display:grid;grid-template-columns:54px minmax(0,1fr);padding:24px}.fs-next-heading{display:block}.fs-next-heading p{margin-top:16px;max-width:60ch}.fs-next-door p{margin-bottom:12px}}@media(max-width:420px){.fs-next{padding:22px 18px}.fs-next-door{grid-template-columns:1fr;padding:22px;gap:16px}}@media print{.fs-next{break-inside:avoid}.fs-next-doors{grid-template-columns:1fr}.fs-next-door,.fs-next-conference{color:#000;background:white;border:1px solid #888}.fs-next-conference h3{color:#000}}
+
+/* Family Hub 2026-12-08: four task cards, then one short list. */
+.fs-page .fs-picker { margin-top: var(--s-4); }
+.fs-tasks { margin-top: var(--s-6); }
+.fs-tasks > h2, .fs-more-list > h2 { margin: 0 0 var(--s-3); }
+.fs-task-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: var(--s-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+.fs-task {
+  display: flex; flex-direction: column; gap: var(--s-2);
+  padding: var(--s-4); border: 1px solid var(--line); border-radius: 18px;
+  background: var(--surface, var(--card, #fff));
+}
+.fs-task h3 { margin: 0; font-size: 1.2rem; line-height: 1.25; }
+.fs-task p { margin: 0; }
+.fs-task-ic {
+  display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem;
+  border-radius: 12px; background: var(--tint, rgba(23, 50, 77, 0.07));
+}
+.fs-task-ic .ico { width: 1.4rem; height: 1.4rem; }
+.fs-task.is-conference { border: 2px solid var(--accent, #17324d); }
+.fs-task-go { margin-top: var(--s-2); align-self: flex-start; min-height: 44px; }
+.fs-task .fs-len { margin-top: auto; flex-wrap: wrap; }
+.fs-task .fs-go { margin-top: var(--s-2); }
+.fs-task .fs-tip { margin: 0; font-size: 0.95rem; }
+.fs-page .sub-family { margin-top: var(--s-6); scroll-margin-top: 5rem; }
+.fs-more-list { margin-top: var(--s-6); }
+.fs-more-links {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: var(--s-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+.fs-more-links a {
+  display: flex; gap: var(--s-3); align-items: flex-start; min-height: 44px;
+  padding: var(--s-3); border-radius: 14px; border: 1px solid var(--line);
+  color: inherit; text-decoration: none; background: var(--surface, var(--card, #fff));
+}
+.fs-more-links a:hover strong { text-decoration: underline; }
+.fs-more-links a:focus-visible, .fs-task-go:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.fs-more-links strong { display: block; }
+.fs-more-links a > span:last-child > span { color: var(--muted, #4f5b66); font-size: 0.95rem; }
+.fs-more-ic .ico { width: 1.3rem; height: 1.3rem; margin-top: 2px; }
+.fs-more-list > .panel { margin-top: var(--s-3); }
+.fs-task .fs-picker { margin: var(--s-2) 0 0; }
+.fs-task .tb-picker-label { font-size: 1rem; font-weight: 700; margin: 0 0 var(--s-2); }
+.fs-task .tb-picker-btns { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.fs-task .tb-pick { min-width: 3.25rem; min-height: 44px; padding: 0.35rem 0.6rem; }
+.fs-task .tb-pick-name { display: none; }
+.fs-task .fs-len { margin-top: var(--s-2); }
+.fs-hero-conf { margin: var(--s-3) 0; }
+.fs-hero-conf a {
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0.5rem 0.9rem;
+  border-radius: 12px; background: var(--surface, #fff); border: 2px solid var(--accent, #17324d);
+  color: inherit; font-weight: 700; text-decoration: none;
+}
+.fs-hero-conf a:hover { text-decoration: underline; }
+.fs-hero-conf a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+@media (max-width: 40rem) {
+  .fs-page .fs-head-art { display: none; }
+}
