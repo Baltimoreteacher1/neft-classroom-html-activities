@@ -1948,3 +1948,52 @@ body.printing-quickstart #labLangBanner {
 .family-conversation-prompts .card[lang="es"] { background: var(--paper-sky); }
 .family-conversation-prompts h3 { margin-top: 0; }
 .family-conversation-prompts ul { margin: .3rem 0 1rem; padding-inline-start: 1.3rem; }
+
+/* ── family home: few sections, the rest folded (Joel 2026-12-08: "a simple, easy to use structure") ── */
+.fam-section {
+  margin-top: var(--s-7);
+}
+.fam-section > h2 {
+  margin-top: 0;
+}
+.fam-section > .fam-primary-doors {
+  margin-top: var(--s-4);
+}
+.fam-fold {
+  margin-top: var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.fam-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 3.5rem;
+  padding: var(--s-3) var(--s-4);
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+}
+.fam-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fam-fold > summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.fam-fold-body {
+  padding: 0 var(--s-4) var(--s-4);
+  min-width: 0;
+}
+.fam-fold-body > .panel,
+.fam-fold-body > section {
+  margin-top: 0;
+}
+.fam-steps-intro + .fam-fold,
+.fam-tonight + .fam-fold {
+  margin-top: var(--s-3);
+}
+.fam-section .fam-encouragement {
+  margin: var(--s-3) 0;
+}

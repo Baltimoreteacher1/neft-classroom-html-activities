@@ -7,6 +7,7 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import http from "node:http";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { exitSkipped } from "./lib/skip-exit.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const TYPES = {
@@ -80,8 +81,7 @@ async function main() {
   try {
     ({ chromium } = await import("playwright"));
   } catch {
-    console.log("SKIP verify:mls-explain-browser (playwright not installed)");
-    process.exit(0);
+    exitSkipped("playwright not installed", "npm ci");
   }
   let browser;
   try {
@@ -89,8 +89,10 @@ async function main() {
       process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
     );
   } catch (err) {
-    console.log(`SKIP verify:mls-explain-browser (no browser: ${err.message.split("\n")[0]})`);
-    process.exit(0);
+    exitSkipped(
+      `no browser: ${err.message.split("\n")[0]}`,
+      "npx playwright install chromium, or set PW_CHROMIUM_PATH",
+    );
   }
   const { server, base } = await serve();
   const ML = `${base}/access-practice-lab/math-literacy`;

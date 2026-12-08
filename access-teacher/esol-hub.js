@@ -311,7 +311,7 @@ export function mountEsolHub(host) {
         <div class="eh-band-meta">
           <span class="eh-band-kicker">Choose your grade band</span>
           <strong class="eh-band-current">${bandText}</strong>
-          <span class="eh-band-hint">Choose a band. WIDA practice, studios, and lesson links will use it.</span>
+          <span class="eh-band-hint">One choice for the whole hub: WIDA practice, tasks, studios, and lesson links all use it.</span>
         </div>
         <div class="band-switch" role="group" aria-label="Grade band for WIDA materials and activities">
           ${CONTENT_BANDS.map(
@@ -386,7 +386,7 @@ export function mountEsolHub(host) {
                       : ""
                   }
                   <a class="eh-domain-link" href="#activities" data-eh-domain-filter="${d.id}">
-                    Activities &amp; keys
+                    ${d.id} activities &amp; keys
                   </a>
                 </div>
               </div>

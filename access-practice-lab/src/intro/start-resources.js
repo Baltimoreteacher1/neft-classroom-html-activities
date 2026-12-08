@@ -150,11 +150,14 @@ const getsFor = (pick) => [
 export function familiesHTML(pick) {
   const handout = familyData.FAMILY_HANDOUT;
   const band = FAMILY_LABEL[pick] || "Grades 6–8";
+  // The heading block sits outside the card so the section folds (fold.js folds what follows the heading block).
   return html`<section class="ov-section ov-families" id="ov-families" data-fold aria-labelledby="ovFamTitle">
+    <div class="ov-head">
+      <p class="eyebrow">For families · Practice Together</p>
+      <h2 id="ovFamTitle">Share with families</h2>
+    </div>
     <div class="ov-fam-card">
       <div class="ov-fam-intro">
-        <p class="eyebrow">For families · Practice Together</p>
-        <h2 id="ovFamTitle">Share with families</h2>
         <p>
           Send one link home. Families practice English with their child for a few minutes, in
           English or Spanish, on a phone or computer.

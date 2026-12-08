@@ -3,10 +3,10 @@
 // algebra engine (engine/core/algebra) over many seeds.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { applyMove, isolated, sideText } from "../algebra-balance-scale/balance-model.js";
-import * as BR from "../algebra-balance-scale/rational.js";
 import { check, evaluate } from "@eduwonderlab/engine/core/algebra/index.js";
 import { add, eq, mul, q, sub } from "@eduwonderlab/engine/core/algebra/rational.js";
+import { applyMove, isolated, sideText } from "../algebra-balance-scale/balance-model.js";
+import * as BR from "../algebra-balance-scale/rational.js";
 import { buildBundle, OUT } from "../scripts/build-expression-lab.mjs";
 import { R } from "../scripts/expression-lab/common.mjs";
 import {

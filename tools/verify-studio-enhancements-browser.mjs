@@ -846,8 +846,7 @@ try {
       const ld = JSON.parse(readFileSync(file, "utf8"));
       if (!ld.moves?.[mode]) return false;
       if (mode === "practice" && ld.focusPractice) return false;
-      const ov =
-        mode === "practice" ? ld.stageOverrides?.["2"] : ld.challengeStageOverrides?.["3"];
+      const ov = mode === "practice" ? ld.stageOverrides?.["2"] : ld.challengeStageOverrides?.["3"];
       return !Array.isArray(ov?.replaceItems);
     };
     for (const id of ids)

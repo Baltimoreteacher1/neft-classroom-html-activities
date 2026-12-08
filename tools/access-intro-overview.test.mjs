@@ -42,7 +42,7 @@ const renderStart = async (grades) => {
 const hrefs = (d) => [...d.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
 const PICKS = GRADE_PICKS.map((p) => p.id);
 
-test("the page renders for every grade choice with one h1, ordered headings and no duplicate ids", async () => {
+test("the page renders for every grade choice with one h1, ordered headings, no duplicate ids, four tasks and no repeated rows", async () => {
   for (const pick of PICKS) {
     const { d, title } = await renderStart(pick);
     assert.match(title, /^Start here/);
@@ -56,9 +56,23 @@ test("the page renders for every grade choice with one h1, ordered headings and 
     const ids = [...d.querySelectorAll("[id]")].map((e) => e.id);
     assert.equal(new Set(ids).size, ids.length, `${pick}: duplicate ids`);
     assert.equal(d.querySelector('[data-tb-pick][aria-pressed="true"]').dataset.tbPick, pick);
-    assert.equal(d.querySelectorAll(".in-choices > li").length, D.START_CHOICES.length);
-    for (const a of d.querySelectorAll(".ov-jump a"))
-      assert.ok(d.querySelector(a.getAttribute("href")), a.getAttribute("href"));
+    // Four big teacher tasks, then the start choices (tour, explore, guide) inside the one grouped list.
+    assert.deepEqual(
+      [...d.querySelectorAll("[data-start-task]")].map((a) => a.dataset.startTask),
+      ["lesson", "access", "class", "data"],
+    );
+    for (const c of D.START_CHOICES)
+      assert.ok(
+        d.querySelector(`.ts-links [data-start-link="${c.id}"]`),
+        `${pick}: ${c.id} is listed`,
+      );
+    // No row repeats: every link in the grouped list goes somewhere different.
+    const listed = [...d.querySelectorAll(".ts-links a[href]")].map((a) => a.getAttribute("href"));
+    assert.equal(new Set(listed).size, listed.length, `${pick}: duplicate rows`);
+    // Section headings appear once each (the old "On this page" row repeated them).
+    const h2s = [...d.querySelectorAll("h2")].map((h) => h.textContent.trim());
+    assert.equal(new Set(h2s).size, h2s.length, `${pick}: repeated heading`);
+    assert.equal(d.querySelector(".ov-jump"), null);
     // Grades 6–8 material shows only for Grades 6–8, and says so.
     const more = d.querySelector("#ov-more");
     if (pick === "6-8") assert.match(more.textContent, /Grades 6–8/);
@@ -93,7 +107,7 @@ test("every domain card link carries grades=, and the tour link opens Part 2 wit
       );
     });
     const tourChoice = new URL(
-      d.querySelector(".in-choice.is-tour").getAttribute("href"),
+      d.querySelector('[data-start-link="tour"]').getAttribute("href"),
       "https://x.test",
     );
     assert.equal(tourChoice.searchParams.get("grades"), pick);

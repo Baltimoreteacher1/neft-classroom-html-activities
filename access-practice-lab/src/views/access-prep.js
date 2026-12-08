@@ -124,18 +124,27 @@ let workbenchTab = "duo"; // "duo" | "ext"
 let inlineDuoPlaced = [];
 let inlineDuoChecked = null;
 let inlineExtText = "";
-// Each tier group opens with a short preview; "Show all" expands that one group. A search shows every match.
-// Phones stack one card per row, so they preview three.
-const previewSize = () => (typeof matchMedia === "function" && matchMedia("(max-width: 599px)").matches ? 3 : 6);
+// A domain opens with a short preview of each tier group; ONE "Show all" control per domain expands both groups.
+// A search shows every match.
+const PREVIEW_PER_TIER = 3;
 const expanded = new Set();
 
-function cappedGridHTML(list, key, I) {
-  const all = Boolean(searchQuery.trim()) || expanded.has(key) || list.length <= previewSize();
-  const shown = all ? list : list.slice(0, previewSize());
-  return html`<div class="prep-act-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:0.75rem;">
-      ${shown.map((act) => activityRowHTML(act, I))}
-    </div>
-    ${all ? "" : html`<p class="prep-more"><button type="button" class="btn small" data-prep-more="${key}" aria-label="${I.S(`Show all ${list.length} activities in this group`, `Mostrar las ${list.length} actividades de este grupo`)}">${I.T(`Show all ${list.length}`, `Mostrar las ${list.length}`)} ${icon("chevron-down")}</button></p>`}`;
+const showAllFor = (domain, total) =>
+  Boolean(searchQuery.trim()) || expanded.has(domain) || total <= PREVIEW_PER_TIER * 2;
+
+function tierGridHTML(list, all, I) {
+  const shown = all ? list : list.slice(0, PREVIEW_PER_TIER);
+  return html`<div class="prep-act-grid">${shown.map((act) => activityRowHTML(act, I))}</div>`;
+}
+
+function showAllButtonHTML(domain, total, I) {
+  const name = DOMAIN_META[domain]?.name || domain;
+  const nameEs = DOMAIN_META[domain]?.es || domain;
+  return html`<p class="prep-more">
+    <button type="button" class="btn small" data-prep-more="${domain}">
+      ${I.T(`Show all ${total} ${name} activities`, `Mostrar las ${total} actividades de ${nameEs}`)} ${icon("chevron-down")}
+    </button>
+  </p>`;
 }
 
 function bandFromRoute(grades) {
@@ -285,11 +294,11 @@ function liveWorkbenchHTML(I, band, duoSets = [], extSets = []) {
   const bankTiles = duoSet.forge.parts.filter((p) => typeof p === "object").flatMap((p) => p.options);
   const lowerExt = inlineExtText.toLowerCase();
 
-  return html`<section class="prep-live-workbench" id="prep-workbench" data-fold aria-labelledby="prepWbH">
+  return html`<section class="prep-live-workbench prep-more-group" id="prep-workbench" aria-labelledby="prepWbH">
     <div class="prep-wb-header">
       <div>
         <p class="prep-eyebrow">${icon("sparkle")} ${I.T("Interactive Live Practice Stage", "Escenario interactivo de práctica en vivo")}</p>
-        <h2 id="prepWbH">${I.T("Try a Skill Path or the Speaking Lab right here", "Prueba una Ruta de destrezas o el Estudio oral aquí mismo")}</h2>
+        <h3 id="prepWbH">${I.T("Try a Skill Path or the Speaking Lab right here", "Prueba una Ruta de destrezas o el Estudio oral aquí mismo")}</h3>
       </div>
       <div class="prep-wb-tabs" role="tablist" aria-label="${I.S("Choose live practice mode", "Elige modo de práctica en vivo")}">
         <button
@@ -484,11 +493,76 @@ function liveWorkbenchHTML(I, band, duoSets = [], extSets = []) {
   </section>`;
 }
 
-/** The skill builders: short guided sets that teach one test move each (src/prep/). */
-function skillBuildersHTML(I, band, duoSets = [], extSets = []) {
-  const featured = PREP_SKILL_LIST.filter((s) => s.slug === "daily-drill" || s.slug === "extempore-speak");
-  const secondary = PREP_SKILL_LIST.filter((s) => s.slug !== "daily-drill" && s.slug !== "extempore-speak");
-  const cardHTML = (s, isFeatured = false) => html`<li class="prep-builder-card ${isFeatured ? "is-featured" : ""}">
+// Short, student-facing lines for the four domain cards (Grades 3–8). ES-REVIEW
+const STUDENT_DOMAIN_BLURBS = {
+  Listening: ["Follow directions, catch key details, and understand what you hear.", "Sigue instrucciones, encuentra detalles clave y comprende lo que escuchas."],
+  Reading: ["Read short texts, find evidence, and explain the main idea.", "Lee textos breves, encuentra evidencia y explica la idea principal."],
+  Speaking: ["Plan what you will say, record it, and listen back.", "Planea lo que vas a decir, grábalo y escúchalo de nuevo."],
+  Writing: ["Build sentences and paragraphs with words and frames you choose.", "Forma oraciones y párrafos con las palabras y estructuras que elijas."],
+};
+
+const isEarlyBand = (band) => ["K", "1", "2-3"].includes(band);
+
+/** "Start here": the next unfinished Micro-Drill set (Grades 3–8) or the next unfinished activity (K–3). */
+function todaysPractice(I, band, duoSets, activitiesByDomain) {
+  if (!isEarlyBand(band) && duoSets.length) {
+    const next = duoSets.find((s) => !isDone("daily-drill", s.id)) || duoSets[0];
+    return {
+      href: `${BASE}/access-prep/daily-drill/${next.id}?grades=${band}`,
+      title: I.T(next.title, next.titleEs || next.title),
+      note: I.T("A 5-step Micro-Drill: words, listening, and one strong sentence.", "Un microejercicio de 5 pasos: palabras, escucha y una oración sólida."), // ES-REVIEW
+    };
+  }
+  const ordered = CORE_DOMAINS.flatMap((d) => [...(activitiesByDomain[d]?.A || []), ...(activitiesByDomain[d]?.BC || [])]);
+  const next = ordered.find((a) => !a.done) || ordered[0];
+  if (!next) return null;
+  return {
+    href: next.href,
+    title: next.title,
+    note: I.T(`${DOMAIN_META[next.domain]?.name || next.domain} · ${next.minutes} min`, `${DOMAIN_META[next.domain]?.es || next.domain} · ${next.minutes} min`),
+  };
+}
+
+/** The four domains as big, clear choices. Early grades open their first activity; older grades open the domain room. */
+function domainChoicesHTML(I, band, defaultPicker, activitiesByDomain, domainCount) {
+  const early = isEarlyBand(band);
+  return html`<section class="prep-domain-choices" aria-labelledby="prepDomainsH">
+    <h2 id="prepDomainsH">${early ? I.T("Start with a short practice", "Empieza con una práctica breve") : I.T("Choose a skill", "Elige una destreza")}</h2>
+    ${early
+      ? html`<p class="prep-section-lede">${I.T(
+          band === "K"
+            ? "A grown-up can read aloud and help you tap, point, speak, draw, or write. Go at your own pace."
+            : "Choose one skill. Hear directions again whenever you need to, and use a pencil for writing tasks.",
+          band === "K"
+            ? "Una persona adulta puede leer en voz alta y ayudarte a tocar, señalar, hablar, dibujar o escribir. Avanza a tu ritmo."
+            : "Elige una destreza. Vuelve a escuchar las instrucciones cuando lo necesites y usa lápiz para escribir.",
+        )}</p>`
+      : ""}
+    <ul class="prep-domain-cards">
+      ${CORE_DOMAINS.map((domain) => {
+        const first = activitiesByDomain[domain]?.A?.[0] || activitiesByDomain[domain]?.BC?.[0];
+        const blurb = early ? EARLY_DOMAIN_DESCRIPTIONS[domain] : STUDENT_DOMAIN_BLURBS[domain];
+        const href = early ? first?.href || `${BASE}/${domain}?grades=${band}` : `${BASE}/${domain}?grades=${defaultPicker}`;
+        return html`<li>
+          <a class="prep-domain-card" href="${href}" data-domain="${domain}">
+            <span class="prep-domain-card-ico">${icon(DOMAIN_ICONS[domain])}</span>
+            <span class="prep-domain-card-name">${I.T(DOMAIN_META[domain]?.name || domain, DOMAIN_META[domain]?.es || domain)}</span>
+            <span class="prep-domain-card-blurb">${I.T(blurb[0], blurb[1])}</span>
+            <span class="prep-domain-card-go">
+              ${early && first ? I.T(first.title, first.title) : I.T(`${domainCount(domain)} activities`, `${domainCount(domain)} actividades`)}
+              ${icon("arrow-right")}
+            </span>
+          </a>
+        </li>`;
+      })}
+    </ul>
+  </section>`;
+}
+
+/** Everything secondary, in one folded section: tests, paths for teachers and families, skill builders, the live
+ *  practice stage, and the classroom studios. Every link stays reachable; nothing here is on the student's first path. */
+function moreToolsHTML(I, band, defaultPicker, duoSets = [], extSets = []) {
+  const cardHTML = (s) => html`<li class="prep-builder-card">
     <a href="${BASE}/access-prep/${s.slug}?grades=${band}">
       <span class="prep-builder-ico">${icon(s.icon)}</span>
       <span class="prep-builder-domain">${I.T(s.domainLabel[0], s.domainLabel[1])}</span>
@@ -497,58 +571,51 @@ function skillBuildersHTML(I, band, duoSets = [], extSets = []) {
       <span class="prep-builder-go">${I.T("Start", "Empezar")} ${icon("arrow-right")}</span>
     </a>
   </li>`;
-
-  return html`${audienceStripHTML(I, band)}
-  ${liveWorkbenchHTML(I, band, duoSets, extSets)}
-  <section class="prep-builders" aria-labelledby="prepBuildersH">
-    <h2 id="prepBuildersH">${I.T("Skill builders & interactive labs", "Constructores de destrezas y laboratorios interactivos")}</h2>
-    <p class="prep-builders-lede">${I.T("Short, guided practice for the moves ACCESS tasks reward — including our Micro-Drills and Speaking Lab. Untimed, with help at every step.", "Práctica corta y guiada para las destrezas que premian las tareas de ACCESS, incluyendo nuestros Microejercicios y el Laboratorio oral. Sin tiempo y con ayuda en cada paso.")}</p>
-    <ul class="prep-builder-cards">
-      ${featured.map((s) => cardHTML(s, true))}
-    </ul>
-    ${
-      secondary.length
-        ? html`<details class="lp-disclosure prep-builders-more" style="margin-top:1rem;">
-            <summary>
-              ${I.T(`More skill builders (${secondary.length})`, `Más constructores de destrezas (${secondary.length})`)}
-            </summary>
-            <div class="lp-disclosure-body">
-              <ul class="prep-builder-cards">
-                ${secondary.map((s) => cardHTML(s, false))}
-              </ul>
-            </div>
-          </details>`
-        : ""
-    }
-  </section>`;
-}
-
-function earlyPracticePathsHTML(I, band, activitiesByDomain) {
-  return html`<section class="prep-builders" aria-labelledby="prepEarlyPathsH">
-    <h2 id="prepEarlyPathsH">${I.T("Start with a short practice", "Empieza con una práctica breve")}</h2>
-    <p class="prep-builders-lede">${I.T(
-      band === "K"
-        ? "A grown-up can read aloud and help you tap, point, speak, draw, or write. Go at your own pace."
-        : "Choose one skill. Hear directions again whenever you need to, and use a pencil for writing tasks.",
-      band === "K"
-        ? "Una persona adulta puede leer en voz alta y ayudarte a tocar, señalar, hablar, dibujar o escribir. Avanza a tu ritmo."
-        : "Elige una destreza. Vuelve a escuchar las instrucciones cuando lo necesites y usa lápiz para escribir.",
-    )}</p>
-    <ul class="prep-builder-cards">
-      ${CORE_DOMAINS.map((domain) => {
-        const first = activitiesByDomain[domain]?.A?.[0] || activitiesByDomain[domain]?.BC?.[0];
-        const description = EARLY_DOMAIN_DESCRIPTIONS[domain];
-        return html`<li class="prep-builder-card">
-          <a href="${first?.href || `${BASE}/${domain}?grades=${band}`}">
-            <span class="prep-builder-ico">${icon(DOMAIN_ICONS[domain])}</span>
-            <span class="prep-builder-domain">${I.T(DOMAIN_META[domain]?.name || domain, DOMAIN_META[domain]?.es || domain)}</span>
-            <span class="prep-builder-title">${first ? I.T(first.title, first.title) : I.T("Open practice room", "Abrir sala de práctica")}</span>
-            <span class="prep-builder-blurb">${I.T(description[0], description[1])}</span>
-            <span class="prep-builder-go">${I.T("Start", "Empezar")} ${icon("arrow-right")}</span>
-          </a>
-        </li>`;
-      })}
-    </ul>
+  return html`<section class="prep-more-tools" aria-labelledby="prepMoreH">
+    <h2 id="prepMoreH">${I.T("More practice and teacher tools", "Más práctica y herramientas docentes")}</h2>
+    <details class="lp-disclosure prep-more-fold" id="prep-more-tools">
+      <summary>
+        <span>
+          <strong>${I.T("Skill builders, practice tests, studios, and paths for teachers and families", "Constructores de destrezas, pruebas de práctica, estudios y rutas para docentes y familias")}</strong>
+        </span>
+      </summary>
+      <div class="lp-disclosure-body">
+        <div class="prep-more-group">
+          <h3>${I.T("Simulated Testing", "Pruebas simuladas")}</h3>
+          <p class="prep-section-lede">${I.T("Full-length simulated test sittings with timing.", "Sesiones completas de examen con temporizador.")}</p>
+          <p class="row-actions">
+            <a class="btn small" href="${BASE}/tests?grades=${defaultPicker}">${I.T("Practice Tests", "Pruebas de práctica")}</a>
+            <a class="btn small" href="${BASE}/assess?grades=${defaultPicker}">${I.T("Assessment Simulator", "Simulador de evaluación")}</a>
+            <a class="btn small" href="/language-adventures/">${icon("worlds")} ${I.T("Language Adventures", "Aventuras del lenguaje")}</a>
+          </p>
+        </div>
+        <div class="prep-more-group prep-builders">
+          <h3 id="prepBuildersH">${I.T("Skill builders & interactive labs", "Constructores de destrezas y laboratorios interactivos")}</h3>
+          <p class="prep-builders-lede">${I.T("Short, guided practice for the moves ACCESS tasks reward — including our Micro-Drills and Speaking Lab. Untimed, with help at every step.", "Práctica corta y guiada para las destrezas que premian las tareas de ACCESS, incluyendo nuestros Microejercicios y el Laboratorio oral. Sin tiempo y con ayuda en cada paso.")}</p>
+          <ul class="prep-builder-cards">${PREP_SKILL_LIST.map((s) => cardHTML(s))}</ul>
+        </div>
+        <div class="prep-more-group">
+          <h3>${I.T("Paths for students, teachers, and families", "Rutas para estudiantes, docentes y familias")}</h3>
+          ${audienceStripHTML(I, band)}
+        </div>
+        ${liveWorkbenchHTML(I, band, duoSets, extSets)}
+        <div class="prep-more-group prep-studios-section" id="prep-studios">
+          <h3>${I.T("Integrated WIDA Practice Studios", "Estudios integrados de práctica WIDA")} (${STUDIOS.length})</h3>
+          <p class="prep-section-lede">${I.T("Projector-ready studios for whole-group instruction, small-group intervention, and fluency.", "Estudios listos para proyector para instrucción grupal, intervención focalizada y fluidez.")}</p>
+          <ul class="prep-studio-list">
+            ${STUDIOS.map(
+              (s) => html`<li>
+                <a href="${studioPath(s.slug)}">
+                  <span class="prep-studio-skill">${icon(DOMAIN_ICONS[s.skill] || "sparkle")} ${s.skill}</span>
+                  <strong>${I.T(s.title, s.titleEs)}</strong>
+                  <span class="fine">${I.T(s.blurb, s.blurbEs)}</span>
+                </a>
+              </li>`,
+            )}
+          </ul>
+        </div>
+      </div>
+    </details>
   </section>`;
 }
 
@@ -607,6 +674,26 @@ export async function render(ctx) {
   };
 
   const totalActivitiesInBand = availableDomains.reduce((acc, d) => acc + domainCount(d), 0);
+  const early = isEarlyBand(currentBandSelection);
+  const today = todaysPractice(I, currentBandSelection, duoSets, activitiesByDomain);
+
+  const tierHeaderHTML = (tier, count) => {
+    const isA = tier === "A";
+    const label =
+      currentBandSelection === "K"
+        ? isA ? I.T("Starting support", "Apoyo inicial") : I.T("Growing support", "Apoyo para avanzar")
+        : isA ? "Tier A · Entering / Emerging" : "Tier B/C · Developing / Expanding / Bridging";
+    const note = isA
+      ? I.T("Visual choices, audio models, and sentence frames", "Opciones visuales, modelos de audio y estructuras de oración")
+      : early
+      ? I.T("More details, longer answers, and connected ideas", "Más detalles, respuestas más largas e ideas conectadas")
+      : I.T("Complex texts, multi-step explanations, and paragraph synthesis", "Textos complejos, explicaciones de varios pasos y síntesis de párrafos");
+    return html`<div class="prep-tier-head">
+      <span class="prep-tier-badge ${isA ? "tier-a" : "tier-bc"}">${label}</span>
+      <span class="prep-tier-note">${note}</span>
+      <span class="prep-tier-count">${count} ${I.T("tasks", "tareas")}</span>
+    </div>`;
+  };
 
   return {
     title: I.S(
@@ -614,9 +701,8 @@ export async function render(ctx) {
       `Preparación WIDA ACCESS (${activeMeta.labelEs}) · The Language Page`,
     ),
     html: html`
-      <div class="access-prep-hub" style="max-width:1240px; margin:0 auto; padding:1.5rem 1rem 4rem;">
-        <!-- Breadcrumbs -->
-        <nav class="prep-crumbs-bar" style="margin-bottom:1.25rem;">
+      <div class="access-prep-hub">
+        <nav class="prep-crumbs-bar">
           ${crumbsHTML([
             [I.S("The Language Page", "The Language Page"), "/language-adventures/"],
             [I.S("ACCESS Practice Lab", "Laboratorio ACCESS"), `${BASE}/?grades=${activeMeta.defaultPicker}`],
@@ -624,313 +710,148 @@ export async function render(ctx) {
           ])}
         </nav>
 
-        <!-- Grade band: first thing on the page, above the hero, so a teacher sees it before any content (it was below the skill builders). -->
-        <section class="prep-band-selector-section" aria-labelledby="prepBandTitle" style="margin:0 0 1.5rem; padding:1.15rem 1.25rem 1.25rem; background:#ffffff; border:2px solid #142d47; border-radius:20px; box-shadow:0 6px 18px rgba(20,45,71,0.10);">
-          <div style="display:flex; flex-direction:column; gap:0.85rem;">
-            <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0.35rem 1rem;">
-              <h2 id="prepBandTitle" style="font-size:1.35rem; font-weight:800; color:#142d47; margin:0;">
-                ${I.T("Choose your grade band", "Elige la banda de grados")}
-              </h2>
-              <span style="font-size:0.95rem; color:#3d4650;">
-                ${I.T("Tap a band. Everything on this page changes to match.", "Toca una banda. Todo en esta página cambia para coincidir.")}
-              </span>
-              <a class="btn btn-primary small" href="#${["K", "1", "2-3"].includes(currentBandSelection) ? "prepEarlyPathsH" : "prepBuildersH"}">
-                ${I.T("Start practice", "Empezar la práctica")} ${icon("arrow-right")}
-              </a>
-            </div>
-
-            <div class="prep-band-pills" role="group" aria-label="${I.S("Grade band", "Banda de grados")}" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 8.75rem), 1fr)); gap:0.75rem;">
-              ${["K", "1", "2-3", "3-5", "6-8"].map((b) => {
-                const on = currentBandSelection === b;
-                const meta = BAND_META[b];
-                return html`<button
-                  type="button"
-                  class="btn prep-band-btn ${on ? "btn-primary is-active" : "btn-outline"}"
-                  data-prep-band="${b}"
-                  aria-pressed="${String(on)}"
-                  style="display:flex; align-items:center; justify-content:center; gap:0.45rem; min-height:3.5rem; padding:0.65rem 0.7rem; font-size:1rem; font-weight:800; border-radius:14px;"
-                >
-                  ${icon(on ? "check" : ["K", "1", "2-3", "3-5"].includes(b) ? "reading" : "sparkle")}
-                  <span>${I.T(meta.label, meta.labelEs)}</span>
-                </button>`;
-              })}
-            </div>
-
-            <!-- Active Band Description Callout -->
-            <div style="background:#faf6ee; border-left:4px solid #142d47; padding:0.85rem 1.25rem; border-radius:0 12px 12px 0;">
-              <p style="margin:0; font-size:0.95rem; color:#2c3640; line-height:1.5;">
-                <strong>${I.T(activeMeta.sub, activeMeta.subEs)}:</strong>
-                ${I.T(activeMeta.tagline, activeMeta.taglineEs)}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <!-- Hero Header -->
-        <header class="prep-hero-panel" style="background:linear-gradient(135deg, #142d47 0%, #1e3f63 100%); color:#f5efe4; border-radius:24px; padding:2.5rem 2rem; margin-bottom:2rem; box-shadow:0 8px 32px rgba(20,45,71,0.15);">
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:1.5rem;">
-            <div style="max-width:760px;">
-              <span style="display:inline-flex; align-items:center; gap:0.5rem; background:rgba(248,213,140,0.18); color:#f8d58c; padding:0.35rem 0.85rem; border-radius:999px; font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:1rem;">
-                  ${icon("sparkle")} ${I.T("Original four-domain practice", "Práctica original de cuatro dominios")}
-              </span>
-              <h1 style="font-size:2.5rem; font-weight:900; line-height:1.15; color:#ffffff; margin:0 0 0.85rem; font-family:var(--font-display, inherit);">
-                ${I.T("WIDA ACCESS Prep Hub", "Centro de Preparación WIDA ACCESS")}
-              </h1>
-              <p style="font-size:1.1rem; line-height:1.6; color:#d4e2ed; margin:0 0 1.25rem;">
-                ${["K", "1", "2-3"].includes(currentBandSelection)
-                  ? I.T(
-                    `Practice for ${activeMeta.label} in Listening, Reading, Speaking, and Writing. Pictures, read-aloud directions, and short tasks help you begin. This is original practice, not an official test.`,
-                    `Práctica para ${activeMeta.labelEs} en comprensión auditiva, lectura, expresión oral y escritura. Las imágenes, las instrucciones leídas en voz alta y las tareas breves te ayudan a empezar. Es práctica original, no una prueba oficial.`,
-                  )
-                  : I.T(
-                    `Practice for ${activeMeta.label}. Work in every domain with ACCESS-style prompt formats, tiered scaffolds, and classroom studios. This is original practice, not an official test.`,
-                    `Práctica para ${activeMeta.labelEs}. Trabaja en todos los dominios con formatos de tareas al estilo de ACCESS, apoyos graduados y estudios de aula. Es práctica original, no una prueba oficial.`,
-                  )}
-              </p>
-              <div style="display:flex; flex-wrap:wrap; gap:0.75rem; font-size:0.85rem; color:#f8d58c;">
-                <span style="display:inline-flex; align-items:center; gap:0.35rem;">
-                  ${icon("check")} ${I.T(`${totalActivitiesInBand} Activities Total`, `${totalActivitiesInBand} Actividades en total`)}
-                </span>
-                <span>•</span>
-                <span style="display:inline-flex; align-items:center; gap:0.35rem;">
-                  ${icon("check")} ${I.T("Listening · Reading · Speaking · Writing", "Escuchar · Leer · Hablar · Escribir")}
-                </span>
-                <span>•</span>
-                <span style="display:inline-flex; align-items:center; gap:0.35rem;">
-                  ${icon("check")} ${currentBandSelection === "K"
-                    ? I.T("Picture and story practice", "Práctica con imágenes y cuentos")
-                    : I.T("Tier A & Tier B/C practice", "Práctica de Nivel A y Nivel B/C")}
-                </span>
-              </div>
-            </div>
-
-            <!-- Quick Launch to Tests & Language Adventures -->
-            ${["K", "1", "2-3"].includes(currentBandSelection) ? "" : html`<div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:18px; padding:1.25rem 1.5rem; text-align:center; min-width:240px;">
-              <span style="display:block; font-size:0.8rem; font-weight:700; text-transform:uppercase; color:#f8d58c; margin-bottom:0.5rem;">
-                ${I.T("Simulated Testing", "Pruebas simuladas")}
-              </span>
-              <p style="font-size:0.9rem; color:#ffffff; margin:0 0 1rem;">
-                ${I.T("Full-length simulated test sittings with timing.", "Sesiones completas de examen con temporizador.")}
-              </p>
-              <div style="display:flex; flex-direction:column; gap:0.5rem;">
-                <a class="btn btn-sm" style="background:#f8d58c; color:#142d47; font-weight:800; border:none;" href="${BASE}/tests?grades=${activeMeta.defaultPicker}">
-                  ${I.T("Practice Tests", "Pruebas de práctica")}
-                </a>
-                <a class="btn btn-sm" style="background:transparent; color:#ffffff; border:1px solid rgba(255,255,255,0.3);" href="${BASE}/assess?grades=${activeMeta.defaultPicker}">
-                  ${I.T("Assessment Simulator", "Simulador de evaluación")}
-                </a>
-                <a class="btn btn-sm" style="background:rgba(255,255,255,0.12); color:#ffffff; border:none;" href="/language-adventures/">
-                  ${icon("worlds")} ${I.T("Language Adventures", "Aventuras del lenguaje")}
-                </a>
-              </div>
-            </div>`}
-          </div>
+        <!-- 1. What this is, and one obvious place to start. -->
+        <header class="prep-hero-panel">
+          <h1>${I.T("WIDA ACCESS Prep Hub", "Centro de Preparación WIDA ACCESS")}</h1>
+          <p class="prep-hero-lede">
+            ${early
+              ? I.T(
+                  `Practice for ${activeMeta.label} in Listening, Reading, Speaking, and Writing. Pictures, read-aloud directions, and short tasks help you begin. This is original practice, not an official test.`,
+                  `Práctica para ${activeMeta.labelEs} en comprensión auditiva, lectura, expresión oral y escritura. Las imágenes, las instrucciones leídas en voz alta y las tareas breves te ayudan a empezar. Es práctica original, no una prueba oficial.`,
+                )
+              : I.T(
+                  `Practice for ${activeMeta.label}. Work in every domain with ACCESS-style prompt formats, tiered scaffolds, and classroom studios. This is original practice, not an official test.`,
+                  `Práctica para ${activeMeta.labelEs}. Trabaja en todos los dominios con formatos de tareas al estilo de ACCESS, apoyos graduados y estudios de aula. Es práctica original, no una prueba oficial.`,
+                )}
+          </p>
+          ${today
+            ? html`<a class="prep-today" href="${today.href}">
+                <span class="prep-today-kicker">${icon("sparkle")} ${I.T("Start here · Today's practice", "Empieza aquí · Práctica de hoy")}</span>
+                <span class="prep-today-title">${today.title}</span>
+                <span class="prep-today-note">${today.note}</span>
+                <span class="prep-today-go">${I.T("Start", "Empezar")} ${icon("arrow-right")}</span>
+              </a>`
+            : ""}
         </header>
 
-        ${["K", "1", "2-3"].includes(currentBandSelection)
-          ? earlyPracticePathsHTML(I, currentBandSelection, activitiesByDomain)
-          : skillBuildersHTML(I, currentBandSelection, duoSets, extSets)}
+        <!-- 2. The four domains as big choices. -->
+        ${domainChoicesHTML(I, currentBandSelection, activeMeta.defaultPicker, activitiesByDomain, domainCount)}
 
-        <!-- Controls: Domain Filters & Quick Search -->
-        <section class="prep-filter-bar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:2rem; padding:1rem; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-md);">
-          <!-- Domain Tabs -->
-          <div class="prep-domain-filters lp-tabs" role="tablist" aria-label="${I.S("Filter by language domain", "Filtrar por dominio lingüístico")}" style="border-bottom:0;">
-            <button
-              type="button"
-              role="tab"
-              aria-selected="${String(currentDomainFilter === "all")}"
-              data-prep-domain="all"
-            >
-              ${I.T("All Domains", "Todos")} (${totalActivitiesInBand})
-            </button>
-            ${availableDomains.map(
-              (d) => html`
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected="${String(currentDomainFilter === d)}"
-                  data-prep-domain="${d}"
-                >
+        <!-- 3. Grade band (teachers set it once; students usually arrive with it set). Same ctx.setBand path as the header. -->
+        <section class="prep-band-selector-section" aria-labelledby="prepBandTitle">
+          <h2 id="prepBandTitle">${I.T("Grade band", "Banda de grados")}</h2>
+          <div class="prep-band-pills" role="group" aria-label="${I.S("Grade band", "Banda de grados")}">
+            ${["K", "1", "2-3", "3-5", "6-8"].map((b) => {
+              const on = currentBandSelection === b;
+              const meta = BAND_META[b];
+              return html`<button
+                type="button"
+                class="btn small prep-band-btn ${on ? "btn-primary is-active" : "btn-outline"}"
+                data-prep-band="${b}"
+                aria-pressed="${String(on)}"
+              >
+                ${on ? icon("check") : ""}
+                <span>${I.T(meta.label, meta.labelEs)}</span>
+              </button>`;
+            })}
+          </div>
+          <p class="prep-band-note"><strong>${I.T(activeMeta.sub, activeMeta.subEs)}:</strong> ${I.T(activeMeta.tagline, activeMeta.taglineEs)}</p>
+        </section>
+
+        <!-- 4. Every activity, folded by domain: a short preview per tier and one "Show all" per domain. -->
+        <section class="prep-all-activities" aria-labelledby="prepAllH">
+          <h2 id="prepAllH">${I.T(`All activities (${totalActivitiesInBand})`, `Todas las actividades (${totalActivitiesInBand})`)}</h2>
+          <div class="prep-filter-bar">
+            <div class="prep-domain-filters lp-tabs" role="tablist" aria-label="${I.S("Filter by language domain", "Filtrar por dominio lingüístico")}">
+              <button type="button" role="tab" aria-selected="${String(currentDomainFilter === "all")}" data-prep-domain="all">
+                ${I.T("All Domains", "Todos")} (${totalActivitiesInBand})
+              </button>
+              ${availableDomains.map(
+                (d) => html`<button type="button" role="tab" aria-selected="${String(currentDomainFilter === d)}" data-prep-domain="${d}">
                   ${icon(DOMAIN_ICONS[d] || "sparkle")}
                   <span>${I.T(DOMAIN_META[d]?.name || d, DOMAIN_META[d]?.es || d)}</span>
-                  <span style="color:var(--text-tertiary); font-size:0.8125rem;">(${domainCount(d)})</span>
-                </button>
-              `,
-            )}
-          </div>
-
-          <!-- Tier Filter & Search -->
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75rem; flex-grow:1; justify-content:flex-end;">
-            ${currentBandSelection === "K" ? "" : html`<div class="prep-tier-filters" style="display:flex; gap:0.35rem;">
-              <button
-                type="button"
-                class="btn btn-sm ${currentTierFilter === "all" ? "btn-outline is-active" : "btn-ghost"}"
-                data-prep-tier="all"
-                style="border-radius:var(--radius-sm); font-size:0.8rem; font-weight:700;"
-              >
-                ${I.T("All Tiers", "Todos los niveles")}
-              </button>
-              <button
-                type="button"
-                class="btn btn-sm ${currentTierFilter === "A" ? "btn-outline is-active" : "btn-ghost"}"
-                data-prep-tier="A"
-                style="border-radius:var(--radius-sm); font-size:0.8rem; font-weight:700;"
-              >
-                Tier A
-              </button>
-              <button
-                type="button"
-                class="btn btn-sm ${currentTierFilter === "BC" ? "btn-outline is-active" : "btn-ghost"}"
-                data-prep-tier="BC"
-                style="border-radius:var(--radius-sm); font-size:0.8rem; font-weight:700;"
-              >
-                Tier B/C
-              </button>
-            </div>`}
-
-            <div style="min-width:min(100%, 220px); max-width:320px; flex-grow:1;">
+                  <span class="prep-filter-count">(${domainCount(d)})</span>
+                </button>`,
+              )}
+            </div>
+            <div class="prep-filter-tools">
+              ${currentBandSelection === "K"
+                ? ""
+                : html`<div class="prep-tier-filters">
+                    ${[
+                      ["all", I.T("All Tiers", "Todos los niveles")],
+                      ["A", "Tier A"],
+                      ["BC", "Tier B/C"],
+                    ].map(
+                      ([key, label]) => html`<button
+                        type="button"
+                        class="btn btn-sm ${currentTierFilter === key ? "btn-outline is-active" : "btn-ghost"}"
+                        data-prep-tier="${key}"
+                        aria-pressed="${String(currentTierFilter === key)}"
+                      >${label}</button>`,
+                    )}
+                  </div>`}
               <input
                 type="search"
                 id="prepSearchInput"
-                class="lp-control"
+                class="lp-control prep-search"
+                aria-label="${I.S("Search skills or titles", "Buscar destrezas o títulos")}"
                 placeholder="${I.T("Search skills or titles…", "Buscar destrezas o títulos…")}"
                 value="${searchQuery}"
-                style="width:100%;"
               />
             </div>
           </div>
-        </section>
 
-        <!-- Domains Display (Progressive Disclosure) -->
-        <div class="prep-domains-container" style="display:flex; flex-direction:column; gap:1rem;">
-          ${availableDomains
-            .filter((d) => currentDomainFilter === "all" || currentDomainFilter === d)
-            .map((d) => {
-              const listA = filterList(activitiesByDomain[d]?.A || []);
-              const listBC = filterList(activitiesByDomain[d]?.BC || []);
-              const total = listA.length + listBC.length;
-              const isOpen = currentDomainFilter !== "all" || Boolean(searchQuery.trim());
-
-              const domainName = DOMAIN_META[d]?.name || d;
-              const domainNameEs = DOMAIN_META[d]?.es || d;
-              const descriptions = ["K", "1", "2-3"].includes(currentBandSelection) ? EARLY_DOMAIN_DESCRIPTIONS : DOMAIN_DESCRIPTIONS;
-              const domainDescEn = descriptions[d]?.[0] || "";
-              const domainDescEs = descriptions[d]?.[1] || "";
-
-              return html`
-                <details class="lp-disclosure prep-domain-block" id="prep-domain-${d}" data-domain="${d}" ${isOpen ? raw("open") : ""}>
+          <div class="prep-domains-container">
+            ${availableDomains
+              .filter((d) => currentDomainFilter === "all" || currentDomainFilter === d)
+              .map((d) => {
+                const listA = filterList(activitiesByDomain[d]?.A || []);
+                const listBC = filterList(activitiesByDomain[d]?.BC || []);
+                const total = listA.length + listBC.length;
+                const isOpen = currentDomainFilter !== "all" || Boolean(searchQuery.trim()) || expanded.has(d);
+                const all = showAllFor(d, total);
+                const domainName = DOMAIN_META[d]?.name || d;
+                const domainNameEs = DOMAIN_META[d]?.es || d;
+                const descriptions = early ? EARLY_DOMAIN_DESCRIPTIONS : DOMAIN_DESCRIPTIONS;
+                const hidden = all ? 0 : Math.max(0, listA.length - PREVIEW_PER_TIER) + Math.max(0, listBC.length - PREVIEW_PER_TIER);
+                return html`<details class="lp-disclosure prep-domain-block" id="prep-domain-${d}" data-domain="${d}" ${isOpen ? raw("open") : ""}>
                   <summary>
-                    <div style="display:flex; align-items:center; gap:0.85rem; min-width:0;">
-                      <span style="width:40px; height:40px; border-radius:var(--radius-md); background:var(--brand-primary); color:#f8d58c; display:inline-flex; align-items:center; justify-content:center; flex:none;">
-                        ${icon(DOMAIN_ICONS[d] || "sparkle")}
+                    <span class="prep-domain-sum">
+                      <span class="prep-domain-sum-ico">${icon(DOMAIN_ICONS[d] || "sparkle")}</span>
+                      <span>
+                        <strong>${I.T(domainName, domainNameEs)}</strong>
+                        <span class="prep-domain-sum-count">(${total} ${I.T("activities", "actividades")})</span>
+                        <span class="fine">${I.T(descriptions[d]?.[0] || "", descriptions[d]?.[1] || "")}</span>
                       </span>
-                      <span style="min-width:0;">
-                        <span style="display:flex; align-items:baseline; gap:0.5rem; flex-wrap:wrap;">
-                          <strong style="font-size:1.25rem; color:var(--text-primary);">${I.T(domainName, domainNameEs)}</strong>
-                          <span style="font-size:0.875rem; font-weight:600; color:var(--text-tertiary);">(${total} ${I.T("activities", "actividades")})</span>
-                        </span>
-                        <span class="fine" style="display:block; font-weight:400; margin-top:0.15rem;">${I.T(domainDescEn, domainDescEs)}</span>
-                      </span>
-                    </div>
+                    </span>
                   </summary>
                   <div class="lp-disclosure-body">
-                    ${d !== "Model-Test" ? html`
-                      <p style="margin:0 0 1.25rem;">
-                        <a class="btn btn-sm btn-outline" href="${BASE}/${d}?grades=${activeMeta.defaultPicker}">
-                          <span>${I.T(`Open ${domainName} Room`, `Abrir sala de ${domainNameEs}`)}</span>
-                          ${icon("arrow-right")}
-                        </a>
-                      </p>
-                    ` : ""}
-
-                  ${total === 0 ? html`
-                    <div class="lp-empty-state">
-                      <p>${I.T("No activities match your current search or filter.", "No hay actividades que coincidan con la búsqueda o filtro.")}</p>
-                    </div>
-                  ` : html`
-                    <!-- Tier A Activities -->
-                    ${listA.length > 0 ? html`
-                      <div class="prep-tier-group" style="margin-bottom:1.75rem;">
-                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem; padding-bottom:0.4rem; border-bottom:1px solid var(--border-subtle);">
-                          <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
-                            <span class="prep-tier-badge tier-a" style="background:var(--brand-soft); color:var(--brand-primary); font-weight:700; padding:0.25rem 0.65rem; border-radius:var(--radius-sm); font-size:0.82rem;">
-                              ${currentBandSelection === "K" ? I.T("Starting support", "Apoyo inicial") : "Tier A · Entering / Emerging"}
-                            </span>
-                            <span style="font-size:0.85rem; color:var(--text-tertiary);">
-                              ${I.T("Visual choices, audio models, and sentence frames", "Opciones visuales, modelos de audio y estructuras de oración")}
-                            </span>
-                          </div>
-                          <span style="font-size:0.82rem; font-weight:700; color:var(--brand-primary);">
-                            ${listA.length} ${I.T("tasks", "tareas")}
-                          </span>
-                        </div>
-
-                        ${cappedGridHTML(listA, `${d}:A`, I)}
-                      </div>
-                    ` : ""}
-
-                    <!-- Tier B/C Activities -->
-                    ${listBC.length > 0 ? html`
-                      <div class="prep-tier-group">
-                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem; padding-bottom:0.4rem; border-bottom:1px solid var(--border-subtle);">
-                          <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
-                            <span class="prep-tier-badge tier-bc" style="background:var(--status-warning-bg); color:var(--status-warning-text); font-weight:700; padding:0.25rem 0.65rem; border-radius:var(--radius-sm); font-size:0.82rem;">
-                              ${currentBandSelection === "K" ? I.T("Growing support", "Apoyo para avanzar") : "Tier B/C · Developing / Expanding / Bridging"}
-                            </span>
-                            <span style="font-size:0.85rem; color:var(--text-tertiary);">
-                              ${["K", "1", "2-3"].includes(currentBandSelection)
-                                ? I.T("More details, longer answers, and connected ideas", "Más detalles, respuestas más largas e ideas conectadas")
-                                : I.T("Complex texts, multi-step explanations, and paragraph synthesis", "Textos complejos, explicaciones de varios pasos y síntesis de párrafos")}
-                            </span>
-                          </div>
-                          <span style="font-size:0.82rem; font-weight:700; color:var(--status-warning-text);">
-                            ${listBC.length} ${I.T("tasks", "tareas")}
-                          </span>
-                        </div>
-
-                        ${cappedGridHTML(listBC, `${d}:BC`, I)}
-                      </div>
-                    ` : ""}
-                  `}
+                    ${d !== "Model-Test"
+                      ? html`<p class="prep-room-link">
+                          <a class="btn btn-sm btn-outline" href="${BASE}/${d}?grades=${activeMeta.defaultPicker}">
+                            <span>${I.T(`Open ${domainName} Room`, `Abrir sala de ${domainNameEs}`)}</span>
+                            ${icon("arrow-right")}
+                          </a>
+                        </p>`
+                      : ""}
+                    ${total === 0
+                      ? html`<div class="lp-empty-state">
+                          <p>${I.T("No activities match your current search or filter.", "No hay actividades que coincidan con la búsqueda o filtro.")}</p>
+                        </div>`
+                      : html`
+                          ${listA.length ? html`<div class="prep-tier-group">${tierHeaderHTML("A", listA.length)}${tierGridHTML(listA, all, I)}</div>` : ""}
+                          ${listBC.length ? html`<div class="prep-tier-group">${tierHeaderHTML("BC", listBC.length)}${tierGridHTML(listBC, all, I)}</div>` : ""}
+                          ${hidden ? showAllButtonHTML(d, total, I) : ""}
+                        `}
                   </div>
-                </details>
-              `;
-            })}
-        </div>
+                </details>`;
+              })}
+          </div>
+        </section>
 
-        <!-- Classroom Practice Studios Spotlight -->
-        ${["K", "1", "2-3"].includes(currentBandSelection) ? "" : html`<details class="lp-disclosure prep-studios-section" id="prep-studios" style="margin-top:2rem;">
-          <summary>
-            <span>
-              <strong style="display:block; font-size:1.2rem;">${I.T("Integrated WIDA Practice Studios", "Estudios integrados de práctica WIDA")} (${STUDIOS.length})</strong>
-              <span class="fine" style="font-weight:400;">${I.T("Projector-ready studios for whole-group instruction, small-group intervention, and fluency.", "Estudios listos para proyector para instrucción grupal, intervención focalizada y fluidez.")}</span>
-            </span>
-          </summary>
-          <div class="lp-disclosure-body">
-          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap:1rem;">
-            ${STUDIOS.map(
-              (s) => html`
-                <div style="background:var(--bg-surface); border-radius:var(--radius-md); padding:1.25rem; border:1px solid var(--border-subtle); display:flex; flex-direction:column; justify-content:space-between; gap:0.75rem;">
-                  <div>
-                    <span style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--brand-accent); letter-spacing:0.06em;">
-                      ${icon(DOMAIN_ICONS[s.skill] || "sparkle")} ${s.skill}
-                    </span>
-                    <h4 style="font-size:1.1rem; font-weight:800; color:var(--brand-primary); margin:0.35rem 0 0.4rem;">
-                      ${I.T(s.title, s.titleEs)}
-                    </h4>
-                    <p style="font-size:0.85rem; color:var(--text-secondary); margin:0; line-height:1.4;">
-                      ${I.T(s.blurb, s.blurbEs)}
-                    </p>
-                  </div>
-                  <a class="btn btn-sm btn-outline" style="align-self:flex-start;" href="${studioPath(s.slug)}">
-                    ${I.T("Open Studio", "Abrir estudio")}
-                  </a>
-                </div>
-              `,
-            )}
-          </div>
-          </div>
-        </details>`}
+        <!-- 5. Secondary tools, folded under one heading (Grades 3–8 only, as before). -->
+        ${early ? "" : moreToolsHTML(I, currentBandSelection, activeMeta.defaultPicker, duoSets, extSets)}
       </div>
     `,
   };

@@ -1,9 +1,9 @@
-// The teacher overview under the grade picker and the three choices on /start. Everything here is drawn from data
+// The teacher overview under the four tasks and grouped links on /start. Everything here is drawn from data
 // that is already verified (data.js, tour-bands.js, site-guide-more.js), so the overview never states a feature the
-// site does not have. Order: your grades at a glance (one activity per domain), Mr. Neft, how the site teaches,
+// site does not have. Every section folds. Order: your grades at a glance (grade picker + one activity per domain), Mr. Neft, how the site teaches,
 // resources, families, sharing, and (Grades 6–8 only) the featured lesson and class-time routines.
 import { html, icon } from "../util.js";
-import { domainCardsHTML, pickName } from "./band.js";
+import { bandPickerHTML, domainCardsHTML, pickName } from "./band.js";
 import {
   ACTIVITY_BY_ID,
   CAN,
@@ -29,15 +29,6 @@ import { activityHref, copyWithNote, labHref } from "./ui.js";
 /** The teacher tour: a skill opens Part 2 (try it as a student) with that skill chosen; no skill opens the tour where the teacher left it. */
 export const tourHref = (pick, skill) =>
   `${labHref(ROUTES.tour)}?${skill ? `part=2&skill=${skill}&` : ""}grades=${pick}`;
-
-const sections = (pick) => [
-  ["ov-domains", "Your grades"],
-  ["ov-how", "How it works"],
-  ["ov-resources", "Resources"],
-  ["ov-families", "Families"],
-  ["ov-share", "Share and assign"],
-  ...(pick === "6-8" ? [["ov-more", "More for Grades 6–8"]] : []),
-];
 
 /** What this device remembers about the tour, the exploration and the lesson. Shown only when something is saved. */
 export function progressItems(intro) {
@@ -93,8 +84,9 @@ const cardActions = (pick) => (a) =>
     >
   </p>`;
 
-function domainsHTML(pick) {
-  return html`<section class="ov-section ov-domains" id="ov-domains" aria-labelledby="ovDomTitle">
+/** The grade picker lives here: the domain cards, the family link and the Grades 6–8 extras all follow it. */
+function domainsHTML(pick, I) {
+  return html`<section class="ov-section ov-domains" id="ov-domains" data-fold aria-labelledby="ovDomTitle">
     <div class="ov-head">
       <p class="eyebrow">${pickName(pick)}</p>
       <h2 id="ovDomTitle">Your grades at a glance</h2>
@@ -103,18 +95,32 @@ function domainsHTML(pick) {
         it the way students see it.
       </p>
     </div>
+    <div class="ov-start ts-lift">
+      ${bandPickerHTML(pick, {
+        label: I.T("Which grades do you teach?", "¿Qué grados enseña?"),
+        hint: I.T(
+          `Showing ${pickName(pick)}. Your choice is saved on this device and used across this page and the tour.`,
+          `Se muestra: ${pickName(pick)}. Su elección se guarda en este dispositivo y se usa en esta página y en el recorrido.`,
+        ),
+      })}
+    </div>
     ${domainCardsHTML(pick, cardActions(pick))}
   </section>`;
 }
 
-function guidePanelHTML(pick) {
-  return html`<div class="ov-guide">
+function guidePanelHTML(pick, I) {
+  return html`<section class="ov-section" id="ov-ask" data-fold aria-labelledby="ovAskTitle">
+    <div class="ov-head">
+      <h2 id="ovAskTitle">${I.T("Questions? Ask Mr. Neft", "¿Preguntas? Pregúntele al Sr. Neft")}</h2>
+    </div>
+    <div class="ov-guide">
     ${guideHTML({
       say: `Hi, I’m Mr. Neft. These four activities are for ${pickName(pick)}. Ask me anything about the site, or tap a question.`,
       chips: ["what", "account", "scored", "mic", "families"],
       context: { page: "start", pick },
     })}
-  </div>`;
+    </div>
+  </section>`;
 }
 
 function howHTML() {
@@ -244,14 +250,13 @@ function moreHTML() {
   </section>`;
 }
 
-/** Everything below the grade picker and the three choices. */
-export function overviewHTML(pick) {
+/**
+ * Everything below the four tasks and the grouped links: saved progress (open), then each longer section folded.
+ * The old "On this page" jump row repeated every section heading, so the fold toggles replace it.
+ */
+export function overviewHTML(pick, I) {
   return html`${progressHTML()}
-    <nav class="ov-jump" aria-label="On this page">
-      <span>On this page:</span
-      >${sections(pick).map(([id, label]) => html`<a href="#${id}">${label}</a>`)}
-    </nav>
-    ${domainsHTML(pick)} ${guidePanelHTML(pick)} ${howHTML()} ${resourcesHTML()}
+    ${domainsHTML(pick, I)} ${guidePanelHTML(pick, I)} ${howHTML()} ${resourcesHTML()}
     ${familiesHTML(pick)} ${shareHTML()} ${pick === "6-8" ? moreHTML() : ""}
     <p class="fine" role="status" data-ov-note></p>`;
 }

@@ -139,7 +139,7 @@ function mountLangBanner(ctx) {
 function mountSectionBar(ctx) {
   let bar = document.getElementById("labSectionBar");
   // The Family Hub lists its own few family pages in plain words; the section bar repeated them under near-identical names.
-  const quiet = document.body.hasAttribute("data-lab-student") || ctx?.route?.view === "family-start";
+  const quiet = document.body.hasAttribute("data-lab-student") || ["family-start", "family"].includes(ctx?.route?.view);
   const markup = quiet ? "" : toHtml(sectionBarHTML(ctx, I));
   if (!markup.trim()) return bar?.remove();
   if (!bar) {

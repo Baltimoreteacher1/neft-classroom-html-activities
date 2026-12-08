@@ -34,7 +34,7 @@ export function sectionTilesHTML(I, band, { id = "findYourWay" } = {}) {
 }
 
 /** Everything one audience uses, grouped by section, with a link to the filtered directory. */
-export function audienceMapHTML(I, band, audience, { id, title, lead, limit = 6 } = {}) {
+export function audienceMapHTML(I, band, audience, { id, title, lead, limit = 6, fold = false } = {}) {
   const mine = forAudience(audience, band).filter((d) => d.section !== "help");
   const groups = SECTIONS.map((s) => ({
     s,
@@ -42,7 +42,8 @@ export function audienceMapHTML(I, band, audience, { id, title, lead, limit = 6 
       .filter((d) => d.section === s.id)
       .sort((a, b) => Number(Boolean(b.top)) - Number(Boolean(a.top))),
   })).filter((g) => g.items.length);
-  return html`<section class="sm-audience" aria-labelledby="${id}">
+  // `fold`: the heading row stays, the lead and groups fold away (src/fold.js).
+  return html`<section class="sm-audience" ${fold ? "data-fold" : ""} aria-labelledby="${id}">
     <div class="sm-head">
       <h2 id="${id}">${I.T(...title)}</h2>
       <a class="sm-all" href="${BASE}/explore?for=${audience}&grades=${band}"

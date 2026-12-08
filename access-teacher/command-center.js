@@ -1,12 +1,13 @@
 // Teacher Command Center (access-teacher/command-center.js)
-// The first thing on the Teacher Hub: "What would you like to do today?", the grade band, and five tasks.
+// On the Teacher Hub Start view: "What would you like to do today?" and five tasks.
 //   1. Find an Activity          (Resource Finder + the finders on this page; hub-tasks.js)
 //   2. Plan a Lesson             (5-stage pathway composer, with Support a Student and Assign Practice beside it)
 //   3. Create Something          (Book Studio, Experience Builder, Launch Studio, Whole-Class, Lesson Builder)
 //   4. Review Student Progress   (observed evidence summary + Data Studio, review queue, class evidence, insights)
 //   5. Prepare for ACCESS        (Access Prep, practice tests, simulator, Road to ACCESS; hub-tasks.js)
 // Saved pathways and other saved work ("My Resources" until 2026-11-17) live in "My workspace" (hub-home.js).
-// The grade band chosen here is the page's band: it goes in ?grades= and a `th:band` event tells the rest of the hub.
+// The page has one grade band picker, at the top of the Start view (esol-hub.js); it puts the band in ?grades= and
+// sends `th:band`, which this panel follows. Class Intelligence can still change the band here (setBand announces it).
 // Reuses existing content, registries, and assignment infrastructure without duplicating engines.
 
 import { TEACHER_ROLES, readTeacherRole, rememberTeacherRole, roleFromSearch, roleOrder } from "/access-practice-lab/src/audience.js";
@@ -23,11 +24,10 @@ import {
   whatNextRecommendations,
 } from "/access-practice-lab/src/resource-intelligence.js";
 import { DESTINATIONS } from "/access-practice-lab/src/sitemap.js";
-import { BAND_INFO, CONTENT_BANDS } from "/access-practice-lab/src/bands.js";
+import { CONTENT_BANDS } from "/access-practice-lab/src/bands.js";
 import {
   BASE,
   announce,
-  bandLabel,
   copyText,
   html,
   icon,
@@ -673,12 +673,6 @@ export async function mountCommandCenter(host) {
           <p class="fine" lang="${lang}">${say("Pick one. It opens right here.", "Elige una opción. Se abre aquí mismo.")}</p>
         </div>
         <div class="tc-head-tools">
-          <div class="th-band tc-band">
-            <span class="th-band-label" id="tcBandLabel">Grade band</span>
-            <div class="band-switch" role="group" aria-labelledby="tcBandLabel">
-              ${CONTENT_BANDS.map((b) => html`<button type="button" class="band-btn" data-th-band="${b}" aria-pressed="${String(b === state.band)}" aria-label="${bandLabel(b)}">${BAND_INFO[b]?.short || b}</button>`)}
-            </div>
-          </div>
           ${ACCESS_LAB_FLAGS.teacherRoleEnabled ? html`<div class="th-band tc-role">
             <label class="th-band-label" for="tcRole" lang="${lang}">${say("I am a…", "Soy…")}</label>
             <select id="tcRole" data-teacher-role aria-describedby="tcRoleHint" lang="${lang}">${TEACHER_ROLES.map((r) => html`<option value="${r.id}" ${raw(readTeacherRole() === r.id ? "selected" : "")}>${r.title[lang === "es" ? 1 : 0]}</option>`)}</select>
@@ -770,12 +764,6 @@ export async function mountCommandCenter(host) {
   });
 
   host.addEventListener("click", async (e) => {
-    const bandBtn = e.target.closest("[data-th-band]");
-    if (bandBtn) {
-      setBand(bandBtn.dataset.thBand);
-      host.querySelector(`[data-th-band="${bandBtn.dataset.thBand}"]`)?.focus({ preventScroll: true });
-      return;
-    }
     const tabBtn = e.target.closest("[data-tc-action]");
     if (tabBtn) {
       // Picking the open task again closes it.

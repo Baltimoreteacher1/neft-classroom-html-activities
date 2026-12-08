@@ -263,13 +263,13 @@ test("Start-page links for Kindergarten and Grade 1 open the K–1 tour; Grades 
   assert.equal(one.d.querySelector("[data-k1t-root]").dataset.k1tGrade, "1");
   const hub = await render("/access-practice-lab/start?grades=K");
   assert.match(
-    hub.d.querySelector(".in-choice.is-tour").getAttribute("href"),
+    hub.d.querySelector('[data-start-link="tour"]').getAttribute("href"),
     /\/start\/tour-k1\?grades=K$/,
   );
-  assert.match(hub.d.querySelector(".in-choice.is-tour").textContent, /K–1 Teacher Tour/);
+  assert.match(hub.d.querySelector('[data-start-link="tour"]').textContent, /K–1 Teacher Tour/);
   const older = await render("/access-practice-lab/start?grades=6-8");
   assert.match(
-    older.d.querySelector(".in-choice.is-tour").getAttribute("href"),
+    older.d.querySelector('[data-start-link="tour"]').getAttribute("href"),
     /\/start\/tour\?grades=6-8$/,
   );
   assert.match(
