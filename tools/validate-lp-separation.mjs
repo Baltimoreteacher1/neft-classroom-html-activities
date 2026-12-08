@@ -86,6 +86,24 @@ export function visibleMentions(html) {
   return found;
 }
 
+/**
+ * Internal-looking links that the real router sends to eduwonderlab.com. This host redirects every path it does not serve
+ * there, so a relative href can leave the site without ever naming it.
+ */
+export function offsiteLinks(html, pathname, route) {
+  const body = html.replace(/<script\b[\s\S]*?<\/script>/gi, "").replace(/<!--[\s\S]*?-->/g, "");
+  const out = new Set();
+  for (const m of body.matchAll(/<a\b[^>]*?\shref="([^"]*)"/gi)) {
+    const href = m[1].replace(/&amp;/g, "&");
+    if (!href || href.startsWith("#") || /^(mailto|tel|data|javascript):/i.test(href)) continue;
+    const url = new URL(href, `https://${LP}${pathname}`);
+    if (url.hostname !== LP) continue;
+    const answer = route(url);
+    if (answer?.kind === "redirect" && /eduwonderlab\.com/i.test(answer.location)) out.add(href);
+  }
+  return [...out];
+}
+
 // ── self-tests: every detector must catch its planted leak and pass its clean twin ───────────────────────────────
 function selfTest() {
   const t = (cond, msg) => cond || fail("SELF-TEST", msg);
@@ -110,6 +128,23 @@ function selfTest() {
       !entryMatches({ file: "b.js", match: "by EduWonderLab" }, "a.js", "by EduWonderLab"),
     "entries match by file and phrase",
   );
+  const fake = (u) =>
+    u.pathname.startsWith("/gone")
+      ? { kind: "redirect", location: `https://eduwonderlab.com${u.pathname}` }
+      : { kind: "serve" };
+  t(
+    offsiteLinks('<a href="../gone.html">x</a><a href="/gone/">y</a>', "/gone-dir/page.html", fake)
+      .length === 2,
+    "a relative or absolute link the router sends off-site must be flagged",
+  );
+  t(
+    offsiteLinks(
+      '<a href="/here/">x</a><a href="#a">y</a><a href="https://example.org/gone">z</a>',
+      "/p/",
+      fake,
+    ).length === 0,
+    "served, hash and third-party links are not off-site",
+  );
   t(visibleMentions("<p>Powered by EduWonderLab</p>").length === 1, "visible text must be flagged");
   t(
     visibleMentions('<a href="https://eduwonderlab.com/x">Home</a>').length === 1,
@@ -128,11 +163,14 @@ function selfTest() {
 }
 
 // ── 1. FRONT ────────────────────────────────────────────────────────────────────────────────────────────────────
-function checkFront() {
+function checkFront(route) {
   const pages = walk("lp", (n) => n.endsWith(".html"));
   for (const f of pages) {
     const hit = read(f).match(/.{0,40}eduwonderlab.{0,30}/i);
     if (hit) fail("FRONT", `${f}: "${hit[0].trim()}"`);
+    const pathname = `/${f.replace(/^lp\//, "").replace(/index\.html$/, "")}`;
+    for (const href of offsiteLinks(read(f), pathname, route))
+      fail("FRONT", `${f}: link "${href}" redirects to eduwonderlab.com`);
   }
   return pages.length;
 }
@@ -193,7 +231,7 @@ function checkStrings() {
 
 // ── 3. HTML ─────────────────────────────────────────────────────────────────────────────────────────────────────
 async function checkHtml() {
-  const { brandLabHtml } = await import(
+  const { brandLabHtml, languagePageRoute } = await import(
     pathToFileURL(path.join(ROOT, "functions/_lib/language-page.js")).href
   );
   const isHtml = (n) => n.endsWith(".html");
@@ -208,6 +246,10 @@ async function checkHtml() {
     const pathname = `/${f.replace(/index\.html$/, "")}`;
     const out = brandLabHtml(read(f), pathname);
     for (const m of visibleMentions(out)) fail("HTML", `${pathname}: ${m}`);
+    // A page this host does not serve itself is never shown here, so its links do not matter.
+    if (languagePageRoute(new URL(`https://${LP}${pathname}`))?.kind !== "redirect")
+      for (const href of offsiteLinks(out, pathname, languagePageRoute))
+        fail("HTML", `${pathname}: link "${href}" redirects to eduwonderlab.com`);
     if (
       pathname.startsWith("/math/fluency-lab/") &&
       /<head/i.test(out) &&
@@ -307,7 +349,15 @@ async function checkSitemap() {
 }
 
 selfTest();
-const front = checkFront();
+const { languagePageRoute } = await import(
+  pathToFileURL(path.join(ROOT, "functions/_lib/language-page.js")).href
+);
+// Control: the router must still send an unserved path off-site, or the link check proves nothing.
+if (
+  !/eduwonderlab\.com/.test(languagePageRoute(new URL(`https://${LP}/directory/`))?.location || "")
+)
+  fail("SELF-TEST", "the router no longer redirects /directory/ off-site; revisit the link check");
+const front = checkFront(languagePageRoute);
 const strings = checkStrings();
 const pages = await checkHtml();
 await checkRuntime();
@@ -325,5 +375,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(
-  `✓ validate:lp-separation — ${front} front-layer pages, ${strings} scripts, ${pages} lab/teacher/Fluency pages, runtime, studios and site map: thelanguagepage.com names no EduWonderLab and links nowhere on eduwonderlab.com.`,
+  `✓ validate:lp-separation — ${front} front-layer pages, ${strings} scripts, ${pages} lab/teacher/Fluency pages, runtime, studios and site map: no EduWonderLab name on thelanguagepage.com, and no link in its HTML leads to eduwonderlab.com (links drawn by scripts are not checked).`,
 );

@@ -507,6 +507,8 @@ export function brandLabHtml(html, pathname) {
   if (pathname.toLowerCase().startsWith("/math/fluency-lab/"))
     html = html
       .replace(/<link rel="canonical" href="https:\/\/eduwonderlab\.com[^"]*"\s*\/?>\s*/g, "")
+      // The class dashboard is a password-protected teacher page on eduwonderlab.com; from here the button only bounced there.
+      .replace(/\s*<a\b[^>]*\shref="class\/teacher\.html"[^>]*>[\s\S]*?<\/a>/g, "")
       .split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>)/i)
       .map((part, i) =>
         i % 2
