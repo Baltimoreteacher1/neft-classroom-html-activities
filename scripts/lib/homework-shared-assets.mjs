@@ -52,6 +52,24 @@ export const MARK = {
 const hash = (text) => createHash("sha256").update(text).digest("hex").slice(0, 10);
 
 /**
+ * The legacy shell sheet is render-blocking on every family page, so its comments and layout
+ * whitespace are first-view weight (1.2 KB gzip of 9.1). Only comments go and whitespace collapses
+ * around `{`, `}` and `;`; nothing that could change a selector (`a :hover` vs `a:hover`) or a
+ * quoted string is touched. Throws on a quoted `/*` or `{`, which this transform would corrupt.
+ */
+export function compactCss(css) {
+  const noComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const s of noComments.match(/"[^"]*"|'[^']*'/g) ?? [])
+    if (/[{};]|\s\s|\/\*/.test(s))
+      throw new Error(`compactCss: quoted string ${s} would be altered; extend the transform`);
+  return noComments
+    .replace(/\s+/g, " ")
+    .replace(/\s*([{};])\s*/g, "$1")
+    .replace(/;}/g, "}")
+    .trim();
+}
+
+/**
  * Split one generated page. Returns the rewritten page and the shared files it
  * references ({ name: content }). Throws if a marker is missing, so a template
  * edit that drops one fails the generator instead of shipping a page that
@@ -67,7 +85,7 @@ export function externalizeSharedCode(html, sharedVocab) {
   const styleClose = html.indexOf("</style>", styleOpen);
   if (styleOpen < 0 || styleClose < styleOpen)
     throw new Error("homework page: legacy shell <style> missing");
-  const legacy = html.slice(styleOpen + "<style>".length, styleClose).trim();
+  const legacy = compactCss(html.slice(styleOpen + "<style>".length, styleClose));
   const nameCss = `homework-legacy-${hash(legacy)}.css`;
   files[nameCss] = `${legacy}\n`;
   let out =

@@ -9,6 +9,7 @@
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { minifySync } from "rolldown/utils";
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const css = read("./homework-v4.css")
@@ -17,13 +18,20 @@ const css = read("./homework-v4.css")
   .replace(/\s*([{};,>])\s*/g, "$1")
   .trim();
 
-const RUNTIME = `(function () {
+// Comments and layout whitespace only: no compression, no renaming, so the shipped code is the
+// source statement for statement. The bundle is a deferred script on every family page, and its
+// comments and indentation alone (2.5 KB gzip) pushed five pages over the 250 KB script budget.
+const SOURCE = `(function () {
 "use strict";
 var s = document.createElement('style'); s.id = 'hw-v4-style'; s.textContent = ${JSON.stringify(css)}; document.head.appendChild(s);
 ${read("./homework-v4.core.js")}
 ${read("./homework-v4.play.js")}
 })();
 `;
+const minified = minifySync("homework-v4.bundle.js", SOURCE, { compress: false, mangle: false });
+if (minified.errors?.length)
+  throw new Error(`homework-v4: minify failed: ${minified.errors.map((e) => e.message).join("; ")}`);
+const RUNTIME = `${minified.code.trim()}\n`;
 
 const NAME = `homework-v4-${createHash("sha256").update(RUNTIME).digest("hex").slice(0, 10)}.bundle.js`;
 export const V4_URL = `/assets/homework/${NAME}`;
