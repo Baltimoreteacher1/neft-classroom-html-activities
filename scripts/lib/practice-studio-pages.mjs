@@ -301,7 +301,7 @@ export function pageFor({
     hasEquivPart2 || hasKitchenArcade
       ? `\n      <button type="button" class="tab-btn tab-opt tab-games" role="tab" id="tab-6" aria-selected="false" aria-controls="panel-6" tabindex="-1" data-tab="6">
         <span class="tab-badge" id="badge-6">🎮</span>
-        <span class="tab-text"><span class="tab-name">${bi("Games & Fun", "Juegos y diversión")}</span><span class="tab-desc">${hasKitchenArcade ? bi("Corner Kitchen Arcade", "Juegos de la Cocina de la Esquina") : bi("4 interactive math games", "4 juegos interactivos")}</span></span>
+        <span class="tab-text"><span class="tab-name">${bi("Games & Fun", "Juegos y diversión")}</span><span class="tab-desc">${hasKitchenArcade ? bi("3 kitchen games · 3 shifts", "3 juegos de cocina · 3 turnos") : bi("4 interactive math games", "4 juegos interactivos")}</span></span>
       </button>`
       : "";
   const tabs =
@@ -348,7 +348,7 @@ export function pageFor({
         <div>
           <p class="ka-kicker">${bi("Optional · No timer", "Opcional · Sin cronómetro")}</p>
           <h2>${bi("Corner Kitchen Arcade", "Juegos de la Cocina de la Esquina")}</h2>
-          <p>${bi("Pick a station. Fill three orders to light up the oven.", "Elige una estación. Completa tres pedidos para encender el horno.")}</p>
+          <p>${bi("Pick a station and work three shifts, from Prep Cook to Head Chef. Earn tips for clean orders and keep your streak going.", "Elige una estación y trabaja tres turnos, de ayudante a chef principal. Gana propinas con pedidos perfectos y mantén tu racha.")}</p>
         </div>
         <div class="ka-oven" data-ka-oven aria-hidden="true">
           <img src="/assets/studio/kitchen-oven.svg" width="260" height="170" alt="">

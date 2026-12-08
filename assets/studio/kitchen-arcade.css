@@ -25,7 +25,8 @@
 .ka-banner .ka-kicker { color: #f2c15b; font-weight: 700; }
 .ka-oven { position: relative; width: 100%; aspect-ratio: 26 / 17; }
 .ka-oven img { display: block; width: 100%; height: auto; }
-.ka-stations, .ka-bins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
+.ka-stations { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
+.ka-bins { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: .65rem; margin: .7rem 0; }
 .ka-stations { margin: 1rem 0; }
 .kitchen-arcade button {
   min-height: 44px;
@@ -69,6 +70,7 @@
 .ka-trays span { border: 2px solid var(--ka-teal); background: #e0f3f0; padding: .45rem .65rem; border-radius: .45rem; }
 .ka-feedback { min-height: 1.5em; font-weight: 650; }
 @media (max-width: 540px) {
+  .ka-bins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ka-banner { grid-template-columns: 1fr; }
   .ka-oven { width: min(55%, 190px); }
   .ka-stations { grid-template-columns: 1fr; }
@@ -76,6 +78,78 @@
   .ka-stations small { grid-column: 2; }
   .ka-sample { margin-inline-end: 1.5rem; }
 }
+/* ---- Game layer ---- */
+.ka-work { position: relative; overflow: hidden; }
+.ka-best { font-style: normal; font-size: .85rem; color: var(--ka-teal); }
+.kitchen-arcade button[aria-pressed="true"] .ka-best { color: #f2c15b; }
+.ka-slider output { font-size: 1.3rem; color: var(--ka-teal); }
+.ka-hud { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .8rem; }
+.ka-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .7rem; border-radius: 999px; background: #fff; border: 1px solid var(--ka-line); font-weight: 700; font-size: .95rem; }
+.ka-chip.ka-hot { background: #fff1d6; border-color: #c77700; }
+.ka-dots i { width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid var(--ka-teal); display: inline-block; }
+.ka-dots i.on { background: var(--ka-teal); }
+.ka-ticket { display: inline-block; margin: 0 0 .3rem; padding: .2rem .6rem; border: 1px dashed #8a6d3b; background: #fffaf0; font-family: ui-monospace, Menlo, monospace; font-size: .9rem; }
+.ka-tokens { display: flex; flex-wrap: wrap; gap: .55rem; margin: .7rem 0; min-height: 48px; }
+.kitchen-arcade .ka-token { font-size: 1.2rem; padding: .55rem 1rem; border: 2px solid #c77700; background: #fff7e8; touch-action: none; user-select: none; cursor: grab; }
+.kitchen-arcade .ka-token.ka-lifted { opacity: .35; }
+.ka-ghost { position: fixed; z-index: 1000; pointer-events: none; transform: translate(-50%, -60%) rotate(-4deg) scale(1.08); min-height: 44px; padding: .55rem 1rem; border: 2px solid #c77700; border-radius: .7rem; background: #fff7e8; color: #17324d; font: 700 1.2rem/1.4 inherit; box-shadow: 0 8px 20px rgb(0 0 0 / .2); }
+.kitchen-arcade .ka-bins button { min-height: 96px; background: #fdfbf6; }
+.kitchen-arcade .ka-bins button.ka-over { border-style: solid; border-color: var(--ka-teal); background: #e0f3f0; }
+.ka-shelf-items { display: flex; flex-wrap: wrap; gap: .3rem; font-weight: 600; }
+.ka-jar { padding: .1rem .45rem; border-radius: .4rem; background: #fff1d6; }
+.ka-form { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .6rem 0; }
+.ka-form label { display: inline-flex; align-items: center; gap: .2rem; font-size: 1.3rem; }
+.ka-form b { font-size: 1.3rem; }
+.ka-num { width: 3.4rem; min-height: 44px; font: inherit; font-size: 1.25rem; font-weight: 700; text-align: center; border: 2px solid var(--ka-line); border-radius: .5rem; color: var(--ka-ink); background: #fff; }
+.ka-num:focus-visible { outline: 3px solid #086575; outline-offset: 2px; }
+.ka-num[aria-invalid="true"] { border-color: #b3261e; background: #fdeceb; }
+.ka-num[aria-invalid="false"] { border-color: #1b7f3b; background: #e8f6ec; }
+.kitchen-arcade .ka-go { color: #fff; background: #c25e00; border-color: #c25e00; }
+.kitchen-arcade .ka-go:not(:disabled):hover { color: #fff; background: #17324d; }
+.ka-tiles { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.ka-x { display: inline-block; width: 12px; height: 34px; border-radius: 3px; background: #2a7f62; }
+.ka-u { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: #e0a526; }
+.ka-spill .ka-x, .ka-spill .ka-u { background: #b3261e; }
+.ka-tray { display: inline-flex; min-width: 64px; min-height: 50px; padding: .45rem; border: 2px solid var(--ka-teal); border-radius: .6rem; background: #fff; }
+.ka-tray.ka-new { animation: ka-drop .35s ease-out both; animation-delay: calc(var(--i, 0) * 70ms); }
+.ka-tray-solo { min-width: 140px; min-height: 64px; margin: .5rem 0; }
+.ka-pile { max-width: 34rem; }
+.ka-shelf-row { display: flex; flex-wrap: wrap; gap: .5rem; margin: .7rem 0; }
+.ka-stepper { display: flex; align-items: center; gap: .6rem; margin: .5rem 0; }
+.ka-stepper output { min-width: 7rem; text-align: center; font-weight: 750; font-size: 1.2rem; }
+.kitchen-arcade .ka-stepper button { width: 48px; font-size: 1.4rem; }
+.ka-left { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-weight: 700; color: #b3261e; }
+.ka-recipes { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.ka-card { margin: 0; padding: .6rem .8rem; border-radius: .7rem; background: #fff; border-left: 6px solid; display: grid; }
+.ka-card b { font-size: clamp(1.1rem, 3.6vw, 1.5rem); }
+.ka-card.ka-a, .ka-bar.ka-a .ka-bar-fill { border-color: #2a7f62; }
+.ka-card.ka-b, .ka-bar.ka-b .ka-bar-fill { border-color: #c25e00; }
+.ka-slider { display: grid; gap: .3rem; margin: .8rem 0 .4rem; font-weight: 700; }
+.ka-slider input { width: 100%; min-height: 44px; accent-color: #086575; }
+.ka-bars { display: grid; gap: .4rem; }
+.ka-bar { display: grid; grid-template-columns: 1.5rem 1fr 3rem; align-items: center; gap: .5rem; }
+.ka-bar-track { height: 22px; border-radius: 11px; background: #e7e3d8; overflow: hidden; }
+.ka-bar-fill { display: block; height: 100%; border-radius: 11px; border-right: 0 solid; transition: width .25s ease; }
+.ka-bar.ka-a .ka-bar-fill { background: #2a7f62; }
+.ka-bar.ka-b .ka-bar-fill { background: #c25e00; }
+.ka-bar-val { font-size: 1.15rem; text-align: right; }
+.ka-log { display: flex; flex-wrap: wrap; gap: .35rem; margin: .5rem 0; padding: 0; list-style: none; }
+.ka-log li { padding: .2rem .55rem; border-radius: .4rem; font-weight: 700; }
+.ka-log li.same { background: #e8f6ec; color: #1b5e2f; }
+.ka-log li.diff { background: #fdeceb; color: #8c1d18; }
+.ka-summary { text-align: center; }
+.ka-summary .ka-controls { justify-content: center; }
+.ka-big { font-size: 3rem; margin: 0; }
+.ka-shake { animation: ka-shake .35s; }
+.ka-pop { position: absolute; left: 50%; top: 55%; font-size: 1.6rem; pointer-events: none; animation: ka-pop .9s ease-out forwards; }
+@keyframes ka-pop { from { transform: translate(-50%, 0) scale(.6); opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), var(--dy)) scale(1.1); opacity: 0; } }
+@keyframes ka-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes ka-drop { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .ka-tray.ka-new, .ka-shake, .ka-pop { animation: none; }
+  .ka-bar-fill { transition: none; }
+}
+@media (max-width: 540px) { .ka-recipes { grid-template-columns: 1fr; } }
 @media print {
   .kitchen-arcade { display: none !important; }
 }
