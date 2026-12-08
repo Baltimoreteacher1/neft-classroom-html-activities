@@ -60,6 +60,8 @@ function shuffled(list, seedText, mustDiffer = true) {
   return [...list].reverse();
 }
 
+export const seededShuffle = shuffled;
+
 /** The whole word (with a plain plural / -ed / -ing ending) of `term` inside `sentence`, or null. */
 function findForm(sentence, term) {
   const re = new RegExp(`(^|[^A-Za-z'’])(${escRe(term)}(?:s|es|d|ed|ing)?)(?![A-Za-z])`, "i");

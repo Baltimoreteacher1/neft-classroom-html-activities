@@ -46,11 +46,17 @@ That is 107 new activities, about three more per set than before.
   removed, the bank equals the answers, each build sentence is a real sentence that does not start solved, the shuffle
   is deterministic, listening pages are locked). A seeded off-by-one in the generator makes it fail.
 
+## Added after the first deploy
+
+**Printable Word Lab sheet.** Every non-listening set now prints a Word Lab page (Match it with lettered meanings,
+Fill the gap with a word bank, Build it with ruled lines) from the same data as the on-screen games, and the teacher
+view shows the matching answer key. Listening sets are left out on purpose: their sentences come from the audio
+script, so a printed copy would give away the listening answers. Covered by `wordlab.test.mjs`.
+
 ## Recommended next (not done here)
 
 - **More sets per skill.** Three per band and skill is the real ceiling on how long a student can practise here.
   Growing it is authoring work that needs a person to review originality and level; the schema and gates
   (`tools/lp/data/SCHEMA.md`, G-07, G-08) are ready for it.
 - **Word Lab for the Early Language Path** (K-1): the same games with picture-only choices.
-- **A printable Word Lab sheet** in the set's print view, with its answer key in the teacher view.
 - **Word Lab in teacher playlists**, so a playlist can report "words practised" alongside sets finished.

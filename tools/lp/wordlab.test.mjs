@@ -109,3 +109,29 @@ test("the client gates the listening lab on the finished flag and never prints a
   assert.doesNotMatch(js, /Math\.random/, "shuffles must be seeded");
   assert.doesNotMatch(js, /setInterval|countdown/i, "no timers");
 });
+
+test("printed Word Lab sheet: on every set except listening, with a key that matches the games", () => {
+  for (const { s, lab } of labs) {
+    const file = path.join(ROOT, "lp/practice", s.cluster, s.domain, s.slug, "index.html");
+    const page = fs
+      .readFileSync(file, "utf8")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, "&");
+    const has = page.includes('class="print-only wl-print"');
+    assert.equal(
+      has,
+      s.domain !== "listening",
+      `${s.id}: printed sheet ${has ? "present" : "missing"}`,
+    );
+    if (!has) continue;
+    assert.match(page, /wl-key/, `${s.id}: no answer key`);
+    // every build sentence appears in the key, and every fill answer is in the printed bank
+    for (const b of lab.build)
+      assert.ok(
+        page.includes(b.text.replace(/&/g, "&amp;")) || page.includes(b.text),
+        `${s.id}: key lacks "${b.text}"`,
+      );
+    for (const w of lab.fillBank) assert.ok(page.includes(w), `${s.id}: bank word ${w}`);
+  }
+});
