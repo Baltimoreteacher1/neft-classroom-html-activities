@@ -1,0 +1,86 @@
+<Rive version="1" kind="fragment">
+<!-- One domain of one student: observed levels, and (validated only) model estimate, 80% range and target.
+     Contract: contract.json. Colours: rive/tokens.json (explorer.luau uses the same values). No text, no fonts.
+     The script reads UncertaintyVM; with no data it draws nothing, and no forecast layer unless
+     hasForecast is true AND status is validated. -->
+<Artboard defaultStateMachineId="5:1" viewModelId="2:1" viewModelInstanceId="2:9" styleId="0:5" width="480" height="240" name="Explorer" id="0:1">
+  <LayoutComponentStyle name="Explorer Style" id="0:5"/>
+  <LayoutComponent width="480" height="240" styleId="0:11" name="Plot" id="0:10">
+    <LayoutComponentStyle layoutWidthScaleType="fill" layoutHeightScaleType="fill" widthUnitsValue="auto" heightUnitsValue="auto" name="Plot Style" id="0:11"/>
+    <ScriptedLayout scriptAssetId="0:80" name="Draw" id="0:12"/>
+  </LayoutComponent>
+  <StateMachine name="Main" id="5:1">
+    <StateMachineLayer name="rest">
+      <EntryState x="0" y="0"><StateTransition stateToId="5:10"/></EntryState>
+      <AnimationState x="200" y="0" animationId="4:1" id="5:10"/>
+    </StateMachineLayer>
+  </StateMachine>
+  <LinearAnimation duration="1" name="rest" id="4:1"/>
+</Artboard>
+
+<ScriptAsset file="explorer.luau" name="explorer" id="0:80"/>
+
+<DataEnumCustom name="Domain" id="2:60">
+  <DataEnumValue key="listening" value="Listening" id="2:61"/>
+  <DataEnumValue key="reading" value="Reading" id="2:62"/>
+  <DataEnumValue key="speaking" value="Speaking" id="2:63"/>
+  <DataEnumValue key="writing" value="Writing" id="2:64"/>
+</DataEnumCustom>
+<DataEnumCustom name="Status" id="2:70">
+  <DataEnumValue key="none" value="None" id="2:73"/>
+  <DataEnumValue key="validated" value="Validated" id="2:71"/>
+  <DataEnumValue key="descriptive" value="Descriptive only" id="2:72"/>
+</DataEnumCustom>
+<DataEnumCustom name="Outcome" id="2:80">
+  <DataEnumValue key="notApplicable" value="Not applicable" id="2:84"/>
+  <DataEnumValue key="aboveTarget" value="Above target" id="2:81"/>
+  <DataEnumValue key="withinRange" value="Within range" id="2:82"/>
+  <DataEnumValue key="belowTarget" value="Below target" id="2:83"/>
+</DataEnumCustom>
+
+<ViewModel defaultInstanceId="2:49" name="Point" id="2:40">
+  <ViewModelPropertyNumber name="x" id="2:41"/>
+  <ViewModelPropertyNumber name="y" id="2:42"/>
+  <ViewModelInstance exports="true" name="Default" id="2:49">
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:41"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:42"/>
+  </ViewModelInstance>
+</ViewModel>
+
+<ViewModel defaultInstanceId="2:9" name="UncertaintyVM" id="2:1">
+  <ViewModelPropertyList name="observed" id="2:2"/>
+  <ViewModelPropertyNumber name="estimate" id="2:3"/>
+  <ViewModelPropertyNumber name="low" id="2:4"/>
+  <ViewModelPropertyNumber name="high" id="2:5"/>
+  <ViewModelPropertyNumber name="target" id="2:6"/>
+  <ViewModelPropertyNumber name="scaleMin" id="2:7"/>
+  <ViewModelPropertyNumber name="scaleMax" id="2:8"/>
+  <ViewModelPropertyBoolean name="hasTarget" id="2:10"/>
+  <ViewModelPropertyBoolean name="hasForecast" id="2:11"/>
+  <ViewModelPropertyBoolean name="showRange" id="2:12"/>
+  <ViewModelPropertyEnumCustom enumId="2:60" name="domain" id="2:13"/>
+  <ViewModelPropertyEnumCustom enumId="2:70" name="status" id="2:14"/>
+  <ViewModelPropertyEnumCustom enumId="2:80" name="outcome" id="2:15"/>
+  <ViewModelPropertyTrigger name="explain" id="2:16"/>
+  <ViewModelPropertyBoolean name="prefersReducedMotion" id="2:17"/>
+  <ViewModelPropertyBoolean name="highContrast" id="2:18"/>
+  <ViewModelInstance exports="true" name="Default" id="2:9">
+    <ViewModelInstanceList viewModelPropertyId="2:2"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:3"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:4"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:5"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:6"/>
+    <ViewModelInstanceNumber propertyValue="1" viewModelPropertyId="2:7"/>
+    <ViewModelInstanceNumber propertyValue="6" viewModelPropertyId="2:8"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="2:10"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="2:11"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="2:12"/>
+    <ViewModelInstanceEnum propertyValue="2:61" viewModelPropertyId="2:13"/>
+    <ViewModelInstanceEnum propertyValue="2:73" viewModelPropertyId="2:14"/>
+    <ViewModelInstanceEnum propertyValue="2:84" viewModelPropertyId="2:15"/>
+    <ViewModelInstanceTrigger viewModelPropertyId="2:16"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="2:17"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="2:18"/>
+  </ViewModelInstance>
+</ViewModel>
+</Rive>

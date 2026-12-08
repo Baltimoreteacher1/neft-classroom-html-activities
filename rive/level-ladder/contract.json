@@ -1,0 +1,69 @@
+{
+  "id": "level-ladder",
+  "studio": true,
+  "artboard": "Ladder",
+  "stateMachine": "Main",
+  "purpose": "At-a-glance WIDA 1-6 ladder per domain: past comparable years, current, validated estimate and range, target.",
+  "fallback": "The studio's tables and charts.",
+  "usedBy": [
+    "access-teacher/predictive/rive/ladders.js"
+  ],
+  "viewModel": {
+    "name": "LadderVM",
+    "properties": {
+      "domain": {
+        "type": "enum",
+        "values": [
+          "listening",
+          "reading",
+          "speaking",
+          "writing"
+        ]
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "validated",
+          "descriptive",
+          "none"
+        ]
+      },
+      "current": {
+        "type": "number"
+      },
+      "estimate": {
+        "type": "number"
+      },
+      "low": {
+        "type": "number"
+      },
+      "high": {
+        "type": "number"
+      },
+      "target": {
+        "type": "number"
+      },
+      "hasForecast": {
+        "type": "boolean"
+      },
+      "history": {
+        "type": "list",
+        "item": "Year",
+        "fields": {
+          "year": {
+            "type": "number"
+          },
+          "level": {
+            "type": "number"
+          }
+        }
+      },
+      "prefersReducedMotion": {
+        "type": "boolean"
+      },
+      "highContrast": {
+        "type": "boolean"
+      }
+    }
+  }
+}

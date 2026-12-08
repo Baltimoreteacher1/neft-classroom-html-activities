@@ -1,0 +1,251 @@
+<Rive version="1" kind="fragment">
+<!-- "Watch how each is drawn": the four evidence encodings, one cell each, 340x200 so the stage shows them at
+     chart size. Contract: rive/evidence-key/contract.json. The host (JS) owns `step`; this file only draws it.
+     Encodings mirror access-teacher/predictive/atlas-data.css: observed 3px solid with filled points; model 3px
+     dashed 7/5 with an open ring; range = forecastBg band, 1.5px edge, 2px hatch at 45 degrees on a 7px pitch;
+     recommendation = outlined arrow tag. No axes and no numbers: this is a legend, not data. Words are DOM text.
+     Colours: rive/tokens.json. RML draws the first sibling on top. -->
+<Artboard defaultStateMachineId="5:1" viewModelId="2:1" viewModelInstanceId="2:9" styleId="0:5" width="340" height="200" name="Key" id="0:1">
+  <LayoutComponentStyle name="Key Style" id="0:5"/>
+
+  <!-- ring around the current step's cell -->
+  <Node opacity="0" name="ring" id="1:90">
+    <Shape x="4" y="4"><Rectangle originX="0" originY="0" width="162" height="92" cornerRadiusTL="10"/><Stroke thickness="3" id="1:91"><SolidColor colorValue="FF17324D"/></Stroke></Shape>
+  </Node>
+
+  <!-- 1 observed -->
+  <Node name="observed" id="1:10">
+    <Node name="dot1" id="1:11"><Shape x="22" y="76"><Ellipse width="10" height="10"/><Fill><SolidColor colorValue="FF17324D"/></Fill><Stroke thickness="1.5"><SolidColor colorValue="FFFFFDF8"/></Stroke></Shape></Node>
+    <Node name="dot2" id="1:12"><Shape x="64" y="56"><Ellipse width="10" height="10"/><Fill><SolidColor colorValue="FF17324D"/></Fill><Stroke thickness="1.5"><SolidColor colorValue="FFFFFDF8"/></Stroke></Shape></Node>
+    <Node name="dot3" id="1:13"><Shape x="106" y="64"><Ellipse width="10" height="10"/><Fill><SolidColor colorValue="FF17324D"/></Fill><Stroke thickness="1.5"><SolidColor colorValue="FFFFFDF8"/></Stroke></Shape></Node>
+    <Node name="dot4" id="1:14"><Shape x="148" y="42"><Ellipse width="10" height="10"/><Fill><SolidColor colorValue="FF17324D"/></Fill><Stroke thickness="1.5"><SolidColor colorValue="FFFFFDF8"/></Stroke></Shape></Node>
+    <Shape><PointsPath><StraightVertex x="22" y="76"/><StraightVertex x="64" y="56"/><StraightVertex x="106" y="64"/><StraightVertex x="148" y="42"/></PointsPath><Stroke thickness="3" cap="round" join="round" id="1:15"><SolidColor colorValue="FF17324D"/><TrimPath start="0" end="1" modeValue="sequential" id="1:16"/></Stroke></Shape>
+  </Node>
+
+  <!-- 2 model estimate -->
+  <Node x="170" name="model" id="1:20">
+    <Node x="85" y="60" name="marker" id="1:21"><Shape><Ellipse width="12" height="12"/><Fill><SolidColor colorValue="FFFFFDF8"/></Fill><Stroke thickness="3" id="1:22"><SolidColor colorValue="FF0D7A80"/></Stroke></Shape></Node>
+    <Shape><PointsPath><StraightVertex x="20" y="60"/><StraightVertex x="150" y="60"/></PointsPath><Stroke thickness="3" cap="round" id="1:23"><SolidColor colorValue="FF0D7A80"/><TrimPath start="0" end="1" modeValue="sequential" id="1:24"/><DashPath><Dash length="7"/><Dash length="5"/></DashPath></Stroke></Shape>
+  </Node>
+
+  <!-- 3 forecast range: hatch lines x+y=c, 9.9 apart on the axis = 7 apart perpendicular; revealed by the clip -->
+  <Node y="100" name="forecast" id="1:30">
+    <Shape x="20" y="32"><Rectangle originX="0" originY="0" width="130" height="52" cornerRadiusTL="2"/><Stroke thickness="1.5" id="1:31"><SolidColor colorValue="FFB8791A"/></Stroke></Shape>
+    <Shape name="hatch">
+      <PointsPath><StraightVertex x="-26" y="84"/><StraightVertex x="26" y="32"/></PointsPath>
+      <PointsPath><StraightVertex x="-16.1" y="84"/><StraightVertex x="35.9" y="32"/></PointsPath>
+      <PointsPath><StraightVertex x="-6.2" y="84"/><StraightVertex x="45.8" y="32"/></PointsPath>
+      <PointsPath><StraightVertex x="3.7" y="84"/><StraightVertex x="55.7" y="32"/></PointsPath>
+      <PointsPath><StraightVertex x="13.6" y="84"/><StraightVertex x="65.6" y="32"/></PointsPath>
+      <PointsPath><StraightVertex x="23.5" y="84"/><StraightVertex x="75.5" y="32"/></PointsPath>
+      <PointsPath><StraightVertex x="33.4" y="84"/><StraightVertex x="85.4" y="32"/></PointsPath>
+      <PointsPath><StraightVertex x="43.3" y="84"/><StraightVertex x="95.3" y="32"/></PointsPath>
+      <PointsPath><StraightVertex x="53.2" y="84"/><StraightVertex x="105.2" y="32"/></PointsPath>
+      <PointsPath><StraightVertex x="63.1" y="84"/><StraightVertex x="115.1" y="32"/></PointsPath>
+      <PointsPath><StraightVertex x="73" y="84"/><StraightVertex x="125" y="32"/></PointsPath>
+      <PointsPath><StraightVertex x="82.9" y="84"/><StraightVertex x="134.9" y="32"/></PointsPath>
+      <PointsPath><StraightVertex x="92.8" y="84"/><StraightVertex x="144.8" y="32"/></PointsPath>
+      <PointsPath><StraightVertex x="102.7" y="84"/><StraightVertex x="154.7" y="32"/></PointsPath>
+      <PointsPath><StraightVertex x="112.6" y="84"/><StraightVertex x="164.6" y="32"/></PointsPath>
+      <PointsPath><StraightVertex x="122.5" y="84"/><StraightVertex x="174.5" y="32"/></PointsPath>
+      <PointsPath><StraightVertex x="132.4" y="84"/><StraightVertex x="184.4" y="32"/></PointsPath>
+      <PointsPath><StraightVertex x="142.3" y="84"/><StraightVertex x="194.3" y="32"/></PointsPath>
+      <Stroke thickness="2" id="1:32"><SolidColor colorValue="FFB8791A"/></Stroke>
+      <ClippingShape sourceId="1:33"/>
+    </Shape>
+    <Shape x="20" y="32"><Rectangle originX="0" originY="0" width="130" height="52" cornerRadiusTL="2"/><Fill><SolidColor colorValue="FFFDF1D3"/></Fill></Shape>
+    <Shape x="20" y="32" name="reveal" id="1:33"><Rectangle originX="0" originY="0" width="130" height="52" id="1:34"/></Shape>
+  </Node>
+
+  <!-- 4 recommendation -->
+  <Node x="170" y="100" name="recommendation" id="1:40">
+    <Node name="tag" id="1:41">
+      <Shape x="85" y="58"><PointsPath><StraightVertex x="-22" y="0"/><StraightVertex x="22" y="0"/></PointsPath><PointsPath><StraightVertex x="10" y="-12"/><StraightVertex x="22" y="0"/><StraightVertex x="10" y="12"/></PointsPath><Stroke thickness="2" cap="round" join="round" id="1:42"><SolidColor colorValue="FF17324D"/></Stroke></Shape>
+      <Shape x="85" y="58"><Rectangle width="112" height="44" cornerRadiusTL="3"/><Stroke thickness="1.5" id="1:43"><SolidColor colorValue="FF17324D"/></Stroke></Shape>
+    </Node>
+  </Node>
+
+  <!-- cells -->
+  <Shape x="4" y="4"><Rectangle originX="0" originY="0" width="162" height="92" cornerRadiusTL="10"/><Stroke thickness="1.5"><SolidColor colorValue="FFE5DBC6" id="1:51"/></Stroke><Fill><SolidColor colorValue="FFFFFDF8"/></Fill></Shape>
+  <Shape x="174" y="4"><Rectangle originX="0" originY="0" width="162" height="92" cornerRadiusTL="10"/><Stroke thickness="1.5"><SolidColor colorValue="FFE5DBC6" id="1:52"/></Stroke><Fill><SolidColor colorValue="FFFFFDF8"/></Fill></Shape>
+  <Shape x="4" y="104"><Rectangle originX="0" originY="0" width="162" height="92" cornerRadiusTL="10"/><Stroke thickness="1.5"><SolidColor colorValue="FFE5DBC6" id="1:53"/></Stroke><Fill><SolidColor colorValue="FFFFFDF8"/></Fill></Shape>
+  <Shape x="174" y="104"><Rectangle originX="0" originY="0" width="162" height="92" cornerRadiusTL="10"/><Stroke thickness="1.5"><SolidColor colorValue="FFE5DBC6" id="1:54"/></Stroke><Fill><SolidColor colorValue="FFFFFDF8"/></Fill></Shape>
+
+  <StateMachine name="Main" id="5:1">
+    <StateMachineLayer name="observed">
+      <AnyState x="0" y="-120"><StateTransition stateToId="5:10"><TransitionViewModelCondition opValue="lessThan"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="2:1-2:2" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="1"/></TransitionViewModelCondition></StateTransition></AnyState>
+      <EntryState x="0" y="0"><StateTransition stateToId="5:10"/></EntryState>
+      <AnimationState x="200" y="0" animationId="4:10" id="5:10">
+        <StateTransition stateToId="5:12"><TransitionViewModelCondition opValue="greaterThanOrEqual"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="2:1-2:2" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="1"/></TransitionViewModelCondition><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:12" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition>
+        <StateTransition stateToId="5:11"><TransitionViewModelCondition opValue="greaterThanOrEqual"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="2:1-2:2" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="1"/></TransitionViewModelCondition></StateTransition>
+      </AnimationState>
+      <AnimationState x="400" y="0" animationId="4:11" id="5:11"><StateTransition stateToId="5:10"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="2:1-2:5" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition></AnimationState>
+      <AnimationState x="400" y="100" animationId="4:12" id="5:12"><StateTransition stateToId="5:10"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="2:1-2:5" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition></AnimationState>
+    </StateMachineLayer>
+    <StateMachineLayer name="model">
+      <AnyState x="0" y="-120"><StateTransition stateToId="5:20"><TransitionViewModelCondition opValue="lessThan"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="2:1-2:2" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="2"/></TransitionViewModelCondition></StateTransition></AnyState>
+      <EntryState x="0" y="0"><StateTransition stateToId="5:20"/></EntryState>
+      <AnimationState x="200" y="0" animationId="4:20" id="5:20">
+        <StateTransition stateToId="5:22"><TransitionViewModelCondition opValue="greaterThanOrEqual"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="2:1-2:2" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="2"/></TransitionViewModelCondition><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:12" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition>
+        <StateTransition stateToId="5:21"><TransitionViewModelCondition opValue="greaterThanOrEqual"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="2:1-2:2" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="2"/></TransitionViewModelCondition></StateTransition>
+      </AnimationState>
+      <AnimationState x="400" y="0" animationId="4:21" id="5:21"><StateTransition stateToId="5:20"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="2:1-2:5" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition></AnimationState>
+      <AnimationState x="400" y="100" animationId="4:22" id="5:22"><StateTransition stateToId="5:20"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="2:1-2:5" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition></AnimationState>
+    </StateMachineLayer>
+    <StateMachineLayer name="forecast">
+      <AnyState x="0" y="-120"><StateTransition stateToId="5:30"><TransitionViewModelCondition opValue="lessThan"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="2:1-2:2" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="3"/></TransitionViewModelCondition></StateTransition></AnyState>
+      <EntryState x="0" y="0"><StateTransition stateToId="5:30"/></EntryState>
+      <AnimationState x="200" y="0" animationId="4:30" id="5:30">
+        <StateTransition stateToId="5:32"><TransitionViewModelCondition opValue="greaterThanOrEqual"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="2:1-2:2" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="3"/></TransitionViewModelCondition><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:12" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition>
+        <StateTransition stateToId="5:31"><TransitionViewModelCondition opValue="greaterThanOrEqual"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="2:1-2:2" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="3"/></TransitionViewModelCondition></StateTransition>
+      </AnimationState>
+      <AnimationState x="400" y="0" animationId="4:31" id="5:31"><StateTransition stateToId="5:30"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="2:1-2:5" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition></AnimationState>
+      <AnimationState x="400" y="100" animationId="4:32" id="5:32"><StateTransition stateToId="5:30"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="2:1-2:5" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition></AnimationState>
+    </StateMachineLayer>
+    <StateMachineLayer name="recommendation">
+      <AnyState x="0" y="-120"><StateTransition stateToId="5:40"><TransitionViewModelCondition opValue="lessThan"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="2:1-2:2" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="4"/></TransitionViewModelCondition></StateTransition></AnyState>
+      <EntryState x="0" y="0"><StateTransition stateToId="5:40"/></EntryState>
+      <AnimationState x="200" y="0" animationId="4:40" id="5:40">
+        <StateTransition stateToId="5:42"><TransitionViewModelCondition opValue="greaterThanOrEqual"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="2:1-2:2" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="4"/></TransitionViewModelCondition><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:12" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition>
+        <StateTransition stateToId="5:41"><TransitionViewModelCondition opValue="greaterThanOrEqual"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="2:1-2:2" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="4"/></TransitionViewModelCondition></StateTransition>
+      </AnimationState>
+      <AnimationState x="400" y="0" animationId="4:41" id="5:41"><StateTransition stateToId="5:40"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="2:1-2:5" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition></AnimationState>
+      <AnimationState x="400" y="100" animationId="4:42" id="5:42"><StateTransition stateToId="5:40"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="2:1-2:5" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition></AnimationState>
+    </StateMachineLayer>
+    <!-- the ring marks the current cell while the walk-through is open (playing) -->
+    <StateMachineLayer name="ring">
+      <AnyState x="0" y="-120">
+        <StateTransition stateToId="5:50"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:6" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="false"/></TransitionViewModelCondition></StateTransition>
+        <StateTransition stateToId="5:50"><TransitionViewModelCondition opValue="lessThan"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="2:1-2:2" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="1"/></TransitionViewModelCondition></StateTransition>
+        <StateTransition stateToId="5:51"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="2:1-2:2" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="1"/></TransitionViewModelCondition><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:6" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition>
+        <StateTransition stateToId="5:52"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="2:1-2:2" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="2"/></TransitionViewModelCondition><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:6" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition>
+        <StateTransition stateToId="5:53"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="2:1-2:2" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="3"/></TransitionViewModelCondition><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:6" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition>
+        <StateTransition stateToId="5:54"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="2:1-2:2" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator><TransitionValueNumberComparator value="4"/></TransitionViewModelCondition><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:6" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition>
+      </AnyState>
+      <EntryState x="0" y="0"><StateTransition stateToId="5:50"/></EntryState>
+      <AnimationState x="200" y="0" animationId="4:50" id="5:50"/>
+      <AnimationState x="200" y="100" animationId="4:51" id="5:51"/>
+      <AnimationState x="200" y="200" animationId="4:52" id="5:52"/>
+      <AnimationState x="200" y="300" animationId="4:53" id="5:53"/>
+      <AnimationState x="200" y="400" animationId="4:54" id="5:54"/>
+    </StateMachineLayer>
+    <StateMachineLayer name="contrast">
+      <AnyState x="0" y="-120">
+        <StateTransition stateToId="5:61"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:13" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition>
+        <StateTransition stateToId="5:60"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:13" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="false"/></TransitionViewModelCondition></StateTransition>
+      </AnyState>
+      <EntryState x="0" y="0"><StateTransition stateToId="5:60"/></EntryState>
+      <AnimationState x="200" y="0" animationId="4:60" id="5:60"/>
+      <AnimationState x="200" y="100" animationId="4:61" id="5:61"/>
+    </StateMachineLayer>
+  </StateMachine>
+
+  <!-- Each cell: hidden, draw once, or (reduced motion) the finished drawing with no travel. -->
+  <LinearAnimation duration="1" name="observedHidden" id="4:10"><KeyedObject objectId="1:10"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject></LinearAnimation>
+  <LinearAnimation duration="48" name="observedDraw" id="4:11">
+    <KeyedObject objectId="1:10"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:16"><KeyedProperty property="end"><KeyFrameDouble value="0" frame="0" interpolationType="linear"/><KeyFrameDouble value="1" frame="42"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:11"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:12"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/><KeyFrameDouble value="1" frame="15"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:13"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/><KeyFrameDouble value="1" frame="28"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:14"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/><KeyFrameDouble value="1" frame="42"/></KeyedProperty></KeyedObject>
+  </LinearAnimation>
+  <LinearAnimation duration="1" name="observedStill" id="4:12">
+    <KeyedObject objectId="1:10"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:16"><KeyedProperty property="end"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:11"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:12"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:13"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:14"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+  </LinearAnimation>
+  <LinearAnimation duration="1" name="modelHidden" id="4:20"><KeyedObject objectId="1:20"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject></LinearAnimation>
+  <LinearAnimation duration="48" name="modelDraw" id="4:21">
+    <KeyedObject objectId="1:20"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:24"><KeyedProperty property="end"><KeyFrameDouble value="0" frame="0" interpolationType="linear"/><KeyFrameDouble value="1" frame="36"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:21"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/><KeyFrameDouble value="0" frame="34" interpolationType="linear"/><KeyFrameDouble value="1" frame="48"/></KeyedProperty></KeyedObject>
+  </LinearAnimation>
+  <LinearAnimation duration="1" name="modelStill" id="4:22">
+    <KeyedObject objectId="1:20"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:24"><KeyedProperty property="end"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:21"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+  </LinearAnimation>
+  <LinearAnimation duration="1" name="forecastHidden" id="4:30"><KeyedObject objectId="1:30"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject></LinearAnimation>
+  <LinearAnimation duration="48" name="forecastDraw" id="4:31">
+    <KeyedObject objectId="1:30"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:34"><KeyedProperty property="width"><KeyFrameDouble value="0" frame="0" interpolationType="linear"/><KeyFrameDouble value="130" frame="48"/></KeyedProperty></KeyedObject>
+  </LinearAnimation>
+  <LinearAnimation duration="1" name="forecastStill" id="4:32">
+    <KeyedObject objectId="1:30"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:34"><KeyedProperty property="width"><KeyFrameDouble value="130" frame="0"/></KeyedProperty></KeyedObject>
+  </LinearAnimation>
+  <LinearAnimation duration="1" name="recHidden" id="4:40"><KeyedObject objectId="1:40"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject></LinearAnimation>
+  <LinearAnimation duration="30" name="recDraw" id="4:41">
+    <KeyedObject objectId="1:40"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="linear"/><KeyFrameDouble value="1" frame="30"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:41"><KeyedProperty property="x"><KeyFrameDouble value="-14" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0" y1="0" x2="0.4" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0" frame="30"/></KeyedProperty></KeyedObject>
+  </LinearAnimation>
+  <LinearAnimation duration="1" name="recStill" id="4:42">
+    <KeyedObject objectId="1:40"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:41"><KeyedProperty property="x"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+  </LinearAnimation>
+  <LinearAnimation duration="1" name="ringOff" id="4:50"><KeyedObject objectId="1:90"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject></LinearAnimation>
+  <LinearAnimation duration="1" name="ring1" id="4:51"><KeyedObject objectId="1:90"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty><KeyedProperty property="x"><KeyFrameDouble value="0" frame="0"/></KeyedProperty><KeyedProperty property="y"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject></LinearAnimation>
+  <LinearAnimation duration="1" name="ring2" id="4:52"><KeyedObject objectId="1:90"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty><KeyedProperty property="x"><KeyFrameDouble value="170" frame="0"/></KeyedProperty><KeyedProperty property="y"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject></LinearAnimation>
+  <LinearAnimation duration="1" name="ring3" id="4:53"><KeyedObject objectId="1:90"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty><KeyedProperty property="x"><KeyFrameDouble value="0" frame="0"/></KeyedProperty><KeyedProperty property="y"><KeyFrameDouble value="100" frame="0"/></KeyedProperty></KeyedObject></LinearAnimation>
+  <LinearAnimation duration="1" name="ring4" id="4:54"><KeyedObject objectId="1:90"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty><KeyedProperty property="x"><KeyFrameDouble value="170" frame="0"/></KeyedProperty><KeyedProperty property="y"><KeyFrameDouble value="100" frame="0"/></KeyedProperty></KeyedObject></LinearAnimation>
+  <LinearAnimation duration="1" name="lines" id="4:60">
+    <KeyedObject objectId="1:15"><KeyedProperty property="thickness"><KeyFrameDouble value="3" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:23"><KeyedProperty property="thickness"><KeyFrameDouble value="3" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:22"><KeyedProperty property="thickness"><KeyFrameDouble value="3" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:31"><KeyedProperty property="thickness"><KeyFrameDouble value="1.5" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:32"><KeyedProperty property="thickness"><KeyFrameDouble value="2" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:42"><KeyedProperty property="thickness"><KeyFrameDouble value="2" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:43"><KeyedProperty property="thickness"><KeyFrameDouble value="1.5" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:51"><KeyedProperty property="colorValue"><KeyFrameColor value="FFE5DBC6" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:52"><KeyedProperty property="colorValue"><KeyFrameColor value="FFE5DBC6" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:53"><KeyedProperty property="colorValue"><KeyFrameColor value="FFE5DBC6" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:54"><KeyedProperty property="colorValue"><KeyFrameColor value="FFE5DBC6" frame="0"/></KeyedProperty></KeyedObject>
+  </LinearAnimation>
+  <LinearAnimation duration="1" name="linesStrong" id="4:61">
+    <KeyedObject objectId="1:15"><KeyedProperty property="thickness"><KeyFrameDouble value="4.5" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:23"><KeyedProperty property="thickness"><KeyFrameDouble value="4.5" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:22"><KeyedProperty property="thickness"><KeyFrameDouble value="4.5" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:31"><KeyedProperty property="thickness"><KeyFrameDouble value="3" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:32"><KeyedProperty property="thickness"><KeyFrameDouble value="3" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:42"><KeyedProperty property="thickness"><KeyFrameDouble value="3.5" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:43"><KeyedProperty property="thickness"><KeyFrameDouble value="3" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:51"><KeyedProperty property="colorValue"><KeyFrameColor value="FF4F5B6C" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:52"><KeyedProperty property="colorValue"><KeyFrameColor value="FF4F5B6C" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:53"><KeyedProperty property="colorValue"><KeyFrameColor value="FF4F5B6C" frame="0"/></KeyedProperty></KeyedObject>
+    <KeyedObject objectId="1:54"><KeyedProperty property="colorValue"><KeyFrameColor value="FF4F5B6C" frame="0"/></KeyedProperty></KeyedObject>
+  </LinearAnimation>
+</Artboard>
+
+<ViewModel defaultInstanceId="2:9" name="KeyVM" id="2:1">
+  <ViewModelPropertyNumber name="step" id="2:2"/>
+  <ViewModelPropertyTrigger name="next" id="2:3"/>
+  <ViewModelPropertyTrigger name="prev" id="2:4"/>
+  <ViewModelPropertyTrigger name="replay" id="2:5"/>
+  <ViewModelPropertyBoolean name="playing" id="2:6"/>
+  <ViewModelPropertyString name="label1" id="2:7"/>
+  <ViewModelPropertyString name="label2" id="2:8"/>
+  <ViewModelPropertyString name="label3" id="2:14"/>
+  <ViewModelPropertyString name="label4" id="2:10"/>
+  <ViewModelPropertyString name="caption" id="2:11"/>
+  <ViewModelPropertyBoolean name="prefersReducedMotion" id="2:12"/>
+  <ViewModelPropertyBoolean name="highContrast" id="2:13"/>
+  <ViewModelInstance exports="true" name="Default" id="2:9">
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:2"/>
+    <ViewModelInstanceTrigger viewModelPropertyId="2:3"/>
+    <ViewModelInstanceTrigger viewModelPropertyId="2:4"/>
+    <ViewModelInstanceTrigger viewModelPropertyId="2:5"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="2:6"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="2:7"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="2:8"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="2:14"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="2:10"/>
+    <ViewModelInstanceString propertyValue="" viewModelPropertyId="2:11"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="2:12"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="2:13"/>
+  </ViewModelInstance>
+</ViewModel>
+</Rive>

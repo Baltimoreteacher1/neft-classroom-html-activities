@@ -68,6 +68,12 @@ function point({ x, y, label, kind, r = 5.5 }) {
   );
 }
 
+/** True when point `p` must start a new line: first point, across the scale reset, or a cut-score version change. */
+export const startsNewLine = (prev, p) =>
+  !prev ||
+  (prev.year < SCALE_RESET_YEAR) !== (p.year < SCALE_RESET_YEAR) ||
+  Boolean(prev.lv && p.lv && prev.lv !== p.lv);
+
 /**
  * Longitudinal chart for one series. `years` are the x categories (oldest first). `points` [{year, level}];
  * `forecast` { year, expected, lo, hi } only when validated; `target` a level; `markers` [{year, count}].
@@ -198,9 +204,7 @@ export function growthChart({
   // A new subpath starts at the scale reset and wherever the cut-score version changes: never one line across eras.
   const path = points
     .map((p, i) => {
-      const prev = points[i - 1];
-      const brk = !prev || (prev.year < SCALE_RESET_YEAR) !== (p.year < SCALE_RESET_YEAR) || (prev.lv && p.lv && prev.lv !== p.lv);
-      return `${brk ? "M" : "L"}${xOf(p.year)},${yOf(p.level)}`;
+      return `${startsNewLine(points[i - 1], p) ? "M" : "L"}${xOf(p.year)},${yOf(p.level)}`;
     })
     .join(" ");
   if (points.length > 1) svg.append(s("path", { d: path, class: "pi-observed-line" }));

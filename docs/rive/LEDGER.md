@@ -107,3 +107,10 @@ unchanged apart from the Future Language wrapper span and the Axiom status strip
 ## Luma practice rail
 
 `luma-practice` is a paid-workspace export with no watermark. The progress value comes from the current practice step in `lp/assets/luma/practice-loop.js`. The numbered order and current step remain in HTML. Site reduced motion, low-data mode and Rive load failure keep the HTML rail. The rail uses the existing front-layer WebAssembly policy and self-hosted runtime.
+
+## WIDA Data Studio (2026-12-08)
+
+Six studio graphics on thelanguagepage.com `/access-teacher/predictive/`: `states`, `hero-board`,
+`uncertainty-explorer`, `evidence-key`, `level-ladder`, `import-dropzone`. They use the full canvas runtime and
+their own bridge and gate (`npm run verify:rive-studio`). Decisions, measurements, what was not built and what
+was not verified (screen reader, Safari, Firefox, touch, a real Chromebook): [../rive-plan.md](../rive-plan.md).

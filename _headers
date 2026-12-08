@@ -157,3 +157,14 @@ https://:version.:project.pages.dev/*
 /math/fluency-lab/manifest.json
   Cache-Control: public, max-age=0, must-revalidate
   Content-Type: application/manifest+json; charset=utf-8
+
+# WIDA Data Studio Rive runtime and graphics: the runtime folder carries its exact version and every studio
+# .riv carries a content hash, so a URL's bytes never change. `! Cache-Control` detaches the /assets/* rule
+# above first, so exactly one value is sent (see the rule for editors at the top).
+/assets/vendor/rive-canvas-2.58.0/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/rive/studio/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

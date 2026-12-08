@@ -95,3 +95,24 @@ assert.ok(rt.length > 400000, "vendored runtime is the full file, not a stub");
 console.log(
   `rive-assets.test: ${broken.length} broken contracts caught, ${ids.length} real projects consistent`,
 );
+
+// WIDA Data Studio contracts: list item view models and fields are checked, and the shared budget can fail.
+{
+  const { studioBudgetProblems, STUDIO_FAIL_BYTES } = await import("../scripts/rive/build-rive.mjs");
+  const rml = `<Artboard name="A"/><StateMachine name="Main"/><ViewModel name="Row"/><ViewModelPropertyList name="rows"/><ViewModelPropertyNumber name="x"/>`;
+  const list = (item, fields) => ({
+    id: "s",
+    artboard: "A",
+    stateMachine: "Main",
+    purpose: "p",
+    fallback: "f",
+    usedBy: ["package.json"],
+    viewModel: { properties: { rows: { type: "list", item, fields } } },
+  });
+  assert.deepEqual(contractProblems("s", list("Row", { x: { type: "number" } }), rml), [], "a sound list contract passes");
+  assert.equal(contractProblems("s", list("Nope", { x: { type: "number" } }), rml).length, 1, "a missing item view model fails");
+  assert.equal(contractProblems("s", list("Row", { y: { type: "number" } }), rml).length, 1, "a missing field fails");
+  assert.equal(studioBudgetProblems({ a: { studio: true, bytes: STUDIO_FAIL_BYTES + 1 } }).length, 1, "an over-budget studio fails");
+  assert.equal(studioBudgetProblems({ a: { bytes: STUDIO_FAIL_BYTES + 1 } }).length, 0, "other assets are not counted");
+  console.log("rive-assets.test: studio list and budget rules proven");
+}

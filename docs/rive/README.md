@@ -125,3 +125,8 @@ leaves the DOM (`cleanup()`).
 Gotchas met so far: thelanguagepage.com's front-door CSP (`functions/_lib/lp-front.js`) must keep `'wasm-unsafe-eval'` or the runtime cannot compile (`verify:rive-browser` journey 8 serves `/lp/` with it); production serves `/lessons/<id>/homework` without `.html`, so a host must not match on the file extension; CLI `--data` takes colours as `FFRRGGBB` (the adapter takes `#rrggbb`); a host inside a flex
 column needs an explicit width or it collapses; SVG draw order is reversed by `rive svg` (last SVG sibling =
 first RML child = on top) so put hands that must cover a face later in the SVG.
+
+## Tools that need the full runtime
+
+The WIDA Data Studio graphics use `@rive-app/canvas`, hashed `.riv` files and their own bridge and gate. See
+[../rive-pipeline.md](../rive-pipeline.md).

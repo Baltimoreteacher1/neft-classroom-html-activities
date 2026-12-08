@@ -1,0 +1,69 @@
+<Rive version="1" kind="fragment">
+<!-- WIDA 1-6 ladder for one domain: past years (gap at a report-version boundary), current level, target, and
+     (validated only) model estimate with its 80% range. Contract: contract.json. Colours: rive/tokens.json
+     (ladder.luau uses the same values). No text, no fonts. -->
+<Artboard defaultStateMachineId="5:1" viewModelId="2:1" viewModelInstanceId="2:30" styleId="0:5" width="180" height="150" name="Ladder" id="0:1">
+  <LayoutComponentStyle name="Ladder Style" id="0:5"/>
+  <LayoutComponent width="180" height="150" styleId="0:11" name="Plot" id="0:10">
+    <LayoutComponentStyle layoutWidthScaleType="fill" layoutHeightScaleType="fill" widthUnitsValue="auto" heightUnitsValue="auto" name="Plot Style" id="0:11"/>
+    <ScriptedLayout scriptAssetId="0:80" name="Draw" id="0:12"/>
+  </LayoutComponent>
+  <StateMachine name="Main" id="5:1">
+    <StateMachineLayer name="rest">
+      <EntryState x="0" y="0"><StateTransition stateToId="5:10"/></EntryState>
+      <AnimationState x="200" y="0" animationId="4:1" id="5:10"/>
+    </StateMachineLayer>
+  </StateMachine>
+  <LinearAnimation duration="1" name="rest" id="4:1"/>
+</Artboard>
+
+<ScriptAsset file="ladder.luau" name="ladder" id="0:80"/>
+
+<DataEnumCustom name="Domain" id="2:60">
+  <DataEnumValue key="listening" value="Listening" id="2:61"/>
+  <DataEnumValue key="reading" value="Reading" id="2:62"/>
+  <DataEnumValue key="speaking" value="Speaking" id="2:63"/>
+  <DataEnumValue key="writing" value="Writing" id="2:64"/>
+</DataEnumCustom>
+<DataEnumCustom name="Status" id="2:70">
+  <DataEnumValue key="none" value="None" id="2:73"/>
+  <DataEnumValue key="validated" value="Validated" id="2:71"/>
+  <DataEnumValue key="descriptive" value="Descriptive only" id="2:72"/>
+</DataEnumCustom>
+
+<ViewModel defaultInstanceId="2:49" name="Year" id="2:40">
+  <ViewModelPropertyNumber name="year" id="2:41"/>
+  <ViewModelPropertyNumber name="level" id="2:42"/>
+  <ViewModelInstance exports="true" name="Default" id="2:49">
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:41"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:42"/>
+  </ViewModelInstance>
+</ViewModel>
+
+<ViewModel defaultInstanceId="2:30" name="LadderVM" id="2:1">
+  <ViewModelPropertyEnumCustom enumId="2:60" name="domain" id="2:2"/>
+  <ViewModelPropertyEnumCustom enumId="2:70" name="status" id="2:3"/>
+  <ViewModelPropertyNumber name="current" id="2:4"/>
+  <ViewModelPropertyNumber name="estimate" id="2:5"/>
+  <ViewModelPropertyNumber name="low" id="2:6"/>
+  <ViewModelPropertyNumber name="high" id="2:7"/>
+  <ViewModelPropertyNumber name="target" id="2:8"/>
+  <ViewModelPropertyBoolean name="hasForecast" id="2:9"/>
+  <ViewModelPropertyList name="history" id="2:10"/>
+  <ViewModelPropertyBoolean name="prefersReducedMotion" id="2:11"/>
+  <ViewModelPropertyBoolean name="highContrast" id="2:12"/>
+  <ViewModelInstance exports="true" name="Default" id="2:30">
+    <ViewModelInstanceEnum propertyValue="2:61" viewModelPropertyId="2:2"/>
+    <ViewModelInstanceEnum propertyValue="2:73" viewModelPropertyId="2:3"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:4"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:5"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:6"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:7"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:8"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="2:9"/>
+    <ViewModelInstanceList viewModelPropertyId="2:10"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="2:11"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="2:12"/>
+  </ViewModelInstance>
+</ViewModel>
+</Rive>

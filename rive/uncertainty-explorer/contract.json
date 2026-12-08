@@ -1,0 +1,90 @@
+{
+  "id": "uncertainty-explorer",
+  "studio": true,
+  "artboard": "Explorer",
+  "stateMachine": "Main",
+  "purpose": "Teaching view of one domain: observed, model estimate, 80% range and a movable target, only when validated.",
+  "fallback": "The studio's SVG growth chart and its data table.",
+  "usedBy": [
+    "access-teacher/predictive/rive/uncertainty.js"
+  ],
+  "viewModel": {
+    "name": "UncertaintyVM",
+    "properties": {
+      "observed": {
+        "type": "list",
+        "item": "Point",
+        "fields": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        }
+      },
+      "estimate": {
+        "type": "number"
+      },
+      "low": {
+        "type": "number"
+      },
+      "high": {
+        "type": "number"
+      },
+      "target": {
+        "type": "number"
+      },
+      "scaleMin": {
+        "type": "number"
+      },
+      "scaleMax": {
+        "type": "number"
+      },
+      "hasTarget": {
+        "type": "boolean"
+      },
+      "hasForecast": {
+        "type": "boolean"
+      },
+      "showRange": {
+        "type": "boolean"
+      },
+      "domain": {
+        "type": "enum",
+        "values": [
+          "listening",
+          "reading",
+          "speaking",
+          "writing"
+        ]
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "validated",
+          "descriptive",
+          "none"
+        ]
+      },
+      "outcome": {
+        "type": "enum",
+        "values": [
+          "aboveTarget",
+          "withinRange",
+          "belowTarget",
+          "notApplicable"
+        ]
+      },
+      "explain": {
+        "type": "trigger"
+      },
+      "prefersReducedMotion": {
+        "type": "boolean"
+      },
+      "highContrast": {
+        "type": "boolean"
+      }
+    }
+  }
+}
