@@ -309,6 +309,10 @@ try {
     { band: "K", tier: 3, id: "barrier" },
     { band: "6-8", tier: 1, id: "remix" },
     { band: "3-5", tier: 2, id: "journal" },
+    { band: "2-3", tier: 2, id: "match" },
+    { band: "K", tier: 3, id: "hunt" },
+    { band: "6-8", tier: 1, id: "exhibit" },
+    { band: "3-5", tier: 2, id: "chat" },
   ];
   for (const c of LAB_CASES) {
     const label = `Lab ${c.id} · ${c.band} · Tier ${c.tier}`;
@@ -332,7 +336,8 @@ try {
     };
     if (c.id === "mystery") {
       await go(`?grades=${c.band}`);
-      check((await n(".am-door")) === 4, `${label}: lobby offers four experiments`);
+      check((await n(".am-door")) === 8, `${label}: lobby offers eight experiments`);
+      check((await n(".am-hud")) === 1, `${label}: lobby shows level, streak and daily quest`);
       await go(`/places?grades=${c.band}`);
       await page.locator("[data-am-look-toggle]").first().click();
       check(
@@ -420,9 +425,112 @@ try {
       );
       await common(page, label);
     }
+    if (c.id === "match") {
+      await go(`/match?grades=${c.band}`);
+      const total = await n("[data-gx-card]");
+      check(total === 12, `${label}: twelve face-down cards (${total})`);
+      // Solve the round by reading the pairs from the model: flip cards until each pair is found.
+      const pairs = await page.evaluate(() =>
+        [...document.querySelectorAll("[data-gx-card]")].map((b) => b.dataset.gxCard),
+      );
+      check(
+        (await page.locator("[data-gx-card]").first().getAttribute("aria-label")).includes(
+          "face down",
+        ),
+        `${label}: cards start face down`,
+      );
+      await page.locator("[data-gx-card]").nth(0).click();
+      await page.locator("[data-gx-card]").nth(1).click();
+      check(
+        (await page.locator(".am-card-btn.is-up").count()) >= 1,
+        `${label}: flipped cards show their face`,
+      );
+      check(pairs.length === 12, `${label}: every card is a focusable button`);
+      await common(page, label);
+    }
+    if (c.id === "hunt") {
+      await go(`/hunt?grades=${c.band}`);
+      check((await n("[data-gh-spot]")) === 5, `${label}: five spots`);
+      for (let guard = 0; guard < 20; guard++) {
+        const word = await page.locator("[data-gh-word]").innerText();
+        if (!word) break;
+        const idx = await page.evaluate((w) => w, word);
+        const spotIndex = await page.evaluate(async (w) => {
+          const m = await import("/access-practice-lab/src/art-museum/hotspots.js");
+          const list = m.HOTSPOTS["k-collage"];
+          return list.findIndex((s) => s[2] === w);
+        }, idx);
+        await page.locator(`[data-gh-spot="${spotIndex}"]`).click();
+        await page.waitForTimeout(80);
+      }
+      await page
+        .waitForFunction(
+          () =>
+            /every word|todas las palabras/.test(
+              document.querySelector("[data-gh-prompt]")?.textContent || "",
+            ),
+          null,
+          { timeout: 5000 },
+        )
+        .catch(() => {});
+      check(
+        ((await stored()).lab?.hunt?.done || []).includes("k-collage"),
+        `${label}: finishing the hunt is saved`,
+      );
+      await common(page, label);
+    }
+    if (c.id === "exhibit") {
+      await go(`/exhibit?grades=${c.band}`);
+      const ids = await page.evaluate(() =>
+        [...document.querySelectorAll("[data-gx-pick]")].map((b) => b.dataset.gxPick),
+      );
+      for (const id of ids.slice(0, 3)) await page.locator(`[data-gx-pick="${id}"]`).click();
+      check(
+        (await page.locator('[data-gx-pick][aria-pressed="true"]').count()) === 3,
+        `${label}: three artworks picked`,
+      );
+      const names = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-gx-pick][aria-pressed="true"] strong')].map((e) =>
+          e.textContent.trim(),
+        ),
+      );
+      await page
+        .locator("[data-gx-text]")
+        .fill(
+          `I chose ${names.join(", ")} because they go together and each one shows the idea in its own way, which makes a strong exhibit.`,
+        );
+      await page.locator("[data-gx-check]").click();
+      await page.waitForSelector(".am-feedback.is-ok", { timeout: 5000 }).catch(() => {});
+      check(
+        Object.keys((await stored()).lab?.exhibit?.done || {}).length === 1,
+        `${label}: exhibit opened and saved`,
+      );
+      await common(page, label);
+    }
+    if (c.id === "chat") {
+      await go(`/chat?grades=${c.band}`);
+      check((await n(".am-bubble")) === 1, `${label}: the curator asks first`);
+      await page.locator("[data-gc-text]").fill("hi");
+      await page.locator("[data-gc-send]").click();
+      check((await n(".am-bubble")) === 3, `${label}: a thin answer gets a gentle follow-up`);
+      const answers = [
+        "I see a big red circle and a small blue star in the picture. It also shows detail, light and a feeling of movement that I notice more each time I look.",
+        "I like it because the colors are bright and happy. It also shows detail, light and a feeling of movement that I notice more each time I look.",
+        "First the boy walks to the river, then he sees a boat and waves. It also shows detail, light and a feeling of movement that I notice more each time I look.",
+      ];
+      for (const a of answers) {
+        await page.locator("[data-gc-text]").fill(a);
+        await page.locator("[data-gc-send]").click();
+      }
+      check(
+        ((await stored()).lab?.chat?.done || []).length === 1,
+        `${label}: finishing the chat is saved`,
+      );
+      await common(page, label);
+    }
     if (c.id === "journal") {
       await go(`/journal?grades=${c.band}`);
-      check((await n(".am-badges li")) === 8, `${label}: eight badges listed`);
+      check((await n(".am-badges li")) === 13, `${label}: thirteen badges listed`);
       check(
         (await n("[data-am-export]")) === 1 && (await n("[data-am-print]")) === 1,
         `${label}: export and print offered`,

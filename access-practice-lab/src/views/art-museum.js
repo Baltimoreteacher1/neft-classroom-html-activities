@@ -19,7 +19,8 @@ import {
   TIERS,
 } from "../art-museum/model.js";
 import { recorderHTML } from "../components.js";
-import { doorsHTML, fadeHTML, hotspotsHTML, journalHTML, LAB_IDS, mountLab, nudgeHTML } from "./art-museum-lab.js";
+import { doorsHTML, fadeHTML, hotspotsHTML, hudHTML, journalHTML, LAB_IDS, mountLab, nudgeHTML, PLAY_ROUTES } from "./art-museum-lab.js";
+import { addDay } from "../art-museum/play-model.js";
 import { i18nFor } from "../i18n.js";
 import { isRecording } from "../recorder.js";
 import { BASE, ensureStylesheet, html, raw, safeJson, storage } from "../util.js";
@@ -51,7 +52,9 @@ let games = null;
 const helpers = { load: (band) => load(band), save: (band, p) => save(band, p) };
 
 const load = (band) => cleanProgress(band, safeJson(storage.get(STORE_PREFIX + band), {}));
-const save = (band, progress) => storage.set(STORE_PREFIX + band, JSON.stringify(progress));
+// Every save notes today as a visit day (a date only, never a name) so the streak can be derived.
+const save = (band, progress) =>
+  storage.set(STORE_PREFIX + band, JSON.stringify({ ...progress, lab: { ...progress.lab, days: addDay(progress.lab.days, new Date().toLocaleDateString("en-CA")) } }));
 const bandOf = (ctx) => (GRADE_BANDS.includes(ctx.band) ? ctx.band : "6-8");
 const es = (text) => html`<span lang="es">${text}</span>`;
 
@@ -118,6 +121,7 @@ function lobbyHTML(I, band, progress) {
       </div>
       <figure class="am-hero-art">${raw(artSVG(c.rooms[0].artworks[0].id))}</figure>
     </section>
+    ${hudHTML(I, band, progress, labHref)}
     ${tierPickerHTML(I, progress.tier)}
     ${fadeHTML(I, progress)}
     <section aria-labelledby="amRooms">
@@ -370,7 +374,7 @@ export async function render(ctx) {
   const progress = load(band);
   if (LAB_IDS.includes(ctx.route.id)) {
     if (ctx.route.id === "journal") return { title, html: journalHTML(I, band, progress, labHref) };
-    games = await import("./art-museum-games.js");
+    games = await import(PLAY_ROUTES.includes(ctx.route.id) ? "./art-museum-play.js" : "./art-museum-games.js");
     return { chrome: "activity", title, html: games.renderGame(ctx, I, band, progress, labHref) };
   }
   games = null;

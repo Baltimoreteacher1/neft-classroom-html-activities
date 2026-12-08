@@ -334,3 +334,121 @@ test("hotspots: five per artwork, real vocab words, on the canvas, far enough ap
     });
   }
 });
+
+// ── Play: match, hunt, exhibit, chat, XP ──
+import {
+  addDay,
+  CHAT_STEPS,
+  completeQuest,
+  curatorReply,
+  dailyQuest,
+  huntTargets,
+  isMatch,
+  levelOf,
+  locationHint,
+  MATCH_ROUNDS,
+  matchCards,
+  matchWords,
+  modelChat,
+  modelExhibit,
+  questDoneToday,
+  reviewExhibit,
+  streakOf,
+  xpOf,
+} from "../access-practice-lab/src/art-museum/play-model.js";
+
+test("word match: rounds never repeat a word, every card has a partner, same seed same order", () => {
+  for (const band of GRADE_BANDS) {
+    const seen = new Set();
+    for (const r of MATCH_ROUNDS) {
+      const words = matchWords(band, r);
+      assert.ok(words.length >= 4, `${band} ${r}`);
+      for (const w of words) {
+        assert.ok(w.pic && w.es, w.en);
+        assert.ok(!seen.has(w.en), `${band}: ${w.en} repeats`);
+        seen.add(w.en);
+      }
+      const cards = matchCards(band, r);
+      assert.equal(cards.length, words.length * 2);
+      assert.deepEqual(
+        cards.map((c) => c.id),
+        matchCards(band, r).map((c) => c.id),
+      );
+      const [a, b] = [
+        cards[0],
+        cards.find((c) => c.pair === cards[0].pair && c.id !== cards[0].id),
+      ];
+      assert.equal(isMatch(a, b), true);
+      assert.equal(isMatch(a, a), false);
+      assert.equal(
+        isMatch(
+          a,
+          cards.find((c) => c.pair !== a.pair),
+        ),
+        false,
+      );
+    }
+  }
+});
+test("treasure hunt: every artwork has five distinct targets and hints never name them", () => {
+  for (const band of GRADE_BANDS)
+    for (const room of bandContent(band).rooms)
+      for (const art of room.artworks) {
+        const t = huntTargets(art.id);
+        assert.equal(new Set(t.map((x) => x.word)).size, 5, art.id);
+        for (const x of t) {
+          const h = locationHint(x.x, x.y);
+          assert.ok(!h.en.toLowerCase().includes(x.word));
+          assert.ok(h.es);
+        }
+      }
+});
+test("exhibit and chat: each model answer passes its own check, and thin answers do not", () => {
+  for (const band of GRADE_BANDS) {
+    const ids = bandContent(band)
+      .rooms.flatMap((r) => r.artworks.map((a) => a.id))
+      .slice(0, 3);
+    assert.equal(reviewExhibit(band, ids, modelExhibit(band, ids)).ok, true, band);
+    assert.equal(
+      reviewExhibit(band, ids.slice(0, 2), modelExhibit(band, ids)).missing.includes("picks"),
+      true,
+    );
+    assert.equal(reviewExhibit(band, ids, "They are nice.").ok, false);
+    CHAT_STEPS.forEach((_, i) => {
+      assert.equal(curatorReply(band, i, modelChat(band, i)).ok, true, `${band} step ${i}`);
+      assert.equal(curatorReply(band, i, "ok").ok, false);
+    });
+  }
+});
+test("xp, level, streak and daily quest", () => {
+  const p = cleanProgress("2-3", {});
+  assert.equal(xpOf("2-3", p), 0);
+  assert.equal(levelOf(0).level, 1);
+  assert.ok(levelOf(10000).level === 6 && levelOf(10000).next === null);
+  assert.equal(streakOf(["2026-12-06", "2026-12-07", "2026-12-08"], "2026-12-08"), 3);
+  assert.equal(streakOf(["2026-12-06", "2026-12-07"], "2026-12-08"), 2);
+  assert.equal(streakOf(["2026-12-01"], "2026-12-08"), 0);
+  assert.deepEqual(addDay(["2026-12-08"], "2026-12-08"), ["2026-12-08"]);
+  const q = dailyQuest("K", "2026-12-08");
+  assert.equal(dailyQuest("K", "2026-12-08"), q);
+  const done = completeQuest(p, "K", q, "2026-12-08");
+  assert.equal(questDoneToday(done, "K", "2026-12-08"), true);
+  assert.equal(questDoneToday(done, "K", "2026-12-09"), false);
+  assert.equal(completeQuest(p, "K", "nonsense", "2026-12-08"), p);
+  assert.ok(xpOf("2-3", cleanProgress("2-3", JSON.parse(JSON.stringify(done)))) > 0);
+  const lab = cleanProgress("2-3", {
+    lab: {
+      match: { done: ["r1", "r9"] },
+      hunt: { done: ["g23-wave", "zz"] },
+      exhibit: { done: { calm: { picks: ["g23-wave"], text: "x" }, bogus: {} } },
+      chat: { done: ["g23-wave"] },
+      days: ["2026-12-01", "bad"],
+      questDone: ["2026-12-01:match", "x"],
+    },
+  }).lab;
+  assert.deepEqual(lab.match.done, ["r1"]);
+  assert.deepEqual(lab.hunt.done, ["g23-wave"]);
+  assert.deepEqual(Object.keys(lab.exhibit.done), ["calm"]);
+  assert.deepEqual(lab.days, ["2026-12-01"]);
+  assert.deepEqual(lab.questDone, ["2026-12-01:match"]);
+});

@@ -3,12 +3,14 @@
 import { artSVG } from "../art-museum/art.js";
 import { GAME_COLORS, BAND_GAME } from "../art-museum/frames.js";
 import { checkReason, mysteryClues, mysteryPoints, parseDescription, sceneList, scoreScene } from "../art-museum/games-model.js";
+import { completeQuest } from "../art-museum/play-model.js";
 import { neutralRemix, REMIX, remixFilterSVG, reviewRemix } from "../art-museum/lab-model.js";
 import { bandContent, REMIX_KEYS } from "../art-museum/model.js";
 import { html, raw } from "../util.js";
 
 const BAND_ARTS = (band) => bandContent(band).rooms.flatMap((r) => r.artworks);
 const es = (t) => html`<span lang="es">${t}</span>`;
+const quest = (band, p, id) => completeQuest(p, band, id, new Date().toLocaleDateString("en-CA"));
 let state = { mystery: null, barrier: null, remix: null };
 let flash = null;
 
@@ -186,7 +188,7 @@ export function mountGame(host, ctx, band, h) {
         if (!r.ok) { keep("mystery", I.T("Use a word from a clue in your reason, like “" + (mysteryClues(band, m.id)[0].en.split(" ").slice(-1)[0].replace(/\W/g, "") || "color") + "”.", "Usa una palabra de una pista en tu razón.")); return ctx.rerender(); }
         const p = h.load(band);
         const gain = mysteryPoints(m.seen, clues.length);
-        if (!p.lab.mystery.solved.includes(m.id)) h.save(band, { ...p, lab: { ...p.lab, mystery: { ...p.lab.mystery, solved: [...p.lab.mystery.solved, m.id], points: Math.min(999, p.lab.mystery.points + gain) } } });
+        if (!p.lab.mystery.solved.includes(m.id)) h.save(band, quest(band, { ...p, lab: { ...p.lab, mystery: { ...p.lab.mystery, solved: [...p.lab.mystery.solved, m.id], points: Math.min(999, p.lab.mystery.points + gain) } } }, "mystery"));
         keep("mystery", I.T(`Saved. You earned ${gain} points.`, `Guardado. Ganaste ${gain} puntos.`));
         return ctx.rerender();
       }
@@ -206,7 +208,8 @@ export function mountGame(host, ctx, band, h) {
         const scene = sceneList(band).find((s) => s.id === b.id);
         b.result = scoreScene(band, scene, b.parsed);
         const p = h.load(band);
-        h.save(band, { ...p, lab: { ...p.lab, barrier: { done: b.result.perfect && !p.lab.barrier.done.includes(b.id) ? [...p.lab.barrier.done, b.id] : p.lab.barrier.done, tries: p.lab.barrier.tries + 1 } } });
+        const next = { ...p, lab: { ...p.lab, barrier: { done: b.result.perfect && !p.lab.barrier.done.includes(b.id) ? [...p.lab.barrier.done, b.id] : p.lab.barrier.done, tries: p.lab.barrier.tries + 1 } } };
+        h.save(band, b.result.perfect ? quest(band, next, "barrier") : next);
         return ctx.rerender();
       }
     }
@@ -218,7 +221,10 @@ export function mountGame(host, ctx, band, h) {
         const r = reviewRemix(band, m.sliders, m.text);
         const tip = { change: I.T("Move a slider first.", "Primero mueve un control."), name: I.T("Name what changed, like “warmer” or “softer”.", "Nombra lo que cambió, como «warmer» o «softer»."), reason: I.T("Add a reason with “because”.", "Agrega una razón con «because»."), words: I.T(`Write a little more (${r.words} words so far).`, `Escribe un poco más (${r.words} palabras por ahora).`) };
         flash = { remixOk: r.ok, remix: r.ok ? I.T("Saved. Your note says what changed and why.", "Guardado. Tu nota dice qué cambió y por qué.") : r.missing.map((x) => tip[x]).join(" ") };
-        edit((p) => ({ ...p, lab: { ...p.lab, remix: { ...p.lab.remix, [m.id]: { ...m.sliders, text: m.text.slice(0, 1200), wrote: r.ok || Boolean(p.lab.remix[m.id]?.wrote) } } } }));
+        edit((p) => {
+          const next = { ...p, lab: { ...p.lab, remix: { ...p.lab.remix, [m.id]: { ...m.sliders, text: m.text.slice(0, 1200), wrote: r.ok || Boolean(p.lab.remix[m.id]?.wrote) } } } };
+          return r.ok ? quest(band, next, "remix") : next;
+        });
         return ctx.rerender();
       }
     }

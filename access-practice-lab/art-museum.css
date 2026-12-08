@@ -787,3 +787,244 @@
     display: none;
   }
 }
+
+/* ── Compact layout: tighter spacing, smaller hero and frames, one-row tier picker ───────────────────────────── */
+.am {
+  gap: 1rem;
+  padding-bottom: 2rem;
+}
+.am h1 {
+  font-size: clamp(1.4rem, 3.2vw, 1.9rem);
+  margin: 0.1rem 0 0.3rem;
+}
+.am h2 {
+  font-size: clamp(1.1rem, 2.4vw, 1.35rem);
+  margin: 0.1rem 0 0.5rem;
+}
+.am p {
+  line-height: 1.45;
+  margin: 0.3rem 0;
+}
+.am-hero {
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+}
+@media (min-width: 52rem) {
+  .am-hero {
+    grid-template-columns: 1.6fr 0.7fr;
+    padding: 1rem 1.25rem;
+  }
+}
+.am-hero-art {
+  border-width: 6px;
+  max-width: 14rem;
+  justify-self: end;
+}
+.am-tiers {
+  padding: 0.5rem 0.75rem;
+}
+.am-tier {
+  padding: 0.35rem 0.6rem;
+}
+.am-tiers .am-fine {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+}
+@media (max-width: 40rem) {
+  .am-tier small {
+    display: none;
+  }
+}
+.am-rooms {
+  gap: 0.75rem;
+}
+.am-room-card {
+  gap: 0.5rem;
+  padding: 0.7rem;
+}
+.am-room-thumbs svg {
+  border-width: 4px;
+}
+.am-wall {
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+@media (min-width: 48rem) {
+  .am-wall {
+    padding: 1rem;
+  }
+}
+.am-frame {
+  border-width: 7px;
+  box-shadow: 0 4px 10px rgba(31, 36, 48, 0.18);
+}
+.am-doors {
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.5rem;
+}
+.am-door {
+  padding: 0.55rem 0.75rem;
+}
+.am-door-icon {
+  font-size: 1.5rem;
+}
+.am-door small {
+  font-size: 0.85rem;
+}
+.am-clues {
+  font-size: 1rem;
+}
+
+/* ── HUD: level, XP, streak, daily quest ──────────────────────────────────────────────────────────────────── */
+.am-hud {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: 1fr;
+  align-items: stretch;
+}
+@media (min-width: 40rem) {
+  .am-hud {
+    grid-template-columns: 2fr 0.7fr 1.3fr;
+  }
+}
+.am-hud > * {
+  background: var(--am-card);
+  border: 2px solid var(--am-line);
+  border-radius: 0.7rem;
+  padding: 0.45rem 0.75rem;
+  display: grid;
+  gap: 0.1rem;
+  align-content: center;
+  color: inherit;
+  text-decoration: none;
+}
+.am-hud progress {
+  width: 100%;
+  height: 0.7rem;
+  accent-color: var(--am-teal);
+}
+.am-hud small {
+  color: var(--am-muted);
+}
+.am-hud-quest {
+  border-color: var(--am-teal);
+  min-height: 44px;
+}
+.am-hud-quest.is-done {
+  background: #e8f3f2;
+}
+
+/* ── Word Match, hunt, exhibit, chat ──────────────────────────────────────────────────────────────────────── */
+.am-cards {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 34rem;
+}
+.am-card-btn {
+  min-height: 5rem;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  text-align: center;
+  background: var(--am-teal);
+  color: #fff;
+  border: 3px solid var(--am-ink);
+  border-radius: 0.6rem;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0.2rem;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.am-card-btn.is-up {
+  background: #fff;
+  color: var(--am-ink);
+}
+.am-card-btn.is-matched {
+  background: #e8f3f2;
+  border-color: var(--am-teal);
+  opacity: 1;
+}
+.am-card-btn:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+.am-card-pic {
+  font-size: 2rem;
+  line-height: 1;
+}
+.am-card-btn small {
+  display: block;
+  font-size: 0.8rem;
+}
+.am-hunt-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  background: var(--am-card);
+  border: 2px solid var(--am-teal);
+  border-radius: 0.7rem;
+  padding: 0.5rem 0.8rem;
+  font-size: 1.15rem;
+}
+.am-hunt-pic {
+  font-size: 1.6rem;
+}
+.am-hunt-frame {
+  position: relative;
+  max-width: 40rem;
+}
+.am-hunt-frame .am-spots {
+  pointer-events: none;
+}
+.am-hunt-frame .am-spot-btn.is-found {
+  background: var(--am-teal);
+}
+.am-pick-n {
+  min-height: 1.4rem;
+  font-weight: 700;
+  color: var(--am-accent);
+}
+.am-guess[aria-pressed="true"] {
+  border-color: var(--am-teal);
+  border-width: 3px;
+  background: #e8f3f2;
+}
+.am-chat {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+  max-height: 18rem;
+  overflow: auto;
+}
+.am-bubble {
+  background: var(--am-card);
+  border: 2px solid var(--am-line);
+  border-radius: 0.8rem;
+  padding: 0.4rem 0.7rem;
+  max-width: 90%;
+}
+.am-bubble.am-me {
+  justify-self: end;
+  background: #e8f3f2;
+  border-color: var(--am-teal);
+}
+.am-chat-art {
+  margin: 0;
+  max-width: 14rem;
+  border: 5px solid var(--am-frame);
+  line-height: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .am-card-btn {
+    transition: transform 150ms ease;
+  }
+  .am-card-btn.is-up {
+    transform: scale(1.04);
+  }
+}

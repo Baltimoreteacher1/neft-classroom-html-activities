@@ -5,9 +5,11 @@ import { HOTSPOTS } from "../art-museum/hotspots.js";
 import { badgesFor, BADGE_DEFS, journalText, suggestTier } from "../art-museum/lab-model.js";
 import { artworkOf, bandContent } from "../art-museum/model.js";
 import { i18nFor } from "../i18n.js";
+import { dailyQuest, levelOf, questDoneToday, streakOf, xpOf } from "../art-museum/play-model.js";
 import { html } from "../util.js";
 
-export const LAB_IDS = ["mystery", "barrier", "remix", "journal"];
+export const LAB_IDS = ["mystery", "barrier", "remix", "journal", "match", "hunt", "exhibit", "chat"];
+export const PLAY_ROUTES = ["match", "hunt", "exhibit", "chat"];
 const vocabOf = (band, artId, word) => artworkOf(band, artId)?.vocab.find((v) => v.en === word) || { en: word, es: word };
 
 /** Look Closer: a button opens five picture spots; each reveals a word. Spots stay out of the tab order until opened. */
@@ -36,17 +38,48 @@ export function hotspotsHTML(I, band, art) {
   </div>`;
 }
 
+const QUEST_LABEL = {
+  mystery: ["Mystery Artwork", "Obra misteriosa"],
+  barrier: ["Describe-to-Draw", "Describe y dibuja"],
+  remix: ["Remix Studio", "Estudio de remix"],
+  match: ["Word Match", "Word Match"],
+  hunt: ["Treasure Hunt", "Búsqueda del tesoro"],
+  exhibit: ["Curate an Exhibit", "Arma una exposición"],
+  chat: ["Chat with the Curator", "Habla con la curadora"],
+};
+const todayISO = () => new Date().toLocaleDateString("en-CA");
+
+/** Level, XP bar, streak and today's quest, in one compact strip. Everything is derived from saved progress. */
+export function hudHTML(I, band, progress, hrefFor) {
+  const lv = levelOf(xpOf(band, progress));
+  const today = todayISO();
+  const quest = dailyQuest(band, today);
+  const done = questDoneToday(progress, band, today);
+  const streak = streakOf(progress.lab.days, today);
+  return html`<section class="am-hud" aria-label="${I.S("Your museum progress", "Tu progreso en el museo")}">
+    <div class="am-hud-level"><strong>${I.T("Level", "Nivel")} ${lv.level}: ${I.T(lv.title.en, lv.title.es)}</strong>
+      <progress max="100" value="${lv.pct}" aria-label="${I.S("Progress to the next level", "Progreso al siguiente nivel")}">${lv.pct}%</progress>
+      <small>${lv.next ? I.T(`${lv.xp} of ${lv.next} XP`, `${lv.xp} de ${lv.next} XP`) : I.T(`${lv.xp} XP. Top level!`, `${lv.xp} XP. ¡Nivel máximo!`)}</small></div>
+    <div class="am-hud-streak"><strong>🔥 ${streak}</strong><small>${I.T(streak === 1 ? "day" : "days in a row", streak === 1 ? "día" : "días seguidos")}</small></div>
+    <a class="am-hud-quest ${done ? "is-done" : ""}" href="${hrefFor(band, quest)}"><small>${I.T("Today's quest", "Misión de hoy")}</small><strong>${I.T(QUEST_LABEL[quest][0], QUEST_LABEL[quest][1])}</strong><small>${done ? I.T("Done ✓ +20 XP", "Hecha ✓ +20 XP") : I.T("Bonus +20 XP", "Bono +20 XP")}</small></a>
+  </section>`;
+}
+
 export function doorsHTML(I, band, progress, hrefFor) {
   const earned = badgesFor(band, progress).filter((b) => b.earned).length;
   const door = (id, icon, en, es, den, des) =>
     html`<a class="am-door" href="${hrefFor(band, id)}"><span class="am-door-icon" aria-hidden="true">${icon}</span><span><strong>${I.T(en, es)}</strong><small>${I.T(den, des)}</small></span></a>`;
   return html`<section aria-labelledby="amLab">
-    <h2 id="amLab">${I.T("Gallery Lab: experiments", "Laboratorio de la galería: experimentos")}</h2>
+    <h2 id="amLab">${I.T("Gallery Lab", "Laboratorio de la galería")}</h2>
     <div class="am-doors">
-      ${door("mystery", "🔍", "Mystery Artwork", "Obra misteriosa", "Clues appear one at a time. Guess the artwork.", "Las pistas aparecen una por una. Adivina la obra.")}
-      ${door("barrier", "🗣️", "Describe-to-Draw", "Describe y dibuja", "Describe a picture. A robot artist draws what it hears.", "Describe una imagen. Un robot artista dibuja lo que entiende.")}
-      ${door("remix", "🎛️", "Remix Studio", "Estudio de remix", "Change an artwork with sliders, then explain what changed.", "Cambia una obra con controles y explica qué cambió.")}
-      ${door("journal", "📓", "Visitor's Journal", "Diario del visitante", `${earned} of ${BADGE_DEFS.length} badges. Save or print your work.`, `${earned} de ${BADGE_DEFS.length} insignias. Guarda o imprime tu trabajo.`)}
+      ${door("mystery", "🔍", "Mystery Artwork", "Obra misteriosa", "Clues, one at a time.", "Pistas, una por una.")}
+      ${door("hunt", "🗺️", "Treasure Hunt", "Búsqueda del tesoro", "Find the word in the art.", "Encuentra la palabra en la obra.")}
+      ${door("match", "🃏", "Word Match", "Word Match", "Match pictures and words.", "Une imágenes y palabras.")}
+      ${door("barrier", "🗣️", "Describe-to-Draw", "Describe y dibuja", "A robot draws what you say.", "Un robot dibuja lo que dices.")}
+      ${door("remix", "🎛️", "Remix Studio", "Estudio de remix", "Change art, explain why.", "Cambia la obra, explica por qué.")}
+      ${door("exhibit", "🖼️", "Curate an Exhibit", "Arma una exposición", "Pick three, say why.", "Elige tres, di por qué.")}
+      ${door("chat", "💬", "Chat with the Curator", "Habla con la curadora", "Three questions about art.", "Tres preguntas sobre arte.")}
+      ${door("journal", "📓", "Visitor's Journal", "Diario del visitante", `${earned} of ${BADGE_DEFS.length} badges. Save or print.`, `${earned} de ${BADGE_DEFS.length} insignias. Guarda o imprime.`)}
     </div>
   </section>`;
 }
@@ -75,6 +108,7 @@ export function journalHTML(I, band, progress, hrefFor) {
       <span>${I.T("Visitor's Journal", "Diario del visitante")}</span>
     </nav>
     <h1 tabindex="-1">${I.T("Visitor's Journal", "Diario del visitante")}</h1>
+    ${hudHTML(I, band, progress, hrefFor)}
     <p class="am-fine">${I.T("Everything here stays on this device. Save it as a text file or print it for your teacher or family.", "Todo esto se queda en este dispositivo. Guárdalo como archivo de texto o imprímelo para tu docente o tu familia.")}</p>
     <section aria-labelledby="amBadges"><h2 id="amBadges">${I.T("Badges", "Insignias")}</h2>
       <ul class="am-badges">${badges.map((b) => html`<li class="${b.earned ? "is-earned" : ""}"><strong>${I.T(b.en, b.es)}</strong> <span>${b.earned ? I.T("Earned ✓", "Lograda ✓") : I.T(b.note[0], b.note[1])}</span></li>`)}</ul>

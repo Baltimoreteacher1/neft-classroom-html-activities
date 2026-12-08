@@ -65,8 +65,21 @@ export const BADGE_DEFS = Object.freeze([
   B("detective", "Art detective", "Detective de arte", ["Solve 2 mystery artworks.", "Resuelve 2 obras misteriosas."]),
   B("describer", "Clear describer", "Descriptor claro", ["Get a Describe-to-Draw scene exactly right.", "Logra que una escena de Describe-to-Draw salga exacta."]),
   B("remixer", "Remixer", "Remixer", ["Write a remix note that gets a check.", "Escribe una nota de remix que pase la revisión."]),
+  B("memory", "Memory match", "Memoria", ["Finish a Word Match round.", "Termina una ronda de Word Match."]),
+  B("treasure", "Treasure hunter", "Cazador de tesoros", ["Find every word in one artwork.", "Encuentra todas las palabras de una obra."]),
+  B("curator", "Curator", "Curador", ["Curate an exhibit and explain it.", "Arma una exposición y explícala."]),
+  B("talker", "Gallery talker", "Conversador", ["Finish a chat with the curator.", "Termina una conversación con la curadora."]),
+  B("streak", "Three days in a row", "Tres días seguidos", ["Visit the museum on three days in a row.", "Visita el museo tres días seguidos."]),
   B("climber", "Less help, same goal", "Menos ayuda, misma meta", ["Finish a task at a lower support tier than before.", "Termina una tarea con un nivel de apoyo más bajo."]),
 ]);
+/** Longest run of consecutive visit days (a badge is for ever having done it, so it does not need today's date). */
+function streakRun(days) {
+  const nums = [...new Set(days.map((d) => Math.floor(Date.parse(`${d}T00:00:00Z`) / 86400000)))].sort((a, b) => a - b);
+  let best = 0;
+  let run = 0;
+  nums.forEach((n, i) => { run = i > 0 && n === nums[i - 1] + 1 ? run + 1 : 1; best = Math.max(best, run); });
+  return best;
+}
 export function badgesFor(band, progress) {
   const lab = progress.lab;
   const tasks = Object.values(progress.tasks);
@@ -80,6 +93,11 @@ export function badgesFor(band, progress) {
       case "detective": return lab.mystery.solved.length >= 2;
       case "describer": return lab.barrier.done.length > 0;
       case "remixer": return Object.values(lab.remix).some((r) => r.wrote);
+      case "memory": return lab.match.done.length > 0;
+      case "treasure": return lab.hunt.done.length > 0;
+      case "curator": return Object.keys(lab.exhibit.done).length > 0;
+      case "talker": return lab.chat.done.length > 0;
+      case "streak": return streakRun(lab.days) >= 3;
       case "climber": return lab.maxTier > 1 && tasks.some((t) => isDone(t) && t.tier < lab.maxTier);
       default: return false;
     }

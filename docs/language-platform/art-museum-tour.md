@@ -39,6 +39,16 @@ Four extra rooms off the lobby, all at the same three tiers and all on-device. P
 
 Saved fields (`lab` inside the same per-band key) are rebuilt by `cleanLab`, which drops unknown ids and clamps values. Speech-to-text was left out on purpose: the page promises recordings never leave the device, and no on-device recognizer is proven here.
 
+## Play rooms, XP and daily quest
+
+Four more rooms and a progress layer, all at the same three tiers, all device-only, none timed. Logic is in `src/art-museum/play-model.js` (unit-tested); the view is `src/views/art-museum-play.js`.
+
+- **Word Match** (`/art-museum/match`): three rounds of picture and word cards from the band's own vocabulary; no word repeats across rounds; cards are turned back by the next tap, not a timer.
+- **Treasure Hunt** (`/art-museum/hunt`): read or hear a word, tap the matching spot in the artwork. A second miss gets a location hint ("Look at the top left part") that never names the word.
+- **Curate an Exhibit** (`/art-museum/exhibit`): pick three artworks for a theme and explain the choice; the writing must give a reason and name at least two picks.
+- **Chat with the Curator** (`/art-museum/chat`): three questions (describe, opinion, story). A thin answer gets a gentle follow-up, not a score.
+- **XP, levels, streak, daily quest**: XP and level are derived from what was done (no stored score), the streak from visit dates, and one featured activity per day gives a bonus. Five new badges. The only new stored data are dates and the quest mark, rebuilt by `cleanLab`.
+
 ## Open items
 
 - **Spanish is a draft.** Every Spanish string (titles, alt text, museum cards, questions, frames, glosses) needs review by a native speaker before it is presented as reviewed. The tour says so on Tier 3.

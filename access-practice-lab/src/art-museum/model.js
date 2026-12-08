@@ -153,7 +153,25 @@ export function cleanLab(band, raw) {
   }
   const mystery = src.mystery && typeof src.mystery === "object" ? src.mystery : {};
   const barrier = src.barrier && typeof src.barrier === "object" ? src.barrier : {};
+  const match = src.match && typeof src.match === "object" ? src.match : {};
+  const hunt = src.hunt && typeof src.hunt === "object" ? src.hunt : {};
+  const exhibit = src.exhibit && typeof src.exhibit === "object" ? src.exhibit : {};
+  const chat = src.chat && typeof src.chat === "object" ? src.chat : {};
+  const themeIds = new Set(["calm", "bright", "story"]);
+  const doneExhibit = {};
+  for (const [id, v] of Object.entries(exhibit.done || {})) {
+    if (!themeIds.has(id) || !v || typeof v !== "object") continue;
+    doneExhibit[id] = { picks: ids(v.picks, artIds).slice(0, 3), text: typeof v.text === "string" ? v.text.slice(0, MAX_TEXT) : "" };
+  }
+  const day = (d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
+  const quest = (d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}:[a-z]{3,10}$/.test(d);
   return {
+    match: { done: ids(match.done, new Set(["r1", "r2", "r3"])), moves: clampInt(match.moves, 0, 99999) },
+    hunt: { done: ids(hunt.done, artIds) },
+    exhibit: { done: doneExhibit },
+    chat: { done: ids(chat.done, artIds) },
+    days: [...new Set((Array.isArray(src.days) ? src.days : []).filter(day))].slice(-60),
+    questDone: [...new Set((Array.isArray(src.questDone) ? src.questDone : []).filter(quest))].slice(-60),
     looked: ids(src.looked, artIds),
     mystery: { solved: ids(mystery.solved, artIds), points: clampInt(mystery.points, 0, 999), tries: clampInt(mystery.tries, 0, 9999) },
     barrier: { done: ids(barrier.done, sceneIds), tries: clampInt(barrier.tries, 0, 9999) },
