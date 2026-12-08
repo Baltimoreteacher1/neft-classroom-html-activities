@@ -6647,3 +6647,28 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
   font-weight: 700;
   color: #0b5a57;
 }
+
+/* ── Home "Try it now" (lp/assets/tryit.js). Palette tokens only; motion is transform/opacity and opt-in. ── */
+.tryit { background: var(--surface); border: 1px solid var(--line, rgba(23, 50, 77, 0.14)); border-radius: var(--radius); padding: 1.25rem; margin-block: 1.25rem; }
+.tryit h2 { margin-top: 0; }
+.tryit-line { display: flex; align-items: center; gap: 0.75rem; font-size: 1.5rem; font-weight: 600; color: var(--navy); margin: 0.5rem 0; }
+.tryit-luma { background: var(--teal-tint); color: var(--teal-ink); border-radius: 999px; padding: 0.15rem 0.7rem; font-size: 0.85rem; font-weight: 700; }
+.tryit-gloss { margin: 0 0 0.5rem; color: var(--navy-2); }
+.tryit-small { font-size: 0.9rem; margin: 0.5rem 0 0; }
+.tryit-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-block: 0.75rem; }
+.tryit-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-block: 0.75rem; }
+.tryit-choice { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; min-height: 44px; padding: 0.9rem 0.5rem; background: var(--surface-2); border: 2px solid var(--navy); border-radius: var(--radius); color: var(--navy); font: inherit; font-weight: 600; cursor: pointer; }
+.tryit-choice svg { width: 44px; height: 44px; }
+.tryit-choice:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+.tryit-choice.is-miss { border-style: dashed; background: var(--amber-tint); }
+.tryit-win { background: var(--amber-tint); border-radius: var(--radius); padding: 0.6rem 0.9rem; display: flex; align-items: center; gap: 0.7rem; }
+.tryit-win p { margin: 0; color: var(--navy); }
+.tryit-burst { width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--teal); box-shadow: 0.9rem -0.5rem 0 -0.3rem var(--amber), -0.8rem -0.6rem 0 -0.35rem var(--coral); flex: none; }
+.tryit-burst--big { width: 1.8rem; height: 1.8rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .tryit-choice { transition: transform 0.15s ease; }
+  .tryit-choice:hover { transform: translateY(-2px); }
+  .tryit-burst { animation: tryit-pop 0.5s ease-out; }
+  @keyframes tryit-pop { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+}
+@media (max-width: 30rem) { .tryit-line { font-size: 1.25rem; } .tryit-choices { gap: 0.5rem; } }

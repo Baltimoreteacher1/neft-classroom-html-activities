@@ -1,5 +1,6 @@
 // Every route of the front layer, rendered. Returns pages, the client search index and the route list.
 
+import fs from "node:fs";
 import { pickerEntries } from "../../lib/language-registry.mjs";
 import { aiSupportClientData, aiSupportHero, aiSupportPage } from "./ai-support-page.mjs";
 import { art } from "./atlas.mjs";
@@ -56,7 +57,7 @@ import {
 import { signalsReportHero, signalsReportPage } from "./signals-page.mjs";
 import { styleguide, styleguideHero } from "./styleguide.mjs";
 import * as tp from "./tools-pages.mjs";
-import { CLUSTERS, DOMAINS, ELD, html, SITE } from "./util.mjs";
+import { CLUSTERS, DOMAINS, ELD, html, raw, SITE } from "./util.mjs";
 import { setGlossary, wordEntries } from "./words.mjs";
 
 const TOOL_RENDER = {
@@ -88,6 +89,19 @@ const homeHero = () => ({
   scene: "scene-home",
 });
 
+const TRYIT = JSON.parse(fs.readFileSync(new URL("../data/tryit.json", import.meta.url), "utf8"));
+
+/** Home "Try it now": the shell is plain HTML (readable without script); lp/assets/tryit.js runs the loop. */
+function tryItSection() {
+  const ui = TRYIT.ui;
+  const json = JSON.stringify(TRYIT).replace(/</g, "\\u003c");
+  return raw(`<section class="section tryit" id="tryit" aria-labelledby="tryit-title" data-tryit>
+<h2 id="tryit-title" data-tryit-title>${ui.title.en}</h2><p data-tryit-lede>${ui.lede.en}</p>
+<div class="tryit-stage" data-tryit-stage></div>
+<p class="tryit-live visually-hidden" role="status" aria-live="polite" data-tryit-live></p>
+<script type="application/json" id="lp-tryit">${json}</script></section>`);
+}
+
 function home(data, assets) {
   const door = (cls, art_, key, title, textKey, text, goKey, go, href) =>
     html`<li class="at-door at-door--${cls}"><span class="at-door-art">${art(art_)}</span>
@@ -99,6 +113,7 @@ ${door("student", "aud-student", "door.student", "I'm a student", "door.student.
 ${door("teacher", "aud-educator", "door.teacher", "I'm a teacher", "door.teacher.text", "Make a game, an activity, sentence frames or a score summary in two minutes.", "door.teacher.go", "Open Teacher Tools", "/tools/")}
 ${door("plan", "aud-esol-educator", "door.plan", "I'm planning a lesson", "door.plan.text", "Find a math, science, ELA or social studies lesson with the language demands already mapped.", "door.plan.go", "Browse Content + Language", "/content/")}
 </ul>
+${tryItSection()}
 ${pathfinderSection(data, assets)}
 <section class="section note" aria-labelledby="early-start"><h2 id="early-start" data-i18n="early.homeTitle">Starting in Kindergarten, Grade 1, or Grades 2–3?</h2><p data-i18n="early.homeText">Open the early-grade paths for picture-rich stories, sound and word play, short writing, and six guided Grades 2–3 lessons.</p><p><a class="btn btn-primary" href="/practice/early-primary/" data-i18n="early.homeCta">Explore K–3 practice</a></p></section>
 <p class="below-doors"><span data-i18n="home.also">Also here:</span> <a href="/access-guide/families/" data-i18n="home.families">Families: practice at home</a> · <a href="/access-guide/families/resources/" data-i18n="home.familyResources">Family Resources</a> · <a href="/bcpss-teachers" data-i18n="home.bcpss">Baltimore City teachers: curriculum bridges</a> · <a href="/access-practice-lab/" data-i18n="home.lab">The full ACCESS Practice Lab</a></p>
