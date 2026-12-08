@@ -246,3 +246,8 @@ body.show-es .wp-card .t-en { display: none; }
 .wp-example ol { margin: 6px 0; padding-left: 1.3em; }
 .wp-example-title { margin: 0; font-weight: 800; }
 .wp-example-note { margin: 6px 0 0; color: var(--ink-muted, #405363); font-size: 0.95rem; }
+
+/* autoNext studios: a right answer shows only the confirmation, not the worked explanation */
+body[data-autonext] .wp-inline .wp-feedback.is-right p:not(.wp-gotit) {
+  display: none;
+}

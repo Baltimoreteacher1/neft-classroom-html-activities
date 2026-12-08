@@ -9,6 +9,7 @@
   const W = /** @type {any} */ (window);
   const A = W.StudioAct;
   const MINUS = "−";
+  const MAT_MAX = 16;
   const _TIMES = "×";
   const clone = (/** @type {any} */ o) => JSON.parse(JSON.stringify(o));
   const esc = (/** @type {any} */ s) =>
@@ -150,7 +151,11 @@
           a: sum(terms, "x"),
           b: sum(terms, "u"),
         };
-      } else model = groupSpec(rng, level - 1 || 1, level === 4);
+      } else {
+        // the answer has to fit on the mat
+        do model = groupSpec(rng, level - 1 || 1, level === 4);
+        while (Math.abs(model.a) + Math.abs(model.b) > MAT_MAX);
+      }
       expr = exprOf(model);
     } else {
       model = groupSpec(rng, level, false);
@@ -516,7 +521,7 @@ body.show-es .sa-es,.sa-root[data-es="1"] .sa-es{display:block}
         root.append(cp);
       }
       root.append(read, mat);
-      var _paintGroups = () => {
+      var paintGroups = () => {
         mat.replaceChildren();
         st.g.forEach((/** @type {any} */ g, /** @type {number} */ i) => {
           const label = `${g.q < 0 ? MINUS : ""}${g.k === "x" ? (Math.abs(g.q) === 1 ? "x" : `${Math.abs(g.q)}x`) : Math.abs(g.q)}`;
@@ -665,7 +670,7 @@ body.show-es .sa-es,.sa-root[data-es="1"] .sa-es{display:block}
         );
         if (ro) b.disabled = true;
         b.addEventListener("click", () => {
-          if (st.m.reduce((s2, n) => s2 + n, 0) >= 16)
+          if (st.m.reduce((s2, n) => s2 + n, 0) >= MAT_MAX)
             return say(
               "The mat is full. Remove a tile first.",
               "La mesa está llena. Quita una ficha primero.",

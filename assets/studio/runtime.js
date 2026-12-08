@@ -198,6 +198,20 @@
     fb.append(b);
   }
 
+  /** Lessons with autoNext: a right answer gets a short "Correct" and the next problem opens by itself. */
+  const AUTO_MS = 1100;
+  const brief = (/** @type {any} */ it) => !!data.autoNext && it.k !== "wr";
+  const CORRECT = `<p class="fb-line fb-confirm"><strong>✓ <span class="t-en">Correct!</span><span class="t-es" lang="es">¡Correcto!</span></strong></p>`;
+  function advanceSoon(/** @type {number} */ tab, /** @type {HTMLElement} */ host) {
+    const b = /** @type {HTMLButtonElement|null} */ ($(".next-btn", host));
+    const at = state.idx[tab];
+    if (!b) return;
+    setTimeout(() => {
+      // only if the student is still on this solved problem
+      if (b.isConnected && b.offsetParent && state.idx[tab] === at) b.click();
+    }, AUTO_MS);
+  }
+
   /* ---- a pause with no clock: after a miss the student picks one thing to do before the next try ------------ */
   function installHold(/** @type {HTMLElement} */ _host) {
     // No-op: no blocking pause before retry
@@ -237,7 +251,7 @@
       hintBlock: () => hintHtml(it),
       openHint: () => /** @type {HTMLElement|null} */ ($("[data-hint]", host))?.click(),
       showSolved(/** @type {string} */ html) {
-        fb("ok", html);
+        fb("ok", brief(it) ? CORRECT : html);
         if (redeem) return;
         // an answer that took two or more misses has not been shown yet: the next problem waits for a fresh one
         if (state.owed?.[it.id] && W.StudioRepair?.prove)
@@ -263,7 +277,7 @@
         if (rep) state.stats.reps++;
         const cal = state.calib[it.id];
         if (cal && cal.ok === null) cal.ok = first;
-        fb("ok", RT.util.fbOk(voice("ok", it.id), html, watchFor(it)));
+        fb("ok", brief(it) ? CORRECT : RT.util.fbOk(voice("ok", it.id), html, watchFor(it)));
         say("Correct");
         if (redeem) {
           o.onSolved?.();
@@ -278,6 +292,7 @@
           } else {
             delete state.owed[it.id];
             nextButton(tab, host);
+            if (brief(it)) advanceSoon(tab, host);
           }
         }
         W.StudioBus.emit(diagnostic ? "diagnostic-answer" : "answer", {

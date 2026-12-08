@@ -177,9 +177,9 @@ a lesson with no activity listed uses `sort`/`match`/`nline` items and `pool`s i
 6-3  exponentEval                   act none          6-11 fracDivWord              act barcut
 6-4  orderOfOps exponentEval        act powers          6-12 lcmFind                  act hops
 6-5  evalExpression                 act plug          6-13 primeFactorization       act ftree
-6-6  equivalentExpr                 act tiles         6-14 distribute               act areabox
-6-7  factorsMultiples gcfFind       act hops          6-15 simplifyExpr             act tiles
-6-8  combineLikeTerms               act tiles
+6-6  equivalentExpr                 act cexhunt       6-14 distribute               act areabox
+6-7  factorsMultiples gcfFind       act hops          6-15 simplifyExpr             act cexhunt
+6-8  combineLikeTerms               act cexhunt
 7-1  integerOpposites               act nline         7-6  coordDistance            act plot
 7-2  rationalNumberLine             act nline         7-7  polygonCoordinates       act plot
 7-3  absoluteValue                  act nline         7-8  quadrantId               act plot

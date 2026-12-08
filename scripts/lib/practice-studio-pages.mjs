@@ -272,6 +272,7 @@ export function pageFor({
       ? { labV: assets.labV }
       : {}),
     sections,
+    ...(ld.autoNext ? { autoNext: true } : {}),
     ...(concept
       ? {
           concept: {
@@ -421,7 +422,7 @@ ${partsModel ? '  <script src="/assets/studio/expression-parts.js" defer></scrip
 ${algExprModel ? '  <script src="/assets/studio/algebraic-expressions.js" defer></script>' : ""}
 ${hasEquivPart2 ? '  <script src="/assets/studio/equiv-part2.js" defer></script>' : ""}
 </head>
-<body data-world="${esc(world.id)}" data-mode="${mode}" data-theme="light" data-chrome="${esc(world.chrome)}" data-features="insight readaloud passport calibration share">
+<body data-world="${esc(world.id)}" data-mode="${mode}" data-theme="light" data-chrome="${esc(world.chrome)}"${ld.autoNext ? " data-autonext" : ""} data-features="insight readaloud passport calibration share">
   ${themeBoot(unit, id, challenge)}
   <header class="app-header">
     <div class="header-wrap">

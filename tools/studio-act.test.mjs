@@ -51,6 +51,9 @@ for (const kind of kinds) {
         );
         const def = A.registry[kind];
         const sol = def.solution(round);
+        // the tile mat holds MAT_MAX tiles: an answer that needs more can never be built
+        if (kind === "tiles" && sol.m && sol.m.reduce((s, n) => s + n, 0) > 16)
+          bad(kind, `${tag} solution needs more tiles than the mat holds`);
         const g = def.grade(round, JSON.parse(JSON.stringify(sol)));
         if (!g || g.ok !== true) bad(kind, `${tag} solution() not accepted: ${JSON.stringify(g)}`);
         const wrongs = def.wrong(round, ctx.StudioGen.rng(`w${seed}`));

@@ -2,11 +2,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  gcd,
   makeOrder,
   ORDERS_PER_SHIFT,
   SHIFTS,
-  splitInto,
   TASTE_MAX,
   tastePlan,
   term,
@@ -55,25 +53,13 @@ test("pantry: totals equal the sum of each kind, the result parses back, shift 3
   });
 });
 
-test("trays: forward orders expand correctly; reverse orders use the greatest common factor", () => {
-  let reverse = 0;
-  each("trays", (o, shift, i) => {
-    assert.equal(o.reverse, shift === 3 || (shift === 2 && i === ORDERS_PER_SHIFT - 1));
-    if (!o.reverse) {
-      assert.equal(o.result, `${term(o.a * o.b, "x")} + ${o.a * o.c}`);
-      assert.ok(o.a >= 2 && o.b >= 1 && o.c >= 1);
-      return;
-    }
-    reverse++;
-    const X = o.a * o.b;
-    const U = o.a * o.c;
-    assert.equal(gcd(X, U), o.a, "the tray count asked for is the GCF");
-    assert.equal(o.expr, `${term(X, "x")} + ${U}`);
-    assert.ok(splitInto(o.a, X, U).even);
-    for (let n = o.a + 1; n <= 9; n++)
-      assert.equal(splitInto(n, X, U).even, false, "no bigger even split exists");
+test("trays: every order distributes correctly and none asks for factoring", () => {
+  each("trays", (o) => {
+    assert.equal(o.phase, "pack");
+    assert.equal(o.expr, `${o.a}(${term(o.b, "x")} + ${o.c})`);
+    assert.equal(o.result, `${term(o.a * o.b, "x")} + ${o.a * o.c}`);
+    assert.ok(o.a >= 2 && o.b >= 1 && o.c >= 1);
   });
-  assert.ok(reverse > 0);
 });
 
 test("taste: equivalence flag agrees with the recipes on 0..10, and every trap has a counterexample in range", () => {

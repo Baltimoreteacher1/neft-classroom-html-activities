@@ -5,7 +5,6 @@ export const TASTE_MAX = 10;
 export const SHELF_KINDS = ["x2", "x", "y", ""];
 
 const rand = (lo, hi, rng) => lo + Math.floor(rng() * (hi - lo + 1));
-export const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
 
 export function shuffle(items, rng = Math.random) {
   const out = [...items];
@@ -53,29 +52,13 @@ export function pantryOrder(shift, rng = Math.random) {
   };
 }
 
-// ---- Tray Builder: distributive property and factoring ------------------------
-export function trayOrder(shift, index, rng = Math.random) {
-  const reverse = shift === 3 || (shift === 2 && index === ORDERS_PER_SHIFT - 1);
-  if (!reverse) {
-    const a = shift === 1 ? rand(2, 4, rng) : rand(3, 6, rng);
-    const b = shift === 1 ? rand(1, 3, rng) : rand(2, 4, rng);
-    const c = rand(1, shift === 1 ? 5 : 8, rng);
-    return { station: "trays", reverse, phase: "pack", a, b, c, packX: 0, packU: 0, trays: 1,
-      expr: `${a}(${term(b, "x")} + ${c})`, result: `${term(a * b, "x")} + ${a * c}` };
-  }
-  let g; let b; let c;
-  do {
-    g = rand(2, 6, rng);
-    b = rand(1, 4, rng);
-    c = rand(1, 5, rng);
-  } while (gcd(b, c) !== 1);
-  return { station: "trays", reverse, phase: "split", a: g, b, c, trays: 2, split: null,
-    expr: `${term(g * b, "x")} + ${g * c}`, result: `${g}(${term(b, "x")} + ${c})` };
-}
-
-/** Result of splitting X x tiles and U units into n trays. */
-export function splitInto(n, X, U) {
-  return { n, perX: Math.floor(X / n), perU: Math.floor(U / n), leftX: X % n, leftU: U % n, even: X % n === 0 && U % n === 0 };
+// ---- Tray Builder: distributive property --------------------------------------
+export function trayOrder(shift, rng = Math.random) {
+  const a = shift === 1 ? rand(2, 4, rng) : rand(3, 6, rng);
+  const b = shift === 1 ? rand(1, 3, rng) : rand(2, 4, rng);
+  const c = rand(1, shift === 1 ? 5 : 8, rng);
+  return { station: "trays", phase: "pack", a, b, c, packX: 0, packU: 0, trays: 1,
+    expr: `${a}(${term(b, "x")} + ${c})`, result: `${term(a * b, "x")} + ${a * c}` };
 }
 
 // ---- Taste Test: equivalent or not -----------------------------------------
@@ -127,7 +110,7 @@ export function tasteOrder(shift, index, rng = Math.random, plan = tastePlan(rng
 
 export function makeOrder(station, shift, index, rng = Math.random, plan = undefined) {
   if (station === "sort") return pantryOrder(shift, rng);
-  if (station === "trays") return trayOrder(shift, index, rng);
+  if (station === "trays") return trayOrder(shift, rng);
   return tasteOrder(shift, index, rng, plan);
 }
 

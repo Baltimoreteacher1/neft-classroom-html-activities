@@ -1,6 +1,6 @@
 import { mountRiveAsset } from "../rive/rive-stage.js";
 import {
-  ORDERS_PER_SHIFT, RANKS, SHIFTS, TASTE_MAX, makeOrder, splitInto, tastePlan, term, tipsFor,
+  ORDERS_PER_SHIFT, RANKS, SHIFTS, TASTE_MAX, makeOrder, tastePlan, term, tipsFor,
 } from "./kitchen-arcade-orders.mjs";
 
 const panel = document.querySelector(".kitchen-arcade");
@@ -8,7 +8,7 @@ const host = panel?.querySelector("[data-ka-game]");
 const bi = (en, es) => `<span class="t-en">${en}</span><span class="t-es" lang="es">${es}</span>`;
 const stations = {
   sort: [bi("Pantry Sort", "Ordena la despensa"), "🧺", bi("Drag like terms onto shelves", "Arrastra términos semejantes a los estantes")],
-  trays: [bi("Tray Builder", "Arma las bandejas"), "🍪", bi("Build trays to distribute and factor", "Arma bandejas para distribuir y factorizar")],
+  trays: [bi("Tray Builder", "Arma las bandejas"), "🍪", bi("Build trays to distribute", "Arma bandejas para distribuir")],
   test: [bi("Taste Test", "Prueba la receta"), "🥄", bi("Slide x to test if recipes match", "Mueve x para ver si las recetas coinciden")],
 };
 const CUSTOMERS = ["Amara", "Diego", "Mei", "Kofi", "Lena", "Omar", "Priya", "Sam", "Rosa", "Jamal"];
@@ -107,7 +107,6 @@ function shelvesHtml(o, done) {
 }
 
 function viewTrays(o) {
-  if (o.reverse) return viewSplit(o);
   const header = `${ticket(bi("Pack identical trays", "Prepara bandejas iguales"))}<p class="ka-expression">${o.expr}</p>`;
   if (o.phase === "pack") {
     return `${header}
@@ -137,28 +136,6 @@ function viewTrays(o) {
     <p>${bi("Count everything in the van. Write the order without parentheses.", "Cuenta todo en la camioneta. Escribe el pedido sin paréntesis.")}</p>
     <form class="ka-form" data-form="expand"><span class="ka-expression">${o.expr} =</span>
       <label>${numIn("x", "number of x")}<b>x</b></label><b>+</b><label>${numIn("c", "units")}</label>
-      <button type="submit">${bi("Ship it", "Enviar")}</button></form>`;
-}
-
-function viewSplit(o) {
-  const X = o.a * o.b;
-  const U = o.a * o.c;
-  const header = `${ticket(bi("Split the big batch", "Divide la tanda grande"))}<p class="ka-expression">${o.expr}</p>`;
-  if (o.phase === "split") {
-    const s = o.split;
-    const view = s ? `<div class="ka-shelf-row">${Array.from({ length: s.n }, (_, i) => `<div class="ka-tray ka-new" style="--i:${i}">${tiles(s.perX, s.perU)}</div>`).join("")}</div>
-      ${s.even ? "" : `<p class="ka-left">${bi("Left over:", "Sobran:")} ${tiles(s.leftX, s.leftU, "ka-spill")}</p>`}`
-      : `<div class="ka-tray ka-tray-solo ka-pile">${tiles(X, U)}</div>`;
-    return `${header}
-      <p>${bi("Split the batch into equal trays with nothing left over. The head chef wants as many trays as possible.", "Divide la tanda en bandejas iguales sin que sobre nada. El chef quiere la mayor cantidad posible de bandejas.")}</p>
-      <div class="ka-controls">${[2, 3, 4, 5, 6, 7, 8, 9].map((n) => action("split", n, bi(`${n} trays`, `${n} bandejas`), `aria-pressed="${s?.n === n}"`)).join("")}</div>
-      ${view}`;
-  }
-  const trays = Array.from({ length: o.a }, () => `<div class="ka-tray">${tiles(o.b, o.c)}</div>`).join("");
-  return `${header}<div class="ka-shelf-row">${trays}</div>
-    <p>${bi("Write the batch as trays × one tray.", "Escribe la tanda como bandejas × una bandeja.")}</p>
-    <form class="ka-form" data-form="factor"><span class="ka-expression">${o.expr} = ${o.a}(</span>
-      <label>${numIn("x", "x in one tray")}<b>x</b></label><b>+</b><label>${numIn("c", "units in one tray")}</label><span class="ka-expression">)</span>
       <button type="submit">${bi("Ship it", "Enviar")}</button></form>`;
 }
 
@@ -369,18 +346,14 @@ host.addEventListener("submit", (e) => {
     return miss(bi("Some labels are off. Add only the numbers on that shelf.", "Algunas etiquetas no son correctas. Suma solo los números de ese estante."),
       bi("A term with no number in front, like x, counts as 1.", "Un término sin número delante, como x, cuenta como 1."));
   }
-  const want = form.dataset.form === "expand" ? [o.a * o.b, o.a * o.c] : [o.b, o.c];
+  const want = [o.a * o.b, o.a * o.c];
   const okX = val("x") === want[0];
   const okC = val("c") === want[1];
   mark("x", okX);
   mark("c", okC);
   if (okX && okC) return accept(`${o.expr} = ${o.result}`);
-  if (form.dataset.form === "expand") {
-    return miss(bi("Count the tiles in all the trays, not just one.", "Cuenta las fichas de todas las bandejas, no solo de una."),
-      bi(`Multiply ${o.a} by EACH term inside the parentheses.`, `Multiplica ${o.a} por CADA término dentro de los paréntesis.`));
-  }
-  return miss(bi("Look at just one tray. What is in it?", "Mira solo una bandeja. ¿Qué tiene?"),
-    bi(`Divide each part of the batch by ${o.a}.`, `Divide cada parte de la tanda entre ${o.a}.`));
+  return miss(bi("Count the tiles in all the trays, not just one.", "Cuenta las fichas de todas las bandejas, no solo de una."),
+    bi(`Multiply ${o.a} by EACH term inside the parentheses.`, `Multiplica ${o.a} por CADA término dentro de los paréntesis.`));
 });
 
 host.addEventListener("click", (event) => {
@@ -397,7 +370,7 @@ host.addEventListener("click", (event) => {
   }
   const { action: type, value } = button.dataset;
   const o = S.order;
-  if (S.solved && type !== "next") return;
+  if (S.solved && type !== "next" && type !== "shift") return;
   switch (type) {
     case "next": return S.orders === ORDERS_PER_SHIFT ? finishShift() : startOrder();
     case "shift": return startShift(Number(value));
@@ -432,22 +405,6 @@ host.addEventListener("click", (event) => {
       }
       return miss(bi("The order asks for a different number of trays.", "El pedido pide otro número de bandejas."),
         bi("The number outside the parentheses tells how many groups.", "El número fuera de los paréntesis indica cuántos grupos hay."));
-    case "split": {
-      const n = Number(value);
-      o.split = splitInto(n, o.a * o.b, o.a * o.c);
-      if (!o.split.even) {
-        render(`[data-action="split"][data-value="${n}"]`);
-        return miss(bi(`${n} trays leaves tiles over. Both the x tiles and the units must split evenly.`, `Con ${n} bandejas sobran fichas. Las fichas x y las unidades deben repartirse por igual.`),
-          bi("Try a number that divides BOTH amounts.", "Prueba un número que divida AMBAS cantidades."));
-      }
-      if (n < o.a) {
-        render(`[data-action="split"][data-value="${n}"]`);
-        return say(bi(`Even split with ${n} trays! But the head chef wants more trays. Can you find a bigger number?`, `¡Reparto exacto con ${n} bandejas! Pero el chef quiere más bandejas. ¿Hay un número mayor?`));
-      }
-      o.phase = "write";
-      render("input");
-      return say(bi(`${n} trays is the most that works. That is the greatest common factor.`, `${n} bandejas es lo máximo posible. Ese es el máximo común divisor.`));
-    }
     case "taste": {
       const [l, r] = o.at(o.x);
       o.log.set(o.x, [l, r]);
