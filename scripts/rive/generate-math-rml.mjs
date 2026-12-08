@@ -12,7 +12,7 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const RIVE_DIR = join(ROOT, "rive");
 
 // EduWonderLab visual design tokens (no purple #4A2580; high-contrast editorial math palette)
-const C = {
+export const C = {
   ink: "FF0F172A",
   slate: "FF1E293B",
   slateMid: "FF334155",
@@ -38,9 +38,9 @@ const C = {
   skinShade: "FFC98F63",
 };
 
-const EASE = `<CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>`;
+export const EASE = `<CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>`;
 
-function enumTransitions(propId, states) {
+export function enumTransitions(propId, states) {
   return states
     .map(
       ({ stateId, enumValId, duration = 200 }) =>
@@ -49,11 +49,11 @@ function enumTransitions(propId, states) {
     .join("");
 }
 
-function keyHold(objId, prop, val) {
+export function keyHold(objId, prop, val) {
   return `<KeyedObject objectId="${objId}"><KeyedProperty property="${prop}"><KeyFrameDouble value="${val}" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>`;
 }
 
-function keyCubic(objId, prop, frames) {
+export function keyCubic(objId, prop, frames) {
   const kf = frames
     .map(
       ([f, v]) =>
@@ -74,7 +74,7 @@ const TOPICS = {
   "stats-balance": { topics: ["statistics"], standards: [] },
 };
 
-function writeProject(id, artboard, rml, contract) {
+export function writeProject(id, artboard, rml, contract) {
   if (TOPICS[id]) contract = { ...contract, ...TOPICS[id] };
   const dir = join(RIVE_DIR, id);
   mkdirSync(dir, { recursive: true });
@@ -1401,10 +1401,20 @@ function buildStatsBalance() {
   });
 }
 
-buildFamilyGuide();
-buildMathBalance();
-buildAlgebraTiles();
-buildRatioPercent();
-buildNumberCoord();
-buildGeometryMorph();
-buildStatsBalance();
+// Lesson-specific companions, one module each (scripts/rive/math-assets/<id>.mjs exports build(kit)).
+const LESSON_ASSETS = [];
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  buildFamilyGuide();
+  buildMathBalance();
+  buildAlgebraTiles();
+  buildRatioPercent();
+  buildNumberCoord();
+  buildGeometryMorph();
+  buildStatsBalance();
+  for (const id of LESSON_ASSETS) {
+    const mod = await import(`./math-assets/${id}.mjs`);
+    const { artboard, rml, contract } = mod.build({ C, EASE, enumTransitions, keyHold, keyCubic });
+    writeProject(id, artboard, rml, { ...contract, ...(TOPICS[id] || {}) });
+  }
+}
