@@ -128,3 +128,12 @@ Six studio graphics on thelanguagepage.com `/access-teacher/predictive/`: `state
 `uncertainty-explorer`, `evidence-key`, `level-ladder`, `import-dropzone`. They use the full canvas runtime and
 their own bridge and gate (`npm run verify:rive-studio`). Decisions, measurements, what was not built and what
 was not verified (screen reader, Safari, Firefox, touch, a real Chromebook): [../rive-plan.md](../rive-plan.md).
+
+## Expression Lens: assessed for Rive, built as HTML/SVG (2026-12-08)
+
+A tile-and-tray Rive companion for the expressions studios (`rive/expression-lens/`) was built, published and then
+removed the same day: Joel found the picture confusing twice and chose "arrows on the expression" instead. Arrows must
+land on exact characters of page text, which a Rive artboard cannot measure, so the shipped Expression Lens
+(`assets/studio/expression-lens.mjs`) is HTML text with SVG arrows and CSS motion. It loads on every studio whose
+standard topic is `expressions` (6-4, 6-5, 6-6, 6-8, 6-14, 6-15, 9-1..9-4) and shows only on items it can rewrite
+exactly. Proof: `tools/expression-lens.test.mjs`, `npm run verify:expression-lens-browser`.

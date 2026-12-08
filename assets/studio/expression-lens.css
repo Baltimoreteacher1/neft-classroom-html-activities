@@ -1,0 +1,192 @@
+/* Expression Lens (assets/studio/expression-lens.mjs): the problem's expression, rewritten step by step. */
+.xl-lens {
+  margin: 0 0 0.9rem;
+  padding: 0.85rem 1rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 1rem;
+  background: #fff;
+  color: #0f172a;
+}
+.xl-lens[hidden] {
+  display: none;
+}
+.xl-lens p {
+  margin: 0;
+}
+.xl-kicker {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #0b5f5a;
+}
+.xl-source {
+  position: relative;
+  padding-top: 2.4rem;
+}
+.xl-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.xl-arrow {
+  fill: none;
+  stroke: #1d4ed8;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.xl-arrow-missed {
+  stroke: #dc2626;
+  stroke-width: 3;
+}
+.xl-head {
+  fill: #1d4ed8;
+}
+.xl-expr,
+.xl-step-math {
+  font-size: 1.45rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.xl-p {
+  padding: 0 0.12em;
+  border-radius: 0.3em;
+}
+.xl-x {
+  color: #0b5f5a;
+  background: #ccfbf1;
+}
+.xl-u {
+  color: #92400e;
+  background: #fef3c7;
+}
+.xl-f {
+  padding: 0;
+  color: #1d4ed8;
+  background: none;
+}
+.xl-steps {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.xl-step {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.45rem 0.6rem;
+  border-left: 4px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #f8fafc;
+}
+.xl-step:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+.xl-step-name {
+  font-size: 0.9rem;
+  color: #475569;
+}
+.xl-step-math {
+  font-size: 1.25rem;
+  overflow-x: auto;
+}
+.xl-step-combine {
+  border-left-color: #059669;
+  background: #ecfdf5;
+}
+.xl-mark {
+  border-left-color: #dc2626;
+  background: #fef2f2;
+}
+.xl-next {
+  min-height: 44px;
+  margin-top: 0.6rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid #1d4ed8;
+  border-radius: 0.7rem;
+  color: #1d4ed8;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.xl-next:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+.xl-next[hidden] {
+  display: none;
+}
+.xl-lens .xl-say {
+  margin-top: 0.6rem;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.xl-lens[data-status="miss_partial"],
+.xl-lens[data-status="miss_unlike"] {
+  border-color: #dc2626;
+}
+.xl-lens[data-status="solved"] {
+  border-color: #10b981;
+}
+body.show-es .xl-say .t-es,
+body.show-es .xl-step-name .t-es,
+body.show-es .xl-kicker .t-es {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .xl-arrow {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: xl-draw 0.7s ease-out var(--d, 0s) forwards;
+  }
+  .xl-animate .xl-step:last-child {
+    animation: xl-rise 0.35s ease-out;
+  }
+}
+@keyframes xl-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes xl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* Wide screens: a sticky rail beside the problem, so the steps stay in view while the student answers and reads
+   the feedback. Only the active stage that has a lens becomes a grid. */
+@media (min-width: 1100px) {
+  .tab-panel.active:has(> .xl-lens:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    column-gap: 1.25rem;
+    align-items: start;
+  }
+  .tab-panel.active:has(> .xl-lens:not([hidden])) > * {
+    grid-column: 1;
+  }
+  .tab-panel.active:has(> .xl-lens:not([hidden])) > .topic-strip {
+    grid-column: 1 / -1;
+  }
+  .tab-panel.active:has(> .xl-lens:not([hidden])) > .xl-lens {
+    grid-column: 2;
+    grid-row: 2 / span 4;
+    position: sticky;
+    /* below the studio's sticky tab bar, whose height the host measures (it wraps to two rows on some widths) */
+    top: var(--xl-top, 1rem);
+    margin: 0;
+  }
+}
+@media print {
+  .xl-lens {
+    display: none;
+  }
+}

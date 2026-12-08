@@ -1,11 +1,20 @@
 // HTML templates for the Practice Studio v2 pages: a lesson's Practice page, its Challenge twin, and the finder.
 // The runtime (assets/studio/*.js) draws the problems from the JSON this page ships; this file only lays out the shell.
 
+import { readFileSync } from "node:fs";
 import { livingTrapsFor } from "@eduwonderlab/engine/components/living/trap-map.js";
 import { practiceStudioLabCard } from "./learning-lab-card.mjs";
 import { curiosityPracticeBlock, curiosityPracticeHead } from "./practice-studio-curiosity.mjs";
 import { vocabImageFor } from "./practice-studio-language.mjs";
 import { FAVICON } from "./practice-studio-worlds.mjs";
+
+// Lessons whose standard is about expressions (data/ccss-standards.json `topic`) load the Expression Lens.
+const STANDARDS = JSON.parse(
+  readFileSync(new URL("../../data/ccss-standards.json", import.meta.url), "utf8"),
+);
+const isExpressionStandard = (code) =>
+  (STANDARDS.standards || STANDARDS)[code]?.topic === "expressions";
+
 import {
   WP_STEP_PANELS,
   wordProblemsCta,
@@ -296,6 +305,9 @@ export function pageFor({
         <div class="mission-body"><p class="mission-tag">${esc(world.tag)}<span class="es-text" lang="es">${esc(world.tagEs)}</span></p><p>${esc(story)}</p><p class="es-text" lang="es">${esc(storyEs)}</p></div>
     </details>`;
   const hasKitchenArcade = id === "6-8" && !challenge;
+  // Expression Lens: each problem's own expression rewritten step by step (assets/studio/expression-lens.mjs). It
+  // shows only on items whose stem it can rewrite exactly, so it is loaded on every expressions lesson.
+  const hasExpressionLens = isExpressionStandard(standard);
   const totalStages = sections.length + (hasEquivPart2 ? 1 : 0);
   const gamesTabBtn =
     hasEquivPart2 || hasKitchenArcade
@@ -402,7 +414,7 @@ ${assets.styles.map((u) => `  <link rel="stylesheet" href="${u}">`).join("\n")}
 ${partsModel || algExprModel ? '  <link rel="stylesheet" href="/assets/studio/expression-parts.css">' : ""}
 ${algExprModel ? '  <link rel="stylesheet" href="/assets/studio/algebraic-expressions.css">' : ""}
 ${hasEquivPart2 ? '  <link rel="stylesheet" href="/assets/studio/equiv-part2.css">' : ""}
-${hasKitchenArcade ? '  <link rel="stylesheet" href="/assets/studio/kitchen-arcade.css">\n  <script type="module" src="/assets/studio/kitchen-arcade.mjs"></script>\n' : ""}${NSR_HEAD}
+${hasKitchenArcade ? '  <link rel="stylesheet" href="/assets/studio/kitchen-arcade.css">\n  <script type="module" src="/assets/studio/kitchen-arcade.mjs"></script>\n' : ""}${hasExpressionLens ? '  <link rel="stylesheet" href="/assets/studio/expression-lens.css">\n  <script type="module" src="/assets/studio/expression-lens.mjs"></script>\n' : ""}${NSR_HEAD}
 ${assets.scripts.map((u) => `  <script src="${u}" defer></script>`).join("\n")}
 ${wordProblemsInlineHead()}${curiosity ? `\n${curiosityPracticeHead()}` : ""}
 ${partsModel ? '  <script src="/assets/studio/expression-parts.js" defer></script>' : ""}
