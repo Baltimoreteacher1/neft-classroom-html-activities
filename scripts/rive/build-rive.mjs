@@ -10,7 +10,16 @@
 // workspace allows 50 publishes a month. See docs/rive/README.md.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,7 +29,16 @@ const SRC = join(ROOT, "rive");
 const OUT = join(ROOT, "assets/rive");
 const MANIFEST = join(OUT, "manifest.json");
 export const BUDGET_BYTES = 80 * 1024; // per asset; the shared runtime is budgeted separately (docs/rive/README.md)
-const PROP_TYPES = new Set(["enum", "boolean", "number", "trigger", "string", "color", "list", "viewModel"]);
+const PROP_TYPES = new Set([
+  "enum",
+  "boolean",
+  "number",
+  "trigger",
+  "string",
+  "color",
+  "list",
+  "viewModel",
+]);
 // WIDA Data Studio graphics (contract.studio): content-hashed files under assets/rive/studio/ (cached forever),
 // the full canvas runtime, and one shared budget for all of them together.
 export const STUDIO_WARN_BYTES = 400 * 1024;
@@ -88,7 +106,8 @@ export function contractProblems(id, contract, rml) {
         p.push(`${id}: list ${name} item view model "${spec.item}" not in the RML`);
       if (!Object.keys(spec.fields || {}).length) p.push(`${id}: ${name} lists no fields`);
       for (const [field, f] of Object.entries(spec.fields || {})) {
-        if (!PROP_TYPES.has(f.type)) p.push(`${id}: field ${name}.${field} has unknown type ${f.type}`);
+        if (!PROP_TYPES.has(f.type))
+          p.push(`${id}: field ${name}.${field} has unknown type ${f.type}`);
         if (!new RegExp(`<ViewModelProperty\\w*[^>]*name="${field}"`).test(rml))
           p.push(`${id}: field ${name}.${field} not declared in the RML`);
       }
@@ -143,7 +162,10 @@ function publish(id, dir, outDir) {
 function main() {
   const args = new Set(process.argv.slice(2));
   const doPublish = args.has("--publish");
-  const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7).split(",");
+  const only = process.argv
+    .find((a) => a.startsWith("--only="))
+    ?.slice(7)
+    .split(",");
   const force = args.has("--force");
   const manifest = existsSync(MANIFEST)
     ? JSON.parse(readFileSync(MANIFEST, "utf8"))
@@ -172,7 +194,9 @@ function main() {
       usedBy: contract.usedBy,
     };
     if (doPublish && (force || !prev || prev.sourceHash !== hash || !existsSync(file))) {
-      console.log(`publishing ${id}: spends 1 Rive CLI publish (the CLI cannot report how many are left)`);
+      console.log(
+        `publishing ${id}: spends 1 Rive CLI publish (the CLI cannot report how many are left)`,
+      );
       const tmp = studio ? mkdtempSync(join(tmpdir(), "rive-")) : OUT;
       const log = publish(id, dir, tmp);
       const buf = readFileSync(join(tmp, `${id}.riv`));
