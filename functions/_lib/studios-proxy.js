@@ -93,9 +93,17 @@ export function studioPageTitle(html, pathname, hostname) {
       );
   }
   if (!out.includes("</head>")) return out;
-  return out
-    .replace(/<head(\s[^>]*)?>/, (open) => `${open}${PROFILE_TAGS}`)
-    .replace("</head>", () => `${studioTitleGuard(hostname)}</head>`);
+  return (
+    out
+      // thelanguagepage.com stands apart from eduwonderlab.com (decision lp-separate-from-eduwonderlab): the app's tagline,
+      // in the HTML and in the page data it hydrates from, becomes this site's own promise line.
+      .replaceAll(
+        "Powered by EduWonderLab",
+        isLanguagePageHost(hostname) ? LAB_BRAND.descriptor : "Powered by EduWonderLab",
+      )
+      .replace(/<head(\s[^>]*)?>/, (open) => `${open}${PROFILE_TAGS}`)
+      .replace("</head>", () => `${studioTitleGuard(hostname)}</head>`)
+  );
 }
 
 export async function proxyStudios(request, url, upstreamFetch = fetch) {

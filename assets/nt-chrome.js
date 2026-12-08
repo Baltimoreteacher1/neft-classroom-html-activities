@@ -16,6 +16,10 @@
 
   function init() {
     if (document.getElementById("nt-chrome-style")) return;
+    // thelanguagepage.com has its own header and footer and stands apart from eduwonderlab.com
+    // (decision lp-separate-from-eduwonderlab): no Neft Teacher chrome there.
+    var host = (location.hostname || "").toLowerCase();
+    if (host === "thelanguagepage.com" || host === "www.thelanguagepage.com") return;
     var path = (location.pathname || "").toLowerCase();
     if (
       /^\/math\/(?:games|review-arcade|unit-\d+\/(?:games|6-|supplemental|parallelogram|game-|variable|cloudflare)|statistics\/(?:games|6-|mean-median))/.test(
