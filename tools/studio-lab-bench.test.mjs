@@ -11,6 +11,7 @@ import { controls, evaluate, puzzle } from "../curriculum/learning-labs/shared/m
 import { STUDIO_UNITS } from "../scripts/generate-practice-studios.mjs";
 import {
   benchItems,
+  benchOnPractice,
   benchProblems,
   goalType,
   missionProblems,
@@ -166,20 +167,11 @@ for (const id of ids) {
     const rel = `math/practice-studio/${id}/${mode === "practice" ? "" : "challenge/"}index.html`;
     assert.ok(existsSync(join(REPO_ROOT, rel)), `${rel} exists`);
     const data = pageData(rel);
-    // A lesson with an authored focusPractice (6-5) replaces its whole Practice page; the bench stays on Challenge.
-    if (mode === "practice" && ld.focusPractice) {
+    // focusPractice (6-5) and a practiceOnly section 4 (6-6) keep the bench off Practice; it stays on Challenge.
+    if (mode === "practice" && !benchOnPractice(ld)) {
       assert.ok(
         data.sections.every((s) => s.items.every((it) => !/^lab-/.test(it.id || ""))),
-        `${rel}: a focused Practice page carries no bench items`,
-      );
-      continue;
-    }
-    // A Practice section 4 overridden as practiceOnly (6-6, 946b06d7b0) keeps the bench off Practice, the same rule
-    // scripts/lib/practice-studio-config.mjs applies; the bench stays on Challenge.
-    if (mode === "practice" && ld.stageOverrides?.["3"]?.practiceOnly) {
-      assert.ok(
-        data.sections.every((s) => s.items.every((it) => !/^lab-/.test(it.id || ""))),
-        `${rel}: a practice-only Practice page carries no bench items`,
+        `${rel}: a Practice page without the bench carries no bench items`,
       );
       continue;
     }

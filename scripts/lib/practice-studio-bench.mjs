@@ -388,6 +388,14 @@ export function missionText(model) {
 
 const stripEs = ({ miss, missEs, ...rest }) => ({ ...rest, ...(miss ? { miss, missEs } : {}) });
 
+/**
+ * Whether a lesson's Practice page carries its lab bench. Two authored decisions keep it off Practice (the bench stays
+ * on Challenge): a `focusPractice` replaces the whole Practice page (6-5), and a Practice section 4 override marked
+ * `practiceOnly` (6-6, 946b06d7b0) drops it, as scripts/lib/practice-studio-config.mjs applies. `ld` is
+ * data/practice-studio/<id>.json. The generated-page test and the browser sweep both read this one rule.
+ */
+export const benchOnPractice = (ld) => !ld.focusPractice && !ld.stageOverrides?.["3"]?.practiceOnly;
+
 /** The studio items a bench contributes: { practice: { before, after }, challenge: { before, after } } for the right section. */
 export function benchItems(bench) {
   const lab = (id, task, level) => ({

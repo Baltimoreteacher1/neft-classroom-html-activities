@@ -19,7 +19,12 @@ import { extname, join, resolve } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 import { UNIT4 } from "../scripts/generate-practice-studios.mjs";
-import { goalType, settingsOf, targetSolutions } from "../scripts/lib/practice-studio-bench.mjs";
+import {
+  benchOnPractice,
+  goalType,
+  settingsOf,
+  targetSolutions,
+} from "../scripts/lib/practice-studio-bench.mjs";
 import { listLessonDirs, REPO_ROOT } from "./lib/curriculum-source.mjs";
 import { skipExit } from "./lib/skip-exit.mjs";
 
@@ -418,13 +423,15 @@ const solvedCount = (page, unit4) =>
 
 /* ---- the sweep ----------------------------------------------------------------------------------------- */
 try {
-  /** A focused Practice page (authored `focusPractice`) carries no lab bench by decision (tools/studio-lab-bench.test.mjs pins it). */
-  const focusedPractice = (/** @type {string} */ id) =>
-    JSON.parse(readFileSync(join(REPO_ROOT, `data/practice-studio/${id}.json`), "utf8"))
-      .focusPractice;
+  /** A Practice page without the bench by decision (focusPractice 6-5, practiceOnly 6-6): there is nothing to drive, and
+   *  tools/studio-lab-bench.test.mjs pins that the page carries no bench items. */
+  const noPracticeBench = (/** @type {string} */ id) =>
+    !benchOnPractice(
+      JSON.parse(readFileSync(join(REPO_ROOT, `data/practice-studio/${id}.json`), "utf8")),
+    );
   const runPage = async ({ id, mode }) => {
     const unit4 = /^4-/.test(id);
-    if (!unit4 && mode === "practice" && focusedPractice(id)) return;
+    if (!unit4 && mode === "practice" && noPracticeBench(id)) return;
     {
       const where = `${id} ${mode}`;
       const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
@@ -449,6 +456,8 @@ try {
       let plan = await planOf(page, unit4);
       if (plan.length < 3) fail(where, `expected 3+ bench items, found ${plan.length}`);
       try {
+        // Nothing to drive: stop here rather than fail later on an undefined first item.
+        if (!plan.length) throw new Error("the page mounts no bench item");
         for (const spec of plan) {
           const label = `${where} ${spec.item.id}`;
           await openItem(page, spec, unit4);
