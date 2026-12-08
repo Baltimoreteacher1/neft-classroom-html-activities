@@ -5,9 +5,13 @@
 // picture to its block, SVG sizing, the visuals loader, the teacher answer key as a Resource of its own, and the
 // browser-side SVG -> PNG rasteriser. Nothing here needs the DOM except svgToPng, and nothing fails when it is missing:
 // an exporter that has no PNG for a picture writes the alt text as a visible caption instead.
+import { isLanguagePage } from "../../brand.js";
 
 export const MLS_NAME = "Math Literacy Studio";
-export const MLS_ORIGIN = "https://eduwonderlab.com/access-practice-lab/math-literacy";
+// The address printed on an exported page: the site the teacher exported it from (decision lp-separate-from-eduwonderlab).
+export const MLS_ORIGIN = isLanguagePage()
+  ? "https://thelanguagepage.com/access-practice-lab/math-literacy"
+  : "https://eduwonderlab.com/access-practice-lab/math-literacy";
 
 // ── small text helpers ──────────────────────────────────────────────────────
 

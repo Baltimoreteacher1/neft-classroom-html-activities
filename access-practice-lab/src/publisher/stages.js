@@ -8,6 +8,7 @@ import { describeSpeech } from "../lang/audio.js";
 import { analyzeResponse, compareDrafts } from "../lang/analyze.js";
 import { sentences } from "../lang/text.js";
 import { defaultOrder, stageOf, writingOptions } from "./evidence.js";
+import { maker } from "../brand.js";
 
 export const badge = (I, mode) => mode === "independent"
   ? html`<p class="pd-badge is-independent">${icon("lock")} <strong>${I.T("Independent attempt", "Intento independiente")}</strong> · ${I.T("No frames, models, glosses or transcript. Feedback comes after you answer.", "Sin marcos, modelos, glosarios ni transcripción. La retroalimentación llega después de responder.")}</p>`
@@ -117,7 +118,7 @@ function speakFeedback(J, s, I, stage) {
     ${a.nextMoves.slice(0, 1).map((m) => html`<div class="feedback is-hint"><p class="fb-title">${icon("retry")} ${m.title}</p><p>${m.why}</p><p><strong>${I.T("Try:", "Prueba:")}</strong> ${m.ask}</p>${stage === "supported" && m.frame ? html`<p class="fine">${m.frame}</p>` : ""}</div>`)}`;
 }
 
-const teacherSheet = (I) => html`<table class="pd-table"><caption>${I.T("Practice descriptors (EduWonderLab's own, organized by WIDA language dimension; not WIDA's rubric)", "Descriptores de práctica (propios de EduWonderLab, organizados por dimensión de lenguaje de WIDA; no son la rúbrica de WIDA)")}</caption><thead><tr><th scope="col">${I.T("Dimension", "Dimensión")}</th><th scope="col">${I.T("Not yet seen", "Aún no se ve")}</th><th scope="col">${I.T("Beginning to show", "Empieza a mostrarse")}</th><th scope="col">${I.T("Shown clearly", "Se muestra con claridad")}</th></tr></thead><tbody>
+const teacherSheet = (I) => html`<table class="pd-table"><caption>${I.T("Practice descriptors (${maker()}'s own, organized by WIDA language dimension; not WIDA's rubric)", "Descriptores de práctica (propios de ${maker()}, organizados por dimensión de lenguaje de WIDA; no son la rúbrica de WIDA)")}</caption><thead><tr><th scope="col">${I.T("Dimension", "Dimensión")}</th><th scope="col">${I.T("Not yet seen", "Aún no se ve")}</th><th scope="col">${I.T("Beginning to show", "Empieza a mostrarse")}</th><th scope="col">${I.T("Shown clearly", "Se muestra con claridad")}</th></tr></thead><tbody>
   <tr><th scope="row">Discourse</th><td>Ideas not connected to the picture</td><td>Names the cause or the solution</td><td>Cause, steps and result in order</td></tr>
   <tr><th scope="row">Sentence</th><td>Single words or fragments</td><td>Some full sentences</td><td>Links ideas with because, so, then</td></tr>
   <tr><th scope="row">Word/Phrase</th><td>General words only</td><td>Some topic words</td><td>Precise words: runoff, absorb, filter</td></tr></tbody></table>`;

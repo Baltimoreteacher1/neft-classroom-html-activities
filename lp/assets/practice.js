@@ -133,6 +133,21 @@ function init() {
     again.addEventListener("click", restart);
     done.append(again);
     store.set(`done:${data.id}`, data.items ? { at: Date.now(), right, total } : { at: Date.now() });
+    window.dispatchEvent(new CustomEvent("lp:set-done", { detail: { id: data.id } }));
+    // Bonus: the Word Lab under the set (three short word games from this set's own words).
+    const lab = document.getElementById("word-lab");
+    if (lab) {
+      const go = document.createElement("a");
+      go.className = "btn secondary";
+      go.href = "#word-lab";
+      go.textContent = tr("wl.cta", "Bonus: play the Word Lab");
+      go.addEventListener("click", (e) => {
+        e.preventDefault();
+        lab.scrollIntoView({ behavior: "smooth", block: "start" });
+        lab.querySelector("[role=tab]")?.focus({ preventScroll: true });
+      });
+      done.append(go);
+    }
     // On a teacher's playlist: offer the next unfinished set, or the way back once all are done.
     const pl = store.get("playlist");
     if (pl?.code && Array.isArray(pl.items) && pl.items.some((x) => x.id === data.id)) {

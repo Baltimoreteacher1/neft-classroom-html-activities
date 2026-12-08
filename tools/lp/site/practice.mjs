@@ -95,6 +95,7 @@ ${sectionHead({ id: "skills", eyebrow: { t: "Step 2", k: "at.step2" }, title: { 
 <li><a class="at-shelf-row" href="/tools/playlist-maker/"><span><strong data-i18n="at.practice.playlist">Teachers: make a playlist</strong><span data-i18n="at.practice.playlistText">Choose sets in the order you want and share one link or QR code. No student accounts.</span></span><span aria-hidden="true">→</span></a></li>
 </ul>
 </section>
+<section class="section note"><p><strong data-i18n="wl.shelfTitle">New: Word Lab on every set</strong> <span data-i18n="wl.shelfText">Each set ends with three quick word games made from its own words: Match it, Fill the gap and Build it. Stars are saved on this device.</span></p></section>
 <section class="section note"><p><strong>More practice:</strong> the full <a href="/access-practice-lab/">ACCESS Practice Lab</a> has hundreds more activities, practice tests and a 12-week Road to ACCESS plan.</p></section>
 <section class="section note"><p><strong>Math practice:</strong> the <a href="/math/fluency-lab/">Math Fluency Lab</a> has K-8 math practice — see the idea, try it with a model, then practice one problem at a time with help that explains. Choose a grade band below or in the Lab itself.</p></section>
 ${onPageDisclaimer()}
@@ -312,6 +313,7 @@ ${modeBar(set.domain)}
 ${body}
 ${set.items ? answerKey(set) : ""}
 </div>
+<section class="at-section wordlab no-print" id="word-lab" data-wordlab="${set.id}"${set.domain === "listening" ? raw(" data-locked") : ""} aria-label="Word Lab" hidden></section>
 <section class="at-section no-print"><h2 class="atlas-display-md" data-i18n="practice.more">More practice</h2><div class="at-ledger at-ledger--pair">${siblings.map((s) => setCard(s))}</div></section>
 ${onPageDisclaimer()}
 </div>`;

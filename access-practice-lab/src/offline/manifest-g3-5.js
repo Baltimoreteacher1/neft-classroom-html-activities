@@ -124,7 +124,7 @@ export default {
   ["src/lang/purpose.js?v=4a86ba",10319,"4a86ba5123ec63007d68b9395bd9c0ed"],
   ["src/lang/rubrics.js?v=5656db",3918,"5656db97483b7fe61716e00c8be4aff9"],
   ["src/lang/scaffolds.js?v=18c8ec",1833,"18c8ecbb21fa3b0a7dfd3fdd12fa2319"],
-  ["src/lang/skill-graph.js?v=4c96a8",21647,"4c96a848309ea1494152d30729b21ccc"],
+  ["src/lang/skill-graph.js?v=f958f5",21682,"f958f59a22a486009d293896038bbc93"],
   ["src/lang/studio.js?v=fe989d",6352,"fe989ddb78819a3f06ec9c8205ced59e"],
   ["src/lang/text.js?v=391bde",5966,"391bde3f4bec127012aa31670cbe3521"],
   ["src/lang/thermostat.js?v=2dce09",3765,"2dce09e2f335c7d4a4877cc0abf08d63"],
