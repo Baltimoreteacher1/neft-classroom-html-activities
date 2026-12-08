@@ -444,6 +444,7 @@ ${
         <li><h3>${bi("Combine like terms", "Combina términos semejantes")}</h3><p>${bi("Group terms with the same variable part, then add their coefficients.", "Agrupa los términos con la misma parte variable y luego suma sus coeficientes.")}</p><p class="ka-example">4x + 3 + 2x + 5 = 6x + 8</p></li>
         <li><h3>${bi("Use the Distributive Property", "Usa la propiedad distributiva")}</h3><p>${bi("Multiply the outside factor by every term inside the parentheses.", "Multiplica el factor de afuera por cada término dentro del paréntesis.")}</p><p class="ka-example">3(x + 4) = 3x + 12</p></li>
         <li><h3>${bi("Distribute, then combine", "Distribuye y luego combina")}</h3><p>${bi("Distribute first. Then combine terms with the same variable part.", "Primero distribuye. Después combina los términos con la misma parte variable.")}</p><p class="ka-example">3(x + 4) + 2(x + 1) = 3x + 12 + 2x + 2 = 5x + 14</p></li>
+        <li><h3>${bi("Substitute to evaluate", "Sustituye para evaluar")}</h3><p>${bi("Replace each variable with its value, then follow the order of operations.", "Reemplaza cada variable con su valor y luego sigue el orden de las operaciones.")}</p><p class="ka-example">5x + 14, when x = 2: 5(2) + 14 = 24</p></li>
       </ol>
     </section>`
     : ""
