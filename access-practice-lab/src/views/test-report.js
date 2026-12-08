@@ -9,6 +9,7 @@ import { CRITERIA, PRACTICE_BANDS } from "../lang/rubrics.js";
 import { loadErrorReflections } from "../store.js";
 import { BASE, CORE_DOMAINS, DOMAIN_META, html, icon, raw } from "../util.js";
 import { modeOf, modePhrase, modeText, otherMode, rich } from "./test-modes.js";
+import { maker } from "../brand.js";
 
 const IGN = raw("data-nsr-ignore");
 
@@ -110,8 +111,8 @@ export function modeCardsHTML(I, rec, { started, minutes }) {
                 >${I.T("Allow one replay of each recording", "Permitir una repetición de cada grabación")}
                 <span class="fine"
                   >${I.T(
-                    "EduWonderLab rehearsal setting. It does not grant or represent an official testing accommodation. Ask your teacher about your assessment plan.",
-                    "Ajuste de ensayo de EduWonderLab. No otorga ni representa una adaptación oficial para la evaluación. Pregunta a tu docente sobre tu plan de evaluación.",
+                    `${maker()} rehearsal setting. It does not grant or represent an official testing accommodation. Ask your teacher about your assessment plan.`,
+                    `Ajuste de ensayo de ${maker()}. No otorga ni representa una adaptación oficial para la evaluación. Pregunta a tu docente sobre tu plan de evaluación.`,
                   )}</span
                 ></span
               ></label

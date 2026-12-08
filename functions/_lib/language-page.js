@@ -357,6 +357,9 @@ export function familyTourElsewhere(url) {
  * The HTML the lab host serves names The Language Page for crawlers and link previews, not only after
  * JavaScript runs: the shell is one file shared with eduwonderlab.com, so the rename happens on the way out.
  */
+/** Bump when assets/lp-brand-guard.js changes, so browsers fetch the new copy. */
+export const BRAND_GUARD_VERSION = "2026-12-08";
+
 export const LAB_BRAND = {
   name: "The Language Page",
   // Joel, 2026-11-24 (data/product-decisions.json "lp-site-name-the-language-page"): one name and one plain promise.
@@ -498,6 +501,26 @@ export function brandLabHtml(html, pathname) {
     html = html
       .replace(/<a href="\/">EduWonderLab<\/a>/g, `<a href="/">${LAB_BRAND.name}</a>`)
       .replace(/\s*<a href="\/curriculum\/">[^<]*<\/a>/g, "");
+  // The Math Fluency Lab (/math/fluency-lab/) is served here too: its own masthead, titles and kicker name this site,
+  // and its eduwonderlab.com canonical gives way to this host's own (added below). Scripts, styles and lowercase
+  // eduwonderlab.com URLs are left alone; only the visible brand word changes.
+  if (pathname.toLowerCase().startsWith("/math/fluency-lab/"))
+    html = html
+      .replace(/<link rel="canonical" href="https:\/\/eduwonderlab\.com[^"]*"\s*\/?>\s*/g, "")
+      .split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>)/i)
+      .map((part, i) =>
+        i % 2
+          ? part
+          : part.replace(/EduWonderLab/gi, (w) =>
+              w === w.toUpperCase() ? LAB_BRAND.name.toUpperCase() : LAB_BRAND.name,
+            ),
+      )
+      .join("")
+      // The Lab's own scripts set titles and draw text after load; this keeps those saying the same thing.
+      .replace(
+        "</head>",
+        `<script src="/assets/lp-brand-guard.js?v=${BRAND_GUARD_VERSION}" defer></script>\n</head>`,
+      );
   const canonicalPath = pathname === LAB_BASE || pathname === `${LAB_BASE}/` ? "/" : pathname;
   const canonical = `https://${LANGUAGE_PAGE_HOST}${canonicalPath}`;
   const titled = hubTitle(html)

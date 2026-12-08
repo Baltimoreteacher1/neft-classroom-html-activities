@@ -254,7 +254,17 @@ const EXCLUSIVE = new Set([
  * actually carry a script, and the full gate at push time runs it regardless. */
 const UNIVERSAL = ["check"];
 const CARRIES_SCRIPT = /\.(js|mjs|cjs|html?)$/i;
+// Anything thelanguagepage.com serves or rewrites: a change here could put the EduWonderLab name or an eduwonderlab.com
+// link back on that host (decision lp-separate-from-eduwonderlab). validate:lp-separation takes about 1.5s, so it rides
+// along with whichever rule covers the path instead of competing for the first match.
+const LP_SEPARATION =
+  /^(access-practice-lab\/|access-teacher\/|lp\/|tools\/lp\/|learning-studios\/|bcpss-teachers\/|math\/fluency-lab\/|shared\/save-resume\/|assets\/(nt-chrome|lp-brand-guard)\.js$|functions\/_lib\/(language-page|studios-proxy|lp-front)[^/]*\.js$|data\/lp-separation-allowlist\.json$|tools\/validate-lp-separation\.mjs$)/;
 const COVERAGE = [
+  // THELANGUAGEPAGE.COM SEPARATION GATE: its own script, allowlist and the runtime brand guard.
+  [
+    /^(tools\/validate-lp-separation\.mjs|data\/lp-separation-allowlist\.json|assets\/lp-brand-guard\.js)$/,
+    ["validate:lp-separation", "validate:js-syntax", "check"],
+  ],
   // LUMA FAMILY GUIDES
   [
     /^(lp\/assets\/luma\/demo|tools\/(luma-demos\.test|verify-luma-demos-browser)\.mjs$)/,
@@ -2222,6 +2232,7 @@ function scopeFor(paths, ctx = {}) {
   if (paths.length === 0) return null; // nothing changed → caller decides
   const picked = new Set(UNIVERSAL);
   if (paths.some((p) => CARRIES_SCRIPT.test(p))) picked.add("validate:js-syntax");
+  if (paths.some((p) => LP_SEPARATION.test(p))) picked.add("validate:lp-separation");
   for (const p of paths) {
     const rule = COVERAGE.find(([re]) => re.test(p));
     if (!rule) {

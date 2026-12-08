@@ -17,6 +17,7 @@ import { summarize } from "./summary.js";
 import { SKILLS, crumbs, gradeSwitch, longDate, skillArt, skillIcon, skillName, voicesL } from "./ui.js";
 import { award, getEngagement, saveEngagement, weekKey } from "../engagement.js";
 import { familyTourHost } from "../family-tour-host.js";
+import { maker } from "../brand.js";
 
 const ATLAS = `${BASE}/pictures/atlas`;
 const QUAD = html`<span class="atlas-quad" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
@@ -311,6 +312,6 @@ function scheduleReminder(ctx) {
     if (sessionStorage.getItem("ewl-family-reminder") === stamp) return;
     sessionStorage.setItem("ewl-family-reminder", stamp);
     const spanish = ctx.prefs.lang === "es";
-    new Notification(spanish ? "Práctica familiar de EduWonderLab" : "EduWonderLab family practice", { body: spanish ? "Hay una práctica breve y opcional cuando le venga bien a su familia." : "A short optional practice moment is ready when it works for your family." });
+    new Notification(spanish ? `Práctica familiar de ${maker()}` : `${maker()} family practice`, { body: spanish ? "Hay una práctica breve y opcional cuando le venga bien a su familia." : "A short optional practice moment is ready when it works for your family." });
   }, 30000);
 }
