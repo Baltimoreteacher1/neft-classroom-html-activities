@@ -30,7 +30,9 @@ ${read("./homework-v4.play.js")}
 `;
 const minified = minifySync("homework-v4.bundle.js", SOURCE, { compress: false, mangle: false });
 if (minified.errors?.length)
-  throw new Error(`homework-v4: minify failed: ${minified.errors.map((e) => e.message).join("; ")}`);
+  throw new Error(
+    `homework-v4: minify failed: ${minified.errors.map((e) => e.message).join("; ")}`,
+  );
 const RUNTIME = `${minified.code.trim()}\n`;
 
 const NAME = `homework-v4-${createHash("sha256").update(RUNTIME).digest("hex").slice(0, 10)}.bundle.js`;
