@@ -31,6 +31,7 @@ import { simStageHTML } from "../future-language/world-stage.js";
 import { speakAsCharacter, startPartnerRive } from "../future-language/partner-rive.js";
 import { engineValues, labProgress } from "../future-language/engine-progress.js";
 import { startEngineRive } from "../future-language/engine-rive.js";
+import { startWetlandRive } from "../future-language/wetland-rive.js";
 
 // Ephemeral in-memory UI state per mounted session (persisted drafts live in localStorage via state.js)
 const ui = {
@@ -694,6 +695,7 @@ export async function render(ctx) {
   await ensureStylesheet("future-language.css");
   startPartnerRive();
   startEngineRive();
+  startWetlandRive();
   const I = i18nFor(ctx);
   const band = currentBand(ctx);
   const state = loadFutureState();

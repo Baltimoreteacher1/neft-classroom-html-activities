@@ -5,6 +5,13 @@ import { choose, currentRound, isWon, newGame, roundWords } from "../lang/sound-
 import { canSpeak, speak } from "../speech.js";
 import { announce, html, icon } from "../util.js";
 import { loadVoice, saveVoice, voiceCrumbs, voiceHref } from "./voice-common.js";
+import {
+  disposeSoundBridgeRive,
+  mountSoundBridgeRive,
+  soundBridgeHearing,
+  soundBridgeOutcome,
+  soundBridgeReset,
+} from "./voice-sounds-rive.js";
 
 const games = new Map(); // set id → game (this tab)
 export const findSoundSet = (id) => SOUND_SETS.find((s) => s.id === id) || null;
@@ -14,7 +21,8 @@ const gameFor = (set) => {
 };
 
 function bridgeHTML(game, I) {
-  return html`<div
+  // .sb-stage hosts the optional Rive layer (voice-sounds-rive.js); .sb-bridge is its fallback and stays the meaning.
+  return html`<div class="sb-stage" data-sb-stage><div
       class="sb-bridge"
       role="img"
       aria-label="${I.S(`Bridge: ${game.placed} of ${game.goal} planks laid`, `Puente: ${game.placed} de ${game.goal} tablas colocadas`)}"
@@ -22,7 +30,7 @@ function bridgeHTML(game, I) {
       <span class="sb-bank" aria-hidden="true"></span>
       ${Array.from({ length: game.goal }, (_, i) => html`<span class="sb-plank ${i < game.placed ? "is-laid" : ""}" aria-hidden="true"></span>`)}
       <span class="sb-bank is-far" aria-hidden="true"></span>
-    </div>
+    </div></div>
     <p class="sb-count" aria-live="polite">
       ${I.T(`Planks laid: ${game.placed} of ${game.goal}`, `Tablas colocadas: ${game.placed} de ${game.goal}`)}
     </p>`;
@@ -134,7 +142,7 @@ export function soundsClick(e, ctx, I, id) {
   const t = e.target;
   if (t.closest("[data-sb-play]")) {
     const round = currentRound(game);
-    if (round) sayWord(roundWords(set, round)[round.target].word, ctx);
+    if (round) soundBridgeHearing(sayWord(roundWords(set, round)[round.target].word, ctx));
     return true;
   }
   const hear = t.closest("[data-sb-hear]");
@@ -145,6 +153,7 @@ export function soundsClick(e, ctx, I, id) {
   const pick = t.closest("[data-sb-choose]");
   if (pick) {
     const result = choose(game, Number(pick.dataset.sbChoose));
+    soundBridgeOutcome(result);
     if (result && isWon(game)) {
       const state = loadVoice();
       state.sounds ||= {};
@@ -162,8 +171,17 @@ export function soundsClick(e, ctx, I, id) {
   }
   if (t.closest("[data-sb-new]")) {
     games.set(set.id, newGame(set));
+    soundBridgeReset();
     ctx.rerender();
     return true;
   }
   return false;
 }
+
+/** After every render: mount the Rive layer over the bridge, or keep the running one (voice-sounds-rive.js). */
+export function soundsMount(root, ctx, I, id) {
+  const set = findSoundSet(id);
+  if (set) mountSoundBridgeRive(root, set.id, gameFor(set));
+  else disposeSoundBridgeRive();
+}
+export const soundsUnmount = disposeSoundBridgeRive;

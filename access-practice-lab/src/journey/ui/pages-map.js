@@ -4,6 +4,8 @@
 import { html, icon, raw } from "../../util.js";
 import { FEATURES, MISSIONS, MISSION_IDS, UNITS, missionNumber, stepInfo } from "../curriculum.js";
 import { missionProgress, missionStatus } from "../state.js";
+import { journeyProgress } from "../../progress-model.js";
+import { progressFigureHTML } from "../../progress-rive.js";
 import {
   KLU_NAME,
   MISSION_STATUS,
@@ -144,6 +146,7 @@ export function mapHTML(ctx, deps = {}) {
           ${I.T("Follow the trail from telling stories to making your case. Open any mission; the marker shows where you are.", "Sigue el sendero desde contar historias hasta defender tu postura. Abre cualquier misión; el marcador muestra dónde estás.")}
         </p>
       </div>
+      ${progressFigureHTML(I, "journey", journeyProgress(d.state, band), band)}
       <div class="jr-map-tools">
         <a class="btn btn-primary" href="${stepHref(band, rec.mission, rec.step)}"
           >${I.T(`Go to Mission ${missionNumber(rec.mission)}, Step ${step.n}`, `Ir a la misión ${missionNumber(rec.mission)}, paso ${step.n}`)}${icon("arrow-right")}</a

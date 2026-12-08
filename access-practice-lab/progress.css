@@ -2374,3 +2374,65 @@
     color: #000;
   }
 }
+
+/* Progress medallion (src/progress-rive.js; Rive draws over .pr-svg when allowed, rive/progress/). */
+.pr-figure {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-1);
+  width: 10rem;
+  margin: 0;
+}
+.pass-hero .pr-figure {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+.jr-map-head .pr-figure {
+  justify-self: start;
+}
+.pr-stage {
+  width: 100%;
+}
+.pr-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pr-track,
+.pr-arc {
+  fill: none;
+  stroke-width: 12;
+}
+.pr-track {
+  stroke: var(--line);
+}
+.pr-arc {
+  stroke: var(--brand-accent);
+}
+.pr-disc {
+  fill: var(--surface);
+  stroke: var(--brand);
+  stroke-width: 3;
+}
+.pr-star {
+  fill: var(--brand-brass);
+  stroke: var(--brand);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.pr-pip {
+  fill: var(--surface);
+  stroke: var(--brand);
+  stroke-width: 2;
+}
+.pr-pip.is-lit {
+  fill: var(--brand-brass);
+}
+.pr-caption {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.pass-hero .pr-caption {
+  color: var(--on-dark-muted);
+}

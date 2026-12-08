@@ -187,7 +187,9 @@ export function audienceHeadHTML(I) {
         </p>
       </div>
       <div class="lpa-scene" aria-hidden="true">
-        <img class="lpa-current" src="${BASE}/pictures/atlas/language-current.svg" alt="" decoding="async" fetchpriority="high" />
+        <div class="lpa-stage" data-hero-harbor>
+          <img class="lpa-current" src="${BASE}/pictures/atlas/language-current.svg" alt="" decoding="async" fetchpriority="high" />
+        </div>
       </div>
     </div>`;
 }

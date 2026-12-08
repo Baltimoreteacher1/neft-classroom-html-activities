@@ -55,6 +55,7 @@ import {
   trackDisclosures,
 } from "../studio-ui.js";
 import { ART, BASE, announce, html, icon, raw, storage, wordCount } from "../util.js";
+import { voiceMicHTML } from "../voice-mic-stage.js";
 
 // Present only after a learner joins a class (class/link.js); the class code is never loaded for anyone else.
 const CLASS_LINK_KEY = "accessPracticeLabClass:v1:link";
@@ -410,6 +411,7 @@ function recorderBlock(task, state) {
       ${rec ? html`<span class="rec-pulse" aria-hidden="true"></span><span><strong>${I.T("Recording.", "Grabando.")}</strong> ${I.T("The microphone is on. Press Stop when you are done.", "El micrófono está encendido. Presiona Detener cuando termines.")}</span>` : html`${icon("record")}<span>${takes.length ? I.T(`${takes.length} ${takes.length === 1 ? "try" : "tries"} saved on this device. The microphone is off.`, `${takes.length} ${takes.length === 1 ? "intento guardado" : "intentos guardados"} en este dispositivo. El micrófono está apagado.`) : I.T("Ready. The microphone is off until you press Record.", "Listo. El micrófono está apagado hasta que presiones Grabar.")}</span>`}
     </p>
     <div class="rec-main">
+      ${raw(voiceMicHTML(key, { recording: rec, model: `studio:${task.id}` }))}
       ${
         rec
           ? html`<button type="button" class="rec-btn is-stop" data-rec-stop="${key}">

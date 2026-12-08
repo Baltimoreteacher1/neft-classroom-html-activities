@@ -1,6 +1,8 @@
 const root = "/curriculum/family-connections/";
 const path = location.pathname;
-const active = path.includes("/weekly-sheet/") ? "week" : path.includes("/math-studio/") ? "studio" : path.includes("/homework.html") ? "tonight" : "tonight";
+// Production serves /lessons/<id>/homework (Cloudflare drops ".html"); match both forms.
+const isHomework = /\/homework(?:\.html)?$/.test(path);
+const active = path.includes("/weekly-sheet/") ? "week" : path.includes("/math-studio/") ? "studio" : isHomework ? "tonight" : "tonight";
 let storage = null;
 try { storage = localStorage; } catch {}
 let language = new URLSearchParams(location.search).get("lang") || storage?.getItem("hw_lang_mode") || "en";
@@ -33,7 +35,7 @@ for (const [id, en, es, href] of links) {
   a.href = href;
   if (id === active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   if (!a.querySelector(".lang-en, .lang-es")) a.textContent = language === "es" ? es : en;
-  if (id === "studio" && path.includes("/homework.html")) a.href += `?lesson=${encodeURIComponent(path.split("/")[2])}`;
+  if (id === "studio" && isHomework) a.href += `?lesson=${encodeURIComponent(path.split("/")[2])}`;
   if (language === "es") a.href += `${a.href.includes("?") ? "&" : "?"}lang=es`;
 }
 const group = nav;
@@ -70,4 +72,4 @@ document.addEventListener("change", (event) => {
 });
 document.addEventListener("family-math-complete", () => import("./family-state.js").then(({ markToday }) => markToday(storage)));
 
-if (path.includes("/homework.html")) import("/assets/rive/rive-math-engine.js").then((m) => m.bootFamilyHomeworkRive?.(document)).catch(() => {});
+if (isHomework) import("/assets/rive/rive-math-engine.js").then((m) => m.bootFamilyHomeworkRive?.(document)).catch(() => {});

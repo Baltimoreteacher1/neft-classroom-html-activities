@@ -1,0 +1,482 @@
+<Rive version="1" kind="fragment">
+<!-- Chesapeake Wetland scene for the Future Language simulator s68-wetland-ecosystem.
+     Contract: rive/wetland-scene/contract.json. The host (access-practice-lab/src/future-language/wetland-rive.js)
+     writes every value from the simulator's own runSimulationModel("ecosystem-balance"); nothing is decided here.
+       oxygenPct    number 0..100  oxygen bar width, bubble density
+       fishCount    number 0..200  fish bar width, fish shown (one per ~35)
+       plantGrowth  number 0..1    marsh grass height
+       waterClarity number 0..1    silt overlay fades as water clears
+       stable       bool           lamp teal + bright sun when true, coral lamp + hazy sun when false
+       oxygenTarget number 0..100  oxygen target mark (hidden at 0)
+       fishTarget   number 0..200  fish target mark (hidden at 0)
+     No text in this file: every word is in the page, in the visitor's language. -->
+    <Artboard defaultStateMachineId="5:1" viewModelId="2:1" viewModelInstanceId="2:9" styleId="0:5" width="680" height="300" name="Wetland" id="0:1">
+<LayoutComponentStyle name="Wetland Style" id="0:5"/>
+        <Node x="348" y="58" name="lamp">
+            <Shape x="0" y="0" name="lampOk" id="1:1">
+                <Ellipse originX="0.5" originY="0.5" width="32" height="32" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF0D7A74" name="Color"/>
+                </Fill>
+                <Stroke thickness="3" name="Stroke">
+                    <SolidColor colorValue="FFFFFFFF" name="Color"/>
+                </Stroke>
+            </Shape>
+            <Shape x="0" y="0" name="lampRisk" id="1:2">
+                <Ellipse originX="0.5" originY="0.5" width="32" height="32" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFC85A38" name="Color"/>
+                </Fill>
+                <Stroke thickness="3" name="Stroke">
+                    <SolidColor colorValue="FFFFFFFF" name="Color"/>
+                </Stroke>
+            </Shape>
+        </Node>
+        <Node x="192" y="74" opacity="0" name="fishTick" id="1:3">
+            <DataBindContext sourcePathIds="2:1-2:8" propertyKey="13" converterId="3:4"/>
+            <DataBindContext sourcePathIds="2:1-2:8" propertyKey="18" converterId="3:5"/>
+            <Shape x="0" y="0" name="rect">
+                <Rectangle originX="0.5" originY="0.5" width="4" height="28" cornerRadiusTL="2" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="Color"/>
+                </Fill>
+            </Shape>
+        </Node>
+        <Shape x="60" y="74" name="fishFill">
+            <Rectangle originX="0" originY="0.5" width="72" height="16" cornerRadiusTL="8" name="Path"><DataBindContext sourcePathIds="2:1-2:3" propertyKey="20" converterId="3:22"/></Rectangle>
+            <Fill name="Fill">
+                <SolidColor colorValue="FFF0B443" name="Color"/>
+            </Fill>
+        </Shape>
+        <Shape x="180" y="74" name="fishTrack">
+            <Rectangle originX="0.5" originY="0.5" width="240" height="16" cornerRadiusTL="8" name="Path"/>
+            <Fill name="Fill">
+                <SolidColor colorValue="FF10293E" name="Color"/>
+            </Fill>
+        </Shape>
+        <Node x="40" y="74" name="fishIcon">
+            <Shape x="-2.5" y="0" name="path">
+                <PointsPath isClosed="true" name="Path">
+                    <CubicDetachedVertex x="-5.5" y="0" inRotation="0.643501" inDistance="6.66667" outRotation="-0.643501" outDistance="6.66667"/>
+                    <CubicDetachedVertex x="10.5" y="0" inRotation="-2.49809" inDistance="6.66667" outRotation="2.49809" outDistance="6.66667"/>
+                </PointsPath>
+                <PointsPath isClosed="true" name="Path">
+                    <StraightVertex x="-5.5" y="0"/>
+                    <StraightVertex x="-10.5" y="-5"/>
+                    <StraightVertex x="-10.5" y="5"/>
+                </PointsPath>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFF0B443" name="Color"/>
+                </Fill>
+            </Shape>
+        </Node>
+        <Node x="216" y="42" opacity="0" name="o2Tick" id="1:8">
+            <DataBindContext sourcePathIds="2:1-2:7" propertyKey="13" converterId="3:3"/>
+            <DataBindContext sourcePathIds="2:1-2:7" propertyKey="18" converterId="3:9"/>
+            <Shape x="0" y="0" name="rect">
+                <Rectangle originX="0.5" originY="0.5" width="4" height="28" cornerRadiusTL="2" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="Color"/>
+                </Fill>
+            </Shape>
+        </Node>
+        <Shape x="60" y="42" name="o2Fill">
+            <Rectangle originX="0" originY="0.5" width="96" height="16" cornerRadiusTL="8" name="Path"><DataBindContext sourcePathIds="2:1-2:2" propertyKey="20" converterId="3:21"/></Rectangle>
+            <Fill name="Fill">
+                <SolidColor colorValue="FF8AD4E6" name="Color"/>
+            </Fill>
+        </Shape>
+        <Shape x="180" y="42" name="o2Track">
+            <Rectangle originX="0.5" originY="0.5" width="240" height="16" cornerRadiusTL="8" name="Path"/>
+            <Fill name="Fill">
+                <SolidColor colorValue="FF10293E" name="Color"/>
+            </Fill>
+        </Shape>
+        <Node x="38" y="42" name="o2Icon">
+            <Shape x="8" y="-8" name="circle">
+                <Ellipse originX="0.5" originY="0.5" width="7" height="7" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="Color"/>
+                </Fill>
+            </Shape>
+            <Shape x="0" y="0" name="circle">
+                <Ellipse originX="0.5" originY="0.5" width="14" height="14" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="Color"/>
+                </Fill>
+                <Stroke thickness="2" name="Stroke">
+                    <SolidColor colorValue="FF8AD4E6" name="Color"/>
+                </Stroke>
+            </Shape>
+        </Node>
+        <Shape x="168" y="58" name="panel">
+            <Rectangle originX="0.5" originY="0.5" width="304" height="84" cornerRadiusTL="14" name="Path"/>
+            <Fill name="Fill">
+                <SolidColor colorValue="FF15324A" name="Color"/>
+            </Fill>
+        </Shape>
+        <Node x="110" y="206" scaleY="0.4375" name="marsh" id="1:4">
+            <DataBindContext sourcePathIds="2:1-2:4" propertyKey="17" converterId="3:26"/>
+            <Shape x="63" y="-37" name="path">
+                <PointsPath isClosed="true" name="Path">
+                    <StraightVertex x="-9" y="37"/>
+                    <StraightVertex x="3" y="-37"/>
+                    <StraightVertex x="9" y="37"/>
+                </PointsPath>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF2FA36C" name="Color"/>
+                </Fill>
+            </Shape>
+            <Shape x="39" y="-44" name="path">
+                <PointsPath isClosed="true" name="Path">
+                    <StraightVertex x="-9" y="44"/>
+                    <StraightVertex x="1" y="-44"/>
+                    <StraightVertex x="9" y="44"/>
+                </PointsPath>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF238859" name="Color"/>
+                </Fill>
+            </Shape>
+            <Shape x="14" y="-52" name="path">
+                <PointsPath isClosed="true" name="Path">
+                    <StraightVertex x="-10" y="52"/>
+                    <StraightVertex x="2" y="-52"/>
+                    <StraightVertex x="10" y="52"/>
+                </PointsPath>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF2FA36C" name="Color"/>
+                </Fill>
+            </Shape>
+            <Shape x="-11" y="-42" name="path">
+                <PointsPath isClosed="true" name="Path">
+                    <StraightVertex x="-9" y="42"/>
+                    <StraightVertex x="1" y="-42"/>
+                    <StraightVertex x="9" y="42"/>
+                </PointsPath>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF238859" name="Color"/>
+                </Fill>
+            </Shape>
+            <Shape x="-37" y="-48" name="path">
+                <PointsPath isClosed="true" name="Path">
+                    <StraightVertex x="-9" y="48"/>
+                    <StraightVertex x="1" y="-48"/>
+                    <StraightVertex x="9" y="48"/>
+                </PointsPath>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF2FA36C" name="Color"/>
+                </Fill>
+            </Shape>
+            <Shape x="-62" y="-39" name="path">
+                <PointsPath isClosed="true" name="Path">
+                    <StraightVertex x="-8" y="39"/>
+                    <StraightVertex x="0" y="-39"/>
+                    <StraightVertex x="8" y="39"/>
+                </PointsPath>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF238859" name="Color"/>
+                </Fill>
+            </Shape>
+        </Node>
+        <Shape x="115" y="243.171" name="mud">
+            <PointsPath isClosed="true" name="Path">
+                <CubicDetachedVertex x="-115" y="-47.1714" outRotation="-0.281232" outDistance="62.4535"/>
+                <CubicDetachedVertex x="95" y="-29.1714" inRotation="-2.79015" inDistance="85.2082"/>
+                <StraightVertex x="115" y="56.8286"/>
+                <CubicDetachedVertex x="-97" y="56.8286" outRotation="3.14159" outDistance="12"/>
+                <CubicDetachedVertex x="-115" y="38.8286" inRotation="1.5708" inDistance="12"/>
+            </PointsPath>
+            <Fill name="Fill">
+                <SolidColor colorValue="FF6B4730" name="Color"/>
+            </Fill>
+        </Shape>
+        <Shape x="415" y="214" opacity="0.51" name="murk" id="1:9">
+            <DataBindContext sourcePathIds="2:1-2:5" propertyKey="18" converterId="3:27"/>
+            <PointsPath isClosed="true" name="Path">
+                <StraightVertex x="-265" y="-86"/>
+                <StraightVertex x="265" y="-86"/>
+                <CubicDetachedVertex x="265" y="68" outRotation="1.5708" outDistance="12"/>
+                <CubicDetachedVertex x="247" y="86" inRotation="0" inDistance="12"/>
+                <StraightVertex x="-265" y="86"/>
+            </PointsPath>
+            <Fill name="Fill">
+                <SolidColor colorValue="FFB89643" name="Color"/>
+            </Fill>
+        </Shape>
+        <Node name="bubbles" id="1:5">
+            <DataBindContext sourcePathIds="2:1-2:2" propertyKey="18" converterId="3:28"/>
+            <Shape x="640" y="215" name="circle">
+                <Ellipse originX="0.5" originY="0.5" width="10" height="10" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="Color"/>
+                </Fill>
+                <Stroke thickness="1.5" name="Stroke">
+                    <SolidColor colorValue="FF0D7A74" name="Color"/>
+                </Stroke>
+            </Shape>
+            <Shape x="570" y="270" name="circle">
+                <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="Color"/>
+                </Fill>
+                <Stroke thickness="1.5" name="Stroke">
+                    <SolidColor colorValue="FF0D7A74" name="Color"/>
+                </Stroke>
+            </Shape>
+            <Shape x="480" y="240" name="circle">
+                <Ellipse originX="0.5" originY="0.5" width="12" height="12" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="Color"/>
+                </Fill>
+                <Stroke thickness="1.5" name="Stroke">
+                    <SolidColor colorValue="FF0D7A74" name="Color"/>
+                </Stroke>
+            </Shape>
+            <Shape x="390" y="260" name="circle">
+                <Ellipse originX="0.5" originY="0.5" width="8" height="8" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="Color"/>
+                </Fill>
+                <Stroke thickness="1.5" name="Stroke">
+                    <SolidColor colorValue="FF0D7A74" name="Color"/>
+                </Stroke>
+            </Shape>
+            <Shape x="260" y="230" name="circle">
+                <Ellipse originX="0.5" originY="0.5" width="10" height="10" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="Color"/>
+                </Fill>
+                <Stroke thickness="1.5" name="Stroke">
+                    <SolidColor colorValue="FF0D7A74" name="Color"/>
+                </Stroke>
+            </Shape>
+        </Node>
+        <Node name="school" id="1:6">
+            <Node x="600" y="235" name="fish5" id="1:15">
+                <DataBindContext sourcePathIds="2:1-2:3" propertyKey="18" converterId="3:35"/>
+                <Shape x="-6" y="0" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <CubicDetachedVertex x="-10" y="0" inRotation="0.558599" inDistance="12.5786" outRotation="-0.558599" outDistance="12.5786"/>
+                        <CubicDetachedVertex x="20" y="0" inRotation="-2.52134" inDistance="11.4698" outRotation="2.52134" outDistance="11.4698"/>
+                    </PointsPath>
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="-10" y="0"/>
+                        <StraightVertex x="-20" y="-8"/>
+                        <StraightVertex x="-20" y="8"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFF0B443" name="Color"/>
+                    </Fill>
+                    <Stroke thickness="2" name="Stroke">
+                        <SolidColor colorValue="FF15324A" name="Color"/>
+                    </Stroke>
+                </Shape>
+            </Node>
+            <Node x="360" y="250" name="fish4" id="1:14">
+                <DataBindContext sourcePathIds="2:1-2:3" propertyKey="18" converterId="3:34"/>
+                <Shape x="-6" y="0" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <CubicDetachedVertex x="-10" y="0" inRotation="0.558599" inDistance="12.5786" outRotation="-0.558599" outDistance="12.5786"/>
+                        <CubicDetachedVertex x="20" y="0" inRotation="-2.52134" inDistance="11.4698" outRotation="2.52134" outDistance="11.4698"/>
+                    </PointsPath>
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="-10" y="0"/>
+                        <StraightVertex x="-20" y="-8"/>
+                        <StraightVertex x="-20" y="8"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFF0B443" name="Color"/>
+                    </Fill>
+                    <Stroke thickness="2" name="Stroke">
+                        <SolidColor colorValue="FF15324A" name="Color"/>
+                    </Stroke>
+                </Shape>
+            </Node>
+            <Node x="540" y="160" name="fish3" id="1:13">
+                <DataBindContext sourcePathIds="2:1-2:3" propertyKey="18" converterId="3:33"/>
+                <Shape x="-6" y="0" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <CubicDetachedVertex x="-10" y="0" inRotation="0.558599" inDistance="12.5786" outRotation="-0.558599" outDistance="12.5786"/>
+                        <CubicDetachedVertex x="20" y="0" inRotation="-2.52134" inDistance="11.4698" outRotation="2.52134" outDistance="11.4698"/>
+                    </PointsPath>
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="-10" y="0"/>
+                        <StraightVertex x="-20" y="-8"/>
+                        <StraightVertex x="-20" y="8"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFF0B443" name="Color"/>
+                    </Fill>
+                    <Stroke thickness="2" name="Stroke">
+                        <SolidColor colorValue="FF15324A" name="Color"/>
+                    </Stroke>
+                </Shape>
+            </Node>
+            <Node x="430" y="205" name="fish2" id="1:12">
+                <DataBindContext sourcePathIds="2:1-2:3" propertyKey="18" converterId="3:32"/>
+                <Shape x="-6" y="0" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <CubicDetachedVertex x="-10" y="0" inRotation="0.558599" inDistance="12.5786" outRotation="-0.558599" outDistance="12.5786"/>
+                        <CubicDetachedVertex x="20" y="0" inRotation="-2.52134" inDistance="11.4698" outRotation="2.52134" outDistance="11.4698"/>
+                    </PointsPath>
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="-10" y="0"/>
+                        <StraightVertex x="-20" y="-8"/>
+                        <StraightVertex x="-20" y="8"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFF0B443" name="Color"/>
+                    </Fill>
+                    <Stroke thickness="2" name="Stroke">
+                        <SolidColor colorValue="FF15324A" name="Color"/>
+                    </Stroke>
+                </Shape>
+            </Node>
+            <Node x="300" y="170" name="fish1" id="1:11">
+                <DataBindContext sourcePathIds="2:1-2:3" propertyKey="18" converterId="3:31"/>
+                <Shape x="-6" y="0" name="path">
+                    <PointsPath isClosed="true" name="Path">
+                        <CubicDetachedVertex x="-10" y="0" inRotation="0.558599" inDistance="12.5786" outRotation="-0.558599" outDistance="12.5786"/>
+                        <CubicDetachedVertex x="20" y="0" inRotation="-2.52134" inDistance="11.4698" outRotation="2.52134" outDistance="11.4698"/>
+                    </PointsPath>
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="-10" y="0"/>
+                        <StraightVertex x="-20" y="-8"/>
+                        <StraightVertex x="-20" y="8"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FFF0B443" name="Color"/>
+                    </Fill>
+                    <Stroke thickness="2" name="Stroke">
+                        <SolidColor colorValue="FF15324A" name="Color"/>
+                    </Stroke>
+                </Shape>
+            </Node>
+        </Node>
+        <Shape x="415" y="268" name="waterDeep">
+            <PointsPath isClosed="true" name="Path">
+                <StraightVertex x="-265" y="-32"/>
+                <StraightVertex x="265" y="-32"/>
+                <CubicDetachedVertex x="265" y="14" outRotation="1.5708" outDistance="12"/>
+                <CubicDetachedVertex x="247" y="32" inRotation="0" inDistance="12"/>
+                <StraightVertex x="-265" y="32"/>
+            </PointsPath>
+            <Fill name="Fill">
+                <SolidColor colorValue="FF0D7A74" name="Color"/>
+            </Fill>
+        </Shape>
+        <Shape x="415" y="214" name="water">
+            <PointsPath isClosed="true" name="Path">
+                <StraightVertex x="-265" y="-86"/>
+                <StraightVertex x="265" y="-86"/>
+                <CubicDetachedVertex x="265" y="68" outRotation="1.5708" outDistance="12"/>
+                <CubicDetachedVertex x="247" y="86" inRotation="0" inDistance="12"/>
+                <StraightVertex x="-265" y="86"/>
+            </PointsPath>
+            <Fill name="Fill">
+                <SolidColor colorValue="FF1FA6A2" name="Color"/>
+            </Fill>
+        </Shape>
+        <Node x="612" y="50" name="sun" id="1:7">
+            <Shape x="0" y="0" name="circle">
+                <Ellipse originX="0.5" originY="0.5" width="48" height="48" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFF2C15B" name="Color"/>
+                </Fill>
+            </Shape>
+        </Node>
+        <Shape x="340" y="150" name="sky">
+            <Rectangle originX="0.5" originY="0.5" width="680" height="300" cornerRadiusTL="18" name="Path"/>
+            <Fill name="Fill">
+                <SolidColor colorValue="FFE3F2EE" name="Color"/>
+            </Fill>
+        </Shape>
+
+<StateMachine name="Wetland" id="5:1">
+  <StateMachineLayer name="Status" id="5:2">
+    <AnyState x="0" y="-120">
+      <StateTransition stateToId="5:21" duration="300" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:6" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition>
+      <StateTransition stateToId="5:20" duration="300" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="2:1-2:6" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="false"/></TransitionViewModelCondition></StateTransition>
+    </AnyState>
+    <ExitState x="160" y="-120"/>
+    <EntryState x="0" y="0"><StateTransition stateToId="5:20"/></EntryState>
+    <AnimationState x="160" y="120" animationId="4:1" id="5:20"/>
+    <AnimationState x="320" y="120" animationId="4:2" id="5:21"/>
+  </StateMachineLayer>
+  <StateMachineLayer name="Ambient" id="5:3">
+    <AnyState x="0" y="-120"/><ExitState x="160" y="-120"/>
+    <EntryState x="0" y="0"><StateTransition stateToId="5:30"/></EntryState>
+    <AnimationState x="160" y="0" animationId="4:3" id="5:30"/>
+  </StateMachineLayer>
+</StateMachine>
+<LinearAnimation loopValue="loop" duration="120" name="stressed" id="4:1">
+  <KeyedObject objectId="1:1"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="1:2"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="1:7"><KeyedProperty property="opacity"><KeyFrameDouble value="0.4" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation loopValue="loop" duration="180" name="stable" id="4:2">
+  <KeyedObject objectId="1:1"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="1:2"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="1:7"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1.12" frame="90" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1" frame="180" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1.12" frame="90" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1" frame="180" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation loopValue="loop" duration="240" name="ambient" id="4:3">
+  <KeyedObject objectId="1:6"><KeyedProperty property="x"><KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="14" frame="120" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0" frame="240" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="1:5"><KeyedProperty property="y"><KeyFrameDouble value="0" frame="0" interpolationType="linear"/><KeyFrameDouble value="-56" frame="240" interpolationType="linear"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="1:4"><KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0.03" frame="80" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="-0.02" frame="160" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0" frame="240" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble></KeyedProperty></KeyedObject>
+</LinearAnimation>
+</Artboard>
+
+<DataConverterRangeMapper minInput="0" maxInput="100" minOutput="0" maxOutput="240" clampLower="true" clampUpper="true" name="OxygenToWidth" id="3:1"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="Glide41" id="3:41"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="OxygenBar" id="3:21"><DataConverterGroupItem converterId="3:1"/><DataConverterGroupItem converterId="3:41"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="0" maxInput="200" minOutput="0" maxOutput="240" clampLower="true" clampUpper="true" name="FishToWidth" id="3:2"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="Glide42" id="3:42"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="FishBar" id="3:22"><DataConverterGroupItem converterId="3:2"/><DataConverterGroupItem converterId="3:42"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="0" maxInput="100" minOutput="60" maxOutput="300" clampLower="true" clampUpper="true" name="OxygenTargetX" id="3:3"/>
+<DataConverterRangeMapper minInput="0" maxInput="200" minOutput="60" maxOutput="300" clampLower="true" clampUpper="true" name="FishTargetX" id="3:4"/>
+<DataConverterRangeMapper minInput="0" maxInput="1" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="FishTargetShown" id="3:5"/>
+<DataConverterRangeMapper minInput="0" maxInput="1" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="OxygenTargetShown" id="3:9"/>
+<DataConverterRangeMapper minInput="0" maxInput="1" minOutput="0.25" maxOutput="1" clampLower="true" clampUpper="true" name="MarshHeight" id="3:6"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="Glide46" id="3:46"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="Marsh" id="3:26"><DataConverterGroupItem converterId="3:6"/><DataConverterGroupItem converterId="3:46"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="0" maxInput="1" minOutput="0.85" maxOutput="0" clampLower="true" clampUpper="true" name="Murk" id="3:7"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="Glide47" id="3:47"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="MurkGlide" id="3:27"><DataConverterGroupItem converterId="3:7"/><DataConverterGroupItem converterId="3:47"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="15" maxInput="98" minOutput="0.05" maxOutput="1" clampLower="true" clampUpper="true" name="Bubbles" id="3:8"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="Glide48" id="3:48"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="BubblesGlide" id="3:28"><DataConverterGroupItem converterId="3:8"/><DataConverterGroupItem converterId="3:48"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="5" maxInput="30" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="Fish1Shown" id="3:11"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="Glide51" id="3:51"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="Fish1" id="3:31"><DataConverterGroupItem converterId="3:11"/><DataConverterGroupItem converterId="3:51"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="40" maxInput="70" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="Fish2Shown" id="3:12"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="Glide52" id="3:52"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="Fish2" id="3:32"><DataConverterGroupItem converterId="3:12"/><DataConverterGroupItem converterId="3:52"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="75" maxInput="105" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="Fish3Shown" id="3:13"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="Glide53" id="3:53"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="Fish3" id="3:33"><DataConverterGroupItem converterId="3:13"/><DataConverterGroupItem converterId="3:53"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="110" maxInput="140" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="Fish4Shown" id="3:14"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="Glide54" id="3:54"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="Fish4" id="3:34"><DataConverterGroupItem converterId="3:14"/><DataConverterGroupItem converterId="3:54"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="145" maxInput="175" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="Fish5Shown" id="3:15"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="Glide55" id="3:55"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="Fish5" id="3:35"><DataConverterGroupItem converterId="3:15"/><DataConverterGroupItem converterId="3:55"/></DataConverterGroup>
+
+<ViewModel defaultInstanceId="2:9" name="Wetland" id="2:1">
+  <ViewModelPropertyNumber name="oxygenPct" id="2:2"/>
+  <ViewModelPropertyNumber name="fishCount" id="2:3"/>
+  <ViewModelPropertyNumber name="plantGrowth" id="2:4"/>
+  <ViewModelPropertyNumber name="waterClarity" id="2:5"/>
+  <ViewModelPropertyBoolean name="stable" id="2:6"/>
+  <ViewModelPropertyNumber name="oxygenTarget" id="2:7"/>
+  <ViewModelPropertyNumber name="fishTarget" id="2:8"/>
+  <ViewModelInstance exports="true" name="Default" id="2:9">
+    <ViewModelInstanceNumber propertyValue="40" viewModelPropertyId="2:2"/>
+    <ViewModelInstanceNumber propertyValue="60" viewModelPropertyId="2:3"/>
+    <ViewModelInstanceNumber propertyValue="0.25" viewModelPropertyId="2:4"/>
+    <ViewModelInstanceNumber propertyValue="0.4" viewModelPropertyId="2:5"/>
+    <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="2:6"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:7"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:8"/>
+  </ViewModelInstance>
+</ViewModel>
+</Rive>

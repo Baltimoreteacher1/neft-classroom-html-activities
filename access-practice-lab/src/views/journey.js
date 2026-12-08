@@ -100,11 +100,15 @@ async function growthPage(ctx, pages, { I, band }) {
 export function mount(root, ctx) {
   runner?.mountStep(root, ctx);
   guide?.mount(root, ctx);
+  // The journey map carries the progress medallion (progress-rive.js); upgrade it when it is on the page.
+  if (root.querySelector?.("[data-progress-rive]"))
+    import("../progress-rive.js").then((m) => m.startProgressRive(root));
 }
 
 export function unmount() {
   runner?.unmountStep();
   guide?.unmount();
+  import("../progress-rive.js").then((m) => m.stopProgressRive());
 }
 
 /** Runs first on every click (see main.js); the runner handles its own controls. */

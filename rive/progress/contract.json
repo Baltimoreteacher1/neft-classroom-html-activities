@@ -1,0 +1,31 @@
+{
+  "id": "progress",
+  "artboard": "Progress",
+  "stateMachine": "Progress",
+  "purpose": "The progress medallion on the ACCESS Practice Lab Journey Map and Passport. The ring fills to the share of saved work that is finished, three pips light as the learner starts, passes halfway and finishes, and the star stamps once when a new stamp or mission is earned since the host last looked. It shows finished practice only, never a score, a proficiency level or an ACCESS result.",
+  "fallback": "An inline SVG medallion with the same ring, pips and star, drawn by progressFigureHTML() in access-practice-lab/src/progress-rive.js. The host carries the progress in words (role=img aria-label, EN/ES/EN+ES from the lab's language setting) and a visible caption.",
+  "usedBy": [
+    "access-practice-lab/src/progress-rive.js",
+    "access-practice-lab/src/journey/ui/pages-map.js",
+    "access-practice-lab/src/views/passport.js"
+  ],
+  "viewModel": {
+    "name": "Progress",
+    "properties": {
+      "progress": {
+        "type": "number",
+        "range": [0, 1],
+        "source": "progress-model.js progressView(): Journey Map = steps done / all steps for the band (journey/state.js missionProgress over the accessPracticeLab:v1:journey record); Passport = activities finished / all activities (store.js loadRecord + isActivityComplete, the same stats the Passport cards show)"
+      },
+      "level": {
+        "type": "number",
+        "range": [0, 3],
+        "source": "progress-model.js progressLevel(progress): 0 nothing finished, 1 started, 2 halfway or more, 3 everything finished. A progress tier, not a language level"
+      },
+      "stamp": {
+        "type": "trigger",
+        "source": "progress-rive.js fires it when the milestone count (Journey: missions complete; Passport: stamps) is higher than the value this page session last saw for the same view and band (stampEarned in progress-model.js). Never fires on the first view of a session"
+      }
+    }
+  }
+}

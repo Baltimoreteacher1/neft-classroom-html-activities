@@ -112,7 +112,8 @@ export async function start(key, { onLevel, onStop, maxSeconds = 0 } = {}) {
           state.lastEnv = now;
           state.env.push(Math.round(level * 100) / 100);
         }
-        onLevel?.(level, Math.round((now - state.started) / 1000));
+        // The analyser bytes go to the page's own callback only (voice-mic level); they are never stored or sent.
+        onLevel?.(level, Math.round((now - state.started) / 1000), buf);
         state.raf = requestAnimationFrame(tick);
       };
       tick();

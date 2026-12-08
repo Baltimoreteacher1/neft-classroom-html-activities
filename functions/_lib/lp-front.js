@@ -54,7 +54,10 @@ export function frontRoute(pathname) {
 
 export const FRONT_CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  // 'wasm-unsafe-eval' lets the self-hosted Rive runtime compile rive.wasm (docs/rive/README.md). It allows
+  // WebAssembly compilation only; JS eval stays blocked. Without it every Rive host on this domain silently
+  // fell back to SVG (2026-12-08). Pinned by tools/lp-front-csp.test.mjs.
+  "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self'",
   "img-src 'self' data: blob:",
   "font-src 'self'",

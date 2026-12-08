@@ -1090,6 +1090,31 @@ details.helpers[open] > summary {
   gap: var(--s-3);
   align-items: center;
 }
+/* Voice Lab / Speaking Studio microphone (access-practice-lab/src/voice-mic-stage.js). Decorative: the recorder's
+   words carry the state. Rive (rive/voice-mic) draws over .voice-mic-face; this is the static version. */
+.voice-mic {
+  flex: none;
+  width: 5rem;
+  height: 5rem;
+}
+.voice-mic-face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+}
+.voice-mic-ico {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.voice-mic[data-recording="true"] .voice-mic-face {
+  border-color: var(--wrong);
+  box-shadow: 0 0 0 calc(var(--lvl, 0) * 0.6rem) color-mix(in srgb, var(--wrong) 30%, transparent);
+}
 .rec-btn {
   display: inline-flex;
   align-items: center;

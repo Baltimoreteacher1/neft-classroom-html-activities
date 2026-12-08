@@ -1,0 +1,20 @@
+{
+  "id": "wetland-scene",
+  "artboard": "Wetland",
+  "stateMachine": "Wetland",
+  "purpose": "The living wetland behind the Future Language simulator Chesapeake Wetland Trophic Simulator (mission s68-wetland-ecosystem, grades 6-8). As the student moves the marsh-restoration and runoff sliders, the simulator's own runSimulationModel(\"ecosystem-balance\") computes dissolved oxygen, the fish population and whether the food web is stable; the scene shows that cascade: marsh grass grows with restored wetland, silt clears and bubbles rise as oxygen climbs, fish return, and the lamp and sun settle when the mission's own targets are met. Rive decides nothing; every value is mapped in wetland-model.js.",
+  "fallback": "The simulator's existing data-chart SVG (renderSimulationSVG() in access-practice-lab/src/future-language/illustrations.js, inside .fl-stage-visual) and the text readout under it, which state the same oxygen, fish count, target and status in words in the page's language. While the scene is mounted, the readout's text is repeated in a polite live region at most once per second.",
+  "usedBy": ["access-practice-lab/src/future-language/wetland-rive.js", "access-practice-lab/src/views/future-language.js"],
+  "viewModel": {
+    "name": "Wetland",
+    "properties": {
+      "oxygenPct": { "type": "number", "range": [0, 100], "source": "runSimulationModel(\"ecosystem-balance\", sliders).oxygen (future-language/action-engine.js), clamped by wetlandViewModel()" },
+      "fishCount": { "type": "number", "range": [0, 200], "source": "runSimulationModel(...).fishPop, clamped to 200 by wetlandViewModel() (the simulator can report up to ~255; the scene saturates)" },
+      "plantGrowth": { "type": "number", "range": [0, 1], "source": "the wetland slider value as a fraction of the mission control's own min..max (wetlandViewModel() in future-language/wetland-model.js)" },
+      "waterClarity": { "type": "number", "range": [0, 1], "source": "oxygenPct / 100 (wetlandViewModel()): murky low-oxygen water clears as oxygen rises" },
+      "stable": { "type": "boolean", "source": "runSimulationModel(...).stable, passed through unchanged (oxygen and fish both at or above the mission's targets)" },
+      "oxygenTarget": { "type": "number", "range": [0, 100], "source": "missionTargets(mission).oxygen, parsed from the mission's own purpose text; 0 hides the mark" },
+      "fishTarget": { "type": "number", "range": [0, 200], "source": "missionTargets(mission).fish, parsed from the mission's own purpose text; 0 hides the mark" }
+    }
+  }
+}

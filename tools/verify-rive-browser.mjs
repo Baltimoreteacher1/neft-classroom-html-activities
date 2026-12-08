@@ -16,10 +16,17 @@
 //   8. Future Language hub: the Language-to-Action Engine draws over its SVG constellation with the learner's real
 //      per-lab progress; choosing a lab in the legend moves the focus and the canvas stays live; a default visit
 //      mounts it when the asset is licensed, and keeps the SVG with no runtime download when it is watermarked.
-import { createReadStream, existsSync, statSync } from "node:fs";
+//   9. Production CSP: /lp/ pages are served with the real FRONT_CSP (functions/_lib/lp-front.js), and licensed
+//      Luma must actually draw under it with no flag. Negative control: the same page under a CSP without
+//      'wasm-unsafe-eval' must fall back, proving the journey can see a CSP that blocks WebAssembly. Until
+//      2026-12-08 this server sent no CSP, so Rive was dead on thelanguagepage.com while this gate was green.
+//   +. One journey per asset in tools/rive-journeys/<id>.mjs (default export, called with the shared context),
+//      so parallel asset work never edits this file.
+import { createReadStream, existsSync, readdirSync, statSync } from "node:fs";
 import http from "node:http";
 import { extname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { FRONT_CSP } from "../functions/_lib/lp-front.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const TYPES = {
@@ -38,22 +45,36 @@ const TYPES = {
 
 function serve() {
   const locate = (p) => {
-    for (const f of [join(ROOT, p), join(ROOT, p, "index.html"), join(ROOT, "public", p)])
+    // `${p}.html` mirrors Cloudflare Pages, which serves /lessons/6-6/homework for homework.html.
+    for (const f of [
+      join(ROOT, p),
+      join(ROOT, p, "index.html"),
+      join(ROOT, `${p}.html`),
+      join(ROOT, "public", p),
+    ])
       if (existsSync(f) && statSync(f).isFile()) return f;
     if (p.startsWith("/access-practice-lab/") && !/\.[a-z0-9]+$/i.test(p))
       return join(ROOT, "access-practice-lab/index.html");
     return null;
   };
   const server = http.createServer((req, res) => {
-    const file = locate(decodeURIComponent(new URL(req.url, "http://x").pathname));
+    const url = new URL(req.url, "http://x");
+    const file = locate(decodeURIComponent(url.pathname));
     if (!file) {
       res.writeHead(404);
       return res.end();
     }
-    res.writeHead(200, {
+    const headers = {
       "content-type": TYPES[extname(file)] || "application/octet-stream",
       "cache-control": "no-store",
-    });
+    };
+    // Production serves the LP front door with FRONT_CSP; ?csp=no-wasm is the negative control.
+    if (url.pathname.startsWith("/lp/") && extname(file) === ".html")
+      headers["content-security-policy"] =
+        url.searchParams.get("csp") === "no-wasm"
+          ? FRONT_CSP.replace(" 'wasm-unsafe-eval'", "")
+          : FRONT_CSP;
+    res.writeHead(200, headers);
     createReadStream(file).pipe(res);
   });
   return new Promise((r) =>
@@ -503,6 +524,64 @@ async function main() {
         check(`390px: no horizontal overflow on ${new URL(url).pathname}`, over <= 1, `${over}px`);
       }
       await page.close();
+    }
+    // 9. Production CSP
+    {
+      const manifest = JSON.parse(await (await fetch(`${base}/assets/rive/manifest.json`)).text());
+      if (manifest.assets.luma.watermarked)
+        check("Production CSP: skipped, Luma is watermarked (off for visitors)", true);
+      else {
+        const lumaUnderCsp = async (query) => {
+          const page = await (
+            await browser.newContext({ viewport: { width: 1280, height: 900 } })
+          ).newPage();
+          const errors = [];
+          page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+          await page.goto(`${fam}${query}`);
+          await page.locator(".luma-home-figure").scrollIntoViewIfNeeded();
+          await page
+            .waitForFunction(
+              () =>
+                ["on", "fallback"].includes(
+                  document.querySelector(".luma-home-figure")?.dataset.rive,
+                ),
+              null,
+              { timeout: 15000 },
+            )
+            .catch(() => {});
+          const r = await page.evaluate(() => {
+            const h = document.querySelector(".luma-home-figure");
+            const c = h?.querySelector("canvas");
+            return { rive: h?.dataset.rive, drawn: Boolean(c && c.width > 0 && c.height > 0) };
+          });
+          r.cspErrors = errors.filter((e) => /Content Security Policy/i.test(e)).length;
+          await page.close();
+          return r;
+        };
+        const live = await lumaUnderCsp("");
+        check(
+          "Production CSP: licensed Luma draws with no flag under FRONT_CSP",
+          live.rive === "on" && live.drawn && live.cspErrors === 0,
+          JSON.stringify(live),
+        );
+        const blocked = await lumaUnderCsp("?csp=no-wasm");
+        check(
+          "Production CSP negative control: a CSP without 'wasm-unsafe-eval' falls back",
+          blocked.rive === "fallback" && blocked.cspErrors > 0,
+          JSON.stringify(blocked),
+        );
+      }
+    }
+    // +. Per-asset journeys
+    const dir = join(ROOT, "tools/rive-journeys");
+    for (const f of existsSync(dir)
+      ? readdirSync(dir)
+          .filter((n) => n.endsWith(".mjs"))
+          .sort()
+      : []) {
+      console.log(`  -- ${f}`);
+      const journey = (await import(pathToFileURL(join(dir, f)).href)).default;
+      await journey({ browser, base, check, axeScan, sleep });
     }
   } finally {
     await browser.close();

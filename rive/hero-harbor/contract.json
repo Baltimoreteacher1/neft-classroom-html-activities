@@ -1,0 +1,31 @@
+{
+  "id": "hero-harbor",
+  "artboard": "Harbor",
+  "stateMachine": "Harbor",
+  "purpose": "The home hero on thelanguagepage.com (the lab home, access-practice-lab/src/views/home-audience.js): over the scene-home lighthouse harbor, the four-skill path with its nodes and signal rings. When a visitor hovers or focuses one of the five role doors, the lighthouse beam turns to the node in that door's own colour (student teal, family coral, classroom teacher blue, ESOL teacher gold) or out to the horizon for The Future of Language Learning. Decoration of choices the door text already states.",
+  "fallback": "pictures/atlas/language-current.svg (the static path, nodes and CSS-pulsed rings) inside .lpa-stage, over scene-home.svg as the .lpa-scene background. The whole scene is aria-hidden; the role doors carry the meaning in text.",
+  "usedBy": [
+    "access-practice-lab/src/views/home-hero-harbor.js",
+    "access-practice-lab/src/hero-harbor-state.js",
+    "access-practice-lab/src/views/home-audience.js"
+  ],
+  "viewModel": {
+    "name": "Harbor",
+    "properties": {
+      "hoverRole": {
+        "type": "number",
+        "range": [0, 5],
+        "values": [0, 1, 2, 3, 4, 5],
+        "source": "heroRoleFor(data-audience-door) in access-practice-lab/src/hero-harbor-state.js: 0 none, 1 student, 2 family, 3 classroom teacher, 4 ESOL teacher, 5 future-language. Set on mouseover/focusin of a role door, back to 0 on mouseout/focusout."
+      },
+      "beam": {
+        "type": "boolean",
+        "source": "heroHarborValues(hoverRole).beam: true while a role door is hovered or focused (hoverRole > 0)."
+      },
+      "ready": {
+        "type": "trigger",
+        "source": "Fired once by the host in mountRiveAsset's onReady, when the hero first draws (one soft glint over the nodes and lamp)."
+      }
+    }
+  }
+}

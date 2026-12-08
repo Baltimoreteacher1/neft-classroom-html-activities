@@ -73,7 +73,7 @@ export function shadowHTML(ctx, I, id) {
                 ${said ? html`<span class="tag">${icon("check")} ${I.T("Shadowed", "Imitada")}</span>` : ""}
               </h2>
               ${modelStudentHTML(key, modelFor(set, i), I)}
-              ${recorderHTML(key, { recording: isRecording(key), i18n: I })}
+              ${recorderHTML(key, { recording: isRecording(key), i18n: I, mic: true })}
               ${sideBySideHTML(key, I)} ${latestMeterHTML(key, modelFor(set, i), I, rate)}
               <div class="row-actions">
                 <button type="button" class="btn" data-shadow-done="${i}" aria-pressed="${said}">

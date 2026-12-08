@@ -772,6 +772,15 @@ body:has(.lpa-bleed) {
   transform: translate(-0.7rem, 0.7rem) rotate(-1.4deg);
   opacity: 0.55;
 }
+/* The stage is the scene background's cover box (same width, same 1200:520 ratio, centred), so the path overlay and
+   the Rive layer (rive/hero-harbor) share the lighthouse's coordinates. Absolute: it never moves layout. */
+.lpa-stage {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  aspect-ratio: 1200 / 520;
+  transform: translateY(-50%);
+}
 .lpa-current {
   position: absolute;
   inset: 0;

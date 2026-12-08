@@ -747,6 +747,251 @@
         "access-practice-lab/src/future-language/illustrations.js",
         "access-practice-lab/src/views/future-language.js"
       ]
+    },
+    "hero-harbor": {
+      "file": "hero-harbor.riv",
+      "bytes": 4794,
+      "sha256": "3c28190feb49dabbf6ae9963a6498159bc2f58ef0a22dee4676a3428c50a070c",
+      "sourceHash": "8926fbcd419bbdd4b04f104b1690192d2d82e931605ece97f9e3bf628f99877c",
+      "artboard": "Harbor",
+      "stateMachine": "Harbor",
+      "watermarked": false,
+      "properties": {
+        "hoverRole": {
+          "type": "number",
+          "range": [
+            0,
+            5
+          ],
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "source": "heroRoleFor(data-audience-door) in access-practice-lab/src/hero-harbor-state.js: 0 none, 1 student, 2 family, 3 classroom teacher, 4 ESOL teacher, 5 future-language. Set on mouseover/focusin of a role door, back to 0 on mouseout/focusout."
+        },
+        "beam": {
+          "type": "boolean",
+          "source": "heroHarborValues(hoverRole).beam: true while a role door is hovered or focused (hoverRole > 0)."
+        },
+        "ready": {
+          "type": "trigger",
+          "source": "Fired once by the host in mountRiveAsset's onReady, when the hero first draws (one soft glint over the nodes and lamp)."
+        }
+      },
+      "purpose": "The home hero on thelanguagepage.com (the lab home, access-practice-lab/src/views/home-audience.js): over the scene-home lighthouse harbor, the four-skill path with its nodes and signal rings. When a visitor hovers or focuses one of the five role doors, the lighthouse beam turns to the node in that door's own colour (student teal, family coral, classroom teacher blue, ESOL teacher gold) or out to the horizon for The Future of Language Learning. Decoration of choices the door text already states.",
+      "fallback": "pictures/atlas/language-current.svg (the static path, nodes and CSS-pulsed rings) inside .lpa-stage, over scene-home.svg as the .lpa-scene background. The whole scene is aria-hidden; the role doors carry the meaning in text.",
+      "usedBy": [
+        "access-practice-lab/src/views/home-hero-harbor.js",
+        "access-practice-lab/src/hero-harbor-state.js",
+        "access-practice-lab/src/views/home-audience.js"
+      ]
+    },
+    "progress": {
+      "file": "progress.riv",
+      "bytes": 2310,
+      "sha256": "c8ab62480bcfcd7a4d693bd777b602f1253c8301ef7a3963801cbf238726e3cb",
+      "sourceHash": "7e26fa62398fc17d76c43051e54a45bbbf78c4a9c7f6358ea656b2ebaa51e484",
+      "artboard": "Progress",
+      "stateMachine": "Progress",
+      "watermarked": false,
+      "properties": {
+        "progress": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "progress-model.js progressView(): Journey Map = steps done / all steps for the band (journey/state.js missionProgress over the accessPracticeLab:v1:journey record); Passport = activities finished / all activities (store.js loadRecord + isActivityComplete, the same stats the Passport cards show)"
+        },
+        "level": {
+          "type": "number",
+          "range": [
+            0,
+            3
+          ],
+          "source": "progress-model.js progressLevel(progress): 0 nothing finished, 1 started, 2 halfway or more, 3 everything finished. A progress tier, not a language level"
+        },
+        "stamp": {
+          "type": "trigger",
+          "source": "progress-rive.js fires it when the milestone count (Journey: missions complete; Passport: stamps) is higher than the value this page session last saw for the same view and band (stampEarned in progress-model.js). Never fires on the first view of a session"
+        }
+      },
+      "purpose": "The progress medallion on the ACCESS Practice Lab Journey Map and Passport. The ring fills to the share of saved work that is finished, three pips light as the learner starts, passes halfway and finishes, and the star stamps once when a new stamp or mission is earned since the host last looked. It shows finished practice only, never a score, a proficiency level or an ACCESS result.",
+      "fallback": "An inline SVG medallion with the same ring, pips and star, drawn by progressFigureHTML() in access-practice-lab/src/progress-rive.js. The host carries the progress in words (role=img aria-label, EN/ES/EN+ES from the lab's language setting) and a visible caption.",
+      "usedBy": [
+        "access-practice-lab/src/progress-rive.js",
+        "access-practice-lab/src/journey/ui/pages-map.js",
+        "access-practice-lab/src/views/passport.js"
+      ]
+    },
+    "sound-bridge": {
+      "file": "sound-bridge.riv",
+      "bytes": 5329,
+      "sha256": "595e45d27f1c5f4b95a25ef2620bb374ec2268940cffa6eb637047a9cb7bbd88",
+      "sourceHash": "081f5932732d59576a95b88a8f356df23db988b471f8145908b3d319ef71b3e3",
+      "artboard": "SoundBridge",
+      "stateMachine": "SoundBridge",
+      "watermarked": false,
+      "properties": {
+        "stonesTotal": {
+          "type": "number",
+          "range": [
+            0,
+            8
+          ],
+          "source": "game.goal (PLANKS = 8) via bridgeValues() in access-practice-lab/src/lang/sound-bridge-rive.js; slot rings past it are hidden"
+        },
+        "stonesCrossed": {
+          "type": "number",
+          "range": [
+            0,
+            8
+          ],
+          "source": "game.placed via bridgeValues(); lights stones 1..n and glides Luma onto stone n"
+        },
+        "hearing": {
+          "type": "boolean",
+          "source": "true only while the 'Hear the word' prompt is being read aloud (the speak() promise in soundsClick)"
+        },
+        "choose": {
+          "type": "trigger",
+          "source": "every non-null return of choose() (outcomeTriggers in sound-bridge-rive.js)"
+        },
+        "gentleRetry": {
+          "type": "trigger",
+          "source": "choose() returned { correct: false }: the pick was not the right sound; no stone moves"
+        },
+        "crossed": {
+          "type": "trigger",
+          "source": "choose() returned { correct: true }: one stone crossed"
+        },
+        "reset": {
+          "type": "trigger",
+          "source": "'Build a new bridge' (data-sb-new) started a new game"
+        }
+      },
+      "purpose": "The Sound Bridge minimal-pair listening game in the ACCESS Practice Lab Voice Lab (/voice/sounds/<set>). A small Luma (art reused from rive/luma) stands on the river bank and steps onto the next stone each time the learner picks the word they really heard. A pick that was not the right sound gets a gentle sway and nothing is lost; the game itself sends the pair back in line. Untimed, no lives, no score. The game (access-practice-lab/src/lang/sound-bridge.js) decides every outcome; Rive only draws it.",
+      "fallback": "The existing HTML bridge in access-practice-lab/src/views/voice-sounds.js (.sb-bridge: one plank per stone, laid planks filled, with the 'Bridge: N of M planks laid' accessible name) plus the unchanged 'Planks laid: N of M' line and the game's own feedback, shown whenever Rive is off, loading, unsupported or reduced motion is on.",
+      "usedBy": [
+        "access-practice-lab/src/views/voice-sounds-rive.js",
+        "access-practice-lab/src/views/voice-sounds.js"
+      ]
+    },
+    "voice-mic": {
+      "file": "voice-mic.riv",
+      "bytes": 3088,
+      "sha256": "1da5a847c265a3a63cc94941d81e5e1a2c9053408af1e1b68066d840d8a3b4c7",
+      "sourceHash": "cff761c3505f4c01214b20599677cfdb8c57dfa96c08331a44e599d112da82f4",
+      "artboard": "Mic",
+      "stateMachine": "Mic",
+      "watermarked": false,
+      "properties": {
+        "level": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Smoothed RMS loudness computed in JS (access-practice-lab/src/voice-mic-level.js createLevelMeter) from the time-domain bytes of the recorder's own AnalyserNode (access-practice-lab/src/recorder.js), passed through main.js onLevel. Only this number reaches Rive; 0 whenever the recorder is off."
+        },
+        "recording": {
+          "type": "boolean",
+          "source": "recorder.js isRecording(key) for the recorder the host sits in (data-recording on the host, set at render time)."
+        },
+        "modelPlaying": {
+          "type": "boolean",
+          "source": "true only while model-student-ui.js playModelStudent() is speaking the model line for this host's model key (data-voice-mic-model)."
+        },
+        "playing": {
+          "type": "boolean",
+          "source": "true only while an <audio> take inside the same .recorder section is playing (play / pause / ended events)."
+        },
+        "done": {
+          "type": "trigger",
+          "source": "Fired once when the recorder's onStop runs for this key (main.js), after the re-rendered host's Rive instance is ready."
+        }
+      },
+      "purpose": "The microphone beside each recorder in the Voice Lab (thelanguagepage.com /access-practice-lab/voice/ladder, /shadow, /retell) and the Speaking Studio (/access-practice-lab/speak). Idle: slow breathing ring. Recording: rings grow and shrink with the student's own loudness. Model voice speaking: amber sound waves. Own take playing back: calm teal pulse. A take finishes: a soft green settle. It shows that the microphone hears the student; it never judges what was said.",
+      "fallback": "The existing Lab microphone icon (the `speaking` symbol in access-practice-lab/pictures/ui-icons.svg) in a .voice-mic host rendered by access-practice-lab/src/voice-mic-stage.js. It is decorative: the recorder's own words (Record / Stop button, the role=status line, the live level meter and seconds) carry the state, with or without Rive.",
+      "usedBy": [
+        "access-practice-lab/src/voice-mic-stage.js",
+        "access-practice-lab/src/components.js",
+        "access-practice-lab/src/views/speak.js",
+        "access-practice-lab/src/main.js"
+      ]
+    },
+    "wetland-scene": {
+      "file": "wetland-scene.riv",
+      "bytes": 6307,
+      "sha256": "14189597ba49faedd085098e405d3a20459b5304e40eb5943e46f737c4909a58",
+      "sourceHash": "08a851c6d67ffd33bd10c68d1a69d2a295dbb9b3fdb318fb149a76df0f8f0b7b",
+      "artboard": "Wetland",
+      "stateMachine": "Wetland",
+      "watermarked": false,
+      "properties": {
+        "oxygenPct": {
+          "type": "number",
+          "range": [
+            0,
+            100
+          ],
+          "source": "runSimulationModel(\"ecosystem-balance\", sliders).oxygen (future-language/action-engine.js), clamped by wetlandViewModel()"
+        },
+        "fishCount": {
+          "type": "number",
+          "range": [
+            0,
+            200
+          ],
+          "source": "runSimulationModel(...).fishPop, clamped to 200 by wetlandViewModel() (the simulator can report up to ~255; the scene saturates)"
+        },
+        "plantGrowth": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "the wetland slider value as a fraction of the mission control's own min..max (wetlandViewModel() in future-language/wetland-model.js)"
+        },
+        "waterClarity": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "oxygenPct / 100 (wetlandViewModel()): murky low-oxygen water clears as oxygen rises"
+        },
+        "stable": {
+          "type": "boolean",
+          "source": "runSimulationModel(...).stable, passed through unchanged (oxygen and fish both at or above the mission's targets)"
+        },
+        "oxygenTarget": {
+          "type": "number",
+          "range": [
+            0,
+            100
+          ],
+          "source": "missionTargets(mission).oxygen, parsed from the mission's own purpose text; 0 hides the mark"
+        },
+        "fishTarget": {
+          "type": "number",
+          "range": [
+            0,
+            200
+          ],
+          "source": "missionTargets(mission).fish, parsed from the mission's own purpose text; 0 hides the mark"
+        }
+      },
+      "purpose": "The living wetland behind the Future Language simulator Chesapeake Wetland Trophic Simulator (mission s68-wetland-ecosystem, grades 6-8). As the student moves the marsh-restoration and runoff sliders, the simulator's own runSimulationModel(\"ecosystem-balance\") computes dissolved oxygen, the fish population and whether the food web is stable; the scene shows that cascade: marsh grass grows with restored wetland, silt clears and bubbles rise as oxygen climbs, fish return, and the lamp and sun settle when the mission's own targets are met. Rive decides nothing; every value is mapped in wetland-model.js.",
+      "fallback": "The simulator's existing data-chart SVG (renderSimulationSVG() in access-practice-lab/src/future-language/illustrations.js, inside .fl-stage-visual) and the text readout under it, which state the same oxygen, fish count, target and status in words in the page's language. While the scene is mounted, the readout's text is repeated in a polite live region at most once per second.",
+      "usedBy": [
+        "access-practice-lab/src/future-language/wetland-rive.js",
+        "access-practice-lab/src/views/future-language.js"
+      ]
     }
   }
 }

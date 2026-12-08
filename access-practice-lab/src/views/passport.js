@@ -40,6 +40,8 @@ import { doorData as timeMachineDoor } from "../timemachine/load.js";
 import { doorHTML as timeMachineDoorHTML } from "../timemachine/ui-more.js";
 import { journeyEvidenceHTML, livingPortfolioHTML } from "./passport-living.js";
 import { paperPassportMenu } from "../paper-passport.js";
+import { passportProgress } from "../progress-model.js";
+import { progressFigureHTML, startProgressRive, stopProgressRive } from "../progress-rive.js";
 import { getFamily, tripWeekStreak } from "../family/state.js";
 import { i18nFor, makeI18n } from "../i18n.js";
 import {
@@ -701,6 +703,7 @@ export async function render(ctx) {
             width="360"
             height="270"
           />
+          ${progressFigureHTML(I, "passport", passportProgress(stats), band)}
           <ul class="pass-stats">
             <li>
               <span class="pass-stat-ico">${icon("check")}</span
@@ -1139,7 +1142,13 @@ export async function render(ctx) {
       </div>`,
   };
 }
+/** Upgrade the progress medallion in the hero (Rive over the static SVG; progress-rive.js). */
+export function mount(root) {
+  startProgressRive(root);
+}
+
 export function unmount() {
+  stopProgressRive();
   postcards.unmount();
   postcards.releaseAlbumUrls();
 }

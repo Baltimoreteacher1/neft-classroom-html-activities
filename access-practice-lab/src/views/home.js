@@ -55,6 +55,7 @@ import { onLanguagePage } from "../brand.js";
 import { resourceHubStripHTML } from "../platform/views/resourceHub.js";
 import { museumEntryHTML } from "./museum-entry.js";
 import { languageMoveHTML, mountLanguageMove } from "./home-language-move.js";
+import { mountHeroHarbor, unmountHeroHarbor } from "./home-hero-harbor.js";
 
 const reviewHref = (item, plan, band, ctx) => {
   const row = plan.find((r) => r.review?.key === item.key);
@@ -662,11 +663,13 @@ let joinPrompt = null;
 let nextStepUi = null;
 export function mount(root, ctx) {
   mountLanguageMove(root, i18nFor(ctx), ctx.band);
+  mountHeroHarbor(root);
   if (root.querySelector("#lphNextHost") && storage.get("accessPracticeLabClass:v1:link")) import("../class/next-step-ui.js").then((m) => { nextStepUi = m; m.mountNextStep(root, ctx); }).catch(() => {});
   const host = root.querySelector("#labJoinPrompt");
   if (host) import("../class/join-prompt.js").then((m) => { joinPrompt = m; m.mountJoinPrompt(host, ctx); }).catch(() => {});
 }
 export const unmount = () => {
+  unmountHeroHarbor();
   joinPrompt?.unmountJoinPrompt();
   nextStepUi?.unmountNextStep();
 };

@@ -74,6 +74,11 @@ Kill switches: `<html data-rive="off">`, `?rive=off` (remembered per device), `l
 | `geometry-morph` | `assets/rive/rive-math-engine.js` → `model.mjs` (Unit 5 Area, Nets & Volume; complements Three.js) | `baseScale`, `heightScale`, `morph`, `mode` (`parallelogram`/`triangle`/`prism_net`) | Authoritative SVG polygon/net + Three.js 3D |
 | `stats-balance` | `assets/rive/rive-math-engine.js` → `model.mjs` (Unit 2 Statistics, Outliers & Decimals) | `meanPos`, `medianPos`, `outlierPos`, `spread`, mean-vs-median trap | Authoritative SVG dot plot / histogram / box plot |
 | `fl-engine` | `access-practice-lab/src/future-language/engine-rive.js` (Future Language Lab hero, thelanguagepage.com `/access-practice-lab/future-language`) | `labProgress()` / `engineValues()` in `future-language/engine-progress.js`: missions finished per lab for the learner's band, overall share, and the lab filter (`focus`) | `renderEngineSVG()` constellation (same layout, `ENGINE_LABS`) + HTML legend stating each lab's count in words |
+| `voice-mic` | `access-practice-lab/src/voice-mic-stage.js` via `components.js` `recorderHTML(..., { mic: true })` (Voice Lab shadow, ladder, retell) and `views/speak.js` (Speaking Studio) | `level` = smoothed RMS of the recorder's own AnalyserNode (`voice-mic-level.js`), `recording` = `isRecording`, `modelPlaying` = `playModelStudent`, `playing` = take `<audio>` events, `done` = recorder `onStop`. Numbers and flags only, never audio | The Lab microphone icon in a round face; the recorder's words carry the state |
+| `sound-bridge` | `access-practice-lab/src/views/voice-sounds-rive.js` (Voice Lab Sound Bridge, `/voice/sounds/<set>`) | `game.goal`/`game.placed` via `bridgeValues()`, `choose()` result via `outcomeTriggers()`, prompt `speak()` promise | Existing HTML plank bridge + "Planks laid: N of M" |
+| `wetland-scene` | `access-practice-lab/src/future-language/wetland-rive.js` (Future Language simulator `s68-wetland-ecosystem`) | `runSimulationModel("ecosystem-balance")` oxygen / fishPop / stable, wetland slider, mission targets (`wetland-model.js`); polite live text at most once a second | The simulator's data-chart SVG + text readout |
+| `hero-harbor` | `access-practice-lab/src/views/home-hero-harbor.js` (lab home = thelanguagepage.com `/`) | `heroRoleFor()` on hover/focus of the five role doors (`hoverRole` 0-5, `beam`), `ready` on first draw; off under Comfort calm motion / low data; loads after `load` + idle | `language-current.svg` in `.lpa-stage` over the `scene-home.svg` lighthouse |
+| `progress` | `access-practice-lab/src/progress-rive.js` (Journey Map `journey/ui/pages-map.js`, Passport `views/passport.js`) | `progress-model.js`, read-only: journey steps done / 72 and missions complete; Passport activities finished / total; `level` tier; `stamp` when the milestone count rises in-session | Inline SVG medallion with the progress in words (aria-label) |
 
 ## Budgets (measured 2026-12-07)
 
@@ -112,6 +117,6 @@ leaves the DOM (`cleanup()`).
     follows the host, keyboard path, fallback, reduced motion, 390px, axe) and run `npm run verify:rive-browser`.
 11. **Record it** in the table above and in `LEDGER.md`.
 
-Gotchas met so far: CLI `--data` takes colours as `FFRRGGBB` (the adapter takes `#rrggbb`); a host inside a flex
+Gotchas met so far: thelanguagepage.com's front-door CSP (`functions/_lib/lp-front.js`) must keep `'wasm-unsafe-eval'` or the runtime cannot compile (`verify:rive-browser` journey 8 serves `/lp/` with it); production serves `/lessons/<id>/homework` without `.html`, so a host must not match on the file extension; CLI `--data` takes colours as `FFRRGGBB` (the adapter takes `#rrggbb`); a host inside a flex
 column needs an explicit width or it collapses; SVG draw order is reversed by `rive svg` (last SVG sibling =
 first RML child = on top) so put hands that must cover a face later in the SVG.

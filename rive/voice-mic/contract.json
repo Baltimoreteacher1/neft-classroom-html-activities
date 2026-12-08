@@ -1,0 +1,46 @@
+{
+  "id": "voice-mic",
+  "artboard": "Mic",
+  "stateMachine": "Mic",
+  "purpose": "The microphone beside each recorder in the Voice Lab (thelanguagepage.com /access-practice-lab/voice/ladder, /shadow, /retell) and the Speaking Studio (/access-practice-lab/speak). Idle: slow breathing ring. Recording: rings grow and shrink with the student's own loudness. Model voice speaking: amber sound waves. Own take playing back: calm teal pulse. A take finishes: a soft green settle. It shows that the microphone hears the student; it never judges what was said.",
+  "fallback": "The existing Lab microphone icon (the `speaking` symbol in access-practice-lab/pictures/ui-icons.svg) in a .voice-mic host rendered by access-practice-lab/src/voice-mic-stage.js. It is decorative: the recorder's own words (Record / Stop button, the role=status line, the live level meter and seconds) carry the state, with or without Rive.",
+  "usedBy": [
+    "access-practice-lab/src/voice-mic-stage.js",
+    "access-practice-lab/src/components.js",
+    "access-practice-lab/src/views/speak.js",
+    "access-practice-lab/src/main.js"
+  ],
+  "viewModel": {
+    "name": "VoiceMic",
+    "properties": {
+      "level": {
+        "type": "number",
+        "range": [0, 1],
+        "source": "Smoothed RMS loudness computed in JS (access-practice-lab/src/voice-mic-level.js createLevelMeter) from the time-domain bytes of the recorder's own AnalyserNode (access-practice-lab/src/recorder.js), passed through main.js onLevel. Only this number reaches Rive; 0 whenever the recorder is off."
+      },
+      "recording": {
+        "type": "boolean",
+        "source": "recorder.js isRecording(key) for the recorder the host sits in (data-recording on the host, set at render time)."
+      },
+      "modelPlaying": {
+        "type": "boolean",
+        "source": "true only while model-student-ui.js playModelStudent() is speaking the model line for this host's model key (data-voice-mic-model)."
+      },
+      "playing": {
+        "type": "boolean",
+        "source": "true only while an <audio> take inside the same .recorder section is playing (play / pause / ended events)."
+      },
+      "done": {
+        "type": "trigger",
+        "source": "Fired once when the recorder's onStop runs for this key (main.js), after the re-rendered host's Rive instance is ready."
+      }
+    }
+  },
+  "decisions": {
+    "shadowCompare": {
+      "keep": "svg",
+      "reason": "The shadowing page already draws the model rhythm and the learner's take side by side with waveformSVG (access-practice-lab/src/views/voice-shadow.js). Carrying two 48-value envelopes into Rive would need 96 number properties or two view-model lists driving data-bound vertices: heavy for an 80 KB budget, and it would only redraw a picture the SVG already shows with an accessible fallback. No envelope computation was changed."
+    },
+    "privacy": "Rive receives one number (level) and booleans. Recordings stay in the tab exactly as before; recording storage and upload behaviour are unchanged (validate:lp G-10)."
+  }
+}

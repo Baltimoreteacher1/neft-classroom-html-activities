@@ -1,0 +1,136 @@
+<Rive version="1" kind="fragment">
+<!-- ACCESS Practice Lab progress medallion (Journey Map, Passport). Hosts: access-practice-lab/src/progress-rive.js.
+       progress  number 0..1  finished share (journey steps done / all steps; passport activities finished / all activities)
+       level     number 0..3  progress tier from progressLevel(): 0 nothing finished, 1 started, 2 halfway, 3 all finished
+       stamp     trigger      fired by the host when the milestone count grew since the value it last saw
+     The host computes all three in access-practice-lab/src/progress-model.js; this file only draws them. -->
+    <Artboard defaultStateMachineId="5:1" viewModelId="2:1" viewModelInstanceId="2:9" styleId="0:5" width="240" height="180" name="Progress" id="0:1">
+<LayoutComponentStyle name="Progress Style" id="0:5"/>
+        <Shape x="144" y="160" name="pip3Lit" id="1:23">
+            <DataBindContext sourcePathIds="2:1-2:3" propertyKey="18" converterId="3:33"/>
+            <Ellipse originX="0.5" originY="0.5" width="10" height="10" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FFF2C15B" name="Color"/></Fill>
+        </Shape>
+        <Shape x="120" y="160" name="pip2Lit" id="1:22">
+            <DataBindContext sourcePathIds="2:1-2:3" propertyKey="18" converterId="3:32"/>
+            <Ellipse originX="0.5" originY="0.5" width="10" height="10" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FFF2C15B" name="Color"/></Fill>
+        </Shape>
+        <Shape x="96" y="160" name="pip1Lit" id="1:21">
+            <DataBindContext sourcePathIds="2:1-2:3" propertyKey="18" converterId="3:31"/>
+            <Ellipse originX="0.5" originY="0.5" width="10" height="10" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FFF2C15B" name="Color"/></Fill>
+        </Shape>
+        <Shape x="144" y="160" name="pip3">
+            <Ellipse originX="0.5" originY="0.5" width="16" height="16" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
+            <Stroke thickness="2" name="Stroke"><SolidColor colorValue="FF17324D" name="Color"/></Stroke>
+        </Shape>
+        <Shape x="120" y="160" name="pip2">
+            <Ellipse originX="0.5" originY="0.5" width="16" height="16" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
+            <Stroke thickness="2" name="Stroke"><SolidColor colorValue="FF17324D" name="Color"/></Stroke>
+        </Shape>
+        <Shape x="96" y="160" name="pip1">
+            <Ellipse originX="0.5" originY="0.5" width="16" height="16" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
+            <Stroke thickness="2" name="Stroke"><SolidColor colorValue="FF17324D" name="Color"/></Stroke>
+        </Shape>
+        <Node x="120" y="82" opacity="0" name="burst" id="1:2">
+            <Shape x="0" y="0" name="rays">
+                <PointsPath name="Path"><StraightVertex x="0" y="-41"/><StraightVertex x="0" y="-47"/></PointsPath>
+                <PointsPath name="Path"><StraightVertex x="29" y="-29"/><StraightVertex x="33.2" y="-33.2"/></PointsPath>
+                <PointsPath name="Path"><StraightVertex x="41" y="0"/><StraightVertex x="47" y="0"/></PointsPath>
+                <PointsPath name="Path"><StraightVertex x="29" y="29"/><StraightVertex x="33.2" y="33.2"/></PointsPath>
+                <PointsPath name="Path"><StraightVertex x="0" y="41"/><StraightVertex x="0" y="47"/></PointsPath>
+                <PointsPath name="Path"><StraightVertex x="-29" y="29"/><StraightVertex x="-33.2" y="33.2"/></PointsPath>
+                <PointsPath name="Path"><StraightVertex x="-41" y="0"/><StraightVertex x="-47" y="0"/></PointsPath>
+                <PointsPath name="Path"><StraightVertex x="-29" y="-29"/><StraightVertex x="-33.2" y="-33.2"/></PointsPath>
+                <Stroke thickness="4" cap="round" name="Stroke"><SolidColor colorValue="FFF2C15B" name="Color"/></Stroke>
+            </Shape>
+        </Node>
+        <Node x="120" y="82" name="stamp" id="1:1">
+            <Shape x="0" y="-1.9" name="star">
+                <PointsPath isClosed="true" name="Path">
+                    <StraightVertex x="0" y="-18.1"/>
+                    <StraightVertex x="5.9" y="-6.2"/>
+                    <StraightVertex x="19" y="-4.3"/>
+                    <StraightVertex x="9.5" y="5"/>
+                    <StraightVertex x="11.8" y="18.1"/>
+                    <StraightVertex x="0" y="11.9"/>
+                    <StraightVertex x="-11.8" y="18.1"/>
+                    <StraightVertex x="-9.5" y="5"/>
+                    <StraightVertex x="-19" y="-4.3"/>
+                    <StraightVertex x="-5.9" y="-6.2"/>
+                </PointsPath>
+                <Fill name="Fill"><SolidColor colorValue="FFF2C15B" name="Color"/></Fill>
+                <Stroke thickness="2.5" join="round" name="Stroke"><SolidColor colorValue="FF17324D" name="Color"/></Stroke>
+            </Shape>
+            <Shape x="0" y="0" name="disc">
+                <Ellipse originX="0.5" originY="0.5" width="68" height="68" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FFF7F4EC" name="Color"/></Fill>
+                <Stroke thickness="3" name="Stroke"><SolidColor colorValue="FF17324D" name="Color"/></Stroke>
+            </Shape>
+        </Node>
+        <Shape x="120" y="82" rotation="-1.5707964" scaleY="-1" name="ringFill">
+            <Ellipse originX="0.5" originY="0.5" width="112" height="112" name="Path"/>
+            <Stroke thickness="12" name="Stroke">
+                <SolidColor colorValue="FF1FA6A2" name="Color"/>
+                <TrimPath start="0" end="0" name="Trim">
+                    <DataBindContext sourcePathIds="2:1-2:2" propertyKey="115" converterId="3:3"/>
+                </TrimPath>
+            </Stroke>
+        </Shape>
+        <Shape x="120" y="82" name="ringTrack">
+            <Ellipse originX="0.5" originY="0.5" width="112" height="112" name="Path"/>
+            <Stroke thickness="12" name="Stroke"><SolidColor colorValue="FFDADEE3" name="Color"/></Stroke>
+        </Shape>
+
+<StateMachine name="Progress" id="5:1">
+  <StateMachineLayer name="Stamp" id="5:2">
+    <AnyState x="0" y="-120"><StateTransition stateToId="5:21" enableEarlyExit="true"><TransitionViewModelCondition opValue="equal"><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="2:1-2:4" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition></AnyState>
+    <ExitState x="160" y="-120"/>
+    <EntryState x="0" y="0"><StateTransition stateToId="5:20"/></EntryState>
+    <AnimationState x="160" y="120" animationId="4:10" id="5:20"/>
+    <AnimationState x="320" y="120" animationId="4:11" id="5:21"><StateTransition stateToId="5:20" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/></AnimationState>
+  </StateMachineLayer>
+</StateMachine>
+<LinearAnimation loopValue="oneShot" duration="1" name="rest" id="4:10">
+  <KeyedObject objectId="1:1"><KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+  <KeyedObject objectId="1:2"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+<LinearAnimation loopValue="oneShot" duration="40" name="stamp" id="4:11">
+  <KeyedObject objectId="1:1">
+    <KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1.22" frame="8" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0.92" frame="16" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1" frame="26" interpolationType="hold"/></KeyedProperty>
+    <KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1.22" frame="8" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0.92" frame="16" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1" frame="26" interpolationType="hold"/></KeyedProperty>
+  </KeyedObject>
+  <KeyedObject objectId="1:2">
+    <KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="linear"/><KeyFrameDouble value="1" frame="8" interpolationType="linear"/><KeyFrameDouble value="1" frame="20" interpolationType="linear"/><KeyFrameDouble value="0" frame="40" interpolationType="hold"/></KeyedProperty>
+    <KeyedProperty property="scaleX"><KeyFrameDouble value="0.9" frame="0" interpolationType="linear"/><KeyFrameDouble value="1.05" frame="40" interpolationType="hold"/></KeyedProperty>
+    <KeyedProperty property="scaleY"><KeyFrameDouble value="0.9" frame="0" interpolationType="linear"/><KeyFrameDouble value="1.05" frame="40" interpolationType="hold"/></KeyedProperty>
+  </KeyedObject>
+</LinearAnimation>
+</Artboard>
+<DataConverterRangeMapper minInput="0" maxInput="1" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="ProgressToTrim" id="3:1"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.6" name="Glide" id="3:2"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="Progress" id="3:3"><DataConverterGroupItem converterId="3:1"/><DataConverterGroupItem converterId="3:2"/></DataConverterGroup>
+<DataConverterRangeMapper minInput="0" maxInput="1" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="Pip1" id="3:11"/>
+<DataConverterRangeMapper minInput="1" maxInput="2" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="Pip2" id="3:12"/>
+<DataConverterRangeMapper minInput="2" maxInput="3" minOutput="0" maxOutput="1" clampLower="true" clampUpper="true" name="Pip3" id="3:13"/>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="Fade1" id="3:21"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="Fade2" id="3:22"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterInterpolator interpolationType="cubic" duration="0.4" name="Fade3" id="3:23"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></DataConverterInterpolator>
+<DataConverterGroup name="Level1" id="3:31"><DataConverterGroupItem converterId="3:11"/><DataConverterGroupItem converterId="3:21"/></DataConverterGroup>
+<DataConverterGroup name="Level2" id="3:32"><DataConverterGroupItem converterId="3:12"/><DataConverterGroupItem converterId="3:22"/></DataConverterGroup>
+<DataConverterGroup name="Level3" id="3:33"><DataConverterGroupItem converterId="3:13"/><DataConverterGroupItem converterId="3:23"/></DataConverterGroup>
+<ViewModel defaultInstanceId="2:9" name="Progress" id="2:1">
+  <ViewModelPropertyNumber name="progress" id="2:2"/>
+  <ViewModelPropertyNumber name="level" id="2:3"/>
+  <ViewModelPropertyTrigger name="stamp" id="2:4"/>
+  <ViewModelInstance exports="true" name="Default" id="2:9">
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:2"/>
+    <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="2:3"/>
+    <ViewModelInstanceTrigger viewModelPropertyId="2:4"/>
+  </ViewModelInstance>
+</ViewModel>
+</Rive>

@@ -16,6 +16,7 @@ import { namesGradeFocus, normalizeGradeFocus } from "./grade-focus.js";
 import { announceGradeFocus } from "./grade-focus-ui.js";
 import { availableBands, loadIndex } from "./content.js";
 import * as rec from "./recorder.js";
+import { syncVoiceMics, voiceMicLevel, voiceMicStopped } from "./voice-mic-stage.js";
 import { playRecording, speak, speakSpanish, stop as stopSpeech } from "./speech.js";
 import { getPrefs, setPrefs } from "./store.js";
 import { DOMAINS as LAB_DOMAINS, contentAreaOfRoute, supportOfTier } from "./lab/meta.js";
@@ -625,6 +626,7 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
   mountCreateEntry(route);
   mountPageDownload(root, route);
   view.mount?.(root, ctx);
+  syncVoiceMics(root);
   void import("./scaffold/baseline.js").then((m) => m.enable()).catch(() => {});
   void maybeHydrateBcpssLab(root);
   applyFolds(root);
@@ -796,13 +798,15 @@ async function common(e) {
       }
       const recording = await rec.start(key, {
         maxSeconds,
-        onLevel: (lvl, secs) => {
+        onLevel: (lvl, secs, samples) => {
+          voiceMicLevel(key, samples);
           const m = $(".rec-meter");
           if (m) m.style.setProperty("--lvl", lvl.toFixed(2));
           const s = $(".rec-time");
           if (s) s.textContent = maxSeconds ? `${secs}s of ${maxSeconds}s` : `${secs}s`;
         },
         onStop: async (_takes, { limited }) => {
+          voiceMicStopped(key);
           owner?.onRecorded?.(key, ctx);
           if (app.location !== startedAt) return;
           if (limited) announce(i18nFor(ctx).S("Time is up. Your recording was saved.", "Se acabó el tiempo. Se guardó tu grabación."));

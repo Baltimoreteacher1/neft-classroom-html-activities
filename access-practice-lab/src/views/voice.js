@@ -12,13 +12,13 @@ import { ladderClick, ladderHTML } from "./voice-ladder.js";
 import { keysClick, keysHTML, keysInput, keysKey } from "./voice-keys.js";
 import { readClick, readHTML, readUnmount } from "./voice-read.js";
 import { shadowClick, shadowHTML } from "./voice-shadow.js";
-import { soundsClick, soundsHTML } from "./voice-sounds.js";
+import { soundsClick, soundsHTML, soundsMount, soundsUnmount } from "./voice-sounds.js";
 import { onRetellRecorded, retellChange, retellClick, retellHTML, retellInput, retellMount, retellUnmount } from "./voice-retell.js";
 
 /** Kinds of Voice Lab activity: route segment → [render, click, mount?, unmount?]. */
 const KINDS = {
   ladder: { render: ladderHTML, click: ladderClick },
-  sounds: { render: soundsHTML, click: soundsClick },
+  sounds: { render: soundsHTML, click: soundsClick, mount: soundsMount, unmount: soundsUnmount },
   shadow: { render: shadowHTML, click: shadowClick },
   read: { render: readHTML, click: readClick, unmount: readUnmount },
   keys: { render: keysHTML, click: keysClick, input: keysInput, key: keysKey },

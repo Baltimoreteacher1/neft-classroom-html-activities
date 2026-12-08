@@ -207,6 +207,11 @@
   border-color: var(--copper-900);
   background: var(--copper-500);
 }
+/* Room for the Rive river (rive/sound-bridge) only while it is loading or drawing; the HTML bridge is unchanged otherwise. */
+.sb-stage[data-rive="waiting"] .sb-bridge,
+.sb-stage[data-rive="on"] .sb-bridge {
+  min-block-size: 7rem;
+}
 .sb-count {
   font-weight: 700;
 }

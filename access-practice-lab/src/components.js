@@ -14,6 +14,7 @@ import { hubLink } from "./audience.js";
 import { presentButtonHTML } from "./present-mode.js";
 import { bandLabelEs } from "./bands.js";
 import { BASE, DOMAIN_META, LEVEL_KEYS, TIERS, asList, bandLabel, html, icon, raw } from "./util.js";
+import { voiceMicHTML } from "./voice-mic-stage.js";
 
 const IGN = raw("data-nsr-ignore");
 
@@ -338,7 +339,7 @@ export function listeningTrapHTML(diag, { held = false, hint = "", canReplay = c
 /** Recorder block for Speaking. `key` scopes takes to one activity/test item. */
 export function recorderHTML(
   key,
-  { prompt = "", models = null, level = "A", recording = false, level01 = 0, seconds = 0, activity = {}, i18n = null } = {},
+  { prompt = "", models = null, level = "A", recording = false, level01 = 0, seconds = 0, activity = {}, i18n = null, mic = false } = {},
 ) {
   const L = i18n || I;
   const takes = takesFor(key);
@@ -358,6 +359,7 @@ export function recorderHTML(
     aria-label="${L.S("Record your answer", "Graba tu respuesta")}"
   >
     <div class="rec-main">
+      ${mic ? raw(voiceMicHTML(key, { recording })) : ""}
       ${
         recording
           ? html`<button type="button" class="rec-btn is-stop" data-rec-stop="${key}">

@@ -71,7 +71,7 @@ export function ladderHTML(ctx, I, id) {
               </button>
               ${modelStudentHTML(key, step.model, I)}
               ${disclosure(`voice-frame-${id}-${i}`, html`${icon("bulb")} ${I.T("Show a sentence frame", "Mostrar un marco de oración")}`, html`<p class="voice-frame" lang="en">${step.frame}</p>`)}
-              ${recorderHTML(key, { recording: isRecording(key), i18n: I })}
+              ${recorderHTML(key, { recording: isRecording(key), i18n: I, mic: true })}
               ${latestMeterHTML(key, step.model, I, rate)}
               <div class="row-actions">
                 <button

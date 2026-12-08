@@ -1,0 +1,46 @@
+{
+  "id": "sound-bridge",
+  "artboard": "SoundBridge",
+  "stateMachine": "SoundBridge",
+  "purpose": "The Sound Bridge minimal-pair listening game in the ACCESS Practice Lab Voice Lab (/voice/sounds/<set>). A small Luma (art reused from rive/luma) stands on the river bank and steps onto the next stone each time the learner picks the word they really heard. A pick that was not the right sound gets a gentle sway and nothing is lost; the game itself sends the pair back in line. Untimed, no lives, no score. The game (access-practice-lab/src/lang/sound-bridge.js) decides every outcome; Rive only draws it.",
+  "fallback": "The existing HTML bridge in access-practice-lab/src/views/voice-sounds.js (.sb-bridge: one plank per stone, laid planks filled, with the 'Bridge: N of M planks laid' accessible name) plus the unchanged 'Planks laid: N of M' line and the game's own feedback, shown whenever Rive is off, loading, unsupported or reduced motion is on.",
+  "usedBy": [
+    "access-practice-lab/src/views/voice-sounds-rive.js",
+    "access-practice-lab/src/views/voice-sounds.js"
+  ],
+  "viewModel": {
+    "name": "SoundBridge",
+    "properties": {
+      "stonesTotal": {
+        "type": "number",
+        "range": [0, 8],
+        "source": "game.goal (PLANKS = 8) via bridgeValues() in access-practice-lab/src/lang/sound-bridge-rive.js; slot rings past it are hidden"
+      },
+      "stonesCrossed": {
+        "type": "number",
+        "range": [0, 8],
+        "source": "game.placed via bridgeValues(); lights stones 1..n and glides Luma onto stone n"
+      },
+      "hearing": {
+        "type": "boolean",
+        "source": "true only while the 'Hear the word' prompt is being read aloud (the speak() promise in soundsClick)"
+      },
+      "choose": {
+        "type": "trigger",
+        "source": "every non-null return of choose() (outcomeTriggers in sound-bridge-rive.js)"
+      },
+      "gentleRetry": {
+        "type": "trigger",
+        "source": "choose() returned { correct: false }: the pick was not the right sound; no stone moves"
+      },
+      "crossed": {
+        "type": "trigger",
+        "source": "choose() returned { correct: true }: one stone crossed"
+      },
+      "reset": {
+        "type": "trigger",
+        "source": "'Build a new bridge' (data-sb-new) started a new game"
+      }
+    }
+  }
+}

@@ -4,6 +4,7 @@
 import { compareLength, estimateSeconds, lengthAdvice, rhythmEnvelope } from "./lang/model-student.js";
 import { canSpeak, speak } from "./speech.js";
 import { announce, html, icon } from "./util.js";
+import { voiceMicModel } from "./voice-mic-stage.js";
 
 const measured = new Map(); // key → seconds the model actually took to play on this device (this tab only)
 const heard = new Set(); // keys whose model was played in this tab
@@ -79,13 +80,14 @@ export async function playModelStudent(key, model, { rate = 0.9, I, rerender } =
   }
   const started = Date.now();
   const marks = [];
+  voiceMicModel(key, true);
   const ok = await speak(model.line, {
     rate,
     persona: "student",
     onBoundary: (b) => {
       if (b.name !== "sentence") marks.push({ charIndex: b.charIndex, t: (Date.now() - started) / 1000 });
     },
-  });
+  }).finally(() => voiceMicModel(key, false));
   if (ok) {
     const secs = Math.round(((Date.now() - started) / 1000) * 10) / 10;
     if (secs >= 0.5) {
