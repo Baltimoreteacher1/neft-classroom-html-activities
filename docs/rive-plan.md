@@ -35,6 +35,22 @@ How to add the next graphic: [rive-pipeline.md](rive-pipeline.md).
 - **Not built (priority 3 in the brief):** Today queue chips, Rive coach marks (the studio already has a tour),
   RTL and long-string tests (no text is drawn by Rive).
 
+- **Not built as the brief described:** no semantic or focus nodes inside the `.riv` files (accessibility is the
+  DOM text, labels and controls beside each canvas); `next`, `prev` (evidence key) and `progress` (dropzone) are
+  declared but drawn by nothing, because JS owns the step and the app measures no read progress; hero parallax
+  is CSS.
+
+## Rive features used
+
+| Graphic | Features |
+| --- | --- |
+| states | four artboards, view model, enum, state-machine layers for motion and contrast |
+| hero-board | layers (motion, class mode, domain focus, contrast), TrimPath, DashPath |
+| uncertainty-explorer | list view model, enums, trigger, signed Luau ScriptedLayout |
+| evidence-key | TrimPath, DashPath, ClippingShape, trigger conditions |
+| level-ladder | list view model, enums, signed Luau ScriptedLayout |
+| import-dropzone | enum, boolean and trigger conditions, three layers |
+
 ## Measured
 
 Local server, 4x CPU throttle, median of 5. "Before" is the page with the Rive layer blocked.

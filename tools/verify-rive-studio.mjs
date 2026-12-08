@@ -131,8 +131,9 @@ const pixels = (page, key) => page.evaluate((key) => document.querySelector(`.te
 const checks = {
   async assets() {
     const have = studio.map(([id]) => id);
-    control("a missing graphic is noticed", EXPECTED.filter((id) => !["states"].includes(id)).length === EXPECTED.length - 1);
-    const missing = EXPECTED.filter((id) => !have.includes(id));
+    const unpublished = (ids) => EXPECTED.filter((id) => !ids.includes(id));
+    control("a missing graphic is noticed", unpublished(have.filter((id) => id !== EXPECTED[0])).includes(EXPECTED[0]));
+    const missing = unpublished(have);
     check("every studio graphic is published", !missing.length, missing.join(", "));
   },
 
@@ -187,6 +188,12 @@ const checks = {
       document.body.append(c);
     });
     control("an empty canvas counts as blank", (await canvasFacts(page, ".blank-control")).every(blank));
+    await page.evaluate(() => {
+      const x = document.querySelector(".blank-control").getContext("2d");
+      x.fillStyle = "#7c3aed";
+      x.fillRect(0, 0, 20, 20);
+    });
+    control("purple pixels on a canvas are counted", (await canvasFacts(page, ".blank-control"))[0].purple > 5);
     const seenModules = new Set();
     for (const tab of TABS) {
       await page.goto(`${url}${PAGE}&tab=${tab}`);
@@ -314,6 +321,11 @@ const checks = {
         orphans: globalThis.lpRiveDebug.liveInstances().filter((i) => !i.connected).length,
         canvases: document.querySelectorAll(".pi-rive-canvas").length,
       }));
+    // A host removed without a re-render is an orphan until the next sweep: the counter must see it.
+    await mountTest(page, "states", { artboard: "NoData", key: "orphan", fit: "contain" });
+    await page.evaluate(() => document.querySelector(".test-orphan").remove());
+    control("an orphaned instance is counted", (await count()).orphans === 1);
+    await page.evaluate(() => globalThis.riveTests.orphan.destroy());
     const dests = ["growth", "students", "documents", "overview"];
     for (let i = 0; i < 4; i++) await page.click(`#pi-dest-${dests[i % 4]}`);
     await page.waitForTimeout(1500);
@@ -324,7 +336,6 @@ const checks = {
     }
     await page.waitForTimeout(1500);
     const late = await count();
-    control("an orphan would be counted", [{ connected: false }].filter((i) => !i.connected).length === 1);
     check("no leaked instances after 20 switches", late.orphans === 0 && late.instances <= early.instances + 1 && late.canvases <= early.canvases + 1, `${JSON.stringify(early)} -> ${JSON.stringify(late)}`);
     await context.close();
   },
@@ -364,6 +375,98 @@ const checks = {
       }
     }
     await context.close();
+  },
+
+  // The page itself (not hand-built props): a student the engine will not forecast gets no forecast anywhere.
+  async page_honesty() {
+    const { page, context } = await open({ tab: "growth" });
+    const pick = (validated) =>
+      page.evaluate((validated) => {
+        const { ws } = globalThis.lpState;
+        const st = ws.students.find((s) => (ws.forecast(s, "Listening", null).status === "validated") === validated);
+        if (!st) return null;
+        ws.selected = st.id;
+        ws.rerender();
+        return st.id;
+      }, validated);
+    const ladders = async () => {
+      await visit(page);
+      await page.waitForTimeout(1200);
+      return page.evaluate(() => {
+        const { ws } = globalThis.lpState;
+        const st = ws.student();
+        const expected = ["Listening", "Speaking", "Reading", "Writing"].filter((k) => ws.forecast(st, k, ws.state.targets[k] ?? null).status === "validated").length;
+        const box = document.querySelector(".pi-rive-ladder")?.closest("section");
+        const text = box?.textContent || "";
+        return { expected, found: Boolean(box), validated: (text.match(/Validated/g) || []).length, estimate: /estimate [0-9]/i.test(text) };
+      });
+    };
+    const yes = await pick(true);
+    const withForecast = await ladders();
+    control("a forecast student is seen to have forecast words", Boolean(yes) && withForecast.found && withForecast.validated > 0);
+    const no = await pick(false);
+    if (!no) check("a non-validated demo student exists", false);
+    else {
+      const w = await ladders();
+      check("ladders match ws.forecast for a student without a forecast", w.found && w.validated === w.expected && (w.expected > 0 || !w.estimate), JSON.stringify(w));
+    }
+    await context.close();
+  },
+
+  // axe on the states that only exist after a person opens something.
+  async a11y_open() {
+    const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+    const scan = async (page, label) => {
+      await visit(page);
+      await page.waitForTimeout(1000);
+      await page.addScriptTag({ path: axe });
+      const found = await page.evaluate(async () => (await globalThis.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] })).violations.map((v) => `${v.id} ${v.nodes[0].target.join(" ")}`));
+      check(`axe ${label}`, !found.length, found.join(" | "));
+    };
+    const focusable = async (page, selector, label) => {
+      const target = page.locator(selector).first();
+      await target.focus();
+      const ok = await target.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return document.activeElement === el && (s.outlineStyle !== "none" || s.boxShadow !== "none");
+      });
+      check(`keyboard focus is visible: ${label}`, ok);
+    };
+    {
+      const { page, context } = await open({ tab: "growth" });
+      await page.locator("details.pi-evkey-wrap > summary").click();
+      await page.getByRole("button", { name: /Watch how each is drawn/ }).click();
+      await scan(page, "evidence walk-through");
+      await page.keyboard.press("Tab");
+      await focusable(page, 'button:has-text("Replay")', "walk-through Replay");
+      await context.close();
+    }
+    {
+      const { page, context } = await open({ tab: "today" });
+      await visit(page);
+      await page.waitForTimeout(1500);
+      await scan(page, "uncertainty explorer");
+      await page.keyboard.press("Tab");
+      await focusable(page, '.pi-q-sure input[type="range"]', "target slider");
+      const before = await page.evaluate(() => JSON.stringify(globalThis.lpState.ws.state.targets));
+      await page.keyboard.press("ArrowUp");
+      await page.waitForTimeout(600);
+      const after = await page.evaluate(() => JSON.stringify(globalThis.lpState.ws.state.targets));
+      check("arrow key writes the target into the app state", before !== after, `${before} -> ${after}`);
+      await context.close();
+    }
+    {
+      const { page, context } = await open({ tab: "students" });
+      await page.locator("summary", { hasText: "level ladders" }).first().click();
+      await scan(page, "class ladders");
+      await context.close();
+    }
+    {
+      const { page, context } = await open({ tab: "data" });
+      await page.getByRole("button", { name: "Manual or bulk entry" }).click();
+      await scan(page, "import wizard step 2");
+      await context.close();
+    }
   },
 
   async a11y() {
