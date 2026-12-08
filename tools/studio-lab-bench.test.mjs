@@ -167,6 +167,13 @@ for (const id of ids) {
     const rel = `math/practice-studio/${id}/${mode === "practice" ? "" : "challenge/"}index.html`;
     assert.ok(existsSync(join(REPO_ROOT, rel)), `${rel} exists`);
     const data = pageData(rel);
+    if (bench.studio === false) {
+      assert.ok(
+        data.sections.every((s) => s.items.every((it) => !/^lab-/.test(it.id || ""))),
+        `${rel}: a studio with the bench turned off carries no bench items`,
+      );
+      continue;
+    }
     // focusPractice (6-5) and a practiceOnly section 4 (6-6) keep the bench off Practice; it stays on Challenge.
     if (mode === "practice" && !benchOnPractice(ld)) {
       assert.ok(

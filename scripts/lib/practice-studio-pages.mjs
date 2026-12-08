@@ -383,7 +383,7 @@ export function pageFor({
       <div class="stage-card" id="stage-${i + 1}"></div>
       ${ld.realWorldCheck !== false && WP_STEP_PANELS.includes(i) && !(hasEquivPart2 && i === 2) ? wordProblemsInline(id, WP_STEP_PANELS.indexOf(i)) : ""}
       ${i === sections.length - 1 ? wordProblemsCta(id, challenge ? `/math/practice-studio/${id}/challenge/` : `/math/practice-studio/${id}/`) : ""}
-      ${i === Math.min(3, sections.length - 1) ? practiceStudioLabCard(id) : ""}
+      ${i === Math.min(3, sections.length - 1) ? (ld.bench?.studio === false ? "" : practiceStudioLabCard(id)) : ""}
       ${printList(s.items)}
     </section>`,
       )

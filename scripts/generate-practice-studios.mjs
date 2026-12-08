@@ -171,14 +171,18 @@ const STUDENT_FILES = [
   ["vocab.html", "Vocabulary"],
   ["family/index.html", "Family page"],
 ];
-function studentResources(/** @type {string} */ id, /** @type {any} */ labs) {
+function studentResources(
+  /** @type {string} */ id,
+  /** @type {any} */ labs,
+  /** @type {boolean} */ withLab,
+) {
   const links = STUDENT_FILES.filter(([f]) => existsSync(lessonPath(id, f))).map(([f, label]) => ({
     href: `/lessons/${id}/${f.replace(/index\.html$/, "")}`,
     label,
   }));
   if (existsSync(lessonPath(`${id}-part2`, "index.html")))
     links.push({ href: `/lessons/${id}-part2/`, label: "Part 2 · Apply" });
-  const lab = labs.labs.find((/** @type {any} */ l) => l.lessons.includes(id));
+  const lab = withLab && labs.labs.find((/** @type {any} */ l) => l.lessons.includes(id));
   if (lab) links.push({ href: lab.href, label: `Learning Lab: ${lab.title}` });
   return links;
 }
@@ -284,7 +288,7 @@ export function outputs(opts = {}) {
           world,
           sections: typographizeItems(applyPedagogy(sections, pedagogy.lessons[id], mode)),
           assets,
-          resources: studentResources(id, labs),
+          resources: studentResources(id, labs, ld.bench?.studio !== false),
           traps,
           pedagogy: pedagogyData(pedagogy.lessons[id]),
           lang,
@@ -311,7 +315,7 @@ export function outputs(opts = {}) {
           world,
           sections: typographizeItems(part2Sections),
           assets,
-          resources: studentResources(id, labs),
+          resources: studentResources(id, labs, ld.bench?.studio !== false),
           traps,
           pedagogy: pedagogyData(pedagogy.lessons[id]),
           lang,
