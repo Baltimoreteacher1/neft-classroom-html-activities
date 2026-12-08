@@ -374,7 +374,9 @@ export async function render(ctx) {
   const progress = load(band);
   if (LAB_IDS.includes(ctx.route.id)) {
     if (ctx.route.id === "journal") return { title, html: journalHTML(I, band, progress, labHref) };
-    games = await import(PLAY_ROUTES.includes(ctx.route.id) ? "./art-museum-play.js" : "./art-museum-games.js");
+    games = PLAY_ROUTES.includes(ctx.route.id)
+      ? await import("./art-museum-play.js")
+      : await import("./art-museum-games.js");
     return { chrome: "activity", title, html: games.renderGame(ctx, I, band, progress, labHref) };
   }
   games = null;

@@ -6210,6 +6210,24 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/pd/",
+    title: "PD Hub · AI for the Classroom",
+    category: "Tool",
+    unit: null,
+  },
+  {
+    path: "/pd/part-1/",
+    title: "Part 1: Plan and Differentiate · Interactive Workshop · EduWonderLab PD",
+    category: "Tool",
+    unit: null,
+  },
+  {
+    path: "/pd/part-2/",
+    title: "Part 2: Beyond Prompts · Interactive Workshop · EduWonderLab PD",
+    category: "Tool",
+    unit: null,
+  },
+  {
     path: "/reveal-evidence-studio/",
     title: "Reveal Math Evidence Studio",
     category: "Tool",
