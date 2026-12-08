@@ -37,27 +37,28 @@ const KIND_TITLES = {
   family: ["Family path", "Ruta para familias"],
 };
 
-/** The section's markup; mountPathfinders fills each chart once the tree has loaded. */
+/** The fold's markup (shown below the hub's own grade picker, never above it); mountPathfinders fills each chart once the tree has loaded. */
 export function pathfinderHostHTML(I, { kinds = ["teacher", "family"] } = {}) {
   const active = kinds.filter((k) => KIND_TITLES[k]);
   const single = active.length === 1;
-  return html`<section
-    class="fyw-wrap lab-pf${single ? " lab-pf--single" : ""}"
-    aria-labelledby="lab-pf-title"
+  return html`<details
+    class="fyw-wrap fyw-fold lab-pf${single ? " lab-pf--single" : ""}"
     data-lab-pathfinder
     hidden
   >
-    <h2 id="lab-pf-title">${I.T("Find your way", "Encuentre su camino")}</h2>
-    <p class="fyw-lede">
-      ${I.T(
-        "Start with the grade. Each step narrows it down until you reach the right page.",
-        "Empiece con el grado. Cada paso le acerca a la página correcta.",
-      )}
-    </p>
+    <summary>
+      <span class="fyw-fold-title">${I.T("Not sure where to go?", "¿No sabe por dónde empezar?")}</span>
+      <span class="fyw-fold-sub"
+        >${I.T(
+          "Follow the step-by-step path. Each step narrows it down until you reach the right page.",
+          "Siga la ruta paso a paso. Cada paso le acerca a la página correcta.",
+        )}</span
+      >
+    </summary>
     <div class="fyw-cards${single ? " fyw-cards--single" : ""}">
       ${active.map((k) => card(I, k, KIND_TITLES[k]))}
     </div>
-  </section>`;
+  </details>`;
 }
 
 function ensureCss(v = "") {

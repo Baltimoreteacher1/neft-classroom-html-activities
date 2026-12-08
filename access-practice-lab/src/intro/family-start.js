@@ -386,8 +386,8 @@ export async function render(ctx) {
         <div class="fs-head-art" aria-hidden="true"><img src="${BASE}/pictures/atlas/scene-families.svg" alt="" width="1200" height="520" decoding="async" /></div>
       </header>
       ${familyNextHTML(I, pick)}
-      ${pathfinderHostHTML(I, { kinds: ["family"] })}
       <div class="ov-start fs-start">${pickerHTML(I, pick)} ${body}</div>
+      ${pathfinderHostHTML(I, { kinds: ["family"] })}
       ${school}
       ${familyCoPilotHTML(ctx)}
       ${familyFaqHTML(I, pick)}

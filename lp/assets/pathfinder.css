@@ -349,3 +349,46 @@
 .fyw-branches > li.is-luma::after {
   border-block-start-style: dashed;
 }
+/* Folded variant: on the audience hubs (Teacher Hub, Classroom teachers, Families) the page's own grade picker is the
+   main path, so the chart waits below it as a "Not sure where to go?" fold instead of a second grade picker on top. */
+details.fyw-fold {
+  margin-block: var(--s3, 1.333rem);
+  border: 1px solid var(--line, #d6dde3);
+  border-radius: 16px;
+  background: var(--surface, #fffdf8);
+}
+.fyw-fold > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--s2, 0.889rem);
+  min-block-size: 44px;
+  padding: var(--s2, 0.889rem) var(--s3, 1.333rem);
+  cursor: pointer;
+  list-style: none;
+}
+.fyw-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fyw-fold > summary::after {
+  content: "+";
+  margin-inline-start: auto;
+  font-weight: 700;
+}
+.fyw-fold[open] > summary::after {
+  content: "\2212";
+}
+.fyw-fold > summary:focus-visible {
+  outline: 3px solid var(--focus, #1f6feb);
+  outline-offset: 2px;
+  border-radius: 16px;
+}
+.fyw-fold-title {
+  font-weight: 700;
+}
+.fyw-fold-sub {
+  color: var(--text-secondary, #4f5b66);
+}
+.fyw-fold > .fyw-cards {
+  padding: 0 var(--s3, 1.333rem) var(--s3, 1.333rem);
+}

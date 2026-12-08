@@ -106,7 +106,7 @@ const GRADE_ART = {
 export function gradePickerHTML(I, chosen) {
   return html`<section class="stu-step stu-grade" aria-labelledby="stuGradeLabel">
     <h2 class="stu-step-title" id="stuGradeLabel">
-      ${I.T("First, what grade are you in?", "Primero, ¿en qué grado estás?")}
+      ${I.T("Tap your grade to start.", "Toca tu grado para empezar.")}
     </h2>
     <ul class="stu-grade-btns" role="list">
       ${GRADE_PICKS.map((p) => {
