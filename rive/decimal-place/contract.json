@@ -1,0 +1,62 @@
+{
+  "id": "decimal-place",
+  "artboard": "DecimalPlace",
+  "stateMachine": "DecimalPlace",
+  "purpose": "Place-value columns (tens, ones, tenths, hundredths) of a decimal product with the decimal point fixed between ones and tenths, for adding, subtracting and multiplying decimals (lessons 2-11, 2-12)",
+  "fallback": "Authoritative SVG decimal model and equation readout",
+  "usedBy": [
+    "assets/rive/rive-math-engine.js",
+    "curriculum/learning-labs/shared/model.mjs"
+  ],
+  "viewModel": {
+    "name": "DecimalPlace",
+    "properties": {
+      "tens": {
+        "type": "number",
+        "range": [
+          0,
+          9
+        ],
+        "source": "Tens digit of round(a*b*100)/100 (a = price per item, b = number of items); host computes, values above 9 draw as a full column"
+      },
+      "ones": {
+        "type": "number",
+        "range": [
+          0,
+          9
+        ],
+        "source": "Ones digit of round(a*b*100)/100 (a = price per item, b = number of items); host computes, values above 9 draw as a full column"
+      },
+      "tenths": {
+        "type": "number",
+        "range": [
+          0,
+          9
+        ],
+        "source": "Tenths digit of round(a*b*100)/100 (a = price per item, b = number of items); host computes, values above 9 draw as a full column"
+      },
+      "hundredths": {
+        "type": "number",
+        "range": [
+          0,
+          9
+        ],
+        "source": "Hundredths digit of round(a*b*100)/100 (a = price per item, b = number of items); host computes, values above 9 draw as a full column"
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "idle",
+          "exploring",
+          "miss",
+          "solved"
+        ],
+        "source": "Lab check state; miss = right digits, wrong magnitude (decimal point placement)"
+      }
+    }
+  },
+  "topics": [
+    "decimals"
+  ],
+  "standards": []
+}

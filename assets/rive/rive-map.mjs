@@ -37,18 +37,28 @@ export const RIVE_MAP = Object.freeze({
   "solid:surface": "geometry-morph",
   solid: null,
   // Statistics: a mean fulcrum and a median bar under an extreme value. Right for the median, the mean, MAD and choosing
-  // a measure; wrong for statistical questions, histograms, box plots and the IQR, where none is shown.
+  // a measure; histograms, box plots and the IQR get data-shape (below).
   "data:median": "stats-balance",
   "data:mean-mad": "stats-balance",
   "data:outlier": "stats-balance",
   data: null,
-  // No asset draws these yet: long division, decimal operations, fraction division, factors and multiples, exponents,
-  // the order of operations, and area/array estimation.
-  division: null,
+  // Lesson-specific companions (rive/<id>/, built for these lessons' own mathematics):
+  // measurement division (2-6, 2-7): how many groups of the divisor fit in the dividend, and what is left over.
+  division: "long-division",
+  // place value of a decimal product (2-11, 2-12).
+  "decimal:columns": "decimal-place",
+  "decimal:receipt": "decimal-place",
   decimal: null,
-  fraction: null,
-  factors: null,
-  power: null,
+  // dividing by a fraction (6-1, 6-2, 6-9, 6-10, 6-11): how many servings of size b/c fit in the supply.
+  fraction: "fraction-groups",
+  // factors and multiples (6-7, 6-8, 6-12, 6-13): common blocks (GCF) and meeting jumps (LCM).
+  factors: "factor-multiple",
+  // exponents (6-3, 6-4): repeated multiplication against base times exponent, the power before the addition.
+  power: "exponent-grow",
+  // statistical questions, histograms, box plots, range and IQR (2-1, 2-2, 2-4, 2-5).
+  "data:histogram": "data-shape",
+  "data:box": "data-shape",
+  "data:spread": "data-shape",
   array: null,
   // UNITS 1 AND 10: unchanged. Joel, 2026-12-08: "do not do units 1 and 10". These labs keep exactly the asset and words
   // they had before this mapping existed; whether they belong is his call (docs/rive/LEDGER.md, open questions).
@@ -83,12 +93,13 @@ const FAMILY_ES = ["¿Qué cambió?", "¿Qué se mantuvo igual?", "¿Cómo lo sa
 const set = (wida, miss, en, es) => ({
   wida,
   miss,
+  esReview: "needs_review",
   en: { family: FAMILY_EN, ...en },
   es: { family: FAMILY_ES, ...es },
 });
 
 /** @type {Readonly<Record<string, Record<string, any>>>} asset -> "kind:mode" | "kind" -> prompts */
-export const RIVE_PROMPTS = Object.freeze({
+export const RIVE_PROMPTS = {
   "math-balance": {
     balance: set(
       "Explain",
@@ -341,7 +352,7 @@ export const RIVE_PROMPTS = Object.freeze({
       },
     ),
   },
-});
+};
 // Units 1 and 10 (see RIVE_MAP): the words these labs showed before, unchanged at Joel's word.
 const UNCHANGED = {
   "algebra-tiles": set(
@@ -412,6 +423,165 @@ RIVE_PROMPTS["number-coord"]["coordinates:symmetry"] = UNCHANGED["number-coord:c
 RIVE_PROMPTS["ratio-percent"]["growth:ratio-graph"] = RIVE_PROMPTS["ratio-percent"].ratio;
 RIVE_PROMPTS["ratio-percent"]["growth:rider"] = RIVE_PROMPTS["ratio-percent"].ratio;
 
+
+// ---- the lesson-specific companions' words -------------------------------------------------------------------------
+Object.assign(RIVE_PROMPTS, {
+  "long-division": {
+    division: set(
+      "Explain",
+      "division-quotient-missing-zero",
+      {
+        exploring: "Each amber piece is one shipment. How many fit along the whole supply, and what is left over?",
+        miss: "Count how many whole shipments fit, then look at what is left. Check every place of the quotient: each step brings down a digit.",
+        solved: "Shipments found! Explain: ___ groups of ___ fit in ___ because ___.",
+      },
+      {
+        exploring: "Cada pieza ámbar es un envío. ¿Cuántos caben a lo largo de todo el suministro y qué sobra?",
+        miss: "Cuenta cuántos envíos completos caben y luego mira lo que sobra. Revisa cada lugar del cociente: en cada paso se baja una cifra.",
+        solved: "¡Envíos hallados! Explica: ___ grupos de ___ caben en ___ porque ___.",
+      },
+    ),
+  },
+  "fraction-groups": {
+    fraction: set(
+      "Explain",
+      "fraction-no-reciprocal",
+      {
+        exploring: "Each amber piece is one serving. How many servings of this size fit in the supply?",
+        miss: "Look at the size of one serving first. Dividing by a fraction asks how many of those pieces fit, so count servings, not wholes.",
+        solved: "Groups found! Explain: ___ servings of ___ fit in ___ because ___.",
+      },
+      {
+        exploring: "Cada pieza ámbar es una porción. ¿Cuántas porciones de este tamaño caben en el suministro?",
+        miss: "Mira primero el tamaño de una porción. Dividir entre una fracción pregunta cuántas de esas piezas caben; cuenta porciones, no enteros.",
+        solved: "¡Grupos hallados! Explica: ___ porciones de ___ caben en ___ porque ___.",
+      },
+    ),
+  },
+  "decimal-place": {
+    "decimal:columns": set(
+      "Inform",
+      "decimal-place-value",
+      {
+        exploring: "Each column is one place value. Line up the decimal points so tenths sit under tenths before you add or subtract.",
+        miss: "Check the columns. Line up the decimal points, write a zero in an empty place if it helps, then work from the right.",
+        solved: "Answer found! Explain: I lined up the ___ so each digit was in the right place, then ___.",
+      },
+      {
+        exploring: "Cada columna es un valor posicional. Alinea los puntos decimales para que los décimos queden bajo los décimos antes de sumar o restar.",
+        miss: "Revisa las columnas. Alinea los puntos decimales, escribe un cero en un lugar vacío si te ayuda y trabaja desde la derecha.",
+        solved: "¡Respuesta hallada! Explica: Alineé los ___ para que cada cifra quedara en su lugar y luego ___.",
+      },
+    ),
+    decimal: set(
+      "Inform",
+      "decimal-place-value",
+      {
+        exploring: "Each column is one place value. Watch which places change when the price or the number of items changes.",
+        miss: "The digits may be right but the size is not. Estimate first: about how many dollars? Then check where the decimal point goes.",
+        solved: "Total found! Explain: My estimate was about ___, so the decimal point goes after ___.",
+      },
+      {
+        exploring: "Cada columna es un valor posicional. Observa qué lugares cambian cuando cambia el precio o la cantidad de artículos.",
+        miss: "Las cifras pueden estar bien, pero el tamaño no. Estima primero: ¿más o menos cuántos dólares? Luego revisa dónde va el punto decimal.",
+        solved: "¡Total hallado! Explica: Mi estimación era más o menos ___, así que el punto decimal va después de ___.",
+      },
+    ),
+  },
+  "exponent-grow": {
+    power: set(
+      "Explain",
+      "exponent-as-multiplication",
+      {
+        exploring: "Each bar is the base times the bar before it. Repeated multiplication grows much faster than repeated addition.",
+        miss: "An exponent counts how many times the base is a factor; it is not a number to multiply the base by. Evaluate the power before you add.",
+        solved: "Power found! Explain: The base ___ is a factor ___ times, so ___.",
+      },
+      {
+        exploring: "Cada barra es la base por la barra anterior. La multiplicación repetida crece mucho más rápido que la suma repetida.",
+        miss: "El exponente cuenta cuántas veces la base es factor; no es un número por el que se multiplica la base. Calcula la potencia antes de sumar.",
+        solved: "¡Potencia hallada! Explica: La base ___ es factor ___ veces, así que ___.",
+      },
+    ),
+  },
+  "factor-multiple": {
+    "factors:lcm": set(
+      "Explain",
+      "factors-multiples-confused",
+      {
+        exploring: "Each track jumps by its own number. Where do the jumps land together for the first time?",
+        miss: "A multiple is where a number's jumps land; a factor divides the number evenly. Look for the first place where both tracks land.",
+        solved: "Common multiple found! Explain: Both numbers land on ___ first because ___.",
+      },
+      {
+        exploring: "Cada pista salta según su propio número. ¿Dónde caen juntos los saltos por primera vez?",
+        miss: "Un múltiplo es donde caen los saltos de un número; un factor divide al número sin residuo. Busca el primer lugar donde caen las dos pistas.",
+        solved: "¡Múltiplo común hallado! Explica: Los dos números caen primero en ___ porque ___.",
+      },
+    ),
+    factors: set(
+      "Explain",
+      "factors-multiples-confused",
+      {
+        exploring: "Cut both bars into equal blocks. What is the biggest block size that fits both bars exactly?",
+        miss: "A factor divides a number evenly. Find the biggest block that fits both bars with nothing left over; a multiple is never smaller than the number.",
+        solved: "Greatest common factor found! Explain: ___ divides both ___ and ___, so ___.",
+      },
+      {
+        exploring: "Corta las dos barras en bloques iguales. ¿Cuál es el bloque más grande que cabe exacto en las dos barras?",
+        miss: "Un factor divide al número sin residuo. Busca el bloque más grande que cabe en las dos barras sin que sobre nada; un múltiplo nunca es menor que el número.",
+        solved: "¡Máximo común divisor hallado! Explica: ___ divide a ___ y a ___, así que ___.",
+      },
+    ),
+  },
+  "data-shape": {
+    "data:histogram": set(
+      "Inform",
+      "stat-histogram-bin-misread",
+      {
+        exploring: "Each bar counts the values inside one interval. Watch which bar grows when a value changes.",
+        miss: "Read each bar as a count. Its height tells how many values fall in that interval, not a data value.",
+        solved: "Shape described! Complete: Most values fall between ___ and ___, so ___.",
+      },
+      {
+        exploring: "Cada barra cuenta los valores dentro de un intervalo. Observa qué barra crece cuando cambia un valor.",
+        miss: "Lee cada barra como un conteo. Su altura dice cuántos valores caen en ese intervalo, no un valor de los datos.",
+        solved: "¡Forma descrita! Completa: La mayoría de los valores está entre ___ y ___, así que ___.",
+      },
+    ),
+    "data:box": set(
+      "Inform",
+      "stat-center-vs-spread",
+      {
+        exploring: "The box holds the middle half of the data, and the line inside it is the median. Watch which part moves.",
+        miss: "Find the median line first, then the quartile at each end of the box. The whiskers reach the smallest and largest values.",
+        solved: "Box plot read! Complete: Half of the values are between ___ and ___.",
+      },
+      {
+        exploring: "La caja contiene la mitad central de los datos y la línea de adentro es la mediana. Observa qué parte se mueve.",
+        miss: "Busca primero la línea de la mediana y luego el cuartil en cada extremo de la caja. Los bigotes llegan al valor menor y al mayor.",
+        solved: "¡Diagrama de caja leído! Completa: La mitad de los valores está entre ___ y ___.",
+      },
+    ),
+    "data:spread": set(
+      "Argue",
+      "stat-range-for-iqr",
+      {
+        exploring: "The thin line spans every value: the range. The amber box spans the middle half: the interquartile range.",
+        miss: "Check which spread you need. The range uses the smallest and largest values; the interquartile range is the upper quartile minus the lower quartile.",
+        solved: "Spread found! Complete: The interquartile range is ___, so the middle half of the data ___.",
+      },
+      {
+        exploring: "La línea delgada abarca todos los valores: el rango. La caja ámbar abarca la mitad central: el rango intercuartílico.",
+        miss: "Revisa qué dispersión necesitas. El rango usa el valor menor y el mayor; el rango intercuartílico es el cuartil superior menos el cuartil inferior.",
+        solved: "¡Dispersión hallada! Completa: El rango intercuartílico es ___, así que la mitad central de los datos ___.",
+      },
+    ),
+  },
+});
+
+Object.freeze(RIVE_PROMPTS);
+
 /** The prompt set for (asset, model): "kind:mode" first, then "kind". Null when the pair has none (never a default). */
 export function promptSetFor(assetId, model) {
   const byAsset = RIVE_PROMPTS[assetId];
@@ -441,10 +611,16 @@ export function coachText(assetId, model, outcome = "exploring", lang = "en") {
 }
 
 /**
- * Words that belong to one topic. A prompt from a different asset may not use them: mean/median talk only in the
- * statistics asset, distribute / like terms only in the algebra asset.
+ * Words that belong to one topic, and the assets allowed to say them: mean/median/quartile talk only in the statistics
+ * assets, distribute / like terms only in the algebra asset.
  */
 export const TOPIC_WORDS = Object.freeze({
-  "stats-balance": /\b(mean|median|outlier|quartiles?|media|mediana|atípico)\b/i,
-  "algebra-tiles": /\b(distribut\w*|unlike terms|like terms|distribu\w*|términos semejantes)\b/i,
+  statistics: {
+    re: /\b(mean|median|outlier|quartiles?|media|mediana|atípico|cuartil\w*)\b/i,
+    assets: ["stats-balance", "data-shape"],
+  },
+  algebra: {
+    re: /\b(distribut\w*|unlike terms|like terms|distribu\w*|términos semejantes)\b/i,
+    assets: ["algebra-tiles"],
+  },
 });

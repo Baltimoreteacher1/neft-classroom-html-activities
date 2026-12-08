@@ -72,4 +72,26 @@ document.addEventListener("change", (event) => {
 });
 document.addEventListener("family-math-complete", () => import("./family-state.js").then(({ markToday }) => markToday(storage)));
 
-if (isHomework) import("/assets/rive/rive-math-engine.js").then((m) => m.bootFamilyHomeworkRive?.(document)).catch(() => {});
+// Rive loads only after the family acts, so the first view downloads none of it (docs/rive/README.md): the lesson's
+// companion when Try Together opens "See it move", the Family Math Guide on the practice card at the first tap or key.
+if (isHomework) {
+  let booted = false;
+  let acted = false;
+  const boot = () => {
+    if (booted) return;
+    booted = true;
+    import("/assets/rive/rive-math-engine.js").then((m) => m.bootFamilyHomeworkRive?.(document)).catch(() => {});
+  };
+  const ready = () =>
+    document.querySelector("#hw_motion [data-motion-stage]") || (acted && document.querySelector("#hw_v4_card .hw-v4-stage"));
+  const act = () => {
+    acted = true;
+    removeEventListener("pointerdown", act, true);
+    removeEventListener("keydown", act, true);
+    if (ready()) boot();
+  };
+  addEventListener("pointerdown", act, true);
+  addEventListener("keydown", act, true);
+  const watch = new MutationObserver(() => ready() && (watch.disconnect(), boot()));
+  watch.observe(document.body, { childList: true, subtree: true });
+}

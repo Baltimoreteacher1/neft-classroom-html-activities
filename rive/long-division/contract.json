@@ -1,0 +1,62 @@
+{
+  "id": "long-division",
+  "artboard": "LongDivision",
+  "stateMachine": "LongDivision",
+  "purpose": "Measurement division for long division and decimal division (lessons 2-6, 2-7): how many divisor-length groups fit along the dividend, with the remainder left at the end and, for decimals, both numbers scaled by the same power of ten",
+  "fallback": "Authoritative lab SVG and the equation readout (dividend / divisor = quotient, multiplication check)",
+  "usedBy": [
+    "assets/rive/rive-math-engine.js",
+    "curriculum/learning-labs/shared/model.mjs"
+  ],
+  "viewModel": {
+    "name": "LongDivision",
+    "properties": {
+      "groups": {
+        "type": "number",
+        "range": [
+          0,
+          12
+        ],
+        "source": "floor(a / b) capped at 12, from math.mjs division values [a total supply, b amount per shipment]"
+      },
+      "groupFrac": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "One group's length as a fraction of the bar: min(1, b / a)"
+      },
+      "remainderFrac": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "(a - floor(a / b) * b) / a"
+      },
+      "moreGroups": {
+        "type": "boolean",
+        "source": "floor(a / b) > 12 (shows the 'continues' ellipsis after the 12th group)"
+      },
+      "decimalShift": {
+        "type": "boolean",
+        "source": "Decimal lesson (2-7) and a or b has a decimal part (shows the same-shift marker)"
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "idle",
+          "exploring",
+          "miss",
+          "solved"
+        ],
+        "source": "Lab check state: idle | exploring | miss (groups/remainder boundary) | solved"
+      }
+    }
+  },
+  "topics": [
+    "decimals"
+  ],
+  "standards": []
+}

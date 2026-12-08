@@ -67,6 +67,8 @@ export function promptProblems(asset, key, p, { taxonomyTags, topicWords }) {
   const out = [];
   if (!p) return [`PROMPTS ${asset} ${key}: empty prompt set`];
   if (!p.wida) out.push(`PROMPTS ${asset} ${key}: no WIDA language use`);
+  if (p.esReview !== "needs_review")
+    out.push(`PROMPTS ${asset} ${key}: Spanish must be tagged esReview: "needs_review" until a native speaker reviews it`);
   if (!taxonomyTags.has(p.miss))
     out.push(`PROMPTS ${asset} ${key}: miss tag "${p.miss}" is not in data/misconception-taxonomy.json`);
   for (const s of STATUSES) {
@@ -75,9 +77,9 @@ export function promptProblems(asset, key, p, { taxonomyTags, topicWords }) {
     if (!en || !es) out.push(`PROMPTS ${asset} ${key}: ${s} needs English and Spanish`);
     else if (en.trim() === es.trim()) out.push(`PROMPTS ${asset} ${key}: ${s} Spanish is a copy of the English`);
     for (const text of [en, es].filter(Boolean)) {
-      for (const [other, re] of Object.entries(topicWords))
-        if (other !== asset && re.test(text))
-          out.push(`FOREIGN ${asset} ${key}: "${text.match(re)[0]}" belongs to ${other}: ${text.slice(0, 80)}`);
+      for (const [topic, { re, assets }] of Object.entries(topicWords))
+        if (!assets.includes(asset) && re.test(text))
+          out.push(`FOREIGN ${asset} ${key}: "${text.match(re)[0]}" is ${topic} talk (${assets.join(", ")} only): ${text.slice(0, 80)}`);
       const nums = (text.match(/\d+(?:[.,]\d+)?/g) || []).filter((n) => n !== "1" && n !== "100");
       if (nums.length) out.push(`ANSWER ${asset} ${key}: prints ${nums.join(", ")}: ${text.slice(0, 80)}`);
     }

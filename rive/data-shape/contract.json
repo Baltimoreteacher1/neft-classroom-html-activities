@@ -1,0 +1,127 @@
+{
+  "id": "data-shape",
+  "artboard": "DataShape",
+  "stateMachine": "DataShape",
+  "purpose": "Shape of a data set: a histogram's touching bins show frequency per interval; a box plot's IQR box (amber in spread mode) is read against the full range line",
+  "fallback": "Authoritative lab SVG (dot plot / histogram / box plot) and the statistics readout from math.mjs evaluate()",
+  "usedBy": [
+    "assets/rive/rive-math-engine.js",
+    "curriculum/learning-labs/shared/model.mjs"
+  ],
+  "topics": [
+    "statistics"
+  ],
+  "viewModel": {
+    "name": "DataShape",
+    "properties": {
+      "mode": {
+        "type": "enum",
+        "values": [
+          "histogram",
+          "box",
+          "spread"
+        ],
+        "source": "lab model mode: histogram | box | spread"
+      },
+      "b1": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "histogram: count in bin 1 of six equal intervals over 0..50, divided by the largest bin count"
+      },
+      "b2": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "histogram: count in bin 2 of six equal intervals over 0..50, divided by the largest bin count"
+      },
+      "b3": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "histogram: count in bin 3 of six equal intervals over 0..50, divided by the largest bin count"
+      },
+      "b4": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "histogram: count in bin 4 of six equal intervals over 0..50, divided by the largest bin count"
+      },
+      "b5": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "histogram: count in bin 5 of six equal intervals over 0..50, divided by the largest bin count"
+      },
+      "b6": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "histogram: count in bin 6 of six equal intervals over 0..50, divided by the largest bin count"
+      },
+      "minPos": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "box/spread: minimum / 50, from math.mjs statistics()"
+      },
+      "q1Pos": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "box/spread: Q1 (median of the lower half) / 50, from math.mjs statistics()"
+      },
+      "medPos": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "box/spread: median / 50, from math.mjs statistics()"
+      },
+      "q3Pos": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "box/spread: Q3 (median of the upper half) / 50, from math.mjs statistics()"
+      },
+      "maxPos": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "box/spread: maximum / 50, from math.mjs statistics()"
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "idle",
+          "exploring",
+          "miss",
+          "solved"
+        ],
+        "source": "lab check state; miss = histogram: coral on the bin edges (value reported where a frequency was asked), box/spread: coral on the full-range line vs the IQR box (range used for IQR); solved = emerald glow"
+      }
+    }
+  },
+  "standards": []
+}

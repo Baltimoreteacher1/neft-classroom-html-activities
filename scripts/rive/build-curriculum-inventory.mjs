@@ -1,185 +1,80 @@
 #!/usr/bin/env node
-// Generates the authoritative Curriculum Rive Inventory (JSON + Markdown) from
-// data/curriculum-launch-manifest.json, data/practice-studio/*.json,
-// data/practice-studio-u4/*.json, and data/learning-labs.json.
+// The Curriculum Rive Inventory (data/rive-curriculum-inventory.json + docs/rive/CURRICULUM_INVENTORY.md), derived,
+// never asserted:
+//   asset          from assets/rive/rive-map.mjs, the same function the pages call, on the lesson's own lab model
+//                  (its Practice Studio bench, else its Learning Lab);
+//   misconception  the tag the lesson's own prompt set names (data/misconception-taxonomy.json label);
+//   status         "integrated" ONLY when tools/sweep-rive-coverage.mjs saw that asset's canvas on that lesson's page in
+//                  Chromium (data/rive-coverage-sweep.json). A mapped asset the sweep did not see is "mapped, not seen".
+// Units 1 and 10 are recorded as Joel left them ("do not do units 1 and 10"), not judged.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { modelKey, promptSetFor, riveAssetForModel } from "../../assets/rive/rive-map.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const manifest = JSON.parse(
-  readFileSync(join(ROOT, "data/curriculum-launch-manifest.json"), "utf8"),
-);
+const read = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
+const manifest = read("data/curriculum-launch-manifest.json");
+const labs = read("data/learning-labs.json").labs;
+const taxonomy = read("data/misconception-taxonomy.json").taxonomy;
+const standards = read("data/ccss-standards.json").standards;
+const SWEEP = "data/rive-coverage-sweep.json";
+const sweep = existsSync(join(ROOT, SWEEP)) ? read(SWEEP) : null;
+if (!sweep) {
+  console.error(`FAIL: ${SWEEP} is missing. Run npm run sweep:rive-coverage (needs Chromium) first.`);
+  process.exit(1);
+}
 
-const UNIT_PROFILES = {
-  1: {
-    riveAsset: null,
-    rationale:
-      "Math Mindset & Mathematical Practice routines (MPP.1-MPP.6); no manipulative Rive asset needed. Family Practice still uses family-guide.",
-    misconceptions: "Treating math as speed or memorization rather than sense-making",
-    benefit: "Guide-only support in Family Practice; avoids decorative animation",
-    state: "family-guide: mood, stage, progress",
-    fallback: "Existing semantic HTML lesson & SVG buddy",
-  },
-  2: {
-    riveAsset: "stats-balance",
-    rationale:
-      "Dynamic distribution, mean-vs-median fulcrum under outlier shifts, spread, and decimal/division place-value grouping.",
-    misconceptions:
-      "Confusing mean and median; ignoring how an extreme value pulls the mean more than the median; misaligning decimal place value",
-    benefit: "Shows mean fulcrum shifting toward an outlier while median stays anchored",
-    state: "meanPos (0..1), medianPos (0..1), outlierPos (0..1), spread (0..1), status",
-    fallback: "Interactive SVG dot plot / histogram / box plot + numeric readout",
-  },
-  3: {
-    riveAsset: "ratio-percent",
-    rationale:
-      "Linked multiplicative scaling across tape diagrams, ratio tables, unit rates, and better-buy comparisons.",
-    misconceptions:
-      "Additive scaling (adding the same amount to both terms instead of multiplying); inverting unit rate",
-    benefit: "Visually distinguishes proportional multiplicative scaling from additive distortion",
-    state: "partA (0..1), partB (0..1), percent (0..1), mode (tape|rate_compare), status",
-    fallback: "Interactive SVG tape diagram / ratio table + live equation readout",
-  },
-  4: {
-    riveAsset: "ratio-percent",
-    rationale: "Hundred-grid, percent bar, benchmark percents, discounts, and finding the whole.",
-    misconceptions:
-      "Treating a percent as a fixed absolute amount regardless of the whole; confusing percent off with percent paid",
-    benefit: "Glides smoothly between equivalent part, whole, and percent-of-100 representations",
-    state: "partA (0..1), partB (0..1), percent (0..1), mode (percent), status",
-    fallback: "Interactive SVG hundred-grid / percent tape + live readout",
-  },
-  5: {
-    riveAsset: "geometry-morph",
-    rationale:
-      "Area decomposition (parallelogram-to-rectangle morph, triangle half-area), polygon triangles, and prism/pyramid nets (complements Three.js 3D).",
-    misconceptions:
-      "Using slanted side length instead of perpendicular height; confusing area with perimeter or surface area with volume",
-    benefit:
-      "Demonstrates area conservation under decomposition and separates boundary from interior/volume",
-    state:
-      "baseScale (0..1), heightScale (0..1), morph (0..1), mode (parallelogram|triangle|prism_net), status",
-    fallback: "Interactive SVG polygon/net model + Three.js 3D viewer where present",
-  },
-  6: {
-    riveAsset: "algebra-tiles",
-    rationale:
-      "Fractions, exponents, GCF/LCM regrouping, algebraic expressions, combining like terms, and the distributive property.",
-    misconceptions:
-      "Distributing only to the variable term (3(x+4) -> 3x+4); combining unlike terms (2x+3 -> 5x); confusing base × exponent with base^exponent",
-    benefit:
-      "Shows identical groups reorganizing into expanded form and highlights unmatched constant tiles on partial distribution",
-    state: "groups (1..6), xScale (0..1), unitScale (0..1), distributed (bool), status",
-    fallback: "Interactive SVG area/tile/exponent diagram + symbolic readout",
-  },
-  7: {
-    riveAsset: "number-coord",
-    rationale:
-      "Signed integers, opposites, absolute value, ordering, coordinate plotting, reflections, and axis-aligned distance.",
-    misconceptions:
-      "Reversing (x, y) coordinate order; confusing negative position with distance/magnitude; reflecting across the wrong axis",
-    benefit:
-      "Separates directed position from unsigned distance and previews reflection symmetry live",
-    state: "posX (-1..1), posY (-1..1), magnitude (0..1), mode (number_line|coordinate), status",
-    fallback: "Interactive SVG number line / coordinate plane + keyboard controls",
-  },
-  8: {
-    riveAsset: "math-balance",
-    rationale:
-      "One-step equations (addition, subtraction, multiplication, division) and inequalities on a physics-driven balance scale.",
-    misconceptions:
-      "Operating on only one side of the equation; using the same operation instead of the inverse; reversing inequality boundary",
-    benefit:
-      "Beam tilt responds smoothly to real left-vs-right difference so students see why equal operations preserve balance",
-    state: "tilt (-1..1), leftLoad (0..1), rightLoad (0..1), status, op",
-    fallback: "Interactive SVG balance scale / inequality line + exact rational readout",
-  },
-  9: {
-    riveAsset: "number-coord",
-    rationale:
-      "Two-variable independent/dependent relationships synchronized across input-output models, tables, graphs, and equations.",
-    misconceptions:
-      "Swapping independent and dependent variables; confusing starting value (intercept) with rate of change (slope)",
-    benefit: "Animates input-to-output transformation alongside live table and coordinate graph",
-    state: "posX (-1..1), posY (-1..1), magnitude (0..1), mode (io_machine), status",
-    fallback: "Interactive SVG coordinate graph + semantic linked value table",
-  },
-  10: {
-    riveAsset: null,
-    rationale:
-      "End-of-year Capstone / Invention / Mathematical Synthesis projects; no custom Rive manipulative needed. Family Practice uses family-guide where applicable.",
-    misconceptions: "Applying isolated procedures without modeling the situation",
-    benefit: "Preserves open-ended project focus without decorative animation",
-    state: "none",
-    fallback: "Existing capstone HTML workspace",
-  },
-};
-
-function readBench(lessonId) {
-  const p1 = join(ROOT, `data/practice-studio/${lessonId}.json`);
-  const p2 = join(ROOT, `data/practice-studio-u4/${lessonId}.json`);
-  if (existsSync(p1)) {
-    const d = JSON.parse(readFileSync(p1, "utf8"));
-    return d.bench || null;
-  }
-  if (existsSync(p2)) {
-    const d = JSON.parse(readFileSync(p2, "utf8"));
-    return d.bench || d || null;
+function benchModel(id) {
+  for (const dir of ["data/practice-studio", "data/practice-studio-u4"]) {
+    const p = join(ROOT, `${dir}/${id}.json`);
+    if (existsSync(p)) return JSON.parse(readFileSync(p, "utf8")).bench?.model || null;
   }
   return null;
 }
 
 const rows = [];
 for (const lesson of manifest.lessons || []) {
-  const unitNum = Number(lesson.unit);
-  const profile = UNIT_PROFILES[unitNum] || UNIT_PROFILES[10];
-  const bench = readBench(lesson.id);
-  const model = bench?.model ? `${bench.model.kind}:${bench.model.mode}` : "none";
-  const hasHomework = Boolean(
-    lesson.resources?.homework && existsSync(join(ROOT, `lessons/${lesson.id}/homework.html`)),
-  );
-  const hasStudio =
-    existsSync(join(ROOT, `math/practice-studio/${lesson.id}/index.html`)) ||
-    (unitNum === 4 && existsSync(join(ROOT, `data/practice-studio-u4/${lesson.id}.json`)));
+  const unit = Number(lesson.unit);
+  const lab = labs.find((l) => l.lessons.includes(lesson.id));
+  const model = benchModel(lesson.id) || (lab ? { kind: lab.model, mode: lab.mode } : null);
+  const asset = model ? riveAssetForModel(model) : null;
+  const prompts = asset ? promptSetFor(asset, model) : null;
+  const tag = prompts?.miss || null;
+  const observed = (sweep.rows || [])
+    .filter((r) => r.lesson.replace(/-part\d$/, "") === lesson.id && r.canvas && r.asset === asset)
+    .map((r) => r.surface);
+  const frozen = unit === 1 || unit === 10;
   rows.push({
-    unit: unitNum,
-    unitTitle: `Unit ${unitNum}`,
+    unit,
     lessonId: lesson.id,
     title: lesson.title,
     standard: lesson.standard || "",
-    objective: lesson.objective || "",
-    activityTypes: [
-      hasHomework ? "Family Homework" : null,
-      hasStudio ? "Practice & Challenge Studio" : null,
-      bench?.lab ? `Learning Lab (${bench.lab})` : null,
-    ].filter(Boolean),
-    currentVisual: model !== "none" ? `SVG ${model}` : "HTML / static diagram",
-    misconceptions: profile.misconceptions,
-    riveAsset: profile.riveAsset,
-    familyGuide: hasHomework ? "family-guide" : null,
-    instructionalBenefit: profile.benefit,
-    requiredState: profile.state,
-    accessibilityFallback: profile.fallback,
-    status: profile.riveAsset ? "integrated" : hasHomework ? "guide-only" : "not-needed",
+    topic: standards[lesson.standard]?.topic || null,
+    model: model ? modelKey(model) : null,
+    lab: lab?.id || null,
+    riveAsset: asset,
+    misconception: tag ? { tag, label: taxonomy[tag]?.label || tag } : null,
+    observed: [...new Set(observed)].sort(),
+    status: frozen
+      ? "units-1-10-unchanged"
+      : !asset
+        ? "none (no asset draws this mathematics)"
+        : observed.length
+          ? "integrated"
+          : "mapped, not seen in the sweep",
   });
 }
 
+const count = (f) => rows.filter(f).length;
 const summary = {
-  generatedAt: new Date().toISOString().slice(0, 10),
+  sweptAt: sweep.summary?.sweptAt || null,
   totalLessons: rows.length,
-  mathRiveIntegrated: rows.filter((r) => r.riveAsset).length,
-  familyGuideIntegrated: rows.filter((r) => r.familyGuide).length,
-  intentionallyNoMathRive: rows.filter((r) => !r.riveAsset).length,
-  assets: [
-    "family-guide",
-    "math-balance",
-    "algebra-tiles",
-    "ratio-percent",
-    "number-coord",
-    "geometry-morph",
-    "stats-balance",
-  ],
+  integrated: count((r) => r.status === "integrated"),
+  mappedNotSeen: count((r) => r.status.startsWith("mapped")),
+  none: count((r) => r.status.startsWith("none")),
+  unitsOneAndTen: count((r) => r.status === "units-1-10-unchanged"),
+  assets: [...new Set(rows.map((r) => r.riveAsset).filter(Boolean))].sort(),
 };
 
 writeFileSync(
@@ -188,28 +83,27 @@ writeFileSync(
 );
 
 const md = [
-  "# EduWonderLab Curriculum — Rive Interactive Mathematics Inventory",
+  "# Curriculum Rive inventory",
   "",
-  `Generated from \`data/curriculum-launch-manifest.json\` and \`data/practice-studio*/\`.`,
+  "Generated by `scripts/rive/build-curriculum-inventory.mjs`. The asset comes from `assets/rive/rive-map.mjs` (the",
+  "function the pages call) on each lesson's own lab model; the misconception from that lesson's prompt set; **integrated",
+  `means a canvas with that asset was seen on the lesson's page in Chromium** (\`npm run sweep:rive-coverage\`, ${summary.sweptAt || "?"}).`,
   "",
-  `- **Total curriculum lessons audited:** ${summary.totalLessons} (Units 1–10)`,
-  `- **Lessons with interactive Rive Math Engine integration:** ${summary.mathRiveIntegrated} (Units 2–9)`,
-  `- **Lessons with Rive Family Math Guide integration:** ${summary.familyGuideIntegrated}`,
-  `- **Lessons intentionally kept without a Rive math manipulative:** ${summary.intentionallyNoMathRive} (Unit 1 Mathematical Practices & Unit 10 Capstone)`,
-  `- **Reusable curriculum Rive assets:** ${summary.assets.map((a) => `\`${a}\``).join(", ")}`,
+  `- Lessons: ${summary.totalLessons}`,
+  `- Integrated (seen in a browser): ${summary.integrated}`,
+  `- Mapped but not seen in the sweep: ${summary.mappedNotSeen}`,
+  `- No companion (no asset draws the lesson's mathematics; the lab's SVG stands alone): ${summary.none}`,
+  `- Units 1 and 10, left as they were at Joel's word: ${summary.unitsOneAndTen}`,
   "",
-  "Every lesson below preserves its authoritative JS math model (`math.mjs` / `models/*.mjs`) and full HTML/SVG + keyboard accessibility fallback.",
-  "",
-  "| Lesson | Unit | Standard | Activity Types | Current Visual | Rive Asset | Family Guide | Key Misconception Addressed | Status |",
-  "|---|---|---|---|---|---|---|---|---|",
+  "| Lesson | Standard (topic) | Model | Rive asset | Misconception named on a miss | Seen on | Status |",
+  "|---|---|---|---|---|---|---|",
   ...rows.map(
     (r) =>
-      `| \`${r.lessonId}\` ${r.title.replace(/\|/g, "/")} | U${r.unit} | ${r.standard} | ${r.activityTypes.join(", ") || "Lesson"} | ${r.currentVisual} | ${r.riveAsset ? `\`${r.riveAsset}\`` : "— (not needed)"} | ${r.familyGuide ? "`family-guide`" : "—"} | ${r.misconceptions.split(";")[0]} | ${r.status} |`,
+      `| \`${r.lessonId}\` ${r.title.replace(/\|/g, "/")} | ${r.standard} (${r.topic || "?"}) | ${r.model || "-"} | ${r.riveAsset ? `\`${r.riveAsset}\`` : "-"} | ${r.misconception?.label || "-"} | ${r.observed.join(", ") || "-"} | ${r.status} |`,
   ),
   "",
 ].join("\n");
-
 writeFileSync(join(ROOT, "docs/rive/CURRICULUM_INVENTORY.md"), md);
 console.log(
-  `Wrote inventory: ${summary.totalLessons} lessons (${summary.mathRiveIntegrated} math Rive, ${summary.familyGuideIntegrated} family guide)`,
+  `inventory: ${summary.totalLessons} lessons, ${summary.integrated} integrated (seen), ${summary.mappedNotSeen} mapped not seen, ${summary.none} none, ${summary.unitsOneAndTen} Units 1/10`,
 );

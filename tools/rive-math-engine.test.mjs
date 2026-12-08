@@ -140,12 +140,17 @@ test("getEsolSupport speaks the lesson's mathematics, bilingual, and never borro
   );
 });
 
-test("curriculum Rive inventory covers all 84 lessons and references only manifest-verified assets", () => {
+test("curriculum Rive inventory is derived: the page's mapping, and 'integrated' only when a sweep saw it", () => {
   const inv = JSON.parse(readFileSync("data/rive-curriculum-inventory.json", "utf8"));
   const manifest = JSON.parse(readFileSync("assets/rive/manifest.json", "utf8"));
   assert.equal(inv.summary.totalLessons, 84);
   assert.equal(inv.lessons.length, 84);
   for (const row of inv.lessons) {
     if (row.riveAsset) assert.ok(manifest.assets[row.riveAsset], `missing ${row.riveAsset}`);
+    if (row.model) {
+      const [kind, mode] = row.model.split(":");
+      assert.equal(row.riveAsset, riveAssetForModel({ kind, mode }), row.lessonId);
+    }
+    if (row.status === "integrated") assert.ok(row.observed.length, `${row.lessonId} integrated without a sweep`);
   }
 });

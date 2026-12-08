@@ -18,6 +18,21 @@ const norm = (n, lo, hi) => (hi === lo ? 0.5 : clamp((Number(n) - lo) / (hi - lo
 
 export { RIVE_MAP, riveAssetForModel } from "./rive-map.mjs";
 
+const LESSON_ASSETS = new Set([
+  "long-division",
+  "fraction-groups",
+  "decimal-place",
+  "exponent-grow",
+  "factor-multiple",
+  "data-shape",
+]);
+const gcd = (x, y) => (y ? gcd(y, x % y) : Math.abs(x));
+const median = (sorted) => {
+  if (!sorted.length) return 0;
+  const m = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[m] : (sorted[m - 1] + sorted[m]) / 2;
+};
+
 /**
  * The Rive `status` highlight for an outcome. It draws a trap only where the asset's art depicts the misconception the
  * lesson's prompt names; otherwise a miss stays neutral ("exploring" / the asset's resting state). Never decides
@@ -43,6 +58,8 @@ export function detectMathMisconception({ assetId, model = {}, result = {}, outc
     return "exploring";
   }
   if (assetId === "stats-balance") return key === "data:outlier" ? "mean_median_trap" : "exploring";
+  // the lesson-specific companions each draw their own lesson's misconception as "miss"
+  if (LESSON_ASSETS.has(assetId)) return "miss";
   return "exploring";
 }
 
@@ -181,6 +198,106 @@ export function mapMathStateToRive(
     };
   }
 
+  // ---- lesson-specific companions: every value below is the lab model's own number, normalized ----
+  if (assetId === "long-division") {
+    const q = b > 0 ? a / b : 0;
+    const whole = Math.floor(q + 1e-9);
+    return {
+      groups: Math.min(12, whole),
+      groupFrac: a > 0 ? clamp(b / a, 0, 1) : 0,
+      remainderFrac: a > 0 ? clamp((a - whole * b) / a, 0, 1) : 0,
+      moreGroups: whole > 12,
+      decimalShift: !Number.isInteger(a) || !Number.isInteger(b),
+      status,
+    };
+  }
+
+  if (assetId === "fraction-groups") {
+    const serving = c > 0 ? b / c : 0;
+    const q = serving > 0 ? a / serving : 0;
+    const whole = Math.floor(q + 1e-9);
+    return {
+      supplyFrac: clamp(a / 8, 0, 1),
+      servingFrac: clamp(serving / 8, 0, 1),
+      groups: Math.min(16, whole),
+      partialFrac: clamp(q - whole, 0, 1),
+      moreGroups: whole > 16,
+      status,
+    };
+  }
+
+  if (assetId === "decimal-place") {
+    // receipt: price × items; columns: the sum or difference the column model computed (its own result.value)
+    const total = Number.isFinite(result?.value) ? result.value : a * b;
+    const cents = Math.round(Math.abs(total) * 100);
+    return {
+      tens: Math.min(9, Math.floor(cents / 1000)),
+      ones: Math.floor(cents / 100) % 10,
+      tenths: Math.floor(cents / 10) % 10,
+      hundredths: cents % 10,
+      status,
+    };
+  }
+
+  if (assetId === "exponent-grow") {
+    const base = Math.max(1, a);
+    const exp = clamp(Math.round(b), 1, 5);
+    const power = base ** exp;
+    const h = (k) => (k <= exp ? clamp(base ** k / power, 0, 1) : 0);
+    return {
+      shown: exp,
+      h1: h(1),
+      h2: h(2),
+      h3: h(3),
+      h4: h(4),
+      h5: h(5),
+      productH: clamp((base * exp) / power, 0, 1),
+      addH: clamp(c / Math.max(1, power + c), 0, 1),
+      status,
+    };
+  }
+
+  if (assetId === "factor-multiple") {
+    const g = gcd(Math.round(a), Math.round(b)) || 1;
+    const lcm = (a * b) / g;
+    const shown = Math.min(lcm, 180);
+    return {
+      mode: model.mode === "lcm" ? "lcm" : "gcf",
+      stepA: clamp(a / shown, 0, 1),
+      stepB: clamp(b / shown, 0, 1),
+      meet: clamp(lcm / shown, 0, 1),
+      lenA: clamp(a / 36, 0, 1),
+      lenB: clamp(b / 36, 0, 1),
+      blockFrac: clamp(g / 36, 0, 1),
+      status,
+    };
+  }
+
+  if (assetId === "data-shape") {
+    const sorted = [...nums].sort((x, y) => x - y);
+    const counts = [0, 0, 0, 0, 0, 0];
+    for (const v of sorted) counts[Math.min(5, Math.floor(clamp(v, 0, 50) / (50 / 6)))]++;
+    const top = Math.max(1, ...counts);
+    const half = Math.floor(sorted.length / 2);
+    const pick = (k, fallback) => (Number.isFinite(result?.[k]) ? result[k] : fallback);
+    const pos = (v) => clamp(v / 50, 0, 1);
+    return {
+      mode: model.mode === "box" ? "box" : model.mode === "spread" ? "spread" : "histogram",
+      b1: counts[0] / top,
+      b2: counts[1] / top,
+      b3: counts[2] / top,
+      b4: counts[3] / top,
+      b5: counts[4] / top,
+      b6: counts[5] / top,
+      minPos: pos(pick("min", sorted[0] ?? 0)),
+      q1Pos: pos(pick("q1", median(sorted.slice(0, half)))),
+      medPos: pos(pick("median", median(sorted))),
+      q3Pos: pos(pick("q3", median(sorted.slice(Math.ceil(sorted.length / 2))))),
+      maxPos: pos(pick("max", sorted.at(-1) ?? 0)),
+      status,
+    };
+  }
+
   return {};
 }
 
@@ -191,7 +308,7 @@ export function mapMathStateToRive(
  */
 export function createRiveMathController(
   host,
-  { assetId, model = {}, lang = () => "en", showFamilyPrompts = false, initial = {} } = {},
+  { assetId, model = {}, lang = () => "en", showFamilyPrompts = false, showWida = true, describe = null, initial = {} } = {},
 ) {
   if (!host || !assetId) {
     return {
@@ -267,7 +384,7 @@ export function createRiveMathController(
     const l = typeof lang === "function" ? lang() : lang || "en";
     const esol = getEsolSupport(assetId, state.model, state.outcome, l);
     if (!esol) return;
-    if (widaEl) widaEl.textContent = `WIDA · ${esol.wida}`;
+    if (widaEl) widaEl.textContent = showWida ? `WIDA · ${esol.wida}` : "";
     if (promptEl) {
       promptEl.textContent = esol.prompt;
       promptEl.lang = l === "es" ? "es" : "en";
@@ -275,11 +392,13 @@ export function createRiveMathController(
     if (familyEl) {
       familyEl.innerHTML = esol.familyPrompts.map((q) => `<li>${q}</li>`).join("");
     }
-    const eq = state.result?.equation || `${model.kind || assetId}`;
+    // a host where the readout would give away the answer (Family Practice predicts first) passes its own words
+    const eq = describe ? describe(l) : state.result?.equation || `${model.kind || assetId}`;
     fbEl.setAttribute("aria-label", `${eq}. ${esol.prompt}`);
     fbEl.textContent = eq;
   }
 
+  host.dataset.riveValues = JSON.stringify(initialProps);
   renderCoach(initialProps);
 
   return {
@@ -294,6 +413,7 @@ export function createRiveMathController(
       if (next.op) state.op = next.op;
       const mapped = mapMathStateToRive(assetId, state);
       for (const [k, v] of Object.entries(mapped)) ctl.set(k, v);
+      host.dataset.riveValues = JSON.stringify(mapped);
       renderCoach(mapped);
       return mapped;
     },
@@ -303,6 +423,7 @@ export function createRiveMathController(
       if (typeof hintLevel === "number") state.hintLevel = hintLevel;
       const mapped = mapMathStateToRive(assetId, state);
       for (const [k, v] of Object.entries(mapped)) ctl.set(k, v);
+      host.dataset.riveValues = JSON.stringify(mapped);
       renderCoach(mapped);
       return mapped;
     },
@@ -313,6 +434,7 @@ export function createRiveMathController(
       if (initialValues) state.values = [...initialValues];
       const mapped = mapMathStateToRive(assetId, state);
       for (const [k, v] of Object.entries(mapped)) ctl.set(k, v);
+      host.dataset.riveValues = JSON.stringify(mapped);
       renderCoach(mapped);
       return mapped;
     },
@@ -423,7 +545,9 @@ export function attachFamilyGuide(doc, body, getSnapshot) {
 }
 
 /**
- * Lazy-loaded Family Practice Explore (#hw_motion) Rive concept companion binder.
+ * Family Practice "See it move" (#hw_motion): the lesson's Rive companion under the lesson's own animated figure, which
+ * stays as the fallback. Ungraded (predict, test, talk): the coach only explores, never marks a miss. It follows the
+ * figure: whenever the family changes a number, the figure's own values are read back and re-mapped.
  */
 export function attachMotionRive(stage, key, values, langFn) {
   if (!stage || !key) return null;
@@ -431,62 +555,90 @@ export function attachMotionRive(stage, key, values, langFn) {
   const model = { kind, mode, values };
   const assetId = riveAssetForModel(model);
   if (!assetId) return null;
-  const box = stage.ownerDocument.createElement("div");
+  const doc = stage.ownerDocument;
+  const box = doc.createElement("div");
   box.className = "hw-motion-rive";
-  stage.appendChild(box);
-  return createRiveMathController(box, {
+  // beside the stage, not inside it: the lesson's figure mounts into the stage asynchronously and owns its children
+  stage.after(box);
+  const ctl = createRiveMathController(box, {
     assetId,
     model,
     lang: langFn,
     showFamilyPrompts: true,
+    showWida: false,
+    describe: (l) =>
+      l === "es"
+        ? "Un dibujo en movimiento con los mismos números que el modelo de arriba."
+        : "A moving picture of the same numbers as the model above.",
     initial: { values },
   });
+  // the lab's own evaluator gives the readout values some companions draw (sums, statistics)
+  let evaluate = null;
+  import("/curriculum/learning-labs/shared/math.mjs")
+    .then((m) => {
+      evaluate = m.evaluate;
+      follow();
+    })
+    .catch(() => {});
+  const current = () => {
+    const view = doc.defaultView?.hwMotionView;
+    const v = typeof view?.values === "function" ? view.values() : null;
+    return Array.isArray(v) && v.length ? v : values;
+  };
+  const follow = () => {
+    const v = current().map(Number);
+    let result = {};
+    try {
+      if (evaluate) result = evaluate(model, v);
+    } catch {}
+    ctl.sync({ values: v, result });
+  };
+  const later = () => setTimeout(follow, 0);
+  const card = stage.parentElement || stage;
+  card.addEventListener("input", later);
+  card.addEventListener("click", later);
+  new MutationObserver(() => ctl.sync({})).observe(doc.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  return ctl;
 }
 
 /**
- * Zero-bloat boot hook invoked by curriculum/family-connections/shared/family-shell.js
- * on every /lessons/<id>/homework.html page. Observes #hw_v4_card and #hw_motion so
- * family-guide.riv and the lesson's math Rive companion attach lazily with 0 KB added
- * to the blocking homework bundles.
+ * Boot hook for /lessons/<id>/homework, called by curriculum/family-connections/shared/family-shell.js once a Rive host
+ * exists: the practice card's stage (#hw_v4_card, built when the family starts practising) for the Family Math Guide,
+ * and the "See it move" stage (Try Together) for the lesson's companion. Neither exists on first view, so no page pays
+ * for Rive until the family opens one. Hosts that appear later are attached when they appear.
  */
 export function bootFamilyHomeworkRive(doc) {
-  if (!doc || !doc.body) return;
-  let guideAttached = false;
-  let motionAttached = false;
-  const tryAttach = () => {
-    if (!guideAttached && doc.querySelector("#hw_v4_card .hw-v4-stage")) {
-      guideAttached = true;
+  if (!doc?.body) return;
+  let guide = false;
+  let motion = false;
+  const attach = () => {
+    if (!guide && doc.querySelector("#hw_v4_card .hw-v4-stage")) {
+      guide = true;
       const snapFn = () => {
         try {
           if (typeof globalThis.hwGoalSnapshot === "function") return globalThis.hwGoalSnapshot();
         } catch {}
         const all = doc.querySelectorAll(".problem-section");
-        const done = doc.querySelectorAll(
-          ".problem-section.correct, .problem-section.reviewed",
-        ).length;
+        const done = doc.querySelectorAll(".problem-section.correct, .problem-section.reviewed").length;
         return { done, goal: Math.max(1, Math.min(5, all.length)) };
       };
       attachFamilyGuide(doc, doc.body, snapFn);
     }
-    const motionHost = doc.getElementById("hw_motion");
-    const motionStage = motionHost?.querySelector("[data-motion-stage]");
-    if (!motionAttached && motionStage && !motionStage.querySelector(".hw-motion-rive")) {
-      motionAttached = true;
-      const key = motionHost.getAttribute("data-k") || "";
-      const values = (motionHost.getAttribute("data-v") || "")
-        .split(",")
-        .map(Number)
-        .filter(Number.isFinite);
+    const host = doc.getElementById("hw_motion");
+    const stage = host?.querySelector("[data-motion-stage]");
+    if (!motion && stage && !host.querySelector(".hw-motion-rive")) {
+      motion = true;
+      const key = host.getAttribute("data-k") || "";
+      const values = (host.getAttribute("data-v") || "").split(",").map(Number).filter(Number.isFinite);
       const langFn = () => (doc.body.classList.contains("lang-mode-es") ? "es" : "en");
-      attachMotionRive(motionStage, key, values, langFn);
+      attachMotionRive(stage, key, values, langFn);
     }
+    return guide && motion;
   };
-  tryAttach();
-  if (typeof MutationObserver === "function") {
-    const mo = new MutationObserver(() => {
-      tryAttach();
-      if (guideAttached && motionAttached) mo.disconnect();
-    });
-    mo.observe(doc.body, { childList: true, subtree: true });
-  }
+  if (attach() || typeof MutationObserver !== "function") return;
+  const mo = new MutationObserver(() => attach() && mo.disconnect());
+  mo.observe(doc.body, { childList: true, subtree: true });
 }

@@ -1,0 +1,96 @@
+{
+  "id": "exponent-grow",
+  "artboard": "ExponentGrow",
+  "stateMachine": "ExponentGrow",
+  "purpose": "Powers as repeated multiplication: bars a^1..a^b each base times the one before, a thin a*b bar for the base-times-exponent misconception, and +c added after the power (lessons 6-3, 6-4)",
+  "fallback": "Authoritative SVG power model and expression readout",
+  "usedBy": [
+    "assets/rive/rive-math-engine.js",
+    "curriculum/learning-labs/shared/model.mjs"
+  ],
+  "viewModel": {
+    "name": "ExponentGrow",
+    "properties": {
+      "shown": {
+        "type": "number",
+        "range": [
+          1,
+          5
+        ],
+        "source": "Exponent b (bars k <= shown are visible)"
+      },
+      "h1": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "a^1 / a^b (a = base, b = exponent); host computes, 0 when 1 > b"
+      },
+      "h2": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "a^2 / a^b (a = base, b = exponent); host computes, 0 when 2 > b"
+      },
+      "h3": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "a^3 / a^b (a = base, b = exponent); host computes, 0 when 3 > b"
+      },
+      "h4": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "a^4 / a^b (a = base, b = exponent); host computes, 0 when 4 > b"
+      },
+      "h5": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "a^5 / a^b (a = base, b = exponent); host computes, 0 when 5 > b"
+      },
+      "productH": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "min(1, (a*b) / a^b): base times exponent, the misconception"
+      },
+      "addH": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "c / max(1, a^b + c): the +c cap added after the power"
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "idle",
+          "exploring",
+          "miss",
+          "solved"
+        ],
+        "source": "Lab check state; miss = multiplied base by exponent, or added c before the power"
+      }
+    }
+  },
+  "topics": [
+    "exponents"
+  ],
+  "standards": [
+    "6.AT.6c"
+  ]
+}

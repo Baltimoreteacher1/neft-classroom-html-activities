@@ -72,6 +72,12 @@ const TOPICS = {
   "number-coord": { topics: ["number-line", "coordinate-plane"], standards: ["6.AT.11"] },
   "geometry-morph": { topics: ["area", "surface-area", "volume"], standards: [] },
   "stats-balance": { topics: ["statistics"], standards: [] },
+  "long-division": { topics: ["decimals"], standards: [] },
+  "decimal-place": { topics: ["decimals"], standards: [] },
+  "fraction-groups": { topics: ["fractions"], standards: [] },
+  "factor-multiple": { topics: ["factors"], standards: ["6.AT.7"] },
+  "exponent-grow": { topics: ["exponents"], standards: ["6.AT.6c"] },
+  "data-shape": { topics: ["statistics"], standards: [] },
 };
 
 export function writeProject(id, artboard, rml, contract) {
@@ -1402,7 +1408,14 @@ function buildStatsBalance() {
 }
 
 // Lesson-specific companions, one module each (scripts/rive/math-assets/<id>.mjs exports build(kit)).
-const LESSON_ASSETS = [];
+const LESSON_ASSETS = [
+  "long-division",
+  "fraction-groups",
+  "decimal-place",
+  "exponent-grow",
+  "factor-multiple",
+  "data-shape",
+];
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   buildFamilyGuide();

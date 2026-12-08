@@ -1409,6 +1409,485 @@
       "usedBy": [
         "access-teacher/predictive/rive/hero.js"
       ]
+    },
+    "long-division": {
+      "file": "long-division.riv",
+      "bytes": 6936,
+      "sha256": "e883efb28aeb1c698161ad4d391b164dce727e02e057bf087b341ee595500ea4",
+      "sourceHash": "d64eaded7832da280d8fd05cdddf15bb008b6686fc0d83c7a2049bd17f2d8c36",
+      "artboard": "LongDivision",
+      "stateMachine": "LongDivision",
+      "watermarked": false,
+      "properties": {
+        "groups": {
+          "type": "number",
+          "range": [
+            0,
+            12
+          ],
+          "source": "floor(a / b) capped at 12, from math.mjs division values [a total supply, b amount per shipment]"
+        },
+        "groupFrac": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "One group's length as a fraction of the bar: min(1, b / a)"
+        },
+        "remainderFrac": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "(a - floor(a / b) * b) / a"
+        },
+        "moreGroups": {
+          "type": "boolean",
+          "source": "floor(a / b) > 12 (shows the 'continues' ellipsis after the 12th group)"
+        },
+        "decimalShift": {
+          "type": "boolean",
+          "source": "Decimal lesson (2-7) and a or b has a decimal part (shows the same-shift marker)"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "exploring",
+            "miss",
+            "solved"
+          ],
+          "source": "Lab check state: idle | exploring | miss (groups/remainder boundary) | solved"
+        }
+      },
+      "purpose": "Measurement division for long division and decimal division (lessons 2-6, 2-7): how many divisor-length groups fit along the dividend, with the remainder left at the end and, for decimals, both numbers scaled by the same power of ten",
+      "fallback": "Authoritative lab SVG and the equation readout (dividend / divisor = quotient, multiplication check)",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "fraction-groups": {
+      "file": "fraction-groups.riv",
+      "bytes": 13731,
+      "sha256": "3bd91b61d789aa398cf1edd1cbf8c3a929dd2384d815f4f9617faba9cab1c086",
+      "sourceHash": "a57e7fbb939abeeb019aefa60431dc90a61363f4bdd09e4a1fbf9d4e03519389",
+      "artboard": "FractionGroups",
+      "stateMachine": "FractionGroups",
+      "watermarked": false,
+      "properties": {
+        "supplyFrac": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "a / 8, from math.mjs fraction values [a supply in whole units, b serving numerator, c serving denominator]"
+        },
+        "servingFrac": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "(b / c) / 8"
+        },
+        "groups": {
+          "type": "number",
+          "range": [
+            0,
+            16
+          ],
+          "source": "floor(a / (b / c)) capped at 16 (math.mjs extra.full)"
+        },
+        "partialFrac": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "Fractional part of a / (b / c): the filled part of one more serving"
+        },
+        "moreGroups": {
+          "type": "boolean",
+          "source": "a / (b / c) > 16 (shows the 'continues' ellipsis after the 16th serving)"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "exploring",
+            "miss",
+            "solved"
+          ],
+          "source": "Lab check state: idle | exploring | miss (size of one serving, the divisor) | solved"
+        }
+      },
+      "purpose": "Fraction division as measurement (lessons 6-1, 6-2, 6-9, 6-10, 6-11): how many servings, pieces or groups of size b/c fit in a supply of a wholes, with the part of one more serving that is filled",
+      "fallback": "Authoritative lab SVG and the readout (a / (b/c) = quotient, complete portions, units left, multiplication check)",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "decimal-place": {
+      "file": "decimal-place.riv",
+      "bytes": 2949,
+      "sha256": "279014337c166e4840f32d6f5055d6aecde4e57597c1cefed9f5fb55cb0c61b1",
+      "sourceHash": "43781c724e6dd1d96e955516249568528d539d2a38aa3d5b0295c5e903a6a9ee",
+      "artboard": "DecimalPlace",
+      "stateMachine": "DecimalPlace",
+      "watermarked": false,
+      "properties": {
+        "tens": {
+          "type": "number",
+          "range": [
+            0,
+            9
+          ],
+          "source": "Tens digit of round(a*b*100)/100 (a = price per item, b = number of items); host computes, values above 9 draw as a full column"
+        },
+        "ones": {
+          "type": "number",
+          "range": [
+            0,
+            9
+          ],
+          "source": "Ones digit of round(a*b*100)/100 (a = price per item, b = number of items); host computes, values above 9 draw as a full column"
+        },
+        "tenths": {
+          "type": "number",
+          "range": [
+            0,
+            9
+          ],
+          "source": "Tenths digit of round(a*b*100)/100 (a = price per item, b = number of items); host computes, values above 9 draw as a full column"
+        },
+        "hundredths": {
+          "type": "number",
+          "range": [
+            0,
+            9
+          ],
+          "source": "Hundredths digit of round(a*b*100)/100 (a = price per item, b = number of items); host computes, values above 9 draw as a full column"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "exploring",
+            "miss",
+            "solved"
+          ],
+          "source": "Lab check state; miss = right digits, wrong magnitude (decimal point placement)"
+        }
+      },
+      "purpose": "Place-value columns (tens, ones, tenths, hundredths) of a decimal product with the decimal point fixed between ones and tenths, for adding, subtracting and multiplying decimals (lessons 2-11, 2-12)",
+      "fallback": "Authoritative SVG decimal model and equation readout",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "exponent-grow": {
+      "file": "exponent-grow.riv",
+      "bytes": 3181,
+      "sha256": "12f9546b3366312ea14a925ea5a41cb916f8e6877b7c7d86accc1b4e297f0e21",
+      "sourceHash": "7892e02b64ea1e95a126ac030fac76e9db3dc5388efd0f3cbf8846c86e21ac66",
+      "artboard": "ExponentGrow",
+      "stateMachine": "ExponentGrow",
+      "watermarked": false,
+      "properties": {
+        "shown": {
+          "type": "number",
+          "range": [
+            1,
+            5
+          ],
+          "source": "Exponent b (bars k <= shown are visible)"
+        },
+        "h1": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "a^1 / a^b (a = base, b = exponent); host computes, 0 when 1 > b"
+        },
+        "h2": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "a^2 / a^b (a = base, b = exponent); host computes, 0 when 2 > b"
+        },
+        "h3": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "a^3 / a^b (a = base, b = exponent); host computes, 0 when 3 > b"
+        },
+        "h4": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "a^4 / a^b (a = base, b = exponent); host computes, 0 when 4 > b"
+        },
+        "h5": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "a^5 / a^b (a = base, b = exponent); host computes, 0 when 5 > b"
+        },
+        "productH": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "min(1, (a*b) / a^b): base times exponent, the misconception"
+        },
+        "addH": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "c / max(1, a^b + c): the +c cap added after the power"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "exploring",
+            "miss",
+            "solved"
+          ],
+          "source": "Lab check state; miss = multiplied base by exponent, or added c before the power"
+        }
+      },
+      "purpose": "Powers as repeated multiplication: bars a^1..a^b each base times the one before, a thin a*b bar for the base-times-exponent misconception, and +c added after the power (lessons 6-3, 6-4)",
+      "fallback": "Authoritative SVG power model and expression readout",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "factor-multiple": {
+      "file": "factor-multiple.riv",
+      "bytes": 21830,
+      "sha256": "494a5e223d7fdc99f59c34ad43d8a559abd692091ebf03737535561a6cc3659b",
+      "sourceHash": "89cf44e8171cb2b12941386f84b0e34df88922a15139b5588a3549e8f88ca8d7",
+      "artboard": "FactorMultiple",
+      "stateMachine": "FactorMultiple",
+      "watermarked": false,
+      "properties": {
+        "mode": {
+          "type": "enum",
+          "values": [
+            "gcf",
+            "lcm"
+          ],
+          "source": "lab model mode: gcf and regroup -> gcf, lcm -> lcm"
+        },
+        "stepA": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "lcm mode: a / lcmShown, lcmShown = min(lcm, 180); mark i drawn at i*stepA while i*stepA <= 1 (up to 18)"
+        },
+        "stepB": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "lcm mode: b / lcmShown; mark i drawn at i*stepB while i*stepB <= 1 (up to 18)"
+        },
+        "meet": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "lcm mode: lcm / lcmShown (1 unless capped); the meeting line"
+        },
+        "lenA": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "gcf mode: a / 36"
+        },
+        "lenB": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "gcf mode: b / 36"
+        },
+        "blockFrac": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "gcf mode: gcf / 36; bars are cut into blocks of this size (alternate shades, cells clipped to each bar)"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "exploring",
+            "miss",
+            "solved"
+          ],
+          "source": "lab check state; miss = factors confused with multiples (coral on the jumps in lcm, on the blocks in gcf); solved = emerald glow on the meet line / the common block"
+        }
+      },
+      "purpose": "GCF as the largest equal block that builds both numbers (and regroups a + b = GCF(a/GCF + b/GCF)); LCM as the first place two skip-count tracks land together",
+      "fallback": "Authoritative lab SVG (factor lists / bars) and the equation readout from math.mjs evaluate()",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "data-shape": {
+      "file": "data-shape.riv",
+      "bytes": 6023,
+      "sha256": "a7cab37eff57ac1136d37f8e3edad0e123b1578f57502cd537750da96bc29453",
+      "sourceHash": "ec7f2147f6008f0aacfe8a39791cc907a7b6a6ab298966c877b8ef632f15b156",
+      "artboard": "DataShape",
+      "stateMachine": "DataShape",
+      "watermarked": false,
+      "properties": {
+        "mode": {
+          "type": "enum",
+          "values": [
+            "histogram",
+            "box",
+            "spread"
+          ],
+          "source": "lab model mode: histogram | box | spread"
+        },
+        "b1": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "histogram: count in bin 1 of six equal intervals over 0..50, divided by the largest bin count"
+        },
+        "b2": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "histogram: count in bin 2 of six equal intervals over 0..50, divided by the largest bin count"
+        },
+        "b3": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "histogram: count in bin 3 of six equal intervals over 0..50, divided by the largest bin count"
+        },
+        "b4": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "histogram: count in bin 4 of six equal intervals over 0..50, divided by the largest bin count"
+        },
+        "b5": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "histogram: count in bin 5 of six equal intervals over 0..50, divided by the largest bin count"
+        },
+        "b6": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "histogram: count in bin 6 of six equal intervals over 0..50, divided by the largest bin count"
+        },
+        "minPos": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "box/spread: minimum / 50, from math.mjs statistics()"
+        },
+        "q1Pos": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "box/spread: Q1 (median of the lower half) / 50, from math.mjs statistics()"
+        },
+        "medPos": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "box/spread: median / 50, from math.mjs statistics()"
+        },
+        "q3Pos": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "box/spread: Q3 (median of the upper half) / 50, from math.mjs statistics()"
+        },
+        "maxPos": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "box/spread: maximum / 50, from math.mjs statistics()"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "idle",
+            "exploring",
+            "miss",
+            "solved"
+          ],
+          "source": "lab check state; miss = histogram: coral on the bin edges (value reported where a frequency was asked), box/spread: coral on the full-range line vs the IQR box (range used for IQR); solved = emerald glow"
+        }
+      },
+      "purpose": "Shape of a data set: a histogram's touching bins show frequency per interval; a box plot's IQR box (amber in spread mode) is read against the full range line",
+      "fallback": "Authoritative lab SVG (dot plot / histogram / box plot) and the statistics readout from math.mjs evaluate()",
+      "usedBy": [
+        "assets/rive/rive-math-engine.js",
+        "curriculum/learning-labs/shared/model.mjs"
+      ]
     }
   }
 }

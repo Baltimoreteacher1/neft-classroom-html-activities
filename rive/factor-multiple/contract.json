@@ -1,0 +1,88 @@
+{
+  "id": "factor-multiple",
+  "artboard": "FactorMultiple",
+  "stateMachine": "FactorMultiple",
+  "purpose": "GCF as the largest equal block that builds both numbers (and regroups a + b = GCF(a/GCF + b/GCF)); LCM as the first place two skip-count tracks land together",
+  "fallback": "Authoritative lab SVG (factor lists / bars) and the equation readout from math.mjs evaluate()",
+  "usedBy": [
+    "assets/rive/rive-math-engine.js",
+    "curriculum/learning-labs/shared/model.mjs"
+  ],
+  "topics": [
+    "factors"
+  ],
+  "standards": [
+    "6.AT.7"
+  ],
+  "viewModel": {
+    "name": "FactorMultiple",
+    "properties": {
+      "mode": {
+        "type": "enum",
+        "values": [
+          "gcf",
+          "lcm"
+        ],
+        "source": "lab model mode: gcf and regroup -> gcf, lcm -> lcm"
+      },
+      "stepA": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "lcm mode: a / lcmShown, lcmShown = min(lcm, 180); mark i drawn at i*stepA while i*stepA <= 1 (up to 18)"
+      },
+      "stepB": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "lcm mode: b / lcmShown; mark i drawn at i*stepB while i*stepB <= 1 (up to 18)"
+      },
+      "meet": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "lcm mode: lcm / lcmShown (1 unless capped); the meeting line"
+      },
+      "lenA": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "gcf mode: a / 36"
+      },
+      "lenB": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "gcf mode: b / 36"
+      },
+      "blockFrac": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "gcf mode: gcf / 36; bars are cut into blocks of this size (alternate shades, cells clipped to each bar)"
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "idle",
+          "exploring",
+          "miss",
+          "solved"
+        ],
+        "source": "lab check state; miss = factors confused with multiples (coral on the jumps in lcm, on the blocks in gcf); solved = emerald glow on the meet line / the common block"
+      }
+    }
+  }
+}
