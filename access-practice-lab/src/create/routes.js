@@ -196,6 +196,7 @@ export const ROUTES = Object.freeze({
   ),
   "daily-discovery": excluded(STUDENT_ONLY, { tray: false }),
   museum: excluded(STUDENT_ONLY, { tray: false }),
+  "art-museum": excluded(STUDENT_ONLY, { tray: false }),
   grammar: source(
     (r) => (/^\d{1,2}$/.test(r.id || "") ? { family: "grammar-packs", ref: r.id } : null),
     "A grammar practice pack: its rule and every item.",

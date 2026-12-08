@@ -1,0 +1,314 @@
+#!/usr/bin/env node
+/**
+ * Art Museum Tour (access-practice-lab/src/views/art-museum.js) in a real browser. One band per tier:
+ *   Tier 1 → Grades 6–8, Tier 2 → Grades 2–3, Tier 3 → Kindergarten.
+ * At 390px with prefers-reduced-motion: reduce, for each: the tier's supports (and only those) render; the keyboard
+ * alone reaches the tier picker, word bank (Tier 2/3), answer box and Check button, and a typed answer is checked and
+ * saved on the device; the question stays the same when the tier changes; no horizontal overflow; no running
+ * animations; axe WCAG 2.2 AA has no serious or critical issues; no console errors. Also loads the grade picker, a
+ * lobby and the home card. Serves the source tree. A missing browser is a SKIP locally and a FAIL in CI.
+ */
+import { createReadStream, existsSync, statSync } from "node:fs";
+import http from "node:http";
+import { extname, join } from "node:path";
+import { REPO_ROOT } from "./lib/access-lab-content.mjs";
+
+let chromium;
+let AxeBuilder;
+try {
+  ({ chromium } = await import("playwright"));
+  AxeBuilder = (await import("@axe-core/playwright")).default;
+} catch {
+  console.warn("art-museum-e2e: SKIP — playwright / @axe-core/playwright is not installed.");
+  process.exit(process.env.CI ? 1 : 0);
+}
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript",
+  ".mjs": "text/javascript",
+  ".css": "text/css",
+  ".json": "application/json",
+  ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
+  ".png": "image/png",
+  ".webp": "image/webp",
+};
+const server = http.createServer((req, res) => {
+  const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  let file = join(REPO_ROOT, p.endsWith("/") ? `${p}index.html` : p);
+  if (!existsSync(file) && existsSync(join(REPO_ROOT, "public", p)))
+    file = join(REPO_ROOT, "public", p);
+  if (!existsSync(file) || statSync(file).isDirectory()) {
+    if (/^\/access-practice-lab\//.test(p) && !/\.[a-z0-9]+$/i.test(p))
+      file = join(REPO_ROOT, "access-practice-lab/index.html");
+    else return res.writeHead(404), res.end();
+  }
+  res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream" });
+  createReadStream(file).pipe(res);
+});
+await new Promise((r) => server.listen(0, r));
+const base = `http://localhost:${server.address().port}`;
+
+let browser;
+try {
+  browser = await chromium.launch(
+    process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
+  );
+} catch (e) {
+  console.warn(`art-museum-e2e: SKIP — no browser (${e.message.split("\n")[0]})`);
+  server.close();
+  process.exit(process.env.CI ? 1 : 0);
+}
+
+const failures = [];
+const check = (ok, msg) => {
+  if (!ok) failures.push(msg);
+  console.log(`${ok ? "  ok  " : "  FAIL"} ${msg}`);
+};
+const CASES = [
+  {
+    tier: 1,
+    band: "6-8",
+    room: "order-emotion",
+    answer:
+      "I notice the small house has yellow windows, which suggests someone is home and safe while the sky feels angry and full of tension.",
+  },
+  {
+    tier: 2,
+    band: "2-3",
+    room: "places",
+    answer:
+      "In the front I see a big blue wave over a small boat. In the back there is a mountain.",
+  },
+  { tier: 3, band: "K", room: "colors-shapes", answer: "I see a red star." },
+];
+
+async function newPage() {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+    permissions: [],
+  });
+  const page = await context.newPage();
+  const errors = [];
+  // web-vitals and @engine/ are build-time specifiers that only resolve in dist/; serving source, they are harness noise.
+  page.on("pageerror", (e) => !/web-vitals|@engine\//.test(e.message) && errors.push(e.message));
+  page.on("console", (m) => {
+    if (
+      m.type() === "error" &&
+      !/web-vitals|@engine\/|favicon|Failed to load resource/.test(m.text())
+    )
+      errors.push(m.text());
+  });
+  return { context, page, errors };
+}
+const settle = (page) =>
+  page.waitForFunction(
+    () => !document.querySelector("#app[aria-busy='true']") && document.querySelector(".am"),
+    null,
+    { timeout: 15000 },
+  );
+async function common(page, label) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  check(overflow <= 0, `${label}: no horizontal overflow at 390px (${overflow}px)`);
+  const running = await page.evaluate(
+    () => document.getAnimations().filter((a) => a.playState === "running").length,
+  );
+  check(running === 0, `${label}: no running animations with reduced motion (${running})`);
+  const axe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  const bad = axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  check(
+    bad.length === 0,
+    `${label}: axe WCAG 2.2 AA has no serious/critical issues${
+      bad.length
+        ? ` (${bad
+            .map(
+              (v) =>
+                `${v.id}: ${v.nodes
+                  .slice(0, 2)
+                  .map((n) => n.target.join(" "))
+                  .join(", ")}`,
+            )
+            .join("; ")})`
+        : ""
+    }`,
+  );
+}
+
+try {
+  {
+    const { context, page, errors } = await newPage();
+    await page.goto(`${base}/access-practice-lab/art-museum`);
+    await settle(page);
+    check((await page.locator(".am-picks a").count()) === 5, "picker: five grade bands offered");
+    await common(page, "picker");
+    await page.goto(`${base}/access-practice-lab/art-museum?grades=3-5`);
+    await settle(page);
+    check((await page.locator(".am-room-card").count()) === 2, "lobby 3-5: two gallery rooms");
+    check(
+      (await page.locator(".am-tiers input[type=radio]").count()) === 3,
+      "lobby 3-5: three support tiers",
+    );
+    await common(page, "lobby 3-5");
+    await page.goto(`${base}/access-practice-lab/?grades=3-5`);
+    await page.waitForSelector("#app:not([aria-busy='true'])", { timeout: 15000 });
+    await page.waitForTimeout(500);
+    check(
+      (await page.locator('a[href*="/access-practice-lab/art-museum"]').count()) > 0,
+      "home 3-5: links to the Art Museum Tour",
+    );
+    check(
+      errors.length === 0,
+      `picker/lobby/home: no console errors${errors.length ? ` (${errors.slice(0, 3).join(" | ")})` : ""}`,
+    );
+    await context.close();
+  }
+  for (const c of CASES) {
+    const label = `Tier ${c.tier} · ${c.band}`;
+    const { context, page, errors } = await newPage();
+    await page.addInitScript(
+      ([key, tier]) => {
+        if (!sessionStorage.getItem("am-seeded")) {
+          localStorage.setItem(key, JSON.stringify({ tier, tasks: {} }));
+          sessionStorage.setItem("am-seeded", "1");
+        }
+      },
+      [`accessPracticeLab:v1:art-museum:${c.band}`, c.tier],
+    );
+    await page.goto(`${base}/access-practice-lab/art-museum/${c.room}?grades=${c.band}`);
+    await settle(page);
+    const n = async (sel) => page.locator(sel).count();
+    check(
+      (await n(".am-artwork svg[role=img][aria-label]")) === 2,
+      `${label}: two labelled artworks on the wall`,
+    );
+    check(
+      (await n(`.am-tiers input[value="${c.tier}"]:checked`)) === 1,
+      `${label}: tier ${c.tier} is selected`,
+    );
+    if (c.tier === 1)
+      check(
+        (await n(".am-starter")) === 1 &&
+          (await n(".am-frames, .am-chip, .am-bridge, .am-pictures")) === 0,
+        `${label}: light support only (starter, no frames/bank/bridge)`,
+      );
+    if (c.tier === 2)
+      check(
+        (await n(".am-frames")) === 1 &&
+          (await n(".am-chip")) >= 4 &&
+          (await n(".am-bridge, .am-pictures")) === 0,
+        `${label}: frames + word bank, no bridge or picture words`,
+      );
+    if (c.tier === 3)
+      check(
+        (await n(".am-frames")) === 1 &&
+          (await n(".am-pictures li")) >= 4 &&
+          (await n(".am-bridge [lang=es]")) >= 2 &&
+          (await n("button[data-say]")) >= 1,
+        `${label}: frames + picture words + EN/ES bridge + read-aloud`,
+      );
+    await common(page, label);
+
+    // Keyboard path: Tab from the top of the page until the Check button, noting what was reached.
+    await page.locator("body").focus();
+    await page.evaluate(() => document.activeElement?.blur());
+    const reached = new Set();
+    for (let i = 0; i < 160; i++) {
+      await page.keyboard.press("Tab");
+      const what = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (!el) return "";
+        if (el.matches("[data-am-tier]")) return "tier";
+        if (el.matches("[data-am-insert]")) return "chip";
+        if (el.matches("[data-am-text]")) return "text";
+        if (el.matches("[data-am-check]")) return "check";
+        return "";
+      });
+      if (what) reached.add(what);
+      if (what === "chip" && !reached.has("chip-used")) {
+        await page.keyboard.press("Enter");
+        reached.add("chip-used");
+        const val = await page.locator("[data-am-text]").inputValue();
+        check(
+          val.trim().length > 0,
+          `${label}: Enter on a word-bank chip adds the word (${JSON.stringify(val.trim())})`,
+        );
+        await page.keyboard.press("Control+A");
+        await page.keyboard.press("Backspace");
+        reached.add("text");
+        await page.keyboard.type(c.answer);
+        continue;
+      }
+      if (what === "text" && !reached.has("typed")) {
+        reached.add("typed");
+        if (c.tier === 1) await page.keyboard.type(c.answer);
+      }
+      if (what === "check") break;
+    }
+    check(
+      reached.has("tier") && reached.has("text") && reached.has("check"),
+      `${label}: keyboard reaches tier picker, answer box and Check (${[...reached].join(",")})`,
+    );
+    if (c.tier >= 2) check(reached.has("chip-used"), `${label}: keyboard reaches the word bank`);
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(".am-feedback.is-ok", { timeout: 5000 }).catch(() => {});
+    check(
+      (await n(".am-feedback.is-ok")) === 1,
+      `${label}: typed answer passes the writing check (${(await page.locator(".am-feedback").evaluate((e) => e.outerHTML)).slice(0, 200)})`,
+    );
+    const saved = await page.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key) || "{}"),
+      `accessPracticeLab:v1:art-museum:${c.band}`,
+    );
+    check(
+      saved.tasks?.[`${c.room}-describe`]?.wrote === true,
+      `${label}: written answer saved on the device`,
+    );
+    check(
+      /1 (of|de) 5/.test(await page.locator(".am-room-head .am-status").innerText()),
+      `${label}: gallery progress shows 1 of 5`,
+    );
+
+    // Change tier with the keyboard: the question must not change.
+    const q1 = await page.locator("#amTaskTitle").innerText();
+    const other = c.tier === 3 ? 1 : 3;
+    await page.locator(`.am-tiers input[value="${c.tier}"]`).focus();
+    await page.keyboard.press(other > c.tier ? "ArrowRight" : "ArrowLeft");
+    if (Math.abs(other - c.tier) === 2)
+      await page.keyboard.press(other > c.tier ? "ArrowRight" : "ArrowLeft");
+    await page
+      .waitForFunction(
+        (t) => document.querySelector(`.am-tiers input[value="${t}"]`)?.checked,
+        other,
+        { timeout: 5000 },
+      )
+      .catch(() => {});
+    const q2 = await page.locator("#amTaskTitle").innerText();
+    check(
+      (await n(`.am-tiers input[value="${other}"]:checked`)) === 1 && q1 === q2,
+      `${label}: switching to tier ${other} keeps the same question`,
+    );
+    check(
+      errors.length === 0,
+      `${label}: no console errors${errors.length ? ` (${errors.slice(0, 3).join(" | ")})` : ""}`,
+    );
+    if (process.env.SHOTS)
+      await page.screenshot({
+        path: join(process.env.SHOTS, `art-museum-tier${c.tier}-${c.band}.png`),
+        fullPage: true,
+      });
+    await context.close();
+  }
+} finally {
+  await browser.close();
+  server.close();
+}
+if (failures.length) {
+  console.error(`art-museum-e2e: FAIL (${failures.length})`);
+  process.exit(1);
+}
+console.log("art-museum-e2e: PASS");

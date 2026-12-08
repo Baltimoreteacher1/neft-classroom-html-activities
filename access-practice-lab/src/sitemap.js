@@ -310,6 +310,12 @@ export const DESTINATIONS = Object.freeze([
     text: P("Four illustrated rooms: clues, sentence building, listening, and word parts. Keep a field notebook as you explore.", "Cuatro salas ilustradas: pistas, oraciones, escucha y partes de palabras. Guarda un cuaderno de campo mientras exploras."),
   },
   {
+    id: "art-museum", section: "play", skill: "Mixed", kind: "world", for: STF,
+    href: "art-museum", icon: "worlds", match: [["art-museum"]],
+    title: P("Art Museum Tour", "Recorrido por el museo de arte"),
+    text: P("Gallery rooms of original art for each grade. Describe, notice, compare, argue with evidence and tell the story, with three levels of English support.", "Galerías de arte original para cada grado. Describe, observa, compara, argumenta con evidencia y cuenta la historia, con tres niveles de apoyo en inglés."),
+  },
+  {
     id: "curiosity",
     section: "play",
     skill: "Mixed",

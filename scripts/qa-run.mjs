@@ -943,6 +943,13 @@ const COVERAGE = [
       "check",
     ],
   ],
+  // ART MUSEUM TOUR (access-practice-lab/src/art-museum/, src/views/art-museum.js, art-museum.css): content model, tier logic and
+  // original SVG art. The unit test (tools/art-museum.test.mjs) runs inside `test`; the Chromium check (`node tools/art-museum-e2e.mjs`)
+  // needs a browser, so run it by hand before shipping a change here.
+  [
+    /^(access-practice-lab\/(src\/art-museum\/|src\/views\/art-museum\.js$|art-museum\.css$)|tools\/art-museum(-e2e)?(\.test)?\.mjs$)/,
+    ["test", "validate:js-syntax", "validate:no-purple", "validate:css-integrity", "check"],
+  ],
   // TALK WITH A CHARACTER (access-practice-lab/src/talk/, src/views/talk-characters.js, talk-characters.css): authored scene scripts and
   // their walker. The jsdom/source test runs in `test:talk-characters`; the Chromium walk (`npm run e2e:talk-characters`) needs a
   // browser, so run it by hand before shipping a change here.

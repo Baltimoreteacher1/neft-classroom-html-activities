@@ -34,6 +34,11 @@ export const HOME_CARDS = [
     title: ["The Language Museum", "El Museo del Lenguaje"],
     text: ["Investigate clues, build sentences, listen for details, and experiment with word parts.", "Investiga pistas, construye oraciones, escucha detalles y experimenta con partes de palabras."],
   },
+  {
+    id: "art-museum", group: "explore", featured: true, href: "art-museum", icon: "worlds",
+    title: ["Art Museum Tour", "Recorrido por el museo de arte"],
+    text: ["Walk gallery rooms of original art. Describe, compare, give your opinion and tell the story, by speaking or writing.", "Recorre galerías de arte original. Describe, compara, opina y cuenta la historia, hablando o escribiendo."],
+  },
   // ── start: next to the Continue card ───────────────────────────────────────
   {
     id: "path",
