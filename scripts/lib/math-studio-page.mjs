@@ -539,6 +539,30 @@ export function lessonPage(L, stamp) {
   const firstStage = list[0][0];
   const total = list.length;
   const stageNum = (key) => list.findIndex(([k]) => k === key) + 1;
+  const hasKitchenArcade = L.id === "6-8";
+  const hideFullPractice = L.id === "6-8";
+  const embedWrap = (href, title) => `<div class="ms-embed-wrap" id="ms-embed-wrap" hidden>
+        <div class="ms-embed-bar">
+          <a class="ms-btn ms-btn--link" id="ms-embed-external" href="${esc(href)}">${bi("Open full page", "Abrir página completa")}</a>
+          <button type="button" class="ms-btn ms-btn--quiet" id="ms-embed-close">${bi("Hide studio", "Ocultar estudio")}</button>
+        </div>
+        <iframe class="ms-studio-embed" id="ms-embed-frame" title="${esc(title)}" loading="lazy"></iframe>
+      </div>`;
+  const kitchenArcadeCard = hasKitchenArcade
+    ? `    <aside class="ms-games-card kitchen-arcade" aria-labelledby="ms-ka-title">
+      <header class="ka-banner">
+        <div>
+          <p class="ka-kicker">${bi("Games & Fun · Optional · No timer", "Juegos y diversión · Opcional · Sin cronómetro")}</p>
+          <h3 id="ms-ka-title">${bi("Corner Kitchen Arcade", "Juegos de la Cocina de la Esquina")}</h3>
+          <p>${bi("Pick a station and work three shifts, from Prep Cook to Head Chef. Earn tips for clean orders and keep your streak going.", "Elige una estación y trabaja tres turnos, de ayudante a chef principal. Gana propinas con pedidos perfectos y mantén tu racha.")}</p>
+        </div>
+        <div class="ka-oven" data-ka-oven aria-hidden="true">
+          <img src="/assets/studio/kitchen-oven.svg" width="260" height="170" alt="">
+        </div>
+      </header>
+      <div data-ka-game></div>
+    </aside>`
+    : "";
 
   const html = `<!doctype html>
 <html lang="en">
@@ -551,7 +575,7 @@ export function lessonPage(L, stamp) {
 <link rel="canonical" href="https://eduwonderlab.com/math/studio/${esc(L.id)}/">
 <link rel="stylesheet" href="/curriculum/learning-labs/shared/lab.css?v=${stamp}">
 <link rel="stylesheet" href="/assets/math-studio/stage-bar.css?v=${stamp}">
-<link rel="stylesheet" href="${css}">
+<link rel="stylesheet" href="${css}">${hasKitchenArcade ? `\n<link rel="stylesheet" href="/assets/studio/kitchen-arcade.css?v=${stamp}">` : ""}
 </head>
 <body class="ms" data-lesson="${esc(L.id)}">
 <header class="ms-hero">
@@ -585,8 +609,31 @@ ${stageBar(L.id, firstStage, { inPage: true, label: `Lesson ${L.id}` })}
     ${understand(L)}
   </section>
   <section class="ms-stage" id="practice" data-stage="practice" aria-labelledby="h-practice">
-    ${stageHead(stageNum("practice"), total, "practice", "Practice", "Practica", "Choose full lesson practice or try a few questions with the model below.", "Elige la práctica completa de la lección o prueba unas preguntas con el modelo de abajo.")}
-    <aside class="ms-full">
+    ${
+      hideFullPractice
+        ? stageHead(
+            stageNum("practice"),
+            total,
+            "practice",
+            "Practice",
+            "Practica",
+            "Work through the practice questions with the model below, then try the Corner Kitchen Arcade games at the end.",
+            "Resuelve las preguntas de práctica con el modelo de abajo y luego prueba los juegos de la Cocina de la Esquina al final.",
+          )
+        : stageHead(
+            stageNum("practice"),
+            total,
+            "practice",
+            "Practice",
+            "Practica",
+            "Choose full lesson practice or try a few questions with the model below.",
+            "Elige la práctica completa de la lección o prueba unas preguntas con el modelo de abajo.",
+          )
+    }
+${
+  hideFullPractice
+    ? ""
+    : `    <aside class="ms-full">
       <h3>${bi("Full lesson practice", "Práctica completa de la lección")}</h3>
       <p class="ms-muted">${bi("Choose regular or challenge practice. Your work stays on this device when saving is available.", "Elige práctica regular o de reto. Tu trabajo se guarda en este dispositivo cuando se puede guardar.")}</p>
       <div class="ms-row">
@@ -595,17 +642,11 @@ ${L.id === "6-5" ? `        <button type="button" class="ms-btn ms-btn--quiet" d
         <button type="button" class="ms-btn ms-btn--quiet" data-ms-embed="${esc(L.practice.urls.challenge)}">${bi("Open challenge practice", "Abrir práctica de reto")}</button>
 ${L.lab?.href ? `        <button type="button" class="ms-btn ms-btn--quiet" data-ms-embed="${esc(L.lab.href)}">${bi(`Open ${L.lab.title} Lab`, `Abrir laboratorio: ${L.lab.title}`)}</button>` : ""}
       </div>
-      <div class="ms-embed-wrap" id="ms-embed-wrap" hidden>
-        <div class="ms-embed-bar">
-          <a class="ms-btn ms-btn--link" id="ms-embed-external" href="${esc(L.practice.urls.regular)}">${bi("Open full page", "Abrir página completa")}</a>
-          <button type="button" class="ms-btn ms-btn--quiet" id="ms-embed-close">${bi("Hide studio", "Ocultar estudio")}</button>
-        </div>
-        <iframe class="ms-studio-embed" id="ms-embed-frame" title="Full practice studio" loading="lazy"></iframe>
-      </div>
+      ${embedWrap(L.practice.urls.regular, "Full practice studio")}
       <noscript><div class="ms-row"><a class="ms-btn ms-btn--quiet" href="${esc(L.practice.urls.regular)}">${bi("Open regular practice", "Abrir el estudio de práctica Regular")}</a>${L.id === "6-5" ? `<a class="ms-btn ms-btn--quiet" href="/math/practice-studio/6-5/part-2/">${bi("Open Part II: Algebraic Expressions", "Abrir Parte II: Expresiones algebraicas")}</a>` : ""}<a class="ms-btn ms-btn--quiet" href="${esc(L.practice.urls.challenge)}">${bi("Open challenge practice", "Abrir el estudio de práctica de Reto")}</a></div></noscript>
-    </aside>
-    ${mathStudioLabCard(L.lab)}
-    <h3 class="ms-quick-title">${bi("Quick practice with the model", "Práctica rápida con el modelo")}</h3>
+    </aside>\n`
+}    ${mathStudioLabCard(L.lab)}${hideFullPractice && L.lab?.href ? `\n    ${embedWrap(L.lab.href, `Interactive Learning Lab: ${L.lab.title}`)}` : ""}
+    <h3 class="ms-quick-title">${bi(hideFullPractice ? "Practice with the model" : "Quick practice with the model", hideFullPractice ? "Practica con el modelo" : "Práctica rápida con el modelo")}</h3>
     <div class="ms-levels" role="tablist" aria-label="Practice level">
       <button type="button" role="tab" id="tab-regular" aria-controls="ms-runner" aria-selected="true" data-level="regular"><strong>${bi("Regular", "Regular")}</strong><span>${bi("Core lesson questions", "Preguntas centrales")}</span></button>
       <button type="button" role="tab" id="tab-challenge" aria-controls="ms-runner" aria-selected="false" data-level="challenge"><strong>${bi("Challenge", "Reto")}</strong><span>${bi("Reasoning, transfer and error analysis", "Razonamiento, transferencia y análisis de errores")}</span></button>
@@ -613,7 +654,7 @@ ${L.lab?.href ? `        <button type="button" class="ms-btn ms-btn--quiet" data
     <div class="ms-practice-layout" id="ms-practice-layout">
       <div id="ms-runner" class="ms-runner" role="tabpanel" aria-labelledby="tab-regular"><p class="ms-muted">Loading practice…</p></div>
       ${visualBench("practice", "Interactive visual model & lesson diagram", "Modelo visual interactivo y diagrama de la lección", { fig: L.understand.workedFigure })}
-    </div>
+    </div>${kitchenArcadeCard ? `\n${kitchenArcadeCard}` : ""}
   </section>
   <section class="ms-stage" id="apply" data-stage="apply" aria-labelledby="h-apply">
     ${stageHead(stageNum("apply"), total, "apply", "Apply", "Aplica", "Use the idea in a real situation. Write your reasoning, then compare it with a sample.", "Usa la idea en una situación real. Escribe tu razonamiento y compáralo con un ejemplo.")}
@@ -627,7 +668,7 @@ ${L.lab?.href ? `        <button type="button" class="ms-btn ms-btn--quiet" data
 </main>
 <script type="application/json" id="ms-data">${json({ ...L, understand: { ...L.understand, wordQuiz: wordQuiz(L) }, vocabLinks: vocabLinks(L), background: backgroundOf(L) })}</script>
 <script src="/assets/lib/stacked-fractions.js?v=${stamp}" defer></script>
-<script type="module" src="/assets/math-studio/studio.mjs?v=${stamp}"></script>
+<script type="module" src="/assets/math-studio/studio.mjs?v=${stamp}"></script>${hasKitchenArcade ? `\n<script type="module" src="/assets/studio/kitchen-arcade.mjs?v=${stamp}"></script>` : ""}
 </body>
 </html>
 `;
