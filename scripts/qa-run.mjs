@@ -300,6 +300,12 @@ const COVERAGE = [
     /^tools\/verify-fl-worlds-browser\.mjs$/,
     ["verify:fl-worlds-browser", "validate:js-syntax", "check"],
   ],
+  // EXPRESSION LENS on the expressions Practice Studios (assets/studio/expression-lens*): the model, the widget and its
+  // Chromium journey. The studio rules still run their own checks for the same paths.
+  [
+    /^(assets\/studio\/expression-lens(-model)?\.(mjs|css)$|tools\/(expression-lens\.test|verify-expression-lens-browser)\.mjs$)/,
+    ["verify:expression-lens-browser", "validate:js-syntax", "check"],
+  ],
   // EXPRESSION & EQUATION LAB (/curriculum/expression-lab/): sources, built bundle and its checks.
   [
     /^(scripts\/expression-lab\/|scripts\/build-expression-lab\.mjs$|curriculum\/expression-lab\/|tools\/(expression-lab\.test|verify-expression-lab-browser)\.mjs$)/,
