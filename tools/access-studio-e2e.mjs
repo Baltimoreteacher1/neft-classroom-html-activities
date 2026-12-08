@@ -108,7 +108,9 @@ const go = async (path) => {
   await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
   try {
     await page.waitForFunction(
-      () => (document.querySelector("#app")?.innerText || "").trim().length > 10,
+      () =>
+        !document.querySelector("#app > .boot") &&
+        (document.querySelector("#app")?.innerText || "").trim().length > 10,
       { timeout: 10000 },
     );
   } catch (error) {

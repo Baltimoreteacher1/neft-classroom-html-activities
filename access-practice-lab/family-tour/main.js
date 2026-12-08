@@ -42,8 +42,13 @@ const voice2 = (path) => {
 
 // ---------- screens ----------
 
+const homeHref = () =>
+  location.hostname === "thelanguagepage.com" || location.hostname === "www.thelanguagepage.com"
+    ? "/"
+    : "/access-practice-lab/";
+
 const header = (state) => `<header class="top">
-  <div class="brand"><span class="logo" aria-hidden="true">${MARK}</span><span><strong>The Language Page</strong><small>${esc(t("meta.tour"))}</small></span></div>
+  <a class="brand" href="${homeHref()}"><span class="logo" aria-hidden="true">${MARK}</span><span><strong>The Language Page</strong><small>${esc(t("meta.tour"))}</small></span></a>
   <div class="top-actions">
     <div class="langs" role="group" aria-label="${esc(t("shell.language"))}">${LANGS.map(
       (l) =>

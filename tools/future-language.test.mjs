@@ -653,3 +653,17 @@ test("language engine: the static constellation draws each lab's fill and the fo
     SYSTEM_IDS,
   );
 });
+
+test("future-language unmount calls real recorder.stop() export (never unexported stopActive)", () => {
+  const flSrc = fs.readFileSync(
+    path.join(ROOT, "access-practice-lab/src/views/future-language.js"),
+    "utf8",
+  );
+  const curSrc = fs.readFileSync(
+    path.join(ROOT, "access-practice-lab/src/views/curiosity.js"),
+    "utf8",
+  );
+  assert.doesNotMatch(flSrc, /\brec\.stopActive\b/);
+  assert.doesNotMatch(curSrc, /\brec\.stopActive\b/);
+  assert.match(flSrc, /export function unmount\(\)[\s\S]*?\brec\.stop\(\)/);
+});

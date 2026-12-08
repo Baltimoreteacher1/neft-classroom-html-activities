@@ -9,7 +9,8 @@ export const BRAND = {
   descriptor: "English for school, in your language, K–8",
 };
 
-export const onLanguagePage = (hostname = location.hostname) => hostname === LANGUAGE_PAGE_HOST;
+export const onLanguagePage = (hostname = location.hostname) =>
+  hostname === LANGUAGE_PAGE_HOST || hostname === `www.${LANGUAGE_PAGE_HOST}`;
 
 /** The product name for this address; `fallback` is the lab's own (possibly Spanish) name. */
 export const brandName = (fallback) => (onLanguagePage() ? BRAND.name : fallback);

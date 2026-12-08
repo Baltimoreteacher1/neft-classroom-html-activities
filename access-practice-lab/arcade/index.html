@@ -27,13 +27,18 @@
 
     <header class="site-head">
       <div class="wrap head-inner">
-        <a class="brand" href="#/" aria-label="The Language Page Activity Arcade, home">
+        <a class="brand" href="/access-practice-lab/" aria-label="The Language Page, home">
           <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span class="brand-copy">
             <strong>The Language Page</strong>
             <span>Activity Arcade</span>
           </span>
         </a>
+        <script>
+          if (location.hostname === "thelanguagepage.com" || location.hostname === "www.thelanguagepage.com") {
+            document.querySelector(".brand")?.setAttribute("href", "/");
+          }
+        </script>
 
         <nav class="head-nav" aria-label="Sections">
           <a href="#/" data-nav="arcade">Arcade</a>

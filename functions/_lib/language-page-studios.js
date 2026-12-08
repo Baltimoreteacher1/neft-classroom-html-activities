@@ -47,7 +47,7 @@ function chromeHtml(studio) {
     .join("");
   return `<a class="lp-skip" href="#lp-studio">Skip to the studio</a>
 <header class="lp-top">
-  <a class="lp-brand" href="${LAB_BASE}/"><span class="lp-logo">${LOGO}</span><span class="lp-wordmark"><strong>${LAB_BRAND.name}</strong><small>${LAB_BRAND.poweredBy}</small></span></a>
+  <a class="lp-brand" href="/"><span class="lp-logo">${LOGO}</span><span class="lp-wordmark"><strong>${LAB_BRAND.name}</strong><small>${LAB_BRAND.poweredBy}</small></span></a>
   <nav class="lp-nav" aria-label="Lab navigation">${links}</nav>
 </header>
 <nav class="lp-crumbs" aria-label="Breadcrumb"><a href="${LAB_BASE}/">${LAB_BRAND.name}</a><span aria-hidden="true">/</span><a href="${studiosHub()}">Practice studios</a><span aria-hidden="true">/</span><span aria-current="page">${esc(studio.title)}</span></nav>

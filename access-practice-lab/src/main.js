@@ -514,7 +514,9 @@ async function render({ keepFocus = false, scroll = false, restoreY = null, inPl
   const locationKey = location.pathname + location.search;
   const routeChanged = app.location !== locationKey;
   if (routeChanged) {
-    app.view?.unmount?.();
+    try {
+      app.view?.unmount?.();
+    } catch {}
     stopSpeech();
     rec.stop();
     app.location = locationKey;
@@ -950,7 +952,7 @@ document.addEventListener("keydown", (e) => app.view?.onKey?.(e, ctx));
 // The app renders asynchronously, so it restores scroll itself (navigate() saves scrollY into history.state).
 if (typeof history !== "undefined" && "scrollRestoration" in history) history.scrollRestoration = "manual";
 window.addEventListener("popstate", (e) => render({ scroll: true, restoreY: e.state?.scrollY ?? null }));
-window.addEventListener("pagehide", () => { app.view?.unmount?.(); stopSpeech(); rec.stop(); });
+window.addEventListener("pagehide", () => { try { app.view?.unmount?.(); } catch {} stopSpeech(); rec.stop(); });
 
 function watchNetwork() {
   const note = $("#labNet");

@@ -1000,7 +1000,7 @@ export async function render(ctx) {
 
 export function unmount() {
   stopSpeech();
-  rec.stopActive?.().catch?.(() => {});
+  rec.stop();
 }
 
 function activeMission(ctx) {
@@ -1263,7 +1263,7 @@ export async function onClick(e, ctx) {
     return true;
   }
   if (btn.hasAttribute("data-cur-mic-stop")) {
-    await rec.stopActive?.();
+    await rec.stop();
     ctx.rerender();
     return true;
   }

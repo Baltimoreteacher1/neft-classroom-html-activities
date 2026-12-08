@@ -1006,7 +1006,7 @@ export async function onClick(e, ctx) {
   if (e.target.closest?.("[data-fl-record]")) {
     const recKey = `fl-${mission.id}`;
     if (rec.isRecording(recKey)) {
-      await rec.stopActive();
+      await rec.stop();
       ui.modality[mission.id] = "spoken";
       ctx.rerender();
     } else {
@@ -1127,5 +1127,5 @@ export async function onClick(e, ctx) {
 
 export function unmount() {
   stopSpeech();
-  void rec.stopActive();
+  void rec.stop();
 }
