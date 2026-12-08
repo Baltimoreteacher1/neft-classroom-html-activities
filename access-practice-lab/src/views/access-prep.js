@@ -704,8 +704,7 @@ export async function render(ctx) {
       <div class="access-prep-hub">
         <nav class="prep-crumbs-bar">
           ${crumbsHTML([
-            [I.S("The Language Page", "The Language Page"), "/language-adventures/"],
-            [I.S("ACCESS Practice Lab", "Laboratorio ACCESS"), `${BASE}/?grades=${activeMeta.defaultPicker}`],
+            [I.S("Home", "Inicio"), `${BASE}/?grades=${activeMeta.defaultPicker}`],
             [I.S("ACCESS Prep Hub", "Centro de Preparación ACCESS"), null],
           ])}
         </nav>
