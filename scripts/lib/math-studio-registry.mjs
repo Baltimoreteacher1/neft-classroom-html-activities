@@ -193,6 +193,59 @@ const firstUnique = (items, n) => {
     .slice(0, n);
 };
 
+/** A vocabulary entry in the studio's card shape. */
+const vocabCard = (v) =>
+  clean({
+    term: v.term,
+    termEs: v.termEs,
+    // Kept for the underlined-word pop-ups (engine/core/vocab-match.js): concept statements are not
+    // underlined, acronyms match case-sensitively, aliases add short natural forms.
+    role: v.role,
+    caseSensitive: v.caseSensitive,
+    aliases: v.aliases,
+    definition: v.definition,
+    definitionEs: v.definitionEs,
+    image: vocabImage(v),
+    example: v.visual,
+  });
+
+const FOCUS_STAGES = ["understand", "apply", "reflect"];
+
+/**
+ * A studio-only refocus (explore-overrides `focus`): the lesson's Math Studio teaches what `focus` names instead of what
+ * the lesson config's launch, practice and reflect hold, and the lesson itself is untouched. Each stage key replaces
+ * the generated fields it names; `understand.iDo` drops the config's worked figure, which drew the config's example.
+ */
+function applyFocus(rec, focus) {
+  if (!focus) return rec;
+  const out = { ...rec };
+  for (const k of ["objective", "languageObjective"]) if (focus[k]) out[k] = focus[k];
+  for (const stage of FOCUS_STAGES) {
+    const f = focus[stage];
+    if (!f) continue;
+    const merged = { ...rec[stage], ...f };
+    if (stage === "understand") {
+      if (f.iDo) delete merged.workedFigure;
+      if (f.vocabulary) merged.vocabulary = f.vocabulary.map(vocabCard);
+    }
+    out[stage] = clean(merged);
+  }
+  if (focus.practice) {
+    const { regular, challenge } = focus.practice;
+    if (
+      !Array.isArray(regular) ||
+      regular.length < 4 ||
+      !Array.isArray(challenge) ||
+      challenge.length < 3
+    )
+      throw new Error(
+        `Math Studio: ${rec.id} focus.practice needs 4+ regular and 3+ challenge items`,
+      );
+    out.practice = { ...rec.practice, regular, challenge };
+  }
+  return out;
+}
+
 export function lessonRecord(lesson, lab, labContent, traps, stats, override = null, extra = {}) {
   const id = lesson.id;
   const cfg = loadLessonConfig(id);
@@ -297,7 +350,7 @@ export function lessonRecord(lesson, lab, labContent, traps, stats, override = n
   const [practiceUrl, challengeUrl] = studioUrls(id);
   const wFig = workedFigure(cfg);
 
-  return clean({
+  const record = clean({
     id,
     unit: lesson.unit,
     lesson: lesson.lesson,
@@ -348,21 +401,7 @@ export function lessonRecord(lesson, lab, labContent, traps, stats, override = n
       vocabulary: [
         ...(cfg.vocabulary || []).slice(0, 8),
         ...(override?.term ? [{ ...override.term, visual: override.term.example }] : []),
-      ].map((v) =>
-        clean({
-          term: v.term,
-          termEs: v.termEs,
-          // Kept for the underlined-word pop-ups (engine/core/vocab-match.js): concept statements are not
-          // underlined, acronyms match case-sensitively, aliases add short natural forms.
-          role: v.role,
-          caseSensitive: v.caseSensitive,
-          aliases: v.aliases,
-          definition: v.definition,
-          definitionEs: v.definitionEs,
-          image: vocabImage(v),
-          example: v.visual,
-        }),
-      ),
+      ].map(vocabCard),
       kcf: kcfExamples(extra.kcf, id) || undefined,
       mistake: P.commonMistake,
       frame: cfg.explore?.discourse?.sentenceFrame,
@@ -500,6 +539,7 @@ export function lessonRecord(lesson, lab, labContent, traps, stats, override = n
         ]),
     ),
   });
+  return applyFocus(record, override?.focus);
 }
 
 /** Every in-scope lesson, in curriculum order, plus the inventory the coverage audit reads. */

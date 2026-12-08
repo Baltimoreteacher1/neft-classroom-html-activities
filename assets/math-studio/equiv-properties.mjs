@@ -1,8 +1,24 @@
-// Equivalent Expressions & Properties Explorer (Lesson 6-6):
-// Three simple, visual modes: (1) Flip & Group (Commutative/Associative),
-// (2) Distribute (step-by-step expansion + live value check), and
-// (3) Equivalent or Fake? (test x values to prove a match or find a counterexample).
+// Equivalent Expressions & Properties Explorer (Lessons 6-6 and 6-8):
+// Four visual modes: (1) Distribute (step-by-step expansion + live value check),
+// (2) Expression Forge (distribute, combine like terms, substitute; drawn by the expression-forge Rive layer
+// over an HTML fallback), (3) Flip & Group (Commutative/Associative), and
+// (4) Equivalent or Fake? (test x values to prove a match or find a counterexample).
 import { bi, esc } from './items.mjs';
+import { FORGE_LIMITS, FORGE_STEPS, forgeSentence, forgeState } from './forge-state.mjs';
+
+const FORGE_STEP_LABELS = [
+  ['Start', 'Inicio'],
+  ['Distribute', 'Distribuir'],
+  ['Combine', 'Combinar'],
+  ['Substitute', 'Sustituir'],
+];
+const FORGE_SLIDERS = [
+  ['a', 'Outside number', 'Número afuera'],
+  ['c', 'x-term inside', 'Término con x adentro'],
+  ['b', 'Number inside', 'Número adentro'],
+  ['d', 'Extra x-term', 'Término x extra'],
+  ['x', 'Value of x', 'Valor de x'],
+];
 
 const FLIP_PRESETS = [
   {
@@ -95,8 +111,12 @@ const TEST_PAIRS = [
   },
 ];
 
-export const initialState = () => ({
-  tab: 'dist',
+const TABS = ['dist', 'forge', 'flip', 'test'];
+
+/** `cfg.startTab` (explore-overrides) picks the opening tab; 6-8 opens on the Expression Forge. */
+export const initialState = (cfg) => ({
+  tab: TABS.includes(cfg?.startTab) ? cfg.startTab : 'dist',
+  forge: { a: 3, c: 2, b: 4, d: 4, x: 2, step: 0, shortcut: false },
   preset: 0,
   applied: false,
   a: 3,
@@ -140,18 +160,105 @@ export function transfer(_s, _round, lessonId) {
   };
 }
 
-export function mount(host, _cfg, { onChange = () => {} } = {}) {
-  let s = initialState();
+export function mount(host, cfg, { onChange = () => {} } = {}) {
+  let s = initialState(cfg);
   host.innerHTML = `<div class="ms-ep">
     <div class="ms-ep__tabs" role="tablist" aria-label="Expression model modes">
       <button type="button" role="tab" class="ms-ep__tab" data-ep-tab="dist">${bi('Distribute', 'Distribuir')}</button>
+      <button type="button" role="tab" class="ms-ep__tab" data-ep-tab="forge">${bi('Expression Forge', 'Forja de expresiones')}</button>
       <button type="button" role="tab" class="ms-ep__tab" data-ep-tab="flip">${bi('Flip & Group', 'Orden y grupo')}</button>
       <button type="button" role="tab" class="ms-ep__tab" data-ep-tab="test">${bi('Equivalent or Fake?', '¿Equivalente o falsa?')}</button>
     </div>
     <div class="ms-ep__body" data-ep-body></div>
+    <div class="ms-ep__forge" data-ep-forge hidden>
+      <div class="ms-ep__forge-steps" role="group" aria-label="Forge steps">
+        ${FORGE_STEPS.map((_, i) => `<button type="button" class="ms-ep__forge-step" data-ep-forge-step="${i}">${i}. ${bi(FORGE_STEP_LABELS[i][0], FORGE_STEP_LABELS[i][1])}</button>`).join('')}
+      </div>
+      <p class="ms-ep__forge-form" data-ep-forge-form aria-live="polite"></p>
+      <div class="ms-ep__forge-stage" data-ep-forge-stage>
+        <div class="ms-ep__forge-fallback" data-ep-forge-fallback></div>
+      </div>
+      <p class="ms-ep__forge-say" data-ep-forge-say aria-live="polite"></p>
+      <div class="ms-ep__forge-actions">
+        <button type="button" class="ms-btn" data-ep-forge-next></button>
+        <button type="button" class="ms-btn ms-btn--quiet" data-ep-forge-shortcut aria-pressed="false">${bi('Try the shortcut', 'Prueba el atajo')}</button>
+      </div>
+      <div class="ms-ep__controls">
+        ${FORGE_SLIDERS.map(([k, en, es]) => `<label><span>${bi(en, es)} <strong data-ep-forge-val="${k}"></strong></span><input type="range" min="${FORGE_LIMITS[k][0]}" max="${FORGE_LIMITS[k][1]}" data-ep-forge-num="${k}"></label>`).join('')}
+      </div>
+    </div>
   </div>`;
 
   const body = host.querySelector('[data-ep-body]');
+  const forgePane = host.querySelector('[data-ep-forge]');
+  const forgeStage = host.querySelector('[data-ep-forge-stage]');
+  const forgeFallback = host.querySelector('[data-ep-forge-fallback]');
+  let rive = null;
+  let riveLoading = false;
+  let lastStage = '';
+  const mountForgeRive = (values) => {
+    if (rive || riveLoading) return;
+    riveLoading = true;
+    import('/assets/rive/rive-stage.js')
+      .then(({ mountRiveAsset }) => {
+        rive = mountRiveAsset(forgeStage, 'expression-forge', { fallback: forgeFallback, values });
+      })
+      .catch(() => {
+        forgeStage.dataset.rive = 'fallback';
+      });
+  };
+  const drawForge = () => {
+    const f = forgeState(s.forge);
+    const { a, x, step, shortcut } = f.input;
+    const [en, es] = forgeSentence(f);
+    forgePane.querySelectorAll('[data-ep-forge-step]').forEach((btn) => {
+      const i = Number(btn.dataset.epForgeStep);
+      btn.classList.toggle('is-active', i === step);
+      btn.classList.toggle('is-done', i < step);
+      btn.setAttribute('aria-current', i === step ? 'step' : 'false');
+    });
+    const shown = step === 3 ? `${f.forms[0]} = ${f.leftValue} · ${f.forms[2]} = ${f.rightValue}` : f.current;
+    forgePane.querySelector('[data-ep-forge-form]').textContent = step === 3 ? `x = ${x}:  ${shown}` : shown;
+    forgePane.querySelector('[data-ep-forge-say]').innerHTML = bi(en, es);
+    forgePane.querySelector('[data-ep-forge-say]').className = `ms-ep__forge-say${f.verdict ? (f.equal ? ' is-equiv' : ' is-fake') : ''}`;
+    const next = forgePane.querySelector('[data-ep-forge-next]');
+    next.innerHTML = step < 3 ? `${bi(FORGE_STEP_LABELS[step + 1][0], FORGE_STEP_LABELS[step + 1][1])} →` : `↺ ${bi('Start over', 'Empezar de nuevo')}`;
+    const sc = forgePane.querySelector('[data-ep-forge-shortcut]');
+    sc.setAttribute('aria-pressed', String(shortcut));
+    sc.classList.toggle('ms-btn--quiet', !shortcut);
+    for (const [k] of FORGE_SLIDERS) {
+      const v = f.input[k];
+      const inp = forgePane.querySelector(`[data-ep-forge-num="${k}"]`);
+      if (Number(inp.value) !== v) inp.value = String(v);
+      forgePane.querySelector(`[data-ep-forge-val="${k}"]`).textContent = k === 'x' ? `= ${v}` : k === 'c' || k === 'd' ? `${v === 1 ? '' : v}x` : String(v);
+    }
+    const tiles = (n, cls, label) => Array.from({ length: n }, () => `<span class="ms-ep__ft ${cls}">${label}</span>`).join('');
+    const { c, b, d } = f.input;
+    const unitsNow = step === 0 ? b : f.rive.unitCount;
+    // Start: a × (c x-tiles, b units) and d more x-tiles. Distribute: a·c x-tiles, the units, d x-tiles apart.
+    // Combine and Substitute: the x-tiles join into one group.
+    const groups = step === 0
+      ? [`<span class="ms-ep__fmult">${a} ×</span>`, `<span class="ms-ep__fgroup is-paren">${tiles(c, 'is-x', 'x')}${tiles(unitsNow, 'is-u', '1')}</span>`, '<span class="ms-ep__fop">+</span>', `<span class="ms-ep__fgroup">${tiles(d, 'is-x', 'x')}</span>`]
+      : step === 1
+        ? [`<span class="ms-ep__fgroup">${tiles(a * c, 'is-x', 'x')}</span>`, '<span class="ms-ep__fop">+</span>', `<span class="ms-ep__fgroup">${tiles(unitsNow, 'is-u', '1')}</span>`, '<span class="ms-ep__fop">+</span>', `<span class="ms-ep__fgroup">${tiles(d, 'is-x', 'x')}</span>`]
+        : [`<span class="ms-ep__fgroup is-joined">${tiles(a * c + d, 'is-x', 'x')}</span>`, '<span class="ms-ep__fop">+</span>', `<span class="ms-ep__fgroup">${tiles(unitsNow, 'is-u', '1')}</span>`];
+    const bars = step === 3
+      ? `<div class="ms-ep__fbars">
+          <div class="ms-ep__fbar"><span>${esc(f.forms[0])}</span><i style="--w:${(f.rive.leftValue / 150) * 100}%"></i><b>${f.leftValue}</b></div>
+          <div class="ms-ep__fbar ${f.equal ? 'is-equiv' : 'is-fake'}"><span>${esc(f.forms[2])}</span><i style="--w:${(f.rive.rightValue / 150) * 100}%"></i><b>${f.rightValue}</b></div>
+        </div>`
+      : '';
+    forgeFallback.innerHTML = `<div class="ms-ep__ftiles" aria-hidden="true">${groups.join('')}</div>${bars}`;
+    forgeFallback.setAttribute('role', 'img');
+    forgeFallback.setAttribute('aria-label', `${f.current}. ${en}`);
+    if (rive) {
+      for (const [k, v] of Object.entries(f.rive)) rive.set(k, v);
+      if (f.rive.stage !== lastStage) rive.fire('pulse');
+    } else {
+      mountForgeRive(f.rive);
+    }
+    lastStage = f.rive.stage;
+  };
   const draw = () => {
     host.querySelectorAll('[data-ep-tab]').forEach((b) => {
       const on = b.dataset.epTab === s.tab;
@@ -159,7 +266,13 @@ export function mount(host, _cfg, { onChange = () => {} } = {}) {
       b.classList.toggle('is-active', on);
     });
 
-    if (s.tab === 'dist') {
+    const onForge = s.tab === 'forge';
+    forgePane.hidden = !onForge;
+    body.hidden = onForge;
+    if (onForge) {
+      body.innerHTML = '';
+      drawForge();
+    } else if (s.tab === 'dist') {
       const cTerm = s.c === 1 ? 'x' : `${s.c}x`;
       const leftExpr = `${s.a}(${cTerm} + ${s.b})`;
       const ac = s.a * s.c;
@@ -237,6 +350,10 @@ export function mount(host, _cfg, { onChange = () => {} } = {}) {
     if (tabBtn) { s = { ...s, tab: tabBtn.dataset.epTab }; draw(); return; }
     const pre = t.closest('[data-ep-preset]');
     if (pre) { s = { ...s, preset: Number(pre.dataset.epPreset), applied: false }; draw(); return; }
+    const stepBtn = t.closest('[data-ep-forge-step]');
+    if (stepBtn) { s = { ...s, forge: { ...s.forge, step: Number(stepBtn.dataset.epForgeStep) } }; draw(); return; }
+    if (t.closest('[data-ep-forge-next]')) { s = { ...s, forge: { ...s.forge, step: (s.forge.step + 1) % FORGE_STEPS.length } }; draw(); return; }
+    if (t.closest('[data-ep-forge-shortcut]')) { s = { ...s, forge: { ...s.forge, shortcut: !s.forge.shortcut } }; draw(); return; }
     if (t.closest('[data-ep-apply]')) { s = { ...s, applied: !s.applied }; draw(); return; }
     const pairBtn = t.closest('[data-ep-pair]');
     if (pairBtn) { s = { ...s, pair: Number(pairBtn.dataset.epPair), tested: [1] }; draw(); return; }
@@ -250,6 +367,7 @@ export function mount(host, _cfg, { onChange = () => {} } = {}) {
   });
   host.addEventListener('input', (e) => {
     const inp = /** @type {HTMLInputElement} */ (e.target);
+    if (inp.dataset.epForgeNum) { s = { ...s, forge: { ...s.forge, [inp.dataset.epForgeNum]: Number(inp.value) } }; draw(); return; }
     if (!inp.dataset.epNum) return;
     s = { ...s, [inp.dataset.epNum]: Number(inp.value) };
     draw();
@@ -259,5 +377,6 @@ export function mount(host, _cfg, { onChange = () => {} } = {}) {
   return {
     get state() { return { ...s }; },
     set(next) { s = { ...s, ...(next && typeof next === 'object' ? next : {}) }; draw(); },
+    dispose() { rive?.dispose(); rive = null; },
   };
 }

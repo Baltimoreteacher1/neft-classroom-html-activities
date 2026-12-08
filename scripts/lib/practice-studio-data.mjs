@@ -304,6 +304,14 @@ export function validateLessonData(id, data, worlds = null) {
     if (!str(data.getReadyWhy, 40))
       p.push(`${id}: getReadyWhy (40+ chars) is required when getReady is replaced`);
   }
+  // Lists that replace the lesson config's (scripts/lib/practice-studio-config.mjs): each is items, checked like any other.
+  for (const key of ["tryIt", "onYourOwn", "showWhatYouKnow", "stretch"]) {
+    if (data[key] === undefined) continue;
+    if (!Array.isArray(data[key]) || data[key].length < 3) p.push(`${id}.${key}: 3+ items`);
+    else data[key].forEach((it, i) => p.push(...itemProblems(it, `${id}.${key}[${i}]`)));
+  }
+  if (data.target !== undefined && !(str(data.target, 20) && /^I can\b/.test(data.target)))
+    p.push(`${id}.target: one English "I can …" sentence`);
   for (const [key, allowedModel] of [
     ["focusPractice", "expression-parts"],
     ["focusPracticePart2", "algebraic-expressions"],
@@ -435,6 +443,10 @@ export function validateLessonData(id, data, worlds = null) {
     c.detective,
     c.boss,
     data.mastery,
+    data.tryIt,
+    data.onYourOwn,
+    data.showWhatYouKnow,
+    data.stretch,
   ]);
   const four = all.filter((x) => x.c?.length === 4);
   if (four.length >= 8) {

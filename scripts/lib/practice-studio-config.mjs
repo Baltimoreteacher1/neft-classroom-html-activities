@@ -586,9 +586,12 @@ export function buildSections(
         : { ...it, id: contentId(it, used) },
     );
 
+  // A studio file may replace a config-derived list (tryIt, onYourOwn, showWhatYouKnow, stretch), the way `getReady`
+  // replaces the warm-up: the studio then practises what the file names, and the lesson config stays as it is.
+  const own = (/** @type {string} */ key) => (Array.isArray(ld[key]) ? ld[key] : null);
   const spare = convert(p.optional, left);
-  const l2 = convert(p.onLevel, left);
-  while (l2.length < 3 && spare.length) l2.push(spare.shift());
+  const l2 = own("onYourOwn") ?? convert(p.onLevel, left);
+  while (!own("onYourOwn") && l2.length < 3 && spare.length) l2.push(spare.shift());
   const getReady = ld.getReady ?? convert(cfg.warmup?.questions, left);
   // The Connect questions refer to the Connect scenario and picture; carry both with them.
   const scenario = cfg.connect?.scenario;
@@ -604,7 +607,10 @@ export function buildSections(
       : {}),
     ...(picture && !it.viz && figureServes(it, cfg.connect.diagram).use ? { viz: picture } : {}),
   }));
-  const mastery = [...connected, ...convert(exit, left), ...(ld.mastery || [])];
+  const mastery = [
+    ...(own("showWhatYouKnow") ?? [...connected, ...convert(exit, left)]),
+    ...(ld.mastery || []),
+  ];
 
   const climb = Array.isArray(ld.challenge.climb)
     ? { items: ld.challenge.climb }
@@ -612,7 +618,7 @@ export function buildSections(
         items: Array.from({ length: ld.challenge.climb.slots }, () => ({ k: "pool" })),
         pool: ld.challenge.climb.pool,
       };
-  const stretch = convert(p.extending, left).slice(0, 3);
+  const stretch = (own("stretch") ?? convert(p.extending, left)).slice(0, 3);
 
   const compactFresh = (f) => {
     if (Array.isArray(f)) {
@@ -668,7 +674,7 @@ export function buildSections(
     return { items: list.slice(0, count), pool: list.slice(count) };
   };
 
-  const allApproaching = convert(p.approaching, left);
+  const allApproaching = own("tryIt") ?? convert(p.approaching, left);
   const allL2 = l2;
   const allMastery = mastery;
 

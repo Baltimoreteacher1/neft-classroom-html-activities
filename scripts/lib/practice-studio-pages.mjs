@@ -392,7 +392,7 @@ export function pageFor({
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)} · ${label} (Grade 6)</title>
-  <meta name="description" content="${esc(`${challenge ? "Challenge" : "Interactive"} Grade 6 practice for lesson ${id}: ${cfg.contentObjective || title}`)}">
+  <meta name="description" content="${esc(`${challenge ? "Challenge" : "Interactive"} Grade 6 practice for lesson ${id}: ${ld.target || cfg.contentObjective || title}`)}">
   <meta name="theme-color" content="#1B2C3F">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="${FAVICON(world.emoji)}">
@@ -440,7 +440,7 @@ ${tabs}
     <div id="complete-banner" class="complete-banner" role="status" hidden></div>
 
     <div class="studio-context">
-      ${targetChip(isPart2 ? ld.focusPracticePart2.target : partsModel ? ld.focusPractice.target : /^I can\b/.test(cfg.contentObjective || "") ? cfg.contentObjective : "", isPart2 ? ld.focusPracticePart2.targetEs : partsModel ? ld.focusPractice.targetEs : ld.targetEs)}
+      ${targetChip(isPart2 ? ld.focusPracticePart2.target : partsModel ? ld.focusPractice.target : ld.target ? ld.target : /^I can\b/.test(cfg.contentObjective || "") ? cfg.contentObjective : "", isPart2 ? ld.focusPracticePart2.targetEs : partsModel ? ld.focusPractice.targetEs : ld.targetEs)}
       ${missionCard}
 ${ld.glossary?.length ? `      ${glossaryBlock(ld.glossary.map((/** @type {any} */ g) => ({ ...g, img: g.img || vocabImageFor(g.t, cfg.vocabulary) })))}\n` : ""}    </div>
 

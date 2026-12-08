@@ -1,11 +1,12 @@
 {
   "v": 1,
   "lesson": "6-8",
-  "targetEs": "Puedo usar las propiedades conmutativa, asociativa y de identidad para reescribir expresiones.",
+  "target": "I can write and evaluate algebraic expressions, combine like terms, and use the Distributive Property to write equivalent expressions.",
+  "targetEs": "Puedo escribir y evaluar expresiones algebraicas, combinar términos semejantes y usar la propiedad distributiva para escribir expresiones equivalentes.",
   "story": "The Corner Kitchen writes its recipes and prices in many ways. Your job is to rewrite each expression so it is easier to work with but keeps exactly the same value, like regrouping ingredients without changing the dish.",
   "storyEs": "La Cocina de la Esquina escribe sus recetas y precios de muchas maneras. Tu trabajo es reescribir cada expresión para que sea más fácil de usar pero conserve exactamente el mismo valor, como reagrupar ingredientes sin cambiar el plato.",
-  "challengeStory": "After closing, the head chef hands you the secret menu: price formulas that must stay equivalent no matter how you shuffle them. Test every swap, regroup, and combine, and expose the one that changes the dish.",
-  "challengeStoryEs": "Después del cierre, la jefa de cocina te entrega el menú secreto: fórmulas de precios que deben seguir siendo equivalentes sin importar cómo las cambies de lugar. Prueba cada cambio de orden, agrupación y combinación, y descubre el que cambia el plato.",
+  "challengeStory": "After closing, the head chef hands you the secret menu: price formulas that must stay equivalent. Distribute, combine like terms, and substitute numbers to test each one, and expose the one that changes the dish.",
+  "challengeStoryEs": "Después del cierre, la jefa de cocina te entrega el menú secreto: fórmulas de precios que deben seguir siendo equivalentes. Distribuye, combina términos semejantes y sustituye números para probar cada una, y descubre la que cambia el plato.",
   "getReady": [
     {
       "k": "mc",
@@ -185,35 +186,35 @@
     },
     {
       "k": "gen",
-      "g": "combineLikeTerms",
+      "g": "evalExpression",
       "level": 1
     },
     {
       "k": "gen",
-      "g": "combineLikeTerms",
+      "g": "distribute",
       "level": 2
     },
     {
       "k": "gen",
-      "g": "equivalentExpr",
+      "g": "simplifyExpr",
       "level": 2
     },
     {
       "k": "gen",
-      "g": "combineLikeTerms",
+      "g": "simplifyExpr",
       "level": 3
     },
     {
       "k": "gen",
-      "g": "equivalentExpr",
+      "g": "evalExpression",
       "level": 3
     },
     {
       "k": "act",
-      "kind": "cexhunt",
+      "kind": "tiles",
       "level": 3,
       "p": {
-        "set": "props"
+        "mode": "simplify"
       }
     }
   ],
@@ -221,32 +222,32 @@
     "climb": [
       {
         "k": "gen",
-        "g": "combineLikeTerms",
+        "g": "distribute",
         "level": 2
       },
       {
         "k": "gen",
-        "g": "equivalentExpr",
+        "g": "simplifyExpr",
         "level": 2
       },
       {
         "k": "gen",
-        "g": "combineLikeTerms",
+        "g": "evalExpression",
         "level": 3
       },
       {
         "k": "gen",
-        "g": "equivalentExpr",
+        "g": "simplifyExpr",
         "level": 3
       },
       {
         "k": "gen",
-        "g": "combineLikeTerms",
+        "g": "distribute",
         "level": 4
       },
       {
         "k": "gen",
-        "g": "equivalentExpr",
+        "g": "simplifyExpr",
         "level": 4
       }
     ],
@@ -332,51 +333,28 @@
         ]
       },
       {
-        "k": "mc",
-        "q": "A bag has 12 kg of flour and the kitchen uses 5 kg. Trainee Imani writes 5 − 12 for the flour left because \"the order shouldn't matter.\" What is true?",
-        "qEs": "Una bolsa tiene 12 kg de harina y la cocina usa 5 kg. La aprendiz Imani escribe 5 − 12 para la harina que queda porque \"el orden no debería importar\". ¿Qué es verdadero?",
-        "c": [
-          "12 − 5 = 7 kg is left, but 5 − 12 cannot be done: order matters.",
-          "The two give the same answer, because they use the same numbers.",
-          "Order matters for division, but never matters for subtraction.",
-          "She is right, because you can swap the numbers in any operation."
+        "k": "num",
+        "q": "A caterer charges 3(n + 4) + 2n dollars for n trays: each tray costs n + 4 for 3 people, plus 2n for setup. Simplify, then find the cost for 5 trays.",
+        "qEs": "Un servicio de comida cobra 3(n + 4) + 2n dólares por n bandejas: cada bandeja cuesta n + 4 para 3 personas, más 2n de montaje. Simplifica y luego halla el costo para 5 bandejas.",
+        "a": "37",
+        "unit": "dollars",
+        "unitEs": "dólares",
+        "fw": [
+          {
+            "v": "29",
+            "f": "Distribute the 3 to the 4 as well: 3(n + 4) = 3n + 12.",
+            "fEs": "Distribute the 3 to the 4 as well: 3(n + 4) = 3n + 12."
+          }
         ],
-        "cEs": [
-          "12 − 5 = 7 kg es lo que queda, pero 5 − 12 no se puede hacer: el orden importa.",
-          "Las dos dan la misma respuesta, porque usan los mismos números.",
-          "El orden importa en la división, pero nunca en la resta.",
-          "Ella tiene razón, porque puedes cambiar el orden de los números en cualquier operación."
-        ],
-        "a": 0,
-        "f": [
-          "",
-          "Compute both. 12 − 5 works, but you cannot take 12 kg from 5 kg.",
-          "Try 12 − 5 and 5 − 12. Can you do both?",
-          "Only addition and multiplication can be reordered. Test a subtraction to see."
-        ],
-        "fEs": [
-          "",
-          "Calcula las dos. 12 − 5 se puede hacer, pero no puedes quitar 12 kg de 5 kg.",
-          "Prueba 12 − 5 y 5 − 12. ¿Puedes hacer las dos?",
-          "Solo la suma y la multiplicación se pueden reordenar. Prueba una resta para comprobarlo."
-        ],
-        "tag": [
-          null,
-          "commutative-overgeneralized",
-          "commutative-overgeneralized",
-          "commutative-overgeneralized"
-        ],
-        "x": "The commutative property works for addition and multiplication only. 12 − 5 = 7 kg is left, but you cannot take 12 kg out of a 5 kg amount. The order in a subtraction matters.",
-        "xEs": "La propiedad conmutativa funciona solo para la suma y la multiplicación. 12 − 5 = 7 kg es lo que queda, pero no puedes quitar 12 kg de una cantidad de 5 kg. El orden en una resta importa.",
+        "x": "3(n + 4) + 2n = 3n + 12 + 2n = 5n + 12. For n = 5: 5 × 5 + 12 = 25 + 12 = 37 dollars.",
+        "xEs": "3(n + 4) + 2n = 3n + 12 + 2n = 5n + 12. Para n = 5: 5 × 5 + 12 = 25 + 12 = 37 dólares.",
         "h": [
-          "Compute 12 − 5, then compute 5 − 12.",
-          "Check whether both can be done with these amounts.",
-          "Which operations can be swapped without changing the answer?"
+          "Distribute the 3 to n and to 4.",
+          "Combine 3n and 2n, then substitute 5."
         ],
         "hEs": [
-          "Calcula 12 − 5 y luego calcula 5 − 12.",
-          "Comprueba si se pueden hacer las dos con estas cantidades.",
-          "¿Qué operaciones se pueden cambiar de orden sin cambiar la respuesta?"
+          "Distribuye el 3 a n y a 4.",
+          "Combina 3n y 2n y luego sustituye 5."
         ]
       },
       {
@@ -502,263 +480,246 @@
     "detective": [
       {
         "k": "err",
-        "t": "Chef Dev says 24 ÷ n can be rewritten as n ÷ 24. Tap the step where his reasoning goes wrong.",
-        "tEs": "El chef Dev dice que 24 ÷ n se puede reescribir como n ÷ 24. Toca el paso donde su razonamiento falla.",
+        "t": "Sam simplifies 5(2m + 3) − 4m. Tap the step where his work goes wrong.",
+        "tEs": "Sam simplifica 5(2m + 3) − 4m. Toca el paso donde su trabajo falla.",
         "s": [
           {
             "l": "Problem",
             "lEs": "Problema",
-            "w": "Is 24 ÷ n equivalent to n ÷ 24?",
-            "wEs": "¿Es 24 ÷ n equivalente a n ÷ 24?"
+            "w": "Simplify 5(2m + 3) − 4m.",
+            "wEs": "Simplifica 5(2m + 3) − 4m."
           },
           {
             "l": "Step 1",
             "lEs": "Paso 1",
-            "w": "The commutative property lets me swap the order of two numbers in any operation.",
-            "wEs": "La propiedad conmutativa me deja cambiar el orden de dos números en cualquier operación."
+            "w": "Distribute the 5: 10m + 3 − 4m.",
+            "wEs": "Distribuye el 5: 10m + 3 − 4m."
           },
           {
             "l": "Step 2",
             "lEs": "Paso 2",
-            "w": "So 24 ÷ n becomes n ÷ 24.",
-            "wEs": "Entonces 24 ÷ n se convierte en n ÷ 24."
+            "w": "Combine like terms: 10m − 4m = 6m.",
+            "wEs": "Combina términos semejantes: 10m − 4m = 6m."
           },
           {
             "l": "Step 3",
             "lEs": "Paso 3",
-            "w": "The two expressions are equivalent.",
-            "wEs": "Las dos expresiones son equivalentes."
+            "w": "So the expression is 6m + 3.",
+            "wEs": "Entonces la expresión es 6m + 3."
           }
         ],
         "e": 1,
-        "fix": "The commutative property works only for addition and multiplication. For n = 6, 24 ÷ 6 = 4 but 6 ÷ 24 = 1/4.",
-        "fixEs": "La propiedad conmutativa funciona solo para la suma y la multiplicación. Para n = 6, 24 ÷ 6 = 4 pero 6 ÷ 24 = 1/4.",
-        "x": "Dividing 24 by 6 gives 4, but dividing 6 by 24 gives 1/4. Division changes when you swap the order, so it is not commutative. Only addition and multiplication can be reordered.",
-        "xEs": "Dividir 24 entre 6 da 4, pero dividir 6 entre 24 da 1/4. La división cambia cuando cambias el orden, así que no es conmutativa. Solo la suma y la multiplicación se pueden reordenar.",
+        "fix": "The 5 multiplies both terms: 5(2m + 3) = 10m + 15. The answer is 6m + 15.",
+        "fixEs": "El 5 multiplica los dos términos: 5(2m + 3) = 10m + 15. La respuesta es 6m + 15.",
+        "x": "Test m = 1: 5(2 + 3) − 4 = 21, and 6 + 15 = 21, but 6 + 3 = 9.",
+        "xEs": "Prueba m = 1: 5(2 + 3) − 4 = 21, y 6 + 15 = 21, pero 6 + 3 = 9.",
         "h": [
-          "Try n = 6 in both expressions.",
-          "Are the two results equal?",
-          "Which operations can be swapped without changing the answer?"
+          "Test m = 1 in the original expression.",
+          "Did the 5 multiply every term inside the parentheses?"
         ],
         "hEs": [
-          "Prueba n = 6 en las dos expresiones.",
-          "¿Los dos resultados son iguales?",
-          "¿Qué operaciones se pueden cambiar de orden sin cambiar la respuesta?"
+          "Prueba m = 1 en la expresión original.",
+          "¿El 5 multiplicó cada término dentro del paréntesis?"
         ]
       },
       {
         "k": "err",
-        "t": "Nia looked at 3 × (n × 4) = 3 × (4 × n) and labeled it. Tap the step where her reasoning goes wrong.",
-        "tEs": "Nia miró 3 × (n × 4) = 3 × (4 × n) y le puso una etiqueta. Toca el paso donde su razonamiento falla.",
+        "t": "Rosa simplifies 4n + 6 + 2n. Tap the step where her work goes wrong.",
+        "tEs": "Rosa simplifica 4n + 6 + 2n. Toca el paso donde su trabajo falla.",
         "s": [
           {
             "l": "Problem",
             "lEs": "Problema",
-            "w": "Which property shows 3 × (n × 4) = 3 × (4 × n)?",
-            "wEs": "¿Qué propiedad muestra 3 × (n × 4) = 3 × (4 × n)?"
+            "w": "Simplify 4n + 6 + 2n.",
+            "wEs": "Simplifica 4n + 6 + 2n."
           },
           {
             "l": "Step 1",
             "lEs": "Paso 1",
-            "w": "Both sides have parentheses.",
-            "wEs": "Los dos lados tienen paréntesis."
+            "w": "4n and 6 are like terms, so 4n + 6 = 10n.",
+            "wEs": "4n y 6 son términos semejantes, así que 4n + 6 = 10n."
           },
           {
             "l": "Step 2",
             "lEs": "Paso 2",
-            "w": "Parentheses mean the grouping changed, so this is the associative property.",
-            "wEs": "Los paréntesis significan que cambió la agrupación, así que esta es la propiedad asociativa."
+            "w": "Then 10n + 2n = 12n.",
+            "wEs": "Luego 10n + 2n = 12n."
           },
           {
             "l": "Step 3",
             "lEs": "Paso 3",
-            "w": "Answer: associative property of multiplication.",
-            "wEs": "Respuesta: propiedad asociativa de la multiplicación."
+            "w": "So the expression is 12n.",
+            "wEs": "Entonces la expresión es 12n."
           }
         ],
-        "e": 2,
-        "fix": "Look at what changed. The parentheses stay around the same place, but n × 4 became 4 × n. The ORDER changed, so it is the commutative property.",
-        "fixEs": "Mira qué cambió. Los paréntesis se quedan en el mismo lugar, pero n × 4 se convirtió en 4 × n. Cambió el ORDEN, así que es la propiedad conmutativa.",
-        "x": "Having parentheses does not make a property associative. The associative property moves the parentheses, like 3 × (n × 4) = (3 × n) × 4. Here the factors inside traded places, which is the commutative property.",
-        "xEs": "Tener paréntesis no hace que una propiedad sea asociativa. La propiedad asociativa mueve los paréntesis, como 3 × (n × 4) = (3 × n) × 4. Aquí los factores de adentro cambiaron de lugar, lo que es la propiedad conmutativa.",
+        "e": 1,
+        "fix": "6 has no n, so it is not a like term with 4n. Combine 4n + 2n = 6n and keep the 6: 6n + 6.",
+        "fixEs": "6 no tiene n, así que no es semejante a 4n. Combina 4n + 2n = 6n y conserva el 6: 6n + 6.",
+        "x": "Test n = 2: 4 × 2 + 6 + 2 × 2 = 18, and 6 × 2 + 6 = 18, but 12 × 2 = 24.",
+        "xEs": "Prueba n = 2: 4 × 2 + 6 + 2 × 2 = 18, y 6 × 2 + 6 = 18, pero 12 × 2 = 24.",
         "h": [
-          "Compare the two sides. What is different?",
-          "Did the parentheses move, or did two numbers switch places?",
-          "Look at the part inside the parentheses on each side."
+          "Like terms need the same variable part.",
+          "Does 6 have an n?"
         ],
         "hEs": [
-          "Compara los dos lados. ¿Qué es diferente?",
-          "¿Se movieron los paréntesis o dos números cambiaron de lugar?",
-          "Mira la parte dentro de los paréntesis en cada lado."
+          "Los términos semejantes necesitan la misma parte variable.",
+          "¿El 6 tiene n?"
         ]
       },
       {
         "k": "err",
-        "t": "Mo wants a simpler way to write n + n + n + 4. Tap the step where his work goes wrong.",
-        "tEs": "Mo quiere una forma más simple de escribir n + n + n + 4. Toca el paso donde su trabajo falla.",
+        "t": "Lee substitutes x = 3 into 2(x + 4). Tap the step where his work goes wrong.",
+        "tEs": "Lee sustituye x = 3 en 2(x + 4). Toca el paso donde su trabajo falla.",
         "s": [
           {
             "l": "Problem",
             "lEs": "Problema",
-            "w": "Write n + n + n + 4 in a simpler way.",
-            "wEs": "Escribe n + n + n + 4 de una forma más simple."
+            "w": "Evaluate 2(x + 4) when x = 3.",
+            "wEs": "Evalúa 2(x + 4) cuando x = 3."
           },
           {
             "l": "Step 1",
             "lEs": "Paso 1",
-            "w": "I count three n's being added.",
-            "wEs": "Cuento tres n que se están sumando."
+            "w": "Replace x with 3: 2(3 + 4).",
+            "wEs": "Reemplaza x por 3: 2(3 + 4)."
           },
           {
             "l": "Step 2",
             "lEs": "Paso 2",
-            "w": "Three n's added together is n³.",
-            "wEs": "Tres n sumadas es n³."
+            "w": "2 × 3 + 4 = 6 + 4.",
+            "wEs": "2 × 3 + 4 = 6 + 4."
           },
           {
             "l": "Step 3",
             "lEs": "Paso 3",
-            "w": "So the expression is n³ + 4.",
-            "wEs": "Entonces la expresión es n³ + 4."
+            "w": "The value is 10.",
+            "wEs": "El valor es 10."
           }
         ],
         "e": 2,
-        "fix": "Repeated addition is multiplication: n + n + n = 3 × n = 3n. The simpler expression is 3n + 4.",
-        "fixEs": "La suma repetida es multiplicación: n + n + n = 3 × n = 3n. La expresión más simple es 3n + 4.",
-        "x": "An exponent means repeated multiplication, not repeated addition. Test n = 2: 2 + 2 + 2 + 4 = 10 and 3(2) + 4 = 10, but 2³ + 4 = 12.",
-        "xEs": "Un exponente significa multiplicación repetida, no suma repetida. Prueba n = 2: 2 + 2 + 2 + 4 = 10 y 3(2) + 4 = 10, pero 2³ + 4 = 12.",
+        "fix": "The 2 multiplies the whole sum: 2(3 + 4) = 2 × 7 = 14.",
+        "fixEs": "El 2 multiplica toda la suma: 2(3 + 4) = 2 × 7 = 14.",
+        "x": "Distributing gives the same value: 2x + 8 = 6 + 8 = 14.",
+        "xEs": "Al distribuir se obtiene lo mismo: 2x + 8 = 6 + 8 = 14.",
         "h": [
-          "Test n = 2 in the original expression.",
-          "Does an exponent mean adding the same number again and again?",
-          "Adding the same amount several times can be written another way."
+          "Parentheses mean the 2 multiplies everything inside.",
+          "Find 3 + 4 first."
         ],
         "hEs": [
-          "Prueba n = 2 en la expresión original.",
-          "¿Un exponente significa sumar el mismo número una y otra vez?",
-          "Sumar varias veces la misma cantidad se puede escribir de otra forma."
+          "Los paréntesis indican que el 2 multiplica todo lo de adentro.",
+          "Halla primero 3 + 4."
         ]
       },
       {
         "k": "mc",
-        "q": "Ana says 7 × 1 = 7 shows the identity property. Ben says 7 × 0 = 0 shows the identity property too, because zero is special. Who is right?",
-        "qEs": "Ana dice que 7 × 1 = 7 muestra la propiedad de identidad. Ben dice que 7 × 0 = 0 también muestra la propiedad de identidad, porque el cero es especial. ¿Quién tiene razón?",
+        "q": "Which pair of expressions is NOT equivalent?",
+        "qEs": "¿Qué par de expresiones NO es equivalente?",
         "c": [
-          "Only Ben: multiplying by 0 is the identity.",
-          "Both are right: any property that uses 0 or 1 is an identity property.",
-          "Only Ana: multiplying by 1 keeps the number the same.",
-          "Neither, because the identity property is only for adding."
+          "3x + 2x and 5x",
+          "4(x + 1) + x and 5x + 1",
+          "x + x + x and 3x",
+          "2(x + 4) and 2x + 8"
         ],
         "cEs": [
-          "Solo Ben: multiplicar por 0 es la identidad.",
-          "Los dos tienen razón: cualquier propiedad que usa 0 o 1 es una propiedad de identidad.",
-          "Solo Ana: multiplicar por 1 deja el número igual.",
-          "Ninguno, porque la propiedad de identidad es solo para sumar."
+          "3x + 2x y 5x",
+          "4(x + 1) + x y 5x + 1",
+          "x + x + x y 3x",
+          "2(x + 4) y 2x + 8"
         ],
-        "a": 2,
+        "a": 1,
         "f": [
-          "The identity property keeps the number unchanged. Did 7 stay 7 after multiplying by 0?",
-          "Using 0 or 1 is not the test. Ask whether the value stayed the same: 7 × 1 is still 7, but 7 × 0 is 0.",
+          "3x + 2x = 5x, so these match.",
           "",
-          "There is an identity for addition (adding 0) and one for multiplication (multiplying by 1)."
+          "x + x + x = 3x, so these match.",
+          "2(x + 4) = 2x + 8, so these match."
         ],
         "fEs": [
-          "La propiedad de identidad deja el número sin cambio. ¿El 7 se quedó en 7 después de multiplicar por 0?",
-          "Usar 0 o 1 no es la prueba. Pregúntate si el valor se quedó igual: 7 × 1 sigue siendo 7, pero 7 × 0 es 0.",
+          "3x + 2x = 5x, así que coinciden.",
           "",
-          "Hay una identidad para la suma (sumar 0) y una para la multiplicación (multiplicar por 1)."
+          "x + x + x = 3x, así que coinciden.",
+          "2(x + 4) = 2x + 8, así que coinciden."
         ],
-        "tag": [
-          "property-misidentified",
-          "property-misidentified",
-          null,
-          "property-misidentified"
-        ],
-        "x": "The identity property keeps a number the same: n + 0 = n and n × 1 = n. Multiplying by 0 changes 7 into 0, so it is a different fact, not the identity property.",
-        "xEs": "La propiedad de identidad deja un número igual: n + 0 = n y n × 1 = n. Multiplicar por 0 cambia el 7 en 0, así que es otro hecho, no la propiedad de identidad.",
+        "x": "4(x + 1) + x = 5x + 4, not 5x + 1. At x = 1: 4(2) + 1 = 9, but 5 + 1 = 6.",
+        "xEs": "4(x + 1) + x = 5x + 4, no 5x + 1. Con x = 1: 4(2) + 1 = 9, pero 5 + 1 = 6.",
         "h": [
-          "Identity means the number keeps its own value.",
-          "What does 7 turn into when you multiply by 1? By 0?",
-          "Which one leaves 7 unchanged?"
+          "Simplify each left expression, or substitute x = 1 into both sides.",
+          "If the two values are different, the pair is not equivalent."
         ],
         "hEs": [
-          "Identidad significa que el número conserva su propio valor.",
-          "¿En qué se convierte el 7 al multiplicar por 1? ¿Y por 0?",
-          "¿Cuál deja el 7 sin cambio?"
+          "Simplifica cada expresión de la izquierda o sustituye x = 1 en ambos lados.",
+          "Si los dos valores son distintos, el par no es equivalente."
         ]
       }
     ],
     "boss": [
       {
         "k": "mc",
-        "q": "Which property is shown by 3 × (n × 5) = (3 × n) × 5?",
-        "qEs": "¿Qué propiedad muestra 3 × (n × 5) = (3 × n) × 5?",
+        "q": "Which expression is equivalent to 6(n + 2) − 2n?",
+        "qEs": "¿Qué expresión es equivalente a 6(n + 2) − 2n?",
         "c": [
-          "Commutative property of multiplication",
-          "Identity property of multiplication",
-          "Associative property of multiplication"
+          "8n + 12",
+          "4n + 10",
+          "4n + 12",
+          "4n + 2"
         ],
         "cEs": [
-          "Propiedad conmutativa de la multiplicación",
-          "Propiedad de identidad de la multiplicación",
-          "Propiedad asociativa de la multiplicación"
+          "8n + 12",
+          "4n + 10",
+          "4n + 12",
+          "4n + 2"
         ],
         "a": 2,
         "f": [
-          "The factors stay in the order 3, n, 5. Only the parentheses moved.",
-          "There is no 1 being multiplied here.",
-          ""
+          "Subtract 2n, do not add it: 6n − 2n = 4n.",
+          "The constant is 6 × 2 = 12, not 12 − 2.",
+          "",
+          "Distribute 6 to the 2 as well: 6 × 2 = 12."
         ],
         "fEs": [
-          "Los factores se quedan en el orden 3, n, 5. Solo se movieron los paréntesis.",
-          "Aquí no se está multiplicando por 1.",
-          ""
+          "Resta 2n, no la sumes: 6n − 2n = 4n.",
+          "La constante es 6 × 2 = 12, no 12 − 2.",
+          "",
+          "Distribuye el 6 al 2 también: 6 × 2 = 12."
         ],
-        "tag": [
-          "property-order-vs-grouping",
-          "property-misidentified",
-          null
-        ],
-        "x": "The order of the factors is 3, n, 5 on both sides, but the parentheses moved from n × 5 to 3 × n. Changing the grouping is the associative property.",
-        "xEs": "El orden de los factores es 3, n, 5 en los dos lados, pero los paréntesis pasaron de n × 5 a 3 × n. Cambiar la agrupación es la propiedad asociativa.",
+        "x": "6(n + 2) − 2n = 6n + 12 − 2n = 4n + 12.",
+        "xEs": "6(n + 2) − 2n = 6n + 12 − 2n = 4n + 12.",
         "h": [
-          "Compare the order of the factors on each side.",
-          "Did the order change, or did the parentheses move?",
-          "Pick the property named for grouping."
+          "Distribute first.",
+          "Only the n-terms combine."
         ],
         "hEs": [
-          "Compara el orden de los factores en cada lado.",
-          "¿Cambió el orden o se movieron los paréntesis?",
-          "Elige la propiedad que se nombra por la agrupación."
+          "Primero distribuye.",
+          "Solo se combinan los términos con n."
         ]
       },
       {
         "k": "num",
-        "q": "Use properties to regroup 5 × 37 × 20 so the mental math is easy. What is the product?",
-        "qEs": "Usa propiedades para reagrupar 5 × 37 × 20 y que el cálculo mental sea fácil. ¿Cuál es el producto?",
-        "a": "3700",
+        "q": "A gym charges 5(m + 3) + 2m dollars for m months. Simplify, then substitute m = 4. What is the cost?",
+        "qEs": "Un gimnasio cobra 5(m + 3) + 2m dólares por m meses. Simplifica y luego sustituye m = 4. ¿Cuál es el costo?",
+        "a": "43",
+        "unit": "dollars",
+        "unitEs": "dólares",
         "fw": [
           {
-            "v": "370",
-            "f": "370 is 37 × 10. Check what 5 × 20 makes before you multiply by 37.",
-            "fEs": "370 es 37 × 10. Revisa cuánto es 5 × 20 antes de multiplicar por 37."
+            "v": "31",
+            "f": "Distribute the 5 to the 3 too: 5(m + 3) = 5m + 15.",
+            "fEs": "Distribute the 5 to the 3 too: 5(m + 3) = 5m + 15."
           },
           {
-            "v": "62",
-            "f": "62 adds the three numbers. This is a product, so multiply.",
-            "fEs": "62 suma los tres números. Esto es un producto, así que multiplica."
+            "v": "35",
+            "f": "Add the 2m too: 5m + 2m = 7m.",
+            "fEs": "Add the 2m too: 5m + 2m = 7m."
           }
         ],
-        "x": "Reorder and regroup: (5 × 20) × 37. Since 5 × 20 = 100, the product is 100 × 37 = 3,700.",
-        "xEs": "Reordena y reagrupa: (5 × 20) × 37. Como 5 × 20 = 100, el producto es 100 × 37 = 3,700.",
+        "x": "5(m + 3) + 2m = 5m + 15 + 2m = 7m + 15. For m = 4: 7 × 4 + 15 = 28 + 15 = 43 dollars.",
+        "xEs": "5(m + 3) + 2m = 5m + 15 + 2m = 7m + 15. Para m = 4: 7 × 4 + 15 = 28 + 15 = 43 dólares.",
         "h": [
-          "Multiplication can be reordered and regrouped.",
-          "Look for two factors that make a round number.",
-          "Multiply that pair first, then multiply by the last factor."
+          "Distribute the 5 to m and to 3.",
+          "Combine 5m and 2m, then substitute 4."
         ],
         "hEs": [
-          "La multiplicación se puede reordenar y reagrupar.",
-          "Busca dos factores que formen un número redondo.",
-          "Multiplica primero esa pareja y luego multiplica por el último factor."
+          "Distribuye el 5 a m y a 3.",
+          "Combina 5m y 2m y luego sustituye 4."
         ]
       },
       {
@@ -806,129 +767,703 @@
       {
         "k": "mc",
         "q": "Which statement is FALSE?",
-        "qEs": "¿Qué enunciado es FALSO?",
+        "qEs": "¿Qué afirmación es FALSA?",
         "c": [
-          "n + 9 = 9 + n for every n",
-          "n ÷ 4 = 4 ÷ n for every n",
-          "n × 8 = 8 × n for every n",
-          "(n + 2) + 6 = n + (2 + 6) for every n"
+          "2x + 3 + x = 3x + 3",
+          "3(x + 2) = 3x + 6",
+          "4x + 2x = 6x",
+          "5(x + 1) = 5x + 1"
         ],
         "cEs": [
-          "n + 9 = 9 + n para todo n",
-          "n ÷ 4 = 4 ÷ n para todo n",
-          "n × 8 = 8 × n para todo n",
-          "(n + 2) + 6 = n + (2 + 6) para todo n"
+          "2x + 3 + x = 3x + 3",
+          "3(x + 2) = 3x + 6",
+          "4x + 2x = 6x",
+          "5(x + 1) = 5x + 1"
         ],
-        "a": 1,
+        "a": 3,
         "f": [
-          "This one is true: addition can be reordered.",
-          "",
-          "This one is true: multiplication can be reordered.",
-          "This one is true: addition can be regrouped."
+          "This is true: 2x + x = 3x and the 3 stays.",
+          "This is true: 3 × x + 3 × 2 = 3x + 6.",
+          "This is true: 4x and 2x are like terms.",
+          ""
         ],
         "fEs": [
-          "Esta es verdadera: la suma se puede reordenar.",
-          "",
-          "Esta es verdadera: la multiplicación se puede reordenar.",
-          "Esta es verdadera: la suma se puede reagrupar."
+          "Es verdadera: 2x + x = 3x y el 3 se queda.",
+          "Es verdadera: 3 × x + 3 × 2 = 3x + 6.",
+          "Es verdadera: 4x y 2x son términos semejantes.",
+          ""
         ],
-        "tag": [
-          "read-question-missed-key-word",
-          null,
-          "read-question-missed-key-word",
-          "read-question-missed-key-word"
-        ],
-        "x": "Division cannot be reordered. With n = 8, n ÷ 4 = 2 but 4 ÷ n = 1/2. The other three statements are the commutative and associative properties.",
-        "xEs": "La división no se puede reordenar. Con n = 8, n ÷ 4 = 2 pero 4 ÷ n = 1/2. Los otros tres enunciados son las propiedades conmutativa y asociativa.",
+        "x": "5(x + 1) = 5x + 5, not 5x + 1. Test x = 1: 5(2) = 10, but 5 + 1 = 6.",
+        "xEs": "5(x + 1) = 5x + 5, no 5x + 1. Prueba x = 1: 5(2) = 10, pero 5 + 1 = 6.",
         "h": [
-          "Test each statement with n = 8.",
-          "Which operations can be reordered?",
-          "Look for the statement that swaps a division."
+          "Substitute x = 1 into both sides of each statement.",
+          "A true statement gives the same value on both sides."
         ],
         "hEs": [
-          "Prueba cada enunciado con n = 8.",
-          "¿Qué operaciones se pueden reordenar?",
-          "Busca el enunciado que cambia de orden una división."
+          "Sustituye x = 1 en los dos lados de cada afirmación.",
+          "Una afirmación verdadera da el mismo valor en los dos lados."
         ]
       },
       {
         "k": "num",
-        "q": "Evaluate 1 × n + 0 + n × 1 when n = 12.",
-        "qEs": "Evalúa 1 × n + 0 + n × 1 cuando n = 12.",
-        "a": "24",
+        "q": "Evaluate 3(n + 4) − n when n = 12.",
+        "qEs": "Evalúa 3(n + 4) − n cuando n = 12.",
+        "a": "36",
         "fw": [
           {
-            "v": "12",
-            "f": "12 counts only one of the two n terms. There are two of them.",
-            "fEs": "12 cuenta solo uno de los dos términos con n. Hay dos."
+            "v": "28",
+            "f": "28 multiplies only the n by 3. The 3 multiplies the 4 too: 3(n + 4) = 3n + 12.",
+            "fEs": "28 multiplica solo la n por 3. El 3 también multiplica al 4: 3(n + 4) = 3n + 12."
           },
           {
-            "v": "25",
-            "f": "25 treats one of the 1s as a separate 1 to add. Multiplying by 1 does not change n.",
-            "fEs": "25 trata uno de los 1 como un 1 aparte para sumar. Multiplicar por 1 no cambia n."
+            "v": "48",
+            "f": "48 is 3(12 + 4). Subtract the n at the end.",
+            "fEs": "48 es 3(12 + 4). Resta la n al final."
           }
         ],
-        "x": "Multiplying by 1 and adding 0 keep the value (identity property), so the expression is n + n. For n = 12 that is 12 + 12 = 24.",
-        "xEs": "Multiplicar por 1 y sumar 0 conservan el valor (propiedad de identidad), así que la expresión es n + n. Para n = 12 eso es 12 + 12 = 24.",
+        "x": "3(12 + 4) − 12 = 48 − 12 = 36. Simplifying first gives 2n + 12 = 24 + 12 = 36.",
+        "xEs": "3(12 + 4) − 12 = 48 − 12 = 36. Si simplificas primero obtienes 2n + 12 = 24 + 12 = 36.",
         "h": [
-          "What does multiplying by 1 do to a number?",
-          "What does adding 0 do?",
-          "Rewrite the expression without the 1s and the 0, then substitute 12."
+          "Replace each n with 12.",
+          "Work inside the parentheses, multiply by 3, then subtract.",
+          "Or simplify first: 3n + 12 − n."
         ],
         "hEs": [
-          "¿Qué le hace a un número multiplicarlo por 1?",
-          "¿Qué hace sumar 0?",
-          "Reescribe la expresión sin los 1 y el 0 y luego sustituye 12."
+          "Reemplaza cada n por 12.",
+          "Resuelve dentro del paréntesis, multiplica por 3 y luego resta.",
+          "O simplifica primero: 3n + 12 − n."
         ]
       },
       {
         "k": "wr",
-        "p": "Create your own expression with a variable and at least three terms. Rewrite it two different ways and name the property you used each time. Then give one example of a swap that would NOT work, using division.",
-        "pEs": "Crea tu propia expresión con una variable y al menos tres términos. Reescríbela de dos maneras diferentes y nombra la propiedad que usaste cada vez. Luego da un ejemplo de un cambio de orden que NO funcionaría, usando la división.",
-        "fr": "My expression is ___. Using the ___ property, I rewrote it as ___. Using the ___ property, I rewrote it as ___. A swap that does not work is ___ because ___.",
-        "frEs": "Mi expresión es ___. Con la propiedad ___, la reescribí como ___. Con la propiedad ___, la reescribí como ___. Un cambio de orden que no funciona es ___ porque ___.",
+        "p": "Create your own expression that needs the Distributive Property and combining like terms, like 2(x + 5) + 3x. Simplify it. Then substitute the same value for the variable into both expressions to show they are equivalent.",
+        "pEs": "Crea tu propia expresión que necesite la propiedad distributiva y combinar términos semejantes, como 2(x + 5) + 3x. Simplifícala. Luego sustituye la variable por el mismo valor en las dos expresiones para mostrar que son equivalentes.",
+        "fr": "My expression is ___. When I distribute, I get ___. When I combine like terms, I get ___. When I substitute ___, both expressions equal ___.",
+        "frEs": "Mi expresión es ___. Cuando distribuyo, obtengo ___. Cuando combino términos semejantes, obtengo ___. Cuando sustituyo ___, las dos expresiones dan ___.",
         "min": 80,
         "kw": [
-          "commutative",
-          "associative",
-          "identity",
+          "distribute",
+          "like terms",
+          "substitute",
           "equivalent",
-          "property"
+          "coefficient"
         ],
         "kwEs": [
-          "conmutativa",
-          "asociativa",
-          "identidad",
+          "distribuir",
+          "términos semejantes",
+          "sustituir",
           "equivalente",
-          "propiedad"
+          "coeficiente"
         ],
         "rubric": [
-          "I wrote an expression with a variable and at least three terms.",
-          "I rewrote it two ways and named a property each time.",
-          "I checked that my rewrites have the same value by testing a number.",
-          "I gave a division example that cannot be swapped."
+          "I wrote an expression with parentheses and a like term outside them.",
+          "I distributed to every term inside the parentheses.",
+          "I combined only like terms.",
+          "I substituted a value into both expressions and got the same result."
         ],
         "rubricEs": [
-          "Escribí una expresión con una variable y al menos tres términos.",
-          "La reescribí de dos maneras y nombré una propiedad cada vez.",
-          "Comprobé que mis reescrituras tienen el mismo valor probando un número.",
-          "Di un ejemplo de división que no se puede cambiar de orden."
+          "Escribí una expresión con paréntesis y un término semejante afuera.",
+          "Distribuí a cada término dentro del paréntesis.",
+          "Combiné solo términos semejantes.",
+          "Sustituí un valor en las dos expresiones y obtuve el mismo resultado."
         ],
-        "x": "My expression is 6 + n + 9. Using the commutative property, I rewrote it as n + 6 + 9. Using the associative property, I grouped it as n + (6 + 9) = n + 15. Testing n = 4: 6 + 4 + 9 = 19 and 4 + 15 = 19. A swap that does not work is n ÷ 10 and 10 ÷ n: for n = 5, 5 ÷ 10 = 1/2 but 10 ÷ 5 = 2.",
-        "xEs": "Mi expresión es 6 + n + 9. Con la propiedad conmutativa, la reescribí como n + 6 + 9. Con la propiedad asociativa, la agrupé como n + (6 + 9) = n + 15. Probando n = 4: 6 + 4 + 9 = 19 y 4 + 15 = 19. Un cambio de orden que no funciona es n ÷ 10 y 10 ÷ n: para n = 5, 5 ÷ 10 = 1/2 pero 10 ÷ 5 = 2.",
+        "x": "My expression is 4(n + 3) + 2n. When I distribute, I get 4n + 12 + 2n. When I combine like terms, I get 6n + 12. When I substitute n = 5, 4(8) + 10 = 42 and 6(5) + 12 = 42.",
+        "xEs": "Mi expresión es 4(n + 3) + 2n. Cuando distribuyo, obtengo 4n + 12 + 2n. Cuando combino términos semejantes, obtengo 6n + 12. Cuando sustituyo n = 5, 4(8) + 10 = 42 y 6(5) + 12 = 42.",
         "h": [
-          "Choose a short expression with a letter and two plain numbers.",
-          "Move terms around for one rewrite, and move parentheses for the other.",
-          "Test your rewrites with a number, and test a subtraction both ways."
+          "Start with a number times a sum, then add a term with the same letter.",
+          "Multiply the outside number by each term inside.",
+          "Pick a small number for the letter and evaluate both forms."
         ],
         "hEs": [
-          "Elige una expresión corta con una letra y dos números solos.",
-          "Mueve los términos para una reescritura y mueve los paréntesis para la otra.",
-          "Prueba tus reescrituras con un número y prueba una resta en los dos sentidos."
+          "Empieza con un número por una suma y luego suma un término con la misma letra.",
+          "Multiplica el número de afuera por cada término de adentro.",
+          "Elige un número pequeño para la letra y evalúa las dos formas."
         ]
       }
     ]
   },
+  "tryIt": [
+    {
+      "k": "mc",
+      "q": "Which algebraic expression means “7 more than a number n”?",
+      "qEs": "¿Qué expresión algebraica significa “7 más que un número n”?",
+      "c": [
+        "n + 7",
+        "n − 7",
+        "7 ÷ n",
+        "7n"
+      ],
+      "cEs": [
+        "n + 7",
+        "n − 7",
+        "7 ÷ n",
+        "7n"
+      ],
+      "a": 0,
+      "f": [
+        "",
+        "“More than” means add, not subtract.",
+        "“More than” means add, not divide.",
+        "7n means 7 times n, not 7 more."
+      ],
+      "fEs": [
+        "",
+        "“Más que” significa sumar, no restar.",
+        "“Más que” significa sumar, no dividir.",
+        "7n significa 7 por n, no 7 más."
+      ],
+      "x": "“7 more than n” adds 7 to n: n + 7.",
+      "xEs": "“7 más que n” suma 7 a n: n + 7.",
+      "h": [
+        "“More than” tells you to add.",
+        "Write n first, then show what happens to it."
+      ],
+      "hEs": [
+        "“Más que” te dice que sumes.",
+        "Escribe n primero y luego muestra qué le pasa."
+      ]
+    },
+    {
+      "k": "num",
+      "q": "Substitute to evaluate 3x + 5 when x = 4.",
+      "qEs": "Sustituye para evaluar 3x + 5 cuando x = 4.",
+      "a": "17",
+      "fw": [
+        {
+          "v": "39",
+          "f": "3x means 3 times x, not the digits 3 and 4 side by side: 3 × 4 = 12, then add 5.",
+          "fEs": "3x means 3 times x, not the digits 3 and 4 side by side: 3 × 4 = 12, then add 5."
+        },
+        {
+          "v": "32",
+          "f": "Multiply before you add: 3 × 4 + 5 is 12 + 5, not 3 × (4 + 5).",
+          "fEs": "Multiply before you add: 3 × 4 + 5 is 12 + 5, not 3 × (4 + 5)."
+        }
+      ],
+      "x": "3 × 4 + 5 = 12 + 5 = 17.",
+      "xEs": "3 × 4 + 5 = 12 + 5 = 17.",
+      "h": [
+        "Replace x with 4. Remember 3x means 3 times x.",
+        "Multiply first, then add 5."
+      ],
+      "hEs": [
+        "Reemplaza x por 4. Recuerda que 3x significa 3 por x.",
+        "Multiplica primero y luego suma 5."
+      ]
+    },
+    {
+      "k": "mc",
+      "q": "Combine like terms: 5a + 3 + 2a",
+      "qEs": "Combina términos semejantes: 5a + 3 + 2a",
+      "c": [
+        "10a",
+        "7a + 3",
+        "5a + 5",
+        "7a + 3a"
+      ],
+      "cEs": [
+        "10a",
+        "7a + 3",
+        "5a + 5",
+        "7a + 3a"
+      ],
+      "a": 1,
+      "f": [
+        "3 has no variable, so it cannot join the a-terms.",
+        "",
+        "Only 5a and 2a are like terms; the 3 stays alone.",
+        "3 is a constant, not 3a."
+      ],
+      "fEs": [
+        "El 3 no tiene variable, así que no se une a los términos con a.",
+        "",
+        "Solo 5a y 2a son términos semejantes; el 3 queda solo.",
+        "3 es una constante, no 3a."
+      ],
+      "x": "5a + 2a = 7a, and the constant 3 stays: 7a + 3.",
+      "xEs": "5a + 2a = 7a, y la constante 3 se queda: 7a + 3.",
+      "h": [
+        "Find the terms that have a. Add their coefficients.",
+        "The constant 3 stays by itself."
+      ],
+      "hEs": [
+        "Busca los términos que tienen a. Suma sus coeficientes.",
+        "La constante 3 se queda sola."
+      ]
+    },
+    {
+      "k": "mc",
+      "q": "Which pair are like terms?",
+      "qEs": "¿Qué par son términos semejantes?",
+      "c": [
+        "5 and 5p",
+        "4x and 4y",
+        "3m and 9m",
+        "6k and 6"
+      ],
+      "cEs": [
+        "5 y 5p",
+        "4x y 4y",
+        "3m y 9m",
+        "6k y 6"
+      ],
+      "a": 2,
+      "f": [
+        "5 has no variable, so it does not match 5p.",
+        "Different variables (x and y) are not like terms.",
+        "",
+        "6 has no variable, so it does not match 6k."
+      ],
+      "fEs": [
+        "5 no tiene variable, así que no coincide con 5p.",
+        "Variables distintas (x e y) no son términos semejantes.",
+        "",
+        "6 no tiene variable, así que no coincide con 6k."
+      ],
+      "x": "3m and 9m both have the variable m, so they are like terms.",
+      "xEs": "3m y 9m tienen la variable m, así que son términos semejantes.",
+      "h": [
+        "Like terms have exactly the same variable part. The coefficients can be different.",
+        "Check the letter in each term, not the number."
+      ],
+      "hEs": [
+        "Los términos semejantes tienen exactamente la misma parte variable. Los coeficientes pueden ser distintos.",
+        "Revisa la letra de cada término, no el número."
+      ]
+    },
+    {
+      "k": "mc",
+      "q": "Use the Distributive Property to rewrite 6(x + 2).",
+      "qEs": "Usa la propiedad distributiva para reescribir 6(x + 2).",
+      "c": [
+        "8x",
+        "x + 12",
+        "6x + 2",
+        "6x + 12"
+      ],
+      "cEs": [
+        "8x",
+        "x + 12",
+        "6x + 2",
+        "6x + 12"
+      ],
+      "a": 3,
+      "f": [
+        "6x and 12 are not like terms, so they cannot be added.",
+        "Multiply 6 by x too: 6 × x = 6x.",
+        "Multiply 6 by BOTH terms: 6 × 2 = 12, not 2.",
+        ""
+      ],
+      "fEs": [
+        "6x y 12 no son términos semejantes, así que no se suman.",
+        "Multiplica 6 por x también: 6 × x = 6x.",
+        "Multiplica 6 por AMBOS términos: 6 × 2 = 12, no 2.",
+        ""
+      ],
+      "x": "6(x + 2) = 6 × x + 6 × 2 = 6x + 12.",
+      "xEs": "6(x + 2) = 6 × x + 6 × 2 = 6x + 12.",
+      "h": [
+        "Multiply the number outside by every term inside the parentheses.",
+        "Find 6 × x and 6 × 2, then write them as a sum."
+      ],
+      "hEs": [
+        "Multiplica el número de afuera por cada término dentro del paréntesis.",
+        "Halla 6 × x y 6 × 2 y escríbelos como una suma."
+      ]
+    },
+    {
+      "k": "num",
+      "q": "Substitute to evaluate 2(n + 6) when n = 3.",
+      "qEs": "Sustituye para evaluar 2(n + 6) cuando n = 3.",
+      "a": "18",
+      "fw": [
+        {
+          "v": "12",
+          "f": "The 2 multiplies the whole sum: 2(3 + 6) = 2 × 9, not 2 × 3 + 6.",
+          "fEs": "The 2 multiplies the whole sum: 2(3 + 6) = 2 × 9, not 2 × 3 + 6."
+        },
+        {
+          "v": "11",
+          "f": "The 2 outside the parentheses means multiply, not add.",
+          "fEs": "The 2 outside the parentheses means multiply, not add."
+        }
+      ],
+      "x": "2(3 + 6) = 2 × 9 = 18. Distributing gives the same value: 2n + 12 = 6 + 12 = 18.",
+      "xEs": "2(3 + 6) = 2 × 9 = 18. Al distribuir da lo mismo: 2n + 12 = 6 + 12 = 18.",
+      "h": [
+        "Replace n with 3, then work inside the parentheses first.",
+        "Add 3 + 6, then multiply the sum by 2."
+      ],
+      "hEs": [
+        "Reemplaza n por 3 y resuelve primero dentro del paréntesis.",
+        "Suma 3 + 6 y luego multiplica la suma por 2."
+      ]
+    }
+  ],
+  "onYourOwn": [
+    {
+      "k": "mc",
+      "q": "Simplify 4(y + 3) + 2y.",
+      "qEs": "Simplifica 4(y + 3) + 2y.",
+      "c": [
+        "6y + 12",
+        "6y + 3",
+        "4y + 14",
+        "18y"
+      ],
+      "cEs": [
+        "6y + 12",
+        "6y + 3",
+        "4y + 14",
+        "18y"
+      ],
+      "a": 0,
+      "f": [
+        "",
+        "Distribute 4 to the 3 as well: 4 × 3 = 12.",
+        "2y is a y-term, so it combines with 4y, not with 12.",
+        "6y and 12 are not like terms."
+      ],
+      "fEs": [
+        "",
+        "Distribuye el 4 al 3 también: 4 × 3 = 12.",
+        "2y es un término con y, así que se combina con 4y, no con 12.",
+        "6y y 12 no son términos semejantes."
+      ],
+      "x": "4(y + 3) + 2y = 4y + 12 + 2y = 6y + 12.",
+      "xEs": "4(y + 3) + 2y = 4y + 12 + 2y = 6y + 12.",
+      "h": [
+        "Distribute first, then combine the y-terms.",
+        "4y and 2y are like terms; 12 has no y."
+      ],
+      "hEs": [
+        "Primero distribuye y luego combina los términos con y.",
+        "4y y 2y son términos semejantes; 12 no tiene y."
+      ]
+    },
+    {
+      "k": "num",
+      "q": "Simplify 2(3k + 1) + k. Then substitute k = 4. What is the value?",
+      "qEs": "Simplifica 2(3k + 1) + k. Luego sustituye k = 4. ¿Cuál es el valor?",
+      "a": "30",
+      "fw": [
+        {
+          "v": "29",
+          "f": "Distribute the 2 to the 1 as well: 2(3k + 1) = 6k + 2.",
+          "fEs": "Distribute the 2 to the 1 as well: 2(3k + 1) = 6k + 2."
+        },
+        {
+          "v": "26",
+          "f": "Remember the + k at the end: 6k + k = 7k.",
+          "fEs": "Remember the + k at the end: 6k + k = 7k."
+        }
+      ],
+      "x": "2(3k + 1) + k = 6k + 2 + k = 7k + 2. When k = 4: 7 × 4 + 2 = 30.",
+      "xEs": "2(3k + 1) + k = 6k + 2 + k = 7k + 2. Cuando k = 4: 7 × 4 + 2 = 30.",
+      "h": [
+        "Distribute: 2 × 3k and 2 × 1.",
+        "Combine the k-terms, then substitute 4 for k."
+      ],
+      "hEs": [
+        "Distribuye: 2 × 3k y 2 × 1.",
+        "Combina los términos con k y luego sustituye k por 4."
+      ]
+    },
+    {
+      "k": "mc",
+      "q": "Simplify 3(m + 2) + 4m + 1.",
+      "qEs": "Simplifica 3(m + 2) + 4m + 1.",
+      "c": [
+        "14m",
+        "7m + 7",
+        "7m + 3",
+        "4m + 13"
+      ],
+      "cEs": [
+        "14m",
+        "7m + 7",
+        "7m + 3",
+        "4m + 13"
+      ],
+      "a": 1,
+      "f": [
+        "7m and 7 are not like terms, so they cannot be added.",
+        "",
+        "Distribute 3 to the 2 as well: 3 × 2 = 6, and 6 + 1 = 7.",
+        "3m and 4m are like terms; combine them to get 7m."
+      ],
+      "fEs": [
+        "7m y 7 no son términos semejantes, así que no se suman.",
+        "",
+        "Distribuye el 3 al 2 también: 3 × 2 = 6, y 6 + 1 = 7.",
+        "3m y 4m son términos semejantes; combínalos para obtener 7m."
+      ],
+      "x": "3(m + 2) + 4m + 1 = 3m + 6 + 4m + 1 = 7m + 7.",
+      "xEs": "3(m + 2) + 4m + 1 = 3m + 6 + 4m + 1 = 7m + 7.",
+      "h": [
+        "Distribute first.",
+        "Then combine the m-terms and combine the constants."
+      ],
+      "hEs": [
+        "Primero distribuye.",
+        "Luego combina los términos con m y combina las constantes."
+      ]
+    },
+    {
+      "k": "num",
+      "q": "Substitute m = 2 into 3(m + 2) + 4m + 1. What is the value?",
+      "qEs": "Sustituye m = 2 en 3(m + 2) + 4m + 1. ¿Cuál es el valor?",
+      "a": "21",
+      "fw": [
+        {
+          "v": "17",
+          "f": "The 3 multiplies the whole sum (2 + 2), not just the first 2.",
+          "fEs": "The 3 multiplies the whole sum (2 + 2), not just the first 2."
+        }
+      ],
+      "x": "3(2 + 2) + 4 × 2 + 1 = 12 + 8 + 1 = 21. The simplified form agrees: 7 × 2 + 7 = 21.",
+      "xEs": "3(2 + 2) + 4 × 2 + 1 = 12 + 8 + 1 = 21. La forma simplificada coincide: 7 × 2 + 7 = 21.",
+      "h": [
+        "Replace every m with 2.",
+        "Work inside the parentheses first, then multiply, then add."
+      ],
+      "hEs": [
+        "Reemplaza cada m por 2.",
+        "Resuelve primero dentro del paréntesis, luego multiplica y después suma."
+      ]
+    },
+    {
+      "k": "num",
+      "q": "Evaluate 5x − 2 when x = 4.",
+      "qEs": "Evalúa 5x − 2 cuando x = 4.",
+      "a": "18",
+      "fw": [
+        {
+          "v": "52",
+          "f": "5x means 5 times x, not the digits 5 and 4 side by side.",
+          "fEs": "5x means 5 times x, not the digits 5 and 4 side by side."
+        },
+        {
+          "v": "15",
+          "f": "Multiply first: 5 × 4 = 20, then subtract 2.",
+          "fEs": "Multiply first: 5 × 4 = 20, then subtract 2."
+        }
+      ],
+      "x": "5 × 4 − 2 = 20 − 2 = 18.",
+      "xEs": "5 × 4 − 2 = 20 − 2 = 18.",
+      "h": [
+        "5x means 5 times x.",
+        "Multiply before you subtract."
+      ],
+      "hEs": [
+        "5x significa 5 por x.",
+        "Multiplica antes de restar."
+      ]
+    }
+  ],
+  "showWhatYouKnow": [
+    {
+      "k": "mc",
+      "q": "Simplify 2(4x + 3) + x. Then find its value when x = 2.",
+      "qEs": "Simplifica 2(4x + 3) + x. Luego halla su valor cuando x = 2.",
+      "c": [
+        "8x + 6; 22",
+        "9x + 6; 15",
+        "9x + 6; 24",
+        "9x + 3; 21"
+      ],
+      "cEs": [
+        "8x + 6; 22",
+        "9x + 6; 15",
+        "9x + 6; 24",
+        "9x + 3; 21"
+      ],
+      "a": 2,
+      "f": [
+        "Combine 8x with the + x: 8x + x = 9x.",
+        "Substitute carefully: 9 × 2 + 6 = 24.",
+        "",
+        "Distribute 2 to the 3 as well: 2 × 3 = 6."
+      ],
+      "fEs": [
+        "Combina 8x con el + x: 8x + x = 9x.",
+        "Sustituye con cuidado: 9 × 2 + 6 = 24.",
+        "",
+        "Distribuye el 2 al 3 también: 2 × 3 = 6."
+      ],
+      "x": "2(4x + 3) + x = 8x + 6 + x = 9x + 6. When x = 2: 18 + 6 = 24.",
+      "xEs": "2(4x + 3) + x = 8x + 6 + x = 9x + 6. Cuando x = 2: 18 + 6 = 24.",
+      "h": [
+        "Distribute, combine like terms, then substitute 2 for x.",
+        "Then replace x with 2 in your simplified expression."
+      ],
+      "hEs": [
+        "Distribuye, combina términos semejantes y luego sustituye x por 2.",
+        "Luego reemplaza x por 2 en tu expresión simplificada."
+      ]
+    },
+    {
+      "k": "mc",
+      "q": "A shirt costs s dollars and a hat costs $4. Maria buys 3 shirts and 3 hats, so she pays 3(s + 4) dollars. Which expression is equivalent, and what does she pay when s = 10?",
+      "qEs": "Una camisa cuesta s dólares y una gorra cuesta $4. María compra 3 camisas y 3 gorras, así que paga 3(s + 4) dólares. ¿Qué expresión es equivalente y cuánto paga cuando s = 10?",
+      "c": [
+        "3s + 12; $34",
+        "s + 12; $22",
+        "3s + 4; $34",
+        "3s + 12; $42"
+      ],
+      "cEs": [
+        "3s + 12; $34",
+        "s + 12; $22",
+        "3s + 4; $34",
+        "3s + 12; $42"
+      ],
+      "a": 3,
+      "f": [
+        "Substitute again: 3 × 10 + 12 = 42.",
+        "She buys 3 shirts, so the shirts cost 3s.",
+        "She buys 3 hats, so the hats cost 3 × 4 = 12.",
+        ""
+      ],
+      "fEs": [
+        "Sustituye otra vez: 3 × 10 + 12 = 42.",
+        "Compra 3 camisas, así que las camisas cuestan 3s.",
+        "Compra 3 gorras, así que las gorras cuestan 3 × 4 = 12.",
+        ""
+      ],
+      "x": "3(s + 4) = 3s + 12. When s = 10: 30 + 12 = $42.",
+      "xEs": "3(s + 4) = 3s + 12. Cuando s = 10: 30 + 12 = $42.",
+      "h": [
+        "Distribute the 3 to s and to 4.",
+        "Then replace s with 10 and add."
+      ],
+      "hEs": [
+        "Distribuye el 3 a s y a 4.",
+        "Luego reemplaza s por 10 y suma."
+      ]
+    },
+    {
+      "k": "num",
+      "q": "Evaluate 2(x + 3) + x when x = 4.",
+      "qEs": "Evalúa 2(x + 3) + x cuando x = 4.",
+      "a": "18",
+      "fw": [
+        {
+          "v": "14",
+          "f": "Do not forget the + x at the end: add 4 more.",
+          "fEs": "Do not forget the + x at the end: add 4 more."
+        },
+        {
+          "v": "15",
+          "f": "The 2 multiplies the whole sum: 2(4 + 3) = 14, not 2 × 4 + 3.",
+          "fEs": "The 2 multiplies the whole sum: 2(4 + 3) = 14, not 2 × 4 + 3."
+        }
+      ],
+      "x": "2(4 + 3) + 4 = 14 + 4 = 18. Simplified, 3x + 6 gives 3 × 4 + 6 = 18 too.",
+      "xEs": "2(4 + 3) + 4 = 14 + 4 = 18. Simplificada, 3x + 6 también da 3 × 4 + 6 = 18.",
+      "h": [
+        "Substitute 4 for every x.",
+        "Work inside the parentheses first."
+      ],
+      "hEs": [
+        "Sustituye cada x por 4.",
+        "Resuelve primero dentro del paréntesis."
+      ]
+    }
+  ],
+  "stretch": [
+    {
+      "k": "mc",
+      "q": "Which expression is equivalent to 3(2x + 5) + 4(x + 1)?",
+      "qEs": "¿Qué expresión es equivalente a 3(2x + 5) + 4(x + 1)?",
+      "c": [
+        "10x + 19",
+        "10x + 6",
+        "6x + 20",
+        "9x + 19"
+      ],
+      "cEs": [
+        "10x + 19",
+        "10x + 6",
+        "6x + 20",
+        "9x + 19"
+      ],
+      "a": 0,
+      "f": [
+        "",
+        "Distribute to the constants too: 3 × 5 = 15 and 4 × 1 = 4.",
+        "Distribute 4 to x as well: 4(x + 1) = 4x + 4.",
+        "3 × 2x = 6x and 6x + 4x = 10x."
+      ],
+      "fEs": [
+        "",
+        "Distribuye a las constantes también: 3 × 5 = 15 y 4 × 1 = 4.",
+        "Distribuye el 4 a x también: 4(x + 1) = 4x + 4.",
+        "3 × 2x = 6x y 6x + 4x = 10x."
+      ],
+      "x": "6x + 15 + 4x + 4 = 10x + 19.",
+      "xEs": "6x + 15 + 4x + 4 = 10x + 19.",
+      "h": [
+        "Distribute each set of parentheses, then combine x-terms and constants.",
+        "Add the x-terms together and the constants together."
+      ],
+      "hEs": [
+        "Distribuye cada paréntesis y luego combina los términos con x y las constantes.",
+        "Suma los términos con x entre sí y las constantes entre sí."
+      ]
+    },
+    {
+      "k": "num",
+      "q": "Substitute to evaluate 4(a + 2) − a when a = 6.",
+      "qEs": "Sustituye para evaluar 4(a + 2) − a cuando a = 6.",
+      "a": "26",
+      "fw": [
+        {
+          "v": "20",
+          "f": "Distribute 4 to the 2 too: 4(a + 2) = 4a + 8.",
+          "fEs": "Distribute 4 to the 2 too: 4(a + 2) = 4a + 8."
+        },
+        {
+          "v": "32",
+          "f": "Do not forget to subtract a at the end: 32 − 6.",
+          "fEs": "Do not forget to subtract a at the end: 32 − 6."
+        }
+      ],
+      "x": "4(6 + 2) − 6 = 32 − 6 = 26. Check: 3 × 6 + 8 = 26.",
+      "xEs": "4(6 + 2) − 6 = 32 − 6 = 26. Comprobación: 3 × 6 + 8 = 26.",
+      "h": [
+        "Work inside the parentheses first: 6 + 2.",
+        "Or simplify first: 4a + 8 − a = 3a + 8."
+      ],
+      "hEs": [
+        "Resuelve primero dentro del paréntesis: 6 + 2.",
+        "O simplifica primero: 4a + 8 − a = 3a + 8."
+      ]
+    },
+    {
+      "k": "num",
+      "q": "Lena says 2(3x + 4) + x is equivalent to 7x + 8. Substitute x = 5 into either expression. What value do both give?",
+      "qEs": "Lena dice que 2(3x + 4) + x es equivalente a 7x + 8. Sustituye x = 5 en cualquiera de las dos. ¿Qué valor dan ambas?",
+      "a": "43",
+      "fw": [
+        {
+          "v": "24",
+          "f": "Multiply 2 by the whole sum 19, then add 5.",
+          "fEs": "Multiply 2 by the whole sum 19, then add 5."
+        }
+      ],
+      "x": "2(15 + 4) + 5 = 38 + 5 = 43 and 7 × 5 + 8 = 43, so Lena is right.",
+      "xEs": "2(15 + 4) + 5 = 38 + 5 = 43 y 7 × 5 + 8 = 43, así que Lena tiene razón.",
+      "h": [
+        "2(3 × 5 + 4) + 5 = 2(19) + 5.",
+        "7 × 5 + 8 should give the same number."
+      ],
+      "hEs": [
+        "2(3 × 5 + 4) + 5 = 2(19) + 5.",
+        "7 × 5 + 8 debería dar el mismo número."
+      ]
+    }
+  ],
   "mastery": [
     {
       "k": "mc",
@@ -1002,180 +1537,172 @@
   ],
   "glossary": [
     {
-      "t": "commutative property",
-      "tEs": "propiedad conmutativa",
-      "d": "You can change the order of numbers when adding or multiplying and get the same answer.",
-      "dEs": "Puedes cambiar el orden de los números al sumar o multiplicar y obtener la misma respuesta."
+      "t": "like terms",
+      "tEs": "términos semejantes",
+      "d": "Terms with exactly the same variable part, like 4n and 7n. You combine them by adding their coefficients.",
+      "dEs": "Términos con exactamente la misma parte variable, como 4n y 7n. Se combinan sumando sus coeficientes."
     },
     {
-      "t": "associative property",
-      "tEs": "propiedad asociativa",
-      "d": "You can change the grouping of numbers when adding or multiplying and get the same answer.",
-      "dEs": "Puedes cambiar la agrupación de los números al sumar o multiplicar y obtener la misma respuesta."
+      "t": "coefficient",
+      "tEs": "coeficiente",
+      "d": "The number in front of a variable, like the 3 in 3x.",
+      "dEs": "El número frente a una variable, como el 3 en 3x."
     },
     {
-      "t": "identity property",
-      "tEs": "propiedad de identidad",
-      "d": "Adding 0 or multiplying by 1 keeps the same value.",
-      "dEs": "Sumar 0 o multiplicar por 1 mantiene el mismo valor."
+      "t": "distributive property",
+      "tEs": "propiedad distributiva",
+      "d": "Multiply the number outside the parentheses by every term inside: a(b + c) = ab + ac.",
+      "dEs": "Multiplica el número de afuera del paréntesis por cada término de adentro: a(b + c) = ab + ac."
     },
     {
       "t": "equivalent expressions",
       "tEs": "expresiones equivalentes",
       "d": "Expressions that have the same value for every value of the variable.",
-      "dEs": "Expresiones que tienen el mismo valor para todo valor de la variable."
+      "dEs": "Expresiones que tienen el mismo valor para cualquier valor de la variable."
     },
     {
-      "t": "property",
-      "tEs": "propiedad",
-      "d": "A rule that is always true for the numbers it covers.",
-      "dEs": "Una regla que siempre es verdadera para los números que cubre."
+      "t": "evaluate",
+      "tEs": "evaluar",
+      "d": "Substitute a number for the variable and do the operations to find the value.",
+      "dEs": "Sustituir la variable por un número y hacer las operaciones para hallar el valor."
     }
   ],
   "bench": {
     "lab": "factor-factory",
     "model": {
       "kind": "factors",
-      "mode": "regroup",
+      "mode": "gcf",
       "values": [
-        5,
-        12,
-        8,
-        1
+        18,
+        20
       ]
     },
     "explore": {
-      "q": "The Corner Kitchen needs the product 4 × 17 × 25. Set the first factor, second factor and third factor to match. Then set the pair to group so the grouped pair is a friendly 100.",
-      "qEs": "La Cocina de la Esquina necesita el producto 4 × 17 × 25. Ajusta el primer factor, el segundo factor y el tercer factor para que coincidan. Luego ajusta el par que se agrupa para que el par agrupado sea un 100 fácil.",
+      "q": "The Corner Kitchen has 18 muffins and some cookies. To write the total as 6(3 + ?) with the Distributive Property, the greatest common factor must be 6. The first number is 18. Change ONLY the second number until the greatest common factor is 6.",
+      "qEs": "La Cocina de la Esquina tiene 18 panquecitos y algunas galletas. Para escribir el total como 6(3 + ?) con la propiedad distributiva, el máximo común divisor debe ser 6. El primer número es 18. Cambia SOLO el segundo número hasta que el máximo común divisor sea 6.",
       "goal": {
-        "match": {
-          "0": 4,
-          "1": 17,
-          "2": 25,
-          "3": 2
-        }
+        "target": 6,
+        "free": 1
       },
-      "miss": "Look for two of the factors 4, 17 and 25 that multiply to 100. They do not have to sit side by side, because you can reorder the factors first.",
-      "missEs": "Busca dos de los factores 4, 17 y 25 que se multipliquen para dar 100. No tienen que estar juntos, porque puedes reordenar los factores primero.",
-      "x": "The factors 4 and 25 multiply to 100, and they are the first and third factors, so the pair to group is 2. The model reorders to 4 × 25 × 17 (Commutative Property) and then groups (4 × 25) × 17 = 100 × 17 = 1,700 (Associative Property). The value is 1,700 on every line, so reordering and regrouping did not change it.",
-      "xEs": "Los factores 4 y 25 se multiplican para dar 100, y son el primer y el tercer factor, así que el par que se agrupa es 2. El modelo reordena a 4 × 25 × 17 (propiedad conmutativa) y luego agrupa (4 × 25) × 17 = 100 × 17 = 1,700 (propiedad asociativa). El valor es 1,700 en cada línea, así que reordenar y reagrupar no lo cambió.",
+      "miss": "The greatest common factor is the largest number that divides both numbers. Try a second number that 6 divides but 9 does not.",
+      "missEs": "El máximo común divisor es el número más grande que divide a los dos números. Prueba un segundo número que 6 divida pero 9 no.",
+      "x": "24 works: GCF(18, 24) = 6, so 18 + 24 = 6(3 + 4). Distribute to check: 6 × 3 + 6 × 4 = 18 + 24 = 42. The numbers 6, 12 and 30 also give a greatest common factor of 6.",
+      "xEs": "24 funciona: MCD(18, 24) = 6, así que 18 + 24 = 6(3 + 4). Distribuye para comprobar: 6 × 3 + 6 × 4 = 18 + 24 = 42. Los números 6, 12 y 30 también dan un máximo común divisor de 6.",
       "h": [
-        "A friendly number is easy to multiply by, like 10 or 100.",
-        "Try the factors in pairs: the first and second, the first and third, then the second and third.",
-        "Multiply the two factors in each pair. Which pair gives 100? Then match it to the numbers on the pair to group control."
+        "The greatest common factor is the largest number that divides both numbers.",
+        "Try a multiple of 6 for the second number.",
+        "Check that 18 and your number share no factor bigger than 6."
       ],
       "hEs": [
-        "Un número fácil es sencillo de multiplicar, como 10 o 100.",
-        "Prueba los factores en pares: el primero y el segundo, el primero y el tercero, luego el segundo y el tercero.",
-        "Multiplica los dos factores de cada par. ¿Qué par da 100? Luego relaciónalo con los números del control del par que se agrupa."
+        "El máximo común divisor es el número más grande que divide a los dos números.",
+        "Prueba un múltiplo de 6 para el segundo número.",
+        "Comprueba que 18 y tu número no compartan un factor mayor que 6."
       ]
     },
     "investigate": {
-      "p": "Set the model to 2, 17 and 5. Rewrite the product 2 × 17 × 5 in two ways: one that changes only the ORDER and one that changes only the GROUPING. Predict whether the value changes, test each way in the model, and name the property you used each time.",
-      "pEs": "Ajusta el modelo a 2, 17 y 5. Reescribe el producto 2 × 17 × 5 de dos maneras: una que cambie solo el ORDEN y otra que cambie solo la AGRUPACIÓN. Predice si el valor cambia, prueba cada manera en el modelo y nombra la propiedad que usaste cada vez.",
-      "fr": "I predict the value ___ because ___. When I change the order, I get ___ = ___ (the ___ property). When I change the grouping, I get ___ = ___ (the ___ property).",
-      "frEs": "Predigo que el valor ___ porque ___. Cuando cambio el orden, obtengo ___ = ___ (la propiedad ___). Cuando cambio la agrupación, obtengo ___ = ___ (la propiedad ___).",
+      "p": "Use the Distributive Property in both directions. First expand 4(x + 6). Then factor 12 + 18 by pulling out the greatest common factor. Check the first by substituting x = 2, and check the second by distributing back.",
+      "pEs": "Usa la propiedad distributiva en las dos direcciones. Primero desarrolla 4(x + 6). Luego factoriza 12 + 18 sacando el máximo común divisor. Comprueba la primera sustituyendo x = 2 y comprueba la segunda distribuyendo de nuevo.",
+      "fr": "4(x + 6) = ___ + ___. When x = 2, both sides equal ___. The greatest common factor of 12 and 18 is ___, so 12 + 18 = ___(___ + ___). Distributing back gives ___.",
+      "frEs": "4(x + 6) = ___ + ___. Cuando x = 2, los dos lados dan ___. El máximo común divisor de 12 y 18 es ___, así que 12 + 18 = ___(___ + ___). Al distribuir de nuevo se obtiene ___.",
       "min": 80,
       "kw": [
-        "commutative property",
-        "associative property",
-        "equivalent expressions",
-        "grouping"
+        "distributive property",
+        "greatest common factor",
+        "expand",
+        "factor",
+        "substitute"
       ],
       "kwEs": [
-        "propiedad conmutativa",
-        "propiedad asociativa",
-        "expresiones equivalentes",
-        "agrupación"
+        "propiedad distributiva",
+        "máximo común divisor",
+        "desarrollar",
+        "factorizar",
+        "sustituir"
       ],
       "rubric": [
-        "I made a prediction before I evaluated.",
-        "I wrote one rewrite that changes only the order and one that changes only the grouping.",
-        "I named the commutative and associative properties correctly.",
-        "I explained why the expressions are equivalent."
+        "I multiplied the 4 by both terms inside the parentheses.",
+        "I substituted x = 2 to show both forms have the same value.",
+        "I factored out the greatest common factor and checked by distributing."
       ],
       "rubricEs": [
-        "Hice una predicción antes de evaluar.",
-        "Escribí una reescritura que cambia solo el orden y otra que cambia solo la agrupación.",
-        "Nombré correctamente las propiedades conmutativa y asociativa.",
-        "Expliqué por qué las expresiones son equivalentes."
+        "Multipliqué el 4 por los dos términos dentro del paréntesis.",
+        "Sustituí x = 2 para mostrar que las dos formas tienen el mismo valor.",
+        "Saqué el máximo común divisor y comprobé distribuyendo."
       ],
-      "x": "Prediction: the value stays 170. Order: 2 × 5 × 17 = 170 by the Commutative Property, and 2 × 5 = 10 is a friendly start (10 × 17 = 170). Grouping: (2 × 17) × 5 = 34 × 5 = 170 and 2 × (17 × 5) = 2 × 85 = 170, by the Associative Property. The expressions look different but are equivalent.",
-      "xEs": "Predicción: el valor sigue siendo 170. Orden: 2 × 5 × 17 = 170 por la propiedad conmutativa, y 2 × 5 = 10 es un buen comienzo (10 × 17 = 170). Agrupación: (2 × 17) × 5 = 34 × 5 = 170 y 2 × (17 × 5) = 2 × 85 = 170, por la propiedad asociativa. Las expresiones se ven diferentes pero son equivalentes.",
+      "x": "4(x + 6) = 4x + 24. When x = 2: 4(8) = 32 and 8 + 24 = 32. The greatest common factor of 12 and 18 is 6, so 12 + 18 = 6(2 + 3). Distributing back: 6 × 2 + 6 × 3 = 12 + 18 = 30.",
+      "xEs": "4(x + 6) = 4x + 24. Cuando x = 2: 4(8) = 32 y 8 + 24 = 32. El máximo común divisor de 12 y 18 es 6, así que 12 + 18 = 6(2 + 3). Al distribuir de nuevo: 6 × 2 + 6 × 3 = 12 + 18 = 30.",
       "h": [
-        "Order is which factor comes first. Grouping is which factors sit inside the parentheses.",
-        "Change only the grouping by choosing a pair that is already side by side. Change the order by choosing the first and third factors.",
-        "Evaluate inside the parentheses first, then compare the value on every line."
+        "Expanding means multiplying the outside number by each term inside.",
+        "Set the model to 12 and 18 to find the greatest common factor.",
+        "Divide 12 and 18 by that factor to fill the parentheses."
       ],
       "hEs": [
-        "El orden es qué factor va primero. La agrupación es qué factores quedan dentro de los paréntesis.",
-        "Cambia solo la agrupación eligiendo un par que ya está junto. Cambia el orden eligiendo el primer y el tercer factor.",
-        "Evalúa primero dentro de los paréntesis y luego compara el valor de cada línea."
+        "Desarrollar significa multiplicar el número de afuera por cada término de adentro.",
+        "Ajusta el modelo a 12 y 18 para hallar el máximo común divisor.",
+        "Divide 12 y 18 entre ese factor para llenar los paréntesis."
       ]
     },
     "stretch": {
-      "q": "A kitchen multiplies 5 × ___ × 8 and groups the first two factors. Change ONLY the second factor until the grouped pair is 100, a friendly number. Then the whole product is 100 × 8.",
-      "qEs": "Una cocina multiplica 5 × ___ × 8 y agrupa los dos primeros factores. Cambia SOLO el segundo factor hasta que el par agrupado sea 100, un número fácil. Entonces el producto completo es 100 × 8.",
+      "q": "The second number is 20. Change ONLY the first number until the greatest common factor is 5, so the sum can be written as 5(? + 4).",
+      "qEs": "El segundo número es 20. Cambia SOLO el primer número hasta que el máximo común divisor sea 5, para que la suma se pueda escribir como 5(? + 4).",
       "goal": {
-        "target": 100,
-        "free": 1
+        "target": 5,
+        "free": 0
       },
-      "miss": "The grouped pair is the first factor times the second factor. You know the first factor and the product you want, so work backward with the inverse operation.",
-      "missEs": "El par agrupado es el primer factor por el segundo factor. Conoces el primer factor y el producto que quieres, así que trabaja hacia atrás con la operación inversa.",
-      "x": "The grouped pair is 5 × the second factor. To make 100, divide: 100 ÷ 5 = 20, so the second factor is 20. Then (5 × 20) × 8 = 100 × 8 = 800. Check: 5 × 20 = 100.",
-      "xEs": "El par agrupado es 5 × el segundo factor. Para obtener 100, divide: 100 ÷ 5 = 20, así que el segundo factor es 20. Entonces (5 × 20) × 8 = 100 × 8 = 800. Comprobación: 5 × 20 = 100.",
+      "miss": "The first number must be a multiple of 5 but not a multiple of 10. Otherwise the greatest common factor is too small or too big.",
+      "missEs": "El primer número debe ser múltiplo de 5 pero no de 10. Si no, el máximo común divisor queda demasiado pequeño o demasiado grande.",
+      "x": "15 works: GCF(15, 20) = 5, so 15 + 20 = 5(3 + 4). Distribute to check: 5 × 3 + 5 × 4 = 15 + 20 = 35. The numbers 5, 25 and 35 also work.",
+      "xEs": "15 funciona: MCD(15, 20) = 5, así que 15 + 20 = 5(3 + 4). Distribuye para comprobar: 5 × 3 + 5 × 4 = 15 + 20 = 35. Los números 5, 25 y 35 también funcionan.",
       "h": [
-        "The grouped pair is the first factor times the second factor.",
-        "You know one factor of the pair and the product you want. Which operation finds the missing factor?",
-        "Divide the product you want by the factor you already know."
+        "5 must divide the first number.",
+        "If 10 divides it too, the greatest common factor becomes 10 or more.",
+        "Try an odd multiple of 5."
       ],
       "hEs": [
-        "El par agrupado es el primer factor por el segundo factor.",
-        "Conoces un factor del par y el producto que quieres. ¿Qué operación halla el factor que falta?",
-        "Divide el producto que quieres entre el factor que ya conoces."
+        "El 5 debe dividir al primer número.",
+        "Si el 10 también lo divide, el máximo común divisor llega a 10 o más.",
+        "Prueba un múltiplo impar de 5."
       ]
     },
     "create": {
-      "p": "Pick three whole numbers from 1 to 25 where two of them multiply to a friendly number like 10 or 100. Use the model to reorder and regroup them, and write all three lines. Name the property you used each time. Then write one product that shows the Identity Property.",
-      "pEs": "Elige tres números enteros del 1 al 25 en los que dos se multipliquen para dar un número fácil como 10 o 100. Usa el modelo para reordenarlos y reagruparlos, y escribe las tres líneas. Nombra la propiedad que usaste cada vez. Luego escribe un producto que muestre la propiedad de identidad.",
-      "fr": "My product is ___ × ___ × ___. I reorder it as ___ × ___ × ___. I group (___ × ___) × ___. The pair makes ___. This is the ___ property. The Identity Property: ___ × ___ = ___.",
-      "frEs": "Mi producto es ___ × ___ × ___. Lo reordeno como ___ × ___ × ___. Agrupo (___ × ___) × ___. El par da ___. Es la propiedad ___. La propiedad de identidad: ___ × ___ = ___.",
-      "min": 90,
+      "p": "Write an expression like 3(2x + 5) + x that needs the Distributive Property and combining like terms. Simplify it. Then substitute the same value for x into both forms to show they are equivalent.",
+      "pEs": "Escribe una expresión como 3(2x + 5) + x que necesite la propiedad distributiva y combinar términos semejantes. Simplifícala. Luego sustituye x por el mismo valor en las dos formas para mostrar que son equivalentes.",
+      "fr": "My expression is ___. Distributing gives ___. Combining like terms gives ___. When x = ___, both forms equal ___.",
+      "frEs": "Mi expresión es ___. Al distribuir obtengo ___. Al combinar términos semejantes obtengo ___. Cuando x = ___, las dos formas dan ___.",
+      "min": 80,
       "kw": [
-        "associative property",
-        "commutative property",
-        "identity property",
+        "distributive property",
+        "like terms",
+        "substitute",
         "equivalent expressions"
       ],
       "kwEs": [
-        "propiedad asociativa",
-        "propiedad conmutativa",
-        "propiedad de identidad",
+        "propiedad distributiva",
+        "términos semejantes",
+        "sustituir",
         "expresiones equivalentes"
       ],
       "rubric": [
-        "I wrote a product of three whole numbers.",
-        "I regrouped it so one pair makes a friendly number and I named the Associative Property.",
-        "I showed that every line has the same value.",
-        "I wrote one example of the Identity Property."
+        "I wrote an expression with parentheses and a like term outside them.",
+        "I distributed and combined only like terms.",
+        "I substituted one value into both forms and got the same result."
       ],
       "rubricEs": [
-        "Escribí un producto de tres números enteros.",
-        "Lo reagrupé para que un par dé un número fácil y nombré la propiedad asociativa.",
-        "Mostré que todas las líneas tienen el mismo valor.",
-        "Escribí un ejemplo de la propiedad de identidad."
+        "Escribí una expresión con paréntesis y un término semejante afuera.",
+        "Distribuí y combiné solo términos semejantes.",
+        "Sustituí un valor en las dos formas y obtuve el mismo resultado."
       ],
-      "x": "Sample: 5 × 13 × 8. Reorder: 5 × 8 × 13 (Commutative Property). Group: (5 × 8) × 13 = 40 × 13 = 520 (Associative Property). The original 5 × 13 × 8 = 65 × 8 = 520 too, so every line has the same value. Identity Property: 520 × 1 = 520, and 520 + 0 = 520.",
-      "xEs": "Ejemplo: 5 × 13 × 8. Reordeno: 5 × 8 × 13 (propiedad conmutativa). Agrupo: (5 × 8) × 13 = 40 × 13 = 520 (propiedad asociativa). El original 5 × 13 × 8 = 65 × 8 = 520 también, así que todas las líneas tienen el mismo valor. Propiedad de identidad: 520 × 1 = 520, y 520 + 0 = 520.",
+      "x": "Sample: 3(2x + 5) + x. Distributing gives 6x + 15 + x. Combining like terms gives 7x + 15. When x = 2, 3(9) + 2 = 29 and 7 × 2 + 15 = 29.",
+      "xEs": "Ejemplo: 3(2x + 5) + x. Al distribuir obtengo 6x + 15 + x. Al combinar términos semejantes obtengo 7x + 15. Cuando x = 2, 3(9) + 2 = 29 y 7 × 2 + 15 = 29.",
       "h": [
-        "Pick three numbers where two of them multiply to 10, 20 or 100.",
-        "Set the model to your factors and try each pair to group. Copy all three lines.",
-        "The Identity Property uses 1 with multiplication or 0 with addition. A factor of 1 shows it in the model."
+        "Put a sum inside parentheses with a number in front, then add a term with x.",
+        "Multiply the outside number by each term inside.",
+        "Pick a small value for x and evaluate both forms."
       ],
       "hEs": [
-        "Elige tres números en los que dos se multipliquen para dar 10, 20 o 100.",
-        "Ajusta el modelo a tus factores y prueba cada par que se agrupa. Copia las tres líneas.",
-        "La propiedad de identidad usa el 1 con la multiplicación o el 0 con la suma. Un factor de 1 la muestra en el modelo."
+        "Pon una suma dentro de paréntesis con un número delante y luego suma un término con x.",
+        "Multiplica el número de afuera por cada término de adentro.",
+        "Elige un valor pequeño para x y evalúa las dos formas."
       ]
     },
     "mission": {
@@ -1184,183 +1711,125 @@
     "labels": {
       "controls": {
         "0": {
-          "en": "First factor",
-          "es": "Primer factor"
+          "en": "First number",
+          "es": "Primer número"
         },
         "1": {
-          "en": "Second factor",
-          "es": "Segundo factor"
-        },
-        "2": {
-          "en": "Third factor",
-          "es": "Tercer factor"
-        },
-        "3": {
-          "en": "Pair to group (1 = first two, 2 = first and third, 3 = last two)",
-          "es": "Par que se agrupa (1 = los dos primeros, 2 = el primero y el tercero, 3 = los dos últimos)"
+          "en": "Second number",
+          "es": "Segundo número"
         }
       },
       "readout": {
-        "en": "Grouped pair (product)",
-        "es": "Par agrupado (producto)"
+        "en": "Greatest common factor",
+        "es": "Máximo común divisor"
       }
     }
-  },
-  "configTags": {
-    "Which property is shown? 5 + 13 = 13 + 5": [
-      null,
-      "property-order-vs-grouping",
-      "property-misidentified",
-      "property-misidentified"
-    ],
-    "Which property is shown? (6 × 3) × 2 = 6 × (3 × 2)": [
-      "property-order-vs-grouping",
-      "property-misidentified",
-      null,
-      "property-misidentified"
-    ],
-    "Which property is shown? 47 + 0 = 47": [
-      "property-misidentified",
-      "property-misidentified",
-      "property-misidentified",
-      null
-    ],
-    "Which property lets you rearrange 8 × 5 to 5 × 8?": [
-      "property-order-vs-grouping",
-      "property-misidentified",
-      "property-misidentified",
-      null
-    ],
-    "Which property lets you change the ORDER of the factors?": [
-      null,
-      "property-order-vs-grouping",
-      "property-misidentified",
-      "property-misidentified"
-    ],
-    "Which property lets you change the GROUPING of the factors?": [
-      "property-order-vs-grouping",
-      "property-misidentified",
-      "property-misidentified",
-      null
-    ],
-    "What is 4 × 17 × 25?": [
-      "decimal-place-value",
-      "term-dropped",
-      "decimal-place-value",
-      null
-    ],
-    "Which property is shown? (8 + 5) + 2 = 8 + (5 + 2)": [
-      "property-order-vs-grouping",
-      "property-misidentified",
-      null,
-      "property-misidentified"
-    ]
   },
   "moves": {
     "practice": {
       "q": "What is the best next move?",
       "qEs": "¿Cuál es el mejor siguiente paso?",
       "work": [
-        "Rewrite 3 × n × 4 with fewer parts.",
-        "I want an equivalent expression that is shorter."
+        "Simplify 3(n + 4) + 2n.",
+        "I want an equivalent expression with fewer terms."
       ],
       "workEs": [
-        "Reescribe 3 × n × 4 con menos partes.",
-        "Quiero una expresión equivalente que sea más corta."
+        "Simplifica 3(n + 4) + 2n.",
+        "Quiero una expresión equivalente con menos términos."
       ],
       "c": [
-        "Add the numbers: 3 + 4 = 7, so write 7n.",
-        "Say the order cannot change, so it is already as short as it gets.",
-        "Write the numbers side by side: 34n.",
-        "Reorder the factors to 3 × 4 × n, then multiply 3 × 4."
+        "Write 3n + 4 + 2n.",
+        "Add 3 + 4 first to get 7n + 2n.",
+        "Write the 3 and the 4 side by side: 34n + 2n.",
+        "Distribute the 3 to n and to 4: 3n + 12 + 2n."
       ],
       "cEs": [
-        "Suma los números: 3 + 4 = 7, así que escribe 7n.",
-        "Di que el orden no puede cambiar, así que ya está lo más corta posible.",
-        "Escribe los números juntos: 34n.",
-        "Reordena los factores a 3 × 4 × n y luego multiplica 3 × 4."
+        "Escribe 3n + 4 + 2n.",
+        "Suma 3 + 4 primero para obtener 7n + 2n.",
+        "Escribe el 3 y el 4 juntos: 34n + 2n.",
+        "Distribuye el 3 a n y a 4: 3n + 12 + 2n."
       ],
       "a": 3,
       "f": [
-        "3 + 4 gives a different number than 3 × 4. Check which operation the expression uses between the numbers.",
-        "There is a property that lets you rewrite a product without changing its value. Try to recall it.",
-        "34n is thirty-four times n, but the expression has 3 and 4 as separate factors. Joining digits makes a new number.",
+        "The 3 multiplies the 4 too. Test n = 1: 3(1 + 4) = 15, but 3 + 4 = 7.",
+        "The 3 multiplies the sum; it is not added to the 4.",
+        "34n is thirty-four times n. Joining digits makes a new number.",
         ""
       ],
       "fEs": [
-        "3 + 4 da un número distinto que 3 × 4. Revisa qué operación usa la expresión entre los números.",
-        "Hay una propiedad que permite reescribir un producto sin cambiar su valor. Intenta recordarla.",
-        "34n es treinta y cuatro veces n, pero la expresión tiene 3 y 4 como factores separados. Juntar dígitos forma un número nuevo.",
+        "El 3 multiplica también al 4. Prueba n = 1: 3(1 + 4) = 15, pero 3 + 4 = 7.",
+        "El 3 multiplica la suma; no se suma al 4.",
+        "34n es treinta y cuatro veces n. Juntar dígitos forma un número nuevo.",
         ""
       ],
       "tag": [
+        "algebra-distributive-partial",
         "op-added-instead-of-multiplied",
-        "compare-thought-impossible",
         "notation-digits-joined",
         null
       ],
-      "x": "The commutative property lets you change the order of factors without changing the product. Moving the 3 and 4 together lets you multiply 3 × 4 = 12, so the expression becomes 12n.",
-      "xEs": "La propiedad conmutativa permite cambiar el orden de los factores sin cambiar el producto. Al juntar el 3 y el 4 puedes multiplicar 3 × 4 = 12, y la expresión queda 12n.",
+      "x": "Distributing first removes the parentheses: 3n + 12 + 2n. Then the like terms combine to 5n + 12.",
+      "xEs": "Distribuir primero quita los paréntesis: 3n + 12 + 2n. Luego los términos semejantes se combinan en 5n + 12.",
       "h": [
-        "Which property says that order does not change a product?",
-        "Where could the 3 and the 4 be placed so they sit next to each other?"
+        "What does the 3 outside the parentheses do to each term inside?",
+        "Parentheses go first, before you combine anything."
       ],
       "hEs": [
-        "¿Cuál propiedad dice que el orden no cambia un producto?",
-        "¿Dónde podrías poner el 3 y el 4 para que queden juntos?"
+        "¿Qué hace el 3 de afuera con cada término de adentro?",
+        "Los paréntesis van primero, antes de combinar nada."
       ]
     },
     "challenge": {
       "q": "What is the best next move?",
       "qEs": "¿Cuál es el mejor siguiente paso?",
       "work": [
-        "Simplify (n × 1) + (0 + 7).",
-        "I want an equivalent expression with fewer parts."
+        "Is 2(x + 5) + x equivalent to 3x + 5?",
+        "I simplified the first expression to 2x + 10 + x."
       ],
       "workEs": [
-        "Simplifica (n × 1) + (0 + 7).",
-        "Quiero una expresión equivalente con menos partes."
+        "¿2(x + 5) + x es equivalente a 3x + 5?",
+        "Simplifiqué la primera expresión a 2x + 10 + x."
       ],
       "c": [
-        "Replace n × 1 with 1, because anything times 1 is 1.",
-        "Remove ×1 and +0; neither changes the value.",
-        "Move the parentheses to make n × (1 + 0) + 7.",
-        "Replace 0 + 7 with 0, because adding 0 gives 0."
+        "Say yes, because both have 3x after combining.",
+        "Combine 2x + x = 3x, then compare 3x + 10 with 3x + 5.",
+        "Add every number: 2 + 10 + 1 = 13, so write 13x.",
+        "Drop the 10, because only x-terms matter."
       ],
       "cEs": [
-        "Reemplaza n × 1 por 1, porque cualquier número por 1 es 1.",
-        "Quita el × 1 y el 0 +, porque ninguno cambia el valor.",
-        "Mueve los paréntesis para formar n × (1 + 0) + 7.",
-        "Reemplaza 0 + 7 por 0, porque sumar 0 da 0."
+        "Di que sí, porque las dos tienen 3x al combinar.",
+        "Combina 2x + x = 3x y luego compara 3x + 10 con 3x + 5.",
+        "Suma todos los números: 2 + 10 + 1 = 13, así que escribe 13x.",
+        "Quita el 10, porque solo importan los términos con x."
       ],
       "a": 1,
       "f": [
-        "Anything times 1 does not turn into 1. Test it with a number: what is 5 × 1?",
+        "The x-terms match, but the constants must match too. Test x = 1.",
         "",
-        "That puts the 1 and the 0 in a group with different operations. Regrouping only works when you keep the same operation and the same numbers.",
-        "Adding 0 does not turn a number into 0. Test it: what is 0 + 4?"
+        "10 has no x, so it is not a like term with 2x and x.",
+        "Every term counts. Leaving out a constant changes the value."
       ],
       "fEs": [
-        "Cualquier número por 1 no se convierte en 1. Pruébalo con un número: ¿cuánto es 5 × 1?",
+        "Los términos con x coinciden, pero las constantes también deben coincidir. Prueba x = 1.",
         "",
-        "Eso pone el 1 y el 0 en un grupo con operaciones distintas. Reagrupar solo funciona si mantienes la misma operación y los mismos números.",
-        "Sumar 0 no convierte un número en 0. Pruébalo: ¿cuánto es 0 + 4?"
+        "10 no tiene x, así que no es semejante a 2x ni a x.",
+        "Todos los términos cuentan. Quitar una constante cambia el valor."
       ],
       "tag": [
-        "u6-identity-effect-misjudged",
+        "expression-term-dropped",
         null,
-        "parentheses-misused",
-        "u6-identity-effect-misjudged"
+        "combined-unlike-terms",
+        "term-dropped"
       ],
-      "x": "Multiplying by 1 and adding 0 do not change a number, which is the identity property. So n × 1 is n and 0 + 7 is 7, giving n + 7.",
-      "xEs": "Multiplicar por 1 y sumar 0 no cambian un número, y eso es la propiedad de identidad. Así n × 1 es n y 0 + 7 es 7, y queda n + 7.",
+      "x": "2x + 10 + x = 3x + 10, which is not 3x + 5. Test x = 1: 2(6) + 1 = 13, but 3 + 5 = 8.",
+      "xEs": "2x + 10 + x = 3x + 10, que no es 3x + 5. Prueba x = 1: 2(6) + 1 = 13, pero 3 + 5 = 8.",
       "h": [
-        "What happens to a number when you multiply it by 1, or add 0 to it?",
-        "Try a number in place of n, like 5, and test each rewrite."
+        "Combine like terms, then compare both parts.",
+        "Substitute a small number into both expressions."
       ],
       "hEs": [
-        "¿Qué le pasa a un número cuando lo multiplicas por 1 o le sumas 0?",
-        "Prueba un número en lugar de n, como 5, y comprueba cada reescritura."
+        "Combina términos semejantes y luego compara las dos partes.",
+        "Sustituye un número pequeño en las dos expresiones."
       ]
     }
   }
