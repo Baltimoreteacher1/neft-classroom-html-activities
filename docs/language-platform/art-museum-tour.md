@@ -25,6 +25,20 @@ The written check (`reviewWriting`) asks for the same thinking move at every tie
 
 All 20 artworks are original drawings in code (`src/art-museum/art.js`), made in the manner of an art movement (cut-paper collage, folk art, cave painting, mosaic, Impressionism, quilt making, Pointillism, Japanese woodblock print style, Cubism, mural painting, medieval manuscript painting, Futurism, ancient Egyptian wall painting style, Art Deco, De Stijl, Expressionism, Mexican muralism, Surrealism). None copies an existing artwork, museum image or museum text. Each museum card describes the movement in our own words and says the piece was made for this tour.
 
+## Gallery Lab (experiments)
+
+Four extra rooms off the lobby, all at the same three tiers and all on-device. Pure logic is in `src/art-museum/{hotspots,games-model,lab-model}.js` (unit-tested in `tools/art-museum.test.mjs`); views are `src/views/art-museum-lab.js` and `art-museum-games.js`.
+
+- **Look closer.** A button on each artwork opens five numbered spots (44px, `aria-pressed`, out of the tab order until opened). Each reveals a vocabulary word with a hear button; finding all five earns the "Closer look" badge.
+- **Mystery Artwork** (`/art-museum/mystery`). Clues come from the artwork's own description, one at a time, plus a vocabulary clue and the art movement. Fewer clues earn more points. The learner then gives a reason that must reuse a word from the clues they saw.
+- **Describe-to-Draw** (`/art-museum/barrier`). The learner describes a target scene; a "robot artist" parses the words (colour, shape, size, position, tolerating one-letter misspellings) and draws what it understood. A model description per scene is proven to reproduce its own target.
+- **Remix Studio** (`/art-museum/remix`). Four sliders (warmer/cooler, brighter/darker, softer/sharper, more colorful/grayer) and a before/after wipe, using an SVG filter with no hue rotation, so no purple is ever made. The note must name what changed and give a reason.
+- **Visitor's Journal** (`/art-museum/journal`). Eight badges (computed, never awarded for a score), written answers and remix notes, saved as a `.txt` file or printed.
+- **Support fading.** After three finished tasks at a tier the lobby and gallery offer one step less help. The learner can say no.
+- **Curator's nudge.** After a passing answer, one optional follow-up (a reason, a comparison or a feeling) for a move the answer left out.
+
+Saved fields (`lab` inside the same per-band key) are rebuilt by `cleanLab`, which drops unknown ids and clamps values. Speech-to-text was left out on purpose: the page promises recordings never leave the device, and no on-device recognizer is proven here.
+
 ## Open items
 
 - **Spanish is a draft.** Every Spanish string (titles, alt text, museum cards, questions, frames, glosses) needs review by a native speaker before it is presented as reviewed. The tour says so on Tier 3.

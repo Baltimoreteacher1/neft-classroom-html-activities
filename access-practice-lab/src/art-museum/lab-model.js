@@ -108,3 +108,22 @@ export function curatorNudge(_band, _task, text) {
   const n = NUDGES.find((x) => !x.test.test(lower));
   return n ? { id: n.id, en: n.en, es: n.es } : null;
 }
+
+// ── Visitor's Journal (plain text export) ────────────────────────────────────────────────────────────────────────
+export function journalText(band, progress, lang = "en") {
+  const L = (en, es) => (lang === "es" ? es : en);
+  const out = [L("My Art Museum Journal", "Mi diario del museo de arte"), ""];
+  for (const room of bandContent(band).rooms) {
+    out.push(`== ${room.title[lang] || room.title.en} ==`);
+    for (const t of room.tasks) {
+      const e = progress.tasks[t.id];
+      if (!e?.text) continue;
+      out.push(`${t.question[lang] || t.question.en}`, `  ${e.text}`);
+    }
+    out.push("");
+  }
+  const remix = Object.entries(progress.lab.remix).filter(([, r]) => r.text);
+  if (remix.length) out.push(L("== Remix notes ==", "== Notas de remix =="), ...remix.map(([id, r]) => `${id}: ${r.text}`), "");
+  out.push(L("Badges: ", "Insignias: ") + badgesFor(band, progress).filter((b) => b.earned).map((b) => b[lang] || b.en).join(", "));
+  return out.join("\n");
+}

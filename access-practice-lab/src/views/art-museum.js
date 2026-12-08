@@ -2,6 +2,7 @@
 // opinion with evidence, tell the story). The learner picks a support tier; the question never changes with it.
 // Speaking (recorder) and writing both count. Progress stays on this device. Separate from the Language Museum.
 import { artSVG } from "../art-museum/art.js";
+import { curatorNudge } from "../art-museum/lab-model.js";
 import {
   BAND_DEMAND,
   bandContent,
@@ -18,6 +19,7 @@ import {
   TIERS,
 } from "../art-museum/model.js";
 import { recorderHTML } from "../components.js";
+import { doorsHTML, fadeHTML, hotspotsHTML, journalHTML, LAB_IDS, mountLab, nudgeHTML } from "./art-museum-lab.js";
 import { i18nFor } from "../i18n.js";
 import { isRecording } from "../recorder.js";
 import { BASE, ensureStylesheet, html, raw, safeJson, storage } from "../util.js";
@@ -31,6 +33,7 @@ const BAND_PICKS = [
 ];
 const href = (band, roomId = "", task = 0) =>
   `${BASE}/art-museum${roomId ? `/${roomId}` : ""}?grades=${encodeURIComponent(band)}${task ? `&task=${task}` : ""}`;
+const labHref = (band, id, n = 0) => `${BASE}/art-museum/${id}?grades=${encodeURIComponent(band)}${n ? `&task=${n}` : ""}`;
 const recKey = (taskId) => `art-museum:${taskId}`;
 const MOVE_TIPS = {
   words: [
@@ -43,6 +46,9 @@ const MOVE_TIPS = {
 let flash = null;
 // The task on screen in the room last rendered.
 let current = null;
+// The games module, loaded only on a game route.
+let games = null;
+const helpers = { load: (band) => load(band), save: (band, p) => save(band, p) };
 
 const load = (band) => cleanProgress(band, safeJson(storage.get(STORE_PREFIX + band), {}));
 const save = (band, progress) => storage.set(STORE_PREFIX + band, JSON.stringify(progress));
@@ -113,6 +119,7 @@ function lobbyHTML(I, band, progress) {
       <figure class="am-hero-art">${raw(artSVG(c.rooms[0].artworks[0].id))}</figure>
     </section>
     ${tierPickerHTML(I, progress.tier)}
+    ${fadeHTML(I, progress)}
     <section aria-labelledby="amRooms">
       <h2 id="amRooms">${I.T("Choose a gallery", "Elige una galería")}</h2>
       <div class="am-rooms">
@@ -131,6 +138,7 @@ function lobbyHTML(I, band, progress) {
         })}
       </div>
     </section>
+    ${doorsHTML(I, band, progress, labHref)}
     <p class="am-fine">
       ${I.T("Practice only, not a test. Your answers and progress stay on this device. Recordings are never uploaded.", "Solo práctica, no es un examen. Tus respuestas y tu progreso se quedan en este dispositivo. Las grabaciones nunca se suben.")}
       ${I.T("The artworks are original art made for this tour in the style of each art movement.", "Las obras son arte original hecho para este recorrido con el estilo de cada movimiento artístico.")}
@@ -138,10 +146,10 @@ function lobbyHTML(I, band, progress) {
   </div>`;
 }
 
-function artworkHTML(I, art, n) {
+function artworkHTML(I, band, art, n) {
   const titleId = `am-art-${art.id}`;
   return html`<figure class="am-artwork" aria-labelledby="${titleId}">
-    <div class="am-frame">${raw(artSVG(art.id, { label: I.S(art.alt.en, art.alt.es) }))}</div>
+    <div class="am-frame">${raw(artSVG(art.id, { label: I.S(art.alt.en, art.alt.es) }))}${hotspotsHTML(I, band, art)}</div>
     <figcaption>
       <span class="am-plaque-n" aria-hidden="true">${n}</span
       ><span
@@ -226,10 +234,10 @@ function supportsHTML(I, s, task) {
   }`;
 }
 
-function feedbackHTML(I, result) {
+function feedbackHTML(I, result, nudge) {
   if (!result) return "";
   if (result.ok)
-    return html`${I.T(`Saved: ${result.words} words, and your answer does the thinking this task asks for.`, `Guardado: ${result.words} palabras, y tu respuesta hace lo que pide esta tarea.`)}`;
+    return html`${I.T(`Saved: ${result.words} words, and your answer does the thinking this task asks for.`, `Guardado: ${result.words} palabras, y tu respuesta hace lo que pide esta tarea.`)}${nudgeHTML(I, nudge)}`;
   const tips = result.missing.map((m) =>
     m === "words"
       ? I.T(
@@ -284,7 +292,7 @@ ${entry?.text || ""}</textarea>
           ${I.T("Check my writing", "Revisar mi escritura")}
         </button>
         <p class="am-feedback ${fb?.ok ? "is-ok" : ""}" role="status" aria-live="polite">
-          ${feedbackHTML(I, fb)}
+          ${feedbackHTML(I, fb, flash?.taskId === task.id ? flash.nudge : null)}
         </p>
         ${entry?.wrote && !fb ? html`<p class="am-done-note">✓ ${I.T("Written answer saved.", "Respuesta escrita guardada.")}</p>` : ""}
       </section>
@@ -318,9 +326,10 @@ function roomHTML(I, band, room, index, progress) {
       class="am-wall"
       aria-label="${I.S("Artworks in this gallery", "Obras en esta galería")}"
     >
-      ${room.artworks.map((a, i) => artworkHTML(I, a, i + 1))}
+      ${room.artworks.map((a, i) => artworkHTML(I, band, a, i + 1))}
     </section>
     ${tierPickerHTML(I, progress.tier)}
+    ${fadeHTML(I, progress)}
     <nav class="am-steps" aria-label="${I.S("Tasks in this gallery", "Tareas en esta galería")}">
       <ol>
         ${room.tasks.map((t, i) => {
@@ -359,6 +368,12 @@ export async function render(ctx) {
   if (!ctx.route.grades) return { title, html: pickerHTML(I) };
   const band = bandOf(ctx);
   const progress = load(band);
+  if (LAB_IDS.includes(ctx.route.id)) {
+    if (ctx.route.id === "journal") return { title, html: journalHTML(I, band, progress, labHref) };
+    games = await import("./art-museum-games.js");
+    return { chrome: "activity", title, html: games.renderGame(ctx, I, band, progress, labHref) };
+  }
+  games = null;
   const room = ctx.route.id ? roomOf(band, ctx.route.id) : null;
   if (!room) return { title, html: lobbyHTML(I, band, progress) };
   const asked = Number(ctx.route.tab);
@@ -378,11 +393,14 @@ export function mount(root, ctx) {
   const host = root.querySelector(".am");
   if (!host || !ctx.route.grades) return;
   const band = bandOf(ctx);
+  mountLab(host, ctx, band, helpers);
+  games?.mountGame(host, ctx, band, helpers);
   host.addEventListener("change", (event) => {
     const radio = event.target.closest("[data-am-tier]");
     if (!radio) return;
     const progress = load(band);
-    save(band, { ...progress, tier: Number(radio.value) });
+    const tier = Number(radio.value);
+    save(band, { ...progress, tier, lab: { ...progress.lab, maxTier: Math.max(progress.lab.maxTier, progress.tier, tier), faded: false } });
     flash = null;
     ctx.rerender();
   });
@@ -430,7 +448,7 @@ export function mount(root, ctx) {
       if (!task) return;
       const text = host.querySelector(`[data-am-text="${CSS.escape(taskId)}"]`)?.value || "";
       const result = reviewWriting(band, task, text);
-      flash = { taskId, result };
+      flash = { taskId, result, nudge: result.ok ? curatorNudge(band, task, text) : null };
       save(
         band,
         markTask(progress, taskId, {
@@ -456,6 +474,8 @@ export function onRecorded(key, ctx) {
 }
 
 export function unmount() {
+  games?.unmountGame?.();
+  games = null;
   flash = null;
   current = null;
 }

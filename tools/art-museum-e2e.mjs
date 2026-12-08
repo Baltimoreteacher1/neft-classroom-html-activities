@@ -303,6 +303,138 @@ try {
       });
     await context.close();
   }
+  // ── Gallery Lab: look closer, mystery, describe-to-draw, remix, journal, lobby doors ──
+  const LAB_CASES = [
+    { band: "2-3", tier: 2, id: "mystery" },
+    { band: "K", tier: 3, id: "barrier" },
+    { band: "6-8", tier: 1, id: "remix" },
+    { band: "3-5", tier: 2, id: "journal" },
+  ];
+  for (const c of LAB_CASES) {
+    const label = `Lab ${c.id} · ${c.band} · Tier ${c.tier}`;
+    const { context, page, errors } = await newPage();
+    const key = `accessPracticeLab:v1:art-museum:${c.band}`;
+    await page.addInitScript(
+      ([k, tier]) => {
+        if (!sessionStorage.getItem("am-seeded")) {
+          localStorage.setItem(k, JSON.stringify({ tier, tasks: {} }));
+          sessionStorage.setItem("am-seeded", "1");
+        }
+      },
+      [key, c.tier],
+    );
+    const stored = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || "{}"), key);
+    const n = async (sel) => page.locator(sel).count();
+    const go = async (path) => {
+      await page.goto(`${base}/access-practice-lab/art-museum${path}`);
+      await settle(page);
+      await page.waitForTimeout(400); // the view mounts its handlers just after the first paint
+    };
+    if (c.id === "mystery") {
+      await go(`?grades=${c.band}`);
+      check((await n(".am-door")) === 4, `${label}: lobby offers four experiments`);
+      await go(`/places?grades=${c.band}`);
+      await page.locator("[data-am-look-toggle]").first().click();
+      check(
+        (await page.locator(".am-spots").first().isVisible()) === true,
+        `${label}: Look closer opens the spots`,
+      );
+      for (let i = 0; i < 5; i++) await page.locator("[data-am-spot]").nth(i).click();
+      check(
+        (await page.locator('[data-am-spot][aria-pressed="true"]').count()) === 5 &&
+          (await page.locator("[data-am-spot-word]:not([hidden])").count()) === 5,
+        `${label}: five spots each reveal a word`,
+      );
+      check((await stored()).lab?.looked?.length === 1, `${label}: finding every spot is saved`);
+      await common(page, `${label} (hotspots)`);
+      await go(`/mystery?grades=${c.band}`);
+      check((await n(".am-clues li")) === 1, `${label}: starts with one clue`);
+      await page.locator("[data-gm-clue]").click();
+      await page
+        .waitForFunction(() => document.querySelectorAll(".am-clues li").length === 2, null, {
+          timeout: 5000,
+        })
+        .catch(() => {});
+      check((await n(".am-clues li")) === 2, `${label}: another clue appears`);
+      const wrong = await page.locator("[data-gm-guess]:not([data-gm-guess='g23-wave'])").first();
+      await wrong.click();
+      await page.waitForSelector(".am-guess.is-wrong", { timeout: 5000 }).catch(() => {});
+      check(
+        (await n(".am-guess.is-wrong")) === 1,
+        `${label}: a wrong guess is marked, not punished`,
+      );
+      await page.locator("[data-gm-guess='g23-wave']").click();
+      const clue = await page.locator(".am-clues li").first().innerText();
+      await page
+        .locator("[data-gm-reason]")
+        .fill(`I think it is the wave because ${clue.replace(/[.🔊]/g, "").toLowerCase()}.`);
+      await page.locator("[data-gm-reason-check]").click();
+      await page
+        .waitForFunction(
+          () => /points|puntos/.test(document.querySelector(".am-feedback")?.textContent || ""),
+          null,
+          { timeout: 5000 },
+        )
+        .catch(() => {});
+      const lab = (await stored()).lab || {};
+      check(
+        lab.mystery?.solved?.includes("g23-wave") && lab.mystery.points > 0,
+        `${label}: solved round and points saved`,
+      );
+      await common(page, label);
+    }
+    if (c.id === "barrier") {
+      await go(`/barrier?grades=${c.band}`);
+      check((await n(".am-scene")) === 2, `${label}: target and robot drawing`);
+      await page
+        .locator("[data-gb-text]")
+        .fill("a red circel on the left and a blue square on the right");
+      await page.locator("[data-gb-draw]").click();
+      await page.waitForSelector(".am-feedback.is-ok", { timeout: 5000 }).catch(() => {});
+      check(
+        (await n(".am-feedback.is-ok")) === 1,
+        `${label}: robot reads a misspelled description and matches`,
+      );
+      check((await stored()).lab?.barrier?.done?.includes("k-a"), `${label}: matched scene saved`);
+      await common(page, label);
+    }
+    if (c.id === "remix") {
+      await go(`/remix?grades=${c.band}`);
+      await page.locator("[data-gr-slider='warm']").fill("60");
+      check(
+        (await page.locator("[data-gr-defs] feColorMatrix").count()) === 2,
+        `${label}: filter updates live`,
+      );
+      await page
+        .locator("[data-gr-text]")
+        .fill(
+          "It looks warmer because I moved the warm slider, and that changes how the whole picture feels to me, so it is a different artwork now.",
+        );
+      await page.locator("[data-gr-check]").click();
+      await page.waitForSelector(".am-feedback.is-ok", { timeout: 5000 }).catch(() => {});
+      check((await n(".am-feedback.is-ok")) === 1, `${label}: remix note passes the check`);
+      const lab = (await stored()).lab || {};
+      check(
+        Object.values(lab.remix || {}).some((r) => r.wrote && r.warm === 60),
+        `${label}: remix saved with its slider values`,
+      );
+      await common(page, label);
+    }
+    if (c.id === "journal") {
+      await go(`/journal?grades=${c.band}`);
+      check((await n(".am-badges li")) === 8, `${label}: eight badges listed`);
+      check(
+        (await n("[data-am-export]")) === 1 && (await n("[data-am-print]")) === 1,
+        `${label}: export and print offered`,
+      );
+      await common(page, label);
+    }
+    check(
+      errors.length === 0,
+      `${label}: no console errors${errors.length ? ` (${errors.slice(0, 3).join(" | ")})` : ""}`,
+    );
+    await context.close();
+  }
 } finally {
   await browser.close();
   server.close();
