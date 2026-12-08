@@ -62,6 +62,9 @@ export function getPrefs() {
 }
 export function setPrefs(patch) {
   saveProfilePrefs(patch);
+  // One language choice for the whole site: the front-layer pages (/access-guide/, /practice/, /tools/; lp/assets/prefs.js)
+  // read "lp:lang". English + Español shows the front layer in Spanish, its closest single language.
+  if (typeof patch?.lang === "string") storage.set("lp:lang", JSON.stringify(patch.lang === "en" ? "en" : "es"));
   const kept = { ...getPrefs(), ...patch };
   for (const key of PROFILE_PREFS) delete kept[key];
   storage.set(PREFS_KEY, JSON.stringify(kept));

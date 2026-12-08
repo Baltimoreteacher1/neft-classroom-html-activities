@@ -11,6 +11,11 @@
         lang = JSON.parse(lang);
       } catch (e) {}
     }
+    if (!lang) {
+      // No choice made on these pages yet: use the one made in the Practice Lab (English + Español reads as Spanish here).
+      var lab = JSON.parse(localStorage.getItem("accessPracticeLab:v1:prefs") || "{}") || {};
+      if (lab.lang === "es" || lab.lang === "bi") lang = "es";
+    }
   } catch (e) {}
   if (typeof lang !== "string") lang = "";
   // Only a live language from the registry (#lp-languages, written by the page generator) is accepted.

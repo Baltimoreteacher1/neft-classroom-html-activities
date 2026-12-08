@@ -74,9 +74,22 @@ function applyLang(requested) {
   }
   document.dispatchEvent(new CustomEvent("lp:lang", { detail: { lang, dir } }));
 }
+/** Carry a choice made here into the Practice Lab, so the whole site stays in one language. Keeps the lab's bilingual mode. */
+function shareLang(lang) {
+  if (lang !== "en" && lang !== "es") return;
+  try {
+    const key = "accessPracticeLab:v1:prefs";
+    const prefs = JSON.parse(localStorage.getItem(key) || "{}") || {};
+    if (lang === "es" && prefs.lang === "bi") return;
+    localStorage.setItem(key, JSON.stringify({ ...prefs, lang, langChosen: true }));
+  } catch {
+    // storage blocked: this page still switches
+  }
+}
 function setLang(requested) {
   const lang = resolveLang(requested, languages);
   store.set("lang", lang);
+  shareLang(lang);
   applyLang(lang);
 }
 $("[data-lang-toggle]")?.addEventListener("click", () => setLang(nextLang(uiLang(), languages)));

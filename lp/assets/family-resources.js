@@ -626,7 +626,14 @@ if (root) {
     "k-1";
   const savedMode = store.get(MODE_KEY, null);
   const siteLang = uiLang();
-  const initialMode = savedMode || (siteLang === "es" ? "es" : "en");
+  const labMode = (() => {
+    try {
+      return (JSON.parse(localStorage.getItem("accessPracticeLab:v1:prefs") || "{}") || {}).lang;
+    } catch {
+      return "";
+    }
+  })();
+  const initialMode = savedMode || (labMode === "bi" ? "bilingual" : siteLang === "es" ? "es" : "en");
 
   setGrade(initialGrade, false);
   setMode(initialMode, false);
