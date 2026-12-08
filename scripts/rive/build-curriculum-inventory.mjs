@@ -21,7 +21,9 @@ const standards = read("data/ccss-standards.json").standards;
 const SWEEP = "data/rive-coverage-sweep.json";
 const sweep = existsSync(join(ROOT, SWEEP)) ? read(SWEEP) : null;
 if (!sweep) {
-  console.error(`FAIL: ${SWEEP} is missing. Run npm run sweep:rive-coverage (needs Chromium) first.`);
+  console.error(
+    `FAIL: ${SWEEP} is missing. Run npm run sweep:rive-coverage (needs Chromium) first.`,
+  );
   process.exit(1);
 }
 

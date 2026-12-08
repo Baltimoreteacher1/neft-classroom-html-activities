@@ -21,7 +21,8 @@ export function build({ C, EASE, enumTransitions, keyHold, keyCubic }) {
     return id;
   };
   const glide = conv(
-    (id) => `<DataConverterInterpolator interpolationType="cubic" duration="0.35" name="Glide" id="${id}">${EASE}</DataConverterInterpolator>`,
+    (id) =>
+      `<DataConverterInterpolator interpolationType="cubic" duration="0.35" name="Glide" id="${id}">${EASE}</DataConverterInterpolator>`,
   );
   // Range mapper, optionally followed by the shared glide.
   const mapper = (name, inMin, inMax, outMin, outMax, smooth = true) => {
@@ -37,7 +38,8 @@ export function build({ C, EASE, enumTransitions, keyHold, keyCubic }) {
   };
   const bind = (prop, key, converterId) =>
     `<DataBindContext sourcePathIds="2:1-${prop}" propertyKey="${key}" converterId="${converterId}"/>`;
-  const fill = (color) => `<Fill name="Fill"><SolidColor colorValue="${color}" name="Color"/></Fill>`;
+  const fill = (color) =>
+    `<Fill name="Fill"><SolidColor colorValue="${color}" name="Color"/></Fill>`;
   const stroke = (color, t = 2) =>
     `<Stroke thickness="${t}" name="Stroke"><SolidColor colorValue="${color}" name="Color"/></Stroke>`;
   const rect = (w, h, r, extra = "", origin = 'originX="0.5" originY="0.5"') =>
@@ -222,7 +224,8 @@ ${converters.join("\n")}
     stateMachine: "LongDivision",
     purpose:
       "Measurement division for long division and decimal division (lessons 2-6, 2-7): how many divisor-length groups fit along the dividend, with the remainder left at the end and, for decimals, both numbers scaled by the same power of ten",
-    fallback: "Authoritative lab SVG and the equation readout (dividend / divisor = quotient, multiplication check)",
+    fallback:
+      "Authoritative lab SVG and the equation readout (dividend / divisor = quotient, multiplication check)",
     usedBy: ["assets/rive/rive-math-engine.js", "curriculum/learning-labs/shared/model.mjs"],
     viewModel: {
       name: "LongDivision",
@@ -230,7 +233,8 @@ ${converters.join("\n")}
         groups: {
           type: "number",
           range: [0, MAX_CHUNKS],
-          source: "floor(a / b) capped at 12, from math.mjs division values [a total supply, b amount per shipment]",
+          source:
+            "floor(a / b) capped at 12, from math.mjs division values [a total supply, b amount per shipment]",
         },
         groupFrac: {
           type: "number",
@@ -248,7 +252,8 @@ ${converters.join("\n")}
         },
         decimalShift: {
           type: "boolean",
-          source: "Decimal lesson (2-7) and a or b has a decimal part (shows the same-shift marker)",
+          source:
+            "Decimal lesson (2-7) and a or b has a decimal part (shows the same-shift marker)",
         },
         status: {
           type: "enum",

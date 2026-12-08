@@ -38,13 +38,19 @@ const median = (sorted) => {
  * lesson's prompt names; otherwise a miss stays neutral ("exploring" / the asset's resting state). Never decides
  * correctness: `outcome` comes from the host's own check.
  */
-export function detectMathMisconception({ assetId, model = {}, result = {}, outcome = "exploring" } = {}) {
+export function detectMathMisconception({
+  assetId,
+  model = {},
+  result = {},
+  outcome = "exploring",
+} = {}) {
   const status = coachStatus(outcome);
   if (status === "solved") return "solved";
   if (status !== "miss") return "exploring";
   const key = modelKey(model);
   if (assetId === "math-balance") return "unbalanced";
-  if (assetId === "algebra-tiles") return key === "expression:distribute" ? "partial_distribute" : "exploring";
+  if (assetId === "algebra-tiles")
+    return key === "expression:distribute" ? "partial_distribute" : "exploring";
   if (assetId === "ratio-percent")
     return ["ratio", "conversion", "growth"].includes(model.kind) ? "additive_trap" : "exploring";
   if (assetId === "number-coord") {
@@ -92,12 +98,7 @@ export function mapMathStateToRive(
       tilt: balanced ? 0 : clamp(-diff / Math.max(8, scale * 0.5), -1, 1),
       leftLoad: clamp(Math.abs(lhs) / Math.max(1, scale), 0.1, 1),
       rightLoad: clamp(Math.abs(rhs) / Math.max(1, scale), 0.1, 1),
-      status:
-        outcome === "solved"
-          ? "solved"
-          : balanced
-            ? "balanced"
-            : "unbalanced",
+      status: outcome === "solved" ? "solved" : balanced ? "balanced" : "unbalanced",
       op,
     };
   }
@@ -308,7 +309,15 @@ export function mapMathStateToRive(
  */
 export function createRiveMathController(
   host,
-  { assetId, model = {}, lang = () => "en", showFamilyPrompts = false, showWida = true, describe = null, initial = {} } = {},
+  {
+    assetId,
+    model = {},
+    lang = () => "en",
+    showFamilyPrompts = false,
+    showWida = true,
+    describe = null,
+    initial = {},
+  } = {},
 ) {
   if (!host || !assetId) {
     return {
@@ -623,7 +632,9 @@ export function bootFamilyHomeworkRive(doc) {
           if (typeof globalThis.hwGoalSnapshot === "function") return globalThis.hwGoalSnapshot();
         } catch {}
         const all = doc.querySelectorAll(".problem-section");
-        const done = doc.querySelectorAll(".problem-section.correct, .problem-section.reviewed").length;
+        const done = doc.querySelectorAll(
+          ".problem-section.correct, .problem-section.reviewed",
+        ).length;
         return { done, goal: Math.max(1, Math.min(5, all.length)) };
       };
       attachFamilyGuide(doc, doc.body, snapFn);
@@ -633,7 +644,10 @@ export function bootFamilyHomeworkRive(doc) {
     if (!motion && stage && !host.querySelector(".hw-motion-rive")) {
       motion = true;
       const key = host.getAttribute("data-k") || "";
-      const values = (host.getAttribute("data-v") || "").split(",").map(Number).filter(Number.isFinite);
+      const values = (host.getAttribute("data-v") || "")
+        .split(",")
+        .map(Number)
+        .filter(Number.isFinite);
       const langFn = () => (doc.body.classList.contains("lang-mode-es") ? "es" : "en");
       attachMotionRive(stage, key, values, langFn);
     }

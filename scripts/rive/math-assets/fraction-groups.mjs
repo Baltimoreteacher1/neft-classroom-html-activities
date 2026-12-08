@@ -22,7 +22,8 @@ export function build({ C, EASE, enumTransitions, keyHold, keyCubic }) {
     return id;
   };
   const glide = conv(
-    (id) => `<DataConverterInterpolator interpolationType="cubic" duration="0.35" name="Glide" id="${id}">${EASE}</DataConverterInterpolator>`,
+    (id) =>
+      `<DataConverterInterpolator interpolationType="cubic" duration="0.35" name="Glide" id="${id}">${EASE}</DataConverterInterpolator>`,
   );
   const mapper = (name, inMin, inMax, outMin, outMax, smooth = true) => {
     const m = conv(
@@ -37,7 +38,8 @@ export function build({ C, EASE, enumTransitions, keyHold, keyCubic }) {
   };
   const bind = (prop, key, converterId) =>
     `<DataBindContext sourcePathIds="2:1-${prop}" propertyKey="${key}" converterId="${converterId}"/>`;
-  const fill = (color) => `<Fill name="Fill"><SolidColor colorValue="${color}" name="Color"/></Fill>`;
+  const fill = (color) =>
+    `<Fill name="Fill"><SolidColor colorValue="${color}" name="Color"/></Fill>`;
   const stroke = (color, t = 2) =>
     `<Stroke thickness="${t}" name="Stroke"><SolidColor colorValue="${color}" name="Color"/></Stroke>`;
   const rect = (w, h, r, extra = "", origin = 'originX="0.5" originY="0.5"') =>
@@ -83,7 +85,9 @@ export function build({ C, EASE, enumTransitions, keyHold, keyCubic }) {
       (reached ? bind(P.groups, 18, reached) : "") +
       shape +
       `</Node>`;
-    partials.push(`<Node x="0" y="0" name="partial${i}">${bind(P.groups, 18, notPast)}${inner}</Node>`);
+    partials.push(
+      `<Node x="0" y="0" name="partial${i}">${bind(P.groups, 18, notPast)}${inner}</Node>`,
+    );
   }
 
   const supplyWidth = mapper("SupplyWidth", 0, 1, 0, TRACK_W);
@@ -231,7 +235,8 @@ ${converters.join("\n")}
     stateMachine: "FractionGroups",
     purpose:
       "Fraction division as measurement (lessons 6-1, 6-2, 6-9, 6-10, 6-11): how many servings, pieces or groups of size b/c fit in a supply of a wholes, with the part of one more serving that is filled",
-    fallback: "Authoritative lab SVG and the readout (a / (b/c) = quotient, complete portions, units left, multiplication check)",
+    fallback:
+      "Authoritative lab SVG and the readout (a / (b/c) = quotient, complete portions, units left, multiplication check)",
     usedBy: ["assets/rive/rive-math-engine.js", "curriculum/learning-labs/shared/model.mjs"],
     viewModel: {
       name: "FractionGroups",
@@ -239,7 +244,8 @@ ${converters.join("\n")}
         supplyFrac: {
           type: "number",
           range: [0, 1],
-          source: "a / 8, from math.mjs fraction values [a supply in whole units, b serving numerator, c serving denominator]",
+          source:
+            "a / 8, from math.mjs fraction values [a supply in whole units, b serving numerator, c serving denominator]",
         },
         servingFrac: { type: "number", range: [0, 1], source: "(b / c) / 8" },
         groups: {
@@ -259,7 +265,8 @@ ${converters.join("\n")}
         status: {
           type: "enum",
           values: statuses.map((s) => s[0]),
-          source: "Lab check state: idle | exploring | miss (size of one serving, the divisor) | solved",
+          source:
+            "Lab check state: idle | exploring | miss (size of one serving, the divisor) | solved",
         },
       },
     },

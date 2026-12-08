@@ -1,7 +1,7 @@
 // Distributive property (6-14) and equivalent expressions (6-6, 6-8, 6-15).
 // Equivalence is always decided by the exact algebra engine, never by sampling in the UI.
 
-import { mul, q } from "../../engine/core/algebra/rational.js";
+import { mul, q } from "@eduwonderlab/engine/core/algebra/rational.js";
 import {
   check,
   equivalent,

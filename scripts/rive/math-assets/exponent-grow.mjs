@@ -55,11 +55,22 @@ export function build({ C, EASE, enumTransitions, keyHold, keyCubic }) {
   const statusAnims = STATUSES.map(([key, , , animId]) => {
     const miss = key === "miss";
     const ok = key === "solved";
-    const pulse = (id) => keyCubic(id, "opacity", [[0, 0.5], [45, 1], [90, 0.5]]);
+    const pulse = (id) =>
+      keyCubic(id, "opacity", [
+        [0, 0.5],
+        [45, 1],
+        [90, 0.5],
+      ]);
     const parts = [
       miss ? pulse("1:30") : keyHold("1:30", "opacity", 0),
       miss ? pulse("1:31") : keyHold("1:31", "opacity", 0),
-      ok ? keyCubic("1:32", "opacity", [[0, 0.6], [60, 1], [120, 0.6]]) : keyHold("1:32", "opacity", 0),
+      ok
+        ? keyCubic("1:32", "opacity", [
+            [0, 0.6],
+            [60, 1],
+            [120, 0.6],
+          ])
+        : keyHold("1:32", "opacity", 0),
       keyHold("1:33", "opacity", ok ? 1 : 0),
     ];
     const loop = miss || ok ? "loop" : "oneShot";
@@ -149,18 +160,31 @@ ${shownMappers}
       viewModel: {
         name: "ExponentGrow",
         properties: {
-          shown: { type: "number", range: [1, 5], source: "Exponent b (bars k <= shown are visible)" },
+          shown: {
+            type: "number",
+            range: [1, 5],
+            source: "Exponent b (bars k <= shown are visible)",
+          },
           h1: bar(1),
           h2: bar(2),
           h3: bar(3),
           h4: bar(4),
           h5: bar(5),
-          productH: { type: "number", range: [0, 1], source: "min(1, (a*b) / a^b): base times exponent, the misconception" },
-          addH: { type: "number", range: [0, 1], source: "c / max(1, a^b + c): the +c cap added after the power" },
+          productH: {
+            type: "number",
+            range: [0, 1],
+            source: "min(1, (a*b) / a^b): base times exponent, the misconception",
+          },
+          addH: {
+            type: "number",
+            range: [0, 1],
+            source: "c / max(1, a^b + c): the +c cap added after the power",
+          },
           status: {
             type: "enum",
             values: STATUSES.map((s) => s[0]),
-            source: "Lab check state; miss = multiplied base by exponent, or added c before the power",
+            source:
+              "Lab check state; miss = multiplied base by exponent, or added c before the power",
           },
         },
       },

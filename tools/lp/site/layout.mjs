@@ -1,7 +1,7 @@
 // Page shell: head, header with the five-item navigation, breadcrumbs, footer with the disclaimer.
 import fs from "node:fs";
-import { lumaEntry } from "../../../lp/assets/luma/entry.js";
 import { alternates } from "../../../lp/assets/lang.js";
+import { lumaEntry } from "../../../lp/assets/luma/entry.js";
 import { heroBand } from "./atlas.mjs";
 import { icon } from "./icons.mjs";
 import { esc, html, jsonBlock, raw, SITE, t } from "./util.mjs";

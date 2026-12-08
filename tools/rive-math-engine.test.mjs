@@ -2,13 +2,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { RIVE_PROMPTS } from "../assets/rive/rive-map.mjs";
 import {
   detectMathMisconception,
   getEsolSupport,
   mapMathStateToRive,
   riveAssetForModel,
 } from "../assets/rive/rive-math-engine.js";
-import { RIVE_PROMPTS } from "../assets/rive/rive-map.mjs";
 
 test("riveAssetForModel gives each model the asset that draws its mathematics, and none where no asset does", () => {
   const cases = [
@@ -103,7 +103,8 @@ test("mapMathStateToRive preserves mathematical invariants", () => {
 });
 
 test("detectMathMisconception draws a trap only where the asset depicts the lesson's misconception", () => {
-  const d = (assetId, kind, mode, outcome = "miss") => detectMathMisconception({ assetId, model: { kind, mode }, outcome });
+  const d = (assetId, kind, mode, outcome = "miss") =>
+    detectMathMisconception({ assetId, model: { kind, mode }, outcome });
   assert.equal(d("algebra-tiles", "expression", "distribute"), "partial_distribute");
   assert.equal(d("algebra-tiles", "expression", "equivalence"), "exploring");
   assert.equal(d("ratio-percent", "ratio", "tape"), "additive_trap");
@@ -134,7 +135,10 @@ test("getEsolSupport speaks the lesson's mathematics, bilingual, and never borro
     }
   }
   // the shipped defect: a miss on long division said "an outlier pulls the mean"
-  assert.equal(getEsolSupport("stats-balance", { kind: "division", mode: "shipments" }, "miss"), null);
+  assert.equal(
+    getEsolSupport("stats-balance", { kind: "division", mode: "shipments" }, "miss"),
+    null,
+  );
   assert.doesNotMatch(
     getEsolSupport("algebra-tiles", { kind: "expression", mode: "distribute" }, "miss").prompt,
     /mean|median/i,
@@ -152,6 +156,7 @@ test("curriculum Rive inventory is derived: the page's mapping, and 'integrated'
       const [kind, mode] = row.model.split(":");
       assert.equal(row.riveAsset, riveAssetForModel({ kind, mode }), row.lessonId);
     }
-    if (row.status === "integrated") assert.ok(row.observed.length, `${row.lessonId} integrated without a sweep`);
+    if (row.status === "integrated")
+      assert.ok(row.observed.length, `${row.lessonId} integrated without a sweep`);
   }
 });

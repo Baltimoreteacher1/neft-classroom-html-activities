@@ -29,7 +29,8 @@ const P = {
   maxPos: "2:15",
   status: "2:20",
 };
-const bind = (prop, key, conv) => `<DataBindContext sourcePathIds="${VM}-${P[prop]}" propertyKey="${key}" converterId="${conv}"/>`;
+const bind = (prop, key, conv) =>
+  `<DataBindContext sourcePathIds="${VM}-${P[prop]}" propertyKey="${key}" converterId="${conv}"/>`;
 
 export function build({ C, EASE, enumTransitions, keyHold }) {
   const modes = [
@@ -63,15 +64,18 @@ export function build({ C, EASE, enumTransitions, keyHold }) {
 
   // a closed four-corner band whose left and right edges follow two positions on the axis
   const band = (left, right, top, bottom, conv = [axisX, axisX]) => {
-    const v = (prop, c, y) => `<StraightVertex x="${X0}" y="${y}">${bind(prop, 24, c)}</StraightVertex>`;
+    const v = (prop, c, y) =>
+      `<StraightVertex x="${X0}" y="${y}">${bind(prop, 24, c)}</StraightVertex>`;
     return `<PointsPath isClosed="true" name="Path">${v(left, conv[0], top)}${v(right, conv[1], top)}${v(right, conv[1], bottom)}${v(left, conv[0], bottom)}</PointsPath>`;
   };
   const paint = (fill, stroke, t = 2) =>
     `${fill ? `<Fill name="Fill"><SolidColor colorValue="${fill}" name="Color"/></Fill>` : ""}${stroke ? `<Stroke thickness="${t}" name="Stroke"><SolidColor colorValue="${stroke}" name="Color"/></Stroke>` : ""}`;
-  const at = (prop, name, inner) => `<Node x="${X0}" y="0" name="${name}">${bind(prop, 13, axisX)}${inner}</Node>`;
+  const at = (prop, name, inner) =>
+    `<Node x="${X0}" y="0" name="${name}">${bind(prop, 13, axisX)}${inner}</Node>`;
   const ticks = Array.from(
     { length: 6 },
-    (_, k) => `<Shape x="${X0 + k * 60}" y="${AXIS + 4}" name="tick${k * 10}"><Rectangle originX="0.5" originY="0.5" width="2" height="9" name="Path"/>${paint(C.slateSoft)}</Shape>`,
+    (_, k) =>
+      `<Shape x="${X0 + k * 60}" y="${AXIS + 4}" name="tick${k * 10}"><Rectangle originX="0.5" originY="0.5" width="2" height="9" name="Path"/>${paint(C.slateSoft)}</Shape>`,
   ).join("");
 
   // ---- histogram ---------------------------------------------------------------------------------------------
@@ -82,7 +86,8 @@ export function build({ C, EASE, enumTransitions, keyHold }) {
   ).join("");
   const edges = Array.from(
     { length: BINS + 1 },
-    (_, k) => `<Shape x="${X0 + k * BIN_W}" y="${BASE - BIN_MAX / 2 - 4}" name="edge${k}"><Rectangle originX="0.5" originY="0.5" width="3" height="${BIN_MAX + 16}" cornerRadiusTL="1.5" name="Path"/>${paint(C.coral)}</Shape>`,
+    (_, k) =>
+      `<Shape x="${X0 + k * BIN_W}" y="${BASE - BIN_MAX / 2 - 4}" name="edge${k}"><Rectangle originX="0.5" originY="0.5" width="3" height="${BIN_MAX + 16}" cornerRadiusTL="1.5" name="Path"/>${paint(C.coral)}</Shape>`,
   ).join("");
   const histGroup = `
   <Node x="0" y="0" opacity="1" name="histogramView" id="1:10">
@@ -151,7 +156,10 @@ export function build({ C, EASE, enumTransitions, keyHold }) {
 
   const layer = (name, id, prop, list, first) => `
     <StateMachineLayer name="${name}" id="${id}">
-      <AnyState x="0" y="-120">${enumTransitions(P[prop], list.map(([, , valId, , stId]) => ({ stateId: stId, enumValId: valId })))}</AnyState>
+      <AnyState x="0" y="-120">${enumTransitions(
+        P[prop],
+        list.map(([, , valId, , stId]) => ({ stateId: stId, enumValId: valId })),
+      )}</AnyState>
       <ExitState x="160" y="-120"/>
       <EntryState x="0" y="0"><StateTransition stateToId="${first}"/></EntryState>
       ${list.map(([, , , animId, stId], i) => `<AnimationState x="${120 + i * 110}" y="120" animationId="${animId}" id="${stId}"/>`).join("")}
@@ -159,7 +167,19 @@ export function build({ C, EASE, enumTransitions, keyHold }) {
 
   // Defaults = lesson 2-4's worked example (4, 6, 8, 10, 12, 14, 15, 18, 22, 24, 28): five-number summary 4, 8, 14, 22, 28;
   // bins of 50/6 over the same data hold 3, 4, 3, 1, 0, 0 -> relative to the tallest.
-  const defaults = { b1: 3 / 4, b2: 1, b3: 3 / 4, b4: 1 / 4, b5: 0, b6: 0, minPos: 4 / 50, q1Pos: 8 / 50, medPos: 14 / 50, q3Pos: 22 / 50, maxPos: 28 / 50 };
+  const defaults = {
+    b1: 3 / 4,
+    b2: 1,
+    b3: 3 / 4,
+    b4: 1 / 4,
+    b5: 0,
+    b6: 0,
+    minPos: 4 / 50,
+    q1Pos: 8 / 50,
+    medPos: 14 / 50,
+    q3Pos: 22 / 50,
+    maxPos: 28 / 50,
+  };
   const numKeys = Object.keys(defaults);
 
   const rml = `<Rive version="1" kind="fragment">
@@ -196,12 +216,27 @@ ${conv.join("\n")}
 </Rive>`;
 
   const frac = (source) => ({ type: "number", range: [0, 1], source });
-  const props = { mode: { type: "enum", values: modes.map((m) => m[0]), source: "lab model mode: histogram | box | spread" } };
+  const props = {
+    mode: {
+      type: "enum",
+      values: modes.map((m) => m[0]),
+      source: "lab model mode: histogram | box | spread",
+    },
+  };
   for (let k = 1; k <= BINS; k++) {
-    props[`b${k}`] = frac(`histogram: count in bin ${k} of six equal intervals over 0..50, divided by the largest bin count`);
+    props[`b${k}`] = frac(
+      `histogram: count in bin ${k} of six equal intervals over 0..50, divided by the largest bin count`,
+    );
   }
-  const five = { minPos: "minimum", q1Pos: "Q1 (median of the lower half)", medPos: "median", q3Pos: "Q3 (median of the upper half)", maxPos: "maximum" };
-  for (const [k, what] of Object.entries(five)) props[k] = frac(`box/spread: ${what} / 50, from math.mjs statistics()`);
+  const five = {
+    minPos: "minimum",
+    q1Pos: "Q1 (median of the lower half)",
+    medPos: "median",
+    q3Pos: "Q3 (median of the upper half)",
+    maxPos: "maximum",
+  };
+  for (const [k, what] of Object.entries(five))
+    props[k] = frac(`box/spread: ${what} / 50, from math.mjs statistics()`);
   props.status = {
     type: "enum",
     values: statuses.map((s) => s[0]),
@@ -218,7 +253,8 @@ ${conv.join("\n")}
       stateMachine: "DataShape",
       purpose:
         "Shape of a data set: a histogram's touching bins show frequency per interval; a box plot's IQR box (amber in spread mode) is read against the full range line",
-      fallback: "Authoritative lab SVG (dot plot / histogram / box plot) and the statistics readout from math.mjs evaluate()",
+      fallback:
+        "Authoritative lab SVG (dot plot / histogram / box plot) and the statistics readout from math.mjs evaluate()",
       usedBy: ["assets/rive/rive-math-engine.js", "curriculum/learning-labs/shared/model.mjs"],
       topics: ["statistics"],
       viewModel: { name: "DataShape", properties: props },

@@ -1,7 +1,7 @@
 // Parts of an expression (6-5, 6-6) and evaluating by substitution (6-4, 6-5).
 // Pure functions; every value is exact and cross-checked against the algebra engine in tests.
 
-import { add, mul, neg } from "../../engine/core/algebra/rational.js";
+import { add, mul, neg } from "@eduwonderlab/engine/core/algebra/rational.js";
 import { evaluate, fmt, int, pick, R, readNumber, rng, same, VARS } from "./common.mjs";
 
 // ── terms ───────────────────────────────────────────────────────────────────

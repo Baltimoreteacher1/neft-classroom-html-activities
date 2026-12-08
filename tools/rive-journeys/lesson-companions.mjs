@@ -19,13 +19,17 @@ const CASES = [
 
 const manifest = () => {
   try {
-    return JSON.parse(readFileSync(new URL("../../assets/rive/manifest.json", import.meta.url), "utf8"));
+    return JSON.parse(
+      readFileSync(new URL("../../assets/rive/manifest.json", import.meta.url), "utf8"),
+    );
   } catch {
     return { assets: {} };
   }
 };
 const benchOf = (id) =>
-  JSON.parse(readFileSync(new URL(`../../data/practice-studio/${id}.json`, import.meta.url), "utf8")).bench;
+  JSON.parse(
+    readFileSync(new URL(`../../data/practice-studio/${id}.json`, import.meta.url), "utf8"),
+  ).bench;
 
 // the companion's own host, inside the studio's shadow root
 const COMPANION = () => {
@@ -48,7 +52,9 @@ const COMPANION = () => {
 const firstLabItem = (page) =>
   page.evaluate(() => {
     const rt = window.StudioRT?.api;
-    if (rt?.sections) for (const sec of rt.sections) for (const it of sec.items) if (/^lab-/.test(it.id || "")) return it;
+    if (rt?.sections)
+      for (const sec of rt.sections)
+        for (const it of sec.items) if (/^lab-/.test(it.id || "")) return it;
     return null;
   });
 
@@ -73,11 +79,17 @@ export default async function ({ browser, base, check, axeScan }) {
       const comp = await page.evaluate(COMPANION);
       check(
         `${asset} (${lesson}): mounted with a live canvas that is decoration only`,
-        seen?.asset === asset && comp?.canvas && comp.ariaHidden === "true" && comp.tabindex === "-1" && comp.pointer === "none",
+        seen?.asset === asset &&
+          comp?.canvas &&
+          comp.ariaHidden === "true" &&
+          comp.tabindex === "-1" &&
+          comp.pointer === "none",
         JSON.stringify({ asset: seen?.asset, ...comp }),
       );
       const want = coachText(asset, bench.model, "miss", "en")?.prompt;
-      const foreign = Object.entries(TOPIC_WORDS).filter(([, t]) => !t.assets.includes(asset) && t.re.test(seen?.prompt || ""));
+      const foreign = Object.entries(TOPIC_WORDS).filter(
+        ([, t]) => !t.assets.includes(asset) && t.re.test(seen?.prompt || ""),
+      );
       check(
         `${asset} (${lesson}): a wrong check shows this lesson's own miss text`,
         res.checked && seen?.prompt === want && !foreign.length,
@@ -101,8 +113,14 @@ export default async function ({ browser, base, check, axeScan }) {
         await page.waitForTimeout(300);
       }
       const after = (await page.evaluate(COMPANION))?.values;
-      check(`${asset} (${lesson}): view-model values follow the host model (keyboard)`, moved && after && after !== before, `${before} -> ${after}`);
-      await axeScan(page, ".lab-model", `${asset} companion`).catch((e) => check(`${asset}: axe ran`, false, e.message));
+      check(
+        `${asset} (${lesson}): view-model values follow the host model (keyboard)`,
+        moved && after && after !== before,
+        `${before} -> ${after}`,
+      );
+      await axeScan(page, ".lab-model", `${asset} companion`).catch((e) =>
+        check(`${asset}: axe ran`, false, e.message),
+      );
       await ctx.close();
     }
     // 2. ?rive=off and reduced motion keep the fallback; 390px does not overflow
@@ -119,7 +137,10 @@ export default async function ({ browser, base, check, axeScan }) {
       const seen = await page.evaluate(PROBE);
       check(
         `${asset} (${lesson}): ${label} keeps the fallback and the words`,
-        seen?.rive === "fallback" && !seen.canvas && seen.fallbackVisible && seen.prompt.length > 10,
+        seen?.rive === "fallback" &&
+          !seen.canvas &&
+          seen.fallbackVisible &&
+          seen.prompt.length > 10,
         JSON.stringify({ rive: seen?.rive, canvas: seen?.canvas }),
       );
       await ctx.close();
@@ -143,14 +164,21 @@ export default async function ({ browser, base, check, axeScan }) {
     const page = await ctx.newPage();
     await page.goto(`${base}/lessons/2-6/homework`);
     await page.waitForTimeout(1500);
-    const early = await page.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /rive-math-engine|\.riv$|rive\.wasm/.test(n)));
+    const early = await page.evaluate(() =>
+      performance
+        .getEntriesByType("resource")
+        .map((e) => e.name)
+        .filter((n) => /rive-math-engine|\.riv$|rive\.wasm/.test(n)),
+    );
     check("family 2-6: first view downloads nothing of Rive", !early.length, early.join(" "));
     await page.locator('[data-tab="explore"]').first().click();
     await page.waitForTimeout(800);
     await page.locator("#hw_motion summary").first().click();
     await settle(page, 1500);
     const seen = await page.evaluate(PROBE);
-    const figure = await page.evaluate(() => !!document.querySelector("#hw_motion [data-motion-stage] svg"));
+    const figure = await page.evaluate(
+      () => !!document.querySelector("#hw_motion [data-motion-stage] svg"),
+    );
     check(
       "family 2-6: See it move keeps the lesson's figure and adds the long-division companion",
       figure && seen?.asset === "long-division" && seen.canvas,
@@ -158,27 +186,40 @@ export default async function ({ browser, base, check, axeScan }) {
     );
     check(
       "family 2-6: ungraded; the coach explores and does not print the answer",
-      seen?.prompt === coachText("long-division", { kind: "division", mode: "shipments" }, "exploring", "en").prompt &&
-        !/\b14\b/.test(seen?.prompt || ""),
+      seen?.prompt ===
+        coachText("long-division", { kind: "division", mode: "shipments" }, "exploring", "en")
+          .prompt && !/\b14\b/.test(seen?.prompt || ""),
       seen?.prompt,
     );
     // follows the family's own number changes
-    const before = await page.evaluate(() => document.querySelector(".hw-motion-rive")?.dataset.riveValues);
+    const before = await page.evaluate(
+      () => document.querySelector(".hw-motion-rive")?.dataset.riveValues,
+    );
     const input = page.locator("#hw_motion [data-motion-stage] input[type=number]").first();
     if (await input.count()) {
       await input.focus();
       await page.keyboard.press("ArrowUp");
       await page.waitForTimeout(400);
     }
-    const after = await page.evaluate(() => document.querySelector(".hw-motion-rive")?.dataset.riveValues);
-    check("family 2-6: the companion follows the figure's numbers", before && after && before !== after, `${before} -> ${after}`);
-    await axeScan(page, "#hw_motion", "family See it move").catch((e) => check("family axe ran", false, e.message));
+    const after = await page.evaluate(
+      () => document.querySelector(".hw-motion-rive")?.dataset.riveValues,
+    );
+    check(
+      "family 2-6: the companion follows the figure's numbers",
+      before && after && before !== after,
+      `${before} -> ${after}`,
+    );
+    await axeScan(page, "#hw_motion", "family See it move").catch((e) =>
+      check("family axe ran", false, e.message),
+    );
     await page.evaluate(() => document.body.classList.add("lang-mode-es"));
     await page.waitForTimeout(300);
     const es = await page.evaluate(PROBE);
     check(
       "family 2-6: Spanish mode speaks Spanish",
-      es?.prompt === coachText("long-division", { kind: "division", mode: "shipments" }, "exploring", "es").prompt,
+      es?.prompt ===
+        coachText("long-division", { kind: "division", mode: "shipments" }, "exploring", "es")
+          .prompt,
       es?.prompt,
     );
     await ctx.close();

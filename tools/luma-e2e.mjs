@@ -553,18 +553,23 @@ await session("J16-urgent", {}, async (page, { calls }) => {
 /* J17: the welcome offers a clear opt-in and keeps the family page usable. */
 await session("J17-opt-in", {}, async (page) => {
   await open(page);
-  check("J17 no floating panel opens over the page", await panel(page).count() === 0);
+  check("J17 no floating panel opens over the page", (await panel(page).count()) === 0);
   check("J17 welcome is visible", await page.locator(".luma-home-title").isVisible());
   await openPanel(page);
   const box = await panel(page).boundingBox();
   const vp = page.viewportSize();
-  check("J17 the floating panel is compact",
-    vp.width > 640 ? box.width <= 361 && box.height <= 561 : box.height <= vp.height * 0.63);
+  check(
+    "J17 the floating panel is compact",
+    vp.width > 640 ? box.width <= 361 && box.height <= 561 : box.height <= vp.height * 0.63,
+  );
   await page.click('[data-luma-panel] button[aria-label^="Close Luma"]');
-  check("J17 closing hides the floating panel", await page.locator("[data-luma-panel]:not([hidden])").count() === 0);
+  check(
+    "J17 closing hides the floating panel",
+    (await page.locator("[data-luma-panel]:not([hidden])").count()) === 0,
+  );
   await page.reload();
   await page.locator(".luma-home-title").waitFor();
-  check("J17 a return visit keeps the welcome opt-in", await panel(page).count() === 0);
+  check("J17 a return visit keeps the welcome opt-in", (await panel(page).count()) === 0);
 });
 
 /* J18-J21: the premium layer. Explore Luma (today, cards, library, saved, progress), quick answers, answer tools. */

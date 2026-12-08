@@ -13,8 +13,18 @@ const BAR_B = 118;
 const BAR_H = 28;
 
 const VM = "2:1";
-const P = { mode: "2:2", stepA: "2:3", stepB: "2:4", meet: "2:5", lenA: "2:6", lenB: "2:7", blockFrac: "2:8", status: "2:10" };
-const bind = (prop, key, conv) => `<DataBindContext sourcePathIds="${VM}-${P[prop]}" propertyKey="${key}" converterId="${conv}"/>`;
+const P = {
+  mode: "2:2",
+  stepA: "2:3",
+  stepB: "2:4",
+  meet: "2:5",
+  lenA: "2:6",
+  lenB: "2:7",
+  blockFrac: "2:8",
+  status: "2:10",
+};
+const bind = (prop, key, conv) =>
+  `<DataBindContext sourcePathIds="${VM}-${P[prop]}" propertyKey="${key}" converterId="${conv}"/>`;
 
 export function build({ C, EASE, enumTransitions, keyHold }) {
   const modes = [
@@ -48,13 +58,19 @@ export function build({ C, EASE, enumTransitions, keyHold }) {
   const toWidthPad = mapper("FracToWidthPad", 0, 1, 12, W + 12); // first-block halo, 6 px each side
   const toX = mapper("FracToX", 0, 1, X0, X0 + W); // meet line
   const hopH = mapper("HopHeight", 0, 0.15, 8, 60); // short jumps get shallow (but visible) hops
-  const markX = Array.from({ length: MARKS + 1 }, (_, i) => (i ? mapper(`Mark${i}X`, 0, 1, X0, X0 + i * W) : null));
+  const markX = Array.from({ length: MARKS + 1 }, (_, i) =>
+    i ? mapper(`Mark${i}X`, 0, 1, X0, X0 + i * W) : null,
+  );
   // mark i shows while i*step <= 1. The smallest real step past 1/i is 1/i + 1/(i*lcm) >= 1/i + 3.1e-4 (lcm <= 180),
   // so a 1e-4..2e-4 window above 1/i absorbs float error without hiding a real mark or showing a wrong one.
   const markOn = Array.from({ length: MARKS + 1 }, (_, i) =>
-    i ? mapper(`Mark${i}On`, (1 / i + 1e-4).toFixed(6), (1 / i + 2e-4).toFixed(6), 1, 0, false) : null,
+    i
+      ? mapper(`Mark${i}On`, (1 / i + 1e-4).toFixed(6), (1 / i + 2e-4).toFixed(6), 1, 0, false)
+      : null,
   );
-  const blockX = Array.from({ length: BLOCKS }, (_, j) => (j ? mapper(`Block${j}X`, 0, 1, 0, 2 * j * W) : null));
+  const blockX = Array.from({ length: BLOCKS }, (_, j) =>
+    j ? mapper(`Block${j}X`, 0, 1, 0, 2 * j * W) : null,
+  );
 
   // ---- LCM: two skip-count tracks ---------------------------------------------------------------------------
   const track = (key, step, base, color, clipId) => {
@@ -149,13 +165,19 @@ export function build({ C, EASE, enumTransitions, keyHold }) {
 
   const layer = (name, id, prop, list, first) => `
     <StateMachineLayer name="${name}" id="${id}">
-      <AnyState x="0" y="-120">${enumTransitions(P[prop], list.map(([, , valId, , stId]) => ({ stateId: stId, enumValId: valId })))}</AnyState>
+      <AnyState x="0" y="-120">${enumTransitions(
+        P[prop],
+        list.map(([, , valId, , stId]) => ({ stateId: stId, enumValId: valId })),
+      )}</AnyState>
       <ExitState x="160" y="-120"/>
       <EntryState x="0" y="0"><StateTransition stateToId="${first}"/></EntryState>
       ${list.map(([, , , animId, stId], i) => `<AnimationState x="${120 + i * 110}" y="120" animationId="${animId}" id="${stId}"/>`).join("")}
     </StateMachineLayer>`;
 
-  const num = (name, id, v) => ({ decl: `<ViewModelPropertyNumber name="${name}" id="${id}"/>`, inst: `<ViewModelInstanceNumber propertyValue="${v}" viewModelPropertyId="${id}"/>` });
+  const num = (name, id, v) => ({
+    decl: `<ViewModelPropertyNumber name="${name}" id="${id}"/>`,
+    inst: `<ViewModelInstanceNumber propertyValue="${v}" viewModelPropertyId="${id}"/>`,
+  });
   // Defaults = lesson 6-12's worked example in lcm terms (4 and 6 meet at 12) and 6-7's GCF picture scaled (12 and 18 share blocks of 6).
   const nums = [
     num("stepA", P.stepA, 4 / 12),
@@ -209,20 +231,31 @@ ${conv.join("\n")}
       stateMachine: "FactorMultiple",
       purpose:
         "GCF as the largest equal block that builds both numbers (and regroups a + b = GCF(a/GCF + b/GCF)); LCM as the first place two skip-count tracks land together",
-      fallback: "Authoritative lab SVG (factor lists / bars) and the equation readout from math.mjs evaluate()",
+      fallback:
+        "Authoritative lab SVG (factor lists / bars) and the equation readout from math.mjs evaluate()",
       usedBy: ["assets/rive/rive-math-engine.js", "curriculum/learning-labs/shared/model.mjs"],
       topics: ["factors"],
       standards: ["6.AT.7"],
       viewModel: {
         name: "FactorMultiple",
         properties: {
-          mode: { type: "enum", values: modes.map((m) => m[0]), source: "lab model mode: gcf and regroup -> gcf, lcm -> lcm" },
-          stepA: frac("lcm mode: a / lcmShown, lcmShown = min(lcm, 180); mark i drawn at i*stepA while i*stepA <= 1 (up to 18)"),
-          stepB: frac("lcm mode: b / lcmShown; mark i drawn at i*stepB while i*stepB <= 1 (up to 18)"),
+          mode: {
+            type: "enum",
+            values: modes.map((m) => m[0]),
+            source: "lab model mode: gcf and regroup -> gcf, lcm -> lcm",
+          },
+          stepA: frac(
+            "lcm mode: a / lcmShown, lcmShown = min(lcm, 180); mark i drawn at i*stepA while i*stepA <= 1 (up to 18)",
+          ),
+          stepB: frac(
+            "lcm mode: b / lcmShown; mark i drawn at i*stepB while i*stepB <= 1 (up to 18)",
+          ),
           meet: frac("lcm mode: lcm / lcmShown (1 unless capped); the meeting line"),
           lenA: frac("gcf mode: a / 36"),
           lenB: frac("gcf mode: b / 36"),
-          blockFrac: frac("gcf mode: gcf / 36; bars are cut into blocks of this size (alternate shades, cells clipped to each bar)"),
+          blockFrac: frac(
+            "gcf mode: gcf / 36; bars are cut into blocks of this size (alternate shades, cells clipped to each bar)",
+          ),
           status: {
             type: "enum",
             values: statuses.map((s) => s[0]),

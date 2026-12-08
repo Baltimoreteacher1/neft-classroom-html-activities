@@ -21,7 +21,13 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { modelKey, RIVE_MAP, RIVE_PROMPTS, riveAssetForModel, TOPIC_WORDS } from "../assets/rive/rive-map.mjs";
+import {
+  modelKey,
+  RIVE_MAP,
+  RIVE_PROMPTS,
+  riveAssetForModel,
+  TOPIC_WORDS,
+} from "../assets/rive/rive-map.mjs";
 import { assertSweptEnough } from "./lib/sweep-guard.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -48,16 +54,21 @@ export function lessonProblems(where, lesson, model, { assetFor, prompts, contra
   const asset = assetFor(model);
   if (!asset) return out;
   const c = contractsById[asset];
-  if (!c) return [`${where}: ${modelKey(model)} -> ${asset}, which has no rive/${asset}/contract.json`];
-  if (!lesson?.topic) return [`${where}: lesson ${lesson?.id} has no standard topic to judge ${asset} against`];
-  const ok = (c.topics || []).includes(lesson.topic) || (c.standards || []).includes(lesson.standard);
+  if (!c)
+    return [`${where}: ${modelKey(model)} -> ${asset}, which has no rive/${asset}/contract.json`];
+  if (!lesson?.topic)
+    return [`${where}: lesson ${lesson?.id} has no standard topic to judge ${asset} against`];
+  const ok =
+    (c.topics || []).includes(lesson.topic) || (c.standards || []).includes(lesson.standard);
   if (!ok)
     out.push(
       `TOPIC ${where}: ${modelKey(model)} -> ${asset} draws ${JSON.stringify(c.topics || [])}, but ${lesson.id} teaches ${lesson.topic} (${lesson.standard})`,
     );
   const byAsset = prompts[asset] || {};
   if (!byAsset[modelKey(model)] && !byAsset[model.kind])
-    out.push(`PROMPTS ${where}: ${asset} has no prompt set for ${modelKey(model)} (no default text is allowed)`);
+    out.push(
+      `PROMPTS ${where}: ${asset} has no prompt set for ${modelKey(model)} (no default text is allowed)`,
+    );
   return out;
 }
 
@@ -68,23 +79,35 @@ export function promptProblems(asset, key, p, { taxonomyTags, topicWords }) {
   if (!p) return [`PROMPTS ${asset} ${key}: empty prompt set`];
   if (!p.wida) out.push(`PROMPTS ${asset} ${key}: no WIDA language use`);
   if (p.esReview !== "needs_review")
-    out.push(`PROMPTS ${asset} ${key}: Spanish must be tagged esReview: "needs_review" until a native speaker reviews it`);
+    out.push(
+      `PROMPTS ${asset} ${key}: Spanish must be tagged esReview: "needs_review" until a native speaker reviews it`,
+    );
   if (!taxonomyTags.has(p.miss))
-    out.push(`PROMPTS ${asset} ${key}: miss tag "${p.miss}" is not in data/misconception-taxonomy.json`);
+    out.push(
+      `PROMPTS ${asset} ${key}: miss tag "${p.miss}" is not in data/misconception-taxonomy.json`,
+    );
   for (const s of STATUSES) {
     const en = p.en?.[s];
     const es = p.es?.[s];
     if (!en || !es) out.push(`PROMPTS ${asset} ${key}: ${s} needs English and Spanish`);
-    else if (en.trim() === es.trim()) out.push(`PROMPTS ${asset} ${key}: ${s} Spanish is a copy of the English`);
+    else if (en.trim() === es.trim())
+      out.push(`PROMPTS ${asset} ${key}: ${s} Spanish is a copy of the English`);
     for (const text of [en, es].filter(Boolean)) {
       for (const [topic, { re, assets }] of Object.entries(topicWords))
         if (!assets.includes(asset) && re.test(text))
-          out.push(`FOREIGN ${asset} ${key}: "${text.match(re)[0]}" is ${topic} talk (${assets.join(", ")} only): ${text.slice(0, 80)}`);
+          out.push(
+            `FOREIGN ${asset} ${key}: "${text.match(re)[0]}" is ${topic} talk (${assets.join(", ")} only): ${text.slice(0, 80)}`,
+          );
       const nums = (text.match(/\d+(?:[.,]\d+)?/g) || []).filter((n) => n !== "1" && n !== "100");
-      if (nums.length) out.push(`ANSWER ${asset} ${key}: prints ${nums.join(", ")}: ${text.slice(0, 80)}`);
+      if (nums.length)
+        out.push(`ANSWER ${asset} ${key}: prints ${nums.join(", ")}: ${text.slice(0, 80)}`);
     }
   }
-  if (!Array.isArray(p.en?.family) || !Array.isArray(p.es?.family) || p.en.family.length !== p.es.family.length)
+  if (
+    !Array.isArray(p.en?.family) ||
+    !Array.isArray(p.es?.family) ||
+    p.en.family.length !== p.es.family.length
+  )
     out.push(`PROMPTS ${asset} ${key}: family questions need English and Spanish of equal length`);
   return out;
 }
@@ -102,13 +125,24 @@ function selfTest() {
   if (lessonProblems("self", l26, div, { ...ctx, assetFor: () => null }).length)
     throw new Error("self-test: a lesson with no asset (null) must pass");
   const l61 = { id: "6-1", standard: "6.NOS.1", topic: "fractions" };
-  if (!lessonProblems("self", l61, { kind: "fraction", mode: "servings" }, { ...ctx, assetFor: () => "algebra-tiles" }).length)
+  if (
+    !lessonProblems(
+      "self",
+      l61,
+      { kind: "fraction", mode: "servings" },
+      { ...ctx, assetFor: () => "algebra-tiles" },
+    ).length
+  )
     throw new Error("self-test: the shipped 6-1 -> algebra-tiles mapping was not caught");
   const tags = new Set(Object.keys(taxonomy));
   const good = RIVE_PROMPTS["algebra-tiles"]["expression:distribute"];
   const opts = { taxonomyTags: tags, topicWords: TOPIC_WORDS };
-  if (promptProblems("algebra-tiles", "x", good, opts).length) throw new Error("self-test: a clean prompt set failed");
-  const leak = { ...good, en: { ...good.en, miss: "Watch the extreme value: an outlier pulls the mean strongly." } };
+  if (promptProblems("algebra-tiles", "x", good, opts).length)
+    throw new Error("self-test: a clean prompt set failed");
+  const leak = {
+    ...good,
+    en: { ...good.en, miss: "Watch the extreme value: an outlier pulls the mean strongly." },
+  };
   if (!promptProblems("algebra-tiles", "x", leak, opts).some((p) => p.startsWith("FOREIGN")))
     throw new Error("self-test: mean/median words in an algebra prompt were not caught");
   const copy = { ...good, es: { ...good.es, miss: good.en.miss } };
@@ -163,22 +197,31 @@ for (const [key, asset] of Object.entries(RIVE_MAP)) {
   if (!asset) continue;
   const [kind, mode] = key.split(":");
   const byAsset = RIVE_PROMPTS[asset] || {};
-  if (!byAsset[key] && !byAsset[kind]) problems.push(`PROMPTS map ${key} -> ${asset}: no prompt set`);
+  if (!byAsset[key] && !byAsset[kind])
+    problems.push(`PROMPTS map ${key} -> ${asset}: no prompt set`);
   if (mode === undefined && !contracts[asset]) problems.push(`map ${key} -> ${asset}: no contract`);
 }
 const tags = new Set(Object.keys(taxonomy));
 for (const [asset, sets] of Object.entries(RIVE_PROMPTS))
   for (const [key, p] of Object.entries(sets))
-    problems.push(...promptProblems(asset, key, p, { taxonomyTags: tags, topicWords: TOPIC_WORDS }));
+    problems.push(
+      ...promptProblems(asset, key, p, { taxonomyTags: tags, topicWords: TOPIC_WORDS }),
+    );
 
 // one mapping: the engine imports it and carries no table of its own
 const engine = readFileSync(join(ROOT, "assets/rive/rive-math-engine.js"), "utf8");
 if (!/from\s+["']\.\/rive-map\.mjs["']/.test(engine))
   problems.push("ONE MAP assets/rive/rive-math-engine.js does not import ./rive-map.mjs");
 if (/MODEL_TO_RIVE\s*=|ESOL_PROMPTS\s*=|riveAssetForUnit/.test(engine))
-  problems.push("ONE MAP assets/rive/rive-math-engine.js still carries its own mapping or unit-wide prompt table");
+  problems.push(
+    "ONE MAP assets/rive/rive-math-engine.js still carries its own mapping or unit-wide prompt table",
+  );
 
-assertSweptEnough("validate:rive-alignment", benches, "lesson benches under data/practice-studio*/");
+assertSweptEnough(
+  "validate:rive-alignment",
+  benches,
+  "lesson benches under data/practice-studio*/",
+);
 
 console.log(
   `rive alignment: ${tests} self-tests, ${benches} benches (${mapped} with a companion, ${nulls.length} with none: ${nulls.join(" ")}), ${labLessons} lab lessons, ${seen.size} asset/model pairs`,

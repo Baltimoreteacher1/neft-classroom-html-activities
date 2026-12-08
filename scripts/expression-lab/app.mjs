@@ -1,6 +1,6 @@
 // Expression & Equation Lab: page controller. Bundled to curriculum/expression-lab/expression-lab.js
 // by scripts/build-expression-lab.mjs (the algebra engine is not published on its own path).
-import { getPreferredLang, setPreferredLang } from "../../engine/core/i18n.js";
+import { getPreferredLang, setPreferredLang } from "@eduwonderlab/engine/core/i18n.js";
 import { h } from "./dom.mjs";
 import { currentProblem, newRun, onHint, onMiss, onSolved, parallel } from "./ladder.mjs";
 import { DEFAULT_LESSON, LESSON_IDS, LESSONS } from "./lessons.mjs";

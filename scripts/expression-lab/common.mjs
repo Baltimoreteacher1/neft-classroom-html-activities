@@ -1,7 +1,7 @@
 // Shared helpers for the Expression & Equation Lab models (no DOM).
 // Numbers are exact rationals from the shared algebra engine, never floats.
-import { check, evaluate, parse, toPoly } from "../../engine/core/algebra/index.js";
-import { format, parseNumber, q } from "../../engine/core/algebra/rational.js";
+import { check, evaluate, parse, toPoly } from "@eduwonderlab/engine/core/algebra/index.js";
+import { format, parseNumber, q } from "@eduwonderlab/engine/core/algebra/rational.js";
 
 export { check, evaluate, format, parse, parseNumber, q, toPoly };
 

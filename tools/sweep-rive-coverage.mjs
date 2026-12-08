@@ -76,7 +76,9 @@ const topicMatch = (asset, info) => {
   return c.topics.includes(info.topic) || (c.standards || []).includes(info.standard);
 };
 const benchOf = (id) => {
-  const rel = /^4-/.test(id) ? `data/practice-studio-u4/${id}.json` : `data/practice-studio/${id}.json`;
+  const rel = /^4-/.test(id)
+    ? `data/practice-studio-u4/${id}.json`
+    : `data/practice-studio/${id}.json`;
   return existsSync(join(ROOT, rel)) ? read(rel).bench : null;
 };
 const want = (id) => !only.length || only.includes(id);
@@ -85,7 +87,8 @@ const want = (id) => !only.length || only.includes(id);
 const labs = read("data/learning-labs.json").labs.filter((l) => l.lessons.some(want));
 const studioIds = [];
 for (const u of [2, 3, 4, 5, 6, 7, 8, 9])
-  for (let n = 1; n <= 15; n++) if (benchOf(`${u}-${n}`) && want(`${u}-${n}`)) studioIds.push(`${u}-${n}`);
+  for (let n = 1; n <= 15; n++)
+    if (benchOf(`${u}-${n}`) && want(`${u}-${n}`)) studioIds.push(`${u}-${n}`);
 const studioUrl = (id, mode) => {
   if (/^4-/.test(id)) {
     const [, p, c] = UNIT4.find(([u]) => u === id);
@@ -97,15 +100,20 @@ const allHomework = [];
 for (const u of [2, 3, 4, 5, 6, 7, 8, 9])
   for (let n = 1; n <= 15; n++)
     for (const v of ["", "-part2", "-part3"])
-      if (existsSync(join(ROOT, `lessons/${u}-${n}${v}/homework.html`))) allHomework.push(`${u}-${n}${v}`);
-const homework = (homeworkAll ? allHomework : allHomework.filter((_, i) => i % Math.ceil(allHomework.length / 24) === 0)).filter((id) =>
-  want(id.replace(/-part\d$/, "")),
-);
+      if (existsSync(join(ROOT, `lessons/${u}-${n}${v}/homework.html`)))
+        allHomework.push(`${u}-${n}${v}`);
+const homework = (
+  homeworkAll
+    ? allHomework
+    : allHomework.filter((_, i) => i % Math.ceil(allHomework.length / 24) === 0)
+).filter((id) => want(id.replace(/-part\d$/, "")));
 
 import { PROBE, settle, wrongCheck } from "./lib/rive-lesson-probe.mjs";
 
 const { chromium } = await import("playwright");
-const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
+const browser = await chromium.launch(
+  process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
+);
 const rows = [];
 
 async function visit(url, extra = async () => ({})) {
@@ -121,7 +129,10 @@ async function visit(url, extra = async () => ({})) {
     const seen = await page.evaluate(PROBE);
     const off = await ctx.newPage();
     const [path, hash = ""] = url.split("#");
-    await off.goto(`${origin}${path}${path.includes("?") ? "&" : "?"}rive=off${hash ? `#${hash}` : ""}`, { waitUntil: "load", timeout: 30000 });
+    await off.goto(
+      `${origin}${path}${path.includes("?") ? "&" : "?"}rive=off${hash ? `#${hash}` : ""}`,
+      { waitUntil: "load", timeout: 30000 },
+    );
     await settle(off, 1200);
     if (more.reopen) await more.reopen(off);
     const offSeen = await off.evaluate(PROBE);
@@ -134,107 +145,122 @@ async function visit(url, extra = async () => ({})) {
 }
 
 const tasks = [];
-for (const lab of labs) tasks.push(async () => {
-  const r = await visit(`${lab.href}#investigate`);
-  for (const lesson of lab.lessons.filter(want)) {
-    const info = lessonInfo(lesson);
-    rows.push({
-      surface: "lab",
-      lesson,
-      url: lab.href,
-      kindMode: `${lab.model}:${lab.mode}`,
-      ...info,
-      asset: r.seen?.asset || null,
-      rive: r.seen?.rive || null,
-      canvas: !!r.seen?.canvas,
-      prompt: r.seen?.prompt || "",
-      offRive: r.offSeen?.rive || null,
-      topicMatch: topicMatch(r.seen?.asset, info),
-    });
-  }
-  process.stdout.write(".");
-});
+for (const lab of labs)
+  tasks.push(async () => {
+    const r = await visit(`${lab.href}#investigate`);
+    for (const lesson of lab.lessons.filter(want)) {
+      const info = lessonInfo(lesson);
+      rows.push({
+        surface: "lab",
+        lesson,
+        url: lab.href,
+        kindMode: `${lab.model}:${lab.mode}`,
+        ...info,
+        asset: r.seen?.asset || null,
+        rive: r.seen?.rive || null,
+        canvas: !!r.seen?.canvas,
+        prompt: r.seen?.prompt || "",
+        offRive: r.offSeen?.rive || null,
+        topicMatch: topicMatch(r.seen?.asset, info),
+      });
+    }
+    process.stdout.write(".");
+  });
 
 for (const id of studioIds) {
   const bench = benchOf(id);
-  for (const mode of ["practice", "challenge"]) tasks.push(async () => {
-    const url = studioUrl(id, mode);
-    const item = { id: bench.id || "lab-bench", ...bench };
-    // the studio item id is assigned by the runtime; find the first lab item on the page instead
-    const r = await visit(url, async (page) => {
-      const first = await page.evaluate(() => {
-        const rt = window.StudioRT?.api;
-        if (rt?.sections) for (const sec of rt.sections) for (const it of sec.items) if (/^lab-/.test(it.id || "")) return it;
-        const d = document.getElementById("u4-lab-data");
-        return d ? JSON.parse(d.textContent).items.find((it) => it.model) : null;
+  for (const mode of ["practice", "challenge"])
+    tasks.push(async () => {
+      const url = studioUrl(id, mode);
+      const item = { id: bench.id || "lab-bench", ...bench };
+      // the studio item id is assigned by the runtime; find the first lab item on the page instead
+      const r = await visit(url, async (page) => {
+        const first = await page.evaluate(() => {
+          const rt = window.StudioRT?.api;
+          if (rt?.sections)
+            for (const sec of rt.sections)
+              for (const it of sec.items) if (/^lab-/.test(it.id || "")) return it;
+          const d = document.getElementById("u4-lab-data");
+          return d ? JSON.parse(d.textContent).items.find((it) => it.model) : null;
+        });
+        if (!first) return { checked: false };
+        const res = await wrongCheck(page, first);
+        return {
+          ...res,
+          reopen: async (off) => {
+            await wrongCheck(off, first).catch(() => {});
+            await settle(off, 300);
+          },
+        };
       });
-      if (!first) return { checked: false };
-      const res = await wrongCheck(page, first);
-      return {
-        ...res,
-        reopen: async (off) => {
-          await wrongCheck(off, first).catch(() => {});
-          await settle(off, 300);
-        },
-      };
+      const info = lessonInfo(id);
+      rows.push({
+        surface: `studio-${mode}`,
+        lesson: id,
+        url,
+        kindMode: `${item.model?.kind}:${item.model?.mode}`,
+        ...info,
+        asset: r.seen?.asset || null,
+        rive: r.seen?.rive || null,
+        canvas: !!r.seen?.canvas,
+        checked: !!r.checked,
+        prompt: r.seen?.prompt || "",
+        feedback: (r.feedback || "").slice(0, 240),
+        offRive: r.offSeen?.rive || null,
+        offFallbackVisible: r.offSeen ? r.offSeen.fallbackVisible : null,
+        topicMatch: topicMatch(r.seen?.asset, info),
+        errors: r.errors.slice(0, 3),
+      });
+      process.stdout.write(".");
     });
-    const info = lessonInfo(id);
+}
+
+for (const id of homework)
+  tasks.push(async () => {
+    const url = `/lessons/${id}/homework`;
+    const r = await visit(url, async (page) => {
+      // open Try Together the way a family does, then the "See it move" card
+      await page
+        .locator('[data-tab="explore"]')
+        .first()
+        .click()
+        .catch(() => {});
+      await page.waitForTimeout(800);
+      await page
+        .locator("#hw_motion summary")
+        .first()
+        .click()
+        .catch(() => {});
+      await page.waitForTimeout(800);
+      const motion = await page.evaluate(() => {
+        const m = document.getElementById("hw_motion");
+        return m
+          ? { key: m.getAttribute("data-k"), hidden: m.hidden, figure: !!m.querySelector("svg") }
+          : null;
+      });
+      const engineLoaded = await page.evaluate(() =>
+        performance.getEntriesByType("resource").some((e) => e.name.includes("rive-math-engine")),
+      );
+      return { motion, engineLoaded };
+    });
+    const info = lessonInfo(id.replace(/-part\d$/, ""));
     rows.push({
-      surface: `studio-${mode}`,
+      surface: "homework",
       lesson: id,
       url,
-      kindMode: `${item.model?.kind}:${item.model?.mode}`,
+      kindMode: r.motion?.key || null,
       ...info,
       asset: r.seen?.asset || null,
       rive: r.seen?.rive || null,
       canvas: !!r.seen?.canvas,
-      checked: !!r.checked,
       prompt: r.seen?.prompt || "",
-      feedback: (r.feedback || "").slice(0, 240),
+      motionFigure: !!r.motion?.figure,
+      engineLoaded: !!r.engineLoaded,
       offRive: r.offSeen?.rive || null,
-      offFallbackVisible: r.offSeen ? r.offSeen.fallbackVisible : null,
       topicMatch: topicMatch(r.seen?.asset, info),
-      errors: r.errors.slice(0, 3),
     });
     process.stdout.write(".");
   });
-}
-
-for (const id of homework) tasks.push(async () => {
-  const url = `/lessons/${id}/homework`;
-  const r = await visit(url, async (page) => {
-    // open Try Together the way a family does, then the "See it move" card
-    await page.locator('[data-tab="explore"]').first().click().catch(() => {});
-    await page.waitForTimeout(800);
-    await page.locator("#hw_motion summary").first().click().catch(() => {});
-    await page.waitForTimeout(800);
-    const motion = await page.evaluate(() => {
-      const m = document.getElementById("hw_motion");
-      return m ? { key: m.getAttribute("data-k"), hidden: m.hidden, figure: !!m.querySelector("svg") } : null;
-    });
-    const engineLoaded = await page.evaluate(() =>
-      performance.getEntriesByType("resource").some((e) => e.name.includes("rive-math-engine")),
-    );
-    return { motion, engineLoaded };
-  });
-  const info = lessonInfo(id.replace(/-part\d$/, ""));
-  rows.push({
-    surface: "homework",
-    lesson: id,
-    url,
-    kindMode: r.motion?.key || null,
-    ...info,
-    asset: r.seen?.asset || null,
-    rive: r.seen?.rive || null,
-    canvas: !!r.seen?.canvas,
-    prompt: r.seen?.prompt || "",
-    motionFigure: !!r.motion?.figure,
-    engineLoaded: !!r.engineLoaded,
-    offRive: r.offSeen?.rive || null,
-    topicMatch: topicMatch(r.seen?.asset, info),
-  });
-  process.stdout.write(".");
-});
 
 const POOL = Number(arg("pool") || 6);
 let next = 0;
@@ -251,7 +277,10 @@ await Promise.all(
     }
   }),
 );
-rows.sort((a, b) => a.surface.localeCompare(b.surface) || a.lesson.localeCompare(b.lesson, "en", { numeric: true }));
+rows.sort(
+  (a, b) =>
+    a.surface.localeCompare(b.surface) || a.lesson.localeCompare(b.lesson, "en", { numeric: true }),
+);
 await browser.close();
 server.close();
 console.log("");

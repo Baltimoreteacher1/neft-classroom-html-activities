@@ -178,12 +178,21 @@ function fromModule(file, source) {
         .at(-1)
         .properties.find((p) => p.type === "Property" && keyName(p) === "en");
       // The Personal English Studio's blocks and word cards call the English field text or word.
-      const english = sibling ?? (file.endsWith("/agent.js") &&
-        ancestors.at(-1).properties.find((p) => p.type === "Property" && ["text", "word"].includes(keyName(p))));
+      const english =
+        sibling ??
+        (file.endsWith("/agent.js") &&
+          ancestors
+            .at(-1)
+            .properties.find(
+              (p) => p.type === "Property" && ["text", "word"].includes(keyName(p)),
+            ));
       add(ancestors, node, literalText(english?.value, source) ?? "", es);
     } else if (
-      (/(?:entry|practice-moves)\.js$/.test(file) && node.type === "ArrayExpression" && node.elements.length === 2) ||
-      (/(?:practice-loop|family-visuals)\.js$/.test(file) && node.type === "CallExpression" &&
+      (/(?:entry|practice-moves)\.js$/.test(file) &&
+        node.type === "ArrayExpression" &&
+        node.elements.length === 2) ||
+      (/(?:practice-loop|family-visuals)\.js$/.test(file) &&
+        node.type === "CallExpression" &&
         ["bi", "translate"].includes(node.callee.name))
     ) {
       const [first, second] = node.elements || node.arguments;

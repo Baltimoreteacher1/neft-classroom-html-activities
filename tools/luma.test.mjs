@@ -1044,15 +1044,19 @@ test("shared modules Luma imports from outside its folder are cached and served 
     }
 });
 
-
 test("practice links carry only public context and return to the same page", async () => {
-  const { lumaEntry, lumaTopics, practiceReturn, topicForPath } = await import("../lp/assets/luma/entry.js");
+  const { lumaEntry, lumaTopics, practiceReturn, topicForPath } = await import(
+    "../lp/assets/luma/entry.js"
+  );
   const { MOVES } = await import("../lp/assets/luma/practice-moves.js");
   assert.deepEqual(Object.keys(MOVES), lumaTopics);
   const link = lumaEntry("/access-practice-lab/Listening", { lang: "es", grades: "6-8" });
   const params = new URL(link.href, "https://thelanguagepage.com").searchParams;
   assert.equal(params.get("practice"), "listen");
-  assert.equal(practiceReturn(params, "listen"), "/access-practice-lab/Listening?grades=6-8&lang=es");
+  assert.equal(
+    practiceReturn(params, "listen"),
+    "/access-practice-lab/Listening?grades=6-8&lang=es",
+  );
   assert.equal(topicForPath("/access-practice-lab/test/123"), null);
   assert.equal(topicForPath("/access-practice-lab/Listening/1/question"), null);
   assert.equal(practiceReturn(new URLSearchParams({ from: "/" }), "start"), "/");

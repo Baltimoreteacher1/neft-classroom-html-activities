@@ -1,7 +1,7 @@
 // Order of operations (6-3, 6-4): a numerical expression as a tree. A step evaluates one
 // operation whose two inputs are already numbers; any such step keeps the value, any other
 // changes it. The student picks the step, names why, and computes it.
-import { add, div, eq, mul, pow, sub } from "../../engine/core/algebra/rational.js";
+import { add, div, eq, mul, pow, sub } from "@eduwonderlab/engine/core/algebra/rational.js";
 import { evaluate, fmt, int, pick, R, readNumber, rng, same } from "./common.mjs";
 
 const N = (v) => ({ n: String(v) });

@@ -56,12 +56,33 @@ export function build({ C, EASE, enumTransitions, keyHold, keyCubic }) {
     const miss = key === "miss";
     const ok = key === "solved";
     const parts = [
-      miss ? keyCubic("1:20", "opacity", [[0, 0.55], [45, 1], [90, 0.55]]) : keyHold("1:20", "opacity", 0),
+      miss
+        ? keyCubic("1:20", "opacity", [
+            [0, 0.55],
+            [45, 1],
+            [90, 0.55],
+          ])
+        : keyHold("1:20", "opacity", 0),
       keyHold("1:21", "opacity", miss ? 0.5 : 0),
-      ok ? keyCubic("1:22", "opacity", [[0, 0.6], [60, 1], [120, 0.6]]) : keyHold("1:22", "opacity", 0),
+      ok
+        ? keyCubic("1:22", "opacity", [
+            [0, 0.6],
+            [60, 1],
+            [120, 0.6],
+          ])
+        : keyHold("1:22", "opacity", 0),
       keyHold("1:23", "opacity", ok ? 1 : 0),
       key === "exploring"
-        ? keyCubic("1:24", "scaleX", [[0, 1], [45, 1.18], [90, 1]]) + keyCubic("1:24", "scaleY", [[0, 1], [45, 1.18], [90, 1]])
+        ? keyCubic("1:24", "scaleX", [
+            [0, 1],
+            [45, 1.18],
+            [90, 1],
+          ]) +
+          keyCubic("1:24", "scaleY", [
+            [0, 1],
+            [45, 1.18],
+            [90, 1],
+          ])
         : keyHold("1:24", "scaleX", 1) + keyHold("1:24", "scaleY", 1),
     ];
     const loop = key === "idle" ? "oneShot" : "loop";
@@ -141,7 +162,8 @@ export function build({ C, EASE, enumTransitions, keyHold, keyCubic }) {
           status: {
             type: "enum",
             values: STATUSES.map((s) => s[0]),
-            source: "Lab check state; miss = right digits, wrong magnitude (decimal point placement)",
+            source:
+              "Lab check state; miss = right digits, wrong magnitude (decimal point placement)",
           },
         },
       },

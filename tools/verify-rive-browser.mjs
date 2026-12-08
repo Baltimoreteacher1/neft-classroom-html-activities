@@ -70,7 +70,10 @@ function serve() {
       "cache-control": "no-store",
     };
     // Production serves the LP front door with FRONT_CSP; ?csp=no-wasm is the negative control.
-    if ((url.pathname.startsWith("/lp/") || frontRoute(url.pathname).kind === "page") && extname(file) === ".html")
+    if (
+      (url.pathname.startsWith("/lp/") || frontRoute(url.pathname).kind === "page") &&
+      extname(file) === ".html"
+    )
       headers["content-security-policy"] =
         url.searchParams.get("csp") === "no-wasm"
           ? FRONT_CSP.replace(" 'wasm-unsafe-eval'", "")

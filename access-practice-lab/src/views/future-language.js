@@ -140,6 +140,12 @@ function exploreViewHTML(I, band, state) {
   const visibleSystems = ui.systemFilter === "all" ? SYSTEMS : SYSTEMS.filter((s) => s.id === ui.systemFilter);
 
   return html`<div class="fl-explore">
+    <section class="fl-start" aria-labelledby="flStartTitle">
+      <header class="fl-section-head">
+        <h2 id="flStartTitle">${I.T("Start here", "Empieza aquí")}</h2>
+        <p>${I.T("Pick one way in. Your work saves on this device.", "Elige una forma de entrar. Tu trabajo se guarda en este dispositivo.")}</p>
+      </header>
+      <div class="fl-start-grid">
     ${
       recNext
         ? html`<section class="fl-next-card" aria-labelledby="flNextTitle">
@@ -169,14 +175,28 @@ function exploreViewHTML(I, band, state) {
         <a class="fl-primary-btn" href="${BASE}/museum?grades=${BAND_INFO[band]?.picker || band}">${I.T("Choose a museum room", "Elegir una sala")}${icon("arrow-right")}</a>
       </div>
     </section>
+      </div>
+    </section>
 
-    <div class="fl-browse-tools">
-      <label for="flLabFilter">${I.T("Browse by learning experience", "Explora por experiencia de aprendizaje")}</label>
-      <select id="flLabFilter" class="fl-lab-select" data-fl-filter-select>
-        <option value="all"${ui.systemFilter === "all" ? " selected" : ""}>${I.T(`All 6 labs · ${bandMissions.length} experiences`, `Los 6 laboratorios · ${bandMissions.length} experiencias`)}</option>
-        ${SYSTEMS.map((s) => html`<option value="${s.id}"${ui.systemFilter === s.id ? " selected" : ""}>${I.T(s.en, s.es)}</option>`)}
-      </select>
-    </div>
+    <section class="fl-browse" aria-labelledby="flBrowseTitle">
+      <header class="fl-section-head">
+        <h2 id="flBrowseTitle">${I.T("Choose a lab", "Elige un laboratorio")}</h2>
+        <p>${I.T(`${bandMissions.length} experiences in 6 labs for ${profile.labelEn}. Each lab practices language in a different way.`, `${bandMissions.length} experiencias en 6 laboratorios para ${profile.labelEs}. Cada laboratorio practica el lenguaje de una forma distinta.`)}</p>
+      </header>
+      <nav class="fl-lab-index" aria-label="${I.S("Jump to a lab", "Ir a un laboratorio")}">
+        ${SYSTEMS.map((s) => {
+          const n = bandMissions.filter((m) => m.system === s.id).length;
+          return html`<a class="fl-lab-chip fl-tone--${s.tone}" href="#sys-${s.id}" data-fl-lab-jump="${s.id}"><span aria-hidden="true">${icon(s.icon)}</span><span>${I.T(s.en, s.es)}</span><small>${I.T(`${n} experiences`, `${n} experiencias`)}</small></a>`;
+        })}
+      </nav>
+      <div class="fl-browse-tools">
+        <label for="flLabFilter">${I.T("Show", "Mostrar")}</label>
+        <select id="flLabFilter" class="fl-lab-select" data-fl-filter-select>
+          <option value="all"${ui.systemFilter === "all" ? " selected" : ""}>${I.T(`All 6 labs · ${bandMissions.length} experiences`, `Los 6 laboratorios · ${bandMissions.length} experiencias`)}</option>
+          ${SYSTEMS.map((s) => html`<option value="${s.id}"${ui.systemFilter === s.id ? " selected" : ""}>${I.T(s.en, s.es)}</option>`)}
+        </select>
+      </div>
+    </section>
 
     ${
       profile.audioFirst
@@ -209,16 +229,14 @@ function exploreViewHTML(I, band, state) {
               return html`<article class="fl-mission-card${isDone ? " is-done" : ""}">
                 <div class="fl-mc-top">
                   <span class="fl-tag fl-tag--klu">${m.keyLanguageUse}</span>
-                  <span class="fl-mc-status">${isDone ? I.T("Completed + Transferred", "Completado") : hasDraft ? I.T("In progress", "En progreso") : I.T(m.widaCluster, m.widaCluster)}</span>
+                  <span class="fl-mc-status">${isDone ? I.T("Completed + Transferred", "Completado") : hasDraft ? I.T("In progress", "En progreso") : ""}</span>
                 </div>
                 <h3>${I.T(m.title.en, m.title.es)}</h3>
-                <p>${I.T(m.purpose.en, m.purpose.es)}</p>
-                <div class="fl-mc-foot">
-                  <span class="fl-wida-code">${m.widaStandard}</span>
-                  <button type="button" class="fl-open-btn" data-fl-open="${m.id}">
-                    ${isDone ? I.T("Revisit", "Revisar") : hasDraft ? I.T("Continue", "Continuar") : I.T("Start", "Empezar")} <span aria-hidden="true">→</span>
-                  </button>
-                </div>
+                <p class="fl-mc-do"><strong>${I.T("What you do:", "Qué haces:")}</strong> ${I.T(m.purpose.en, m.purpose.es)}</p>
+                <p class="fl-mc-level"><span>${I.T("Level:", "Nivel:")}</span> ${I.T(m.widaCluster, m.widaCluster)} · <span class="fl-wida-code">${m.widaStandard}</span></p>
+                <button type="button" class="fl-open-btn" data-fl-open="${m.id}" aria-label="${isDone ? I.S("Revisit", "Revisar") : hasDraft ? I.S("Continue", "Continuar") : I.S("Start", "Empezar")}: ${I.S(m.title.en, m.title.es)}">
+                  ${isDone ? I.T("Revisit", "Revisar") : hasDraft ? I.T("Continue", "Continuar") : I.T("Start", "Empezar")} <span aria-hidden="true">→</span>
+                </button>
               </article>`;
             })}
           </div>
@@ -861,6 +879,22 @@ export function onChange(e, ctx) {
 
 export async function onClick(e, ctx) {
   const I = i18nFor(ctx);
+
+  const labJump = e.target.closest?.("[data-fl-lab-jump]");
+  if (labJump) {
+    e.preventDefault();
+    if (ui.systemFilter !== "all") {
+      ui.systemFilter = "all";
+      ctx.rerender();
+    }
+    const target = document.getElementById(`sys-${labJump.dataset.flLabJump}`);
+    if (target) {
+      target.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+      target.closest("section")?.setAttribute("tabindex", "-1");
+      target.closest("section")?.focus({ preventScroll: true });
+    }
+    return;
+  }
 
   const tabBtn = e.target.closest?.("[data-fl-tab]");
   if (tabBtn) {

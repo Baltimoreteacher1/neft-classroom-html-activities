@@ -20,7 +20,11 @@ export const PROBE = () => {
       prompt: host.querySelector(".ewl-rive-math__prompt")?.textContent?.trim() || "",
       fallbackVisible: (() => {
         const fb = host.querySelector(".ewl-rive-math__fallback");
-        return !!fb && getComputedStyle(fb).display !== "none" && getComputedStyle(fb).visibility !== "hidden";
+        return (
+          !!fb &&
+          getComputedStyle(fb).display !== "none" &&
+          getComputedStyle(fb).visibility !== "hidden"
+        );
       })(),
     };
   }
@@ -33,13 +37,15 @@ export async function settle(page, ms = 1200) {
   await page.evaluate(() => {
     const roots = [document];
     for (const el of document.querySelectorAll("*")) if (el.shadowRoot) roots.push(el.shadowRoot);
-    for (const r of roots) r.querySelector("[data-rive-asset]")?.scrollIntoView({ block: "center" });
+    for (const r of roots)
+      r.querySelector("[data-rive-asset]")?.scrollIntoView({ block: "center" });
   });
   await page
     .waitForFunction(
       () => {
         const roots = [document];
-        for (const el of document.querySelectorAll("*")) if (el.shadowRoot) roots.push(el.shadowRoot);
+        for (const el of document.querySelectorAll("*"))
+          if (el.shadowRoot) roots.push(el.shadowRoot);
         return roots.some((r) => {
           const s = r.querySelector("[data-rive-asset] .ewl-rive-math__stage");
           return s && s.dataset.rive && s.dataset.rive !== "waiting";
@@ -67,15 +73,22 @@ export async function wrongCheck(page, item) {
       }
     }
     document.getElementById("tab-4")?.click();
-    const el = [...document.querySelectorAll("#u4-lab-host .lab-embed-item")].find((n) => n.querySelector(".lab-model"));
+    const el = [...document.querySelectorAll("#u4-lab-host .lab-embed-item")].find((n) =>
+      n.querySelector(".lab-model"),
+    );
     if (el) el.setAttribute("data-sweep-root", "1");
     return el ? '[data-sweep-root="1"]' : null;
   }, item.id);
   if (!root) return { checked: false };
   await page
-    .waitForFunction((r) => !!document.querySelector(`${r} .lab-model`)?.shadowRoot?.querySelector("[data-control]"), root, {
-      timeout: 15000,
-    })
+    .waitForFunction(
+      (r) =>
+        !!document.querySelector(`${r} .lab-model`)?.shadowRoot?.querySelector("[data-control]"),
+      root,
+      {
+        timeout: 15000,
+      },
+    )
     .catch(() => {});
   const goal = item.goal || {};
   const type = goalType(goal);
@@ -84,10 +97,14 @@ export async function wrongCheck(page, item) {
   if (type === "target") {
     const sols = targetSolutions(item.model, goal);
     idx = goal.free;
-    value = settingsOf(item.model, goal.free).find((v) => !sols.includes(v) && v !== item.model.values[goal.free]);
+    value = settingsOf(item.model, goal.free).find(
+      (v) => !sols.includes(v) && v !== item.model.values[goal.free],
+    );
   } else if (type === "match") {
     idx = Number(Object.keys(goal.match)[0]);
-    value = settingsOf(item.model, idx).find((v) => v !== goal.match[idx] && v !== item.model.values[idx]);
+    value = settingsOf(item.model, idx).find(
+      (v) => v !== goal.match[idx] && v !== item.model.values[idx],
+    );
   } else {
     idx = 1;
     value = settingsOf(item.model, 1).find((v) => v !== item.model.values[1]);
@@ -95,7 +112,9 @@ export async function wrongCheck(page, item) {
   if (value === undefined) return { checked: false };
   await page.evaluate(
     ({ root, idx, value }) => {
-      const input = document.querySelector(`${root} .lab-model`).shadowRoot.querySelector(`[data-control="${idx}"]`);
+      const input = document
+        .querySelector(`${root} .lab-model`)
+        .shadowRoot.querySelector(`[data-control="${idx}"]`);
       input.value = String(value);
       input.dispatchEvent(new Event("input", { bubbles: true }));
     },
@@ -105,7 +124,11 @@ export async function wrongCheck(page, item) {
   if (!(await btn.count())) return { checked: false };
   await btn.click().catch(() => {});
   await page.waitForTimeout(400);
-  const feedback = (await page.locator(`${root} .item-fb`).innerText().catch(() => "")).trim();
+  const feedback = (
+    await page
+      .locator(`${root} .item-fb`)
+      .innerText()
+      .catch(() => "")
+  ).trim();
   return { checked: true, feedback };
 }
-
