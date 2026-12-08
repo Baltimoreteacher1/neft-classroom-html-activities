@@ -73,6 +73,7 @@ let station;
 let order;
 let orders = 0;
 let solved = false;
+rive = mountRiveAsset(oven, "kitchen-oven", { fallback: oven.querySelector("img"), values: { orders } });
 
 function action(type, value, label, extra = "") {
   return `<button type="button" data-action="${type}" data-value="${value}" ${extra}>${label}</button>`;
@@ -148,7 +149,6 @@ host.addEventListener("click", (event) => {
   if (button.dataset.station) {
     station = button.dataset.station;
     orders = 0;
-    rive ??= mountRiveAsset(oven, "kitchen-oven", { fallback: oven.querySelector("img"), values: { orders } });
     rive.set("orders", orders);
     host.querySelectorAll("[data-station]").forEach((choice) => choice.setAttribute("aria-pressed", String(choice === button)));
     work.hidden = false;
