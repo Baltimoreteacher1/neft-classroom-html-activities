@@ -205,7 +205,7 @@ function fluencyLabBlock() {
     .filter(([k]) => !k.startsWith("$"))
     .map(([, v]) => v);
   return html`<section class="section note"><h2>Practice the math</h2>
-<p>The <a href="/math/fluency-lab/">Math Fluency Lab</a> is EduWonderLab's K-8 math practice site: see the idea, try it with a model, then practice one problem at a time with help that explains. The units below give Grade 6 its own language-and-math pages; the Lab gives every grade K-8 math practice now.</p>
+<p>The <a href="/math/fluency-lab/">Math Fluency Lab</a> is a K-8 math practice site: see the idea, try it with a model, then practice one problem at a time with help that explains. The units below give Grade 6 its own language-and-math pages; the Lab gives every grade K-8 math practice now.</p>
 <div class="grid cols-2">${bands.map((b) => html`<article class="card"><h3 class="h4"><a class="card-link" href="${b.deepLink}">${b.label}</a></h3></article>`)}</div>
 <p class="muted">Practice in the Lab, then come back to a Grade 6 unit page below to explain your answer with these sentence frames. Progress stays on your device unless you choose to export it.</p>
 </section>`;

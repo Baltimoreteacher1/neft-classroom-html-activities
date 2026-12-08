@@ -3,6 +3,7 @@ import { crumbsHTML } from "../components.js";
 import { i18nFor, makeI18n } from "../i18n.js";
 import { BASE, DOMAIN_META, html, icon } from "../util.js";
 import { CLASSROOM_ROUTINES, isCorrectOrder, routineForBand } from "./classroom-data.js";
+import { maker } from "../brand.js";
 
 const state = { routine: "", supports: true, revealed: false, size: "large", selected: new Set(), order: [], checked: false, compare: false, note: "" };
 let I = makeI18n("en");
@@ -87,7 +88,7 @@ export async function render(ctx) {
         </section>
       </div>
       ${state.revealed ? revealHTML(task) : html`<section class="classroom-closed" aria-live="polite"><span>03</span><p>${I.T("Question, model response, and independent transfer are hidden.", "La pregunta, la respuesta modelo y la aplicación independiente están ocultas.")}</p><button class="btn" type="button" data-class-reveal>${I.T("Reveal when ready", "Mostrar cuando esté listo")}</button></section>`}
-      <footer class="classroom-footer"><span>${I.T("Teacher-led routine · Anonymous by default · No response collection", "Rutina dirigida por el docente · Anónima por defecto · No se recogen respuestas")}</span><span>${I.T("EduWonderLab original practice · Not an official WIDA assessment", "Práctica original de EduWonderLab · No es una evaluación oficial de WIDA")}</span></footer>
+      <footer class="classroom-footer"><span>${I.T("Teacher-led routine · Anonymous by default · No response collection", "Rutina dirigida por el docente · Anónima por defecto · No se recogen respuestas")}</span><span>${I.T(`${maker()} original practice · Not an official WIDA assessment`, `Práctica original de ${maker()} · No es una evaluación oficial de WIDA`)}</span></footer>
     </div>` };
 }
 

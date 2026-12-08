@@ -33,7 +33,7 @@ export function editorial() {
 <p>Every practice item has an answer key, a stated reason for each answer choice, and a named misconception behind each wrong choice. Students can work with a sentence frame, a word bank or a model, and the support is meant to be faded as they need it less. Scaffolds change how much help a student has. They are not meant to lower what the task asks.</p>
 
 <h2 id="content">How content is made</h2>
-<p>Every practice item, frame and activity is original and written for this site by a Grade 6 math and ESOL teacher in Baltimore City Public Schools. The site uses no WIDA test items. It is powered by EduWonderLab.</p>
+<p>Every practice item, frame and activity is original and written for this site by a Grade 6 math and ESOL teacher in Baltimore City Public Schools. The site uses no WIDA test items.</p>
 <p>Content is kept as data files and turned into pages by a generator, so one correction reaches every page that uses it. A release does not go out until automated checks pass. They confirm that:</p>
 <ul>
 <li>every internal link resolves, and every address that worked before still works;</li>
@@ -42,7 +42,7 @@ export function editorial() {
 <li>every page carries the notice that this is not an official test; and</li>
 <li>every interface string exists in English and Spanish.</li>
 </ul>
-<p>A separate browser check looks for requests to other websites on the pages in the site map. It does not cover every page on eduwonderlab.com. The <a href="https://eduwonderlab.com/about/data-map/">data map</a> on eduwonderlab.com lists every other website the site contacts.</p>
+<p>A separate browser check looks for requests to other websites on the pages in the site map.</p>
 <p>These are automated checks. They find structural mistakes. They are not expert review, and they do not show that an item is a good one.</p>
 
 <h2 id="review">What has been reviewed</h2>

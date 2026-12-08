@@ -5,6 +5,7 @@
 import { installCalmFocus } from "../keep-in-view.js";
 import { chrome } from "./copy.js";
 import { NAV_IDS, routeById, trail } from "./routes.js";
+import { isLanguagePage, maker } from "../brand.js";
 
 installCalmFocus(); // programmatic focus never recentres the page (src/keep-in-view.js)
 
@@ -19,7 +20,7 @@ export function ecoBarHTML(section, lang = "en") {
       return `<li><a href="${r.path}"${here ? ' aria-current="page"' : ""}>${esc(label(r, lang))}</a></li>`;
     })
     .join("");
-  return `<div class="acc-eco-inner"><a class="acc-eco-brand" href="/access-practice-lab/">${esc(t.brand)} <small>${esc(t.brandSub)}</small></a><nav aria-label="${esc(t.navLabel)}"><ul class="acc-eco-nav">${links}</ul></nav></div>`;
+  return `<div class="acc-eco-inner"><a class="acc-eco-brand" href="/access-practice-lab/">${esc(t.brand)}${isLanguagePage() ? "" : ` <small>${esc(t.brandSub)}</small>`}</a><nav aria-label="${esc(t.navLabel)}"><ul class="acc-eco-nav">${links}</ul></nav></div>`;
 }
 
 export function crumbsHTML(section, lang = "en") {
@@ -34,7 +35,7 @@ export function crumbsHTML(section, lang = "en") {
 /** The disclaimer and local-data note. Shared by the standalone footer and the Practice Lab footer. */
 export function footerBlock(lang = "en") {
   const t = chrome(lang);
-  return `<p class="acc-disclaimer"><strong>${esc(t.disclaimerLead)}</strong> ${esc(t.disclaimer)}</p><p class="acc-disclaimer">${esc(t.local)}</p>`;
+  return `<p class="acc-disclaimer"><strong>${esc(t.disclaimerLead)}</strong> ${esc(t.disclaimer.replaceAll("EduWonderLab", maker()))}</p><p class="acc-disclaimer">${esc(t.local)}</p>`;
 }
 
 /**

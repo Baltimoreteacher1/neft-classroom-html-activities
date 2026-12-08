@@ -21,6 +21,7 @@ import {
 } from "../reality-engine.js";
 import { canSpeak, speak } from "../speech.js";
 import { ART, BASE, TIERS, announce, bandLabel, html, icon, raw, storage, wordCount } from "../util.js";
+import { isLanguagePage } from "../brand.js";
 
 const IGN = raw("data-nsr-ignore");
 const MEANING_LENS = Object.freeze({
@@ -503,8 +504,8 @@ export async function render(ctx) {
       <header class="prog-hero reality-hero ${world.colorClass} is-tint">
         <div class="prog-hero-copy">
           <p class="eyebrow">${icon("worlds")} ${T(
-            `EduWonderLab Language Reality · ${bandLabel(band)}`,
-            `Realidad Lingüística EduWonderLab · Grados ${band.replace("-", "–")}`,
+            `${isLanguagePage() ? "Language Reality" : "EduWonderLab Language Reality"} · ${bandLabel(band)}`,
+            `${isLanguagePage() ? "Realidad lingüística" : "Realidad Lingüística EduWonderLab"} · Grados ${band.replace("-", "–")}`,
           )}</p>
           <h1 tabindex="-1">${T("Live the Story. Use the Language.", "Vive la historia. Usa el lenguaje.")}</h1>
           <p class="lead">${T(

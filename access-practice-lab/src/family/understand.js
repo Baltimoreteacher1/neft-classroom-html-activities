@@ -4,6 +4,7 @@
 import { html, icon } from "../util.js";
 import { journeyHTML } from "./journey.js";
 import { SKILLS, crumbs, skillName, subnavHTML } from "./ui.js";
+import { maker } from "../brand.js";
 
 const SECTIONS = (I) => [
   {
@@ -21,8 +22,8 @@ const SECTIONS = (I) => [
   {
     id: "lab",
     title: I.T("What this Practice Lab is, and is not", "Qué es y qué no es este Laboratorio de práctica"),
-    en: "This is independent practice made by EduWonderLab. It is not the official test, it does not give an official score or level, and it cannot tell you what your child will score. Practice helps children feel familiar with the kinds of tasks they will see, and helps you notice what to practice next.",
-    es: "Esta es práctica independiente hecha por EduWonderLab. No es la prueba oficial, no da un puntaje ni un nivel oficial y no puede decirte qué puntaje sacará tu hijo. La práctica ayuda a que los niños se familiaricen con el tipo de tareas que verán y a que tú notes qué practicar después.",
+    en: `This is independent practice made by ${maker()}. It is not the official test, it does not give an official score or level, and it cannot tell you what your child will score. Practice helps children feel familiar with the kinds of tasks they will see, and helps you notice what to practice next.`,
+    es: `Esta es práctica independiente hecha por ${maker()}. No es la prueba oficial, no da un puntaje ni un nivel oficial y no puede decirte qué puntaje sacará tu hijo. La práctica ayuda a que los niños se familiaricen con el tipo de tareas que verán y a que tú notes qué practicar después.`,
   },
   {
     id: "home",

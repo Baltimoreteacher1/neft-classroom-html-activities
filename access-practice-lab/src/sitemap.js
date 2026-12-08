@@ -16,6 +16,7 @@
 //   external opens another site (labelled so nobody is surprised)
 
 import { STUDIO_APP_PAGES } from "./studio-app.js";
+import { isLanguagePage } from "./brand.js";
 
 const P = (en, es) => [en, es];
 
@@ -222,7 +223,7 @@ const TF = ["teacher", "family"];
 const F = ["family"];
 const UPPER = ["3-5", "6-8"];
 
-export const DESTINATIONS = Object.freeze([
+const ALL_DESTINATIONS = Object.freeze([
   {
     id: "content-studio",
     section: "practice",
@@ -2166,6 +2167,11 @@ export const DESTINATIONS = Object.freeze([
     ),
   },
 ]);
+/** On thelanguagepage.com the site stands on its own: destinations that live on eduwonderlab.com (`external`) are not listed
+ *  (Joel, 2026-12-08: "Separate it from eduwonderlab"). Node and eduwonderlab.com keep the full list. */
+export const DESTINATIONS = isLanguagePage()
+  ? Object.freeze(ALL_DESTINATIONS.filter((d) => !d.external))
+  : ALL_DESTINATIONS;
 
 // ── lookups ──────────────────────────────────────────────────────────────────────────────────
 export const SECTION_BY_ID = Object.freeze(Object.fromEntries(SECTIONS.map((s) => [s.id, s])));

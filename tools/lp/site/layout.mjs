@@ -32,8 +32,18 @@ const preload = (f) => `<link rel="preload" href="${f}" as="font" type="font/wof
 // Teacher Tools, Content + Language, ACCESS Guide, About) are in the footer.
 export const NAV = [
   { key: "teachers", href: "/access-teacher/", i18n: "nav.teachers", label: "Teachers" },
-  { key: "students", href: "/access-practice-lab/students", i18n: "nav.students", label: "Students" },
-  { key: "families", href: "/access-practice-lab/family-start", i18n: "nav.families", label: "Families" },
+  {
+    key: "students",
+    href: "/access-practice-lab/students",
+    i18n: "nav.students",
+    label: "Students",
+  },
+  {
+    key: "families",
+    href: "/access-practice-lab/family-start",
+    i18n: "nav.families",
+    label: "Families",
+  },
   { key: "find", href: "/access-practice-lab/search", i18n: "nav.find", label: "Find Resources" },
   { key: "help", href: "/access-practice-lab/site-guide", i18n: "nav.help", label: "Help" },
 ];
@@ -161,7 +171,11 @@ function footer() {
       ])}
       ${col("footer.families", "Families", [
         ["/access-guide/families/resources/", "Family Resources", "footer.familyResources"],
-        ["/access-guide/families/conference-guide/", "Parent–teacher conference kit", "footer.conference"],
+        [
+          "/access-guide/families/conference-guide/",
+          "Parent–teacher conference kit",
+          "footer.conference",
+        ],
         ["/access-guide/families/", "Guide for families", "footer.familyGuide"],
         ["/access-practice-lab/family-start", "Practice together", "footer.familyPractice"],
         ["/math/fluency-lab/family/", "Practice math together (K–8)", "footer.fluencyFamily"],
@@ -176,7 +190,7 @@ function footer() {
     </div>
     <p class="signals-line">${signalsToggle()} <a href="/about/privacy/#activity-counts" data-i18n="footer.counts">How activity is counted</a></p>
     <p class="muted" data-draft-note hidden data-i18n="display.draftNote">Interface text in this language is a draft awaiting review by a native speaker.</p>
-    <p class="disclaimer" data-disclaimer><span data-i18n="disclaimer">${DISCLAIMER}</span> <span data-i18n="footer.powered">Powered by EduWonderLab</span>.</p>
+    <p class="disclaimer" data-disclaimer><span data-i18n="disclaimer">${DISCLAIMER}</span></p>
   </div>
 </footer>`;
 }

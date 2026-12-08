@@ -8,6 +8,7 @@ import { choiceTarget, inputHTML, reduceAnswer } from "../items.js";
 import { isRecording } from "../recorder.js";
 import { PREFIX } from "../store.js";
 import { BASE, announce, html, icon, raw, safeJson, storage } from "../util.js";
+import { maker } from "../brand.js";
 
 // ── EduWonderLab rehearsal settings ───────────────────────────────────────────
 const RH_KEY = `${PREFIX}:rehearsal`;
@@ -19,9 +20,9 @@ export const REHEARSAL_TOOLS = [
   { id: "scratch", label: "Scratchpad", help: "A notes box for your thinking. It is never scored and stays on this device.", labelEs: "Bloc de notas", helpEs: "Un cuadro de notas para tus ideas. Nunca se califica y se queda en este dispositivo." },
 ];
 export const REHEARSAL_NOTICE =
-  "These are EduWonderLab rehearsal settings, not official WIDA ACCESS accommodations. The official test has its own accommodation settings that this rehearsal does not copy. Ask your teacher which supports are in your testing plan.";
+  `These are ${maker()} rehearsal settings, not official WIDA ACCESS accommodations. The official test has its own accommodation settings that this rehearsal does not copy. Ask your teacher which supports are in your testing plan.`;
 export const REHEARSAL_NOTICE_ES =
-  "Estos son ajustes de ensayo de EduWonderLab, no adaptaciones oficiales de WIDA ACCESS. La prueba oficial tiene sus propios ajustes de adaptación que este ensayo no copia. Pregunta a tu docente qué apoyos están en tu plan de evaluación.";
+  `Estos son ajustes de ensayo de ${maker()}, no adaptaciones oficiales de WIDA ACCESS. La prueba oficial tiene sus propios ajustes de adaptación que este ensayo no copia. Pregunta a tu docente qué apoyos están en tu plan de evaluación.`;
 
 /** Saved settings; anything unreadable (blocked storage, old data) falls back to all off. */
 export function rehearsalPrefs() {
@@ -43,8 +44,8 @@ export const rehearsalClasses = (p = rehearsalPrefs()) =>
  */
 export function rehearsalToolbarHTML({ compact = false, I = makeI18n("en") } = {}) {
   const p = rehearsalPrefs();
-  return html`<section class="rh-tools" aria-label="${I.S("EduWonderLab rehearsal settings", "Ajustes de ensayo de EduWonderLab")}">
-    ${compact ? "" : html`<h2>${I.T("EduWonderLab rehearsal settings", "Ajustes de ensayo de EduWonderLab")}</h2>`}
+  return html`<section class="rh-tools" aria-label="${I.S(`${maker()} rehearsal settings`, `Ajustes de ensayo de ${maker()}`)}">
+    ${compact ? "" : html`<h2>${I.T("${maker()} rehearsal settings", "Ajustes de ensayo de ${maker()}")}</h2>`}
     <div class="rh-row">
       ${REHEARSAL_TOOLS.map(
         (t) =>
@@ -54,7 +55,7 @@ export function rehearsalToolbarHTML({ compact = false, I = makeI18n("en") } = {
       )}
     </div>
     <p class="fine rh-note">
-      ${compact ? I.T("EduWonderLab rehearsal settings — not the official WIDA ACCESS accommodations.", "Ajustes de ensayo de EduWonderLab — no son las adaptaciones oficiales de WIDA ACCESS.") : I.T(REHEARSAL_NOTICE, REHEARSAL_NOTICE_ES)}
+      ${compact ? I.T(`${maker()} rehearsal settings — not the official WIDA ACCESS accommodations.`, `Ajustes de ensayo de ${maker()} — no son las adaptaciones oficiales de WIDA ACCESS.`) : I.T(REHEARSAL_NOTICE, REHEARSAL_NOTICE_ES)}
     </p>
     ${p.reader ? raw('<div class="rh-reader" data-rh-reader aria-hidden="true"></div>') : ""}
   </section>`;
@@ -69,8 +70,8 @@ export function onRehearsalClick(e, ctx) {
   const I = i18nFor(ctx);
   announce(
     I.S(
-      `${tool.label} ${next[tool.id] ? "on" : "off"}. This is an EduWonderLab rehearsal setting.`,
-      `${tool.labelEs} ${next[tool.id] ? "activado" : "desactivado"}. Este es un ajuste de ensayo de EduWonderLab.`,
+      `${tool.label} ${next[tool.id] ? "on" : "off"}. This is an ${maker()} rehearsal setting.`,
+      `${tool.labelEs} ${next[tool.id] ? "activado" : "desactivado"}. Este es un ajuste de ensayo de ${maker()}.`,
     ),
   );
   ctx.rerender();
@@ -213,7 +214,7 @@ ${state.typed}</textarea>`,
             ${
               rehearsalPrefs().scratch
                 ? html`<label class="field rh-scratch"
-                    ><span>${I.T("Scratchpad (EduWonderLab rehearsal setting, never scored)", "Bloc de notas (ajuste de ensayo de EduWonderLab, nunca se califica)")}</span
+                    ><span>${I.T(`Scratchpad (${maker()} rehearsal setting, never scored)`, `Bloc de notas (ajuste de ensayo de ${maker()}, nunca se califica)`)}</span
                     ><textarea rows="3" data-tool-scratch ${IGN}>${state.scratch}</textarea></label
                   >`
                 : ""

@@ -2,7 +2,7 @@
 // index.html and the live (bilingual) chrome never describe different navigation.
 import { footerParts } from "../../shared/lp-review/labels.mjs";
 import { isEarlyBand } from "./bands.js";
-import { brandName } from "./brand.js";
+import { brandName, isLanguagePage, maker } from "./brand.js";
 import { langSwitchHTML } from "./i18n.js";
 import { CHROME } from "./acc/copy.js";
 import { syncAudience } from "./audience.js";
@@ -225,7 +225,7 @@ export function footerHTML(ctx, I) {
   return html`<div class="footer-brand">
       <strong>${brandName(T("ACCESS Practice Lab", "Laboratorio de práctica ACCESS"))}</strong>
       <p>
-        ${T("Classroom practice in listening, reading, speaking and writing for multilingual learners from kindergarten to grade 8, by EduWonderLab.", "Práctica de clase en comprensión auditiva, lectura, expresión oral y escritura para estudiantes multilingües de kínder a 8.º grado, por EduWonderLab.")}
+        ${isLanguagePage() ? T("Classroom practice in listening, reading, speaking and writing for multilingual learners from kindergarten to grade 8.", "Práctica de clase en comprensión auditiva, lectura, expresión oral y escritura para estudiantes multilingües de kínder a 8.º grado.") : T("Classroom practice in listening, reading, speaking and writing for multilingual learners from kindergarten to grade 8, by EduWonderLab.", "Práctica de clase en comprensión auditiva, lectura, expresión oral y escritura para estudiantes multilingües de kínder a 8.º grado, por EduWonderLab.")}
       </p>
       ${footerMark(I)}
     </div>
@@ -274,7 +274,7 @@ export function footerHTML(ctx, I) {
     </p>
     <p class="footer-legal">
       <strong>${T(CHROME.en.disclaimerLead, CHROME.es.disclaimerLead)}</strong>
-      ${T(CHROME.en.disclaimer, CHROME.es.disclaimer)}
+      ${T(CHROME.en.disclaimer.replaceAll("EduWonderLab", maker()), CHROME.es.disclaimer.replaceAll("EduWonderLab", maker()))}
     </p>
     <p class="footer-build" id="labBuild"></p>`;
 }

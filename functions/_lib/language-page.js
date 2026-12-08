@@ -359,7 +359,6 @@ export function familyTourElsewhere(url) {
  */
 export const LAB_BRAND = {
   name: "The Language Page",
-  poweredBy: "Powered by EduWonderLab",
   // Joel, 2026-11-24 (data/product-decisions.json "lp-site-name-the-language-page"): one name and one plain promise.
   // "ACCESS Practice Lab" names one section, the test-practice area, not the site.
   descriptor: "English for school, in your language, K–8",
@@ -493,6 +492,12 @@ export function brandLabHtml(html, pathname) {
   if (html.includes('<meta name="lp-front"')) return mathAtlasHtml(html, pathname);
   const studio = studioFor(pathname);
   if (studio) return studioLabHtml(html, studio, pathname);
+  // The Learning Studios landing page is shared with eduwonderlab.com. Here it names this site and drops the links that
+  // only lead back to eduwonderlab.com (Joel, 2026-12-08: "Separate it from eduwonderlab").
+  if (pathname === LEARNING_STUDIOS_BASE || pathname.startsWith(`${LEARNING_STUDIOS_BASE}/`))
+    html = html
+      .replace(/<a href="\/">EduWonderLab<\/a>/g, `<a href="/">${LAB_BRAND.name}</a>`)
+      .replace(/\s*<a href="\/curriculum\/">[^<]*<\/a>/g, "");
   const canonicalPath = pathname === LAB_BASE || pathname === `${LAB_BASE}/` ? "/" : pathname;
   const canonical = `https://${LANGUAGE_PAGE_HOST}${canonicalPath}`;
   const titled = hubTitle(html)
