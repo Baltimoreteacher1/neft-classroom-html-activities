@@ -6,6 +6,7 @@ import { art, DOMAIN_CLASS, emblem, sectionHead, tx } from "./atlas.mjs";
 import { icon } from "./icons.mjs";
 import { DISCLAIMER } from "./layout.mjs";
 import { CLUSTERS, DOMAINS, ELD, esc, html, PL_LABEL, raw, words } from "./util.mjs";
+import { buildWordLab, seededShuffle } from "./wordlab.mjs";
 
 // docs/fluency-lab-crosswalk.json: the Math Fluency Lab has no "cluster" of its own on this site, so these
 // practice pages point to it by matching grade band instead.
@@ -206,6 +207,43 @@ ${set.items.map((it, i) => {
 </tbody></table></div></section>`;
 }
 
+/** The Word Lab on paper: same words and sentences as the on-screen games, no script needed. Not for listening sets
+ * (the sentences come from the audio script, so a printed copy would hand students the answers to the listening items). */
+function wordLabSheet(set, pictures) {
+  if (set.domain === "listening") return "";
+  const lab = buildWordLab(set, pictures);
+  if (lab.terms.length < 3) return "";
+  const order = seededShuffle(
+    lab.terms.map((_, i) => i),
+    `${set.id}:print`,
+    false,
+  );
+  const L = (n) => String.fromCharCode(65 + n);
+  const fillKey = lab.fill.map((f, i) => `${i + 1}. ${f.answer}`).join("   ");
+  const sheet = html`<section class="print-only wl-print" data-no-wordpop aria-label="Word Lab">
+<h2>Word Lab</h2>
+<h3>1. Match it: write the letter of the meaning next to each word.</h3>
+<div class="wl-print-match"><ol>${lab.terms.map((t) => html`<li><span class="wl-blank">____</span> ${t.term}</li>`)}</ol>
+<ul class="wl-print-defs">${order.map((ti, n) => html`<li><strong>${L(n)}.</strong> ${lab.terms[ti].def}</li>`)}</ul></div>
+${
+  lab.fill.length
+    ? html`<h3>2. Fill the gap: write the word from the bank.</h3>
+<p class="wl-print-bank"><strong>Word bank:</strong> ${lab.fillBank.join(" · ")}</p>
+<ol>${lab.fill.map((f) => html`<li>${f.before}<span class="wl-blank">__________</span>${f.after}</li>`)}</ol>`
+    : ""
+}
+<h3>${lab.fill.length ? "3" : "2"}. Build it: put the words in order and write the sentence.</h3>
+<ol>${lab.build.map((b) => html`<li><p class="wl-print-tokens">${b.tokens.join(" / ")}</p><p class="write-lines"></p></li>`)}</ol>
+</section>`;
+  const key = html`<section class="teacher-only answer-key wl-key" data-teacher data-no-wordpop hidden>
+<h2>Word Lab answer key</h2>
+<p><strong>Match it:</strong> ${lab.terms.map((t, ti) => `${t.term} = ${L(order.indexOf(ti))}`).join(", ")}</p>
+${lab.fill.length ? html`<p><strong>Fill the gap:</strong> ${fillKey}</p>` : ""}
+<p><strong>Build it:</strong></p><ol>${lab.build.map((b) => html`<li>${b.text}</li>`)}</ol>
+</section>`;
+  return html`${sheet}${key}`;
+}
+
 function modeBar(kind) {
   return html`<div class="mode-bar no-print">
   <div class="seg" role="group" aria-label="View">
@@ -296,6 +334,7 @@ function writingSet(set) {
 }
 
 export function setPage(set, data) {
+  const labSheet = wordLabSheet(set, data.pictures);
   const body = {
     reading: readingSet,
     listening: listeningSet,
@@ -312,6 +351,7 @@ ${modeBar(set.domain)}
 <div class="practice" data-practice="${set.domain}" data-set="${set.id}">
 ${body}
 ${set.items ? answerKey(set) : ""}
+${labSheet}
 </div>
 <section class="at-section wordlab no-print" id="word-lab" data-wordlab="${set.id}"${set.domain === "listening" ? raw(" data-locked") : ""} aria-label="Word Lab" hidden></section>
 <section class="at-section no-print"><h2 class="atlas-display-md" data-i18n="practice.more">More practice</h2><div class="at-ledger at-ledger--pair">${siblings.map((s) => setCard(s))}</div></section>
