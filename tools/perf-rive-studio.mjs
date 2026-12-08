@@ -12,7 +12,9 @@ import { serve } from "./rive-studio-probe.mjs";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const RUNS = Number(process.argv[2] || 5);
 const { server, url } = await serve();
-const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
+const browser = await chromium.launch(
+  process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
+);
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 async function run(before, tab) {
@@ -23,13 +25,21 @@ async function run(before, tab) {
   if (before) await page.route(/predictive\/rive\/(studio\.js|rive\.css)/, (r) => r.abort());
   await page.addInitScript(() => {
     globalThis.perf = { lcp: 0, long: 0 };
-    new PerformanceObserver((l) => (globalThis.perf.lcp = l.getEntries().at(-1).startTime)).observe({ type: "largest-contentful-paint", buffered: true });
-    new PerformanceObserver((l) => (globalThis.perf.long += l.getEntries().length)).observe({ type: "longtask", buffered: true });
+    new PerformanceObserver((l) => (globalThis.perf.lcp = l.getEntries().at(-1).startTime)).observe(
+      { type: "largest-contentful-paint", buffered: true },
+    );
+    new PerformanceObserver((l) => (globalThis.perf.long += l.getEntries().length)).observe({
+      type: "longtask",
+      buffered: true,
+    });
   });
   await page.goto(`${url}/access-teacher/predictive/?demo=1&tab=${tab}`);
   await page.waitForSelector(".pi-tabs");
   await page.waitForTimeout(5000);
-  const load = await page.evaluate(() => ({ ...globalThis.perf, fcp: performance.getEntriesByName("first-contentful-paint")[0]?.startTime }));
+  const load = await page.evaluate(() => ({
+    ...globalThis.perf,
+    fcp: performance.getEntriesByName("first-contentful-paint")[0]?.startTime,
+  }));
   // Frame time while the pointer moves over the hero and the page scrolls.
   await page.evaluate(() => {
     globalThis.deltas = [];
@@ -42,7 +52,8 @@ async function run(before, tab) {
     requestAnimationFrame(tick);
   });
   const box = await page.locator(".pi-hero").boundingBox();
-  for (let i = 0; i < 30; i++) await page.mouse.move(box.x + (box.width * i) / 30, box.y + box.height / 2);
+  for (let i = 0; i < 30; i++)
+    await page.mouse.move(box.x + (box.width * i) / 30, box.y + box.height / 2);
   for (let i = 0; i < 10; i++) {
     await page.mouse.wheel(0, 250);
     await page.waitForTimeout(80);
@@ -59,8 +70,12 @@ for (const tab of ["today", "growth"]) {
   for (const before of [true, false]) {
     const rows = [];
     for (let i = 0; i < RUNS; i++) rows.push(await run(before, tab));
-    const m = Object.fromEntries(Object.keys(rows[0]).map((k) => [k, Math.round(median(rows.map((r) => r[k] || 0)))]));
-    console.log(`${tab.padEnd(7)} ${before ? "before" : "after "} FCP ${m.fcp}ms LCP ${m.lcp}ms longtasks ${m.long} frame p50 ${m.p50}ms p95 ${m.p95}ms`);
+    const m = Object.fromEntries(
+      Object.keys(rows[0]).map((k) => [k, Math.round(median(rows.map((r) => r[k] || 0)))]),
+    );
+    console.log(
+      `${tab.padEnd(7)} ${before ? "before" : "after "} FCP ${m.fcp}ms LCP ${m.lcp}ms longtasks ${m.long} frame p50 ${m.p50}ms p95 ${m.p95}ms`,
+    );
   }
 }
 await browser.close();

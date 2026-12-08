@@ -310,7 +310,15 @@ const COVERAGE = [
   // Language partner, Axiom gate machine) keep their own rules; verify:rive-browser drives all three.
   [
     /^(rive\/|assets\/rive\/|assets\/vendor\/rive-canvas-lite-|scripts\/rive\/|tools\/(rive-assets\.test|rive-math-engine\.test|verify-rive-browser|validate-rive-alignment|sweep-rive-coverage|verify-rive-studio|rive-studio-probe|perf-rive-studio)\.mjs$|assets\/vendor\/rive-canvas-2|access-teacher\/predictive\/rive\/|tools\/rive(?:-journeys)?\/|docs\/rive\/)/,
-    ["validate:rive", "validate:rive-alignment", "test", "verify:rive-browser", "verify:rive-studio", "validate:js-syntax", "check"],
+    [
+      "validate:rive",
+      "validate:rive-alignment",
+      "test",
+      "verify:rive-browser",
+      "verify:rive-studio",
+      "validate:js-syntax",
+      "check",
+    ],
   ],
   // MATH MUSEUM: the optional gallery inside practice studios, learning labs and family pages, and its two checks.
   [
