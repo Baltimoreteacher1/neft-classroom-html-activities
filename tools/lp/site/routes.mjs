@@ -57,6 +57,7 @@ import { signalsReportHero, signalsReportPage } from "./signals-page.mjs";
 import { styleguide, styleguideHero } from "./styleguide.mjs";
 import * as tp from "./tools-pages.mjs";
 import { CLUSTERS, DOMAINS, ELD, html, SITE } from "./util.mjs";
+import { buildWordLab } from "./wordlab.mjs";
 import { setGlossary, wordEntries } from "./words.mjs";
 
 const TOOL_RENDER = {
@@ -302,9 +303,11 @@ export function renderAll(data, assets) {
       ],
       hero: setHero(s),
       body: setPage(s, data),
-      scripts: ["/lp/assets/practice.js"],
+      scripts: ["/lp/assets/practice.js", "/lp/assets/wordlab.js"],
+      styles: ["/lp/assets/wordlab.css"],
       data: {
         "set-data": setClientData(s),
+        "wordlab-data": buildWordLab(s, data.pictures),
         "lp-words": wordEntries(setGlossary(s), data.pictures, s.id),
       },
       mic: s.domain === "speaking",
