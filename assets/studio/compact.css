@@ -1,0 +1,278 @@
+/* Practice Studio compact layer (screen only), scoped to body.cx-compact (set by assets/studio/compact.js).
+ *
+ * A studio question used to take a screen and a half on a 1366x768 Chromebook: a two-row stage trail, a 600px skill
+ * wall before the first item, four full-width answer bars, a boxed Help panel, a Workspace bar, and a second problem
+ * (the real-world check) stacked under the first. This sheet keeps every word and every control and changes only the
+ * room they take. compact.js folds the skill reminders and the real-world check behind a visible summary; nothing is
+ * deleted or hidden from assistive technology. `?compact=off` turns the layer off on a device.
+ *
+ * Selectors start `html:root body.cx-compact` so they outrank the focus-layout pilot (clarity.css) and the polish
+ * sheet (`html:root body ...`) without !important. Print is untouched.
+ */
+@media screen {
+  /* ---- stage trail: one row, optional stages labelled ------------------------------------------------- */
+  html:root body.cx-compact .tab-bar .tab-list {
+    display: flex;
+    justify-content: safe center;
+    flex-wrap: nowrap;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  html:root body.cx-compact .tab-bar .tab-list::-webkit-scrollbar {
+    display: none;
+  }
+  html:root body.cx-compact .tab-bar .tab-btn {
+    flex: 0 0 auto;
+    min-height: 44px;
+    gap: 6px;
+    padding: 6px 6px;
+    white-space: nowrap;
+  }
+  html:root body.cx-compact .tab-bar .tab-btn,
+  html:root body.cx-compact .tab-bar .tab-btn .tab-text {
+    min-width: 0;
+    width: auto;
+  }
+  html:root body.cx-compact .tab-bar .tab-btn .tab-name {
+    font-size: 0.88rem;
+  }
+  html:root body.cx-compact .tab-bar .tab-btn .tab-desc {
+    display: none;
+  }
+  html:root body.cx-compact .tab-bar .tab-opt:not(.tab-games) .tab-name::after {
+    content: "bonus";
+    margin-inline-start: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #fff1c7;
+    color: #5c4000;
+    font-size: 0.72rem;
+    font-weight: 700;
+    vertical-align: 2px;
+  }
+  html:root body.cx-compact.show-es .tab-bar .tab-opt:not(.tab-games) .tab-name::after {
+    content: "extra";
+  }
+
+  /* ---- stage head ---------------------------------------------------------------------------------------- */
+  html:root body.cx-compact .tab-panel .topic-strip {
+    align-items: center;
+    margin-block: 2px 8px;
+    padding-block: 0;
+  }
+  html:root body.cx-compact .tab-panel .topic-strip h2 {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+  html:root body.cx-compact .tab-panel .stage-eyebrow {
+    margin: 0;
+  }
+  html:root body.cx-compact .focus-more-btn {
+    margin-block: 4px;
+  }
+
+  /* ---- "Question 3 of 14" line (compact.js) ---------------------------------------------------------------- */
+  html:root body.cx-compact .cx-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 10px;
+    color: #33475b;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+  html:root body.cx-compact .cx-progress-bar {
+    flex: 1;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e3eaf2;
+  }
+  html:root body.cx-compact .cx-progress-bar > span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: #1f8a70;
+    transition: width 0.3s ease;
+  }
+
+  /* ---- the question card ---------------------------------------------------------------------------------- */
+  html:root body.cx-compact .stage-card {
+    padding: 14px 20px 12px;
+  }
+  html:root body.cx-compact .stage-card .item-head {
+    min-height: 0;
+    margin-bottom: 0;
+  }
+  html:root body.cx-compact .stage-card .item-q {
+    margin: 0 0 6px;
+  }
+  html:root body.cx-compact .stage-card .lang-words {
+    margin: 0 0 8px;
+  }
+
+  /* short answers sit two by two (compact.js marks the stack) */
+  html:root body.cx-compact .choice-stack.cx-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  html:root body.cx-compact .choice-stack .choice-btn {
+    min-height: 48px;
+    margin: 0;
+    padding-block: 8px;
+  }
+
+  /* Help is a slim row: the hint button and how many are left, no boxed heading */
+  html:root body.cx-compact .stage-card .hint-area {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin-top: 10px;
+    padding: 6px 10px;
+    border: 1px dashed #e2c98a;
+    background: #fffaf0;
+  }
+  html:root body.cx-compact .stage-card .hint-area::before {
+    content: none;
+    display: none;
+  }
+  html:root body.cx-compact .stage-card .hint-area .hint-btn {
+    width: auto;
+    min-height: 44px;
+  }
+  html:root body.cx-compact .stage-card .hint-area .hint-list {
+    flex-basis: 100%;
+    margin: 0;
+  }
+  html:root body.cx-compact .stage-card .hint-area .hint-list:empty {
+    display: none;
+  }
+  html:root body.cx-compact .stage-card .item-workspace {
+    margin-top: 8px;
+  }
+  html:root body.cx-compact .stage-card .item-workspace details.fw > summary {
+    min-height: 44px;
+    padding-block: 8px;
+  }
+
+  /* ---- folded extras (compact.js) ---------------------------------------------------------------------------- */
+  html:root body.cx-compact details.cx-fold {
+    margin: 12px 0 0;
+    border: 1.5px solid #d5e0ea;
+    border-radius: 14px;
+    background: #fff;
+  }
+  html:root body.cx-compact details.cx-fold > summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 10px 16px;
+    list-style: none;
+    color: #1b2c3f;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  html:root body.cx-compact details.cx-fold > summary > .t-en,
+  html:root body.cx-compact details.cx-fold > summary > .t-es {
+    white-space: nowrap;
+  }
+  html:root body.cx-compact details.cx-fold > summary::-webkit-details-marker {
+    display: none;
+  }
+  html:root body.cx-compact details.cx-fold > summary::after {
+    content: "▸";
+    margin-inline-start: auto;
+    transition: transform 0.2s ease;
+  }
+  html:root body.cx-compact details.cx-fold[open] > summary::after {
+    transform: rotate(90deg);
+  }
+  html:root body.cx-compact details.cx-fold > summary:focus-visible {
+    outline: 3px solid #1f6fb2;
+    outline-offset: 2px;
+  }
+  html:root body.cx-compact details.cx-fold .cx-sub {
+    color: #50637a;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  html:root body.cx-compact details.cx-fold .cx-badge {
+    display: none;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #1f8a70;
+    color: #fff;
+    font-size: 0.75rem;
+  }
+  html:root body.cx-compact details.cx-fold.cx-ready > summary {
+    border-radius: 12px;
+    background: #eef8f3;
+  }
+  html:root body.cx-compact details.cx-fold.cx-ready .cx-badge {
+    display: inline-block;
+  }
+  html:root body.cx-compact details.cx-fold > .cx-fold-body {
+    padding: 0 14px 14px;
+  }
+  html:root body.cx-compact details.cx-fold .wp-inline {
+    margin: 0;
+  }
+  html:root body.cx-compact details.cx-fold .wp-inline-kicker {
+    display: none;
+  }
+
+  /* skill reminders inside the fold: compact tiles */
+  html:root body.cx-compact .cx-fold .ka-skills {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  html:root body.cx-compact .cx-fold .ka-skills > .stage-eyebrow,
+  html:root body.cx-compact .cx-fold .ka-skills > h2 {
+    display: none;
+  }
+  html:root body.cx-compact .cx-fold .ka-skills ol {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 8px;
+  }
+  html:root body.cx-compact .cx-fold .ka-skills li {
+    padding: 10px 12px;
+  }
+  html:root body.cx-compact .cx-fold .ka-skills li h3 {
+    margin: 0 0 4px;
+    font-size: 0.98rem;
+  }
+  html:root body.cx-compact .cx-fold .ka-skills li p {
+    margin: 0 0 4px;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+}
+
+/* wide screens: long stage names (the Unit 4 pages) wrap to a second row instead of being clipped */
+@media screen and (min-width: 901px) {
+  html:root body.cx-compact .tab-bar .tab-list {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
+@media screen and (max-width: 560px) {
+  html:root body.cx-compact .choice-stack.cx-grid:not(.cx-grid-tight) {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+  html:root body.cx-compact .cx-progress-bar > span,
+  html:root body.cx-compact details.cx-fold > summary::after {
+    transition: none;
+  }
+}

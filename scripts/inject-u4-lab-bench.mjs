@@ -53,7 +53,10 @@ const DIMENSION = [
   "assets/dimension.css",
   "assets/studio-dimension.css",
   "assets/studio-polish.css",
+  "assets/studio/compact.css",
 ];
+/** The compact layer's behaviour half (progress line, folds, answer grid), shared with the generated studios. */
+const COMPACT = "assets/studio/compact.js";
 /** The studio typefaces (self-hosted, content-named), the same pair the generated studios load. */
 const FONTS = ["/assets/fonts/inter-aee799.css", "/assets/fonts/plus-jakarta-sans-4f1f37.css"];
 const INVESTIGATION_SCRIPT = "assets/u4-adaptive-investigation.js";
@@ -99,10 +102,10 @@ const THEME_BOOT =
 /** The shared clarity layer and the "My thinking" panel for <head>, stamped with a hash of their own files. */
 function headBlock(/** @type {string} */ slug, /** @type {boolean} */ curiosity) {
   const h = createHash("sha1");
-  for (const f of [...CLARITY, THINKING, TYPE, INVESTIGATION_STYLE, ...DIMENSION])
+  for (const f of [...CLARITY, THINKING, TYPE, INVESTIGATION_STYLE, ...DIMENSION, COMPACT])
     h.update(read(f));
   const v = h.digest("hex").slice(0, 10);
-  return `\n  ${HEAD_BEGIN}\n  ${THEME_BOOT}\n${FONTS.map((f) => `  <link rel="stylesheet" href="${f}">\n`).join("")}  <link rel="stylesheet" href="/${CLARITY[0]}?v=${v}">\n  <link rel="stylesheet" href="/${INVESTIGATION_STYLE}?v=${v}">\n${DIMENSION.map((f) => `  <link rel="stylesheet" href="/${f}?v=${v}">\n`).join("")}  <script src="/${CLARITY[1]}?v=${v}" defer></script>\n  <script type="application/json" id="u4-traps">${json(usedTraps(slug))}</script>\n  <script src="/${THINKING}?v=${v}" defer></script>\n  <script src="/${TYPE}?v=${v}" defer></script>${curiosity ? `\n${curiosityPracticeHead()}` : ""}\n  <!-- u4-clarity:end -->`;
+  return `\n  ${HEAD_BEGIN}\n  ${THEME_BOOT}\n${FONTS.map((f) => `  <link rel="stylesheet" href="${f}">\n`).join("")}  <link rel="stylesheet" href="/${CLARITY[0]}?v=${v}">\n  <link rel="stylesheet" href="/${INVESTIGATION_STYLE}?v=${v}">\n${DIMENSION.map((f) => `  <link rel="stylesheet" href="/${f}?v=${v}">\n`).join("")}  <script src="/${CLARITY[1]}?v=${v}" defer></script>\n  <script type="application/json" id="u4-traps">${json(usedTraps(slug))}</script>\n  <script src="/${THINKING}?v=${v}" defer></script>\n  <script src="/${TYPE}?v=${v}" defer></script>\n  <script src="/${COMPACT}?v=${v}" defer></script>${curiosity ? `\n${curiosityPracticeHead()}` : ""}\n  <!-- u4-clarity:end -->`;
 }
 
 function stamps() {

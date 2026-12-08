@@ -835,11 +835,27 @@ try {
       (d) => /^\d+-\d+$/.test(d) && (!requestedLessons.size || requestedLessons.has(d)),
     );
     let checked = 0;
+    /**
+     * Whether the generator puts a "Which move?" item on this page (scripts/lib/practice-studio-config.mjs): it joins
+     * Practice section 3 / Challenge section 4 unless that section's override replaces its items, and a `focusPractice`
+     * lesson (6-5) swaps the whole Practice page for its own sections. Those pages carry none by decision.
+     */
+    const carriesMove = (/** @type {string} */ id, /** @type {"practice"|"challenge"} */ mode) => {
+      const file = join(REPO_ROOT, `data/practice-studio/${id}.json`);
+      if (!existsSync(file)) return true;
+      const ld = JSON.parse(readFileSync(file, "utf8"));
+      if (!ld.moves?.[mode]) return false;
+      if (mode === "practice" && ld.focusPractice) return false;
+      const ov =
+        mode === "practice" ? ld.stageOverrides?.["2"] : ld.challengeStageOverrides?.["3"];
+      return !Array.isArray(ov?.replaceItems);
+    };
     for (const id of ids)
-      for (const [url, mid] of [
-        [`/math/practice-studio/${id}/`, "mv-p"],
-        [`/math/practice-studio/${id}/challenge/`, "mv-c"],
-      ]) {
+      for (const [url, mid, mode] of /** @type {const} */ ([
+        [`/math/practice-studio/${id}/`, "mv-p", "practice"],
+        [`/math/practice-studio/${id}/challenge/`, "mv-c", "challenge"],
+      ])) {
+        if (!carriesMove(id, mode)) continue;
         const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
         const page = await ctx.newPage();
         await page.goto(origin + url);

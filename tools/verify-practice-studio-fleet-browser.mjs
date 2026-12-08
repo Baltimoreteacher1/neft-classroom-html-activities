@@ -168,7 +168,8 @@ function layoutProbe() {
       }
     if (!held && r.right > vw + 2 && r.left < vw) cut.push(t.slice(0, 30));
   }
-  const tabs = [...document.querySelectorAll(".tab-bar .tab-btn")].filter(visible);
+  // The Games & Fun tab (.tab-games, 6-6 and 6-8) is an optional bonus after the five stages, not a stage.
+  const tabs = [...document.querySelectorAll(".tab-bar .tab-btn:not(.tab-games)")].filter(visible);
   return {
     sideways: document.documentElement.scrollWidth > vw + 1,
     stages: tabs.map(

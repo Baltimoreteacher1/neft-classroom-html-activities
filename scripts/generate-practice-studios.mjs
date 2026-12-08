@@ -125,6 +125,7 @@ function assetPlan(/** @type {Map<string, string>} */ built) {
     ...runtime.slice(1),
     "assets/studio/quest-model.js",
     "assets/studio/quest.js",
+    "assets/studio/compact.js",
   ];
   const styles = [
     "assets/u4-studio.css",
@@ -136,6 +137,7 @@ function assetPlan(/** @type {Map<string, string>} */ built) {
     "assets/dimension.css",
     "assets/studio-dimension.css",
     "assets/studio-polish.css",
+    "assets/studio/compact.css",
   ];
   // The studio typefaces, self-hosted (public/assets/fonts, served at /assets/fonts). Content-named, so never stamped.
   const fonts = ["/assets/fonts/inter-aee799.css", "/assets/fonts/plus-jakarta-sans-4f1f37.css"];

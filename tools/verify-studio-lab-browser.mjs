@@ -83,7 +83,12 @@ let ids = [
   ...UNIT4.map(([id]) => id),
 ]
   .sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
-  .filter((id) => benchOf(id));
+  // `bench.studio: false` keeps the model for the lesson path but puts no lab in the studio (the same rule as
+  // scripts/lib/practice-studio-config.mjs and practice-studio-pages.mjs), so there is nothing on the page to drive.
+  .filter((id) => {
+    const bench = benchOf(id);
+    return bench && bench.studio !== false;
+  });
 if (wanted.length) {
   ids = ids.filter((id) => wanted.includes(id));
   if (!ids.length) {
