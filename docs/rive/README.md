@@ -22,6 +22,11 @@ rediscovering any of this. What shipped, and what did not, is in [LEDGER.md](LED
 
 ## Licensing (read before shipping)
 
+**Status 2026-12-08: licensed.** Joel's workspace is on a paid Rive plan. Every project was republished with
+`npm run build:rive -- --force`; all 13 assets in `assets/rive/manifest.json` are `watermarked: false`, so every
+visitor gets the Rive versions (the static SVG/HTML stays underneath as the fallback). The rules below still
+apply if a future asset is ever published from a Free workspace.
+
 A `.riv` published from a **Free** Rive workspace plays a Rive splash screen ([rive.app/pricing](https://rive.app/pricing):
 "Free exports play a Rive splash screen"; Free also allows 50 CLI publishes a month). Removing it needs the
 Cadet plan or higher. The runtimes themselves are MIT and royalty-free.
@@ -50,6 +55,7 @@ Kill switches: `<html data-rive="off">`, `?rive=off` (remembered per device), `l
 | `tools/verify-rive-browser.mjs` | `verify:rive-browser`: the journeys below in Chromium, with axe.                                                                      |
 | `tools/rive/harness.html`       | Bare harness for one asset: `/tools/rive/harness.html?src=/assets/rive/<id>.riv&ab=<Artboard>&sm=<Machine>&rive=preview`.             |
 | `assets/rive/rive-math-engine.js` | Shared EduWonderLab Rive Mathematics Engine: model→asset mapping, deterministic misconception detection, WIDA/TWR bilingual ESOL prompts, and lifecycle controller. |
+| `scripts/rive/generate-future-engine-rml.mjs` | Generates `rive/fl-engine/` from the layout in `future-language/engine-progress.js` (`ENGINE_FRAME`, `ENGINE_LABS`), so the Rive file and the static SVG cannot drift. |
 | `scripts/rive/generate-math-rml.mjs` | Programmatic RML + `contract.json` generator for the 7 reusable curriculum Rive assets. |
 | `docs/rive/CURRICULUM_INVENTORY.md` | Machine-generated 84-lesson curriculum inventory (`data/rive-curriculum-inventory.json`) built by `scripts/rive/build-curriculum-inventory.mjs`. |
 
@@ -67,6 +73,7 @@ Kill switches: `<html data-rive="off">`, `?rive=off` (remembered per device), `l
 | `number-coord` | `assets/rive/rive-math-engine.js` → `model.mjs` (Units 7 & 9 Integers, Coordinates & Two-Variable) | `posX`, `posY`, `magnitude`, `mode` (`number_line`/`coordinate`/`io_machine`) | Authoritative SVG number line / coordinate plane |
 | `geometry-morph` | `assets/rive/rive-math-engine.js` → `model.mjs` (Unit 5 Area, Nets & Volume; complements Three.js) | `baseScale`, `heightScale`, `morph`, `mode` (`parallelogram`/`triangle`/`prism_net`) | Authoritative SVG polygon/net + Three.js 3D |
 | `stats-balance` | `assets/rive/rive-math-engine.js` → `model.mjs` (Unit 2 Statistics, Outliers & Decimals) | `meanPos`, `medianPos`, `outlierPos`, `spread`, mean-vs-median trap | Authoritative SVG dot plot / histogram / box plot |
+| `fl-engine` | `access-practice-lab/src/future-language/engine-rive.js` (Future Language Lab hero, thelanguagepage.com `/access-practice-lab/future-language`) | `labProgress()` / `engineValues()` in `future-language/engine-progress.js`: missions finished per lab for the learner's band, overall share, and the lab filter (`focus`) | `renderEngineSVG()` constellation (same layout, `ENGINE_LABS`) + HTML legend stating each lab's count in words |
 
 ## Budgets (measured 2026-12-07)
 

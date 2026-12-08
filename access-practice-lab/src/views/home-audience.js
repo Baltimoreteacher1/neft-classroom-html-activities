@@ -77,7 +77,7 @@ export const AUDIENCE_DOORS = Object.freeze([
       "Explora el museo y diseña una forma más humana, visual y conectada de aprender.",
     ],
     href: () => `${BASE}/future-language`,
-    art: { src: `${ATLAS}/scene-home.svg`, w: 1200, h: 520 },
+    art: { src: `${ATLAS}/future-engine.svg`, w: 1200, h: 520 },
   },
 ]);
 

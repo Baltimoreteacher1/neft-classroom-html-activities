@@ -12,7 +12,10 @@
 //      mood follows the engine's verdict; the canvas is live.
 //   6. Axiom City L6-8: a wrong answer jams the machine and the book's own feedback and hint appear; the revised
 //      answer, entered by keyboard only, unlocks it and the progress bar moves.
-//   7. Phone width (390px): no horizontal overflow on the three surfaces.
+//   7. Phone width (390px): no horizontal overflow on the four surfaces.
+//   8. Future Language hub: the Language-to-Action Engine draws over its SVG constellation with the learner's real
+//      per-lab progress; choosing a lab in the legend moves the focus and the canvas stays live; a default visit
+//      mounts it when the asset is licensed, and keeps the SVG with no runtime download when it is watermarked.
 import { createReadStream, existsSync, statSync } from "node:fs";
 import http from "node:http";
 import { extname, join } from "node:path";
@@ -349,6 +352,139 @@ async function main() {
       await axeScan(page, ".gn-machine", "Axiom gate machine");
       await page.close();
     }
+    // 8. Future Language hub: the Language-to-Action Engine
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      await ctx.addInitScript(() => {
+        if (localStorage.getItem("accessPracticeLab:v1:futureLanguage")) return;
+        localStorage.setItem(
+          "accessPracticeLab:v1:futureLanguage",
+          JSON.stringify({
+            version: 1,
+            activeMissionId: "",
+            activeDrafts: {},
+            evidence: [
+              {
+                missionId: "w35-neighborhood-garden",
+                transferred: true,
+                at: "2026-12-08T00:00:00Z",
+              },
+            ],
+          }),
+        );
+      });
+      const page = await ctx.newPage();
+      const runtime = [];
+      page.on("request", (r) => /rive-canvas-lite|\.wasm$/.test(r.url()) && runtime.push(r.url()));
+      await page.goto(`${base}/access-practice-lab/future-language?rive=preview&band=3-5`);
+      await page.waitForSelector("[data-fl-engine]", { timeout: 15000 });
+      await page
+        .waitForFunction(
+          () => document.querySelector("[data-fl-engine]")?.dataset.rive === "on",
+          null,
+          { timeout: 15000 },
+        )
+        .catch(() => {});
+      const r = await page.evaluate(() => {
+        const h = document.querySelector("[data-fl-engine]");
+        const c = h?.querySelector("canvas");
+        const s = h?.querySelector("svg");
+        const cb = c?.getBoundingClientRect();
+        const sb = s?.getBoundingClientRect();
+        return {
+          rive: h?.dataset.rive,
+          values: JSON.parse(h?.dataset.flEngine || "{}"),
+          same:
+            cb &&
+            sb &&
+            Math.abs(cb.x - sb.x) < 1 &&
+            Math.abs(cb.width - sb.width) < 1 &&
+            Math.abs(cb.height - sb.height) < 1,
+          hidden: c?.getAttribute("aria-hidden") === "true" && c?.tabIndex === -1,
+          legend: document
+            .querySelector(".fl-engine-summary")
+            ?.textContent.replace(/\s+/g, " ")
+            .trim(),
+        };
+      });
+      check(
+        "Engine: Rive draws exactly over the SVG constellation",
+        r.rive === "on" && r.same,
+        JSON.stringify({ rive: r.rive, same: r.same }),
+      );
+      check("Engine: canvas hidden from assistive tech and the tab order", r.hidden);
+      check(
+        "Engine: values come from the learner's evidence and the legend says it in words",
+        r.values.worlds > 0 && r.values.simulations === 0 && /1 of 6 labs lit/.test(r.legend || ""),
+        JSON.stringify({ worlds: r.values.worlds, legend: r.legend }),
+      );
+      await page.locator(".fl-engine-chip--council").focus();
+      await page.keyboard.press("Enter");
+      await page
+        .waitForFunction(
+          () =>
+            JSON.parse(document.querySelector("[data-fl-engine]")?.dataset.flEngine || "{}")
+              .focus === "council",
+          null,
+          { timeout: 5000 },
+        )
+        .catch(() => {});
+      await page
+        .waitForFunction(
+          () => document.querySelector("[data-fl-engine]")?.dataset.rive === "on",
+          null,
+          { timeout: 15000 },
+        )
+        .catch(() => {});
+      const f = await page.evaluate(() => ({
+        focus: JSON.parse(document.querySelector("[data-fl-engine]")?.dataset.flEngine || "{}")
+          .focus,
+        pressed: document.querySelector(".fl-engine-chip--council")?.getAttribute("aria-pressed"),
+        rive: document.querySelector("[data-fl-engine]")?.dataset.rive,
+        blocks: [...document.querySelectorAll(".fl-system-block h2")].map((h) => h.id),
+      }));
+      check(
+        "Engine: choosing a lab by keyboard moves the focus, filters the labs, and the canvas stays live",
+        f.focus === "council" &&
+          f.pressed === "true" &&
+          f.rive === "on" &&
+          f.blocks.join() === "sys-council",
+        JSON.stringify(f),
+      );
+      check("Engine: preview downloads the runtime", runtime.length > 0);
+      await axeScan(page, ".fl-hero", "Future Language engine hero");
+      await page.close();
+
+      const plain = await ctx.newPage();
+      const plainRuntime = [];
+      plain.on(
+        "request",
+        (q) => /rive-canvas-lite|\.wasm$/.test(q.url()) && plainRuntime.push(q.url()),
+      );
+      await plain.goto(`${base}/access-practice-lab/future-language?rive=on&band=3-5`);
+      await plain.waitForSelector("[data-fl-engine] svg", { timeout: 15000 });
+      await sleep(1500);
+      const d = await plain.evaluate(() => ({
+        rive: document.querySelector("[data-fl-engine]")?.dataset.rive,
+        canvas: Boolean(document.querySelector("[data-fl-engine] canvas")),
+        svg: getComputedStyle(document.querySelector("[data-fl-engine] svg")).visibility,
+      }));
+      const engineWm = JSON.parse(await (await fetch(`${base}/assets/rive/manifest.json`)).text())
+        .assets["fl-engine"].watermarked;
+      if (engineWm)
+        check(
+          "Engine: default visit keeps the SVG and never downloads the runtime (watermarked asset)",
+          !d.canvas && d.svg === "visible" && plainRuntime.length === 0 && d.rive === "fallback",
+          JSON.stringify({ ...d, runtime: plainRuntime.length }),
+        );
+      else
+        check(
+          "Engine: default visit mounts the licensed engine over the SVG",
+          d.canvas && d.rive === "on" && plainRuntime.length > 0,
+          JSON.stringify({ ...d, runtime: plainRuntime.length }),
+        );
+      await ctx.close();
+    }
     // 7. Phone width
     {
       const page = await (
@@ -357,6 +493,7 @@ async function main() {
       for (const url of [
         `${fam}?rive=preview`,
         `${base}/access-practice-lab/future-language/worlds/w35-neighborhood-garden?rive=preview&band=3-5`,
+        `${base}/access-practice-lab/future-language?rive=preview&band=3-5`,
       ]) {
         await page.goto(url);
         await sleep(2500);

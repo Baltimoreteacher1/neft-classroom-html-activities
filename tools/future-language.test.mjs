@@ -565,3 +565,91 @@ test("world simulations: the SVG world reveals nothing before the first draft an
     assert.match(after, /data-outcome="success"/, m.id);
   }
 });
+
+test("language engine: progress per lab comes from finished transfer tasks in the learner's band only", async () => {
+  const { engineValues, labProgress } = await import(
+    "../access-practice-lab/src/future-language/engine-progress.js"
+  );
+  const band = "3-5";
+  const worlds = missionsForBandAndSystem(band, "worlds");
+  const council = missionsForBandAndSystem(band, "council");
+  const otherBand = missionsForBand("6-8")[0];
+  assert.ok(worlds.length >= 2 && council.length >= 1 && otherBand);
+
+  const empty = labProgress({ evidence: [] }, band, ALL_MISSIONS);
+  assert.equal(empty.doneTotal, 0);
+  assert.equal(empty.labsLit, 0);
+  assert.equal(empty.overall, 0);
+  assert.deepEqual(
+    empty.systems.map((s) => s.id),
+    SYSTEM_IDS,
+  );
+  assert.equal(empty.missionTotal, missionsForBand(band).length);
+
+  const state = {
+    evidence: [
+      { missionId: worlds[0].id, transferred: true },
+      { missionId: worlds[0].id, transferred: true }, // repeated evidence does not double-count
+      { missionId: worlds[1].id, transferred: false }, // started, not finished
+      { missionId: council[0].id, transferred: true },
+      { missionId: otherBand.id, transferred: true }, // another band does not count
+    ],
+  };
+  const p = labProgress(state, band, ALL_MISSIONS);
+  const w = p.systems.find((s) => s.id === "worlds");
+  assert.equal(w.done, 1);
+  assert.equal(w.started, 2);
+  assert.equal(w.value, Math.round((1 / worlds.length) * 100) / 100);
+  assert.equal(p.doneTotal, 2);
+  assert.equal(p.labsLit, 2);
+  assert.ok(p.overall > 0 && p.overall < 1);
+
+  const v = engineValues(p, "council");
+  assert.equal(v.focus, "council");
+  assert.equal(v.worlds, w.value);
+  assert.equal(v.overall, p.overall);
+  assert.equal(engineValues(p, "not-a-lab").focus, "all");
+  assert.equal(labProgress(null, band, ALL_MISSIONS).doneTotal, 0); // corrupt state is treated as empty
+});
+
+test("language engine: the static constellation draws each lab's fill and the focus, and matches the Rive contract", async () => {
+  const { engineValues, labProgress, ENGINE_LABS } = await import(
+    "../access-practice-lab/src/future-language/engine-progress.js"
+  );
+  const { renderEngineSVG } = await import(
+    "../access-practice-lab/src/future-language/illustrations.js"
+  );
+  const { rawText } = await import("../access-practice-lab/src/util.js");
+  const band = "3-5";
+  const worlds = missionsForBandAndSystem(band, "worlds");
+  const all = worlds.map((m) => ({ missionId: m.id, transferred: true }));
+  const fillR = (svg, color) =>
+    Number(new RegExp(`<circle r="([0-9.]+)" fill="${color}"/>`).exec(svg)[1]);
+  const before = rawText(renderEngineSVG(labProgress({ evidence: [] }, band, ALL_MISSIONS)));
+  const after = rawText(
+    renderEngineSVG(labProgress({ evidence: all }, band, ALL_MISSIONS), "worlds"),
+  );
+  assert.match(before, /aria-hidden="true"/);
+  assert.ok(fillR(after, "#2bc4ae") > fillR(before, "#2bc4ae"), "a finished lab's star fills");
+  assert.equal(fillR(after, "#5ab0f0"), fillR(before, "#5ab0f0"), "an untouched lab stays dim");
+  assert.match(after, /class="fl-engine-lab is-focus"/);
+  assert.equal(
+    (after.match(/opacity="0.4">/g) || []).length,
+    5,
+    "the other five labs dim under focus",
+  );
+
+  const contract = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "rive/fl-engine/contract.json"), "utf8"),
+  );
+  const props = contract.viewModel.properties;
+  assert.deepEqual(
+    Object.keys(engineValues(labProgress({ evidence: [] }, band, ALL_MISSIONS))).sort(),
+    Object.keys(props).sort(),
+  );
+  assert.deepEqual(props.focus.values, ["all", ...ENGINE_LABS.map((l) => l.id)]);
+  assert.deepEqual(
+    ENGINE_LABS.map((l) => l.id),
+    SYSTEM_IDS,
+  );
+});

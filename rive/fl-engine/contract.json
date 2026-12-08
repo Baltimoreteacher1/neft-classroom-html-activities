@@ -1,0 +1,86 @@
+{
+  "id": "fl-engine",
+  "artboard": "FutureEngine",
+  "stateMachine": "FutureEngine",
+  "purpose": "The Future Language Lab's Language-to-Action Engine, drawn as a constellation in the lab's hero. A voice core sits at the centre and the six labs orbit it. Each lab star fills, and its beam to the core brightens, as the learner finishes that lab's missions for their grade band; the core's halo follows overall progress; the lab the learner is browsing is lifted forward. It shows the learner, at a glance, where their language has already changed a world and where it has not yet travelled.",
+  "fallback": "renderEngineSVG() in access-practice-lab/src/future-language/illustrations.js draws the same constellation with the same fill per lab, and the HTML legend beside it states each lab's missions finished in words.",
+  "usedBy": [
+    "access-practice-lab/src/future-language/engine-rive.js",
+    "access-practice-lab/src/future-language/illustrations.js",
+    "access-practice-lab/src/views/future-language.js"
+  ],
+  "viewModel": {
+    "name": "FutureEngine",
+    "properties": {
+      "focus": {
+        "type": "enum",
+        "values": [
+          "all",
+          "worlds",
+          "simulations",
+          "encounters",
+          "voice",
+          "director",
+          "council"
+        ],
+        "source": "ui.systemFilter in views/future-language.js (the lab filter the learner chose), via engineValues()"
+      },
+      "overall": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "labProgress().overall in future-language/engine-progress.js"
+      },
+      "worlds": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "labProgress().systems[\"worlds\"].value (missions finished / missions in the band)"
+      },
+      "simulations": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "labProgress().systems[\"simulations\"].value (missions finished / missions in the band)"
+      },
+      "encounters": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "labProgress().systems[\"encounters\"].value (missions finished / missions in the band)"
+      },
+      "voice": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "labProgress().systems[\"voice\"].value (missions finished / missions in the band)"
+      },
+      "director": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "labProgress().systems[\"director\"].value (missions finished / missions in the band)"
+      },
+      "council": {
+        "type": "number",
+        "range": [
+          0,
+          1
+        ],
+        "source": "labProgress().systems[\"council\"].value (missions finished / missions in the band)"
+      }
+    }
+  }
+}

@@ -43,8 +43,57 @@
   gap: clamp(1.25rem, 3vw, 2.5rem);
   align-items: center;
 }
-.fl-hero-art { display: flex; justify-content: flex-end; }
+.fl-hero-art { display: flex; flex-direction: column; align-items: flex-end; gap: 0.85rem; min-width: 0; }
 .fl-hero-svg { display: block; width: 100%; max-width: 28rem; height: auto; border-radius: 1.15rem; box-shadow: 0 12px 30px rgba(8, 24, 38, 0.28); }
+
+/* ── Language-to-Action Engine (static SVG; rive/fl-engine draws over it) ───────────── */
+.fl-engine { position: relative; margin: 0; width: 100%; max-width: 28rem; aspect-ratio: 460 / 280; border-radius: 1.15rem; }
+.fl-engine > svg { width: 100%; height: 100%; }
+.fl-engine > canvas { border-radius: 1.15rem; }
+.fl-engine-svg .fl-engine-orbit { transform-origin: 0 0; animation: fl-engine-orbit 8s linear infinite; }
+.fl-engine-svg .fl-engine-halo { transform-box: fill-box; transform-origin: center; animation: fl-engine-pulse 4s ease-in-out infinite; }
+.fl-engine-svg .fl-engine-bar { transform-box: fill-box; transform-origin: center; animation: fl-engine-voice 2s ease-in-out infinite; animation-delay: calc(var(--i) * -0.4s); }
+.fl-engine-svg .fl-engine-star { animation: fl-engine-twinkle 5s ease-in-out infinite; animation-delay: calc(var(--i) * -0.7s); }
+@keyframes fl-engine-orbit { to { transform: rotate(360deg); } }
+@keyframes fl-engine-pulse { 0%, 100% { transform: scale(0.86); } 50% { transform: scale(1.08); } }
+@keyframes fl-engine-voice { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.45); } }
+@keyframes fl-engine-twinkle { 0%, 100% { opacity: 0.55; } 40% { opacity: 0.15; } 70% { opacity: 0.85; } }
+@media (prefers-reduced-motion: reduce) {
+  .fl-engine-svg * { animation: none !important; }
+}
+:root[data-a11y-motion="reduce"] .fl-engine-svg * { animation: none !important; }
+
+.fl-engine-legend { width: 100%; max-width: 28rem; }
+.fl-engine-summary { margin: 0 0 0.5rem; color: #e6f2f3; font-size: 0.95rem; line-height: 1.45; }
+.fl-engine-summary strong { display: block; color: #ffffff; font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.fl-engine-labs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.fl-engine-chip {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 0.75rem;
+  background: rgba(10, 28, 43, 0.45);
+  color: #ffffff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fl-engine-chip:hover { background: rgba(10, 28, 43, 0.7); }
+.fl-engine-chip.is-on { border-color: #fde18c; background: rgba(10, 28, 43, 0.85); box-shadow: inset 0 0 0 1px #fde18c; }
+.fl-engine-dot { grid-row: span 2; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--dot); }
+.fl-engine-name { font-size: 0.84rem; font-weight: 700; line-height: 1.2; }
+.fl-engine-count { font-size: 0.78rem; color: #cfe3ea; }
+.fl-engine-chip--worlds { --dot: #2bc4ae; }
+.fl-engine-chip--simulations { --dot: #5ab0f0; }
+.fl-engine-chip--encounters { --dot: #f5be4b; }
+.fl-engine-chip--voice { --dot: #f2805e; }
+.fl-engine-chip--director { --dot: #8ed46f; }
+.fl-engine-chip--council { --dot: #f08cbb; }
 
 .fl-eyebrow, .fl-kicker {
   margin: 0 0 0.45rem;
@@ -443,7 +492,8 @@
 
 @media (max-width: 920px) {
   .fl-hero-grid { grid-template-columns: 1fr; }
-  .fl-hero-art { justify-content: flex-start; }
+  .fl-hero-art { align-items: stretch; }
+  .fl-engine, .fl-engine-legend { max-width: none; }
   .fl-mission-layout { grid-template-columns: 1fr; }
   .fl-workspace { position: static; }
 }

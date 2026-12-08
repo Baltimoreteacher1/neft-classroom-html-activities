@@ -4,77 +4,58 @@
 // Botanical Green #2a7f56, Warm Cream #faf6ee, Soft Sky #e3f2ee. Zero purple, zero neon.
 
 import { raw } from "../util.js";
+import { ENGINE_FRAME, ENGINE_LABS, enginePoint } from "./engine-progress.js";
 
 /**
- * Hero illustration for the Explore Hub: a stylized diorama showing speech waves transforming
- * a living landscape (garden, sun, river, community).
+ * The Language-to-Action Engine for the Explore Hub hero: a voice core with the six labs orbiting it. Each lab
+ * star fills, and its beam to the core brightens, in proportion to the missions the learner has finished in that
+ * lab (labProgress() in engine-progress.js). This is the static version every visitor sees; rive/fl-engine draws
+ * the same picture in motion over it when Rive is allowed. Gentle CSS motion (comets, halo) stops under reduced
+ * motion. Decorative: the legend beside it states each lab's progress in words.
  */
-export function renderHeroArtSVG() {
-  return raw(`<svg viewBox="0 0 460 280" width="460" height="280" class="fl-hero-svg" role="img" aria-hidden="true">
-    <defs>
-      <linearGradient id="flHeroSky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#1d4d68"/>
-        <stop offset="100%" stop-color="#2c6f82"/>
-      </linearGradient>
-      <linearGradient id="flHeroHill" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#48a87f"/>
-        <stop offset="100%" stop-color="#2a7f56"/>
-      </linearGradient>
-      <linearGradient id="flHeroSun" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#fde18c"/>
-        <stop offset="100%" stop-color="#f0b443"/>
-      </linearGradient>
-    </defs>
-    <rect width="460" height="280" rx="22" fill="url(#flHeroSky)"/>
-    <!-- Soft atmosphere rings -->
-    <circle cx="366" cy="72" r="56" fill="#fde18c" opacity="0.14"/>
-    <circle cx="366" cy="72" r="38" fill="#fde18c" opacity="0.22"/>
-    <circle cx="366" cy="72" r="26" fill="url(#flHeroSun)"/>
-    <!-- Distant clouds -->
-    <path d="M58 66 h56 a14 14 0 0 0 0-28 a18 18 0 0 0-34-6 a14 14 0 0 0-22 10 a12 12 0 0 0 0 24 z" fill="#ffffff" opacity="0.2"/>
-    <path d="M210 50 h44 a11 11 0 0 0 0-22 a14 14 0 0 0-26-4 a11 11 0 0 0-18 8 a10 10 0 0 0 0 18 z" fill="#ffffff" opacity="0.18"/>
-    <!-- Rolling hills -->
-    <path d="M0 198 Q125 148 250 184 T460 166 L460 280 L0 280 Z" fill="#1d655c"/>
-    <path d="M0 218 Q155 178 305 212 T460 196 L460 280 L0 280 Z" fill="url(#flHeroHill)"/>
-    <!-- Winding warm path -->
-    <path d="M168 280 Q210 232 252 214 Q288 198 310 182 L326 184 Q306 206 274 226 Q244 246 218 280 Z" fill="#f7e9cf"/>
-    <!-- Cozy neighborhood greenhouse / studio -->
-    <g transform="translate(274,116)">
-      <rect x="0" y="28" width="96" height="58" rx="6" fill="#faf6ee" stroke="#15324a" stroke-width="2.5"/>
-      <polygon points="-8,30 48,-2 104,30" fill="#c85a38" stroke="#15324a" stroke-width="2.5" stroke-linejoin="round"/>
-      <rect x="14" y="42" width="24" height="24" rx="4" fill="#b7e4dc" stroke="#15324a" stroke-width="2"/>
-      <line x1="26" y1="42" x2="26" y2="66" stroke="#15324a" stroke-width="1.5"/>
-      <rect x="52" y="46" width="28" height="40" rx="4" fill="#f0b443" stroke="#15324a" stroke-width="2"/>
-      <circle cx="74" cy="66" r="2.5" fill="#15324a"/>
-    </g>
-    <!-- Botanical trees -->
-    <g transform="translate(388,136)">
-      <rect x="16" y="42" width="8" height="28" rx="3" fill="#6b4730"/>
-      <circle cx="20" cy="30" r="20" fill="#1f7a55"/>
-      <circle cx="11" cy="24" r="13" fill="#329c6e"/>
-    </g>
-    <g transform="translate(46,162)">
-      <rect x="14" y="34" width="7" height="24" rx="3" fill="#6b4730"/>
-      <circle cx="18" cy="24" r="17" fill="#1f7a55"/>
-      <circle cx="26" cy="20" r="12" fill="#329c6e"/>
-    </g>
-    <!-- Speech bubble emitting sound waves that bloom into the world -->
-    <g transform="translate(32,76)">
-      <rect x="0" y="0" width="166" height="72" rx="18" fill="#faf6ee" stroke="#15324a" stroke-width="2.5"/>
-      <polygon points="26,72 44,72 22,90" fill="#faf6ee" stroke="#15324a" stroke-width="2.5" stroke-linejoin="round"/>
-      <rect x="24" y="66" width="22" height="8" fill="#faf6ee"/>
-      <!-- Sound wave bars inside speech bubble -->
-      <rect x="20" y="28" width="6" height="16" rx="3" fill="#0d7a74"/>
-      <rect x="32" y="18" width="6" height="36" rx="3" fill="#0d7a74"/>
-      <rect x="44" y="24" width="6" height="24" rx="3" fill="#c85a38"/>
-      <rect x="56" y="14" width="6" height="44" rx="3" fill="#f0b443"/>
-      <rect x="68" y="22" width="6" height="28" rx="3" fill="#0d7a74"/>
-      <line x1="88" y1="26" x2="146" y2="26" stroke="#15324a" stroke-width="4" stroke-linecap="round"/>
-      <line x1="88" y1="42" x2="132" y2="42" stroke="#5b7285" stroke-width="4" stroke-linecap="round"/>
-    </g>
-    <!-- Connecting action arc from speech bubble to world -->
-    <path d="M198 112 Q238 100 264 132" fill="none" stroke="#fde18c" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>
-    <circle cx="264" cy="132" r="5" fill="#fde18c"/>
+export function renderEngineSVG(progress, focus = "all") {
+  const { width, height, cx, cy, rx, ry } = ENGINE_FRAME;
+  const byId = Object.fromEntries((progress?.systems || []).map((s) => [s.id, s.value]));
+  const overall = Math.max(0, Math.min(1, progress?.overall || 0));
+  const mix = (lo, hi, v) => (lo + (hi - lo) * Math.max(0, Math.min(1, v))).toFixed(3);
+  const stars = [
+    [34, 30, 3], [92, 52, 2], [150, 22, 2.5], [300, 28, 2], [404, 34, 3], [438, 92, 2],
+    [24, 140, 2], [440, 150, 2.5], [40, 240, 2.5], [118, 258, 2], [330, 256, 2], [420, 236, 3],
+  ];
+  const beams = ENGINE_LABS.map((l) => {
+    const p = enginePoint(l.angle);
+    return `<line x1="${cx}" y1="${cy}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="${l.color}" stroke-width="4" stroke-linecap="round" opacity="${mix(0.12, 0.95, byId[l.id] || 0)}"/>`;
+  }).join("");
+  const labs = ENGINE_LABS.map((l) => {
+    const p = enginePoint(l.angle);
+    const v = byId[l.id] || 0;
+    const on = focus === "all" || focus === l.id;
+    const scale = focus === l.id ? 1.3 : 1;
+    return `<g class="fl-engine-lab${focus === l.id ? " is-focus" : ""}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${scale})" opacity="${on ? 1 : 0.4}">
+      <circle r="32" fill="${l.color}" opacity="${mix(0.12, 0.95, v) * 0.23}"/>
+      <circle r="22" fill="#0a1c2b" stroke="${l.color}" stroke-width="3"/>
+      <circle r="${mix(17 * 0.22, 17, v)}" fill="${l.color}"/>
+      <circle r="4.5" fill="#ffffff" opacity="0.9"/>
+    </g>`;
+  }).join("");
+  const bars = [-16, -8, 0, 8, 16]
+    .map((dx, i) => {
+      const h = [10, 18, 26, 18, 10][i];
+      return `<rect class="fl-engine-bar" style="--i:${i}" x="${cx + dx - 2.25}" y="${cy - h / 2}" width="4.5" height="${h}" rx="2.25" fill="#0e2639"/>`;
+    })
+    .join("");
+  return raw(`<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" class="fl-hero-svg fl-engine-svg" aria-hidden="true" focusable="false">
+    <rect width="${width}" height="${height}" rx="22" fill="#0e2639"/>
+    ${stars.map(([x, y, r], i) => `<circle class="fl-engine-star" style="--i:${i}" cx="${x}" cy="${y}" r="${r}" fill="#ffffff" opacity="0.55"/>`).join("")}
+    <ellipse cx="${cx}" cy="${cy}" rx="${rx * 0.6}" ry="${ry * 0.6}" fill="none" stroke="#1c3d55" stroke-width="1.5"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#2d5670" stroke-width="2"/>
+    ${beams}
+    <g transform="translate(${cx} ${cy}) scale(1 ${(ry / rx).toFixed(4)})"><g class="fl-engine-orbit"><circle cx="${rx}" cy="0" r="3.5" fill="#ffffff"/><circle cx="${-rx}" cy="0" r="2.5" fill="#fde18c"/></g></g>
+    ${labs}
+    <circle class="fl-engine-halo" cx="${cx}" cy="${cy}" r="59" fill="#fde18c" opacity="${(0.35 * Number(mix(0.25, 1, overall))).toFixed(3)}"/>
+    <circle cx="${cx}" cy="${cy}" r="35" fill="#f0b443"/>
+    <circle cx="${cx}" cy="${cy}" r="29" fill="#fde18c"/>
+    ${bars}
   </svg>`);
 }
 

@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "5f427347672b";
+const BUILD_HASH = "929e038b15b6";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=18bc0",
   "/access-practice-lab/home.css?v=4414b",
@@ -136,7 +136,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/acc/storage/access-db.js?v=da7c3",
   "/access-practice-lab/src/home-resume.js?v=51315",
   "/access-practice-lab/src/vocab-academy/integrations/home.js?v=56709",
-  "/access-practice-lab/src/views/home-audience.js?v=af92d",
+  "/access-practice-lab/src/views/home-audience.js?v=f8a59",
   "/access-practice-lab/src/sitemap-ui.js?v=08f6b",
   "/access-practice-lab/src/platform/views/resourceHub.js?v=c0763",
   "/access-practice-lab/src/views/museum-entry.js?v=c1dff",
@@ -671,7 +671,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/family/engage.js?v=82cee",
   "/access-practice-lab/src/family/growth.js?v=a96a3",
   "/access-practice-lab/src/family/help.js?v=79745",
-  "/access-practice-lab/src/family/hub.js?v=3d344",
+  "/access-practice-lab/src/family/hub.js?v=af16b",
   "/access-practice-lab/src/family/journey-companion.js?v=55cc1",
   "/access-practice-lab/src/family/journey-link.js?v=e1584",
   "/access-practice-lab/src/family/journey.js?v=0a397",
@@ -726,7 +726,9 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/flagship/ui.js?v=47184",
   "/access-practice-lab/src/future-language/action-engine.js?v=b59a7",
   "/access-practice-lab/src/future-language/catalog.js?v=af6bb",
-  "/access-practice-lab/src/future-language/illustrations.js?v=ab552",
+  "/access-practice-lab/src/future-language/engine-progress.js?v=774b5",
+  "/access-practice-lab/src/future-language/engine-rive.js?v=52dda",
+  "/access-practice-lab/src/future-language/illustrations.js?v=9ad05",
   "/access-practice-lab/src/future-language/mission-kit.js?v=d1e1e",
   "/access-practice-lab/src/future-language/missions-35.js?v=438a1",
   "/access-practice-lab/src/future-language/missions-68.js?v=137f2",
@@ -1590,7 +1592,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/detective.js?v=2dea9",
   "/access-practice-lab/src/views/diagnostic.js?v=4113e",
   "/access-practice-lab/src/views/do-activity.js?v=e484b",
-  "/access-practice-lab/src/views/domain-lab.js?v=87cb6",
+  "/access-practice-lab/src/views/domain-lab.js?v=e9f56",
   "/access-practice-lab/src/views/early-hub-data.js?v=750f5",
   "/access-practice-lab/src/views/early-hub-parts.js?v=d96b0",
   "/access-practice-lab/src/views/early-hub.js?v=5f172",
@@ -1604,7 +1606,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/family-copilot.js?v=fd676",
   "/access-practice-lab/src/views/family.js?v=e5c49",
   "/access-practice-lab/src/views/flashcards.js?v=7cf03",
-  "/access-practice-lab/src/views/future-language.js?v=142a9",
+  "/access-practice-lab/src/views/future-language.js?v=ff0ee",
   "/access-practice-lab/src/views/games.js?v=35cc9",
   "/access-practice-lab/src/views/goals.js?v=3dbce",
   "/access-practice-lab/src/views/grammar.js?v=dae82",
@@ -2653,6 +2655,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/pictures/atlas/emblem-reading.svg",
   "/access-practice-lab/pictures/atlas/emblem-speaking.svg",
   "/access-practice-lab/pictures/atlas/emblem-writing.svg",
+  "/access-practice-lab/pictures/atlas/future-engine.svg",
   "/access-practice-lab/pictures/atlas/grade-2-3.svg",
   "/access-practice-lab/pictures/atlas/grade-4-5.svg",
   "/access-practice-lab/pictures/atlas/grade-6-8.svg",

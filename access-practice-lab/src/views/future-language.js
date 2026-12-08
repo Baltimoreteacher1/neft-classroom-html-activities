@@ -14,7 +14,7 @@ import { playRecording, speak, stop as stopSpeech } from "../speech.js";
 import { BASE, announce, ensureStylesheet, html, icon } from "../util.js";
 import { evaluateResponse, evaluateTransfer, runSimulationModel } from "../future-language/action-engine.js";
 import { ALL_MISSIONS, missionById, missionsForBand, systemMeta } from "../future-language/catalog.js";
-import { renderCharacterSVG, renderHeroArtSVG, renderSimulationSVG, renderStoryboardSVG, renderWorldSVG } from "../future-language/illustrations.js";
+import { renderCharacterSVG, renderEngineSVG, renderSimulationSVG, renderStoryboardSVG, renderWorldSVG } from "../future-language/illustrations.js";
 import { BAND_PROFILE, GRADE_BANDS, KEY_LANGUAGE_USES, SYSTEMS } from "../future-language/schema.js";
 import {
   buildLearnerProfile,
@@ -29,6 +29,8 @@ import { workspaceHTML } from "../future-language/workspace.js";
 import { simulateWorld } from "../future-language/world-sim.js";
 import { simStageHTML } from "../future-language/world-stage.js";
 import { speakAsCharacter, startPartnerRive } from "../future-language/partner-rive.js";
+import { engineValues, labProgress } from "../future-language/engine-progress.js";
+import { startEngineRive } from "../future-language/engine-rive.js";
 
 // Ephemeral in-memory UI state per mounted session (persisted drafts live in localStorage via state.js)
 const ui = {
@@ -651,9 +653,47 @@ function passportViewHTML(I, band, state) {
   </section>`;
 }
 
+// The Language-to-Action Engine: the learner's own progress through the six labs, drawn as a constellation
+// (static SVG; rive/fl-engine in motion over it) and stated in words in the legend, whose entries also filter
+// the labs below.
+function engineHeroHTML(I, band, state) {
+  const progress = labProgress(state, band, ALL_MISSIONS);
+  const focus = ui.systemFilter;
+  const values = JSON.stringify(engineValues(progress, focus));
+  const summary =
+    progress.doneTotal === 0
+      ? I.T("Finish a mission and its lab lights up.", "Termina una misión y su laboratorio se enciende.")
+      : I.T(
+          `${progress.labsLit} of 6 labs lit · ${progress.doneTotal} of ${progress.missionTotal} missions finished`,
+          `${progress.labsLit} de 6 laboratorios encendidos · ${progress.doneTotal} de ${progress.missionTotal} misiones terminadas`,
+        );
+  return html`<div class="fl-hero-art">
+    <figure class="fl-engine" data-fl-engine="${values}">
+      ${renderEngineSVG(progress, focus)}
+    </figure>
+    <div class="fl-engine-legend">
+      <p class="fl-engine-summary"><strong>${I.T("Your language engine", "Tu motor del lenguaje")}</strong> ${summary}</p>
+      <ul class="fl-engine-labs">
+        ${progress.systems.map((p) => {
+          const sys = systemMeta(p.id);
+          const on = focus === p.id;
+          return html`<li>
+            <button type="button" class="fl-engine-chip fl-engine-chip--${p.id}${on ? " is-on" : ""}" aria-pressed="${on ? "true" : "false"}" data-fl-filter="${on ? "all" : p.id}">
+              <span class="fl-engine-dot" aria-hidden="true"></span>
+              <span class="fl-engine-name">${I.T(sys.en, sys.es)}</span>
+              <span class="fl-engine-count">${I.T(`${p.done} of ${p.total} finished`, `${p.done} de ${p.total} terminadas`)}</span>
+            </button>
+          </li>`;
+        })}
+      </ul>
+    </div>
+  </div>`;
+}
+
 export async function render(ctx) {
   await ensureStylesheet("future-language.css");
   startPartnerRive();
+  startEngineRive();
   const I = i18nFor(ctx);
   const band = currentBand(ctx);
   const state = loadFutureState();
@@ -714,7 +754,7 @@ export async function render(ctx) {
                     "Describe un plan y mira cómo responde la escena. Explica una causa y pruébala en un modelo en vivo. Revisa un argumento y convence a un consejo, adaptado a tu grado.",
                   )}</p>
                 </div>
-                <div class="fl-hero-art">${renderHeroArtSVG()}</div>
+                ${engineHeroHTML(I, band, state)}
               </div>
               <div class="fl-hero-nav">
                 ${bandPickerHTML(I, band)}
