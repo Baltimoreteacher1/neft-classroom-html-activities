@@ -1,0 +1,272 @@
+/* Word Lab (lp/assets/wordlab.js): Match it, Fill the gap, Build it. Site tokens only; no purple. */
+.wordlab {
+  margin-top: var(--s4, 32px);
+  padding: var(--s3, 24px);
+  border: 2px solid var(--line);
+  border-radius: var(--radius, 16px);
+  background: var(--surface);
+}
+.wordlab h2 {
+  margin-top: 0;
+}
+.wl-stars {
+  color: var(--text);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.wl-locked {
+  padding: var(--s2, 16px);
+  border-radius: var(--radius-sm, 10px);
+  background: var(--amber-tint);
+  border-inline-start: 4px solid var(--amber);
+}
+.wl-locked p {
+  margin: 0;
+}
+.wl-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: var(--s2, 16px) 0;
+}
+.wl-tabs [role="tab"] {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wl-tabs [role="tab"][aria-selected="true"] {
+  background: var(--harbor-800);
+  border-color: var(--harbor-800);
+  color: #fff;
+}
+.wl-tabs [role="tab"].is-done:not([aria-selected="true"]) {
+  border-color: var(--success);
+}
+.wl-panel:focus {
+  outline: none;
+}
+.wl-panel:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+/* Match it */
+.wl-match {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--s2, 16px);
+}
+.wl-col {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.wl-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-sm, 10px);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.wl-def {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.wl-word {
+  font-weight: 700;
+}
+.wl-emoji {
+  font-size: 1.6em;
+  line-height: 1;
+}
+.wl-card:hover:not(:disabled) {
+  border-color: var(--teal-ink);
+}
+.wl-card[aria-pressed="true"] {
+  border-color: var(--harbor-800);
+  background: var(--amber-tint);
+  box-shadow: 0 0 0 2px var(--amber);
+}
+.wl-card.is-matched {
+  border-color: var(--success);
+  background: var(--success-tint);
+  cursor: default;
+}
+.wl-card.is-matched::after {
+  content: "✓";
+  margin-inline-start: auto;
+  color: var(--success);
+  font-weight: 700;
+}
+
+/* Fill the gap */
+.wl-bank,
+.wl-tokens {
+  list-style: none;
+  margin: 0 0 var(--s2, 16px);
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wl-bankword,
+.wl-token,
+.wl-placed {
+  min-height: 44px;
+  font-size: var(--fs-md, 1.1rem);
+  cursor: pointer;
+}
+.wl-bankword[aria-pressed="true"] {
+  background: var(--harbor-800);
+  border-color: var(--harbor-800);
+  color: #fff;
+}
+.wl-bankword:disabled {
+  opacity: 0.45;
+  text-decoration: line-through;
+  cursor: default;
+}
+.wl-fill {
+  display: grid;
+  gap: var(--s2, 14px);
+  padding-inline-start: 1.4em;
+  font-family: var(--font-read);
+  font-size: var(--fs-md, 1.1rem);
+  line-height: 2.1;
+}
+.wl-gap {
+  display: inline-block;
+  min-width: 7ch;
+  min-height: 40px;
+  margin: 0 4px;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 3px solid var(--harbor-800);
+  border-radius: 6px 6px 0 0;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  vertical-align: baseline;
+}
+.wl-gap.is-filled {
+  border-bottom-color: var(--success);
+  background: var(--success-tint);
+  cursor: default;
+}
+
+/* Build it */
+.wl-build {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s3, 24px);
+}
+.wl-build > li {
+  padding: var(--s2, 16px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm, 10px);
+  background: var(--surface-2);
+}
+.wl-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 60px;
+  margin: 6px 0 12px;
+  padding: 8px;
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--radius-sm, 10px);
+  background: var(--surface);
+}
+.wl-line.is-right {
+  border-style: solid;
+  border-color: var(--success);
+  background: var(--success-tint);
+}
+.wl-placed {
+  background: var(--amber-tint);
+}
+
+/* messages + gentle miss */
+.wl-msg {
+  min-height: 1.6em;
+  margin: var(--s2, 16px) 0 0;
+  font-weight: 600;
+}
+.wl-msg.right {
+  color: var(--success);
+}
+.wl-msg.wrong {
+  color: var(--error);
+}
+.wl-msg .btn {
+  margin-inline-start: 8px;
+}
+.is-miss {
+  animation: wl-nudge 0.4s var(--ease, ease);
+  border-color: var(--error) !important; /* !important (documented: a transient miss must win over the matched/filled states for 0.4s) */
+}
+@keyframes wl-nudge {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-miss {
+    animation: none;
+  }
+}
+/* [hidden] must beat .chip's display rule, or a placed word stays in the bank */
+.wordlab [hidden] {
+  display: none !important; /* !important (documented: .chip sets display, and the hidden attribute must win) */
+}
+@media (max-width: 640px) {
+  /* keep words and meanings side by side so a phone never scrolls between the two halves of a pair */
+  .wl-match {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 8px;
+  }
+  .wl-word {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 2px;
+    overflow-wrap: normal;
+    word-break: keep-all;
+  }
+  .wl-card {
+    padding: 6px 8px;
+    min-height: 48px;
+    font-size: var(--fs-sm, 0.9rem);
+    gap: 6px;
+  }
+  .wl-emoji {
+    font-size: 1.25em;
+  }
+  .wordlab {
+    padding: var(--s2, 16px) 12px;
+  }
+}
