@@ -511,6 +511,11 @@ window.LESSON_FAMILY_HOMEWORK = {
     "href": "/lessons/6-8-part2/homework.html",
     "isFamilyHomework": true
   },
+  "6-8-part3": {
+    "text": "🏠 6-8 Factors Part II",
+    "href": "/lessons/6-8-part3/homework.html",
+    "isFamilyHomework": true
+  },
   "6-9": {
     "text": "🏠 Family Practice · Part 1 (optional)",
     "href": "/lessons/6-9/homework.html",

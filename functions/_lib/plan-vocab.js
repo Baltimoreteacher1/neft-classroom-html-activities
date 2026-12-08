@@ -508,6 +508,12 @@ export const ACTIVITIES = [
     unit: 3,
   },
   {
+    path: "/lessons/6-8-part3/homework.html",
+    title: "6-8-part3 6-8 Factors Part II — Family Homework",
+    category: "Homework",
+    unit: 6,
+  },
+  {
     path: "/lessons/1-practice/homework.html",
     title: "1-practice Unit 1 Practice Test — Family Homework",
     category: "Homework",

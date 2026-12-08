@@ -1,0 +1,746 @@
+{
+  "lessonId": "6-8-part3",
+  "baseLessonId": "6-8",
+  "variant": "part3",
+  "title": "6-8 Factors Part II",
+  "familyHomework": {
+    "title": "6-8 Factors Part II"
+  },
+  "timeEstimate": "~30 min",
+  "note": "Hand-authored family practice: 6-8 Factors Part II, finding the greatest common factor two ways (Method 1: list the factors; Method 2: prime factorization with a factor tree). Requested by Joel 2026-12-08 and modeled on /lessons/6-8/homework. This directory carries a family homework page only, no index.html or lesson.js, the same shape as lessons/3-2-part3. Do not add it to the numbered lesson spine.",
+  "standard": "6.NOS.4",
+  "unit": 6,
+  "lesson": 8,
+  "theme": "music-studio",
+  "themeEmoji": "🎵",
+  "contentObjective": "I can find the greatest common factor (GCF) of two numbers by listing factors and by using prime factorization.",
+  "languageObjective": "I can explain how I found the GCF using the words factor, common factor, prime factorization, and greatest common factor.",
+  "vocabulary": [
+    {
+      "term": "Factor",
+      "termEs": "Factor",
+      "definition": "A whole number that divides another number with no remainder.",
+      "definitionEs": "Un número entero que divide a otro número sin dejar residuo.",
+      "visual": "3 × 8 = 24, so 3 and 8 are factors of 24.",
+      "image": "/assets/vocab-images/factor.svg",
+      "cloze": "A whole number that divides another number with no remainder is a ___.",
+      "examples": [
+        {
+          "text": "6 is a factor of 24",
+          "isExample": true,
+          "why": "24 ÷ 6 = 4 with nothing left over."
+        },
+        {
+          "text": "5 is a factor of 24",
+          "isExample": false,
+          "why": "24 ÷ 5 leaves a remainder of 4."
+        }
+      ]
+    },
+    {
+      "term": "Common factor",
+      "termEs": "Factor común",
+      "definition": "A number that is a factor of two or more numbers.",
+      "definitionEs": "Un número que es factor de dos o más números.",
+      "visual": "4 divides 24 and 36, so 4 is a common factor of 24 and 36.",
+      "cloze": "A number that is a factor of both numbers is a ___ ___.",
+      "examples": [
+        {
+          "text": "6 for 24 and 36",
+          "isExample": true,
+          "why": "6 divides both numbers."
+        },
+        {
+          "text": "8 for 24 and 36",
+          "isExample": false,
+          "why": "8 divides 24 but not 36."
+        }
+      ],
+      "image": "/assets/vocab-images/greatest-common-factor.svg"
+    },
+    {
+      "term": "Greatest Common Factor (GCF)",
+      "termEs": "Máximo común divisor (MCD)",
+      "definition": "The largest number that is a factor of two or more numbers.",
+      "definitionEs": "El número más grande que es factor de dos o más números.",
+      "visual": "Common factors of 24 and 36: 1, 2, 3, 4, 6, 12. The GCF is 12.",
+      "image": "/assets/vocab-images/concept-greatest-common-factor-gcf.svg",
+      "cloze": "The largest factor two numbers share is the ___ ___ ___.",
+      "examples": [
+        {
+          "text": "GCF of 24 and 36 is 12",
+          "isExample": true,
+          "why": "12 is the biggest number that divides both."
+        },
+        {
+          "text": "GCF of 24 and 36 is 72",
+          "isExample": false,
+          "why": "72 is a multiple, not a factor."
+        }
+      ]
+    },
+    {
+      "term": "Prime number",
+      "termEs": "Número primo",
+      "definition": "A whole number greater than 1 with exactly two factors: 1 and itself.",
+      "definitionEs": "Un número entero mayor que 1 con exactamente dos factores: 1 y él mismo.",
+      "visual": "2, 3, 5, 7, 11 are prime. 9 is not prime because 3 × 3 = 9.",
+      "cloze": "A number with exactly two factors, 1 and itself, is a ___ number.",
+      "examples": [
+        {
+          "text": "7",
+          "isExample": true,
+          "why": "Its only factors are 1 and 7."
+        },
+        {
+          "text": "9",
+          "isExample": false,
+          "why": "9 has the factor 3 too."
+        }
+      ],
+      "image": "/assets/vocab-images/prime-number.svg"
+    },
+    {
+      "term": "Prime factorization",
+      "termEs": "Factorización prima",
+      "definition": "A number written as a product of prime numbers only.",
+      "definitionEs": "Un número escrito como producto de números primos solamente.",
+      "visual": "36 = 2 × 2 × 3 × 3",
+      "image": "/assets/vocab-images/prime-factorization.svg",
+      "cloze": "Writing 36 as 2 × 2 × 3 × 3 is its prime ___.",
+      "examples": [
+        {
+          "text": "24 = 2 × 2 × 2 × 3",
+          "isExample": true,
+          "why": "Every factor is prime."
+        },
+        {
+          "text": "24 = 4 × 6",
+          "isExample": false,
+          "why": "4 and 6 are not prime."
+        }
+      ]
+    }
+  ],
+  "launch": {
+    "conceptIntro": {
+      "livingScene": {
+        "kind": "living-scene",
+        "play": "factor-pairs",
+        "a": 24,
+        "b": 36,
+        "nameA": {
+          "en": "markers",
+          "es": "marcadores"
+        },
+        "nameB": {
+          "en": "crayons",
+          "es": "crayones"
+        },
+        "story": {
+          "en": "The art room has 24 markers and 36 crayons. Every art kit must hold the same number of each, with nothing left over.",
+          "es": "El salón de arte tiene 24 marcadores y 36 crayones. Cada kit de arte debe llevar la misma cantidad de cada uno, sin que sobre nada."
+        },
+        "transfer": {
+          "a": 18,
+          "b": 30,
+          "nameA": {
+            "en": "stickers",
+            "es": "calcomanías"
+          },
+          "nameB": {
+            "en": "pencils",
+            "es": "lápices"
+          },
+          "story": {
+            "en": "Now make kits from stickers and pencils.",
+            "es": "Ahora armen kits con calcomanías y lápices."
+          }
+        }
+      }
+    }
+  },
+  "reviewWarmup": {
+    "title": "Warm-Up: Factors Part I",
+    "kind": "previous",
+    "prevLessonTitle": "Find Factors and Multiples",
+    "questions": [
+      {
+        "id": "6-8-part3-s3-90",
+        "type": "multiple-choice",
+        "stem": "Which list shows ALL the factors of 18?",
+        "stemEs": "¿Qué lista muestra TODOS los factores de 18?",
+        "choices": [
+          "1, 2, 3, 6, 9, 18",
+          "2, 3, 6, 9",
+          "1, 2, 3, 4, 6, 9, 18",
+          "18, 36, 54"
+        ],
+        "choicesEs": [
+          "1, 2, 3, 6, 9, 18",
+          "2, 3, 6, 9",
+          "1, 2, 3, 4, 6, 9, 18",
+          "18, 36, 54"
+        ],
+        "correctIndex": 0,
+        "choiceFeedback": [
+          "",
+          "1 and 18 are factors too. Every number has 1 and itself as factors.",
+          "4 is not a factor of 18. 18 ÷ 4 leaves a remainder.",
+          "Those are multiples of 18, not factors."
+        ],
+        "choiceFeedbackEs": [
+          "",
+          "1 y 18 también son factores. Todo número tiene como factores al 1 y a sí mismo.",
+          "4 no es factor de 18. 18 ÷ 4 deja residuo.",
+          "Esos son múltiplos de 18, no factores."
+        ],
+        "hints": [
+          "Find pairs that multiply to 18.",
+          "1 × 18, 2 × 9, 3 × 6.",
+          "List every number from those pairs in order."
+        ],
+        "hintsEs": [
+          "Busca parejas que multiplicadas den 18.",
+          "1 × 18, 2 × 9, 3 × 6.",
+          "Escribe en orden todos los números de esas parejas."
+        ],
+        "explanation": "The factor pairs of 18 are 1 × 18, 2 × 9 and 3 × 6, so the factors are 1, 2, 3, 6, 9, 18.",
+        "explanationEs": "Las parejas de factores de 18 son 1 × 18, 2 × 9 y 3 × 6, así que los factores son 1, 2, 3, 6, 9, 18."
+      },
+      {
+        "id": "6-8-part3-s3-91",
+        "type": "multiple-choice",
+        "stem": "Which number is prime?",
+        "stemEs": "¿Qué número es primo?",
+        "choices": [
+          "11",
+          "9",
+          "15",
+          "21"
+        ],
+        "choicesEs": [
+          "11",
+          "9",
+          "15",
+          "21"
+        ],
+        "correctIndex": 0,
+        "choiceFeedback": [
+          "",
+          "9 = 3 × 3, so 9 has a factor besides 1 and 9.",
+          "15 = 3 × 5.",
+          "21 = 3 × 7."
+        ],
+        "choiceFeedbackEs": [
+          "",
+          "9 = 3 × 3, así que 9 tiene un factor además de 1 y 9.",
+          "15 = 3 × 5.",
+          "21 = 3 × 7."
+        ],
+        "hints": [
+          "A prime number has exactly two factors: 1 and itself.",
+          "Try dividing each number by 2, 3 and 5.",
+          "11 cannot be split into a smaller product."
+        ],
+        "hintsEs": [
+          "Un número primo tiene exactamente dos factores: 1 y él mismo.",
+          "Prueba dividir cada número entre 2, 3 y 5.",
+          "11 no se puede separar en un producto más pequeño."
+        ],
+        "explanation": "11 has only the factors 1 and 11, so it is prime. 9, 15 and 21 each have 3 as a factor.",
+        "explanationEs": "11 solo tiene los factores 1 y 11, así que es primo. 9, 15 y 21 tienen el 3 como factor."
+      }
+    ]
+  },
+  "reviewHighlights": {
+    "rule": "Two Ways to Find the GCF",
+    "formula": "GCF = the greatest factor both numbers share",
+    "steps": [
+      "Method 1 — List the factors: write every factor of each number, circle the factors they share, and pick the greatest one.",
+      "Method 2 — Prime factorization: make a factor tree for each number until every branch ends in a prime.",
+      "Match the primes the two numbers share (use each shared prime as many times as it appears in BOTH).",
+      "Multiply the shared primes. The product is the GCF."
+    ],
+    "watchOut": "The GCF is a FACTOR, so it can never be bigger than the smaller number. If your answer is bigger than both numbers, you found a multiple instead. In Method 2, a shared prime that appears twice in both trees counts twice: 24 = 2 × 2 × 2 × 3 and 36 = 2 × 2 × 3 × 3 share 2, 2 and 3, so the GCF is 2 × 2 × 3 = 12, not 2 × 3 = 6."
+  },
+  "reviewDiagram": {
+    "kind": "factor-tree-lab",
+    "mode": "gcf",
+    "start": 24,
+    "startB": 36,
+    "title": "Factor Tree GCF Lab",
+    "titleEs": "Laboratorio del MCD con árboles de factores"
+  },
+  "groupLevels": {
+    "level1": [
+      {
+        "id": "6-8-part3-s3-01",
+        "type": "fill-table",
+        "label": "Method 1 — List the factors. Count how many factors each number has, then find the GCF of 18 and 30.",
+        "labelEs": "Método 1 — Haz la lista de factores. Cuenta cuántos factores tiene cada número y luego halla el MCD de 18 y 30.",
+        "headers": [
+          "Number",
+          "Factors",
+          "How many factors?",
+          "GCF"
+        ],
+        "rows": [
+          [
+            "18",
+            "1, 2, 3, 6, 9, 18",
+            "",
+            ""
+          ],
+          [
+            "30",
+            "1, 2, 3, 5, 6, 10, 15, 30",
+            "",
+            ""
+          ]
+        ],
+        "editableCells": [
+          {
+            "row": 0,
+            "col": 2,
+            "answer": "6"
+          },
+          {
+            "row": 0,
+            "col": 3,
+            "answer": "6"
+          },
+          {
+            "row": 1,
+            "col": 2,
+            "answer": "8"
+          },
+          {
+            "row": 1,
+            "col": 3,
+            "answer": "6"
+          }
+        ],
+        "hints": [
+          "Count the numbers in each list.",
+          "Now circle the numbers that are in BOTH lists: 1, 2, 3, 6.",
+          "The greatest number in both lists is the GCF. Type it in both GCF boxes."
+        ],
+        "hintsEs": [
+          "Cuenta los números de cada lista.",
+          "Ahora encierra los números que están en LAS DOS listas: 1, 2, 3, 6.",
+          "El número más grande que está en las dos listas es el MCD. Escríbelo en las dos casillas del MCD."
+        ],
+        "explanation": "18 has 6 factors and 30 has 8 factors. They share 1, 2, 3 and 6. The greatest shared factor is 6, so the GCF of 18 and 30 is 6.",
+        "explanationEs": "18 tiene 6 factores y 30 tiene 8 factores. Comparten 1, 2, 3 y 6. El mayor factor compartido es 6, así que el MCD de 18 y 30 es 6."
+      },
+      {
+        "id": "6-8-part3-s3-02",
+        "type": "multiple-choice",
+        "stem": "What are the common factors of 16 and 40?",
+        "stemEs": "¿Cuáles son los factores comunes de 16 y 40?",
+        "choices": [
+          "1, 2, 4, 8",
+          "1, 2, 4, 8, 16",
+          "2, 4",
+          "8, 16, 40"
+        ],
+        "choicesEs": [
+          "1, 2, 4, 8",
+          "1, 2, 4, 8, 16",
+          "2, 4",
+          "8, 16, 40"
+        ],
+        "correctIndex": 0,
+        "choiceFeedback": [
+          "",
+          "16 is not a factor of 40. 40 ÷ 16 leaves a remainder.",
+          "1 and 8 divide both numbers too.",
+          "16 and 40 are not factors of each other, and those are not all shared."
+        ],
+        "choiceFeedbackEs": [
+          "",
+          "16 no es factor de 40. 40 ÷ 16 deja residuo.",
+          "1 y 8 también dividen a los dos números.",
+          "16 y 40 no son factores el uno del otro, y no todos esos son compartidos."
+        ],
+        "hints": [
+          "Factors of 16: 1, 2, 4, 8, 16.",
+          "Factors of 40: 1, 2, 4, 5, 8, 10, 20, 40.",
+          "Keep only the numbers in both lists."
+        ],
+        "hintsEs": [
+          "Factores de 16: 1, 2, 4, 8, 16.",
+          "Factores de 40: 1, 2, 4, 5, 8, 10, 20, 40.",
+          "Quédate solo con los números que están en las dos listas."
+        ],
+        "explanation": "16: 1, 2, 4, 8, 16. 40: 1, 2, 4, 5, 8, 10, 20, 40. Both lists have 1, 2, 4 and 8, so the GCF is 8.",
+        "explanationEs": "16: 1, 2, 4, 8, 16. 40: 1, 2, 4, 5, 8, 10, 20, 40. Las dos listas tienen 1, 2, 4 y 8, así que el MCD es 8."
+      },
+      {
+        "id": "6-8-part3-s3-03",
+        "type": "multiple-choice",
+        "stem": "Which is the prime factorization of 36?",
+        "stemEs": "¿Cuál es la factorización prima de 36?",
+        "choices": [
+          "2 × 2 × 3 × 3",
+          "4 × 9",
+          "6 × 6",
+          "2 × 3 × 6"
+        ],
+        "choicesEs": [
+          "2 × 2 × 3 × 3",
+          "4 × 9",
+          "6 × 6",
+          "2 × 3 × 6"
+        ],
+        "correctIndex": 0,
+        "choiceFeedback": [
+          "",
+          "4 × 9 does equal 36, but 4 and 9 are not prime. Keep splitting.",
+          "6 is not prime. Split each 6 into 2 × 3.",
+          "6 is not prime yet. Split it into 2 × 3."
+        ],
+        "choiceFeedbackEs": [
+          "",
+          "4 × 9 sí da 36, pero 4 y 9 no son primos. Sigue separando.",
+          "6 no es primo. Separa cada 6 en 2 × 3.",
+          "6 todavía no es primo. Sepáralo en 2 × 3."
+        ],
+        "hints": [
+          "Start a factor tree: 36 = 4 × 9.",
+          "Split 4 = 2 × 2 and 9 = 3 × 3.",
+          "Stop when every number at the bottom is prime."
+        ],
+        "hintsEs": [
+          "Empieza un árbol de factores: 36 = 4 × 9.",
+          "Separa 4 = 2 × 2 y 9 = 3 × 3.",
+          "Para cuando todos los números de abajo sean primos."
+        ],
+        "explanation": "36 = 4 × 9 = (2 × 2) × (3 × 3). Every factor is prime, so the prime factorization is 2 × 2 × 3 × 3.",
+        "explanationEs": "36 = 4 × 9 = (2 × 2) × (3 × 3). Todos los factores son primos, así que la factorización prima es 2 × 2 × 3 × 3."
+      },
+      {
+        "id": "6-8-part3-s3-04",
+        "type": "multiple-choice",
+        "stem": "What is the GCF of 20 and 45?",
+        "stemEs": "¿Cuál es el MCD de 20 y 45?",
+        "choices": [
+          "5",
+          "1",
+          "10",
+          "180"
+        ],
+        "choicesEs": [
+          "5",
+          "1",
+          "10",
+          "180"
+        ],
+        "correctIndex": 0,
+        "choiceFeedback": [
+          "",
+          "1 is a common factor, but it is not the greatest one. 5 divides both.",
+          "10 divides 20, but 45 ÷ 10 leaves a remainder.",
+          "180 is a multiple of both numbers. The GCF is a factor, so it is never bigger than 20."
+        ],
+        "choiceFeedbackEs": [
+          "",
+          "1 es un factor común, pero no es el mayor. El 5 divide a los dos.",
+          "10 divide a 20, pero 45 ÷ 10 deja residuo.",
+          "180 es un múltiplo de los dos números. El MCD es un factor, así que nunca es mayor que 20."
+        ],
+        "hints": [
+          "Factors of 20: 1, 2, 4, 5, 10, 20.",
+          "Factors of 45: 1, 3, 5, 9, 15, 45.",
+          "Which is the greatest number in both lists?"
+        ],
+        "hintsEs": [
+          "Factores de 20: 1, 2, 4, 5, 10, 20.",
+          "Factores de 45: 1, 3, 5, 9, 15, 45.",
+          "¿Cuál es el número más grande que está en las dos listas?"
+        ],
+        "explanation": "20 and 45 share only 1 and 5. The greatest is 5, so the GCF is 5.",
+        "explanationEs": "20 y 45 solo comparten 1 y 5. El mayor es 5, así que el MCD es 5."
+      }
+    ],
+    "level2": [
+      {
+        "id": "6-8-part3-s3-05",
+        "type": "fill-table",
+        "label": "Method 2 — Prime factorization. 42 = 2 × 3 × 7 and 56 = 2 × 2 × 2 × 7. Fill in the shared primes, then multiply them to find the GCF.",
+        "labelEs": "Método 2 — Factorización prima. 42 = 2 × 3 × 7 y 56 = 2 × 2 × 2 × 7. Completa los primos compartidos y luego multiplícalos para hallar el MCD.",
+        "headers": [
+          "Numbers",
+          "First shared prime",
+          "Second shared prime",
+          "GCF (multiply them)"
+        ],
+        "rows": [
+          [
+            "42 and 56",
+            "",
+            "",
+            ""
+          ]
+        ],
+        "editableCells": [
+          {
+            "row": 0,
+            "col": 1,
+            "answer": "2"
+          },
+          {
+            "row": 0,
+            "col": 2,
+            "answer": "7"
+          },
+          {
+            "row": 0,
+            "col": 3,
+            "answer": "14"
+          }
+        ],
+        "hints": [
+          "Look for a prime that appears in BOTH lists. 2 is in both.",
+          "What other prime is in both lists? 3 is only in 42, but 7 is in both.",
+          "Multiply the shared primes: 2 × 7."
+        ],
+        "hintsEs": [
+          "Busca un primo que aparezca en LAS DOS listas. El 2 está en las dos.",
+          "¿Qué otro primo está en las dos listas? El 3 solo está en 42, pero el 7 está en las dos.",
+          "Multiplica los primos compartidos: 2 × 7."
+        ],
+        "explanation": "42 and 56 share one 2 and one 7. 2 × 7 = 14, so the GCF of 42 and 56 is 14. Check: 42 ÷ 14 = 3 and 56 ÷ 14 = 4.",
+        "explanationEs": "42 y 56 comparten un 2 y un 7. 2 × 7 = 14, así que el MCD de 42 y 56 es 14. Comprobación: 42 ÷ 14 = 3 y 56 ÷ 14 = 4."
+      },
+      {
+        "id": "6-8-part3-s3-06",
+        "type": "multiple-choice",
+        "stem": "60 = 2 × 2 × 3 × 5 and 84 = 2 × 2 × 3 × 7. What is the GCF of 60 and 84?",
+        "stemEs": "60 = 2 × 2 × 3 × 5 y 84 = 2 × 2 × 3 × 7. ¿Cuál es el MCD de 60 y 84?",
+        "choices": [
+          "12",
+          "6",
+          "4",
+          "420"
+        ],
+        "choicesEs": [
+          "12",
+          "6",
+          "4",
+          "420"
+        ],
+        "correctIndex": 0,
+        "choiceFeedback": [
+          "",
+          "You used 2 only once. Both numbers have TWO 2s, so 2 × 2 × 3 = 12.",
+          "You left out the shared 3. 2 × 2 × 3 = 12.",
+          "420 is the least common multiple. The GCF uses only the shared primes."
+        ],
+        "choiceFeedbackEs": [
+          "",
+          "Usaste el 2 una sola vez. Los dos números tienen DOS 2, así que 2 × 2 × 3 = 12.",
+          "Dejaste fuera el 3 compartido. 2 × 2 × 3 = 12.",
+          "420 es el mínimo común múltiplo. El MCD usa solo los primos compartidos."
+        ],
+        "hints": [
+          "Line up the two lists and match primes that appear in both.",
+          "They share 2, 2 and 3. The 5 and the 7 are not shared.",
+          "2 × 2 × 3 = ?"
+        ],
+        "hintsEs": [
+          "Alinea las dos listas y empareja los primos que aparecen en ambas.",
+          "Comparten 2, 2 y 3. El 5 y el 7 no son compartidos.",
+          "2 × 2 × 3 = ?"
+        ],
+        "explanation": "Both have 2, 2 and 3. 2 × 2 × 3 = 12, so the GCF is 12. Check: 60 ÷ 12 = 5 and 84 ÷ 12 = 7.",
+        "explanationEs": "Los dos tienen 2, 2 y 3. 2 × 2 × 3 = 12, así que el MCD es 12. Comprobación: 60 ÷ 12 = 5 y 84 ÷ 12 = 7."
+      },
+      {
+        "id": "6-8-part3-s3-07",
+        "type": "multiple-choice",
+        "stem": "What is the GCF of 7 and 12?",
+        "stemEs": "¿Cuál es el MCD de 7 y 12?",
+        "choices": [
+          "1",
+          "7",
+          "12",
+          "84"
+        ],
+        "choicesEs": [
+          "1",
+          "7",
+          "12",
+          "84"
+        ],
+        "correctIndex": 0,
+        "choiceFeedback": [
+          "",
+          "7 is not a factor of 12. 12 ÷ 7 leaves a remainder.",
+          "12 is not a factor of 7.",
+          "84 is a multiple of both. The GCF can never be bigger than the smaller number."
+        ],
+        "choiceFeedbackEs": [
+          "",
+          "7 no es factor de 12. 12 ÷ 7 deja residuo.",
+          "12 no es factor de 7.",
+          "84 es múltiplo de los dos. El MCD nunca puede ser mayor que el número más pequeño."
+        ],
+        "hints": [
+          "7 is prime. Its only factors are 1 and 7.",
+          "Is 7 a factor of 12?",
+          "If the only shared factor is 1, the GCF is 1."
+        ],
+        "hintsEs": [
+          "7 es primo. Sus únicos factores son 1 y 7.",
+          "¿Es 7 un factor de 12?",
+          "Si el único factor compartido es 1, el MCD es 1."
+        ],
+        "explanation": "7 has factors 1 and 7. 12 has factors 1, 2, 3, 4, 6, 12. The only shared factor is 1, so the GCF is 1.",
+        "explanationEs": "7 tiene los factores 1 y 7. 12 tiene los factores 1, 2, 3, 4, 6, 12. El único factor compartido es 1, así que el MCD es 1."
+      },
+      {
+        "id": "6-8-part3-s3-08",
+        "type": "open-response",
+        "stem": "Find the GCF of 27 and 45 using BOTH methods. Show the factor lists for Method 1 and the prime factorizations for Method 2. Do both methods give the same answer?",
+        "stemEs": "Halla el MCD de 27 y 45 con LOS DOS métodos. Muestra las listas de factores del Método 1 y las factorizaciones primas del Método 2. ¿Dan la misma respuesta los dos métodos?",
+        "sentenceFrame": "Method 1: the factors of 27 are ___ and the factors of 45 are ___, so the GCF is ___. Method 2: 27 = ___ and 45 = ___. They share ___, so the GCF is ___.",
+        "sentenceFrameEs": "Método 1: los factores de 27 son ___ y los factores de 45 son ___, así que el MCD es ___. Método 2: 27 = ___ y 45 = ___. Comparten ___, así que el MCD es ___.",
+        "keywords": [
+          "9",
+          "3 × 3",
+          "factor"
+        ],
+        "minLength": 40,
+        "hints": [
+          "Factors of 27: 1, 3, 9, 27. Factors of 45: 1, 3, 5, 9, 15, 45.",
+          "27 = 3 × 3 × 3 and 45 = 3 × 3 × 5.",
+          "Both share two 3s. 3 × 3 = 9."
+        ],
+        "hintsEs": [
+          "Factores de 27: 1, 3, 9, 27. Factores de 45: 1, 3, 5, 9, 15, 45.",
+          "27 = 3 × 3 × 3 y 45 = 3 × 3 × 5.",
+          "Los dos comparten dos 3. 3 × 3 = 9."
+        ],
+        "explanation": "Method 1: 27 has factors 1, 3, 9, 27 and 45 has factors 1, 3, 5, 9, 15, 45. The greatest shared factor is 9. Method 2: 27 = 3 × 3 × 3 and 45 = 3 × 3 × 5. They share 3 × 3 = 9. Both methods give a GCF of 9.",
+        "explanationEs": "Método 1: 27 tiene los factores 1, 3, 9, 27 y 45 tiene los factores 1, 3, 5, 9, 15, 45. El mayor factor compartido es 9. Método 2: 27 = 3 × 3 × 3 y 45 = 3 × 3 × 5. Comparten 3 × 3 = 9. Los dos métodos dan un MCD de 9."
+      }
+    ],
+    "level3": [
+      {
+        "id": "6-8-part3-s3-09",
+        "type": "multiple-choice",
+        "stem": "Ms. Lopez has 32 apples and 48 oranges. She wants to make identical fruit bags with no fruit left over. What is the greatest number of bags she can make?",
+        "stemEs": "La Sra. López tiene 32 manzanas y 48 naranjas. Quiere armar bolsas de fruta idénticas sin que sobre fruta. ¿Cuál es el mayor número de bolsas que puede armar?",
+        "choices": [
+          "16 bags, each with 2 apples and 3 oranges",
+          "8 bags, each with 4 apples and 6 oranges",
+          "96 bags",
+          "80 bags, each with 1 piece of fruit"
+        ],
+        "choicesEs": [
+          "16 bolsas, cada una con 2 manzanas y 3 naranjas",
+          "8 bolsas, cada una con 4 manzanas y 6 naranjas",
+          "96 bolsas",
+          "80 bolsas, cada una con 1 fruta"
+        ],
+        "correctIndex": 0,
+        "choiceFeedback": [
+          "",
+          "8 bags works, but it is not the GREATEST number. 16 also divides both.",
+          "96 is a multiple of 32 and 48. You cannot make more bags than you have apples.",
+          "That adds the fruit. Identical bags need the same mix in every bag."
+        ],
+        "choiceFeedbackEs": [
+          "",
+          "8 bolsas funciona, pero no es el MAYOR número. 16 también divide a los dos.",
+          "96 es un múltiplo de 32 y 48. No se pueden armar más bolsas que manzanas.",
+          "Eso suma la fruta. Las bolsas idénticas necesitan la misma mezcla en cada bolsa."
+        ],
+        "hints": [
+          "Identical bags with nothing left over means the number of bags divides BOTH 32 and 48.",
+          "32 = 2 × 2 × 2 × 2 × 2 and 48 = 2 × 2 × 2 × 2 × 3.",
+          "They share four 2s: 2 × 2 × 2 × 2 = 16."
+        ],
+        "hintsEs": [
+          "Bolsas idénticas sin que sobre nada significa que el número de bolsas divide a 32 Y a 48.",
+          "32 = 2 × 2 × 2 × 2 × 2 y 48 = 2 × 2 × 2 × 2 × 3.",
+          "Comparten cuatro 2: 2 × 2 × 2 × 2 = 16."
+        ],
+        "explanation": "The GCF of 32 and 48 is 16, so she can make 16 bags. Each bag gets 32 ÷ 16 = 2 apples and 48 ÷ 16 = 3 oranges.",
+        "explanationEs": "El MCD de 32 y 48 es 16, así que puede armar 16 bolsas. Cada bolsa lleva 32 ÷ 16 = 2 manzanas y 48 ÷ 16 = 3 naranjas."
+      },
+      {
+        "id": "6-8-part3-s3-10",
+        "type": "multiple-choice",
+        "stem": "Jordan found the GCF of 24 and 36. He wrote 24 = 2 × 2 × 2 × 3 and 36 = 2 × 2 × 3 × 3, then said the GCF is 2 × 3 = 6. What went wrong?",
+        "stemEs": "Jordan halló el MCD de 24 y 36. Escribió 24 = 2 × 2 × 2 × 3 y 36 = 2 × 2 × 3 × 3, y luego dijo que el MCD es 2 × 3 = 6. ¿Qué salió mal?",
+        "choices": [
+          "Both numbers have TWO 2s, so he must use 2 twice: 2 × 2 × 3 = 12",
+          "Nothing. 6 is the GCF because 6 divides both numbers",
+          "He should multiply every prime: 2 × 2 × 2 × 3 × 3 = 72",
+          "He should add the shared primes: 2 + 3 = 5"
+        ],
+        "choicesEs": [
+          "Los dos números tienen DOS 2, así que debe usar el 2 dos veces: 2 × 2 × 3 = 12",
+          "Nada. 6 es el MCD porque 6 divide a los dos números",
+          "Debe multiplicar todos los primos: 2 × 2 × 2 × 3 × 3 = 72",
+          "Debe sumar los primos compartidos: 2 + 3 = 5"
+        ],
+        "correctIndex": 0,
+        "choiceFeedback": [
+          "",
+          "6 is a common factor, but 12 also divides both 24 and 36, so 6 is not the greatest.",
+          "Multiplying every prime builds a multiple (the LCM), not a factor.",
+          "The shared primes are multiplied, not added."
+        ],
+        "choiceFeedbackEs": [
+          "",
+          "6 es un factor común, pero 12 también divide a 24 y a 36, así que 6 no es el mayor.",
+          "Multiplicar todos los primos forma un múltiplo (el mcm), no un factor.",
+          "Los primos compartidos se multiplican, no se suman."
+        ],
+        "hints": [
+          "Match the primes one at a time, crossing off each pair.",
+          "24 has three 2s and 36 has two 2s. How many 2s do they share?",
+          "They share 2, 2 and 3."
+        ],
+        "hintsEs": [
+          "Empareja los primos uno por uno y tacha cada pareja.",
+          "24 tiene tres 2 y 36 tiene dos 2. ¿Cuántos 2 comparten?",
+          "Comparten 2, 2 y 3."
+        ],
+        "explanation": "24 and 36 share 2, 2 and 3. Jordan used the 2 only once. 2 × 2 × 3 = 12, and Method 1 agrees: the common factors are 1, 2, 3, 4, 6, 12.",
+        "explanationEs": "24 y 36 comparten 2, 2 y 3. Jordan usó el 2 una sola vez. 2 × 2 × 3 = 12, y el Método 1 lo confirma: los factores comunes son 1, 2, 3, 4, 6, 12."
+      },
+      {
+        "id": "6-8-part3-s3-11",
+        "type": "open-response",
+        "stem": "A coach has 24 boys and 30 girls. She wants to make teams that all have the same number of boys and the same number of girls, with no one left out. What is the greatest number of teams? How many boys and girls are on each team? Tell which method you used.",
+        "stemEs": "Una entrenadora tiene 24 niños y 30 niñas. Quiere formar equipos que tengan todos la misma cantidad de niños y la misma cantidad de niñas, sin dejar a nadie fuera. ¿Cuál es el mayor número de equipos? ¿Cuántos niños y niñas hay en cada equipo? Di qué método usaste.",
+        "sentenceFrame": "I used ___. The GCF of 24 and 30 is ___, so there are ___ teams. Each team has ___ boys and ___ girls.",
+        "sentenceFrameEs": "Usé ___. El MCD de 24 y 30 es ___, así que hay ___ equipos. Cada equipo tiene ___ niños y ___ niñas.",
+        "keywords": [
+          "6",
+          "4",
+          "5",
+          "GCF"
+        ],
+        "minLength": 40,
+        "hints": [
+          "The number of teams must divide both 24 and 30.",
+          "Method 1: factors of 24 are 1, 2, 3, 4, 6, 8, 12, 24; factors of 30 are 1, 2, 3, 5, 6, 10, 15, 30.",
+          "The GCF is 6. Then 24 ÷ 6 = 4 and 30 ÷ 6 = 5."
+        ],
+        "hintsEs": [
+          "El número de equipos debe dividir a 24 y a 30.",
+          "Método 1: los factores de 24 son 1, 2, 3, 4, 6, 8, 12, 24; los de 30 son 1, 2, 3, 5, 6, 10, 15, 30.",
+          "El MCD es 6. Luego 24 ÷ 6 = 4 y 30 ÷ 6 = 5."
+        ],
+        "explanation": "The GCF of 24 and 30 is 6 (Method 2: 24 = 2 × 2 × 2 × 3 and 30 = 2 × 3 × 5 share 2 × 3 = 6). So the coach can make 6 teams, each with 24 ÷ 6 = 4 boys and 30 ÷ 6 = 5 girls.",
+        "explanationEs": "El MCD de 24 y 30 es 6 (Método 2: 24 = 2 × 2 × 2 × 3 y 30 = 2 × 3 × 5 comparten 2 × 3 = 6). Así que la entrenadora puede formar 6 equipos, cada uno con 24 ÷ 6 = 4 niños y 30 ÷ 6 = 5 niñas."
+      }
+    ]
+  }
+}

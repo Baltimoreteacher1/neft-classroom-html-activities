@@ -50,7 +50,12 @@ function exemptStrings(config, sidecar) {
 
 export function lessonContext(id) {
   const { baseId, session } = splitId(id);
-  const config = readConfig(baseId);
+  /* A later session normally teaches the base lesson's standard, so the base config speaks for it.
+     A hand-authored session page (6-8-part3: the GCF) may state its own standard; when it does,
+     that standard is the one the page shows and the one its model family follows. */
+  const base = readConfig(baseId);
+  const ownStandard = session ? readConfig(id)?.standard : null;
+  const config = ownStandard && base ? { ...base, standard: ownStandard } : base;
   const sidecar = readSidecar(id);
   const title = sidecar?.sessionTitle || config?.title || "";
   const family = modelFamily({ id, unit: config?.unit, standard: config?.standard, title });
