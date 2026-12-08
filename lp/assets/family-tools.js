@@ -256,15 +256,15 @@ function mountScoreExplorer(host) {
         </div>
         <div class="fam-score-grid">
           <div class="fam-score-box">
-            <h4>${l === "es" ? "Lo que su hijo o hija YA puede hacer" : "What your child can ALREADY do"}</h4>
+            <h3>${l === "es" ? "Lo que su hijo o hija YA puede hacer" : "What your child can ALREADY do"}</h3>
             <p>${lv.canDo[l]}</p>
           </div>
           <div class="fam-score-box">
-            <h4>${l === "es" ? "Lo que crece después" : "What grows next"}</h4>
+            <h3>${l === "es" ? "Lo que crece después" : "What grows next"}</h3>
             <p>${lv.next[l]}</p>
           </div>
           <div class="fam-score-box fam-score-box--home">
-            <h4>${l === "es" ? "Una idea tranquila para casa" : "One calm idea for home"}</h4>
+            <h3>${l === "es" ? "Una idea tranquila para casa" : "One calm idea for home"}</h3>
             <p>${lv.home[l]}</p>
           </div>
         </div>

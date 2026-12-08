@@ -524,11 +524,11 @@ function lens(task, area) {
     const words = glossary
       .map((w) => `<li class="${r.word.used.includes(w) ? "is-on" : ""}" lang="en">${escapeHtml(w)}</li>`)
       .join("");
-    box.innerHTML = `<h3 class="lens-title">${escapeHtml(lt("title"))} <span class="chip">${escapeHtml(info.klu)}</span></h3><p class="muted">${escapeHtml(lt("intro"))}</p>
-<div class="lens-grid"><div><h4>${escapeHtml(lt("discourse"))}</h4><ul class="lens-groups">${groups}</ul></div>
-<div><h4>${escapeHtml(lt("sentence"))}</h4><p>${escapeHtml(lt("sents").replace("{n}", r.sentences).replace("{avg}", r.sentence.avg))}</p><p>${escapeHtml(lt("joined").replace("{n}", r.sentence.joined))}</p></div>
-${words ? `<div><h4>${escapeHtml(lt("word"))}</h4><ul class="lens-words">${words}</ul></div>` : ""}</div>
-<h4>${escapeHtml(lt("nextTitle"))}</h4>`;
+    box.innerHTML = `<h2 class="lens-title">${escapeHtml(lt("title"))} <span class="chip">${escapeHtml(info.klu)}</span></h2><p class="muted">${escapeHtml(lt("intro"))}</p>
+<div class="lens-grid"><div><h3>${escapeHtml(lt("discourse"))}</h3><ul class="lens-groups">${groups}</ul></div>
+<div><h3>${escapeHtml(lt("sentence"))}</h3><p>${escapeHtml(lt("sents").replace("{n}", r.sentences).replace("{avg}", r.sentence.avg))}</p><p>${escapeHtml(lt("joined").replace("{n}", r.sentence.joined))}</p></div>
+${words ? `<div><h3>${escapeHtml(lt("word"))}</h3><ul class="lens-words">${words}</ul></div>` : ""}</div>
+<h3>${escapeHtml(lt("nextTitle"))}</h3>`;
     live.textContent = nextStep(r, { klu: info.klu, l: uiLang() === "es" ? "es" : "en" });
     box.append(live);
   }
