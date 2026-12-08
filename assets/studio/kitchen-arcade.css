@@ -79,3 +79,17 @@
 @media print {
   .kitchen-arcade { display: none !important; }
 }
+.ka-skills {
+  margin: 1rem 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--ka-line);
+  border-radius: 1rem;
+  background: var(--ka-paper);
+}
+.ka-skills h2 { margin: .25rem 0 1rem; color: var(--ka-ink); }
+.ka-skills ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; margin: 0; padding: 0; list-style: none; }
+.ka-skills li { padding: 1rem; border-radius: .7rem; background: #fff; }
+.ka-skills h3 { margin: 0 0 .5rem; color: var(--ka-teal); }
+.ka-skills p { margin: .4rem 0; }
+.ka-skills .ka-example { font-weight: 750; overflow-wrap: anywhere; }
+@media (max-width: 680px) { .ka-skills ol { grid-template-columns: 1fr; } }
