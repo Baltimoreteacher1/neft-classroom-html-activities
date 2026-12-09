@@ -123,15 +123,21 @@ const state = (page) =>
     const ws = document.querySelector(".fl-ws");
     return {
       outcome: ws?.dataset.outcome,
-      status: document.querySelector(".fl-ws-status")?.textContent.replace(/\s+/g, " ").trim(),
+      status: document.querySelector(".fl-live-list li")?.textContent.replace(/\s+/g, " ").trim(),
       mood: document.querySelector("[data-fl-char]")?.dataset.mood,
-      bubble: document.querySelector(".fl-char-bubble p")?.textContent.trim(),
+      bubble: document.querySelector(".fl-live-say p")?.textContent.trim(),
       fbStatus: [...(document.querySelector(".fl-feedback")?.classList || [])].find((c) =>
         c.startsWith("fl-fb--"),
       ),
       transfer: Boolean(document.querySelector("[data-fl-transfer-input]")),
       motion: document.querySelectorAll(".fl-ws-svg animateMotion, .fl-ws-svg .fl-ws-draw").length,
-      log: document.querySelector(".fl-ws-log")?.textContent.replace(/\s+/g, " ").trim() || "",
+      log:
+        [...document.querySelectorAll(".fl-live-list li")]
+          .slice(1)
+          .map((l) => l.textContent)
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim() || "",
       competing: document.querySelectorAll(".fl-ws-card.is-competing").length,
       answered: document.querySelectorAll(".fl-ws-card.is-answered").length,
       mine: document.querySelectorAll(".fl-ws-card.is-mine").length,

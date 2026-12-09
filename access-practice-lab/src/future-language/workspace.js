@@ -13,7 +13,7 @@ export function workspaceHTML(mission, { I, supportTier = 2, activeVocab = "", b
   const selectedWord = mission.vocabulary.find((v) => v.word === activeVocab) || mission.vocabulary[0];
   const used = new Set(usedVocab.map((w) => String(w).toLowerCase()));
 
-  return html`<aside class="fl-workspace" aria-label="${I.S("Language Construction Workspace", "Espacio de construcción del lenguaje")}">
+  return html`<aside class="fl-workspace" id="flWorkspace" tabindex="-1" aria-label="${I.S("Language Construction Workspace", "Espacio de construcción del lenguaje")}">
     <div class="fl-ws-head">
       <h3>${icon("language")} ${I.T("Language Workspace", "Espacio de Lenguaje")}</h3>
       <div class="fl-tier-switch" role="group" aria-label="${I.S("Support level", "Nivel de apoyo")}">

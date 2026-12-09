@@ -15,6 +15,9 @@ import {
   vocabHTML,
 } from "../components.js";
 import * as early from "../early/player.js";
+import { onWritingClick, onWritingInput, syncWritingLive } from "../writing-support/events.js";
+import { finishedCardHTML, writingCheckHTML, writingSceneHTML, writingSupportHTML } from "../writing-support/render.js";
+import { resetWritingState } from "../writing-support/state.js";
 import { CONTENT_BANDS } from "../bands.js";
 import { findActivity, loadDomain, loadEsGuide, loadEsStrings, loadFamilyCoach, loadGlossary, loadLessonLearn, loadShared, ordered } from "../content.js";
 import { buildCoaching } from "../family/coach.js";
@@ -295,6 +298,7 @@ function stimulusHTML(a, ctx) {
   return html`${listening && a.script ? listenPlayerHTML(a.id, a.script, { rate: ctx.prefs.rate }) : ""}
   ${lab ? listeningStrategyHTML(a.id, { purpose: listeningPurpose(a), parts: listeningSegments(a.script), played: playCount(a.id) > 0 || answeredOnce, notes: loadListenNotes(storage, a.id), open: helpUsed.has(a.id) }) : ""}
   ${listening && a.script && answeredOnce ? transcriptHTML(a.id, a.script, lab ? { interactive: true, tags: listenTags.get(a.id), target: c?.diag && !c.ok ? c.diag.segment : null } : {}) : ""} ${visualsHTML(a)}
+  ${cur.domain === "Writing" && a.type === "constructed" ? writingSceneHTML(a, I) : ""}
   ${
     hasPassage
       ? html`
@@ -525,21 +529,22 @@ function writingHTML(a) {
   const savedResult = cur.record.results[a.id];
   const savedScore = result?.practice || (savedResult?.meaningful !== false ? savedResult?.practice : null);
   const usedWords = new Set(bankWordsUsed(text, wordBank(a)).map(bankKey));
-  return html`${mode === "supported" && (bank.length || (a.frames || []).length) ? html`<details class="writing-starters"><summary>${I.T("Writing starters", "Ayudas para escribir")}</summary>` : ""}${
-      bank.length
+  const wsOn = cur.domain === "Writing" && mode === "supported";
+  return html`${wsOn ? writingSupportHTML({ a, I, level: cur.level, record: cur.record, text, bank: wordBank(a) }) : ""}${!wsOn && mode === "supported" && (bank.length || (a.frames || []).length) ? html`<details class="writing-starters"><summary>${I.T("Writing starters", "Ayudas para escribir")}</summary>` : ""}${
+      !wsOn && bank.length
         ? html`<ul class="wordbank" aria-label="${I.S("Word bank", "Banco de palabras")}">
             ${bank.map((w) => html`<li class="${usedWords.has(String(w).split("/")[0].trim().toLowerCase()) ? "is-used" : ""}">${w}</li>`)}
           </ul>`
         : ""
     }
     ${
-      mode === "supported" && (a.frames || []).length
+      !wsOn && mode === "supported" && (a.frames || []).length
         ? html`<ul class="frames inline">
             ${a.frames.map((f) => html`<li>${f}</li>`)}
           </ul>`
         : ""
     }
-    ${mode === "supported" && (bank.length || (a.frames || []).length) ? raw("</details>") : ""}
+    ${!wsOn && mode === "supported" && (bank.length || (a.frames || []).length) ? raw("</details>") : ""}
     ${keyWarmupHTML(I, cur.band, cur.level)}
     <label class="field">
       <span>${a.responseLabel || I.T("Your writing", "Tu escritura")}</span>
@@ -560,6 +565,7 @@ ${text}</textarea>
         ></span></span
       ><span data-meter>${I.T(`${wordCount(text)} / about ${goal} words`, `${wordCount(text)} / unas ${goal} palabras`)}</span>
     </p>
+    ${cur.domain === "Writing" ? writingCheckHTML({ a, I, text, supported: mode === "supported" }) : ""}
     <div class="row-actions">
       <button type="button" class="btn btn-primary" data-check-writing>${I.T("Check my writing", "Revisar mi escritura")}</button>
       <button type="button" class="btn btn-secondary" data-ask-coach>
@@ -570,6 +576,7 @@ ${text}</textarea>
       </button>
     </div>
     ${coachFeedback ? coachCardHTML(coachFeedback, text, { patternHref: (id) => `${BASE}/detective/${id}?grades=${cur.band}` }) : ""}
+    ${cur.domain === "Writing" && cur.record.complete.includes(a.id) && text.trim() ? finishedCardHTML({ a, I }) : ""}
     ${savedScore ? html`<section class="practice-score" aria-label="${I.S("Writing practice score", "Puntos de práctica de escritura")}" role="status">
       <p class="eyebrow">${I.T(`Practice score · ${savedScore.score} of ${savedScore.total}`, `Puntos de práctica · ${savedScore.score} de ${savedScore.total}`)}</p>
       <h3>${practiceCopy(savedScore.band, I)}</h3>
@@ -768,7 +775,7 @@ export async function render(ctx) {
   // Claim the generation before any await, so a later route or an unmount always supersedes this render; the
   // stylesheet loads alongside the content instead of ahead of it.
   const generation = ++renderGeneration;
-  const sheet = ensureStylesheet("family.css");
+  const sheet = Promise.all([ensureStylesheet("family.css"), ensureStylesheet("writing-support.css")]);
   I = i18nFor(ctx);
   intelCtx = ctx;
   setItemsI18n(I);
@@ -817,6 +824,7 @@ export async function render(ctx) {
   signalActivity();
   if (!sameActivity) {
     checked.clear();
+    resetWritingState();
     writingChecks.clear();
     tries.clear();
     helpUsed.clear();
@@ -923,7 +931,7 @@ export async function render(ctx) {
           <label><input type="radio" name="practiceMode" value="supported" data-mode ${mode === "supported" ? raw("checked") : ""} data-nsr-ignore /> ${I.T("Learn with help", "Aprender con ayuda")}</label>
           <label><input type="radio" name="practiceMode" value="independent" data-mode ${mode === "independent" ? raw("checked") : ""} data-nsr-ignore /> ${I.T("Try independently", "Intentar solo o sola")}</label>
           ${mode === "independent" ? html`<p class="fine">${I.T("Hints stay closed until you check.", "Las pistas quedan cerradas hasta que revises.")}</p>` : ""}</fieldset>
-        ${mode === "supported" ? html`<details class="strategy" data-help ${strategyPicks.has(a.id) ? raw("open") : ""}><summary>${I.T("First: try a strategy", "Primero: prueba una estrategia")}</summary><p>${learnCopy(strategyFor(cur.domain))}</p><div class="strategy-steps" role="group" aria-label="${I.S("Pick your first strategy move", "Elige tu primer paso de estrategia")}"><span class="fine"><strong>${I.T("Pick your first move:", "Elige tu primer paso:")}</strong></span><div class="learn-chip-row">${(STRATEGY_STEPS[cur.domain] || STRATEGY_STEPS.Reading).map(([sid, en, es]) => html`<button type="button" class="cat-chip ${strategyPicks.get(a.id) === sid ? "is-active" : ""}" data-strategy-step="${sid}" aria-pressed="${String(strategyPicks.get(a.id) === sid)}">${strategyPicks.get(a.id) === sid ? icon("check") : icon("bulb")} ${I.T(en, es)}</button>`)}</div>${strategyPicks.get(a.id) ? html`<p class="fine strategy-step-ok" role="status">${icon("check")} ${I.T("Strategy move active! Now apply it to your response below.", "¡Paso de estrategia activo! Ahora aplícalo en tu respuesta abajo.")}</p>` : ""}</div></details>${vocabHTML(a, shared, { focused: Boolean(checked.get(a.id) || writingChecks.get(a.id)), open: helpersOpen.has(a.id), terms: !lf.hasWords })}` : ""}
+        ${mode === "supported" ? html`<details class="strategy" data-help ${strategyPicks.has(a.id) ? raw("open") : ""}><summary>${I.T("First: try a strategy", "Primero: prueba una estrategia")}</summary><p>${learnCopy(strategyFor(cur.domain))}</p><div class="strategy-steps" role="group" aria-label="${I.S("Pick your first strategy move", "Elige tu primer paso de estrategia")}"><span class="fine"><strong>${I.T("Pick your first move:", "Elige tu primer paso:")}</strong></span><div class="learn-chip-row">${(STRATEGY_STEPS[cur.domain] || STRATEGY_STEPS.Reading).map(([sid, en, es]) => html`<button type="button" class="cat-chip ${strategyPicks.get(a.id) === sid ? "is-active" : ""}" data-strategy-step="${sid}" aria-pressed="${String(strategyPicks.get(a.id) === sid)}">${strategyPicks.get(a.id) === sid ? icon("check") : icon("bulb")} ${I.T(en, es)}</button>`)}</div>${strategyPicks.get(a.id) ? html`<p class="fine strategy-step-ok" role="status">${icon("check")} ${I.T("Strategy move active! Now apply it to your response below.", "¡Paso de estrategia activo! Ahora aplícalo en tu respuesta abajo.")}</p>` : ""}</div></details>${cur.domain === "Writing" && a.type === "constructed" ? "" : vocabHTML(a, shared, { focused: Boolean(checked.get(a.id) || writingChecks.get(a.id)), open: helpersOpen.has(a.id), terms: !lf.hasWords })}` : ""}
         <p id="answerValidation" role="alert" ${validation ? "" : raw("hidden")}>${validation}</p>
         <section class="answer-zone" aria-label="${I.S("Your answer", "Tu respuesta")}">${answerZone(a)}</section>
         ${!["constructed", "worksheet"].includes(a.type) && cur.record.results[a.id] ? html`<div class="fresh-attempt"><button type="button" class="btn" data-fresh-attempt>${I.T("Start a fresh independent attempt", "Empezar un intento nuevo e independiente")}</button><p class="fine">${I.T("Your first try stays in your history.", "Tu primer intento queda en tu historial.")}</p></div>` : ""}
@@ -1217,6 +1225,7 @@ export function onClick(e, ctx) {
     return true;
   }
   const I = i18nFor(ctx);
+  if (onWritingClick(e, { cur, I, save, announce })) return true;
   const a = cur.activity;
   const t = e.target;
   const helpersSummary = t.closest?.(".helpers > summary");
@@ -1542,6 +1551,7 @@ export function onChange(e, ctx) {
 export function onInput(e) {
   if (onLoopInput(e)) return;
   if (!cur || loading) return;
+  if (onWritingInput(e, { cur, save })) return;
   const qParams = new URLSearchParams(location.search);
   const sheetMode = qParams.get("sheet");
   if (sheetMode === "1" || sheetMode === "custom") {
@@ -1581,6 +1591,7 @@ export function onInput(e) {
   }
   cur.record.notes[a.id] = e.target.value;
   save();
+  if (cur.domain === "Writing") syncWritingLive({ cur, I }, e.target.value);
   const readButton = document.querySelector("[data-read-writing]");
   if (readButton) readButton.dataset.say = e.target.value || "Write something first.";
   const meter = document.querySelector("[data-meter]");
