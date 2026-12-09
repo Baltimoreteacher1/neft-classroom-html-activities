@@ -1116,11 +1116,15 @@ function combine(host, act, ctx) {
       tries++;
       const v = ta.value.trim();
       const hasConn = containsWord(v, it.connector);
-      const cover = Math.min(overlap(v, it.sentences[0]), overlap(v, it.sentences[1]));
+      const coverOf = (s) => Math.min(overlap(s, it.sentences[0]), overlap(s, it.sentences[1]));
+      const cover = coverOf(v);
+      // A good combined sentence may rephrase ("The article says this." becomes "According to the article"), so a
+      // sentence as faithful as the authored model always passes, and one close to the model passes too.
+      const need = Math.min(0.6, coverOf(it.model));
       const endPunct = /[.!?]["”]?$/.test(v);
       const problems = [];
       if (!hasConn) problems.push(`use the joining word “${it.connector}”`);
-      if (cover < 0.6) problems.push("keep the main ideas from both sentences");
+      if (cover < need && overlap(v, it.model) < 0.8) problems.push("keep the main ideas from both sentences");
       if (!endPunct) problems.push("end with a period");
       if (!problems.length) {
         fb.set("good", "Strong sentence! Compare it with this one:");
