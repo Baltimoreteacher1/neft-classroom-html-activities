@@ -33,6 +33,7 @@ const TYPES = {
   ".css": "text/css",
   ".json": "application/json",
   ".svg": "image/svg+xml",
+  ".wasm": "application/wasm",
 };
 function serve() {
   const server = http.createServer((req, res) => {

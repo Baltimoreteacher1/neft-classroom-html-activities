@@ -25,6 +25,7 @@ const types = {
   ".css": "text/css",
   ".json": "application/json",
   ".svg": "image/svg+xml",
+  ".wasm": "application/wasm",
 };
 const server = createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, "http://local").pathname);
