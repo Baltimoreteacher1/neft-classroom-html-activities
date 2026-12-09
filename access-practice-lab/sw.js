@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "e343a8ac439f";
+const BUILD_HASH = "1cea1cb9ff13";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=18bc0",
   "/access-practice-lab/home.css?v=4414b",
@@ -20,7 +20,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/journey.css?v=806a1",
   "/access-practice-lab/acc.css?v=e5cd3",
   "/access-practice-lab/studios.css?v=92b3c",
-  "/access-practice-lab/src/main.js?v=f27c5",
+  "/access-practice-lab/src/main.js?v=dca8f",
   "/access-practice-lab/src/brand.js?v=b018a",
   "/access-practice-lab/src/keep-in-view.js?v=88f12",
   "/access-practice-lab/src/components.js?v=e9ee3",
@@ -554,7 +554,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/content/k2-studio/parts.js?v=79998",
   "/access-practice-lab/src/content/language-labs.js?v=6a96b",
   "/access-practice-lab/src/content/listen-for-clue.js?v=702ab",
-  "/access-practice-lab/src/content/museum.js?v=24844",
+  "/access-practice-lab/src/content/museum.js?v=5ca87",
   "/access-practice-lab/src/content/newsroom.js?v=62d56",
   "/access-practice-lab/src/content/passport-cards.js?v=903cb",
   "/access-practice-lab/src/content/phonics/level-1.js?v=0ee99",
@@ -1669,7 +1669,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/missions.js?v=72128",
   "/access-practice-lab/src/views/move.js?v=f3dd0",
   "/access-practice-lab/src/views/museum-scene.js?v=e049b",
-  "/access-practice-lab/src/views/museum.js?v=9d233",
+  "/access-practice-lab/src/views/museum.js?v=cebc8",
   "/access-practice-lab/src/views/newsroom-scene.js?v=b0a1b",
   "/access-practice-lab/src/views/newsroom.js?v=2cb6c",
   "/access-practice-lab/src/views/offline-packs.js?v=c3df0",
@@ -2754,6 +2754,18 @@ const PRECACHE_MORE = [
   "/access-practice-lab/pictures/guide/site-header.png",
   "/access-practice-lab/pictures/lab-icons.svg",
   "/access-practice-lab/pictures/lab-investigation.svg",
+  "/access-practice-lab/pictures/museum/clue-early-boat.svg",
+  "/access-practice-lab/pictures/museum/clue-early-night.svg",
+  "/access-practice-lab/pictures/museum/clue-early-sprout.svg",
+  "/access-practice-lab/pictures/museum/clue-early-wet.svg",
+  "/access-practice-lab/pictures/museum/clue-middle-bridge.svg",
+  "/access-practice-lab/pictures/museum/clue-middle-cloud.svg",
+  "/access-practice-lab/pictures/museum/clue-middle-shade.svg",
+  "/access-practice-lab/pictures/museum/clue-middle-tide.svg",
+  "/access-practice-lab/pictures/museum/clue-upper-fair.svg",
+  "/access-practice-lab/pictures/museum/clue-upper-observation.svg",
+  "/access-practice-lab/pictures/museum/clue-upper-runoff.svg",
+  "/access-practice-lab/pictures/museum/clue-upper-wetland.svg",
   "/access-practice-lab/pictures/museum/garden.svg",
   "/access-practice-lab/pictures/museum/harbor.svg",
   "/access-practice-lab/pictures/museum/machine.svg",
