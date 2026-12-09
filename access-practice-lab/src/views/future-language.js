@@ -11,7 +11,7 @@ import { crumbsHTML } from "../components.js";
 import { i18nFor } from "../i18n.js";
 import * as rec from "../recorder.js";
 import { playRecording, speak, stop as stopSpeech } from "../speech.js";
-import { BASE, announce, ensureStylesheet, html, icon } from "../util.js";
+import { BASE, announce, ensureStylesheet, html, icon, toHtml } from "../util.js";
 import { evaluateResponse, evaluateTransfer, normalize, parseLanguageActions, runSimulationModel } from "../future-language/action-engine.js";
 import { ALL_MISSIONS, missionById, missionsForBand, systemMeta } from "../future-language/catalog.js";
 import { cardArtSVG } from "../future-language/card-art.js";
@@ -28,7 +28,8 @@ import {
 } from "../future-language/state.js";
 import { workspaceHTML } from "../future-language/workspace.js";
 import { simulateWorld } from "../future-language/world-sim.js";
-import { simStageHTML } from "../future-language/world-stage.js";
+import { simStageHTML, worldStatusText } from "../future-language/world-stage.js";
+import { renderSimWorldSVG } from "../future-language/world-scenes.js";
 import { speakAsCharacter, startPartnerRive } from "../future-language/partner-rive.js";
 import { engineValues, labProgress } from "../future-language/engine-progress.js";
 import { startEngineRive } from "../future-language/engine-rive.js";
@@ -76,6 +77,7 @@ const ui = {
   copyStatus: "",
   worldChoice: {}, // missionId -> option/claim id chosen in a world-simulation mission
   simAnimate: {}, // missionId -> true only for the render right after a submitted draft
+  lastTiles: {}, // missionId -> true when the draft last tested was built from Word Tiles
   transferBank: {}, // missionId -> true once a transfer word-bank tile was tapped (counts as supported work)
   inputMode: {}, // missionId -> "tiles" | "write" (Word Tiles is the easy default way in)
   forgeVals: {}, // missionId -> string[] (one per blank in the tier-1 frame)
@@ -766,6 +768,17 @@ function feedbackPanelHTML(I, evalRes, mission, state) {
           </div>`
         : html`<p class="fl-fb-ready"><strong>${I.T("Strong communication! One last step: use the same skill in a brand-new situation.", "¡Excelente comunicación! Último paso: usa la misma destreza en una situación nueva.")}</strong></p>`
     }
+    ${
+      ui.lastTiles[mission.id]
+        ? html`<div class="fl-sense">
+            <p><strong>${I.T("Read it back:", "Léela otra vez:")}</strong> “${curDraft}”<br />${I.T("Does it sound right? If a word does not fit, tap a blank and pick a different word.", "¿Suena bien? Si una palabra no encaja, toca un espacio y elige otra palabra.")}</p>
+            <div class="fl-action-row">
+              <button type="button" class="fl-mini-btn" data-fl-hear-draft>${icon("volume")} ${I.T("Hear it", "Escúchala")}</button>
+              <button type="button" class="fl-mini-btn" data-fl-focus-draft>${I.T("Change a word", "Cambiar una palabra")}</button>
+            </div>
+          </div>`
+        : ""
+    }
     ${echoHTML(I, mission, ui.echo[mission.id])}
     ${
       ui.transferResult[mission.id]?.passed
@@ -1133,6 +1146,26 @@ export async function render(ctx) {
   };
 }
 
+/**
+ * Live preview: once every blank is filled, the world shows what that sentence would do, in place and without
+ * recording an attempt or any evidence. Pressing Test still runs and records it. An unfinished sentence puts the
+ * stage back to the last tested state.
+ */
+function paintStage(mission, I, previewText) {
+  const root = document.querySelector("[data-fl-ws]");
+  if (!mission.interaction || !root) return;
+  const choice = ui.worldChoice[mission.id] ?? loadFutureState().activeDrafts[mission.id]?.worldChoice ?? "";
+  const preview = Boolean(previewText);
+  const sim = preview ? simulateWorld(mission, previewText, { choice }) : ui.lastEval[mission.id]?.simulation || null;
+  const status = worldStatusText(mission, sim, I);
+  const vis = root.querySelector(".fl-stage-visual");
+  if (vis) vis.innerHTML = toHtml(renderSimWorldSVG(mission, sim, { pick: I.S, animate: false, statusText: status }));
+  const line = root.querySelector(".fl-ws-status");
+  if (line) line.innerHTML = `<strong>${I.S(preview ? "Preview:" : "World:", preview ? "Vista previa:" : "Mundo:")}</strong> ${status}${preview ? ` <span class="fl-ws-preview-tag">${I.S("Press Test my idea to run it for real.", "Presiona Probar mi idea para correrlo de verdad.")}</span>` : ""}`;
+  root.dataset.outcome = sim?.outcome || "idle";
+  root.classList.toggle("is-preview", preview);
+}
+
 /** Word Tiles changed: rebuild the sentence, keep it as the draft, and update the page in place (no rerender). */
 function syncForge(mission, I) {
   const vals = ui.forgeVals[mission.id] || [];
@@ -1154,6 +1187,7 @@ function syncForge(mission, I) {
   }
   saveFutureState(saveDraft(loadFutureState(), mission.id, { draft: sentence, forge: [...vals], inputMode: "tiles" }));
   refreshGoals(mission, sentence, I);
+  paintStage(mission, I, total > 0 && filled === total ? sentence : "");
 }
 
 /** Speech arrives: show it in the box it belongs to, live, and keep it editable. */
@@ -1608,6 +1642,12 @@ export async function onClick(e, ctx) {
   }
 
   if (e.target.closest?.("[data-fl-focus-draft]")) {
+    const blank = document.querySelector("[data-fl-forge-blank]");
+    if (blank && ui.lastTiles[mission.id]) {
+      blank.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+      blank.focus({ preventScroll: true });
+      return true;
+    }
     const ta = document.querySelector("[data-fl-draft]");
     ta?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
     ta?.focus({ preventScroll: true });
@@ -1656,6 +1696,7 @@ export async function onClick(e, ctx) {
     // A sentence built from Word Tiles is the full tier-1 frame, so it counts as the most supported work and
     // never nudges the student toward the no-frame level.
     const builtFromTiles = Boolean(document.querySelector("[data-fl-forge]"));
+    ui.lastTiles[mission.id] = builtFromTiles;
     const supportTier = builtFromTiles ? 1 : ui.supportTierOverride[mission.id] || existing.supportTier || recommendedSupportTier(state, mission.gradeBand, mission.keyLanguageUse);
     state = recordEvidence(state, {
       missionId: mission.id,
