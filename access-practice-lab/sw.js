@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "137661f64aab";
+const BUILD_HASH = "48f0cfcc91b8";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=55837",
   "/access-practice-lab/home.css?v=4414b",
@@ -28,7 +28,7 @@ const PRECACHE_CORE = [
   "/access-practice-lab/src/util.js?v=04077",
   "/access-practice-lab/src/bands.js?v=340c9",
   "/access-practice-lab/src/grade-focus.js?v=19638",
-  "/access-practice-lab/src/recorder.js?v=3d1fb",
+  "/access-practice-lab/src/recorder.js?v=62a63",
   "/access-practice-lab/src/audio-session.js?v=eaeee",
   "/access-practice-lab/src/waveform.js?v=8805b",
   "/access-practice-lab/src/speech.js?v=21d04",
@@ -1602,7 +1602,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/city-episode.js?v=4a540",
   "/access-practice-lab/src/views/city-guide.js?v=fa9ea",
   "/access-practice-lab/src/views/city-mission.js?v=f58b7",
-  "/access-practice-lab/src/views/city-more-episodes.js?v=23525",
+  "/access-practice-lab/src/views/city-more-episodes.js?v=ae36c",
   "/access-practice-lab/src/views/city-state.js?v=24a35",
   "/access-practice-lab/src/views/city.js?v=ebfdc",
   "/access-practice-lab/src/views/claim-check.js?v=b7d19",
@@ -1710,7 +1710,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/reading-xray-styles.js?v=fbd31",
   "/access-practice-lab/src/views/reading-xray.js?v=17075",
   "/access-practice-lab/src/views/ready-plan.js?v=65abb",
-  "/access-practice-lab/src/views/reality.js?v=5c39e",
+  "/access-practice-lab/src/views/reality.js?v=5e6a5",
   "/access-practice-lab/src/views/retell.js?v=fea82",
   "/access-practice-lab/src/views/rive-keep.js?v=d70aa",
   "/access-practice-lab/src/views/road.js?v=e614b",

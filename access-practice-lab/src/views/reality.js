@@ -5,6 +5,7 @@
 
 import { bandSwitchHTML, crumbsHTML, domainGlyph, recorderHTML } from "../components.js";
 import { ACADEMIC_BANDS } from "../bands.js";
+import { isRecording, takesFor } from "../recorder.js";
 import { award } from "../engagement.js";
 import { i18nFor } from "../i18n.js";
 import { appendEntry, loadLedger, saveLedger } from "../lang/ledger.js";
@@ -761,9 +762,9 @@ export async function render(ctx) {
               : html`<p class="fine">${T("Expanding Support (C): Build your response independently, or switch to Starting/Growing above if you want sentence frames.", "Apoyo Ampliando (C): Construye tu respuesta de forma independiente o cambia a Comenzando/Creciendo arriba si deseas marcos de oración.")}</p>`
           }
 
-          <details class="strategy">
+          <details class="strategy" ${isRecording(`reality-${mission.id}`) || takesFor(`reality-${mission.id}`).length ? raw("open") : ""}>
             <summary>${icon("speaking")} ${T("Optional: Rehearse & Record Aloud (Speaking Studio Integration)", "Opcional: Ensayar y grabar en voz alta")}</summary>
-            ${recorderHTML(`reality-${mission.id}`, { i18n: I })}
+            ${recorderHTML(`reality-${mission.id}`, { i18n: I, recording: isRecording(`reality-${mission.id}`) })}
           </details>
 
           <label class="field">
