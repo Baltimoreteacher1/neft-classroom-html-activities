@@ -26,7 +26,11 @@ test("other lessons keep their topic", () => {
 });
 
 test("a GCF miss is diagnosed as a GCF misconception with a GCF question", () => {
-  const d = diagnoseMisconception({ lessonId: "6-8-part3", stem: "What is the GCF of 28 and 42?", chosenText: "7" });
+  const d = diagnoseMisconception({
+    lessonId: "6-8-part3",
+    stem: "What is the GCF of 28 and 42?",
+    chosenText: "7",
+  });
   assert.equal(d.misconception.domain, "factors");
   assert.match(d.misconception.reconstructQEn, /GCF of 18 and 27/);
   const right = d.misconception.reconstructOpts.filter((o) => o.ok);
@@ -37,7 +41,10 @@ test("a GCF miss is diagnosed as a GCF misconception with a GCF question", () =>
 test("every factors transfer problem has the true GCF as its one correct choice", () => {
   for (let seed = 1; seed <= 10; seed++) {
     const p = generateEquivalentProblem("factors", seed);
-    const [a, b] = p.stemEn.match(/(\d+) and (\d+)/).slice(1).map(Number);
+    const [a, b] = p.stemEn
+      .match(/(\d+) and (\d+)/)
+      .slice(1)
+      .map(Number);
     assert.equal(p.correct, String(gcd(a, b)), p.stemEn);
     assert.ok(p.choices.includes(p.correct));
     assert.equal(new Set(p.choices).size, p.choices.length, "no repeated choice");

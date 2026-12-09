@@ -6,8 +6,8 @@ import { GRADE_PICKS } from "../access-practice-lab/src/grade-bands.js";
 import { FAMILY_FAQ } from "../access-practice-lab/src/intro/family-help.js";
 import {
   FAMILY_MESSAGES,
-  NAME_SLOT,
   fillMessage,
+  NAME_SLOT,
 } from "../access-practice-lab/src/intro/family-messages.js";
 import {
   DEFAULT_QUICK_MINUTES,
@@ -38,7 +38,11 @@ test("the conference kit, 5 minutes together, today's plan and progress lead, in
       const tour = more.find((c) => c.id === "tour");
       assert.ok(tour, "the Family Tour stays available");
       assert.match(main[2].href, /\/family\/today\?/, "Today at home is a main task");
-      assert.equal(new Set([...main, ...more].map((c) => c.href)).size, main.length + more.length, "no page is offered twice");
+      assert.equal(
+        new Set([...main, ...more].map((c) => c.href)).size,
+        main.length + more.length,
+        "no page is offered twice",
+      );
       assert.ok(main.length + more.length > 1, "the tour is never the only door");
       assert.match(tour.href, tourHost ? /\/family-tour\// : /\/practice-together/);
       for (const c of [...main, ...more]) {
@@ -104,10 +108,19 @@ test("the grade is the button just pressed, else the grade the family chose befo
   assert.equal(familyPick({ pick: "6-8" }, {}), "6-8");
   assert.equal(familyPick({ pick: "nope" }, {}), "");
   assert.equal(familyPick({}, {}), "", "no choice yet: the page asks");
-  assert.equal(familyPick({}, { band: "6-8" }), "", "the header band is a default, not a family's choice");
-  assert.equal(familyPick({}, { family: { grade: "3-5" } }), "4-5", "the saved 3-5 band is the 4-5 button");
+  assert.equal(
+    familyPick({}, { band: "6-8" }),
+    "",
+    "the header band is a default, not a family's choice",
+  );
+  assert.equal(
+    familyPick({}, { family: { grade: "3-5" } }),
+    "4-5",
+    "the saved 3-5 band is the 4-5 button",
+  );
   assert.equal(familyPick({ pick: "K" }, { family: { grade: "6-8" } }), "K", "a new press wins");
-  for (const { id, content } of GRADE_PICKS) for (const band of content) assert.equal(pickForBand(band), id);
+  for (const { id, content } of GRADE_PICKS)
+    for (const band of content) assert.equal(pickForBand(band), id);
 });
 
 test("notes to the teacher: bilingual, a name fills every slot, and no name still reads as a sentence", () => {
@@ -116,15 +129,30 @@ test("notes to the teacher: bilingual, a name fills every slot, and no name stil
   for (const m of FAMILY_MESSAGES) {
     assert.ok(bilingual(m.label), `${m.id} label`);
     assert.ok(m.en.includes(NAME_SLOT) && m.es.includes(NAME_SLOT), `${m.id} names the child`);
-    for (const [text, lang] of [[m.en, "en"], [m.es, "es"]]) {
+    for (const [text, lang] of [
+      [m.en, "en"],
+      [m.es, "es"],
+    ]) {
       const named = fillMessage(text, "Ana", lang);
       assert.ok(named.includes("Ana") && !named.includes("{"), `${m.id} ${lang} filled`);
       const plain = fillMessage(text, "", lang);
       assert.ok(!plain.includes("{"), `${m.id} ${lang} no slot left`);
-      assert.doesNotMatch(plain, /(^|[.?!]\s+)[a-z]/, `${m.id} ${lang} sentences start with a capital`);
-      assert.doesNotMatch(plain, /parent of my child|madre de mi hijo/, `${m.id} ${lang} reads naturally`);
+      assert.doesNotMatch(
+        plain,
+        /(^|[.?!]\s+)[a-z]/,
+        `${m.id} ${lang} sentences start with a capital`,
+      );
+      assert.doesNotMatch(
+        plain,
+        /parent of my child|madre de mi hijo/,
+        `${m.id} ${lang} reads naturally`,
+      );
     }
     assert.doesNotMatch(m.en + m.es, /score|level|WIDA|proficien/i, `${m.id} has no test language`);
   }
-  assert.equal(fillMessage("Hi {name}", "<b>x</b>", "en"), "Hi bx/b", "markup characters are dropped");
+  assert.equal(
+    fillMessage("Hi {name}", "<b>x</b>", "en"),
+    "Hi bx/b",
+    "markup characters are dropped",
+  );
 });

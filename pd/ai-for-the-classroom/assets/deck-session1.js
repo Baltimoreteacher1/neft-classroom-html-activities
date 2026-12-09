@@ -1,4 +1,5 @@
-/* Session 1: Plan and Differentiate. Three things in one Gemini chat: a lesson, an exit ticket, an easier version.
+/* Session 1: Plan and Differentiate. Three things in one Gemini chat: a lesson planned with the TEACH rubric,
+   an exit ticket, an easier version.
    Task slides come from activities.js (PD.task); the live no-device moments from live-s1.js.
    The plan at the bottom is the timing table: PD.run throws if it does not add up to 70. */
 (function () {
@@ -28,6 +29,7 @@
       "OPEN · title slide",
       "DO: Greet people. Ask them to open a laptop and take the handout.",
       "SAY: 'No experience needed. You will make three things, and you will keep them.'",
+      "BRIDGE OUT: 'Here is what those three things are.'",
     ),
     html: DC.cover({
       title: "AI for the Classroom",
@@ -45,6 +47,7 @@
       "OPEN · plain words",
       "DO: Click once per card, then once for the word 'prompt'.",
       "SAY: 'Gemini is a chat box. You type, it writes back. It is fast, it is sometimes wrong, and it has never met your class.'",
+      "BRIDGE OUT: 'Sometimes wrong. Let's see what that looks like.'",
     ),
     html: slide({
       title: "What Is This <em>Thing?</em>",
@@ -70,12 +73,13 @@
       "DO: Click once per row.",
       "SAY: 'Three things, one chat. Each time: paste, read, save.'",
       "ASK: 'Fist to five, how sure are you with AI today?' Remember the room. You ask again at the end.",
+      "BRIDGE OUT: 'First, what is this tool we are using?'",
     ),
     html: slide({
       title: "Today You Make <em>Three Things</em>",
       body:
         rows([
-          ["A lesson", "15 minutes long"],
+          ["A lesson", "15 minutes, planned with TEACH"],
           ["An exit ticket", "with an answer key"],
           ["An easier version", "for students who need it"],
         ]) + `<p class="tk-stuck dc-label"><b>Fist to five:</b> how sure are you with AI today?</p>`,
@@ -91,6 +95,7 @@
       "STAY SAFE · three rules",
       "DO: Click once per rule and read it.",
       "SAY: 'Names stay out. You check it. You decide.'",
+      "BRIDGE OUT: 'Let's practice rule one. Is each of these safe to paste?'",
     ),
     html: slide({
       title: "Three <em>Rules</em>",
@@ -108,6 +113,33 @@
     }),
   });
 
+  const teach = beat({
+    id: "teach",
+    title: "Your rubric, built in",
+    steps: 4,
+    dur: [4000, 6000, 6000, 6000, 7000],
+    notes: note(
+      "TASK 1 SETUP · TEACH rubric",
+      "DO: Click once per card, then once for the last line.",
+      "SAY: 'Your lesson prompt asks Gemini to plan with our TEACH rubric. These three are in the box. Level 4 means students do the work, so look for what students do.'",
+      "SAY: 'The participant page lets you swap in other TEACH moves, up to three.'",
+      "BRIDGE OUT: 'That is Task 1. Fill in your class and go.'",
+    ),
+    html: slide({
+      title: "Your Rubric, <em>Built In</em>",
+      sub: "Gemini plans with it. You check it.",
+      foot: "City Schools Instructional Framework Rubric · TEACH domain",
+      body:
+        `<div class="k-gr">${[
+          ["T2 · Choose", "Students choose a strategy.", "navy"],
+          ["T3 · Justify", "Students explain how they know.", "blue"],
+          ["T4 · Revise", "Students fix their work.", "green"],
+        ]
+          .map((g, i) => `<div class="dc-card ${g[2]}" ${at(i + 1)}><h3>${g[0]}</h3><p>${g[1]}</p></div>`)
+          .join("")}</div>` + `<p class="s1-punch" ${at(4, "pop")}><b>Check each label:</b> do students do it?</p>`,
+    }),
+  });
+
   const show = beat({
     id: "show-one",
     title: "Show a partner",
@@ -117,6 +149,7 @@
       "HALFWAY · show a partner",
       "DO: Stand up if you can. Click once per card. Thirty seconds each way.",
       "SAY: 'What you would change is the part no AI had. That is your expertise.'",
+      "BRIDGE OUT: 'Last task: make the lesson easier to read without making it easier to learn.'",
     ),
     html: slide({
       title: "Show <em>a Partner</em>",
@@ -141,7 +174,7 @@
     html: slide({
       title: "You <em>Did It</em>",
       body:
-        `<div class="k-five">${["A lesson", "An exit ticket and key", "An easier version"]
+        `<div class="k-five">${["A lesson with TEACH steps", "An exit ticket and key", "An easier version"]
           .map((t) => `<div class="k-row k-can"><i class="dc-num ok">${ico(ICO.check, "k-ck")}</i><b>${t}</b></div>`)
           .join("")}</div>` +
         `<p class="s1-punch" ${at(1, "pop")}><b>This week:</b> use one of them. Thank you.</p>`,
@@ -152,12 +185,12 @@
   PD.run({
     title: "AI for the Classroom · Session 1",
     plan: [
-      ["Meet the tool", [[welcome, 1], [LB.spotIt, 3], [whatIs, 2], [LB.askLive, 3], [today, 2]]],
+      ["Meet the tool", [[welcome, 1], [today, 2], [whatIs, 2], [LB.spotIt, 3], [LB.askLive, 3]]],
       ["Stay safe", [[rules, 2], [LB.safeRound, 4]]],
-      ["Get ready", [[T("s1-ready", "Get ready", "Everyone gets to Gemini before we go on. Help your neighbor.")]]],
-      ["Task 1: Lesson", [[T("s1-lesson", "Task 1 of 3", "Fill in your grade, subject and topic. Then read what comes back.")]]],
-      ["Task 2: Exit ticket", [[T("s1-ticket", "Task 2 of 3", "Same chat. Solve question 1 yourself before you trust the key.")], [show, 4]]],
-      ["Task 3: Easier version", [[T("s1-easy", "Task 3 of 3", "Easier words, same learning goal.")]]],
+      ["Get ready", [[T("s1-ready", "Get ready", "Everyone gets to Gemini before we go on. Help your neighbor. Then: one slide on your rubric.")]]],
+      ["Task 1: Lesson", [[teach, 2], [T("s1-lesson", "Task 1 of 3", "Fill in your grade, subject and topic. Then check each TEACH label: do students do it?")]]],
+      ["Task 2: Exit ticket", [[T("s1-ticket", "Task 2 of 3", "Same chat. Solve question 1 yourself before you trust the key. Then show a partner.")], [show, 4]]],
+      ["Task 3: Easier version", [[T("s1-easy", "Task 3 of 3", "Easier words, same learning goal, same TEACH moves. Then we wrap up.")]]],
       ["Wrap up", [[done, 3]]],
     ],
   });

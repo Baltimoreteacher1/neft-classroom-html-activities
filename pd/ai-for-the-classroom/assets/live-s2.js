@@ -33,7 +33,8 @@
     notes:
       "STAY SAFE · {T} · every name and number here is invented; no Wi-Fi needed.\n" +
       "CLICK 1: the table. CLICK 2: the stamp. Ask 'What must come out first?' and click a column header to black it out. CLICK 3: everything goes at once.\n" +
-      "SAY: 'What is left is the question and the result. That is all the AI needs.'",
+      "SAY: 'What is left is the question and the result. That is all the AI needs.'\n" +
+      "BRIDGE OUT: 'Here is a clean class like that. Before any AI sees it, you count it.'",
     html: L.slide({
       kicker: "Watch · made-up sample, every name invented",
       title: "Watch the names <em>disappear</em>",
@@ -99,7 +100,8 @@
       notes:
         "COUNT · {T} · check the partner counts\n" +
         "ASK for each bar before you click: 'How many did you get?'\n" +
-        "SAY: 'These four numbers are your answer key. Soon you check an AI against them. You cannot check a tool if you do not know the answer.'",
+        "SAY: 'These four numbers are your answer key. Soon you check an AI against them. You cannot check a tool if you do not know the answer.'\n" +
+        "BRIDGE OUT: 'Now build the helper that will count for you.'",
       html: DC.slide({
         title: "Your Counts, <em>Your Answer Key</em>",
         body:
@@ -122,6 +124,7 @@
     notes:
       "TEST · {T} · model the check before people try it\n" +
       "SAY: 'A Gem answers like this. Thumbs up or down: would you plan tomorrow from it?'\n" +
+      "BRIDGE OUT: 'Vague answers are why you test. Test yours against your counts.'\n" +
       "CLICK 1: 'Compare it with your key. It named no mistake. Which skill? It never said.'\n" +
       "CLICK 2: 'Ask for counts first. That is why your helper is told to count.'",
     html: L.slide({
