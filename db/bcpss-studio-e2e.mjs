@@ -319,10 +319,15 @@ async function main() {
       "Language Studio must be the default tab",
     );
     await page.locator(".stt-list li").first().waitFor({ state: "visible", timeout: 8000 });
-    const studioHref = await page.locator(".stt-launch").getAttribute("href");
+    const studioHref = await page.locator(".stt-launch:not(.stt-launch--wida)").getAttribute("href");
     assert.ok(
       studioHref?.startsWith("/bcpss-teachers/language-studio/?") && studioHref.includes("unit=g6-math-u1"),
       `Open Language Studio must link to the player for this unit, got ${studioHref}`,
+    );
+    const widaHref = await page.locator(".stt-launch--wida").getAttribute("href");
+    assert.ok(
+      widaHref?.startsWith("/bcpss-teachers/wida/") && widaHref.includes("unit=g6-math-u1"),
+      `The Studio tab must put WIDA practice beside the activities, got ${widaHref}`,
     );
     const studioRows = await page.locator(".stt-list li").count();
     assert.ok(studioRows >= 1, "Language Studio must list the unit's activities");

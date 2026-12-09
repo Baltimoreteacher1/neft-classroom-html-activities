@@ -1,6 +1,6 @@
 // BCPSS Teacher Studio Service Worker — offline unit pinning & shell caching.
 // Same-origin only: refuses any cross-origin URL, never caches non-GET or auth/write endpoints.
-const SHELL_CACHE = "ewl-bcpss-shell-v2";
+const SHELL_CACHE = "ewl-bcpss-shell-v3";
 const UNIT_CACHE_PREFIX = "ewl-bcpss-offline-";
 
 const SHELL_URLS = [
@@ -16,6 +16,7 @@ const SHELL_URLS = [
   "/bcpss-teachers/lesson-navigator.js",
   "/bcpss-teachers/overview.css",
   "/bcpss-teachers/atlas-edition.css",
+  "/bcpss-teachers/studio-cards.css",
   "/bcpss-teachers/vocab-studio.js",
   "/bcpss-teachers/vocab-reader.js",
   "/bcpss-teachers/vocab-reader.css",

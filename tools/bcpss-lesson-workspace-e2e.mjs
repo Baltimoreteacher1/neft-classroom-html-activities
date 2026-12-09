@@ -50,10 +50,14 @@ try {
   );
   assert.match(await page.locator("#sttRelatedH").innerText(), /Describe a ratio/);
   assert.ok(
-    (await page.locator(".stt-related-row").count()) > 0,
+    (await page.locator(".stt-grid--related .stt-card").count()) > 0,
     "lesson-specific supplemental connections render",
   );
-  const mappedActivity = page.locator(".stt-row").filter({ hasText: "Mural Paint Mix" }).first();
+  const mappedActivity = page
+    .locator(".stt-grid:not(.stt-grid--related) .stt-card")
+    .filter({ hasText: "Mural Paint Mix" })
+    .first();
+  await mappedActivity.locator(".stt-activity-links summary").click();
   const activityMap = mappedActivity.locator(".stt-activity-map");
   assert.match(
     await activityMap.innerText(),
