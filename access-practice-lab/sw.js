@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "be40a2285aa7";
+const BUILD_HASH = "e4c110fe898a";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=55837",
   "/access-practice-lab/home.css?v=4414b",
@@ -3073,6 +3073,9 @@ const PRECACHE_MORE = [
   "/access-practice-lab/pictures/wida/1-r-town-map.svg",
   "/access-practice-lab/pictures/wida/1-school-map.svg",
   "/access-practice-lab/pictures/wida/1-seed-steps.svg",
+  "/access-practice-lab/pictures/wida/1-sw-bean-test.svg",
+  "/access-practice-lab/pictures/wida/1-sw-maple-street.svg",
+  "/access-practice-lab/pictures/wida/1-sw-recess.svg",
   "/access-practice-lab/pictures/wida/1-town-street.svg",
   "/access-practice-lab/pictures/wida/1-weather-week.svg",
   "/access-practice-lab/pictures/wida/23-butterfly-cycle.svg",
@@ -3083,6 +3086,9 @@ const PRECACHE_MORE = [
   "/access-practice-lab/pictures/wida/23-r-muffin-tray.svg",
   "/access-practice-lab/pictures/wida/23-r-ruler.svg",
   "/access-practice-lab/pictures/wida/23-r-street-then-now.svg",
+  "/access-practice-lab/pictures/wida/23-sw-seed-cups.svg",
+  "/access-practice-lab/pictures/wida/23-sw-show-setup.svg",
+  "/access-practice-lab/pictures/wida/23-sw-storm-town.svg",
   "/access-practice-lab/pictures/wida/23-town-map.svg",
   "/access-practice-lab/pictures/wida/23-weather-graph.svg",
   "/access-practice-lab/pictures/wida/45-circuit.svg",

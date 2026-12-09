@@ -167,15 +167,19 @@ const wordsIn = (t) => (normText(t) ? normText(t).split(" ").length : 0);
 /** Minimum stimulus words for B and C folders, by domain and cluster. */
 export const MIN_WORDS = {
   reading: {
-    B: { 1: 45, "2-3": 100, "4-5": 160, "6-8": 210 },
-    C: { 1: 70, "2-3": 160, "4-5": 230, "6-8": 300 },
+    entry: { 1: 35, "2-3": 70, "4-5": 100, "6-8": 120 },
+    A: { 1: 25, "2-3": 45, "4-5": 65, "6-8": 85 },
+    B: { 1: 55, "2-3": 120, "4-5": 190, "6-8": 250 },
+    C: { 1: 85, "2-3": 190, "4-5": 280, "6-8": 360 },
   },
   listening: {
-    B: { 1: 45, "2-3": 90, "4-5": 120, "6-8": 160 },
-    C: { 1: 60, "2-3": 130, "4-5": 170, "6-8": 220 },
+    entry: { 1: 60, "2-3": 100, "4-5": 120, "6-8": 140 },
+    A: { 1: 40, "2-3": 80, "4-5": 95, "6-8": 105 },
+    B: { 1: 55, "2-3": 110, "4-5": 145, "6-8": 195 },
+    C: { 1: 75, "2-3": 155, "4-5": 205, "6-8": 260 },
   },
 };
-export const RIGOR = { longestKeyMax: 0.3, verbatimKeyMax: 0.1, shortOptionRatio: 0.45 };
+export const RIGOR = { longestKeyMax: 0.25, verbatimKeyMax: 0.1, shortOptionRatio: 0.45 };
 
 /** Findings that make a routed domain easier than its target levels say. */
 export function checkRigor(data, domain, cluster) {
@@ -220,6 +224,66 @@ export function checkRigor(data, domain, cluster) {
     errs.push(
       `${domain}: on PL 3+ items the right answer is copied word for word from the text on ${verbatim}/${hi} (${Math.round((100 * verbatim) / hi)}%, max ${RIGOR.verbatimKeyMax * 100}%)`,
     );
+  return errs;
+}
+
+/** Speaking and Writing rigor: rich input, demanding top tasks, and top samples that model extended language. */
+export const SW_MIN = {
+  speakIntro: { 1: 40, "2-3": 60, "4-5": 80, "6-8": 100 },
+  speakTopSample: { 1: 25, "2-3": 40, "4-5": 55, "6-8": 70 },
+  writeStimA: { 1: 30, "2-3": 50, "4-5": 80, "6-8": 100 },
+  writeStimBC: { 1: 50, "2-3": 90, "4-5": 150, "6-8": 200 },
+  writeTopAnchorBC: { 1: 40, "2-3": 70, "4-5": 120, "6-8": 170 },
+};
+const REASONING =
+  /\b(why|because|explain|reason|convince|persuade|compare|contrast|predict|what would happen|evidence|agree|disagree|best|should)\b/i;
+export function checkSpeakingRigor(data, cluster) {
+  const errs = [];
+  for (const f of data?.folders || []) {
+    const intro = (f.intro || []).join(" ");
+    if (wordsIn(intro) < SW_MIN.speakIntro[cluster])
+      errs.push(
+        `speaking/${f.id}: intro needs at least ${SW_MIN.speakIntro[cluster]} words of input, has ${wordsIn(intro)}`,
+      );
+    for (const t of f.tasks || []) {
+      if (t.level === "pl5" && !REASONING.test(t.prompt))
+        errs.push(
+          `speaking/${t.id}: the PL 5 prompt must ask for reasoning (why, explain, compare, convince, predict, evidence...)`,
+        );
+      if (t.level === "pl5") {
+        const top = String(t.exemplars?.["6"] || t.exemplars?.["5"] || "");
+        if (wordsIn(top) < SW_MIN.speakTopSample[cluster])
+          errs.push(
+            `speaking/${t.id}: the top sample answer needs at least ${SW_MIN.speakTopSample[cluster]} words, has ${wordsIn(top)}`,
+          );
+      }
+    }
+  }
+  return errs;
+}
+export function checkWritingRigor(data, cluster) {
+  const errs = [];
+  for (const [key, min] of [
+    ["tierA", SW_MIN.writeStimA],
+    ["tierBC", SW_MIN.writeStimBC],
+  ])
+    for (const t of data?.[key] || []) {
+      const stim = (t.stimulus || []).join(" ");
+      if (wordsIn(stim) < min[cluster])
+        errs.push(
+          `writing/${t.id}: the source material needs at least ${min[cluster]} words, has ${wordsIn(stim)}`,
+        );
+      if (key === "tierBC") {
+        const lv = Object.keys(t.anchors || {})
+          .map(Number)
+          .sort((a, b) => b - a)[0];
+        const top = String(t.anchors?.[lv] || "");
+        if (wordsIn(top) < SW_MIN.writeTopAnchorBC[cluster])
+          errs.push(
+            `writing/${t.id}: the top anchor needs at least ${SW_MIN.writeTopAnchorBC[cluster]} words, has ${wordsIn(top)}`,
+          );
+      }
+    }
   return errs;
 }
 
@@ -425,14 +489,36 @@ export function checkKinder(d, fileExists = () => true) {
     (s.items || []).forEach((it) => point(it, s.id, true));
     if (!Number.isInteger(s.stopIfFewerThan)) errs.push(`${s.id}: stopIfFewerThan`);
   }
+  // Rigor: later rounds and sets ask for more than naming.
+  const avg = (list) => (list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0);
+  const lateSay = rounds.slice(-2).flatMap((r) => (r.listening || []).map((it) => wordsIn(it.say)));
+  if (avg(lateSay) < 8)
+    errs.push(
+      `listenSpeak: the last two rounds' listening directions average ${avg(lateSay).toFixed(1)} words (need 8+: prepositions, actions, sequence, why)`,
+    );
+  const lateOpts = rsets
+    .slice(-2)
+    .flatMap((st) =>
+      (st.items || []).flatMap((it) => (it.options || []).map((o) => wordsIn(o.text))),
+    );
+  if (avg(lateOpts) < 4)
+    errs.push(
+      `reading: the last two sets' choices average ${avg(lateOpts).toFixed(1)} words (need 4+: sentences, not single words)`,
+    );
+  const extTop =
+    Object.entries(ext.anchors || {}).sort((a, b) => Number(b[0]) - Number(a[0]))[0]?.[1] || "";
+  if (wordsIn(extTop) < 12)
+    errs.push(`writing.extended: the top anchor needs 12+ words, has ${wordsIn(extTop)}`);
   return errs;
 }
 
 export function checkFile(file, data, cluster, fileExists, ids = new Set()) {
   if (cluster === "K") return checkKinder(data, fileExists);
   if (file === "form") return checkMeta(data, cluster);
-  if (file === "speaking") return checkSpeaking(data, cluster, fileExists, ids);
-  if (file === "writing") return checkWriting(data, cluster, fileExists, ids);
+  if (file === "speaking")
+    return [...checkSpeaking(data, cluster, fileExists, ids), ...checkSpeakingRigor(data, cluster)];
+  if (file === "writing")
+    return [...checkWriting(data, cluster, fileExists, ids), ...checkWritingRigor(data, cluster)];
   return [...checkRouted(data, file, cluster, fileExists, ids), ...checkRigor(data, file, cluster)];
 }
 
@@ -627,6 +713,8 @@ function selfTest() {
   };
   cases["short C passage"] = () =>
     checkRigor(fixtureRouted("reading"), "reading", "6-8").filter((e) => e.includes("at least"));
+  cases["thin speaking input and PL 5 prompt"] = () => checkSpeakingRigor(fixtureSpeaking(), "6-8");
+  cases["thin writing sources"] = () => checkWritingRigor(fixtureWriting(), "6-8");
   for (const [name, run] of Object.entries(cases))
     if (!run().length) throw new Error(`self-test: "${name}" was not caught`);
   return Object.keys(cases).length;
