@@ -466,7 +466,13 @@ async function main() {
           .focus,
         pressed: document.querySelector(".fl-engine-chip--council")?.getAttribute("aria-pressed"),
         rive: document.querySelector("[data-fl-engine]")?.dataset.rive,
-        blocks: [...document.querySelectorAll(".fl-system-block h2")].map((h) => h.id),
+        blocks: [
+          ...new Set(
+            [...document.querySelectorAll("[data-fl-card-system]")].map(
+              (c) => `sys-${c.dataset.flCardSystem}`,
+            ),
+          ),
+        ],
       }));
       check(
         "Engine: choosing a lab by keyboard moves the focus, filters the labs, and the canvas stays live",

@@ -73,8 +73,8 @@ export const AUDIENCE_DOORS = Object.freeze([
     id: "future-language",
     title: ["The Future of Language Learning", "El futuro del aprendizaje de idiomas"],
     text: [
-      "Explore the museum, then prototype a more human, visual, connected way to learn.",
-      "Explora el museo y diseña una forma más humana, visual y conectada de aprender.",
+      "Pick a mission and use your words to change a world: plan a garden, fix a robot, win over a council.",
+      "Elige una misión y usa tus palabras para cambiar un mundo: planea un jardín, arregla un robot, convence a un consejo.",
     ],
     href: () => `${BASE}/future-language`,
     art: { src: `${ATLAS}/future-engine.svg`, w: 1200, h: 520 },
