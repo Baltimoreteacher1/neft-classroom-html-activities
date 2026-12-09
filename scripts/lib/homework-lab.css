@@ -439,3 +439,44 @@ html[data-hw-lab] .tab-panel-inner > .fm-hook {
   width: auto;
   transform: none;
 }
+
+/* ---- re-theme the family design tokens so every card inside the stages reads as the Learning Lab ------------ */
+html[data-hw-lab]:not([data-theme="contrast"]) {
+  --fm-font-display: "Hanken Grotesk", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --fm-font-text: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Hanken Grotesk", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --fm-surface: var(--lab-bg);
+  --fm-family-surface: var(--lab-bg);
+  --fm-raised: var(--lab-surface);
+  --fm-border: var(--lab-line);
+  --fm-border-strong: light-dark(#bdb3a0, #4a5967);
+  --fm-key-edge: transparent;
+  --fm-shadow-raised: var(--lab-shadow);
+  --fm-shadow-float: var(--lab-shadow);
+  --fm-shadow-key: none;
+  --fm-radius-lg: 18px;
+  --fm-primary: var(--lab-teal);
+  --fm-primary-hover: light-dark(#184c49, #4fb3a9);
+  --fm-primary-press: light-dark(#123b39, #63c2b8);
+  --fm-on-primary: var(--lab-on-teal);
+  --fm-accent: var(--lab-teal);
+  --fm-accent-ink: var(--lab-teal-ink);
+  --fm-accent-tint: var(--lab-tint);
+}
+html[data-hw-lab] .hw-hero.fm-page {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding-inline: 0;
+}
+html[data-hw-lab] .hw-hero .fm-topbar {
+  border-bottom-color: var(--lab-line);
+}
+html[data-hw-lab] body h1,
+html[data-hw-lab] body h2,
+html[data-hw-lab] body h3,
+html[data-hw-lab] body h4 {
+  font-family: var(--lab-display);
+  letter-spacing: -0.005em;
+}
