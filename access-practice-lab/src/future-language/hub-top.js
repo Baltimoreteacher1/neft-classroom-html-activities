@@ -1,5 +1,5 @@
 // Future Language Lab: the top of the hub. Option cards only: six lab cards that filter the mission list, then the
-// Language Museum and My Language Passport. Every card is a real button or link; icons are decoration. Progress is text.
+// Language Museum, Art Museum Tour and My Language Passport. Every card is a real button or link; icons are decoration. Progress is text.
 
 import { html, icon, BASE } from "../util.js";
 import { ENGINE_LABS } from "./engine-progress.js";
@@ -59,6 +59,13 @@ export function labCardsHTML(I, progress, focus, picker) {
           <span class="fl-lab-ico" aria-hidden="true">${icon("worlds")}</span>
           <span class="fl-lab-name">${I.T("Language Museum", "Museo del Lenguaje")}</span>
           <span class="fl-lab-line">${I.T("Walk through four short rooms.", "Recorre cuatro salas breves.")}</span>
+        </a>
+      </li>
+      <li>
+        <a class="fl-lab-card fl-lab--art" href="${BASE}/art-museum?grades=${picker}">
+          <span class="fl-lab-ico" aria-hidden="true">${icon("worlds")}</span>
+          <span class="fl-lab-name">${I.T("Art Museum Tour", "Recorrido por el museo de arte")}</span>
+          <span class="fl-lab-line">${I.T("Look at original art. Describe it and tell its story.", "Mira arte original. Descríbelo y cuenta su historia.")}</span>
         </a>
       </li>
       <li>
