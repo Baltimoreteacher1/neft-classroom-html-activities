@@ -5,25 +5,21 @@ import { $, $$, store, toast, tr, uiLang } from "./lib.js";
 const GRADE_META = {
   "k-1": {
     short: "K–1",
-    badge: "K–1 · Kindergarten – Grade 1 · Kínder – 1.º",
     practiceHref: "/practice/early-primary/",
     labBand: "K",
   },
   "2-3": {
     short: "Grades 2–3",
-    badge: "Grades 2–3 · Grados 2.º–3.º",
     practiceHref: "/practice/grades-2-3/",
     labBand: "2-3",
   },
   "4-5": {
     short: "Grades 4–5",
-    badge: "Grades 4–5 · Grados 4.º–5.º",
     practiceHref: "/practice/grades-4-5/",
     labBand: "4-5",
   },
   "6-8": {
     short: "Grades 6–8",
-    badge: "Grades 6–8 · Grados 6.º–8.º",
     practiceHref: "/practice/grades-6-8/",
     labBand: "6-8",
   },
@@ -32,6 +28,8 @@ const GRADE_META = {
 const DRAFT_KEY = "family-conference-draft-v1";
 const GRADE_KEY = "family-resources-grade";
 const MODE_KEY = "family-resources-mode";
+// Conference Kit only: show English and Spanish together (for a copy the teacher can read). The language itself follows the header.
+const BOTH_KEY = "family-resources-both";
 const TALK_TOPICS = {
   notice: [
     ["What is one small thing you noticed today? What made you notice it?", "¿Qué detalle pequeño notaste hoy? ¿Qué te ayudó a notarlo?", "Try it: point to a detail, sketch it, or show it with a gesture.", "Pruébenlo: señalen un detalle, dibújenlo o represéntenlo con un gesto."],
@@ -126,8 +124,6 @@ if (root) {
     for (const el of $$("[data-fr-active-label]", root)) {
       el.textContent = meta.short;
     }
-    const badge = $("[data-fr-sheet-grade]", root);
-    if (badge) badge.textContent = meta.badge;
   }
 
   function setGrade(grade, persist = true) {
@@ -153,47 +149,38 @@ if (root) {
     if (isConference) updateCheckedState();
   }
 
+  // Pages with their own reading-language bar (the AI help page) keep it. The resources page and the Conference Kit
+  // follow the site header (lp:lang, through uiLang()), plus the Conference Kit's "both languages" switch.
+  const hasModeBar = $$("[data-fr-mode]", root).length > 0;
+  const bothBtn = $("[data-fr-both]", root);
+  const headerView = () => {
+    if (bothBtn?.getAttribute("aria-pressed") === "true") return "bilingual";
+    return uiLang() === "es" ? "es" : "en";
+  };
+
   function setMode(mode, persist = true) {
     const m = ["en", "es", "bilingual"].includes(mode) ? mode : "en";
     root.dataset.frView = m;
     for (const btn of $$("[data-fr-mode]", root)) {
       btn.setAttribute("aria-pressed", String(btn.dataset.frMode === m));
     }
-    if (persist) store.set(MODE_KEY, m);
+    if (persist && hasModeBar) store.set(MODE_KEY, m);
     document.dispatchEvent(new CustomEvent("family-resources:language", { detail: { lang: m } }));
     for (const studio of $$(`[data-fr-talk-studio]`, root)) {
       updateTalkStudio(studio, studio.dataset.frCurrentTopic || "notice", Number(studio.dataset.frTalkIndex || 0));
     }
   }
 
-  function setShelf(shelfId) {
-    root.dataset.frShelf = shelfId;
-    for (const btn of $$("[data-fr-shelf-btn]", root)) {
-      const on = btn.dataset.frShelfBtn === shelfId;
-      btn.setAttribute("aria-selected", String(on));
-      btn.tabIndex = on ? 0 : -1;
-    }
-    for (const panel of $$("[data-fr-shelf-panel]", root)) {
-      panel.hidden = panel.dataset.frShelfPanel !== shelfId;
-    }
+  function setSubjectOpen(card, open) {
+    if (!card) return;
+    card.classList.toggle("is-open", open);
+    $("[data-fr-subj-toggle]", card)?.setAttribute("aria-expanded", String(open));
   }
 
-  root.addEventListener("keydown", (e) => {
-    const current = e.target.closest("[data-fr-shelf-btn]");
-    if (!current || !root.contains(current)) return;
-    const tabs = $$("[data-fr-shelf-btn]", root);
-    const index = tabs.indexOf(current);
-    if (index < 0) return;
-    let next = null;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") next = tabs[(index + 1) % tabs.length];
-    if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = tabs[(index - 1 + tabs.length) % tabs.length];
-    if (e.key === "Home") next = tabs[0];
-    if (e.key === "End") next = tabs[tabs.length - 1];
-    if (!next) return;
-    e.preventDefault();
-    setShelf(next.dataset.frShelfBtn);
-    next.focus();
-  });
+  function openFold(id) {
+    const fold = id && document.getElementById(id);
+    if (fold?.matches("details.fr-fold")) fold.open = true;
+  }
 
   function setStep(step) {
     const s = ["1", "2", "3", "4"].includes(String(step)) ? String(step) : "1";
@@ -207,7 +194,7 @@ if (root) {
 
   function updateCheckedState() {
     if (!isConference) return;
-    const activePanel = $(`[data-fr-step-pane="2"] [data-fr-grade-panel="${root.dataset.frActiveGrade}"]`, root);
+    const activePanel = $(`[data-fr-step-pane="1"] [data-fr-grade-panel="${root.dataset.frActiveGrade}"]`, root);
     let count = 0;
     if (activePanel) {
       for (const item of $$("[data-fr-q-item]", activePanel)) {
@@ -310,6 +297,7 @@ if (root) {
       cb.checked = bringSet.has(cb.dataset.frBring);
     }
     updateCheckedState();
+    for (const card of $$("[data-fr-subject].has-checked", root)) setSubjectOpen(card, true);
   }
 
   function hasLocalStorage() {
@@ -375,7 +363,7 @@ if (root) {
       details.push({ label: "What makes my child shine", value: strengthItems.map((item) => item.label).join("; ") });
     }
 
-    const questionPanel = $(`[data-fr-step-pane="2"] [data-fr-grade-panel="${grade}"]`, root);
+    const questionPanel = $(`[data-fr-step-pane="1"] [data-fr-grade-panel="${grade}"]`, root);
     const questions = [];
     for (const input of $$('[data-fr-q]:checked', questionPanel || root)) {
       const label = visibleText($(".fr-q-text", input.closest("label")));
@@ -423,12 +411,10 @@ if (root) {
   }
 
   root.addEventListener("click", async (e) => {
-    const openShelfBtn = e.target.closest("[data-fr-open-shelf]");
-    if (openShelfBtn) {
-      const shelfId = openShelfBtn.dataset.frOpenShelf;
-      setShelf(shelfId);
-      $(".fr-shelves", root)?.scrollIntoView({ block: "start" });
-      $(`[data-fr-shelf-btn="${shelfId}"]`, root)?.focus({ preventScroll: true });
+    const openLink = e.target.closest("[data-fr-open]");
+    if (openLink) {
+      // The link's own #hash scrolls; open the folded topic first so there is something to see.
+      openFold(openLink.dataset.frOpen);
       return;
     }
     const gradeBtn = e.target.closest("[data-fr-grade]");
@@ -441,9 +427,16 @@ if (root) {
       setMode(modeBtn.dataset.frMode);
       return;
     }
-    const shelfBtn = e.target.closest("[data-fr-shelf-btn]");
-    if (shelfBtn) {
-      setShelf(shelfBtn.dataset.frShelfBtn);
+    if (e.target.closest("[data-fr-both]") && bothBtn) {
+      const on = bothBtn.getAttribute("aria-pressed") !== "true";
+      bothBtn.setAttribute("aria-pressed", String(on));
+      store.set(BOTH_KEY, on);
+      setMode(headerView(), false);
+      return;
+    }
+    const subjToggle = e.target.closest("[data-fr-subj-toggle]");
+    if (subjToggle) {
+      setSubjectOpen(subjToggle.closest("[data-fr-subject]"), subjToggle.getAttribute("aria-expanded") !== "true");
       return;
     }
     const stepBtn = e.target.closest("[data-fr-step-btn]");
@@ -612,8 +605,9 @@ if (root) {
 
   document.addEventListener("lp:lang", (e) => {
     const lang = e.detail?.lang;
-    if (lang === "es" && root.dataset.frView === "en") setMode("es", false);
-    if (lang === "en" && root.dataset.frView === "es") setMode("en", false);
+    if (!hasModeBar) setMode(headerView(), false);
+    else if (lang === "es" && root.dataset.frView === "en") setMode("es", false);
+    else if (lang === "en" && root.dataset.frView === "es") setMode("en", false);
     for (const studio of $$(`[data-fr-talk-studio]`, root)) {
       updateTalkStudio(studio, studio.dataset.frCurrentTopic || "notice", Number(studio.dataset.frTalkIndex || 0));
     }
@@ -633,11 +627,18 @@ if (root) {
       return "";
     }
   })();
-  const initialMode = savedMode || (labMode === "bi" ? "bilingual" : siteLang === "es" ? "es" : "en");
+  if (bothBtn) {
+    const both = store.get(BOTH_KEY, null);
+    bothBtn.setAttribute("aria-pressed", String(both ?? labMode === "bi"));
+  }
+  const initialMode = hasModeBar
+    ? savedMode || (labMode === "bi" ? "bilingual" : siteLang === "es" ? "es" : "en")
+    : headerView();
 
   setGrade(initialGrade, false);
   setMode(initialMode, false);
-  if (!isConference) setShelf(root.dataset.frShelf || "learn");
+  if (location.hash) openFold(location.hash.slice(1));
+  window.addEventListener("hashchange", () => openFold(location.hash.slice(1)));
   restoreConferenceForm();
   if (isConference) updateSaveStatus();
 }

@@ -908,6 +908,174 @@ body.printing-quickstart #labLangBanner {
 .family-today-print ol { list-style: none; padding: 0; }
 .family-today-print li { border: 1px solid var(--border-control); padding: .5rem; break-inside: avoid; }
 @media print { .family-today-print li { min-height: 4rem; } }
+/* Today at home: four numbered steps, each with one line for the grown-up. */
+.today-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.today-step h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+}
+.today-n {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 1.125rem;
+}
+.today-min {
+  margin: var(--s-1) 0 var(--s-2);
+}
+.today-q {
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+.today-grown {
+  margin: var(--s-3) 0 0;
+  padding: var(--s-2) var(--s-3);
+  border-inline-start: 4px solid var(--brand);
+  background: var(--surface-2, var(--surface));
+}
+.today-grown strong,
+.fam-next-roles strong {
+  display: block;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.today-words label {
+  flex: 1 1 auto;
+  min-height: 2.75rem;
+  flex-wrap: wrap;
+  column-gap: var(--s-2);
+}
+.today-words label span {
+  color: var(--ink-2);
+}
+.today-words input {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.today-words .btn {
+  flex: none;
+  white-space: nowrap;
+}
+.fam-fold {
+  margin-block: var(--s-4);
+}
+.fam-fold > summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-weight: 700;
+  cursor: pointer;
+}
+/* Practice planner: one recommended session leads the phone screen; other choices sit below or folded. */
+.fam-page--practice .fam-plan h1 {
+  margin-bottom: var(--s-3);
+}
+.fam-plan-time .fam-lang-label {
+  margin: 0 0 var(--s-1);
+}
+.fam-plan-time .fam-choice-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.fam-plan-time .band-btn {
+  min-height: 2.75rem;
+  padding-inline: var(--s-1);
+  white-space: normal;
+}
+.fam-page--practice .fam-next {
+  display: block;
+  margin-top: var(--s-4);
+  border: 2px solid var(--brand);
+}
+.fam-next h2 {
+  margin: 0;
+}
+.fam-next-time {
+  margin: var(--s-1) 0 var(--s-3);
+  font-weight: 700;
+}
+.fam-fit {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.fam-next-roles {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-3);
+  padding: 0;
+  list-style: none;
+}
+.fam-next-go {
+  margin-bottom: var(--s-3);
+  width: 100%;
+  justify-content: center;
+  min-height: 3.25rem;
+  font-size: 1.125rem;
+}
+.fam-next .fine:last-child {
+  margin: var(--s-2) 0 0;
+}
+.fam-plan-skills {
+  max-width: 56rem;
+  margin: var(--s-5) auto 0;
+}
+.fam-plan-skills .fam-finder {
+  margin-top: var(--s-4);
+}
+.fam-plan-skills .fam-finder-head h2 {
+  font-size: 1.125rem;
+}
+/* Compact journey: one line plus small step links, so the task leads the screen. */
+.fam-journey.fam-journey--compact {
+  margin-block: var(--s-3);
+  padding: 0.4rem 0.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.fam-journey--compact .fam-jc-line {
+  margin: 0;
+  color: var(--on-dark);
+  font-size: 0.9375rem;
+}
+.fam-journey--compact .fam-jc-line .bi-es {
+  color: inherit;
+}
+.fam-journey.fam-journey--compact ol {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.15rem;
+  overflow: visible;
+}
+.fam-journey.fam-journey--compact li {
+  flex: none;
+}
+.fam-journey.fam-journey--compact a {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  justify-content: center;
+}
 
 /* ═══ Language Atlas · families ═══════════════════════════════════════════════════════════════════════════════
    Welcoming, bilingual by design, low cognitive load. Harbor / paper / amber with the four domain colours as small
@@ -1996,4 +2164,55 @@ body.printing-quickstart #labLangBanner {
 }
 .fam-section .fam-encouragement {
   margin: var(--s-3) 0;
+}
+
+/* Progress page: plain-words summary first, the detail folded below (src/family/progress.js). */
+.fam-glance {
+  margin-block: var(--s-5);
+  border-block-start: 5px solid var(--harbor-800);
+}
+.fam-glance h2 {
+  margin-top: 0;
+}
+.fam-glance > p {
+  font-size: 1.125rem;
+}
+.fam-glance h3 {
+  margin-block: var(--s-5) var(--s-2);
+}
+.fam-prog-more,
+.fam-keep {
+  margin-block: var(--s-5);
+}
+.fam-prog-more .fam-prog-grid {
+  margin: 0;
+}
+.fam-keep h2 {
+  font-size: 1.125rem;
+}
+.fam-keep .fam-cta {
+  margin-top: var(--s-3);
+}
+@media (max-width: 560px) {
+  .fam-prog-hero .prog-hero-art {
+    display: none;
+  }
+}
+
+/* Help center: the short answer opens with the card, so closed cards stay one line (src/family/help.js). */
+.fam-help-cards details > .fam-sum {
+  margin: 0;
+  padding: var(--s-3) var(--s-5) var(--s-2) 3.25rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.fam-walk.lp-disclosure {
+  padding: 0;
+}
+.fam-walk.lp-disclosure > summary h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.fam-walk .lp-disclosure-body {
+  margin: 0;
 }

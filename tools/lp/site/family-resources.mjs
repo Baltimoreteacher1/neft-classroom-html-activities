@@ -1,21 +1,21 @@
-// Publisher-grade Family Resources Hub (/access-guide/families/resources/). The Conference Kit page lives in
-// conference-page.mjs; both share the grade picker and language bar below.
+// Family Resources (/access-guide/families/resources/): one grade picker, four ways in, then folded topics.
+// The Conference Kit page (conference-page.mjs) shares the grade picker. Reading language follows the site header.
 // All interactive logic lives in lp/assets/family-resources.js (CSP script-src 'self', zero inline JS/CSS).
-import { art } from "./atlas.mjs";
 import { icon } from "./icons.mjs";
 import { onPageDisclaimer } from "./practice.mjs";
-import { hashFile, html, raw } from "./util.mjs";
+import { html, raw } from "./util.mjs";
 
 const bi = (en, es) =>
   html`<span class="fr-bi"><span class="fr-en" lang="en">${en}</span><span class="fr-es" lang="es">${es}</span></span>`;
 
 const biObj = (obj) => bi(obj.en, obj.es);
 
-const GRADE_ART = {
-  "k-1": "grade-k-1",
-  "2-3": "grade-2-3",
-  "4-5": "grade-4-5",
-  "6-8": "grade-6-8",
+// Grade buttons show only the numbers, so they read the same in English and Spanish.
+const GRADE_NUM = {
+  "k-1": "K–1",
+  "2-3": "2–3",
+  "4-5": "4–5",
+  "6-8": "6–8",
 };
 
 const SUBJ_TONE = {
@@ -31,17 +31,18 @@ export const familyResourcesHero = () => ({
   size: "lg",
   eyebrow: { t: "For families · K–8", k: "fr.eyebrow" },
   title: [
-    { t: "Clear, helpful", k: "fr.h1a" },
-    { t: "Family Resources", em: true, k: "fr.h1b" },
+    { t: "Family", k: "fr.h1a" },
+    { t: "help", em: true, k: "fr.h1b" },
     { t: "for every grade.", k: "fr.h1c" },
   ],
   lede: {
-    t: "Practical tools for school conferences, understanding what your child is learning, calm home routines, and knowing your rights — organized by grade so it is never overwhelming.",
+    t: "Choose your child's grade. Then choose one thing to do today.",
     k: "fr.lede",
   },
-  scene: "scene-families",
+  mini: true,
 });
 
+// Kept for the AI help page, which still has its own reading-language bar (ai-support-page.mjs).
 export function langBar(idPrefix) {
   const modes = [
     { id: "en", label: "English" },
@@ -59,226 +60,113 @@ export function langBar(idPrefix) {
   </div>`;
 }
 
-export function gradeCardGrid(grades, idPrefix) {
+/** The one grade picker on both family pages: four short buttons, read from ?grade= by family-resources.js. */
+export function gradePicker(grades, idPrefix) {
   return html`<section class="fr-grade-strip no-print" aria-labelledby="${idPrefix}-grade-h" data-luma-target="fr-grade">
-    <div class="fr-strip-head">
-      <div>
-        <p class="fr-step-tag">${bi("Step 1", "Paso 1")}</p>
-        <h2 id="${idPrefix}-grade-h">${bi("Choose your child's grade", "Elija el grado de su hijo o hija")}</h2>
-      </div>
-      ${langBar(idPrefix)}
-    </div>
-    <div class="fr-grade-cards" role="group" aria-labelledby="${idPrefix}-grade-h">
+    <h2 id="${idPrefix}-grade-h" class="fr-grade-title">${bi("Your child's grade", "Grado de su hijo o hija")}</h2>
+    <div class="fr-grade-row" role="group" aria-labelledby="${idPrefix}-grade-h">
       ${grades.map(
         (g, idx) =>
-          html`<button type="button" class="fr-grade-card" data-fr-grade="${g.id}" aria-pressed="${idx === 0 ? "true" : "false"}">
-            <span class="fr-grade-art" aria-hidden="true">${art(GRADE_ART[g.id] || "grade-k-1", { cls: "fr-grade-svg" })}</span>
-            <span class="fr-grade-meta">
-              <strong class="fr-grade-short">${g.short}</strong>
-              <span class="fr-grade-name">${biObj(g.label)}</span>
-            </span>
-          </button>`,
+          html`<button type="button" class="fr-grade-pill" data-fr-grade="${g.id}" aria-pressed="${idx === 0 ? "true" : "false"}"><span class="fr-grade-num" aria-hidden="true">${GRADE_NUM[g.id] || g.short}</span><span class="visually-hidden">${biObj(g.label)}</span></button>`,
       )}
     </div>
   </section>`;
 }
 
-function familyPathwaysHTML(fr) {
-  const assets = ["css", "js", "svg"].map((ext) =>
-    hashFile(new URL(`../../../lp/assets/family-pathways.${ext}`, import.meta.url)),
-  );
-  return html`<link rel="stylesheet" href="/lp/assets/family-pathways.css?v=${assets[0]}">
-  <section class="fp-workshop" aria-labelledby="fp-title" data-family-pathways>
-    <div class="fp-intro"><div class="fp-intro-copy"><p class="fp-label">${bi("A little time together", "Un ratito juntos")}</p><h2 id="fp-title">${bi("One idea for today. A place to keep it.", "Una idea para hoy. Un lugar para guardarla.")}</h2><p>${bi("You do not need to teach a lesson. Choose a way to connect, try something together, or find the question you want to ask at school.", "No necesita dar una lección. Elija una forma de conectar, prueben algo juntos o encuentre la pregunta que quiere hacer en la escuela.")}</p><p class="fp-intro-note">${bi("Use the language your family knows best. You can stop after one idea.", "Usen el idioma que mejor conoce su familia. Pueden parar después de una idea.")}</p></div><img src="/lp/assets/family-pathways.svg?v=${assets[2]}" width="720" height="520" loading="lazy" alt=""/></div>
-    <div class="fp-controls" role="group" aria-label="Choose a family moment / Elija un momento en familia">
-      <button type="button" data-fp-kind="connect" aria-pressed="true">${raw(icon("book", { cls: "fp-icon" }))}${bi("Start a conversation", "Empezar una conversación")}</button>
-      <button type="button" data-fp-kind="try" aria-pressed="false">${raw(icon("practice", { cls: "fp-icon" }))}${bi("Try something together", "Probar algo juntos")}</button>
-      <button type="button" data-fp-kind="ask" aria-pressed="false">${raw(icon("teacher", { cls: "fp-icon" }))}${bi("Find a school question", "Buscar una pregunta para la escuela")}</button>
-    </div>
-    <div class="fp-desk">
-      <div class="fp-idea-space">
-        ${fr.grades.map(
-          (
-            g,
-            n,
-          ) => html`<div class="fp-grade" data-fr-grade-panel="${g.id}"${n ? raw(" hidden") : ""}>
-          <p class="fp-grade-label">${biObj(g.label)}</p>
-          <div class="fp-idea" data-fp-panel="connect"><h3>${bi("Let your child lead the story", "Deje que su hijo o hija cuente la historia")}</h3><p class="fp-prompt" data-fp-prompt>${bi(g.readingPrompts[0].en, g.readingPrompts[0].es)}</p><details><summary>${bi("A gentle follow-up", "Una pregunta para seguir")}</summary><p>${bi(g.readingPrompts[1].en, g.readingPrompts[1].es)}</p></details></div>
-          <div class="fp-idea" data-fp-panel="try" hidden><label for="fp-subject-${g.id}">${bi("Choose a subject", "Elija una materia")}</label><select id="fp-subject-${g.id}" data-fp-subject>${g.subjects.map((s, i) => html`<option value="${i}">${s.name.en} / ${s.name.es}</option>`)}</select>${g.subjects.map((s, i) => html`<div class="fp-subject-idea" data-fp-subject-idea="${i}"${i ? raw(" hidden") : ""}><h3>${biObj(s.name)}</h3><p class="fp-prompt" data-fp-prompt>${biObj(s.atHome)}</p><details><summary>${bi("Connect it to school", "Relacionarlo con la escuela")}</summary><p>${biObj(s.focus)}</p></details></div>`)}</div>
-          <div class="fp-idea" data-fp-panel="ask" hidden><h3>${bi("Bring one question that matters to you", "Lleve una pregunta importante para usted")}</h3><p class="fp-prompt" data-fp-prompt>${biObj(g.subjects[0].questions[0])}</p><p>${bi("This can be the start of a conversation. The Conference Kit helps you choose more questions and make a plan.", "Puede ser el inicio de una conversación. El Kit para conferencias le ayuda a elegir más preguntas y hacer un plan.")}</p><a class="fp-text-link" href="/access-guide/families/conference-guide/?grade=${g.id}">${bi("Prepare for the conference", "Prepararse para la conferencia")}</a></div>
-        </div>`,
-        )}
-        <div class="fp-actions"><button type="button" class="btn btn-primary" data-fp-save>${bi("Keep this idea", "Guardar esta idea")}</button><button type="button" class="btn secondary" data-fp-copy>${bi("Copy this idea", "Copiar esta idea")}</button><p class="fp-status" data-fp-status role="status" aria-live="polite"></p></div>
-      </div>
-      <aside class="fp-pocket" aria-labelledby="fp-pocket-title"><span class="fp-pocket-tab" aria-hidden="true"></span><h3 id="fp-pocket-title">${bi("Your family pocket", "Su bolsillo familiar")}</h3><p>${bi("Keep a few ideas for the grade you selected. They stay on this device.", "Guarde algunas ideas para el grado que eligió. Quedan en este dispositivo.")}</p><ul class="fp-saved-list" data-fp-saved-list></ul><p class="fp-empty" data-fp-empty>${bi("An idea you save will appear here.", "Aquí aparecerá una idea que guarde.")}</p><button type="button" class="btn secondary" data-fp-download>${bi("Download my ideas", "Descargar mis ideas")}</button></aside>
-    </div>
-    <p class="fp-storage" data-fp-storage>${bi("No account needed. Download your ideas if you want to keep a copy elsewhere.", "No necesita cuenta. Descargue sus ideas si quiere guardar una copia en otro lugar.")}</p>
-  </section><script type="module" src="/lp/assets/family-pathways.js?v=${assets[1]}"></script>`;
-}
+// One way in to each kind of help. The conference kit gets exactly one link here (the Family Hub promotes it too).
+const START_CARDS = [
+  {
+    cls: "meeting",
+    icon: "teacher",
+    href: "/access-guide/families/conference-guide/?grade=k-1",
+    attr: "data-fr-conference-link",
+    title: ["Get ready for a school meeting", "Prepárese para una reunión escolar"],
+    text: [
+      "Choose questions for the teacher. Print them or save them.",
+      "Elija preguntas para el maestro. Imprímalas o guárdelas.",
+    ],
+    action: ["Open the Conference Kit", "Abrir el Kit para conferencias"],
+  },
+  {
+    cls: "practice",
+    icon: "practice",
+    href: "/access-practice-lab/family-start?pick=K&grades=K",
+    attr: "data-fr-lab-link",
+    luma: "fr-practice",
+    title: ["Practice together", "Practiquen juntos"],
+    text: [
+      "Short activities for your child's grade. It is practice, not a test.",
+      "Actividades cortas para el grado de su hijo o hija. Es práctica, no un examen.",
+    ],
+    action: ["Choose an activity", "Elegir una actividad"],
+  },
+  {
+    cls: "message",
+    icon: "cards",
+    href: "#fr-sec-messages",
+    attr: 'data-fr-open="fr-sec-messages"',
+    title: ["Write to the teacher", "Escribir al maestro"],
+    text: [
+      "Short messages in English and Spanish, ready to copy.",
+      "Mensajes cortos en inglés y español, listos para copiar.",
+    ],
+    action: ["See the messages", "Ver los mensajes"],
+  },
+  {
+    cls: "ai",
+    icon: "bulb",
+    href: "/access-guide/families/ai-help/",
+    attr: "",
+    title: ["Homework help with AI", "Ayuda con la tarea usando IA"],
+    text: [
+      "A safe way to use AI for homework in any subject.",
+      "Una forma segura de usar la IA con la tarea de cualquier materia.",
+    ],
+    action: ["See how it works", "Ver cómo funciona"],
+  },
+];
+
+const startCard = (c) => html`<li${c.luma ? raw(` data-luma-target="${c.luma}"`) : ""}>
+  <a class="fr-start-card fr-start-card--${c.cls}" href="${c.href}"${c.attr ? raw(` ${c.attr}`) : ""}>
+    <span class="fr-start-icon">${raw(icon(c.icon, { cls: "fr-start-glyph" }))}</span>
+    <span class="fr-start-copy">
+      <strong>${bi(...c.title)}</strong>
+      <span>${bi(...c.text)}</span>
+      <span class="fr-start-action">${bi(...c.action)}</span>
+    </span>
+  </a>
+</li>`;
+
+// A folded topic: closed by default so the page stays short; family-resources.js opens it from a link or #hash.
+const fold = (id, title, text, body, luma = "") => html`<details class="fr-fold" id="${id}">
+  <summary${luma ? raw(` data-luma-target="${luma}"`) : ""}><span class="fr-fold-title">${bi(...title)}</span><span class="fr-fold-text">${bi(...text)}</span></summary>
+  <div class="fr-fold-body">${body}</div>
+</details>`;
+
+const subjectFold = (s) => html`<details class="fr-subj-fold fr-card--${SUBJ_TONE[s.id] || "teal"}">
+  <summary>${biObj(s.name)}</summary>
+  <p class="fr-card-focus"><strong>${bi("In class:", "En clase:")}</strong> ${biObj(s.focus)}</p>
+  <p class="fr-card-home"><strong>${bi("Try at home:", "Pruebe en casa:")}</strong> ${biObj(s.atHome)}</p>
+  <p class="fr-card-q"><strong>${bi("Questions for the teacher:", "Preguntas para el maestro:")}</strong></p>
+  <ul>${s.questions.map((q) => html`<li>${bi(q.en, q.es)}</li>`)}</ul>
+</details>`;
 
 export function familyResourcesPage(data) {
   const fr = data.familyResources;
-  return html`<div class="wrap at-main fr-root" data-fr-page="hub" data-fr-view="en" data-fr-active-grade="k-1" data-fr-shelf="learn">
-  ${gradeCardGrid(fr.grades, "hub")}
-  ${familyPathwaysHTML(fr)}
-
-  <section class="fr-quick-starts" aria-labelledby="fr-quick-starts-title">
-    <div class="fr-quick-starts-heading">
-      <div>
-        <h2 id="fr-quick-starts-title">${bi("Where would you like to start?", "¿Por dónde le gustaría empezar?")}</h2>
-        <p>${bi("Choose one small step. You can come back to the rest later.", "Elija un paso pequeño. Puede volver a lo demás después.")}</p>
-      </div>
-      <span class="fr-quick-starts-note">${bi("Free · No account · Your language", "Gratis · Sin cuenta · En su idioma")}</span>
-    </div>
-    <div class="fr-quick-start-grid">
-      <a class="fr-start-card fr-start-card--meeting" href="/access-guide/families/conference-guide/?grade=k-1" data-fr-conference-link>
-        <span class="fr-start-icon">${raw(icon("teacher", { cls: "fr-start-glyph" }))}</span>
-        <span class="fr-start-copy">
-          <strong>${bi("Prepare for a school meeting", "Prepárese para una reunión escolar")}</strong>
-          <span>${bi("Choose questions and keep private notes on your device.", "Elija preguntas y guarde notas privadas en su dispositivo.")}</span>
-          <span class="fr-start-action">${bi("Open the Conference Kit", "Abrir el Kit para conferencias")}</span>
-        </span>
-      </a>
-      <a class="fr-start-card fr-start-card--practice" href="/access-practice-lab/family-start?pick=K&grades=K" data-fr-lab-link>
-        <span class="fr-start-icon">${raw(icon("practice", { cls: "fr-start-glyph" }))}</span>
-        <span class="fr-start-copy">
-          <strong>${bi("Practice something together", "Practiquen algo juntos")}</strong>
-          <span>${bi("Find a short activity matched to your child's grade.", "Encuentre una actividad breve para el grado de su hijo o hija.")}</span>
-          <span class="fr-start-action">${bi("Choose an activity", "Elegir una actividad")}</span>
-        </span>
-      </a>
-      <button class="fr-start-card fr-start-card--routine" type="button" data-fr-open-shelf="routines">
-        <span class="fr-start-icon">${raw(icon("sunrise", { cls: "fr-start-glyph" }))}</span>
-        <span class="fr-start-copy">
-          <strong>${bi("Make tonight a little easier", "Haga que esta noche sea más sencilla")}</strong>
-          <span>${bi("Try a flexible home routine. No timers or pressure.", "Pruebe una rutina flexible en casa, sin cronómetros ni presión.")}</span>
-          <span class="fr-start-action">${bi("See the home routine", "Ver la rutina para casa")}</span>
-        </span>
-      </button>
-      <button class="fr-start-card fr-start-card--print" type="button" data-fr-open-shelf="printables">
-        <span class="fr-start-icon">${raw(icon("print", { cls: "fr-start-glyph" }))}</span>
-        <span class="fr-start-copy">
-          <strong>${bi("Get a guide to keep", "Lleve una guía consigo")}</strong>
-          <span>${bi("Find a printable guide for your child's grade or your next meeting.", "Busque una guía para el grado de su hijo o hija o para su próxima reunión.")}</span>
-          <span class="fr-start-action">${bi("Browse family guides", "Ver las guías para familias")}</span>
-        </span>
-      </button>
-      <a class="fr-start-card fr-start-card--ai fr-start-card--wide" href="/access-guide/families/ai-help/">
-        <span class="fr-start-icon">${raw(icon("bulb", { cls: "fr-start-glyph" }))}</span>
-        <span class="fr-start-copy">
-          <strong>${bi("Supporting your student with AI", "Apoyar a su estudiante con IA")}</strong>
-          <span>${bi("A simple way to use AI for homework in any subject, with a ready-to-copy prompt and quick checks.", "Una forma sencilla de usar la IA con la tarea en cualquier materia, con un mensaje listo para copiar y revisiones rápidas.")}</span>
-          <span class="fr-start-action">${bi("See how it works", "Ver cómo funciona")}</span>
-        </span>
-      </a>
-    </div>
-  </section>
-
-  <section class="fr-feature" aria-labelledby="fr-spot-title">
-    <div class="fr-feature-art" aria-hidden="true">${art("aud-family", { cls: "fr-feature-svg", eager: true })}</div>
-    <div class="fr-feature-body">
-      <p class="fr-kicker-pill">${bi("Featured Family Support · Updated for", "Apoyo destacado · Listo para")} <strong data-fr-active-label>K–1</strong></p>
-      <h2 id="fr-spot-title">${bi("Family–Teacher Conference Kit", "Kit para Conferencia Familia–Maestro")}</h2>
-      <p class="fr-feature-lead">${bi(
-        "Walk into your next school conference feeling calm, heard, and prepared. See the steps in pictures, pick your questions, and talk with your child before and after.",
-        "Llegue a su próxima conferencia escolar con tranquilidad y preparación. Vea los pasos en imágenes, elija sus preguntas y converse con su hijo o hija antes y después.",
-      )}</p>
-      <div class="fr-format-row">
-        <a class="btn btn-primary fr-cta-main" href="/access-guide/families/conference-guide/?grade=k-1" data-fr-conference-link>
-          <span>${bi("Open the Conference Kit", "Abrir el Kit para conferencias")}</span>
-          <span aria-hidden="true">→</span>
-        </a>
-        <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.pdf" download data-fr-pdf-link>
-          <span class="fr-dl-tag">PDF</span>
-          <span>${bi("Download PDF", "Descargar PDF")}</span>
-        </a>
-        <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.docx" download data-fr-docx-link>
-          <span class="fr-dl-tag fr-dl-tag--doc">DOCX</span>
-          <span>${bi("Download Word", "Descargar Word")}</span>
-        </a>
-      </div>
-      <p class="fr-trust-line">${bi(
-        "Free and private: nothing leaves your device. Includes picture steps, questions for the teacher, and grade-level questions to ask your child.",
-        "Gratis y privado: nada sale de su dispositivo. Incluye pasos con imágenes, preguntas para el maestro y preguntas por grado para hacer a su hijo o hija.",
-      )}</p>
-    </div>
-  </section>
-
-  <section class="fr-shelves" aria-labelledby="fr-shelf-h">
-    <div class="fr-strip-head">
-      <div>
-        <p class="fr-step-tag">${bi("Step 2", "Paso 2")}</p>
-        <h2 id="fr-shelf-h">${bi("Pick what you need today", "Elija lo que necesita hoy")}</h2>
-      </div>
-    </div>
-    <div class="fr-shelf-tabs" role="tablist" data-luma-target="fr-tabs" aria-label="Family resource categories">
-      <button type="button" role="tab" class="fr-shelf-tab" id="tab-learn" aria-controls="panel-learn" aria-selected="true" data-fr-shelf-btn="learn">
-        <span class="fr-tab-num" aria-hidden="true">01</span>
-        <strong>${bi("What My Child Learns", "Qué aprende mi hijo(a)")}</strong>
-        <span class="fr-tab-sub">${bi("6 subjects & at-home tips", "6 materias e ideas en casa")}</span>
-      </button>
-      <button type="button" role="tab" class="fr-shelf-tab" id="tab-routines" aria-controls="panel-routines" aria-selected="false" data-fr-shelf-btn="routines">
-        <span class="fr-tab-num" aria-hidden="true">02</span>
-        <strong>${bi("10-Min Home Helpers", "Ayudas de 10 min")}</strong>
-        <span class="fr-tab-sub">${bi("Interactive routine & reading", "Rutina interactiva y lectura")}</span>
-      </button>
-      <button type="button" role="tab" class="fr-shelf-tab" id="tab-messages" data-luma-target="fr-messages" aria-controls="panel-messages" aria-selected="false" data-fr-shelf-btn="messages">
-        <span class="fr-tab-num" aria-hidden="true">03</span>
-        <strong>${bi("Message the Teacher", "Mensajes al maestro")}</strong>
-        <span class="fr-tab-sub">${bi("Auto-filled templates to copy", "Plantillas listas para copiar")}</span>
-      </button>
-      <button type="button" role="tab" class="fr-shelf-tab" id="tab-rights" data-luma-target="fr-rights" aria-controls="panel-rights" aria-selected="false" data-fr-shelf-btn="rights">
-        <span class="fr-tab-num" aria-hidden="true">04</span>
-        <strong>${bi("School Terms & Rights", "Términos y derechos")}</strong>
-        <span class="fr-tab-sub">${bi("Plain glossary & free interpreter", "Glosario e intérprete gratis")}</span>
-      </button>
-      <button type="button" role="tab" class="fr-shelf-tab" id="tab-printables" aria-controls="panel-printables" aria-selected="false" data-fr-shelf-btn="printables">
-        <span class="fr-tab-num" aria-hidden="true">05</span>
-        <strong>${bi("Take-Home Printables", "Guías para llevar a casa")}</strong>
-        <span class="fr-tab-sub">${bi("Grade guides, routines & ready-to-send letters", "Guías por grado, rutinas y cartas listas")}</span>
-      </button>
-    </div>
-
-    <div class="fr-shelf-panel" id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" data-fr-shelf-panel="learn">
-      ${fr.grades.map(
-        (
-          g,
-          idx,
-        ) => html`<div class="fr-grade-panel" data-fr-grade-panel="${g.id}"${idx > 0 ? raw(" hidden") : ""}>
-          <div class="fr-grade-callout">
-            <strong>${biObj(g.label)}</strong>
-            <p>${biObj(g.summary)}</p>
-          </div>
-          <div class="fr-card-grid">
-            ${g.subjects.map(
-              (s) => html`<article class="fr-card fr-card--${SUBJ_TONE[s.id] || "teal"}">
-                <h3>${biObj(s.name)}</h3>
-                <p class="fr-card-focus"><strong>${bi("In class:", "En clase:")}</strong> ${biObj(s.focus)}</p>
-                <p class="fr-card-home"><strong>${bi("Try at home:", "Pruebe en casa:")}</strong> ${biObj(s.atHome)}</p>
-                <details class="fr-details">
-                  <summary>${bi("Conference questions", "Preguntas para la conferencia")}</summary>
-                  <ul>
-                    ${s.questions.map((q) => html`<li>${bi(q.en, q.es)}</li>`)}
-                  </ul>
-                </details>
-              </article>`,
-            )}
-          </div>
-          <div class="fr-panel-foot">
-            <a class="btn btn-primary" href="/access-guide/families/conference-guide/?grade=${g.id}">${bi(`Open my ${g.short} Conference Kit`, `Abrir mi Kit para conferencias (${g.short})`)} <span aria-hidden="true">→</span></a>
-            <a class="btn secondary" href="/lp/assets/downloads/conference-guide-${g.id}.pdf" download>${bi(`Download ${g.short} PDF`, `Descargar PDF (${g.short})`)}</a>
-            <a class="btn secondary" href="/lp/assets/downloads/conference-guide-${g.id}.docx" download>${bi(`Download ${g.short} Word`, `Descargar Word (${g.short})`)}</a>
-          </div>
-        </div>`,
-      )}
-    </div>
-
-    <div class="fr-shelf-panel" id="panel-routines" role="tabpanel" aria-labelledby="tab-routines" data-fr-shelf-panel="routines" hidden>
-      ${fr.grades.map(
-        (
-          g,
-          idx,
-        ) => html`<div class="fr-grade-panel" data-fr-grade-panel="${g.id}"${idx > 0 ? raw(" hidden") : ""}>
+  const learn = fr.grades.map(
+    (
+      g,
+      idx,
+    ) => html`<div class="fr-grade-panel" data-fr-grade-panel="${g.id}"${idx > 0 ? raw(" hidden") : ""}>
+      <p class="fr-grade-callout"><strong>${biObj(g.label)}</strong> ${biObj(g.summary)}</p>
+      <div class="fr-subj-folds">${g.subjects.map(subjectFold)}</div>
+    </div>`,
+  );
+  const routines = html`      ${fr.grades.map(
+    (
+      g,
+      idx,
+    ) => html`<div class="fr-grade-panel" data-fr-grade-panel="${g.id}"${idx > 0 ? raw(" hidden") : ""}>
           <div class="fr-two-col">
             <div class="fr-panel fr-routine-card">
               <div class="fr-routine-head">
@@ -313,7 +201,7 @@ export function familyResourcesPage(data) {
           </div>
           <div class="fr-family-drawing" data-family-drawing data-grade="${g.id}"></div>
         </div>`,
-      )}
+  )}
       <div class="fr-subblock">
         <h3>${bi("4 helpful homework questions (without giving the answer)", "4 preguntas útiles para la tarea (sin dar la respuesta)")}</h3>
         <div class="fr-card-grid fr-card-grid--2">
@@ -326,7 +214,6 @@ export function familyResourcesPage(data) {
         </div>
       </div>
       <section class="fr-talk-studio" aria-labelledby="fr-talk-title" data-fr-talk-studio="family">
-        <div class="fr-talk-art" aria-hidden="true">${art("aud-family", { cls: "fr-talk-illustration" })}</div>
         <div class="fr-talk-content">
           <p class="fr-step-tag">${bi("Talk · notice · make", "Conversen · observen · creen")}</p>
           <h3 id="fr-talk-title">${bi("A little conversation can open a big idea", "Una charla breve puede abrir una gran idea")}</h3>
@@ -348,11 +235,8 @@ export function familyResourcesPage(data) {
             <span class="fr-talk-privacy">${bi("Saved only on this device.", "Se guarda solo en este dispositivo.")}</span>
           </div>
         </div>
-      </section>
-    </div>
-
-    <div class="fr-shelf-panel" id="panel-messages" role="tabpanel" aria-labelledby="tab-messages" data-fr-shelf-panel="messages" hidden>
-      <div class="fr-msg-fill no-print">
+      </section>`;
+  const messages = html`      <div class="fr-msg-fill no-print">
         <p class="fr-msg-fill-title">${bi("Optional: type names once to auto-fill all 4 messages below (stays on your device)", "Opcional: escriba los nombres una vez para llenar los 4 mensajes abajo (se queda en su dispositivo)")}</p>
         <div class="fr-form-grid">
           <div class="fr-field">
@@ -379,11 +263,8 @@ export function familyResourcesPage(data) {
             </div>
           </article>`,
         )}
-      </div>
-    </div>
-
-    <div class="fr-shelf-panel" id="panel-rights" role="tabpanel" aria-labelledby="tab-rights" data-fr-shelf-panel="rights" hidden>
-      <div class="fr-subblock">
+      </div>`;
+  const rights = html`      <div class="fr-subblock">
         <h3>${bi("Your rights as a multilingual family", "Sus derechos como familia multilingüe")}</h3>
         <div class="fr-card-grid fr-card-grid--2">
           ${fr.familyRights.map(
@@ -408,11 +289,8 @@ export function familyResourcesPage(data) {
           <a class="btn secondary" href="/access-guide/scores/">${bi("How to read WIDA ACCESS scores", "Cómo leer los puntajes WIDA ACCESS")}</a>
           <a class="btn secondary" href="/access-guide/families/">${bi("WIDA ACCESS family guide", "Guía familiar sobre WIDA ACCESS")}</a>
         </div>
-      </div>
-    </div>
-
-    <div class="fr-shelf-panel fr-printables" id="panel-printables" role="tabpanel" aria-labelledby="tab-printables" data-fr-shelf-panel="printables" hidden>
-      <div class="fr-printables-intro">
+      </div>`;
+  const printables = html`<div class="fr-printables">      <div class="fr-printables-intro">
         <div>
           <p class="fr-step-tag">${bi("Keep or share", "Guarde o comparta")}</p>
           <h3>${bi("Useful guides, ready when you need them", "Guías útiles, listas cuando las necesite")}</h3>
@@ -481,20 +359,24 @@ export function familyResourcesPage(data) {
             </div>
           </article>
         </div>
-      </div>
-    </div>
+      </div></div>`;
+  return html`<div class="wrap at-main fr-root" data-fr-page="hub" data-fr-view="en" data-fr-active-grade="k-1">
+  ${gradePicker(fr.grades, "hub")}
+
+  <section class="fr-quick-starts" aria-labelledby="fr-quick-starts-title">
+    <h2 id="fr-quick-starts-title">${bi("What do you need today?", "¿Qué necesita hoy?")}</h2>
+    <ul class="fr-quick-start-grid" role="list">${START_CARDS.map(startCard)}</ul>
+    <p class="fr-more-practice">${bi("More practice:", "Más práctica:")} <a href="/practice/early-primary/" data-fr-practice-link>${bi("Practice sets for this grade", "Prácticas para este grado")}</a> · <a href="/math/fluency-lab/family/">${bi("Math Fluency Lab (K–8)", "Laboratorio de matemáticas (K–8)")}</a></p>
   </section>
 
-  <section class="fr-practice-band" aria-labelledby="fr-practice-h">
-    <div>
-      <h2 id="fr-practice-h" data-luma-target="fr-practice">${bi("Free 5-minute practice you can do together", "Práctica gratuita de 5 minutos para hacer juntos")}</h2>
-      <p>${bi("No accounts, no logins, no timers — just calm practice matched to your child's grade.", "Sin cuentas, sin contraseñas, sin cronómetros: solo práctica tranquila para el grado de su hijo o hija.")}</p>
-    </div>
-    <div class="fr-btn-row">
-      <a class="btn btn-primary" href="/access-practice-lab/family-start" data-fr-lab-link>${bi("Open Family Practice Hub", "Abrir centro de práctica familiar")}</a>
-      <a class="btn secondary" href="/practice/early-primary/" data-fr-practice-link>${bi("Grade-level practice sets", "Prácticas para este grado")}</a>
-      <a class="btn secondary" href="/math/fluency-lab/family/">${bi("Math Fluency Lab (K–8)", "Laboratorio de matemáticas (K–8)")}</a>
-    </div>
+  <section class="fr-more" aria-labelledby="fr-more-h" data-luma-target="fr-tabs">
+    <h2 id="fr-more-h">${bi("More help, by topic", "Más ayuda, por tema")}</h2>
+    <p class="fr-hint">${bi("Tap a topic to open it.", "Toque un tema para abrirlo.")}</p>
+    ${fold("fr-sec-learn", ["What your child learns", "Lo que aprende su hijo o hija"], ["Each subject, with an idea for home", "Cada materia, con una idea para la casa"], learn)}
+    ${fold("fr-sec-home", ["Calm evenings at home", "Tardes tranquilas en casa"], ["A simple routine, reading questions, and homework help", "Una rutina sencilla, preguntas para leer y ayuda con la tarea"], routines)}
+    ${fold("fr-sec-messages", ["Messages for the teacher", "Mensajes para el maestro"], ["Ready to copy in English and Spanish", "Listos para copiar en inglés y español"], messages, "fr-messages")}
+    ${fold("fr-sec-rights", ["School words and your rights", "Palabras escolares y sus derechos"], ["A free interpreter, plain meanings of school words", "Intérprete gratis y significado sencillo de palabras escolares"], rights, "fr-rights")}
+    ${fold("fr-sec-print", ["Guides to print or save", "Guías para imprimir o guardar"], ["PDF or Word, free, no account", "PDF o Word, gratis, sin cuenta"], printables)}
   </section>
 
   <p class="muted fr-draft-note">${bi(

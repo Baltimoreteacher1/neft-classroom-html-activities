@@ -5,9 +5,9 @@
 // lp/assets/family-resources.js (CSP script-src 'self', no inline JS or CSS). Everything stays on the device.
 import { buildConferenceModels } from "../conference-kit/model.mjs";
 import { svg } from "./conference-art.mjs";
-import { gradeCardGrid } from "./family-resources.mjs";
+import { gradePicker } from "./family-resources.mjs";
 import { onPageDisclaimer } from "./practice.mjs";
-import { hashFile, html, raw } from "./util.mjs";
+import { html, raw } from "./util.mjs";
 
 const bi = (o) =>
   html`<span class="fr-bi"><span class="fr-en" lang="en">${o.en}</span><span class="fr-es" lang="es">${o.es}</span></span>`;
@@ -30,7 +30,7 @@ export const conferenceGuideHero = () => ({
     { t: "Kit.", k: "fr.conf.h1c" },
   ],
   lede: {
-    t: "Pick your child's grade. Get ready, ask the teacher, talk with your child, and make a plan together. Use it on your phone, or print it or download it for Word. Everything stays private on your device.",
+    t: "Choose the questions you want to ask the teacher. Then print your sheet or save it in Word. Your answers stay on your device.",
     k: "fr.conf.lede",
   },
   mini: true,
@@ -40,11 +40,12 @@ export const conferenceGuideHero = () => ({
 const takeWithYou = () => html`<section class="fr-take no-print" aria-labelledby="fr-take-h">
   <div>
     <h2 id="fr-take-h">${bi({ en: "When you are done", es: "Cuando termine" })}</h2>
-    <p class="fr-hint">${bi({ en: "Print your sheet to bring to the meeting, or save it as a Word file.", es: "Imprima su hoja para llevarla a la reunión o guárdela como archivo de Word." })}</p>
+    <p class="fr-hint">${bi({ en: "Print your sheet to bring to the meeting, or save it as a Word file. To give the teacher a copy in both languages, show English and Spanish together first.", es: "Imprima su hoja para llevarla a la reunión o guárdela como archivo de Word. Para darle al maestro una copia en los dos idiomas, primero muestre inglés y español juntos." })}</p>
   </div>
   <div class="fr-take-actions">
     <button type="button" class="btn btn-primary" data-print>${bi({ en: "Print my sheet", es: "Imprimir mi hoja" })}</button>
-    <button type="button" class="btn secondary" data-fr-export-docx>${bi({ en: "Download completed Word (.docx)", es: "Descargar Word completado (.docx)" })}</button>
+    <button type="button" class="btn secondary" data-fr-export-docx>${bi({ en: "Save my sheet as Word (.docx)", es: "Guardar mi hoja en Word (.docx)" })}</button>
+    <button type="button" class="btn secondary fr-both-btn" data-fr-both aria-pressed="false">${bi({ en: "Show English and Spanish together", es: "Mostrar inglés y español juntos" })}</button>
     <button type="button" class="btn secondary btn-sm" data-fr-clear>${bi({ en: "Start over", es: "Empezar de nuevo" })}</button>
     <details class="fr-blank-downloads no-print">
       <summary>${bi({ en: "Blank copies", es: "Copias en blanco" })}</summary>
@@ -68,18 +69,20 @@ const takeWithYou = () => html`<section class="fr-take no-print" aria-labelledby
   </div>
 </section>`;
 
+// Step 1 on screen is choosing questions, the main job. The panes stay in sheet order in the page (details first),
+// so the printed sheet still starts with the conference details.
 const STEPS = [
-  { n: 1, icon: "ready", label: { en: "About my child", es: "Mi hijo(a)" } },
   {
-    n: 2,
+    n: 1,
     icon: "share",
-    label: { en: "Ask the teacher", es: "Preguntar" },
+    label: { en: "Questions for the teacher", es: "Preguntas para el maestro" },
     counter: "data-fr-checked-count",
   },
+  { n: 2, icon: "ready", label: { en: "About my child", es: "Sobre mi hijo(a)" } },
   {
     n: 3,
     icon: "faces",
-    label: { en: "Talk with my child", es: "Conversar" },
+    label: { en: "Talk with my child", es: "Hablar con mi hijo(a)" },
     counter: "data-fr-talk-count",
   },
   { n: 4, icon: "plan", label: { en: "Our plan", es: "Nuestro plan" } },
@@ -106,24 +109,25 @@ const stepNav = (back, next) => html`<div class="fr-step-nav no-print">
   ${next ? html`<button type="button" class="btn btn-primary" data-fr-step-btn="${next.n}">${bi(next.label)} →</button>` : ""}
 </div>`;
 
+// On screen each subject opens with one tap, so a parent sees a short list of subjects first. Print shows everything.
 const subjectCard = (
   g,
   s,
 ) => html`<section class="fr-subj-card fr-subj-card--${SUBJ_TONE[s.id] || "teal"}" data-fr-subject="${g}-${s.id}">
-  <div class="fr-subj-head">
-    ${ico(s.id, "fr-ico fr-ico--lg")}
-    <div><h4>${bi(s.name)}</h4><p class="fr-subj-focus">${bi(s.focus)}</p></div>
-  </div>
-  <ul class="fr-q-list">
-    ${s.questions.map(
-      (q) => html`<li class="fr-q-item" data-fr-q-item>
-        <label class="fr-q-label"><input type="checkbox" data-fr-q="${q.id}"><span class="fr-q-text">${bi(q)}</span></label>
-      </li>`,
-    )}
-  </ul>
-  <div class="fr-notes-row">
-    <label for="fr-note-${g}-${s.id}">${bi({ en: "Teacher's answer / my notes", es: "Respuesta del maestro / mis notas" })}</label>
-    <textarea id="fr-note-${g}-${s.id}" rows="2" data-fr-field="note-${g}-${s.id}"></textarea>
+  <h4 class="fr-subj-head"><button type="button" class="fr-subj-toggle" aria-expanded="false" aria-controls="fr-subj-${g}-${s.id}" data-fr-subj-toggle>${ico(s.id, "fr-ico fr-ico--lg")}<span>${bi(s.name)}</span></button></h4>
+  <div class="fr-subj-body" id="fr-subj-${g}-${s.id}">
+    <p class="fr-subj-focus">${bi(s.focus)}</p>
+    <ul class="fr-q-list">
+      ${s.questions.map(
+        (q) => html`<li class="fr-q-item" data-fr-q-item>
+          <label class="fr-q-label"><input type="checkbox" data-fr-q="${q.id}"><span class="fr-q-text">${bi(q)}</span></label>
+        </li>`,
+      )}
+    </ul>
+    <div class="fr-notes-row">
+      <label for="fr-note-${g}-${s.id}">${bi({ en: "Teacher's answer / my notes", es: "Respuesta del maestro / mis notas" })}</label>
+      <textarea id="fr-note-${g}-${s.id}" rows="2" data-fr-field="note-${g}-${s.id}"></textarea>
+    </div>
   </div>
 </section>`;
 
@@ -177,35 +181,27 @@ export function conferenceGuidePage(data) {
         html`<div class="fr-grade-panel" data-fr-grade-panel="${m.grade.id}"${idx > 0 ? raw(" hidden") : ""}>${render(m)}</div>`,
     );
 
-  const plannerCss = hashFile(
-    new URL("../../../lp/assets/conference-planner.css", import.meta.url),
-  );
-  return html`<link rel="stylesheet" href="/lp/assets/conference-planner.css?v=${plannerCss}"><div class="wrap at-main fr-root fr-conf-root" data-fr-page="conference" data-fr-view="en" data-fr-active-grade="k-1" data-fr-step="1">
-  <div class="fr-conf-top no-print">
-    <a class="fr-back-link" href="/access-guide/families/resources/" data-fr-hub-link>← ${bi({ en: "Back to Family Resources", es: "Volver a Recursos para familias" })}</a>
-    <p class="fr-privacy-pill">${bi({ en: "Private: saved only on your device", es: "Privado: guardado solo en su dispositivo" })}</p>
-  </div>
-
-  ${gradeCardGrid(data.familyResources.grades, "conf")}
+  return html`<div class="wrap at-main fr-root fr-conf-root" data-fr-page="conference" data-fr-view="en" data-fr-active-grade="k-1" data-fr-step="1">
+  ${gradePicker(data.familyResources.grades, "conf")}
   ${stepper()}
 
   <article class="fr-sheet" aria-labelledby="fr-sheet-title">
     <header class="fr-sheet-head">
       <div>
-        <p class="fr-sheet-kicker">The Language Page · ${bi(first.title)}</p>
+        <p class="fr-sheet-kicker fr-print-only">The Language Page · ${bi(first.title)}</p>
         <h2 id="fr-sheet-title" tabindex="-1">${bi({ en: "My conference kit", es: "Mi kit para la conferencia" })}</h2>
       </div>
-      <div class="fr-sheet-grade-badge" data-fr-sheet-grade>K–1 · Kindergarten – Grade 1</div>
+      <p class="fr-sheet-grade-badge">${data.familyResources.grades.map((g, idx) => html`<span data-fr-grade-panel="${g.id}"${idx > 0 ? raw(" hidden") : ""}>${bi(g.label)}</span>`)}</p>
     </header>
 
-    <div class="fr-step-pane" data-fr-step-pane="1">
+    <div class="fr-step-pane" data-fr-step-pane="2">
       <section class="fr-sheet-block" aria-labelledby="fr-meta-h">
         <h3 id="fr-meta-h">${bi({ en: "Conference details", es: "Datos de la conferencia" })}</h3>
         <div class="fr-form-grid">
-          ${field("fr-child", "child", "Child's first name or nickname (optional)", "Nombre o apodo (opcional)")}
+          ${field("fr-child", "child", "Child's first name or nickname (optional)", "Nombre o apodo de su hijo o hija (opcional)")}
           ${field("fr-teacher", "teacher", "Teacher(s)", "Maestro(s)")}
           ${field("fr-date", "date", "Date & time", "Fecha y hora")}
-          ${field("fr-interpreter", "interpreter", "Free interpreter needed? Which language?", "¿Necesita intérprete gratuito? ¿Qué idioma?")}
+          ${field("fr-interpreter", "interpreter", "Do you need a free interpreter? Which language?", "¿Necesita un intérprete gratis? ¿En qué idioma?")}
         </div>
       </section>
       <section class="fr-sheet-block" aria-labelledby="fr-about-h">
@@ -216,19 +212,19 @@ export function conferenceGuidePage(data) {
         </div>
         <div class="fr-form-grid">
           ${field("fr-home-works", "homeWorks", "What works well at home / interests", "Qué funciona bien en casa / intereses", { area: true })}
-          ${field("fr-top-goal", "topGoal", "My #1 goal or question today", "Mi meta o pregunta #1 hoy", { area: true })}
+          ${field("fr-top-goal", "topGoal", "My most important goal or question today", "Mi meta o pregunta más importante de hoy", { area: true })}
         </div>
       </section>
-      ${stepNav(null, STEPS[1])}
+      ${stepNav(STEPS[0], STEPS[2])}
     </div>
 
-    <div class="fr-step-pane" data-fr-step-pane="2">
+    <div class="fr-step-pane" data-fr-step-pane="1">
       <section class="fr-sheet-block" aria-labelledby="fr-subj-h">
         <h3 id="fr-subj-h">${bi({ en: "Ask the teacher", es: "Pregunte al maestro" })}</h3>
-        <p class="fr-hint no-print">${bi({ en: "Check 3 to 5 questions that matter most. You do not need to ask them all.", es: "Marque de 3 a 5 preguntas que más le importen. No necesita hacerlas todas." })}</p>
+        <p class="fr-hint no-print">${bi({ en: "Tap a subject to see its questions. Check the 3 to 5 that matter most to you. You do not need to ask them all.", es: "Toque una materia para ver sus preguntas. Marque las 3 a 5 que más le importan. No necesita hacerlas todas." })}</p>
         ${panels((m) => html`<div class="fr-subj-list">${m.subjects.map((s) => subjectCard(m.grade.id, s))}</div>`)}
       </section>
-      ${stepNav(STEPS[0], STEPS[2])}
+      ${stepNav(null, STEPS[1])}
     </div>
 
     <div class="fr-step-pane" data-fr-step-pane="3">
@@ -274,7 +270,7 @@ export function conferenceGuidePage(data) {
         <div class="fr-ref-box">
           <h4>${bi({ en: "Your rights", es: "Sus derechos" })}</h4>
           <ul class="fr-ref-list">${first.rights.map((r) => html`<li>${bi(r.title)}</li>`)}</ul>
-          <p class="fr-hint no-print"><a href="/access-guide/families/resources/">${bi({ en: "Read about your rights in full", es: "Lea sus derechos completos" })}</a></p>
+          <p class="fr-hint no-print"><a href="/access-guide/families/resources/">${bi({ en: "Read all of your rights", es: "Lea todos sus derechos" })}</a></p>
         </div>
       </section>
       ${stepNav(STEPS[2], null)}

@@ -224,7 +224,11 @@ try {
   await page.goto(base + "/access-practice-lab/family/today?grades=3-5");
   await page.locator(".family-today").waitFor();
   assert.equal(await page.locator(".today-words input").count(), 5);
-  await page.locator('[data-today-lang="es"]').click();
+  // The header's EN / ES / EN+ES control is the page's only language switch.
+  await page.locator('[data-lang-mode="es"]').first().click();
+  await page.waitForFunction(() =>
+    /Hoy en casa/.test(document.querySelector(".family-today h1")?.textContent || ""),
+  );
   assert.match(await page.locator(".family-today h1").innerText(), /Hoy en casa/);
   const dailyTalk = await page.locator(".family-today .panel").first().innerText();
   await page.locator('[data-today-check="0"]').check();
@@ -248,12 +252,14 @@ try {
   await page.evaluate(() => {
     window.print = () => {};
   });
+  // The week list and print button sit in a folded "This week" section.
+  await page.locator(".today-week-fold > summary").click();
   await page.locator("[data-today-print]").click();
   await page.locator("#sheetPrint").waitFor({ state: "attached" });
   assert.match(await page.locator("#sheetPrint").innerText(), /Lunes/);
   assert.match(await page.locator("#sheetPrint").innerText(), /Mis cinco palabras/);
   console.log(
-    "PASS Today at home: Spanish toggle, saved checklist, bilingual weekday print sheet, 375px axe/overflow",
+    "PASS Today at home: header Spanish mode, saved checklist, bilingual weekday print sheet, 375px axe/overflow",
   );
   await page.goto(base + "/access-practice-lab/search?grades=3-5");
   await page.locator(".fx-panel > summary").click();
