@@ -5760,6 +5760,12 @@ export const ACTIVITIES = [
     unit: null,
   },
   {
+    path: "/bcpss-teachers/wida/",
+    title: "WIDA Practice in Every Class — The Language Page",
+    category: "Tool",
+    unit: null,
+  },
+  {
     path: "/bcpss-teachers/writing-lab/",
     title: "Writing Lab — The Language Page",
     category: "Tool",
