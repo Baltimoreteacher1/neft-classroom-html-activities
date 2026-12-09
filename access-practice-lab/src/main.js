@@ -459,7 +459,22 @@ export function navigate(path, { replace = false, inPlace = false } = {}) {
   // Remember where the learner was on this page so Back returns them there, not to the top.
   if (!replace) history.replaceState({ ...history.state, scrollY: window.scrollY }, "");
   history[replace ? "replaceState" : "pushState"](replace ? { ...history.state } : { from: here }, "", target + url.hash);
-  return inPlace ? render({ keepFocus: true, inPlace: true }) : render({ keepFocus: false, scroll: true });
+  if (inPlace) return render({ keepFocus: true, inPlace: true });
+  // Moving between Museum pages (door, room, lobby) zooms through a View Transition where the browser has one.
+  // Reduced motion, or no support, gets the plain render: same result, no animation.
+  const museumMove = /\/museum(\/|$)/.test(here.split("?")[0]) || /\/museum(\/|$)/.test(url.pathname);
+  if (
+    museumMove &&
+    typeof document.startViewTransition === "function" &&
+    !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  ) {
+    document.documentElement.classList.add("lm-vt");
+    const vt = document.startViewTransition(() => render({ keepFocus: false, scroll: true }));
+    const done = () => document.documentElement.classList.remove("lm-vt");
+    vt.finished.then(done, done);
+    return vt.updateCallbackDone.catch(() => {});
+  }
+  return render({ keepFocus: false, scroll: true });
 }
 
 function focusKey(el) {
