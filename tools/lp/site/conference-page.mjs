@@ -1,8 +1,9 @@
 // Family–Teacher Conference Kit page (/access-guide/families/conference-guide/).
-// Four steps on any device: About my child · Ask the teacher · Talk with your child · Our plan.
+// Five steps on any device: Get ready · Questions · Talk with my child · At the meeting · Plan & share.
 // Reads the same per-grade models as the PDF and Word downloads (tools/lp/conference-kit/model.mjs), so the page,
 // the PDF and the Word file always carry the same questions and pictures. Interactive logic is in
-// lp/assets/family-resources.js (CSP script-src 'self', no inline JS or CSS). Everything stays on the device.
+// lp/assets/family-resources.js (draft, steps, export) and lp/assets/conference-notes.js (teachers, topics, meeting
+// notes, own questions, summary, calendar). CSP script-src 'self': no inline JS or CSS. Everything stays on the device.
 import { buildConferenceModels } from "../conference-kit/model.mjs";
 import { svg } from "./conference-art.mjs";
 import { gradePicker } from "./family-resources.mjs";
@@ -11,6 +12,7 @@ import { html, raw } from "./util.mjs";
 
 const bi = (o) =>
   html`<span class="fr-bi"><span class="fr-en" lang="en">${o.en}</span><span class="fr-es" lang="es">${o.es}</span></span>`;
+const b = (en, es) => bi({ en, es });
 const ico = (name, cls = "fr-ico") => raw(svg(name, { size: 64, cls }));
 const SUBJ_TONE = {
   ela: "coral",
@@ -30,78 +32,69 @@ export const conferenceGuideHero = () => ({
     { t: "Kit.", k: "fr.conf.h1c" },
   ],
   lede: {
-    t: "Choose the questions you want to ask the teacher. Then print your sheet or save it in Word. Your answers stay on your device.",
+    t: "Pick your child's grade. Choose what you want to ask, take notes with each teacher, and leave with a plan. Your notes stay on your device.",
     k: "fr.conf.lede",
   },
   mini: true,
 });
 
-// One place to finish: print, Word, start over, blank copies, email. It sits after the four steps.
-const takeWithYou = () => html`<section class="fr-take no-print" aria-labelledby="fr-take-h">
-  <div>
-    <h2 id="fr-take-h">${bi({ en: "When you are done", es: "Cuando termine" })}</h2>
-    <p class="fr-hint">${bi({ en: "Print your sheet to bring to the meeting, or save it as a Word file. To give the teacher a copy in both languages, show English and Spanish together first.", es: "Imprima su hoja para llevarla a la reunión o guárdela como archivo de Word. Para darle al maestro una copia en los dos idiomas, primero muestre inglés y español juntos." })}</p>
-  </div>
-  <div class="fr-take-actions">
-    <button type="button" class="btn btn-primary" data-print>${bi({ en: "Print my sheet", es: "Imprimir mi hoja" })}</button>
-    <button type="button" class="btn secondary" data-fr-export-docx>${bi({ en: "Save my sheet as Word (.docx)", es: "Guardar mi hoja en Word (.docx)" })}</button>
-    <button type="button" class="btn secondary fr-both-btn" data-fr-both aria-pressed="false">${bi({ en: "Show English and Spanish together", es: "Mostrar inglés y español juntos" })}</button>
-    <button type="button" class="btn secondary btn-sm" data-fr-clear>${bi({ en: "Start over", es: "Empezar de nuevo" })}</button>
-    <details class="fr-blank-downloads no-print">
-      <summary>${bi({ en: "Blank copies", es: "Copias en blanco" })}</summary>
-      <div class="fr-blank-links">
-        <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.pdf" download data-fr-pdf-link><span class="fr-dl-tag">PDF</span><span>${bi({ en: "Blank PDF", es: "PDF en blanco" })}</span></a>
-        <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.docx" download data-fr-docx-link><span class="fr-dl-tag fr-dl-tag--doc">DOCX</span><span>${bi({ en: "Blank Word file", es: "Archivo Word en blanco" })}</span></a>
-      </div>
-    </details>
-  </div>
-  <p class="fr-hint fr-pdf-help">${bi({ en: "To download a filled PDF, choose “Save as PDF” in the print window.", es: "Para descargar un PDF completado, elija “Guardar como PDF” en la ventana de impresión." })}</p>
-  <div class="fr-online-tools">
-    <p class="fr-save-status" role="status" aria-live="polite" data-fr-save-status>${bi({ en: "Your answers stay in this browser while you work. Nothing is sent to the site.", es: "Sus respuestas permanecen en este navegador mientras trabaja. No se envían al sitio." })}</p>
-    <details class="fr-email-details no-print">
-      <summary>${bi({ en: "Email a copy to yourself", es: "Envíese una copia por correo" })}</summary>
-      <div class="fr-email-form" data-fr-email-form role="group" aria-labelledby="fr-email-self-label">
-        <label id="fr-email-self-label" for="fr-email-self">${bi({ en: "Your email address", es: "Su dirección de correo" })}</label>
-        <div class="fr-email-row"><input id="fr-email-self" type="email" autocomplete="email" placeholder="you@example.com" required><button type="button" class="btn secondary" data-fr-email-submit>${bi({ en: "Open email draft", es: "Preparar correo" })}</button></div>
-        <p class="fr-hint">${bi({ en: "Your email app opens with your answers. Review the message and send it there; this site does not send or store email.", es: "Su aplicación de correo abrirá un mensaje con sus respuestas. Revíselo y envíelo allí; este sitio no envía ni guarda correos." })}</p>
-      </div>
-    </details>
-  </div>
-</section>`;
+// The client data block: per grade, the teacher roles, note prompts, quick answers and the subject of every question.
+export function conferenceGuideData(data) {
+  const models = buildConferenceModels({ fr: data.familyResources, kit: data.conferenceKit });
+  return Object.fromEntries(
+    models.map((m) => [
+      m.grade.id,
+      {
+        label: m.grade.label,
+        roles: m.roles,
+        cues: m.cues,
+        quick: m.quickAnswers,
+        subjects: Object.fromEntries(m.subjects.map((s) => [s.id, s.name])),
+        questions: Object.fromEntries(
+          m.subjects.flatMap((s) => s.questions.map((q) => [q.id, { s: s.id, en: q.en, es: q.es }])),
+        ),
+      },
+    ]),
+  );
+}
 
-// Step 1 on screen is choosing questions, the main job. The panes stay in sheet order in the page (details first),
-// so the printed sheet still starts with the conference details.
 const STEPS = [
+  { n: 1, icon: "ready", label: { en: "Get ready", es: "Prepárese" }, counter: "data-cn-teacher-count" },
   {
-    n: 1,
+    n: 2,
     icon: "share",
-    label: { en: "Questions for the teacher", es: "Preguntas para el maestro" },
+    label: { en: "Questions", es: "Preguntas" },
     counter: "data-fr-checked-count",
   },
-  { n: 2, icon: "ready", label: { en: "About my child", es: "Sobre mi hijo(a)" } },
   {
     n: 3,
     icon: "faces",
     label: { en: "Talk with my child", es: "Hablar con mi hijo(a)" },
     counter: "data-fr-talk-count",
   },
-  { n: 4, icon: "plan", label: { en: "Our plan", es: "Nuestro plan" } },
+  {
+    n: 4,
+    icon: "pencil",
+    label: { en: "At the meeting", es: "En la reunión" },
+    counter: "data-cn-note-count",
+  },
+  { n: 5, icon: "plan", label: { en: "Plan & share", es: "Plan y compartir" } },
 ];
 
 const stepper = () => html`<nav class="fr-stepper no-print" aria-label="Conference kit steps">
   ${STEPS.map(
-    (
-      s,
-    ) => html`<button type="button" class="fr-stepper-btn" data-fr-step-btn="${s.n}" aria-current="${s.n === 1 ? "step" : "false"}">
+    (s) => html`<button type="button" class="fr-stepper-btn" data-fr-step-btn="${s.n}" aria-current="${s.n === 1 ? "step" : "false"}">
       <span class="fr-stepper-ico" aria-hidden="true">${ico(s.icon, "fr-ico")}</span>
-      <span class="fr-stepper-label">${s.n}. ${bi(s.label)}${s.counter ? html` <span class="fr-count">(<span ${raw(s.counter)}>0</span>)</span>` : ""}</span>
+      <span class="fr-stepper-num" aria-hidden="true">${s.n}</span>
+      <span class="fr-stepper-label"><span class="fr-stepper-n">${s.n}. </span>${bi(s.label)}${s.counter ? html` <span class="fr-count">(<span ${raw(s.counter)}>0</span>)</span>` : ""}</span>
     </button>`,
   )}
 </nav>`;
 
-const field = (id, key, en, es, { area = false, rows = 2 } = {}) => html`<div class="fr-field">
-  <label for="${id}">${bi({ en, es })}</label>
-  ${area ? html`<textarea id="${id}" rows="${rows}" data-fr-field="${key}"></textarea>` : html`<input type="text" id="${id}" data-fr-field="${key}" autocomplete="off">`}
+const field = (id, key, en, es, { area = false, rows = 2, type = "text", hint = null } = {}) => html`<div class="fr-field">
+  <label for="${id}">${b(en, es)}</label>
+  ${hint ? html`<p class="fr-hint fr-field-hint no-print">${bi(hint)}</p>` : ""}
+  ${area ? html`<textarea id="${id}" rows="${rows}" data-fr-field="${key}"></textarea>` : html`<input type="${type}" id="${id}" data-fr-field="${key}" autocomplete="off">`}
 </div>`;
 
 const stepNav = (back, next) => html`<div class="fr-step-nav no-print">
@@ -109,24 +102,66 @@ const stepNav = (back, next) => html`<div class="fr-step-nav no-print">
   ${next ? html`<button type="button" class="btn btn-primary" data-fr-step-btn="${next.n}">${bi(next.label)} →</button>` : ""}
 </div>`;
 
-// On screen each subject opens with one tap, so a parent sees a short list of subjects first. Print shows everything.
+const MIC_TIP = {
+  en: "Tip: tap the microphone on your phone's keyboard to talk instead of type.",
+  es: "Consejo: toque el micrófono del teclado de su teléfono para hablar en vez de escribir.",
+};
+
+// Step 1 — what is on your mind (checks matching questions), who you will meet, conference details, strengths.
+const concernsBlock = (panels) => html`<section class="fr-sheet-block cn-topics no-print" aria-labelledby="cn-topics-h">
+  <h3 id="cn-topics-h">${b("What is on your mind?", "¿Qué le preocupa o le interesa?")}</h3>
+  <p class="fr-hint">${b("Tap one or more. We check good questions for you in step 2. You can change them later.", "Toque uno o más. Marcamos buenas preguntas para usted en el paso 2. Puede cambiarlas después.")}</p>
+  ${panels(
+    (m) => html`<div class="cn-topic-grid" role="group" aria-labelledby="cn-topics-h">
+      ${m.concerns.map(
+        (c) =>
+          html`<button type="button" class="cn-topic" aria-pressed="false" data-cn-concern="${m.grade.id}:${c.id}" data-cn-qs="${c.questions.join(" ")}">${ico(c.icon, "fr-ico cn-topic-ico")}<span>${bi(c)}</span><span class="cn-topic-n" aria-hidden="true">+${c.questions.length}</span></button>`,
+      )}
+    </div>`,
+  )}
+  <p class="cn-topic-status fr-hint" role="status" aria-live="polite" data-cn-topic-status></p>
+</section>`;
+
+const teachersBlock = (panels) => html`<section class="fr-sheet-block cn-teachers" aria-labelledby="cn-teachers-h">
+  <h3 id="cn-teachers-h">${b("Who will you meet?", "¿Con quién se reunirá?")}</h3>
+  <p class="fr-hint no-print">${b("Add each teacher. Each one gets their own notes page in step 4.", "Agregue a cada maestro. Cada uno tendrá su propia página de notas en el paso 4.")}</p>
+  <ul class="cn-teacher-list" data-cn-teacher-list aria-live="polite"></ul>
+  <div class="cn-add-teacher no-print" role="group" aria-labelledby="cn-add-h">
+    <h4 id="cn-add-h" class="cn-add-h">${b("Add a teacher", "Agregar un maestro")}</h4>
+    <p class="cn-label" id="cn-role-label">${b("1. Tap what they teach", "1. Toque lo que enseña")}</p>
+    ${panels(
+      (m) => html`<div class="cn-role-row" role="radiogroup" aria-labelledby="cn-role-label">
+        ${m.roles.map(
+          (r, i) =>
+            html`<label class="cn-role"><input type="radio" name="cn-role-${m.grade.id}" value="${r.id}" data-cn-role${i === 0 ? raw(" checked") : ""}><span>${bi(r)}</span></label>`,
+        )}
+      </div>`,
+    )}
+    <div class="cn-add-fields">
+      <div class="fr-field"><label for="cn-t-name">${b("2. Name (optional)", "2. Nombre (opcional)")}</label><input id="cn-t-name" type="text" autocomplete="off" placeholder="Ms. Lee / Sra. Lee" data-cn-t-name></div>
+      <div class="fr-field"><label for="cn-t-when">${b("Time or room (optional)", "Hora o salón (opcional)")}</label><input id="cn-t-when" type="text" autocomplete="off" placeholder="3:15 · Room 204" data-cn-t-when></div>
+    </div>
+    <button type="button" class="btn btn-primary" data-cn-add-teacher>${b("+ Add this teacher", "+ Agregar este maestro")}</button>
+  </div>
+</section>`;
+
 const subjectCard = (
   g,
   s,
 ) => html`<section class="fr-subj-card fr-subj-card--${SUBJ_TONE[s.id] || "teal"}" data-fr-subject="${g}-${s.id}">
-  <h4 class="fr-subj-head"><button type="button" class="fr-subj-toggle" aria-expanded="false" aria-controls="fr-subj-${g}-${s.id}" data-fr-subj-toggle>${ico(s.id, "fr-ico fr-ico--lg")}<span>${bi(s.name)}</span></button></h4>
+  <h4 class="fr-subj-head"><button type="button" class="fr-subj-toggle" aria-expanded="false" aria-controls="fr-subj-${g}-${s.id}" data-fr-subj-toggle>${ico(s.id, "fr-ico fr-ico--lg")}<span>${bi(s.name)}</span><span class="fr-subj-picked" data-cn-subj-picked aria-hidden="true"></span></button></h4>
   <div class="fr-subj-body" id="fr-subj-${g}-${s.id}">
     <p class="fr-subj-focus">${bi(s.focus)}</p>
-    <ul class="fr-q-list">
+    <ul class="fr-q-list" data-cn-qlist="${g}-${s.id}">
       ${s.questions.map(
         (q) => html`<li class="fr-q-item" data-fr-q-item>
           <label class="fr-q-label"><input type="checkbox" data-fr-q="${q.id}"><span class="fr-q-text">${bi(q)}</span></label>
         </li>`,
       )}
     </ul>
-    <div class="fr-notes-row">
-      <label for="fr-note-${g}-${s.id}">${bi({ en: "Teacher's answer / my notes", es: "Respuesta del maestro / mis notas" })}</label>
-      <textarea id="fr-note-${g}-${s.id}" rows="2" data-fr-field="note-${g}-${s.id}"></textarea>
+    <div class="cn-own no-print">
+      <label for="cn-own-${g}-${s.id}">${b("Add my own question", "Agregar mi propia pregunta")}</label>
+      <div class="cn-own-row"><input id="cn-own-${g}-${s.id}" type="text" autocomplete="off" data-cn-own-input="${g}:${s.id}"><button type="button" class="btn secondary" data-cn-own-add="${g}:${s.id}">${b("Add", "Agregar")}</button></div>
     </div>
   </div>
 </section>`;
@@ -138,7 +173,7 @@ const talkCard = (m, key, q) => html`<li><label class="fr-talk-card">
     <strong class="fr-talk-ask">${bi(q.ask)}</strong>
     ${q.try ? html`<span class="fr-talk-try"><b>${bi(m.labels.try)}</b> ${bi(q.try)}</span>` : ""}
   </span>
-  <span class="fr-talk-done">${bi({ en: "We talked about this", es: "Ya conversamos" })}</span>
+  <span class="fr-talk-done">${b("We talked about this", "Ya conversamos")}</span>
 </label></li>`;
 
 const talkSubject = (m, t) => {
@@ -151,7 +186,7 @@ const talkSubject = (m, t) => {
       <strong class="fr-talk-ask">${bi(t.ask)}</strong>
       <span class="fr-talk-listen"><b>${bi(m.labels.listen)}</b> ${bi(t.listen)}</span>
     </span>
-    <span class="fr-talk-done">${bi({ en: "We talked about this", es: "Ya conversamos" })}</span>
+    <span class="fr-talk-done">${b("We talked about this", "Ya conversamos")}</span>
   </label></li>`;
 };
 
@@ -168,8 +203,44 @@ const childPage = (
       )}
     </div>
   </fieldset>
-  ${m.child.draw ? html`<p class="fr-hint fr-draw-hint">${bi(m.child.draw)} <span class="no-print">${bi({ en: "Print this page so your child can draw.", es: "Imprima esta página para que su hijo o hija dibuje." })}</span></p><div class="fr-draw-box fr-print-only" aria-hidden="true"></div>` : ""}
+  ${m.child.draw ? html`<p class="fr-hint fr-draw-hint">${bi(m.child.draw)} <span class="no-print">${b("Print this page so your child can draw.", "Imprima esta página para que su hijo o hija dibuje.")}</span></p><div class="fr-draw-box fr-print-only" aria-hidden="true"></div>` : ""}
   ${m.child.starters.map((s, i) => field(`fr-child-${m.grade.id}-${i}`, `child-${m.grade.id}-${i}`, s.en, s.es))}
+</section>`;
+
+const shareActions = () => html`<section class="fr-take no-print" aria-labelledby="fr-take-h">
+  <div>
+    <h3 id="fr-take-h">${b("Keep it and share it", "Guárdelo y compártalo")}</h3>
+    <p class="fr-hint">${b("Your summary is ready below. Copy it, text it, add the dates to your calendar, print it, or save it in Word.", "Su resumen está listo abajo. Cópielo, envíelo por mensaje, agregue las fechas a su calendario, imprímalo o guárdelo en Word.")}</p>
+  </div>
+  <div class="fr-take-actions">
+    <button type="button" class="btn btn-primary" data-cn-copy>${b("Copy my notes", "Copiar mis notas")}</button>
+    <button type="button" class="btn secondary" data-cn-share hidden>${b("Share or text", "Compartir o enviar")}</button>
+    <button type="button" class="btn secondary" data-cn-ics="meeting">${b("Add meeting to calendar", "Agregar la reunión al calendario")}</button>
+    <button type="button" class="btn secondary" data-cn-ics="follow">${b("Add follow-up to calendar", "Agregar el seguimiento al calendario")}</button>
+    <button type="button" class="btn secondary" data-print>${b("Print", "Imprimir")}</button>
+    <button type="button" class="btn secondary" data-fr-export-docx>${b("Save as Word (.docx)", "Guardar en Word (.docx)")}</button>
+    <button type="button" class="btn secondary fr-both-btn" data-fr-both aria-pressed="false">${b("Show English and Spanish together", "Mostrar inglés y español juntos")}</button>
+  </div>
+  <p class="fr-hint fr-pdf-help">${b("To save a filled PDF, choose “Save as PDF” in the print window.", "Para guardar un PDF completado, elija “Guardar como PDF” en la ventana de impresión.")}</p>
+  <div class="fr-online-tools">
+    <p class="fr-save-status" role="status" aria-live="polite" data-fr-save-status>${b("Your answers stay in this browser while you work. Nothing is sent to the site.", "Sus respuestas permanecen en este navegador mientras trabaja. No se envían al sitio.")}</p>
+    <details class="fr-email-details">
+      <summary>${b("Email a copy to yourself", "Envíese una copia por correo")}</summary>
+      <div class="fr-email-form" data-fr-email-form role="group" aria-labelledby="fr-email-self-label">
+        <label id="fr-email-self-label" for="fr-email-self">${b("Your email address", "Su dirección de correo")}</label>
+        <div class="fr-email-row"><input id="fr-email-self" type="email" autocomplete="email" placeholder="you@example.com" required><button type="button" class="btn secondary" data-fr-email-submit>${b("Open email draft", "Preparar correo")}</button></div>
+        <p class="fr-hint">${b("Your email app opens with your notes. Review the message and send it there; this site does not send or store email.", "Su aplicación de correo abrirá un mensaje con sus notas. Revíselo y envíelo allí; este sitio no envía ni guarda correos.")}</p>
+      </div>
+    </details>
+    <details class="fr-blank-downloads">
+      <summary>${b("Blank copies to print", "Copias en blanco para imprimir")}</summary>
+      <div class="fr-blank-links">
+        <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.pdf" download data-fr-pdf-link><span class="fr-dl-tag">PDF</span><span>${b("Blank PDF", "PDF en blanco")}</span></a>
+        <a class="btn secondary fr-dl-btn" href="/lp/assets/downloads/conference-guide-k-1.docx" download data-fr-docx-link><span class="fr-dl-tag fr-dl-tag--doc">DOCX</span><span>${b("Blank Word file", "Archivo Word en blanco")}</span></a>
+      </div>
+    </details>
+    <button type="button" class="btn secondary btn-sm" data-fr-clear>${b("Start over (erase my notes)", "Empezar de nuevo (borrar mis notas)")}</button>
+  </div>
 </section>`;
 
 export function conferenceGuidePage(data) {
@@ -189,24 +260,26 @@ export function conferenceGuidePage(data) {
     <header class="fr-sheet-head">
       <div>
         <p class="fr-sheet-kicker fr-print-only">The Language Page · ${bi(first.title)}</p>
-        <h2 id="fr-sheet-title" tabindex="-1">${bi({ en: "My conference kit", es: "Mi kit para la conferencia" })}</h2>
+        <h2 id="fr-sheet-title" tabindex="-1">${b("My conference kit", "Mi kit para la conferencia")}</h2>
+        <p class="fr-step-of no-print" data-fr-step-of aria-live="polite"></p>
       </div>
       <p class="fr-sheet-grade-badge">${data.familyResources.grades.map((g, idx) => html`<span data-fr-grade-panel="${g.id}"${idx > 0 ? raw(" hidden") : ""}>${bi(g.label)}</span>`)}</p>
     </header>
 
-    <div class="fr-step-pane" data-fr-step-pane="2">
+    <div class="fr-step-pane" data-fr-step-pane="1">
+      ${concernsBlock(panels)}
       <section class="fr-sheet-block" aria-labelledby="fr-meta-h">
-        <h3 id="fr-meta-h">${bi({ en: "Conference details", es: "Datos de la conferencia" })}</h3>
+        <h3 id="fr-meta-h">${b("Conference details", "Datos de la conferencia")}</h3>
         <div class="fr-form-grid">
           ${field("fr-child", "child", "Child's first name or nickname (optional)", "Nombre o apodo de su hijo o hija (opcional)")}
-          ${field("fr-teacher", "teacher", "Teacher(s)", "Maestro(s)")}
-          ${field("fr-date", "date", "Date & time", "Fecha y hora")}
-          ${field("fr-interpreter", "interpreter", "Do you need a free interpreter? Which language?", "¿Necesita un intérprete gratis? ¿En qué idioma?")}
+          ${field("fr-date", "date", "Date and time of the meeting", "Fecha y hora de la reunión", { type: "datetime-local" })}
+          ${field("fr-interpreter", "interpreter", "Do you need a free interpreter? Which language?", "¿Necesita un intérprete gratis? ¿En qué idioma?", { hint: { en: "You have the right to one. Ask the school before the meeting.", es: "Usted tiene derecho a uno. Pídalo a la escuela antes de la reunión." } })}
         </div>
       </section>
+      ${teachersBlock(panels)}
       <section class="fr-sheet-block" aria-labelledby="fr-about-h">
-        <h3 id="fr-about-h">${bi({ en: "What makes my child shine", es: "Lo que hace brillar a mi hijo o hija" })}</h3>
-        <p class="fr-hint no-print">${bi({ en: "Tap what fits. These show up on your sheet.", es: "Toque lo que corresponda. Aparecerá en su hoja." })}</p>
+        <h3 id="fr-about-h">${b("What makes my child shine", "Lo que hace brillar a mi hijo o hija")}</h3>
+        <p class="fr-hint no-print">${b("Tap what fits. Teachers love to hear this first.", "Toque lo que corresponda. A los maestros les gusta escuchar esto primero.")}</p>
         <div class="fr-chip-grid" role="group" aria-label="Child strengths">
           ${first.strengths.map((c) => html`<label class="fr-check-chip"><input type="checkbox" data-fr-strength="${c.id}"><span>${bi(c)}</span></label>`)}
         </div>
@@ -215,16 +288,16 @@ export function conferenceGuidePage(data) {
           ${field("fr-top-goal", "topGoal", "My most important goal or question today", "Mi meta o pregunta más importante de hoy", { area: true })}
         </div>
       </section>
-      ${stepNav(STEPS[0], STEPS[2])}
+      ${stepNav(null, STEPS[1])}
     </div>
 
-    <div class="fr-step-pane" data-fr-step-pane="1">
+    <div class="fr-step-pane" data-fr-step-pane="2">
       <section class="fr-sheet-block" aria-labelledby="fr-subj-h">
-        <h3 id="fr-subj-h">${bi({ en: "Ask the teacher", es: "Pregunte al maestro" })}</h3>
-        <p class="fr-hint no-print">${bi({ en: "Tap a subject to see its questions. Check the 3 to 5 that matter most to you. You do not need to ask them all.", es: "Toque una materia para ver sus preguntas. Marque las 3 a 5 que más le importan. No necesita hacerlas todas." })}</p>
+        <h3 id="fr-subj-h">${b("Questions for the teacher", "Preguntas para el maestro")}</h3>
+        <p class="fr-hint no-print">${b("Tap a subject to see questions for this grade. Check the 3 to 5 that matter most. You can add your own.", "Toque una materia para ver preguntas de este grado. Marque las 3 a 5 que más le importan. Puede agregar las suyas.")}</p>
         ${panels((m) => html`<div class="fr-subj-list">${m.subjects.map((s) => subjectCard(m.grade.id, s))}</div>`)}
       </section>
-      ${stepNav(null, STEPS[1])}
+      ${stepNav(STEPS[0], STEPS[2])}
     </div>
 
     <div class="fr-step-pane" data-fr-step-pane="3">
@@ -245,44 +318,53 @@ export function conferenceGuidePage(data) {
     </div>
 
     <div class="fr-step-pane" data-fr-step-pane="4">
+      <section class="fr-sheet-block cn-meet-block" aria-labelledby="cn-meet-h">
+        <h3 id="cn-meet-h">${b("Notes at the meeting", "Notas en la reunión")}</h3>
+        <p class="fr-hint no-print">${b("Open this during the meeting. For each question, tap a quick answer and add a few words if you like.", "Abra esto durante la reunión. En cada pregunta, toque una respuesta rápida y agregue unas palabras si quiere.")} <span class="cn-mic">${bi(MIC_TIP)}</span></p>
+        <div class="cn-meet" data-cn-meet></div>
+      </section>
+      <section class="fr-sheet-block fr-sheet-block--ref" aria-labelledby="fr-ref-h">
+        <h3 id="fr-ref-h">${b("Help during the meeting", "Ayuda durante la reunión")}</h3>
+        <div class="fr-two-col">
+          <details class="fr-ref-box fr-ref-box--teal cn-ref" open>
+            <summary><h4>${b("Phrases you can read or point to", "Frases que puede leer o señalar")}</h4></summary>
+            <ul class="fr-ref-list">${first.phrases.map((p) => html`<li>${bi(p)}</li>`)}</ul>
+          </details>
+          <details class="fr-ref-box fr-ref-box--amber cn-ref">
+            <summary><h4>${b("What to bring", "Qué llevar")}</h4></summary>
+            <ul class="fr-bring-list">${first.bring.map((x, i) => html`<li><label class="fr-q-label"><input type="checkbox" data-fr-bring="b-${i}"><span>${bi(x)}</span></label></li>`)}</ul>
+          </details>
+        </div>
+        <details class="fr-ref-box cn-ref">
+          <summary><h4>${b("Your rights", "Sus derechos")}</h4></summary>
+          <ul class="fr-ref-list">${first.rights.map((r) => html`<li>${bi(r.title)}</li>`)}</ul>
+          <p class="fr-hint no-print"><a href="/access-guide/families/resources/">${b("Read all of your rights", "Lea todos sus derechos")}</a></p>
+        </details>
+      </section>
+      ${stepNav(STEPS[2], STEPS[4])}
+    </div>
+
+    <div class="fr-step-pane" data-fr-step-pane="5">
       <section class="fr-sheet-block" aria-labelledby="fr-next-h">
-        <h3 id="fr-next-h">${bi({ en: "Our plan: fill it out together before you leave", es: "Nuestro plan: llénenlo juntos antes de salir" })}</h3>
+        <h3 id="fr-next-h">${b("Our plan: fill it out together before you leave", "Nuestro plan: llénenlo juntos antes de salir")}</h3>
         <div class="fr-form-grid">
           ${field("fr-plan-school", "planSchool", "1 thing the school or teacher will do", "1 cosa que hará la escuela o el maestro", { area: true })}
           ${field("fr-plan-home", "planHome", "1 simple thing we will try at home (10 min)", "1 cosa sencilla que probaremos en casa (10 min)", { area: true })}
           ${field("fr-plan-contact", "planContact", "Best way to stay in touch (app, text, phone, email)", "Mejor forma de comunicarnos (app, texto, teléfono, correo)")}
-          ${field("fr-plan-followup", "planFollowup", "Follow-up date", "Fecha de seguimiento")}
-          ${field("fr-meeting-notes", "meetingNotes", "Notes from our meeting (optional)", "Notas de nuestra reunión (opcional)", { area: true, rows: 4 })}
+          ${field("fr-plan-followup", "planFollowup", "Follow-up date", "Fecha de seguimiento", { type: "date" })}
+          ${field("fr-meeting-notes", "meetingNotes", "Other notes (optional)", "Otras notas (opcional)", { area: true, rows: 3 })}
         </div>
       </section>
-      <section class="fr-sheet-block fr-sheet-block--ref" aria-labelledby="fr-ref-h">
-        <h3 id="fr-ref-h">${bi({ en: "During the meeting", es: "Durante la reunión" })}</h3>
-        <div class="fr-two-col">
-          <div class="fr-ref-box fr-ref-box--teal">
-            <h4>${bi({ en: "Phrases you can read or point to", es: "Frases que puede leer o señalar" })}</h4>
-            <ul class="fr-ref-list">${first.phrases.map((p) => html`<li>${bi(p)}</li>`)}</ul>
-          </div>
-          <div class="fr-ref-box fr-ref-box--amber">
-            <h4>${bi({ en: "What to bring", es: "Qué llevar" })}</h4>
-            <ul class="fr-bring-list">${first.bring.map((b, i) => html`<li><label class="fr-q-label"><input type="checkbox" data-fr-bring="b-${i}"><span>${bi(b)}</span></label></li>`)}</ul>
-          </div>
-        </div>
-        <div class="fr-ref-box">
-          <h4>${bi({ en: "Your rights", es: "Sus derechos" })}</h4>
-          <ul class="fr-ref-list">${first.rights.map((r) => html`<li>${bi(r.title)}</li>`)}</ul>
-          <p class="fr-hint no-print"><a href="/access-guide/families/resources/">${bi({ en: "Read all of your rights", es: "Lea todos sus derechos" })}</a></p>
-        </div>
+      <section class="fr-sheet-block cn-summary-block no-print" aria-labelledby="cn-sum-h">
+        <h3 id="cn-sum-h">${b("My summary", "Mi resumen")}</h3>
+        <pre class="cn-summary" data-cn-summary tabindex="0"></pre>
       </section>
-      ${stepNav(STEPS[2], null)}
+      ${shareActions()}
+      ${stepNav(STEPS[3], null)}
     </div>
   </article>
 
-  ${takeWithYou()}
-
-  <p class="muted fr-draft-note no-print">${bi({
-    en: "Spanish on this page is a draft awaiting review by a native speaker.",
-    es: "El español de esta página es un borrador pendiente de revisión por un hablante nativo.",
-  })}</p>
+  <p class="muted fr-draft-note no-print">${b("Spanish on this page is a draft awaiting review by a native speaker.", "El español de esta página es un borrador pendiente de revisión por un hablante nativo.")}</p>
   ${onPageDisclaimer()}
 </div>`;
 }

@@ -5668,7 +5668,7 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
 }
 @media (min-width: 52rem) {
   .fr-stepper {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 .fr-stepper-btn {
@@ -5710,7 +5710,9 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
 .fr-conf-root[data-fr-step="3"]
   [data-fr-step-pane]:not([data-fr-step-pane="3"]),
 .fr-conf-root[data-fr-step="4"]
-  [data-fr-step-pane]:not([data-fr-step-pane="4"]) {
+  [data-fr-step-pane]:not([data-fr-step-pane="4"]),
+.fr-conf-root[data-fr-step="5"]
+  [data-fr-step-pane]:not([data-fr-step-pane="5"]) {
   display: none;
 }
 .fr-step-pane {
@@ -6604,3 +6606,469 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
 .fr-more-practice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.25rem; }
 .fr-stepper-ico { display: grid; flex: none; place-items: center; inline-size: 36px; block-size: 36px; }
 .fr-stepper-btn .fr-ico { flex: none; inline-size: 32px; block-size: 32px; }
+
+/* ---------- Conference Kit v2: steps on phones, topics, teachers, meeting notes, summary ---------- */
+.fr-stepper-num {
+  display: none;
+}
+@media (max-width: 51.99rem) {
+  /* Phones: one row of five numbered steps; the current step's name shows under the sheet title. */
+  .fr-stepper {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+  .fr-stepper-btn {
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.15rem;
+    min-height: 64px;
+    padding: 0.35rem 0.2rem;
+    text-align: center;
+  }
+  .fr-stepper-btn .fr-ico {
+    width: 30px;
+    height: 30px;
+  }
+  .fr-stepper-num {
+    display: block;
+    font-size: var(--fs-xs);
+    font-weight: 800;
+    line-height: 1;
+  }
+  .fr-stepper-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+.fr-step-of {
+  margin: 0.35rem 0 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--teal-ink);
+}
+.fr-field-hint {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+/* What is on your mind? */
+.cn-topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--s1);
+}
+.cn-topic {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 60px;
+  padding: 0.5rem 0.8rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+.cn-topic > span:not(.cn-topic-n) {
+  flex: 1;
+}
+.cn-topic .cn-topic-ico {
+  width: 36px;
+  height: 36px;
+}
+.cn-topic-n {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.cn-topic[aria-pressed="true"] {
+  border-color: var(--teal-ink);
+  background: var(--teal-tint);
+  box-shadow: inset 0 0 0 1px var(--teal-ink);
+}
+.cn-topic[aria-pressed="true"] .cn-topic-n::before {
+  content: "✓ ";
+  color: var(--teal-ink);
+}
+.cn-topic:focus-visible,
+.cn-quick-btn:focus-visible,
+.cn-role:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.cn-topic-status {
+  min-height: 1.4em;
+  margin: 0;
+  font-weight: 700;
+  color: var(--teal-ink);
+}
+
+/* Who will you meet? */
+.cn-teacher-list {
+  display: grid;
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cn-teacher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1);
+  padding: 0.6rem 0.8rem;
+  border: 1.5px solid var(--teal-ink);
+  border-radius: var(--radius-sm);
+  background: var(--teal-tint);
+}
+.cn-teacher-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+}
+.cn-teacher-role,
+.cn-teacher-when {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.cn-add-teacher {
+  display: grid;
+  gap: var(--s1);
+  padding: var(--s2);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.cn-add-h {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+.cn-label {
+  margin: 0;
+  font-weight: 700;
+}
+.cn-role-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.cn-role {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.85rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+.cn-role input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.cn-role:has(input:checked) {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #ffffff;
+}
+.cn-add-fields {
+  display: grid;
+  gap: var(--s1);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+.cn-add-fields input,
+.cn-own-row input {
+  min-height: 48px;
+}
+
+/* Own questions inside a subject */
+.fr-subj-picked {
+  margin-inline-start: auto;
+  margin-inline-end: 0.5rem;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--teal-ink);
+}
+.cn-own {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: var(--s1);
+}
+.cn-own label {
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+.cn-own-row {
+  display: flex;
+  gap: 0.5rem;
+}
+.cn-own-row input {
+  flex: 1;
+  min-width: 0;
+}
+.cn-own-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.cn-own-item .fr-q-label {
+  flex: 1;
+}
+.cn-own-tag {
+  display: inline-block;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--amber-tint);
+  color: var(--navy);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+.cn-own-rm {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+/* At the meeting */
+.cn-mic {
+  display: block;
+  margin-top: 0.35rem;
+  font-style: italic;
+}
+.cn-meet {
+  display: grid;
+  gap: var(--s2);
+}
+.cn-meet-card {
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.cn-meet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1);
+  min-height: 56px;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: #ffffff;
+  cursor: pointer;
+  list-style: none;
+}
+.cn-meet-head::-webkit-details-marker {
+  display: none;
+}
+.cn-meet-head::after {
+  content: "+";
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+.cn-meet-card[open] > .cn-meet-head {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.cn-meet-card[open] > .cn-meet-head::after {
+  content: "−";
+}
+.cn-meet-head .cn-teacher-role,
+.cn-meet-head .cn-teacher-when {
+  color: #e6edf3;
+}
+.cn-meet-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  font-size: var(--fs-md);
+}
+.cn-meet-count {
+  margin-inline-start: auto;
+  font-weight: 800;
+}
+.cn-meet-body {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s2);
+}
+.cn-q-notes {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding-inline-start: 1.4rem;
+}
+.cn-q-note {
+  display: grid;
+  gap: 0.5rem;
+  padding-bottom: var(--s2);
+  border-bottom: 1px solid var(--line);
+}
+.cn-q {
+  margin: 0;
+  font-weight: 700;
+}
+.cn-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.cn-quick-btn {
+  min-height: 44px;
+  padding: 0.3rem 0.85rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+.cn-quick-btn[aria-pressed="true"] {
+  color: #ffffff;
+}
+.cn-quick--good[aria-pressed="true"] {
+  border-color: var(--success);
+  background: var(--success);
+}
+.cn-quick--growing[aria-pressed="true"] {
+  border-color: var(--teal-ink);
+  background: var(--teal-ink);
+}
+.cn-quick--help[aria-pressed="true"] {
+  border-color: var(--error);
+  background: var(--error);
+}
+.cn-quick--follow[aria-pressed="true"] {
+  border-color: var(--navy);
+  background: var(--navy);
+}
+.cn-quick-btn[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+.cn-note {
+  width: 100%;
+  min-height: 48px;
+  resize: vertical;
+  font: inherit;
+}
+.cn-cues {
+  display: grid;
+  gap: var(--s1);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.cn-cue {
+  display: grid;
+  gap: 0.3rem;
+}
+.cn-cue label {
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+.cn-ref > summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: 44px;
+}
+.cn-ref > summary::-webkit-details-marker {
+  display: none;
+}
+.cn-ref > summary h4 {
+  display: inline;
+}
+.cn-ref > summary::after {
+  content: " +";
+  font-weight: 800;
+  color: var(--teal-ink);
+}
+.cn-ref[open] > summary::after {
+  content: " −";
+}
+
+/* Summary */
+.cn-summary {
+  margin: 0;
+  max-height: 24rem;
+  overflow: auto;
+  padding: var(--s2);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cn-summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+@media print {
+  .cn-meet-card {
+    break-inside: avoid;
+    border: 1px solid #444;
+  }
+  .cn-meet-card:not([open]) > .cn-meet-body {
+    display: grid;
+  }
+  .cn-meet-head {
+    background: #fff;
+    color: #000;
+    border-bottom: 1.5px solid #000;
+  }
+  .cn-meet-head::after,
+  .cn-ref > summary::after {
+    display: none;
+  }
+  .cn-meet-head .cn-teacher-role,
+  .cn-meet-head .cn-teacher-when {
+    color: #000;
+  }
+  .cn-quick-btn {
+    min-height: auto;
+    padding: 0.05rem 0.5rem;
+    border: 1px solid #888;
+    background: #fff;
+    color: #000;
+  }
+  .cn-quick-btn[aria-pressed="true"] {
+    border: 2px solid #000;
+    background: #fff;
+    color: #000;
+  }
+  .cn-note {
+    border: 1px solid #666;
+    background: #fff;
+    color: #000;
+  }
+  .cn-teacher {
+    background: #fff;
+    border-color: #444;
+  }
+}
+@media (max-width: 34rem) {
+  .cn-quick {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

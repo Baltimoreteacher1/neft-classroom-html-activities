@@ -1,5 +1,6 @@
 // Interactive controls for the Family Resources Hub and the Family–Teacher Conference Kit.
 // Everything stays strictly on-device (localStorage via store). Zero network calls, zero native dialogs.
+import { clearNotes, initConferenceNotes, meetingLines, refresh as refreshNotes, summaryText } from "./conference-notes.js";
 import { $, $$, store, toast, tr, uiLang } from "./lib.js";
 
 const GRADE_META = {
@@ -96,6 +97,14 @@ if (root) {
   if (draft) {
     draft.talk ||= [];
     draft.feelings ||= {};
+    // The kit used to have one notes box per subject; keep anything typed there in "Other notes".
+    const oldNotes = Object.entries(draft.fields || {}).filter(([k, v]) => k.startsWith("note-") && String(v).trim());
+    if (oldNotes.length) {
+      const moved = oldNotes.map(([k, v]) => `${k.split("-").pop()}: ${String(v).trim()}`).join("\n");
+      draft.fields.meetingNotes = [draft.fields.meetingNotes, moved].filter(Boolean).join("\n");
+      for (const [k] of oldNotes) delete draft.fields[k];
+      store.set(DRAFT_KEY, draft);
+    }
   }
   const saveDraft = () => {
     if (isConference && draft) store.set(DRAFT_KEY, draft);
@@ -146,7 +155,10 @@ if (root) {
         // ignore restricted history
       }
     }
-    if (isConference) updateCheckedState();
+    if (isConference) {
+      updateCheckedState();
+      refreshNotes();
+    }
   }
 
   // Pages with their own reading-language bar (the AI help page) keep it. The resources page and the Conference Kit
@@ -166,6 +178,10 @@ if (root) {
     }
     if (persist && hasModeBar) store.set(MODE_KEY, m);
     document.dispatchEvent(new CustomEvent("family-resources:language", { detail: { lang: m } }));
+    if (isConference) {
+      refreshNotes();
+      showStepOf(root.dataset.frStep || "1");
+    }
     for (const studio of $$(`[data-fr-talk-studio]`, root)) {
       updateTalkStudio(studio, studio.dataset.frCurrentTopic || "notice", Number(studio.dataset.frTalkIndex || 0));
     }
@@ -183,8 +199,10 @@ if (root) {
   }
 
   function setStep(step) {
-    const s = ["1", "2", "3", "4"].includes(String(step)) ? String(step) : "1";
+    const s = ["1", "2", "3", "4", "5"].includes(String(step)) ? String(step) : "1";
     root.dataset.frStep = s;
+    showStepOf(s);
+    if (s === "4" || s === "5") refreshNotes();
     for (const btn of $$(".fr-stepper [data-fr-step-btn]", root)) {
       btn.setAttribute("aria-current", btn.dataset.frStepBtn === s ? "step" : "false");
     }
@@ -192,9 +210,16 @@ if (root) {
     if (sheet) sheet.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function showStepOf(s) {
+    const out = $("[data-fr-step-of]", root);
+    if (!out) return;
+    const label = visibleText($(`.fr-stepper [data-fr-step-btn="${s}"] .fr-stepper-label`, root)).replace(/\s*\(\d+\)$/, "").replace(/^\d+\.\s*/, "");
+    out.textContent = root.dataset.frView === "es" ? `Paso ${s} de 5 · ${label}` : `Step ${s} of 5 · ${label}`;
+  }
+
   function updateCheckedState() {
     if (!isConference) return;
-    const activePanel = $(`[data-fr-step-pane="1"] [data-fr-grade-panel="${root.dataset.frActiveGrade}"]`, root);
+    const activePanel = $(`[data-fr-step-pane="2"] [data-fr-grade-panel="${root.dataset.frActiveGrade}"]`, root);
     let count = 0;
     if (activePanel) {
       for (const item of $$("[data-fr-q-item]", activePanel)) {
@@ -363,7 +388,7 @@ if (root) {
       details.push({ label: "What makes my child shine", value: strengthItems.map((item) => item.label).join("; ") });
     }
 
-    const questionPanel = $(`[data-fr-step-pane="1"] [data-fr-grade-panel="${grade}"]`, root);
+    const questionPanel = $(`[data-fr-step-pane="2"] [data-fr-grade-panel="${grade}"]`, root);
     const questions = [];
     for (const input of $$('[data-fr-q]:checked', questionPanel || root)) {
       const label = visibleText($(".fr-q-text", input.closest("label")));
@@ -390,15 +415,16 @@ if (root) {
 
     const gradeLabel = (GRADE_META[grade] || GRADE_META["k-1"]).short;
     const sectionTitles = root.dataset.frView === "es"
-      ? ["Datos de la conferencia y notas familiares", "Preguntas para el maestro", "Conversar con mi hijo(a)", "Nuestro plan"]
-      : ["Conference details and family notes", "Questions for the teacher", "Talk with my child", "Our plan"];
+      ? ["Datos de la conferencia y notas familiares", "Preguntas para el maestro", "Conversar con mi hijo(a)", "Notas de la reunión", "Nuestro plan"]
+      : ["Conference details and family notes", "Questions for the teacher", "Talk with my child", "Notes from the meeting", "Our plan"];
     return {
       title: root.dataset.frView === "es" ? `Kit para la conferencia — ${gradeLabel}` : `Family–Teacher Conference Kit — ${gradeLabel}`,
       sections: [
         { title: sectionTitles[0], lines: details },
         { title: sectionTitles[1], lines: questions },
         { title: sectionTitles[2], lines: talk },
-        { title: sectionTitles[3], lines: plan },
+        { title: sectionTitles[3], lines: meetingLines() },
+        { title: sectionTitles[4], lines: plan },
       ],
     };
   }
@@ -489,7 +515,7 @@ if (root) {
       const email = $("#fr-email-self", form);
       if (!email?.reportValidity()) return;
       const data = collectConferenceData();
-      const body = conferenceEmailBody(data) || "I am getting ready for a family–teacher conference.";
+      const body = summaryText() || conferenceEmailBody(data) || "I am getting ready for a family–teacher conference.";
       window.location.href = `mailto:${encodeURIComponent(email.value.trim())}?subject=${encodeURIComponent(data.title)}&body=${encodeURIComponent(body)}`;
       return;
     }
@@ -526,6 +552,7 @@ if (root) {
       }
       updateCheckedState();
       updateSaveStatus();
+      clearNotes();
       toast(tr("fr.cleared", "Form cleared on this device."));
     }
   });
@@ -639,6 +666,11 @@ if (root) {
   setMode(initialMode, false);
   if (location.hash) openFold(location.hash.slice(1));
   window.addEventListener("hashchange", () => openFold(location.hash.slice(1)));
+  if (isConference) initConferenceNotes();
   restoreConferenceForm();
-  if (isConference) updateSaveStatus();
+  if (isConference) {
+    refreshNotes();
+    showStepOf(root.dataset.frStep || "1");
+    updateSaveStatus();
+  }
 }
