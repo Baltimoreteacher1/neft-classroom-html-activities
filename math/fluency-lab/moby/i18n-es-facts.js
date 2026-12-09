@@ -31,7 +31,7 @@ export const ES_MOBY_FACTS = {
   "Count on": "Cuenta hacia adelante",
   Doubles: "Dobles",
   "Near doubles": "Casi dobles",
-  "Make a ten": "Haz una decena",
+  "Make a ten": "Formar una decena",
   "Break apart": "Descomponer",
   "Skip-count": "Conteo salteado",
   "Array model": "Modelo de arreglo",
