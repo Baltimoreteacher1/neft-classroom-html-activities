@@ -630,8 +630,15 @@ test("language engine: the static constellation draws each lab's fill and the fo
     renderEngineSVG(labProgress({ evidence: all }, band, ALL_MISSIONS), "worlds"),
   );
   assert.match(before, /aria-hidden="true"/);
-  assert.ok(fillR(after, "#2bc4ae") > fillR(before, "#2bc4ae"), "a finished lab's star fills");
-  assert.equal(fillR(after, "#5ab0f0"), fillR(before, "#5ab0f0"), "an untouched lab stays dim");
+  assert.ok(
+    fillR(after, ENGINE_LABS[0].color) > fillR(before, ENGINE_LABS[0].color),
+    "a finished lab's star fills",
+  );
+  assert.equal(
+    fillR(after, ENGINE_LABS[1].color),
+    fillR(before, ENGINE_LABS[1].color),
+    "an untouched lab stays dim",
+  );
   assert.match(after, /class="fl-engine-lab is-focus"/);
   assert.equal(
     (after.match(/opacity="0.4">/g) || []).length,

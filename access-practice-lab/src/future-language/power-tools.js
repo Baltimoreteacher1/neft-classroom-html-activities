@@ -9,7 +9,9 @@
 
 import { DICTATION_NOTE, canDictate } from "../stt.js";
 import { dictating, dictationMode } from "../dictation-ui.js";
-import { html, icon } from "../util.js";
+import { html, icon, raw } from "../util.js";
+import { renderSimWorldSVG } from "./world-scenes.js";
+import { simulateWorld } from "./world-sim.js";
 
 const BLANK = /_{2,}/g;
 
@@ -49,6 +51,19 @@ export function tileWords(mission) {
     }
   }
   return out;
+}
+
+// Academic connectors: words that join ideas (cause, order, contrast). Everything else is content vocabulary.
+export const CONNECTORS = Object.freeze([
+  "because", "so", "so that", "if", "then", "first", "next", "last", "finally", "however", "therefore",
+  "although", "since", "but", "and", "or", "when", "after", "before", "while", "also", "as a result",
+  "for example", "instead", "unless", "until", "consequently", "which", "that", "though", "yet",
+]);
+
+/** "connector" for linking words (because, first, however...), otherwise "content". */
+export function tileRole(word) {
+  const w = String(word || "").toLowerCase().trim().replace(/[.,!?;:]+$/, "");
+  return CONNECTORS.includes(w) ? "connector" : "content";
 }
 
 const tokens = (text) =>
@@ -186,11 +201,186 @@ export function forgeHTML(I, mission, values = []) {
             role="group"
             aria-label="${I.S("Word tiles", "Fichas de palabras")}"
           >
-            ${words.map((w) => html`<button type="button" class="fl-tile" data-fl-tile="${w}">${w}</button>`)}
-          </div>`
+            ${words.map((w) => {
+              const role = tileRole(w);
+              return html`<button type="button" class="fl-tile" data-fl-tile="${w}" data-role="${role}" aria-describedby="flForgeDragHelp">
+                <span class="fl-tile-dot" aria-hidden="true"></span>${w}<span class="visually-hidden"
+                  >${role === "connector" ? I.S(", linking word", ", palabra de enlace") : I.S(", topic word", ", palabra del tema")}</span
+                >
+              </button>`;
+            })}
+          </div>
+          ${
+            words.some((w) => tileRole(w) === "connector") && words.some((w) => tileRole(w) === "content")
+              ? html`<p class="fl-forge-legend" aria-hidden="true">
+                  <span><span class="fl-tile-dot" style="background:#0d7a74"></span>${I.T("topic word", "palabra del tema")}</span>
+                  <span><span class="fl-tile-dot" style="background:#f0b443"></span>${I.T("linking word", "palabra de enlace")}</span>
+                </p>`
+              : ""
+          }
+          <p class="visually-hidden" id="flForgeDragHelp">
+            ${I.T("Drag a word onto a blank. Or press the left or right arrow to pick a blank, then Enter.", "Arrastra una palabra a un espacio. O usa las flechas para elegir un espacio y luego Enter.")}
+          </p>
+          <p class="visually-hidden" aria-live="polite" data-fl-forge-live></p>`
         : ""
     }
   </div>`;
+}
+
+const DRAG_THRESHOLD = 6; // px a pointer must travel before a press becomes a drag (a tap stays a click)
+const MAGNET_RANGE = 90; // px from a blank's edge within which it pulls the dragged tile
+
+/**
+ * Drag a Word Tile onto a blank (Pointer Events), with keyboard parity: on a focused tile, ArrowLeft/ArrowRight
+ * choose a target blank and Enter/Space drops the word there. A short press stays a normal click, so the view's
+ * tap-to-fill keeps working; the click that follows a real drag is swallowed so the word is not added twice.
+ * Delegated on `rootEl` (bind it to a container that survives re-renders). Returns an unbind function.
+ * @param {Element} rootEl
+ * @param {{ onDrop: (word: string, blankIndex: number, tileEl: Element, blankEl: Element) => void, I?: object }} opts
+ */
+export function bindTileDrag(rootEl, { onDrop, I } = {}) {
+  if (!rootEl || typeof onDrop !== "function") return () => {};
+  const say = (en, es) => (I?.S ? I.S(en, es) : en);
+  const blanks = () => [...rootEl.querySelectorAll("[data-fl-forge-blank]")];
+  const live = (msg) => {
+    const el = rootEl.querySelector("[data-fl-forge-live]");
+    if (el) el.textContent = msg;
+  };
+  const clear = (cls) => {
+    for (const b of rootEl.querySelectorAll(`.${cls}`)) b.classList.remove(cls);
+  };
+  const land = (blank) => {
+    blank.classList.remove("is-landed");
+    void blank.getBoundingClientRect?.();
+    blank.classList.add("is-landed");
+  };
+  let drag = null;
+  let kbdTarget = -1;
+
+  const nearest = (x, y) => {
+    let best = null;
+    let bestD = Number.POSITIVE_INFINITY;
+    for (const b of blanks()) {
+      const r = b.getBoundingClientRect();
+      const dx = Math.max(r.left - x, 0, x - r.right);
+      const dy = Math.max(r.top - y, 0, y - r.bottom);
+      const d = Math.hypot(dx, dy);
+      if (d < bestD) {
+        bestD = d;
+        best = b;
+      }
+    }
+    return bestD <= MAGNET_RANGE ? best : null;
+  };
+  const endDrag = (commit) => {
+    if (!drag) return;
+    const { tile, magnet, started, pointerId } = drag;
+    try {
+      tile.releasePointerCapture?.(pointerId);
+    } catch {}
+    tile.classList.remove("is-dragging");
+    tile.style.transform = "";
+    clear("is-magnet");
+    if (started) {
+      // The browser still fires a click on the tile after the drag: swallow exactly that one.
+      const swallow = (ev) => {
+        ev.stopPropagation();
+        ev.preventDefault();
+      };
+      rootEl.addEventListener("click", swallow, { capture: true, once: true });
+      setTimeout(() => rootEl.removeEventListener("click", swallow, { capture: true }), 0);
+      if (commit && magnet) {
+        const idx = Number(magnet.dataset.flForgeBlank);
+        onDrop(tile.dataset.flTile, idx, tile, magnet);
+        land(magnet);
+        live(say(`Dropped “${tile.dataset.flTile}” into blank ${idx + 1}.`, `Se puso “${tile.dataset.flTile}” en el espacio ${idx + 1}.`));
+      }
+    }
+    drag = null;
+  };
+  const onDown = (e) => {
+    const tile = e.target.closest?.("[data-fl-tile]");
+    if (!tile || !rootEl.contains(tile) || (e.button ?? 0) !== 0) return;
+    drag = { tile, x0: e.clientX, y0: e.clientY, started: false, magnet: null, pointerId: e.pointerId };
+  };
+  const onMove = (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const dx = e.clientX - drag.x0;
+    const dy = e.clientY - drag.y0;
+    if (!drag.started) {
+      if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+      drag.started = true;
+      drag.tile.classList.add("is-dragging");
+      try {
+        drag.tile.setPointerCapture?.(drag.pointerId);
+      } catch {}
+    }
+    e.preventDefault();
+    drag.tile.style.transform = `translate(${dx}px, ${dy}px)`;
+    const m = nearest(e.clientX, e.clientY);
+    if (m !== drag.magnet) {
+      drag.magnet?.classList.remove("is-magnet");
+      m?.classList.add("is-magnet");
+      drag.magnet = m;
+    }
+  };
+  const onUp = (e) => {
+    if (drag && e.pointerId === drag.pointerId) endDrag(true);
+  };
+  const onCancel = (e) => {
+    if (drag && e.pointerId === drag.pointerId) endDrag(false);
+  };
+  const onKey = (e) => {
+    const tile = e.target.closest?.("[data-fl-tile]");
+    if (!tile || !rootEl.contains(tile)) return;
+    const list = blanks();
+    if (!list.length) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      const step = e.key === "ArrowRight" ? 1 : -1;
+      kbdTarget = kbdTarget < 0 ? (step > 0 ? 0 : list.length - 1) : (kbdTarget + step + list.length) % list.length;
+      clear("is-target");
+      list[kbdTarget].classList.add("is-target");
+      tile.classList.add("is-kbd-armed");
+      live(say(`Target: blank ${kbdTarget + 1} of ${list.length}. Press Enter to drop “${tile.dataset.flTile}”.`, `Destino: espacio ${kbdTarget + 1} de ${list.length}. Presiona Enter para poner “${tile.dataset.flTile}”.`));
+      return;
+    }
+    if ((e.key === "Enter" || e.key === " ") && kbdTarget >= 0 && kbdTarget < list.length) {
+      e.preventDefault();
+      if (e.type === "keyup") return;
+      const blank = list[kbdTarget];
+      onDrop(tile.dataset.flTile, kbdTarget, tile, blank);
+      land(blank);
+      live(say(`Dropped “${tile.dataset.flTile}” into blank ${kbdTarget + 1}.`, `Se puso “${tile.dataset.flTile}” en el espacio ${kbdTarget + 1}.`));
+    }
+  };
+  const onKeyUp = (e) => {
+    // Space activates a button on keyup: stop that click when the key was used for a keyboard drop.
+    if (e.key === " " && kbdTarget >= 0 && e.target.closest?.("[data-fl-tile]")) e.preventDefault();
+  };
+  const onFocusOut = (e) => {
+    if (e.relatedTarget?.closest?.("[data-fl-tile]")) return;
+    kbdTarget = -1;
+    clear("is-target");
+    clear("is-kbd-armed");
+  };
+  rootEl.addEventListener("pointerdown", onDown);
+  rootEl.addEventListener("pointermove", onMove);
+  rootEl.addEventListener("pointerup", onUp);
+  rootEl.addEventListener("pointercancel", onCancel);
+  rootEl.addEventListener("keydown", onKey);
+  rootEl.addEventListener("keyup", onKeyUp);
+  rootEl.addEventListener("focusout", onFocusOut);
+  return () => {
+    endDrag(false);
+    rootEl.removeEventListener("pointerdown", onDown);
+    rootEl.removeEventListener("pointermove", onMove);
+    rootEl.removeEventListener("pointerup", onUp);
+    rootEl.removeEventListener("pointercancel", onCancel);
+    rootEl.removeEventListener("keydown", onKey);
+    rootEl.removeEventListener("keyup", onKeyUp);
+    rootEl.removeEventListener("focusout", onFocusOut);
+  };
 }
 
 /** Word Scan warm-up. `scan` = { round, wrong, done } held by the view. */
@@ -254,8 +444,18 @@ export function echoHTML(I, mission, echo = {}) {
       <p class="fl-echo-steps">
         ${I.T("1. Listen. 2. Say it back. 3. See which words came through.", "1. Escucha. 2. Repítela. 3. Mira qué palabras se oyeron.")}
       </p>
-      <p class="fl-echo-target" aria-live="polite">
-        ${m ? m.words.map((w) => html`<span class="fl-echo-word${w.hit ? " is-hit" : ""}">${w.shown}</span> `) : target}
+      <p class="fl-echo-target${m ? " fl-echo-cascade" : ""}" aria-live="polite">
+        ${(m ? m.words : String(target).split(/\s+/).filter(Boolean).map((shown) => ({ shown, hit: null }))).map((w, i) => {
+          const missed = w.hit === false;
+          const bare = String(w.shown).replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, "");
+          return html`<span class="fl-echo-word${w.hit ? " is-hit" : missed ? " is-miss" : ""}" style="--i:${i}"
+              >${w.shown}${w.hit ? html`<span class="visually-hidden">${I.S(" (heard)", " (se oyó)")}</span>` : ""}${
+                missed && bare
+                  ? html`<button type="button" class="fl-echo-say" data-fl-speak="${bare}" aria-label="${I.S(`Hear “${bare}”`, `Oír “${bare}”`)}">${icon("volume")}</button>`
+                  : ""
+              }</span
+            > `;
+        })}
       </p>
       <div class="fl-action-row">
         <button type="button" class="fl-mini-btn" data-fl-speak="${target}">
@@ -295,8 +495,78 @@ const FRAME_LABEL = {
   transfer: ["New challenge", "Nuevo reto"],
 };
 
+/** Marks the words of `text` that were not in `previous` (each earlier word cancels one later copy). */
+export function diffWords(previous, text) {
+  const pool = new Map();
+  for (const w of tokens(previous)) pool.set(w, (pool.get(w) || 0) + 1);
+  return String(text || "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((shown) => {
+      const key = tokens(shown)[0] || "";
+      const had = key && (pool.get(key) || 0) > 0;
+      if (had) pool.set(key, pool.get(key) - 1);
+      return { shown, added: Boolean(key) && !had };
+    });
+}
+
+// A plant that grows with each version of the student's words (used when the mission has no world model).
+function growthThumbSVG(step, total, transfer) {
+  const h = 18 + Math.round((step / Math.max(1, total - 1)) * 46);
+  const leaves = Array.from({ length: step + 1 }, (_, k) => {
+    const y = 96 - 14 - k * 14;
+    const side = k % 2 ? 1 : -1;
+    return `<ellipse cx="${110 + side * 12}" cy="${y}" rx="12" ry="6" fill="#2fa36c" stroke="#15324a" stroke-width="1.5" transform="rotate(${side * -25} ${110 + side * 12} ${y})"/>`;
+  }).join("");
+  return `<svg viewBox="0 0 220 120" aria-hidden="true" focusable="false"><rect width="220" height="120" fill="#e3f2ee"/>
+    <circle cx="186" cy="28" r="14" fill="#f0b443"/><rect y="96" width="220" height="24" fill="#d9c7a7"/>
+    <path d="M110 96 v-${h}" stroke="#2a7f56" stroke-width="4" stroke-linecap="round"/>${leaves}
+    ${transfer ? `<path d="M110 ${88 - h} l4 9 h10 l-8 6 l3 10 l-9 -6 l-9 6 l3 -10 l-8 -6 h10 z" fill="#f0b443" stroke="#15324a" stroke-width="1.5"/>` : ""}
+    <path d="M92 96 h36 l-5 18 h-26 z" fill="#c85a38" stroke="#15324a" stroke-width="1.5"/></svg>`;
+}
+
+function thumbFor(I, frames, i, mission, choice) {
+  const f = frames[i];
+  if (mission?.interaction && f.id !== "transfer") {
+    try {
+      const sim = simulateWorld(mission, f.text, { choice });
+      return renderSimWorldSVG(mission, sim, { pick: I.S, statusText: "" });
+    } catch {
+      // Fall through to the growth picture.
+    }
+  }
+  return raw(growthThumbSVG(i, frames.length, f.id === "transfer"));
+}
+
+/**
+ * The part of the Time Machine that changes with the slider: a small picture of that moment and the student's
+ * words with the words added since the previous version marked. Swap `[data-fl-tm-frame]` with this on input.
+ */
+export function timeMachineFrameHTML(I, frames, at, { mission = null, choice = "" } = {}) {
+  if (!frames.length) return "";
+  const i = Math.max(0, Math.min(at, frames.length - 1));
+  const f = frames[i];
+  const words = i > 0 ? diffWords(frames[i - 1].text, f.text) : diffWords("", f.text).map((w) => ({ ...w, added: false }));
+  const added = words.filter((w) => w.added).length;
+  return html`<div class="fl-tm-frame" data-fl-tm-frame>
+    <div class="fl-tm-thumb" aria-hidden="true">${thumbFor(I, frames, i, mission, choice)}</div>
+    <div>
+      <blockquote class="fl-tm-text" aria-live="polite" data-fl-time-text>
+        “${words.map((w, n) => html`${n ? " " : ""}${w.added ? html`<mark>${w.shown}</mark>` : w.shown}`)}”
+      </blockquote>
+      ${
+        i > 0
+          ? html`<p class="fl-tm-diffnote">
+              ${added ? I.T(`${added} new ${added === 1 ? "word" : "words"} since ${FRAME_LABEL[frames[i - 1].id][0].toLowerCase()} (highlighted).`, `${added} ${added === 1 ? "palabra nueva" : "palabras nuevas"} desde ${FRAME_LABEL[frames[i - 1].id][1].toLowerCase()} (resaltadas).`) : I.T("Same words, used again.", "Las mismas palabras, usadas otra vez.")}
+            </p>`
+          : ""
+      }
+    </div>
+  </div>`;
+}
+
 /** Time Machine: slide through the student's own words across the mission. */
-export function timeMachineHTML(I, frames, at = frames.length - 1) {
+export function timeMachineHTML(I, frames, at = frames.length - 1, { mission = null, choice = "" } = {}) {
   if (frames.length < 2) return "";
   const i = Math.max(0, Math.min(at, frames.length - 1));
   const f = frames[i];
@@ -318,7 +588,7 @@ export function timeMachineHTML(I, frames, at = frames.length - 1) {
     <ol class="fl-tm-ticks" aria-hidden="true">
       ${frames.map((fr, n) => html`<li class="${n === i ? "is-on" : ""}">${I.T(...FRAME_LABEL[fr.id])}</li>`)}
     </ol>
-    <blockquote class="fl-tm-text" aria-live="polite" data-fl-time-text>“${f.text}”</blockquote>
+    ${timeMachineFrameHTML(I, frames, i, { mission, choice })}
   </div>`;
 }
 

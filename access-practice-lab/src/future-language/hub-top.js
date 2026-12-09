@@ -1,7 +1,7 @@
 // Future Language Lab: the top of the hub. Option cards only: six lab cards that filter the mission list, then the
 // Language Museum, Art Museum Tour and My Language Passport. Every card is a real button or link; icons are decoration. Progress is text.
 
-import { html, icon, BASE } from "../util.js";
+import { html, icon, raw, BASE } from "../util.js";
 import { ENGINE_LABS } from "./engine-progress.js";
 import { systemMeta } from "./catalog.js";
 
@@ -15,6 +15,37 @@ const LAB_LINES = Object.freeze({
   council: ["Pick a plan and convince others.", "Elige un plan y convence a otros."],
 });
 const LAB_COLOR = Object.freeze(Object.fromEntries(ENGINE_LABS.map((l) => [l.id, l.color])));
+
+// A tiny scene per lab, decorative. Moving parts carry .fl-amb and only run while the card is hovered or focused.
+const VIGNETTES = Object.freeze({
+  worlds: `<rect width="96" height="48" rx="10" fill="#e3f2ee"/><path d="M0 40 q24 -12 48 -4 t48 -2 v14 h-96 z" fill="#2fa36c"/>
+    <path d="M30 36 v-12" stroke="#15324a" stroke-width="2"/><circle cx="30" cy="20" r="7" fill="#2a7f56"/>
+    <g class="fl-amb fl-ca-drift"><ellipse cx="62" cy="12" rx="10" ry="4.5" fill="#fffcf5"/><ellipse cx="70" cy="9" rx="7" ry="4.5" fill="#fffcf5"/></g>`,
+  simulations: `<rect width="96" height="48" rx="10" fill="#e3f2ee"/><path d="M58 44 l2 -30 l2 30 z" fill="#fffcf5" stroke="#15324a" stroke-width="1.5"/>
+    <g transform="translate(60 14)"><g class="fl-amb fl-ca-turn"><path d="M0 0 l2 -12 h-4 z M0 0 l-11 6 l2 3 z M0 0 l10 7 l-2 3 z" fill="#0d7a74"/><circle r="2.5" fill="#f0b443"/></g></g>
+    <path d="M14 42 h22 l-4 -16 h-14 z" fill="#1fa6a2" stroke="#15324a" stroke-width="1.5"/><path d="M20 26 v-8 h10 v8" fill="none" stroke="#15324a" stroke-width="1.5"/>`,
+  encounters: `<rect width="96" height="48" rx="10" fill="#fdf6e0"/>
+    <g class="fl-amb fl-ca-bob"><rect x="10" y="8" width="38" height="18" rx="8" fill="#fffcf5" stroke="#0d7a74" stroke-width="2"/><path d="M18 26 l-4 7 l10 -7" fill="#fffcf5" stroke="#0d7a74" stroke-width="2"/></g>
+    <rect x="46" y="22" width="40" height="18" rx="8" fill="#f0b443" stroke="#15324a" stroke-width="1.5"/>`,
+  voice: `<rect width="96" height="48" rx="10" fill="#fbe3da"/><rect x="42" y="8" width="12" height="22" rx="6" fill="#c85a38"/><path d="M36 24 a12 12 0 0 0 24 0 M48 36 v6" stroke="#15324a" stroke-width="2" fill="none"/>
+    <g class="fl-amb fl-ca-twinkle" fill="#0d7a74"><rect x="14" y="18" width="4" height="12" rx="2"/><rect x="22" y="12" width="4" height="24" rx="2"/><rect x="70" y="14" width="4" height="20" rx="2"/><rect x="78" y="19" width="4" height="10" rx="2"/></g>`,
+  director: `<rect width="96" height="48" rx="10" fill="#e3f2ee"/>
+    ${[10, 38, 66].map((x, i) => `<rect x="${x}" y="12" width="22" height="24" rx="3" fill="#fffcf5" stroke="#15324a" stroke-width="1.5"/><circle cx="${x + 8}" cy="20" r="3" fill="${["#f0b443", "#0d7a74", "#c85a38"][i]}"/>`).join("")}
+    <g class="fl-amb fl-ca-twinkle"><path d="M84 8 l2 4 l4 1 l-4 2 l-1 4 l-2 -3 l-4 0 l3 -3 z" fill="#f0b443"/></g>`,
+  council: `<rect width="96" height="48" rx="10" fill="#e3f2ee"/><path d="M48 10 v28" stroke="#15324a" stroke-width="2.5"/><path d="M36 42 h24" stroke="#15324a" stroke-width="3"/>
+    <g class="fl-amb fl-ca-bob"><path d="M24 14 h48" stroke="#15324a" stroke-width="2.5"/><path d="M24 14 l-8 14 h16 z" fill="#0d7a74"/><path d="M72 14 l-8 14 h16 z" fill="#f0b443"/></g>`,
+});
+
+/** A circular progress ring (finished / total) drawn around the lab icon. Decorative: the count is text. */
+function ringSVG(p, color) {
+  const r = 28;
+  const c = 2 * Math.PI * r;
+  const frac = p.total ? Math.max(0, Math.min(1, p.done / p.total)) : 0;
+  return `<svg class="fl-ring" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    <circle cx="32" cy="32" r="${r}" fill="none" stroke="#e3e8ec" stroke-width="5"/>
+    <circle cx="32" cy="32" r="${r}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(c * frac).toFixed(1)} ${c.toFixed(1)}" ${frac ? "" : 'opacity="0"'}/>
+  </svg>`;
+}
 
 /**
  * Option cards. `progress` comes from labProgress(); `focus` is the chosen lab id or "all"; `picker` is the grade-band
@@ -46,7 +77,10 @@ export function labCardsHTML(I, progress, focus, picker) {
         const line = LAB_LINES[p.id];
         return html`<li>
           <button type="button" class="fl-lab-card fl-lab--${p.id}${on ? " is-on" : ""}" style="--lab:${LAB_COLOR[p.id]}" aria-pressed="${on ? "true" : "false"}" data-fl-filter="${on ? "all" : p.id}">
-            <span class="fl-lab-ico" aria-hidden="true">${icon(sys.icon)}</span>
+            <span class="fl-lab-top" aria-hidden="true">
+              <span class="fl-lab-ring">${raw(ringSVG(p, LAB_COLOR[p.id]))}<span class="fl-lab-ico">${icon(sys.icon)}</span></span>
+              <svg class="fl-lab-vignette" viewBox="0 0 96 48" aria-hidden="true" focusable="false">${raw(VIGNETTES[p.id] || "")}</svg>
+            </span>
             <span class="fl-lab-name">${I.T(sys.en, sys.es)}</span>
             <span class="fl-lab-line">${I.T(line[0], line[1])}</span>
             <span class="fl-lab-count">${I.T(`${p.done} of ${p.total} finished`, `${p.done} de ${p.total} terminadas`)}</span>

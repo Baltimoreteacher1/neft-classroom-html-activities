@@ -20,6 +20,9 @@ function worldLinesFor(mission, evalRes, I, extra) {
   }
   const fx = (evalRes?.actions?.triggeredActions || []).filter((a) => a.worldEffect).map((a) => I.S(a.worldEffect.en, a.worldEffect.es));
   if (fx.length) return fx;
+  // A tested idea with no per-action effect line still changed the world; say so instead of "nothing yet".
+  if (evalRes?.worldState === "resolved") return [I.S("Your words changed the world. Look at the picture.", "Tus palabras cambiaron el mundo. Mira la imagen.")];
+  if (evalRes?.worldState === "partial") return [I.S("Part of the world changed. One more idea will finish it.", "Una parte del mundo cambió. Una idea más lo terminará.")];
   return [I.S("Nothing has changed yet. Write your idea, then press Test.", "Todavía nada cambió. Escribe tu idea y presiona Probar.")];
 }
 
@@ -52,16 +55,23 @@ function partnerFor(mission, evalRes, I) {
   };
 }
 
-/** True when this mission has art that changes (so it needs the text twin). */
+/** True when this card is the mission's text twin. Voice and council stages carry their own (constellation list, stakeholder cards). */
 export function hasLiveArt(mission) {
-  return mission.system !== "voice" && mission.system !== "council";
+  // A world-simulation mission (mission.interaction) draws the sim world in any system, so it always needs this card.
+  return Boolean(mission.interaction) || (mission.system !== "voice" && mission.system !== "council");
 }
 
 /** The plain sentence read out after the art changes (used for announce()). */
 export function liveAnnouncement(mission, evalRes, I, extra = {}) {
   const lines = worldLinesFor(mission, evalRes, I, extra).filter(Boolean);
   const partner = partnerFor(mission, evalRes, I);
-  return [...lines, partner ? (partner.plain.startsWith(partner.name) ? partner.plain : `${partner.name}: ${partner.plain}`) : ""].filter(Boolean).join(". ");
+  const said = partner ? (partner.plain.startsWith(partner.name) ? partner.plain : `${partner.name}: ${partner.plain}`) : "";
+  // Join as sentences without doubling the end mark ("Test.." / "responded!.").
+  return [...lines, said]
+    .filter(Boolean)
+    .map((t) => String(t).trim())
+    .map((t) => (/[.!?]$/.test(t) ? t : `${t}.`))
+    .join(" ");
 }
 
 /**

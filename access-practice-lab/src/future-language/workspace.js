@@ -86,3 +86,28 @@ export function workspaceHTML(mission, { I, supportTier = 2, activeVocab = "", b
     </details>
   </aside>`;
 }
+
+/**
+ * Word-to-World hint: hovering or focusing a vocabulary pill lights the part of the stage that word would power
+ * (elements carrying data-fl-zone="<conceptId>"), using the same matcher the engine scores with. Purely visual:
+ * the pill's own text and the goal list already say what the word does. Binds once at document level.
+ * `zoneIdsFor(word)` returns the concept ids a word triggers for the open mission.
+ */
+export function bindVocabZoneHover(zoneIdsFor) {
+  if (typeof document === "undefined" || bindVocabZoneHover.bound) return;
+  bindVocabZoneHover.bound = true;
+  const light = (ids) => {
+    for (const z of document.querySelectorAll(".fl-mission-main [data-fl-zone]")) z.classList.toggle("is-blueprint", ids.includes(z.dataset.flZone));
+  };
+  const on = (e) => {
+    const pill = e.target.closest?.("[data-fl-vocab]");
+    if (pill) light(zoneIdsFor(pill.dataset.flVocab) || []);
+  };
+  const off = (e) => {
+    if (e.target.closest?.("[data-fl-vocab]")) light([]);
+  };
+  document.addEventListener("pointerover", on);
+  document.addEventListener("focusin", on);
+  document.addEventListener("pointerout", off);
+  document.addEventListener("focusout", off);
+}

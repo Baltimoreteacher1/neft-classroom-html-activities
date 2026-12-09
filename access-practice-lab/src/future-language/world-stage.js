@@ -74,14 +74,16 @@ export function worldStatusText(mission, sim, I) {
   }
   const mine = sim.support?.length || 0;
   const open = (sim.competing?.length || 0) - (sim.answered?.length || 0);
+  const cardsEn = mine === 1 ? "1 card" : `${mine} cards`;
+  const cardsEs = mine === 1 ? "1 tarjeta" : `${mine} tarjetas`;
   if (sim.outcome === "success")
     return I.S(
-      `Balance tips your way: ${mine} cards, competing evidence answered`,
-      `La balanza se inclina a tu favor: ${mine} tarjetas, evidencia contraria respondida`,
+      `Balance tips your way: ${cardsEn}, competing evidence answered`,
+      `La balanza se inclina a tu favor: ${cardsEs}, evidencia contraria respondida`,
     );
   return I.S(
-    `Your side: ${mine} cards · Unanswered competing cards: ${Math.max(0, open)}`,
-    `Tu lado: ${mine} tarjetas · Tarjetas contrarias sin responder: ${Math.max(0, open)}`,
+    `Your side: ${cardsEn} · Unanswered competing cards: ${Math.max(0, open)}`,
+    `Tu lado: ${cardsEs} · Tarjetas contrarias sin responder: ${Math.max(0, open)}`,
   );
 }
 

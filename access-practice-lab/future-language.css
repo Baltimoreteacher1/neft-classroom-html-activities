@@ -3296,3 +3296,131 @@ a.fl-lab-card {
 .fl-exhibits {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 }
+
+/* ── 10x upgrade: coordinator layer (sound toggle, scan sweep, meter deltas, calm composing) ───────────────── */
+.fl-eyebrow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.fl-sfx-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--fl-border, #d9e4e2);
+  background: #fffcf5;
+  color: #15324a;
+  font: 700 0.95rem/1.2 "Atkinson Hyperlegible", system-ui, sans-serif;
+  cursor: pointer;
+}
+.fl-sfx-toggle[aria-pressed="true"] {
+  background: #e3f2ee;
+  border-color: #0d7a74;
+  color: #0b5e59;
+}
+.fl-sfx-toggle:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+.fl-sfx-toggle:focus-visible {
+  outline: 3px solid #0d7a74;
+  outline-offset: 2px;
+}
+.fl-sfx-toggle .ico {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+/* Beat 1 of choreographEval(): a soft teal light passes once across the response box. */
+.fl-response-box {
+  position: relative;
+  overflow: hidden;
+}
+.fl-response-box.is-scanning::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgb(31 166 162 / 0.14) 45%, rgb(253 225 140 / 0.18) 52%, transparent 60%);
+  animation: fl-scan-sweep 300ms ease-out 1 both;
+}
+@keyframes fl-scan-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.fl-meter-bar {
+  position: relative;
+}
+/* The change pill takes its own column after the value, so it never covers a number or the row above. */
+.fl-meter-bar:has(.fl-meter-delta) {
+  grid-template-columns: 5.5rem 1fr 2.8rem auto;
+}
+.fl-meter-delta {
+  white-space: nowrap;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: #e3f2ee;
+  color: #0b5e59;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.fl-meter-delta.is-down {
+  background: #faf6ee;
+  color: #15324a;
+}
+/* Ambient stage life pauses while the student writes, taps tiles, dictates or records. */
+.fl-page.is-composing .fl-amb,
+.fl-page.is-composing .fl-amb * {
+  animation-play-state: paused !important; /* !important (documented): beats any per-scene ambient rule */
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-page .fl-amb,
+  .fl-page .fl-amb *,
+  .fl-response-box.is-scanning::after {
+    animation: none !important; /* !important (documented): calm mode must stop every ambient loop */
+    transition: none !important;
+  }
+  .fl-fx-layer,
+  [data-fl-fx-host] {
+    display: none;
+  }
+}
+html[data-a11y-motion="reduce"] .fl-page .fl-amb,
+html[data-a11y-motion="reduce"] .fl-page .fl-amb *,
+html[data-a11y-motion="reduce"] .fl-response-box.is-scanning::after {
+  animation: none !important; /* !important (documented): the site Comfort setting must stop every ambient loop */
+  transition: none !important;
+}
+html[data-a11y-motion="reduce"] .fl-fx-layer,
+html[data-a11y-motion="reduce"] [data-fl-fx-host] {
+  display: none;
+}
+/* Phones: the next-goal sentence gets its own line under the ring and count, and the two answer modes sit side by
+   side as equal halves instead of a pill that wraps into a lopsided blob. */
+@media (max-width: 560px) {
+  .fl-goals-head {
+    flex-wrap: wrap;
+  }
+  .fl-goal-next {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .fl-mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-radius: 1rem;
+  }
+  .fl-mode-switch .fl-mode-btn {
+    justify-content: center;
+    text-align: center;
+  }
+}

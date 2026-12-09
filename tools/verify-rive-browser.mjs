@@ -458,6 +458,9 @@ async function main() {
           { timeout: 5000 },
         )
         .catch(() => {});
+      // Choosing a lab scrolls to its missions, and rive-stage mounts a host only once it is in view ("waiting"
+      // until then), so bring the engine back into view before asking whether its canvas is live.
+      await page.locator("[data-fl-engine]").scrollIntoViewIfNeeded();
       await page
         .waitForFunction(
           () => document.querySelector("[data-fl-engine]")?.dataset.rive === "on",

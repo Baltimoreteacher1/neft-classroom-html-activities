@@ -310,6 +310,11 @@ const COVERAGE = [
     /^tools\/verify-fl-worlds-browser\.mjs$/,
     ["verify:fl-worlds-browser", "validate:js-syntax", "check"],
   ],
+  // FUTURE LANGUAGE 10x STAGES: every lab, engine, hub and Passport atlas at 390/1366/1440, calm mode, rive=off, axe
+  [
+    /^tools\/verify-fl-award-browser\.mjs$/,
+    ["verify:fl-award-browser", "validate:js-syntax", "check"],
+  ],
   // EXPRESSION LENS on the expressions Practice Studios (assets/studio/expression-lens*): the model, the widget and its
   // Chromium journey. The studio rules still run their own checks for the same paths.
   [
