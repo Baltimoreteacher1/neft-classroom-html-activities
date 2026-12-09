@@ -39,6 +39,7 @@ import { norm, queryWords, search } from "../lang/site-search.js";
 import { loadSearch } from "../search-data.js";
 import { BASE, announce, bandLabel, html, icon, storage, toHtml } from "../util.js";
 import { bandLabelEs } from "../bands.js";
+import { isLanguagePage } from "../brand.js";
 
 const PAGE = 20;
 let data = null;
@@ -287,6 +288,8 @@ function emptyHTML(I, band) {
 
 // A query that names mathematics also offers the Grade 6 math resources on EduWonderLab (a link, nothing shared).
 function mathBridgeHTML(I) {
+  // thelanguagepage.com does not send visitors to eduwonderlab.com (decision lp-separate-from-eduwonderlab).
+  if (isLanguagePage()) return "";
   const m = mathBridge(state.q);
   if (!m) return "";
   return html`<p class="panel fx-math-bridge">

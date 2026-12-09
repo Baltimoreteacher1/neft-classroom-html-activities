@@ -9,3 +9,26 @@
 .lm-grade-picks{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}.lm-grade-picks .btn{flex:1 1 140px}.lm-machine-button{margin:12px 12px 12px 0!important}
 .lm-scene-image{position:relative}.lm-specimen-buttons{position:absolute;inset:0}.lm-specimen-button{position:absolute;left:var(--spot-x);top:var(--spot-y);transform:translate(-50%,-50%);display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;border:3px solid #f7f4ec;border-radius:50%;background:#17324d;color:#f7f4ec;box-shadow:0 0 0 2px #17324d;font-size:27px!important;font-weight:700;line-height:1;cursor:pointer}.lm-specimen-button[aria-pressed=true]{background:#f2c15b;color:#17324d;border-color:#17324d}.lm-specimen-note{font-size:16px;background:#20465b;padding:18px 28px;line-height:1.55;min-height:64px;color:#f7f4ec}.lm-specimen-note strong{font-size:23px;color:#f2c15b}.lm-specimen-note p{margin:8px 0 14px}.lm-specimen-note .lm-audio{min-height:44px}.lm-specimen-note .bi-es{color:#d6ece0}@media(max-width:760px){.lm-scene{display:block}.lm-scene-image{width:100%}.lm-scene-image img{height:auto;max-height:none;object-fit:contain}.lm-specimen-note{padding:18px 20px}.lm-scene-label{padding:20px}.lm-scene-label .lm-location{display:none}.lm-talk{padding:0 20px 20px}}
 .lm-daily-invitation{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:28px 32px;border:1px solid #97b5b1;border-radius:16px;background:#edf5f1;margin:32px 0}.lm-daily-invitation h2{font-size:28px;margin:0 0 12px}.lm-daily-invitation p{font-size:18px;margin:0;max-width:55ch}.lm-daily-invitation>.btn{flex-shrink:0;max-width:100%}@media(max-width:760px){.lm-daily-invitation{display:block;padding:24px}.lm-daily-invitation>.btn{margin-top:20px}}
+/* Doors, parallax, living details, collected shelf. Transform and opacity only; all motion is opt-in. */
+.lm-doors{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:24px 0}
+.lm-door{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;text-decoration:none;color:var(--lm-navy);padding:10px 6px;border-radius:14px;border:2px solid transparent;min-height:44px}
+.lm-door-frame{display:block;width:56px;height:76px;background:var(--lm-navy);border-radius:28px 28px 4px 4px;padding:5px;perspective:240px}
+.lm-door-leaf{display:block;width:100%;height:100%;background:var(--lm-gold);border-radius:23px 23px 2px 2px;transform-origin:left center}
+.lm-door strong{font-size:16px;overflow-wrap:anywhere}.lm-door-peek{font-size:14px;line-height:1.3;opacity:.85;max-width:16ch}
+.lm-door:hover,.lm-door:focus-visible{border-color:var(--lm-teal);background:#edf5f1}
+.lm-door:focus-visible{outline:3px solid #bd7322;outline-offset:3px}
+.lm-hero-art{overflow:hidden}.lm-hero-art img{transform-origin:center}
+.lm-twinkle{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--lm-gold);opacity:.85}
+.lm-twinkle-1{left:22%;top:34%}.lm-twinkle-2{left:61%;top:48%}.lm-twinkle-3{left:78%;top:26%}
+.lm-shelf{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:16px 0}
+.lm-shelf-item{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--lm-gold);color:var(--lm-navy);font-weight:800;box-shadow:0 3px 0 #bd8930}
+.lm-shelf-listening{background:#b6e9df;box-shadow:0 3px 0 #247b83}.lm-shelf-words{background:#fff;border:2px solid var(--lm-navy);box-shadow:none}
+.lm-museum .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+.lm-hero-art img{transition:transform .25s ease-out}
+.lm-door-leaf{transition:transform .35s ease}
+.lm-door:hover .lm-door-leaf,.lm-door:focus-visible .lm-door-leaf{transform:rotateY(-38deg)}
+.lm-hero-art.is-live .lm-twinkle{animation:lm-blink 2.6s ease-in-out infinite}
+.lm-twinkle-2{animation-delay:.9s!important}.lm-twinkle-3{animation-delay:1.7s!important}
+@keyframes lm-blink{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}}
+@media(max-width:760px){.lm-doors{grid-template-columns:repeat(2,minmax(0,1fr))}.lm-door-peek{max-width:none}}

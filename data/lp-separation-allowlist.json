@@ -1,0 +1,135 @@
+{
+  "$comment": "Strings in thelanguagepage.com code that may name EduWonderLab or eduwonderlab.com, each with the reason it never reaches a visitor there. Read by tools/validate-lp-separation.mjs (decision lp-separate-from-eduwonderlab). A finding with no entry fails the gate; an entry that matches nothing fails too, so this list cannot go stale. Reasons must be at least 40 characters.",
+  "entries": [
+    {
+      "file": "access-practice-lab/src/brand.js",
+      "match": "EduWonderLab",
+      "reason": "maker() returns this only off thelanguagepage.com; on this host it returns The Language Page."
+    },
+    {
+      "file": "access-practice-lab/src/acc/copy.js",
+      "match": "by EduWonderLab",
+      "reason": "brandSub: acc/shell.js leaves it out when isLanguagePage() is true."
+    },
+    {
+      "file": "access-practice-lab/src/acc/copy.js",
+      "match": "de EduWonderLab",
+      "reason": "Spanish brandSub: acc/shell.js leaves it out when isLanguagePage() is true."
+    },
+    {
+      "file": "access-practice-lab/src/acc/copy.js",
+      "match": "is made by EduWonderLab",
+      "reason": "Disclaimer: acc/shell.js and nav.js replace EduWonderLab with maker() before it is shown."
+    },
+    {
+      "file": "access-practice-lab/src/acc/copy.js",
+      "match": "es de EduWonderLab",
+      "reason": "Spanish disclaimer: acc/shell.js and nav.js replace EduWonderLab with maker() before it is shown."
+    },
+    {
+      "file": "access-practice-lab/src/acc/shell.js",
+      "match": "EduWonderLab",
+      "reason": "The search argument of replaceAll(\"EduWonderLab\", maker()): the text being removed, not shown."
+    },
+    {
+      "file": "access-practice-lab/src/nav.js",
+      "match": "to grade 8, by EduWonderLab",
+      "reason": "The eduwonderlab.com branch of an isLanguagePage() ternary; this host gets the sentence without it."
+    },
+    {
+      "file": "access-practice-lab/src/nav.js",
+      "match": "grado, por EduWonderLab",
+      "reason": "Spanish eduwonderlab.com branch of an isLanguagePage() ternary; this host gets the sentence without it."
+    },
+    {
+      "file": "access-practice-lab/src/nav.js",
+      "match": "EduWonderLab",
+      "reason": "The search argument of replaceAll(\"EduWonderLab\", maker()) on the footer disclaimer: removed, not shown."
+    },
+    {
+      "file": "access-practice-lab/src/views/reality.js",
+      "match": "EduWonderLab Language Reality",
+      "reason": "The eduwonderlab.com branch of an isLanguagePage() ternary; this host shows Language Reality."
+    },
+    {
+      "file": "access-practice-lab/src/views/reality.js",
+      "match": "Realidad Lingüística EduWonderLab",
+      "reason": "Spanish eduwonderlab.com branch of an isLanguagePage() ternary; this host shows Realidad lingüística."
+    },
+    {
+      "file": "access-practice-lab/src/views/search.js",
+      "match": "on EduWonderLab",
+      "reason": "Math-bridge link label; mathBridgeHTML returns nothing when isLanguagePage() is true."
+    },
+    {
+      "file": "access-practice-lab/src/views/search.js",
+      "match": "en EduWonderLab",
+      "reason": "Spanish math-bridge link label; mathBridgeHTML returns nothing when isLanguagePage() is true."
+    },
+    {
+      "file": "access-practice-lab/src/finder/math-bridge.js",
+      "match": "https://eduwonderlab.com/curriculum/find/",
+      "reason": "Target of the math bridge, which views/search.js never renders on thelanguagepage.com."
+    },
+    {
+      "file": "access-practice-lab/src/mls/export/raster.js",
+      "match": "https://eduwonderlab.com/access-practice-lab/math-literacy",
+      "reason": "The eduwonderlab.com branch of MLS_ORIGIN; exports made on this host print the thelanguagepage.com address."
+    },
+    {
+      "file": "access-practice-lab/src/sitemap.js",
+      "match": "walk-through on EduWonderLab",
+      "reason": "Teacher Expedition is marked external; DESTINATIONS drops external entries when isLanguagePage() is true."
+    },
+    {
+      "file": "access-practice-lab/src/sitemap.js",
+      "match": "formación docente en EduWonderLab",
+      "reason": "Spanish text of the external Teacher Expedition entry, which DESTINATIONS drops on this host."
+    },
+    {
+      "file": "access-practice-lab/src/views/explore.js",
+      "match": "(EduWonderLab)",
+      "reason": "Label for external destinations, which DESTINATIONS never contains on thelanguagepage.com."
+    },
+    {
+      "file": "access-practice-lab/src/transfer.js",
+      "match": "eduwonderlab.com",
+      "reason": "Move my progress: the transfer that brings saved work over from eduwonderlab.com needs that origin."
+    },
+    {
+      "file": "access-practice-lab/src/transfer.js",
+      "match": "https://eduwonderlab.com",
+      "reason": "Move my progress: the postMessage origin check for the transfer from eduwonderlab.com."
+    },
+    {
+      "file": "access-practice-lab/src/scaffold/ai/adapter.js",
+      "match": "eduwonderlab.com",
+      "reason": "Host allow-list deciding where the AI scaffold may run; never displayed."
+    },
+    {
+      "file": "access-practice-lab/src/scaffold/ai/adapter.js",
+      "match": "www.eduwonderlab.com",
+      "reason": "Host allow-list deciding where the AI scaffold may run; never displayed."
+    },
+    {
+      "file": "access-practice-lab/src/lang/checkin-calendar.js",
+      "match": "@eduwonderlab.com",
+      "reason": "Calendar file UID: a machine identifier inside the .ics download that calendar apps do not show."
+    },
+    {
+      "file": "access-practice-lab/src/lang/checkin-calendar.js",
+      "match": "PRODID:-//EduWonderLab",
+      "reason": "Calendar file PRODID: a machine identifier inside the .ics download that calendar apps do not show."
+    },
+    {
+      "file": "access-practice-lab/src/views/privacy.js",
+      "match": "eduwonderlab.com/about/data-map/",
+      "reason": "Plain-text pointer to the site's data map of outside services, kept on purpose until this site has its own."
+    },
+    {
+      "file": "shared/save-resume/save-resume-engine.js",
+      "match": "EduWonderLab Curriculum Games Achievement",
+      "reason": "Certificate line for eduwonderlab.com only; on thelanguagepage.com the same ternary prints The Language Page Achievement."
+    }
+  ]
+}

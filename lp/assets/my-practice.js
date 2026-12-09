@@ -8,8 +8,8 @@ const dateText = (ms) => new Date(ms).toLocaleDateString(uiLang(), { year: "nume
 
 function rows() {
   return index
-    .map((s) => ({ s, done: store.get(`done:${s.id}`), pos: store.get(`pos:${s.id}`) }))
-    .filter((r) => r.done || (r.pos != null && Number(r.pos) > 0));
+    .map((s) => ({ s, done: store.get(`done:${s.id}`), pos: store.get(`pos:${s.id}`), wl: store.get(`wl:${s.id}`) }))
+    .filter((r) => r.done || (r.pos != null && Number(r.pos) > 0) || (r.wl && Object.keys(r.wl).length));
 }
 
 function render() {
@@ -32,12 +32,15 @@ function render() {
     if (!groups.has(r.s.cl)) groups.set(r.s.cl, []);
     groups.get(r.s.cl).push(r);
   }
-  const head = `<tr><th scope="col">${escapeHtml(tr("mine.colSet", "Practice set"))}</th><th scope="col">${escapeHtml(tr("mine.colResult", "Result"))}</th><th scope="col">${escapeHtml(tr("mine.colDate", "Finished"))}</th></tr>`;
+  const head = `<tr><th scope="col">${escapeHtml(tr("mine.colSet", "Practice set"))}</th><th scope="col">${escapeHtml(tr("mine.colResult", "Result"))}</th><th scope="col">${escapeHtml(tr("mine.colDate", "Finished"))}</th><th scope="col">${escapeHtml(tr("wl.title", "Word Lab"))}</th></tr>`;
   $("[data-mine-list]").innerHTML = [...groups.entries()]
     .map(([label, list]) => {
       list.sort((a, b) => (b.done?.at || 0) - (a.done?.at || 0));
       const body = list
-        .map(({ s, done, pos }) => {
+        .map(({ s, done, pos, wl }) => {
+          // Word Lab: up to 3 games (Match it, Fill the gap, Build it); stars count the ones finished on this device
+          const stars = Object.values(wl || {}).filter(Boolean).length;
+          const wlCell = `<td><span aria-hidden="true">${"★".repeat(stars)}${"☆".repeat(Math.max(0, 3 - stars))}</span><span class="visually-hidden">${stars} / 3</span></td>`;
           const result = done
             ? done.total
               ? fmt("playlist.firstTry", "{right} of {total} right on the first try", done)
@@ -46,7 +49,7 @@ function render() {
                 n: Math.min(Number(pos) + 1, s.n),
                 total: s.n,
               });
-          return `<tr><th scope="row"><a href="${escapeHtml(s.u)}">${escapeHtml(s.t)}</a><br><span class="muted">${escapeHtml(s.dl)} · ${s.m} min</span></th><td>${escapeHtml(result)}</td><td>${done ? escapeHtml(dateText(done.at)) : escapeHtml(tr("mine.started", "Started, not finished"))}</td></tr>`;
+          return `<tr><th scope="row"><a href="${escapeHtml(s.u)}">${escapeHtml(s.t)}</a><br><span class="muted">${escapeHtml(s.dl)} · ${s.m} min</span></th><td>${escapeHtml(result)}</td><td>${done ? escapeHtml(dateText(done.at)) : escapeHtml(tr("mine.started", "Started, not finished"))}</td>${wlCell}</tr>`;
         })
         .join("");
       return `<section class="section"><h2 class="h3">${escapeHtml(label)}</h2><div class="table-wrap"><table class="mine-table"><thead>${head}</thead><tbody>${body}</tbody></table></div></section>`;

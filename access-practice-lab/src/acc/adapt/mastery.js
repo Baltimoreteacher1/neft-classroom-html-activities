@@ -1,6 +1,7 @@
 // Adaptive practice, conservative by design. The lab never labels a learner with a level. It looks at independent first-try
 // work on DIFFERENT items across DIFFERENT days, and proposes one next practice step. Everything here is a suggestion a teacher
 // can override, and the thresholds are teacher-configurable. Supported success never counts as mastery.
+import { maker } from "../../brand.js";
 export const DEFAULT_THRESHOLDS = Object.freeze({ minItems: 3, minDays: 2, strongPct: 80, lowPct: 50 });
 export const THRESHOLD_KEY = "adapt.thresholds";
 
@@ -94,5 +95,5 @@ export function assembleSet(sets, picks, { id = "custom", title = "Custom practi
   }
   if (!items.length) return null;
   const grades = new Set(picks.map((p) => byId.get(p.setId)?.grade).filter(Boolean));
-  return { id, title, grade: grades.size === 1 ? [...grades][0] : "3-5", domain: "Mixed", minutes: minutes || Math.max(10, items.length * 3), description: "A custom practice set assembled from the item bank.", bank: { version: 1, provenance: { source: "original", author: "EduWonderLab, AI-assisted draft", created: new Date().toISOString().slice(0, 10) }, reviewStatus: "automated-checks-only", custom: true }, stimuli, items };
+  return { id, title, grade: grades.size === 1 ? [...grades][0] : "3-5", domain: "Mixed", minutes: minutes || Math.max(10, items.length * 3), description: "A custom practice set assembled from the item bank.", bank: { version: 1, provenance: { source: "original", author: `${maker()}, AI-assisted draft`, created: new Date().toISOString().slice(0, 10) }, reviewStatus: "automated-checks-only", custom: true }, stimuli, items };
 }

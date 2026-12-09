@@ -9,6 +9,7 @@ import { castOf, strategyFor } from "./listen-cast.mjs";
 import { renderScene } from "./scenes.mjs";
 import { splitSentences } from "./sentences.mjs";
 import { CLUSTERS, DOMAINS, ELD, esc, html, PL_LABEL, raw, words } from "./util.mjs";
+import { buildWordLab, seededShuffle } from "./wordlab.mjs";
 
 // docs/fluency-lab-crosswalk.json: the Math Fluency Lab has no "cluster" of its own on this site, so these
 // practice pages point to it by matching grade band instead.
@@ -98,6 +99,7 @@ ${sectionHead({ id: "skills", eyebrow: { t: "Step 2", k: "at.step2" }, title: { 
 <li><a class="at-shelf-row" href="/tools/playlist-maker/"><span><strong data-i18n="at.practice.playlist">Teachers: make a playlist</strong><span data-i18n="at.practice.playlistText">Choose sets in the order you want and share one link or QR code. No student accounts.</span></span><span aria-hidden="true">→</span></a></li>
 </ul>
 </section>
+<section class="section note"><p><strong data-i18n="wl.shelfTitle">New: Word Lab on every set</strong> <span data-i18n="wl.shelfText">Each set ends with three quick word games made from its own words: Match it, Fill the gap and Build it. Stars are saved on this device.</span></p></section>
 <section class="section note"><p><strong>More practice:</strong> the full <a href="/access-practice-lab/">ACCESS Practice Lab</a> has hundreds more activities, practice tests and a 12-week Road to ACCESS plan.</p></section>
 <section class="section note"><p><strong>Math practice:</strong> the <a href="/math/fluency-lab/">Math Fluency Lab</a> has K-8 math practice — see the idea, try it with a model, then practice one problem at a time with help that explains. Choose a grade band below or in the Lab itself.</p></section>
 ${onPageDisclaimer()}
@@ -217,6 +219,43 @@ ${set.items.map((it, i) => {
   return html`<tr><td>${i + 1}</td><td>${PL_LABEL[it.pl]}<br>${it.eld}<br>${it.klu}</td><td><strong>${LETTERS[right]}.</strong> ${it.choices[right].text}${it.compute ? html`<br><span class="muted">${it.compute.expr} = ${it.compute.answer}</span>` : ""}</td><td><ul>${it.choices.map((c, j) => (c.correct ? "" : html`<li><strong>${LETTERS[j]}.</strong> ${c.misconception}</li>`))}</ul></td></tr>`;
 })}
 </tbody></table></div></section>`;
+}
+
+/** The Word Lab on paper: same words and sentences as the on-screen games, no script needed. Not for listening sets
+ * (the sentences come from the audio script, so a printed copy would hand students the answers to the listening items). */
+function wordLabSheet(set, pictures) {
+  if (set.domain === "listening") return "";
+  const lab = buildWordLab(set, pictures);
+  if (lab.terms.length < 3) return "";
+  const order = seededShuffle(
+    lab.terms.map((_, i) => i),
+    `${set.id}:print`,
+    false,
+  );
+  const L = (n) => String.fromCharCode(65 + n);
+  const fillKey = lab.fill.map((f, i) => `${i + 1}. ${f.answer}`).join("   ");
+  const sheet = html`<section class="print-only wl-print" data-no-wordpop aria-label="Word Lab">
+<h2>Word Lab</h2>
+<h3>1. Match it: write the letter of the meaning next to each word.</h3>
+<div class="wl-print-match"><ol>${lab.terms.map((t) => html`<li><span class="wl-blank">____</span> ${t.term}</li>`)}</ol>
+<ul class="wl-print-defs">${order.map((ti, n) => html`<li><strong>${L(n)}.</strong> ${lab.terms[ti].def}</li>`)}</ul></div>
+${
+  lab.fill.length
+    ? html`<h3>2. Fill the gap: write the word from the bank.</h3>
+<p class="wl-print-bank"><strong>Word bank:</strong> ${lab.fillBank.join(" · ")}</p>
+<ol>${lab.fill.map((f) => html`<li>${f.before}<span class="wl-blank">__________</span>${f.after}</li>`)}</ol>`
+    : ""
+}
+<h3>${lab.fill.length ? "3" : "2"}. Build it: put the words in order and write the sentence.</h3>
+<ol>${lab.build.map((b) => html`<li><p class="wl-print-tokens">${b.tokens.join(" / ")}</p><p class="write-lines"></p></li>`)}</ol>
+</section>`;
+  const key = html`<section class="teacher-only answer-key wl-key" data-teacher data-no-wordpop hidden>
+<h2>Word Lab answer key</h2>
+<p><strong>Match it:</strong> ${lab.terms.map((t, ti) => `${t.term} = ${L(order.indexOf(ti))}`).join(", ")}</p>
+${lab.fill.length ? html`<p><strong>Fill the gap:</strong> ${fillKey}</p>` : ""}
+<p><strong>Build it:</strong></p><ol>${lab.build.map((b) => html`<li>${b.text}</li>`)}</ol>
+</section>`;
+  return html`${sheet}${key}`;
 }
 
 function modeBar(kind) {
@@ -346,6 +385,7 @@ function writingSet(set) {
 }
 
 export function setPage(set, data) {
+  const labSheet = wordLabSheet(set, data.pictures);
   const body = {
     reading: readingSet,
     listening: listeningSet,
@@ -362,7 +402,9 @@ ${modeBar(set.domain)}
 <div class="practice" data-practice="${set.domain}" data-set="${set.id}">
 ${body}
 ${set.items ? answerKey(set) : ""}
+${labSheet}
 </div>
+<section class="at-section wordlab no-print" id="word-lab" data-wordlab="${set.id}"${set.domain === "listening" ? raw(" data-locked") : ""} aria-label="Word Lab" hidden></section>
 <section class="at-section no-print"><h2 class="atlas-display-md" data-i18n="practice.more">More practice</h2><div class="at-ledger at-ledger--pair">${siblings.map((s) => setCard(s))}</div></section>
 ${onPageDisclaimer()}
 </div>`;

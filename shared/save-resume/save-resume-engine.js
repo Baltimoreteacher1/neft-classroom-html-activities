@@ -934,7 +934,12 @@
         '<rect x="20" y="20" width="760" height="560" rx="16" fill="#f8fafc" stroke="#15487f" stroke-width="8"/>' +
         '<rect x="35" y="35" width="730" height="530" rx="12" fill="none" stroke="#256b5b" stroke-width="2" stroke-dasharray="8 4"/>' +
         '<text x="400" y="110" font-size="32" font-weight="900" fill="#15487f" text-anchor="middle">OFFICIAL PROOF OF MASTERY</text>' +
-        '<text x="400" y="145" font-size="16" font-weight="700" fill="#56627a" text-anchor="middle">EduWonderLab Curriculum Games Achievement</text>' +
+        '<text x="400" y="145" font-size="16" font-weight="700" fill="#56627a" text-anchor="middle">' +
+        // thelanguagepage.com names itself (decision lp-separate-from-eduwonderlab).
+        (/(^|\.)thelanguagepage\.com$/.test(location.hostname)
+          ? "The Language Page Achievement"
+          : "EduWonderLab Curriculum Games Achievement") +
+        "</text>" +
         '<text x="400" y="230" font-size="20" fill="#14223a" text-anchor="middle">This certifies that</text>' +
         '<text x="400" y="280" font-size="36" font-weight="900" fill="#205fa6" text-anchor="middle">' +
         name +

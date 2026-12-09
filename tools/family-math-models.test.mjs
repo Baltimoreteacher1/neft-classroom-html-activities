@@ -28,6 +28,17 @@ const MAX_BYTES = 8192;
 // Numbers that MUST appear in the computed text alternative, per sample (the numbers the sample passes in).
 const MUST_MENTION = {
   kcf: ["3/4", "6/1", "1/6", "1/8", "Keep", "Flip"],
+  gcf: [
+    "24",
+    "36",
+    "1, 2, 3, 4, 6, 8, 12, 24",
+    "1, 2, 3, 4, 6, 9, 12, 18, 36",
+    "1, 2, 3, 4, 6, 12",
+    "2 × 2 × 2 × 3",
+    "2 × 2 × 3 × 3",
+    "2 × 2 × 3 = 12",
+    "GCF",
+  ],
   "kcf-mixed": ["3/2", "3/4", "4/3", "Keep", "Flip"],
   "tape-45": ["10", "6", "$42", "$7", "100%"],
   "tape-part": ["5", "2", "$50", "$10"],

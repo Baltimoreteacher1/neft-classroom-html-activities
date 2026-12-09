@@ -220,6 +220,21 @@ if ($("#lp-words"))
     import("./words.js").then((m) => m.start()).catch(() => {}),
   );
 
+/* ---------- home hero light follows the hour (dawn, day, golden, dusk, night); palette tints only ---------- */
+{
+  const hero = $(".at-hero.has-scene");
+  if (hero && location.pathname === "/") {
+    const h = new Date().getHours();
+    hero.dataset.daypart = h < 5 ? "night" : h < 8 ? "dawn" : h < 16 ? "day" : h < 18 ? "golden" : h < 21 ? "dusk" : "night";
+  }
+}
+
+/* ---------- home "Try it now": loaded only where the card exists ---------- */
+if ($("#tryit"))
+  (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(() =>
+    import("./tryit.js").then((m) => m.start()).catch(() => {}),
+  );
+
 /* ---------- offline: cache the front layer after the first visit ---------- */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("/lp/sw.js", { scope: "/" }).catch(() => {});

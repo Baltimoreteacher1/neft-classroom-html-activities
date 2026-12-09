@@ -68,6 +68,7 @@ import {
 } from "./test-adaptive.js";
 import { highlightBarHTML, micCheckHTML, mountHighlighter, onHighlightClick, onMicClick, unmountLiveTools } from "./test-live-tools.js";
 import { MODES, MODE_TEXT, gradesText, modeBannerHTML, modeOf, modePhrase, modePhraseS, otherMode, rich, testStrategiesHTML } from "./test-modes.js";
+import { maker } from "../brand.js";
 
 export { MODES, modeOf };
 
@@ -414,7 +415,7 @@ function supportZoneHTML(f) {
 function scratchHTML() {
   if (!rehearsalPrefs().scratch) return "";
   return html`<label class="field rh-scratch"
-    ><span>${I.T("Scratchpad — EduWonderLab rehearsal setting. Never scored; stays on this device.", "Borrador — ajuste de ensayo de EduWonderLab. Nunca se califica; se queda en este dispositivo.")}</span
+    ><span>${I.T(`Scratchpad — ${maker()} rehearsal setting. Never scored; stays on this device.`, `Borrador — ajuste de ensayo de ${maker()}. Nunca se califica; se queda en este dispositivo.`)}</span
     ><textarea rows="4" data-scratch ${IGN}>${T.rec.scratch || ""}</textarea></label
   >`;
 }

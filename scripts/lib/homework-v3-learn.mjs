@@ -156,6 +156,7 @@ const HANDS_ON_KINDS = new Set([
   "area",
   "grid",
   "kcf",
+  "gcf",
   "balance",
   "order",
   "coord",
