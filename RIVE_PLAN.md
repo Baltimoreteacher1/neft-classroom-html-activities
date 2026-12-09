@@ -20,7 +20,8 @@ duplicate `rive-stage.js` and break the one-runtime rule in `docs/rive/README.md
 | Units 1 and 10 labs | 12 | Left as they were | Skipped at Joel's word |
 | `mstar-practice` | 33 | Assessment forms and answer keys | Skipped: no per-answer feedback by design |
 | `fluency-adventures` | 96 | Compiled Next.js export (`_next/`), no source here | Deferred: edit the source project, not the build |
-| `language-studio`, `wida-access` | 77 | Not reviewed in this pass | Deferred |
+| `language-studio` | 67 | Compiled Next.js export (`_next/`), no source here | Deferred: edit the source project |
+| `wida-access` | 10 | Does not load `game-fx.js`, so the toast mark does not reach it | Deferred: needs its own host and a named page event |
 | Streak, combo and timer visuals | n/a | game-fx combo HUD | Skipped: streak and timer pressure rules |
 
 ## Build list
@@ -29,3 +30,7 @@ duplicate `rive-stage.js` and break the one-runtime rule in `docs/rive/README.md
 - [x] `assets/game-fx-rive.js`: lazy ES module, called from `showCoachToast`; reduced motion, `?rive=off` and load failure keep the emoji.
 - [x] Contract, manifest, ledger entry, CLAUDE.md Rive section.
 - [ ] Deferred rows above.
+
+## Verified on production (2026-12-09)
+
+Live on eduwonderlab.com/math-lab-missions/mission-1: Rive draws in the toast; `?rive=off` and a blocked `answer-cue.riv` both keep the emoji with no canvas; no horizontal overflow at 390px. Not run: Safari, a real device.
