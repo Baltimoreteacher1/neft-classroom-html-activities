@@ -1,0 +1,496 @@
+/* Future Language Lab — Living Language Worlds + Language-Powered Simulations
+   (src/future-language/worlds-*.js, sim-*.js). Every picture is complete without motion: ambient loops (.fl-amb)
+   are slow and subtle, entrances (.fl-grow) play once, slider changes tween. All of it stops under calm motion
+   (the OS setting or html[data-a11y-motion="reduce"]) and ambient loops pause while the student composes. */
+
+/* ── World stage ─────────────────────────────────────────────────────────── */
+.fl-world-frame {
+  position: relative;
+}
+.fl-world-spot,
+.fl-pins {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.fl-world-spot {
+  overflow: visible;
+}
+.fl-spot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.fl-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  pointer-events: auto;
+  font: inherit;
+}
+.fl-pin-dot {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fffcf5;
+  border: 3px solid #0d7a74;
+  box-shadow: 0 2px 6px rgba(21, 50, 74, 0.35);
+  display: grid;
+  place-items: center;
+}
+.fl-pin-dot::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #0d7a74;
+}
+.fl-pin.is-seen .fl-pin-dot {
+  background: #f0b443;
+  border-color: #15324a;
+}
+.fl-pin.is-seen .fl-pin-dot::after {
+  display: none;
+}
+.fl-pin.is-active .fl-pin-dot {
+  box-shadow:
+    0 0 0 4px #fde18c,
+    0 2px 6px rgba(21, 50, 74, 0.35);
+}
+.fl-pin-beacon {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 3px solid #1fa6a2;
+  opacity: 0.6;
+  animation: fl-pin-pulse 6s ease-in-out infinite;
+}
+.fl-pin:focus-visible {
+  outline: 3px solid #0d7a74;
+  outline-offset: 2px;
+}
+.fl-pin-label {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: #15324a;
+  color: #ffffff;
+  font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.5rem;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.fl-pin.is-low .fl-pin-label {
+  top: auto;
+  bottom: calc(100% + 2px);
+}
+.fl-pin.is-end .fl-pin-label {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.fl-pin.is-start .fl-pin-label {
+  left: 0;
+  transform: none;
+}
+.fl-pin:hover .fl-pin-label,
+.fl-pin:focus-visible .fl-pin-label {
+  opacity: 1;
+}
+.fl-world-stage.is-early .fl-pin {
+  width: 56px;
+  height: 56px;
+}
+.fl-world-stage.is-early .fl-pin-dot {
+  width: 38px;
+  height: 38px;
+}
+.fl-world-stage.is-early .fl-pin-label {
+  display: none;
+}
+.fl-world-progress {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #15324a;
+}
+.fl-field-note-wrap {
+  min-height: 3rem;
+}
+.fl-field-note {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: #fffcf5;
+  border: 2px solid #f0b443;
+  border-left-width: 6px;
+  border-radius: 1rem;
+}
+.fl-field-note-body strong {
+  display: block;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.1rem;
+  color: #15324a;
+}
+.fl-field-note-body p {
+  margin: 0.2rem 0 0;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: #15324a;
+}
+.fl-field-note .fl-mini-btn {
+  min-height: 44px;
+}
+.fl-field-note-hint {
+  margin: 0;
+  font-size: 1rem;
+  color: #33506a;
+}
+@media (max-width: 560px) {
+  .fl-field-note {
+    grid-template-columns: auto 1fr;
+  }
+  .fl-field-note .fl-mini-btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+/* Concept zones: the dashed teal blueprint ring shows only when the coordinator highlights a zone. */
+.fl-zone-halo {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+[data-fl-zone].is-blueprint {
+  filter: drop-shadow(0 0 5px rgba(31, 166, 162, 0.75));
+}
+[data-fl-zone].is-blueprint .fl-zone-halo {
+  opacity: 1;
+  animation: fl-blueprint-march 6s linear infinite;
+}
+
+/* Entrance of a concept that just became true: once, staggered by --i. */
+.fl-grow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: fl-grow-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 0.3s);
+}
+
+/* ── Ambient life (slow, subtle) ─────────────────────────────────────────── */
+.fl-amb {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-duration: 9s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-delay: calc(var(--i, 0) * -1.3s);
+}
+.fl-amb-drift {
+  animation-name: fl-amb-drift;
+  animation-duration: 14s;
+}
+.fl-amb-glow {
+  animation-name: fl-amb-breathe;
+  animation-duration: 8s;
+}
+.fl-amb-flutter {
+  animation-name: fl-amb-flutter;
+  animation-duration: 6s;
+}
+.fl-amb-swim {
+  animation-name: fl-amb-swim;
+  animation-duration: 10s;
+}
+.fl-amb-wave {
+  animation-name: fl-amb-wave;
+  animation-duration: 12s;
+}
+.fl-amb-ping {
+  animation-name: fl-amb-breathe;
+  animation-duration: 6s;
+}
+.fl-amb-rise {
+  animation-name: fl-amb-rise;
+  animation-duration: 7s;
+}
+.fl-amb-sway {
+  transform-origin: 50% 100%;
+  animation-name: fl-amb-sway;
+  animation-duration: 8s;
+}
+.fl-amb-shimmer {
+  animation-name: fl-amb-shimmer;
+  animation-duration: 6s;
+}
+.fl-amb-twinkle {
+  animation-name: fl-amb-twinkle;
+  animation-duration: 7s;
+}
+.fl-amb-flow {
+  transform-box: view-box;
+  animation-name: fl-amb-flow;
+  animation-duration: 6s;
+  animation-timing-function: linear;
+}
+.fl-amb-spin {
+  transform-origin: 0 0;
+  transform-box: view-box;
+  animation-name: fl-amb-spin;
+  animation-duration: 16s;
+  animation-timing-function: linear;
+}
+.fl-amb-glint {
+  animation-name: fl-amb-twinkle;
+  animation-duration: 8s;
+}
+.fl-page.is-composing .fl-amb {
+  animation-play-state: paused;
+}
+
+/* ── Simulation stage ────────────────────────────────────────────────────── */
+.fl-sim-tween {
+  transition:
+    transform 0.45s ease,
+    opacity 0.35s ease,
+    fill 0.35s ease,
+    stroke-dashoffset 0.5s ease;
+}
+.fl-sim-center {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.fl-sim-drop {
+  transform-box: view-box;
+  animation-name: fl-sim-drip;
+  animation-duration: var(--drip, 2s);
+  animation-timing-function: ease-in;
+  animation-delay: calc(var(--i, 0) * -0.6s);
+}
+.fl-sim-linked-chip {
+  justify-self: start;
+  margin: 0;
+  padding: 0.3rem 0.85rem;
+  border: 2px solid #1fa6a2;
+  border-radius: 999px;
+  background: #e3f2ee;
+  color: #0b5e59;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.fl-sim-more {
+  border-top: 1px solid #d9e4e2;
+  padding-top: 0.25rem;
+}
+.fl-sim-more > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0b5e59;
+}
+.fl-sim-more > summary:focus-visible,
+.fl-sim-snap-btn:focus-visible {
+  outline: 3px solid #0d7a74;
+  outline-offset: 2px;
+}
+.fl-sim-more p {
+  margin: 0.25rem 0 0.6rem;
+  font-size: 1rem;
+  color: #15324a;
+}
+.fl-sim-snap-btn {
+  min-height: 44px;
+}
+.fl-sim-snap-btn[aria-pressed="true"] {
+  background: #15324a;
+  border-color: #15324a;
+  color: #ffffff;
+}
+.fl-ghost {
+  opacity: 0.35;
+  filter: grayscale(0.6);
+  pointer-events: none;
+}
+.fl-ghost .fl-amb {
+  animation: none;
+}
+.fl-ghost-label {
+  fill: #15324a;
+  font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+  font-weight: 800;
+}
+
+/* ── Keyframes (all shifts <= 15%) ───────────────────────────────────────── */
+@keyframes fl-pin-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.45;
+  }
+}
+@keyframes fl-blueprint-march {
+  to {
+    stroke-dashoffset: -72;
+  }
+}
+@keyframes fl-grow-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes fl-amb-drift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(14px);
+  }
+}
+@keyframes fl-amb-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+@keyframes fl-amb-flutter {
+  0%,
+  100% {
+    transform: translate(0, 0) scaleX(1);
+  }
+  50% {
+    transform: translate(6px, -6px) scaleX(0.88);
+  }
+}
+@keyframes fl-amb-swim {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(12px);
+  }
+}
+@keyframes fl-amb-wave {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-12px);
+  }
+}
+@keyframes fl-amb-rise {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes fl-amb-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes fl-amb-shimmer {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(-4px) scaleY(1.08);
+  }
+}
+@keyframes fl-amb-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+@keyframes fl-amb-flow {
+  to {
+    stroke-dashoffset: -72;
+  }
+}
+@keyframes fl-amb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes fl-sim-drip {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(90px);
+  }
+}
+
+/* ── Calm motion: the crisp final state, instantly ───────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .fl-amb,
+  .fl-grow,
+  .fl-pin-beacon,
+  .fl-sim-drop,
+  [data-fl-zone].is-blueprint .fl-zone-halo {
+    animation: none !important;
+  }
+  .fl-sim-tween,
+  .fl-zone-halo {
+    transition: none !important;
+  }
+}
+html[data-a11y-motion="reduce"] .fl-amb,
+html[data-a11y-motion="reduce"] .fl-grow,
+html[data-a11y-motion="reduce"] .fl-pin-beacon,
+html[data-a11y-motion="reduce"] .fl-sim-drop,
+html[data-a11y-motion="reduce"] [data-fl-zone].is-blueprint .fl-zone-halo {
+  animation: none !important;
+}
+html[data-a11y-motion="reduce"] .fl-sim-tween,
+html[data-a11y-motion="reduce"] .fl-zone-halo {
+  transition: none !important;
+}
