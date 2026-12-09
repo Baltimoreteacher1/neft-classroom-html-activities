@@ -1,7 +1,9 @@
 // Future Language Lab: the top of the hub. Option cards only: six lab cards that filter the mission list, then the
-// Language Museum, Art Museum Tour and My Language Passport. Every card is a real button or link; icons are decoration. Progress is text.
+// Language Museum, Art Museum Tour, My Language Passport and the Language Studios card with its activities. Every card is
+// a real button or link; icons are decoration. Progress is text.
 
 import { html, icon, raw, BASE } from "../util.js";
+import { STUDIO_APP_PAGES } from "../studio-app.js";
 import { ENGINE_LABS } from "./engine-progress.js";
 import { systemMeta } from "./catalog.js";
 
@@ -14,6 +16,55 @@ const LAB_LINES = Object.freeze({
   director: ["Direct the scenes of your own story.", "Dirige las escenas de tu historia."],
   council: ["Pick a plan and convince others.", "Elige un plan y convence a otros."],
 });
+// The Language Studios app (/studios/language), grouped the way a student chooses: practice a skill, play, or read a
+// guide. Entries come from studio-app.js, the one list of the app's pages, so the card cannot drift from the site map.
+const STUDIO_HOME = STUDIO_APP_PAGES.find((page) => page.id === "studio-app");
+const STUDIO_GROUPS = Object.freeze(
+  [
+    { id: "practice", sections: ["practice"], en: "Practice a skill", es: "Practica una destreza" },
+    { id: "play", sections: ["play"], en: "Play and create", es: "Juega y crea" },
+    { id: "guides", sections: ["teach", "family"], en: "Guides", es: "Guías" },
+  ].map((group) => ({
+    ...group,
+    pages: STUDIO_APP_PAGES.filter((page) => page.label && group.sections.includes(page.section)),
+  })),
+);
+// First sentence only: the card shows one line per activity.
+const firstSentence = (text) => text.split(/(?<=\.) /)[0];
+
+/** The Language Studios card: a link to the studios home and every studio inside it as its own direct link. */
+export function studiosCardHTML(I) {
+  return html`<li class="fl-lab-wide">
+    <section class="fl-lab-card fl-lab--studios" aria-labelledby="flStudiosTitle">
+      <span class="fl-lab-ico" aria-hidden="true">${icon(STUDIO_HOME.icon)}</span>
+      <h3 class="fl-lab-name" id="flStudiosTitle">
+        <a class="fl-studios-home" href="${STUDIO_HOME.path}">${I.T(STUDIO_HOME.title[0], STUDIO_HOME.title[1])} <span aria-hidden="true">→</span></a>
+      </h3>
+      <p class="fl-lab-line">${I.T(
+        "Speaking, writing, words, reading, games and stories for grades 3–8. Pick an activity to start it.",
+        "Hablar, escribir, palabras, lectura, juegos y cuentos para los grados 3–8. Elige una actividad para empezar.",
+      )}</p>
+      <div class="fl-studios-groups">
+        ${STUDIO_GROUPS.map(
+          (group) => html`<div class="fl-studios-group">
+            <h4 id="flStudios-${group.id}">${I.T(group.en, group.es)}</h4>
+            <ul role="list" aria-labelledby="flStudios-${group.id}">
+              ${group.pages.map(
+                (page) => html`<li>
+                  <a class="fl-studio-link" href="${page.path}">
+                    <span class="fl-studio-name">${I.T(page.label[0], page.label[1])}</span>
+                    <span class="fl-studio-line">${I.T(firstSentence(page.text[0]), firstSentence(page.text[1]))}</span>
+                  </a>
+                </li>`,
+              )}
+            </ul>
+          </div>`,
+        )}
+      </div>
+    </section>
+  </li>`;
+}
+
 const LAB_COLOR = Object.freeze(Object.fromEntries(ENGINE_LABS.map((l) => [l.id, l.color])));
 
 // A tiny scene per lab, decorative. Moving parts carry .fl-amb and only run while the card is hovered or focused.
@@ -109,6 +160,7 @@ export function labCardsHTML(I, progress, focus, picker) {
           <span class="fl-lab-line">${I.T("See the missions you finished.", "Mira las misiones terminadas.")}</span>
         </button>
       </li>
+      ${studiosCardHTML(I)}
     </ul>
   </section>`;
 }

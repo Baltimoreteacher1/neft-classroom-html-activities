@@ -185,7 +185,7 @@ export default {
   ["src/store.js?v=f3e284",22849,"f3e28449ce4947c3095a4712a1b29237"],
   ["src/strings.js?v=0524da",46021,"0524dadd8a6ab830efed3ec9b89c8759"],
   ["src/stt.js?v=2ac7de",4090,"2ac7de58914c29800b51703a13e19da6"],
-  ["src/studio-app.js?v=bc50c5",6746,"bc50c589cc8b5218c7281815459afee6"],
+  ["src/studio-app.js?v=d58efa",8005,"d58efa268e34549549beb833dd385381"],
   ["src/studio-ui.js?v=53d51c",26077,"53d51c8ef4504e53f3881030382a2516"],
   ["src/studio-video-mount.js?v=fd8e76",4071,"fd8e769851c56923665bec0fe2dbc9fa"],
   ["src/studio-video-routes.js?v=bdd08b",7624,"bdd08b0c56766e27dc65358e64e15ee1"],

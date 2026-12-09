@@ -3112,6 +3112,91 @@ a.fl-lab-card {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+/* Language Studios: one wide card whose activities are direct links, grouped practice / play / guides. */
+.fl-lab-grid > li.fl-lab-wide {
+  grid-column: 1 / -1;
+}
+.fl-lab--studios {
+  --lab: var(--fl-teal);
+  grid-template-areas: "ico" "name" "line" "groups";
+  cursor: auto;
+}
+.fl-lab--studios:hover {
+  border-color: var(--fl-border);
+}
+.fl-lab--studios .fl-lab-name {
+  margin: 0;
+}
+.fl-lab--studios .fl-lab-line {
+  margin: 0;
+}
+.fl-studios-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  color: var(--fl-navy);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.fl-studios-groups {
+  grid-area: groups;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  margin-top: 0.4rem;
+}
+.fl-studios-group h4 {
+  margin: 0 0 0.4rem;
+  color: var(--fl-muted);
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.fl-studios-group ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fl-studio-link {
+  display: grid;
+  gap: 0.1rem;
+  min-height: 44px;
+  padding: 0.5rem 0.7rem;
+  border: 2px solid var(--fl-border);
+  border-left: 5px solid var(--lab);
+  border-radius: 0.7rem;
+  background: #ffffff;
+  color: var(--fl-ink);
+  text-decoration: none;
+  box-sizing: border-box;
+}
+.fl-studio-link:hover {
+  border-color: var(--fl-navy);
+  border-left-color: var(--lab);
+  background: var(--fl-teal-soft);
+}
+.fl-studio-link:focus-visible,
+.fl-studios-home:focus-visible {
+  outline: 3px solid var(--fl-navy);
+  outline-offset: 2px;
+}
+.fl-studio-name {
+  color: var(--fl-navy);
+  font-weight: 800;
+}
+.fl-studio-line {
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+@media (min-width: 700px) {
+  .fl-studios-groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 
 /* Hub header on a phone: short, so the option cards sit on the first screen. */
 @media (max-width: 760px) {

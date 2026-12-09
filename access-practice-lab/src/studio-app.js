@@ -4,6 +4,8 @@
 // the site search (lang/site-search.js) and the landing page (learning-studios/index.html) all read it, and
 // tools/studio-app-listing.test.mjs fails if any of them drifts. Adding a studio to the app is one entry here.
 //
+// `label` is the short name a list of studios shows (the Language Studios card in Future of Language Learning).
+//
 // Pure data: no DOM, so Node tests and the Functions can import it.
 
 export const STUDIO_APP_BASE = "/studios";
@@ -31,6 +33,7 @@ export const STUDIO_APP_PAGES = Object.freeze([
   },
   {
     id: "studio-app-speaking",
+    label: P("Speaking", "Hablar"),
     path: "/studios/language/speaking",
     section: "practice",
     skill: "Speaking",
@@ -46,6 +49,7 @@ export const STUDIO_APP_PAGES = Object.freeze([
   },
   {
     id: "studio-app-writing",
+    label: P("Writing", "Escribir"),
     path: "/studios/language/writing",
     section: "practice",
     skill: "Writing",
@@ -61,6 +65,7 @@ export const STUDIO_APP_PAGES = Object.freeze([
   },
   {
     id: "studio-app-words",
+    label: P("WordLab", "Laboratorio de palabras"),
     path: "/studios/language/words",
     section: "practice",
     skill: "Words",
@@ -76,6 +81,7 @@ export const STUDIO_APP_PAGES = Object.freeze([
   },
   {
     id: "studio-app-reading",
+    label: P("Reading", "Lectura"),
     path: "/studios/language/reading",
     section: "practice",
     skill: "Reading",
@@ -85,12 +91,13 @@ export const STUDIO_APP_PAGES = Object.freeze([
     keys: ["reading expeditions", "evidence", "inference", "leer", "lectura"],
     title: P("Reading expeditions · Learning Studios", "Expediciones de lectura · Estudios de aprendizaje"),
     text: P(
-      "Short texts in science, math, social studies, and language arts, with evidence and an inference.",
-      "Textos cortos de ciencias, matemáticas, estudios sociales y artes del lenguaje, con evidencia e inferencias.",
+      "Illustrated four-chapter expeditions in science, math, social studies, and language arts, with evidence and writing.",
+      "Expediciones ilustradas de cuatro capítulos en ciencias, matemáticas, estudios sociales y artes del lenguaje, con evidencia y escritura.",
     ),
   },
   {
     id: "studio-app-foundations",
+    label: P("Foundations", "Fundamentos"),
     path: "/studios/language/foundations",
     section: "practice",
     skill: "Reading",
@@ -106,6 +113,7 @@ export const STUDIO_APP_PAGES = Object.freeze([
   },
   {
     id: "studio-app-games",
+    label: P("Games", "Juegos"),
     path: "/studios/language/games",
     section: "play",
     skill: "Mixed",
@@ -121,6 +129,7 @@ export const STUDIO_APP_PAGES = Object.freeze([
   },
   {
     id: "studio-app-stories",
+    label: P("Story Mixer", "Mezcla de cuentos"),
     path: "/studios/language/stories",
     section: "play",
     skill: "Writing",
@@ -135,7 +144,24 @@ export const STUDIO_APP_PAGES = Object.freeze([
     ),
   },
   {
+    id: "studio-app-worlds",
+    path: "/studios/language/worlds",
+    label: P("Language Worlds", "Mundos lingüísticos"),
+    section: "play",
+    skill: "Mixed",
+    kind: "world",
+    for: STF,
+    icon: "worlds",
+    keys: ["language worlds", "adventures", "picture stories", "mundos lingüísticos", "aventuras"],
+    title: P("Language Worlds · Learning Studios", "Mundos lingüísticos · Estudios de aprendizaje"),
+    text: P(
+      "Picture-led adventures for grades K–8: follow clues, talk through a problem, and shape an original story.",
+      "Aventuras con imágenes para los grados K–8: sigue pistas, conversa sobre un problema y crea una historia original.",
+    ),
+  },
+  {
     id: "studio-app-teacher",
+    label: P("Teacher notes", "Notas para docentes"),
     path: "/studios/language/teacher",
     section: "teach",
     skill: "Mixed",
@@ -151,6 +177,7 @@ export const STUDIO_APP_PAGES = Object.freeze([
   },
   {
     id: "studio-app-family",
+    label: P("Family guide", "Guía para familias"),
     path: "/studios/language/family",
     section: "family",
     skill: "Mixed",
