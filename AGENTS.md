@@ -171,8 +171,8 @@ Inspect first, choose the smallest safe change, preserve route stability, verify
 Animated characters, mechanisms, and interactive math visualizers (Luma, Future Language partner, Axiom City gate machine, Family Math Guide, and the 6 reusable Grade 6 Math Engine assets covering Units 2–9) use Rive.
 Read [`docs/rive/README.md`](docs/rive/README.md) and [`docs/rive/CURRICULUM_INVENTORY.md`](docs/rive/CURRICULUM_INVENTORY.md) before touching `rive/`, `assets/rive/` or a Rive host. In
 short: the page works without Rive; Rive only draws state the host computed; every host goes through
-`mountRiveAsset()` in `assets/rive/rive-stage.js` (or `assets/rive/rive-math-engine.js` for curriculum math); `npm run build:rive` publishes changed sources (Free plan:
-50 publishes a month, splash screen, so watermarked assets stay off in production); `npm run validate:rive`, `node --test tools/rive-math-engine.test.mjs`, and
+`mountRiveAsset()` in `assets/rive/rive-stage.js` (or `assets/rive/rive-math-engine.js` for curriculum math); `npm run build:rive` publishes changed sources (workspace is on a paid plan since 2026-12-08, so published
+assets are unwatermarked; a Free-published asset would stay off for visitors); `npm run validate:rive`, `node --test tools/rive-math-engine.test.mjs`, and
 `npm run verify:rive-browser` are the checks. Never hide or crop the Rive splash screen.
 
 ## Interactive graphics: Three.js, JSXGraph, data charts, Rive
@@ -182,7 +182,7 @@ Practice Lab, Future Language, Luma, Math Literacy Studio or Book Studio surface
 evaluate these first (skill `educational-interactive-engine`; rules and examples in `~/creative-lab`):
 
 - Simplest sufficient wins: HTML/SVG, then JSXGraph (exact interactive math), then Three.js (only when space is the
-  content), plus Rive for characters (`docs/rive/README.md`, skill `rive-edu`).
+  content), plus Rive for characters (`docs/rive/README.md`, skills `rive-education` for the decision and `rive-edu` for the pipeline).
 - Charts: reuse `access-teacher/predictive/charts.js` (SVG) or `assets/vendor/echarts-6.1.0` before adding anything.
 - Three.js: reuse `assets/vendor/three-0.160.0`; never add a second copy or a CDN tag.
 - JSXGraph: not vendored yet. Add it only with a real consumer: `node ~/creative-lab/scripts/vendor-jsxgraph.mjs assets/vendor`.

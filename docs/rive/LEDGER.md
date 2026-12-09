@@ -137,3 +137,36 @@ land on exact characters of page text, which a Rive artboard cannot measure, so 
 (`assets/studio/expression-lens.mjs`) is HTML text with SVG arrows and CSS motion. It loads on every studio whose
 standard topic is `expressions` (6-4, 6-5, 6-6, 6-8, 6-14, 6-15, 9-1..9-4) and shows only on items it can rewrite
 exactly. Proof: `tools/expression-lens.test.mjs`, `npm run verify:expression-lens-browser`.
+
+## Reference map and agent tooling (2026-12-09)
+
+Request: "permanent Rive integration across Claude Code, Codex and Antigravity", including 14 reference components.
+Audited against origin/main before building anything. Result: 7 of 14 already shipped as licensed assets with hosts and
+gates; the rest are decisions, not omissions. Nothing new was built into production.
+
+| Requested | Status | Where |
+| --- | --- | --- |
+| Number line | shipped | `number-coord` (Units 7, 9) |
+| Fraction model | shipped | `fraction-groups` |
+| Factor-pair array builder | partial | `factor-multiple` draws GCF/LCM; factor-pair arrays are HTML manipulatives |
+| Algebra tiles | shipped, sensitive | `algebra-tiles`; Joel rejected tile pictures twice (2026-12-08), mock up before changing |
+| Ratio / proportional model | shipped | `ratio-percent` |
+| Step-by-step explanation | not Rive | Expression Lens (HTML), picked by Joel from 3 mockups; Rive cannot point at page text |
+| Hint and feedback | shipped | coach strip in `rive-math-engine.js`, words in `rive-map.mjs` |
+| Luma states | shipped | `luma`: 12 moods (idle, greeting, listening, thinking, speaking, explaining, pointing, asking, encouraging, celebrating, uncertain, offline) |
+| Vocabulary visualization | not built | no host event a Rive file would draw; HTML Word Flip and vocab popups ship |
+| Sentence builder | partial | `luma-studio` sentence bar; builder is the HTML sentence-frames tool |
+| Conversation scenario | partial | `sound-bridge`, `wetland-scene` (driven by real simulator state) |
+| Visual sequencing | not built | needs a host event and a mockup first |
+| Proficiency scaffolding | not Rive | WIDA supports are HTML; `level-ladder` is teacher data |
+| Family navigation guide | shipped | `family-guide`, Luma family guides |
+
+Rule for the 3 not-built rows: build only after Joel picks one from a mockup and the host names the event or state the
+asset would draw. Otherwise it is decoration.
+
+Preview: `tools/rive/reference.html` (not published; `tools/` is excluded from the build) maps each request to its asset
+and links every manifest entry into `tools/rive/harness.html`.
+
+Agent setup (outside this repo): skill `rive-education` is canonical in `~/.agents/skills/rive-education/` and linked
+into `~/.claude/skills`, `~/.codex/skills`, `~/.gemini/skills`; the Rive Desktop MCP (`http://127.0.0.1:9791/mcp`) is
+registered in Claude Code, Codex, Antigravity IDE (`~/.gemini/config/mcp_config.json`), `~/.agents/mcp.json` and Gemini CLI.
