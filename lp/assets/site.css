@@ -4714,7 +4714,7 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
   gap: 0.14rem;
 }
 .fr-root[data-fr-view="bilingual"] .fr-bi .fr-es {
-  font-size: 0.9em;
+  font-size: max(0.9em, 0.8125rem);
   color: var(--muted);
   font-weight: 400;
 }
@@ -5310,8 +5310,8 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
   font-size: var(--fs-sm);
 }
 .fr-step-check input {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   accent-color: var(--teal-ink);
   margin-top: 2px;
 }
@@ -6599,3 +6599,8 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
   max-inline-size: 100%;
   block-size: auto;
 }
+
+/* Family Resources / Conference Kit formatting pass 2026-12-09 */
+.fr-more-practice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.25rem; }
+.fr-stepper-ico { display: grid; flex: none; place-items: center; inline-size: 36px; block-size: 36px; }
+.fr-stepper-btn .fr-ico { flex: none; inline-size: 32px; block-size: 32px; }

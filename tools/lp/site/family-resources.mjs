@@ -366,7 +366,7 @@ export function familyResourcesPage(data) {
   <section class="fr-quick-starts" aria-labelledby="fr-quick-starts-title">
     <h2 id="fr-quick-starts-title">${bi("What do you need today?", "¿Qué necesita hoy?")}</h2>
     <ul class="fr-quick-start-grid" role="list">${START_CARDS.map(startCard)}</ul>
-    <p class="fr-more-practice">${bi("More practice:", "Más práctica:")} <a href="/practice/early-primary/" data-fr-practice-link>${bi("Practice sets for this grade", "Prácticas para este grado")}</a> · <a href="/math/fluency-lab/family/">${bi("Math Fluency Lab (K–8)", "Laboratorio de matemáticas (K–8)")}</a></p>
+    <p class="fr-more-practice">${bi("More practice:", "Más práctica:")} <a href="/practice/early-primary/" data-fr-practice-link>${bi("Practice sets for this grade", "Prácticas para este grado")}</a> <a href="/math/fluency-lab/family/">${bi("Math Fluency Lab (K–8)", "Laboratorio de matemáticas (K–8)")}</a></p>
   </section>
 
   <section class="fr-more" aria-labelledby="fr-more-h" data-luma-target="fr-tabs">

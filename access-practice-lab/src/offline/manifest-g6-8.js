@@ -223,7 +223,7 @@ export default {
   ["src/wayfinding.js?v=3c802b",5357,"3c802bab28a5defdf402e825f0bcee01"],
   ["src/writing-desk/lesson-links.js?v=1cbbcd",16008,"1cbbcda766eae461847f47404550974c"],
   ["src/writing-desk/model.js?v=717066",11693,"71706694ff1b775280d6d1e91465050e"],
-  ["family.css",54292,"f34b4dfb4c017db50f9bbd19e4a7bab9"],
+  ["family.css",54639,"32d244cdf2e67bb259baa6054d8f2250"],
   ["offline.css",1276,"6638bb42f9d1a5f0c4da4bb469ca8c21"],
   ["student-chrome.css",5468,"664f423646013c5c59fe8c36fe287299"],
   ["units.css",37567,"2a99f161d5a5a36ddc7f484757c3e974"]

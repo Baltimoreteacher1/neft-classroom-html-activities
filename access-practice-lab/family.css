@@ -1150,7 +1150,7 @@ body.printing-quickstart #labLangBanner {
   padding-inline-start: 0.7rem;
   border-inline-start: 3px solid var(--write-bright);
   color: var(--fam-ink);
-  font-size: 0.95em;
+  font-size: max(0.95em, 0.8125rem);
 }
 .fam-page :is(.btn, .band-btn, .ghost, button, summary, a.fam-door-card, .fam-journey a, .fam-subnav a, .lang-btn, .fls-skills li, .chip, .fam-quiet, .fam-how) .bi-es {
   padding: 0;
@@ -2216,3 +2216,15 @@ body.printing-quickstart #labLangBanner {
 .fam-walk .lp-disclosure-body {
   margin: 0;
 }
+
+/* Today at home: each checklist row is a 44px target around a 24px box. */
+.family-today label:has(> input[type="checkbox"]) {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; column-gap: var(--s-3); min-height: 44px; cursor: pointer;
+}
+.family-today label:has(> input[type="checkbox"]) > input { grid-row: 1 / span 2; }
+.family-today label:has(> input[type="checkbox"]) > :not(input) { grid-column: 2; }
+.family-today label:has(> input[type="checkbox"]) > span { color: var(--ink-2, #4f5b66); }
+.family-today input[type="checkbox"] { inline-size: 24px; block-size: 24px; flex: none; accent-color: var(--teal, #247b83); }
+
+/* Help cards: the question never runs under the chevron. */
+.fam-help-cards summary { padding-inline-end: 3rem; position: relative; }

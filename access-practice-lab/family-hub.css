@@ -445,11 +445,9 @@
 .fs-faq details { border: 1px solid var(--line); border-radius: 14px; background: var(--surface, #fff); }
 .fs-faq summary {
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
-  min-height: 3.25rem; padding: var(--s-2) var(--s-4); cursor: pointer; list-style: none;
+  min-height: 3.25rem; padding: var(--s-2) 3rem var(--s-2) var(--s-4); position: relative; cursor: pointer; list-style: none;
 }
 .fs-faq summary::-webkit-details-marker { display: none; }
-.fs-faq summary::after { content: "+"; font-size: 1.4rem; line-height: 1; color: var(--muted, #4f5b66); }
-.fs-faq details[open] summary::after { content: "–"; }
 .fs-faq summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 14px; }
 .fs-faq-a { padding: 0 var(--s-4) var(--s-3); }
 .fs-faq-a p { margin: 0 0 var(--s-2); }
@@ -474,11 +472,9 @@
 .fs-note details { border: 1px solid var(--line); border-radius: 14px; background: var(--surface, #fff); }
 .fs-note summary {
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
-  min-height: 3.25rem; padding: var(--s-2) var(--s-4); cursor: pointer; list-style: none; font-weight: 700;
+  min-height: 3.25rem; padding: var(--s-2) 3rem var(--s-2) var(--s-4); position: relative; cursor: pointer; list-style: none; font-weight: 700;
 }
 .fs-note summary::-webkit-details-marker { display: none; }
-.fs-note summary::after { content: "+"; font-size: 1.4rem; line-height: 1; color: var(--muted, #4f5b66); }
-.fs-note details[open] summary::after { content: "–"; }
 .fs-note summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 14px; }
 .fs-note-body { padding: 0 var(--s-4) var(--s-4); }
 .fs-note-label { margin: var(--s-2) 0 0.25rem; font-size: 0.9rem; font-weight: 700; color: var(--muted, #4f5b66); }
@@ -507,4 +503,26 @@
   .fs-task h3 { align-self: center; }
   .fs-task .fs-tip { display: none; }
   .fs-more-links a { padding: var(--s-2) var(--s-3); }
+}
+
+/* Both-languages mode on this page: family.css is not loaded here, so the paired headings carry their own layout.
+   English leads; Spanish follows under it with a marked edge (no EN/ES chips, the two lines say which they are). */
+.fs-head-copy .fam-voices { display: grid; gap: 0.35rem; text-align: start; }
+.fs-head-copy .fam-voice { display: block; margin: 0; font: inherit; color: inherit; }
+.fs-head-copy .fam-voice-es { padding-inline-start: 0.9rem; border-inline-start: 3px solid var(--write-bright, #f2c15b); font-size: 0.72em; font-weight: 500; line-height: 1.25; }
+.fs-head-copy .atlas-lede .fam-voice-es { font-size: 0.95em; }
+
+/* The grade picker is a padded card on every screen, sized to its buttons. */
+.fs-head .fs-picker { padding: var(--s-3); inline-size: fit-content; max-inline-size: 100%; }
+/* Length chooser: label on its own line, then three equal buttons (never one orphaned on a second row). */
+.fs-task .fs-len { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); align-items: stretch; }
+.fs-task .fs-len-label { grid-column: 1 / -1; font-weight: 700; }
+.fs-task .fs-len .band-btn { min-height: 44px; justify-content: center; text-align: center; }
+/* The conference card keeps its button at the bottom when the card beside it is taller. */
+.fs-task.is-conference .fs-task-go { margin-top: auto; }
+
+@media (max-width: 40rem) {
+  /* Grade buttons: a 3-column grid (three, then two), all the same width, 44px or more every way. */
+  .fs-head .tb-picker-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+  .fs-head .tb-pick { min-width: 0; white-space: nowrap; }
 }

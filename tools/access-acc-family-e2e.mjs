@@ -52,8 +52,9 @@ async function fresh(prefs, viewport = { width: 1280, height: 900 }) {
     langChosen: true,
     family: { v: 1, grade: "3-5", who: "together", minutes: 10, done: true },
   });
+  // The Family Corner (/family) was rebuilt on 2026-12-08 around four task sections and no longer draws the journey;
+  // every journey page after it does (compact since 2026-12-09: "Step N of 6" plus six numbered links).
   const steps = [
-    ["", "Welcome"],
     ["/understand", "Understand ACCESS"],
     ["/practice", "Choose a skill"],
     ["/trip", "Practice together"],

@@ -314,7 +314,7 @@ export async function render(ctx) {
         <div class="fs-head-copy">
           <p class="atlas-eyebrow"><span class="atlas-quad" aria-hidden="true"><i></i><i></i><i></i><i></i></span> ${I.T("For families", "Para familias")}</p>
           <h1 id="fsTitle" class="atlas-display" tabindex="-1">
-            ${voices(I, "Help Your Child Learn English at Home", "Ayude a su hijo a aprender inglés en casa")}
+            ${voices(I, "Help Your Child Learn English at Home", "Ayude a su hijo a aprender inglés en casa", { tag: false })}
           </h1>
           <p class="lead atlas-lede">
             ${voices(I, "You do not need to speak perfect English to help.", "No necesita hablar inglés perfecto para ayudar.", { tag: false })}

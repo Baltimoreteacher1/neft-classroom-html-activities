@@ -128,7 +128,7 @@ export async function render(ctx, I) {
           </div>
         </div>
         ${nextCard(I, options.recommended, band, minutes, basis)}
-        <p class="fine fam-plan-grade">${I.T(`Grades ${band}. To change the grade, use the grade menu at the top of the page.`, `Grados ${band}. Para cambiar el grado, use el menú de grado arriba en la página.`)}</p>
+        <p class="fine fam-plan-grade">${I.T(`Grades ${band.replace("-", "–")}. To change the grade, use the grade menu at the top of the page.`, `Grados ${band.replace("-", "–")}. Para cambiar el grado, use el menú de grado arriba en la página.`)}</p>
       </section>
       <section class="fam-plan-skills" aria-labelledby="famSkillTitle">
         <h2 id="famSkillTitle">${I.T("Or practice one skill", "O practique una destreza")}</h2>
