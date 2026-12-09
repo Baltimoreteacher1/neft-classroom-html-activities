@@ -21,6 +21,7 @@ import { destHref, finderHref } from "/access-teacher/hub-tasks.js";
 import { readSaved, toggleSaved } from "/access-practice-lab/src/finder/saved.js";
 
 const host = document.getElementById("thHome");
+const morningHost = document.getElementById("thMorning");
 let band = hubBand();
 let note = "";
 
@@ -58,6 +59,47 @@ const itemRow = (title, meta, href, extra = "") =>
       ${extra}
     </div>
   </li>`;
+
+// "Monday morning": three steps for the start of a class day, built only from links the hub already has and what this
+// device saved. The ticks are this device's, keyed by the date, and clear themselves tomorrow. No student data.
+const DONE_KEY = "accessTeacher:v1:morningDone";
+const todayKey = () => new Date().toISOString().slice(0, 10);
+function readDone() {
+  const v = safeJson(storage.get(DONE_KEY), {});
+  return v && v.day === todayKey() && Array.isArray(v.ids) ? v.ids : [];
+}
+function toggleDone(id) {
+  const ids = new Set(readDone());
+  if (ids.has(id)) ids.delete(id);
+  else ids.add(id);
+  storage.set(DONE_KEY, JSON.stringify({ day: todayKey(), ids: [...ids] }));
+}
+function morningSteps() {
+  const first = readSavedPathways()[0];
+  return [
+    first
+      ? { id: "plan", title: "Open this week's plan", text: first.title, href: first.playlistUrl }
+      : { id: "plan", title: "Pick a five-minute start", text: "Short practice that needs no prep.", href: finderHref(band, { time: "5" }) },
+    { id: "class", title: "Open the class", text: "Share the class code and student links.", href: "#liveClass" },
+    { id: "listen", title: "Warm up speaking", text: "A low-pressure start to the day.", href: destHref("speaking", band) },
+  ];
+}
+function morningHTML() {
+  const done = readDone();
+  return html`<h2 id="thMorningTitle">Monday morning</h2>
+    <p class="fine">Three small steps. Ticks stay on this device and reset tomorrow.</p>
+    <ol class="th-morning-list">
+      ${morningSteps().map(
+        (st) => html`<li class="th-morning-step ${done.includes(st.id) ? "is-done" : ""}">
+          <label class="th-morning-tick">
+            <input type="checkbox" data-morning="${st.id}" ${done.includes(st.id) ? "checked" : ""} />
+            <span class="visually-hidden">Done: ${st.title}</span>
+          </label>
+          <div><a href="${st.href}"><strong>${st.title}</strong></a><span class="fine">${st.text}</span></div>
+        </li>`,
+      )}
+    </ol>`;
+}
 
 function workspaceHTML() {
   const pathways = readSavedPathways();
@@ -129,7 +171,15 @@ function workspaceHTML() {
     ${note ? html`<p class="fine" role="status">${note}</p>` : ""}`;
 }
 
+function renderMorning() {
+  if (!morningHost) return;
+  morningHost.innerHTML = toHtml(
+    html`<section class="th-morning" aria-labelledby="thMorningTitle">${morningHTML()}</section>`,
+  );
+}
+
 function render() {
+  renderMorning();
   if (!host) return;
   host.innerHTML = toHtml(
     html`<section class="th-quick" aria-labelledby="thQuickTitle">
@@ -149,6 +199,14 @@ function render() {
   );
   for (const a of document.querySelectorAll("[data-finder-link]")) a.href = finderHref(band);
 }
+
+morningHost?.addEventListener("change", (e) => {
+  const tick = e.target.closest?.("[data-morning]");
+  if (!tick) return;
+  toggleDone(tick.dataset.morning);
+  renderMorning();
+  morningHost.querySelector(`[data-morning="${tick.dataset.morning}"]`)?.focus();
+});
 
 host?.addEventListener("click", async (e) => {
   const copy = e.target.closest("[data-ws-copy]");
