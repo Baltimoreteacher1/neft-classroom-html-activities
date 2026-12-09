@@ -110,6 +110,17 @@ async function newPage({ width = 1280, height = 900, permissions = [], offline =
     );
   };
   page.text = () => page.locator("#app").innerText();
+  // A first visit to a skill opens its lesson; the task waits behind "Got it", as a student meets it.
+  page.gotIt = async () => {
+    const ready = page.locator("[data-frame-ready]:visible");
+    if (await ready.count()) await ready.first().click();
+  };
+  // The family hub folds its sections (2026-12-09 rebuild); a grown-up opens one to read it.
+  page.openFold = (key) =>
+    page.evaluate((k) => {
+      const d = document.querySelector(`[data-fam-fold="${k}"]`);
+      if (d) d.open = true;
+    }, key);
   page.store = (key) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || "null"), key);
   page.prefs = () => page.store(PREFS);
   page.overflow = () =>
@@ -234,6 +245,7 @@ try {
       );
     });
     await page.go(`${BASE}/family?grades=6-8`);
+    await page.openFold("reco");
     ok(
       (await page.text()).includes(
         "Este plan incluye una comprobación breve de una destreza que practicaste antes.",
@@ -250,6 +262,7 @@ try {
       );
     });
     await page.go(`${BASE}/family?grades=6-8`);
+    await page.openFold("reco");
     ok(
       (await page.text()).includes(
         "This plan includes a quick check of a skill you practiced earlier.",
@@ -350,6 +363,7 @@ try {
       (await page.locator(".copilot").count()) === 0,
       "B: Help My Child stays out of the way for independent practice",
     );
+    await page.gotIt();
     const choice = page.locator(".answer-zone label:has(input[type=radio])").first();
     if (await choice.count()) {
       await choice.click();
@@ -358,6 +372,24 @@ try {
         timeout: 8000,
       });
       ok(true, "B: feedback shown after checking an answer");
+      // A wrong answer is "needs review" and is not counted as practice (store.js needsReview), and since the
+      // 2026-12-09 rebuild an empty progress page shows only its start screen. Keep trying, as a student would, until
+      // the answer is right, so there is practice to recommend from.
+      const choices = page.locator(".answer-zone label:has(input[type=radio])");
+      const total = await choices.count();
+      for (let i = 1; i < total; i++) {
+        const said = await page
+          .locator(".feedback")
+          .first()
+          .innerText()
+          .catch(() => "");
+        if (!/not quite/i.test(said)) break;
+        const retry = page.locator("[data-retry]:visible");
+        if (await retry.count()) await retry.first().click();
+        await choices.nth(i).click();
+        await page.locator("[data-check]").click();
+        await page.waitForTimeout(300);
+      }
     } else ok(false, "B: could not find an answer choice to click");
     await page.goto(`${origin}${BASE}/family/progress?grades=6-8`);
     await page.waitForSelector("#famProgTitle");
@@ -380,6 +412,7 @@ try {
         Promise.reject(new DOMException("denied", "NotAllowedError"));
     });
     await page.go(`${BASE}/Speaking/A/v3-s-a-1?grades=6-8`);
+    await page.gotIt();
     const rec = page.locator("[data-rec-start]").first();
     if (await rec.count()) {
       await rec.click();
@@ -642,7 +675,8 @@ try {
       !/private-earlier-task|private-later-task/.test(await growthPanel.innerText()),
       "P: family growth narrative omits activity identifiers",
     );
-    const nextCard = page.locator('section[aria-labelledby="pp5"]');
+    // Since the 2026-12-09 rebuild the next step is a heading (#pp5) inside the "at a glance" panel.
+    const nextCard = page.locator("section:has(> #pp5)");
     const nextLink = nextCard.locator("a.btn-primary");
     ok(
       (await nextLink.count()) === 1 && /\/play\?ids=/.test(await nextLink.getAttribute("href")),
@@ -661,6 +695,11 @@ try {
     await axe(page, "family language evidence (English)");
     await page.locator('.lab-tools [data-lang-mode="es"]').click();
     await page.waitForFunction(() => document.documentElement.lang === "es");
+    // Changing the language redraws the page, which closes the "more" disclosure again.
+    await page.evaluate(() => {
+      const more = document.querySelector("details.fam-prog-more");
+      if (more) more.open = true;
+    });
     await page.waitForFunction(() =>
       /revisó una respuesta/.test(
         document.querySelector('section[aria-labelledby="ppLanguageEvidence"]')?.innerText || "",
@@ -683,7 +722,7 @@ try {
       !/PRIVATE_RESPONSE_SENTINEL|private-task-id|independently/i.test(report),
       "P: Spanish report also omits private evidence fields",
     );
-    const nextSpanish = await page.locator('section[aria-labelledby="pp5"]').innerText();
+    const nextSpanish = await page.locator("section:has(> #pp5)").innerText();
     ok(
       /Probar esta actividad/.test(nextSpanish) &&
         !/This activity|independently|WIDA/i.test(nextSpanish),
@@ -807,7 +846,7 @@ try {
     });
     await page.go(`${BASE}/family/progress?grades=6-8`);
     ok(
-      (await page.text()).includes("Mi progreso"),
+      (await page.text()).includes("Lo que practicó"),
       "G: a pre-3.0 prefs record with lang=es opens in Spanish",
     );
     const before = await page.store("accessPracticeLab:v1:Listening:A");

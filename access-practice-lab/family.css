@@ -675,34 +675,95 @@ body.printing-quickstart #labLangBanner {
 }
 
 /* Optional family activities, local encouragement, and reminders */
-.fam-quest, .fam-encourage-settings, .fam-reminders, .fam-encouragement {
+.fam-quest,
+.fam-encourage-settings,
+.fam-reminders,
+.fam-encouragement {
   margin-block: 1.25rem;
   padding: clamp(1rem, 3vw, 1.5rem);
   border: 1px solid var(--fam-line, var(--border-subtle));
   border-radius: var(--radius-md);
   background: var(--bg-subtle);
 }
-.fam-quest-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-block: 1rem; }
-.fam-quest-roles article { padding: 1rem; border-radius: var(--radius-md); background: var(--bg-subtle); }
-.fam-quest-roles h3 { margin-top: 0; }
-.fam-quest .fam-cta, .fam-reminders .fam-cta { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; }
-.fam-reminders fieldset { display: flex; flex-wrap: wrap; gap: .75rem 1rem; margin-block: 1rem; border: 0; padding: 0; }
-.fam-reminders fieldset label, .fam-reminders .check-row { min-height: 44px; display: inline-flex; align-items: center; gap: .45rem; }
-.fam-reminders input[type="checkbox"] { width: 1.25rem; height: 1.25rem; accent-color: var(--teal); }
-.fam-reminders .field { max-width: 20rem; }
-.fam-encouragement { border-inline-start: 1px solid var(--border-strong); }
-.fam-encouragement p:not(.eyebrow) { font-size: 1.15rem; font-weight: 650; }
+.fam-quest-roles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.fam-quest-roles article {
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+.fam-quest-roles h3 {
+  margin-top: 0;
+}
+.fam-quest .fam-cta,
+.fam-reminders .fam-cta {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.fam-reminders fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-block: 1rem;
+  border: 0;
+  padding: 0;
+}
+.fam-reminders fieldset label,
+.fam-reminders .check-row {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.fam-reminders input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--teal);
+}
+.fam-reminders .field {
+  max-width: 20rem;
+}
+.fam-encouragement {
+  border-inline-start: 1px solid var(--border-strong);
+}
+.fam-encouragement p:not(.eyebrow) {
+  font-size: 1.15rem;
+  font-weight: 650;
+}
 @media (max-width: 640px) {
-  .fam-quest-roles { grid-template-columns: 1fr; }
-  .fam-quest .fam-cta > .btn, .fam-reminders .fam-cta > .btn { width: 100%; }
+  .fam-quest-roles {
+    grid-template-columns: 1fr;
+  }
+  .fam-quest .fam-cta > .btn,
+  .fam-reminders .fam-cta > .btn {
+    width: 100%;
+  }
 }
 @media print {
-  body[data-lab-view="family"] #app > :not(.fam-page) { display: none !important; }
-  body[data-lab-view="family"] .fam-page--home > :not(.fam-quest) { display: none !important; }
-  body[data-lab-view="family"] .fam-more, body[data-lab-view="family"] .fam-skills,
-  body[data-lab-view="family"] .fam-tips, body[data-lab-view="family"] .fam-reco,
-  body[data-lab-view="family"] .fam-reminders, body[data-lab-view="family"] .fam-encourage-settings { display: none !important; }
-  body[data-lab-view="family"] .fam-quest { break-inside: avoid; border: 2px solid #333; }
+  body[data-lab-view="family"] #app > :not(.fam-page) {
+    display: none !important;
+  }
+  body[data-lab-view="family"] .fam-page--home > :not(.fam-quest) {
+    display: none !important;
+  }
+  body[data-lab-view="family"] .fam-more,
+  body[data-lab-view="family"] .fam-skills,
+  body[data-lab-view="family"] .fam-tips,
+  body[data-lab-view="family"] .fam-reco,
+  body[data-lab-view="family"] .fam-reminders,
+  body[data-lab-view="family"] .fam-encourage-settings {
+    display: none !important;
+  }
+  body[data-lab-view="family"] .fam-quest {
+    break-inside: avoid;
+    border: 2px solid #333;
+  }
 }
 
 .fam-trip {
@@ -898,16 +959,51 @@ body.printing-quickstart #labLangBanner {
   color: var(--ink-2);
   line-height: 1.35;
 }
-.family-today { max-width: 58rem; margin-inline: auto; }
-.family-today .panel { margin-block: var(--s-4); }
-.today-words { list-style: none; padding: 0; }
-.today-words li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); padding-block: var(--s-2); border-bottom: 1px solid var(--line); }
-.today-words label { display: flex; align-items: center; gap: var(--s-2); }
-.today-words input { width: 1.25rem; height: 1.25rem; }
-.today-week li { margin-block: var(--s-2); }
-.family-today-print ol { list-style: none; padding: 0; }
-.family-today-print li { border: 1px solid var(--border-control); padding: .5rem; break-inside: avoid; }
-@media print { .family-today-print li { min-height: 4rem; } }
+.family-today {
+  max-width: 58rem;
+  margin-inline: auto;
+}
+.family-today .panel {
+  margin-block: var(--s-4);
+}
+.today-words {
+  list-style: none;
+  padding: 0;
+}
+.today-words li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-block: var(--s-2);
+  border-bottom: 1px solid var(--line);
+}
+.today-words label {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.today-words input {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.today-week li {
+  margin-block: var(--s-2);
+}
+.family-today-print ol {
+  list-style: none;
+  padding: 0;
+}
+.family-today-print li {
+  border: 1px solid var(--border-control);
+  padding: 0.5rem;
+  break-inside: avoid;
+}
+@media print {
+  .family-today-print li {
+    min-height: 4rem;
+  }
+}
 /* Today at home: four numbered steps, each with one line for the grown-up. */
 .today-steps {
   list-style: none;
@@ -1062,7 +1158,8 @@ body.printing-quickstart #labLangBanner {
 }
 .fam-journey.fam-journey--compact ol {
   display: flex;
-  flex-wrap: nowrap;
+  /* Six 2.75rem steps do not fit a 320px phone at large text sizes; wrap instead of overflowing the page. */
+  flex-wrap: wrap;
   gap: 0.15rem;
   overflow: visible;
 }
@@ -1090,7 +1187,17 @@ body.printing-quickstart #labLangBanner {
 .fam-page :where(p, li) {
   max-inline-size: 62ch;
 }
-.fam-page :where(.fam-hero-copy, .fam-stop-copy, .fam-door-card, .fam-skill-cards, .fam-mini-stats, .fam-links, td) :where(p, li) {
+.fam-page
+  :where(
+    .fam-hero-copy,
+    .fam-stop-copy,
+    .fam-door-card,
+    .fam-skill-cards,
+    .fam-mini-stats,
+    .fam-links,
+    td
+  )
+  :where(p, li) {
   max-inline-size: none;
 }
 .fam-page .fine {
@@ -1152,7 +1259,23 @@ body.printing-quickstart #labLangBanner {
   color: var(--fam-ink);
   font-size: max(0.95em, 0.8125rem);
 }
-.fam-page :is(.btn, .band-btn, .ghost, button, summary, a.fam-door-card, .fam-journey a, .fam-subnav a, .lang-btn, .fls-skills li, .chip, .fam-quiet, .fam-how) .bi-es {
+.fam-page
+  :is(
+    .btn,
+    .band-btn,
+    .ghost,
+    button,
+    summary,
+    a.fam-door-card,
+    .fam-journey a,
+    .fam-subnav a,
+    .lang-btn,
+    .fls-skills li,
+    .chip,
+    .fam-quiet,
+    .fam-how
+  )
+  .bi-es {
   padding: 0;
   border: 0;
   color: currentColor;
@@ -1239,7 +1362,9 @@ body.printing-quickstart #labLangBanner {
   font-size: 1.1875rem;
   font-family: var(--font-display-atlas);
   box-shadow: 0 4px 0 var(--harbor-950);
-  transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+  transition:
+    transform var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out);
 }
 .fam-hero .btn-big:hover {
   transform: translateY(-2px);
@@ -1555,7 +1680,9 @@ body.printing-quickstart #labLangBanner {
   border-radius: 0.9rem;
   background: var(--bg-surface, #fffdf8);
   box-shadow: var(--paper-step);
-  transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+  transition:
+    transform var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
 }
 .fam-door-card:hover {
   transform: translateY(-3px);
@@ -1772,10 +1899,18 @@ body.printing-quickstart #labLangBanner {
   border-radius: 0.8rem;
   background: var(--paper-deep);
 }
-.fam-mini-stats li.d-listening strong { color: var(--listen-ink); }
-.fam-mini-stats li.d-reading strong { color: var(--read-ink); }
-.fam-mini-stats li.d-speaking strong { color: var(--speak-ink); }
-.fam-mini-stats li.d-writing strong { color: var(--write-ink); }
+.fam-mini-stats li.d-listening strong {
+  color: var(--listen-ink);
+}
+.fam-mini-stats li.d-reading strong {
+  color: var(--read-ink);
+}
+.fam-mini-stats li.d-speaking strong {
+  color: var(--speak-ink);
+}
+.fam-mini-stats li.d-writing strong {
+  color: var(--write-ink);
+}
 .fam-links a {
   border-radius: 0.7rem;
   border-color: var(--border-subtle);
@@ -1834,7 +1969,9 @@ body.printing-quickstart #labLangBanner {
   background: var(--bg-surface, #fffdf8);
   box-shadow: var(--paper-step);
   font-size: 1.0625rem;
-  transition: transform var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+  transition:
+    transform var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out);
 }
 .fam-choice strong {
   font-family: var(--font-display-atlas);
@@ -1933,14 +2070,21 @@ body.printing-quickstart #labLangBanner {
 .fam-two {
   container-type: inline-size;
 }
-.fam-two :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label) > .bi-pair:not(.fam-voices) {
+.fam-two
+  :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label)
+  > .bi-pair:not(.fam-voices) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.3rem 0.6rem;
   align-items: baseline;
 }
-.fam-two :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label) > .bi-pair:not(.fam-voices)::before,
-.fam-two :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label) > .bi-pair:not(.fam-voices) > .bi-es::before {
+.fam-two
+  :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label)
+  > .bi-pair:not(.fam-voices)::before,
+.fam-two
+  :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label)
+  > .bi-pair:not(.fam-voices)
+  > .bi-es::before {
   content: "EN" / "";
   display: inline-block;
   padding: 0.05rem 0.4rem;
@@ -1953,7 +2097,10 @@ body.printing-quickstart #labLangBanner {
   text-transform: none;
   vertical-align: 0.1em;
 }
-.fam-two :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label) > .bi-pair:not(.fam-voices) > .bi-es {
+.fam-two
+  :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label)
+  > .bi-pair:not(.fam-voices)
+  > .bi-es {
   grid-column: 1 / -1;
   margin: 0;
   padding-inline-start: 0;
@@ -1962,29 +2109,42 @@ body.printing-quickstart #labLangBanner {
   font-weight: inherit;
   color: inherit;
 }
-.fam-two :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label) > .bi-pair:not(.fam-voices) > .bi-es::before {
+.fam-two
+  :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label)
+  > .bi-pair:not(.fam-voices)
+  > .bi-es::before {
   content: "ES" / "";
   margin-inline-end: 0.6rem;
   background: var(--write-bright);
   color: var(--harbor-900);
 }
 @container (min-width: 40rem) {
-  .fam-two :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label) > .bi-pair:not(.fam-voices) {
+  .fam-two
+    :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label)
+    > .bi-pair:not(.fam-voices) {
     grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 0.6rem;
   }
-  .fam-two :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label) > .bi-pair:not(.fam-voices) > .bi-es {
+  .fam-two
+    :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label)
+    > .bi-pair:not(.fam-voices)
+    > .bi-es {
     grid-column: 3;
     padding-inline-start: 1rem;
     border-inline-start: 3px solid var(--write-bright);
   }
-  .fam-two :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label) > .bi-pair:not(.fam-voices) > .bi-es::before {
+  .fam-two
+    :is(h1, h2, h3, h4, p, .fls-big, .fls-ask, .fls-frame, .fls-line, .fls-either, .fls-label)
+    > .bi-pair:not(.fam-voices)
+    > .bi-es::before {
     display: none;
   }
 }
 
 /* long Spanish words at 320px and large text must wrap, never push the page sideways */
-.fam-page :is(summary, .fam-choice, .fam-door-card, .fam-help-cards, .btn) :is(.bi-pair, .bi-es, strong, span) {
+.fam-page
+  :is(summary, .fam-choice, .fam-door-card, .fam-help-cards, .btn)
+  :is(.bi-pair, .bi-es, strong, span) {
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
@@ -2085,12 +2245,29 @@ body.printing-quickstart #labLangBanner {
   border: 2px solid var(--brand);
   border-radius: var(--radius-md);
 }
-.fam-tonight h2 { margin-block: 0 .5rem; }
-.fam-tonight-steps { display: grid; gap: 1rem; margin: 0 0 .75rem; padding-inline-start: 1.25rem; }
-.fam-tonight-steps h3 { margin: 0 0 .25rem; }
-.fam-tonight-steps p { margin: 0 0 .5rem; }
-.fam-tonight-q { font-size: 1.15rem; font-weight: 650; }
-.fam-tonight a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.fam-tonight h2 {
+  margin-block: 0 0.5rem;
+}
+.fam-tonight-steps {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 0.75rem;
+  padding-inline-start: 1.25rem;
+}
+.fam-tonight-steps h3 {
+  margin: 0 0 0.25rem;
+}
+.fam-tonight-steps p {
+  margin: 0 0 0.5rem;
+}
+.fam-tonight-q {
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+.fam-tonight a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
 
 /* A shared English prompt with Spanish conversation questions for families. */
 .family-conversation {
@@ -2104,18 +2281,32 @@ body.printing-quickstart #labLangBanner {
   flex-wrap: wrap;
   gap: 1rem;
 }
-.family-conversation-head h2 { margin: 0 0 .4rem; }
-.family-conversation-head p { max-width: 60ch; margin: 0; }
+.family-conversation-head h2 {
+  margin: 0 0 0.4rem;
+}
+.family-conversation-head p {
+  max-width: 60ch;
+  margin: 0;
+}
 .family-conversation-prompts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   gap: 1rem;
   margin-top: 1rem;
 }
-.family-conversation-prompts .card { border: 1px solid var(--border-subtle); }
-.family-conversation-prompts .card[lang="es"] { background: var(--paper-sky); }
-.family-conversation-prompts h3 { margin-top: 0; }
-.family-conversation-prompts ul { margin: .3rem 0 1rem; padding-inline-start: 1.3rem; }
+.family-conversation-prompts .card {
+  border: 1px solid var(--border-subtle);
+}
+.family-conversation-prompts .card[lang="es"] {
+  background: var(--paper-sky);
+}
+.family-conversation-prompts h3 {
+  margin-top: 0;
+}
+.family-conversation-prompts ul {
+  margin: 0.3rem 0 1rem;
+  padding-inline-start: 1.3rem;
+}
 
 /* ── family home: few sections, the rest folded (Joel 2026-12-08: "a simple, easy to use structure") ── */
 .fam-section {
@@ -2219,12 +2410,31 @@ body.printing-quickstart #labLangBanner {
 
 /* Today at home: each checklist row is a 44px target around a 24px box. */
 .family-today label:has(> input[type="checkbox"]) {
-  display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; column-gap: var(--s-3); min-height: 44px; cursor: pointer;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--s-3);
+  min-height: 44px;
+  cursor: pointer;
 }
-.family-today label:has(> input[type="checkbox"]) > input { grid-row: 1 / span 2; }
-.family-today label:has(> input[type="checkbox"]) > :not(input) { grid-column: 2; }
-.family-today label:has(> input[type="checkbox"]) > span { color: var(--ink-2, #4f5b66); }
-.family-today input[type="checkbox"] { inline-size: 24px; block-size: 24px; flex: none; accent-color: var(--teal, #247b83); }
+.family-today label:has(> input[type="checkbox"]) > input {
+  grid-row: 1 / span 2;
+}
+.family-today label:has(> input[type="checkbox"]) > :not(input) {
+  grid-column: 2;
+}
+.family-today label:has(> input[type="checkbox"]) > span {
+  color: var(--ink-2, #4f5b66);
+}
+.family-today input[type="checkbox"] {
+  inline-size: 24px;
+  block-size: 24px;
+  flex: none;
+  accent-color: var(--teal, #247b83);
+}
 
 /* Help cards: the question never runs under the chevron. */
-.fam-help-cards summary { padding-inline-end: 3rem; position: relative; }
+.fam-help-cards summary {
+  padding-inline-end: 3rem;
+  position: relative;
+}

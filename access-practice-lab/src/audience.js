@@ -19,8 +19,13 @@ export const HUBS = Object.freeze({
   },
 });
 
-/** Lab views that ARE a hub: entering one remembers its audience. The Teacher Hub (access-teacher/) writes its own. */
-const HUB_VIEWS = Object.freeze({ students: "student", "family-start": "family" });
+/**
+ * Lab views that ARE a hub: entering one remembers its audience. The Teacher Hub (access-teacher/) writes its own.
+ * The family pages (/family, /family/practice, /family/progress, the `family` view) count as the family hub's own area:
+ * since the 2026-12-09 family rebuild a grown-up reaches the practice planner there without passing /family-start, and
+ * an activity launched from it must keep the family chrome (the Help My Child panel), not the student one.
+ */
+const HUB_VIEWS = Object.freeze({ students: "student", "family-start": "family", family: "family" });
 
 export const audienceForView = (view) => HUB_VIEWS[view] || "";
 
