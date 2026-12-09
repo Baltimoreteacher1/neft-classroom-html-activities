@@ -1,4 +1,4 @@
-// Future Language Lab: the hub (explore tab). Top of the page: the "Start here" card, then six large lab cards,
+// Future Language Lab: the hub (explore tab). Top of the page: option cards (six labs, Museum, Passport),
 // then the mission picker. Takes the view's in-memory `ui` state as an argument so it stays a pure renderer.
 
 import { BAND_INFO } from "../bands.js";
@@ -6,9 +6,8 @@ import { html, icon, BASE } from "../util.js";
 import { cardArtSVG } from "./card-art.js";
 import { ALL_MISSIONS, missionsForBand, systemMeta } from "./catalog.js";
 import { labProgress } from "./engine-progress.js";
-import { labCardsHTML, startCardHTML } from "./hub-top.js";
+import { labCardsHTML } from "./hub-top.js";
 import { BAND_PROFILE, GRADE_BANDS } from "./schema.js";
-import { recommendNextMission } from "./state.js";
 
 const EXHIBITS = [
   {
@@ -73,18 +72,6 @@ export function missionStatus(state, mission) {
   return "new";
 }
 
-/** The one mission the hub offers first: the newest unfinished draft in this grade band, else a recommended start. */
-function featuredMission(state, band) {
-  const drafts = missionsForBand(band)
-    .filter((m) => missionStatus(state, m) === "started")
-    .sort((a, b) => String(state.activeDrafts[b.id]?.updatedAt || "").localeCompare(String(state.activeDrafts[a.id]?.updatedAt || "")));
-  if (drafts.length) return { mission: drafts[0], kind: "continue" };
-  const rec = recommendNextMission(state, band, ALL_MISSIONS);
-  if (!rec) return null;
-  const anyDone = state.evidence.some((e) => e.band === band && e.transferred);
-  return { mission: rec.mission, kind: anyDone ? "next" : "first" };
-}
-
 function missionCardHTML(I, m, state) {
   const sys = systemMeta(m.system);
   const verb = VERBS[m.keyLanguageUse];
@@ -105,7 +92,6 @@ export function exploreViewHTML(I, band, state, ui, navHTML = "") {
   const bandMissions = missionsForBand(band);
   const profile = BAND_PROFILE[band] || BAND_PROFILE["3-5"];
   const picker = BAND_INFO[band]?.picker || band;
-  const featured = featuredMission(state, band);
   const verbs = VERB_ORDER.filter((v) => bandMissions.some((m) => m.keyLanguageUse === v));
   if (ui.verbFilter !== "all" && !verbs.includes(ui.verbFilter)) ui.verbFilter = "all";
   const statusRank = { started: 0, new: 1, done: 2 };
@@ -118,14 +104,11 @@ export function exploreViewHTML(I, band, state, ui, navHTML = "") {
   const limited = !ui.showAllCards && shown.length > FIRST_CARDS + 2;
   const cards = limited ? shown.slice(0, FIRST_CARDS) : shown;
   const lab = ui.systemFilter !== "all" ? systemMeta(ui.systemFilter) : null;
-  const fm = featured?.mission;
-  const fmVerb = fm ? VERBS[fm.keyLanguageUse] : null;
 
   const progress = labProgress(state, band, ALL_MISSIONS);
   return html`<div class="fl-explore">
-    ${startCardHTML(I, featured, fmVerb)}
     ${navHTML}
-    ${labCardsHTML(I, progress, ui.systemFilter)}
+    ${labCardsHTML(I, progress, ui.systemFilter, picker)}
 
     ${
       profile.audioFirst
@@ -169,11 +152,6 @@ export function exploreViewHTML(I, band, state, ui, navHTML = "") {
           : ""
       }
     </section>
-
-    <nav class="fl-also" aria-label="${I.S("More to explore", "Más para explorar")}">
-      <a class="fl-also-link" href="${BASE}/museum?grades=${picker}">${icon("worlds")} <span><strong>${I.T("Language Museum", "Museo del Lenguaje")}</strong> ${I.T("Four short rooms to explore.", "Cuatro salas breves.")}</span></a>
-      <button type="button" class="fl-also-link" data-fl-tab="passport">${icon("growth")} <span><strong>${I.T("My Language Passport", "Mi Pasaporte")}</strong> ${I.T("See the missions you finished.", "Mira las misiones terminadas.")}</span></button>
-    </nav>
 
     <details class="fl-educator-fold">
       <summary>${I.T("For teachers: goals, WIDA alignment and privacy", "Para docentes: metas, alineación WIDA y privacidad")}</summary>

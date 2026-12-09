@@ -1891,44 +1891,11 @@
 
 /* ── Calm mission picker (hub) ─────────────────────────────────────────────────────
    One featured mission, one row of plain-language choices, a short grid of picture cards. */
-.fl-feature {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  align-items: stretch;
-  overflow: hidden;
-  border: 1px solid var(--fl-border);
-  border-left-width: 1px;
-  border-radius: 1.4rem;
-  background: #ffffff;
-  box-shadow: var(--fl-shadow);
-}
-.fl-feature-art {
-  min-height: 15rem;
-  background: var(--fl-teal-soft);
-}
-.fl-feature-art .fl-card-art,
 .fl-mcard-art .fl-card-art {
   display: block;
   width: 100%;
   height: 100%;
 }
-.fl-feature-copy {
-  display: grid;
-  align-content: center;
-  gap: 0.55rem;
-  padding: clamp(1.25rem, 3vw, 2.25rem);
-}
-.fl-feature-copy h2 {
-  margin: 0;
-  color: var(--fl-navy);
-  font-size: clamp(1.45rem, 2.6vw, 2rem);
-  line-height: 1.15;
-  letter-spacing: -0.015em;
-}
-.fl-feature-copy p {
-  margin: 0;
-}
-.fl-feature-verb,
 .fl-mcard-verb {
   display: inline-flex;
   align-items: center;
@@ -1937,20 +1904,11 @@
   font-weight: 700;
   font-size: 0.95rem;
 }
-.fl-feature-verb .ico,
 .fl-mcard-verb .ico,
-.fl-verb .ico,
-.fl-also-link .ico {
+.fl-verb .ico {
   width: 1.15em;
   height: 1.15em;
   flex: none;
-}
-.fl-feature-go {
-  justify-self: start;
-  margin-top: 0.4rem;
-  min-height: 52px;
-  padding-inline: 1.4rem;
-  font-size: 1.05rem;
 }
 .fl-early-note {
   display: flex;
@@ -2133,39 +2091,6 @@
   padding-inline: 1.5rem;
 }
 
-.fl-also {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-.fl-also-link {
-  display: inline-flex;
-  flex: 1 1 18rem;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 56px;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--fl-border);
-  border-radius: 1rem;
-  background: #ffffff;
-  color: var(--fl-ink);
-  font: inherit;
-  text-align: start;
-  text-decoration: none;
-  cursor: pointer;
-}
-.fl-also-link:hover {
-  border-color: var(--fl-teal);
-}
-.fl-also-link strong {
-  display: block;
-  color: var(--fl-navy);
-}
-.fl-also-link .ico {
-  color: var(--fl-teal);
-  width: 1.5rem;
-  height: 1.5rem;
-}
 .fl-teacher-table-wrap {
   overflow-x: auto;
   margin-top: 1rem;
@@ -2191,15 +2116,6 @@
 .fl-teacher-table code {
   font-size: 0.82rem;
   overflow-wrap: anywhere;
-}
-@media (max-width: 760px) {
-  .fl-feature {
-    grid-template-columns: 1fr;
-  }
-  .fl-feature-art {
-    min-height: 0;
-    aspect-ratio: 2 / 1;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .fl-mcard,
@@ -3067,19 +2983,7 @@ html[data-a11y-motion="reduce"] .fl-complete-stamp {
   margin: 0;
 }
 
-/* ── Hub top: Start here card + six lab cards ─────────────────────────────────────── */
-.fl-start .fl-feature-go {
-  min-height: 56px;
-  min-width: 11rem;
-  justify-content: center;
-  font-size: 1.15rem;
-}
-.fl-start-line {
-  font-size: 1.1rem;
-}
-.fl-feature-verb strong {
-  color: var(--fl-navy);
-}
+/* ── Hub top: option cards (six labs, Museum, Passport) ─────────────────────────────────────── */
 .fl-labs {
   display: grid;
   gap: 0.9rem;
@@ -3135,6 +3039,16 @@ html[data-a11y-motion="reduce"] .fl-complete-stamp {
   text-align: left;
   cursor: pointer;
   box-shadow: var(--fl-shadow);
+}
+a.fl-lab-card {
+  box-sizing: border-box;
+  text-decoration: none;
+}
+.fl-lab--museum {
+  --lab: var(--fl-teal);
+}
+.fl-lab--passport {
+  --lab: var(--fl-amber);
 }
 .fl-lab-card:hover {
   border-color: var(--fl-navy);
@@ -3195,8 +3109,13 @@ html[data-a11y-motion="reduce"] .fl-complete-stamp {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+@media (min-width: 1200px) {
+  .fl-lab-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 
-/* Hub header on a phone: short, so "Start here" sits on the first screen. */
+/* Hub header on a phone: short, so the option cards sit on the first screen. */
 @media (max-width: 760px) {
   .fl-hero {
     gap: 0.6rem;
@@ -3223,16 +3142,6 @@ html[data-a11y-motion="reduce"] .fl-complete-stamp {
   .fl-hero-nav {
     padding-top: 0.6rem;
     gap: 0.5rem;
-  }
-  .fl-start .fl-feature-art {
-    display: none;
-  }
-  .fl-start .fl-feature-go {
-    width: 100%;
-  }
-  .fl-start .fl-feature-copy {
-    padding: 1rem;
-    gap: 0.4rem;
   }
 }
 
