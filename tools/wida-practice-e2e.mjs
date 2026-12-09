@@ -158,6 +158,9 @@ try {
     permissions: ["microphone"],
   });
   await context.addInitScript(SPEECH_STUB);
+  // Recorded clips play in real time (a script runs a minute or more); the e2e drives the flow with the fast
+  // speech stub instead. Real clip playback is checked separately against production.
+  await context.route(/\/audio\/[0-9a-f]{32}\.(mp3|marks\.json|dialogue\.json)/, (r) => r.abort());
   const page = await context.newPage();
   const errors = [];
   // web-vitals is a bare specifier Vite resolves at build time; the source tree cannot load it (not a WIDA error).
