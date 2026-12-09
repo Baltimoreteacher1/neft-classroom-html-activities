@@ -548,6 +548,12 @@ const COVERAGE = [
     /^(access-practice-lab\/(src\/cycle\/|content\/cycle\/|cycle\.css$|src\/views\/learn-cycle\.js$)|tools\/(cycle\/|access-learning-cycle(\.test|-e2e)\.mjs$)|docs\/language-page\/learning-cycle\/)/,
     ["validate:learning-cycle", "test", "validate:js-syntax", "check"],
   ],
+  // WIDA PRACTICE TESTS (/wida-tests, /wida-test/...): the forms, the engine, the player and its gates
+  // (WIDA-PRACTICE.md). The browser half is `npm run e2e:wida-practice`.
+  [
+    /^(access-practice-lab\/(content\/wida\/|pictures\/wida\/|src\/wida\/|src\/views\/wida-tests?\.js$|wida\.css$|WIDA-PRACTICE\.md$)|tools\/(validate-wida-practice|wida-practice(\.test|-e2e))\.mjs$)/,
+    ["validate:wida-practice", "validate:js-syntax", "check"],
+  ],
   // LEARN ENGLISH IN EVERY CLASS (/subjects): the generated subject index, its generator, the authored subject model and
   // the pages that show subject cards (tools/lp-subjects.test.mjs runs in `test`).
   [

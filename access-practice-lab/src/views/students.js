@@ -17,6 +17,7 @@ import { jumpSetAttrs, pickSet, practicePool } from "../quick-start.js";
 import { DEST_BY_ID } from "../sitemap.js";
 import { loadRecord, needsReview } from "../store.js";
 import { BASE, CORE_DOMAINS, DOMAIN_META, TIERS, ensureStylesheet, esc, html, icon, raw } from "../util.js";
+import { clusterForBand } from "../wida/store.js";
 import { continueTarget, recentRoom } from "./home-start.js";
 import {
   doorHTML,
@@ -67,6 +68,19 @@ const MORE_PLACES = [
     line: ["Build words, rehearse ideas, and revise your writing.", "Forma palabras, ensaya ideas y revisa tu escritura."],
   },
 ];
+
+/** The WIDA Practice Tests card: full ACCESS-format practice tests for the learner's grade cluster. */
+export function widaCardHTML(I, band) {
+  const cluster = clusterForBand(band);
+  if (!cluster) return "";
+  const kinder = cluster === "K";
+  return html`<a class="stu-wida" href="${BASE}/wida-tests?cluster=${cluster}" data-student-door="wida-tests">
+    <span class="stu-wida-ico" aria-hidden="true">${icon("tests")}</span>
+    <span><strong>${I.T("WIDA Practice Tests", "Pruebas de práctica WIDA")}</strong>
+      <span class="stu-wida-line">${kinder ? I.T("Practice ACCESS with a grown-up: a story, then point, talk, write and read.", "Practica ACCESS con un adulto: un cuento y luego señalar, hablar, escribir y leer.") : I.T("Full practice tests like ACCESS: Listening, Reading, Speaking and Writing.", "Pruebas de práctica completas como ACCESS: escuchar, leer, hablar y escribir.")}</span></span>
+    <span class="stu-wida-go" aria-hidden="true">${icon("arrow-right")}</span>
+  </a>`;
+}
 
 export function transferStep(domain) {
   if (domain === "Speaking" || domain === "Writing") return MORE_PLACES[1];
@@ -515,6 +529,7 @@ export async function render(ctx) {
       ${assigned}
       ${continueBar}
       ${pickerStageHTML(I, { pick, band, skill, support, shelf, quick })}
+      ${widaCardHTML(I, band)}
       ${lastItem ? transferHTML(I, lastItem.domain, lastItem.activity.title) : ""}
       <details class="stu-more">
         <summary id="stuMoreTitle">${I.T("More: stories, books, my progress", "Más: cuentos, libros, mi progreso")}</summary>

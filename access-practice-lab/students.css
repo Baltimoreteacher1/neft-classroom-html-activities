@@ -454,3 +454,48 @@ body:has(.stu-page) { background: var(--bg-canvas); }
   .stu-card-body strong { font-size: 0.95rem; }
 }
 @media (prefers-reduced-motion: reduce) { .stu-card { transition: none; } .stu-card:hover { transform: none; } }
+
+/* ---------- WIDA Practice Tests card (src/views/students.js) ---------- */
+.stu-wida {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.1rem 1.25rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #eef3fb, #fff);
+  border: 2px solid #c7d6ee;
+  text-decoration: none;
+  color: inherit;
+}
+.stu-wida:hover {
+  border-color: #1d4f91;
+}
+.stu-wida:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 3px;
+}
+.stu-wida-ico {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: #1d4f91;
+  color: #fff;
+}
+.stu-wida-ico .ico {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+.stu-wida strong {
+  display: block;
+  font-size: 1.2rem;
+}
+.stu-wida span.stu-wida-line {
+  color: var(--ink-2, #3b4a63);
+}
+.stu-wida-go .ico {
+  width: 1.5rem;
+  height: 1.5rem;
+}

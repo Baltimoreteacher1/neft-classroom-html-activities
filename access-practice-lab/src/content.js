@@ -68,6 +68,14 @@ export const loadPatterns = () => getJson("detective/patterns.json");
 export const loadGoalBank = () => getJson("goal-bank.json");
 export const loadMission = (id) => getJson(`missions/${encodeURIComponent(id)}.json`);
 export const loadTest = (id) => getJson(`tests/${encodeURIComponent(id)}.json`);
+/** A WIDA Practice Tests form, one per ACCESS grade-level cluster (WIDA-PRACTICE.md). */
+export async function loadWidaForm(cluster) {
+  const c = encodeURIComponent(cluster);
+  const [form, listening, reading, speaking, writing] = await Promise.all(
+    ["form", "listening", "reading", "speaking", "writing"].map((f) => getJson(`wida/${c}/${f}.json`)),
+  );
+  return { ...form, listening, reading, speaking, writing };
+}
 
 /** Activities in teaching order: category strands first, then any unlisted ones.
  *  Mirrors tools/lib/access-lab-content.mjs orderedActivities(), which orders the index. */

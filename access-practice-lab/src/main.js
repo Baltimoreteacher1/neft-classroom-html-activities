@@ -81,6 +81,8 @@ const VIEW_LOADERS = {
   "domain-lab": () => import("./views/domain-lab.js"),
   test: () => import("./views/test.js"),
   tests: () => import("./views/tests.js"),
+  "wida-tests": () => import("./views/wida-tests.js"),
+  "wida-test": () => import("./views/wida-test.js"),
   road: () => import("./views/road.js"),
   "ready-plan": () => import("./views/ready-plan.js"),
   family: () => import("./views/family.js"),
@@ -256,6 +258,9 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "reading" || a === "reading-room")
     return { ...r, view: "reading-room", id: b || "" };
   if (a === "test") return { ...r, view: "test", testId: b || "" };
+  // WIDA Practice Tests: /wida-tests?cluster=, /wida-test/<cluster>/<domain|report|booklet|kinder> (src/wida/).
+  if (a === "wida-tests") return { ...r, view: "wida-tests", cluster: q.get("cluster") || "" };
+  if (a === "wida-test") return { ...r, view: "wida-test", cluster: b || "", domain: c || "" };
   if (a === "listen-for-clue") return { ...r, view: a, round: Number(q.get("round") || 0) };
   // Context Lab: /domain-lab[/<Domain>[/<taskId>]] (src/views/domain-lab.js).
   if (a === "domain-lab") return { ...r, view: a, labDomain: b || "", labId: c || "" };
