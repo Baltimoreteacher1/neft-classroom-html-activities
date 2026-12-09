@@ -8,7 +8,7 @@ Honest status of the six-phase upgrade. Everything listed under "Shipped" is liv
 - **Phase 4 Language Museum:** grade doors ("Just take me in"), returning-visitor shortcut (`?doors=1` shows the doors again), collected-objects shelf, parallax and twinkle (off under reduced motion), arrow-key door navigation, and a View Transition zoom between Museum pages (plain render under reduced motion or without browser support).
 
 ## Not built (open)
-- Phase 1: offline app shell, code-splitting, CI size budgets, PERF_REPORT.md, the `/access-teacher/` horizontal overflow (not reproducible from source; needs a check on the built site).
+- Phase 1: per-route lab CSS/JS splitting, CI size budgets, PERF_REPORT.md, the `/access-teacher/` horizontal overflow (not reproducible from source; needs a check on the built site).
 - Phase 3: Luma extensions and `LUMA_RIVE_SPEC.md`.
 - Phase 4: fifth Museum room (changes saved data; needs Joel's decision) and living details.
 - Phase 5: speaking waveform/compare, Word Garden, hotspot scenes, juice.
