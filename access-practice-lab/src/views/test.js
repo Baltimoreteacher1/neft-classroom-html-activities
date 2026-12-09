@@ -590,6 +590,7 @@ function resultsHTML() {
 
 export async function render(ctx) {
   await ensureStylesheet("tests.css");
+  await ensureStylesheet("rehearsal.css");
   I = i18nFor(ctx);
   speechRate = ctx.prefs?.rate || 0.9;
   setComponentsI18n(I);

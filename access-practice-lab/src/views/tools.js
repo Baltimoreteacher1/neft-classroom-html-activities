@@ -7,7 +7,7 @@ import { i18nFor, makeI18n } from "../i18n.js";
 import { choiceTarget, inputHTML, reduceAnswer } from "../items.js";
 import { isRecording } from "../recorder.js";
 import { PREFIX } from "../store.js";
-import { BASE, announce, html, icon, raw, safeJson, storage } from "../util.js";
+import { BASE, announce, ensureStylesheet, html, icon, raw, safeJson, storage } from "../util.js";
 import { maker } from "../brand.js";
 
 // ── EduWonderLab rehearsal settings ───────────────────────────────────────────
@@ -122,6 +122,7 @@ const SAMPLE = {
 const state = { answer: undefined, flagged: false, typed: "", scratch: "" };
 
 export async function render(ctx) {
+  await ensureStylesheet("rehearsal.css");
   const I = i18nFor(ctx);
   const step = (n, title, body, { wide = false } = {}) =>
     html`<li class="tl-step ${wide ? "is-wide" : ""}">

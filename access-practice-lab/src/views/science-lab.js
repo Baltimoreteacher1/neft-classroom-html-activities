@@ -5,7 +5,7 @@
 // Feedback is the learner's own quoted words followed by a question. No timer, no score, no randomness.
 import { STAGE_META, STAGES, TRANSFER_STAGE } from "../content/science-lab.js";
 import { i18nFor } from "../i18n.js";
-import { announce, html } from "../util.js";
+import { announce, ensureStylesheet, html } from "../util.js";
 import {
   barChange,
   barInput,
@@ -78,6 +78,7 @@ let draftTimer = 0;
 const isStage = (id) => STAGES.includes(id) || id === TRANSFER_STAGE;
 
 export async function render(ctx) {
+  await Promise.all([ensureStylesheet("science-lab-argue.css"), ensureStylesheet("science-lab-share.css")]);
   const I = i18nFor(ctx);
   const t = targetOf(ctx);
   const stage = isStage(ctx.route.missionId) ? ctx.route.missionId : "";
