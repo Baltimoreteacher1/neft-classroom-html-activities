@@ -8,7 +8,7 @@ when this file is stale, when a migration column has no annotation, or when a br
 found in source has none. The rows say what each store holds today, including the places that hold a
 typed name; the never-collect list is checked separately by `tools/privacy-forbidden-scan.mjs`.
 
-D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 45. Log fields: 1.
+D1 tables: 72. Annotated D1 columns: 553. Device storage keys: 47. Log fields: 1.
 
 ## D1 (server)
 
@@ -625,6 +625,7 @@ Source: `migrations/0005_web_vitals.sql`
 | `ewl_comfort_v1` | Reading comfort settings: text size, font, spacing, contrast, motion. | until site data is cleared | clear site data |
 | `ewl_fs4_v1` | Family Math Studio 4.0 on homework pages: the chosen buddy picture and an optional buddy nickname the family types (free text, 14 characters at most, so it could hold a name), trophies for finished lessons (lesson id, unit, title, up to three vocabulary words, date), a count of problems answered per day, per-lesson progress (problems done, goal, completion date), which matching games were opened, and the reminder days and time. Never sent anywhere. | until the family presses Forget everything on this device (Family tab) or the browser clears site data | Forget everything on this device on the Family tab, then confirm; or clear site data |
 | `ewl_lab_drafts_v1` | Drafts of the student's own written claims in the Investigate lab (free text the student types). | until browser site data is cleared | clear site data |
+| `ewl_lab_steps_*` | Learning Lab layout on family homework pages: which step each stage (Discover, Build, Celebrate) is on for one lesson, as numbers only. No name, no answers, no typed text. Never sent anywhere. | until the browser clears site data | clear site data |
 | `ewl_lang` | English or Spanish choice for the EWL labs. | until site data is cleared | clear site data |
 | `ewl_lang_v1` | English or Spanish choice and display comfort for the Studio and Language Page. | until site data is cleared | clear site data |
 | `ewl_leitner_*_*` | Leitner review box for one fluency skill and question (spaced-practice schedule). | until site data is cleared | clear site data |
@@ -642,6 +643,7 @@ Source: `migrations/0005_web_vitals.sql`
 | `ewl_state_v1` | Curriculum 2.0 state on this device: current lesson, stage progress, Check-Yourself flags, vocabulary tokens, evidence notebook entries, display prefs. Evidence entries can hold text the student typed. | until the student or browser clears site data | clear site data; the student can also reset in the notebook |
 | `ewl_student_name` | Student name read by the EduPulse bridge and the games dashboard when present. Nothing in this repo writes this exact key; it is read as a fallback source of the student's typed name. | until site data is cleared | clear site data |
 | `ewl_studio_a11y_v1` | Studio language, WIDA-inspired support level, contrast and reduced-motion choices. A support level is a display setting chosen on this device; it is not sent anywhere. | until site data is cleared | clear site data |
+| `ewl_studio_compact` | Practice Studio pages: remembers the compact layout choice made with ?compact=on or ?compact=off, as the word on or off. Never sent anywhere. | until the browser clears site data | clear site data |
 | `ewl_studio_context_v1` | Last lesson, session and phase open in the Curriculum Studio. | until site data is cleared | clear site data |
 | `ewl_studio_resource_flags_v1` | Notes a user typed to flag a resource problem (lesson id, free text, time). Stays on the device. | until site data is cleared | clear site data |
 | `ewl_studio_state_v1_*` | Per-lesson Curriculum Studio theater state (steps opened, answers chosen). | until site data is cleared | clear site data |

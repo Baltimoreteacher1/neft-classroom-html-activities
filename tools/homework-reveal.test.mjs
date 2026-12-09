@@ -20,7 +20,7 @@ const lessons = readdirSync(DIR)
   }))
   .map((l) => ({ ...l, lessonId: l.id }));
 
-test("sweep covers every lesson", () => assert.equal(lessons.length, 166));
+test("sweep covers every lesson", () => assert.equal(lessons.length, 167));
 
 test("Almost right: wrong is never right, both languages, none where a glitch exists", () => {
   let cards = 0;

@@ -29,7 +29,7 @@ Socratic prompts), `bridge` (`class` = "in class today", `before` = "how you may
   },
   "classModel": { "name": { "en": "the 10% stepping stone", "es": "el peldaño del 10%" } },  // the lesson's own model/method name, used in headings and alt text
   "model": {                            // data -> SVG (assets/design/family/art/math-models.mjs). kind "none" only for mindset lessons.
-    "kind": "tape",                     // tape | doubleline | ratiotable | area | grid | numberline | coord | barplot | fraction | balance | order | kcf | none
+    "kind": "tape",                     // tape | doubleline | ratiotable | area | grid | numberline | coord | barplot | fraction | balance | order | kcf | gcf | none
     "data": { },                        // shape per kind below, built from the lesson's OWN numbers
     "alt": { "en": "", "es": "" }       // a real text alternative describing the math, mentions the numbers
   },
@@ -85,6 +85,7 @@ Socratic prompts), `bridge` (`class` = "in class today", `before` = "how you may
 | `balance`    | `{ left: [..], right: [..], unknown }`                                                                                                                |
 | `order`      | `{ steps: [{ rule: "start"\|"P"\|"E"\|"MD"\|"AS", expr }] }` — the expression rewritten one step per line; every line must equal the first (exact arithmetic), rules walk the ladder downward |
 | `kcf`        | `{ dividend, divisor }` — each a whole number, a fraction ("3/4") or a mixed number ("1 1/2"); drawn as the problem, both numbers as fractions (only when something converted), Keep / Change / Flip, then multiply across and simplify |
+| `gcf`        | `{ a, b }` — two whole numbers from 2 to 200; the renderer computes everything else. Drawn as two panels: "List the factors" (every factor of each number, shared ones filled in both rows, the greatest ringed, caption with the shared list and the GCF) and "Prime factors" (each number as prime circles, shared primes filled and joined to their partner, result box multiplying them). Hands-on: tap the shared factors, then the greatest; then match shared primes across the rows to build the product. GCF 1 keeps the picture without the hands-on panel |
 | `none`       | `{}`                                                                                                                                                  |
 
 ## Rules the gates enforce

@@ -145,6 +145,15 @@ const CSS = `@layer patterns {
 .hw-ho-step{padding:8px 10px;border-inline-start:4px solid var(--fm-border);background:var(--fm-raised);font-size:var(--fm-fs-md);line-height:var(--fm-lh-body)}
 .hw-ho-step[data-state=done]{border-inline-start-color:var(--fm-success-ink)}
 .hw-ho-step[data-state=now]{border-inline-start-color:var(--fm-primary);font-weight:600}
+.hw-ho-gcf{display:grid;gap:8px}
+.hw-ho-gcf-label{margin:4px 0 0;font-size:var(--fm-fs-sm);font-weight:600;color:var(--fm-text-muted)}
+.hw-ho-chip[data-found],.hw-ho-chip[data-pair]{border-color:var(--fm-primary);background:var(--fm-info-tint);color:var(--fm-text)}
+.hw-ho-chip[data-found]::after,.hw-ho-chip[data-pair]::after{content:" ✓"}
+.hw-ho-chip[data-best]{border-color:var(--fm-success-ink);background:var(--fm-success-tint);box-shadow:0 0 0 2px var(--fm-success-ink)}
+.hw-ho-chip[disabled]{opacity:1;cursor:default}
+.hw-ho-product{margin:0;font-size:var(--fm-fs-lg);font-weight:700;color:var(--fm-text)}
+.hw-ho-slot{display:inline-block;min-inline-size:1.8em;padding:2px 6px;border:2px dashed var(--fm-border);border-radius:var(--fm-radius-sm);text-align:center}
+.hw-ho-slot[data-on]{border-style:solid;border-color:var(--fm-primary)}
 @media (prefers-reduced-motion: no-preference){.hw-ho-mark,.hw-ho-bar[aria-pressed=true]{transition:background .15s ease}}
 }`;
 
@@ -1260,6 +1269,283 @@ function order(data, host) {
   });
 }
 
+/* ── gcf: find the shared factors, then match the shared primes ──────────── */
+
+const factorList = (n) => {
+  const out = [];
+  for (let k = 1; k <= n; k++) if (n % k === 0) out.push(k);
+  return out;
+};
+const primeList = (n) => {
+  const out = [];
+  let m = n;
+  for (let p = 2; p * p <= m; p++) {
+    while (m % p === 0) {
+      out.push(p);
+      m /= p;
+    }
+  }
+  if (m > 1) out.push(m);
+  return out;
+};
+
+function gcf(data, host) {
+  const a = Number(data?.a);
+  const b = Number(data?.b);
+  if (!Number.isInteger(a) || !Number.isInteger(b) || a < 2 || b < 2 || a > 200 || b > 200 || a === b) return false;
+  const fa = factorList(a);
+  const fb = factorList(b);
+  const shared = fa.filter((v) => fb.includes(v));
+  const best = shared[shared.length - 1];
+  // With no shared prime (GCF 1) there is nothing to match in part 2: keep the static picture.
+  if (best === 1) return false;
+  const pa = primeList(a);
+  const pb = primeList(b);
+  const sharedPrimes = [];
+  for (let i = 0, j = 0; i < pa.length && j < pb.length; ) {
+    if (pa[i] === pb[j]) {
+      sharedPrimes.push(pa[i]);
+      i++;
+      j++;
+    } else if (pa[i] < pb[j]) i++;
+    else j++;
+  }
+
+  const label = (en, es) => {
+    const p = document.createElement("p");
+    p.className = "hw-ho-gcf-label";
+    p.innerHTML = bi(en, es);
+    return p;
+  };
+  const chipRow = (en, es) => {
+    const row = document.createElement("div");
+    row.className = "hw-ho-row";
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", `${en} / ${es}`);
+    return row;
+  };
+  const chip = (v, en, es) => {
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "hw-ho-btn hw-ho-chip";
+    c.textContent = String(v);
+    c.setAttribute("aria-pressed", "false");
+    c.setAttribute("aria-label", `${en} / ${es}`);
+    return c;
+  };
+
+  /* Part 2: tap a prime in one row, then the same prime in the other row. */
+  function matchPart(body, api) {
+    const wrap = document.createElement("div");
+    wrap.className = "hw-ho-gcf";
+    const step = document.createElement("p");
+    step.className = "hw-ho-step";
+    step.dataset.state = "now";
+    step.innerHTML = bi(
+      `Method 2: prime factors. ${a} = ${pa.join(" × ")} and ${b} = ${pb.join(" × ")}. Tap a prime in the ${a} row, then the same prime in the ${b} row. Use each circle once.`,
+      `Método 2: factores primos. ${a} = ${pa.join(" × ")} y ${b} = ${pb.join(" × ")}. Toca un primo en la fila del ${a} y luego el mismo primo en la fila del ${b}. Usa cada círculo una sola vez.`,
+    );
+    const rows = { a: pa, b: pb };
+    const owner = { a, b };
+    const btns = { a: [], b: [] };
+    const used = { a: new Set(), b: new Set() };
+    let sel = null;
+    let matched = 0;
+    const slots = sharedPrimes.map(() => {
+      const s = document.createElement("span");
+      s.className = "hw-ho-slot";
+      s.textContent = "?";
+      return s;
+    });
+    const total = document.createElement("span");
+    total.textContent = "= ?";
+    const product = document.createElement("p");
+    product.className = "hw-ho-product";
+    slots.forEach((s, k) => product.append(...(k ? [" × ", s] : [s])));
+    product.append(" ", total);
+    const other = (side) => (side === "a" ? "b" : "a");
+    const pick = (side, i) => {
+      if (used[side].has(i) || matched === sharedPrimes.length) return;
+      const v = rows[side][i];
+      const b2 = btns[side][i];
+      if (!sel || sel.side === side) {
+        if (sel) btns[sel.side][sel.i].setAttribute("aria-pressed", "false");
+        const o = other(side);
+        if (!rows[o].some((w, k) => w === v && !used[o].has(k))) {
+          sel = null;
+          if (rows[o].includes(v)) {
+            api.miss(
+              `This ${v} has no partner left. Every ${v} in the ${owner[o]} row is already matched.`,
+              `Este ${v} ya no tiene pareja. Cada ${v} de la fila del ${owner[o]} ya está emparejado.`,
+            );
+          } else {
+            api.miss(
+              `${owner[o]} has no ${v} in its prime factors, so ${v} is not a shared prime.`,
+              `${owner[o]} no tiene ningún ${v} en sus factores primos, así que ${v} no es un primo compartido.`,
+            );
+          }
+          return;
+        }
+        sel = { side, i };
+        b2.setAttribute("aria-pressed", "true");
+        api.say(`Now tap a ${v} in the ${owner[o]} row.`, `Ahora toca un ${v} en la fila del ${owner[o]}.`, "near");
+        return;
+      }
+      const first = btns[sel.side][sel.i];
+      const fv = rows[sel.side][sel.i];
+      first.setAttribute("aria-pressed", "false");
+      if (fv !== v) {
+        sel = null;
+        api.miss(
+          `${fv} and ${v} do not match. A shared prime must be the same number in both rows.`,
+          `${fv} y ${v} no coinciden. Un primo compartido debe ser el mismo número en las dos filas.`,
+        );
+        return;
+      }
+      used[sel.side].add(sel.i);
+      used[side].add(i);
+      matched += 1;
+      for (const [s2, x] of [
+        [sel.side, first],
+        [side, b2],
+      ]) {
+        x.dataset.pair = String(matched);
+        x.disabled = true;
+        x.setAttribute("aria-label", `${v}, matched pair ${matched} (${owner[s2]}) / ${v}, pareja ${matched} (${owner[s2]})`);
+      }
+      sel = null;
+      slots[matched - 1].textContent = String(v);
+      slots[matched - 1].dataset.on = "";
+      if (matched === sharedPrimes.length) {
+        total.textContent = `= ${best}`;
+        step.dataset.state = "done";
+        api.say(
+          `The shared primes are ${sharedPrimes.join(" × ")} = ${best}. Both methods give the same GCF: ${best}.`,
+          `Los primos compartidos son ${sharedPrimes.join(" × ")} = ${best}. Los dos métodos dan el mismo MCD: ${best}.`,
+          "yes",
+        );
+      } else {
+        api.say(`Matched a ${v}. Look for another shared prime.`, `Emparejaste un ${v}. Busca otro primo compartido.`, "near");
+      }
+    };
+    wrap.append(step);
+    for (const side of ["a", "b"]) {
+      const n = owner[side];
+      wrap.append(label(`${n} =`, `${n} =`));
+      const row = chipRow(`Prime factors of ${n}`, `Factores primos de ${n}`);
+      rows[side].forEach((v, i) => {
+        const c = chip(v, `${v}, a prime factor of ${n}`, `${v}, factor primo de ${n}`);
+        c.addEventListener("click", () => pick(side, i));
+        btns[side].push(c);
+        row.append(c);
+      });
+      wrap.append(row);
+    }
+    wrap.append(label("Shared primes multiplied", "Primos compartidos multiplicados"), product);
+    body.append(wrap);
+    return step;
+  }
+
+  return panel(host, {
+    titleEn: "Find the GCF two ways",
+    titleEs: "Halla el MCD de dos maneras",
+    askEn: `Method 1: here are all the factors of ${a} and ${b}. Tap each number that is in both lists.`,
+    askEs: `Método 1: aquí están todos los factores de ${a} y de ${b}. Toca cada número que está en las dos listas.`,
+    build(body, api) {
+      const wrap = document.createElement("div");
+      wrap.className = "hw-ho-gcf";
+      const found = new Set();
+      let phase = "find";
+      const byValue = new Map();
+      const sharedOut = document.createElement("p");
+      sharedOut.className = "hw-ho-gcf-label";
+      const showShared = () => {
+        const list = [...found].sort((x, y) => x - y).join(", ");
+        sharedOut.innerHTML = list
+          ? bi(`Shared factors: ${list}`, `Factores compartidos: ${list}`)
+          : bi("Shared factors: tap to find them", "Factores compartidos: tócalos para encontrarlos");
+      };
+      const tap = (v, n, o) => {
+        if (phase === "find") {
+          if (!factorList(o).includes(v)) {
+            api.miss(
+              `${v} is a factor of ${n}, but not of ${o}. Try another.`,
+              `${v} es factor de ${n}, pero no de ${o}. Prueba otro.`,
+            );
+            return;
+          }
+          if (found.has(v)) return;
+          found.add(v);
+          for (const c of byValue.get(v)) {
+            c.dataset.found = "";
+            c.setAttribute("aria-pressed", "true");
+          }
+          showShared();
+          if (found.size === shared.length) {
+            phase = "best";
+            api.say(
+              `You found all ${shared.length} shared factors. Now tap the greatest one.`,
+              `Encontraste los ${shared.length} factores compartidos. Ahora toca el mayor.`,
+              "near",
+            );
+          } else {
+            const left = shared.length - found.size;
+            api.say(
+              `${v} is in both lists. ${left} more to find.`,
+              `${v} está en las dos listas. ${left === 1 ? "Falta 1" : `Faltan ${left}`}.`,
+              "near",
+            );
+          }
+          return;
+        }
+        if (phase !== "best") return;
+        if (!found.has(v)) {
+          api.miss(
+            `${v} is not in both lists. Tap one of the shared factors.`,
+            `${v} no está en las dos listas. Toca uno de los factores compartidos.`,
+          );
+          return;
+        }
+        if (v !== best) {
+          api.miss(`${v} is shared, but there is a bigger one.`, `${v} es compartido, pero hay uno mayor.`);
+          return;
+        }
+        phase = "done";
+        for (const c of byValue.get(v)) c.dataset.best = "";
+        wrap.querySelectorAll(".hw-ho-chip").forEach((c) => {
+          c.disabled = true;
+        });
+        api.say(
+          `Yes. The GCF of ${a} and ${b} is ${best}. Now check it with Method 2.`,
+          `Sí. El MCD de ${a} y ${b} es ${best}. Ahora compruébalo con el Método 2.`,
+          "yes",
+        );
+        const next = matchPart(body, api);
+        next.setAttribute("tabindex", "-1");
+        next.focus({ preventScroll: false });
+      };
+      for (const [n, list, o] of [
+        [a, fa, b],
+        [b, fb, a],
+      ]) {
+        wrap.append(label(`Factors of ${n}`, `Factores de ${n}`));
+        const row = chipRow(`Factors of ${n}`, `Factores de ${n}`);
+        for (const v of list) {
+          const c = chip(v, `${v}, a factor of ${n}`, `${v}, factor de ${n}`);
+          c.addEventListener("click", () => tap(v, n, o));
+          if (!byValue.has(v)) byValue.set(v, []);
+          byValue.get(v).push(c);
+          row.append(c);
+        }
+        wrap.append(row);
+      }
+      showShared();
+      wrap.append(sharedOut);
+      body.append(wrap);
+    },
+  });
+}
+
 /* ── coord: plot the point the lesson asks about ─────────────────────────── */
 
 function coord(data, host) {
@@ -1340,7 +1626,7 @@ function coord(data, host) {
 
 /* ── dispatcher ─────────────────────────────────────────────────────────── */
 
-const KINDS = { tape, ratiotable, numberline, doubleline, barplot, area, grid, kcf, balance, order, coord };
+const KINDS = { tape, ratiotable, numberline, doubleline, barplot, area, grid, kcf, gcf, balance, order, coord };
 
 /** Mount one panel. Returns true when this lesson's model supports an activity. */
 export function mountHandsOn(host) {

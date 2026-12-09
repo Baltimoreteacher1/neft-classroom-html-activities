@@ -341,7 +341,7 @@ test("CLI path: --dry-run prints the estimate and never touches AWS", async () =
     log: (l) => lines.push(l),
   });
   assert.equal(code, 0);
-  assert.match(lines.join("\n"), /332 records.*\n.*estimate \$\d+\.\d\d/);
+  assert.match(lines.join("\n"), /334 records.*\n.*estimate \$\d+\.\d\d/);
 });
 
 test("an unverified price blocks the dry run with a spend error", async () => {

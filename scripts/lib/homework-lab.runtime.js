@@ -1,0 +1,278 @@
+/* Family homework, Learning Lab shell: page runtime (bundled by scripts/lib/homework-lab.mjs).
+   It adds no problem and no answer. Each stage panel (#hw_panel_<id>) already holds its blocks in order; this shows them
+   one step card at a time with "Step n of N", a progress bar and Back / Continue, and turns the stage's optional
+   celebration (certificate, photo, sign-off and badges) into the final card. Nothing is moved or cloned, so answer
+   checking, hints, saved progress and print work as before. Plain ES5 like the rest of the page. */
+var STEPPED = { connect: 1, explore: 1, done: 1 };
+var SKIP = /(^|\s)(hw-listen-bar|fp-head|tab-flow-nav|hw-lab-progress|hw-lab-nav)(\s|$)/;
+var BACK = /(^|\s)(fp-understand-cta|fp-optional)(\s|$)/;
+var S = { order: [], step: {}, shown: null, enter: null };
+var KEY = "ewl_lab_steps_" + (window.LESSON_ID || location.pathname);
+
+function lsGet() {
+  try {
+    return JSON.parse(window.localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+function lsSet() {
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(S.step));
+  } catch (e) {}
+}
+function bi(en, es) {
+  return '<span class="lang-en">' + en + '</span><span class="lang-es" lang="es">' + es + "</span>";
+}
+function reducedMotion() {
+  return (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+function tabLabel(id) {
+  var b = document.getElementById("hw_tab_" + id);
+  var en = b && b.querySelector(".tab-en"),
+    es = b && b.querySelector(".tab-es");
+  return { en: en ? en.textContent.trim() : id, es: es ? es.textContent.trim() : id };
+}
+
+/* A block is a direct child of the panel with something to see. Empty mounts (filled later by another script) are
+   skipped now and picked up the next time the stage is shown. */
+function hasContent(n) {
+  if (n.hidden || n.tagName === "SCRIPT" || n.tagName === "STYLE" || n.tagName === "TEMPLATE")
+    return false;
+  if (SKIP.test(n.className || "")) return false;
+  return Boolean(
+    n.textContent.replace(/\s+/g, "") || n.querySelector("svg, canvas, img, input, button"),
+  );
+}
+function celebrateBlock(n) {
+  return n.tagName === "DETAILS" && /(^|\s)fp-celebrate(\s|$)/.test(n.className);
+}
+function groups(panel) {
+  var out = [];
+  var carry = [];
+  Array.prototype.forEach.call(panel.children, function (n) {
+    if (!hasContent(n)) return;
+    if (celebrateBlock(n)) {
+      out.push({ els: carry.concat([n]), celebrate: true });
+      carry = [];
+      return;
+    }
+    if (
+      out.length &&
+      !carry.length &&
+      (n.tagName === "BUTTON" || BACK.test(n.className || "")) &&
+      !out[out.length - 1].celebrate
+    ) {
+      out[out.length - 1].els.push(n);
+      return;
+    }
+    if (/(^|\s)family-plain-start(\s|$)/.test(n.className || "")) {
+      carry.push(n);
+      return;
+    }
+    out.push({ els: carry.concat([n]) });
+    carry = [];
+  });
+  if (carry.length) out.push({ els: carry });
+  return out;
+}
+
+function ensureChrome(panel) {
+  if (!panel.querySelector(":scope > .hw-lab-progress")) {
+    var prog = document.createElement("div");
+    prog.className = "hw-lab-progress";
+    prog.innerHTML =
+      '<span class="hw-lab-progress__label" role="status" aria-live="polite"></span><div class="hw-lab-progress__bar" aria-hidden="true"><i></i></div>';
+    var head =
+      panel.querySelector(":scope > .fp-head") || panel.querySelector(":scope > .hw-listen-bar");
+    panel.insertBefore(prog, head ? head.nextSibling : panel.firstChild);
+  }
+  if (!panel.querySelector(":scope > .hw-lab-nav")) {
+    var nav = document.createElement("nav");
+    nav.className = "hw-lab-nav";
+    nav.setAttribute("aria-label", "Steps");
+    nav.innerHTML =
+      '<button type="button" class="hw-lab-btn" data-lab="back">' +
+      bi("Back", "Atrás") +
+      "</button>" +
+      '<button type="button" class="hw-lab-btn hw-lab-btn--go" data-lab="next"></button>';
+    panel.appendChild(nav);
+  }
+}
+function celebrateCard(d) {
+  if (d.hasAttribute("data-lab-celebrate")) return;
+  d.setAttribute("data-lab-celebrate", "");
+  d.open = true;
+  var t = document.createElement("h3");
+  t.className = "hw-lab-celebrate-title";
+  t.innerHTML = bi("🎉 Celebrate", "🎉 Celebra");
+  var summary = d.querySelector(":scope > summary");
+  d.insertBefore(t, summary ? summary.nextSibling : d.firstChild);
+}
+
+function render(panel, focus) {
+  var id = panel.id.replace("hw_panel_", "");
+  var i = S.order.indexOf(id);
+  if (i < 0) return;
+  ensureChrome(panel);
+  var g = STEPPED[id] ? groups(panel) : [];
+  var n = g.length;
+  var at = S.step[id] || 0;
+  if (S.enter === "last") at = n - 1;
+  S.enter = null;
+  at = Math.max(0, Math.min(at, n - 1));
+  S.step[id] = at;
+  Array.prototype.forEach.call(
+    panel.querySelectorAll(":scope > [data-lab-off], :scope > [data-lab-step]"),
+    function (el) {
+      el.removeAttribute("data-lab-off");
+      el.removeAttribute("data-lab-step");
+    },
+  );
+  g.forEach(function (grp, k) {
+    grp.els.forEach(function (el) {
+      if (k !== at) el.setAttribute("data-lab-off", "");
+      else if (el.tagName !== "BUTTON") el.setAttribute("data-lab-step", "");
+      if (grp.celebrate && celebrateBlock(el)) celebrateCard(el);
+    });
+  });
+  var kicker = panel.querySelector(".fp-head .fp-kicker");
+  if (kicker)
+    kicker.innerHTML = bi(
+      "Stage " + (i + 1) + " of " + S.order.length,
+      "Etapa " + (i + 1) + " de " + S.order.length,
+    );
+  var prog = panel.querySelector(":scope > .hw-lab-progress");
+  prog.hidden = n < 2;
+  if (n > 1) {
+    prog.querySelector(".hw-lab-progress__label").innerHTML = bi(
+      "Step " + (at + 1) + " of " + n,
+      "Paso " + (at + 1) + " de " + n,
+    );
+    prog.querySelector("i").style.width = ((at + 1) / n) * 100 + "%";
+  }
+  var nav = panel.querySelector(":scope > .hw-lab-nav");
+  var lastStep = n < 2 || at === n - 1;
+  var next = S.order[i + 1];
+  nav.querySelector('[data-lab="back"]').hidden = i === 0 && at === 0;
+  var go = nav.querySelector('[data-lab="next"]');
+  go.hidden = lastStep && !next;
+  if (!lastStep) go.innerHTML = bi("Continue", "Continuar");
+  else if (next) {
+    var l = tabLabel(next);
+    go.innerHTML = bi("Continue to " + l.en, "Continuar a " + l.es);
+  }
+  lsSet();
+  if (focus) {
+    panel.setAttribute("tabindex", "-1");
+    panel.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
+    panel.focus({ preventScroll: true });
+  }
+}
+
+function visiblePanel() {
+  for (var k = 0; k < S.order.length; k++) {
+    var p = document.getElementById("hw_panel_" + S.order[k]);
+    if (p && !p.hidden) return p;
+  }
+  return null;
+}
+function openStage(id) {
+  var b = document.getElementById("hw_tab_" + id);
+  if (typeof window.switchHomeworkTab === "function") window.switchHomeworkTab(id);
+  else if (b) b.click();
+}
+function move(panel, dir) {
+  var id = panel.id.replace("hw_panel_", "");
+  var i = S.order.indexOf(id);
+  var n = STEPPED[id] ? groups(panel).length : 1;
+  var at = S.step[id] || 0;
+  if (dir > 0 && at < n - 1) {
+    S.step[id] = at + 1;
+    return render(panel, true);
+  }
+  if (dir < 0 && at > 0) {
+    S.step[id] = at - 1;
+    return render(panel, true);
+  }
+  var to = S.order[i + dir];
+  if (!to) return;
+  if (dir > 0) S.step[to] = 0;
+  else S.enter = "last";
+  openStage(to);
+  var p = document.getElementById("hw_panel_" + to);
+  if (p && !p.hidden) render(p, true);
+}
+
+function onClick(e) {
+  var b = e.target && e.target.closest && e.target.closest(".hw-lab-nav [data-lab]");
+  if (!b) return;
+  var panel = b.closest('[id^="hw_panel_"]');
+  if (panel) move(panel, b.getAttribute("data-lab") === "next" ? 1 : -1);
+}
+
+function start() {
+  var bar = document.querySelector(".homework-tab-bar");
+  var panels = document.getElementById("hw_tab_panels");
+  if (!bar || !panels) return;
+  S.order = Array.prototype.map.call(
+    bar.querySelectorAll(".homework-tab-btn[data-tab]"),
+    function (b) {
+      return b.getAttribute("data-tab");
+    },
+  );
+  if (!S.order.length) return;
+  S.step = lsGet();
+  S.order.forEach(function (id) {
+    var p = document.getElementById("hw_panel_" + id);
+    if (p) render(p, false);
+  });
+  document.addEventListener("click", onClick);
+  new MutationObserver(function () {
+    var p = visiblePanel();
+    if (p && p !== S.shown) {
+      S.shown = p;
+      render(p, false);
+    }
+  }).observe(panels, { attributes: true, attributeFilter: ["hidden"], subtree: true });
+  /* Some blocks (word bridge, replay, explain studio) are filled in by other scripts after load. Re-draw the stage
+     when its direct children change; render() only adds nodes the first time, so this settles at once. */
+  S.order.forEach(function (id) {
+    var p = document.getElementById("hw_panel_" + id);
+    if (!p || !STEPPED[id]) return;
+    var queued = false;
+    new MutationObserver(function () {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(function () {
+        queued = false;
+        render(p, false);
+      });
+    }).observe(p, { childList: true });
+  });
+  S.shown = visiblePanel();
+  document.documentElement.setAttribute("data-hw-lab", "on");
+  window.EWLLab = {
+    step: function (id) {
+      return S.step[id] || 0;
+    },
+    total: function (id) {
+      var p = document.getElementById("hw_panel_" + id);
+      return p && STEPPED[id] ? groups(p).length : 1;
+    },
+    next: function () {
+      var p = visiblePanel();
+      if (p) move(p, 1);
+    },
+    back: function () {
+      var p = visiblePanel();
+      if (p) move(p, -1);
+    },
+  };
+}
+
+if (document.readyState === "complete") start();
+else window.addEventListener("load", start);
