@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "e4c110fe898a";
+const BUILD_HASH = "eae52de7134a";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=55837",
   "/access-practice-lab/home.css?v=4414b",
@@ -166,7 +166,6 @@ const PRECACHE_MORE = [
   "/access-practice-lab/class.css?v=beaa3",
   "/access-practice-lab/practice-games.css?v=c585b",
   "/access-practice-lab/publisher.css?v=0764c",
-  "/access-practice-lab/rehearsal.css?v=62b4b",
   "/access-practice-lab/early.css?v=37326",
   "/access-practice-lab/intro.css?v=611b3",
   "/access-practice-lab/intro-guide.css?v=c8d4d",
@@ -184,8 +183,6 @@ const PRECACHE_MORE = [
   "/access-practice-lab/science-lab.css?v=17413",
   "/access-practice-lab/science-lab-scenes.css?v=373a4",
   "/access-practice-lab/science-lab-steps.css?v=a868e",
-  "/access-practice-lab/science-lab-argue.css?v=c6e34",
-  "/access-practice-lab/science-lab-share.css?v=aa2b7",
   "/access-practice-lab/journey-map.css?v=88c03",
   "/access-practice-lab/journey-runner.css?v=f8646",
   "/access-practice-lab/journey-scene.css?v=b3ecf",
@@ -285,6 +282,9 @@ const PRECACHE_MORE = [
   "/access-practice-lab/offline.css",
   "/access-practice-lab/pathways.css",
   "/access-practice-lab/phonics-studio.css",
+  "/access-practice-lab/rehearsal.css",
+  "/access-practice-lab/science-lab-argue.css",
+  "/access-practice-lab/science-lab-share.css",
   "/access-practice-lab/science-of-reading.css",
   "/access-practice-lab/sentences-lab.css",
   "/access-practice-lab/shared-ui.css",
@@ -1775,7 +1775,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/science-lab-text.js?v=1a073",
   "/access-practice-lab/src/views/science-lab-ui.js?v=ba750",
   "/access-practice-lab/src/views/science-lab-work.js?v=98c21",
-  "/access-practice-lab/src/views/science-lab.js?v=5b74c",
+  "/access-practice-lab/src/views/science-lab.js?v=45345",
   "/access-practice-lab/src/views/science-of-reading.js?v=49ea4",
   "/access-practice-lab/src/views/search.js?v=f0623",
   "/access-practice-lab/src/views/sentences-map.js?v=9bc63",
@@ -1807,10 +1807,10 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/views/test-live-tools.js?v=de470",
   "/access-practice-lab/src/views/test-modes.js?v=7eb7c",
   "/access-practice-lab/src/views/test-report.js?v=2880d",
-  "/access-practice-lab/src/views/test.js?v=eeb6a",
+  "/access-practice-lab/src/views/test.js?v=ba309",
   "/access-practice-lab/src/views/tests.js?v=d646c",
   "/access-practice-lab/src/views/time-machine.js?v=b4114",
-  "/access-practice-lab/src/views/tools.js?v=fd893",
+  "/access-practice-lab/src/views/tools.js?v=529b0",
   "/access-practice-lab/src/views/twr.js?v=edf03",
   "/access-practice-lab/src/views/units-common.js?v=0cdeb",
   "/access-practice-lab/src/views/units-lesson.js?v=8beef",
