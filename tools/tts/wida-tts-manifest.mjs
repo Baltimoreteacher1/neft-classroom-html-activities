@@ -3,6 +3,7 @@
  * wida-tts-manifest.mjs: every line the WIDA Practice Tests speak, cast with the player's own casting
  * (access-practice-lab/src/wida/voices.js), written as a render-tts manifest:
  *   tools/tts/wida-tts-manifest.json   { clips: [{ key, text, lang, voice, sources }] }
+ * One command for the whole chain: npm run wida:voices (manifest, render, upload to R2, clip index).
  * Then: node tools/tts/render-tts.mjs --manifest tools/tts/wida-tts-manifest.json [--dry-run]
  *       node tools/tts/upload-r2.mjs   &&   node tools/tts/build-clip-index.mjs
  *   --check   fail when the committed manifest is stale (content changed since it was built)

@@ -12,6 +12,7 @@
     "generate:access-finder-metadata": "node tools/generate-access-finder-metadata.mjs",
     "validate:wida-practice": "node tools/validate-wida-practice.mjs && node tools/wida-practice.test.mjs && node tools/tts/wida-tts-manifest.mjs --check",
     "e2e:wida-practice": "node tools/wida-practice-e2e.mjs",
+    "wida:voices": "node tools/tts/wida-tts-manifest.mjs && node tools/tts/render-tts.mjs --manifest tools/tts/wida-tts-manifest.json && node tools/tts/upload-r2.mjs && node tools/tts/build-clip-index.mjs",
     "validate:access-finder-metadata": "node tools/generate-access-finder-metadata.mjs --check",
     "validate:learning-labs": "node tools/learning-labs.test.mjs",
     "validate:math-museum": "node tools/math-museum.test.mjs",
