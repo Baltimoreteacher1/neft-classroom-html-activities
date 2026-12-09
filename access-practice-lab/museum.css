@@ -32,3 +32,11 @@
 .lm-twinkle-2{animation-delay:.9s!important}.lm-twinkle-3{animation-delay:1.7s!important}
 @keyframes lm-blink{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}}
 @media(max-width:760px){.lm-doors{grid-template-columns:repeat(2,minmax(0,1fr))}.lm-door-peek{max-width:none}}
+
+/* Room entry: a short zoom/crossfade between Museum pages (only runs when a View Transition is started, never under reduced motion). */
+@media (prefers-reduced-motion: no-preference) {
+  .lm-vt::view-transition-old(root) { animation: lm-vt-out 180ms ease-in both; }
+  .lm-vt::view-transition-new(root) { animation: lm-vt-in 260ms ease-out both; }
+}
+@keyframes lm-vt-out { to { opacity: 0; transform: scale(1.04); } }
+@keyframes lm-vt-in { from { opacity: 0; transform: scale(0.97); } }
