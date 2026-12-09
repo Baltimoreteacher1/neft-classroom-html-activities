@@ -25,7 +25,6 @@ html[data-hw-lab] body {
   background: var(--lab-bg);
   background-image: none;
   font-family: var(--lab-body);
-  color: var(--lab-ink);
 }
 
 /* ---- header: the Learning Lab navy band -------------------------------------------------------------------- */
@@ -379,4 +378,64 @@ html[data-hw-lab] .homework-tab-btn {
 html[data-hw-lab] .homework-tab-btn .tab-label,
 html[data-hw-lab] .homework-tab-btn .tab-label * {
   color: inherit !important;
+}
+
+/* ---- short header, extras under the stages ----------------------------------------------------------------- */
+html[data-hw-lab] .hw-hero .fm-hero__title,
+html[data-hw-lab] .hw-hero .fm-hero__title * {
+  font-family: var(--lab-display) !important;
+}
+html[data-hw-lab] .hw-hero .hw-hero-bigidea {
+  display: none;
+}
+.hw-lab-start {
+  margin-top: 14px;
+}
+.hw-lab-btn--start {
+  background: var(--lab-mustard);
+  border-color: var(--lab-mustard);
+  color: #1d2a3a;
+}
+html[data-hw-lab] #hw_panel_check > .hw-mission-start {
+  background: var(--lab-surface);
+  border: 0;
+  border-top: 4px solid var(--lab-mustard);
+  border-radius: 18px;
+  box-shadow: var(--lab-shadow);
+  padding: clamp(14px, 2.4vw, 22px);
+  margin: 0;
+  max-width: none;
+}
+.hw-lab-extras {
+  max-width: 860px;
+  margin: 28px auto 0;
+  display: grid;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--lab-line);
+}
+.hw-lab-extras__title {
+  font: 700 1.25rem/1.2 var(--lab-display);
+  color: var(--lab-teal-ink);
+  margin: 0;
+}
+.hw-lab-extras > .hw-v4-card,
+.hw-lab-extras > .hw-weekly-sheet {
+  background: var(--lab-surface);
+  border: 1px solid var(--lab-line);
+  border-radius: 18px;
+  box-shadow: var(--lab-shadow);
+  margin: 0;
+}
+/* The family shell's own rule loses to an older link color, which left "This Week" and "Math Studio" dark on navy. */
+html[data-hw-lab] nav.family-shell > a:not([aria-current="page"]) {
+  color: #ffffff !important;
+}
+html[data-hw-lab] .hw-hero .fm-hero::before {
+  display: none;
+}
+html[data-hw-lab] .tab-panel-inner > .fm-hook {
+  max-width: none;
+  width: auto;
+  transform: none;
 }

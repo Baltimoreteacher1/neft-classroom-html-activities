@@ -207,7 +207,58 @@ function move(panel, dir) {
   if (p && !p.hidden) render(p, true);
 }
 
+/* The Learning Lab opens on a short header and the stage bar. The story problem becomes Discover's first card, the
+   time chooser moves into Practice (where it decides how many problems show), and the Studio Buddy and weekly sheet
+   move to an Extras section under the stages. Nodes are moved, never cloned, so every id and handler stays the same. */
+function arrange() {
+  var hero = document.querySelector(".hw-hero");
+  var shell = document.querySelector(".homework-tabs-shell");
+  if (!hero || !shell) return;
+  var connect = document.getElementById("hw_panel_" + S.order[0]);
+  var practice = document.getElementById("hw_panel_check");
+  var hook = hero.querySelector(".fm-hook");
+  if (hook && connect) {
+    var head = connect.querySelector(":scope > .fp-head");
+    connect.insertBefore(hook, head ? head.nextSibling : connect.firstChild);
+  }
+  var action = hero.querySelector(".hw-mission-start");
+  if (action && practice) {
+    var phead = practice.querySelector(":scope > .fp-head");
+    practice.insertBefore(action, phead ? phead.nextSibling : practice.firstChild);
+  }
+  var extras = document.createElement("section");
+  extras.className = "hw-lab-extras";
+  extras.setAttribute("aria-labelledby", "hw_lab_extras_title");
+  extras.innerHTML =
+    '<h2 class="hw-lab-extras__title" id="hw_lab_extras_title">' +
+    bi("Extras for families", "Extras para familias") +
+    "</h2>";
+  [".hw-v4-card", ".hw-weekly-sheet"].forEach(function (sel) {
+    var n = hero.querySelector(sel);
+    if (n) extras.appendChild(n);
+  });
+  if (extras.children.length > 1) shell.parentNode.insertBefore(extras, shell.nextSibling);
+  var copy = hero.querySelector(".fm-hero__copy");
+  if (copy && !copy.querySelector(".hw-lab-start")) {
+    var go = document.createElement("div");
+    go.className = "hw-lab-start";
+    go.innerHTML =
+      '<button type="button" class="hw-lab-btn hw-lab-btn--start" data-lab="start">' +
+      bi("Start the lesson", "Empezar la lección") +
+      "</button>";
+    copy.appendChild(go);
+  }
+}
+function startLesson() {
+  var first = S.order[0];
+  S.step[first] = 0;
+  openStage(first);
+  var p = document.getElementById("hw_panel_" + first);
+  if (p) render(p, true);
+}
+
 function onClick(e) {
+  if (e.target && e.target.closest && e.target.closest('[data-lab="start"]')) return startLesson();
   var b = e.target && e.target.closest && e.target.closest(".hw-lab-nav [data-lab]");
   if (!b) return;
   var panel = b.closest('[id^="hw_panel_"]');
@@ -226,6 +277,7 @@ function start() {
   );
   if (!S.order.length) return;
   S.step = lsGet();
+  arrange();
   S.order.forEach(function (id) {
     var p = document.getElementById("hw_panel_" + id);
     if (p) render(p, false);
