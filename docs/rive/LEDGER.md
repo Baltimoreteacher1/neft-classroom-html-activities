@@ -170,3 +170,27 @@ and links every manifest entry into `tools/rive/harness.html`.
 Agent setup (outside this repo): skill `rive-education` is canonical in `~/.agents/skills/rive-education/` and linked
 into `~/.claude/skills`, `~/.codex/skills`, `~/.gemini/skills`; the Rive Desktop MCP (`http://127.0.0.1:9791/mcp`) is
 registered in Claude Code, Codex, Antigravity IDE (`~/.gemini/config/mcp_config.json`), `~/.agents/mcp.json` and Gemini CLI.
+
+## Wave 1 and 2: new assets and reused hosts (2026-12-09)
+
+Built from the three audits (`~/reports/rive-audit-*.md`). Every row names the real host state it draws; Rive never
+decides. Each has a unit test and a Chromium journey (390 and 1280px, `?rive=off`, reduced motion, keyboard, axe, console).
+
+| Experience | Route | Asset | Host state drawn | Test |
+| --- | --- | --- | --- | --- |
+| Word parts (vocabulary visualization) | ACCESS Lab, Vocab Academy Word Builder | `word-parts` (new) | slots placed; `wordReal` only after the game validates a real word | `tools/word-parts-rive.test.mjs`, `verify:rive-games-browser` |
+| Story path (visual sequencing) | ACCESS Lab, Story Creator | `story-path` (new) | panels finished in the fixed four-panel order | `tools/story-path-rive.test.mjs`, `verify:rive-games-browser` |
+| Talk turns (conversation scenario) | ACCESS Lab, Conversation Crossroads | `talk-turns` (new) | real phase, real recording state, pick outcome; no simulated AI | `tools/talk-turns-rive.test.mjs`, `verify:rive-games-browser` |
+| Mic on every recorder | ACCESS Lab recorders (about 18 hosts), Readiness Kit | `voice-mic` (reused) | `recorderHTML` default `mic = true`; level and recording state from the real recorder | `tools/verify-rive-mic-browser.mjs` |
+| Assigned work ring | Student Hub "From your teacher" | `progress` (reused) | finished / total of assigned work; no due dates or overdue | `tools/assigned-progress.test.mjs`, `tools/verify-rive-hub-progress-browser.mjs` |
+| Escape Room lock | ACCESS Lab, Escape Room | `gate-machine` (reused) | `rs.status`, `rs.tries`, chambers cleared; revealed round stays jammed | `tools/escape-room-rive.test.mjs`, `tools/verify-rive-escape-room-browser.mjs` |
+| Expedition world scene | eduwonderlab.com Learning Labs, Units 2-9 (40 labs) | `expedition-world` (new) | `expedition.repaired`, `selected`, theme; Units 1 and 10 labs keep their SVG | `tools/expedition-world-rive.test.mjs`, `tools/verify-rive-expedition-browser.mjs` |
+
+Decided against (reasons in the audit reports): Room Timer rotation (no-timer rule), badge-earned (streak feel), the
+expedition game engine (combo streaks), trapezoid/pyramid/prism/inequality companions (motion figures, JSXGraph and
+Three.js already cover them), Fluency Buddy (affective only), connector climb, word garden, journey rail.
+
+Shared stage helper for views that re-render their whole page: `access-practice-lab/src/views/rive-keep.js`.
+Spanish text added by this wave: none new except the talk-turns turn line, which is unreviewed.
+Open: Reality recorder Record button did nothing in one probe (not traced, change is additive markup only); Safari and
+real-device checks not run; Spanish review of the talk-turns line.

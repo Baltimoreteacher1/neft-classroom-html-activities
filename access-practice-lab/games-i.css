@@ -141,6 +141,7 @@
 .er-chamber-node.is-locked .er-node-badge{color:var(--ink-3)}
 .er-node-name{font-size:.85rem;font-weight:800;color:var(--on-brand)}
 .er-node-sub{font-size:.7rem;color:var(--ink-3)}
+.er-chamber-node.is-cleared .er-node-sub{color:var(--on-brand)}
 .er-chamber-node.is-active .er-node-sub{color:var(--on-brand)}
 .er-terminal{border-radius:var(--radius-md);background:var(--ink);border:2px solid var(--ink-2);padding:1rem}
 .er-terminal-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:1rem}
@@ -150,6 +151,10 @@
 .er-chamber-title{margin:.15rem 0 0;font-size:clamp(1.2rem,3vw,1.5rem);color:var(--on-brand)}
 .er-lock-indicator{display:flex;align-items:center}
 .er-lock-dial{width:70px;height:auto;display:block}
+.er-lock-indicator[data-er-stage]{width:min(12rem,100%);flex:none}
+.er-lock-fallback{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;aspect-ratio:2/1;color:var(--on-brand);text-align:center}
+.er-lock-fallback .er-lock-dial{width:52px}
+.er-lock-status{font-size:.72rem;font-weight:800;line-height:1.2}
 .er-dossier{border-radius:var(--radius-md);background:var(--ink);border:1px solid var(--ink-2);padding:.85rem 1rem}
 .er-dossier-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem;padding-bottom:.35rem;border-bottom:1px solid var(--ink)}
 .er-dossier-tag{font-size:.74rem;font-weight:800;color:var(--brand);display:inline-flex;align-items:center;gap:.35rem}
@@ -157,6 +162,8 @@
 .er-prompt-text{margin:0;font-size:clamp(1.05rem,2.8vw,1.35rem);line-height:1.45;color:var(--surface-2)}
 .er-key-matrix{display:grid;gap:.6rem}
 .er-matrix-label{margin:0;font-size:.84rem;font-weight:800;letter-spacing:.05em;color:var(--ink-3)}
+.gs .er-key-matrix .er-matrix-label{color:var(--ink)}
+.er-station .gs-feedback{color:var(--ink)}
 .er-keys-list{display:grid;gap:.6rem}
 .er-key-card{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:.75rem;padding:.75rem 1rem;border-radius:var(--radius-md);border:2px solid var(--ink-2);background:var(--ink);color:var(--surface-2);text-align:left;cursor:pointer;transition:border-color .15s ease,background .15s ease,transform .15s ease;box-shadow:var(--shadow-card)}
 .er-key-card:hover:not(:disabled){border-color:var(--brand);background:var(--brand)}

@@ -182,7 +182,7 @@ function speakHTML(task, ctx, I) {
       ${
         mode === "rehearsal"
           ? html`<div class="acc-wrap" data-retell-rehearsal></div>`
-          : html`${recorderHTML(key, { prompt: task.prompt, recording: isRecording(key), i18n: I, mic: true })}
+          : html`${recorderHTML(key, { prompt: task.prompt, recording: isRecording(key), i18n: I })}
               <p class="fine">
                 ${I.T("No microphone?", "¿No tienes micrófono?")}
                 <button type="button" class="ghost small" data-retell-done>

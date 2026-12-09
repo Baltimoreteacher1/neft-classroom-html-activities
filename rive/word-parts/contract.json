@@ -1,0 +1,52 @@
+{
+  "id": "word-parts",
+  "artboard": "WordParts",
+  "stateMachine": "WordParts",
+  "purpose": "The word-part slots of Word Builder in the ACCESS Practice Lab Vocabulary Academy. Up to three slots (a left-tab block with one dot, a round block with two dots, a right-tab block with three dots: position is shown by shape and dots, never colour alone) fill with a tile as the learner places parts, and a plate under them lights with a check mark only when the game's own check says the combination is a real word. A combination that is not a word gets a gentle shake and nothing is lost; the game keeps the parts. Untimed, no lives, no score. The game (access-practice-lab/src/vocab-academy/games/word-builder.js) decides every outcome; Rive only draws it and never evaluates a combination or prints a word.",
+  "fallback": "The interactive slots and part tiles in word-builder.js (.vag-slots, .vag-chips) stay on the page, visible and focusable, and carry all meaning. The Rive stage (.vag-wp-stage) is a decorative companion above them (aria-hidden) and is hidden entirely whenever Rive is off, loading, unsupported or reduced motion is on.",
+  "usedBy": [
+    "access-practice-lab/src/vocab-academy/games/word-builder.js",
+    "access-practice-lab/src/lang/word-parts-rive.js"
+  ],
+  "viewModel": {
+    "name": "WordParts",
+    "properties": {
+      "slotsTotal": {
+        "type": "number",
+        "range": [1, 3],
+        "source": "round.slots.length (capped at 3) via partValues() in access-practice-lab/src/lang/word-parts-rive.js; slots past it are hidden and the row re-centres"
+      },
+      "slot1Filled": {
+        "type": "number",
+        "range": [0, 1],
+        "source": "round.slots[0] holds a part, via partValues(); shows the first tile"
+      },
+      "slot2Filled": {
+        "type": "number",
+        "range": [0, 1],
+        "source": "round.slots[1] holds a part, via partValues(); shows the second tile"
+      },
+      "slot3Filled": {
+        "type": "number",
+        "range": [0, 1],
+        "source": "round.slots[2] holds a part, via partValues(); shows the third tile"
+      },
+      "wordReal": {
+        "type": "boolean",
+        "source": "wordIsReal(round): true only after the game's own check found a real word (round.done, or an 'info' message from judgeBuild kind 'real') or a Predict round was revealed; never from slot contents alone"
+      },
+      "place": {
+        "type": "trigger",
+        "source": "outcomeTriggers(): a part was added to a slot by a chip click"
+      },
+      "notAWord": {
+        "type": "trigger",
+        "source": "outcomeTriggers(): Check my word produced the 'not a word people use' retry message; gentle shake, no part is removed"
+      },
+      "reset": {
+        "type": "trigger",
+        "source": "outcomeTriggers(): the slots were emptied (Clear, or the last part taken out)"
+      }
+    }
+  }
+}

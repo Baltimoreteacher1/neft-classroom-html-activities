@@ -1,0 +1,37 @@
+{
+  "id": "talk-turns",
+  "artboard": "TalkTurns",
+  "stateMachine": "TalkTurns",
+  "purpose": "The Conversation Crossroads game in the ACCESS Practice Lab (access-practice-lab/src/games/conversation-crossroads.js). A partner and the learner stand side by side with one speech shape each and a gold turn marker under whoever has the turn: the partner speaks in meaning, the learner thinks in reply and speak, the learner's speech bubble and sound arcs show only while the real rehearsal recording is on, the learner writes in compose. When the learner picks a reply the partner nods (right) or tilts gently with a question mark (not yet right); nothing is lost and the phase never moves because of the animation. The game decides every outcome; Rive only draws it. It never evaluates a reply and never simulates a conversational AI. Untimed, no lives, no score.",
+  "fallback": "The HTML status line in [data-ct-fallback] ('Your partner is speaking' / 'Your turn: choose a reply' / 'Your turn: say it aloud' / 'Your turn: write your reply', EN and ES) with the accessible name 'Whose turn', plus the game's own text, shown whenever Rive is off, loading, unsupported or reduced motion is on.",
+  "usedBy": [
+    "access-practice-lab/src/games/conversation-crossroads.js",
+    "access-practice-lab/src/games/conversation-crossroads-rive.js"
+  ],
+  "viewModel": {
+    "name": "TalkTurns",
+    "properties": {
+      "phase": {
+        "type": "enum",
+        "values": ["meaning", "reply", "speak", "compose", "done"],
+        "source": "talkValues() in access-practice-lab/src/games/conversation-crossroads-rive.js, from phaseOf(round); 'done' when the round is submitted or there is no active round"
+      },
+      "learnerSpeaking": {
+        "type": "boolean",
+        "source": "talkValues(): true only on the speak step while the real AudioGuard state is RECORDING (guardSnap(recKey(r)).state)"
+      },
+      "nod": {
+        "type": "trigger",
+        "source": "reactionTriggers(reactionOf(round)): the latest reply pick settled the round as right; fired only when the reply pick count grows"
+      },
+      "puzzled": {
+        "type": "trigger",
+        "source": "reactionTriggers(reactionOf(round)): the latest reply pick was not right (first or second miss); fired only when the reply pick count grows; nothing is lost"
+      },
+      "reset": {
+        "type": "trigger",
+        "source": "back to the resting pose; the game's host does not need it (a new round mounts a fresh stage)"
+      }
+    }
+  }
+}

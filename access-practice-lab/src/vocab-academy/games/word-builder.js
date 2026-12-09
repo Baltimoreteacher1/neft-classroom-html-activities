@@ -19,6 +19,8 @@ import { newMc } from "./questions.js";
 import { mem, playOnce, rose } from "./stage-a.js";
 import { cue } from "./fx.js";
 import { clean, norm, uniq } from "./text.js";
+import { createKeptStage } from "../../views/rive-keep.js";
+import { outcomeTriggers, partValues, snapshot } from "../../lang/word-parts-rive.js";
 
 export const TITLE = ["Word Builder", "Constructor de palabras"];
 const COUNT = { early: 4, "upper-elem": 5, middle: 6, high: 6 };
@@ -190,6 +192,12 @@ function slotsView(r, env, interactive) {
   </ol>`;
 }
 
+/**
+ * Decorative Rive companion (rive/word-parts) above the real slots. The slots and chips below stay the interactive,
+ * accessible version; this stage is aria-hidden and hidden by CSS unless Rive is loading or drawing.
+ */
+const wordPartsStage = html`<div class="vag-wp-stage" data-wp-stage aria-hidden="true"><div class="vag-wp-fallback" data-wp-fallback></div></div>`;
+
 function buildView(r, env) {
   const I = env.I;
   const showMeaning = env.band !== "middle" || env.sup.model;
@@ -202,6 +210,7 @@ function buildView(r, env) {
       ${I.T("Build the word", "Construye la palabra")}
     </p>
     <p class="vag-q">${clueFor(r.rec)}</p>
+    ${wordPartsStage}
     ${r.done ? "" : slotsView(r, env, true)}
     ${
       r.done
@@ -253,7 +262,7 @@ function buildView(r, env) {
                 class="btn btn-primary"
                 data-check
                 data-fk="check"
-                ${full ? "" : 'aria-disabled="true"'}
+                aria-disabled="${full ? "false" : "true"}"
               >
                 ${icon("check")}${I.T("Check my word", "Revisar mi palabra")}
               </button>
@@ -295,6 +304,7 @@ function predictView(r, env) {
       ${I.T("Predict, then check", "Predice y comprueba")}
     </p>
     <p class="vag-q">${r.q.stem}</p>
+    ${wordPartsStage}
     ${slotsView(r, env, false)} ${choicesHTML(r.q, r.mc, env)}
     ${r.mc.done ? revealView(r, env) : ""}
     <div class="vag-actions">
@@ -499,6 +509,7 @@ const spec = {
       playOnce(body.querySelector(".vag-slots"), "is-joining");
       cue("step");
     }
+    wordPartsRive(body, s, env, r);
     m.round = s.i;
     m.slots = slots;
     m.full = full;
@@ -506,6 +517,37 @@ const spec = {
     if (rose(env, `done-${s.i}`, done)) body.querySelector(".vga-machine")?.classList.add("is-run");
   },
   extra: (s) => ({ words: s.rounds.map((r) => r.rec.word) }),
+};
+
+/** Mount (or keep) the Rive stage with values computed from the round, then fire the triggers click() queued. */
+function wordPartsRive(body, s, env, r) {
+  env.wpStage ||= createKeptStage("word-parts", {
+    slot: "[data-wp-stage]",
+    fallback: "[data-wp-fallback]",
+  });
+  const slot = body.querySelector("[data-wp-stage]");
+  // The kit can call after() twice on the very first paint; the same slot just needs fresh values.
+  if (slot && env.wpSlot === slot) {
+    for (const [k, v] of Object.entries(partValues(r))) env.wpStage.set(k, v);
+  } else env.wpStage.mount(body, `${s.i}`, partValues(r));
+  env.wpSlot = slot;
+  if (env.wpFire?.length) env.wpStage.fire(...env.wpFire);
+  env.wpFire = null;
+}
+
+// Triggers come from what the game itself did: compare the build round before and after each action.
+const gameClick = spec.click;
+spec.click = (el, s, env) => {
+  const r = s.rounds[s.i];
+  const before = r?.mode === "build" ? snapshot(r) : null;
+  const changed = gameClick(el, s, env);
+  if (changed && before) env.wpFire = outcomeTriggers(before, snapshot(s.rounds[s.i]));
+  return changed;
+};
+const gameDestroy = spec.destroy;
+spec.destroy = (env) => {
+  env.wpStage?.dispose();
+  gameDestroy?.(env);
 };
 
 export default {

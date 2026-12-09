@@ -1,0 +1,35 @@
+{
+  "id": "story-path",
+  "artboard": "StoryPath",
+  "stateMachine": "StoryPath",
+  "purpose": "Visual sequencing for Story Creator in the ACCESS Practice Lab (access-practice-lab/src/games/story-creator.js). A four-station path (Opening circle, Problem triangle, Turning point diamond, Ending star): finished stations fill in with a tick and the track behind them fills, the current station is ringed, stations after the current one are dimmed, and the ring settles gently when a panel completes. Shape, tick and ring carry state, never colour alone. The game decides every outcome (which panel is current or finished); Rive only draws it. Untimed, no lives, no score, no streak. All words (station names, state) live in the HTML fallback, not in Rive.",
+  "fallback": "The HTML story path in access-practice-lab/src/games/story-creator-view.js ([data-sp-fallback]: four CSS-shaped stations with their names and an accessible name such as 'Story path: 2 of 4 panels done'), plus the unchanged storyboard strip and panel progress below it, shown whenever Rive is off, loading, unsupported or reduced motion is on.",
+  "usedBy": [
+    "access-practice-lab/src/games/story-creator-rive.js",
+    "access-practice-lab/src/games/story-creator-rive-host.js",
+    "access-practice-lab/src/games/story-creator-view.js"
+  ],
+  "viewModel": {
+    "name": "StoryPath",
+    "properties": {
+      "panelsDone": {
+        "type": "number",
+        "range": [0, 4],
+        "source": "count of panels with both judged steps settled (s.panels, settled(prs) && settled(lrs)) via pathValues() in story-creator-rive.js; fills stations 1..n, their tick marks and the track between them"
+      },
+      "current": {
+        "type": "number",
+        "range": [0, 3],
+        "source": "s.p while phase is build (ending stays marked at 3 in publish/done) via pathValues(); the ring glides to this station and later stations are dimmed"
+      },
+      "stationDone": {
+        "type": "trigger",
+        "source": "pathTriggers(): the game's finished-panel count went up after an action (a panel's second step settled); the ring settles"
+      },
+      "reset": {
+        "type": "trigger",
+        "source": "pathTriggers(): the finished-panel count went down (a new story was started in the same session)"
+      }
+    }
+  }
+}

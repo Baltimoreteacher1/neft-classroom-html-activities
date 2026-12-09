@@ -1045,3 +1045,18 @@
     font-size: 0.95em;
   }
 }
+
+/* Word Builder: the Rive word-parts stage (rive/word-parts) is a decorative companion above the real slots. It takes
+   room only while Rive is loading or drawing; with Rive off, unsupported or reduced motion it is not there at all. */
+.vag-wp-stage {
+  display: none;
+}
+.vag-wp-stage[data-rive="waiting"],
+.vag-wp-stage[data-rive="on"] {
+  display: block;
+  inline-size: min(100%, 22.5rem);
+  margin-block: var(--s-2, 0.5rem);
+}
+.vag-wp-fallback {
+  aspect-ratio: 360 / 130;
+}

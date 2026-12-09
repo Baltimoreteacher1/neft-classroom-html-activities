@@ -27,6 +27,32 @@ const playBtn = $("[data-rk-play]");
 const level = $("[data-rk-level]");
 const micOut = $("[data-rk-mic-out]");
 let url = null;
+
+/* The microphone drawing (rive/voice-mic): decoration of the stated recording state. The level bar, the status line
+   and the Record button stay the accessible words, and the static icon stays when Rive is off or unpublished. */
+const micHost = document.createElement("div");
+micHost.className = "voice-mic";
+micHost.dataset.voiceMic = "readiness-kit";
+micHost.dataset.recording = "false";
+micHost.setAttribute("aria-hidden", "true");
+micHost.style.cssText = "width:4rem;height:4rem;margin-block:.5rem";
+micHost.innerHTML =
+  '<span class="voice-mic-face" style="display:grid;place-items:center;width:100%;height:100%;border:2px solid currentColor;border-radius:50%"><svg class="ico" aria-hidden="true" focusable="false" width="28" height="28"><use href="/lp/assets/icons.svg#i-mic"/></svg></span>';
+micBtn.closest(".btn-row")?.before(micHost);
+let micRive = null;
+import("/assets/rive/rive-stage.js")
+  .then((m) => {
+    micRive = m.mountRiveAsset(micHost, "voice-mic", {
+      fallback: micHost.firstElementChild,
+      values: { level: 0, recording: false, modelPlaying: false, playing: false },
+    });
+  })
+  .catch(() => {});
+const setMic = (recording, lvl) => {
+  micHost.dataset.recording = String(recording);
+  micRive?.set("recording", recording);
+  micRive?.set("level", lvl);
+};
 micBtn.addEventListener("click", async () => {
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder !== "function") {
     micOut.textContent = "Recording is not available in this browser.";
@@ -58,6 +84,7 @@ micBtn.addEventListener("click", async () => {
       for (const v of data) max = Math.max(max, Math.abs(v - 128));
       peak = Math.max(peak, max);
       level.style.width = `${Math.min(100, (max / 64) * 100)}%`;
+      setMic(true, Math.min(1, max / 64));
       raf = requestAnimationFrame(draw);
     };
     draw();
@@ -67,6 +94,7 @@ micBtn.addEventListener("click", async () => {
     ctx?.close();
     for (const t of stream.getTracks()) t.stop();
     level.style.width = "0";
+    setMic(false, 0);
     if (url) URL.revokeObjectURL(url);
     url = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || "audio/webm" }));
     playBtn.disabled = false;
@@ -78,6 +106,7 @@ micBtn.addEventListener("click", async () => {
   };
   micOut.textContent = "Recording for 5 seconds… say your name and your favorite food.";
   rec.start();
+  setMic(true, 0);
   setTimeout(() => rec.state !== "inactive" && rec.stop(), 5000);
 });
 playBtn.addEventListener("click", () => {

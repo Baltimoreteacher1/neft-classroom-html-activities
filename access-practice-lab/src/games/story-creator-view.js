@@ -157,6 +157,32 @@ function strip(s, env, seed) {
   </ol>`;
 }
 
+// ── the story path: four stations. data-sp-stage hosts the optional Rive layer (story-creator-rive-host.js);
+// data-sp-fallback is the HTML version that carries the meaning and keeps its accessible name.
+function storyPath(s, env, seed) {
+  const I = env.I;
+  const done = s.panels.filter((P) => settled(P.prs) && settled(P.lrs)).length;
+  const station = (panel, i) => {
+    const full = settled(s.panels[i].prs) && settled(s.panels[i].lrs);
+    const now = i === s.p;
+    return html`<li class="scr-sp-st is-${["circle", "triangle", "diamond", "star"][i]}${full ? " is-done" : ""}${now ? " is-now" : ""}">
+      <span class="scr-sp-shape"></span><span class="scr-sp-name">${T2(I, ROLES[panel.role].name)}</span>
+    </li>`;
+  };
+  return html`<div class="scr-sp" data-sp-stage>
+    <div
+      class="scr-sp-fb"
+      data-sp-fallback
+      role="img"
+      aria-label="${I.S(`Story path: ${done} of 4 panels done`, `Camino del cuento: ${done} de 4 paneles terminados`)}"
+    >
+      <ol class="scr-sp-row" aria-hidden="true">
+        ${seed.panels.map(station)}
+      </ol>
+    </div>
+  </div>`;
+}
+
 function streakChip(s, I) {
   return html`<p class="scr-streak">
     ${icon("sparkle")}<span
@@ -185,6 +211,7 @@ export function buildView(s, env, prog) {
     <div class="scr-top">
       ${streakChip(s, I)}${pips(prog.done, prog.total, I.S(`${prog.done} of ${prog.total} story steps finished`, `${prog.done} de ${prog.total} pasos del cuento terminados`), I.S)}
     </div>
+    ${storyPath(s, env, seed)}
     ${strip(s, env, seed)}
     <h2 class="scr-h" tabindex="-1">
       ${I.T(`Panel ${s.p + 1} of 4 · ${role.name[0]}`, `Panel ${s.p + 1} de 4 · ${role.name[1]}`)}

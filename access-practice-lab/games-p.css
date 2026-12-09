@@ -778,6 +778,8 @@
 .cc-stop small { font-size: .9rem; line-height: 1.2; overflow-wrap: anywhere; }
 .cc-stop.is-current > span { background: var(--brand); color: var(--on-brand); }
 .cc-stop.is-done > span { background: var(--teal); color: var(--on-brand); }
+/* talk turns (rive/talk-turns overlays .cc-turn; the HTML status line is the fallback). Sized here, not inline, so the canvas box and the phone layout follow one rule. */
+.cc-turn { display: flex; align-items: flex-end; justify-content: center; aspect-ratio: 5 / 2; max-width: 25rem; margin-inline: auto; }
 .cc-scene, .cc-decision, .cc-compose { padding: clamp(1rem, 3vw, 1.7rem); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); }
 .cc-scene h2, .cc-decision h3, .cc-compose h3 { margin: .25rem 0 1rem; color: var(--ink); }
 .cc-eyebrow, .cc-step { margin: 0; font-weight: 800; color: var(--teal); }

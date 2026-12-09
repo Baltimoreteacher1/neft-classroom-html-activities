@@ -1,0 +1,20 @@
+{
+  "id": "expedition-world",
+  "artboard": "World",
+  "stateMachine": "World",
+  "purpose": "The world scene behind the Learning Labs expedition (Units 2-9). Three sites, one per destination, each a different silhouette (house, dome, tower). A site lights (green, lit windows, check mark) exactly when the lab's own restore logic has added it to expedition.repaired; the destination the student opened gets a white frame; the six themes (ocean, mountain, factory, citadel, observatory, city) are six scenery looks. When a restore happens the lit sites settle with one soft ring (about one second, once). Rive decides nothing: the mathematics, the test, the tolerance and the restore condition stay in expedition.mjs. There is no timer, life, score or streak.",
+  "fallback": "The existing role=\"img\" SVG from worldArt() (aria-label \"Expedition landscape: n of 3 locations restored\") stays in the page, made transparent while the canvas draws over it, and is kept current on every restore. The role=\"status\" line (\"n/3 restored\") and the destination buttons carry the same state in words. The canvas is aria-hidden. Units 1 and 10 labs never mount this asset and keep the SVG alone.",
+  "usedBy": ["curriculum/learning-labs/shared/expedition.mjs"],
+  "topics": [],
+  "viewModel": {
+    "name": "World",
+    "properties": {
+      "theme": { "type": "enum", "enum": "WorldTheme", "values": ["ocean", "mountain", "factory", "citadel", "observatory", "city"], "source": "expeditionWorlds[lab.id].theme (shared/expedition-worlds.mjs), passed through by worldViewModel() in expedition-world-model.mjs" },
+      "site0Restored": { "type": "boolean", "source": "expedition.repaired.includes(0)" },
+      "site1Restored": { "type": "boolean", "source": "expedition.repaired.includes(1)" },
+      "site2Restored": { "type": "boolean", "source": "expedition.repaired.includes(2)" },
+      "selected": { "type": "number", "range": [-1, 2], "source": "the destination the student opened (selected in mountExpedition); -1 on the route map (the SVG draws the same frame, including on the site just restored)" },
+      "restored": { "type": "trigger", "source": "fired once by refreshWorld() right after the lab's own restore handler added a site to expedition.repaired" }
+    }
+  }
+}
