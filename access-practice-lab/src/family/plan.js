@@ -10,7 +10,7 @@ import { BASE, CORE_DOMAINS } from "../util.js";
 
 export const DEFAULT_MINUTES = 10;
 /** A session may run a little over its target; the first activity is always kept. */
-const SLACK = { 5: 2, 10: 3, 15: 4 };
+const SLACK = { 5: 1, 10: 2, 15: 3 };
 
 /** True once any activity on this device has a saved result or completion for the grade group. */
 export const hasHistory = (band) =>
@@ -71,6 +71,44 @@ export function sessionOptions({ rows, band, minutes = 0, tiers = {}, review = l
 }
 
 export const sessionMinutes = (plan) => estimateMinutes(plan);
+
+/**
+ * How a session's estimate compares with the length the family chose, so the page never claims "5 minutes" for a
+ * longer set: "fits" (at or under), "over" (within the small allowance) or "long" (only a longer activity was there).
+ */
+export function fitOf(plan, minutes) {
+  const target = minutes || DEFAULT_MINUTES;
+  const total = estimateMinutes(plan);
+  if (total <= target) return "fits";
+  return total <= target + (SLACK[target] ?? 3) ? "over" : "long";
+}
+
+/**
+ * Plain words for each skill: what the child does, what the grown-up does, and one thing to say. EN/ES pairs, usted
+ * register for the grown-up; the "say" line is spoken to the child, so it uses tú.
+ */
+export const SKILL_GUIDE = {
+  Listening: {
+    child: ["listens to a short talk and answers questions", "escucha una charla corta y responde preguntas"],
+    grown: ["Sit together. Play the audio again if your child asks.", "Siéntense juntos. Ponga el audio otra vez si su hijo o hija lo pide."],
+    say: ["What did you hear? Tell me one thing.", "¿Qué escuchaste? Dime una cosa."],
+  },
+  Reading: {
+    child: ["reads a short text and answers questions", "lee un texto corto y responde preguntas"],
+    grown: ["Sit close. If a word is hard, read it together.", "Siéntese cerca. Si una palabra es difícil, léanla juntos."],
+    say: ["How do you know? Show me in the text.", "¿Cómo lo sabes? Muéstrame en el texto."],
+  },
+  Speaking: {
+    child: ["says answers out loud", "dice sus respuestas en voz alta"],
+    grown: ["Listen. Do not fix every mistake. Your child can plan in any language first.", "Escuche. No corrija cada error. Su hijo o hija puede planear primero en cualquier idioma."],
+    say: ["Tell me more. Why?", "Cuéntame más. ¿Por qué?"],
+  },
+  Writing: {
+    child: ["writes a few sentences", "escribe unas oraciones"],
+    grown: ["Let your child say the idea out loud first, then write.", "Deje que su hijo o hija diga la idea en voz alta primero y después escriba."],
+    say: ["Read it to me. What can you add?", "Léemelo. ¿Qué puedes agregar?"],
+  },
+};
 
 /** A playlist URL the activity player understands. Never carries a response. */
 export const playlistHref = (plan, title, band) =>

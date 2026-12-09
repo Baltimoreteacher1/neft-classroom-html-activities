@@ -310,6 +310,11 @@ const COVERAGE = [
     /^tools\/verify-fl-worlds-browser\.mjs$/,
     ["verify:fl-worlds-browser", "validate:js-syntax", "check"],
   ],
+  // FUTURE LANGUAGE 10x STAGES: every lab, engine, hub and Passport atlas at 390/1366/1440, calm mode, rive=off, axe
+  [
+    /^tools\/verify-fl-award-browser\.mjs$/,
+    ["verify:fl-award-browser", "validate:js-syntax", "check"],
+  ],
   // EXPRESSION LENS on the expressions Practice Studios (assets/studio/expression-lens*): the model, the widget and its
   // Chromium journey. The studio rules still run their own checks for the same paths.
   [
@@ -542,6 +547,12 @@ const COVERAGE = [
   [
     /^(access-practice-lab\/(src\/cycle\/|content\/cycle\/|cycle\.css$|src\/views\/learn-cycle\.js$)|tools\/(cycle\/|access-learning-cycle(\.test|-e2e)\.mjs$)|docs\/language-page\/learning-cycle\/)/,
     ["validate:learning-cycle", "test", "validate:js-syntax", "check"],
+  ],
+  // WIDA PRACTICE TESTS (/wida-tests, /wida-test/...): the forms, the engine, the player and its gates
+  // (WIDA-PRACTICE.md). The browser half is `npm run e2e:wida-practice`.
+  [
+    /^(access-practice-lab\/(content\/wida\/|pictures\/wida\/|src\/wida\/|src\/views\/wida-tests?\.js$|wida\.css$|WIDA-PRACTICE\.md$)|tools\/(validate-wida-practice|wida-practice(\.test|-e2e))\.mjs$)/,
+    ["validate:wida-practice", "validate:js-syntax", "check"],
   ],
   // LEARN ENGLISH IN EVERY CLASS (/subjects): the generated subject index, its generator, the authored subject model and
   // the pages that show subject cards (tools/lp-subjects.test.mjs runs in `test`).
@@ -1327,6 +1338,17 @@ const COVERAGE = [
     /^(engine\/components\/(tool-tokens|long-division-[a-z]+)\.js|tools\/validate-css-integrity\.mjs)$/,
     ["test", "validate:css-integrity", "validate:js-syntax", "check"],
   ],
+  // Student practice-sheet enhancements shared by the generated small-group packets.
+  [
+    /^assets\/practice-(?:screen\.css|work\.js)$/,
+    [
+      "test",
+      "validate:js-syntax",
+      "validate:small-group-practice",
+      "validate:save-resume",
+      "validate:static",
+    ],
+  ],
   // The small-group visual shell. Styled centrally for all 204 variants, so a
   // token change here is a change to every one of them. The browser sweep that
   // proves it (`sweep:small-group`) needs a preview server and is not in the
@@ -1538,7 +1560,7 @@ const COVERAGE = [
   // BCPSS K–8 Curriculum-to-Language Hub: standalone pages, Neon/D1 migrations,
   // modular K–8 seed data, and Cloudflare Pages Functions.
   [
-    /^(bcpss-teachers\/|family\/bcpss\/|db\/|data\/bcpss-curriculum-seed\.mjs|docs\/(esol-premium|reports\/esol-premium-phases-0-3\.md)|scripts\/(generate-bcpss-packets|audit-bcpss-content)\.mjs|tools\/(validate-bcpss-studio|validate-bcpss-writing|build-bcpss-studio-index|bcpss-studio-context|validate-bcpss-lessons|validate-bcpss-terms|build-bcpss-terms|lesson-kinds\.test|lesson-ui\.test|bcpss-writing-context|bcpss-grammar-gate|bcpss-kinds-visual|package-bcpss-marketplace)\.mjs|schemas\/|config\/ip-denylist\.txt|functions\/(api\/bcpss|api\/public|bcpss-teachers|family|_lib\/bcpss)\/|migrations\/0018_bcpss_ecosystem\.sql)/,
+    /^(bcpss-teachers\/|family\/bcpss\/|db\/|data\/bcpss-curriculum-seed\.mjs|docs\/(esol-premium|reports\/esol-premium-phases-0-3\.md)|scripts\/(generate-bcpss-packets|audit-bcpss-content)\.mjs|tools\/(validate-bcpss-studio|validate-bcpss-writing|build-bcpss-studio-index|bcpss-studio-context|validate-bcpss-lessons|validate-bcpss-terms|build-bcpss-terms|lesson-kinds\.test|lesson-ui\.test|bcpss-writing-context|bcpss-grammar-gate|bcpss-kinds-visual|package-bcpss-marketplace|build-bcpss-wida|bcpss-wida-browser)\.mjs|schemas\/|config\/ip-denylist\.txt|functions\/(api\/bcpss|api\/public|bcpss-teachers|family|_lib\/bcpss)\/|migrations\/0018_bcpss_ecosystem\.sql)/,
     [
       "validate:bcpss",
       "test",

@@ -318,34 +318,59 @@ function activityLessonLinks(activity, unitId, wida, lessonById) {
       </li>`;
     })
     .join("");
-  const names = resolved.map(({ lesson }) => `Lesson ${esc(lesson.sequence)}`).join(", ");
   const count = resolved.length;
-  return `<details class="stt-activity-links"><summary>Linked to ${count} lesson${count === 1 ? "" : "s"}: ${names}</summary><ul class="stt-activity-map" aria-label="Lessons, skills, and concepts for ${esc(activity.title)}">${items}</ul></details>`;
+  return `<details class="stt-activity-links"><summary>Skills &amp; standards (${count} lesson${count === 1 ? "" : "s"})</summary><ul class="stt-activity-map" aria-label="Lessons, skills, and concepts for ${esc(activity.title)}">${items}</ul></details>`;
 }
 
-function activityRow(a, i, unitId, wida, lessonById) {
+
+/** Short lesson chips: each one opens that lesson's companion, so "what goes with Lesson 5?" is one tap. */
+function lessonChips(activity, unitId, wida, lessonById) {
+  const chips = (activity.lessons || [])
+    .map((link) => ({ link, lesson: lessonById.get(link.id) }))
+    .filter((x) => x.lesson)
+    .map(({ link, lesson }) => {
+      const why =
+        link.how === "uses"
+          ? "named in the lesson companion"
+          : link.how === "terms"
+            ? "shares lesson vocabulary"
+            : "similar topic";
+      return `<a class="stt-lchip" href="${lessonContextUrl(unitId, lesson.id, wida)}" title="${esc(lesson.title)} (${why})">L${esc(lesson.sequence)}</a>`;
+    })
+    .join("");
+  return chips ? `<span class="stt-lchips"><span class="stt-lchips__label">Lessons</span>${chips}</span>` : "";
+}
+
+function printMenu(title, unitId, part, wida) {
+  const link = (fmt, label, extra) =>
+    `<a href="${exportUrl(unitId, part, fmt, wida)}" ${extra} aria-label="${label} ${esc(title)}">${label}</a>`;
+  return `<details class="stt-more"><summary aria-label="Print or download ${esc(title)}">Print</summary><div class="stt-more__menu">${link("html", "Print", 'target="_blank" rel="noopener"')}${link("pdf", "PDF", 'target="_blank" rel="noopener"')}${link("docx", "Word", "download")}</div></details>`;
+}
+
+/** One activity as a card. Shared by the unit library and the selected-lesson shelf. */
+function activityCard(a, i, unitId, wida, lessonById, { related = "" } = {}) {
   const pick = { kind: "sa", index: i + 1, title: a.title };
+  const domain = String(a.domain || "game");
   const kindLabel = KIND_LABELS[a.kind] || a.kind || "";
+  const lessonIds = (a.lessons || []).map((l) => l.id).join(" ");
   const searchBlob = `${a.title} ${a.mission} ${a.domain} ${kindLabel} ${a.grouping}`.toLowerCase();
   return `
-    <li class="stt-row stt-row--pick stt-row--${esc(a.domain.toLowerCase())}" data-domain="${esc(a.domain)}" data-search="${esc(searchBlob)}">
-      <input type="checkbox" class="stt-check" data-pick ${assignAttrs(pick)} aria-label="Select ${esc(a.title)}" />
-      <span class="stt-cover" aria-hidden="true"><span class="stt-num">${i + 1}</span>${toolThumb(a.domain)}</span>
-      <div class="stt-main">
-        <div class="stt-main__head">
-          <b>${esc(a.title)}</b>
-          ${kindLabel ? `<span class="stt-kind-badge">${esc(kindLabel)}</span>` : ""}
-        </div>
-        <span>${esc(a.mission)}</span>
-        <small class="stt-meta">${domainIcon(a.domain)}${esc(a.domain)} · ${esc(a.minutes)} min · ${esc(a.grouping)}</small>
-        ${activityLessonLinks(a, unitId, wida, lessonById)}
+    <li class="stt-card stt-row--${esc(domain.toLowerCase())}" data-domain="${esc(a.domain)}" data-grouping="${esc(a.grouping)}" data-lessons="${esc(lessonIds)}" data-search="${esc(searchBlob)}">
+      <div class="stt-card__top">
+        <span class="stt-card__dom">${domainIcon(domain)}${esc(domain)}</span>
+        <span class="stt-card__num" aria-hidden="true">${i + 1}</span>
+        <input type="checkbox" class="stt-check" data-pick ${assignAttrs(pick)} aria-label="Select ${esc(a.title)}" />
       </div>
-      <div class="stt-actions">
+      <h4 class="stt-card__title">${esc(a.title)}</h4>
+      ${kindLabel ? `<span class="stt-kind-badge">${esc(kindLabel)}</span>` : ""}
+      <p class="stt-card__mission">${esc(a.mission)}</p>
+      <p class="stt-card__meta"><span>${esc(a.minutes)} min</span><span>${esc(a.grouping)}</span></p>
+      ${related ? `<p class="stt-card__why">Supplemental connection · ${esc(related)}</p>` : lessonChips(a, unitId, wida, lessonById)}
+      ${related ? "" : activityLessonLinks(a, unitId, wida, lessonById)}
+      <div class="stt-card__actions">
         <a class="stt-play" href="${studioUrl(unitId, wida, i + 1)}">Play</a>
         ${assignBtn("Assign", pick)}
-        <a class="stt-print" href="${exportUrl(unitId, `activity-${i + 1}`, "html", wida)}" target="_blank" rel="noopener" aria-label="Print ${esc(a.title)}">Print</a>
-        <a class="stt-print" href="${exportUrl(unitId, `activity-${i + 1}`, "pdf", wida)}" target="_blank" rel="noopener" aria-label="Download ${esc(a.title)} as PDF">PDF</a>
-        <a class="stt-print" href="${exportUrl(unitId, `activity-${i + 1}`, "docx", wida)}" download aria-label="Download ${esc(a.title)} as Word (.docx)">Word</a>
+        ${printMenu(a.title, unitId, `activity-${i + 1}`, wida)}
       </div>
     </li>`;
 }
@@ -649,19 +674,26 @@ function bindSection(section, unitId, wida) {
 }
 
 function bindActivityFilters(section) {
-  const chips = [...section.querySelectorAll("[data-act-domain]")];
+  const domainChips = [...section.querySelectorAll("[data-act-domain]")];
+  const groupChips = [...section.querySelectorAll("[data-act-grouping]")];
   const input = section.querySelector("[data-act-search]");
-  const rows = [...section.querySelectorAll(".stt-list > li[data-domain]")];
+  const lessonSel = section.querySelector("[data-act-lesson]");
+  const rows = [...section.querySelectorAll(".stt-grid > li[data-domain]")];
   const status = section.querySelector("[data-act-status]");
+  const empty = section.querySelector("[data-act-empty]");
   let activeDomain = "All";
+  let activeGrouping = "All";
 
   const apply = () => {
     const q = (input?.value || "").trim().toLowerCase();
+    const lessonId = lessonSel?.value || "";
     let shown = 0;
     for (const row of rows) {
-      const domainOk = activeDomain === "All" || row.dataset.domain === activeDomain;
-      const queryOk = !q || (row.dataset.search || "").includes(q);
-      const visible = domainOk && queryOk;
+      const visible =
+        (activeDomain === "All" || row.dataset.domain === activeDomain) &&
+        (activeGrouping === "All" || row.dataset.grouping === activeGrouping) &&
+        (!lessonId || (row.dataset.lessons || "").split(" ").includes(lessonId)) &&
+        (!q || (row.dataset.search || "").includes(q));
       row.hidden = !visible;
       if (visible) shown++;
     }
@@ -671,16 +703,22 @@ function bindActivityFilters(section) {
           ? `Showing all ${rows.length} activities`
           : `Showing ${shown} of ${rows.length} activities`;
     }
+    if (empty) empty.hidden = shown > 0;
   };
 
-  for (const chip of chips) {
-    chip.addEventListener("click", () => {
-      activeDomain = chip.dataset.actDomain;
-      for (const c of chips) c.setAttribute("aria-pressed", String(c === chip));
-      apply();
-    });
-  }
+  const wire = (chips, attr, set) => {
+    for (const chip of chips) {
+      chip.addEventListener("click", () => {
+        set(chip.dataset[attr]);
+        for (const c of chips) c.setAttribute("aria-pressed", String(c === chip));
+        apply();
+      });
+    }
+  };
+  wire(domainChips, "actDomain", (v) => (activeDomain = v));
+  wire(groupChips, "actGrouping", (v) => (activeGrouping = v));
   input?.addEventListener("input", apply);
+  lessonSel?.addEventListener("change", apply);
   apply();
 }
 
@@ -771,22 +809,22 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
   );
   const lessonById = new Map(lessons.map((item) => [item.id, item]));
   const rows = studio.activities
-    .map((a, i) => activityRow(a, i, unit.id, wida, lessonById))
+    .map((a, i) => activityCard(a, i, unit.id, wida, lessonById))
     .join("");
   const lessonActivities = lesson?.studio_activities || lesson?.activities || [];
   const relatedRows = lesson
     ? lessonActivities
         .map((link) => {
-          const activity = studio.activities[Number(link.n) - 1];
+          const idx = Number(link.n) - 1;
+          const activity = studio.activities[idx];
           if (!activity) return "";
           const reason =
             link.how === "terms"
-              ? `Shared terms: ${(link.terms || []).map(esc).join(", ") || "lesson vocabulary"}`
+              ? `Shared terms: ${(link.terms || []).join(", ") || "lesson vocabulary"}`
               : link.how === "topic"
                 ? "Shared topic or concept"
                 : "Uses a lesson concept";
-          const pick = { kind: "sa", index: Number(link.n), title: activity.title };
-          return `<li class="stt-related-row"><div class="stt-related-row__copy"><b>${esc(activity.title)}</b><small>Supplemental connection · ${reason}</small></div><div class="stt-related-row__actions"><input type="checkbox" class="stt-check" data-pick ${assignAttrs(pick)} aria-label="Select ${esc(activity.title)}" /><a class="stt-play" href="${studioUrl(unit.id, wida, Number(link.n))}">Open activity</a>${assignBtn("Assign", pick)}</div></li>`;
+          return activityCard(activity, idx, unit.id, wida, lessonById, { related: reason });
         })
         .filter(Boolean)
         .join("")
@@ -794,12 +832,29 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
   const lessonProvenance =
     "The lesson sequence is publisher-verified. Activity connections below remain supplemental; each shows the content signal used to surface it.";
   const relatedSection = lesson
-    ? `<section class="stt-related" data-section-group="activities" aria-labelledby="sttRelatedH"><div><p class="stt-related__kicker">Selected companion · ${esc(lesson.sequence)} in this set</p><h3 id="sttRelatedH">${esc(lesson.title)}</h3><p>${esc(lesson.function || lesson.klu || "Language practice")} · ${esc(lesson.minutes || "—")} min · WIDA ${esc(WIDA_LABELS[wida] || wida)}</p><p class="stt-provenance" role="note">${esc(lessonProvenance)}</p></div>${relatedRows ? `<ol class="stt-list stt-list--related">${relatedRows}</ol>` : `<p class="stt-related__empty">No supplemental activity has a strong connection recorded for this companion. Browse the unit activity library below.</p>`}</section>`
+    ? `<section class="stt-related" data-section-group="activities" aria-labelledby="sttRelatedH"><div><p class="stt-related__kicker">Selected companion · ${esc(lesson.sequence)} in this set</p><h3 id="sttRelatedH">${esc(lesson.title)}</h3><p>${esc(lesson.function || lesson.klu || "Language practice")} · ${esc(lesson.minutes || "—")} min · WIDA ${esc(WIDA_LABELS[wida] || wida)}</p><p class="stt-provenance" role="note">${esc(lessonProvenance)}</p></div>${relatedRows ? `<ol class="stt-list stt-grid stt-grid--related">${relatedRows}</ol>` : `<p class="stt-related__empty">No supplemental activity has a strong connection recorded for this companion. Browse the unit activity library below.</p>`}</section>`
     : "";
 
   const routinesMarkup = routinesSection(detail, wida);
   const hasRoutines = Boolean(routinesMarkup && routinesMarkup.trim());
 
+  const groupingsPresent = [...new Set(studio.activities.map((a) => a.grouping).filter(Boolean))];
+  const groupingChips = groupingsPresent.length > 1
+    ? [
+        `<button type="button" class="stt-filter-chip" data-act-grouping="All" aria-pressed="true">Any size</button>`,
+        ...groupingsPresent.map(
+          (g) => `<button type="button" class="stt-filter-chip" data-act-grouping="${esc(g)}" aria-pressed="false">${esc(g)}</button>`,
+        ),
+      ].join("")
+    : "";
+  const lessonsWithActivities = lessons.filter((l) =>
+    studio.activities.some((a) => (a.lessons || []).some((x) => x.id === l.id)),
+  );
+  const lessonSelect = lessonsWithActivities.length
+    ? `<label class="stt-filter-lesson"><span>Lesson</span><select data-act-lesson><option value="">All lessons</option>${lessonsWithActivities
+        .map((l) => `<option value="${esc(l.id)}">Lesson ${esc(l.sequence)} · ${esc(l.title)}</option>`)
+        .join("")}</select></label>`
+    : "";
   const filterChips = [
     `<button type="button" class="stt-filter-chip" data-act-domain="All" aria-pressed="true">All (${studio.activities.length})</button>`,
     ...counts.map(
@@ -838,6 +893,7 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
           </details>
         </div>
         <div class="stt-hero-actions">
+          <a class="stt-launch stt-launch--wida" href="${document.getElementById("widaUnitLink")?.getAttribute("href") || "/bcpss-teachers/wida/"}" data-wida-link>WIDA practice for this unit →</a>
           <a class="stt-launch" href="${studioUrl(unit.id, wida)}">Open Language Studio →</a>
           ${assignBtn("Assign whole studio", { kind: "su" })}
           <div class="stt-hero-exports" aria-label="Quick print Student Activity Book">
@@ -865,6 +921,8 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
         ${toolbar("sttListH", lesson ? "Unit activity library" : "Interactive activities", "activities")}
         <div class="stt-filter-bar" role="region" aria-label="Filter activities">
           <div class="stt-filter-chips" role="group" aria-label="Filter by language domain">${filterChips}</div>
+          ${groupingChips ? `<div class="stt-filter-chips" role="group" aria-label="Filter by group size">${groupingChips}</div>` : ""}
+          ${lessonSelect}
           <label class="stt-filter-search">
             <span class="visually-hidden">Search activities</span>
             <input type="search" data-act-search placeholder="Search activities by title or skill…" autocomplete="off" />
@@ -872,7 +930,8 @@ export function renderStudioTab(panel, { detail, wida, lesson = null, lessons = 
         </div>
         <p class="stt-filter-status" data-act-status role="status"></p>
         ${lesson ? `<p class="stt-provenance">The full unit library stays available; the lesson connections above are supplemental.</p>` : ""}
-        <ol class="stt-list">${rows}</ol>
+        <ol class="stt-list stt-grid">${rows}</ol>
+        <p class="stt-empty" data-act-empty hidden>No activity matches. Clear a filter or search to see them all.</p>
       </section>
 
       ${writingLabCard(detail, wida)}

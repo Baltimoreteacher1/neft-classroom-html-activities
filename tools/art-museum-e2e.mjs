@@ -352,6 +352,39 @@ try {
       );
       check((await stored()).lab?.looked?.length === 1, `${label}: finding every spot is saved`);
       await common(page, `${label} (hotspots)`);
+      // Flashlight tour: arrow keys move the light, "Guide my light" reaches every detail, finds fill the Word
+      // Pocket, and the words come back as chips in the task and light up the art when written.
+      await page.locator("[data-am-explore]").nth(1).click();
+      await page.locator("[data-am-stage]").focus();
+      for (let i = 0; i < 5; i++) {
+        if (await page.locator("[data-am-guide]").isVisible())
+          await page.locator("[data-am-guide]").click();
+      }
+      check(
+        (await page.locator("[data-am-dark-done]").isVisible()) === true,
+        `${label}: the flashlight finds all five details`,
+      );
+      check(
+        (await page.locator("[data-am-found-item]:not([hidden])").count()) === 5,
+        `${label}: each find shows its word`,
+      );
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(400);
+      const pocket = Object.values((await stored()).lab?.found || {});
+      check(
+        pocket.some((list) => list.length === 5),
+        `${label}: the Word Pocket is saved`,
+      );
+      check(
+        (await n(".am-chip-found")) >= 5,
+        `${label}: found words come back as chips in the task`,
+      );
+      const firstWord = await page.locator(".am-chip-found").first().textContent();
+      await page.locator("[data-am-text]").fill(`I can see the ${firstWord.trim()} here.`);
+      check(
+        (await n(".am-glow-dot.is-lit")) >= 1,
+        `${label}: a written art word lights up the painting`,
+      );
       await go(`/mystery?grades=${c.band}`);
       check((await n(".am-clues li")) === 1, `${label}: starts with one clue`);
       await page.locator("[data-gm-clue]").click();

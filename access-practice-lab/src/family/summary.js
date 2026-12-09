@@ -88,6 +88,7 @@ export function summarize(entries, rowsById = new Map(), esGuide = {}) {
   nextWeek.setDate(nextWeek.getDate() + 7);
   const weekEnd = todayISO(nextWeek);
   const weekItems = dated.filter((item) => item.day >= weekStart && item.day < weekEnd);
+  out.weeklyCount = weekItems.length;
   out.weeklyDays = new Set(weekItems.map((item) => item.day)).size;
   out.weeklyDomains = [...new Set(weekItems.map((item) => item.domain))];
   out.hasWork = out.completed > 0 || dated.length > 0;

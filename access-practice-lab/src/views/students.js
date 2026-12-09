@@ -17,6 +17,7 @@ import { jumpSetAttrs, pickSet, practicePool } from "../quick-start.js";
 import { DEST_BY_ID } from "../sitemap.js";
 import { loadRecord, needsReview } from "../store.js";
 import { BASE, CORE_DOMAINS, DOMAIN_META, TIERS, ensureStylesheet, esc, html, icon, raw } from "../util.js";
+import { clusterForBand } from "../wida/store.js";
 import { continueTarget, recentRoom } from "./home-start.js";
 import {
   doorHTML,
@@ -67,6 +68,20 @@ const MORE_PLACES = [
     line: ["Build words, rehearse ideas, and revise your writing.", "Forma palabras, ensaya ideas y revisa tu escritura."],
   },
 ];
+
+/** The WIDA Practice Tests card: a full card in the main grid, beside the four skills and Games. */
+export function widaCardHTML(I, band) {
+  const cluster = clusterForBand(band);
+  if (!cluster) return "";
+  const kinder = cluster === "K";
+  return html`<div class="stu-choice-wrap">
+    <a class="stu-skill is-wida" href="${BASE}/wida-tests?cluster=${cluster}" data-student-door="wida-tests">
+      <span class="stu-skill-ico" aria-hidden="true">${icon("tests")}</span>
+      <strong>${I.T("WIDA Practice Tests", "Pruebas de práctica WIDA")}</strong>
+      <span class="stu-skill-line">${kinder ? I.T("Practice ACCESS with a grown-up", "Practica ACCESS con un adulto") : I.T("Full tests like ACCESS", "Pruebas completas como ACCESS")}</span>
+    </a>
+  </div>`;
+}
 
 export function transferStep(domain) {
   if (domain === "Speaking" || domain === "Writing") return MORE_PLACES[1];
@@ -432,6 +447,7 @@ function pickerStageHTML(I, { pick, band, skill, support, shelf, quick }) {
           }
         </div>`;
       })}
+      ${widaCardHTML(I, band)}
     </div>
     ${shelf}
     ${

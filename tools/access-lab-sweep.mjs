@@ -22,6 +22,7 @@ const TYPES = {
   ".css": "text/css",
   ".json": "application/json",
   ".svg": "image/svg+xml",
+  ".wasm": "application/wasm",
   ".mp3": "audio/mpeg",
 };
 const server = await new Promise((r) => {

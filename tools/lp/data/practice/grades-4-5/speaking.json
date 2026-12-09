@@ -27,6 +27,7 @@
           "prompt": "Look at the map of Maple Street. Name the places you see on the map.",
           "support": "Words: map, street, school, park, store, houses.",
           "visual": { "type": "icons", "icons": ["map", "school", "park", "store", "house"], "alt": "A neighborhood map of Maple Street with a school, a park, a store and a row of houses" },
+          "scene": {"kind": "map", "title": "Maple Street", "cols": 5, "rows": 3, "compass": true, "roads": [{"dir": "h", "at": 1, "label": "Maple Street"},{"dir": "v", "at": 3, "label": "Elm Street"}], "places": [{"label": "Houses", "icon": "house", "x": 1, "y": 0},{"label": "Houses", "icon": "house", "x": 2, "y": 0},{"label": "Houses", "icon": "house", "x": 4, "y": 0},{"label": "School", "icon": "school", "x": 0, "y": 2},{"label": "Park", "icon": "park", "x": 1, "y": 2},{"label": "Store", "icon": "store", "x": 4, "y": 2}]},
           "thinkSeconds": 10,
           "responseSeconds": 30,
           "models": [
@@ -44,6 +45,7 @@
           "prompt": "A new student needs to walk from the school to the store. Tell the student how to get there. Use direction words.",
           "support": "Use: turn left, turn right, east, west, walk past, cross, across from.",
           "visual": { "type": "icons", "icons": ["map", "compass", "school", "store"], "alt": "The Maple Street map with a compass rose, showing the school on the west side and the store on the east corner" },
+          "scene": {"kind": "map", "title": "Maple Street", "cols": 5, "rows": 3, "compass": true, "roads": [{"dir": "h", "at": 1, "label": "Maple Street"},{"dir": "v", "at": 3, "label": "Elm Street"}], "places": [{"label": "Houses", "icon": "house", "x": 1, "y": 0},{"label": "Houses", "icon": "house", "x": 2, "y": 0},{"label": "Houses", "icon": "house", "x": 4, "y": 0},{"label": "School", "icon": "school", "x": 0, "y": 2},{"label": "Park", "icon": "park", "x": 1, "y": 2},{"label": "Store", "icon": "store", "x": 4, "y": 2}]},
           "thinkSeconds": 20,
           "responseSeconds": 50,
           "models": [
@@ -61,6 +63,7 @@
           "prompt": "The town wants to paint one new crosswalk on Maple Street. Should it go near the school or near the store? Choose one place and explain your reasons using the map.",
           "support": "The crosswalk should go ___ because ___. On the map, ___. This would help ___.",
           "visual": { "type": "icons", "icons": ["map", "people", "school", "store"], "alt": "The Maple Street map with people crossing the street near the school and near the store" },
+          "scene": {"kind": "map", "title": "Maple Street", "cols": 5, "rows": 3, "compass": true, "roads": [{"dir": "h", "at": 1, "label": "Maple Street"},{"dir": "v", "at": 3, "label": "Elm Street"}], "places": [{"label": "Houses", "icon": "house", "x": 1, "y": 0},{"label": "Houses", "icon": "house", "x": 2, "y": 0},{"label": "Houses", "icon": "house", "x": 4, "y": 0},{"label": "School", "icon": "school", "x": 0, "y": 2},{"label": "Park", "icon": "park", "x": 1, "y": 2},{"label": "Store", "icon": "store", "x": 4, "y": 2}], "crosswalks": [{"x": 1, "y": 1, "dir": "h"},{"x": 4, "y": 1, "dir": "h"}]},
           "thinkSeconds": 35,
           "responseSeconds": 75,
           "models": [
@@ -97,6 +100,7 @@
           "prompt": "Look at the bar graph. It shows how 25 students voted for a field trip. Name the three places. Which bar is the tallest?",
           "support": "Words: graph, bar, tallest, votes, science museum, aquarium, farm.",
           "visual": { "type": "icons", "icons": ["chart", "beaker", "fish", "apple"], "alt": "A bar graph of 25 votes: science museum 11 votes, aquarium 8 votes, farm 6 votes" },
+          "scene": {"kind": "bar", "title": "Our field trip vote (25 students)", "unit": "votes", "max": 12, "step": 2, "bars": [{"label": "Science museum", "value": 11, "icon": "beaker"},{"label": "Aquarium", "value": 8, "icon": "fish"},{"label": "Farm", "value": 6, "icon": "apple"}]},
           "thinkSeconds": 15,
           "responseSeconds": 30,
           "models": [
@@ -114,6 +118,7 @@
           "prompt": "How many more students voted for the science museum than for the farm? Tell your answer and explain how you figured it out.",
           "support": "Use: more than, fewer than, difference, subtract, equals.",
           "visual": { "type": "icons", "icons": ["chart", "beaker", "apple"], "alt": "The bar graph with the science museum bar at 11 and the farm bar at 6" },
+          "scene": {"kind": "bar", "title": "Our field trip vote (25 students)", "unit": "votes", "max": 12, "step": 2, "bars": [{"label": "Science museum", "value": 11, "icon": "beaker"},{"label": "Aquarium", "value": 8, "icon": "fish"},{"label": "Farm", "value": 6, "icon": "apple"}]},
           "thinkSeconds": 25,
           "responseSeconds": 50,
           "models": [
@@ -131,6 +136,7 @@
           "prompt": "Tomás says, \"Most students want to go to the science museum.\" Ravi says, \"That is not true. More than half of the class did not vote for the museum.\" Who is right? Use the numbers on the graph to explain your thinking.",
           "support": "___ is right because ___. The graph shows ___. Half of 25 is ___.",
           "visual": { "type": "icons", "icons": ["chart", "people", "question"], "alt": "The bar graph of 25 votes and two students, Tomás and Ravi, with different ideas" },
+          "scene": {"kind": "bar", "title": "Our field trip vote (25 students)", "unit": "votes", "max": 12, "step": 2, "bars": [{"label": "Science museum", "value": 11, "icon": "beaker"},{"label": "Aquarium", "value": 8, "icon": "fish"},{"label": "Farm", "value": 6, "icon": "apple"}]},
           "thinkSeconds": 40,
           "responseSeconds": 90,
           "models": [
@@ -166,13 +172,14 @@
           "klu": "Inform",
           "prompt": "Look at this picture from a story. Tell me who you see and what is happening.",
           "support": "Words: girl, grandpa, kite, tree, wind, park.",
-          "visual": { "type": "icons", "icons": ["park", "wind", "tree", "people"], "alt": "A girl and her grandfather in a park on a windy day, with a red kite stuck in a tall tree" },
+          "visual": { "type": "icons", "icons": ["park", "wind", "tree", "people"], "alt": "A girl and her grandfather in a park on a windy day; a red kite flies high near a tall tree" },
+          "scene": {"kind": "picture", "title": "A windy day in the park", "src": "35t-kite-seq.svg", "crop": [14,14,194.7,372], "captions": ["Lucía and her grandpa are in the park. A red kite flies high in the wind, near a tall tree."]},
           "thinkSeconds": 10,
           "responseSeconds": 30,
           "models": [
-            { "level": 1, "text": "Kite. Tree. Wind.", "note": "Discourse: a list of single words. Sentence: no sentences yet. Word: three nouns from the picture." },
-            { "level": 3, "text": "I see a girl and her grandpa. The kite is in the tree. It is windy.", "note": "Discourse: names the people and the problem. Sentence: simple correct sentences. Word: uses windy to describe the weather." },
-            { "level": 5, "text": "I see a girl and her grandfather standing in a park on a windy day. Their red kite is stuck high in the branches of a tree, and the girl looks worried.", "note": "Discourse: introduces the characters, the setting and the problem like the start of a story. Sentence: longer sentences with details. Word: precise words like stuck, branches and worried." }
+            { "level": 1, "text": "Kite. Girl. Grandpa.", "note": "Discourse: a list of single words. Sentence: no sentences yet. Word: three nouns from the picture." },
+            { "level": 3, "text": "I see a girl and her grandpa. The kite is up in the sky. It is windy.", "note": "Discourse: names the people and the problem. Sentence: simple correct sentences. Word: uses windy to describe the weather." },
+            { "level": 5, "text": "I see a girl and her grandfather standing in a park on a windy day. Their red kite is flying high in the wind, close to a tall tree, and the girl looks excited.", "note": "Discourse: introduces the characters, the setting and the problem like the start of a story. Sentence: longer sentences with details. Word: precise words like high, tall and excited." }
           ],
           "checklist": ["I said who is in the picture.", "I said what is happening.", "I used describing words."]
         },
@@ -183,13 +190,14 @@
           "klu": "Narrate",
           "prompt": "These three pictures tell a story about Lucía and her kite. Tell the story in order: what happened first, next and last.",
           "support": "Use: first, then, suddenly, after that, finally.",
-          "visual": { "type": "icons", "icons": ["wind", "tree", "people", "heart"], "alt": "Picture 1: Lucía and her grandpa fly a kite on a windy day. Picture 2: A strong wind blows the kite into a tree. Picture 3: A neighbor helps get the kite down, and Lucía smiles." },
+          "visual": { "type": "icons", "icons": ["wind", "tree", "people", "heart"], "alt": "Picture 1: Lucía and her grandpa fly a kite on a windy day. Picture 2: A strong wind blows the kite into a tree. Picture 3: Her grandpa uses a rake to pull the kite down, and Lucía cheers." },
+          "scene": {"kind": "picture", "title": "Lucía and the kite", "src": "35t-kite-seq.svg", "captions": ["1. Lucía and her grandpa fly a red kite on a windy day.", "2. The wind blows the kite into a tall tree. Lucía looks sad.", "3. Her grandpa uses a rake to pull the kite down. Lucía cheers."]},
           "thinkSeconds": 25,
           "responseSeconds": 60,
           "models": [
-            { "level": 2, "text": "Kite fly. Wind. Tree. Man help.", "note": "Discourse: names each picture in order. Sentence: phrases without past tense. Word: everyday words like man for neighbor." },
-            { "level": 4, "text": "First Lucía and her grandpa was flying the kite. Then the wind blow very strong and the kite go in the tree. After that a neighbor come and help them. Finally Lucía was happy.", "note": "Discourse: a full beginning, middle and end with time words. Sentence: complete sentences, but past tense is not steady (was with a plural subject, and blow, go and come for blew, went and came). Word: uses neighbor and finally." },
-            { "level": 6, "text": "At first, Lucía and her grandpa were flying her kite high above the park. Suddenly, a strong gust of wind pulled the string out of her hand, and the kite got tangled in a tall tree. After that, a neighbor saw what happened and used a long pole to gently free it. Finally, Lucía got her kite back and thanked him with a huge smile.", "note": "Discourse: a story with a problem, a turning point and a solution. Sentence: correct past tense and time words like suddenly to build interest. Word: vivid words like gust, tangled and gently." }
+            { "level": 2, "text": "Kite fly. Wind. Tree. Grandpa help.", "note": "Discourse: names each picture in order. Sentence: phrases without past tense. Word: everyday words like help." },
+            { "level": 4, "text": "First Lucía and her grandpa was flying the kite. Then the wind blow very strong and the kite go in the tree. After that her grandpa get a rake and help her. Finally Lucía was happy.", "note": "Discourse: a full beginning, middle and end with time words. Sentence: complete sentences, but past tense is not steady (was with a plural subject, and blow, go and get for blew, went and got). Word: uses rake and finally." },
+            { "level": 6, "text": "At first, Lucía and her grandpa were flying her kite high above the park. Suddenly, a strong gust of wind pulled the string out of her hand, and the kite got tangled in a tall tree. After that, her grandpa found a rake and stretched up to gently pull it free. Finally, Lucía cheered and thanked him with a huge smile.", "note": "Discourse: a story with a problem, a turning point and a solution. Sentence: correct past tense and time words like suddenly to build interest. Word: vivid words like gust, tangled and gently." }
           ],
           "checklist": ["I told the story in order.", "I used time words like first and then.", "I talked about the past, using words like was and helped."]
         },
@@ -200,13 +208,14 @@
           "klu": "Explain",
           "prompt": "How did Lucía feel when her kite got stuck? How did her feelings change by the end of the story? Explain, using details from the pictures.",
           "support": "At first Lucía felt ___ because ___. Later she felt ___ when ___. This shows ___.",
-          "visual": { "type": "icons", "icons": ["tree", "people", "heart"], "alt": "Lucía looking up sadly at the kite in the tree, and later smiling with her kite" },
+          "visual": { "type": "icons", "icons": ["tree", "people", "heart"], "alt": "Lucía looking up sadly at the kite in the tree, and then smiling with her arms up while her grandpa reaches the kite with a rake" },
+          "scene": {"kind": "picture", "title": "Lucía's feelings", "src": "35t-kite-seq.svg", "crop": [222.7,14,403.3,372], "captions": ["Picture 2: Lucía looks up at her kite stuck in the tree. She is frowning.", "Picture 3: Her grandpa reaches the kite with a rake. Lucía throws her arms up and smiles."]},
           "thinkSeconds": 35,
           "responseSeconds": 75,
           "models": [
             { "level": 2, "text": "Sad. Kite tree. Then happy.", "note": "Discourse: names two feelings in order. Sentence: words and short phrases. Word: basic feeling words sad and happy." },
-            { "level": 4, "text": "At first Lucía felt sad because her kite was stuck in the tree and she can't get it. Then she was happy when the neighbor help her. She smile in the last picture.", "note": "Discourse: tells how feelings change and gives reasons. Sentence: uses because and when, with errors (can't, help, smile). Word: uses the picture as evidence." },
-            { "level": 6, "text": "At first, Lucía probably felt worried and frustrated, because her kite was stuck so high that she and her grandpa could not reach it. In the second picture, she is looking up at the tree with a frown. By the end, her feelings changed to relief and thankfulness, since a neighbor stopped to help and got the kite down. Her smile in the last picture shows that a small act of kindness can turn a bad day around.", "note": "Discourse: traces the change from start to end and states a big idea. Sentence: uses because, since and so high that to show reasons. Word: precise feeling words like frustrated, relief and thankfulness." }
+            { "level": 4, "text": "At first Lucía felt sad because her kite was stuck in the tree and she can't get it. Then she was happy when her grandpa help her. She smile in the last picture.", "note": "Discourse: tells how feelings change and gives reasons. Sentence: uses because and when, with errors (can't, help, smile). Word: uses the picture as evidence." },
+            { "level": 6, "text": "At first, Lucía probably felt worried and frustrated, because her kite was stuck so high that she and her grandpa could not reach it. In the second picture, she is looking up at the tree with a frown. By the end, her feelings changed to relief and thankfulness, since her grandpa found a rake and got the kite down. Her smile in the last picture shows that a small act of kindness can turn a bad day around.", "note": "Discourse: traces the change from start to end and states a big idea. Sentence: uses because, since and so high that to show reasons. Word: precise feeling words like frustrated, relief and thankfulness." }
           ],
           "checklist": ["I told how Lucía felt at first.", "I told how her feelings changed.", "I used details from the pictures.", "I used because or when."]
         }

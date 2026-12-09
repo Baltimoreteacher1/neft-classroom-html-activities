@@ -14,13 +14,13 @@ let uid = 0;
  *   onNext()        "Try a new question" after a worked example or a correct answer
  *   independentOnly first answer is the evidence (Reflect): no hints offered before the first attempt
  *   label           eyebrow text such as "Question 2 of 8"
+ *   saveDraft       save editable responses separately from submitted ones
  */
 export function renderItem(host, item, opts = {}) {
   let rec = { ...freshRecord(), ...(opts.rec || {}) };
   const n = ++uid;
   const hints = item.hints || [];
-  const hasModel = Boolean(item.model && opts.onModel);
-  const hasVisual = Boolean(opts.onVisual);
+  const hasModel = Boolean(item.model && opts.onModel || opts.tool);
   const visualHtml = item.diagramHtml
     ? `<div class="ms-item__visual">${item.diagramHtml}</div>`
     : item.image
@@ -38,25 +38,35 @@ export function renderItem(host, item, opts = {}) {
         : `<label class="ms-label" for="ms-in${n}">${bi('Your answer', 'Tu respuesta')}${item.unit ? ` <span class="ms-muted">(${esc(item.unit)})</span>` : ''}</label><input id="ms-in${n}" class="ms-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">`;
   host.innerHTML = `<article class="ms-item" data-item="${esc(item.id)}">
     ${opts.label ? `<p class="ms-eyebrow">${Array.isArray(opts.label) ? bi(...opts.label) : esc(opts.label)}</p>` : ''}
-    <p class="ms-prompt">${bi(item.prompt, item.promptEs)}</p>
+    <p class="ms-prompt" tabindex="-1">${bi(item.prompt, item.promptEs)}</p>
     ${visualHtml}
     ${body}
     <div class="ms-row ms-item__actions">
       <button type="button" class="ms-btn" data-act="check">${bi('Check', 'Revisar')}</button>
       <button type="button" class="ms-btn ms-btn--quiet" data-act="hint">${bi('Hint', 'Pista')}</button>
-      ${hasVisual ? `<button type="button" class="ms-btn ms-btn--quiet" data-act="visual">${bi('Visual model', 'Modelo visual')}</button>` : ''}
-      ${hasModel ? `<button type="button" class="ms-btn ms-btn--quiet" data-act="model">${bi('See it in the model', 'Míralo en el modelo')}</button>` : ''}
+      ${item.model && opts.onModel ? `<button type="button" class="ms-btn ms-btn--quiet" data-act="model">${bi('Open this question’s model', 'Abrir el modelo de esta pregunta')}</button>` : ''}
       <button type="button" class="ms-btn ms-btn--link" data-act="worked" hidden>${bi('Show me a worked example', 'Muéstrame un ejemplo resuelto')}</button>
     </div>
     <div class="ms-feedback" role="status" aria-live="polite"></div>
-    <div class="ms-hints"></div>
+    <div class="ms-hints" role="log" aria-label="Hints / Pistas" aria-relevant="additions"></div>
     <div class="ms-workedout" hidden></div>
+    ${opts.tool ? `<details class="ms-question-tool"><summary>${bi(...opts.tool.label)}</summary><div class="ms-question-tool__body"></div></details>` : ''}
   </article>`;
   const $ = (s) => host.querySelector(s);
   const fb = $('.ms-feedback');
   const hintBtn = $('[data-act="hint"]');
   const workedBtn = $('[data-act="worked"]');
 
+  const tool = $('.ms-question-tool');
+  tool?.addEventListener('toggle', () => {
+    if (!tool.open || tool.dataset.ready) return;
+    tool.dataset.ready = 'true';
+    opts.tool.mount(tool.querySelector('.ms-question-tool__body'));
+    if (!rec.result) {
+      rec = { ...rec, model: true };
+      change();
+    }
+  });
   const response = () => {
     if (item.kind === 'num') return $('input').value.trim();
     const picked = host.querySelector('input[type=radio]:checked');
@@ -65,7 +75,7 @@ export function renderItem(host, item, opts = {}) {
   const say = (cls, html) => { fb.className = `ms-feedback ${cls}`; fb.innerHTML = html; };
   const lockIfDone = () => {
     if (!rec.result) return;
-    host.querySelectorAll('input').forEach((el) => { el.disabled = true; });
+    host.querySelectorAll('.ms-choices input, .ms-item > .ms-input').forEach((el) => { el.disabled = true; });
     $('[data-act="check"]').disabled = true;
     hintBtn.disabled = true;
     $('.ms-item').dataset.result = rec.result;
@@ -86,7 +96,12 @@ export function renderItem(host, item, opts = {}) {
     workedBtn.hidden = Boolean(rec.result) || !(rec.wrong >= 2 || rec.hints >= hints.length && rec.hints > 0 || s.level === 'worked');
   };
   const showHints = () => {
-    $('.ms-hints').innerHTML = hints.slice(0, rec.hints).map((h, i) => `<p class="ms-hint"><span class="ms-hint__n">${i + 1}</span>${bi(h, item.hintsEs?.[i])}</p>`).join('');
+    const list = $('.ms-hints');
+    const shown = list.childElementCount;
+    list.insertAdjacentHTML('beforeend', hints.slice(shown, rec.hints).map((h, j) => {
+      const i = shown + j;
+      return `<p class="ms-hint" tabindex="-1"><span class="ms-hint__n">${i + 1}</span>${bi(h, item.hintsEs?.[i])}</p>`;
+    }).join(''));
   };
   const showWorked = () => {
     const box = $('.ms-workedout');
@@ -96,9 +111,13 @@ export function renderItem(host, item, opts = {}) {
     box.hidden = false;
   };
   const restore = () => {
-    if (rec.response !== null && rec.response !== undefined) {
-      if (item.kind === 'num') $('input').value = rec.response;
-      else host.querySelector(`input[value="${rec.response}"]`)?.setAttribute('checked', '');
+    const saved = rec.result ? rec.response : rec.draft ?? rec.response;
+    if (saved !== null && saved !== undefined) {
+      if (item.kind === 'num') $('input').value = saved;
+      else {
+        const picked = [...host.querySelectorAll('input[type=radio]')].find((el) => el.value === String(saved));
+        if (picked) picked.checked = true;
+      }
     }
     showHints();
     if (rec.result === 'independent' || rec.result === 'supported') say('ms-ok', `<strong>${bi(rec.result === 'independent' ? 'Correct on your own.' : 'Correct with support.', rec.result === 'independent' ? 'Correcto por tu cuenta.' : 'Correcto con apoyo.')}</strong> ${bi(item.explanation || '', item.explanationEs)}`);
@@ -107,6 +126,16 @@ export function renderItem(host, item, opts = {}) {
     lockIfDone(); syncSupport();
   };
   const change = () => { syncSupport(); opts.onChange?.(rec); };
+  if (opts.saveDraft) {
+    host.addEventListener('input', (event) => {
+      if (rec.result || !event.target.matches('.ms-choices input, .ms-item > .ms-input')) return;
+      rec = { ...rec, draft: response() };
+      opts.onChange?.(rec);
+    });
+    if (item.kind === 'num') $('input').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.isComposing) $('[data-act="check"]').click();
+    });
+  }
 
   $('[data-act="check"]').addEventListener('click', () => {
     const r = response();
@@ -134,16 +163,22 @@ export function renderItem(host, item, opts = {}) {
       if (res.feedback) parts.push(`<p>${bi(res.feedback, res.feedbackEs)}</p>`);
       if (res.misconception) parts.push(`<p class="ms-trap"><strong>${bi(`Possible mix-up: ${res.misconception.name}.`, res.misconception.nameEs ? `Posible confusión: ${res.misconception.nameEs}.` : '')}</strong> ${bi(res.misconception.fix || '', res.misconception.fixEs)}</p>`);
       if (!parts.length) parts.push(`<p>${bi('Not yet. Look at the question again and check each quantity.', 'Todavía no. Vuelve a leer la pregunta y revisa cada cantidad.')}</p>`);
-      if (s.level === 'visual') parts.push(`<p>${bi('Try the model: it opens with this question’s numbers.', 'Prueba el modelo: se abre con los números de esta pregunta.')}</p>`);
+      if (s.level === 'visual') parts.push(`<p>${opts.tool
+        ? bi('Use the tool below to check your thinking.', 'Usa la herramienta de abajo para comprobar tu razonamiento.')
+        : bi('Try the model with this question’s numbers.', 'Prueba el modelo con los números de esta pregunta.')}</p>`);
       else if (s.level === 'guide' && s.text && rec.hints < hints.length) { rec.hints = Math.min(hints.length, Math.max(rec.hints, rec.wrong)); showHints(); }
       else if (s.level === 'worked') parts.push(`<p>${bi('Let’s look at a complete worked example.', 'Veamos un ejemplo resuelto completo.')}</p>`);
       say('ms-no', parts.join(''));
     }
     change();
   });
-  hintBtn.addEventListener('click', () => { rec = { ...rec, hints: Math.min(hints.length, rec.hints + 1) }; showHints(); change(); });
+  hintBtn.addEventListener('click', () => {
+    rec = { ...rec, hints: Math.min(hints.length, rec.hints + 1) };
+    showHints();
+    change();
+    if (hintBtn.hidden) $('.ms-hints').lastElementChild?.focus();
+  });
   workedBtn.addEventListener('click', () => { rec = revealWorked(rec); showWorked(); lockIfDone(); change(); });
-  $('[data-act="visual"]')?.addEventListener('click', () => { rec = { ...rec, model: true }; change(); opts.onVisual(item, rec); });
   $('[data-act="model"]')?.addEventListener('click', () => { rec = { ...rec, model: true }; change(); opts.onModel(item, rec); });
   restore();
   return { get rec() { return rec; } };

@@ -7,6 +7,7 @@
 import { judge, newRound, settled, shuffle, takeHint } from "./engine.js";
 import { KNOWN_PROPS, KNOWN_SCENES, KNOWN_SKIES } from "./story-creator-art.js";
 import { MARKS, diagnose, emptyWork, parsePunct, punctCorrect } from "./story-creator-lines.js";
+import { disposeStoryPath, mountStoryPath } from "./story-creator-rive-host.js";
 import { publishView } from "./story-creator-publish.js";
 import { ROLES, bandOf, buildView, seedOf, seedView } from "./story-creator-view.js";
 
@@ -102,14 +103,18 @@ export default {
   },
 
   mount(root, s) {
+    if (s.phase === "build") mountStoryPath(root, s);
+    else disposeStoryPath();
     const sel = s.focus;
     s.focus = null;
     if (!sel) return null;
     const node = root.querySelector(sel);
     if (node && !node.disabled)
       node.focus({ preventScroll: sel === "[data-sc-say]" ? false : true });
-    return null;
+    return null; // the Lab runs a returned cleanup before EVERY re-render, which would kill the kept stage
   },
+
+  unmount: disposeStoryPath,
 
   plan(s, { wrong } = {}, env) {
     if (s.phase === "done") return [];

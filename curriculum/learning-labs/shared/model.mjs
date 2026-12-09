@@ -189,7 +189,7 @@ export function visual(model, values, result, lang = 'en', width = 400) {
   return svg(body, `${result.equation}. ${result.note}`, k === 'coordinates' ? '135 -8 330 305' : '0 0 600 300');
 }
 
-export function mountModel(host, model, { initial = model.values, free = null, onChange = () => {}, prefix = 'model', compact = false, level = 'core', lens = false, lang = () => 'en', labels = null, think = true } = {}) {
+export function mountModel(host, model, { initial = model.values, resetTo = initial, free = null, onChange = () => {}, prefix = 'model', compact = false, level = 'core', lens = false, lang = () => 'en', labels = null, think = true } = {}) {
   let values = [...initial], symbol = model.mode === 'entry' ? '>=' : '<=', valid = true, shape = 'prism';
   const fields = controls(model);
   // English always; with Spanish on, the Spanish name sits beneath it (the studios' own convention).
@@ -318,7 +318,7 @@ export function mountModel(host, model, { initial = model.values, free = null, o
     if (model.shape === 'pyramid') switcher.querySelector('[data-shape="pyramid"]').click();
   }
   host.querySelector('[data-reset]').addEventListener('click', () => {
-    values = [...initial]; valid = true; lensView?.reset(); riveView?.reset(initial); host.querySelectorAll('[data-control]').forEach(el => { el.value = values[Number(el.dataset.control)]; }); host.querySelector('.model-error').textContent = ''; update();
+    values = [...resetTo]; valid = true; lensView?.reset(); riveView?.reset(resetTo); host.querySelectorAll('[data-control]').forEach(el => { el.value = values[Number(el.dataset.control)]; }); host.querySelector('.model-error').textContent = ''; update();
   });
   update();
   return {

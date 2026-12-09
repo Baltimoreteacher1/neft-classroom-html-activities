@@ -83,6 +83,15 @@ async function axeScan(page, include, label) {
 
 /** Type into the draft and press Test with the keyboard only. */
 async function submit(page, text) {
+  // Word Tiles is the default way in; a free explanation starts from "Write my own way" (keyboard, like the rest).
+  if (
+    !(await page.locator("[data-fl-draft]").isVisible()) &&
+    (await page.locator('[data-fl-mode="write"]').count())
+  ) {
+    await page.focus('[data-fl-mode="write"]');
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("[data-fl-draft]", { state: "visible", timeout: 5000 });
+  }
   await page.focus("[data-fl-draft]");
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.press("Backspace");
@@ -114,15 +123,21 @@ const state = (page) =>
     const ws = document.querySelector(".fl-ws");
     return {
       outcome: ws?.dataset.outcome,
-      status: document.querySelector(".fl-ws-status")?.textContent.replace(/\s+/g, " ").trim(),
+      status: document.querySelector(".fl-live-list li")?.textContent.replace(/\s+/g, " ").trim(),
       mood: document.querySelector("[data-fl-char]")?.dataset.mood,
-      bubble: document.querySelector(".fl-char-bubble p")?.textContent.trim(),
+      bubble: document.querySelector(".fl-live-say p")?.textContent.trim(),
       fbStatus: [...(document.querySelector(".fl-feedback")?.classList || [])].find((c) =>
         c.startsWith("fl-fb--"),
       ),
       transfer: Boolean(document.querySelector("[data-fl-transfer-input]")),
       motion: document.querySelectorAll(".fl-ws-svg animateMotion, .fl-ws-svg .fl-ws-draw").length,
-      log: document.querySelector(".fl-ws-log")?.textContent.replace(/\s+/g, " ").trim() || "",
+      log:
+        [...document.querySelectorAll(".fl-live-list li")]
+          .slice(1)
+          .map((l) => l.textContent)
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim() || "",
       competing: document.querySelectorAll(".fl-ws-card.is-competing").length,
       answered: document.querySelectorAll(".fl-ws-card.is-answered").length,
       mine: document.querySelectorAll(".fl-ws-card.is-mine").length,

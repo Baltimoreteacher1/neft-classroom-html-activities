@@ -1,0 +1,749 @@
+{
+  "lessonId": "6-8-part4",
+  "baseLessonId": "6-8",
+  "variant": "part4",
+  "title": "6-8 Factors Part III",
+  "familyHomework": {
+    "title": "6-8 Factors Part III"
+  },
+  "timeEstimate": "~30 min",
+  "note": "Hand-authored family practice: 6-8 Factors Part III, the greatest common factor with factor pairs (list the factor pairs, put the factors in order, find the greatest shared one) and using the GCF for equal groups and to factor a sum. No prime factorization on this page. Requested by Joel 2026-12-09 as a second GCF page after lessons/6-8-part3. This directory carries a family homework page only, no index.html or lesson.js, the same shape as lessons/6-8-part3. Do not add it to the numbered lesson spine.",
+  "standard": "6.NOS.4",
+  "unit": 6,
+  "lesson": 8,
+  "theme": "music-studio",
+  "themeEmoji": "🎵",
+  "contentObjective": "I can find the greatest common factor (GCF) of two numbers by listing factor pairs and putting the factors in order, then use it to make equal groups and to rewrite a sum.",
+  "languageObjective": "I can explain how I found the GCF using the words factor pair, common factor, and greatest common factor.",
+  "vocabulary": [
+    {
+      "term": "Factor",
+      "termEs": "Factor",
+      "definition": "A number you multiply by another to make a product.",
+      "definitionEs": "Un número que se multiplica por otro para formar un producto.",
+      "visual": "6 × 7 = 42, so 6 and 7 are factors of 42.",
+      "image": "/assets/vocab-images/factor.svg",
+      "cloze": "In 6 × 7 = 42, the numbers 6 and 7 are ___ of 42.",
+      "examples": [
+        {
+          "text": "7 is a factor of 42",
+          "isExample": true,
+          "why": "42 ÷ 7 = 6 with nothing left over."
+        },
+        {
+          "text": "8 is a factor of 42",
+          "isExample": false,
+          "why": "42 ÷ 8 leaves a remainder of 2."
+        }
+      ]
+    },
+    {
+      "term": "Factor pair",
+      "termEs": "Pareja de factores",
+      "definition": "Two numbers that multiply to make a number.",
+      "definitionEs": "Dos números que multiplicados dan un número.",
+      "visual": "1 × 42, 2 × 21, 3 × 14 and 6 × 7 are the factor pairs of 42.",
+      "image": "/assets/vocab-images/factor.svg",
+      "cloze": "6 × 7 = 42, so 6 and 7 are a ___ ___ of 42.",
+      "examples": [
+        {
+          "text": "3 × 14 for 42",
+          "isExample": true,
+          "why": "3 × 14 = 42."
+        },
+        {
+          "text": "4 × 10 for 42",
+          "isExample": false,
+          "why": "4 × 10 = 40, not 42."
+        }
+      ]
+    },
+    {
+      "term": "Common factor",
+      "termEs": "Factor común",
+      "definition": "A factor that two or more numbers share.",
+      "definitionEs": "Un factor que comparten dos o más números.",
+      "visual": "5 divides 30 and 45, so 5 is a common factor of 30 and 45.",
+      "image": "/assets/vocab-images/greatest-common-factor.svg",
+      "cloze": "A factor that two numbers share is a ___ ___.",
+      "examples": [
+        {
+          "text": "5 for 30 and 45",
+          "isExample": true,
+          "why": "30 ÷ 5 = 6 and 45 ÷ 5 = 9."
+        },
+        {
+          "text": "4 for 30 and 45",
+          "isExample": false,
+          "why": "4 divides neither 30 nor 45."
+        }
+      ]
+    },
+    {
+      "term": "Greatest Common Factor (GCF)",
+      "termEs": "Máximo común divisor (MCD)",
+      "definition": "The biggest factor that two or more numbers share.",
+      "definitionEs": "El factor más grande que comparten dos o más números.",
+      "visual": "Common factors of 30 and 45: 1, 3, 5, 15. The GCF is 15.",
+      "image": "/assets/vocab-images/concept-greatest-common-factor-gcf.svg",
+      "cloze": "The biggest factor that two numbers share is the ___ ___ ___.",
+      "examples": [
+        {
+          "text": "GCF of 30 and 45 is 15",
+          "isExample": true,
+          "why": "15 divides both, and nothing bigger does."
+        },
+        {
+          "text": "GCF of 30 and 45 is 90",
+          "isExample": false,
+          "why": "90 is a multiple. A factor is never bigger than the number."
+        }
+      ]
+    },
+    {
+      "term": "Distributive property",
+      "termEs": "Propiedad distributiva",
+      "definition": "Multiplying a sum gives the same result as multiplying each part and adding.",
+      "definitionEs": "Multiplicar una suma da lo mismo que multiplicar cada parte y sumar.",
+      "visual": "12 + 18 = 6 × (2 + 3). Both sides equal 30.",
+      "image": "/assets/vocab-images/concept-the-distributive-property.svg",
+      "cloze": "Taking a common factor out of a sum uses the ___ property.",
+      "examples": [
+        {
+          "text": "12 + 18 = 6 × (2 + 3)",
+          "isExample": true,
+          "why": "6 × 2 = 12 and 6 × 3 = 18."
+        },
+        {
+          "text": "12 + 18 = 6 × (2 × 3)",
+          "isExample": false,
+          "why": "6 × 6 = 36, not 30."
+        }
+      ]
+    }
+  ],
+  "launch": {
+    "conceptIntro": {
+      "livingScene": {
+        "kind": "living-scene",
+        "play": "factor-pairs",
+        "a": 42,
+        "b": 70,
+        "nameA": {
+          "en": "granola bars",
+          "es": "barras de granola"
+        },
+        "nameB": {
+          "en": "juice boxes",
+          "es": "cajitas de jugo"
+        },
+        "story": {
+          "en": "The band has 42 granola bars and 70 juice boxes for a concert. Every snack bag must hold the same number of each, with nothing left over.",
+          "es": "La banda tiene 42 barras de granola y 70 cajitas de jugo para un concierto. Cada bolsa de merienda debe llevar la misma cantidad de cada una, sin que sobre nada."
+        },
+        "transfer": {
+          "a": 36,
+          "b": 54,
+          "nameA": {
+            "en": "pencils",
+            "es": "lápices"
+          },
+          "nameB": {
+            "en": "erasers",
+            "es": "borradores"
+          },
+          "story": {
+            "en": "Now pack school-store kits with pencils and erasers.",
+            "es": "Ahora armen kits de la tienda escolar con lápices y borradores."
+          }
+        }
+      }
+    }
+  },
+  "reviewWarmup": {
+    "title": "Warm-Up: Factors Part II",
+    "kind": "previous",
+    "prevLessonTitle": "Factors Part II: Finding the GCF Two Ways",
+    "questions": [
+      {
+        "id": "6-8-part4-s4-90",
+        "type": "multiple-choice",
+        "stem": "Which list shows ALL the factors of 20?",
+        "stemEs": "¿Qué lista muestra TODOS los factores de 20?",
+        "choices": [
+          "1, 2, 4, 5, 10, 20",
+          "2, 4, 5, 10",
+          "1, 2, 4, 5, 8, 10, 20",
+          "20, 40, 60"
+        ],
+        "choicesEs": [
+          "1, 2, 4, 5, 10, 20",
+          "2, 4, 5, 10",
+          "1, 2, 4, 5, 8, 10, 20",
+          "20, 40, 60"
+        ],
+        "correctIndex": 0,
+        "choiceFeedback": [
+          "",
+          "1 and 20 are factors too. Every number has 1 and itself as factors.",
+          "8 is not a factor of 20. 20 ÷ 8 leaves a remainder.",
+          "Those are multiples of 20, not factors."
+        ],
+        "choiceFeedbackEs": [
+          "",
+          "1 y 20 también son factores. Todo número tiene como factores al 1 y a sí mismo.",
+          "8 no es factor de 20. 20 ÷ 8 deja residuo.",
+          "Esos son múltiplos de 20, no factores."
+        ],
+        "hints": [
+          "Find pairs that multiply to 20.",
+          "1 × 20, 2 × 10, 4 × 5.",
+          "List every number from those pairs in order."
+        ],
+        "hintsEs": [
+          "Busca parejas que multiplicadas den 20.",
+          "1 × 20, 2 × 10, 4 × 5.",
+          "Escribe en orden todos los números de esas parejas."
+        ],
+        "explanation": "The factor pairs of 20 are 1 × 20, 2 × 10 and 4 × 5, so the factors are 1, 2, 4, 5, 10, 20.",
+        "explanationEs": "Las parejas de factores de 20 son 1 × 20, 2 × 10 y 4 × 5, así que los factores son 1, 2, 4, 5, 10, 20."
+      },
+      {
+        "id": "6-8-part4-s4-91",
+        "type": "multiple-choice",
+        "stem": "What is the GCF of 12 and 18?",
+        "stemEs": "¿Cuál es el MCD de 12 y 18?",
+        "choices": [
+          "6",
+          "3",
+          "36",
+          "2"
+        ],
+        "choicesEs": [
+          "6",
+          "3",
+          "36",
+          "2"
+        ],
+        "correctIndex": 0,
+        "choiceFeedback": [
+          "",
+          "3 divides both, but 6 is greater and also divides both.",
+          "36 is a multiple of both numbers. The GCF is a factor.",
+          "2 divides both, but 6 is greater."
+        ],
+        "choiceFeedbackEs": [
+          "",
+          "3 divide a los dos, pero 6 es mayor y también divide a los dos.",
+          "36 es un múltiplo de los dos números. El MCD es un factor.",
+          "2 divide a los dos, pero 6 es mayor."
+        ],
+        "hints": [
+          "List the factors of 12, then the factors of 18.",
+          "Both lists have 1, 2, 3 and 6.",
+          "Pick the greatest number in both lists."
+        ],
+        "hintsEs": [
+          "Haz la lista de factores de 12 y luego la de 18.",
+          "Las dos listas tienen 1, 2, 3 y 6.",
+          "Escoge el número más grande que está en las dos listas."
+        ],
+        "explanation": "12 and 18 share 1, 2, 3 and 6. The greatest is 6, so the GCF is 6.",
+        "explanationEs": "12 y 18 comparten 1, 2, 3 y 6. El mayor es 6, así que el MCD es 6."
+      }
+    ]
+  },
+  "reviewHighlights": {
+    "rule": "Factor Pairs, in Order, Find the GCF",
+    "formula": "GCF = the greatest factor both numbers share",
+    "steps": [
+      "Write the factor pairs of each number: 1 × 42, 2 × 21, 3 × 14, 6 × 7.",
+      "Put the factors of each number in order from least to greatest.",
+      "Circle the factors that are in BOTH lists. The greatest one you circled is the GCF.",
+      "Use the GCF for equal groups. Divide each amount by it to see what goes in one group. To factor a sum, write the GCF outside the parentheses: 30 + 45 = 15 × (2 + 3)."
+    ],
+    "watchOut": "A factor pair gives you TWO factors. 3 × 14 = 42 means 3 and 14 are both factors, so put both in your list. Missing the larger factor in each pair is the most common mistake. The GCF counts groups. For 42 bars and 70 juice boxes, the GCF is 14, so there are 14 bags. Each bag holds 42 ÷ 14 = 3 bars and 70 ÷ 14 = 5 juice boxes. When you factor a sum, keep the plus sign inside the parentheses: 42 + 70 = 14 × (3 + 5), not 14 × (3 × 5)."
+  },
+  "groupLevels": {
+    "level1": [
+      {
+        "id": "6-8-part4-s4-01",
+        "type": "fill-table",
+        "label": "Look at the factor pairs. Count how many factors each number has, then find the GCF of 12 and 20.",
+        "labelEs": "Mira las parejas de factores. Cuenta cuántos factores tiene cada número y luego halla el MCD de 12 y 20.",
+        "headers": [
+          "Number",
+          "Factor pairs",
+          "How many factors?",
+          "GCF"
+        ],
+        "rows": [
+          [
+            "12",
+            "1 × 12, 2 × 6, 3 × 4",
+            "",
+            ""
+          ],
+          [
+            "20",
+            "1 × 20, 2 × 10, 4 × 5",
+            "",
+            ""
+          ]
+        ],
+        "editableCells": [
+          {
+            "row": 0,
+            "col": 2,
+            "answer": "6"
+          },
+          {
+            "row": 0,
+            "col": 3,
+            "answer": "4"
+          },
+          {
+            "row": 1,
+            "col": 2,
+            "answer": "6"
+          },
+          {
+            "row": 1,
+            "col": 3,
+            "answer": "4"
+          }
+        ],
+        "hints": [
+          "Each factor pair has two factors. Count both numbers in every pair.",
+          "In order, 12 has 1, 2, 3, 4, 6, 12 and 20 has 1, 2, 4, 5, 10, 20. Circle the factors in both lists: 1, 2, 4.",
+          "The greatest number in both lists is the GCF. Type it in both GCF boxes."
+        ],
+        "hintsEs": [
+          "Cada pareja de factores tiene dos factores. Cuenta los dos números de cada pareja.",
+          "En orden, 12 tiene 1, 2, 3, 4, 6, 12 y 20 tiene 1, 2, 4, 5, 10, 20. Encierra los factores que están en las dos listas: 1, 2, 4.",
+          "El número más grande que está en las dos listas es el MCD. Escríbelo en las dos casillas del MCD."
+        ],
+        "explanation": "12 has 3 factor pairs, so 6 factors. 20 has 3 factor pairs, so 6 factors. In order, they share 1, 2 and 4. The greatest is 4, so the GCF of 12 and 20 is 4.",
+        "explanationEs": "12 tiene 3 parejas de factores, así que 6 factores. 20 tiene 3 parejas de factores, así que 6 factores. En orden, comparten 1, 2 y 4. El mayor es 4, así que el MCD de 12 y 20 es 4."
+      },
+      {
+        "id": "6-8-part4-s4-02",
+        "type": "multiple-choice",
+        "stem": "What is the GCF of 16 and 24?",
+        "stemEs": "¿Cuál es el MCD de 16 y 24?",
+        "choices": [
+          "8",
+          "4",
+          "2",
+          "48"
+        ],
+        "choicesEs": [
+          "8",
+          "4",
+          "2",
+          "48"
+        ],
+        "correctIndex": 0,
+        "choiceFeedback": [
+          "",
+          "4 divides both, but 8 is greater and divides both.",
+          "2 divides both, but it is far from the greatest.",
+          "48 is a multiple of both numbers. The GCF is a factor."
+        ],
+        "choiceFeedbackEs": [
+          "",
+          "4 divide a los dos, pero 8 es mayor y divide a los dos.",
+          "2 divide a los dos, pero está lejos de ser el mayor.",
+          "48 es un múltiplo de los dos números. El MCD es un factor."
+        ],
+        "hints": [
+          "Factors of 16: 1, 2, 4, 8, 16.",
+          "Factors of 24: 1, 2, 3, 4, 6, 8, 12, 24.",
+          "Which is the greatest number in both lists?"
+        ],
+        "hintsEs": [
+          "Factores de 16: 1, 2, 4, 8, 16.",
+          "Factores de 24: 1, 2, 3, 4, 6, 8, 12, 24.",
+          "¿Cuál es el número más grande que está en las dos listas?"
+        ],
+        "explanation": "16 and 24 share 1, 2, 4 and 8. The greatest is 8, so the GCF is 8.",
+        "explanationEs": "16 y 24 comparten 1, 2, 4 y 8. El mayor es 8, así que el MCD es 8."
+      },
+      {
+        "id": "6-8-part4-s4-03",
+        "type": "multiple-choice",
+        "stem": "What is the GCF of 12 and 36?",
+        "stemEs": "¿Cuál es el MCD de 12 y 36?",
+        "choices": [
+          "12",
+          "6",
+          "3",
+          "36"
+        ],
+        "choicesEs": [
+          "12",
+          "6",
+          "3",
+          "36"
+        ],
+        "correctIndex": 0,
+        "choiceFeedback": [
+          "",
+          "6 divides both, but 12 is greater and divides both.",
+          "3 divides both, but 12 is greater.",
+          "36 does not divide 12. A GCF is never bigger than the smaller number."
+        ],
+        "choiceFeedbackEs": [
+          "",
+          "6 divide a los dos, pero 12 es mayor y divide a los dos.",
+          "3 divide a los dos, pero 12 es mayor.",
+          "36 no divide a 12. Un MCD nunca es mayor que el número más pequeño."
+        ],
+        "hints": [
+          "Does 12 divide 36?",
+          "36 ÷ 12 = 3, with nothing left over.",
+          "A number can be the GCF of itself and a bigger number."
+        ],
+        "hintsEs": [
+          "¿12 divide a 36?",
+          "36 ÷ 12 = 3, sin que sobre nada.",
+          "Un número puede ser el MCD de sí mismo y de un número mayor."
+        ],
+        "explanation": "12 divides 36 (36 ÷ 12 = 3), and 12 divides itself. So 12 is the greatest factor they share.",
+        "explanationEs": "12 divide a 36 (36 ÷ 12 = 3) y se divide a sí mismo. Así que 12 es el mayor factor que comparten."
+      },
+      {
+        "id": "6-8-part4-s4-04",
+        "type": "multiple-choice",
+        "stem": "What is the GCF of 18 and 27?",
+        "stemEs": "¿Cuál es el MCD de 18 y 27?",
+        "choices": [
+          "9",
+          "3",
+          "6",
+          "54"
+        ],
+        "choicesEs": [
+          "9",
+          "3",
+          "6",
+          "54"
+        ],
+        "correctIndex": 0,
+        "choiceFeedback": [
+          "",
+          "3 divides both, but 9 is greater and also divides both.",
+          "6 divides 18, but 27 ÷ 6 leaves a remainder.",
+          "54 is a multiple of both numbers. The GCF is a factor."
+        ],
+        "choiceFeedbackEs": [
+          "",
+          "3 divide a los dos, pero 9 es mayor y también divide a los dos.",
+          "6 divide a 18, pero 27 ÷ 6 deja residuo.",
+          "54 es un múltiplo de los dos números. El MCD es un factor."
+        ],
+        "hints": [
+          "Factor pairs of 18: 1 × 18, 2 × 9, 3 × 6. Factor pairs of 27: 1 × 27, 3 × 9.",
+          "In order, 18 has 1, 2, 3, 6, 9, 18 and 27 has 1, 3, 9, 27.",
+          "Which is the greatest number in both lists?"
+        ],
+        "hintsEs": [
+          "Parejas de factores de 18: 1 × 18, 2 × 9, 3 × 6. Parejas de factores de 27: 1 × 27, 3 × 9.",
+          "En orden, 18 tiene 1, 2, 3, 6, 9, 18 y 27 tiene 1, 3, 9, 27.",
+          "¿Cuál es el número más grande que está en las dos listas?"
+        ],
+        "explanation": "18 and 27 share 1, 3 and 9. The greatest is 9, so the GCF is 9.",
+        "explanationEs": "18 y 27 comparten 1, 3 y 9. El mayor es 9, así que el MCD es 9."
+      }
+    ],
+    "level2": [
+      {
+        "id": "6-8-part4-s4-05",
+        "type": "fill-table",
+        "label": "Look at the factor pairs of 30 and 45. Count how many factors each number has, then find the GCF.",
+        "labelEs": "Mira las parejas de factores de 30 y 45. Cuenta cuántos factores tiene cada número y luego halla el MCD.",
+        "headers": [
+          "Number",
+          "Factor pairs",
+          "How many factors?",
+          "GCF of 30 and 45"
+        ],
+        "rows": [
+          [
+            "30",
+            "1 × 30, 2 × 15, 3 × 10, 5 × 6",
+            "",
+            ""
+          ],
+          [
+            "45",
+            "1 × 45, 3 × 15, 5 × 9",
+            "",
+            ""
+          ]
+        ],
+        "editableCells": [
+          {
+            "row": 0,
+            "col": 2,
+            "answer": "8"
+          },
+          {
+            "row": 0,
+            "col": 3,
+            "answer": "15"
+          },
+          {
+            "row": 1,
+            "col": 2,
+            "answer": "6"
+          },
+          {
+            "row": 1,
+            "col": 3,
+            "answer": "15"
+          }
+        ],
+        "hints": [
+          "Count both numbers in every pair. 30 has 4 pairs, so 8 factors. 45 has 3 pairs, so 6 factors.",
+          "In order, 30 has 1, 2, 3, 5, 6, 10, 15, 30 and 45 has 1, 3, 5, 9, 15, 45. Circle the factors in both lists.",
+          "The factors in both lists are 1, 3, 5, 15. The greatest is the GCF."
+        ],
+        "hintsEs": [
+          "Cuenta los dos números de cada pareja. 30 tiene 4 parejas, así que 8 factores. 45 tiene 3 parejas, así que 6 factores.",
+          "En orden, 30 tiene 1, 2, 3, 5, 6, 10, 15, 30 y 45 tiene 1, 3, 5, 9, 15, 45. Encierra los factores que están en las dos listas.",
+          "Los factores que están en las dos listas son 1, 3, 5, 15. El mayor es el MCD."
+        ],
+        "explanation": "30 has 8 factors and 45 has 6 factors. In order, they share 1, 3, 5 and 15. The greatest is 15, so the GCF of 30 and 45 is 15. Check: 30 ÷ 15 = 2 and 45 ÷ 15 = 3.",
+        "explanationEs": "30 tiene 8 factores y 45 tiene 6 factores. En orden, comparten 1, 3, 5 y 15. El mayor es 15, así que el MCD de 30 y 45 es 15. Comprobación: 30 ÷ 15 = 2 y 45 ÷ 15 = 3."
+      },
+      {
+        "id": "6-8-part4-s4-06",
+        "type": "multiple-choice",
+        "stem": "Factor pairs of 48: 1 × 48, 2 × 24, 3 × 16, 4 × 12, 6 × 8. Factor pairs of 72: 1 × 72, 2 × 36, 3 × 24, 4 × 18, 6 × 12, 8 × 9. What is the GCF of 48 and 72?",
+        "stemEs": "Parejas de factores de 48: 1 × 48, 2 × 24, 3 × 16, 4 × 12, 6 × 8. Parejas de factores de 72: 1 × 72, 2 × 36, 3 × 24, 4 × 18, 6 × 12, 8 × 9. ¿Cuál es el MCD de 48 y 72?",
+        "choices": [
+          "24",
+          "12",
+          "8",
+          "144"
+        ],
+        "choicesEs": [
+          "24",
+          "12",
+          "8",
+          "144"
+        ],
+        "correctIndex": 0,
+        "choiceFeedback": [
+          "",
+          "12 divides both, but 24 is greater and divides both.",
+          "8 divides both, but 24 is greater and divides both.",
+          "144 is a multiple of both numbers. The GCF is a factor."
+        ],
+        "choiceFeedbackEs": [
+          "",
+          "12 divide a los dos, pero 24 es mayor y divide a los dos.",
+          "8 divide a los dos, pero 24 es mayor y divide a los dos.",
+          "144 es un múltiplo de los dos números. El MCD es un factor."
+        ],
+        "hints": [
+          "Use BOTH numbers in every pair. In order, 48 has 1, 2, 3, 4, 6, 8, 12, 16, 24, 48.",
+          "In order, 72 has 1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 36, 72.",
+          "Circle the factors in both lists. Pick the greatest."
+        ],
+        "hintsEs": [
+          "Usa LOS DOS números de cada pareja. En orden, 48 tiene 1, 2, 3, 4, 6, 8, 12, 16, 24, 48.",
+          "En orden, 72 tiene 1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 36, 72.",
+          "Encierra los factores que están en las dos listas. Escoge el mayor."
+        ],
+        "explanation": "The factors in both lists are 1, 2, 3, 4, 6, 8, 12 and 24. The greatest is 24, so the GCF is 24. Check: 48 ÷ 24 = 2 and 72 ÷ 24 = 3.",
+        "explanationEs": "Los factores que están en las dos listas son 1, 2, 3, 4, 6, 8, 12 y 24. El mayor es 24, así que el MCD es 24. Comprobación: 48 ÷ 24 = 2 y 72 ÷ 24 = 3."
+      },
+      {
+        "id": "6-8-part4-s4-07",
+        "type": "multiple-choice",
+        "stem": "What is the GCF of 8 and 15?",
+        "stemEs": "¿Cuál es el MCD de 8 y 15?",
+        "choices": [
+          "1",
+          "3",
+          "5",
+          "120"
+        ],
+        "choicesEs": [
+          "1",
+          "3",
+          "5",
+          "120"
+        ],
+        "correctIndex": 0,
+        "choiceFeedback": [
+          "",
+          "3 divides 15, but 8 ÷ 3 leaves a remainder.",
+          "5 divides 15, but 8 ÷ 5 leaves a remainder.",
+          "120 is a multiple of both. The GCF is a factor."
+        ],
+        "choiceFeedbackEs": [
+          "",
+          "3 divide a 15, pero 8 ÷ 3 deja residuo.",
+          "5 divide a 15, pero 8 ÷ 5 deja residuo.",
+          "120 es un múltiplo de los dos. El MCD es un factor."
+        ],
+        "hints": [
+          "Factors of 8: 1, 2, 4, 8.",
+          "Factors of 15: 1, 3, 5, 15.",
+          "Which numbers are in both lists?"
+        ],
+        "hintsEs": [
+          "Factores de 8: 1, 2, 4, 8.",
+          "Factores de 15: 1, 3, 5, 15.",
+          "¿Qué números están en las dos listas?"
+        ],
+        "explanation": "8 and 15 share only the factor 1, so their GCF is 1.",
+        "explanationEs": "8 y 15 solo comparten el factor 1, así que su MCD es 1."
+      },
+      {
+        "id": "6-8-part4-s4-08",
+        "type": "open-response",
+        "stem": "Find the GCF of 36 and 48. Then use it to rewrite 36 + 48 as the GCF times a sum. Check that both sides are equal.",
+        "stemEs": "Halla el MCD de 36 y 48. Luego úsalo para escribir 36 + 48 como el MCD por una suma. Comprueba que los dos lados sean iguales.",
+        "sentenceFrame": "The GCF of 36 and 48 is ___. 36 ÷ ___ = ___ and 48 ÷ ___ = ___, so 36 + 48 = ___ × (___ + ___).",
+        "sentenceFrameEs": "El MCD de 36 y 48 es ___. 36 ÷ ___ = ___ y 48 ÷ ___ = ___, así que 36 + 48 = ___ × (___ + ___).",
+        "keywords": [
+          "12",
+          "3",
+          "4",
+          "84"
+        ],
+        "minLength": 30,
+        "hints": [
+          "Factors of 36 and 48: both are divisible by 12.",
+          "36 ÷ 12 = 3 and 48 ÷ 12 = 4.",
+          "Put the GCF outside the parentheses: 12 × (3 + 4)."
+        ],
+        "hintsEs": [
+          "Factores de 36 y 48: los dos se dividen entre 12.",
+          "36 ÷ 12 = 3 y 48 ÷ 12 = 4.",
+          "Pon el MCD fuera del paréntesis: 12 × (3 + 4)."
+        ],
+        "explanation": "The GCF of 36 and 48 is 12. 36 ÷ 12 = 3 and 48 ÷ 12 = 4, so 36 + 48 = 12 × (3 + 4). Check: 36 + 48 = 84 and 12 × 7 = 84.",
+        "explanationEs": "El MCD de 36 y 48 es 12. 36 ÷ 12 = 3 y 48 ÷ 12 = 4, así que 36 + 48 = 12 × (3 + 4). Comprobación: 36 + 48 = 84 y 12 × 7 = 84."
+      }
+    ],
+    "level3": [
+      {
+        "id": "6-8-part4-s4-09",
+        "type": "multiple-choice",
+        "stem": "The school store has 54 pencils and 90 erasers. It makes identical packs with nothing left over. What is the greatest number of packs?",
+        "stemEs": "La tienda escolar tiene 54 lápices y 90 borradores. Arma paquetes idénticos sin que sobre nada. ¿Cuál es el mayor número de paquetes?",
+        "choices": [
+          "18 packs, each with 3 pencils and 5 erasers",
+          "9 packs, each with 6 pencils and 10 erasers",
+          "6 packs, each with 9 pencils and 15 erasers",
+          "270 packs"
+        ],
+        "choicesEs": [
+          "18 packs, each with 3 pencils and 5 erasers",
+          "9 packs, each with 6 pencils and 10 erasers",
+          "6 packs, each with 9 pencils and 15 erasers",
+          "270 packs"
+        ],
+        "correctIndex": 0,
+        "choiceFeedback": [
+          "",
+          "9 packs works, but it is not the GREATEST number. 18 also divides both.",
+          "6 packs works, but it is not the GREATEST number. 18 also divides both.",
+          "270 is a multiple of 54 and 90. You cannot make more packs than you have pencils."
+        ],
+        "choiceFeedbackEs": [
+          "",
+          "9 paquetes funciona, pero no es el MAYOR número. 18 también divide a los dos.",
+          "6 paquetes funciona, pero no es el MAYOR número. 18 también divide a los dos.",
+          "270 es un múltiplo de 54 y 90. No se pueden armar más paquetes que lápices."
+        ],
+        "hints": [
+          "Identical packs with nothing left over means the number of packs divides BOTH 54 and 90.",
+          "Factor pairs of 54: 1 × 54, 2 × 27, 3 × 18, 6 × 9. Factor pairs of 90: 1 × 90, 2 × 45, 3 × 30, 5 × 18, 6 × 15, 9 × 10.",
+          "The factors in both lists are 1, 2, 3, 6, 9, 18. The greatest is 18."
+        ],
+        "hintsEs": [
+          "Paquetes idénticos sin que sobre nada significa que el número de paquetes divide a 54 Y a 90.",
+          "Parejas de factores de 54: 1 × 54, 2 × 27, 3 × 18, 6 × 9. Parejas de factores de 90: 1 × 90, 2 × 45, 3 × 30, 5 × 18, 6 × 15, 9 × 10.",
+          "Los factores que están en las dos listas son 1, 2, 3, 6, 9, 18. El mayor es 18."
+        ],
+        "explanation": "The GCF of 54 and 90 is 18, so the store can make 18 packs. Each pack gets 54 ÷ 18 = 3 pencils and 90 ÷ 18 = 5 erasers.",
+        "explanationEs": "El MCD de 54 y 90 es 18, así que la tienda puede armar 18 paquetes. Cada paquete lleva 54 ÷ 18 = 3 lápices y 90 ÷ 18 = 5 borradores."
+      },
+      {
+        "id": "6-8-part4-s4-10",
+        "type": "multiple-choice",
+        "stem": "Maya wrote 28 + 42 = 7 × (4 + 6) and said 7 is the GCF of 28 and 42. What went wrong?",
+        "stemEs": "Maya escribió 28 + 42 = 7 × (4 + 6) y dijo que 7 es el MCD de 28 y 42. ¿Qué salió mal?",
+        "choices": [
+          "7 is a common factor, but 14 is greater and divides both: 28 + 42 = 14 × (2 + 3)",
+          "Nothing. 7 is the GCF because 7 divides both numbers",
+          "She should multiply inside the parentheses: 7 × (4 × 6)",
+          "She should use 28 + 42 = 70 as the GCF"
+        ],
+        "choicesEs": [
+          "7 is a common factor, but 14 is greater and divides both: 28 + 42 = 14 × (2 + 3)",
+          "Nothing. 7 is the GCF because 7 divides both numbers",
+          "She should multiply inside the parentheses: 7 × (4 × 6)",
+          "She should use 28 + 42 = 70 as the GCF"
+        ],
+        "correctIndex": 0,
+        "choiceFeedback": [
+          "",
+          "7 divides both, but 14 does too. A GCF must be the greatest factor they share.",
+          "Factoring a sum keeps the plus sign inside the parentheses. 7 × 24 = 168 is not 70.",
+          "70 is the sum, not a factor of 28."
+        ],
+        "choiceFeedbackEs": [
+          "",
+          "7 divide a los dos, pero 14 también. El MCD debe ser el mayor factor que comparten.",
+          "Al factorizar una suma se queda el signo más dentro del paréntesis. 7 × 24 = 168 no es 70.",
+          "70 es la suma, no un factor de 28."
+        ],
+        "hints": [
+          "Does a bigger number divide both 28 and 42?",
+          "Factor pairs of 28: 1 × 28, 2 × 14, 4 × 7. Factor pairs of 42: 1 × 42, 2 × 21, 3 × 14, 6 × 7. Both have 14.",
+          "28 ÷ 14 = 2 and 42 ÷ 14 = 3. Put 14 outside the parentheses and 2 and 3 inside."
+        ],
+        "hintsEs": [
+          "¿Un número más grande divide a 28 y a 42?",
+          "Parejas de factores de 28: 1 × 28, 2 × 14, 4 × 7. Parejas de factores de 42: 1 × 42, 2 × 21, 3 × 14, 6 × 7. Las dos tienen 14.",
+          "28 ÷ 14 = 2 y 42 ÷ 14 = 3. Pon 14 fuera del paréntesis y 2 y 3 dentro."
+        ],
+        "explanation": "28 and 42 share the factors 1, 2, 7 and 14. The greatest is 14. 28 ÷ 14 = 2 and 42 ÷ 14 = 3, so 28 + 42 = 14 × (2 + 3). Check: 14 × 5 = 70 = 28 + 42.",
+        "explanationEs": "28 y 42 comparten los factores 1, 2, 7 y 14. El mayor es 14. 28 ÷ 14 = 2 y 42 ÷ 14 = 3, así que 28 + 42 = 14 × (2 + 3). Comprobación: 14 × 5 = 70 = 28 + 42."
+      },
+      {
+        "id": "6-8-part4-s4-11",
+        "type": "open-response",
+        "stem": "A florist has 40 roses and 64 tulips. She makes identical bouquets with no flowers left over. What is the greatest number of bouquets? How many roses and tulips are in each bouquet? Then write 40 + 64 as the GCF times a sum.",
+        "stemEs": "Una florista tiene 40 rosas y 64 tulipanes. Arma ramos idénticos sin que sobren flores. ¿Cuál es el mayor número de ramos? ¿Cuántas rosas y tulipanes lleva cada ramo? Luego escribe 40 + 64 como el MCD por una suma.",
+        "sentenceFrame": "The GCF of 40 and 64 is ___, so there are ___ bouquets. Each has ___ roses and ___ tulips. 40 + 64 = ___ × (___ + ___).",
+        "sentenceFrameEs": "El MCD de 40 y 64 es ___, así que hay ___ ramos. Cada uno tiene ___ rosas y ___ tulipanes. 40 + 64 = ___ × (___ + ___).",
+        "keywords": [
+          "8",
+          "5",
+          "GCF"
+        ],
+        "minLength": 40,
+        "hints": [
+          "The number of bouquets must divide both 40 and 64.",
+          "Factor pairs of 40: 1 × 40, 2 × 20, 4 × 10, 5 × 8. Factor pairs of 64: 1 × 64, 2 × 32, 4 × 16, 8 × 8.",
+          "In order, the shared factors are 1, 2, 4, 8. The GCF is 8. Then 40 ÷ 8 = 5 and 64 ÷ 8 = 8."
+        ],
+        "hintsEs": [
+          "El número de ramos debe dividir a 40 y a 64.",
+          "Parejas de factores de 40: 1 × 40, 2 × 20, 4 × 10, 5 × 8. Parejas de factores de 64: 1 × 64, 2 × 32, 4 × 16, 8 × 8.",
+          "En orden, los factores compartidos son 1, 2, 4, 8. El MCD es 8. Luego 40 ÷ 8 = 5 y 64 ÷ 8 = 8."
+        ],
+        "explanation": "The shared factors of 40 and 64 are 1, 2, 4 and 8, so the GCF is 8. She can make 8 bouquets, each with 40 ÷ 8 = 5 roses and 64 ÷ 8 = 8 tulips. 40 + 64 = 8 × (5 + 8). Check: 40 + 64 = 104 and 8 × 13 = 104.",
+        "explanationEs": "Los factores compartidos de 40 y 64 son 1, 2, 4 y 8, así que el MCD es 8. Puede armar 8 ramos, cada uno con 40 ÷ 8 = 5 rosas y 64 ÷ 8 = 8 tulipanes. 40 + 64 = 8 × (5 + 8). Comprobación: 40 + 64 = 104 y 8 × 13 = 104."
+      }
+    ]
+  }
+}

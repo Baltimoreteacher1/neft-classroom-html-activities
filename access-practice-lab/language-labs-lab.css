@@ -1040,6 +1040,8 @@ mark.vm-mark {
 .cb-mini .cb-svg {
   position: static;
   display: block;
+  /* .cb-svg is 7.5rem tall for the big scene; inside a 2:1 mini card it must fit the card, or it covers the label. */
+  height: 100%;
 }
 .cb-done {
   display: grid;
@@ -1625,4 +1627,125 @@ mark.vm-mark {
   .ll-order li.is-dragging {
     cursor: grabbing;
   }
+}
+
+/* ── One item per screen (Step 4): numbered dots + Back / Next ─────────────────────────────── */
+.ll-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin: var(--s-3) 0;
+  padding: var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+.ll-pager-step {
+  min-height: var(--target);
+}
+.ll-pager-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ll-dot {
+  display: inline-grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  border: 2px solid var(--line-control);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.ll-dot.is-done {
+  border-color: var(--right);
+  background: var(--right-soft);
+  color: var(--right);
+}
+.ll-dot[aria-current="step"] {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--surface);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+.ll-dot .ico {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.ll-practice .ll-items > .ll-item {
+  max-width: none;
+}
+@media (max-width: 560px) {
+  .ll-pager {
+    justify-content: center;
+  }
+  .ll-pager-dots {
+    order: -1;
+    flex-basis: 100%;
+  }
+  .ll-pager-step {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+}
+
+/* Verb practice: once solved, where the action sits in time */
+.vm-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+  position: relative;
+}
+.vm-strip::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0.6rem;
+  height: 3px;
+  background: var(--line-strong);
+}
+.vm-strip li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  text-align: center;
+  color: var(--ink-3);
+  font-size: 0.8rem;
+}
+.vm-strip-dot {
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  border: 3px solid var(--line-strong);
+  background: var(--surface);
+}
+.vm-strip li.is-here {
+  color: var(--ink);
+  font-weight: 700;
+}
+.vm-strip li.is-here .vm-strip-dot {
+  border-color: var(--brand);
+  background: var(--brand);
+  box-shadow: 0 0 0 4px var(--brand-soft);
+}
+
+/* Bridge practice: the two ideas as towers with an empty span, before a connector is picked */
+.cb-item-scene {
+  margin: var(--s-2) 0 var(--s-3);
 }

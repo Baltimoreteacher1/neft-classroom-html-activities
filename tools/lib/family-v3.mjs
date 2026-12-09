@@ -65,7 +65,7 @@ export function lessonOrder(id) {
   const m = /^(\d+)-(\d+)/.exec(s);
   return m ? [Number(m[1]), Number(m[2])] : null;
 }
-export const isPartTwo = (id) => /-part[23]$/.test(String(id));
+export const isPartTwo = (id) => /-part[2-9]$/.test(String(id));
 export const unitOf = (id) => lessonOrder(id)?.[0] ?? null;
 
 /** True when `from` is a lesson strictly earlier than `id` (a -partN page may also use its own base lesson). */

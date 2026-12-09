@@ -1,4 +1,4 @@
-import { mountExpedition } from './expedition.mjs?v=20261007';
+import { mountExpedition } from './expedition.mjs?v=20261209';
 import { esc } from './model.mjs';
 import { unitMission } from './unit-missions.mjs';
 

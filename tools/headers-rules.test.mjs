@@ -45,8 +45,15 @@ export function parseHeaders(text) {
     const line = raw.replace(/#.*$/, "").trimEnd();
     if (!line.trim()) return;
     if (!/^\s/.test(line)) {
-      current = { pattern: line.trim(), headers: new Map(), line: i + 1 };
+      current = { pattern: line.trim(), headers: new Map(), detach: new Set(), line: i + 1 };
       rules.push(current);
+      return;
+    }
+    // `! Name` removes that header inherited from earlier matching rules, so a
+    // later rule that detaches and then sets it sends exactly one value.
+    const d = /^\s+!\s*([A-Za-z0-9-]+)\s*$/.exec(line);
+    if (d && current) {
+      current.detach.add(d[1].toLowerCase());
       return;
     }
     const m = /^\s+([A-Za-z0-9-]+):\s*(.*)$/.exec(line);
@@ -117,6 +124,7 @@ for (let i = 0; i < rules.length; i++) {
     if (!patternsCanOverlap(a.pattern, b.pattern)) continue;
     for (const name of a.headers.keys()) {
       if (!b.headers.has(name)) continue;
+      if (b.detach.has(name)) continue;
       check(
         false,
         `"${name}" is set by both "${a.pattern}" (line ${a.line}) and "${b.pattern}" ` +

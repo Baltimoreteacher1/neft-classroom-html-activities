@@ -36,7 +36,11 @@ const cardState = (page) =>
       oxygen: Number(c?.dataset.wlOxygen),
       fish: Number(c?.dataset.wlFish),
       stable: c?.dataset.wlStable,
-      readout: c?.querySelector(".fl-sim-readout")?.textContent.replace(/\s+/g, " ").trim(),
+      // The readout is the text twin in the live card beside the stage, found the way wetland-rive.js finds it.
+      readout: (c?.closest(".fl-mission-main") || c)
+        ?.querySelector(".fl-sim-readout")
+        ?.textContent.replace(/\s+/g, " ")
+        .trim(),
       canvas: c?.querySelectorAll("canvas").length,
       fallbackVisible: Boolean(
         fb && fb.querySelector("svg") && getComputedStyle(fb).opacity !== "0",
@@ -75,7 +79,10 @@ export default async function ({ browser, base, check, axeScan, sleep }) {
           sameBox: Boolean(
             fb && r && Math.abs(fb.width - r.width) < 2 && Math.abs(fb.top - r.top) < 2,
           ),
-          svgName: c?.querySelector(".fl-stage-visual svg")?.getAttribute("aria-label"),
+          // The fallback keeps its accessible name: on the role="img" wrapper (decorative SVG inside) or on the SVG.
+          svgName:
+            c?.querySelector(".fl-stage-visual[role=img]")?.getAttribute("aria-label") ||
+            c?.querySelector(".fl-stage-visual svg")?.getAttribute("aria-label"),
         };
       }, CARD);
       check(

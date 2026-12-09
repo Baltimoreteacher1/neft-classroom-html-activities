@@ -6,6 +6,7 @@
 import { bandLabel, bandLabelEs } from "../bands.js";
 import { crumbsHTML } from "../components.js";
 import { loadTalkTable } from "../content.js";
+import { readAudience } from "../audience.js";
 import { award } from "../engagement.js";
 import { i18nFor } from "../i18n.js";
 import {
@@ -21,6 +22,8 @@ import {
 import { printSheet } from "../print-sheet.js";
 import { BASE, announce, html, icon, safeJson, storage, todayISO } from "../util.js";
 
+// The WIDA key-language-use name is a teacher label; families and students see only the plain card name.
+const isTeacherView = () => readAudience() === "teacher";
 const KLU_ES = { Narrate: "Narrar", Inform: "Informar", Explain: "Explicar", Argue: "Argumentar" };
 const ui = { key: "", skip: 0, follow: false, pin: "" };
 // The card on screen: a card just marked "talked" stays pinned until "Another card", so it never swaps under a tap.
@@ -48,7 +51,7 @@ function cardHTML(I, card, talkedToday) {
   return html`<article class="tt-card tone-${k.tone}" aria-labelledby="ttQ">
     <p class="tt-kind">
       ${icon(k.icon)} ${pairT(I, k.name)}
-      <span class="fine">· ${I.T(`WIDA: ${card.klu}`, `WIDA: ${KLU_ES[card.klu]}`)}</span>
+      ${isTeacherView() ? html`<span class="fine">· ${I.T(`WIDA: ${card.klu}`, `WIDA: ${KLU_ES[card.klu]}`)}</span>` : ""}
     </p>
     <div class="tt-sides">
       <div class="tt-side" lang="en">

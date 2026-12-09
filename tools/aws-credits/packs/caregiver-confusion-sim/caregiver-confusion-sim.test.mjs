@@ -33,8 +33,8 @@ test("outline picks one language and drops answer flags and comments", () => {
 test("every family page gets an English and a Spanish run; the Spanish run never contains the English", async () => {
   const reqs = await buildRequests({ root: REPO });
   const pages = loadPages(REPO);
-  assert.equal(pages.length, 166);
-  assert.equal(reqs.length, 332);
+  assert.equal(pages.length, 167);
+  assert.equal(reqs.length, 334);
   const en = reqs.find((r) => r.id === "1-1.en");
   const es = reqs.find((r) => r.id === "1-1.es");
   assert.ok(en.user.includes("[learningTonight]") && es.user.includes("[learningTonight]"));
@@ -120,7 +120,7 @@ test("mocked end to end: ranked fix list, page summary and repeated jargon", asy
     pollMs: 1,
     parseResults: (a) => parseResults({ ...a, outDir }),
   });
-  assert.equal(out.summary.pages, 166);
+  assert.equal(out.summary.pages, 167);
   assert.equal(out.summary.unparsed, 0);
   assert.deepEqual(readdirSync(outDir).sort(), [
     "caregiver-fix-list.csv",
@@ -140,7 +140,7 @@ test("mocked end to end: ranked fix list, page summary and repeated jargon", asy
   );
   assert.ok(fix.every((r) => r.origin === "ai_simulation" && r.review_state === "unreviewed"));
   const summ = parseCsv(readFileSync(join(outDir, "caregiver-page-summary.csv"), "utf8"));
-  assert.equal(summ.length, 166);
+  assert.equal(summ.length, 167);
   assert.equal(summ[0].rank, "1");
   const jargon = parseCsv(readFileSync(join(outDir, "jargon-by-term.csv"), "utf8"));
   assert.ok(

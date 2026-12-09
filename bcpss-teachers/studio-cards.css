@@ -1,0 +1,218 @@
+/* Language Studio tab: activity cards, filters and the hero launch row (loads after atlas-edition.css). */
+.stt-hero-actions .stt-launch--wida {
+  background: var(--amber-400, #f6b73c);
+  color: var(--harbor-900, #0a1b2c);
+}
+.stt-hero-actions .stt-launch--wida:hover {
+  background: var(--amber-300, #f8c764);
+}
+
+.stt-filter-bar {
+  padding: 0.6rem 0;
+  align-items: center;
+}
+.stt-filter-lesson {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font: 700 0.84rem var(--font);
+}
+.stt-filter-lesson select {
+  min-height: 40px;
+  max-inline-size: 18rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.stt-empty {
+  padding: 1.2rem;
+  border: 1px dashed var(--hairline);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.stt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.9rem;
+}
+.stt-card {
+  --dom: var(--harbor-700);
+  --dom-soft: #e5edf4;
+  --dom-ink: var(--harbor-800);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.8rem 0.9rem 0.9rem;
+  border: 1px solid var(--hairline);
+  border-block-start: 5px solid var(--dom);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+}
+.stt-card[hidden] {
+  display: none;
+}
+.stt-card__top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.stt-card__dom {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--dom-soft);
+  color: var(--dom-ink);
+  font: 700 0.78rem var(--font);
+}
+.stt-card__num {
+  margin-inline-start: auto;
+  color: var(--dom-ink);
+  font: 700 1.3rem var(--font-display);
+}
+.stt-card__title {
+  margin: 0;
+  font: 700 1.1rem/1.25 var(--font-display);
+}
+.stt-card .stt-kind-badge {
+  align-self: flex-start;
+}
+.stt-card__mission {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.stt-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  font: 600 0.8rem var(--font);
+}
+.stt-card__meta span {
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  background: var(--surface-2, #eef2f6);
+}
+.stt-card__why {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted, #536273);
+}
+.stt-lchips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  font: 600 0.78rem var(--font);
+}
+.stt-lchips__label {
+  color: var(--ink-muted, #536273);
+}
+.stt-lchip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 0.55rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  color: var(--harbor-800);
+  text-decoration: none;
+}
+.stt-lchip:hover {
+  background: var(--dom-soft);
+}
+.stt-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-block-start: auto;
+  padding-block-start: 0.4rem;
+}
+.stt-card__actions .stt-play,
+.stt-card__actions .stt-assign {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  text-decoration: none;
+}
+.stt-card__actions .stt-play {
+  flex: 1 1 5rem;
+}
+.stt-more {
+  position: relative;
+}
+.stt-more summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.8rem;
+  border-radius: 8px;
+  background: var(--surface-2, #eef2f6);
+  font: 700 0.9rem var(--font);
+  cursor: pointer;
+  list-style: none;
+}
+.stt-more summary::-webkit-details-marker {
+  display: none;
+}
+.stt-more__menu {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: calc(100% + 4px);
+  z-index: 4;
+  display: grid;
+  min-inline-size: 7rem;
+  padding: 0.3rem;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  box-shadow: 0 6px 18px rgba(10, 27, 44, 0.18);
+}
+.stt-more__menu a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 0.7rem;
+  border-radius: 6px;
+  color: var(--harbor-900);
+  font: 600 0.9rem var(--font);
+  text-decoration: none;
+}
+.stt-more__menu a:hover {
+  background: var(--surface-2, #eef2f6);
+}
+.stt-grid--related {
+  margin-block-start: 0.6rem;
+}
+
+.stt-filter-bar {
+  justify-content: flex-start;
+}
+.stt-filter-bar .stt-filter-chips {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+.stt-filter-bar .stt-filter-search {
+  flex: 1 1 16rem;
+  max-inline-size: none;
+}
+
+.stt-card .stt-activity-links summary {
+  font: 600 0.8rem var(--font);
+  color: var(--ink-muted, #536273);
+  cursor: pointer;
+}

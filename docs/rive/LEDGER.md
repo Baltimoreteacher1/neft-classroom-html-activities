@@ -137,3 +137,82 @@ land on exact characters of page text, which a Rive artboard cannot measure, so 
 (`assets/studio/expression-lens.mjs`) is HTML text with SVG arrows and CSS motion. It loads on every studio whose
 standard topic is `expressions` (6-4, 6-5, 6-6, 6-8, 6-14, 6-15, 9-1..9-4) and shows only on items it can rewrite
 exactly. Proof: `tools/expression-lens.test.mjs`, `npm run verify:expression-lens-browser`.
+
+## Reference map and agent tooling (2026-12-09)
+
+Request: "permanent Rive integration across Claude Code, Codex and Antigravity", including 14 reference components.
+Audited against origin/main before building anything. Result: 7 of 14 already shipped as licensed assets with hosts and
+gates; the rest are decisions, not omissions. Nothing new was built into production.
+
+| Requested | Status | Where |
+| --- | --- | --- |
+| Number line | shipped | `number-coord` (Units 7, 9) |
+| Fraction model | shipped | `fraction-groups` |
+| Factor-pair array builder | partial | `factor-multiple` draws GCF/LCM; factor-pair arrays are HTML manipulatives |
+| Algebra tiles | shipped, sensitive | `algebra-tiles`; Joel rejected tile pictures twice (2026-12-08), mock up before changing |
+| Ratio / proportional model | shipped | `ratio-percent` |
+| Step-by-step explanation | not Rive | Expression Lens (HTML), picked by Joel from 3 mockups; Rive cannot point at page text |
+| Hint and feedback | shipped | coach strip in `rive-math-engine.js`, words in `rive-map.mjs` |
+| Luma states | shipped | `luma`: 12 moods (idle, greeting, listening, thinking, speaking, explaining, pointing, asking, encouraging, celebrating, uncertain, offline) |
+| Vocabulary visualization | not built | no host event a Rive file would draw; HTML Word Flip and vocab popups ship |
+| Sentence builder | partial | `luma-studio` sentence bar; builder is the HTML sentence-frames tool |
+| Conversation scenario | partial | `sound-bridge`, `wetland-scene` (driven by real simulator state) |
+| Visual sequencing | not built | needs a host event and a mockup first |
+| Proficiency scaffolding | not Rive | WIDA supports are HTML; `level-ladder` is teacher data |
+| Family navigation guide | shipped | `family-guide`, Luma family guides |
+
+Rule for the 3 not-built rows: build only after Joel picks one from a mockup and the host names the event or state the
+asset would draw. Otherwise it is decoration.
+
+Preview: `tools/rive/reference.html` (not published; `tools/` is excluded from the build) maps each request to its asset
+and links every manifest entry into `tools/rive/harness.html`.
+
+Agent setup (outside this repo): skill `rive-education` is canonical in `~/.agents/skills/rive-education/` and linked
+into `~/.claude/skills`, `~/.codex/skills`, `~/.gemini/skills`; the Rive Desktop MCP (`http://127.0.0.1:9791/mcp`) is
+registered in Claude Code, Codex, Antigravity IDE (`~/.gemini/config/mcp_config.json`), `~/.agents/mcp.json` and Gemini CLI.
+
+## Wave 1 and 2: new assets and reused hosts (2026-12-09)
+
+Built from the three audits (`~/reports/rive-audit-*.md`). Every row names the real host state it draws; Rive never
+decides. Each has a unit test and a Chromium journey (390 and 1280px, `?rive=off`, reduced motion, keyboard, axe, console).
+
+| Experience | Route | Asset | Host state drawn | Test |
+| --- | --- | --- | --- | --- |
+| Word parts (vocabulary visualization) | ACCESS Lab, Vocab Academy Word Builder | `word-parts` (new) | slots placed; `wordReal` only after the game validates a real word | `tools/word-parts-rive.test.mjs`, `verify:rive-games-browser` |
+| Story path (visual sequencing) | ACCESS Lab, Story Creator | `story-path` (new) | panels finished in the fixed four-panel order | `tools/story-path-rive.test.mjs`, `verify:rive-games-browser` |
+| Talk turns (conversation scenario) | ACCESS Lab, Conversation Crossroads | `talk-turns` (new) | real phase, real recording state, pick outcome; no simulated AI | `tools/talk-turns-rive.test.mjs`, `verify:rive-games-browser` |
+| Mic on every recorder | ACCESS Lab recorders (about 18 hosts), Readiness Kit | `voice-mic` (reused) | `recorderHTML` default `mic = true`; level and recording state from the real recorder | `tools/verify-rive-mic-browser.mjs` |
+| Assigned work ring | Student Hub "From your teacher" | `progress` (reused) | finished / total of assigned work; no due dates or overdue | `tools/assigned-progress.test.mjs`, `tools/verify-rive-hub-progress-browser.mjs` |
+| Escape Room lock | ACCESS Lab, Escape Room | `gate-machine` (reused) | `rs.status`, `rs.tries`, chambers cleared; revealed round stays jammed | `tools/escape-room-rive.test.mjs`, `tools/verify-rive-escape-room-browser.mjs` |
+| Expedition world scene | eduwonderlab.com Learning Labs, Units 2-9 (40 labs) | `expedition-world` (new) | `expedition.repaired`, `selected`, theme; Units 1 and 10 labs keep their SVG | `tools/expedition-world-rive.test.mjs`, `tools/verify-rive-expedition-browser.mjs` |
+
+Decided against (reasons in the audit reports): Room Timer rotation (no-timer rule), badge-earned (streak feel), the
+expedition game engine (combo streaks), trapezoid/pyramid/prism/inequality companions (motion figures, JSXGraph and
+Three.js already cover them), Fluency Buddy (affective only), connector climb, word garden, journey rail.
+
+Shared stage helper for views that re-render their whole page: `access-practice-lab/src/views/rive-keep.js`.
+Spanish text added by this wave: none new except the talk-turns turn line, which is unreviewed.
+Open: Reality recorder Record button did nothing in one probe (not traced, change is additive markup only); Safari and
+real-device checks not run; Spanish review of the talk-turns line.
+
+## Answer cue on the shared coach toast (2026-12-09)
+
+| Experience | Route | Asset | Host state drawn | Test |
+| --- | --- | --- | --- | --- |
+| Coach toast mark | every page that loads `assets/game-fx.js` (math-lab-missions, games, labs; misconception-lab opts out via `<meta name="gfx-rive" content="off">`) | `answer-cue` (new, 1 KB) | `showCoachToast` kind: good = star, tip = lightbulb; the page's own checker decides | Chromium probe (good and tip draw; reduced motion keeps the emoji) |
+
+Open: Safari and real-device checks not run; the pre-existing `web-vitals` console error on mission pages is unrelated.
+
+## Future Language 10x: partner archetypes (2026-12-09)
+
+`partner` republished (10,686 bytes, under the 80 KB cap). Two new view-model inputs, both set by the host from data
+it already has: `archetype` (enum, from `archetypeFor(character)` in `character-archetypes.js`: scientist, engineer,
+commander, elder, caretaker, civic, explorer, guide) picks the accessories, and `energy` sets how lively the idle
+breathing and sway are. `mood` still comes only from `evaluateResponse()`; Rive scores nothing. The static fallback is
+`renderArchetypePortraitSVG()`, which draws the same archetype and mood. Mounted only through `mountRiveAsset()` in
+`partner-rive.js`; `?rive=off` and reduced motion keep the SVG portrait. Verified by `validate:rive`,
+`verify:rive-browser` and `tools/verify-fl-award-browser.mjs` (390/1366/1440, calm mode, `?rive=off`).
+
+`fl-engine` republished (9,634 bytes) the same day: its six lab colours move onto the site palette (Bright Teal,
+Soft Sky, Warm Sun, Terracotta, Botanical Green, light Warm Sun) to match `ENGINE_LABS` in `engine-progress.js`. The
+old council pink `#f08cbb` sat inside the banned violet/magenta hue range. Mood and values are unchanged.

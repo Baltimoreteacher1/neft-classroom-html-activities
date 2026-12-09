@@ -42,6 +42,20 @@
 .scr-cell { position: relative; display: grid; gap: .2rem; padding: .25rem; border-radius: var(--radius-md); border: 1px solid var(--line-strong); background: var(--surface); }
 .scr-cell.is-now { border-color: var(--gs-navy); box-shadow: 0 0 0 2px var(--gs-gold); }
 .scr-cell.is-done { border-color: var(--gs-teal); }
+/* story path (rive/story-path overlays .scr-sp-fb; the HTML row is the fallback). Shape, not colour, tells stations apart. */
+.scr-sp { max-width: 25rem; width: 100%; margin-inline: auto; }
+.scr-sp-fb { aspect-ratio: 400 / 110; display: grid; align-items: center; padding: .25rem .5rem; border-radius: var(--radius-md); background: var(--surface-2, var(--surface)); }
+.scr-sp-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .25rem; margin: 0; padding: 0; list-style: none; text-align: center; }
+.scr-sp-st { display: grid; justify-items: center; gap: .25rem; opacity: .55; }
+.scr-sp-st.is-now, .scr-sp-st.is-done { opacity: 1; }
+.scr-sp-shape { width: 1.6rem; height: 1.6rem; background: var(--surface); border: 2px solid var(--gs-navy); box-sizing: border-box; }
+.scr-sp-st.is-now .scr-sp-shape { box-shadow: 0 0 0 3px var(--gs-gold); }
+.scr-sp-st.is-done .scr-sp-shape { background: var(--gs-teal); }
+.scr-sp-st.is-circle .scr-sp-shape { border-radius: 50%; }
+.scr-sp-st.is-triangle .scr-sp-shape { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.scr-sp-st.is-diamond .scr-sp-shape { transform: rotate(45deg) scale(.85); }
+.scr-sp-st.is-star .scr-sp-shape { clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 80% 100%, 50% 76%, 20% 100%, 30% 60%, 0 38%, 38% 36%); }
+.scr-sp-name { font-size: .75rem; font-weight: 800; color: var(--ink-2); line-height: 1.2; }
 .scr-cell-art .scr-scene { border-radius: var(--radius-sm); }
 .scr-cell-l { font-size: .75rem; font-weight: 800; color: var(--ink-2); line-height: 1.2; overflow-wrap: anywhere; }
 .scr-sticker { position: absolute; top: -.45rem; right: -.35rem; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 2px solid var(--gs-navy); }

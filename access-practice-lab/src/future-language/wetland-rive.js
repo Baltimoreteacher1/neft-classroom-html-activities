@@ -80,14 +80,15 @@ function hydrate(card, mission) {
   writeState(first);
 
   // Text equivalent, throttled.
-  const readout = card.querySelector(".fl-sim-readout");
+  const readout = (card.closest(".fl-mission-main") || card).querySelector(".fl-sim-readout");
   const region = srRegion();
   card.append(region);
   const announce = createThrottle((text) => {
     region.textContent = text;
   }, 1000);
-  const hadLive = readout?.getAttribute("aria-live");
-  readout?.removeAttribute("aria-live");
+  const liveEl = readout?.closest("[aria-live]") || readout;
+  const hadLive = liveEl?.getAttribute("aria-live");
+  liveEl?.removeAttribute("aria-live");
   const mo = readout
     ? new MutationObserver(() => announce(readout.textContent.trim().replace(/\s+/g, " ")))
     : null;
@@ -127,7 +128,7 @@ function hydrate(card, mission) {
       announce.cancel();
       mo?.disconnect();
       region.remove();
-      if (readout && hadLive !== null) readout.setAttribute("aria-live", hadLive);
+      if (liveEl && hadLive !== null) liveEl.setAttribute("aria-live", hadLive);
       proxy.dispose();
     },
   });

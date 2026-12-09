@@ -314,6 +314,7 @@ export function unmount() {
   if (ARC) { ARC.unmountArcade(); ARC = null; }
   stopMicWatch();
   LIVE?.cleanup?.();
+  LIVE?.mod?.unmount?.(); // a game that keeps a Rive stage across renders lets it go when the route is left
   LIVE?.fsm?.teardown();
   if (LIVE) LIVE.cleanup = null;
   if (typeof window !== "undefined") window.__ACCESS_GAMES__ = undefined;

@@ -39,7 +39,7 @@ const sha = (...buffers) => {
 };
 // Module and stylesheet versions: the first 5 hex of the file's SHA-256. A version only has to change when that one
 // file changes (a 1 in 1.05 million chance per edit of repeating), and the import map carries one per src module, so
-// every hex digit saved is ~0.8 KB gzip off the shell (validate-language-page-performance: shellHtmlGzipKB).
+// every hex digit saved is ~0.8 KB gzip off the shell (validate-language-page-performance: importMapGzipBytesPerEntry).
 // This is a cache-busting token, not an integrity hash.
 // functions/access-practice-lab/[[path]].js checks served bytes against this length.
 const version = (buffer) => sha(buffer).slice(0, 5);

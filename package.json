@@ -10,6 +10,8 @@
     "generate:learning-labs": "node tools/generate-learning-labs.mjs",
     "generate:lesson-novels": "node tools/sync-lesson-novels.mjs",
     "generate:access-finder-metadata": "node tools/generate-access-finder-metadata.mjs",
+    "validate:wida-practice": "node tools/validate-wida-practice.mjs && node tools/wida-practice.test.mjs",
+    "e2e:wida-practice": "node tools/wida-practice-e2e.mjs",
     "validate:access-finder-metadata": "node tools/generate-access-finder-metadata.mjs --check",
     "validate:learning-labs": "node tools/learning-labs.test.mjs",
     "validate:math-museum": "node tools/math-museum.test.mjs",
@@ -644,13 +646,15 @@
     "verify:family-explainers-browser": "node tools/verify-family-explainers-browser.mjs",
     "verify:manip-g1-4-browser": "node tools/verify-manip-g1-4-browser.mjs",
     "verify:manip-g5-8-browser": "node tools/verify-manipulatives-g5-8-browser.mjs",
+    "verify:fl-award-browser": "node tools/verify-fl-award-browser.mjs",
     "verify:fl-worlds-browser": "node tools/verify-fl-worlds-browser.mjs",
     "build:rive": "node scripts/rive/build-rive.mjs --publish",
     "rive:build": "node scripts/rive/build-rive.mjs",
     "rive:release": "node scripts/rive/build-rive.mjs --publish",
     "verify:rive-studio": "node tools/verify-rive-studio.mjs",
     "verify:expression-lens-browser": "node tools/verify-expression-lens-browser.mjs",
-    "verify:rive-browser": "node tools/verify-rive-browser.mjs"
+    "verify:rive-browser": "node tools/verify-rive-browser.mjs",
+    "verify:rive-games-browser": "node tools/verify-rive-new-games-browser.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.3",

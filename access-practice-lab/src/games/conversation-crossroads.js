@@ -4,14 +4,24 @@ import { initFlow, PHASE, planSteps, speakReport } from "../lab/speaking-flow.js
 import { bindSpeaking, guardSnap, memoryText, speakClick, speakInput } from "../lab/speaking-session.js";
 import { speakingHTML } from "../lab/speaking-ui.js";
 import { takesFor } from "../recorder.js";
+import { createKeptStage } from "../views/rive-keep.js";
+import { phaseOf, reactionOf, reactionTriggers, replyPicks, talkValues } from "./conversation-crossroads-rive.js";
 import { audioBtn, feedbackHTML, frameBox, hintHTML, html, icon, judge, mixChoices, newRound, pips, settled, takeHint } from "./engine.js";
 
 const say = (I, pair) => I.T(pair.en, pair.es);
 const caseOf = (env, id) => env.content.cases.find((c) => c.id === id);
 const active = (s) => s.rounds[s.i];
-// Saves from before the spoken rehearsal have no `sp` and go straight to writing.
-const phaseOf = (r) => !settled(r.meaningRound) ? "meaning" : !settled(r.replyRound) ? "reply" : r.sp && r.sp.phase !== PHASE.DONE ? "speak" : "compose";
 const recKey = (r) => `game:conversation-crossroads:${r.id}`;
+// Talk Turns stage (rive/talk-turns/): the HTML status line is the meaning; Rive only draws whose turn it is.
+const turnStage = createKeptStage("talk-turns", { slot: "[data-ct-stage]", fallback: "[data-ct-fallback]" });
+let lastPicks = null; // { id, n } reply picks seen at the last render; a reaction fires only when n grows
+const turnText = (phase, I) => ({
+  meaning: I.T("Your partner is speaking", "Tu compañero está hablando"),
+  reply: I.T("Your turn: choose a reply", "Tu turno: elige una respuesta"),
+  speak: I.T("Your turn: say it aloud", "Tu turno: dilo en voz alta"),
+  compose: I.T("Your turn: write your reply", "Tu turno: escribe tu respuesta"),
+  done: I.T("Your reply is saved", "Tu respuesta está guardada"),
+})[phase];
 const frameOf = (env) => env.band === "6-8"
   ? "I hear your point that ___. The evidence suggests ___. Could we ___?"
   : "I hear your idea about ___. Could we ___ because ___?";
@@ -93,6 +103,16 @@ function composeHTML(c, r, s, env) {
   </section>`;
 }
 
+/** After each render: mount or re-attach the stage, write the round's values, fire the partner's reaction to a new pick. */
+function mountTurnStage(root, r) {
+  if (!r || !root.querySelector("[data-ct-stage]")) { turnStage.dispose(); lastPicks = null; return; }
+  const values = talkValues(r, { recording: guardSnap(recKey(r))?.state === "RECORDING" });
+  turnStage.mount(root, r.id, values);
+  const n = replyPicks(r);
+  if (lastPicks?.id === r.id && n > lastPicks.n) turnStage.fire(...reactionTriggers(reactionOf(r)));
+  lastPicks = { id: r.id, n };
+}
+
 export default {
   id: "conversation-crossroads",
   init(env) {
@@ -119,6 +139,9 @@ export default {
       ${pips(p.done, p.total, I.S(`${p.done} of ${p.total} conversation moves finished`, `${p.done} de ${p.total} movimientos de conversación terminados`), I.S)}
       <div class="cc-map" role="img" aria-label="${I.S(`Conversation route: case ${s.i + 1} of ${s.rounds.length}`, `Ruta de conversación: caso ${s.i + 1} de ${s.rounds.length}`)}">
         ${s.rounds.map((row, n) => html`<span class="cc-stop ${n < s.i ? "is-done" : n === s.i ? "is-current" : ""}"><span aria-hidden="true">${n < s.i ? "✓" : n + 1}</span><small>${say(I, caseOf(env, row.id).place)}</small></span>`)}
+      </div>
+      <div class="cc-turn-stage" data-ct-stage>
+        <div class="cc-turn" data-ct-fallback role="group" aria-label="${I.T("Whose turn", "De quién es el turno")}"><p>${turnText(talkValues(r).phase, I)}</p></div>
       </div>
       <article class="cc-scene">
         <p class="cc-eyebrow">${icon("speaking")}${I.T(`Stop ${s.i + 1}: ${c.place.en}`, `Parada ${s.i + 1}: ${c.place.es}`)}</p>
@@ -177,8 +200,10 @@ export default {
   },
   mount(root, s, env, changed) {
     const r = active(s);
+    mountTurnStage(root, r);
     return r && phaseOf(r) === "speak" ? bindSpeaking(root, recKey(r), speakHandlers(r, env), changed) : null;
   },
+  unmount() { turnStage.dispose(); lastPicks = null; },
   plan(s, { wrong } = {}, env) {
     const r = active(s);
     if (!r) return [];

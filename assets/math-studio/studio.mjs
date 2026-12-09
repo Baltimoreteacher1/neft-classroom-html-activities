@@ -4,6 +4,7 @@ import { analyzeReasoning, checkNumber, checkTransfer, evalMathExpr, evidence, k
 import { bi, esc, renderItem } from './items.mjs';
 import { mountVocab, openWord } from './vocab.mjs';
 import { mountBackground } from './background.mjs';
+import { practiceTool } from './practice-tools.mjs';
 
 const L = JSON.parse(document.getElementById('ms-data').textContent);
 const $ = (s, root = document) => root.querySelector(s);
@@ -42,6 +43,7 @@ $('#ms-lang').addEventListener('click', () => {
   lang = lang === 'es' ? 'en' : 'es';
   try { localStorage.setItem(LANG_KEY, lang); } catch { /* preference only */ }
   applyLang();
+  updateDots();
 });
 applyLang();
 
@@ -181,10 +183,10 @@ function showHandoff() {
 /** Practice -> model, through the inline practice workbench (or Explore if present). */
 function openModel(item, rec) {
   const bench = /** @type {HTMLDetailsElement | null} */ ($('#ms-practice-bench'));
-  if (bench && !$('#ms-explore-body')) {
+  if (bench && (!$('#ms-explore-body') || L.explore?.kind && EXPLORERS[L.explore.kind])) {
+    bench.hidden = false;
     bench.open = true;
-    mountBench('practice').then((api) => api?.setValues?.(item.model.values));
-    bench.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    bench.querySelector('summary').focus();
     return;
   }
   const level = levelOf(item.id);
@@ -206,36 +208,36 @@ async function mountBench(key) {
   if (!host) return null;
   const guideEl = $(`[data-vbench-guide="${key}"]`);
   const resetBtn = $(`[data-vbench-reset="${key}"]`);
-  const api = { kind: null, instance: null, setValues: null, reset: null };
+  const currentItem = activePracticeItem;
+  const api = { reset: null };
   benches.set(key, api);
   try {
-    if (EXPLORERS[L.explore?.kind]) {
+    if (key !== 'practice' && EXPLORERS[L.explore?.kind]) {
       const mod = customMod || await import(EXPLORERS[L.explore.kind]);
       customMod = mod;
       const inst = mod.mount(host, L.explore, { onChange: () => {}, onPhase: () => {} });
-      api.kind = 'explorer';
-      api.instance = inst;
       api.reset = () => {
         if (typeof mod.initialState === 'function' && typeof inst.set === 'function') inst.set(mod.initialState(L.explore));
       };
       if (guideEl && L.explore.guide?.length) guideEl.textContent = L.explore.guide[0];
     } else {
       if (!mountModel) ({ mountModel, guidance } = await import('../../curriculum/learning-labs/shared/model.mjs'));
-      const inst = mountModel(host, labModel, {
-        initial: labModel.values,
+      if (key === 'practice' && (activePracticeItem !== currentItem || benches.get(key) !== api)) return null;
+      const item = key === 'practice' ? currentItem : null;
+      if (key === 'practice' && !item?.model) return null;
+      const spec = item ? { ...L.lab.model, values: item.model.values } : labModel;
+      const inst = mountModel(host, spec, {
         prefix: `ms-vb-${key}`,
+        free: item?.model.free ?? null,
         think: false,
         lang: () => lang,
         onChange: () => {},
       });
-      api.kind = 'lab-model';
-      api.instance = inst;
-      api.setValues = (vals) => { if (Array.isArray(vals) && vals.length === labModel.values.length) inst.set(vals); };
-      api.reset = () => inst.set(labModel.values);
-      const g = L.explore?.guide ? { show: L.explore.guide[0] } : guidance(labModel);
-      if (guideEl && g?.show) guideEl.textContent = g.show;
+      api.reset = () => inst.set(spec.values);
+      if (guideEl && item) guideEl.innerHTML = bi('Start with the values in the question. Change one value and see what happens, then reset to return to the question.', 'Empieza con los valores de la pregunta. Cambia un valor y observa qué pasa. Luego reinicia para volver a los valores iniciales.');
+      else if (guideEl) guideEl.textContent = L.explore?.guide?.[0] || guidance(spec).show;
     }
-    resetBtn?.addEventListener('click', () => api.reset?.());
+    if (resetBtn) resetBtn.onclick = () => api.reset?.();
   } catch (err) {
     host.innerHTML = `<p class="ms-warn">${bi('The interactive visual could not load.', 'El modelo visual interactivo no se pudo cargar.')}</p>`;
     console.warn('Inline visual bench', key, err);
@@ -245,19 +247,10 @@ async function mountBench(key) {
 $$('details[data-vbench]').forEach((det) => {
   const key = det.dataset.vbench;
   det.addEventListener('toggle', () => {
-    if (key === 'practice') $('#ms-practice-layout')?.classList.toggle('is-visual-open', det.open);
+    if (key === 'practice') $('#ms-practice-layout')?.classList.toggle('is-visual-open', det.open && !det.hidden);
     if (det.open) mountBench(key);
   });
 });
-async function openPracticeVisual(item) {
-  const det = $('#ms-practice-bench');
-  if (!det) return;
-  det.open = true;
-  $('#ms-practice-layout')?.classList.add('is-visual-open');
-  const api = await mountBench('practice');
-  if (item?.model?.values) api?.setValues?.(item.model.values);
-  det.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-}
 /** Model -> practice: a question from the current settings, then a transfer question with no model. */
 function makeQuestion() {
   if (custom) return makeCustomQuestions();
@@ -457,10 +450,15 @@ function setupUnderstand() {
 
 // ---- Practice: Regular and Challenge in one runner ----
 const counter = (done, total) => bi(`${done} of ${total} done`, `${done} de ${total} hechas`);
+let activePracticeItem;
 const levelOf = (id) => (L.practice.challenge.some((it) => it.id === id) ? 'challenge' : 'regular');
 function setLevel(level) {
   state.practice.level = level;
-  $$('.ms-levels [role=tab]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.level === level)));
+  $$('.ms-levels [role=tab]').forEach((t) => {
+    const selected = t.dataset.level === level;
+    t.setAttribute('aria-selected', String(selected));
+    t.tabIndex = selected ? 0 : -1;
+  });
   $('#ms-runner').setAttribute('aria-labelledby', `tab-${level}`);
   renderRunner();
   save();
@@ -469,21 +467,41 @@ function renderRunner() {
   const level = state.practice.level;
   const items = L.practice[level];
   const recs = state.practice.items;
-  let current = items.find((it) => it.id === state.practice.current[level]) || items.find((it) => !recs[it.id]?.result) || items[0];
+  const current = items.find((it) => it.id === state.practice.current[level]) || items.find((it) => !recs[it.id]?.result) || items[0];
   state.practice.current[level] = current.id;
+  activePracticeItem = current;
+  const bench = $('#ms-practice-bench');
+  if (bench) {
+    bench.open = false;
+    bench.hidden = true;
+    bench.querySelector('.ms-vbench__sum strong').innerHTML = bi('Model for this question', 'Modelo de esta pregunta');
+    const reference = bench.querySelector('.ms-vbench__ref');
+    if (reference) reference.hidden = true;
+    bench.querySelector('[data-vbench-host]').textContent = '';
+    benches.delete('practice');
+  }
   const host = $('#ms-runner');
   const done = items.filter((it) => recs[it.id]?.result).length;
-  host.innerHTML = `<div class="ms-practice-journey"><div class="ms-practice-journey__title"><strong>${bi('Your practice journey', 'Tu ruta de práctica')}</strong><span class="ms-journey-count">${counter(done, items.length)}</span></div><div class="ms-journey-meter" aria-hidden="true"><span style="width:${items.length ? 100 * done / items.length : 0}%"></span></div><p>${bi('Use a hint or the model whenever you need one.', 'Usa una pista o el modelo cuando lo necesites.')}</p></div><div class="ms-dots" role="group" aria-label="${level === 'challenge' ? 'Challenge' : 'Regular'} questions">${items
-    .map((it, i) => `<button type="button" class="ms-dot" data-jump="${esc(it.id)}" data-result="${recs[it.id]?.result || (recs[it.id]?.attempts ? 'trying' : 'new')}"${it.id === current.id ? ' aria-current="true"' : ''} aria-label="Question ${i + 1}${recs[it.id]?.result ? `, ${recs[it.id].result}` : ''}">${i + 1}</button>`)
-    .join('')}<span class="ms-dots__count">${counter(done, items.length)}</span></div><div class="ms-card-host"></div>`;
-  $$('[data-jump]', host).forEach((b) => b.addEventListener('click', () => { state.practice.current[level] = b.dataset.jump; renderRunner(); save(); }));
+  host.innerHTML = `<details class="ms-question-picker"><summary><span>${bi('Jump to a question', 'Ir a una pregunta')}</span><span class="ms-dots__count">${counter(done, items.length)}</span></summary><div class="ms-dots" role="group" aria-label="Questions / Preguntas">${items
+    .map((it, i) => {
+      const result = recs[it.id]?.result || (recs[it.id]?.attempts ? 'trying' : 'new');
+      return `<button type="button" class="ms-dot" data-jump="${esc(it.id)}" data-result="${result}"${it.id === current.id ? ' aria-current="step"' : ''}>${i + 1}</button>`;
+    })
+    .join('')}</div></details><div class="ms-card-host"></div>`;
+  $$('[data-jump]', host).forEach((b) => b.addEventListener('click', () => {
+    state.practice.current[level] = b.dataset.jump;
+    renderRunner();
+    $('.ms-prompt', host)?.focus();
+    save();
+  }));
   const i = items.indexOf(current);
   renderItem($('.ms-card-host', host), current, {
     label: [`${level === 'challenge' ? 'Challenge' : 'Regular'} · Question ${i + 1} of ${items.length}`, `${level === 'challenge' ? 'Reto' : 'Regular'} · Pregunta ${i + 1} de ${items.length}`],
     rec: recs[current.id],
     misconceptions: L.misconceptions,
     onChange: (rec) => { recs[current.id] = rec; save(); updateDots(); },
-    onVisual: openPracticeVisual,
+    saveDraft: true,
+    tool: practiceTool(L.id, current.id),
     onModel: openModel,
     onNext: () => {
       const next = pickNext(items, recs, current);
@@ -492,24 +510,40 @@ function renderRunner() {
       save();
     },
   });
+  updateDots();
 }
 function updateDots() {
   const recs = state.practice.items;
-  $$('#ms-runner [data-jump]').forEach((b) => { b.dataset.result = recs[b.dataset.jump]?.result || (recs[b.dataset.jump]?.attempts ? 'trying' : 'new'); });
+  $$('#ms-runner [data-jump]').forEach((button) => {
+    const rec = recs[button.dataset.jump];
+    button.dataset.result = rec?.result || (rec?.attempts ? 'trying' : 'new');
+    const result = rec?.result ? ['finished', 'terminada'] : rec?.attempts ? ['in progress', 'en curso'] : ['to do', 'pendiente'];
+    const number = button.textContent.trim();
+    button.setAttribute('aria-label', lang === 'es' ? `Pregunta ${number}, ${result[1]}` : `Question ${number}, ${result[0]}`);
+  });
   const items = L.practice[state.practice.level];
   const c = $('#ms-runner .ms-dots__count');
   const done = items.filter((it) => recs[it.id]?.result).length;
   if (c) c.innerHTML = counter(done, items.length);
-  const journeyCount = $('#ms-runner .ms-journey-count');
-  if (journeyCount) journeyCount.innerHTML = counter(done, items.length);
-  const meter = $('#ms-runner .ms-journey-meter span');
-  if (meter) meter.style.width = `${items.length ? 100 * done / items.length : 0}%`;
 }
 function finishLevel(level) {
   const e = evidence(state, L)[level];
+  const bench = $('#ms-practice-bench');
+  if (bench) { bench.open = false; bench.hidden = true; }
   $('.ms-card-host').innerHTML = `<div class="ms-done"><h3>${bi(level === 'challenge' ? 'Challenge complete' : 'Practice complete', level === 'challenge' ? 'Reto completo' : 'Práctica completa')}</h3><p>${bi(`${e.independent} on your own · ${e.supported} with support · ${e.revealed} from a worked example.`, `${e.independent} por tu cuenta · ${e.supported} con apoyo · ${e.revealed} con un ejemplo resuelto.`)}</p><div class="ms-row">${level === 'regular' ? `<button type="button" class="ms-btn" data-level="challenge" data-goto="practice">${bi('Try Challenge', 'Probar el reto')}</button>` : ''}<button type="button" class="ms-btn ms-btn--quiet" data-goto="apply">${bi('Go to Apply', 'Ir a Aplica')}</button></div></div>`;
 }
-$$('.ms-levels [role=tab]').forEach((t) => t.addEventListener('click', () => setLevel(t.dataset.level)));
+const levelTabs = $$('.ms-levels [role=tab]');
+levelTabs.forEach((tab, i) => {
+  tab.addEventListener('click', () => setLevel(tab.dataset.level));
+  tab.addEventListener('keydown', (event) => {
+    const dest = { ArrowLeft: 1 - i, ArrowRight: 1 - i, Home: 0, End: levelTabs.length - 1 }[event.key];
+    if (dest === undefined) return;
+    event.preventDefault();
+    const next = levelTabs[dest];
+    setLevel(next.dataset.level);
+    next.focus();
+  });
+});
 
 /** Show one card of a stage at a time with Back / Next, remembering where the student is (state[key].at). */
 function oneAtATime(cards, after, key, [en, es]) {

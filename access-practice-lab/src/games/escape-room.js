@@ -20,6 +20,11 @@ import {
   takeHint,
 } from "./engine.js";
 import { svg } from "./art.js";
+import { createKeptStage } from "../views/rive-keep.js";
+import { gateValues, gateWords } from "./escape-room-rive.js";
+
+// Gate machine stage (rive/gate-machine/): the HTML lock dial and status words are the meaning; Rive only draws them.
+const lockStage = createKeptStage("gate-machine", { slot: "[data-er-stage]", fallback: "[data-er-fallback]" });
 
 const CHAMBERS = [
   {
@@ -166,8 +171,11 @@ export default {
               <h2 class="er-chamber-title">${I.T(chamber.name[0], chamber.name[1])}</h2>
             </div>
           </div>
-          <div class="er-lock-indicator">
-            ${lockMechanismSVG(isRight, locked && !isRight)}
+          <div class="er-lock-indicator" data-er-stage>
+            <div class="er-lock-fallback" data-er-fallback>
+              ${lockMechanismSVG(isRight, locked && !isRight)}
+              <span class="er-lock-status">${I.T(...gateWords(row.rs))}</span>
+            </div>
           </div>
         </div>
 
@@ -260,6 +268,14 @@ export default {
       </div>
     </section>`;
   },
+
+  /** After each render: mount or re-attach the gate machine (one stage for the whole game, so chambers never remount it) and write this round's status and progress. */
+  mount(root, s) {
+    const row = s.rounds[s.i];
+    if (!row) return lockStage.dispose();
+    lockStage.mount(root, "escape-room", gateValues(row.rs, this.progress(s)));
+  },
+  unmount() { lockStage.dispose(); },
 
   click(el, s, env) {
     const b = el.closest("button");

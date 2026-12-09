@@ -149,6 +149,8 @@ export function xpOf(band, progress) {
   xp += lab.hunt.done.length * 15;
   xp += Object.keys(lab.exhibit.done).length * 20;
   xp += lab.chat.done.length * 20;
+  xp += Object.values(lab.interview || {}).filter((k) => k.length >= 3).length * 15;
+  xp += Object.keys(lab.drawn || {}).length * 15;
   xp += badgesFor(band, progress).filter((b) => b.earned).length * 10;
   xp += lab.questDone.length * 20;
   return xp;

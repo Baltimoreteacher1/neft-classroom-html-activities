@@ -23,11 +23,12 @@
     link: '<path d="M16 24l8-8M14 18l-3 3a6 6 0 008 8l3-3M26 22l3-3a6 6 0 00-8-8l-3 3"/>',
   };
 
-  /* ================= Opener: spot the mistake (the room is the expert) ================= */
+  /* ================= Opener: spot the mistake (the room is the expert). One line per grade band, K-8,
+   so every teacher in the room can catch it. Spiders have eight legs and are not insects. ================= */
   const KEY = [
-    ["1/2 + 1/4 = 3/4", "ok", "Right"],
-    ["2/3 of 12 is 8", "ok", "Right"],
-    ["0.35 is bigger than 0.5, because 35 is bigger than 5.", "no", "Wrong"],
+    ["Cat, map and bag all have the short a sound.", "ok", "Right"],
+    ["Water freezes at 32 degrees Fahrenheit.", "ok", "Right"],
+    ["A spider is an insect, because it has six legs.", "no", "Wrong"],
   ];
   const spotIt = L.beat({
     id: "spot-it",
@@ -37,12 +38,14 @@
     dur: [6000, 3000, 3000, 6000, 5000, 7000],
     notes:
       "OPEN · spot the mistake · {T}\n" +
-      "SAY: 'An AI wrote this answer key. One line is wrong. Do not shout it out.'\n" +
+      "BRIDGE IN: 'We just said it can be wrong and sound sure. Let's test that.'\n" +
+      "SAY: 'An AI wrote this review sheet. One line is wrong. Do not shout it out.'\n" +
       "DO: Click 1, 2, 3 to show the lines. Ask for 1, 2 or 3 fingers. CLICK 4 stamps them. CLICK 5 shows the point.\n" +
-      "SAY: 'Number 3 sounded just as sure as the other two. You caught it because you are the teacher. That is the whole job today.'\n" +
+      "SAY: 'Spiders have eight legs, and they are not insects. Number 3 sounded just as sure as the other two. You caught it because you are the teacher. That is the whole job today.'\n" +
+      "BRIDGE OUT: 'So you check what it writes. You also get a better draft when you ask better. Watch.'\n" +
       "The answer key is a made-up sample of a common AI-style mistake. Works with no Wi-Fi.",
     html: slide({
-      kicker: "Warm-up · made-up AI answer key",
+      kicker: "Warm-up · made-up AI review sheet",
       title: "One Line Is <em>Wrong</em>",
       body:
         KEY.map(
@@ -72,6 +75,7 @@
       "CLICK 1: a vague ask and what tends to come back. CLICK 2: a clear ask, four short lines. CLICK 3: the draft it gets. CLICK 4: the vote.\n" +
       "SAY: 'Same tool. The difference is what you told it. Four lines: who it is, what to make, who it is for, how it looks.'\n" +
       "SAY: 'You do not need special words. Write it the way you would ask a helpful colleague.'\n" +
+      "BRIDGE OUT: 'Every prompt you paste today already has these four parts. Before we open Gemini, three rules.'\n" +
       "Both drafts are typed samples so this works with no Wi-Fi.",
     html: slide({
       kicker: "Watch · works with no Wi-Fi",
@@ -145,6 +149,7 @@
       "STAY SAFE · safe to paste? · {T}\n" +
       "DO: Click to show a prompt. The room votes thumbs up or down. Click again to stamp it. On a Stop, click Fix it.\n" +
       "SAY: 'If it has a name or one child's needs, it stays out. Make it about the whole class.'\n" +
+      "BRIDGE OUT: 'You know the rules. Now everyone opens Gemini.'\n" +
       "Works with no Wi-Fi.",
     html: slide({
       kicker: "Quick vote · three prompts",

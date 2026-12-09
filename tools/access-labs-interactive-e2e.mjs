@@ -188,6 +188,7 @@ try {
 
     // practice: hint ladder, support flag, focus
     await go(page, "verb-time-machine", 4);
+    await page.click('[data-ll-go="3"]');
     await page.click('[data-ll-hint="vt-68-4"]');
     ok(/time clue/i.test(await text(page, ".ll-hint")), "hint 1 asks about the time clue");
     ok(!/\bwrote\b/.test(await text(page, ".ll-hint")), "hint 1 never states the answer");
@@ -203,6 +204,11 @@ try {
       "a solved item shows how the form is built",
     );
     await go(page, "verb-time-machine", 4);
+    ok(
+      (await page.locator('[data-ll-answer="vt-68-4"]').count()) === 1,
+      "practice resumes on the sentence the learner was on",
+    );
+    await page.click('[data-ll-go="2"]');
     await page.fill('[data-ll-answer="vt-68-3"]', "has built");
     await page.click('[data-ll-check="vt-68-3"]');
     ok(
@@ -402,6 +408,7 @@ try {
     );
 
     await go(page, "paragraph-xray", 4);
+    await page.click('[data-ll-go="1"]');
     const order = async () => page.locator(".xr-order li > span:first-child").allInnerTexts();
     const start = await order();
     await page.locator('[data-ll-grab="1"]').focus();
@@ -432,6 +439,7 @@ try {
     );
     await axe(page, "xray practice with skeleton");
     // rebuild
+    await page.click('[data-ll-go="2"]');
     await page.click('[data-ll-card="5"]');
     await page.click('[data-ll-slot="4"]');
     for (const i of [0, 1, 2, 3]) {

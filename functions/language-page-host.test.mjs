@@ -596,6 +596,9 @@ await t("short student addresses open the student pages on the lab host", () => 
   assert.equal(to("/join").location, `${lab}/class`);
   assert.equal(to("/join/abc234").location, `${lab}/class?join=ABC234`);
   assert.equal(to("/play").location, `${lab}/games`);
+  assert.equal(to("/future").location, `${lab}/future-language`);
+  assert.equal(to("/missions").location, `${lab}/future-language`);
+  assert.equal(to("/future?grades=6-8").location, `${lab}/future-language?grades=6-8`);
   for (const path of ["/students", "/join/abc234"]) assert.equal(to(path).status, 302);
   // Anything else still goes to the main site.
   assert.match(to("/games").location, /^https:\/\/eduwonderlab\.com\/games/);

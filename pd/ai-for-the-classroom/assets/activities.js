@@ -2,7 +2,10 @@
    (_tools/build-handouts.mjs) both read it, so edit wording here only, then rebuild both.
    Keep it simple: 3 steps, at most one box to paste, one "done" line, one "stuck" line.
    Fields: id, session, title, blue (end of the title), minutes, steps ("quoted words" show as buttons),
-   path (optional: the clicks, drawn as a strip), paste ([BLANKS] become fill-ins) or table: true, done, stuck. */
+   path (optional: the clicks, drawn as a strip), paste ([BLANKS] become fill-ins) or table: true, done, stuck,
+   teach (optional: the TEACH clause inside paste; the participant page swaps it for the moves a teacher picks),
+   check (optional: the follow-up the participant page offers after the paste),
+   name, test, expect (optional, Gem tasks: the Gem's name, the preview test line and what a working Gem answers). */
 window.ACTIVITIES = [
   /* ---------------- Session 1 ---------------- */
   {
@@ -22,11 +25,12 @@ window.ACTIVITIES = [
     title: "Make a lesson",
     blue: "lesson",
     minutes: 15,
-    steps: ["Put the words in the box into Gemini.", "Fill in the blanks. Press \"Enter\".", "Read it. Then save it to Google Docs."],
-    path: ["Paste", "Enter", "Share & export", "Export to Docs"],
-    paste: "I teach [GRADE] [SUBJECT]. Write a 15-minute lesson on [TOPIC]. Some students are learning English. Use short numbered steps.",
-    done: "Your lesson is in Google Docs.",
-    stuck: "No topic? Use: 6th grade, math, equal ratios.",
+    steps: ["Fill in the blanks. Paste the box into Gemini.", "Find each TEACH label. Do students do that step?", "Save it to Google Docs."],
+    paste: "I teach [GRADE] [SUBJECT]. Write a 15-minute lesson on [TOPIC]. Some students are learning English. Use short numbered steps. Plan with TEACH: students choose a strategy (T2), explain how they know (T3), and fix their work (T4). Label each.",
+    teach: "students choose a strategy (T2), explain how they know (T3), and fix their work (T4)",
+    check: "Check this lesson against the TEACH steps. For each one, quote the step where students do it. If the teacher does it instead, rewrite that step so students do it.",
+    done: "Your lesson, with its TEACH labels, is in Google Docs.",
+    stuck: "Does the teacher do it all? Type: \"Rewrite it so students do each TEACH step.\"",
   },
   {
     id: "s1-ticket",
@@ -45,10 +49,10 @@ window.ACTIVITIES = [
     session: 1,
     title: "Make an easier version",
     blue: "easier version",
-    minutes: 12,
+    minutes: 10,
     steps: ["Stay in the same chat. Paste the box.", "Read it. Is the goal still the same?", "Save it to Google Docs."],
     path: ["Same chat", "Paste", "Enter", "Export to Docs"],
-    paste: "Make a one-page student version of this lesson. Use short sentences, 5 key words with meanings, and a sentence starter. Keep the same goal.",
+    paste: "Make a one-page student version of this lesson. Use short sentences, 5 key words with meanings, and a sentence starter. Keep the same goal and TEACH steps.",
     done: "You have a page a student could read today.",
     stuck: "Still too hard? Type: \"Make the sentences shorter.\"",
   },
@@ -70,9 +74,12 @@ window.ACTIVITIES = [
     title: "Build your helper",
     blue: "helper",
     minutes: 14,
-    steps: ["In Gemini, click \"Settings\", then \"Gems\".", "Click \"New Gem\". Name it Class Helper.", "Paste the box in \"Instructions\". Click \"Save\"."],
+    steps: ["Click \"Settings\", then \"Gems\", then \"New Gem\".", "Name it Class Helper. Paste the box in \"Instructions\".", "Test it: type \"What do you do?\" Then click \"Save\"."],
     path: ["Settings", "Gems", "New Gem", "Save"],
-    paste: "You help me plan. I will paste class results with no names. Count each mistake. Then write one 10-minute reteach lesson in plain words.",
+    paste: "You are Class Helper. I will paste exit ticket results with no student names. 1. Count each kind of mistake. Show the counts in a table. 2. Name the most common mistake. 3. Write one 10-minute reteach lesson for it in plain words. 4. Label where students choose a strategy (T2), explain how they know (T3), and fix their work (T4). Never ask for student names.",
+    name: "Class Helper",
+    test: "What do you do?",
+    expect: "It says it counts mistakes and writes a 10-minute reteach lesson.",
     done: "Class Helper is in your list of Gems.",
     stuck: "No Gems? Paste the box into a new chat instead.",
   },
@@ -88,4 +95,25 @@ window.ACTIVITIES = [
     done: "You checked the counts and saved a reteach lesson.",
     stuck: "Counts are off? Type: \"Count again, one student at a time.\"",
   },
+];
+
+/* The City Schools Instructional Framework Rubric (June 2020), TEACH domain, in teacher words.
+   l4 is the Level 4 ("Highly Effective") descriptor, copied from engine/core/uifr.js, the repo's source for the
+   rubric. clause is what students do, as the participant page puts it in the lesson prompt after "students". Level 4 means students
+   do the work. */
+window.TEACH_MOVES = [
+  { code: "T1", name: "Connect", clause: "connect the topic to their own lives (T1)",
+    l4: "Students connect their learning to essential questions, life experiences, or their own identities." },
+  { code: "T2", name: "Choose", clause: "choose a strategy (T2)",
+    l4: "Students determine and select strategies that support their own learning needs and goals." },
+  { code: "T3", name: "Justify", clause: "explain how they know (T3)",
+    l4: "Students justify their answers using evidence and reflect on the pathways used to reach them." },
+  { code: "T4", name: "Revise", clause: "fix their work (T4)",
+    l4: "Students correct, clarify, expand, or redo their work in response to feedback." },
+  { code: "T5", name: "Talk", clause: "use key academic words with a partner (T5)",
+    l4: "Students use academic language and vocabulary as they lead or sustain discussion." },
+  { code: "T6", name: "Risk", clause: "take a safe risk inside a clear routine (T6)",
+    l4: "Students take academic risks, hold their focus through breaks in structure, and follow shared agreements." },
+  { code: "T7", name: "Support", clause: "help each other and share different ideas (T7)",
+    l4: "Students support one another and feel safe sharing a perspective that may differ from others." },
 ];

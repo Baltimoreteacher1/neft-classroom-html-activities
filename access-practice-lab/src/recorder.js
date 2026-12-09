@@ -11,7 +11,8 @@ export const ENVELOPE_FPS = 20;
 export const canRecord = () =>
   Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 export const takesFor = (key) => takes.get(key) || [];
-export const isRecording = (key) => active?.key === key;
+// A missing key never matches: with nothing recording, `active?.key === undefined` would read as "recording".
+export const isRecording = (key) => key != null && active?.key === key;
 
 // Counts down `seconds` one tick per second. Resolves true at zero, false if cancelled
 // (stop() or a navigation bumps requestGeneration).

@@ -83,6 +83,28 @@ function buildModel(fr, kit, g) {
   for (const f of kit.flow)
     if (!ART[f.icon]) throw new Error(`conference kit: unknown flow icon ${f.icon}`);
 
+  // "What is on your mind?" topics: each one checks a set of this grade's questions for the family.
+  const qids = new Set(subjects.flatMap((s) => s.questions.map((q) => q.id)));
+  const concerns = (kit.concerns?.[g.id] || []).map((c) => {
+    if (!ART[c.icon]) throw new Error(`conference kit: unknown concern icon ${c.icon} in ${g.id}`);
+    for (const q of c.questions)
+      if (!qids.has(q)) throw new Error(`conference kit: concern ${g.id}.${c.id} names unknown ${q}`);
+    return { id: c.id, icon: c.icon, ...bi(c, `concerns.${g.id}.${c.id}`), questions: c.questions };
+  });
+  if (!concerns.length) throw new Error(`conference kit: no concerns for ${g.id}`);
+  const roles = (kit.teacherRoles?.[g.id] || []).map((r) => {
+    for (const s of r.subjects)
+      if (!ids.includes(s)) throw new Error(`conference kit: role ${g.id}.${r.id} names subject ${s}`);
+    return { id: r.id, ...bi(r, `teacherRoles.${g.id}.${r.id}`), subjects: r.subjects };
+  });
+  if (!roles.length) throw new Error(`conference kit: no teacher roles for ${g.id}`);
+  const cues = (kit.noteCues?.[g.id] || []).map((c) => ({
+    id: c.id,
+    ...bi(c, `noteCues.${g.id}.${c.id}`),
+    hint: bi(c.hint, `noteCues.${g.id}.${c.id}.hint`),
+  }));
+  if (!cues.length) throw new Error(`conference kit: no note cues for ${g.id}`);
+
   return {
     id: `conference-guide-${g.id}`,
     grade: { id: g.id, short: g.short, label: bi(g.label, `${g.id}.label`) },
@@ -96,6 +118,10 @@ function buildModel(fr, kit, g) {
     })),
     feelings: kit.feelings.map((f) => ({ id: f.id, ...bi(f, `feelings.${f.id}`) })),
     subjects,
+    concerns,
+    roles,
+    cues,
+    quickAnswers: (kit.quickAnswers || []).map((a) => ({ id: a.id, ...bi(a, `quickAnswers.${a.id}`) })),
     talk: {
       intro: bi(talk.intro, `talk.${g.id}.intro`),
       before: moment(talk.before, `talk.${g.id}.before`),

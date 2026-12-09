@@ -315,9 +315,6 @@ button.small{min-height:40px;padding:6px 12px;font-size:.88rem}
 
 .clue-tier-card{margin:10px 0;padding:12px 16px;background:#fff8df;border-left:5px solid #c49514;border-radius:4px 10px 10px 4px}
 .clue-tier-card p{margin:4px 0;padding:0;background:transparent;border:0}
-.clue-tier-kicker{font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#6e4209}
-.clue-diagram-wrap{margin:8px 0;overflow-x:auto}
-.clue-diagram-wrap svg{display:block;max-width:100%;height:auto;border:1px solid #d6e1e9;border-radius:8px}
 
 .repair-token{display:inline-block;padding:1px 5px;margin:0 1px;border-radius:4px;background:#e4f1f8;border:1px solid #82c7df;font-weight:700;cursor:pointer;transition:background-color 150ms}
 .repair-token:hover,.repair-token.is-highlighted{background:#f9cf55;border-color:#84640c;color:#17344b}
@@ -421,11 +418,6 @@ input[aria-invalid=true]{border-color:#b91c1c;box-shadow:0 0 0 2px #fecaca}
 
 .universe-launch{display:grid;gap:6px;max-width:760px;margin:6px 0 18px;padding:20px 24px;border-radius:16px;background:#0d1b2e;color:#eef3fb;text-decoration:none;border:3px solid #1fa6a2;box-shadow:0 10px 30px rgba(13,27,46,.25)}.universe-launch:hover{border-color:#f2b84b;text-decoration:none}.universe-launch strong{font-size:1.5rem;font-family:Nunito,"Atkinson Hyperlegible",sans-serif;color:#fff}.universe-kicker{font-size:.85rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#6fe3d8}.universe-go{justify-self:start;margin-top:6px;background:#f2b84b;color:#2a1a02;font-weight:800;padding:9px 20px;border-radius:999px}
 
-/* Practice journey: a visual companion to the accessible problem buttons. */
-.practice-journey { margin:1.25rem 0; padding:clamp(1rem,3vw,1.6rem); color:#143047; border:1px solid #b4d9d0; border-radius:18px; background:linear-gradient(125deg,#edf9f5,#f8f5e7); }
-.journey-heading { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }.journey-heading h3 { margin:.1rem 0; }.journey-eyebrow { margin:0; font-size:.75rem; font-weight:900; letter-spacing:.12em; color:#28685e; }.journey-count { padding:.45rem .8rem; border-radius:99px; background:#fff; color:#174e46; font-weight:800; }.journey-track { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem; padding:1rem 0 .35rem; }.journey-stop { display:grid; place-items:center; width:2.5rem; height:2.5rem; border:2px solid #82b7aa; border-radius:50%; background:#fff; font-weight:900; }.journey-stop.is-current { border-color:#a45c06; box-shadow:0 0 0 4px #f7d68a; }.journey-stop.is-complete { background:#176c5e; color:#fff; border-color:#176c5e; animation:journey-arrive .4s ease-out; }.journey-message { margin:.5rem 0 0; color:#244f4b; font-weight:700; }
-@keyframes journey-arrive { from { transform:scale(.8); } to { transform:scale(1); } }
-@media(prefers-reduced-motion:reduce) { .journey-stop.is-complete { animation:none; } }
 
 /* Shared Rive Mathematics Engine companion (progressive enhancement; zero horizontal overflow at 375px) */
 .model-rive { margin-top: 0.75rem; max-width: 100%; overflow: hidden; }
@@ -434,3 +426,5 @@ input[aria-invalid=true]{border-color:#b91c1c;box-shadow:0 0 0 2px #fecaca}
 .ewl-rive-math__wida { align-self: flex-start; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: #0f5132; background: #d1fae5; border-radius: 999px; padding: 0.125rem 0.5rem; }
 .ewl-rive-math__prompt { margin: 0; font-size: 0.875rem; color: #0f172a; }
 .ewl-rive-math__family { margin: 0.25rem 0 0; padding-left: 1.15rem; font-size: 0.8125rem; color: #334155; }
+
+body:has(#workspace) button[data-mini-role] { min-width: 24px; min-height: 24px; }

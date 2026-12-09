@@ -224,7 +224,7 @@ const lessons = loadLessons();
    renumber brought the curriculum to 84, and 164 until lesson 9-4 gained its
    Apply Day on 2026-09-20. 166 since 2026-09-22, when lesson 3-2 — the one
    lesson taught over three sections — gained its Section 3 page. */
-const expectedCount = 167;
+const expectedCount = 168;
 const failures = [];
 const alignmentRows = [];
 

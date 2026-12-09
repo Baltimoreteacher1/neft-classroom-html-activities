@@ -18,6 +18,9 @@ const NOT_PAGES = new Set(
   ).split(" "),
 );
 
+/** Hubs whose first screen must hold their one call to action: the strip goes at the end of the page, not under the header. */
+const STRIP_AT_END = new Set(["future-language"]);
+
 export const pageDownloadEligible = (route) =>
   Boolean(route?.view) &&
   !NOT_PAGES.has(route.view) &&
@@ -49,7 +52,8 @@ export function mountPageDownload(root, ctx, route) {
   root.querySelector(".dl-page")?.remove();
   if (!pageDownloadEligible(route)) return null;
   if (root.querySelector(".dl-menu, .dl-room")) return null;
-  const anchor = anchorFor(root);
+  const atEnd = STRIP_AT_END.has(route.view) ? root.querySelector(".fl-page") : null;
+  const anchor = atEnd || anchorFor(root);
   if (!anchor) return null;
   const I = i18nFor(ctx);
   const key = `${route.view}${route.domain ? `-${route.domain}` : ""}${route.id ? `-${route.id}` : ""}`;
@@ -60,6 +64,7 @@ export function mountPageDownload(root, ctx, route) {
   strip.addEventListener("click", (e) => {
     if (onDownloadClick(e, ctx)) e.stopPropagation();
   });
-  anchor.after(strip);
+  if (atEnd) atEnd.append(strip);
+  else anchor.after(strip);
   return strip;
 }

@@ -602,9 +602,17 @@ Practice Lab, Future Language, Luma, Math Literacy Studio or Book Studio surface
 evaluate these first (skill `educational-interactive-engine`; rules and examples in `~/creative-lab`):
 
 - Simplest sufficient wins: HTML/SVG, then JSXGraph (exact interactive math), then Three.js (only when space is the
-  content), plus Rive for characters and state-driven math companions (`docs/rive/README.md`, `assets/rive/rive-math-engine.js`, `docs/rive/CURRICULUM_INVENTORY.md`, skill `rive-edu`).
+  content), plus Rive for characters and state-driven math companions (`docs/rive/README.md`, `assets/rive/rive-math-engine.js`, `docs/rive/CURRICULUM_INVENTORY.md`, skills `rive-education` for the decision and `rive-edu` for the pipeline).
 - Charts: reuse `access-teacher/predictive/charts.js` (SVG) or `assets/vendor/echarts-6.1.0` before adding anything.
 - Three.js: reuse `assets/vendor/three-0.160.0`; never add a second copy or a CDN tag.
 - JSXGraph: not vendored yet. Add it only with a real consumer: `node ~/creative-lab/scripts/vendor-jsxgraph.mjs assets/vendor`.
 - Math in pure tested modules; keyboard and touch paths; text readout; works without WebGL or Rive.
 - Never rewrite working pages to adopt a library. Scoring, save/resume, SCORM, auth and URL contracts stay.
+
+## Rive
+
+Animated and interactive graphics on labs and practice pages use Rive (`.riv`), not CSS keyframe art, Lottie, GIFs or
+hand-rolled canvas. Load the `rive-education` skill first; build sources in `rive/<id>/` (CLI or the Rive MCP server),
+drive them through view model inputs, mount only with `mountRiveAsset()` from `assets/rive/rive-stage.js`, keep every
+asset listed in `assets/rive/manifest.json` and `docs/rive/LEDGER.md`, and verify in a browser (390px, reduced motion,
+`?rive=off`). The page must work without Rive. Details: `docs/rive/README.md`, `RIVE_PLAN.md`.

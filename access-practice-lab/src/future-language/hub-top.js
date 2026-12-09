@@ -1,0 +1,166 @@
+// Future Language Lab: the top of the hub. Option cards only: six lab cards that filter the mission list, then the
+// Language Museum, Art Museum Tour, My Language Passport and the Language Studios card with its activities. Every card is
+// a real button or link; icons are decoration. Progress is text.
+
+import { html, icon, raw, BASE } from "../util.js";
+import { STUDIO_APP_PAGES } from "../studio-app.js";
+import { ENGINE_LABS } from "./engine-progress.js";
+import { systemMeta } from "./catalog.js";
+
+// One plain line per lab: what you do there.
+const LAB_LINES = Object.freeze({
+  worlds: ["Change a world with your words.", "Cambia un mundo con tus palabras."],
+  simulations: ["Test an idea and see what happens.", "Prueba una idea y mira qué pasa."],
+  encounters: ["Talk with a character and help them.", "Habla con un personaje y ayúdalo."],
+  voice: ["Listen, record, and say it better.", "Escucha, graba y dilo mejor."],
+  director: ["Direct the scenes of your own story.", "Dirige las escenas de tu historia."],
+  council: ["Pick a plan and convince others.", "Elige un plan y convence a otros."],
+});
+// The Language Studios app (/studios/language), grouped the way a student chooses: practice a skill, play, or read a
+// guide. Entries come from studio-app.js, the one list of the app's pages, so the card cannot drift from the site map.
+const STUDIO_HOME = STUDIO_APP_PAGES.find((page) => page.id === "studio-app");
+const STUDIO_GROUPS = Object.freeze(
+  [
+    { id: "practice", sections: ["practice"], en: "Practice a skill", es: "Practica una destreza" },
+    { id: "play", sections: ["play"], en: "Play and create", es: "Juega y crea" },
+    { id: "guides", sections: ["teach", "family"], en: "Guides", es: "Guías" },
+  ].map((group) => ({
+    ...group,
+    pages: STUDIO_APP_PAGES.filter((page) => page.label && group.sections.includes(page.section)),
+  })),
+);
+// First sentence only: the card shows one line per activity.
+const firstSentence = (text) => text.split(/(?<=\.) /)[0];
+
+/** The Language Studios card: a link to the studios home and every studio inside it as its own direct link. */
+export function studiosCardHTML(I) {
+  return html`<li class="fl-lab-wide">
+    <section class="fl-lab-card fl-lab--studios" aria-labelledby="flStudiosTitle">
+      <span class="fl-lab-ico" aria-hidden="true">${icon(STUDIO_HOME.icon)}</span>
+      <h3 class="fl-lab-name" id="flStudiosTitle">
+        <a class="fl-studios-home" href="${STUDIO_HOME.path}">${I.T(STUDIO_HOME.title[0], STUDIO_HOME.title[1])} <span aria-hidden="true">→</span></a>
+      </h3>
+      <p class="fl-lab-line">${I.T(
+        "Speaking, writing, words, reading, games and stories for grades 3–8. Pick an activity to start it.",
+        "Hablar, escribir, palabras, lectura, juegos y cuentos para los grados 3–8. Elige una actividad para empezar.",
+      )}</p>
+      <div class="fl-studios-groups">
+        ${STUDIO_GROUPS.map(
+          (group) => html`<div class="fl-studios-group">
+            <h4 id="flStudios-${group.id}">${I.T(group.en, group.es)}</h4>
+            <ul role="list" aria-labelledby="flStudios-${group.id}">
+              ${group.pages.map(
+                (page) => html`<li>
+                  <a class="fl-studio-link" href="${page.path}">
+                    <span class="fl-studio-name">${I.T(page.label[0], page.label[1])}</span>
+                    <span class="fl-studio-line">${I.T(firstSentence(page.text[0]), firstSentence(page.text[1]))}</span>
+                  </a>
+                </li>`,
+              )}
+            </ul>
+          </div>`,
+        )}
+      </div>
+    </section>
+  </li>`;
+}
+
+const LAB_COLOR = Object.freeze(Object.fromEntries(ENGINE_LABS.map((l) => [l.id, l.color])));
+
+// A tiny scene per lab, decorative. Moving parts carry .fl-amb and only run while the card is hovered or focused.
+const VIGNETTES = Object.freeze({
+  worlds: `<rect width="96" height="48" rx="10" fill="#e3f2ee"/><path d="M0 40 q24 -12 48 -4 t48 -2 v14 h-96 z" fill="#2fa36c"/>
+    <path d="M30 36 v-12" stroke="#15324a" stroke-width="2"/><circle cx="30" cy="20" r="7" fill="#2a7f56"/>
+    <g class="fl-amb fl-ca-drift"><ellipse cx="62" cy="12" rx="10" ry="4.5" fill="#fffcf5"/><ellipse cx="70" cy="9" rx="7" ry="4.5" fill="#fffcf5"/></g>`,
+  simulations: `<rect width="96" height="48" rx="10" fill="#e3f2ee"/><path d="M58 44 l2 -30 l2 30 z" fill="#fffcf5" stroke="#15324a" stroke-width="1.5"/>
+    <g transform="translate(60 14)"><g class="fl-amb fl-ca-turn"><path d="M0 0 l2 -12 h-4 z M0 0 l-11 6 l2 3 z M0 0 l10 7 l-2 3 z" fill="#0d7a74"/><circle r="2.5" fill="#f0b443"/></g></g>
+    <path d="M14 42 h22 l-4 -16 h-14 z" fill="#1fa6a2" stroke="#15324a" stroke-width="1.5"/><path d="M20 26 v-8 h10 v8" fill="none" stroke="#15324a" stroke-width="1.5"/>`,
+  encounters: `<rect width="96" height="48" rx="10" fill="#fdf6e0"/>
+    <g class="fl-amb fl-ca-bob"><rect x="10" y="8" width="38" height="18" rx="8" fill="#fffcf5" stroke="#0d7a74" stroke-width="2"/><path d="M18 26 l-4 7 l10 -7" fill="#fffcf5" stroke="#0d7a74" stroke-width="2"/></g>
+    <rect x="46" y="22" width="40" height="18" rx="8" fill="#f0b443" stroke="#15324a" stroke-width="1.5"/>`,
+  voice: `<rect width="96" height="48" rx="10" fill="#fbe3da"/><rect x="42" y="8" width="12" height="22" rx="6" fill="#c85a38"/><path d="M36 24 a12 12 0 0 0 24 0 M48 36 v6" stroke="#15324a" stroke-width="2" fill="none"/>
+    <g class="fl-amb fl-ca-twinkle" fill="#0d7a74"><rect x="14" y="18" width="4" height="12" rx="2"/><rect x="22" y="12" width="4" height="24" rx="2"/><rect x="70" y="14" width="4" height="20" rx="2"/><rect x="78" y="19" width="4" height="10" rx="2"/></g>`,
+  director: `<rect width="96" height="48" rx="10" fill="#e3f2ee"/>
+    ${[10, 38, 66].map((x, i) => `<rect x="${x}" y="12" width="22" height="24" rx="3" fill="#fffcf5" stroke="#15324a" stroke-width="1.5"/><circle cx="${x + 8}" cy="20" r="3" fill="${["#f0b443", "#0d7a74", "#c85a38"][i]}"/>`).join("")}
+    <g class="fl-amb fl-ca-twinkle"><path d="M84 8 l2 4 l4 1 l-4 2 l-1 4 l-2 -3 l-4 0 l3 -3 z" fill="#f0b443"/></g>`,
+  council: `<rect width="96" height="48" rx="10" fill="#e3f2ee"/><path d="M48 10 v28" stroke="#15324a" stroke-width="2.5"/><path d="M36 42 h24" stroke="#15324a" stroke-width="3"/>
+    <g class="fl-amb fl-ca-bob"><path d="M24 14 h48" stroke="#15324a" stroke-width="2.5"/><path d="M24 14 l-8 14 h16 z" fill="#0d7a74"/><path d="M72 14 l-8 14 h16 z" fill="#f0b443"/></g>`,
+});
+
+/** A circular progress ring (finished / total) drawn around the lab icon. Decorative: the count is text. */
+function ringSVG(p, color) {
+  const r = 28;
+  const c = 2 * Math.PI * r;
+  const frac = p.total ? Math.max(0, Math.min(1, p.done / p.total)) : 0;
+  return `<svg class="fl-ring" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    <circle cx="32" cy="32" r="${r}" fill="none" stroke="#e3e8ec" stroke-width="5"/>
+    <circle cx="32" cy="32" r="${r}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(c * frac).toFixed(1)} ${c.toFixed(1)}" ${frac ? "" : 'opacity="0"'}/>
+  </svg>`;
+}
+
+/**
+ * Option cards. `progress` comes from labProgress(); `focus` is the chosen lab id or "all"; `picker` is the grade-band
+ * query value the Museum link carries. Six lab cards filter the missions below (a toggle: aria-pressed + a "Showing"
+ * tag, not colour alone); the Museum card links out and the Passport card opens the passport tab.
+ */
+export function labCardsHTML(I, progress, focus, picker) {
+  const summary =
+    progress.doneTotal === 0
+      ? I.T("Pick a lab to see its missions.", "Elige un laboratorio para ver sus misiones.")
+      : I.T(
+          `${progress.labsLit} of 6 labs lit · ${progress.doneTotal} of ${progress.missionTotal} missions finished. Pick a lab to see its missions.`,
+          `${progress.labsLit} de 6 laboratorios encendidos · ${progress.doneTotal} de ${progress.missionTotal} misiones terminadas. Elige un laboratorio para ver sus misiones.`,
+        );
+  return html`<section class="fl-labs" aria-labelledby="flLabsTitle">
+    <header class="fl-labs-head">
+      <h2 id="flLabsTitle">${I.T("Choose what to do", "Elige qué hacer")}</h2>
+      <p class="fl-engine-summary">${summary}</p>
+      ${
+        focus !== "all"
+          ? html`<button type="button" class="fl-secondary-btn fl-labs-all" data-fl-filter="all">${I.T("Show all missions", "Ver todas las misiones")}</button>`
+          : ""
+      }
+    </header>
+    <ul class="fl-lab-grid" role="list">
+      ${progress.systems.map((p) => {
+        const sys = systemMeta(p.id);
+        const on = focus === p.id;
+        const line = LAB_LINES[p.id];
+        return html`<li>
+          <button type="button" class="fl-lab-card fl-lab--${p.id}${on ? " is-on" : ""}" style="--lab:${LAB_COLOR[p.id]}" aria-pressed="${on ? "true" : "false"}" data-fl-filter="${on ? "all" : p.id}">
+            <span class="fl-lab-top" aria-hidden="true">
+              <span class="fl-lab-ring">${raw(ringSVG(p, LAB_COLOR[p.id]))}<span class="fl-lab-ico">${icon(sys.icon)}</span></span>
+              <svg class="fl-lab-vignette" viewBox="0 0 96 48" aria-hidden="true" focusable="false">${raw(VIGNETTES[p.id] || "")}</svg>
+            </span>
+            <span class="fl-lab-name">${I.T(sys.en, sys.es)}</span>
+            <span class="fl-lab-line">${I.T(line[0], line[1])}</span>
+            <span class="fl-lab-count">${I.T(`${p.done} of ${p.total} finished`, `${p.done} de ${p.total} terminadas`)}</span>
+            ${on ? html`<span class="fl-lab-on">✓ ${I.T("Showing", "Mostrando")}</span>` : ""}
+          </button>
+        </li>`;
+      })}
+      <li>
+        <a class="fl-lab-card fl-lab--museum" href="${BASE}/museum?grades=${picker}">
+          <span class="fl-lab-ico" aria-hidden="true">${icon("worlds")}</span>
+          <span class="fl-lab-name">${I.T("Language Museum", "Museo del Lenguaje")}</span>
+          <span class="fl-lab-line">${I.T("Walk through four short rooms.", "Recorre cuatro salas breves.")}</span>
+        </a>
+      </li>
+      <li>
+        <a class="fl-lab-card fl-lab--art" href="${BASE}/art-museum?grades=${picker}">
+          <span class="fl-lab-ico" aria-hidden="true">${icon("worlds")}</span>
+          <span class="fl-lab-name">${I.T("Art Museum Tour", "Recorrido por el museo de arte")}</span>
+          <span class="fl-lab-line">${I.T("Look at original art. Describe it and tell its story.", "Mira arte original. Descríbelo y cuenta su historia.")}</span>
+        </a>
+      </li>
+      <li>
+        <button type="button" class="fl-lab-card fl-lab--passport" data-fl-tab="passport">
+          <span class="fl-lab-ico" aria-hidden="true">${icon("growth")}</span>
+          <span class="fl-lab-name">${I.T("My Language Passport", "Mi Pasaporte")}</span>
+          <span class="fl-lab-line">${I.T("See the missions you finished.", "Mira las misiones terminadas.")}</span>
+        </button>
+      </li>
+      ${studiosCardHTML(I)}
+    </ul>
+  </section>`;
+}

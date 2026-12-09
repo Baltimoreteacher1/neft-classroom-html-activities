@@ -5,8 +5,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { hasRealVocabImage, resolveVocabImage } from "@eduwonderlab/engine/core/vocab-images.js";
-import { verifyHandoff, verifySolve } from "../../assets/math-studio/core.mjs";
 import { controls, evaluate } from "../../curriculum/learning-labs/shared/math.mjs";
+import { questionModel } from "../../curriculum/learning-labs/shared/practice-model.mjs";
 import { blueprints } from "../../tools/learning-labs/blueprints.mjs";
 import { loadLessonConfig, REPO_ROOT } from "../../tools/lib/curriculum-source.mjs";
 import { studioUrls } from "../generate-lesson-paths.mjs";
@@ -110,27 +110,6 @@ function eaItem(it, id) {
   });
 }
 
-/** "Juice (cups): 3" lines -> the model's values in control order, or null when they do not line up. */
-function paramValues(model, parameters) {
-  const fields = controls(model);
-  const values = [...model.values];
-  if (!Array.isArray(parameters)) return null;
-  const given = new Set();
-  for (const line of parameters) {
-    const m = /^(.*):\s*(-?\d+(?:\.\d+)?)\s*$/.exec(line);
-    if (!m) return null;
-    const i = fields.findIndex((f) => f.label === m[1].trim());
-    // A line naming no control (the polygon's "Apothem") is information the model computes itself.
-    if (i < 0 || fields[i].label === "Unused") continue;
-    values[i] = Number(m[2]);
-    given.add(i);
-  }
-  const missing = fields
-    .map((_, i) => i)
-    .filter((i) => fields[i].label !== "Unused" && !given.has(i));
-  return { values, missing };
-}
-
 /** A lab "repair" item ("Label: work" steps and the wrong step's index) in the error-analysis shape. */
 function repairItem(it) {
   if (
@@ -157,19 +136,8 @@ function repairItem(it) {
 /** A lab numeric item, with a model hand-off when (and only when) its settings verify. */
 function numItem(it, model, stats) {
   if (it.type !== "number" || !Number.isFinite(it.answer)) return null;
-  let values = null;
-  if (it.parameters) {
-    const p = paramValues(model, it.parameters);
-    // Settings -> readout, or settings -> the one missing quantity (solve for x, find the boundary).
-    const ok =
-      p &&
-      (p.missing.length === 0
-        ? verifyHandoff(model, p.values, it.answer, it.tolerance)
-        : p.missing.length === 1 &&
-          verifySolve(model, p.values, p.missing[0], it.answer, it.prompt));
-    values = ok ? p.values : null;
-    stats[values ? "verified" : "refused"]++;
-  }
+  const matched = questionModel(model, it);
+  if (it.parameters) stats[matched ? "verified" : "refused"]++;
   return clean({
     id: `lab-${it.id}`,
     kind: "num",
@@ -181,7 +149,7 @@ function numItem(it, model, stats) {
     hints: it.hints,
     explanation: it.explanation,
     mistakes: it.mistakes,
-    model: values ? { values } : undefined,
+    model: matched,
   });
 }
 

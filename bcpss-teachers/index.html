@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="/bcpss-teachers/vocab-reader.css" />
     <link rel="stylesheet" href="/bcpss-teachers/family-tips.css" />
     <link rel="stylesheet" href="/bcpss-teachers/atlas-edition.css" />
+    <link rel="stylesheet" href="/bcpss-teachers/studio-cards.css" />
     <link rel="stylesheet" href="/bcpss-teachers/unit-nav.css" />
     <!-- nsr-injected:begin (multi-day save/resume — tools/inject-save-resume.js) -->
   <link rel="stylesheet" href="/shared/save-resume/save-resume-styles.css?v=20260714-v2">
@@ -92,6 +93,13 @@
             </a>
             <a class="bh-btn bh-btn-ghost bh-btn-sm" href="/bcpss-teachers/writing-lab/" id="writingLabLink">
               <span>Writing Lab</span>
+            </a>
+            <a class="bh-btn bh-btn-ghost bh-btn-sm" href="/bcpss-teachers/wida/" id="widaPracticeLink" data-wida-link>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+                <path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z" />
+              </svg>
+              <span>WIDA Practice</span>
             </a>
             <a class="bh-btn bh-btn-ghost bh-btn-sm" href="/family/bcpss" id="familyGuidesLink">
               <span>Family Guides</span>
@@ -165,6 +173,7 @@
           <a class="bh-btn bh-btn-secondary bh-btn-sm" id="customizeActivityLink" href="/access-practice-lab/activity-studio/customize">
             Create from this unit
           </a>
+          <a class="bh-btn bh-btn-primary bh-btn-sm" id="widaUnitLink" href="/bcpss-teachers/wida/" data-wida-link>WIDA practice for this unit</a>
         </div>
       </section>
 
@@ -241,6 +250,18 @@
             </select>
           </div>
         </section>
+
+        <!-- WIDA Practice card: the student-facing four-domain practice for the chosen class -->
+        <a id="widaClassCard" class="bh-wida-card" href="/bcpss-teachers/wida/" data-wida-link>
+          <span class="bh-wida-card-domains" aria-hidden="true">
+            <span class="is-l">L</span><span class="is-s">S</span><span class="is-r">R</span><span class="is-w">W</span>
+          </span>
+          <span class="bh-wida-card-copy">
+            <strong id="widaClassCardTitle">WIDA Practice in every class</strong>
+            <span id="widaClassCardSub">Listening, speaking, reading and writing activities for every unit, at three support levels.</span>
+          </span>
+          <span class="bh-wida-card-go">Open <span aria-hidden="true">→</span></span>
+        </a>
 
         <!-- Unit Selector Strip -->
         <section class="bh-units-section" aria-labelledby="unitsHeading">

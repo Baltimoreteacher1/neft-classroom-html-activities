@@ -1074,14 +1074,11 @@ const pok = (c, m) => {
     steps().length >= 3 && steps().filter((li) => !li.hidden).length === 1,
     "only the first step is open",
   );
-  pok(
-    card.querySelector(".example-answer").hidden && card.querySelector(".example-why").hidden,
-    "and the answer waits",
-  );
+  pok(card.querySelector(".example-solution").hidden, "and the answer waits");
   while (card.querySelector("[data-example-next]"))
     click(card.querySelector("[data-example-next]"));
   pok(
-    steps().every((li) => !li.hidden) && !card.querySelector(".example-answer").hidden,
+    steps().every((li) => !li.hidden) && !card.querySelector(".example-solution").hidden,
     "the last step opens the answer",
   );
   click(card.querySelector("[data-example-try]"));
@@ -1093,11 +1090,19 @@ const pok = (c, m) => {
   const at2 = findAny(plain, (it) => !!it.gen && (it.h || []).length >= 3);
   const st2 = go(plain, at2.tab, at2.i);
   plain.w.StudioWorked.open(st2);
+  const plainCard = st2.querySelector(".example-card");
   pok(
-    !st2.querySelector("[data-example-next]") &&
-      $$(st2, "ol.example-steps li[hidden]").length === 0,
-    "without ?path=check the example is unchanged",
+    $$(plainCard, "ol.example-steps li").filter((li) => !li.hidden).length === 1,
+    "the default example also starts with one step",
   );
+  while (plainCard.querySelector("ol.example-steps li[hidden]"))
+    click(plainCard.querySelector("[data-example-next]"));
+  pok(
+    plainCard.querySelector(".example-solution").hidden,
+    "the student chooses when to see the answer",
+  );
+  click(plainCard.querySelector("[data-example-next]"));
+  pok(!plainCard.querySelector(".example-solution").hidden, "the explanation opens on request");
   noErrors(pg, "check path");
 }
 

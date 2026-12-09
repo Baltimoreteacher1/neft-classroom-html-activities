@@ -32,25 +32,34 @@
   document.documentElement.setAttribute("data-practice-work-mounted", "true");
 
   const STORAGE_KEY = `ewl_practice_${lessonId || "anon"}`;
-  let store = { answers: {}, choices: {}, ratings: {}, cloze: {}, canvas: null };
+  let store = { answers: {}, choices: {}, ratings: {}, cloze: {}, sort: {}, canvas: null };
 
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) store = { ...store, ...JSON.parse(raw) };
-  } catch (_e) {
-    // localStorage not accessible
+  function getSaveStatus() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) store = { ...store, ...JSON.parse(raw) };
+      const probe = STORAGE_KEY + "_check";
+      localStorage.setItem(probe, "1");
+      localStorage.removeItem(probe);
+      return raw ? "Saved work restored" : "Work saves on this device";
+    } catch (_e) {
+      return "Saving is off on this device";
+    }
   }
+  const initialSaveStatus = getSaveStatus();
 
   function saveStore() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-      updateStatus("✓ Saved");
-    } catch (_e) {}
+      updateStatus("Saved on this device");
+    } catch (_e) {
+      updateStatus("Could not save on this device");
+    }
   }
 
   function updateStatus(text) {
     const el = document.getElementById("sp-save-indicator");
-    if (el) el.textContent = text;
+    if (el && el.textContent !== text) el.textContent = text;
   }
 
   function handleReset() {
@@ -67,9 +76,9 @@
     const existing = document.querySelector(".sp-work-toolbar");
     if (existing) {
       const scratchBtn = existing.querySelector("#sp-scratchpad-btn");
-      if (scratchBtn) scratchBtn.onclick = toggleScratchpad;
+      if (scratchBtn) configureScratchpadButton(scratchBtn);
       const toolsBtn = existing.querySelector("#sp-tools-btn");
-      if (toolsBtn) toolsBtn.onclick = toggleMathTools;
+      if (toolsBtn) configureReferenceButton(toolsBtn);
       const resetBtn = existing.querySelector("#sp-reset-btn");
       if (resetBtn) resetBtn.onclick = handleReset;
       return;
@@ -103,17 +112,14 @@
     scratchBtn.className = "sp-tool-btn";
     scratchBtn.id = "sp-scratchpad-btn";
     scratchBtn.innerHTML = "✏️ Scratchpad";
-    scratchBtn.title = "Open drawing canvas for math scratch work";
-    scratchBtn.addEventListener("click", toggleScratchpad);
+    configureScratchpadButton(scratchBtn);
 
     // Math Reference Tools button
     const toolsBtn = document.createElement("button");
     toolsBtn.type = "button";
     toolsBtn.className = "sp-tool-btn";
     toolsBtn.id = "sp-tools-btn";
-    toolsBtn.innerHTML = "📐 Math Tools";
-    toolsBtn.title = "Multiplication table and fraction references";
-    toolsBtn.addEventListener("click", toggleMathTools);
+    configureReferenceButton(toolsBtn);
 
     // Reset button
     const resetBtn = document.createElement("button");
@@ -130,65 +136,77 @@
   }
 
   /* ---- 2. Audio Read-Aloud (Text-to-Speech) ---- */
+  function promptText(el) {
+    const source = el.cloneNode(true);
+    source.querySelectorAll("button, .sp-tag").forEach((node) => node.remove());
+    return source.textContent.trim();
+  }
+
+  let speaking = null;
   function speakText(text, btn) {
     if (!("speechSynthesis" in window)) return;
-    if (window.speechSynthesis.speaking) {
-      window.speechSynthesis.cancel();
-      document.querySelectorAll(".sp-tts-btn").forEach((b) => b.classList.remove("is-speaking"));
-      if (btn.classList.contains("is-speaking")) return;
-    }
+    const previous = speaking;
+    window.speechSynthesis.cancel();
+    previous?.setAttribute("aria-pressed", "false");
+    previous?.classList.remove("is-speaking");
+    speaking = null;
+    if (previous === btn) return;
     const clean = text.replace(/___+/g, "blank").trim();
     if (!clean) return;
 
     const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = "en-US";
     utter.rate = 0.92;
-    utter.pitch = 1.0;
-    utter.onstart = () => btn.classList.add("is-speaking");
-    utter.onend = () => btn.classList.remove("is-speaking");
-    utter.onerror = () => btn.classList.remove("is-speaking");
-
+    const finished = () => {
+      if (speaking !== btn) return;
+      btn.setAttribute("aria-pressed", "false");
+      btn.classList.remove("is-speaking");
+      speaking = null;
+    };
+    utter.onend = finished;
+    utter.onerror = finished;
+    speaking = btn;
+    btn.setAttribute("aria-pressed", "true");
+    btn.classList.add("is-speaking");
     window.speechSynthesis.speak(utter);
   }
 
-  function createTtsButton(textToRead) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "sp-tts-btn";
-    btn.setAttribute("aria-label", "Read aloud");
-    btn.innerHTML = "🔊 Listen";
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      speakText(textToRead, btn);
-    });
-    return btn;
+  function configureReadButton(btn, text, label) {
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("aria-pressed", "false");
+    btn.hidden = !("speechSynthesis" in window);
+    btn.onclick = () => speakText(text, btn);
   }
 
   /* ---- 3. Interactive Multiple Choice Options ---- */
   function setupMultipleChoice() {
-    const optLists = document.querySelectorAll(".sp-opts");
-    optLists.forEach((list, listIndex) => {
+    document.querySelectorAll(".sp-opts").forEach((list, listIndex) => {
+      const task = list.closest(".sp-task");
+      const number = task?.querySelector(".sp-num")?.textContent.trim() || listIndex + 1;
+      list.setAttribute("role", "radiogroup");
+      list.setAttribute("aria-label", `Answer to problem ${number}`);
+
       const opts = list.querySelectorAll(".sp-opt");
-      const savedChoice = store.choices[listIndex];
-
       opts.forEach((opt, optIndex) => {
-        opt.setAttribute("tabindex", "0");
-        if (savedChoice === optIndex) opt.classList.add("is-selected");
+        opt.removeAttribute("tabindex");
+        opt.setAttribute("role", "presentation");
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.className = "sp-choice-input";
+        input.name = `sp-choice-${listIndex}`;
+        input.value = String(optIndex);
+        input.checked = store.choices[listIndex] === optIndex;
+        label.className = "sp-choice-label";
+        label.append(input, ...opt.childNodes);
+        opt.append(label);
+        opt.classList.toggle("is-selected", input.checked);
 
-        const selectOpt = () => {
-          opts.forEach((o) => {
-            o.classList.remove("is-selected");
-          });
-          opt.classList.add("is-selected");
+        input.addEventListener("change", () => {
+          if (!input.checked) return;
+          opts.forEach((option) => option.classList.toggle("is-selected", option === opt));
           store.choices[listIndex] = optIndex;
           saveStore();
-        };
-
-        opt.addEventListener("click", selectOpt);
-        opt.addEventListener("keydown", (e) => {
-          if (e.key === " " || e.key === "Enter") {
-            e.preventDefault();
-            selectOpt();
-          }
         });
       });
     });
@@ -215,6 +233,11 @@
         lines.parentNode.insertBefore(wrap, lines);
       }
 
+      const number = lines.closest(".sp-task")?.querySelector(".sp-num")?.textContent.trim();
+      textarea.setAttribute(
+        "aria-label",
+        number ? `Explain your thinking for problem ${number}` : "One question to ask your group",
+      );
       textarea.value = store.answers[index] || "";
       textarea.addEventListener("input", () => {
         store.answers[index] = textarea.value;
@@ -240,6 +263,11 @@
         box.appendChild(wrap);
       }
 
+      const number = box.closest(".sp-task")?.querySelector(".sp-num")?.textContent.trim();
+      textarea.setAttribute(
+        "aria-label",
+        number ? `Show your work for problem ${number}` : "Show your work",
+      );
       textarea.value = store.answers[boxKey] || "";
       textarea.addEventListener("input", () => {
         store.answers[boxKey] = textarea.value;
@@ -248,36 +276,80 @@
     });
   }
 
-  /* ---- 5. Interactive Cloze Blanks & Word Bank ---- */
-  function setupClozeAndWordBank() {
-    const blanks = document.querySelectorAll(".sp-cloze-blank");
-    blanks.forEach((blank, index) => {
-      const input = document.createElement("input");
-      input.type = "text";
-      input.className = "sp-cloze-input";
-      input.placeholder = "blank";
-      input.value = store.cloze[index] || "";
-      input.addEventListener("input", () => {
-        store.cloze[index] = input.value;
-        saveStore();
-      });
-      blank.replaceWith(input);
+  /* ---- 5. Type missing words and sort using the sheet’s own categories ---- */
+  function setupCloze() {
+    let index = 0;
+    document.querySelectorAll(".sp-cloze > li").forEach((row) => {
+      const sentence = row.textContent.trim();
+      // A phrase like "unit rate" can span the printed "__ __" blanks.
+      const blanks = /_{3,}(?:[ \t]+_{3,})*/g;
+      const fragment = document.createDocumentFragment();
+      let last = 0;
+      for (const match of sentence.matchAll(blanks)) {
+        const key = index++;
+        const input = document.createElement("input");
+        const print = document.createElement("span");
+        input.type = "text";
+        input.className = "sp-cloze-input";
+        input.setAttribute("aria-label", `Blank ${key + 1}. ${sentence.replace(blanks, "blank")}`);
+        input.value = store.cloze[key] || "";
+        print.className = "sp-cloze-print";
+        const fill = () => {
+          print.textContent = input.value || match[0];
+        };
+        fill();
+        input.addEventListener("input", () => {
+          store.cloze[key] = input.value;
+          fill();
+          saveStore();
+        });
+        fragment.append(sentence.slice(last, match.index), input, print);
+        last = match.index + match[0].length;
+      }
+      if (!last) return;
+      fragment.append(sentence.slice(last));
+      row.replaceChildren(fragment);
     });
+  }
 
-    // Clicking a word bank chip fills the first empty cloze input
-    const chips = document.querySelectorAll(".sp-bank-chips li");
-    chips.forEach((chip) => {
-      chip.title = "Click to place into next empty blank";
-      chip.addEventListener("click", () => {
-        const text = chip.textContent.trim();
-        const inputs = Array.from(document.querySelectorAll(".sp-cloze-input"));
-        const empty = inputs.find((i) => !i.value.trim()) || inputs[0];
-        if (empty) {
-          empty.value = text;
-          empty.dispatchEvent(new Event("input"));
-          empty.focus();
-        }
+  function setupSorting() {
+    document.querySelectorAll(".sp-sort").forEach((list) => {
+      const legend = list.previousElementSibling;
+      if (!legend?.classList.contains("sp-bankwords")) return;
+      const categories = Array.from(legend.querySelectorAll(".sp-word"), (chip) => ({
+        letter: chip.querySelector("b")?.textContent.trim(),
+        title: chip.textContent.trim(),
+      })).filter(({ letter }) => letter);
+      if (categories.length < 2) return;
+
+      const note = legend.previousElementSibling;
+      const heading = note?.previousElementSibling;
+      if (heading?.classList.contains("sp-sec-h") && note.classList.contains("sp-sec-note")) {
+        const screenHeading = document.createElement("h2");
+        screenHeading.className = "sp-sec-h sp-sort-heading";
+        screenHeading.textContent = "Sort it again";
+        heading.before(screenHeading);
+        heading.classList.add("sp-sort-print-directions");
+        note.classList.add("sp-sort-print-directions");
+      }
+      list.querySelectorAll("li").forEach((row, index) => {
+        const blank = row.querySelector(".sp-blank");
+        if (!blank) return;
+        const select = document.createElement("select");
+        select.className = "sp-sort-select";
+        select.setAttribute("aria-label", `Choose a group for: ${row.textContent.trim()}`);
+        select.add(new Option("Choose a group", ""));
+        for (const { letter, title } of categories) select.add(new Option(title, letter));
+        select.value = store.sort[index] || "";
+        blank.textContent = select.value;
+        row.append(select);
+        select.addEventListener("change", () => {
+          store.sort[index] = select.value;
+          blank.textContent = select.value;
+          saveStore();
+        });
       });
+      list.classList.add("sp-sort-enhanced");
     });
   }
 
@@ -286,6 +358,7 @@
     const table = document.querySelector(".sp-check table");
     if (!table) return;
 
+    const columns = Array.from(table.querySelectorAll("thead th")).slice(1);
     const rows = table.querySelectorAll("tbody tr");
     rows.forEach((row, rowIndex) => {
       const cells = Array.from(row.querySelectorAll("td")).slice(1); // Not yet, Getting there, Got it
@@ -296,15 +369,20 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "sp-rating-check-btn";
-        btn.setAttribute("aria-label", `Rate ${ratingVal} of 3`);
+        const skill = row.cells[0].textContent.trim();
+        btn.setAttribute(
+          "aria-label",
+          `${columns[cellIndex]?.textContent.trim() || ratingVal}: ${skill}`,
+        );
+        btn.setAttribute("aria-pressed", String(savedRating === ratingVal));
         btn.textContent = "✓";
         if (savedRating === ratingVal) btn.classList.add("is-checked");
 
         const selectRating = () => {
-          row
-            .querySelectorAll(".sp-rating-check-btn")
-            .forEach((b) => b.classList.remove("is-checked"));
-          btn.classList.add("is-checked");
+          row.querySelectorAll(".sp-rating-check-btn").forEach((b) => {
+            b.classList.toggle("is-checked", b === btn);
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
           store.ratings[rowIndex] = ratingVal;
           saveStore();
           updateSelfCheckSummary();
@@ -323,6 +401,7 @@
     const summary = document.createElement("div");
     summary.id = "sp-self-check-summary";
     summary.className = "sp-check-summary";
+    summary.setAttribute("role", "status");
     table.parentNode.appendChild(summary);
     updateSelfCheckSummary();
   }
@@ -338,259 +417,283 @@
     const gotIt = ratings.filter((r) => r === 3).length;
     const total = document.querySelectorAll(".sp-check table tbody tr").length || 3;
     if (gotIt === total) {
-      summary.textContent = `🌟 Full confidence (${gotIt}/${total} Got it) — You are ready for the challenge extension!`;
+      summary.textContent = `You chose “Got it” for all ${total} skills. Try the challenge when you’re ready.`;
     } else {
-      summary.textContent = `📋 Progress noted: ${gotIt}/${total} fully mastered. Discuss the remaining items in your next small group.`;
+      summary.textContent = `You chose “Got it” for ${gotIt} of ${total} skills. Pick one skill to talk about in your next small group.`;
     }
   }
 
-  /* ---- 7. Audio Buttons on Stems & Model ---- */
+  /* ---- 7. Read the problem or the worked example aloud ---- */
   function setupTtsButtons() {
-    // Stems
-    document.querySelectorAll(".sp-stem").forEach((stem) => {
-      let btn = stem.querySelector(".sp-tts-btn");
-      if (!btn) {
-        btn = createTtsButton(stem.textContent);
-        stem.appendChild(btn);
-      } else {
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          speakText(stem.textContent, btn);
-        };
-      }
-    });
-
-    // Model Header
-    const modelH = document.querySelector(".sp-model-h");
-    if (modelH) {
-      let btn = modelH.querySelector(".sp-tts-btn");
-      const stepsText = Array.from(document.querySelectorAll(".sp-model-steps li"))
-        .map((li, i) => `Step ${i + 1}: ${li.textContent}`)
-        .join(". ");
-      const textToRead = `${modelH.textContent}. ${stepsText}`;
-      if (!btn) {
-        btn = createTtsButton(textToRead);
-        modelH.appendChild(btn);
-      } else {
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          speakText(textToRead, btn);
-        };
-      }
-    }
-  }
-
-  /* ---- 8. Scaffolded Hint Ladder (`💡 Hint`) ---- */
-  function setupHintLadders() {
-    const tasks = document.querySelectorAll(".sp-task");
-    tasks.forEach((task) => {
+    document.querySelectorAll(".sp-task").forEach((task) => {
       const stem = task.querySelector(".sp-stem");
       if (!stem) return;
+      const btn = stem.querySelector(".sp-tts-btn") || document.createElement("button");
+      btn.type = "button";
+      btn.className = "sp-tts-btn";
+      btn.textContent = "Listen";
+      const options = Array.from(task.querySelectorAll(".sp-opt"), (option) => {
+        const letter = option.querySelector(".sp-bub")?.textContent.trim() || "";
+        const copy = option.cloneNode(true);
+        copy.querySelector(".sp-bub")?.remove();
+        return `Choice ${letter}. ${copy.textContent.trim()}`;
+      });
+      const number = task.querySelector(".sp-num")?.textContent.trim();
+      configureReadButton(
+        btn,
+        [promptText(stem), ...options].join(". "),
+        `Listen to problem ${number}`,
+      );
+      stem.append(btn);
+    });
 
-      let hintBtn = stem.querySelector(".sp-hint-btn");
-      let ladder = task.querySelector(".sp-hint-ladder");
+    const heading = document.querySelector(".sp-model-h");
+    if (!heading) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sp-tts-btn";
+    btn.textContent = "Listen";
+    const steps = Array.from(document.querySelectorAll(".sp-model-steps li"), (li, i) => {
+      return `Step ${i + 1}. ${li.textContent}`;
+    });
+    configureReadButton(
+      btn,
+      [promptText(heading), ...steps].join(". "),
+      "Listen to the worked example",
+    );
+    heading.append(btn);
+  }
 
-      if (!ladder) {
-        const frameText = task.querySelector(".sp-frame")?.textContent || "";
-        ladder = document.createElement("div");
-        ladder.className = "sp-hint-ladder";
-        ladder.innerHTML = `
-        <div class="sp-hint-step"><span class="sp-hint-badge">Step 1 · Anchor</span><span>Look back at the Worked Model in Part 1. Does the problem match Example 1?</span></div>
-        ${frameText ? `<div class="sp-hint-step"><span class="sp-hint-badge">Step 2 · Sentence</span><span>Use this frame: <em>${frameText}</em></span></div>` : ""}
-        <div class="sp-hint-step"><span class="sp-hint-badge">Step 3 · Self-Check</span><span>Ask yourself: What rule decides which answer is right?</span></div>
-      `;
-        stem.parentNode.insertBefore(ladder, stem.nextSibling);
+  /* ---- 8. Offer a starting move based on the assignment's own task label ---- */
+  const startingMoves = {
+    "Same steps":
+      "Find the first move in the worked example. Write that move with the numbers in this problem.",
+    "Back to the model":
+      "Point to one part of the worked example. Explain how it helps with this question.",
+    "Quick review":
+      "Underline what you need to find on paper, or say it in your own words. Then check each option against that question.",
+    "Think it through":
+      "Try one option. Use a number, a drawing, or a rule from the problem to test it.",
+    "Find the mistake":
+      "Reread the work and find the first step that breaks a rule. Keep the correct steps and redo the one that needs fixing.",
+    "Say more": "Make a claim, then point to a detail in the problem that supports it.",
+    "Change one number":
+      "Write your original and new number side by side. Circle the steps where the change matters.",
+    "Write your own":
+      "Choose two quantities and say what each measures. Then write a question someone can answer using them.",
+    "Show what you know":
+      "Try it first. Then check your answer against every condition in the question.",
+  };
+  function setupHintLadders() {
+    document.querySelectorAll(".sp-task").forEach((task) => {
+      const stem = task.querySelector(".sp-stem");
+      if (!stem) return;
+      const number = task.querySelector(".sp-num")?.textContent.trim();
+      const tag = stem.querySelector(".sp-tag")?.textContent.trim();
+      const btn = stem.querySelector(".sp-hint-btn") || document.createElement("button");
+      const ladder = document.createElement("div");
+      ladder.id = `sp-help-${number}`;
+      ladder.className = "sp-hint-ladder";
+      const move = document.createElement("p");
+      move.textContent =
+        startingMoves[tag] ||
+        "Say what the problem asks. Choose one fact from the problem you can use to get started.";
+      ladder.append(move);
+
+      const hasModel = tag === "Same steps" || tag === "Back to the model";
+      const frame = task.querySelector(".sp-frame")?.textContent.trim();
+      if (frame) {
+        const sentence = document.createElement("p");
+        sentence.textContent = `Start your explanation with “${frame}”`;
+        ladder.append(sentence);
+      }
+      if (hasModel && document.querySelector(".sp-model-steps li")) {
+        const example = document.createElement("button");
+        configureReferenceButton(example);
+        example.className = "sp-hint-btn";
+        ladder.append(example);
       }
 
-      if (!hintBtn) {
-        hintBtn = document.createElement("button");
-        hintBtn.type = "button";
-        hintBtn.className = "sp-hint-btn";
-        hintBtn.innerHTML = "💡 Hint";
-        hintBtn.title = "View step-by-step thinking guidance";
-        stem.appendChild(hintBtn);
-      }
-
-      hintBtn.onclick = (e) => {
-        e.stopPropagation();
-        const isOpen = ladder.classList.toggle("is-open");
-        hintBtn.innerHTML = isOpen ? "💡 Close Hint" : "💡 Hint";
+      stem.after(ladder);
+      btn.type = "button";
+      btn.className = "sp-hint-btn";
+      btn.setAttribute("aria-controls", ladder.id);
+      btn.removeAttribute("title");
+      const show = (open) => {
+        ladder.classList.toggle("is-open", open);
+        btn.textContent = open ? "Hide hint" : "Hint";
+        btn.setAttribute("aria-expanded", String(open));
+        btn.setAttribute("aria-label", `${btn.textContent} for problem ${number}`);
       };
+      show(false);
+      btn.onclick = () => show(!ladder.classList.contains("is-open"));
+      stem.append(btn);
     });
   }
 
-  /* ---- 9. Digital Math Scratchpad Modal ---- */
-  let scratchpadMounted = false;
-  let canvas,
-    ctx,
-    isDrawing = false;
+  /* ---- 9. Scratchpad for a sketch or a diagram ---- */
+  function configureScratchpadButton(button) {
+    button.setAttribute("aria-haspopup", "dialog");
+    button.title = "Draw a sketch or show your work";
+    button.onclick = openScratchpad;
+  }
 
-  function setupScratchpad() {
-    if (scratchpadMounted) return;
-    scratchpadMounted = true;
-
-    const modal = document.createElement("aside");
-    modal.id = "sp-scratchpad-modal";
-    modal.className = "sp-scratchpad-modal";
-    modal.innerHTML = `
-      <div class="sp-scratchpad-header">
-        <div class="sp-scratchpad-title">✏️ Math Scratchpad &amp; Whiteboard</div>
-        <div class="sp-scratchpad-tools">
-          <button type="button" class="sp-tool-btn" id="sp-scratch-clear">Clear</button>
-          <button type="button" class="sp-tool-btn" id="sp-scratch-close">✕</button>
+  function openScratchpad() {
+    let dialog = document.getElementById("sp-scratchpad-modal");
+    if (!dialog) {
+      dialog = document.createElement("dialog");
+      dialog.id = "sp-scratchpad-modal";
+      dialog.className = "sp-scratchpad-modal";
+      dialog.setAttribute("aria-labelledby", "sp-scratch-title");
+      dialog.innerHTML = `
+        <div class="sp-scratchpad-header">
+          <h2 id="sp-scratch-title" class="sp-scratchpad-title">Scratchpad</h2>
+          <form method="dialog" class="sp-scratchpad-tools">
+            <button type="button" class="sp-tool-btn" data-scratch-clear>Clear sketch</button>
+            <button type="submit" class="sp-tool-btn">Close</button>
+          </form>
         </div>
-      </div>
-      <div class="sp-scratchpad-body">
-        <canvas class="sp-scratchpad-canvas" id="sp-scratchpad-canvas"></canvas>
-      </div>
-    `;
-    document.body.appendChild(modal);
-
-    canvas = document.getElementById("sp-scratchpad-canvas");
-    ctx = canvas.getContext("2d");
-
-    const resizeCanvas = () => {
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        canvas.width = rect.width;
-        canvas.height = rect.height;
-        ctx.strokeStyle = "#0284c7";
-        ctx.lineWidth = 2.5;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        if (store.canvas) {
-          const img = new Image();
-          img.onload = () => ctx.drawImage(img, 0, 0);
-          img.src = store.canvas;
-        }
+        <p class="sp-scratchpad-note">Draw with a finger or mouse. Use the worksheet’s answer boxes if you want to type your work.</p>
+        <div class="sp-scratchpad-body">
+          <canvas class="sp-scratchpad-canvas" width="560" height="320"></canvas>
+        </div>
+      `;
+      const canvas = dialog.querySelector("canvas");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.strokeStyle = "#0369a1";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      if (store.canvas) {
+        const saved = store.canvas;
+        const img = new Image();
+        img.onload = () => {
+          if (!drew && store.canvas === saved)
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        };
+        img.src = saved;
       }
-    };
-
-    window.addEventListener("resize", resizeCanvas);
-
-    // Pointer events for drawing
-    canvas.addEventListener("pointerdown", (e) => {
-      isDrawing = true;
-      const rect = canvas.getBoundingClientRect();
-      ctx.beginPath();
-      ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
-    });
-    canvas.addEventListener("pointermove", (e) => {
-      if (!isDrawing) return;
-      const rect = canvas.getBoundingClientRect();
-      ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
-      ctx.stroke();
-    });
-    const stopDrawing = () => {
-      if (isDrawing) {
-        isDrawing = false;
-        try {
-          store.canvas = canvas.toDataURL();
-          saveStore();
-        } catch (_e) {}
-      }
-    };
-    canvas.addEventListener("pointerup", stopDrawing);
-    canvas.addEventListener("pointerleave", stopDrawing);
-
-    document.getElementById("sp-scratch-clear").addEventListener("click", () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      store.canvas = null;
-      saveStore();
-    });
-    document.getElementById("sp-scratch-close").addEventListener("click", toggleScratchpad);
-  }
-
-  function toggleScratchpad() {
-    setupScratchpad();
-    const modal = document.getElementById("sp-scratchpad-modal");
-    if (!modal) return;
-    const isOpen = modal.classList.toggle("is-open");
-    if (isOpen && canvas) {
-      setTimeout(() => {
+      let pointer = null;
+      let drew = false;
+      const point = (event) => {
         const rect = canvas.getBoundingClientRect();
-        canvas.width = rect.width;
-        canvas.height = rect.height;
-        ctx.strokeStyle = "#0284c7";
-        ctx.lineWidth = 2.5;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        if (store.canvas) {
-          const img = new Image();
-          img.onload = () => ctx.drawImage(img, 0, 0);
-          img.src = store.canvas;
-        }
-      }, 50);
+        return [
+          ((event.clientX - rect.left) * canvas.width) / rect.width,
+          ((event.clientY - rect.top) * canvas.height) / rect.height,
+        ];
+      };
+      canvas.onpointerdown = (event) => {
+        if (pointer !== null || event.button !== 0) return;
+        pointer = event.pointerId;
+        drew = true;
+        canvas.setPointerCapture(pointer);
+        ctx.beginPath();
+        ctx.moveTo(...point(event));
+      };
+      canvas.onpointermove = (event) => {
+        if (event.pointerId !== pointer) return;
+        ctx.lineTo(...point(event));
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(...point(event));
+      };
+      const stop = () => {
+        if (pointer === null) return;
+        pointer = null;
+        store.canvas = canvas.toDataURL();
+        saveStore();
+      };
+      canvas.onlostpointercapture = stop;
+      dialog.addEventListener("close", stop);
+      dialog.querySelector("[data-scratch-clear]").onclick = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        store.canvas = null;
+        saveStore();
+      };
+      document.body.append(dialog);
     }
+    if (!dialog.open) dialog.showModal();
   }
 
-  /* ---- 10. Math Reference Tools Modal ---- */
-  function setupMathTools() {
-    const backdrop = document.createElement("div");
-    backdrop.id = "sp-modal-backdrop";
-    backdrop.className = "sp-modal-backdrop";
-    backdrop.addEventListener("click", toggleMathTools);
+  /* ---- 10. Revisit this worksheet's example, one step at a time ---- */
+  function configureReferenceButton(button) {
+    button.type = "button";
+    button.textContent = "Review example";
+    button.title = "Read the lesson’s worked example one step at a time";
+    button.setAttribute("aria-haspopup", "dialog");
+    button.hidden = !document.querySelector(".sp-model-steps li");
+    button.onclick = openWorkedExample;
+  }
 
-    const modal = document.createElement("dialog");
-    modal.id = "sp-reference-modal";
-    modal.className = "sp-reference-modal";
-    modal.innerHTML = `
-      <div class="sp-scratchpad-header">
-        <div class="sp-scratchpad-title">📐 Quick Math References</div>
-        <button type="button" class="sp-tool-btn" id="sp-tools-close">✕</button>
-      </div>
-      <div class="sp-reference-body">
-        <h3 style="margin:0 0 8px;color:#0f172a;">Multiplication Fact Grid (1–12)</h3>
-        <div style="overflow-x:auto;">
-          <table style="border-collapse:collapse;width:100%;font-size:11.5px;text-align:center;">
-            <thead>
-              <tr style="background:#e2e8f0;font-weight:700;">
-                <th style="border:1px solid #cbd5e1;padding:4px;">×</th>
-                ${Array.from({ length: 12 }, (_, i) => `<th style="border:1px solid #cbd5e1;padding:4px;">${i + 1}</th>`).join("")}
-              </tr>
-            </thead>
-            <tbody>
-              ${Array.from(
-                { length: 12 },
-                (_, r) => `
-                <tr>
-                  <th style="background:#e2e8f0;border:1px solid #cbd5e1;padding:4px;font-weight:700;">${r + 1}</th>
-                  ${Array.from({ length: 12 }, (_, c) => `<td style="border:1px solid #cbd5e1;padding:4px;background:${r === c ? "#fef3c7" : "transparent"}">${(r + 1) * (c + 1)}</td>`).join("")}
-                </tr>
-              `,
-              ).join("")}
-            </tbody>
-          </table>
+  function openWorkedExample() {
+    let dialog = document.getElementById("sp-reference-modal");
+    if (!dialog) {
+      dialog = document.createElement("dialog");
+      dialog.id = "sp-reference-modal";
+      dialog.className = "sp-reference-modal";
+      dialog.setAttribute("aria-labelledby", "sp-example-title");
+      dialog.innerHTML = `
+        <div class="sp-scratchpad-header">
+          <h2 id="sp-example-title" class="sp-scratchpad-title">Worked example</h2>
+          <form method="dialog"><button type="submit" class="sp-tool-btn">Close</button></form>
         </div>
-        <h3 style="margin:16px 0 8px;color:#0f172a;">Key Vocabulary Reminders</h3>
-        <p style="margin:4px 0;font-size:12.5px;">• <b>Statistical Question:</b> A question with answers that vary.</p>
-        <p style="margin:4px 0;font-size:12.5px;">• <b>Non-Statistical Question:</b> A question with only one fixed answer.</p>
-        <p style="margin:4px 0;font-size:12.5px;">• <b>Volume:</b> Length × Width × Height (or Base Area × Height).</p>
-      </div>
-    `;
+        <div class="sp-reference-body">
+          <h3></h3>
+          <ol class="sp-example-steps"></ol>
+          <p class="sp-example-count" role="status"></p>
+          <div class="sp-example-actions">
+            <button type="button" class="sp-tool-btn sp-tool-btn--accent" data-example-next>Show next step</button>
+            <button type="button" class="sp-tool-btn" data-example-reset>Start over</button>
+          </div>
+        </div>
+      `;
 
-    document.body.append(backdrop, modal);
-    document.getElementById("sp-tools-close").addEventListener("click", toggleMathTools);
-  }
-
-  function toggleMathTools() {
-    let modal = document.getElementById("sp-reference-modal");
-    let backdrop = document.getElementById("sp-modal-backdrop");
-    if (!modal) {
-      setupMathTools();
-      modal = document.getElementById("sp-reference-modal");
-      backdrop = document.getElementById("sp-modal-backdrop");
+      const steps = Array.from(document.querySelectorAll(".sp-model-steps li"), (step) => {
+        const line = document.createElement("li");
+        line.textContent = step.textContent;
+        return line;
+      });
+      dialog.querySelector("h3").textContent = promptText(document.querySelector(".sp-model-h"));
+      dialog.querySelector(".sp-example-steps").append(...steps);
+      const next = dialog.querySelector("[data-example-next]");
+      const reset = dialog.querySelector("[data-example-reset]");
+      const count = dialog.querySelector(".sp-example-count");
+      let shown = 1;
+      const draw = () => {
+        steps.forEach((step, i) => {
+          step.hidden = i >= shown;
+        });
+        count.textContent = `${shown} of ${steps.length} steps shown`;
+        reset.disabled = shown === 1;
+        if (shown === steps.length && document.activeElement === next && !reset.disabled)
+          reset.focus();
+        next.disabled = shown === steps.length;
+      };
+      next.onclick = () => {
+        shown++;
+        draw();
+      };
+      reset.onclick = () => {
+        shown = 1;
+        draw();
+        next.focus();
+      };
+      draw();
+      document.body.append(dialog);
     }
-    const isOpen = modal.classList.toggle("is-open");
-    backdrop.classList.toggle("is-open", isOpen);
+    if (!dialog.open) dialog.showModal();
   }
 
   /* ---- Initialize all enhancements ---- */
   function init() {
     mountToolbar();
+    document.getElementById("sp-save-indicator")?.setAttribute("role", "status");
+    updateStatus(initialSaveStatus);
     setupMultipleChoice();
     setupWrittenInputs();
-    setupClozeAndWordBank();
+    setupCloze();
+    setupSorting();
     setupSelfCheckTable();
     setupTtsButtons();
     setupHintLadders();

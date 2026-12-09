@@ -130,12 +130,12 @@
     return `${esc(en[k])}${es(sp[k])}`;
   };
 
-  function hintHtml(/** @type {any} */ it) {
+  function hintHtml(/** @type {any} */ it, /** @type {number} */ opened, rehearsal = false) {
     const hs = it.h || [];
     if (!hs.length) return "";
-    const shown = Math.min(hs.length, (state.hints[it.id] || 0) + (PATH.scaffold ? 1 : 0));
+    const shown = Math.min(hs.length, opened + (PATH.scaffold && !rehearsal ? 1 : 0));
     const tutor =
-      shown >= hs.length && W.StudioTutor
+      shown >= hs.length && !rehearsal && W.StudioTutor
         ? `<button type="button" class="btn btn-sm" data-tutor="${esc(it.id)}">Ask for help</button>`
         : "";
     return RT.util.ladder(it, shown, tutor);
@@ -151,20 +151,17 @@
     return t ? `<strong>${esc(t.n)}</strong>${es(t.nEs)}` : "";
   }
 
-  function wireHints(/** @type {any} */ it, /** @type {HTMLElement} */ host) {
-    if (/** @type {any} */ (host)._hints) return;
-    /** @type {any} */ (host)._hints = true;
-    host.addEventListener("click", (e) => {
+  function wireHints(/** @type {any} */ ctx) {
+    const { host, it } = ctx;
+    if (host._hints) return;
+    host._hints = true;
+    host.addEventListener("click", (/** @type {MouseEvent} */ e) => {
       const b = /** @type {HTMLElement|null} */ (
         /** @type {HTMLElement} */ (e.target).closest("[data-hint],[data-tutor]")
       );
       if (!b) return;
       if (b.dataset.tutor !== undefined) return void W.StudioTutor?.ask(it, state);
-      state.hints[it.id] = (state.hints[it.id] || 0) + 1;
-      if (!String(it.id).startsWith("entry_")) state.stats.hints++;
-      const area = host.querySelector(".hint-area");
-      if (area) area.outerHTML = hintHtml(it);
-      save();
+      ctx.revealHint(document.activeElement === b);
     });
   }
 
@@ -180,10 +177,15 @@
       : tab < 5
         ? `Continue to Section ${tab + 1} →`
         : "See how I did →";
-    b.addEventListener("click", () => {
+    b.addEventListener("click", (e) => {
       if (!last) {
         state.idx[tab] += 1;
         render(tab);
+        if (e.isTrusted) {
+          const question = /** @type {HTMLElement|null} */ ($(".item-q", _stg(tab)));
+          question?.setAttribute("tabindex", "-1");
+          question?.focus();
+        }
       } else if (tab < 5) selectTab(tab + 1);
       else {
         render(tab);
@@ -200,7 +202,8 @@
 
   /** Lessons with autoNext: a right answer gets a short "Correct" and the next problem opens by itself. */
   const AUTO_MS = 1100;
-  const brief = (/** @type {any} */ it) => !!data.autoNext && it.k !== "wr";
+  const brief = (/** @type {any} */ it) =>
+    !!data.autoNext && it.k !== "wr" && !A()[it.id] && !state.hints[it.id] && !PATH.scaffold;
   const CORRECT = `<p class="fb-line fb-confirm"><strong>✓ <span class="t-en">Correct!</span><span class="t-es" lang="es">¡Correcto!</span></strong></p>`;
   function advanceSoon(/** @type {number} */ tab, /** @type {HTMLElement} */ host) {
     const b = /** @type {HTMLButtonElement|null} */ ($(".next-btn", host));
@@ -224,7 +227,12 @@
   /* ---- the ctx every item kind receives -------------------------------------------------------- */
   function makeCtx(/** @type {any} */ o) {
     const { tab, it, host } = o;
-    const redeem = !!o.redeem;
+    const rehearsal = Boolean(o.rehearsal);
+    const redeem = rehearsal || Boolean(o.redeem);
+    const itemState = rehearsal ? { picks: {}, notes: {}, hints: {} } : state;
+    let rehearsalMisses = 0;
+    const misses = () => (rehearsal ? rehearsalMisses : A()[it.id] || 0);
+    const getHintHtml = () => hintHtml(it, itemState.hints[it.id] || 0, rehearsal);
     const fb = (/** @type {string} */ kind, /** @type {string} */ html) => {
       const box = $(".item-fb", host);
       if (!box) return;
@@ -240,16 +248,33 @@
       it,
       tab,
       host,
-      state,
+      state: itemState,
       redeem,
       solved: redeem ? false : isSolved(tab, it),
       es: () => state.showEs,
-      save,
+      save: () => {
+        if (!rehearsal) save();
+      },
       say,
       fb,
-      misses: () => A()[it.id] || 0,
-      hintBlock: () => hintHtml(it),
-      openHint: () => /** @type {HTMLElement|null} */ ($("[data-hint]", host))?.click(),
+      misses,
+      hintBlock: getHintHtml,
+      openHint: () => ctx.revealHint(),
+      revealHint(focus = false) {
+        const area = host.querySelector(".hint-area");
+        if (!area?.querySelector("[data-hint]")) return;
+        itemState.hints[it.id] = (itemState.hints[it.id] || 0) + 1;
+        if (!rehearsal && !String(it.id).startsWith("entry_")) state.stats.hints++;
+        area.outerHTML = getHintHtml();
+        if (focus) {
+          const latest = /** @type {HTMLElement|null} */ (
+            host.querySelector(".hint-area li:last-child")
+          );
+          latest?.setAttribute("tabindex", "-1");
+          latest?.focus();
+        }
+        ctx.save();
+      },
       showSolved(/** @type {string} */ html) {
         fb("ok", brief(it) ? CORRECT : html);
         if (redeem) return;
@@ -259,6 +284,10 @@
         else nextButton(tab, host);
       },
       solve(/** @type {string} */ html) {
+        if (rehearsal) {
+          fb("ok", RT.util.fbOk(voice("ok", it.id), html, watchFor(it)));
+          return;
+        }
         const rep = !redeem && !!solvedMap(tab)[it.id] && !isSolved(tab, it);
         const first = !A()[it.id];
         const tier = AT().tierOf(A()[it.id] || 0, state.hints[it.id] || 0);
@@ -333,12 +362,17 @@
         save();
       },
       miss(/** @type {any} */ m) {
-        A()[it.id] = (A()[it.id] || 0) + 1;
-        if (!String(it.id).startsWith("entry_") && !counted.has(`${it.id}@${it.seed}`)) {
+        if (rehearsal) rehearsalMisses++;
+        else A()[it.id] = misses() + 1;
+        if (
+          !rehearsal &&
+          !String(it.id).startsWith("entry_") &&
+          !counted.has(`${it.id}@${it.seed}`)
+        ) {
           counted.add(`${it.id}@${it.seed}`);
           state.stats.tries++;
         }
-        if (!String(it.id).startsWith("entry_")) state.stats.streak = 0;
+        if (!rehearsal && !String(it.id).startsWith("entry_")) state.stats.streak = 0;
         const cal = state.calib[it.id];
         if (cal && cal.ok === null) cal.ok = false;
         const trap = (m.tag && data.traps?.[m.tag]) || null;
@@ -350,10 +384,10 @@
           "Look again at what the question asks, then try another choice.";
         const textEs = m.sayEs || (m.say ? "" : trap?.fixEs || m.genericEs) || "";
         const nudge =
-          A()[it.id] >= 2 && (it.h || []).length > (state.hints[it.id] || 0)
+          misses() >= 2 && (it.h || []).length > (itemState.hints[it.id] || 0)
             ? `<p class="item-sub">Stuck? Open a hint below.${es("¿Atascado? Abre una pista abajo.")}</p>`
             : "";
-        const livingSceneId = m.tag && data.livingTraps?.[m.tag];
+        const livingSceneId = !rehearsal && m.tag && data.livingTraps?.[m.tag];
         const seeWhy = livingSceneId
           ? `<p class="fb-line fb-living-why"><button type="button" class="btn btn-sm living-why-btn" style="min-height:44px" data-living-open="${esc(livingSceneId)}">${RT.util.bi("See why in the model", "Ver por qué en el modelo")}</button></p>`
           : "";
@@ -365,8 +399,9 @@
             `${RT.util.tx(text)}${RT.util.txEs(textEs)}${seeWhy}${nudge}`,
           ),
         );
+        holdFor(ctx, misses());
+        if (rehearsal) return;
         say("Not yet");
-        holdFor(ctx, A()[it.id]);
         W.StudioBus.emit(String(it.id).startsWith("entry_") ? "diagnostic-answer" : "answer", {
           lesson: data.lesson,
           mode: data.mode,
@@ -421,7 +456,7 @@
       console.warn("Studio item failed to mount", o.it.id, e);
       RT.kinds.broken.mount(ctx);
     }
-    wireHints(o.it, o.host);
+    wireHints(ctx);
     return ctx;
   }
 

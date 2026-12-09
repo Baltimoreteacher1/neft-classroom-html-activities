@@ -276,7 +276,8 @@ t("solve-for-missing hand-offs accept only a real solution", () => {
   assert.equal(verifySolve(add, [8, 19, 12], 2, 11), true);
   assert.equal(verifySolve(add, [8, 19, 12], 2, 12), false);
   const mul = { kind: "balance", mode: "multiply", values: [4, 36, 9] };
-  assert.equal(verifySolve(mul, [5, 36, 9], 2, 7.2), true);
+  assert.equal(verifySolve(mul, [5, 36, 9], 2, 7.2), false, "7.2 is between the model’s ticks");
+  assert.equal(verifySolve(mul, [5, 35, 9], 2, 7), true);
   assert.equal(verifySolve(mul, [5, 36, 9], 2, 7), false);
   const ge = { kind: "inequality", mode: "entry", values: [12, 10] };
   assert.equal(verifySolve(ge, [13, 10], 1, 13, "x ≥ 13. What is the smallest whole number"), true);

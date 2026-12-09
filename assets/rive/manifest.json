@@ -69,12 +69,12 @@
     },
     "partner": {
       "file": "partner.riv",
-      "bytes": 6258,
-      "sha256": "4f417d527509f5135b77b5b3488334898dbe7d781038f30af7480e250ba946e7",
-      "sourceHash": "bd79a2af1e2e632c5902dae79cf52108c49bd780caec6dff914f403a1b58b7f3",
+      "bytes": 10686,
+      "sha256": "6e85be9ba078bda7ea58c347367407c251704d2b0e5abe7b9f34fcc383153123",
+      "sourceHash": "b4909e143a29781b36d9dbb880d2d8f87dda7266fe36e629b38a230ba345e8b3",
+      "watermarked": false,
       "artboard": "Partner",
       "stateMachine": "Partner",
-      "watermarked": false,
       "properties": {
         "mood": {
           "type": "enum",
@@ -94,12 +94,36 @@
         "talking": {
           "type": "boolean",
           "source": "true while speech.js speak() is playing this character's line"
+        },
+        "archetype": {
+          "type": "enum",
+          "values": [
+            "scientist",
+            "engineer",
+            "commander",
+            "elder",
+            "caretaker",
+            "civic",
+            "explorer",
+            "guide"
+          ],
+          "source": "archetypeFor(character).id via the host's data-archetype (character-archetypes.js ARCHETYPE_IDS order)"
+        },
+        "energy": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "default": 0.5,
+          "source": "idle liveliness set by the host (partner-rive.js, data-energy; 0.5 when absent); breathing depth and sway only, never meaning"
         }
       },
-      "purpose": "The mission partner in Future Language (Mateo, Dr. Lin and the other mission characters). Its mood is the characterMood that evaluateResponse() computes from the student's language, so the character visibly reacts to what the student actually wrote: curious before an answer, thinking, clarifying when a detail is missing, encouraging, celebrating when the explanation resolves the mission. It talks only while its line is really being spoken aloud.",
-      "fallback": "renderCharacterSVG() in access-practice-lab/src/future-language/illustrations.js, which shows the same mood as a static face; the dialogue bubble beside it carries the meaning in text.",
+      "purpose": "The mission partner in Future Language (Mateo, Dr. Lin and the other mission characters). Its mood is the characterMood that evaluateResponse() computes from the student's language, so the character visibly reacts to what the student actually wrote: curious before an answer, thinking, clarifying when a detail is missing, encouraging, celebrating when the explanation resolves the mission. It talks only while its line is really being spoken aloud. Each mission character wears its archetype's accessories (goggles, hard hat, headset, glasses and silver hair, head wrap, lanyard, backpack straps, cap), and an energy value sets how lively its idle breathing and sway are.",
+      "fallback": "renderArchetypePortraitSVG() in access-practice-lab/src/future-language/character-archetypes.js (and renderCharacterSVG() in illustrations.js), which show the same mood and archetype as a static portrait; the dialogue bubble beside it carries the meaning in text.",
       "usedBy": [
         "access-practice-lab/src/future-language/partner-rive.js",
+        "access-practice-lab/src/future-language/character-archetypes.js",
         "access-practice-lab/src/future-language/illustrations.js"
       ]
     },
@@ -107,10 +131,10 @@
       "file": "gate-machine.riv",
       "bytes": 3892,
       "sha256": "00ec6eb7a759896a37dacc12e11c975696a2b0642e0fcdd2e453104388627c05",
-      "sourceHash": "83ad316e4f80244f4d50ee61eccc4f0bacbf2424208fb9eb06103493fcfdd0e5",
+      "sourceHash": "c44b0696e8697dbde8034f1a84d32104cd4f680ee6e372fb2d81be305cd07559",
+      "watermarked": false,
       "artboard": "GateMachine",
       "stateMachine": "GateMachine",
-      "watermarked": false,
       "properties": {
         "status": {
           "type": "enum",
@@ -134,7 +158,9 @@
       "fallback": "A static status strip with the same words (Gate locked / Jammed - revise and check again / Unlocked) and the same progress bar, drawn in HTML by graphic-novels/_shared/gn-machine.js.",
       "usedBy": [
         "graphic-novels/_shared/gn-machine.js",
-        "graphic-novels/_shared/gn-layer.js"
+        "graphic-novels/_shared/gn-layer.js",
+        "access-practice-lab/src/games/escape-room.js",
+        "access-practice-lab/src/games/escape-room-rive.js"
       ]
     },
     "algebra-tiles": {
@@ -664,11 +690,11 @@
     "fl-engine": {
       "file": "fl-engine.riv",
       "bytes": 9634,
-      "sha256": "ab1c1042d71d94edc8f6859c4cbb873e111fe1a16ed49b85f4da291863ff3356",
-      "sourceHash": "a1e785b80fcf33dd07f2d30112f5b13a494d6aa36f5a6d581b9a4a8b82bf1083",
+      "sha256": "5141056e53e50b751ca8946d42446db55a5bcb3ba721354ba25331f5ff03c257",
+      "sourceHash": "012b9a21c274c2e2a3cf8ffeda5464852e15c33487ba4c49e996a6007cd2f888",
+      "watermarked": false,
       "artboard": "FutureEngine",
       "stateMachine": "FutureEngine",
-      "watermarked": false,
       "properties": {
         "focus": {
           "type": "enum",
@@ -794,10 +820,10 @@
       "file": "progress.riv",
       "bytes": 2310,
       "sha256": "c8ab62480bcfcd7a4d693bd777b602f1253c8301ef7a3963801cbf238726e3cb",
-      "sourceHash": "7e26fa62398fc17d76c43051e54a45bbbf78c4a9c7f6358ea656b2ebaa51e484",
+      "sourceHash": "5f26f6eff7d8014402c78d6bc9d167acc0a1e01089c9891db67e4da501932ea5",
+      "watermarked": false,
       "artboard": "Progress",
       "stateMachine": "Progress",
-      "watermarked": false,
       "properties": {
         "progress": {
           "type": "number",
@@ -820,12 +846,13 @@
           "source": "progress-rive.js fires it when the milestone count (Journey: missions complete; Passport: stamps) is higher than the value this page session last saw for the same view and band (stampEarned in progress-model.js). Never fires on the first view of a session"
         }
       },
-      "purpose": "The progress medallion on the ACCESS Practice Lab Journey Map and Passport. The ring fills to the share of saved work that is finished, three pips light as the learner starts, passes halfway and finishes, and the star stamps once when a new stamp or mission is earned since the host last looked. It shows finished practice only, never a score, a proficiency level or an ACCESS result.",
+      "purpose": "The progress medallion on the ACCESS Practice Lab Journey Map and Passport, and on the Student Hub \"From your teacher\" panel. The ring fills to the share of saved practice, or of the work a teacher assigned, that is finished, three pips light as the learner starts, passes halfway and finishes, and the star stamps once when a new stamp, mission or assigned activity is finished since the host last looked. It shows finished work only, never a score, a due date, a streak, a ranking, a proficiency level or an ACCESS result.",
       "fallback": "An inline SVG medallion with the same ring, pips and star, drawn by progressFigureHTML() in access-practice-lab/src/progress-rive.js. The host carries the progress in words (role=img aria-label, EN/ES/EN+ES from the lab's language setting) and a visible caption.",
       "usedBy": [
         "access-practice-lab/src/progress-rive.js",
         "access-practice-lab/src/journey/ui/pages-map.js",
-        "access-practice-lab/src/views/passport.js"
+        "access-practice-lab/src/views/passport.js",
+        "access-practice-lab/src/views/students-assigned.js"
       ]
     },
     "sound-bridge": {
@@ -885,10 +912,10 @@
       "file": "voice-mic.riv",
       "bytes": 3088,
       "sha256": "1da5a847c265a3a63cc94941d81e5e1a2c9053408af1e1b68066d840d8a3b4c7",
-      "sourceHash": "cff761c3505f4c01214b20599677cfdb8c57dfa96c08331a44e599d112da82f4",
+      "sourceHash": "51d615b00a4763d7ecc7d0ca2a344128f29c1cbacdb2b9ced17d0749ebd4ed9c",
+      "watermarked": false,
       "artboard": "Mic",
       "stateMachine": "Mic",
-      "watermarked": false,
       "properties": {
         "level": {
           "type": "number",
@@ -921,7 +948,8 @@
         "access-practice-lab/src/voice-mic-stage.js",
         "access-practice-lab/src/components.js",
         "access-practice-lab/src/views/speak.js",
-        "access-practice-lab/src/main.js"
+        "access-practice-lab/src/main.js",
+        "lp/assets/tools/readiness-kit.js"
       ]
     },
     "wetland-scene": {
@@ -1887,6 +1915,235 @@
       "usedBy": [
         "assets/rive/rive-math-engine.js",
         "curriculum/learning-labs/shared/model.mjs"
+      ]
+    },
+    "story-path": {
+      "file": "story-path.riv",
+      "bytes": 3029,
+      "sha256": "ad1238ed8c73ec382b3437e27ad51c6ee24001b049c170f1e3198eadd8cc6627",
+      "sourceHash": "e19042c67222cf268540a2eb5899667a2af672a450caeac79a84c8f41cee70b7",
+      "watermarked": false,
+      "artboard": "StoryPath",
+      "stateMachine": "StoryPath",
+      "properties": {
+        "panelsDone": {
+          "type": "number",
+          "range": [
+            0,
+            4
+          ],
+          "source": "count of panels with both judged steps settled (s.panels, settled(prs) && settled(lrs)) via pathValues() in story-creator-rive.js; fills stations 1..n, their tick marks and the track between them"
+        },
+        "current": {
+          "type": "number",
+          "range": [
+            0,
+            3
+          ],
+          "source": "s.p while phase is build (ending stays marked at 3 in publish/done) via pathValues(); the ring glides to this station and later stations are dimmed"
+        },
+        "stationDone": {
+          "type": "trigger",
+          "source": "pathTriggers(): the game's finished-panel count went up after an action (a panel's second step settled); the ring settles"
+        },
+        "reset": {
+          "type": "trigger",
+          "source": "pathTriggers(): the finished-panel count went down (a new story was started in the same session)"
+        }
+      },
+      "purpose": "Visual sequencing for Story Creator in the ACCESS Practice Lab (access-practice-lab/src/games/story-creator.js). A four-station path (Opening circle, Problem triangle, Turning point diamond, Ending star): finished stations fill in with a tick and the track behind them fills, the current station is ringed, stations after the current one are dimmed, and the ring settles gently when a panel completes. Shape, tick and ring carry state, never colour alone. The game decides every outcome (which panel is current or finished); Rive only draws it. Untimed, no lives, no score, no streak. All words (station names, state) live in the HTML fallback, not in Rive.",
+      "fallback": "The HTML story path in access-practice-lab/src/games/story-creator-view.js ([data-sp-fallback]: four CSS-shaped stations with their names and an accessible name such as 'Story path: 2 of 4 panels done'), plus the unchanged storyboard strip and panel progress below it, shown whenever Rive is off, loading, unsupported or reduced motion is on.",
+      "usedBy": [
+        "access-practice-lab/src/games/story-creator-rive.js",
+        "access-practice-lab/src/games/story-creator-rive-host.js",
+        "access-practice-lab/src/games/story-creator-view.js"
+      ]
+    },
+    "talk-turns": {
+      "file": "talk-turns.riv",
+      "bytes": 5555,
+      "sha256": "b8172a53dfcb7585863dd518bd1064944f9ecdfeee4e51bbc42255deedb42f16",
+      "sourceHash": "506133769cb711f7fdb16d86c7ff30cdd2e9f2717ae0dfadfb4ef7f066328818",
+      "watermarked": false,
+      "artboard": "TalkTurns",
+      "stateMachine": "TalkTurns",
+      "properties": {
+        "phase": {
+          "type": "enum",
+          "values": [
+            "meaning",
+            "reply",
+            "speak",
+            "compose",
+            "done"
+          ],
+          "source": "talkValues() in access-practice-lab/src/games/conversation-crossroads-rive.js, from phaseOf(round); 'done' when the round is submitted or there is no active round"
+        },
+        "learnerSpeaking": {
+          "type": "boolean",
+          "source": "talkValues(): true only on the speak step while the real AudioGuard state is RECORDING (guardSnap(recKey(r)).state)"
+        },
+        "nod": {
+          "type": "trigger",
+          "source": "reactionTriggers(reactionOf(round)): the latest reply pick settled the round as right; fired only when the reply pick count grows"
+        },
+        "puzzled": {
+          "type": "trigger",
+          "source": "reactionTriggers(reactionOf(round)): the latest reply pick was not right (first or second miss); fired only when the reply pick count grows; nothing is lost"
+        },
+        "reset": {
+          "type": "trigger",
+          "source": "back to the resting pose; the game's host does not need it (a new round mounts a fresh stage)"
+        }
+      },
+      "purpose": "The Conversation Crossroads game in the ACCESS Practice Lab (access-practice-lab/src/games/conversation-crossroads.js). A partner and the learner stand side by side with one speech shape each and a gold turn marker under whoever has the turn: the partner speaks in meaning, the learner thinks in reply and speak, the learner's speech bubble and sound arcs show only while the real rehearsal recording is on, the learner writes in compose. When the learner picks a reply the partner nods (right) or tilts gently with a question mark (not yet right); nothing is lost and the phase never moves because of the animation. The game decides every outcome; Rive only draws it. It never evaluates a reply and never simulates a conversational AI. Untimed, no lives, no score.",
+      "fallback": "The HTML status line in [data-ct-fallback] ('Your partner is speaking' / 'Your turn: choose a reply' / 'Your turn: say it aloud' / 'Your turn: write your reply', EN and ES) with the accessible name 'Whose turn', plus the game's own text, shown whenever Rive is off, loading, unsupported or reduced motion is on.",
+      "usedBy": [
+        "access-practice-lab/src/games/conversation-crossroads.js",
+        "access-practice-lab/src/games/conversation-crossroads-rive.js"
+      ]
+    },
+    "word-parts": {
+      "file": "word-parts.riv",
+      "bytes": 3057,
+      "sha256": "7f4e103891e88a4e23256d6b90d0ecb4edaad560e84f800e3498c70f94c53a48",
+      "sourceHash": "5459eefeb3e3580a8123540c37495c1d1182bacc3119b682f685f62de1f235b6",
+      "watermarked": false,
+      "artboard": "WordParts",
+      "stateMachine": "WordParts",
+      "properties": {
+        "slotsTotal": {
+          "type": "number",
+          "range": [
+            1,
+            3
+          ],
+          "source": "round.slots.length (capped at 3) via partValues() in access-practice-lab/src/lang/word-parts-rive.js; slots past it are hidden and the row re-centres"
+        },
+        "slot1Filled": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "round.slots[0] holds a part, via partValues(); shows the first tile"
+        },
+        "slot2Filled": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "round.slots[1] holds a part, via partValues(); shows the second tile"
+        },
+        "slot3Filled": {
+          "type": "number",
+          "range": [
+            0,
+            1
+          ],
+          "source": "round.slots[2] holds a part, via partValues(); shows the third tile"
+        },
+        "wordReal": {
+          "type": "boolean",
+          "source": "wordIsReal(round): true only after the game's own check found a real word (round.done, or an 'info' message from judgeBuild kind 'real') or a Predict round was revealed; never from slot contents alone"
+        },
+        "place": {
+          "type": "trigger",
+          "source": "outcomeTriggers(): a part was added to a slot by a chip click"
+        },
+        "notAWord": {
+          "type": "trigger",
+          "source": "outcomeTriggers(): Check my word produced the 'not a word people use' retry message; gentle shake, no part is removed"
+        },
+        "reset": {
+          "type": "trigger",
+          "source": "outcomeTriggers(): the slots were emptied (Clear, or the last part taken out)"
+        }
+      },
+      "purpose": "The word-part slots of Word Builder in the ACCESS Practice Lab Vocabulary Academy. Up to three slots (a left-tab block with one dot, a round block with two dots, a right-tab block with three dots: position is shown by shape and dots, never colour alone) fill with a tile as the learner places parts, and a plate under them lights with a check mark only when the game's own check says the combination is a real word. A combination that is not a word gets a gentle shake and nothing is lost; the game keeps the parts. Untimed, no lives, no score. The game (access-practice-lab/src/vocab-academy/games/word-builder.js) decides every outcome; Rive only draws it and never evaluates a combination or prints a word.",
+      "fallback": "The interactive slots and part tiles in word-builder.js (.vag-slots, .vag-chips) stay on the page, visible and focusable, and carry all meaning. The Rive stage (.vag-wp-stage) is a decorative companion above them (aria-hidden) and is hidden entirely whenever Rive is off, loading, unsupported or reduced motion is on.",
+      "usedBy": [
+        "access-practice-lab/src/vocab-academy/games/word-builder.js",
+        "access-practice-lab/src/lang/word-parts-rive.js"
+      ]
+    },
+    "expedition-world": {
+      "file": "expedition-world.riv",
+      "bytes": 12481,
+      "sha256": "e578c5efb2a10261af51a34949dcf97fccf1237af7af64f9b082cf1d933841fa",
+      "sourceHash": "ab067ba90d8dc979f70f347f719f15ee9ccc205c271c1404768708f61a16fb3d",
+      "watermarked": false,
+      "artboard": "World",
+      "stateMachine": "World",
+      "properties": {
+        "theme": {
+          "type": "enum",
+          "enum": "WorldTheme",
+          "values": [
+            "ocean",
+            "mountain",
+            "factory",
+            "citadel",
+            "observatory",
+            "city"
+          ],
+          "source": "expeditionWorlds[lab.id].theme (shared/expedition-worlds.mjs), passed through by worldViewModel() in expedition-world-model.mjs"
+        },
+        "site0Restored": {
+          "type": "boolean",
+          "source": "expedition.repaired.includes(0)"
+        },
+        "site1Restored": {
+          "type": "boolean",
+          "source": "expedition.repaired.includes(1)"
+        },
+        "site2Restored": {
+          "type": "boolean",
+          "source": "expedition.repaired.includes(2)"
+        },
+        "selected": {
+          "type": "number",
+          "range": [
+            -1,
+            2
+          ],
+          "source": "the destination the student opened (selected in mountExpedition); -1 on the route map (the SVG draws the same frame, including on the site just restored)"
+        },
+        "restored": {
+          "type": "trigger",
+          "source": "fired once by refreshWorld() right after the lab's own restore handler added a site to expedition.repaired"
+        }
+      },
+      "purpose": "The world scene behind the Learning Labs expedition (Units 2-9). Three sites, one per destination, each a different silhouette (house, dome, tower). A site lights (green, lit windows, check mark) exactly when the lab's own restore logic has added it to expedition.repaired; the destination the student opened gets a white frame; the six themes (ocean, mountain, factory, citadel, observatory, city) are six scenery looks. When a restore happens the lit sites settle with one soft ring (about one second, once). Rive decides nothing: the mathematics, the test, the tolerance and the restore condition stay in expedition.mjs. There is no timer, life, score or streak.",
+      "fallback": "The existing role=\"img\" SVG from worldArt() (aria-label \"Expedition landscape: n of 3 locations restored\") stays in the page, made transparent while the canvas draws over it, and is kept current on every restore. The role=\"status\" line (\"n/3 restored\") and the destination buttons carry the same state in words. The canvas is aria-hidden. Units 1 and 10 labs never mount this asset and keep the SVG alone.",
+      "usedBy": [
+        "curriculum/learning-labs/shared/expedition.mjs"
+      ]
+    },
+    "answer-cue": {
+      "file": "answer-cue.riv",
+      "bytes": 1010,
+      "sha256": "60009e643d90ed17dd6a4f914183ac867a6043896d3ed9e6e219f1f9458dc531",
+      "sourceHash": "35312466701ee5d7308224edec152278f8f7a3e7d1bebf25b34d55c852888d83",
+      "watermarked": false,
+      "artboard": "AnswerCue",
+      "stateMachine": "AnswerCue",
+      "properties": {
+        "good": {
+          "type": "trigger",
+          "source": "game-fx-rive.js fires it when showCoachToast(kind = good) runs, which the kit calls after the page itself marked an answer correct"
+        },
+        "tip": {
+          "type": "trigger",
+          "source": "game-fx-rive.js fires it when showCoachToast(kind = tip) runs, which the kit calls after the page itself marked an answer wrong; it is a nudge to read the tip, not a verdict"
+        }
+      },
+      "purpose": "The small mark inside the shared coach toast on labs, games and practice pages (assets/game-fx.js showCoachToast). A star pops when the host reports a right answer or a streak message; a lightbulb glows when the host shows a teaching tip after a miss. It never says whether an answer is right: the page's own checker decides, and the toast text carries the meaning. It shows no score, no streak count, no ranking and no timer.",
+      "fallback": "The emoji icon the toast always renders (sparkles for a right answer, light bulb for a tip) plus the toast text and its aria-live announcement.",
+      "usedBy": [
+        "assets/game-fx.js",
+        "assets/game-fx-rive.js"
       ]
     }
   }

@@ -155,6 +155,24 @@ export const MISCONCEPTIONS = {
     ],
     modelType: "tape",
   },
+  "gcf-common-factor": {
+    id: "gcf-common-factor",
+    domain: "factors",
+    titleEn: "Choosing a smaller common factor, or a multiple, instead of the greatest common factor",
+    titleEs: "Elegir un factor común más pequeño, o un múltiplo, en lugar del máximo común divisor",
+    explainEn:
+      "The GCF is the greatest number that divides both numbers with no remainder. List the factors of each number, mark the ones in both lists, and choose the biggest one. A factor is never bigger than the number, so a multiple like 54 cannot be the GCF of 18 and 27.",
+    explainEs:
+      "El MCD es el número más grande que divide a los dos números sin residuo. Haz la lista de factores de cada número, marca los que están en las dos listas y elige el mayor. Un factor nunca es mayor que el número, así que un múltiplo como 54 no puede ser el MCD de 18 y 27.",
+    reconstructQEn: "What is the GCF of 18 and 27?",
+    reconstructQEs: "¿Cuál es el MCD de 18 y 27?",
+    reconstructOpts: [
+      { id: "greatest", en: "List both sets of factors and take the greatest shared one → 9", es: "Haz las dos listas de factores y toma el mayor compartido → 9", ok: true },
+      { id: "first", en: "Take the first shared factor after 1 → 3", es: "Toma el primer factor compartido después del 1 → 3", ok: false },
+      { id: "multiple", en: "Find a number both go into → 54", es: "Busca un número en el que caben los dos → 54", ok: false },
+    ],
+    modelType: "factors",
+  },
   "equation-balance": {
     id: "equation-balance",
     domain: "balance",
@@ -226,11 +244,21 @@ export const MISCONCEPTIONS = {
 };
 
 export function inferLessonDomain(lessonId = "", stem = "", feedback = "") {
-  const id = String(lessonId).replace(/-part2$/, "");
+  const id = String(lessonId).replace(/-part\d+$/, "");
   const unit = Number(id.split("-")[0]);
   const text = `${stem} ${feedback}`.toLowerCase();
   if (id === "6-3" || id === "6-4" || id === "6-14" || /exponent|power|\^|³|²/.test(text)) {
     return "exponents";
+  }
+  /* Factors, multiples, GCF and LCM (6-7, the 6-8 Part II GCF page). Without this they fell through to the
+     equation default and a family stuck on a GCF problem was asked to solve x + 5 = 12. */
+  if (
+    id === "6-7" ||
+    /^6-8-part[34]$/.test(String(lessonId)) ||
+    (unit === 6 &&
+      /\bgcf\b|greatest common factor|\blcm\b|least common multiple|common factor|common multiple|prime factor|factor tree|factors of\b/.test(text))
+  ) {
+    return "factors";
   }
   if (unit === 3 || /ratio|rate|per |batches|table/.test(text)) return "ratio";
   if (unit === 4 || /%|percent/.test(text)) return "percent";
@@ -277,6 +305,13 @@ export function diagnoseMisconception({
     };
   }
 
+  if (domain === "factors") {
+    return {
+      misconception: MISCONCEPTIONS["gcf-common-factor"],
+      confidence: /common|shared|greatest|multiple|lcm|factor/.test(combined) ? "high" : "ambiguous",
+      alternatives: [MISCONCEPTIONS["gcf-common-factor"]],
+    };
+  }
   if (domain === "ratio") {
     return {
       misconception: MISCONCEPTIONS["additive-ratio"],
@@ -328,6 +363,12 @@ export function diagnoseMisconception({
 }
 
 // ── Equivalent Transfer Problem Generator ───────────────────────────────────
+
+function factorsOf(n) {
+  const out = [];
+  for (let i = 1; i <= n; i++) if (n % i === 0) out.push(i);
+  return out;
+}
 
 export function generateEquivalentProblem(domain, seed = 1) {
   const s = Math.abs(Math.round(Number(seed) || 1));
@@ -425,6 +466,31 @@ export function generateEquivalentProblem(domain, seed = 1) {
       explainEs: `Ordenados de menor a mayor: ${[...vals].sort((a, b) => a - b).join(", ")}. El valor central es ${ans}.`,
     };
   }
+  if (domain === "factors") {
+    const pairs = [
+      [12, 30],
+      [16, 40],
+      [20, 32],
+      [24, 40],
+      [14, 35],
+    ];
+    const [a, b] = pairs[s % pairs.length];
+    const fa = factorsOf(a);
+    const fb = factorsOf(b);
+    const shared = fa.filter((x) => fb.includes(x));
+    const g = shared[shared.length - 1];
+    const smaller = shared.length > 1 ? shared[shared.length - 2] : 1;
+    const lcm = (a * b) / g;
+    const choices = Array.from(new Set([g, smaller, lcm, a])).map(String);
+    return {
+      stemEn: `Equivalent Transfer Check: What is the GCF of ${a} and ${b}?`,
+      stemEs: `Comprobación equivalente: ¿Cuál es el MCD de ${a} y ${b}?`,
+      correct: String(g),
+      choices,
+      explainEn: `Factors of ${a}: ${fa.join(", ")}. Factors of ${b}: ${fb.join(", ")}. Shared: ${shared.join(", ")}. The greatest is ${g}.`,
+      explainEs: `Factores de ${a}: ${fa.join(", ")}. Factores de ${b}: ${fb.join(", ")}. Compartidos: ${shared.join(", ")}. El mayor es ${g}.`,
+    };
+  }
   // Default: equations/balance
   const add = 4 + (s % 5);
   const xVal = 6 + (s % 6);
@@ -493,6 +559,72 @@ function renderInteractiveMiniModel(host, domain) {
       const act = ev.target.closest("[data-mm]")?.getAttribute("data-mm");
       if (act === "k-dec") k = Math.max(1, k - 1);
       if (act === "k-inc") k = Math.min(8, k + 1);
+      draw();
+    });
+    draw();
+  } else if (domain === "factors") {
+    const pairs = [
+      [18, 27],
+      [24, 36],
+      [12, 30],
+      [16, 40],
+    ];
+    let k = 0;
+    const row = (n, other) =>
+      factorsOf(n)
+        .map((f) => (other.includes(f) ? `<b class="fmr-mm-shared">${f}</b>` : String(f)))
+        .join(", ");
+    const draw = () => {
+      const [a, b] = pairs[k];
+      const fa = factorsOf(a);
+      const fb = factorsOf(b);
+      const shared = fa.filter((x) => fb.includes(x));
+      const g = shared[shared.length - 1];
+      wrap.innerHTML = `
+        <div class="fmr-mm-head">
+          <strong>${bi("Interactive Factor Lister", "Lista interactiva de factores")}</strong>
+          <div class="fmr-mm-controls">
+            <button type="button" class="fm-btn" data-mm="p-prev">${bi("◀ Other numbers", "◀ Otros números")}</button>
+            <span class="fmr-mm-read">${a} &amp; ${b}</span>
+            <button type="button" class="fm-btn" data-mm="p-next">${bi("Other numbers ▶", "Otros números ▶")}</button>
+          </div>
+        </div>
+        <p class="fmr-mm-eq">${bi(`Factors of ${a}:`, `Factores de ${a}:`)} ${row(a, fb)}</p>
+        <p class="fmr-mm-eq">${bi(`Factors of ${b}:`, `Factores de ${b}:`)} ${row(b, fa)}</p>
+        <p class="fmr-mm-eq">${bi(`Shared (bold): ${shared.join(", ")} → GCF = ${g}`, `Compartidos (en negrita): ${shared.join(", ")} → MCD = ${g}`)}</p>`;
+    };
+    wrap.addEventListener("click", (ev) => {
+      const act = ev.target.closest("[data-mm]")?.getAttribute("data-mm");
+      if (act === "p-prev") k = (k + pairs.length - 1) % pairs.length;
+      if (act === "p-next") k = (k + 1) % pairs.length;
+      draw();
+    });
+    draw();
+  } else if (domain === "balance") {
+    let step = 1;
+    const draw = () => {
+      wrap.innerHTML = `
+        <div class="fmr-mm-head">
+          <strong>${bi("Interactive Step Visualizer", "Visualizador interactivo de pasos")}</strong>
+          <div class="fmr-mm-controls">
+            <button type="button" class="fm-btn" data-mm="s-1" aria-pressed="${step === 1}">${bi("1. Model", "1. Modelo")}</button>
+            <button type="button" class="fm-btn" data-mm="s-2" aria-pressed="${step === 2}">${bi("2. Operation", "2. Operación")}</button>
+            <button type="button" class="fm-btn" data-mm="s-3" aria-pressed="${step === 3}">${bi("3. Verify", "3. Verificar")}</button>
+          </div>
+        </div>
+        <p class="fmr-mm-eq">${
+          step === 1
+            ? bi("x + 5 = 12. The left side and the right side are equal, like a balanced scale.", "x + 5 = 12. El lado izquierdo y el derecho son iguales, como una balanza en equilibrio.")
+            : step === 2
+              ? bi("Take 5 away from BOTH sides: x + 5 − 5 = 12 − 5, so x = 7.", "Quita 5 de AMBOS lados: x + 5 − 5 = 12 − 5, así que x = 7.")
+              : bi("Check: put 7 back in. 7 + 5 = 12, so x = 7 works.", "Comprueba: pon 7 en lugar de x. 7 + 5 = 12, así que x = 7 funciona.")
+        }</p>`;
+    };
+    wrap.addEventListener("click", (ev) => {
+      const act = ev.target.closest("[data-mm]")?.getAttribute("data-mm");
+      if (act === "s-1") step = 1;
+      if (act === "s-2") step = 2;
+      if (act === "s-3") step = 3;
       draw();
     });
     draw();

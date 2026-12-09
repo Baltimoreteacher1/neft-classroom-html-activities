@@ -497,15 +497,17 @@ export function mountWordBridge(root = document) {
   card.setAttribute("aria-labelledby", "wb_title");
   const n = twins.length;
   const total = words.length;
+  const example = twins[0];
   card.innerHTML = `
     <p class="wb-kicker">${bi("Word Bridge · English ⇄ Español", "Puente de palabras · English ⇄ Español")}</p>
     <h3 class="wb-title" id="wb_title">${bi(
       `${n} of tonight's ${total} math words are word twins`,
       `${n} de las ${total} palabras de matemáticas de hoy son palabras gemelas`,
     )}</h3>
+    <p class="wb-term"><span class="lang-en"><strong>Cognate</strong> (say it: COG-nate) is the real name for a word twin.</span><span class="lang-es" lang="es"><strong>Cognado</strong> es el nombre real de una palabra gemela.</span></p>
     <p class="wb-lede">${bi(
-      "Word twins look and sound alike in English and Spanish, and mean the same thing. If your family speaks Spanish, you already know these words. The matching letters are lit up.",
-      "Las palabras gemelas se ven y suenan parecido en inglés y en español, y significan lo mismo. Si en su familia hablan español, ya conocen estas palabras. Las letras que coinciden están resaltadas.",
+      `A cognate is a word that looks and sounds alike in English and Spanish and means the same thing. ${example.en} and ${example.es} are cognates. If your family speaks Spanish, you already know these words. The matching letters are lit up.`,
+      `Un cognado es una palabra que se ve y suena parecido en inglés y en español, y significa lo mismo. ${example.en} y ${example.es} son cognados. Si en su familia hablan español, ya conocen estas palabras. Las letras que coinciden están resaltadas.`,
     )}</p>
     <ul class="wb-pairs"></ul>
     <details class="wb-play">

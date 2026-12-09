@@ -798,6 +798,14 @@
       msg.replace(/</g, "&lt;") +
       "</span>";
     announce(msg);
+    // A page opts out of the Rive mark with <meta name="gfx-rive" content="off"> (misconception-lab).
+    if (!reduce && !document.querySelector('meta[name="gfx-rive"][content="off"]')) {
+      import("/assets/game-fx-rive.js")
+        .then(function (m) {
+          m.cueToast(toast.querySelector(".gfx-coach-icon"), kind);
+        })
+        .catch(function () {});
+    }
     if (coachHideTimer) clearTimeout(coachHideTimer);
     coachHideTimer = setTimeout(
       function () {

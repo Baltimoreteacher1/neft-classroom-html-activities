@@ -138,8 +138,8 @@ export function justActivityLinks(band = "6-8") {
     {
       id: "unit-activities",
       group: "find",
-      label: "Activities by Grade, Subject & Unit",
-      note: "Pick K–8 grade, subject (ELA, Math, Science, SS), and unit.",
+      label: "Unit Lessons & Activities",
+      note: "Pick grade, subject and unit: 3 ready lessons, answer keys and printables.",
       href: `/access-teacher/classroom/${q}`,
       icon: "classroom",
     },

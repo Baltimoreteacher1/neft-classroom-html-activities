@@ -1039,20 +1039,33 @@ body[data-theme="dark"] .vocab-figure {
   display: grid;
   gap: 4px;
 }
-.example-answer {
-  margin: 8px 0 4px;
+.example-nudge {
+  margin: 8px 0;
+  color: var(--ink-muted);
+}
+.example-solution, .example-try:not(:empty) {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.example-answer, .example-try-title {
+  margin: 0 0 4px;
 }
 .example-why {
   margin: 0 0 10px;
   color: var(--ink-muted);
 }
-.example-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.example-card button {
+  min-height: 44px;
 }
 .example-try-stage {
   margin-top: 12px;
+}
+.example-title:focus, .example-steps li:focus, .example-answer:focus, .example-try-title:focus {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 
 /* ---- "Which move?" (docs/specs/studio-v3-w3.md, W3c): the work so far above the question ------------------------------- */
@@ -1247,6 +1260,9 @@ body:has(.app-header)[data-theme="dark"] #nsr-root {
   }
   .stage-card {
     padding: 12px;
+  }
+  .item-workspace .fw-stage {
+    max-width: 100%;
   }
 }
 

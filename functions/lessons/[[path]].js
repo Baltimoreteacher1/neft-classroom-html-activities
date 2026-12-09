@@ -13,7 +13,17 @@ import { pfaResponse } from "../_lib/pfa/render.js";
 // Same paths as OFFLOAD_RE in tools/lib/r2-offload.mjs (pinned by tools/offload-dist-downloads.test.mjs):
 // lesson downloads, the lesson-level homework/slides binaries, and readiness worksheets.
 const DOWNLOAD_PATH =
-  /^\/lessons\/[^/]+\/(?:downloads\/.+|readiness\/[^/]+|homework(?:-answer-key|-es)?|slides)\.(docx|pdf|pptx|xlsx|zip)$/i;
+  /^\/lessons\/[^/]+\/(?:(?:downloads\/.+|readiness\/[^/]+|homework(?:-answer-key|-es)?|slides)\.(?:docx|pdf|pptx|xlsx|zip)|[a-z0-9-]+-answer-key\.html)$/i;
+// Generated answer-key pages (teacher-only; the middleware gate answers first). Pages links them with or without
+// `.html`, so the extensionless form maps to the same object.
+const ANSWER_KEY_PAGE = /^\/lessons\/[^/]+\/[a-z0-9-]+-answer-key$/i;
+// _headers rules do not apply to Function responses, so an HTML page from R2 carries the site-wide security
+// headers (the `/*` block in _headers) itself, and is never cached by a shared cache.
+const PAGE_HEADERS = {
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "content-security-policy": "frame-ancestors 'self' https:",
+  "permissions-policy": "camera=(), microphone=(self), geolocation=(), payment=(), usb=()",
+};
 
 const TYPES = {
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -21,6 +31,7 @@ const TYPES = {
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   pdf: "application/pdf",
   zip: "application/zip",
+  html: "text/html; charset=utf-8",
 };
 
 /** The R2 key for a request path, or null when it is not a download path we serve. */
@@ -31,7 +42,9 @@ export function downloadKey(pathname) {
   } catch {
     return null;
   }
-  if (!DOWNLOAD_PATH.test(path) || path.includes("..") || path.includes("\\")) return null;
+  if (path.includes("..") || path.includes("\\")) return null;
+  if (ANSWER_KEY_PAGE.test(path)) return `${path.slice(1)}.html`;
+  if (!DOWNLOAD_PATH.test(path)) return null;
   return path.slice(1);
 }
 
@@ -69,8 +82,13 @@ export async function onRequest({ request, env, next }) {
   }
   headers.set("etag", object.httpEtag);
   headers.set("accept-ranges", "bytes");
-  headers.set("cache-control", "public, max-age=0, must-revalidate");
   headers.set("x-content-type-options", "nosniff");
+  if (key.endsWith(".html")) {
+    headers.set("cache-control", "private, max-age=0, must-revalidate");
+    for (const [name, value] of Object.entries(PAGE_HEADERS)) headers.set(name, value);
+  } else {
+    headers.set("cache-control", "public, max-age=0, must-revalidate");
+  }
 
   // onlyIf failed: R2 returns the object without a body.
   if (!("body" in object)) return new Response(null, { status: 304, headers });

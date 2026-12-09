@@ -7,6 +7,8 @@
 //   - a spoken take or a written answer both count, and the written check asks for the same move at every tier.
 // Spanish in this tour is a draft that still needs native-speaker review (see docs/language-platform/art-museum-tour.md).
 import { BANDS_CONTENT } from "./content.js";
+import { cleanDomains, cleanFound } from "./studio-model.js";
+import { QUESTION_KINDS } from "./interview-model.js";
 import { FUNCTIONS, SCENES, TASK_KINDS } from "./frames.js";
 
 export const GRADE_BANDS = Object.freeze(["K", "1", "2-3", "3-5", "6-8"]);
@@ -173,6 +175,19 @@ export function cleanLab(band, raw) {
     days: [...new Set((Array.isArray(src.days) ? src.days : []).filter(day))].slice(-60),
     questDone: [...new Set((Array.isArray(src.questDone) ? src.questDone : []).filter(quest))].slice(-60),
     looked: ids(src.looked, artIds),
+    found: cleanFound(src.found, artIds),
+    interview: Object.fromEntries(
+      Object.entries(src.interview && typeof src.interview === "object" ? src.interview : {})
+        .filter(([id, v]) => artIds.has(id) && Array.isArray(v))
+        .map(([id, v]) => [id, QUESTION_KINDS.filter((k) => v.includes(k))])
+        .filter(([, v]) => v.length),
+    ),
+    drawn: Object.fromEntries(
+      Object.entries(src.drawn && typeof src.drawn === "object" ? src.drawn : {})
+        .filter(([id, v]) => artIds.has(id) && v && typeof v === "object")
+        .map(([id, v]) => [id, { text: typeof v.text === "string" ? v.text.slice(0, MAX_TEXT) : "", wrote: v.wrote === true }]),
+    ),
+    domains: cleanDomains(src.domains, new Set(bandContent(band).rooms.map((r) => r.id))),
     mystery: { solved: ids(mystery.solved, artIds), points: clampInt(mystery.points, 0, 999), tries: clampInt(mystery.tries, 0, 9999) },
     barrier: { done: ids(barrier.done, sceneIds), tries: clampInt(barrier.tries, 0, 9999) },
     remix,

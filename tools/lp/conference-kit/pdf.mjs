@@ -1,5 +1,5 @@
 // Print-ready HTML for the Family–Teacher Conference Kit (rendered to PDF by Playwright).
-// Five Letter pages: 1 Get ready · 2 Ask the teacher · 3 Talk with your child · 4 Our plan · 5 My turn (child page).
+// Letter pages: 1 Get ready · 2 Ask the teacher (2 pages) · 3 Notes at the meeting · 4 Talk with your child · 5 Our plan · 6 My turn (child page).
 // English on top, Spanish underneath. Type is larger for K–3 (the model's `early` flag).
 const esc = (s) =>
   String(s ?? "").replace(
@@ -93,6 +93,15 @@ body.early .box{width:18px;height:18px;border-width:2.2px;border-radius:4px;marg
 .starter{margin:0 0 10px}
 .starter .wr{border-bottom:1.4px solid #8f8777;height:30px}
 .starter .lbl{font-weight:700;color:#17324d}
+.meet{margin:0 0 10px;break-inside:avoid}
+.askcols{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.askcol{display:grid;gap:10px}
+.list2{grid-template-columns:1fr 1fr;column-gap:14px}
+.fields3{grid-template-columns:1fr 1fr 1fr}
+.quick{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 8px;font-size:.92em}
+.quick .es{font-size:.86em;color:#4f5b66}
+.quick .box{display:inline-block;vertical-align:-2px}
+.lbl-sm{margin-top:6px;font-size:.84em;font-weight:700;color:#17324d}
 .foot{margin-top:10px;font-size:8pt;color:#4f5b66;text-align:center}
 `;
 
@@ -116,12 +125,27 @@ export function renderConferenceHtml(m, { pic, gradeArt }) {
   const subjectCard = (s) => `<section class="card">
   <div class="sh">${pic(s.id)}<h4>${esc(s.name.en)} <span class="es" style="display:inline">· ${esc(s.name.es)}</span></h4></div>
   ${s.questions.map((q) => `<div class="q"><span class="box"></span><div>${both(q)}</div></div>`).join("")}
-  <div class="noteline"><div class="lbl">Teacher's answer / my notes · Respuesta del maestro / mis notas</div><div class="wr"></div><div class="wr"></div></div>
 </section>`;
-  const askGrid = (list) => `<div class="grid2">${list.map(subjectCard).join("")}</div>`;
-  const phrasesCard = `<div class="card tint-teal" style="margin-top:10px"><div class="h3" style="margin-top:0">Phrases you can point to during the meeting <span class="es" style="display:inline">· Frases para señalar durante la reunión</span></div><ul class="list">${m.phrases.map((p) => `<li><span class="dot"></span><div>${both(p)}</div></li>`).join("")}</ul></div>`;
+  // Two columns balanced by question count, so one tall subject never leaves a half-empty page.
+  const askGrid = (list) => {
+    const cols = [[], []];
+    const h = [0, 0];
+    for (const s of [...list].sort((a, b) => b.questions.length - a.questions.length)) {
+      const i = h[0] <= h[1] ? 0 : 1;
+      cols[i].push(s);
+      h[i] += s.questions.length + 1.5;
+    }
+    const col = (c) => `<div class="askcol">${list.filter((s) => c.includes(s)).map(subjectCard).join("")}</div>`;
+    return `<div class="askcols">${col(cols[0])}${col(cols[1])}</div>`;
+  };
+  const phrasesCard = `<div class="card tint-teal" style="margin-top:10px"><div class="h3" style="margin-top:0">Phrases you can point to during the meeting <span class="es" style="display:inline">· Frases para señalar durante la reunión</span></div><ul class="list list2">${m.phrases.map((p) => `<li><span class="dot"></span><div>${both(p)}</div></li>`).join("")}</ul></div>`;
   const ownQuestions = `<div class="card" style="margin-top:10px"><h4 style="margin:0 0 2px;color:#17324d">My own questions <span class="es" style="display:inline">· Mis propias preguntas</span></h4><div class="field"><div class="wr tall" style="height:70px;background:repeating-linear-gradient(transparent 0 22px,#cfc8b7 22px 23px)"></div></div></div>`;
 
+  const quickRow = `<div class="quick">${m.quickAnswers.map((a) => `<span><span class="box"></span> ${esc(a.en)} <span class="es" style="display:inline">· ${esc(a.es)}</span></span>`).join("")}</div>`;
+  const teacherBox = `<section class="card meet">
+  <div class="fields fields3">${field("Teacher", "Maestro(a)")}${field("Subject or role", "Materia o función")}${m.cues.map((c) => field(c.en, c.es)).join("")}</div>
+  <div class="lbl-sm">${both({ en: "How is my child doing?", es: "¿Cómo le va a mi hijo(a)?" })}</div>${quickRow}
+</section>`;
   const moments = (list) =>
     `<div class="moments${list.length % 2 ? " one" : ""}">${list
       .map(
@@ -175,12 +199,18 @@ export function renderConferenceHtml(m, { pic, gradeArt }) {
 <section class="page">
   ${slim("share", { en: "Ask the teacher", es: "Pregunte al maestro" })}
   <div class="hint">${both({ en: "Check 3 to 5 questions that matter most. You do not need to ask them all.", es: "Marque de 3 a 5 preguntas que más le importen. No necesita hacerlas todas." })}</div>
-  ${askGrid(m.subjects.slice(0, 4))}
+  ${askGrid(m.subjects.slice(0, 3))}
 </section>
 
 <section class="page">
   ${slim("share", { en: "Ask the teacher (continued)", es: "Pregunte al maestro (continuación)" })}
-  ${askGrid(m.subjects.slice(4))}${ownQuestions}${phrasesCard}
+  ${askGrid(m.subjects.slice(3))}${ownQuestions}
+</section>
+
+<section class="page">
+  ${slim("pencil", { en: "Notes at the meeting", es: "Notas en la reunión" })}
+  <div class="hint">${both({ en: "One box per teacher. Check a quick answer and write a few words.", es: "Un recuadro por maestro. Marque una respuesta rápida y escriba unas palabras." })}</div>
+  ${[0, 1].map(() => teacherBox).join("")}${phrasesCard}
 </section>
 
 <section class="page">

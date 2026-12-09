@@ -5,6 +5,9 @@
 export const GRADES = Object.freeze(["K", "1", "2", "3", "4", "5", "6", "7", "8"]);
 export const SUBJECTS = Object.freeze(["ELA", "Math", "Science", "Social Studies"]);
 
+import { buildLessonPlans, LEVEL_IDS, numberedActivities } from "./unit-kit.js";
+import { kitPanelHTML, printHTML, TABS } from "./unit-kit-view.js";
+
 const STORAGE_KEY = "accessTeacher:v1:unitFinder";
 
 const esc = (s) =>
@@ -124,6 +127,16 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
     detailError: "",
     domainFilter: "",
     statusNote: "",
+    // Unit Teaching Kit (unit-kit.js): the support level every link carries, the open tab, the device-free filter.
+    level: LEVEL_IDS.includes(saved.level) ? saved.level : "",
+    tab: TABS.some((t) => t.id === params.get("tab"))
+      ? params.get("tab")
+      : TABS.some((t) => t.id === saved.tab)
+        ? saved.tab
+        : "lessons",
+    paperOnly: false,
+    plans: null,
+    openLessons: null,
   };
 
   let unitsReqId = 0;
@@ -198,6 +211,8 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
       const data = await res.json();
       if (req !== detailReqId) return;
       state.detail = data;
+      state.plans = data?.studio?.activities?.length ? buildLessonPlans(data.studio) : null;
+      state.openLessons = new Set([0]);
       state.detailLoading = false;
       render();
       if (scroll) {
@@ -232,6 +247,9 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
     }
     const unit = state.detail?.unit;
     if (!unit) return "";
+    // Authored units (every BCPSS unit today) get the full teaching kit; anything else keeps the plain list below.
+    if (state.plans && numberedActivities(state.detail.studio).length)
+      return kitPanelHTML({ detail: state.detail, plans: state.plans, state });
     const allActivities = normalizeActivities(state.detail);
     const domains = [...new Set(allActivities.map((a) => a.domain).filter(Boolean))];
     const shown = state.domainFilter
@@ -356,6 +374,165 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
     `;
   }
 
+  function setStatus(text) {
+    const el = host.querySelector(".uk-status");
+    if (el) el.textContent = text;
+    else {
+      state.statusNote = text;
+      render();
+    }
+  }
+
+  async function copyLink(path, label = "Copied student link") {
+    const abs = new URL(path, location.origin).href;
+    try {
+      await navigator.clipboard.writeText(abs);
+      setStatus(`${label}: ${abs}`);
+    } catch {
+      setStatus(`Copy this link: ${abs}`);
+    }
+  }
+
+  async function openAssign(indexes, heading) {
+    const unitId = state.detail?.unit?.id;
+    const acts = numberedActivities(state.detail?.studio);
+    try {
+      const [{ openAssignDialog }, { activityItem, studioItem }] = await Promise.all([
+        import("../../bcpss-teachers/assign-dialog.js"),
+        import("../../shared/class-platform/bcpss-assignments.js"),
+      ]);
+      const makers = indexes
+        ? indexes.map((n) => (level) =>
+            activityItem(unitId, n, { title: acts[n - 1]?.title || "", level: level || state.level }),
+          )
+        : [(level) => studioItem(unitId, { level: level || state.level })];
+      openAssignDialog({ makers, heading });
+    } catch {
+      // The assign dialog could not load (offline, or a unit id outside the class contract): hand out the link.
+      const n = indexes?.length === 1 ? indexes[0] : null;
+      const q = new URLSearchParams({ unit: unitId });
+      if (n) q.set("a", String(n));
+      if (state.level) q.set("level", state.level);
+      await copyLink(`/bcpss-teachers/language-studio/?${q}`);
+    }
+  }
+
+  function printKit(part, lesson) {
+    const out = document.getElementById("ukPrint");
+    if (!out || !state.detail || !state.plans) return;
+    out.innerHTML = printHTML(part, { detail: state.detail, plans: state.plans, lesson });
+    if (!out.innerHTML) return;
+    document.body.dataset.print = "unit";
+    const clear = () => {
+      delete document.body.dataset.print;
+      out.innerHTML = "";
+      window.removeEventListener("afterprint", clear);
+    };
+    window.addEventListener("afterprint", clear);
+    window.print();
+  }
+
+  function selectTab(id, focus = false) {
+    if (!TABS.some((t) => t.id === id)) return;
+    state.tab = id;
+    writeSaved({ tab: id });
+    render();
+    if (focus) host.querySelector(`#ukTab-${id}`)?.focus();
+  }
+
+  /** Clicks inside the Unit Teaching Kit. Returns true when the click was the kit's. */
+  async function handleKitClick(e) {
+    const t = e.target;
+    const tab = t.closest("[data-uk-tab]");
+    if (tab) {
+      selectTab(tab.dataset.ukTab);
+      return true;
+    }
+    const lv = t.closest("[data-uk-level]");
+    if (lv) {
+      state.level = LEVEL_IDS.includes(lv.dataset.ukLevel) ? lv.dataset.ukLevel : "";
+      writeSaved({ level: state.level });
+      render();
+      return true;
+    }
+    const dom = t.closest("[data-uk-domain]");
+    if (dom) {
+      state.domainFilter = dom.dataset.ukDomain;
+      render();
+      return true;
+    }
+    const copy = t.closest("[data-uk-copy]");
+    if (copy) {
+      await copyLink(copy.dataset.ukCopy);
+      return true;
+    }
+    const share = t.closest("[data-uk-share]");
+    if (share) {
+      const n = Number(share.dataset.ukShare);
+      await openAssign([n], `Share “${numberedActivities(state.detail?.studio)[n - 1]?.title || "this activity"}”`);
+      return true;
+    }
+    const lessonBtn = t.closest("[data-uk-assign-lesson]");
+    if (lessonBtn) {
+      const lesson = state.plans?.lessons?.[Number(lessonBtn.dataset.ukAssignLesson)];
+      if (lesson) await openAssign(lesson.steps.map((a) => a.n), `Assign ${lesson.title}`);
+      return true;
+    }
+    if (t.closest("[data-uk-assign-unit]")) {
+      await openAssign(null, `Share ${state.detail?.unit?.unit_title || "this unit"}`);
+      return true;
+    }
+    const print = t.closest("[data-uk-print]");
+    if (print) {
+      const lesson = print.dataset.ukLesson != null ? Number(print.dataset.ukLesson) : null;
+      printKit(print.dataset.ukPrint, Number.isInteger(lesson) ? lesson : null);
+      return true;
+    }
+    return false;
+  }
+
+  // Which ready lessons are unfolded survives a re-render (level change, tab switch).
+  host.addEventListener(
+    "toggle",
+    (e) => {
+      const fold = e.target.closest?.("[data-uk-lesson-fold]");
+      if (!fold || !state.openLessons) return;
+      const i = Number(fold.dataset.ukLessonFold);
+      if (fold.open) state.openLessons.add(i);
+      else state.openLessons.delete(i);
+    },
+    true,
+  );
+
+  host.addEventListener("change", (e) => {
+    if (e.target.matches("[data-uk-paper]")) {
+      state.paperOnly = e.target.checked;
+      render();
+      host.querySelector("[data-uk-paper]")?.focus();
+    }
+  });
+
+  // Tabs follow the ARIA tabs pattern: Left/Right/Home/End move between them.
+  host.addEventListener("keydown", (e) => {
+    const tab = e.target.closest?.("[data-uk-tab]");
+    if (!tab) return;
+    const ids = TABS.map((x) => x.id);
+    const i = ids.indexOf(tab.dataset.ukTab);
+    const next =
+      e.key === "ArrowRight"
+        ? ids[(i + 1) % ids.length]
+        : e.key === "ArrowLeft"
+          ? ids[(i - 1 + ids.length) % ids.length]
+          : e.key === "Home"
+            ? ids[0]
+            : e.key === "End"
+              ? ids[ids.length - 1]
+              : null;
+    if (!next) return;
+    e.preventDefault();
+    selectTab(next, true);
+  });
+
   host.addEventListener("click", async (e) => {
     const gradeBtn = e.target.closest("[data-uf-grade]");
     if (gradeBtn) {
@@ -380,6 +557,7 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
       loadUnitDetail(unitBtn.dataset.ufUnit);
       return;
     }
+    if (await handleKitClick(e)) return;
     const domBtn = e.target.closest("[data-uf-domain]");
     if (domBtn) {
       state.domainFilter = domBtn.dataset.ufDomain;

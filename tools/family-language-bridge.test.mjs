@@ -250,6 +250,10 @@ test("on a real page: the card mounts on Discover, the match game works, Read it
       card.querySelector(".wb-title .lang-en").textContent,
       /^\d+ of tonight's 9 math words are word twins$/,
     );
+    /* The card names the idea: a word twin is a cognate, with this lesson's own twin as the example. */
+    assert.match(card.querySelector(".wb-term .lang-en").textContent, /^Cognate\b/);
+    assert.match(card.querySelector(".wb-term .lang-es").textContent, /^Cognado\b/);
+    assert.match(card.querySelector(".wb-lede .lang-en").textContent, / are cognates\./);
     /* Always-visible Spanish words must not carry lang="es": the page's English mode hides [lang="es"]. */
     assert.equal(card.querySelectorAll('.wb-pairs [lang="es"]:not(.lang-es)').length, 0);
     assert.ok(card.querySelector(".wb-word--es b"), "shared letters are lit");

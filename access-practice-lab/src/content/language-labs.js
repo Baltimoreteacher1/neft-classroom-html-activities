@@ -421,6 +421,34 @@ export const LAB_PROGRAMS = Object.freeze({
 
 export const programForLab = (band) => LAB_PROGRAMS[band === "3-5" ? "3-5" : "6-8"];
 
+/**
+ * What the learner does on each step INSIDE one lab, in student words. The band programs above describe the whole
+ * path for teachers (and name all three labs at once), so a lab page shows these instead. Index 0 = Step 1.
+ */
+export const LAB_STEP_DO = Object.freeze({
+  "verb-time-machine": [
+    ["Read how the verb changes for each time. Tap Listen to hear it.", "Lee cómo cambia el verbo en cada tiempo. Toca Escuchar para oírlo."],
+    ["Drag the action along the timeline and watch the verb change.", "Arrastra la acción por la línea del tiempo y mira cómo cambia el verbo."],
+    ["Watch a writer pick the right verb, one step at a time.", "Mira cómo un escritor elige el verbo correcto, paso a paso."],
+    ["Type the verb that fits each sentence. A wrong try gets a clue, not the answer.", "Escribe el verbo que va en cada oración. Un intento equivocado recibe una pista, no la respuesta."],
+    ["Write about before, now and later. Check it, then listen to your writing.", "Escribe sobre antes, ahora y después. Revísalo y luego escucha lo que escribiste."],
+  ],
+  "connector-bridge": [
+    ["See how one connector changes what two ideas mean. Tap Listen on each bridge.", "Mira cómo un conector cambia lo que significan dos ideas. Toca Escuchar en cada puente."],
+    ["Build bridges between two ideas and see how each connector changes the meaning.", "Construye puentes entre dos ideas y mira cómo cada conector cambia el significado."],
+    ["Watch a writer choose a connector, one step at a time.", "Mira cómo un escritor elige un conector, paso a paso."],
+    ["Pick the connector that fits each pair of ideas. A wrong pick gets a clue, not the answer.", "Elige el conector que une cada par de ideas. Una elección equivocada recibe una pista, no la respuesta."],
+    ["Write two ideas and join them with a connector. Check it, then listen to your writing.", "Escribe dos ideas y únelas con un conector. Revísalo y luego escucha lo que escribiste."],
+  ],
+  "paragraph-xray": [
+    ["See the job of each sentence: topic, details, explanation and conclusion.", "Mira el trabajo de cada oración: tema, detalles, explicación y conclusión."],
+    ["Peel the paragraph into layers and inspect what each sentence does.", "Separa el párrafo en capas e inspecciona qué hace cada oración."],
+    ["Watch a writer label each sentence, one step at a time.", "Mira cómo un escritor marca cada oración, paso a paso."],
+    ["Label each sentence, put the paragraph in order, then rebuild it.", "Marca cada oración, ordena el párrafo y luego reconstrúyelo."],
+    ["Write your own paragraph with every job in it. Check it, then listen to your writing.", "Escribe tu propio párrafo con todos los trabajos. Revísalo y luego escucha lo que escribiste."],
+  ],
+});
+
 // ── Verb Time Machine ────────────────────────────────────────────────────────
 export const VERB_STOPS = {
   "3-5": ["past", "present", "present-progressive", "future"],

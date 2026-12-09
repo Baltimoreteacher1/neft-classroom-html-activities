@@ -275,6 +275,10 @@ async function main() {
       await page.goto(
         `${base}/access-practice-lab/future-language/worlds/w35-neighborhood-garden?rive=preview&band=3-5`,
       );
+      await page.waitForSelector("[data-fl-evaluate]", { timeout: 15000 });
+      // Word Tiles is the default way in; this check writes a free explanation, as a student does after "Write my own way".
+      if (await page.locator('[data-fl-mode="write"]').count())
+        await page.click('[data-fl-mode="write"]');
       await page.waitForSelector("[data-fl-draft]", { timeout: 15000 });
       await page.locator("[data-fl-char]").first().scrollIntoViewIfNeeded();
       await page
@@ -443,7 +447,7 @@ async function main() {
         r.values.worlds > 0 && r.values.simulations === 0 && /1 of 6 labs lit/.test(r.legend || ""),
         JSON.stringify({ worlds: r.values.worlds, legend: r.legend }),
       );
-      await page.locator(".fl-engine-chip--council").focus();
+      await page.locator(".fl-lab--council").focus();
       await page.keyboard.press("Enter");
       await page
         .waitForFunction(
@@ -454,6 +458,9 @@ async function main() {
           { timeout: 5000 },
         )
         .catch(() => {});
+      // Choosing a lab scrolls to its missions, and rive-stage mounts a host only once it is in view ("waiting"
+      // until then), so bring the engine back into view before asking whether its canvas is live.
+      await page.locator("[data-fl-engine]").scrollIntoViewIfNeeded();
       await page
         .waitForFunction(
           () => document.querySelector("[data-fl-engine]")?.dataset.rive === "on",
@@ -464,9 +471,15 @@ async function main() {
       const f = await page.evaluate(() => ({
         focus: JSON.parse(document.querySelector("[data-fl-engine]")?.dataset.flEngine || "{}")
           .focus,
-        pressed: document.querySelector(".fl-engine-chip--council")?.getAttribute("aria-pressed"),
+        pressed: document.querySelector(".fl-lab--council")?.getAttribute("aria-pressed"),
         rive: document.querySelector("[data-fl-engine]")?.dataset.rive,
-        blocks: [...document.querySelectorAll(".fl-system-block h2")].map((h) => h.id),
+        blocks: [
+          ...new Set(
+            [...document.querySelectorAll("[data-fl-card-system]")].map(
+              (c) => `sys-${c.dataset.flCardSystem}`,
+            ),
+          ),
+        ],
       }));
       check(
         "Engine: choosing a lab by keyboard moves the focus, filters the labs, and the canvas stays live",

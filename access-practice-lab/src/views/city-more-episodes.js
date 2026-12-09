@@ -268,7 +268,7 @@ function stepBodyHTML(I, ep, st, v, level, stepId) {
     const sp = ep.speak[level];
     return html`<p>${P(I, sp.task)}</p>
       <ul class="mk-starters">${sp.starters.map((s) => html`<li>${tgt(v, s)}</li>`)}</ul>
-      ${recorderHTML(`city-${ep.id}-speak`, { i18n: I, recording: isRecording() })}
+      ${recorderHTML(`city-${ep.id}-speak`, { i18n: I, recording: isRecording(`city-${ep.id}-speak`) })}
       <div class="wl-actions">
         <button type="button" class="btn" data-me-model aria-pressed="${String(ui.model)}">${ui.model ? I.T("Hide model", "Ocultar modelo") : I.T("Hear/see a model", "Ver un modelo")}</button>
         <button type="button" class="btn ${st.said ? "is-on" : ""}" data-me-said aria-pressed="${String(st.said)}">${st.said ? icon("check") : ""} ${I.T("I said it aloud", "Lo dije en voz alta")}</button>

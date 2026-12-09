@@ -140,7 +140,7 @@ body:has(.stu-page) { background: var(--bg-canvas); }
 .stu-mix-btn { min-height: 2.75rem; border-color: var(--line-strong); background: var(--surface-2); color: var(--ink); font-weight: 700; }
 .stu-mix-btn:hover { border-color: var(--brand); background: var(--brand-soft); }
 
-.stu-choices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-3); }
+.stu-choices { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s-3); }
 .stu-choice-wrap { position: relative; display: grid; }
 .stu-skill {
   --c: var(--ink-2);
@@ -162,6 +162,7 @@ body:has(.stu-page) { background: var(--bg-canvas); }
 .stu-skill.is-Speaking { --c: var(--stu-speaking); }
 .stu-skill.is-Writing { --c: var(--stu-writing); }
 .stu-skill.is-games { --c: var(--stu-games); }
+.stu-skill.is-wida { --c: #1d4f91; }
 .stu-skill-ico {
   display: grid;
   place-items: center;
@@ -336,7 +337,7 @@ body:has(.stu-page) { background: var(--bg-canvas); }
 }
 @media (max-width: 640px) {
   .stu-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stu-choices .stu-choice-wrap:last-child { grid-column: 1 / -1; }
+  .stu-choices .stu-choice-wrap:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .stu-more-links { grid-template-columns: minmax(0, 1fr); }
   .stu-grade-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stu-grade-btns li:last-child { grid-column: 1 / -1; }
@@ -410,6 +411,7 @@ body:has(.stu-page) { background: var(--bg-canvas); }
 .stu-code-form input { width: 11rem; min-height: 3rem; padding: 0 0.9rem; border: 2px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font: 700 1.15rem/1 var(--font-body, inherit); letter-spacing: 0.08em; text-transform: uppercase; }
 .stu-code-form input::placeholder { letter-spacing: normal; text-transform: none; font-weight: 500; }
 .stu-code-form .btn { min-height: 3rem; }
+.stu-teacher .stu-progress { width: 5.5rem; justify-self: start; }
 .stu-teacher-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .stu-teacher-all { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 44px; font-weight: 700; }
 

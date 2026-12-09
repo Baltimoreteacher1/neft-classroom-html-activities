@@ -1,508 +1,561 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Part 2: Beyond Prompts · Interactive Workshop · EduWonderLab PD</title>
-  <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="/pd/assets/pd-portal.css" />
-</head>
-<body class="mode-guided" data-pd-session="part2">
-  <a class="skip-link" href="#main">Skip to main content</a>
-  <div id="pd-live" class="sr-only" aria-live="polite"></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Session 2: Beyond Prompts · AI for the Classroom</title>
+    <meta
+      name="description"
+      content="Your step-by-step page for Session 2 of AI for the Classroom. Build a Gemini Gem and a reteach lesson you check against your own counts."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/pd/assets/pd-portal.css" />
+  </head>
+  <body class="pdx" data-pd-session="s2">
+    <a class="skip-link" href="#main">Skip to the current step</a>
+    <div id="pd-live" class="sr-only" aria-live="polite"></div>
 
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand-link" href="/pd/">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span>AI for the Classroom · Part 2</span>
-      </a>
-      <nav class="topnav" aria-label="PD navigation">
-        <a href="/pd/">PD Hub</a>
-        <a href="/pd/part-1/">Part 1</a>
-        <a href="/pd/part-2/" aria-current="page">Part 2</a>
-        <a href="/">Home</a>
-      </nav>
-    </div>
-    <div class="progress-strip">
-      <div class="progress-strip-inner">
-        <span class="progress-label" id="pd-progress-label">0 of 7 steps done</span>
-        <div class="progress-track" aria-hidden="true">
-          <div class="progress-fill" id="pd-progress-fill"></div>
-        </div>
-        <div class="mode-switch no-print" role="group" aria-label="View mode">
-          <button type="button" class="mode-btn" data-mode-btn="guided" aria-pressed="true">Step-by-Step</button>
-          <button type="button" class="mode-btn" data-mode-btn="all" aria-pressed="false">All Steps</button>
-        </div>
-        <button type="button" class="btn btn-ghost btn-sm no-print" id="btn-print-summary">Print / PDF</button>
+    <header class="pdx-top">
+      <div class="pdx-top-in">
+        <a class="pdx-brand" href="/pd/"
+          ><span class="pdx-dot" aria-hidden="true"></span><span>AI for the Classroom</span></a
+        >
+        <p class="pdx-where"><b>Session 2</b> · Beyond Prompts</p>
+        <button type="button" class="pdx-menu-btn" data-open-steps aria-haspopup="dialog">
+          All steps &amp; files
+        </button>
       </div>
-    </div>
-  </header>
+      <div class="pdx-progress" aria-hidden="true"><i data-progress-fill></i></div>
+    </header>
 
-  <main class="wrap" id="main">
-    <section class="hero" aria-labelledby="s2-title">
-      <p class="kicker">Session 2 · Interactive Participant Studio · 70 Min</p>
-      <h1 id="s2-title">Beyond Prompts</h1>
-      <p class="lede">
-        Follow along with the slides one step at a time. You will strip private data, count class mistakes by hand first,
-        build a reusable <strong>Class Helper (Gem)</strong>, and verify its reteach lesson against your own counts.
-      </p>
-      <div class="btn-row">
-        <a class="btn btn-primary" href="https://gemini.google.com/" target="_blank" rel="noopener">Open Gemini &nearr;</a>
-        <a class="btn btn-ghost" href="https://docs.new" target="_blank" rel="noopener">New Google Doc &nearr;</a>
-        <a class="btn btn-ghost" href="/pd/ai-for-the-classroom/session-2/">Presenter Slides</a>
+    <div class="pdx-layout">
+      <main id="main" class="pdx-main">
+        <!-- 1 · WELCOME -->
+        <section
+          class="pdx-screen"
+          data-screen="welcome"
+          data-title="Welcome"
+          data-mins="3"
+          data-next-label="Let's start"
+        >
+          <p class="pdx-kicker">Session 2 · 70 minutes · no Gem experience needed</p>
+          <h1 tabindex="-1">Beyond Prompts</h1>
+          <p class="pdx-lede">Today you make two things. You keep both.</p>
+          <ol class="pdx-make">
+            <li><b>Class Helper</b><span>a Gem that remembers your rules</span></li>
+            <li><b>A reteach lesson</b><span>10 minutes, checked against your own counts</span></li>
+          </ol>
+          <div class="pdx-card pdx-need">
+            <h2>Before you start</h2>
+            <ul class="pdx-ticks">
+              <li>Missed Session 1? Sit beside someone who was there.</li>
+              <li>Have this page in one window and Gemini in the other.</li>
+              <li>Your work saves on this device as you go. Nothing goes anywhere else.</li>
+            </ul>
+          </div>
+          <div class="pdx-card">
+            <h2>Quick check-in</h2>
+            <p>Could you tell when an AI answer is wrong?</p>
+            <div
+              class="pdx-f2f"
+              data-f2f="start"
+              role="group"
+              aria-label="Confidence at the start, 0 to 5"
+            >
+              <button type="button" data-val="0"><b>0</b><span>Not yet</span></button>
+              <button type="button" data-val="1"><b>1</b><span>Rarely</span></button>
+              <button type="button" data-val="2"><b>2</b><span>Sometimes</span></button>
+              <button type="button" data-val="3"><b>3</b><span>Usually</span></button>
+              <button type="button" data-val="4"><b>4</b><span>Confident</span></button>
+              <button type="button" data-val="5"><b>5</b><span>Always check</span></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2 · REDACT -->
+        <section
+          class="pdx-screen"
+          data-screen="redact"
+          data-title="Names disappear"
+          data-mins="3"
+          hidden
+        >
+          <p class="pdx-kicker">Step 2 · 3 minutes · with the slides</p>
+          <h1 tabindex="-1">Watch the names disappear</h1>
+          <p class="pdx-lede">
+            A made-up class. Every name and ID is invented. Tap a red column heading, or a single
+            cell, until nothing private is left.
+          </p>
+          <div class="pdx-row">
+            <span class="pdx-meter" data-pii-meter></span>
+            <button type="button" class="pdx-btn pdx-btn-soft" data-redact-all>
+              Black out all three
+            </button>
+            <button type="button" class="pdx-link-btn" data-redact-reset>Reset</button>
+          </div>
+          <div class="pdx-table-wrap">
+            <table class="pdx-table" data-redact-table>
+              <thead>
+                <tr>
+                  <th><button type="button" class="pdx-redact-th" data-col="0">Student</button></th>
+                  <th><button type="button" class="pdx-redact-th" data-col="1">ID</button></th>
+                  <th>
+                    <button type="button" class="pdx-redact-th" data-col="2">Support plan</button>
+                  </th>
+                  <th>Exit ticket</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><button type="button" class="pdx-cell" data-col="0">Ava Mitchell</button></td>
+                  <td><button type="button" class="pdx-cell" data-col="1">3310427</button></td>
+                  <td>
+                    <button type="button" class="pdx-cell" data-col="2">IEP · reading</button>
+                  </td>
+                  <td>Q1: 7 cups (added)</td>
+                </tr>
+                <tr>
+                  <td><button type="button" class="pdx-cell" data-col="0">Jordan Tate</button></td>
+                  <td><button type="button" class="pdx-cell" data-col="1">3310512</button></td>
+                  <td><button type="button" class="pdx-cell" data-col="2">none</button></td>
+                  <td>Q1: 9 cups (correct)</td>
+                </tr>
+                <tr>
+                  <td><button type="button" class="pdx-cell" data-col="0">Mateo Ruiz</button></td>
+                  <td><button type="button" class="pdx-cell" data-col="1">3310688</button></td>
+                  <td>
+                    <button type="button" class="pdx-cell" data-col="2">ELL · level 2</button>
+                  </td>
+                  <td>Q2: $20 (flipped)</td>
+                </tr>
+                <tr>
+                  <td><button type="button" class="pdx-cell" data-col="0">Kayla Wright</button></td>
+                  <td><button type="button" class="pdx-cell" data-col="1">3310741</button></td>
+                  <td><button type="button" class="pdx-cell" data-col="2">504 · ADHD</button></td>
+                  <td>Q2: $5 (correct)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pdx-feedback is-ok" data-redact-done hidden>
+            <b>Safe to paste.</b> What is left is the question and the result. That is all the AI
+            needs.
+          </div>
+        </section>
+
+        <!-- 3 · COUNT -->
+        <section
+          class="pdx-screen"
+          data-screen="count"
+          data-title="Count first"
+          data-mins="10"
+          hidden
+        >
+          <div class="pdx-head">
+            <div>
+              <p class="pdx-kicker">Step 3 · 10 minutes · with a partner, no computer</p>
+              <h1 tabindex="-1">Count the mistakes first</h1>
+            </div>
+            <div class="pdx-timer" data-timer="7"></div>
+          </div>
+          <p class="pdx-lede">
+            You count before the AI does. Your numbers become the answer key you test it against.
+          </p>
+          <div class="pdx-card">
+            <h2>The exit ticket</h2>
+            <p>
+              <b>Q1.</b> 2 cups of juice for every 3 cups of water. How much water goes with 6 cups
+              of juice? <b>Answer: 9</b>
+            </p>
+            <p><b>Q2.</b> 4 pencils cost $2. How much do 10 pencils cost? <b>Answer: $5</b></p>
+          </div>
+          <div class="pdx-table-wrap"><table class="pdx-table" data-class-table></table></div>
+          <div class="pdx-card">
+            <h2>Your four counts</h2>
+            <div class="pdx-counts">
+              <label
+                ><span>None (both right)</span
+                ><input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="8"
+                  class="pdx-input"
+                  data-count="none"
+                  data-save="c-none"
+              /></label>
+              <label
+                ><span>Added instead of multiplying</span
+                ><input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="8"
+                  class="pdx-input"
+                  data-count="added"
+                  data-save="c-added"
+              /></label>
+              <label
+                ><span>Flipped the ratio</span
+                ><input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="8"
+                  class="pdx-input"
+                  data-count="flipped"
+                  data-save="c-flipped"
+              /></label>
+              <label
+                ><span>Skipped Q2</span
+                ><input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="8"
+                  class="pdx-input"
+                  data-count="skipped"
+                  data-save="c-skipped"
+              /></label>
+            </div>
+            <div class="pdx-row">
+              <span class="pdx-score" data-count-sum></span
+              ><button type="button" class="pdx-btn pdx-btn-navy" data-check-counts>
+                Check my counts
+              </button>
+            </div>
+            <div class="pdx-feedback" data-count-note hidden></div>
+          </div>
+          <p class="pdx-done-when">
+            <b>Done when</b> your four numbers add up to 8. Stuck? Count the word “None” first.
+          </p>
+        </section>
+
+        <!-- 4 · BUILD GEM -->
+        <section
+          class="pdx-screen"
+          data-screen="gem"
+          data-title="Task 1: Build"
+          data-mins="17"
+          data-artifact="gem"
+          data-next-label="Class Helper is saved"
+          hidden
+        >
+          <div class="pdx-head">
+            <div>
+              <p class="pdx-kicker">Task 1 of 2 · 17 minutes</p>
+              <h1 tabindex="-1">Build your helper</h1>
+            </div>
+            <div class="pdx-timer" data-timer="14"></div>
+          </div>
+          <p class="pdx-lede">A Gem is a helper you set up once. You give it a name and instructions, and it follows them every time you open it, like the note you leave a substitute.</p>
+
+          <div class="pdx-card pdx-gem-goal">
+            <h2>What you are building</h2>
+            <div class="pdx-gem">
+              <div class="pdx-gem-row"><span class="pdx-gem-k">Name</span><b>Class Helper</b></div>
+              <div class="pdx-gem-row">
+                <span class="pdx-gem-k">Its job</span>
+                <div>
+                  <p>You paste in exit ticket results with no names. It does four things:</p>
+                  <ol class="pdx-gem-jobs">
+                    <li>Counts each kind of mistake, in a table</li>
+                    <li>Names the most common mistake</li>
+                    <li>Writes a 10-minute reteach lesson for it</li>
+                    <li>Labels your TEACH moves: T2 choose, T3 justify, T4 revise</li>
+                  </ol>
+                  <p class="pdx-gem-rule">Rule: it never asks for student names.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h2 class="pdx-steps-h">Build it in 5 steps</h2>
+
+          <div class="pdx-card pdx-sub">
+            <h2><span class="pdx-n">1</span> Open the Gem maker</h2>
+            <p>In Gemini, click <kbd>Settings</kbd> at the bottom of the left menu, then <kbd>Gems</kbd>, then <kbd>New Gem</kbd>.</p>
+            <div class="pdx-mock" aria-label="Sketch of the New Gem screen: a Name box and an Instructions box on the left, a preview chat on the right" role="img">
+              <div class="pdx-mock-form"><span>Name</span><i></i><span>Instructions</span><i class="pdx-mock-big"></i><b>Save</b></div>
+              <div class="pdx-mock-prev"><span>Preview</span><i></i></div>
+            </div>
+            <p class="pdx-hint">You should see a <b>Name</b> box, an <b>Instructions</b> box, and a <b>preview</b> chat beside them.</p>
+            <ol class="pdx-do pdx-do-tight"><li><label><input type="checkbox" data-save="g1" /><span>I see the New Gem screen</span></label></li></ol>
+            <details class="pdx-more"><summary>Can't find Settings or Gems?</summary><p>Click the menu icon (three lines) at the top left to open the side menu. On some screens, Gems is listed in that menu directly. Still nothing? Jump to "No Gems on your account" at the bottom of this step.</p></details>
+          </div>
+
+          <div class="pdx-card pdx-sub">
+            <h2><span class="pdx-n">2</span> Name it</h2>
+            <div class="pdx-row"><button type="button" class="pdx-btn pdx-btn-navy" data-copy-activity="s2-gem" data-copy-field="name">Copy “Class Helper”</button><span>Paste it into <kbd>Name</kbd>.</span></div>
+            <ol class="pdx-do pdx-do-tight"><li><label><input type="checkbox" data-save="g2" /><span>The name is in</span></label></li></ol>
+          </div>
+
+          <div class="pdx-card pdx-sub">
+            <h2><span class="pdx-n">3</span> Give it instructions</h2>
+            <p>Copy the whole box. Paste it into <kbd>Instructions</kbd>.</p>
+            <div class="pdx-prompt" data-prompt="s2-gem" data-where="Instructions"></div>
+            <ol class="pdx-do pdx-do-tight"><li><label><input type="checkbox" data-save="g3" /><span>The instructions are in</span></label></li></ol>
+          </div>
+
+          <div class="pdx-card pdx-sub">
+            <h2><span class="pdx-n">4</span> Test it in the preview</h2>
+            <div class="pdx-row"><button type="button" class="pdx-btn pdx-btn-navy" data-copy-activity="s2-gem" data-copy-field="test">Copy “What do you do?”</button><span>Paste it into the preview chat. Press <kbd>Enter</kbd>.</span></div>
+            <p class="pdx-hint"><b>A working Gem:</b> <span data-act-text="s2-gem:expect"></span> If it doesn't, check that the whole instructions box was pasted.</p>
+            <ol class="pdx-do pdx-do-tight"><li><label><input type="checkbox" data-save="g4" /><span>It describes its job</span></label></li></ol>
+          </div>
+
+          <div class="pdx-card pdx-sub">
+            <h2><span class="pdx-n">5</span> Save it</h2>
+            <p>Click <kbd>Save</kbd>. The preview alone does not save your Gem.</p>
+            <ol class="pdx-do pdx-do-tight"><li><label><input type="checkbox" data-save="g5" /><span>Class Helper is in my list of Gems</span></label></li></ol>
+          </div>
+
+          <details class="pdx-more">
+            <summary>No Gems on your account?</summary>
+            <p>Use your school Google account. If Gems still don't appear, open a new chat, paste the instructions box first, then paste class results in that same chat. It works the same for today.</p>
+          </details>
+        </section>
+
+        <!-- 5 · TEST GEM -->
+        <section
+          class="pdx-screen"
+          data-screen="test"
+          data-title="Task 2: Test"
+          data-mins="21"
+          data-artifact="reteach"
+          data-next-label="I saved my reteach lesson"
+          hidden
+        >
+          <div class="pdx-head">
+            <div>
+              <p class="pdx-kicker">Task 2 of 2 · 21 minutes</p>
+              <h1 tabindex="-1">Test your helper</h1>
+            </div>
+            <div class="pdx-timer" data-timer="18"></div>
+          </div>
+          <div class="pdx-card">
+            <h2>First: would you trust this?</h2>
+            <p>A made-up AI reply: <q>Most students understand ratios. Review ratio skills.</q></p>
+            <div class="pdx-vote">
+              <button type="button" data-trust="yes">Yes, I'd teach from it</button
+              ><button type="button" data-trust="no">No, too vague</button>
+            </div>
+            <div class="pdx-feedback" data-trust-note hidden></div>
+          </div>
+          <h2 class="pdx-steps-h">Test it in 4 steps</h2>
+
+          <div class="pdx-card pdx-sub">
+            <h2><span class="pdx-n">1</span> Open Class Helper</h2>
+            <p>In Gemini, click <kbd>Settings</kbd>, then <kbd>Gems</kbd>, then <b>Class Helper</b>. A new chat opens with your helper.</p>
+            <ol class="pdx-do pdx-do-tight"><li><label><input type="checkbox" data-save="x1" /><span>Class Helper is open</span></label></li></ol>
+          </div>
+
+          <div class="pdx-card pdx-sub">
+            <h2><span class="pdx-n">2</span> Paste the class results</h2>
+            <p>The same made-up class you counted by hand. No names.</p>
+            <div class="pdx-prompt" data-prompt="s2-test" data-where="Class Helper"></div>
+            <ol class="pdx-do pdx-do-tight"><li><label><input type="checkbox" data-save="x2" /><span>Pasted, and it answered</span></label></li></ol>
+          </div>
+
+          <div class="pdx-card pdx-sub">
+            <h2><span class="pdx-n">3</span> Check its work</h2>
+            <ol class="pdx-do pdx-do-tight">
+              <li><label><input type="checkbox" data-save="x3" /><span><b>Counts:</b> they match yours. You counted <span data-your-counts></span>.</span></label></li>
+              <li><label><input type="checkbox" data-save="x5" /><span><b>Lesson:</b> it reteaches the most common mistake, in about 10 minutes.</span></label></li>
+              <li><label><input type="checkbox" data-save="x6" /><span><b>TEACH labels:</b> T2, T3 and T4 are there, and students do each one.</span></label></li>
+            </ol>
+            <div class="pdx-follow">
+              <p>Something off? Copy a fix into the same chat:</p>
+              <div class="pdx-row">
+                <button type="button" class="pdx-btn pdx-btn-soft" data-copy="Count again, one student at a time.">Counts are off</button>
+                <button type="button" class="pdx-btn pdx-btn-soft" data-copy="Rewrite the lesson so students do each TEACH step.">Teacher does it all</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pdx-card pdx-sub">
+            <h2><span class="pdx-n">4</span> Save the lesson</h2>
+            <p>Under the answer, click <kbd>Share &amp; export</kbd>, then <kbd>Export to Docs</kbd>.</p>
+            <ol class="pdx-do pdx-do-tight"><li><label><input type="checkbox" data-save="x4" /><span>My reteach lesson is in Google Docs</span></label></li></ol>
+          </div>
+        </section>
+
+        <!-- 6 · SHARE -->
+        <section
+          class="pdx-screen"
+          data-screen="share"
+          data-title="Share and pick a day"
+          data-mins="11"
+          hidden
+        >
+          <div class="pdx-head">
+            <div>
+              <p class="pdx-kicker">Step 6 · 11 minutes · with a partner</p>
+              <h1 tabindex="-1">Show a partner, pick a day</h1>
+            </div>
+            <div class="pdx-timer" data-timer-secs="30"></div>
+          </div>
+          <p class="pdx-lede">Say two sentences. The second one is where your teaching lives.</p>
+          <div class="pdx-two">
+            <div>
+              <label class="pdx-label" for="s2-sugg">“My helper suggested…”</label
+              ><textarea id="s2-sugg" class="pdx-input" data-save="sugg" rows="3"></textarea>
+            </div>
+            <div>
+              <label class="pdx-label" for="s2-chg">“I would change it, because my students…”</label
+              ><textarea id="s2-chg" class="pdx-input" data-save="change" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="pdx-card">
+            <h2>Pick your day</h2>
+            <p>After my next exit ticket, I will open Class Helper on…</p>
+            <div class="pdx-days" role="group" aria-label="Day of the week">
+              <button type="button" data-day="Monday">Mon</button
+              ><button type="button" data-day="Tuesday">Tue</button
+              ><button type="button" data-day="Wednesday">Wed</button
+              ><button type="button" data-day="Thursday">Thu</button
+              ><button type="button" data-day="Friday">Fri</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7 · FINISH -->
+        <section
+          class="pdx-screen"
+          data-screen="finish"
+          data-title="Close"
+          data-mins="5"
+          data-finish
+          hidden
+        >
+          <p class="pdx-kicker">Close · 5 minutes</p>
+          <h1 tabindex="-1">You can do this now</h1>
+          <p class="pdx-lede">AI drafts. You check it and decide what to teach.</p>
+          <div class="pdx-card">
+            <h2>Check-out</h2>
+            <p>Could you tell when an AI answer is wrong?</p>
+            <div
+              class="pdx-f2f"
+              data-f2f="end"
+              role="group"
+              aria-label="Confidence at the end, 0 to 5"
+            >
+              <button type="button" data-val="0"><b>0</b><span>Not yet</span></button>
+              <button type="button" data-val="1"><b>1</b><span>Rarely</span></button>
+              <button type="button" data-val="2"><b>2</b><span>Sometimes</span></button>
+              <button type="button" data-val="3"><b>3</b><span>Usually</span></button>
+              <button type="button" data-val="4"><b>4</b><span>Confident</span></button>
+              <button type="button" data-val="5"><b>5</b><span>Always check</span></button>
+            </div>
+            <p class="pdx-feedback is-ok" data-f2f-growth hidden></p>
+          </div>
+          <div class="pdx-cert" data-cert>
+            <p class="pdx-cert-k">AI for the Classroom · Session 2</p>
+            <h2>Beyond Prompts</h2>
+            <label class="pdx-label" for="s2-name"
+              >Your name (optional, stays on this device)</label
+            >
+            <input
+              id="s2-name"
+              class="pdx-input pdx-cert-name"
+              data-save="name"
+              autocomplete="name"
+            />
+            <p>made these with AI and checked them:</p>
+            <ul class="pdx-cert-list" data-cert-list></ul>
+            <p class="pdx-cert-meta" data-cert-meta></p>
+          </div>
+          <div class="pdx-row pdx-finish-actions">
+            <button type="button" class="pdx-btn pdx-btn-navy" data-print-cert>
+              Print or save as PDF
+            </button>
+            <button type="button" class="pdx-btn pdx-btn-soft" data-copy-summary>
+              Copy my takeaways
+            </button>
+            <a
+              class="pdx-btn pdx-btn-soft"
+              href="/pd/ai-for-the-classroom/supplemental/session-2-keep-exploring.html"
+              >Keep exploring</a
+            >
+          </div>
+          <div class="pdx-card pdx-nextup">
+            <h2>Back to the start</h2>
+            <p>Both sessions, slides and handouts are on the PD page.</p>
+            <div class="pdx-row">
+              <a class="pdx-btn pdx-btn-gold" href="/pd/">PD home</a
+              ><a class="pdx-btn pdx-btn-soft" href="/pd/part-1/">Review Session 1</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="pdx-shelf" aria-labelledby="shelf-h">
+        <h2 id="shelf-h">My build <span data-shelf-count></span></h2>
+        <ol>
+          <li data-shelf="gem">
+            <button type="button" data-go="gem"><b>Class Helper</b><span>a saved Gem</span></button>
+          </li>
+          <li data-shelf="reteach">
+            <button type="button" data-go="test">
+              <b>Reteach lesson</b><span>checked against my counts</span>
+            </button>
+          </li>
+        </ol>
+      </aside>
+    </div>
+
+    <nav class="pdx-bottom" aria-label="Step navigation">
+      <div class="pdx-bottom-in">
+        <button type="button" class="pdx-btn pdx-btn-ghost" data-back>Back</button>
+        <span class="pdx-stepno" data-stepno></span>
+        <button type="button" class="pdx-btn pdx-btn-gold" data-next></button>
       </div>
-    </section>
-
-    <div class="quick-bar" aria-label="Session 2 quick files">
-      <span class="quick-bar-label">Session 2 Files</span>
-      <a class="chip-link" href="/pd/ai-for-the-classroom/session-2/session-2-handout.html">Interactive Handout</a>
-      <a class="chip-link" href="/pd/ai-for-the-classroom/session-2/session-2-handout.pdf">Print Handout PDF</a>
-      <a class="chip-link" href="/pd/ai-for-the-classroom/supplemental/session-2-keep-exploring.html">Keep Exploring</a>
-      <a class="chip-link" href="/pd/ai-for-the-classroom/pdfs/02-session-2-beyond-prompts.pdf">Slides PDF</a>
-      <a class="chip-link" href="https://www.baltimorecityschools.org/page/ai-guidance" target="_blank" rel="noopener">City Schools AI Guidance &nearr;</a>
-    </div>
-
-    <!-- 7-stop slide-synced roadmap -->
-    <nav class="roadmap no-print" aria-label="Workshop steps">
-      <button type="button" class="roadmap-btn is-active" data-roadmap-step="open">
-        <span class="roadmap-top"><span>Step 1 · 3m</span><span class="rm-tick"></span></span>
-        <span class="roadmap-title">Two Things</span>
-      </button>
-      <button type="button" class="roadmap-btn" data-roadmap-step="redact">
-        <span class="roadmap-top"><span>Step 2 · 3m</span><span class="rm-tick"></span></span>
-        <span class="roadmap-title">Names Disappear</span>
-      </button>
-      <button type="button" class="roadmap-btn" data-roadmap-step="count">
-        <span class="roadmap-top"><span>Step 3 · 10m</span><span class="rm-tick"></span></span>
-        <span class="roadmap-title">Count First</span>
-      </button>
-      <button type="button" class="roadmap-btn" data-roadmap-step="build">
-        <span class="roadmap-top"><span>Step 4 · 17m</span><span class="rm-tick"></span></span>
-        <span class="roadmap-title">Task 1: Build Gem</span>
-      </button>
-      <button type="button" class="roadmap-btn" data-roadmap-step="test">
-        <span class="roadmap-top"><span>Step 5 · 21m</span><span class="rm-tick"></span></span>
-        <span class="roadmap-title">Task 2: Test It</span>
-      </button>
-      <button type="button" class="roadmap-btn" data-roadmap-step="share">
-        <span class="roadmap-top"><span>Step 6 · 11m</span><span class="rm-tick"></span></span>
-        <span class="roadmap-title">Share &amp; Day</span>
-      </button>
-      <button type="button" class="roadmap-btn" data-roadmap-step="close">
-        <span class="roadmap-top"><span>Step 7 · 5m</span><span class="rm-tick"></span></span>
-        <span class="roadmap-title">Close</span>
-      </button>
     </nav>
 
-    <!-- ========== STEP 1: TWO THINGS TODAY ========== -->
-    <section class="step-section is-active-stage" id="sec-open" data-step-section="open" aria-labelledby="h-open">
-      <div class="step-header">
-        <div>
-          <div class="step-meta">
-            <span class="badge badge-sky">Step 1 of 7 · 0:00&ndash;0:03</span>
-            <span class="badge badge-gold">Overview</span>
-          </div>
-          <h2 class="step-title" id="h-open">Today You Make Two Things</h2>
-          <p class="step-sub">No experience with Gems needed. If you missed Session 1, sit beside a partner who was there.</p>
-        </div>
-        <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark step complete</button>
+    <dialog class="pdx-dialog" data-steps-dialog aria-labelledby="steps-h">
+      <div class="pdx-dialog-head">
+        <h2 id="steps-h">All steps</h2>
+        <button type="button" class="pdx-btn pdx-btn-ghost" data-close-steps>Close</button>
       </div>
+      <ol class="pdx-steplist" data-steplist></ol>
+      <h3>Files for this session</h3>
+      <ul class="pdx-files">
+        <li>
+          <a href="/pd/ai-for-the-classroom/session-2/session-2-handout.html"
+            >Handout with Copy buttons</a
+          >
+        </li>
+        <li>
+          <a href="/pd/ai-for-the-classroom/session-2/session-2-handout.pdf"
+            >Handout to print (PDF)</a
+          >
+        </li>
+        <li><a href="/pd/ai-for-the-classroom/session-2/">Slides</a></li>
+        <li>
+          <a href="/pd/ai-for-the-classroom/supplemental/session-2-keep-exploring.html"
+            >Keep exploring</a
+          >
+        </li>
+        <li>
+          <a
+            href="https://www.baltimorecityschools.org/page/ai-guidance"
+            target="_blank"
+            rel="noopener"
+            >City Schools AI guidance ↗</a
+          >
+        </li>
+      </ul>
+      <button type="button" class="pdx-link-btn" data-reset>
+        Start over (clears this page's saved work)
+      </button>
+    </dialog>
 
-      <div class="grid-2">
-        <div class="card card-accent">
-          <h3>1. A helper (Gem)</h3>
-          <p>It remembers your rules, so you never have to retype them.</p>
-        </div>
-        <div class="card card-gold">
-          <h3>2. A reteach lesson</h3>
-          <p>Ten minutes, built from class mistakes &mdash; and checked against your own counts.</p>
-        </div>
-      </div>
+    <div class="pdx-toast" data-toast role="status" hidden></div>
 
-      <div class="lab-card">
-        <h3>Fist to Five (Start Check-In)</h3>
-        <p>Could you tell when an AI answer is wrong?</p>
-        <div class="f2f-row" data-f2f="start" role="group" aria-label="Start confidence rating 0 to 5">
-          <button type="button" class="f2f-btn" data-val="0" aria-pressed="false"><b>0</b><span>Not yet</span></button>
-          <button type="button" class="f2f-btn" data-val="1" aria-pressed="false"><b>1</b><span>Rarely</span></button>
-          <button type="button" class="f2f-btn" data-val="2" aria-pressed="false"><b>2</b><span>Sometimes</span></button>
-          <button type="button" class="f2f-btn" data-val="3" aria-pressed="false"><b>3</b><span>Usually</span></button>
-          <button type="button" class="f2f-btn" data-val="4" aria-pressed="false"><b>4</b><span>Confident</span></button>
-          <button type="button" class="f2f-btn" data-val="5" aria-pressed="false"><b>5</b><span>Always check</span></button>
-        </div>
-      </div>
-
-      <div class="stage-nav">
-        <span class="step-sub">Ready? Let&rsquo;s practice stripping private student info first.</span>
-        <button type="button" class="btn btn-navy guided-only" data-stage-jump="next">Next: Watch Names Disappear &rarr;</button>
-      </div>
-    </section>
-
-    <!-- ========== STEP 2: WATCH THE NAMES DISAPPEAR ========== -->
-    <section class="step-section" id="sec-redact" data-step-section="redact" aria-labelledby="h-redact">
-      <div class="step-header">
-        <div>
-          <div class="step-meta">
-            <span class="badge badge-sky">Step 2 of 7 · 0:03&ndash;0:06</span>
-            <span class="badge badge-gold">Interactive Redaction Lab</span>
-          </div>
-          <h2 class="step-title" id="h-redact">Watch the Names Disappear</h2>
-          <p class="step-sub">Made-up sample class &mdash; every name and ID below is invented. Click each red column header (or individual cells) until <strong>0 private details</strong> remain.</p>
-        </div>
-        <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark step complete</button>
-      </div>
-
-      <div class="btn-row" style="margin-bottom:12px">
-        <span class="pii-pill" id="pii-meter">Private details showing: 18</span>
-        <button type="button" class="btn btn-navy btn-sm no-print" id="btn-redact-all">Black out all private columns</button>
-        <button type="button" class="btn btn-outline btn-sm no-print" id="btn-redact-reset">Reset</button>
-      </div>
-
-      <div class="table-wrap">
-        <table class="pd-table" id="redact-table">
-          <thead>
-            <tr>
-              <th class="redact-th" data-col="0" title="Click to black out column">Student &#10005;</th>
-              <th class="redact-th" data-col="1" title="Click to black out column">ID &#10005;</th>
-              <th class="redact-th" data-col="2" title="Click to black out column">Support plan &#10005;</th>
-              <th>Exit ticket</th>
-              <th>Result</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><span class="redact-cell" data-col="0">Ava Mitchell</span></td><td><span class="redact-cell" data-col="1">3310427</span></td><td><span class="redact-cell" data-col="2">IEP · reading</span></td><td>Q1: 7 cups</td><td>added</td></tr>
-            <tr><td><span class="redact-cell" data-col="0">Jordan Tate</span></td><td><span class="redact-cell" data-col="1">3310512</span></td><td><span class="redact-cell" data-col="2">none</span></td><td>Q1: 9 cups</td><td>correct</td></tr>
-            <tr><td><span class="redact-cell" data-col="0">Mateo Ruiz</span></td><td><span class="redact-cell" data-col="1">3310688</span></td><td><span class="redact-cell" data-col="2">ELL · level 2</span></td><td>Q2: $8</td><td>added</td></tr>
-            <tr><td><span class="redact-cell" data-col="0">Kayla Wright</span></td><td><span class="redact-cell" data-col="1">3310741</span></td><td><span class="redact-cell" data-col="2">504 · ADHD</span></td><td>Q2: $5</td><td>correct</td></tr>
-            <tr><td><span class="redact-cell" data-col="0">Malik Dorsey</span></td><td><span class="redact-cell" data-col="1">3310803</span></td><td><span class="redact-cell" data-col="2">none</span></td><td>Q1: 7 cups</td><td>added</td></tr>
-            <tr><td><span class="redact-cell" data-col="0">Sofia Lane</span></td><td><span class="redact-cell" data-col="1">3310956</span></td><td><span class="redact-cell" data-col="2">IEP · math</span></td><td>Q3: 50 mph</td><td>correct</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div id="redact-clean-preview" class="feedback-note ok" hidden>
-        <strong>Clean data ready!</strong> What is left is only the question and the result (<code>Q1: 7 cups (added), Q1: 9 cups (correct)...</code>). That is all the AI ever needs.
-      </div>
-
-      <div class="stage-nav">
-        <button type="button" class="btn btn-outline guided-only" data-stage-jump="prev">&larr; Back</button>
-        <button type="button" class="btn btn-navy guided-only" data-stage-jump="next">Next: Count the Mistakes &rarr;</button>
-      </div>
-    </section>
-
-    <!-- ========== STEP 3: COUNT THE MISTAKES ========== -->
-    <section class="step-section" id="sec-count" data-step-section="count" aria-labelledby="h-count">
-      <div class="step-header">
-        <div>
-          <div class="step-meta">
-            <span class="badge badge-gold">Step 3 of 7 · Warm-Up · 7m + 3m Check</span>
-            <span class="badge badge-sky">0:06&ndash;0:16</span>
-          </div>
-          <h2 class="step-title" id="h-count">Count the Mistakes First</h2>
-          <p class="step-sub">You count before the AI does. Use the highlight buttons if you like, enter your four counts, and click <strong>Check My Counts</strong>.</p>
-        </div>
-        <div class="btn-row">
-          <div class="timer-box no-print" data-timer-mins="7">
-            <span class="timer-display">7:00</span>
-            <button type="button" class="btn btn-navy btn-sm" data-timer-toggle>Start</button>
-            <button type="button" class="btn btn-outline btn-sm" data-timer-reset>Reset</button>
-          </div>
-          <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark step complete</button>
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom:14px">
-        <h3>Today&rsquo;s Sample Exit Ticket</h3>
-        <p><strong>Q1.</strong> 2 cups of juice for every 3 cups of water. How much water goes with 6 cups of juice? <strong>Answer: 9</strong></p>
-        <p><strong>Q2.</strong> 4 pencils cost $2. How much do 10 pencils cost? <strong>Answer: $5</strong></p>
-      </div>
-
-      <div class="btn-row no-print" style="margin-bottom:8px">
-        <span class="quick-bar-label">Highlight rows:</span>
-        <button type="button" class="btn btn-outline btn-sm" data-hl-mistake="none">None</button>
-        <button type="button" class="btn btn-outline btn-sm" data-hl-mistake="added">Added</button>
-        <button type="button" class="btn btn-outline btn-sm" data-hl-mistake="flipped">Flipped</button>
-        <button type="button" class="btn btn-outline btn-sm" data-hl-mistake="skipped">Skipped Q2</button>
-        <button type="button" class="btn btn-outline btn-sm" data-hl-mistake="clear">Clear</button>
-      </div>
-
-      <div class="table-wrap">
-        <table class="pd-table" id="class-table">
-          <thead>
-            <tr><th>Student</th><th>Q1</th><th>Q2</th><th>Mistake</th></tr>
-          </thead>
-          <tbody>
-            <tr data-mistake="none"><td>S01</td><td>9</td><td>$5</td><td>None</td></tr>
-            <tr data-mistake="added"><td>S02</td><td>7</td><td>$8</td><td>Added instead of multiplying</td></tr>
-            <tr data-mistake="none"><td>S03</td><td>9</td><td>$5</td><td>None</td></tr>
-            <tr data-mistake="flipped"><td>S04</td><td>4</td><td>$5</td><td>Flipped the ratio</td></tr>
-            <tr data-mistake="skipped"><td>S05</td><td>9</td><td>-</td><td>Skipped Q2</td></tr>
-            <tr data-mistake="added"><td>S06</td><td>7</td><td>$5</td><td>Added instead of multiplying</td></tr>
-            <tr data-mistake="flipped"><td>S07</td><td>4</td><td>$20</td><td>Flipped the ratio</td></tr>
-            <tr data-mistake="none"><td>S08</td><td>9</td><td>$5</td><td>None</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="count-grid">
-        <div class="count-field"><label for="c-none">Both correct (None)</label><input type="number" min="0" max="8" id="c-none" data-count-input="none" data-save="s2-c-none" placeholder="0" /></div>
-        <div class="count-field"><label for="c-added">Added instead of multiplying</label><input type="number" min="0" max="8" id="c-added" data-count-input="added" data-save="s2-c-added" placeholder="0" /></div>
-        <div class="count-field"><label for="c-flipped">Flipped the ratio</label><input type="number" min="0" max="8" id="c-flipped" data-count-input="flipped" data-save="s2-c-flipped" placeholder="0" /></div>
-        <div class="count-field"><label for="c-skipped">Skipped Q2</label><input type="number" min="0" max="8" id="c-skipped" data-count-input="skipped" data-save="s2-c-skipped" placeholder="0" /></div>
-      </div>
-
-      <div class="btn-row">
-        <span class="badge badge-sky" id="count-sum">Total: 0 / 8</span>
-        <button type="button" class="btn btn-navy btn-sm" id="btn-check-counts">Check My Counts</button>
-      </div>
-
-      <div id="counts-feedback" class="feedback-note" hidden></div>
-
-      <div id="counts-key" class="lab-card" hidden>
-        <h3>Your Counts, Your Answer Key</h3>
-        <div class="bar-row"><span>Both correct</span><div class="bar-track"><div class="bar-fill ok" style="width:37.5%"></div></div><strong>3</strong></div>
-        <div class="bar-row"><span>Added instead of multiplying</span><div class="bar-track"><div class="bar-fill" style="width:25%"></div></div><strong>2</strong></div>
-        <div class="bar-row"><span>Flipped the ratio</span><div class="bar-track"><div class="bar-fill" style="width:25%"></div></div><strong>2</strong></div>
-        <div class="bar-row"><span>Skipped Q2</span><div class="bar-track"><div class="bar-fill" style="width:12.5%"></div></div><strong>1</strong></div>
-      </div>
-
-      <div class="callout-grid">
-        <div class="callout callout-done"><strong>Done when:</strong> Your four numbers add up to 8.</div>
-        <div class="callout callout-stuck"><strong>Stuck?</strong> Count the word <span class="kbd">None</span> first.</div>
-      </div>
-
-      <div class="stage-nav">
-        <button type="button" class="btn btn-outline guided-only" data-stage-jump="prev">&larr; Back</button>
-        <button type="button" class="btn btn-navy guided-only" data-stage-jump="next">Next: Task 1 (Build Your Gem) &rarr;</button>
-      </div>
-    </section>
-
-    <!-- ========== STEP 4: TASK 1: BUILD YOUR HELPER (GEM) ========== -->
-    <section class="step-section" id="sec-build" data-step-section="build" aria-labelledby="h-build">
-      <div class="step-header">
-        <div>
-          <div class="step-meta">
-            <span class="badge badge-gold">Step 4 of 7 · Task 1 of 2 · 14 Min</span>
-            <span class="badge badge-sky">0:16&ndash;0:33</span>
-          </div>
-          <h2 class="step-title" id="h-build">Build Your Helper (Gem)</h2>
-          <p class="step-sub">A Gem is saved instructions inside Gemini &mdash; like the note you leave a substitute. Rules go in the Gem; class results go in the chat.</p>
-        </div>
-        <div class="btn-row">
-          <div class="timer-box no-print" data-timer-mins="14">
-            <span class="timer-display">14:00</span>
-            <button type="button" class="btn btn-navy btn-sm" data-timer-toggle>Start</button>
-            <button type="button" class="btn btn-outline btn-sm" data-timer-reset>Reset</button>
-          </div>
-          <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark step complete</button>
-        </div>
-      </div>
-
-      <div class="grid-2" style="margin-bottom:14px">
-        <div class="card"><h3>Without a Gem</h3><p>You retype your rules every single time.</p></div>
-        <div class="card card-accent"><h3>With a Gem</h3><p>Open it and paste. It already knows your rules.</p></div>
-      </div>
-
-      <div class="chip-bar" data-addon-group="s2-gem-addons" aria-label="Optional Gem instruction add-ons">
-        <span class="quick-bar-label">Optional Gem boost:</span>
-        <button type="button" class="toggle-chip" aria-pressed="false" data-addon-text="Include one sentence starter for students learning English.">+ ESOL sentence starter</button>
-        <button type="button" class="toggle-chip" aria-pressed="false" data-addon-text="End with one quick check-for-understanding question.">+ Quick check question</button>
-      </div>
-
-      <div class="prompt-box">
-        <div class="prompt-head">
-          <b>Paste this into Instructions</b>
-          <div class="btn-row">
-            <button type="button" class="btn btn-navy btn-sm" data-copy-prompt>Copy Instructions</button>
-            <a class="btn btn-soft btn-sm" href="https://gemini.google.com/" target="_blank" rel="noopener">Open Gemini &nearr;</a>
-          </div>
-        </div>
-        <p class="prompt-text">
-          You help me plan. I will paste class results with no names. Count each mistake. Then write one 10-minute reteach lesson in plain words.<span class="prompt-addon-preview" id="s2-gem-addons"></span>
-        </p>
-      </div>
-
-      <ol class="checklist">
-        <li><input type="checkbox" id="s2-b1" data-save="s2-b1" /><span class="step-num-dot">1</span><label for="s2-b1">In Gemini, click <span class="kbd">Settings</span>, then <span class="kbd">Gems</span>.</label></li>
-        <li><input type="checkbox" id="s2-b2" data-save="s2-b2" /><span class="step-num-dot">2</span><label for="s2-b2">Click <span class="kbd">New Gem</span>. Name it <strong>Class Helper</strong>.</label></li>
-        <li><input type="checkbox" id="s2-b3" data-save="s2-b3" /><span class="step-num-dot">3</span><label for="s2-b3">Paste the box above in <span class="kbd">Instructions</span>. Click <span class="kbd">Save</span>.</label></li>
-      </ol>
-
-      <div class="path-strip">
-        <span class="quick-bar-label">Tap as you go:</span>
-        <button type="button" class="path-node">Settings</button><span class="path-arrow">&rsaquo;</span>
-        <button type="button" class="path-node">Gems</button><span class="path-arrow">&rsaquo;</span>
-        <button type="button" class="path-node">New Gem</button><span class="path-arrow">&rsaquo;</span>
-        <button type="button" class="path-node">Save</button>
-      </div>
-
-      <div class="callout-grid">
-        <div class="callout callout-done"><strong>Done when:</strong> Class Helper is in your list of Gems.</div>
-        <div class="callout callout-stuck"><strong>Stuck?</strong> No Gems on your account? Paste the box into a new chat instead.</div>
-      </div>
-
-      <div class="stage-nav">
-        <button type="button" class="btn btn-outline guided-only" data-stage-jump="prev">&larr; Back</button>
-        <button type="button" class="btn btn-navy guided-only" data-stage-jump="next">Next: Task 2 (Test Your Helper) &rarr;</button>
-      </div>
-    </section>
-
-    <!-- ========== STEP 5: TASK 2: WOULD YOU TRUST THIS? + TEST YOUR HELPER ========== -->
-    <section class="step-section" id="sec-test" data-step-section="test" aria-labelledby="h-test">
-      <div class="step-header">
-        <div>
-          <div class="step-meta">
-            <span class="badge badge-gold">Step 5 of 7 · Task 2 of 2 · 18 Min</span>
-            <span class="badge badge-sky">0:33&ndash;0:54</span>
-          </div>
-          <h2 class="step-title" id="h-test">Test Your Helper</h2>
-          <p class="step-sub">First judge a made-up AI reply, then test Class Helper against your 3 / 2 / 2 / 1 answer key.</p>
-        </div>
-        <div class="btn-row">
-          <div class="timer-box no-print" data-timer-mins="18">
-            <span class="timer-display">18:00</span>
-            <button type="button" class="btn btn-navy btn-sm" data-timer-toggle>Start</button>
-            <button type="button" class="btn btn-outline btn-sm" data-timer-reset>Reset</button>
-          </div>
-          <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark step complete</button>
-        </div>
-      </div>
-
-      <div class="lab-card" style="margin-top:0">
-        <h3>Quick Vote &middot; Would You Trust This?</h3>
-        <p style="font-size:1.06rem;color:var(--ink)"><strong>Made-up AI reply:</strong> &ldquo;Most students understand ratios. Review ratio skills.&rdquo;</p>
-        <div class="btn-row">
-          <button type="button" class="btn btn-outline btn-sm" data-trust-vote="yes">Yes, I would teach from this</button>
-          <button type="button" class="btn btn-outline btn-sm" data-trust-vote="no">No, too vague</button>
-        </div>
-        <div id="trust-feedback" class="feedback-note" hidden></div>
-      </div>
-
-      <div class="prompt-box">
-        <div class="prompt-head">
-          <b>Paste this into Class Helper</b>
-          <button type="button" class="btn btn-navy btn-sm" data-copy-prompt>Copy Sample Data</button>
-        </div>
-        <p class="prompt-text">
-          Right answers: Q1 = 9, Q2 = $5. Mistakes for 8 students: none, added, none, flipped, skipped Q2, added, flipped, none.
-        </p>
-      </div>
-
-      <ol class="checklist">
-        <li><input type="checkbox" id="s2-t1" data-save="s2-t1" /><span class="step-num-dot">1</span><label for="s2-t1">Open <span class="kbd">Class Helper</span> and paste the sample data box.</label></li>
-        <li><input type="checkbox" id="s2-t2" data-save="s2-t2" /><span class="step-num-dot">2</span><label for="s2-t2">Verify its counts against yours: <strong>3</strong> none · <strong>2</strong> added · <strong>2</strong> flipped · <strong>1</strong> skipped Q2.</label></li>
-        <li><input type="checkbox" id="s2-t3" data-save="s2-t3" /><span class="step-num-dot">3</span><label for="s2-t3">Read the 10-minute reteach lesson and save it to Google Docs.</label></li>
-      </ol>
-
-      <div class="callout-grid">
-        <div class="callout callout-done"><strong>Done when:</strong> You checked the counts and saved a reteach lesson.</div>
-        <div class="callout callout-stuck">
-          <strong>Counts are off?</strong>
-          <button type="button" class="btn btn-outline btn-sm" style="margin-left:6px" data-copy-literal="Count again, one student at a time.">Copy: &ldquo;Count again, one student at a time.&rdquo;</button>
-        </div>
-      </div>
-
-      <div class="stage-nav">
-        <button type="button" class="btn btn-outline guided-only" data-stage-jump="prev">&larr; Back</button>
-        <button type="button" class="btn btn-navy guided-only" data-stage-jump="next">Next: Share &amp; Pick Your Day &rarr;</button>
-      </div>
-    </section>
-
-    <!-- ========== STEP 6: SHARE & PICK YOUR DAY ========== -->
-    <section class="step-section" id="sec-share" data-step-section="share" aria-labelledby="h-share">
-      <div class="step-header">
-        <div>
-          <div class="step-meta">
-            <span class="badge badge-sky">Step 6 of 7 · 0:54&ndash;1:05</span>
-            <span class="badge badge-gold">Share &amp; Plan</span>
-          </div>
-          <h2 class="step-title" id="h-share">Show a Partner &amp; Pick Your Day</h2>
-          <p class="step-sub">The second sentence is where your teaching lives.</p>
-        </div>
-        <div class="btn-row">
-          <div class="timer-box no-print" data-timer-secs="30">
-            <span class="timer-display">0:30</span>
-            <button type="button" class="btn btn-navy btn-sm" data-timer-toggle>30s Share</button>
-            <button type="button" class="btn btn-outline btn-sm" data-timer-reset>Reset</button>
-          </div>
-          <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark step complete</button>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <label for="s2-sugg"><strong>Start here:</strong> &ldquo;My helper suggested&hellip;&rdquo;</label>
-          <textarea class="note-field" id="s2-sugg" data-save="s2-sugg" placeholder="What reteach move did Class Helper suggest?"></textarea>
-        </div>
-        <div class="card card-accent">
-          <label for="s2-change"><strong>Then:</strong> &ldquo;I would change it, because my students&hellip;&rdquo;</label>
-          <textarea class="note-field" id="s2-change" data-save="s2-change" placeholder="How would you adapt it for your class?"></textarea>
-        </div>
-      </div>
-
-      <div class="lab-card">
-        <h3>Pick Your Day</h3>
-        <p>After my next exit ticket, I will open <strong>Class Helper</strong> on&hellip;</p>
-        <div class="day-row" role="group" aria-label="Pick a day of the week">
-          <button type="button" class="day-btn" data-day-btn="Monday" aria-pressed="false">Mon</button>
-          <button type="button" class="day-btn" data-day-btn="Tuesday" aria-pressed="false">Tue</button>
-          <button type="button" class="day-btn" data-day-btn="Wednesday" aria-pressed="false">Wed</button>
-          <button type="button" class="day-btn" data-day-btn="Thursday" aria-pressed="false">Thu</button>
-          <button type="button" class="day-btn" data-day-btn="Friday" aria-pressed="false">Fri</button>
-        </div>
-        <p id="day-picked-out" class="feedback-note ok" hidden></p>
-      </div>
-
-      <div class="stage-nav">
-        <button type="button" class="btn btn-outline guided-only" data-stage-jump="prev">&larr; Back</button>
-        <button type="button" class="btn btn-navy guided-only" data-stage-jump="next">Next: Close &rarr;</button>
-      </div>
-    </section>
-
-    <!-- ========== STEP 7: CLOSE ========== -->
-    <section class="step-section" id="sec-close" data-step-section="close" aria-labelledby="h-close">
-      <div class="step-header">
-        <div>
-          <div class="step-meta">
-            <span class="badge badge-ok">Step 7 of 7 · Close · 5 Min</span>
-            <span class="badge badge-sky">1:05&ndash;1:10</span>
-          </div>
-          <h2 class="step-title" id="h-close">You Can Do This Now</h2>
-          <p class="step-sub">AI drafts. You check it and decide what to teach.</p>
-        </div>
-        <button type="button" class="done-toggle no-print" data-section-done aria-pressed="false">Mark step complete</button>
-      </div>
-
-      <div class="lab-card" style="margin-top:0">
-        <h3>Fist to Five (End Check-Out)</h3>
-        <p>Could you tell when an AI answer is wrong?</p>
-        <div class="f2f-row" data-f2f="end" role="group" aria-label="End confidence rating 0 to 5">
-          <button type="button" class="f2f-btn" data-val="0" aria-pressed="false"><b>0</b><span>Not yet</span></button>
-          <button type="button" class="f2f-btn" data-val="1" aria-pressed="false"><b>1</b><span>Rarely</span></button>
-          <button type="button" class="f2f-btn" data-val="2" aria-pressed="false"><b>2</b><span>Sometimes</span></button>
-          <button type="button" class="f2f-btn" data-val="3" aria-pressed="false"><b>3</b><span>Usually</span></button>
-          <button type="button" class="f2f-btn" data-val="4" aria-pressed="false"><b>4</b><span>Confident</span></button>
-          <button type="button" class="f2f-btn" data-val="5" aria-pressed="false"><b>5</b><span>Always check</span></button>
-        </div>
-        <p id="f2f-summary" class="feedback-note ok" hidden></p>
-      </div>
-
-      <div class="btn-row" style="margin-top:16px">
-        <button type="button" class="btn btn-navy no-print" id="btn-copy-summary">Copy My Takeaways</button>
-        <a class="btn btn-primary" href="/pd/ai-for-the-classroom/supplemental/session-2-keep-exploring.html">Keep Exploring (Session 2) &rarr;</a>
-        <a class="btn btn-soft" href="/pd/">Back to PD Hub</a>
-        <a class="btn btn-outline" href="/pd/part-1/">Review Part 1</a>
-        <button type="button" class="btn btn-outline btn-sm no-print" id="btn-reset-progress" style="margin-left:auto">Reset progress</button>
-      </div>
-    </section>
-
-    <footer class="site-footer">
-      <span>Your progress, counts, and plan save automatically in this browser.</span>
-      <span><a href="/pd/">PD Hub</a> &middot; <a href="/pd/part-1/">Part 1</a></span>
-    </footer>
-  </main>
-
-  <script src="/pd/assets/pd-participant.js" defer></script>
-</body>
+    <script src="/pd/ai-for-the-classroom/assets/activities.js" defer></script>
+    <script src="/pd/ai-for-the-classroom/assets/live-s2-more.js" defer></script>
+    <script src="/pd/assets/pd-flow.js" defer></script>
+    <script src="/pd/assets/pd-labs.js" defer></script>
+  </body>
 </html>

@@ -21,6 +21,9 @@ import {
 import { recorderHTML } from "../components.js";
 import { doorsHTML, fadeHTML, hotspotsHTML, hudHTML, journalHTML, LAB_IDS, mountLab, nudgeHTML, PLAY_ROUTES } from "./art-museum-lab.js";
 import { addDay } from "../art-museum/play-model.js";
+import { closeTour, foundChipsHTML, glowLayerHTML, glowStripHTML, mountStudio, pocketHTML, toolsHTML } from "./art-museum-studio.js";
+import { drawingThumbHTML } from "./art-museum-draw.js";
+import { domainStripHTML, markDomain } from "./art-museum-kit.js";
 import { i18nFor } from "../i18n.js";
 import { isRecording } from "../recorder.js";
 import { BASE, ensureStylesheet, html, raw, safeJson, storage } from "../util.js";
@@ -150,10 +153,12 @@ function lobbyHTML(I, band, progress) {
   </div>`;
 }
 
-function artworkHTML(I, band, art, n) {
+function artworkHTML(I, band, art, n, lab, gold) {
+  const found = lab.found;
   const titleId = `am-art-${art.id}`;
-  return html`<figure class="am-artwork" aria-labelledby="${titleId}">
-    <div class="am-frame">${raw(artSVG(art.id, { label: I.S(art.alt.en, art.alt.es) }))}${hotspotsHTML(I, band, art)}</div>
+  return html`<figure class="am-artwork${gold ? " is-gold" : ""}" aria-labelledby="${titleId}">
+    <div class="am-frame">${raw(artSVG(art.id, { label: I.S(art.alt.en, art.alt.es) }))}${glowLayerHTML(art)}${hotspotsHTML(I, band, art)}</div>
+    ${toolsHTML(I, band, art, lab)}
     <figcaption>
       <span class="am-plaque-n" aria-hidden="true">${n}</span
       ><span
@@ -161,6 +166,7 @@ function artworkHTML(I, band, art, n) {
         ><span class="am-movement">${I.T(art.movement.en, art.movement.es)}</span></span
       >
     </figcaption>
+    <div class="am-keep">${pocketHTML(I, band, art, found)}${drawingThumbHTML(I, band, art, lab.drawn || {})}</div>
     <details class="am-card">
       <summary>${I.T("Read the museum card", "Leer la ficha del museo")}</summary>
       <p lang="en">${I.TARGET(art.card.en, art.card.es)}</p>
@@ -241,7 +247,7 @@ function supportsHTML(I, s, task) {
 function feedbackHTML(I, result, nudge) {
   if (!result) return "";
   if (result.ok)
-    return html`${I.T(`Saved: ${result.words} words, and your answer does the thinking this task asks for.`, `Guardado: ${result.words} palabras, y tu respuesta hace lo que pide esta tarea.`)}${nudgeHTML(I, nudge)}`;
+    return html`<span class="am-stamp" aria-hidden="true">✓ ${I.T("Stamped", "Sellado")}</span>${I.T(`Saved: ${result.words} words, and your answer does the thinking this task asks for.`, `Guardado: ${result.words} palabras, y tu respuesta hace lo que pide esta tarea.`)}${nudgeHTML(I, nudge)}`;
   const tips = result.missing.map((m) =>
     m === "words"
       ? I.T(
@@ -269,7 +275,7 @@ function taskHTML(I, band, room, task, index, progress) {
     <h2 id="amTaskTitle" tabindex="-1" lang="en">${task.question.en}</h2>
     ${I.mode !== "en" && !s.bridge ? html`<p class="am-gloss">${es(task.question.es)}</p>` : ""}
     ${s.readAloud ? html`<button type="button" class="btn" data-say="${task.question.en}">${I.T("Hear the question", "Escuchar la pregunta")}</button>` : ""}
-    <div class="am-support am-tier-${progress.tier}">${supportsHTML(I, s, task)}</div>
+    <div class="am-support am-tier-${progress.tier}">${supportsHTML(I, s, task)}${foundChipsHTML(I, band, room, progress.lab.found, task.id)}</div>
     <div class="am-respond">
       <section class="am-say" aria-labelledby="amSay">
         <h3 id="amSay">${I.T("Say it", "Dilo")}</h3>
@@ -292,6 +298,7 @@ function taskHTML(I, band, room, task, index, progress) {
           spellcheck="true"
         >
 ${entry?.text || ""}</textarea>
+        ${glowStripHTML(I, room)}
         <button type="button" class="btn btn-primary" data-am-check="${task.id}">
           ${I.T("Check my writing", "Revisar mi escritura")}
         </button>
@@ -330,8 +337,9 @@ function roomHTML(I, band, room, index, progress) {
       class="am-wall"
       aria-label="${I.S("Artworks in this gallery", "Obras en esta galería")}"
     >
-      ${room.artworks.map((a, i) => artworkHTML(I, band, a, i + 1))}
+      ${room.artworks.map((a, i) => artworkHTML(I, band, a, i + 1, progress.lab, rp.done === rp.total))}
     </section>
+    ${domainStripHTML(I, band, room.id, progress.lab.domains?.[room.id] || [])}
     ${tierPickerHTML(I, progress.tier)}
     ${fadeHTML(I, progress)}
     <nav class="am-steps" aria-label="${I.S("Tasks in this gallery", "Tareas en esta galería")}">
@@ -400,6 +408,8 @@ export function mount(root, ctx) {
   if (!host || !ctx.route.grades) return;
   const band = bandOf(ctx);
   mountLab(host, ctx, band, helpers);
+  const studioRoom = ctx.route.id ? roomOf(band, ctx.route.id) : null;
+  if (studioRoom && host.classList.contains("am-room")) mountStudio(host, ctx, band, studioRoom, helpers);
   games?.mountGame(host, ctx, band, helpers);
   host.addEventListener("change", (event) => {
     const radio = event.target.closest("[data-am-tier]");
@@ -463,6 +473,7 @@ export function mount(root, ctx) {
           tier: result.ok ? progress.tier : undefined,
         }),
       );
+      if (result.ok) markDomain(helpers, band, room.id, "write");
       ctx.rerender();
     }
   });
@@ -477,9 +488,11 @@ export function onRecorded(key, ctx) {
     band,
     markTask(progress, key.slice("art-museum:".length), { spoke: true, tier: progress.tier }),
   );
+  if (ctx.route.id) markDomain(helpers, band, ctx.route.id, "speak");
 }
 
 export function unmount() {
+  closeTour();
   games?.unmountGame?.();
   games = null;
   flash = null;

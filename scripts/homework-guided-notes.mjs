@@ -2800,6 +2800,33 @@ function conceptVisual(config) {
     };
   }
 
+  /* A factors page that teaches the GCF with factor pairs only (sidecar v3.model.data.method === "list")
+     shows the pairs of its own first number, then the factors in order. No factor tree, no primes. */
+  if (topic === "factors" && config.familyNotes?.v3?.model?.data?.method === "list") {
+    const n = config.familyNotes.v3.model.data.a;
+    const factors = [];
+    for (let k = 1; k <= n; k++) if (n % k === 0) factors.push(k);
+    const pairs = factors.filter((k) => k * k <= n).map((k) => [k, n / k]);
+    const rowH = Math.min(58, 250 / pairs.length);
+    const pill = (i, [x, y]) =>
+      `<rect x="150" y="${88 + i * rowH}" width="340" height="${rowH - 10}" rx="14" fill="var(--fm-m-whole-tint)" stroke="var(--fm-m-whole)" stroke-width="2.5"/>
+        <text x="320" y="${88 + i * rowH + (rowH - 10) / 2 + 10}" text-anchor="middle" font-size="30" font-weight="800" fill="var(--fm-primary)">${x} × ${y}</text>`;
+    return {
+      svg: conceptFrame({
+        label: `The factor pairs of ${n}: ${pairs.map(([x, y]) => `${x} times ${y}`).join(", ")}. In order, the factors are ${factors.join(", ")}.`,
+        tone: "teal",
+        height: 400,
+        title: "Factor Pairs / Parejas de factores",
+        body: `
+        <text x="320" y="70" text-anchor="middle" font-size="26" font-weight="800" fill="var(--fm-m-part)">${n}</text>
+        ${pairs.map((pr, i) => pill(i, pr)).join("")}
+        <text x="320" y="${Math.min(372, 88 + pairs.length * rowH + 34)}" text-anchor="middle" font-size="24" font-weight="800" fill="var(--fm-m-part)">${factors.join(", ")}</text>`,
+      }),
+      capEn: `Each pair gives two factors. Write them all in order: ${factors.join(", ")}.`,
+      capEs: `Cada pareja da dos factores. Escríbanlos todos en orden: ${factors.join(", ")}.`,
+    };
+  }
+
   if (topic === "factors") {
     const prime = (x, y, v) =>
       `<circle cx="${x}" cy="${y}" r="27" fill="var(--fm-m-part)"/><text x="${x}" y="${y + 11}" text-anchor="middle" font-size="28" font-weight="800" fill="var(--fm-text-inverse)">${v}</text>`;

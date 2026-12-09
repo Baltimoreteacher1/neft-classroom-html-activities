@@ -771,10 +771,19 @@ try {
           steps === 2 || steps === 3,
           `${url}: the example shows the generator's two or three steps (${steps})`,
         );
-        assert.ok(
-          /Answer:\s*\S/.test(await card.locator(".example-answer").innerText()),
-          `${url}: the example shows its answer`,
-        );
+        const next = card.locator("[data-example-next]");
+        const shown = card.locator(".example-steps li:visible");
+        assert.equal(await shown.count(), 1, `${url}: the first step is visible`);
+        for (let i = 1; i < steps; i++) {
+          await next.focus();
+          await next.press("Enter");
+          assert.equal(await shown.count(), i + 1, `${url}: one new step per keypress`);
+          assert.equal(await shown.last().evaluate((e) => e === document.activeElement), true);
+        }
+        assert.equal(await card.locator(".example-solution").isHidden(), true);
+        await next.press("Enter");
+        await card.locator(".example-answer").waitFor();
+        assert.match(await card.locator(".example-answer").innerText(), /Answer\s*\S/);
         const theirs = (await card.locator(".item-q").innerText()).trim();
         assert.notEqual(theirs, mine, `${url}: the example is not the student's own problem`);
         assert.equal(
@@ -782,11 +791,12 @@ try {
           0,
           `${url}: the offer goes away once the example is open`,
         );
-        const before = await page.evaluate(
-          ({ tab }) =>
-            Object.keys(/** @type {any} */ (window).StudioRT.api.state[`solved${tab}`]).length,
-          at,
-        );
+        const lessonRecord = () =>
+          page.evaluate(() => {
+            const w = /** @type {any} */ (window);
+            return JSON.stringify({ state: w.StudioRT.api.state, learner: w.StudioLearner.all() });
+          });
+        const before = await lessonRecord();
         await card.locator("[data-example-try]").click();
         await page.locator(`${stage} .example-try-stage .hint-area`).waitFor();
         assert.ok(
@@ -795,27 +805,35 @@ try {
         );
         await solveCurrent(page, `${stage} .example-try-stage`);
         await page.locator(`${stage} .example-try-stage .item-fb.show`).waitFor();
-        const after = await page.evaluate(({ tab }) => {
-          const w = /** @type {any} */ (window);
-          return {
-            solved: Object.keys(w.StudioRT.api.state[`solved${tab}`]).length,
-            repaired: Object.values(w.StudioLearner.all()).reduce(
-              (n, r) => n + /** @type {any} */ (r).repaired,
-              0,
-            ),
-          };
-        }, at);
         assert.equal(
-          after.solved,
+          await lessonRecord(),
           before,
-          `${url}: practice after an example never changes section progress`,
+          `${url}: the fresh try does not change the lesson record or learner history`,
         );
-        assert.equal(after.repaired, 0, `${url}: practice after an example is not a repair`);
+        const practicePrompt = (
+          await card.locator(".example-try-stage .item-q").innerText()
+        ).trim();
+        assert.notEqual(
+          practicePrompt,
+          theirs,
+          `${url}: the practice problem differs from the example`,
+        );
+        assert.notEqual(
+          practicePrompt,
+          mine,
+          `${url}: the practice problem differs from the original`,
+        );
         await card.locator("[data-example-close]").click();
         assert.equal(
           await page.locator(`${stage} .example-card`).count(),
           0,
           `${url}: the example can be hidden`,
+        );
+        assert.equal(
+          await page
+            .locator(`${stage} .item-head [data-example]`)
+            .evaluate((e) => e === document.activeElement),
+          true,
         );
         await ctx.close();
       }

@@ -373,15 +373,6 @@ export async function renderConferenceDocx(m, png) {
                       indent: { left: 340 },
                     }),
                   ]),
-                  par(
-                    run("Teacher's answer / my notes  ·  Respuesta del maestro / mis notas", {
-                      bold: true,
-                      color: MUTED,
-                      size: 16,
-                    }),
-                    { spacing: { before: 40, after: 0 } },
-                  ),
-                  ...writeLine(2),
                 ],
                 {
                   width: CONTENT - 1000,
@@ -399,6 +390,30 @@ export async function renderConferenceDocx(m, png) {
         [1000, CONTENT - 1000],
       ),
       gap(90),
+    );
+  }
+
+  // ---- Notes at the meeting: one box per teacher (quick answer + grade-level prompts)
+  body.push(h1({ en: "Notes at the meeting", es: "Notas en la reunión" }));
+  body.push(
+    hint({
+      en: "One box per teacher. Check a quick answer and write a few words.",
+      es: "Un recuadro por maestro. Marque una respuesta rápida y escriba unas palabras.",
+    }),
+  );
+  for (let i = 0; i < 2; i++) {
+    body.push(
+      gap(80),
+      twoUp(field("Teacher", "Maestro(a)", 1), field("Subject or role", "Materia o función", 1)),
+      par(
+        m.quickAnswers.flatMap((a) => [
+          run("☐  ", { bold: true, color: TEAL, size: 22 }),
+          run(`${a.en} · ${a.es}      `, { size: 19 }),
+        ]),
+        { spacing: { before: 60, after: 60 } },
+      ),
+      twoUp(field(m.cues[0].en, m.cues[0].es, 1), field(m.cues[1].en, m.cues[1].es, 1)),
+      twoUp(field(m.cues[2].en, m.cues[2].es, 1), field(m.cues[3].en, m.cues[3].es, 1)),
     );
   }
 
