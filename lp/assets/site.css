@@ -6678,3 +6678,11 @@ main :where(h1, h2, h3, h4, p, li, dd, dt, blockquote, figcaption, a) {
 .at-hero[data-daypart="golden"] { --band: #2c4a47; }
 .at-hero[data-daypart="dusk"] { --band: #1c2f4a; }
 .at-hero[data-daypart="night"] { --band: #0f2236; }
+
+/* Sentence-frame chips hold whole sentences; on a phone they wrap inside the card instead of pushing it sideways. */
+.field .btn-row .chip {
+  white-space: normal;
+  text-align: start;
+  max-inline-size: 100%;
+  block-size: auto;
+}

@@ -52,6 +52,10 @@ Reading: `passage`. Listening: `script`. Both: `items` (exactly 6: two `"1-2"`, 
 - Passage length: grades 2-3: 120-200 words; 4-5: 200-320; 6-8: 300-450. 3-6 paragraphs. Every glossary `term` appears
   in the passage text (case-insensitive). 3-6 glossary entries. Spanish is a scaffold for families and newcomers; keep it simple.
 
+- `evidence` (items, optional): where the answer is proved, for "Prove it". Listening: script line indices (`[2, 3]`).
+  Reading: `"paragraph.sentence"` refs, both from 0, using the sentence splitter in `tools/lp/site/sentences.mjs` (a
+  title like `Mr.` does not end a sentence). The gate fails a ref that is not a real line or sentence.
+
 ### Word popups (every page that lists its words)
 
 Each glossary or unit `vocabulary` term becomes a click-a-word popup (picture + simple definition, Spanish when given).
@@ -127,6 +131,22 @@ ITEM:
 - `models`: exactly 3, levels 2, 4 and 6 (or 1, 3, 5 for the `"1-2"` task), each with a teacher `note` naming what makes it
   that level in plain words (discourse, sentence and word level). Models are original sample answers, not WIDA anchors.
 - `checklist`: 3-4 "I ..." statements a student can check themselves.
+
+### Scenes (`scene` on a task or item): what a prompt tells the student to look at
+
+A prompt that says "look at the map / graph / recipe card / these pictures" must have a `scene`; the gate fails it
+otherwise. Rendered by `tools/lp/site/scenes.mjs`; every scene also needs the task's `visual.alt`.
+
+- `picture`: a full-color illustration from `access-practice-lab/pictures/`. Use it for story and description prompts.
+  `{ "kind": "picture", "title": "...", "src": "35t-kite-seq.svg", "crop": [x, y, w, h], "captions": ["..."] }`.
+  `crop` (optional, inside the 640 x 400 canvas) shows one panel of a sequence. `captions` are what a screen reader
+  hears; make them, and `visual.alt`, the models and checklist, say what the picture really shows. The build copies the
+  (cropped) file to `lp/assets/pictures/`.
+- `bar`, `map`, `card`, `compare`: drawn data scenes, for prompts that depend on exact numbers or positions. Bars,
+  places, card rows and compare sides get a full-color drawing from `tools/lp/site/scene-art.mjs`, chosen from the
+  label (rules in `ART_RULES`, scenes.mjs) or named with `art` (`"art": "museum"`); no match falls back to the icon.
+  Map place labels must wrap to two lines of 11 characters.
+- `panels`: numbered icon panels with captions, only when no picture shows the situation.
 
 ### Writing SETs add `tasks` (exactly 2: one `"1-2"` or `"3-4"`, then one `"5"`; prefer `"3-4"` then `"5"`)
 
