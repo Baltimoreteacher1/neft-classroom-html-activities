@@ -9,6 +9,16 @@ const SCENES = { clue: "harbor", sentence: "garden", listening: "observatory", w
 const ART = `${BASE}/pictures/museum`;
 const href = (id, band) => `${BASE}/museum${id ? `/${id}` : ""}?grades=${encodeURIComponent(band)}`;
 const key = (band) => CONFIG.key + band;
+const LAST_KEY = "accessPracticeLab:v1:museum-last";
+const BANDS = [["K", "Kindergarten", "Kínder"], ["1", "Grade 1", "Grado 1"], ["2-3", "Grades 2–3", "Grados 2–3"], ["3-5", "Grades 4–5", "Grados 4–5"], ["6-8", "Grades 6–8", "Grados 6–8"]];
+const readLast = () => { const v = safeJson(storage.get(LAST_KEY), null); return v && BANDS.some(([b]) => b === v.band) ? v : null; };
+const doorsHref = () => `${BASE}/museum?doors=1`;
+function doorsHTML(I, ctx) {
+  return html`<ul class="lm-doors" aria-label="${I.S("Choose your grade", "Elige tu grado")}">${BANDS.map(([band, en, es]) => {
+    const clue = museumContent(band).clue?.[0];
+    return html`<li><a class="lm-door" href="${href("", band)}" data-museum-door><span class="lm-door-frame" aria-hidden="true"><span class="lm-door-leaf"></span></span><strong>${I.T(en, es)}</strong><span class="lm-door-peek" lang="en">${clue?.title || ""}</span></a></li>`;
+  })}</ul>`;
+}
 
 function readState(band, content) {
   const stored = safeJson(storage.get(key(band)), {}) || {};
@@ -35,6 +45,7 @@ function collectionHTML(I, state, content) {
   return html`<section class="lm-notebook" id="museumNotebook"><div><h2>${I.T("Your field notebook", "Tu cuaderno de campo")}</h2>
     <p>${I.T("Keep an explanation, a new word, or a question from each room. Your notes stay on this device.", "Guarda una explicación, una palabra nueva o una pregunta de cada sala. Tus notas quedan en este dispositivo.")}</p></div>
     <div class="lm-actions"><button type="button" class="btn" data-museum-export>${I.T("Download notebook", "Descargar cuaderno")}</button><button type="button" class="btn" data-museum-print>${I.T("Print notebook", "Imprimir cuaderno")}</button></div>
+    <ul class="lm-shelf" aria-label="${I.S("Objects you collected", "Objetos que coleccionaste")}">${MUSEUM_EXHIBITS.flatMap((ex) => content[ex.id].filter((t) => state[ex.id].completed.includes(t.id)).map(() => html`<li class="lm-shelf-item lm-shelf-${ex.id}" title="${titleOf(I, ex)}"><span aria-hidden="true">${ex.id === "clue" ? "?" : ex.id === "sentence" ? "Aa" : ex.id === "listening" ? "◉" : "+"}</span><span class="visually-hidden">${titleOf(I, ex)}</span></li>`))}</ul>
     ${entries.length ? html`<div class="lm-notes-list">${entries.map((entry) => html`<article><h3>${titleOf(I, entry.ex)}</h3><p class="lm-note-context" lang="en">${entry.task.title || entry.task.prompt || entry.task.word || entry.task.direction}</p><p class="lm-note-text">${entry.text}</p></article>`)}</div>` : html`<p class="lm-empty">${I.T("Your first note can start with: I noticed…", "Tu primera nota puede empezar con: Observé que…")}</p>`}
   </section>`;
 }
@@ -53,7 +64,7 @@ function roomCardsHTML(I, band, state, content) {
 function lobbyHTML(ctx, I, state, content) {
   return html`<div class="lm-museum"><section class="lm-welcome"><div class="lm-welcome-copy"><p class="lm-location">${I.T("The Language Museum", "El Museo del Lenguaje")}</p>
     <h1 tabindex="-1">${I.T("English is a place to explore.", "El inglés es un lugar para explorar.")}</h1><p>${I.T("Follow a clue. Put an idea together. Hear something new. Choose a room and see what you discover.", "Sigue una pista. Construye una idea. Escucha algo nuevo. Elige una sala y descubre.")}</p>
-    <div class="lm-actions"><a class="btn btn-primary" href="${href("clue", ctx.band)}">${I.T("Start at the harbor", "Empieza en el puerto")}</a><a class="lm-text-link" href="#museumRooms">${I.T("Choose a room", "Elige una sala")}</a></div>
+    <div class="lm-actions"><a class="btn btn-primary" href="${href("clue", ctx.band)}">${I.T("Start at the harbor", "Empieza en el puerto")}</a><a class="lm-text-link" href="#museumRooms">${I.T("Choose a room", "Elige una sala")}</a><a class="lm-text-link" href="${doorsHref()}">${I.T("Change grade", "Cambiar de grado")}</a></div>
     <p class="lm-small">${I.T("Four rooms. No timer. Hints whenever you need them.", "Cuatro salas. Sin cronómetro. Pistas cuando las necesites.")}</p></div>
     <div class="lm-hero-art"><img src="${ART}/harbor.svg" width="960" height="640" fetchpriority="high" alt="${I.S("An illustrated harbor with a lighthouse, sailboat, and winding waterfront path.", "Un puerto ilustrado con un faro, un velero y un camino junto al agua.")}"/><span class="lm-art-caption">${I.T("A little curiosity opens a lot of doors.", "Un poco de curiosidad abre muchas puertas.")}</span></div></section>
     <section class="lm-passport" aria-label="${I.S("Museum visit progress", "Progreso de la visita al museo")}"><div><strong>${I.T("Your museum trail", "Tu recorrido por el museo")}</strong><p>${I.T("Collect a room stamp by completing its four discoveries. Revisit any room.", "Completa los cuatro descubrimientos de una sala para conseguir su sello. Vuelve a cualquier sala.")}</p></div>
@@ -121,10 +132,14 @@ export async function render(ctx) {
   const content = museumContent(ctx.band);
   const state = readState(ctx.band, content);
   const ex = MUSEUM_EXHIBITS.find((item) => item.id === ctx.route.id);
-  if (!ctx.route.grades) return {
-    title: I.S("The Language Museum", "El Museo del Lenguaje"),
-    html: html`<div class="lm-museum"><section class="lm-welcome"><div class="lm-welcome-copy"><p class="lm-location">${I.T("The Language Museum", "El Museo del Lenguaje")}</p><h1>${I.T("Your next discovery starts here.", "Tu próximo descubrimiento empieza aquí.")}</h1><p>${I.T("Choose your grade to open the rooms. Each grade gets its own challenges.", "Elige tu grado para abrir las salas. Cada grado tiene sus propios retos.")}</p><div class="lm-grade-picks">${[["K", "Kindergarten", "Kínder"], ["1", "Grade 1", "Grado 1"], ["2-3", "Grades 2–3", "Grados 2–3"], ["3-5", "Grades 4–5", "Grados 4–5"], ["6-8", "Grades 6–8", "Grados 6–8"]].map(([band, en, es]) => html`<a class="btn btn-primary" href="${href(ex?.id || "", band)}">${I.T(en, es)}</a>`)}</div><p class="lm-small">${I.T("You can change your grade in the menu at any time.", "Puedes cambiar de grado en el menú cuando quieras.")}</p></div><div class="lm-hero-art"><img src="${ART}/observatory.svg" width="960" height="640" alt=""/></div></section></div>`,
-  };
+  if (!ctx.route.grades) {
+    const last = readLast();
+    const inHref = last ? href(last.room || "", last.band) : href(ex?.id || "", ctx.band);
+    return {
+      title: I.S("The Language Museum", "El Museo del Lenguaje"),
+      html: html`<div class="lm-museum"><section class="lm-welcome"><div class="lm-welcome-copy"><p class="lm-location">${I.T("The Language Museum", "El Museo del Lenguaje")}</p><h1>${I.T("Your next discovery starts here.", "Tu próximo descubrimiento empieza aquí.")}</h1><p>${I.T("Open the door for your grade. Each grade gets its own challenges.", "Abre la puerta de tu grado. Cada grado tiene sus propios retos.")}</p><div class="lm-actions"><a class="btn btn-primary" href="${inHref}" data-museum-in>${I.T("Just take me in", "Llévame adentro")}</a></div>${doorsHTML(I, ctx)}<p class="lm-small">${I.T("You can change your grade in the menu at any time. No timer, no score.", "Puedes cambiar de grado en el menú cuando quieras. Sin cronómetro ni puntos.")}</p></div><div class="lm-hero-art" data-museum-parallax><img src="${ART}/observatory.svg" width="960" height="640" alt="" data-museum-layer/><span class="lm-twinkle lm-twinkle-1" aria-hidden="true"></span><span class="lm-twinkle lm-twinkle-2" aria-hidden="true"></span><span class="lm-twinkle lm-twinkle-3" aria-hidden="true"></span></div></section></div>`,
+    };
+  }
   if (!ex) return { title: I.S("The Language Museum", "El Museo del Lenguaje"), html: lobbyHTML(ctx, I, state, content) };
   const room = state[ex.id];
   const task = content[ex.id][room.index];
@@ -140,6 +155,35 @@ export function mount(root, ctx) {
   const host = root.querySelector(".lm-museum");
   if (!host) return;
   const I = i18nFor(ctx);
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if (!ctx.route.grades) {
+    // Returning learners go straight to their last room unless they came here to change grade (?doors=1).
+    const last = readLast();
+    if (last && !/[?&]doors=1/.test(location.search)) { location.replace(href(last.room || "", last.band)); return; }
+    const art = host.querySelector("[data-museum-parallax]");
+    if (art && !reduced) {
+      const layer = art.querySelector("[data-museum-layer]");
+      let raf = 0;
+      art.addEventListener("pointermove", (e) => {
+        const r = art.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => { layer.style.transform = `translate3d(${(-x * 14).toFixed(1)}px, ${(-y * 10).toFixed(1)}px, 0) scale(1.04)`; });
+      });
+      art.addEventListener("pointerleave", () => { layer.style.transform = ""; });
+    }
+    if (art && "IntersectionObserver" in window) new IntersectionObserver(([en]) => art.classList.toggle("is-live", en.isIntersecting)).observe(art);
+  } else {
+    storage.set(LAST_KEY, JSON.stringify({ band: ctx.band, room: ctx.route.id || "" }));
+  }
+  // Arrow keys move between doors and rooms; Enter opens (they are links).
+  host.addEventListener("keydown", (e) => {
+    const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+    if (!(e.key in keys) || !e.target.matches?.(".lm-door, .lm-room")) return;
+    const items = [...e.target.closest("ul, .lm-rooms").querySelectorAll("a.lm-door, a.lm-room")];
+    const next = items[(items.indexOf(e.target) + keys[e.key] + items.length) % items.length];
+    if (next) { e.preventDefault(); next.focus(); }
+  });
   const content = museumContent(ctx.band);
   const state = readState(ctx.band, content);
   const ex = MUSEUM_EXHIBITS.find((item) => item.id === ctx.route.id);
