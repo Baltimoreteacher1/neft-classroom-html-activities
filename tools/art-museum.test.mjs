@@ -452,3 +452,81 @@ test("xp, level, streak and daily quest", () => {
   assert.deepEqual(lab.days, ["2026-12-01"]);
   assert.deepEqual(lab.questDone, ["2026-12-01:match"]);
 });
+
+// ── Room studio: flashlight, Word Pocket, words that light up the art ──────────────────────────────────────────────
+import {
+  addFound,
+  artWordsIn,
+  clampLight,
+  cleanFound,
+  noticeFrame,
+  pocketWords,
+  spotsInLight,
+  stepLight,
+} from "../access-practice-lab/src/art-museum/studio-model.js";
+
+test("studio: every artwork in every band has five findable details", () => {
+  for (const band of GRADE_BANDS)
+    for (const room of bandContent(band).rooms)
+      for (const art of room.artworks) {
+        const spots = HOTSPOTS[art.id];
+        assert.equal(spots?.length, 5, art.id);
+        // The light can reach each detail: centred on it, it finds that spot.
+        spots.forEach(([x, y], i) =>
+          assert.ok(spotsInLight(art.id, x, y).includes(i), `${art.id} spot ${i}`),
+        );
+      }
+});
+
+test("studio: the light stays on the picture and moves by keyboard", () => {
+  assert.deepEqual(clampLight(-50, 999), { x: 0, y: 300 });
+  assert.deepEqual(stepLight({ x: 200, y: 150 }, "ArrowRight"), { x: 220, y: 150 });
+  assert.deepEqual(stepLight({ x: 200, y: 150 }, "ArrowUp", true), { x: 200, y: 90 });
+  assert.deepEqual(stepLight({ x: 395, y: 150 }, "ArrowRight"), { x: 400, y: 150 });
+  assert.equal(stepLight({ x: 0, y: 0 }, "Enter"), null);
+});
+
+test("studio: finds accumulate without repeats and the pocket survives storage", () => {
+  const a = addFound([2], [2, 0]);
+  assert.deepEqual(a, { found: [0, 2], fresh: [0] });
+  const ids = new Set(["g35-harbor"]);
+  assert.deepEqual(cleanFound({ "g35-harbor": [4, 1, 1, 9, -1, "2"], nope: [0] }, ids), {
+    "g35-harbor": [1, 2, 4],
+  });
+  assert.deepEqual(cleanFound(null, ids), {});
+  const stored = cleanProgress("3-5", { lab: { found: { "g35-harbor": [0, 3], "k-farm": [1] } } });
+  assert.deepEqual(stored.lab.found, { "g35-harbor": [0, 3] });
+  assert.deepEqual(pocketWords(stored.lab.found, ["g35-harbor"]), ["reflection", "harbor"]);
+});
+
+test("studio: art words light up with everyday endings, phrases need every word", () => {
+  const hits = artWordsIn("The reflections shimmer near the harbor.", ["g35-harbor"]).map(
+    (h) => h.word,
+  );
+  assert.deepEqual(hits, ["reflection", "harbor"]);
+  assert.deepEqual(
+    artWordsIn("A swirling sky", ["g68-swirl"]).map((h) => h.word),
+    ["swirling"],
+  );
+  assert.deepEqual(artWordsIn("primary school", ["g68-grid"]), []);
+  assert.deepEqual(
+    artWordsIn("primary colors", ["g68-grid"]).map((h) => h.word),
+    ["primary colors"],
+  );
+  // A word inside another word does not count ("sunsets" yes, "unsetting" no).
+  assert.deepEqual(
+    artWordsIn("sunsets", ["g35-harbor"]).map((h) => h.word),
+    ["sunset"],
+  );
+  assert.deepEqual(artWordsIn("unsettled", ["g35-harbor"]), []);
+  assert.deepEqual(artWordsIn("", ["g35-harbor"]), []);
+});
+
+test("studio: every band has a sentence frame with a blank and a Spanish draft", () => {
+  for (const band of GRADE_BANDS) {
+    const f = noticeFrame(band);
+    assert.match(f.en, /___/, band);
+    assert.match(f.es, /___/, band);
+    assert.notEqual(f.en, f.es, band);
+  }
+});
