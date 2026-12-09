@@ -21,6 +21,7 @@ import {
   sentenceHTML,
   showsFrame,
   showsModel,
+  stagesHTML,
   upgradeHTML,
 } from "./scaffold-tools.js";
 
@@ -199,6 +200,7 @@ export async function render(ctx) {
           </p>
           ${S.condition !== "modeled" && !S.finished ? html`<button type="button" class="btn ghost small" data-sc-more>${I.T("Ask for more help", "Pedir más ayuda")}</button>` : ""}
         </div>
+        ${stagesHTML(I, S)}
         ${showsModel(S.condition) ? modelHTML(I, tool) : ""}
         ${tool === "sentence-architecture" ? sentenceHTML(I, S, item) : tool === "evidence-builder" ? evidenceHTML(I, S, item) : upgradeHTML(I, S, item)}
         ${hintHTML(I, S, item)}
@@ -378,6 +380,11 @@ export function onClick(e, ctx) {
     ctx.rerender().then(() => document.querySelector("[data-sc-feedback]")?.focus());
     return true;
   }
+  const word = t.closest("[data-sc-word]");
+  if (word) {
+    insertWord(word.dataset.scWord);
+    return true;
+  }
   if (t.closest("[data-sc-clear]")) {
     S.placed = {};
     S.selectedTile = null;
@@ -418,6 +425,33 @@ export function onClick(e, ctx) {
   return false;
 }
 
+/** Word bank chip: put the word at the caret in the revision box (with spaces around it) and keep typing there. */
+function insertWord(w) {
+  const box = document.querySelector("[data-sc-text]");
+  if (!box || !S) return;
+  const start = box.selectionStart ?? box.value.length;
+  const end = box.selectionEnd ?? start;
+  const before = box.value.slice(0, start);
+  const after = box.value.slice(end);
+  const pre = before && !/\s$/.test(before) ? " " : "";
+  const post = after && !/^[\s.,;!?]/.test(after) ? " " : "";
+  box.value = `${before}${pre}${w}${post}${after}`;
+  const at = before.length + pre.length + w.length + post.length;
+  box.focus();
+  box.setSelectionRange(at, at);
+  S.text = box.value;
+  updateWordCount(box);
+  announce(i18nFor(lastCtx).S(`Added "${w}".`, `Se agregó "${w}".`));
+}
+
+function updateWordCount(box) {
+  const out = document.getElementById("scWords");
+  if (!out || !S) return;
+  const n = (box.value.match(/[A-Za-z0-9°']+/g) || []).length;
+  const base = (S.item.informal?.match(/[A-Za-z0-9°']+/g) || []).length;
+  out.textContent = i18nFor(lastCtx).S(`${n} words · the everyday version has ${base}`, `${n} palabras · la versión cotidiana tiene ${base}`);
+}
+
 export function onChange(e, ctx) {
   if (S && e.target.name === "sc-connector") {
     S.ev.connector = e.target.value;
@@ -427,7 +461,10 @@ export function onChange(e, ctx) {
 }
 
 export function onInput(e) {
-  if (S && e.target.matches("[data-sc-text]")) S.text = e.target.value;
+  if (S && e.target.matches("[data-sc-text]")) {
+    S.text = e.target.value;
+    updateWordCount(e.target);
+  }
 }
 
 // Pointer drag for Sentence Architecture: pick up a tile, drop it on a slot. Tap and keyboard placement
