@@ -383,6 +383,7 @@ function syncSummaryBar() {
   const shell = $("#unitSelectorShell");
   const toggleBtn = $("#changeUnitToggleBtn");
   const u = state.detail?.unit;
+  syncWidaLinks();
   if (!bar || !shell) return;
 
   document.body.classList.toggle("bh-unit-open", Boolean(u));
@@ -566,7 +567,30 @@ function chooseLesson(lessonId) {
     );
 }
 
+const WIDA_SUBJECT_CODE = { ELA: "ela", Math: "math", Science: "sci", "Social Studies": "ss" };
+
+/** Point every WIDA Practice link at the class (and unit) the teacher has chosen, at their support level. */
+function syncWidaLinks() {
+  const code = WIDA_SUBJECT_CODE[state.subject];
+  const cls = state.grade && code ? `g${String(state.grade).toLowerCase()}-${code}` : "";
+  const q = new URLSearchParams();
+  if (cls) q.set("class", cls);
+  if (cls && state.unitId?.startsWith(`${cls}-u`)) q.set("unit", state.unitId);
+  if (state.wida) q.set("level", state.wida);
+  const href = `/bcpss-teachers/wida/${q.toString() ? `?${q}` : ""}`;
+  for (const a of document.querySelectorAll("[data-wida-link]")) a.href = href;
+  const title = $("#widaClassCardTitle");
+  const sub = $("#widaClassCardSub");
+  if (title) title.textContent = cls ? `${gradeLabel(state.grade)} ${state.subject} · WIDA Practice` : "WIDA Practice in every class";
+  if (sub) {
+    sub.textContent = cls
+      ? "Listening, speaking, reading and writing for every unit in this class, at three support levels. Ready for students."
+      : "Listening, speaking, reading and writing activities for every unit, at three support levels.";
+  }
+}
+
 function updateSubjectLabels() {
+  syncWidaLinks();
   const gradeSelect = $("#gradeSelect");
   if (gradeSelect) gradeSelect.value = state.grade;
 
