@@ -111,3 +111,38 @@ export function noticeFrame(band) {
   if (band === "3-5") return { en: "I notice ___. It helps show ___.", es: "Noto ___. Ayuda a mostrar ___." };
   return { en: "The artist uses ___ to show ___.", es: "El artista usa ___ para mostrar ___." };
 }
+
+// ── WIDA language domains a room has used ─────────────────────────────────────────────────────────────────────────
+/** The four domains, with how a learner lights each one in a gallery room. Spanish is a draft. */
+export const DOMAINS = Object.freeze([
+  { id: "listen", icon: "👂", en: "Listening", es: "Escuchar", how: ["Hear a word or the artist.", "Escucha una palabra o al artista."] },
+  { id: "speak", icon: "🗣️", en: "Speaking", es: "Hablar", how: ["Say a question or an answer.", "Di una pregunta o una respuesta."] },
+  { id: "read", icon: "📖", en: "Reading", es: "Leer", how: ["Read an art word or the artist's answer.", "Lee una palabra de arte o la respuesta del artista."] },
+  { id: "write", icon: "✏️", en: "Writing", es: "Escribir", how: ["Write a question or an answer.", "Escribe una pregunta o una respuesta."] },
+]);
+const DOMAIN_IDS = DOMAINS.map((d) => d.id);
+
+/** Add one domain to a room's list. Returns { list, fresh }. Unknown ids are ignored. */
+export function addDomain(prev, id) {
+  const list = (Array.isArray(prev) ? prev : []).filter((d) => DOMAIN_IDS.includes(d));
+  if (!DOMAIN_IDS.includes(id) || list.includes(id)) return { list, fresh: false };
+  return { list: DOMAIN_IDS.filter((d) => d === id || list.includes(d)), fresh: true };
+}
+
+/** Numbers for the room's progress medallion (rive/progress contract): progress 0..1, level 0..3, milestones. */
+export function domainView(list) {
+  const n = (Array.isArray(list) ? list : []).filter((d) => DOMAIN_IDS.includes(d)).length;
+  return { progress: n / 4, level: n === 0 ? 0 : n < 3 ? 1 : n < 4 ? 2 : 3, milestones: n, done: n };
+}
+
+/** A domain list as stored: { [roomId]: [domain] } for this band's rooms only. */
+export function cleanDomains(raw, roomIds) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const out = {};
+  for (const [id, list] of Object.entries(src)) {
+    if (!roomIds.has(id)) continue;
+    const clean = DOMAIN_IDS.filter((d) => Array.isArray(list) && list.includes(d));
+    if (clean.length) out[id] = clean;
+  }
+  return out;
+}

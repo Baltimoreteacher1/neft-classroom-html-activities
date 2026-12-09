@@ -22,6 +22,11 @@ import {
   stepLight,
 } from "../art-museum/studio-model.js";
 import { i18nFor } from "../i18n.js";
+import { startProgressRive } from "../progress-rive.js";
+import { drawButtonHTML, openDraw } from "./art-museum-draw.js";
+import { interviewButtonHTML, openInterview } from "./art-museum-interview.js";
+import { closeDialogs, markDomain } from "./art-museum-kit.js";
+import { closeTerm, linkTerms, wireTerms } from "./art-museum-terms.js";
 import { html, raw, toHtml } from "../util.js";
 
 const vocabOf = (band, artId, word) =>
@@ -33,19 +38,19 @@ const pct = (x, y) =>
 export function exploreButtonHTML(I, art, found) {
   const total = (HOTSPOTS[art.id] || []).length;
   const n = (found[art.id] || []).length;
-  const label =
-    n === 0
-      ? I.T("Explore with a flashlight", "Explora con una linterna")
-      : n < total
-        ? I.T(`Keep exploring (${n} of ${total} found)`, `Sigue explorando (${n} de ${total})`)
-        : I.T(`All ${total} details found ✓`, `Los ${total} detalles encontrados ✓`);
-  return html`<button
-    type="button"
-    class="am-explore-btn ${n === total && total ? "is-done" : ""}"
-    data-am-explore="${art.id}"
-  >
-    <span class="am-explore-ico" aria-hidden="true">🔦</span><span>${label}</span>
+  const done = n === total && total > 0;
+  return html`<button type="button" class="am-tool ${done ? "is-done" : ""}" data-am-explore="${art.id}">
+    <span class="am-tool-ico" aria-hidden="true">🔦</span>
+    <span class="am-tool-name">${I.T("Explore", "Explora")}</span>
+    <span class="am-tool-state">${done ? I.T("All found ✓", "Todo encontrado ✓") : n ? I.T(`${n} of ${total} found`, `${n} de ${total}`) : I.T("Find 5 details", "Encuentra 5 detalles")}</span>
   </button>`;
+}
+
+/** The three things to do with a painting, side by side: explore, interview the artist, draw your version. */
+export function toolsHTML(I, band, art, lab) {
+  return html`<div class="am-tools" role="group" aria-label="${I.S(`Things to do with ${art.title.en}`, `Cosas para hacer con ${art.title.es}`)}">
+    ${exploreButtonHTML(I, art, lab.found)}${interviewButtonHTML(I, art, lab.interview || {})}${drawButtonHTML(I, band, art, lab.drawn || {})}
+  </div>`;
 }
 
 /** The learner's found words for one painting, as a quiet row under it. */
@@ -240,20 +245,35 @@ let open = null;
 export function mountStudio(host, ctx, band, room, h) {
   const I = i18nFor(ctx);
   const lang = I.mode === "es" ? "es" : "en";
+  const mark = (id) => markDomain(h, band, room.id, id, I);
   const box = host.querySelector("[data-am-text]");
   if (box) {
     updateGlow(host, room, box.value, lang);
     box.addEventListener("input", () => updateGlow(host, room, box.value, lang));
   }
+  // Art terms become buttons that open a picture and a simple definition.
+  linkTerms(host.querySelectorAll(".am-room-head p, .am-movement, .am-card p, #amTaskTitle, .am-frames li, .am-starter strong"));
+  wireTerms(I, () => room.artworks.map((a) => a.id), () => mark("read"));
+  startProgressRive();
+  host.addEventListener("toggle", (event) => {
+    if (event.target.matches?.(".am-card") && event.target.open) mark("read");
+  }, true);
   host.addEventListener("click", (event) => {
-    const btn = event.target.closest("[data-am-explore]");
-    if (!btn) return;
-    const art = room.artworks.find((a) => a.id === btn.dataset.amExplore);
-    if (art) openTour(I, band, art, h, ctx, lang);
+    if (event.target.closest("[data-say]")) mark("listen");
+    const pick = (attr) => {
+      const btn = event.target.closest(`[${attr}]`);
+      return btn ? room.artworks.find((a) => a.id === btn.getAttribute(attr)) : null;
+    };
+    const explore = pick("data-am-explore");
+    if (explore) return openTour(I, band, room, explore, h, ctx, lang);
+    const ask = pick("data-am-interview");
+    if (ask) return openInterview(I, band, room, ask, h, ctx);
+    const draw = pick("data-am-draw");
+    if (draw) return openDraw(I, band, room, draw, h, ctx);
   });
 }
 
-function openTour(I, band, art, h, ctx, lang) {
+function openTour(I, band, room, art, h, ctx, lang) {
   closeTour();
   const wrap = document.createElement("div");
   wrap.className = "am";
@@ -310,6 +330,7 @@ function openTour(I, band, art, h, ctx, lang) {
         ? [...p.lab.looked, art.id]
         : p.lab.looked;
     h.save(band, { ...p, lab: { ...p.lab, looked, found: { ...p.lab.found, [art.id]: found } } });
+    markDomain(h, band, room.id, "read", I);
     show(fresh);
   };
   const toPointer = (event) => {
@@ -331,6 +352,7 @@ function openTour(I, band, art, h, ctx, lang) {
     look();
   });
   dlg.addEventListener("click", (event) => {
+    if (event.target.closest("[data-say]")) markDomain(h, band, room.id, "listen", I);
     if (event.target.closest("[data-am-dark-close]")) return dlg.close();
     if (event.target.closest("[data-am-guide]")) {
       const nextSpot = spots.findIndex((_, i) => !found.includes(i));
@@ -353,6 +375,8 @@ function openTour(I, band, art, h, ctx, lang) {
 }
 
 export function closeTour() {
+  closeTerm();
+  closeDialogs();
   if (!open) return;
   window.removeEventListener("resize", open.paint);
   if (open.dlg.open) open.dlg.close();

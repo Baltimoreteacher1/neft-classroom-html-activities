@@ -21,7 +21,9 @@ import {
 import { recorderHTML } from "../components.js";
 import { doorsHTML, fadeHTML, hotspotsHTML, hudHTML, journalHTML, LAB_IDS, mountLab, nudgeHTML, PLAY_ROUTES } from "./art-museum-lab.js";
 import { addDay } from "../art-museum/play-model.js";
-import { closeTour, exploreButtonHTML, foundChipsHTML, glowLayerHTML, glowStripHTML, mountStudio, pocketHTML } from "./art-museum-studio.js";
+import { closeTour, foundChipsHTML, glowLayerHTML, glowStripHTML, mountStudio, pocketHTML, toolsHTML } from "./art-museum-studio.js";
+import { drawingThumbHTML } from "./art-museum-draw.js";
+import { domainStripHTML, markDomain } from "./art-museum-kit.js";
 import { i18nFor } from "../i18n.js";
 import { isRecording } from "../recorder.js";
 import { BASE, ensureStylesheet, html, raw, safeJson, storage } from "../util.js";
@@ -151,11 +153,12 @@ function lobbyHTML(I, band, progress) {
   </div>`;
 }
 
-function artworkHTML(I, band, art, n, found, gold) {
+function artworkHTML(I, band, art, n, lab, gold) {
+  const found = lab.found;
   const titleId = `am-art-${art.id}`;
   return html`<figure class="am-artwork${gold ? " is-gold" : ""}" aria-labelledby="${titleId}">
     <div class="am-frame">${raw(artSVG(art.id, { label: I.S(art.alt.en, art.alt.es) }))}${glowLayerHTML(art)}${hotspotsHTML(I, band, art)}</div>
-    ${exploreButtonHTML(I, art, found)}
+    ${toolsHTML(I, band, art, lab)}
     <figcaption>
       <span class="am-plaque-n" aria-hidden="true">${n}</span
       ><span
@@ -163,7 +166,7 @@ function artworkHTML(I, band, art, n, found, gold) {
         ><span class="am-movement">${I.T(art.movement.en, art.movement.es)}</span></span
       >
     </figcaption>
-    ${pocketHTML(I, band, art, found)}
+    <div class="am-keep">${pocketHTML(I, band, art, found)}${drawingThumbHTML(I, band, art, lab.drawn || {})}</div>
     <details class="am-card">
       <summary>${I.T("Read the museum card", "Leer la ficha del museo")}</summary>
       <p lang="en">${I.TARGET(art.card.en, art.card.es)}</p>
@@ -334,8 +337,9 @@ function roomHTML(I, band, room, index, progress) {
       class="am-wall"
       aria-label="${I.S("Artworks in this gallery", "Obras en esta galería")}"
     >
-      ${room.artworks.map((a, i) => artworkHTML(I, band, a, i + 1, progress.lab.found, rp.done === rp.total))}
+      ${room.artworks.map((a, i) => artworkHTML(I, band, a, i + 1, progress.lab, rp.done === rp.total))}
     </section>
+    ${domainStripHTML(I, band, room.id, progress.lab.domains?.[room.id] || [])}
     ${tierPickerHTML(I, progress.tier)}
     ${fadeHTML(I, progress)}
     <nav class="am-steps" aria-label="${I.S("Tasks in this gallery", "Tareas en esta galería")}">
@@ -469,6 +473,7 @@ export function mount(root, ctx) {
           tier: result.ok ? progress.tier : undefined,
         }),
       );
+      if (result.ok) markDomain(helpers, band, room.id, "write");
       ctx.rerender();
     }
   });
@@ -483,6 +488,7 @@ export function onRecorded(key, ctx) {
     band,
     markTask(progress, key.slice("art-museum:".length), { spoke: true, tier: progress.tier }),
   );
+  if (ctx.route.id) markDomain(helpers, band, ctx.route.id, "speak");
 }
 
 export function unmount() {
