@@ -10,8 +10,11 @@ export const MANIFEST = "data/r2-offload-manifest.json";
 // (homework.docx, homework-answer-key.docx, homework-es.docx, slides.pptx) and the readiness
 // worksheets (readiness/*.docx): 422 more files out of the 20,000-file Pages deployment.
 // Teacher gating is unchanged: functions/_middleware.js answers before this fallback runs.
+// Since 2026-12-09 it also covers the generated answer-key pages beside each lesson (worksheet, worksheet-2,
+// worksheet-level-0, practice and mstar-worksheet answer keys: about 1,100 files). They are teacher-only, so the
+// middleware's answer-key gate answers first exactly as it does for the static copy.
 export const OFFLOAD_RE =
-  /^lessons\/[^/]+\/(?:downloads\/.+|readiness\/[^/]+|homework(?:-answer-key|-es)?|slides)\.(docx|pdf|pptx|xlsx|zip)$/i;
+  /^lessons\/[^/]+\/(?:(?:downloads\/.+|readiness\/[^/]+|homework(?:-answer-key|-es)?|slides)\.(?:docx|pdf|pptx|xlsx|zip)|[a-z0-9-]+-answer-key\.html)$/i;
 
 export const TYPES = {
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -19,6 +22,7 @@ export const TYPES = {
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   pdf: "application/pdf",
   zip: "application/zip",
+  html: "text/html; charset=utf-8",
 };
 
 export const isOffloadable = (rel) => OFFLOAD_RE.test(rel) && !rel.includes("..");

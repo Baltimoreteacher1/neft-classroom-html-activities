@@ -17,6 +17,11 @@ const keep = [
   P("1-1/homework-es.docx"),
   P("1-1/slides.pptx"),
   P("2-1/readiness/2-1-readiness-practice.docx"),
+  // Generated answer-key pages (teacher-only; the middleware gate answers first).
+  P("2-1/worksheet-answer-key.html"),
+  P("2-1/worksheet-2-answer-key.html"),
+  P("2-1-group1/practice-answer-key.html"),
+  P("2-1/mstar-worksheet-answer-key.html"),
 ];
 const notOffloadable = [
   P("1-1/index.html"),
@@ -28,6 +33,9 @@ const notOffloadable = [
   P("1-1/downloads/readme.txt"),
   "curriculum/x/downloads/a.pdf",
   P("1-1/downloads/../../secret.pdf"),
+  P("2-1/worksheet.html"), // the student sheet stays static
+  P("2-1/teacher-notes/answer-key.html"), // one level only
+  P("2-1/answer-key.js"),
 ];
 for (const p of keep) assert.ok(isOffloadable(p), p);
 for (const p of notOffloadable) assert.ok(!isOffloadable(p), p);
@@ -37,6 +45,9 @@ for (const p of [...keep, ...notOffloadable]) {
   assert.equal(downloadKey(`/${p}`) !== null, isOffloadable(p), `function/build disagree on ${p}`);
 }
 assert.equal(downloadKey(`/${P("1-1/downloads/a%20b.pdf")}`), P("1-1/downloads/a b.pdf"));
+// Pages links a page without `.html`; the extensionless answer key maps to the same object.
+assert.equal(downloadKey(`/${P("2-1/worksheet-answer-key")}`), P("2-1/worksheet-answer-key.html"));
+assert.equal(downloadKey(`/${P("2-1/worksheet")}`), null);
 assert.equal(downloadKey(`/${P("1-1/downloads/%2e%2e/x.pdf")}`), null);
 assert.equal(downloadKey(`/${P("1-1/downloads/%E0%A4%A.pdf")}`), null); // malformed escape
 
@@ -60,3 +71,45 @@ assert.deepEqual(planOffload(files, {}).drop, [], "empty manifest drops nothing"
 console.log(
   "offload-dist-downloads: 3 invariants hold (path agreement, hash gate, empty manifest).",
 );
+
+// An answer-key page served from R2 is an inline HTML page with the site-wide security headers (the static copy got
+// them from _headers, which does not apply to Function responses) and is never stored by a shared cache.
+{
+  const { onRequest } = await import("../functions/lessons/[[path]].js");
+  const body = "<!doctype html><title>key</title>";
+  const seen = [];
+  const env = {
+    DOWNLOADS: {
+      get: async (key) => {
+        seen.push(key);
+        return {
+          size: body.length,
+          httpEtag: '"e"',
+          body,
+          writeHttpMetadata: () => {},
+        };
+      },
+    },
+  };
+  const next = async () => new Response("missing", { status: 404 });
+  const res = await onRequest({
+    request: new Request("https://example.test/lessons/2-1/worksheet-answer-key"),
+    env,
+    next,
+  });
+  assert.equal(res.status, 200);
+  assert.deepEqual(seen, ["lessons/2-1/worksheet-answer-key.html"]);
+  assert.equal(res.headers.get("content-type"), "text/html; charset=utf-8");
+  assert.match(res.headers.get("cache-control"), /^private/);
+  assert.equal(res.headers.get("content-security-policy"), "frame-ancestors 'self' https:");
+  assert.ok(res.headers.get("referrer-policy") && res.headers.get("permissions-policy"));
+  assert.equal(await res.text(), body);
+  // A download keeps its public caching and gets no page headers.
+  const pdf = await onRequest({
+    request: new Request("https://example.test/lessons/1-1/downloads/a.pdf"),
+    env,
+    next,
+  });
+  assert.match(pdf.headers.get("cache-control"), /^public/);
+  assert.equal(pdf.headers.get("content-security-policy"), null);
+}

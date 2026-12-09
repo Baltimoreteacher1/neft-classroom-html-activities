@@ -146,7 +146,8 @@ export function resolves(url, redirects = []) {
   const path = decodeURI(cleanPath(url));
   if (path.startsWith("/api/")) return apiFunctionExists(path);
   // Lesson downloads moved to R2 are answered by functions/lessons/[[path]].js, not a built file.
-  if (r2Keys().has(path.slice(1))) return true;
+  // Answer-key pages moved there are linked with or without `.html`, as Pages serves them.
+  if (r2Keys().has(path.slice(1)) || r2Keys().has(`${path.slice(1)}.html`)) return true;
   const candidates = path.endsWith("/")
     ? [join(DIST, path, "index.html")]
     : [join(DIST, path), join(DIST, path, "index.html"), join(DIST, `${path}.html`)];
