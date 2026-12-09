@@ -1327,6 +1327,17 @@ const COVERAGE = [
     /^(engine\/components\/(tool-tokens|long-division-[a-z]+)\.js|tools\/validate-css-integrity\.mjs)$/,
     ["test", "validate:css-integrity", "validate:js-syntax", "check"],
   ],
+  // Student practice-sheet enhancements shared by the generated small-group packets.
+  [
+    /^assets\/practice-(?:screen\.css|work\.js)$/,
+    [
+      "test",
+      "validate:js-syntax",
+      "validate:small-group-practice",
+      "validate:save-resume",
+      "validate:static",
+    ],
+  ],
   // The small-group visual shell. Styled centrally for all 204 variants, so a
   // token change here is a change to every one of them. The browser sweep that
   // proves it (`sweep:small-group`) needs a preview server and is not in the

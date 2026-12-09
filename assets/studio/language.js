@@ -311,7 +311,7 @@
     const rows = lines
       .map(
         (l, i) =>
-          `<span class="lang-line${l.ask ? " lang-ask" : ""}"><span class="lang-en">${l.ask ? `<span class="lang-qmark" aria-hidden="true">? </span>` : ""}${u.tx(l.en)}</span>${l.es ? `<button type="button" class="lang-es-tap" aria-expanded="false" aria-label="Español, línea ${i + 1}">ES</button>${u.txEs(l.es)}` : ""}</span>`,
+          `<span class="lang-line${l.ask ? " lang-ask" : ""}"><span class="lang-en">${l.ask ? `<span class="lang-qmark" aria-hidden="true">? </span>` : ""}${u.tx(l.en)}</span>${l.es ? `<button type="button" class="lang-es-tap" aria-expanded="false" lang="es" aria-label="Español, línea ${i + 1}">Español</button>${u.txEs(l.es)}` : ""}</span>`,
       )
       .join("");
     return `<span class="lang-chunks">${rows}</span>${esAll ? u.txEs(esAll) : ""}`;
@@ -365,8 +365,8 @@
       b.type = "button";
       b.className = "lang-es-tap";
       b.setAttribute("aria-expanded", "false");
-      b.setAttribute("aria-label", "Español");
-      b.textContent = "ES";
+      b.lang = "es";
+      b.textContent = "Español";
       es.before(b);
     }
   }

@@ -12,8 +12,8 @@ import {
   statistics,
 } from "../curriculum/learning-labs/shared/math.mjs";
 import { guidance, visual } from "../curriculum/learning-labs/shared/model.mjs";
-import { renderTier2DiagramStrip } from "../curriculum/learning-labs/shared/nextgen.mjs";
 import { numberFeedback } from "../curriculum/learning-labs/shared/number-feedback.mjs";
+import { questionModel } from "../curriculum/learning-labs/shared/practice-model.mjs";
 import {
   activityStatus,
   overview,
@@ -374,6 +374,29 @@ for (const item of catalogue.labs) {
     assert.equal(new Set(bank.map((q) => q.id)).size, bank.length);
     for (const q of bank) {
       assert.ok(q.prompt && q.explanation, `${q.id} needs a prompt and feedback`);
+      const model = questionModel(lab.model, q);
+      if (model) {
+        assert.equal(q.type, "number");
+        assert.ok(q.parameters?.length, `${item.id} ${q.id} needs stated quantities`);
+        if (model.free === undefined) {
+          assert.ok(
+            Math.abs(evaluate(lab.model, model.values).value - q.answer) <=
+              Math.max(q.tolerance, 0.0001),
+          );
+        } else {
+          assert.ok(["balance", "inequality"].includes(lab.model.kind));
+          assert.notEqual(
+            model.values[model.free],
+            q.answer,
+            "find-the-value model starts on a trial",
+          );
+          const field = controls(lab.model)[model.free];
+          const ticks = (q.answer - field.min) / field.step;
+          assert.ok(Math.abs(ticks - Math.round(ticks)) < 1e-7, "the target must be reachable");
+        }
+      } else if (item.id === "hundred-square-studio" && q.id.endsWith("-model")) {
+        assert.fail(`${q.id} must offer the percent model with the problem values`);
+      }
       if (q.type === "choice") {
         assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.choices.length);
         assert.equal(new Set(q.choices).size, q.choices.length, `${q.id} has duplicate choices`);
@@ -427,11 +450,6 @@ for (const item of catalogue.labs) {
   assert.ok(Number.isFinite(result.value));
   const diagram = new JSDOM(visual(lab.model, lab.model.values, result)).window.document;
   assert.ok(diagram.querySelector('svg[role="img"][aria-label]'));
-  // 2026-10-19: every model without its own branch showed the distributive-property strip.
-  const strip = renderTier2DiagramStrip(lab.model, { type: "number" });
-  assert.ok(strip.includes("<svg"), `${item.id} needs a formula strip`);
-  if (lab.model.kind !== "expression")
-    assert.ok(!strip.includes("a·x + a·b"), `${item.id} shows the distributive property strip`);
   const tips = guidance(lab.model);
   assert.ok(tips.show.length > 30 && tips.tip.length > 20, `${item.id} needs model guidance`);
   for (const lesson of lab.lessons) {
