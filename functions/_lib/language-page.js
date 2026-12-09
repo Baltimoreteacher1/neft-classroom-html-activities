@@ -244,6 +244,9 @@ const STUDENT_SHORT = Object.freeze({
   "/class": "class",
   "/join": "class",
   "/play": "games",
+  // The Future Language Lab missions: one word a teacher can write on the board.
+  "/future": "future-language",
+  "/missions": "future-language",
 });
 
 function studentShortcut(url) {
