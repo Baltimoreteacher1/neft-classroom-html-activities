@@ -466,7 +466,10 @@ export function conceptCards() {
       // Resolve WITHOUT the override: the question is whether this term has art
       // of its own, which must not change once we write the override back.
       if (hasRealVocabImage(term)) continue;
-      const slug = `concept-${slugify(term)}`;
+      // A lesson whose example differs from the shared term's (6-8 Part II teaches the GCF of 24 and 36, 6-7 of 48 and 36)
+      // names its own card in `image`; every other lesson takes the card named after the term.
+      const named = /\/(concept-[a-z0-9-]+)\.svg$/.exec(entry.image ?? "")?.[1];
+      const slug = named ?? `concept-${slugify(term)}`;
       if (!byTerm.has(slug)) {
         byTerm.set(slug, {
           slug,
