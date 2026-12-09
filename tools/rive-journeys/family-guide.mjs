@@ -7,6 +7,12 @@ export default async function ({ browser, base, check, axeScan, sleep }) {
     await browser.newContext({ viewport: { width: 1280, height: 900 } })
   ).newPage();
   await page.goto(`${base}/lessons/6-6/homework`);
+  // The Learning Lab shell (2026-12-08) keeps the practice start inside the Practice stage, which is hidden until
+  // a family opens it, so walk there the way a family does.
+  await page
+    .locator("button", { hasText: /^\s*3\s*Practice/ })
+    .first()
+    .click();
   await page
     .getByRole("button", { name: /Start Quick Practice/ })
     .first()

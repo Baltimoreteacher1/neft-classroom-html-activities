@@ -2,6 +2,8 @@
 // adapters and the saved state. No DOM here, so tools/math-studio.test.mjs runs every rule in Node.
 import { controls, evaluate, numericAnswer, puzzle } from '../../curriculum/learning-labs/shared/math.mjs';
 
+export { verifyHandoff, verifySolve } from '../../curriculum/learning-labs/shared/practice-model.mjs';
+
 export const STAGES = ['properties', 'explore', 'understand', 'practice', 'apply', 'reflect'];
 export const STAGE_NAMES = {
   properties: ['Properties', 'Propiedades'],
@@ -171,33 +173,6 @@ export function checkTransfer(model, task, text) {
   let r;
   try { r = evaluate(model, values); } catch { return { correct: false, parsed: true, value }; }
   return { correct: Math.abs(r.value - task.target) <= task.tolerance, parsed: true, value, got: r.value };
-}
-
-/** Build-time check that a practice item's stated settings really produce its answer in the model. */
-/**
- * Build-time check for a "find the missing quantity" item: the given settings plus `answer` in the missing control must
- * solve it. A balance must balance; an inequality's answer must follow the rule while the next whole number past it
- * does not (the smallest/greatest value). The model itself still opens on the lab's default for the unknown.
- */
-export function verifySolve(model, values, missing, answer, prompt = '') {
-  const fields = controls(model);
-  if (!Number.isInteger(missing) || !fields[missing] || !Number.isFinite(answer)) return false;
-  const at = (v) => evaluate(model, values.map((x, i) => (i === missing ? v : x)));
-  try {
-    if (model.kind === 'balance') return Math.abs(at(answer).value) < 1e-6;
-    if (model.kind === 'inequality') {
-      const away = /greatest|largest|most/i.test(prompt) ? 1 : /smallest|least|fewest/i.test(prompt) ? -1 : 0;
-      return Boolean(away) && at(answer).pass === true && at(answer + away).pass === false;
-    }
-  } catch { return false; }
-  return false;
-}
-
-export function verifyHandoff(model, values, answer, tolerance = 1e-4) {
-  if (!Array.isArray(values) || values.length !== model.values.length) return false;
-  const fields = controls(model);
-  if (values.some((v, i) => !Number.isFinite(v) || v < fields[i].min - 1e-9 || v > fields[i].max + 1e-9)) return false;
-  try { return Math.abs(evaluate(model, values).value - answer) <= Math.max(tolerance, 1e-4); } catch { return false; }
 }
 
 // ---- Saved state ----------------------------------------------------------------------------------------------------

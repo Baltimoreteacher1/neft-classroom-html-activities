@@ -27,6 +27,7 @@
       "OPEN · title slide",
       "DO: Hand out the handout. Ask people to open Gemini and sign in.",
       "SAY: 'No experience with Gems is needed. Anyone who missed Session 1: sit with a partner who was there.'",
+      "BRIDGE OUT: 'Here are the two things you leave with.'",
     ),
     html: DC.cover({
       title: "Beyond Prompts",
@@ -44,6 +45,7 @@
       "OPEN · two things",
       "SAY: 'One helper you set up once. One short reteach lesson it writes, which you check.'",
       "ASK: 'Fist to five: could you tell when an AI answer is wrong?' You ask again at the end.",
+      "BRIDGE OUT: 'Your helper reads class results. So first: what never goes in.'",
     ),
     html: slide({
       title: "Today You Make <em>Two Things</em>",
@@ -63,6 +65,7 @@
     notes: note(
       "BUILD · what is a Gem",
       "SAY: 'A Gem is instructions you save. It is like the note you leave a substitute.'",
+      "BRIDGE OUT: 'Your participant page walks you through it in five steps: open, name, instructions, test, save.'",
       "IF ASKED: Google has announced that Gems will become \"skills\", for school accounts no sooner than June 1, 2027. Keep a copy of your words.",
     ),
     html: slide({
@@ -80,7 +83,7 @@
     title: "Show a partner",
     steps: 2,
     dur: [5000, 6000, 8000],
-    notes: note("SHARE · show a partner", "SAY: 'The second sentence is where your teaching lives.'"),
+    notes: note("SHARE · show a partner", "SAY: 'The second sentence is where your teaching lives.'", "BRIDGE OUT: 'Now make it real. Pick the day you will use it.'"),
     html: slide({
       title: "Show <em>a Partner</em>",
       body: cards([
@@ -98,6 +101,7 @@
       "PLAN · pick a day",
       "SAY: 'Pick one day. Say it to your neighbor. Write it on your handout.'",
       "DO: Click a day on the slide as people call theirs out.",
+      "BRIDGE OUT: 'Let's close where we started.'",
     ),
     html: slide({
       title: "Pick <em>Your Day</em>",
@@ -138,6 +142,11 @@
     }),
   });
 
+  /* The Gem's instructions are too long for a slide; teachers copy them from their page or handout.
+     The slide shows what the Gem will do instead. */
+  const gemJobs =
+    `<div class="tsk-paste"><b class="dc-pill navy">Class Helper will</b>` +
+    `<p>1. Count each mistake<br>2. Name the most common<br>3. Write a 10-minute reteach<br>4. Label T2, T3, T4</p></div>`;
   const T = (id, n, say, right) => PD.task(id, { n, say, right });
   PD.run({
     title: "AI for the Classroom · Session 2",
@@ -148,8 +157,8 @@
         "Count first",
         [[T("s2-count", "Warm-up", "You count before the AI does. Your numbers are the answer key.", S2.sheet())], [L.countsBeat(), 3]],
       ],
-      ["Task 1: Build", [[gemIntro, 3], [T("s2-gem", "Task 1 of 2", "Rules go in the Gem. Class results go in the chat.")]]],
-      ["Task 2: Test", [[L.trust, 3], [T("s2-test", "Task 2 of 2", "Does it count what you counted? Check before you read the lesson.")]]],
+      ["Task 1: Build", [[gemIntro, 3], [T("s2-gem", "Task 1 of 2", "Follow the five steps on your page: open, name, instructions, test, save. Rules go in the Gem; class results go in the chat.", gemJobs)]]],
+      ["Task 2: Test", [[L.trust, 3], [T("s2-test", "Task 2 of 2", "Does it count what you counted? Check before you read the lesson. Then show a partner.")]]],
       ["Share and plan", [[show, 6], [plan, 5]]],
       ["Close", [[close, 5]]],
     ],

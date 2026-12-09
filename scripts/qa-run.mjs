@@ -1327,6 +1327,17 @@ const COVERAGE = [
     /^(engine\/components\/(tool-tokens|long-division-[a-z]+)\.js|tools\/validate-css-integrity\.mjs)$/,
     ["test", "validate:css-integrity", "validate:js-syntax", "check"],
   ],
+  // Student practice-sheet enhancements shared by the generated small-group packets.
+  [
+    /^assets\/practice-(?:screen\.css|work\.js)$/,
+    [
+      "test",
+      "validate:js-syntax",
+      "validate:small-group-practice",
+      "validate:save-resume",
+      "validate:static",
+    ],
+  ],
   // The small-group visual shell. Styled centrally for all 204 variants, so a
   // token change here is a change to every one of them. The browser sweep that
   // proves it (`sweep:small-group`) needs a preview server and is not in the
@@ -1538,7 +1549,7 @@ const COVERAGE = [
   // BCPSS K–8 Curriculum-to-Language Hub: standalone pages, Neon/D1 migrations,
   // modular K–8 seed data, and Cloudflare Pages Functions.
   [
-    /^(bcpss-teachers\/|family\/bcpss\/|db\/|data\/bcpss-curriculum-seed\.mjs|docs\/(esol-premium|reports\/esol-premium-phases-0-3\.md)|scripts\/(generate-bcpss-packets|audit-bcpss-content)\.mjs|tools\/(validate-bcpss-studio|validate-bcpss-writing|build-bcpss-studio-index|bcpss-studio-context|validate-bcpss-lessons|validate-bcpss-terms|build-bcpss-terms|lesson-kinds\.test|lesson-ui\.test|bcpss-writing-context|bcpss-grammar-gate|bcpss-kinds-visual|package-bcpss-marketplace)\.mjs|schemas\/|config\/ip-denylist\.txt|functions\/(api\/bcpss|api\/public|bcpss-teachers|family|_lib\/bcpss)\/|migrations\/0018_bcpss_ecosystem\.sql)/,
+    /^(bcpss-teachers\/|family\/bcpss\/|db\/|data\/bcpss-curriculum-seed\.mjs|docs\/(esol-premium|reports\/esol-premium-phases-0-3\.md)|scripts\/(generate-bcpss-packets|audit-bcpss-content)\.mjs|tools\/(validate-bcpss-studio|validate-bcpss-writing|build-bcpss-studio-index|bcpss-studio-context|validate-bcpss-lessons|validate-bcpss-terms|build-bcpss-terms|lesson-kinds\.test|lesson-ui\.test|bcpss-writing-context|bcpss-grammar-gate|bcpss-kinds-visual|package-bcpss-marketplace|build-bcpss-wida|bcpss-wida-browser)\.mjs|schemas\/|config\/ip-denylist\.txt|functions\/(api\/bcpss|api\/public|bcpss-teachers|family|_lib\/bcpss)\/|migrations\/0018_bcpss_ecosystem\.sql)/,
     [
       "validate:bcpss",
       "test",

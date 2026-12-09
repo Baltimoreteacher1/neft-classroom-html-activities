@@ -211,25 +211,18 @@ function processAsRun(mission, sim, I) {
   </ol>`;
 }
 
-function worldLog(mission, evalRes, sim, I) {
+/** Plain-text lines for what changed in the world (empty until the student has tested a draft). */
+export function worldLogLines(mission, evalRes, sim, I) {
   const ia = mission.interaction;
   // A world that hit a wall reports only what happened there; concept effects would describe a world that did not happen.
-  let lines;
-  if (sim?.outcome === "blocked" && sim.issue) {
-    lines = [I.T(sim.issue.modelCounterEvidence.en, sim.issue.modelCounterEvidence.es)];
-  } else {
-    lines = (evalRes?.actions?.triggeredActions || []).filter((a) => a.worldEffect).map((a) => I.T(a.worldEffect.en, a.worldEffect.es));
-    const opt = ia.type === "choice" && sim?.outcome === "success" ? ia.options.find((o) => o.id === sim.choice) : null;
-    if (opt) lines.unshift(I.T(opt.effectEn, opt.effectEs));
-  }
-  if (!lines.length) return "";
-  return html`<div class="fl-ws-log">
-    <strong>${I.T("What changed in the world:", "Qué cambió en el mundo:")}</strong>
-    <ul class="fl-ws-list">${lines.map((l) => html`<li>${l}</li>`)}</ul>
-  </div>`;
+  if (sim?.outcome === "blocked" && sim.issue) return [I.S(sim.issue.modelCounterEvidence.en, sim.issue.modelCounterEvidence.es)];
+  const lines = (evalRes?.actions?.triggeredActions || []).filter((a) => a.worldEffect).map((a) => I.S(a.worldEffect.en, a.worldEffect.es));
+  const opt = ia.type === "choice" && sim?.outcome === "success" ? ia.options.find((o) => o.id === sim.choice) : null;
+  if (opt) lines.unshift(I.S(opt.effectEn, opt.effectEs));
+  return lines;
 }
 
-function characterLine(mission, evalRes, I) {
+export function characterLine(mission, evalRes, I) {
   if (!evalRes) return I.T(mission.purpose.en, mission.purpose.es);
   if (evalRes.worldState === "resolved") {
     const last = [...(evalRes.actions.triggeredActions || [])]
@@ -264,7 +257,6 @@ export function simStageHTML(mission, { I, evalRes, choice, animate, discovered 
     <div class="fl-stage-visual">
       ${renderSimWorldSVG(mission, sim, { pick: I.S, animate, statusText: status })}
     </div>
-    <p class="fl-ws-status" role="status"><strong>${I.T("World:", "Mundo:")}</strong> ${status}</p>
     ${ia.type === "route" ? mapInWords(ia, I) : ""} ${ia.type === "choice" ? dataPanel(ia, I) : ""}
     ${
       ia.type === "choice"
@@ -307,14 +299,12 @@ export function simStageHTML(mission, { I, evalRes, choice, animate, discovered 
           </div>`
         : ""
     }
-    ${worldLog(mission, evalRes, sim, I)}
     ${
       c
         ? html`<div class="fl-char-strip">
             ${renderCharacterSVG(c.name, evalRes?.characterMood || "curious", c.accent)}
             <div class="fl-char-bubble">
               <strong>${c.name} · ${I.T(c.roleEn, c.roleEs)}</strong>
-              <p>${characterLine(mission, evalRes, I)}</p>
             </div>
           </div>`
         : ""

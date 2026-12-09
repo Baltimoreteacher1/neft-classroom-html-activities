@@ -11,10 +11,9 @@ import { crumbsHTML } from "../components.js";
 import { i18nFor } from "../i18n.js";
 import * as rec from "../recorder.js";
 import { playRecording, speak, stop as stopSpeech } from "../speech.js";
-import { BASE, announce, ensureStylesheet, html, icon } from "../util.js";
+import { BASE, announce, ensureStylesheet, html, icon, toHtml } from "../util.js";
 import { evaluateResponse, evaluateTransfer, normalize, parseLanguageActions, runSimulationModel } from "../future-language/action-engine.js";
 import { ALL_MISSIONS, missionById, missionsForBand, systemMeta } from "../future-language/catalog.js";
-import { cardArtSVG } from "../future-language/card-art.js";
 import { renderCharacterSVG, renderEngineSVG, renderSimulationSVG, renderStoryboardSVG, renderWorldSVG } from "../future-language/illustrations.js";
 import { BAND_PROFILE, GRADE_BANDS, KEY_LANGUAGE_USES, SYSTEMS } from "../future-language/schema.js";
 import {
@@ -28,11 +27,27 @@ import {
 } from "../future-language/state.js";
 import { workspaceHTML } from "../future-language/workspace.js";
 import { simulateWorld } from "../future-language/world-sim.js";
-import { simStageHTML } from "../future-language/world-stage.js";
+import { simStageHTML, worldStatusText } from "../future-language/world-stage.js";
+import { renderSimWorldSVG } from "../future-language/world-scenes.js";
 import { speakAsCharacter, startPartnerRive } from "../future-language/partner-rive.js";
 import { engineValues, labProgress } from "../future-language/engine-progress.js";
+import { VERBS, bandPickerHTML, exploreViewHTML } from "../future-language/hub-view.js";
+import { hasLiveArt, liveAnnouncement, liveCardHTML, storyLines, worldSummary } from "../future-language/live-card.js";
 import { startEngineRive } from "../future-language/engine-rive.js";
 import { startWetlandRive } from "../future-language/wetland-rive.js";
+import {
+  dropWord,
+  echoHTML,
+  fillFrame,
+  forgeHTML,
+  scanHTML,
+  scanRounds,
+  TIME_LABELS,
+  timeMachineHTML,
+  timelineFrames,
+  voiceBtnHTML,
+} from "../future-language/power-tools.js";
+import { cancelDictation, dictating, toggleDictation } from "../dictation-ui.js";
 
 // Ephemeral in-memory UI state per mounted session (persisted drafts live in localStorage via state.js)
 const ui = {
@@ -62,7 +77,17 @@ const ui = {
   tierLinkApplied: "", // "<missionId>:<tier>" of the ?tier= link already applied
   copyStatus: "",
   worldChoice: {}, // missionId -> option/claim id chosen in a world-simulation mission
+  artHidden: null, // null = follow reduced motion; true/false once the student chooses
   simAnimate: {}, // missionId -> true only for the render right after a submitted draft
+  lastTiles: {}, // missionId -> true when the draft last tested was built from Word Tiles
+  transferBank: {}, // missionId -> true once a transfer word-bank tile was tapped (counts as supported work)
+  inputMode: {}, // missionId -> "tiles" | "write" (Word Tiles is the easy default way in)
+  forgeVals: {}, // missionId -> string[] (one per blank in the tier-1 frame)
+  forgeFocus: {}, // missionId -> index of the blank a tapped word goes into
+  scan: {}, // missionId -> { round, wrong, open }
+  echo: {}, // missionId -> { idx, said, open }
+  timeAt: {}, // missionId -> Time Machine slider position
+  dictBase: "", // draft text that was there when dictation started
 };
 
 // The site's calm-motion setting (lp/assets/a11y-profile.js) or the OS setting: worlds change state without moving.
@@ -70,33 +95,6 @@ function reducedMotion() {
   if (typeof document !== "undefined" && document.documentElement.dataset.a11yMotion === "reduce") return true;
   return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
-
-const EXHIBITS = [
-  {
-    id: "many-ways",
-    icon: "language",
-    en: ["One idea, many ways in", "Students meet a shared idea through worlds, simulations, audio, models, and text—then choose how to communicate understanding."],
-    es: ["Una idea, muchas formas de entrar", "Los estudiantes conocen una idea con mundos, simulaciones, audio y texto."],
-  },
-  {
-    id: "right-support",
-    icon: "growth",
-    en: ["Support that fades with growth", "Sentence frames, bilingual bridges, and cues adjust automatically as students demonstrate independence."],
-    es: ["Apoyos que evolucionan", "Los marcos, puentes bilingües y pistas se ajustan a medida que crece la independencia."],
-  },
-  {
-    id: "real-audience",
-    icon: "families",
-    en: ["Language that changes the world", "When students explain, clarify, or argue, the environment, simulation, or character responds to their meaning."],
-    es: ["Lenguaje que transforma el mundo", "Al explicar, aclarar o argumentar, el entorno y los personajes responden al significado."],
-  },
-  {
-    id: "learner-authorship",
-    icon: "writing",
-    en: ["Revision and independent transfer", "Every mission pairs dual-axis feedback (content + language) with revision and an unfamiliar transfer scenario."],
-    es: ["Revisión y transferencia independiente", "Cada misión combina retroalimentación de contenido y lenguaje con revisión y transferencia."],
-  },
-];
 
 function currentBand(ctx) {
   return normalizeBand(ctx.band) || "3-5";
@@ -116,194 +114,6 @@ function getBeats(mission, savedDraft) {
     ui.directorBeats[mission.id] = savedDraft?.beats?.length === 3 ? [...savedDraft.beats] : [...(mission.starterBeats || ["", "", ""])];
   }
   return ui.directorBeats[mission.id];
-}
-
-function bandPickerHTML(I, band) {
-  return html`<nav class="fl-band-bar" aria-label="${I.S("Choose grade band", "Elige el grupo de grados")}">
-    <span class="fl-band-label">${I.T("Grade band:", "Grados:")}</span>
-    <div class="fl-band-pills">
-      ${GRADE_BANDS.map((b) => {
-        const info = BAND_PROFILE[b];
-        const picker = BAND_INFO[b]?.picker || b;
-        const active = b === band;
-        return html`<a
-          class="fl-band-pill${active ? " is-active" : ""}"
-          href="${BASE}/future-language?grades=${picker}"
-          data-fl-band="${b}"
-          aria-current="${active ? "page" : "false"}"
-        >${I.T(info.labelEn, info.labelEs)}</a>`;
-      })}
-    </div>
-  </nav>`;
-}
-
-// Plain words for the four Key Language Uses: what a student DOES in the mission.
-const VERBS = Object.freeze({
-  Explain: { icon: "bulb", en: "Explain how or why", es: "Explicar cómo o por qué" },
-  Inform: { icon: "words", en: "Teach or give directions", es: "Enseñar o dar instrucciones" },
-  Argue: { icon: "conversation", en: "Convince someone", es: "Convencer a alguien" },
-  Narrate: { icon: "writing", en: "Tell a story", es: "Contar una historia" },
-});
-const VERB_ORDER = ["Explain", "Inform", "Argue", "Narrate"];
-// How many cards show before "Show all": a short first screen instead of the whole catalogue.
-const FIRST_CARDS = 6;
-
-function missionStatus(state, mission) {
-  if (state.evidence.some((e) => e.missionId === mission.id && e.transferred)) return "done";
-  if (state.activeDrafts[mission.id]?.draft) return "started";
-  return "new";
-}
-
-/** The one mission the hub offers first: the newest unfinished draft in this grade band, else a recommended start. */
-function featuredMission(state, band) {
-  const drafts = missionsForBand(band)
-    .filter((m) => missionStatus(state, m) === "started")
-    .sort((a, b) => String(state.activeDrafts[b.id]?.updatedAt || "").localeCompare(String(state.activeDrafts[a.id]?.updatedAt || "")));
-  if (drafts.length) return { mission: drafts[0], kind: "continue" };
-  const rec = recommendNextMission(state, band, ALL_MISSIONS);
-  if (!rec) return null;
-  const anyDone = state.evidence.some((e) => e.band === band && e.transferred);
-  return { mission: rec.mission, kind: anyDone ? "next" : "first" };
-}
-
-function missionCardHTML(I, m, state) {
-  const sys = systemMeta(m.system);
-  const verb = VERBS[m.keyLanguageUse];
-  const status = missionStatus(state, m);
-  const statusText = status === "done" ? I.T("Finished", "Terminada") : status === "started" ? I.T("Keep going", "Sigue") : "";
-  return html`<li class="fl-mcard fl-tone--${sys.tone}${status === "done" ? " is-done" : ""}" data-fl-card-system="${m.system}" data-fl-card-verb="${m.keyLanguageUse}">
-    <div class="fl-mcard-art">${cardArtSVG(m)}${statusText ? html`<span class="fl-mcard-status is-${status}">${status === "done" ? "✓ " : ""}${statusText}</span>` : ""}</div>
-    <div class="fl-mcard-body">
-      <p class="fl-mcard-verb">${icon(verb.icon)} ${I.T(verb.en, verb.es)}</p>
-      <h3><button type="button" class="fl-mcard-open" data-fl-open="${m.id}">${I.T(m.title.en, m.title.es)}</button></h3>
-      <p class="fl-mcard-do">${I.T(m.purpose.en, m.purpose.es)}</p>
-      <p class="fl-mcard-lab">${I.T(sys.en, sys.es)}</p>
-    </div>
-  </li>`;
-}
-
-function exploreViewHTML(I, band, state) {
-  const bandMissions = missionsForBand(band);
-  const profile = BAND_PROFILE[band] || BAND_PROFILE["3-5"];
-  const picker = BAND_INFO[band]?.picker || band;
-  const featured = featuredMission(state, band);
-  const verbs = VERB_ORDER.filter((v) => bandMissions.some((m) => m.keyLanguageUse === v));
-  if (ui.verbFilter !== "all" && !verbs.includes(ui.verbFilter)) ui.verbFilter = "all";
-  const statusRank = { started: 0, new: 1, done: 2 };
-  const shown = bandMissions
-    .filter((m) => ui.systemFilter === "all" || m.system === ui.systemFilter)
-    .filter((m) => ui.verbFilter === "all" || m.keyLanguageUse === ui.verbFilter)
-    .map((m, i) => ({ m, i, r: statusRank[missionStatus(state, m)] }))
-    .sort((a, b) => a.r - b.r || a.i - b.i)
-    .map((x) => x.m);
-  const limited = !ui.showAllCards && shown.length > FIRST_CARDS + 2;
-  const cards = limited ? shown.slice(0, FIRST_CARDS) : shown;
-  const lab = ui.systemFilter !== "all" ? systemMeta(ui.systemFilter) : null;
-  const fm = featured?.mission;
-  const fmSys = fm ? systemMeta(fm.system) : null;
-  const fmVerb = fm ? VERBS[fm.keyLanguageUse] : null;
-
-  return html`<div class="fl-explore">
-    ${
-      fm
-        ? html`<section class="fl-feature fl-tone--${fmSys.tone}" aria-labelledby="flFeatureTitle">
-            <div class="fl-feature-art">${cardArtSVG(fm)}</div>
-            <div class="fl-feature-copy">
-              <p class="fl-kicker">${
-                featured.kind === "continue"
-                  ? I.T("Pick up where you left off", "Sigue donde lo dejaste")
-                  : featured.kind === "next"
-                    ? I.T("Try this next", "Prueba esta después")
-                    : I.T("New here? Start with this one", "¿Eres nuevo? Empieza con esta")
-              }</p>
-              <h2 id="flFeatureTitle">${I.T(fm.title.en, fm.title.es)}</h2>
-              <p>${I.T(fm.purpose.en, fm.purpose.es)}</p>
-              <p class="fl-feature-verb">${icon(fmVerb.icon)} ${I.T(fmVerb.en, fmVerb.es)}</p>
-              <button type="button" class="fl-primary-btn fl-feature-go" data-fl-open="${fm.id}">
-                ${featured.kind === "continue" ? I.T("Keep going", "Continuar") : I.T("Start mission", "Empezar misión")} ${icon("arrow-right")}
-              </button>
-            </div>
-          </section>`
-        : ""
-    }
-
-    ${
-      profile.audioFirst
-        ? html`<p class="fl-early-note">${icon("volume")} ${I.T("Every mission can read to you. Tap the speaker buttons to listen.", "Cada misión te lee en voz alta. Toca los botones de bocina para escuchar.")}</p>`
-        : ""
-    }
-
-    <section class="fl-picker" aria-labelledby="flPickTitle">
-      <header class="fl-section-head">
-        <h2 id="flPickTitle">${I.T("Pick a mission", "Elige una misión")}</h2>
-        <p>${I.T("What do you want to do with your words?", "¿Qué quieres hacer con tus palabras?")}</p>
-      </header>
-      <div class="fl-verb-row" role="group" aria-label="${I.S("What do you want to do?", "¿Qué quieres hacer?")}">
-        <button type="button" class="fl-verb${ui.verbFilter === "all" ? " is-on" : ""}" data-fl-verb="all" aria-pressed="${ui.verbFilter === "all" ? "true" : "false"}">
-          ${I.T("Show me everything", "Mostrar todo")} <span class="fl-verb-n">${bandMissions.length}</span>
-        </button>
-        ${verbs.map((v) => {
-          const on = ui.verbFilter === v;
-          const n = bandMissions.filter((m) => m.keyLanguageUse === v).length;
-          return html`<button type="button" class="fl-verb${on ? " is-on" : ""}" data-fl-verb="${v}" aria-pressed="${on ? "true" : "false"}">
-            ${icon(VERBS[v].icon)} ${I.T(VERBS[v].en, VERBS[v].es)} <span class="fl-verb-n">${n}</span>
-          </button>`;
-        })}
-      </div>
-      ${
-        lab
-          ? html`<p class="fl-lab-filter-note">${I.T(`Showing the ${lab.en} lab only.`, `Solo el laboratorio ${lab.es}.`)}
-              <button type="button" class="fl-link-btn" data-fl-filter="all">${I.T("Show every lab", "Ver todos")}</button></p>`
-          : ""
-      }
-      <p class="visually-hidden" aria-live="polite">${I.S(`${shown.length} missions`, `${shown.length} misiones`)}</p>
-      ${
-        shown.length
-          ? html`<ul class="fl-card-grid" role="list">${cards.map((m) => missionCardHTML(I, m, state))}</ul>`
-          : html`<p class="fl-empty-pick">${I.T("No missions match both choices.", "Ninguna misión coincide.")}
-              <button type="button" class="fl-link-btn" data-fl-reset-pick>${I.T("Show every mission", "Ver todas")}</button></p>`
-      }
-      ${
-        limited
-          ? html`<div class="fl-more-row"><button type="button" class="fl-secondary-btn" data-fl-show-all>${I.T(`Show all ${shown.length} missions`, `Ver las ${shown.length} misiones`)}</button></div>`
-          : ""
-      }
-    </section>
-
-    <nav class="fl-also" aria-label="${I.S("More to explore", "Más para explorar")}">
-      <a class="fl-also-link" href="${BASE}/museum?grades=${picker}">${icon("worlds")} <span><strong>${I.T("Language Museum", "Museo del Lenguaje")}</strong> ${I.T("Four short rooms to explore.", "Cuatro salas breves.")}</span></a>
-      <button type="button" class="fl-also-link" data-fl-tab="passport">${icon("growth")} <span><strong>${I.T("My Language Passport", "Mi Pasaporte")}</strong> ${I.T("See the missions you finished.", "Mira las misiones terminadas.")}</span></button>
-    </nav>
-
-    <details class="fl-educator-fold">
-      <summary>${I.T("For teachers: goals, WIDA alignment and privacy", "Para docentes: metas, alineación WIDA y privacidad")}</summary>
-      <div class="fl-exhibits">
-        ${EXHIBITS.map(
-          (ex, i) => html`<article class="fl-exhibit">
-            <div class="fl-exhibit-number" aria-hidden="true">0${i + 1}</div>
-            <div class="fl-exhibit-icon" aria-hidden="true">${icon(ex.icon)}</div>
-            <h3>${I.T(ex.en[0], ex.es[0])}</h3>
-            <p>${I.T(ex.en[1], ex.es[1])}</p>
-          </article>`,
-        )}
-      </div>
-      <div class="fl-teacher-table-wrap">
-        <table class="fl-teacher-table">
-          <caption>${I.T(`Missions for ${profile.labelEn}`, `Misiones para ${profile.labelEs}`)}</caption>
-          <thead><tr><th scope="col">${I.T("Mission", "Misión")}</th><th scope="col">${I.T("Lab", "Laboratorio")}</th><th scope="col">${I.T("Key language use", "Uso clave")}</th><th scope="col">WIDA</th><th scope="col">${I.T("Language goal", "Meta de lenguaje")}</th></tr></thead>
-          <tbody>${bandMissions.map(
-            (m) => html`<tr><th scope="row">${I.T(m.title.en, m.title.es)}</th><td>${I.T(systemMeta(m.system).en, systemMeta(m.system).es)}</td><td>${m.keyLanguageUse}</td><td><code>${m.widaStandard}</code></td><td>${I.T(m.languageObjective.en, m.languageObjective.es)}</td></tr>`,
-          )}</tbody>
-        </table>
-      </div>
-      <p class="fl-privacy-note">
-        ${I.T(
-          "Local-first privacy: All drafts, voice recordings, and Language Passport entries stay strictly in this browser. Nothing is uploaded, no accounts are required, and Future Language Lab never claims to generate an official WIDA ACCESS score.",
-          "Privacidad local: Todos los borradores, grabaciones y el Pasaporte se quedan en este navegador. No se sube nada ni se requieren cuentas.",
-        )}
-      </p>
-    </details>
-  </div>`;
 }
 
 function stageForMissionHTML(mission, I, savedDraft, evalRes) {
@@ -327,7 +137,7 @@ function stageForMissionHTML(mission, I, savedDraft, evalRes) {
     const discovered = ui.discoveredClues[mission.id] || [];
     const activeClue = (mission.hotspots || []).find((h) => h.id === discovered[discovered.length - 1]);
     return html`<div class="fl-stage-card">
-      <div class="fl-stage-visual">${renderWorldSVG(mission.sceneId, triggered, discovered)}</div>
+      <div class="fl-stage-visual" role="img" aria-label="${I.S(mission.title.en, mission.title.es)}: ${worldSummary(mission, evalRes, I, {})}">${renderWorldSVG(mission.sceneId, triggered, discovered)}</div>
       <div class="fl-hotspots" role="group" aria-label="${I.S("Explore world clues", "Explora pistas del mundo")}">
         <p class="fl-stage-hint">${I.T("Step 1 — Inspect the world clues (keyboard or click), then use language below to transform the scene:", "Paso 1 — Explora las pistas del mundo y luego usa el lenguaje para transformar la escena:")}</p>
         <div class="fl-hotspot-row">
@@ -353,13 +163,6 @@ function stageForMissionHTML(mission, I, savedDraft, evalRes) {
               ${renderCharacterSVG(mission.character.name, evalRes?.characterMood || "curious", mission.character.accent)}
               <div class="fl-char-bubble">
                 <strong>${mission.character.name} · ${I.T(mission.character.roleEn, mission.character.roleEs)}</strong>
-                <p>${
-                  evalRes?.worldState === "resolved"
-                    ? I.T("Your explanation gave us everything we needed—look how the world responded!", "¡Tu explicación nos dio todo lo necesario; mira cómo respondió el mundo!")
-                    : evalRes?.nextMoves?.[0]
-                      ? I.T(evalRes.nextMoves[0].en, evalRes.nextMoves[0].es)
-                      : I.T(mission.purpose.en, mission.purpose.es)
-                }</p>
               </div>
             </div>`
           : ""
@@ -372,10 +175,7 @@ function stageForMissionHTML(mission, I, savedDraft, evalRes) {
     const vars = getSimVars(mission, savedDraft);
     const out = runSimulationModel(mission.modelId, vars);
     return html`<div class="fl-stage-card">
-      <div class="fl-stage-visual">${renderSimulationSVG(mission.modelId, vars, out, triggered)}</div>
-      <div class="fl-sim-readout" aria-live="polite">
-        <strong>${I.T("Live Model Readout:", "Lectura en vivo del modelo:")}</strong> ${I.T(out.readoutEn, out.readoutEs)}
-      </div>
+      <div class="fl-stage-visual" role="img" aria-label="${I.S(mission.title.en, mission.title.es)}: ${I.S(out.readoutEn, out.readoutEs)}">${renderSimulationSVG(mission.modelId, vars, out, triggered)}</div>
       <div class="fl-sim-controls">
         ${(mission.controls || []).map(
           (c) => html`<label class="fl-slider-field">
@@ -398,8 +198,6 @@ function stageForMissionHTML(mission, I, savedDraft, evalRes) {
     const mood = evalRes?.characterMood || "curious";
     const resolved = evalRes?.worldState === "resolved";
     const partial = evalRes?.worldState === "partial";
-    const replyEn = resolved ? c.resolvedEn : partial ? c.followUpEn : c.openingEn;
-    const replyEs = resolved ? c.resolvedEs : partial ? c.followUpEs : c.openingEs;
     const decisionBadge = resolved
       ? I.T("Decision Changed!", "¡Decisión cambiada!")
       : partial
@@ -411,10 +209,6 @@ function stageForMissionHTML(mission, I, savedDraft, evalRes) {
         <div class="fl-encounter-meta">
           <span class="fl-decision-pill${resolved ? " is-changed" : ""}">${decisionBadge}</span>
           <h3>${c.name} · ${I.T(c.roleEn, c.roleEs)}</h3>
-          <blockquote class="fl-dialogue-bubble" aria-live="polite">
-            <p>${I.T(replyEn, replyEs)}</p>
-            <button type="button" class="fl-mini-btn" data-fl-speak="${replyEn}">${icon("volume")} ${I.T("Hear character", "Escuchar personaje")}</button>
-          </blockquote>
         </div>
       </div>
     </div>`;
@@ -456,7 +250,7 @@ function stageForMissionHTML(mission, I, savedDraft, evalRes) {
     const mood = ui.directorMood[mission.id] || mission.moods?.[0] || "bright";
     const beats = getBeats(mission, savedDraft);
     return html`<div class="fl-stage-card">
-      <div class="fl-stage-visual">${renderStoryboardSVG(setting, beats, mood)}</div>
+      <div class="fl-stage-visual" role="img" aria-label="${I.S("Story stage", "Escenario del cuento")}: ${storyLines(I, setting, mood, beats).join(" ")}">${renderStoryboardSVG(setting, beats, mood)}</div>
       <div class="fl-director-bar">
         <label>${I.T("Setting:", "Escenario:")}
           <select data-fl-dir-setting>
@@ -565,6 +359,11 @@ function stepTrackerHTML(I, steps) {
   </ol>`;
 }
 
+/** The picture is shown unless the student hid it or calm motion is on and they have not chosen. */
+function artIsHidden() {
+  return ui.artHidden === null ? reducedMotion() : ui.artHidden;
+}
+
 const lowerFirst = (t) => String(t || "").replace(/^\p{Lu}(?=\p{Ll})/u, (c) => c.toLowerCase());
 // A partner's question reads as a goal without its speaker tag ("Mateo asks: ...").
 const goalText = (t) => String(t || "").replace(/^[^:.?!]{1,40}\s(asks|says|pregunta|dice):\s*/i, "");
@@ -592,12 +391,16 @@ function goalChecklistHTML(I, mission, text) {
     ...mission.rubric.contentConcepts.map((c) => (c.concernPrompt || c.hint).en),
     ...mission.rubric.languageFeatures.map((f) => f.modelCue.en),
   ].join(" ");
-  return html`<div class="fl-goals" data-fl-goals>
+  const next = nextGoal(I, mission, g);
+  return html`<div class="fl-goals" data-fl-goals style="--fl-sig:${Math.round((met / total) * 100)}%">
     <div class="fl-goals-head">
-      <strong>${I.T("Your words should:", "Tus palabras deben:")}</strong>
+      <span class="fl-goals-ring" aria-hidden="true"></span>
       <span class="fl-goals-count" data-fl-goals-count>${I.T(`${met} of ${total}`, `${met} de ${total}`)}</span>
-      <button type="button" class="fl-mini-btn" data-fl-speak="${speakList}">${icon("volume")} ${I.T("Listen", "Escuchar")}</button>
+      <p class="fl-goal-next" data-fl-goal-next aria-live="polite">${next}</p>
+      <button type="button" class="fl-mini-btn" data-fl-speak="${speakList}">${icon("volume")}<span class="visually-hidden">${I.S("Listen to the goals", "Escuchar las metas")}</span></button>
     </div>
+    <details class="fl-goals-all">
+    <summary>${I.T(`See all ${total} goals`, `Ver las ${total} metas`)}</summary>
     <ul class="fl-goal-list">
       ${mission.rubric.contentConcepts.map((c, i) => {
         const hit = g.concepts[i].hit;
@@ -621,8 +424,18 @@ function goalChecklistHTML(I, mission, text) {
         <span class="visually-hidden" data-fl-goal-sr>${g.words >= g.minWords ? I.S("(done)", "(hecho)") : I.S("(not yet)", "(todavía no)")}</span>
       </li>
     </ul>
-    <p class="fl-goals-note">${I.T("The boxes tick as you type. Then press Test my idea to see what your words do.", "Las casillas se marcan mientras escribes. Luego presiona Probar mi idea.")}</p>
+    </details>
   </div>`;
+}
+
+/** One goal at a time: the first thing the words still need, in plain words. */
+function nextGoal(I, mission, g) {
+  const c = mission.rubric.contentConcepts.find((_, i) => !g.concepts[i].hit);
+  if (c) return I.S(`Next: ${goalText((c.concernPrompt || c.hint).en)}`, `Siguiente: ${goalText((c.concernPrompt || c.hint).es)}`);
+  const f = mission.rubric.languageFeatures.find((_, i) => !g.features[i].hit);
+  if (f) return I.S(`Next: use ${lowerFirst(f.label.en)}`, `Siguiente: usa ${lowerFirst(f.label.es)}`);
+  if (g.words < g.minWords) return I.S(`Next: add a few more words (${g.words} of ${g.minWords})`, `Siguiente: agrega unas palabras más (${g.words} de ${g.minWords})`);
+  return I.S("Ready! Press Test my idea.", "¡Listo! Presiona Probar mi idea.");
 }
 
 /** Updates the checklist in place while typing (no rerender, so the cursor never jumps). */
@@ -646,6 +459,13 @@ function refreshGoals(mission, text, I) {
   const total = g.concepts.length + g.features.length + 1;
   const count = root.querySelector("[data-fl-goals-count]");
   if (count) count.textContent = I.S(`${met} of ${total}`, `${met} de ${total}`);
+  root.style.setProperty("--fl-sig", `${Math.round((met / total) * 100)}%`);
+  const next = root.querySelector("[data-fl-goal-next]");
+  const nextText = nextGoal(I, mission, g);
+  if (next && next.textContent !== nextText) next.textContent = nextText;
+  // Mission words the student has used glow in the word list.
+  const used = new Set(g.usedVocab.map((w) => String(w).toLowerCase()));
+  for (const pill of document.querySelectorAll("[data-fl-vocab]")) pill.classList.toggle("is-used", used.has(String(pill.dataset.flVocab).toLowerCase()));
 }
 
 /** Words in `now` that were not in `before`, marked so a student sees exactly what their revision added. */
@@ -725,6 +545,18 @@ function feedbackPanelHTML(I, evalRes, mission, state) {
         : html`<p class="fl-fb-ready"><strong>${I.T("Strong communication! One last step: use the same skill in a brand-new situation.", "¡Excelente comunicación! Último paso: usa la misma destreza en una situación nueva.")}</strong></p>`
     }
     ${
+      ui.lastTiles[mission.id]
+        ? html`<div class="fl-sense">
+            <p><strong>${I.T("Read it back:", "Léela otra vez:")}</strong> “${curDraft}”<br />${I.T("Does it sound right? If a word does not fit, tap a blank and pick a different word.", "¿Suena bien? Si una palabra no encaja, toca un espacio y elige otra palabra.")}</p>
+            <div class="fl-action-row">
+              <button type="button" class="fl-mini-btn" data-fl-hear-draft>${icon("volume")} ${I.T("Hear it", "Escúchala")}</button>
+              <button type="button" class="fl-mini-btn" data-fl-focus-draft>${I.T("Change a word", "Cambiar una palabra")}</button>
+            </div>
+          </div>`
+        : ""
+    }
+    ${echoHTML(I, mission, ui.echo[mission.id])}
+    ${
       ui.transferResult[mission.id]?.passed
         ? completeCardHTML(I, mission, state)
         : evalRes.readyForTransfer
@@ -732,9 +564,14 @@ function feedbackPanelHTML(I, evalRes, mission, state) {
             <h4>${icon("growth")} ${I.T("New challenge: same skill, new place", "Nuevo reto: misma destreza, otro lugar")}</h4>
             <p>${I.T(mission.transferTask.prompt.en, mission.transferTask.prompt.es)} <button type="button" class="fl-mini-btn" data-fl-speak="${mission.transferTask.prompt.en}">${icon("volume")} ${I.T("Listen", "Escuchar")}</button></p>
             <label class="visually-hidden" for="flTransferInput">${I.S("Your answer to the new challenge", "Tu respuesta al nuevo reto")}</label>
+            <div class="fl-forge-tiles" role="group" aria-label="${I.S("Word bank for the new challenge", "Banco de palabras para el nuevo reto")}">
+              <span class="fl-ws-label">${I.T("Word bank:", "Banco de palabras:")}</span>
+              ${(mission.transferTask.expectedKeywords || []).slice(0, 5).map((w) => html`<button type="button" class="fl-tile" data-fl-transfer-word="${w}">${w}</button>`)}
+            </div>
             <textarea id="flTransferInput" class="fl-textarea" rows="3" data-fl-transfer-input placeholder="${I.S("Use what you just practiced here...", "Usa aquí lo que acabas de practicar...")}">${ui.transferDraft || ""}</textarea>
             <div class="fl-action-row">
               <button type="button" class="fl-primary-btn" data-fl-submit-transfer>${I.T("Finish and save to my Passport", "Terminar y guardar en mi Pasaporte")}</button>
+              ${voiceBtnHTML(I, "fl-transfer")}
             </div>
             ${
               ui.transferResult[mission.id] && !ui.transferResult[mission.id].passed
@@ -762,12 +599,14 @@ function completeCardHTML(I, mission, state) {
   const tr = ui.transferResult[mission.id];
   if (!tr?.passed) return "";
   const next = nextMissionAfter(state, mission);
+  const frames = timelineFrames(state.activeDrafts[mission.id] || {}, ui.transferDraft || "");
   return html`<section class="fl-complete" role="status" aria-labelledby="flDoneTitle">
     <div class="fl-complete-stamp" aria-hidden="true">${icon("medal")}</div>
     <div class="fl-complete-copy">
       <p class="fl-kicker">${I.T("Mission complete", "Misión completa")}</p>
       <h3 id="flDoneTitle">${I.T(`You finished ${mission.title.en}!`, `¡Terminaste ${mission.title.es}!`)}</h3>
       <p>${I.T(tr.feedback.en, tr.feedback.es)}</p>
+      ${timeMachineHTML(I, frames, ui.timeAt[mission.id] ?? frames.length - 1)}
       <div class="fl-action-row">
         ${
           next
@@ -791,17 +630,18 @@ function activeMissionViewHTML(I, mission, state) {
   const recKey = `fl-${mission.id}`;
   const takes = rec.takesFor(recKey);
   const steps = stepState(mission, savedDraft, evalRes);
+  const tilesOK = mission.system !== "director" && (mission.scaffolds?.tier1?.en || "").includes("__");
+  const mode = tilesOK ? inputModeFor(mission, savedDraft, supportTier) : "write";
+  const artOn = !artIsHidden();
+  const simVars = mission.system === "simulations" && !mission.interaction ? getSimVars(mission, savedDraft) : null;
+  const simOut = simVars ? runSimulationModel(mission.modelId, simVars) : null;
+  const dirBeats = mission.system === "director" ? getBeats(mission, savedDraft) : [];
 
-  return html`<article class="fl-mission-shell" aria-labelledby="flMissionTitle">
-    <div class="fl-mission-nav">
-      <button type="button" class="fl-back-btn" data-fl-tab="explore">← ${I.T("All missions", "Todas las misiones")}</button>
-      <span class="fl-mission-verb">${icon(verb.icon)} ${I.T(verb.en, verb.es)}</span>
-    </div>
-
+  return html`<article class="fl-mission-shell" aria-labelledby="flMissionTitle" data-fl-art="${artOn ? "on" : "off"}">
     <header class="fl-mission-header">
       <div class="fl-mission-head-top">
         <div>
-          <p class="fl-kicker">${I.T(sys.en, sys.es)}</p>
+          <p class="fl-kicker">${I.T(sys.en, sys.es)} · <span class="fl-mission-verb-inline">${icon(verb.icon)} ${I.T(verb.en, verb.es)}</span></p>
           <h2 id="flMissionTitle">${I.T(mission.title.en, mission.title.es)}</h2>
         </div>
         <button type="button" class="fl-mini-btn fl-listen-btn" data-fl-speak="${mission.title.en}. ${mission.intro.en}">${icon("volume")} ${I.T("Read aloud", "Escuchar")}</button>
@@ -809,6 +649,10 @@ function activeMissionViewHTML(I, mission, state) {
       <p class="fl-mission-intro">${I.T(mission.intro.en, mission.intro.es)}</p>
       <p class="fl-mission-goal"><strong>${I.T("Your mission:", "Tu misión:")}</strong> ${I.T(mission.purpose.en, mission.purpose.es)}</p>
       ${stepTrackerHTML(I, steps)}
+      <nav class="fl-help-jump" aria-label="${I.S("Help for this mission", "Ayuda para esta misión")}">
+        <button type="button" class="fl-mini-btn" data-fl-jump="flWorkspace">${icon("language")} ${I.T("Sentence frames and words", "Marcos de oración y palabras")}</button>
+        <button type="button" class="fl-mini-btn" data-fl-jump="flMainInput">${icon("writing")} ${I.T("Go to my answer", "Ir a mi respuesta")}</button>
+      </nav>
       <details class="fl-teacher-meta">
         <summary>${I.T("For teachers", "Para docentes")} · ${mission.keyLanguageUse} · ${mission.widaStandard}</summary>
         <div class="fl-obj-row">
@@ -820,6 +664,13 @@ function activeMissionViewHTML(I, mission, state) {
 
     <div class="fl-mission-layout">
       <div class="fl-mission-main">
+        ${liveCardHTML(mission, {
+          I,
+          evalRes,
+          artOn,
+          readout: simOut ? I.S(simOut.readoutEn, simOut.readoutEs) : "",
+          storyLines: dirBeats.length ? storyLines(I, ui.directorSetting[mission.id] || mission.settings?.[0] || "Stage", ui.directorMood[mission.id] || mission.moods?.[0] || "bright", dirBeats) : [],
+        })}
         ${stageForMissionHTML(mission, I, savedDraft, evalRes)}
 
         <section class="fl-response-box" aria-labelledby="flRespTitle">
@@ -832,18 +683,37 @@ function activeMissionViewHTML(I, mission, state) {
             <span class="fl-attempt-pill">${I.T(`Try ${(ui.attemptCount[mission.id] || 0) + 1}`, `Intento ${(ui.attemptCount[mission.id] || 0) + 1}`)}</span>
           </div>
           ${goalChecklistHTML(I, mission, savedDraft.draft || "")}
+          ${
+            tilesOK
+              ? html`<div class="fl-mode-switch" role="group" aria-label="${I.S("How do you want to answer?", "¿Cómo quieres responder?")}">
+                  <button type="button" class="fl-mode-btn${mode === "tiles" ? " is-on" : ""}" data-fl-mode="tiles" aria-pressed="${mode === "tiles" ? "true" : "false"}">${icon("words")} ${I.T("Build with word tiles", "Construir con fichas")}</button>
+                  <button type="button" class="fl-mode-btn${mode === "write" ? " is-on" : ""}" data-fl-mode="write" aria-pressed="${mode === "write" ? "true" : "false"}">${icon("writing")} ${I.T("Write my own way", "Escribir a mi manera")}</button>
+                </div>`
+              : ""
+          }
+          ${mode === "tiles" ? forgeHTML(I, mission, forgeValues(mission, savedDraft)) : ""}
+          ${
+            mode === "tiles"
+              ? html`<div class="fl-forge-check">
+                  <p class="fl-forge-preview" data-fl-forge-preview aria-live="polite"><span>${I.T("Your sentence:", "Tu oración:")}</span> ${savedDraft.draft || "…"}</p>
+                  <button type="button" class="fl-mini-btn" data-fl-hear-draft>${icon("volume")} ${I.T("Hear it: does it make sense?", "Escúchala: ¿tiene sentido?")}</button>
+                </div>`
+              : ""
+          }
           <label class="visually-hidden" for="flMainInput">${I.S("Write or revise your response", "Escribe o revisa tu respuesta")}</label>
           <textarea
             id="flMainInput"
             class="fl-textarea"
             rows="4"
             data-fl-draft
-            placeholder="${I.S("Type your idea here, or tap words from the Language Workspace...", "Escribe tu idea aquí o toca palabras del Espacio de Lenguaje...")}"
+            ${mode === "tiles" ? "hidden" : ""}
+            placeholder="${I.S("Type your idea here, or press Say it and talk...", "Escribe tu idea aquí o presiona Dilo y habla...")}"
           >${savedDraft.draft || ""}</textarea>
           <div class="fl-action-row">
-            <button type="button" class="fl-primary-btn" data-fl-evaluate>
-              ${evalRes ? I.T("Test my new version", "Probar mi nueva versión") : I.T("Test my idea", "Probar mi idea")}
+            <button type="button" class="fl-primary-btn fl-test-btn" data-fl-evaluate>
+              ${icon("sparkle")} ${evalRes ? I.T("Test my new version", "Probar mi nueva versión") : I.T("Test my idea", "Probar mi idea")}
             </button>
+            ${voiceBtnHTML(I, "fl-draft")}
             <button type="button" class="fl-secondary-btn" data-fl-hear-draft>${icon("volume")} ${I.T("Hear my words", "Oír mis palabras")}</button>
             <button type="button" class="fl-secondary-btn fl-quiet-btn" data-fl-clear-draft>${I.T("Start over", "Empezar de nuevo")}</button>
           </div>
@@ -852,8 +722,11 @@ function activeMissionViewHTML(I, mission, state) {
         ${feedbackPanelHTML(I, evalRes, mission, state)}
       </div>
 
+      <div class="fl-side">
+      ${scanHTML(I, mission, ui.scan[mission.id])}
       ${workspaceHTML(mission, {
         I,
+        usedVocab: liveGoals(mission, savedDraft.draft || "").usedVocab,
         supportTier,
         activeVocab: ui.activeVocab,
         brainstorm: savedDraft.brainstorm || "",
@@ -862,8 +735,22 @@ function activeMissionViewHTML(I, mission, state) {
         takes,
         modality,
       })}
+      </div>
     </div>
   </article>`;
+}
+
+/** Word Tiles is the easy default way in, until the student writes freely or works at the independent level. */
+function inputModeFor(mission, savedDraft, supportTier) {
+  if (ui.inputMode[mission.id]) return ui.inputMode[mission.id];
+  if (savedDraft.inputMode) return savedDraft.inputMode;
+  if (supportTier === 3) return "write";
+  return savedDraft.draft && !savedDraft.forge ? "write" : "tiles";
+}
+
+function forgeValues(mission, savedDraft) {
+  if (!ui.forgeVals[mission.id]) ui.forgeVals[mission.id] = Array.isArray(savedDraft?.forge) ? [...savedDraft.forge] : [];
+  return ui.forgeVals[mission.id];
 }
 
 function passportViewHTML(I, band, state) {
@@ -923,41 +810,11 @@ function passportViewHTML(I, band, state) {
   </section>`;
 }
 
-// The Language-to-Action Engine: the learner's own progress through the six labs, drawn as a constellation
-// (static SVG; rive/fl-engine in motion over it) and stated in words in the legend, whose entries also filter
-// the labs below.
-function engineHeroHTML(I, band, state) {
+// The language engine drawing: decoration only. The six labs are the real cards in the hub (hub-top.js).
+function engineThumbHTML(band, state) {
   const progress = labProgress(state, band, ALL_MISSIONS);
-  const focus = ui.systemFilter;
-  const values = JSON.stringify(engineValues(progress, focus));
-  const summary =
-    progress.doneTotal === 0
-      ? I.T("Finish a mission and its lab lights up.", "Termina una misión y su laboratorio se enciende.")
-      : I.T(
-          `${progress.labsLit} of 6 labs lit · ${progress.doneTotal} of ${progress.missionTotal} missions finished`,
-          `${progress.labsLit} de 6 laboratorios encendidos · ${progress.doneTotal} de ${progress.missionTotal} misiones terminadas`,
-        );
-  return html`<div class="fl-hero-art">
-    <figure class="fl-engine" data-fl-engine="${values}">
-      ${renderEngineSVG(progress, focus)}
-    </figure>
-    <div class="fl-engine-legend">
-      <p class="fl-engine-summary"><strong>${I.T("Your language engine", "Tu motor del lenguaje")}</strong> ${summary}</p>
-      <ul class="fl-engine-labs">
-        ${progress.systems.map((p) => {
-          const sys = systemMeta(p.id);
-          const on = focus === p.id;
-          return html`<li>
-            <button type="button" class="fl-engine-chip fl-engine-chip--${p.id}${on ? " is-on" : ""}" aria-pressed="${on ? "true" : "false"}" data-fl-filter="${on ? "all" : p.id}">
-              <span class="fl-engine-dot" aria-hidden="true"></span>
-              <span class="fl-engine-name">${I.T(sys.en, sys.es)}</span>
-              <span class="fl-engine-count">${I.T(`${p.done} of ${p.total} finished`, `${p.done} de ${p.total} terminadas`)}</span>
-            </button>
-          </li>`;
-        })}
-      </ul>
-    </div>
-  </div>`;
+  const values = JSON.stringify(engineValues(progress, ui.systemFilter));
+  return html`<div class="fl-hero-art" aria-hidden="true"><figure class="fl-engine" data-fl-engine="${values}">${renderEngineSVG(progress, ui.systemFilter)}</figure></div>`;
 }
 
 export async function render(ctx) {
@@ -995,6 +852,13 @@ export async function render(ctx) {
 
   const bInfo = BAND_PROFILE[band] || BAND_PROFILE["3-5"];
   const inMission = ui.tab === "mission" && Boolean(activeMission);
+  const heroNav = html`<div class="fl-hero-nav fl-hero-nav--bar">
+                ${bandPickerHTML(I, band)}
+                <div class="fl-tabs" role="tablist" aria-label="${I.S("Future Language sections", "Secciones del laboratorio")}">
+                  <button type="button" role="tab" class="fl-tab${ui.tab === "explore" ? " is-active" : ""}" aria-selected="${ui.tab === "explore" ? "true" : "false"}" data-fl-tab="explore">${I.T("Missions", "Misiones")}</button>
+                  <button type="button" role="tab" class="fl-tab${ui.tab === "passport" ? " is-active" : ""}" aria-selected="${ui.tab === "passport" ? "true" : "false"}" data-fl-tab="passport">${I.T("My Passport", "Mi Pasaporte")}</button>
+                </div>
+              </div>`;
   return {
     title: I.S(`Future Language Lab · ${bInfo.labelEn}`, `Laboratorio de Lenguaje del Futuro · ${bInfo.labelEs}`),
     html: html`${crumbsHTML([
@@ -1006,7 +870,7 @@ export async function render(ctx) {
         inMission
           ? html`<header class="fl-studio-bar">
               <div class="fl-studio-left">
-                <span class="fl-studio-badge">${icon("worlds")} ${I.T("Future Language Lab", "Laboratorio del Futuro")}</span>
+                <h1 class="fl-studio-badge" tabindex="-1">${icon("worlds")} ${I.T("Future Language Lab", "Laboratorio del Futuro")}</h1>
                 <span class="fl-studio-band">${I.T(bInfo.labelEn, bInfo.labelEs)}</span>
               </div>
               <div class="fl-tabs fl-tabs--light" role="tablist" aria-label="${I.S("Future Language sections", "Secciones del laboratorio")}">
@@ -1025,15 +889,9 @@ export async function render(ctx) {
                     "Elige una misión. Escribe o di tu idea y mira cómo cambia el mundo con tus palabras.",
                   )}</p>
                 </div>
-                ${engineHeroHTML(I, band, state)}
+                ${engineThumbHTML(band, state)}
               </div>
-              <div class="fl-hero-nav">
-                ${bandPickerHTML(I, band)}
-                <div class="fl-tabs" role="tablist" aria-label="${I.S("Future Language sections", "Secciones del laboratorio")}">
-                  <button type="button" role="tab" class="fl-tab${ui.tab === "explore" ? " is-active" : ""}" aria-selected="${ui.tab === "explore" ? "true" : "false"}" data-fl-tab="explore">${I.T("Missions", "Misiones")}</button>
-                  <button type="button" role="tab" class="fl-tab${ui.tab === "passport" ? " is-active" : ""}" aria-selected="${ui.tab === "passport" ? "true" : "false"}" data-fl-tab="passport">${I.T("My Passport", "Mi Pasaporte")}</button>
-                </div>
-              </div>
+              ${ui.tab === "explore" ? "" : heroNav}
             </header>`
       }
 
@@ -1043,16 +901,128 @@ export async function render(ctx) {
             ? activeMissionViewHTML(I, activeMission, state)
             : ui.tab === "passport"
               ? passportViewHTML(I, band, state)
-              : exploreViewHTML(I, band, state)
+              : exploreViewHTML(I, band, state, ui, heroNav)
         }
       </div>
     </div>`,
   };
 }
 
+/**
+ * Live preview: once every blank is filled, the world shows what that sentence would do, in place and without
+ * recording an attempt or any evidence. Pressing Test still runs and records it. An unfinished sentence puts the
+ * stage back to the last tested state.
+ */
+function paintStage(mission, I, previewText) {
+  const root = document.querySelector("[data-fl-ws]");
+  if (!mission.interaction || !root) return;
+  const choice = ui.worldChoice[mission.id] ?? loadFutureState().activeDrafts[mission.id]?.worldChoice ?? "";
+  const preview = Boolean(previewText);
+  const sim = preview ? simulateWorld(mission, previewText, { choice }) : ui.lastEval[mission.id]?.simulation || null;
+  const status = worldStatusText(mission, sim, I);
+  const vis = root.querySelector(".fl-stage-visual");
+  if (vis) vis.innerHTML = toHtml(renderSimWorldSVG(mission, sim, { pick: I.S, animate: false, statusText: status }));
+  const line = root.querySelector(".fl-ws-status");
+  if (line) line.innerHTML = `<strong>${I.S(preview ? "Preview:" : "World:", preview ? "Vista previa:" : "Mundo:")}</strong> ${status}${preview ? ` <span class="fl-ws-preview-tag">${I.S("Press Test my idea to run it for real.", "Presiona Probar mi idea para correrlo de verdad.")}</span>` : ""}`;
+  root.dataset.outcome = sim?.outcome || "idle";
+  root.classList.toggle("is-preview", preview);
+}
+
+/** Word Tiles changed: rebuild the sentence, keep it as the draft, and update the page in place (no rerender). */
+function syncForge(mission, I) {
+  const vals = ui.forgeVals[mission.id] || [];
+  const frame = mission.scaffolds.tier1.en;
+  const sentence = fillFrame(frame, vals);
+  const ta = document.querySelector("[data-fl-draft]");
+  if (ta) ta.value = sentence;
+  const preview = document.querySelector("[data-fl-forge-preview]");
+  if (preview) preview.lastChild.textContent = ` ${sentence || "…"}`;
+  const total = (frame.match(/_{2,}/g) || []).length;
+  const filled = vals.filter((v) => String(v || "").trim()).length;
+  const count = document.querySelector("[data-fl-forge-count]");
+  if (count) count.textContent = I.S(`${filled} of ${total} filled`, `${filled} de ${total} completos`);
+  for (const inp of document.querySelectorAll("[data-fl-forge-blank]")) {
+    const v = vals[Number(inp.dataset.flForgeBlank)] || "";
+    if (inp.value !== v) inp.value = v;
+    inp.size = Math.max(6, v.length + 2);
+    inp.classList.toggle("is-filled", Boolean(v.trim()));
+  }
+  saveFutureState(saveDraft(loadFutureState(), mission.id, { draft: sentence, forge: [...vals], inputMode: "tiles" }));
+  refreshGoals(mission, sentence, I);
+  paintStage(mission, I, total > 0 && filled === total ? sentence : "");
+}
+
+/** Speech arrives: show it in the box it belongs to, live, and keep it editable. */
+async function runVoice(id, mission, ctx, I) {
+  const target = id === "fl-transfer" ? "[data-fl-transfer-input]" : id === "fl-draft" ? "[data-fl-draft]" : null;
+  if (id === "fl-draft" && (ui.inputMode[mission.id] || "") !== "write") {
+    ui.inputMode[mission.id] = "write";
+    ctx.rerender();
+  }
+  const box = target ? document.querySelector(target) : null;
+  ui.dictBase = box ? box.value.trim() : "";
+  await toggleDictation(id, {
+    I,
+    onText: (text) => {
+      if (id === "fl-echo") {
+        // One sentence, then stop on a short pause so the student does not have to find a stop button.
+        clearTimeout(ui.echoTimer);
+        if (text) ui.echoTimer = setTimeout(() => dictating(id) && runVoice(id, mission, ctx, I), 1400);
+        return;
+      }
+      const el = document.querySelector(target);
+      if (!el) return;
+      el.value = `${ui.dictBase}${ui.dictBase && text ? " " : ""}${text}`;
+      if (id === "fl-draft") refreshGoals(mission, el.value, I);
+    },
+    onDone: (text) => {
+      if (id === "fl-echo") {
+        ui.echo[mission.id] = { ...(ui.echo[mission.id] || {}), said: text, open: true };
+      } else if (id === "fl-draft") {
+        const el = document.querySelector(target);
+        const draft = el ? el.value : `${ui.dictBase} ${text}`.trim();
+        if (text) ui.modality[mission.id] = "spoken";
+        saveFutureState(saveDraft(loadFutureState(), mission.id, { draft, inputMode: "write" }));
+      } else {
+        const el = document.querySelector(target);
+        ui.transferDraft = el ? el.value : ui.transferDraft;
+      }
+      ctx.rerender();
+    },
+  });
+  ctx.rerender();
+}
+const escapeText = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
 export function onInput(e, ctx) {
   const mission = ui.activeMissionId ? missionById(ui.activeMissionId) : null;
   if (!mission) return;
+
+  const blank = e.target.closest?.("[data-fl-forge-blank]");
+  if (blank) {
+    const idx = Number(blank.dataset.flForgeBlank);
+    const vals = forgeValues(mission, loadFutureState().activeDrafts[mission.id]);
+    vals[idx] = blank.value;
+    ui.forgeFocus[mission.id] = idx;
+    syncForge(mission, i18nFor(ctx));
+    return;
+  }
+
+  const timeSlider = e.target.closest?.("[data-fl-time]");
+  if (timeSlider) {
+    const at = Number(timeSlider.value);
+    ui.timeAt[mission.id] = at;
+    const frames = timelineFrames(loadFutureState().activeDrafts[mission.id] || {}, ui.transferDraft || "");
+    const f = frames[at];
+    const I = i18nFor(ctx);
+    if (f) {
+      const text = document.querySelector("[data-fl-time-text]");
+      if (text) text.textContent = `“${f.text}”`;
+      timeSlider.setAttribute("aria-valuetext", I.S(...TIME_LABELS[f.id]));
+      document.querySelectorAll(".fl-tm-ticks li").forEach((li, n) => li.classList.toggle("is-on", n === at));
+    }
+    return;
+  }
 
   const slider = e.target.closest?.("[data-fl-slider]");
   if (slider) {
@@ -1067,9 +1037,10 @@ export function onInput(e, ctx) {
     const out = runSimulationModel(mission.modelId, vars);
     const readout = document.querySelector(".fl-sim-readout");
     const I = i18nFor(ctx);
-    if (readout) readout.innerHTML = `<strong>${I.S("Live Model Readout:", "Lectura en vivo del modelo:")}</strong> ${I.S(out.readoutEn, out.readoutEs)}`;
+    if (readout) readout.innerHTML = `<li>${escapeText(I.S(out.readoutEn, out.readoutEs))}</li>`;
     const stageVis = document.querySelector(".fl-stage-visual");
     if (stageVis) {
+      stageVis.setAttribute("aria-label", `${I.S(mission.title.en, mission.title.es)}: ${I.S(out.readoutEn, out.readoutEs)}`);
       const triggered = ui.lastEval[mission.id]?.actions?.triggeredActions?.map((a) => a.id) || [];
       stageVis.innerHTML = String(renderSimulationSVG(mission.modelId, vars, out, triggered)?.[Object.getOwnPropertySymbols(renderSimulationSVG(mission.modelId, vars, out, triggered))[0]] || "");
     }
@@ -1183,7 +1154,13 @@ export async function onClick(e, ctx) {
   const filterBtn = e.target.closest?.("[data-fl-filter]");
   if (filterBtn) {
     ui.systemFilter = filterBtn.dataset.flFilter;
-    ctx.rerender();
+    await ctx.rerender();
+    // Choosing a lab jumps to its missions and puts keyboard focus there; the way back keeps focus on its lab card.
+    if (ui.systemFilter !== "all") {
+      const head = document.getElementById("flPickTitle");
+      head?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+      head?.focus({ preventScroll: true });
+    } else document.querySelector(".fl-lab-card")?.focus({ preventScroll: true });
     return true;
   }
 
@@ -1205,12 +1182,113 @@ export async function onClick(e, ctx) {
   if (speakBtn) {
     const speech = speak(speakBtn.dataset.flSpeak, { lang: "en-US", rate: ctx.prefs?.rate || 0.92 });
     // The partner's mouth moves only while its own line is really being spoken.
-    speakAsCharacter(speakBtn.closest(".fl-encounter-stage, .fl-char-strip"), speech);
+    speakAsCharacter(speakBtn.closest(".fl-live") ? document.querySelector(".fl-mission-main") : speakBtn.closest(".fl-encounter-stage, .fl-char-strip"), speech);
     return true;
   }
 
   const mission = ui.activeMissionId ? missionById(ui.activeMissionId) : null;
   if (!mission) return false;
+
+  const blankClick = e.target.closest?.("[data-fl-forge-blank]");
+  if (blankClick) {
+    ui.forgeFocus[mission.id] = Number(blankClick.dataset.flForgeBlank);
+    return true;
+  }
+
+  const modeBtn = e.target.closest?.("[data-fl-mode]");
+  if (modeBtn) {
+    const mode = modeBtn.dataset.flMode === "write" ? "write" : "tiles";
+    ui.inputMode[mission.id] = mode;
+    saveFutureState(saveDraft(loadFutureState(), mission.id, { inputMode: mode }));
+    ctx.rerender();
+    (mode === "write" ? document.querySelector("[data-fl-draft]") : document.querySelector("[data-fl-forge-blank]"))?.focus();
+    return true;
+  }
+
+  const tile = e.target.closest?.("[data-fl-tile]");
+  if (tile) {
+    const vals = forgeValues(mission, loadFutureState().activeDrafts[mission.id]);
+    const blanks = [...document.querySelectorAll("[data-fl-forge-blank]")];
+    if (!blanks.length) return true;
+    let at = ui.forgeFocus[mission.id];
+    if (!(at >= 0 && at < blanks.length)) at = blanks.findIndex((_, i) => !String(vals[i] || "").trim());
+    if (at < 0) at = blanks.length - 1;
+    const wasEmpty = !String(vals[at] || "").trim();
+    vals[at] = dropWord(vals[at], tile.dataset.flTile);
+    // Fill-and-move-on: after filling an empty blank, the next tapped word goes into the next empty blank.
+    const nextEmpty = blanks.findIndex((_, i) => i > at && !String(vals[i] || "").trim());
+    ui.forgeFocus[mission.id] = wasEmpty && nextEmpty >= 0 ? nextEmpty : at;
+    syncForge(mission, I);
+    announce(I.S(`Added “${tile.dataset.flTile}” to blank ${at + 1}.`, `Se agregó “${tile.dataset.flTile}” al espacio ${at + 1}.`));
+    return true;
+  }
+
+  const voiceBtn = e.target.closest?.("[data-fl-voice]");
+  if (voiceBtn) {
+    await runVoice(voiceBtn.dataset.flVoice, mission, ctx, I);
+    return true;
+  }
+
+  const scanPick = e.target.closest?.("[data-fl-scan-pick]");
+  if (scanPick) {
+    const sc = ui.scan[mission.id] || { round: 0 };
+    const r = scanRounds(mission)[sc.round || 0];
+    if (r && scanPick.dataset.flScanPick === r.word) {
+      ui.scan[mission.id] = { round: (sc.round || 0) + 1, wrong: "", open: true };
+      announce(I.S(`Yes! ${r.word}.`, `¡Sí! ${r.word}.`));
+    } else {
+      ui.scan[mission.id] = { ...sc, wrong: scanPick.dataset.flScanPick, open: true };
+    }
+    ctx.rerender();
+    document.querySelector(".fl-scan-choice, [data-fl-scan-restart]")?.focus();
+    return true;
+  }
+
+  if (e.target.closest?.("[data-fl-scan-restart]")) {
+    ui.scan[mission.id] = { round: 0, wrong: "", open: true };
+    ctx.rerender();
+    document.querySelector(".fl-scan-choice")?.focus();
+    return true;
+  }
+
+  if (e.target.closest?.("[data-fl-echo-next]")) {
+    const ec = ui.echo[mission.id] || {};
+    ui.echo[mission.id] = { idx: (ec.idx || 0) + 1, said: "", open: true };
+    ctx.rerender();
+    return true;
+  }
+
+  const transferWord = e.target.closest?.("[data-fl-transfer-word]");
+  if (transferWord) {
+    const ta = document.querySelector("[data-fl-transfer-input]");
+    if (ta) {
+      const sep = ta.value && !ta.value.endsWith(" ") ? " " : "";
+      ta.value = `${ta.value}${sep}${transferWord.dataset.flTransferWord} `;
+      ui.transferDraft = ta.value;
+      ui.transferBank[mission.id] = true;
+      ta.focus();
+    }
+    return true;
+  }
+
+  const artBtn = e.target.closest?.("[data-fl-art-toggle]");
+  if (artBtn) {
+    ui.artHidden = artBtn.getAttribute("aria-pressed") === "true";
+    artBtn.setAttribute("aria-pressed", ui.artHidden ? "false" : "true");
+    document.querySelector(".fl-mission-shell")?.setAttribute("data-fl-art", ui.artHidden ? "off" : "on");
+    return true;
+  }
+
+  const jumpBtn = e.target.closest?.("[data-fl-jump]");
+  if (jumpBtn) {
+    const target = document.getElementById(jumpBtn.dataset.flJump);
+    if (target) {
+      if (!target.matches("textarea, input, button")) target.setAttribute("tabindex", "-1");
+      target.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+      target.focus({ preventScroll: true });
+    }
+    return true;
+  }
 
   const clueBtn = e.target.closest?.("[data-fl-clue]");
   if (clueBtn) {
@@ -1353,6 +1431,12 @@ export async function onClick(e, ctx) {
   }
 
   if (e.target.closest?.("[data-fl-focus-draft]")) {
+    const blank = document.querySelector("[data-fl-forge-blank]");
+    if (blank && ui.lastTiles[mission.id]) {
+      blank.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+      blank.focus({ preventScroll: true });
+      return true;
+    }
     const ta = document.querySelector("[data-fl-draft]");
     ta?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
     ta?.focus({ preventScroll: true });
@@ -1364,7 +1448,10 @@ export async function onClick(e, ctx) {
     delete ui.lastDraft[mission.id];
     delete ui.transferResult[mission.id];
     const state = loadFutureState();
-    saveFutureState(saveDraft(state, mission.id, { draft: "" }));
+    saveFutureState(saveDraft(state, mission.id, { draft: "", forge: [] }));
+    ui.forgeVals[mission.id] = [];
+    ui.forgeFocus[mission.id] = 0;
+    delete ui.transferBank[mission.id];
     delete ui.lastEval[mission.id];
     delete ui.prevEval[mission.id];
     ui.attemptCount[mission.id] = 0;
@@ -1395,7 +1482,11 @@ export async function onClick(e, ctx) {
       initialDraft: existing.initialDraft || text,
       revisedDraft: attempt >= 2 ? text : existing.revisedDraft || "",
     });
-    const supportTier = ui.supportTierOverride[mission.id] || existing.supportTier || recommendedSupportTier(state, mission.gradeBand, mission.keyLanguageUse);
+    // A sentence built from Word Tiles is the full tier-1 frame, so it counts as the most supported work and
+    // never nudges the student toward the no-frame level.
+    const builtFromTiles = Boolean(document.querySelector("[data-fl-forge]"));
+    ui.lastTiles[mission.id] = builtFromTiles;
+    const supportTier = builtFromTiles ? 1 : ui.supportTierOverride[mission.id] || existing.supportTier || recommendedSupportTier(state, mission.gradeBand, mission.keyLanguageUse);
     state = recordEvidence(state, {
       missionId: mission.id,
       titleEn: mission.title.en,
@@ -1413,8 +1504,9 @@ export async function onClick(e, ctx) {
       revisedDraft: attempt >= 2 ? text : "",
     });
     saveFutureState(state);
-    announce(I.S(`Ideas ${result.contentScore} percent, language ${result.languageScore} percent.`, `Ideas ${result.contentScore} por ciento, lenguaje ${result.languageScore} por ciento.`));
     ctx.rerender();
+    // The picture changed: say so in words (the region is replaced on re-render, so announce it explicitly).
+    announce(`${liveAnnouncement(mission, result, I, {})}. ${I.S(`Ideas ${result.contentScore} percent, language ${result.languageScore} percent.`, `Ideas ${result.contentScore} por ciento, lenguaje ${result.languageScore} por ciento.`)}`);
     // Bring the result into view so the student sees what their words did.
     document.querySelector(".fl-feedback")?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" });
     return true;
@@ -1430,7 +1522,7 @@ export async function onClick(e, ctx) {
       let state = loadFutureState();
       const existing = state.activeDrafts[mission.id] || {};
       const last = ui.lastEval[mission.id] || { contentScore: 80, languageScore: 75 };
-      const supportTier = ui.supportTierOverride[mission.id] || existing.supportTier || recommendedSupportTier(state, mission.gradeBand, mission.keyLanguageUse);
+      const supportTier = ui.transferBank[mission.id] ? 1 : ui.supportTierOverride[mission.id] || existing.supportTier || recommendedSupportTier(state, mission.gradeBand, mission.keyLanguageUse);
       state = recordEvidence(state, {
         missionId: mission.id,
         titleEn: mission.title.en,
@@ -1464,6 +1556,7 @@ export async function onClick(e, ctx) {
 }
 
 export function unmount() {
+  cancelDictation();
   stopSpeech();
   void rec.stop();
 }

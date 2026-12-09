@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rive reference previews (dev only)</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; background: #f7f4ec; color: #1d2430; margin: 0; padding: 16px; max-width: 1100px; }
+  h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 2rem; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; background: #fff; }
+  th, td { border: 1px solid #d8d2c2; padding: 6px 10px; text-align: left; vertical-align: top; font-size: .92rem; }
+  th { background: #ece6d4; }
+  .gap { background: #fff4e0; }
+  a { color: #0b4f8a; }
+  .note { max-width: 70ch; }
+</style>
+</head>
+<body>
+<h1>Rive reference previews</h1>
+<p class="note">Development page, not published (<code>tools/</code> is excluded from the build). Serve the repo root with
+<code>npx vite</code> or any static server, then open <code>/tools/rive/reference.html</code>. Each link opens the
+single-asset harness with the real adapter. Rules and gap decisions: <code>docs/rive/README.md</code>, <code>docs/rive/LEDGER.md</code>.</p>
+
+<h2>Requested reference component → what exists</h2>
+<div class="scroll"><table id="map"><thead><tr><th>Requested component</th><th>Implementation</th><th>Preview</th></tr></thead><tbody></tbody></table></div>
+
+<h2>All published assets</h2>
+<div class="scroll"><table id="all"><thead><tr><th>Asset</th><th>Artboard / state machine</th><th>Size</th><th>View-model properties</th><th>Preview</th></tr></thead><tbody></tbody></table></div>
+
+<script type="module">
+// Requested component -> existing asset id (or null = no Rive asset, with the reason). Keep in step with LEDGER.md.
+const MAP = [
+  ["EduWonderLab: interactive number line", "number-coord (Units 7, 9)", "number-coord"],
+  ["EduWonderLab: animated fraction model", "fraction-groups (6-1, 6-2, 6-9..6-11)", "fraction-groups"],
+  ["EduWonderLab: factor-pair array builder", "factor-multiple draws GCF/LCM; factor-pair arrays live in HTML manipulatives (/math/fluency-lab/manipulatives/g5-8/)", "factor-multiple"],
+  ["EduWonderLab: algebra tile manipulative", "algebra-tiles (Unit 6). Joel rejected tile pictures twice: mock up before changing", "algebra-tiles"],
+  ["EduWonderLab: ratio and proportional model", "ratio-percent (Units 3, 4)", "ratio-percent"],
+  ["EduWonderLab: step-by-step explanation", "Not Rive: Expression Lens (HTML arrows on the expression), chosen by Joel from 3 mockups", null],
+  ["EduWonderLab: hint and feedback system", "Coach strip in rive-math-engine.js (EN/ES text and misconception tag from rive-map.mjs)", "algebra-tiles"],
+  ["Language Page: Luma, 12 moods incl. idle/listening/thinking/speaking/encouraging/explaining", "luma (AVATAR_STATES), also lp-coach, luma-practice, luma-studio", "luma"],
+  ["Language Page: vocabulary visualization", "Gap: no host event yet that a Rive file would draw (HTML Word Flip and vocab popups ship)", null],
+  ["Language Page: sentence-building", "Partial: luma-studio sentence-architecture bar; builder itself is HTML (sentence-frames tool)", "luma-studio"],
+  ["Language Page: conversational scenario", "Partial: sound-bridge, wetland-scene (state from the real simulator)", "sound-bridge"],
+  ["Language Page: visual sequencing", "Gap: needs a host event and a mockup", null],
+  ["Language Page: proficiency-sensitive scaffolding", "Not Rive: WIDA scaffolds are HTML supports; level-ladder is teacher data", "level-ladder"],
+  ["Language Page: animated family navigation guide", "family-guide (homework pages); Luma family guides", "family-guide"],
+];
+const q = (s) => document.querySelector(s);
+const link = (id, a) => a ? `<a href="/tools/rive/harness.html?src=/assets/rive/${a.file}&ab=${encodeURIComponent(a.artboard)}&sm=${encodeURIComponent(a.stateMachine)}&rive=preview">${id}</a>` : "—";
+const man = await (await fetch("/assets/rive/manifest.json")).json();
+const assets = man.assets || man;
+for (const [want, impl, id] of MAP) {
+  const tr = document.createElement("tr");
+  if (!id) tr.className = "gap";
+  tr.innerHTML = `<td>${want}</td><td>${impl}</td><td>${link(id, assets[id])}</td>`;
+  q("#map tbody").append(tr);
+}
+for (const [id, a] of Object.entries(assets)) {
+  const tr = document.createElement("tr");
+  const props = Object.keys(a.properties || {}).join(", ") || "—";
+  tr.innerHTML = `<td>${link(id, a)}</td><td>${a.artboard} / ${a.stateMachine}</td><td>${a.bytes} B</td><td>${props}</td><td>${a.watermarked ? "watermarked" : "licensed"}</td>`;
+  q("#all tbody").append(tr);
+}
+</script>
+</body>
+</html>

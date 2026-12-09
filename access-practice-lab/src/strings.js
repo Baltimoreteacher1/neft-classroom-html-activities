@@ -304,6 +304,22 @@ export const STRINGS = {
     "No practice saved on this device yet. Start with a short session and this page fills in.",
     "Todavía no hay práctica guardada en este dispositivo. Empiecen con una sesión corta y esta página se llenará.",
   ),
+  "prog.empty.lead": s(
+    "Nothing is saved here yet. Practice together for a few minutes, and this page will show what your child did.",
+    "Todavía no hay nada guardado aquí. Practiquen juntos unos minutos y esta página mostrará lo que hizo su hijo o hija.",
+  ),
+  "prog.empty.start": s("Start 5 minutes together", "Empezar 5 minutos juntos"),
+  "prog.empty.how": s(
+    "How this page works: it only shows practice saved on this device. It is practice, not a test score.",
+    "Cómo funciona esta página: solo muestra la práctica guardada en este dispositivo. Es práctica, no un puntaje de examen.",
+  ),
+  "prog.empty.restore": s(
+    "Practiced on another device? Bring that work here with a backup code.",
+    "¿Practicaron en otro dispositivo? Traiga ese trabajo aquí con un código de respaldo.",
+  ),
+  "prog.glance.heading": s("At a glance", "En resumen"),
+  "prog.more": s("See all the details", "Ver todos los detalles"),
+  "prog.keep.heading": s("Keep a copy", "Guardar una copia"),
   "prog.completed.heading": s("Activities completed", "Actividades terminadas"),
   "prog.skills.heading": s("Skills we’ve tried", "Destrezas que hemos probado"),
   "prog.skills.caption": s(

@@ -32,6 +32,7 @@ const types = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".webp": "image/webp",
+  ".wasm": "application/wasm",
 };
 const server = createServer((req, res) => {
   let path = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
@@ -91,15 +92,87 @@ async function lesson(ctx, id) {
       errors.push(`${r.status()} ${r.url()}`),
   );
   await page.goto(`${base}/math/studio/${id}/`);
-  // Explore opens on the Start card; the model mounts only after "Start exploring".
-  await page.waitForSelector("#ms-begin", { timeout: 15000 });
-  ok(await page.$eval("#ms-explore-body", (el) => el.hidden), id, "model showed before Start");
-  await page.click("#ms-begin");
-  await page
-    .waitForSelector("#ms-model .model-workspace, #ms-model .ms-parts, #ms-model .ms-x", {
-      timeout: 15000,
-    })
-    .catch(() => fail(id, "model did not mount"));
+  const stages = await page
+    .locator(".ms-stagebar [data-stage-link]")
+    .evaluateAll((links) => links.map((el) => el.dataset.stageLink));
+  if (id === "6-8" || id === "3-2") {
+    await page.click('.ms-stagebar [data-stage-link="practice"]');
+    const jump = async (target) => {
+      await page.locator("#ms-runner .ms-question-picker > summary").press("Enter");
+      await page.locator(`#ms-runner [data-jump="${target}"]`).press("Enter");
+      ok(
+        await page.evaluate(() => document.activeElement?.matches(".ms-prompt")),
+        id,
+        "question change lost focus",
+      );
+    };
+    const tool = page.locator(".ms-question-tool");
+    const item = id === "6-8" ? "ge-reg-5" : "approaching-0";
+    await jump(item);
+    const pick = page.locator("#ms-runner .ms-choices input").first();
+    await pick.check();
+    await page.reload();
+    await tool.locator("summary").press("Enter");
+    ok(await pick.isChecked(), id, "practice draft was lost on reload");
+    if (id === "6-8") {
+      await tool.locator("[data-expression]").fill("6x + 2");
+      await tool.locator("[data-value]").fill("2");
+      await tool.locator("[data-test]").click();
+      ok(
+        (await tool.locator("[role=status]").innerText()).includes("The values differ"),
+        id,
+        "rewrite tester did not distinguish the two values",
+      );
+      await tool.locator("[data-expression]").fill("6x + 12");
+      await tool.locator("[data-test]").click();
+      ok(
+        (await tool.locator("[role=status]").innerText()).includes("They match"),
+        id,
+        "equivalent rewrite did not match",
+      );
+      await jump("ge-reg-1");
+      ok((await tool.count()) === 0, id, "unmatched question inherited the rewrite tool");
+    } else {
+      await tool.locator("[data-divisor]").fill("9");
+      await tool.locator("[data-scale]").click();
+      ok(
+        (await tool.locator("[role=status]").innerText()).includes("0.5"),
+        id,
+        "unit-rate table did not scale to one",
+      );
+      await jump("onLevel-1");
+      ok((await tool.count()) === 0, id, "unmatched question inherited the rate table");
+    }
+    const recorded = await page.waitForFunction(
+      ({ lesson, itemId }) => {
+        const rec = JSON.parse(localStorage.getItem(`ewl:math-studio:v1:${lesson}`)).practice.items[
+          itemId
+        ];
+        return rec?.model && rec?.attempts === 0;
+      },
+      { lesson: id, itemId: item },
+      { timeout: 4000 },
+    );
+    ok(await recorded.jsonValue(), id, "tool use changed attempts or lost support evidence");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await jump(item);
+    await tool.locator("summary").press("Enter");
+    ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+      id,
+      "open question tool overflows at 390px",
+    );
+    await page.setViewportSize({ width: 1366, height: 800 });
+    await page.goto(`${base}/math/studio/${id}/#understand`);
+  }
+  const explore = stages.includes("explore");
+  if (explore) {
+    await page.click('.ms-stagebar [data-stage-link="explore"]');
+    ok(await page.$eval("#ms-explore-body", (el) => el.hidden), id, "model showed before Start");
+    await page.click("#ms-begin");
+    await page.waitForSelector("#ms-model .model-workspace, #ms-model .ms-parts, #ms-model .ms-x");
+  }
+  await page.click('.ms-stagebar [data-stage-link="understand"]');
   // Background knowledge: the key card opens the panel on a plain page load (it once opened only after the language
   // button was pressed), each skill has its picture, and the quick check answers right and wrong.
   ok(L.background?.length >= 1, id, "no background knowledge for this lesson");
@@ -137,7 +210,7 @@ async function lesson(ctx, id) {
   await page.click("#ms-bg-dialog [data-bg-close]");
   ok(await page.$eval("#ms-bg-dialog", (el) => !el.open), id, "Background knowledge did not close");
   // Every stage: visible, lesson content, only one shown.
-  for (const stage of ["explore", "understand", "practice", "apply", "reflect"]) {
+  for (const stage of stages) {
     await page.click(`.ms-stagebar [data-stage-link="${stage}"]`);
     const shown = await page.$$eval(".ms-stage", (els) =>
       els.filter((e) => !e.hidden).map((e) => e.id),
@@ -161,6 +234,10 @@ async function lesson(ctx, id) {
   // Practice: a wrong answer gets feedback; a hint opens.
   await page.click('.ms-stagebar [data-stage-link="practice"]');
   const first = L.practice.regular[0];
+  if (!(await page.locator(`#ms-runner [data-item="${first.id}"]`).count())) {
+    await page.click("#ms-runner .ms-question-picker > summary");
+    await page.click(`#ms-runner [data-jump="${first.id}"]`);
+  }
   if (first.kind === "mc") {
     const wrong = first.correct === 0 ? 1 : 0;
     await page.check(`#ms-runner input[value="${wrong}"]`);
@@ -235,37 +312,58 @@ async function lesson(ctx, id) {
     const item = L.practice[level].find((i) => i.model);
     await page.click('.ms-stagebar [data-stage-link="practice"]');
     await page.click(`.ms-levels [data-level="${level}"]`);
+    await page.click("#ms-runner .ms-question-picker > summary");
     await page.click(`#ms-runner [data-jump="${item.id}"]`);
     await page.click('#ms-runner [data-act="model"]');
-    ok(await page.$eval("#ms-handoff", (el) => !el.hidden), id, "hand-off banner missing");
-    const values = await page.$$eval("#ms-model [data-control]", (els) =>
-      els.map((e) => Number(e.value)),
+    const handsOff = explore && (!L.explore || L.explore.kind === "lab-model");
+    const modelHost = handsOff ? "#ms-model" : "#ms-practice-bench";
+    await page.locator(`${modelHost} [data-control]`).first().waitFor();
+    const values = await page.$$eval(`${modelHost} [data-control]`, (els) =>
+      els.map((el) => [Number(el.dataset.control), Number(el.value)]),
     );
-    const want = item.model.values.filter((_, i) => i < values.length);
     ok(
-      JSON.stringify(values) === JSON.stringify(want.slice(0, values.length)),
+      values.every(([i, v]) => v === item.model.values[i]),
       id,
-      `model opened on ${values}, wanted ${want}`,
+      "model did not start on the question’s values",
     );
-    await page.click("#ms-return");
-    ok(page.url().endsWith("#practice"), id, "return did not go to practice");
-    ok(await page.$(`#ms-runner [data-item="${item.id}"]`), id, "return lost the question");
+    if (handsOff) {
+      ok(await page.$eval("#ms-handoff", (el) => !el.hidden), id, "hand-off banner missing");
+      await page.click("#ms-return");
+    } else {
+      const controls = page.locator(`${modelHost} [data-control]:not([readonly])`);
+      if (await controls.count()) {
+        const field = controls.first();
+        const value = Number(await field.inputValue());
+        const step = Number(await field.getAttribute("step"));
+        const max = Number(await field.getAttribute("max"));
+        await field.fill(String(value + (value + step <= max ? step : -step)));
+        await page.locator('#ms-practice-bench [data-vbench-reset="practice"]').click();
+        ok(
+          Number(await field.inputValue()) === value,
+          id,
+          "Reset did not restore the question values",
+        );
+      }
+      await page.locator("#ms-practice-bench > summary").press("Enter");
+    }
+    ok(page.url().endsWith("#practice"), id, "model closed outside practice");
+    ok(await page.$(`#ms-runner [data-item="${item.id}"]`), id, "model lost the question");
   }
-  // Model -> practice -> transfer.
-  await page.click('.ms-stagebar [data-stage-link="explore"]');
-  if (L.explore?.kind === "expression-parts") await partsPath(page, L, id);
-  else if (L.explore && L.explore.kind !== "lab-model") await explorerPath(page, L, id);
-  else await labModelPath(page, L, id);
-  // Write something, reload, expect it back on the same stage.
-  await page.fill("#ms-notes", "It will double.");
-  await page.waitForTimeout(250);
-  await page.reload();
-  await page
-    .waitForSelector("#ms-model .model-workspace, #ms-model .ms-parts, #ms-model .ms-x", {
-      timeout: 15000,
-    })
-    .catch(() => {});
-  ok((await page.inputValue("#ms-notes")) === "It will double.", id, "notes not restored");
+  if (explore) {
+    await page.click('.ms-stagebar [data-stage-link="explore"]');
+    if (L.explore?.kind === "expression-parts") await partsPath(page, L, id);
+    else if (L.explore && L.explore.kind !== "lab-model") await explorerPath(page, L, id);
+    else await labModelPath(page, L, id);
+    await page.fill("#ms-notes", "It will double.");
+    await page.reload();
+    ok((await page.inputValue("#ms-notes")) === "It will double.", id, "notes not restored");
+  } else {
+    await page.click('.ms-stagebar [data-stage-link="practice"]');
+    const current = await page.locator("#ms-runner [data-item]").getAttribute("data-item");
+    await page.reload();
+    await page.locator(`#ms-runner [data-item="${current}"]`).waitFor();
+    ok(await page.locator("#practice").isVisible(), id, "practice did not resume");
+  }
   ok(await page.$eval("#ms-resume", (el) => !el.hidden), id, "no resume prompt after reload");
   // Spanish.
   await page.click("#ms-lang");
@@ -440,12 +538,10 @@ const perUnit = [
 for (const id of perUnit) {
   const page = await phone.newPage();
   await page.goto(`${base}/math/studio/${id}/`);
-  await page
-    .waitForSelector("#ms-model .model-workspace, #ms-model .ms-parts, #ms-model .ms-x", {
-      timeout: 15000,
-    })
-    .catch(() => {});
-  for (const stage of ["explore", "understand", "practice", "apply", "reflect"]) {
+  const stages = await page
+    .locator(".ms-stagebar [data-stage-link]")
+    .evaluateAll((links) => links.map((el) => el.dataset.stageLink));
+  for (const stage of stages) {
     await page.click(`.ms-stagebar [data-stage-link="${stage}"]`);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     ok(over <= 1, id, `390px ${stage}: ${over}px horizontal overflow`);
@@ -457,12 +553,10 @@ for (const id of perUnit) {
 for (const id of perUnit.slice(0, 4)) {
   const page = await desktop.newPage();
   await page.goto(`${base}/math/studio/${id}/`);
-  await page
-    .waitForSelector("#ms-model .model-workspace, #ms-model .ms-parts, #ms-model .ms-x", {
-      timeout: 15000,
-    })
-    .catch(() => {});
-  for (const stage of ["explore", "understand", "practice", "apply", "reflect"]) {
+  const stages = await page
+    .locator(".ms-stagebar [data-stage-link]")
+    .evaluateAll((links) => links.map((el) => el.dataset.stageLink));
+  for (const stage of stages) {
     await page.click(`.ms-stagebar [data-stage-link="${stage}"]`);
     const r = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
@@ -492,23 +586,25 @@ for (const l of registry.lessons.filter((x) => ids.includes(x.id))) {
   for (const url of [l.practice.regular, l.practice.challenge]) {
     const html = readFileSync(join(REPO_ROOT, url.replace(/^\//, ""), "index.html"), "utf8");
     ok(
-      html.includes(`href="/math/studio/${l.id}/#explore"`),
+      l.id === "6-8"
+        ? html.includes("data-expression-lens") || html.includes("expression-lens.mjs")
+        : html.includes(`href="${l.lab.href}"`),
       l.id,
-      `${url} has no Learning Lab stage bar`,
+      `${url} has no link to its hands-on lab`,
     );
   }
   const lab = readFileSync(join(REPO_ROOT, l.lab.href.replace(/^\//, ""), "index.html"), "utf8");
   // A lesson with its own Explore model is (correctly) not advertised on the shared lab.
   ok(
-    l.ownExplore || lab.includes(`/math/studio/${l.id}/#explore`),
+    l.ownExplore || lab.includes(`/math/studio/${l.id}/#understand`),
     l.id,
     `${l.lab.href} has no link to this lesson's Learning Lab`,
   );
 }
-for (const url of [
-  registry.lessons.find((l) => l.id === (ids[0] || "3-1")).practice.regular,
-  "/math/unit-4/4-2-practice-studio/",
-  "/curriculum/learning-labs/recipe-remix/",
+for (const [url, entry] of [
+  ["/math/practice-studio/3-2/", ".ps-lab-card"],
+  ["/math/unit-4/4-2-practice-studio/", ".ps-lab-card"],
+  ["/curriculum/learning-labs/recipe-remix/", ".ms-stagebar"],
 ]) {
   const page = await desktop.newPage();
   const errors = [];
@@ -516,7 +612,7 @@ for (const url of [
   page.on("pageerror", (e) => !/web-vitals/.test(e.message) && errors.push(e.message));
   await page.goto(base + url);
   await page.waitForTimeout(800);
-  ok(await page.$(".ms-stagebar"), url, "stage bar not rendered");
+  ok(await page.$(entry), url, "connected lesson resource not rendered");
   ok(errors.length === 0, url, `page errors: ${errors.join(" | ")}`);
   await page.close();
 }

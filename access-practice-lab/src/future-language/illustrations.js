@@ -362,7 +362,7 @@ export function renderCharacterSVG(name, mood = "curious", accent = "#0d7a74") {
           ? `<path d="M43 62 Q56 71 69 62" fill="none" stroke="#15324a" stroke-width="3.2" stroke-linecap="round"/>`
           : `<path d="M46 64 Q56 67 66 64" fill="none" stroke="#15324a" stroke-width="3" stroke-linecap="round"/>`;
   // The wrapper is the Rive host (partner-rive.js): the animated partner draws over this SVG with the same mood.
-  return raw(`<span class="fl-char" data-fl-char data-mood="${mood}" data-accent="${accent}"><svg viewBox="0 0 112 112" width="76" height="76" class="fl-char-svg" role="img" aria-label="${name}">
+  return raw(`<span class="fl-char" data-fl-char data-mood="${mood}" data-accent="${accent}" aria-hidden="true"><svg viewBox="0 0 112 112" width="76" height="76" class="fl-char-svg" aria-hidden="true" focusable="false">
     <rect width="112" height="112" rx="22" fill="${accent}" opacity="0.14"/>
     <!-- Shoulders -->
     <path d="M20 112 C22 86 38 80 56 80 C74 80 90 86 92 112 Z" fill="${accent}"/>

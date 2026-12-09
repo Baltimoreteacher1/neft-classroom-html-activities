@@ -171,7 +171,7 @@ export const aiSupportClientData = (d) => ({
   },
 });
 
-// Page styles load only on this page (like family-pathways.css), so site.css, which every page waits for, stays small.
+// Page styles load only on this page (like the other page-only stylesheets), so site.css, which every page waits for, stays small.
 const cssHash = () => hashFile(new URL("../../../lp/assets/ai-support.css", import.meta.url));
 
 export const aiSupportPage = (

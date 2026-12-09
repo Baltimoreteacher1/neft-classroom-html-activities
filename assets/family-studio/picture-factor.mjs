@@ -70,7 +70,7 @@ const lcmRows = {
   },
 };
 
-// ---------------------------------------------------------------- greatest common factor: two unit bars
+// ---------------------------------------------------------------- greatest common factor: starter factor trees
 
 const gcfBars = {
   kind: "common-factor",
@@ -85,32 +85,42 @@ const gcfBars = {
       m = [m[0], m[1], m[3]];
     }
     const [a, b] = [+m[1], +m[2]];
-    if (a === b || a < 2 || b < 2 || Math.max(a, b) > 48 || (s.match(/\d+/g) || []).length !== 2) return null;
+    if (a === b || a < 2 || b < 2 || Math.max(a, b) > 120 || (s.match(/\d+/g) || []).length !== 2) return null;
     return { a, b, names };
   },
   draw({ a, b, names }, lang) {
-    const top = Math.max(a, b);
-    const x0 = PAD + 34;
-    const cw = (W - x0 - PAD) / top;
+    const cxA = W * 0.28;
+    const cxB = W * 0.72;
+    const topY = 54;
+    const midY = 122;
     const out = [];
-    [a, b].forEach((n, i) => {
-      const y = 46 + i * 64;
-      const g = [rect(x0, y, cw * n, 30, "fp-p", 0)];
-      for (let k = 1; k < n; k++) g.push(line(x0 + k * cw, y, x0 + k * cw, y + 30, "fp-gr"));
-      g.push(text(x0 - 8, y + 21, String(n), { anchor: "end", cls: "fp-t fp-n" }));
-      if (names) g.push(text(x0, y - 8, names[i], { anchor: "start", cls: "fp-t fp-s" }));
+    const drawStarterTree = (cx, n, label) => {
+      const g = [];
+      if (label) g.push(text(cx, 22, label, { cls: "fp-t fp-s" }));
+      g.push(
+        line(cx - 10, topY + 20, cx - 38, midY - 18, "fp-ln"),
+        line(cx + 10, topY + 20, cx + 38, midY - 18, "fp-ln"),
+        `<circle class="fp-p" cx="${cx}" cy="${topY}" r="22"/>`,
+        text(cx, topY + 6, String(n), { cls: "fp-t fp-n" }),
+        `<circle class="fp-u" cx="${cx - 42}" cy="${midY}" r="18"/>`,
+        text(cx - 42, midY + 6, "?", { cls: "fp-t fp-q" }),
+        `<circle class="fp-u" cx="${cx + 42}" cy="${midY}" r="18"/>`,
+        text(cx + 42, midY + 6, "?", { cls: "fp-t fp-q" }),
+      );
       out.push(S(2, g));
-    });
-    const lab = names ? tr(lang, "most equal groups:", "más grupos iguales:") : tr(lang, "largest shared factor:", "mayor factor común:");
-    out.push(S(3, text(W / 2 + 40, 196, lab, { anchor: "end", cls: "fp-t fp-s" }), qPill(W / 2 + 70, 191)));
+    };
+    drawStarterTree(cxA, a, names ? names[0] : null);
+    drawStarterTree(cxB, b, names ? names[1] : null);
+    const lab = tr(lang, "shared primes → GCF:", "primos compartidos → MCD:");
+    out.push(S(3, text(W / 2 + 46, 186, lab, { anchor: "end", cls: "fp-t fp-s" }), qPill(W / 2 + 76, 181)));
     const cap = names
-      ? { en: `${a} ${names[0]} and ${b} ${names[1]}, shared into identical groups with none left over; the greatest number of groups is unknown`, es: `${a} y ${b} objetos repartidos en grupos idénticos sin que sobre nada; el mayor número de grupos es la incógnita` }
-      : { en: `Bars of ${a} and ${b} units; the greatest number that divides both evenly is unknown`, es: `Barras de ${a} y ${b} unidades; el mayor número que divide a los dos exactamente es la incógnita` };
+      ? { en: `Factor trees for ${a} ${names[0]} and ${b} ${names[1]}; split into primes and match shared primes to find the GCF`, es: `Árboles de factores de ${a} y ${b}; separa en primos y empareja los primos compartidos para hallar el MCD` }
+      : { en: `Starter factor trees for ${a} and ${b}; split into primes and match shared primes to find the GCF`, es: `Árboles de factores para ${a} y ${b}; separa en primos y empareja los primos compartidos para hallar el MCD` };
     return {
-      title: { en: "Two amounts in units", es: "Dos cantidades en unidades" },
+      title: { en: "Factor trees for GCF", es: "Árboles de factores para el MCD" },
       caption: cap,
-      desc: { en: `${cap.en}. No grouping is drawn.`, es: `${cap.es}. No se dibuja ningún agrupamiento.` },
-      h: 214,
+      desc: { en: `${cap.en}. No factors are filled in yet.`, es: `${cap.es}. Todavía no hay factores escritos.` },
+      h: 210,
       body: out.join(""),
     };
   },

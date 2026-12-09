@@ -5,9 +5,10 @@
 // ES-REVIEW: the Spanish in this file is a machine-assisted draft and has not had a native-speaker review.
 import { classInfo } from "../../../shared/class-platform/client.js";
 import { currentAssignments, languageSummary, loadLink, setAssignments } from "../class/link.js";
+import { assignedLabel, assignedProgress, assignmentCompleted, classKey } from "../class/assigned-progress.js";
 import { nextStepModel } from "../class/next-step.js";
 import { i18nFor } from "../i18n.js";
-import { BASE, html, icon, rawText } from "../util.js";
+import { BASE, html, icon, raw, rawText } from "../util.js";
 import { activityCover, iconCover } from "./students-art.js";
 
 const SHOWN = 3;
@@ -19,7 +20,78 @@ function model() {
   if (!link) return null;
   const assignments = currentAssignments();
   const done = languageSummary({ assignmentIds: assignments.map((a) => a.id) }).assignmentsDone;
-  return { link, ...nextStepModel(assignments, done) };
+  const view = assignedProgress(assignments, done);
+  return { link, view, key: classKey(link.code), ...nextStepModel(assignments, done) };
+}
+
+// Progress medallion (rive/progress/). The static SVG is the whole experience without Rive; the host states the same
+// fact in words. The stamp memory lives in this module only, so the first look of a session never stamps and nothing
+// new is saved.
+const R = 56;
+const PIPS = [96, 120, 144];
+const seen = new Map(); // class key -> the view this page session last showed
+const decided = new Map(); // class key -> whether that look stamped (a redraw of the same look keeps it)
+const live = new Map(); // host -> controller
+let stage = null;
+const loadStage = () => (stage ||= import("/assets/rive/rive-stage.js").catch(() => null));
+
+const figureHTML = (I, v, key) => {
+  const pct = Math.round(v.progress * 1000) / 10;
+  const pips = PIPS.map(
+    (x, i) => `<circle class="pr-pip${v.level > i ? " is-lit" : ""}" cx="${x}" cy="160" r="7"/>`,
+  ).join("");
+  const svg = raw(
+    `<svg class="pr-svg" viewBox="0 0 240 180" width="240" height="180" aria-hidden="true" focusable="false">` +
+      `<circle class="pr-track" cx="120" cy="82" r="${R}"/>` +
+      `<circle class="pr-arc" cx="120" cy="82" r="${R}" pathLength="100" stroke-dasharray="${pct} 100" transform="rotate(-90 120 82)"/>` +
+      `<circle class="pr-disc" cx="120" cy="82" r="34"/>` +
+      `<path class="pr-star" d="M120 62 L125.9 73.9 L139 75.8 L129.5 85.1 L131.8 98.2 L120 92 L108.2 98.2 L110.5 85.1 L101 75.8 L114.1 73.9 Z"/>` +
+      pips +
+      `</svg>`,
+  );
+  return html`<figure class="pr-figure stu-progress">
+    <div
+      class="pr-stage"
+      role="img"
+      aria-label="${assignedLabel(I.S, v)}"
+      data-assigned-progress="${key}"
+      data-progress="${String(v.progress)}"
+      data-level="${String(v.level)}"
+    >
+      ${svg}
+    </div>
+    <figcaption class="pr-caption" aria-hidden="true">
+      ${I.T(`${v.done} of ${v.total} done`, `${v.done} de ${v.total} hechas`)}
+    </figcaption>
+  </figure>`;
+};
+
+/** Draw Rive over every medallion in `host`, fire the stamp when an assignment finished since the last look. */
+function hydrate(host, redraw = false) {
+  for (const [h, ctl] of live)
+    if (!h.isConnected || host.contains(h)) {
+      ctl.dispose();
+      live.delete(h);
+    }
+  const el = host.querySelector("[data-assigned-progress]");
+  const m = model();
+  if (!el || !m?.view) return;
+  const stamp = redraw ? decided.get(m.key) === true : assignmentCompleted(seen.get(m.key), m.view);
+  if (!redraw) {
+    seen.set(m.key, m.view);
+    decided.set(m.key, stamp);
+  }
+  if (stamp) el.dataset.stamp = "earned"; // the host's own decision, readable without Rive
+  const ctl = { inner: null, disposed: false, dispose() { this.disposed = true; this.inner?.dispose(); } };
+  live.set(el, ctl);
+  loadStage().then((s) => {
+    if (!s || ctl.disposed || !el.isConnected) return;
+    ctl.inner = s.mountRiveAsset(el, "progress", {
+      fallback: el.querySelector("svg"),
+      values: { progress: m.view.progress, level: m.view.level },
+    });
+    if (stamp) ctl.inner.ready.then((on) => on && !ctl.disposed && ctl.inner.fire("stamp"));
+  });
 }
 
 const dueText = (I, due) => {
@@ -79,6 +151,7 @@ async function listHTML(I, m) {
         ${icon("arrow-right")}
       </a>
     </div>
+    ${m.view ? figureHTML(I, m.view, m.key) : ""}
     ${
       cards.length
         ? html`<ul class="stu-cards" role="list">
@@ -117,11 +190,14 @@ export async function assignedHTML(I) {
 export async function mountAssigned(host, ctx, { fetchImpl = (...a) => fetch(...a) } = {}) {
   const link = loadLink();
   if (!host || !link) return;
+  hydrate(host);
   const info = await classInfo(link.code, fetchImpl).catch(() => ({ ok: false }));
   if (!info.ok || !host.isConnected) return;
   setAssignments(info.assignments);
   const next = rawText(await assignedHTML(i18nFor(ctx)));
-  if (host.isConnected) host.innerHTML = next;
+  if (!host.isConnected) return;
+  host.innerHTML = next;
+  hydrate(host, true);
 }
 
 /**

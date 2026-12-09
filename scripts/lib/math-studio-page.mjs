@@ -88,8 +88,7 @@ function visualBench(key, en, es, { fig = null } = {}) {
         <button type="button" class="ms-btn ms-btn--quiet ms-btn--sm" data-vbench-reset="${key}">${bi("Reset", "Reiniciar")}</button>
       </div>
       <div class="ms-model ms-vbench__host" data-vbench-host="${key}"><p class="ms-muted">${bi("Loading interactive model…", "Cargando el modelo interactivo…")}</p></div>
-      ${refFig}
-    </div>
+${refFig ? `      ${refFig}\n` : ""}    </div>
   </details>`;
 }
 
@@ -609,27 +608,15 @@ ${stageBar(L.id, firstStage, { inPage: true, label: `Lesson ${L.id}` })}
     ${understand(L)}
   </section>
   <section class="ms-stage" id="practice" data-stage="practice" aria-labelledby="h-practice">
-    ${
-      hideFullPractice
-        ? stageHead(
-            stageNum("practice"),
-            total,
-            "practice",
-            "Practice",
-            "Practica",
-            "Work through the practice questions with the model below, then try the Corner Kitchen Arcade games at the end.",
-            "Resuelve las preguntas de práctica con el modelo de abajo y luego prueba los juegos de la Cocina de la Esquina al final.",
-          )
-        : stageHead(
-            stageNum("practice"),
-            total,
-            "practice",
-            "Practice",
-            "Practica",
-            "Choose full lesson practice or try a few questions with the model below.",
-            "Elige la práctica completa de la lección o prueba unas preguntas con el modelo de abajo.",
-          )
-    }
+    ${stageHead(stageNum("practice"), total, "practice", "Practice", "Practica", "Solve one question at a time. Open a hint or a tool if you get stuck.", "Resuelve una pregunta a la vez. Si te atascas, abre una pista o una herramienta.")}
+    <div class="ms-levels" role="tablist" aria-label="Practice level">
+      <button type="button" role="tab" id="tab-regular" aria-controls="ms-runner" aria-selected="true" data-level="regular"><strong>${bi("Regular", "Regular")}</strong><span>${bi("Core lesson questions", "Preguntas centrales")}</span></button>
+      <button type="button" role="tab" id="tab-challenge" aria-controls="ms-runner" aria-selected="false" data-level="challenge"><strong>${bi("Challenge", "Reto")}</strong><span>${bi("Reasoning, transfer and error analysis", "Razonamiento, transferencia y análisis de errores")}</span></button>
+    </div>
+    <div class="ms-practice-layout" id="ms-practice-layout">
+      <div id="ms-runner" class="ms-runner" role="tabpanel" aria-labelledby="tab-regular"><p class="ms-muted">Loading practice…</p></div>
+      ${visualBench("practice", "Model for this question", "Modelo de esta pregunta")}
+    </div>
 ${
   hideFullPractice
     ? ""
@@ -646,15 +633,7 @@ ${L.lab?.href ? `        <button type="button" class="ms-btn ms-btn--quiet" data
       <noscript><div class="ms-row"><a class="ms-btn ms-btn--quiet" href="${esc(L.practice.urls.regular)}">${bi("Open regular practice", "Abrir el estudio de práctica Regular")}</a>${L.id === "6-5" ? `<a class="ms-btn ms-btn--quiet" href="/math/practice-studio/6-5/part-2/">${bi("Open Part II: Algebraic Expressions", "Abrir Parte II: Expresiones algebraicas")}</a>` : ""}<a class="ms-btn ms-btn--quiet" href="${esc(L.practice.urls.challenge)}">${bi("Open challenge practice", "Abrir el estudio de práctica de Reto")}</a></div></noscript>
     </aside>\n`
 }    ${mathStudioLabCard(L.lab)}${hideFullPractice && L.lab?.href ? `\n    ${embedWrap(L.lab.href, `Interactive Learning Lab: ${L.lab.title}`)}` : ""}
-    <h3 class="ms-quick-title">${bi(hideFullPractice ? "Practice with the model" : "Quick practice with the model", hideFullPractice ? "Practica con el modelo" : "Práctica rápida con el modelo")}</h3>
-    <div class="ms-levels" role="tablist" aria-label="Practice level">
-      <button type="button" role="tab" id="tab-regular" aria-controls="ms-runner" aria-selected="true" data-level="regular"><strong>${bi("Regular", "Regular")}</strong><span>${bi("Core lesson questions", "Preguntas centrales")}</span></button>
-      <button type="button" role="tab" id="tab-challenge" aria-controls="ms-runner" aria-selected="false" data-level="challenge"><strong>${bi("Challenge", "Reto")}</strong><span>${bi("Reasoning, transfer and error analysis", "Razonamiento, transferencia y análisis de errores")}</span></button>
-    </div>
-    <div class="ms-practice-layout" id="ms-practice-layout">
-      <div id="ms-runner" class="ms-runner" role="tabpanel" aria-labelledby="tab-regular"><p class="ms-muted">Loading practice…</p></div>
-      ${visualBench("practice", "Interactive visual model & lesson diagram", "Modelo visual interactivo y diagrama de la lección", { fig: L.understand.workedFigure })}
-    </div>${kitchenArcadeCard ? `\n${kitchenArcadeCard}` : ""}
+${kitchenArcadeCard ? `\n${kitchenArcadeCard}` : ""}
   </section>
   <section class="ms-stage" id="apply" data-stage="apply" aria-labelledby="h-apply">
     ${stageHead(stageNum("apply"), total, "apply", "Apply", "Aplica", "Use the idea in a real situation. Write your reasoning, then compare it with a sample.", "Usa la idea en una situación real. Escribe tu razonamiento y compáralo con un ejemplo.")}

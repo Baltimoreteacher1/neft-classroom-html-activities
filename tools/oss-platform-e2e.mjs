@@ -126,9 +126,23 @@ try {
   console.log("PASS 2/5: Phaser 3.80.1 Harbor Bridge game + explanatory feedback + axe");
 
   // 3. Apache ECharts Family Progress Visualization + Accessible Data Table
+  // A fresh device shows only the start screen, so seed one saved activity, then open the folded detail.
   await page.goto(`${base}/access-practice-lab/family/progress?grades=6-8`, {
     waitUntil: "networkidle",
   });
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "accessPracticeLab:v1:Reading:A",
+      JSON.stringify({
+        complete: ["read-main-idea"],
+        results: {
+          "read-main-idea": { ok: true, evidence: "independent", date: new Date().toISOString() },
+        },
+      }),
+    ),
+  );
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator("details.fam-prog-more > summary").click();
   const familyFigure = page.locator(".lp-echarts-figure").first();
   await familyFigure.waitFor({ timeout: 15000 });
   const familyToggle = familyFigure.locator(".lp-echarts-table-toggle");

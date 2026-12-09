@@ -17,9 +17,15 @@ test("family-shell declares one homework predicate and uses it everywhere", () =
     !src.includes('path.includes("/homework.html")'),
     "an .html-only homework check came back",
   );
-  // Rive loads only on a homework page, and only after the family acts (the first view downloads none of it), so the
-  // import sits inside the `if (isHomework) {` block rather than directly after it.
-  assert.match(src, /if \(isHomework\) \{[\s\S]*?import\("\/assets\/rive\/rive-math-engine\.js"\)/);
+  // Rive boots lazily (after the family acts, f2e99ddf39), so the import sits inside the isHomework block
+  // rather than on the same line; what must hold is that the homework branch still loads the engine.
+  const block = src.slice(src.indexOf("if (isHomework) {"));
+  assert.ok(src.includes("if (isHomework) {"), "no homework branch boots Rive");
+  assert.match(
+    block.slice(0, block.indexOf("\n}\n") + 2),
+    /import\("\/assets\/rive\/rive-math-engine\.js"\)/,
+    "the homework branch no longer loads the Rive engine",
+  );
 });
 
 test("the predicate matches both URL forms and nothing else", () => {

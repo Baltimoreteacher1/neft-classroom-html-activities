@@ -210,18 +210,32 @@ export async function decoratePractice() {
       m.mountWordBridge();
     })
     .catch(() => {});
-  const pictureFor = await loadPicture();
-  if (!pictureFor) return 0;
+  const [pictureFor, factorMod] = await Promise.all([
+    loadPicture(),
+    import("./factor-practice-widget.mjs").catch(() => null),
+  ]);
+  if (!pictureFor && !factorMod) return 0;
   let added = 0;
   for (const sec of document.querySelectorAll(".problem-section")) {
     if (sec.hasAttribute("data-fs-pic")) continue;
     sec.setAttribute("data-fs-pic", "");
     const stem = sec.querySelector(".problem-stem");
     const en = stem?.querySelector(".lang-en")?.textContent || stem?.textContent || "";
+    const trimmed = en.trim();
+    const factorSpec = factorMod?.detectFactorPractice?.(trimmed) || null;
+    if (factorSpec) {
+      const host = document.createElement("div");
+      host.className = "fs-pic-problem fs-factor-tool";
+      stem.after(host);
+      factorMod.mountFactorPractice(host, factorSpec);
+      added++;
+      continue;
+    }
+    if (!pictureFor) continue;
     const topic = sec.querySelector("[data-topic]")?.getAttribute("data-topic") || "";
     let pic = null;
     try {
-      pic = bilingualPicture(pictureFor, en.trim(), { topic });
+      pic = bilingualPicture(pictureFor, trimmed, { topic });
     } catch (_) {
       pic = null;
     }

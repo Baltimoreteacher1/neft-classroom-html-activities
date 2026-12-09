@@ -92,6 +92,7 @@ const version = createHash("sha256")
       "celebrate.mjs",
       "scratchpad.mjs",
       "number-feedback.mjs",
+      "practice-model.mjs",
       "nextgen.mjs",
       "bridge-math.mjs",
       "bridge-language-es.mjs",

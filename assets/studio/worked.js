@@ -10,7 +10,7 @@
 (() => {
   const W = /** @type {any} */ (window);
   const RT = (W.StudioRT = W.StudioRT || {});
-  const { esc, es, tx, txEs, stem, viz } = RT.util;
+  const { bi, tx, txEs, stem, viz } = RT.util;
   /** @type {any} */
   let rt = null;
   let serial = 0;
@@ -20,12 +20,12 @@
   const $ = (/** @type {string} */ sel, /** @type {ParentNode} */ root = document) =>
     /** @type {any} */ (root.querySelector(sel));
 
-  /** A fresh item of the same generator and level whose question differs from `it`'s. */
-  function freshOf(/** @type {any} */ it) {
-    for (let n = 0; n < 12; n++) {
+  /** Draw from the same skill and level while leaving both other questions intact. */
+  function freshOf(/** @type {any} */ it, /** @type {string} */ example = "") {
+    for (let n = 0; n < 24; n++) {
       const seed = Math.floor(Math.random() * 90000) + 3000 + n;
       const ex = W.StudioGen.make(it.gen.id, it.gen.level, seed);
-      if (ex.q !== it.q) return { ex, seed };
+      if (ex.q !== it.q && ex.q !== example) return ex;
     }
     return null;
   }
@@ -38,27 +38,33 @@
           es: `${ex.a}${ex.unitEs || ex.unit ? ` ${ex.unitEs || ex.unit}` : ""}`,
         };
 
-  /** ?path=check (a teacher link): the example opens one step at a time, and the answer opens after the last step. */
-  const chunked = () => !!W.StudioPedagogy?.checkPath;
+  const checkPath = () => Boolean(W.StudioPedagogy?.checkPath);
 
   function card(/** @type {any} */ ex) {
-    const chunk = chunked() && (ex.h || []).length > 1;
     const steps = (ex.h || [])
       .map(
         (/** @type {string} */ h, /** @type {number} */ i) =>
-          `<li${chunk && i > 0 ? " hidden" : ""}>${tx(h)}${txEs(ex.hEs?.[i])}</li>`,
+          `<li${i > 0 ? " hidden" : ""}>${tx(h)}${txEs(ex.hEs?.[i])}</li>`,
       )
       .join("");
     const ans = answerOf(ex);
-    return `<section class="example-card" aria-label="Worked example">
-      <h3 class="example-title">👀 Worked example${es("Ejemplo resuelto")} <span class="chip">Not your problem${es("No es tu problema")}</span></h3>
+    return `<section class="example-card" aria-labelledby="example-title-${serial}">
+      <h3 class="example-title" id="example-title-${serial}" tabindex="-1">${bi("Worked example", "Ejemplo resuelto")}</h3>
       <div class="example-q">${viz(ex)}<p class="item-q">${stem(ex.q, ex.qEs)}</p></div>
-      <ol class="example-steps" aria-label="Steps">${steps}</ol>
-      ${chunk ? `<p class="example-next"><button type="button" class="btn btn-sm" data-example-next>I followed this step. Show the next one →${es("Seguí este paso. Muestra el siguiente →")}</button></p>` : ""}
-      <p class="example-answer"${chunk ? " hidden" : ""}><strong>Answer:${es("Respuesta:")}</strong> ${tx(ans.en)}${txEs(ans.es)}</p>
-      <p class="example-why"${chunk ? " hidden" : ""}>${tx(ex.x)}${txEs(ex.xEs)}</p>
-      <div class="example-actions"><button type="button" class="btn btn-go btn-sm" data-example-try>Now try one with step 1 shown →${es("Ahora prueba una con el paso 1 a la vista →")}</button><button type="button" class="btn btn-sm" data-example-close>Hide${es("Ocultar")}</button></div>
+      <p class="example-nudge">${bi("After each step, think about what you would do next.", "Después de cada paso, piensa qué harías a continuación.")}</p>
+      <ol class="example-steps">${steps}</ol>
+      <p class="example-next"><button type="button" class="btn btn-sm" data-example-next>${
+        (ex.h || []).length > 1
+          ? bi("Show the next step", "Mostrar el siguiente paso")
+          : bi("Show the solution", "Mostrar la solución")
+      }</button></p>
+      <div class="example-solution" hidden>
+        <p class="example-answer" tabindex="-1"><strong>${bi("Answer", "Respuesta")}</strong> ${tx(ans.en)}${txEs(ans.es)}</p>
+        <p class="example-why">${tx(ex.x)}${txEs(ex.xEs)}</p>
+        <button type="button" class="btn btn-go btn-sm" data-example-try>${bi("Try a similar problem", "Probar un problema parecido")}</button>
+      </div>
       <div class="example-try"></div>
+      <button type="button" class="btn btn-sm" data-example-close>${bi("Back to my problem", "Volver a mi problema")}</button>
     </section>`;
   }
 
@@ -67,55 +73,81 @@
     const st = rt.api.state;
     const it = rt.api.expand(tab, st.idx[tab]);
     if (!it?.gen) return;
-    $(".example-card", stage)?.remove();
-    const f = freshOf(it);
-    if (!f) return;
+    const existing = /** @type {HTMLElement|null} */ ($(".example-title", stage));
+    if (existing) {
+      existing.focus();
+      return;
+    }
+    const ex = freshOf(it);
+    if (!ex) return;
     seenExample.add(it.gen.id);
     $(".example-offer", stage)?.remove();
     const wrap = document.createElement("div");
-    wrap.innerHTML = card(f.ex);
+    ++serial;
+    wrap.innerHTML = card(ex);
     const el = /** @type {HTMLElement} */ (wrap.firstElementChild);
     ($(".item-head", stage) || stage).after(el);
-    $("[data-example-close]", el)?.addEventListener("click", () => el.remove());
-    $("[data-example-next]", el)?.addEventListener("click", () => {
-      const next = /** @type {HTMLElement|null} */ ($("ol.example-steps li[hidden]", el));
+    /** @type {HTMLElement} */ ($(".example-title", el)).focus();
+    $("[data-example-close]", el)?.addEventListener("click", () => {
+      el.remove();
+      /** @type {HTMLElement|null} */ ($(".item-head [data-example]", stage))?.focus();
+    });
+    const nextButton = /** @type {HTMLButtonElement} */ ($("[data-example-next]", el));
+    nextButton.addEventListener("click", () => {
+      const next = /** @type {HTMLElement|null} */ ($(".example-steps li[hidden]", el));
       if (next) {
         next.hidden = false;
-        next.setAttribute("tabindex", "-1");
-        next.focus();
+        if ($(".example-steps li[hidden]", el) || !checkPath()) {
+          next.setAttribute("tabindex", "-1");
+          next.focus();
+          if (!$(".example-steps li[hidden]", el)) {
+            nextButton.innerHTML = bi("Show the solution", "Mostrar la solución");
+          }
+          return;
+        }
       }
-      if (!$("ol.example-steps li[hidden]", el)) {
-        $(".example-next", el)?.remove();
-        /** @type {HTMLElement} */ for (const n of el.querySelectorAll(
-          ".example-answer, .example-why",
-        ))
-          n.hidden = false;
-      }
+      $(".example-next", el)?.remove();
+      /** @type {HTMLElement} */ ($(".example-solution", el)).hidden = false;
+      /** @type {HTMLElement} */ ($(".example-answer", el)).focus();
     });
-    $("[data-example-try]", el)?.addEventListener("click", () => tryOne(tab, st.idx[tab], it, el));
+    const tryButton = /** @type {HTMLButtonElement} */ ($("[data-example-try]", el));
+    tryButton.addEventListener("click", () => {
+      tryButton.disabled = true;
+      tryOne(tab, it, ex, el);
+    });
     W.StudioBus.emit("example", { lesson: rt.api.data.lesson, gen: it.gen.id });
   }
 
-  /** Stage two of the fade: a fresh problem on the same skill with its first step already open. Never touches progress. */
+  /** The first move is visible. Responses and hints in this card stay out of the lesson record. */
   function tryOne(
     /** @type {number} */ tab,
-    /** @type {number} */ idx,
     /** @type {any} */ it,
+    /** @type {any} */ ex,
     /** @type {HTMLElement} */ el,
   ) {
-    const host = $(".example-try", el);
-    host.innerHTML = "";
-    const fresh = {
-      ...rt.api.expand(tab, idx, Math.floor(Math.random() * 90000) + 4000),
-      id: `ex_${it.id}_${++serial}`,
-    };
+    const host = /** @type {HTMLElement} */ ($(".example-try", el));
+    const practice = freshOf(it, ex.q);
+    if (!practice) {
+      host.innerHTML = `<p role="status">${bi(
+        "You can go back and try your original problem.",
+        "Puedes volver e intentar tu problema original.",
+      )}</p>`;
+      /** @type {HTMLElement|null} */ ($("[data-example-close]", el))?.focus();
+      return;
+    }
+    host.innerHTML = `<h4 class="example-try-title" tabindex="-1">${bi("Your turn", "Tu turno")}</h4><p>${bi("Use the first hint to get started. This try is for practice.", "Usa la primera pista para empezar. Este intento es de práctica.")}</p>`;
     const box = document.createElement("div");
     box.className = "stage-card example-try-stage";
     host.append(box);
-    rt.api.mountItem({ tab, it: fresh, host: box, redeem: true });
-    // ?path=check fades backward: every step but the last is open, so the student does the final step on their own
-    const open = chunked() ? Math.max(1, ((fresh.h || []).length || 2) - 1) : 1;
-    for (let k = 0; k < open; k++) $("[data-hint]", box)?.click();
+    const ctx = rt.api.mountItem({
+      tab,
+      it: { ...practice, id: `ex_${it.id}_${serial}` },
+      host: box,
+      rehearsal: true,
+    });
+    const open = checkPath() ? Math.max(1, ((practice.h || []).length || 2) - 1) : 1;
+    for (let k = 0; k < open; k++) ctx?.openHint();
+    /** @type {HTMLElement} */ ($(".example-try-title", host)).focus();
   }
 
   /** The gentle offer above a generated item the student has barely met. */
@@ -131,7 +163,7 @@
     if (!stage || $(".example-offer", stage)) return;
     const offer = document.createElement("p");
     offer.className = "example-offer";
-    offer.innerHTML = `New to this skill?${es("¿Nueva habilidad?")} <button type="button" class="btn btn-sm" data-example>👀 See a worked example first${es("Mira un ejemplo resuelto primero")}</button>`;
+    offer.innerHTML = `<button type="button" class="btn btn-sm" data-example>${bi("Start with a worked example", "Empezar con un ejemplo resuelto")}</button>`;
     host.before(offer);
   }
 
@@ -150,5 +182,4 @@
     decorate,
     open,
   };
-  void esc;
 })();

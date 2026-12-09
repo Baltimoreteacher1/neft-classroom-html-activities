@@ -10,6 +10,7 @@ import { toPng } from './snapshot.mjs';
 import { play } from './sound.mjs';
 import { mountWatch } from './watch.mjs';
 import { controls, numericAnswer } from './math.mjs';
+import { questionModel } from './practice-model.mjs';
 import { numberFeedback } from './number-feedback.mjs';
 import { activityStatus, levels, parseKeyIdea } from './progress.mjs';
 import {
@@ -17,8 +18,6 @@ import {
   mountMeshClassroomSync,
   mountSmallGroupStation,
   mountSpatialInspector,
-  renderTier2DiagramStrip,
-  synthesizeTier3Hint,
   VisualLogicRewind,
 } from './nextgen.mjs';
 import { renderSnapshotsCard } from './scratchpad.mjs';
@@ -63,7 +62,7 @@ function tokenizeRepairStep(text, stepIdx) {
 }
 
 /** A collapsible copy of the lab's live model. Its settings and open/closed state are remembered per place. */
-function modelPanel(ctx, key, summary) {
+function modelPanel(ctx, key, summary, setup = null) {
   const { lab, state, save } = ctx;
   state.modelOpen ||= {};
   const tool = document.createElement('details');
@@ -74,8 +73,12 @@ function modelPanel(ctx, key, summary) {
     const slot = tool.querySelector('.practice-model-host');
     if (slot.dataset.mounted) return;
     slot.dataset.mounted = '1';
-    mountModel(slot, lab.model, {
-      initial: state.models[key] || lab.model.values,
+    const spec = setup ? { ...lab.model, values: setup.values } : lab.model;
+    mountModel(slot, spec, {
+      initial: state.models[key] || spec.values,
+      resetTo: setup ? spec.values : undefined,
+      free: setup?.free ?? null,
+      think: !setup,
       onChange: (values) => { state.models[key] = values; save(); },
       prefix: `${key}-model`,
       level: state.level,
@@ -313,7 +316,8 @@ export function practice(ctx, host) {
   record.stemConnector ||= 'Because';
   record.stemExplanation ||= '';
   const choices = q.type === 'choice' ? q.choices : q.type === 'repair' ? q.steps : null;
-  const titles = { repair: 'Find the first step that needs repair', explain: 'Explain your thinking', number: 'Calculate and predict', choice: 'Choose and justify' };
+  const titles = { repair: 'Find the first step that needs repair', explain: 'Explain your thinking', number: 'Find a value', choice: 'Choose an answer' };
+  const setup = questionModel(lab.model, q);
   const summary = () => activityStatus(lab, state, 'practice');
   const s = summary();
   const nextLevel = state.level === 'support' ? 'core' : state.level === 'core' ? 'stretch' : null;
@@ -321,7 +325,7 @@ export function practice(ctx, host) {
   const repairBuilderHtml =
     q.type === 'repair'
       ? `<div class="repair-stem-builder" role="region" aria-label="Diagnostic explanation stem builder">
-          <p class="field-hint"><strong>Fix-the-Misconception Diagnostic:</strong> Tap any flawed math token or line above to highlight it, then build your repair explanation:</p>
+          <p class="field-hint"><strong>Explain the repair.</strong> Which step needs to change? Tell how you would fix it.</p>
           <div class="repair-stem-row">
             <label for="repair-stem-select">Reasoning connector
               <select id="repair-stem-select" data-repair-stem>
@@ -329,43 +333,29 @@ export function practice(ctx, host) {
               </select>
             </label>
             <label for="repair-stem-input">How to repair this step (optional)
-              <input id="repair-stem-input" type="text" data-repair-note value="${esc(record.stemExplanation)}" placeholder="e.g., both parts of the ratio must be multiplied by the same factor">
+              <input id="repair-stem-input" type="text" data-repair-note value="${esc(record.stemExplanation)}" placeholder="This step needs to change because…">
             </label>
           </div>
         </div>`
       : '';
 
-  host.innerHTML = `<div class="section-intro"><h2>${levels[state.level].label} practice</h2><p>${bank.length} activities from Lessons ${lab.lessons.map((l) => lessonNumber(l.id)).join(' and ')} and the lab model. Hints never cost progress. Written explanations are saved for a teacher or partner to review.</p></div><div class="practice-progress"><div class="progress-bar" role="progressbar" aria-label="Practice progress" aria-valuemin="0" aria-valuemax="${s.scored}" aria-valuenow="${s.solved}"><span style="width:${s.scored ? (100 * s.solved) / s.scored : 0}%"></span></div><p class="progress-text">${esc(s.summary)}</p></div>${s.status === 'done' ? `<div class="practice-complete"><strong>All ${levels[state.level].label} activities complete.</strong> ${nextLevel ? `Ready for more? Choose ${levels[nextLevel].label} from the level menu.` : 'Try the Create challenge or the games next.'}</div>` : ''}<div class="question-nav" role="group" aria-label="Choose practice activity">${bank.map((p, i) => { const r = state.practice[p.id]; const done = r?.correct || (p.type === 'explain' && r?.reviewed); const tried = r?.attempts > 0 && !done; return `<button type="button" data-question="${i}" class="${done ? 'is-done' : tried ? 'is-tried' : ''}" aria-pressed="${i === index}" aria-label="Activity ${i + 1}${done ? ', complete' : tried ? ', in progress' : ''}">${done ? '✓' : i + 1}</button>`; }).join('')}</div><form class="question"><div class="question-meta"><span class="lesson-chip">Activity ${index + 1} of ${bank.length}</span><span class="lesson-chip quiet-chip">${q.lesson ? `Lesson ${lessonNumber(q.lesson)}` : 'Lab model'}</span><span class="lesson-chip quiet-chip">${titles[q.type]}</span></div><p class="question-prompt">${esc(q.prompt)}</p>${q.parameters ? `<ul class="parameter-list">${q.parameters.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}${choices ? `<fieldset><legend>${q.type === 'repair' ? 'Select the first incorrect step (click a step or math token).' : 'Choose one answer.'}</legend>${choices.map((choice, i) => `<label class="choice ${q.type === 'repair' ? 'repair-step-choice' : ''}" ${q.type === 'repair' ? `data-step-line="${i}"` : ''}><input type="radio" name="answer" value="${i}" ${String(record.input) === String(i) ? 'checked' : ''}><span>${q.type === 'repair' ? `<strong>Step ${i + 1}.</strong> ${tokenizeRepairStep(choice, i)}` : esc(choice)}</span></label>`).join('')}</fieldset>${repairBuilderHtml}` : q.type === 'number' ? `<label class="number-answer">Your answer<input name="answer" type="text" inputmode="text" autocomplete="off" value="${esc(record.input)}"><span class="field-hint">Decimals, fractions (3/4), and mixed numbers (1 1/2) are accepted.</span></label>` : `<label class="writing">Your reasoning${q.frame ? `<span class="field-hint">${esc(q.frame)}</span>` : ''}<textarea name="answer" rows="5">${esc(record.input)}</textarea></label>`}<div class="actions"><button type="submit">${q.type === 'explain' ? 'Save and compare reasoning' : 'Check my answer'}</button><button type="button" class="quiet" data-hint></button><button type="button" class="quiet" data-explain ${record.attempts || record.reviewed ? '' : 'hidden'}>Study the explanation</button></div><div class="practice-feedback" role="status"></div><div class="hint-area" aria-live="polite"></div><div class="explanation" hidden></div></form><div class="practice-pagination"><button type="button" class="quiet" data-back ${index === 0 ? 'disabled' : ''}>Previous problem</button><button type="button" data-next ${index === bank.length - 1 ? 'disabled' : ''}>Next problem</button></div>`;
+  const prompt = q.prompt.replace(/^Set the lab model to these values\.\s*/, '');
+  host.innerHTML = `<div class="section-intro"><h2>${levels[state.level].label} practice</h2><p>${bank.length} activities from Lessons ${lab.lessons.map((l) => lessonNumber(l.id)).join(' and ')} and the lab model. Hints never cost progress. Written explanations are saved for a teacher or partner to review.</p></div><div class="practice-progress"><div class="progress-bar" role="progressbar" aria-label="Practice progress" aria-valuemin="0" aria-valuemax="${s.scored}" aria-valuenow="${s.solved}"><span style="width:${s.scored ? (100 * s.solved) / s.scored : 0}%"></span></div><p class="progress-text">${esc(s.summary)}</p></div>${s.status === 'done' ? `<div class="practice-complete"><strong>All ${levels[state.level].label} activities complete.</strong> ${nextLevel ? `Ready for more? Choose ${levels[nextLevel].label} from the level menu.` : 'Try the Create challenge or the games next.'}</div>` : ''}<div class="question-nav" role="group" aria-label="Choose practice activity">${bank.map((p, i) => { const r = state.practice[p.id]; const done = r?.correct || (p.type === 'explain' && r?.reviewed); const tried = r?.attempts > 0 && !done; return `<button type="button" data-question="${i}" class="${done ? 'is-done' : tried ? 'is-tried' : ''}" aria-pressed="${i === index}" aria-label="Activity ${i + 1}${done ? ', complete' : tried ? ', in progress' : ''}">${done ? '✓' : i + 1}</button>`; }).join('')}</div><form class="question"><div class="question-meta"><span class="lesson-chip">Activity ${index + 1} of ${bank.length}</span><span class="lesson-chip quiet-chip">${q.lesson ? `Lesson ${lessonNumber(q.lesson)}` : 'Lab model'}</span><span class="lesson-chip quiet-chip">${titles[q.type]}</span></div><p class="question-prompt">${esc(prompt)}</p>${q.parameters ? `<ul class="parameter-list">${q.parameters.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}${choices ? `<fieldset><legend>${q.type === 'repair' ? 'Select the first incorrect step (click a step or math token).' : 'Choose one answer.'}</legend>${choices.map((choice, i) => `<label class="choice ${q.type === 'repair' ? 'repair-step-choice' : ''}" ${q.type === 'repair' ? `data-step-line="${i}"` : ''}><input type="radio" name="answer" value="${i}" ${String(record.input) === String(i) ? 'checked' : ''}><span>${q.type === 'repair' ? `<strong>Step ${i + 1}.</strong> ${tokenizeRepairStep(choice, i)}` : esc(choice)}</span></label>`).join('')}</fieldset>${repairBuilderHtml}` : q.type === 'number' ? `<label class="number-answer">Your answer<input name="answer" type="text" inputmode="text" autocomplete="off" value="${esc(record.input)}"><span class="field-hint">Decimals, fractions (3/4), and mixed numbers (1 1/2) are accepted.</span></label>` : `<label class="writing">Your reasoning${q.frame ? `<span class="field-hint">${esc(q.frame)}</span>` : ''}<textarea name="answer" rows="5">${esc(record.input)}</textarea></label>`}<div class="actions"><button type="submit">${q.type === 'explain' ? 'Save and compare reasoning' : 'Check my answer'}</button><button type="button" class="quiet" data-hint></button><button type="button" class="quiet" data-explain ${record.correct ? '' : 'hidden'}>Read the explanation</button></div><div class="practice-feedback" role="status"></div><div class="hint-area" aria-live="polite"></div><div class="explanation" hidden></div></form><div class="practice-pagination"><button type="button" class="quiet" data-back ${index === 0 ? 'disabled' : ''}>Previous problem</button><button type="button" data-next ${index === bank.length - 1 ? 'disabled' : ''}>Next problem</button></div>`;
   const form = host.querySelector('form'), status = host.querySelector('.practice-feedback'), explanation = host.querySelector('.explanation');
-  // A live map of this level uses the same records as the existing question buttons.
-  const journey = document.createElement('section');
-  journey.className = 'practice-journey';
-  journey.setAttribute('aria-labelledby', 'journey-title');
-  journey.innerHTML = `<div class="journey-heading"><div><p class="journey-eyebrow">YOUR PRACTICE JOURNEY</p><h3 id="journey-title">Every problem is a new stop</h3></div><span class="journey-count"></span></div><div class="journey-track" aria-hidden="true"></div><p class="journey-message" aria-live="polite"></p>`;
-  host.querySelector('.question-nav').before(journey);
-  const updateJourney = () => {
-    const done = bank.filter((item) => { const r = state.practice[item.id]; return r?.correct || (item.type === 'explain' && r?.reviewed); }).length;
-    journey.querySelector('.journey-count').textContent = `${done} / ${bank.length} complete`;
-    journey.querySelector('.journey-track').innerHTML = bank.map((item, i) => {
-      const r = state.practice[item.id];
-      const complete = r?.correct || (item.type === 'explain' && r?.reviewed);
-      return `<span class="journey-stop ${complete ? 'is-complete' : ''} ${i === index ? 'is-current' : ''}">${complete ? '✓' : i + 1}</span>`;
-    }).join('');
-    const current = state.practice[q.id];
-    journey.querySelector('.journey-message').textContent = done === bank.length ? 'You finished this level. Explore another level or create something new.' : current?.correct || current?.reviewed ? 'This stop is complete. Choose another problem when you are ready.' : current?.attempts ? 'Keep exploring. A clue or the model can help you make your next move.' : 'Read the problem, make a plan, and use a clue whenever you need one.';
-  };
-  updateJourney();
-  // The lab's own model, one tap away: students can test an idea on it while they work the problem.
-  const modelTool = modelPanel(ctx, q.evidenceMode ? `check-${q.id}` : 'practice', 'Open the lab model to work this out');
-  form.before(modelTool);
+  if (setup) {
+    const tool = modelPanel(ctx, `question-${q.id}`, 'Open this question’s model', setup);
+    form.querySelector('.parameter-list').after(tool);
+    tool.addEventListener('toggle', () => {
+      if (tool.open) { record.modelUsed = true; save(); }
+    });
+  }
   if (q.evidenceMode === 'fresh-check') {
     const label = document.createElement('span');
     label.className = 'lesson-chip'; label.textContent = 'Fresh check · Session 1';
     form.querySelector('.question-meta').append(label);
     const note = document.createElement('p'); note.className = 'field-hint';
-    note.textContent = 'Try this new case before opening task hints or the model. Supports are always available. Your first response and support use are saved for review; this is not an automatic grade.';
+    note.textContent = 'Try this new problem on your own first. If you get stuck, open a hint. Your teacher can review your first response and see which hints you used.';
     form.querySelector('.question-prompt').after(note);
-    modelTool.addEventListener('toggle', () => { if (modelTool.open) { record.modelUsed = true; save(); } });
   }
   const explain = () => {
     explanation.hidden = false;
@@ -422,44 +412,27 @@ export function practice(ctx, host) {
     });
   }
 
-  const baseHints = q.hints?.length
-    ? q.hints
-    : [
-        'Read the question again and identify what is known and what you need to find.',
-        'Try a worked example or the live model, then return to this problem.',
-      ];
-  const tier1Text = baseHints[0] || 'Identify the given quantities and what relationship connects them.';
-  const tier2Text = baseHints[1] || 'Use the visual model strip above to align the units before calculating.';
-  const tier3Text = synthesizeTier3Hint(q, baseHints);
-  const totalTiers = 3;
-
+  const hints = q.hints?.filter(Boolean) || [];
+  if (!hints.length) {
+    const start = {
+      choice: 'Say what you need to find. Check each choice against the information in the question.',
+      number: 'Write down what you know and what you need to find. Label each number with its unit.',
+      repair: 'Read each line in order. Ask whether it follows from the line just before it.',
+      explain: 'Make a claim, then point to a number, diagram, or calculation that supports it.',
+    };
+    hints.push(start[q.type]);
+  }
+  const totalTiers = hints.length;
   const hintButton = host.querySelector('[data-hint]');
+  const hintArea = host.querySelector('.hint-area');
   const drawHints = () => {
-    const shownCount = Math.min(totalTiers, Number(record.hints) || 0);
-    const tierCards = [];
-    if (shownCount >= 1) {
-      tierCards.push(
-        `<div class="clue-tier-card" data-clue-tier="1"><p class="clue-tier-kicker">Tier 1 · Conceptual Reflection Nudge</p><p><strong>Hint 1:</strong> ${esc(tier1Text)}</p></div>`,
-      );
-    }
-    if (shownCount >= 2) {
-      tierCards.push(
-        `<div class="clue-tier-card" data-clue-tier="2"><p class="clue-tier-kicker">Tier 2 · Visual &amp; Formula Strip</p><div class="clue-diagram-wrap">${renderTier2DiagramStrip(lab.model, q)}</div><p><strong>Hint 2:</strong> ${esc(tier2Text)}</p></div>`,
-      );
-    }
-    if (shownCount >= 3) {
-      tierCards.push(
-        `<div class="clue-tier-card" data-clue-tier="3"><p class="clue-tier-kicker">Tier 3 · First-Step Scaffolded Setup</p><p><strong>Hint 3:</strong> ${esc(tier3Text)}</p></div>`,
-      );
-    }
-    host.querySelector('.hint-area').innerHTML = tierCards.join('');
-    hintButton.textContent =
-      shownCount >= totalTiers
-        ? 'All 3 clue tiers shown'
-        : shownCount
-          ? `Next clue tier (${shownCount} of ${totalTiers} shown)`
-          : `Open clue drawer (3 tiers available)`;
-    hintButton.disabled = shownCount >= totalTiers;
+    const shown = Math.min(totalTiers, Number(record.hints) || 0);
+    const alreadyShown = hintArea.childElementCount;
+    hintArea.insertAdjacentHTML('beforeend', hints.slice(alreadyShown, shown).map((hint, i) =>
+      `<div class="clue-tier-card" data-clue-tier="${alreadyShown + i + 1}" tabindex="-1"><p><strong>Hint ${alreadyShown + i + 1}.</strong> ${esc(hint)}</p></div>`
+    ).join(''));
+    hintButton.textContent = shown >= totalTiers ? 'All hints shown' : shown ? `Next hint (${shown + 1} of ${totalTiers})` : 'Show a hint';
+    hintButton.disabled = shown >= totalTiers;
   };
   hintButton.onclick = () => {
     record.hints = Math.min(totalTiers, (Number(record.hints) || 0) + 1);
@@ -468,16 +441,21 @@ export function practice(ctx, host) {
     state.hintHistory ||= [];
     state.hintHistory.push(entry);
     drawHints();
+    if (hintButton.disabled) hintArea.lastElementChild?.focus();
     save();
     ctx.refreshProgress();
   };
-  host.querySelector('[data-explain]').onclick = explain;
+  host.querySelector('[data-explain]').onclick = () => {
+    explain();
+    const title = explanation.querySelector('h4');
+    title.tabIndex = -1;
+    title.focus();
+  };
   const refresh = () => {
     const now = summary();
     host.querySelector('.progress-text').textContent = now.summary;
     const bar = host.querySelector('.progress-bar'); bar.setAttribute('aria-valuenow', now.solved); bar.firstElementChild.style.width = `${now.scored ? (100 * now.solved) / now.scored : 0}%`;
     ctx.refreshProgress();
-    updateJourney();
   };
   form.onsubmit = (event) => {
     event.preventDefault(); const previousInput = record.lastSubmittedInput; record.input = getInput();
@@ -493,7 +471,7 @@ export function practice(ctx, host) {
     record.lastSubmittedInput = String(record.input);
     record.attempts++; record.correct ||= ok; record.lastCorrect = ok;
     if (ok) state.streak = (state.streak || 0) + 1;
-    host.querySelector('[data-explain]').hidden = false;
+    host.querySelector('[data-explain]').hidden = !record.correct;
     status.className = `practice-feedback ${ok ? 'correct' : 'retry'}`;
     status.textContent = ok ? 'That works. Read the explanation and check it against your strategy.' : (q.type === 'number' ? numberFeedback(q, number) : q.feedback?.[number]) || 'That response needs another look. Use a hint, check the quantities, and try again.';
     if (ok) { play('hit'); explain(); } save();
@@ -501,7 +479,6 @@ export function practice(ctx, host) {
     if (ok) { button.textContent = '✓'; button.className = 'is-done'; button.setAttribute('aria-label', `Activity ${index + 1}, complete`); }
     else if (!record.correct) { button.className = 'is-tried'; }
     refresh();
-    if (ok && index < bank.length - 1) host.querySelector('[data-next]').focus();
   };
   const go = (i) => { state.practiceIndex[state.level] = i; save(); practice(ctx, host); host.querySelector('.question').scrollIntoView({ block: 'nearest' }); host.querySelector('.question-prompt').setAttribute('tabindex', '-1'); host.querySelector('.question-prompt').focus(); };
   host.querySelectorAll('[data-question]').forEach((b) => (b.onclick = () => go(Number(b.dataset.question))));

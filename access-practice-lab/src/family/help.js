@@ -30,7 +30,8 @@ function cards(I, topics) {
   if (!topics.length) return html`<p class="fam-none" role="status">${I.L("help.none")}</p>`;
   return html`<ul class="fam-help-cards">
     ${topics.map(
-      (t) => html`<li><details id="help-${t.id}"><summary><span class="fam-tile">${iconFor(t.icon)}</span><span><strong>${I.TO(t.title)}</strong><span class="fam-sum">${I.TO(t.summary)}</span></span></summary>
+      (t) => html`<li><details id="help-${t.id}"><summary><span class="fam-tile">${iconFor(t.icon)}</span><span><strong>${I.TO(t.title)}</strong></span></summary>
+        <p class="fam-sum">${I.TO(t.summary)}</p>
         <ol>${t.steps.map((s) => html`<li>${I.TO(s)}</li>`)}</ol></details></li>`,
     )}
   </ul>`;
@@ -58,10 +59,10 @@ export async function render(ctx, I) {
         <ol class="fam-steps">${(data?.quickstart?.items || []).map((item) => html`<li><span>${I.TO(item)}</span></li>`)}</ol>
         <button type="button" class="btn no-print" data-fam-print-quick>${icon("print")} ${I.L("help.quick.print")}</button>
       </section>
-      <section class="fam-walk panel no-print" aria-labelledby="famWalkTitle">
-        <h2 id="famWalkTitle">${I.L("help.walk.heading")}</h2>
-        <ol class="fam-steps">${[1, 2, 3, 4].map((n) => html`<li><span>${I.L(`help.walk.${n}`)}</span></li>`)}</ol>
-      </section>
+      <details class="lp-disclosure fam-walk no-print">
+        <summary><h2 id="famWalkTitle">${I.L("help.walk.heading")}</h2></summary>
+        <ol class="lp-disclosure-body fam-steps">${[1, 2, 3, 4].map((n) => html`<li><span>${I.L(`help.walk.${n}`)}</span></li>`)}</ol>
+      </details>
       ${subnavHTML(I, "help", ctx.band)}`,
   };
 }

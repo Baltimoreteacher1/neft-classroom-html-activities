@@ -48,7 +48,7 @@ export async function render(ctx, I) {
     title: I.S("Understand ACCESS", "Entender ACCESS"),
     html: html`${crumbs(I, I.S("Understand ACCESS", "Entender ACCESS"))}
       ${subnavHTML(I, "understand", band)}
-      ${journeyHTML(I, "understand", band)}
+      ${journeyHTML(I, "understand", band, { compact: true })}
       <section class="fam-understand panel" aria-labelledby="famUnderstandTitle">
         <h1 id="famUnderstandTitle" tabindex="-1">${I.T("Understand ACCESS", "Entender ACCESS")}</h1>
         <p class="lead">${I.T("A short, plain guide for families. Practice here is optional. The official ACCESS test is given at school.", "Una guía corta y sencilla para familias. La práctica aquí es opcional. La prueba oficial ACCESS se da en la escuela.")}</p>

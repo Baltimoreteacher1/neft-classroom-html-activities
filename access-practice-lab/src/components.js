@@ -339,7 +339,7 @@ export function listeningTrapHTML(diag, { held = false, hint = "", canReplay = c
 /** Recorder block for Speaking. `key` scopes takes to one activity/test item. */
 export function recorderHTML(
   key,
-  { prompt = "", models = null, level = "A", recording = false, level01 = 0, seconds = 0, activity = {}, i18n = null, mic = false } = {},
+  { prompt = "", models = null, level = "A", recording = false, level01 = 0, seconds = 0, activity = {}, i18n = null, mic = true } = {},
 ) {
   const L = i18n || I;
   const takes = takesFor(key);

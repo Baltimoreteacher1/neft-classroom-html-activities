@@ -131,6 +131,31 @@ async function sweepLab(page, item) {
         ].filter(Boolean);
     for (const q of selected) {
       await page.locator(`[data-question="${bank.indexOf(q)}"]`).click();
+      if (item.id === "hundred-square-studio" && level === "core") {
+        const summary = page.locator(".question .practice-model > summary");
+        if (q.id === "core-model") {
+          await summary.press("Enter");
+          const control = page.locator(".question .practice-model [data-control='0']");
+          const original = await control.inputValue();
+          assert.equal(original, q.parameters[0].split(": ").at(-1));
+          await control.fill(String(Number(original) + 1));
+          await page.reload();
+          assert.equal(await control.inputValue(), String(Number(original) + 1));
+          await page.locator(".question .practice-model [data-reset]").click();
+          assert.equal(await control.inputValue(), original);
+          await summary.press("Enter");
+        } else {
+          assert.equal(await summary.count(), 0, "show only models with question quantities");
+          if (q.type === "choice") {
+            await page
+              .locator(`.question input[value="${(q.answer + 1) % q.choices.length}"]`)
+              .check();
+            await page.locator('.question button[type="submit"]').click();
+            assert.equal(await page.locator("[data-explain]").isVisible(), false);
+            assert.equal(await page.locator(".question .explanation").isVisible(), false);
+          }
+        }
+      }
       if (q.type === "choice" || q.type === "repair")
         await page.locator(`.question input[value="${q.answer}"]`).check();
       else
@@ -182,8 +207,9 @@ async function sweepLab(page, item) {
     if (fresh) {
       await page.locator(`[data-question="${bank.indexOf(fresh)}"]`).click();
       assert.equal(
-        await page.locator("#panel-practice details.practice-model").getAttribute("open"),
-        null,
+        await page.locator("#panel-practice details.practice-model").count(),
+        0,
+        "a source problem should not open the lab model on unrelated values",
       );
       await page.locator('.question [name="answer"]').fill(fresh.explanation);
       await page.locator('.question button[type="submit"]').click();
@@ -228,7 +254,6 @@ async function sweepLab(page, item) {
       );
       assert.ok(supported, "a second source check tests a first attempt with task support");
       await page.locator(`[data-question="${lab.practice.support.indexOf(supported)}"]`).click();
-      await page.locator("#panel-practice details.practice-model > summary").click();
       await page.locator("[data-hint]").click();
       await page.locator('.question [name="answer"]').fill(supported.explanation);
       await page.locator('.question button[type="submit"]').click();

@@ -96,6 +96,66 @@ const SPECIMENS = {
     [21, 59, "part", "parte", "A part is one piece of a whole. Word parts can carry meaning.", "Una parte es una pieza de un todo. Las partes de las palabras pueden tener significado."],
     [50, 68, "dial", "perilla", "Turn a dial to change a setting on a machine.", "Gira una perilla para cambiar un ajuste de una máquina."],
   ],
+  "clue-early-wet": [
+    [34, 52, "umbrella", "paraguas", "An umbrella keeps rain off your head.", "Un paraguas evita que la lluvia te moje la cabeza."],
+    [67, 88, "puddle", "charco", "A puddle is a small pool of water on the ground.", "Un charco es una pequeña cantidad de agua en el suelo."],
+    [64, 66, "raindrop", "gota de lluvia", "A raindrop is one small drop of water from a cloud.", "Una gota de lluvia es una gota pequeña de agua que cae de una nube."],
+  ],
+  "clue-early-sprout": [
+    [24, 72, "seed", "semilla", "A seed is the small part of a plant that can grow into a new plant.", "Una semilla es la parte pequeña de una planta que puede crecer y convertirse en otra."],
+    [76, 54, "leaf", "hoja", "A leaf is a flat green part of a plant.", "Una hoja es una parte plana y verde de una planta."],
+    [67, 72, "soil", "tierra", "Soil is the earth where plants grow.", "La tierra es el suelo donde crecen las plantas."],
+  ],
+  "clue-early-night": [
+    [79, 23, "moon", "luna", "The moon is the bright round object we see in the night sky.", "La luna es el objeto redondo y brillante que vemos en el cielo de noche."],
+    [54, 11, "star", "estrella", "A star is a tiny, bright light in the night sky.", "Una estrella es una luz pequeña y brillante en el cielo de noche."],
+    [16, 73, "hill", "colina", "A hill is a high place on the land, smaller than a mountain.", "Una colina es un terreno alto, más pequeño que una montaña."],
+  ],
+  "clue-early-boat": [
+    [50, 63, "rope", "cuerda", "A rope is a thick, strong cord used to tie things.", "Una cuerda es un cordel grueso y fuerte que sirve para atar cosas."],
+    [26, 60, "dock", "muelle", "A dock is a place where boats stop beside the shore.", "Un muelle es un lugar donde los barcos se detienen junto a la costa."],
+    [63, 75, "boat", "barco", "A boat is a small vehicle that travels on water.", "Un barco es un vehículo que viaja sobre el agua."],
+  ],
+  "clue-middle-bridge": [
+    [50, 59, "gap", "hueco", "A gap is an empty space between two things.", "Un hueco es un espacio vacío entre dos cosas."],
+    [80, 36, "sign", "letrero", "A sign is a board with words that gives information.", "Un letrero es una tabla con palabras que da información."],
+    [27, 46, "board", "tabla", "A board is a long, flat piece of wood.", "Una tabla es una pieza larga y plana de madera."],
+  ],
+  "clue-middle-shade": [
+    [25, 47, "leaves", "hojas", "Leaves are the flat green parts that grow on a plant.", "Las hojas son las partes planas y verdes que crecen en una planta."],
+    [11, 17, "sunlight", "luz del sol", "Sunlight is light that comes from the sun.", "La luz del sol es la luz que viene del sol."],
+    [75, 31, "cupboard", "armario", "A cupboard is a closed space with doors for storing things.", "Un armario es un espacio cerrado con puertas para guardar cosas."],
+  ],
+  "clue-middle-cloud": [
+    [44, 16, "cloud", "nube", "A cloud is a white or gray mass of tiny water drops in the sky.", "Una nube es una masa blanca o gris de gotitas de agua en el cielo."],
+    [69, 45, "telescope", "telescopio", "A telescope helps people see objects that are far away.", "Un telescopio ayuda a ver objetos lejanos."],
+    [20, 47, "sunset", "atardecer", "A sunset is the time when the sun goes down at the end of the day.", "El atardecer es el momento en que el sol se pone al final del día."],
+  ],
+  "clue-middle-tide": [
+    [7, 35, "step", "escalón", "A step is a flat place where you put your foot to go up or down.", "Un escalón es un lugar plano donde pones el pie para subir o bajar."],
+    [31, 84, "water level", "nivel del agua", "The water level is how high the water reaches.", "El nivel del agua es la altura que alcanza el agua."],
+    [76, 13, "clock", "reloj", "A clock tells you what time it is.", "Un reloj te dice qué hora es."],
+  ],
+  "clue-upper-runoff": [
+    [42, 54, "drain", "desagüe", "A drain is a pipe or opening that carries water away.", "Un desagüe es un tubo o abertura que lleva el agua a otra parte."],
+    [54, 66, "runoff", "escorrentía", "Runoff is rainwater that flows over the ground and into other water.", "La escorrentía es agua de lluvia que corre por el suelo y llega a otras aguas."],
+    [20, 36, "construction site", "obra", "A construction site is a place where workers build or repair things.", "Una obra es un lugar donde los trabajadores construyen o reparan cosas."],
+  ],
+  "clue-upper-fair": [
+    [14, 55, "fertilizer", "fertilizante", "Fertilizer is something added to soil to help plants grow.", "El fertilizante es algo que se añade a la tierra para ayudar a que crezcan las plantas."],
+    [11, 16, "sunlight", "luz del sol", "Sunlight is light that comes from the sun.", "La luz del sol es la luz que viene del sol."],
+    [75, 31, "shade", "sombra", "Shade is a darker place where direct sunlight does not reach.", "La sombra es un lugar más oscuro donde no llega la luz directa del sol."],
+  ],
+  "clue-upper-observation": [
+    [74, 27, "satellite", "satélite", "A satellite is an object that moves around Earth.", "Un satélite es un objeto que se mueve alrededor de la Tierra."],
+    [50, 9, "telescope view", "campo de visión", "The telescope view is the circle of sky you can see through the telescope.", "El campo de visión del telescopio es el círculo de cielo que se ve a través de él."],
+    [50, 47, "path", "trayectoria", "A path is the line something follows as it moves.", "La trayectoria es la línea que sigue algo al moverse."],
+  ],
+  "clue-upper-wetland": [
+    [23, 81, "marsh", "marisma", "A marsh is a wet area of land with grasses growing in it.", "Un marisma es una zona de tierra húmeda donde crecen hierbas."],
+    [65, 66, "wave", "ola", "A wave is a moving ridge of water.", "Una ola es una cresta de agua en movimiento."],
+    [79, 92, "shoreline", "costa", "A shoreline is the edge where land meets water.", "La costa es el borde donde la tierra se encuentra con el agua."],
+  ],
 };
 function specimensHTML(I, scene) {
   return html`<div class="lm-specimen-buttons" role="group" aria-label="${I.S("Explore three details in the illustration", "Explora tres detalles de la ilustración")}">${(SPECIMENS[scene] || SPECIMENS.harbor).map(([x, y, word, esWord], n) => html`<button type="button" class="lm-specimen-button" style="--spot-x:${x}%;--spot-y:${y}%" data-museum-specimen="${n}" data-museum-art="${scene}" aria-pressed="false" aria-label="${I.S(`Explore: ${word}`, `Explorar: ${esWord}`)}"><span aria-hidden="true">+</span></button>`)}</div>`;

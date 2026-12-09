@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import * as recorder from "../access-practice-lab/src/recorder.js";
 
@@ -174,4 +176,40 @@ test("a take stopped by the learner is not reported as limited", async () => {
   });
   await recorder.stop();
   assert.deepEqual(report, { limited: false });
+});
+
+test("a missing key never reads as recording (idle recorder must show Record, not Stop)", () => {
+  assert.equal(recorder.isRecording(), false);
+  assert.equal(recorder.isRecording(undefined), false);
+  assert.equal(recorder.isRecording(null), false);
+  assert.equal(recorder.isRecording("nothing-started"), false);
+});
+
+// recorderHTML shows Stop only when the host passes `recording`. A host that forgets it re-renders as "Record" after
+// the recorder has started (reality, 2026-12-09), so the student cannot stop a recording that is running.
+test("every Lab recorder host passes recording: isRecording(<key>)", () => {
+  const SRC = new URL("../access-practice-lab/src/", import.meta.url).pathname;
+  // Files that define their own local recorderHTML or the shared one.
+  const OWN = new Set(["components.js", "book/editor-panels.js", "views/science-lab-work.js"]);
+  const walk = (d) =>
+    readdirSync(d).flatMap((n) => {
+      const f = join(d, n);
+      return statSync(f).isDirectory() ? walk(f) : f.endsWith(".js") ? [f] : [];
+    });
+  const bad = [];
+  let calls = 0;
+  for (const f of walk(SRC)) {
+    const rel = f.slice(SRC.length);
+    if (OWN.has(rel)) continue;
+    const text = readFileSync(f, "utf8");
+    for (const m of text.matchAll(/recorderHTML\(/g)) {
+      const head = text.slice(m.index, m.index + 260);
+      if (/^recorderHTML\(\s*(?:key|k)\b/.test(head) || /\{/.test(head)) {
+        calls += 1;
+        if (!/recording\s*:\s*(?:rec\.)?isRecording\(\s*[^)\s]/.test(head)) bad.push(rel);
+      }
+    }
+  }
+  assert.ok(calls >= 20, `scanned only ${calls} recorderHTML calls`);
+  assert.deepEqual([...new Set(bad)], []);
 });

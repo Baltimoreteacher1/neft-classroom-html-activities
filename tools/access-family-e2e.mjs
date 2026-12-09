@@ -313,10 +313,14 @@ try {
     await axe(page, "A activity (Español)");
     // finish: answer then reach the Spanish progress page
     await page.goto(`${origin}${BASE}/family/progress?grades=3-5`);
-    await page.waitForSelector(".fam-prog-grid");
-    ok((await page.text()).includes("Lo que practicamos"), "A: progress page is Spanish");
+    // A device with saved practice shows the summary; a fresh one shows the single start screen. Both are Spanish.
+    await page.waitForSelector("#famProgTitle");
     ok(
-      (await page.text()).includes("no es") || (await page.text()).includes("No es"),
+      (await page.locator("#famProgTitle").innerText()).includes("Lo que practicó"),
+      "A: progress page is Spanish",
+    );
+    ok(
+      /no es un puntaje|no un puntaje/i.test(await page.text()),
       "A: progress says it is not a score (Spanish)",
     );
     // resume
@@ -355,7 +359,7 @@ try {
       ok(true, "B: feedback shown after checking an answer");
     } else ok(false, "B: could not find an answer choice to click");
     await page.goto(`${origin}${BASE}/family/progress?grades=6-8`);
-    await page.waitForSelector(".fam-prog-grid");
+    await page.waitForSelector("#famProgTitle");
     const t = await page.text();
     ok(/What to practice next/.test(t), "B: next recommendation shown");
     ok(
@@ -603,6 +607,8 @@ try {
       );
     });
     await page.go(`${BASE}/family/progress?grades=6-8`);
+    // The detail sections are folded under the plain-words summary.
+    await page.locator("details.fam-prog-more > summary").click();
     const evidencePanel = page.locator('section[aria-labelledby="ppLanguageEvidence"]');
     await page.waitForSelector('section[aria-labelledby="ppLanguageEvidence"] li');
     let report = await evidencePanel.innerText();

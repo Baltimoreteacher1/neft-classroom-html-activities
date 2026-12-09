@@ -1,0 +1,416 @@
+/* Writing helpers (class prefix wsp-) (src/writing-support/): picture, plan boxes, build-a-sentence, helper panels, checklist, connecting
+   words and the finished card. Calm, tucked, never louder than the task. Tokens only; 44px targets; no motion. */
+
+.wsp-scene {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  margin: var(--s-3, 0.75rem) 0;
+  border: 1px solid var(--line, #d7dde4);
+  border-radius: var(--radius-md, 10px);
+  overflow: hidden;
+  background: var(--surface, #fff);
+}
+.wsp-scene svg {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin-inline: auto;
+}
+
+.wsp {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--s-3, 0.75rem);
+  margin-block: var(--s-3, 0.75rem);
+}
+.wsp-h {
+  margin: 0;
+  font-size: 1rem;
+}
+.wsp-lead {
+  margin: 0 0 var(--s-2, 0.5rem);
+}
+.wsp-card {
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface-2, #f3f6f6);
+  padding: 0 var(--s-3, 0.75rem);
+}
+.wsp-card > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wsp-card[open] {
+  padding-bottom: var(--s-3, 0.75rem);
+}
+
+/* plan boxes: numbered, labelled, joined by an arrow */
+.wsp-boxes {
+  display: grid;
+  gap: 1.6rem;
+  margin-bottom: 1.2rem;
+}
+.wsp-box {
+  position: relative;
+  padding: var(--s-2, 0.5rem);
+  border: 2px solid var(--line-strong, #8a97a8);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface, #fff);
+}
+.wsp-box:not(:last-child)::after {
+  content: "↓";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1.55rem;
+  text-align: center;
+  font-size: 1.4rem;
+  line-height: 1.4rem;
+  color: var(--ink, #1d2b3a);
+}
+.wsp-box label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+.wsp-num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--ink, #1d2b3a);
+  color: var(--surface, #fff);
+  font-size: 0.9rem;
+}
+.wsp-hint {
+  margin: 0.15rem 0 0.35rem;
+  font-size: 0.875rem;
+}
+.wsp-box textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  box-sizing: border-box;
+}
+@container (min-width: 640px) {
+  .wsp-boxes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .wsp-box:not(:last-child)::after {
+    content: "→";
+    inset: 50% auto auto 100%;
+    bottom: auto;
+    width: var(--s-3, 0.75rem);
+    transform: translate(-50%, -50%);
+    background: var(--surface-2, #f3f6f6);
+    z-index: 1;
+  }
+}
+
+/* build-a-sentence */
+.wsp-line,
+.wsp-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 var(--s-2, 0.5rem);
+  padding: 0;
+  list-style: none;
+}
+.wsp-line {
+  min-height: 56px;
+  align-items: center;
+  padding: var(--s-2, 0.5rem);
+  border: 2px dashed var(--line-strong, #8a97a8);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface, #fff);
+}
+.wsp-empty {
+  font-size: 0.9375rem;
+}
+.wsp-chip {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.25rem 0.9rem;
+  border: 2px solid var(--line-strong, #8a97a8);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface, #fff);
+  color: var(--ink, #1d2b3a);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wsp-chip.is-placed {
+  border-color: var(--ink, #1d2b3a);
+  background: var(--brand-soft, #e7ecf4);
+}
+.wsp-status {
+  min-height: 1.5rem;
+  margin: 0 0 var(--s-2, 0.5rem);
+}
+
+/* helper buttons and panels */
+.wsp-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.wsp-tools .wsp-tool:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+@container (min-width: 480px) {
+  .wsp-tools {
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  }
+  .wsp-tools .wsp-tool:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+.wsp-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 52px;
+  padding: 0.25rem 0.6rem;
+  border: 2px solid var(--line-strong, #8a97a8);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface, #fff);
+  color: var(--ink, #1d2b3a);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+.wsp-tool[aria-expanded="true"] {
+  border-color: var(--ink, #1d2b3a);
+  background: var(--brand-soft, #e7ecf4);
+}
+.wsp-panel {
+  padding: var(--s-3, 0.75rem);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface-2, #f3f6f6);
+}
+.wsp-panel[hidden] {
+  display: none;
+}
+.wsp-starters,
+.wsp-senses,
+.wsp-words {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wsp-starters .btn,
+.wsp-senses .btn {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: start;
+  height: auto;
+}
+.wsp-word {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 44px;
+  gap: 0.6rem;
+  align-items: start;
+  padding: 0.5rem;
+  border: 1px solid var(--line, #d7dde4);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface, #fff);
+}
+.wsp-word[hidden] {
+  display: none;
+}
+.wsp-word.is-used {
+  border-color: var(--right, #1b6b3a);
+  background: var(--right-soft, #e6f4ea);
+}
+.wsp-emoji {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface-2, #f3f6f6);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.wsp-emoji.is-letter {
+  border: 2px solid var(--line-strong, #8a97a8);
+  background: var(--brand-soft, #e7ecf4);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.wsp-word.is-used .wsp-emoji::after {
+  content: "✓";
+  position: absolute;
+  inset: auto -0.25rem -0.25rem auto;
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: var(--right, #1b6b3a);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.wsp-word-body {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.wsp-word-btn {
+  justify-self: start;
+  min-height: 44px;
+  margin-block: -0.25rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--ink, #1d2b3a);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.wsp-def,
+.wsp-es,
+.wsp-flag {
+  font-size: 0.875rem;
+}
+.wsp-flag {
+  justify-self: start;
+  padding: 0 0.4rem;
+  border: 1px solid var(--line-strong, #8a97a8);
+  border-radius: 999px;
+  font-weight: 700;
+}
+.wsp-star-sm {
+  font-size: 1.25rem;
+}
+.wsp-hear {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.wsp-ladder {
+  margin: 0 0 var(--s-2, 0.5rem);
+  padding-inline-start: 1.25rem;
+}
+.wsp-example blockquote {
+  margin: var(--s-2, 0.5rem) 0;
+  padding: var(--s-2, 0.5rem) var(--s-3, 0.75rem);
+  border-inline-start: 4px solid var(--line-strong, #8a97a8);
+  background: var(--surface, #fff);
+}
+.wsp-example > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* checklist and connecting words */
+.wsp-check .btn,
+.wsp-finished .btn {
+  justify-self: start;
+}
+.wsp-check {
+  display: grid;
+  gap: var(--s-2, 0.5rem);
+  margin-block: var(--s-3, 0.75rem);
+}
+.wsp-checklist {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wsp-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.wsp-tick {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: 0.1rem;
+  border: 2px solid var(--line-strong, #8a97a8);
+  border-radius: 6px;
+  background: var(--surface, #fff);
+}
+.wsp-checklist .is-met .wsp-tick {
+  border-color: var(--right, #1b6b3a);
+  background: var(--right-soft, #e6f4ea);
+  color: var(--right, #1b6b3a);
+}
+.wsp-tick .ico {
+  width: 1rem;
+  height: 1rem;
+}
+.wsp-marked {
+  margin: 0 0 var(--s-2, 0.5rem);
+  padding: var(--s-2, 0.5rem) var(--s-3, 0.75rem);
+  border: 1px solid var(--line, #d7dde4);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface, #fff);
+  white-space: pre-wrap;
+}
+.wsp-conn {
+  padding: 0 0.2em;
+  border-bottom: 3px solid currentcolor;
+  border-radius: 3px;
+  background: var(--brand-soft, #e7ecf4);
+  color: inherit;
+  font-weight: 800;
+}
+
+/* finished card */
+.wsp-finished {
+  display: flex;
+  gap: var(--s-3, 0.75rem);
+  align-items: flex-start;
+  margin-block: var(--s-3, 0.75rem);
+  padding: var(--s-3, 0.75rem);
+  border: 2px solid var(--right, #1b6b3a);
+  border-radius: var(--radius-md, 10px);
+  background: var(--right-soft, #e6f4ea);
+}
+.wsp-finished h3,
+.wsp-finished p {
+  margin: 0 0 0.35rem;
+}
+.wsp-star {
+  font-size: 2.25rem;
+  line-height: 1;
+}
+
+.wsp :focus-visible,
+.wsp-check :focus-visible,
+.wsp-finished :focus-visible {
+  outline: 3px solid var(--focus, #1b4f9c);
+  outline-offset: 2px;
+}
+
+@media print {
+  .wsp,
+  .wsp-check,
+  .wsp-finished {
+    display: none;
+  }
+}

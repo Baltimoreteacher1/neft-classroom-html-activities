@@ -4,6 +4,7 @@ import { esLabel } from './labels-es.mjs';
 import { expeditionWorlds } from './expedition-worlds.mjs';
 import { expeditionWorldsEs } from './expedition-worlds-es.mjs';
 import * as sound from './sound.mjs';
+import { worldRiveEligible, worldViewModel } from './expedition-world-model.mjs';
 
 export function worldArt(theme, repaired, selected = -1) {
   const sky = { ocean:'#113e55', mountain:'#223c4a', factory:'#17324D', citadel:'#293350', observatory:'#192640', city:'#264249' }[theme];
@@ -18,6 +19,43 @@ export function worldArt(theme, repaired, selected = -1) {
   const points = [[132,215],[352,175],[579,215]];
   const sites = points.map(([x,y],i)=>`<g transform="translate(${x} ${y})" class="${repaired.includes(i)?'lab-site-lit':''}"><ellipse cy="28" rx="59" ry="15" fill="#0b1e2c" opacity=".5"/><path d="M-37 21v-52L0-54l37 23v52Z" fill="${repaired.includes(i)?'#659c85':'#526577'}" stroke="${selected===i?'#ffffff':'#a4b7bc'}" stroke-width="${selected===i?4:2}"/><path d="M-37-31 0-54 37-31 0-10Z" fill="${repaired.includes(i)?'#b9e5b0':'#91a7ac'}"/><path d="M0-10v31m-20-40v19m40-19v19" stroke="${repaired.includes(i)?'#fff5b0':'#27394a'}" stroke-width="7"/><circle cy="-76" r="18" fill="${repaired.includes(i)?'#d4f5ac':'#182d40'}" stroke="#b7d5d6"/><text y="-70" text-anchor="middle" fill="${repaired.includes(i)?'#18342b':'#fff'}" font-size="18" font-family="system-ui" font-weight="700">${repaired.includes(i)?'✓':i+1}</text></g>`).join('');
   return `<svg role="img" aria-label="Expedition landscape: ${repaired.length} of 3 locations restored" width="720" height="320" viewBox="0 0 720 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="720" height="320" fill="${sky}"/>${stars}${scenery}<path d="M132 241Q240 277 352 200T579 241" fill="none" stroke="#a3bbc4" stroke-width="4" stroke-dasharray="5 10"/>${sites}</svg>`;
+}
+
+// The Rive world (rive/expedition-world/) draws over the SVG above. The SVG stays: it keeps its accessible name, is made
+// transparent while the canvas draws, and is kept current on every restore. Only one world is ever live, so any re-render
+// (map() and mission() rewrite stage.innerHTML) or a later mount disposes the previous controller first.
+let riveStage = null;
+let liveWorld = null;
+const loadRiveStage = () => (riveStage ||= import('/assets/rive/rive-stage.js').catch(() => null));
+
+export function disposeWorldScene() { liveWorld?.ctl?.dispose(); liveWorld = null; }
+
+export function mountWorldScene(host, lab, theme, repaired, selected = -1) {
+  disposeWorldScene();
+  const values = worldViewModel(theme, repaired, selected);
+  const svg = host?.querySelector('svg');
+  if (!values || !svg || !worldRiveEligible(lab)) return;
+  const live = liveWorld = { host, ctl: null };
+  loadRiveStage().then((m) => {
+    if (!m || liveWorld !== live || !host.isConnected) return;
+    live.ctl = m.mountRiveAsset(host, 'expedition-world', { fallback: svg, values });
+  });
+}
+
+/** Repaint the SVG in place (so the canvas and its controller survive) and hand the same state to Rive. */
+export function refreshWorld(host, lab, theme, repaired, selected, restored = false) {
+  const svg = host.querySelector('svg');
+  const fresh = document.createElement('div');
+  fresh.innerHTML = worldArt(theme, repaired, selected);
+  const next = fresh.firstElementChild;
+  if (!svg || !next) { host.innerHTML = worldArt(theme, repaired, selected); return; }
+  svg.setAttribute('aria-label', next.getAttribute('aria-label'));
+  svg.replaceChildren(...next.childNodes);
+  const ctl = liveWorld?.host === host ? liveWorld.ctl : null;
+  const values = worldViewModel(theme, repaired, selected);
+  if (!ctl || !values) return;
+  for (const [key, value] of Object.entries(values)) ctl.set(key, value);
+  if (restored) ctl.fire('restored');
 }
 
 // The expedition: three destinations, each a different construction the student PLANS, builds and tests.
@@ -123,17 +161,20 @@ export function mountExpedition(stage, lab, progress, save, level, choose, hooks
   }
 
   function map() {
+    disposeWorldScene();
     selected=-1; delete expedition.active; save();
     const won = expedition.repaired.length===3;
     const attempts = Object.values(expedition.tests).reduce((a, n) => a + n, 0);
     const summary = won ? `<p class="lab-summary"><strong>${T('summary')}:</strong> ${expedition.medals.length}/3 ${T('badges')} · ${attempts} test${attempts === 1 ? '' : 's'}</p>` : '';
     stage.innerHTML = `<section class="lab-expedition">${heading()}<div class="lab-expedition-deck"><p class="lab-expedition-status" role="status">${won ? T('complete') : T('choose')} ${expedition.repaired.length}/3 ${T('restoredCount')}.</p>${summary}<div class="lab-expedition-sites">${world.locations.map((name,i)=>`<button type="button" data-site="${i}" ${expedition.repaired.includes(i)?'disabled':''}><span>${expedition.repaired.includes(i)?T('restoredWord'):`${T('destination')} ${i+1}`}</span><strong>${placeName(i)}</strong><small>${expedition.repaired.includes(i)?T('evidenceSaved'):T('planBuildRestore')}</small></button>`).join('')}</div>${won?`<div class="actions"><button type="button" data-replay>${T('replay')}</button>${choose?`<button type="button" class="quiet" data-other>${T('other')}</button>`:''}</div>`:''}${logHtml()}</div></section>`;
+    mountWorldScene(stage.querySelector('.lab-expedition-world'), lab, world.theme, expedition.repaired, selected);
     stage.querySelectorAll('[data-site]').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.site); expedition.active=selected;save();mission();stage.querySelector('[data-return]')?.focus({preventScroll:true});});
     stage.querySelector('[data-other]')?.addEventListener('click',()=>choose?.('match'));
     stage.querySelector('[data-replay]')?.addEventListener('click',()=>{expedition.repaired=[];expedition.medals=[];expedition.hints={};expedition.tests={};expedition.strategy={};expedition.cycle++;progress.rounds=0;progress.checks=0;progress.hints=0;progress.solutions=[];delete progress.puzzleValues;map();});
   }
 
   function mission() {
+    disposeWorldScene();
     const round = selected;
     // Difficulty follows the student: a clean restore (no hint, first test) raises the next puzzle, a struggle lowers it.
     // It rises with the student and stops at the top (it used to wrap round to the easiest). A replay changes the targets, not the level.
@@ -154,6 +195,7 @@ export function mountExpedition(stage, lab, progress, save, level, choose, hooks
       : bi(`Make ${metricEn.toLowerCase()} ${approximate?'approximately':'equal'} ${fmt(challenge.target)}. Only one control is unlocked.`, `Haz que ${metricEs.toLowerCase()} sea ${approximate?'aproximadamente':'igual a'} ${fmt(challenge.target)}. Solo un control está desbloqueado.`);
     const soundOn = sound.enabled();
     stage.innerHTML=`<section class="lab-expedition">${heading()}<div class="lab-expedition-deck" data-level="${puzzleLevel}" data-round="${puzzleRound}"><div class="lab-expedition-bar"><button type="button" class="quiet" data-return>${T('back')}</button><button type="button" class="quiet" data-sound aria-pressed="${soundOn}">${soundOn?T('soundOn'):T('soundOff')}</button></div><div class="round-heading"><h3>${placeName(round)}</h3><p>${expedition.repaired.length}/3 ${T('restoredCount')}</p></div><p class="target">${goal}</p><p class="lab-plan">${T('plan')}</p><p class="goal-gap"></p><div class="puzzle-model"></div><div class="lab-trail" hidden></div><div class="actions"><button type="button" data-check>${T('test')}</button><button type="button" class="quiet" data-hint>${T('guide')}</button></div><p class="game-feedback" role="status"></p><div class="lab-strategy" hidden></div></div></section>`;
+    mountWorldScene(stage.querySelector('.lab-expedition-world'), lab, world.theme, expedition.repaired, selected);
     const saved=progress.puzzleValues, status=stage.querySelector('.game-feedback'),gap=stage.querySelector('.goal-gap');
     const say = (en, es) => { status.innerHTML = bi(en, es); };
     let hintsThisMission=expedition.hints?.[round]||0,completed=false;
@@ -244,7 +286,7 @@ export function mountExpedition(stage, lab, progress, save, level, choose, hooks
       expedition.adapt=Math.max(-1,Math.min(2,(expedition.adapt||0)+(clean?1:attempts>=4||hintsThisMission>=3?-1:0)));
       if(hintsThisMission)expedition.strategy[round]||='guide';
       progress.solutions.push({round,values:[...model.values]});progress.rounds=expedition.repaired.length;delete progress.puzzleValues;delete expedition.active;save();
-      stage.querySelector('.lab-expedition-world').innerHTML=worldArt(world.theme,expedition.repaired,round);
+      refreshWorld(stage.querySelector('.lab-expedition-world'),lab,world.theme,expedition.repaired,round,true);
       sound.play(progress.rounds===3?'stamp':'hit');
       const name=world.locations[round], nameEs=worldEs()?.locations[round]||name;
       const when=attempts>1?` on test ${attempts}`:' on the first test', whenEs=attempts>1?` en la prueba ${attempts}`:' en la primera prueba';

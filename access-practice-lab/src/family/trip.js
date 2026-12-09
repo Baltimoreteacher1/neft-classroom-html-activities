@@ -71,7 +71,7 @@ export async function render(ctx, I) {
   return {
     title: I.LS("trip.title"),
     html: html`${crumbs(I, I.L("trip.title"))}
-      ${journeyHTML(I, "together", band)}
+      ${journeyHTML(I, "together", band, { compact: true })}
       <section class="fam-trip panel ${trip ? `d-${trip.skill.toLowerCase()}` : ""}" aria-labelledby="tripTitle">
         <p class="eyebrow">${trip ? skillIcon(trip.skill) : icon("road")} ${trip ? skillName(I, trip.skill) : I.L("nav.family.trip")}</p>
         <h1 id="tripTitle" tabindex="-1">${I.L("trip.title")}</h1>
