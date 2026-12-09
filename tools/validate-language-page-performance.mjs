@@ -54,6 +54,24 @@ export const modulePreloads = (html) => {
   );
 };
 
+// The import map lists every src module with its content hash (tools/sync-access-shell.mjs), so it grows by one entry per
+// new module however careful the change is. Between 2026-11-25 and 2026-12-09 the single whole-shell number was raised
+// about fifteen times, each time for "N new import-map entries", which taught everyone to raise it. The map is measured
+// on its own now: `shellHtmlGzipKB` is the shell WITHOUT the map (stylesheet links, preloads, inline script, markup), and
+// `importMapGzipBytesPerEntry` holds the cost of one entry, so longer hashes or paths still fail. The entry count and
+// the whole-shell total are printed, not budgeted: growth by module count is visible, and bundling is the way down.
+export function importMap(html) {
+  const m = /<script type="importmap">([\s\S]*?)<\/script>/i.exec(html);
+  if (!m) return { entries: 0, rest: html };
+  let entries = 0;
+  try {
+    entries = Object.keys(JSON.parse(m[1]).imports || {}).length;
+  } catch {
+    entries = 0;
+  }
+  return { entries, rest: html.slice(0, m.index) + html.slice(m.index + m[0].length) };
+}
+
 export function measure(html, readFile) {
   const sheets = blockingStylesheets(html);
   const missing = [];
@@ -63,11 +81,19 @@ export function measure(html, readFile) {
     if (buf) cssBytes += gz(buf);
     else if (!/^https?:/.test(href)) missing.push(href);
   }
+  const map = importMap(html);
+  const totalGz = gz(Buffer.from(html));
+  const restGz = gz(Buffer.from(map.rest));
   return {
     blockingStylesheets: sheets.length,
     modulePreloads: modulePreloads(html),
     blockingCssGzipKB: kb(cssBytes),
-    shellHtmlGzipKB: kb(gz(Buffer.from(html))),
+    shellHtmlGzipKB: kb(restGz),
+    importMapGzipBytesPerEntry: map.entries
+      ? Math.round(((totalGz - restGz) / map.entries) * 10) / 10
+      : 0,
+    importMapEntries: map.entries,
+    totalHtmlGzipKB: kb(totalGz),
     missing,
   };
 }
@@ -101,6 +127,13 @@ export function compare(measured, budget) {
   if (sheets.join() !== "/a.css,/c.css")
     throw new Error(`blockingStylesheets self-test failed: ${sheets}`);
   if (modulePreloads(html) !== 2) throw new Error("modulePreloads self-test failed");
+  const mapped = importMap(
+    `<p>a</p><script type="importmap">{"imports":{"/x.js":"/x.js?v=1","/y.js":"/y.js?v=2"}}</script><p>b</p>`,
+  );
+  if (mapped.entries !== 2 || mapped.rest !== "<p>a</p><p>b</p>")
+    throw new Error("importMap self-test failed");
+  if (importMap("<p>no map</p>").entries !== 0)
+    throw new Error("importMap must allow a shell without a map");
   const m = measure(html, (h) => Buffer.from("a".repeat(5000) + h));
   if (m.blockingStylesheets !== 2 || m.blockingCssGzipKB <= 0)
     throw new Error("measure self-test failed");
@@ -145,5 +178,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `validate-language-page-performance: PASS (${measured.blockingStylesheets} blocking stylesheets, ${measured.modulePreloads} module preloads, ${measured.blockingCssGzipKB} KB gzip CSS, ${measured.shellHtmlGzipKB} KB gzip HTML; budget ${BUDGET})`,
+  `validate-language-page-performance: PASS (${measured.blockingStylesheets} blocking stylesheets, ${measured.modulePreloads} module preloads, ${measured.blockingCssGzipKB} KB gzip CSS, ${measured.shellHtmlGzipKB} KB gzip HTML without the import map, ${measured.importMapEntries} import-map entries at ${measured.importMapGzipBytesPerEntry} B gzip each, ${measured.totalHtmlGzipKB} KB gzip HTML in all; budget ${BUDGET})`,
 );
