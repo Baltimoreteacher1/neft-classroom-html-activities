@@ -1970,3 +1970,674 @@
     border: 1px solid CanvasText;
   }
 }
+
+/* ── Calm mission picker (hub) ─────────────────────────────────────────────────────
+   One featured mission, one row of plain-language choices, a short grid of picture cards. */
+.fl-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--fl-border);
+  border-left-width: 1px;
+  border-radius: 1.4rem;
+  background: #ffffff;
+  box-shadow: var(--fl-shadow);
+}
+.fl-feature-art {
+  min-height: 15rem;
+  background: var(--fl-teal-soft);
+}
+.fl-feature-art .fl-card-art,
+.fl-mcard-art .fl-card-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.fl-feature-copy {
+  display: grid;
+  align-content: center;
+  gap: 0.55rem;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+}
+.fl-feature-copy h2 {
+  margin: 0;
+  color: var(--fl-navy);
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.fl-feature-copy p {
+  margin: 0;
+}
+.fl-feature-verb,
+.fl-mcard-verb {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--fl-teal);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.fl-feature-verb .ico,
+.fl-mcard-verb .ico,
+.fl-verb .ico,
+.fl-also-link .ico {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+}
+.fl-feature-go {
+  justify-self: start;
+  margin-top: 0.4rem;
+  min-height: 52px;
+  padding-inline: 1.4rem;
+  font-size: 1.05rem;
+}
+.fl-early-note {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.85rem 1.1rem;
+  border-radius: 1rem;
+  background: var(--fl-amber-soft);
+  color: var(--fl-navy);
+  font-weight: 600;
+}
+.fl-early-note .ico {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.fl-verb-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+.fl-verb {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--fl-border);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--fl-navy);
+  font: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.fl-verb:hover {
+  border-color: var(--fl-teal);
+}
+.fl-verb.is-on {
+  border-color: var(--fl-navy);
+  background: var(--fl-navy);
+  color: #ffffff;
+}
+.fl-verb-n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding-inline: 0.35rem;
+  border-radius: 999px;
+  background: var(--fl-teal-soft);
+  color: var(--fl-navy);
+  font-size: 0.85rem;
+}
+.fl-verb.is-on .fl-verb-n {
+  background: #F2C15B;
+}
+.fl-lab-filter-note,
+.fl-empty-pick {
+  margin: 0 0 1rem;
+  color: var(--fl-muted);
+}
+.fl-link-btn {
+  min-height: 44px;
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--fl-teal);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.fl-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fl-mcard {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border: 1px solid var(--fl-border);
+  border-radius: 1.15rem;
+  background: #ffffff;
+  box-shadow: var(--fl-shadow);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.fl-mcard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(21, 50, 74, 0.12);
+}
+.fl-mcard:focus-within {
+  outline: 3px solid #be7700;
+  outline-offset: 2px;
+}
+.fl-mcard-art {
+  position: relative;
+  aspect-ratio: 2 / 1;
+  background: var(--fl-teal-soft);
+}
+.fl-mcard-status {
+  position: absolute;
+  inset-block-start: 0.6rem;
+  inset-inline-start: 0.6rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--fl-navy);
+  font-size: 0.85rem;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(21, 50, 74, 0.15);
+}
+.fl-mcard-status.is-done {
+  background: var(--fl-teal);
+  color: #ffffff;
+}
+.fl-mcard-body {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  padding: 0.9rem 1.1rem 1.1rem;
+}
+.fl-mcard-body h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+.fl-mcard-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fl-navy);
+  font: inherit;
+  font-weight: 800;
+  text-align: start;
+  cursor: pointer;
+}
+/* The title button covers the whole card, so the picture and text are one big target. */
+.fl-mcard-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.fl-mcard-open:focus-visible {
+  outline: none;
+}
+.fl-mcard-do {
+  margin: 0;
+  color: var(--fl-ink);
+  font-size: 0.97rem;
+  line-height: 1.45;
+}
+.fl-mcard-lab {
+  margin: 0.15rem 0 0;
+  color: var(--fl-muted);
+  font-size: 0.85rem;
+}
+.fl-mcard.is-done .fl-mcard-art {
+  opacity: 0.75;
+}
+.fl-more-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.25rem;
+}
+.fl-more-row .fl-secondary-btn {
+  min-height: 48px;
+  padding-inline: 1.5rem;
+}
+
+.fl-also {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.fl-also-link {
+  display: inline-flex;
+  flex: 1 1 18rem;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--fl-border);
+  border-radius: 1rem;
+  background: #ffffff;
+  color: var(--fl-ink);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.fl-also-link:hover {
+  border-color: var(--fl-teal);
+}
+.fl-also-link strong {
+  display: block;
+  color: var(--fl-navy);
+}
+.fl-also-link .ico {
+  color: var(--fl-teal);
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.fl-teacher-table-wrap {
+  overflow-x: auto;
+  margin-top: 1rem;
+}
+.fl-teacher-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.fl-teacher-table caption {
+  text-align: start;
+  font-weight: 800;
+  color: var(--fl-navy);
+  padding-bottom: 0.5rem;
+}
+.fl-teacher-table th,
+.fl-teacher-table td {
+  padding: 0.5rem 0.6rem;
+  border-top: 1px solid var(--fl-border);
+  text-align: start;
+  vertical-align: top;
+}
+.fl-teacher-table code {
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .fl-feature {
+    grid-template-columns: 1fr;
+  }
+  .fl-feature-art {
+    min-height: 0;
+    aspect-ratio: 2 / 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-mcard,
+  .fl-mcard:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ── Guided mission flow ───────────────────────────────────────────────────────────── */
+.fl-mission-verb {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: var(--fl-teal-soft);
+  color: var(--fl-navy);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.fl-mission-verb .ico {
+  width: 1.1em;
+  height: 1.1em;
+}
+.fl-mission-goal {
+  margin: 0.5rem 0 0;
+  padding: 0.7rem 1rem;
+  border-radius: 0.85rem;
+  background: var(--fl-amber-soft);
+  color: var(--fl-navy);
+  max-width: 70ch;
+}
+.fl-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 0.25rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.fl-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.8rem 0.35rem 0.4rem;
+  border: 1.5px solid var(--fl-border);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--fl-muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.fl-step-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--fl-paper);
+  color: var(--fl-navy);
+  font-size: 0.85rem;
+}
+.fl-step.is-done {
+  border-color: var(--fl-teal);
+  color: var(--fl-navy);
+}
+.fl-step.is-done .fl-step-dot {
+  background: var(--fl-teal);
+  color: #ffffff;
+}
+.fl-step.is-now {
+  border-color: var(--fl-navy);
+  background: var(--fl-navy);
+  color: #ffffff;
+}
+.fl-step.is-now .fl-step-dot {
+  background: #F2C15B;
+  color: var(--fl-navy);
+}
+
+.fl-goals {
+  margin: 0.25rem 0 0.85rem;
+  padding: 0.85rem 1rem;
+  border: 1.5px dashed var(--fl-border);
+  border-radius: 1rem;
+  background: #fbfdfc;
+}
+.fl-goals-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+  color: var(--fl-navy);
+}
+.fl-goals-count {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--fl-teal-soft);
+  font-weight: 800;
+  font-size: 0.88rem;
+}
+.fl-goals-head .fl-mini-btn {
+  margin-inline-start: auto;
+}
+.fl-goal-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fl-goal {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  line-height: 1.4;
+}
+.fl-goal-box {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.45rem;
+  height: 1.45rem;
+  margin-top: 0.05rem;
+  border: 2px solid #9aaeb5;
+  border-radius: 0.4rem;
+  background: #ffffff;
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.9rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.fl-goal.is-hit .fl-goal-box {
+  border-color: var(--fl-teal);
+  background: var(--fl-teal);
+}
+.fl-goal.is-hit > span:nth-child(2) {
+  color: var(--fl-muted);
+}
+.fl-goal-words {
+  color: var(--fl-muted);
+  font-size: 0.9em;
+}
+.fl-goals-note {
+  margin: 0.55rem 0 0;
+  color: var(--fl-muted);
+  font-size: 0.88rem;
+}
+.fl-quiet-btn {
+  margin-inline-start: auto;
+  border-color: transparent;
+  color: var(--fl-muted);
+}
+
+.fl-fb-head h3 {
+  margin: 0.1rem 0 0;
+  font-size: 1.3rem;
+}
+.fl-fb-meters {
+  display: grid;
+  gap: 0.35rem;
+  min-width: min(100%, 16rem);
+}
+.fl-meter-bar {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 2.8rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--fl-navy);
+}
+.fl-meter-track {
+  display: block;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: #e4ecec;
+  overflow: hidden;
+}
+.fl-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fl-teal);
+}
+.fl-meter-val {
+  text-align: end;
+}
+.fl-fb-effects {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+.fl-fb-effects li {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.75rem;
+  background: var(--fl-teal-soft);
+  color: var(--fl-navy);
+  font-weight: 600;
+}
+.fl-fb-effects .ico {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-top: 0.15rem;
+  color: var(--fl-teal);
+}
+.fl-fb-diff {
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--fl-border);
+  background: #ffffff;
+}
+.fl-fb-diff p {
+  margin: 0.35rem 0 0;
+}
+.fl-fb-diff p > span {
+  display: inline-block;
+  min-width: 4rem;
+  font-weight: 700;
+  color: var(--fl-muted);
+}
+.fl-diff-old {
+  color: var(--fl-muted);
+}
+.fl-fb-diff mark {
+  padding: 0 0.15em;
+  border-radius: 0.2em;
+  background: #fbe3a3;
+  color: inherit;
+}
+.fl-fb-next .fl-mini-btn {
+  min-height: 32px;
+  padding: 0.1rem 0.45rem;
+  vertical-align: middle;
+}
+.fl-fb-next .fl-secondary-btn {
+  margin-top: 0.6rem;
+}
+
+.fl-complete {
+  scroll-margin-block: 6rem;
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 1.4rem 1.6rem;
+  border: 2px solid var(--fl-teal);
+  border-radius: 1.3rem;
+  background: linear-gradient(135deg, #e3f2ee 0%, #fdf4e2 100%);
+}
+.fl-complete:focus {
+  outline: 3px solid #be7700;
+  outline-offset: 3px;
+}
+.fl-complete-stamp {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: var(--fl-navy);
+  color: #F2C15B;
+  animation: fl-stamp 0.5s ease-out;
+}
+.fl-complete-stamp .ico {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+.fl-complete-copy h3 {
+  margin: 0.1rem 0 0.3rem;
+  color: var(--fl-navy);
+  font-size: 1.4rem;
+}
+.fl-complete-copy p {
+  margin: 0;
+}
+.fl-complete .fl-action-row {
+  margin-top: 0.85rem;
+}
+@keyframes fl-stamp {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@media (max-width: 620px) {
+  .fl-complete {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .fl-quiet-btn {
+    margin-inline-start: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-complete-stamp {
+    animation: none;
+  }
+  .fl-goal-box {
+    transition: none;
+  }
+}
+html[data-a11y-motion="reduce"] .fl-complete-stamp {
+  animation: none;
+}
+/* Phones: the missions come first. The lab legend (also a filter) is a desktop extra; the constellation shrinks. */
+@media (max-width: 620px) {
+  .fl-hero .fl-engine-labs {
+    display: none;
+  }
+  .fl-hero .fl-engine {
+    max-width: 12rem;
+    margin-inline: auto;
+  }
+  .fl-hero .fl-hero-art {
+    align-items: center;
+  }
+  .fl-verb-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+  .fl-verb {
+    justify-content: space-between;
+  }
+}
+@media (max-width: 620px) {
+  .fl-steps {
+    gap: 0.3rem;
+  }
+  .fl-step:not(.is-now) .fl-step-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .fl-step:not(.is-now) {
+    padding-inline-end: 0.4rem;
+  }
+}

@@ -15,7 +15,7 @@ export const SYSTEMS = Object.freeze([
   },
   {
     id: "simulations",
-    icon: "science",
+    icon: "tools",
     tone: "navy",
     en: "Language-Powered Simulations",
     es: "Simulaciones con Lenguaje",
