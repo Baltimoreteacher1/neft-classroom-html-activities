@@ -254,7 +254,7 @@ export function inferLessonDomain(lessonId = "", stem = "", feedback = "") {
      equation default and a family stuck on a GCF problem was asked to solve x + 5 = 12. */
   if (
     id === "6-7" ||
-    String(lessonId) === "6-8-part3" ||
+    /^6-8-part[34]$/.test(String(lessonId)) ||
     (unit === 6 &&
       /\bgcf\b|greatest common factor|\blcm\b|least common multiple|common factor|common multiple|prime factor|factor tree|factors of\b/.test(text))
   ) {

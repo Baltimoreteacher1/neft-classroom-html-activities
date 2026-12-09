@@ -81,7 +81,7 @@ const BRIDGE_RE = /^\d+(?:-\d+)*-(?:practice|review)$/;
 // lesson taught over three sections. Kept in step with EXTRA_SESSION_RE in
 // scripts/lib/lesson-scope.mjs — widening one without the other either hides a
 // real page from this gate or makes the gate call a live page a phantom.
-const EXTRA_SESSION_RE = /^\d+(?:-\d+)*(?:-practice)?-part[23]$/;
+const EXTRA_SESSION_RE = /^\d+(?:-\d+)*(?:-practice)?-part[2-9]$/;
 
 /* --- Detectors -------------------------------------------------------------- */
 
