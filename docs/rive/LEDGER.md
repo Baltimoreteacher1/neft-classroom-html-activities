@@ -203,3 +203,16 @@ real-device checks not run; Spanish review of the talk-turns line.
 
 Open: Safari and real-device checks not run; the pre-existing `web-vitals` console error on mission pages is unrelated.
 
+## Future Language 10x: partner archetypes (2026-12-09)
+
+`partner` republished (10,686 bytes, under the 80 KB cap). Two new view-model inputs, both set by the host from data
+it already has: `archetype` (enum, from `archetypeFor(character)` in `character-archetypes.js`: scientist, engineer,
+commander, elder, caretaker, civic, explorer, guide) picks the accessories, and `energy` sets how lively the idle
+breathing and sway are. `mood` still comes only from `evaluateResponse()`; Rive scores nothing. The static fallback is
+`renderArchetypePortraitSVG()`, which draws the same archetype and mood. Mounted only through `mountRiveAsset()` in
+`partner-rive.js`; `?rive=off` and reduced motion keep the SVG portrait. Verified by `validate:rive`,
+`verify:rive-browser` and `tools/verify-fl-award-browser.mjs` (390/1366/1440, calm mode, `?rive=off`).
+
+`fl-engine` republished (9,634 bytes) the same day: its six lab colours move onto the site palette (Bright Teal,
+Soft Sky, Warm Sun, Terracotta, Botanical Green, light Warm Sun) to match `ENGINE_LABS` in `engine-progress.js`. The
+old council pink `#f08cbb` sat inside the banned violet/magenta hue range. Mood and values are unchanged.

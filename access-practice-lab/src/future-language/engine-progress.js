@@ -15,12 +15,12 @@ import { SYSTEM_IDS } from "./schema.js";
 // and go clockwise around an ellipse centred in a 460 x 280 frame.
 export const ENGINE_FRAME = Object.freeze({ width: 460, height: 280, cx: 230, cy: 140, rx: 168, ry: 100 });
 export const ENGINE_LABS = Object.freeze([
-  { id: "worlds", color: "#2bc4ae", angle: -90 },
-  { id: "simulations", color: "#5ab0f0", angle: -30 },
-  { id: "encounters", color: "#f5be4b", angle: 30 },
-  { id: "voice", color: "#f2805e", angle: 90 },
-  { id: "director", color: "#8ed46f", angle: 150 },
-  { id: "council", color: "#f08cbb", angle: 210 },
+  { id: "worlds", color: "#1fa6a2", angle: -90 },
+  { id: "simulations", color: "#e3f2ee", angle: -30 },
+  { id: "encounters", color: "#f0b443", angle: 30 },
+  { id: "voice", color: "#c85a38", angle: 90 },
+  { id: "director", color: "#2fa36c", angle: 150 },
+  { id: "council", color: "#fde18c", angle: 210 },
 ]);
 
 /** Centre of a lab star in the 460 x 280 frame. */
