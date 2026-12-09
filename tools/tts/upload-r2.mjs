@@ -82,7 +82,15 @@ async function putChunk(entries, type, concurrency) {
 }
 
 async function main() {
-  const manifest = JSON.parse(readFileSync(join(ROOT, "tools/tts/tts-manifest.json"), "utf8"));
+  // The site manifest plus the WIDA Practice Tests manifest (tools/tts/wida-tts-manifest.mjs).
+  const manifest = { clips: [], dialogues: [] };
+  for (const rel of ["tools/tts/tts-manifest.json", "tools/tts/wida-tts-manifest.json"]) {
+    const path = join(ROOT, rel);
+    if (!existsSync(path)) continue;
+    const m = JSON.parse(readFileSync(path, "utf8"));
+    manifest.clips.push(...(m.clips || []));
+    manifest.dialogues.push(...(m.dialogues || []));
+  }
   const done = new Set(
     existsSync(DONE) ? readFileSync(DONE, "utf8").split("\n").filter(Boolean) : [],
   );

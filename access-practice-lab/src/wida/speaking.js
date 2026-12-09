@@ -8,6 +8,7 @@
 import { BASE, html, icon } from "../util.js";
 import { canRecord, start as startRec, stop as stopRec, takesFor } from "../recorder.js";
 import { speakingTasks } from "./engine.js";
+import { SPEAKING_CAST } from "./voices.js";
 import {
   S,
   T,
@@ -141,7 +142,7 @@ function heardScreen(filled) {
 function introScreen(n) {
   const { folder } = tasks()[n];
   const key = `${folder.id}:intro`;
-  S.current = { key, audioLines: folder.intro };
+  S.current = { key, audioLines: folder.intro, fixed: SPEAKING_CAST };
   showScreen(
     html`<section class="wt-speak">
       <p class="wt-folder-name">${folder.theme}</p>
@@ -162,6 +163,7 @@ function modelScreen(n) {
   S.current = {
     key,
     audioLines: [`Teacher: ${task.modelQuestion}`, `Student: ${task.modelResponse}`],
+    fixed: SPEAKING_CAST,
   };
   showScreen(
     html`<section class="wt-speak">
@@ -202,7 +204,7 @@ function taskScreen(n) {
   d.recorded ||= {};
   const key = `${task.id}:prompt`;
   const done = d.recorded[task.id] != null;
-  S.current = { key, audioLines: [`Teacher: ${task.prompt}`] };
+  S.current = { key, audioLines: [`Teacher: ${task.prompt}`], fixed: SPEAKING_CAST };
   showScreen(
     html`<section class="wt-speak is-turn">
       <p class="wt-folder-name">${folder.theme} · ${T("Your turn", "Tu turno")}</p>

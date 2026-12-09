@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "eae52de7134a";
+const BUILD_HASH = "76a21916229a";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=55837",
   "/access-practice-lab/home.css?v=4414b",
@@ -1995,14 +1995,15 @@ const PRECACHE_MORE = [
   "/access-practice-lab/src/whisper/transcription-panel.js?v=10b86",
   "/access-practice-lab/src/whisper/transformers-adapter.js?v=62bd6",
   "/access-practice-lab/src/whisper/whisper-worker.js?v=18304",
-  "/access-practice-lab/src/wida/audio.js?v=efca7",
+  "/access-practice-lab/src/wida/audio.js?v=da39d",
   "/access-practice-lab/src/wida/engine.js?v=24d2a",
-  "/access-practice-lab/src/wida/kinder.js?v=a71a0",
-  "/access-practice-lab/src/wida/player.js?v=db270",
+  "/access-practice-lab/src/wida/kinder.js?v=8dff7",
+  "/access-practice-lab/src/wida/player.js?v=e4432",
   "/access-practice-lab/src/wida/report.js?v=81c0b",
-  "/access-practice-lab/src/wida/speaking.js?v=c2f3d",
+  "/access-practice-lab/src/wida/speaking.js?v=d569b",
   "/access-practice-lab/src/wida/store.js?v=b59ac",
   "/access-practice-lab/src/wida/tools.js?v=2ca0c",
+  "/access-practice-lab/src/wida/voices.js?v=14c3c",
   "/access-practice-lab/src/wida/writing.js?v=bff6e",
   "/access-practice-lab/src/word-goal.js?v=ad23f",
   "/access-practice-lab/src/word-sprint.js?v=042a8",
@@ -3071,6 +3072,8 @@ const PRECACHE_MORE = [
   "/access-practice-lab/pictures/wida/1-r-park-map.svg",
   "/access-practice-lab/pictures/wida/1-r-pet-graph.svg",
   "/access-practice-lab/pictures/wida/1-r-town-map.svg",
+  "/access-practice-lab/pictures/wida/1-rv-bean-test.svg",
+  "/access-practice-lab/pictures/wida/1-rv-garden-dry.svg",
   "/access-practice-lab/pictures/wida/1-school-map.svg",
   "/access-practice-lab/pictures/wida/1-seed-steps.svg",
   "/access-practice-lab/pictures/wida/1-sw-bean-test.svg",
@@ -3086,6 +3089,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/pictures/wida/23-r-muffin-tray.svg",
   "/access-practice-lab/pictures/wida/23-r-ruler.svg",
   "/access-practice-lab/pictures/wida/23-r-street-then-now.svg",
+  "/access-practice-lab/pictures/wida/23-rv-street-then-now.svg",
   "/access-practice-lab/pictures/wida/23-sw-seed-cups.svg",
   "/access-practice-lab/pictures/wida/23-sw-show-setup.svg",
   "/access-practice-lab/pictures/wida/23-sw-storm-town.svg",
@@ -3099,6 +3103,7 @@ const PRECACHE_MORE = [
   "/access-practice-lab/pictures/wida/45-r-council-steps.svg",
   "/access-practice-lab/pictures/wida/45-r-magnets.svg",
   "/access-practice-lab/pictures/wida/45-r-quilt.svg",
+  "/access-practice-lab/pictures/wida/45-rv-trowel.svg",
   "/access-practice-lab/pictures/wida/45-science-center.svg",
   "/access-practice-lab/pictures/wida/45-stream-table.svg",
   "/access-practice-lab/pictures/wida/68-plant-cell.svg",

@@ -86,6 +86,8 @@ export async function play(key, lines, onDone) {
   let finished = false;
   if (canSpeak()) {
     finished = await playLines(lines, {
+      context: S.current?.context,
+      fixed: S.current?.fixed,
       rate: S.settings.rate,
       onLine: (i, n) => {
         if (bar) bar.style.width = `${Math.round(((i + 0.5) / n) * 100)}%`;
@@ -329,7 +331,8 @@ function itemScreen(item, { folder = null, practice = false, index = 0 } = {}) {
       progress: practice ? [0, 1] : [routedDone(d.answers), TOTAL[S.domain]],
     },
   );
-  S.current = { item, practice, key, audioLines, needsAudio };
+  const context = folder ? [...(folder.script || []), ...folder.items.flatMap((x) => x.audio || [])] : audioLines;
+  S.current = { item, practice, key, audioLines, needsAudio, context };
 }
 
 function practiceFeedback(item, chosen) {
@@ -356,7 +359,7 @@ function folderIntro(folder) {
       progress: [routedDone(domainRec().answers), TOTAL[S.domain]],
     },
   );
-  S.current = { folder, key, audioLines: folder.script };
+  S.current = { folder, key, audioLines: folder.script, context: [...folder.script, ...folder.items.flatMap((x) => x.audio || [])] };
 }
 
 /** Lock the current answer and move along the route. */

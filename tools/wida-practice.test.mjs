@@ -200,3 +200,30 @@ for (const cluster of ["1", "2-3", "4-5", "6-8"]) {
   }
 }
 console.log(`wida-practice engine: ok (${shipped} shipped domain(s) routed)`);
+
+// Voice casting: one steady voice per speaker, child voices for students, distinct voices in a script.
+const { castLines, SPEAKING_CAST } = await import("../access-practice-lab/src/wida/voices.js");
+const cast = castLines([
+  "Teacher: Sit down.",
+  "Girl: Okay.",
+  "Boy: Me too.",
+  "Mr. Lee: Hello.",
+  "Girl: Bye.",
+]);
+assert.equal(cast[1].voice, "Ivy");
+assert.equal(cast[2].voice, "Justin");
+assert.equal(cast[1].voice, cast[4].voice, "a speaker keeps one voice");
+assert.notEqual(cast[0].voice, cast[3].voice, "two adults get different voices");
+assert.ok(
+  cast.every((l) => l.device.pitch >= 0.85 && l.device.pitch <= 1.12),
+  "no cartoon pitch on the device fallback",
+);
+const sp = castLines(
+  ["Narrator: Welcome.", "Teacher: What do you see?", "Student: I see a park."],
+  { fixed: SPEAKING_CAST },
+);
+assert.deepEqual(
+  sp.map((l) => l.voice),
+  ["Matthew", "Matthew", "Ivy"],
+);
+console.log("wida-practice voices: ok");

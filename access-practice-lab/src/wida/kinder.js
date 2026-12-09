@@ -414,8 +414,14 @@ function printWritingPage() {
     .write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Kindergarten Writing Page</title><style>body{font:18px/1.4 system-ui;margin:24px}section{break-inside:avoid;margin:0 0 24px}h2{font-size:18px}</style></head><body>
     <h1>My Writing</h1><section><h2>Draw yourself.</h2><div style="border:2px solid #333;height:220px"></div></section>
     <section><h2>My name</h2>${lines(1)}</section>
-    ${items.map((it, i) => `<section><h2>${i + 1}.</h2>${img(it.picture)}${lines(1)}</section>`).join("")}
-    <section><h2>Tell more.</h2>${img(f.writing.extended.picture)}<p>${f.writing.extended.starter} ______</p>${lines(5)}</section>
+    ${items
+      .map((it, i) => {
+        const bank = Array.isArray(it.wordBank) && it.wordBank.length ? `<p style="font-size:20px">${it.wordBank.map(esc).join(" &nbsp; · &nbsp; ")}</p>` : "";
+        const starter = it.starter ? `<p style="font-size:22px">${esc(it.starter)} ______</p>` : "";
+        return `<section><h2>${i + 1}.</h2>${img(it.picture)}${bank}${starter}${lines(it.starter || bank ? 2 : 1)}</section>`;
+      })
+      .join("")}
+    <section><h2>Tell more.</h2>${img(f.writing.extended.picture)}<p style="font-size:20px">${(f.writing.extended.wordBank || []).map(esc).join(" &nbsp; · &nbsp; ")}</p><p style="font-size:22px">${esc(f.writing.extended.starter)} ______</p>${lines(5)}</section>
     <script>window.onload=()=>window.print()<\/script></body></html>`);
   w.document.close();
 }
