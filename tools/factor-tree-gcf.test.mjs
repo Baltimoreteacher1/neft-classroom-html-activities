@@ -104,3 +104,72 @@ test("single and LCM modes keep working without regression", async () => {
   assert.match(host.textContent, /LCM\(4, 6\) = 12/);
   lcm.destroy();
 });
+
+test("Stage 3 practice: detectFactorPractice reads GCF, common-factor, word, and prime-factorization stems", async () => {
+  const { detectFactorPractice } = await import(
+    "../assets/family-studio/factor-practice-widget.mjs"
+  );
+  assert.deepEqual(detectFactorPractice("What is the GCF of 14 and 21?"), {
+    kind: "pair",
+    a: 14,
+    b: 21,
+  });
+  assert.deepEqual(
+    detectFactorPractice(
+      "A baker has 42 muffins and 56 cookies. She puts them on identical trays with nothing left over. What is the greatest number of trays?",
+    ),
+    { kind: "pair", a: 42, b: 56 },
+  );
+  assert.deepEqual(
+    detectFactorPractice("28 = 2 × 2 × 7 and 42 = 2 × 3 × 7. What is the GCF of 28 and 42?"),
+    { kind: "pair", a: 28, b: 42 },
+  );
+  assert.deepEqual(detectFactorPractice("What are the common factors of 16 and 40?"), {
+    kind: "pair",
+    a: 16,
+    b: 40,
+  });
+  assert.deepEqual(detectFactorPractice("Which is the prime factorization of 24?"), {
+    kind: "single",
+    n: 24,
+  });
+  assert.equal(detectFactorPractice("What is the LCM of 6 and 8?"), null);
+});
+
+test("Stage 3 practice: Factor Tree and Factor Rainbow start with zero giveaway and work interactively", async () => {
+  const host = setupDom();
+  const { mountFactorPractice } = await import(
+    "../assets/family-studio/factor-practice-widget.mjs"
+  );
+  const w = mountFactorPractice(host, { kind: "pair", a: 14, b: 21 });
+
+  // Factor Tree starts unsplit (no giveaway of 7)
+  assert.match(host.textContent, /Split 14:/);
+  host.querySelector('[data-fp-p="2"][data-fp-q="7"]').click();
+  assert.match(host.textContent, /Split 21:/);
+  host.querySelector('[data-fp-p="3"][data-fp-q="7"]').click();
+  // Match the shared 7 across both trees
+  const pill0 = [...host.querySelectorAll('[data-fp-pill-side="0"]')].find(
+    (b) => b.textContent.trim() === "7",
+  );
+  const pill1 = [...host.querySelectorAll('[data-fp-pill-side="1"]')].find(
+    (b) => b.textContent.trim() === "7",
+  );
+  pill0.click();
+  pill1.click();
+  assert.match(host.querySelector(".fpf-tray").textContent, /7/);
+
+  // Switch to Factor Rainbow tab
+  host.querySelector('[data-fp-tab="rainbow"]').click();
+  assert.match(host.textContent, /Factors of 14/);
+  assert.match(host.textContent, /Factors of 21/);
+  // Non-factor gives gentle remainder feedback before all pairs are found
+  host.querySelector('[data-fp-rb-side="0"][data-fp-rb-k="3"]').click();
+  assert.match(host.querySelector(".fpf-fb").textContent, /does not divide 14 evenly/);
+  // Test factor 2 on 14 -> adds 2 × 7; test 3 on 21 -> adds 3 × 7; shared factors now include 7!
+  host.querySelector('[data-fp-rb-side="0"][data-fp-rb-k="2"]').click();
+  host.querySelector('[data-fp-rb-side="1"][data-fp-rb-k="3"]').click();
+  assert.match(host.querySelector(".fpf-tray").textContent, /17|1.*7/);
+
+  w.destroy();
+});
