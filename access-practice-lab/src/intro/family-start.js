@@ -276,7 +276,11 @@ export async function render(ctx) {
     const set = await quickSet(ctx, band, minutes);
     quick = { set, minutes, band, pick, gradeName: GRADE_PICKS.find((p) => p.id === pick).name };
   }
-  const [{ subjectCardsHTML }] = await Promise.all([import("../subjects/cards.js"), ensureStylesheet("subjects.css")]);
+  const [{ subjectCardsHTML }] = await Promise.all([
+    import("../subjects/cards.js"),
+    ensureStylesheet("subjects.css"),
+    ensureStylesheet("family-hub.css"),
+  ]);
   const school = html`<section class="sub-family" id="fsSchool" aria-labelledby="fsSchoolTitle" tabindex="-1">
     <h2 id="fsSchoolTitle">${I.T("Talk about school at home", "Hablen de la escuela en casa")}</h2>
     <p>
