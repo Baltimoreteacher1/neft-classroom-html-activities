@@ -33,6 +33,19 @@ import { speakAsCharacter, startPartnerRive } from "../future-language/partner-r
 import { engineValues, labProgress } from "../future-language/engine-progress.js";
 import { startEngineRive } from "../future-language/engine-rive.js";
 import { startWetlandRive } from "../future-language/wetland-rive.js";
+import {
+  dropWord,
+  echoHTML,
+  fillFrame,
+  forgeHTML,
+  scanHTML,
+  scanRounds,
+  TIME_LABELS,
+  timeMachineHTML,
+  timelineFrames,
+  voiceBtnHTML,
+} from "../future-language/power-tools.js";
+import { cancelDictation, dictating, toggleDictation } from "../dictation-ui.js";
 
 // Ephemeral in-memory UI state per mounted session (persisted drafts live in localStorage via state.js)
 const ui = {
@@ -63,6 +76,14 @@ const ui = {
   copyStatus: "",
   worldChoice: {}, // missionId -> option/claim id chosen in a world-simulation mission
   simAnimate: {}, // missionId -> true only for the render right after a submitted draft
+  transferBank: {}, // missionId -> true once a transfer word-bank tile was tapped (counts as supported work)
+  inputMode: {}, // missionId -> "tiles" | "write" (Word Tiles is the easy default way in)
+  forgeVals: {}, // missionId -> string[] (one per blank in the tier-1 frame)
+  forgeFocus: {}, // missionId -> index of the blank a tapped word goes into
+  scan: {}, // missionId -> { round, wrong, open }
+  echo: {}, // missionId -> { idx, said, open }
+  timeAt: {}, // missionId -> Time Machine slider position
+  dictBase: "", // draft text that was there when dictation started
 };
 
 // The site's calm-motion setting (lp/assets/a11y-profile.js) or the OS setting: worlds change state without moving.
@@ -298,8 +319,8 @@ function exploreViewHTML(I, band, state) {
       </div>
       <p class="fl-privacy-note">
         ${I.T(
-          "Local-first privacy: All drafts, voice recordings, and Language Passport entries stay strictly in this browser. Nothing is uploaded, no accounts are required, and Future Language Lab never claims to generate an official WIDA ACCESS score.",
-          "Privacidad local: Todos los borradores, grabaciones y el Pasaporte se quedan en este navegador. No se sube nada ni se requieren cuentas.",
+          "Local-first privacy: All drafts, voice recordings, and Language Passport entries stay strictly in this browser. The lab uploads nothing and needs no accounts. If a student presses Say it, the browser itself turns speech into words, on the device when it can and otherwise with the browser maker's speech service. Typing and word tiles never use it. Future Language Lab never claims to generate an official WIDA ACCESS score.",
+          "Privacidad local: Todos los borradores, grabaciones y el Pasaporte se quedan en este navegador. El laboratorio no sube nada ni requiere cuentas. Si un estudiante presiona Dilo, el propio navegador convierte la voz en palabras, en el dispositivo si puede y, si no, con el servicio de voz de su fabricante. Escribir y las fichas nunca lo usan.",
         )}
       </p>
     </details>
@@ -592,12 +613,16 @@ function goalChecklistHTML(I, mission, text) {
     ...mission.rubric.contentConcepts.map((c) => (c.concernPrompt || c.hint).en),
     ...mission.rubric.languageFeatures.map((f) => f.modelCue.en),
   ].join(" ");
-  return html`<div class="fl-goals" data-fl-goals>
+  const next = nextGoal(I, mission, g);
+  return html`<div class="fl-goals" data-fl-goals style="--fl-sig:${Math.round((met / total) * 100)}%">
     <div class="fl-goals-head">
-      <strong>${I.T("Your words should:", "Tus palabras deben:")}</strong>
+      <span class="fl-goals-ring" aria-hidden="true"></span>
       <span class="fl-goals-count" data-fl-goals-count>${I.T(`${met} of ${total}`, `${met} de ${total}`)}</span>
-      <button type="button" class="fl-mini-btn" data-fl-speak="${speakList}">${icon("volume")} ${I.T("Listen", "Escuchar")}</button>
+      <p class="fl-goal-next" data-fl-goal-next aria-live="polite">${next}</p>
+      <button type="button" class="fl-mini-btn" data-fl-speak="${speakList}">${icon("volume")}<span class="visually-hidden">${I.S("Listen to the goals", "Escuchar las metas")}</span></button>
     </div>
+    <details class="fl-goals-all">
+    <summary>${I.T(`See all ${total} goals`, `Ver las ${total} metas`)}</summary>
     <ul class="fl-goal-list">
       ${mission.rubric.contentConcepts.map((c, i) => {
         const hit = g.concepts[i].hit;
@@ -621,8 +646,18 @@ function goalChecklistHTML(I, mission, text) {
         <span class="visually-hidden" data-fl-goal-sr>${g.words >= g.minWords ? I.S("(done)", "(hecho)") : I.S("(not yet)", "(todavía no)")}</span>
       </li>
     </ul>
-    <p class="fl-goals-note">${I.T("The boxes tick as you type. Then press Test my idea to see what your words do.", "Las casillas se marcan mientras escribes. Luego presiona Probar mi idea.")}</p>
+    </details>
   </div>`;
+}
+
+/** One goal at a time: the first thing the words still need, in plain words. */
+function nextGoal(I, mission, g) {
+  const c = mission.rubric.contentConcepts.find((_, i) => !g.concepts[i].hit);
+  if (c) return I.S(`Next: ${goalText((c.concernPrompt || c.hint).en)}`, `Siguiente: ${goalText((c.concernPrompt || c.hint).es)}`);
+  const f = mission.rubric.languageFeatures.find((_, i) => !g.features[i].hit);
+  if (f) return I.S(`Next: use ${lowerFirst(f.label.en)}`, `Siguiente: usa ${lowerFirst(f.label.es)}`);
+  if (g.words < g.minWords) return I.S(`Next: add a few more words (${g.words} of ${g.minWords})`, `Siguiente: agrega unas palabras más (${g.words} de ${g.minWords})`);
+  return I.S("Ready! Press Test my idea.", "¡Listo! Presiona Probar mi idea.");
 }
 
 /** Updates the checklist in place while typing (no rerender, so the cursor never jumps). */
@@ -646,6 +681,13 @@ function refreshGoals(mission, text, I) {
   const total = g.concepts.length + g.features.length + 1;
   const count = root.querySelector("[data-fl-goals-count]");
   if (count) count.textContent = I.S(`${met} of ${total}`, `${met} de ${total}`);
+  root.style.setProperty("--fl-sig", `${Math.round((met / total) * 100)}%`);
+  const next = root.querySelector("[data-fl-goal-next]");
+  const nextText = nextGoal(I, mission, g);
+  if (next && next.textContent !== nextText) next.textContent = nextText;
+  // Mission words the student has used glow in the word list.
+  const used = new Set(g.usedVocab.map((w) => String(w).toLowerCase()));
+  for (const pill of document.querySelectorAll("[data-fl-vocab]")) pill.classList.toggle("is-used", used.has(String(pill.dataset.flVocab).toLowerCase()));
 }
 
 /** Words in `now` that were not in `before`, marked so a student sees exactly what their revision added. */
@@ -724,6 +766,7 @@ function feedbackPanelHTML(I, evalRes, mission, state) {
           </div>`
         : html`<p class="fl-fb-ready"><strong>${I.T("Strong communication! One last step: use the same skill in a brand-new situation.", "¡Excelente comunicación! Último paso: usa la misma destreza en una situación nueva.")}</strong></p>`
     }
+    ${echoHTML(I, mission, ui.echo[mission.id])}
     ${
       ui.transferResult[mission.id]?.passed
         ? completeCardHTML(I, mission, state)
@@ -732,9 +775,14 @@ function feedbackPanelHTML(I, evalRes, mission, state) {
             <h4>${icon("growth")} ${I.T("New challenge: same skill, new place", "Nuevo reto: misma destreza, otro lugar")}</h4>
             <p>${I.T(mission.transferTask.prompt.en, mission.transferTask.prompt.es)} <button type="button" class="fl-mini-btn" data-fl-speak="${mission.transferTask.prompt.en}">${icon("volume")} ${I.T("Listen", "Escuchar")}</button></p>
             <label class="visually-hidden" for="flTransferInput">${I.S("Your answer to the new challenge", "Tu respuesta al nuevo reto")}</label>
+            <div class="fl-forge-tiles" role="group" aria-label="${I.S("Word bank for the new challenge", "Banco de palabras para el nuevo reto")}">
+              <span class="fl-ws-label">${I.T("Word bank:", "Banco de palabras:")}</span>
+              ${(mission.transferTask.expectedKeywords || []).slice(0, 5).map((w) => html`<button type="button" class="fl-tile" data-fl-transfer-word="${w}">${w}</button>`)}
+            </div>
             <textarea id="flTransferInput" class="fl-textarea" rows="3" data-fl-transfer-input placeholder="${I.S("Use what you just practiced here...", "Usa aquí lo que acabas de practicar...")}">${ui.transferDraft || ""}</textarea>
             <div class="fl-action-row">
               <button type="button" class="fl-primary-btn" data-fl-submit-transfer>${I.T("Finish and save to my Passport", "Terminar y guardar en mi Pasaporte")}</button>
+              ${voiceBtnHTML(I, "fl-transfer")}
             </div>
             ${
               ui.transferResult[mission.id] && !ui.transferResult[mission.id].passed
@@ -762,12 +810,14 @@ function completeCardHTML(I, mission, state) {
   const tr = ui.transferResult[mission.id];
   if (!tr?.passed) return "";
   const next = nextMissionAfter(state, mission);
+  const frames = timelineFrames(state.activeDrafts[mission.id] || {}, ui.transferDraft || "");
   return html`<section class="fl-complete" role="status" aria-labelledby="flDoneTitle">
     <div class="fl-complete-stamp" aria-hidden="true">${icon("medal")}</div>
     <div class="fl-complete-copy">
       <p class="fl-kicker">${I.T("Mission complete", "Misión completa")}</p>
       <h3 id="flDoneTitle">${I.T(`You finished ${mission.title.en}!`, `¡Terminaste ${mission.title.es}!`)}</h3>
       <p>${I.T(tr.feedback.en, tr.feedback.es)}</p>
+      ${timeMachineHTML(I, frames, ui.timeAt[mission.id] ?? frames.length - 1)}
       <div class="fl-action-row">
         ${
           next
@@ -791,17 +841,14 @@ function activeMissionViewHTML(I, mission, state) {
   const recKey = `fl-${mission.id}`;
   const takes = rec.takesFor(recKey);
   const steps = stepState(mission, savedDraft, evalRes);
+  const tilesOK = mission.system !== "director" && (mission.scaffolds?.tier1?.en || "").includes("__");
+  const mode = tilesOK ? inputModeFor(mission, savedDraft, supportTier) : "write";
 
   return html`<article class="fl-mission-shell" aria-labelledby="flMissionTitle">
-    <div class="fl-mission-nav">
-      <button type="button" class="fl-back-btn" data-fl-tab="explore">← ${I.T("All missions", "Todas las misiones")}</button>
-      <span class="fl-mission-verb">${icon(verb.icon)} ${I.T(verb.en, verb.es)}</span>
-    </div>
-
     <header class="fl-mission-header">
       <div class="fl-mission-head-top">
         <div>
-          <p class="fl-kicker">${I.T(sys.en, sys.es)}</p>
+          <p class="fl-kicker">${I.T(sys.en, sys.es)} · <span class="fl-mission-verb-inline">${icon(verb.icon)} ${I.T(verb.en, verb.es)}</span></p>
           <h2 id="flMissionTitle">${I.T(mission.title.en, mission.title.es)}</h2>
         </div>
         <button type="button" class="fl-mini-btn fl-listen-btn" data-fl-speak="${mission.title.en}. ${mission.intro.en}">${icon("volume")} ${I.T("Read aloud", "Escuchar")}</button>
@@ -832,18 +879,37 @@ function activeMissionViewHTML(I, mission, state) {
             <span class="fl-attempt-pill">${I.T(`Try ${(ui.attemptCount[mission.id] || 0) + 1}`, `Intento ${(ui.attemptCount[mission.id] || 0) + 1}`)}</span>
           </div>
           ${goalChecklistHTML(I, mission, savedDraft.draft || "")}
+          ${
+            tilesOK
+              ? html`<div class="fl-mode-switch" role="group" aria-label="${I.S("How do you want to answer?", "¿Cómo quieres responder?")}">
+                  <button type="button" class="fl-mode-btn${mode === "tiles" ? " is-on" : ""}" data-fl-mode="tiles" aria-pressed="${mode === "tiles" ? "true" : "false"}">${icon("words")} ${I.T("Build with word tiles", "Construir con fichas")}</button>
+                  <button type="button" class="fl-mode-btn${mode === "write" ? " is-on" : ""}" data-fl-mode="write" aria-pressed="${mode === "write" ? "true" : "false"}">${icon("writing")} ${I.T("Write my own way", "Escribir a mi manera")}</button>
+                </div>`
+              : ""
+          }
+          ${mode === "tiles" ? forgeHTML(I, mission, forgeValues(mission, savedDraft)) : ""}
+          ${
+            mode === "tiles"
+              ? html`<div class="fl-forge-check">
+                  <p class="fl-forge-preview" data-fl-forge-preview aria-live="polite"><span>${I.T("Your sentence:", "Tu oración:")}</span> ${savedDraft.draft || "…"}</p>
+                  <button type="button" class="fl-mini-btn" data-fl-hear-draft>${icon("volume")} ${I.T("Hear it: does it make sense?", "Escúchala: ¿tiene sentido?")}</button>
+                </div>`
+              : ""
+          }
           <label class="visually-hidden" for="flMainInput">${I.S("Write or revise your response", "Escribe o revisa tu respuesta")}</label>
           <textarea
             id="flMainInput"
             class="fl-textarea"
             rows="4"
             data-fl-draft
-            placeholder="${I.S("Type your idea here, or tap words from the Language Workspace...", "Escribe tu idea aquí o toca palabras del Espacio de Lenguaje...")}"
+            ${mode === "tiles" ? "hidden" : ""}
+            placeholder="${I.S("Type your idea here, or press Say it and talk...", "Escribe tu idea aquí o presiona Dilo y habla...")}"
           >${savedDraft.draft || ""}</textarea>
           <div class="fl-action-row">
-            <button type="button" class="fl-primary-btn" data-fl-evaluate>
-              ${evalRes ? I.T("Test my new version", "Probar mi nueva versión") : I.T("Test my idea", "Probar mi idea")}
+            <button type="button" class="fl-primary-btn fl-test-btn" data-fl-evaluate>
+              ${icon("sparkle")} ${evalRes ? I.T("Test my new version", "Probar mi nueva versión") : I.T("Test my idea", "Probar mi idea")}
             </button>
+            ${voiceBtnHTML(I, "fl-draft")}
             <button type="button" class="fl-secondary-btn" data-fl-hear-draft>${icon("volume")} ${I.T("Hear my words", "Oír mis palabras")}</button>
             <button type="button" class="fl-secondary-btn fl-quiet-btn" data-fl-clear-draft>${I.T("Start over", "Empezar de nuevo")}</button>
           </div>
@@ -852,8 +918,11 @@ function activeMissionViewHTML(I, mission, state) {
         ${feedbackPanelHTML(I, evalRes, mission, state)}
       </div>
 
+      <div class="fl-side">
+      ${scanHTML(I, mission, ui.scan[mission.id])}
       ${workspaceHTML(mission, {
         I,
+        usedVocab: liveGoals(mission, savedDraft.draft || "").usedVocab,
         supportTier,
         activeVocab: ui.activeVocab,
         brainstorm: savedDraft.brainstorm || "",
@@ -862,8 +931,22 @@ function activeMissionViewHTML(I, mission, state) {
         takes,
         modality,
       })}
+      </div>
     </div>
   </article>`;
+}
+
+/** Word Tiles is the easy default way in, until the student writes freely or works at the independent level. */
+function inputModeFor(mission, savedDraft, supportTier) {
+  if (ui.inputMode[mission.id]) return ui.inputMode[mission.id];
+  if (savedDraft.inputMode) return savedDraft.inputMode;
+  if (supportTier === 3) return "write";
+  return savedDraft.draft && !savedDraft.forge ? "write" : "tiles";
+}
+
+function forgeValues(mission, savedDraft) {
+  if (!ui.forgeVals[mission.id]) ui.forgeVals[mission.id] = Array.isArray(savedDraft?.forge) ? [...savedDraft.forge] : [];
+  return ui.forgeVals[mission.id];
 }
 
 function passportViewHTML(I, band, state) {
@@ -1050,9 +1133,99 @@ export async function render(ctx) {
   };
 }
 
+/** Word Tiles changed: rebuild the sentence, keep it as the draft, and update the page in place (no rerender). */
+function syncForge(mission, I) {
+  const vals = ui.forgeVals[mission.id] || [];
+  const frame = mission.scaffolds.tier1.en;
+  const sentence = fillFrame(frame, vals);
+  const ta = document.querySelector("[data-fl-draft]");
+  if (ta) ta.value = sentence;
+  const preview = document.querySelector("[data-fl-forge-preview]");
+  if (preview) preview.lastChild.textContent = ` ${sentence || "…"}`;
+  const total = (frame.match(/_{2,}/g) || []).length;
+  const filled = vals.filter((v) => String(v || "").trim()).length;
+  const count = document.querySelector("[data-fl-forge-count]");
+  if (count) count.textContent = I.S(`${filled} of ${total} filled`, `${filled} de ${total} completos`);
+  for (const inp of document.querySelectorAll("[data-fl-forge-blank]")) {
+    const v = vals[Number(inp.dataset.flForgeBlank)] || "";
+    if (inp.value !== v) inp.value = v;
+    inp.size = Math.max(6, v.length + 2);
+    inp.classList.toggle("is-filled", Boolean(v.trim()));
+  }
+  saveFutureState(saveDraft(loadFutureState(), mission.id, { draft: sentence, forge: [...vals], inputMode: "tiles" }));
+  refreshGoals(mission, sentence, I);
+}
+
+/** Speech arrives: show it in the box it belongs to, live, and keep it editable. */
+async function runVoice(id, mission, ctx, I) {
+  const target = id === "fl-transfer" ? "[data-fl-transfer-input]" : id === "fl-draft" ? "[data-fl-draft]" : null;
+  if (id === "fl-draft" && (ui.inputMode[mission.id] || "") !== "write") {
+    ui.inputMode[mission.id] = "write";
+    ctx.rerender();
+  }
+  const box = target ? document.querySelector(target) : null;
+  ui.dictBase = box ? box.value.trim() : "";
+  await toggleDictation(id, {
+    I,
+    onText: (text) => {
+      if (id === "fl-echo") {
+        // One sentence, then stop on a short pause so the student does not have to find a stop button.
+        clearTimeout(ui.echoTimer);
+        if (text) ui.echoTimer = setTimeout(() => dictating(id) && runVoice(id, mission, ctx, I), 1400);
+        return;
+      }
+      const el = document.querySelector(target);
+      if (!el) return;
+      el.value = `${ui.dictBase}${ui.dictBase && text ? " " : ""}${text}`;
+      if (id === "fl-draft") refreshGoals(mission, el.value, I);
+    },
+    onDone: (text) => {
+      if (id === "fl-echo") {
+        ui.echo[mission.id] = { ...(ui.echo[mission.id] || {}), said: text, open: true };
+      } else if (id === "fl-draft") {
+        const el = document.querySelector(target);
+        const draft = el ? el.value : `${ui.dictBase} ${text}`.trim();
+        if (text) ui.modality[mission.id] = "spoken";
+        saveFutureState(saveDraft(loadFutureState(), mission.id, { draft, inputMode: "write" }));
+      } else {
+        const el = document.querySelector(target);
+        ui.transferDraft = el ? el.value : ui.transferDraft;
+      }
+      ctx.rerender();
+    },
+  });
+  ctx.rerender();
+}
+
 export function onInput(e, ctx) {
   const mission = ui.activeMissionId ? missionById(ui.activeMissionId) : null;
   if (!mission) return;
+
+  const blank = e.target.closest?.("[data-fl-forge-blank]");
+  if (blank) {
+    const idx = Number(blank.dataset.flForgeBlank);
+    const vals = forgeValues(mission, loadFutureState().activeDrafts[mission.id]);
+    vals[idx] = blank.value;
+    ui.forgeFocus[mission.id] = idx;
+    syncForge(mission, i18nFor(ctx));
+    return;
+  }
+
+  const timeSlider = e.target.closest?.("[data-fl-time]");
+  if (timeSlider) {
+    const at = Number(timeSlider.value);
+    ui.timeAt[mission.id] = at;
+    const frames = timelineFrames(loadFutureState().activeDrafts[mission.id] || {}, ui.transferDraft || "");
+    const f = frames[at];
+    const I = i18nFor(ctx);
+    if (f) {
+      const text = document.querySelector("[data-fl-time-text]");
+      if (text) text.textContent = `“${f.text}”`;
+      timeSlider.setAttribute("aria-valuetext", I.S(...TIME_LABELS[f.id]));
+      document.querySelectorAll(".fl-tm-ticks li").forEach((li, n) => li.classList.toggle("is-on", n === at));
+    }
+    return;
+  }
 
   const slider = e.target.closest?.("[data-fl-slider]");
   if (slider) {
@@ -1212,6 +1385,88 @@ export async function onClick(e, ctx) {
   const mission = ui.activeMissionId ? missionById(ui.activeMissionId) : null;
   if (!mission) return false;
 
+  const blankClick = e.target.closest?.("[data-fl-forge-blank]");
+  if (blankClick) {
+    ui.forgeFocus[mission.id] = Number(blankClick.dataset.flForgeBlank);
+    return true;
+  }
+
+  const modeBtn = e.target.closest?.("[data-fl-mode]");
+  if (modeBtn) {
+    const mode = modeBtn.dataset.flMode === "write" ? "write" : "tiles";
+    ui.inputMode[mission.id] = mode;
+    saveFutureState(saveDraft(loadFutureState(), mission.id, { inputMode: mode }));
+    ctx.rerender();
+    (mode === "write" ? document.querySelector("[data-fl-draft]") : document.querySelector("[data-fl-forge-blank]"))?.focus();
+    return true;
+  }
+
+  const tile = e.target.closest?.("[data-fl-tile]");
+  if (tile) {
+    const vals = forgeValues(mission, loadFutureState().activeDrafts[mission.id]);
+    const blanks = [...document.querySelectorAll("[data-fl-forge-blank]")];
+    if (!blanks.length) return true;
+    let at = ui.forgeFocus[mission.id];
+    if (!(at >= 0 && at < blanks.length)) at = blanks.findIndex((_, i) => !String(vals[i] || "").trim());
+    if (at < 0) at = blanks.length - 1;
+    const wasEmpty = !String(vals[at] || "").trim();
+    vals[at] = dropWord(vals[at], tile.dataset.flTile);
+    // Fill-and-move-on: after filling an empty blank, the next tapped word goes into the next empty blank.
+    const nextEmpty = blanks.findIndex((_, i) => i > at && !String(vals[i] || "").trim());
+    ui.forgeFocus[mission.id] = wasEmpty && nextEmpty >= 0 ? nextEmpty : at;
+    syncForge(mission, I);
+    announce(I.S(`Added “${tile.dataset.flTile}” to blank ${at + 1}.`, `Se agregó “${tile.dataset.flTile}” al espacio ${at + 1}.`));
+    return true;
+  }
+
+  const voiceBtn = e.target.closest?.("[data-fl-voice]");
+  if (voiceBtn) {
+    await runVoice(voiceBtn.dataset.flVoice, mission, ctx, I);
+    return true;
+  }
+
+  const scanPick = e.target.closest?.("[data-fl-scan-pick]");
+  if (scanPick) {
+    const sc = ui.scan[mission.id] || { round: 0 };
+    const r = scanRounds(mission)[sc.round || 0];
+    if (r && scanPick.dataset.flScanPick === r.word) {
+      ui.scan[mission.id] = { round: (sc.round || 0) + 1, wrong: "", open: true };
+      announce(I.S(`Yes! ${r.word}.`, `¡Sí! ${r.word}.`));
+    } else {
+      ui.scan[mission.id] = { ...sc, wrong: scanPick.dataset.flScanPick, open: true };
+    }
+    ctx.rerender();
+    document.querySelector(".fl-scan-choice, [data-fl-scan-restart]")?.focus();
+    return true;
+  }
+
+  if (e.target.closest?.("[data-fl-scan-restart]")) {
+    ui.scan[mission.id] = { round: 0, wrong: "", open: true };
+    ctx.rerender();
+    document.querySelector(".fl-scan-choice")?.focus();
+    return true;
+  }
+
+  if (e.target.closest?.("[data-fl-echo-next]")) {
+    const ec = ui.echo[mission.id] || {};
+    ui.echo[mission.id] = { idx: (ec.idx || 0) + 1, said: "", open: true };
+    ctx.rerender();
+    return true;
+  }
+
+  const transferWord = e.target.closest?.("[data-fl-transfer-word]");
+  if (transferWord) {
+    const ta = document.querySelector("[data-fl-transfer-input]");
+    if (ta) {
+      const sep = ta.value && !ta.value.endsWith(" ") ? " " : "";
+      ta.value = `${ta.value}${sep}${transferWord.dataset.flTransferWord} `;
+      ui.transferDraft = ta.value;
+      ui.transferBank[mission.id] = true;
+      ta.focus();
+    }
+    return true;
+  }
+
   const clueBtn = e.target.closest?.("[data-fl-clue]");
   if (clueBtn) {
     const id = clueBtn.dataset.flClue;
@@ -1364,7 +1619,10 @@ export async function onClick(e, ctx) {
     delete ui.lastDraft[mission.id];
     delete ui.transferResult[mission.id];
     const state = loadFutureState();
-    saveFutureState(saveDraft(state, mission.id, { draft: "" }));
+    saveFutureState(saveDraft(state, mission.id, { draft: "", forge: [] }));
+    ui.forgeVals[mission.id] = [];
+    ui.forgeFocus[mission.id] = 0;
+    delete ui.transferBank[mission.id];
     delete ui.lastEval[mission.id];
     delete ui.prevEval[mission.id];
     ui.attemptCount[mission.id] = 0;
@@ -1395,7 +1653,10 @@ export async function onClick(e, ctx) {
       initialDraft: existing.initialDraft || text,
       revisedDraft: attempt >= 2 ? text : existing.revisedDraft || "",
     });
-    const supportTier = ui.supportTierOverride[mission.id] || existing.supportTier || recommendedSupportTier(state, mission.gradeBand, mission.keyLanguageUse);
+    // A sentence built from Word Tiles is the full tier-1 frame, so it counts as the most supported work and
+    // never nudges the student toward the no-frame level.
+    const builtFromTiles = Boolean(document.querySelector("[data-fl-forge]"));
+    const supportTier = builtFromTiles ? 1 : ui.supportTierOverride[mission.id] || existing.supportTier || recommendedSupportTier(state, mission.gradeBand, mission.keyLanguageUse);
     state = recordEvidence(state, {
       missionId: mission.id,
       titleEn: mission.title.en,
@@ -1430,7 +1691,7 @@ export async function onClick(e, ctx) {
       let state = loadFutureState();
       const existing = state.activeDrafts[mission.id] || {};
       const last = ui.lastEval[mission.id] || { contentScore: 80, languageScore: 75 };
-      const supportTier = ui.supportTierOverride[mission.id] || existing.supportTier || recommendedSupportTier(state, mission.gradeBand, mission.keyLanguageUse);
+      const supportTier = ui.transferBank[mission.id] ? 1 : ui.supportTierOverride[mission.id] || existing.supportTier || recommendedSupportTier(state, mission.gradeBand, mission.keyLanguageUse);
       state = recordEvidence(state, {
         missionId: mission.id,
         titleEn: mission.title.en,
@@ -1464,6 +1725,7 @@ export async function onClick(e, ctx) {
 }
 
 export function unmount() {
+  cancelDictation();
   stopSpeech();
   void rec.stop();
 }

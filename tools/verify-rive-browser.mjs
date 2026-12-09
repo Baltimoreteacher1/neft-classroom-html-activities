@@ -275,6 +275,10 @@ async function main() {
       await page.goto(
         `${base}/access-practice-lab/future-language/worlds/w35-neighborhood-garden?rive=preview&band=3-5`,
       );
+      await page.waitForSelector("[data-fl-evaluate]", { timeout: 15000 });
+      // Word Tiles is the default way in; this check writes a free explanation, as a student does after "Write my own way".
+      if (await page.locator('[data-fl-mode="write"]').count())
+        await page.click('[data-fl-mode="write"]');
       await page.waitForSelector("[data-fl-draft]", { timeout: 15000 });
       await page.locator("[data-fl-char]").first().scrollIntoViewIfNeeded();
       await page

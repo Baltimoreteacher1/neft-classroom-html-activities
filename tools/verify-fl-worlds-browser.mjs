@@ -83,6 +83,15 @@ async function axeScan(page, include, label) {
 
 /** Type into the draft and press Test with the keyboard only. */
 async function submit(page, text) {
+  // Word Tiles is the default way in; a free explanation starts from "Write my own way" (keyboard, like the rest).
+  if (
+    !(await page.locator("[data-fl-draft]").isVisible()) &&
+    (await page.locator('[data-fl-mode="write"]').count())
+  ) {
+    await page.focus('[data-fl-mode="write"]');
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("[data-fl-draft]", { state: "visible", timeout: 5000 });
+  }
   await page.focus("[data-fl-draft]");
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.press("Backspace");
