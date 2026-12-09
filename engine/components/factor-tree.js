@@ -528,9 +528,6 @@ function mountInteractiveGcf(root, { a: initA, b: initB, MAX, clamp, cfg }) {
       matches: [],
       // Currently selected prime leaf awaiting a partner in the other tree
       pendingLeaf: null, // { side: "A"|"B", id: number, value: number } | null
-      // Step 3 multiply check
-      gcfSolved: false,
-      gcfInput: "",
       feedback: "",
       feedbackTone: "info", // "info" | "ok" | "nudge"
     };
@@ -563,7 +560,7 @@ function mountInteractiveGcf(root, { a: initA, b: initB, MAX, clamp, cfg }) {
     const treesDone = isTreeDone(st.treeA) && isTreeDone(st.treeB);
     if (!treesDone) return 1;
     if (remainingPairs().length > 0) return 2;
-    return 3;
+    return 0; // finished
   }
 
   function computeGcf() {
@@ -591,9 +588,7 @@ function mountInteractiveGcf(root, { a: initA, b: initB, MAX, clamp, cfg }) {
     st.feedback = "";
     st.feedbackTone = "info";
     if (isTreeDone(st.treeA) && isTreeDone(st.treeB)) {
-      if (remainingPairs().length === 0) {
-        st.gcfSolved = true;
-      } else {
+      if (remainingPairs().length > 0) {
         st.feedback = tr(
           "Both trees are done! Now tap matching primes in both trees to pair them up.",
           "¡Los dos árboles están listos! Ahora toca los primos iguales en los dos árboles para emparejarlos.",
@@ -609,7 +604,6 @@ function mountInteractiveGcf(root, { a: initA, b: initB, MAX, clamp, cfg }) {
     if (!isTreeDone(st.treeB)) st.treeB = makeCompletedTree(st.b);
     st.selectedNode = null;
     if (remainingPairs().length === 0) {
-      st.gcfSolved = true;
       st.feedback = "";
     } else {
       st.feedback = tr(
@@ -632,10 +626,9 @@ function mountInteractiveGcf(root, { a: initA, b: initB, MAX, clamp, cfg }) {
     st.matches.push(pair);
     st.pendingLeaf = null;
     if (remainingPairs().length === 0) {
-      if (st.matches.length <= 1) st.gcfSolved = true;
       st.feedback = tr(
-        `Matched ${pair.prime}! Every shared prime is paired. Now multiply them to find the GCF.`,
-        `¡Emparejaste el ${pair.prime}! Todos los primos compartidos están listos. Ahora multiplícalos para hallar el MCD.`,
+        `Matched ${pair.prime}! Multiply the shared primes to get the GCF: ${computeGcf()}.`,
+        `¡Emparejaste el ${pair.prime}! Multiplica los primos compartidos para obtener el MCD: ${computeGcf()}.`,
       );
       st.feedbackTone = "ok";
     } else {
@@ -702,10 +695,9 @@ function mountInteractiveGcf(root, { a: initA, b: initB, MAX, clamp, cfg }) {
       st.matches.push(pair);
       st.pendingLeaf = null;
       if (remainingPairs().length === 0) {
-        if (st.matches.length <= 1) st.gcfSolved = true;
         st.feedback = tr(
-          `Nice! You matched all shared primes (${st.matches.map((m) => m.prime).join(", ")}).`,
-          `¡Bien! Emparejaste todos los primos compartidos (${st.matches.map((m) => m.prime).join(", ")}).`,
+          `Nice! Every shared prime is matched, so the GCF is ${computeGcf()}.`,
+          `¡Bien! Todos los primos compartidos están emparejados, así que el MCD es ${computeGcf()}.`,
         );
         st.feedbackTone = "ok";
       } else {
@@ -726,35 +718,6 @@ function mountInteractiveGcf(root, { a: initA, b: initB, MAX, clamp, cfg }) {
     }
   }
 
-  function checkGcfAnswer(raw) {
-    const val = Math.floor(Number(String(raw).trim()));
-    const gcf = computeGcf();
-    st.gcfInput = String(raw).trim();
-    if (val === gcf) {
-      st.gcfSolved = true;
-      st.feedback = tr(
-        `Correct! ${st.matches.map((m) => m.prime).join(" × ")} = ${gcf}.`,
-        `¡Correcto! ${st.matches.map((m) => m.prime).join(" × ")} = ${gcf}.`,
-      );
-      st.feedbackTone = "ok";
-    } else {
-      const primes = st.matches.map((m) => m.prime);
-      const firstTwo =
-        primes.length >= 2 ? `${primes[0]} × ${primes[1]} = ${primes[0] * primes[1]}` : "";
-      st.feedback = firstTwo
-        ? tr(
-            `Not quite. Try one step at a time: ${firstTwo}${primes.length > 2 ? ", then multiply by the rest." : "."}`,
-            `Todavía no. Intenta paso a paso: ${firstTwo}${primes.length > 2 ? " y luego multiplica por el resto." : "."}`,
-          )
-        : tr(
-            "Try multiplying the shared primes again.",
-            "Intenta multiplicar los primos compartidos otra vez.",
-          );
-      st.feedbackTone = "nudge";
-    }
-    render();
-  }
-
   function resetPair(newA, newB) {
     st = createState(clamp(newA), clamp(newB));
     render();
@@ -770,7 +733,7 @@ function mountInteractiveGcf(root, { a: initA, b: initB, MAX, clamp, cfg }) {
         const isMatched = matchedSet.has(nd.id);
         const isPending =
           st.pendingLeaf && st.pendingLeaf.side === side && st.pendingLeaf.id === nd.id;
-        const isLeftover = step === 3 && !isMatched;
+        const isLeftover = step === 0 && !isMatched;
         const cls =
           "ftlab-pill" +
           (isMatched
@@ -796,15 +759,14 @@ function mountInteractiveGcf(root, { a: initA, b: initB, MAX, clamp, cfg }) {
     const { setA, setB } = matchedSets();
     const gcf = computeGcf();
 
-    // 1. Header + 3-Step Guide Strip
+    // 1. Header + 2-Step Guide Strip
     const stepsHtml = [
       { n: 1, en: "Split into primes", es: "Separar en primos" },
       { n: 2, en: "Match shared primes", es: "Emparejar primos" },
-      { n: 3, en: "Multiply = GCF", es: "Multiplicar = MCD" },
     ]
       .map((s) => {
-        const done = step > s.n || (s.n === 3 && st.gcfSolved);
-        const active = step === s.n && !done;
+        const done = step === 0 || step > s.n;
+        const active = step === s.n;
         return (
           `<div class="ftlab-step${active ? " is-active" : ""}${done ? " is-done" : ""}">` +
           `<span class="ftlab-step-num">${done ? "✓" : s.n}</span>` +
@@ -836,15 +798,10 @@ function mountInteractiveGcf(root, { a: initA, b: initB, MAX, clamp, cfg }) {
         `Paso 2: Toca un primo de ${st.a} y el MISMO primo de ${st.b} para emparejarlos.`,
       );
       helperBtn = `<button type="button" class="ftlab-helper" data-act="match-next">👉 ${esc(tr("Match next pair", "Emparejar siguiente"))}</button>`;
-    } else if (!st.gcfSolved) {
-      instruction = tr(
-        "Step 3: Multiply the shared primes together to get the GCF!",
-        "Paso 3: ¡Multiplica los primos compartidos para hallar el MCD!",
-      );
     } else {
       instruction = tr(
-        `Done! The GCF of ${st.a} and ${st.b} is ${gcf}.`,
-        `¡Listo! El MCD de ${st.a} y ${st.b} es ${gcf}.`,
+        `Done! Multiply the shared primes — the GCF of ${st.a} and ${st.b} is ${gcf}.`,
+        `¡Listo! Multiplica los primos compartidos: el MCD de ${st.a} y ${st.b} es ${gcf}.`,
       );
     }
 
@@ -905,64 +862,53 @@ function mountInteractiveGcf(root, { a: initA, b: initB, MAX, clamp, cfg }) {
               : tr("No shared primes → GCF is 1", "No comparten primos → el MCD es 1"),
           )}</span>`;
 
-      let step3Html = "";
-      if (step === 3) {
-        if (!st.gcfSolved && sharedPrimes.length >= 2) {
-          step3Html =
-            `<div class="ftlab-multiply-ask">` +
-            `<label class="ftlab-mul-label" for="ftlab-gcf-ans">${esc(tr("What is", "¿Cuánto es"))} <strong>${sharedPrimes.join(" × ")}</strong>?</label>` +
-            `<div class="ftlab-mul-row">` +
-            `<input id="ftlab-gcf-ans" type="number" inputmode="numeric" class="ftlab-mul-input" value="${esc(st.gcfInput)}" placeholder="?" aria-label="${esc(tr("Enter the GCF", "Escribe el MCD"))}" />` +
-            `<button type="button" class="ftlab-go" data-act="check-gcf">${esc(tr("Check", "Comprobar"))}</button>` +
-            `<button type="button" class="ftlab-helper" data-act="reveal-gcf">${esc(tr("Show answer", "Ver respuesta"))}</button>` +
-            `</div></div>`;
-        } else {
-          const mulLine =
-            sharedPrimes.length >= 2
-              ? `${sharedPrimes.join(" × ")} = <strong>${gcf}</strong>`
-              : sharedPrimes.length === 1
-                ? tr(
-                    `Only shared prime: <strong>${gcf}</strong>`,
-                    `Único primo compartido: <strong>${gcf}</strong>`,
-                  )
-                : tr(
-                    "No shared primes, so the only common factor is <strong>1</strong>.",
-                    "No comparten primos, así que el único factor común es <strong>1</strong>.",
-                  );
-          const checkLine = tr(
-            `Check: ${st.a} ÷ ${gcf} = <strong>${st.a / gcf}</strong> and ${st.b} ÷ ${gcf} = <strong>${st.b / gcf}</strong> — nothing left over!`,
-            `Comprueba: ${st.a} ÷ ${gcf} = <strong>${st.a / gcf}</strong> y ${st.b} ÷ ${gcf} = <strong>${st.b / gcf}</strong> — ¡no sobra nada!`,
-          );
-          const leftA = leavesOf(st.treeA)
-            .filter((nd) => !setA.has(nd.id))
-            .map((nd) => nd.value);
-          const leftB = leavesOf(st.treeB)
-            .filter((nd) => !setB.has(nd.id))
-            .map((nd) => nd.value);
-          const leftoverNote =
-            leftA.length || leftB.length
-              ? `<p class="ftlab-leftover-note">${esc(
-                  tr(
-                    `Notice: the leftover primes multiply to ${leftA.length ? leftA.join(" × ") : "1"} (= ${st.a / gcf}) and ${leftB.length ? leftB.join(" × ") : "1"} (= ${st.b / gcf})!`,
-                    `Fíjate: los primos que sobraron dan ${leftA.length ? leftA.join(" × ") : "1"} (= ${st.a / gcf}) y ${leftB.length ? leftB.join(" × ") : "1"} (= ${st.b / gcf}).`,
-                  ),
-                )}</p>`
-              : "";
-          step3Html =
-            `<div class="ftlab-celebrate">` +
-            `<div class="ftlab-answer">${esc(tr("GCF", "MCD"))}(${st.a}, ${st.b}) = ${gcf}</div>` +
-            `<p class="ftlab-explain">${mulLine}</p>` +
-            `<p class="ftlab-check-line">✓ ${checkLine}</p>` +
-            leftoverNote +
-            `</div>`;
-        }
+      let resultHtml = "";
+      if (step === 0) {
+        const mulLine =
+          sharedPrimes.length >= 2
+            ? `${sharedPrimes.join(" × ")} = <strong>${gcf}</strong>`
+            : sharedPrimes.length === 1
+              ? tr(
+                  `Only shared prime: <strong>${gcf}</strong>`,
+                  `Único primo compartido: <strong>${gcf}</strong>`,
+                )
+              : tr(
+                  "No shared primes, so the only common factor is <strong>1</strong>.",
+                  "No comparten primos, así que el único factor común es <strong>1</strong>.",
+                );
+        const checkLine = tr(
+          `Check: ${st.a} ÷ ${gcf} = <strong>${st.a / gcf}</strong> and ${st.b} ÷ ${gcf} = <strong>${st.b / gcf}</strong> — nothing left over!`,
+          `Comprueba: ${st.a} ÷ ${gcf} = <strong>${st.a / gcf}</strong> y ${st.b} ÷ ${gcf} = <strong>${st.b / gcf}</strong> — ¡no sobra nada!`,
+        );
+        const leftA = leavesOf(st.treeA)
+          .filter((nd) => !setA.has(nd.id))
+          .map((nd) => nd.value);
+        const leftB = leavesOf(st.treeB)
+          .filter((nd) => !setB.has(nd.id))
+          .map((nd) => nd.value);
+        const leftoverNote =
+          leftA.length || leftB.length
+            ? `<p class="ftlab-leftover-note">${esc(
+                tr(
+                  `Notice: the leftover primes multiply to ${leftA.length ? leftA.join(" × ") : "1"} (= ${st.a / gcf}) and ${leftB.length ? leftB.join(" × ") : "1"} (= ${st.b / gcf})!`,
+                  `Fíjate: los primos que sobraron dan ${leftA.length ? leftA.join(" × ") : "1"} (= ${st.a / gcf}) y ${leftB.length ? leftB.join(" × ") : "1"} (= ${st.b / gcf}).`,
+                ),
+              )}</p>`
+            : "";
+        resultHtml =
+          `<div class="ftlab-celebrate">` +
+          `<div class="ftlab-answer">${esc(tr("GCF", "MCD"))}(${st.a}, ${st.b}) = ${gcf}</div>` +
+          `<p class="ftlab-explain">${mulLine}</p>` +
+          `<p class="ftlab-check-line">✓ ${checkLine}</p>` +
+          leftoverNote +
+          `</div>`;
       }
 
       trayHtml =
         `<div class="ftlab-tray">` +
         `<div class="ftlab-tray-head"><span class="ftlab-tray-title">${esc(tr("Shared primes", "Primos compartidos"))}</span>` +
         `<div class="ftlab-tray-pills">${trayPills}</div></div>` +
-        step3Html +
+        resultHtml +
         `</div>`;
     }
 
@@ -975,7 +921,7 @@ function mountInteractiveGcf(root, { a: initA, b: initB, MAX, clamp, cfg }) {
       `<span class="ftlab-title">${esc(tr("Factor Tree GCF Lab", "Laboratorio del MCD con árboles de factores"))}</span>` +
       `<button type="button" class="ftlab-reset-btn" data-act="reset">↺ ${esc(tr("Start over", "Empezar de nuevo"))}</button>` +
       `</div>` +
-      `<div class="ftlab-steps" aria-label="${esc(tr("3 steps to find the GCF", "3 pasos para hallar el MCD"))}">${stepsHtml}</div>` +
+      `<div class="ftlab-steps" aria-label="${esc(tr("2 steps to find the GCF", "2 pasos para hallar el MCD"))}">${stepsHtml}</div>` +
       `<div class="ftlab-controls">` +
       `<label class="ftlab-field"><span>${esc(tr("First number", "Primer número"))}</span>` +
       `<input type="number" inputmode="numeric" min="2" max="${MAX}" value="${st.a}" data-inp="A" aria-label="${esc(tr("First number", "Primer número"))} (2–${MAX})" /></label>` +
@@ -1080,23 +1026,6 @@ function mountInteractiveGcf(root, { a: initA, b: initB, MAX, clamp, cfg }) {
         tapPrimeLeaf(btn.dataset.pillSide, Number(btn.dataset.pillId)),
       );
     });
-
-    // Step 3: checking or revealing GCF product
-    const gcfInp = root.querySelector("#ftlab-gcf-ans");
-    root.querySelector('[data-act="check-gcf"]')?.addEventListener("click", () => {
-      checkGcfAnswer(gcfInp?.value ?? "");
-    });
-    gcfInp?.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        checkGcfAnswer(gcfInp.value);
-      }
-    });
-    root.querySelector('[data-act="reveal-gcf"]')?.addEventListener("click", () => {
-      st.gcfSolved = true;
-      st.feedback = "";
-      render();
-    });
   }
 
   // Re-render automatically if the user toggles English / Español on the page
@@ -1162,7 +1091,7 @@ function injectStyles() {
   .ftlab-reset-btn{padding:6px 12px;min-height:36px;font-size:.82rem;font-weight:600;color:${C.navy};background:#f4f8ff;border:1px solid ${C.line};border-radius:999px;cursor:pointer;}
   .ftlab-reset-btn:hover{background:#e2ecff;}
   .ftlab-hint{margin:4px 0 12px;color:${C.muted};font-size:.9rem;line-height:1.4;}
-  .ftlab-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;}
+  .ftlab-steps{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0;}
   .ftlab-step{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:10px;background:#f4f7fb;border:1.5px solid ${C.line};font-size:.82rem;font-weight:600;color:${C.muted};}
   .ftlab-step-num{width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem;background:#e2e8f0;color:${C.navy};}
   .ftlab-step.is-active{background:#eef4ff;border-color:${C.accent};color:${C.navy};}

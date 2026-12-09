@@ -1,6 +1,6 @@
-// Interactive 3-step Factor Tree GCF Lab (engine/components/factor-tree.js):
+// Interactive 2-step Factor Tree GCF Lab (engine/components/factor-tree.js):
 // verifies hands-on splitting, shared-prime matching, leftover/mismatch nudges,
-// coprime (GCF = 1) handling, Step 3 multiplication check, Spanish mode, and
+// immediate GCF result, coprime (GCF = 1) handling, Spanish mode, and
 // backwards compatibility for single and LCM modes.
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
@@ -57,22 +57,13 @@ test("GCF mode: interactive 3-step flow for 24 and 36 reaches GCF = 12", async (
     .click();
   assert.match(host.querySelector(".ftlab-feedback").textContent, /different primes/);
 
-  // Match all 3 shared pairs (2, 2, 3) via helper
+  // Match all 3 shared pairs (2, 2, 3) via helper -> GCF appears immediately with no Step 3 input
   host.querySelector('[data-act="match-next"]').click();
   host.querySelector('[data-act="match-next"]').click();
   host.querySelector('[data-act="match-next"]').click();
-  assert.match(host.textContent, /Step 3/);
-
-  // Wrong answer gives a gentle step-by-step hint
-  const inp = host.querySelector("#ftlab-gcf-ans");
-  inp.value = "6";
-  host.querySelector('[data-act="check-gcf"]').click();
-  assert.match(host.querySelector(".ftlab-feedback").textContent, /Not quite/);
-
-  // Right answer reveals GCF(24, 36) = 12 and division check
-  host.querySelector("#ftlab-gcf-ans").value = "12";
-  host.querySelector('[data-act="check-gcf"]').click();
+  assert.equal(host.querySelector("#ftlab-gcf-ans"), null, "no Step 3 input");
   assert.match(host.textContent, /GCF\(24, 36\) = 12/);
+  assert.match(host.textContent, /2 × 2 × 3 = 12/);
   assert.match(host.textContent, /24 ÷ 12 = 2/);
   assert.match(host.textContent, /36 ÷ 12 = 3/);
 
@@ -98,7 +89,6 @@ test("GCF mode: Spanish mode renders MCD and Spanish steps", async () => {
   host.querySelector('[data-act="auto-split"]').click();
   host.querySelector('[data-act="match-next"]').click();
   host.querySelector('[data-act="match-next"]').click();
-  host.querySelector('[data-act="reveal-gcf"]').click();
   assert.match(host.textContent, /MCD\(12, 18\) = 6/);
   lab.destroy();
 });
