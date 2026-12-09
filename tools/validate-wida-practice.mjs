@@ -156,6 +156,73 @@ export function checkRouted(data, domain, cluster, fileExists = () => true, ids 
   return errs;
 }
 
+// ---------- rigor: the item-writing tells that make a form easy ----------
+const normText = (t) =>
+  String(t)
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+const wordsIn = (t) => (normText(t) ? normText(t).split(" ").length : 0);
+/** Minimum stimulus words for B and C folders, by domain and cluster. */
+export const MIN_WORDS = {
+  reading: {
+    B: { 1: 45, "2-3": 100, "4-5": 160, "6-8": 210 },
+    C: { 1: 70, "2-3": 160, "4-5": 230, "6-8": 300 },
+  },
+  listening: {
+    B: { 1: 45, "2-3": 90, "4-5": 120, "6-8": 160 },
+    C: { 1: 60, "2-3": 130, "4-5": 170, "6-8": 220 },
+  },
+};
+export const RIGOR = { longestKeyMax: 0.3, verbatimKeyMax: 0.1, shortOptionRatio: 0.45 };
+
+/** Findings that make a routed domain easier than its target levels say. */
+export function checkRigor(data, domain, cluster) {
+  const errs = [];
+  const folders = Array.isArray(data?.folders) ? data.folders : [];
+  let n = 0;
+  let longest = 0;
+  let hi = 0;
+  let verbatim = 0;
+  for (const f of folders) {
+    const text =
+      domain === "listening" ? (f.script || []).join(" ") : (f.passage?.paragraphs || []).join(" ");
+    const min = MIN_WORDS[domain]?.[f.level]?.[cluster];
+    if (min && wordsIn(text) < min)
+      errs.push(
+        `${domain}/${f.id}: a ${f.level} folder needs at least ${min} words of ${domain === "listening" ? "script" : "passage"}, has ${wordsIn(text)}`,
+      );
+    for (const it of f.items || []) {
+      const opts = it.options || [];
+      const key = opts.find((o) => o.id === it.answer);
+      if (!key) continue;
+      n += 1;
+      const lens = opts.map((o) => String(o.text).length);
+      const max = Math.max(...lens);
+      if (key.text.length === max && lens.filter((x) => x === max).length === 1) longest += 1;
+      if (it.targetLevel >= 3) {
+        hi += 1;
+        const hay = normText(`${text} ${(it.audio || []).join(" ")}`);
+        if (wordsIn(key.text) >= 2 && hay.includes(normText(key.text))) verbatim += 1;
+        if (it.type !== "picture" && lens.some((x) => x < max * RIGOR.shortOptionRatio))
+          errs.push(
+            `${domain}/${it.id}: a PL ${it.targetLevel} item has a throwaway short choice (under ${Math.round(RIGOR.shortOptionRatio * 100)}% of the longest)`,
+          );
+      }
+    }
+  }
+  if (n && longest / n > RIGOR.longestKeyMax)
+    errs.push(
+      `${domain}: the right answer is the longest choice on ${longest}/${n} items (${Math.round((100 * longest) / n)}%, max ${RIGOR.longestKeyMax * 100}%)`,
+    );
+  if (hi && verbatim / hi > RIGOR.verbatimKeyMax)
+    errs.push(
+      `${domain}: on PL 3+ items the right answer is copied word for word from the text on ${verbatim}/${hi} (${Math.round((100 * verbatim) / hi)}%, max ${RIGOR.verbatimKeyMax * 100}%)`,
+    );
+  return errs;
+}
+
 export function checkSpeaking(data, cluster, fileExists = () => true, ids = new Set()) {
   const errs = [];
   const folders = Array.isArray(data?.folders) ? data.folders : [];
@@ -366,7 +433,7 @@ export function checkFile(file, data, cluster, fileExists, ids = new Set()) {
   if (file === "form") return checkMeta(data, cluster);
   if (file === "speaking") return checkSpeaking(data, cluster, fileExists, ids);
   if (file === "writing") return checkWriting(data, cluster, fileExists, ids);
-  return checkRouted(data, file, cluster, fileExists, ids);
+  return [...checkRouted(data, file, cluster, fileExists, ids), ...checkRigor(data, file, cluster)];
 }
 
 // ---------- self-test ----------
@@ -542,6 +609,24 @@ function selfTest() {
     "paper mode": () =>
       checkMeta({ cluster: "6-8", grades: ["6"], title: "T", writingMode: "paper" }, "6-8"),
   };
+  cases["key is the longest choice"] = () => {
+    const d = fixtureRouted("listening");
+    for (const f of d.folders)
+      for (const it of f.items)
+        it.options.find((o) => o.id === it.answer).text = "the clearly longest answer choice here";
+    return checkRigor(d, "listening", "6-8").filter((e) => e.includes("longest"));
+  };
+  cases["key copied from the text"] = () => {
+    const d = fixtureRouted("reading");
+    for (const f of d.folders) {
+      f.passage.paragraphs = ["The class planted beans near the window."];
+      for (const it of f.items)
+        it.options.find((o) => o.id === it.answer).text = "beans near the window";
+    }
+    return checkRigor(d, "reading", "6-8").filter((e) => e.includes("word for word"));
+  };
+  cases["short C passage"] = () =>
+    checkRigor(fixtureRouted("reading"), "reading", "6-8").filter((e) => e.includes("at least"));
   for (const [name, run] of Object.entries(cases))
     if (!run().length) throw new Error(`self-test: "${name}" was not caught`);
   return Object.keys(cases).length;

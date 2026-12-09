@@ -140,7 +140,7 @@ body:has(.stu-page) { background: var(--bg-canvas); }
 .stu-mix-btn { min-height: 2.75rem; border-color: var(--line-strong); background: var(--surface-2); color: var(--ink); font-weight: 700; }
 .stu-mix-btn:hover { border-color: var(--brand); background: var(--brand-soft); }
 
-.stu-choices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-3); }
+.stu-choices { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s-3); }
 .stu-choice-wrap { position: relative; display: grid; }
 .stu-skill {
   --c: var(--ink-2);
@@ -162,6 +162,7 @@ body:has(.stu-page) { background: var(--bg-canvas); }
 .stu-skill.is-Speaking { --c: var(--stu-speaking); }
 .stu-skill.is-Writing { --c: var(--stu-writing); }
 .stu-skill.is-games { --c: var(--stu-games); }
+.stu-skill.is-wida { --c: #1d4f91; }
 .stu-skill-ico {
   display: grid;
   place-items: center;
@@ -336,7 +337,7 @@ body:has(.stu-page) { background: var(--bg-canvas); }
 }
 @media (max-width: 640px) {
   .stu-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stu-choices .stu-choice-wrap:last-child { grid-column: 1 / -1; }
+  .stu-choices .stu-choice-wrap:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .stu-more-links { grid-template-columns: minmax(0, 1fr); }
   .stu-grade-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stu-grade-btns li:last-child { grid-column: 1 / -1; }
@@ -454,48 +455,3 @@ body:has(.stu-page) { background: var(--bg-canvas); }
   .stu-card-body strong { font-size: 0.95rem; }
 }
 @media (prefers-reduced-motion: reduce) { .stu-card { transition: none; } .stu-card:hover { transform: none; } }
-
-/* ---------- WIDA Practice Tests card (src/views/students.js) ---------- */
-.stu-wida {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 1rem;
-  align-items: center;
-  padding: 1.1rem 1.25rem;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #eef3fb, #fff);
-  border: 2px solid #c7d6ee;
-  text-decoration: none;
-  color: inherit;
-}
-.stu-wida:hover {
-  border-color: #1d4f91;
-}
-.stu-wida:focus-visible {
-  outline: 3px solid #f59e0b;
-  outline-offset: 3px;
-}
-.stu-wida-ico {
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  background: #1d4f91;
-  color: #fff;
-}
-.stu-wida-ico .ico {
-  width: 1.7rem;
-  height: 1.7rem;
-}
-.stu-wida strong {
-  display: block;
-  font-size: 1.2rem;
-}
-.stu-wida span.stu-wida-line {
-  color: var(--ink-2, #3b4a63);
-}
-.stu-wida-go .ico {
-  width: 1.5rem;
-  height: 1.5rem;
-}

@@ -69,17 +69,18 @@ const MORE_PLACES = [
   },
 ];
 
-/** The WIDA Practice Tests card: full ACCESS-format practice tests for the learner's grade cluster. */
+/** The WIDA Practice Tests card: a full card in the main grid, beside the four skills and Games. */
 export function widaCardHTML(I, band) {
   const cluster = clusterForBand(band);
   if (!cluster) return "";
   const kinder = cluster === "K";
-  return html`<a class="stu-wida" href="${BASE}/wida-tests?cluster=${cluster}" data-student-door="wida-tests">
-    <span class="stu-wida-ico" aria-hidden="true">${icon("tests")}</span>
-    <span><strong>${I.T("WIDA Practice Tests", "Pruebas de práctica WIDA")}</strong>
-      <span class="stu-wida-line">${kinder ? I.T("Practice ACCESS with a grown-up: a story, then point, talk, write and read.", "Practica ACCESS con un adulto: un cuento y luego señalar, hablar, escribir y leer.") : I.T("Full practice tests like ACCESS: Listening, Reading, Speaking and Writing.", "Pruebas de práctica completas como ACCESS: escuchar, leer, hablar y escribir.")}</span></span>
-    <span class="stu-wida-go" aria-hidden="true">${icon("arrow-right")}</span>
-  </a>`;
+  return html`<div class="stu-choice-wrap">
+    <a class="stu-skill is-wida" href="${BASE}/wida-tests?cluster=${cluster}" data-student-door="wida-tests">
+      <span class="stu-skill-ico" aria-hidden="true">${icon("tests")}</span>
+      <strong>${I.T("WIDA Practice Tests", "Pruebas de práctica WIDA")}</strong>
+      <span class="stu-skill-line">${kinder ? I.T("Practice ACCESS with a grown-up", "Practica ACCESS con un adulto") : I.T("Full tests like ACCESS", "Pruebas completas como ACCESS")}</span>
+    </a>
+  </div>`;
 }
 
 export function transferStep(domain) {
@@ -446,6 +447,7 @@ function pickerStageHTML(I, { pick, band, skill, support, shelf, quick }) {
           }
         </div>`;
       })}
+      ${widaCardHTML(I, band)}
     </div>
     ${shelf}
     ${
@@ -529,7 +531,6 @@ export async function render(ctx) {
       ${assigned}
       ${continueBar}
       ${pickerStageHTML(I, { pick, band, skill, support, shelf, quick })}
-      ${widaCardHTML(I, band)}
       ${lastItem ? transferHTML(I, lastItem.domain, lastItem.activity.title) : ""}
       <details class="stu-more">
         <summary id="stuMoreTitle">${I.T("More: stories, books, my progress", "Más: cuentos, libros, mi progreso")}</summary>
