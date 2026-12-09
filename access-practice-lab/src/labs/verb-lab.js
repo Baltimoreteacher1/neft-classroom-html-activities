@@ -11,6 +11,7 @@ import {
   guidedHTML,
   lampsHTML,
   markPhrases,
+  pagerOf,
   mentorHTML,
   panelHead,
   speakBtn,
@@ -361,6 +362,12 @@ function practiceStep(env) {
   const items = C.VERB_ITEMS.filter((x) => x.band === band);
   const solved = items.filter((it) => ls.practice[it.id]?.ok).length;
   const stops = C.VERB_STOPS[band];
+  const pager = pagerOf(
+    I,
+    items.map((it) => it.id),
+    ls.at,
+    (id) => !!ls.practice[id]?.ok,
+  );
   return html`<section class="panel ll-practice">
     ${panelHead(
       I,
@@ -372,7 +379,7 @@ function practiceStep(env) {
       >`,
     )}
     <p class="fine">
-      ${I.T("Type the verb form that fits. A wrong try gives you a clue, not the answer. Stuck? Open a hint.", "Escribe la forma del verbo que encaja. Un intento equivocado te da una pista, no la respuesta. ¿Atascado? Abre una pista.")}
+      ${I.T("One sentence at a time. Type the verb form that fits. A wrong try gives you a clue, not the answer.", "Una oración a la vez. Escribe la forma del verbo que encaja. Un intento equivocado te da una pista, no la respuesta.")}
     </p>
     <details class="ll-ref">
       <summary>
@@ -392,13 +399,29 @@ function practiceStep(env) {
         )}
       </div>
     </details>
-    <ol class="ll-items">
-      ${items.map((it) => itemHTML(I, it, ls.practice[it.id] || {}))}
+    ${pager.nav}
+    <ol class="ll-items" start="${pager.i + 1}">
+      ${itemHTML(I, items[pager.i], ls.practice[items[pager.i].id] || {}, band)}
     </ol>
   </section>`;
 }
 
-function itemHTML(I, it, p) {
+/** After a right answer: where the action sits on the band's timeline (a picture of the tense, shown only once solved). */
+function placedTimelineHTML(I, it, band) {
+  const stops = C.VERB_STOPS[band] || [];
+  if (!stops.includes(it.tense)) return "";
+  return html`<ol class="vm-strip" aria-label="${I.S("Where this action sits in time", "Dónde está esta acción en el tiempo")}">
+    ${stops.map(
+      (s) =>
+        html`<li class="${s === it.tense ? "is-here" : ""}" ${s === it.tense ? raw('aria-current="true"') : ""}>
+          <span class="vm-strip-dot" aria-hidden="true"></span>
+          <span class="vm-strip-t">${I.T(...C.STOP_SHORT[s])}</span>
+        </li>`,
+    )}
+  </ol>`;
+}
+
+function itemHTML(I, it, p, band) {
   const [before, after = ""] = it.text.split("___");
   const ans = p.answer || it.accept[0];
   const hints = p.hint || 0;
@@ -436,6 +459,7 @@ function itemHTML(I, it, p) {
     })}
     ${feedbackHTML(I, p.result)}
     ${p.ok ? html`<p class="vm-formula">${icon("check")} <span>${I.T(...C.STOP_ANATOMY[it.tense].formula)}</span></p>` : ""}
+    ${p.ok ? placedTimelineHTML(I, it, band) : ""}
   </li>`;
 }
 

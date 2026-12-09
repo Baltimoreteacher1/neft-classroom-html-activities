@@ -240,6 +240,18 @@ export function onClick(e, ctx) {
   const { ls, band, lab } = env;
   const done = () => env.done();
 
+  const go = t.closest("[data-ll-go]");
+  if (go) {
+    ls.at = Number(go.dataset.llGo) || 0;
+    env.save();
+    ctx.rerender().then(() => {
+      const item = document.querySelector(".ll-items > .ll-item, .ll-part-now");
+      item?.querySelector("input:not([readonly]), button:not([disabled])")?.focus({ preventScroll: true });
+      item?.scrollIntoView?.({ block: "nearest" });
+      announce(I.S(`Item ${ls.at + 1}`, `Ejercicio ${ls.at + 1}`), { toast: false });
+    });
+    return true;
+  }
   if (t.closest("[data-ll-keys-toggle]")) {
     ui.keys = !ui.keys;
     ctx.rerender();

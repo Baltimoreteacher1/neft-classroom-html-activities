@@ -12,6 +12,7 @@ import {
   lampsHTML,
   markHTML,
   markPhrases,
+  pagerOf,
   panelHead,
   speakBtn,
   transferHTML,
@@ -420,7 +421,14 @@ function practiceStep(env) {
   const o = env.ls.practice.order || {};
   const order = env.ui.order || o.order || shuffleOrder(pr.sentences.length);
   env.ui.order = order;
-  return html`${labelsPanel(env, pr)}${orderPanel(env, pr, order)}${rebuildPanel(env, pr)}`;
+  // One part per screen: label → order → rebuild, with the part navigator above it (position saved for Resume).
+  const pc = env.ls.practice;
+  const done = { labels: !!pc.labels?.result?.ok, order: !!pc.order?.result?.ok, rebuild: !!pc.rebuild?.result?.ok };
+  const pager = pagerOf(env.I, ["labels", "order", "rebuild"], env.ls.at, (id) => done[id], {
+    noun: ["Part", "Parte"],
+  });
+  const part = [labelsPanel, (e, p) => orderPanel(e, p, order), rebuildPanel][pager.i](env, pr);
+  return html`<div class="xr-parts">${pager.nav}<div class="ll-part-now">${part}</div></div>`;
 }
 
 // ── step 5 ───────────────────────────────────────────────────────────────────

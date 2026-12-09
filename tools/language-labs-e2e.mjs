@@ -124,6 +124,11 @@ try {
     "example reveals one step at a time",
   );
   await go("language-labs/verb-time-machine?step=4&grades=6-8");
+  ok(
+    (await page.locator(".ll-items > .ll-item").count()) === 1,
+    "practice shows one sentence at a time",
+  );
+  await page.click('[data-ll-go="3"]');
   await page.fill('[data-ll-answer="vt-68-4"]', "writes");
   await page.click('[data-ll-check="vt-68-4"]');
   const fb = await page.locator(".ll-item .feedback").first().innerText();
@@ -186,6 +191,7 @@ try {
     (await page.locator(".ll-item.is-done").count()) === 5,
     "correct labels are confirmed sentence by sentence",
   );
+  await page.click('[data-ll-go="1"]');
   const texts = async () => page.locator(".ll-order li > span:first-child").allInnerTexts();
   for (let guard = 0; guard < 20; guard++) {
     const t = await texts();

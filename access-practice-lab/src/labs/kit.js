@@ -91,13 +91,44 @@ export function keysPanelHTML(I, labKeys = []) {
   </div>`;
 }
 
-// The program text for step 2 names all three labs ("shift across seven timeline stops, audition transitions, or X-ray
-// a mentor argument"). Inside one lab, say what THIS lab's Explore step does.
-const EXPLORE_DO = {
-  "verb-time-machine": ["Drag the action along the timeline and watch the verb change.", "Arrastra la acción por la línea del tiempo y mira cómo cambia el verbo."],
-  "connector-bridge": ["Build bridges between two ideas and see how each connector changes the meaning.", "Construye puentes entre dos ideas y mira cómo cada conector cambia el significado."],
-  "paragraph-xray": ["Peel the paragraph into layers and inspect what each sentence does.", "Separa el párrafo en capas e inspecciona qué hace cada oración."],
-};
+/**
+ * One practice item per screen. `ids` are the item ids in order; `at` is the saved position (ls.at), clamped. Returns
+ * the index to show plus the navigator: a numbered dot per item (a check once solved, never colour alone) and
+ * Back / Next. Dots are real buttons so the keyboard and touch work the same; the position is saved for Resume.
+ */
+export function pagerOf(I, ids, at, isDone, { noun = ["Item", "Ejercicio"] } = {}) {
+  const i = Math.min(Math.max(0, Number(at) || 0), Math.max(0, ids.length - 1));
+  const nav = html`<nav class="ll-pager" aria-label="${I.S(`${noun[0]}s`, `${noun[1]}s`)}">
+    <button type="button" class="btn ghost ll-pager-step" data-ll-go="${i - 1}" ${i === 0 ? raw("disabled") : ""}>
+      ${icon("arrow-left")} <span>${I.T("Back", "Atrás")}</span>
+    </button>
+    <ol class="ll-pager-dots">
+      ${ids.map(
+        (id, n) =>
+          html`<li>
+            <button
+              type="button"
+              class="ll-dot ${isDone(id) ? "is-done" : ""}"
+              data-ll-go="${n}"
+              ${n === i ? raw('aria-current="step"') : ""}
+              aria-label="${I.S(`${noun[0]} ${n + 1} of ${ids.length}${isDone(id) ? ", solved" : ""}`, `${noun[1]} ${n + 1} de ${ids.length}${isDone(id) ? ", resuelto" : ""}`)}"
+            >
+              ${isDone(id) ? icon("check") : n + 1}
+            </button>
+          </li>`,
+      )}
+    </ol>
+    <button
+      type="button"
+      class="btn ${isDone(ids[i]) && i < ids.length - 1 ? "btn-primary" : "ghost"} ll-pager-step"
+      data-ll-go="${i + 1}"
+      ${i >= ids.length - 1 ? raw("disabled") : ""}
+    >
+      <span>${I.T("Next", "Siguiente")}</span> ${icon("arrow-right")}
+    </button>
+  </nav>`;
+  return { i, nav };
+}
 
 /** Sticky navigator: five step links, a progress count and the Keys button. Step links stay real links. */
 export function stepperHTML(I, lab, step, ls, band, { keysOpen = false, labKeys = [] } = {}) {
@@ -144,7 +175,7 @@ export function stepperHTML(I, lab, step, ls, band, { keysOpen = false, labKeys 
       <strong
         >${I.T(`Step ${step} of 5 · ${STEPS[step - 1][0]}:`, `Paso ${step} de 5 · ${STEPS[step - 1][1]}:`)}</strong
       >
-      ${I.T(...(step === 2 && EXPLORE_DO[lab] ? EXPLORE_DO[lab] : stage.do))}
+      ${I.T(...(C.LAB_STEP_DO[lab]?.[step - 1] || stage.do))}
     </p>`;
 }
 

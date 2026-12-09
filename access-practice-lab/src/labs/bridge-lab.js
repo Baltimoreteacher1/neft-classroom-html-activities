@@ -29,6 +29,7 @@ import {
   lampsHTML,
   markPhrases,
   mentorHTML,
+  pagerOf,
   panelHead,
   speakBtn,
   transferHTML,
@@ -334,9 +335,10 @@ function itemHTML(env, it) {
   const doneText = p.ok ? joinIdeas(it.a, it.b, p.answer) : "";
   return html`<li class="ll-item ${p.ok ? "is-done" : ""}">
     <div class="ll-item-head">
-      <p lang="en"><b>A:</b> ${it.a}. <b>B:</b> ${it.b}.</p>
+      <p lang="en" class="${p.ok ? "" : "visually-hidden"}"><b>A:</b> ${it.a}. <b>B:</b> ${it.b}.</p>
       ${speakBtn(I, p.ok ? doneText : `${it.a}. ${it.b}.`)}
     </div>
+    ${p.ok ? "" : html`<div class="cb-item-scene" aria-hidden="true">${bridgeSceneHTML(I, { a: it.a, b: it.b, connector: "", job: null })}</div>`}
     ${
       p.ok
         ? html`<div class="cb-done" style="${jobColor(K.jobOf(p.answer))}">
@@ -405,6 +407,12 @@ function practiceStep(env) {
   const { I, ls, band } = env;
   const items = C.BRIDGE_ITEMS.filter((x) => x.band === band);
   const solved = items.filter((it) => ls.practice[it.id]?.ok).length;
+  const pager = pagerOf(
+    I,
+    items.map((it) => it.id),
+    ls.at,
+    (id) => !!ls.practice[id]?.ok,
+  );
   return html`<section class="panel ll-practice">
       ${panelHead(I, ["Step 4 · Guided Coaching Practice", "Paso 4 · Práctica con pistas"], ["Build the right bridge", "Construye el puente correcto"], html`<span class="ll-score-pill" role="status">${icon("check")} ${I.T(`${solved} of ${items.length} solved`, `${solved} de ${items.length} resueltas`)}</span>`)}
       <details class="ll-ref">
@@ -428,8 +436,9 @@ function practiceStep(env) {
           )}
         </div>
       </details>
-      <ol class="ll-items">
-        ${items.map((it) => itemHTML(env, it))}
+      ${pager.nav}
+      <ol class="ll-items" start="${pager.i + 1}">
+        ${itemHTML(env, items[pager.i])}
       </ol>
     </section>
     ${band === "6-8" ? weighPractice(env) : ""}`;
