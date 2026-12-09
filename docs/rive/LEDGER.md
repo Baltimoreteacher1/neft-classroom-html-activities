@@ -194,3 +194,12 @@ Shared stage helper for views that re-render their whole page: `access-practice-
 Spanish text added by this wave: none new except the talk-turns turn line, which is unreviewed.
 Open: Reality recorder Record button did nothing in one probe (not traced, change is additive markup only); Safari and
 real-device checks not run; Spanish review of the talk-turns line.
+
+## Answer cue on the shared coach toast (2026-12-09)
+
+| Experience | Route | Asset | Host state drawn | Test |
+| --- | --- | --- | --- | --- |
+| Coach toast mark | every page that loads `assets/game-fx.js` (math-lab-missions, games, labs; misconception-lab opts out via `<meta name="gfx-rive" content="off">`) | `answer-cue` (new, 1 KB) | `showCoachToast` kind: good = star, tip = lightbulb; the page's own checker decides | Chromium probe (good and tip draw; reduced motion keeps the emoji) |
+
+Open: Safari and real-device checks not run; the pre-existing `web-vitals` console error on mission pages is unrelated.
+

@@ -2096,6 +2096,31 @@
       "usedBy": [
         "curriculum/learning-labs/shared/expedition.mjs"
       ]
+    },
+    "answer-cue": {
+      "file": "answer-cue.riv",
+      "bytes": 1010,
+      "sha256": "60009e643d90ed17dd6a4f914183ac867a6043896d3ed9e6e219f1f9458dc531",
+      "sourceHash": "35312466701ee5d7308224edec152278f8f7a3e7d1bebf25b34d55c852888d83",
+      "watermarked": false,
+      "artboard": "AnswerCue",
+      "stateMachine": "AnswerCue",
+      "properties": {
+        "good": {
+          "type": "trigger",
+          "source": "game-fx-rive.js fires it when showCoachToast(kind = good) runs, which the kit calls after the page itself marked an answer correct"
+        },
+        "tip": {
+          "type": "trigger",
+          "source": "game-fx-rive.js fires it when showCoachToast(kind = tip) runs, which the kit calls after the page itself marked an answer wrong; it is a nudge to read the tip, not a verdict"
+        }
+      },
+      "purpose": "The small mark inside the shared coach toast on labs, games and practice pages (assets/game-fx.js showCoachToast). A star pops when the host reports a right answer or a streak message; a lightbulb glows when the host shows a teaching tip after a miss. It never says whether an answer is right: the page's own checker decides, and the toast text carries the meaning. It shows no score, no streak count, no ranking and no timer.",
+      "fallback": "The emoji icon the toast always renders (sparkles for a right answer, light bulb for a tip) plus the toast text and its aria-live announcement.",
+      "usedBy": [
+        "assets/game-fx.js",
+        "assets/game-fx-rive.js"
+      ]
     }
   }
 }
