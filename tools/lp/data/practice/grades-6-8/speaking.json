@@ -27,6 +27,7 @@
           "prompt": "Look at the materials on the lab table. Name the things you see.",
           "support": "Words: beaker, muddy water, rocks, sand, cotton, timer.",
           "visual": { "type": "icons", "icons": ["beaker", "water", "rock", "clock"], "alt": "A lab table with a beaker of muddy water, a cup of small rocks, a cup of sand, cotton balls and a timer" },
+          "scene": {"kind": "card", "title": "On the lab table", "rows": [{"icon": "beaker", "label": "A beaker of muddy water"},{"icon": "rock", "label": "A cup of small rocks"},{"icon": "mountain", "label": "A cup of sand"},{"icon": "cloud", "label": "Cotton balls"},{"icon": "clock", "label": "A timer"}]},
           "thinkSeconds": 10,
           "responseSeconds": 30,
           "models": [
@@ -44,6 +45,7 @@
           "prompt": "The class built two filters. Filter A has only rocks. Filter B has a layer of rocks, then a layer of sand, then cotton. The water that came out of Filter B was much clearer. Compare the two filters and explain why Filter B worked better.",
           "support": "Use: layer, particles, gaps, trap, clearer, while, because.",
           "visual": { "type": "icons", "icons": ["beaker", "rock", "water"], "alt": "Two filters side by side: Filter A with only rocks and cloudy water below it, Filter B with rocks, sand and cotton and clearer water below it" },
+          "scene": {"kind": "compare", "title": "Two water filters", "sides": [{"label": "Filter A", "icons": ["rock", "water"], "lines": ["Layer: rocks only", "Water out: cloudy"]},{"label": "Filter B", "icons": ["rock", "mountain", "cloud"], "lines": ["Layers: rocks, sand, cotton", "Water out: much clearer"]}]},
           "thinkSeconds": 25,
           "responseSeconds": 60,
           "models": [
@@ -61,6 +63,7 @@
           "prompt": "Filter B made clearer water, but it took 4 minutes. Filter A took only 1 minute. A team wants to use Filter B to clean stream water for drinking on a camping trip. Is that a good plan? Use evidence from the investigation to support your answer.",
           "support": "I think the plan is ___ because ___. The evidence shows ___. However, ___.",
           "visual": { "type": "icons", "icons": ["water", "clock", "mountain", "question"], "alt": "A stream in the mountains, a timer showing 4 minutes for Filter B, and a question mark" },
+          "scene": {"kind": "compare", "title": "Results: which filter for the camping trip?", "sides": [{"label": "Filter A", "icons": ["clock", "water"], "lines": ["Time: 1 minute", "Water out: cloudy"]},{"label": "Filter B", "icons": ["clock", "water"], "lines": ["Time: 4 minutes", "Water out: much clearer"]}]},
           "thinkSeconds": 45,
           "responseSeconds": 90,
           "models": [
@@ -97,6 +100,7 @@
           "prompt": "The town will build a new community center. Look at the town map. Name the places you see near Site 1 and near Site 2.",
           "support": "Words: bus stop, stores, houses, park, downtown, edge of town.",
           "visual": { "type": "icons", "icons": ["map", "bus", "store", "house", "park"], "alt": "A town map. Site 1 is downtown next to a bus stop and stores. Site 2 is at the edge of town next to new houses and a park." },
+          "scene": {"kind": "map", "title": "Our town", "cols": 6, "rows": 3, "roads": [{"dir": "h", "at": 1, "label": "Main Street"}], "places": [{"label": "Stores", "icon": "store", "x": 0, "y": 0},{"label": "Stores", "icon": "store", "x": 1, "y": 0},{"label": "Bus stop", "icon": "bus", "x": 0, "y": 2},{"label": "Empty lot downtown", "icon": "flag", "x": 1, "y": 2, "mark": "Site 1"},{"label": "New houses", "icon": "house", "x": 4, "y": 0},{"label": "New houses", "icon": "house", "x": 5, "y": 0},{"label": "Park", "icon": "park", "x": 4, "y": 2},{"label": "Lot at town edge", "icon": "flag", "x": 5, "y": 2, "mark": "Site 2"}]},
           "thinkSeconds": 15,
           "responseSeconds": 30,
           "models": [
@@ -114,6 +118,7 @@
           "prompt": "Compare the two sites. Tell one way Site 1 is better and one way Site 2 is better. Explain why each one matters for the people in the town.",
           "support": "Use: closer to, farther from, on the other hand, whereas, which means.",
           "visual": { "type": "icons", "icons": ["map", "bus", "park", "people"], "alt": "The town map with Site 1 by the bus stop and Site 2 by the park and houses, and people from the town" },
+          "scene": {"kind": "map", "title": "Our town", "cols": 6, "rows": 3, "roads": [{"dir": "h", "at": 1, "label": "Main Street"}], "places": [{"label": "Stores", "icon": "store", "x": 0, "y": 0},{"label": "Stores", "icon": "store", "x": 1, "y": 0},{"label": "Bus stop", "icon": "bus", "x": 0, "y": 2},{"label": "Empty lot downtown", "icon": "flag", "x": 1, "y": 2, "mark": "Site 1"},{"label": "New houses", "icon": "house", "x": 4, "y": 0},{"label": "New houses", "icon": "house", "x": 5, "y": 0},{"label": "Park", "icon": "park", "x": 4, "y": 2},{"label": "Lot at town edge", "icon": "flag", "x": 5, "y": 2, "mark": "Site 2"}]},
           "thinkSeconds": 30,
           "responseSeconds": 60,
           "models": [
@@ -131,6 +136,7 @@
           "prompt": "The town council will choose one site. Which site should they choose? State your position, give at least two reasons from the map, and respond to one reason someone might disagree with you.",
           "support": "I believe the council should choose ___. First, ___. In addition, ___. Some people might argue ___, but ___.",
           "visual": { "type": "icons", "icons": ["map", "people", "flag", "question"], "alt": "The town map, a group of council members, and a question mark between Site 1 and Site 2" },
+          "scene": {"kind": "map", "title": "Our town", "cols": 6, "rows": 3, "roads": [{"dir": "h", "at": 1, "label": "Main Street"}], "places": [{"label": "Stores", "icon": "store", "x": 0, "y": 0},{"label": "Stores", "icon": "store", "x": 1, "y": 0},{"label": "Bus stop", "icon": "bus", "x": 0, "y": 2},{"label": "Empty lot downtown", "icon": "flag", "x": 1, "y": 2, "mark": "Site 1"},{"label": "New houses", "icon": "house", "x": 4, "y": 0},{"label": "New houses", "icon": "house", "x": 5, "y": 0},{"label": "Park", "icon": "park", "x": 4, "y": 2},{"label": "Lot at town edge", "icon": "flag", "x": 5, "y": 2, "mark": "Site 2"}]},
           "thinkSeconds": 45,
           "responseSeconds": 90,
           "models": [
@@ -167,6 +173,7 @@
           "prompt": "Look at the recipe card for trail mix. Name the ingredients and say how many cups of each one the recipe uses.",
           "support": "Words: cups, cereal, dried apples, seeds, servings.",
           "visual": { "type": "icons", "icons": ["apple", "seed", "scale"], "alt": "A recipe card for trail mix: 3 cups of cereal, 2 cups of dried apples, 1 cup of seeds. Makes 6 servings." },
+          "scene": {"kind": "card", "title": "Trail mix recipe", "footer": "Makes 6 servings", "rows": [{"icon": "plant", "label": "Cereal", "value": "3 cups"},{"icon": "apple", "label": "Dried apples", "value": "2 cups"},{"icon": "seed", "label": "Seeds", "value": "1 cup"}]},
           "thinkSeconds": 15,
           "responseSeconds": 30,
           "models": [
@@ -184,6 +191,7 @@
           "prompt": "Your class needs 18 servings of trail mix. The recipe makes 6 servings. Explain, step by step, how you would change the recipe.",
           "support": "Use: divide, multiply, times, each, ratio, so.",
           "visual": { "type": "icons", "icons": ["people", "apple", "seed"], "alt": "A class of students, and the trail mix ingredients: cereal, dried apples and seeds" },
+          "scene": {"kind": "card", "title": "Trail mix recipe", "footer": "Makes 6 servings · Our class needs 18", "rows": [{"icon": "plant", "label": "Cereal", "value": "3 cups"},{"icon": "apple", "label": "Dried apples", "value": "2 cups"},{"icon": "seed", "label": "Seeds", "value": "1 cup"}]},
           "thinkSeconds": 30,
           "responseSeconds": 60,
           "models": [
@@ -201,6 +209,7 @@
           "prompt": "Dani made the trail mix a different way. She added 2 more cups of each ingredient, so she used 5 cups of cereal, 4 cups of dried apples and 3 cups of seeds. Will her trail mix taste the same as the original? Will it make 18 servings? Explain your reasoning using ratios.",
           "support": "Dani's mix will / will not ___ because ___. The original ratio is ___, but ___. To fix it, ___.",
           "visual": { "type": "icons", "icons": ["apple", "seed", "scale", "question"], "alt": "Dani's trail mix with 5 cups of cereal, 4 cups of dried apples and 3 cups of seeds, next to a question mark" },
+          "scene": {"kind": "compare", "title": "Two trail mixes", "sides": [{"label": "Original recipe", "icons": ["plant", "apple", "seed"], "lines": ["3 cups cereal", "2 cups dried apples", "1 cup seeds"]},{"label": "Dani's mix", "icons": ["plant", "apple", "seed"], "lines": ["5 cups cereal", "4 cups dried apples", "3 cups seeds"]}]},
           "thinkSeconds": 45,
           "responseSeconds": 90,
           "models": [

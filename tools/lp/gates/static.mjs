@@ -3,6 +3,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { loadData } from "../site/data.mjs";
+import { PICTURE_SRC_DIR, SCENE_ART, wrap as sceneWrap } from "../site/scenes.mjs";
+
+const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../..");
+
+import { splitSentences } from "../site/sentences.mjs";
 
 /* ---------- exact rational arithmetic for G-08 ---------- */
 const gcd = (a, b) => {
@@ -102,6 +107,145 @@ function checkVisual(v, where, errs) {
       if (r.length !== v.headers.length)
         errs.push(`${where}: table row length differs from headers`);
   } else errs.push(`${where}: unknown visual type "${v.type}"`);
+}
+
+/** A scene (tools/lp/site/scenes.mjs): the drawn picture a task tells the student to look at. */
+/** An item's `evidence` points at what proves its answer: script line indices (listening) or "paragraph.sentence"
+ * refs into the passage as tools/lp/site/sentences.mjs splits it (reading). The page lights these up for "Prove it". */
+export function checkEvidence(it, set, where, errs) {
+  const ev = it.evidence;
+  if (ev === undefined) return;
+  if (!Array.isArray(ev) || !ev.length)
+    return errs.push(`${where}: evidence must be a non-empty list`);
+  if (new Set(ev.map(String)).size !== ev.length)
+    errs.push(`${where}: evidence repeats a reference`);
+  if (set.domain === "listening") {
+    for (const i of ev)
+      if (!Number.isInteger(i) || i < 0 || i >= (set.script?.lines?.length || 0))
+        errs.push(`${where}: evidence line ${JSON.stringify(i)} is not a line of the script`);
+  } else if (set.domain === "reading") {
+    const paras = set.passage?.paragraphs || [];
+    for (const r of ev) {
+      const m = /^(\d+)\.(\d+)$/.exec(String(r));
+      if (!m || typeof r !== "string" || !paras[m[1]] || !splitSentences(paras[m[1]])[m[2]])
+        errs.push(
+          `${where}: evidence "${r}" is not a sentence of the passage (paragraph.sentence, from 0)`,
+        );
+    }
+  } else errs.push(`${where}: evidence is only for listening and reading items`);
+}
+
+export function checkScene(sc, where, errs, visualAlt) {
+  if (!sc) return;
+  const icon = (n) => {
+    if (n && !ICONS.has(n)) errs.push(`${where}: scene uses unknown icon "${n}"`);
+  };
+  const text = (t, what) => {
+    if (!String(t ?? "").trim()) errs.push(`${where}: scene ${what} is empty`);
+  };
+  if (!visualAlt?.trim()) errs.push(`${where}: a scene needs the task's visual alt text`);
+  // `art` names a drawing in scene-art.mjs (else the drawing is chosen from the label); an unknown name draws nothing.
+  for (const x of [sc.bars, sc.places, sc.rows, sc.sides].flatMap((a) =>
+    Array.isArray(a) ? a : [],
+  ))
+    if (x.art != null && !SCENE_ART.includes(x.art))
+      errs.push(`${where}: scene art "${x.art}" is not a drawing in scene-art.mjs`);
+  switch (sc.kind) {
+    case "bar":
+      if (!(sc.bars?.length >= 2 && sc.bars.length <= 6))
+        errs.push(`${where}: bar scene needs 2-6 bars`);
+      for (const b of sc.bars || []) {
+        text(b.label, "bar label");
+        icon(b.icon);
+        if (!(Number.isFinite(b.value) && b.value >= 0))
+          errs.push(`${where}: bar "${b.label}" has no value`);
+        if (sc.max != null && b.value > sc.max)
+          errs.push(`${where}: bar "${b.label}" is above max`);
+      }
+      break;
+    case "map":
+      if (!(sc.cols >= 2 && sc.cols <= 8 && sc.rows >= 2 && sc.rows <= 6))
+        errs.push(`${where}: map needs 2-8 cols and 2-6 rows`);
+      {
+        const taken = new Set();
+        for (const r of sc.roads || []) {
+          if (!["h", "v"].includes(r.dir)) errs.push(`${where}: road dir must be h or v`);
+          for (let i = 0; i < (r.dir === "h" ? sc.cols : sc.rows); i++)
+            taken.add(r.dir === "h" ? `${i},${r.at}` : `${r.at},${i}`);
+        }
+        if (!sc.places?.length) errs.push(`${where}: map has no places`);
+        for (const p of sc.places || []) {
+          text(p.label, "place label");
+          // a place tile holds two lines of 11 characters under its icon (scenes.mjs)
+          if (sceneWrap(String(p.label || ""), 11).length > 2)
+            errs.push(`${where}: place label "${p.label}" needs more than two lines; shorten it`);
+          icon(p.icon);
+          if (!(p.x >= 0 && p.x < sc.cols && p.y >= 0 && p.y < sc.rows))
+            errs.push(`${where}: place "${p.label}" is off the map`);
+          if (taken.has(`${p.x},${p.y}`))
+            errs.push(`${where}: place "${p.label}" sits on a road or another place`);
+          taken.add(`${p.x},${p.y}`);
+        }
+      }
+      break;
+    case "panels":
+      if (!(sc.panels?.length >= 1 && sc.panels.length <= 4))
+        errs.push(`${where}: panels scene needs 1-4 panels`);
+      for (const p of sc.panels || []) {
+        text(p.caption, "panel caption");
+        if (!p.icons?.length) errs.push(`${where}: a panel has no icons`);
+        for (const n of p.icons || []) icon(n);
+        if (wc(p.caption) > (sc.panels.length === 1 ? 30 : 14))
+          errs.push(`${where}: panel caption is too long to fit`);
+      }
+      break;
+    case "card":
+      if (!(sc.rows?.length >= 2 && sc.rows.length <= 6))
+        errs.push(`${where}: card scene needs 2-6 rows`);
+      for (const r of sc.rows || []) {
+        text(r.label, "card row");
+        icon(r.icon);
+      }
+      break;
+    case "compare":
+      if (!(sc.sides?.length >= 2 && sc.sides.length <= 3))
+        errs.push(`${where}: compare scene needs 2-3 sides`);
+      for (const side of sc.sides || []) {
+        text(side.label, "side label");
+        for (const n of side.icons || []) icon(n);
+        if (!side.lines?.length || side.lines.length > 4)
+          errs.push(`${where}: a side needs 1-4 lines`);
+        for (const l of side.lines || [])
+          if (String(l).length > 30) errs.push(`${where}: compare line "${l}" is too long to fit`);
+      }
+      break;
+    case "picture": {
+      // A library illustration: the file must exist, a crop must sit inside its 640 x 400 canvas, and the
+      // words a screen reader hears (captions) must be there, since an <img> carries only the alt.
+      const file = path.join(REPO, PICTURE_SRC_DIR, String(sc.src || ""));
+      if (!/^[\w.-]+\.svg$/.test(String(sc.src || "")) || !fs.existsSync(file))
+        errs.push(`${where}: picture "${sc.src}" is not in ${PICTURE_SRC_DIR}/`);
+      if (sc.crop) {
+        const [x, y, w, h] = sc.crop;
+        if (
+          ![x, y, w, h].every(Number.isFinite) ||
+          x < 0 ||
+          y < 0 ||
+          w < 80 ||
+          h < 80 ||
+          x + w > 640 ||
+          y + h > 400
+        )
+          errs.push(`${where}: picture crop must be [x, y, w, h] inside 640 x 400`);
+      }
+      if (!sc.captions?.length)
+        errs.push(`${where}: a picture needs captions (what it shows, for screen readers)`);
+      for (const c of sc.captions || []) text(c, "picture caption");
+      break;
+    }
+    default:
+      errs.push(`${where}: unknown scene kind "${sc.kind}"`);
+  }
 }
 
 /** Speaking and writing sets carry a set-level glossary; its words come from the task prompts, supports and frames. */
@@ -231,6 +375,8 @@ export function validateSet(set, errs) {
       )
         errs.push(`${where}: the glossary defines "${asked}", which this item asks about`);
       checkVisual(it.visual, where, errs);
+      checkScene(it.scene, where, errs, it.visual?.alt);
+      checkEvidence(it, set, where, errs);
     });
     if (items.length && !items.some((it) => it.pl === "1-2" && it.visual))
       errs.push(`${id}: no level 1-2 item has a visual support`);
@@ -258,6 +404,15 @@ export function validateSet(set, errs) {
       if (!(t.checklist?.length >= 3 && t.checklist.length <= 4))
         errs.push(`${where}: checklist needs 3-4 entries`);
       checkVisual(t.visual, where, errs);
+      checkScene(t.scene, where, errs, t.visual?.alt);
+      // A task that says "look at the map / graph / recipe card / pictures" must draw it, not a row of icons.
+      if (
+        /\blook at the (?:map|town map|bar graph|graph|recipe card|materials)\b|these (?:three )?pictures/i.test(
+          t.prompt,
+        ) &&
+        !t.scene
+      )
+        errs.push(`${where}: the prompt points at a picture but the task has no scene`);
     });
     checkTaskGlossary(set, errs);
   } else if (d === "writing") {

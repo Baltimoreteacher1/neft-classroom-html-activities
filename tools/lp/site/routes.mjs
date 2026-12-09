@@ -307,7 +307,7 @@ export function renderAll(data, assets) {
         "set-data": setClientData(s),
         "lp-words": wordEntries(setGlossary(s), data.pictures, s.id),
       },
-      mic: s.domain === "speaking",
+      mic: s.domain === "speaking" || s.domain === "listening", // listening: Class voices record the script
       jsonld: {
         "@context": "https://schema.org",
         "@type": "LearningResource",

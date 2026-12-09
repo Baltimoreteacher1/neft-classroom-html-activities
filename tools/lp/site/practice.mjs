@@ -5,6 +5,9 @@ import fs from "node:fs";
 import { art, DOMAIN_CLASS, emblem, sectionHead, tx } from "./atlas.mjs";
 import { icon } from "./icons.mjs";
 import { DISCLAIMER } from "./layout.mjs";
+import { castOf, strategyFor } from "./listen-cast.mjs";
+import { renderScene } from "./scenes.mjs";
+import { splitSentences } from "./sentences.mjs";
 import { CLUSTERS, DOMAINS, ELD, esc, html, PL_LABEL, raw, words } from "./util.mjs";
 
 // docs/fluency-lab-crosswalk.json: the Math Fluency Lab has no "cluster" of its own on this site, so these
@@ -165,6 +168,9 @@ ${onPageDisclaimer()}
 /* ---------- set pages ---------- */
 
 const LETTERS = "ABCD";
+/** A drawn scene when the task has one (scenes.mjs), else its icon row or table. */
+const picture = (x) => (x.scene ? raw(renderScene(x.scene, x.visual?.alt)) : visual(x.visual));
+
 function visual(v, iconFn = icon) {
   if (!v) return "";
   if (v.type === "icons")
@@ -174,17 +180,25 @@ function visual(v, iconFn = icon) {
   return "";
 }
 
-const sentences = (htmlText) =>
-  htmlText
-    .split(/(?<=[.!?])\s+(?=[A-Z"“])/)
-    .map((s) => `<span class="sentence">${s}</span>`)
+// Each sentence carries its "paragraph.sentence" ref, the address an item's `evidence` points at (Prove it).
+const sentences = (htmlText, p) =>
+  splitSentences(htmlText)
+    .map((s, i) => `<span class="sentence" data-ref="${p}.${i}">${s}</span>`)
     .join(" ");
 
-function itemCard(item, n, total) {
+// Words that join ideas, highlighted in the sample answers so students can see what makes a higher-level answer.
+const CONNECTORS =
+  /\b(because|so that|however|although|even though|first|second|next|then|finally|also|for example|for instance|in addition|as a result|therefore|instead|on the other hand|in conclusion|overall|this shows|which means|compared to|but|so)\b/gi;
+const markConnectors = (text) =>
+  raw(esc(text).replace(CONNECTORS, '<mark class="lang-conn">$1</mark>'));
+const connLegend = html`<p class="muted conn-legend"><mark class="lang-conn" data-i18n="stage.connWord">connecting words</mark> <span data-i18n="stage.connLegend">join ideas. Higher levels use more of them.</span></p>`;
+
+function itemCard(item, n, total, kind = "") {
   return html`<li class="q-card" data-item="${item.id}" id="${item.id}">
   <p class="muted"><span>Question ${n} of ${total}</span> · <span class="chip">${PL_LABEL[item.pl]}</span></p>
-  ${visual(item.visual)}
+  ${picture(item)}
   <p class="q-stem">${item.stem}</p>
+  ${kind === "listening" ? html`<p class="no-print no-read q-tools"><button type="button" class="btn small ghost" data-hear-q>${raw(icon("speaker"))}<span data-i18n="stage.hearQ">Hear the question</span></button></p>` : ""}
   <ul class="choices">${item.choices.map(
     (c, i) =>
       html`<li><button type="button" class="choice" data-choice="${i}" aria-pressed="false"><span class="letter" aria-hidden="true">${LETTERS[i]}</span>${c.icon ? raw(icon(c.icon, { cls: "pic" })) : ""}<span>${c.text}</span></button></li>`,
@@ -227,30 +241,67 @@ function readingSet(set) {
   return html`<div class="practice-shell split">
 <section class="source panel passage reading tap-hear atlas-fold" data-content-en aria-labelledby="passage-title">
   <h2 id="passage-title" class="h3">${set.passage.title}</h2>
-  <div class="btn-row no-print passage-tools"><button type="button" class="btn small secondary" data-read-passage>${raw(icon("speaker"))}<span data-i18n="practice.listenPassage">Listen to the passage</span></button><button type="button" class="btn small ghost" data-spanish-help aria-pressed="false"><span data-i18n="practice.spanishHelp">Spanish help</span></button></div>
-  ${set.passage.paragraphs.map((p) => raw(`<p>${sentences(esc(p))}</p>`))}
+  <div class="btn-row no-print passage-tools"><button type="button" class="btn small secondary" data-read-passage>${raw(icon("speaker"))}<span data-i18n="practice.listenPassage">Listen to the passage</span></button><button type="button" class="btn small ghost" data-spanish-help aria-pressed="false"><span data-i18n="practice.spanishHelp">Spanish help</span></button><button type="button" class="btn small ghost" data-highlighter aria-pressed="false" hidden>${raw(icon("pencil"))}<span data-i18n="stage.highlighter">Highlighter</span></button></div>
+  <p class="no-print no-read passage-tip muted" data-i18n="stage.highlightTip">Tip: turn on the highlighter and tap a sentence to mark it.</p>
+  ${set.passage.paragraphs.map((p, i) => raw(`<p data-para="${i}"><span class="para-n" aria-hidden="true">${i + 1}</span>${sentences(esc(p), i)}</p>`))}
   <details class="accordion no-print"><summary><span data-i18n="practice.wordHelp">Word help</span></summary><div class="body"><dl class="kv">${g.map((x) => html`<dt>${x.term}</dt><dd>${x.definition} <span class="muted" lang="es" data-es-gloss>(${x.es}: ${x.esDefinition})</span></dd>`)}</dl></div></details>
 </section>
-<div class="q-col"><ol class="items" data-content-en data-no-wordpop aria-label="Questions">${set.items.map((it, i) => itemCard(it, i + 1, set.items.length))}</ol></div>
+<div class="q-col"><ol class="items" data-content-en data-no-wordpop aria-label="Questions">${set.items.map((it, i) => itemCard(it, i + 1, set.items.length, "reading"))}</ol></div>
 </div>`;
 }
 
 function listeningSet(set) {
   const s = set.script;
+  const cast = castOf(s.lines);
+  const who = (name) => cast.find((c) => c.name === name);
+  const tone = (name) => `cast-c${who(name).n % 6}`;
   return html`<div class="practice-shell">
-<section class="panel listen-panel atlas-fold" data-content-en>
+<section class="panel listen-panel listen-stage atlas-fold" data-content-en data-stage>
   <h2 class="h3">${s.title}</h2><p class="muted">${s.setting}</p>
-  <div class="btn-row no-print" data-audio>
-    <button type="button" class="btn" data-play>${raw(icon("play"))}<span data-i18n="practice.play">Play</span></button>
-    <label class="label" for="speed-${set.id}"><span data-i18n="practice.speed">Speed</span></label>
-    <select id="speed-${set.id}" data-speed><option value="0.75">Slow</option><option value="0.9" selected>Normal</option><option value="1.05">Fast</option></select>
+  <ul class="cast" aria-label="Who is talking" data-i18n-label="stage.cast">${cast.map(
+    (c) =>
+      html`<li class="cast-card ${tone(c.name)}" data-cast="${c.n}"><span class="cast-av" aria-hidden="true">${c.initial}</span><span class="cast-text"><span class="cast-name">${c.name}</span><span class="cast-role" data-i18n="stage.role.${c.role}">${c.role === "adult" ? "Teacher" : "Student"}</span></span><span class="cast-wave" aria-hidden="true"><i></i><i></i><i></i></span></li>`,
+  )}</ul>
+  <ol class="listen-plan no-print" aria-label="How to listen" data-i18n-label="stage.planLabel">
+    <li data-pass="1"><span class="pass-n" aria-hidden="true">1</span><span><strong data-i18n="stage.pass1">First listen: the big idea.</strong> <span data-i18n="stage.pass1Text">Who is talking? What are they talking about?</span></span></li>
+    <li data-pass="2"><span class="pass-n" aria-hidden="true">2</span><span><strong data-i18n="stage.pass2">Second listen: the details.</strong> <span data-i18n="stage.pass2Text">Catch names, numbers and reasons. Write key words.</span></span></li>
+  </ol>
+  <div class="stage-controls no-print" data-audio>
+    <div class="btn-row">
+      <button type="button" class="btn" data-play>${raw(icon("play"))}<span data-i18n="practice.play">Play</span></button>
+      <button type="button" class="btn secondary" data-replay-line disabled>${raw(icon("speaker"))}<span data-i18n="stage.replayLine">Replay this line</span></button>
+    </div>
+    <div class="stage-row">
+      <span class="label" id="speed-${set.id}" data-i18n="practice.speed">Speed</span>
+      <div class="seg seg-speed" role="group" aria-labelledby="speed-${set.id}">
+        <button type="button" data-speed="0.75" aria-pressed="false" data-i18n="stage.slow">Slow</button>
+        <button type="button" data-speed="0.9" aria-pressed="true" data-i18n="stage.normal">Normal</button>
+        <button type="button" data-speed="1.05" aria-pressed="false" data-i18n="stage.fast">Fast</button>
+      </div>
+    </div>
+    <div class="stage-row" data-voices hidden>
+      <span class="label" id="voices-${set.id}" data-i18n="stage.voices">Voices</span>
+      <div class="seg seg-voices" role="group" aria-labelledby="voices-${set.id}">
+        <button type="button" data-voice-src="device" aria-pressed="true" data-i18n="stage.vDevice">This device</button>
+        <button type="button" data-voice-src="studio" aria-pressed="false" data-i18n="stage.vStudio">Studio</button>
+        <button type="button" data-voice-src="class" aria-pressed="false" data-i18n="stage.vClass">Class voices</button>
+      </div>
+    </div>
+    <p class="muted stage-voice-note" data-voice-note aria-live="polite"></p>
+    <ol class="line-strip no-read" aria-label="Lines of the conversation" data-i18n-label="stage.lines">${s.lines.map(
+      (l, i) =>
+        html`<li><button type="button" class="line-dot ${tone(l.speaker)}" data-line="${i}" aria-label="Line ${i + 1}: ${l.speaker}"><span aria-hidden="true">${i + 1}</span></button></li>`,
+    )}</ol>
+    <p class="now-speaking" data-now aria-live="polite"></p>
   </div>
   <p class="muted no-print" data-no-speech hidden>This browser cannot read aloud. Read the words below, or ask a teacher to read them.</p>
+  <details class="accordion no-print listen-notes"><summary><span data-i18n="stage.notes">My notes</span></summary><div class="body"><label class="visually-hidden" for="notes-${set.id}" data-i18n="stage.notes">My notes</label><textarea id="notes-${set.id}" data-notes rows="4" placeholder="Key words, names, numbers…"></textarea></div></details>
   <details class="accordion transcript" data-transcript><summary><span data-i18n="practice.transcript">Show the words</span></summary><div class="body reading tap-hear">
-  ${s.lines.map((l) => html`<p><strong>${l.speaker}:</strong> <span class="line">${l.text}</span></p>`)}
+  ${s.lines.map((l, i) => html`<p class="t-line ${tone(l.speaker)}" data-line="${i}"><strong>${l.speaker}:</strong> <span class="line">${l.text}</span></p>`)}
   </div></details>
+  <details class="accordion no-print class-voices" data-class-voices hidden><summary><span data-i18n="stage.classTitle">Class voices: record this story with real people</span></summary><div class="body" data-class-body></div></details>
 </section>
-<div class="q-col"><ol class="items" data-content-en data-no-wordpop aria-label="Questions">${set.items.map((it, i) => itemCard(it, i + 1, set.items.length))}</ol></div>
+<div class="q-col"><ol class="items" data-content-en data-no-wordpop aria-label="Questions">${set.items.map((it, i) => itemCard(it, i + 1, set.items.length, "listening"))}</ol></div>
 </div>`;
 }
 
@@ -258,13 +309,13 @@ function speakingSet(set) {
   return html`<div class="q-col"><ol class="items tasks" data-content-en aria-label="Speaking tasks">${set.tasks.map(
     (task, i) => html`<li class="q-card task" data-task="${task.id}" id="${task.id}">
   <p class="muted"><span>Task ${i + 1} of ${set.tasks.length}</span> · <span class="chip">${PL_LABEL[task.pl]}</span> · <span class="chip">${task.klu}</span></p>
-  ${visual(task.visual)}
+  ${picture(task)}
   <p class="q-stem">${task.prompt}</p>
   ${task.support ? html`<p class="note">${task.support}</p>` : ""}
   <p class="muted">Think: ${task.thinkSeconds} seconds · Speak: about ${task.responseSeconds} seconds</p>
   <div class="recorder no-print" data-recorder data-think="${task.thinkSeconds}" data-respond="${task.responseSeconds}"></div>
-  <details class="accordion"><summary><span data-i18n="practice.models">Hear sample answers</span></summary><div class="body">
-  ${task.models.map((m) => html`<div class="model"><p class="lvl">Level ${m.level} sample</p><p class="reading">${m.text}</p><button type="button" class="btn small ghost no-print" data-say="${m.text}">${raw(icon("speaker"))}<span data-i18n="read.listen">Listen</span></button><p class="muted teacher-note">${m.note}</p></div>`)}
+  <details class="accordion"><summary><span data-i18n="practice.models">Hear sample answers</span></summary><div class="body">${connLegend}
+  ${task.models.map((m) => html`<div class="model"><p class="lvl">Level ${m.level} sample</p><p class="reading">${markConnectors(m.text)}</p><button type="button" class="btn small ghost no-print" data-say="${m.text}">${raw(icon("speaker"))}<span data-i18n="read.listen">Listen</span></button><p class="muted teacher-note">${m.note}</p></div>`)}
   </div></details>
   <fieldset><legend data-i18n="practice.selfCheck">Check yourself</legend>${task.checklist.map((c, j) => html`<label class="check"><input type="checkbox" data-check="${task.id}-${j}"><span>${c}</span></label>`)}</fieldset>
 </li>`,
@@ -274,7 +325,7 @@ function speakingSet(set) {
 function writingSet(set) {
   return html`<div class="q-col"><ol class="items tasks" data-content-en aria-label="Writing tasks">${set.tasks.map(
     (task, i) => {
-      const paras = (s) => s.split(/\n\n+/).map((p) => html`<p>${p}</p>`);
+      const paras = (s) => s.split(/\n\n+/).map((p) => html`<p>${markConnectors(p)}</p>`);
       return html`<li class="q-card task" data-task="${task.id}" id="${task.id}" data-min="${task.wordTarget[0]}" data-max="${task.wordTarget[1]}">
   <p class="muted"><span>Task ${i + 1} of ${set.tasks.length}</span> · <span class="chip">${PL_LABEL[task.pl]}</span> · <span class="chip">${task.klu}</span> · <span class="chip">${task.wordTarget[0]}–${task.wordTarget[1]} words</span></p>
   <p class="q-stem">${task.prompt}</p>
@@ -286,7 +337,7 @@ function writingSet(set) {
   <span class="print-only write-lines"></span><span class="print-only write-lines"></span>
   <p class="word-count no-print" aria-live="polite" data-count>0 <span data-i18n="practice.words">words</span> (goal: ${task.wordTarget[0]}–${task.wordTarget[1]})</p></div>
   <fieldset><legend data-i18n="practice.selfCheck">Check yourself</legend>${task.checklist.map((c, j) => html`<label class="check"><input type="checkbox" data-check="${task.id}-${j}"><span><strong>${c.dimension}:</strong> ${c.text}</span></label>`)}</fieldset>
-  <details class="accordion"><summary><span data-i18n="practice.exemplars">Sample answers</span></summary><div class="body">
+  <details class="accordion"><summary><span data-i18n="practice.exemplars">Sample answers</span></summary><div class="body">${connLegend}
   ${task.models.map((m) => html`<div class="model"><p class="lvl">Level ${m.level} sample (${words(m.text)} words)</p><div class="reading">${paras(m.text)}</div><ul class="muted">${m.annotations.map((a) => html`<li>${a}</li>`)}</ul></div>`)}
   </div></details>
 </li>`;
@@ -344,9 +395,18 @@ export function setClientData(set) {
     title: set.title,
     items: set.items?.map((it) => ({
       id: it.id,
-      choices: it.choices.map((c) => ({ correct: !!c.correct, why: c.why })),
+      pl: it.pl,
+      stem: it.stem,
+      choiceText: it.choices.map((c) => c.text),
+      evidence: it.evidence || null,
+      choices: it.choices.map((c) => ({
+        correct: !!c.correct,
+        why: c.why,
+        tip: c.correct ? null : strategyFor(c.misconception),
+      })),
     })),
     script: set.script?.lines,
+    cast: set.script ? castOf(set.script.lines) : undefined,
     // Language Lens (writing) and the speaking self-check: the task's Key Language Use, its checklist, and the
     // set's glossary terms. All public on the page already.
     tasks: set.tasks?.map((t) => ({
