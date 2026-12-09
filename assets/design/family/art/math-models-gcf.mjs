@@ -1,6 +1,7 @@
 // Family Math Studio "gcf" model: the greatest common factor of two numbers, found two ways.
 //
 //   data: { a: 24, b: 36 }      two whole numbers from 2 to 200
+//   data: { a: 42, b: 70, method: "list" }   factor pairs, then the factors in order, no prime factors
 //
 // Panel 1, "List the factors": every factor of a and of b as a chip; the factors both lists share are filled
 // (same fill in both rows) and the greatest shared one is drawn with the answer ring. Caption: the shared list
@@ -73,8 +74,19 @@ function chipRows(list, shared, gcf, y) {
   return { svg: out.join(""), h: rows * CHIP_H + (rows - 1) * 6 };
 }
 
+/** Factor pairs of n as [small, large] with small <= large: 12 -> [[1,12],[2,6],[3,4]]. */
+export function factorPairsOf(n) {
+  return factorsOf(n)
+    .filter((k) => k * k <= n)
+    .map((k) => [k, n / k]);
+}
+
 export function renderGcf(d, { lang }) {
-  assertKeys(d, ["a", "b"], 'model "gcf" data');
+  assertKeys(d, ["a", "b", "method"], 'model "gcf" data');
+  if (d && d.method !== undefined && d.method !== "list") {
+    throw new Error('model "gcf" data: method must be "list" when given');
+  }
+  const listOnly = d?.method === "list";
   need(d, "gcf", "a", "b");
   const a = int(d, "gcf", "a", 2, 200);
   const b = int(d, "gcf", "b", 2, 200);
@@ -92,13 +104,26 @@ export function renderGcf(d, { lang }) {
   let y = 4;
 
   // ---- panel 1: list the factors
-  out.push(text(PAD, y + 16, tr(lang, "1. List the factors", "1. Lista los factores"), { anchor: "start", cls: "m-t m-n" }));
+  const heading = listOnly
+    ? tr(lang, "Factor pairs, then the factors in order", "Parejas de factores y luego los factores en orden")
+    : tr(lang, "1. List the factors", "1. Lista los factores");
+  out.push(text(PAD, y + 16, heading, { anchor: "start", cls: "m-t m-n" }));
   y += 30;
   for (const [n, list] of [
     [a, fa],
     [b, fb],
   ]) {
-    out.push(text(PAD, y + 14, tr(lang, `Factors of ${n}`, `Factores de ${n}`), { anchor: "start" }));
+    if (listOnly) {
+      const pairsLine = factorPairsOf(n).map(([x, z]) => `${x} × ${z}`).join("   ");
+      out.push(text(PAD, y + 14, tr(lang, `Factor pairs of ${n}`, `Parejas de factores de ${n}`), { anchor: "start" }));
+      y += 22;
+      for (const line of wrap(pairsLine, 34)) {
+        out.push(text(PAD, y + 14, line, { anchor: "start", cls: "m-t m-n" }));
+        y += 22;
+      }
+      y += 4;
+    }
+    out.push(text(PAD, y + 14, listOnly ? tr(lang, `Factors of ${n}, in order`, `Factores de ${n}, en orden`) : tr(lang, `Factors of ${n}`, `Factores de ${n}`), { anchor: "start" }));
     y += 22;
     const rows = chipRows(list, shared, gcf, y);
     out.push(rows.svg);
@@ -114,6 +139,14 @@ export function renderGcf(d, { lang }) {
     y += 22;
   }
   y += 8;
+  if (listOnly) {
+    const descList = tr(
+      lang,
+      `Find the GCF of ${a} and ${b} with factor pairs. Factor pairs of ${a}: ${factorPairsOf(a).map(([x, z]) => `${x} × ${z}`).join(", ")}. In order, the factors of ${a} are ${fa.join(", ")}. Factor pairs of ${b}: ${factorPairsOf(b).map(([x, z]) => `${x} × ${z}`).join(", ")}. In order, the factors of ${b} are ${fb.join(", ")}. Shared factors: ${sharedList.join(", ")}. The greatest is ${gcf}, so the GCF is ${gcf}.`,
+      `Halla el MCD de ${a} y ${b} con parejas de factores. Parejas de factores de ${a}: ${factorPairsOf(a).map(([x, z]) => `${x} × ${z}`).join(", ")}. En orden, los factores de ${a} son ${fa.join(", ")}. Parejas de factores de ${b}: ${factorPairsOf(b).map(([x, z]) => `${x} × ${z}`).join(", ")}. En orden, los factores de ${b} son ${fb.join(", ")}. Factores compartidos: ${sharedList.join(", ")}. El mayor es ${gcf}, así que el MCD es ${gcf}.`,
+    );
+    return { h: y, body: out.join(""), desc: descList };
+  }
   out.push(`<path class="m-gr" d="M${PAD} ${y}H${W - PAD}"/>`);
   y += 10;
 

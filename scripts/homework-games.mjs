@@ -754,7 +754,19 @@ function buildDecimalGame(config, { title }) {
   });
 }
 
-function buildFactorGame(_config, { title }) {
+function buildFactorGame(config, { title }) {
+  if (config.familyNotes?.v3?.model?.data?.method === "list") {
+    const pairRounds = [
+      { q: "Which is a factor pair of 42?", choices: ["6 × 7", "4 × 10", "5 × 8", "3 × 12"], correct: 0 },
+      { q: "Factors of 12, in order?", choices: ["1, 2, 3, 4, 6, 12", "1, 2, 3, 6, 12", "2, 3, 4, 6", "1, 3, 4, 12"], correct: 0 },
+      { q: "GCF of 12 and 18?", choices: ["6", "3", "36", "2"], correct: 0 },
+      { q: "GCF of 10 and 25?", choices: ["5", "1", "50", "10"], correct: 0 },
+    ];
+    return mcSpeedGame("factor", title, "Factor Pairs!", "¡Parejas de factores!", pairRounds, {
+      en: "List the factor pairs, put the factors in order, and find the greatest one both numbers share.",
+      es: "Hagan la lista de parejas de factores, pongan los factores en orden y busquen el mayor que comparten los dos números.",
+    });
+  }
   const rounds = [
     { q: "Prime number?", choices: ["7", "6", "9", "12"], correct: 0 },
     { q: "GCF of 12 and 18?", choices: ["6", "3", "36", "2"], correct: 0 },
