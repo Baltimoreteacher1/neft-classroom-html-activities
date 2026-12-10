@@ -314,6 +314,7 @@
     "verify:families": "node scripts/verify-family-pages.mjs",
     "qa:loop": "node scripts/qa-run.mjs",
     "qa:fast": "node scripts/qa-run.mjs --changed",
+    "qa:smoke": "npm run -s validate:js-syntax && npm run -s validate:route-contract && npm run -s validate:save-resume && npm run -s validate:static && npm run -s validate:ccss && npm run -s validate:math && npm run -s validate:css-integrity && npm run -s validate:canvas-coverage && npm run -s validate:secrets",
     "validate:production": "node scripts/validate-production.mjs",
     "qa:loop:serial": "bash scripts/qa-loop.sh",
     "qa:danger": "bash scripts/check-dangerous-commands.sh",
