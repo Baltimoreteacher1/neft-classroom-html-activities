@@ -169,7 +169,7 @@ export const BAND_TOUR = {
       "Grade 1 is audio-first. Children can listen to every prompt, and a grown-up can help with the first one.",
     listening: early({
       id: "g1-l-a-hear-cat",
-      title: "Find the Cat",
+      title: "Grandma’s Pet",
       route: "/Listening/A/g1-l-a-hear-cat",
       level: LABEL.A,
       minutes: 4,

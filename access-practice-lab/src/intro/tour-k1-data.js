@@ -97,7 +97,7 @@ export const K1_ACTIVITIES = {
   "k-see": act("K", "Speaking", "A", "gk-s-a-garden-see", "What Do You See?"),
   "k-pond": act("K", "Speaking", "A", "gk-s-a-pond-animal", "Pond Walk"),
   "k-draw": act("K", "Writing", "A", "gk-w-a-draw-garden", "Draw a Garden"),
-  "1-cat": act("1", "Listening", "A", "g1-l-a-hear-cat", "Find the Cat"),
+  "1-cat": act("1", "Listening", "A", "g1-l-a-hear-cat", "Grandma's Pet"),
   "1-ana": act("1", "Listening", "B", "g1-l-b-ana-waters", "Ana Helps"),
   "1-cat-mat": act("1", "Reading", "B", "g1-r-b-cat-mat", "The Cat Naps"),
   "1-sun": act("1", "Reading", "A", "g1-r-a-word-sun", "Read: sun"),

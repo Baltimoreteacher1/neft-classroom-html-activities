@@ -196,7 +196,7 @@ try {
   await page.waitForSelector("[data-k1t-root]");
   check(
     "Grade 1 listening opens a Grade 1 activity",
-    /Find the Cat/.test(await page.locator(".k1t-act.is-primary").innerText()) &&
+    /Grandma.s Pet/.test(await page.locator(".k1t-act.is-primary").innerText()) &&
       (await page.locator('.k1t-act a[href*="/g1-l-a-hear-cat"]').count()) === 1,
   );
 
