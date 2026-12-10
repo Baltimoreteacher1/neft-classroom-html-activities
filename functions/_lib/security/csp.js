@@ -33,7 +33,9 @@ export function newNonce() {
 export function buildCsp(nonce) {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}'`,
+    // 'wasm-unsafe-eval' lets the self-hosted Rive runtime compile rive.wasm (the language studio coach and
+    // other Rive hosts; docs/rive/README.md). It allows WebAssembly compilation only, not JS eval.
+    `script-src 'self' 'nonce-${nonce}' 'wasm-unsafe-eval'`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",

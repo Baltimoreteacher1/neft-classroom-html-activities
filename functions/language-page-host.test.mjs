@@ -226,6 +226,9 @@ await t("everything the lab loads is served on the lab host", () => {
     "/audio/0123456789abcdef0123456789abcdef.dialogue.json",
     "/family-app/home-link.js",
     "/api/signal",
+    // Same-origin POSTs from lab pages: a cross-site 308 drops them (vitals, CSP reports; fixed 2026-12-10).
+    "/api/signal/vital",
+    "/api/csp-report",
     "/api/signals/event",
     "/api/signals/summary",
     "/api/class/join",

@@ -29,7 +29,10 @@ const directive = (name) => policy.split("; ").find((d) => d.startsWith(`${name}
 assert.equal(directive("connect-src"), "connect-src 'self'");
 assert.match(directive("script-src"), /'nonce-NONCE123'/);
 assert.ok(!directive("script-src").includes("unsafe-inline"), "script-src must not allow unsafe-inline");
-assert.ok(!directive("script-src").includes("unsafe-eval"));
+// JS eval stays forbidden; only WebAssembly compilation (Rive runtime) is allowed.
+const scriptTokens = directive("script-src").split(" ");
+assert.ok(!scriptTokens.includes("'unsafe-eval'"), "script-src must not allow JS eval");
+assert.ok(scriptTokens.includes("'wasm-unsafe-eval'"), "Rive needs WebAssembly compilation");
 assert.ok(!/https?:\/\//.test(policy), "no foreign origin anywhere in the policy");
 assert.equal(directive("object-src"), "object-src 'none'");
 assert.ok(policy.includes("report-uri /api/csp-report"));

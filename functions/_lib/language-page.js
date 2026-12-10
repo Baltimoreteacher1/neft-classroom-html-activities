@@ -83,6 +83,11 @@ const LAB_EXACT = new Set([
   "/family-app/home-link.js",
   "/api/signal",
   "/api/signal/",
+  // Page-speed vitals from assets/nt-usage.js: same-origin POST, so it must not redirect to eduwonderlab.com.
+  "/api/signal/vital",
+  // CSP violation reports from the /bcpss-teachers/ pages (functions/_lib/security/csp.js report-uri); a
+  // cross-site redirect drops every report.
+  "/api/csp-report",
   // Mr. Neft, the guide on the teacher and family pages (functions/api/language-guide.js).
   "/api/language-guide",
   // Its anonymous question log, read with the teacher key (functions/api/language-guide/questions.js).
