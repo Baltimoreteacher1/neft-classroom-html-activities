@@ -73,21 +73,17 @@ Current launch activities:
 
 - `geometry-prep/`
 - `surface-area-review/`
-- `unit-5-practice/`
 - `world-architect-math-project/`
 
 Organized unit and subject folders:
 
-- `unit-1/`
-- `unit-4/`
-- `unit-5/`
 - `statistics-data/`
 - `expressions-equations/`
 - `number-system/`
 - `ratios-proportions/`
 - `esol-reading-writing/`
 - `mcap-review/`
-- `math/`
+- `math/` (the old `unit-1/`, `unit-4/` and `unit-5/` folders now live under `math/unit-N/`; their old URLs redirect via `data/routes.json`)
 - `lessons/`
 
 Shared files:

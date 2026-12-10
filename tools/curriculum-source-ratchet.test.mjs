@@ -24,6 +24,8 @@ const ALLOWED = new Set([
   "tools/aws-credits/packs/spanish-backtranslation-qa/spanish-backtranslation-qa.test.mjs",
   "tools/image-audit/inventory.test.mjs",
   "tools/luma.test.mjs",
+  // Builds lesson-shaped URL/R2-key strings for the offload Function; never reads the real folder.
+  "tools/offload-dist-downloads.test.mjs",
 ]);
 
 // The pin. Lower it in the same commit as a migration; never raise it without
