@@ -218,3 +218,5 @@ body[data-lab-view="puzzles"][data-lab-chrome="activity"] #app > .crumbs { displ
   body[data-lab-view="puzzles"][data-lab-chrome="activity"] .pz-play-hero .lead { font-size: 1rem; }
   .pz-empty-slot { width: 34px; }
 }
+/* The header opens this same reading panel; its duplicate floating button must not cover game controls. */
+body[data-lab-view="puzzles"]:has(.lab-tools [data-a11y-open]) > .a11y-fab { display: none !important; }
