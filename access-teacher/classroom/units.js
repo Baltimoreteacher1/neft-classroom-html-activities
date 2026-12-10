@@ -35,6 +35,34 @@ export function writingLabUrl(unitId) {
   return `/bcpss-teachers/writing-lab/?unit=${encodeURIComponent(String(unitId || ""))}`;
 }
 
+/** TWR picker band for a classroom grade: K, 1, 2-3 (grades 2 and 3), 4-5, 6-8. Same ids as the lab's ?grades=. */
+export function twrBand(grade) {
+  const g = String(grade || "");
+  if (g === "K" || g === "1") return g;
+  if (g === "2" || g === "3") return "2-3";
+  if (g === "4" || g === "5") return "4-5";
+  return "6-8";
+}
+
+/** The TWR writing hub for one grade and subject; the hub opens on that subject's sets and shows the teacher bar. */
+export function twrUrl(grade, subject) {
+  const params = new URLSearchParams({ grades: twrBand(grade) });
+  if (SUBJECTS.includes(subject)) params.set("subject", subject);
+  params.set("from", "teacher");
+  return `/access-practice-lab/twr?${params}`;
+}
+
+function twrCardHTML(grade, subject) {
+  return `<li class="uf-twr-item">
+    <a class="uf-unit-card uf-twr-card" href="${esc(twrUrl(grade, subject))}" data-uf-twr>
+      <span class="uf-unit-num uf-twr-kicker"><span class="uf-twr-pen" aria-hidden="true">✎</span> TWR Writing</span>
+      <strong>Sentence-to-paragraph writing for ${esc(gradeLabel(grade))} ${esc(subject)}</strong>
+      <span class="uf-unit-sum">Five-minute sets: build a sentence, join ideas, then write a paragraph about ${esc(subject === "ELA" ? "reading" : subject.toLowerCase())} topics.</span>
+      <span class="uf-unit-go">Open TWR activities →</span>
+    </a>
+  </li>`;
+}
+
 export function domainSlug(domain) {
   const d = String(domain || "").toLowerCase();
   if (d.includes("listen")) return "listening";
@@ -364,8 +392,10 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
                           </li>`;
                         })
                         .join("")}
+                      ${twrCardHTML(state.grade, state.subject)}
                     </ul>`
-                  : `<p class="fine">No units found for ${esc(gradeLabel(state.grade))} ${esc(state.subject)}.</p>`
+                  : `<p class="fine">No units found for ${esc(gradeLabel(state.grade))} ${esc(state.subject)}.</p>
+                    <ul class="uf-unit-grid" role="list">${twrCardHTML(state.grade, state.subject)}</ul>`
           }
         </div>
 
@@ -402,8 +432,12 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
         import("../../shared/class-platform/bcpss-assignments.js"),
       ]);
       const makers = indexes
-        ? indexes.map((n) => (level) =>
-            activityItem(unitId, n, { title: acts[n - 1]?.title || "", level: level || state.level }),
+        ? indexes.map(
+            (n) => (level) =>
+              activityItem(unitId, n, {
+                title: acts[n - 1]?.title || "",
+                level: level || state.level,
+              }),
           )
         : [(level) => studioItem(unitId, { level: level || state.level })];
       openAssignDialog({ makers, heading });
@@ -469,13 +503,20 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
     const share = t.closest("[data-uk-share]");
     if (share) {
       const n = Number(share.dataset.ukShare);
-      await openAssign([n], `Share “${numberedActivities(state.detail?.studio)[n - 1]?.title || "this activity"}”`);
+      await openAssign(
+        [n],
+        `Share “${numberedActivities(state.detail?.studio)[n - 1]?.title || "this activity"}”`,
+      );
       return true;
     }
     const lessonBtn = t.closest("[data-uk-assign-lesson]");
     if (lessonBtn) {
       const lesson = state.plans?.lessons?.[Number(lessonBtn.dataset.ukAssignLesson)];
-      if (lesson) await openAssign(lesson.steps.map((a) => a.n), `Assign ${lesson.title}`);
+      if (lesson)
+        await openAssign(
+          lesson.steps.map((a) => a.n),
+          `Assign ${lesson.title}`,
+        );
       return true;
     }
     if (t.closest("[data-uk-assign-unit]")) {

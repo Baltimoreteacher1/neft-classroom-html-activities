@@ -2,7 +2,7 @@
 // question at a time. This file owns routing into a set, the saved state (model.js) and the events; items.js draws
 // and grades the questions. Untimed: nothing here is a score against anyone, stars only record how it went for you.
 import { BAND_INFO } from "../bands.js";
-import { loadTwr } from "../content.js";
+import { loadTwr, loadTwrGlossary } from "../content.js";
 import { award } from "../engagement.js";
 import { i18nFor } from "../i18n.js";
 import { frameHTML, familyTeacherHTML, hearBtn, hearPairHTML } from "../prep/ui.js";
@@ -20,10 +20,13 @@ import {
   writeChecklist,
   writeComplete,
 } from "./model.js";
+import { lensHref } from "./hub-extras.js";
 import { STRATEGIES, TWR_STEPS } from "./registry.js";
+import { firstTryStreak, mirrorParts, wordBank } from "./write-tools.js";
 
+/** Links keep the lens the hub was opened with (?subject=, ?from=teacher). */
 export const twrHref = (slug, id, band) =>
-  `${BASE}/twr${slug ? `/${slug}` : ""}${id ? `/${id}` : ""}?grades=${BAND_INFO[band]?.picker || band}`;
+  lensHref(`${slug ? `/${slug}` : ""}${id ? `/${id}` : ""}`, band);
 
 let cur = null; // { strat, set, sets, st, band, I }
 
@@ -98,11 +101,38 @@ function practiceHTML(I, set, st, band) {
       >
       ${set.items.map((_, i) => html`<span class="twr-dot ${i < n || st.checked?.[itemKey(i)]?.ok ? "is-done" : ""} ${i === n ? "is-now" : ""}" aria-hidden="true"></span>`)}
       <span class="twr-progress-text" aria-hidden="true">${n + 1} / ${set.items.length}</span>
+      ${streakHTML(I, set, st, n)}
     </p>
     ${renderItem(I, set, n, st, early(band))}`;
 }
 
 const nSay = (st) => (st.answers?.say || []).length;
+
+/** "3 in a row" after the third first-try answer in a row; quiet otherwise. Never counts misses against anyone. */
+function streakHTML(I, set, st, n) {
+  const k = firstTryStreak(st, n);
+  return k >= 2
+    ? html`<span class="twr-streak">${icon("sparkle")} ${I.T(`${k} in a row`, `${k} seguidas`)}</span>`
+    : "";
+}
+
+/** Tap a word to add it where the cursor is. Words come from the set's own checklist. */
+function wordBankHTML(I, w) {
+  const words = wordBank(w);
+  if (!words.length) return "";
+  return html`<div class="twr-bank" role="group" aria-label="${I.S("Word bank", "Banco de palabras")}">
+    <span class="twr-bank-label">${I.T("Tap to add:", "Toca para agregar:")}</span>
+    ${words.map((wd) => html`<button type="button" class="twr-chip" data-prep-act="word" data-word="${wd}" lang="en">${wd}</button>`)}
+  </div>`;
+}
+
+/** The learner's own writing, with the checklist words lit as they appear. Visual only: the checklist speaks. */
+function mirrorHTML(w, text) {
+  const parts = mirrorParts(w, text);
+  const body = parts.map((p) => (p.hit ? html`<mark class="twr-hit">${p.text}</mark>` : html`${p.text}`));
+  // One line on purpose: the mirror keeps the learner's own line breaks (pre-wrap), so template whitespace would show.
+  return html`<p class="twr-mirror ${parts.length ? "" : "is-empty"}" data-twr-mirror data-no-wordpop aria-hidden="true" lang="en">${body}</p>`;
+}
 
 function checklistHTML(I, w, text) {
   return html`<ul
@@ -165,6 +195,7 @@ function writeHTML(I, set, st, band) {
       placeholder="${I.S("Write here…", "Escribe aquí…")}"
     >
 ${text}</textarea>
+    ${wordBankHTML(I, w)} ${mirrorHTML(w, text)}
     <p class="twr-write-tools">
       ${w.frame ? html`<button type="button" class="btn small" data-prep-act="frame">${I.T("Use the starter", "Usar el comienzo")}</button>` : ""}
       ${hearBtn(I, text || w.prompt, I.T("Hear my writing", "Escuchar lo que escribí"))}
@@ -204,6 +235,7 @@ function finishHTML(I, set, st, band, strat) {
         ${[1, 2, 3].map((n) => html`<span class="twr-star ${n <= stars ? "is-on" : ""}">${icon("star")}</span>`)}
       </p>
       <h3 class="twr-finish-h">${I.T("You finished!", "¡Terminaste!")}</h3>
+      ${st.answers?.write ? html`<p class="twr-book-note">${icon("bookmark")} ${I.T("Saved to My Sentence Book.", "Guardado en Mi libro de oraciones.")} <a href="${twrHref("", "", band)}#twr-book">${I.T("See your book", "Ver tu libro")}</a></p>` : ""}
       <p>${I.T(set.learn.rule, set.learn.ruleEs)}</p>
       ${
         st.answers?.write
@@ -265,6 +297,10 @@ function settle(ctx, focus) {
 function advance(ctx) {
   const { st, set } = cur;
   st.step = Math.min((st.step || 0) + 1, TWR_STEPS.length - 1);
+  if (st.step === TWR_STEPS.length - 1) {
+    st.title = set.title; // My Sentence Book shows the set name without loading content
+    st.titleEs = set.titleEs;
+  }
   if (st.step === TWR_STEPS.length - 1 && !st.done) {
     st.done = true;
     award(ctx, `twr:${set.id}`, 4, `TWR ${set.title}`);
@@ -327,6 +363,10 @@ export function onClick(e, ctx) {
     document.getElementById("twrWrite")?.focus();
     return true;
   }
+  if (act === "word") {
+    insertWord(btn.dataset.word || "");
+    return true;
+  }
   if (act === "model") {
     st.modelSeen = true;
     save();
@@ -360,6 +400,23 @@ export function onChange(e, ctx) {
   ctx.rerender({ keepFocus: true });
 }
 
+/** Put a word bank word at the caret with a space on each side, then let onInput refresh the live parts. */
+function insertWord(word) {
+  const ta = document.getElementById("twrWrite");
+  if (!ta || !word) return;
+  const a = ta.selectionStart ?? ta.value.length;
+  const b = ta.selectionEnd ?? a;
+  const before = ta.value.slice(0, a);
+  const after = ta.value.slice(b);
+  const lead = before && !/\s$/.test(before) ? " " : "";
+  const tail = after && /^\s/.test(after) ? "" : " ";
+  ta.value = `${before}${lead}${word}${tail}${after}`.slice(0, 1500);
+  const pos = Math.min(ta.value.length, before.length + lead.length + word.length + tail.length);
+  ta.focus();
+  ta.setSelectionRange(pos, pos);
+  ta.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
 /** Typing never re-renders (that would move the caret): only the live checklist and the model button refresh. */
 export function onInput(e) {
   if (!cur) return;
@@ -370,14 +427,49 @@ export function onInput(e) {
   save();
   const live = document.querySelector("[data-twr-live]");
   if (live) live.outerHTML = toHtml(checklistHTML(cur.I, cur.set.write, t.value));
+  const mirror = document.querySelector("[data-twr-mirror]");
+  if (mirror) mirror.outerHTML = toHtml(mirrorHTML(cur.set.write, t.value));
   const model = document.querySelector('[data-prep-act="model"]');
   if (model) model.disabled = wordList(t.value).length < 3;
   const next = document.querySelector('.prep-steps-nav [data-prep-act="next"]');
   if (next) next.setAttribute("aria-disabled", String(!ready(cur.set, cur.st, 2)));
 }
 
+// ---------------------------------------------------------------------------------------- tap-a-word popups
+// Every meaningful word in the step (rule, model, questions, choices, texts, prompts, feedback) opens the shared
+// word popup: a picture, a simple meaning, Listen and the Spanish word. Headings, buttons, links and the mirror stay
+// plain. The glossary is per band and loads once; the popup module loads on the first set page.
+const READING_BAND = { K: "K-2", 1: "K-2", "2-3": "K-2", "3-5": "3-5", "6-8": "6-8" };
+let words = null; // disconnect() of the current attachment
+let wordsReq = 0;
+
+export async function attachWords(root, band) {
+  const req = ++wordsReq;
+  words?.();
+  words = null;
+  const step = root?.querySelector?.(".twr-skill .prep-step");
+  if (!step) return;
+  // Headings and small labels ("Model", "Notice:") stay plain; the sentences around them are what learners read.
+  for (const el of step.querySelectorAll("#prepStepH, .twr-model figcaption, .twr-notice > strong, .fb-title"))
+    el.setAttribute("data-no-wordpop", "");
+  const [mod, data] = await Promise.all([
+    import("/shared/bcpss/word-popup.js").catch(() => null),
+    loadTwrGlossary(band).catch(() => null),
+  ]);
+  if (req !== wordsReq || !mod || !data?.terms?.length || !step.isConnected) return;
+  words = mod.attachWordPopups(step, data.terms, { band: READING_BAND[band] || "3-5" });
+}
+
+function detachWords() {
+  wordsReq += 1;
+  words?.();
+  words = null;
+  import("/shared/bcpss/word-popup.js").then((m) => m.closeWordPopup()).catch(() => {});
+}
+
 export function unmount() {
   stopSpeech();
+  detachWords();
   cur = null;
 }
 
