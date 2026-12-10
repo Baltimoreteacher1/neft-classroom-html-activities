@@ -10,12 +10,12 @@ export default {
       ],
       "answer": 0,
       "evidence": [
-        "Take a ruler.",
-        "Today we will measure our bean plant.",
+        "Take a ruler, not the scale.",
+        "Today we will measure our bean plant to see how tall it is.",
         "We measure in centimeters."
       ],
       "evidenceAnswer": 0,
-      "focus": "Take a ruler.",
+      "focus": "Take a ruler, not the scale.",
       "cue": "Listen for the name of the tool. The unit centimeters tells how the length is measured."
     },
     {
