@@ -210,7 +210,7 @@ export const LISTED = {
   "bcpss-unit": 162,
   "reading-ladder": 18,
   missions: 9,
-  "puzzle-den": 61,
+  "puzzle-den": 79,
   "mentor-texts": 32,
   "newsroom-prompts": 48,
   "reading-path": 15,
