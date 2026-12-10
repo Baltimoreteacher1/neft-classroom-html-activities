@@ -4,6 +4,8 @@
 //                             Experience Builder projects and recently opened pages (was the "My Resources" task).
 // It also marks this browser as a teacher's (accessPracticeLab:v1:audience) so the lab can offer "Back to Teacher Hub",
 // and keeps every link's ?grades= in step with the band chosen above (the `th:band` event from command-center.js).
+import { sequenceEntryHTML } from "/access-practice-lab/src/sequence/entry.js";
+import { makeI18n } from "/access-practice-lab/src/i18n.js";
 import { rememberAudience } from "/access-practice-lab/src/audience.js";
 import { DESTINATIONS } from "/access-practice-lab/src/sitemap.js";
 import {
@@ -174,7 +176,7 @@ function workspaceHTML() {
 function renderMorning() {
   if (!morningHost) return;
   morningHost.innerHTML = toHtml(
-    html`<section class="th-morning" aria-labelledby="thMorningTitle">${morningHTML()}</section>`,
+    html`${sequenceEntryHTML(makeI18n("en"), { band, role: "teacher" })}<section class="th-morning" aria-labelledby="thMorningTitle">${morningHTML()}</section>`,
   );
 }
 

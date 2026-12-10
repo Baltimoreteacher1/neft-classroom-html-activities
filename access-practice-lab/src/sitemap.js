@@ -1371,12 +1371,17 @@ const ALL_DESTINATIONS = Object.freeze([
     ),
   },
   {
+    id: "learning-path", section: "progress", skill: "Mixed", kind: "progress", for: ["student", "family", "teacher"], top: true,
+    href: "learning-path", icon: "road", title: P("Learning path and scope and sequence", "Ruta y plan de aprendizaje"),
+    text: P("Eight connected units with grade-appropriate lessons and family connections.", "Ocho unidades conectadas con lecciones para cada grado y conexiones familiares."),
+  },
+  {
     id: "path",
     section: "progress",
     skill: "Mixed",
     kind: "progress",
     for: S,
-    top: true,
+    top: false,
     href: "path",
     icon: "growth",
     title: P("My Language Path", "Mi camino del lenguaje"),

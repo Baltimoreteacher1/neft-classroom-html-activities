@@ -11,7 +11,7 @@ import { toHtml } from "../util.js";
 /** Views that are tools, dashboards, games or recorders rather than lessons and skills to take to paper. */
 const NOT_PAGES = new Set(
   (
-    "daily-discovery museum art-museum home search explore start passport growth efficacy students family family-start family-bridge practice-together " +
+    "learning-path daily-discovery museum art-museum home search explore start passport growth efficacy students family family-start family-bridge practice-together " +
     "class class-quiz class-teacher classroom session-done privacy accessibility method styleguide site-guide " +
     "test tests test-adaptive test-live-tools test-modes test-report test-rehearsal assess arena games language-games puzzles " +
     "play skill-arcade mission voice speak say-it-right simulator radar bridge architect lesson-scanner snap-a-page essentials"

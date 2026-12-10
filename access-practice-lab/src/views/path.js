@@ -1,3 +1,4 @@
+import { sequenceEntryHTML } from "../sequence/entry.js";
 // My Language Path (/path): the student home for the language engines. My next mission, my Language DNA
 // (four domains, practice evidence kept apart from any official result), my growth constellation (a node
 // graph with a list alternative), my recommended next goal, and where I left off. Everything is read from
@@ -10,7 +11,7 @@ import { CURIOSITY_MISSIONS } from "../curiosity/missions.js";
 import { OFFICIAL_DOMAINS } from "../lang/official-scores.js";
 import { TOOLS } from "../content/scaffold-items.js";
 import { i18nFor } from "../i18n.js";
-import { BASE, DOMAIN_META, esc, formatDate, html, icon, raw } from "../util.js";
+import { BASE, DOMAIN_META, ensureStylesheet, esc, formatDate, html, icon, raw } from "../util.js";
 import { entryHref, entryTitle, readPath, scaffoldHref } from "./path-data.js";
 
 import {
@@ -367,6 +368,7 @@ function curiosityProgressionHTML(I, band) {
 }
 
 export async function render(ctx) {
+  await ensureStylesheet("path.css");
   const I = i18nFor(ctx);
   const band = ctx.band;
   const d = readPath(band);
@@ -389,6 +391,7 @@ export async function render(ctx) {
           ${I.T("What to do next, how your language is growing, and where you left off. It comes from your own saved work.", "Qué hacer después, cómo crece tu lenguaje y dónde te quedaste. Sale de tu propio trabajo guardado.")}
         </p>
       </header>
+      ${sequenceEntryHTML(I, { band })}
       <div class="pa-top">${missionHTML(I, d, band)}${continueHTML(I, d, band)}</div>
       ${curiosityProgressionHTML(I, band)}
       ${dnaHTML(I, d, band)} ${constellationHTML(I, d, band)} ${goalHTML(I, d, band)}

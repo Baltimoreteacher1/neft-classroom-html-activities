@@ -66,6 +66,7 @@ const VIEW_LOADERS = {
   "guided-units": () => import("./views/guided-units.js"),
   journey: () => import("./views/journey.js"),
   path: () => import("./views/path.js"),
+  "learning-path": () => import("./views/learning-path.js"),
   scaffold: () => import("./views/scaffold.js"),
   move: () => import("./views/move.js"),
   stories: () => import("./views/stories.js"),
@@ -279,6 +280,7 @@ export function parseRoute(pathname = location.pathname, search = location.searc
   if (a === "language-games") return { ...r, view: a, id: b || "", chapter: c || "" };
   // /simulations/<mission>[/<part>], /experience-builder[/<id>], /time-machine[/<tab>], /pathways/<id>[/<stage>]
   // /activity-studio[/new|/mine|/sample|/<id>] (the teacher studio) and /do/<id> (a published student activity).
+  if (a === "learning-path") return { ...r, view: a };
   if (a === "teacher-experience") return { ...r, view: a, id: b || "" };
   if (a === "activity-studio" || a === "do")
     return { ...r, view: a, id: b || "", sub: c || "", q: Object.fromEntries(q) };

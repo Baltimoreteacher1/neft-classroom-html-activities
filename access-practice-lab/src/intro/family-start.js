@@ -1,3 +1,4 @@
+import { sequenceEntryHTML } from "../sequence/entry.js";
 // Family Hub (/family-start): where the home's "Families" door and the Families nav link land.
 //
 // One calm page, top to bottom (2026-12-09 rebuild): a short header with a one-tap switch to the other language and the
@@ -323,6 +324,7 @@ export async function render(ctx) {
         </div>
         <div class="fs-head-art" aria-hidden="true"><img src="${BASE}/pictures/atlas/scene-families.svg" alt="" width="1200" height="520" decoding="async" /></div>
       </header>
+      ${sequenceEntryHTML(I, { band: pick ? band : "", role: "family" })}
       <section class="fs-tasks" aria-labelledby="fsTasksTitle">
         <h2 id="fsTasksTitle">${I.T("What do you need today?", "¿Qué necesita hoy?")}</h2>
         <ul class="fs-task-grid">${main.map((c) => taskHTML(I, c, quick))}</ul>

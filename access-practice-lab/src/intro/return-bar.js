@@ -7,7 +7,7 @@ import { BASE, esc } from "../util.js";
 import { ACTIVITIES, ACTIVITY_BY_ID, RECOMMENDED_NEXT, RECOMMENDED_NEXT_FAMILY } from "./data.js";
 
 const KEY = "accessPracticeLab:intro-return";
-const INTRO_VIEWS = new Set(["start", "practice-together", "site-guide"]);
+const INTRO_VIEWS = new Set(["start", "practice-together", "site-guide", "learning-path"]);
 
 /** Where each `intro` id returns to, and what the button says. */
 export const RETURNS = {
@@ -39,6 +39,7 @@ export const RETURNS = {
     en: "Back to Practice Together",
     es: "Volver a Practicar juntos",
   },
+  sequence: { to: "/learning-path", en: "Back to my learning path", es: "Volver a mi ruta de aprendizaje" },
   siteguide: { to: "/site-guide", en: "Back to Guide", es: "Volver a la guía" },
 };
 
@@ -129,6 +130,11 @@ export function mountReturnBar(ctx) {
   }
   bar.setAttribute("aria-label", I.S("Return to the introduction", "Volver a la introducción"));
   const label = I.S(r.en, r.es);
-  bar.innerHTML = `<a class="btn btn-primary" href="${BASE}${r.to}"><span aria-hidden="true">←</span> ${esc(label)}</a><button type="button" class="btn ghost" data-intro-return-close>${esc(I.S("Hide", "Ocultar"))}</button>`;
+  let sequenceParams = null;
+  if (state.from === "sequence") {
+    try { sequenceParams = new URLSearchParams(sessionStorage.getItem("accessPracticeLab:sequence-return") || ""); } catch { sequenceParams = new URLSearchParams(); }
+  }
+  const returnTo = sequenceParams ? `${r.to}?${sequenceParams}` : r.to;
+  bar.innerHTML = `<a class="btn btn-primary" href="${BASE}${returnTo}"><span aria-hidden="true">←</span> ${esc(label)}</a><button type="button" class="btn ghost" data-intro-return-close>${esc(I.S("Hide", "Ocultar"))}</button>`;
   document.body.classList.add("has-intro-return");
 }

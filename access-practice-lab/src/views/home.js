@@ -1,3 +1,4 @@
+import { sequenceEntryHTML } from "../sequence/entry.js";
 // Home: the audience doors and the page h1 (home-audience.js), then the student start (grade, Continue, the four
 // skills; home-start.js), today's session, the four studios, everything else to explore (home-registry.js),
 // growth, practice tests, search, and the teacher and family sections.
@@ -115,7 +116,7 @@ export async function render(ctx) {
     const [{ subjectBandHTML }] = await Promise.all([import("../subjects/cards.js"), ensureStylesheet("subjects.css")]);
     return {
       title: "",
-      html: html`${audienceHTML(I, { shortcuts })}${subjectBandHTML(I, band)}${chooseGradeHTML(I, ctx, { band, available: ctx.bands })}${museumEntryHTML(I)}`,
+      html: html`${audienceHTML(I, { shortcuts })}${sequenceEntryHTML(I)}${subjectBandHTML(I, band)}${chooseGradeHTML(I, ctx, { band, available: ctx.bands })}${museumEntryHTML(I)}`,
     };
   }
   const [domains, road, shared] = await Promise.all([
@@ -296,7 +297,7 @@ export async function render(ctx) {
     html: html`${audienceHTML(I, {
       grades: band,
       shortcuts: continueShortcuts({ band, practiceHref: target.kind !== "start" && !target.href.startsWith("#") ? target.href : "" }),
-    })}${startHTML(I, ctx, { band, available: ctx.bands, focusCounts, target, missions, resume, dueCount: due.length, nextStep })}
+    })}${sequenceEntryHTML(I, { band })}${startHTML(I, ctx, { band, available: ctx.bands, focusCounts, target, missions, resume, dueCount: due.length, nextStep })}
       ${museumEntryHTML(I, band)}
       ${languageMoveHTML(I, band)}
       ${subjectBandHTML(I, band)}

@@ -10,6 +10,7 @@ import { BASE, html, icon, raw } from "./util.js";
 
 const HIDDEN_VIEWS = new Set([
   "home",
+  "learning-path",
   "session-done",
   "early",
   "test",
@@ -39,6 +40,13 @@ export function gradeSwitchTarget(route = {}, band, { canOpen = () => true, curr
   if (view === "family-start") {
     const pick = GRADE_PICKS.find((p) => p.content.includes(band))?.id;
     return `${BASE}/family-start?${pick ? `pick=${pick}&` : ""}grades=${band}`;
+  }
+  if (view === "learning-path") {
+    const source = new URLSearchParams(currentSearch);
+    const params = new URLSearchParams();
+    for (const key of ["for", "unit", "week", "focus", "support"]) if (source.has(key)) params.set(key, source.get(key));
+    params.set("grades", band);
+    return `${BASE}/learning-path?${params}`;
   }
   if (view === "search") {
     const source = new URLSearchParams(currentSearch);

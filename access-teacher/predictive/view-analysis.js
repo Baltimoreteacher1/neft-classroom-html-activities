@@ -6,6 +6,7 @@ import { bestYearPairs, consecutiveYearStudents, describe, pairedSummary } from 
 import { ASSESSMENTS, DOMAINS } from "./rules.js";
 import { h, table } from "./dom.js";
 import { emptyState, heading } from "./view-common.js";
+import { learningPathPanel } from "./view-learning-path.js";
 
 const keys = [...DOMAINS, "Overall"];
 const score = (record, key) => (key === "Overall" ? record.composites.Overall.level : record.domains[key].level);
@@ -133,6 +134,7 @@ export function renderAnalysis(ws) {
     heading(2, "Statistical Lab"),
     h("p", { class: "lead" }, "Explore score distributions, matched domain differences, and year-to-year change. Each result says what was measured and how much evidence supports it."),
     h("aside", { class: "pi-analysis-note", role: "note" }, h("strong", {}, "Data stays on this device. "), "The calculations use reported scores only. They are summaries of your selected class, not diagnoses, placement decisions, causal claims, or individual predictions."),
+    learningPathPanel(ws, ws.student(), { picker: true }),
     distributionPanel(ws, cohorts),
     comparisonPanel(ws, cohorts),
     growthPanel(ws),

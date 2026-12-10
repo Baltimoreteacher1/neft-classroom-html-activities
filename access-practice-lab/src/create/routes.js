@@ -338,6 +338,7 @@ export const ROUTES = Object.freeze({
   ),
   passport: hub(NO_CONTENT_RECORD("My Passport")),
   path: hub(NO_CONTENT_RECORD("My Language Path")),
+  "learning-path": excluded("A connected scope and sequence with native lessons.", { tray: false }),
   portfolio: hub(NO_CONTENT_RECORD("My portfolio")),
   program: hub("Program and strategies pages."),
   "publisher-demo": hub("Publisher demo."),

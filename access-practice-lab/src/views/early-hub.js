@@ -1,3 +1,4 @@
+import { sequenceEntryHTML } from "../sequence/entry.js";
 // Early learners' home (/early?grades=K|1|2-3) and its pages:
 //   /early            the band home: Pepita and the audio-first switch, a sticky quick-jump bar, "Start here" doors
 //                     (Play a mix, Listen, Read, Talk, Write, Phonics, Play), My Wonder Garden, then grouped pages
@@ -87,7 +88,7 @@ async function homeHTML(ctx, I) {
   // Same top of page as the Grades 3–8 home (its heading is the page h1, so this band heading is an h2): the four audience doors, then the band's practice.
   return {
     title: I.S(`${info.label} practice`, `Práctica de ${info.labelEs}`),
-    html: html`${audienceHTML(I, { grades: info.picker, shortcuts: continueShortcuts({ band: info.picker }) })}<section class="early-home ehub" aria-labelledby="earlyTitle">
+    html: html`${audienceHTML(I, { grades: info.picker, shortcuts: continueShortcuts({ band: info.picker }) })}${sequenceEntryHTML(I, { band })}<section class="early-home ehub" aria-labelledby="earlyTitle">
       <header class="panel early-hero ehub-hero">
         <div class="early-hero-guide">${raw(guideSVG())}</div>
         <div class="ehub-hero-text">

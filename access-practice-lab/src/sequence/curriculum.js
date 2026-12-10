@@ -1,0 +1,780 @@
+// Authored learning sequence. Suggested pacing is flexible; units are not proficiency levels.
+// Adult-read text, oral response and dictation are valid access paths in every band.
+const P = (en, es) => [en, es];
+const Q = (prompt, choices, answer, feedback) => ({ prompt, choices, answer, feedback });
+const weeks = (rows) => rows.map(([title, focus]) => ({ title, focus }));
+
+export const UNITS = [
+  {
+    id: "belong", title: P("Join in and ask for help", "Participar y pedir ayuda"),
+    goal: P("I can join a conversation, ask a clear question, and respond to someone.", "Puedo participar en una conversación, hacer una pregunta clara y responder a otra persona."),
+    klu: "Inform", prerequisite: P("Bring a gesture, word, or question you already use to communicate.", "Trae un gesto, una palabra o una pregunta que ya uses para comunicarte."),
+    weeks: weeks([
+      [P("Notice a helpful exchange", "Observar una conversación útil"), P("Listen for who needs something and how a partner responds.", "Escucha quién necesita algo y cómo responde otra persona.")],
+      [P("Make a clear request", "Hacer una petición clara"), P("Name what you need and ask a specific question.", "Di lo que necesitas y haz una pregunta específica.")],
+      [P("Build a conversation", "Desarrollar una conversación"), P("Take turns, listen to the response, and add a useful question.", "Toma turnos, escucha la respuesta y agrega una pregunta útil.")],
+      [P("Use it in a new situation", "Usarlo en una situación nueva"), P("Ask for clarification in a different task and reflect on what helped.", "Pide una aclaración en una tarea diferente y piensa en lo que te ayudó.")],
+    ]),
+  },
+  {
+    id: "describe", title: P("Describe with useful details", "Describir con detalles útiles"),
+    goal: P("I can help someone understand a person, place, or object by choosing precise details.", "Puedo ayudar a alguien a comprender una persona, un lugar o un objeto al elegir detalles precisos."),
+    klu: "Inform", prerequisite: P("Use a request from Unit 1 to ask about a word you need.", "Usa una petición de la Unidad 1 para preguntar por una palabra que necesites."),
+    weeks: weeks([
+      [P("Notice the details", "Observar los detalles"), P("Find details that help you picture the subject.", "Busca detalles que te ayuden a imaginar el tema.")],
+      [P("Choose precise words", "Elegir palabras precisas"), P("Name the subject and add details a listener needs.", "Nombra el tema y agrega los detalles que necesita quien escucha.")],
+      [P("Organize a description", "Organizar una descripción"), P("Group related details so the description is easy to follow.", "Agrupa los detalles relacionados para que la descripción sea fácil de seguir.")],
+      [P("Describe something new", "Describir algo nuevo"), P("Describe a new subject and revise a vague word.", "Describe un tema nuevo y mejora una palabra poco precisa.")],
+    ]),
+  },
+  {
+    id: "sequence", title: P("Tell it in order", "Contarlo en orden"),
+    goal: P("I can put events or steps in an order someone can follow.", "Puedo organizar hechos o pasos en un orden que otra persona pueda seguir."),
+    klu: "Narrate", prerequisite: P("Bring the precise nouns and actions you practiced in Unit 2.", "Usa los sustantivos y las acciones precisas que practicaste en la Unidad 2."),
+    weeks: weeks([
+      [P("Find the order", "Encontrar el orden"), P("Listen and look for what happens first, next, and last.", "Escucha y busca lo que sucede primero, después y al final.")],
+      [P("Connect the steps", "Conectar los pasos"), P("Use time words to connect important actions.", "Usa palabras de tiempo para conectar acciones importantes.")],
+      [P("Make the sequence clear", "Aclarar la secuencia"), P("Include the steps a partner needs and repair a missing step.", "Incluye los pasos que necesita otra persona y agrega un paso que falte.")],
+      [P("Explain a new sequence", "Explicar una secuencia nueva"), P("Apply the same language to another routine, event, or process.", "Aplica el mismo lenguaje a otra rutina, otro hecho u otro proceso.")],
+    ]),
+  },
+  {
+    id: "main-idea", title: P("Find and explain the main idea", "Encontrar y explicar la idea principal"),
+    goal: P("I can tell what a text is mainly about and choose details that belong.", "Puedo decir de qué trata principalmente un texto y elegir detalles relacionados."),
+    klu: "Inform", prerequisite: P("Use description and sequence to collect details before deciding what matters most.", "Usa la descripción y la secuencia para reunir detalles antes de decidir qué es lo más importante."),
+    weeks: weeks([
+      [P("Notice what belongs together", "Observar qué detalles se relacionan"), P("Connect details that share a topic.", "Conecta detalles que comparten un tema.")],
+      [P("Say the main idea", "Decir la idea principal"), P("State an idea broad enough to include the important details.", "Expresa una idea que incluya los detalles importantes.")],
+      [P("Support the main idea", "Apoyar la idea principal"), P("Choose relevant details and explain how they fit.", "Elige detalles pertinentes y explica cómo se relacionan.")],
+      [P("Summarize a new text", "Resumir un texto nuevo"), P("Use the main idea and key details to make a short summary.", "Usa la idea principal y los detalles clave para hacer un resumen breve.")],
+    ]),
+  },
+  {
+    id: "compare", title: P("Compare and connect ideas", "Comparar y conectar ideas"),
+    goal: P("I can explain how two things are alike and different using the same feature.", "Puedo explicar en qué se parecen y en qué se diferencian dos cosas usando la misma característica."),
+    klu: "Explain", prerequisite: P("Name the main subject and select useful details before comparing.", "Nombra el tema principal y elige detalles útiles antes de comparar."),
+    weeks: weeks([
+      [P("Look at both", "Observar ambas cosas"), P("Find a feature you can examine in both subjects.", "Busca una característica que puedas observar en ambos temas.")],
+      [P("Say what is alike", "Decir qué se parece"), P("Use both and also to explain a shared feature.", "Usa both y also para explicar una característica compartida.")],
+      [P("Explain a difference", "Explicar una diferencia"), P("Use but or while to compare the same feature.", "Usa but o while para comparar la misma característica.")],
+      [P("Use a comparison", "Usar una comparación"), P("Compare a new pair and explain why a difference matters.", "Compara un par nuevo y explica por qué importa una diferencia.")],
+    ]),
+  },
+  {
+    id: "cause", title: P("Explain how and why", "Explicar cómo y por qué"),
+    goal: P("I can connect an event to a cause and explain what the information supports.", "Puedo conectar un hecho con una causa y explicar lo que apoya la información."),
+    klu: "Explain", prerequisite: P("Use sequence to distinguish what happened earlier from what caused a change.", "Usa la secuencia para distinguir lo que pasó antes de lo que causó un cambio."),
+    weeks: weeks([
+      [P("Notice a change", "Observar un cambio"), P("Identify what happened and look for a possible cause.", "Identifica lo que pasó y busca una posible causa.")],
+      [P("Connect cause and result", "Conectar causa y resultado"), P("Use because and so without reversing the relationship.", "Usa because y so sin invertir la relación.")],
+      [P("Check the explanation", "Revisar la explicación"), P("Choose a detail that supports the cause and consider what is still unknown.", "Elige un detalle que apoye la causa y considera lo que aún no se sabe.")],
+      [P("Explain a new change", "Explicar un cambio nuevo"), P("Apply the cause-and-effect language to another situation.", "Aplica el lenguaje de causa y efecto a otra situación.")],
+    ]),
+  },
+  {
+    id: "evidence", title: P("Use clues and evidence", "Usar pistas y evidencia"),
+    goal: P("I can choose information that supports an idea and explain the connection.", "Puedo elegir información que apoye una idea y explicar la conexión."),
+    klu: "Explain", prerequisite: P("Bring the main-idea, comparison, and cause language you have practiced.", "Usa el lenguaje de idea principal, comparación y causa que has practicado."),
+    weeks: weeks([
+      [P("Find a useful clue", "Encontrar una pista útil"), P("Separate what a source says from what you think it means.", "Distingue lo que dice una fuente de lo que piensas que significa.")],
+      [P("Choose relevant evidence", "Elegir evidencia pertinente"), P("Match a claim to a detail that actually supports it.", "Relaciona una afirmación con un detalle que realmente la apoye.")],
+      [P("Explain the connection", "Explicar la conexión"), P("Say how the evidence supports the idea and check for missing information.", "Explica cómo la evidencia apoya la idea y revisa qué información falta.")],
+      [P("Try a new source", "Usar una fuente nueva"), P("Use a new source to explain an idea with evidence.", "Usa una fuente nueva para explicar una idea con evidencia.")],
+    ]),
+  },
+  {
+    id: "argue", title: P("Make a thoughtful case", "Defender una idea con razones"),
+    goal: P("I can recommend a choice, support it, and respond respectfully to another idea.", "Puedo recomendar una opción, apoyarla y responder con respeto a otra idea."),
+    klu: "Argue", prerequisite: P("Use evidence and explanation to support a recommendation.", "Usa evidencia y explicaciones para apoyar una recomendación."),
+    weeks: weeks([
+      [P("Understand the choice", "Comprender la elección"), P("Listen to different ideas before deciding what you recommend.", "Escucha ideas diferentes antes de decidir qué recomiendas.")],
+      [P("Give a reason", "Dar una razón"), P("State a choice and connect it to a relevant reason.", "Expresa una opción y conéctala con una razón pertinente.")],
+      [P("Build and revise a case", "Desarrollar y revisar un argumento"), P("Use evidence and respond fairly to another viewpoint.", "Usa evidencia y responde de forma justa a otro punto de vista.")],
+      [P("Share a new recommendation", "Compartir una recomendación nueva"), P("Make a recommendation for a new situation and explain your growth.", "Haz una recomendación para una situación nueva y explica cómo has mejorado.")],
+    ]),
+  },
+];
+
+// Each row is separately authored for its band. Models are examples, not answers to copy.
+const D = (passage, vocabulary, model, frame, listeningQuestion, readingQuestion, transfer) =>
+  ({ passage, vocabulary, model, frame, listeningQuestion, readingQuestion, transfer });
+
+const TEXTS = {
+  belong: {
+    K: D(
+      'Mina has a red cup. Jo needs a cup. Jo says, "A cup, please." Mina gives Jo a blue cup. Jo says, "Thank you."',
+      ["cup", "please", "thank you"], '"A cup, please." I can point to the cup while I ask.', 'A ___, please.',
+      Q("An adult can read the story aloud. What does Jo need?", ["A cup", "A shoe", "A hat"], 0, "Jo asks for a cup. Point to a cup or pretend to hold one."),
+      Q("An adult can read the story again. What does Jo say after getting the cup?", ["Good night", "Thank you", "A hat, please"], 1, "Jo says thank you after Mina helps."),
+      "Ask a partner for an object you can see. Point, gesture, or use words. Respond when your partner helps.",
+    ),
+    1: D(
+      'Ari wants to draw a house. The crayons are on a high shelf. Ari asks, "May I have the crayons, please?" Lee brings the box. "Do you need paper too?" Lee asks. Ari says, "Yes, thank you."',
+      ["ask", "crayons", "paper", "please"], 'Ari names what is needed: "May I have the crayons, please?" Lee checks whether paper is needed too.', 'May I have ___, please?',
+      Q("Listen to an adult or partner read. Why does Ari ask Lee for help?", ["The drawing is finished", "The crayons are on a high shelf", "The paper is wet"], 1, "The high shelf makes the crayons hard for Ari to reach."),
+      Q("Read or listen again. Which question does Lee ask?", ["Do you need paper too?", "Where is my lunch?", "Did you draw a boat?"], 0, "Lee asks about paper, which is useful for the same drawing task."),
+      "Ask for something you need for a new classroom task. Name the object and respond to the answer.",
+    ),
+    "2-3": D(
+      'The class is making a welcome sign. Nia reads, "Put a border around your message." She knows what message means, but border is new. Nia asks, "Does border mean the line around the edge?" Her partner points to the sample. "Yes. We can draw leaves around the words." Nia says, "Now I know where the leaves go."',
+      ["message", "border", "edge", "sample"], 'Nia asks about the exact word: "Does border mean the line around the edge?" She uses the answer to plan the leaves.', 'Does ___ mean ___? Can you show me?',
+      Q("Listen to the passage. Which word does Nia need help understanding?", ["Class", "Border", "Leaves"], 1, "Nia knows message but asks what border means."),
+      Q("Which response helps Nia understand border?", ["The partner changes the topic", "The partner says to hurry", "The partner points to the sample and explains the leaves around the words"], 2, "The sample and the explanation both show where a border goes."),
+      "Choose an unfamiliar word in another set of directions. Ask a specific question, then explain the answer in your own words.",
+    ),
+    "3-5": D(
+      'A group is designing a model playground. The directions say, "Leave a clear route between the gate and the bench." Sam asks, "When you say clear route, do you mean a path with no equipment in it?" Priya answers, "Yes. Someone should be able to move from the gate to the bench without going around the slide." Sam moves a block and asks the group to check the route. The group traces the path with a finger before adding more equipment.',
+      ["route", "equipment", "clarify", "check"], 'Sam checks the meaning of clear route with a specific question. The group then traces the path, which shows whether the explanation was understood.', 'When you say ___, do you mean ___? We can check by ___.',
+      Q("Which question checks the meaning of the directions?", ["What color is the bench?", "Do you mean a path with no equipment in it?", "Can we finish tomorrow?"], 1, "Sam names the confusing phrase and suggests a meaning to check."),
+      Q("How does the group check that its route is clear?", ["It counts every block", "It changes the playground's name", "It traces a path from the gate to the bench"], 2, "Tracing the path checks whether equipment blocks the route."),
+      "Use a new set of classroom directions. Identify one phrase worth clarifying, ask a precise question, and describe how you checked the answer.",
+    ),
+    "6-8": D(
+      'During a class discussion, a team must recommend a location for a reading area. The directions say to consider access as well as noise. Malik asks, "Does access mean how easily everyone can reach and use the area, or only how close it is to our classroom?" The teacher explains that the team should consider both reaching the space and using it. Elena adds, "Then we should check the width of the entrance, not just the distance." Malik paraphrases: "So a nearby corner might still be difficult to use if the entrance is blocked." Before comparing locations, the team adds entrance width and room to move to its observation sheet.',
+      ["access", "clarification", "paraphrase", "criteria", "entrance"], 'Malik clarifies the scope of access, then paraphrases the answer. Elena turns that clarification into an observation criterion: entrance width. Their exchange changes what the team will examine.', 'When you say ___, does that include ___? So, if I understand correctly, ___.',
+      Q("What is Malik trying to clarify?", ["Whether the team needs more books", "What access includes in this task", "Which student will present first"], 1, "Malik distinguishes distance from the wider question of reaching and using a space."),
+      Q("Which action shows that the team uses the clarification?", ["It adds entrance width and room to move to the observation sheet", "It chooses the closest corner immediately", "It stops considering noise"], 0, "The new criteria follow directly from the clarified meaning of access."),
+      "In a new subject task, identify a term that could be interpreted in more than one way. Ask for clarification, paraphrase the response, and explain how it changes your plan.",
+    ),
+  },
+  describe: {
+    K: D(
+      "The bag is blue. It has a yellow star. A small red cup is inside. The bag sits by the door.",
+      ["blue", "yellow", "inside", "door"], "The bag is blue. It has a star.", "I see a ___ ___.",
+      Q("Listen as someone reads. What color is the bag?", ["Red", "Blue", "Green"], 1, "Blue describes the bag. The cup inside is red."),
+      Q("Listen again. Where is the bag?", ["By the door", "Under a tree", "On a bus"], 0, "The last sentence says the bag sits by the door."),
+      "Describe a different object with a color, a feature, or a gesture. Let a partner find it.",
+    ),
+    1: D(
+      "Our class has a small garden box. Green leaves grow above the dark soil. Three smooth stones sit along one side. A yellow sign says, Water gently. A little path leads from the door to the box.",
+      ["leaves", "soil", "smooth", "gently"], "The garden box has green leaves and three smooth stones. A yellow sign stands beside the plants.", "The ___ has ___. It is ___.",
+      Q("Listen. Which detail tells how the stones feel?", ["Green", "Smooth", "Yellow"], 1, "Smooth describes how the stones feel. Green describes the leaves."),
+      Q("Read or listen. What is yellow?", ["The soil", "The leaves", "The sign"], 2, "The passage describes a yellow sign."),
+      "Describe another familiar place. Include a thing you see and a detail about it. You may say, draw, or dictate your sentence.",
+    ),
+    "2-3": D(
+      "The lost-and-found shelf holds several bottles. One bottle is tall and silver with a green lid. A small blue sticker near its base shows a bird. The bottle has a wide handle attached to the lid. Beside it stands a short red bottle with no handle. Mira looks for the silver bottle because its handle makes it easy to carry.",
+      ["silver", "lid", "base", "handle", "attached"], "Mira's bottle is tall and silver. It has a green lid, a wide handle, and a blue bird sticker near the base.", "The ___ is ___. Near the ___, there is ___.",
+      Q("Listen. Which detail helps identify the silver bottle?", ["A green lid and a blue bird sticker", "A red lid and no handle", "A yellow ribbon"], 0, "The passage gives both the green lid and bird sticker as identifying details."),
+      Q("Where is the bird sticker?", ["Inside the lid", "Near the base", "On the handle"], 1, "Near the base is a precise location detail."),
+      "Describe an object without naming it. Give enough precise details for a partner to distinguish it from another object.",
+    ),
+    "3-5": D(
+      "The school courtyard has a raised planting bed beside the brick wall. Its wooden sides reach about knee height. Broad leaves shade the soil at one end, while thin stems stand near the sunny corner. A narrow gravel path surrounds the bed. On the path, a weathered green sign labels the herbs. The sign leans slightly toward the wall, but its dark lettering is still easy to read. A visitor entering from the gate sees the sign before reaching the plants.",
+      ["raised", "gravel", "weathered", "lettering", "broad"], "The raised bed sits beside the brick wall. A narrow gravel path surrounds it, and a weathered green sign faces visitors near the gate. These location details help a visitor find the herbs.", "Beside ___, ___. Near ___, ___. This detail helps a visitor ___.",
+      Q("Listen. Which detail describes the path's material?", ["Knee height", "Narrow gravel", "Dark lettering"], 1, "Gravel names what the path is made of; narrow describes its width."),
+      Q("Which detail would help a visitor locate the bed?", ["It is beside the brick wall", "Its leaves are broad", "Its soil has shade"], 0, "The wall is a visible landmark that locates the bed."),
+      "Describe a new school space for a person who has not seen it. Organize the details by location and replace one vague word with a precise one.",
+    ),
+    "6-8": D(
+      "A student team documents an unused courtyard for a design proposal. Along the eastern wall, a row of rectangular planters leaves a walkway about two meters wide. The planters contain low herbs rather than tall shrubs, so someone seated nearby can see across the space. A metal bench stands beneath a fabric canopy at the northern end. At noon, the canopy shades the bench, while the center of the courtyard remains in direct sunlight. Near the southern gate, a chipped sign points toward the library. The team records these observations separately from its recommendations. Instead of calling the courtyard nice or bad, the students describe its dimensions, materials, locations, and conditions at the time of their visit.",
+      ["rectangular", "canopy", "dimensions", "observation", "condition"], "At noon, the northern bench is shaded by a fabric canopy, while the center remains sunlit. Low herbs along the eastern wall preserve a view across the courtyard. These observations describe conditions; they do not yet establish how the space should be redesigned.", "At ___, the ___ is ___. Along ___, ___. I observed ___; I would need more information to conclude ___.",
+      Q("Which description identifies both a location and an observed condition?", ["The courtyard is perfect", "At noon, the northern bench is shaded", "Everyone will enjoy the courtyard"], 1, "The second option states where, when, and what the team observed without predicting people's preferences."),
+      Q("Why does the passage distinguish observations from recommendations?", ["To make every description shorter", "To avoid describing materials", "To separate recorded features from proposed decisions"], 2, "Features can be observed directly; a recommendation requires interpreting those features and considering goals."),
+      "Describe a new space, image, or object precisely. Organize relevant details and distinguish what you observe from an interpretation that would require more evidence.",
+    ),
+  },
+  sequence: {
+    K: D(
+      "First, Bea puts soil in a pot. Next, Bea puts in a seed. Then Bea adds water. Last, Bea sets the pot by the window.",
+      ["first", "next", "last", "seed"], "First, soil. Next, a seed. Last, the pot goes by the window.", "First, ___. Next, ___. Last, ___.",
+      Q("Listen to the story. What does Bea put in the pot first?", ["A stone", "Soil", "A cup"], 1, "The first sentence tells us Bea starts with soil."),
+      Q("Ask an adult to read again. What happens after Bea puts in the seed?", ["Bea adds water", "Bea puts on a coat", "Bea eats lunch"], 0, "Bea adds water after putting in the seed."),
+      "Show a partner two or three steps in a familiar routine. Act them out or use drawings while you say the order.",
+    ),
+    1: D(
+      "Lena makes a paper book. First, she folds two sheets of paper. Next, she asks an adult to help fasten the folded edge. Then she draws a cover. Last, she adds a story inside. Lena opens the book to check that the pages can turn.",
+      ["fold", "edge", "cover", "last"], "First, Lena folds the paper. Next, she gets help fastening it. Then she adds the cover and story.", "First, I ___. Then, I ___.",
+      Q("Listen. What does Lena do before she draws the cover?", ["She reads the finished book", "She gets help fastening the edge", "She puts the book away"], 1, "Fastening comes after folding and before drawing the cover."),
+      Q("Read or listen again. What does Lena check at the end?", ["Whether the pages can turn", "Whether the paper is yellow", "Whether the story has a dog"], 0, "Opening the book lets Lena check that its pages turn."),
+      "Tell a partner how to prepare for an activity. Give the important steps in order. Draw or dictate a sentence for one step.",
+    ),
+    "2-3": D(
+      "Omar's group is recording a short weather report. First, they look outside and note the sky and wind. Next, they choose words that describe what they noticed. They practice the report once without recording. Then Omar presses record, and each partner says a part. After listening to the recording, the group notices a missing word. They practice that sentence again before making a new recording.",
+      ["report", "notice", "practice", "recording", "before"], "First, the group observes the weather. Next, it chooses words and practices. After recording, the partners listen and revise a sentence before recording again.", "Before ___, ___. After ___, ___.",
+      Q("Listen. What happens immediately before the first recording?", ["The group practices the report", "The group hears a missing word", "The group makes a second recording"], 0, "They practice once without recording before Omar presses record."),
+      Q("Why do the partners listen to their recording?", ["To change the weather", "To check their report and notice anything to revise", "To choose a new group"], 1, "Listening helps them notice the missing word and improve the report."),
+      "Explain a new process to a partner. Include an important check or revision step, then ask which step was easiest to follow.",
+    ),
+    "3-5": D(
+      "A class makes a guide for using its borrowing shelf. Before writing, the students watch two classmates borrow books. They note the actions in order. First, a reader chooses a book. Next, the reader writes its title and the borrowing date on a card. The reader places the card in the OUT box. When the book is returned, the reader moves the card to the RETURNED box. The writers test their guide with another classmate. That reader cannot find the boxes, so the writers add a sentence describing their location. Only then do they post the guide.",
+      ["borrow", "return", "procedure", "test", "revise"], "The class observes the borrowing routine before drafting. It then lists the steps, tests the guide with a reader, and adds the missing location detail. Testing comes before posting so the writers can repair unclear directions.", "Before ___, ___. Once ___, ___. Finally, ___, after checking ___.",
+      Q("Listen. What does a borrower do after writing on the card?", ["Move it to RETURNED immediately", "Place it in the OUT box", "Give away the book"], 1, "The card goes in OUT while the book is borrowed."),
+      Q("Which step happens only after the writers add the location detail?", ["They post the guide", "They observe the first borrowers", "They draft the original steps"], 0, "The final sentence says they post the guide only after revising it."),
+      "Write or explain a procedure for a different classroom routine. Have a partner follow it, identify a missing step, and revise the procedure.",
+    ),
+    "6-8": D(
+      "A media team prepares a recorded announcement about a schedule change. Before drafting, the students confirm the new time and location with the office. They then arrange the information: what has changed, who is affected, and what listeners should do. After a partner checks those facts, the team records a first version. During playback, one student notices that the room number is difficult to hear. The team revises that sentence and records it again at a steadier pace. Before releasing the announcement, a listener who did not help write it explains the instructions back to the team. The students publish only after that listener identifies the correct time, room, and next action. The process includes both production steps and checks that can send the team back to an earlier step.",
+      ["confirm", "playback", "release", "revise", "sequence"], "The team confirms the facts before drafting, then checks the draft and records it. Playback reveals an unclear room number, prompting revision. A final listener check determines whether the announcement is ready to release, so this process includes a return to earlier steps.", "Before ___, the team ___. When ___ revealed ___, it returned to ___. It released ___ only after ___.",
+      Q("Which action must happen before the announcement is drafted?", ["Publication", "Confirmation of the new time and location", "Playback of the final recording"], 1, "The team confirms the essential facts before arranging them in a draft."),
+      Q("What causes the team to return to an earlier production step?", ["A listener says the room number is unclear", "The office changes the topic", "The team finishes its observation sheet"], 0, "Playback reveals the unclear room number, so the team revises and records again."),
+      "Explain a new process that includes a quality check and a possible revision. Make the order and the condition for returning to an earlier step clear.",
+    ),
+  },
+  "main-idea": {
+    K: D(
+      "We care for our class plant. We give it water. We put it near light. We look for new leaves. We help our plant grow.",
+      ["plant", "care", "water", "light"], "This is about caring for a plant. Water is one way we care for it.", "This is about ___. We ___.",
+      Q("Listen. What is the whole story mostly about?", ["Caring for a plant", "Riding a bus", "Finding a shoe"], 0, "All the actions in the story help care for the class plant."),
+      Q("Ask someone to read again. Which action belongs in this plant story?", ["Putting on mittens", "Giving the plant water", "Closing a lunchbox"], 1, "Giving water is one of the ways the class cares for the plant."),
+      "Ask an adult to tell two or three things about another familiar topic. Say or show what they are all about.",
+    ),
+    1: D(
+      "Our reading corner helps us share books. A low shelf holds books we can borrow. A basket holds books we want to recommend. A small mat gives two readers a place to sit together. We return each book so another person can enjoy it.",
+      ["share", "borrow", "recommend", "return"], "The reading corner helps the class share books. The shelf and recommendation basket both help readers find a book.", "This text is mostly about ___. One detail is ___.",
+      Q("Listen. Which idea includes most of the details?", ["The mat is small", "The reading corner helps people share books", "All books have red covers"], 1, "The shelf, basket, mat, and return routine all support sharing books."),
+      Q("Which detail shows how readers suggest books to others?", ["They use a recommendation basket", "They hide the shelf", "They keep every book at home"], 0, "The basket holds books that readers want to recommend."),
+      "Listen to or read a new short text. Say its main idea and draw or dictate one detail that fits.",
+    ),
+    "2-3": D(
+      "A class prepares a welcome kit for new students. The kit has a simple school map, pictures of important places, and a card with ways to ask for help. A partner shows the new student where to put a backpack. At lunch, the partner explains how to find a seat. These small supports help a new student learn school routines and meet people.",
+      ["welcome", "support", "routine", "map", "partner"], "The class helps new students learn routines and meet people. The map helps students find places, and a partner explains what to do.", "The main idea is ___. The detail about ___ supports it because ___.",
+      Q("Listen. What do the kit and partner have in common?", ["Both help new students settle into school", "Both tell students to avoid lunch", "Both are pictures of backpacks"], 0, "The kit provides information and the partner explains routines; both help a new student."),
+      Q("Which detail supports the main idea about learning routines?", ["A partner explains how to find a seat at lunch", "A student likes the color green", "The weather is cloudy"], 0, "The lunch explanation is a concrete example of help with a school routine."),
+      "Choose another short text. State its main idea and connect two relevant details to that idea. Leave out a detail that does not belong.",
+    ),
+    "3-5": D(
+      "A school starts a repair table for classroom materials. Students bring torn folders and loose book covers during a scheduled break. An adult shows them how to use tape safely and how to sort materials that need more help. The table also has a tray for clean supplies that can be used again. Students record what they repair so the class can notice common problems. The table gives students a way to care for shared materials and reduce unnecessary replacement. A poster near the table is orange, but its color is not important to how the repair system works.",
+      ["repair", "shared", "replacement", "reuse", "relevant"], "The repair table helps students care for shared materials and avoid replacing usable supplies. Repair guidance and a tray for reusable supplies support that purpose. The poster's color is a detail, but it adds little to a summary of the system.", "The text mainly explains ___. The details about ___ and ___ show ___.",
+      Q("Which main idea includes the repair guidance and reusable supplies?", ["Orange is the best poster color", "The table helps students care for materials and reduce replacement", "All damaged materials must be discarded"], 1, "Both repairing materials and reusing supplies help reduce unnecessary replacement."),
+      Q("Which detail could usually be left out of a short summary?", ["An adult teaches safe use of tape", "Students repair shared materials", "The poster is orange"], 2, "The poster's color does not explain the repair system's purpose or steps."),
+      "Summarize a new classroom or subject text with a main idea and relevant supporting details. Explain why you left out one less important detail.",
+    ),
+    "6-8": D(
+      "A student technology team develops a lending system for headphones. Previously, students spent several minutes locating a working pair, and damaged equipment was sometimes returned to the same drawer as usable equipment. The team labels storage spaces, adds a simple borrowing log, and creates a separate tray for items needing repair. After two weeks, students report that finding headphones is easier. The team also notices that the log is sometimes incomplete, so it plans to simplify the return step. The system's purpose is to make shared equipment easier to find and maintain. The report does not establish that every student saves the same amount of time, and it does not claim that labels alone caused the reported improvement. Several parts of the system changed together.",
+      ["maintain", "system", "central idea", "reported", "limitation"], "The team redesigns the lending system to make shared headphones easier to locate and maintain. Labels, a borrowing log, and a repair tray address different problems. Early reports are encouraging, although incomplete logs and several simultaneous changes limit what can be concluded.", "The central idea is ___. The details about ___ and ___ support it. The report leaves ___ uncertain.",
+      Q("Which central idea best includes the whole passage?", ["The team changes a lending system to improve access and care, then reviews its limits", "Labels guarantee equal time savings for every student", "The repair tray is the only important change"], 0, "The passage covers the system's purpose, several changes, early feedback, and remaining problems."),
+      Q("Which statement should a careful summary preserve?", ["Every student saved exactly the same time", "Several changes occurred together, so labels alone cannot explain the result", "The log was always complete"], 1, "The final sentences explicitly limit the claim that can be made about labels."),
+      "Summarize a new informational source. Preserve its central idea, strongest supporting details, and a relevant qualification without adding a claim the source does not make.",
+    ),
+  },
+  compare: {
+    K: D(
+      "Two cups sit on the table. Both cups have handles. One cup is red. One cup is blue. The red cup is tall. The blue cup is short.",
+      ["both", "handle", "tall", "short"], "Both cups have handles. The red cup is tall, but the blue cup is short.", "Both have ___. This one is ___, but that one is ___.",
+      Q("Listen. What do both cups have?", ["A lid", "A handle", "A star"], 1, "Both cups have handles, so that is something they share."),
+      Q("Ask someone to read again. How are the cups different in height?", ["One is tall and one is short", "Both are red", "Neither has a handle"], 0, "Tall and short compare the same feature: height."),
+      "Choose two safe objects. Show one way they are alike and one way they differ. Pointing and gestures count.",
+    ),
+    1: D(
+      "A robin and a duck are birds. Both have feathers and beaks. The robin in our picture sits on a thin branch. The duck in our picture floats on a pond. The robin has a small pointed beak. The duck has a wide flat bill.",
+      ["both", "feathers", "beak", "wide", "pointed"], "Both birds have feathers. The robin has a pointed beak, but the duck has a wide bill.", "Both ___ have ___. The ___ has ___, but the ___ has ___.",
+      Q("Listen. Which feature do both birds share?", ["Feathers", "A wide flat bill", "A branch to sit on in this picture"], 0, "The text says both birds have feathers and beaks."),
+      Q("Read or listen again. Which sentence compares their beaks?", ["The pond is blue", "The robin's beak is pointed, and the duck's bill is wide and flat", "The robin is a bird"], 1, "This sentence describes the same feature for both birds."),
+      "Compare two familiar things using one shared feature. Say a sentence about how they are alike and one about how they differ.",
+    ),
+    "2-3": D(
+      "Two groups choose containers for seedlings. Both containers can hold soil and have holes for water to drain. The first is a light plastic pot that can be used again. The second is a paper cup that can be labeled easily with a pencil. The plastic pot has a wide base. The paper cup is narrower. The groups compare the containers before deciding where each will fit on the windowsill.",
+      ["container", "drain", "base", "narrow", "compare"], "Both containers hold soil and let extra water drain. The plastic pot has a wider base, while the paper cup is narrower. Their widths matter when placing them on the windowsill.", "Both ___ can ___. The ___ is ___, while the ___ is ___.",
+      Q("Listen. What can both containers do?", ["Hold soil and let water drain", "Fold flat after planting", "Fit every windowsill"], 0, "The first two sentences state the features both containers share."),
+      Q("Which comparison would help decide where the containers fit?", ["The seedlings have leaves", "The pot has a wider base than the cup", "The pencil has an eraser"], 1, "Comparing the bases' widths helps the groups plan space on the sill."),
+      "Compare two possible tools or materials for a new task. Use the same feature for both and explain why the difference matters.",
+    ),
+    "3-5": D(
+      "Two classes prepare ways to share book recommendations. Class A makes a paper display near its door. Each card shows a title and a reason to read the book. Class B records short audio recommendations on a classroom device. Each recording also gives a title and a reason. The paper cards can be scanned quickly, but some visitors may need someone to read them aloud. The audio recordings let visitors hear the words, but each one takes time to play. Both classes plan a way to update their recommendations when students finish new books.",
+      ["recommendation", "format", "scan", "visitor", "update"], "Both formats share a title and a reason to read. Paper cards allow quick scanning, while recordings let visitors hear the words. A useful choice depends on visitors' needs and the time available, rather than one format being best for everyone.", "Both formats ___. In terms of ___, one ___ while the other ___. This matters when ___.",
+      Q("What information appears in both recommendation formats?", ["Only the author's birthday", "A title and a reason to read", "The price of the classroom device"], 1, "Both classes include a title and a reason, even though their formats differ."),
+      Q("Which comparison is supported by the passage?", ["Paper can be scanned quickly; audio lets visitors hear the words", "Audio always takes less time than paper", "Paper cards never need updating"], 0, "The passage gives these different benefits without claiming one format is always better."),
+      "Compare two ways to share the same information. Organize your response by shared features, then explain which conditions could make each option useful.",
+    ),
+    "6-8": D(
+      "A class compares two ways to gather feedback on a proposed lunch club. A paper survey offers the same three questions to every student and can be completed without a device. However, a written question may need to be read aloud for some respondents. A small-group discussion lets students ask what a question means and explain an unexpected answer. However, a few speakers may dominate unless the facilitator invites each person to contribute. Both methods can reveal preferences, but neither automatically represents students who were absent or chose not to respond. The class proposes using a short survey first, followed by optional discussions to understand the reasons behind some responses. It plans to record which groups were reached before making a schoolwide claim.",
+      ["respondent", "facilitator", "represent", "method", "criterion"], "Both methods gather preferences, but they offer different kinds of access and detail. The survey standardizes questions and needs no device; discussion permits clarification and elaboration. Neither guarantees representation, so combining methods still requires checking whose views were heard.", "Using ___ as a criterion, ___ offers ___ whereas ___ offers ___. Both are limited by ___.",
+      Q("Which advantage is specific to the discussion described?", ["It guarantees every absent student responds", "It allows students to ask for clarification and explain unexpected answers", "It removes the need for a facilitator"], 1, "The discussion permits follow-up questions, but its participation still needs careful facilitation."),
+      Q("Which limitation applies to both methods?", ["Neither automatically represents absent students or nonrespondents", "Both require every student to own a device", "Neither can reveal a preference"], 0, "The passage explicitly notes that missing voices limit both methods."),
+      "Compare two approaches to a new classroom problem using consistent criteria. Explain a tradeoff and identify whose needs or perspectives might be missing.",
+    ),
+  },
+  cause: {
+    K: D(
+      "Rain falls on the playground. A puddle grows by the slide. Our shoes can get wet there. We walk around the puddle to keep our shoes dry.",
+      ["rain", "puddle", "wet", "dry"], "The shoes can get wet because there is a puddle. We walk around it, so our shoes stay dry.", "___ because ___.",
+      Q("Listen. What makes the puddle grow?", ["Rain", "A book", "A bell"], 0, "Rain adds water to the puddle."),
+      Q("Ask an adult to read again. Why do the children walk around the puddle?", ["To find a book", "To keep their shoes dry", "To make more rain"], 1, "Walking around avoids stepping in the water."),
+      "Notice a familiar change, such as a wet towel or a fallen block tower. Tell an adult what happened and a reason supported by what you saw.",
+    ),
+    1: D(
+      "Ben leaves an ice cube in a bowl on a warm table. Later, the ice is smaller, and water is in the bowl. The room is warmer than the ice. Heat from the room reaches the ice, so some of the ice melts. Ben keeps the bowl on a tray to catch drips.",
+      ["warm", "melt", "heat", "because"], "Some ice melts because heat reaches it from the warmer room. The bowl catches the water.", "___ happens because ___.",
+      Q("Listen. What change does Ben notice?", ["The bowl turns into ice", "The ice gets smaller and water appears", "The table disappears"], 1, "The ice becomes smaller as some of it changes into liquid water."),
+      Q("Read or listen again. What causes some ice to melt?", ["Heat reaching the ice from the warmer room", "The bowl's name", "The shape of the tray alone"], 0, "The text connects melting to heat reaching the ice."),
+      "Describe a new everyday change. Say what changed and use because to connect it to a cause you can explain.",
+    ),
+    "2-3": D(
+      "The class leaves a paper sign outside. A strong wind blows across the yard. The sign bends, and one corner tears away from the fence. The class brings it inside and adds a firm backing. On the next windy day, the backed sign bends less. The students think the backing helps it hold its shape. They want to try both signs side by side before deciding how much the backing helps.",
+      ["wind", "bend", "backing", "cause", "compare"], "The wind bends the paper sign and tears a corner. A firm backing may help the sign hold its shape, but the class still needs a fair side-by-side comparison.", "The ___ changed because ___. We think ___ helps, and we could check by ___.",
+      Q("Listen. What makes the first sign bend?", ["A strong wind", "An indoor light", "The class reading a book"], 0, "The strong wind blows against the paper sign."),
+      Q("Why does the class want to try both signs side by side?", ["To make the signs the same color", "To compare them under the same windy conditions", "To stop recording what happens"], 1, "A side-by-side trial would help compare the effect of the backing under similar conditions."),
+      "Explain a new change using a cause and a supporting observation. If the cause is uncertain, say what you would check next.",
+    ),
+    "3-5": D(
+      "After a heavy rain, water collects on the path near the garden. A student notices leaves blocking a nearby drain. An adult clears the leaves, and the standing water begins to move toward the drain. The class explains that the blockage prevented water from flowing away easily. The students also notice a shallow dip in the path. Clearing the drain helps during this observation, but the dip may still collect water during future storms. Their report separates the observed change from a prediction: water moved after the blockage was removed; whether the path stays clear in another storm still needs checking.",
+      ["blockage", "drain", "flow", "observation", "prediction"], "Leaves blocked the drain, so water could not flow away easily. After the leaves were removed, water moved toward the drain. The dip might still collect water in another storm, so the report does not claim the problem is permanently solved.", "___ prevented ___, so ___. After ___, we observed ___. We still need to check ___.",
+      Q("What blocked the water's route to the drain?", ["A reading basket", "Leaves", "The report's title"], 1, "The leaves formed a blockage at the drain."),
+      Q("Which statement is an observation rather than a prediction?", ["The path will never collect water again", "Every future storm will be light", "Water began to move after the leaves were cleared"], 2, "The class directly observed the water moving; future storms remain uncertain."),
+      "Explain another cause-and-effect relationship from a subject lesson. Include an observation that supports it and name a prediction that would need checking.",
+    ),
+    "6-8": D(
+      "A class investigates why a hallway becomes crowded before lunch. On three days, students record when groups leave nearby classrooms. They notice that two large groups enter the same narrow section within one minute. On a fourth day, one teacher releases a group two minutes later, and the recorded crowd is smaller. The class proposes that overlapping release times contribute to congestion. However, fewer students are present that day, and a side door is also open. Those differences could affect the result. The students recommend comparing more days with similar attendance and the same door arrangement before attributing the improvement to the release schedule alone. Their explanation names a plausible mechanism: fewer groups arriving together could reduce the number of people in the narrow section at one time.",
+      ["congestion", "contribute", "mechanism", "attribute", "condition"], "Overlapping release times may contribute to congestion by bringing many people into a narrow space together. The smaller crowd after a delayed release is relevant, but attendance and the open door also changed. Similar-condition observations would help test the schedule explanation.", "___ may contribute to ___ because ___. The observation ___ supports that possibility, but ___ also changed. To check, ___.",
+      Q("What mechanism does the class propose?", ["A later lunch always removes all crowding", "Fewer groups arriving together could reduce crowding in the narrow section", "An open door proves release times never matter"], 1, "The proposed mechanism connects simultaneous arrivals to the number of people in the same narrow space."),
+      Q("Why can the students not attribute the fourth day's smaller crowd only to delayed release?", ["Attendance and the door arrangement also differed", "They did not record any times", "The hallway had no narrow section"], 0, "Other changed conditions provide alternative explanations for the observation."),
+      "Explain a possible cause of a new observed pattern. Describe the mechanism, cite relevant evidence, and identify an alternative explanation or a check that would strengthen the claim.",
+    ),
+  },
+  evidence: {
+    K: D(
+      "A coat hangs by the door. Its sleeves have drops of water. Wet boots sit below it. Kim says, 'These clothes are wet.' Kim points to the drops.",
+      ["wet", "drops", "clue", "point"], "The coat is wet. I can see drops on the sleeves.", "I think ___. I see ___.",
+      Q("Listen. What does Kim see on the coat?", ["Drops of water", "Dry sand", "A sandwich"], 0, "Drops on the sleeves are a visible clue that the coat is wet."),
+      Q("Ask an adult to read again. Which clue supports 'These clothes are wet'?", ["The door is tall", "Water drops are on the sleeves", "Kim has a name"], 1, "The water drops support the idea. The door's height would not tell us whether clothes are wet."),
+      "Choose a safe object. Tell an adult one thing about it and point to a clue that supports what you said.",
+    ),
+    1: D(
+      "A class reads a note from the librarian. It says, 'The library will close early on Friday. Please return borrowed books before lunch.' Jada says, 'We need to return our books in the morning.' She points to the words before lunch. The note does not say that the library is closed all day.",
+      ["note", "before", "return", "clue"], "Jada uses the words before lunch as a clue. They support returning books in the morning, not waiting until after lunch.", "The note says ___. That helps me know ___.",
+      Q("Listen. When should books be returned?", ["Before lunch", "Next month", "After dinner"], 0, "The librarian's note explicitly says before lunch."),
+      Q("Read or listen. Which claim is supported by the note?", ["The library is closed every Friday", "Books should be returned before lunch on Friday", "No one may borrow books again"], 1, "The note gives a specific Friday instruction; it does not make the broader claims."),
+      "Listen to or read a new short notice. State one thing it tells you and identify the words that support your answer.",
+    ),
+    "2-3": D(
+      "Three students test a new label on the classroom supply drawer. Before the label, two students open the wrong drawer when looking for scissors. After the label is added, the same students find the scissors on their first try. Eva says, 'The label helped these students find the scissors.' Her partner says, 'It will help every student forever.' Eva points out that they have watched only two students use it so far.",
+      ["label", "test", "evidence", "claim", "observed"], "The two students find the scissors on their first try after the label is added. That supports saying the label helped in this test. It does not prove that every student will always find them.", "The evidence is ___. It supports ___, but it does not show ___.",
+      Q("Listen. What happens after the label is added?", ["The students stop using scissors", "The two students find the scissors on their first try", "Every drawer is removed"], 1, "This is the observed result in the small test."),
+      Q("Which claim fits the evidence best?", ["The label helped the two observed students in this test", "The label will help everyone forever", "The label made the scissors sharper"], 0, "A careful claim stays within what the two observed trials show."),
+      "Use a new short source or observation. Make a claim, point to relevant evidence, and say one thing the evidence does not establish.",
+    ),
+    "3-5": D(
+      "A class compares two reminder signs for returning sports equipment. During one week, 8 of 12 borrowed items are returned to the marked basket. The next week, a larger sign is posted, and 11 of 12 items are returned. The class report says the return count increased during the week with the larger sign. It also notes that a different student gave an oral reminder each day that week. One student recommends keeping both the sign and the reminder for another trial. The report cannot yet tell how much either change contributed. Both the counts and the change in reminders are relevant evidence.",
+      ["count", "trial", "contribute", "relevant", "evidence"], "Returns increased from 8 of 12 to 11 of 12 during the second week. However, both the sign and the oral reminders changed. The counts support an improvement during that week, but they do not isolate the sign's effect.", "The report records ___ compared with ___. This supports ___. Because ___ also changed, we cannot yet conclude ___.",
+      Q("Which counts does the class report?", ["8 of 12, then 11 of 12", "12 of 12 in both weeks", "11 of 12, then 8 of 12"], 0, "The counts show an increase from the first week to the second."),
+      Q("Which detail limits the claim that the larger sign caused the increase?", ["Equipment was borrowed", "Daily oral reminders also changed", "The basket had a name"], 1, "The reminder change is another possible contributor, so the sign's effect is not isolated."),
+      "Read a new short report or data display. Support a claim with specific evidence, explain the connection, and identify a limitation that affects the claim.",
+    ),
+    "6-8": D(
+      "A student council report considers extending library hours. A voluntary survey receives 48 responses: 30 students favor an extra morning session, 12 favor an extra afternoon session, and 6 prefer the current hours. A staff log shows that the library had to turn away small groups on four mornings in the previous month. The council argues that a morning trial is worth considering. It does not claim that 30 of every 48 students in the whole school prefer mornings, because only volunteers answered. The report also notes that staff availability and bus arrival times have not been checked. Survey preferences and the turn-away log address different questions: one describes respondents' choices, while the other records a recent access problem. Together they support investigating a trial, with further planning still needed.",
+      ["voluntary", "respondent", "source", "limitation", "corroborate"], "The survey shows that 30 of its 48 respondents favor mornings, and the staff log records four mornings with groups turned away. These sources support investigating a morning trial. Voluntary participation limits schoolwide generalization, and staffing and bus schedules still need checking.", "According to ___, ___. A second source records ___. Together, these support ___, although ___ limits ___.",
+      Q("What does the survey directly show?", ["Every student in the school prefers mornings", "30 of the 48 respondents favor an extra morning session", "Staff are always available before school"], 1, "The survey describes its respondents. It does not establish every student's preference or staff availability."),
+      Q("How does the staff log add to the survey?", ["It records recent morning access problems rather than preferences", "It proves the survey includes every student", "It determines all bus arrival times"], 0, "The log supplies another kind of evidence: groups were turned away on four mornings."),
+      "Use a new pair of short sources to support a bounded claim. Explain what each source contributes and what remains uncertain before recommending a decision.",
+    ),
+  },
+  argue: {
+    K: D(
+      "Our class can read a story about a cat or a boat. Ana says, 'I choose the boat story because I like the sea.' Mo says, 'I choose the cat story because I like cats.' They listen to each other. Today they read one story. Tomorrow they can read the other.",
+      ["choose", "because", "listen", "story"], "I choose the boat story because I like the sea. I can listen to a different choice too.", "I choose ___ because ___.",
+      Q("Listen. Why does Ana choose the boat story?", ["She likes the sea", "She cannot see the books", "She wants a red cup"], 0, "Ana gives a reason connected to the boat story: liking the sea."),
+      Q("Ask an adult to read again. How do Ana and Mo treat the different choices?", ["They stop listening", "They listen to each other", "They tear the stories"], 1, "They listen and make room to read both stories over two days."),
+      "Choose between two familiar activities. Say or show your choice and give a reason. Listen to your partner's choice.",
+    ),
+    1: D(
+      "The class can make a welcome card or a welcome poster. Kai chooses a poster because many people can see it by the door. Lila chooses cards because each new student can take one home. Both give reasons. The class decides to make a poster first and save card ideas for next time.",
+      ["choice", "reason", "welcome", "because"], "I recommend a poster because visitors can see it by the door. A card has a different benefit: a new student can take it home.", "I choose ___ because ___. Another idea is ___.",
+      Q("Listen. What reason does Kai give for a poster?", ["It can be seen by many people at the door", "It fits in every pocket", "It is a kind of sandwich"], 0, "Kai connects the poster to its purpose: welcoming people where they enter."),
+      Q("Read or listen. What is Lila's reason for cards?", ["Cards stop people entering", "A new student can take a card home", "Cards are always larger than posters"], 1, "Taking a card home is the specific benefit Lila names."),
+      "Recommend one of two options for a familiar task. Give a reason that matches the task, then acknowledge a useful feature of the other option.",
+    ),
+    "2-3": D(
+      "A class wants a way to welcome new readers. One group recommends a book basket near the door. They explain that readers can choose a book quickly on the way in. Another group recommends a weekly book talk because readers can hear why a classmate enjoyed a story. The teacher asks both groups to think about readers who need help choosing. The class plans a basket with picture labels and a short book talk each week, then checks whether readers use both supports.",
+      ["recommend", "reason", "option", "support", "check"], "I recommend picture labels on the basket because they can help readers find a kind of book. A book talk offers another kind of help: hearing a classmate's reason. We should check whether readers use the supports.", "I recommend ___ because ___. Another option helps by ___. We can check ___.",
+      Q("Listen. Why does one group recommend a weekly book talk?", ["To keep all books closed", "So readers hear why a classmate enjoyed a story", "So nobody needs to choose"], 1, "Hearing a peer's reason may help a reader consider a book."),
+      Q("How does the final plan respond to both groups?", ["It combines a labeled basket with weekly book talks", "It removes all books", "It ignores readers who need help"], 0, "The class keeps features of both suggestions and plans to check their use."),
+      "Recommend a way to improve a new classroom routine. Support it with a relevant detail, respond to another idea, and explain how you could check your plan.",
+    ),
+    "3-5": D(
+      "The class has one free wall for a new display. A group proposes a rotating student-work gallery. They argue that changing the work each month would give more students a chance to explain an idea. Another group proposes a permanent reference wall so useful examples stay easy to find. Both agree that the display must be readable from nearby desks. A possible plan uses most of the wall for rotating work and one small section for reference cards. Before choosing, the class measures the wall and asks classmates which examples they use most. A recommendation should address both the limited space and the purpose of the display.",
+      ["propose", "reference", "recommendation", "constraint", "respond"], "I recommend a rotating gallery with a small reference section. Rotation would let more students explain their work, while reference cards preserve frequently used examples. We should measure the wall and identify those examples before deciding the size of each section.", "I recommend ___ because ___. Some people need ___, so the plan should ___. Before deciding, we should ___.",
+      Q("What reason supports a rotating student-work gallery?", ["More students could have a chance to explain an idea", "It would make the wall unlimited in size", "Reference examples would never be needed"], 0, "Rotation makes room over time for more students' work."),
+      Q("Which response fairly addresses the reference-wall viewpoint?", ["No one ever uses examples", "Keep a section for frequently used reference cards", "Stop asking classmates what they need"], 1, "A reference section responds to the need to keep useful examples accessible."),
+      "Recommend a solution to a new classroom problem. Support it with relevant evidence, respond fairly to a competing need, and name a practical condition to check.",
+    ),
+    "6-8": D(
+      "A student committee must recommend a use for a small room beside the library. One proposal is a quiet study space; another is a conversation club. In a voluntary survey of 40 respondents, 24 request quiet study, 10 request conversation, and 6 suggest other uses. A one-week observation log records that the library's existing quiet tables are full on three lunch periods. Conversation-club organizers explain that they currently meet in a noisy hallway. The committee cannot promise two groups exclusive use at the same time. It proposes a four-week trial with quiet study on three days and a conversation club on two, subject to adult supervision. The recommendation recognizes demand for quiet study while responding to another documented need. The committee plans to track attendance, ask users about access, and review the schedule before making it permanent.",
+      ["committee", "counterpoint", "constraint", "trial", "evaluate"], "I recommend a supervised four-week trial with scheduled uses. The full quiet tables support adding study space, while the club's noisy meeting place establishes a competing need. Survey responses suggest preferences among respondents, not the entire school. Attendance and access feedback should guide any permanent schedule.", "I recommend ___, based on ___. A competing need is ___. Given the constraint ___, the plan ___. We should evaluate it by ___.",
+      Q("Which evidence supports adding quiet study space?", ["The committee already has unlimited rooms", "The existing quiet tables were full on three observed lunch periods", "All 40 survey respondents chose quiet study"], 1, "The observation log shows a recent capacity problem. The survey did not show unanimous preference."),
+      Q("Why does the committee propose a trial instead of an immediate permanent schedule?", ["It wants to avoid observing use", "It has proved every student prefers the same schedule", "It needs attendance and access feedback to evaluate the arrangement"], 2, "The trial creates a chance to check how the schedule works before making it permanent."),
+      "Recommend a response to a new school or subject problem. Use specific evidence, address a competing viewpoint and a real constraint, and propose a way to evaluate your recommendation.",
+    ),
+  },
+};
+
+const PRACTICE = {
+  belong: {
+    speaking: ["Retell who needs help and how the partner responds in the passage.", "Ask a specific question about an unfamiliar word or direction in this passage.", "Role-play both parts of the exchange. Add a follow-up question that uses the partner's answer.", "Ask for clarification in a new classroom situation. Explain or show what you understand now."],
+    writing: ["Record the request or question that moves the exchange forward.", "Create a clear request for something needed in the passage's task.", "Create a short exchange with a request, a helpful response, and a follow-up.", "Create a message asking for clarification in a new task. Revise it so the reader knows exactly what you need."],
+    criteria: [P("I make my need or question clear.", "Expreso claramente lo que necesito o quiero preguntar."), P("I respond to what the other person says.", "Respondo a lo que dice la otra persona."), P("I check or show what I understand.", "Compruebo o muestro lo que entiendo.")],
+    family: [P("In any language, take turns asking for a familiar object. Pointing is welcome. Notice how a clear request helps.", "En cualquier idioma, tomen turnos para pedir un objeto conocido. Pueden señalar. Observen cómo ayuda una petición clara."), P("Talk about a time someone helped you. Each person asks one question to understand the story better.", "Hablen de una ocasión en que alguien les ayudó. Cada persona hace una pregunta para comprender mejor la historia."), P("Explain a familiar household routine. Invite your child to ask what a step means, then switch roles.", "Expliquen una rutina familiar de la casa. Inviten a su hijo o hija a preguntar qué significa un paso; luego cambien de papel."), P("Practice a question your child could ask at school. Use any language first, then let the child choose any English words to try.", "Practiquen una pregunta que su hijo o hija podría hacer en la escuela. Usen cualquier idioma primero; después puede elegir palabras en inglés para practicar.")],
+    teacher: [P("Model listening to the full exchange. Accept gestures and home-language explanations before rehearsing an English request.", "Modele cómo escuchar toda la conversación. Acepte gestos y explicaciones en el idioma del hogar antes de ensayar una petición en inglés."), P("Contrast a vague request with a specific one. Ask which missing detail a partner needs; do not require a memorized phrase.", "Compare una petición poco precisa con una específica. Pregunte qué detalle necesita otra persona; no exija una frase memorizada."), P("Observe whether the follow-up responds to the partner. Give feedback on that connection before correcting sentence form.", "Observe si la pregunta de seguimiento responde a la otra persona. Dé retroalimentación sobre esa conexión antes de corregir la forma de la oración."), P("Use a new classroom direction. Record the question asked and whether the learner checked understanding, including supports used.", "Use una instrucción nueva del aula. Anote la pregunta y si el estudiante comprobó su comprensión, incluidos los apoyos usados.")],
+  },
+  describe: {
+    speaking: ["Name the subject and explain two details you noticed in the passage.", "Describe the subject without using a vague word such as nice or thing. Try a precise feature or location.", "Describe the subject for a partner who has not heard the passage. Ask which detail helped most.", "Describe a new object or place. Distinguish what you can observe from what you think about it."],
+    writing: ["Record a detail from the passage and identify what it describes.", "Describe the passage's subject using precise nouns and describing words.", "Organize related details so a reader can picture the subject. Replace a vague word.", "Describe a new subject for a reader who cannot see it. Check the details against the real subject or source."],
+    criteria: [P("I identify the subject clearly.", "Identifico claramente el tema."), P("I choose precise details that fit the subject.", "Elijo detalles precisos que corresponden al tema."), P("I organize details so someone can follow my description.", "Organizo los detalles para que otra persona pueda seguir mi descripción.")],
+    family: [P("Choose an object at home. Each person names or gestures one detail. Use any language; no special materials are needed.", "Elijan un objeto de la casa. Cada persona nombra o muestra un detalle con gestos. Usen cualquier idioma; no se necesitan materiales especiales."), P("Play a short guessing game: describe an object without naming it. Ask which detail made it recognizable.", "Jueguen a adivinar: describan un objeto sin nombrarlo. Pregunten qué detalle ayudó a reconocerlo."), P("Describe a familiar place to someone who cannot see it. Take turns adding a useful location word or detail.", "Describan un lugar conocido a alguien que no lo está viendo. Tomen turnos para agregar una palabra de ubicación o un detalle útil."), P("Compare an earlier description with a new one. Ask, Which word makes the picture clearer? Talk in any language.", "Comparen una descripción anterior con una nueva. Pregunten: ¿Qué palabra ayuda a imaginarlo mejor? Hablen en cualquier idioma.")],
+    teacher: [P("Read the passage aloud when useful. Ask learners to identify what each detail describes; offer real objects or gestures for early grades.", "Lea el texto en voz alta cuando sea útil. Pida que identifiquen qué describe cada detalle; ofrezca objetos reales o gestos en los primeros grados."), P("Teach precision through a meaningful replacement, such as naming a material or location. Keep the descriptive purpose in view.", "Enseñe precisión mediante un cambio útil, como nombrar un material o una ubicación. Mantenga presente el propósito de describir."), P("Have a partner explain what they pictured. Use any mismatch to guide revision; do not score artistic drawing skill.", "Pida a otra persona que explique lo que imaginó. Use las diferencias para guiar la revisión; no califique la habilidad para dibujar."), P("Observe description in a new subject. Note relevant detail, organization, and supports; distinguish interpretation from direct observation.", "Observe la descripción en un tema nuevo. Anote detalles pertinentes, organización y apoyos; distinga la interpretación de la observación directa.")],
+  },
+  sequence: {
+    speaking: ["Retell the important actions in the passage in their original order.", "Explain the sequence using first, next, before, after, or finally where they help.", "Have a partner follow your explanation. Clarify a missing action or a step that must be checked.", "Explain a different routine or process. Include a check and explain when a step might need to be repeated."],
+    writing: ["Record the beginning, a middle action, and the ending of the sequence.", "Create directions or a retelling that connects important actions with time words.", "Revise the sequence after a partner identifies a missing or unclear step.", "Create a sequence for a new process. Make a check or revision step clear to the reader."],
+    criteria: [P("I include the important actions in a sensible order.", "Incluyo las acciones importantes en un orden lógico."), P("I use time words when they make the order clearer.", "Uso palabras de tiempo cuando aclaran el orden."), P("I check whether someone can follow the sequence.", "Compruebo si otra persona puede seguir la secuencia.")],
+    family: [P("In any language, tell what happened first, next, and last in a familiar part of your day. Gestures work too.", "En cualquier idioma, cuenten qué pasó primero, después y al final en una parte conocida del día. También pueden usar gestos."), P("Take turns giving steps for a safe routine, such as getting ready to read. Ask what must happen before a chosen step.", "Tomen turnos para dar pasos de una rutina segura, como prepararse para leer. Pregunten qué debe pasar antes de un paso elegido."), P("Let your child teach you a familiar routine. Ask one clarifying question where a step is missing.", "Deje que su hijo o hija le enseñe una rutina conocida. Haga una pregunta de aclaración donde falte un paso."), P("Tell a new sequence and include a check, such as making sure an item is ready. Discuss what to do if the check fails.", "Cuenten una secuencia nueva e incluyan una comprobación, como revisar si algo está listo. Hablen de qué hacer si falta algo.")],
+    teacher: [P("Use oral rehearsal, gesture, or quick sketches to establish event order before asking for written connectors.", "Use ensayo oral, gestos o dibujos rápidos para establecer el orden antes de pedir conectores escritos."), P("Check the meaning of before and after, not just their presence. A fluent sentence can still reverse two events.", "Compruebe el significado de before y after, no solo su presencia. Una oración fluida puede invertir dos hechos."), P("Have a partner follow the sequence. Give feedback on the specific missing action, not only on punctuation.", "Pida que otra persona siga la secuencia. Dé retroalimentación sobre la acción específica que falta, no solo sobre la puntuación."), P("Use a fresh process for transfer. Note whether the learner can explain an order and a check without repeating the model.", "Use un proceso nuevo para la transferencia. Anote si el estudiante puede explicar un orden y una comprobación sin repetir el modelo.")],
+  },
+  "main-idea": {
+    speaking: ["Tell what the passage is mostly about. Name a detail that helped you decide.", "State a main idea that includes the important details rather than only naming one small detail.", "Explain how two details connect to the main idea. Leave out something less relevant.", "Summarize a new short text or adult-read story. Keep its main idea and the details needed to understand it."],
+    writing: ["Record the main topic and one detail from the passage.", "State the main idea in your own words and add a detail that fits.", "Revise a summary so its details support the main idea and do not add an unsupported claim.", "Summarize a new source, keeping its main idea and relevant details. Explain or mark one detail you left out."],
+    criteria: [P("My main idea includes the important parts of the text.", "Mi idea principal incluye las partes importantes del texto."), P("I choose details that support that idea.", "Elijo detalles que apoyan esa idea."), P("I keep the source's meaning when I summarize.", "Mantengo el significado de la fuente al resumir.")],
+    family: [P("After a short conversation or story in any language, ask: What was that mostly about? Accept a gesture, word, or explanation.", "Después de una conversación o historia breve en cualquier idioma, pregunten: ¿De qué trataba principalmente? Acepten un gesto, una palabra o una explicación."), P("Tell three details about a familiar place. Ask your child for an idea that connects them, then switch roles.", "Cuenten tres detalles de un lugar conocido. Pidan a su hijo o hija una idea que los conecte; luego cambien de papel."), P("Retell a shared event briefly. Decide together which details a listener needs and which can be left out.", "Vuelvan a contar brevemente un hecho compartido. Decidan qué detalles necesita quien escucha y cuáles se pueden omitir."), P("Ask your child to explain something learned today. Ask which detail best helps you understand the main point.", "Pidan a su hijo o hija que explique algo que aprendió hoy. Pregunten qué detalle ayuda más a comprender la idea principal.")],
+    teacher: [P("Separate the topic from the main idea: a topic names the subject; the main idea says something meaningful about it.", "Distinga el tema de la idea principal: el tema nombra el asunto; la idea principal dice algo significativo sobre él."), P("Use the passage's important details to test a proposed main idea. Accept more than one accurate wording.", "Use los detalles importantes del texto para comprobar una idea principal propuesta. Acepte distintas formulaciones correctas."), P("Ask why a detail belongs. Give feedback when a summary is too narrow or introduces information the source does not support.", "Pregunte por qué corresponde un detalle. Dé retroalimentación si un resumen es demasiado limitado o agrega información que la fuente no apoya."), P("Provide a new source with similar access supports. Observe main idea and relevant detail separately from decoding or spelling.", "Ofrezca una fuente nueva con apoyos de acceso similares. Observe la idea principal y los detalles pertinentes por separado de la decodificación o la ortografía.")],
+  },
+  compare: {
+    speaking: ["Identify both subjects and name a feature you can examine in each.", "Explain a similarity using both, also, or another clear connection.", "Explain a difference using the same feature for both subjects. Say why it could matter.", "Compare a new pair of objects, ideas, or approaches. Explain which differences matter for a purpose."],
+    writing: ["Record the two subjects and one feature shared by both.", "Create a comparison that names a similarity and a difference.", "Revise the comparison so each difference uses a consistent feature and helps the reader understand a purpose.", "Compare a new pair for a stated purpose. Connect each important difference to that purpose."],
+    criteria: [P("I identify both subjects.", "Identifico ambos temas."), P("I compare the same feature for both.", "Comparo la misma característica en ambos."), P("I explain a meaningful similarity or difference.", "Explico una semejanza o una diferencia significativa.")],
+    family: [P("Choose two familiar objects. In any language, name or show something both have.", "Elijan dos objetos conocidos. En cualquier idioma, nombren o muestren algo que ambos tienen."), P("Compare two foods, books, or games. Use the same feature for both, such as size, topic, or how you use them.", "Comparen dos alimentos, libros o juegos. Usen la misma característica para ambos, como tamaño, tema o uso."), P("Discuss two ways to do a safe routine. Ask: When would each way be useful? Different answers are welcome.", "Hablen de dos maneras de realizar una rutina segura. Pregunten: ¿Cuándo sería útil cada una? Se aceptan respuestas diferentes."), P("Let your child compare something new from school with something familiar at home. Ask which difference matters and why.", "Deje que su hijo o hija compare algo nuevo de la escuela con algo conocido de la casa. Pregunte qué diferencia importa y por qué.")],
+    teacher: [P("Model comparing one feature across both subjects. Avoid lists of unrelated facts that only look like comparisons.", "Modele la comparación de una característica en ambos temas. Evite listas de hechos no relacionados que solo parecen comparaciones."), P("Offer both/also and but/while as optional tools. Check whether the relationship is accurate before focusing on the connector.", "Ofrezca both/also y but/while como herramientas opcionales. Compruebe la relación antes de centrarse en el conector."), P("Ask learners why a difference matters for a stated purpose. Accept different judgments when supported by the source.", "Pregunte por qué importa una diferencia para un propósito concreto. Acepte juicios distintos si están apoyados por la fuente."), P("Use a new pair from another subject. Observe consistent criteria, relevant details, and any support needed to organize the response.", "Use un par nuevo de otra materia. Observe criterios consistentes, detalles pertinentes y los apoyos necesarios para organizar la respuesta.")],
+  },
+  cause: {
+    speaking: ["Describe what changes in the passage and identify a possible cause.", "Explain the relationship with because or so. Check that the cause and result are not reversed.", "Point to information that supports the explanation. Say what is still uncertain or what else could matter.", "Explain a new change or pattern. Include a reason and a way to check the explanation when needed."],
+    writing: ["Record the change and the cause described in the passage.", "Connect cause and result with a sentence that explains why or how.", "Revise the explanation to include supporting information and avoid claiming more than the passage shows.", "Explain a new cause-and-effect relationship. Include a supporting observation and a check for an uncertain cause."],
+    criteria: [P("I distinguish the change from its possible cause.", "Distingo el cambio de su posible causa."), P("I explain how or why they are connected.", "Explico cómo o por qué están conectados."), P("I use information that supports the explanation.", "Uso información que apoya la explicación.")],
+    family: [P("Notice a familiar change, such as a towel drying. In any language, ask what changed and what might explain it.", "Observen un cambio conocido, como una toalla que se seca. En cualquier idioma, pregunten qué cambió y qué podría explicarlo."), P("Take turns finishing a because sentence about a safe everyday routine. Check that the reason fits.", "Tomen turnos para completar una oración con porque sobre una rutina cotidiana segura. Comprueben que la razón corresponda."), P("Talk about an event with more than one possible explanation. Ask: What did we actually see? What would we need to check?", "Hablen de un hecho con más de una posible explicación. Pregunten: ¿Qué vimos realmente? ¿Qué necesitaríamos comprobar?"), P("Ask your child to explain a change from a school lesson. You can ask questions in any language without knowing the subject's answer.", "Pidan a su hijo o hija que explique un cambio de una lección escolar. Pueden preguntar en cualquier idioma sin conocer la respuesta de la materia.")],
+    teacher: [P("Establish the event and proposed cause with visuals, oral rehearsal, or gesture. Sequence alone does not prove causation.", "Establezca el hecho y la causa propuesta con imágenes, ensayo oral o gestos. La secuencia por sí sola no demuestra causalidad."), P("Check whether because and so preserve the direction of the relationship. Invite a learner to explain the same connection both ways.", "Compruebe si because y so mantienen la dirección de la relación. Invite a explicar la misma conexión de las dos maneras."), P("For older learners, identify other changed conditions. For younger learners, ask which observed clue makes the explanation plausible.", "Con estudiantes mayores, identifique otras condiciones que cambiaron. Con los menores, pregunte qué pista observada hace plausible la explicación."), P("Use a fresh example. Note whether the learner distinguishes observation, explanation, and prediction at an age-appropriate level.", "Use un ejemplo nuevo. Anote si el estudiante distingue observación, explicación y predicción de forma apropiada para su edad.")],
+  },
+  evidence: {
+    speaking: ["State an idea about the passage and identify a clue or detail that supports it.", "Choose the most relevant evidence for that idea. Explain why another detail does not help as much.", "Explain how the evidence supports the idea. Say one thing the source does not establish.", "Use a new source or observation to support a claim. Explain the connection and any important uncertainty."],
+    writing: ["Record an idea and a supporting detail from the passage.", "Create a claim-and-evidence response that uses an accurate detail from the source.", "Revise the response to explain the connection and keep the claim within what the evidence shows.", "Use a new source to support an idea. Name or point to the source and explain what its evidence supports."],
+    criteria: [P("I state an idea clearly.", "Expreso una idea claramente."), P("I select accurate evidence that fits the idea.", "Selecciono evidencia precisa que corresponde a la idea."), P("I explain the connection without claiming too much.", "Explico la conexión sin afirmar más de lo que se puede demostrar.")],
+    family: [P("Play I notice: make a simple claim about an object, then point to a clue. Use any language or gestures.", "Jueguen a Observo: hagan una afirmación sencilla sobre un objeto y luego señalen una pista. Usen cualquier idioma o gestos."), P("Read or discuss a familiar notice together. Ask: Which words tell us that? An adult may read the whole notice.", "Lean o comenten un aviso conocido. Pregunten: ¿Qué palabras nos dicen eso? Una persona adulta puede leer todo el aviso."), P("Discuss a small claim, such as which container holds more. Ask what would count as evidence and what you have not checked.", "Hablen de una afirmación sencilla, como qué recipiente contiene más. Pregunten qué serviría como evidencia y qué no han comprobado."), P("Ask your child to share a school idea and the information supporting it. Ask one curious question about the connection.", "Pidan a su hijo o hija que comparta una idea escolar y la información que la apoya. Hagan una pregunta de curiosidad sobre la conexión.")],
+    teacher: [P("Teach source versus inference explicitly. Early learners can point to a visible clue or adult-read words; no independent decoding is required.", "Enseñe explícitamente la diferencia entre fuente e inferencia. Los menores pueden señalar una pista visible o palabras leídas por un adulto; no se requiere decodificación independiente."), P("Compare relevant and merely related details. Ask how a detail supports this specific claim rather than counting citations.", "Compare detalles pertinentes con otros que solo están relacionados. Pregunte cómo un detalle apoya esta afirmación específica en vez de contar citas."), P("Give feedback on the reasoning link and the claim's limits. Do not equate longer responses with stronger evidence.", "Dé retroalimentación sobre la conexión del razonamiento y los límites de la afirmación. No equipare respuestas más largas con evidencia más sólida."), P("Use an unfamiliar source at an accessible complexity. Record accurate evidence selection, explanation, and supports separately.", "Use una fuente nueva con complejidad accesible. Registre por separado la selección de evidencia precisa, la explicación y los apoyos.")],
+  },
+  argue: {
+    speaking: ["Describe the options in the passage and give each side's reason fairly.", "Recommend an option and connect it to a reason that matters for the task.", "Support your recommendation with relevant evidence. Respond respectfully to a different need or viewpoint.", "Recommend a choice in a new situation. Explain your evidence, respond to another idea, and say how the plan could be checked."],
+    writing: ["Record the options and a reason given for each in the passage.", "Create a recommendation with a clear choice and a relevant reason.", "Revise your recommendation to use evidence and address a competing need fairly.", "Create a recommendation for a new problem. Support it, respond to another viewpoint, and propose a useful check."],
+    criteria: [P("I make a clear recommendation.", "Hago una recomendación clara."), P("I support it with a relevant reason or evidence.", "La apoyo con una razón pertinente o evidencia."), P("I listen and respond respectfully to another idea.", "Escucho y respondo con respeto a otra idea.")],
+    family: [P("Offer two familiar choices, such as two stories. Each person gives a preference and a reason in any language.", "Ofrezcan dos opciones conocidas, como dos historias. Cada persona expresa una preferencia y una razón en cualquier idioma."), P("Choose a small shared plan. Ask which reason helps the family decide, rather than which person speaks most.", "Elijan un plan sencillo compartido. Pregunten qué razón ayuda a la familia a decidir, en vez de quién habla más."), P("Practice disagreeing kindly: I see why you prefer that. My reason is… Use your home language and keep both ideas welcome.", "Practiquen cómo discrepar con amabilidad: Entiendo por qué prefieres eso. Mi razón es… Usen el idioma del hogar y escuchen ambas ideas."), P("Let your child recommend a new family or classroom idea. Ask how you could try it and notice whether it helps.", "Deje que su hijo o hija recomiende una idea nueva para la familia o el aula. Pregunte cómo podrían probarla y observar si ayuda.")],
+    teacher: [P("Present competing viewpoints fairly. In early grades, a choice with a relevant because reason is a meaningful beginning argument.", "Presente los puntos de vista distintos de forma justa. En los primeros grados, una elección con una razón pertinente es un inicio significativo de argumentación."), P("Separate preference from support for a task. Invite learners to explain why their reason matters for the stated goal.", "Distinga la preferencia del apoyo a una tarea. Invite a explicar por qué la razón importa para la meta indicada."), P("Offer respectful response language, but assess the substance of the reply. Older learners should address evidence and practical constraints.", "Ofrezca lenguaje para responder con respeto, pero evalúe el contenido de la respuesta. Los mayores deben abordar evidencia y limitaciones prácticas."), P("Use a new decision with more than one defensible option. Record reasoning, response to another view, and a proposed check without inferring a proficiency level.", "Use una decisión nueva con más de una opción defendible. Registre razonamiento, respuesta a otra opinión y una comprobación propuesta sin inferir un nivel de dominio.")],
+  },
+};
+
+const RESPONSE = {
+  K: {
+    speaking: " An adult can read and talk with you. Point, gesture, act it out, or use words in any language before trying English.",
+    writing: " Draw, make marks, add a label, or tell an adult what to write. You do not need to read or write by yourself.",
+  },
+  1: {
+    speaking: " Rehearse with a partner. A word, gesture, or clear sentence can help you begin; use a model if needed.",
+    writing: " Aim for one clear sentence that communicates your idea. You may draw first, dictate, or use a sentence starter.",
+  },
+  "2-3": {
+    speaking: " Connect your ideas in a few clear sentences. Rehearse in a home language or use the frame when helpful.",
+    writing: " Connect sentences so a reader can follow your idea. Draw or talk first, and use the frame when helpful.",
+  },
+  "3-5": {
+    speaking: " Organize your response for a listener and include relevant details. Use notes or a frame when helpful.",
+    writing: " Organize a paragraph with a clear purpose and connected details. Reread for meaning before checking sentence form.",
+  },
+  "6-8": {
+    speaking: " Build a coherent explanation with relevant source details. Distinguish what the evidence supports from what remains uncertain.",
+    writing: " Develop an organized response with precise details, reasoning, and appropriate qualifications. Length alone does not show mastery.",
+  },
+};
+
+// Later checks revisit the same source with a new purpose: model, revise, and transfer.
+// Each answer below is authored against that band's passage; no keyword-based substitute is used.
+const CHECK_TEMPLATES = {
+  belong: [
+    ["Which request clearly names the need?", "Could someone explain all the directions again?", "May I have a different material for this task?"],
+    ["Which follow-up checks understanding?", "Can we begin the next part of the task now?", "Can you repeat the entire instruction at the same speed?"],
+    ["Which action uses this skill in a new task?", "Pretend to understand an unclear direction.", "Choose a response before listening to the question."],
+    ["Which detail explains why a question or request helps?", "A partner has offered a different solution to the task.", "The group has already finished its final explanation."],
+    ["Which response shows understanding of the help?", "A request for the next task before using the explanation.", "Repeating the direction without applying it to the task."],
+    ["Which change would make a request about this task clearer?", "Remove the name of the thing or idea needed.", "Replace the important words with something and stuff."],
+  ],
+  describe: [
+    ["Which detail would help a listener identify the subject?", "A description using general words that could fit many subjects.", "A statement of preference without an identifying detail."],
+    ["Which description uses a precise feature or location?", "The subject is interesting and pleasant to look at.", "The subject is somewhere near the other things."],
+    ["Which approach would help describe a new subject?", "Keep the old details even if they do not fit.", "Give a preference without saying what the subject is like."],
+    ["Which detail belongs in a description of this subject?", "A possible feature that the observer has not checked.", "A general opinion about how useful the subject might be."],
+    ["Which revision would give a reader a clearer picture?", "Add an opinion without naming another identifying detail.", "Repeat the general name without explaining its location."],
+    ["Which statement separates observation from a judgment?", "I like it, so everyone must like it.", "It is perfect, even though no details are given."],
+  ],
+  sequence: [
+    ["Which action belongs near the beginning?", "Check the final result before completing the preparation.", "Begin with the final presentation before gathering what is needed."],
+    ["Which check would help someone follow the sequence?", "Repeat the direction exactly without testing what a listener does.", "Check only that the directions use several time words."],
+    ["Which approach uses sequence language in a new task?", "List unrelated actions in any order.", "Leave out a step the listener needs."],
+    ["Which sentence preserves the order in the source?", "The final check comes before the first preparation.", "The last two stages can be reversed without changing the result."],
+    ["Which revision would make the process easier to follow?", "Shorten the directions by removing the detail a partner asked about.", "Add more time words without explaining the missing action."],
+    ["What is a useful way to check a new set of directions?", "Judge only the number of sentences.", "Assume a sequence works without letting anyone follow it."],
+  ],
+  "main-idea": [
+    ["Which idea connects the important details?", "A single detail presented as though it explains the whole text.", "A broad claim that extends beyond the information in the text."],
+    ["Which detail belongs with that main idea?", "A related detail that is not given in this source.", "A possible outcome that the source has not established."],
+    ["Which action helps summarize a new source?", "Copy every word without deciding what matters.", "Add a new claim that the source does not support."],
+    ["Which summary stays close to the source?", "A summary that emphasizes a minor detail over the central purpose.", "A summary that adds a plausible claim the source does not support."],
+    ["Which revision makes the main idea clearer?", "Make one interesting detail the main point without connecting the others.", "Add background knowledge without checking whether the source supports it."],
+    ["How can a reader check a proposed main idea?", "Check only whether it is the shortest choice.", "Ignore every detail that does not match the first guess."],
+  ],
+  compare: [
+    ["Which feature can be compared across both subjects?", "A feature of one subject compared with a different feature of the other.", "Which subject is preferred, without comparing a shared feature."],
+    ["Which statement explains a meaningful difference?", "The feature of one subject alone, without checking the other.", "An overall judgment that leaves out the purpose of the comparison."],
+    ["Which question would guide a useful new comparison?", "How can I list unrelated facts in two columns?", "Which subject can I call best without giving a purpose?"],
+    ["Which statement uses information about both subjects?", "An observed feature of one subject and an assumed feature of the other.", "A detailed description of one subject without a matching detail about the other."],
+    ["Which revision keeps the comparison fair?", "Compare one subject's convenience with the other subject's appearance.", "Use a preferred option's strengths without checking the same features in the other."],
+    ["How should a comparison support a decision?", "Treat one option as best for every person and purpose.", "Ignore the user's needs and the task's purpose."],
+  ],
+  cause: [
+    ["Which explanation connects a cause to a result?", "A description of the result without explaining what led to it.", "An earlier event treated as the cause without a supporting connection."],
+    ["Which information would help check the explanation?", "A change in wording that does not add a new observation.", "Agreement with the explanation without checking the conditions."],
+    ["Which approach helps explain a new change?", "Claim a cause without looking at what changed.", "Assume events have a cause only because they happened close together."],
+    ["Which statement keeps cause and result in the right direction?", "The result described as though it happened before the proposed cause.", "A restatement of the result without a separate cause."],
+    ["Which revision avoids claiming more than the source shows?", "Change a possible cause into a certainty without new information.", "Promise the result will happen in every future situation."],
+    ["What would strengthen an explanation of a new change?", "Ignore a condition that changed at the same time.", "Repeat the claim more loudly instead of checking it."],
+  ],
+  evidence: [
+    ["Which detail directly supports an idea from the source?", "A preference that does not refer to the source.", "A made-up detail that conflicts with the source."],
+    ["Which statement explains what the evidence can support?", "One small observation proves every possible claim.", "Evidence is useful only when it agrees with a first guess."],
+    ["Which action would help with a new source?", "Choose the longest detail without considering its meaning.", "Invent a quotation to make the claim sound stronger."],
+    ["Which claim stays within what the source shows?", "The evidence proves the same outcome for everyone forever.", "The evidence proves something the source never examined."],
+    ["Which revision makes the evidence connection clearer?", "Add an unrelated detail and call it proof.", "Repeat the claim without explaining the detail."],
+    ["What is a useful question about new evidence?", "Can I ignore anything that challenges my first idea?", "Will a longer response automatically make my claim true?"],
+  ],
+  argue: [
+    ["Which reason is connected to the decision?", "A preference stated without showing why it fits the decision.", "A possible benefit that does not address the decision's goal."],
+    ["Which response treats another view fairly?", "Restate the recommendation without addressing the other person's concern.", "Repeat one reason without considering a different need."],
+    ["Which action would improve a new recommendation?", "Choose before hearing the options or their reasons.", "Claim that no check or revision could ever be useful."],
+    ["Which recommendation uses the source's information?", "A recommendation that adds an assumption not supported by the source.", "A recommendation that addresses one preference but overlooks the stated constraint."],
+    ["Which revision would strengthen the case?", "Repeat the recommendation more firmly without adding support.", "Describe only the competing idea's weakness and omit the need it addresses."],
+    ["How could a new recommendation be evaluated?", "Assume agreement proves it works for everyone.", "Refuse to notice any result that suggests a change."],
+  ],
+};
+
+const CHECK_ANSWERS = {
+  belong: {
+    K: ["A cup, please.", "Is this the cup I can use?", "Point to a needed pencil and ask for it.", "Jo needs a cup.", "Jo says thank you after getting the cup.", "Name the cup instead of only saying that."],
+    1: ["May I have the crayons, please?", "Do you mean I can use this paper too?", "Ask for the materials needed for a new drawing.", "The crayons are on a high shelf.", "Ari says yes when Lee asks about paper.", "Say crayons so the helper knows which material is needed."],
+    "2-3": ["Does border mean the line around the edge?", "Should the leaves go around the words, like the sample?", "Ask what an unfamiliar word means in another set of directions.", "Nia does not yet know what border means.", "Nia says she now knows where the leaves go.", "Name border as the word that needs explaining."],
+    "3-5": ["Does clear route mean a path with no equipment in it?", "Can we trace the path to check that nothing blocks it?", "Clarify a confusing phrase before beginning a different group task.", "The group must know what a clear route means to place its equipment.", "Sam moves a block and the group traces the route.", "Name clear route and ask about the intended meaning."],
+    "6-8": ["Does access include reaching and using the area, or only distance?", "So a nearby space could still be difficult to use if its entrance is blocked?", "Clarify an ambiguous criterion in a new task, paraphrase it, and use it in a plan.", "Access could mean distance alone or a broader set of conditions.", "The team adds entrance width and room to move to its observation sheet.", "Specify which interpretations of access need to be distinguished."],
+  },
+  describe: {
+    K: ["A blue bag with a yellow star.", "The bag sits by the door.", "Look at a new object and name its own color or shape.", "A small red cup is inside the bag.", "Say blue bag instead of thing.", "I see a yellow star on the bag; liking it is my opinion."],
+    1: ["A garden box with green leaves and three smooth stones.", "A yellow sign stands near the plants.", "Name details you can see in another familiar place.", "The stones feel smooth.", "Name dark soil instead of only saying stuff.", "The sign is yellow; saying it is my favorite is a preference."],
+    "2-3": ["A tall silver bottle with a green lid and a bird sticker.", "The blue bird sticker is near the base.", "Describe features that distinguish a new object from another one.", "A wide handle is attached to the silver bottle's lid.", "Name the sticker's location near the base.", "The bottle has a wide handle; saying it is best would need a purpose."],
+    "3-5": ["A raised planting bed beside a brick wall.", "A narrow gravel path surrounds the bed.", "Organize a new place's features by location for a visitor.", "The green sign leans slightly toward the wall.", "Replace nice sign with a weathered green sign with dark lettering.", "The sign leans toward the wall; whether it looks attractive is a judgment."],
+    "6-8": ["Low herbs in rectangular planters along the eastern wall.", "At noon, a canopy shades the northern bench.", "Record a new space's dimensions, locations, and observed conditions before recommending changes.", "The center is in direct sunlight at the observed time.", "Replace nice walkway with a walkway about two meters wide along the eastern wall.", "Shade at noon is observed; comfort for every user has not been established."],
+  },
+  sequence: {
+    K: ["Put soil in the pot.", "Show the steps with gestures and check which comes next.", "Use first and next to explain a different familiar routine.", "Bea adds water after putting in the seed.", "Show where the pot goes at the end.", "Let a partner act out the steps while you watch."],
+    1: ["Fold the paper before fastening the edge.", "Open the book and check that the pages turn.", "Tell the important steps for getting ready for a new activity.", "Lena fastens the edge before drawing the cover.", "Explain which edge is folded before asking for help fastening it.", "Have a partner follow the steps and ask where more detail is needed."],
+    "2-3": ["Observe the sky and wind before choosing report words.", "Listen to the recording to notice a missing word.", "Explain a different process with a check and a revision step.", "The group practices before making its first recording.", "Add the missing word and practice the sentence before recording again.", "Ask a partner to follow the process and identify an unclear step."],
+    "3-5": ["Watch borrowers and note their actions before drafting.", "Ask a new reader to follow the guide and locate the boxes.", "Test a new procedure with a partner and revise a missing action.", "The writers add the location detail before posting the guide.", "Describe where the OUT and RETURNED boxes are located.", "Observe someone following the directions and revise the specific step that causes confusion."],
+    "6-8": ["Confirm the time and location with the office before drafting.", "Ask a new listener to identify the correct time, room, and action.", "Include a quality check and a condition for returning to an earlier step in a new process.", "Fact checking comes before recording; a final listener check comes before release.", "Clarify the room number and record the revised sentence at a steadier pace.", "Have an uninvolved user explain the directions back, then revise any missed essential detail."],
+  },
+  "main-idea": {
+    K: ["The class cares for its plant.", "The class gives the plant water.", "Listen to a new short story and say what its parts are mostly about.", "The class uses water and light to care for a plant.", "Connect water, light, and leaves to caring for the plant.", "Ask whether water and light both fit the idea about plant care."],
+    1: ["The reading corner helps people share books.", "Readers return books so another person can enjoy them.", "Find the main idea and a fitting detail in a new adult-read text.", "The shelf, basket, and mat help people share and enjoy books.", "Connect the shelf and basket to sharing books rather than listing them without a point.", "Check whether the shelf, basket, and return routine all fit the proposed idea."],
+    "2-3": ["The class helps new students learn routines and meet people.", "A partner explains how to find a seat at lunch.", "State a new text's main idea and choose details that belong with it.", "A welcome kit and a partner offer information and help with school routines.", "Explain how the map and the lunch support both help new students.", "Ask whether the map, help card, and partner actions all support the idea."],
+    "3-5": ["The repair table helps students care for shared materials and avoid unnecessary replacement.", "A tray holds clean supplies that can be used again.", "Choose a new source's central point and relevant details while omitting a minor decoration.", "Students receive repair guidance and reuse supplies to care for classroom materials.", "Replace a summary about poster color with the table's purpose and supporting actions.", "Test whether the repair guidance and reuse tray support the proposed main idea."],
+    "6-8": ["The team redesigns shared-equipment lending and reviews the early results and limits.", "Separate storage for damaged items supports the goal of maintaining usable equipment.", "Preserve a new source's central idea, key evidence, and relevant qualification in a summary.", "Several changes aim to improve lending, with encouraging reports and remaining uncertainty.", "Include the incomplete logs and simultaneous changes rather than promising universal time savings.", "Check whether the proposed idea includes the purpose, actions, feedback, and limitations."],
+  },
+  compare: {
+    K: ["Both cups have a handle.", "The red cup is tall, but the blue cup is short.", "What is the same and what is different about two new objects?", "One cup is red and the other is blue.", "Use height for both: tall compared with short.", "Choose a cup for a task by looking at a feature that matters."],
+    1: ["The shape of each bird's beak or bill.", "The robin's beak is pointed, while the duck's bill is wide and flat.", "Which feature can I describe for both of two new familiar things?", "Both birds have feathers, but their beaks have different shapes.", "Describe the shape of both beaks rather than a beak for one and color for the other.", "Use a difference that matters for the question you are trying to answer."],
+    "2-3": ["The width of each container's base.", "The pot is wider and the cup narrower, which affects placement on the sill.", "Which shared feature will help us choose materials for a new task?", "Both drain water, while their bases differ in width.", "Compare both containers' widths before deciding how they fit.", "Connect the containers' widths to the space available on the windowsill."],
+    "3-5": ["How visitors receive the recommendation in each format.", "Paper allows quick scanning, while audio lets visitors hear the words.", "Which audience needs and time limits should guide a comparison of two formats?", "Both formats include a title and a reason, but people access them differently.", "Compare access in both formats rather than assuming one is useful for everyone.", "Consider a visitor's need for read-aloud access and the time available."],
+    "6-8": ["Access, clarification, and depth of response in both feedback methods.", "Discussion allows follow-up questions, while a paper survey standardizes the initial questions.", "Which criteria and missing perspectives matter when comparing two new methods?", "Both gather preferences, but neither automatically represents nonrespondents.", "Apply the same criteria to both methods and acknowledge a limitation shared by both.", "Connect each method's benefits and tradeoffs to the people and questions involved."],
+  },
+  cause: {
+    K: ["Rain adds water, so the puddle grows.", "Look at the water on the playground.", "Notice what changed and point to a clue about why.", "Rain comes down and makes a puddle; the puddle does not make the rain fall.", "Say shoes can get wet in the puddle instead of claiming every shoe is already wet.", "Look for a clue that connects the possible cause to what changed."],
+    1: ["Heat reaches the ice, so some of it melts.", "Notice the smaller ice cube and the liquid water.", "Describe a new change and connect it to an explained cause.", "The warmer room transfers heat to the ice, leading to melting.", "Describe some ice melting rather than saying the bowl or tray causes every change.", "Observe the change and ask which condition could explain it."],
+    "2-3": ["The strong wind bends the paper and tears a corner.", "Try the backed and unbacked signs in the same wind.", "Use an observation and a check when explaining an uncertain new change.", "The wind acts on the sign before the sign bends.", "Say the backing may help and propose a side-by-side check.", "Compare the two signs under similar windy conditions."],
+    "3-5": ["Leaves block the drain, preventing water from flowing away easily.", "Observe whether water moves after the leaves are removed.", "Separate a new observation from an explanation and a future prediction.", "The blockage restricts drainage; standing water does not prove the path is permanently damaged.", "Report that water moved after clearing, while future storms still need checking.", "Observe another storm and consider the shallow dip as well as the drain."],
+    "6-8": ["Overlapping releases may bring more people into the narrow section at once.", "Compare days with similar attendance and the same door arrangement.", "Propose a mechanism, examine alternative causes, and plan a meaningful check.", "Simultaneous arrivals could increase crowding in the narrow section.", "Treat delayed release as a possible contributor while noting attendance and door changes.", "Keep relevant conditions similar across more observations before attributing the result."],
+  },
+  evidence: {
+    K: ["Water drops are visible on the sleeves.", "The drops support saying the coat is wet.", "Point to a clue on a new object when saying something about it.", "The coat has water drops on it.", "Add I see drops after saying the coat is wet.", "What can I point to that supports what I said?"],
+    1: ["The note says before lunch.", "Those words support returning books on Friday morning.", "Find the exact words in a new notice that support an answer.", "The note asks for books before lunch on Friday.", "Point to before lunch when explaining why morning return fits the note.", "Which words in the new notice support my answer?"],
+    "2-3": ["The two observed students find the scissors on their first try after labeling.", "The observation supports help for those students in that test, not a promise about everyone.", "Use a new source to support a claim and state what it does not establish.", "The label helped the two students in this small test.", "Explain how finding the drawer on the first try supports the claim about this test.", "Does this evidence support this exact claim, and what is still unknown?"],
+    "3-5": ["Returns rise from 8 of 12 to 11 of 12 during the second week.", "The counts show an increase, but the sign and reminders changed together.", "Cite specific new evidence and explain both its relevance and a limitation.", "More items were returned during the week with the larger sign and oral reminders.", "Connect the two counts to the bounded claim and mention the reminder change.", "What does each detail establish, and which changed condition limits the claim?"],
+    "6-8": ["The staff log records groups turned away on four mornings.", "The survey and log support investigating a trial, with representation and planning limits.", "Use two new sources to support a bounded claim and distinguish their contributions.", "Thirty of 48 survey respondents favor mornings; that does not establish the whole school's preference.", "Explain that preferences and observed access problems answer different questions.", "Whose information is included, what does each source show, and what conclusion remains unjustified?"],
+  },
+  argue: {
+    K: ["Ana likes the sea, so she chooses the boat story.", "Listen to Mo's reason for the cat story.", "Give a reason for a new choice and listen to a partner's reason.", "Read one story today and leave time for the other tomorrow.", "Add because I like the sea to the boat-story choice.", "Try a shared plan and ask each person how it went."],
+    1: ["A poster by the door can be seen by many people.", "Acknowledge that a card can be taken home.", "Give a relevant reason and name a benefit of another option.", "Make a visible welcome poster first while saving the card idea for another time.", "Explain how the poster's location helps welcome visitors.", "Ask whether people notice and understand the welcome message."],
+    "2-3": ["A book talk lets readers hear why a classmate enjoyed a story.", "Recognize that a basket and a talk offer different kinds of help.", "Use a relevant detail, respond to another idea, and propose a check.", "Try a picture-labeled basket and weekly book talks, then observe how readers use them.", "Explain how the chosen support helps readers who need help choosing.", "Notice whether readers use each support and ask what helped them choose."],
+    "3-5": ["Rotating work could give more students a chance to explain an idea.", "Keep room for frequently used reference examples as well as student work.", "Address a competing need and a practical constraint using relevant information.", "Use a rotating gallery and a smaller reference section after checking the space and needs.", "Connect the reference section to classmates' need for useful examples.", "Review which examples classmates use and whether the display is readable from nearby desks."],
+    "6-8": ["Full quiet tables on three observed lunches support investigating more study capacity.", "Acknowledge that the conversation club also needs a quieter place to meet.", "Support a new recommendation with evidence, a fair counterpoint, and an evaluation plan.", "Trial supervised scheduled uses for four weeks, then review attendance and access feedback.", "Address the club's documented need and the room's scheduling constraint alongside study demand.", "Track attendance and access feedback during the trial before making the arrangement permanent."],
+  },
+};
+
+function laterChecks(unitId, band, offset) {
+  return CHECK_TEMPLATES[unitId].slice(offset, offset + 3).map(([prompt, wrongA, wrongB], i) => {
+    const answerText = CHECK_ANSWERS[unitId][band][offset + i];
+    const answer = (i + offset + ["K", "1", "2-3", "3-5", "6-8"].indexOf(band)) % 3;
+    const choices = [wrongA, wrongB];
+    choices.splice(answer, 0, answerText);
+    return Q(prompt, choices, answer, answerText);
+  });
+}
+
+const T = (passage, listening, reading) => ({ passage, listening, reading });
+const TRANSFER = {
+  belong: {
+    K: T('A ball rolls under a chair. Kit points and says, "Help, please." An adult moves the chair. Kit picks up the ball and says, "Thank you."',
+      Q("Listen to the new story. What does Kit need help getting?", ["A book", "A ball", "A coat"], 1, "Kit points toward the ball under the chair and asks for help."),
+      Q("Ask an adult to read again. Which request fits Kit's need?", ["Help me get the ball, please.", "A coat, please.", "Read this book, please."], 0, "Naming the ball makes Kit's request clearer.")),
+    1: T('Luz wants to attach a leaf to a class collage. Luz asks, "May I use the glue stick?" A partner says, "Use a little glue on the back of the leaf." Luz asks, "This side?" and points. The partner nods.',
+      Q("What does Luz ask to use?", ["Scissors", "Paint", "A glue stick"], 2, "The leaf needs attaching, and Luz asks for the glue stick."),
+      Q("How does Luz check the direction?", ["By putting glue on both sides immediately", "By asking This side? and pointing", "By leaving the collage"], 1, "Pointing and asking This side? checks what the partner means by back.")),
+    "2-3": T('A sign by the garden says, "Put plant scraps in the compost bin." Tia knows what bin means, but compost is new. She asks, "Is this the place where old leaves break down?" An adult confirms the meaning. Tia points to a plastic wrapper and asks, "This is not a plant scrap, right?"',
+      Q("Which word does Tia first clarify?", ["Compost", "Sign", "Garden"], 0, "Tia knows bin but asks about compost."),
+      Q("Why is Tia's question about the wrapper useful?", ["It changes the garden's name", "It proves every material belongs in the bin", "It checks how to apply the explanation to an object"], 2, "Tia uses the explanation to check whether the wrapper belongs in the bin.")),
+    "3-5": T('A graph task says, "Choose a scale that makes the change visible." Noor asks, "Does scale mean how much each mark stands for?" Her partner agrees and shows two possible number lines. Noor asks, "Would steps of one show this small change more clearly than steps of ten?" They compare both before choosing.',
+      Q("What meaning does Noor check first?", ["The meaning of graph color", "What scale means in this task", "The order of student names"], 1, "Noor asks whether scale means the amount each mark represents."),
+      Q("Which action shows Noor applies the clarification?", ["She removes the graph title", "She chooses without looking", "She compares steps of one and ten for showing the change"], 2, "The follow-up uses the clarified meaning to examine two scales.")),
+    "6-8": T('A committee is told to distribute display time fairly among groups. Jules asks, "Does fair mean equal minutes for every group, or enough time for each group’s type of presentation?" The advisor says the committee should compare both approaches before recommending a rule. Jules summarizes, "We need to explain the tradeoff instead of assuming the word fair settles the decision." The committee lists presentation length and opportunities to participate as criteria.',
+      Q("Which ambiguity does Jules identify?", ["Whether fairness means equal time or time based on presentation needs", "Whether displays must contain photographs", "Whether all presentations are already the same length"], 0, "Jules distinguishes two possible interpretations of fair."),
+      Q("Which response uses the advisor's clarification?", ["Assign equal time because the word fair has only one meaning", "Compare both approaches using presentation length and participation", "Let the longest presentation decide without a rule"], 1, "The advisor asks for comparison; the criteria help make that comparison explicit.")),
+  },
+  describe: {
+    K: T("A green hat hangs on a low hook. It has a wide brim and a white ribbon. A red scarf hangs beside it.",
+      Q("What color is the hat?", ["Red", "White", "Green"], 2, "Green describes the hat. Red describes the scarf."),
+      Q("Which detail belongs to the hat?", ["A white ribbon", "A red strap", "A blue pocket"], 0, "The hat has a white ribbon.")),
+    1: T("A blue library cart stands by the window. It has two low shelves and four black wheels. Thin picture books sit on the top shelf. A card on the handle says Returns.",
+      Q("What detail tells how the cart can move?", ["Its blue color", "Its four wheels", "The word Returns"], 1, "Wheels let the cart roll."),
+      Q("Which description helps someone find the cart?", ["It is useful", "It has books", "It is blue and stands by the window"], 2, "Color and location together help identify the cart.")),
+    "2-3": T("Two pairs of mittens are on the shelf. One pair is dark green with long cuffs and a small yellow stripe. The other pair is plain black with short cuffs. A note beside the green mittens says Found near the garden gate. The green pair has soft wool on the inside.",
+      Q("Which detail identifies the green mittens?", ["Long cuffs and a yellow stripe", "Short cuffs and no stripe", "A blue button"], 0, "The long cuffs and yellow stripe distinguish the green pair from the black pair."),
+      Q("Which detail describes how part of the mittens feels?", ["Found near the garden gate", "Dark green outside", "Soft wool inside"], 2, "Soft describes a texture inside the mittens.")),
+    "3-5": T("The observation corner sits at the end of a wide classroom shelf. A clear tray holds rounded stones, dry leaves, and a small pine cone. Each object rests beside a handwritten label. Behind the tray stands a magnifying lens on a short metal base. A white card asks visitors to return each object to its labeled place. The corner can be viewed from the aisle without moving the tray.",
+      Q("Where is the magnifying lens?", ["Inside the tray", "Behind the tray on a short metal base", "Under a leaf"], 1, "The passage locates the lens behind the tray."),
+      Q("Which description is most useful for locating an object?", ["The corner is interesting", "There are some things on a shelf", "The pine cone rests in the clear tray beside a label"], 2, "The third description identifies both the object and its location.")),
+    "6-8": T("An exhibition entrance is documented before visitors arrive. Two freestanding panels form an opening about a meter and a half wide. A large-print title is mounted at standing eye height, with a second copy on a lower angled surface. The floor between the panels is level and clear of bags. Along the right panel, photographs have dark captions on pale cards. The observer records these features without claiming the exhibition is accessible to every visitor. A later review will ask users about visibility, reach, and navigation.",
+      Q("Which detail describes the entrance's dimensions?", ["The photographs have captions", "The title has a second copy", "The opening is about a meter and a half wide"], 2, "The width is a measured dimension."),
+      Q("Which statement stays within the observations?", ["Every possible access need has been met", "The floor is level and clear, while user experience still needs review", "A large-print title proves every visitor can read it"], 1, "The passage records features while reserving broader accessibility judgments for further review.")),
+  },
+  sequence: {
+    K: T("First, Pat wets both hands. Next, Pat uses soap. Then Pat rubs and rinses. Last, Pat dries both hands with a clean towel.",
+      Q("What does Pat do first?", ["Dry hands", "Wet hands", "Put the towel away"], 1, "Pat wets both hands before using soap."),
+      Q("What comes after rubbing and rinsing?", ["Drying with a clean towel", "Putting soap on dry hands", "Skipping the towel"], 0, "Drying is the last action in the story.")),
+    1: T("Before a library visit, Eli checks which book must be returned. First, Eli finds it on the shelf. Next, Eli puts a bookmark in a book that will stay at home. Then Eli places the return book in a bag. At the door, Eli checks the bag before leaving.",
+      Q("What does Eli place in the bag?", ["The home book's shelf", "The bookmark by itself", "The book to return"], 2, "The return book goes into the bag."),
+      Q("Which check happens just before Eli leaves?", ["Checking the bag at the door", "Choosing a new library building", "Moving the home shelf"], 0, "Eli checks the bag after packing and before leaving.")),
+    "2-3": T("A group records the shadow of a post. First, the students mark a safe place to stand and note the time. Next, they sketch where the shadow falls. They return later and stand in the same place before sketching again. Finally, they compare the two sketches. If a sketch has no time label, they add the time from their notes before making the comparison.",
+      Q("What do students do before the second sketch?", ["Throw away their notes", "Stand in the same place", "Move the post"], 1, "Using the same place helps make the two observations comparable."),
+      Q("What should happen if a sketch lacks a time label?", ["Compare it without checking", "Invent a time", "Use the notes to add the time before comparing"], 2, "The notes supply the missing information before the final comparison.")),
+    "3-5": T("Students prepare a guide for recording garden watering. They first list the facts a caretaker needs: date, bed, and amount of water. Next, they design a chart with one column for each fact. A partner follows the guide using a pretend watering event. When the partner writes the amount without a unit, the writers add a unit label to the chart. They test the revised chart once more before sharing the guide.",
+      Q("What happens before the chart is designed?", ["The writers list the facts caretakers need", "The partner uses the revised chart", "The guide is shared"], 0, "The needed information determines the chart's columns."),
+      Q("Which sequence accurately describes revision?", ["Share first, then guess the missing unit", "Notice the missing unit, label it, then test again", "Remove the amount column before testing"], 1, "The observed omission leads to a unit label and another test.")),
+    "6-8": T("A history group prepares a caption for a school exhibit. Before drafting, it records each source's author and date. The group then checks whether two accounts describe the same event. When the dates conflict, it pauses drafting and examines a third source. After resolving which date belongs to the event, the group writes the caption and asks a new reader to identify the event, date, and evidence. It revises an unclear reference before submitting the caption.",
+      Q("What triggers a return to source checking?", ["The caption's font is selected", "Two accounts give conflicting dates", "The group submits its caption"], 1, "The conflicting dates must be checked before drafting continues."),
+      Q("Which account preserves the process's conditional step?", ["The group always submits before resolving dates", "The group writes the caption before looking at any sources", "The group pauses drafting when dates conflict and consults another source"], 2, "The conflict creates a reason to return to an earlier stage.")),
+  },
+  "main-idea": {
+    K: T("We take care of our books. We turn pages gently. We keep drinks away. We put the books back on the shelf. Then we can read them again.",
+      Q("What is this story mostly about?", ["Caring for books", "Making a drink", "Growing a tree"], 0, "Turning pages gently and keeping drinks away both help care for books."),
+      Q("Which detail fits that main idea?", ["A bird flies", "Pages are turned gently", "A shoe is red"], 1, "Gentle page turning is one way to care for books.")),
+    1: T("Many people help us use the school. The custodian keeps walking spaces clear. The librarian helps us find books. The office staff answer questions about where to go. We can ask these helpers when we need information or support.",
+      Q("Which idea connects these details?", ["Every helper works in the library", "Only one person can answer questions", "School helpers offer different kinds of support"], 2, "The passage names several helpers and the support each provides."),
+      Q("Which detail supports the idea about help?", ["The office staff answer questions about where to go", "The school has an unknown color", "Every book has the same title"], 0, "Answering directions questions is a specific example of support.")),
+    "2-3": T("The class creates quiet signals for group work. A raised hand means someone needs a turn. A card on the table shows that a group wants help. A gentle tap on a picture reminds partners to look at the same page. These signals help students communicate without calling across the room. The class practices the signals so their meaning is shared.",
+      Q("What is the passage mainly about?", ["How to make a room completely silent", "How shared signals help a class communicate", "Why no one should ask for help"], 1, "The examples explain how quiet signals convey different messages."),
+      Q("Which detail belongs in a summary?", ["Every student has the same favorite book", "A table has an unspecified size", "A card shows that a group wants help"], 2, "The help card illustrates the communication system.")),
+    "3-5": T("A school seed exchange helps families share garden resources and knowledge. Families may bring labeled seed packets, but bringing seeds is optional. A table offers simple planting information, and volunteers explain it in languages they know. Leftover packets stay at school for classes to use. The organizers ask which instructions were clear and which need improvement. The event is intended to make seeds and practical information available to more people, rather than to reward the largest contribution.",
+      Q("Which main idea includes the event's important details?", ["Families compete to bring the most seeds", "A school exchange broadens access to seeds and planting information", "Every family must already own a garden"], 1, "Optional contributions, shared information, and leftover school packets all support access."),
+      Q("Which detail most directly supports access for people without seeds to bring?", ["Participation does not require bringing seeds", "The packets have labels", "Some packets remain after the event"], 0, "Optional contributions make participation possible without a seed donation.")),
+    "6-8": T("A class revises its discussion routine after noticing that a few speakers answer most questions. The new routine gives everyone quiet thinking time, allows a written note before speaking, and invites a partner exchange before whole-class discussion. After a week, more students contribute at least once, but the teacher notes that participation is still uneven. The routine aims to widen opportunities to develop and share ideas. A participation count helps track one aspect of that goal; it does not show by itself whether every contribution is thoughtful or every student feels heard.",
+      Q("Which central idea best includes the passage's purpose and qualification?", ["Counting turns fully measures learning", "Quiet thinking guarantees equal participation", "A revised routine expands participation opportunities, though counts alone do not show the whole experience"], 2, "The passage describes several supports and cautions against treating counts as complete evidence."),
+      Q("Which statement preserves a limitation in a summary?", ["More contributors prove every student feels heard", "A count tracks participation but not the quality or experience of every contribution", "The teacher saw no change in participation"], 1, "The final sentence distinguishes a count from broader questions about learning and experience.")),
+  },
+  compare: {
+    K: T("Two balls sit by the wall. Both are round. The yellow ball is big. The green ball is small. Both balls can roll.",
+      Q("What can both balls do?", ["Open", "Roll", "Read"], 1, "Both round balls can roll."),
+      Q("Which words compare the same feature?", ["Big and small", "Yellow and roll", "Green and wall"], 0, "Big and small compare size.")),
+    1: T("Socks and boots both go on feet. Socks are soft and fit inside shoes. These rain boots have firm soles and keep out splashes when used properly. Socks alone do not keep feet dry in a puddle. Both need to fit the person wearing them.",
+      Q("What do socks and boots have in common?", ["Both always keep out puddles", "Both have firm soles", "Both go on feet"], 2, "Both are worn on feet, but their materials and uses differ."),
+      Q("Which difference matters for walking near puddles?", ["The words have different letters", "Boots keep out splashes while socks alone do not", "Both need to fit"], 1, "Protection from water is relevant to puddles; fit is a shared need.")),
+    "2-3": T("A class compares a cloth bag and a paper bag for carrying books. Both can hold a few dry books. The cloth bag has sewn handles and can be used many times. The paper bag folds flatter when empty but tears more easily when wet. The students compare weight, room for books, and what might happen in rain before choosing a bag for a walk.",
+      Q("Which feature can be examined in both bags?", ["How much room each has for books", "Only the cloth bag's name", "The paper bag's color compared with the cloth bag's handles"], 0, "Capacity is a consistent feature for both bags."),
+      Q("Which difference matters if rain is expected?", ["Both carry dry books", "One word is shorter", "The paper bag tears more easily when wet"], 2, "Wet strength is relevant to carrying books in possible rain.")),
+    "3-5": T("Two walking routes lead from school to a nearby park. The direct route is shorter but crosses a busy street at a staffed crossing. The longer route uses quieter streets and has a wider sidewalk. Both routes include a road crossing and need adult supervision for a class trip. The class compares distance, sidewalk space, and crossing conditions. It does not call either route safe for every situation without checking conditions on the day.",
+      Q("Which comparison uses the same feature for both routes?", ["One route has a crossing, and the other is called longer", "The direct route is shorter, while the alternative covers more distance", "The routes have different names"], 1, "Distance is the feature compared in both parts of the statement."),
+      Q("Which conclusion follows the passage?", ["The shorter route is always best", "A quieter street means no supervision is needed", "A choice should consider distance, space, crossings, and current conditions"], 2, "The text supplies several criteria and keeps the decision conditional.")),
+    "6-8": T("A history group compares an interview with a later overview article about a neighborhood change. The interview gives one resident's detailed experience and allows follow-up questions. The article combines several records into a wider timeline, but its author selected which events to emphasize. Both sources can inform the investigation. Neither is automatically complete: one resident cannot represent every experience, and a later overview may omit details important to the group's question. The students compare scope, perspective, and source support before deciding how to use each.",
+      Q("Which comparison of scope is supported?", ["The interview offers one resident's experience; the article combines several records into a timeline", "The interview represents every resident; the article contains no perspective", "Only the interview can provide any evidence"], 0, "The sources differ in scope and both have interpretive limits."),
+      Q("Which approach applies fair criteria to both sources?", ["Trust whichever is longer", "Examine scope, perspective, and source support in each", "Dismiss the interview solely because one person speaks"], 1, "The same criteria can clarify the appropriate contribution of each source.")),
+  },
+  cause: {
+    K: T("A block tower stands on a table. A hand bumps the table. The tower falls. The children move the blocks to a steady spot before building again.",
+      Q("What happens just before the tower falls?", ["A hand bumps the table", "Someone reads a book", "A light turns blue"], 0, "The bump shakes the tower's support."),
+      Q("Why do the children choose a steady spot?", ["To make the blocks disappear", "To make the table wetter", "To help the new tower stay up"], 2, "A steady surface avoids the kind of movement that knocked this tower down.")),
+    1: T("An adult leaves a small piece of butter on a plate in a warm room. After a while, it is softer. A piece kept in a cold refrigerator stays firmer. The adult explains that warmth can soften butter. The child points to the soft piece on the plate.",
+      Q("What change happens to the butter in the warm room?", ["It becomes a plate", "It becomes softer", "It grows leaves"], 1, "The warm-room piece softens."),
+      Q("Which explanation fits the passage?", ["Warmth can soften butter", "The plate's name softens butter", "Cold always makes butter disappear"], 0, "The text connects the warmer condition to softer butter.")),
+    "2-3": T("Two damp cloths hang indoors. One is spread flat over a rack. The other is folded into a thick bundle. Later, the spread cloth feels drier. An adult explains that more of its wet surface is exposed to air. The class wants to repeat the comparison with equally damp cloths of the same size before deciding how consistently spreading helps.",
+      Q("Which cloth feels drier in the observation?", ["The folded bundle", "Neither cloth was checked", "The cloth spread over the rack"], 2, "The passage reports the spread cloth feeling drier."),
+      Q("Why use equally damp cloths of the same size next time?", ["To change several conditions at once", "To make the comparison of spreading and folding fairer", "To avoid checking the result"], 1, "Similar starting conditions make the arrangement easier to compare.")),
+    "3-5": T("Water drips beneath a classroom sink. An adult notices that a connection under the basin is loose. After the connection is tightened, the visible dripping stops during a short check. The class records that observation. It does not claim the repair can never fail; the connection will be checked again later. The explanation connects the loose joint to water escaping, while the follow-up checks whether the dripping stays stopped.",
+      Q("What condition provides a possible explanation for the drip?", ["A loose connection under the basin", "The classroom's name", "A dry book on a shelf"], 0, "Water can escape through the loose connection."),
+      Q("Which conclusion is appropriately limited?", ["No sink can ever leak again", "The repair proves all water problems are solved", "The visible dripping stopped during the short check and should be checked again"], 2, "The observed short-term result does not guarantee every future condition.")),
+    "6-8": T("After a school club moves its meeting from Tuesday to Thursday, attendance rises from 12 to 18. The organizer suggests that Thursday may suit more students. However, the club also begins a popular new project that week and sends a new reminder. A larger attendance count therefore does not isolate the schedule's effect. The organizer plans to ask participants which changes mattered and observe several more meetings, while recognizing that self-reports also have limits.",
+      Q("Why is the schedule explanation uncertain?", ["Attendance was never counted", "The project and reminder changed at the same time", "Thursday cannot affect anyone's availability"], 1, "The project and reminder are plausible additional contributors."),
+      Q("Which next step would add useful information without pretending to prove causation?", ["Announce that the new day caused the full increase", "Ignore participants who came for the project", "Ask participants about the changes and observe more meetings, noting limits"], 2, "The proposed information can inform the explanation while leaving its uncertainty explicit.")),
+  },
+  evidence: {
+    K: T("A plate has bread crumbs on it. A napkin is beside it. The bread slice is gone. Len says, 'Someone used this plate for bread.' Len points to the crumbs.",
+      Q("What clue does Len point to?", ["The wall", "The crumbs", "A blue shoe"], 1, "The crumbs are the clue connected to bread."),
+      Q("What do the crumbs help support?", ["The plate was used for bread", "It rained outside", "The plate can fly"], 0, "Bread crumbs support the idea about bread on the plate.")),
+    1: T("A classroom notice says, 'Bring a hat for the outdoor walk on Wednesday.' Sol says, 'We will have an outdoor walk on Wednesday.' Sol points to those words. The notice does not say what the weather will be or how long the walk will last.",
+      Q("What should students bring?", ["A toy boat", "A blanket", "A hat"], 2, "The notice specifically asks for a hat."),
+      Q("Which statement is supported by the notice?", ["The walk lasts exactly an hour", "The outdoor walk is on Wednesday", "It will certainly be sunny"], 1, "The date and outdoor setting are in the notice; duration and weather are not.")),
+    "2-3": T("A class tries a pencil cup on a shared table. On Monday, four students look in a drawer before finding pencils. On Tuesday, the same four find pencils in the cup without opening the drawer. The class says the cup helped these students find pencils during this trial. It has not yet checked whether the cup stays stocked all week.",
+      Q("What happens during Tuesday's trial?", ["The four students find pencils in the cup without opening the drawer", "No pencils are available", "The drawer is moved outside"], 0, "That is the recorded result for the same four students."),
+      Q("Which claim goes beyond the evidence?", ["Four students used the cup on Tuesday", "The cup helped in this trial", "The cup will stay stocked and help every student all year"], 2, "The trial does not establish all-year stocking or an outcome for every student.")),
+    "3-5": T("A class posts picture labels above lunch waste bins. On Monday, 15 of 20 observed items go into the intended bins. On Friday, 18 of 20 do. A helper stands by the bins on Friday but not Monday. The class can report the difference in observed sorting, but it cannot tell from these two checks how much the picture labels or the helper contributed. It plans another observation and records which supports are present.",
+      Q("Which result is directly recorded?", ["All lunch waste was sorted correctly for a year", "18 of 20 observed items went into the intended bins on Friday", "No support changed between observations"], 1, "The Friday count is a specific observation rather than a general promise."),
+      Q("Which detail is important when interpreting the change?", ["A helper was present only on Friday", "The report has a title", "Twenty is an even number"], 0, "The helper could also influence sorting, so the labels' separate effect is uncertain.")),
+    "6-8": T("A voluntary reading-club survey receives 36 responses. Twenty-two respondents request graphic novels, nine request mysteries, and five request other genres. A borrowing log shows graphic novels were checked out 28 times last month, but several loans may belong to the same reader. The club recommends testing a small graphic-novel discussion group. The sources suggest interest, but they do not establish how many unique students would join or whether the respondents represent the whole grade.",
+      Q("What does the borrowing log directly count?", ["Unique students who will attend a club", "Every student's favorite genre", "Graphic-novel checkouts, which may include repeat borrowers"], 2, "Checkouts and unique people are different quantities."),
+      Q("Which recommendation fits both sources and their limits?", ["Require every student to join because the entire grade agrees", "Test a small group while checking unique interest and participation", "Treat 28 checkouts as proof that 28 different students will attend"], 1, "A trial responds to evidence of interest without overstating representation or attendance.")),
+  },
+  argue: {
+    K: T("The class can sing a song or play a word game. Emi chooses the song because everyone can join the chorus. Ray chooses the game because taking turns is fun. They hear both reasons before choosing what to do first.",
+      Q("Why does Emi choose the song?", ["Everyone can join the chorus", "The song is a chair", "Ray has no idea"], 0, "Emi connects the choice to joining the chorus."),
+      Q("What should the partners do with Ray's different reason?", ["Hide it", "Listen to it", "Pretend Ray did not speak"], 1, "The passage shows both reasons being heard.")),
+    1: T("The class chooses where to read together. Max recommends the carpet because the group can sit in a circle. Inez recommends the tables because some readers need a firm place for books. They suggest trying both places on different days and asking which setup helps everyone join.",
+      Q("What reason supports reading at the tables?", ["Tables make every book shorter", "No one needs a place to sit", "Some readers need a firm place for books"], 2, "Inez names a practical need that tables can meet."),
+      Q("Which plan responds to both ideas?", ["Try both places and ask which helps people join", "Ignore readers who need tables", "Choose a place before hearing any reasons"], 0, "Trying both allows the class to consider different needs.")),
+    "2-3": T("Students make instructions for a new game. One group recommends pictures because players can see where to move. Another recommends an oral demonstration because players can ask questions while watching. The class proposes a picture card plus a short demonstration. It will ask two new players to explain the rules back before deciding the instructions are ready.",
+      Q("Why does one group recommend a demonstration?", ["It prevents questions", "Players can watch and ask questions", "It removes the need for rules"], 1, "Questions during a demonstration can help players clarify the rules."),
+      Q("Which check would help evaluate the combined plan?", ["Count only the card's colors", "Ask no new players", "Ask two new players to explain the rules back"], 2, "A new player's explanation checks whether the instructions communicate the rules.")),
+    "3-5": T("The playground committee has funds for one new equipment cart. One proposal uses large open bins so items are easy to see. Another uses smaller labeled compartments to keep types separate. A teacher notes that the cart must fit through the storage door. The committee recommends testing a divided layout on the existing cart before buying a new one. It will observe how quickly students find and return equipment and measure the doorway first.",
+      Q("Which constraint must the recommendation address?", ["The cart must fit through the storage door", "Every bin must hold the same object", "Students never return equipment"], 0, "The doorway limits the cart's possible size."),
+      Q("Which reason supports testing the layout first?", ["A trial proves no one will ever misplace equipment", "Observation can show whether students can find and return items before money is spent", "Testing removes the need to measure the doorway"], 1, "The trial supplies practical information while leaving the separate size constraint to be measured.")),
+    "6-8": T("A committee considers adding a water refill station. A one-day count records 52 refill attempts at a small fountain, including repeat visits, and staff report a line after physical education. One proposal places a station near the gym; another puts it beside the cafeteria. The budget covers one station, and installation needs a suitable water connection. The committee recommends comparing installation feasibility and observing both locations across several days before choosing. It argues that the current evidence establishes a need to investigate access, but does not yet establish the best location.",
+      Q("Which statement uses the count accurately?", ["Exactly 52 different students need a gym station every day", "There were 52 attempts in one day, possibly including repeat visits", "The cafeteria location has already been proved best"], 1, "The unit counted is attempts, and the observation covers only one day."),
+      Q("Which recommendation best addresses the evidence and constraints?", ["Choose the gym immediately because one count settles every question", "Install two stations despite the one-station budget", "Compare suitable connections and several days of use at both locations before selecting one"], 2, "Feasibility and broader observation respond to the budget, installation needs, and uncertainty about location.")),
+  },
+};
+
+/** Complete unit-band content; invalid values fail visibly rather than substitute unrelated material. */
+export function unitContent(unitId, band) {
+  const normalizedBand = band === "4-5" ? "3-5" : String(band);
+  const text = TEXTS[unitId]?.[normalizedBand];
+  const practice = PRACTICE[unitId];
+  const response = RESPONSE[normalizedBand];
+  if (!text || !practice || !response) throw new RangeError(`Unknown sequence unit or band: ${unitId}/${band}`);
+  return {
+    ...text,
+    vocabulary: [...text.vocabulary],
+    transferPassage: TRANSFER[unitId][normalizedBand].passage,
+    listeningQuestion: [{ ...text.listeningQuestion, choices: [...text.listeningQuestion.choices] }, ...laterChecks(unitId, normalizedBand, 0).slice(0, 2), TRANSFER[unitId][normalizedBand].listening],
+    readingQuestion: [{ ...text.readingQuestion, choices: [...text.readingQuestion.choices] }, ...laterChecks(unitId, normalizedBand, 3).slice(0, 2), TRANSFER[unitId][normalizedBand].reading],
+    speaking: practice.speaking.map((prompt, index) => (index === 3 ? "Use the transfer passage supplied on this page. " : "") + prompt + response.speaking),
+    writing: practice.writing.map((prompt, index) => (index === 3 ? "Use the transfer passage supplied on this page. " : "") + prompt + response.writing),
+    criteria: practice.criteria.map((pair) => [...pair]),
+    family: practice.family.map((pair) => [...pair]),
+    teacher: practice.teacher.map((pair) => [...pair]),
+  };
+}

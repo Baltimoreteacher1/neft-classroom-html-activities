@@ -7,6 +7,7 @@ import { ART, BASE, html } from "../util.js";
 /** Route views that work for an early band. Everything else renders the gate panel below. */
 export const EARLY_VIEWS = new Set([
   "home",
+  "learning-path",
   "explore",
   "early",
   // English Essentials is a picture-first newcomer course (letters, greetings, classroom words); the K-3 hub links it.

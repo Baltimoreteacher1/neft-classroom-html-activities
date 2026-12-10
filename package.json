@@ -7,6 +7,7 @@
     "engine"
   ],
   "scripts": {
+    "validate:learning-sequence": "node --test tools/access-sequence.test.mjs tools/access-sequence-recommendation.test.mjs && node tools/access-sequence-e2e.mjs && node tools/access-sequence-teacher-e2e.mjs",
     "generate:learning-labs": "node tools/generate-learning-labs.mjs",
     "generate:lesson-novels": "node tools/sync-lesson-novels.mjs",
     "generate:access-finder-metadata": "node tools/generate-access-finder-metadata.mjs",

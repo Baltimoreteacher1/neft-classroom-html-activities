@@ -278,10 +278,18 @@ export function importProgressData(data) {
     const progress = isProgressKey(key);
     if (
       !progress &&
-      !/^(?:prefs|studentName|pathway|ledger|studio|games|journey|readingRoom|science-lab|units|craft|sor|subjectReading|vocabCurriculum|vocabAcademy|word-encounters|tlp_lab_v2|cycle|test:[a-zA-Z0-9_-]+)$/.test(suffix)
+      !/^(?:sequence|prefs|studentName|pathway|ledger|studio|games|journey|readingRoom|science-lab|units|craft|sor|subjectReading|vocabCurriculum|vocabAcademy|word-encounters|tlp_lab_v2|cycle|test:[a-zA-Z0-9_-]+)$/.test(suffix)
     )
       continue;
     const current = storage.get(key);
+    if (suffix === "sequence") {
+      const incoming = safeJson(value, null);
+      if (!isObject(incoming) || incoming.v !== 1 || !isObject(incoming.bands))
+        throw new Error("That backup has an invalid learning path. Nothing was loaded.");
+      const merged = JSON.stringify(mergeSequence(safeJson(current, null), incoming));
+      if (merged !== current) writes.push([key, merged]);
+      continue;
+    }
     if (suffix === "sor" || suffix === "subjectReading" || suffix === "vocabCurriculum") {
       const incoming = safeJson(value, null);
       const collection = suffix === "subjectReading" ? "readings" : "lessons";
@@ -467,4 +475,57 @@ export function clearAll() {
     if (key.startsWith(`${PREFIX}:`) || LEARNER_TEXT_PREFIXES.some((p) => key.startsWith(p)))
       storage.remove(key);
   }
+}
+
+// Learning path backup normalization belongs to the shared progress boundary.
+const SEQUENCE_UNIT_IDS = ["belong", "describe", "sequence", "main-idea", "compare", "cause", "evidence", "argue"];
+const sequenceObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const sequenceText = (v, max = 12000) => typeof v === "string" ? v.slice(0, max) : "";
+const sequenceLessonKey = (unit, week) => `${unit}:${week}`;
+
+export function cleanLesson(value) {
+  if (!sequenceObject(value)) value = {};
+  const checks = {};
+  for (const d of ["listening", "reading"]) {
+    const v = value.checks?.[d];
+    if (sequenceObject(v) && Number.isInteger(v.choice) && v.choice >= 0 && v.choice <= 5)
+      checks[d] = { choice: v.choice, correct: v.correct === true, attempted: v.attempted === true };
+  }
+  return {
+    step: [1, 2, 3, 4].includes(value.step) ? value.step : 1,
+    checks, draft: sequenceText(value.draft), spoken: value.spoken === true,
+    reviewed: Array.isArray(value.reviewed) ? [...new Set(value.reviewed.filter((n) => [0, 1, 2].includes(n)))] : [],
+    helpUsed: value.helpUsed === true, familyTalk: value.familyTalk === true,
+    completedAt: sequenceText(value.completedAt, 40), updatedAt: sequenceText(value.updatedAt, 40),
+  };
+}
+
+export function cleanSequence(value) {
+  const out = { v: 1, bands: {} };
+  if (!sequenceObject(value) || value.v !== 1 || !sequenceObject(value.bands)) return out;
+  for (const [band, data] of Object.entries(value.bands)) {
+    if (!["K", "1", "2-3", "3-5", "6-8"].includes(band) || !sequenceObject(data)) continue;
+    const lessons = {};
+    for (const [key, lesson] of Object.entries(sequenceObject(data.lessons) ? data.lessons : {})) {
+      const [unit, week] = key.split(":");
+      if (SEQUENCE_UNIT_IDS.includes(unit) && /^[1-4]$/.test(week) && key === sequenceLessonKey(unit, week)) lessons[key] = cleanLesson(lesson);
+    }
+    const p = sequenceObject(data.plan) ? data.plan : {};
+    const plan = {
+      unit: SEQUENCE_UNIT_IDS.includes(p.unit) ? p.unit : "",
+      week: [1, 2, 3, 4].includes(p.week) ? p.week : 1,
+      focus: ["Listening", "Reading", "Speaking", "Writing"].includes(p.focus) ? p.focus : "",
+      support: ["scaffold", "guided", "independent"].includes(p.support) ? p.support : "guided",
+    };
+    out.bands[band] = { lessons, plan };
+  }
+  return out;
+}
+
+/** An existing local response wins; only absent lessons are restored from a backup. */
+export function mergeSequence(local, incoming) {
+  const a = cleanSequence(local), b = cleanSequence(incoming);
+  for (const [band, data] of Object.entries(a.bands))
+    b.bands[band] = { plan: data.plan, lessons: { ...(b.bands[band]?.lessons || {}), ...data.lessons } };
+  return b;
 }

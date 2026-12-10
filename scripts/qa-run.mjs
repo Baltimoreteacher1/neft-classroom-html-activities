@@ -97,6 +97,8 @@ function classifyResult(err) {
 const TIMEOUT_MS = Number(process.env.QA_TIMEOUT_MS || 15 * 60 * 1000);
 
 const GATE = [
+  "validate:learning-sequence",
+  "validate:prep-rigor",
   "build",
   "audit:content",
   // `check` (biome check), NOT `lint` (biome lint). Both are read-only, but
@@ -260,6 +262,10 @@ const CARRIES_SCRIPT = /\.(js|mjs|cjs|html?)$/i;
 const LP_SEPARATION =
   /^(access-practice-lab\/|access-teacher\/|lp\/|tools\/lp\/|learning-studios\/|bcpss-teachers\/|math\/fluency-lab\/|shared\/save-resume\/|assets\/(nt-chrome|lp-brand-guard)\.js$|functions\/_lib\/(language-page|studios-proxy|lp-front)[^/]*\.js$|data\/lp-separation-allowlist\.json$|tools\/validate-lp-separation\.mjs$)/;
 const COVERAGE = [
+  [
+    /^(?:access-practice-lab\/(?:src\/sequence\/|src\/views\/learning-path\.js$|learning-sequence\.css$)|access-teacher\/predictive\/(?:sequence-recommendation|view-learning-path)\.js$|tools\/access-sequence(?:-recommendation\.test|\.test|-e2e|-teacher-e2e)\.mjs$)/,
+    ["validate:learning-sequence", "check", "validate:js-syntax", "validate:no-purple"],
+  ],
   // THELANGUAGEPAGE.COM SEPARATION GATE: its own script, allowlist and the runtime brand guard.
   [
     /^(tools\/validate-lp-separation\.mjs|data\/lp-separation-allowlist\.json|assets\/lp-brand-guard\.js)$/,

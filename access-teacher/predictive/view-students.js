@@ -6,6 +6,7 @@ import { fmt1, h, table } from "./dom.js";
 import { domainProfile, guidanceFor, levelName } from "./interpret.js";
 import { RESOURCES, resourceLink } from "./planner.js";
 import { recordsOf } from "./records.js";
+import { learningPathPanel } from "./view-learning-path.js";
 import {
   ASSESSMENTS,
   COMPOSITE_INFO,
@@ -211,6 +212,7 @@ function renderProfile(ws) {
       {},
       studentPicker(ws),
       h("p", { class: "pi-note" }, "No results on file for this student yet."),
+      learningPathPanel(ws, st),
       goalsPanel(ws, st),
     );
   const measure = ws.sub.measure || "level";
@@ -226,6 +228,7 @@ function renderProfile(ws) {
       { class: "fine" },
       `${assessmentLabel(rec, ASSESSMENTS)} · ${SCALE_WORDS[rec.scaleVersion]} · ${LEVEL_WORDS[rec.levelVersion]}`,
     ),
+    learningPathPanel(ws, st),
     studentCardPanel(st),
     subnav(
       ws,

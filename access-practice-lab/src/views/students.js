@@ -1,3 +1,4 @@
+import { sequenceEntryHTML } from "../sequence/entry.js";
 // Student Hub (/students): the one screen a K–8 student needs, in this order:
 //   1. Work from the teacher (or one box for the class code), see students-assigned.js.
 //   2. Five big choices: Listening, Reading, Speaking, Writing, Games. Picture cards open right below.
@@ -542,6 +543,7 @@ export async function render(ctx) {
         ${gradeSwitcherHTML(I, pick, skill)}
       </header>
       ${assigned}
+      ${sequenceEntryHTML(I, { band })}
       ${continueBar}
       ${pickerStageHTML(I, { pick, band, skill, support, shelf, quick })}
       ${lastItem ? transferHTML(I, lastItem.domain, lastItem.activity.title) : ""}
