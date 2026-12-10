@@ -12340,10 +12340,10 @@ async function gs({ title: e, sections: t }) {
 			heading: Er.HEADING_1
 		}));
 		for (let t of e.lines) n.push(new $r({
-			children: [new Rn({
+			children: t.value ? [new Rn({
 				text: `${t.label}: `,
 				bold: !0
-			}), new Rn({ text: t.value })],
+			}), new Rn({ text: t.value })] : [new Rn({ text: `• ${t.label}` })],
 			spacing: { after: 120 }
 		}));
 	}

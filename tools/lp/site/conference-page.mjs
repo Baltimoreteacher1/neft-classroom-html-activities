@@ -5,9 +5,17 @@
 // lp/assets/family-resources.js (draft, steps, export) and lp/assets/conference-notes.js (teachers, topics, meeting
 // notes, own questions, summary, calendar). CSP script-src 'self': no inline JS or CSS. Everything stays on the device.
 import { buildConferenceModels } from "../conference-kit/model.mjs";
+import {
+  NOT_SURE,
+  PLACEMENTS,
+  SCORE_COPY as SC,
+  SCORE_FIELDS,
+  SCORE_SUBJECTS,
+} from "../conference-kit/scores.mjs";
 import { svg } from "./conference-art.mjs";
 import { gradePicker } from "./family-resources.mjs";
 import { onPageDisclaimer } from "./practice.mjs";
+import { qrSvg, siteUrl } from "./qr.mjs";
 import { html, raw } from "./util.mjs";
 
 const bi = (o) =>
@@ -139,6 +147,66 @@ const concernsBlock = (
   <p class="cn-topic-status fr-hint" role="status" aria-live="polite" data-cn-topic-status></p>
 </section>`;
 
+// What the summary, the step-4 recap and the Word export need to name scores in the reading language.
+export const conferenceScoresData = () => ({
+  title: SC.title,
+  classGrade: SC.classGrade,
+  teacherSaid: SC.teacherSaid,
+  notSure: NOT_SURE,
+  subjects: SCORE_SUBJECTS.map((s) => ({
+    en: s.en,
+    es: s.es,
+    placement: SCORE_FIELDS.placement(s),
+    score: SCORE_FIELDS.score(s),
+  })),
+  placements: PLACEMENTS.map((p) => ({ en: p.en, es: p.es })),
+  questions: SC.questions,
+  fields: { classGrade: SCORE_FIELDS.classGrade, teacherSaid: SCORE_FIELDS.teacherSaid },
+});
+
+// Step 1 — i-Ready placements and the class grade, what the placements mean, and questions to ask about them.
+// Fields use data-fr-field (saved with the draft, read by the summary and the Word export).
+const scoresBlock =
+  () => html`<section class="fr-sheet-block cn-scores" aria-labelledby="cn-scores-h">
+  <h3 id="cn-scores-h">${bi(SC.title)}</h3>
+  <p class="fr-hint no-print">${bi(SC.hint)}</p>
+  <div class="cn-score-grid">
+    ${SCORE_SUBJECTS.map((s) => {
+      const pid = `cn-${SCORE_FIELDS.placement(s)}`;
+      const sid = `cn-${SCORE_FIELDS.score(s)}`;
+      return html`<fieldset class="cn-score-card">
+        <legend>${bi(s)}</legend>
+        <div class="fr-field"><label for="${pid}">${bi(SC.placement)}</label>
+          <select id="${pid}" data-fr-field="${SCORE_FIELDS.placement(s)}">
+            <option value="">—</option>
+            ${PLACEMENTS.map((p) => html`<option value="${p.en}">${p.en} · ${p.es}</option>`)}
+            <option value="${NOT_SURE.en}">${NOT_SURE.en} · ${NOT_SURE.es}</option>
+          </select>
+        </div>
+        <div class="fr-field"><label for="${sid}">${bi(SC.score)}</label><input id="${sid}" type="text" inputmode="numeric" autocomplete="off" placeholder="512" data-fr-field="${SCORE_FIELDS.score(s)}"></div>
+      </fieldset>`;
+    })}
+    <div class="fr-field cn-class-grade">
+      <label for="cn-class-grade">${bi(SC.classGrade)}</label>
+      <p class="fr-hint fr-field-hint no-print">${bi(SC.classGradeHint)}</p>
+      <textarea id="cn-class-grade" rows="2" data-fr-field="${SCORE_FIELDS.classGrade}"></textarea>
+    </div>
+  </div>
+  <details class="fr-ref-box fr-ref-box--teal cn-ref cn-score-meaning">
+    <summary><h4>${bi(SC.meaningTitle)}</h4></summary>
+    <ul class="cn-place-list">
+      ${PLACEMENTS.map((p) => html`<li class="cn-place cn-place--${p.tone}"><span class="cn-place-dot" aria-hidden="true"></span><span><strong>${b(p.en, p.es)}</strong> ${bi(p.mean)}</span></li>`)}
+    </ul>
+    <ul class="fr-ref-list">${SC.facts.map((f) => html`<li>${bi(f)}</li>`)}</ul>
+  </details>
+  <div class="cn-score-qs">
+    <h4>${bi(SC.questionsTitle)}</h4>
+    <ul class="fr-q-list">
+      ${SC.questions.map((q) => html`<li class="fr-q-item"><label class="fr-q-label"><input type="checkbox" data-fr-score-q="${q.id}"><span class="fr-q-text">${bi(q)}</span></label></li>`)}
+    </ul>
+  </div>
+</section>`;
+
 const teachersBlock = (
   panels,
 ) => html`<section class="fr-sheet-block cn-teachers" aria-labelledby="cn-teachers-h">
@@ -262,6 +330,21 @@ const shareActions = () => html`<section class="fr-take no-print" aria-labelledb
   </div>
 </section>`;
 
+// Scan-to-open card: a computer or a printout hands the kit to a phone. One code per grade (opens that grade).
+const CONF_PATH = "/access-guide/families/conference-guide/";
+const phoneQr = (grades) => html`<figure class="cn-qr">
+  ${grades.map(
+    (g, idx) =>
+      html`<span class="cn-qr-code" data-fr-grade-panel="${g.id}"${idx > 0 ? raw(" hidden") : ""}>${raw(
+        qrSvg(siteUrl(`${CONF_PATH}?grade=${g.id}`), {
+          label: `QR code: open the ${g.label.en} conference kit on a phone`,
+          size: 104,
+        }),
+      )}</span>`,
+  )}
+  <figcaption class="cn-qr-cap">${b("Scan to open this kit on your phone.", "Escanee para abrir este kit en su teléfono.")} <span class="cn-qr-url">thelanguagepage.com/access-guide/families/conference-guide/</span></figcaption>
+</figure>`;
+
 export function conferenceGuidePage(data) {
   const models = buildConferenceModels({ fr: data.familyResources, kit: data.conferenceKit });
   const first = models[0];
@@ -283,6 +366,7 @@ export function conferenceGuidePage(data) {
         <p class="fr-step-of no-print" data-fr-step-of aria-live="polite"></p>
       </div>
       <p class="fr-sheet-grade-badge">${data.familyResources.grades.map((g, idx) => html`<span data-fr-grade-panel="${g.id}"${idx > 0 ? raw(" hidden") : ""}>${bi(g.label)}</span>`)}</p>
+      ${phoneQr(data.familyResources.grades)}
     </header>
 
     <div class="fr-step-pane" data-fr-step-pane="1">
@@ -295,6 +379,7 @@ export function conferenceGuidePage(data) {
           ${field("fr-interpreter", "interpreter", "Do you need a free interpreter? Which language?", "¿Necesita un intérprete gratis? ¿En qué idioma?", { hint: { en: "You have the right to one. Ask the school before the meeting.", es: "Usted tiene derecho a uno. Pídalo a la escuela antes de la reunión." } })}
         </div>
       </section>
+      ${scoresBlock()}
       ${teachersBlock(panels)}
       <section class="fr-sheet-block" aria-labelledby="fr-about-h">
         <h3 id="fr-about-h">${b("What makes my child shine", "Lo que hace brillar a mi hijo o hija")}</h3>
@@ -341,6 +426,11 @@ export function conferenceGuidePage(data) {
         <h3 id="cn-meet-h">${b("Notes at the meeting", "Notas en la reunión")}</h3>
         <p class="fr-hint no-print">${b("Open this during the meeting. For each question, tap a quick answer and add a few words if you like.", "Abra esto durante la reunión. En cada pregunta, toque una respuesta rápida y agregue unas palabras si quiere.")} <span class="cn-mic">${bi(MIC_TIP)}</span></p>
         <div class="cn-meet" data-cn-meet></div>
+      </section>
+      <section class="fr-sheet-block cn-score-notes" aria-labelledby="cn-score-notes-h">
+        <h3 id="cn-score-notes-h">${bi(SC.title)}</h3>
+        <ul class="cn-score-recall" data-cn-score-recall aria-live="polite"></ul>
+        ${field("cn-score-notes", SCORE_FIELDS.teacherSaid, SC.teacherSaid.en, SC.teacherSaid.es, { area: true, rows: 3 })}
       </section>
       <section class="fr-sheet-block fr-sheet-block--ref" aria-labelledby="fr-ref-h">
         <h3 id="fr-ref-h">${b("Help during the meeting", "Ayuda durante la reunión")}</h3>

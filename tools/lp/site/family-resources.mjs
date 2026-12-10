@@ -82,8 +82,8 @@ const START_CARDS = [
     attr: "data-fr-conference-link",
     title: ["Get ready for a school meeting", "Prepárese para una reunión escolar"],
     text: [
-      "Choose questions for the teacher. Print them or save them.",
-      "Elija preguntas para el maestro. Imprímalas o guárdelas.",
+      "Choose questions for the teacher and note i-Ready scores and grades. Print or save.",
+      "Elija preguntas para el maestro y anote los puntajes de i-Ready y las calificaciones. Imprima o guarde.",
     ],
     action: ["Open the Conference Kit", "Abrir el Kit para conferencias"],
   },

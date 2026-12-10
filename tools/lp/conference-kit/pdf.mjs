@@ -1,6 +1,9 @@
 // Print-ready HTML for the Family–Teacher Conference Kit (rendered to PDF by Playwright).
-// Letter pages: 1 Get ready · 2 Ask the teacher (2 pages) · 3 Notes at the meeting · 4 Talk with your child · 5 Our plan · 6 My turn (child page).
+// Letter pages: 1 Get ready · Scores and grades · Ask the teacher (2 pages) · Notes at the meeting · Talk with your child (2) · Our plan · My turn (child page).
 // English on top, Spanish underneath. Type is larger for K–3 (the model's `early` flag).
+import { qrSvg, siteUrl } from "../site/qr.mjs";
+import { NOT_SURE, PLACEMENTS, SCORE_COPY as SC, SCORE_SUBJECTS } from "./scores.mjs";
+
 const esc = (s) =>
   String(s ?? "").replace(
     /[&<>"']/g,
@@ -26,6 +29,10 @@ body.early{--fs:11pt}
 .banner .h1es{margin:3px 0 0;color:#cfe9e7;font-size:12pt;font-weight:600}
 .badge{display:inline-block;align-self:flex-start;margin-top:9px;background:#f2c15b;color:#17324d;font-weight:800;font-size:10.5pt;padding:4px 12px;border-radius:14px;line-height:1.3}
 .banner img{width:2.2in;object-fit:cover;display:block}
+.banner .qr{flex:none;align-self:center;background:#fff;border-radius:10px;padding:5px 5px 4px;text-align:center;width:1.12in}
+.banner .qr svg{display:block;width:100%;height:auto}
+.banner .qr .en,.banner .qr .es{color:#17324d;font-size:7pt;font-weight:700;line-height:1.15}
+.banner .qr .es{font-weight:500;margin:0}
 .slim{display:flex;align-items:center;gap:12px;background:#17324d;color:#fff;border-radius:12px;padding:10px 16px;margin-bottom:10px}
 .slim svg{flex:none;width:44px;height:44px}
 .slim h2{margin:0;font-size:15pt;color:#fff;line-height:1.15}
@@ -103,6 +110,11 @@ body.early .box{width:18px;height:18px;border-width:2.2px;border-radius:4px;marg
 .quick .box{display:inline-block;vertical-align:-2px}
 .lbl-sm{margin-top:6px;font-size:.84em;font-weight:700;color:#17324d}
 .foot{margin-top:10px;font-size:8pt;color:#4f5b66;text-align:center}
+.place{display:flex;gap:8px;align-items:flex-start;break-inside:avoid}
+.pdot{flex:none;width:13px;height:13px;border-radius:50%;border:1.5px solid #17324d;margin-top:2px}
+.pdot.green{background:#1b7a4b}.pdot.amber{background:#f2c15b}.pdot.coral{background:#f2765a}
+.place .mean{font-size:.88em;color:#2f4252}
+.place .mean .es{font-size:.92em}
 `;
 
 export function renderConferenceHtml(m, { pic, gradeArt }) {
@@ -166,6 +178,31 @@ export function renderConferenceHtml(m, { pic, gradeArt }) {
     const s = m.subjects.find((x) => x.id === t.subject);
     return `<div class="srow">${pic(t.subject)}<div><div class="ask"><span style="color:#0b6e6a;font-size:.82em;text-transform:uppercase;letter-spacing:.04em">${esc(s.name.en)} · ${esc(s.name.es)}</span>${both(t.ask)}</div><div class="listen"><b>${esc(m.labels.listen.en)}</b> ${esc(t.listen.en)}<span class="es"><b>${esc(m.labels.listen.es)}</b> ${esc(t.listen.es)}</span></div></div></div>`;
   };
+  // Scores and grades: write the i-Ready placements and the class grade, read what they mean, pick questions.
+  const placeBoxes = [...PLACEMENTS, NOT_SURE]
+    .map(
+      (p) =>
+        `<span><span class="box"></span> ${p.tone ? `<span class="pdot ${p.tone}" style="display:inline-block;width:9px;height:9px;margin:0 2px -1px 0"></span>` : ""}${esc(p.en)} <span class="es" style="display:inline">· ${esc(p.es)}</span></span>`,
+    )
+    .join("");
+  const scoreCard = (
+    sub,
+  ) => `<section class="card"><h4 style="margin:0 0 4px;color:#17324d">${esc(sub.en)} <span class="es" style="display:inline">· ${esc(sub.es)}</span></h4>
+  <div class="quick" style="display:grid;gap:1px;margin:2px 0 4px">${placeBoxes}</div><div class="field"><div class="lbl" style="min-height:0">${esc(SC.score.en)} <span class="es" style="display:inline">· ${esc(SC.score.es)}</span></div><div class="wr" style="height:20px"></div></div></section>`;
+  // A touch smaller type than the other pages so the whole score page stays on one sheet.
+  const scoresPage = `<section class="page" style="font-size:9.3pt">
+  ${slim("star", SC.title)}
+  <div class="hint" style="padding:4px 10px;margin-bottom:8px">${both(SC.hint)}</div>
+  <div class="grid2">${SCORE_SUBJECTS.map(scoreCard).join("")}</div>
+  <div class="fields" style="grid-template-columns:1fr;margin-top:6px">${field(SC.classGrade.en, SC.classGrade.es)}</div>
+  <div class="card tint-teal" style="margin-top:10px"><div class="h3" style="margin-top:0">${esc(SC.meaningTitle.en)} <span class="es" style="display:inline">· ${esc(SC.meaningTitle.es)}</span></div>
+    <div class="quick" style="margin:0 0 4px">${SC.legend.map((l) => `<span><span class="pdot ${l.tone}" style="display:inline-block;width:11px;height:11px;margin:0 3px -2px 0"></span><b>${esc(l.en)}</b> <span class="es" style="display:inline">· ${esc(l.es)}</span></span>`).join("")}</div>
+    <ul class="list list2" style="margin-top:4px;font-size:.86em;gap:3px 14px">${SC.facts.map((f) => `<li><span class="dot"></span><div>${both(f)}</div></li>`).join("")}</ul>
+  </div>
+  <div class="h3">${esc(SC.questionsTitle.en)} <span class="es" style="display:inline">· ${esc(SC.questionsTitle.es)}</span></div>
+  <div class="chips">${SC.questions.map((q) => `<div class="chip"><span class="box"></span><div>${both(q)}</div></div>`).join("")}</div>
+  <div class="fields" style="grid-template-columns:1fr;margin-top:6px">${field(SC.teacherSaid.en, SC.teacherSaid.es)}</div>
+</section>`;
   const talkSplit = Math.ceil(m.talk.subjects.length / 2);
 
   const feelRow = (ring) =>
@@ -190,7 +227,7 @@ export function renderConferenceHtml(m, { pic, gradeArt }) {
 <body class="${m.early ? "early" : "upper"}">
 
 <section class="page">
-  <header class="banner"><div class="txt"><p class="kick">The Language Page · Family Resources</p><h1>${esc(m.title.en)}</h1><p class="h1es">${esc(m.title.es)}</p><span class="badge">${esc(m.grade.label.en)} · ${esc(m.grade.label.es)}</span></div><img src="${gradeArt}" alt=""></header>
+  <header class="banner"><div class="txt"><p class="kick">The Language Page · Family Resources</p><h1>${esc(m.title.en)}</h1><p class="h1es">${esc(m.title.es)}</p><span class="badge">${esc(m.grade.label.en)} · ${esc(m.grade.label.es)}</span></div><div class="qr">${qrSvg(siteUrl(`/access-guide/families/conference-guide/?grade=${m.grade.id}`), { label: "QR code for the online conference kit", size: 92 })}<span class="en">Scan for the online kit</span><span class="es">Escanee para el kit en línea</span></div><img src="${gradeArt}" alt=""></header>
   <div class="h3">Your conference in 4 steps <span class="es" style="display:inline">· Su conferencia en 4 pasos</span></div>
   <div class="steps">${flow}</div>
   <div class="h3">Conference details <span class="es" style="display:inline">· Datos de la conferencia</span></div>
@@ -199,6 +236,8 @@ export function renderConferenceHtml(m, { pic, gradeArt }) {
   <div class="chips">${chips}</div>
   <div class="fields" style="margin-top:8px">${field("What works well at home / interests", "Qué funciona bien en casa / intereses", true)}${field("My #1 goal or question today", "Mi meta o pregunta #1 hoy", true)}</div>
 </section>
+
+${scoresPage}
 
 <section class="page">
   ${slim("share", { en: "Ask the teacher", es: "Pregunte al maestro" })}

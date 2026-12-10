@@ -8,6 +8,7 @@ import {
   conferenceGuideData,
   conferenceGuideHero,
   conferenceGuidePage,
+  conferenceScoresData,
 } from "./conference-page.mjs";
 import {
   areaHero,
@@ -581,7 +582,7 @@ export function renderAll(data, assets) {
     path: "/access-guide/families/conference-guide/",
     title: "Family–Teacher Conference Kit · Kit para la conferencia",
     description:
-      "Family–teacher conference kit for K–8 families: grade-level questions for the teacher, notes for each teacher during the meeting, questions to talk through with your child, and a plan with calendar reminders. English, Spanish, or both. Phone, print, or Word. Private on your device.",
+      "Family–teacher conference kit for K–8 families: grade-level questions for the teacher, i-Ready scores and class grades with what they mean, notes for each teacher during the meeting, questions to talk through with your child, and a plan with calendar reminders. English, Spanish, or both. Phone, print, or Word. Private on your device.",
     navKey: "guide",
     crumbs: [
       crumb("ACCESS Guide", "/access-guide/"),
@@ -595,7 +596,7 @@ export function renderAll(data, assets) {
     ],
     hero: conferenceGuideHero(),
     body: conferenceGuidePage(data),
-    data: { "cn-data": conferenceGuideData(data) },
+    data: { "cn-data": conferenceGuideData(data), "cn-scores": conferenceScoresData() },
     scripts: ["/lp/assets/family-resources.js", ...LUMA_ASSETS.scripts],
     styles: LUMA_ASSETS.styles,
   });
@@ -603,7 +604,7 @@ export function renderAll(data, assets) {
     k: "guide",
     t: "Family–Teacher Conference Kit",
     u: "/access-guide/families/conference-guide/",
-    d: "Pictures, questions for the teacher, grade-level questions to talk through with your child, and a plan to bring to a conference. Phone, PDF, or Word.",
+    d: "Pictures, questions for the teacher, i-Ready scores and grades, grade-level questions to talk through with your child, and a plan to bring to a conference. Phone, PDF, or Word.",
   });
 
   add({
