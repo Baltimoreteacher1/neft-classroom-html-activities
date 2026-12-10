@@ -275,7 +275,11 @@ try {
   await page.goto(`${LAB}/wida-test/${CLUSTER}/writing`);
   await page.locator(".wt-app").waitFor();
   await page.locator("[data-wt-next]").click();
-  for (let t = 0; t < 2; t += 1) {
+  const taskTotal = Number(
+    (await page.locator(".wt-app").innerText()).match(/· (\d+) tasks/)?.[1] || 2,
+  );
+  ok(taskTotal >= 2, `Writing announces its task count (${taskTotal})`);
+  for (let t = 0; t < taskTotal; t += 1) {
     const ed = page.locator("[data-wt-editor]");
     await ed.click();
     await page.keyboard.type(

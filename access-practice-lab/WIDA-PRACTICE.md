@@ -38,6 +38,13 @@ test administrator gives the input and asks; the model student first answers a p
 tasks, task 1 `LoLA`+`LoSS`, task 2 `LoMa`+`LoSc`, aimed up to PL 5. Clusters 1 and 2-3 write in a paper
 booklet (`writingMode: "paper"`); 4-5 and up type (`"keyboard"`).
 
+**Picture-sequence tasks (grades 6-8 only)** — after the two core tasks, each tier carries three more
+tasks with `"format": "sequence"` and a numbered-panel SVG as `picture`: a seed growing into a tree (6
+panels), and two shade investigations (ice, then water; 4 panels each, open vs. closed shade with
+thermometer readings). Standards are `LoSc` (optionally with `LoMa`). Students describe what is happening in
+each panel, then (Tier B/C) calculate, explain and predict. Sequence tasks have lower source-word minimums
+(`SW_MIN.writeSeq`) because the pictures carry the input.
+
 ## Files
 
 `form.json`

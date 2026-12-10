@@ -234,6 +234,9 @@ export const SW_MIN = {
   writeStimA: { 1: 30, "2-3": 50, "4-5": 80, "6-8": 100 },
   writeStimBC: { 1: 50, "2-3": 90, "4-5": 150, "6-8": 200 },
   writeTopAnchorBC: { 1: 40, "2-3": 70, "4-5": 120, "6-8": 170 },
+  // Picture-sequence tasks carry their input in the pictures, so the printed source is shorter.
+  writeSeq: { tierA: 45, tierBC: 100 },
+  writeSeqTopAnchorBC: 130,
 };
 const REASONING =
   /\b(why|because|explain|reason|convince|persuade|compare|contrast|predict|what would happen|evidence|agree|disagree|best|should)\b/i;
@@ -269,18 +272,21 @@ export function checkWritingRigor(data, cluster) {
   ])
     for (const t of data?.[key] || []) {
       const stim = (t.stimulus || []).join(" ");
-      if (wordsIn(stim) < min[cluster])
+      const seq = t.format === "sequence";
+      const need = seq ? SW_MIN.writeSeq[key] : min[cluster];
+      if (wordsIn(stim) < need)
         errs.push(
-          `writing/${t.id}: the source material needs at least ${min[cluster]} words, has ${wordsIn(stim)}`,
+          `writing/${t.id}: the source material needs at least ${need} words, has ${wordsIn(stim)}`,
         );
       if (key === "tierBC") {
         const lv = Object.keys(t.anchors || {})
           .map(Number)
           .sort((a, b) => b - a)[0];
         const top = String(t.anchors?.[lv] || "");
-        if (wordsIn(top) < SW_MIN.writeTopAnchorBC[cluster])
+        const topMin = seq ? SW_MIN.writeSeqTopAnchorBC : SW_MIN.writeTopAnchorBC[cluster];
+        if (wordsIn(top) < topMin)
           errs.push(
-            `writing/${t.id}: the top anchor needs at least ${SW_MIN.writeTopAnchorBC[cluster]} words, has ${wordsIn(top)}`,
+            `writing/${t.id}: the top anchor needs at least ${topMin} words, has ${wordsIn(top)}`,
           );
       }
     }
@@ -347,17 +353,31 @@ export function checkWriting(data, cluster, fileExists = () => true, ids = new S
     ["tierBC", "BC"],
   ]) {
     const tasks = data?.[key];
-    if (!Array.isArray(tasks) || tasks.length !== 2) {
-      errs.push(`writing.${key}: needs exactly 2 tasks`);
+    if (!Array.isArray(tasks) || tasks.length < 2) {
+      errs.push(`writing.${key}: needs the 2 core tasks, then optional picture-sequence tasks`);
       continue;
     }
     tasks.forEach((t, i) => {
+      if (i >= 2) {
+        // Extra tasks (grades 6-8): "describe what is happening" over a numbered picture sequence.
+        const sw = `writing/${t.id || "?"}`;
+        if (t.format !== "sequence")
+          errs.push(`${sw}: tasks after the first 2 must have format "sequence"`);
+        if (!t.picture?.svg) errs.push(`${sw}: a sequence task needs a picture.svg`);
+        if (
+          !Array.isArray(t.standards) ||
+          !t.standards.includes("LoSc") ||
+          t.standards.some((x) => !["LoSc", "LoMa"].includes(x))
+        )
+          errs.push(`${sw}: sequence standards must be LoSc, optionally with LoMa`);
+      } else if (t.format != null)
+        errs.push(`writing/${t.id || "?"}: only tasks after the first 2 may set a format`);
       const w = `writing/${t.id || "?"}`;
       if (!str(t.id) || !t.id.startsWith(PREFIX[cluster] || "~")) errs.push(`${w}: id prefix`);
       if (ids.has(t.id)) errs.push(`${w}: duplicate id`);
       ids.add(t.id);
       if (t.tier !== tier) errs.push(`${w}: tier must be "${tier}"`);
-      if (JSON.stringify(t.standards) !== JSON.stringify(want[key][i]))
+      if (i < 2 && JSON.stringify(t.standards) !== JSON.stringify(want[key][i]))
         errs.push(`${w}: standards must be ${JSON.stringify(want[key][i])}`);
       if (!KEY_USES.includes(t.keyUse)) errs.push(`${w}: keyUse`);
       for (const k of ["title", "directions", "prompt"])
@@ -690,6 +710,16 @@ function selfTest() {
     "writing three tasks": () => {
       const d = fixtureWriting();
       d.tierA.push(d.tierA[0]);
+      return checkWriting(d, "6-8", yes);
+    },
+    "sequence task without a picture": () => {
+      const d = fixtureWriting();
+      d.tierA.push({
+        ...d.tierA[0],
+        id: `${d.tierA[0].id}-seq`,
+        format: "sequence",
+        picture: undefined,
+      });
       return checkWriting(d, "6-8", yes);
     },
     "paper mode": () =>

@@ -11,7 +11,7 @@
  * The block between the build markers is written by tools/sync-access-shell.mjs; do not edit it by hand.
  */
 /* build:begin */
-const BUILD_HASH = "3a253c54147d";
+const BUILD_HASH = "2447a7060b52";
 const PRECACHE_CORE = [
   "/access-practice-lab/ds.css?v=55837",
   "/access-practice-lab/home.css?v=4414b",
@@ -3117,6 +3117,9 @@ const PRECACHE_MORE = [
   "/access-practice-lab/pictures/wida/68-r-water-cycle.svg",
   "/access-practice-lab/pictures/wida/68-rainfall-graph.svg",
   "/access-practice-lab/pictures/wida/68-river-map.svg",
+  "/access-practice-lab/pictures/wida/68-sw-ice-shade.svg",
+  "/access-practice-lab/pictures/wida/68-sw-seed-to-tree.svg",
+  "/access-practice-lab/pictures/wida/68-sw-water-shade.svg",
   "/access-practice-lab/pictures/wida/68-unit-price.svg",
   "/access-practice-lab/pictures/wida/guide-diaz.svg",
   "/access-practice-lab/pictures/wida/K-pip-carrot.svg",
