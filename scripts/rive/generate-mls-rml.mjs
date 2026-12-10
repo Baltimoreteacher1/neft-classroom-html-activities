@@ -28,11 +28,16 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const argb = (hex) => `FF${hex.slice(1).toUpperCase()}`;
 const n = (v) => Number(Number(v).toFixed(3));
 const EASE = `<CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>`;
-const fill = (hex) => `<Fill name="Fill"><SolidColor colorValue="${argb(hex)}" name="Color"/></Fill>`;
-const stroke = (hex, t, extra = "") => `<Stroke thickness="${t}"${extra} name="Stroke"><SolidColor colorValue="${argb(hex)}" name="Color"/></Stroke>`;
-const bind = (prop, key, conv) => `<DataBindContext sourcePathIds="2:1-${prop}" propertyKey="${key}"${conv ? ` converterId="${conv}"` : ""}/>`;
-const rect = (w, h, r = 0) => `<Rectangle originX="0.5" originY="0.5" width="${n(w)}" height="${n(h)}"${r ? ` cornerRadiusTL="${r}"` : ""} name="Path"/>`;
-const ellipse = (d) => `<Ellipse originX="0.5" originY="0.5" width="${n(d)}" height="${n(d)}" name="Path"/>`;
+const fill = (hex) =>
+  `<Fill name="Fill"><SolidColor colorValue="${argb(hex)}" name="Color"/></Fill>`;
+const stroke = (hex, t, extra = "") =>
+  `<Stroke thickness="${t}"${extra} name="Stroke"><SolidColor colorValue="${argb(hex)}" name="Color"/></Stroke>`;
+const bind = (prop, key, conv) =>
+  `<DataBindContext sourcePathIds="2:1-${prop}" propertyKey="${key}"${conv ? ` converterId="${conv}"` : ""}/>`;
+const rect = (w, h, r = 0) =>
+  `<Rectangle originX="0.5" originY="0.5" width="${n(w)}" height="${n(h)}"${r ? ` cornerRadiusTL="${r}"` : ""} name="Path"/>`;
+const ellipse = (d) =>
+  `<Ellipse originX="0.5" originY="0.5" width="${n(d)}" height="${n(d)}" name="Path"/>`;
 const polygon = (pts) =>
   `<PointsPath isClosed="true" name="Path">${pts.map(([x, y]) => `<StraightVertex x="${n(x)}" y="${n(y)}"/>`).join("")}</PointsPath>`;
 const segment = (x1, y1, x2, y2) =>
@@ -46,10 +51,9 @@ const node = (name, { x = 0, y = 0, id, attrs = "", extra = "" } = {}, children 
   `<Node x="${n(x)}" y="${n(y)}"${attrs} name="${name}"${id ? ` id="${id}"` : ""}>${extra}${[...children].reverse().join("\n")}</Node>`;
 
 const kf = (value, frame, interp = "cubic") =>
-  `<KeyFrameDouble value="${n(value)}" frame="${frame}" interpolationType="${interp}">${interp === "cubic" ? EASE : ""}</KeyFrameDouble>`.replace(
-    `interpolationType="hold"></KeyFrameDouble>`,
-    `interpolationType="hold"/>`,
-  ).replace(`interpolationType="linear"></KeyFrameDouble>`, `interpolationType="linear"/>`);
+  `<KeyFrameDouble value="${n(value)}" frame="${frame}" interpolationType="${interp}">${interp === "cubic" ? EASE : ""}</KeyFrameDouble>`
+    .replace(`interpolationType="hold"></KeyFrameDouble>`, `interpolationType="hold"/>`)
+    .replace(`interpolationType="linear"></KeyFrameDouble>`, `interpolationType="linear"/>`);
 const keyed = (objectId, props) =>
   `<KeyedObject objectId="${objectId}">${Object.entries(props)
     .map(([p, frames]) => `<KeyedProperty property="${p}">${frames.join("")}</KeyedProperty>`)
@@ -82,20 +86,52 @@ function write(id, main, rml, contract) {
 /* ================================================================================================ compass */
 function compass() {
   const { w, h, hub, r, ring, ringW, halo } = COMPASS;
-  const P = { listen: "2:2", speak: "2:3", read: "2:4", write: "2:5", focus: "2:6", audio: "2:7", celebrate: "2:8" };
+  const P = {
+    listen: "2:2",
+    speak: "2:3",
+    read: "2:4",
+    write: "2:5",
+    focus: "2:6",
+    audio: "2:7",
+    celebrate: "2:8",
+  };
   const converters = [];
   const paint = []; // bottom first
 
-  paint.push(shape("background", { x: w / 2, y: h / 2 }, rect(w - 2, h - 2, 18), fill(INK.paper), stroke(INK.track, 2)));
+  paint.push(
+    shape(
+      "background",
+      { x: w / 2, y: h / 2 },
+      rect(w - 2, h - 2, 18),
+      fill(INK.paper),
+      stroke(INK.track, 2),
+    ),
+  );
 
   COMPASS.stations.forEach((st, i) => {
     const c = connector(st);
     const col = DOMAIN_COLORS[st.id].fill;
-    paint.push(shape(`link_${st.id}`, {}, segment(c.x1, c.y1, c.x2, c.y2), stroke(INK.line, 3, ` cap="round"`)));
-    const conv = `3:${20 + i}`;
-    converters.push(range(`3:${10 + i}`, `LinkRange${i}`, 0, 1), glide(`3:${15 + i}`, `LinkGlide${i}`), group(conv, `Link${i}`, `3:${10 + i}`, `3:${15 + i}`));
     paint.push(
-      shape(`linkLit_${st.id}`, { attrs: ` opacity="0"`, extra: bind(P[st.id], 18, conv) }, segment(c.x1, c.y1, c.x2, c.y2), stroke(col, 3, ` cap="round"`)),
+      shape(
+        `link_${st.id}`,
+        {},
+        segment(c.x1, c.y1, c.x2, c.y2),
+        stroke(INK.line, 3, ` cap="round"`),
+      ),
+    );
+    const conv = `3:${20 + i}`;
+    converters.push(
+      range(`3:${10 + i}`, `LinkRange${i}`, 0, 1),
+      glide(`3:${15 + i}`, `LinkGlide${i}`),
+      group(conv, `Link${i}`, `3:${10 + i}`, `3:${15 + i}`),
+    );
+    paint.push(
+      shape(
+        `linkLit_${st.id}`,
+        { attrs: ` opacity="0"`, extra: bind(P[st.id], 18, conv) },
+        segment(c.x1, c.y1, c.x2, c.y2),
+        stroke(col, 3, ` cap="round"`),
+      ),
     );
   });
 
@@ -107,7 +143,10 @@ function compass() {
       hubKids.push(
         shape(
           `tape_${row.n}_${k}`,
-          { x: -total / 2 + k * (HUB_TAPE.block + HUB_TAPE.gap) + HUB_TAPE.block / 2, y: row.y + HUB_TAPE.block / 2 },
+          {
+            x: -total / 2 + k * (HUB_TAPE.block + HUB_TAPE.gap) + HUB_TAPE.block / 2,
+            y: row.y + HUB_TAPE.block / 2,
+          },
           rect(HUB_TAPE.block, HUB_TAPE.block, 3),
           fill(row.color),
           stroke(INK.navy, 1.5),
@@ -120,18 +159,40 @@ function compass() {
   const rays = [];
   for (let k = 0; k < 10; k++) {
     const a = (k / 10) * Math.PI * 2;
-    rays.push(segment(Math.cos(a) * (hub.r + 8), Math.sin(a) * (hub.r + 8), Math.cos(a) * (hub.r + 18), Math.sin(a) * (hub.r + 18)));
+    rays.push(
+      segment(
+        Math.cos(a) * (hub.r + 8),
+        Math.sin(a) * (hub.r + 8),
+        Math.cos(a) * (hub.r + 18),
+        Math.sin(a) * (hub.r + 18),
+      ),
+    );
   }
-  paint.push(node("burst", { x: hub.x, y: hub.y, id: "1:3", attrs: ` opacity="0"` }, [shape("rays", {}, ...rays, stroke(INK.amber, 4, ` cap="round"`))]));
+  paint.push(
+    node("burst", { x: hub.x, y: hub.y, id: "1:3", attrs: ` opacity="0"` }, [
+      shape("rays", {}, ...rays, stroke(INK.amber, 4, ` cap="round"`)),
+    ]),
+  );
 
   COMPASS.stations.forEach((st, i) => {
     const id = st.id;
     const col = DOMAIN_COLORS[id];
     const kids = [];
-    kids.push(shape(`halo_${id}`, { id: `1:${30 + i}`, attrs: ` opacity="0"` }, ellipse(halo * 2), fill(col.fill)));
+    kids.push(
+      shape(
+        `halo_${id}`,
+        { id: `1:${30 + i}`, attrs: ` opacity="0"` },
+        ellipse(halo * 2),
+        fill(col.fill),
+      ),
+    );
     kids.push(shape(`track_${id}`, {}, ellipse(ring * 2), stroke(INK.track, ringW)));
     const trim = `3:${40 + i}`;
-    converters.push(range(`3:${50 + i}`, `RingRange${i}`, 0, 1), glide(`3:${55 + i}`, `RingGlide${i}`), group(trim, `Ring${i}`, `3:${50 + i}`, `3:${55 + i}`));
+    converters.push(
+      range(`3:${50 + i}`, `RingRange${i}`, 0, 1),
+      glide(`3:${55 + i}`, `RingGlide${i}`),
+      group(trim, `Ring${i}`, `3:${50 + i}`, `3:${55 + i}`),
+    );
     kids.push(
       shape(
         `ring_${id}`,
@@ -143,11 +204,23 @@ function compass() {
     kids.push(shape(`disc_${id}`, {}, ellipse(r * 2), fill(col.fill)));
     const I = ICONS[id];
     if (id === "listen")
-      I.bars.forEach((b, k) => kids.push(shape(`bar${k}`, { x: b.x, y: 0, id: `1:${60 + k}` }, rect(I.bw, b.h, 3), fill(col.ink))));
+      I.bars.forEach((b, k) =>
+        kids.push(
+          shape(`bar${k}`, { x: b.x, y: 0, id: `1:${60 + k}` }, rect(I.bw, b.h, 3), fill(col.ink)),
+        ),
+      );
     if (id === "speak") {
-      kids.push(shape("bubble", { x: 0, y: I.bubble.y }, rect(I.bubble.w, I.bubble.h, I.bubble.r), fill(col.ink)));
+      kids.push(
+        shape(
+          "bubble",
+          { x: 0, y: I.bubble.y },
+          rect(I.bubble.w, I.bubble.h, I.bubble.r),
+          fill(col.ink),
+        ),
+      );
       kids.push(shape("tail", {}, polygon(I.tail), fill(col.ink)));
-      for (const d of I.dots) kids.push(shape(`dot${d}`, { x: d, y: I.bubble.y }, ellipse(5.2), fill(col.fill)));
+      for (const d of I.dots)
+        kids.push(shape(`dot${d}`, { x: d, y: I.bubble.y }, ellipse(5.2), fill(col.fill)));
     }
     if (id === "read") {
       kids.push(shape("pageL", {}, polygon(I.left), fill(col.ink)));
@@ -158,11 +231,20 @@ function compass() {
       kids.push(shape("tip", {}, polygon(I.tip), fill(INK.navy)));
     }
     const badge = `3:${70 + i}`;
-    converters.push(range(`3:${75 + i}`, `DoneRange${i}`, 0.98, 1), glide(`3:${80 + i}`, `DoneFade${i}`, 0.35), group(badge, `Done${i}`, `3:${75 + i}`, `3:${80 + i}`));
+    converters.push(
+      range(`3:${75 + i}`, `DoneRange${i}`, 0.98, 1),
+      glide(`3:${80 + i}`, `DoneFade${i}`, 0.35),
+      group(badge, `Done${i}`, `3:${75 + i}`, `3:${80 + i}`),
+    );
     kids.push(
       node("badge", { x: 27, y: -27, attrs: ` opacity="0"`, extra: bind(P[id], 18, badge) }, [
         shape("badgeDisc", {}, ellipse(20), fill(INK.navy)),
-        shape("tick", {}, `<PointsPath name="Path"><StraightVertex x="-5" y="0"/><StraightVertex x="-1" y="4"/><StraightVertex x="5" y="-4"/></PointsPath>`, stroke(INK.white, 2.5, ` cap="round" join="round"`)),
+        shape(
+          "tick",
+          {},
+          `<PointsPath name="Path"><StraightVertex x="-5" y="0"/><StraightVertex x="-1" y="4"/><StraightVertex x="5" y="-4"/></PointsPath>`,
+          stroke(INK.white, 2.5, ` cap="round" join="round"`),
+        ),
       ]),
     );
     paint.push(node(`station_${id}`, { x: st.x, y: st.y, id: `1:${20 + i}` }, kids));
@@ -178,7 +260,9 @@ function compass() {
         keyed(`1:${30 + i}`, { opacity: hold(on ? 0.22 : 0) })
       );
     });
-    anims.push(`<LinearAnimation loopValue="oneShot" duration="1" name="focus${f}" id="4:${10 + f}">${objs.join("")}</LinearAnimation>`);
+    anims.push(
+      `<LinearAnimation loopValue="oneShot" duration="1" name="focus${f}" id="4:${10 + f}">${objs.join("")}</LinearAnimation>`,
+    );
   }
   const bars = ICONS.listen.bars;
   anims.push(
@@ -199,16 +283,22 @@ function compass() {
   );
   const pop = [kf(1, 0), kf(1.18, 9), kf(0.95, 18), kf(1, 28, "hold")];
   anims.push(
-    `<LinearAnimation loopValue="oneShot" duration="48" name="celebrate" id="4:31">${keyed("1:2", { scaleX: pop, scaleY: pop })}${keyed("1:3", {
-      opacity: [kf(0, 0, "linear"), kf(1, 8, "linear"), kf(1, 24, "linear"), kf(0, 48, "hold")],
-      scaleX: [kf(0.85, 0, "linear"), kf(1.15, 48, "hold")],
-      scaleY: [kf(0.85, 0, "linear"), kf(1.15, 48, "hold")],
-    })}</LinearAnimation>`,
+    `<LinearAnimation loopValue="oneShot" duration="48" name="celebrate" id="4:31">${keyed("1:2", { scaleX: pop, scaleY: pop })}${keyed(
+      "1:3",
+      {
+        opacity: [kf(0, 0, "linear"), kf(1, 8, "linear"), kf(1, 24, "linear"), kf(0, 48, "hold")],
+        scaleX: [kf(0.85, 0, "linear"), kf(1.15, 48, "hold")],
+        scaleY: [kf(0.85, 0, "linear"), kf(1.15, 48, "hold")],
+      },
+    )}</LinearAnimation>`,
   );
 
   // ---- state machine
   const focusAny = [0, 1, 2, 3, 4]
-    .map((f) => `<StateTransition stateToId="5:${10 + f}" duration="180" enableEarlyExit="true">${numCond(P.focus, f)}</StateTransition>`)
+    .map(
+      (f) =>
+        `<StateTransition stateToId="5:${10 + f}" duration="180" enableEarlyExit="true">${numCond(P.focus, f)}</StateTransition>`,
+    )
     .join("");
   const sm = `<StateMachine name="MlsCompass" id="5:1">
   <StateMachineLayer name="Focus" id="5:2">
@@ -274,11 +364,30 @@ ${DOMAIN_ORDER.map((d) => `    <ViewModelInstanceNumber propertyValue="0" viewMo
       name: "MlsCompass",
       properties: {
         ...Object.fromEntries(
-          DOMAIN_ORDER.map((d) => [d, { type: "number", range: [0, 1], source: `questValues(progress).${d} in access-practice-lab/src/mls/quest-model.js` }]),
+          DOMAIN_ORDER.map((d) => [
+            d,
+            {
+              type: "number",
+              range: [0, 1],
+              source: `questValues(progress).${d} in access-practice-lab/src/mls/quest-model.js`,
+            },
+          ]),
         ),
-        focus: { type: "number", range: [0, 4], source: "focusIndex(station) in quest-model.js: the station on screen, or the domain door hovered/focused on the landing and skill page" },
-        audio: { type: "boolean", source: "true while speak() from access-practice-lab/src/speech.js is playing the listening script" },
-        celebrate: { type: "trigger", source: "fired by the host when questComplete() turns true during this page session" },
+        focus: {
+          type: "number",
+          range: [0, 4],
+          source:
+            "focusIndex(station) in quest-model.js: the station on screen, or the domain door hovered/focused on the landing and skill page",
+        },
+        audio: {
+          type: "boolean",
+          source:
+            "true while speak() from access-practice-lab/src/speech.js is playing the listening script",
+        },
+        celebrate: {
+          type: "trigger",
+          source: "fired by the host when questComplete() turns true during this page session",
+        },
       },
     },
   };
@@ -291,32 +400,86 @@ function bridge() {
   const P = { progress: "2:2", wobble: "2:3", cross: "2:4" };
   const converters = [];
   const paint = [];
-  paint.push(shape("background", { x: B.w / 2, y: B.h / 2 }, rect(B.w - 2, B.h - 2, 16), fill(INK.paper), stroke(INK.track, 2)));
+  paint.push(
+    shape(
+      "background",
+      { x: B.w / 2, y: B.h / 2 },
+      rect(B.w - 2, B.h - 2, 16),
+      fill(INK.paper),
+      stroke(INK.track, 2),
+    ),
+  );
   const waterW = B.right.x - B.left.w;
-  paint.push(shape("water", { x: B.left.w + waterW / 2, y: 129 }, rect(waterW, 22), fill(DOMAIN_COLORS.listen.soft)));
+  paint.push(
+    shape(
+      "water",
+      { x: B.left.w + waterW / 2, y: 129 },
+      rect(waterW, 22),
+      fill(DOMAIN_COLORS.listen.soft),
+    ),
+  );
   const cliffH = B.h - B.cliffTop - 8;
-  paint.push(shape("mathCliff", { x: B.left.x + 8 + (B.left.w - 8) / 2, y: B.cliffTop + cliffH / 2 }, rect(B.left.w - 8, cliffH, 6), fill(INK.teal)));
-  paint.push(shape("wordsCliff", { x: B.right.x + (B.right.w - 8) / 2, y: B.cliffTop + cliffH / 2 }, rect(B.right.w - 8, cliffH, 6), fill(INK.amber)));
+  paint.push(
+    shape(
+      "mathCliff",
+      { x: B.left.x + 8 + (B.left.w - 8) / 2, y: B.cliffTop + cliffH / 2 },
+      rect(B.left.w - 8, cliffH, 6),
+      fill(INK.teal),
+    ),
+  );
+  paint.push(
+    shape(
+      "wordsCliff",
+      { x: B.right.x + (B.right.w - 8) / 2, y: B.cliffTop + cliffH / 2 },
+      rect(B.right.w - 8, cliffH, 6),
+      fill(INK.amber),
+    ),
+  );
   paint.push(shape("tapeA", { x: 27, y: 107 }, rect(14, 10, 2), fill(INK.white)));
   paint.push(shape("tapeB", { x: 43, y: 107 }, rect(14, 10, 2), fill(INK.white)));
   paint.push(shape("line1", { x: 324, y: 102 }, rect(36, 4, 2), fill(INK.navy)));
   paint.push(shape("line2", { x: 319, y: 110 }, rect(26, 4, 2), fill(INK.navy)));
   paint.push(shape("line3", { x: 322, y: 118 }, rect(32, 4, 2), fill(INK.navy)));
-  paint.push(shape("rope", {}, segment(B.left.w, B.deckY - 14, B.right.x, B.deckY - 14), stroke(INK.line, 2)));
+  paint.push(
+    shape(
+      "rope",
+      {},
+      segment(B.left.w, B.deckY - 14, B.right.x, B.deckY - 14),
+      stroke(INK.line, 2),
+    ),
+  );
 
   const deck = [];
   for (let i = 0; i < B.slots; i++) {
     const p = plankRect(i);
     const cx = p.x + p.w / 2 - B.w / 2; // relative to the deck node at the artboard centre
     const cy = B.deckY + B.plankH / 2 - B.deckY;
-    deck.push(shape(`slot${i}`, { x: cx, y: cy }, rect(p.w, B.plankH, 3), fill(INK.white), stroke(INK.line, 1.5)));
+    deck.push(
+      shape(
+        `slot${i}`,
+        { x: cx, y: cy },
+        rect(p.w, B.plankH, 3),
+        fill(INK.white),
+        stroke(INK.line, 1.5),
+      ),
+    );
     // a plank is lit once progress reaches its whole share (i+1)/slots; the fade covers the last half-plank only
     const lo = (i + 0.5) / B.slots;
     const hi = (i + 1) / B.slots - 0.0001;
     const conv = `3:${30 + i}`;
-    converters.push(range(`3:${10 + i}`, `Plank${i}`, n(lo), n(hi)), glide(`3:${20 + i}`, `PlankFade${i}`, 0.3), group(conv, `PlankLit${i}`, `3:${10 + i}`, `3:${20 + i}`));
+    converters.push(
+      range(`3:${10 + i}`, `Plank${i}`, n(lo), n(hi)),
+      glide(`3:${20 + i}`, `PlankFade${i}`, 0.3),
+      group(conv, `PlankLit${i}`, `3:${10 + i}`, `3:${20 + i}`),
+    );
     deck.push(
-      shape(`plank${i}`, { x: cx, y: cy, attrs: ` opacity="0"`, extra: bind(P.progress, 18, conv) }, rect(p.w, B.plankH, 3), fill(DOMAIN_COLORS.write.fill), stroke(INK.navy, 1.5)),
+      shape(
+        `plank${i}`,
+        { x: cx, y: cy, attrs: ` opacity="0"`, extra: bind(P.progress, 18, conv) },
+        rect(p.w, B.plankH, 3),
+        fill(DOMAIN_COLORS.write.fill),
+        stroke(INK.navy, 1.5),
+      ),
     );
   }
   paint.push(node("deck", { x: B.w / 2, y: B.deckY, id: "1:2" }, deck));
@@ -331,7 +494,16 @@ function bridge() {
   paint.push(
     node("flag", { x: 344, y: 84, id: "1:4", attrs: ` scaleY="0.2" opacity="0"` }, [
       shape("pole", {}, segment(0, 0, 0, -34), stroke(INK.navy, 2)),
-      shape("cloth", {}, polygon([[0, -34], [-18, -28], [0, -22]]), fill(DOMAIN_COLORS.speak.fill)),
+      shape(
+        "cloth",
+        {},
+        polygon([
+          [0, -34],
+          [-18, -28],
+          [0, -22],
+        ]),
+        fill(DOMAIN_COLORS.speak.fill),
+      ),
     ]),
   );
 
@@ -350,11 +522,20 @@ function bridge() {
   anims.push(
     `<LinearAnimation loopValue="oneShot" duration="1" name="crossed" id="4:12">${keyed("1:3", { x: hold(B.walker.to), y: hold(B.walker.y) })}${keyed("1:4", { scaleY: hold(1), opacity: hold(1) })}</LinearAnimation>`,
   );
-  anims.push(`<LinearAnimation loopValue="oneShot" duration="1" name="still" id="4:20">${keyed("1:2", { rotation: hold(0), y: hold(B.deckY) })}</LinearAnimation>`);
+  anims.push(
+    `<LinearAnimation loopValue="oneShot" duration="1" name="still" id="4:20">${keyed("1:2", { rotation: hold(0), y: hold(B.deckY) })}</LinearAnimation>`,
+  );
   const rot = (d) => (d * Math.PI) / 180;
   anims.push(
     `<LinearAnimation loopValue="oneShot" duration="36" name="wobble" id="4:21">${keyed("1:2", {
-      rotation: [kf(0, 0), kf(rot(-2.2), 6), kf(rot(1.8), 13), kf(rot(-1), 20), kf(rot(0.5), 27), kf(0, 36, "hold")],
+      rotation: [
+        kf(0, 0),
+        kf(rot(-2.2), 6),
+        kf(rot(1.8), 13),
+        kf(rot(-1), 20),
+        kf(rot(0.5), 27),
+        kf(0, 36, "hold"),
+      ],
       y: [kf(B.deckY, 0), kf(B.deckY + 3, 8), kf(B.deckY, 20, "hold")],
     })}</LinearAnimation>`,
   );
@@ -414,7 +595,11 @@ ${converters.join("\n")}
     viewModel: {
       name: "MlsBridge",
       properties: {
-        progress: { type: "number", range: [0, 1], source: "bridgeProgress(state) in access-practice-lab/src/mls/quest-model.js" },
+        progress: {
+          type: "number",
+          range: [0, 1],
+          source: "bridgeProgress(state) in access-practice-lab/src/mls/quest-model.js",
+        },
         wobble: { type: "trigger", source: "fired when checkTile() rejects a tile" },
         cross: { type: "trigger", source: "fired when the sentence becomes complete" },
       },

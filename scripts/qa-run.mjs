@@ -1045,6 +1045,11 @@ const COVERAGE = [
     /^tools\/(studio-customize-adapters-helpers|studio-k2-e2e)\.mjs$/,
     ["test", "validate:js-syntax", "check"],
   ],
+  // VOCAB CONCEPT CARDS: the generated per-term SVGs. tools/vocab-context-images.test.mjs (in `test`) proves each term
+  // resolves to a file that exists and that a shared term keeps one example across lessons.
+  [/^assets\/vocab-images\/[a-z0-9-]+\.svg$/, ["test", "check"]],
+  // CREATE-STUDIO ADAPTERS: the expected-output helpers read by tools/create-adapters-{a,b,c}.test.mjs (in `test`).
+  [/^tools\/create-adapters-[a-c]-expected\.mjs$/, ["test", "validate:js-syntax", "check"]],
   [
     /^tools\/(vocab-sets|assign-status|book-editions|present-mode)-e2e\.mjs$|^tools\/vocab-sets\.test\.mjs$/,
     ["test", "validate:js-syntax", "check"],

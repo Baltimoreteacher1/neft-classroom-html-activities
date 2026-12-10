@@ -10,7 +10,8 @@ const root = new URL("../access-practice-lab/content/mls/", import.meta.url);
 const inv = JSON.parse(readFileSync(new URL("inventory.json", root)));
 const authored = new Map();
 for (let g = 0; g <= 8; g++)
-  for (const s of JSON.parse(readFileSync(new URL(`skills/g${g}.json`, root))).skills) authored.set(s.id, s);
+  for (const s of JSON.parse(readFileSync(new URL(`skills/g${g}.json`, root))).skills)
+    authored.set(s.id, s);
 // the same join mergeSkill makes for the fields the quest reads
 const skills = inv.skills.map((s) => ({ ...s, ...authored.get(s.id) }));
 
@@ -39,24 +40,39 @@ test("buildQuest: four complete stations for all 95 skills at every support leve
       const q = Q.buildQuest(s, { support });
       const { listen, read, speak, write } = q.stations;
       assert.ok(listen.script && listen.items.length >= 1, `${s.id} listen`);
-      for (const it of listen.items) assert.ok(it.answer >= 0 && it.answer < it.options.length, `${s.id} ${it.id}`);
+      for (const it of listen.items)
+        assert.ok(it.answer >= 0 && it.answer < it.options.length, `${s.id} ${it.id}`);
       assert.ok(read.text && read.items.length >= 2, `${s.id} read`);
       for (const [i, it] of read.items.entries()) {
-        assert.equal(it.options[it.answer], s.reading.questions[i].a, `${s.id} read ${i} answer points at its own answer`);
+        assert.equal(
+          it.options[it.answer],
+          s.reading.questions[i].a,
+          `${s.id} read ${i} answer points at its own answer`,
+        );
         assert.equal(new Set(it.options).size, it.options.length, `${s.id} read options distinct`);
       }
-      assert.ok(speak.items.length >= 2, `${s.id} speak has ${speak.items.length} connective items`);
+      assert.ok(
+        speak.items.length >= 2,
+        `${s.id} speak has ${speak.items.length} connective items`,
+      );
       for (const it of speak.items) {
         assert.equal(it.options[it.answerIndex], it.answer);
         assert.ok(it.before && it.after, `${s.id} ${it.id} blank`);
       }
-      assert.ok(write.chunks.length >= 2 && write.order.length === write.chunks.length, `${s.id} write`);
+      assert.ok(
+        write.chunks.length >= 2 && write.order.length === write.chunks.length,
+        `${s.id} write`,
+      );
       assert.ok(
         write.order.some((v, i) => v !== i),
         `${s.id} tiles start out of order`,
       );
       for (const d of ["listen", "read", "speak", "write"])
-        assert.match(q.stations[d].skill, /^I /, `${s.id} ${d} student wording: ${q.stations[d].skill}`);
+        assert.match(
+          q.stations[d].skill,
+          /^I /,
+          `${s.id} ${d} student wording: ${q.stations[d].skill}`,
+        );
       if (support === "more" && s.reading.simple) assert.equal(read.text, s.reading.simple);
     }
 });
@@ -99,7 +115,11 @@ test("speak: the connective item is right only for its own word", () => {
     const q = Q.buildQuest(s);
     for (const it of q.stations.speak.items)
       for (let c = 0; c < 3; c++)
-        assert.equal(Q.answerItem(q, Q.emptyProgress(), "speak", it.id, c).correct, c === it.answerIndex, `${s.id} ${it.id}`);
+        assert.equal(
+          Q.answerItem(q, Q.emptyProgress(), "speak", it.id, c).correct,
+          c === it.answerIndex,
+          `${s.id} ${it.id}`,
+        );
   }
 });
 
@@ -138,29 +158,39 @@ test("questComplete, nextStation and the compass values follow the stations", ()
   assert.equal(Q.nextStation(q, p), "write");
   assert.equal(Q.questComplete(q, p), false);
   for (let k = 0; k < q.stations.write.chunks.length; k++) {
-    const t = q.stations.write.order.find((x) => !p.placed.includes(x) && q.stations.write.chunks[x] === q.stations.write.chunks[k]);
+    const t = q.stations.write.order.find(
+      (x) => !p.placed.includes(x) && q.stations.write.chunks[x] === q.stations.write.chunks[k],
+    );
     p = Q.placeTile(q, p, t).progress;
   }
   assert.equal(Q.questComplete(q, p), true);
   assert.deepEqual(Q.questValues(q, p), { listen: 1, speak: 1, read: 1, write: 1 });
   assert.equal(Q.nextStation(q, p), null);
   assert.match(Q.progressSentence(q, p), /Listen: done\. Read: done\. Speak: done\. Write: done\./);
-  assert.deepEqual(
-    ["listen", "speak", "read", "write"].map(Q.focusIndex),
-    [1, 2, 3, 4],
-  );
+  assert.deepEqual(["listen", "speak", "read", "write"].map(Q.focusIndex), [1, 2, 3, 4]);
 });
 
 test("checkOwnSentence gives feedback from reason words and math words", () => {
   const terms = ["ratio", "equivalent ratios"];
-  assert.equal(Q.checkOwnSentence("The ratios are equivalent ratios because both were doubled.", terms).status, "right");
+  assert.equal(
+    Q.checkOwnSentence("The ratios are equivalent ratios because both were doubled.", terms).status,
+    "right",
+  );
   assert.equal(Q.checkOwnSentence("I doubled both because it works", terms).status, "partly");
   assert.equal(Q.checkOwnSentence("yes", terms).status, "notyet");
 });
 
 test("blankConnective splits the authored sentences", () => {
-  assert.deepEqual(Q.blankConnective("A is true because B is true.", "because"), { before: "A is true", after: "B is true.", answer: "because" });
-  assert.deepEqual(Q.blankConnective("A looks big, but B is bigger.", "but"), { before: "A looks big,", after: "B is bigger.", answer: "but" });
+  assert.deepEqual(Q.blankConnective("A is true because B is true.", "because"), {
+    before: "A is true",
+    after: "B is true.",
+    answer: "because",
+  });
+  assert.deepEqual(Q.blankConnective("A looks big, but B is bigger.", "but"), {
+    before: "A looks big,",
+    after: "B is bigger.",
+    answer: "but",
+  });
   assert.equal(Q.blankConnective("nothing here", "so"), null);
 });
 
@@ -179,7 +209,10 @@ test("tiles never split a number phrase like '2 to 3' and never end on 'the', 't
     for (const n of [4, 6, 8]) {
       const c = Q.chunkSentence(s.sentence.because, n);
       for (let i = 0; i < c.length - 1; i++) {
-        assert.ok(!(/\d$/.test(c[i]) && /^(to|of)\b/.test(c[i + 1])), `${s.id} n=${n}: ${JSON.stringify(c)}`);
+        assert.ok(
+          !(/\d$/.test(c[i]) && /^(to|of)\b/.test(c[i + 1])),
+          `${s.id} n=${n}: ${JSON.stringify(c)}`,
+        );
         assert.ok(!/\b(the|to|by)$/i.test(c[i]), `${s.id} n=${n}: ${JSON.stringify(c)}`);
       }
     }

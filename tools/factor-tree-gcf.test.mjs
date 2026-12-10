@@ -29,7 +29,7 @@ afterEach(() => {
 
 test("GCF mode: interactive 3-step flow for 24 and 36 reaches GCF = 12", async () => {
   const host = setupDom();
-  const { renderFactorTree } = await import("../engine/components/factor-tree.js");
+  const { renderFactorTree } = await import("@eduwonderlab/engine/components/factor-tree.js");
   const lab = renderFactorTree(host, { mode: "gcf", start: 24, startB: 36 });
 
   // Step 1 starts active with factor pair picker for 24
@@ -72,7 +72,7 @@ test("GCF mode: interactive 3-step flow for 24 and 36 reaches GCF = 12", async (
 
 test("GCF mode: coprime pair (8 and 9) explains GCF = 1 directly", async () => {
   const host = setupDom();
-  const { renderFactorTree } = await import("../engine/components/factor-tree.js");
+  const { renderFactorTree } = await import("@eduwonderlab/engine/components/factor-tree.js");
   const lab = renderFactorTree(host, { mode: "gcf", start: 8, startB: 9 });
   host.querySelector('[data-act="auto-split"]').click();
   assert.match(host.textContent, /GCF\(8, 9\) = 1/);
@@ -82,7 +82,7 @@ test("GCF mode: coprime pair (8 and 9) explains GCF = 1 directly", async () => {
 
 test("GCF mode: Spanish mode renders MCD and Spanish steps", async () => {
   const host = setupDom("lang-mode-es");
-  const { renderFactorTree } = await import("../engine/components/factor-tree.js");
+  const { renderFactorTree } = await import("@eduwonderlab/engine/components/factor-tree.js");
   const lab = renderFactorTree(host, { mode: "gcf", start: 12, startB: 18 });
   assert.match(host.textContent, /Laboratorio del MCD/);
   assert.match(host.textContent, /Paso 1/);
@@ -95,7 +95,7 @@ test("GCF mode: Spanish mode renders MCD and Spanish steps", async () => {
 
 test("single and LCM modes keep working without regression", async () => {
   const host = setupDom();
-  const { renderFactorTree } = await import("../engine/components/factor-tree.js");
+  const { renderFactorTree } = await import("@eduwonderlab/engine/components/factor-tree.js");
   const single = renderFactorTree(host, { mode: "single", start: 60 });
   assert.match(host.textContent, /60 = 2 × 2 × 3 × 5/);
   single.destroy();
