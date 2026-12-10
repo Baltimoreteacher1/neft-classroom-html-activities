@@ -18,6 +18,7 @@ import {
   unitAtAGlance,
   wordCards,
 } from "./unit-kit.js";
+import { domainArt, subjectArt } from "../../shared/activity-art.js";
 
 export const TABS = Object.freeze([
   { id: "lessons", name: "Ready lessons" },
@@ -107,7 +108,7 @@ function checkHTML(c) {
     ${c.listen ? `<p class="fine">${esc(c.listen)}</p>` : ""}${rubric}</li>`;
 }
 
-export function lessonsTab(unitId, plans, level, openLessons = null) {
+export function lessonsTab(unitId, plans, level, openLessons = null, twrBlock = "") {
   if (!plans.lessons.length) return `<p class="fine">This unit has no activities yet.</p>`;
   const lessons = plans.lessons
     .map((l, li) => {
@@ -131,7 +132,8 @@ export function lessonsTab(unitId, plans, level, openLessons = null) {
           .map(
             (a, i) => `<li class="uk-step">
               <div class="uk-step-head"><span class="uk-step-n" aria-hidden="true">${i + 1}</span>
-                <div><h5>${esc(a.title)} ${badge(a.domain)}</h5>${stepMeta(a)}</div></div>
+                <div><h5>${esc(a.title)} ${badge(a.domain)}</h5>${stepMeta(a)}</div>
+                <span class="uk-step-art" aria-hidden="true">${domainArt(a.domain, "uk-art")}</span></div>
               <p class="uk-how"><b>${esc(kindVerb(a.kind))}.</b> ${esc(a.mission)}</p>
               ${supportLines(a, level)}
               ${a.tip ? `<p class="uk-tip"><b>Tip:</b> ${esc(a.tip)}</p>` : ""}
@@ -153,7 +155,35 @@ export function lessonsTab(unitId, plans, level, openLessons = null) {
           )
           .join("")}</ul></section>`
     : "";
-  return `<p class="uk-intro">Three lessons, about 40 minutes each, that move from hearing the words to writing with them. Each one starts with a 5-minute warm-up and ends with a quick check. Nothing to prep: open the first activity and go.</p>${lessons}${extras}`;
+  return `<p class="uk-intro">Three lessons, about 40 minutes each, that move from hearing the words to writing with them. Each one starts with a 5-minute warm-up and ends with a quick check. Nothing to prep: open the first activity and go.</p>${lessons}${twrBlock}${extras}`;
+}
+
+// ------------------------------------------------------------------------------------------------ TWR path
+const STAGE_NAME = { sentences: "Build sentences", join: "Join ideas", paragraphs: "Write a paragraph" };
+
+/** Sentence -> paragraph TWR path for the unit: one set per stage, each a direct link into that set. */
+export function twrPathHTML(twr, unit) {
+  if (!twr?.hub) return "";
+  const subj = unit.subject === "ELA" ? "reading" : String(unit.subject || "").toLowerCase();
+  const cards = (twr.sets || [])
+    .map(
+      (x, i) => `<li><a class="uk-twr-step" href="${esc(x.url)}">
+        <span class="uk-twr-n" aria-hidden="true">${i + 1}</span>
+        <span class="uk-twr-stage">${esc(STAGE_NAME[x.stage] || x.strategy)}</span>
+        <strong>${esc(x.title)}</strong>
+        <span class="uk-meta">${esc(x.strategy)} · ${esc(String(x.minutes))} min</span>
+      </a></li>`,
+    )
+    .join("");
+  return `<section class="uk-twr" aria-labelledby="ukTwrH">
+    <div class="uk-twr-head">
+      <span class="uk-twr-art" aria-hidden="true">${domainArt("Writing", "uk-twr-svg")}</span>
+      <div><h4 id="ukTwrH">TWR writing for this unit</h4>
+      <p class="fine">Short sentence-to-paragraph practice with ${esc(subj)} topics, in learning order. Each step opens the set directly.</p></div>
+      <a class="btn small" href="${esc(twr.hub)}">All TWR sets →</a>
+    </div>
+    ${cards ? `<ol class="uk-twr-path" role="list">${cards}</ol>` : ""}
+  </section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ activities tab
@@ -196,6 +226,7 @@ export function activitiesTab(unitId, acts, { level, domain, paperOnly }) {
     ? `<ol class="uf-act-grid uk-act-grid" role="list">${shown
         .map(
           (a) => `<li class="uf-act-card uk-act-card">
+            <span class="uk-card-art" aria-hidden="true">${domainArt(a.domain, "uk-art")}</span>
             <div class="uf-act-meta">${badge(a.domain)}<span class="fine">${a.minutes} min${a.grouping ? ` · ${esc(a.grouping)}` : ""}</span></div>
             <h4>${a.n}. ${esc(a.title)}</h4>
             <p class="uk-verb">${esc(kindVerb(a.kind))}</p>
@@ -258,15 +289,17 @@ export function kitPanelHTML({ detail, plans, state }) {
   const tab = TABS.some((t) => t.id === state.tab) ? state.tab : "lessons";
   const body =
     tab === "lessons"
-      ? lessonsTab(unit.id, plans, lv, state.openLessons)
+      ? lessonsTab(unit.id, plans, lv, state.openLessons, twrPathHTML(state.twr, unit))
       : tab === "activities"
         ? activitiesTab(unit.id, acts, { level: lv, domain: state.domainFilter, paperOnly: state.paperOnly })
         : tab === "print"
           ? printTab(studio, plans)
           : notesTab(studio);
   const firstStep = plans.lessons[0]?.steps[0];
+  const twrFirst = state.twr?.sets?.[0]?.url || state.twr?.hub || "";
   return `<section class="uf-panel uk-panel" id="ufActivitiesPanel" aria-labelledby="ufActHeading">
-    <div class="uf-panel-head">
+    <div class="uf-panel-head uk-panel-head">
+      <span class="uk-hero-art" aria-hidden="true">${subjectArt(unit.subject, "uk-hero-svg")}</span>
       <div>
         <p class="uf-kicker">${esc(unitLine(unit))}</p>
         <h3 id="ufActHeading">${esc(unit.unit_title)}</h3>
@@ -281,11 +314,18 @@ export function kitPanelHTML({ detail, plans, state }) {
       </div>
       <div class="uf-panel-actions">
         ${firstStep ? `<a class="btn btn-primary" href="${esc(studioLink(unit.id, firstStep.n, lv))}">Start Lesson 1 →</a>` : ""}
-        <a class="btn" href="${esc(studioLink(unit.id, null, lv))}">Open all activities</a>
+        ${twrFirst ? `<a class="btn uk-twr-btn" href="${esc(twrFirst)}" data-uk-twr><span aria-hidden="true">✎</span> TWR writing</a>` : ""}
         <button type="button" class="btn" data-uk-assign-unit>Share the whole unit</button>
-        ${detail.writing ? `<a class="btn" href="/bcpss-teachers/writing-lab/?unit=${esc(encodeURIComponent(unit.id))}">Writing Lab</a>` : ""}
-        <a class="btn" href="/bcpss-teachers/?unit=${esc(encodeURIComponent(unit.id))}">Full unit guide</a>
-        <a class="btn" href="/family/bcpss/?unit=${esc(encodeURIComponent(unit.id))}">Family page</a>
+        <details class="uk-moremenu">
+          <summary class="btn">More</summary>
+          <div class="uk-moremenu-list">
+            <a href="${esc(studioLink(unit.id, null, lv))}">Open all activities</a>
+            ${state.twr?.hub ? `<a href="${esc(state.twr.hub)}">All TWR sets for ${esc(gradeName(unit.grade))} ${esc(unit.subject)}</a>` : ""}
+            ${detail.writing ? `<a href="/bcpss-teachers/writing-lab/?unit=${esc(encodeURIComponent(unit.id))}">Writing Lab</a>` : ""}
+            <a href="/bcpss-teachers/?unit=${esc(encodeURIComponent(unit.id))}">Full unit guide</a>
+            <a href="/family/bcpss/?unit=${esc(encodeURIComponent(unit.id))}">Family page</a>
+          </div>
+        </details>
       </div>
     </div>
 

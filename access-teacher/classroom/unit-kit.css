@@ -155,3 +155,45 @@
   .ukp-foot { margin-top: 0.1in; font-size: 8.5pt; text-align: center; }
   #ukPrint .uk-notes section { border: 1pt solid #000; border-radius: 0; margin-bottom: 0.1in; }
 }
+
+/* Visual layer: subject art in the unit header, domain art on steps and cards, TWR path (2026-12-10). */
+.uk-panel-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--s-3) var(--s-4); }
+.uk-panel-head > .uf-panel-actions { grid-column: 1 / -1; }
+.uk-hero-art { width: clamp(72px, 9vw, 108px); padding: 0.4rem; border-radius: 18px; background: var(--surface-2); }
+.uk-hero-svg, .uk-art, .uk-twr-svg { display: block; width: 100%; height: auto; }
+.uk-step-head > div { flex: 1 1 auto; min-width: 0; }
+.uk-step-art { flex: none; width: 54px; }
+.uk-card-art { display: block; width: 64px; margin-bottom: 0.2rem; }
+.uk-twr-btn { border-color: var(--brand-accent, #1fa6a2); }
+.uk-twr-btn span { font-weight: 800; }
+
+.uk-moremenu { position: relative; }
+.uk-moremenu > summary { list-style: none; cursor: pointer; }
+.uk-moremenu > summary::-webkit-details-marker { display: none; }
+.uk-moremenu > summary::after { content: " ▾"; }
+.uk-moremenu-list { position: absolute; z-index: 5; inset-inline-start: 0; top: calc(100% + 0.35rem); display: grid; min-width: 15rem; padding: 0.35rem; border: 1px solid var(--line-strong); border-radius: var(--r-md, 10px); background: var(--surface); box-shadow: 0 10px 24px rgb(23 50 77 / 0.14); }
+.uk-moremenu-list a { display: block; padding: 0.6rem 0.75rem; min-height: 2.75rem; border-radius: 8px; color: var(--ink); font-weight: 600; text-decoration: none; }
+.uk-moremenu-list a:hover, .uk-moremenu-list a:focus-visible { background: var(--surface-2); }
+
+.uk-twr { display: grid; gap: var(--s-3); padding: var(--s-4); border: 1.5px solid #c9dfe3; border-radius: var(--r-lg, 14px); background: linear-gradient(135deg, #fffdf7 0%, #eef7f6 100%); }
+.uk-twr-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+.uk-twr-head > div { flex: 1 1 16rem; }
+.uk-twr-head h4 { margin: 0; font-size: 1.15rem; }
+.uk-twr-head p { margin: 0.2rem 0 0; }
+.uk-twr-art { width: 58px; flex: none; }
+.uk-twr-path { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.6rem; margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.uk-twr-step { position: relative; display: grid; gap: 0.2rem; height: 100%; padding: 0.8rem 0.9rem 0.8rem 3.1rem; border: 1px solid var(--line-strong); border-radius: var(--r-md, 10px); background: var(--surface); color: var(--ink); text-decoration: none; }
+.uk-twr-step:hover { border-color: var(--brand-accent, #1fa6a2); }
+.uk-twr-step:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.uk-twr-n { position: absolute; inset-inline-start: 0.8rem; top: 0.85rem; display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: #1fa6a2; color: #fff; font-weight: 800; }
+.uk-twr-stage { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+
+@media (max-width: 560px) {
+  .uk-moremenu { flex-basis: 100%; }
+  .uk-moremenu-list { position: static; min-width: 0; margin-top: 0.35rem; box-shadow: none; }
+  .uk-step-art { display: none; }
+  .uk-hero-art { width: 64px; }
+}
+@media print {
+  .uk-hero-art, .uk-step-art, .uk-card-art, .uk-twr { display: none; }
+}

@@ -7,6 +7,8 @@ export const SUBJECTS = Object.freeze(["ELA", "Math", "Science", "Social Studies
 
 import { buildLessonPlans, LEVEL_IDS, numberedActivities } from "./unit-kit.js";
 import { kitPanelHTML, printHTML, TABS } from "./unit-kit-view.js";
+import { loadTwrIndex, pickUnitSets } from "./twr-match.js";
+import { fillVocabPictures } from "../../shared/bcpss/term-pictures-fill.js";
 
 const STORAGE_KEY = "accessTeacher:v1:unitFinder";
 
@@ -165,6 +167,7 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
     paperOnly: false,
     plans: null,
     openLessons: null,
+    twr: null,
   };
 
   let unitsReqId = 0;
@@ -237,8 +240,20 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
       const res = await fetcher(`/api/bcpss/units/${encodeURIComponent(unitId)}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
+      // Word cards show a picture for every key word that has one in the shared picture map; the TWR path picks
+      // one set per stage for the unit. Both are best-effort: a slow fetch never blocks the kit.
+      const [, twrIndex] = await Promise.all([
+        data?.studio?.vocab ? fillVocabPictures(data.studio.vocab) : 0,
+        loadTwrIndex(fetcher),
+      ]);
       if (req !== detailReqId) return;
       state.detail = data;
+      const unitGrade = String(data?.unit?.grade ?? state.grade);
+      const unitSubject = data?.unit?.subject || state.subject;
+      state.twr = {
+        hub: twrUrl(unitGrade, unitSubject),
+        sets: twrIndex ? pickUnitSets(twrIndex, data, { grade: unitGrade, subject: unitSubject }) : [],
+      };
       state.plans = data?.studio?.activities?.length ? buildLessonPlans(data.studio) : null;
       state.openLessons = new Set([0]);
       state.detailLoading = false;
@@ -294,6 +309,7 @@ export function mountUnitFinder(host, { fetcher = (...args) => fetch(...args) } 
         </div>
         <div class="uf-panel-actions">
           <a class="btn btn-primary" href="${esc(unitStudioUrl(unit.id))}">Launch all unit activities →</a>
+          <a class="btn uk-twr-btn" href="${esc(state.twr?.sets?.[0]?.url || twrUrl(unit.grade, unit.subject))}" data-uk-twr><span aria-hidden="true">✎</span> TWR writing</a>
           ${hasWriting ? `<a class="btn" href="${esc(writingLabUrl(unit.id))}">Writing Lab</a>` : ""}
           <a class="btn" href="${esc(unitWorkspaceUrl(unit.id))}">Full unit guide &amp; printables</a>
           <button type="button" class="btn" data-uf-fill-kit>Use in Lesson Kit below</button>

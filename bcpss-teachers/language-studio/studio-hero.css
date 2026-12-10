@@ -1,0 +1,99 @@
+/* Language Studio activity hero: domain scene art, title + mission, and the language coach (Rive lp-coach with its
+   SVG fallback, studio-coach.js). One row on wide screens; art shrinks and the coach sits under the text on phones. */
+.st-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(200px, 280px);
+  align-items: center;
+  gap: 14px 22px;
+}
+.st-hero__art {
+  width: clamp(84px, 11vw, 124px);
+  flex-shrink: 0;
+}
+.st-hero__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 14px rgb(23 50 77 / 0.12));
+}
+.st-hero__text {
+  min-width: 0;
+}
+.st-hero__text h1 {
+  margin: 0;
+}
+.st-hero__coach {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fffdf7 0%, #eef7f6 100%);
+  border: 1.5px solid #c9dfe3;
+  min-height: 84px;
+}
+.st-hero__coach .lp-coach-orb {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+}
+.st-hero__coach .lp-coach-orb svg,
+.st-hero__coach .lp-coach-orb canvas {
+  width: 68px;
+  height: 68px;
+}
+.st-hero__coach .lp-coach-msg {
+  position: relative;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #17324d;
+}
+/* The activity sits on a soft card so it reads as the "page" students work on. */
+.st-run .st-stage {
+  border-radius: var(--st-radius);
+  background: var(--st-surface);
+  border: 1px solid var(--st-line);
+  box-shadow: var(--st-shadow);
+  padding: clamp(14px, 2.6vw, 26px);
+}
+@media (max-width: 860px) {
+  .st-hero {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .st-hero__coach {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 560px) {
+  .st-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-hero__art {
+    display: none;
+  }
+  .st-hero__coach {
+    min-height: 0;
+  }
+  .st-hero__coach .lp-coach-orb,
+  .st-hero__coach .lp-coach-orb svg,
+  .st-hero__coach .lp-coach-orb canvas {
+    width: 54px;
+    height: 54px;
+  }
+}
+@media print {
+  .st-hero__coach,
+  .st-hero__art {
+    display: none;
+  }
+  .st-run .st-stage {
+    box-shadow: none;
+    border: 0;
+    padding: 0;
+  }
+}

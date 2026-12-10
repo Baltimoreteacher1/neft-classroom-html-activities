@@ -7,6 +7,9 @@ import { howToBlock, readAloud, winExtras } from "./studio-enhance.js";
 import { lessonChips } from "./studio-lesson-links.js";
 import { lookForsCardFlag } from "./studio-kinds/_flags.js";
 import { buildLookFors } from "../../shared/bcpss/look-fors.mjs";
+import { fillVocabPictures } from "../../shared/bcpss/term-pictures-fill.js";
+import { domainArt } from "../../shared/activity-art.js";
+import { mountStudioCoach } from "./studio-coach.js";
 import {
   LEVELS,
   LEVEL_INFO,
@@ -102,6 +105,7 @@ const FAMILY_KINDS = new Set([
   "talk_cards",
 ]);
 let cleanup = null;
+let coach = null;
 let routeToken = 0;
 
 // ---------- URL + navigation ----------
@@ -424,6 +428,9 @@ async function showActivity(index) {
       );
     }),
   );
+  const heroArt = h("div", { class: "st-hero__art" });
+  heroArt.innerHTML = domainArt(domain, "st-hero__svg");
+  const coachHost = h("div", { class: "st-hero__coach" });
   const howTo = howToBlock(activity.kind);
   const howToDrawer = howTo
     ? h("details", { class: "st-howto-drawer" }, h("summary", null, "How to play"), howTo)
@@ -485,7 +492,23 @@ async function showActivity(index) {
         style: `--st-p:${String(total ? position / total : 0)}`,
       }),
     ),
-    h("h1", { id: "stRunTitle" }, activity.title),
+    h(
+      "div",
+      { class: "st-hero" },
+      heroArt,
+      h(
+        "div",
+        { class: "st-hero__text" },
+        h("h1", { id: "stRunTitle" }, activity.title),
+        h(
+          "div",
+          { class: "st-run__mission-row" },
+          h("p", { class: "st-run__mission" }, activity.mission),
+          readAloud(`${goal.fn}. ${goal.can}. ${activity.mission}`),
+        ),
+      ),
+      coachHost,
+    ),
     h(
       "p",
       { class: "st-run__goal" },
@@ -494,12 +517,6 @@ async function showActivity(index) {
       h("span", { class: "st-run__goal-can" }, goal.can),
     ),
     lessonChips(app, activity),
-    h(
-      "div",
-      { class: "st-run__mission-row" },
-      h("p", { class: "st-run__mission" }, activity.mission),
-      readAloud(`${goal.fn}. ${goal.can}. ${activity.mission}`),
-    ),
     support
       ? h(
           "p",
@@ -548,12 +565,23 @@ async function showActivity(index) {
   const root = h("div", { class: "st-kind", "data-kind": activity.kind });
   if (TESTS_WORDS.has(activity.kind)) root.dataset.noWordpop = "";
   stage.append(root);
+  coach?.dispose();
+  coach = null;
+  try {
+    coach = mountStudioCoach(coachHost, { domain });
+    coach.watch(stage);
+  } catch (err) {
+    console.warn("[studio] coach unavailable:", err);
+    coachHost.remove();
+  }
   let finished = false;
   const ctx = makeCtx(index, activity, root, (result) => {
     if (finished) return;
     finished = true;
+    coach?.done();
     celebrate(index, result, winHost);
   });
+  if (coach) ctx.tts = coach.tts(ctx.tts);
   const token = routeToken;
   if (!KINDS.has(activity.kind)) return placeholder(root, activity, null);
   try {
@@ -577,6 +605,8 @@ function route() {
     console.warn("[studio] cleanup failed", err);
   }
   cleanup = null;
+  coach?.dispose();
+  coach = null;
   fx.replaceChildren();
   const index = currentIndex();
   if (index) {
@@ -641,6 +671,9 @@ async function boot() {
       location.reload(),
     );
   }
+  // Words with no authored picture get one from the shared picture map (the word popup's), so the match, sort,
+  // cloze and clue activities show a picture beside each word. Never waits more than 1.5 s.
+  if (detail?.studio?.vocab) await fillVocabPictures(detail.studio.vocab);
   if (!detail?.studio?.activities?.length)
     return fail(
       "This studio is not ready yet",
