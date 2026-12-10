@@ -51,7 +51,9 @@ export function conferenceGuideData(data) {
         quick: m.quickAnswers,
         subjects: Object.fromEntries(m.subjects.map((s) => [s.id, s.name])),
         questions: Object.fromEntries(
-          m.subjects.flatMap((s) => s.questions.map((q) => [q.id, { s: s.id, en: q.en, es: q.es }])),
+          m.subjects.flatMap((s) =>
+            s.questions.map((q) => [q.id, { s: s.id, en: q.en, es: q.es }]),
+          ),
         ),
       },
     ]),
@@ -59,7 +61,12 @@ export function conferenceGuideData(data) {
 }
 
 const STEPS = [
-  { n: 1, icon: "ready", label: { en: "Get ready", es: "Prepárese" }, counter: "data-cn-teacher-count" },
+  {
+    n: 1,
+    icon: "ready",
+    label: { en: "Get ready", es: "Prepárese" },
+    counter: "data-cn-teacher-count",
+  },
   {
     n: 2,
     icon: "share",
@@ -83,7 +90,9 @@ const STEPS = [
 
 const stepper = () => html`<nav class="fr-stepper no-print" aria-label="Conference kit steps">
   ${STEPS.map(
-    (s) => html`<button type="button" class="fr-stepper-btn" data-fr-step-btn="${s.n}" aria-current="${s.n === 1 ? "step" : "false"}">
+    (
+      s,
+    ) => html`<button type="button" class="fr-stepper-btn" data-fr-step-btn="${s.n}" aria-current="${s.n === 1 ? "step" : "false"}">
       <span class="fr-stepper-ico" aria-hidden="true">${ico(s.icon, "fr-ico")}</span>
       <span class="fr-stepper-num" aria-hidden="true">${s.n}</span>
       <span class="fr-stepper-label"><span class="fr-stepper-n">${s.n}. </span>${bi(s.label)}${s.counter ? html` <span class="fr-count">(<span ${raw(s.counter)}>0</span>)</span>` : ""}</span>
@@ -91,7 +100,13 @@ const stepper = () => html`<nav class="fr-stepper no-print" aria-label="Conferen
   )}
 </nav>`;
 
-const field = (id, key, en, es, { area = false, rows = 2, type = "text", hint = null } = {}) => html`<div class="fr-field">
+const field = (
+  id,
+  key,
+  en,
+  es,
+  { area = false, rows = 2, type = "text", hint = null } = {},
+) => html`<div class="fr-field">
   <label for="${id}">${b(en, es)}</label>
   ${hint ? html`<p class="fr-hint fr-field-hint no-print">${bi(hint)}</p>` : ""}
   ${area ? html`<textarea id="${id}" rows="${rows}" data-fr-field="${key}"></textarea>` : html`<input type="${type}" id="${id}" data-fr-field="${key}" autocomplete="off">`}
@@ -108,7 +123,9 @@ const MIC_TIP = {
 };
 
 // Step 1 — what is on your mind (checks matching questions), who you will meet, conference details, strengths.
-const concernsBlock = (panels) => html`<section class="fr-sheet-block cn-topics no-print" aria-labelledby="cn-topics-h">
+const concernsBlock = (
+  panels,
+) => html`<section class="fr-sheet-block cn-topics no-print" aria-labelledby="cn-topics-h">
   <h3 id="cn-topics-h">${b("What is on your mind?", "¿Qué le preocupa o le interesa?")}</h3>
   <p class="fr-hint">${b("Tap one or more. We check good questions for you in step 2. You can change them later.", "Toque uno o más. Marcamos buenas preguntas para usted en el paso 2. Puede cambiarlas después.")}</p>
   ${panels(
@@ -122,7 +139,9 @@ const concernsBlock = (panels) => html`<section class="fr-sheet-block cn-topics 
   <p class="cn-topic-status fr-hint" role="status" aria-live="polite" data-cn-topic-status></p>
 </section>`;
 
-const teachersBlock = (panels) => html`<section class="fr-sheet-block cn-teachers" aria-labelledby="cn-teachers-h">
+const teachersBlock = (
+  panels,
+) => html`<section class="fr-sheet-block cn-teachers" aria-labelledby="cn-teachers-h">
   <h3 id="cn-teachers-h">${b("Who will you meet?", "¿Con quién se reunirá?")}</h3>
   <p class="fr-hint no-print">${b("Add each teacher. Each one gets their own notes page in step 4.", "Agregue a cada maestro. Cada uno tendrá su propia página de notas en el paso 4.")}</p>
   <ul class="cn-teacher-list" data-cn-teacher-list aria-live="polite"></ul>

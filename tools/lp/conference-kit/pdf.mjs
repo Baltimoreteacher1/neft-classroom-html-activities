@@ -135,7 +135,11 @@ export function renderConferenceHtml(m, { pic, gradeArt }) {
       cols[i].push(s);
       h[i] += s.questions.length + 1.5;
     }
-    const col = (c) => `<div class="askcol">${list.filter((s) => c.includes(s)).map(subjectCard).join("")}</div>`;
+    const col = (c) =>
+      `<div class="askcol">${list
+        .filter((s) => c.includes(s))
+        .map(subjectCard)
+        .join("")}</div>`;
     return `<div class="askcols">${col(cols[0])}${col(cols[1])}</div>`;
   };
   const phrasesCard = `<div class="card tint-teal" style="margin-top:10px"><div class="h3" style="margin-top:0">Phrases you can point to during the meeting <span class="es" style="display:inline">· Frases para señalar durante la reunión</span></div><ul class="list list2">${m.phrases.map((p) => `<li><span class="dot"></span><div>${both(p)}</div></li>`).join("")}</ul></div>`;

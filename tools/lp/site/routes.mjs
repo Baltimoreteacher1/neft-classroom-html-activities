@@ -4,7 +4,11 @@ import fs from "node:fs";
 import { pickerEntries } from "../../lib/language-registry.mjs";
 import { aiSupportClientData, aiSupportHero, aiSupportPage } from "./ai-support-page.mjs";
 import { art } from "./atlas.mjs";
-import { conferenceGuideData, conferenceGuideHero, conferenceGuidePage } from "./conference-page.mjs";
+import {
+  conferenceGuideData,
+  conferenceGuideHero,
+  conferenceGuidePage,
+} from "./conference-page.mjs";
 import {
   areaHero,
   areaPage,
