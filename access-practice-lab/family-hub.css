@@ -526,3 +526,9 @@
   .fs-head .tb-picker-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
   .fs-head .tb-pick { min-width: 0; white-space: nowrap; }
 }
+
+/* Families: start here (2026-12-10): FAQ questions sit two to a row on wide screens; an open answer takes the row. */
+@media (min-width: 900px) {
+  .fs-faq { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .fs-faq > li:has(> details[open]) { grid-column: 1 / -1; }
+}

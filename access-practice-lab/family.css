@@ -2438,3 +2438,30 @@ body.printing-quickstart #labLangBanner {
   padding-inline-end: 3rem;
   position: relative;
 }
+
+/* Family home declutter (2026-12-10): on wide screens closed folds sit two to a row with equal heights; an open
+   fold takes the full row so its content never squeezes. The "More for families" links become an even grid. */
+@media (min-width: 900px) {
+  body[data-lab-view="family"] .fam-section:has(> .fam-fold) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s-3);
+    align-items: stretch;
+  }
+  body[data-lab-view="family"] .fam-section:has(> .fam-fold) > :not(.fam-fold),
+  body[data-lab-view="family"] .fam-section > .fam-fold[open] {
+    grid-column: 1 / -1;
+  }
+  body[data-lab-view="family"] .fam-section > .fam-fold:not([open]) > summary {
+    block-size: 100%;
+  }
+  body[data-lab-view="family"] .fam-more .fam-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-2);
+  }
+  body[data-lab-view="family"] .fam-more .fam-links a {
+    display: flex;
+    block-size: 100%;
+  }
+}
