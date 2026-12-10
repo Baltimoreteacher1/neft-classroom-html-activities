@@ -41,6 +41,8 @@ import * as XRay from "./math-literacy-xray.js";
 import { fluencyForSkill } from "../mls/fluency-map.js";
 import { generate } from "../mls/families.js";
 import { mountWordPops, unmountWordPops } from "../mls/word-pop.js";
+import { fourWaysHTML, studentDoorHTML, wireWays } from "../mls/quest-ways.js";
+import { startQuestRive, stopQuestRive } from "../mls/quest-rive.js";
 
 export const ROOT = `${BASE}/math-literacy`;
 // Skill ids contain a dot (g6.ratios). In a URL path the dot is written as a dash (g6-ratios) because many static servers read ".ratios" as a
@@ -58,6 +60,7 @@ export const mh = (p = "", q = null) => {
 };
 let words;
 let explain;
+let quest;
 const param = (k) => new URLSearchParams(location.search).get(k) || "";
 const SUPPORTS = [
   [
@@ -467,14 +470,7 @@ async function landing(ctx, I) {
         ><span>Say what you notice. Get a quick check, resources and a short plan.</span></a
       >
     </section>
-    <section class="panel ml-explain-link">
-      <h2>For students: Represent &amp; Explain</h2>
-      <p>
-        Students change a math model with buttons, check it, then explain it in writing with
-        support they choose.
-      </p>
-      <p><a class="btn" href="${mh("explain")}">${icon("writing")} Open Represent &amp; Explain</a></p>
-    </section>
+    ${studentDoorHTML(mh)}
     ${Today.quickStart(Today.quickSkills(idx, (id) => mh(`skill/${id}`)))}
     ${
       last
@@ -642,6 +638,7 @@ async function skillPage(ctx, I, id) {
         </p>
         ${supportControl()}
       </header>
+      ${fourWaysHTML(skill, mh)}
       ${Today.teachToday(ctx, skill, fluencyHelpers)}
       <section class="panel">
         <h2>How much time do you have?</h2>
@@ -666,22 +663,34 @@ async function skillPage(ctx, I, id) {
       </section>
       ${GROUPS.map(
         (g) =>
-          html`<section class="panel ml-zone${ZONE_CLASS[g.id]}">
-              <h2>${g.title}</h2>
+          html`<details class="panel ml-zone ml-zone-fold${ZONE_CLASS[g.id]}">
+              <summary>
+                <h2>${g.title}</h2>
+                <span class="fine">${g.items.length} resource${g.items.length > 1 ? "s" : ""}</span>
+              </summary>
               <ul class="ml-reslist">
                 ${g.items.map(([t, v]) => resCard(skill, t, v || ""))}
               </ul>
               ${g.id === "home" ? html`<p><a class="btn" href="${mh(`family/${id}`)}">${icon("home")} Open the family page (English and Spanish)</a></p>` : ""}
-            </section>
+            </details>
             ${g.id === "practice" ? Fluency.skillPractice(ctx, skill, fluencyHelpers) : ""}`,
       )}
-      <section class="panel ml-zone ml-zone-digital">
-        <h2>Interactive activities for students</h2>
+      <details class="panel ml-zone ml-zone-fold ml-zone-digital">
+        <summary>
+          <h2>Interactive activities for students</h2>
+          <span class="fine">${ENGINES.length + 1} activities</span>
+        </summary>
         <p class="fine">
           Work on a device. Nothing is timed, answers are never shown after a wrong try, and no
           student data leaves the device.
         </p>
         <ul class="ml-ress">
+          <li class="ml-res">
+            <a class="ml-res-link" href="${mh(`quest/${id}`, { support: supportOf() === "standard" ? "" : supportOf() })}"
+              ><strong>Language Quest</strong
+              ><span class="fine">Listen, read, speak and write about this skill: four short stations.</span></a
+            >
+          </li>
           ${ENGINES.map(
             ([e, t, d]) =>
               html`<li class="ml-res">
@@ -693,7 +702,7 @@ async function skillPage(ctx, I, id) {
               </li>`,
           )}
         </ul>
-      </section>
+      </details>
       ${skill.grade >= 3 && skill.grade <= 8 ? phaserGamePanelHTML(skill.grade <= 5 ? "3-5" : "6-8") : ""}
       ${writeCardHTML(skill, { from: "skill", support: supportOf(), seed: param("seed"), level: param("level"), lang: I.mode })}
       <section class="panel">
@@ -1403,6 +1412,7 @@ export async function render(ctx) {
   const I = i18nFor(ctx);
   setComponentsI18n(I);
   await ensureStylesheet("mls.css");
+  await ensureStylesheet("mls-quest.css");
   const id = ctx.route.id || "";
   const sub = idFromPath(ctx.route.sub || "");
   const sub2 = idFromPath(ctx.route.sub2 || "");
@@ -1442,6 +1452,11 @@ export async function render(ctx) {
       // Represent & Explain carries its own task data; load it only on its own pages.
       explain = await import("./math-literacy-explain.js");
       return await explain.render(ctx, I, sub, { crumbs, backLink, mh, wrap });
+    }
+    if (id === "quest") {
+      // The Language Quest builds its stations from the skill's own content; load it only on its own pages.
+      quest = await import("./math-literacy-quest.js");
+      return await quest.render(ctx, I, sub, { crumbs, backLink, mh, wrap, supportOf });
     }
     if (id === "present")
       return await Present.render(ctx, I, sub, sub2, { ...fluencyHelpers, wrap, backLink });
@@ -1602,6 +1617,7 @@ function familyProblem(c) {
 // ---------------------------------------------------------------------------------------------------------------- events
 let formT = 0;
 export function onClick(e, ctx) {
+  if (ctx.route.id === "quest" && quest?.onClick(e, ctx)) return true;
   const phaserToggle = e.target.closest("[data-ml-phaser-toggle]");
   if (phaserToggle) {
     phaserUi.open = !phaserUi.open;
@@ -1667,6 +1683,7 @@ export function onClick(e, ctx) {
 }
 import { toHtml as toHtmlText } from "../util.js";
 export function onChange(e, ctx) {
+  if (ctx.route.id === "quest" && quest?.onChange(e, ctx)) return true;
   if (Today.onChange(e) || Today.onChangeSkill(e)) return true;
   if (Builder.onChange?.(e, ctx)) return true;
   const sup = e.target.closest("[data-ml-support]");
@@ -1690,6 +1707,7 @@ export function onChange(e, ctx) {
   return false;
 }
 export function onInput(e, ctx) {
+  if (ctx.route.id === "quest" && quest?.onInput(e, ctx)) return true;
   return Builder.onInput?.(e, ctx) || false;
 }
 export function onSubmit(e, ctx) {
@@ -1740,6 +1758,10 @@ export function mount(root, ctx) {
   if (phaserUi.open) hydratePhaserGame(root);
   if (ctx.route.id === "words") words?.mount(root, ctx);
   if (ctx.route.id === "explain") explain?.mount(root, ctx);
+  if (ctx.route.id === "quest") quest?.mount(root, ctx);
+  // the Language Compass on the landing and skill pages (the quest page starts its own)
+  startQuestRive(root);
+  wireWays(root);
   const form = root.querySelector("[data-ml-search]");
   if (form && !form.dataset.wired) {
     form.dataset.wired = "1";
@@ -1763,6 +1785,8 @@ export function unmount() {
   Present.unmount();
   words?.unmount();
   explain?.unmount();
+  quest?.unmount();
+  stopQuestRive();
   Builder.unmount?.();
   unmountWordPops();
 }
